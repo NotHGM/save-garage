@@ -52,10 +52,14 @@ NAME = {'lucia': 'Lucia', 'jason': 'Jason'}
 ATTRS = ('muscle', 'cardio', 'focus')
 LEVEL = {'muscle': '$0x2c4379f2', 'cardio': '$0x381bd0ae', 'focus': '$0xd3de8c6b'}
 POINTS = {'muscle': '$0x6d5fdcac', 'cardio': '$0xbbacaf36', 'focus': '$0x168792d9'}
+K_MUSCLE_MASS = '$0x98a91935'                        # physique muscle amount: 4 per strength level (Neon Tide, GPL-3.0)
+MASS_PER_LEVEL = 4
+K_BODY = ('$0xd8540c1f', '$0x1f03ac22', '$0x08afad69')   # calorie balance & body-fat physique scalars (Neon Tide)
 LEVEL_MAX = {'muscle': 4, 'cardio': 3, 'focus': 3}   # counted from 0: five strength levels, four of cardio and focus
 LABEL = {'muscle': 'Strength', 'cardio': 'Cardio', 'focus': 'Focus'}
 KEEP_COUNTS = ('cardio', 'focus')                    # currentlevel = numlevelups - numleveldowns
 _INT = re.compile(rb'-?(?:0|[1-9][0-9]*)')
+_NUM = re.compile(rb'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?')
 
 
 def _token(t, who, k):
@@ -68,10 +72,32 @@ def _token(t, who, k):
     return (s, e), int(t[s:e])
 
 
+def _opt_int(t, who, k):
+    try:
+        s, e = fl.walk(t, *PATH, RECORD[who], k)
+    except (fl.FeatureError, IndexError):
+        return None
+    return ((s, e), int(t[s:e])) if _INT.fullmatch(t[s:e]) else None
+
+
+def _opt_num(t, who, k):
+    try:
+        s, e = fl.walk(t, *PATH, RECORD[who], k)
+    except (fl.FeatureError, IndexError):
+        return None
+    tok = t[s:e]
+    return ((s, e), float(tok), b'.' in tok) if _NUM.fullmatch(tok) else None
+
+
 def _physique(t):
-    """{character: {attribute: {'level': (span, value), 'points': (span, value)}}}, or levels_layout."""
-    return {who: {a: {'level': _token(t, who, LEVEL[a]), 'points': _token(t, who, POINTS[a])} for a in ATTRS}
-            for who in RECORD}
+    """{character: {attribute: {'level': (span, value), 'points': (span, value)}, '_mass': ..., '_body': [...]}}."""
+    out = {}
+    for who in RECORD:
+        rec = {a: {'level': _token(t, who, LEVEL[a]), 'points': _token(t, who, POINTS[a])} for a in ATTRS}
+        rec['_mass'] = _opt_int(t, who, K_MUSCLE_MASS)
+        rec['_body'] = [x for x in (_opt_num(t, who, k) for k in K_BODY) if x is not None]
+        out[who] = rec
+    return out
 
 
 def _load(b):
@@ -97,25 +123,36 @@ def read(b):
     chars = []
     for who in RECORD:
         lv = {}
+        mass = None
+        body_nonzero = False
         if not problem:
             for a in ATTRS:
                 lv[a] = {'value': ph[who][a]['level'][1], 'stat': st.value('currentlevel', a, OWNER[who]),
                          'max': LEVEL_MAX[a]}
-        chars.append({'key': who, 'name': NAME[who], 'levels': lv})
+            if ph[who]['_mass'] is not None:
+                mass = ph[who]['_mass'][1]
+            body_nonzero = any(val != 0.0 for _, val, _ in ph[who]['_body'])
+        chars.append({'key': who, 'name': NAME[who], 'levels': lv, 'muscleMass': mass,
+                      'canLean': bool(not problem and ph[who]['_body']), 'bodyNonZero': body_nonzero})
     return {'feature': FEATURE, 'characters': chars, 'max': LEVEL_MAX, 'problem': problem, 'risk': 'experimental'}
 
 
 def _checked(choice):
-    """choice: {'lucia': {'muscle': 0-4, 'cardio': 0-3, 'focus': 0-3}, 'jason': {...}}; any part may be left out."""
+    """choice: {'lucia': {'muscle': 0-4, 'cardio': 0-3, 'focus': 0-3, 'lean': True}, 'jason': {...}}; any part may be left out."""
     if not isinstance(choice, dict) or not choice or set(choice) - set(RECORD):
         raise fl.FeatureError('bad_request')
     out = {}
     for who, c in choice.items():
-        if not isinstance(c, dict) or set(c) - set(ATTRS):
+        if not isinstance(c, dict) or set(c) - (set(ATTRS) | {'lean'}):
             raise fl.FeatureError('bad_request')
         for a, v in c.items():
+            if a == 'lean':
+                if v is not True:
+                    raise fl.FeatureError('bad_request')
+                out.setdefault(who, {})['lean'] = True
+                continue
             if isinstance(v, bool) or not isinstance(v, int):
-                raise fl.FeatureError('bad_request')
+                raise fl.FeatureError('bad_value')
             if not 0 <= v <= LEVEL_MAX[a]:
                 raise fl.FeatureError('out_of_range')
             out.setdefault(who, {})[a] = v
@@ -123,8 +160,8 @@ def _checked(choice):
 
 
 def apply(b, choice):
-    """choice as _checked takes it -> (new bytes, log). Both copies of each chosen level are set; a level that already
-    holds the chosen value in both is left alone, so applying the same choice again changes nothing."""
+    """choice as _checked takes it -> (new bytes, log). Both copies of each chosen level are set (plus physique muscle
+    mass = 4 * strength level when present); applying the same choice again changes nothing."""
     want = _checked(choice)
     s, ph, st = _load(b)
     t = s.text(SEC)
@@ -132,24 +169,40 @@ def apply(b, choice):
     for who, c in want.items():
         o = OWNER[who]
         for a, v in c.items():
+            if a == 'lean':
+                changed_body = False
+                for span, val, is_float in ph[who]['_body']:
+                    if val != 0.0:
+                        edits.append((span, b'0.000000' if is_float else b'0'))
+                        changed_body = True
+                if changed_body:
+                    log.append({'what': 'world', 'label': 'Lean physique (%s)' % NAME[who], 'from': 'current', 'to': 'lean'})
+                continue
             (span, now), (pspan, points) = ph[who][a]['level'], ph[who][a]['points']
             label = '%s level (%s)' % (LABEL[a], NAME[who])
             stat_now = st.value('currentlevel', a, o)
             if now != v:
-                edits.append((span, v))
+                edits.append((span, b'%d' % v))
                 if points:
-                    edits.append((pspan, 0))
+                    edits.append((pspan, b'0'))
+            mass_changed = False
+            if a == 'muscle' and ph[who]['_mass'] is not None:
+                mspan, mnow = ph[who]['_mass']
+                want_mass = v * MASS_PER_LEVEL
+                if mnow != want_mass:
+                    edits.append((mspan, b'%d' % want_mass))
+                    mass_changed = True
             st.set('currentlevel', a, v, label, owner=o)
             if a in KEEP_COUNTS:
                 ups, downs = st.value('numlevelups', a, o), st.value('numleveldowns', a, o)
                 if ups is not None and downs is not None and ups - downs != v:
                     st.set('numlevelups', a, v + downs, label, owner=o)
-            if now != v or stat_now != v:
+            if now != v or stat_now != v or mass_changed:
                 log.append({'what': 'world', 'label': label, 'from': now + 1, 'to': v + 1})
     if not log:
         return b, []
-    for (vs, ve), v in sorted(edits, reverse=True):      # from the end, so the earlier spans stay valid
-        t = fl.splice(t, vs, ve, b'%d' % v)
+    for (vs, ve), tok in sorted(edits, reverse=True):      # from the end, so the earlier spans stay valid
+        t = fl.splice(t, vs, ve, tok)
     json.loads(t)
     s.set_text(SEC, t)
     txt, _ = st.apply()
@@ -160,6 +213,12 @@ def apply(b, choice):
         raise fl.FeatureError('verify_failed')
     for ch in after['characters']:
         for a, v in want.get(ch['key'], {}).items():
+            if a == 'lean':
+                if ch['bodyNonZero']:
+                    raise fl.FeatureError('verify_failed')
+                continue
             if ch['levels'][a]['value'] != v or ch['levels'][a]['stat'] != v:
+                raise fl.FeatureError('verify_failed')
+            if a == 'muscle' and ch['muscleMass'] is not None and ch['muscleMass'] != v * MASS_PER_LEVEL:
                 raise fl.FeatureError('verify_failed')
     return out, log

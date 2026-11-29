@@ -262,8 +262,11 @@ def start_job(kind, fn):
             failed('not_signed_in', '')
         except garlic.GarlicRefused as e:       # its text is the HTTP status and the wait, never GarlicSaves' words
             failed(GARLIC_REFUSED.get(e.reason, 'internal'), e)
+        except garlic.GarlicUnavailable as e:   # HTTP 5xx from GarlicSaves/Cloudflare (e.g. server outage)
+            failed('garlic_unavailable', e)
         except Exception as e:
-            log(traceback.format_exc()[-600:])
+            for line in traceback.format_exc().strip().splitlines()[-12:]:
+                log(line)
             with LOCK:
                 JOB.update(status='error', error={'code': 'internal', 'detail': scrub(repr(e))[:300]}, needPower=False, accounts=None)
         finally:
@@ -309,7 +312,7 @@ def run_tool(args, timeout=120):
 # was cancelled or replaced changes nothing when it ends.
 SIGNIN = {'run': 0, 'status': 'idle', 'code': None, 'link': None, 'until': None, 'error': None, 'http': None, 'stop': None}
 # the jobs that go through GarlicSaves (the key relay, decrypt, encrypt): refused with not_signed_in without a key
-NEEDS_SIGNIN = ('/api/pair', '/api/download', '/api/patch', '/api/upload')
+NEEDS_SIGNIN = ('/api/pair', '/api/download', '/api/retry-decrypt', '/api/patch', '/api/patch-many', '/api/upload')
 
 
 def signin_start():
@@ -822,6 +825,10 @@ def completion_preview(slot, body):
     edits = {'stats': body.get('stats') or [], 'completion': {k: c[k] for k in savedit.COMPLETION_KEYS if c.get(k)}}
     if body.get('guns'):
         edits['guns'] = body['guns']
+    if body.get('missions'):
+        if not isinstance(body['missions'], dict):
+            raise ValueError('missions must be an object')
+        edits['missions'] = body['missions']
     b = slot_bytes(slot)
     try:
         nb, _ = savedit.apply(b, edits)
@@ -837,6 +844,11 @@ def completion_preview(slot, body):
                 savedit.apply(b, {'guns': edits['guns']})
             except Exception:
                 failed.append('guns')
+        if edits.get('missions'):
+            try:
+                savedit.apply(b, {'missions': edits['missions']})
+            except Exception:
+                failed.append('missions')
         if edits['stats']:
             try:
                 savedit.apply(b, {'stats': edits['stats']})
@@ -880,9 +892,28 @@ def slot_guns(slot):
     return cached(('guns', slot['file']), build)
 
 
+def slot_missing_ammo(slot):
+    def build():
+        try:
+            return savedit.missing_ammo(savedit.section(slot_bytes(slot), money.SEC_INV))
+        except Exception:
+            return []
+    return cached(('missing_ammo', slot['file']), build)
+
+
+def slot_meds(slot):
+    def build():
+        try:
+            return savedit.meds(savedit.section(slot_bytes(slot), money.SEC_INV))
+        except Exception:
+            return []
+    return cached(('meds', slot['file']), build)
+
+
 def slot_detail(slot):
     guns, err = slot_guns(slot)
-    return {'file': slot['file'], 'featured': slot_featured(slot), 'ammo': slot.get('ammo') or [], 'weapons': slot_weapons(slot),
+    return {'file': slot['file'], 'featured': slot_featured(slot), 'ammo': slot.get('ammo') or [],
+            'missingAmmo': slot_missing_ammo(slot), 'meds': slot_meds(slot), 'weapons': slot_weapons(slot),
             'guns': guns, 'errors': {'guns': err} if err else {}, 'applied': slot.get('applied'), 'modified': slot['modified']}
 
 
@@ -896,6 +927,13 @@ def slot_stats(slot):
     return cached(('stats', slot['file']), build)
 
 
+_FEATURE_LABELS = {
+    'activities': 'Meditation spots', 'hoops': 'Basketball hoops', 'collectibles': 'Collectibles',
+    'vehicles': 'Vehicle compendium', 'activities2': 'Activities', 'discovery': 'Map discoveries',
+    'robberies': 'Robberies', 'fencing': 'Fencing',
+}
+
+
 def _completion_label(x):
     """A readable line for a Completion feature's log entry that has no label of its own."""
     if x.get('gym'):
@@ -906,6 +944,8 @@ def _completion_label(x):
         return 'Compendium: %s added' % x['group']
     if 'score' in str(x.get('step', '')):
         return 'Challenge progress kept in step'
+    if x.get('feature') in _FEATURE_LABELS:
+        return _FEATURE_LABELS[x['feature']]
     return str(x.get('category') or x.get('feature') or 'Change')
 
 
@@ -918,6 +958,13 @@ def summarize(plog):
         elif w == 'ammo':
             out.append({'kind': 'ammo', 'label': '%s (%s)' % (x.get('label') or x['type'] + ' ammo', 'Lucia' if x['inv'] == 0 else 'Jason'),
                         'from': x['from'], 'to': x['to']})
+        elif w == 'meds':
+            out.append({'kind': 'meds', 'label': '%s (%s)' % (x.get('label') or x.get('type', 'Med'), 'Lucia' if x['inv'] == 0 else 'Jason'),
+                        'from': x['from'], 'to': x['to']})
+        elif w == 'vehicle':
+            out.append({'kind': 'vehicle', 'label': str(x.get('label') or 'Vehicle'), 'from': x.get('from', ''), 'to': x.get('to', '')})
+        elif w == 'mission':
+            out.append({'kind': 'mission', 'label': str(x.get('label') or 'Mission'), 'from': x.get('from', ''), 'to': x.get('to', '')})
         elif w in ('world', 'raw', 'completion', 'guns'):
             label = str(x.get('label') or _completion_label(x))
             same = next((c for c in out if c.get('kind') == 'stat' and c['label'] == label), None)
@@ -937,6 +984,127 @@ def summarize(plog):
 
 
 RESTORE_HOURS = float(os.environ.get('SAVEGARAGE_RESTORE_HOURS', 6))
+
+
+def _session_gta_entry(lib):
+    """Return (entry_id, owner, title, user_name) for the first GTA save entry in a downloaded transfer library, or None."""
+    meta = Path(lib) / 'Transfer-Metadata' / 'metadata.db'
+    if not meta.is_file():
+        return None
+    try:
+        db = sqlite3.connect(meta.as_uri() + '?mode=ro', uri=True)
+        try:
+            rows = db.execute('SELECT id, path FROM dir_entry_info_tbl ORDER BY id').fetchall()
+            names = {'%08x' % u: n or l or o for u, n, l, o in db.execute('SELECT user_id, user_name, login_id, online_id FROM user_info_tbl')}
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return None
+    for entry_id, path in rows:
+        parts = path.strip('/').split('/')
+        if len(parts) > 2 and parts[-1] in GTA_TITLES and (Path(lib) / 'Saves' / parts[2] / parts[-1]).is_dir():
+            owner, title = parts[2], parts[-1]
+            return entry_id, owner, title, names.get(owner.lower(), 'user')
+    return None
+
+
+def _pending_decrypt_session():
+    """Latest downloaded session for the selected console that still needs decryption (e.g. after a GarlicSaves 5xx
+    outage), within RESTORE_HOURS and not yet uploaded. Returns internal metadata dict or None."""
+    if not STATE.get('console'):
+        return None
+    sess_root = console_dir() / 'sessions'
+    if not sess_root.is_dir():
+        return None
+    sessions = sorted(p for p in sess_root.glob('*') if p.is_dir())
+    for sess in reversed(sessions):
+        try:
+            age = time.time() - time.mktime(time.strptime(sess.name, '%Y%m%d-%H%M%S'))
+        except ValueError:
+            continue
+        if age > RESTORE_HOURS * 3600:
+            break
+        if (sess / 'uploaded').exists():
+            return None
+        if STATE.get('session') and str(sess) == str(STATE['session']):
+            return None
+        lib = sess / 'lib'
+        found = _session_gta_entry(lib)
+        if not found:
+            continue                            # aborted attempt before transfer completed: keep looking
+        entry_id, owner, title, uname = found
+        imgs = sorted((lib / 'Saves' / owner / title).glob('sdimg_*'))
+        slot_imgs = [f for f in imgs if SLOT_RE.fullmatch(f.name)]
+        if not slot_imgs:
+            continue
+        # If every story slot in this latest real download is already decrypted, restore_session handles it.
+        already_ok = sum(1 for f in slot_imgs if (sess / 'dec' / f.name).is_dir() and not damaged(f.name, sess / 'dec' / f.name))
+        if already_ok == len(slot_imgs):
+            return None
+        return {'session': sess, 'name': sess.name, 'entryId': entry_id, 'owner': owner, 'userName': uname,
+                'title': title, 'imgs': imgs, 'slotImgs': slot_imgs}
+    return None
+
+
+def pending_decrypt_summary():
+    """Public summary of a downloaded-but-undecrypted session for state.pendingDecrypt (no local paths)."""
+    p = _pending_decrypt_session()
+    if not p:
+        return None
+    return {'name': p['name'], 'user': p['userName'], 'title': p['title'],
+            'slotCount': len(p['slotImgs']), 'fileCount': len(p['imgs'])}
+
+
+def _decrypt_session_slots(sess, imgs):
+    """Decrypt every story slot in `imgs` into `sess / 'dec'`, reusing any slot already cleanly decrypted on disk."""
+    stage('decrypting')
+    slots, skipped = [], []
+    for f in imgs:
+        if not SLOT_RE.fullmatch(f.name):
+            continue
+        existing = sess / 'dec' / f.name
+        if existing.is_dir() and not damaged(f.name, existing):
+            try:
+                slots.append(read_slot(f.name, existing))
+                log('decrypt %s: using already-decrypted copy in session' % f.name)
+                continue
+            except Exception:
+                pass
+        try:
+            slots.append(load_slot(sess, f.name, f))
+        except Unreadable as u:             # left as it is: the PS5 gets its own copy back unchanged
+            log('%s: left out, it can\'t be read (%s)' % (f.name, u))
+            skipped.append(skipped_slot(sess, f.name, u.why))
+    if not slots:
+        if skipped:
+            raise Fail('decrypt_bad' if any(s['why'] == 'damaged' for s in skipped) else 'save_layout_changed',
+                       ', '.join(s['file'] for s in skipped))
+        raise Fail('no_story_slot')
+    slots.sort(key=lambda s: s['file'])
+    return slots, skipped
+
+
+def job_retry_decrypt():
+    """Retry GarlicSaves decryption on the latest already-downloaded session without reconnecting to the PS5."""
+    if not G.reachable():
+        raise Fail('garlic_unreachable')
+    p = _pending_decrypt_session()
+    if not p:
+        raise Fail('no_pending_download')
+    sess, lib, imgs = p['session'], p['session'] / 'lib', p['imgs']
+    log('retrying decryption for downloaded session ' + p['name'])
+    orig = sess / 'orig'
+    orig.mkdir(exist_ok=True)
+    for f in imgs:
+        dst = orig / f.name
+        if not dst.is_file():
+            shutil.copyfile(f, dst)
+    slots, skipped = _decrypt_session_slots(sess, imgs)
+    with LOCK:
+        STATE.update(session=str(sess), user={'id': p['owner'], 'name': p['userName']}, entryId=p['entryId'],
+                     title=p['title'], slots=slots, skipped=skipped, users=ps5_users(lib),
+                     readyToUpload=False, fileCount=len(imgs))
+    stage('ready')
 
 
 def restore_session():
@@ -982,9 +1150,17 @@ def restore_session():
             orig = sess / 'orig' / f.name
             s['modified'] = orig.is_file() and orig.read_bytes() != f.read_bytes()   # the transfer library already holds an edited save
             ed = sess / 'mod' / (f.name + '.edits.json')                  # edits applied before a restart
+            ch = sess / 'mod' / (f.name + '.changes.json')
             if s['modified'] and ed.is_file():
                 try:
                     s['applied'] = json.loads(ed.read_text('utf-8'))
+                except ValueError:
+                    pass
+            if s['modified'] and ch.is_file():
+                try:
+                    loaded_ch = json.loads(ch.read_text('utf-8'))
+                    if isinstance(loaded_ch, list):
+                        s['changes'] = loaded_ch
                 except ValueError:
                     pass
             slots.append(s)
@@ -1151,21 +1327,7 @@ def job_download():
     (sess / 'orig').mkdir()
     for f in imgs:
         shutil.copyfile(f, sess / 'orig' / f.name)
-    stage('decrypting')
-    slots, skipped = [], []
-    for f in imgs:
-        if SLOT_RE.fullmatch(f.name):
-            try:
-                slots.append(load_slot(sess, f.name, f))
-            except Unreadable as u:             # left as it is: the PS5 gets its own copy back unchanged
-                log('%s: left out, it can\'t be read (%s)' % (f.name, u))
-                skipped.append(skipped_slot(sess, f.name, u.why))
-    if not slots:
-        if skipped:
-            raise Fail('decrypt_bad' if any(s['why'] == 'damaged' for s in skipped) else 'save_layout_changed',
-                       ', '.join(s['file'] for s in skipped))
-        raise Fail('no_story_slot')
-    slots.sort(key=lambda s: s['file'])
+    slots, skipped = _decrypt_session_slots(sess, imgs)
     with LOCK:
         STATE.update(session=str(sess), user={'id': owner, 'name': uname}, entryId=e['id'], title=e['title'], slots=slots, skipped=skipped,
                      users=ps5_users(lib), readyToUpload=False, fileCount=len(imgs))
@@ -1188,13 +1350,16 @@ def patch_edits(body):
     malformed one."""
     if not isinstance(body, dict):
         raise ValueError('edits must be an object')
-    edits = {'money': body.get('money', body.get('changes')) or [], 'ammo': body.get('ammo') or [], 'stats': body.get('stats') or []}
+    edits = {'money': body.get('money', body.get('changes')) or [], 'ammo': body.get('ammo') or [],
+             'meds': body.get('meds') or [], 'stats': body.get('stats') or []}
     if not all(isinstance(v, list) for v in edits.values()):
         raise ValueError('edits must be lists')
     if any(isinstance(c, dict) and not isinstance(c.get('stacks', False), bool) for c in edits['money']):
         raise ValueError('stacks must be true or false')    # the bank's opt-in to its extra 85,000 stacks
     if any(isinstance(c, dict) and not isinstance(c.get('repair', False), bool) for c in edits['money']):
         raise ValueError('repair must be true or false')    # the BuckMe limit fix (issue #19)
+    if not edits['meds']:
+        edits.pop('meds')
     if body.get('completion'):
         c = body['completion']
         if not isinstance(c, dict):
@@ -1204,6 +1369,17 @@ def patch_edits(body):
         if not isinstance(body['guns'], dict):
             raise ValueError('guns must be an object')
         edits['guns'] = body['guns']
+    if body.get('vehicles'):
+        if not isinstance(body['vehicles'], (list, dict)):
+            raise ValueError('vehicles must be a list or object')
+        edits['vehicles'] = body['vehicles']
+    if body.get('missions'):
+        m = body['missions']
+        if not isinstance(m, dict) or not isinstance(m.get('overrides'), list):
+            raise ValueError('missions must be an object with an overrides list')
+        if 'confirmStoryOverride' in m and not isinstance(m['confirmStoryOverride'], bool):
+            raise ValueError('confirmStoryOverride must be true or false')
+        edits['missions'] = m
     if body.get('raw'):
         if not isinstance(body['raw'], list):
             raise ValueError('raw must be a list')
@@ -1222,7 +1398,7 @@ def job_patch_many(items):
     for n, (slot_file, edits) in enumerate(items, 1):
         stage('patching', slotFile=slot_file, slotIndex=n, slotCount=len(items))
         try:
-            job_patch(slot_file, edits)
+            job_patch(slot_file, edits, final=False)
             done.append(slot_file)
         except Fail as e:
             if e.code == 'no_change':
@@ -1233,8 +1409,9 @@ def job_patch_many(items):
     stage('ready_to_upload', slotFile=None, slotIndex=None, slotCount=None)
 
 
-def job_patch(slot_file, edits):
-    """edits: what savedit.apply takes (money, ammo, stats, guns, completion, world, raw), always applied to the original slot."""
+def job_patch(slot_file, edits, final=True):
+    """edits: what savedit.apply takes (money, ammo, meds, stats, guns, vehicles, completion, world, raw), always applied
+    to the original slot."""
     sess = Path(STATE['session'])
     slot = slot_by_file(slot_file)
     if not slot:
@@ -1264,20 +1441,27 @@ def job_patch(slot_file, edits):
     out = G.encrypt(str(z), slot['account'], str(enc / slot['file']), on_status=lambda s: log('encrypt: ' + s))
     stage('importing')
     run_tool(['poc.dt_local_saves', 'import', str(sess / 'lib'), str(STATE['entryId']), slot['file'], out])
+    changes = summarize(plog)
     (sess / 'mod' / (slot['file'] + '.edits.json')).write_text(json.dumps(edits), 'utf-8')
+    (sess / 'mod' / (slot['file'] + '.changes.json')).write_text(json.dumps(changes), 'utf-8')
     with LOCK:
-        slot['modified'] = True; slot['applied'] = edits; slot['changes'] = summarize(plog)
+        slot['modified'] = True; slot['applied'] = edits; slot['changes'] = changes
         STATE['readyToUpload'] = True
-    stage('ready_to_upload')
+    if final:
+        stage('ready_to_upload')
 
 
-def job_restore():
-    """Put the original saves back into the transfer library (then send as usual to restore)."""
+def job_restore(slot_file=None):
+    """Put the original save(s) back into the transfer library (then send as usual to restore)."""
     sess = Path(STATE['session']); stage('importing')
-    for s in STATE['slots']:
+    targets = [slot_by_file(slot_file)] if slot_file else list(STATE['slots'])
+    if slot_file and not targets[0]:
+        raise Fail('bad_slot')
+    for s in targets:
         if s['modified']:
             run_tool(['poc.dt_local_saves', 'import', str(sess / 'lib'), str(STATE['entryId']), s['file'], str(sess / 'orig' / s['file'])])
             (sess / 'mod' / (s['file'] + '.edits.json')).unlink(missing_ok=True)
+            (sess / 'mod' / (s['file'] + '.changes.json')).unlink(missing_ok=True)
             with LOCK:
                 s['modified'] = False; s['changes'] = []; s['applied'] = None
     with LOCK:
@@ -1421,6 +1605,7 @@ def public_state():
                 it.pop('type', None)
         s.pop('session', None)
         s['hasSession'] = bool(STATE['session'])
+        s['pendingDecrypt'] = pending_decrypt_summary()
         if s['console']:
             s['console']['sameSubnet'] = same_subnet(s['console']['host'])
         s['job'] = json.loads(json.dumps(JOB)); s['job']['log'] = s['job']['log'][-40:]
@@ -1485,21 +1670,42 @@ class H(BaseHTTPRequestHandler):
                 p = json.loads((q.get('path') or ['[]'])[0])
                 if not isinstance(p, list) or not all(isinstance(x, (str, int)) for x in p):
                     raise ValueError('bad path')
-                return self._send(200, savebrowse.node(b, int(q['section'][0], 16), p, int((q.get('offset') or ['0'])[0]), 200))
+                offset = int((q.get('offset') or ['0'])[0])
+                if offset < 0:
+                    raise ValueError('bad offset')
+                return self._send(200, savebrowse.node(b, int(q['section'][0], 16), p, offset, 200))
             except Exception as e:
                 return self._send(400, {'error': 'bad_request', 'detail': repr(e)[:300]})
+        if path == '/api/vehicles':                     # Garage: vehicle records (plates, lights, condition, fuel) and stock vehicle catalog
+            slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
+            if not slot:
+                return self._send(404, {'error': 'no_slot'})
+            try:
+                import vehicle_editor
+                return self._send(200, vehicle_editor.read(slot_bytes(slot)))
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+        if path == '/api/missions':                     # Advanced Mission Flag Repair & Override (resolved from gta6-hash-database)
+            slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
+            if not slot:
+                return self._send(404, {'error': 'no_slot'})
+            try:
+                import missions
+                return self._send(200, missions.read(slot_bytes(slot)))
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
         if path == '/api/world':                        # time of day, health and armour, the characters, levels, capacities and the map
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
                 return self._send(404, {'error': 'no_slot'})
             try:
-                import world, player, levels, growth, fog
+                import world, player, levels, growth, fog, vehicle_editor
                 b = slot_bytes(slot)
                 out = world.read(b)
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
             out['errors'] = {}
-            for key, mod in (('player', player), ('levels', levels), ('growth', growth), ('fog', fog)):   # each on its own: one that can't be read leaves the rest working
+            for key, mod in (('player', player), ('levels', levels), ('growth', growth), ('fog', fog), ('vehicles', vehicle_editor)):   # each on its own: one that can't be read leaves the rest working
                 try:
                     out[key] = mod.read(b)
                 except Exception as e:
@@ -1613,6 +1819,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {'job': start_job('pair', job_pair)})
             if path == '/api/download':
                 return self._send(200, {'job': start_job('download', job_download)})
+            if path == '/api/retry-decrypt':
+                return self._send(200, {'job': start_job('download', job_retry_decrypt)})
             if path == '/api/choose-account':
                 choose_account(body.get('owner'))
                 return self._send(200, {'ok': True})
@@ -1660,7 +1868,10 @@ class H(BaseHTTPRequestHandler):
                         results[t] = {'error': str(e) or 'copy_failed'}
                 return self._send(200, {'results': results})
             if path == '/api/restore':
-                return self._send(200, {'job': start_job('restore', job_restore)})
+                slot_file = body.get('slot') if isinstance(body, dict) else None
+                if slot_file is not None and not slot_by_file(slot_file):
+                    raise Fail('bad_slot')
+                return self._send(200, {'job': start_job('restore', lambda: job_restore(slot_file))})
             if path == '/api/upload':
                 to = body.get('to') if isinstance(body, dict) else None
                 if to is not None:              # another account on this PS5: the copy itself is the change

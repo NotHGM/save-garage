@@ -44,7 +44,8 @@ TYPE_RANGE = {'int32': (0, 2**31 - 1), 'u32': (0, 2**32 - 1), 'int64': (0, 2**63
               'u8': (0, 127), 'float': (0.0, 1e12)}
 # Rows that money.py keeps in sync with the bank, savings and cash balances: never edited here.
 MONEY_GROUP = '$0x97232209'
-MONEY_BASES = (money.STAT_CHECKING, money.STAT_CASH_PLUS_CHECKING, money.STAT_SAVINGS, 265)
+MONEY_BASES = (money.STAT_CHECKING, money.STAT_CASH_PLUS_CHECKING, money.STAT_SAVINGS, money.STAT_CASH_BASE)
+MONEY_BASE_HASHES = set(money.MONEY_STAT_HASHES)
 VAL_RE = re.compile(rb'"\$0x450ce2f0":(?:\{"\$content":"[a-z0-9_]+","\$data":)?\[')
 
 _BASE_NAMES = {joaat(n): n for n in statnames.BASE_NAMES}
@@ -84,8 +85,13 @@ def table_names(tables):
     return {'base': base, 'qual': qual, 'owner': owner, 'inferred': inferred}
 
 
-def is_protected(group, base_index):
-    return group == MONEY_GROUP and base_index in MONEY_BASES
+def is_protected(group, base_index, tables=None):
+    if group != MONEY_GROUP:
+        return False
+    if tables is not None and 0 <= base_index < len(tables['base']):
+        if tables['base'][base_index] in MONEY_BASE_HASHES:
+            return True
+    return base_index in MONEY_BASES
 
 
 def _fmt(t, v):
@@ -174,7 +180,7 @@ def _apply_stats(txt, changes):
             raise SaveError('stale_item')
         if not _same(G['type'], G['value'][r], ch['value']):
             raise SaveError('stale_item')
-        if is_protected(g, G['base'][r]):
+        if is_protected(g, G['base'][r], tables):
             raise SaveError('protected_stat')
         nv = coerce(G['type'], ch['newValue'])
         if _same(G['type'], nv, G['value'][r]):
@@ -238,11 +244,16 @@ def _apply_stats(txt, changes):
     return txt, log
 
 
-# ---------------------------------------------------------------- ammo
+# ---------------------------------------------------------------- ammo & pocket meds
 AMMO_TYPES = ('pistol', 'revolver', 'smg', 'rifle', 'shotgun', 'sniper', 'marksman', 'mg', 'minigun', 'sporting',
-              'thrown_grenade', 'thrown_bomb', 'launched_rpg')
+              'thrown_grenade', 'thrown_bomb', 'thrown_flashbang', 'molotov', 'launched_rpg', 'launched_grenade',
+              'launched_homing', 'proximity_mine', 'special_stun')
 AMMO_ITEMS = {joaat('ammo_' + t): t for t in AMMO_TYPES}
-AMMO_ITEMS[0x785b097b] = 'speargun'          # its ID isn't known as a name, but the game's text calls it Speargun Ammo
+AMMO_ITEMS[joaat('ammo_launched_spear')] = 'speargun'    # 0x785b097b = joaat('ammo_launched_spear')
+_EXTRA_AMMO_LABELS = {
+    'thrown_flashbang': 'Flash grenade', 'molotov': 'Molotov', 'launched_grenade': 'Grenade launcher ammo',
+    'launched_homing': 'Homing rocket ammo', 'proximity_mine': 'Proximity mine', 'special_stun': 'Stun gun ammo',
+}
 
 
 def _sentence(text):
@@ -252,8 +263,16 @@ def _sentence(text):
 
 
 # What the game calls each ammo type, from its text.
-AMMO_LABELS = {t: _sentence(itemnames.ITEM_LABELS.get(h, t.capitalize() + ' ammo')) for h, t in AMMO_ITEMS.items()}
+AMMO_LABELS = {t: _sentence(itemnames.ITEM_LABELS.get(h) or _EXTRA_AMMO_LABELS.get(t) or t.replace('_', ' ').capitalize() + ' ammo')
+               for h, t in AMMO_ITEMS.items()}
 SLOT_AMMO = joaat('slotid_ammo')
+SLOT_POCKET = joaat('slotid_pocket')
+# Pocket healing consumables (Neon Tide, GPL-3.0; item names verified in itemnames.py):
+MED_ITEMS = {
+    joaat('consumable_pocket_pills_001'): ('zombix', 'Zombix'),         # 0x2d06662e
+    joaat('consumable_pocket_bullshark_001'): ('adrenaline', 'Adrenaline'),  # 0x11b52f05
+}
+MED_MAX = 999
 # A full load of each ammo type: the game won't sell or refill past these, and nothing in it raises them. Pistol,
 # shotgun, tactical rifle, assault rifle and sniper are published figures; the rest are what a full refill of every
 # standard type leaves in a real save. The full amount of grenades, sticky bombs, RPG and speargun ammo isn't known.
@@ -278,10 +297,33 @@ def ammo(sec_txt):
     return out
 
 
+def missing_ammo(sec_txt):
+    """Experimental missing ordinary ammo rows that can be added from the other protagonist's inventory."""
+    import ammo_add
+    return ammo_add.options(sec_txt)
+
+
+def meds(sec_txt):
+    """Pocket healing items (Zombix, Adrenaline) each protagonist currently carries. inv 0 = Lucia, inv 1 = Jason."""
+    root = json.loads(sec_txt)['$0x7a47cb05']['$0xd3f59a5e']['$0x789bdd41']
+    out = []
+    for n in range(min(2, len(root))):
+        v = money._inventory(sec_txt, n)
+        for r, item in enumerate(v['item']):
+            h = item & M32
+            if h in MED_ITEMS and v['slot'][r] & M32 == SLOT_POCKET:
+                kind, label = MED_ITEMS[h]
+                out.append({'inv': n, 'idx': r, 'type': kind, 'label': label, 'value': v['qty'][r],
+                            'max': max(MED_MAX, v['qty'][r]), 'experimental': True})
+    return out
+
+
 def _apply_ammo(txt, changes):
     current = {(a['inv'], a['idx']): a for a in ammo(txt)}
+    existing = [ch for ch in changes if int(ch['idx']) >= 0]
+    additions = [ch for ch in changes if int(ch['idx']) < 0]
     log = []
-    for ch in changes:
+    for ch in existing:
         a = current.get((int(ch['inv']), int(ch['idx'])))
         if not a or a['value'] != ch['value']:
             raise SaveError('stale_item')
@@ -295,6 +337,40 @@ def _apply_ammo(txt, changes):
             continue
         txt = money._set(txt, money._qty_span(txt, a['inv']), a['idx'], a['value'], nv)
         log.append({'what': 'ammo', 'inv': a['inv'], 'type': a['type'], 'label': a['label'], 'from': a['value'], 'to': nv})
+    if additions:
+        import ammo_add
+        for ch in additions:
+            inv, idx = int(ch['inv']), int(ch['idx'])
+            if ch.get('value', 0) != 0:
+                raise SaveError('stale_item')
+            nv = ch['newValue']
+            if isinstance(nv, bool) or not isinstance(nv, (int, float)) or (isinstance(nv, float) and not nv.is_integer()):
+                raise SaveError('bad_value')
+            nv = int(nv)
+            if nv == 0:
+                continue
+            txt, entry = ammo_add.add(txt, inv, idx, nv)
+            log.append(entry)
+    return txt, log
+
+
+def _apply_meds(txt, changes):
+    current = {(m['inv'], m['idx']): m for m in meds(txt)}
+    log = []
+    for ch in changes:
+        m = current.get((int(ch['inv']), int(ch['idx'])))
+        if not m or m['value'] != ch['value']:
+            raise SaveError('stale_item')
+        nv = ch['newValue']
+        if isinstance(nv, bool) or not isinstance(nv, (int, float)) or (isinstance(nv, float) and not nv.is_integer()):
+            raise SaveError('bad_value')
+        nv = int(nv)
+        if not 0 <= nv <= m['max']:
+            raise SaveError('out_of_range')
+        if nv == m['value']:
+            continue
+        txt = money._set(txt, money._qty_span(txt, m['inv']), m['idx'], m['value'], nv)
+        log.append({'what': 'meds', 'inv': m['inv'], 'type': m['type'], 'label': m['label'], 'from': m['value'], 'to': nv})
     return txt, log
 
 
@@ -348,9 +424,29 @@ def apply(b, edits):
                 except (KeyError, ValueError, TypeError) as e:
                     raise SaveError('bad_request') from e
                 log += [dict(x, what='completion', step=x.get('what')) for x in clog]
-        if any(comp.get(k) for k in COMPLETION_PARTS + ('stuntDiscovery',)):
+        if comp.get('postStory100'):           # Safe Default: Post-Story 100% Checklist Only (strictly locks story & NonInteractiveEvents)
+            ps_choice = dict(comp['postStory100']) if isinstance(comp['postStory100'], dict) else {}
+            ps_choice['mode'] = 'post_story_100'
+            try:
+                b, clog = checklist.apply(b, ps_choice)
+            except SaveError:
+                raise
+            except (KeyError, ValueError, TypeError) as e:
+                raise SaveError('bad_request') from e
+            log += [dict(x, what='completion', step=x.get('step') or x.get('what'),
+                         label=x.get('label') or 'Post-Story 100% Checklist') for x in clog]
+        elif any(comp.get(k) for k in COMPLETION_PARTS + ('stuntDiscovery',)):
             b, clog = checklist.apply(b, {'overall': 'recompute'})     # the 100% figure, as the game works it out
             log += [dict(x, what='completion', step=x.get('what'), label='100% completion') for x in clog]
+    if edits.get('missions'):                  # Advanced Tab: Mission Flag Repair & Override (paired sync, exact container size)
+        import missions
+        try:
+            b, mlog = missions.apply(b, edits['missions'])
+        except SaveError:
+            raise
+        except (KeyError, ValueError, TypeError, IndexError) as e:
+            raise SaveError('bad_request') from e
+        log += mlog
     if edits.get('world'):
         import world, player, levels, growth, fog
         w = edits['world']
@@ -370,24 +466,52 @@ def apply(b, edits):
                 except (KeyError, ValueError, TypeError, IndexError) as e:
                     raise SaveError('bad_request') from e
                 log += plog
+    if edits.get('vehicles'):
+        import vehicle_editor
+        try:
+            b, vlog = vehicle_editor.apply(b, edits['vehicles'])
+        except SaveError:
+            raise
+        except (KeyError, ValueError, TypeError, IndexError) as e:
+            raise SaveError('bad_request') from e
+        log += vlog
     return b, log
 
 
 def _apply_core(b, edits):
     log = []
+    ammo_changes = edits.get('ammo') or []
+    existing_ammo = [ch for ch in ammo_changes if isinstance(ch, dict) and 'idx' in ch and int(ch['idx']) >= 0]
+    add_ammo = [ch for ch in ammo_changes if not (isinstance(ch, dict) and 'idx' in ch and int(ch['idx']) >= 0)]
+    # Apply in-place quantity edits (meds + existing ammo) BEFORE money.patch, because money.patch can
+    # remove extra bank stack rows in inv 0 and shift main-list row indices.
+    if edits.get('meds') or existing_ammo:
+        ents, secs, gaps, head, tail = money._load(b)
+        try:
+            if edits.get('meds'):
+                i = money._sec(ents, money.SEC_INV)
+                secs[i], mlog = _apply_meds(secs[i], edits['meds'])
+                log += mlog
+            if existing_ammo:
+                i = money._sec(ents, money.SEC_INV)
+                secs[i], alog = _apply_ammo(secs[i], existing_ammo)
+                log += alog
+            b = money._rebuild(head, ents, secs, gaps, tail, len(b))
+        except (KeyError, ValueError, IndexError, TypeError) as e:
+            raise SaveError('bad_request') from e
     if edits.get('money'):
         try:
             b, mlog = money.patch(b, edits['money'])
         except money.SaveError as e:
             raise SaveError(str(e))
         log += [dict(x, what='money' if x.get('what') == 'inventory' else x.get('what')) for x in mlog]
-    if not edits.get('ammo') and not edits.get('stats'):
+    if not add_ammo and not edits.get('stats'):
         return b, log
     ents, secs, gaps, head, tail = money._load(b)
     try:
-        if edits.get('ammo'):
+        if add_ammo:
             i = money._sec(ents, money.SEC_INV)
-            secs[i], alog = _apply_ammo(secs[i], edits['ammo'])
+            secs[i], alog = _apply_ammo(secs[i], add_ammo)
             log += alog
         if edits.get('stats'):
             i = money._sec(ents, money.SEC_STAT)
@@ -543,8 +667,8 @@ TESTED_ON_PS5 = {
     'masks', 'armor', 'fenced_packages', 'fenced_doubloons', 'fenced_meteorites', 'stunts_total', 'stunt_jumps', 'base_jumps',
     'knife_flights', 'under_bridges', 'challenges', 'discoverables', 'collectibles', 'collectible_cards', 'collectible_sets', 'vaults',
     'gadget_metaldetector', 'gadget_masks', 'gadget_headphones',
-    # seen on the stats screens of a fresh save with every edit (25 Nov): the focus totals, task rewards, time at 6 stars
-    'buffs_focus', 'overpowers_focus', 'earned_tasks', 'wanted_time_l6'}
+    # seen on the stats screens of a fresh save with every edit (25 Nov): task rewards, time at 6 stars
+    'earned_tasks', 'wanted_time_l6'}
 EXTRA_HELP = {
     'overall_pct': 'The game shows the value you set; it is not counted again on load.',
     'challenges': 'It also changes CHALLENGES COMPLETED on the 100% checklist.',
@@ -607,7 +731,7 @@ def featured(sec_txt):
                 continue
             g, r = loc
             G = groups[g]
-            if is_protected(g, b):
+            if is_protected(g, b, tables):
                 continue
             entries.append({'owner': o, 'group': g, 'row': r, 'base': b, 'qual': q, 'type': G['type'], 'value': G['value'][r]})
         if not entries:
@@ -643,10 +767,11 @@ def stats_table(sec_txt):
     # values that are IDs of something with a known name (favourite vehicle or station, gang item, biggest fish, …)
     means = {'%s:%d' % (g, r): m for g, G in groups.items() if G['type'] in ('u32', 'int32', 'int64')
              for r, v in enumerate(G['value']) for m in [hashnames.lookup(v)] if m}
+    prot = [i for i, h in enumerate(A) if h in MONEY_BASE_HASHES] or list(MONEY_BASES)
     return {'groups': [{'key': g, 'type': G['type'], 'base': G['base'], 'qual': G['qual'], 'owner': G['owner'], 'value': G['value']}
                        for g, G in groups.items() if G['value']],
             'names': names, 'labels': labels, 'means': means,
-            'protected': {MONEY_GROUP: list(MONEY_BASES)}}
+            'protected': {MONEY_GROUP: prot}}
 
 
 # ---------------------------------------------------------------- stunts (Completion tab)
@@ -661,8 +786,8 @@ STUNT_GROUPS = (
 STUNTS_FOR_100 = 300            # the 100% checklist asks for any 300 of the game's 397 stunts
 COMPLETION_PARTS = ('compendium', 'discovery', 'challenges', 'gyms', 'activities', 'robberies', 'fencing', 'activities2', 'hoops', 'vehicles', 'collectibles')
 # Every key a Completion edit may hold. No 100% line counts the cheats (their trackers, unlock states or the story
-# marker), so 'cheats' alone doesn't make the 100% figure be worked out again (COMPLETION_PARTS and the stunts do).
-COMPLETION_KEYS = COMPLETION_PARTS + ('stuntDiscovery', 'cheats')
+# marker), so 'cheats' alone doesn't make the 100% figure be worked out again (COMPLETION_PARTS, postStory100 and the stunts do).
+COMPLETION_KEYS = COMPLETION_PARTS + ('stuntDiscovery', 'cheats', 'postStory100')
 # Discovery section categories for each stunt type (their found bits mirror numfound.<type> in every game save)
 STUNT_DISCOVERY = {'jumps': 0x07b59c95, 'base': 0xec841e35, 'bridges': 0x0f25b442, 'knife': 0xc8c1866f}
 STUNT_DISCOVERY_IDS = {'jumps': ('jumps',), 'base': ('base',), 'bridges': ('bridges', 'knife')}

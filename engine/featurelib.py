@@ -81,8 +81,11 @@ class Save:
     def set_text(self, sec_hash, txt):
         self.secs[self.index(sec_hash)] = txt
 
-    def build(self):
-        return money._rebuild(self.head, [list(e) for e in self.ents], list(self.secs), self.gaps, self.tail, len(self.orig))
+    def build(self, exact_size=False):
+        out = money._rebuild(self.head, [list(e) for e in self.ents], list(self.secs), self.gaps, self.tail, len(self.orig))
+        if exact_size and len(out) != len(self.orig):
+            raise FeatureError('container_size_changed')
+        return out
 
 
 def payload(sec_txt, sec_hash):

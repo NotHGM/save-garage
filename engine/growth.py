@@ -91,7 +91,7 @@ def _inspect(b):
             chars[who] = {'capacities': caps}
         if set(chars) != set(NAMES):
             raise fl.FeatureError('growth_layout')
-    except (fl.FeatureError, IndexError, ValueError, KeyError) as e:
+    except (fl.FeatureError, fl.money.SaveError, IndexError, ValueError, KeyError) as e:
         if isinstance(e, fl.FeatureError):
             raise
         raise fl.FeatureError('growth_layout') from e
@@ -118,7 +118,9 @@ def _checked(choice):
         if not isinstance(caps, dict) or any(k not in CAPACITY for k in caps):
             raise fl.FeatureError('bad_request')
         for qual, v in caps.items():
-            if type(v) is not int or not 0 <= v <= MAX:
+            if type(v) is not int:
+                raise fl.FeatureError('bad_value')
+            if not 0 <= v <= MAX:
                 raise fl.FeatureError('out_of_range')
         out[who] = caps
     return out

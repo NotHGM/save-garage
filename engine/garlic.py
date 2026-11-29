@@ -64,6 +64,14 @@ class GarlicError(Exception):
     pass
 
 
+class GarlicUnavailable(GarlicError):
+    """HTTP 5xx from GarlicSaves or Cloudflare: the decryption/encryption backend is temporarily unavailable."""
+
+    def __init__(self, status):
+        self.status = status
+        super().__init__('GarlicSaves temporarily unavailable (HTTP %d)' % status)
+
+
 class NotSignedIn(GarlicError):
     """No worker key: Save Garage isn't signed in to GarlicSaves (and no development key is set)."""
 
@@ -366,6 +374,8 @@ class Garlic:
     def _json(self, args, **kw):
         status, headers, body = self._curl(args, **kw)
         self._refusal(status, headers, body)
+        if 500 <= status <= 599:
+            raise GarlicUnavailable(status)
         try:
             return json.loads(body)
         except ValueError:                      # only the status and type: a page from a proxy can quote this computer's address
@@ -430,6 +440,8 @@ class Garlic:
         except OSError:
             pass
         self._refusal(status, headers, body)
+        if 500 <= status <= 599:
+            raise GarlicUnavailable(status)
         raise GarlicError('result: HTTP %d' % status)
 
     def decrypt(self, image_path, out_dir, on_status=None):

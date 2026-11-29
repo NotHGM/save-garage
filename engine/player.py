@@ -54,7 +54,8 @@ import money
 
 FEATURE = 'player'
 CHAR, LOOKS = 0x22a87829, 0x9653b39d
-K_SETS, K_NAME, K_ATTRS, K_PROFILE = '$0xdad204f6', '$0xacec22be', '$0x749dbb9e', '$0x177caa16'
+K_SETS, K_NAME, K_ATTRS, K_PROFILE, K_PROFILE_LEVEL = (
+    '$0xdad204f6', '$0xacec22be', '$0x749dbb9e', '$0x177caa16', '$0x5a5b3473')
 K_REL, K_REL_CAP, K_REL_LOW, K_REL_LEVEL = '$0xab1347a3', '$0x41319109', '$0xe32a3fbf', '$0x650b110b'
 K_REL_OFF, K_REL_LOCKED = '$0xa166f47a', '$0x5a51aa09'
 K_OUTFITS, K_PARTS, K_ARMOUR, K_MAX, K_PART_FLAG, K_CACHED = ('$0x32fe6867', '$0x5e8a4ee1', '$0x45b925e3', '$0x9f8e2fa0',
@@ -72,11 +73,17 @@ METER_SLOT, METER_FULL = 24, 100
 SKILL_SLOTS = (9, 10, 13, 14, 15, 19, 20, 35)
 SKILL_MIN, SKILL_MAX = 1, 99
 SKILL_CHOICES = (60, 99)         # the most the game wrote in any save checked; what GarlicSaves writes
-NEVER = (0, 1, 2, 3, 17, 23, 30, 31, 32, 33)                   # core values and the two running meters
-PROFILE_MIN, PROFILE_MAX, PROFILE_NEW_GAME = -100.0, 0.25, -25.0
+CAPACITY_SLOTS = (0, 1, 2, 3, 30, 31, 32, 33)                  # managed by growth.py (all four copies kept in sync)
+METER_INTERNAL_SLOTS = (17, 23)                                # running meters managed by the game
+NEVER = CAPACITY_SLOTS + METER_INTERNAL_SLOTS
+PROFILE_MIN, PROFILE_MAX, PROFILE_NEW_GAME = -100.0, 100.0, -25.0
+# Criminal profile (temperament): level 0 + progress 9.0 is Professional (observed in real saves by Neon Tide, GPL-3.0).
+PROFILE_PRESETS = {'professional': (0, 9.0)}
+PROFILE_LEVEL_MIN, PROFILE_LEVEL_MAX = 0, 4
+REL_LEVEL_NAMES = ('Running on Empty', 'Partners in Crime', 'Crazy in Love', 'Hot Together')
 N_PARTS, VEST_PART, VEST_ARMOUR = 6, 1, 150.0
 KEYS = ('lucia', 'jason', 'relationship')                      # the World tab's edits handled here
-CHAR_KEYS = ('meter', 'skills', 'profile', 'vest')
+CHAR_KEYS = ('meter', 'skills', 'profile', 'profileLevel', 'vest')
 # why the Save data browser keeps the relationship's own fields read-only (see raw_rules)
 STORY_LIMIT = 'set by the story to limit the relationship'
 REL_LOCKED = 'the story has locked the relationship at this point'
@@ -150,14 +157,26 @@ def _attributes(t, m):
 
 
 def _profile(t, m):
-    """((start, end), token) of the criminal profile, or layout_changed."""
+    """((start, end), token) of the criminal profile progress, or layout_changed."""
     if K_PROFILE not in m or not _FLOAT.fullmatch(t[slice(*m[K_PROFILE])]):
         raise fl.FeatureError('layout_changed')
     return m[K_PROFILE], t[slice(*m[K_PROFILE])]
 
 
+def _profile_level(t, m):
+    """((start, end), int value) of the criminal profile level ($0x5a5b3473), or None if absent."""
+    if K_PROFILE_LEVEL not in m or not _INT.fullmatch(t[slice(*m[K_PROFILE_LEVEL])]):
+        return None
+    return m[K_PROFILE_LEVEL], int(t[slice(*m[K_PROFILE_LEVEL])])
+
+
+def _rel_level_for(score):
+    """Tier 0..3 matching score 0..100 (observed: 69 -> level 2, 95/100 -> level 3)."""
+    return 0 if score < 25 else 1 if score < 50 else 2 if score < 75 else 3
+
+
 def _relationship(t, root):
-    """({value, lowerCap, cap, level, locked, disabled}, span of the value), or layout_changed."""
+    """({value, lowerCap, cap, level, locked, disabled}, value span, level span), or layout_changed."""
     out = {}
     for k, name in ((K_REL, 'value'), (K_REL_LOW, 'lowerCap'), (K_REL_CAP, 'cap'), (K_REL_LEVEL, 'level')):
         tok = t[slice(*root[k])] if k in root else b''
@@ -171,7 +190,7 @@ def _relationship(t, root):
         out[name] = tok == b'true'
     if out['lowerCap'] > out['cap']:
         raise fl.FeatureError('layout_changed')
-    return out, root[K_REL]
+    return out, root[K_REL], root[K_REL_LEVEL]
 
 
 def _rel_problem(r):
@@ -260,7 +279,8 @@ def read(b):
         owns = {}
     chars = []
     for who, name in CHARACTERS:
-        c = {'key': who, 'name': name, 'meter': None, 'skills': None, 'profile': None, 'attributesProblem': set_problem}
+        c = {'key': who, 'name': name, 'meter': None, 'skills': None, 'profile': None, 'profileLevel': None,
+             'attributesProblem': set_problem}
         if sets:
             try:
                 _, toks = _attributes(t, sets[who])
@@ -272,20 +292,28 @@ def read(b):
                 c['profile'] = float(_profile(t, sets[who])[1])
             except fl.FeatureError:
                 pass
+            pl = _profile_level(t, sets[who])
+            if pl is not None:
+                c['profileLevel'] = pl[1]
         state, armour, top = _vest_state(lt, outfits.get(who), owns.get(who, False))
         c['vest'] = {'state': state, 'armour': armour, 'max': top, 'owned': owns.get(who)}
         chars.append(c)
     rel = {'problem': 'layout_changed'}
     if root is not None:
         try:
-            rel, _ = _relationship(t, root)
+            rel, _, _ = _relationship(t, root)
             rel['problem'] = _rel_problem(rel)
+            if 0 <= rel['level'] < len(REL_LEVEL_NAMES):
+                rel['levelName'] = REL_LEVEL_NAMES[rel['level']]
         except fl.FeatureError as e:
             rel = {'problem': str(e)}
     return {'feature': FEATURE, 'characters': chars, 'relationship': rel,
+            'relationshipLevels': list(REL_LEVEL_NAMES),
             'meterSlot': METER_SLOT, 'meterFull': METER_FULL, 'skillSlots': list(SKILL_SLOTS), 'skillMin': SKILL_MIN,
             'skillMax': SKILL_MAX, 'skillChoices': list(SKILL_CHOICES), 'profileMin': PROFILE_MIN,
-            'profileMax': PROFILE_MAX, 'profileNewGame': PROFILE_NEW_GAME, 'vestArmour': VEST_ARMOUR,
+            'profileMax': PROFILE_MAX, 'profileNewGame': PROFILE_NEW_GAME,
+            'profilePresets': {k: {'level': lv, 'progress': pr} for k, (lv, pr) in PROFILE_PRESETS.items()},
+            'vestArmour': VEST_ARMOUR,
             'risk': {'meter': 'caution', 'skills': 'experimental', 'profile': 'experimental', 'relationship': 'experimental',
                      'vest': 'experimental'}}
 
@@ -322,8 +350,18 @@ def _checked(edit):
             if not SKILL_MIN <= cc['skills'] <= SKILL_MAX:
                 raise fl.FeatureError('out_of_range')
         if c.get('profile') is not None:
-            cc['profile'] = _number(c['profile'], False)
-            if not PROFILE_MIN <= cc['profile'] <= PROFILE_MAX:
+            if isinstance(c['profile'], str):
+                preset = PROFILE_PRESETS.get(c['profile'].lower())
+                if preset is None:
+                    raise fl.FeatureError('bad_request')
+                cc['profileLevel'], cc['profile'] = preset
+            else:
+                cc['profile'] = _number(c['profile'], False)
+                if not PROFILE_MIN <= cc['profile'] <= PROFILE_MAX:
+                    raise fl.FeatureError('out_of_range')
+        if c.get('profileLevel') is not None:
+            cc['profileLevel'] = _number(c['profileLevel'], True)
+            if not PROFILE_LEVEL_MIN <= cc['profileLevel'] <= PROFILE_LEVEL_MAX:
                 raise fl.FeatureError('out_of_range')
         if c.get('vest') is not None:
             if c['vest'] is not True:
@@ -377,17 +415,34 @@ def apply(b, edit):
             if new != tok:
                 t = t[:vs] + new + t[ve:]
                 log.append({'what': 'world', 'label': 'Criminal profile (%s)' % name, 'from': float(tok), 'to': float(new)})
+        if c.get('profileLevel') is not None:
+            pl = _profile_level(t, _sets(t, _root(t))[who])
+            if pl is not None:
+                (lvs, lve), lold = pl
+                if lold != c['profileLevel']:
+                    t = t[:lvs] + (b'%d' % c['profileLevel']) + t[lve:]
+                    log.append({'what': 'world', 'label': 'Criminal profile tier (%s)' % name,
+                                'from': lold, 'to': c['profileLevel']})
     if edit.get('relationship') is not None:
-        rel, (vs, ve) = _relationship(t, _root(t))
+        rel, (vs, ve), (lvs, lve) = _relationship(t, _root(t))
         if _rel_problem(rel):
             raise fl.FeatureError(_rel_problem(rel))
         v = edit['relationship']
         if not rel['lowerCap'] <= v <= rel['cap']:
             raise fl.FeatureError('out_of_range')
+        want_lvl = _rel_level_for(v)
+        rel_edits = []
         if v != rel['value']:
             if t[vs:ve] != b'%d' % rel['value']:
                 raise fl.FeatureError('verify_failed')
-            t = t[:vs] + b'%d' % v + t[ve:]
+            rel_edits.append(((vs, ve), b'%d' % v))
+        if 0 <= rel['level'] < len(REL_LEVEL_NAMES) and rel['level'] != want_lvl:
+            if t[lvs:lve] != b'%d' % rel['level']:
+                raise fl.FeatureError('verify_failed')
+            rel_edits.append(((lvs, lve), b'%d' % want_lvl))
+        if rel_edits:
+            for (s0, e0), tok in sorted(rel_edits, key=lambda x: -x[0][0]):
+                t = t[:s0] + tok + t[e0:]
             log.append({'what': 'world', 'label': 'Relationship', 'from': rel['value'], 'to': v})
     if t != s.text(CHAR):
         s.set_text(CHAR, t)
@@ -421,7 +476,7 @@ def apply(b, edit):
 def relationship_rule(txt, path):
     """The relationship value: within the story's caps, read-only while the story has it locked or switched off."""
     try:
-        rel, _ = _relationship(txt, _root(txt))
+        rel, _, _ = _relationship(txt, _root(txt))
     except (fl.FeatureError, KeyError, IndexError, ValueError):
         return STORY_LIMIT
     if rel['disabled']:
@@ -432,9 +487,14 @@ def relationship_rule(txt, path):
 
 
 def attribute_rule(txt, path):
-    """One element of a character's attributes: the special meter up to 100 and the skills up to 99, as on the World tab."""
+    """One element of a character's attributes: capacity bars and internal meters are read-only here (use World tab),
+    the special meter is capped at 100 and the skills at 99."""
     if len(path) < 2 or path[-2] != '$data' or not isinstance(path[-1], int):
         return None
+    if path[-1] in CAPACITY_SLOTS:
+        return 'use the World tab (capacity bars keep all four copies in sync)'
+    if path[-1] in METER_INTERNAL_SLOTS:
+        return 'internal running meter managed by the game'
     if path[-1] == METER_SLOT:
         return (0, METER_FULL)
     if path[-1] in SKILL_SLOTS:

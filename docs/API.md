@@ -45,7 +45,7 @@ The whole app state, polled about once a second by the UI.
 
 ## GET /api/slot?file=…
 
-Editor data for one save: featured stats with the exact rows to edit, ammo and the weapons each character carries.
+Editor data for one save: featured stats with the exact rows to edit, carried `ammo`, experimental `missingAmmo` (negative `idx` entries cloned from the sibling protagonist's inventory), experimental pocket `meds` (Zombix & Adrenaline), carried `weapons`, and `guns` (including `experimental: true` recipes and `cloneable` Lucia ↔ Jason weapons).
 For the bank, `max` is what the bank's own money boxes hold at this point in the story, which shops spend from; an edit
 goes no higher unless it asks for the extra stacks (`stacks`, under `/api/patch` below). `maxStacks` is the limit with
 them: a $85,000 stack under the bank's $85,000 box for every inventory slot left above the 300 kept free, at most
@@ -116,21 +116,42 @@ characters' outfits (`armour`, `armourMax`). Two more parts are read on their ow
 and `errors` says why:
 
 - `player`: `characters`, one per character (`key` `lucia` or `jason`, `name`), with `meter` (attribute slot 24),
-  `skills` (the values of slots 9, 10, 13, 14, 15, 19, 20 and 35), `profile` (the criminal profile score),
-  `attributesProblem` (a refusal code when the attributes can't be edited) and `vest`
+  `skills` (the values of slots 9, 10, 13, 14, 15, 19, 20 and 35), `profile` (criminal profile progress), `profileLevel`
+  (0–4 when present), `attributesProblem` (a refusal code when the attributes can't be edited) and `vest`
   (`{"state": "can_add" | "worn" | "no_vest" | "unknown", "armour", "max", "owned"}`); `relationship` (`value`,
-  `lowerCap` and `cap`, the range the story allows now, `level`, `locked`, `disabled` and `problem`, a refusal code
-  while it can't be changed); and the limits: `meterFull` (100), `skillMin` and `skillMax` (1 and 99),
-  `skillChoices` (60 and 99), `profileMin` and `profileMax` (-100 and 0.25), `profileNewGame` (-25), `vestArmour` (150).
-- `levels`: `characters`, one per character (`key`, `name` and `levels`: `muscle` (strength), `cardio` and `focus`, each
-  `{"value", "stat", "max"}`, counted from 0 as the save keeps them: `value` is the level the game reads, `stat` the
-  copy in the stats, `max` 4 for strength and 3 for the others); `max` and `problem` (a refusal code).
+  `lowerCap` and `cap`, the range the story allows now, `level`, `levelName`, `locked`, `disabled` and `problem`, a
+  refusal code while it can't be changed); and the limits: `meterFull` (100), `skillMin` and `skillMax` (1 and 99),
+  `skillChoices` (60 and 99), `profileMin` and `profileMax` (-100 and 100), `profileNewGame` (-25), `profilePresets`
+  (`{"professional": {"level": 0, "progress": 9.0}}`), `vestArmour` (150).
+- `levels`: `characters`, one per character (`key`, `name`, `muscleMass`, `canLean`, `bodyNonZero` and `levels`:
+  `muscle` (strength), `cardio` and `focus`, each `{"value", "stat", "max"}`, counted from 0 as the save keeps them:
+  `value` is the level the game reads, `stat` the copy in the stats, `max` 4 for strength and 3 for the others); `max`
+  and `problem` (a refusal code).
 - `growth`: `characters`, one per character (`key`, `name` and `capacities`: `healthmax`, `staminamax`,
   `meleestaminamax` and `specialabilitymax`, each `{"value", "label", "max", "consistent"}`); `max` (100) and
   `problem` (a refusal code). `consistent` says whether the save's four copies of that capacity agree.
-- `fog`: the map's fog of war. `regions` uncovered in the save (`named` and `cells`), `known` (the 722 regions Save
-  Garage knows: `knownNamed` 52, `knownCells` 670), `mapTotal` (889), `missing` (known regions the save still lacks),
+- `fog`: the map's fog of war. `regions` uncovered in the save (`named` and `cells`), `known` (the 735 regions known:
+  `knownNamed` 52, `knownCells` 683), `mapTotal` (889), `missing` (known regions the save still lacks),
   `unknown` (regions in the save that Save Garage doesn't know, kept as they are) and `problem` (a refusal code).
+- `vehicles`: same structure as `GET /api/vehicles?file=…` (below).
+
+## GET /api/vehicles?file=…
+
+Vehicle records and native stock vehicle catalog for the Garage tab: `records` (each with `row`, `id`, `version`, `bytes`,
+`crc`, `crcValid`, `model`, `modelHash`, `label`, `class`, `plate`, `editable`, `layout`, `lightCandidates`, `repairable`,
+`conditionCandidate`, `conditionResettable`, `normalizedState`, `normalizedResettable`), `canAdd`, `pool` (`count`, `limit`
+40, `free`), and `catalog` (up to 143 native stock vehicle builds with `id`, `modelHash`, `label`, `class`, `air`, `sure`,
+`owned`). `problem` is `"vehicle_layout"` if the Vehicles section cannot be read.
+
+## GET /api/missions?file=…
+
+Advanced Mission Flag Repair & Override data resolved from `NotHGM/gta6-hash-database` (`engine/missiondata.py`):
+`editable` (`true` when `ScriptGameCompletion` `0x5299e475` is present), `containerBytes`, `total`, `counts`
+(`Completed`, `Active/In-Progress`, `Locked`, `Missed`), `stuckCount`, `storySummary` (`finaleDone`, `sunsetDone`,
+`storyRecords`, `optionalRecords`, `protectedSections`), `sectionsPresent`, and `missions` (each with `id`, `ownerId`,
+`altIds`, `missionId`, `title`, `kind`, `storyProtected`, `strand`, `strandLabel`, `chapter`, `checklistKey`, `state`,
+`stuck`, `diagnostic`, `completionType`, `defaultType`, `mapFlags`, `blipActive`, `ambientState`, `medal`, `nextGate`,
+`nextGateTitle`, `prevGate`, `confidence`).
 
 ## GET /api/savedata?file=…[&section=…&path=…&offset=…]
 
@@ -155,11 +176,11 @@ slot 24 to 100; an armour part's fArmour goes up to its fMaxArmour, and fMaxArmo
 | `/api/download` | none | Downloads, backs up and decrypts the GTA VI saves |
 | `/api/choose-account` | `{"owner": "<account id>"}` | Answers the download's question when several PS5 accounts have a GTA VI save: while the job's stage is `choose_account`, `job.accounts` lists `{id, name, saves}` and only those ids are accepted |
 | `/api/stunt-edits` | `{"file": "…", "groups": ["jumps", "base", "bridges"]}` | The stat edits that mark those stunt types found and completed, for the page to add to `stats` |
-| `/api/preview` | `{"file": "…", "stats": [...], "completion": {...}, "guns": {...}}` | Works out the 100% checklist as it would be after these edits, without writing anything: `{"ok": true, "overall": {...}, "lines": [{key, value, of, percent, done}]}`, or `{"ok": false, "failed": [part names]}` naming the parts that fail on this save (`guns` among them) |
-| `/api/patch` | `{"slot": "…", "money": [...], "ammo": [...], "stats": [...], "guns": {...}, "completion": {...}, "world": {...}, "raw": [...]}` | Applies every edit for one save to its original, re-encrypts it and gets it ready to send. `guns` the Ammo tab's guns to add (below), `completion` holds one choice per part (see the Completion tab, and the cheats below), `world` the World tab's edits (below), `raw` single Save data values |
-| `/api/patch-many` | `{"items": [{"slot": "…", "money": [...], …}, …]}` | Saves several saves' edits in one job, one save after the other (at most 32, each save once). Each item is what `/api/patch` takes. While it runs, `job.slotFile`, `job.slotIndex` and `job.slotCount` say which save it is on. A save whose edits change nothing is passed over; any other refusal stops the job there (its `detail` ends with `(save n of N: file)`), and the saves before it stay saved |
-| `/api/copy-edits` | `{"from": "…", "to": ["…", …], "edits": {"money": [...], …}}` | Matches one save's edits to other saves, without writing anything: `{"results": {"<file>": {"edits": {...}, "count": 3, "skipped": [{part, label, why}]}}}`, or `{"error": "<code>"}` for a save it can't do. Each edit goes to the same thing in the other save: a money edit to the same account or wallet, at most that save's `max` (its extra stacks and the BuckMe limit fix only where it has them); an ammo edit to the same ammo type of the same character, at most its full load; a stat edit to the same stat (its base, qualifier and owner hashes). World and Completion choices are copied as they are, and guns only the ones that save offers. Save data (`raw`) edits are never copied. Each save's edits are tried on a copy of it, and a part it refuses is left out, named in `skipped` with the reason |
-| `/api/restore` | none | Puts the original saves back, ready to send |
+| `/api/preview` | `{"file": "…", "stats": [...], "completion": {...}, "guns": {...}, "missions": {...}}` | Works out the 100% checklist as it would be after these edits, without writing anything: `{"ok": true, "overall": {...}, "lines": [{key, value, of, percent, done}]}`, or `{"ok": false, "failed": [part names]}` naming the parts that fail on this save (`guns` and `missions` among them) |
+| `/api/patch` | `{"slot": "…", "money": [...], "ammo": [...], "meds": [...], "stats": [...], "guns": {...}, "vehicles": {...}, "completion": {...}, "missions": {...}, "world": {...}, "raw": [...]}` | Applies every edit for one save to its original, re-encrypts it and gets it ready to send. `completion.postStory100` runs Safe Default Post-Story 100% mode (non-story progression + 1-ULP 100.0% counter, locking story sections & `NonInteractiveEvents` `0xf3401149`). `missions` takes `{"overrides": [{"id": "<8-hex>", "action": "complete" | "active"}], "confirmStoryOverride": bool}` with paired checklist/blip/gate sync and strict identical decrypted container byte length |
+| `/api/patch-many` | `{"items": [{"slot": "…", "money": [...], …}, …]}` | Saves several saves' edits in one job, one save after the other (at most 32, each save once). Requires GarlicSaves sign-in (`not_signed_in` otherwise). Each item is what `/api/patch` takes. While it runs, `job.slotFile`, `job.slotIndex` and `job.slotCount` say which save it is on. A save whose edits change nothing is passed over; any other refusal stops the job there (its `detail` ends with `(save n of N: file)`), and the saves before it stay saved |
+| `/api/copy-edits` | `{"from": "…", "to": ["…", …], "edits": {"money": [...], …}}` | Matches one save's edits to other saves, without writing anything: `{"results": {"<file>": {"edits": {...}, "count": 3, "skipped": [{part, label, why}]}}}`, or `{"error": "<code>"}` for a save it can't do. Copies money (incl. editable bed stash), ammo (incl. missing ammo), meds, stats, World (clamping relationship to target caps), Completion, and guns (incl. `'all'` and `clone`; already-owned guns are quietly omitted). Save data (`raw`) and `vehicles` are save-specific and never copied. Uses fine-grained fallback when a combined patch fails |
+| `/api/restore` | none or `{"slot": "…"}` | Puts the original save(s) back into the transfer library, ready to send. Omit `slot` to restore all modified saves, or pass `slot` to restore only that save |
 | `/api/upload` | none | Starts sending the save back to the PS5 |
 | `/api/cancel` | none | Stops the current task |
 | `/api/quit` | none | Closes Save Garage (refused while a transfer is running) |

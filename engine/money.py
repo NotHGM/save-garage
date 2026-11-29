@@ -52,14 +52,14 @@ CASH_MAX = 20000
 BIG_BOXES = ((0xa61b8949, joaat('slotid_currency_cash_400000'), 400000),
              (0x6ab81283, joaat('slotid_currency_cash_500000'), 500000),
              (0x88e64edf, joaat('slotid_currency_cash_1000000'), 1000000))
-# Checking's own boxes in the game's fill order (box item, money slot, capacity). The slot names are unknown, the ids
-# come from game-written saves. 15,000 is exact (the box sits full at 15,000). 85,000 is the capacity known so far
-# (a PS5 kept it). The third box's real capacity is unknown: 123,844 is the most natural play is known to have put in
-# it, so a box that already holds more counts as that much. The fourth own box, 0xdb44180c, has never held money in a
-# save, so its money slot and capacity are unknown; like any other box not listed here, its money is kept as it is.
+# Checking's own boxes in the game's fill order (box item, money slot, capacity). The four boxes add up to $2,000,000
+# (15,000 + 85,000 + 400,000 + 1,500,000) and reproduce real saves when deposits fill smallest-first (box 3's 400,000
+# limit and box 4's slot 0x33aff5cf / 1,500,000 limit from Neon Tide, GPL-3.0). A box that already holds more than the
+# listed cap keeps what it holds (_checking_caps); Save Garage never adds checking boxes the story has not granted yet.
 CHECKING_BOXES = ((0x26457c8e, 0x006854cf, 15000),
                   (0x33894998, 0x81cc2559, 85000),
-                  (0x00fc0216, 0x9e5f7b71, 123844))
+                  (0x00fc0216, 0x9e5f7b71, 400000),
+                  (0xdb44180c, 0x33aff5cf, 1500000))
 # Checking's 85,000 box takes any number of stacks: every money row under it holds up to 85,000 and the game counts them
 # all, in the balance and in the limit. GarlicSaves' GTA VI editor fills a bank this way (reported tested in game), but
 # no game-written save seen so far has a second row under the box, and Save Garage's stacks were never tested on a PS5:
@@ -85,7 +85,13 @@ ACCOUNTS = {
                                         (0xb84a2da6, joaat('slotid_currency_cash_95000'), 95000)) + BIG_BOXES),
 }
 STAT_CASH = (552, 3273)
+STAT_CASH_BASE = 265
 STAT_CHECKING, STAT_CASH_PLUS_CHECKING, STAT_SAVINGS = 262, 274, 275
+H_STAT_CASH = joaat('moneyownednowpocket')                 # 0x6cd9e9f2
+H_STAT_CHECKING = joaat('moneyownednowbank')               # 0xf910bc27
+H_STAT_CASH_PLUS_CHECKING = joaat('moneyownednow')         # 0xfac57990
+H_STAT_SAVINGS = joaat('moneyownednowsavings')             # 0x76ec53b8
+MONEY_STAT_HASHES = (H_STAT_CASH, H_STAT_CHECKING, H_STAT_CASH_PLUS_CHECKING, H_STAT_SAVINGS)
 SEC_INV, SEC_STAT, SEC_LEDGER = 0xd3f59a5e, 0x0635cbd9, 0x6296c122
 K_MAIN, K_GUID, K_PARENT, K_ITEM, K_SLOT, K_QTY, K_FLAG = '$0xfc8f2620', '$0xb4bfeab1', '$0xc5730137', '$0xbe8e255c', '$0x12ae4287', '$0xe3fead7a', '$0x63b44f39'
 K_ITEMS, K_PARENTS = '$0xabb1e011', '$0xd558e4da'
@@ -315,10 +321,32 @@ def scan(b):
                 cash = v['slot'][k] == CASH_SLOT
                 items.append(dict({'inv': n, 'idx': k, 'type': v['slot'][k], 'kind': 'cash' if cash else 'other', 'value': q}, **({'max': CASH_MAX} if cash else {})))
     items.sort(key=lambda x: (x['inv'], x['idx']))
-    st = json.loads(secs[_sec(ents, SEC_STAT)])['$0x7a47cb05']['$0x0635cbd9']['$0x97232209']
+    st_root = json.loads(secs[_sec(ents, SEC_STAT)])['$0x7a47cb05']['$0x0635cbd9']
+    st = st_root['$0x97232209']
     stats = st['$0x450ce2f0']['$data']
-    info = {'items': items, 'stats': stats, 'statIds': st['$0x92f37a48']['$data'], 'statChars': st['$0x46be9d78']['$data'],
-            'statCash': [stats[i] for i in STAT_CASH], 'ledger': None, 'savings': None, 'ledgers': {}, 'ledger_last': None}
+    stat_ids = st['$0x92f37a48']['$data']
+    stat_chars = st['$0x46be9d78']['$data']
+    base_hashes = _data(st_root.get('$0x50983a95'))
+    bmap = {h & 0xffffffff: i for i, h in enumerate(base_hashes) if isinstance(h, int)}
+    stat_bases = {
+        'cash': bmap.get(H_STAT_CASH, STAT_CASH_BASE),
+        'checking': bmap.get(H_STAT_CHECKING, STAT_CHECKING),
+        'combined': bmap.get(H_STAT_CASH_PLUS_CHECKING, STAT_CASH_PLUS_CHECKING),
+        'savings': bmap.get(H_STAT_SAVINGS, STAT_SAVINGS),
+    }
+    stat_cash = []
+    for owner in (1, 2):
+        row = next((i for i, (sid, ch) in enumerate(zip(stat_ids, stat_chars))
+                    if sid == stat_bases['cash'] and ch == owner), None)
+        if row is not None:
+            stat_cash.append(stats[row])
+        elif STAT_CASH[owner - 1] < len(stats):
+            stat_cash.append(stats[STAT_CASH[owner - 1]])
+        else:
+            stat_cash.append(None)
+    info = {'items': items, 'stats': stats, 'statIds': stat_ids, 'statChars': stat_chars,
+            'statBases': stat_bases, 'statCash': stat_cash,
+            'ledger': None, 'savings': None, 'ledgers': {}, 'ledger_last': None}
     try:
         book = json.loads(secs[_sec(ents, SEC_LEDGER)])['$0x24d043f2']['$0x6296c122']['$0x45a134ec']
         for l in book[LEDGER_CHECKING]:                     # both protagonists' checking entries are mixed; take the last one of each
@@ -330,6 +358,13 @@ def scan(b):
             info['ledger_last'] = {'entry': l[K_ENTRY], 'amount': l[K_DELTA], 'balance': l[K_BALANCE]}
         l = book[LEDGER_SAVINGS][-1]
         info['savings'] = {'entry': l[K_ENTRY], 'amount': l[K_DELTA], 'balance': l[K_BALANCE]}
+    except Exception:
+        pass
+    try:
+        import stash, emptybank
+        stash.annotate(inv_txt, info)
+        emptybank.annotate(inv_txt, info)
+        info['items'].sort(key=lambda x: (x['inv'], x['idx']))
     except Exception:
         pass
     return info
@@ -393,6 +428,19 @@ def _set_account(txt, nth, kind, target):
         if cur and cur['money_row'] is not None:
             if cur['first'] != amount:
                 txt = _set(txt, _qty_span(txt, nth), cur['money_row'], cur['first'], amount)
+            # Clean up extra stacked rows under non-STACK_BOX boxes (e.g. external editors stacking 0xdb44180c)
+            extra = cur['rows'][1:] if not (kind == 'bank' and box == STACK_BOX) else []
+            if extra:
+                v_now = _inventory(txt, nth)
+                removable = [r for r in extra if v_now['guid'][r] not in v_now['parents']]
+                if removable:
+                    txt = _remove_rows(txt, nth, removable)
+                leftover = [r for r in extra if r not in set(removable)]
+                if leftover:
+                    v_now = _inventory(txt, nth)
+                    z = {r: (v_now['qty'][r], 0) for r in leftover if v_now['qty'][r]}
+                    if z:
+                        txt = _set_many(txt, _qty_span(txt, nth), z)
             continue
         if not amount:
             continue
@@ -550,25 +598,40 @@ def _remove_foreign(txt, nth):
 
 
 def _fill_stacks(txt, nth, left):
-    """Put what is left into checking's extra 85,000 stacks: the rows under the 85,000 box after its first, in order
-    (emptied when nothing is left), then new rows under the box. Returns (text, what still did not fit)."""
+    """Put what is left into checking's extra 85,000 stacks: the rows under the 85,000 box after its first, in order,
+    then new rows under the box. Extra stack rows emptied to 0 (e.g. after lowering a bank back to its own boxes) are
+    removed so they stop occupying Items entries. Returns (text, what still did not fit)."""
     v = _inventory(txt, nth)
     stack = next((x for x in _account(v, 'bank') or [] if x['box'] == STACK_BOX), None)
     if stack is None:
         return txt, left
     changes = {}
+    empty_rows = []
     for r in stack['rows'][1:]:
         amount = min(STACK_MAX, left); left -= amount
-        if v['qty'][r] != amount:
+        if amount == 0:
+            empty_rows.append(r)
+        elif v['qty'][r] != amount:
             changes[r] = (v['qty'][r], amount)
     if changes:
         txt = _set_many(txt, _qty_span(txt, nth), changes)
+    if empty_rows:
+        v_now = _inventory(txt, nth)
+        removable = [r for r in empty_rows if v_now['guid'][r] not in v_now['parents']]
+        if removable:
+            txt = _remove_rows(txt, nth, removable)
+        else:
+            zero_fallback = {r: (v_now['qty'][r], 0) for r in empty_rows if v_now['qty'][r]}
+            if zero_fallback:
+                txt = _set_many(txt, _qty_span(txt, nth), zero_fallback)
     n = -(-left // STACK_MAX)
     if n <= 0:
         return txt, left
     if _inventory(txt, nth)['items_n'] + n > ITEM_LIMIT - ITEM_RESERVE:
         return txt, left
-    txt, box_idx = _parent_index(txt, nth, v['guid'][stack['box_row']])
+    v_now = _inventory(txt, nth)
+    stack_now = next((x for x in _account(v_now, 'bank') or [] if x['box'] == STACK_BOX), None)
+    txt, box_idx = _parent_index(txt, nth, v_now['guid'][stack_now['box_row']])
     amounts = [STACK_MAX] * (n - 1) + [left - STACK_MAX * (n - 1)]
     return _add_rows(txt, nth, _inventory(txt, nth), box_idx, MONEY_CAT, STACK_SLOT, amounts), 0
 
@@ -576,20 +639,34 @@ def _fill_stacks(txt, nth, left):
 def patch(b, changes):
     """changes: [{inv, idx, value (old), newValue, stacks (optional, true or false), repair (optional, true or false)}]
     -> (new file bytes, log). Values above the limit are written as the limit: 'max', or for the bank with 'stacks': True,
-    'maxStacks', its extra 85,000 stacks included. A lower bank balance is always allowed, and empties the extra stacks
+    'maxStacks', its extra 85,000 stacks included. A lower bank balance is always allowed, and removes the extra stacks
     it no longer needs. 'repair': True (bank only) also takes the Family Savings boxes an old version put under the bank
     out of it (_remove_foreign), so BuckMe's limit is the game's again; with the same total it changes nothing else."""
     ents, secs, gaps, head, tail = _load(b)
     info = scan(b); log = []
     i_inv, i_stat = _sec(ents, SEC_INV), _sec(ents, SEC_STAT)
+    cur_stats = list(info['stats'])
+    ids, chars = info['statIds'], info['statChars']
+    bases = info.get('statBases') or {'cash': STAT_CASH_BASE, 'checking': STAT_CHECKING,
+                                      'combined': STAT_CASH_PLUS_CHECKING, 'savings': STAT_SAVINGS}
+    b_cash, b_chk, b_comb, b_sav = bases['cash'], bases['checking'], bases['combined'], bases['savings']
+    cur_ledger = dict(info['ledger_last']) if info.get('ledger_last') else None
+    cur_savings = dict(info['savings']) if info.get('savings') else None
 
     def stat(si, old, new):
         secs[i_stat] = _set(secs[i_stat], _stat_span(secs[i_stat]), si, old, new)
+        cur_stats[si] = new
 
-    for ch in changes:
+    def _order(ch):
+        it = next((x for x in info['items'] if same_item(x, ch)), None)
+        return 1 if it and it['kind'] in ACCOUNTS else 0
+
+    for ch in sorted(changes, key=_order):
         it = next((x for x in info['items'] if same_item(x, ch)), None)
         if not it or it['value'] != ch['value']:
             raise SaveError('stale_item')
+        if it.get('readOnly'):
+            raise SaveError('read_only')
         stacks, repair = ch.get('stacks', False), ch.get('repair', False)
         if not isinstance(stacks, bool) or not isinstance(repair, bool) or (repair and it['kind'] != 'bank'):
             raise SaveError('bad_request')
@@ -617,35 +694,58 @@ def patch(b, changes):
         else:
             secs[i_inv] = _set(secs[i_inv], _qty_span(secs[i_inv], it['inv']), it['idx'], old, nv)
         log.append({'what': 'inventory', 'kind': it['kind'], 'from': old, 'to': nv})
-        ids, chars, vals = info['statIds'], info['statChars'], info['stats']
         if it['kind'] == 'bank':
-            spend = it.get('spendable', old)    # the game writes stat 262 from checking's own boxes: after an earlier edit it is this, not old
-            for si, sid in enumerate(ids):                  # stats owners 1 / 2 are inventories 0 / 1
-                if chars[si] != it['inv'] + 1:
-                    continue
-                if sid == STAT_CHECKING and vals[si] in (old, spend):
-                    stat(si, vals[si], nv); log.append({'what': 'stat_bank'})
-                elif sid == STAT_CASH_PLUS_CHECKING and vals[si] >= spend:
-                    basis = old if vals[si] >= old else spend
-                    stat(si, vals[si], vals[si] - basis + nv); log.append({'what': 'stat_bank'})
-            led = info['ledger_last']
-            if led:     # the newest ledger entry's balance must equal checking (the account is shared); also fixes mismatches left by older inventory-only edits
+            if it.get('emptyAccount') and info.get('emptyBankMirrors'):
+                sb, sc = info['emptyBankMirrors']
+                stat(sb, cur_stats[sb], nv); log.append({'what': 'stat_bank'})
+                stat(sc, cur_stats[sc], cur_stats[sc] + nv); log.append({'what': 'stat_bank'})
+            else:
+                spend = it.get('spendable', old)    # the game writes checking stat from own boxes: after an earlier edit it is this, not old
+                for si, sid in enumerate(ids):                  # stats owners 1 / 2 are inventories 0 / 1
+                    if chars[si] != it['inv'] + 1:
+                        continue
+                    if sid == b_chk and cur_stats[si] in (old, spend):
+                        stat(si, cur_stats[si], nv); log.append({'what': 'stat_bank'})
+                    elif sid == b_comb and cur_stats[si] >= spend:
+                        basis = old if cur_stats[si] >= old else spend
+                        stat(si, cur_stats[si], cur_stats[si] - basis + nv); log.append({'what': 'stat_bank'})
+            if cur_ledger:     # the newest ledger entry's balance must equal checking (the account is shared); also fixes mismatches left by older inventory-only edits
                 i_led = _sec(ents, SEC_LEDGER)
-                secs[i_led] = _ledger_set(secs[i_led], LEDGER_CHECKING, led['entry'], led['amount'], led['balance'], led['amount'] + nv - led['balance'], nv)
+                new_delta = cur_ledger['amount'] + nv - cur_ledger['balance']
+                secs[i_led] = _ledger_set(secs[i_led], LEDGER_CHECKING, cur_ledger['entry'], cur_ledger['amount'],
+                                          cur_ledger['balance'], new_delta, nv)
+                cur_ledger['amount'], cur_ledger['balance'] = new_delta, nv
                 log.append({'what': 'ledger'})
             else:
                 log.append({'what': 'ledger_skipped'})
         elif it['kind'] == 'savings':
             for si, sid in enumerate(ids):
-                if sid == STAT_SAVINGS and vals[si] == old:
+                if sid == b_sav and cur_stats[si] == old:
                     stat(si, old, nv); log.append({'what': 'stat_savings'})
-            sav = info['savings']
-            if sav:
+            if cur_savings:
                 i_led = _sec(ents, SEC_LEDGER)
-                secs[i_led] = _ledger_set(secs[i_led], LEDGER_SAVINGS, sav['entry'], sav['amount'], sav['balance'], sav['amount'] + nv - sav['balance'], nv)
+                new_delta = cur_savings['amount'] + nv - cur_savings['balance']
+                secs[i_led] = _ledger_set(secs[i_led], LEDGER_SAVINGS, cur_savings['entry'], cur_savings['amount'],
+                                          cur_savings['balance'], new_delta, nv)
+                cur_savings['amount'], cur_savings['balance'] = new_delta, nv
                 log.append({'what': 'savings_ledger'})
         elif it['kind'] == 'cash':
-            for j, si in enumerate(STAT_CASH):
-                if info['statCash'][j] == old:
+            owner = it['inv'] + 1
+            cash_rows = [si for si, (sid, ch_o) in enumerate(zip(ids, chars)) if sid == b_cash and ch_o == owner]
+            if cash_rows:
+                for si in cash_rows:
+                    if cur_stats[si] == old:
+                        stat(si, old, nv); log.append({'what': 'stat_cash'})
+            elif it['inv'] in (0, 1) and STAT_CASH[it['inv']] < len(cur_stats):
+                si = STAT_CASH[it['inv']]
+                if cur_stats[si] == old:
                     stat(si, old, nv); log.append({'what': 'stat_cash'})
+            delta = nv - old
+            for si, (sid, ch_o) in enumerate(zip(ids, chars)):
+                if sid == b_comb and ch_o == owner and cur_stats[si] >= old:
+                    stat(si, cur_stats[si], cur_stats[si] + delta); log.append({'what': 'stat_cash'})
+        elif it['kind'] == 'stash':
+            delta = nv - old
+            for si in info.get('stashMirrors') or ():
+                stat(si, cur_stats[si], cur_stats[si] + delta); log.append({'what': 'stat_stash'})
     return _rebuild(head, ents, secs, gaps, tail, len(b)), log

@@ -20,6 +20,7 @@ READ_ONLY = {
     0x029bbf82: 'the game version',
     0x7e56d644: 'vehicle records are protected by a checksum',
     0xd9851844: 'the story flow',
+    0xf3401149: 'story-linked non-interactive events (protects departed character states)',
     0xc5c89169: 'script state',
     0xe9bcf3c7: 'heist state',
     money.SEC_INV: 'use the Money and Ammo tabs',

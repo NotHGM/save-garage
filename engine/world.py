@@ -11,6 +11,7 @@ fMaxHealth stays 100 (overpowered health), so edits stay within 1..250. Armour i
 characters' saved outfits, up to that part's fMaxArmour.
 """
 import calendar
+import math
 
 import jsonedit as je
 import money
@@ -61,35 +62,47 @@ def read(b):
 
 def apply(b, edit):
     """edit: {'time': {'hour': h, 'minute': m}, 'health': value, 'armour': 'full'}; any key may be missing."""
+    if not isinstance(edit, dict):
+        raise WorldError('bad_request')
     ents, secs, gaps, head, tail = money._load(b)
     log = []
-    i_simple, i_persist, i_spawn = money._sec(ents, SIMPLE), money._sec(ents, PERSIST), money._sec(ents, SPAWN)
-    if edit.get('time'):
-        h, m = int(edit['time'].get('hour', -1)), int(edit['time'].get('minute', -1))
-        s = int(edit['time'].get('second', 0))
-        if not (0 <= h <= 23 and 0 <= m <= 59 and 0 <= s <= 59):
+    if edit.get('time') is not None:
+        tm = edit['time']
+        if not isinstance(tm, dict):
+            raise WorldError('bad_request')
+        h, m, s = tm.get('hour', -1), tm.get('minute', -1), tm.get('second', 0)
+        if any(isinstance(x, bool) or not isinstance(x, int) for x in (h, m, s)) or not (0 <= h <= 23 and 0 <= m <= 59 and 0 <= s <= 59):
             raise WorldError('bad_time')
+        i_simple, i_persist, i_spawn = money._sec(ents, SIMPLE), money._sec(ents, PERSIST), money._sec(ents, SPAWN)
         now = {k: _num(je.get(secs[i_simple], _code(SIMPLE) + [v])) for k, v in K.items()}
-        for i, h_sec in ((i_simple, SIMPLE), (i_persist, PERSIST)):
-            t = secs[i]
-            for k, v in (('hour', h), ('minute', m), ('second', s)):
-                t = je.put(t, _code(h_sec) + [K[k]], je.fmt_int(v))
-            secs[i] = t
-        epoch = calendar.timegm((now['year'], now['month'] + 1, now['day'], h, m, s))
-        secs[i_spawn] = je.put(secs[i_spawn], _spawn() + [LAST_TIME], je.fmt_int(epoch))
-        log.append({'what': 'world', 'label': 'Time of day', 'from': '%02d:%02d' % (now['hour'], now['minute']), 'to': '%02d:%02d' % (h, m)})
+        if (now['hour'], now['minute'], now['second']) != (h, m, s):
+            for i, h_sec in ((i_simple, SIMPLE), (i_persist, PERSIST)):
+                t = secs[i]
+                for k, v in (('hour', h), ('minute', m), ('second', s)):
+                    t = je.put(t, _code(h_sec) + [K[k]], je.fmt_int(v))
+                secs[i] = t
+            epoch = calendar.timegm((now['year'], now['month'] + 1, now['day'], h, m, s))
+            secs[i_spawn] = je.put(secs[i_spawn], _spawn() + [LAST_TIME], je.fmt_int(epoch))
+            log.append({'what': 'world', 'label': 'Time of day', 'from': '%02d:%02d' % (now['hour'], now['minute']), 'to': '%02d:%02d' % (h, m)})
     if edit.get('health') is not None:
-        v = float(edit['health'])
+        hv = edit['health']
+        if isinstance(hv, bool) or not isinstance(hv, (int, float)) or not math.isfinite(hv):
+            raise WorldError('bad_value')
+        v = float(hv)
         if not 1 <= v <= HEALTH_MAX:
             raise WorldError('out_of_range')
         i = money._sec(ents, PED)
         old = _num(je.get(secs[i], _code(PED) + [HEALTH]))
-        secs[i] = je.put(secs[i], _code(PED) + [HEALTH], je.fmt_float(v))
-        log.append({'what': 'world', 'label': 'Health', 'from': old, 'to': v})
-    if edit.get('armour') == 'full':
+        if abs(float(old) - v) > 1e-6:
+            secs[i] = je.put(secs[i], _code(PED) + [HEALTH], je.fmt_float(v))
+            log.append({'what': 'world', 'label': 'Health', 'from': old, 'to': v})
+    if edit.get('armour') is not None:
+        if edit['armour'] != 'full':
+            raise WorldError('bad_request')
         i = money._sec(ents, LOOKS)
         t = secs[i]
         before = after = 0.0
+        changed = False
         for c, _ in je.members(t, _code(LOOKS) + [OUTFITS]):
             for p, _ in je.members(t, _code(LOOKS) + [OUTFITS, c, ARMOUR_PARTS]):
                 base = _code(LOOKS) + [OUTFITS, c, ARMOUR_PARTS, p]
@@ -97,8 +110,10 @@ def apply(b, edit):
                 before += cur; after += max(cur, mx)
                 if mx > cur:
                     t = je.put(t, base + [ARMOUR], je.fmt_float(mx))
-        secs[i] = t
-        log.append({'what': 'world', 'label': 'Armour', 'from': before, 'to': after})
+                    changed = True
+        if changed:
+            secs[i] = t
+            log.append({'what': 'world', 'label': 'Armour', 'from': before, 'to': after})
     if not log:
         return b, log
     return money._rebuild(head, ents, secs, gaps, tail, len(b)), log

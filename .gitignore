@@ -1,16 +1,37 @@
-# runtime data: saves, backups and pairing files never belong in git
-data/
-build_out/
-dist/
-__pycache__/
-*.pyc
-*.spec
+# Runtime data: saves, backups, config and pairing files never belong in git
+/data/
+/backups/
+/.update/
+
+# Local secrets and release signing keys
+.env
+.env.*
+*.key
+*.pem
+
+# Python environments, bytecode and test caches
 .venv/
-.DS_Store
-# research notes, scratch work and save data never belong in this repo
-research*/
-dev_scratch/
-backups/
-screenshots/
-# the build marker scripts/package_release.sh writes into each package: a checkout never has one
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build and packaging outputs
+/build/
+/build_out/
+/dist/
+*.spec
+# Build marker scripts/package_release.sh writes into each package: a checkout never has one
 /build.json
+
+# Research notes, scratch work and local captures never belong in this repo
+/research*/
+/dev_scratch/
+/screenshots/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
