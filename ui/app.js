@@ -207,7 +207,7 @@
     save_unknown_fix: 'Save Garage doesn’t know this story fix. Reload the page and try again.',
     no_change: 'Nothing changed. Edit a value first.',
     port_in_use: 'Ports 1004 to 1006 are already in use. Close any other save-transfer tool or another copy of Save Garage.',
-    upload_incomplete: 'Only part of the save reached the PS5. Your backup is safe, so send it again.',
+    upload_incomplete: 'The transfer to the PS5 could not be confirmed. Your backup is safe; please send the save again.',
     // a file from this computer, or putting it into a save of a download (pull request #34)
     invalid_recovery_file: 'That file isn’t a decrypted GTA VI story save Save Garage can open. Choose memory.dat or a SARC file, such as SARC0001, of up to 32 MB.',
     incomplete_backup: 'The backup on this computer doesn’t match what was downloaded. Keep the saves on your PS5 and download them again.',
