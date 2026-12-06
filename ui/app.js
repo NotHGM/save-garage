@@ -2735,13 +2735,13 @@
     const pic = w
       ? `<button type="button" class="pic pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(g.label)}" data-sub="${esc(g.kind || '')}" aria-label="${esc(T(`Preview ${g.label}`))}">${weaponPic(g.name, g.label)}</button>`
       : `<span class="pic is-fallback">${weaponPic(g.name, g.label)}</span>`;
-    return `<li>${pic}<span class="nm">${esc(g.label)}</span>${g.kind ? `<span class="kind">${esc(g.kind)}</span>` : ''}</li>`;
+    return `<li>${pic}<span class="nm" data-no-i18n>${esc(g.label)}</span>${g.kind ? `<span class="kind">${esc(g.kind)}</span>` : ''}</li>`;
   };
   const gunItem = (who, g, on, mode = 'verified') => {
     const w = weaponArt(g.name, g.label);
     const zoom = w ? `<button type="button" class="pic-zoom" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(g.label)}" data-sub="${esc(g.kind || '')}" title="Preview" aria-label="${esc(T(`Preview ${g.label}`))}">${ic('zoom')}</button>` : '';
     return `<li class="${on ? 'on' : ''}">${zoom}<label><input type="checkbox" data-gun="${who}" data-gun-mode="${mode}" data-id="${esc(g.id)}" ${on ? 'checked' : ''}>
-    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.label)}</span><span class="nm">${esc(g.label)}</span><span class="kind">${esc([g.kind, g.ammo ? `×${nf.format(g.ammo)}` : '', mode === 'copy' && g.parts ? `${nf.format(g.parts)} ${g.parts === 1 ? 'part' : 'parts'}` : ''].filter(Boolean).join(' '))}</span></label></li>`;
+    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.label)}</span><span class="nm" data-no-i18n>${esc(g.label)}</span><span class="kind">${[g.kind, g.ammo ? `×${nf.format(g.ammo)}` : '', mode === 'copy' && g.parts ? `${nf.format(g.parts)} ${g.parts === 1 ? 'part' : 'parts'}` : ''].filter(Boolean).map(text => `<span>${esc(text)}</span>`).join(' ')}</span></label></li>`;
   };
   // Lucia or Jason in a heading: their round avatar, then the name
   const person = (key, name) => `<span class="who" style="--tube: var(--sg-tube-${key})"><img src="art/${key}-avatar-256.webp" alt="" width="256" height="256" decoding="async">${esc(name)}</span>`;
@@ -2840,7 +2840,7 @@
     const w = weaponArt(g.name, g.gunLabel);
     const notes = [g.gunLabel, g.withGun ? T('with the gun') : '', g.edition ? T('edition') : '', g.gameWritten ? '' : T('not seen in a game save')].filter(Boolean).join(', ');
     return `<li class="${on ? 'on' : ''}"><label><input type="checkbox" data-gun="${who}" data-gun-mode="legendary" data-id="${esc(g.id)}" ${on ? 'checked' : ''}>
-    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel)}</span><span class="nm">${esc(g.label)}</span><span class="kind">${esc(notes)}</span></label></li>`;
+    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel)}</span><span class="nm" data-no-i18n>${esc(g.label)}</span><span class="kind">${esc(notes)}</span></label></li>`;
   };
   function legendarySection(G, picks) {
     const ch = (G?.characters || []).filter(c => !c.problem);
@@ -11040,7 +11040,7 @@
     return `<section class="title-card"><span class="chip">Usage</span><h1>Service and failover</h1>
         <p>How the decryption service is answering this computer right now. Timings only — nothing about a save or an account.</p></section>
       <div class="stack">
-        <div class="panel"><h2 class="h3">Decryption service</h2><p data-no-i18n>${esc(gline)}</p></div>
+        <div class="panel"><h2 class="h3">Decryption service</h2><p>${esc(gline)}</p></div>
         ${foBlock}
         <div class="row"><button class="btn" data-act="go" data-view="connect">Back</button></div>
       </div>`;
