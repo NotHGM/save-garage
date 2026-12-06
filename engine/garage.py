@@ -652,11 +652,15 @@ SPECIAL_VEHICLES = (0x2ea68690, 0x65bca221, 0x6827cf72,   # rhino (Rhino Tank), 
                     # big ground vehicles seen parked in a garage in a donor save; each has a native garagestock build, so it
                     # adds like the Rhino. PS5-confirmed: show in the ScooterBrothers app and are callable from it. Too large to
                     # drive out of a garage, so they must be retrieved via the app, not spawned in the garage.
-                    0x5a9ec131, 0x49863e9c)              # Brigade, '20 Marshall
+                    0x5a9ec131, 0x49863e9c,              # Brigade, '20 Marshall
+                    # a Military sedan (garage_unseen, native garagestock build): added with a donor record into a garage spot
+                    # (6 Dec 2026, PS5 Pro) it was called with the phone's vehicle app, delivered and working, and kept its
+                    # custom plate (PAT  IOT) across a game save. Nothing else is tested: not driving it out of a garage.
+                    0xd80f4a44)                          # patriot3 ('92 Patriot)
 # Aircraft (LAZER b39b0ae6, Buzzard 2f03547b, Cargobob fcfcb68b, Police Maverick 1517d4d9) were tried too and DO NOT work from a
 # car garage: the jet spawns inside the garage with no airspace and clips/glitches, and they never list in ScooterBrothers.
 # They need an aircraft storage spot (airstrip/hangar/helipad) we don't place into yet, so they stay out until that exists.
-SPECIAL_PS5_TESTED = frozenset({0x2ea68690, 0x5a9ec131, 0x49863e9c})   # Rhino Tank, Brigade, '20 Marshall — PS5-confirmed
+SPECIAL_PS5_TESTED = frozenset({0x2ea68690, 0x5a9ec131, 0x49863e9c, 0xd80f4a44})   # Rhino Tank, Brigade, '20 Marshall, '92 Patriot — PS5-confirmed
 # Models Save Garage no longer adds at all, not even with experimental (model_held_back; HELD BACK in the module notes),
 # with the reason. read() leaves them out of the catalogue and flags a car of one already in the save (heldBack).
 HELD_BACK = {
