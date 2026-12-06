@@ -718,7 +718,7 @@
   "Save delivered": "存檔已送達",
   "Save downloaded.": "存檔已下載。",
   "Save downloaded. Pick what to change.": "存檔已下載。請選擇要修改的內容。",
-  "Save edits to apply it.": "儲存修改後生效。",
+  "Save edits to apply it.": "請儲存修改以套用。",
   "Save edits to this save": "將修改儲存到此存檔",
   "Save once in story mode, then try again.": "請先在劇情模式中存一次檔，然後重試。",
   "Save once in the game, then try again.": "請先在遊戲中存一次檔，然後重試。",
@@ -1148,7 +1148,7 @@
   "{0} library book swaps that count toward magazines, books and comics. No save has one yet, so how the game records it is a best guess. Tested on a PS5: the game counts them.": "{0} 次計入雜誌、書籍和漫畫的圖書館換書。還沒有存檔記錄過它，所以遊戲的記錄方式只是最佳推測。已在 PS5 上測試：遊戲會計入它們。",
   "{0} now": "當前 {0}",
   "{0} now, {1} after your picks": "當前 {0}，選擇後 {1}",
-  "{0} of {1}": "{0}/{1}",
+  "{0} of {1}": "{0}／{1}",
   "{0} of {1} after": "選擇後 {0}/{1}",
   "{0} of {1} cleared.": "已清剿 {0}/{1}。",
   "{0} of {1} cleared. These can’t be completed by editing the save either: a clear is written in three places, many operations have no record yet, and each one hands out its own weapons, vehicles and safes. Left to clear:": "已清剿 {0}/{1}。這些同樣無法透過修改存檔完成：清剿記錄寫在三個位置，許多據點還沒有記錄，而且每個據點都會發放各自的武器、載具和保險箱。待清剿：",
@@ -4721,5 +4721,12 @@
   "No free spot in a garage you own. Give a garage under Garages and properties first.": "你擁有的車庫沒有空車位。請先在「車庫與房產」取得一座車庫。",
   "Standout vehicles are added only with Experimental on. Turn it on under Garages and properties to add them.": "特殊車輛需要開啟實驗功能才能加入。請在「車庫與房產」開啟。",
   "Will be re-offered. Save edits to apply it.": "之後會再次提供。請儲存修改以套用。",
-  "Without one, the PS5 can’t reach Save Garage and says it can’t find the other console (CE-112025-1).": "缺少此設定時，PS5 無法連上 Save Garage，並會顯示找不到另一台主機（CE-112025-1）。"
+  "Without one, the PS5 can’t reach Save Garage and says it can’t find the other console (CE-112025-1).": "缺少此設定時，PS5 無法連上 Save Garage，並會顯示找不到另一台主機（CE-112025-1）。",
+  "Your save holds {0} profile-wide awards, one fewer than the trophy list, and they carry over to a new playthrough the way trophies do.": "你的存檔有 {0} 個個人檔案獎項，比獎盃清單少一項。這些獎項會像獎盃一樣保留到新一輪遊戲。",
+  "They are very likely the save’s copy of the trophy list, but their names are unknown, so they can only be set all together, not one per trophy.": "這些獎項很可能是存檔內的獎盃清單副本。由於個別名稱尚未確認，目前只能一次設定全部。",
+  "Done in this save:": "這份存檔已完成：",
+  "Set all {0} awards": "設定全部 {0} 個獎項",
+  "Marked to be set.": "已標記為待設定。",
+  "A 100% completion save has all of them.": "完成度 100% 的存檔包含所有獎項。",
+  "Nobody has tested whether the game then awards trophies, and it can’t edit the trophies themselves.": "目前仍未驗證遊戲是否會因此頒發獎盃。此功能無法直接修改獎盃。"
 }
