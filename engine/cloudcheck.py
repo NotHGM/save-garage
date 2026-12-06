@@ -112,8 +112,7 @@ def check_slot(image, top, image_path=None):
     if img is not None and img > out['normalBytes']:
         # an image bigger than the game's own: a re-pack never changes its size, it only makes param.sfo declare it
         # (allocation_repair); without that, nothing Save Garage does makes it right
-        problems.append({'code': 'oversized', 'fixable': alloc['status'] in ('ok', 'repair')
-                         and out['declaredBytes'] is not None})
+        problems.append({'code': 'oversized', 'fixable': alloc['status'] == 'repair'})
     out['problems'] = problems
     out['flagged'] = bool(problems)
     out['fixable'] = bool(problems) and all(p['fixable'] for p in problems)
@@ -129,8 +128,18 @@ def check(slots, orig_dir, lib_dir=None):
     rows = []
     for image, top, modified in slots:
         if modified:
-            rows.append({'file': image, 'kind': kind_of(image), 'repacked': True, 'problems': [], 'flagged': False,
-                         'fixable': False})
+            kind = kind_of(image)
+            normal = NORMAL_BLOCKS[kind] * BLOCK
+            size = None
+            if lib_dir:
+                try:
+                    size = os.path.getsize(os.path.join(lib_dir, image))
+                except OSError:
+                    pass
+            oversized = size is not None and size > normal
+            problems = [{'code': 'oversized', 'fixable': False}] if oversized else []
+            rows.append({'file': image, 'kind': kind, 'imageBytes': size, 'normalBytes': normal,
+                         'repacked': True, 'problems': problems, 'flagged': oversized, 'fixable': False})
             continue
         row = check_slot(image, top, os.path.join(orig_dir, image) if orig_dir else None)
         row['repacked'] = False
