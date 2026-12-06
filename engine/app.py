@@ -2957,7 +2957,9 @@ def cloud_check():
     for row in report['slots']:                 # a re-pack or a send-back of this session that came back the wrong size
         s = slot_by_file(row['file'])
         if row['repacked'] and s and s.get('cloudRisk'):
-            row['problems'], row['unfixable'], row['flagged'] = ['allocation_mismatch'], ['allocation_mismatch'], True
+            row['problems'].append('allocation_mismatch')
+            row['unfixable'].append('allocation_mismatch')
+            row['flagged'] = True
     report['flagged'] = sum(r['flagged'] for r in report['slots'])
     return report
 

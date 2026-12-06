@@ -112,7 +112,16 @@ class Slot(unittest.TestCase):
         with TemporaryDirectory() as d:
             r = C.check_slot(MANUAL, str(slot(d, savedata=96, system=64, blocks=160)), str(pathlib.Path(d, 'orig', MANUAL)))
             self.assertEqual(codes(r), ['oversized'])
-            self.assertTrue(r['fixable'])
+            self.assertFalse(r['fixable'])
+
+    def test_repacked_image_still_reports_its_oversized_transfer_copy(self):
+        with TemporaryDirectory() as d:
+            top = slot(d, savedata=96, system=64, blocks=160)
+            report = C.check([(MANUAL, str(top), True)], None, str(pathlib.Path(d, 'orig')))
+            row = report['slots'][0]
+            self.assertTrue(row['repacked'])
+            self.assertEqual(codes(row), ['oversized'])
+            self.assertFalse(row['fixable'])
 
     def test_the_autosave(self):
         with TemporaryDirectory() as d:
