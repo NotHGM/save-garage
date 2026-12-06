@@ -10673,9 +10673,14 @@
     if (!st?.hasSession || st.localEdit) return;
     const sig = cloudSig(st);
     if (!force && C.sig === sig && (C.report || C.busy || C.error)) { cloudDraw(); return; }
+    const request = C.request = Symbol();
     C.sig = sig; C.busy = true; C.error = null; cloudDraw();
-    try { C.report = await api('/api/cloud-check'); } catch (e) { C.report = null; C.error = e.code || 'request_failed'; }
-    C.busy = false; if (C.sig === cloudSig(S.state)) cloudDraw();
+    let report = null, error = null;
+    try { report = await api('/api/cloud-check'); } catch (e) { error = e.code || 'request_failed'; }
+    if (C.request !== request) return;
+    C.busy = false;
+    if (sig !== cloudSig(S.state)) { C.sig = null; return; }
+    C.report = report; C.error = error; cloudDraw();
   }
   function cloudDraw() {
     const host = main.querySelector('[data-cloud-check]'), C = S.cloud || {}, st = S.state;
@@ -10715,9 +10720,13 @@
     if (!st?.hasSession || st.localEdit) return;
     const sig = wdcSig(st);
     if (C.sig === sig) { wdcDraw(); return; }
+    const request = C.request = Symbol();
     C.sig = sig; C.report = null;
-    try { C.report = await api('/api/wardrobe-check'); } catch (e) { C.report = null; }
-    if (C.sig === wdcSig(S.state)) wdcDraw();
+    let report = null;
+    try { report = await api('/api/wardrobe-check'); } catch { /* no advice without a report */ }
+    if (C.request !== request) return;
+    if (sig !== wdcSig(S.state)) { C.sig = null; return; }
+    C.report = report; wdcDraw();
   }
   function wdcDraw() {
     const host = main.querySelector('[data-wd-check]'), C = S.wdc || {}, r = C.report, st = S.state;
