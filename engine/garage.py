@@ -103,6 +103,19 @@ PLATES (how the game lays one out, and what a plate written here may be)
   left of the emblem and up to 3 right of it. A car the Garage adds with a record gets DONOR_PLATE "SAV  GAR" (Save
   Garage) unless the add names a plate: garagedata.py's donor records hold "SGARAGE " as a template, and a plate is
   always written over it.
+  PLATE WORD (6 Dec 2026, PS5 Pro, system software 14.40.00.05): a record's tag-1 word list can hold a plate_text word
+  (slot a622a940, the game's 923 words are garageplates.PLATE_TEXT_WORDS, from the item database), each standing for a
+  fixed plate string (8ef0e7d4 = "BN8  21X"). The game shows that plate and writes it back over the tag-7 bytes, so a
+  plate written to tag 7 alone is lost: a Comet S2 (8ef0e7d4), a Brigade (8cb3fb2d "ID9  16C") and a Bison 1800
+  (99bdf265 "CM3  14L") whose record held one showed the word's plate, and the game wrote it back over tag 7, while 8
+  cars without one kept the custom plate. With the word dropped a parked Comet S2 showed GT3 RSS when called with the
+  phone and the game's own re-save kept "GT3  RSS" with no plate word; a Comet S2 configuration look added with a
+  plate (word dropped) and a car carried over with a plate kept theirs too. 20 of the 56 garagedata donors carry one
+  (Banshee e725da1f, ...); the '88 Comet widebody looks in garagelooks.py carry 8cb3fb2d. Whenever Save Garage writes a
+  plate the player chose (an in-place edit, an add or replace with a plate: donor, stock, standout, configuration-look
+  and police builds) the record's plate_text words are taken out (record_drop_words) and the length, word count and
+  CRC-32 worked out again. An add WITHOUT a plate keeps the build's word, and so does a record whose plate isn't being
+  set. read() gives each car's word as plateWord, the log's plateWordDropped.
 
 CHOOSING A SPOT
   A garage_0N has N spots (slotid_vehicle_0 .. N-1). A spot is taken when a vehicle row under that garage uses it, or
@@ -519,7 +532,8 @@ Tank) was there and the game delivered it when asked. On a second PS5 test the s
 showed in the game ("AB CDE" on a Chavos XS, a short left half), but the plate written for an added car did not: called
 with the phone, the added Banshee came with a plate of the game's own, not "HGM  TST".
 
-WHY AN ADDED CAR'S PLATE DOESN'T SHOW YET, AND WHY THE SAVE ALONE CAN'T FIX IT. A plate lives in exactly one place: the
+WHY AN ADDED CAR'S PLATE DIDN'T SHOW (30 Nov 2026; the cause found on 6 Dec 2026 is PLATE WORD above: the donor's
+plate_text word, not a plate the game gives on the first summon). A plate lives in exactly one place: the
 tag-7 TLV of the car's record (Vehicles section 7e56d644). The owner's saves and the two third-party saves were read in
 full and no plate text appears anywhere else -- not in the vehicle row (its 19 columns are all ints), not in
 ScriptVehicleTracking (39f9d084, which keys only the active/last-driven personal car by SerialNumber and holds its
@@ -527,8 +541,7 @@ trunk, impound state and repair cost -- never a plate, never a garage car), not 
 the Garage already writes the plate into the one structure that holds it, and there is nothing else to write it into.
 The parked-car edit works because the game had itself spawned that car and owns its record; an added car's record is a
 donor the game has never materialised, and on the first phone summon the game gives the car a fresh plate of its own,
-overwriting the donor's tag-7. That is a runtime behaviour of the game, not a gap in the save, so the plate stays "not
-working yet". The working path is the tested one: add the car, call it out and park it in a garage so the game writes
+overwriting the donor's tag-7. (That was the reading on 30 Nov; PLATE WORD above supersedes it.) The path then was the tested one: add the car, call it out and park it in a garage so the game writes
 its own record and plate, then change that plate with the parked-car plate edit (PS5-confirmed). Still to test: whether
 the game spawns a car without a record (it makes one for an undelivered edition car), keeps a donor record after it
 saves, shows a given garage on the map, and what a story safehouse out of order does.
@@ -545,6 +558,7 @@ import gamenames
 import garagedata as gd
 import garagemods as gmods
 import garagepolice as gp
+import garageplates as gpl
 import garagepolicevariants as gpv
 import garagetracker as gt
 import garagestock as gs
@@ -1267,6 +1281,16 @@ def _display_model(row, recs, rec_by_id):
     return mh_inv, False, None
 
 
+def _plate_word(raw):
+    """The record's plate_text word as 8 hex (PLATE WORD in the module notes), or None when it has none."""
+    return next((fl.hexid(w) for w in record_words(raw) or () if w in gpl.PLATE_TEXT_WORDS), None)
+
+
+def _drop_plate_words(raw):
+    """(raw, crc) of a record without its plate_text words: the plate the player chose is the one the game must show."""
+    return record_drop_words(raw, gpl.PLATE_TEXT_WORDS)
+
+
 def _plates(v, recs):
     """{row GUID: {key, index, plate, why, offset, old}} for every vehicle of inventory 0: the plate the save holds for
     a car parked in a garage spot (plate: its text, or None), and why it can't be changed (why: None when it can). why:
@@ -1290,7 +1314,7 @@ def _plates(v, recs):
     for r in v['vehicles']:
         key = r['cols'][V_KEY] & M32
         car = {'key': fl.hexid(key) if key else None, 'index': None, 'plate': None, 'why': None, 'offset': None, 'old': None,
-               'reverts': False, 'state': 'none', 'tested': True}
+               'reverts': False, 'state': 'none', 'tested': True, 'word': None}
         out[r['guid']] = car
         par = v['by_guid'].get(r['parent_guid'])
         cont = v['by_guid'].get(par['parent_guid']) if par is not None and par['slot'] == S_GARAGE else None
@@ -1307,11 +1331,14 @@ def _plates(v, recs):
                 p = record_plate(raw) if raw is not None else None
                 if p is not None:
                     car['plate'], car['state'] = plate_text(p[2]), plate_state(p[2]) or 'none'
+                    car['word'] = _plate_word(raw)
             continue
         if len(by_id.get(key, [])) == 1:          # shown even when it can't be changed (a shared key, another layout)
-            p = record_plate(_record_raw(recs[by_id[key][0]]) or b'')
+            raw0 = _record_raw(recs[by_id[key][0]]) or b''
+            p = record_plate(raw0)
             if p is not None:
                 car['plate'], car['state'] = plate_text(p[2]), plate_state(p[2]) or 'none'
+                car['word'] = _plate_word(raw0)
         if refs[key] != 1 or len(by_id.get(key, [])) != 1:
             car['why'] = 'shared'
             continue
@@ -1718,8 +1745,11 @@ def mod_catalogue(models):
 
 
 def _build_words(d):
-    """The part words of a build: a garagestock entry (or a police look) or a donor record."""
+    """The part words of a build: a garagestock entry (or a police look), a standout or configuration look (parts as a
+    tuple of ints), or a donor record."""
     if d.get('kind') == 'stock':
+        if d.get('parts') is not None:
+            return [w & M32 for w in d['parts']]
         b = bytes.fromhex(d['parts_hex'])
         return list(struct.unpack('<%dI' % (len(b) // 4), b))
     return list(record_words(bytes.fromhex(d['hex'])) or ())
@@ -2002,6 +2032,9 @@ def _write_record_edits(t, recs, plates, upgrades, drops=(), sets=()):
                 raise fl.FeatureError('verify_failed')
             raw[p['offset']:p['offset'] + PLATE_LEN] = p['new']
         raw_bytes = bytes(raw)
+        if p is not None:
+            p['word'] = _plate_word(raw_bytes)
+            raw_bytes, _ = _drop_plate_words(raw_bytes)         # PLATE WORD: the word would override the new plate
         u = todo.get('upgrade')
         if u is not None:
             raw_bytes, crc = record_add_words(raw_bytes, u['words'])
@@ -3331,6 +3364,11 @@ def _record_raw_bytes(d, plate=None, footer=DEFAULT_FOOTER, key=None):
     """(bytes, CRC-32) for either a garagestock stock build (or a police look) or a pre-packed garagedata donor record.
     A donor record keeps the number the game gave it; a built one gets the record id's (_record_number)."""
     raw, crc = _stock_record_raw(d, plate, footer, key) if d.get('kind') == 'stock' else _donor_raw(d, plate)
+    if plate is not None:
+        raw, crc = _drop_plate_words(raw)               # PLATE WORD: the word would override the plate the player chose
+        p = record_plate(raw)
+        if p is None or p[0] != 'garage' or p[2] != plate or set(record_words(raw) or ()) & gpl.PLATE_TEXT_WORDS:
+            raise fl.FeatureError('verify_failed')
     if not WRITE_TRACKERS and set(record_words(raw) or ()) & set(TRACKER_WORDS):
         raise fl.FeatureError('verify_failed')          # TRACKERS: no record Save Garage writes carries a tracker word
     return raw, crc
@@ -3974,7 +4012,7 @@ def _apply(b, req):
             log.append({'what': 'garage', 'step': 'plate', 'model': fl.hexid(mh) if mh is not None else None, 'key': fl.hexid(p['key']),
                         'label': 'Plate: %s (%s, spot %d)' % (model_label(mh) if mh is not None else fl.hexid(r['item']),
                                                               property_label(p['property']), p['spot'] + 1),
-                        'from': p['from'], 'to': p['to']})
+                        'from': p['from'], 'to': p['to'], 'plateWordDropped': p['word']})
         for u in upgrades:
             r = v['by_guid'][u['guid']]
             mh = next((m['hash'] for m in MODELS.values() if m['item'] == r['item']), None)
@@ -4057,12 +4095,16 @@ def _apply(b, req):
         d = (so or (_police_build(mh, a.get('variant')) if a.get('police') else _donor(mh, a['edition']))) if a['mode'] == 'donor' else None
         rec = {'source': d['source'], 'words': d['words'], 'bytes': d['bytes'], 'upgrades': list(d['upgrades']), 'note': d['note']} if d else None
         plate = plate_text(a['plate'] or DONOR_BYTES) if d else None
+        # PLATE WORD: the build's plate_text word, taken out when the add names a plate
+        word = next((fl.hexid(w) for w in _build_words(d) if w in gpl.PLATE_TEXT_WORDS), None) \
+            if d and a['plate'] is not None else None
         if o['what'] == 'edition_car':
             e = EDITIONS[mh]
             log.append({'what': 'garage', 'step': 'edition_car', 'model': fl.hexid(mh), 'name': m['name'], 'tag': 'edition', 'edition': e['edition'],
                         'label': 'Edition car added: %s (%s)' % (model_label(mh), e['edition']), 'from': '',
                         'to': 'delivered' if o['key'] else 'waiting for delivery', 'garage': fl.hexid(e['garage']),
-                        'record': a['mode'], 'donor': rec, 'plate': plate, 'trunk': e['trunk'], 'rows': len(o['rows'])})
+                        'record': a['mode'], 'donor': rec, 'plate': plate, 'plateWordDropped': word, 'trunk': e['trunk'],
+                        'rows': len(o['rows'])})
         else:
             g = a['garage']
             log.append({'what': 'garage', 'step': 'vehicle', 'model': fl.hexid(mh), 'name': m['name'], 'tag': m['tag'],
@@ -4072,8 +4114,8 @@ def _apply(b, req):
                             else ' (police look)' if a.get('police') else '', property_label(g['pid']),
                             ', parking' if g['ambient'] else '', a['k'] + 1, g['capacity']),
                         'from': '', 'to': 'added', 'spot': o['spot'], 'property': fl.hexid(g['pid']), 'record': a['mode'],
-                        'donor': rec, 'plate': plate, 'trunk': m['trunk'] or None, 'rows': len(o['rows']),
-                        'police': bool(a.get('police')),
+                        'donor': rec, 'plate': plate, 'plateWordDropped': word, 'trunk': m['trunk'] or None,
+                        'rows': len(o['rows']), 'police': bool(a.get('police')),
                         'variant': fl.hexid(a['variant']) if a.get('variant') else None,
                         'mods': {sl: fl.hexid(w) if w is not None else None for sl, w in a['mods']} if a.get('mods') else None,
                         'standout': fl.hexid(so['key']) if so else None,
@@ -4221,6 +4263,8 @@ def read(b):
                              'property': fl.hexid(r['cols'][V_PROP]) if r['cols'][V_PROP] else None,
                              'spot': SPOT_INDEX.get(r['cols'][V_PARK] & M32), 'spotId': spot_id, 'record': bool(r['cols'][V_KEY]),
                              'key': (cars.get(r['guid']) or {}).get('key'), 'plate': (cars.get(r['guid']) or {}).get('plate'),
+                             # the plate_text word its record holds, if any (PLATE WORD): the game shows that word's plate
+                             'plateWord': (cars.get(r['guid']) or {}).get('word'),
                              'plateEdit': bool(cars.get(r['guid'])) and cars[r['guid']]['why'] in PLATE_EDIT,
                              'plateWhy': (cars.get(r['guid']) or {'why': 'layout'})['why'],
                              # 'set', 'placeholder' (the game's BOB  RU: it picks a plate when the car comes out) or 'none'

@@ -538,7 +538,9 @@ is about 120 KB, most of it the model catalogue and the 39 properties, which are
 its record holds, for every car whose record can be read since 1.51.0, its 8 positions with the blanks at the end left
 off, such as `EN4  76T` or `AB   C`; `null` for the placeholder or no record), `plateState` (`set`, `placeholder` for
 the game's `BOB  RU`, or `none` without a readable record), `plateEdit` (whether `plates` below can change it),
-`plateTested` (`false` where a change isn't tested on a PS5 yet: a placeholder or a street-form record) and `plateWhy`
+`plateTested` (`false` where a change isn't tested on a PS5 yet: a placeholder or a street-form record), `plateWord`
+(the record's `plate_text` part word as 8 hex, or `null`: the game shows that word's fixed plate and writes it back over
+the plate bytes, so it is removed whenever Save Garage writes a plate; see below) and `plateWhy`
 (`no_record`, `not_parked`, `shared` or `layout` when it can't be changed; `street_record` or `no_plate` for the two
 untested kinds that can). `plates` says how a plate is laid out: `length` 8,
 `half` 3, `gap` 2 (the positions under the state emblem), `chars` (A-Z and 0-9) and `donor` (`SAV  GAR`).
@@ -1435,9 +1437,20 @@ to 3 right of it, a half shorter than 3 from its first position with spaces at i
 `A-Z`, `0-9` and the spaces between the halves, lower case too), `plate_too_long` (more than 3 on a side, or more than
 6 without a space, such as 1.37.0's earlier `NZTEST1`), `bad_plate` (nothing left of the emblem, a space at the start
 or the end, a third group, the game's placeholder `BOB  RU`, or not text). An add with a record may name its `plate`;
-without one it gets Save Garage's own `SAV  GAR` (an add without a record has none: `bad_request`). That plate doesn't
-work yet: it goes into the car's record, but on a PS5 after title update 930.087.001 an added car called with the phone
-came with a plate of the game's own. The field stays for a later fix. The log's `plate`,
+without one it gets Save Garage's own `SAV  GAR` (an add without a record has none: `bad_request`). **Plate word.** A
+record's tag-1 word list can hold one of the game's 923 `plate_text` part words (slot `a622a940`, `engine/garageplates.py`,
+taken from the game's item database), each standing for a fixed plate string (`8ef0e7d4` is `BN8  21X`). The game shows
+that plate and writes it back over the tag-7 bytes, so a plate written to tag 7 alone is lost. PS5 Pro (system software
+14.40.00.05), 6 Dec 2026: before the fix, cars whose record held a word (a Comet S2 `8ef0e7d4` "BN8  21X", a Brigade
+`8cb3fb2d` "ID9  16C", a Bison 1800 `99bdf265` "CM3  14L") showed the word's plate and the game wrote it back over tag 7,
+while 8 cars without one kept the custom plate. With the word dropped, a parked Comet S2 showed GT3 RSS when called with
+the phone and the game's own re-save kept `GT3  RSS` with no plate word; a Comet S2 configuration look added with a plate
+(word dropped) and a car carried over with a plate kept theirs too. 20 of the 56 donor records carry a word (the Banshee
+`e725da1f`, for one), and so do the '88 Comet widebody looks (`8cb3fb2d`). Whenever a plate you chose is written (an
+in-place `plates` edit, or an `add` or `replace` with a `plate`: donor, stock, standout, configuration-look and police
+builds), the record's plate words are taken out and its lengths and CRC-32 worked out again; an `add` without a `plate`
+keeps the build's word, and a record whose plate isn't set is left as it is. The log entries carry `plateWordDropped`
+(the word as 8 hex, or `null`), and `read()` gives each car's `plateWord`. The log's `plate`,
 `to` and `from` are plates as `read()` shows them. `plates` changes the plate of a car the save has, named by its record id (`key`) with
 the plate `read()` gave (`from`, `""` for the placeholder): only the 8 plate bytes and the record's CRC-32 change. Only
 a car parked in a garage spot is changed (`read_only` otherwise). A record in the garage form (the plate TLV alone)
