@@ -5742,7 +5742,7 @@
   // what the editor's check says, in 3D where the models are), and put into the slot the player picks through the
   // editor's own path (oeSet): its check, its refusals and its allow switches, and Save outfit, as for an outfit built
   // by hand. Pieces the save doesn't own that the wardrobe can take are added when it saves, as the editor does.
-  const OSH = {file: '', open: false, text: '', err: null, detail: '', list: null, pick: 0, who: '', slot: '', allow: false, check: null, checking: false, src: ''};
+  const OSH = {file: '', open: false, text: '', err: null, detail: '', list: null, pick: 0, who: '', slot: '', allow: false, check: null, checking: false, reading: null, src: ''};
   const oshErr = {share_empty: 'Paste a code first, or open an outfit file.',
     share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,000 characters.',
     share_not_code: 'That isn’t an outfit code. Outfit codes start with SG1-L- (Lucia) or SG1-J- (Jason).',
@@ -5752,7 +5752,7 @@
     share_bad_file: 'That file isn’t a valid Save Garage outfit file, so it wasn’t read.',
     share_too_big: 'That file is too big for an outfit file (more than 50 outfits, or over 256 KB).'};
   const oshSays = code => oshErr[code] || oeErr[code] || 'Couldn’t read that outfit.';
-  function oshReset(file) { Object.assign(OSH, {file, open: false, text: '', err: null, detail: '', list: null, pick: 0, who: '', slot: '', allow: false, check: null, checking: false, src: ''}); }
+  function oshReset(file) { Object.assign(OSH, {file, open: false, text: '', err: null, detail: '', list: null, pick: 0, who: '', slot: '', allow: false, check: null, checking: false, reading: null, src: ''}); }
   // a piece's name for the file (display only: the importing page uses its own names)
   const oshPieceName = (who, id) => { try { return w3eNice(w3dName(id, who), who, id) || null; } catch { return null; } };
   const oshOutfit = (who, t, name) => ({character: who, label: t.label, flag: t.flag || 0, kits: t.kits.map(k => [k[0], k[1]]), name: name || '',
@@ -5821,13 +5821,15 @@
     if (S.tab === 'wardrobe' && slotOf(S.slot)?.file === file) w3eKeepFocus(() => wdRender(true));
   }
   // a code or a file's text, read by the page and then by the engine (the engine's answer counts)
-  async function oshRead(file, who, kind, text) {
+  async function oshRead(file, who, kind, text, reading = Symbol()) {
+    OSH.reading = reading;
     const SH = window.SGOutfitShare;
     Object.assign(OSH, {err: null, detail: '', list: null, pick: 0, slot: '', allow: false, check: null, checking: false, src: kind});
     try { kind === 'code' ? SH.decode(text) : SH.parseFile(text); }
     catch (e) { OSH.err = e.code || 'share_bad_file'; OSH.detail = e.detail || ''; wdRender(true); $('#osh-msg')?.focus({preventScroll: true}); return; }
     let r;
     try { r = await api('/api/outfit-editor/import', kind === 'code' ? {code: text} : {file: text}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
+    if (OSH.reading !== reading || OSH.file !== file || S.slot !== file) return;
     if (r.refused || !Array.isArray(r.outfits) || !r.outfits.length) { OSH.err = r.refused || 'share_bad_file'; OSH.detail = r.detail || ''; }
     else {
       OSH.list = r.outfits; OSH.who = who;
@@ -5942,10 +5944,12 @@
     if (k === 'code') return;                                  // typed: read by Read the code
     if (k === 'file' && el.files?.[0]) {
       const f = el.files[0]; el.value = '';
+      const reading = OSH.reading = Symbol();
       if (f.size > window.SGOutfitShare.MAX_FILE) { Object.assign(OSH, {err: 'share_too_big', detail: '', list: null, check: null}); wdRender(true); $('#osh-msg')?.focus({preventScroll: true}); return; }
       let text = '';
       try { text = await f.text(); } catch { text = ''; }
-      await oshRead(s.file, who, 'file', text);
+      if (OSH.reading !== reading || S.slot !== s.file) return;
+      await oshRead(s.file, who, 'file', text, reading);
       return;
     }
     if (k === 'pick') { OSH.pick = Number(el.value) || 0; OSH.check = null; }
