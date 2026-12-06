@@ -95,11 +95,11 @@ def holds(counts, garments):
     return all(counts[w] >= HELD * len(garments[w]) for w in garments if garments[w])
 
 
-def check(earlier, saves):
+def check(earlier, saves, incomplete=False):
     """earlier: {'file': the save that was edited, 'download': its download's name ("YYYYMMDD-HHMMSS"), 'garments':
     added()} or None; saves: [(file, bytes or a callable returning them)] of the new download. Returns {'status': None
-    (nothing to check) | 'present' | 'elsewhere' | 'missing', 'file', 'download', 'garments' (how many were added),
-    'holding': [files of the download holding them]}."""
+    (nothing to check) | 'present' | 'elsewhere' | 'missing' | 'unchecked', 'file', 'download', 'garments' (how many were added),
+    'holding': [files of the download holding them]}. Incomplete is true when there are skipped slots."""
     out = {'status': None, 'file': None, 'download': None, 'garments': 0, 'holding': []}
     if not earlier or total(earlier.get('garments') or {}) < MIN_GARMENTS:
         return out
@@ -109,8 +109,13 @@ def check(earlier, saves):
         try:
             b = data() if callable(data) else data
         except OSError:
+            incomplete = True
             continue
-        if holds(owned(b, g), g):
+        counts = owned(b, g)
+        if counts is None:
+            incomplete = True
+        elif holds(counts, g):
             out['holding'].append(file)
-    out['status'] = ('present' if earlier['file'] in out['holding'] else 'elsewhere' if out['holding'] else 'missing')
+    out['status'] = ('present' if earlier['file'] in out['holding'] else 'elsewhere' if out['holding']
+                     else 'unchecked' if incomplete else 'missing')
     return out

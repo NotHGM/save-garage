@@ -10722,8 +10722,12 @@
   function wdcDraw() {
     const host = main.querySelector('[data-wd-check]'), C = S.wdc || {}, r = C.report, st = S.state;
     if (!host) return;
-    if (!r || !['missing', 'elsewhere'].includes(r.status) || C.hidden === C.sig) { host.innerHTML = ''; return; }
+    if (!r || !['missing', 'elsewhere', 'unchecked'].includes(r.status) || C.hidden === C.sig) { host.innerHTML = ''; return; }
     const name = f => { const sl = (st.slots || []).find(y => y.file === f) || {file: f, inner: f}; return `<strong>${esc(label(sl))}</strong>`; };
+    if (r.status === 'unchecked') {
+      host.innerHTML = '<div class="callout info wd-check" role="note">Some saves could not be read, so Save Garage could not check whether your earlier clothing edit is missing.</div>';
+      return;
+    }
     const missing = r.status === 'missing';
     host.innerHTML = `<div class="callout ${missing ? 'danger' : 'info'} wd-check" role="alert"><div>
       <h2 class="h3">${missing ? 'Your earlier clothing edit isn’t in these saves' : 'Your earlier clothing edit is in another save'}</h2>
