@@ -574,6 +574,17 @@ has this counter too. The `cards` category adds `turnedIn` and `turnedInSum` (ca
 fifth column, `turnedInCounts`), `setsTurnedIn` and `soldDollars`; `tables.turnedIn` counts turned-in entries in the
 whole table. Turned-in entries are never changed, and the column is never written.
 
+The `flamingos` category also exposes read-only `items`, one for each of the 125 known keys: `suffix`, `name`,
+`hash` (eight lowercase hexadecimal digits), `state`, and `records` (every matching table row, with zero-based
+`index`, `timestamp` and `flags`). `state` is `recorded_found` for flags 5 or 7, `zero` only for timestamp 0 and flag 0,
+`unknown` for any other pair, `missing` when the key is absent, or `duplicate` when it occurs more than once. Missing,
+unknown and duplicate records must not be presented as remaining flamingos. The existing category counters retain
+their earlier behaviour, including reading only the first row of a duplicated key.
+These are save records, not confirmed world states: the flamingo format is experimental, an edited save can contain
+flags without a played pickup, and a zero record is only a candidate for an undestroyed flamingo. The names and hashes
+have no map coordinates or established correspondence to the numbering in external guides. Inspecting or filtering
+these records does not select an edit, change a save or prepare a send-back.
+
 In `discovery`, six categories have a name and the kind `collectible`: the hoops of each county,
 `basketball_<county>county` (`7cb6fc16` Vice-Dale 49, `3b81b871` Mariana 18, `007b0d05` Kelly 14, `d6327067` Leonard 14,
 `08957af2` Lummox 5), and Ahol street art, `streetartahol` (`570bff9c`, 112). They are shown like stunt and gang

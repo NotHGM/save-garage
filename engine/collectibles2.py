@@ -403,6 +403,29 @@ def _unnamed_unique(tabs):
     return [k for k in tabs['U']['pos'] if k not in known]
 
 
+def _flamingo_items(tabs):
+    """Read raw records for each flamingo; unknown or ambiguous records are not all-zero entries."""
+    items = []
+    for suffix, k in FLAMINGOS.items():
+        records = []
+        for i in tabs['U']['pos'].get(k & M32, []):
+            timestamp, flags = _entry(tabs, 'U', i)
+            records.append({'index': i, 'timestamp': timestamp, 'flags': flags})
+        if not records:
+            state = 'missing'
+        elif len(records) > 1:
+            state = 'duplicate'
+        elif records[0]['flags'] in (DONE, RETURNED):
+            state = 'recorded_found'
+        elif records[0]['timestamp'] == 0 and records[0]['flags'] == 0:
+            state = 'zero'
+        else:
+            state = 'unknown'
+        items.append({'suffix': suffix, 'name': 'pinkflamingoslocation' + suffix, 'hash': fl.hexid(k),
+                      'state': state, 'records': records})
+    return items
+
+
 def _universe(cat, tabs=None):
     """{label: key} of the keys a category writes (the single-table ones; kenton and extras: see _jobs)."""
     if cat == 'scantargets':
@@ -476,7 +499,7 @@ def read(b):
          'gameTotal': 45, 'unidentified': 6, 'stylesLineNeeded': 70, 'stylesIdentified': len(WATCHES) + len(MAGSTYLES)})
     cat('flamingos', 'COCAINE FLAMINGOS DESTROYED', len(FLAMINGOS), _found(tabs, U, FLAMINGOS.values()),
         {'label': 'COCAINE FLAMINGOS DESTROYED', 'of': 100, 'percentRowCandidates': _unnamed_pct(st)},
-        {'names': 'pinkflamingoslocation<NNN><a-d>', 'needed': 100})
+        {'names': 'pinkflamingoslocation<NNN><a-d>', 'needed': 100, 'items': _flamingo_items(tabs)})
     cat('scantargets', 'UNDERWATER DISCOVERIES + WAiNK LOCATIONS (the 146-key family)', len(SCAN146), _found(tabs, U, SCAN146), _line(st, 'waink'),
         {'underwaterLine': _line(st, 'underwater'), 'needs': 'both lines are set to 100 when all 146 are found'})
     unk_keys = [k for k in tabs[U]['pos'] if k not in _known_sets()[0]]

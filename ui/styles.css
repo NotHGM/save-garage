@@ -2658,7 +2658,7 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
   .title-card h1 { max-width: none; }
   .how li { grid-template-columns: 2.25rem 1fr; }
   .how li::before { width: 2.25rem; height: 2.25rem; }
-  .raw:not(.ck) th:nth-child(3), .raw:not(.ck) td:nth-child(3) { display: none; }
+  .raw:not(.ck):not(.flamingo-records) th:nth-child(3), .raw:not(.ck):not(.flamingo-records) td:nth-child(3) { display: none; }
   .raw th, .raw td { padding-inline: .4rem; }
   .raw:not(.ck) input[type="number"] { width: 6.75rem; }
   #allrows { overflow-x: auto; }   /* a long stat name or value scrolls inside the table, never the page */

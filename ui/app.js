@@ -8300,6 +8300,50 @@
     bookswaps: ['Book swaps (experimental)', c => `${c.entries} library book swaps that count toward magazines, books and comics. No save has one yet, so how the game records it is a best guess. Tested on a PS5: the game counts them.`],
     magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. No save has one yet, and the store unlock they give may be stored elsewhere. Tested on a PS5: the game counts them.`],
     flamingos: ['Cocaine flamingos (experimental)', c => `All ${c.entries} are identified, but no save has had one destroyed, so how the game records it is a best guess. Tested on a PS5: the game counts them.`]};
+  // Inspection has its own view state: searching these stored records never selects an edit or changes a draft.
+  const FLAMINGO_VIEWS = new Map();
+  const FLAMINGO_STATES = {recorded_found: 'Recorded found', zero: 'Zero state (candidate)', unknown: 'Unknown state', missing: 'Missing key', duplicate: 'Duplicate key'};
+  function flamingoView(file) {
+    if (!FLAMINGO_VIEWS.has(file)) FLAMINGO_VIEWS.set(file, {q: '', state: ''});
+    return FLAMINGO_VIEWS.get(file);
+  }
+  function flamingoRows(items, view) {
+    const q = view.q.trim().toLowerCase().replace(/^0x(?=[0-9a-f]{1,8}$)/, '');
+    const shown = items.filter(x => (!view.state || x.state === view.state) && (!q || `${x.name} ${x.suffix} ${x.hash}`.toLowerCase().includes(q)));
+    const rows = shown.map(x => {
+      const raw = key => (x.records || []).map(r => esc(r[key])).join('<br>') || '—';
+      return `<tr><td class="key" data-no-i18n>${esc(x.name)}<small>${esc(x.hash)}</small></td><td>${esc(T(FLAMINGO_STATES[x.state] || FLAMINGO_STATES.unknown))}</td>
+        <td data-no-i18n>${raw('flags')}</td><td data-no-i18n>${raw('timestamp')}</td><td data-no-i18n>${raw('index')}</td></tr>`;
+    }).join('') || '<tr><td colspan="5">No matching records.</td></tr>';
+    return {rows, count: shown.length};
+  }
+  function flamingoInspection(s, c) {
+    if (!Array.isArray(c.items)) return '';             // still works with an older engine's aggregate-only response
+    const view = flamingoView(s.file), list = flamingoRows(c.items, view), keep = `flamingoRecords-${s.file}`;
+    const counts = Object.fromEntries(Object.keys(FLAMINGO_STATES).map(k => [k, c.items.filter(x => x.state === k).length]));
+    return `<details class="plat-more" data-flamingo-inspect="${esc(s.file)}" data-keep="${esc(keep)}" ${S.keep[keep] ? 'open' : ''}>
+      <summary><span class="pm-text"><span>Inspect flamingo records</span>${riskTag('experimental')}</span></summary>
+      <div class="plat-more-body"><p class="note">Read only: shows the stored file, without selecting or saving edits. Unsaved edits are not included.</p>
+        <p class="note">The flamingo format has not been checked against saves before and after a real destruction. Zero-state records are candidates, not guaranteed remaining flamingos. Previously edited saves may differ. These IDs are not map positions or guide numbers.</p>
+        <p class="note">${esc(T(`All ${c.items.length} records`))}: ${Object.entries(FLAMINGO_STATES).map(([k, label]) => `${esc(T(label))}: <span data-no-i18n>${nf.format(counts[k])}</span>`).join(' · ')}</p>
+        <div class="finder"><span class="search">${ic('search')}<input type="search" data-flamingo-q placeholder="Search flamingo ID or hash" aria-label="Search flamingo ID or hash" value="${esc(view.q)}" autocomplete="off" spellcheck="false"></span>
+          <label><span>State</span> <select data-flamingo-state aria-label="Filter flamingo records by state"><option value="">${esc(T('All states'))}</option>${Object.entries(FLAMINGO_STATES).map(([k, label]) => `<option value="${k}" ${view.state === k ? 'selected' : ''}>${esc(T(label))}</option>`).join('')}</select></label></div>
+        <p class="note" data-flamingo-count role="status" aria-live="polite">${esc(T(`Showing ${list.count} of ${c.items.length} records.`))}</p>
+        <div style="overflow-x:auto;max-height:24rem" tabindex="0" role="region" aria-label="Flamingo records"><table class="raw flamingo-records"><thead><tr><th>ID / hash</th><th>State</th><th>Flags</th><th>Timestamp (seconds)</th><th>Index (from zero)</th></tr></thead><tbody data-flamingo-rows>${list.rows}</tbody></table></div>
+      </div></details>`;
+  }
+  function filterFlamingos(el) {
+    const host = el.closest('[data-flamingo-inspect]');
+    if (!host) return;
+    const file = host.dataset.flamingoInspect, items = S.comp[file]?.collectibles?.categories?.find(c => c.key === 'flamingos')?.items;
+    if (!Array.isArray(items)) return;
+    const view = flamingoView(file);
+    view.q = $('[data-flamingo-q]', host).value;
+    view.state = $('[data-flamingo-state]', host).value;
+    const list = flamingoRows(items, view);
+    $('[data-flamingo-rows]', host).innerHTML = list.rows;
+    $('[data-flamingo-count]', host).textContent = T(`Showing ${list.count} of ${items.length} records.`);
+  }
   function collectibleParts(s) {
     const C = S.comp[s.file], d = draftOf(s.file).completion;
     if (!C.collectibles) return '';
@@ -8307,7 +8351,7 @@
     const chosen = new Set(d.collectibles?.categories || []);
     const rows = cats.map(c => `<div class="field"><div class="name">${esc(COLL[c.key][0])}<span class="help">${COLL[c.key][1](c)}</span></div>
       <div class="inputs">${chosen.has(c.key) ? `<span class="note">Will be marked found. Save edits to apply it.</span> <button class="btn small" data-act="coll-undo" data-value="${c.key}">Undo</button>`
-        : `<button class="btn small" data-act="coll-add" data-value="${c.key}" ${c.found >= c.entries ? 'disabled' : ''}>${c.found >= c.entries ? 'All found' : 'Mark found'}</button>`}</div></div>`).join('');
+        : `<button class="btn small" data-act="coll-add" data-value="${c.key}" ${c.found >= c.entries ? 'disabled' : ''}>${c.found >= c.entries ? 'All found' : 'Mark found'}</button>`}</div></div>${c.key === 'flamingos' ? flamingoInspection(s, c) : ''}`).join('');
     const refused = (C.collectibles.categories || []).filter(c => c.state === 'refused' && c.key !== 'kenton').map(c => esc((c.label || c.key).charAt(0) + (c.label || c.key).slice(1).toLowerCase().replace('waink', 'WAiNK')));
     return `<div class="group"><div class="section-head"><h3>Collectibles</h3><p>Marked found the way the game records a pickup. Marking one found may stop it appearing in the world, so keep your backup until the PS5 shows it counted.</p></div>
       <div class="fields">${rows}</div>${refused.length ? `<p class="note">Not possible yet, because the save doesn’t show which entries they are or how the game records them: <span data-no-i18n>${refused.join(', ')}</span>.</p>` : ''}</div>`;
@@ -11672,6 +11716,7 @@
 
   document.addEventListener('input', e => {
     const el = e.target;
+    if (el.hasAttribute('data-flamingo-q')) { filterFlamingos(el); return; }
     if (el.dataset.edit && el.type !== 'checkbox') onEdit(el);
     if (el.dataset.world) onWorld(el);
     if (el.dataset.tp) onTeleport(el);
@@ -11728,6 +11773,7 @@
 
   document.addEventListener('change', e => {
     const el = e.target;
+    if (el.hasAttribute('data-flamingo-state')) { filterFlamingos(el); return; }
     if (el.dataset.w3d !== undefined) { w3dChange(el); return; }        // the 3D outfit view's body shape, quality, light
     if (el.dataset.w3e !== undefined) { w3eChange(el); return; }        // the 3D editor's outfit, sort and filters
     if (el.id === 'ga-standout-garage') { S.ga.standoutGarage = el.value; S.ga.standoutSpot = ''; gaRender(); return; }
