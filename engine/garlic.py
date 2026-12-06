@@ -1605,9 +1605,13 @@ class FailoverGarlic:
                     if r is primary:
                         if not self._failover_error(e):
                             raise failure(r)        # about the save or the sign-in: never the backup's to do
-                        if backup is not None and backup.outcome is None:
-                            continue                # the backup is at it already
-                        if (backup is None or (isinstance(backup.outcome[1], self.RETRYABLE) and backup.checked is None
+                        if backup is not None:
+                            outcome = backup.outcome
+                            if outcome is None:
+                                continue            # the backup is at it already
+                            if outcome[0] == 'ok':
+                                return win(backup)  # completed since this pass took its snapshot
+                        if (backup is None or (isinstance(outcome[1], self.RETRYABLE) and backup.checked is None
                                                 and race['tries'] < self.BACKUP_TRIES)) \
                                 and self._can_failover():
                             gate(True)
@@ -1623,8 +1627,12 @@ class FailoverGarlic:
                     if primary is None:
                         self._tell(op, 'resume', None)
                         start_primary()
-                    elif primary.outcome is None:
+                        continue
+                    outcome = primary.outcome
+                    if outcome is None:
                         self._tell(op, 'resume', None)
+                    elif outcome[0] == 'ok':
+                        return win(primary)
                     else:                           # both failed
                         pe = failure(primary)
                         if r.early and isinstance(e, self.RETRYABLE) and r.checked is None \

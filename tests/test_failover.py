@@ -230,6 +230,56 @@ def pfs_check(path):
         raise ValueError('not a save image')
 
 
+class SuccessfulRaceResult(unittest.TestCase):
+    def test_success_is_kept_while_other_result_is_being_handled(self):
+        for winner in ('garlic', 'backup'):
+            with self.subTest(winner=winner), tempfile.TemporaryDirectory() as folder:
+                started, release, published = (threading.Event() for _ in range(3))
+
+                def encrypt(service, path):
+                    if service == 'garlic':
+                        started.set()
+                    if service != winner:
+                        self.assertTrue(started.wait(3))
+                        raise garlic.NetworkError('service failed')
+                    self.assertTrue(release.wait(3))
+                    Path(path).write_bytes(G_IMAGE)
+                    return path
+
+                def finish_other():
+                    release.set()
+                    self.assertTrue(published.wait(3))
+
+                def observe(runner, attr, value):
+                    object.__setattr__(runner, attr, value)
+                    if attr == 'outcome' and value and runner.name == winner and value[0] == 'ok':
+                        published.set()
+
+                def notify(_op, phase, _error):
+                    if winner == 'garlic' and phase == 'failed':
+                        finish_other()
+
+                primary = SimpleNamespace(queue_busy=lambda: True, set_queue_busy=lambda _: None,
+                                          encrypt=lambda _ws, _acct, out, **_: encrypt('garlic', out))
+                backup = FakeBackup()
+                backup.encrypt = lambda _ws, _acct, out, **_: encrypt('backup', out)
+                router = garlic.FailoverGarlic(primary, backup, notify=notify)
+                router.PRIMARY_DELAY = 0
+                if winner == 'backup':
+                    original = router._failover_error
+
+                    def failover_error(error):
+                        finish_other()
+                        return original(error)
+
+                    router._failover_error = failover_error
+                dest = Path(folder) / 'result'
+                with patch.object(garlic._Runner, '__setattr__', observe):
+                    result = router._race('encrypt', ['workspace', 'account', str(dest)], {}, pfs_check, None)
+                self.assertEqual(result, str(dest))
+                self.assertEqual(dest.read_bytes(), G_IMAGE)
+
+
 class SaveQueueFailover(unittest.TestCase):
     """garlic.FailoverGarlic's race (1.51.0): GarlicSaves first, the backup too once GarlicSaves is slow or in trouble,
     the first good result used and only it. GarlicSaves' requests are stubbed; every wait is scaled down by K."""
