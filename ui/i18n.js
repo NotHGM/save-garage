@@ -7,12 +7,12 @@
 (() => {
   const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['nl', 'Nederlands'], ['fr', 'Français'], ['es', 'Español'],
     ['pt-BR', 'Português (Brasil)'], ['it', 'Italiano'], ['pl', 'Polski'], ['ru', 'Русский'], ['ar', 'العربية'],
-    ['ja', '日本語'], ['ko', '한국어'], ['zh-CN', '中文（简体）']];
+    ['ja', '日本語'], ['ko', '한국어'], ['zh-CN', '中文（简体）'], ['zh-TW', '繁體中文']];
   const RTL = new Set(['ar']);
-  const NO_SPACE = new Set(['ja', 'zh-CN']);           // sentences are joined without a space
+  const NO_SPACE = new Set(['ja', 'zh-CN', 'zh-TW']);           // sentences are joined without a space
   const KEY = 'save-garage-language';
   // parts of the page that hold names from the game or the save, never translated
-  const SKIP = 'script, style, input, textarea, select, option, [data-no-i18n], .weapons, #allrows, .crumbs, .review, .ck td.key small, .means, #version';
+  const SKIP = 'script, style, input, textarea, option:not([value]), [data-no-i18n], #allrows, .crumbs, .ck td.key small:not(.trophy-requirement), .means, #version';
   // the same for attributes, except that a text box's placeholder and aria-label are the page's own words (its value never is)
   const SKIP_ATTRS = SKIP.replace('input, textarea, ', '');
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
@@ -45,7 +45,8 @@
       if (!dst) continue;
       if (!/\{\d+\}/.test(src)) { exact.set(src, dst); continue; }
       const letters = src.replace(/\{\d+\}/g, '').replace(/[^A-Za-z]/g, '').length;
-      const ph = letters < 8 ? '([-+]?\\$?\\d[\\d,]*(?:\\.\\d+)?%?)' : '((?:(?![.!?…:]\\s+[A-Z0-9"“\'‘$(¡¿]).)+?)';
+      // A preview caption takes a name even though its English prefix is short.
+      const ph = letters < 8 && src !== 'Preview {0}' ? '([-+]?\\$?\\d[\\d,]*(?:\\.\\d+)?%?)' : '((?:(?![.!?…:]\\s+[A-Z0-9"“\'‘$(¡¿]).)+?)';
       const order = [];
       const re = '^' + src.split(/(\{\d+\})/).map(p => { const m = /^\{(\d+)\}$/.exec(p); if (m) { order.push(+m[1]); return ph; } return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('') + '$';
       tpls.push({re: new RegExp(re), order, dst, weight: letters});
@@ -160,8 +161,18 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
+  function originalText(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let text = '';
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const record = seen.get(node);
+      text += record && node.data === record.out ? record.en : node.data;
+    }
+    return text;
+  }
+
   // used by the build script that collects the English text to translate
-  window.SGI18N = {units, templateOf, renumber, tr, setLang, LANGS,
+  window.SGI18N = {units, templateOf, renumber, tr, setLang, LANGS, originalText,
     // texts on the page left in English (for the coverage check)
     untranslated() {
       const out = new Set();
