@@ -46,14 +46,13 @@ def _rows(b):
     return {w: [(r['item'], r['list'], r['slot']) for r in guns._view(invs[n], w)['rows']] for w, _, n in items.CHARACTERS}
 
 
-@unittest.skipUnless(os.path.exists(ISSUE) and os.path.exists(SARC2), 'the issue #116 saves are not on this computer')
-
 def _no_clear(r):
     """gangs.read() without what 'Clear gang operations already found' offers."""
     r = dict(r, clearFound=None)
     r['locations'] = [{k: v for k, v in x.items() if k not in ('canClear', 'clearWhy', 'watch116')} for x in r['locations']]
     return r
 
+@unittest.skipUnless(os.path.exists(ISSUE) and os.path.exists(SARC2), 'the issue #116 saves are not on this computer')
 class Repair(unittest.TestCase):
     def test_the_reporters_save_offers_its_three_hideouts(self):
         r = HW.read(_load(ISSUE))
