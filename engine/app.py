@@ -5231,11 +5231,12 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('not_supported')
                 return self._send(200, winfirewall.allow(DATA, PY))
             if STATE.get('localEdit'):
+                xbox_multi = STATE.get('xboxCloudSession') and path in ('/api/patch-many', '/api/copy-edits')
                 if path not in ('/api/patch', '/api/preview', '/api/stunt-edits', '/api/cancel', '/api/quit', '/api/network',
                                 '/api/restore', '/api/update/check', '/api/update/settings', '/api/update/restart', '/api/update/install',
-                                '/api/outfit-editor/check', '/api/outfit-editor/import') and not (STATE.get('xboxCloudSession') and path == '/api/patch-many'):
+                                '/api/outfit-editor/check', '/api/outfit-editor/import') and not xbox_multi:
                     raise Fail('selection_changed')
-                if path in ('/api/patch', '/api/restore', '/api/patch-many') and body.get('selectionId') != STATE['selectionId']:
+                if (xbox_multi or path in ('/api/patch', '/api/restore')) and body.get('selectionId') != STATE['selectionId']:
                     raise Fail('selection_changed')
                 if path == '/api/restore':
                     with LOCK:

@@ -12904,7 +12904,7 @@
       const s = slotOf(S.slot), to = otherSlots(S.state, s).map(x => x.file).filter(f => S.copyTo[f]);
       if (!to.length) { toast('Pick at least one save to copy to.'); return; }
       S.copyBusy = true; renderPending();
-      api('/api/copy-edits', {from: s.file, to, edits: draftList(draftOf(s.file))}).then(out => {
+      api('/api/copy-edits', {from: s.file, to, edits: draftList(draftOf(s.file)), selectionId: S.state.selectionId}).then(out => {
         let copied = 0, left = 0;
         for (const [f, r] of Object.entries(out.results || {})) {
           if (r.error || !r.count) { left += (r.skipped || []).length; continue; }
