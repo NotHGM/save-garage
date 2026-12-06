@@ -1740,6 +1740,7 @@ def restorable(made, snapshot):
 # What a save's edits were and what they changed (its "changes", which the Send step lists) are kept next to it in the
 # session's mod/ folder when they are saved, so both are there again after a restart; restoring the save removes them.
 SAVED_EDITS = ('.edits.json', '.changes.json')
+SAVED_EDIT_DATE = '.edited-at.txt'
 
 
 def saved_edits(sess, name):
@@ -1751,6 +1752,14 @@ def saved_edits(sess, name):
             return None
         return v if isinstance(v, kind) else None
     return kept(SAVED_EDITS[0], dict), kept(SAVED_EDITS[1], list) or []
+
+
+def saved_edit_date(sess, name):
+    """The timestamp of a successfully imported edit, independent of a later encryption attempt's workspace."""
+    try:
+        return savetimes.checked((sess / 'mod' / (name + SAVED_EDIT_DATE)).read_text('ascii').strip())
+    except (OSError, UnicodeError):
+        return None
 
 
 def _session_download_entry(sess):
@@ -2001,6 +2010,7 @@ def restore_session(selected_session=None):
                 s['cloudRisk'] = cloud_risk(f, made_from if made_from.is_dir() else top)
             if s['modified']:                   # edits saved before a restart, and what they changed
                 s['applied'], s['changes'] = saved_edits(sess, f.name)
+                s['editedAt'] = saved_edit_date(sess, f.name)
             slots.append(s)
     if not slots:
         return
@@ -2493,10 +2503,16 @@ def patch_finish(ready, enc=None):
     changes = summarize(ready['plog'])
     for suffix, kept in zip(SAVED_EDITS, (edits, changes)):
         (sess / 'mod' / (slot['file'] + suffix)).write_text(json.dumps(kept), 'utf-8')
+    edited_at = savetimes.iso(ready.get('dated'))
+    date_path = sess / 'mod' / (slot['file'] + SAVED_EDIT_DATE)
+    if edited_at:
+        date_path.write_text(edited_at, 'ascii')
+    else:
+        date_path.unlink(missing_ok=True)
     with LOCK:
         slot['modified'] = True; slot['applied'] = edits; slot['changes'] = changes
         # the time the edited save now carries (date_edited), as the game's Load Game lists it: the Done screen names it
-        slot['editedAt'] = savetimes.iso(ready.get('dated')) if ready.get('dated') else None
+        slot['editedAt'] = edited_at
         STATE['readyToUpload'] = True
 
 
@@ -3042,8 +3058,10 @@ def job_repack(files, selection):
         changes = [{'kind': 'stat', 'label': REPACK_LABEL, 'from': '', 'to': 'done'}]
         for suffix, kept in zip(SAVED_EDITS, ({}, changes)):
             (sess / 'mod' / (slot['file'] + suffix)).write_text(json.dumps(kept), 'utf-8')
+        (sess / 'mod' / (slot['file'] + SAVED_EDIT_DATE)).unlink(missing_ok=True)
         with LOCK:
             slot['modified'] = True; slot['applied'] = {}; slot['changes'] = changes
+            slot['editedAt'] = None
             STATE['readyToUpload'] = True
     stage('ready_to_upload', slotFile=None, slotIndex=None, slotCount=None)
 
@@ -3283,7 +3301,7 @@ def job_recover(name, selection_id, data):
             if (sess / meta).exists():
                 shutil.copyfile(sess / meta, dest / meta)
         (dest / 'mod').mkdir()
-        for suffix in SAVED_EDITS:              # the other saves' edits, and what they changed
+        for suffix in (*SAVED_EDITS, SAVED_EDIT_DATE):  # retain metadata for the other saves
             for meta in (sess / 'mod').glob('*' + suffix):
                 if meta.name != name + suffix:
                     shutil.copyfile(meta, dest / 'mod' / meta.name)
@@ -3344,7 +3362,7 @@ def job_restore(slot_file=None):
     for s in targets:
         if s['modified']:
             run_tool(['poc.dt_local_saves', 'import', str(sess / 'lib'), str(STATE['entryId']), s['file'], str(sess / 'orig' / s['file'])])
-            for suffix in SAVED_EDITS:
+            for suffix in (*SAVED_EDITS, SAVED_EDIT_DATE):
                 (sess / 'mod' / (s['file'] + suffix)).unlink(missing_ok=True)
             before = sess / 'before-recovery' / s['file']
             if before.is_file():
@@ -3356,7 +3374,7 @@ def job_restore(slot_file=None):
                     CACHE.clear()
                 before.unlink()
             with LOCK:
-                s['modified'] = False; s['changes'] = []; s['applied'] = None
+                s.update(modified=False, changes=[], applied=None, editedAt=None)
     for original in transfer_files(sess / 'orig'):
         if slot_file is not None and original.name != slot_file:
             continue                            # one save put back: the other files stay as they are
