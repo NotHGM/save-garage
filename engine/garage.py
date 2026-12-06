@@ -3336,6 +3336,10 @@ def _record_raw_bytes(d, plate=None, footer=DEFAULT_FOOTER, key=None):
     return raw, crc
 
 
+# Game-written trunk rows confirmed for these two Standout trucks in issue #136.
+STANDOUT_TRUNK_6 = {(J('kamacho'), 0x9a7e96f5), (J('caracara4x4'), 0x1220ebb7)}
+
+
 def _standout_build(mh, preset, recipe):
     """A Standout Vehicle's generated recipe (standoutdata.RECIPES) as a build _stock_record_raw takes, after checking
     every field of it (STANDOUT VEHICLES in the module notes); invalid_standout when anything is off. A police standout
@@ -3374,6 +3378,8 @@ def _standout_build(mh, preset, recipe):
         slots.add(slot)
     if type(recipe['checksum']) is not int or recipe['checksum'] != standout.checksum(mh, preset, recipe):
         raise fl.FeatureError('invalid_standout')
+    if (mh, preset) in STANDOUT_TRUNK_6 and not any(slot == S_TRUNK for _, slot, _ in children):
+        children += ((TRUNK_ITEM[6], S_TRUNK, False),)
     return {'kind': 'stock', 'key': preset, 'model': mh, 'preset': recipe['saved_preset'], 'spec': recipe['spec'],
             'config': 0, 'parts': parts, 'children': children, 'name': recipe['name'], 'source': recipe['source'],
             'words': len(parts), 'bytes': 42 + 4 * len(parts) + 12 + PLATE_LEN + 12,

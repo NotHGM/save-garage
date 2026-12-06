@@ -53,7 +53,10 @@ class Standout(unittest.TestCase):
                 self.assertEqual(car['cols'][g.V_PRESET] & g.M32, recipe['saved_preset'])
                 self.assertEqual(car['cols'][g.V_BITS], g.PARKED_BITS)
                 children = tuple((r['item'], r['slot'], r['eq']) for r in view['kids'].get(car['guid'], ()))
-                self.assertEqual(children, recipe['children'])
+                expected = recipe['children']
+                if recipe['name'] in ('Gunrunner Kamacho', 'Truth & Justice Caracara'):
+                    expected += ((g.TRUNK_ITEM[6], g.S_TRUNK, False),)
+                self.assertEqual(children, expected)
                 record, = fl.payload(save.text(g.SEC_VEH), g.SEC_VEH)[g.K_RECORDS]
                 key = car['cols'][g.V_KEY] & g.M32
                 self.assertEqual(record[g.K_REC_ID], key)
