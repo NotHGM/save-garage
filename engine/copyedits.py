@@ -278,6 +278,7 @@ def _garage(dst, choice, skipped):
     exp_props = {p['id'] for p in r['properties'] if p['experimental']}
     have_models = {c['model'] for c in r['catalogue'] if c['owned']}
     have_editions = {e['model'] for e in r['editionCars'] if e['owned']}
+    exp_editions = {e['model'] for e in r['editionCars'] if e['experimental']}
     hexid = lambda x: ('%08x' % x) if isinstance(x, int) else str(x).lower().replace('0x', '')
     give = []
     for x in ((choice.get('properties') or {}).get('give') or []):
@@ -313,9 +314,10 @@ def _garage(dst, choice, skipped):
             skipped.append({'part': 'garage', 'label': 'Tracker removal', 'why': 'tracker_' + str((r.get('tracker') or {}).get('state'))})
     if out and any(p in exp_props for p in give):
         out['experimental'] = True
-    # an added car's mods, roof light bar or character are experimental only (garage.py MODS, LIGHTS AND SIREN, OWNERS):
-    # they go with the add, and so does the opt-in. The sirens and owners of parked cars name record ids, as mods do
-    if adds and choice.get('experimental') is True and any(a.get('mods') or a.get('siren') or a.get('owner') for a in adds):
+    # Keep the opt-in for experimental edition cars and added-car customizations that survive the copy.
+    if choice.get('experimental') is True and any(
+            (a.get('edition') and hexid(a['model']) in exp_editions)
+            or a.get('mods') or a.get('siren') or a.get('owner') for a in adds):
         out['experimental'] = True
     return out
 
