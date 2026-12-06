@@ -256,9 +256,20 @@ class SpecialVehicles(unittest.TestCase):
             self.assertEqual(garage._record_mode({'model': mh, 'edition': False, 'record': 'donor'}), 'donor')
 
     def test_ps5_tested_specials_are_a_subset(self):
-        # Rhino Tank, Brigade and '20 Marshall are PS5-confirmed (they list in ScooterBrothers and are callable).
-        self.assertEqual(set(garage.SPECIAL_PS5_TESTED), {0x2ea68690, 0x5a9ec131, 0x49863e9c})
+        # Rhino Tank, Brigade, '20 Marshall and '92 Patriot are PS5-confirmed (they list in ScooterBrothers and are callable).
+        self.assertEqual(set(garage.SPECIAL_PS5_TESTED), {0x2ea68690, 0x5a9ec131, 0x49863e9c, 0xd80f4a44})
         self.assertTrue(set(garage.SPECIAL_PS5_TESTED) <= set(garage.SPECIAL_VEHICLES))
+
+    def test_patriot_is_a_special_vehicle_with_a_native_stock_build(self):
+        # the '92 Patriot (patriot3): a PS5 Pro delivered it from a donor record, called with the phone's vehicle app
+        mh = 0xd80f4a44
+        self.assertEqual(garage.MODELS[mh]['name'], 'patriot3')
+        self.assertIn(mh, garage.SPECIAL_VEHICLES)
+        self.assertIn(mh, garage.SPECIAL_PS5_TESTED)
+        d = garage._donor(mh, False)
+        self.assertEqual((d['kind'], d['source']), ('stock', 'native'))
+        raw, _ = garage._record_raw_bytes(d, garage.plate_bytes('PAT IOT'))
+        self.assertEqual(garage.record_plate(raw)[::2], ('garage', b'PAT  IOT'))
 
 
 class EveryCar(unittest.TestCase):
