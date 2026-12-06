@@ -10515,7 +10515,7 @@
     else if (settable) act = `<button class="btn small pick" data-act="trophy-set" data-id="${esc(t.id)}">Set done</button><small class="${t.tested === false ? 'untested' : 'tested'}">${t.tested === false ? 'Not tested on a PS5 yet' : 'Tested on PS5'}</small>`;
     const prog = settable && !done ? trophyProg(t.detail) : '';
     return `<tr class="${picked ? 'picked' : ''}${done ? ' full' : ''}">
-        <td class="key"><span data-no-i18n>${esc(t.name)}</span> ${gradeBadge(t.grade)}<small data-no-i18n>${esc(t.req)}</small>${settable
+        <td class="key"><span>${esc(t.name)}</span> ${gradeBadge(t.grade)}<small class="trophy-requirement">${esc(t.req)}</small>${settable
           ? `<span class="mini" aria-hidden="true"><span style="width:${pctNow}%"></span>${pctAfter > pctNow ? `<span class="add" style="inset-inline-start:${pctNow}%;width:${pctAfter - pctNow}%"></span>` : ''}</span>` : ''}</td>
         <td class="num">${settable ? (done ? '<span class="done-mark">Done</span>' : prog) : ''}</td>
         <td class="act">${act}</td></tr>`;

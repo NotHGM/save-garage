@@ -12,7 +12,7 @@
   const NO_SPACE = new Set(['ja', 'zh-CN', 'zh-TW']);           // sentences are joined without a space
   const KEY = 'save-garage-language';
   // parts of the page that hold names from the game or the save, never translated
-  const SKIP = 'script, style, input, textarea, option:not([value]), [data-no-i18n], #allrows, .crumbs, .ck td.key small, .means, #version';
+  const SKIP = 'script, style, input, textarea, option:not([value]), [data-no-i18n], #allrows, .crumbs, .ck td.key small:not(.trophy-requirement), .means, #version';
   // the same for attributes, except that a text box's placeholder and aria-label are the page's own words (its value never is)
   const SKIP_ATTRS = SKIP.replace('input, textarea, ', '');
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
