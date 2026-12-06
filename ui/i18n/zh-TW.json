@@ -4839,5 +4839,7 @@
   "{0} finishes no save has shown yet. Riskier: they have never been seen in a save.": "有 {0} 種塗裝尚未出現在任何已知存檔，加入的風險較高。",
   "Raises every stat below that has a limit up to it, in one step: {0} to raise. A value above its limit stays as it is. Check the new values, then save the edits.": "一次提高下方所有有上限的統計值，共 {0} 項可提高。已超過上限的值會保留。確認新數值後再儲存修改。",
   "{0} of {1} races won.": "已贏得 {0}／{1} 場比賽。",
-  "Apply": "套用"
+  "Apply": "套用",
+  "Already carries every gun {0} has that can be copied.": "已持有 {0} 所有可複製的武器。",
+  "Max it out ({0}/{1})": "提升至滿級（{0}／{1}）"
 }

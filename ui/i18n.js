@@ -45,7 +45,8 @@
       if (!dst) continue;
       if (!/\{\d+\}/.test(src)) { exact.set(src, dst); continue; }
       const letters = src.replace(/\{\d+\}/g, '').replace(/[^A-Za-z]/g, '').length;
-      const ph = letters < 8 ? '([-+]?\\$?\\d[\\d,]*(?:\\.\\d+)?%?)' : '((?:(?![.!?…:]\\s+[A-Z0-9"“\'‘$(¡¿]).)+?)';
+      // A preview caption takes a name even though its English prefix is short.
+      const ph = letters < 8 && src !== 'Preview {0}' ? '([-+]?\\$?\\d[\\d,]*(?:\\.\\d+)?%?)' : '((?:(?![.!?…:]\\s+[A-Z0-9"“\'‘$(¡¿]).)+?)';
       const order = [];
       const re = '^' + src.split(/(\{\d+\})/).map(p => { const m = /^\{(\d+)\}$/.exec(p); if (m) { order.push(+m[1]); return ph; } return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('') + '$';
       tpls.push({re: new RegExp(re), order, dst, weight: letters});
