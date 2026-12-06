@@ -1318,6 +1318,8 @@ def is_ps5_session():
     """Whether the open save is a PS5 one (a console transfer or a PS5 file): recording optional tasks (sidemissions.py,
     experimental) is offered on PS5 saves only, the only platform it was tried on. False for Xbox Series, VIctory and
     Whiplash saves."""
+    if STATE.get('xboxCloudSession'):
+        return False
     plat = STATE.get('platform')
     if not isinstance(plat, dict):
         return True
