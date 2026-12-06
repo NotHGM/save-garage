@@ -4758,5 +4758,8 @@
   "Your backup is the original save, which Save Garage keeps on this computer. Don’t upload the edited save to PS Plus cloud storage as a backup for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did.": "Save Garage 會把原始存檔留在這台電腦作為備份。暫時請勿使用 PS Plus 雲端儲存空間備份修改版。有玩家的修改版無法從雲端下載（CE-100028-1），而原始存檔可以正常下載。",
   "Adds ordinary ammo types a character isn’t carrying yet, at a full load. Each type takes one inventory slot, up to {0} in all. Grenades, sticky bombs and special launchers aren’t listed here.": "將角色尚未攜帶的普通彈藥補到滿載量。每種彈藥占一格物品欄，總共最多 {0} 格。此處不列出手榴彈、黏性炸彈和特殊發射器。",
   "This PS5 was paired on an earlier system software version. Pair it again for the new version.": "這台 PS5 是在較早的系統軟體版本配對的。請使用目前版本重新配對。",
-  "Trophy": "獎盃"
+  "Trophy": "獎盃",
+  "Settings, then Saved Data and Game/App Settings, then Saved Data (PS5), then Upload or Delete from Console Storage, then Delete.": "依序開啟「設定」→「已儲存資料和遊戲／應用程式設定」→「已儲存資料（PS5）」→「從主機儲存空間上傳或刪除」→「刪除」。",
+  "Come say hello in the Save Garage community:": "歡迎到 Save Garage 社群打個招呼：",
+  "Join our Discord": "加入 Discord 社群"
 }
