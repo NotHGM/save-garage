@@ -4728,5 +4728,17 @@
   "Set all {0} awards": "設定全部 {0} 個獎項",
   "Marked to be set.": "已標記為待設定。",
   "A 100% completion save has all of them.": "完成度 100% 的存檔包含所有獎項。",
-  "Nobody has tested whether the game then awards trophies, and it can’t edit the trophies themselves.": "目前仍未驗證遊戲是否會因此頒發獎盃。此功能無法直接修改獎盃。"
+  "Nobody has tested whether the game then awards trophies, and it can’t edit the trophies themselves.": "目前仍未驗證遊戲是否會因此頒發獎盃。此功能無法直接修改獎盃。",
+  "Put a save you already have (one you edited, or got from somewhere) straight onto your PS5, in place of one of your saves. You don’t have to edit it first.": "將手上的存檔直接傳到 PS5，替換其中一個存檔。可以使用自己修改過或從別處取得的存檔，無須先編輯。",
+  "These can’t be repaired safely, because each needs a guess about what the tool that wrote them meant. Restore a download from before that tool’s edit, if you have one.": "這些項目需要猜測其他工具當初的寫入意圖，因此無法安全修復。如果之前有下載過備份，請還原到使用該工具修改前的版本。",
+  "Each outfit slot this save uses, numbered as in the Outfit editor (the game doesn’t list slot 6), with what it will hold when you save. Empty one to free it, or replace it with any of the saved outfits below.": "這裡列出存檔使用的每個穿搭欄位，編號與穿搭編輯器相同（遊戲不列出第 6 格），並顯示儲存後的內容。可清空欄位，或替換成下方已儲存的穿搭。",
+  "Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money, rewards and trophies aren’t given.": "每個選項都會依遊戲格式記錄已發現及完成的項目，同步計數並重新計算完成度。這項操作不會發放獎金、獎勵或獎盃。",
+  "Will be removed. Save edits to apply it. Then go back to this hideout in the game and pick the watch up again.": "此物品將被移除。請儲存修改，再回到遊戲中的這個藏身處重新拾取手錶。",
+  "The game’s own 100% checklist for this save. Pick the lines to complete, or pick everything at once, and the figure it would reach shows before you save.": "這份存檔的遊戲內 100% 完成度清單。可逐項選擇或一次全選，儲存前會顯示預計完成度。",
+  "Marks animals and weapons as discovered in the game’s compendium, with the counters and the 100% checklist rows that go with them. Vehicles aren’t offered: the game’s vehicle pages don’t match the list in the save.": "將動物和武器標記為已在圖鑑發現，並同步計數和 100% 完成度清單。車輛圖鑑的頁面和存檔清單對不上，因此暫無車輛選項。",
+  "Races, ranges, video games, pool, mini golf, drone trials and Bret’s target decks. Prize money and trophies for them aren’t given.": "包含賽車、靶場、電玩、撞球、迷你高爾夫、無人機挑戰和布雷特的射擊靶台。這項操作不會發放獎金或獎盃。",
+  "Where the game loaded a player in, and places it recorded a crime at. Picking one moves the marker there.": "遊戲載入角色的位置，以及遊戲記錄的犯罪地點。選擇其中一個位置就會把標記移到那裡。",
+  "If a PS Plus cloud copy of your saves won’t download (CE-100028-1), a save sent back by an older Save Garage may be the cause. This checks every save of this download. Nothing changes until you choose to re-pack.": "如果 PS Plus 雲端存檔無法下載（CE-100028-1），原因可能是舊版 Save Garage 回傳的存檔。這項檢查會掃描本次下載中的所有存檔。選擇重新封裝前，檔案不會變更。",
+  "Already re-packed in this session. It goes back with the fixes of 1.49.0 and 1.50.0.": "這次工作階段已重新封裝。回傳時會套用 1.49.0 和 1.50.0 的修正。",
+  "Archivo and Onest, SIL Open Font License 1.1. Icons from Lucide, ISC licence, and the GitHub mark from Simple Icons, CC0. The wordmark, the app icon and the gun and ammo icons were drawn for Save Garage.": "Archivo 與 Onest 字型採用 SIL Open Font License 1.1。Lucide 圖示採用 ISC 授權，Simple Icons 的 GitHub 標誌採用 CC0。文字標誌、應用程式圖示及武器和彈藥圖示是為 Save Garage 繪製的。"
 }
