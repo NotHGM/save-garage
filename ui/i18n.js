@@ -160,8 +160,18 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
+  function originalText(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let text = '';
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const record = seen.get(node);
+      text += record && node.data === record.out ? record.en : node.data;
+    }
+    return text;
+  }
+
   // used by the build script that collects the English text to translate
-  window.SGI18N = {units, templateOf, renumber, tr, setLang, LANGS,
+  window.SGI18N = {units, templateOf, renumber, tr, setLang, LANGS, originalText,
     // texts on the page left in English (for the coverage check)
     untranslated() {
       const out = new Set();

@@ -966,10 +966,10 @@
     const keep = list.reduce((a, b) => rank(b) < rank(a) ? b : a);
     for (const el of list) {
       if (el === keep) continue;
-      const first = (el.innerText || el.textContent).replace(/\s+/g, ' ').trim().split(/(?<=[.!?。！？])\s*/)[0];
+      const first = (window.SGI18N?.originalText(el) ?? el.textContent).replace(/\s+/g, ' ').trim().split(/(?<=[.!?。！？])\s*/)[0];
       const d = document.createElement('details');
       d.className = 'note-fold'; d.open = foldOpen.has(first);
-      d.innerHTML = `<summary data-no-i18n>${sign('caution')}<span>${esc(first.length > 110 ? first.slice(0, 108) + '…' : first)}</span></summary>`;
+      d.innerHTML = `<summary>${sign('caution')}<span>${esc(first)}</span></summary>`;
       d.addEventListener('toggle', () => { if (d.open) foldOpen.add(first); else foldOpen.delete(first); });
       el.before(d); d.append(el);
     }
