@@ -3013,7 +3013,7 @@ def wardrobe_check():
         uid = str((STATE.get('user') or {}).get('id', '') or '')
         earlier = earlier_wardrobe_edit(sess, uid)
         saves = [(s['file'], (lambda s=s: slot_bytes(s))) for s in STATE['slots']] if earlier else []
-        CACHE[key] = wardrobecheck.check(earlier, saves)
+        CACHE[key] = wardrobecheck.check(earlier, saves, incomplete=bool(STATE.get('skipped')))
     return CACHE[key]
 
 

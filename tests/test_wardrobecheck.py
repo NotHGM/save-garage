@@ -63,9 +63,15 @@ class Module(unittest.TestCase):
         few = {'lucia': set(list(self.earlier['garments']['lucia'])[:W.MIN_GARMENTS - 1]), 'jason': set()}
         self.assertIsNone(W.check(dict(self.earlier, garments=few), [(MANUAL, self.orig)])['status'])
 
-    def test_unreadable_save_holds_nothing(self):
+    def test_unreadable_save_makes_a_missing_result_inconclusive(self):
         r = W.check(self.earlier, [(MANUAL, b'JSAV not a save')])
-        self.assertEqual(r['status'], 'missing')
+        self.assertEqual(r['status'], 'unchecked')
+
+    def test_skipped_save_makes_a_missing_result_inconclusive(self):
+        r = W.check(self.earlier, [(MANUAL, self.orig)], incomplete=True)
+        self.assertEqual(r['status'], 'unchecked')
+        r = W.check(self.earlier, [(MANUAL, self.edited)], incomplete=True)
+        self.assertEqual(r['status'], 'present')
 
 
 def download(root, name, saves, edits=None, edited=None):
