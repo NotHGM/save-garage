@@ -4684,5 +4684,13 @@
   "Flags": "標誌",
   "Timestamp (seconds)": "時間戳（秒）",
   "Index (from zero)": "索引（從零開始）",
-  "No matching records.": "沒有匹配的記錄。"
+  "No matching records.": "沒有匹配的記錄。",
+  "Send over your main IPv6 address": "使用主要 IPv6 位址傳送",
+  "Copy guns between Lucia and Jason": "在露西亞與傑森之間複製武器",
+  "More guns": "更多武器",
+  "Finishes, extra parts and discovery": "武器塗裝、額外配件與圖鑑",
+  "For a PS5 Pro that never opens the save connection (it reaches the native transfer screen but the send-back stalls). It points the PS5 at this computer’s main IPv6 address instead of its link-local one. Save Garage already switches to this on its own if the first tries don’t connect; this just forces it from the start.": "如果 PS5 Pro 已進入主機的資料傳輸畫面，卻一直無法建立存檔連線，可使用這個選項。這會讓 PS5 透過這台電腦的主要 IPv6 位址連線。Save Garage 在初次連線失敗後也會自動嘗試這個位址。開啟此選項可從一開始就使用它。",
+  "Stamps the current time on the outgoing save list and file headers, clears cloud auto-sync flags, and uses a fresh source console ID so the PS5 may replace the existing GTA VI save without deleting it first. Keep a backup first. If the PS5 still says there’s nothing to transfer, turn this off and delete the GTA VI save on the PS5 as usual.": "將目前時間寫入要傳送的存檔清單及檔頭，清除雲端自動同步旗標，並使用新的來源主機 ID，讓 PS5 有機會直接替換現有的 GTA VI 存檔。請先備份。如果 PS5 仍顯示沒有資料可傳送，請關閉這個選項，再依一般流程刪除 PS5 上的 GTA VI 存檔。",
+  "Carried ammo is listed below. Tested on a PS5: the game keeps up to a full load and cuts larger amounts back to it. Missing ordinary ammo types can also be added below (experimental).": "下方列出目前攜帶的彈藥。已在 PS5 上測試，超過滿載量的彈藥會被遊戲調回滿載量。也可以在下方加入尚未持有的普通彈藥類型（實驗功能）。",
+  "If a character has none of one, it is added, which takes one inventory slot. The Driip Vape, the Joint and the two Manifesticks are included alongside Adrenaline, Zombix, Cigarettes and the Macizo Cigar. The Coke Baggie isn’t offered yet (its item isn’t in the names). Tested on a PS5 for Lucia’s Adrenaline and Zombix; the rest take the same route but haven’t been checked yet.": "角色沒有某種消耗品時，會新增該物品並占用一格物品欄。除了腎上腺素、Zombix、香菸和 Macizo 雪茄，也包含 Driip 電子菸、大麻捲菸及兩款 Manifestick。目前暫不提供古柯鹼小包，因為物品名稱清單還沒有它。露西亞的腎上腺素和 Zombix 已在 PS5 測試，其餘物品使用同一流程，仍待驗證。"
 }
