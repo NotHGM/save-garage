@@ -20,6 +20,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import synth  # noqa: F401  (adds engine/ to sys.path)
 import test_garage_upgrades as tu
 import test_garage_rebuild as tr
+import copyedits
 import featurelib as fl
 import garage
 import garagedata as gd
@@ -114,6 +115,24 @@ class EditionGate(unittest.TestCase):
         gives, adds = plan(self.b, {'add': [{'model': '%08x' % ELEGY, 'edition': True, 'record': 'donor'}], 'experimental': True})
         self.assertEqual(adds[0]['kind'], 'edition')
         self.assertIn(GPLUS, gives)                  # delivered with its garage, as before
+
+    def test_copy_keeps_experimental_edition_opt_in(self):
+        elegy = {'model': '%08x' % ELEGY, 'edition': True, 'record': 'donor'}
+        baller = {'model': '%08x' % BALLER}
+        copied = copyedits._garage(self.b, {'add': [elegy, baller], 'experimental': True}, [])
+        self.assertTrue(copied.get('experimental'))
+        self.assertEqual(len(plan(self.b, copied)[1]), 2)
+
+    def test_copy_does_not_enable_experiments_for_ordinary_adds(self):
+        baller = {'model': '%08x' % BALLER}
+        copied = copyedits._garage(self.b, {'add': [baller], 'experimental': True}, [])
+        self.assertNotIn('experimental', copied)
+        self.assertEqual(len(plan(self.b, copied)[1]), 1)
+
+    def test_copy_does_not_grant_experimental_edition_opt_in(self):
+        elegy = {'model': '%08x' % ELEGY, 'edition': True}
+        copied = copyedits._garage(self.b, {'add': [elegy]}, [])
+        self.assertNotIn('experimental', copied)
 
     def test_other_edition_cars_are_not_gated(self):
         for name in gd.EDITION_CARS:
