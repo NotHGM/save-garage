@@ -141,8 +141,8 @@ class Legendary(unittest.TestCase):
 
     def test_added_under_the_gun_with_the_gun(self):
         out, log = guns.apply(self.b, {'legendary': {'jason': ['555e2464', 'b8c92e0f']}})
-        self.assertIn((LITTLE_FRIEND, MICRO_KS, 1, False, []), rows_under(out, 'jason', MICRO))
-        self.assertIn((CURSED, KNIFE_KS, 1, False, []), rows_under(out, 'jason', KNIFE))
+        self.assertIn((LITTLE_FRIEND, MICRO_KS, 1, True, []), rows_under(out, 'jason', MICRO))
+        self.assertIn((CURSED, KNIFE_KS, 1, True, []), rows_under(out, 'jason', KNIFE))
         entry = next(x for x in log if x.get('legendary'))
         self.assertEqual(sorted(entry['names']), ['Cursed Knife', 'Little Friend W-10'])
         c = self.chars(out)
@@ -168,31 +168,40 @@ class Legendary(unittest.TestCase):
 
 
 class Withdrawn(unittest.TestCase):
-    """1.52.0: the Little Friend W-10 added this way didn't show on a PS5, so the group offers nothing and refuses a pick,
-    while the found ones are still listed and kept."""
+    """When LEGENDARY_WORKING is switched off, the group offers nothing and refuses a pick, while found ones stay listed."""
     def setUp(self):
         self.b = reward_save()
 
-    def test_off_in_this_release(self):
-        self.assertFalse(guns.LEGENDARY_WORKING)
+    def test_on_in_this_release(self):
+        self.assertTrue(guns.LEGENDARY_WORKING)
 
     def test_nothing_offered_found_ones_listed(self):
-        g = guns.read(self.b)
-        self.assertIs(g['legendaryWorking'], False)
-        c = {c['key']: c for c in g['characters']}
-        self.assertEqual(c['jason']['legendary'], [])
-        self.assertEqual(c['lucia']['legendary'], [])
-        self.assertTrue({'555e2464', 'b8c92e0f'} <= {x['id'] for x in c['lucia']['legendaryOwned']})
+        prev = guns.LEGENDARY_WORKING
+        guns.LEGENDARY_WORKING = False
+        try:
+            g = guns.read(self.b)
+            self.assertIs(g['legendaryWorking'], False)
+            c = {c['key']: c for c in g['characters']}
+            self.assertEqual(c['jason']['legendary'], [])
+            self.assertEqual(c['lucia']['legendary'], [])
+            self.assertTrue({'555e2464', 'b8c92e0f'} <= {x['id'] for x in c['lucia']['legendaryOwned']})
+        finally:
+            guns.LEGENDARY_WORKING = prev
 
     def test_a_pick_is_refused_and_all_adds_nothing(self):
-        with self.assertRaises(fl.FeatureError) as e:
-            guns.apply(self.b, {'legendary': {'jason': ['555e2464']}})
-        self.assertEqual(str(e.exception), 'not_offered')
-        with self.assertRaises(fl.FeatureError):
-            savedit.apply(self.b, {'guns': {'legendary': {'jason': ['555e2464']}}})
-        out, log = guns.apply(self.b, {'legendary': {'jason': 'all', 'lucia': 'all'}})
-        self.assertEqual(out, self.b)
-        self.assertFalse(log)
+        prev = guns.LEGENDARY_WORKING
+        guns.LEGENDARY_WORKING = False
+        try:
+            with self.assertRaises(fl.FeatureError) as e:
+                guns.apply(self.b, {'legendary': {'jason': ['555e2464']}})
+            self.assertEqual(str(e.exception), 'not_offered')
+            with self.assertRaises(fl.FeatureError):
+                savedit.apply(self.b, {'guns': {'legendary': {'jason': ['555e2464']}}})
+            out, log = guns.apply(self.b, {'legendary': {'jason': 'all', 'lucia': 'all'}})
+            self.assertEqual(out, self.b)
+            self.assertFalse(log)
+        finally:
+            guns.LEGENDARY_WORKING = prev
 
 
 @unittest.skipUnless(os.path.isfile(VIC), "the owner's copy of the 100% save")

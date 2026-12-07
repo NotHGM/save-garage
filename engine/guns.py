@@ -230,7 +230,46 @@ def _legendary_table():
 LEGENDARY = _legendary_table()
 ADD_WORKING = True                  # 1.53.0: an added gun works, from the car's trunk (WHERE ADDED GUNS GO)
 ADDED_TO = 'trunk'                  # where the game keeps an owned gun a character doesn't carry
-LEGENDARY_WORKING = False           # withdrawn in 1.52.0: the Little Friend W-10 added this way didn't show on a PS5 (above)
+LEGENDARY_WORKING = True            # PS5-tested: equipping the legendary kit (unequipping the prior kit in that slot) makes it appear in-game
+
+
+def _equip_legendary_kits(t, plans):
+    """Equip newly added legendary kits in place (unequipping any prior kit in that gun's kit slot)."""
+    _, invs = _inventories(t)
+    for who, (_old_view, plan) in plans.items():
+        leg_rows = [r for r in plan['rows'] if r[3] == 'legendary']
+        if not leg_rows:
+            continue
+        nth = NTH[who]
+        view = _view(invs[nth], who)
+        flags = _column(invs[nth][money.K_MAIN][F], True)
+        by_ps = {}
+        for parent_guid, item, slot, _ in leg_rows:
+            by_ps[(parent_guid, slot)] = item
+        eq_changes = {}
+        for (pg, sl), want_item in by_ps.items():
+            for r in view['rows']:
+                if r['list'] != 1 or r['parent_guid'] != pg or r['slot'] != sl:
+                    continue
+                is_eq = bool(flags[r['pos']])
+                if r['item'] == want_item and not is_eq:
+                    eq_changes[r['pos']] = (b'false', b'true')
+                elif r['item'] != want_item and is_eq:
+                    eq_changes[r['pos']] = (b'true', b'false')
+        if eq_changes:
+            fk = b'"%s":' % F.encode()
+            ms = t.index(b'"%s":' % money.K_MAIN.encode(), money._main(t, nth))
+            fs = t.index(fk, ms) + len(fk)
+            fa = t.index(b'[', fs)
+            fz = t.index(b']', fa)
+            toks = t[fa + 1:fz].split(b',')
+            for pos, (old_tok, new_tok) in eq_changes.items():
+                if toks[pos].strip() != old_tok:
+                    raise fl.FeatureError('verify_failed')
+                toks[pos] = new_tok
+            t = t[:fa + 1] + b','.join(toks) + t[fz:]
+            _, invs = _inventories(t)
+    return t
 
 
 def held_weapons(b):
@@ -1154,6 +1193,7 @@ def _extend(b, extra):
                     'rows': len(plan['rows']), 'items': [len(view['items']), len(view['items']) + len(plan['rows'])]})
         seen += plan['seen']
         named += plan['named']
+    t2 = _equip_legendary_kits(t2, plans)
     s.set_text(SEC, t2)
     return s.build(), log, seen, named
 
@@ -1254,5 +1294,5 @@ def apply(b, choice):
             states = _legendary_states(_view(invs[NTH[who]], who), who)
             if any(states.get(k) != 'owned' for k in kits):
                 raise fl.FeatureError('verify_failed')
-    check_kept(before, held_weapons(out))           # nothing a character held is lost, moved, re-slotted or re-equipped
+    check_kept(before, held_weapons(out), strict=not any(extra['legendary'].values()))           # nothing a character held is lost, moved, or re-slotted
     return out, log
