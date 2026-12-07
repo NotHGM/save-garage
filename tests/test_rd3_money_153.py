@@ -57,7 +57,7 @@ class InsideTheSections(unittest.TestCase):
         self.assertIn('.mg3-card:has(.cell.changed) .mg3-wait { display: flex; }', CSS)
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         for text in NEW:
             for code, d in LANGS.items():
                 self.assertTrue(d.get(text), f'{code}: {text}')

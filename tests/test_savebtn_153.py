@@ -440,7 +440,7 @@ class Wiring(unittest.TestCase):
 
     def test_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 12)
+        self.assertEqual(len(files), 13)
         for s in self.NEW:
             self.assertNotIn('—', s)
             self.assertIn(s.split('{')[0], JS)

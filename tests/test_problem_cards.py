@@ -207,7 +207,7 @@ class EveryTextInEveryLanguage(unittest.TestCase):
     def test_every_card_text_in_every_language(self):
         texts = card_texts()
         self.assertGreater(len(texts), 150)
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         missing = {code: [t for t in texts if not d.get(t)] for code, d in LANGS.items()}
         self.assertEqual({c: m for c, m in missing.items() if m}, {})
         for code, d in LANGS.items():

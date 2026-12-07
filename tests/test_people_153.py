@@ -98,7 +98,7 @@ class PeopleSections(unittest.TestCase):
             self.assertTrue(cls.startswith('pp3') or cls in known, cls)
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         for text in NEW:
             self.assertIn(text.split('{')[0][:20], JS + ' '.join(LANGS['de']), text)
             for code, d in LANGS.items():

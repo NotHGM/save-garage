@@ -7,9 +7,9 @@
 (() => {
   const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['nl', 'Nederlands'], ['fr', 'Français'], ['es', 'Español'],
     ['pt-BR', 'Português (Brasil)'], ['it', 'Italiano'], ['pl', 'Polski'], ['ru', 'Русский'], ['ar', 'العربية'],
-    ['ja', '日本語'], ['ko', '한국어'], ['zh-CN', '中文（简体）']];
+    ['ja', '日本語'], ['ko', '한국어'], ['zh-CN', '中文（简体）'], ['zh-TW', '繁體中文']];
   const RTL = new Set(['ar']);
-  const NO_SPACE = new Set(['ja', 'zh-CN']);           // sentences are joined without a space
+  const NO_SPACE = new Set(['ja', 'zh-CN', 'zh-TW']);           // sentences are joined without a space
   const KEY = 'save-garage-language';
   // parts of the page that hold names from the game or the save, never translated
   const SKIP = 'script, style, input, textarea, select, option, [data-no-i18n], .weapons, #allrows, .crumbs, .review, .ck td.key small, .means, #version';

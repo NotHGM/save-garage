@@ -263,8 +263,8 @@ class Page(unittest.TestCase):
         for t in texts:
             self.assertNotIn('—', t)
 
-    def test_translated_in_all_12(self):
-        self.assertEqual(len(self.LANGS), 12)
+    def test_translated_in_every_ui_language(self):
+        self.assertEqual(len(self.LANGS), 13)
         for code, d in self.LANGS.items():
             for t in self.texts() + ['A save is empty']:
                 self.assertTrue(d.get(t), (code, t))

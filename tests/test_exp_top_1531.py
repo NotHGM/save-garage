@@ -92,7 +92,7 @@ class Find(unittest.TestCase):
 
 class Languages(unittest.TestCase):
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         for text in NEW:
             self.assertIn(text, JS)
         for text in NEW + KEPT:

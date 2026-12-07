@@ -276,7 +276,7 @@ class LocalIPv6Tests(unittest.TestCase):
         self.assertIn('Every file reached the PS5', text)
         self.assertNotIn('—', text)
         files = sorted((repo / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 12)
+        self.assertEqual(len(files), 13)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             self.assertTrue(d.get(text), f.name)
