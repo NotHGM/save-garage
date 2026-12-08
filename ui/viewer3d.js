@@ -1097,6 +1097,42 @@ export function unattached(car, margin = 0.15) {
   return out;
 }
 
+// a node of a part from another car (garage3d.js foreignFiles)
+function isForeign(o) {
+  for (let x = o; x; x = x.parent) if (x.userData?.sgForeign) return true;
+  return false;
+}
+// PARTS FROM OTHER CARS (1.55.0, experimental): the game fits a part on the car's own bones of the names the part is
+// modelled around, so each bone of another car's part that this car has by name is put where this car's is (top down,
+// so a bone's children follow it); a part whose bones this car hasn't got stays where it sits on its own model. Answers
+// how many foreign files found none of their bones here
+export function fitForeign(car) {
+  car.updateMatrixWorld(true);
+  const own = new Map();
+  for (const c of car.children) if (!c.userData.sgForeign) c.traverse(o => { if (o.isBone && o.name && !own.has(o.name)) own.set(o.name, o); });
+  const inv = new THREE.Matrix4(), m = new THREE.Matrix4();
+  let lost = 0;
+  const walk = (o, hit) => {
+    const t = o.isBone ? own.get(o.name) : null;
+    if (t) {
+      m.copy(inv.copy(o.parent.matrixWorld).invert()).multiply(t.matrixWorld);
+      m.decompose(o.position, o.quaternion, o.scale);
+      o.updateMatrixWorld(true);
+      hit.n++;
+    }
+    for (const c of o.children) walk(c, hit);
+  };
+  for (const c of car.children) {
+    if (!c.userData.sgForeign) continue;
+    const hit = {n: 0};
+    walk(c, hit);
+    if (!hit.n) lost++;
+    // a skinned piece's bounds follow its bones, so it isn't culled where it used to be
+    else c.traverse(o => { if (o.isSkinnedMesh) { o.computeBoundingBox(); o.computeBoundingSphere(); } });
+  }
+  return lost;
+}
+
 export class Showroom extends Viewer {
   constructor(host, {quality = 'web', spin, ...o} = {}) {
     // the Viewer's own floor stays off: the showroom has its own (stage()); quality is set below, by setQuality
@@ -1179,11 +1215,14 @@ export class Showroom extends Viewer {
     catch (e) { for (const o of objs) if (o) disposeTree(o); throw e; }
     const car = new THREE.Group();
     car.name = 'vehicle';
-    objs.forEach((o, i) => { o.userData.sgSiren = !!files[i].siren; o.userData.sgRole = files[i].role || (i ? 'part' : 'body'); car.add(o); });
+    objs.forEach((o, i) => { o.userData.sgSiren = !!files[i].siren; o.userData.sgRole = files[i].role || (i ? 'part' : 'body');
+      o.userData.sgForeign = !!files[i].foreign; o.userData.sgRef = !!files[i].ref; car.add(o); });
     // body geometry this configuration leaves out (three.js names a node without [ ] . : /)
     const hide = new Set(hidden.map(n => THREE.PropertyBinding.sanitizeNodeName(String(n))));
-    if (hide.size) car.traverse(o => { if (hide.has(o.name)) o.visible = false; });
-    for (const o of unattached(car)) o.visible = false;
+    if (hide.size) car.traverse(o => { if (hide.has(o.name) && !isForeign(o)) o.visible = false; });
+    fitForeign(car);
+    for (const o of unattached(car)) if (!o.userData.sgForeign) o.visible = false;
+    for (const o of car.children) if (o.userData.sgRef) o.visible = false;
     const view = keepView && this.vehicle ? {t: this.controls.target.clone(), p: this.camera.position.clone(), home: this.home} : null;
     this.setSirens(false);
     this.clear();

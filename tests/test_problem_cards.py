@@ -97,6 +97,49 @@ class Mapping(unittest.TestCase):
         self.assertNotIn('14.40', json.dumps(out[1]))
         self.assertEqual(out[0][-1], 'Send again.')
 
+    def test_backup_service_refusals_and_a_changed_ps5_are_named(self):
+        # 1.55.0: the backup service's 401 (this computer's clock, outside the relay's window) and 403 (not an official or
+        # a recent enough build), however the step that asked it wraps the error, and the PS5's identity check
+        cases = [({'code': 'internal', 'detail': 'BackupClockError("backup service: this computer\'s date and time look wrong, so it refused the '
+                                                  'request (HTTP 401, the clock is about 7 minutes behind)")'}, {'kind': 'download'}),
+                 ({'code': 'resign_failed', 'detail': "sdimg_SAVEDATASARC0000: backup service: this computer's date and time look wrong, "
+                                                      "so it refused the request (HTTP 401)"}, {'kind': 'upload'}),
+                 ({'code': 'internal', 'detail': 'BackupRefused("backup service: it doesn\'t take requests from this copy of Save Garage, '
+                                                 'which isn\'t an official release or is too old (HTTP 403)")'}, {}),
+                 ({'code': 'download_failed', 'detail': 'Selected console identity changed; discover and pair it again'}, {'kind': 'download'}),
+                 ({'code': 'internal', 'detail': 'garlic: HTTP 401'}, {}),
+                 # the job's ending when the key relay refused for the clock and GarlicSaves failed too (engine/app.py clock_first)
+                 ({'code': 'backup_clock', 'detail': "backup service: this computer's date and time look wrong, so it refused the key "
+                                                     "request (HTTP 401, the clock is about 3 hours ahead); then key_timeout"}, {'kind': 'pair'})]
+        out = node('console.log(JSON.stringify(%s.map(([e, c]) => problemOf(e, c))));' % json.dumps(cases))
+        self.assertEqual([p['key'] for p in out], ['backup_clock', 'backup_clock', 'backup_refused', 'console_changed', 'internal', 'backup_clock'])
+        self.assertTrue(out[5]['why'].endswith('This computer’s clock is about 3 hours ahead.'))
+        self.assertEqual(out[5]['fix'], {'act': 'pair', 'label': 'Start pairing again'})
+        clock, plain, refused, changed = out[:4]
+        self.assertEqual(clock['why'], 'Your computer’s date and time look wrong, so the backup service refused the request. '
+                                       'This computer’s clock is about 7 minutes behind.')
+        self.assertEqual(plain['why'], 'Your computer’s date and time look wrong, so the backup service refused the request.')
+        self.assertEqual(clock['steps'][0], ['Set the date and time to automatic.', 'Windows: Settings, Time and language. Mac: System Settings, General, Date and time.'])
+        self.assertEqual(clock['tone'], 'warn')
+        self.assertEqual(clock['fix'], {'act': 'download', 'label': 'Download again'})
+        self.assertEqual(plain['fix'], {'act': 'upload', 'label': 'Send again'})
+        self.assertIn('Error code: internal', clock['raw'])                        # the engine's own words stay, under Show details
+        self.assertIn('HTTP 401', clock['raw'])
+        self.assertIn('Update Save Garage', ' '.join(refused['steps']))
+        self.assertEqual(refused['tone'], 'bad')
+        self.assertIn('for example after a system update or a reset', changed['why'])
+        self.assertEqual(changed['fix'], {'go': {'view': 'connect'}, 'label': 'Go to Connect'})
+        self.assertIn('Find my PS5', changed['steps'][0])
+        self.assertIn('Selected console identity changed', changed['raw'])
+        for p in out[:4]:
+            for t in [p['title'], p['why']] + [x for s in p['steps'] for x in (s if isinstance(s, list) else [s])]:
+                self.assertNotIn('—', t)
+        # the hint's words are the engine's (relayworker.describe_skew): every unit and way it gives
+        out = node("""console.log(JSON.stringify(['2 minutes behind', '3 hours ahead', '12 days behind'].map(w =>
+          problemOf({code: 'internal', detail: 'backup service: refused the request (HTTP 401, the clock is about ' + w + ')'}).why)));""")
+        self.assertTrue(out[1].endswith('This computer’s clock is about 3 hours ahead.'))
+        self.assertTrue(out[2].endswith('This computer’s clock is about 12 days behind.'))
+
     def test_unknown_errors_get_a_helpful_card(self):
         out = node("""console.log(JSON.stringify(problemOf({code: 'brand_new_code', detail: 'Traceback: boom', log: [{m: 'line one'}]})));""")
         self.assertEqual(out['title'], 'Something went wrong')
@@ -200,6 +243,8 @@ EXTRA = ['Windows Firewall blocks Save Garage', 'A rule in Windows Firewall bloc
          'Open your security suite’s settings.', 'Allow Save Garage on your home network.', 'Or allow these from the PS5:', 'TCP ports {0} and {1}, and UDP port {2}.',
          'The Autosave would get too big', 'Save the edits to every save but the Autosave.', 'Save this manual save on its own.', 'Or leave the Autosave out, or pick fewer items for it.',
          'Wait until then.', 'Copied.', 'Save Garage couldn’t change this setting']
+# the backup service's clock hint (problemOf, from relayworker.describe_skew's words)
+EXTRA += ['This computer’s clock is about {0} %s %s.' % (unit, way) for unit in ('minutes', 'hours', 'days') for way in ('ahead', 'behind')]
 
 
 class EveryTextInEveryLanguage(unittest.TestCase):

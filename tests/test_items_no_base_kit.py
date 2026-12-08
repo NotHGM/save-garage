@@ -3,7 +3,8 @@ is for a gun with no standard kit to fit it on" blocked every save). A part, cam
 standard kit; a gun held with only a reward kit (the Little Friend W-10's micro SMG) has none. The part is now left out
 with a log line naming the gun, and the rest of the edit is written; no weapon, kit or part the save holds changes.
 Until 1.53.0 the Guns tab also added the Kozlov KVGA-12 and six other More guns with only a reward or edition kit; they
-come with the shop's standard kit now (gamekits.py), so their parts fit.
+come with the shop's standard kit now (gamekits.py), so their parts fit; so does the Goodwin LMG 6 since 1.55.0 (until then
+Francisco's story kit only).
 On the synthetic saves of test_guns_keep_rewards.py, and on the owner's game-written saves where they are (skipped
 elsewhere)."""
 import os
@@ -116,12 +117,15 @@ class GameSaves(unittest.TestCase):
                     factory = {p[0] for p in rec.get('p', [])}
                     add += [{'owner': who, 'item': e['id'], 'gun': g} for e in itemcatalog.ITEMS
                             if g in (e.get('g') or []) and e['k'] in items.PART_KINDS and e['id'] not in factory
+                            and 'anycamo' not in e['tg']                # 1.55.0: left out of the bulk adds, one at a time
                             and ('L' if who == 'lucia' else 'J') in e['c']]
             before = guns.held_weapons(b)
             out, log = savedit.apply(b, {'guns': gch, 'items': {'add': add}})
             self.assertNotEqual(out, b)
             guns.check_kept(before, guns.held_weapons(out))
-            self.assertTrue(any(x.get('step') == 'no_base_kit' for x in log), path)
+            # until 1.55.0 the Goodwin LMG 6 came with Francisco's story kit only, so its camos were left out; since it
+            # comes with the shop's standard kit (gamekits.py) every gun the Guns tab adds has a kit for its parts
+            self.assertFalse(any(x.get('step') == 'no_base_kit' for x in log), path)
 
 
 if __name__ == '__main__':

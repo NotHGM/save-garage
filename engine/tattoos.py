@@ -1,56 +1,85 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Give Jason the Wreath tattoo, which the tattoo parlours no longer sell (Save Garage feature module, the Wardrobe and
-gear section's "Tattoos the parlours no longer sell" card, experimental).
+"""Tattoos (Save Garage feature module, the Wardrobe and gear section's Tattoos list, 1.55.0): give Lucia or Jason any
+tattoo their tattoo parlours sell, or take one off, written the way the game writes a bought tattoo. Until 1.54.0 this
+module offered only Jason's Wreath, which the parlours no longer list; it is one of Jason's tattoos here.
 
-THE REQUEST (.pedro22, Discord, 3-4 Dec 2026): "Can you add wreath tattoo? They removed it from the game [stores] but who
-had it before still keep it."
+THE REQUESTS
+  .pedro22 (Discord, 3-4 Dec 2026): "Can you add wreath tattoo? They removed it from the game [stores] but who had it
+  before still keep it." The 1.55.0 scan (dev_scratch/findings/wearables.md, gap 1): the parlours sell 772 tattoos,
+  the item catalogue offered 35 of them, and only as an inventory row with no kit, the state that broke the parlours.
 
-THE TATTOO IN THE GAME FILES (story000.rpf item database catalog_sp, shop catalogue catalog_shop_sp, English text)
-  The Wreath design is three items, one per style, each a cosmetic at slotid_tattoo (1e13e02c) named "Wreath" (label
-  82b672d2) with the style as its longer name:
-    f2fb1fc8  Wreath (Colored)    seen in a player's game-written save, owned and worn by Jason
-    444bc268  Wreath (Shaded)     not seen in any save
-    331e200d  Wreath (Outline)    not seen in any save
-  The item database gives a tattoo no character, but the shop catalogue keeps one tattoo pool per character: all three
-  styles are in pool 5552f91c (one design group, 9d154d21), the pool every Jason tattoo seen in a save that is pooled at
-  all comes from (11 of 27), while pool 3c360116 holds Lucia's (4 of 22, and none of Jason's). So the Wreath is Jason's.
-  0x82B672D2, the hash players pass around for it, is that text label "Wreath" (in idb_cosmetic, the name of all three
-  items), not an item: it is in no save, the one that owns the Wreath included, and offering it is refused (not_offered).
-  None of the 13 parlours that use that pool lists it in its own stock (each lists 15), and none of the three ids is in
-  either unlock list (6df5d2cf, 7f587594) of any save on the development machine, the one that owns it included; what
-  took it out of the menu isn't in the files. "Vice Wreath" (daf5130d) is another design, still sold, and not this one.
+THE TATTOOS (tattoodata.py, tools/gen_tattoodata.py)
+  Every cosmetic at slotid_tattoo (1e13e02c) in the parlours' stock for one character: the shop catalogue's pool and
+  the parlours' own lists, 380 for Lucia (pool 3c360116) and 392 for Jason (pool 5552f91c), none for both. The name is
+  the game's text (85 have none in any English table and show without one); a design sold in several styles is one
+  item per style (Colored, Shaded, Outline), with one name. The game's files store no body zone for a tattoo, so the
+  page can't group them by zone. The Wreath (f2fb1fc8, 444bc268, 331e200d) is in Jason's pool but on no parlour's list
+  (RETIRED); 0x82B672D2, the hash players pass around for it, is its text label, not an item, and is refused.
 
-WHAT A GAME-WRITTEN SAVE HOLDS FOR AN OWNED TATTOO (players' saves: saves/SARC0005 (1) and robinguy-fixed, the same
-save, Jason's 13 tattoos with the Wreath among them; saves/SARC0000 (2), 16 for Jason and 17 for Lucia; a Discord save,
-10 and 1; research_scratch/newsaves, 1 and 5). In all of them the tattoo rows carry the console's own GUIDs, spaced as
-the game spaces its rows, and every owned tattoo is written twice:
-  1. the inventory (d3f59a5e): one main-list (list 1) row under the character's `wardrobe` container, at slotid_tattoo,
-     Quantities 1, EquippedFlags false (one row per character is true, the same one in every save of a character; it
-     isn't the tattoo just bought, so it is left alone here), plus its Items entry; no unlock list entry;
-  2. PlayerAppearance (9653b39d): the tattoo as a kit, {KitName: tattoo, StateName: BASE 44e21c90}, in each of the
-     character's look records 13cbed55, 2750d0b2 and 3db5f65a (never in a714bf1a), in one run with the other tattoos.
-     A tattoo is worn as soon as it is bought: no save shows an owned tattoo outside these records.
-  A save Save Garage's "Add everything" had filled (saves/SARC0000 (3)) shows the opposite: 28 tattoo rows and no kit,
-  which is the state that broke the tattoo parlour for players (items.py, removing shop cosmetics).
+HOW THE GAME WRITES A TATTOO (every game-written save on the development machine, 7 Dec 2026: 39 distinct saves read
+with python3 -I, nothing copied; 20 character states hold tattoos the game wrote, 1 to 17 each, 100 distinct tattoos;
+the scan scripts stay outside the repository)
+  1. The inventory (d3f59a5e): one main-list (list 1) row under the character's `wardrobe` container, at slotid_tattoo,
+     Quantities 1, no row under it, plus its Items entry; no unlock-list entry. The main list and Items keep each
+     container's children together, in the order they came: a tattoo bought last is the wardrobe's last main-list child
+     (in 10 of the 20 states) and its Items entry the last of the wardrobe's children, both in the middle of the
+     inventory, not at its end. Tattoo rows are in the order bought. Exactly one tattoo row per character has
+     EquippedFlags true, and in all 20 states it is the LAST tattoo row (the tattoo bought last); every other one is
+     false. (1.54.0 read this as "always the same row"; with one tattoo per save it looked that way.)
+  2. PlayerAppearance (9653b39d): the tattoo as a kit, {KitName: <tattoo>, StateName: BASE 44e21c90}, in the
+     character's look records. Kits are in the order bought, the same order as the rows. The base look 3db5f65a has
+     every owned tattoo in all 20 states; 13cbed55, 2750d0b2 and a714bf1a hold all of them or none (one save: only the
+     base look has them, two: a714bf1a has them too). Record 765d2dbe holds "Significant Other" (2d1479a3 for Lucia,
+     125e4a37 for Jason) with a few garments in 9 of the 16 states that own it, and no other tattoo: a look of its own,
+     left alone when adding.
+     A new kit goes at the END of the record's kits: where a piercing was bought between two tattoos its kit sits
+     between theirs, and a character whose tattoo was the last thing changed has it as the record's last kit. (1.54.0
+     put a new kit after the last tattoo kit, which a later tattoo after a piercing contradicts.)
+  OWNED AND WORN ARE ONE STATE IN THE GAME: no game-written save holds a tattoo row without its kit or a tattoo kit
+  without its row. The two exceptions are edited saves: "Add everything" in Save Garage before 1.50.0 (28 rows and no
+  kit: the state that broke the tattoo parlour, items.py) and two other tools' saves (kits for tattoos with no row).
+  So this module always writes the row and the kit together, and takes them out together: never one alone.
+  Not seen: a save from just before and just after a tattoo was bought, so the flag move and the kit's place are read
+  from the states above, not watched.
 
-WHAT IT CHANGES ({'add': [{'owner': 'jason', 'item': 'f2fb1fc8'}]})
-  Exactly those two marks: the inventory row (items.py's writer: GUIDs in the console's pattern, the row appended column
-  by column, checked by items._verify), and the kit in each of the three look records that has kits (a record the game
-  hasn't filled yet, empty early in the story, is left empty), after the last tattoo kit it holds or at its end. A
-  tattoo Jason already has in both places is skipped, a missing half is added, so the same edit again changes nothing.
-  Read back: the inventory is the old one plus the row, and the PlayerAppearance section parses to the old one plus
-  exactly the planned kits.
+WHAT IT CHANGES ({'add': [{'owner', 'item'}], 'remove': [{'owner', 'item'}]}; owner 'lucia' or 'jason')
+  add: the row, right after the wardrobe's last main-list child, and its Items entry right after the last entry of the
+    wardrobe's children (the later main-list rows move down one, and their Items entries with them, as items.py's
+    removals move them up; the GUID is the next free one in the console's pattern), and the kit at the end of each look
+    record that follows the tattoos (FOLLOW: of 13cbed55, 2750d0b2, 3db5f65a and a714bf1a, those
+    with kits that hold every tattoo the character has; when the character has none yet, 13cbed55, 2750d0b2 and
+    3db5f65a where they have kits; the base look always). The new row gets EquippedFlags true and the row that had it
+    false, so the last tattoo row is the one flagged, as in every game save. Several tattoos go in the order asked.
+    A tattoo the character has in both places is skipped; a missing half is added (that is also the repair for a row
+    an old "Add everything" left without a kit).
+  remove: the tattoo's rows (items._drop_edit: every kept token stays the bytes the game wrote) and its kit in every
+    record of the character that holds it; when the flagged row goes, the last tattoo row left takes the flag.
+    Taking one off isn't limited to the character's own parlours (after 1.54.0, tatfix-155): any tattoo the character
+    has can go, the other character's (an old "Add everything" gave Jason Lucia's catalogue tattoos), a catalogue
+    tattoo, or an item no table knows that sits at slotid_tattoo in the character's inventory; a kit is only ever
+    taken out for a tattoo (one in either pool, a catalogue tattoo, or one of those rows), so no garment kit goes.
+    items.remove (the Remove button under Tools & hair) takes its catalogue tattoos out through here, rows and kits
+    together: 1.54.0 took out the row only, and a kit the game had written kept the tattoo on the character
+    (ririlicious.png, Discord, 7 Dec 2026: "i tried the remove button in the editor but nothing happens").
+  Read back: the inventory is checked value for value against the expected one (items._verify, items._drop_verify),
+    PlayerAppearance must parse to the old one plus or minus exactly the planned kits, every other section is the
+    same, and read() must show each tattoo owned and worn (added) or neither (removed), or nothing is written.
 
 REFUSED (FeatureError, nothing written)
-  not_offered (not one of RETIRED, or for Lucia: no save shows her with it and her parlours never had it),
-  tattoo_layout (with a detail: the character's inventory or wardrobe container can't be read as items.py reads it, an
-  owned tattoo row isn't as the game writes them, the look entry or its records aren't as above, or the base look
-  3db5f65a has no kits), item_limit, guid_overflow, bad_request, verify_failed.
+  not_offered (with a detail naming the tattoo: not a tattoo of that character's parlours, another character's, or
+  not a tattoo at all), tattoo_layout (with a detail: the character's inventory, wardrobe container, an owned tattoo
+  row, the look entry or a look record isn't as the game writes it, or the base look 3db5f65a has no kits yet, early in
+  the Prologue), item_limit, guid_overflow, bad_request, verify_failed.
 
-RISK: experimental. Not tested on a PS5. The rows and kits are copied from the game's own; whether the game keeps a tattoo
-its parlours no longer list after a save and load is what the test has to show (load the save, look at Jason, save in
-the game, load again, and open a tattoo parlour to check it still works).
+RISK: not tested on a PS5. For the 100 tattoos SEEN owned and worn in a game-written save the write is the game's own
+way: tests/test_tattoos.py takes a tattoo out of such a save and puts it back, and the save comes out byte for byte
+the one the game wrote, but for the row's GUID (the console draws it from its own counter). The others are written
+the same way but the game has never been seen holding them: whether it keeps a tattoo it never wrote, and whether
+the parlour then shows it as owned, is what the PS5 test has to show (add two tattoos per character, load, look, open
+a parlour, save in the game, load again). Taking a tattoo off is never seen in a game save (the parlours may not offer
+it at all), so it is experimental for every tattoo.
 """
+import copy
 import json
 
 import featurelib as fl
@@ -58,48 +87,71 @@ import guns
 import items
 import money
 import player as P
+import tattoodata as TD
 
 FEATURE = 'tattoos'
 SLOT = 0x1e13e02c                                     # slotid_tattoo
 BASE = P.KIT_BASE                                     # StateName BASE
 LOOK_RECORDS = (0x13cbed55, 0x2750d0b2, 0x3db5f65a)   # the look records that carry tattoos
+EXTRA_RECORD = 0xa714bf1a                             # carries them too in some saves: only when it holds them already
+FOLLOW_RECORDS = LOOK_RECORDS + (EXTRA_RECORD,)
 BASE_RECORD = 0x3db5f65a                              # the base look: every save past the prologue has kits here
 LOOKS, K_OUTFITS, K_SAVED, K_KITS, K_KIT, K_STATE = P.LOOKS, P.K_OUTFITS, P.K_SAVED, P.K_KITS, P.K_KIT, P.K_KIT_STATE
-# (id, name, style, character, seen in a game-written save)
-RETIRED = (('f2fb1fc8', 'Wreath', 'Colored', 'jason', True),
-           ('444bc268', 'Wreath', 'Shaded', 'jason', False),
-           ('331e200d', 'Wreath', 'Outline', 'jason', False))
-OFFER = {int(i, 16): {'id': i, 'name': n, 'style': st, 'who': w, 'seen': seen} for i, n, st, w, seen in RETIRED}
-WHO = ('jason',)
+G, F = money.K_GUID, money.K_FLAG
+WHO = ('lucia', 'jason')
 NAME = P.NAME
-_TATTOO_KINDS = ('tattoo',)
-
-
-def _is_tattoo(h):
-    """A tattoo id: one of RETIRED, a catalogue tattoo, or any item at slotid_tattoo the caller saw in an inventory."""
-    e = items.ITEMS.get(h)
-    return h in OFFER or (e is not None and e['k'] in _TATTOO_KINDS)
+RETIRED = frozenset({0xf2fb1fc8, 0x444bc268, 0x331e200d})   # the Wreath, in Jason's pool but on no parlour's list
+# the tattoos seen owned and worn in game-written saves (the scan above: rows, flags and kits as described), by id
+SEEN = frozenset(int(x, 16) for x in (
+    '00875c50 02a95f3b 0378e43c 06c55c6c 0b405a7c 125e4a37 1650852d 1681dc8f 16aa589b 1ae720c5 1b4b89d4 1d0ac77c '
+    '1d164075 1f3c29c6 20989039 229a0ef7 24988d7d 26fbdecd 2d1479a3 2d1e7d52 2d36f97e 2e85dbf0 2ec820b7 2eec8a83 '
+    '3245c896 38379935 438efe82 4d17a931 4ea24b17 56583771 5c0ceafe 5c15b969 5c7ebe78 67215a51 6e086a46 6e3313db '
+    '7090a260 748b7f50 75a2b66e 75ad0958 768488cf 7b5df603 7c24b4f3 7c3754ae 7d20ee66 7d5eaa53 862d8acd 8a9290c3 '
+    '8cd09e38 8ed2ddd0 90fb728b 93c4985e 940c1071 95ba96a9 95fdd20a 964e87c0 9744fa41 97baf5df 980baafb 98ac8891 '
+    '9c22f740 9c36603a 9f099a9c a38ee84f a490da55 a516645a a7470e81 a868059d ab3501b2 b28e41a5 b316b30f b56b616e '
+    'b5b742a6 b7001402 bc077d0c bda7cd33 bf476e82 c34a93fd c62659dd c84d8134 d4d80399 d5bda4aa d9093af3 daf5130d '
+    'dbbbc476 dc6cd1fc dfab263d e6cd04cd e77a393f eba8fa2b f07a91be f1ab0542 f2fb1fc8 f3187c1c f559ff05 f76b5ecd '
+    'f776a66c f9297892 fb7850e1 0274b368').split())
+# id -> what the page shows and the rules use; 'way': 'game' (seen in a game-written save) or 'experimental'
+OFFER = {int(i, 16): {'id': i, 'who': w, 'name': n, 'style': None if s is None else TD.STYLES[s], 'group': g,
+                      'shelf': sh, 'retired': int(i, 16) in RETIRED, 'seen': int(i, 16) in SEEN,
+                      'way': 'game' if int(i, 16) in SEEN else 'experimental'}
+         for i, (w, n, s, g, sh) in TD.TATTOOS.items()}
 
 
 def _bad(detail):
     return fl.FeatureError('tattoo_layout', detail)
 
 
+def label(o):
+    """'Name (Style)' of an OFFER entry, for logs and refusals."""
+    n = o['name'] or 'Tattoo with no name %s' % o['id']
+    return '%s (%s)' % (n, o['style']) if o['style'] else n
+
+
+def label_of(h):
+    """label() of any tattoo id: an OFFER entry's, else the catalogue's or the game's name, else its hash."""
+    o = OFFER.get(h)
+    if o is not None:
+        return label(o)
+    return items._shop_name(h) or 'Tattoo 0x%08X' % h
+
+
 # ---------------------------------------------------------------- the inventory
 def _inventory(invs, who):
-    """(items._State, [owned tattoo rows]) of one character, or tattoo_layout."""
+    """(items._State, [tattoo rows of the main list, in list order]) of one character, or tattoo_layout."""
     try:
         st = items._State(invs[guns.NTH[who]], who)
     except (fl.FeatureError, IndexError, KeyError, TypeError) as e:
         raise _bad("%s's inventory can't be read the way the game writes it (%s)" % (NAME[who], e)) from e
     if st.wardrobe is None:
         raise _bad("%s's wardrobe container isn't in the inventory" % NAME[who])
-    rows = [r for r in st.view['rows'] if r['slot'] == SLOT]
+    rows = sorted((r for r in st.view['rows'] if r['slot'] == SLOT), key=lambda r: (r['list'], r['pos']))
     inv = invs[guns.NTH[who]]
     qty = {}
     for L in guns.LISTS:
         cols = inv[L]
-        for g, q in zip(items._column(cols[money.K_GUID]), items._column(cols[money.K_QTY])):
+        for g, q in zip(items._column(cols[G]), items._column(cols[money.K_QTY])):
             qty[g] = q
     for r in rows:                                    # an owned tattoo as the game writes it, or nothing is touched
         if r['list'] != 1 or r['parent_guid'] != st.wardrobe or st.kids.get(r['guid']) or qty.get(r['guid']) != 1:
@@ -109,8 +161,9 @@ def _inventory(invs, who):
 
 # ---------------------------------------------------------------- PlayerAppearance
 def _looks(t, who):
-    """{record: ((start, end) of its IncludedKits array, [(kit, state, (start, end))])} for the look records of `who`
-    that exist, or tattoo_layout."""
+    """{record: ((start, end) of its IncludedKits array, [(kit, state, (start, end))] or None)} for every look record of
+    `who`. A FOLLOW_RECORDS record not as the game writes it is tattoo_layout; any other record whose kits can't be read
+    that way is None (left alone, unless it holds a tattoo being taken out)."""
     try:
         s, _ = fl.walk(t, fl.CODE, fl.key(LOOKS), K_OUTFITS)
         found = []
@@ -124,26 +177,43 @@ def _looks(t, who):
         for rs, _ in fl.elements(t, found[0][K_SAVED][0]):
             r = P._spans(t, rs)
             key = P._hash_of(t, r['$key']) if '$key' in r else None
-            if key not in LOOK_RECORDS:
+            strict = key in FOLLOW_RECORDS
+            if key is None or K_KITS not in r or t[r[K_KITS][0]] != ord('['):
+                if strict:
+                    raise _bad("%s's look record %08x isn't laid out as the game writes it" % (NAME[who], key))
                 continue
-            if key in out or K_KITS not in r or t[r[K_KITS][0]] != ord('['):
-                raise _bad("%s's look record %08x isn't laid out as the game writes it" % (NAME[who], key))
+            if key in out:
+                raise _bad("%s's look record %08x is there twice" % (NAME[who], key))
             kits = []
             for ks, ke in fl.elements(t, r[K_KITS][0]):
-                km = P._spans(t, ks)
-                if list(km) != [K_KIT, K_STATE]:
-                    raise _bad("a kit in %s's look record %08x isn't laid out as the game writes one" % (NAME[who], key))
-                kh, sh = P._hash_of(t, km[K_KIT]), P._hash_of(t, km[K_STATE])
+                km = P._spans(t, ks) if t[ks] == ord('{') else {}
+                kh = P._hash_of(t, km[K_KIT]) if list(km) == [K_KIT, K_STATE] else None
+                sh = P._hash_of(t, km[K_STATE]) if kh is not None else None
                 if kh is None or sh is None:
-                    raise _bad("a kit in %s's look record %08x isn't laid out as the game writes one" % (NAME[who], key))
+                    if strict:
+                        raise _bad("a kit in %s's look record %08x isn't laid out as the game writes one" % (NAME[who], key))
+                    kits = None
+                    break
                 kits.append((kh, sh, (ks, ke)))
             out[key] = (r[K_KITS], kits)
     except fl.FeatureError as e:
         if str(e) == 'tattoo_layout':
             raise
         raise _bad("PlayerAppearance isn't laid out as the game writes it") from e
-    if not out.get(BASE_RECORD, (None, []))[1]:
-        raise _bad("%s's base look (3db5f65a) has no kits yet, so the game hasn't written a look a tattoo can join" % NAME[who])
+    return out
+
+
+def _follow(recs, rows):
+    """The look records a new tattoo goes into (see FOLLOW), in record order."""
+    owned = {r['item'] for r in rows}
+    kitted = {k: {x for x, _, _ in kits} for k, (_, kits) in recs.items() if kits}
+    worn = {h for h in owned if any(h in ks for ks in kitted.values())}
+    if worn:
+        out = [k for k in FOLLOW_RECORDS if k in kitted and worn <= kitted[k]]
+    else:
+        out = [k for k in LOOK_RECORDS if k in kitted]
+    if BASE_RECORD in kitted and BASE_RECORD not in out:
+        out.append(BASE_RECORD)
     return out
 
 
@@ -151,86 +221,371 @@ def _kit_token(h):
     return b'{"%s":{"$data":"0x%08x"},"%s":{"$data":"0x%08x"}}' % (K_KIT.encode(), h, K_STATE.encode(), BASE)
 
 
+def _character(invs, lt, who):
+    """Everything the read and the writes need about one character, or tattoo_layout."""
+    st, rows = _inventory(invs, who)
+    recs = _looks(lt, who)
+    if not (recs.get(BASE_RECORD, (None, None))[1]):
+        raise _bad("%s's base look (3db5f65a) has no kits yet, so the game hasn't written a look a tattoo can join" % NAME[who])
+    return {'st': st, 'rows': rows, 'recs': recs, 'follow': _follow(recs, rows)}
+
+
 # ---------------------------------------------------------------- read
+def offer():
+    """The tattoos offered, in name order per character (the same for every save)."""
+    return sorted((dict(o) for o in OFFER.values()), key=lambda o: (o['who'], o['name'] is None, (o['name'] or '').lower(),
+                                                                       o['style'] or '', o['id']))
+
+
 def read(b):
-    """{'feature', 'offer': [{id, name, style, who, seen, owned, worn}], 'problem': None or a refusal code, 'detail',
-    'risk'}. Read only."""
-    offer = [dict(o, owned=False, worn=False) for o in OFFER.values()]
-    out = {'feature': FEATURE, 'offer': offer, 'problem': None, 'detail': None, 'risk': 'experimental'}
+    """{'feature', 'risk', 'offer': [OFFER entries], 'characters': {who: {'problem', 'detail', 'have': {id: {'owned',
+    'worn', 'flag'}}, 'other': [ids of tattoos the character has that aren't hers or his to buy], 'otherHave': {id:
+    {'owned', 'worn', 'flag', 'name'}} of those (they can only be taken off), 'looks': [the records a new tattoo goes
+    into]}}, 'problem', 'detail'}. Read only. 'worn': the kit is in the base look."""
+    out = {'feature': FEATURE, 'risk': 'experimental', 'offer': offer(), 'characters': {}, 'problem': None, 'detail': None}
     try:
         s = fl.Save(b)
         _, invs = guns._inventories(s.text(money.SEC_INV))
         lt = s.text(LOOKS)
-        for who in WHO:
-            _, rows = _inventory(invs, who)
-            recs = _looks(lt, who)
-            have = {r['item'] for r in rows}
-            for o in offer:
-                if o['who'] == who:
-                    h = int(o['id'], 16)
-                    o['owned'] = h in have
-                    o['worn'] = all(any(k == h for k, _, _ in kits) for _, kits in recs.values() if kits)
     except fl.FeatureError as e:
-        out['problem'], out['detail'] = str(e), getattr(e, 'detail', None)
+        out['problem'], out['detail'] = 'tattoo_layout', getattr(e, 'detail', None) or str(e)
+        return out
     except (money.SaveError, ValueError, KeyError, TypeError, IndexError) as e:
         out['problem'], out['detail'] = 'tattoo_layout', repr(e)[:200]
+        return out
+    for who in WHO:
+        c = out['characters'][who] = {'problem': None, 'detail': None, 'have': {}, 'other': [], 'otherHave': {}, 'looks': []}
+        try:
+            ch = _character(invs, lt, who)
+        except fl.FeatureError as e:
+            c['problem'], c['detail'] = str(e), getattr(e, 'detail', None)
+            continue
+        except (ValueError, KeyError, TypeError, IndexError) as e:
+            c['problem'], c['detail'] = 'tattoo_layout', repr(e)[:200]
+            continue
+        base = {k for k, _, _ in ch['recs'][BASE_RECORD][1]}
+        flagged = {r['item'] for r in ch['rows'] if ch['st'].eq.get(r['guid']) is True}
+        kitted = set()
+        for _, kits in ch['recs'].values():
+            kitted |= {k for k, _, _ in kits or []}
+        ids = {r['item'] for r in ch['rows']} | {h for h in kitted if h in OFFER or _is_tattoo(h)}
+        for h in sorted(ids):
+            o = OFFER.get(h)
+            hv = {'owned': any(r['item'] == h for r in ch['rows']), 'worn': h in base, 'flag': h in flagged}
+            if o is None or o['who'] != who:
+                c['other'].append('%08x' % h)
+                c['otherHave']['%08x' % h] = dict(hv, name=label_of(h) if o is not None or items._shop_name(h) else None)
+                continue
+            c['have']['%08x' % h] = hv
+        c['looks'] = ['%08x' % k for k in ch['follow']]
     return out
 
 
-# ---------------------------------------------------------------- apply
-def _choice(choice):
-    """[(who, item)] from {'add': [{'owner', 'item'}]}, each once."""
-    if not isinstance(choice, dict) or set(choice) - {'add'} or not isinstance(choice.get('add', []), list):
+def _is_tattoo(h):
+    """A tattoo id: one in either character's stock, or a catalogue tattoo."""
+    e = items.ITEMS.get(h)
+    return h in OFFER or (e is not None and e['k'] == 'tattoo')
+
+
+# ---------------------------------------------------------------- the choice
+def _pick(e, verb):
+    if not isinstance(e, dict) or set(e) != {'owner', 'item'} or e['owner'] not in WHO:
         raise fl.FeatureError('bad_request')
-    out = []
-    for e in choice.get('add') or []:
-        if not isinstance(e, dict) or set(e) != {'owner', 'item'} or e['owner'] not in NAME:
+    h = items._hex(e['item'])
+    who = e['owner']
+    o = OFFER.get(h)
+    if verb == 'taken off' and h != 0x82b672d2:       # any tattoo the character has: _remove checks it is one
+        return who, h
+    if o is None:
+        if h in (0x82b672d2,):
+            raise fl.FeatureError('not_offered', "0x82B672D2 is the text label of the Wreath, not a tattoo: pick one of its "
+                                  "three styles instead")
+        raise fl.FeatureError('not_offered', "0x%08X isn't a tattoo the tattoo parlours sell, so it isn't %s" % (h, verb))
+    if o['who'] != who:
+        raise fl.FeatureError('not_offered', "%s is one of %s's tattoos: %s's tattoo parlours don't sell it, so it isn't %s"
+                              % (label(o), NAME[o['who']], NAME[who], verb))
+    return who, h
+
+
+def _choice(choice):
+    """([(who, item)] to add, [(who, item)] to remove), each once, from {'add': [...], 'remove': [...]}."""
+    if not isinstance(choice, dict) or set(choice) - {'add', 'remove'}:
+        raise fl.FeatureError('bad_request')
+    adds, removes = [], []
+    for k, verb, out in (('add', 'added', adds), ('remove', 'taken off', removes)):
+        if not isinstance(choice.get(k, []), list):
             raise fl.FeatureError('bad_request')
-        h = items._hex(e['item'])
-        o = OFFER.get(h)
-        if o is None or o['who'] != e['owner']:
-            raise fl.FeatureError('not_offered', "0x%08X isn't a tattoo Save Garage offers for %s" % (h, NAME[e['owner']]))
-        if (e['owner'], h) not in out:
-            out.append((e['owner'], h))
+        for e in choice.get(k) or []:
+            p = _pick(e, verb)
+            if p not in out:
+                out.append(p)
+    if set(adds) & set(removes):
+        raise fl.FeatureError('bad_request', 'a tattoo is both added and taken off in one edit')
+    return adds, removes
+
+
+# ---------------------------------------------------------------- shared helpers
+def _list1_flags(t, nth, inv, setf):
+    """Set EquippedFlags of main-list rows (setf: {row position: bool}) in the nth inventory's text, token for token."""
+    if not setf:
+        return t
+    s, _ = fl.walk(t, fl.CODE, fl.key(money.SEC_INV), guns.K_INVS)
+    a, _ = fl.elements(t, s)[nth]
+    mem = fl.members(t, a)
+    if [k for k, _, _ in mem] != list(inv):
+        raise fl.FeatureError('items_layout')
+    vs = next(v for k, v, _ in mem if k == guns.LISTS[0])
+    fvs = next(v for k, v, _ in fl.members(t, vs) if k == F)
+    toks = items._array_tokens(t, fvs)
+    for pos, v in setf.items():
+        if toks[pos] not in (b'true', b'false'):
+            raise fl.FeatureError('items_layout')
+        toks[pos] = b'true' if v else b'false'
+    return items._rewrite_array(t, fvs, toks)
+
+
+def _with_flags(inv, setf):
+    """A copy of the parsed inventory with those main-list EquippedFlags set (what _list1_flags must give)."""
+    exp = copy.deepcopy(inv)
+    col = exp[guns.LISTS[0]][F]
+    vals = col if isinstance(col, list) else col['$data']
+    for pos, v in setf.items():
+        vals[pos] = v
+    return exp
+
+
+def _flag_plan(st, rows, last):
+    """{position: bool} so that `last` (a row position, or None for none) is the only flagged tattoo row."""
+    out = {}
+    for r in rows:
+        want = r['pos'] == last
+        if (st.eq.get(r['guid']) is True) != want:
+            out[r['pos']] = want
     return out
 
 
-def apply(b, choice):
-    """choice: {'add': [{'owner': 'jason', 'item': '<8 hex>'}]} -> (new bytes, log)."""
-    want = _choice(choice)
-    if not want:
-        return b, []
+def _same_outside(s0, s1, edited):
+    for e, a, z in zip(s0.ents, s0.secs, s1.secs):
+        if e[0] & fl.M32 not in edited and a != z:
+            raise fl.FeatureError('verify_failed')
+
+
+def _verify_looks(lt, lt2, want):
+    """The new PlayerAppearance section parses to the old one with exactly the planned kit changes. want: {(who,
+    record): (kits added at the end, kit positions taken out)}."""
+    try:
+        exp, new = json.loads(lt), json.loads(lt2)
+    except ValueError:
+        raise fl.FeatureError('verify_failed')
+    keys = {w: P.OUTFIT_KEY[w] for w in WHO}
+
+    def kh(x):
+        return int(x['$data'] if isinstance(x, dict) else x, 16)
+    for (who, k), (adds, drops) in want.items():
+        e = next(x for x in exp[fl.CODE][fl.key(LOOKS)][K_OUTFITS] if kh(x['$key']) == keys[who])
+        r = next(x for x in e[K_SAVED] if '$key' in x and kh(x['$key']) == k)
+        r[K_KITS] = [x for i, x in enumerate(r[K_KITS]) if i not in drops]
+        for h in adds:
+            r[K_KITS].append({K_KIT: {'$data': '0x%08x' % h}, K_STATE: {'$data': '0x%08x' % BASE}})
+    if exp != new:
+        raise fl.FeatureError('verify_failed')
+
+
+# ---------------------------------------------------------------- remove
+def _remove(b, removes, only=None):
+    """Take the tattoos out (see the module's notes). only: the look records to take the kits out of (tests rebuild a
+    save from before a tattoo with it); None, every record that holds one."""
     s = fl.Save(b)
     it, lt = s.text(money.SEC_INV), s.text(LOOKS)
     top, invs = guns._inventories(it)
-    plans, kits_add, log = {}, {}, []
-    for who in sorted({w for w, _ in want}, key=lambda w: guns.NTH[w]):
-        st, rows = _inventory(invs, who)
-        recs = _looks(lt, who)
-        have = {r['item'] for r in rows}
-        p = items._Plan(who, st)
-        for w, h in want:
-            if w != who:
+    log, plans, kit_drops = [], {}, {}
+    for who in WHO:
+        want = [h for w, h in removes if w == who]
+        if not want:
+            continue
+        ch = _character(invs, lt, who)
+        st, rows = ch['st'], ch['rows']
+        for h in want:                                # a kit is only taken out for a tattoo, never for a garment
+            if not _is_tattoo(h) and not any(r['item'] == h for r in rows):
+                raise fl.FeatureError('not_offered', "0x%08X isn't a tattoo %s has, so it isn't taken off" % (h, NAME[who]))
+        drop = [r for r in rows if r['item'] in want]
+        for k, (_, kits) in ch['recs'].items():
+            if only is not None and k not in only:
                 continue
-            row = h not in have
-            if row:
-                p.add(1, h, SLOT, ('old', st.wardrobe))
-            add_to = [k for k, (_, kits) in recs.items() if kits and not any(x == h for x, _, _ in kits)]
+            if kits is None:
+                r_s, r_e = ch['recs'][k][0]
+                if any(b'0x%08x' % h in lt[r_s:r_e] for h in want):
+                    raise _bad("%s's look record %08x holds the tattoo but isn't laid out as the game writes it" % (NAME[who], k))
+                continue
+            pos = [i for i, (x, _, _) in enumerate(kits) if x in want]
+            if pos:
+                kit_drops[(who, k)] = pos
+        if drop:
+            if any(r['guid'] in st.kids for r in drop):
+                raise _bad("a tattoo row of %s's has a row under it" % NAME[who])
+            left = [r for r in rows if r not in drop]
+            was = any(st.eq.get(r['guid']) is True for r in drop)
+            setf = _flag_plan(st, left, left[-1]['pos']) if was and left else {}
+            plans[who] = (sorted(r['pos'] for r in drop), setf)
+        for h in want:
+            row = any(r['item'] == h for r in drop)
+            looks = ['%08x' % k for (w, k), pos in kit_drops.items() if w == who and any(ch['recs'][k][1][i][0] == h for i in pos)]
+            if row or looks:
+                log.append({'what': 'items', 'step': FEATURE, 'label': 'Tattoo taken off (%s): %s' % (NAME[who], label_of(h)),
+                            'from': 1, 'to': 0, 'character': who, 'item': '%08x' % h, 'row': row, 'looks': looks,
+                            'way': 'experimental', 'experimental': True})
+    if not log:
+        return b, []
+    it2 = it
+    for who in sorted(plans, key=lambda w: -guns.NTH[w]):
+        nth = guns.NTH[who]
+        pos, setf = plans[who]
+        t1 = _list1_flags(it2, nth, invs[nth], setf)
+        it2 = items._drop_edit(t1, nth, invs[nth], {1: set(pos)})
+    if plans:
+        top2, invs2 = guns._inventories(it2)
+        if len(invs2) != len(invs) or {k: v for k, v in top2.items() if k != guns.K_INVS} != {k: v for k, v in top.items() if k != guns.K_INVS}:
+            raise fl.FeatureError('verify_failed')
+        for i, (a, z) in enumerate(zip(invs, invs2)):
+            who = next((w for w, n in guns.NTH.items() if n == i), None)
+            if who not in plans:
+                if a != z:
+                    raise fl.FeatureError('verify_failed')
+                continue
+            pos, setf = plans[who]
+            items._drop_verify(_with_flags(a, setf), z, who, {1: set(pos)})
+    lt2 = lt
+    rewrites = []                                         # each record's kit array, written again without the kits
+    for (who, k), pos in kit_drops.items():
+        (a, z), kits = _looks(lt, who)[k]
+        kept = [lt[ks:ke] for i, (_, _, (ks, ke)) in enumerate(kits) if i not in pos]
+        rewrites.append((a, z, b'[' + b','.join(kept) + b']'))
+    for a, z, tok in sorted(rewrites, reverse=True):
+        lt2 = lt2[:a] + tok + lt2[z:]
+    _verify_looks(lt, lt2, {k: ((), set(v)) for k, v in kit_drops.items()})
+    s0 = fl.Save(b)
+    if it2 != it:
+        s.set_text(money.SEC_INV, it2)
+    s.set_text(LOOKS, lt2)
+    out = s.build()
+    _same_outside(s0, fl.Save(out), {money.SEC_INV, LOOKS})
+    _flag_check(out, [w for w in plans if plans[w][1]])
+    return out, log
+
+
+# ---------------------------------------------------------------- add
+def _places(inv, st):
+    """(the main-list position a new wardrobe row goes to, the Items index its entry goes to), as the game places a
+    bought tattoo: the main list and Items both hold a container's children together, in the order they came, so the
+    new row goes right after the wardrobe's last main-list child and its entry right after the last Items entry of any
+    of the wardrobe's children (rows of the wardrobe list included)."""
+    pg = items._column(inv[money.K_PARENTS])
+    wi = pg.index(st.wardrobe)
+    par = {li: items._column(inv[L][money.K_PARENT]) for li, L in enumerate(guns.LISTS, 1)}
+    kids1 = [i for i, x in enumerate(par[1]) if x == wi]
+    if kids1:
+        row_at = kids1[-1] + 1
+    else:                                             # no main-list child yet: right after the wardrobe row itself
+        g1 = items._column(inv[guns.LISTS[0]][G])
+        row_at = g1.index(st.wardrobe) + 1
+    arr = items._column(inv[money.K_ITEMS])
+    kid_entries = [i for i, e in enumerate(arr) if par[e & 15][e >> 4] == wi]
+    item_at = kid_entries[-1] + 1 if kid_entries else len(arr)
+    return row_at, item_at
+
+
+def _insert_plan(inv, st, new, next_guid):
+    """The new rows (item, flag) laid out the game's way -> (row_at, item_at, {column: [values]}, new Items entries,
+    the whole new Items array)."""
+    row_at, item_at = _places(inv, st)
+    wi = items._column(inv[money.K_PARENTS]).index(st.wardrobe)
+    vals = {G: [], money.K_PARENT: [], money.K_ITEM: [], money.K_SLOT: [], money.K_QTY: [], F: []}
+    for h, eq in new:
+        for k, v in ((G, next_guid()), (money.K_PARENT, wi), (money.K_ITEM, h), (money.K_SLOT, SLOT), (money.K_QTY, 1), (F, eq)):
+            vals[k].append(v)
+    n = len(new)
+    arr = items._column(inv[money.K_ITEMS])
+    moved = [((e >> 4) + n) << 4 | 1 if e & 15 == 1 and e >> 4 >= row_at else e for e in arr]
+    entries = [((row_at + k) << 4) | 1 for k in range(n)]
+    return row_at, item_at, vals, entries, moved[:item_at] + entries + moved[item_at:]
+
+
+def _insert_edit(t, nth, inv, row_at, vals, items_new):
+    """Insert the new main-list values at row_at in every main-list column and write the new Items array, token for
+    token: every other token stays the bytes the game wrote, and every Items entry keeps its bytes unless its row
+    moved down."""
+    s, _ = fl.walk(t, fl.CODE, fl.key(money.SEC_INV), guns.K_INVS)
+    a, _ = fl.elements(t, s)[nth]
+    mem = fl.members(t, a)
+    if [k for k, _, _ in mem] != list(inv):
+        raise fl.FeatureError('items_layout')
+    for k, vs, ve in reversed(mem):
+        if k == money.K_ITEMS:
+            old = items._array_tokens(t, vs)
+            olds = {int(x): x for x in old}
+            t = items._rewrite_array(t, vs, [olds.get(e) or b'%d' % e for e in items_new])
+        elif k == guns.LISTS[0]:
+            cm = fl.members(t, vs)
+            if set(c for c, _, _ in cm) != set(vals):
+                raise fl.FeatureError('items_layout')
+            for ck, cvs, cve in reversed(cm):
+                toks = items._array_tokens(t, cvs)
+                toks[row_at:row_at] = [items._token(v) for v in vals[ck]]
+                t = items._rewrite_array(t, cvs, toks)
+    return t
+
+
+def _expected_insert(old_inv, row_at, vals, items_new):
+    exp = copy.deepcopy(old_inv)
+    for ck, v in exp[guns.LISTS[0]].items():
+        col = v if isinstance(v, list) else v['$data']
+        col[row_at:row_at] = vals[ck]
+    col = exp[money.K_ITEMS]
+    if isinstance(col, list):
+        exp[money.K_ITEMS] = list(items_new)
+    else:
+        col['$data'] = list(items_new)
+    return exp
+
+
+def _add(b, adds):
+    s = fl.Save(b)
+    it, lt = s.text(money.SEC_INV), s.text(LOOKS)
+    top, invs = guns._inventories(it)
+    new, flags, kits_add, log, states = {}, {}, {}, [], {}
+    for who in WHO:
+        want = [h for w, h in adds if w == who]
+        if not want:
+            continue
+        ch = _character(invs, lt, who)
+        st, rows, recs = ch['st'], ch['rows'], ch['recs']
+        have = {r['item'] for r in rows}
+        new_rows = [h for h in want if h not in have]
+        for h in want:
+            row = h in new_rows
+            add_to = [k for k in ch['follow'] if not any(x == h for x, _, _ in recs[k][1])]
             for k in add_to:
                 kits_add.setdefault((who, k), []).append(h)
             if row or add_to:
                 o = OFFER[h]
-                log.append({'what': 'items', 'step': FEATURE, 'label': 'Tattoo added (%s): %s (%s)' % (NAME[who], o['name'], o['style']),
+                log.append({'what': 'items', 'step': FEATURE, 'label': 'Tattoo added (%s): %s' % (NAME[who], label(o)),
                             'from': '', 'to': 1, 'character': who, 'item': o['id'], 'row': row,
-                            'looks': ['%08x' % k for k in add_to], 'experimental': True})
-        if p.rows:
-            plans[who] = p
+                            'looks': ['%08x' % k for k in add_to], 'way': o['way'], 'experimental': True})
+        if new_rows:
+            if len(items._column(invs[guns.NTH[who]][money.K_ITEMS])) + len(new_rows) > items.ITEM_MAX:
+                raise fl.FeatureError('item_limit')
+            new[who] = [(h, h == new_rows[-1]) for h in new_rows]   # the last new row takes the flag
+            flags[who] = _flag_plan(st, rows, None)                  # from the row that had it
+            states[who] = st
     if not log:
         return b, []
-    # 1. the inventory rows, as items.apply writes them
+    # 1. the flag moves, then the rows where the game puts a bought tattoo
     it2 = it
-    if plans:
-        high, used, low = items._console(invs)
+    if new:
+        for who in sorted(new, key=lambda w: -guns.NTH[w]):
+            it2 = _list1_flags(it2, guns.NTH[who], invs[guns.NTH[who]], flags[who])
+        _, invs1 = guns._inventories(it2)
+        high, used, low = items._console(invs1)
 
         def next_guid():
             nonlocal low
@@ -242,79 +597,84 @@ def apply(b, choice):
                 if u not in used:
                     used.add(u)
                     return items._signed(u)
-        laid = {}
-        for who in sorted(plans, key=lambda w: guns.NTH[w]):
-            nth = guns.NTH[who]
-            if len(items._column(invs[nth][money.K_ITEMS])) + len(plans[who].rows) > items.ITEM_MAX:
-                raise fl.FeatureError('item_limit')
-            laid[who] = items._layout(plans[who], invs[nth], next_guid)
-        for who in sorted(plans, key=lambda w: -guns.NTH[w]):
-            values, new_parents, new_items, _ = laid[who]
-            it2 = items._edit(it2, guns.NTH[who], invs[guns.NTH[who]], values, new_parents, new_items, [])
+        laid = {who: _insert_plan(invs1[guns.NTH[who]], states[who], new[who], next_guid)
+                for who in sorted(new, key=lambda w: guns.NTH[w])}
+        for who in sorted(new, key=lambda w: -guns.NTH[w]):
+            row_at, _, vals, _, items_new = laid[who]
+            it2 = _insert_edit(it2, guns.NTH[who], invs1[guns.NTH[who]], row_at, vals, items_new)
         top2, invs2 = guns._inventories(it2)
         if len(invs2) != len(invs) or {k: v for k, v in top2.items() if k != guns.K_INVS} != {k: v for k, v in top.items() if k != guns.K_INVS}:
             raise fl.FeatureError('verify_failed')
         for i, (a, z) in enumerate(zip(invs, invs2)):
             who = next((w for w, n in guns.NTH.items() if n == i), None)
-            if who not in plans:
+            if who not in new:
                 if a != z:
                     raise fl.FeatureError('verify_failed')
                 continue
-            values, new_parents, new_items, _ = laid[who]
-            items._verify(a, z, who, values, new_parents, new_items, [], plans[who])
-    # 2. the kits, from the end of the section back so every span found stays put
+            if _with_flags(a, flags[who]) != invs1[i]:
+                raise fl.FeatureError('verify_failed')
+            row_at, _, vals, _, items_new = laid[who]
+            if z != _expected_insert(invs1[i], row_at, vals, items_new) or list(z) != list(a):
+                raise fl.FeatureError('verify_failed')
+            try:
+                guns._view(z, who)                    # every rule the game keeps still holds
+            except fl.FeatureError as e:
+                raise fl.FeatureError('verify_failed') from e
+    # 2. the kits, at the end of each record, from the end of the section back so every span found stays put
     lt2 = lt
     inserts = []
     for (who, k), hs in kits_add.items():
         (ks, ke), kits = _looks(lt, who)[k]
-        tat = [span for kh, _, span in kits if _is_tattoo(kh) or kh in {r['item'] for r in _inventory(invs, who)[1]}]
-        at = tat[-1][1] if tat else (kits[-1][2][1] if kits else ks + 1)
-        inserts.append((at, b''.join(b',' + _kit_token(h) for h in hs)))
+        tok = b','.join(_kit_token(h) for h in hs)
+        inserts.append((ke - 1, (b',' if kits else b'') + tok))
     for at, tok in sorted(inserts, reverse=True):
         lt2 = lt2[:at] + tok + lt2[at:]
-    _verify_looks(lt, lt2, kits_add)
+    _verify_looks(lt, lt2, {k: (v, set()) for k, v in kits_add.items()})
+    s0 = fl.Save(b)
     if it2 != it:
         s.set_text(money.SEC_INV, it2)
     s.set_text(LOOKS, lt2)
     out = s.build()
-    after = read(out)                                    # read back: each one owned and in every filled look record
+    _same_outside(s0, fl.Save(out), {money.SEC_INV, LOOKS})
+    _flag_check(out, list(new))
+    return out, log
+
+
+# ---------------------------------------------------------------- apply
+def apply(b, choice):
+    """choice: {'add': [{'owner': 'lucia' | 'jason', 'item': '<8 hex>'}], 'remove': [...]} -> (new bytes, log). The
+    removals go first, then the additions; read back after both."""
+    adds, removes = _choice(choice)
+    if not adds and not removes:
+        return b, []
+    out, log = b, []
+    if removes:
+        out, l1 = _remove(out, removes)
+        log += l1
+    if adds:
+        out, l2 = _add(out, adds)
+        log += l2
+    if not log:
+        return b, []
+    after = read(out)                                    # read back: each one owned and worn, or neither
     if after['problem']:
         raise fl.FeatureError('verify_failed')
-    for who, h in want:
-        o = next(x for x in after['offer'] if x['id'] == '%08x' % h)
-        if not (o['owned'] and o['worn']):
-            raise fl.FeatureError('verify_failed')
+    for want, lst in ((True, adds), (False, removes)):
+        for who, h in lst:
+            c = after['characters'][who]
+            if c['problem']:
+                raise fl.FeatureError('verify_failed')
+            hv = c['have'].get('%08x' % h) or c['otherHave'].get('%08x' % h) or {'owned': False, 'worn': False}
+            if hv['owned'] != want or hv['worn'] != want:
+                raise fl.FeatureError('verify_failed')
     log[0]['bytes'] = len(out) - len(b)
     return out, log
 
 
-def _verify_looks(lt, lt2, kits_add):
-    """The new PlayerAppearance section is the old one plus exactly the planned kits, each in its planned record."""
-    try:
-        old, new = json.loads(lt), json.loads(lt2)
-    except ValueError:
-        raise fl.FeatureError('verify_failed')
-    keys = {who: '0x%08x' % P.OUTFIT_KEY[who] for who in NAME}
-    exp = json.loads(lt)                                 # a copy of the old section to add the planned kits to
-    for (who, k), hs in kits_add.items():
-        e = next(x for x in exp[fl.CODE][fl.key(LOOKS)][K_OUTFITS] if (x['$key']['$data'] if isinstance(x['$key'], dict) else x['$key']) == keys[who])
-        r = next(x for x in e[K_SAVED] if int(x['$key']['$data'] if isinstance(x['$key'], dict) else x['$key'], 16) == k)
-        for h in hs:
-            r[K_KITS].append({K_KIT: {'$data': '0x%08x' % h}, K_STATE: {'$data': '0x%08x' % BASE}})
-    # the order inside a record may differ (a kit goes after the record's tattoos), so compare each record's kits as a
-    # multiset, and everything else exactly
-    def norm(doc):
-        d = json.loads(json.dumps(doc))
-        for e in d[fl.CODE][fl.key(LOOKS)][K_OUTFITS]:
-            for r in e.get(K_SAVED, []):
-                if isinstance(r.get(K_KITS), list):
-                    r[K_KITS] = sorted(json.dumps(x, sort_keys=True) for x in r[K_KITS])
-        return d
-    if norm(exp) != norm(new):
-        raise fl.FeatureError('verify_failed')
-    # and nothing moved: the old kits keep their order in every record
-    for e_old, e_new in zip(old[fl.CODE][fl.key(LOOKS)][K_OUTFITS], new[fl.CODE][fl.key(LOOKS)][K_OUTFITS]):
-        for r_old, r_new in zip(e_old.get(K_SAVED, []), e_new.get(K_SAVED, [])):
-            ko, kn = r_old.get(K_KITS), r_new.get(K_KITS)
-            if isinstance(ko, list) and [x for x in kn if x in ko] != ko:
-                raise fl.FeatureError('verify_failed')
+def _flag_check(b, whos):
+    """After a write that moved the flag: each of those characters' only flagged tattoo row is the last one."""
+    _, invs = guns._inventories(fl.Save(b).text(money.SEC_INV))
+    for who in whos:
+        st, rows = _inventory(invs, who)
+        if rows and [r['pos'] for r in rows if st.eq.get(r['guid']) is True] != [rows[-1]['pos']]:
+            raise fl.FeatureError('verify_failed')

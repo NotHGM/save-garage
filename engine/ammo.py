@@ -7,15 +7,22 @@ WHERE AMMO LIVES (inventory section d3f59a5e, Lucia's inventory 0 and Jason's in
   `character` row (list 5, slotid_character_0 or _1): ItemIds ammo_<type>, Quantities the round count, EquippedFlags
   false. A character who hasn't picked up or bought an ammo type has no row for it.
 
-WHAT IS OFFERED (STANDARD below)
-  Only the ten ordinary ammo types whose full loads are known (savedit.AMMO_FULL): pistol, revolver, SMG, assault
-  rifle, shotgun, sniper rifle, tactical rifle, machine gun, minigun and small game rifle. Grenades and sticky bombs
-  are added together with their weapons by guns.py (adding their ammo alone leaves an ammo-only state no game save
-  shows), and RPG / speargun full loads aren't known yet.
+WHAT IS OFFERED (STANDARD and SPECIAL below)
+  The ten ordinary ammo types whose full loads are known (savedit.AMMO_FULL): pistol, revolver, SMG, assault rifle,
+  shotgun, sniper rifle, tactical rifle, machine gun, minigun and small game rifle. Grenades, sticky bombs, Molotovs and
+  Flash Grenades are added together with their weapons by guns.py (adding their ammo alone leaves an ammo-only state no
+  game save shows).
+  1.55.0 (dev_scratch/findings/vehicles-weapons.md item 2): five special types, SPECIAL, each at the most rounds a
+  game-written row holds of it, or where none does, the most other consoles' saves hold. Their full loads aren't
+  known, so the Ammo tab still edits them up to savedit.AMMO_MAX. Game-written rows: RPG ammo 5 (8 rows), speargun ammo
+  10 (11 rows), flare gun ammo 5 (1 row; other saves hold up to 6); no game-written save holds grenade launcher ammo or
+  a Coil Shocker charge, and other consoles' saves hold up to 12 of each (20 and 18 rows at 12). Every such row in every
+  save on this machine is one main-list row under the character's root at slotid_ammo, not equipped, as the ordinary
+  types are. Experimental, not tested on a PS5.
 
 WHAT IT CHANGES (the inventory section only: no stat, no money, no existing row)
-  For each chosen ordinary ammo type the character doesn't carry yet, appends one main-list row under the character's
-  row at slotid_ammo holding a full load (savedit.AMMO_FULL[kind]), not equipped, registered in Items as (row << 4) | 1,
+  For each chosen ammo type the character doesn't carry yet, appends one main-list row under the character's
+  row at slotid_ammo holding a full load (savedit.AMMO_FULL[kind]; a special type SPECIAL[kind]), not equipped, registered in Items as (row << 4) | 1,
   with a GUID of the console's (items.py's way: the console's high 32 bits, counting up from the highest GUID of that
   console). Types the character already carries are left alone, so applying the same edit again changes nothing. The
   section's text is edited in place column by column, never re-serialised.
@@ -23,7 +30,7 @@ WHAT IT CHANGES (the inventory section only: no stat, no money, no existing row)
 CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
   inventory_damaged (guns._view's rules), ammo_layout (the inventory isn't shaped as guns._view needs, or a standard
   ammo row isn't one main-list row under the character's row holding at least 1), item_limit (Items would pass
-  money.ITEM_MAX), not_offered (not one of STANDARD), bad_request, guid_overflow, verify_failed (the inventory isn't
+  money.ITEM_MAX), not_offered (not one of STANDARD or SPECIAL), bad_request, guid_overflow, verify_failed (the inventory isn't
   the old one plus exactly those new rows).
 
 RISK: experimental. Not tested on a PS5 yet.
@@ -45,10 +52,14 @@ ITEM_LIMIT, ITEM_MAX = money.ITEM_LIMIT, money.ITEM_MAX
 
 # The ten ordinary ammo types with known full loads, in savedit.AMMO_TYPES order.
 STANDARD = tuple(t for t in savedit.AMMO_TYPES if t in savedit.AMMO_FULL)
-ORDER = [J('ammo_' + t) for t in STANDARD]
-BY_HASH = {J('ammo_' + t): t for t in STANDARD}
-FULL = {J('ammo_' + t): savedit.AMMO_FULL[t] for t in STANDARD}
-LABEL = {J('ammo_' + t): savedit.AMMO_LABELS[t] for t in STANDARD}
+# 1.55.0: special types and the rounds each is added with (WHAT IS OFFERED); their full loads aren't known
+SPECIAL = {'launched_grenade': 12, 'special_flare': 5, 'special_stun': 12, 'launched_rpg': 5, 'speargun': 10}
+AMOUNT = dict({t: savedit.AMMO_FULL[t] for t in STANDARD}, **SPECIAL)
+ORDER = [savedit.AMMO_HASH[t] for t in STANDARD + tuple(SPECIAL)]
+BY_HASH = {savedit.AMMO_HASH[t]: t for t in AMOUNT}
+FULL = {h: AMOUNT[t] for h, t in BY_HASH.items()}             # what a type is added with
+LABEL = {h: savedit.AMMO_LABELS[t] for h, t in BY_HASH.items()}
+ITEM_NAME = {h: 'ammo_launched_spear' if t == 'speargun' else 'ammo_' + t for h, t in BY_HASH.items()}
 
 
 class _State:
@@ -71,8 +82,9 @@ class _State:
 
 # ---------------------------------------------------------------- read
 def read(b):
-    """Ordinary ammo types each character doesn't carry yet (GET /api/slot's 'missingAmmo'), with each type's full load,
-    and the inventory's Items count and free slots under ITEM_MAX."""
+    """Ordinary and special ammo types each character doesn't carry yet (GET /api/slot's 'missingAmmo'), with what each is
+    added with ('full': the full load, or for a special type the most a save holds; 'special' true for those), and the
+    inventory's Items count and free slots under ITEM_MAX."""
     t = fl.Save(b).text(SEC)
     try:
         _, invs = guns._inventories(t)
@@ -91,18 +103,18 @@ def read(b):
             continue
         c['items'] = len(st.view['items'])
         c['itemsFree'] = max(0, ITEM_MAX - c['items'])
-        for kind in STANDARD:
-            h = J('ammo_' + kind)
+        for h in ORDER:
+            kind = BY_HASH[h]
             if h not in st.rows:
-                c['missing'].append({'id': fl.hexid(h), 'type': kind, 'name': 'ammo_' + kind,
-                                     'label': LABEL[h], 'full': FULL[h]})
+                c['missing'].append({'id': fl.hexid(h), 'type': kind, 'name': ITEM_NAME[h],
+                                     'label': LABEL[h], 'full': FULL[h], 'special': kind in SPECIAL})
         chars.append(c)
     return {'feature': FEATURE, 'characters': chars, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX, 'risk': 'experimental'}
 
 
 # ---------------------------------------------------------------- apply
 def _choice(choice):
-    """{who: [items, in STANDARD order]} from {'lucia': [ids (8 hex digits)] | 'all', 'jason': ...}."""
+    """{who: [items, in ORDER]} from {'lucia': [ids (8 hex digits)] | 'all', 'jason': ...}."""
     if not isinstance(choice, dict) or set(choice) - set(NTH):
         raise fl.FeatureError('bad_request')
     out = {}

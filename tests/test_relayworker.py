@@ -10,6 +10,8 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine'))
 import garlic
@@ -29,7 +31,9 @@ class FakeRelay(http.server.BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers.get('Content-Length', 0)))
         when = self.headers.get('X-SG-Time', '')
         auth = self.headers.get('X-SG-Auth', '')
-        ok = (when.isdigit() and abs(time.time() - int(when)) <= relayworker.TIME_WINDOW and len(body) == 32
+        if not (when.isdigit() and abs(time.time() - int(when)) <= relayworker.TIME_WINDOW):
+            self.send_response(401); self.end_headers(); return               # as the relay: the time first
+        ok = (len(body) == 32
               and hmac.compare_digest(auth, hmac.new(bytes.fromhex(self.token), body + when.encode(), hashlib.sha256).hexdigest()))
         if not ok:
             self.send_response(403); self.end_headers(); return
@@ -58,6 +62,39 @@ class Relay(unittest.TestCase):
     def test_a_wrong_token_is_refused(self):
         with self.assertRaises(garlic.KeyDisabled):
             self.worker(token='b' * 64).derive('00' * 16, '11' * 16)
+
+    def test_a_clock_out_of_the_window_is_the_clock_not_the_sign_in(self):
+        # 1.55.0: the relay's 401 is this computer's clock (the request's time outside its window), never "sign in again"
+        slow = SimpleNamespace(time=lambda: time.time() - 7 * 60)
+        t0 = time.monotonic()
+        with patch.object(relayworker, 'time', slow):                           # this computer's clock only, not the relay's
+            with self.assertRaises(relayworker.BackupClockError) as e:
+                self.worker().derive('00' * 16, '11' * 16)
+        self.assertIsInstance(e.exception, garlic.ClockRefused)
+        self.assertNotIsInstance(e.exception, garlic.GarlicRefused)              # not KeyDisabled: the sign-in is fine
+        self.assertAlmostEqual(e.exception.skew, 7 * 60, delta=5)               # from the answer's Date header
+        self.assertIn('refused the key request (HTTP 401, the clock is about 7 minutes behind)', str(e.exception))
+        self.assertIs(garlic.clock_refused_since(t0), e.exception)              # noted for the job
+        self.assertIsNone(garlic.clock_refused_since(time.monotonic() + 1))
+
+    def test_an_oracle_relay_says_when_the_relay_refused_for_the_clock(self):
+        import socket, secrets
+        g = garlic.Garlic('https://x', 'k' * 32, '')
+        g.limited_until = time.monotonic() + 3600          # GarlicSaves rate-limited -> the relay first
+        heard = []
+        r = garlic.OracleRelay(g, wait=30, local=self.worker(), log=heard.append)
+        slow = SimpleNamespace(time=lambda: time.time() + 3 * 3600)
+        with patch.object(relayworker, 'time', slow):
+            c = socket.create_connection(('127.0.0.1', r.port), timeout=5); c.sendall(secrets.token_bytes(32))
+            c.settimeout(5)
+            time.sleep(0.5)
+            c.close()
+        deadline = time.time() + 5
+        while not any('date and time look wrong' in h for h in heard) and time.time() < deadline:
+            time.sleep(0.05)
+        line = next(h for h in heard if 'date and time look wrong' in h)
+        self.assertTrue(line.startswith('Key service: backup service: '), line)
+        self.assertIn('(HTTP 401, the clock is about 3 hours ahead)', line)
 
     def test_no_token_sends_nothing(self):
         w = relayworker.RelayWorker(url=self.url, token=None, version='1.38.0')

@@ -3,12 +3,14 @@
 EXPERIMENTAL), each slot's options (part words) with the mod-shop item that goes with each, and the words the model's
 own configurations use in that slot (its stock).
 
-    python3 -I tools/gen_garagemods.py <vehicles.json> <liveries.json> <catalog_sp.json> [--check]
+    python3 -I tools/gen_garagemods.py <vehicles.json> <liveries.json> <catalog_sp.json> <text dir> [--check]
 
 vehicles.json and liveries.json are what SixNG (GPL-3.0) reads from the owner's copy of the game (the `vehicles`
 command, data.rpf and packs.rpf); catalog_sp.json is the game's own item catalogue (catalog_sp.zmt in the game's data,
-converted to JSON on the development machine). They stay on the development machine; only the hashes below come out
-of them, as for tools/gen_policevariants.py. Nothing in them is run.
+converted to JSON on the development machine); <text dir> is the folder of the game's English text tables as JSON
+(data.rpf/data/lang/american_final.rpf as `vicerpf convert` writes it; the idb_*.json tables are read). They stay on
+the development machine; only the hashes below (and, since 1.55.0, the game's names of the options) come out of them,
+as for tools/gen_policevariants.py. Nothing in them is run.
 --check  build and compare with engine/garagemods.py; exit 1 when they differ (nothing written)
 
 WHAT A MOD SLOT IS (vehicles.json "mods"): each part with a model names its slot, joaat(<slot suffix>) (joaat('bumper_f')
@@ -39,8 +41,34 @@ mod is bought, garage.py MODS).
 LOOSE: per slot, the words of shared shop items (listed only in d7e2d44a) whose category is that slot's: words a car's
 record may hold in that slot without the model's own data naming them (a rim or livery bought from the shared list).
 garage.py uses them only to tell which slot a record's word is in (and ITEMS gives their items, to recognise the row).
+
+1.55.0 ADDITIONS (EXPERIMENTAL, not tested on a PS5; every one is the shape game-written saves hold: the part's word in
+the car's record and the shop's item in a row at slotid_vmod_<model>_base_<suffix>, read again from the owner's
+game-written saves on 7 Dec 2026, dev_scratch/findings/vehicles-weapons.md items 3, 6, 8 and 9):
+  SHOP: slots whose options are the shared shop items of one catalogue category (listed only in d7e2d44a): rim size,
+    plate design and frame, headlight tint, exhaust flames and the per-part finishes (respray_*). A model has the slot
+    when its own data (its configurations or its vehicles.json parts) holds a word of the category, or a game-written
+    save showed it on that model (SEEN). Offered: the items the game names (the shop's; an unnamed item is a colour or
+    a size the shop never lists by name), and the model's own words of the category. Every word of the category is in
+    LOOSE, so a record's word is recognised whatever it is. Left out: factory paint, paint finish, Pay'n'Spray paint
+    and window tint (the game writes their row with no word in the record, and a respray changes about ten colour
+    words of the record that no data here maps: the '19 Baller ST-D, A4 -> A5), the chassis respray (its row is mostly
+    without its word) and the roof colour (no item named).
+  RIMS: the model's own rims plus the shop's shared rims of its wheel family (RIM_TYPES: car rims for a car, bike rims
+    for a bike), by the rim's name rim_<type>_<NNN> (joaat checked against the catalogue). GROUP gives each rim its
+    wheel type for the page.
+  ENGINE: the four stage items of the model's engine family (<family>_statmod_engine<N>, hiend, sport, street, muscle,
+    retro, offroad, donk, lowrider, and the bikes' four, named by no data here but used together by the bikes'
+    configurations), only where the family is known: the one family the model's configurations use, or SEEN_ENGINE
+    (a game-written save showed a stage of it on that model). cmn_statmod_engine<N> (no shop name) and the motor
+    stages (no model) are recognised only.
+  TRANSMISSION, BOOST: cmn_statmod_transmission1 to 3 (Level 3 is UPGRADES' PS5-tested one) and nitrous or KERS, on
+    every road model with slots (not aircraft, boats, trains, trailers or bicycles).
+  NAMES: the game's own name of each option (its English text in the item database: relations 50b297c8, kind
+    1e32a1bb, from the text tables of --text), for the page; display only.
 """
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -87,9 +115,72 @@ SLOTS = (
     ('towing', 'Towing'),
     ('truckbed_accessories', 'Truck bed'),
     ('rims', 'Rims'),
+    ('wheel_rim_size', 'Wheel size'),
     ('livery', 'Livery'),
+    ('plate_front_rear', 'Plate design'),
+    ('plate_base', 'Plate frame'),
+    ('plate_position', 'Plate position'),
+    ('respray_ext_bumper_f', 'Front bumper finish'),
+    ('respray_ext_bumper_r', 'Rear bumper finish'),
+    ('respray_ext_bonnet', 'Hood finish'),
+    ('respray_ext_mirrors', 'Mirror finish'),
+    ('respray_ext_trim1', 'Trim finish'),
+    ('respray_ext_roof', 'Roof finish'),
+    ('respray_ext_spoiler_body', 'Spoiler finish'),
+    ('respray_ext_bedliner', 'Truck bed liner'),
+    ('respray_eng_exh_tips', 'Exhaust tip finish'),
+    ('respray_int_stitching', 'Interior stitching'),
+    ('respray_wheel_brake_caliper', 'Brake calipers'),
+    ('light_tint_front', 'Headlight tint'),
+    ('exhaust_vfx', 'Exhaust flames'),
+    ('engine', 'Engine'),
+    ('transmission', 'Transmission'),
+    ('boost', 'Boost'),
 )
-SLOT_OF_HASH = {J(s): s for s, _ in SLOTS}
+NEW_SLOTS = ('wheel_rim_size', 'plate_front_rear', 'plate_base', 'plate_position', 'respray_ext_bumper_f', 'respray_ext_bumper_r',
+             'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1', 'respray_ext_roof', 'respray_ext_spoiler_body',
+             'respray_ext_bedliner', 'respray_eng_exh_tips', 'respray_int_stitching', 'respray_wheel_brake_caliper',
+             'light_tint_front', 'exhaust_vfx', 'engine', 'transmission', 'boost')    # 1.55.0 (module notes)
+# 1.55.0 SHOP: the catalogue category whose shared items a slot offers (the category of every row the game-written saves
+# hold at slotid_vmod_<model>_base_<suffix>, each with its word in the record)
+SHOP = {
+    'wheel_rim_size': 0x5cd712e0, 'plate_front_rear': 0x331035ce, 'plate_base': 0xf1ffd78b,
+    'respray_ext_bumper_f': 0x260c2f62, 'respray_ext_bumper_r': 0x104083b3, 'respray_ext_bonnet': 0x7ed11acc,
+    'respray_ext_mirrors': 0xd69ef375, 'respray_ext_trim1': 0x13c82f9e, 'respray_ext_roof': 0x6f29bb9c,
+    'respray_ext_spoiler_body': 0x43fc2904, 'respray_ext_bedliner': 0xa249160f, 'respray_eng_exh_tips': 0x6319d10e,
+    'respray_int_stitching': 0xb8556cdd, 'respray_wheel_brake_caliper': 0x31b7bfe7, 'light_tint_front': 0x651762bb,
+    'exhaust_vfx': 0xded0e412, 'transmission': 0x0f3a0d64, 'boost': 0x75de45b1,
+}
+ENGINE_CAT, RIM_CAT = 0x5dfaf8f2, 0x2f8805ac
+PERF = ('transmission', 'boost')                         # every road model with slots (module notes)
+PERF_NOT_CLASSES = frozenset(garage.NO_REG_CLASSES)
+PERF_NOT_GAME_CLASSES = frozenset({'VC_CYCLE', 'VC_BOAT', 'VC_PLANE', 'VC_HELICOPTER', 'VC_RAIL'})
+# SEEN: a shop slot a game-written save showed on a model whose own data doesn't (the owner's saves, 7 Dec 2026: the
+# word in the record and the shop's row under the car)
+SEEN = {
+    'light_tint_front': ('schafter3', 'yosemite1500'), 'exhaust_vfx': ('sentinelclassic2',),
+    'respray_ext_spoiler_body': ('cometretro', 'ganado', 'greta', 'sentinelclassic2'), 'respray_eng_exh_tips': ('impaler6',),
+    'respray_wheel_brake_caliper': ('allander',),
+}
+# ENGINE: the families of the shop's engine stages (<family>_statmod_engine<N>, N = 1 to 4) and the bikes' four (their
+# names aren't known; the bikes' configurations use them together, one family by the stages' links); SEEN_ENGINE: a
+# family a game-written save showed on a model whose configurations name none (only cmn_ words): the '70 Ganado's
+# stage 1 and the '85 Sentinel's stage 2 (retro), the Schafter V12's stage 4 (sport), the Yosemite 1500's (offroad)
+ENGINE_FAMILIES = ('hiend', 'sport', 'street', 'muscle', 'retro', 'offroad', 'donk', 'lowrider')
+BIKE_ENGINE = (0xd11fcc53, 0xdf3a6888, 0x78871b1f, 0x86e837e1)
+SEEN_ENGINE = {'ganado': 'retro', 'sentinelclassic2': 'retro', 'schafter3': 'sport', 'yosemite1500': 'offroad'}
+# RIMS: a rim's type by its name rim_<type>_<NNN>; the wheel family each type belongs to (None: never offered to
+# another model: police, industrial, quad and odd rims); the page's name for a type is in ui/app.js
+RIM_TYPES = (('donk', 'car'), ('highend', 'car'), ('hotrod', 'car'), ('lowrider', 'car'), ('muscle', 'car'),
+             ('offroad', 'car'), ('race', 'car'), ('retro', 'car'), ('street', 'car'), ('uni_00_classic', 'car'),
+             ('uni_00_sports', 'car'), ('uni_10_alloy', 'car'), ('uni_10_sports', 'car'), ('uni_10_suv', 'car'),
+             ('uni_70_classic', 'car'), ('uni_70_sports', 'car'), ('uni_80_classic', 'car'), ('uni_80_sports', 'car'),
+             ('uni_80_wire', 'car'), ('uni_90_classic', 'car'), ('uni_90_sports', 'car'), ('uni_steel', 'car'),
+             ('motorbike_classic', 'bike'), ('motorbike_custom', 'bike'), ('motorbike_offroad', 'bike'),
+             ('motorbike_scooter', 'bike'), ('motorbike_sports', 'bike'), ('motorbike_street', 'bike'),
+             ('serv911', None), ('industrial', None), ('quad', None), ('misc', None))
+NAME_REL = 0x1e32a1bb                                    # relations: the item's name
+SLOT_OF_HASH = {J(s): s for s, _ in SLOTS if s not in ('engine',) + PERF}
 # names checked: the item is joaat('vehiclemod_' + part name) (game-written saves hold these items under cars)
 NAME_CHECKS = (('rim_uni_10_suv_013', 0xede91087), ('impaler6_bumf_01', 0x64b218ac), ('ganado_spoiler_mu_20', 0xbc77d50a),
                ('ganado_bumf_01', 0xfbcf55c8), ('ganado_splitter_01', 0xe6334935), ('brakedisc_std_001', 0x2ab90bcf))
@@ -102,18 +193,56 @@ def _h(name):
     return J(name)
 
 
-def load_catalogue(path):
+def load_catalogue(path, text_dir=None):
+    """{item: {word, cat, slots, name}}: the catalogue's vehicle mod entries, each with the game's own name of the item
+    (relations 50b297c8, kind NAME_REL, its text in the idb_*.json tables of text_dir) or None."""
     d = json.load(open(path, encoding='utf-8'))
     ents = {}
     for e in d['0622eda3']['c53812ff']:
         x = e['063fa3f2']
         ents[x['e9806307'] & M32] = {'word': x.get('6c42f444', 0) & M32, 'cat': x.get('7a5c560d', 0) & M32,
-                                     'slots': [s['ac2f285c'] & M32 for s in x.get('bb4d7354', [])]}
+                                     'slots': [s['ac2f285c'] & M32 for s in x.get('bb4d7354', [])], 'name': None}
+    if text_dir:
+        text = {}
+        for f in sorted(Path(text_dir).glob('idb_*.json')):
+            for k, v in json.load(open(f, encoding='utf-8')).items():
+                try:
+                    text[int(k, 16)] = v
+                except ValueError:
+                    pass
+        for e in d.get('50b297c8') or ():
+            x = e['063fa3f2']
+            it = x['e9806307'] & M32
+            if it not in ents:
+                continue
+            for rel in x.get('c9b8217d') or ():
+                if rel['3165b05d'] & M32 == NAME_REL:
+                    names = [text.get(t & M32) for t in rel['33429e55'] if text.get(t & M32)]
+                    if names:
+                        ents[it]['name'] = _clean(names[0])
     return ents
 
 
-def build(vehicles_path, liveries_path, catalogue_path):
-    ents = load_catalogue(catalogue_path)
+def _clean(t):
+    """A game text as plain words: its case markup applied ("00~case_lower~S~case_end~" -> "00s"), other markup out."""
+    t = re.sub(r'~case_lower~(.*?)~case_end~', lambda m: m.group(1).lower(), t)
+    t = re.sub(r'~case_upper~(.*?)~case_end~', lambda m: m.group(1).upper(), t)
+    t = re.sub(r'~[^~]*~', '', t)
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+def rim_types():
+    """{rim word: type} for the rims named rim_<type>_<NNN> (or _<NN>)."""
+    out = {}
+    for t, _ in RIM_TYPES:
+        for k in range(1, 200):
+            for fmt in ('rim_%s_%03d', 'rim_%s_%02d'):
+                out[J(fmt % (t, k))] = t
+    return out
+
+
+def build(vehicles_path, liveries_path, catalogue_path, text_dir):
+    ents = load_catalogue(catalogue_path, text_dir)
     for name, item in NAME_CHECKS:
         if J('vehiclemod_' + name) != item or ents.get(item, {}).get('word') != J(name):
             raise SystemExit('the catalogue does not give %s for vehiclemod_%s' % (hex(item), name))
@@ -128,10 +257,11 @@ def build(vehicles_path, liveries_path, catalogue_path):
     V = {v['model']: v for v in json.load(open(vehicles_path, encoding='utf-8'))['vehicles'] if v.get('model')}
     L = json.load(open(liveries_path, encoding='utf-8'))['vehicles']
     models = sorted((m for m in garage.MODELS.values() if m['name'] and m['name'] in V), key=lambda m: m['name'])
+    generic = [s for s, _ in SLOTS if s not in ('engine',) + PERF]
     # each category's slot, from the items held in a model's own slot
     inv_suffix = {}
     for m in models:
-        for s, _ in SLOTS:
+        for s in generic:
             inv_suffix[J('slotid_vmod_%s_base_%s' % (m['name'], s))] = s
     cat_votes = defaultdict(Counter)
     for i, e in ents.items():
@@ -149,11 +279,16 @@ def build(vehicles_path, liveries_path, catalogue_path):
         if e['slots'] and all(s == SHARED_SLOT for s in e['slots']) and e['word'] in word_slot:
             cat_votes[e['cat']][word_slot[e['word']].most_common(1)[0][0]] += 1
     cat_slot = {c: v.most_common(1)[0][0] for c, v in cat_votes.items() if v and v.most_common(1)[0][1] * 10 >= 9 * sum(v.values())}
+    for s, c in SHOP.items():                           # 1.55.0: the shop slots' categories, as the saves' rows give them
+        if cat_slot.get(c, s) != s:
+            raise SystemExit('category %08x votes for %s, not %s' % (c, cat_slot[c], s))
+        cat_slot[c] = s
+    cat_slot[ENGINE_CAT] = 'engine'
     loose = defaultdict(set)
     for i, e in ents.items():
         if i in DROP_ITEMS or e['word'] in DROP_WORDS or e['cat'] not in cat_slot:
             continue
-        if e['slots'] and all(s == SHARED_SLOT for s in e['slots']):
+        if e['slots'] and all(s == SHARED_SLOT for s in e['slots']) or e['cat'] in SHOP.values() or e['cat'] == ENGINE_CAT:
             loose[cat_slot[e['cat']]].add(e['word'])
 
     def item_for(word, inv):
@@ -165,7 +300,40 @@ def build(vehicles_path, liveries_path, catalogue_path):
         shared = [i for i in by_word.get(word, ()) if SHARED_SLOT in ents[i]['slots']]
         return shared[0] if len(shared) == 1 else 0
 
-    out, items, stats = {}, {}, Counter()
+    def named_shared(cat):
+        """The words of a category's shared shop items the game names (the shop's list)."""
+        return {e['word'] for i, e in ents.items() if e['cat'] == cat and e['name'] and SHARED_SLOT in e['slots']
+                and i not in DROP_ITEMS and e['word'] not in DROP_WORDS}
+
+    shop_words = {s: named_shared(c) for s, c in SHOP.items()}
+    cat_words = defaultdict(set)
+    for i, e in ents.items():
+        cat_words[e['cat']].add(e['word'])
+    # rims: each named rim's type and wheel family; the shop's shared rims of each family
+    rtype = rim_types()
+    fam_of = dict(RIM_TYPES)
+    rim_group = {w: rtype[w] for w in cat_words[RIM_CAT] if w in rtype}
+    shared_rims = defaultdict(set)
+    for w in named_shared(RIM_CAT):
+        f = fam_of.get(rim_group.get(w))
+        if f:
+            shared_rims[f].add(w)
+    # engine: each family's four stage words, checked against the names the game gives the items
+    stage_name = {e['word']: e['name'] for i, e in ents.items() if e['cat'] == ENGINE_CAT}
+    families = {f: tuple(J('%s_statmod_engine%d' % (f, k)) for k in range(1, 5)) for f in ENGINE_FAMILIES}
+    families['bike'] = BIKE_ENGINE
+    for f, ws in families.items():
+        for k, w in enumerate(ws, 1):
+            if stage_name.get(w) != 'Engine Upgrade Stage %d' % k:
+                raise SystemExit('engine family %s stage %d: %08x is %r' % (f, k, w, stage_name.get(w)))
+    family_of_word = {w: f for f, ws in families.items() for w in ws}
+
+    out, items, stats, names = {}, {}, Counter(), {}
+    for s in loose:
+        for w in loose[s]:
+            for s2 in loose:
+                if s2 != s and w in loose[s2]:
+                    raise SystemExit('word %08x is loose in %s and %s' % (w, s, s2))
     loose_all = {w: s for s, ws in loose.items() for w in ws}
     for m in models:
         name, v = m['name'], V[m['name']]
@@ -178,11 +346,42 @@ def build(vehicles_path, liveries_path, catalogue_path):
             for st in b.get('stickers') or ():
                 if st.get('slot') == '%08x' % LIVERY_SLOT and st.get('part'):
                     opts['livery'].add(_h(st['part']))
-        for s, _ in SLOTS:
+        for s in generic:
             for i in by_slot.get(J('slotid_vmod_%s_base_%s' % (name, s)), ()):
                 opts[s].add(ents[i]['word'])
+        configs = [[_h(p) for p in c.get('parts') or ()] for c in v.get('configurations') or ()]
+        own_words = {w for c in configs for w in c} | {_h(md['name']) for md in v.get('mods') or []}
+        # 1.55.0 SHOP slots: the shop's named items and the model's own words of the category, where the model has the
+        # slot (its own data, or SEEN)
+        for s, c in SHOP.items():
+            if s in PERF:
+                continue
+            mine = {w for w in own_words if w in cat_words[c]}
+            if opts.get(s) or mine or name in SEEN.get(s, ()):
+                opts[s] |= shop_words[s] | mine
+        # 1.55.0 rims: the shop's shared rims of the model's wheel family (a model whose rims only its configurations name,
+        # as the bikes', gets the slot with them)
+        own_rims = {w for w in own_words if w in cat_words[RIM_CAT]}
+        if opts.get('rims') or own_rims:
+            opts['rims'] |= own_rims
+            fams = Counter(fam_of.get(rim_group.get(w)) for w in opts['rims'] | {w for w in own_words if w in rim_group})
+            fams.pop(None, None)
+            if fams:
+                fam = fams.most_common(1)[0][0]
+                if len(fams) == 1 or fams[fam] * 2 > sum(fams.values()):
+                    opts['rims'] |= shared_rims[fam]
+                    stats['rims_' + fam] += 1
+        # 1.55.0 engine: the family the model's configurations use (one family only), else SEEN_ENGINE
+        fs = {family_of_word[w] for c in configs for w in c if w in family_of_word}
+        fam = next(iter(fs)) if len(fs) == 1 else SEEN_ENGINE.get(name) if not fs else None
+        if fam:
+            opts['engine'] |= set(families[fam])
+            stats['engine_' + fam] += 1
         for s in opts:
             opts[s] -= DROP_WORDS
+        if any(opts.values()) and m['class'] not in PERF_NOT_CLASSES and m['gameClass'] not in PERF_NOT_GAME_CLASSES:
+            for s in PERF:
+                opts[s] |= shop_words[s]
         seen = Counter(w for ws in opts.values() for w in ws)
         twice = {w for w, n in seen.items() if n > 1}
         stats['twice'] += len(twice)
@@ -191,7 +390,6 @@ def build(vehicles_path, liveries_path, catalogue_path):
             ws -= twice
             for w in ws:
                 slot_of[w] = s
-        configs = [[_h(p) for p in c.get('parts') or ()] for c in v.get('configurations') or ()]
         entry = {}
         for s, _ in SLOTS:
             ws = opts.get(s)
@@ -207,10 +405,14 @@ def build(vehicles_path, liveries_path, catalogue_path):
                     if items.get(w, it) != it:
                         raise SystemExit('word %08x has two items' % w)
                     items[w] = it
+                    if ents[it]['name']:
+                        names[w] = ents[it]['name']
             in_slot = [[p for p in c if slot_of.get(p, loose_all.get(p)) == s and p not in DROP_WORDS] for c in configs]
             stock = sorted({p for c in in_slot for p in c if p in ws})
             nullable = bool(configs) and any(not c for c in in_slot)
             entry[s] = ([w for w, _ in listed], stock, nullable)
+            if s in NEW_SLOTS:
+                stats['new_slots'] += 1
         if entry:
             out[m['hash']] = entry
             stats['models'] += 1
@@ -221,14 +423,36 @@ def build(vehicles_path, liveries_path, catalogue_path):
             it = item_for(w, SHARED_SLOT)
             if it and items.setdefault(w, it) != it:
                 raise SystemExit('word %08x has two items' % w)
-    return out, items, {s: sorted(ws) for s, ws in loose.items()}, stats
+    offered = {w for e in out.values() for x in e.values() for w in x[0]}
+    groups = defaultdict(set)
+    for w in offered:
+        if w in rim_group:
+            groups[rim_group[w]].add(w)
+    lists = {s: shop_words[s] for s in SHOP}
+    lists.update({'rims:' + f: ws for f, ws in shared_rims.items()})
+    lists.update({'engine:' + f: set(ws) for f, ws in families.items()})
+    return out, items, {s: sorted(ws) for s, ws in loose.items()}, stats, \
+        {w: n for w, n in names.items() if w in offered}, {g: sorted(ws) for g, ws in groups.items()}, \
+        {k: sorted(ws - DROP_WORDS) for k, ws in lists.items()}
+
+
+def _packed(slot, opts, lists):
+    """A slot's options as MODS holds them: the words of no shared list, then |<list> for each of the slot's shared
+    lists (LISTS) the options hold whole."""
+    rest, refs = set(opts), []
+    for k in sorted(lists):
+        if (k == slot or k.startswith(slot + ':')) and lists[k] and set(lists[k]) <= rest:
+            refs.append(k)
+    for k in refs:
+        rest -= set(lists[k])
+    return _hexs(sorted(rest)) + ''.join('|' + k for k in refs)
 
 
 def _hexs(ws):
     return ''.join('%08x' % w for w in ws)
 
 
-def render(mods, items, loose, stats):
+def render(mods, items, loose, stats, names, groups, lists):
     L = []
     w = L.append
     w('# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.')
@@ -239,12 +463,22 @@ def render(mods, items, loose, stats):
     w('SLOTS: (suffix, label), the editor\'s order; a slot is joaat(<suffix>) in the game\'s vehicle data and a bought mod')
     w('of it is held under the car at slotid_vmod_<model>_base_<suffix>.')
     w('MODS: {model hash: {suffix: (options, stock, nullable)}}: options and stock are strings of 8-hex part words (the')
-    w('words a car\'s record holds), nullable whether a configuration of the model has no word there (the stock state).')
+    w('words a car\'s record holds; options may end in |<list>, a list of LISTS, the shop\'s shared lists: words() reads')
+    w('both),')
+    w('nullable whether a configuration of the model has no word there (the stock state).')
     w('ITEMS: 16-hex pairs (part word, item): the mod-shop item of a part, the row the game writes for it under the car.')
     w('A word without one is written without a row (as a configuration\'s part is).')
-    w('LOOSE: {suffix: words}: shared shop parts of that slot (rims, liveries, aerials) a record may hold.')
-    w('%d models, %d slots, %d options (%d with an item, %d without)."""' % (
-        stats['models'], stats['slots'], stats['options'], stats['with_item'], stats['word_only']))
+    w('LOOSE: {suffix: words}: shared shop parts of that slot (rims, liveries, aerials, the 1.55.0 shop slots) a record')
+    w('may hold.')
+    w('NEW: the slots 1.55.0 added (EXPERIMENTAL, not tested on a PS5): wheel size, plate design, frame and position, the')
+    w('per-part finishes, headlight tint, exhaust flames, engine stages, transmission levels and boost (nitrous or KERS).')
+    w('SHARED: the slots whose options are the shop\'s shared items (any model with the slot may hold any of them).')
+    w('NOT_3D: the slots with no 3D part of their own (the page shows no model for them).')
+    w('NAMES: {name: words}: the game\'s own name of an option (its item\'s English text), for the page only.')
+    w('GROUPS: {wheel type: words}: each offered rim\'s type (rim_<type>_<NNN>), for the page only.')
+    w('%d models, %d slots (%d new), %d options (%d with an item, %d without)."""' % (
+        stats['models'], stats['slots'], stats['new_slots'], stats['options'], stats['with_item'], stats['word_only']))
+    w('import functools')
     w('')
     w('SLOTS = (')
     for s, lab in SLOTS:
@@ -254,8 +488,16 @@ def render(mods, items, loose, stats):
     for mh in sorted(mods):
         w('    0x%08x: {' % mh)
         for s, (opts, stock, nullable) in mods[mh].items():
-            w('        %r: (%r, %r, %s),' % (s, _hexs(opts), _hexs(stock), nullable))
+            w('        %r: (%r, %r, %s),' % (s, _packed(s, opts, lists), _hexs(stock), nullable))
         w('    },')
+    w('}')
+    w('LISTS = {')
+    for k in sorted(lists):
+        x = _hexs(lists[k])
+        w('    %r: (' % k)
+        for i in range(0, len(x), 112):
+            w('        %r' % x[i:i + 112])
+        w('    ),')
     w('}')
     pairs = ''.join('%08x%08x' % kv for kv in sorted(items.items()))
     w('ITEMS = (')
@@ -270,16 +512,48 @@ def render(mods, items, loose, stats):
             w('        %r' % x[k:k + 112])
         w('    ),')
     w('}')
+    w('NEW = %r' % (NEW_SLOTS,))
+    w('SHARED = %r' % (tuple(SHOP) + ('engine',),))
+    w('NOT_3D = %r' % (tuple(s for s in NEW_SLOTS if s not in ('plate_front_rear', 'plate_base', 'plate_position')),))
+    by_name = defaultdict(list)
+    for wd, n in names.items():
+        by_name[n].append(wd)
+    w('NAMES = {')
+    for n in sorted(by_name):
+        x = _hexs(sorted(by_name[n]))
+        if len(x) <= 96:
+            w('    %r: %r,' % (n, x))
+        else:
+            w('    %r: (' % n)
+            for k in range(0, len(x), 112):
+                w('        %r' % x[k:k + 112])
+            w('    ),')
+    w('}')
+    w('GROUPS = {')
+    for g in sorted(groups):
+        x = _hexs(groups[g])
+        w('    %r: (' % g)
+        for k in range(0, len(x), 112):
+            w('        %r' % x[k:k + 112])
+        w('    ),')
+    w('}')
     w('')
     w('')
+    w('@functools.lru_cache(maxsize=4096)')
     w('def words(x):')
-    w('    """The words of a hex string of MODS or LOOSE."""')
-    w('    return tuple(int(x[k:k + 8], 16) for k in range(0, len(x), 8))')
+    w('    """The words of a hex string of MODS or LOOSE; a MODS options string may end in |<list> references to LISTS (the')
+    w('    shop\'s shared lists, written once), and then gives the union, sorted."""')
+    w('    if \'|\' not in x:')
+    w('        return tuple(int(x[k:k + 8], 16) for k in range(0, len(x), 8))')
+    w('    own, *refs = x.split(\'|\')')
+    w('    return tuple(sorted(set(words(own)).union(*(words(LISTS[r]) for r in refs))))')
     w('')
     w('')
     w('ITEM = {int(ITEMS[k:k + 8], 16): int(ITEMS[k + 8:k + 16], 16) for k in range(0, len(ITEMS), 16)}')
     w('LOOSE_SLOT = {wd: s for s, x in LOOSE.items() for wd in words(x)}')
     w('LABELS = dict(SLOTS)')
+    w('NAME = {wd: n for n, x in NAMES.items() for wd in words(x)}')
+    w('GROUP = {wd: g for g, x in GROUPS.items() for wd in words(x)}')
     w('')
     w('')
     w('def slots(mh):')
@@ -292,16 +566,16 @@ def render(mods, items, loose, stats):
 
 def main(argv):
     args = [a for a in argv if not a.startswith('--')]
-    if len(args) != 3:
+    if len(args) != 4:
         raise SystemExit(__doc__)
-    mods, items, loose, stats = build(*args)
-    text = render(mods, items, loose, stats)
+    mods, items, loose, stats, names, groups, lists = build(*args)
+    text = render(mods, items, loose, stats, names, groups, lists)
     if '--check' in argv:
         same = OUT.exists() and OUT.read_text(encoding='utf-8') == text
         print('up to date' if same else 'differs')
         return 0 if same else 1
     OUT.write_text(text, encoding='utf-8')
-    print(dict(stats), 'loose', {s: len(x) for s, x in loose.items()}, '%d bytes' % len(text))
+    print(dict(stats), 'loose', {s: len(x) for s, x in loose.items()}, 'names', len(names), '%d bytes' % len(text))
     return 0
 
 

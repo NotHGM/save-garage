@@ -26,20 +26,27 @@ TRACKER_ITEMS = frozenset({0x24532939, 0x2650b00f})     # vehiclemod_integrated_
 # the Mod shop can't fit, in the recipes' shape and added the same way ("standout": <key>); ALL is what the Garage offers
 # GAME VARIANTS (garage.py; garagevariants.py, 1.54.0): more configuration looks (the Comet S2 hardtop, two widebodies)
 # and the game's standouts no table had (GAME: someasshole's recipes, the game's own configurations), added the same way
+# 1.55.0 (garagevariants.py): the aircraft standouts, added only called with ScooterBrothers in a road car's slot
+# (CALLED; garage.py STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS), and the game's mission versions as looks of their
+# base model (MISSION; garage.py GAME VARIANTS), both added the same way
 CONFIG_LOOKS = {**garagelooks.LOOKS, **garagevariants.LOOKS}
 GAME = garagevariants.STANDOUTS
-ALL = {**RECIPES, **CONFIG_LOOKS, **GAME}
+CALLED = garagevariants.CALLED
+MISSION = garagevariants.MISSION
+ALL = {**RECIPES, **CONFIG_LOOKS, **GAME, **CALLED, **MISSION}
 BY_PRESET = {preset: (model, preset) for model, preset in ALL}
 
 
 def recipe(model, preset):
     """The recipe of a standout or a game configuration look, or None."""
-    return RECIPES.get((model, preset)) or CONFIG_LOOKS.get((model, preset)) or GAME.get((model, preset))
+    k = (model, preset)
+    return RECIPES.get(k) or CONFIG_LOOKS.get(k) or GAME.get(k) or CALLED.get(k) or MISSION.get(k)
 
 
 def offered():
-    """[((model, preset), recipe)]: the standouts, then the game configuration looks, then the game's standouts."""
-    return [*RECIPES.items(), *CONFIG_LOOKS.items(), *GAME.items()]
+    """[((model, preset), recipe)]: the standouts, then the game configuration looks, then the game's standouts, the
+    called aircraft standouts and the mission looks."""
+    return [*RECIPES.items(), *CONFIG_LOOKS.items(), *GAME.items(), *CALLED.items(), *MISSION.items()]
 
 
 def config(model, preset):
@@ -49,9 +56,22 @@ def config(model, preset):
 
 
 def kind(model, preset):
-    """'standout' (DKSus17's, tested on his PS5), 'look' (a game configuration look) or 'game' (a game standout from
-    the game's data, 1.54.0)."""
-    return 'standout' if (model, preset) in RECIPES else 'look' if (model, preset) in CONFIG_LOOKS else 'game'
+    """'standout' (DKSus17's, tested on his PS5), 'look' (a game configuration look), 'game' (a game standout from
+    the game's data, 1.54.0), 'called' (an aircraft standout, 1.55.0) or 'mission' (a mission version's look, 1.55.0)."""
+    k = (model, preset)
+    return ('standout' if k in RECIPES else 'look' if k in CONFIG_LOOKS else 'called' if k in CALLED
+            else 'mission' if k in MISSION else 'game')
+
+
+def called(model, preset):
+    """True for a standout added only called with ScooterBrothers in a road car's slot (CALLED)."""
+    return (model, preset) in CALLED
+
+
+def mission(model, preset):
+    """(the mission version's model hash, the parts left out) of a mission look, or None."""
+    k = (model, preset)
+    return (garagevariants.MODEL3D[k], garagevariants.DROPPED[k]) if k in MISSION else None
 
 
 def note(model, preset):

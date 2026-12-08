@@ -34,14 +34,18 @@ WATSON = 'compoundlapolillanegrasafehouse'  # 1.52.1: only its Blanc & Giroux wa
 CLEARED = 'compoundkoltworkvangarage'       # cleared by the game
 STILT = 'compoundkingfishersstilthouse'     # not one of the 39: refused
 OTHER = 0x13572468                          # an unrelated Discovery entry
-SAFE, CROWEX, BG = 0x3825210a, 0xb0f0574a, 0x415c4713
+TRAP = 'compoundpttyhouselockup'           # 1.55.0 (#116, 7 Dec 2026): robbed, recovering, only its watch left
+SAFE, CROWEX, BG, BG_TRAP = 0x3825210a, 0xb0f0574a, 0x415c4713, 0xee789964
 
 
 def o(n):
     return G._owner(n)
 
 
-def build(watch_owned=True, watson=False):
+def build(watch_owned=True, watson=False, trap=None, extra_rows=(), extra_sections=()):
+    """trap: None, or Southside Trap House as lulu1125088's 7 Dec 2026 save holds it (#116): robbed once, its one item
+    (a Blanc & Giroux watch) not taken, the record's hit bit dropped while it recovers ({'recovery': False} leaves
+    RecoveryTimestamp out, 'status' overrides 0x23e)."""
     st = {o(FOUND): (1, 0, 1, 1), o(UNTIPPED): (1, 0, 0, 0), o(TIPPED): (0, 0, 0, 0), o(LOOT): (1, 0, 0, 0),
           o(WATCH): (1, 0, 1, 3), o(CLEARED): (1, 1, 1, 1), o(STILT): (1, 0, 0, 0)}
     slots = {o(FOUND): [(G.SLOTS[1], SAFE, True)], o(LOOT): [(G.SLOTS[0], SAFE, False)],
@@ -50,6 +54,9 @@ def build(watch_owned=True, watson=False):
     if watson:                                  # as lulu1125088's save holds it: 3 items taken, the watch left
         st[o(WATSON)] = (1, 0, 3, 3)
         slots[o(WATSON)] = [(G.SLOTS[0], SAFE, True), (G.SLOTS[1], SAFE, True), (G.SLOTS[2], SAFE, True), (G.SLOTS[3], BG, False)]
+    if trap is not None:
+        st[o(TRAP)] = (1, 0, 1, 0)
+        slots[o(TRAP)] = [(G.SLOTS[1], BG_TRAP, False)]
     rows, sums = [], {}
     for name, gang, *_ in G.LOCATIONS:
         h = o(name)
@@ -75,7 +82,7 @@ def build(watch_owned=True, watson=False):
     rows += [('int32', 'successfulhits', 'allgangs', 'withpartner', 0)]
     rows += [('float', 'totalprogressmade', ln['qual'], ST, fl.pct32(tot[1], 39) if ln['key'] == 'gangs' else 0.0)
              for ln in checklist.LINES]
-    rows += [('float', 'totalprogressmade', 0, ST, 0.0)]
+    rows += [('float', 'totalprogressmade', 0, ST, 0.0)] + list(extra_rows)
 
     def rec(name, status, tasks, unlocked=True, tip=True):
         r = {G.K_ID: o(name), G.K_STATUS: status, fl.key('TasksUnlocked'): unlocked,
@@ -87,13 +94,19 @@ def build(watch_owned=True, watson=False):
                       rec(TIPPED, 0x26, [], unlocked=False), rec(LOOT, 0x3e, [(0, False)]),
                       rec(WATCH, 0xbe, [(1, True), (1, True), (1, True), (0, False)]),
                       rec(CLEARED, 0x8be, [(1, True)]), rec(STILT, 0x3e, [])]
-                     + ([rec(WATSON, 0xbe, [(1, True), (1, True), (1, True), (0, False)])] if watson else []),
+                     + ([rec(WATSON, 0xbe, [(1, True), (1, True), (1, True), (0, False)])] if watson else [])
+                     + ([dict(rec(TRAP, trap.get('status', 0x23e), [(0, False)]), **{
+                         fl.key('EngagedTimestamp'): 1574789982, fl.key('AttackedTimestamp'): 1574791302,
+                         G.K_ROBBED: 1574791303, fl.key('CooldownTimestamp'): 0, fl.key('RestockTimestamp'): 1574964103,
+                         **({G.K_RECOVERY: 1574964103} if trap.get('recovery', True) else {})})] if trap is not None else []),
            G.K_GANGS: [{G.K_ID: q, G.K_KNOWN: True} for _, q, _, _ in G.GANGS]}
     fs = [(o(FOUND), 0x700), (o(UNTIPPED), 0x200), (o(TIPPED), 0x100), (o(LOOT), 0x300), (o(WATCH), 0x300),
-          (o(CLEARED), 0x380), (o(STILT), 0x300), (OTHER, 0xc0)] + ([(o(WATSON), 0x300)] if watson else [])
+          (o(CLEARED), 0x380), (o(STILT), 0x300), (OTHER, 0xc0)] + ([(o(WATSON), 0x300)] if watson else []) \
+        + ([(o(TRAP), 0x300)] if trap is not None else [])
     dis = {G.K_DISCOVERED: [], G.K_CATS: [], G.K_FLAGSTATE: [{G.K_NAME: {'$data': '0x%08x' % h}, G.K_STATEFLAGS: f} for h, f in fs]}
     b = synth.container([(fl.STATS, synth.stats_section(rows)), (G.SEC_ENTERPRISES, synth.code_section(G.SEC_ENTERPRISES, ent)),
-                         (G.SEC_DISCOVERY, synth.code_section(G.SEC_DISCOVERY, dis)), (0x3000010d, synth.empty_challenges())])
+                         (G.SEC_DISCOVERY, synth.code_section(G.SEC_DISCOVERY, dis)), (0x3000010d, synth.empty_challenges())]
+                        + list(extra_sections))
     owned = {'lucia': {HW.J(HW.LOCATION_GARMENT[WATCH][1])} if watch_owned else set(), 'jason': set()}
     return b, owned
 
@@ -203,6 +216,95 @@ class GangClear(unittest.TestCase):
         out, _ = G.apply(self.b, EXP)
         r = G.read(out)
         self.assertTrue(all(sl['taken'] for sl in loc(r, WATCH)['items']))
+
+
+class TrapHouse116(unittest.TestCase):
+    """lulu1125088's Southside Trap House (#116, 7 Dec 2026, Save Garage 1.54.0), reproduced: the game dropped the hit
+    bit while the robbed hideout recovers (Status 0x23e, successfulhits 1), which kept it out of the clear as out of
+    step, and once she removed the watches the repair listed neither the garment nor the brand rule could offer it; its
+    watch key is marked found by a bulk edit (gangs.py ROBBED AND RECOVERING, KEY MARKED)."""
+    NONE = ({'lucia': set(), 'jason': set()}, {'lucia': set(), 'jason': set()})
+
+    def brand(self):
+        return ({w: set(HW._watches(w, 'blancgiroux')) for w in ('lucia', 'jason')}, self.NONE[1])
+
+    def test_robbed_and_recovering_is_in_step(self):
+        b, _ = build(trap={})
+        with mock.patch.object(HW, '_owned', return_value=self.NONE):
+            x = loc(G.read(b), TRAP)
+            self.assertTrue(x['inSync'] and x['enterprise']['recovering'])
+            self.assertEqual((x['hits'], x['enterprise']['hit'], x['clearWhy']), (1, False, 'items_left'))
+            self.assertTrue(G.read(b)['sectionsInSync'])
+            b2, _ = build(trap={'recovery': False})                       # no recovery: out of step as before
+            self.assertEqual(loc(G.read(b2), TRAP)['clearWhy'], 'out_of_step')
+            b3, _ = build(trap={'status': 0xbe})                          # the bit kept: in step either way
+            self.assertTrue(loc(G.read(b3), TRAP)['inSync'])
+        rec = {'hit': False, 'cleared': False, 'recovering': True}
+        self.assertTrue(G.hit_in_step(rec, 1, False))
+        self.assertFalse(G.hit_in_step(rec, 1, True))                     # the stats say cleared, the record doesn't
+        self.assertFalse(G.hit_in_step(dict(rec, recovering=False), 1, False))
+        self.assertFalse(G.hit_in_step({'hit': False, 'cleared': True, 'recovering': True}, 1, True))
+
+    def check_cleared(self, b, out, log):
+        self.assertEqual([x['id'] for x in log if x['what'] == 'gang_clear'], [fl.hexid(o(TRAP))])
+        ent = {e[G.K_ID]: e for e in fl.payload(fl.Save(out).text(G.SEC_ENTERPRISES), G.SEC_ENTERPRISES)[G.K_DATA]}
+        self.assertEqual(ent[o(TRAP)][G.K_STATUS], 0x8be)                  # 0x200 dropped: the settled cleared record
+        self.assertEqual([(t[G.K_TASK_PROGRESS], t[G.K_TASK_RESOLVED]) for t in ent[o(TRAP)][G.K_TASKS]], [(1, True)])
+        x = loc(G.read(out), TRAP)
+        self.assertTrue(x['cleared'] and x['inSync'] and x['enterprise']['cleared'])
+        self.assertEqual((x['items'], x['itemsFound'], x['mapFlags']), ([{'slot': fl.hexid(G.SLOTS[1]), 'item': 'Blanc & Giroux Watch', 'taken': True}], 1, '0x380'))
+        r = G.read(out)
+        self.assertTrue(r['sectionsInSync'] and all(g['countersMatchLocations'] for g in r['gangs']))
+        self.assertEqual(next(g for g in r['gangs'] if g['key'] == 'ptty')['counters']['cleared'], 1)
+        self.assertEqual(G.apply(out, {'clear_found': [fl.hexid(o(TRAP))], 'experimental': True}), (out, []))
+
+    def test_cleared_on_the_brand_rule_before_the_watches_go(self):
+        b, _ = build(trap={})
+        with mock.patch.object(HW, '_owned', return_value=self.brand()):
+            x = loc(G.read(b), TRAP)
+            self.assertEqual((x['clearWhy'], x['watch116'], x['watch116Basis']), (None, [fl.hexid(G.SLOTS[1])], 'brand'))
+            out, log = G.apply(b, {'clear_found': [fl.hexid(o(TRAP))], 'experimental': True})
+            self.check_cleared(b, out, log)
+
+    def test_cleared_on_the_marked_key_after_the_watches_go(self):
+        b, _ = build(trap={})
+        with mock.patch.object(HW, '_owned', return_value=self.NONE):
+            self.assertEqual(loc(G.read(b), TRAP)['clearWhy'], 'items_left')        # no key marked: pick it up
+            with mock.patch.object(G, '_watch_keys_found', return_value={TRAP}):
+                x = loc(G.read(b), TRAP)
+                self.assertEqual((x['clearWhy'], x['watch116Basis']), (None, 'key'))
+                out, log = G.apply(b, {'clear_found': [fl.hexid(o(TRAP))], 'experimental': True})
+                self.check_cleared(b, out, log)
+        with mock.patch.object(HW, '_owned', side_effect=KeyError('no inventory')), \
+                mock.patch.object(G, '_watch_keys_found', return_value={TRAP}):
+            self.assertEqual(loc(G.read(b), TRAP)['watch116Basis'], 'key')        # the wardrobe unreadable: the key alone
+
+    def test_the_key_read_and_a_save_edit_with_the_key_repair(self):
+        # the collectibles section as collectibles2 reads it: the trap house's key (blancgiroux010) found with a bulk
+        # edit's stamp. The key repair and the clear in one edit: the clear runs first, so the key stays found next to
+        # the slot taken, as the game pairs them
+        import collectibles2 as K
+        import savedit
+        import test_collectibles_155 as C
+        key = K.WATCHES[dict(K.HIDEOUT_WATCHES)[TRAP]]
+        coll = C.base.save(unique=C.swept([key]))
+        rows = [('int32', 'numcollected', q, ST, 0) for q in ('collectiblesetscompleted', 0x3207163f, 'collectiblecards')]
+        rows += [('int32', 'numcollected', 'collectibles', ST, 41)]
+        b, _ = build(trap={}, extra_rows=rows,
+                     extra_sections=[(K.SEC, fl.Save(coll).text(K.SEC)), (K.SPAWN, fl.Save(coll).text(K.SPAWN))])
+        self.assertEqual(G._watch_keys_found(b), {TRAP})
+        self.assertEqual([x['owner'] for x in K.read(b)['repairs']['hideoutWatches']['stuck']], [TRAP])
+        rep = {'categories': [], 'repair': ['hideout_watches'], 'experimental': ['hideoutwatches']}
+        with mock.patch.object(HW, '_owned', return_value=self.NONE):
+            self.assertEqual(loc(G.read(b), TRAP)['watch116Basis'], 'key')
+            out, log = savedit.apply(b, {'completion': {'gangs': {'clear_found': [fl.hexid(o(TRAP))], 'experimental': True},
+                                                        'collectibles': rep}})
+            self.assertTrue(loc(G.read(out), TRAP)['cleared'])
+            self.assertEqual(C.entries(out, 'U', [key]), [(C.SWEEP, K.DONE)])  # left found
+            self.assertEqual(K.read(out)['repairs']['hideoutWatches']['stuck'], [])
+            alone, _ = savedit.apply(b, {'completion': {'collectibles': rep}})  # the key repair alone (1.55.0)
+            self.assertEqual(C.entries(alone, 'U', [key]), [(0, 0)])
+            self.assertEqual(loc(G.read(alone), TRAP)['clearWhy'], 'items_left')
 
 
 P = '/home/helm/projects/gta-6-save/'

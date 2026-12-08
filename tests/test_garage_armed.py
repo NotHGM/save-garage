@@ -135,6 +135,7 @@ const S = {drafts: {}, garage: {}};
 const draftOf = file => (S.drafts[file] ||= {});
 const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const T = x => x;
+const xboxUI = () => false, otherPlatform = p => !!p && p !== 'ps5';   // a PS5 save (the call notes, GA_CALL_PS5_ONLY)
 const models = [{model: 'c1e908d2', label: 'Banshee', slotCar: true},
                 {model: '2f03547b', label: 'Buzzard Attack Chopper', callable: true, armed: {config: 8, weapons: ['d0675fd2']}},
                 {model: 'b39b0ae6', label: 'P-996 LAZER', callable: true, armed: null}];
@@ -199,7 +200,7 @@ class Page(unittest.TestCase):
         self.assertIn("d.gaArmed !== undefined", app)                 # the box's change handler
         self.assertIn("el.dataset.gaArmed !== undefined", app)       # routed to onGarage
         self.assertIn("${a.armed ? ', armed' : ''} (experimental)", app)   # the review line
-        self.assertIn("if (a.armed && !byId.get(a.model)?.armed) delete a.armed;", app)
+        self.assertIn("if (a.armed && (!byId.get(a.model)?.armed || a.standout)) delete a.armed;", app)   # 1.55.0: never a standout
         self.assertIn("delete a.slotModel; delete a.armed;", app)      # Experimental off
 
     def test_text_translated(self):

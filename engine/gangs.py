@@ -99,6 +99,18 @@ THE SAFE SUBSET (1.51.0, 'Clear gang operations already found'; experimental)
   that bug: the watch is kept in the wardrobe, and the hideout watch repair has nothing left to do there.
   1.52.1: also a hideout whose watch garment isn't mapped (Watson Bay Safehouse) when both characters own every
   game-written watch of its brand (hideoutwatches.py UNMAPPED HIDEOUTS; watch116Basis 'brand', else 'known').
+  1.55.0, KEY MARKED (watch116Basis 'key'): also a hideout whose one item left is its luxury watch while that watch's
+  collectible key is already marked found (collectibles2 HIDEOUT WATCHES: in 115 game-written saves the key is found
+  exactly when the hideout's watch slot is taken, and a key marked first stops the pickup registering). The clear takes
+  the slot as for the others, which puts the pair back the way the game writes it; the watch garment isn't added (the
+  player may have removed it following the watch repair). lulu1125088's Southside Trap House (#116, 7 Dec 2026) is
+  this case: after she removed the watches the repair listed, neither the garment nor the brand rule could offer it.
+  ROBBED AND RECOVERING (1.55.0, the same save): her Southside Trap House record holds Status 0x23e, the hit bit 0x80
+  gone while successfulhits is 1, with RobbedTimestamp and RecoveryTimestamp set. Five game-written records in five other
+  saves (an import garage, a recording studio, the gas station meth front twice, the sneaker front) hold the same:
+  robbed, not cleared, an item left, recovery set, the bit dropped. So that pairing is in step (hit_in_step) instead of
+  out_of_step, which had kept the hideout out of the clear (1.54.0 too). 0x200 is in no other record of the 87 saves
+  checked (1,670 records) and on no cleared one, so the clear drops it with 0x400 and writes the settled 0x8be.
   Not tested: what the map icons show afterwards, whether a custom weapon or vehicle a cleared location would have given
   is still given, the Pest Control trophy and the partner filter.
 
@@ -165,6 +177,7 @@ K_TASKS, K_TASK_RESOLVED, K_TASK_PROGRESS, K_TIP = fl.key('Tasks'), fl.key('IsRe
 K_KNOWN = fl.key('IsKnown')
 K_DISCOVERED, K_CATS, K_NAME, K_BITS = fl.key('Discovered'), '$0x713b0597', fl.key('Name'), fl.key('Discovered')
 K_FLAGSTATE, K_STATEFLAGS = fl.key('FlagState'), fl.key('StateFlags')
+K_ROBBED, K_RECOVERY = fl.key('RobbedTimestamp'), fl.key('RecoveryTimestamp')
 
 ST_TIP, ST_DISCOVERED, ST_HIT, ST_CLEARED = 0x04, 0x10, 0x80, 0x800
 FS_CLEARED, FS_TIP, FS_DISCOVERED = 0x80, 0x100, 0x200
@@ -328,8 +341,11 @@ def hit_in_step(rec, hits, cleared):
     """Whether an Enterprises record's hit bit (0x80) agrees with the location's successfulhits stat. They are equal in
     every owner save; a location cleared in all three places may still have no successful hit counted (the 100% save's
     PTT Abandoned Community Center: 0x8be, both Tasks resolved, 2 items, map 0x380, successfulhits 0), so only a hit
-    counted without the bit, or the bit on an uncleared location without a hit, is out of step."""
-    return rec['hit'] == bool(hits) or (rec['hit'] and rec['cleared'] and bool(cleared))
+    counted without the bit, or the bit on an uncleared location without a hit, is out of step.
+    1.55.0 (issue #116, ROBBED AND RECOVERING): the game itself drops the bit from an uncleared location it has robbed
+    and set recovering (RobbedTimestamp and RecoveryTimestamp both set), keeping successfulhits; that is in step too."""
+    return (rec['hit'] == bool(hits) or (rec['hit'] and rec['cleared'] and bool(cleared))
+            or (bool(hits) and not rec['hit'] and not rec['cleared'] and not cleared and bool(rec.get('recovering'))))
 
 
 CLEAR_TESTED = ('NexusRisen, PS5, Dec 2026 (pull request #128): the save loads, the three places stay in step, and a '
@@ -337,6 +353,7 @@ CLEAR_TESTED = ('NexusRisen, PS5, Dec 2026 (pull request #128): the save loads, 
 TS_DISCOVERED, TS_CLEARED = 0x10, 0x800
 ST_CLEAR_SET = 0x8ba                    # what every game-written cleared record holds besides its tip bit (0x8ba / 0x8be)
 ST_TRANSIENT = 0x400                    # only in the save right after a change; settled saves never keep it on a clear
+ST_UNSEEN_CLEARED = 0x200               # never on a cleared record (only on #116's robbed and recovering one): dropped
 FS_TRANSIENT = 0xc00                    # the same for the map flags (0x780 -> 0x380)
 K_TASKS_UNLOCKED = fl.key('TasksUnlocked')
 WATCH_LABELS = ('Crowex Watch', 'Blanc & Giroux Watch', 'Novak Watch')
@@ -361,10 +378,28 @@ def _clear_why(counted, cleared, discovered, rec, e, f, sync, slots):
     return None
 
 
+def _watch_keys_found(b):
+    """The hideouts (stats owner names) whose luxury-watch collectible key (collectibles2 HIDEOUT_WATCHES) is marked
+    found, or an empty set when that section can't be read."""
+    import collectibles2 as c2                        # here: collectibles2 imports this module
+    import money
+    try:
+        tabs = c2._tables(fl.Save(b).text(c2.SEC))
+        out = set()
+        for owner, w in c2.HIDEOUT_WATCHES:
+            ps = tabs['U']['pos'].get(c2.WATCHES[w] & fl.M32)
+            if ps and c2._entry(tabs, 'U', ps[0])[1] in (c2.DONE, c2.RETURNED):
+                out.add(owner)
+        return out
+    except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, TypeError):
+        return set()
+
+
 def _watch116(b, locations):
     """Locations held back only by a luxury watch seen and not taken whose garment the character already owns (issue
-    #116, hideoutwatches.py; 1.52.1 also an unmapped one whose brand both characters own: UNMAPPED HIDEOUTS): offered,
-    and the clear takes the watch the way the pickup records it. {owner: ([slot], basis)}."""
+    #116, hideoutwatches.py; 1.52.1 also an unmapped one whose brand both characters own: UNMAPPED HIDEOUTS; 1.55.0 also
+    one whose watch is already marked found as a collectible: KEY MARKED): offered, and the clear takes the watch the
+    way the pickup records it. {owner: ([slot], basis 'known' | 'brand' | 'key')}."""
     stuck = [x for x in locations if x['clearWhy'] == 'items_left'
              and all(sl['taken'] or sl['item'] in WATCH_LABELS for sl in x['items'] if sl['item'])]
     if not stuck:
@@ -373,20 +408,28 @@ def _watch116(b, locations):
     try:
         owned, _ = hw._owned(b)
     except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError):
-        return {}
+        owned = None
+    keys = _watch_keys_found(b)
     out = {}
     for x in stuck:
         left = [sl for sl in x['items'] if sl['item'] and not sl['taken']]
-        if x['owner'] in hw.LOCATION_GARMENT:
+        slots = [sl['slot'] for sl in left]
+        if not left:
+            continue
+        if owned is not None and x['owner'] in hw.LOCATION_GARMENT:
             who, name = hw.LOCATION_GARMENT[x['owner']]
             if hw.J(name) in owned.get(who, ()):
-                out[x['owner']] = ([sl['slot'] for sl in left], 'known')
-            continue
+                out[x['owner']] = (slots, 'known')
+                continue
         # 1.52.1 (hideoutwatches.py UNMAPPED HIDEOUTS): a hideout whose watch garment isn't known, Watson Bay
         # Safehouse, when both characters own every game-written watch of its brand
         brands = {hw.BRANDS.get(sl['item']) for sl in left}
-        if left and None not in brands and all(hw.brand_owned(owned, br) for br in brands):
-            out[x['owner']] = ([sl['slot'] for sl in left], 'brand')
+        if owned is not None and x['owner'] not in hw.LOCATION_GARMENT and None not in brands \
+                and all(hw.brand_owned(owned, br) for br in brands):
+            out[x['owner']] = (slots, 'brand')
+        # 1.55.0 (KEY MARKED): its one watch already marked found as a collectible, which the pickup never registers on
+        elif len(left) == 1 and x['owner'] in keys:
+            out[x['owner']] = (slots, 'key')
     return out
 
 
@@ -435,6 +478,7 @@ def read(b):
             tasks = e.get(K_TASKS) or []
             rec = {'status': status, 'discovered': bool(status & ST_DISCOVERED), 'hit': bool(status & ST_HIT),
                    'cleared': bool(status & ST_CLEARED), 'tip': bool(status & ST_TIP),
+                   'recovering': bool(e.get(K_ROBBED)) and bool(e.get(K_RECOVERY)),
                    'tasks': {'resolved': sum(1 for t in tasks if t[K_TASK_RESOLVED]), 'of': len(tasks)}}
         sync = (rec is None and not (discovered or cleared or hits)) or (
             rec is not None and rec['discovered'] == bool(discovered) and rec['cleared'] == bool(cleared)
@@ -559,7 +603,7 @@ def _clear_found(b, want):
         o = rec[K_ID] & fl.M32
         if o not in todo:
             continue
-        new_st = (rec[K_STATUS] & ~ST_TRANSIENT) | ST_CLEAR_SET
+        new_st = (rec[K_STATUS] & ~(ST_TRANSIENT | ST_UNSEEN_CLEARED)) | ST_CLEAR_SET
         if new_st != rec[K_STATUS]:
             edits.append((*fl.member(et, x, K_STATUS), b'%d' % new_st))
             rec[K_STATUS] = new_st

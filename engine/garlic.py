@@ -64,6 +64,31 @@ class GarlicError(Exception):
     pass
 
 
+class ClockRefused(GarlicError):
+    """One of Save Garage's own services (relayworker: the backup key service or the backup service for the save crypto)
+    refused a request because its time was too far from the service's own clock: this computer's date and time are wrong
+    (HTTP 401 from the relay). Its text is fixed words and how far off the clock is. It is noted as it is raised
+    (note_clock), so a job that then fails some other way, GarlicSaves' error or a timeout, can still name the clock,
+    the cause the player can fix (clock_refused_since; engine/app.py)."""
+
+
+_CLOCK = {'at': None, 'error': None}
+_CLOCK_LOCK = threading.Lock()
+
+
+def note_clock(error):
+    """Remember a ClockRefused just raised, with when (time.monotonic(): the clock that is wrong doesn't move it)."""
+    with _CLOCK_LOCK:
+        _CLOCK['at'], _CLOCK['error'] = time.monotonic(), error
+    return error
+
+
+def clock_refused_since(t0):
+    """The latest ClockRefused noted at or after t0 (a time.monotonic() value), or None."""
+    with _CLOCK_LOCK:
+        return _CLOCK['error'] if _CLOCK['at'] is not None and _CLOCK['at'] >= t0 else None
+
+
 class NotSignedIn(GarlicError):
     """No worker key: Save Garage isn't signed in to GarlicSaves (and no development key is set)."""
 
@@ -874,6 +899,19 @@ class Garlic:
     # (failed, or its request got no answer: then RETRY_AFTER seconds later), and never once HEDGE_LAST seconds have gone,
     # when its keys couldn't come in time. Before 1.37.2 a second request went out at 7 s and a third at 14 s, queued or not.
     HEDGES, HEDGE_AFTER, HEDGE_LAST, RETRY_AFTER = 2, 7, 20, 3
+    # A request or a status check that GarlicSaves doesn't answer at all (the connection opens and nothing comes back)
+    # is another matter. It used to be waited on for 30 s, which is as long as the PS5 waits for its keys, so one silent
+    # request lost the whole try: "could not reach GarlicSaves (no keys after 30 s, 1 request)" and NW-102254-4 on the
+    # PS5, while the next request would have had keys in a second (PR #173). Now a request with no answer after ANSWER
+    # seconds is sent again RESEND_AFTER seconds later, and up to SILENT such silent requests don't count towards HEDGES.
+    # A silent request stays open, though: it may have made a job all the same (a slow link, a slow GarlicSaves), and if
+    # its answer comes late that job is checked like any other, not left in the queue for nobody. Once GarlicSaves has
+    # answered any request of the derivation, every request counts again (an open one may be in its queue), so silent
+    # requests are only replaced while nothing at all comes back. No request is sent again with less than ANSWER seconds
+    # left, when its keys couldn't come in time. At most HEDGES + SILENT requests in all. An HTTP error (5xx) is an
+    # answer: it counts and waits RETRY_AFTER, as before. A status check is given up after ANSWER seconds and asked again
+    # at the next POLL: its job goes on at GarlicSaves.
+    ANSWER, RESEND_AFTER, SILENT = 5, 0.5, 2
     POLL = 1.0                  # seconds between two status checks of one request (GarlicTransfer checks every second)
     TICK = 0.25                 # seconds between two looks at how the requests are doing
     DERIVE_LIMIT = 42           # seconds a derivation goes on at most, while its asker still waits (the pairing can)
@@ -881,13 +919,15 @@ class Garlic:
 
     def derive(self, client_hex, server_hex, timeout=None, on_request=None, on_status=None, wanted=None):
         """The transfer keys for one connection: a ppr_derive job on GarlicSaves, and at most one more when the first is
-        slow on its worker or ends without keys (see HEDGES above). Gives up after `timeout` seconds in all (DERIVE_LIMIT),
+        slow on its worker or ends without keys (see HEDGES above). While GarlicSaves answers none of them, a request with
+        no answer after ANSWER seconds is sent again, up to SILENT times, without counting as one of those two, and stays
+        open: a late answer's job is checked too (see ANSWER above). Gives up after `timeout` seconds in all (DERIVE_LIMIT),
         or as soon as wanted() says nobody waits for the keys any more (the transfer code stopped waiting): then no
         request goes on asking. A status check that gets no answer doesn't end its request: the job goes on at GarlicSaves,
         so it is asked about again. Once a request is refused no other goes out, and while a rate limit is known
         (limited()) none does; the refusal is raised once no other request is waited on.
         on_request() is called as each request goes out. on_status(n, status, retry_after) is told what became of
-        request n (0, 1): each job status seen ('queued', 'running', 'done', 'failed'), 'network' when a request or a
+        request n (0, 1, ...): each job status seen ('queued', 'running', 'done', 'failed'), 'network' when a request or a
         check got no usable answer, or the refusal's reason ('rate_limited' with the seconds GarlicSaves asked to wait or
         None, 'key_disabled', 'bad_request'). Without a worker key it raises NotSignedIn and sends nothing."""
         if not self.key:
@@ -915,13 +955,30 @@ class Garlic:
                 on_status(n, status, retry_after)
 
         def check(args):
-            # a check doesn't outlast the derivation by much: curl's limit is the time left plus a little (at most 20 s)
-            return self._json(args, timeout=min(30, max(11, deadline - time.monotonic() + 10)))
+            # a check doesn't outlast the derivation: curl's limit is the time left, at most ANSWER seconds (at least 1):
+            # a check that gets no answer is asked again at the next POLL
+            return self._json(args, timeout=min(self.ANSWER + 10, max(11, deadline - time.monotonic() + 10)))
 
         def one(n):
             try:
-                j = self._json(['-X', 'POST', self.server + '/api/v1/jobs', '-F', 'operation=ppr_derive',
-                                '-F', 'client_value=' + client_hex, '-F', 'server_value=' + server_hex], timeout=40)
+                answered = False
+                try:
+                    # waited on until the derivation ends (curl's limit is the time left plus a little, at most 30 s):
+                    # after ANSWER seconds another may go out in its place, but a late answer's job is still used
+                    j = self._json(['-X', 'POST', self.server + '/api/v1/jobs', '-F', 'operation=ppr_derive',
+                                    '-F', 'client_value=' + client_hex, '-F', 'server_value=' + server_hex],
+                                   timeout=min(40, max(11, deadline - time.monotonic() + 10)))
+                    answered = True
+                except NetworkError:            # no answer at all
+                    raise
+                except Exception:               # an HTTP error or a refusal is an answer
+                    answered = True
+                    raise
+                finally:
+                    with lock:
+                        reqs[n]['answered'] = answered
+                if stop.is_set():               # answered after the derivation ended: nobody waits for this job
+                    return
                 jid = j['job_id']
                 tell(n, j.get('status') if j.get('status') in self.STATUSES else 'queued')
                 while not stop.wait(self.POLL):
@@ -964,19 +1021,34 @@ class Garlic:
             with lock:
                 n = len(reqs)
                 now = time.monotonic()
-                reqs.append({'sent': now, 'status': None, 'since': now, 'running': None, 'over': None})
+                reqs.append({'sent': now, 'status': None, 'since': now, 'running': None, 'over': None, 'answered': None})
             if on_request:
                 on_request()
             threading.Thread(target=one, args=(n,), daemon=True).start()
 
+        def silent_since(r):
+            """Since when request r has been silent (see ANSWER above): no answer after ANSWER seconds, or it ended without
+            one. None when it was answered or may still be in time."""
+            if r['answered']:
+                return None
+            since = r['sent'] + self.ANSWER
+            return min(since, r['over']) if r['over'] else since
+
         def another(now):
             """'now' when a second request should go out now (see HEDGES above), 'later' while one still may, else None."""
             with lock:
-                if (len(reqs) >= self.HEDGES or now - start > self.HEDGE_LAST or 'refused' in result or 'v' in result
-                        or self.limited()):
+                heard = any(r['answered'] for r in reqs)
+                quiet = [] if heard else [s for s in map(silent_since, reqs) if s is not None and s <= now]
+                if (len(reqs) - min(len(quiet), self.SILENT) >= self.HEDGES or now - start > self.HEDGE_LAST
+                        or 'refused' in result or 'v' in result or self.limited()):
                     return None
                 last = reqs[-1]
-                if last['over']:                # ended without keys (failed, or no answer to the request itself)
+                since = silent_since(last) if not heard else None
+                if since is not None and since <= now:  # nothing back from GarlicSaves at all: send it again
+                    if deadline - now < self.ANSWER:
+                        return None             # its keys couldn't come in time
+                    return 'now' if now - since >= self.RESEND_AFTER else 'later'
+                if last['over']:                # ended without keys (failed, or no usable answer to the request itself)
                     return 'now' if now - last['over'] >= self.RETRY_AFTER else 'later'
                 return 'now' if last['running'] is not None and now - last['running'] >= self.HEDGE_AFTER else 'later'
         send()
@@ -1148,10 +1220,17 @@ class OracleRelay:
         if self.paused() or self._degraded():
             try:
                 return self._derive_local(c, d, rec)
-            except Exception:
+            except Exception as e:
+                self._local_failed(e)
                 if not still_waiting(c):
                     raise
         return self._race(c, d, rec)
+
+    def _local_failed(self, error):
+        """The fallback gave no keys. Its failures are left out of the details (their text could quote a server), except
+        a refusal for this computer's clock, which is fixed words and the one the player can fix (ClockRefused)."""
+        if isinstance(error, ClockRefused):
+            self.log('Key service: %s' % error)
 
     def _race(self, c, d, rec):
         """GarlicSaves first; the fallback too, in parallel, as soon as GarlicSaves' first request fails or is refused,
@@ -1207,6 +1286,8 @@ class OracleRelay:
             time.sleep(self.TICK)
         with lock:
             key, by, gerr, lerr = box.get('key'), box.get('by'), box.get('gerr'), box.get('lerr')
+        if lerr is not None:
+            self._local_failed(lerr)
         if key is not None and by == 'garlic':
             return key
         self._mark_busy(start)                  # GarlicSaves was too slow, failed or refused: the next goes local first

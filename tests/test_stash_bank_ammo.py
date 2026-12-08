@@ -334,16 +334,24 @@ class MissingAmmo(unittest.TestCase):
         self.assertIn('sporting', lucia_types)
         self.assertNotIn('sniper', jason_types)
         self.assertIn('pistol', jason_types)
-        for bad in ('thrown_grenade', 'thrown_bomb', 'launched_rpg', 'speargun'):
+        for bad in ('thrown_grenade', 'thrown_bomb', 'molotov', 'thrown_flashbang'):   # they come with their weapons
             self.assertNotIn(bad, lucia_types)
             self.assertNotIn(bad, jason_types)
+        # 1.55.0: the special types, at the most a save holds (ammo.SPECIAL), marked special; Jason carries RPG ammo
+        special = {x['type']: (x['full'], x['special'], x['name']) for x in r['characters'][0]['missing'] if x['special']}
+        self.assertEqual(special, {'launched_grenade': (12, True, 'ammo_launched_grenade'), 'special_flare': (5, True, 'ammo_special_flare'),
+                                   'special_stun': (12, True, 'ammo_special_stun'), 'launched_rpg': (5, True, 'ammo_launched_rpg'),
+                                   'speargun': (10, True, 'ammo_launched_spear')})
+        self.assertNotIn('launched_rpg', jason_types)
+        self.assertIn('speargun', jason_types)
+        self.assertFalse(any(x['special'] for x in r['characters'][0]['missing'] if x['type'] == 'rifle'))
 
     def test_apply_adds_rows_under_character_and_is_idempotent(self):
         out, log = savedit.apply(self.b, {'missingAmmo': {'lucia': [fl.hexid(J('ammo_rifle')), fl.hexid(J('ammo_sporting'))],
                                                           'jason': 'all'}})
         self.assertEqual([(x['what'], x['type'], x['from'], x['to']) for x in log[:2]],
                          [('missing_ammo', 'rifle', 0, 300), ('missing_ammo', 'sporting', 0, 200)])
-        self.assertEqual(len(log), 2 + 9)                          # Lucia +2, Jason +9 (already had sniper)
+        self.assertEqual(len(log), 2 + 9 + 4)                      # Lucia +2, Jason +9 (already had sniper) and 4 special (had RPG ammo)
         # Existing ammo rows stay untouched
         after_ammo = {(a['inv'], a['type']): a['value'] for a in savedit.ammo(synth.sections(out)[M.SEC_INV])}
         self.assertEqual(after_ammo[(0, 'pistol')], 40)
@@ -369,7 +377,7 @@ class MissingAmmo(unittest.TestCase):
                 fn()
             return str(e.exception)
         b = self.b
-        for not_ok in (J('ammo_thrown_grenade'), J('ammo_thrown_bomb'), J('ammo_launched_rpg'), 0x785b097b):
+        for not_ok in (J('ammo_thrown_grenade'), J('ammo_thrown_bomb'), J('ammo_molotov'), J('ammo_thrown_flashbang')):
             self.assertEqual(code(lambda h=not_ok: A.apply(b, {'lucia': [fl.hexid(h)]})), 'not_offered')
         for bad in ({'lucia': 'some'}, {'lucia': ['xyz']}, {'trevor': 'all'}, ['lucia'], {'lucia': [11]}):
             self.assertEqual(code(lambda x=bad: A.apply(b, x)), 'bad_request')
@@ -399,7 +407,7 @@ class MissingAmmo(unittest.TestCase):
         self.assertEqual(skipped, [])
         self.assertEqual(copied['missingAmmo']['lucia'], [fl.hexid(J('ammo_sporting'))])   # rifle dropped: dst carries it
         self.assertNotIn(fl.hexid(J('ammo_pistol')), copied['missingAmmo']['jason'])
-        self.assertEqual(copyedits.count(copied), 1 + 9)
+        self.assertEqual(copyedits.count(copied), 1 + 9 + 5)       # Jason 'all': nine ordinary types and the five special ones
         self.assertEqual(app.patch_edits({'missingAmmo': {'lucia': 'all'}})['missingAmmo'], {'lucia': 'all'})
         with self.assertRaises(ValueError):
             app.patch_edits({'missingAmmo': ['bad']})

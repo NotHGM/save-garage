@@ -299,7 +299,7 @@
     xbox_cloud_changed:'The cloud save changed after you downloaded it. Download it again, redo your edits, then send.',
     xbox_service_busy:'Xbox cloud storage is busy or down right now. Wait a few minutes, then try again.',
     xbox_network:'Save Garage couldn’t reach Xbox cloud storage. Check your internet connection, VPN or firewall, then try again.',
-    xbox_windows_arm:'The Xbox app’s sign-in didn’t start for Save Garage on this Windows on ARM PC. Xbox cloud saves aren’t tested on ARM yet. Update the Xbox app and Gaming Services in the Microsoft Store, restart the PC, then try again. If it still fails, use a PC with an Intel or AMD processor.'
+    xbox_windows_arm:'The Xbox app’s sign-in didn’t start for Save Garage on this Windows on ARM PC. Install the latest Windows updates, update the Xbox app and Gaming Services in the Microsoft Store, restart the PC, then try again. If it still fails, use a PC with an Intel or AMD processor.'
   };
   document.addEventListener('click', e=>{
     if(!active())return;

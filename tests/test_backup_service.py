@@ -64,8 +64,9 @@ class FakeCrypt(http.server.BaseHTTPRequestHandler):
         when, auth = h.get('X-SG-Time', ''), h.get('X-SG-Auth', '')
         type(self).seen.append({'op': op, 'name': name, 'account': account, 'ctype': h.get('Content-Type'), 'size': n})
         msg = relayworker.crypt_message(op, name, account, when, hashlib.sha256(body).hexdigest())
-        if not (when.isdigit() and abs(time.time() - int(when)) <= 90 and
-                hmac.compare_digest(auth, hmac.new(bytes.fromhex(TOKEN), msg, hashlib.sha256).hexdigest())):
+        if not (when.isdigit() and abs(time.time() - int(when)) <= 90):
+            return self.answer(401, b'unauthorized')                             # as the relay: the time first
+        if not hmac.compare_digest(auth, hmac.new(bytes.fromhex(TOKEN), msg, hashlib.sha256).hexdigest()):
             return self.answer(403, b'forbidden')
         if type(self).script:
             return self.answer(*type(self).script.pop(0))
@@ -142,7 +143,39 @@ class RelayCryptoClient(Base):
             self.crypto(token='d' * 64).decrypt(str(self.image), str(self.dir / 'dec'))
         self.assertNotIsInstance(e.exception, garlic.GarlicRefused)              # never "Sign in again" for this
         self.assertNotIsInstance(e.exception, tuple(garlic.FailoverGarlic.RETRYABLE))
-        self.assertIn('refused this build', str(e.exception))
+        self.assertIsInstance(e.exception, relayworker.BackupRefused)
+        self.assertIn('HTTP 403', str(e.exception))
+        self.assertIn("isn't an official release or is too old", str(e.exception))
+
+    def test_a_clock_out_of_the_window_is_named_with_how_far(self):
+        # the relay answers 401 when X-SG-Time is more than TIME_WINDOW seconds from its own clock: this computer's clock
+        slow = SimpleNamespace(time=lambda: time.time() - 7 * 60, sleep=time.sleep, monotonic=time.monotonic)
+        with patch.object(relayworker, 'time', slow):                           # this computer's clock only, not the relay's
+            with self.assertRaises(relayworker.BackupClockError) as e:
+                self.crypto().decrypt(str(self.image), str(self.dir / 'dec'))
+        self.assertNotIsInstance(e.exception, garlic.GarlicRefused)              # never "Sign in again" for this
+        self.assertNotIsInstance(e.exception, tuple(garlic.FailoverGarlic.RETRYABLE))
+        self.assertEqual(e.exception.status, 401)
+        self.assertAlmostEqual(e.exception.skew, 7 * 60, delta=5)               # from the answer's Date header
+        self.assertIn("date and time look wrong", str(e.exception))
+        self.assertIn('(HTTP 401, the clock is about 7 minutes behind)', str(e.exception))
+
+    def test_clock_skew_from_a_date_header(self):
+        now = 1_800_000_000.0                                                    # 2027-01-15 08:00:00 UTC
+        self.assertEqual(relayworker.clock_skew('Fri, 15 Jan 2027 08:10:00 GMT', now), 600)
+        self.assertEqual(relayworker.clock_skew('Fri, 15 Jan 2027 07:57:00 -0000', now), -180)
+        for bad in (None, '', 'yesterday', 'Fri, 99 Foo 2027 08:00:00 GMT'):
+            self.assertIsNone(relayworker.clock_skew(bad, now), bad)
+        d = relayworker.describe_skew
+        self.assertEqual([d(None), d(30), d(-90)], [None, None, None])          # inside the window: not what was refused
+        self.assertEqual(d(91), '2 minutes behind')
+        self.assertEqual(d(-7 * 60), '7 minutes ahead')
+        self.assertEqual(d(5 * 3600 + 600), '5 hours behind')
+        self.assertEqual(d(-400 * 86400), '400 days ahead')
+        e = relayworker.RelayCrypto._error(401, 'unauthorized')                   # no Date: still the clock, without how far
+        self.assertIsInstance(e, relayworker.BackupClockError)
+        self.assertIsNone(e.skew)
+        self.assertTrue(str(e).endswith('refused the request (HTTP 401)'))
 
     def test_busy_waits_for_retry_after_then_goes_on(self):
         FakeCrypt.script = [(503, b'busy', {'Retry-After': '30'}), (429, b'rate_limited', {'Retry-After': '12'})]

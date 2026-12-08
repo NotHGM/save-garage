@@ -205,21 +205,51 @@ TRUNK_KINDS = re.compile(r'masks[a-z]*|wrapbalaclava|wrapneckgaiter|wrapbandana|
 # for display only; a mascot costume's head (b6f2da7a, which a trunk didn't keep) has no name and stays out. 1.54.0: the
 # try-on pieces' masks (tryonpieces.TRUNK: animal, face, gas and dust masks; not the mascot heads, which came off anyway)
 TRUNK_COSTUME = frozenset({0x6fa0a94b, 0x796bab68, 0xcbab7572}) | tryonpieces.TRUNK
+# 1.55.0 (MASK TIP): a garment with no internal name known but a garment family (the catalogue view's families,
+# items.FAMILIES_PAGE: the story looks' own balaclavas, diving masks, tactical mask, gaiter and bandana, drawn from their
+# models) goes by its family's model kind too, except the models of the try-on pieces without the tip (the mascot heads:
+# their family holds b6f2da7a). For the tip only: nothing written to a save reads it
+NO_TRUNK_MODELS = frozenset(p['model'] for p in tryonpieces.PIECES if not p['trunk'])
+
+
+def _kind(g):
+    """(kind, model): a garment's internal name kind (garment_s01_<kind>_...) from the catalogue, the hashed names or
+    the bundled outfit names, else its try-on piece's or garment family's model kind; (None, None) when none is known."""
+    e = items.ITEMS.get(g) or {}
+    name = e.get('n') or (garmentdata.FOUND.get('%08x' % g) or [None])[0] or D.NAMES.get('%08x' % g) or ''
+    m = re.match(r'garment_s01_([a-z]+)_', name)
+    if m:
+        return m.group(1), None
+    p = tryonpieces.BY_ID.get('%08x' % g)
+    if p:
+        return p['model'].split('_')[0], p['model']
+    v = items.FAMILIES_PAGE['vars'].get('%08x' % g)
+    m = re.match(r'^[LJ]:(([a-z]+)_(?:fr1|mr1)_\d{3})', items.FAMILIES_PAGE['keys'][v[0]]) if v else None
+    return (m.group(2), m.group(1)) if m else (None, None)
 
 
 def trunk_piece(g):
     """Whether Saved Outfits takes this garment (int or hex) off and a car trunk keeps it (the tip above): a piece at
     the wardrobe's mask slot, a face piece or air tank by its internal name's kind (catalogue, hashed names, bundled
-    outfit names), or one of TRUNK_COSTUME."""
+    outfit names) or, with no name, its garment family's model kind (1.55.0), or one of TRUNK_COSTUME. A try-on piece
+    goes by its own 'trunk'."""
     g = int(g, 16) if isinstance(g, str) else g
     if g in TRUNK_COSTUME:
         return True
+    if '%08x' % g in tryonpieces.BY_ID:
+        return False                                            # a try-on piece without the tip (TRUNK_COSTUME has the rest)
     e = items.ITEMS.get(g) or {}
     if e.get('s') and int(e['s'], 16) == TRUNK_SLOT:
         return True
-    name = e.get('n') or (garmentdata.FOUND.get('%08x' % g) or [None])[0] or D.NAMES.get('%08x' % g) or ''
-    m = re.match(r'garment_s01_([a-z]+)_', name)
-    return bool(m and TRUNK_KINDS.fullmatch(m.group(1)))
+    kind, model = _kind(g)
+    return bool(kind and TRUNK_KINDS.fullmatch(kind) and model not in NO_TRUNK_MODELS)
+
+
+def mask_piece(g):
+    """Whether this garment (int or hex) is a mask or face cover the car trunk tip is for (MASK TIP, 1.55.0): a
+    trunk_piece that isn't an air tank."""
+    g = int(g, 16) if isinstance(g, str) else g
+    return trunk_piece(g) and _kind(g)[0] != 'backpacktank'
 
 
 def trunk_pieces(kits):
@@ -234,16 +264,27 @@ def trunk_pieces(kits):
 
 
 _TRUNK_IDS = None
+_MASK_IDS = None
 
 
 def trunk_ids():
     """Every known garment (hex, sorted) trunk_piece names: the catalogue's, the hashed names', the bundled outfits'
-    named pieces and TRUNK_COSTUME (for the Outfit editor, which checks the pieces of an outfit as it is being dressed)."""
+    named pieces, the garment families' (1.55.0) and TRUNK_COSTUME (for the Outfit editor, which checks the pieces of an
+    outfit as it is being dressed)."""
     global _TRUNK_IDS
     if _TRUNK_IDS is None:
-        cand = set(items.ITEMS) | {int(x, 16) for x in garmentdata.FOUND} | {int(x, 16) for x in D.NAMES} | TRUNK_COSTUME
+        cand = (set(items.ITEMS) | {int(x, 16) for x in garmentdata.FOUND} | {int(x, 16) for x in D.NAMES} | TRUNK_COSTUME
+                | {int(x, 16) for x in items.FAMILIES_PAGE['vars']})
         _TRUNK_IDS = sorted('%08x' % g for g in cand if trunk_piece(g))
     return _TRUNK_IDS
+
+
+def mask_ids():
+    """The trunk_ids that are masks or face covers (mask_piece): the Outfit editor's prominent trunk tip (MASK TIP)."""
+    global _MASK_IDS
+    if _MASK_IDS is None:
+        _MASK_IDS = [h for h in trunk_ids() if mask_piece(h)]
+    return _MASK_IDS
 
 
 def record_text(slot, kits, label, flag):

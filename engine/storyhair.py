@@ -33,6 +33,11 @@ THE STORY STYLES (STYLES; the game's names for the kits aren't known, the models
   1b4a8b04  Braided high bun     hairtopknot_fr1_008_wavy_l06              not tested yet (its ready outfit: colour afa8b4c2)
   c3705dc9  Default ponytail     her default story ponytail, to switch back not tested yet
   The last four were captured from the menu's ready outfits on 4 Dec 2026 and named from GTA VI Explorer's models.
+  1.55.0 adds 26 more (not tested yet): the Tourist Trap bob wigs 09ceab10 and 44cb5cfa (Chapter 1, looks 20, 113 and
+  130), and the other hair kits her story looks wear that no barber sells (Dutch braids, ponytails, top knots, lobs,
+  buns, her story bob and buzz cut), named from the hair model. JASON_STYLES, BEARDS, BROWS and LASHES are the same kind
+  of story kits for Jason (his prison buzz cut, faux hawk and mullets, his story stubbles and beards) and for Lucia's
+  brows and lashes; barber.py (the Barber) offers them, this module reads them as hair only.
   The model of Chapter 2 waves is GTA VI Explorer's too (its outfit lists link a187dec1 to hairlob_fr1_016_wavy_l07).
   The story colour is b9691420 (dark; the barber's nearest is afa8b4c2 "Brown Dark 001").
 
@@ -116,8 +121,60 @@ STYLES = (('a187dec1', 'Chapter 2 waves', 'hairlob_fr1_016_wavy_l07', True),
           ('a1d959d6', 'Curly low ponytail', 'player_story000_00_hairponytail_fr1_001_wavy_l08', False),
           ('afbc682d', 'Messy curly loose bun', 'hairbun_fr1_006_wavy_l06', False),
           ('1b4a8b04', 'Braided high bun', 'hairtopknot_fr1_008_wavy_l06', False),
-          ('c3705dc9', 'Default ponytail', 'her default story ponytail', False))
+          ('c3705dc9', 'Default ponytail', 'her default story ponytail', False),
+          # 1.55.0 (dev_scratch/findings/wearables.md items 5 and 7): the Tourist Trap bob wigs and the other hair kits
+          # her own story looks wear (clothing_story_outfit_parts.tsv, the web3d manifest's looks), none sold by a barber
+          ('09ceab10', 'Disguise bob wig 1', 'wigsbob_fr1_000_straight_l05 (Tourist Trap)', False),
+          ('44cb5cfa', 'Disguise bob wig 2', 'wigsbob_fr1_001_straight_l05 (Tourist Trap)', False),
+          ('050c999f', 'Story bob', 'player_story000_00_hairbob_fr1_000_straight_l06', False),
+          ('a5b42fb1', 'Straight bob', 'hairbob_fr1_002_straight_l05', False),
+          ('4d8422af', 'Buzz cut', 'player_story000_00_hairbuzzcut_fr1_000_straight_l01', False),
+          ('02b84ee7', 'Wavy story ponytail', 'player_story000_00_hairponytail_fr1_002_wavy_l08', False),
+          ('ffcbd49f', 'Wavy story ponytail, pulled back', 'player_story000_00_hairponytail_fr1_002_wavy_l08 (p)', False),
+          ('c7b76657', 'Default ponytail, loose', 'player_story000_00_hairponytail_fr1_000_wavy_l08', False),
+          ('8833040c', 'Long straight ponytail', 'hairponytail_fr1_033_straight_l08', False),
+          ('9ee358b2', 'Long wavy ponytail', 'hairponytail_fr1_041_wavy_l08', False),
+          ('9bd7726a', 'Wavy top knot', 'hairtopknot_fr1_000_wavy_l08 (Dealer\'s Choice)', False),
+          ('df8014a3', 'Wavy top knot, tight', 'hairtopknot_fr1_000_wavy_l08', False),
+          ('979f39ea', 'Straight top knot', 'hairtopknot_fr1_005_straight_l07', False),
+          ('291da2db', 'Sleek low bun', 'hairbun_fr1_015_straight_l08', False),
+          ('c1795585', 'Sleek bun', 'hairbun_fr1_016_straight_l08 (VCIA Takedown)', False),
+          ('6e3c12fe', 'Wavy half bun', 'hairhalfbun_fr1_004_wavy_l05', False),
+          ('c9a9a5c6', 'Long Dutch braids', 'hairdutchbraid_fr1_000_wavy_l09', False),
+          ('07bac6e5', 'Dutch braid', 'hairdutchbraid_fr1_001_wavy_l08 (Bird in the Hand)', False),
+          ('b28999cf', 'Braided Dutch braids', 'hairdutchbraid_fr1_002_braided_l08', False),
+          ('c1b05a8b', 'Short Dutch braids', 'hairdutchbraid_fr1_003_wavy_l06', False),
+          ('d3f83be7', 'Mid-length Dutch braids', 'hairdutchbraid_fr1_004_wavy_l07', False),
+          ('334ba74a', 'Wavy Dutch braids', 'hairdutchbraid_fr1_005_wavy_l08', False),
+          ('79c71a69', 'Braided cornrows', 'haircornrows_fr1_004_braided_l07 (Cooties)', False),
+          ('1fb2996c', 'Long wavy lob', 'hairlob_fr1_035_wavy_l08', False),
+          ('b8ac9d96', 'Straight lob', 'hairlob_fr1_020_straight_l07', False),
+          ('50c92797', 'Wavy shoulder lob', 'cs_lori_heder_hairlob_fr1_000_wavy_l07', False))
 STYLE_IDS = {int(i, 16) for i, _, _, _ in STYLES}
+# 1.55.0, read and written by barber.py (the Barber part of Wardrobe and gear), kits only as for her story styles above:
+# Jason's story hairstyles and beards, and Lucia's story brows and lashes, from their own story looks
+# (dev_scratch/findings/wearables.md items 6 and 7). (id, name, model, tested on a PS5)
+JASON_STYLES = (('8e45b3e6', 'Prison buzz cut', 'player_story000_01_hairbuzzcut_mr1_000_straight_l01', False),
+                ('f9b3548c', 'Faux hawk', 'player_story000_01_hairfohawk_mr1_001_wavy_l03', False),
+                ('d03f4354', 'Story mullet', 'player_story000_01_hairmullet_mr1_000_wavy_l05', False),
+                ('84bd05a4', 'Wavy mullet', 'hairmullet_mr1_013_wavy_l05', False),
+                ('ee6f675b', 'Short straight bob', 'hairbob_mr1_022_straight_l03', False))
+BEARDS = (('8580b9d6', 'Prologue stubble', 'player_story000_01_beardstubble_mr1_000_straight_l02', False),
+          ('1f9f4954', 'Short stubble', 'beardstubble_mr1_003_straight_l01', False),
+          ('6bfbdc1a', 'Story stubble', 'cs_jason_beardstubble_mr1_000_straight_l02', False),
+          ('aa650a4e', 'Grown-out story stubble', 'cs_jason_beardstubble_mr1_000_straight_l04', False),
+          ('f96ef537', 'Medium stubble', 'beardstubble_mr1_005_straight_l03', False),
+          ('61eede34', 'Heavy stubble', 'beardstubble_mr1_006_straight_l04', False),
+          ('a5d7a767', 'Goatee', 'beardgoatee_mr1_003_straight_l05', False),
+          ('dd236196', 'Full beard', 'beardfull_mr1_008_straight_l05', False))
+BROWS = (('2e50b2e8', 'Her own brows', 'player_story000_00_browsangle_fr1_000_medium', False),
+         ('ed030e9a', 'Angled brows', 'browsangle_fr1_000_medium', False),
+         ('20eaffa6', 'Rounded long brows', 'browsround_fr1_002_long', False))
+LASHES = (('5305781b', 'Her own lashes', 'player_story000_00_lashesnatural_fr1_000', False),
+          ('dc8c5595', 'Natural lashes', 'lashesnatural_fr1_000', False),
+          ('da4d2c04', 'Cat-eye lashes', 'lashescat_fr1_000', False),
+          ('6fc9c623', 'Open lashes', 'lashesopen_fr1_002', False))
+STORY_STYLE_IDS = STYLE_IDS | {int(i, 16) for i, _, _, _ in JASON_STYLES}
 STORY_COLOUR = 0xb9691420
 BARBER_COLOUR = 0xafa8b4c2                                   # "Brown Dark 001", the barber's nearest to the story colour
 COLOUR_NAMES = {STORY_COLOUR: 'Story dark', BARBER_COLOUR: 'Brown Dark 001'}
@@ -146,7 +203,7 @@ def _never_hair(h, slot):
 def is_style(h):
     """Whether a KitName is a hair style: a catalogue hair item at the style slot, one of the story styles, or one of
     the game's hair styles (hairdata.STYLES); never a kit _never_hair rules out."""
-    return (h in STYLE_IDS or h in hairdata.STYLES or _catalogue_slot(h) == STYLE_SLOT) and not _never_hair(h, STYLE_SLOT)
+    return (h in STORY_STYLE_IDS or h in hairdata.STYLES or _catalogue_slot(h) == STYLE_SLOT) and not _never_hair(h, STYLE_SLOT)
 
 
 def is_colour(h):
@@ -160,7 +217,8 @@ def name(h):
     the barber's "Intense Dark Brown", "Long Straight Ponytail"), the story or barber colour's, else hairdata.NAMES
     (the hair model's name, made readable), else None. Display only: nothing that finds or writes a kit reads it."""
     hair = '%08x' % h in hairdata.NAMES or _catalogue_slot(h) is not None or h in COLOUR_NAMES
-    return (next((n for i, n, _, _ in STYLES if int(i, 16) == h), None) or (gamenames.text(h) if hair else None)
+    return (next((n for i, n, _, _ in STYLES + JASON_STYLES + BEARDS + BROWS + LASHES if int(i, 16) == h), None)
+            or (gamenames.text(h) if hair else None)
             or COLOUR_NAMES.get(h) or hairdata.NAMES.get('%08x' % h))
 
 

@@ -171,6 +171,45 @@ class StatusAndAllow(unittest.TestCase):
         cmd = W.elevate_command(Path("C:/Users/O'Neil/SaveGarage/firewall_rules.txt"))
         self.assertIn("O''Neil", cmd)
 
+    def test_allow_writes_single_crlf_without_double_cr(self):
+        written = {}
+
+        def capture(cmd, **kw):
+            script = cmd[-1]
+            if 'Start-Process' in script and "'netsh.exe'" in script:
+                path = re.search(r"'-f', '\"(.+?)\"'", script)[1]
+                written['bytes'] = Path(path).read_bytes()
+                return subprocess.CompletedProcess(cmd, 0, '', '')
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(raw()), '')
+
+        W.allow(self.data, PROG, run=capture, public=True, private=True)
+        data = written.get('bytes', b'')
+        self.assertIn(b'localport=1004-1005\r\n', data)
+        self.assertIn(b'localport=1006\r\n', data)
+        self.assertNotIn(b'\r\r\n', data)
+
+    def test_allow_writes_single_crlf_under_windows_text_mode(self):
+        # Linux writes text as given, so the test above passes there with or without newline=''. This one makes
+        # Path.write_text do what Windows does when newline is not given ("\n" written as "\r\n"), so the double CR shows.
+        def windows_write_text(self, data, encoding=None, errors=None, newline=None):
+            with open(self, 'w', encoding=encoding, errors=errors, newline='\r\n' if newline is None else newline) as f:
+                return f.write(data)
+
+        written = {}
+
+        def capture(cmd, **kw):
+            script = cmd[-1]
+            if 'Start-Process' in script and "'netsh.exe'" in script:
+                written['bytes'] = Path(re.search(r"'-f', '\"(.+?)\"'", script)[1]).read_bytes()
+                return subprocess.CompletedProcess(cmd, 0, '', '')
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(raw()), '')
+
+        with patch.object(Path, 'write_text', windows_write_text):
+            W.allow(self.data, PROG, run=capture, public=True, private=True)
+        data = written['bytes']
+        self.assertEqual(data.count(b'\r\n'), 4)
+        self.assertNotIn(b'\r\r\n', data)
+
 
 class Api(unittest.TestCase):
     def call(self, method, path, body=None):

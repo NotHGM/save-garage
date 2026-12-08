@@ -269,3 +269,59 @@ class LongRateLimit(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ClockFirst(unittest.TestCase):
+    """1.55.0: once one of Save Garage's relays refused a request of the job for this computer's clock (HTTP 401, either
+    the backup key service or the backup service for the save crypto), the job ends with backup_clock whatever failed
+    after it, with the refusal's words (and how far off the clock is) as its detail. A Cancel, an ending about the
+    player's own steps or the save, and a clock refusal from before the job stay as they are."""
+    def clock(self, what='key request'):
+        import relayworker
+        return relayworker.clock_error('Mon, 01 Jan 2024 00:00:00 GMT', what)     # long ago: the clock is days ahead
+
+    def test_garlicsaves_failing_too_ends_with_the_clock(self):
+        def fn():
+            self.clock()
+            raise garlic.Unavailable(503)
+        with patch.dict(app.JOB), patch.object(app, 'kill_proc'):
+            job = run_job(fn, 'download')
+            error, log = job['error'], [l['m'] for l in job['log']]
+        self.assertEqual(error['code'], 'backup_clock')
+        self.assertRegex(error['detail'], r"^backup service: this computer's date and time look wrong, so it refused the key "
+                                          r"request \(HTTP 401, the clock is about \d+ days ahead\); then garlic_unavailable$")
+        self.assertTrue(any(l.startswith('Ended with garlic_unavailable') for l in log), log)
+
+    def test_any_ending_a_service_caused_and_an_internal_error(self):
+        for raise_ in (lambda: (_ for _ in ()).throw(app.Fail('key_timeout', 'timed out')),
+                       lambda: (_ for _ in ()).throw(app.Fail('download_failed', 'EOFError')),
+                       lambda: (_ for _ in ()).throw(ValueError('boom'))):
+            def fn():
+                self.clock('request')
+                raise_()
+            with patch.dict(app.JOB), patch.object(app, 'kill_proc'):
+                job = run_job(fn, 'download')
+                self.assertEqual(job['error']['code'], 'backup_clock')
+                self.assertIn('(HTTP 401', job['error']['detail'])
+
+    def test_what_stays_as_it_is(self):
+        def cancelled():
+            self.clock()
+            raise garlic.Cancelled()
+
+        def no_save():
+            self.clock()
+            raise app.Fail('no_gta_save')
+
+        def refused():
+            self.clock()
+            raise app.Fail('save_bad_value', 'x')
+        self.clock()                                    # before the job: not this job's
+        time.sleep(0.01)
+        for fn, code in ((cancelled, 'cancelled'), (no_save, 'no_gta_save'), (refused, 'save_bad_value'),
+                         (lambda: (_ for _ in ()).throw(garlic.Unavailable(503)), 'garlic_unavailable')):
+            if code == 'garlic_unavailable':
+                time.sleep(0.01)
+            with patch.dict(app.JOB), patch.object(app, 'kill_proc'):
+                job = run_job(fn, 'download')
+                self.assertEqual(job['error']['code'], code)

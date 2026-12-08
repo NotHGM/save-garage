@@ -397,6 +397,7 @@ EXPERIMENTAL_RECIPES = {
         (0xeef59e8f, 0x8d3765fe),
     )),
 }
+
 ALL_RECIPES = {**RECIPES, **EXPERIMENTAL_RECIPES}
 # Experimental per-character lists: the game-written EXPERIMENTAL_RECIPES plus verified recipes whose EVIDENCE line only
 # covers the other character (civilian pistol for Lucia; grenade and sticky bomb for Jason).
@@ -404,3 +405,19 @@ EXPERIMENTAL = {
     'lucia': tuple(sorted(set(EXPERIMENTAL_RECIPES) | (set(JASON) - set(LUCIA)))),
     'jason': tuple(sorted(set(EXPERIMENTAL_RECIPES) | (set(LUCIA) - set(JASON)))),
 }
+
+# 1.55.0, added by hand (put back after a regeneration): the Molotov and the Flash Grenade, thrown weapons written as the
+# game-written saves hold them (dev_scratch/findings/vehicles-weapons.md item 2). In 20261206-175125 Lucia holds both and
+# Jason the Molotov, each the way the game writes the frag grenade: a weapons-list row at slotid_unowned_weapons_0, carried
+# (Locations the character's InventoryId, SourceLocations 0), no kit, left out of OwnedWeaponsHistory, and an ammo row
+# under the character: ammo_molotov (5633f9d5) 5 and 4, ammo_thrown_flashbang (9aaa64ac) 3. The amounts are the most a
+# game-written row holds (other saves hold 5 Flash Grenades; how many the shop sells isn't known). Two columns differ from
+# the grenade's: THROWN_COLUMNS gives $0x4b22373a and $0x73d707b5 as every game-written row of them holds them (6 Molotov
+# and 4 Flash Grenade rows; most other saves agree, a few hold 0 and 0, the grenade's values). Thrown weapons go
+# to the weapon wheel (the grenade and sticky bomb, PS5-tested in 1.53.0). Not tested on a PS5.
+THROWN_155 = {'weaponspec_thrown_flashbang_default': ('ammo_thrown_flashbang', 3), 'weaponspec_thrown_molotov_default': ('ammo_molotov', 5)}
+THROWN.update(THROWN_155)
+THROWN_COLUMNS = {'weaponspec_thrown_flashbang_default': (0xf7841918, 0), 'weaponspec_thrown_molotov_default': (0x2fee5748, 255)}
+# offered to both characters with the experimental guns; no kit, as RECIPES has the grenade and sticky bomb
+ALL_RECIPES.update({sp: (None, None, ()) for sp in THROWN_155})
+EXPERIMENTAL = {who: tuple(sorted(set(specs) | set(THROWN_155))) for who, specs in EXPERIMENTAL.items()}

@@ -244,6 +244,112 @@ or for pieces outside them, the one it was tested with. The gloves `d63d6549` ar
   firefighter, a pilot, a doctor and a demon for Jason; a bunny onesie, a party animal, a onesie with fun shades, a
   masquerade bunny, a little devil, a maid, a firefighter and a doctor for Lucia.
 
+## Bags (after 1.54.0, experimental)
+
+Asked: can Jason and Lucia have and wear backpacks? Read from the game's files (Xbox 1.0.2.1: ped parts and wardrobe
+resources, the item database `catalog_sp`, the garment tables), GTA VI Explorer's item table and the 39 distinct
+game-written and edited saves on the development machine (the `saves` folder and the backups' decrypted originals).
+
+- **Backpacks: no.** Both bodies have backpack models (`backpackcasual_fr1_002` and `_mr1_001`, `backpackhiking_mr1_000`,
+  `backpacksports_mr1_000`, `backpackdrawstring_mr1_000`, `backpacksling_fr1_000` and `_001`), and Lucia a duffle
+  (`bagduffle_fr1_000`, `strapduffle_fr1_000`) and a military bag (`bagclipmilitary_fr1_000`). None has an item id: no kit
+  in the item database, in Jason's or Lucia's wardrobe resources, in any character's outfit in the ped data or in GTA VI
+  Explorer's item table, and none is in a save. An outfit record names items (kits), so nothing can put one on.
+- **The bags the player carries are props, not clothes.** The item database's containers Backpack `2ee67ffc`
+  (`prop_am_con_bag_player_rucksack_01a`), Tote Bag `40ef866b` (`prop_am_con_bag_player_tote_01a`), Bag `65bbf8fb`,
+  Stash Bag `8c703474` and Explosives Bag `07152eae` are inventory containers (type `a9bb2df5`), with carry and car-storage
+  animations (`gameplay@interaction_prop@veh_storage@...@med_rucksack`). Only the Stash Bag is in a save, as car trunk
+  cargo (6 saves). The `bagstrap*` models (`bagstrapbackpack`, `bagstraptote`, `bagstrapcanvas`, `bagstrapduffel`, seven
+  fits each, `ws00` to `ws06`) are the straps drawn on the body with such a bag; Jason's `bb535be5` and Lucia's
+  `7bfefc6d` are in their wardrobe resources, but they are straps without a bag and no save holds them: not offered.
+- **The parachute:** the clothing item Parachute Bag `916416e4` (and `4e50a4a8`, in no save) sits in Lucia's (18 saves) and
+  Jason's (14 saves) wardrobe at `slotid_wardrobe_bag_02` (`a1577178`, joaat-checked; the only item ever seen there) and in
+  the safehouse locker (`slotid_locker_parachute` `24e16d9b`, 3 of them), never marked worn and never in an outfit record.
+  The Parachute tool `02874ce7` (`tool_parachute_backpack`, prop `prop_am_player_parachute_ram_bag_01a`) is at
+  `slotid_tool`. No parachute model exists for either body, and the item database gives the Parachute Bag no character
+  (`gamewardrobeitems.NOT_OFFERED`): not offered.
+- **The air tank: yes, the game's own.** `backpacktank_mr1_000` / `_fr1_000`, kit slot 14 (the slot the game's character
+  customiser names "Bag", with holsters and the arm sling), layer `5beeade8`. Jason's `d28a15ab`
+  (`garment_s01_backpacktank_mr1_000_001`) and Lucia's `1f0413a1` (`_fr1_000_001`) are in **every** save checked (39 of 39),
+  in two of the game's own outfit slots, `1d58649e` (with the diving light) and `687cb981`, unnamed: the dive kit the game
+  keeps for each. Players' named saved outfits "Diver" hold them too (Jason label `214a3550`, Lucia `819df5f2`; the mega
+  save), and the game's looks wear them in Island Dreams, Maritime Disputes and Lucia's wetsuit looks. On a PS5 Lucia's
+  bundled Diver kept the tank only when worn from a car trunk (3 Dec 2026). So the Outfit editor already accepts them for
+  their own character (the game writes them into this character's records); outside a whole Diver outfit they are
+  `unowned_garment` until the outfit allows such pieces. The 3D picker lists them under Other > Bags (3D models and
+  pictures are in the hosted assets).
+- **Waist bags: other characters'.** `beltattachmentfannypack` (kit slot 13, at the belt): Jason's models 000 (worn by
+  Donnie and Zach) and 002 (Donnie), Lucia's 001, 002 and 004 (passers-by). The Yellow waist bag `bb95c020` of the
+  game's Costume Party and Colossus outfits is a separate costume piece already in the bundled outfits.
+- **Offered:** 58 pieces to try on (`engine/tryonpieces.py` BAGS: 22 for Jason, 36 for Lucia): every colour of the
+  waist bag models (one kit per colour word where the item table gives no RGB), the tank in black and green (Jason) and
+  black, green and silver (Lucia), and Jason's second tank model `0d04898d` (`garment_backpacktank_mr1_001_002_001`, a
+  scuba rig with a harness). All are kits the game made for other characters ('c' kits, none in Jason's or Lucia's
+  wardrobe), none is in the game's item database, garment drops or `equip.HIDES`, and the game's ped variations wear
+  every one in BASE (some also in another state: the tanks in `9a45f7f1`, which only two story looks use, some of
+  Lucia's small waist bags in `ddabd50b`). They follow the costume pieces' rules: written only with the outfit's "Allow
+  pieces the game hasn't given", refused on the other character, the game may drop them. The tanks get the car trunk
+  tip. **Not tested on a PS5.**
+- **For looks only.** No garment is an inventory item, and none of these is in the item database, so a bag worn in an
+  outfit holds nothing and adds no capacity; the game's carrying is the container props above. The page says so on
+  every bag in the Outfit editor.
+- **3D:** every bag has a model and a picture since the 1.55.0 follow-ups (fixes-155): exported with the 1.54 gaps
+  tool, which reads `tryonpieces.py` (`SG_ENGINE=<this engine> python3 garm.py plan`, `run`, then `publish.sh` and
+  `tools/thumbs3d/render.mjs --ids`, which draws a colourway of a shared model in its colour).
+- **The gloves under "bags":** the catalogue's category `bags` ("Bags and gloves") holds only gloves, every item at
+  `slotid_wardrobe_gloves` (`f5da1b9e`); the catalogue has no bag (the game's one wardrobe bag, the Parachute Bag, has no
+  character in the item database), and the garment notes file belts and the tank there too. That is by design, but its search word was "bag", so a search for a bag listed the gloves; the page now
+  searches it as "glove" and "Gloves".
+
+## Masks (1.55.0, experimental)
+
+The owner's PS5 (7 Dec 2026): masks stay on when the outfit is worn from the car trunk (Add to trunk in the wardrobe, up
+to five outfits a character). Wardrobe > Saved Outfits takes them off (1.53.0 above). That is the most asked question
+about outfits, so the Outfit editor now says it wherever an outfit holds a mask: "Masks stay on when you wear the outfit
+from your car trunk: add the outfit to the trunk and change there."
+
+- **Where the tip shows:** above the pieces of an outfit (and of What Lucia/Jason has on) that holds a mask, in the
+  outfit's Save box, in the bar at the bottom of the page while an edited outfit holds one, in the message when a mask
+  is put on, and in the note of every mask offered to try on. An outfit with an air tank and no mask keeps the 1.53.0
+  tip. `outfits.mask_piece` is `trunk_piece` without the air tanks; `outfits.mask_ids()` goes to the page as the
+  editor's `maskPieces`.
+- **The story looks' own masks now count:** the balaclavas `0876bfe0` and `c0de3d00`, the diving masks `5e75d4f2` and
+  `a0bc0744`, Jason's tactical mask `53e6dc59`, face bandana `5d30586a` and neck gaiter `d50ad07c` have no known internal
+  name, so 1.53.0's `trunk_piece` missed them. It now goes by their garment family's model kind too (`wrapbalaclava`,
+  `masksdiving`, ...), except the models of the mascot heads (`b6f2da7a` and its try-on colours), which came off even
+  from a trunk.
+- **The 27 masks the PS5 dropped:** the Leonida garment test (2 Dec 2026) gave the owner's PS5 garments found by joaat
+  (`garment_s01_<model>_<colour>`); it dropped 934 of them after a load (`engine/garmentdrops.py`), 27 of them masks:
+  Lucia's `masksnovelty_fr1_046` (3 colours), `fr1_047` (3, the Creepy Woman Mask's model), `fr1_048` (3) and
+  `maskstactical_fr1_000` colour 4, `fr1_002`, `fr1_003`, `fr1_004` colour 3; Jason's `masksnovelty_mr1_012` (1),
+  `mr1_046` (3), `mr1_047` (4), `mr1_048` (3) and `maskstactical_mr1_000` colour 4, `mr1_002` (2). For
+  `masksnovelty_fr1_046`, `fr1_048`, `mr1_012` and the tactical `002`/`003` models they are the only item ids anywhere.
+  That test held them as owned wardrobe rows and wore them from the wardrobe, where masks come off anyway. They are now
+  try-on pieces (`tryonpieces.py` MASKS, `'dropped': True`, `tryonpieces.DROPPED_OK`): the Outfit editor writes them
+  with the outfit's "Allow pieces the game hasn't given" as `unwritten_garment`, where any other dropped garment stays
+  `garment_dropped`. Lucia's `046` and `048` are her models of Jason's werewolf (`b93f835c`) and rabbit (`04912531`)
+  masks: the same model number, the same kind of mesh (full head, face) and nearly the same vertex count (4,408 and
+  4,429; 1,653 and 1,624). The 3D export showed the other three, now named by what they are: Jason's `012` is a
+  full-head horned demon mask ("Horned demon mask"), the tactical model `002` a gas mask with a goggle visor and two
+  filters ("Gas mask") and `003` a skull-like face mask of hard armour plates ("Armoured skull mask"), for both bodies.
+- **Other characters' masks:** the item table of GTA VI Explorer lists colour kits ('c' kits) of the player-body mask
+  models for other characters only (none in the item database, the catalogue, the drops or `equip.HIDES`): 96 kept,
+  one per model and colour (the table's colour word; its preset colour where it agrees with the word), a kit a story
+  character wears first. Ski masks (`wrapbalaclava` 1 hole, 3 holes and the large model 2; worn by Dre'Quan, Papa
+  Audacity, Burim, Erjon, Jasir, Bledar, Gabriel, Emilio Rayos and Andrea), neck gaiters (Thiago, Raul, Ricky Miller,
+  EJ), diving masks, Jason's hockey masks, spiked hockey mask, half respirators, a full respirator, tactical models 2 and
+  3, and his monster mask `a28d8da0` (`masksnovelty_mr1_050`, the model of Lucia's `1304977e`; joaat-checked
+  `garment_masksnovelty_mr1_050_002_001`, so that model has an item id after all). Left out: colours the catalogue
+  sells already (Surgical Mask light blue, Full and Half Respirator black), face bandanas (about 150 kits; not asked
+  for), helmets, armour and costumes.
+- **Counts:** 123 masks, 79 Jason (14 dropped, 65 other characters') and 44 Lucia (13 and 31). All in BASE, all under
+  Hats & masks > Masks in the picker (with the existing mask pieces; a balaclava or neck gaiter now counts as a mask
+  by its type word too), all refused on the other character. **Not tested in an outfit on a
+  PS5.**
+- **3D:** every mask has a model and a picture since the 1.55.0 follow-ups (fixes-155), exported with the 1.54 gaps
+  tool, which reads `tryonpieces.py` (`SG_ENGINE=<this engine> python3 garm.py plan`, `run`, then `publish.sh` and
+  `tools/thumbs3d/render.mjs --ids`).
+
 ## Still open
 
 - A way to add a piece like the black mask, the gloves or costume boots to the **wardrobe**, so that it can be worn with anything. The row alone isn't enough. Whether there is a list of allowed items anywhere

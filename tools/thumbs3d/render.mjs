@@ -7,8 +7,10 @@
 // Writes <out>/<character>/<item id>.webp and <out>/manifest.json {"format": "save-garage-thumbs/1", "size": 256,
 // "items": {"lucia": [item ids], "jason": [...]}}. Upload <out> as <assets>/thumbs/ beside manifest.json; the page
 // reads <assets>/thumbs/manifest.json and shows a garment's picture when it is listed. Strand hair and body parts are
-// left out (the catalogue doesn't list them). A garment already rendered is kept (delete it to render it again).
-// --hair renders the hairstyles instead (Story hairstyles' cards): each hair kit on its character's head, from the
+// left out (the catalogue doesn't list them). A colourway of a shared model (colours_baked false) is tinted with its
+// preset_rgb, as the page does. A garment already rendered is kept (delete it to render it again).
+// --hair renders the hairstyles instead (Story hairstyles' and the Barber's cards; beards, brows and lashes too since
+// 1.55.0): each hair kit on its character's head, from the
 // front, into <out>/hair/<character>/<item id>.webp and <out>/hair/manifest.json {"format":
 // "save-garage-hair-thumbs/1", "size": 256, "items": {...}}; upload <out>/hair as <assets>/thumbs/hair/.
 import http from 'node:http';
@@ -42,13 +44,15 @@ for (const [k, list] of Object.entries(m.garments_by_item || {})) {
   if ((ONLY && who !== ONLY) || (IDS && !IDS.has(id))) continue;
   if (HAIR) {
     // a hair kit on its character: the biggest file where the export has two (a short stub and the whole style)
-    const g = list.map(i => m.garments[i]).filter(x => x?.file && x.slot === 'hair' && x.character === who).sort((a, b) => (b.bytes || 0) - (a.bytes || 0))[0];
+    // 1.55.0: beards, brows and lashes too, for the Barber's cards
+    const g = list.map(i => m.garments[i]).filter(x => x?.file && ['hair', 'beard', 'brows', 'lashes'].includes(x.slot) && x.character === who).sort((a, b) => (b.bytes || 0) - (a.bytes || 0))[0];
     const c = m.characters?.[who]?.base;
     if (g && c?.file) jobs.push({who, id, file: g.file, base: c.file, layers: c.mesh_layers || {}, layer: g.layer || '', hides: g.hides || []});
     continue;
   }
   const g = list.map(i => m.garments[i]).find(x => x?.file && !x.strand_hair && x.kind !== 'body');
-  if (g) jobs.push({who, id, file: g.file});
+  // a colourway of a shared model (colours_baked false) is drawn in its colour, as the page tints it
+  if (g) jobs.push({who, id, file: g.file, tint: g.colours_baked === false && Array.isArray(g.preset_rgb) ? g.preset_rgb : null});
 }
 const DEST = HAIR ? join(OUT, 'hair') : OUT;
 const profile = `/tmp/sg-thumbs3d-${CDP}`;
@@ -71,7 +75,7 @@ let made = 0, kept = 0, failed = 0;
 for (const j of jobs) {
   const f = join(DEST, j.who, j.id + '.webp');
   if (existsSync(f)) { done[j.who].push(j.id); kept++; continue; }
-  const d = await js(HAIR ? `hairThumb(${JSON.stringify(j)}).catch(e => 'ERR ' + e.message)` : `thumb(${JSON.stringify(j.file)}).catch(e => 'ERR ' + e.message)`);
+  const d = await js(HAIR ? `hairThumb(${JSON.stringify(j)}).catch(e => 'ERR ' + e.message)` : `thumb(${JSON.stringify(j.file)}, ${JSON.stringify(j.tint)}).catch(e => 'ERR ' + e.message)`);
   if (typeof d !== 'string' || !d.startsWith('data:image/webp;base64,')) { failed++; console.error('failed', j.who, j.id, String(d).slice(0, 80)); continue; }
   mkdirSync(dirname(f), {recursive: true});
   writeFileSync(f, Buffer.from(d.split(',')[1], 'base64'));

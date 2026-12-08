@@ -97,6 +97,9 @@ From the details (the PS5's own answer; `pbCode`):
 | `result 0x11` / "Request User is not exist" (dt_backend.py) | ps5_user_unknown: "Your PS5 doesn’t know this pairing’s user" |
 | `hardware mismatch (0x17)` | ps5_hw_mismatch: "Your PS5 turned down this computer" |
 | `download_failed` + `no files` | download_no_files: "The PS5 sent no save files" |
+| `Selected console identity changed` (dt_backend.py: the PS5's console ID or system software differs from the chosen, paired one; 1.55.0) | console_changed: "Your PS5 looks different since pairing", fix Go to Connect |
+| `backup service: ... (HTTP 401` (relayworker.BackupClockError from either relay, the key relay too: the request's time was outside the relay's 90 s window; 1.55.0. Once one happens in a job, the job ends with backup_clock whatever failed after it: engine/app.py clock_first) | backup_clock: "Check your computer’s date and time", plus how far off the clock is when the relay's Date header said |
+| `backup service: ... (HTTP 403` (relayworker.BackupRefused: not a current or previous official release's token; 1.55.0) | backup_refused: "The backup service didn’t take this copy" |
 | `PermissionError` (Linux ports) | permission: "This computer blocked the PS5 connection", with the sysctl command |
 | `upload_failed` / `upload_incomplete` on system software 14.40 or later (GitHub #126) | extra step: a second try right away, a cable |
 | `pair_failed` on Windows | second button: Allow Save Garage through Windows Firewall |

@@ -62,7 +62,7 @@ The whole app state, polled about once a second by the UI.
   "skipped": [{"file": "sdimg_SAVEDATASARC0003", "subtitle": "Mission name", "why": "damaged", "savedAt": "2026-11-23T16:50:01Z" | null}],   // story saves left out: "damaged", "decrypt", "layout" or "empty" (1.53.0)
   "users": [{"id": "1447854d", "name": "Name"}],   // the users of the PS5 the session came from (its transfer data)
   "fileCount": 11,                                    // saves of the downloaded account, all of which go back to the PS5
-  "version": "1.54.0",
+  "version": "1.55.0",
   "canQuit": false,                                   // true in the desktop builds
   "update": {"auto": true, "mode": "install", "why": null, "flavour": "windows", "status": "ready", "current": "1.30.0",
              "latest": "1.30.1", "error": null, "progress": null, "total": null, "checked": 1795651200, "installed": null,
@@ -605,7 +605,8 @@ the Money tab keeps in step (`protected`, their base indexes, found by name as t
 Everything the Completion tab shows, one key per part: `stunts`, `compendium`, `discovery`, `challenges`, `gyms`,
 `activities`, `checklist` (the game's 100% checklist: `lines` with `key`, `label`, `section`, `value`, `of`, `percent`,
 `weight`, `grade`, `module`, `done`, plus `overall`), `tasks`, `gangs`, `robberies`, `fencing`, `activities2`, `hoops`,
-`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes` and, on a PS5 save, `sidemissions`. A part a save can't show yet (an early save lacks some records) is `null`, and
+`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep` and, on a PS5 save,
+`sidemissions`. A part a save can't show yet (an early save lacks some records) is `null`, and
 `errors` says why, so the other parts still work.
 
 Each checklist line also says whether the item data behind it agrees with it, so a line set on its own (by a
@@ -797,6 +798,11 @@ and `errors` says why:
   `revealed`, `visited` and `keptCovered`, the map cells that would stay covered if it were left), `leaveDefault` (the
   region offered to leave for the game: of those that can be left, the one keeping the fewest cells covered) and
   `problem` (a refusal code).
+- `radio` (experimental, engine/radio.py): `stations` (each `id`, `name` or null, `rows`, `locked`, `talk`: VCRR's talk
+  episodes), `rows`, `lockedMusic`, `lockedTalk` and `problem` (a refusal code).
+- `contacts` (experimental, engine/phonecontacts.py): `contacts` (rows in the phone's contact list), `onPhones`,
+  `restore` (contacts the story took off the phones: `id`, `name`, `phones`), `add` (contacts this save has no row for)
+  and `problem`.
 - `teleport` (the Teleport tab, experimental, engine/teleport.py): `character` (`lucia` or `jason`, the character the
   save was made as, the only one whose position the save keeps), `position` (where the spawn script loads the player
   in) and `ped` (PlayerPed's copy), `apart` (metres between the two), `area` (a rough area name), `nearest` (the
@@ -934,12 +940,16 @@ the derivation's line below rather than the closed connection the transfer code 
 same way when one of their key requests is turned down. Once a request is refused no more go out for that derivation,
 and while a rate limit is known (its Retry-After, else 60 s) none does.
 
-A set of transfer keys is one `ppr_derive` job, and at most one more: GarlicSaves gives queued jobs to its workers oldest
-first and can't call one off, so a second request goes out only when the first has been on a worker for 7 s or ended
-without keys (3 s later), never after 20 s, and never while the first is still queued. Its status is checked once a second,
-and asking stops when the transfer code stops waiting (after 30 s), at most 42 s on. When two derivations in a row gave no
-keys in time, the relay asks GarlicSaves nothing for 120 s and holds the PS5's next tries unsent. A decrypt, encrypt or
-re-sign job's status is checked every 1.5 s for its first 30 s, every 3 s until 2 minutes, then every 5 s.
+A set of transfer keys is one `ppr_derive` job, and at most one more: GarlicSaves gives queued jobs to its workers
+oldest first and can't call one off, so a second request goes out only when the first has been on a worker for 7 s or
+ended without keys (3 s later), never after 20 s, and never while the first is still queued. A request with no answer at
+all after 5 s is sent again half a second later, up to twice without counting as one of those two, but only while
+GarlicSaves has answered none of them, and never with less than 5 s left: the unanswered one stays open, so a job it
+made after all is still used (#173). At most four requests go out in all. Its status is checked once a second (a check
+with no answer after 5 s is asked again), and asking stops when the transfer code stops waiting (after 30 s), at most
+42 s on. When two derivations in a row gave no keys in time, the relay asks GarlicSaves nothing for 120 s and holds the
+PS5's next tries unsent. A decrypt, encrypt or re-sign job's status is checked every 1.5 s for its first 30 s, every 3 s
+until 2 minutes, then every 5 s.
 
 Otherwise a timeout gets its code from when it came and from what GarlicSaves' key service did: `power_timeout` while
 the power prompt was up (stage `need_power`), `key_timeout` when a transfer-key derivation didn't give the transfer code
@@ -960,6 +970,15 @@ asked for up to 4 times in a row, 3, 6 and 9 s apart, before it ends; so does a 
 save job has a 20-minute polling budget. A timeout that reaches the application is reported as `garlic_unavailable`.
 The other codes are `not_paired`, `not_signed_in`, `garlic_unreachable`, `console_rejected`, `download_failed`, `no_gta_save` and
 `no_story_slot`.
+
+`backup_clock` (1.55.0): one of Save Garage's relays, the backup key service or the backup service for the save crypto,
+refused a request of the job with an HTTP 401, which means the request's time was more than 90 s from the relay's clock:
+this computer's date and time are wrong. Once that happened, the job ends with `backup_clock` whatever failed after it
+(GarlicSaves' own error, a timeout), except a Cancel and the endings about the player's own steps or the save
+(`CLOCK_KEEPS`, `save_*`). Its `detail` is the refusal, with how far off the clock is when the relay's `Date` header said,
+then the code it would have ended with: `backup service: this computer's date and time look wrong, so it refused the key
+request (HTTP 401, the clock is about 7 minutes behind); then key_timeout`. A 403 from the key relay is still
+`garlic.KeyDisabled`; one from the backup service for the save crypto is a `relayworker.BackupRefused`.
 
 Each story save is decrypted and checked: a copy that isn't a JSAV save (GarlicSaves has sent back damaged copies now and
 then, GitHub issue #11) is asked for again, up to three decrypts in all. With the backup service on (or a worker of the
@@ -1041,11 +1060,19 @@ counts and reasons only: never the worker key, key material, the client or serve
   "relationship": 69,                       // within the story's caps
   "levels": {"lucia": {"muscle": 4, "cardio": 3, "focus": 3}, "jason": {"cardio": 1}},   // counted from 0
   "growth": {"lucia": {"specialabilitymax": 100}, "jason": {"healthmax": 100, "staminamax": 100,
-             "meleestaminamax": 100, "specialabilitymax": 100}}
+             "meleestaminamax": 100, "specialabilitymax": 100}},
+  "radio": {"unlock": "music"},             // or "all": VCRR's talk episodes too (experimental)
+  "contacts": {"restore": ["d3d89735"], "add": ["0f450ed3"]}   // ids from GET /api/world's contacts (experimental)
 }
 ```
 
 Every key may be left out, and every edit is checked against the save before anything is written:
+
+- `radio` turns the locked rows of ScriptRadioFlow's track list to true where they stand (`music`: every station but
+  VCRR; `all`: VCRR's talk episodes too), and nothing else.
+- `contacts` gives a contact the story took off the phones the phones game-written saves show it on (`restore`), or
+  appends a contact row the save lacks with those phones and, when game-written saves give it one, its sorted row in
+  section e576e2f2 (`add`). Refused: `unknown_contact`, `contact_not_offered` (detail: the id).
 
 - `fog` appends each known region the save lacks, the way the game writes one, and never changes, removes or moves
   an entry, and sets the 'Region visited' stat of every named region to true, as in every game-written save that
@@ -1340,6 +1367,20 @@ Kelly, Leonard and Lummox while the save has no record of theirs. The experiment
 and meteorite still at zero as the game writes a pickup, (save time, 5, 1, 0), with `numcollected.collectibles` +1 per
 piece, and with all 112 Ahol pieces found completes `streetartahol`. The pieces are not put in the pockets, and
 `fenced.*` is never written. The log has `discovery_move` / `discovery_add` for each completed map category.
+
+### Heist prep (Completion tab, experimental)
+
+```jsonc
+"completion": {"heistPrep": {"towers": 3}}
+```
+
+`heistPrep` in GET /api/completion reads ScriptHeist: for the bank and airport heists their `state` (`not_started`,
+`started`, `active`, `done`), each board `step` (`required`, `done`; the bank's cell towers with `count` and `of`),
+`finaleReady`, and `towers` (`count`, `canRaise`, `why`). The edit adds cell towers rigged in Hidden Charges (issue
+#123) as the game writes one, a `{0, X}` and a `{heists_bank, X}` unlock, until `towers` are recorded. Only while the
+bank heist is the active one, before its finale, with one or two towers recorded: otherwise `towers_not_now` (detail:
+`not_active`, `heist_done`, `no_towers`, `all_towers`, `out_of_step`). A save with that many towers already is left
+as it is.
 
 ### Robberies (Completion tab)
 
@@ -1710,10 +1751,40 @@ only. Stats (nummods, spendvehiclemods) are left alone. The slots and parts come
 `mod_wrong_slot`, `mod_tracker`, `mod_no_stock`, `mod_slot_locked`, `mod_no_record`, and `stale_item`, `read_only`,
 `record_shared` as for `untrack`. `read()` gives each vehicle `modEdit`, `modWhy` (`not_parked`, `no_record`, `shared`,
 `street_record`, `layout`, `no_slots`) and `mods`: `{"words": [hex], "slots": {"<slot>": {"part", "item", "locked"}}}`,
-and at the top `mods`: `{"experimental", "tested", "note", "slots": [{"slot", "hash", "label"}], "models": {"<model>":
-[{"slot", "hash", "label", "stock", "options", "nullable"}]}, "addModels": [hex]}` for the save's own cars.
-`GET /api/garage/mods?model=<hex>[,<hex>...]` gives the same slot lists for other models (static data, no save). The
-page's 3D editor (the Garage's 3D editor tab) shows them on the car from the Save Garage 3D assets.
+and at the top `mods`: `{"experimental", "tested", "note", "newNote", "slots": [{"slot", "hash", "label", "new"}],
+"models": {"<model>": [{"slot", "hash", "label", "stock", "options", "nullable", "new", "model3d"}]}, "names": {"<part
+hex>": "<the game's name>"}, "groups": {"<rim hex>": "<wheel type>"}, "addModels": [hex]}` for the save's own cars.
+`GET /api/garage/mods?model=<hex>[,<hex>...]` gives the same slot lists (with `names` and `groups`) for other models
+(static data, no save). The page's 3D editor (the Garage's 3D editor tab) shows them on the car from the Save Garage 3D
+assets.
+
+**1.55.0 slots (experimental, not tested on a PS5 yet; `new: true`).** The same `mods` takes the shop's shared rims of
+the model's wheel family (car or bike) in `rims`, and the slots `wheel_rim_size`, `plate_front_rear` (plate design),
+`plate_base` (frame), `plate_position`, the part finishes `respray_ext_bumper_f`, `respray_ext_bumper_r`,
+`respray_ext_bonnet`, `respray_ext_mirrors`, `respray_ext_trim1`, `respray_ext_roof`, `respray_ext_spoiler_body`,
+`respray_ext_bedliner`, `respray_eng_exh_tips`, `respray_int_stitching`, `respray_wheel_brake_caliper`,
+`light_tint_front`, `exhaust_vfx`, `engine` (Engine Upgrade Stage 1 to 4 of the model's engine family, only where the
+family is known), `transmission` (Levels 1 to 3) and `boost` (nitrous or KERS), each on the models whose own data or a
+game-written save has it. Written as above: the word in the record and the shop's item in a row, the shape every
+game-written save holds for these slots. Factory paint, paint finish, Pay'n'Spray paint and window tint are not offered:
+the game writes their row without a word in the record, and where it keeps the colour isn't known (garage.py MODS,
+1.55.0 SLOTS). `model3d: false` marks a slot with no 3D part of its own; `names` are display only.
+
+**Parts from other cars (1.55.0, experimental, not tested on a PS5 yet).** `partSwaps` puts a part of another model
+on a car parked in a garage spot: `[{"key": "<record id>", "set": {"<slot>": "<part hex>"}}]`, in the slots that hold
+a model's own parts (bumpers, splitters, skirts, spoilers, diffuser, hood, intakes, exhaust, grille, bull bars, skid
+plate, snorkel, wings, mirrors, roof parts, aerials, towing, truck bed, rims, livery; not the shop's shared slots). Only
+with `"experimental": true`. It is written as `mods` writes a part (the word in place of the slot's old word, the old
+row out, read back, a no-op when applied again), as a word alone with no shop row: another model's item names that
+model's slot alone, so the part goes in as a configuration's part does. The shop's shared parts (shared rims, liveries,
+aerials) are `mods`' (`mod_unknown_part` here). A slot named in both `mods` and `partSwaps` for one car is refused
+`mod_slot_twice`; `null` (the stock) is a `mods` edit (`bad_request` here). Refused also: `partswap_unsupported` (the car's model has no such slot), `mod_tracker`,
+`mod_unknown_part`, `mod_wrong_slot`, and what `mods` refuses. `read()` marks a slot holding another model's part with
+`"other": true`. `GET /api/garage/partswap?model=<hex>[&donor=<hex>]` (static data) gives `{"experimental", "tested",
+"note", "model", "slots": [{"slot", "label"}], "donors": [{"model", "label", "parts", "fits"}]}` and, with `donor`,
+`"parts": [{"slot", "part", "name", "grade", "why"}]` and `"unsupported"`: each part graded `fits` (the model has the
+slot and every bone the part is mounted on), `mayNotShow` (`why`: `mount_unknown` or `mount_missing`) or `unsupported`
+(`no_slot`, refused). The mounts come from `engine/garagepartswap.py`, generated by `tools/gen_garagepartswap.py`.
 
 **Upgrades (experimental, not tested on a PS5 yet).** `upgrades` adds `turbo`, `transmission` and/or `nitrous` to a car
 parked in a garage spot whose record is in the garage form with a valid tag-1 word list, named by its record id (`key`).
@@ -1722,9 +1793,9 @@ Those three have the same inventory item and record word across every vehicle cl
 appended to the record's tag-1 word stream with updated length and CRC-32). Upgrades the record already carries are
 skipped; a mod slot that already holds a different item is refused with `slot_in_use`.
 
-**Not supported yet** (`not_supported_yet`): engine stages, brakes, suspension, armour, KERS and other unmapped mods
-(engine hashes differ between car models and bikes, so those still need one-purchase-at-a-time PS5 captures), upgrades
-inside an `add` entry, and a `trunk` other than the model's own size (`read()` gives `trunk` per model; `null` when no
+**Not supported yet** (`not_supported_yet`): as `upgrades`, engine stages, brakes, suspension, armour, KERS and other
+mods (engine stages, transmission levels and KERS are `mods` slots since 1.55.0, experimental), upgrades inside an
+`add` entry, and a `trunk` other than the model's own size (`read()` gives `trunk` per model; `null` when no
 game-written row shows it).
 
 **Idempotent.** A property the save owns, an edition car it has, a car named without `spot` whose model it has, and a spot

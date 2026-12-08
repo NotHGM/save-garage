@@ -21,7 +21,7 @@ def tables(unique=None, infinite=None):
     """The two tables with every key the module reads; unique/infinite: {key: entry tuple} to set."""
     u = (K.HOOPS + list(K.FLAMINGOS.values()) + K.AHOL + list(K.MAGAZINES.values()) + list(K.MAGAZINE_UNNAMED.values()) +
          list(K.BOOKSWAPS.values()) + list(K.WATCHES.values()) + list(K.MAGSTYLES.values()) + list(K.WYMAN.values()) +
-         K.SCAN146 + list(K.KENTON_TREASURES) + [k for ks in K.WYMAN_SHELLS.values() for k in ks])
+         K.SCAN146 + list(K.KENTON_TREASURES) + list(K.WYMAN_SHELLS_ALL))
     u += [0x10000000 + i for i in range(K.N_ENTRIES['U'] - len(u))]
     i = K.CARDS + K.DOUBLOONS_OCIO + K.GOLD_DOUBLOONS + K.INF303
     i += [K.INF303[268]] * (K.N_ENTRIES['I'] - len(i))           # the game lists one key twice
@@ -37,7 +37,7 @@ def tables(unique=None, infinite=None):
                     K.K_TURNED: col('int_array', [e[3] for e in ie])}}
 
 
-def save(sets=0, kenton_pct=0.0, unique=None, infinite=None, story_pct=0.0):
+def save(sets=0, kenton_pct=0.0, unique=None, infinite=None, story_pct=0.0, extra_rows=()):
     spawn = json.dumps({K.SCRIPT_BLOCK: {'$0xec2a7ce9': {'$0x45a134ec': {'$0xdee94c27': {'$0xebeb1c7f': SAVE_TIME}}}}},
                        separators=(',', ':')).encode()
     rows = [('int32', 'numcollected', q, ST, v) for q, v in (('collectiblesetscompleted', sets), (0x3207163f, 0),
@@ -45,7 +45,7 @@ def save(sets=0, kenton_pct=0.0, unique=None, infinite=None, story_pct=0.0):
     rows += [('int32', 'lifetimemoneyearned', q, ST, 0) for q in ('soldsportscards', 'soldkentontreasures')]
     rows += [('float', 'totalprogressmade', ln['qual'], ST,
               kenton_pct if ln['key'] == 'kenton' else story_pct if ln['key'] == 'story' else 0.0) for ln in checklist.LINES]
-    rows += [('float', 'totalprogressmade', 0, ST, 0.0)]
+    rows += [('float', 'totalprogressmade', 0, ST, 0.0)] + list(extra_rows)
     return synth.container([(K.SEC, synth.code_section(K.SEC, tables(unique, infinite))), (K.SPAWN, spawn),
                             (fl.STATS, synth.stats_section(rows))])
 

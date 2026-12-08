@@ -36,7 +36,7 @@ elif os.name == 'nt':
     GT_DIR = Path(os.environ.get('APPDATA', '')) / 'garlic-transfer'
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
-VERSION = '1.54.0'
+VERSION = '1.55.0'
 PORT = int(os.environ.get('SAVEGARAGE_PORT', '7283'))          # 7283 spells SAVE on a phone keypad
 # The UI listens on this computer only unless SAVEGARAGE_HOST says otherwise. SAVEGARAGE_ALLOW lists the client
 # networks that may use the UI and API (default: this computer). The Host and Origin checks below also accept
@@ -69,9 +69,10 @@ STATIC_TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 GTA_TITLES = list(gtatitles.KNOWN)      # GTA VI title IDs (regions); PPSA29660: GarlicSaves treats it as GTA VI too
 # the World tab's edits: world.py (time, health, armour), player.py (each character and the relationship), levels.py
 # (strength, cardio and focus), growth.py (the four capacity bars), fog.py (the map), and teleport.py (where the player
-# loads in, the Teleport tab) while savedit.TELEPORT is on (held back from 1.49.0, on in 1.50.0)
+# loads in, the Teleport tab) while savedit.TELEPORT is on (held back from 1.49.0, on in 1.50.0); 1.55.0: radio.py (story-gated
+# radio tracks turned on) and phonecontacts.py (phone contacts put back or added), both experimental
 WORLD_KEYS = ('time', 'health', 'armour', 'lucia', 'jason', 'relationship', 'relationshipForce', 'levels', 'growth',
-              'fog') + (('teleport',) if savedit.TELEPORT else ())
+              'fog', 'radio', 'contacts') + (('teleport',) if savedit.TELEPORT else ())
 NOWIN = 0x08000000 if os.name == 'nt' else 0
 PY = sys.executable
 LAST_SEEN = {'t': time.time()}
@@ -584,6 +585,12 @@ def job_failed_code(error):
     return next((code for known, code in JOB_FAILED_CODES if known in text), None)
 
 
+# A job's endings that stay as they are when a relay refused a request of the job for this computer's clock (start_job's
+# clock_first): a Cancel, and the player's own steps or the save, which no service caused.
+CLOCK_KEEPS = ('cancelled', 'backup_clock', 'busy', 'not_signed_in', 'not_paired', 'no_console', 'no_session', 'no_change',
+               'nothing_to_upload', 'no_gta_save', 'no_story_slot', 'no_pending_download')
+
+
 def start_job(kind, fn):
     with LOCK:
         if JOB['status'] == 'running' or RESTART.is_set():      # nothing new starts while Save Garage restarts
@@ -592,8 +599,22 @@ def start_job(kind, fn):
                    wait=None, log=[], slotFile=None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
                    started=time.time(), stageSince=time.time(), timings=[])
         CANCEL.clear()
+    t0 = time.monotonic()
+
+    def clock_first(code, detail):
+        """1.55.0: when one of Save Garage's relays refused a request of this job for this computer's clock (HTTP 401,
+        garlic.ClockRefused, either relay), the job ends with backup_clock whatever else failed after it (GarlicSaves'
+        error, a timeout): the clock is the cause the player can fix. A Cancel stays a Cancel, and so do the endings that
+        are about the player's own steps or the save, not a service (CLOCK_KEEPS)."""
+        keep = code in CLOCK_KEEPS or code.startswith('save_')
+        clock = garlic.clock_refused_since(t0) if not keep else None
+        if clock is None:
+            return code, detail
+        log('Ended with %s %s; a refusal for this computer\'s clock came first' % (code, detail))
+        return 'backup_clock', '%s; then %s' % (clock, code)
 
     def failed(code, detail, part=None, field=None, slot=None):
+        code, detail = clock_first(code, detail)
         log('FAIL %s %s' % (code, detail))
         error = {'code': code, 'detail': scrub(detail)[:300]}
         if slot:                                # the save the refusal is about (Fail.slot)
@@ -606,6 +627,13 @@ def start_job(kind, fn):
             error['until'] = round(time.time() + G.limit_left())
         with LOCK:
             JOB.update(status='error', error=error, needPower=False, accounts=None, wait=None)
+
+    def internal(e):                            # an error with no code: its traceback, unless the clock explains it
+        log_traceback(e)
+        if garlic.clock_refused_since(t0) is not None:
+            return failed('internal', repr(e))
+        with LOCK:
+            JOB.update(status='error', error={'code': 'internal', 'detail': scrub(repr(e))[:300]}, needPower=False, accounts=None)
 
     def run():
         try:
@@ -630,15 +658,11 @@ def start_job(kind, fn):
         except garlic.JobFailed as e:           # the worker's own message, when it is a known one (job_failed_code)
             code = job_failed_code(e)
             if code is None:
-                log_traceback(e)
-                with LOCK:
-                    JOB.update(status='error', error={'code': 'internal', 'detail': scrub(repr(e))[:300]}, needPower=False, accounts=None)
+                internal(e)
             else:
                 failed(code, str(e))
         except Exception as e:
-            log_traceback(e)
-            with LOCK:
-                JOB.update(status='error', error={'code': 'internal', 'detail': scrub(repr(e))[:300]}, needPower=False, accounts=None)
+            internal(e)
         finally:
             kill_proc()
     threading.Thread(target=run, daemon=True).start()
@@ -1477,7 +1501,7 @@ def is_ps5_session():
 def completion_readers(b, parts=None):
     """(key, reader) for every part of the Completion tab. The checklist comes last: run in order with parts = the dict
     the results go into, it checks each line against the other parts' items (itemsAgree) without reading them again."""
-    import compendium, discovery, challenges, gyms, activities, checklist, tasks, gangs, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, sidemissions, hideoutwatches
+    import compendium, discovery, challenges, gyms, activities, checklist, tasks, gangs, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, sidemissions, hideoutwatches, heistprep
     import collectibles2 as collectibles
     readers = [('stunts', lambda: savedit.stunts(savedit.section(b, money.SEC_STAT))), ('compendium', lambda: compendium.read(b)),
                ('discovery', lambda: discovery.read(b)), ('challenges', lambda: challenges.read(b)), ('gyms', lambda: gyms.read(b)),
@@ -1485,7 +1509,7 @@ def completion_readers(b, parts=None):
                ('gangs', lambda: gangs.read(b)), ('robberies', lambda: robberies.read(b)), ('fencing', lambda: fencing.read(b)),
                ('activities2', lambda: activities2.read(b)), ('hoops', lambda: hoops.read(b)), ('vehicles', lambda: vehicles_compendium.read(b)),
                ('collectibles', lambda: collectibles.read(b)), ('missedEvents', lambda: socialposts.read(b)), ('storyFixes', lambda: storyfixes.read(b)),
-               ('hideoutWatches', lambda: hideoutwatches.read(b)),
+               ('hideoutWatches', lambda: hideoutwatches.read(b)), ('heistPrep', lambda: heistprep.read(b)),
                ('cheats', lambda: challenges.read_cheats(b))]
     if is_ps5_session():
         readers.append(('sidemissions', lambda: sidemissions.read(b)))
@@ -1627,12 +1651,18 @@ def slot_items(slot):
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['storyHair'] = None
             out['errors']['storyHair'] = repr(e)[:200]
-        try:                                    # the tattoos the parlours no longer sell, and whether Jason has them (tattoos.py)
+        try:                                    # the parlours' tattoos, and which ones each character has (tattoos.py)
             import tattoos
             out['tattoos'] = tattoos.read(b)
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['tattoos'] = None
             out['errors']['tattoos'] = repr(e)[:200]
+        try:                                    # the Barber: hair, colours, beards, brows and lashes now and on offer (barber.py)
+            import barber
+            out['barber'] = barber.read(b)
+        except Exception as e:                  # a save this can't read leaves the rest of the section working
+            out['barber'] = None
+            out['errors']['barber'] = repr(e)[:200]
         return out
     return cached(('items', slot['file']), build)
 
@@ -1850,7 +1880,7 @@ def summarize(plog):
         elif w == 'ammo':
             out.append({'kind': 'ammo', 'label': '%s (%s)' % (x.get('label') or x['type'] + ' ammo', 'Lucia' if x['inv'] == 0 else 'Jason'),
                         'from': x['from'], 'to': x['to']})
-        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos'):
+        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber'):
             label = str(x.get('label') or _completion_label(x))
             if w == 'completion' and x.get('step') == 'stat' and label in ('100% completion (overall figure)', '100% completion'):
                 # The feature modules and the final checklist refresh use different labels for the same figure.
@@ -2478,10 +2508,14 @@ def patch_edits(body):
         if not isinstance(body['storyHair'], dict):
             raise ValueError('storyHair must be an object')
         edits['storyHair'] = body['storyHair']
-    if body.get('tattoos'):                     # tattoos the parlours no longer sell (tattoos.py, experimental)
+    if body.get('tattoos'):                     # the parlours' tattoos, added or taken off (tattoos.py, 1.55.0)
         if not isinstance(body['tattoos'], dict):
             raise ValueError('tattoos must be an object')
         edits['tattoos'] = body['tattoos']
+    if body.get('barber'):                      # the Barber: hair, colours, beards, brows and lashes (barber.py, experimental)
+        if not isinstance(body['barber'], dict):
+            raise ValueError('barber must be an object')
+        edits['barber'] = body['barber']
     if body.get('garage'):                      # the Garage section's cars and properties (garage.py)
         if not isinstance(body['garage'], dict):
             raise ValueError('garage must be an object')
@@ -5209,13 +5243,14 @@ class H(BaseHTTPRequestHandler):
             if not slot:
                 return self._send(404, {'error': 'no_slot'})
             try:
-                import world, player, levels, growth, fog, teleport
+                import world, player, levels, growth, fog, teleport, radio, phonecontacts
                 b = slot_bytes(slot)
                 out = world.read(b)
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
             out['errors'] = {}
-            mods = (('player', player), ('levels', levels), ('growth', growth), ('fog', fog)) + ((('teleport', teleport),) if savedit.TELEPORT else ())
+            mods = (('player', player), ('levels', levels), ('growth', growth), ('fog', fog), ('radio', radio), ('contacts', phonecontacts)) \
+                + ((('teleport', teleport),) if savedit.TELEPORT else ())
             for key, mod in mods:   # each on its own: one that can't be read leaves the rest working
                 try:
                     out[key] = mod.read(b)
@@ -5380,6 +5415,15 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, garage.mod_catalogue(models))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+        if path == '/api/garage/partswap':             # the Mod shop's parts from other cars for a model (static data;
+            try:                                       # garage.py PARTS FROM OTHER CARS, EXPERIMENTAL)
+                import garage
+                q = parse_qs(url.query)
+                model, donor = (q.get('model') or [''])[0], (q.get('donor') or [None])[0]
+                return self._send(200, garage.partswap_catalogue(model, donor))
+            except Exception as e:
+                code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
+                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
         if path == '/api/wardrobe-check':              # an earlier clothing edit missing from this download (wardrobecheck.py)
             try:
                 return self._send(200, wardrobe_check())

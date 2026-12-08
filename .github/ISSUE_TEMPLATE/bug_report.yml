@@ -8,6 +8,8 @@ body:
         Thanks for taking the time to report this. Please check the [troubleshooting guide](https://savegarage.dev/guide#troubleshooting) first: it covers every error message the app shows.
 
         **Never attach a save file or a backup.** A GTA VI save contains your PlayStation account ID. If a save is needed, we'll ask for it privately.
+
+        **Nobody from Save Garage will ask you to paste a command or run a script.** If a comment on an issue asks you to, it's malware. Don't run it, and report the comment.
   - type: input
     id: version
     attributes:

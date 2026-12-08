@@ -70,6 +70,32 @@ def broker_init(state):
     return 'xbox_broker_failed'
 
 
+def arch_summary(arch):
+    """One log line from the broker's architecture report (1.55.0): the processor the broker ran as and what the Xbox
+    app's sign-in library was built for. Everything is shortened and stripped to plain characters first."""
+    if not isinstance(arch, dict):
+        return ''
+    def clean(v, n=80):
+        return re.sub(r'[^A-Za-z0-9 .:_()+/-]', '', str(v))[:n]
+    parts = []
+    if arch.get('process'):
+        parts.append('broker ' + clean(arch['process']))
+    if arch.get('os'):
+        parts.append('OS ' + clean(arch['os']))
+    if arch.get('hostMachine'):
+        parts.append('powershell.exe ' + clean(arch['hostMachine']))
+    if arch.get('powershell'):
+        parts.append('PS ' + clean(arch['powershell'], 20))
+    libs = arch.get('libraries')
+    if isinstance(libs, str):
+        libs = [libs]
+    if isinstance(libs, list) and libs:
+        parts.append('libraries ' + ', '.join(clean(x, 60) for x in libs[:6]))
+    elif libs is not None:
+        parts.append('no sign-in library found')
+    return 'arch: ' + '; '.join(parts) if parts else ''
+
+
 def broker_detail(state):
     """The job log's line for a broker that failed to start: what it threw, and how far it got (1.53.0, #160)."""
     parts = [str(state.get('hresult')), str(state.get('errorType'))]
@@ -90,6 +116,9 @@ def broker_detail(state):
         parts.append(' '.join(where))
     if state.get('languageMode') and state['languageMode'] != 'FullLanguage':
         parts.append('PowerShell ' + str(state['languageMode']))    # a PC policy (AppLocker, WDAC) limits scripts
+    summary = arch_summary(state.get('arch'))
+    if summary:
+        parts.append(summary)
     return 'Native broker initialization failed: ' + ' / '.join(parts)
 
 

@@ -22,7 +22,7 @@ import app
 import garlic
 
 KEYS = {'key1': '11' * 16, 'key2': '22' * 16, 'nonce1': '33' * 4, 'nonce2': '44' * 4}
-SCALE = dict(HEDGE_AFTER=0.3, HEDGE_LAST=0.9, RETRY_AFTER=0.15, POLL=0.03, TICK=0.01)
+SCALE = dict(HEDGE_AFTER=0.3, HEDGE_LAST=0.9, RETRY_AFTER=0.15, POLL=0.03, TICK=0.01, ANSWER=0.2, RESEND_AFTER=0.02)
 
 
 def ok(obj, status=200):
@@ -32,19 +32,30 @@ def ok(obj, status=200):
 
 class FakeGarlicSaves:
     """Stands in for curl. plans: one per ppr_derive job in the order they are sent, a function of the seconds since that
-    job was made giving its status, or 'down' (the request itself gets HTTP 503), or 'limit' (HTTP 429). A status check
-    that raises NetworkError is planned with the status 'silent'."""
+    job was made giving its status, or 'down' (the request itself gets HTTP 503), or 'limit' (HTTP 429), or 'hang'
+    (the request itself gets no answer: NetworkError, and its time limit is kept in self.limits), or ('slow', s, plan)
+    (the request is answered after s seconds, then goes as plan). A status check that raises NetworkError is planned
+    with the status 'silent'."""
 
     def __init__(self, *plans):
         self.plans, self.jobs, self.posts, self.checks, self.results = list(plans), {}, 0, 0, 0
+        self.limits = []
         self.lock = threading.Lock()
 
     def __call__(self, args, timeout=320, key=True, data=None):
         url = args[-1] if not args[-1].startswith('-') else args[-2]
-        with self.lock:
-            if args[:2] == ['-X', 'POST']:
+        if args[:2] == ['-X', 'POST']:
+            with self.lock:
                 self.posts += 1
                 plan = self.plans.pop(0) if self.plans else (lambda t: 'queued')
+                self.limits.append(timeout)
+            if isinstance(plan, tuple):         # ('slow', seconds, plan): answered late
+                time.sleep(plan[1])
+                plan = plan[2]
+        with self.lock:
+            if args[:2] == ['-X', 'POST']:
+                if plan == 'hang':
+                    raise garlic.NetworkError('network: curl: (28) timed out')
                 if plan == 'down':
                     return 503, {'content-type': 'text/html'}, b'<html>503</html>'
                 if plan == 'limit':
@@ -120,6 +131,43 @@ class Derive(unittest.TestCase):
         self.assertIsInstance(out, bytes)
         self.assertEqual(fake.posts, 2)
         self.assertGreaterEqual(secs, SCALE['RETRY_AFTER'])
+
+    def test_requests_without_any_answer_are_sent_again_and_do_not_use_up_the_two(self):
+        # 6 Dec: GarlicSaves left about half of all requests unanswered; one silent request used to take the whole 30 s
+        out, fake, seen, secs = self.derive('hang', 'hang', after(0.05))
+        self.assertIsInstance(out, bytes)
+        self.assertEqual(fake.posts, 3)                             # two silent, then one that is answered
+        self.assertTrue(all(limit - 10 <= 1.5 for limit in fake.limits), fake.limits)  # never outlasts the derivation
+
+    def test_a_request_answered_late_is_used_not_dropped(self):
+        # a request slower than ANSWER may have made a job: it stays open, and its job gives the keys
+        out, fake, seen, secs = self.derive(('slow', 0.35, after(0.0)), lambda t: 'queued')
+        self.assertIsInstance(out, bytes)
+        self.assertEqual(fake.posts, 2)                             # sent again after ANSWER, as for no answer at all
+        self.assertIn((0, 'done'), seen)                            # the keys came from the first, late request
+        self.assertGreaterEqual(secs, 0.35)
+
+    def test_once_garlicsaves_answers_every_request_counts(self):
+        # an open request may be in the queue: after an answer, silent requests are not replaced any more
+        out, fake, seen, secs = self.derive(('slow', 1.4, lambda t: 'queued'), lambda t: 'running', after(0.05))
+        self.assertIsInstance(out, garlic.GarlicError)
+        self.assertEqual(fake.posts, 2)                             # no hedge for the slow worker: that would be a third
+
+    def test_no_request_is_sent_again_too_late_for_its_keys(self):
+        for plan in (('slow', 1.0, lambda t: 'queued'), ('slow', 0.2, 'hang')):   # still open, or no answer at all
+            out, fake, seen, secs = self.derive(plan, timeout=0.35)
+            self.assertEqual(fake.posts, 1)                         # silent at 0.2 s, with 0.15 s left: not sent again
+
+    def test_silent_requests_are_replaced_only_so_often(self):
+        out, fake, seen, secs = self.derive(*['hang'] * 12)
+        self.assertIsInstance(out, garlic.GarlicError)
+        self.assertEqual(fake.posts, garlic.Garlic.SILENT + garlic.Garlic.HEDGES)
+        self.assertLess(secs, 1.0)
+
+    def test_an_error_answer_still_counts_and_waits(self):
+        out, fake, seen, secs = self.derive('down', 'down', after(0.05))
+        self.assertIsInstance(out, garlic.GarlicError)              # HTTP 503 is an answer: two requests, as before
+        self.assertEqual(fake.posts, 2)
 
     def test_it_ends_when_nothing_more_may_go_out(self):
         out, fake, seen, secs = self.derive('down', 'down')

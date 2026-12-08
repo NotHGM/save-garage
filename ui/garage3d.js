@@ -143,13 +143,24 @@ export function fitted(v, n, mods = {}) {
 
 // what the Showroom loads for configuration n at a tier with the player's mods ({slot: part}): {files: [{src, siren,
 // role}], hidden, paint, tier, bytes, exact, missing}, or null when the configuration isn't in the manifest. missing:
-// the mod parts picked that have no 3D model in the assets (the car is shown without them)
-export function assemble(v, n, tier = 'web', {mods = {}} = {}) {
+// the mod parts picked that have no 3D model in the assets (the car is shown without them). clear (1.55.0): slots
+// whose part comes from another car (foreignFiles): the configuration's own part of each comes off, nothing goes in;
+// its wheels stay loaded but hidden (ref), as the bones the other car's wheels are put on
+export function assemble(v, n, tier = 'web', {mods = {}, clear = []} = {}) {
   const c = v?.configs?.[String(n)];
   if (!c) return null;
   const W = v.tiers.web, T = v.tiers.hd || W, siren = sirenPieces(v, String(n));
   const now = fitted(v, n, mods), drop = new Set(), add = [], parts = new Set([...c.parts, ...(c.implied || [])]), missing = [];
   let hidden = [...c.hidden];
+  const refs = new Set();                                 // wheels taken off: kept hidden, their bones place the new ones
+  for (const sl of clear) {
+    const was = c.slots[sl];
+    delete now[sl];
+    if (!HEX.test(sl) || !was) continue;
+    for (const k of piecesOf(v, was)) { drop.add(k); if (['wheel', 'brake'].includes(W.pieces[k]?.role)) refs.add(k); }
+    parts.delete(was);
+    const h = new Set(v.mods[was]?.hides || []); hidden = hidden.filter(x => !h.has(x));
+  }
   // implied parts bring their decals: their models are in the configuration's own export already (SixNG fits a
   // configuration's part groups), so no piece is added for them
   for (const [sl, p] of Object.entries(now)) {
@@ -162,7 +173,7 @@ export function assemble(v, n, tier = 'web', {mods = {}} = {}) {
     add.push(...ks);
     hidden.push(...(v.mods[p]?.hides || []));
   }
-  const changed = drop.size > 0 || add.length > 0;
+  const changed = drop.size > 0 || add.length > 0 || clear.length > 0;
   const files = [];
   const hdTier = tier === 'hd';
   // high detail: the configuration's own whole-car file while nothing is changed, else each piece's high-detail file
@@ -177,10 +188,28 @@ export function assemble(v, n, tier = 'web', {mods = {}} = {}) {
       if (!p) continue;
       files.push({src: hdTier && p.hd ? p.hd : p.src, siren: siren.has(k), role: p.role === 'wheel' || p.role === 'brake' ? 'wheel' : 'part'});
     }
+    for (const k of refs) { const p = W.pieces[k]; if (p && !add.includes(k)) files.push({src: p.src, siren: false, role: 'wheel', ref: true}); }
   }
   for (const p of parts) { const d = v.decals[p]; if (d) files.push({src: hdTier && d.hd ? d.hd : d.src, siren: false, role: 'decal'}); }
   return {files, hidden, paint: c.paint, tier: hdTier ? 'hd' : 'web', exact: c.exact, changed, missing,
     bytes: files.reduce((a, f) => a + (f.src.size || 0), 0)};
+}
+
+// PARTS FROM OTHER CARS (1.55.0, garage.py; experimental): the files of another model's part (v: that model's entry)
+// to show on this car: its pieces and stickers, marked foreign. The game fits a part on the car's own bones of the
+// names the part is modelled around, so the Showroom moves each of their bones onto this car's bone of that name
+// (viewer3d.js fitForeign); a bone this car hasn't got leaves the piece where it sits on its own model. [] when the
+// assets have no model of it
+export function foreignFiles(v, part, tier = 'web') {
+  if (!v || !HEX.test(part || '')) return [];
+  const hd = tier === 'hd', out = [];
+  for (const k of piecesOf(v, part)) {
+    const p = (hd && v.tiers.hd?.pieces[k]) || v.tiers.web.pieces[k];
+    if (p) out.push({src: hd && p.hd ? p.hd : p.src, siren: false, role: p.role === 'wheel' || p.role === 'brake' ? 'wheel' : 'part', foreign: true});
+  }
+  const d = v.decals?.[part];
+  if (d) out.push({src: hd && d.hd ? d.hd : d.src, siren: false, role: 'decal', foreign: true});
+  return out;
 }
 
 // the configuration closest to a car's record (its part words, hex): most words shared, fewest left over

@@ -345,6 +345,15 @@ mods needs the Experimental switch at the top of the Garage tab, and is not test
 
 <p align="center"><img src="assets/screens/garage-mod-shop.gif" alt="The Mod shop on a Chavos XS: a new front bumper, a roof rack, different rims and a blue paint shown on the car at once, each slot marked Will be changed, the car turned to the side and back, then Undo changes to this car" width="88%"></p>
 
+**Parts from other cars** (1.55.0, experimental, not tested on a PS5 yet; keep a backup of your save). Under the Mod
+shop's parts, pick any other car of the game and fit one of its bumpers, spoilers, rims, liveries and other parts on a
+car parked in your garages, shown on the car in 3D. Every part says plainly how likely it is to work: **Fits** (your
+car has that slot and the bone the part is mounted on), **May not show** (your car has the slot, but the part's mount
+isn't known on it, so the game may leave it off) or **Can't be fitted** (your car has no such slot: refused). A part is
+written as the game writes a configuration's part, the word in the car's record in place of the slot's old part, and
+read back; never a tracker, and only in the visible part slots the Mod shop already edits. A slot goes back with the
+Mod shop's own parts or Stock.
+
 ### Liveries
 
 A car's **livery** is one more Mod shop slot, with the liveries the game has for that model (24 on the '72 Tulip, two
@@ -920,8 +929,12 @@ Everyone's welcome — **[discord.gg/7EMQKtMX48](https://discord.gg/7EMQKtMX48)*
 - **Problems and ideas:** open an [issue](https://github.com/NotHGM/save-garage/issues/new/choose); the form asks for what helps. Never attach a save
   file: it contains your PlayStation account ID. Security or privacy problems go privately, as
   [SECURITY.md](SECURITY.md) explains.
-- **Pull requests:** one topic each, story mode only. [CONTRIBUTING.md](CONTRIBUTING.md) covers what a pull request
-  needs, and the template has the checklist.
+- **Pull requests:** one small topic each, story mode only, with the full test results, a console test (or a plain
+  "not tested on a console") for anything written to a save, and the AI tools used, if any.
+  [CONTRIBUTING.md](CONTRIBUTING.md) has the rules and says whether pull requests are open right now, and the template
+  has the checklist.
+- **Nobody from Save Garage will ask you to paste a command or run a script.** Comments that do are malware: don't run
+  them, and report them.
 - **Citing:** if you use Save Garage or its findings about the save format in your own work, cite it from
   [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository" button gives APA and BibTeX).
 

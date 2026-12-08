@@ -261,9 +261,16 @@ def _apply_stats(txt, changes):
 
 # ---------------------------------------------------------------- ammo
 AMMO_TYPES = ('pistol', 'revolver', 'smg', 'rifle', 'shotgun', 'sniper', 'marksman', 'mg', 'minigun', 'sporting',
-              'thrown_grenade', 'thrown_bomb', 'launched_rpg')
+              'thrown_grenade', 'thrown_bomb', 'launched_rpg',
+              # 1.55.0: the grenade launcher, flare gun and Coil Shocker, and the Molotov and Flash Grenade (their ids are
+              # ammo_<type>, the item database's names; game-written saves hold each at slotid_ammo under the character)
+              'launched_grenade', 'special_flare', 'special_stun', 'molotov', 'thrown_flashbang')
 AMMO_ITEMS = {joaat('ammo_' + t): t for t in AMMO_TYPES}
-AMMO_ITEMS[0x785b097b] = 'speargun'          # its ID isn't known as a name, but the game's text calls it Speargun Ammo
+AMMO_ITEMS[0x785b097b] = 'speargun'          # ammo_launched_spear (the item database's name); 'speargun' since 1.4x
+AMMO_HASH = {t: h for h, t in AMMO_ITEMS.items()}
+# the game's text for the ammo types itemnames.py has no label for (the item database's name labels)
+_AMMO_TEXT = {'launched_grenade': 'Grenade launcher ammo', 'special_flare': 'Flare gun ammo', 'special_stun': 'Coil Shocker charge',
+              'molotov': 'Molotov', 'thrown_flashbang': 'Flash grenade'}
 
 
 def _sentence(text):
@@ -273,7 +280,7 @@ def _sentence(text):
 
 
 # What the game calls each ammo type, from its text.
-AMMO_LABELS = {t: _sentence(itemnames.ITEM_LABELS.get(h, t.capitalize() + ' ammo')) for h, t in AMMO_ITEMS.items()}
+AMMO_LABELS = {t: _AMMO_TEXT.get(t) or _sentence(itemnames.ITEM_LABELS.get(h, t.capitalize() + ' ammo')) for h, t in AMMO_ITEMS.items()}
 SLOT_AMMO = joaat('slotid_ammo')
 # A full load of each ammo type: the game won't sell or refill past these, and nothing in it raises them. Pistol,
 # shotgun, tactical rifle, assault rifle and sniper are published figures; the rest are what a full refill of every
@@ -387,12 +394,14 @@ def apply(b, edits):
     'missingAmmo' is ammo.py's ({'lucia': [...] | 'all', 'jason': ...}, missing ordinary ammo on the Ammo tab); 'outfits' is
     outfits.py's ({'lucia': [outfit ids] | 'all', 'jason': ...}, the Wardrobe's Saved outfits); 'storyHair' is
     storyhair.py's ({'lucia': {'style': hex, 'colour': 'story' | 'keep'}}, the Wardrobe's Story hairstyles); 'tattoos' is
-    tattoos.py's ({'add': [{'owner': 'jason', 'item': hex}]}, the Wardrobe's retired tattoos); 'fixInventory'
+    tattoos.py's ({'add': [{'owner': 'lucia' | 'jason', 'item': hex}], 'remove': [...]}, the Wardrobe's Tattoos); 'barber' is barber.py's
+    ({'lucia': {'style': hex, 'colour': hex, ...}, 'jason': {...}}, the Wardrobe's Barber); 'fixInventory'
     is invrepair.py's ({'characters': ['lucia', 'jason']}, run before everything else); 'completion' holds
     one choice per Completion part, 'cheats' (challenges.apply_cheats: {'cheats': 'all' | [ids], 'story_flag': bool}, or
     the older {'trackers': ...}) among them; 'world' holds world.py's time, health
     and armour, player.py's 'lucia', 'jason' and 'relationship', levels.py's 'levels', growth.py's 'growth', fog.py's
-    'fog' and, while TELEPORT is on, teleport.py's 'teleport' (refused as bad_request otherwise). A bad_request names
+    'fog', radio.py's 'radio', phonecontacts.py's 'contacts' and, while TELEPORT is on, teleport.py's 'teleport' (refused
+    as bad_request otherwise). A bad_request names
     the part and the field it was about (named)."""
     fix_log = []
     if edits.get('fixInventory'):                    # first: a character's inventory repaired (invrepair.py, experimental), so the
@@ -470,22 +479,28 @@ def apply(b, edits):
         import storyhair                             # her game records, after the outfit parts (it never touches a saved outfit)
         b, hlog = _step('storyHair', storyhair.apply, b, edits['storyHair'])
         log += hlog
-    if edits.get('tattoos'):                         # tattoos the parlours no longer sell (tattoos.py, experimental): the
-        import tattoos                               # wardrobe row and the kit in the look records, after the hair
+    if edits.get('barber'):                          # the Barber (barber.py, experimental): the hair rows and the look kits;
+        import barber                                # after the story hairstyle, so a Barber pick is what she wears
+        b, blog = _step('barber', barber.apply, b, edits['barber'])
+        log += blog
+    if edits.get('tattoos'):                         # the parlours' tattoos (tattoos.py, 1.55.0): the wardrobe row and
+        import tattoos                               # the kit in the look records together, after the hair
         b, tlog = _step('tattoos', tattoos.apply, b, edits['tattoos'])
         log += tlog
     comp = edits.get('completion') or {}
     if comp:
-        import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches
+        import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches, heistprep
         import collectibles2 as collectibles
         steps = [('compendium', compendium.apply), ('discovery', discovery.apply), ('challenges', challenges.apply),
                  ('cheats', challenges.apply_cheats), ('awards', challenges.apply_awards), ('gyms', gyms.apply),
                  ('activities', activities.apply), ('robberies', robberies.apply), ('fencing', fencing.apply),
                  ('activities2', activities2.apply), ('hoops', hoops.apply), ('vehicles', vehicles_compendium.apply),
-                 ('collectibles', collectibles.apply), ('tasks', tasks.apply), ('gangs', gangs.apply),
+                 # gangs before collectibles: a hideout the gang clear takes the watch of (issue #116) then reads
+                 # taken there, so the hideout watch key repair leaves its key found, as the game pairs them
+                 ('gangs', gangs.apply), ('collectibles', collectibles.apply), ('tasks', tasks.apply),
                  ('sidemissions', sidemissions.apply),
                  ('missedEvents', socialposts.apply), ('storyFixes', storyfixes.apply),
-                 ('hideoutWatches', hideoutwatches.apply)]
+                 ('hideoutWatches', hideoutwatches.apply), ('heistPrep', heistprep.apply)]
         steps = [(k, fn, comp.get(k)) for k, fn in steps]
         if comp.get('stuntDiscovery'):         # the stunt categories in the map's Discovery section follow the stunts
             try:
@@ -501,7 +516,7 @@ def apply(b, edits):
             b, clog = checklist.apply(b, {'overall': 'recompute'})     # the 100% figure, as the game works it out
             log += [dict(x, what='completion', step=x.get('what'), label='100% completion') for x in clog]
     if edits.get('world'):
-        import world, player, levels, growth, fog, teleport
+        import world, player, levels, growth, fog, teleport, radio, phonecontacts
         w = edits['world']
         if w.get('teleport') is not None and not TELEPORT:     # see TELEPORT
             raise named(SaveError(BAD), 'world.teleport')
@@ -517,6 +532,7 @@ def apply(b, edits):
         pk = [k for k in player.KEYS if w.get(k) is not None]
         for part, mod, choice in (('world.' + '/'.join(pk), player, {k: w[k] for k in pk}), ('world.levels', levels, w.get('levels')),
                                   ('world.growth', growth, w.get('growth')), ('world.fog', fog, w.get('fog')),
+                                  ('world.radio', radio, w.get('radio')), ('world.contacts', phonecontacts, w.get('contacts')),
                                   ('world.teleport', teleport, TELEPORT and w.get('teleport'))):
             if choice:
                 b, plog = _step(part, mod.apply, b, choice)
@@ -653,7 +669,7 @@ _ITEMS = {joaat(n): n for n in itemnames.ITEM_NAMES}
 _WEAPON_GROUP = {'pistol': 'pistol', 'revolver': 'revolver', 'smg': 'SMG', 'autorifle': 'rifle', 'tacrifle': 'tactical rifle', 'shotgun': 'shotgun',
                  'sniper': 'sniper rifle', 'launched': 'launcher'}
 _WEAPON_WORD = {'fiftycal': '.50', 'combatpdw': 'combat PDW', 'combatmg': 'combat MG', 'pumpaction': 'pump-action', 'sbs': 'short-barrel', 'gpmg': 'GPMG',
-                'hunter': 'hunting', 'unarmed': 'fists'}
+                'hunter': 'hunting', 'unarmed': 'fists', 'rpg': 'RPG', 'flashbang': 'flash grenade'}
 
 
 def weapon_label(name):
@@ -831,7 +847,8 @@ COMPLETION_PARTS = ('compendium', 'discovery', 'challenges', 'gyms', 'activities
                     'tasks', 'gangs', 'sidemissions')       # tasks and gangs: counter-only experiments (tasks.apply, gangs.apply);
 # gangs also takes {'clear_found': [ids] | 'all', 'experimental': True}: operations already found cleared in all three
 # places (gangs.py THE SAFE SUBSET, experimental, tested on a PS5 by NexusRisen); it runs before 'hideoutWatches', which
-# then has nothing to do at a hideout whose watch the clear took (issue #116)
+# then has nothing to do at a hideout whose watch the clear took (issue #116), and since 1.55.0 before 'collectibles',
+# whose hideout watch key repair then leaves that hideout's key found (the game marks the key and the slot together)
 # sidemissions: offered optional tasks recorded as done (sidemissions.apply, experimental, PS5 saves only)
 # Every key a Completion edit may hold. No 100% line counts the cheats (their trackers, unlock states or the story
 # marker), so 'cheats' alone doesn't make the 100% figure be worked out again (COMPLETION_PARTS and the stunts do).
@@ -840,7 +857,9 @@ COMPLETION_PARTS = ('compendium', 'discovery', 'challenges', 'gyms', 'activities
 # 'storyFixes' (storyfixes.py, the experimental Story fixes) moves one story-flow step and changes no 100% line either.
 # 'hideoutWatches' (hideoutwatches.py, the experimental gang hideout watch repair, issue #116) only takes luxury watch
 # garments out of the wardrobe and changes no 100% line either.
-COMPLETION_KEYS = COMPLETION_PARTS + ('stuntDiscovery', 'cheats', 'missedEvents', 'awards', 'storyFixes', 'hideoutWatches')
+# 'heistPrep' (heistprep.py, 1.55.0, experimental) adds cell towers rigged in Hidden Charges (issue #123) before The
+# Cartel Heist's finale; it changes no 100% line either.
+COMPLETION_KEYS = COMPLETION_PARTS + ('stuntDiscovery', 'cheats', 'missedEvents', 'awards', 'storyFixes', 'hideoutWatches', 'heistPrep')
 # Discovery section categories for each stunt type (their found bits mirror numfound.<type> in every game save)
 STUNT_DISCOVERY = {'jumps': 0x07b59c95, 'base': 0xec841e35, 'bridges': 0x0f25b442, 'knife': 0xc8c1866f}
 STUNT_DISCOVERY_IDS = {'jumps': ('jumps',), 'base': ('base',), 'bridges': ('bridges', 'knife')}

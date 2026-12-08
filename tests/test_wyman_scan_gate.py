@@ -120,13 +120,15 @@ class UnnamedKeys(unittest.TestCase):
         tabs = K._tables(fl.Save(out).text(K.SEC))
         self.assertTrue(all(e[1] == K.DONE for e in entries(out, K._unnamed_unique(tabs))))
 
-    def test_transgressor_shells_are_unnamed_keys_read_only(self):
+    def test_transgressor_shells_are_read_and_never_unidentified(self):
+        # 1.55.0: the 15 shell keys are pinned from the game files (WYMAN'S SHELLS): named, so never in 'unidentified'
         shells = K.WYMAN_SHELLS['transgressor']
         known = K._known_sets()[0]
-        self.assertFalse(set(shells) & known)
+        self.assertTrue(set(K.WYMAN_SHELLS_ALL) <= known)
         found = {k: (1796000000 + n, K.DONE) for n, k in enumerate(shells)}
         src = base.save(unique={**TRANSGRESSOR_ONLY, **found}, story_pct=64.35)
-        self.assertEqual(cat(src, 'unidentified')['wymanShells'], {'transgressor': 3})
+        self.assertEqual(cat(src, 'unidentified')['wymanShells'], {'transgressor': 3, 'mamba': 0})
+        self.assertEqual(K.read(src)['other']['wymanShells']['found'], 3)
 
 
 R = '/home/helm/projects/gta-6-save/'

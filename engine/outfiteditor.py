@@ -56,7 +56,7 @@ WHAT IS EDITABLE, AND WHAT COUNTS AS EVIDENCE
   otherwise), and the unknown_state such a garment always gets is covered by the same override. Still refused, override
   or not: equip.HIDES for either character ('hides_outfit': a piece a PS5 showed hiding a whole outfit),
   garmentdrops.DROPPED ('garment_dropped': the 934 garments the owner's PS5 dropped after a load,
-  research_scratch/leonida/notes/garments-rejected.json), a catalogue item for the other character ('not_compatible':
+  research_scratch/leonida/notes/garments-rejected.json; 1.55.0: but the 27 masks offered to try on, TRY ON below), a catalogue item for the other character ('not_compatible':
   the other body), two garments at one slot and every other check above. The game may hide the whole outfit or drop
   the piece when the save loads: that is what the player saw on PC, and the page says so next to the switch.
   acknowledgeUnverified lets unknown_state and unknown_label through (a word or a title the game uses, on a garment or
@@ -115,6 +115,12 @@ TRY ON: OTHER CHARACTERS' PIECES (1.53.1, experimental, not tested on a PS5)
   as 'unwritten_garment', as any piece added by code; nothing else about them is relaxed. On the other character they are
   'not_compatible' (never written): the model is made for the other body. 1.54.0: 76 more, Jason's and Lucia's
   (tryonpieces.py: the Mascot costume's other colours and heads, animal masks, a mermaid tail, uniforms), the same way.
+  1.55.0: masks (tryonpieces.py MASKS): other characters' ski masks, neck gaiters, diving masks and tactical masks, and
+  the 27 masks the owner's PS5 dropped from the wardrobe after a load (tryonpieces.DROPPED_OK, garmentdrops.DROPPED).
+  That test wore them as owned wardrobe rows, where masks come off anyway; the owner has since found masks stay on
+  when the outfit is worn from the car trunk. So these 27, and only these, are written with the slot's allowUnwritten
+  as 'unwritten_garment' instead of refused as 'garment_dropped'; every other dropped garment stays refused. Not
+  tested inside an outfit on a PS5. The page says how to wear any outfit with a mask (outfits.mask_ids, MASK TIP).
 
 STORY OUTFITS (1.53.0, experimental, not tested on a PS5)
   The story outfits (outfitdata rows with 'story', built by tools/gen_gamewardrobe.py from the game's own looks) count
@@ -153,6 +159,7 @@ import items
 import money
 import outfitdata as D
 import outfits as O
+import tryonpieces
 import wearstates
 
 FEATURE = 'outfit_editor'
@@ -336,7 +343,7 @@ class _Evidence:
                 return ['unverified_garment']
             if g in HIDES_ANY:
                 return ['hides_outfit']
-            if g in garmentdrops.DROPPED:
+            if g in garmentdrops.DROPPED and g not in tryonpieces.DROPPED_OK:   # MASKS: the dropped masks are try-on pieces
                 return ['garment_dropped']
             return ['unwritten_garment']                # its state: only bad_state above, the override covers the rest
         if not whole and not self.ownable(g):           # a costume piece in a mix of the player's own (UNOWNED)
@@ -491,7 +498,8 @@ def read(b):
     'modelStates' (Evidence.model_states), 'guessStates' (Evidence.guesses), 'unknown' and 'pieces' per slot and
     'unknownSlots' ([{'slot', 'number', 'pieces'}]: the slots Save Garage doesn't know, outfits.py UNKNOWN SLOTS, which
     can only be emptied), and 'problem'/'problemDetail' when PlayerSavedOutfits can't be edited at all. 'trunkPieces'
-    (1.53.0): the garments Saved Outfits takes off and a car trunk keeps (outfits.trunk_ids), for the page's tip. 'layers'
+    (1.53.0): the garments Saved Outfits takes off and a car trunk keeps (outfits.trunk_ids), for the page's tip. 'maskPieces'
+    (1.55.0): those that are masks or face covers (outfits.mask_ids), for the page's car trunk tip (MASK TIP). 'layers'
     (1.53.1): LAYERS, the wardrobe slot pairs the picker keeps together."""
     s = fl.Save(b)
     try:
@@ -547,7 +555,7 @@ def read(b):
         c['guessStates'] = ev.guesses()
         chars.append(c)
     # the pieces Saved Outfits takes off and a car trunk keeps (outfits.trunk_piece, 1.53.0): the page's trunk tip
-    return {'feature': FEATURE, 'characters': chars, 'maxKits': MAX_KITS, 'generic': _hex(GENERIC), 'trunkPieces': O.trunk_ids(),
+    return {'feature': FEATURE, 'characters': chars, 'maxKits': MAX_KITS, 'generic': _hex(GENERIC), 'trunkPieces': O.trunk_ids(), 'maskPieces': O.mask_ids(),
             'layers': [sorted(_hex(x) for x in p) for p in LAYERS], 'risk': 'experimental'}
 
 

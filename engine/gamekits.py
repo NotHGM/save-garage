@@ -39,6 +39,24 @@ Not tested on a PS5 yet: offered with the other experimental guns.
   So each is now given the way the shop sells it, like the TMR, and a finish ("Every finish") goes beside it, not
   equipped, as in those saves. Its parts in Wardrobe and gear then have a kit to go under (items.py NO STANDARD KIT).
   Names are not known for these kits and parts, so they are hashes, as the item database has them.
+
+  Five more shop guns and the Goodwin LMG 6's standard kit (1.55.0, dev_scratch/findings/vehicles-weapons.md items 1
+  and 10). The Klose K17 MCD, AdB PD-90, Hillinger M306, Deever Tech GLR40 and Hauners H-AT RPG are sold in the gun
+  shop and weren't on the Guns tab at all (NEW_155). Each recipe is the item database table's default kit, kit slot and
+  parts, in the table's order. Checked part for part against the saves on this machine (read only, nothing copied):
+  * the game-written 20261206-175125 SARC0002 holds Jason's M306 (a mission's loaned gun, slot b0d77466) with
+    exactly this kit, slot and 8 parts, each 1 and equipped;
+  * saves of unknown origin, with one console's GUIDs throughout (saves/SARC0001, SARC0002, SARC0009 and others), hold
+    all five bought: the gun row as guns.py writes one, the default kit equipped and exactly these parts in this order,
+    1 and equipped. The RPG has no parts; a few Jason rows hold extra parts the player bought (a camo, a sight), never
+    fewer than these;
+  * the Goodwin LMG 6 (GPMG): every game-written save holds the one the story gives, Francisco's LMG 6
+    (weaponkit_heavy_gpmg_character_kordell_01) and no parts, which gunvariants.py took as its recipe; added that way
+    in the 1.53.0 PS5 test it didn't reach the weapon wheel. The table's standard kit is a1bf5c2b with 10 parts, and
+    saves/SARC0001 holds it beside Francisco's kit for both characters with exactly those 10 parts. So it now gets the
+    shop's kit, like the seven above; "Every finish" adds Francisco's kit beside it, not equipped.
+  Every one of them, like any added gun, is written stored, so it arrives in the car's trunk (guns.py WHERE ADDED GUNS
+  GO). Not tested on a PS5.
 """
 
 RECIPES = {
@@ -129,7 +147,60 @@ RECIPES = {
         (0xdfb3d1e8, 0xb15a34ad),
         (0xed009058, 0xc2922389),
     )),
+    # 1.55.0: five shop guns the Guns tab didn't offer, and the GPMG's standard kit (above); the item database's rows
+    'weaponspec_pistol_polymer_auto': (0xc8a93ddc, 0x7e3a4ebe, (           # Klose K17 MCD
+        (0x14a423ce, 0xb5bac46e),                                           # the 24-round magazine
+        (0x1f1e807f, 0xb580ddab),                                           # weaponmod_pistol_polymer_barrel_regular_01
+        (0x2c5f7133, 0xac2fa8cb),                                           # weaponmod_pistol_polymer_slide_regular_01
+        (0x3bff743d, 0xa22589b9),                                           # weaponmod_pistol_polymer_sight_regular_01
+        (0x5ff0d82f, 0x0a8f7d14),                                           # weaponmod_pistol_polymer_trigger_regular_01
+        (0x73e9e610, 0xf516f908),                                           # Full Auto
+        (0xfd17e8ea, 0xcfe1986b),                                           # weaponmod_pistol_polymer_frame_regular_01
+    )),
+    'weaponspec_smg_assault_default': (0xbd4cc99d, 0x240e43d6, (          # AdB PD-90
+        (0x01ce1635, 0x126d51dc),
+        (0x4fcd4837, 0x0685733c),
+        (0x52b9baa4, 0x2b99cee9),
+        (0x6c3bd892, 0x611cbaf9),
+        (0x76c78d85, 0x11df8310),
+        (0xb4a7d269, 0xb738d1ce),
+        (0xc4b8e144, 0x6844819b),
+        (0xfb877597, 0xa57aa164),
+        (0xfd54e5a5, 0x6cb52305),
+    )),
+    'weaponspec_tacrifle_marksman_default': (0x388f0b4f, 0x79eacd20, (    # Hillinger M306
+        (0x18cfe777, 0x130043f4),
+        (0x23be111d, 0xe1a080e9),
+        (0x68a0ef81, 0xf24cefbb),
+        (0x99b53598, 0xb0bd1888),
+        (0xa1b8b575, 0x505f0d2c),
+        (0xa6729db2, 0x4ca05bd2),
+        (0xe060be6e, 0x14e01e0c),
+        (0xff4df941, 0x03d6567c),
+    )),
+    'weaponspec_launched_grenade_default': (0x8a61ac9b, 0xdb6f4fa0, (     # Deever Tech GLR40
+        (0x18f93dfd, 0xb489b2c3),
+        (0x60abd50d, 0x742614ec),
+        (0x904ae632, 0xcdd44c6d),
+        (0xe03724f3, 0x20d21cdc),
+    )),
+    'weaponspec_launched_rpg_default': (0xba673de7, 0xd0685340, ()),       # Hauners H-AT RPG: the kit has no parts
+    'weaponspec_heavy_gpmg_default': (0xa1bf5c2b, 'slotid_weaponkit_heavy_gpmg', (   # Goodwin LMG 6 (0x44fdad6b)
+        (0x11c33723, 0x480b65aa),
+        (0x1b31db19, 0x79a55ad3),
+        (0x653c3a97, 0xd1cb4b44),
+        (0x7045d3c4, 0xdf931412),
+        (0x7f096f90, 0x40844537),
+        (0x8093feb4, 0x36ff043e),
+        (0x885dc69d, 0x8ad90b8e),
+        (0x999903eb, 0xad5fbf30),
+        (0xa79ef6c5, 0x504e40ab),
+        (0xc08f7b81, 0x319de57a),
+    )),
 }
+# the guns above that 1.55.0 added (the GPMG's recipe changed); guns.read marks them new and not tested on a PS5
+NEW_155 = ('weaponspec_pistol_polymer_auto', 'weaponspec_smg_assault_default', 'weaponspec_tacrifle_marksman_default',
+           'weaponspec_launched_grenade_default', 'weaponspec_launched_rpg_default', 'weaponspec_heavy_gpmg_default')
 
 # the guns above that held only a finish before 1.53.0, with that finish (guns.read names one a save still holds that way)
 FINISH_ONLY_BEFORE = {
@@ -165,4 +236,12 @@ LABELS = {
     0x8a47693c: 'Goodwin Comshot 12',
     0xf6f083a9: 'Fairview FF-50',
     0xc4e9d4ed: 'Shrewsbury SMS-01',
+    # 1.55.0 (the item database's name labels, idb_weapon)
+    0x58a6daa2: 'Klose K17 MCD',
+    0x78f78bad: 'AdB PD-90',
+    0xacbf3e81: 'Hillinger M306',
+    0x7115d13a: 'Deever Tech GLR40',
+    0x1fef3cbd: 'Hauners H-AT',
+    0x517ab3f0: 'Molotov',                  # gundata.THROWN_155
+    0x82ace2d4: 'Flash Grenade',
 }

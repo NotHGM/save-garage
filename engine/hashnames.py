@@ -77,6 +77,12 @@ def _table():
         put(h, 'collectible', name='wyman%svehicle' % car)
     for h in c2.KENTON_TREASURES:                  # keys not cracked; what they are is known
         put(h, 'collectible', label='Kenton treasure')
+    for h in c2.WYMAN_SHELLS_ALL:                  # 1.55.0: the shells of Wyman's Classic Car Collection (excon.zmt)
+        put(h, 'collectible', label="Wyman's car shell")
+    for h, label in c2.CARD_LABEL.items():          # 1.55.0: the collectible cards, by the name of their card item
+        put(h, 'collectible', label='Collectible card: ' + label)
+    for h, item in c2.CARD_ITEM.items():
+        put(item, 'item', label='Collectible card: ' + c2.CARD_LABEL[h])
     for h, n in savekeys.KEY_NAMES.items():
         put(h, 'key', name=n)
     for h, n in savekeys.SECTION_NAMES.items():

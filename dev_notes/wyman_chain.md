@@ -273,3 +273,45 @@ the layout differs. From 3 the gate can be checked against a car really collecte
 Undoing a sweep outright is possible to detect: the sweep wrote every untouched member with one shared timestamp, the
 save time of that edit. But putting those entries back to (0, 0) is only safe once 1 and 4 show that the chain
 resumes when the shells are unscanned and doesn't need its stage written as well.
+
+## 1.55.0: the 15 shell keys, and an experimental undo
+
+### The keys, from the game files
+
+The research for 1.55.0 (dev_scratch/findings/world-progress.md, section 2) found the shells in the game data:
+`story000.rpf/levels/americas/gameshapes/americasstory000.rpf/americasstory000/collectibles/excon.zmt`, a GameShape
+container with 23 nodes whose discoverable presets name the layer `excon_projectcars`. Its per-node selectors switch a
+config on by a CollectibleId condition, and those ids are 15 UniqueCollectibles keys:
+
+    19bdda73 572e80f9 0860b7b9 6c6cab75 e821aa64 459290fb f6181328 d2637ee8
+    a0159a4d 50c8c888 33c441b0 cefaf090 53c7ad65 b02ce62e abd9fea9
+
+- All 15 are unnamed Unique keys (they were among the 112 "unidentified"). None is in the 146 scan family.
+- The three Transgressor keys (459290fb, 53c7ad65, b02ce62e) are among them.
+- Mamba GT, for saves/SARC0001: of the four candidates above, d2637ee8 and 50c8c888 are in the container and
+  4e590c48 and 19b975a3 are not. So the two Mamba shells of its thread are d2637ee8 and 50c8c888.
+- f6181328 is a shell key too (found after the Mambas in SARC0001, and in saves/SARC0005 (1)); its car isn't known.
+- 19bdda73 also gates a Vehicle layout in the prop container (`AND(NOT(COLL), TAG 0baec8c3)`), probably the wreck.
+- Which key is which car is still not settled: the node positions are decoded, but the selector-to-node link goes
+  through shared hashmap clusters.
+
+### What 1.55.0 changes
+
+- `collectibles2.WYMAN_SHELLS_ALL` holds the 15. They are named now, so 'unidentified' is 97 keys, and neither it,
+  'everything', 'playlists' nor 'flamingoplaylists' ever writes a shell. The old gate (story at 100% and the five cars
+  collected) still holds the 97 back.
+- read() reports each shell (`other.wymanShells`: entry, found, swept) and `repairs.wymanShells.swept`.
+- **Undo (experimental, `repair: ['wyman_shells']`, opt-in 'wymanshells').** Each shell found with a timestamp that
+  SWEEP_MIN (20) or more entries share goes back to (0, 0). No game-written save here has more than 3 entries on one
+  real time, and every game-written shell has its own time, so shells scanned in play stay. No counter moves (the
+  sweep raised none). On saves/SARC0009 (swept by another tool, every entry at 1) all 15 go back; on the owner's
+  game-written saves none.
+- The page shows it under Experiments, "Card sets and Wyman's shells", and says plainly that it isn't tested and that
+  Wyman may not count the shells again.
+
+### Still to test (PS5)
+
+The owner's save C above (swept, then played into "came up on these Riatas") with the undo applied: load it, scan a
+Riata wreck at Key Lento, Southwind or Shoeless Keys, and see whether Wyman answers with the first-shell text ("Heyy, a
+'70 Riata!"). If he does, the chain counts again from the table and the undo works; if not, the stage is kept
+elsewhere and the undo alone doesn't help. Also check whether the Mamba and Riata wrecks come back on the map.

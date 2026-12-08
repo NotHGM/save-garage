@@ -62,7 +62,8 @@ class Pieces(unittest.TestCase):
         self.assertGreaterEqual(sum(1 for p in P.PIECES if p['who'] == 'lucia'), 15)
         for p in P.PIECES:
             with self.subTest(p['id']):
-                self.assertEqual(items.TRY_ON[p['id']], {'who': p['who'], 'cat': p['cat'], 'words': p['words']})
+                self.assertEqual(items.TRY_ON[p['id']], dict({'who': p['who'], 'cat': p['cat'], 'words': p['words']},
+                                                             **({'sub': p['sub']} if p['sub'] else {})))   # the bags: 'sub'
                 self.assertIn('_%s_' % BODY[p['who']], p['drawable'])           # made for that character's body
                 self.assertIn('_%s_' % BODY[p['who']], p['model'] + '_')
                 self.assertIn(p['cat'], ('full', 'tops', 'bottoms', 'shoes', 'hats', 'glasses', 'under', 'other'))
@@ -76,7 +77,7 @@ class Pieces(unittest.TestCase):
             with self.subTest(p['id']):
                 self.assertNotIn(i, items.ITEMS)
                 self.assertNotIn(p['id'], GW.GAME_ITEMS)                         # not in the game's item database either
-                self.assertNotIn(i, garmentdrops.DROPPED)
+                self.assertEqual(i in garmentdrops.DROPPED, p['dropped'])          # 1.55.0: only the dropped masks
                 self.assertNotIn(i, hides)
                 self.assertNotIn(p['id'], items.clothing_ids(p['who']))
 
@@ -102,7 +103,7 @@ class Pieces(unittest.TestCase):
                 g = garments.info(p['id'])
                 self.assertEqual((g['label'], g['who'], g['inCatalogue']), (p['name'], [p['who']], False))
                 self.assertIn('may not stay on', g['note'])
-                self.assertIn('other characters only', g['note'])
+                self.assertIn('a PS5 dropped it' if p['dropped'] else 'other characters only', g['note'])   # 1.55.0 masks
                 for s in (g['note'], p['name'], *p['words']):
                     self.assertNotIn('—', s)
         # the Mascot costume's other colours join its families

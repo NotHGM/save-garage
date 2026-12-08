@@ -15,6 +15,46 @@ $manager = $null
 $pipe = $null
 $client = $null
 function Save-State { $script:state | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $ReadyFile -Encoding UTF8 }
+# Architecture facts for a failure report (1.54.0: 0x800700C1 BadImageFormatException on Windows on ARM64): which
+# processor this broker runs as, and which processor the Xbox app's sign-in library was built for. A pure ARM64 process
+# cannot load an x64 or ARM64EC library, and an x64 process cannot load an ARM64 one; 0x800700C1 is that mismatch. Names
+# no account. Every step is guarded: a report that can't be made must never hide the real error.
+function Get-PeMachine([string]$path) {
+    try {
+        $fs = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+        try {
+            $br = New-Object IO.BinaryReader($fs)
+            if ($fs.Length -lt 64 -or $br.ReadUInt16() -ne 0x5A4D) { return $null }
+            $fs.Position = 60
+            $pe = $br.ReadInt32()
+            if ($pe -lt 0 -or $pe + 6 -gt $fs.Length) { return $null }
+            $fs.Position = $pe
+            if ($br.ReadUInt32() -ne 0x4550) { return $null }
+            return [int]$br.ReadUInt16()
+        } finally { $fs.Dispose() }
+    } catch { return $null }
+}
+function Get-MachineName($machine) {
+    if ($null -eq $machine) { return 'unreadable' }
+    $name = switch ([int]$machine) { 0x8664 { 'x64 or ARM64EC' } 0xAA64 { 'ARM64' } 0x14C { 'x86' } 0xA641 { 'ARM64EC' } 0x1C4 { 'ARM' } default { 'unknown' } }
+    return ('{0} 0x{1:X4}' -f $name, [int]$machine)
+}
+function Get-ArchReport {
+    $report = [ordered]@{}
+    try { $report.process = [string][System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture } catch { $report.process = $(if ([Environment]::Is64BitProcess) { '64-bit' } else { '32-bit' }) }
+    try { $report.os = [string][System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture } catch {}
+    $report.env = [string]$env:PROCESSOR_ARCHITECTURE
+    if ($env:PROCESSOR_ARCHITEW6432) { $report.envNative = [string]$env:PROCESSOR_ARCHITEW6432 }
+    $report.powershell = [string]$PSVersionTable.PSVersion
+    try { $report.clr = [string]$PSVersionTable.CLRVersion } catch {}
+    try { $report.hostMachine = Get-MachineName (Get-PeMachine ([System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName)) } catch {}
+    $files = @()
+    try { if ($script:initType) { $dir = [IO.Path]::GetDirectoryName($script:initType.Assembly.Location)
+        $files += @(Get-ChildItem -LiteralPath $dir -Filter 'Microsoft.GamePlatform*.dll' -ErrorAction Stop | ForEach-Object { $_.FullName }) } } catch {}
+    try { foreach ($m in [System.Diagnostics.Process]::GetCurrentProcess().Modules) { if ($m.ModuleName -like 'Microsoft.GamePlatform*') { $files += $m.FileName } } } catch {}
+    $report.libraries = @($files | Select-Object -Unique | Select-Object -First 6 | ForEach-Object { '{0}: {1}' -f [IO.Path]::GetFileName($_), (Get-MachineName (Get-PeMachine $_)) })
+    return $report
+}
 # GTA VI's title (0x7952987A): every Xbox SCID ends in its title ID. The all-zero SCID is the sign-in session's, which
 # reaches no storage at all.
 $gta6ScidSuffix = '7952987a'
@@ -196,6 +236,7 @@ try {
     $state.errorType = $deep.GetType().FullName
     $state.hresult = ('0x{0:X8}' -f ($deep.HResult -band 0xffffffffL))
     $state.errorLine = $_.InvocationInfo.ScriptLineNumber
+    try { $state.arch = Get-ArchReport } catch {}
     if ($state.stage -eq 'ProfileCheck' -and $script:requestStage) { $state.requestStage = $script:requestStage }
     # Only this script's own reasons are copied (they name no account), so Save Garage can say what to do.
     $knownReasons = @('No Xbox app account is signed in', 'Native server profile verification failed', 'Selected Xbox app account mismatch',

@@ -45,12 +45,15 @@ class Everything(unittest.TestCase):
         self.out, self.log = K.apply(self.src, ARGS)
 
     def test_every_collectible_is_found(self):
+        # 1.55.0: but the 8 hideout watches (their hideouts not looted here: HIDEOUT WATCHES) and Wyman's 15 shells
+        held = len(K.HIDEOUT_WATCHES)
         for c in K.read(self.out)['categories']:
             if c['state'] != 'alias':
-                self.assertEqual((c['found'], c['otherState']), (c['entries'], 0), c['key'])
+                self.assertEqual((c['found'], c['otherState']), (c['entries'] - (held if c['key'] == 'watches' else 0), 0), c['key'])
         tabs = K._tables(fl.Save(self.out).text(K.SEC))
         flags = [int(f) for f in tabs['U']['cols'][K.K_FLAGS][1]]
-        self.assertEqual(sum(1 for f in flags if f == 0), len(K.HOOPS))     # the hoops (hoops.py)
+        self.assertEqual(sum(1 for f in flags if f == 0), len(K.HOOPS) + held + len(K.WYMAN_SHELLS_ALL))
+        self.assertTrue(all(e == (0, 0) for e in entries(self.out, 'U', K.WYMAN_SHELLS_ALL)))
 
     def test_wyman_cars_and_hoops_are_left_alone(self):
         self.assertEqual(entries(self.out, 'U', K.WYMAN.values()), list(WYMAN_DONE.values()))   # never written
@@ -73,9 +76,18 @@ class Everything(unittest.TestCase):
         self.assertEqual(K._entry(tabs, 'I', second), (0, 0, 0, 0))
 
     def test_the_lines_without_a_counter_read_100(self):
-        for line in ('waink', 'underwater', 'magazines', 'styles', 'cardsets', 'kenton', 'flamingos_or_playlists_1',
+        for line in ('waink', 'underwater', 'magazines', 'cardsets', 'kenton', 'flamingos_or_playlists_1',
                      'flamingos_or_playlists_2'):
             self.assertEqual(pct(self.out, line), 100.0, line)
+        # DISCOVERED STYLES: 26 watches and 39 magazine styles, the hideout watches still to pick up in their hideouts
+        self.assertAlmostEqual(pct(self.out, 'styles'), fl.pct32(26 + 39, 70), places=4)
+
+    def test_styles_reach_100_once_the_hideouts_are_looted(self):
+        import gangs
+        rows = [('bool', gangs.B_SLOT_TAKEN, gangs.SLOTS[0], o, True) for o, _ in K.HIDEOUT_WATCHES]
+        rows += [('int32', gangs.B_SLOT_ITEM, gangs.SLOTS[0], o, 0x6a3946ae) for o, _ in K.HIDEOUT_WATCHES]   # 'Crowex Watch'
+        out, _ = K.apply(done_save(extra_rows=rows), ARGS)
+        self.assertEqual(pct(out, 'styles'), 100.0)
 
     def test_second_run_changes_nothing(self):
         again, log = K.apply(self.out, ARGS)

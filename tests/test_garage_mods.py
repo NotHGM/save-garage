@@ -82,7 +82,8 @@ class Tables(unittest.TestCase):
     def test_generator_up_to_date(self):
         v = GAMEDATA + 'out/vehicles/vehicles/'
         r = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'gen_garagemods.py'), v + 'vehicles.json',
-                            v + 'liveries.json', GAMEDATA + 'work/itemdb/catalog_sp.json', '--check'],
+                            v + 'liveries.json', GAMEDATA + 'work/itemdb/catalog_sp.json',
+                            GAMEDATA + 'out/text/data.rpf/data/lang/american_final.rpf', '--check'],
                            capture_output=True, text=True)
         self.assertEqual(r.stdout.strip(), 'up to date', r.stderr)
 
@@ -149,7 +150,8 @@ class OnARealSave(unittest.TestCase):
         self.assertIn('not tested on a PS5', r['mods']['note'])
         self.assertIn(self.imp['model'], r['mods']['models'])
         self.assertIn(fl.hexid(model_of('buffalo6')), r['mods']['addModels'])
-        self.assertEqual(set(r['mods']['models'][self.imp['model']][0]), {'slot', 'hash', 'label', 'stock', 'options', 'nullable'})
+        self.assertEqual(set(r['mods']['models'][self.imp['model']][0]), {'slot', 'hash', 'label', 'stock', 'options', 'nullable',
+                                                                         'new', 'model3d'})
         baller = next(c for c in r['vehicles'] if c['key'] == '190407df')
         self.assertEqual((baller['modEdit'], baller['modWhy'], baller['mods']), (False, 'not_parked', None))
 

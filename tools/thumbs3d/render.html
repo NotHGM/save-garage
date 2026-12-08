@@ -12,8 +12,15 @@ const v = new Viewer(document.getElementById('h'), {view: [0.18, 0.12, 1], quali
 v.renderer.setPixelRatio(1);
 v.resize();
 // one garment, framed on its own; the picture as WebP (transparent background)
-window.thumb = async file => {
-  await v.show({url: '/assets/' + file, meshopt: true});
+window.thumb = async (file, tint = null) => {
+  const obj = await v.show({url: '/assets/' + file, meshopt: true});
+  // a colourway of a shared model (colours_baked false): its colour on the neutral fabric, as the page's tint does
+  // (on copies of the materials, so the viewer's cached model keeps its own)
+  if (tint) obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone();
+    for (const m of [].concat(o.material)) if (m.color) { m.color.setRGB(tint[0] / 255, tint[1] / 255, tint[2] / 255, THREE.SRGBColorSpace); m.needsUpdate = true; }
+  });
   v.zoom(0.9);
   v.render();
   return v.renderer.domElement.toDataURL('image/webp', 0.86);

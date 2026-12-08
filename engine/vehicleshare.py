@@ -99,7 +99,7 @@ MARKER = 0x41c9fac3                                    # the non-spawnable marke
 NEVER_SLOTS = frozenset({g.S_PROPERTY, g.S_AMBIENT, g.S_GARAGE, *g.SPOT})
 # mod slots whose parts the game shares between models (rims, liveries, aerials, tow hitches): a part of one of these
 # from another model's list is no sign of a wrong code (the owner's cars carry such rims and tow hitches)
-SHARED_SLOTS = frozenset({'rims', 'livery', 'aerials', 'aerial_mounts', 'towing'})
+SHARED_SLOTS = frozenset({'rims', 'livery', 'aerials', 'aerial_mounts', 'towing'}) | frozenset(gm.SHARED)   # 1.55.0: the shop slots
 
 WORD_INDEX = {w: i for i, w in enumerate(vd.WORDS)}
 ITEM_INDEX = {w: i for i, w in enumerate(vd.ITEMS)}

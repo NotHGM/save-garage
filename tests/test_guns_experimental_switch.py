@@ -19,7 +19,7 @@ from test_guns_copy_recipes import make_save
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
-LINE = 'Added guns go to your car’s trunk, like guns you buy: open the trunk to take one. Grenades and sticky bombs go straight to the weapon wheel. Finishes, ammo and parts for guns you already own work as before.'
+LINE = 'Added guns go to your car’s trunk, like guns you buy: open the trunk to take one. Grenades, sticky bombs, Molotovs and Flash Grenades go straight to the weapon wheel. Finishes, ammo and parts for guns you already own work as before.'
 TEXTS = [LINE, 'Everything: every finish and part', 'Add guns a character doesn’t have (they go to the car’s trunk):',
          'Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Tested on '
          'a PS5: a Duke {0} added this way was in the car’s trunk, and Jason took it and carried it. Only guns whose parts '

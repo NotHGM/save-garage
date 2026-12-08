@@ -195,7 +195,9 @@ TAGS = {'game': 'seen in a game-written save', 'edited': 'only seen in edited sa
         'edition': 'edition or bonus item', 'story': 'story item: adding it before its mission may clash',
         'watch': 'luxury watch: gang hideouts hand these out; owning one first may stop a hideout watch counting as picked up',
         'gamedata': 'from the game\'s own outfits, never seen as a wardrobe item in a save: the game may drop it',   # tools/gen_gamewardrobe.py
-        'itemdb': 'in the game\'s item database but never seen in a save: the game may drop it; not tested on a PS5'}   # tools/gen_itemdbwardrobe.py
+        'itemdb': 'in the game\'s item database but never seen in a save: the game may drop it; not tested on a PS5',   # tools/gen_itemdbwardrobe.py
+        'anycamo': 'a camo for any gun from the game\'s item database (1.55.0): not tested on a PS5; left out of the bulk adds, '
+                   'so it is added one at a time'}   # tools/gen_weaponcamos.py
 
 
 def wanted():

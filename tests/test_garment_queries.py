@@ -23,9 +23,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 JS = ROOT / 'ui' / 'garmentsearch.js'
 TYPES = garments._types()
 CAT = {e['id']: e['cat'] for e in IC.ITEMS}
-# the page's search words for a catalogue category (ui/app.js GG3_CAT_WORD)
+# the page's search words for a catalogue category (ui/app.js GG3_CAT_WORD) and the category's name it searches too
+# (GG3_CAT_LABEL, else WD_CATS' name). The catalogue's "bags" holds only gloves: "glove" and "Gloves" (after 1.54.0; "bag"
+# and "Bags and gloves" listed the gloves for a bag search)
 CAT_WORD = {'tops': 'top', 'bottoms': 'bottom', 'shoes': 'shoe', 'hats': 'hat', 'glasses': 'glasses', 'jewellery': 'jewellery',
-            'underwear': 'underwear', 'bags': 'bag', 'piercings': 'piercing'}
+            'underwear': 'underwear', 'bags': 'glove', 'piercings': 'piercing'}
+APP = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+CAT_LABEL = dict(re.findall(r"\['(\w+)', '([^']+)', 1\]", APP[APP.index('const WD_CATS = '):APP.index('const WD_CAT_ICON')]))
+CAT_LABEL.update(bags='Gloves')
 
 
 def corpus():
@@ -38,6 +43,7 @@ def corpus():
         cap = lambda w: w[:1].upper() + w[1:] if w else ''  # noqa: E731
         texts = [lab[0] if lab else '', cap(v[1] or ''), v[5] or '', *f[5], f[4] or '', f[0].capitalize(), t, TYPES.get(t, ''), h,
                  'costume' if lab and lab[4] == 'costume' else '', CAT_WORD.get(CAT.get(h), ''),
+                 CAT_LABEL.get(CAT.get(h), '') if CAT.get(h) in CAT_WORD else '',
                  *items.TRY_ON.get(h, {}).get('words', [])]                 # the try-on pieces' words (gg3SearchAll)
         out.append([h, v[0], f[0], [x for x in texts if x]])
     return out
@@ -76,11 +82,24 @@ QUERIES = [
     ['animal costume', {'first_name': r'(?i)animal|mascot', 'full': True}],
     ['onesie', {'first_name': r'(?i)onesie|animal', 'full': True}],
     ['mermaid tail', {'first_item': '8a8f4553', 'full': True}],
-    ['werewolf mask', {'first_item': 'b93f835c', 'full': True}],
+    ['werewolf mask', {'first_name': r'(?i)^werewolf mask', 'full': True}],   # 1.55.0: its family holds the shop colours too
+    ['neck gaiter', {'first_name': r'(?i)neck gaiter', 'full': True}],         # 1.55.0: the masks (tryonpieces MASKS)
+    ['diving mask', {'first_name': r'(?i)diving mask', 'full': True}],
+    ['hockey mask', {'first_name': r'(?i)hockey mask', 'full': True}],
+    ['ski mask', {'first_name': r'(?i)ski mask', 'full': True}],
     ['bunny mask', {'first_name': r'(?i)rabbit|bunny', 'full': True}],
     ['firefighter', {'first_name': r'(?i)firefighter', 'full': True}],
     ['maid outfit', {'first_item': '38a6b07a', 'full': True}],
     ['devil horns', {'first_name': r'(?i)demon horns', 'full': True}],
+    # after 1.54.0: the bags (tryonpieces.py BAGS) and the game's own air tanks; a bag search lists no gloves
+    ['backpack', {'first_name': r'(?i)air tank', 'full': True, 'no_type': 'gloves'}],
+    ['scuba tank', {'first_name': r'(?i)air tank', 'full': True}],
+    ['fanny pack', {'first_name': r'(?i)waist bag', 'full': True, 'no_type': 'gloves'}],
+    ['bum bag', {'first_name': r'(?i)waist bag', 'full': True}],
+    ['waist bag', {'first_name': r'(?i)waist bag', 'full': True}],
+    ['bag', {'first_name': r'(?i)bag|backpack', 'full': True, 'no_type': 'gloves'}],
+    ['bags', {'first_name': r'(?i)bag|backpack', 'full': True, 'no_type': 'gloves'}],
+    ['gloves', {'first_name': r'(?i)glove', 'full': True}],
 ]
 
 
@@ -128,6 +147,15 @@ console.log(JSON.stringify(out));"""
                     self.assertIn('fingerless', F.FAMILIES[top['k']][5])
                 if 'first_words' in want:
                     self.assertIn(want['first_words'], F.FAMILIES[top['k']][5])
+                if 'no_type' in want:
+                    self.assertFalse([r for r in res if F.FAMILIES[r['k']][2].startswith(want['no_type'])], res)
+
+    def test_category_words_are_the_pages(self):
+        src = APP[APP.index('const GG3_CAT_WORD = '):]
+        self.assertEqual(dict(re.findall(r"(\w+): '([^']+)'", src[:src.index('};')])), CAT_WORD)
+        self.assertIn("const GG3_CAT_LABEL = {bags: 'Gloves'};", APP)
+        self.assertEqual(CAT_LABEL['bags'], 'Gloves')
+        self.assertEqual(CAT_LABEL['tops'], 'Tops')
 
     def test_the_partial_mode_ranks_every_word_first(self):
         for q, res in self.got.items():

@@ -156,6 +156,18 @@ WHERE ADDED GUNS GO (1.53.0, PS5 test rounds 1 to 4 of 6 Dec 2026). The weapon w
   wheel. Nothing in the save says why; the More guns list is not confirmed on a PS5. read() says where added guns go
   (addedTo 'trunk'); the page keeps adding a gun behind its Experimental switch and says to look in the car's trunk.
 
+NEW IN 1.55.0 (experimental, not tested on a PS5; NEW_155, read() marks each 'new' and says where it 'arrives')
+  * Five shop guns on the More guns list, the Klose K17 MCD, AdB PD-90, Hillinger M306, Deever Tech GLR40 and Hauners
+    H-AT RPG, and the Goodwin LMG 6 switched from Francisco's story kit to the shop's standard kit a1bf5c2b and its 10
+    parts: gamekits.py, the item database's default kits, checked part for part against the saves. Written stored like
+    every added gun, so they arrive in the car's trunk.
+  * The Molotov and the Flash Grenade (gundata.THROWN_155), written like the frag grenade: carried, no kit, not in
+    OwnedWeaponsHistory, with their ammo row (5 Molotovs, 3 Flash Grenades), so they arrive in the weapon wheel. Their
+    weapons-list row's DamageModes and $0x73d707b5 are the values every game-written row of them holds
+    (gundata.THROWN_COLUMNS; the grenade and sticky bomb keep 0 and 0).
+  * finishOnly is now only about the eight guns earlier versions added with a finish (gamekits.FINISH_ONLY_BEFORE): a
+    Goodwin LMG 6 holding only Francisco's kit is how the story gives it, not an old Save Garage edit.
+
 RISK: experimental. Added guns go to the car's trunk (PS5-tested for a Duke 1922, round 4; the More guns list not
 confirmed); Legendary weapons (1.53.1, equipped) PS5-tested by vyriith for the Little Friend W-10 and Lyle's H&L .38, the
 rest experimental; Standout weapons (1.53.1) written as an Xbox pickup wrote it.
@@ -207,6 +219,11 @@ OTHER = {'lucia': 'jason', 'jason': 'lucia'}
 UNLISTED = {J(n) for n in gunvariants.RECIPES} - gunvariants.DISCOVERED
 UNARMED = J('weaponspec_unarmed_default')
 THROWN_BY_HASH = {J(sp): (sp, ammo, amt) for sp, (ammo, amt) in gundata.THROWN.items()}
+# the weapons-list row's DamageModes and $0x73d707b5 of a thrown weapon, as game-written saves hold it (0 and 0 for the
+# frag grenade and sticky bomb; the Molotov and Flash Grenade, 1.55.0: gundata.THROWN_COLUMNS)
+THROWN_COLUMNS = {J(sp): v for sp, v in gundata.THROWN_COLUMNS.items()}
+# 1.55.0: the guns and thrown weapons new in this version, marked new and not tested on a PS5 (NEW IN 1.55.0)
+NEW_155 = frozenset(gamekits.NEW_155) | frozenset(gundata.THROWN_155)
 _ITEMS_BY_HASH = {J(n): n for n in itemnames.ITEM_NAMES}
 ITEM_LIMIT, ITEM_RESERVE, ITEM_MAX = money.ITEM_LIMIT, money.ITEM_RESERVE, money.ITEM_MAX
 _HEX = re.compile(r'(?:0x)?([0-9a-fA-F]{8})')
@@ -229,7 +246,7 @@ def _label(spec):
     """(what the game calls the weapon, its kind when the name doesn't say it), as the Ammo tab shows weapons."""
     h = J(spec)
     kind = savedit.weapon_label(spec)
-    label = itemnames.ITEM_LABELS.get(h) or gamelabels.QUALIFIER_LABELS.get(h) or gamekits.LABELS.get(h)
+    label = itemnames.ITEM_LABELS.get(h) or gamekits.LABELS.get(h) or gamelabels.QUALIFIER_LABELS.get(h)
     if not label:
         return kind, ''
     return label, ('' if kind.split(' ')[0].lower() in label.lower().replace(' ', '') else kind)
@@ -484,7 +501,7 @@ def _finish_only(view):
         if r['list'] != 3 or r['parent_guid'] != view['container'] or r['slot'] != OWNED_SLOT:
             continue
         spec = _SHOP_KITS.get(r['item'])
-        if spec is None:
+        if spec is None or r['item'] not in gamekits.FINISH_ONLY_BEFORE:      # 1.55.0: the story's GPMG is the game's shape
             continue
         kits = {c['item'] for c in by_parent.get(r['guid'], ()) if c['list'] == 1}
         if not kits or _h(gamekits.RECIPES[spec][0]) in kits:
@@ -592,6 +609,12 @@ def _inventories(t):
 
 
 # ---------------------------------------------------------------- read
+def _arrival(spec):
+    """Where an added weapon is found in the game ('wheel': thrown weapons, written carried; 'trunk': every gun, written
+    stored, WHERE ADDED GUNS GO) and whether it is new in 1.55.0 (not tested on a PS5)."""
+    return {'arrives': 'wheel' if spec in gundata.THROWN else ADDED_TO, 'new': spec in NEW_155}
+
+
 def _weapon_candidates():
     """{hash: 'seen' | 'named-finish'} for the weapon entries 'discover' can add (never the guns no save shows)."""
     import compendium
@@ -646,14 +669,14 @@ def read(b):
             label, kind = _label(spec)
             entry = {'id': fl.hexid(J(spec)), 'name': spec, 'label': label, 'kind': kind, 'rows': rows_of(spec),
                      'thrown': spec in gundata.THROWN, 'ammo': gundata.THROWN.get(spec, (None, None))[1],
-                     'discovered': None if found is None else J(spec) in found}
+                     'discovered': None if found is None else J(spec) in found, **_arrival(spec)}
             state = _state(spec, view)
             c['offered' if state == 'can_add' else 'owned' if state == 'owned' else 'left'].append(entry)
         for spec in EXPERIMENTAL[who]:
             label, kind = _label(spec)
             entry = {'id': fl.hexid(J(spec)), 'name': spec, 'label': label, 'kind': kind, 'rows': rows_of(spec),
                      'thrown': spec in gundata.THROWN, 'ammo': gundata.THROWN.get(spec, (None, None))[1],
-                     'discovered': None if found is None else J(spec) in found, 'experimental': True}
+                     'discovered': None if found is None else J(spec) in found, 'experimental': True, **_arrival(spec)}
             state = _state(spec, view)
             c['experimental' if state == 'can_add' else 'experimentalOwned' if state == 'owned' else 'experimentalLeft'].append(entry)
         c['finishOnly'] = _finish_only(view)
@@ -673,7 +696,8 @@ def read(b):
                     'rows': wp['rows'], 'parts': wp['parts'], 'thrown': wp['thrown'],
                     'ammo': wp['ammo'][1] if wp['thrown'] else None,
                     'from': other, 'fromName': NAME[other],
-                    'discovered': None if found is None else h in found, 'experimental': True})
+                    'discovered': None if found is None else h in found, 'experimental': True,
+                    'arrives': 'wheel' if wp['thrown'] else ADDED_TO, 'new': False})
             copy_list.sort(key=lambda x: (x['label'].lower(), x['id']))
             c['copyable'] = copy_list
         chars.append(c)
@@ -1171,8 +1195,9 @@ def _add_planned(batch, who, wp, view):
     g = money._fresh_guid(batch.v)
     thrown = wp['thrown']
     t = batch.flush()                                   # the weapon row is spliced into the text itself
+    damage, x73 = THROWN_COLUMNS.get(wp['item'], (0, 0)) if thrown else (0, 0)
     batch.txt, _ = _append_weapon_row(t, batch.nth, {
-        G: g, P: cidx, I: wp['item'], S: UNOWNED_SLOT if thrown else OWNED_SLOT, Q: 1, F: False, DAMAGE: 0, ATTACH: M32, X73: 0,
+        G: g, P: cidx, I: wp['item'], S: UNOWNED_SLOT if thrown else OWNED_SLOT, Q: 1, F: False, DAMAGE: damage, ATTACH: M32, X73: x73,
         LOCATIONS: INVENTORY_ID[who] if thrown else 0, SOURCES: 0 if thrown else INVENTORY_ID[who],
         FAVOURITE: True, X08: True, X59: False})
     batch.v['items_n'] += 1                             # its Items entry (its Guid is in .v's used already)
@@ -1267,7 +1292,8 @@ def _verify(old_inv, new_inv, old_view, who, planned, history_add):
         if wr['slot'] != (UNOWNED_SLOT if thrown else OWNED_SLOT):
             raise fl.FeatureError('verify_failed')
         val = {k: (v if isinstance(v, list) else v['$data'])[wr['pos']] for k, v in W.items()}
-        want = {Q: 1, F: False, DAMAGE: 0, ATTACH: M32, X73: 0, LOCATIONS: INVENTORY_ID[who] if thrown else 0,
+        damage, x73 = THROWN_COLUMNS.get(wp['item'], (0, 0)) if thrown else (0, 0)
+        want = {Q: 1, F: False, DAMAGE: damage, ATTACH: M32, X73: x73, LOCATIONS: INVENTORY_ID[who] if thrown else 0,
                 SOURCES: 0 if thrown else INVENTORY_ID[who], FAVOURITE: True, X08: True, X59: False}
         if any(val[k] != v for k, v in want.items()):
             raise fl.FeatureError('verify_failed')

@@ -77,3 +77,35 @@ offered. The existing cards option is unchanged (checklist line only, card_items
 
 Until then the advice for #121 stands: to earn Don't Touch My Deck, collect (or re-collect) the cards in the game. A
 card the edit marked found can still be picked up and it goes into the pocket as a real card item.
+
+## 1.55.0: all 480 mapped, card items given
+
+The 1.55.0 research (dev_scratch/findings/world-progress.md, section 1) cracked the key from the game's prop container:
+the 13 card layouts of `container_excon_and_collectibles.zmt` pair a CollectibleId with a card prop, and from those pairs
+
+    table key = joaat('collectiblecards' + team + player + colour)
+
+(`collectiblecardsswingerskingsilver` = dacfae14, `collectiblecardsedunisurgeonpink` = e33a6d7a). The item database's
+480 card items carry the same props, so every key has its item and label. All four game-written pairs above agree,
+and the split pair is resolved: 351ae1d5 > 6eab07b0 Leroy Rook (Silver), 31934269 > 78830409 Anthony Herndon (Silver).
+`engine/carddata.py` (written by `tools/gen_carddata.py` from the private research table) ships key, item, team,
+player and label only.
+
+Holding a card means having its item. In SARC0001 (game-written) 40 of its 41 cards at stateFlags 5 have their item in
+a pocket (the one without is Ichiro Yamada (Silver), 2703387e); a card at (7, 2, 1) holds one, sold cards (7, 1, 1)
+none. Other game-written saves: 5 of 5, 3 of 3, 12 of 12. The bulk-edited saves have 479 or 480 found and 3 to 5 items.
+
+What collectibles2 does now (CARD ITEMS, CARD SETS):
+
+- `card_items: 'give'` with `card_character`: every card at stateFlags 5 whose item no inventory holds gets one pocket
+  row (items.add_pocket_rows, the shape point 3 above shows). Sold and held cards are skipped. The same alone is the
+  repair `repair: ['card_items']`, offered when cards are found without their items.
+- `cards: 'sets_but_one'` (experimental 'cardsets'): every card of every team found and given, except all cards of one
+  player per team, left for a real pickup.
+
+PS5 tests that would settle it:
+
+1. A save from the bulk-edited state (479 found, 4 items) with the repair applied: are the cards gone from the map, and
+   does the Collections page still read the same? Does the game keep 475 new pocket rows after a load and a save?
+2. The sets pick on a played save: pick up one left-out card of a team. Does Don't Touch My Deck move (1 of 3)? If it
+   doesn't, sell that set at a pawn shop and check again. Also note whether it moved on load already.

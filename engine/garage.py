@@ -110,12 +110,18 @@ AIRCRAFT CALLED WITH SCOOTERBROTHERS (experimental; PS5-tested by a community te
   car's label), as for any car whose record names another model (_display_model). Needs "experimental": true (an
   aircraft without it is model_not_garageable already; experimental_only otherwise) and a record: "record": "none" is
   bad_request, and the add always takes the donor record (no_donor when the aircraft has none). bad_slot_model: a slotModel that isn't a road car of SLOT_CARS, or on an add that isn't
-  CALLABLE, or is an edition car, a police look or a standout. The "owned already" no-op of an add without a spot doesn't
+  CALLABLE, or is an edition car, a police look or a standout other than an aircraft standout (STANDOUT VEHICLES CALLED
+  WITH SCOOTERBROTHERS below, 1.55.0). The "owned already" no-op of an add without a spot doesn't
   apply (the row's ItemId is another model's); the same add again into the same spot changes nothing.
   Aircraft and military vehicles (1.53.1): the same tester found the slot works "with almost everything, all helis,
   military stuff, tanks" (Discord, 7 Dec 2026), so CALLABLE is the aircraft and the garage_unseen Military class (the
   Rhino Tank among them), with the same rules. Other garage_unseen models (boats, trailers, trucks and the rest) stay out
   until tested: a player's wheelchair called this way crashed the game. Only the ones with a record are offered.
+  Xbox (Discord #issues, 7 Dec 2026, 1.54.0): a P-996 LAZER called in a Banshee's slot crashed an Xbox's game while
+  it was being delivered (a loading screen, then black). Nothing here depends on the platform: an Xbox save's JSAV
+  is edited exactly as a PS5 one's (xboxsave.py changes only the container), and the call writes the same bytes in
+  1.53.0, 1.53.1 and 1.54.0 as the one that flew on two PS5s. So the Garage says in plain text on an Xbox or PC-build
+  save that calls were tested on a PS5 only (ui/app.js GA_CALL_PS5_ONLY, 1.55.0); the option stays until an Xbox test.
   The owner's PS5 (7 Dec 2026, the 1.53.1 build): the P-996 LAZER called as the Banshee arrived and flew, but it can't
   climb above about 30,000 feet ("it has a tracker") and its weapons don't fire. The tracker: every configuration of
   the LAZER (and of the Rhino Tank, the Cargobob and 20 of the Buzzard's 23) lists military_tracker (0x6cfddd3e), and
@@ -234,9 +240,10 @@ CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
     "experimental": true (GTA+ ELEGY below). no_police_build: "police": true on a model with no police look (POLICE
     LOOK below). no_police_variant: a "variant" that isn't one of that model's police variants (POLICE VARIANTS below;
     since 1.51.0 a police look or variant needs no "experimental", nor does its model when it is garage_unseen).
-    bad_slot_model: a "slotModel" that isn't a road car, or on an add that isn't a plain CALLABLE model (AIRCRAFT CALLED WITH
-    SCOOTERBROTHERS above); no_armed_build: "armed": true on a model with no armed build, and bad_request without a
-    "slotModel" (ARMED BUILDS below). unknown_standout: a "standout" preset the catalogue doesn't have for that model; invalid_standout: a recipe that
+    bad_slot_model: a "slotModel" that isn't a road car, or on an add that isn't a plain CALLABLE model or an aircraft
+    standout (AIRCRAFT CALLED WITH SCOOTERBROTHERS above; STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS below);
+    standout_call_only: an aircraft standout without "slotModel"; no_armed_build: "armed": true on a model with no armed
+    build, and bad_request without a "slotModel" or with a "standout" (ARMED BUILDS below). unknown_standout: a "standout" preset the catalogue doesn't have for that model; invalid_standout: a recipe that
     fails its checks; a standout without "experimental": true is experimental_only, and one without an indoor spot of
     an owned standard garage bad_spot (STANDOUT VEHICLES below). tracker_too_early, tracker_layout ("tracker": true, TRACKER REMOVAL below). untag (RED TAG below): stale_item, a record id no
     car has; read_only, a car with the tag that isn't one an editor added (or isn't parked, or is an edition car).
@@ -261,8 +268,9 @@ CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
 NOT SUPPORTED YET (not_supported_yet)
   Engine stages and other upgrades: turbo, transmission and nitrous have the same item id and record word across every
   vehicle class in the game-written saves and garagedata.DONORS (see UPGRADES below), so parked cars can take those three
-  as experimental. Engine hashes differ between car models and bikes (and lower stages / brakes / suspension / KERS aren't
-  mapped yet), so those stay not_supported_yet until one-purchase-at-a-time PS5 saves map them. Trunk sizes: each model's
+  as experimental. As "upgrades" anything else stays not_supported_yet. Since 1.55.0 the mod editor (MODS) offers engine
+  stages (by the model's engine family), transmission levels 1 to 3 and boost (nitrous or KERS) as slots, EXPERIMENTAL
+  and not tested on a PS5; brakes and suspension stay out. Trunk sizes: each model's
   is fixed (2, 4 or 6) and the game sells no other, so only the size every game-written row of the model has is written.
 
 CARS WITHOUT A RECORD (no_parts_record; 3 Dec 2026, the Discord "Jugular gifted" report)
@@ -573,10 +581,40 @@ GAME VARIANTS (1.54.0; garagevariants.py, generated by tools/gen_garagevariants.
     Montagne on it "arrives as a police car, siren and lights working"), the unmarked Montagne (its configuration 13:
     the police partition and wheels, no siren light patterns), the Lowline's five other police configurations (over
     its street patrol record), the Granger's, the Police Riot's seven, the second Ambulance's and the Blast's.
+  * 1.55.0, the same way and with the same rules: the Tormentor, Chrome and Azalea Street Blazers, standouts of the
+    Street Blazer (blazer4, e5ba6858: their recipes name model 01ae51fc, which has no vehicle data, but their variation
+    is blazer4_base_spec and every part is in the Street Blazer's own data, so they are written with model e5ba6858,
+    as every standout is; each is one of its configurations, 21 to 23);
+  * 1.55.0, the game's mission versions as looks of their base model (garagevariants MISSION, "standout": <key>): 19
+    configurations of unnamed models in the game's vehicle data that have no inventory item of their own, the rally
+    Sugoi (5b653ef6, four), two Bison 3800 versions (0d84c659 with the bull bar, 85e85c24 off-road), the '70 Reclaimer
+    Tow (6e7590fc, five) and two more '70 Reclaimers, a Transient, the Boomazoom's (the Speedy Boomazoom's parts among
+    them), a Boxville's and a Brigade's. Each is the Police Montagne's way: the configuration's parts on the BASE model,
+    its <base>_base_spec, item and rows, preset 0, keyed by Save Garage's own id
+    joaat("<base>_mission_<variant>_config_<n>"). The variant's own model hash is never written: a record naming a
+    variant under the base's item is the GTA+ Elegy's shape, and an added GTA+ Elegy stayed invisible in its garage
+    (GitHub #85; thought to be delivery gating, but not ruled out). The parts only the variant's own model (or one
+    other model) has are left out (read() dropped), the shared ones (in two or more models' data, and the shop's wheel
+    parts) are kept, so some of a version's own pieces (a tow truck's rig, a roof light) may be missing. read()
+    mission gives the version's model hash for the 3D view.
   Not addable, and why: boats, trains, trailers and props (the wheelchair, whose call crashed a game), industrial
-  machines (the CR5013 crashed a game), trucks, the DZY drones and the aircraft standouts (no garage holds them, and
-  the ScooterBrothers call takes a plain model only); the game's unnamed mission variants (Bison 3800 mission and tow,
-  a Sugoi tow, a Brigade and a Mule variant ...), which have no inventory item; the Kit Car (Ultimate Edition content).
+  machines (the CR5013 crashed a game), trucks, the DZY drones; the mission versions on trucks (the box trucks on the
+  MB2-10, Mule and Rubble) and the trailer's; the Kit Car (Ultimate Edition content).
+
+STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS (1.55.0; garagevariants CALLED; EXPERIMENTAL, NOT TESTED ON A PS5)
+  The game's 16 aircraft standouts from someasshole's recipes (the Love Fist Shamal, the Lacewing and Black Dragon
+  Mavericks, four Mallards, the Stolen Valor 300-H and the rest) were left out in 1.54.0 only because no garage holds an
+  aircraft and Save Garage refused "slotModel" on a standout (bad_slot_model, a Save Garage rule: the PS5-tested call
+  takes the record's model and parts, whatever the row says). Each base model is CALLABLE. An add with "standout": <the
+  recipe's preset> and "slotModel" (with "experimental": true, a road car of SLOT_CARS and an indoor spot of an owned
+  standard garage, as any standout) writes the call's row exactly (the road car's ItemId, preset 0, the aircraft's
+  serial, rows and compendium entry) over a record of the recipe: its parts on the aircraft's <model>_base_spec, its
+  model at offset 20, the marker and every tracker word (aircraft_tracker, military_tracker among them) left out, so
+  there is nothing for "untrack" to take out. Preset 0 rather than the recipe's: a preset of an aircraft's look on a
+  road car's row is a shape no save has, so only the record differs from the PS5-tested LAZER call. Without
+  "slotModel" it is standout_call_only; with "armed" bad_request (the recipe brings its own parts; the Bogskimmer Sea
+  Sparrow is no armed build). The same add again into the same spot (same road car, model, preset and parts) changes
+  nothing. Call it outside in an open area, and don't open the garage door where it is parked, as for any call.
 
 POLICE SPEC (GitHub #155, ALT-F4-sudo; 1.54.0)
   A car's record names a spec at bytes 16-19; 25 land models have a second one, <model>_police_spec (POLICE_SPEC, from
@@ -589,7 +627,8 @@ POLICE SPEC (GitHub #155, ALT-F4-sudo; 1.54.0)
   switched in place (_apply_specs: the spec word and the CRC-32, read back). The Bison 1800 is PS5-tested
   (POLICE_SPEC_PS5) and needs no "experimental"; every other model's police spec does (switching back to the base spec
   never does). On the police spec a record is layout to the plate, upgrade, mod and siren edits, which all expect the
-  base spec. Refused: no_police_spec (a model without one), bad_request (an edition car, a standout, a car called as
+  base spec, so the switch goes last in an edit (apply), after those on the same car (1.54.0 switched first and refused
+  a plate or an upgrade with it as read_only, Discord, 7 Dec 2026). Refused: no_police_spec (a model without one), bad_request (an edition car, a standout, a car called as
   another, "record": "none"), experimental_only.
 
 HELD BACK (model_held_back; HELD_BACK)
@@ -663,8 +702,9 @@ MODS ("mods": [{"key": record id, "set": {slot: part | null}}], and "mods": {slo
   car Add a car builds (a record is needed: mod_no_record): front and rear bumper, splitter, skirts, spoiler, diffuser,
   hood, intakes, exhaust, grille, bull bar, skid plate, snorkel, wings, mirrors, roof, roof rack and accessories, roof
   lights, aerials, towing, truck bed, rims and livery (garagemods.SLOTS; generated by tools/gen_garagemods.py from the
-  game's vehicle data, its livery data and its item catalogue). Not the body shell, chassis, engine, brakes, interior,
-  tyres, paint or the tracker, nor the body kit (no game-written record holds a bought one: GAME CONFIGURATION LOOKS).
+  game's vehicle data, its livery data and its item catalogue), and since 1.55.0 the slots of 1.55.0 SLOTS below. Not
+  the body shell, chassis, brakes, interior, tyres, factory paint or the tracker, nor the body kit (no game-written
+  record holds a bought one: GAME CONFIGURATION LOOKS).
   WHAT THE GAME WRITES WHEN A MOD IS BOUGHT (the owner's game-written saves, and 71 distinct decrypted saves read again
   for 1.51.0, editors' saves set apart):
   * the part goes in the car's record as one u32 word, joaat(<part name>) (vehicles.json's part hash). Between B7a and
@@ -699,6 +739,33 @@ MODS ("mods": [{"key": record id, "set": {slot: part | null}}], and "mods": {slo
   NOT KNOWN (why this is experimental): whether the game takes a part it didn't fit itself; other words the game may
   write with a part (the Ganado's 25 purchases changed about 90 words at once, paint and wheel words among them, so a
   one-part purchase was never isolated); whether a rim of another size needs its wheel-size row too.
+  1.55.0 SLOTS (EXPERIMENTAL, NOT TESTED ON A PS5; tools/gen_garagemods.py 1.55.0 ADDITIONS, the findings in
+  dev_scratch/findings/vehicles-weapons.md items 3, 6, 8 and 9): written exactly as the slots above, one word in the
+  record and the shop's item at slotid_vmod_<model>_base_<suffix>, because that is the shape the game-written saves
+  hold for each (read again 7 Dec 2026 from 39 distinct game-written saves, 281 cars; the word and the row agree in
+  every row of rims 199/199, wheel_rim_size 173/173, plate_front_rear 167/167, plate_base 172/172, light_tint_front
+  17/17, exhaust_vfx 30/30, the engine stages 41/41, transmission 14/14, boost 63/63 and the respray_* slots offered,
+  but for one '72 Tulip whose stitching, exhaust tips and roof colour rows name another colour than its record):
+  * rims: the shop's shared rims (catalogue category 2f8805ac, the ones the game names) of the model's wheel family,
+    car or bike, besides its own: 97 times a game-written record holds a shared rim its model's own data doesn't list.
+  * wheel_rim_size ("Sizing: 1" to "Sizing: 27", cmn_statmod_rim_size_decrease_NN / increase_NN), plate_front_rear
+    (plate design), plate_base (plate frame), plate_position (the bikes' plate positions, per model as a bumper is),
+    light_tint_front, exhaust_vfx and the part finishes respray_ext_bumper_f/_r, _bonnet, _mirrors, _trim1, _roof,
+    _spoiler_body, _bedliner, respray_eng_exh_tips, respray_int_stitching, respray_wheel_brake_caliper: the shop's
+    shared items of the slot's category, on the models whose own data (or a game-written save) has the slot.
+  * engine: Engine Upgrade Stage 1 to 4 of the model's engine family (<family>_statmod_engine<N>), only where the
+    family is known from the game's configurations or a game-written save of that model; transmission: Levels 1 to 3
+    (Level 3 is UPGRADES' PS5-tested transmission); boost: nitrous or KERS (one slot: the game holds one of them).
+    A car with Level 1 here shows UPGRADES' transmission as blocked (another item in the slot), as before.
+  Left out, though the findings list them: factory paint (manufacturer_paint), its finish (manufacturer_paint_type),
+  the Pay'n'Spray paint and window tint (manufacturer_window_tints). The game writes their row under the car, but no
+  game-written record holds their word (246, 248, 23 and 97 rows across the saves read), and a respray changes about
+  ten colour words of the record (the Baller ST-D's $90 respray between A4 and A5: 10 words out, 9 in, none of them a
+  shop item) that no data here maps to a colour: Phantom gave the Baller one set and a Schafter V12 another. So where
+  the colour is stored is not proven, and nothing is offered for it. Also out: respray_chs_frame (its row is without
+  its word 191 times of 260) and respray_ext_roof_colour (the game names none of its items). Also not known for the
+  new slots: how a plate design goes with a plate_text word (PLATE WORD), and which wheel sizes the shop lists for a
+  given model.
   REFUSED: experimental_only, mod_unknown_slot (not an editor slot), mod_slot_twice (a slot named twice, by suffix or
   hash), mod_unknown_part (not a part of that slot of the model), mod_wrong_slot (the model has no such slot, or the
   part belongs to another), mod_tracker, mod_no_stock, mod_slot_locked (the save holds the slot twice), mod_no_record;
@@ -706,6 +773,42 @@ MODS ("mods": [{"key": record id, "set": {slot: part | null}}], and "mods": {slo
   read(): per vehicle modEdit, modWhy and mods ({words, slots: {slot: {part, item, locked}}}); "mods": the editor's
   slots, the slots and options of the save's own models and the models Add a car offers (addModels); mod_catalogue
   (app.py /api/garage/mods) gives any model's.
+
+PARTS FROM OTHER CARS ("partSwaps": [{"key": record id, "set": {slot: part}}]; 1.55.0)
+  EXPERIMENTAL, NOT TESTED ON A PS5: only with "experimental": true (experimental_only). A part of ANOTHER model (its
+  configurations' parts or its mod kit: garagemods options) in a slot of the parked car's model that holds a model's
+  own parts (garagepartswap.SLOTS: bumpers, splitters, skirts, spoilers, diffuser, hood, intakes, exhaust, grille, bull
+  bars, skid plate, snorkel, wings, mirrors, roof parts, aerials, towing, truck bed, rims, livery). Not the shared
+  slots (finishes, wheel size, plate parts, tint, flames, engine, transmission, boost): any model with them takes those
+  in MODS already. An unofficial modified copy shared in December 2026 wrote any 32-bit word into any car, without
+  checking that it is a part, that the car has its slot, or that Experimental is on, and made street records
+  editable; this is the checked version.
+  HOW A PART IS GRADED (partswap_grade, shown on every part on the page):
+  * fits: the car's model has the slot, and every bone the part is modelled around (vehicles.json, the part's
+    elements: the game fits a part's model on the car's own bone of that name) is a bone the model is known to have
+    (the 3D assets' skeletons of its body and pieces, and the bones its own parts use: garagepartswap.SKELETON). Rims
+    are fitted on the wheels, so their mount is the wheel bone.
+  * mayNotShow: the model has the slot, but the mount isn't known (mount_unknown: a livery made only of stickers, a
+    part the catalogue sells without a model, a model the 3D assets don't know) or isn't among the model's known bones
+    (mount_missing: it may still be in the game's skeleton). Written all the same; the page says it may not show.
+  * unsupported: the model has no such slot (no_slot). Refused (partswap_unsupported): nothing in the game data says
+    where such a part would go, and no game-written record has a part in a slot its model lacks.
+  A part that is one of the model's own options of the slot is a normal mod (MODS) and is written as one.
+  WHAT IS WRITTEN: exactly what MODS writes for a part with no shop item (_mod_changes): the word in the record in
+  place of the slot's old word (or at the end), the slot's old row out, every other word, byte and row as it was,
+  read back. No new row: a model's own part has an item the catalogue ties to that model's slot alone (each of the
+  5,201 checked lists slotid_vmod_<its model>_base_<slot> and the shared slot d7e2d44a, never another model's slot),
+  so a row of it under another car would name a slot the item may not be held in; the word alone is the way the game
+  writes a configuration's part (MODS: 446 slot words in game-made records have no row). The shop's shared parts
+  (garagemods LOOSE: shared rims, liveries, aerials ...) are not parts from other cars: MODS offers them where the
+  model takes them (mod_unknown_part here). Never a tracker word, a tracker item, the marker or joaat('null')
+  (mod_tracker); never a word that isn't a model's own part of that slot (mod_unknown_part; mod_wrong_slot for a part
+  of another slot). A part that is the car's own option of the slot is written as MODS writes it. One part per slot:
+  a car's slot is read with the parts of other models too (_slot_words), so a part from another car is replaced, not
+  added twice, and applying the same edit again changes nothing. Only cars MODS may change (read_only otherwise:
+  street records stay as they are).
+  NOT KNOWN: whether the game shows, keeps or drops a part of another model; where a part with a missing mount ends up;
+  whether a mod shop visit takes it off. A slot can be put back with MODS (the stock, or one of the model's own parts).
 
 GTA+ ELEGY (edition_not_delivered; GitHub issue #85, 2 Dec 2026, 1.43.7)
   An Elegy added to the GTA+ (Caledonia Boulevard / Crosstown) garage showed on the map as parked there, but the
@@ -744,6 +847,7 @@ the game spawns a car without a record (it makes one for an undelivered edition 
 saves, shows a given garage on the map, and what a story safehouse out of order does.
 """
 import copy
+import functools
 import json
 import re
 import struct
@@ -754,6 +858,7 @@ import featurelib as fl
 import gamenames
 import garagedata as gd
 import garagemods as gmods
+import garagepartswap as gps
 import garagepolice as gp
 import garagepolicekit as gpk
 import garageplates as gpl
@@ -982,8 +1087,8 @@ SLOT_CARS = frozenset(mh for mh, m in MODELS.items()
 SLOT_DEFAULT = 0xc1e908d2                                # the Banshee, the slot the PS5 test used
 PROPERTIES = {p[0]: dict(zip(('id', 'kind', 'name', 'label', 'storage', 'containers', 'layout', 'section', 'state', 'counted',
                               'sold', 'storyGiven'), p)) for p in gd.PROPERTIES}
-UPGRADES_NOTE = ('Turbo, transmission and nitrous work on parked garage cars — confirmed on a PS5. Engine stages and '
-                 'other upgrades vary by vehicle or aren\'t mapped yet.')
+UPGRADES_NOTE = ('Turbo, transmission and nitrous work on parked garage cars, confirmed on a PS5. Engine stages, '
+                 'transmission levels 1 and 2 and KERS are in the Mod shop: experimental, not tested on a PS5.')
 # a record's plate: its tag-7 TLV, 8 bytes laid out as the game lays its plates out (PLATES in the module notes): a half
 # of up to PLATE_HALF characters, the PLATE_GAP positions the state emblem covers, the other half; a short left half
 # padded with spaces at its end, a short right half at its start (or 7 or 8 in one block: PLATE BLOCK). The characters
@@ -1688,6 +1793,8 @@ def _upgrades(v, recs, cars):
 MODS_NOTE = ('Experimental, not tested on a PS5: changes the visible parts of a parked car (or of a car you add) the '
              'way the game writes a mod-shop purchase (the part in the car\'s record, the shop\'s item under the car). '
              'Back up your save first.')
+MODS_NEW_NOTE = ('These slots are new in this version: experimental and not tested on a PS5. They are written the way '
+                 'the game writes a shop purchase.')
 
 
 def _mod_set(raw):
@@ -1748,12 +1855,13 @@ def _check_mods(mh, pairs):
 
 
 def _slot_words(mh, words):
-    """{slot: [the record's words in that slot]} for a model's mod slots (its options, or a shared shop part of the
-    slot: gmods.LOOSE)."""
+    """{slot: [the record's words in that slot]} for a model's mod slots (its options, a shared shop part of the
+    slot: gmods.LOOSE, or a part of that slot of another model: PARTS FROM OTHER CARS)."""
     out = {}
+    other = _swap_slot_of()
     for slot, d in gmods.slots(mh).items():
         opts = set(d['options'])
-        out[slot] = [w for w in words if w in opts or gmods.LOOSE_SLOT.get(w) == slot]
+        out[slot] = [w for w in words if w in opts or gmods.LOOSE_SLOT.get(w) == slot or other.get(w) == slot]
     return out
 
 
@@ -1847,10 +1955,12 @@ def _plan_mods(req, v, state):
         if st['why'] is not None:
             raise fl.FeatureError('read_only')
         want = _check_mods(st['model'], e['set'])
+        swap = _check_partswap(st['model'], e['swap']) if e.get('swap') else {}
+        want.update(swap)
         words, remove, add, changes = _mod_changes(st, want)
         if changes:
             plan.append({'guid': r['guid'], 'row': r, 'state': st, 'words': words, 'remove': remove, 'add': add,
-                         'changes': changes, 'want': want})
+                         'changes': changes, 'want': want, 'swap': set(swap)})
     return plan
 
 
@@ -1939,13 +2049,18 @@ def _apply_mods(b, req):
         r = p['row']
         cont = v0['by_guid'][v0['by_guid'][r['parent_guid']]['parent_guid']]
         mh = p['state']['model']
+        swapped = [sl for sl, _, _ in p['changes'] if sl in p['swap']]
         log.append({'what': 'garage', 'step': 'mods', 'model': fl.hexid(mh), 'key': p['state']['key'],
-                    'label': 'Mods (experimental): %s (%s, spot %d)' % (
-                        model_label(mh), property_label(v0['by_guid'][cont['parent_guid']]['item']), SPOT_INDEX[r['slot']] + 1),
+                    'label': '%s (experimental): %s (%s, spot %d)' % (
+                        'Mods and parts from other cars' if swapped else 'Mods', model_label(mh),
+                        property_label(v0['by_guid'][cont['parent_guid']]['item']), SPOT_INDEX[r['slot']] + 1),
                     'from': ', '.join('%s %s' % (gmods.LABELS[sl], fl.hexid(o) if o is not None else 'stock') for sl, o, _ in p['changes']),
                     'to': ', '.join('%s %s' % (gmods.LABELS[sl], fl.hexid(n) if n is not None else 'stock') for sl, _, n in p['changes']),
                     'mods': {sl: fl.hexid(n) if n is not None else None for sl, _, n in p['changes']},
                     'rows': {'added': len(p['add']), 'removed': len(p['remove'])}, 'experimental': True, 'tested': False})
+        if swapped:                                     # PARTS FROM OTHER CARS: each part's grade, as the page showed it
+            log[-1]['partSwaps'] = {sl: {'part': fl.hexid(p['want'][sl][0]), 'grade': partswap_grade(mh, p['want'][sl][0])[0]}
+                                    for sl in swapped}
     return out, log
 
 
@@ -1955,25 +2070,33 @@ def _mods_view(st):
     changed."""
     if not st or st['why'] is not None:
         return None
-    return {'words': [fl.hexid(w) for w in st['words'] if w not in TRACKER_WORDS],
-            'slots': {sl: {'part': fl.hexid(ss['word']) if ss['word'] is not None else None,
-                           'item': fl.hexid(ss['rows'][0]['item']) if len(ss['rows']) == 1 else None,
-                           'locked': ss['locked']} for sl, ss in st['slots'].items()}}
+    own = gmods.slots(st['model'])
+    out = {'words': [fl.hexid(w) for w in st['words'] if w not in TRACKER_WORDS],
+           'slots': {sl: {'part': fl.hexid(ss['word']) if ss['word'] is not None else None,
+                          'item': fl.hexid(ss['rows'][0]['item']) if len(ss['rows']) == 1 else None,
+                          'locked': ss['locked']} for sl, ss in st['slots'].items()}}
+    for sl, ss in st['slots'].items():                  # PARTS FROM OTHER CARS: a part of another model there
+        if ss['word'] is not None and ss['word'] not in own[sl]['options'] and ss['word'] in _swap_slot_of():
+            out['slots'][sl]['other'] = fl.hexid(_swap_index()[1].get(ss['word'], st['model']))   # the first model with it
+    return out
 
 
 def _mod_catalogue(mh):
-    """read()'s mod slots of a model (MODS): [{slot, hash, label, stock, options, nullable}] in the editor's order,
-    parts as 8 hex digits."""
+    """read()'s mod slots of a model (MODS): [{slot, hash, label, stock, options, nullable, new, model3d}] in the
+    editor's order, parts as 8 hex digits. new: a 1.55.0 slot (MODS 1.55.0, not tested on a PS5); model3d: False for a
+    slot with no 3D part of its own (a finish, a size, an engine stage)."""
     return [{'slot': sl, 'hash': fl.hexid(J(sl)), 'label': gmods.LABELS[sl], 'stock': [fl.hexid(w) for w in d['stock']],
-             'options': [fl.hexid(w) for w in d['options']], 'nullable': d['nullable']}
+             'options': [fl.hexid(w) for w in d['options']], 'nullable': d['nullable'], 'new': sl in gmods.NEW,
+             'model3d': sl not in gmods.NOT_3D}
             for sl, d in gmods.slots(mh).items()]
 
 
 def mod_catalogue(models):
     """The mod editor's catalogue (MODS; EXPERIMENTAL) for some models (hashes or hex): {experimental, tested, note,
-    slots: [{slot, hash, label}] (every editor slot, in order), models: {model hex: _mod_catalogue}}; a model without mod
-    slots or not known is left out."""
-    out = {}
+    slots: [{slot, hash, label, new}] (every editor slot, in order), models: {model hex: _mod_catalogue}, names: {part
+    hex: the game's name of it} and groups: {rim hex: its wheel type} for the options of those models (display only)};
+    a model without mod slots or not known is left out."""
+    out, names, groups = {}, {}, {}
     for x in models:
         try:
             mh = _hexid(x, 'bad_request')
@@ -1981,8 +2104,16 @@ def mod_catalogue(models):
             continue
         if gmods.slots(mh):
             out[fl.hexid(mh)] = _mod_catalogue(mh)
-    return {'experimental': True, 'tested': False, 'note': MODS_NOTE,
-            'slots': [{'slot': sl, 'hash': fl.hexid(J(sl)), 'label': lab} for sl, lab in gmods.SLOTS], 'models': out}
+            for d in gmods.slots(mh).values():
+                for w in d['options']:
+                    if w in gmods.NAME:
+                        names[fl.hexid(w)] = gmods.NAME[w]
+                    if w in gmods.GROUP:
+                        groups[fl.hexid(w)] = gmods.GROUP[w]
+    return {'experimental': True, 'tested': False, 'note': MODS_NOTE, 'newNote': MODS_NEW_NOTE,
+            'slots': [{'slot': sl, 'hash': fl.hexid(J(sl)), 'label': lab, 'new': sl in gmods.NEW}
+                      for sl, lab in gmods.SLOTS],
+            'models': out, 'names': names, 'groups': groups}
 
 
 def _build_words(d):
@@ -2019,6 +2150,134 @@ def _mods_for_build(mh, d, pairs):
         raw, crc = record_set_words(bytes.fromhex(d['hex']), new)
         d2 = dict(d, hex=raw.hex(), crc=crc, words=len(new), bytes=len(raw))
     return d2, [(item, slot, False) for item, slot in add]
+
+
+# ---------------------------------------------------------------- parts from other cars (PARTS FROM OTHER CARS; EXPERIMENTAL)
+PARTSWAP_NOTE = ('Experimental, not tested on a PS5: fits a part of another model on a parked car, written the way the '
+                 'game writes a mod. Whether the game shows or keeps a part of another model is not known. Keep a backup '
+                 'of your save.')
+PARTSWAP_NEVER = frozenset(TRACKER_WORDS) | frozenset(TRACKER_ITEMS) | frozenset(CALLED_TRACKER_WORDS) | OMITTED_PARTS
+
+
+@functools.lru_cache(maxsize=1)
+def _swap_index():
+    """({part word: slot}, {part word: the first model with it among its options}) over every model's own parts in
+    gps.SLOTS (a word is in one of those slots only: tools/gen_garagepartswap.py checks it): not the shop's shared
+    parts (gmods.LOOSE, read as their slot's already) nor a tracker word."""
+    slot_of, donor = {}, {}
+    for mh in sorted(gmods.MODS):
+        for slot, d in gmods.slots(mh).items():
+            if slot in gps.SLOTS:
+                for w in d['options']:
+                    if w not in PARTSWAP_NEVER and w not in gmods.LOOSE_SLOT:
+                        slot_of[w] = slot
+                        donor.setdefault(w, mh)
+    return slot_of, donor
+
+
+def _swap_slot_of():
+    return _swap_index()[0]
+
+
+def partswap_grade(mh, part):
+    """(grade, why) of fitting part (a word) on model mh (PARTS FROM OTHER CARS): ('own', None) for one of the model's
+    own options of the slot (a MODS edit); ('fits', None): the model has the slot and every bone the part is mounted
+    on; ('mayNotShow', 'mount_unknown' | 'mount_missing'): the model has the slot, the mount isn't known or isn't among
+    its known bones; ('unsupported', 'no_slot' | 'not_a_part')."""
+    slot = _swap_slot_of().get(part)
+    if slot is None:
+        return 'unsupported', 'not_a_part'
+    sl = gmods.slots(mh).get(slot)
+    if sl is None:
+        return 'unsupported', 'no_slot'
+    if part in sl['options']:
+        return 'own', None
+    mount, known = gps.MOUNT.get(part), gps.known(mh)
+    if not mount or not known:
+        return 'mayNotShow', 'mount_unknown'
+    return ('fits', None) if mount <= known else ('mayNotShow', 'mount_missing')
+
+
+def _check_partswap(mh, pairs):
+    """Refuse a PARTS FROM OTHER CARS set ([(slot, part)], _mod_set) that model mh can't take: mod_tracker (a tracker
+    word or item, the marker), mod_wrong_slot (a slot parts from other cars don't go in, or a part of another slot),
+    mod_unknown_part (not a part of that slot of any model), partswap_unsupported (the model has no such slot).
+    Returns {slot: (word, item or 0)} as _check_mods does: the item for one of the model's own options (MODS), else 0
+    (the word alone: the item of another model's own part names that model's slot only)."""
+    sl, slot_of = gmods.slots(mh), _swap_slot_of()
+    out = {}
+    for slot, part in pairs:
+        if part in PARTSWAP_NEVER:
+            raise fl.FeatureError('mod_tracker')
+        if slot not in gps.SLOTS:
+            raise fl.FeatureError('mod_wrong_slot')
+        if slot_of.get(part) != slot:
+            raise fl.FeatureError('mod_wrong_slot' if part in slot_of or gmods.LOOSE_SLOT.get(part, slot) != slot
+                                  else 'mod_unknown_part')
+        grade, _why = partswap_grade(mh, part)
+        if grade == 'unsupported':
+            raise fl.FeatureError('partswap_unsupported')
+        item = gmods.ITEM.get(part, 0) if grade == 'own' else 0
+        if item in TRACKER_ITEMS:
+            raise fl.FeatureError('mod_tracker')
+        assert slot in sl and part not in TRACKER_WORDS
+        out[slot] = (part, item)
+    return out
+
+
+@functools.lru_cache(maxsize=64)
+def _partswap_donors(mh):
+    """((donor, parts, fits), ...): each other model with own parts for model mh's slots of gps.SLOTS."""
+    sl = gmods.slots(mh)
+    out = []
+    for d in sorted(gmods.MODS):
+        if d == mh:
+            continue
+        n = fits = 0
+        for s, x in gmods.slots(d).items():
+            if s in sl and s in gps.SLOTS:
+                for w in x['options']:
+                    if w not in sl[s]['options'] and w in _swap_slot_of():
+                        n += 1
+                        fits += partswap_grade(mh, w)[0] == 'fits'
+        if n:
+            out.append((d, n, fits))
+    return tuple(out)
+
+
+def partswap_catalogue(model, donor=None):
+    """The Mod shop's parts from other cars for a model (hash or hex; PARTS FROM OTHER CARS, EXPERIMENTAL): {experimental,
+    tested, note, model, slots: [{slot, label}] (the model's slots parts from other cars go in), donors: [{model, label,
+    parts, fits}] (each other model with parts for those slots: how many, how many fit), and with donor: parts: [{slot,
+    part, name, grade, why}] (the donor's own parts of SLOTS, each graded; not the shop's shared parts, which MODS
+    offers where the model takes them), unsupported: how many of them are in slots the model lacks}. bad_request for a
+    model without such slots."""
+    mh = _hexid(model, 'bad_request')
+    sl = {s: d for s, d in gmods.slots(mh).items() if s in gps.SLOTS} if mh else {}
+    if not sl:
+        raise fl.FeatureError('bad_request')
+    dh = _hexid(donor, 'bad_request') if donor is not None else None
+    out = {'experimental': True, 'tested': False, 'note': PARTSWAP_NOTE, 'model': fl.hexid(mh),
+           'slots': [{'slot': s, 'label': gmods.LABELS[s]} for s in sl],
+           'donors': [dict(model=fl.hexid(d), label=model_label(d), parts=n, fits=f) for d, n, f in _partswap_donors(mh)]}
+    if dh is not None:
+        if dh == mh or dh not in gmods.MODS:
+            raise fl.FeatureError('bad_request')
+        parts, unsupported = [], 0
+        for s, x in gmods.slots(dh).items():
+            if s not in gps.SLOTS:
+                continue
+            for w in x['options']:
+                if w not in _swap_slot_of():
+                    continue                            # the shop's shared parts: MODS', where the model takes them
+                grade, why = partswap_grade(mh, w)
+                if grade == 'own':
+                    continue
+                if grade == 'unsupported':
+                    unsupported += 1
+                parts.append({'slot': s, 'part': fl.hexid(w), 'name': gmods.NAME.get(w), 'grade': grade, 'why': why})
+        out.update(donor=fl.hexid(dh), parts=parts, unsupported=unsupported)
+    return out
 
 
 def _owner_val(raw):
@@ -2754,7 +3013,7 @@ def _choice(choice):
     if set(choice) & UPGRADE_KEYS_TOP:
         raise fl.FeatureError('not_supported_yet')
     if set(choice) - {'add', 'properties', 'plates', 'upgrades', 'remove', 'replace', 'untag', 'untrack', 'tracker', 'experimental',
-                      'autosave', 'mods', 'sirens', 'owners', 'shared', 'moves', 'specs'}:
+                      'autosave', 'mods', 'partSwaps', 'sirens', 'owners', 'shared', 'moves', 'specs'}:
         raise fl.FeatureError('bad_request')
     # untrack: the record ids of parked cars whose tracker to take out (REMOVE TRACKER, _plan_untrack)
     untrack_raw = choice.get('untrack')
@@ -2841,6 +3100,28 @@ def _choice(choice):
         if not key or any(e['key'] == key for e in mods):
             raise fl.FeatureError('bad_request')
         mods.append({'key': key, 'set': _mod_set(x['set'])})
+    # partSwaps: parts of other models on parked cars (PARTS FROM OTHER CARS in the module notes), EXPERIMENTAL only;
+    # each car's goes with its mods (one plan, one write), a slot named in both refused
+    sw_raw = choice.get('partSwaps')
+    sw_raw = [] if sw_raw is None else sw_raw
+    if not isinstance(sw_raw, list):
+        raise fl.FeatureError('bad_request')
+    for x in sw_raw:
+        if not isinstance(x, dict) or set(x) != {'key', 'set'}:
+            raise fl.FeatureError('bad_request')
+        key = _hexid(x['key'], 'bad_request')
+        pairs = _mod_set(x['set'])
+        if not key or any(p is None for _, p in pairs):
+            raise fl.FeatureError('bad_request')        # the stock (null) is a MODS edit
+        e = next((e for e in mods if e['key'] == key), None)
+        if e is None:
+            e = {'key': key, 'set': []}
+            mods.append(e)
+        if 'swap' in e:
+            raise fl.FeatureError('bad_request')
+        if {sl for sl, _ in pairs} & {sl for sl, _ in e['set']}:
+            raise fl.FeatureError('mod_slot_twice')
+        e['swap'] = pairs
     if mods and not exp:
         raise fl.FeatureError('experimental_only')
     # sirens: the roof light bar of parked police cars (LIGHTS AND SIREN in the module notes), EXPERIMENTAL only
@@ -3019,13 +3300,18 @@ def _choice(choice):
                 raise fl.FeatureError('experimental_only')
             if record == 'none':
                 raise fl.FeatureError('bad_request')    # the record is what spawns the aircraft
+            # a standout only when it is an aircraft standout (STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS, 1.55.0)
+            if 'standout' in a and standout.recipe(mh, _hexid(a['standout'], 'bad_request')) is None:
+                raise fl.FeatureError('unknown_standout')
             if slot_mh not in SLOT_CARS or mh not in CALLABLE or edition or police or variant is not None \
-                    or 'standout' in a:
+                    or ('standout' in a and not standout.called(mh, _hexid(a['standout'], 'bad_request'))):
                 raise fl.FeatureError('bad_slot_model')
             pick.update(record='donor', slot_model=slot_mh)
+        elif 'standout' in a and standout.called(mh, _hexid(a['standout'], 'bad_request')):
+            raise fl.FeatureError('standout_call_only')     # an aircraft standout goes in only as a call
         armed = a.get('armed', False)
-        if not isinstance(armed, bool) or (armed and a.get('slotModel') is None):
-            raise fl.FeatureError('bad_request')
+        if not isinstance(armed, bool) or (armed and a.get('slotModel') is None) or (armed and 'standout' in a):
+            raise fl.FeatureError('bad_request')            # a standout brings its own parts: never the armed build
         if armed:
             # ARMED BUILDS: the game's configuration with its weapon mounts, for a call only (EXPERIMENTAL, checked above)
             if mh not in garm.ARMED:
@@ -3605,9 +3891,13 @@ def _plan(req, v, ctx):
                     raise fl.FeatureError('spot_taken')
                 if here and a.get('slot_model'):
                     # AIRCRAFT CALLED WITH SCOOTERBROTHERS: the same one is the road car's ItemId over this aircraft's record
+                    # (a called standout: with the same preset and parts too)
                     entry = ctx['records'].get(here[0]['cols'][V_KEY] & M32)
+                    so = a.get('standout')
                     if here[0]['item'] == MODELS[a['slot_model']]['item'] and entry and \
-                            _record_model(_record_raw(entry)) == a['model']:
+                            _record_model(_record_raw(entry)) == a['model'] and (
+                                so is None or (here[0]['cols'][V_PRESET] & M32 == so['preset']
+                                               and tuple(record_words(_record_raw(entry)) or ()) == tuple(so['parts']))):
                         continue
                     raise fl.FeatureError('spot_taken')
                 if here and here[0]['item'] == MODELS[a['model']]['item']:
@@ -4768,16 +5058,23 @@ def _apply(b, req):
     if req['untrack']:                                  # trackers out of parked cars (REMOVE TRACKER), in place
         b, ulog = _apply_untrack(b, req)
         log += ulog
+    specs_off = [x for x in req.get('specs') or () if not x['police']]
+    specs_on = [x for x in req.get('specs') or () if x['police']]
+    if specs_off:                                       # switch back to base spec before mods/sirens/plates/upgrades
+        b, plog = _apply_specs(b, dict(req, specs=specs_off))
+        log += plog
     if req['mods']:                                     # the mods of parked cars (MODS; EXPERIMENTAL), in place
         b, mlog = _apply_mods(b, req)
         log += mlog
     if req['sirens']:                                   # the roof light bar of parked police cars (EXPERIMENTAL)
         b, slog = _apply_sirens(b, req)
         log += slog
-    if req.get('specs'):                                # parked cars on or off their police spec (POLICE SPEC, #155)
-        b, plog = _apply_specs(b, req)
-        log += plog
-    if not req['add'] and not req['give'] and not req['plates'] and not req['upgrades'] and not req['untag'] and not req['owners'] and not req['moves'] and not req.get('specs'):
+    if not req['add'] and not req['give'] and not req['plates'] and not req['upgrades'] and not req['untag'] and not req['owners'] and not req['moves']:
+        if specs_on:                                    # switch to police spec after mods/sirens/plates/upgrades
+            b, plog = _apply_specs(b, dict(req, specs=specs_on))
+            log += plog
+        if req['autosave'] and len(b) > AUTOSAVE_MAX:
+            raise fl.FeatureError('autosave_too_big')
         return b, log
     s = fl.Save(b)
     t = s.text(SEC_INV)
@@ -4837,7 +5134,13 @@ def _apply(b, req):
     plates = _plan_plates(req, s, v)
     upgrades = _plan_upgrades(req, s, v)
     if not gives and not adds and not plates and not upgrades:
-        return (s.build() if (untag or owners_plan or moves_plan) else b), log
+        out = s.build() if (untag or owners_plan or moves_plan) else b
+        if specs_on:                                    # switch to police spec last, after moves/owners/plates/upgrades
+            out, plog = _apply_specs(out, dict(req, specs=specs_on))
+            log += plog
+        if req['autosave'] and len(out) > AUTOSAVE_MAX:
+            raise fl.FeatureError('autosave_too_big')
+        return out, log
     rows, records, objects = _build(v, ctx, gives, adds, upgrades)
     if len(v['items']) + len(rows) > ITEM_BUDGET and rows:
         raise fl.FeatureError('item_limit')
@@ -5048,6 +5351,9 @@ def _apply(b, req):
     shared = [o for o in objects if (o.get('add') or {}).get('shared')]
     if shared:
         _verify_shared(out, shared)
+    if specs_on:                                        # switch to police spec last, after plates and upgrades
+        out, plog = _apply_specs(out, dict(req, specs=specs_on))
+        log += plog
     if req['autosave'] and len(out) > AUTOSAVE_MAX:     # app.py checks every Autosave edit by its slot; a caller that has no
         raise fl.FeatureError('autosave_too_big')       # slot says "autosave": true to get the same check here
     return out, log
@@ -5134,7 +5440,13 @@ def read(b):
                                  # GAME VARIANTS (1.54.0): a standout from the game's data, not tested on a PS5; its note,
                                  # and whether it is called with ScooterBrothers rather than driven out (oversized)
                                  'game': (mh, preset) in standout.GAME, 'note': standout.note(mh, preset),
-                                 'oversized': (mh, preset) in gvar.OVERSIZED})
+                                 'oversized': (mh, preset) in gvar.OVERSIZED,
+                                 # 1.55.0: an aircraft standout, added only called with ScooterBrothers (called); a
+                                 # mission version's look (mission: the version's model hash for the 3D view, and
+                                 # dropped: how many of its parts only another model has, left out)
+                                 'called': standout.called(mh, preset),
+                                 **({'mission': fl.hexid(mi[0]), 'dropped': mi[1]}
+                                    if (mi := standout.mission(mh, preset)) else {'mission': None, 'dropped': 0})})
     try:
         v = _view(s.text(SEC_INV))
         ctx = _context(s, v)

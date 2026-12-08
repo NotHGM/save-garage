@@ -34,6 +34,29 @@ WHAT COMES OUT (each checked as below)
   every car Save Garage adds, and every look and standout gets the rows a plain add of the model gets
   (garage._vehicle_child_rows: the base wear rows and the model's trunk), with the standout checksum, and passes
   garage._standout_build.
+  STREET BLAZER STANDOUTS (1.55.0): a recipe whose model the catalogue doesn't have but whose variation is a catalogue
+    model's <model>_base_spec, and whose every part is in that model's own vehicle data (its configurations and mods),
+    goes on that model, as a standout of it. So the Tormentor, Chrome and Azalea Street Blazers (model 01ae51fc, no
+    vehicle data; variation 03127ce8 = joaat("blazer4_base_spec"); each is a configuration of blazer4, 21 to 23) are
+    standouts of the Street Blazer, written with model e5ba6858. The Speedy Boomazoom (mobilityscooter_base_spec, but 11
+    of its 55 parts are only in its mission model's data) stays out here; its mission version is a MISSION look below.
+  CALLED: the aircraft standouts (1.55.0; EXPERIMENTAL, NOT TESTED ON A PS5): someasshole's recipes of a model the
+    ScooterBrothers call takes (garage.CALLABLE: the aircraft and the Military class), on <model>_base_spec, the same
+    shape as STANDOUTS but with saved_preset 0, so the row is the PS5-tested call's (the road car's ItemId, preset 0)
+    and only the record (the recipe's parts, the aircraft's model at offset 20) differs. Added only called in a road
+    car's slot (garage.py STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS).
+  MISSION: the game's mission versions (1.55.0; EXPERIMENTAL, NOT TESTED ON A PS5): unnamed models in the vehicle data
+    with configurations and no model info, each matched by hand to its base model (MISSION below; the generator checks
+    the base is the named model sharing the most parts with each configuration). Each configuration without damaged
+    parts is a look of the BASE model, as the Police Montagne's montagne_police lists are: its parts on
+    <base>_base_spec, the base's item and rows, preset 0, keyed by Save Garage's own id
+    joaat("<base>_mission_<variant>_config_<n>"). The variant's own model hash is never written (a record naming a
+    variant under the base's item is the GTA+ Elegy's shape, and an added one stayed invisible, GitHub #85). A part is
+    kept when the base's data has it, or when it is a shared part: in the data of two or more named models, or a shop
+    wheel part by name (rim_, tyre_, brakedisc_, caliper_), as the shared shop rims are on every car. The rest (only the
+    variant's own model has them, or one other model's) are left out; DROPPED counts them. A list the same as one of
+    the base's configurations, another look or a recipe isn't offered twice. MODEL3D gives the variant for the 3D view
+    (its configuration numbers are the variant's).
   POLICE_SPEC: the models with a <model>_police_spec (garagepolice.POLICE_MODELS) a garage holds, with the spec hash:
     the "police spec" option (GitHub #155, ALT-F4-sudo).
 """
@@ -70,6 +93,28 @@ LOOKS = (
     ('dubsta', 6, None, 'Dubsta widebody (configuration 6)', 'the body kit with the wide arches'),
 )
 BODY_KIT = J('body_kit')
+# MISSION (1.55.0): the game's mission versions offered as looks of their base model: (variant hash, base model, what it
+# is or None). The variant's display name (the '70 Reclaimer Tow) or a standout recipe of the same parts (the Speedy
+# Boomazoom) names the look; an unnamed one is named after its base with its hash.
+MISSION = (
+    (0x5b653ef6, 'sugoi', 'rally'),               # roll cage, race seats, roof scoop, race rims, tow hooks
+    (0x0d84c659, 'bison3800', 'bull bar'),        # bull bar, tow bar
+    (0x85e85c24, 'bison3800', 'off-road'),        # roof lights, skid plate, off-road tyres
+    (0x6e7590fc, 'reclaimerclassic', None),       # the '70 Reclaimer Tow
+    (0x74b7bc25, 'reclaimerclassic', None),
+    (0xee6d0531, 'reclaimerclassic', None),
+    (0x88790415, 'willard', None),
+    (0x42bd8f69, 'mobilityscooter', None),        # configuration 0 is the Speedy Boomazoom's recipe
+    (0xb0fa08f4, 'boxville', None),
+    (0xdd9ae4f2, 'brigade', None),
+)
+MISSION_LEFT = (
+    (0x9370b19f, 'box trucks on the MB2-10, Mule and Rubble: a garage holds no Trucks'),
+    (0xb460ae42, 'a damaged Mule: a garage holds no Trucks'),
+    (0x9260426b, 'a trailer'),
+    (0x88093e1b, 'the GTA+ Elegy, the edition car Save Garage adds already'),
+)
+WHEEL_PARTS = ('rim_', 'tyre_', 'brakedisc_', 'caliper_')
 # standouts that clip through a garage's door: Bret's Rebel (GitHub #170: owners report it clips and explodes when its
 # garage door is opened), called with ScooterBrothers instead
 OVERSIZED = {0xecb1223f: 'GitHub #170: clips and explodes when its garage door is opened; call it with ScooterBrothers'}
@@ -153,23 +198,44 @@ def build_looks(V):
     return out
 
 
+def model_data(v):
+    """The parts a model's own vehicle data has: every part of its configurations and of its mods."""
+    out = {part_hash(p) for c in v['configurations'] for p in c['parts']}
+    return out | {int(x['name'], 16) for x in v.get('mods') or ()}
+
+
 def build_standouts(V, recipes_path):
     recipes = json.loads(Path(recipes_path).read_text(encoding='utf-8'))['recipes']
     have = {p for (_, p) in BASE} | set(gpv.BY_PRESET) | set(gpv.BY_KEY)
-    out, left = [], []
+    by_spec = {J(m['name'] + '_base_spec'): mh for mh, m in garage.MODELS.items() if m['name']}
+    out, called, left = [], [], []
     for r in recipes:
         mh, spec, preset = int(r['modelHash'], 16), int(r['variationHash'], 16), int(r['presetHash'], 16)
         m = garage.MODELS.get(mh)
         if preset in have:
             continue
+        raw = [int(x, 16) & 0xffffffff for x in r['partIds']]
+        if (m is None or not m['name']) and spec in by_spec:
+            # STREET BLAZER STANDOUTS: the model of its variation, when every part is in that model's own data
+            base = garage.MODELS[by_spec[spec]]
+            if base['name'] in V and set(raw) <= model_data(V[base['name']]):
+                mh, m = by_spec[spec], base
+            else:
+                left.append((r['name'], "not all its parts are in the %s's data: its mission version is a look" % base['label']))
+                continue
+        # CALLED: a standout of a model no garage holds that the ScooterBrothers call takes (the aircraft)
+        call = bool(m and m['name'] and mh in garage.CALLABLE and m['class'] in NO_GARAGE and m['tag'] != 'edition')
         why = ('not in the catalogue' if m is None or not m['name'] else
+               None if call and m['gameClass'] != 'VC_BOAT' else
                'a garage holds no %s' % m['class'] if m['class'] in NO_GARAGE or m['gameClass'] == 'VC_BOAT' else
-               'held back' if mh in garage.HELD_BACK else 'an edition model' if m['tag'] == 'edition' else
-               'not on the base spec' if spec != J(m['name'] + '_base_spec') else None)
+               'held back' if mh in garage.HELD_BACK else 'an edition model' if m['tag'] == 'edition' else None)
+        if why is None and spec != J(m['name'] + '_base_spec'):
+            why = 'not on the base spec'
+        if why is None and mh in garage.HELD_BACK:
+            why = 'held back'
         if why:
             left.append((r['name'], why))
             continue
-        raw = [int(x, 16) & 0xffffffff for x in r['partIds']]
         if len(set(raw)) != len(raw):
             raise SystemExit('repeated part in %s' % r['name'])
         parts = tuple(w for w in raw if w not in DROP)
@@ -178,11 +244,87 @@ def build_standouts(V, recipes_path):
         if v is not None:
             hits = [i for i, c in enumerate(v['configurations']) if words_of(c['parts']) == parts]
             cfg = hits[0] if hits else None
+        # a called standout's row is the PS5-tested call's: preset 0 (CALLED in the module notes)
         rec = recipe_of(mh, preset, r['name'], "The game's standout data (someasshole's research, %s)" % m['name'],
-                        parts, preset)
-        out.append({'model': mh, 'key': preset, 'config': cfg, 'note': OVERSIZED.get(preset), 'recipe': rec})
-    out.sort(key=lambda x: (x['recipe']['name'].lstrip("'’ ").lower(), x['key']))
-    return out, left
+                        parts, 0 if call else preset)
+        x = {'model': mh, 'key': preset, 'config': cfg, 'note': OVERSIZED.get(preset), 'recipe': rec}
+        if call:
+            x['note'] = 'called with ScooterBrothers in a road car\'s slot: a garage holds no %s' % m['class']
+            called.append(x)
+        else:
+            out.append(x)
+    for rows in (out, called):
+        rows.sort(key=lambda x: (x['recipe']['name'].lstrip("'’ ").lower(), x['key']))
+    return out, called, left
+
+
+def build_mission(V, VALL, recipes_path, offered, stock):
+    """MISSION (module notes): the looks of the game's mission versions on their base model."""
+    recipes = json.loads(Path(recipes_path).read_text(encoding='utf-8'))['recipes']
+    named = {n: v for n, v in V.items() if v.get('configurations')}
+    data = {n: model_data(v) for n, v in named.items()}
+    holders = {}
+    for n, ps in data.items():
+        for w in ps:
+            holders[w] = holders.get(w, 0) + 1
+    by_hash = {}
+    for v in VALL:
+        if not v.get('model'):
+            by_hash[int(v['model_hash'], 16)] = v
+    recipe_names = {tuple(int(x, 16) & 0xffffffff for x in r['partIds']): r['name'] for r in recipes}
+    seen = {tuple(r['parts']) for r in offered}
+    out = []
+    for vh, base, what in MISSION:
+        v = by_hash.get(vh)
+        mh = J(base)
+        m = garage.MODELS.get(mh)
+        src = garagestock.STOCK.get(mh) or garagedata.DONORS.get(mh) or stock.get(mh)
+        if v is None or v.get('model_info') is not None or not v['configurations']:
+            raise SystemExit('%08x: not a mission version in the vehicle data' % vh)
+        if not m or m['name'] != base or m['class'] in NO_GARAGE or m['tag'] == 'edition' or mh in garage.HELD_BACK:
+            raise SystemExit('%08x: base %s is not a car a garage holds' % (vh, base))
+        if not src or src['spec'] & 0xffffffff != J(base + '_base_spec'):
+            raise SystemExit('%08x: no record of %s under its base spec' % (vh, base))
+        base_cfgs = {words_of(c['parts']) for c in named[base]['configurations']}
+        mine = []
+        for n, c in enumerate(v['configurations']):
+            names = c['parts']
+            raw = [part_hash(p) for p in names]
+            if len(set(raw)) != len(raw):
+                raise SystemExit('%08x %d: repeated part' % (vh, n))
+            best = max(data, key=lambda k: (len(data[k] & set(raw)), k == base))
+            if best != base:
+                raise SystemExit('%08x %d: shares the most parts with %s, not %s' % (vh, n, best, base))
+            if any('_dmg_' in p for p in names):
+                continue                                # a damaged look (the wrecks the story places)
+            K = data[base]
+            keep = [w for w, p in zip(raw, names) if w not in DROP and (
+                w in K or holders.get(w, 0) >= 2 or p.startswith(WHEEL_PARTS))]
+            dropped = sum(1 for w, p in zip(raw, names) if w not in DROP and w not in keep)
+            if any(p.startswith(WHEEL_PARTS) and part_hash(p) not in keep for p in names):
+                raise SystemExit('%08x %d: a wheel part left out' % (vh, n))
+            parts = tuple(keep)
+            if parts in base_cfgs or parts in seen:
+                continue                                # the base's own configuration, or offered already
+            seen.add(parts)
+            mine.append((n, parts, dropped, recipe_names.get(tuple(raw))))
+        for n, parts, dropped, rname in mine:
+            title = v.get('display_name') or rname
+            if title:
+                label = '%s (%sconfig %d)' % (title, '' if v.get('display_name') else 'mission version, ', n) \
+                    if len(mine) > 1 else '%s (mission version)' % title
+            else:
+                head = '%s %s' % (m['label'], what) if what else m['label']
+                tag = 'mission version' if what else 'mission version %08x' % vh
+                label = '%s (%s, config %d)' % (head, tag, n) if len(mine) > 1 else '%s (%s)' % (head, tag)
+            key = J('%s_mission_%08x_config_%d' % (base, vh, n))
+            r = recipe_of(mh, key, label, "The game's own vehicle data (mission version %08x, configuration %d, on the %s)"
+                          % (vh, n, base), parts, 0)
+            note = 'the game\'s mission version %08x (configuration %d) on the %s%s' % (
+                vh, n, m['label'], ': %d parts only another model has are left out' % dropped if dropped else '')
+            out.append({'model': mh, 'key': key, 'config': n, 'note': note, 'recipe': r, 'variant': vh,
+                        'dropped': dropped})
+    return out
 
 
 def police_spec():
@@ -196,7 +338,7 @@ def police_spec():
     return out
 
 
-def render(stock, looks, standouts, left, pspec):
+def render(stock, looks, standouts, called, mission, left, pspec):
     L = ['# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.',
          '# Generated by tools/gen_garagevariants.py from the game\'s own vehicle data and someasshole\'s standout research',
          '# data; do not edit by hand.',
@@ -207,6 +349,10 @@ def render(stock, looks, standouts, left, pspec):
          'record. LOOKS and STANDOUTS: {(model, key): recipe} in the standout recipes\' shape. CONFIG: {(model, key): the',
          'game\'s configuration number} for the 3D view (None: no configuration matched). NOTE: what a look has, or why a',
          'standout is called rather than driven out. POLICE_SPEC: {model: <model>_police_spec}.',
+         'CALLED (1.55.0): the aircraft standouts, added only called with ScooterBrothers in a road car\'s slot (saved_preset',
+         '0). MISSION (1.55.0): the game\'s mission versions as looks of their base model (never the variant\'s own model);',
+         'MODEL3D: {(model, key): the mission version} for the 3D view, DROPPED: {(model, key): parts left out}.',
+         'Mission versions left out: %s.' % '; '.join('%08x (%s)' % x for x in MISSION_LEFT),
          'Standouts left out: %s."""' % '; '.join('%s (%s)' % x for x in left),
          '', 'GAME_STOCK = {']
     for d in stock:
@@ -226,7 +372,7 @@ def render(stock, looks, standouts, left, pspec):
     L.append('}')
     L.append('for _d in GAME_STOCK.values():')
     L.append("    _d['parts_hex'] = ''.join(_d['parts_hex'])")
-    for title, rows in (('LOOKS', looks), ('STANDOUTS', standouts)):
+    for title, rows in (('LOOKS', looks), ('STANDOUTS', standouts), ('CALLED', called), ('MISSION', mission)):
         L.append('%s = {' % title)
         for x in rows:
             r = x['recipe']
@@ -243,10 +389,17 @@ def render(stock, looks, standouts, left, pspec):
             L.append('    },')
         L.append('}')
     L.append('CONFIG = {')
-    L.extend('    (0x%08x, 0x%08x): %r,' % (x['model'], x['key'], x['config']) for x in looks + standouts)
+    L.extend('    (0x%08x, 0x%08x): %r,' % (x['model'], x['key'], x['config']) for x in looks + standouts + called + mission)
     L.append('}')
     L.append('NOTE = {')
-    L.extend('    (0x%08x, 0x%08x): %r,' % (x['model'], x['key'], x['note']) for x in looks + standouts if x['note'])
+    L.extend('    (0x%08x, 0x%08x): %r,' % (x['model'], x['key'], x['note'])
+             for x in looks + standouts + called + mission if x['note'])
+    L.append('}')
+    L.append('MODEL3D = {')
+    L.extend('    (0x%08x, 0x%08x): 0x%08x,' % (x['model'], x['key'], x['variant']) for x in mission)
+    L.append('}')
+    L.append('DROPPED = {')
+    L.extend('    (0x%08x, 0x%08x): %d,' % (x['model'], x['key'], x['dropped']) for x in mission)
     L.append('}')
     L.append('OVERSIZED = frozenset({%s})' % ', '.join('(0x%08x, 0x%08x)' % (x['model'], x['key'])
                                                     for x in standouts if x['key'] in OVERSIZED))
@@ -261,11 +414,18 @@ def main(argv):
     if len(args) != 2:
         print(__doc__)
         return 2
-    V = {v['model']: v for v in json.load(open(args[0], encoding='utf-8'))['vehicles'] if v.get('model')}
+    VALL = json.load(open(args[0], encoding='utf-8'))['vehicles']
+    V = {v['model']: v for v in VALL if v.get('model')}
     stock = build_stock(V)
     looks = build_looks(V)
-    standouts, left = build_standouts(V, args[1])
-    text = render(stock, looks, standouts, left, police_spec())
+    standouts, called, left = build_standouts(V, args[1])
+    offered = list(BASE.values()) + [x['recipe'] for x in looks + standouts + called]
+    mission = build_mission(V, VALL, args[1], offered, {d['model']: d for d in stock})
+    keys = [(x['model'], x['key']) for x in looks + standouts + called + mission]
+    if len(set(k for _, k in keys) | {p for _, p in BASE} | set(gpv.BY_PRESET) | set(gpv.BY_KEY)) != \
+            len(keys) + len(BASE) + len(set(gpv.BY_PRESET) | set(gpv.BY_KEY)):
+        raise SystemExit('a key offered twice')
+    text = render(stock, looks, standouts, called, mission, left, police_spec())
     if '--check' in argv:
         if not OUT.exists() or OUT.read_text(encoding='utf-8') != text:
             print('engine/garagevariants.py differs from what the generator gives')
@@ -273,8 +433,12 @@ def main(argv):
         print('engine/garagevariants.py is up to date')
         return 0
     OUT.write_text(text, encoding='utf-8', newline='\n')
-    print('wrote %s: %d builds, %d looks, %d standouts (%d with a configuration), %d left out' % (
-        OUT, len(stock), len(looks), len(standouts), sum(1 for x in standouts if x['config'] is not None), len(left)))
+    print('wrote %s: %d builds, %d looks, %d standouts (%d with a configuration), %d called, %d mission looks, %d left out' % (
+        OUT, len(stock), len(looks), len(standouts), sum(1 for x in standouts if x['config'] is not None), len(called),
+        len(mission), len(left)))
+    for x in called + mission:
+        print('  %-7s %-44s config %s, %d parts%s' % ('called' if x in called else 'mission', x['recipe']['name'], x['config'],
+                                                    len(x['recipe']['parts']), ', %d left out' % x['dropped'] if x.get('dropped') else ''))
     for d in stock:
         print('  build %-18s config %d, %d parts' % (garage.MODELS[d['model']]['name'], d['configNumber'], d['words']))
     for x in left:

@@ -28,7 +28,7 @@ M32 = 0xffffffff
 FINISH_GUN = 'weaponspec_pistol_polymer_default'            # has finishes and extra parts in the reference saves
 COMBAT_MG = 'weaponspec_heavy_combatmg_default'
 BARE = 'weaponspec_melee_knuckle_default'
-STORY = 'weaponspec_heavy_gpmg_default'
+STORY = 'weaponspec_melee_bat_metal'           # a story kit and no parts (the GPMG's, until 1.55.0 gave it the shop's kit)
 
 
 def h(x):

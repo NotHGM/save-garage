@@ -123,7 +123,7 @@ class ThePage(unittest.TestCase):
         # the request garage.py MODS takes: parked cars by record id, an add's own mods, Experimental with them
         self.assertIn('({key, set: {...set}})', app)
         self.assertIn("{mods: {...a.mods}}", app)
-        self.assertIn("if (Object.keys(g.mods || {}).length || Object.values(g.add).some(a => a.mods && Object.keys(a.mods).length)) return true;", app)
+        self.assertIn("if (Object.keys(g.mods || {}).length || Object.keys(g.swaps || {}).length || Object.values(g.add).some(a => a.mods && Object.keys(a.mods).length)) return true;", app)
         self.assertIn('not tested on a PS5', app)
         # its buttons (Load, turn, zoom, paint) are handled before the ga- actions, which would swallow nothing of theirs
         # but must not be the only place they are looked for
