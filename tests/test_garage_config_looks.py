@@ -18,6 +18,7 @@ import synth  # noqa: E402
 import featurelib as fl  # noqa: E402
 import garage as g  # noqa: E402
 import garagelooks  # noqa: E402
+import garagevariants  # noqa: E402
 import garagemods  # noqa: E402
 import garagepolicevariants as gpv  # noqa: E402
 import garagestock as gs  # noqa: E402
@@ -70,7 +71,9 @@ class ConfigLooks(unittest.TestCase):
             self.assertNotIn(key, {p for _, p in standoutdata.RECIPES})
             self.assertNotIn(key, gpv.BY_KEY)
             self.assertNotIn(key, gpv.BY_PRESET)
-        self.assertEqual(len(standout.ALL), len(standoutdata.RECIPES) + len(garagelooks.LOOKS))
+        # 1.54.0: the game variants' looks and standouts too (garagevariants; test_garage_game_variants.py)
+        self.assertEqual(len(standout.ALL), len(standoutdata.RECIPES) + len(garagelooks.LOOKS) + len(garagevariants.LOOKS)
+                         + len(garagevariants.STANDOUTS))
         self.assertEqual(len(standout.BY_PRESET), len(standout.ALL))
 
     def test_the_mod_shop_still_has_no_body_kit_slot(self):
@@ -88,7 +91,7 @@ class ConfigLooks(unittest.TestCase):
             self.assertTrue(r['look'])
             self.assertEqual(r['config'], n)
             self.assertIsNone(r['image'])
-        self.assertEqual(sum(1 for r in rows.values() if r['look']), 3)
+        self.assertEqual(sum(1 for r in rows.values() if r['look']), 3 + len(garagevariants.LOOKS))   # 1.54.0: 3 more
         self.assertTrue(all(r['config'] is None and not r['look'] for r in rows.values()
                             if (int(r['model'], 16), int(r['preset'], 16)) in standoutdata.RECIPES))
 

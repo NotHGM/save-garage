@@ -24,6 +24,8 @@ LABELS: item hash -> [words, style, colour, variant, src]. words: the name; styl
     kind     only the kind of item is known ("Makeup", "Costume piece")
 label(h) joins them: "Crewneck T-shirt, style 35, colour 24".
 ADDED BY HAND (1.53.1, put back after a regeneration): c98f25b5, the Costume Bondage suit (items.TRY_ON, garments.EVIDENCE).
+ADDED BY HAND (1.54.0, put back after a regeneration): the names of the other try-on pieces, from tryonpieces.py (the
+  two lines after LABELS).
 """
 LABELS = {
     "0008a1ae": ["Retro Zipped Windbreaker (Earthy Green)", 4, 1, 2, "game"],
@@ -5737,6 +5739,8 @@ LABELS = {
     "fffc9516": ["SWAT trousers (likely)", None, None, None, "costume"],
     "ffffb43e": ["MID Vintage Cap (Sage Green & White)", None, None, None, "game"],
 }
+import tryonpieces as _tryon  # noqa: E402  (1.54.0: other characters' pieces to try on, names in English)
+LABELS.update(_tryon.labels())
 
 
 def parts(h):

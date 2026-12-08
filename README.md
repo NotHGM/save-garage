@@ -393,7 +393,8 @@ Transfer haven't been tested yet.
   VIctory's Saves folder, then F1, then IMPORT SAVE); for Whiplash, your backup with the save in it, to put in place of
   the `7952987A` folder with the game closed (Whiplash has no published import; a build with F1, then IMPORT SAVE, takes
   the VIctory zip); or just the slot's folder, for either. For an Xbox, the edited Save Game Data and Save Game Header
-  files, for PC builds; to put an edited save back on the console itself, use **Back to an Xbox** below.
+  files, for PC builds; to put an edited save back on the console itself, use **Back to an Xbox** below. In the Mac
+  desktop app up to 1.53.1 these downloads do nothing: see [Troubleshooting](#troubleshooting) for the way round it.
 - **Back to an Xbox (Windows, experimental, tested by players):** saving back to an Xbox works on Windows. Tested on
   Xbox by players, not by us: LotteWS on an Xbox Series X ([#120](https://github.com/NotHGM/save-garage/pull/120)),
   NeoK182, jays8043, Bruh Momentum, иииии on an Xbox Series X, mezy on an Xbox Series S and others (see below). On Windows: on the **Connect** step,
@@ -845,6 +846,7 @@ More answers, named after the exact messages the app shows, are in the
 | Sending back stops or the PS5 goes into rest mode after you pressed its power button | Don't press your PS5's power button when sending back. When the PS5 asks you to press the power button on the other PS5, that's Save Garage, and it does this by itself. Turn the PS5 on again, open Data Transfer and pick Save Garage again; if the page no longer waits for the PS5, click Send save to PS5 first. Only a download needs your PS5's power button. |
 | A download stops with "The power-button wait timed out" | Download again, and when the app asks, hold the PS5 power button for about one second within about 5 minutes, then let go. It beeps after you let go; holding it longer turns the PS5 off. |
 | The bottom of the page says "Update failed" | Nothing changed: Save Garage stays on the version you have. A download that didn't finish or failed a check is tried again at the next check (or click Check for updates); a version that didn't start isn't tried again. You can always download the new version yourself from [Releases](https://github.com/NotHGM/save-garage/releases/latest). `update/update.log` in the data folder says what happened. |
+| Mac desktop app: **Download the Xbox files**, **Export the file** or another download does nothing | Up to 1.53.1, the Mac app's window didn't hand downloads to macOS (the browser version and the Windows app are fine). The next version of the Mac app fixes it, saving each file straight to **Downloads**. Until then: click **Save edits**, choose **View**, then **Open in Browser** (Shift-Command-O), keep the app open, and click the download again in the browser, which saves it to **Downloads**. Save Garage also keeps the last 12 exports, the Xbox zip included, in `~/Library/Application Support/SaveGarage/platform/exports/`, one folder each: the file is called `file`, and `info.json` holds its real name (such as `SARC0001-xbox.zip`). **Help**, then **Open the Data Folder** in the app opens that folder. |
 | The Linux `SaveGarage` folder is gone after a power cut during an update | Rename `.SaveGarage.backup` (named after your folder), next to where it was, back to `SaveGarage`. |
 
 ## Linux notes

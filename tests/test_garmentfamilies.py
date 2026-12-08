@@ -92,7 +92,8 @@ class DisplayOnly(unittest.TestCase):
             with self.subTest(f.name):
                 self.assertNotIn('garmentfamilies', f.read_text('utf-8'))
         src = (ENGINE / 'items.py').read_text('utf-8')
-        self.assertEqual(src.count('garmentfamilies'), 3)    # the import, FAMILIES_PAGE and catalog()'s docstring
+        self.assertEqual(src.count('garmentfamilies'), 5)    # the import, FAMILIES_PAGE, catalog()'s docstring, and _only_in's
+        self.assertIn("'onlyIn': ONLY_IN}", src)              # docstring and loop (ONLY_IN, 1.54.0: display only, sent with the catalogue)
         self.assertEqual(src.count('FAMILIES_PAGE'), 2)
 
 

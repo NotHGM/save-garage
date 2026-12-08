@@ -113,7 +113,8 @@ TRY ON: OTHER CHARACTERS' PIECES (1.53.1, experimental, not tested on a PS5)
   c98f25b5, made for Jason's body). They are no catalogue item and nothing of this character's shows the game writing
   them, so they are 'unverified_garment' (refused, the piece in .detail) unless the slot's allowUnwritten lets them through
   as 'unwritten_garment', as any piece added by code; nothing else about them is relaxed. On the other character they are
-  'not_compatible' (never written): the model is made for the other body.
+  'not_compatible' (never written): the model is made for the other body. 1.54.0: 76 more, Jason's and Lucia's
+  (tryonpieces.py: the Mascot costume's other colours and heads, animal masks, a mermaid tail, uniforms), the same way.
 
 STORY OUTFITS (1.53.0, experimental, not tested on a PS5)
   The story outfits (outfitdata rows with 'story', built by tools/gen_gamewardrobe.py from the game's own looks) count

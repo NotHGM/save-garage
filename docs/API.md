@@ -62,7 +62,7 @@ The whole app state, polled about once a second by the UI.
   "skipped": [{"file": "sdimg_SAVEDATASARC0003", "subtitle": "Mission name", "why": "damaged", "savedAt": "2026-11-23T16:50:01Z" | null}],   // story saves left out: "damaged", "decrypt", "layout" or "empty" (1.53.0)
   "users": [{"id": "1447854d", "name": "Name"}],   // the users of the PS5 the session came from (its transfer data)
   "fileCount": 11,                                    // saves of the downloaded account, all of which go back to the PS5
-  "version": "1.53.1",
+  "version": "1.54.0",
   "canQuit": false,                                   // true in the desktop builds
   "update": {"auto": true, "mode": "install", "why": null, "flavour": "windows", "status": "ready", "current": "1.30.0",
              "latest": "1.30.1", "error": null, "progress": null, "total": null, "checked": 1795651200, "installed": null,
@@ -401,9 +401,11 @@ proxy `GET /api/models3d/file`, its setting and `POST /api/models3d/settings`):
   base hair unless strand hair is worn. The 3D editor (an outfit slot in the Outfit editor) lists the manifest's
   garments per `slot` and drawable, each item id a colour (its `preset_rgb` the swatch); a pick is an Outfit editor
   draft change like any other (same Check, refusals and Undo). A body shape is a pose: per bone glTF TRS over the base's rest pose. Saved
-  outfits built from the game's own outfit (`gameOutfit`) show that whole look instead, on High detail. Quality: `hd`
-  files on High detail (the default on a computer), the web tier on Light (the default on a phone, a small screen or a
-  slow connection); the pick is kept in the browser. Colours are baked into the files; `preset_rgb` is applied only
+  outfits built from the game's own outfit (`gameOutfit`) show that whole look instead, on High. Quality (1.54.0,
+  `ui/quality3d.js`, one setting for every 3D view, kept in the browser): `hd` files on High, which is never picked for
+  the player and never loads by itself; the web tier on Normal (the default) and on Simple (no game room behind the
+  model, smaller pictures, no smoothing: the default on a phone, a small screen, a slow connection, 4 GB of memory or
+  less or a software graphics driver, and after a 3D load the page didn't come back from or a lost WebGL context). Colours are baked into the files; `preset_rgb` is applied only
   to a garment marked `"colours_baked": false`. Files use EXT_meshopt_compression, which the page decodes with
   meshoptimizer's plain-JavaScript decoder (no WASM, no worker). The earlier flat layout below is still read:
 
@@ -1525,6 +1527,15 @@ reported it working with all the helicopters, military vehicles and tanks. `call
 aircraft or a `garage_unseen` Military-class model (the Buzzard, Cargobob, Valkyrie, P-996 LAZER, Rhino Tank and
 others) that has a record: the classes tested on a PS5. Boats, trailers, trucks and the other vehicles the garage
 refuses stay out until someone tests them (a wheelchair called this way crashed a player's game, 7 Dec 2026).
+
+**Armed builds** (1.54.0, experimental, not tested on a PS5). A call (an `add` with `slotModel`) may carry
+`"armed": true`: the record is then the game's configuration of the model with the most weapon mounts (parts whose
+models are its gun and rocket pods or turret), less the non-spawnable marker and the advanced and integrated tracker
+words. The Buzzard's plain build has no pods; its armed build is its configuration 8 (both pod pairs, the turret mount
+and the searchlight). `armed` in `catalogue` gives `{"config", "weapons"}` for the Buzzard, Valkyrie, Sea Sparrow, APC
+and '92 Patriot, and null for the rest; the P-996 LAZER has no weapon part in any configuration, so it has none.
+`no_armed_build` refuses it on another model, `bad_request` on an add without `slotModel`. The military tracker stays
+in the record as in every call; `untrack` takes it out and keeps the weapon mounts. The log line has `armed: true`.
 
 **Game configuration looks** (1.52.0, not tested on a PS5). The game's own configurations of a car that carry a part
 the Mod shop can't fit, added exactly as a standout is (`"standout": "<key>"`, the same checks and errors): the '88

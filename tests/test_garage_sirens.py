@@ -52,7 +52,8 @@ class SirenEdits(unittest.TestCase):
         self.assertTrue(r['sirens']['experimental'])
         pol = self.car(self.b, '00001001')
         self.assertTrue(pol['sirenEdit'])
-        self.assertEqual(pol['siren'], {'bar': '%08x' % BAR_02, 'barName': 'cmn_siren_roofbar1_02'})
+        self.assertEqual(pol['siren'], {'bar': '%08x' % BAR_02, 'barName': 'cmn_siren_roofbar1_02', 'livery': None,
+                                        'lights': None, 'sound': '%08x' % gp.POLICE_MARKERS[1]})
         for key in ('00001002', '00001003'):                # a civilian model, and a police model's civilian build
             c = self.car(self.b, key)
             self.assertFalse(c['sirenEdit'])

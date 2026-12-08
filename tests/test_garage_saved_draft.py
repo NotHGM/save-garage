@@ -33,7 +33,8 @@ const saved = {
   remove: ['00000001', 'guid:0000000000000003'],
   replace: [{key: other, model: '00000006', police: true}],
   untag: ['00000004'],
-  untrack: ['00000005']
+  untrack: ['00000005'],
+  moves: [{key: '00000004', to: '00000040:2'}]       // garage.py MOVING CARS: this save's own, never copied
 };
 eval(take('  function seedDraft(s)', '  const draftList') +
      take('  const gaDraft =', '  // a plate as read()') +

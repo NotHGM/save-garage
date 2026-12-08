@@ -116,7 +116,8 @@ THE BODY (1.53.0, docs/physique-notes.md "The body value and its copies")
   in the record, currentlevel.muscle and currentlevel.weight (with numlevelups - numleveldowns = the weight) in the
   stats, and two attribute slots of PlayerCharacter the game works out from the body value: slot 29 (40, 60, 80, 90,
   100 for Lucia's strength 0 to 4; 40, 60, 80, 100 for Jason's 0 to 3) and slot 14, BodyWeight by the game's own name
-  (40, 60, 80, 100 for weight 0 to 3). Those slots are left to the game. The strength and weight points are 0 in every
+  (40, 60, 80, 100 for weight 0 to 3). Up to 1.53.1 those slots were left to the game; 1.54.0 writes them with the
+  body value (THE LOOK below). The strength and weight points are 0 in every
   game-written record.
   How the game moves it (vitherenegade's saves before and after a gym session, 6 Dec): Lucia's strength 1 -> 2 took
   the body value 7 -> 11 (+4, the weight part kept), currentlevel.muscle and numlevelups.muscle +1, slot 29 60 -> 80,
@@ -140,7 +141,8 @@ BODY STUCK (1.53.0; vitherenegade, ChibakoShiba and Patch on Discord: after Save
   the strength in both copies, the weight (0 to WEIGHT_MAX) in the record and the stats (numlevelups so that ups -
   downs = the weight), $0x98a91935 = 4 x strength + weight from the record's levels, the strength and weight points
   0, and a level that moves has its sessions counter (METER) set to 0, as at a game level-up. The calorie balance
-  $0xd8540c1f, the timestamps, the lists and the attribute slots stay as the game wrote them.
+  $0xd8540c1f, the timestamps and the lists stay as the game wrote them; the attribute slots 14 and 29 are written
+  from 1.54.0 (THE LOOK).
   read() gives each character 'body' with the 'problems' found (above_top, body_value, weight_range, weight_copies,
   points) and 'pick', the strength the repair keeps (the record's, at most the top). 'body': n in the choice is
   "Repair body after an edit" at strength n, keeping the record's weight; read()['repair'] and repair() use the pick.
@@ -149,6 +151,31 @@ BODY STUCK (1.53.0; vitherenegade, ChibakoShiba and Patch on Discord: after Save
   RISK: experimental, not tested on a PS5. It writes the states game-written saves hold. Strength 4 for Lucia and 3
   for Jason with a weight above 0 (the body values 17 to 19, 13 to 15) are in no game-written save here, so the
   page suggests a strength below the top, which also leaves the gym room to raise it.
+
+THE LOOK (1.54.0; brickeymichael and vitherenegade on Discord, 7 Dec, PS5, 1.53.1: after a weight edit or a repair
+  "it resets everything to low no matter if you pick 1-4", and the double chin and chubby face a heavy character had
+  are gone after using the tool)
+  1.53.0 wrote the body value and the levels the way the game holds them, but left PlayerCharacter's attribute slots 29
+  (muscle) and 14 (BodyWeight, the executable's name) to the game. In every game-written save of the 112 distinct
+  decrypted saves (224 character records) both follow the body value: slot 29 = MUSCLE_LOOK[body value // 4] and
+  slot 14 = WEIGHT_LOOK[body value % 4]; the only saves where they don't are edits (slot 14 at 99 from the Skills edit
+  or another editor, Jason's body value 16). The stuck save holds both at 40 beside the body value 0 while the levels
+  read 4 and 3, so they come from the body value, not from the levels. The game does rewrite them: a save edited to
+  slot 14 = 99 (Skills) came back in the next Autosave with 40 for both characters and nothing else moved (the other
+  skill slots kept 99). When it does that isn't in any save: if it is only at a later point and the body is drawn from
+  the slots until then, a body value written alone keeps the old look, the stuck body's 40 and 40, low fat and low
+  muscle whatever weight was picked, which is what both players saw.
+  So every strength or weight write, and the repair, now sets slots 29 and 14 to the values a game-written save holds
+  for the written strength and weight, the same values the game works out itself (nothing changes for a save the game
+  already put right). read() reports 'look' among a body's problems where they differ, and the repair is offered then.
+  A save without PlayerCharacter, or a character whose slots 14 and 29 aren't whole numbers there, is written as in
+  1.53.0.
+  Skills (player.py) no longer raise slot 14. The game still moves the weight with food and exercise ("Times weight
+  gained" and "lost" in the stats: one of vitherenegade's Lucias gained 13 times and lost 9), so a picked weight is a
+  starting point, not a lock.
+  RISK: experimental, not tested on a PS5. What would settle it: the edited save and the next game save after loading
+  it (slots and body value), and a photo of the body and the stats page right after loading and again after an in-game
+  day.
 
 REPAIR (repair(), and the World tab's fix): a save that holds Jason's strength above 3 in either copy, or a body value
   past level 3, gets the consistent level 3 state, the one a game save holds at that level (BODY STUCK above), and
@@ -165,6 +192,7 @@ import json
 import re
 
 import featurelib as fl
+import growth
 
 FEATURE = 'levels'
 SEC = 0x46f14889                                     # ScriptCharacterPhysique
@@ -186,6 +214,10 @@ WEIGHT_MAX = 3                                       # the highest weight level 
 WEIGHT_OFFERED = True                                # 1.53.0: written with the body (BODY STUCK); False refuses it
 # the sessions done toward the next level (0 to 2), set back to 0 by the game at a level-up (THE BODY)
 METER = {'muscle': '$0x9e5680ec', 'cardio': '$0x62d12a89'}
+# THE LOOK (1.54.0): PlayerCharacter's attribute slots the game works out from the body value, written with it
+SLOT_MUSCLE, SLOT_WEIGHT = 29, 14                    # slot 14 is BodyWeight by the game's own name
+MUSCLE_LOOK = {'lucia': (40, 60, 80, 90, 100), 'jason': (40, 60, 80, 100)}   # by strength (body value // 4)
+WEIGHT_LOOK = (40, 60, 80, 100)                      # by weight (body value % 4)
 _INT = re.compile(rb'-?(?:0|[1-9][0-9]*)')
 
 
@@ -237,16 +269,48 @@ def _load(b):
     return s, ph, st
 
 
+def _looks(s):
+    """{character: {slot: (span, value)}} for the two attribute slots of THE LOOK in PlayerCharacter, for each character
+    whose attributes are where and what growth.py expects; a save without the section, or a character whose attributes
+    look different, is left out (its body is written as before, without them)."""
+    out = {}
+    try:
+        t = s.text(growth.SEC)
+        start, _ = fl.walk(t, *growth.PATH)
+        for es, _ in fl.elements(t, start):
+            name = growth._hash(t, *fl.member(t, es, growth.K_NAME))
+            who = next((w for w in RECORD if fl.h(w) == name), None)
+            if who is None or who in out:
+                continue
+            data, tokens = fl.typed_values(t, fl.member(t, es, growth.K_ATTRS)[0])
+            if data is None or len(tokens) <= max(SLOT_MUSCLE, SLOT_WEIGHT):
+                continue
+            spans, at = [], data[0]
+            for tok in tokens:
+                spans.append((at, at + len(tok)))
+                at += len(tok) + 1
+            if all(_INT.fullmatch(tokens[i]) for i in (SLOT_MUSCLE, SLOT_WEIGHT)):
+                out[who] = {i: (spans[i], int(tokens[i])) for i in (SLOT_MUSCLE, SLOT_WEIGHT)}
+    except (fl.money.SaveError, fl.FeatureError, IndexError, ValueError, KeyError):
+        return {}
+    return out
+
+
+def _look_of(who, strength, weight):
+    """The attribute slots a game-written save holds for that strength and weight (THE LOOK)."""
+    return {SLOT_MUSCLE: MUSCLE_LOOK[who][strength], SLOT_WEIGHT: WEIGHT_LOOK[weight]}
+
+
 def _in_range(v):
     return min(max(v, 0), WEIGHT_MAX)
 
 
-def _body(ph, st, who):
+def _body(ph, st, who, look=None):
     """The body of a character whose record and stats hold the weight (THE BODY, BODY STUCK), or None:
     value ($0x98a91935), level (the record's strength), weight (the record's weight brought into 0..WEIGHT_MAX, the
     weight a repair keeps), pick (the strength a repair offers: the record's, at most the character's top), expected
-    (4 x pick + weight, what a repair writes), problems (each way the copies differ from every game-written save) and
-    needsRepair."""
+    (4 x pick + weight, what a repair writes), look (the attribute slots of THE LOOK as {'muscle', 'weight'}, None where
+    they can't be read), problems (each way the copies differ from every game-written save) and needsRepair."""
     w = ph[who]['weight']
     if w is None:
         return None
@@ -266,16 +330,22 @@ def _body(ph, st, who):
     if ph[who]['muscle']['points'][1] or w['points'][1]:
         problems.append('points')                    # 0 in every game-written save
     pick, weight = min(lvl, top), _in_range(raw)
+    shown = None
+    if look:
+        shown = {'muscle': look[SLOT_MUSCLE][1], 'weight': look[SLOT_WEIGHT][1]}
+        want = _look_of(who, pick, weight)
+        if any(look[i][1] != v for i, v in want.items()):
+            problems.append('look')                  # the fat and muscle slots differ from the levels' (THE LOOK)
     return {'value': prog, 'level': lvl, 'weight': weight, 'pick': pick, 'expected': 4 * pick + weight,
-            'problems': problems, 'needsRepair': bool(problems)}
+            'look': shown, 'problems': problems, 'needsRepair': bool(problems)}
 
 
 def read(b):
     try:
-        _, ph, st = _load(b)
-        problem = None
+        sv, ph, st = _load(b)
+        looks, problem = _looks(sv), None
     except fl.FeatureError as e:
-        ph, st, problem = None, None, str(e)
+        ph, st, looks, problem = None, None, {}, str(e)
     chars = []
     for who in RECORD:
         lv = {}
@@ -295,7 +365,7 @@ def read(b):
             out = any(not 0 <= x <= WEIGHT_MAX for x in (wv, stat, prog % 4))
             weight = {'value': _in_range(wv), 'raw': wv, 'stat': stat, 'max': WEIGHT_MAX, 'outOfRange': out,
                       'inShape': prog % 4, 'consistent': prog % 4 == wv, 'bodyShape': prog}
-            body = _body(ph, st, who)
+            body = _body(ph, st, who, looks.get(who))
         chars.append({'key': who, 'name': NAME[who], 'levels': lv, 'weight': weight, 'body': body})
     return {'feature': FEATURE, 'characters': chars, 'max': LEVEL_MAX, 'charMax': CHAR_MAX, 'weightMax': WEIGHT_MAX,
             'weightOffered': WEIGHT_OFFERED, 'problem': problem, 'repair': _repair_choice(chars), 'risk': 'experimental'}
@@ -351,7 +421,8 @@ def apply(b, choice):
     if any(('body' in c or 'weight' in c) and ph[who]['weight'] is None for who, c in want.items()):
         raise fl.FeatureError('levels_layout', "this save doesn't hold the weight where the game keeps it")
     t = s.text(SEC)
-    edits, log = [], []
+    looks = _looks(s)
+    edits, log, look_edits = [], [], []
 
     def meter(who, a):                                # a level moved: its sessions toward the next level start again
         m = ph[who][a].get('meter')
@@ -389,10 +460,16 @@ def apply(b, choice):
             st.set('currentlevel', 'weight', wv, wlabel, owner=o)
             if ups - downs != wv:
                 st.set('numlevelups', 'weight', wv + downs, wlabel, owner=o)
+            # THE LOOK: the muscle and fat slots the game works out from the body value, as it holds them
+            moved = set()
+            for i, v in _look_of(who, sv, wv).items() if who in looks else ():
+                if looks[who][i][1] != v:
+                    look_edits.append((looks[who][i][0], v))
+                    moved.add(i)
             # each entry when its copies or its part of the body value move
-            if now != sv or stat_now != sv or prog // 4 != sv or points:
+            if now != sv or stat_now != sv or prog // 4 != sv or points or SLOT_MUSCLE in moved:
                 log.append({'what': 'world', 'label': label, 'from': now + 1, 'to': sv + 1})
-            if raw != wv or wstat != wv or ups - downs != wv or wpoints or prog % 4 != wv:
+            if raw != wv or wstat != wv or ups - downs != wv or wpoints or prog % 4 != wv or SLOT_WEIGHT in moved:
                 log.append({'what': 'world', 'label': wlabel, 'from': raw + 1, 'to': wv + 1})
             c.pop('muscle', None)
             c.pop('weight', None)
@@ -424,6 +501,12 @@ def apply(b, choice):
         t = fl.splice(t, vs, ve, b'%d' % v)
     json.loads(t)
     s.set_text(SEC, t)
+    if look_edits:
+        at = s.text(growth.SEC)
+        for (vs, ve), v in sorted(look_edits, reverse=True):
+            at = fl.splice(at, vs, ve, b'%d' % v)
+        json.loads(at)
+        s.set_text(growth.SEC, at)
     txt, _ = st.apply()
     s.set_text(fl.STATS, txt)
     out = s.build()

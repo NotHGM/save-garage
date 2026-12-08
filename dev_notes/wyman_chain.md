@@ -146,6 +146,96 @@ too. The checklist reads 100% on waink, underwater, both flamingo/playlist rows,
 - **What would settle it:** a game-written save just before and just after one Riata shell is found in normal play,
   from any Ultimate Edition player. That would show both the key and whether a stage record moves with the text.
 
+## GitHub #166: the Mamba GT steps (1.54.0 research, 7 Dec 2026)
+
+Report (sauronshotdogs): with a collectibles pick from 1.47 to 1.52 on the save, Wyman texted that all the Mamba GTs
+were found after the player had scanned only one. The other Mamba wrecks then vanished, and the map still shows the
+Mamba step with 0 collected although the player sent Wyman all 4 locations. No older save. No save from this player
+is on this machine.
+
+Survey: 619 decrypted files on this machine (saves/, backups/, research_scratch/, dev_scratch/, the app's console
+sessions, /home/helm/sandbox, /tmp), 168 distinct. Wyman's texts were read from ScriptTextMessage (d78473bf, the
+{9525e813 text hash, 943db143 flags} slots) against all 1,114 English text tables of the game
+(out/text/.../american_final.rpf), so the whole thread reads, not only the keyword lines.
+
+### The game counts the swept keys, at the next real scan
+
+The owner's own playthrough (PS5 C0151B94DE35, app sessions 20261125-074227 to 20261202-142816) holds the whole
+sequence, all for one save slot:
+
+| Save | Written by | Chain | Unnamed keys found |
+| ---- | ---------- | ----- | ------------------ |
+| A: SARC0006, 24 Nov 11:47 | the game | Transgressor asked for, no shell found ("Any luck on that Transgressor?" / "Nothing yet.") | 0 of 112 |
+| B: the same SARC0006 after a Save Garage 'everything' edit | Save Garage | unchanged | 112 of 112, one timestamp (1795520823, the edit's save time), stateFlags 5; 709 of 722 unique and 881 infinite entries marked |
+| C: memory.dat, 1 Dec 21:44, B loaded and played | the game | new: "Found a classic Riata here. Interested?" (the player's scan text), then Wyman: "Shit you really came up on these '70 Riatas. I'll start on it when I'm done with the '67 Transgressor." and "Think you found enough Kit Car shells! I'll get to that when I finish what I'm working on!" | 112 of 112, every entry still B's (B to C changes only meteorite bb37d528 in either table) |
+
+So one real Riata scan made the script count the Riata shells and the Kit Car shells from the table, find them all
+marked, and declare both cars complete. These are the texts it sends after the last shell, with no "Heyy, a '70 Riata!"
+(the first-shell text) before them. The Transgressor, the car it was really on, got no text. #166 is the same thing
+for the Mamba GT: "Looks like we're good on '64 Mamba GTs. Lemme finish this '67 Transgressor then I'll hop on that."
+(82fa7177) is the text after the last Mamba shell.
+
+It also explains the vanishing wrecks. In C the player could still scan a Riata wreck although every unnamed key was
+already marked, so a marked key alone doesn't hide a wreck. The wrecks went once the script had declared the car
+complete. That fits both reports: aliamin2006's Riata wrecks and #166's Mamba wrecks went after the first scan
+that followed the sweep.
+
+### Where the chain keeps its stage: still not located
+
+- B to C changes 37 sections. Each changed scalar of the small ones (ScriptContentPersistent c5c89169, e528fe31,
+  f3b0a9d2, 22a87829, f3401149, 46f14889, 5399d3f4, 765fb4e3, 82d20a80, 39f9d084, 1ed95b5e, 5299e475, 557e6aef,
+  dee848ca, ec2a7ce9) is a time, a position or a counter of something else.
+- ScriptFlow (d9851844) gains 69 flags in its sorted hash list e528edb8 and changes 140 entries of its variable list
+  aabfe8db ({e30a73b2 hash, fd24cf9c count, 7c27f103 bits}). None of these hashes has a name in the hash database or
+  in the 'wyman/<car>/shell/scan' names tried, and a normal play session changes as many. One of them may be the
+  stage, but nothing ties any of them to Wyman.
+- No stat row is named for a Wyman car, a shell or the chain (car and shell names in 12 patterns, joaat-checked
+  against every base and qualifier).
+- The script (story000 script_story000_master.rpf/wymanscrapyardvehicles) is encrypted, and its data isn't in any
+  dump here.
+
+So the texts the script has sent ("good on Mambas", "came up on these Riatas") are remembered somewhere this research
+hasn't found. Putting the shell keys back to (0, 0) would undo the count, but not that memory.
+
+### The Mamba GT shell keys: not pinned
+
+Only one game-written save is inside the Mamba step: saves/SARC0001 (story 100%, 4 Dec 2026, its thread: the
+Transgressor texts up to "Should only need one more", then "Found an old Mamba shell if you want that?", "Heyyy - a '64 Mamba GT! ... Gellhorn", "Some
+garage in Capri.", "Mmmm! Look at that thing. Good job. You tried Rialto Island?", so two Mamba shells found). The
+unnamed keys found after its three Transgressor shells, and found in no other game-written save outside the bulk
+100% ones, are 4: d2637ee8 (1 Dec 21:32), 4e590c48 (22:54), 50c8c888 (23:02) and 19b975a3 (2 Dec 23:10). Two of these
+are probably the Mamba shells, but which two, and the keys of the other Mamba wrecks, aren't known. (adbf8b5b,
+f6181328, 03b2ce68, 0e91e426, 9d1f8143 and 6b7782d1 are also found there after the Transgressor, but also in
+game-written saves with no Mamba text, so they aren't Mamba shells.) A name search over 'wyman/<car>/shell/scan'
+patterns found no shell key (one hit, scansirius_car015vehicle = 0e91e426, is a chance collision: about 2 are
+expected over that search).
+
+### Why no repair in 1.54.0
+
+The repair asked for would un-mark the current car's shells. That's not supported:
+
+1. The Mamba keys aren't known, so it would have to un-mark every key the sweep marked (it can find those by the
+   sweep's shared timestamp).
+2. The script has already sent "good on Mambas" and moved on. Nothing shows that un-marking the keys makes it ask for
+   Mambas again: no save here was un-marked and then played.
+3. If it doesn't, the wrecks may come back while the script no longer counts them. Every unnamed collectible the
+   player hadn't really found would also go back to unfound, and the flamingo and playlist lines would have to follow.
+
+### What would settle it
+
+- **Quickest, the owner's own PS5:** save C above with the 112 swept unnamed keys put back to (0, 0) (a scratch copy is
+  made by /home/helm/sandbox/wyman154-scratch/make_unsweep_test.py; not committed, not uploaded). Load it, then
+  look for a Riata wreck at Key Lento, Southwind or Shoeless Keys and scan one. If Wyman answers "Heyy, a '70 Riata!"
+  (the first-shell text), the chain counts again from the table, and the repair can be built. If he says nothing or
+  repeats "came up on these Riatas", the stage is kept elsewhere, and un-marking alone won't help.
+- **From any Ultimate Edition player, no edits in between:**
+  - a save just before and one just after scanning one Mamba GT wreck. This pins its key and shows what else the scan
+    writes.
+  - a save just before and one just after the last Mamba shell (the "good on '64 Mamba GTs" text). This shows where
+    the stage is kept.
+- **From the #166 reporter:** the save as it is now (the PS5 save folder), to see which keys the pick marked and
+  which car the script is on.
+
 ## What 1.52.0 does
 
 - **Sweep held back.** collectibles2 `scan_gate()` opens the 146 family only when:

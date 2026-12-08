@@ -435,7 +435,7 @@ class Wiring(unittest.TestCase):
            'Save Garage ran into something it didn’t expect before it could start saving. Your edits are still here.',
            'Try Save edits to this save again.', 'Save edits waits for the task running now. It works again when that ends.',
            'Changes not saved yet', 'Unsaved changes', 'You have 1 unsaved change from {0}.', 'You have {0} unsaved changes from {1}.',
-           'They weren’t saved before Save Garage closed. Keep them to carry on where you left off.', 'Keep them',
+           'They weren’t saved before Save Garage closed or the page reloaded. Keep them to carry on where you left off.', 'Keep them',
            'Your changes are back. Save them when you’re ready.']
 
     def test_every_language(self):

@@ -3,7 +3,8 @@
 Every vehicle model of the game is either one Add a car adds as it is (a record to write: a garagedata donor, a
 garagestock build, a special vehicle or an edition car) or one with a documented reason it isn't: held back, a
 garage_unseen model (aircraft, boats, trains, trailers, military, emergency, trucks, utility ...: Experimental only),
-a garage_seen model with no record anywhere (Experimental only, no_parts_record: NO_RECORD below), the GTA+ Elegy
+a garage_seen model with no record anywhere (Experimental only: since 1.54.0 a build of the game's configuration,
+GAME_BUILD below; the Kit Car still without one, NO_RECORD), the GTA+ Elegy
 (Experimental only) or a game model that isn't in the catalogue at all (NOT_IN_CATALOGUE below: story and mission
 variants, resolved by joaat of their names where a name is known). And nothing Add a car writes carries a tracker:
 no tracker word or the marker 0x41c9fac3 in a record, no vehiclemod_*_tracker row under a car.
@@ -40,10 +41,15 @@ MARKER = 0x41c9fac3
 # only with Experimental (no_parts_record), as without a record they spawn on their brake discs (CARS WITHOUT A RECORD
 # in garage.py). The game's vehicle data has configurations for every one of them (untested on a PS5).
 NO_RECORD = {
+    'wymankitcar': 'Kit Car',
+}
+# 1.54.0 (GAME VARIANTS): the garage_seen models that had no record now take a build of the game's own configuration
+# (garagevariants.GAME_STOCK), Experimental only (experimental_only), untested on a PS5. The Kit Car (Ultimate Edition
+# content) stays without one.
+GAME_BUILD = {
     'asterope2': 'Asterope GZ', 'blazer4': 'Street Blazer', 'eboost': 'FAN-E', 'emperor': "'85 Emperor",
     'journey': "'78 Journey", 'jugular': 'Jugular', 'minivan': 'Sojourn', 'nimbe': 'Nimbe', 'ragno': 'Ragno',
     'rancher': "'86 Rancher", 'reclaimerclassic': "'70 Reclaimer", 'ruiner': "'82 Ruiner", 'willard': 'Transient',
-    'wymankitcar': 'Kit Car',
 }
 # vehicles.json model hashes that are no catalogue model: (name where joaat(name) is the hash, or the family its parts
 # name, why it isn't offered). None of them is a model a player can own in story mode.
@@ -82,6 +88,8 @@ def why_not(mh, c):
         return 'garage_unseen'
     if c['noRecord']:
         return 'no_record'
+    if c.get('gameBuild'):
+        return 'game_build'
     return None
 
 
@@ -113,6 +121,9 @@ class Coverage(unittest.TestCase):
             elif reason == 'no_record':
                 self.assertEqual(NO_RECORD.get(m['name']), m['label'], label)
                 self.assertIsNone(garage._donor(mh, False), label)
+            elif reason == 'game_build':
+                self.assertEqual(GAME_BUILD.get(m['name']), m['label'], label)
+                self.assertEqual(garage._donor(mh, False)['source'], 'gamedata', label)
             else:
                 self.fail('%s: %s' % (label, reason))
 
@@ -123,11 +134,13 @@ class Coverage(unittest.TestCase):
             if m['class'] in NOT_ROAD:
                 continue
             reason = why_not(mh, self.cat.get(mh))
-            self.assertIn(reason, (None, 'garage_unseen', 'no_record', 'held_back'), m['name'] or m['label'])
+            self.assertIn(reason, (None, 'garage_unseen', 'no_record', 'game_build', 'held_back'), m['name'] or m['label'])
 
     def test_no_record_list_is_exact(self):
         flagged = {self.cat[mh]['name'] for mh in self.cat if why_not(mh, self.cat[mh]) == 'no_record'}
         self.assertEqual(flagged, set(NO_RECORD))
+        built = {self.cat[mh]['name'] for mh in self.cat if why_not(mh, self.cat[mh]) == 'game_build'}
+        self.assertEqual(built, set(GAME_BUILD))
 
     def test_esskey_has_the_ps5_tested_build(self):
         e = gs.STOCK[J('esskey')]

@@ -213,6 +213,37 @@ or for pieces outside them, the one it was tested with. The gloves `d63d6549` ar
 - **PS5:** Lucia's Eris Elite Unitard `ec27a5ec` (`garment_s01_fullbodybodysuit_fr1_000_008`) shows as a camo bodysuit, not
   black as its name says.
 
+## Other characters' costume pieces to try on (1.53.1 and 1.54.0, experimental)
+
+- **What they are:** garments whose model is made for Jason's body (`mr1`) or Lucia's (`fr1`) that only other
+  characters wear in the game. GTA VI Explorer's clothes data lists every kit (item id) of a garment model and marks the
+  ones in Jason's or Lucia's own wardrobe; these are listed for other characters only, and none is in the game's item
+  database (`gamewardrobeitems.GAME_ITEMS`). 1.53.1 offered one, the Costume Bondage suit `c98f25b5`. 1.54.0 adds 76
+  more (`engine/tryonpieces.py`, 53 for Jason and 23 for Lucia): the Mascot costume's suit in orange `408405aa` and pink
+  `6515cecd`, its head in orange `c69879c5`, its gloves, shoes and tail in other colours, an eagle `764295ab` and a cat
+  `f253ef95` mascot head, an animal onesie `ae55c064` and `83350801` (the model number of Lucia's Peewees x Mr Enigma
+  Onesie, on Jason's body), an animal bodysuit `1a63cd8e`, rabbit, werewolf, bird, animal head, zombie, gimp and
+  caricature masks, antlers, the Merman's tail `8a8f4553` and shells `13275913`, bunny masquerade masks (`0bd741ce`
+  Jason, `7f442986` Lucia), firefighter coats, trousers and helmets, a flight suit, a wetsuit, lab coats, scrubs tops,
+  a maid's dress `38a6b07a`, demon horns, claws and a strap top, a bondage harness, a lingerie teddy and a nightgown.
+- **The ids:** from GTA VI Explorer. 45 are joaat-checked against an internal name of the pattern
+  `garment_<model>_<set>_<colour>`, the pattern of the Mascot outfit's own pieces (`garment_costumeanimal_mr1_004_003_006`
+  is `6df7e091`), tried against the ids of the same model only (a name tried against every id of every model gave one
+  false match, `garment_capehero_mr1_000_001_013` and a cap of Lucia's, so that cape is left out).
+- **Not found:** Lucia's animal masks (bird, werewolf, rabbit, gorilla, dogs and cats: `masksnovelty_fr1_043` to `_070`)
+  and Jason's mouse mascot head (`masksnovelty_mr1_074`) have a model but no kit in any wardrobe, so no item id: not
+  offered. No mascot suit, tail or animal head has a kit for Lucia's body.
+- **How they are written:** never added to a wardrobe; an outfit holding one is saved only with the outfit's "Allow
+  pieces the game hasn't given" (`unwritten_garment`), as any piece added by code, and on the other character it is
+  refused (`not_compatible`). The game drops ids from other characters' wardrobes, so a piece may not stay on. **Not
+  tested on a PS5.**
+- **Masks and the trunk:** the masks among them get the car trunk tip any mask gets (`outfits.TRUNK_COSTUME`); the
+  mascot heads don't, as a mascot costume's head came off for a player even from a trunk.
+- **Costume looks (1.54.0):** ready-made looks with these pieces under Ready-made outfits (`engine/moddedlooks.py`, group
+  `costume`): an orange, a pink cat and an eagle mascot, a bunny and a reindeer onesie, a werewolf, a merman, a
+  firefighter, a pilot, a doctor and a demon for Jason; a bunny onesie, a party animal, a onesie with fun shades, a
+  masquerade bunny, a little devil, a maid, a firefighter and a doctor for Lucia.
+
 ## Still open
 
 - A way to add a piece like the black mask, the gloves or costume boots to the **wardrobe**, so that it can be worn with anything. The row alone isn't enough. Whether there is a list of allowed items anywhere

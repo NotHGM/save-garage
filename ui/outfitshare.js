@@ -83,16 +83,49 @@
     out.set(body); new DataView(out.buffer).setUint32(body.length, crc32(all));
     return `${PREFIX}-${letter}-${b64(out)}`;
   }
-  function clean(text) {
+  // a code pasted from a chat (engine/outfitshare.py candidates, 1.54.0): found in the text from SG<n>-<letter>- on (not
+  // inside a link or a word), its characters and the spaces and line breaks inside it, up to anything else; words on the
+  // next line are tried without and with each next piece, and the checksum tells which is the code
+  const SPACE = '[ \\t\\r\\n\\f\\v\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]';
+  const INVISIBLE = /[­​-‍⁠﻿]/g, DASHES = /[‐-―−﹘﹣－]/g;
+  const HEAD = new RegExp(`(^|[^A-Za-z0-9_/-])(SG${SPACE}*(\\d{1,3})${SPACE}*-${SPACE}*([A-Za-z])${SPACE}*-)`, 'i');
+  const PIECE = new RegExp(`^${SPACE}*([A-Za-z0-9_-]+)`);
+  function candidates(text) {
     if (typeof text !== 'string') throw fail('share_empty');
     if (text.length > MAX_CODE * 4) throw fail('share_too_long');
-    const t = text.replace(/\s+/g, '').replace(/^[`'"<>]+|[`'"<>]+$/g, '');
-    if (!t) throw fail('share_empty');
-    if (t.length > MAX_CODE) throw fail('share_too_long');
-    return t;
+    const t = text.replace(INVISIBLE, '').replace(DASHES, '-'), m = HEAD.exec(t);
+    if (!m) {
+      const x = t.replace(new RegExp(`${SPACE}+`, 'g'), '').replace(/^[`'"<>*_|~]+|[`'"<>*_|~]+$/g, '');
+      if (!x) throw fail('share_empty');
+      if (x.length > MAX_CODE) throw fail('share_too_long');
+      return [x];
+    }
+    const head = `SG${m[3]}-${m[4]}-`, pieces = [];
+    let at = m.index + m[0].length, n = 0;
+    for (;;) {
+      const p = PIECE.exec(t.slice(at));
+      if (!p) break;
+      pieces.push(p[1]); at += p[0].length; n += p[1].length;
+      if (n > MAX_CODE) break;
+    }
+    const out = [];
+    for (let k = 1; k <= pieces.length; k++) {
+      const c = head + pieces.slice(0, k).join('');
+      for (const x of [c, c.replace(/_+$/, '')]) if (x.length <= MAX_CODE && !out.includes(x)) out.push(x);
+    }
+    if (!out.length) { if (pieces.length) throw fail('share_too_long'); out.push(head); }
+    return out;
   }
+  const clean = text => candidates(text)[0];
   function decode(text) {
-    const t = clean(text), m = /^SG(\d{1,3})-([A-Za-z])-(.*)$/i.exec(t);
+    let err = null;
+    for (const t of candidates(text)) {
+      try { return decodeOne(t); } catch (e) { if (e.code !== 'share_checksum') throw e; err = e; }
+    }
+    throw err;
+  }
+  function decodeOne(t) {
+    const m = /^SG(\d{1,3})-([A-Za-z])-(.*)$/i.exec(t);
     if (!m) throw fail('share_not_code');
     if (Number(m[1]) !== VERSION) throw fail('share_version', m[1]);
     const letter = m[2].toUpperCase();
@@ -185,7 +218,17 @@
   }
   // a file name from an outfit's name: letters, digits and dashes only
   const fileName = base => `${String(base || 'outfit').normalize('NFKD').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'outfit'}.sgoutfit.json`;
-  const api = {encode, decode, clean, parseFile, buildFile, fileName, crc32, MAX_KITS, MAX_CODE, MAX_FILE, MAX_OUTFITS, FILE_EXT: '.sgoutfit.json'};
+  // an imported outfit made to fit the slot it goes into (engine/outfitshare.py fit, 1.54.0): the flag stays when it is 0
+  // or the slot's own, else 0; the name stays when this save lists it for the character, else the game's "Outfit"
+  const GENERIC = 'cbe62f7c';
+  function fit(o, labels, slotFlag = 0) {
+    const x = {...o}, notes = [];
+    if (x.kits?.length && x.flag && x.flag !== slotFlag) { notes.push({what: 'flag', from: x.flag, to: 0}); x.flag = 0; }
+    const known = new Set([...(labels || []).map(h => String(h).toLowerCase()), GENERIC]);
+    if (x.kits?.length && x.label && !known.has(x.label.toLowerCase())) { notes.push({what: 'label', from: x.label, to: GENERIC}); x.label = GENERIC; }
+    return [x, notes];
+  }
+  const api = {encode, decode, clean, candidates, fit, parseFile, buildFile, fileName, crc32, MAX_KITS, MAX_CODE, MAX_FILE, MAX_OUTFITS, FILE_EXT: '.sgoutfit.json'};
   if (typeof window !== 'undefined') window.SGOutfitShare = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

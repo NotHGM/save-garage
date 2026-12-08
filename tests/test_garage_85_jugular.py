@@ -8,6 +8,9 @@ and its record names a GTA+ variant model, so the edition add of the Elegy is re
 Discord "Jugular gifted" (nassct): a car added with no record (SaveKey 0) spawns on its brake discs with no wheels. The
 Jugular and 13 more garage_seen models have no donor record or stock build, so they always took that path; it is now
 refused unless experimental: true (no_parts_record), read() flags them noRecord, and fill_plan leaves them out.
+1.54.0 (GAME VARIANTS): each of them has a build of the game's own configuration (garagevariants.GAME_STOCK), so with
+experimental: true it goes in with that record; without it the add is experimental_only (untested on a PS5), and the
+old no-record shape is still there with "record": "none" and experimental.
 
 The module notes CARS WITHOUT A RECORD and GTA+ ELEGY hold the evidence; the last class re-checks the parts of it that
 the owner's game-only saves give, where they are on this machine. Synthetic saves for the plan-level gates."""
@@ -32,8 +35,8 @@ ELEGY = garage.J('elegy')                        # the GTA+ Elegy as an edition 
 GPLUS = 0xa5e222d4                               # the GTA+ garage ("Crosstown Garage", Caledonia Boulevard)
 BALLER = 0x08852855                              # a garage_seen model with a stock build and a clean donor
 # the garage_seen models no save and no stock build has a record for (14 on 3 Dec 2026; 13 since 1.51.0, whose
-# garagestock has the Esskey's PS5-tested build: tools/gen_garagestock_ps5.py)
-NO_RECORD_SEEN = {'Asterope GZ', 'Street Blazer', 'FAN-E', "'85 Emperor", "'78 Journey", 'Jugular', 'Sojourn',
+# garagestock has the Esskey's PS5-tested build: tools/gen_garagestock_ps5.py); since 1.54.0 each has a game data build
+GAME_BUILD_SEEN = {'Asterope GZ', 'Street Blazer', 'FAN-E', "'85 Emperor", "'78 Journey", 'Jugular', 'Sojourn',
                   'Nimbe', 'Ragno', "'86 Rancher", "'70 Reclaimer", "'82 Ruiner", 'Transient'}
 SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
 A0 = SAVES + 'A0'                                # owner's first save: no Elegy row at all, the GTA+ garage not owned
@@ -58,15 +61,16 @@ class NoRecordGate(unittest.TestCase):
     def setUp(self):
         self.b = tu._make_garage_save([{'model': 'chavosxs', 'spot': 0, 'key': 0x1001}])   # two spots free
 
-    def test_jugular_has_no_record_source(self):
+    def test_jugular_has_only_a_game_data_build(self):
         self.assertEqual(garage.MODELS[JUGULAR]['tag'], 'garage_seen')
-        self.assertIsNone(garage._donor(JUGULAR, False))
-        self.assertEqual(garage._record_mode({'model': JUGULAR, 'edition': False, 'record': 'auto'}), 'none')
+        self.assertNotIn(JUGULAR, gd.DONORS)
+        self.assertEqual(garage._donor(JUGULAR, False)['source'], 'gamedata')
+        self.assertEqual(garage._record_mode({'model': JUGULAR, 'edition': False, 'record': 'auto'}), 'donor')
 
     def test_jugular_refused_without_experimental(self):
         with self.assertRaises(fl.FeatureError) as e:
             plan(self.b, {'add': [{'model': '%08x' % JUGULAR}]})
-        self.assertEqual(str(e.exception), 'no_parts_record')
+        self.assertEqual(str(e.exception), 'experimental_only')
 
     def test_explicit_none_refused_without_experimental(self):
         with self.assertRaises(fl.FeatureError) as e:
@@ -74,10 +78,16 @@ class NoRecordGate(unittest.TestCase):
         self.assertEqual(str(e.exception), 'no_parts_record')
 
     def test_jugular_with_experimental_is_the_old_no_record_shape(self):
-        mode, _out, nrec, nv, _kids = tr._add_rows(self.b, '%08x' % JUGULAR, experimental=True)
+        mode, _out, nrec, nv, _kids = tr._add_rows(self.b, '%08x' % JUGULAR, record='none', experimental=True)
         self.assertEqual((mode, nrec), ('none', 0))
         self.assertEqual(nv['cols'][garage.V_KEY] & M32, 0)
         self.assertEqual(nv['cols'][garage.V_BITS], 0)
+
+    def test_jugular_with_experimental_gets_the_game_data_record(self):
+        mode, _out, nrec, nv, _kids = tr._add_rows(self.b, '%08x' % JUGULAR, experimental=True)
+        self.assertEqual((mode, nrec), ('donor', 1))
+        self.assertNotEqual(nv['cols'][garage.V_KEY] & M32, 0)
+        self.assertEqual(nv['cols'][garage.V_BITS], garage.PARKED_BITS)
 
     def test_a_model_with_a_record_needs_no_flag(self):
         _gives, adds = plan(self.b, {'add': [{'model': '%08x' % BALLER}]})
@@ -92,9 +102,11 @@ class NoRecordGate(unittest.TestCase):
     def test_read_flags_exactly_the_models_without_a_record(self):
         cat = {int(c['model'], 16): c for c in garage.read(self.b)['catalogue']}
         flagged = {garage.MODELS[mh]['label'] for mh, c in cat.items() if c['noRecord'] and c['tag'] == 'garage_seen'}
-        self.assertEqual(flagged, NO_RECORD_SEEN)
-        self.assertTrue(cat[JUGULAR]['noRecord'])
-        self.assertIsNone(cat[JUGULAR]['donor'])
+        self.assertEqual(flagged, set())
+        built = {garage.MODELS[mh]['label'] for mh, c in cat.items() if c['gameBuild'] and c['tag'] == 'garage_seen'}
+        self.assertEqual(built, GAME_BUILD_SEEN)
+        self.assertFalse(cat[JUGULAR]['noRecord'])
+        self.assertEqual(cat[JUGULAR]['donor']['source'], 'gamedata')
         self.assertFalse(cat[BALLER]['noRecord'])
         for mh, c in cat.items():                     # noRecord is exactly what record 'auto' resolves to
             self.assertEqual(c['noRecord'], garage._record_mode({'model': mh, 'edition': False, 'record': 'auto'}) == 'none')
@@ -192,11 +204,11 @@ class JugularOnRealSave(unittest.TestCase):
     def test_refused_then_added_with_experimental_then_a_no_op_again(self):
         with self.assertRaises(fl.FeatureError) as e:
             garage.apply(self.b, {'add': [{'model': '%08x' % JUGULAR}]})
-        self.assertEqual(str(e.exception), 'no_parts_record')
+        self.assertEqual(str(e.exception), 'experimental_only')
         out, _ = garage.apply(self.b, {'add': [{'model': '%08x' % JUGULAR}], 'experimental': True})
         new = [v for v in vehicles(out) if v['model'] == '%08x' % JUGULAR]
         self.assertEqual(len(new), 1)
-        self.assertFalse(new[0]['record'])
+        self.assertTrue(new[0]['record'])                       # the game's configuration 0 (GAME VARIANTS)
         again, _ = garage.apply(out, {'add': [{'model': '%08x' % JUGULAR}]})   # owned already: no flag needed to change nothing
         self.assertEqual(again, out)
 
@@ -204,7 +216,7 @@ class JugularOnRealSave(unittest.TestCase):
         target = next(v for v in vehicles(self.b) if v['where'] == 'garage' and v['key'])
         with self.assertRaises(fl.FeatureError) as e:
             garage.apply(self.b, {'replace': [{'key': target['key'], 'model': '%08x' % JUGULAR}]})
-        self.assertEqual(str(e.exception), 'no_parts_record')
+        self.assertEqual(str(e.exception), 'experimental_only')
 
 
 @unittest.skipUnless(all(os.path.exists(SAVES + n) for n in GAME_ONLY), "the owner's game-only saves are not on this machine")

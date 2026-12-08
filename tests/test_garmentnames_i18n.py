@@ -14,13 +14,16 @@ import synth  # noqa: F401  (puts engine/ on the path)
 import garmentnames as GN
 import garmentnames_i18n as N
 import itemcatalog as IC
+import items
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ENGINE = ROOT / 'engine'
 LANGS_JS = (ROOT / 'ui' / 'i18n.js').read_text('utf-8').split('const LANGS = ', 1)[1].split(';', 1)[0]
 PAGE_LANGS = re.findall(r"\['([a-zA-Z-]+)', '", LANGS_JS)
 GAME = {h for h, p in GN.LABELS.items() if p[4] == 'game'}
-OWN = {h for h, p in GN.LABELS.items() if p[4] != 'game'}
+# the other characters' pieces offered to try on (items.TRY_ON, 1.53.1 and 1.54.0) keep their English names, as the owner
+# asked: they are not counted
+OWN = {h for h, p in GN.LABELS.items() if p[4] != 'game' and h not in items.TRY_ON}
 
 
 class Languages(unittest.TestCase):

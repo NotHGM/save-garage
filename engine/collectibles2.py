@@ -173,6 +173,11 @@ THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Save Garage 1.50
   writes. Still no repair: the chain had moved on (the Riata 'wrapped') on the swept keys, and where the script keeps
   that stage is not located, so putting the keys back to (0, 0) alone would not give a state any game-written save
   holds.
+  1.54.0 (GitHub #166, the Mamba GT step; dev_notes/wyman_chain.md): the owner's own save, swept and then played,
+  shows how it happens. At the next real scan (one Riata) the script counted the Riata and Kit Car shells from this
+  table, found them all marked and declared both cars complete, with no first-shell text. The Mamba GT shell keys are
+  not pinned (4 candidates in the one save inside that step), and where the script remembers a car as complete is not
+  located, so there is still no repair.
 
 RISK: medium for the proven writes (card and watch items are not added; marked cards still spawn on the map, and
 picked up then they count as duplicates: Don't Touch My Deck stayed at 0 of 3 on a PS5, #121),

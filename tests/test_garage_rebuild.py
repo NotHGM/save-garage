@@ -41,7 +41,7 @@ REAL = '/home/helm/projects/gta-6-save/research_scratch/local_save_structure/dat
 GS_DONOR = 0x08852855      # Baller: garage_seen WITH both a native stock build and a clean donor
 GS_NATIVE = 0xce0b9f22     # Landstalker XL: garage_seen with PS5-verified native stock build (trunk=None)
 GS_SHARED = 0x36f2d2cf     # '19 Buffalo (buffalo6): garage_seen covered by Neon Tide shared stock build
-GS_NODONOR = 0xf38c4245    # Jugular: garage_seen with NO stock build or donor (falls back to 'none')
+GS_NODONOR = 0xf38c4245    # Jugular: garage_seen with NO stock build or donor; 1.54.0: the game's configuration (gamedata)
 GS_MOTO = 0x00abb0c0       # Carbon RS: garage_seen motorcycle (registration only, no 4-wheel wear rows)
 GS_BIKE = 0x43779c54       # BMX: garage_seen bicycle (VC_CYCLE: no registration or wear rows)
 GU_SPECIAL = 0x2ea68690    # Rhino Tank: garage_unseen, a curated SPECIAL vehicle (the PS5-confirmed donor route)
@@ -103,7 +103,7 @@ class RecordMode(unittest.TestCase):
         self.assertEqual(self.mode(GS_DONOR), 'donor')
         self.assertEqual(self.mode(GS_NATIVE), 'donor')
         self.assertEqual(self.mode(GS_SHARED), 'donor')
-        self.assertEqual(self.mode(GS_NODONOR), 'none')
+        self.assertEqual(self.mode(GS_NODONOR), 'donor')           # GAME VARIANTS: its game data build (1.54.0)
         for m in gd.MODELS:
             if m[6] == 'garage_seen':
                 want = 'donor' if garage._donor(m[1], False) is not None else 'none'
@@ -125,9 +125,8 @@ class RecordMode(unittest.TestCase):
         self.assertEqual(self.mode(GS_DONOR, 'none'), 'none')
         self.assertEqual(self.mode(GS_NATIVE, 'none'), 'none')
         self.assertEqual(self.mode(GU_SPECIAL, 'donor'), 'donor')
-        with self.assertRaises(fl.FeatureError) as e:
-            self.mode(GS_NODONOR, 'donor')                        # no stock build or donor record to use
-        self.assertEqual(str(e.exception), 'no_donor')
+        self.assertEqual(self.mode(GS_NODONOR, 'donor'), 'donor')  # its game data build (1.54.0)
+        self.assertEqual(self.mode(GS_NODONOR, 'none'), 'none')
 
 
 @unittest.skipUnless(GU_PLAIN is not None, 'no non-special garage_unseen model without a build in the catalogue')
@@ -193,7 +192,7 @@ class BuildShape(unittest.TestCase):
 
     def test_garage_seen_without_build_and_explicit_none_get_wear_rows(self):
         # a car without a record is experimental-only since the Jugular report (no_parts_record, test_garage_85_jugular)
-        for mh, rec in ((GS_NODONOR, None), (GS_DONOR, 'none')):
+        for mh, rec in ((GS_NODONOR, 'none'), (GS_DONOR, 'none')):
             mode, _out, nrec, nv, kids = _add_rows(self.base, '%08x' % mh, record=rec, experimental=True)
             self.assertEqual(mode, 'none', '%08x' % mh)
             self.assertEqual(nrec, 0, '%08x' % mh)

@@ -10,6 +10,7 @@ import zlib
 
 from money import joaat
 import garagelooks
+import garagevariants
 from standoutdata import RECIPES
 
 ART = Path(getattr(sys, '_MEIPASS', None) or Path(__file__).resolve().parents[1]) / 'ui' / 'art' / 'standouts'
@@ -23,24 +24,39 @@ TRACKER_ITEMS = frozenset({0x24532939, 0x2650b00f})     # vehiclemod_integrated_
 # and in the Police & emergency section (tests/test_garage_police_variants.py checks every engine BY_PRESET)
 # GAME CONFIGURATION LOOKS (garage.py; garagelooks.py, 1.52.0): the game's own configurations of a car that carry a part
 # the Mod shop can't fit, in the recipes' shape and added the same way ("standout": <key>); ALL is what the Garage offers
-CONFIG_LOOKS = garagelooks.LOOKS
-ALL = {**RECIPES, **CONFIG_LOOKS}
+# GAME VARIANTS (garage.py; garagevariants.py, 1.54.0): more configuration looks (the Comet S2 hardtop, two widebodies)
+# and the game's standouts no table had (GAME: someasshole's recipes, the game's own configurations), added the same way
+CONFIG_LOOKS = {**garagelooks.LOOKS, **garagevariants.LOOKS}
+GAME = garagevariants.STANDOUTS
+ALL = {**RECIPES, **CONFIG_LOOKS, **GAME}
 BY_PRESET = {preset: (model, preset) for model, preset in ALL}
 
 
 def recipe(model, preset):
     """The recipe of a standout or a game configuration look, or None."""
-    return RECIPES.get((model, preset)) or CONFIG_LOOKS.get((model, preset))
+    return RECIPES.get((model, preset)) or CONFIG_LOOKS.get((model, preset)) or GAME.get((model, preset))
 
 
 def offered():
-    """[((model, preset), recipe)]: the standouts, then the game configuration looks."""
-    return [*RECIPES.items(), *CONFIG_LOOKS.items()]
+    """[((model, preset), recipe)]: the standouts, then the game configuration looks, then the game's standouts."""
+    return [*RECIPES.items(), *CONFIG_LOOKS.items(), *GAME.items()]
 
 
 def config(model, preset):
-    """The game's configuration number a look is (what the 3D view shows), or None for a standout."""
-    return garagelooks.CONFIG.get((model, preset))
+    """The game's configuration number a look or a game standout is (what the 3D view shows), or None."""
+    c = garagelooks.CONFIG.get((model, preset))
+    return c if c is not None else garagevariants.CONFIG.get((model, preset))
+
+
+def kind(model, preset):
+    """'standout' (DKSus17's, tested on his PS5), 'look' (a game configuration look) or 'game' (a game standout from
+    the game's data, 1.54.0)."""
+    return 'standout' if (model, preset) in RECIPES else 'look' if (model, preset) in CONFIG_LOOKS else 'game'
+
+
+def note(model, preset):
+    """What a look has, or why a car is called rather than driven out (garagevariants.NOTE), or None."""
+    return garagevariants.NOTE.get((model, preset))
 
 
 def tracker_slot(model):

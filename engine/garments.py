@@ -35,6 +35,7 @@ import garmentdata as G
 import garmentnames
 import itemcatalog as IC
 import outfitdata as D
+import tryonpieces
 
 FEATURE = 'garments'
 GARMENT = re.compile(r'^garment_s01_([a-z]+)_((?:m|f)[a-z]?[0-9])_([0-9]{3})_([0-9]{3})$')
@@ -211,6 +212,7 @@ EVIDENCE = {
                          'drops ids from other characters’ wardrobes, so it may not stay on. Not tested on a PS5.',
                  'models': ['costumebondage_mr1_000']},
 }
+EVIDENCE.update(tryonpieces.evidence())             # 1.54.0: the other try-on pieces (tryonpieces.py, experimental)
 
 
 def _types():

@@ -234,7 +234,7 @@ class PageWords(unittest.TestCase):
         self.assertIn("whyHtml: oe, fixHtml: oe ? oeFixButton(e) : ''", self.app)
         self.assertIn("jobProblem({...job.error, slot: job.error?.slot || job.slotFile", self.app)
         self.assertIn('data-act="oe-goto"', self.app)
-        self.assertIn("if (a === 'oe-goto') {", self.app)
+        self.assertIn("if (a === 'oe-goto' || a === 'oe-allow-goto') {", self.app)
         self.assertIn("if (d.outfitEditor && !opts.checked) {", self.app)            # the editor's check before Save edits
         for w in ('Lucia', 'Jason'):
             for t in ('%s’s Outfit {0} can’t be saved yet.' % w, 'Take it off, or put back the rest of the game outfit it comes with.',

@@ -17,6 +17,8 @@ VARIANTS: item -> [key, colour, colour from, rgb, rgb from, looks]. colour from:
   (derived, for the search: "white gloves" finds a glove the game calls khaki that looks off-white), or null.
 ADDED BY HAND (1.53.1, put back after a regeneration): J:costumebondage_mr1_000, the Costume Bondage suit c98f25b5
   (items.TRY_ON; colour #0b0b0b from GTA VI Explorer, marked derived).
+ADDED BY HAND (1.54.0, put back after a regeneration): the families and variants of the other try-on pieces, from
+  tryonpieces.py (the lines after VARIANTS); a family the table has (the Mascot costume's pieces) gets their ids added.
 """
 FAMILIES = {
     "J:armorarmmotorcross_mr1_000": ["jason", "armorarmmotorcross_mr1_000", "armorarmmotorcross", None, None, [], ["7a223a03"]],
@@ -7784,6 +7786,15 @@ VARIANTS = {
     "fffc9516": ["J:pantstactical_mr1_001:85c9ea13", "black", "tag", "#212121", "preset", "black"],
     "ffffb43e": ["J:hatcapcasual_mr1_006:3c0e5bcc", "Sage Green & White", "game", "#729181", "swatch", "grey"],
 }
+# 1.54.0: the other try-on pieces (tryonpieces.py, display only), merged into the generated table
+import tryonpieces as _tryon  # noqa: E402
+_fams, _vars = _tryon.family_rows()
+for _k, _f in _fams.items():
+    if _k in FAMILIES:
+        FAMILIES[_k][6].extend(h for h in _f[6] if h not in FAMILIES[_k][6])
+    else:
+        FAMILIES[_k] = _f
+VARIANTS.update(_vars)
 
 
 def family(h):

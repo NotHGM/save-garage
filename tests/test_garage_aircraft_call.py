@@ -95,7 +95,8 @@ class Synthetic(Mixin, unittest.TestCase):
         refused(self.call(model=fl.hexid(0xfe6d9e0b)), 'bad_slot_model')                  # an edition model
         no_rec = next(mh for mh in g.AIRCRAFT if g._donor(mh, False) is None)
         refused(self.call(model=fl.hexid(no_rec)), 'no_donor')
-        refused(self.call(model=fl.hexid(g.J('apc'))), 'no_donor')                       # military, but no record
+        # 1.54.0: the APC has a build of the game's configuration (GAME VARIANTS), so it is callable now
+        self.assertEqual(g._donor(g.J('apc'), False)['source'], 'gamedata')
 
     def test_catalogue(self):
         r = g.read(self.base)
@@ -113,7 +114,8 @@ class Synthetic(Mixin, unittest.TestCase):
                                      and g._donor(mh, False) is not None})
         for mh in (RHINO, MAVERICK, g.J('valkyrie'), g.J('buzzard'), g.J('cargobob'), g.J('patriot3')):
             self.assertTrue(cat[fl.hexid(mh)]['callable'], g.MODELS[mh]['label'])
-        self.assertFalse(any(cat[fl.hexid(mh)]['callable'] for mh in (AMLC2, g.J('apc'), 0xfe6d9e0b, BANSHEE)))
+        self.assertFalse(any(cat[fl.hexid(mh)]['callable'] for mh in (AMLC2, 0xfe6d9e0b, BANSHEE)))
+        self.assertTrue(cat[fl.hexid(g.J('apc'))]['callable'] and cat[fl.hexid(g.J('apc'))]['gameBuild'])   # 1.54.0
         self.assertFalse(any(c['callable'] for c in r['catalogue'] if c['class'] == 'Trains' or c['tag'] != 'garage_unseen'
                              and int(c['model'], 16) not in g.AIRCRAFT))
         self.assertFalse(cat[fl.hexid(g.J('firetruk2'))]['callable'])                     # untested classes stay out

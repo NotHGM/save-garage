@@ -16,7 +16,10 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
   Inventory, are read for the vest state and written only by 'wear the vest'.
 
   * Special meter: attribute slot 24 raised to 100. Raise only.
-  * Skills: attribute slots 9, 10, 13, 14, 15, 19, 20 and 35 raised to a chosen value up to 99. Raise only.
+  * Skills: attribute slots 9, 10, 13, 15, 19, 20 and 35 raised to a chosen value up to 99. Raise only. Up to 1.53.1
+    slot 14 was one of them; it is BodyWeight, the body fat the game works out from the body value (levels.py THE
+    LOOK), so a skills edit no longer writes it: on 27 Nov the game set a raised 14 back from 99 to 40 while the
+    other skill slots kept 99, and a 99 there fought the weight the World tab writes.
   * Criminal profile: set to a value from -100 to +4, written as the game writes it (float32, six decimals). The page
     offers the two profiles a PS5 has shown for a score (PROFILES): Professional (+4) and Hardened (-25). The level
     $0x5a5b3473 next to it is read (profileLevel) and written only by the override below.
@@ -142,13 +145,15 @@ VEST = {'lucia': fl.joaat('garment_s01_armortorsomilitary_fr1_000_001'),
 VEST_SLOT = fl.joaat('slotid_wardrobe_armor_torso')             # the vest's wardrobe row (a locker's vests are elsewhere)
 N_ATTRS = 37
 METER_SLOT, METER_FULL = 24, 100
-SKILL_SLOTS = (9, 10, 13, 14, 15, 19, 20, 35)
+SKILL_SLOTS = (9, 10, 13, 15, 19, 20, 35)
 SKILL_MIN, SKILL_MAX = 1, 99
 SKILL_CHOICES = (60, 99)         # the most the game wrote in any save checked; what GarlicSaves writes
 # never changed here, and read-only in the Save data browser: the four capacity bars, kept twice (growth.py sets them on
 # the World tab, with their two stats rows), and the two running meters, which the game rewrites as it plays
 CAPACITY_SLOTS, METER_SLOTS = (0, 1, 2, 3, 30, 31, 32, 33), (17, 23)
-NEVER = CAPACITY_SLOTS + METER_SLOTS
+# BodyWeight (14) and the muscle slot (29): levels.py writes them with the body value on the World tab (THE LOOK)
+BODY_SLOTS = (14, 29)
+NEVER = CAPACITY_SLOTS + METER_SLOTS + BODY_SLOTS
 PROFILE_MIN, PROFILE_MAX, PROFILE_NEW_GAME = -100.0, 4.0, -25.0
 K_PROFILE_LEVEL = '$0x5a5b3473'                                 # the criminal profile's level (breaking points): the override writes it
 PROFILE_FORCE_LEVEL = 0            # a level without breaking points, as every save that was never irredeemable holds
@@ -881,10 +886,11 @@ def relationship_rule(txt, path):
 
 def attribute_rule(txt, path):
     """One element of a character's attributes: the special meter up to 100 and the skills up to 99, as on the World tab;
-    the capacity bars (which the World tab sets in all four places together) and the running meters read-only."""
+    the capacity bars (which the World tab sets in all four places together), the body's fat and muscle (written with
+    the body value, levels.py THE LOOK) and the running meters read-only."""
     if len(path) < 2 or path[-2] != '$data' or not isinstance(path[-1], int):
         return None
-    if path[-1] in CAPACITY_SLOTS:
+    if path[-1] in CAPACITY_SLOTS or path[-1] in BODY_SLOTS:
         return CAPACITY_SET
     if path[-1] in METER_SLOTS:
         return METER_RUNNING

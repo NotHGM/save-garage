@@ -22,7 +22,8 @@ import garagepolicevariants as gpv
 import models3d
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TESTED = {"Police '19 Buffalo", 'Police Tempesta', 'Police Lowline', 'Enforcer Coquette', 'Valiant Tempesta', "Police '19 Buffalo slicktop (config 7)"}
+TESTED = {"Police '19 Buffalo", 'Police Tempesta', 'Police Lowline', 'Enforcer Coquette', 'Valiant Tempesta', "Police '19 Buffalo slicktop (config 7)",
+          'Bison 1800 (police spec)'}         # 1.54.0: the police spec on a Bison 1800, ALT-F4-sudo's PS5 (#155)
 MESHOPT = {   # npm meshoptimizer 1.3.0: its plain-JavaScript reference decoder (no WebAssembly)
     'LICENSE.md': 'f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26',
     'meshopt_decoder_reference.js': '207f64595be3d5d0c0d728a981673c3fee8b4d9e671341831d556485d96de8dc',
@@ -38,23 +39,32 @@ class Looks(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         offered = {gpv.BY_KEY[int(x['variant'], 16)]['key'] for x in self.looks if x['variant']}
         self.assertEqual(offered, {v['key'] for v in gpv.VARIANTS if garage._police_build(v['model'], v['key']) is not None})
-        plain = {int(x['model'], 16) for x in self.looks if not x['variant']}
+        plain = {int(x['model'], 16) for x in self.looks if not x['variant'] and not x['policeSpec']}
         self.assertEqual(plain, set(garage.police_models()))
-        self.assertEqual(len(self.looks), len(offered) + len(plain))
+        # 1.54.0: the police spec cards (POLICE SPEC, #155), one per model with a police spec and a record
+        spec = {int(x['model'], 16) for x in self.looks if x['policeSpec']}
+        self.assertEqual(spec, {mh for mh in garage.POLICE_SPEC if garage._donor(mh, False) is not None})
+        self.assertEqual(len(self.looks), len(offered) + len(plain) + len(spec))
 
     def test_groups_tested_and_experimental(self):
         for x in self.looks:
             self.assertIn(x['group'], garage.POLICE_GROUPS)
-            self.assertFalse(x['experimental'], x['label'])     # every look without Experimental since 1.51.0
-            if x['kind'] in ('ambulance', 'fire'):
+            # every look without Experimental since 1.51.0, except the ones new in 1.54.0 (untested on a PS5) and the
+            # police spec of every model but the PS5-tested Bison 1800
+            v = gpv.BY_KEY.get(int(x['variant'], 16)) if x['variant'] else None
+            self.assertEqual(x['experimental'], bool(v and v['experimental']) or (x['policeSpec'] and not x['tested']),
+                             x['label'])
+            if x['policeSpec']:
+                self.assertEqual((x['group'], x['roofBar'], x['variant']), ('police_spec', [], None))
+            elif x['kind'] in ('ambulance', 'fire'):
                 self.assertEqual(x['group'], 'fire_ems')
-            elif x['slicktop']:
+            elif x['slicktop'] or x['unmarked']:
                 self.assertEqual((x['group'], x['roofBar']), ('slicktop', []))
             else:
                 self.assertTrue(x['roofBar'], x['label'])
         self.assertEqual({x['label'] for x in self.looks if x['tested']}, TESTED)
         self.assertEqual({x['label'] for x in self.looks if x['group'] == 'slicktop'},
-                         {v['label'] for v in gpv.VARIANTS if v['slicktop']})
+                         {v['label'] for v in gpv.VARIANTS if v['slicktop'] or v['unmarked']})
 
     def test_configs(self):
         by = {x['label']: x for x in self.looks}
@@ -66,7 +76,17 @@ class Looks(unittest.TestCase):
         self.assertEqual(by['Police Lowline']['roofBar'], ['cmn_siren_roofbar1_02'])
         self.assertEqual((by['Police Lowline']['model'], by['Police Lowline']['group'], by['Police Lowline']['tested']),
                          ('57a536c6', 'police', True))           # NexusRisen's PS5 (pull request #132)
-        self.assertEqual(len(self.looks), 24)
+        self.assertEqual(len(self.looks), 24 + 19 + len(self.spec_cards()))   # 1.54.0: 19 configurations, the spec cards
+        # the Police Montagne: its own police list (montagne_police), written on the police spec
+        pm = by['Police Montagne (police config 1)']
+        self.assertEqual((pm['model'], pm['config'], pm['experimental'], pm['tested']), ('e1b7c320', 1, True, False))
+        self.assertEqual(garage._police_build(0xe1b7c320, int(pm['variant'], 16))['spec'], garage.J('montagne_police_spec'))
+        um = by['Unmarked Montagne (config 13)']
+        self.assertEqual((um['group'], um['unmarked'], um['roofBar']), ('slicktop', True, []))
+        self.assertEqual(garage._police_build(0xe1b7c320, int(um['variant'], 16))['spec'], garage.J('montagne_base_spec'))
+
+    def spec_cards(self):
+        return [x for x in self.looks if x['policeSpec']]
 
     @unittest.skipUnless(tpv.HAVE[tpv.GAME], 'the game-written save A6a is not on this machine')
     def test_read_has_them(self):
@@ -82,6 +102,9 @@ class TheAddsAreTheSame(unittest.TestCase):
         self.spot = tpv.FREE
 
     def add(self, x, exp):
+        if x['policeSpec']:                             # POLICE SPEC (#155): the plain car on its police spec
+            return dict({'add': [{'model': x['model'], 'spot': self.spot, 'record': 'donor', 'policeSpec': True}]},
+                        **({'experimental': True} if exp else {}))
         a = {'model': x['model'], 'spot': self.spot, 'record': 'donor', 'police': True}
         if x['variant']:
             a['variant'] = x['variant']
@@ -93,7 +116,7 @@ class TheAddsAreTheSame(unittest.TestCase):
                 out, _ = garage.apply(self.base, self.add(x, x['experimental']))
                 cars = [c for c in garage.read(out)['vehicles'] if c.get('spotId') == self.spot]
                 self.assertEqual(len(cars), 1)
-                self.assertTrue(cars[0]['policeLook'])
+                self.assertTrue(cars[0]['policeSpec'] if x['policeSpec'] else cars[0]['policeLook'])
                 if x['experimental']:
                     with self.assertRaises(fl.FeatureError) as e:
                         garage.apply(self.base, self.add(x, False))
@@ -205,7 +228,9 @@ const env = (coarse, wide, conn) => ({navigator: {connection: conn}, matchMedia:
 console.log(JSON.stringify([G.defaultTier(env(false, true)), G.defaultTier(env(true, true)), G.defaultTier(env(false, false)),
   G.defaultTier(env(false, true, {saveData: true})), G.defaultTier(env(false, true, {effectiveType: '3g'})), G.defaultTier(env(false, true, {effectiveType: '4g'}))]));
 """)
-        self.assertEqual(out, ['hd', 'web', 'web', 'web', 'web', 'hd'])
+        # 1.54.0 (issue #172): never high detail by itself, not even on a desktop with a fast connection (the Windows
+        # app's page ran out of memory in the Mod shop); the player picks High (ui/quality3d.js)
+        self.assertEqual(out, ['web', 'web', 'web', 'web', 'web', 'web'])
 
 
 class ThePage(unittest.TestCase):
@@ -283,7 +308,7 @@ console.log(JSON.stringify({mPol, mAll, mSlick, r1, mAfter, r2, picked: Object.k
     def test_every_language_has_the_sentences(self):
         en = ['Police & emergency', 'Police and emergency vehicles', 'Sheriff and highway patrol', 'Slicktops (unmarked)',
               'Fire and EMS', 'Tested on a PS5', 'Not tested yet', '3D preview', 'Load the 3D preview', 'Turntable', 'Light bar',
-              'High detail', 'Fast (phones, slow connections)', 'Paint colour, from the car’s palette', 'Game configuration {0}',
+              '3D quality', 'Simple', 'Normal', 'High', 'Paint colour, from the car’s palette', 'Game configuration {0}',
               'Closest game configuration {0}', 'Police and emergency vehicles have their own section, with every police look and a 3D preview.',
               'Tested on a PS5: the Police ’{0} Buffalo and Police Tempesta, the Enforcer Coquette, the Valiant Tempesta and the ’{1} Buffalo slicktop (config {2}) are delivered and work, and Remove tracker works on them. The other looks are not tested yet.']
         app = (ROOT / 'ui' / 'app.js').read_text('utf-8')

@@ -149,6 +149,34 @@ sessions counter of a level that moves back to 0. "Repair body after an edit" do
 disagree, at a strength level the player picks (a strength at the top can't rise any more, so a lower one leaves room
 for the gym), keeping the weight. Not tested on a PS5 yet: `dev_notes/body_153.md` has the test.
 
+## The fat and muscle slots (1.54.0)
+
+Two PS5 players on 1.53.1 (Discord, 7 Dec) found the weight edit and the repair didn't stick: "it resets everything to
+low no matter if you pick 1-4" (a manual slot, loaded after spawning in), and a heavy character's double chin and
+chubby face gone after using the tool.
+
+- **Save:** in all 112 distinct decrypted saves (224 character records) on the development machine, every game-written
+  record has slot 29 = 40, 60, 80, 90, 100 (Lucia) or 40, 60, 80, 100 (Jason) by `$0x98a91935` // 4, and slot 14
+  (BodyWeight) = 40, 60, 80, 100 by `$0x98a91935` % 4. The exceptions are all edits: slot 14 at 99 (the Skills edit,
+  which raised 14 with the skills up to 1.53.1, or another editor) and Jason's body value 16.
+- **Save:** the game rewrites them. A save uploaded with slot 14 at 99 came back in the next Autosave with 40 for both
+  characters, the levels, the body value and the other skill slots (still 99) unchanged. The stuck save holds 40 and 40
+  beside the body value 0 while the levels read 4 and 3: they follow the body value, not the levels.
+- **Guess:** the game works them out at some point after loading, not right away, and draws the body from them until
+  then. A 1.53 edit wrote the body value alone, so a save whose slots were 40 and 40 kept showing low fat and low
+  muscle. Nothing in the saves shows when the game rewrites them.
+
+1.54.0 writes slots 29 and 14 with every strength or weight write and the repair, to the values above (what the game
+would work out itself), offers the repair where they differ, and the Skills edit leaves slot 14 alone. The game still
+moves the weight with food and exercise (one of vitherenegade's Lucias: weight gained 13 times, lost 9).
+
+Saves that would settle it, each with a photo of the character and the stats page (Muscle, Body Fat):
+
+1. An edited save (Weight 4) as loaded, then the first manual save the game makes after loading it, with nothing
+   eaten and no gym in between: whether the slots and the body value stay.
+2. The same after one in-game day and after sleeping: whether the look changes later than the load.
+3. An unedited save before and after "Weight gained": which values move, and when the body changes on screen.
+
 ## Still unknown
 
 (1.53.0: slots 14 and 29 follow `$0x98a91935`, and the game rewrites them; see "The body value and its copies".)

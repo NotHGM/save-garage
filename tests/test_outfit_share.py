@@ -334,7 +334,7 @@ class Page_(unittest.TestCase):
         self.assertIn("oshMenu(`ofs:${who}:${r.slot}`", APP)                       # each of Your outfit slots
         self.assertIn("oshMenu(`oe:${who}:${sel}`", APP)                           # the Outfit editor
         self.assertIn("api('/api/outfit-editor/import', kind === 'code' ? {code: text} : {file: text})", APP)
-        self.assertIn("oeSet(s.file, who, OSH.slot, oshTarget(o))", APP)           # the editor's own path, never a write
+        self.assertIn("oeSet(s.file, who, OSH.slot, oshTarget(o, c, OSH.slot))", APP)   # the editor's own path, never a write
         self.assertIn("api('/api/outfit-editor/check', {file, edit})", APP)
 
     def test_translated(self):

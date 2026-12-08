@@ -223,12 +223,9 @@ export function swatches(v, n, max = 24) {
   return out;
 }
 
-// the tier to start on: high detail on a desktop with a fast connection, the web tier on phones, with Save-Data or on a
-// slow connection
-export function defaultTier(env = globalThis) {
-  const c = env.navigator?.connection;
-  if (c && (c.saveData || /(^|-)2g|3g/.test(String(c.effectiveType || '')))) return 'web';
-  const mm = q => typeof env.matchMedia === 'function' && env.matchMedia(q).matches;
-  if (mm('(pointer: coarse)') || !mm('(min-width: 900px)')) return 'web';
-  return 'hd';
+// the tier to start on: always the web tier. 1.51.0 to 1.53.1 started a desktop with a fast connection on high detail,
+// which ran the Windows app's page out of memory in the Mod shop (issue #172); since 1.54.0 high detail loads only when
+// the player picks High (ui/quality3d.js keeps the pick), so nothing starts on it. Kept for older callers.
+export function defaultTier() {
+  return 'web';
 }

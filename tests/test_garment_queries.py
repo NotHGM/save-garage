@@ -17,6 +17,7 @@ import garmentfamilies as F
 import garmentnames as GN
 import garments
 import itemcatalog as IC
+import items
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JS = ROOT / 'ui' / 'garmentsearch.js'
@@ -36,7 +37,8 @@ def corpus():
         lab = GN.LABELS.get(h)
         cap = lambda w: w[:1].upper() + w[1:] if w else ''  # noqa: E731
         texts = [lab[0] if lab else '', cap(v[1] or ''), v[5] or '', *f[5], f[4] or '', f[0].capitalize(), t, TYPES.get(t, ''), h,
-                 'costume' if lab and lab[4] == 'costume' else '', CAT_WORD.get(CAT.get(h), '')]
+                 'costume' if lab and lab[4] == 'costume' else '', CAT_WORD.get(CAT.get(h), ''),
+                 *items.TRY_ON.get(h, {}).get('words', [])]                 # the try-on pieces' words (gg3SearchAll)
         out.append([h, v[0], f[0], [x for x in texts if x]])
     return out
 
@@ -53,11 +55,11 @@ QUERIES = [
     ['fingerless gloves', {'first_name': r'gloves', 'full': True, 'fingerless': True}],
     ['white gloves', {'first_name': r'(?i)gloves', 'full': True}],
     ['leopard pants', {'first_name': r'(?i)leopard', 'full': True}],
-    ['mascot outfit', {'first_name': r'(?i)mascot', 'full': True}],
-    ['furry outfit', {'first_name': r'(?i)mascot', 'full': True}],
+    ['mascot outfit', {'first_name': r'(?i)mascot|animal', 'full': True}],      # 1.54.0: the animal try-on pieces too
+    ['furry outfit', {'first_name': r'(?i)mascot|animal', 'full': True}],
     ['lucia orange prison outfit', {'full': False}],                            # no prison clothes in the game data
     ['cartel heist outfit', {'first_name': r'(?i)cartel heist', 'full': True}],
-    ['gas mask', {'first_name': r'(?i)respirator', 'full': True}],
+    ['gas mask', {'first_name': r'(?i)gas mask|respirator', 'full': True}],    # 1.54.0: the game's gas mask (try-on)
     ['covid mask', {'first_name': r'(?i)surgical mask', 'full': True}],
     ['goggles', {'first_name': r'(?i)goggles', 'full': True}],
     ['ratman mask', {'full': False}],                                           # no rat mask in the game data
@@ -68,6 +70,17 @@ QUERIES = [
     ['sleeveless top', {'first_words': 'sleeveless', 'full': True}],
     ['fishnets', {'first_name': r'(?i)fishnet', 'full': True}],
     ['trousers black jeans', {'first_name': r'(?i)jean|trouser|pant', 'full': True}],
+    # 1.54.0: the try-on costume pieces (tryonpieces.py)
+    ['furry', {'first_name': r'(?i)mascot|animal|tail|onesie|head|mask', 'full': True}],
+    ['fursuit', {'first_name': r'(?i)mascot|animal', 'full': True}],
+    ['animal costume', {'first_name': r'(?i)animal|mascot', 'full': True}],
+    ['onesie', {'first_name': r'(?i)onesie|animal', 'full': True}],
+    ['mermaid tail', {'first_item': '8a8f4553', 'full': True}],
+    ['werewolf mask', {'first_item': 'b93f835c', 'full': True}],
+    ['bunny mask', {'first_name': r'(?i)rabbit|bunny', 'full': True}],
+    ['firefighter', {'first_name': r'(?i)firefighter', 'full': True}],
+    ['maid outfit', {'first_item': '38a6b07a', 'full': True}],
+    ['devil horns', {'first_name': r'(?i)demon horns', 'full': True}],
 ]
 
 

@@ -69,6 +69,7 @@ import garage  # noqa: E402
 import garagedata  # noqa: E402
 import garagepolice as gp  # noqa: E402
 import garagestock  # noqa: E402
+import garagevariants  # noqa: E402
 import money  # noqa: E402
 
 J = money.joaat
@@ -85,6 +86,7 @@ ROOF_BARS = {J('cmn_siren_roofbar%d_%02d%s' % (a, b, c)): 'cmn_siren_roofbar%d_%
 EMERGENCY_CLOCK = '0268c00593b5fc21'     # the waveform atlas only the siren and strobe light patterns use
 EMERGENCY_MODELS = {'ambulance': 'ambulance', 'ambulance2': 'ambulance', 'firetruk2': 'fire'}
 CONFIG_KEY = '%s_emergency_config_%d'   # Save Garage's own key of a configuration: joaat of this
+POLICE_LIST_KEY = '%s_police_emergency_config_%d'   # the same for a configuration of <model>_police (1.54.0)
 NO_GARAGE = ('Aircraft', 'Watercraft', 'Trains', 'Trailers')
 # What a PS5 showed of each car, by preset name (a standout) or by CONFIG_KEY's name (a configuration). 'savegarage':
 # added by Save Garage itself and tested on the owner's PS5 (5 Dec 2026, the 1.50.0 build): the Enforcer Coquette, the
@@ -101,6 +103,10 @@ def words_of(mh):
     s = garagestock.STOCK.get(mh)
     if s:
         b = bytes.fromhex(s['parts_hex'])
+        return {int.from_bytes(b[i:i + 4], 'little') for i in range(0, len(b), 4)}
+    g = garagevariants.GAME_STOCK.get(mh)
+    if g:
+        b = bytes.fromhex(g['parts_hex'])
         return {int.from_bytes(b[i:i + 4], 'little') for i in range(0, len(b), 4)}
     d = garagedata.DONORS.get(mh)
     if d:
@@ -150,6 +156,7 @@ def build(recipes_path, catalogue_path):
         out.append({'key': preset, 'preset': preset, 'config': None, 'kind': 'police', 'slicktop': not roof,
                     'preset_name': name, 'label': label, 'model': mh, 'model_name': model_name,
                     'police_spec': J(model_name + '_police_spec'), 'standout_part': special[0], 'source_parts': len(parts),
+                    'list': None, 'unmarked': False, 'experimental': False,
                     'stripped': stripped, 'roof_bar': roof, 'ps5': PS5.get(name), 'parts': kept})
     return out, skipped
 
@@ -173,38 +180,74 @@ def stock_words(mh):
     return [int.from_bytes(b[i:i + 4], 'little') for i in range(0, len(b), 4)]
 
 
+def base_source(name):
+    """The record a police look of the model is written over (garage._police_build): its stock build or donor record
+    under <model>_base_spec, a game data build (garagevariants.GAME_STOCK, 1.54.0), or a street donor under its
+    <model>_police_spec when the model's row item is its base spec item (the Lowline's). None without one."""
+    mh = J(name)
+    m = garage.MODELS.get(mh)
+    src = garagestock.STOCK.get(mh) or garagedata.DONORS.get(mh) or garagevariants.GAME_STOCK.get(mh)
+    if m is None or src is None:
+        return None
+    if src['spec'] & M32 == J(name + '_base_spec'):
+        return src
+    if src['spec'] & M32 == J(name + '_police_spec') and m['item'] == J('vehiclespec_%s_base_spec_item' % name):
+        return src
+    return None
+
+
+def is_unmarked(name, parts):
+    """A configuration of a police model with the police kit (the police wheels, a police partition or interior part)
+    and no taxi part: an unmarked car, when its light patterns aren't the siren ones (1.54.0)."""
+    if name not in gp.POLICE_MODELS or any('taxi' in p for p in parts):
+        return False
+    return any(p.startswith('rim_serv911') for p in parts) and any('_pol_' in p for p in parts)
+
+
 def build_configs(vehicles_path, standouts):
     """The game's police and emergency configurations Save Garage can add (module notes), and the ones left out."""
     data = json.loads(Path(vehicles_path).read_text(encoding='utf-8'))
     out, left = [], []
+    # 1.54.0: a police model whose police configurations sit under their own carvariation name, <model>_police (the
+    # Police Montagne: 9d45fc69 = joaat("montagne_police"), three configurations of Montagne parts, no model data of
+    # its own), is read as the model's: its configurations go on the model, keyed apart (POLICE_LIST_KEY)
+    alias = {'%08x' % J(n + '_police'): n for n in gp.POLICE_MODELS}
     for v in data['vehicles']:
-        name = v.get('model') or ''
+        own = v.get('model') or ''
+        name = own or alias.get(v.get('model_hash') or '', '')
+        listed = not own and bool(name)                 # the configurations of <model>_police
         kind = 'police' if name in gp.POLICE_MODELS else EMERGENCY_MODELS.get(name)
         if not kind:
             continue
         mh = J(name)
-        if '%08x' % mh != v.get('model_hash'):
+        if '%08x' % (J(name + '_police') if listed else mh) != v.get('model_hash'):
             raise SystemExit('model hash mismatch for %s' % name)
         pats = (v.get('lights') or {}).get('patterns', {})
         em = {k for k, r in pats.items() if r.get('clock') == EMERGENCY_CLOCK and r.get('lamps')}
-        cfgs = [(i, c) for i, c in enumerate(v.get('configurations', [])) if set(c.get('light_patterns', [])) & em]
+        cfgs = [(i, c) for i, c in enumerate(v.get('configurations', [])) if set(c.get('light_patterns', [])) & em
+                or (not listed and is_unmarked(name, c['parts']))]
         if not cfgs:
             continue
         display = v.get('display_name') or ''
         m = garage.MODELS.get(mh)
-        src = garagestock.STOCK.get(mh) or garagedata.DONORS.get(mh)
-        why = ('not in the Garage\'s models' if m is None else 'a garage holds no %s' % m['class'] if m['class'] in NO_GARAGE
-               else 'no record of the model under its base spec' if src is None or src['spec'] & M32 != J(name + '_base_spec')
+        src = base_source(name)
+        why = ('not in the Garage\'s models' if m is None else 'a garage holds no %s' % ('boats' if m['gameClass'] == 'VC_BOAT' else m['class'])
+               if m['class'] in NO_GARAGE or m['gameClass'] == 'VC_BOAT'
+               else 'no record of the model under its base spec' if src is None
                else None)
         if why:
             left.append(('%s (%s)' % (display, name) if display else name, [i for i, _ in cfgs], why))
             continue
         # the encoding check: the native stock build is one of the model's configurations, less the marker
-        sw = stock_words(mh)
+        sw = stock_words(mh) if not listed else None
         if sw is not None and not any([part_hash(p) for p in c['parts'] if part_hash(p) != MARKER] == sw
                                       for c in v['configurations']):
             raise SystemExit('the stock build of %s is none of its configurations' % name)
         seen = {tuple(p for p in sw if p not in TRACKER_WORDS)} if sw else set()
+        gst = garagevariants.GAME_STOCK.get(mh)
+        if gst and not listed:                          # a game data build is the plain car (its configuration)
+            b = bytes.fromhex(gst['parts_hex'])
+            seen.add(tuple(int.from_bytes(b[i:i + 4], 'little') for i in range(0, len(b), 4)))
         mine = []
         for i, c in cfgs:
             parts = [part_hash(p) for p in c['parts']]
@@ -218,6 +261,9 @@ def build_configs(vehicles_path, standouts):
                 st[0]['config'] = i
                 seen.add(tuple(kept))
                 continue
+            if gst and not listed and i == gst['configNumber']:
+                left.append(('%s (%s)' % (display, name), [i], 'the plain car Add a car adds (its game data build)'))
+                continue
             if any('_dmg_' in p for p in c['parts']):
                 left.append(('%s (%s)' % (display, name), [i], 'a damaged look (its parts include _dmg_ body parts)'))
                 continue
@@ -226,7 +272,14 @@ def build_configs(vehicles_path, standouts):
                 continue
             seen.add(tuple(kept))
             roof = [ROOF_BARS[p] for p in kept if p in ROOF_BARS]
-            mine.append({'key': J(CONFIG_KEY % (name, i)), 'preset': None, 'config': i, 'kind': kind, 'slicktop': kind == 'police' and not roof,
+            unmarked = not (set(c.get('light_patterns', [])) & em)
+            # 1.54.0: a configuration new in 1.54.0 (of a <model>_police list, an unmarked one, or over a record that
+            # isn't a stock build or donor under the base spec) is added only with Experimental, untested on a PS5
+            newer = listed or unmarked or src is not (garagestock.STOCK.get(mh) or garagedata.DONORS.get(mh)) or \
+                src['spec'] & M32 != J(name + '_base_spec')
+            mine.append({'key': J((POLICE_LIST_KEY if listed else CONFIG_KEY) % (name, i)), 'preset': None, 'config': i,
+                         'list': name + '_police' if listed else None, 'unmarked': unmarked, 'experimental': bool(newer),
+                         'kind': kind, 'slicktop': kind == 'police' and not roof,
                          'preset_name': None, 'model': mh, 'model_name': name, 'display': display,
                          'police_spec': J(name + '_police_spec') if kind == 'police' else None, 'standout_part': None,
                          'source_parts': len(parts), 'stripped': stripped, 'roof_bar': roof, 'ps5': PS5.get(CONFIG_KEY % (name, i)),
@@ -234,8 +287,12 @@ def build_configs(vehicles_path, standouts):
         # labels: the game's name of the model, "Police" before it on a police model, "slicktop" on a police one with no
         # roof bar, and the game's configuration number, which tells the looks of one model apart
         for x in mine:
-            x['label'] = '%s%s%s (config %d)' % ('Police ' if x['kind'] == 'police' and not x['display'].startswith('Police') else '',
-                                                x['display'], ' slicktop' if x['slicktop'] else '', x['config'])
+            if x['unmarked']:
+                x['label'] = 'Unmarked %s (config %d)' % (x['display'], x['config'])
+                continue
+            x['label'] = '%s%s%s (%sconfig %d)' % ('Police ' if x['kind'] == 'police' and not x['display'].startswith('Police') else '',
+                                                  x['display'], ' slicktop' if x['slicktop'] else '',
+                                                  'police ' if x['list'] else '', x['config'])
         out += mine
     if any(x['config'] is None for x in standouts):
         raise SystemExit('a standout is none of the game\'s configurations: %s' %
@@ -286,7 +343,7 @@ def render(cars, skipped, left=()):
         w('    {')
         for k in ('key', 'preset', 'model', 'police_spec', 'standout_part'):
             w('        %r: %s,' % (k, hx(v[k])))
-        for k in ('config', 'kind', 'slicktop', 'preset_name', 'label', 'model_name', 'source_parts', 'roof_bar', 'ps5'):
+        for k in ('config', 'list', 'unmarked', 'experimental', 'kind', 'slicktop', 'preset_name', 'label', 'model_name', 'source_parts', 'roof_bar', 'ps5'):
             val = tuple(v[k]) if isinstance(v[k], list) else v[k]
             w('        %r: %r,' % (k, val))
         w('        %r: (%s),' % ('stripped', ', '.join("('%s', 0x%08x)" % s for s in v['stripped']) + (',' if len(v['stripped']) == 1 else '')))

@@ -157,6 +157,40 @@ TRY_ON = {
                  'words': ['bondage', 'gimp', 'latex', 'bodysuit', 'body suit', 'full body', 'mask suit', 'mask', 'catsuit',
                            'one-piece', 'costume', 'black']},
 }
+# 1.54.0: the other characters' costume pieces to try on, Jason's and Lucia's (tryonpieces.py has each one's evidence:
+# item ids from GTA VI Explorer, listed for other characters only, the internal names joaat-checked where known): the
+# Mascot costume's other colours and heads, animal masks, a mermaid tail, uniforms. The same rules as the suit above.
+import tryonpieces  # noqa: E402
+TRY_ON.update(tryonpieces.try_on())
+
+
+def _only_in():
+    """COSTUME PIECES (1.54.0, a player on Discord, 7 Dec 2026: "all Cartel Heist pieces are awarded with the story anyway, so
+    why lock their pieces to the outfit system? I just want the body suit"): the garments of the families
+    (garmentfamilies) that are no wardrobe item of the catalogue, with where they come from, for the search's words.
+    Most are in no item database row at all (gamewardrobeitems.GAME_ITEMS: the Cartel Heist bodysuits 410a292f and
+    c92ee3d2 among them), so the game has no wardrobe item to give and the story gives none: they exist only inside the
+    game's own outfits (the outfitdata looks that hold them), and only an outfit can hold them. {item hex: {'in': [game
+    outfit names], 'db': the item database's reason it isn't offered, or None}}. Display only."""
+    import gamewardrobeitems
+    import outfitdata
+    where = {}
+    for o in outfitdata.OUTFITS:
+        n = o.get('mission') or o.get('name')
+        for g, _ in o['kits']:
+            if n and n not in where.setdefault(g, []):
+                where[g].append(n)
+    out = {}
+    for k, f in garmentfamilies.FAMILIES.items():
+        for h in f[6]:
+            if int(h, 16) in ITEMS or h in TRY_ON:
+                continue
+            nd = gamewardrobeitems.NOT_OFFERED.get(h)
+            out[h] = {'in': sorted(where.get(h, []))[:4], 'db': nd[3] if nd else None}
+    return out
+
+
+ONLY_IN = _only_in()
 
 
 def catalog():
@@ -164,10 +198,11 @@ def catalog():
     and outfit pieces (garmentnames.LABELS: hash -> [words, style, colour, variant, src]), for display only; gear the
     catalogue has no game text for carries the game's name as its 't' (SHOWN_ITEMS). 'families' (1.53.0) groups the
     garments by model and style, their colours as variants (garmentfamilies.for_page), for display only. 'tryOn' (1.53.1):
-    TRY_ON, the other characters' pieces the Outfit editor's picker lists (experimental, display only)."""
+    TRY_ON, the other characters' pieces the Outfit editor's picker lists (experimental, display only). 'onlyIn' (1.54.0):
+    ONLY_IN, the families' pieces no wardrobe item exists for, and the game outfits they come with (display only)."""
     return {'tags': itemcatalog.TAGS, 'types': itemcatalog.TYPES, 'guns': itemcatalog.GUNS, 'items': SHOWN_ITEMS,
             'labels': garmentnames.LABELS, 'families': FAMILIES_PAGE, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX,
-            'tryOn': TRY_ON}
+            'tryOn': TRY_ON, 'onlyIn': ONLY_IN}
 
 
 def clothing_ids(who, story=True, watches=True):

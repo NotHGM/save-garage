@@ -45,9 +45,12 @@ def code_of(fn):
 class Looks(unittest.TestCase):
     def test_how_many(self):
         for who in ('lucia', 'jason'):
-            n = len([lk for lk in M.LOOKS if lk['who'] == who])
+            n = len([lk for lk in M.LOOKS if lk['who'] == who and lk.get('group') != 'costume'])
             self.assertTrue(10 <= n <= 20, (who, n))
+            co = len([lk for lk in M.LOOKS if lk['who'] == who and lk.get('group') == 'costume'])
+            self.assertTrue(5 <= co <= 20, (who, co))                    # 1.54.0: the costume looks
         self.assertEqual(len({lk['id'] for lk in M.LOOKS}), len(M.LOOKS))
+        self.assertEqual({lk.get('group') for lk in M.LOOKS}, {None, 'costume'})
 
     def test_every_look_passes_the_outfit_editors_check(self):
         b = T.save()
@@ -67,7 +70,7 @@ class Looks(unittest.TestCase):
                 refused = code_of(lambda: X.check(b, edit(lk, allow=False)))
                 if lk.get('allowUnwritten'):
                     self.assertIn(refused, ('unowned_garment', 'unverified_garment'))
-                    self.assertTrue({'costume_piece', 'costume_mix', 'costume_plus'} & set(lk['combos']))
+                    self.assertTrue({'costume_piece', 'costume_mix', 'costume_plus', 'try_on'} & set(lk['combos']))
                 else:
                     self.assertIsNone(refused)
 

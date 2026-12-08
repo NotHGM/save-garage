@@ -151,6 +151,7 @@ import guns
 import items
 import money
 import outfitdata as D
+import tryonpieces
 
 FEATURE = 'outfits'
 SEC = 0x9653b39d
@@ -201,8 +202,9 @@ TRUNK_SLOT = 0x31ef8d0c                                         # slotid_wardrob
 TRUNK_KINDS = re.compile(r'masks[a-z]*|wrapbalaclava|wrapneckgaiter|wrapbandana|backpacktank')   # internal name kinds
 # costume pieces with no internal name known: the black surgical mask (PS5: taken off) and the two Cartel Heist neck
 # gaiters (Lucia's is the "skull bandana" a trunk kept on, 3 Dec 2026). Never by the readable names table, which is
-# for display only; a mascot costume's head (b6f2da7a, which a trunk didn't keep) has no name and stays out
-TRUNK_COSTUME = frozenset({0x6fa0a94b, 0x796bab68, 0xcbab7572})
+# for display only; a mascot costume's head (b6f2da7a, which a trunk didn't keep) has no name and stays out. 1.54.0: the
+# try-on pieces' masks (tryonpieces.TRUNK: animal, face, gas and dust masks; not the mascot heads, which came off anyway)
+TRUNK_COSTUME = frozenset({0x6fa0a94b, 0x796bab68, 0xcbab7572}) | tryonpieces.TRUNK
 
 
 def trunk_piece(g):

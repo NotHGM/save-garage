@@ -315,7 +315,7 @@ def _garage(dst, choice, skipped):
     # the tracker removal (garage.py TRACKER REMOVAL) goes to a save it can still be written to: not one with Randy's
     # mission done, the values in already, or no showroom contact yet. The red-tag repair (untag) and the tracker
     # removal of one car (untrack) and the mods of a parked car (mods) name one save's own cars by record id, so like
-    # plates they are not copied. A police
+    # plates they are not copied, nor are moves (MOVING CARS: one save's cars and spots). A police
     # look needs no experimental since 1.48.0 (PS5-tested)
     if choice.get('tracker') is True:
         if (r.get('tracker') or {}).get('state') == 'available':
@@ -329,7 +329,25 @@ def _garage(dst, choice, skipped):
             (a.get('edition') and hexid(a['model']) in exp_editions)
             or a.get('mods') or a.get('siren') or a.get('owner') for a in adds):
         out['experimental'] = True
+    # 1.54.0 (GAME VARIANTS, POLICE SPEC): a car with only a game data record, a police look new in 1.54.0 and the police
+    # spec of a model no PS5 has shown it on keep the opt-in they were made with
+    if choice.get('experimental') is True and any(_garage_exp_add(garage, a) for a in adds):
+        out['experimental'] = True
     return out
+
+
+def _garage_exp_add(garage, a):
+    """True for an add only garage.py's experimental lets in since 1.54.0 (game data build, new police look, police spec)."""
+    try:
+        mh = int(str(a['model']).lower().replace('0x', ''), 16)
+        var = int(str(a['variant']).lower().replace('0x', ''), 16) if a.get('variant') else None
+    except (TypeError, ValueError):
+        return False
+    if a.get('policeSpec') and mh not in garage.POLICE_SPEC_PS5:
+        return True
+    if var is not None and garage.gpv.BY_KEY.get(var, {}).get('experimental'):
+        return True
+    return not a.get('police') and not a.get('edition') and (garage._donor(mh, False) or {}).get('source') == 'gamedata'
 
 
 def _try(dst, edits, limit=None):
@@ -441,5 +459,5 @@ def count(edits):
     n += len(ga.get('add') or []) + len((ga.get('properties') or {}).get('give') or []) + len(ga.get('plates') or []) + (ga.get('tracker') is True)
     n += sum(len(u.get('add') or []) for u in (ga.get('upgrades') or []) if isinstance(u, dict))
     n += sum(len(m.get('set') or {}) for m in (ga.get('mods') or []) if isinstance(m, dict))
-    n += len(ga.get('sirens') or []) + len(ga.get('owners') or [])
+    n += len(ga.get('sirens') or []) + len(ga.get('owners') or []) + len(ga.get('moves') or []) + len(ga.get('specs') or [])
     return n

@@ -52,7 +52,11 @@ SG1-L-y-YvfAAAAUTiHJACXWG6WwDrKGmPAKUKekY
 
 Reading a code:
 
-- Spaces and line breaks are taken out, and backticks or quotes a chat adds around it. More than 1,000 characters is
+- The code is found in what was pasted (1.54.0): from `SG<number>-<letter>-` on (not inside a link or a word), its
+  characters and the spaces and line breaks inside it, up to anything else. So a whole chat message ("Tactical PJ's" on
+  one line, "Code: SG1-L-..." on the next), bold, underline, spoiler, strike-through and quote markdown, backticks and
+  quotes, a full stop after it, a phone's dashes and invisible characters all read. Words on the line after the code are
+  tried without and with each next piece; the CRC decides which is the code. More than 1,000 characters is
   `share_too_long`.
 - Not `SG<number>-<letter>-...` is `share_not_code`; another version than 1 is `share_version`.
 - A character outside base64url, a length base64 can't have, a way of writing the bytes that isn't the one base64url
@@ -106,6 +110,16 @@ A code or a file comes from someone else, so it never goes into a save directly:
    names the game hasn't written, pieces a PS5 showed hiding an outfit, two pieces at one body slot), the same
    per-outfit "allow" switches, Undo, and Save outfit. Pieces the wardrobe can take that the character lacks are added
    when the outfit is saved, as the editor does.
+
+5. The code's flag and name are the sharer's own slot's (1.54.0): a flag only that slot has, a name only that save
+   uses. The check refuses them in another save (`unverified_flag`, `bad_label`), so the import puts them right for
+   the slot it goes into: the flag stays when it is 0 or the slot's own, else 0; the name stays when this save lists it
+   for the character, else the game's "Outfit" (`cbe62f7c`). The page says when it does. The garments and their
+   StateNames are never changed.
+6. Pieces the character can't be given as wardrobe items (costume pieces, other outfits' pieces) go in only with the
+   outfit's "Allow pieces the game hasn't given" switch. When the outfit's pieces need it, the import turns it on for
+   that outfit and names the pieces (1.54.0); the player can turn it off. Pieces worn in a way this save hasn't shown
+   get the character's "Also save untested ways of wearing a piece" switch right in the import.
 
 Whether a StateName or a name is one the game writes for this character depends on the save it goes into, so that is
 the editor's check (`bad_state`, `bad_label`, `unknown_state`, `unknown_label`), not the code's.

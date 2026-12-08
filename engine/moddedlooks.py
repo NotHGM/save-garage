@@ -35,6 +35,15 @@ experimental look, through the Outfit editor)
   surgical mask. Jason's All-black tryhard was not listed at all: it had the Hoxxoh Hoodie in BASE, a state the game
   never gives a pullover hoodie (equip.no_base), so it now has the hoodie hood down, the way the game wears it.
 
+COSTUME LOOKS (1.54.0, group 'costume', experimental, not tested on a PS5)
+  Furry, mascot and animal costumes and a few uniforms, most of them with the other characters' pieces the Outfit editor
+  offers to try on (tryonpieces.py, items.TRY_ON: the Mascot costume's other colours and heads, animal masks, a mermaid
+  tail, the firefighter's turnout gear, a maid's dress). Those are no wardrobe item of the character, so each such look
+  carries 'allowUnwritten' and the combination 'try_on'; a look with a mascot head also says 'mascot_head' (a player
+  saw one come off even from a car trunk, docs/outfit-notes.md), and it gets no trunk tip for it (outfits.TRUNK_COSTUME).
+  The page lists them under their own heading, Costume looks. Lucia has fewer pieces to try on than Jason (no mascot
+  suit or animal head has an item for her body), so her animal looks are built on her own Peewees x Mr Enigma Onesie.
+
 IDEAS NOT USED
   Two pieces at one wardrobe slot (a second pair of trousers, a mask over a ski mask): 'slot_clash', which hid a whole
   outfit on a PS5. Jason's sports gloves d63d6549, Lucia's military vest 39fc8baa and work boots e54125f5 (equip.HIDES).
@@ -71,6 +80,11 @@ COMBOS = {
                  'note': 'A mask with a hat. Not tested on a PS5 yet: the game may hide the outfit.'},
     'hood_hat': {'evidence': 'game', 'blocked': True,
                  'note': 'Hood up with a hat. One of the game’s own looks does this; not tested on a PS5 yet.'},
+    # 1.54.0, the costume looks (COSTUME LOOKS in the module docstring)
+    'try_on': {'evidence': 'untested', 'blocked': True,
+               'note': 'Pieces only other characters wear in the game, tried on. The game may drop them or hide the outfit.'},
+    'mascot_head': {'evidence': 'ps5', 'blocked': True,
+                    'note': 'A mascot head came off for a player even when the outfit was worn from a car trunk.'},
 }
 
 
@@ -81,7 +95,8 @@ def _whole(oid, *extra):
 
 
 # Each look: id, who, title (the page's words, translated), kits, combos (COMBOS keys), base (the game outfit it is
-# built on, or None), allowUnwritten (only where a costume piece leaves its game outfit), anime (the screenshot's look)
+# built on, or None), allowUnwritten (only where a costume piece leaves its game outfit), anime (the screenshot's look),
+# group ('costume' for the costume looks, 1.54.0; the others are Tryhard and modded)
 LOOKS = [
     # ---- Lucia
     {'id': 'l-md-anime', 'who': 'lucia', 'title': 'Black bodysuit and doll mask', 'anime': True, 'base': 'l-look-72bb1dbb',
@@ -202,6 +217,110 @@ LOOKS = [
               ['88c33563', BASE]]},                                     # Hockey Mask (Black & White Spikes)
 ]
 
+# ---- 1.54.0: costume looks (COSTUME LOOKS above). Pieces marked (try on) are tryonpieces.py's; (costume) a game
+# outfit's own piece away from its outfit
+_TRY = {'combos': ['try_on'], 'allowUnwritten': True, 'base': None, 'group': 'costume'}
+_MASCOT = {'combos': ['try_on', 'mascot_head'], 'allowUnwritten': True, 'base': None, 'group': 'costume'}
+COSTUME_LOOKS = [
+    # ---- Jason: furry, mascot and animal
+    dict(_MASCOT, id='j-co-mascot-orange', who='jason', title='Orange mascot',
+         kits=[['408405aa', BASE],                                      # Animal suit, orange (try on)
+               ['31e1a092', BASE],                                      # Novelty gloves, colour 7 (try on)
+               ['37d14207', LACED],                                     # Novelty shoes, colour 7 (costume, the Mascot's)
+               ['7fe398da', BASE],                                      # Tail, colour 7 (try on)
+               ['c69879c5', BASE]]),                                    # Mascot head, orange (try on)
+    dict(_MASCOT, id='j-co-mascot-cat', who='jason', title='Pink cat mascot',
+         kits=[['6515cecd', BASE],                                      # Animal suit, pink (try on)
+               ['23a0040f', BASE],                                      # Novelty gloves, colour 6 (try on)
+               ['8c896b7a', LACED],                                     # Novelty shoes, colour 6 (try on)
+               ['918a3c27', BASE],                                      # the Mascot's tail (costume)
+               ['f253ef95', BASE]]),                                    # Cat mascot head (try on)
+    dict(_MASCOT, id='j-co-mascot-eagle', who='jason', title='Eagle mascot',
+         kits=[['6df7e091', BASE],                                      # the Mascot's animal suit (costume)
+               ['ecd49679', BASE],                                      # the Mascot's gloves (costume)
+               ['37d14207', LACED],                                     # the Mascot's shoes (costume)
+               ['764295ab', BASE]]),                                    # Eagle mascot head (try on)
+    dict(_TRY, id='j-co-bunny', who='jason', title='Bunny onesie',
+         kits=[['ae55c064', BASE],                                      # Animal onesie (try on)
+               ['04912531', BASE],                                      # Rabbit mask (try on)
+               ['5424b945', BASE],                                      # Tail, tan (try on)
+               ['07e75ff4', LACED]]),                                   # Novelty shoes, colour 1 (try on)
+    dict(_TRY, id='j-co-werewolf', who='jason', title='Werewolf',
+         kits=[['b93f835c', BASE],                                      # Werewolf mask (try on)
+               ['bc12dbd9', BASE],                                      # Big cartoon gloves (try on)
+               ['5424b945', BASE],                                      # Tail, tan (try on)
+               ['dab21d5b', HOODDOWN],                                  # Hoxxoh Hoodie (Black), hood down
+               ['7dcfb6c3', BASE],                                      # Slim Classic Cargos
+               ['c906e1c8', BASE]]),                                    # Lightweight Tactical Boots
+    dict(_TRY, id='j-co-reindeer', who='jason', title='Reindeer onesie',
+         kits=[['83350801', BASE],                                      # Animal onesie, colour 2 (try on)
+               ['5275975e', BASE],                                      # Antlers (try on)
+               ['6d5688a9', BASE],                                      # Cartoon gloves (try on)
+               ['a839d1ac', LACED]]),                                   # Novelty shoes, model 3 (try on)
+    dict(_TRY, id='j-co-merman', who='jason', title='Merman',
+         kits=[['8a8f4553', BASE],                                      # Mermaid tail (try on, the Merman's)
+               ['13275913', BASE]]),                                    # Shell pasties (try on, the Merman's)
+    # ---- Jason: other costumes
+    dict(_TRY, id='j-co-firefighter', who='jason', title='Firefighter',
+         kits=[['5622698a', BASE],                                      # Firefighter coat (try on)
+               ['dc93521c', BASE],                                      # Firefighter trousers (try on)
+               ['fd2bb3ed', BASE],                                      # Firefighter helmet (try on)
+               ['c906e1c8', BASE]]),                                    # Lightweight Tactical Boots
+    dict(_TRY, id='j-co-pilot', who='jason', title='Pilot',
+         kits=[['f2b22559', BASE],                                      # Flight suit, green (try on)
+               ['585bd111', BASE],                                      # Uniform cap (try on)
+               ['c906e1c8', BASE]]),                                    # Lightweight Tactical Boots
+    dict(_TRY, id='j-co-doctor', who='jason', title='Doctor',
+         kits=[['65af7810', BASE],                                      # Lab coat (try on)
+               ['f70c339b', BASE],                                      # Scrubs top, blue (try on)
+               ['32d06f51', BASE],                                      # scrubs trousers (costume, Jumpsuit)
+               ['abfc95ad', BASE],                                      # Shoe covers (try on)
+               ['a5897208', BASE]]),                                    # Surgical Mask (Light Blue)
+    dict(_TRY, id='j-co-demon', who='jason', title='Demon',
+         kits=[['566c6919', BASE],                                      # Demon horns (try on)
+               ['9851d678', BASE],                                      # Wooden demon mask (try on)
+               ['dab21d5b', HOODDOWN],                                  # Hoxxoh Hoodie (Black), hood down
+               ['7dcfb6c3', BASE],                                      # Slim Classic Cargos
+               ['c906e1c8', BASE]]),                                    # Lightweight Tactical Boots
+    # ---- Lucia: animal looks on her own onesie, and other costumes
+    dict(_TRY, id='l-co-bunny', who='lucia', title='Bunny onesie',
+         kits=[['ad37e894', BASE],                                      # Peewees x Mr Enigma Onesie (her own)
+               ['7f442986', BASE]]),                                    # Bunny masquerade mask (try on)
+    dict(_TRY, id='l-co-party-animal', who='lucia', title='Party animal',
+         kits=[['ad37e894', BASE],                                      # Peewees x Mr Enigma Onesie
+               ['33c11108', BASE]]),                                    # Star shades, yellow (try on)
+    dict(id='l-co-onesie-shades', who='lucia', title='Onesie and fun shades', base=None, group='costume', combos=[],
+         kits=[['ad37e894', BASE],                                      # Peewees x Mr Enigma Onesie
+               ['90335981', BASE]]),                                    # Fun Cat Eye Shades (Orange & Blue)
+    dict(_TRY, id='l-co-bunny-girl', who='lucia', title='Masquerade bunny',
+         kits=[['6e835cda', BASE],                                      # Lingerie teddy, red (try on)
+               ['5d61ba5b', BASE],                                      # Fishnet Tights (Black)
+               ['fa01d66f', BASE],                                      # Ankle Strap Stilettos (Black Leather)
+               ['7f442986', BASE]]),                                    # Bunny masquerade mask (try on)
+    dict(_TRY, id='l-co-devil', who='lucia', title='Little devil',
+         kits=[['356158ca', BASE],                                      # Demon strap top (try on)
+               ['7d8094c9', BASE],                                      # High Waist Training Leggings (Black)
+               ['572496a3', BASE],                                      # Combat Boots (Black)
+               ['759d771d', BASE],                                      # Demon horns (try on)
+               ['b44fbbd1', BASE]]),                                    # Demon claws (try on)
+    dict(_TRY, id='l-co-maid', who='lucia', title='Maid',
+         kits=[['38a6b07a', BASE],                                      # Maid dress (try on, Emelda's)
+               ['5d61ba5b', BASE],                                      # Fishnet Tights (Black)
+               ['fa01d66f', BASE]]),                                    # Ankle Strap Stilettos (Black Leather)
+    dict(_TRY, id='l-co-firefighter', who='lucia', title='Firefighter',
+         kits=[['80c79f84', BASE],                                      # Firefighter coat (try on)
+               ['2e37a72a', BASE],                                      # Firefighter trousers (try on)
+               ['c0ef1b4e', BASE],                                      # Firefighter helmet (try on)
+               ['572496a3', BASE]]),                                    # Combat Boots (Black)
+    dict(_TRY, id='l-co-doctor', who='lucia', title='Doctor',
+         kits=[['8d087f6a', BASE],                                      # Lab coat (try on)
+               ['44e14540', BASE],                                      # Scrubs top, blue (try on)
+               ['375af2f1', BASE],                                      # scrubs trousers (costume, Jumpsuit)
+               ['760b7e9d', BASE],                                      # Shoe covers, blue (try on)
+               ['4746ac23', BASE]]),                                    # Surgical Mask (Light Blue)
+]
+LOOKS += COSTUME_LOOKS
+
 
 def experimental(look):
     """A look relies on a combination the in-game wardrobe doesn't offer, or a costume piece outside its outfit."""
@@ -225,6 +344,7 @@ def read():
     for lk in LOOKS:
         t = target(lk)
         out[lk['who']].append({'id': lk['id'], 'title': lk['title'], 'base': lk.get('base'), 'anime': bool(lk.get('anime')),
+                               'group': lk.get('group') or 'modded',
                                'target': t, 'experimental': experimental(lk),
                                'code': outfitshare.encode(lk['who'], [tuple(k) for k in t['kits']], GENERIC, 0),
                                'trunkPieces': O.trunk_pieces(t['kits']),

@@ -34,6 +34,11 @@ UNTRUSTED INPUT
   display names plain text of at most 100 characters. Whether a garment, a StateName or a name is one the game writes
   for this character is outfiteditor.check's job (bad_state, bad_label and the rest), against the save it goes into.
 
+PASTED FROM A CHAT (1.54.0)
+  decode finds the code in what was pasted (candidates): a whole chat message with the outfit's name and "Code:", bold,
+  underline, spoiler and quote markdown, a full stop after it, line breaks in it, a phone's dashes and invisible
+  characters. fit puts a code's flag and name right for the slot it goes into (the sharer's slot's own values).
+
 REFUSED (FeatureError)
   share_empty, share_too_long, share_not_code (not an SG code), share_version (another version of the code or file),
   share_checksum (a character wrong or missing), share_bad_code (the checksum adds up but what is in it isn't an
@@ -98,24 +103,81 @@ def encode(who, kits, label, flag=0):
     return '%s-%s-%s' % (PREFIX, letter, base64.urlsafe_b64encode(body + struct.pack('>I', crc)).decode('ascii').rstrip('='))
 
 
+# A code pasted from a chat (1.54.0, Discord, 7 Dec 2026: Pxrp posts "<name>\nCode: SG1-L-..." and players copy the whole
+# message, or the code in bold, quoted, as a spoiler, wrapped over lines, with a full stop after it or a phone's dashes and
+# invisible characters in it). The code is found in the text: from SG<n>-<letter>- (not inside a link or a word) on,
+# its characters and the line breaks and spaces inside it, up to anything else (markdown, punctuation). Words that follow
+# it on the next line are tried without and with each next piece: the checksum tells which is the code, as the
+# chance of a wrong one adding up is one in four billion. ui/outfitshare.js finds it the same way.
+SPACE = '[ \\t\\r\\n\\f\\v\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
+INVISIBLE = re.compile('[\\u00ad\\u200b-\\u200d\\u2060\\ufeff]')
+DASHES = re.compile('[\\u2010-\\u2015\\u2212\\ufe58\\ufe63\\uff0d]')
+HEAD = re.compile('(?<![A-Za-z0-9_/-])SG' + SPACE + '*(\\d{1,3})' + SPACE + '*-' + SPACE + '*([A-Za-z])' + SPACE + '*-', re.I)
+PIECE = re.compile(SPACE + '*([A-Za-z0-9_-]+)')
+
+
 def clean(text):
     """What a pasted code is once the chat's wrapping is gone: spaces and line breaks out, and the backticks or quotes
-    Discord's code formatting adds around it."""
+    Discord's code formatting adds around it. The text when no code is found in it (decode says what is wrong)."""
+    return candidates(text)[0]
+
+
+def candidates(text):
+    """The ways of reading the code in a pasted text, most likely first: [code without spaces]. Raises share_empty,
+    share_too_long."""
     if not isinstance(text, str):
         raise _err('share_empty')
     if len(text) > MAX_CODE * 4:
         raise _err('share_too_long')
-    t = re.sub(r'\s+', '', text).strip('`\'"<>')
-    if not t:
-        raise _err('share_empty')
-    if len(t) > MAX_CODE:
-        raise _err('share_too_long')
-    return t
+    t = DASHES.sub('-', INVISIBLE.sub('', text))
+    m = HEAD.search(t)
+    if not m:
+        t = re.sub(SPACE + '+', '', t).strip('`\'"<>*_|~')
+        if not t:
+            raise _err('share_empty')
+        if len(t) > MAX_CODE:
+            raise _err('share_too_long')
+        return [t]
+    head = 'SG%s-%s-' % (m.group(1), m.group(2))
+    pieces, at = [], m.end()
+    while True:
+        p = PIECE.match(t, at)
+        if not p:
+            break
+        pieces.append(p.group(1))
+        at = p.end()
+        if sum(map(len, pieces)) > MAX_CODE:
+            break
+    out = []
+    for k in range(1, len(pieces) + 1):
+        c = head + ''.join(pieces[:k])
+        for x in (c, c.rstrip('_')):                        # __bold__ in markdown: its underscores after the code
+            if len(x) <= MAX_CODE and x not in out:
+                out.append(x)
+    if not out:
+        if pieces:
+            raise _err('share_too_long')
+        out = [head]
+    return out
 
 
 def decode(text):
-    """A code -> {'character', 'label', 'flag', 'kits': [[garment, state]]} (hex). Raises the codes above."""
-    t = clean(text)
+    """A code (or a chat message with one in it, candidates) -> {'character', 'label', 'flag', 'kits': [[garment, state]]}
+    (hex). Raises the codes above: for a text read more than one way, the first reading that adds up, else the error of
+    the longest one (all of the code and what follows it)."""
+    cs = candidates(text)
+    err = None
+    for t in cs:
+        try:
+            return _decode(t)
+        except fl.FeatureError as e:
+            if str(e) != 'share_checksum':
+                raise
+            err = e
+    raise err
+
+
+def _decode(t):
     m = re.fullmatch(r'(?i)SG(\d{1,3})-([A-Za-z])-(.*)', t)
     if not m:
         raise _err('share_not_code')
@@ -290,6 +352,31 @@ def read(body):
     if isinstance(body.get('file'), str):
         return {'outfits': parse_file(body['file'])}
     raise _err('share_empty')
+
+
+GENERIC = 'cbe62f7c'                                      # the game's "Outfit" (outfiteditor.GENERIC)
+
+
+def fit(o, labels, slot_flag=0):
+    """An imported outfit made to fit the slot it goes into (1.54.0, Discord, 7 Dec 2026): (o with 'label' and 'flag'
+    changed where needed, [notes]). The code carries the sharer's own slot's flag and name, which the Outfit editor's
+    check refuses in another save (unverified_flag: a flag only the slot itself has; bad_label: a name this save, the
+    bundled outfits and the game's generic "Outfit" don't use). Pxrp's codes carry flag 2 and 1 and the label 5a23b5d0
+    from his save, and players had to find the flag under Advanced options and set it to 0 by hand. So:
+      the flag stays when it is 0 or the slot's own, else 0 (note {'what': 'flag', 'from': n, 'to': 0});
+      the name stays when it is in labels (the hex names outfiteditor.read lists for this character), else "Outfit"
+      (note {'what': 'label', 'from': hex, 'to': GENERIC}).
+    The garments and their states are never changed. ui/outfitshare.js fit is the same."""
+    x = dict(o)
+    notes = []
+    if x.get('kits') and x.get('flag') and x['flag'] != slot_flag:
+        notes.append({'what': 'flag', 'from': x['flag'], 'to': 0})
+        x['flag'] = 0
+    known = {str(h).lower() for h in labels or ()} | {GENERIC}
+    if x.get('kits') and x.get('label') and x['label'].lower() not in known:
+        notes.append({'what': 'label', 'from': x['label'], 'to': GENERIC})
+        x['label'] = GENERIC
+    return x, notes
 
 
 def target(o, allow_unwritten=False):

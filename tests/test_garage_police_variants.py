@@ -49,6 +49,13 @@ OFFERED = {('tempesta', 22), ('bison1800', 18), ('bison1800', 21), ('stanierg2',
            ('stanierg2', 18), ('buffalo6', 3), ('buffalo6', 7), ('buffalo6', 8), ('coquette4', 12), ('gauntlet4', 14),
            ('gauntlet4', 15), ('landstalker2', 4), ('buffalo', 3), ('stockade', 10), ('ambulance', 4), ('firetruk2', 0)}
 SLICKTOPS = {('tempesta', 22), ('bison1800', 21), ('buffalo6', 7), ('gauntlet4', 14), ('buffalo', 3)}
+# 1.54.0 (GAME VARIANTS): the configurations over a game data build (Granger, Police Riot, the second Ambulance, Blast) or
+# the Lowline's street donor, the Police Montagne's own list (montagne_police) and the unmarked Montagne (13): each only
+# with Experimental, untested on a PS5
+OFFERED_154 = {('lowline', n) for n in (2, 3, 5, 7, 9)} | {('riot', n) for n in range(1, 8)} | {
+    ('granger', 2), ('ambulance2', 1), ('blast', 19), ('montagne', 13)}
+LISTED_154 = {('montagne', n) for n in (0, 1, 2)}
+SLICKTOPS_154 = {('blast', 19), ('granger', 2), ('ambulance2', 1), ('montagne', 13)} | {('riot', n) for n in (1, 2, 5, 6)}
 
 
 def variant(mh, preset, spot=FREE, exp=True, **kw):
@@ -86,16 +93,20 @@ class TheData(unittest.TestCase):
         self.assertIn('Lacewing Maverick (Aircraft)', gpv.__doc__)
 
     def test_the_configurations(self):
-        self.assertEqual({(v['model_name'], v['config']) for v in CONFIGS}, OFFERED)
-        self.assertEqual({(v['model_name'], v['config']) for v in CONFIGS if v['slicktop']}, SLICKTOPS)
+        self.assertEqual({(v['model_name'], v['config']) for v in CONFIGS if not v['list']}, OFFERED | OFFERED_154)
+        self.assertEqual({(v['model_name'], v['config']) for v in CONFIGS if v['list']}, LISTED_154)
+        self.assertEqual({(v['model_name'], v['config']) for v in CONFIGS if v['slicktop']}, SLICKTOPS | SLICKTOPS_154)
+        self.assertEqual({(v['model_name'], v['config']) for v in CONFIGS if v['experimental']}, OFFERED_154 | LISTED_154)
+        self.assertEqual({(v['model_name'], v['config']) for v in CONFIGS if v['unmarked']}, {('montagne', 13)})
         for v in CONFIGS:
-            self.assertEqual(v['key'], J('%s_emergency_config_%d' % (v['model_name'], v['config'])))
+            self.assertEqual(v['key'], J(('%s_police_emergency_config_%d' if v['list'] else '%s_emergency_config_%d')
+                                         % (v['model_name'], v['config'])))
             self.assertEqual(v['model'], J(v['model_name']))
             self.assertIn(v['model'], garage.MODELS)
             self.assertIsNone(v['preset_name'])
-            self.assertTrue(v['label'].endswith('(config %d)' % v['config']), v['label'])
-            self.assertEqual('slicktop' in v['label'], v['slicktop'])
-            self.assertEqual(v['label'].startswith('Police '), v['kind'] == 'police')
+            self.assertTrue(v['label'].endswith('(%sconfig %d)' % ('police ' if v['list'] else '', v['config'])), v['label'])
+            self.assertEqual('slicktop' in v['label'], v['slicktop'] and not v['unmarked'])
+            self.assertEqual(v['label'].startswith('Police ') or v['label'].startswith('Unmarked '), v['kind'] == 'police')
             self.assertEqual(len(set(v['parts'])), len(v['parts']))
             self.assertTrue(set(v['signature']) <= set(v['parts']) and len(v['signature']) >= 4)
             self.assertIs(gpv.BY_KEY[v['key']], v)
@@ -258,13 +269,20 @@ class Adding(unittest.TestCase):
         for v in gpv.VARIANTS:
             with self.subTest(v['label']):
                 mh = v['model']
-                # since 1.51.0 (the owner's decision) every police and emergency look goes in with Experimental off
-                out, log = garage.apply(self.base, variant(mh, v['key'], exp=False))
+                # since 1.51.0 (the owner's decision) every police and emergency look goes in with Experimental off;
+                # 1.54.0: the ones new in 1.54.0 only with it (untested on a PS5)
+                exp = v['experimental']
+                if exp:
+                    with self.assertRaisesRegex(fl.FeatureError, '^experimental_only$'):
+                        garage.apply(self.base, variant(mh, v['key'], exp=False))
+                out, log = garage.apply(self.base, variant(mh, v['key'], exp=exp))
                 r, kids, raw = new_car(self.base, out)
                 m = garage.MODELS[mh]
                 # the police look's way: the model's own item, normal spec and model, a fresh number, V_PRESET 0, bits 32
+                # (a configuration of the model's own police list, the Police Montagne's, on the police spec)
                 self.assertEqual(r['item'], m['item'])
-                self.assertEqual(struct.unpack_from('<II', raw, 16), (J(m['name'] + '_base_spec'), mh))
+                self.assertEqual(struct.unpack_from('<II', raw, 16),
+                                 (J(m['name'] + ('_police_spec' if v['list'] else '_base_spec')), mh))
                 self.assertEqual(r['cols'][garage.V_PRESET], 0)
                 self.assertEqual(r['cols'][garage.V_BITS], garage.PARKED_BITS)
                 self.assertNotEqual(struct.unpack_from('<H', raw, 24)[0], 0)
@@ -277,14 +295,14 @@ class Adding(unittest.TestCase):
                 pv = [x for x in self.cat['%08x' % mh]['policeVariants'] if x['id'] == '%08x' % v['key']][0]
                 self.assertEqual((pv['slicktop'], pv['config'], pv['kind'], pv['standout']),
                                  (v['slicktop'], v['config'], v['kind'], v['preset'] is not None))
-                self.assertEqual((pv['rows'], pv['bytes'], pv['ps5'], pv['experimental']), (len(kids), len(raw), v['ps5'], False))
+                self.assertEqual((pv['rows'], pv['bytes'], pv['ps5'], pv['experimental']), (len(kids), len(raw), v['ps5'], exp))
                 (entry,) = [x for x in log if x.get('step') == 'vehicle']
                 self.assertEqual((entry['variant'], entry['police'], entry['donor']['source']), ('%08x' % v['key'], True, 'police_variant'))
                 self.assertIn('(%s, police look)' % v['label'], entry['label'])
                 (car,) = [c for c in cars(out) if c['spotId'] == FREE]
                 self.assertEqual((car['policeVariant'], car['policeVariantLabel'], car['policeLook']),
                                  ('%08x' % v['key'], v['label'], True))
-                again, _ = garage.apply(out, variant(mh, v['key'], exp=False))
+                again, _ = garage.apply(out, variant(mh, v['key'], exp=exp))
                 self.assertEqual(again, out)                       # applying it again changes nothing
 
     def test_the_valiant_tempesta_keeps_the_game_made_rows_but_the_tracker(self):
