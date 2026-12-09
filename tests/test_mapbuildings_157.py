@@ -1,16 +1,20 @@
 """1.57.0, the Teleport map's 3D and Game-map buildings now come from the game's REAL static-building geometry (its
-world-space occlusion geometry, in derived/map/buildings.jsonl) instead of the old roof-minus-ground height-map
-guess. This checks the generator's new rasteriser (tools/gen_teleportmap.py buildings_raster/point_in_poly) turns real
-world footprints into the right 8 m grid cells and heights, and that the shipped ui/map artifacts still parse and carry
-buildings. The on-disk SGWD/SGGM format is unchanged, so the app readers (ui/teleport-map.js, ui/teleport-gamemap.js)
-and the site need no format change."""
+world-space occlusion geometry, rasterised triangle by triangle into an 8 m roof-height grid, derived/map/
+buildings_roof_8m.png) instead of the old roof-minus-ground height-map guess, and the road grid is cut back out so
+streets stay open. This checks the generator's new reader (tools/gen_teleportmap.py buildings_raster) crops the real
+roof grid to LAND's grid and turns it into the right mask + heights, that road_clear_mask buffers roads by their width,
+and that the shipped ui/map artifacts still parse and carry buildings. The on-disk SGWD/SGGM format is unchanged, so the
+app readers (ui/teleport-map.js, ui/teleport-gamemap.js) and the site need no format change."""
 import gzip
 import importlib.util
+import json
 import pathlib
 import struct
+import tempfile
 import unittest
 
 import numpy as np
+from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GEN = ROOT / 'tools' / 'gen_teleportmap.py'
@@ -24,70 +28,96 @@ def load_gen():
     return mod
 
 
+def write_roof_grid(mapdir, roof_z, x_min, y_max, zoff=-150.0, zstep=0.02):
+    """roof_z: HxW float world roof z, NaN where no building. Writes buildings_roof_8m.png + buildings.json."""
+    H, W = roof_z.shape
+    v = np.zeros((H, W), np.uint16)
+    m = ~np.isnan(roof_z)
+    v[m] = np.clip(np.round((roof_z[m] - zoff) / zstep), 1, 65535).astype(np.uint16)
+    Image.fromarray(v, mode='I;16').save(mapdir / 'buildings_roof_8m.png')
+    json.dump({'grid': {'x_min': x_min, 'y_max': y_max, 'width': W, 'height': H, 'cell': 8},
+               'z': {'offset': zoff, 'step': zstep}}, open(mapdir / 'buildings.json', 'w'))
+
+
 class Raster(unittest.TestCase):
-    """buildings_raster / point_in_poly: real world footprints -> the 8 m grid cells and their roof-above-ground."""
+    """buildings_raster: read the real roof grid, crop to LAND's grid, roof minus ground = height."""
 
     @classmethod
     def setUpClass(cls):
         cls.gen = load_gen()
 
-    def test_point_in_poly_axis_box(self):
-        # a 16 x 16 m square at the origin: the two cell centres inside it are True, those outside False
-        poly = np.array([[-8.0, -8.0], [8.0, -8.0], [8.0, 8.0], [-8.0, 8.0]])
-        gx = np.array([-4.0, 4.0, 20.0])          # cols' world x
-        gy = np.array([4.0, -4.0, -20.0])         # rows' world y
-        ins = self.gen.point_in_poly(gx, gy, poly)
-        self.assertTrue(ins[0, 0] and ins[0, 1] and ins[1, 0] and ins[1, 1])
-        self.assertFalse(ins[2, 2] or ins[0, 2] or ins[2, 0])
-
-    def test_rotated_footprint_cells(self):
-        # a 45-degree-turned long bar should cover a diagonal run of cells, not its bounding box's corners
-        c, s = np.cos(np.pi / 4), np.sin(np.pi / 4)
-        R = np.array([[c, -s], [s, c]])
-        rect = np.array([[-30, -5], [30, -5], [30, 5], [-30, 5]], float) @ R.T
-        gx = (np.arange(-6, 7) + 0.5) * 8.0
-        gy = (np.arange(-6, 7)[::-1] + 0.5) * 8.0
-        ins = self.gen.point_in_poly(gx, gy, rect)
-        self.assertTrue(ins.any())
-        # the top-right corner of the AABB is empty (a true diagonal bar, not a box)
-        self.assertFalse(ins[0, -1])
-
-    def test_raster_heights_and_mask(self):
-        gen = self.gen
-        import json
-        import tempfile
-        # grid: x_min 0, y_max 48, 6x6 cells of 8 m -> cell centres x in {4..44}, y in {44..4}
-        low = np.zeros((6, 6), np.float64)
-        buildings = [
-            {'poly': [[2, 26], [22, 26], [22, 46], [2, 46]], 'roof': 30.0, 'base': 0.0, 'name': 'a'},     # a tall box
-            {'poly': [[34, 2], [46, 2], [46, 14], [34, 14]], 'roof': 8.0, 'base': 0.0, 'name': 'b'},      # a short one
-        ]
+    def test_mask_and_heights(self):
+        H = W = 6
+        roof = np.full((H, W), np.nan)
+        roof[1, 1] = roof[1, 2] = 30.0            # a tall building on two cells
+        roof[4, 4] = 8.0                          # a short one
         with tempfile.TemporaryDirectory() as d:
             p = pathlib.Path(d) / 'map'
             p.mkdir()
-            (p / 'buildings.jsonl').write_text('\n'.join(json.dumps(b) for b in buildings) + '\n')
-            mask, bheight, n = gen.buildings_raster(pathlib.Path(d), 0, 6 * 8, 6, 6, low)
-        self.assertEqual(n, 2)
-        self.assertTrue(mask.any())
-        # the tall building's cells carry about its roof height above the ground (30 m), the short one about 8 m
-        self.assertAlmostEqual(bheight[mask].max(), 30.0, delta=0.01)
-        self.assertGreater((np.abs(bheight - 8.0) < 0.01).sum(), 0)
-        # no building, no height
-        self.assertEqual(bheight[~mask].max(), 0.0)
+            write_roof_grid(p, roof, 0, H * 8)
+            low = np.zeros((H, W), np.float64)
+            mask, bh, n = self.gen.buildings_raster(pathlib.Path(d), 0, H * 8, H, W, low)
+        self.assertEqual(n, 3)
+        self.assertTrue(mask[1, 1] and mask[1, 2] and mask[4, 4])
+        self.assertFalse(mask[0, 0])
+        self.assertAlmostEqual(bh[1, 1], 30.0, delta=0.05)
+        self.assertAlmostEqual(bh[4, 4], 8.0, delta=0.05)
+        self.assertEqual(bh[~mask].max(), 0.0)
 
-    def test_roof_is_above_the_ground_plane(self):
-        # the stored height is roof MINUS ground, so a building on a hill is not taller than it is
-        import json
-        import tempfile
-        gen = self.gen
-        low = np.full((4, 4), 50.0)                     # ground at 50 m; grid x_min 0, y_max 32
-        b = {'poly': [[2, 14], [22, 14], [22, 30], [2, 30]], 'roof': 65.0, 'base': 50.0, 'name': 'hill'}
+    def test_height_is_roof_above_ground(self):
+        H = W = 4
+        roof = np.full((H, W), np.nan)
+        roof[1, 1] = 65.0
         with tempfile.TemporaryDirectory() as d:
             p = pathlib.Path(d) / 'map'
             p.mkdir()
-            (p / 'buildings.jsonl').write_text(json.dumps(b) + '\n')
-            mask, bheight, n = gen.buildings_raster(pathlib.Path(d), 0, 4 * 8, 4, 4, low)
-        self.assertAlmostEqual(bheight[mask].max(), 15.0, delta=0.01)
+            write_roof_grid(p, roof, 0, H * 8)
+            low = np.full((H, W), 50.0)           # ground at 50 m -> a 15 m building, not a 65 m one
+            mask, bh, n = self.gen.buildings_raster(pathlib.Path(d), 0, H * 8, H, W, low)
+        self.assertAlmostEqual(bh[mask].max(), 15.0, delta=0.05)
+
+    def test_crop_offset(self):
+        # the roof grid is bigger than LAND's grid; the reader must crop to LAND's x_min/y_max, not mis-align
+        gh, gw = 10, 10
+        roof = np.full((gh, gw), np.nan)
+        roof[6, 3] = 20.0                         # at grid cell (row 6, col 3) -> world x 3*8+4=28, y 10*8-(6*8+4)=36
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / 'map'
+            p.mkdir()
+            write_roof_grid(p, roof, 0, gh * 8)
+            # LAND grid starts 2 cells east and 1 cell south of the roof grid origin
+            x_min, y_max, H, W = 16, gh * 8 - 8, 6, 6
+            low = np.zeros((H, W), np.float64)
+            mask, bh, n = self.gen.buildings_raster(pathlib.Path(d), x_min, y_max, H, W, low)
+        # roof cell (6,3) in the big grid -> land cell (row 6-1=5, col 3-2=1)
+        self.assertEqual(n, 1)
+        self.assertTrue(mask[5, 1])
+        self.assertAlmostEqual(bh[5, 1], 20.0, delta=0.05)
+
+
+class Roads(unittest.TestCase):
+    def setUp(self):
+        self.gen = load_gen()
+
+    def test_road_clear_buffers_by_width(self):
+        H = W = 12
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / 'map'
+            p.mkdir()
+            geo = {'type': 'FeatureCollection', 'features': [
+                {'properties': {'c': 'Expressway'}, 'geometry': {'type': 'LineString',   # half 16 m -> 2 cells
+                 'coordinates': [[0, 72, 0], [96, 72, 0]]}},
+                {'properties': {'c': 'C'}, 'geometry': {'type': 'LineString',            # minor, half 6 m -> 1 cell
+                 'coordinates': [[0, 8, 0], [96, 8, 0]]}}]}
+            json.dump(geo, open(p / 'roads_z.geojson', 'w'))
+            clear = self.gen.road_clear_mask(pathlib.Path(d), 0, H * 8, H, W)
+        hw = (H * 8 - 72) // 8                       # the expressway's row (3)
+        self.assertTrue(clear[hw, 5])               # on the centreline
+        self.assertTrue(clear[hw - 2, 5] and clear[hw + 2, 5])     # a motorway clears 2 cells each side
+        self.assertFalse(clear[hw + 4, 5])          # well clear of it
+        lw = (H * 8 - 8) // 8                        # the minor road's row (11)
+        self.assertTrue(clear[lw, 5] and clear[lw - 1, 5])         # a minor road clears 1 cell
+        self.assertFalse(clear[lw - 3, 5])
 
 
 class Artifacts(unittest.TestCase):
@@ -97,19 +127,15 @@ class Artifacts(unittest.TestCase):
         buf = gzip.decompress((MAP / 'world.bin.gz').read_bytes())
         self.assertEqual(buf[:4], b'SGWD')
         self.assertEqual(struct.unpack('<H', buf[4:6])[0], 2)
-        # the building block starts after terrain + coast + roads + borders; rather than re-walk it all, just confirm
-        # the magic/version and that leonida.json reports buildings from the real map geometry
-        import json
         meta = json.loads((MAP / 'leonida.json').read_text('utf-8'))
         self.assertGreater(meta['land']['buildings'], 500)
         self.assertEqual(meta['land'].get('buildingSource'), 'map-occluders')
-        self.assertGreater(meta['land'].get('buildingInstances', 0), 500)
+        self.assertGreater(meta['land'].get('buildingCells', 0), 500)
 
     def test_gamemap_has_building_layers(self):
         buf = gzip.decompress((MAP / 'gamemap.bin.gz').read_bytes())
         self.assertEqual(buf[:4], b'SGGM')
         self.assertEqual(struct.unpack('<H', buf[4:6])[0], 1)
-        import json
         minfo = json.loads((MAP / 'leonida.json').read_text('utf-8'))['gamemap']
         building = [L for L in minfo['layers'] if L['kind'] >= 20]
         self.assertEqual(len(building), len(minfo['levels']))

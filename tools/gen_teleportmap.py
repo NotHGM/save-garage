@@ -21,12 +21,14 @@
   map/water_8m.png      per 8 m cell the surface height of the game's water there, v = round((z + 100) * 100) (0: none)
   map/regions.json      the game's map regions: the counties and the cities, towns and rural areas, each a name and an
                         outline
-  map/buildings.jsonl   the game's real static buildings from its own map files, one JSON building a line: 'poly' the
-                        world [x, y] footprint (a convex outline), 'roof' and 'base' the world z of the top and bottom.
-                        The owner's build_buildings.py makes it from the game's world-space occlusion geometry (SixNG
-                        `occluders`: the authored box occluders and occlude-model silhouette meshes, which are the real
-                        building shapes with real heights). The 3D and Game-map buildings come from this, not the old
-                        roof-minus-ground height-map guess.
+  map/buildings_roof_8m.png, map/buildings.json
+                        the game's real static buildings as an 8 m roof-height grid (16-bit, 0 where there is no
+                        building; buildings.json has the grid origin/size and the z encoding). The owner's
+                        build_buildings.py rasterises the game's world-space occlusion geometry into it (SixNG
+                        `occluders`: the authored box occluders with their orientation, and the occlude-model silhouette
+                        MESHES rasterised triangle by triangle, not their bounding boxes, so a building keeps its real
+                        shape). The 3D and Game-map buildings come from this, not the old roof-minus-ground height-map
+                        guess; the generator cuts the road grid back out so streets stay open.
 
 It writes (only numbers and pictures made here; nothing is copied out of the game files as it is):
   ui/map/ground.bin.gz  the 8 m ground grid both the page and engine/teleport.py read (see GROUND below)
@@ -63,7 +65,7 @@ WORLD (gzip of: 'SGWD', u16 version 2, then):
   * the county borders, a set of lines (2D, as the coastline);
   * the buildings: i32 x_min, y_max of their 8 m grid (LAND's), u32 count n, then n u16 rows, n u16 columns, n u8 heights
     in cells, n u8 widths in cells, n u8 heights in 2 m and n i16 ground heights in 0.1 m: boxes made of the cells that
-    the game's real building footprints cover (map/buildings.jsonl), BUILDING_MIN m or more tall, off the roads. The
+    the game's real building footprints cover (map/buildings_roof_8m.png), BUILDING_MIN m or more tall, off the roads. The
     cell's height is the building's real roof above the ground there, so a box has the building's true shape and height
     (the file format is unchanged: a building is still a few equal-height grid boxes, now from real geometry).
 LAND: from the two height planes, the water and the road graph, per 8 m cell: water coloured by its depth (shallow
@@ -408,59 +410,63 @@ def road_raster(derived, x_min, y_max, h, w, skip=('Offroad', 'TrainTrack', 'Bik
     return m
 
 
-def point_in_poly(gx, gy, poly):
-    """Ray casting: a bool grid (rows = gy, columns = gx) of the cell centres inside the polygon (world metres)."""
-    X = gx[None, :]
-    Y = gy[:, None]
-    inside = np.zeros((len(gy), len(gx)), bool)
-    px, py = poly[:, 0], poly[:, 1]
-    j = len(poly) - 1
-    for i in range(len(poly)):
-        xi, yi, xj, yj = px[i], py[i], px[j], py[j]
-        cond = (yi > Y) != (yj > Y)
-        xint = (xj - xi) * (Y - yi) / (yj - yi if yj != yi else 1e-12) + xi
-        inside ^= cond & (X < xint)
-        j = i
-    return inside
+ROAD_HALF_M = {                             # half a road's carriageway width (metres), to keep streets open
+    'Expressway': 16.0, 'Highway': 16.0, 'A': 10.0, 'B': 7.0, 'C': 6.0,
+    'Service': 4.5, 'Alleyway': 4.0, 'Private': 4.0, 'Restricted': 4.0, 'TrainTrack': 5.0}
+
+
+def road_clear_mask(derived, x_min, y_max, H, W):
+    """Cells within half a road's width of a road centreline, so a street stays open even where building geometry
+    overhangs it. Roads are grouped by their clearance in whole cells, each group rasterised and then grown."""
+    from collections import defaultdict
+    g = json.load(open(derived / 'map' / 'roads_z.geojson'))
+    groups = defaultdict(list)
+    for f in g['features']:
+        half = ROAD_HALF_M.get(f['properties'].get('c'))
+        if not half:
+            continue
+        groups[max(1, int(round(half / 8)))].append(f['geometry']['coordinates'][:2])
+    clear = np.zeros((H, W), bool)
+    for rad, segs in groups.items():
+        cm = np.zeros((H, W), bool)
+        for a, b in segs:
+            ax, ay, bx, by = a[0], a[1], b[0], b[1]
+            n = max(1, int(np.hypot(bx - ax, by - ay) / 4))
+            t = np.linspace(0, 1, n + 1)
+            c = np.floor((ax + (bx - ax) * t - x_min) / 8).astype(int)
+            r = np.floor((y_max - (ay + (by - ay) * t)) / 8).astype(int)
+            ok = (c >= 0) & (c < W) & (r >= 0) & (r < H)
+            cm[r[ok], c[ok]] = True
+        clear |= grow(cm, rad)
+    return clear
 
 
 def buildings_raster(derived, x_min, y_max, H, W, low):
-    """The real buildings for the 3D and Game-map views, rasterised into LAND's 8 m grid from the game's own map
-    geometry (derived/map/buildings.jsonl, written by the owner's build_buildings.py from the game's world-space
-    occlusion geometry: one JSON building a line, with 'poly' its world [x, y] footprint - a convex outline - and
-    'roof'/'base' the world z of its top and bottom). Returns the building mask, the roof height above the ground plane
-    in each cell (metres, 0 where there is no building) and how many buildings were placed. These replace the old
-    roof-vs-ground height-map guess, so a box has the building's real shape and height, not an 8 m stack."""
-    broofz = np.full((H, W), -1e30)
-    mask = np.zeros((H, W), bool)
-    n = 0
-    with open(derived / 'map' / 'buildings.jsonl', encoding='utf-8') as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            b = json.loads(line)
-            poly = np.asarray(b['poly'], np.float64)
-            if len(poly) < 3:
-                continue
-            roofz = float(b['roof'])
-            cx = (poly[:, 0] - x_min) / 8.0
-            ry = (y_max - poly[:, 1]) / 8.0
-            c0, c1 = max(0, int(np.floor(cx.min()))), min(W - 1, int(np.ceil(cx.max())))
-            r0, r1 = max(0, int(np.floor(ry.min()))), min(H - 1, int(np.ceil(ry.max())))
-            if c1 < c0 or r1 < r0:
-                continue
-            gx = x_min + (np.arange(c0, c1 + 1) + 0.5) * 8.0
-            gy = y_max - (np.arange(r0, r1 + 1) + 0.5) * 8.0
-            ins = point_in_poly(gx, gy, poly)
-            if not ins.any():
-                continue
-            sub = broofz[r0:r1 + 1, c0:c1 + 1]
-            np.maximum(sub, np.where(ins, roofz, -1e30), out=sub)
-            mask[r0:r1 + 1, c0:c1 + 1] |= ins
-            n += 1
+    """The real buildings for the 3D and Game-map views: the owner's build_buildings.py rasterises the game's own
+    world-space occlusion geometry (SixNG occluders: the authored box occluders with their orientation, and the
+    occlude-model silhouette MESHES rasterised triangle by triangle, not their bounding boxes) into an 8 m roof-height
+    grid (derived/map/buildings_roof_8m.png, aligned to the height-map's envelope grid; derived/map/buildings.json has
+    the grid and the z encoding). This reads that grid, crops it to LAND's grid, and returns the building mask, the roof
+    height above the ground plane in each cell (metres, 0 where there is no building) and the building-cell count. Real
+    shapes and real heights, with the road grid kept clear by the caller (road_clear_mask)."""
+    meta = json.load(open(derived / 'map' / 'buildings.json'))
+    g = meta['grid']
+    assert g['cell'] == 8
+    zoff, zstep = meta['z']['offset'], meta['z']['step']
+    full = load_png(derived / 'map' / 'buildings_roof_8m.png').astype(np.int64)     # 0 = none, else roof z code
+    roofv = np.zeros((H, W), np.int64)
+    col_off = int(round((x_min - g['x_min']) / 8))
+    row_off = int(round((g['y_max'] - y_max) / 8))
+    sr0, sc0 = max(0, row_off), max(0, col_off)
+    dr0, dc0 = max(0, -row_off), max(0, -col_off)
+    nh = min(full.shape[0] - sr0, H - dr0)
+    nw = min(full.shape[1] - sc0, W - dc0)
+    if nh > 0 and nw > 0:
+        roofv[dr0:dr0 + nh, dc0:dc0 + nw] = full[sr0:sr0 + nh, sc0:sc0 + nw]
+    mask = roofv > 0
+    broofz = np.where(mask, zoff + roofv * zstep, -1e30)
     bheight = np.where(mask, np.clip(broofz - low.astype(np.float64), 0, None), 0.0)
-    return mask, bheight, n
+    return mask, bheight, int(mask.sum())
 
 
 def hexc(h):
@@ -487,7 +493,7 @@ def land(derived, gbox, out):
     streets = road_raster(derived, x_min, y_max, H, W, skip=('Offroad', 'TrainTrack', 'BikeLane', 'CarPark', 'Private', 'Restricted', None))
     urban = (box_mean(streets, 21) > 0.06) & ~water
     allroads = road_raster(derived, x_min, y_max, H, W)
-    roads = grow(allroads, 1)
+    road_clear = road_clear_mask(derived, x_min, y_max, H, W)
     bmask, bheight, bcount = buildings_raster(derived, x_min, y_max, H, W, low)
     # a roof: in town, a flat top (or a tall one); out of town only a very flat one near a road (a farm, a house): a
     # forest's canopy can be smooth too, and has no road through it
@@ -524,10 +530,10 @@ def land(derived, gbox, out):
     img.save(out, 'WEBP', quality=74, method=6)
     info = {'width': W, 'height': H, 'xMin': x_min, 'yMax': y_max, 'xMax': x_min + W * 8, 'yMin': y_max - H * 8, 'cell': 8,
             'deep': '#174a7c'}
-    # the buildings: real footprints from the game's own map geometry (bmask) off the roads, a little opened (no lone
-    # cells), as boxes whose height is the building's real roof above the ground (bheight), not the height-map guess.
-    # Adjacent cells of equal quantised height merge into rectangles, so a building is a few real-shaped boxes.
-    b = bmask & ~roads & (bheight >= BUILDING_MIN)
+    # the buildings: real footprints from the game's own map geometry (bmask), with the road grid cut back out
+    # (road_clear: half a road's width), a little opened (no lone cells), as boxes whose height is the building's real
+    # roof above the ground (bheight). Adjacent cells of equal quantised height merge into rectangles.
+    b = bmask & ~road_clear & (bheight >= BUILDING_MIN)
     b = b & (box_mean(b, 3) >= 4 / 9)
     q = np.where(b, np.clip(np.round(bheight / 2), 1, 255), 0).astype(np.int32)
     rects = boxes(q)
@@ -538,10 +544,10 @@ def land(derived, gbox, out):
         hh.astype(np.uint8).tobytes() + ww.astype(np.uint8).tobytes() + vv.astype(np.uint8).tobytes() + \
         np.clip(np.round(base * 10), -32000, 32000).astype('<i2').tobytes()
     info['buildings'] = len(rects)
-    info['buildingInstances'] = bcount
+    info['buildingCells'] = bcount
     info['buildingSource'] = 'map-occluders'
     masks = {'water': water, 'depth': depth, 'urban': urban, 'roof': roof, 'tree': tree, 'beach': beach, 'roads': allroads,
-             'h': h, 'bmask': bmask, 'bheight': bheight, 'x_min': x_min, 'y_max': y_max}
+             'road_clear': road_clear, 'h': h, 'bmask': bmask, 'bheight': bheight, 'x_min': x_min, 'y_max': y_max}
     return info, body, masks
 
 
@@ -917,8 +923,8 @@ def gamemap(M):
     vd, rd = box_mean(veg, 7), box_mean(roof, 9)
     park = (vd > 0.4) & (rd < 0.04) & ~water & urban
     wild = ~grow(urban, 40) & ~water & (box_mean(veg, 5) > 0.45)
-    # the blocks: real building footprints (bmask) off the roads' own cells, without lone cells
-    b = bmask & (bheight >= BUILDING_MIN) & ~M['roads']
+    # the blocks: real building footprints (bmask) with the road grid cut back out (road_clear), without lone cells
+    b = bmask & (bheight >= BUILDING_MIN) & ~M['road_clear']
     b = b & (box_mean(b, 3) >= 3 / 9)
     town = box_mean(M['roads'], 41) > GM_TOWN                # denser streets than urban's: not a road with trees along it
     b = b & (town | small_blocks(b & ~town))
@@ -975,7 +981,7 @@ def main():
     for need in ('heights/heights.json', 'heights/nav_lowest_8m.png', 'heights/nav_highest_8m.png', 'map/terrain_40m.glb',
                  'map/shaded_2048.png', 'map/coastline.geojson', 'map/roads_global.geojson', 'map/roads_z.geojson',
                  'map/envelope.json', 'map/envelope_max_8m.png', 'map/envelope_min_8m.png', 'map/water_8m.png', 'map/regions.json',
-                 'map/buildings.jsonl'):
+                 'map/buildings_roof_8m.png', 'map/buildings.json'):
         if not (derived / need).is_file():
             sys.exit('missing %s' % (derived / need))
     out.mkdir(parents=True, exist_ok=True)
