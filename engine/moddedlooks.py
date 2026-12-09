@@ -89,9 +89,12 @@ COMBOS = {
 
 
 def _whole(oid, *extra):
-    """A game outfit's kits (outfitdata, by id) and extra [garment, state] pairs after them."""
+    """A game outfit's kits (outfitdata, by id) and extra [garment, state] pairs after them. 1.57.0: without its pieces
+    only an owner can wear (outfits.OWNED_ONLY: Lucia's Body Armor vest in The Cartel Heist and Bird in the Hand), which
+    hid the outfit for a player who hadn't bought armour; the Outfit editor counts the rest as the whole game outfit."""
     o = next(x for x in D.OUTFITS if x['id'] == oid)
-    return [list(k) for k in o['kits']] + [list(k) for k in extra]
+    drop = O.OWNED_ONLY.get(oid, ())
+    return [list(k) for k in o['kits'] if k[0] not in drop] + [list(k) for k in extra]
 
 
 # Each look: id, who, title (the page's words, translated), kits, combos (COMBOS keys), base (the game outfit it is

@@ -93,6 +93,12 @@ UNOWNED: A PIECE THE CHARACTER DOESN'T OWN AND CAN'T BE GIVEN (1.51.0, experimen
   refusals), not_compatible, bad_state and slot_clash are checked as before. Not tested on a PS5: such an outfit is a
   part of a game outfit, which no PS5 has shown yet.
 
+  PIECES ONLY AN OWNER CAN WEAR (1.57.0, outfits.py): a garment of the game's item database that Save Garage can't
+  give (outfits.owned_only: the shop's Body Armor vest and its colours) gets no pass from a whole outfit while the
+  character doesn't own it, so it is 'unowned_garment' (or 'unwritten_garment' with the slot's allowUnwritten): Lucia's
+  Cartel Heist with her vest, which she hadn't bought, never showed. A bundled or story outfit without such pieces
+  counts as whole too (the record Saved outfits writes then), and a slot that already holds the piece keeps it.
+
 LAYERS: TWO PIECES IN THE BOTTOMS AREA (1.53.1, the page's picker only; nothing above changes)
   The page's 3D picker files every lower-body garment under one body part ('bottom'), so picking a skirt took the
   fishnets off, though the engine never refused the pair (pxrpxo, PS5, 1.53.0: a skirt added by code over fishnets was
@@ -294,15 +300,13 @@ class _Evidence:
             kits = [(int(g, 16), int(s, 16)) for g, s in o['kits']]
             for g, s in kits:
                 self.states.setdefault(g, set()).add(s)
-            self.whole.add((tuple(kits), int(o['label'], 16), o['flag']))
-            self.whole_kits.add(frozenset(g for g, _ in kits))
+            self._add_whole(o, kits)
         self.story_states = {}                                  # STORY OUTFITS: the game's own looks
         for o in STORY[who]:
             kits = [(int(g, 16), int(s, 16)) for g, s in o['kits']]
             for g, s in kits:
                 self.story_states.setdefault(g, set()).add(s)
-            self.whole.add((tuple(kits), int(o['label'], 16), o['flag']))
-            self.whole_kits.add(frozenset(g for g, _ in kits))
+            self._add_whole(o, kits)
         # every StateName the game is known to write: the known words, and each state of this character's records, its
         # bundled outfits and the PS5 pairs. A state outside it is bad_state (never written)
         self.known_states = (set(equip.STATES) | {x for v in self.states.values() for x in v} | {st for _, st in PS5_SEEN[who]}
@@ -322,6 +326,15 @@ class _Evidence:
         self.rowmap = equip._row_slots(self.rows)
         self.owned = {i for i, _, _ in self.rows}
         self.worn = {i for i, _, f in self.rows if f}
+
+    def _add_whole(self, o, kits):
+        """A bundled or story outfit as a whole outfit of the game's: as bundled, and (1.57.0) without its OWNED_ONLY
+        pieces, the record Saved outfits writes for a character who doesn't own them (outfits.py, PIECES ONLY AN OWNER
+        CAN WEAR)."""
+        drop = {int(g, 16) for g in O.OWNED_ONLY.get(o['id'], ())}
+        for ks in ([kits, [k for k in kits if k[0] not in drop]] if drop else [kits]):
+            self.whole.add((tuple(ks), int(o['label'], 16), o['flag']))
+            self.whole_kits.add(frozenset(g for g, _ in ks))
 
     def catalog(self, g):
         """'mine' (a catalogue wardrobe item for this character), 'other' (for the other one) or None."""
@@ -693,6 +706,9 @@ def _whole(ev, si, kits):
     slot's own record holds already in this save (KEPT PIECES)."""
     have = {g for g, _ in kits}
     out = {g for w in ev.whole_kits if w and have.issuperset(w) for g in w}
+    # 1.57.0: a piece only an owner can wear (outfits.OWNED_ONLY's kind: an item-database garment Save Garage can't
+    # give) gets no pass from a whole outfit while the character doesn't own it: an outfit holding it didn't show
+    out = {g for g in out if not (ev.inv_ok and g not in ev.owned and O.owned_only(g, ev.who))}
     return out | (have & {g for g, _ in ev.recs.get(si, ((), 0, 0))[0]})
 
 

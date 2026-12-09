@@ -7895,12 +7895,13 @@
   const oeNow = (file, who, c, slot) => { const d = draftOf(file).outfitEditor?.[who]?.slots || {};
     return slot in d ? d[slot] : oeGone(file, who, slot) ? null : oeOrig(c, slot); };
   // Saved outfits empties this slot when you save (Remove, with no outfit placed there instead)
-  const oeGone = (file, who, slot) => { const place = ofPlaces(file, who);
-    return ofClears(file, who).includes(slot) && !ofWornSlot(file, who, slot)
-      && !Object.entries(place).some(([id, sl]) => sl === slot && ofPicks(file, who).includes(id)); };
+  const oeGone = (file, who, slot) => ofClears(file, who).includes(slot) && !ofWornSlot(file, who, slot) && !ofPlacedIn(file, who, slot);
+  // a saved outfit is placed in this slot (a replace, or 1.57.0 an empty slot chosen under Your outfit slots)
+  const ofPlacedIn = (file, who, slot) => { const place = ofPlaces(file, who);
+    return Object.entries(place).some(([id, sl]) => sl === slot && ofPicks(file, who).includes(id)); };
   // a slot a new outfit may go into: listed, and empty when you save, or holding a name and no garments the game left
   // (outfits.py LEFTOVERS, which Saved outfits counts as free too)
-  const oeFree = (file, who, c, sl) => sl.listed !== false && (!oeNow(file, who, c, sl.slot)
+  const oeFree = (file, who, c, sl) => sl.listed !== false && !ofPlacedIn(file, who, sl.slot) && (!oeNow(file, who, c, sl.slot)
     || (sl.leftover && !(sl.slot in (draftOf(file).outfitEditor?.[who]?.slots || {})) && !oeGone(file, who, sl.slot)));
   // the Outfit editor's undo steps: its draft, and the Remove of Saved outfits a change here took over (oeSet), put back
   const oeSnap = (file, reclear = null) => (OE.hist[file] ||= []).push(JSON.stringify({oe: draftOf(file).outfitEditor || {}, reclear}));
@@ -8782,7 +8783,7 @@
   // an outfit as a card: its box, its name (the game's) or number, where it was found and whether it was tested on a PS5,
   // a short list of its garments (the catalogue's names; costume pieces no save holds as an item are counted), what PS5
   // testing showed about wearing it (outfitdata 'notes', translated) and what picking it does, or why it can't be.
-  // replacing: this outfit replaces one in a slot chosen under Your outfit slots; room: there is room left for it under
+  // replacing: this outfit replaces one in a slot chosen under Your outfit slots (true), or goes into an empty one chosen there ('empty'); room: there is room left for it under
   // the game's limit; lim: that limit (10)
   function ofCard(c, o, title, on, replacing, room, lim, selected = false) {
     const can = ofCan(c, o), pickable = can && (on || selected || room), names = [], adds = [];
@@ -8797,6 +8798,7 @@
     const allNames = names.length > 5 ? `${names.slice(0, 4).join('')}<li class="wd3-more-pieces"><details><summary>${esc(T(`Show all ${nf.format(names.length)}`))}</summary><ul>${names.slice(4).join('')}</ul></details></li>` : names.join('');
     const note = ofHas(c, o) ? 'Already in this save.'
       : !can ? 'Its wardrobe items can’t be added to this inventory.'
+      : replacing === 'empty' ? 'Goes into the outfit slot you chose when you save.'
       : replacing ? 'Will replace one of your outfits.'
       : on ? 'Added: it goes into a free outfit slot when you save.'
       : selected ? 'Selected. Add it with the button above.'
@@ -8837,8 +8839,15 @@
         ${o.src === 'leonida' ? '' : o.src === 'game' ? `<span class="wd3-of-src" title="${o.tested ? 'Built from the game’s own outfit data.' : 'Built from the game’s own outfit data. Not tested on a PS5 yet.'}">From the game’s outfit data</span>`
           : `<span class="wd3-of-src">${o.src === 'both' ? 'Found in 2 players’ saves' : 'Found in 1 player’s save'}</span>`}</span></label>
       <ul class="of-garments" id="${id}-g">${allNames}</ul>
-      ${o.notes?.length || o.trunkPieces?.length ? `<ul class="of-tips">${(o.notes || []).map(n => `<li>${esc(n)}</li>`).join('')}${o.notes?.some(n => /car trunk/.test(n)) ? '' : trunkTipLi(o.trunkPieces)}</ul>` : ''}${note ? `<p class="of-note" id="${id}-note">${note}</p>` : ''}${acts}${drawer}</li>`;
+      ${ofNotes(o).length || o.trunkPieces?.length || o.leftOut?.length ? `<ul class="of-tips">${ofLeftOutLi(c.key, o)}${ofNotes(o).map(n => `<li>${esc(n)}</li>`).join('')}${o.notes?.some(n => /car trunk/.test(n)) ? '' : trunkTipLi(o.trunkPieces)}</ul>` : ''}${note ? `<p class="of-note" id="${id}-note">${note}</p>` : ''}${acts}${drawer}</li>`;
   }
+  // 1.57.0 (elputoshars on Discord, GitHub #211; engine outfits.py PIECES ONLY AN OWNER CAN WEAR): Lucia's ready-made The
+  // Cartel Heist never showed for a player without body armour. An outfit holding the vest the gun shop sells is now
+  // written without it for a character who doesn't own one ('leftOut'), and its garments are the ones written
+  const OF_LEFT_OUT = {lucia: 'Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.',
+    jason: 'Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.'};
+  const ofLeftOutLi = (who, o) => o.leftOut?.length ? `<li class="of-left-out">${esc(OF_LEFT_OUT[who] || OF_LEFT_OUT.lucia)}</li>` : '';
+  const ofNotes = o => (o.notes || []).filter(n => !(o.leftOut?.length && n === 'Includes mission armour'));   // not when it is left out
   // the car trunk tip (1.53.0, engine outfits.trunk_piece): Saved Outfits takes masks and face covers off; worn from a car
   // trunk they stayed on in PS5 tests. Save Garage can't put an outfit in a trunk (where the game keeps that isn't known yet)
   const TRUNK_TIP = 'The game takes masks and face covers off when you wear this outfit from Saved Outfits. To keep them on, add it to your car’s trunk in the game (Add to trunk in the wardrobe, up to 5 outfits) and change at the trunk.';
@@ -8891,22 +8900,29 @@
     const name = h.o ? titleOf(h.o) : labWords ? (labWords === 'Outfit' ? '<span>Outfit</span>' : `<span data-no-i18n>${esc(labWords)}</span>`)
       : h.label && h.label !== '00000000' ? `<span data-no-i18n>${esc('0x' + h.label.toUpperCase())}</span>` : '';
     const names = h.kits.map(g => ofGarmentName(g)).filter(Boolean), main = [...new Set(names)].slice(0, 4), more = h.kits.length - main.length;
-    const pieces = r.by === 'clear' || (r.edited && !r.target) ? '<span>Empty</span>' : !h.kits.length ? '<span>No garments</span>' : `<span data-no-i18n>${esc(main.join(', '))}</span>${more > 0 ? ` <span>${esc(more === 1 ? '+1 more' : `+${nf.format(more)} more`)}</span>` : ''}`;
+    const pieces = r.by === 'clear' || (r.edited && !r.target) || (r.empty && !r.by) ? '<span>Empty</span>' : !h.kits.length ? '<span>No garments</span>' : `<span data-no-i18n>${esc(main.join(', '))}</span>${more > 0 ? ` <span>${esc(more === 1 ? '+1 more' : `+${nf.format(more)} more`)}</span>` : ''}`;
     const status = r.by === 'editor' ? (r.occupied ? 'Changed in the Outfit editor' : 'Emptied in the Outfit editor')
-      : r.by === 'add' ? 'Added from Saved outfits when you save' : r.by === 'replace' ? 'Replaced when you save' : r.by === 'clear' ? 'Emptied when you save' : '';
+      : r.by === 'add' || (r.by === 'replace' && r.empty) ? 'Added from Saved outfits when you save' : r.by === 'replace' ? 'Replaced when you save' : r.by === 'clear' ? 'Emptied when you save' : '';
     const key = `${who}|${r.slot}`, open = !!S.wd.ofSlotOpen?.[key], heldId = !r.edited ? (r.outfit || r.has) : null;
     const preview = open && h.kits.length ? `<div class="of-card-preview">${outfitPreviewHtml({who, title: ofSlotNum(r), compact: true, art: null, photoKey: '',
       key3d: `ofs:${who}:${r.slot}`, look3d: !r.edited ? h.o?.gameOutfit || '' : '',
       kits: h.kits.map(g => ({id: g.id, state: g.state, name: g.n, displayName: ofGarmentName(g)}))})}</div>` : '';
     // nothing goes into the slot the game doesn't list, or one Save Garage doesn't know (the story outfits: their own list)
     const reps = r.listed === false || r.unknown ? [] : c.outfits.filter(o => !o.story && ofCan(c, o));
-    const opts = [`<option value="keep"${choice === 'keep' ? ' selected' : ''}>Keep it</option>`,
-                  `<option value="remove"${choice === 'remove' ? ' selected' : ''}>${r.unknown ? 'Clear this slot (experimental)' : 'Remove (empty the slot)'}</option>`]
-      .concat(reps.map(o => `<option value="replace:${esc(o.id)}"${choice === 'replace:' + o.id ? ' selected' : ''}>Replace with ${esc(titleDisp(o))}</option>`));
+    // 1.57.0 (elputoshars on Discord: "it didn't give me an option to choose which slot", as Jason's slots in use did):
+    // an empty listed slot offers the ready-made outfits too, while there is room under the game's 10 (a place into it)
+    const emptyRoom = r.empty && (choice !== 'keep' || ofLeft(file, who) > 0 || ofAuto(file, who).length > 0);
+    const opts = r.empty
+      ? [`<option value="keep"${choice === 'keep' ? ' selected' : ''}>Leave it empty</option>`]
+        .concat((emptyRoom ? reps : []).map(o => `<option value="replace:${esc(o.id)}"${choice === 'replace:' + o.id ? ' selected' : ''}>Put ${esc(titleDisp(o))} here</option>`))
+      : [`<option value="keep"${choice === 'keep' ? ' selected' : ''}>Keep it</option>`,
+         `<option value="remove"${choice === 'remove' ? ' selected' : ''}>${r.unknown ? 'Clear this slot (experimental)' : 'Remove (empty the slot)'}</option>`]
+        .concat(reps.map(o => `<option value="replace:${esc(o.id)}"${choice === 'replace:' + o.id ? ' selected' : ''}>Replace with ${esc(titleDisp(o))}</option>`));
     const ctl = r.by === 'add' ? `<button type="button" class="btn small quiet" data-act="of-unpick" data-who="${who}" data-id="${esc(r.outfit)}">Don’t add it</button>`
       : r.worn ? `<span class="note">${esc(who === 'jason' ? 'Jason is wearing this outfit, so the game keeps it. To remove it, wear something else in the game and save there first.'
         : 'Lucia is wearing this outfit, so the game keeps it. To remove it, wear something else in the game and save there first.')}</span>`
       : r.edited ? `<button type="button" class="btn small quiet" data-act="wd-sub" data-sub="editor">Change it in the Outfit editor</button>`
+      : r.empty && opts.length < 2 ? ''
       : `<label class="of-slot-ctl"><span class="vh">${esc(`What to do with ${ofSlotNum(r)}`)}</span><select data-of-slot="${key}">${opts.join('')}</select></label>`;
     const mos = wd3Mosaic(who, h.kits.map(g => g.id));      // 1.53.0 redesign: the slot's pieces as pictures, its number and name on one line
     return `<li class="of-slot${choice === 'keep' && !r.by ? '' : ' on'}${mos ? ' wd3-has-pics' : ''}">${mos ? `<span class="wd3-srow-pics">${mos}</span>` : ''}<span class="of-slot-held"><span class="wd3-slot-t"><b class="of-slot-n">${esc(ofSlotNum(r))}</b>${name ? `: ${name}` : ''}</span>
@@ -8936,6 +8952,8 @@
     if (!c || c.problem) return head + `<div class="callout danger">${esc(ERR['save_' + (c?.problem || 'outfits_layout')] || ERR.save_outfits_layout)}${c?.problemDetail ? `<br><span class="note" data-no-i18n>${esc(c.problemDetail)}</span>` : ''}</div>`;
     const picks = new Set(ofPicks(s.file, who)), ready = c.outfits.filter(o => !o.story), open = ready.filter(o => ofCan(c, o));
     const placed = new Set(ofPlaced(s.file, who).map(o => o.id)), room = ofLeft(s.file, who);
+    const emptySlots = new Set((c.outfitSlots || []).filter(sl => sl.empty).map(sl => sl.slot)), placeOf = ofPlaces(s.file, who);
+    const placing = id => placed.has(id) ? (emptySlots.has(placeOf[id]) ? 'empty' : true) : false;   // into an empty slot chosen (1.57.0), or a replace
     const nSel = ofSelected(s.file, who).length;
     const addLabel = nSel === 1 ? 'Add 1 selected outfit to free slots' : nSel ? `Add ${nf.format(nSel)} selected outfits to free slots` : 'Add selected outfits to free slots';
     const addWhy = !room ? 'No free outfit slots: empty or replace one in Your outfit slots.' : !nSel ? 'Select outfits to add.'
@@ -8964,7 +8982,7 @@
     };
     const shownOutfits = ofFilteredList();
     const selected = ofSelected(s.file, who), selIds = new Set(selected.map(o => o.id));
-    const cards = shownOutfits.map(o => ofCard(c, o, titleGame[o.id], picks.has(o.id), placed.has(o.id), room > selected.length, lim, selIds.has(o.id))).join('');
+    const cards = shownOutfits.map(o => ofCard(c, o, titleGame[o.id], picks.has(o.id), placing(o.id), room > selected.length, lim, selIds.has(o.id))).join('');
     const fCounts = {
       all: ready.length,
       tested: ready.filter(o => o.tested).length,
@@ -8977,9 +8995,12 @@
         ${[['all', 'All'], ['tested', 'Tested on PS5'], ['available', 'Available'], ['owned', 'In this save']].filter(([k]) => k === 'all' || fCounts[k] > 0).map(([k, lab]) => `
           <button type="button" class="ga-pill small${ofF === k ? ' is-on' : ''}" data-act="wd-offilter" data-filter="${k}" aria-pressed="${ofF === k}"><span>${lab}</span><span class="n" data-no-i18n>${nf.format(fCounts[k])}</span></button>`).join('')}</div></div>`;
     const plan = ofSlotPlan(s.file, who), occupied = plan ? plan.rows.filter(r => !r.empty || r.by) : [];
-    const slots = occupied.length ? `<div class="of-slots"><h4>Your outfit slots</h4>
+    // 1.57.0: the empty listed slots as well, each with a choice of ready-made outfit (so where one goes can be chosen)
+    const slotRows = plan ? plan.rows.filter(r => !r.empty || r.by || (r.listed !== false && !r.unknown && !r.worn)) : [];
+    const slots = slotRows.length ? `<div class="of-slots"><h4>Your outfit slots</h4>
         <p class="note">Each outfit slot this save uses, numbered as in the Outfit editor (the game doesn’t list slot 6), with what it will hold when you save. Empty one to free it, or replace it with any of the saved outfits below.</p>
-        <ul class="of-slot-list" aria-label="Your outfit slots">${occupied.map(r => ofSlotRow(c, s.file, r, titleDisp, titleOf)).join('')}</ul>
+        <p class="note">To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.</p>
+        <ul class="of-slot-list" aria-label="Your outfit slots">${slotRows.map(r => ofSlotRow(c, s.file, r, titleDisp, titleOf)).join('')}</ul>
         <div class="row"><button type="button" class="btn small quiet" data-act="osh-pack" data-who="${who}">${ic('download')}<span>${esc(`Download ${whoName(who)}’s outfits as one file`)}</span></button></div></div>` : '';
     const artCount = Object.keys(S.outfitArt?.items || {}).length + Object.keys(ART.outfits || {}).length;
     const artTip = `<details class="of-art-tip"><summary>${ic('image')}<span>Local outfit screenshots</span><span class="ga-flag" data-no-i18n>${nf.format(artCount)}</span></summary>
@@ -9056,7 +9077,7 @@
     const isOpen = !!S.wd.ofOpen?.[o.id];
     const first = new Set(o.descIds || []), order = [...o.garments.filter(g => first.has(g.id)), ...o.garments.filter(g => !first.has(g.id))];   // the main pieces first
     const names = order.map(g => ofGarmentName(g)).filter(Boolean), main = [...new Set(names)].slice(0, 5), more = o.garments.length - main.length;
-    const notes = (o.notes || []).filter(n => n !== 'Built from the game’s own outfit, without the hair');
+    const notes = ofNotes(o).filter(n => n !== 'Built from the game’s own outfit, without the hair');
     const tag = o.tested ? '<span class="wd-tag ga-tag--tested">Tested on PS5</span>' : expMark();   // 1.53.0: the one Experimental style
     const ctl = has ? '<span class="of-srow-state">In this save</span>'
       : picked ? `<span class="of-srow-state is-on">Added</span><button type="button" class="btn small quiet" data-act="of-unpick" data-who="${who}" data-id="${esc(o.id)}">Don’t add it</button>`
@@ -9067,7 +9088,7 @@
     const mos = wd3Mosaic(who, order.map(g => g.id));
     return `<li class="of-srow${picked || has ? ' on' : ''}${mos ? ' wd3-has-pics' : ''}" data-sid="${esc(o.id)}">${mos ? `<button type="button" class="wd3-srow-pics" data-act="of-preview" data-id="${esc(o.id)}" tabindex="-1" aria-hidden="true">${mos}</button>` : ''}<span class="of-srow-main"><span class="of-srow-title"><b>${ofStoryTitle(o)}</b> ${tag}</span>
         <span class="of-slot-kits"><span data-no-i18n>${esc(main.join(', '))}</span>${more > 0 ? ` <span>${esc(more === 1 ? '+1 more' : `+${nf.format(more)} more`)}</span>` : ''}</span>
-        ${notes.length || o.trunkPieces?.length ? `<ul class="of-tips">${notes.map(n => `<li>${esc(n)}</li>`).join('')}${trunkTipLi(o.trunkPieces)}</ul>` : ''}</span>
+        ${notes.length || o.trunkPieces?.length || o.leftOut?.length ? `<ul class="of-tips">${ofLeftOutLi(who, o)}${notes.map(n => `<li>${esc(n)}</li>`).join('')}${trunkTipLi(o.trunkPieces)}</ul>` : ''}</span>
       <span class="of-slot-acts"><button type="button" class="btn small quiet of-pv-btn${isOpen ? ' is-open' : ''}" data-act="of-preview" data-id="${esc(o.id)}" aria-expanded="${isOpen}">${ic('eye')}<span>${isOpen ? 'Hide preview' : 'Preview'}</span></button>${ctl}</span>${drawer}</li>`;
   }
   // the groups' list: a search opens every group with a match and lists only the matches; otherwise a group lists its

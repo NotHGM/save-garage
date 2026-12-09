@@ -7036,5 +7036,9 @@
 "Turn off HTTPS scanning in your antivirus, if it has it.": "Desative a verificação de HTTPS do seu antivírus, se ele tiver.",
 "Or try another network, such as your phone’s hotspot.": "Ou tente outra rede, como o hotspot do seu celular.",
 "Update Windows. Newer versions let Save Garage carry on when only this check is blocked.": "Atualize o Windows. Versões mais novas deixam o Save Garage continuar quando só essa verificação está bloqueada.",
-"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "O Windows não conseguiu verificar o certificado de segurança do download (um firewall, antivírus ou a rede bloqueou a verificação)"
+"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "O Windows não conseguiu verificar o certificado de segurança do download (um firewall, antivírus ou a rede bloqueou a verificação)",
+"Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "Salvo sem o colete à prova de balas: a Lucia não tem um, e o jogo pode não mostrar uma roupa salva com uma peça que ela não tem.",
+"Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "Salvo sem o colete à prova de balas: o Jason não tem um, e o jogo pode não mostrar uma roupa salva com uma peça que ele não tem.",
+"To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "Para escolher o espaço para onde vai uma roupa pronta, escolha a roupa em um espaço vazio.",
+"Goes into the outfit slot you chose when you save.": "Vai para o espaço de roupa que você escolheu ao salvar."
 }

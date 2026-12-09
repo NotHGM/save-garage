@@ -7036,5 +7036,9 @@
 "Turn off HTTPS scanning in your antivirus, if it has it.": "백신 프로그램에 HTTPS 검사 기능이 있으면 끄세요.",
 "Or try another network, such as your phone’s hotspot.": "또는 휴대폰 핫스팟 같은 다른 네트워크를 써 보세요.",
 "Update Windows. Newer versions let Save Garage carry on when only this check is blocked.": "Windows를 업데이트하세요. 새 버전에서는 이 확인만 막혀 있을 때 Save Garage가 계속 진행할 수 있어요.",
-"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "Windows가 다운로드의 보안 인증서를 확인하지 못했어요(방화벽, 백신 프로그램 또는 네트워크가 확인을 막았어요)"
+"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "Windows가 다운로드의 보안 인증서를 확인하지 못했어요(방화벽, 백신 프로그램 또는 네트워크가 확인을 막았어요)",
+"Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "방탄복 없이 저장됩니다: Lucia는 방탄복이 없으며, 갖고 있지 않은 아이템이 든 저장된 의상은 게임에 표시되지 않을 수 있습니다.",
+"Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "방탄복 없이 저장됩니다: Jason은 방탄복이 없으며, 갖고 있지 않은 아이템이 든 저장된 의상은 게임에 표시되지 않을 수 있습니다.",
+"To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "기성 의상이 들어갈 슬롯을 고르려면 빈 슬롯에서 의상을 고르세요.",
+"Goes into the outfit slot you chose when you save.": "저장할 때 고른 의상 슬롯에 들어갑니다."
 }

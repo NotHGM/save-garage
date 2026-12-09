@@ -29,6 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPARE = 0x6d89bedc
 OTHER = 0x563e915a
 GAITER = '796bab68'                                             # The Cartel Heist neck gaiter: a costume piece, no wardrobe item
+VEST = 'aa9decef'                                               # her Body Armor vest, in that outfit: an owner's piece (1.57.0)
 
 
 def bundled(who, name):
@@ -52,7 +53,7 @@ class TakeOffAPiece(unittest.TestCase):
         # Lucia's The Cartel Heist in SPARE, as the game (or a bundled copy) wrote it: every piece of the game outfit
         self.o = bundled('lucia', 'The Cartel Heist')
         self.assertIn(GAITER, [g for g, _ in self.o['kits']])
-        b = T.save(lucia=T.own_outfit(), lucia_owned=T.OWN)
+        b = T.save(lucia=T.own_outfit(), lucia_owned=T.OWN + [VEST])     # she owns the vest it holds (outfits.OWNED_ONLY)
         self.b, _ = X.apply(b, {'lucia': {'slots': {'%08x' % SPARE: {'kits': self.o['kits'], 'label': self.o['label']}}}})
 
     def target(self, kits):

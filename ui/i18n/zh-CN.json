@@ -7039,5 +7039,9 @@
 "Turn off HTTPS scanning in your antivirus, if it has it.": "如果你的杀毒软件有 HTTPS 扫描功能，请关闭它。",
 "Or try another network, such as your phone’s hotspot.": "或者换一个网络试试，比如手机热点。",
 "Update Windows. Newer versions let Save Garage carry on when only this check is blocked.": "请更新 Windows。在较新的版本中，如果只是这项检查被拦截，Save Garage 可以继续运行。",
-"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "Windows 无法验证下载内容的安全证书（防火墙、杀毒软件或网络拦截了这项检查）"
+"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "Windows 无法验证下载内容的安全证书（防火墙、杀毒软件或网络拦截了这项检查）",
+"Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "保存时不含防弹衣：Lucia 没有防弹衣，而含有她没有的物品的已保存服装可能不会在游戏中显示。",
+"Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "保存时不含防弹衣：Jason 没有防弹衣，而含有他没有的物品的已保存服装可能不会在游戏中显示。",
+"To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "要选择现成服装放入的栏位，请在空栏位上选择该服装。",
+"Goes into the outfit slot you chose when you save.": "保存时会放入你选择的服装栏位。"
 }
