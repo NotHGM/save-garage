@@ -12291,7 +12291,7 @@
           : pv.record && pv.plate ? `<span class="ga-plate-pv ga-plate-ro" data-no-i18n dir="ltr" title="${esc(T('As the game shows it'))}">${gaPlatePic(pv.plate)}</span><p class="ge-fine">${esc(T(GA_PLATE_WHY[pv.plateWhy] || GA_PLATE_WHY.layout))}</p>`
           : `<p class="ge-fine">${gaNoPlate(pv)} ${esc(T(GA_NO_PLATE_HELP[gaNoPlateKind(pv)]))}</p>`}</section>`;
     return `<div class="group ge">${head}
-      ${expOn || car.kind === 'model' ? '' : ga3Problem('Mods and liveries aren’t written while Experimental is off.', 'Turn on Experimental at the top of the Garage tab to write mods and liveries. You can look at them in 3D without it.', ga3ExpBtn())}
+      ${expOn || car.kind === 'model' ? '' : ga3Problem('Parts and liveries you fit from another car are saved even with Experimental off. Only changes to this car’s own parts need Experimental.', 'Turn on Experimental at the top of the Garage tab to change this car’s own parts too. Parts from other cars are saved either way.', ga3ExpBtn())}
       <div class="ge-pick"><h4 class="ge-sec-h ga3-h" id="ge-cars-h"><span class="ga3-h-n" aria-hidden="true">1</span>Your cars</h4><ul class="ge-cars" aria-labelledby="ge-cars-h">${cards}</ul></div>
       <div class="ge-grid">
         <section class="ge-main gp-editor ge-editor" id="ge-editor" aria-labelledby="ge-ed-h">
@@ -12983,9 +12983,22 @@
       ['liv', '🎨', 'Liveries', livs], ['paint', '🖌', 'Paint, plate', 0], ['more', '🧪', 'More', more]];
     return `<div class="mm-tabs" role="tablist" aria-label="My Mods workbench">${tabs.map(([k, i, l, n]) => `<button type="button" role="tab" class="mm-tab${MMT.tab === k ? ' is-on' : ''}" aria-selected="${MMT.tab === k}" data-act="pm-tab" data-tab="${k}"><span aria-hidden="true">${i}</span><span>${l}</span>${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>`;
   }
+  // MY MODS: the Workbench picks parts from Save Garage's 3D parts catalogue (the assets manifest, fetched when the
+  // Garage opens, not the heavy 3D view). Without it a pick does nothing, so say which of the three reasons it is rather
+  // than a bare "Load the 3D view": the catalogue failed (offline or a blocked connection, with Try again), it is still
+  // loading, or it loaded but this car has no 3D model of its own to build on.
+  const MM_NO_CATALOGUE = 'Merge Cars fits parts from Save Garage’s 3D parts catalogue, and that catalogue hasn’t loaded. Until it does, picking a part here does nothing, because the parts come from it. An offline connection, or a firewall, antivirus or network filter blocking savegarage.dev, is the usual reason.';
+  const MM_CATALOGUE_LOADING = 'Loading the 3D parts catalogue. Merge Cars needs it before you can pick parts.';
+  const MM_CAR_NO_3D = 'This car has no 3D model yet, so there are no parts to merge onto it here.';
+  function mmNoParts(src) {
+    const M = S.models3d;
+    if (M?.error || M?.failed) return `<div class="note mm-empty mm-no3d"><p>${esc(T(MM_NO_CATALOGUE))}</p>${m3dFailNote('ge-fine') || `<button type="button" class="btn small" data-act="m3d-retry">${ic('refresh')}<span>Try again</span></button>`}</div>`;
+    if (!M || M.loading || src.wait || !G3D_MOD_SYNC) return `<p class="note mm-empty">${ic('spinner')} ${esc(T(MM_CATALOGUE_LOADING))}</p>`;
+    return `<p class="note mm-empty">${ic('eye')} ${esc(T(MM_CAR_NO_3D))}</p>`;
+  }
   function pmPanel(s, car, src, mode) {
     const G = pmGarage(), ids = Object.keys(G);
-    if (!src.gv || !ids.length || !G3D_MOD_SYNC) return `<p class="note mm-empty">${ic('eye')} Load the 3D view (left) to use My Mods on this car.</p>`;
+    if (!src.gv || !ids.length || !G3D_MOD_SYNC) return mmNoParts(src);
     const set = pmStore(s.file, car), donor = PM.donor[car.id] && G[PM.donor[car.id]] ? PM.donor[car.id] : null, d = donor && G[donor];
     const nm = h => G[h]?.name || h;
     if (mode === 'quick') return pmPresets(s, car);

@@ -6864,5 +6864,10 @@
 "Import a car someone shared, or share one of your own.": "누군가 공유한 차를 가져오거나 내 차를 공유하세요.",
 "Paste a code or open a vehicle file": "코드를 붙여넣거나 차량 파일 열기",
 "Pick where it goes": "넣을 곳 선택",
-"One of this download’s save files is missing from your computer, so that save couldn’t be opened. Nothing was sent, and no save was changed. Download your Xbox saves again, then try again. If it keeps happening, check whether your antivirus is removing files from the download.": "이 다운로드의 세이브 파일 중 하나가 컴퓨터에 없어서 해당 세이브를 열 수 없었습니다. 아무것도 전송되지 않았고 어떤 세이브도 변경되지 않았습니다. Xbox 세이브를 다시 다운로드한 다음 다시 시도하세요. 계속 발생하면 백신 프로그램이 다운로드에서 파일을 삭제하고 있는지 확인하세요."
+"One of this download’s save files is missing from your computer, so that save couldn’t be opened. Nothing was sent, and no save was changed. Download your Xbox saves again, then try again. If it keeps happening, check whether your antivirus is removing files from the download.": "이 다운로드의 세이브 파일 중 하나가 컴퓨터에 없어서 해당 세이브를 열 수 없었습니다. 아무것도 전송되지 않았고 어떤 세이브도 변경되지 않았습니다. Xbox 세이브를 다시 다운로드한 다음 다시 시도하세요. 계속 발생하면 백신 프로그램이 다운로드에서 파일을 삭제하고 있는지 확인하세요.",
+"Merge Cars fits parts from Save Garage’s 3D parts catalogue, and that catalogue hasn’t loaded. Until it does, picking a part here does nothing, because the parts come from it. An offline connection, or a firewall, antivirus or network filter blocking savegarage.dev, is the usual reason.": "Merge Cars는 Save Garage의 3D 부품 카탈로그에서 부품을 장착하는데, 그 카탈로그가 아직 로드되지 않았습니다. 로드되기 전까지는 여기서 부품을 선택해도 아무 일도 일어나지 않습니다. 부품이 그 카탈로그에서 오기 때문입니다. 흔한 원인은 오프라인 상태이거나, 방화벽, 백신 또는 네트워크 필터가 savegarage.dev를 차단하는 경우입니다.",
+"Loading the 3D parts catalogue. Merge Cars needs it before you can pick parts.": "3D 부품 카탈로그를 로드하는 중입니다. Merge Cars는 부품을 선택하기 전에 이것이 필요합니다.",
+"This car has no 3D model yet, so there are no parts to merge onto it here.": "이 차에는 아직 3D 모델이 없어서, 여기서 결합할 부품이 없습니다.",
+"Parts and liveries you fit from another car are saved even with Experimental off. Only changes to this car’s own parts need Experimental.": "다른 차에서 장착한 부품과 리버리는 실험적이 꺼져 있어도 저장됩니다. 이 차 자체 부품의 변경만 실험적이 필요합니다.",
+"Turn on Experimental at the top of the Garage tab to change this car’s own parts too. Parts from other cars are saved either way.": "이 차 자체 부품도 변경하려면 차고 탭 상단에서 실험적을 켜세요. 다른 차의 부품은 어느 쪽이든 저장됩니다."
 }
