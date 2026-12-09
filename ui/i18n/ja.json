@@ -6869,5 +6869,8 @@
 "Loading the 3D parts catalogue. Merge Cars needs it before you can pick parts.": "3Dパーツカタログを読み込んでいます。パーツを選ぶには Merge Cars にこれが必要です。",
 "This car has no 3D model yet, so there are no parts to merge onto it here.": "この車にはまだ3Dモデルがないため、ここで取り付けられるパーツはありません。",
 "Parts and liveries you fit from another car are saved even with Experimental off. Only changes to this car’s own parts need Experimental.": "他の車から取り付けたパーツやラッピングは、実験的がオフでも保存されます。実験的が必要なのは、この車自身のパーツの変更だけです。",
-"Turn on Experimental at the top of the Garage tab to change this car’s own parts too. Parts from other cars are saved either way.": "この車自身のパーツも変更するには、ガレージタブの上部で実験的をオンにしてください。他の車のパーツはどちらの場合でも保存されます。"
+"Turn on Experimental at the top of the Garage tab to change this car’s own parts too. Parts from other cars are saved either way.": "この車自身のパーツも変更するには、ガレージタブの上部で実験的をオンにしてください。他の車のパーツはどちらの場合でも保存されます。",
+"A story mission can still be waiting for one of these scans, so they are left out until the story is complete.": "ストーリーのミッションがこれらのスキャンのどれかをまだ待っている場合があるため、ストーリーをクリアするまで対象外です。",
+"The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles (cocaine flamingos and playlists) until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "水中とWAiNKのスキャン対象は、ストーリーをクリアするまで対象外です。名前のない収集品（コカインフラミンゴとプレイリスト）は、さらにワイマンの車を5台すべて受け取るまで対象外です。名前のないものの中にはワイマンのクラシックカー・コレクションが待っている車の残骸があり、発見済みにするとそのミッションが進まなくなります。",
+"The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed ones until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those scanned leaves that mission stuck.": "水中とWAiNKのスキャン対象は、ストーリーをクリアするまで対象外です。名前のないものは、さらにワイマンの車を5台すべて受け取るまで対象外です。名前のないものの中にはワイマンのクラシックカー・コレクションが待っている車の残骸があり、スキャン済みにするとそのミッションが進まなくなります。"
 }

@@ -1,7 +1,11 @@
 """1.52.0 (Discord, aliamin2006, Save Garage 1.50.0, PS5): the Completion tab's WAiNK pick marked all 146 keys of the
 scan family found on a save where Wyman's Classic Car Collection waited on the '70 Riata's parts; the wrecks went and
-the chain never moved again. The family is now only swept once the story is complete and all five Wyman cars are
-collected (collectibles2 THE SCAN FAMILY AND THE MISSIONS); 'everything' leaves it out, naming it is refused."""
+the chain never moved again, so the family was held back (collectibles2 THE SCAN FAMILY AND THE MISSIONS).
+1.56.0 (GitHub #240, Paoaoaoaoao): the gate is split per category (collectibles2 GATE_NEEDS). Wyman's Classic Car
+Collection is Ultimate Edition content, and the 15 shells it watches are pinned to the unnamed keys, never the 146
+family, so requiring the five cars for WAiNK and underwater blocked every Standard Edition save forever. The 146
+family (scantargets: underwater + WAiNK) now waits for the story alone; the unnamed keys ('unidentified') keep both
+the story and the five Wyman cars."""
 import os
 import pathlib
 import sys
@@ -34,15 +38,24 @@ def cat(b, key):
 
 
 class Gate(unittest.TestCase):
-    def test_the_reported_save_is_refused(self):
-        src = base.save(unique=TRANSGRESSOR_ONLY, story_pct=100.0)
-        for name in ('waink', 'underwater', 'scantargets'):
-            with self.assertRaises(fl.FeatureError, msg=name) as e:
-                K.apply(src, {'categories': [name], 'experimental': [name]})
+    def test_standard_save_is_not_blocked_from_the_family_240(self):
+        # GitHub #240: Wyman's cars are Ultimate Edition only, so a Standard Edition save (no Wyman car can ever be
+        # collected) must not be held out of WAiNK and underwater once the story is complete.
+        for src in (base.save(story_pct=100.0),                         # no Wyman entries at all
+                    base.save(unique=TRANSGRESSOR_ONLY, story_pct=100.0)):  # the chain only part-way
+            g = cat(src, 'scantargets')
+            self.assertEqual((g['blocked'], g['scanGate']['waitingFor']), (None, []), g['scanGate'])
+            self.assertTrue(g['scanGate']['open'])
+            for name in ('waink', 'underwater', 'scantargets'):
+                out, _ = K.apply(src, {'categories': [name], 'experimental': [name]})
+                self.assertTrue(all(e[1] == K.DONE for e in entries(out, K.SCAN146)), name)
+                self.assertEqual(entries(out, K.WYMAN.values()),        # the five cars are left exactly as they were
+                                 entries(src, K.WYMAN.values()), name)
+            # the unnamed keys still wait for the Wyman cars (the shells live among them)
+            self.assertEqual(cat(src, 'unidentified')['scanGate']['waitingFor'], ['wyman'])
+            with self.assertRaises(fl.FeatureError) as e:
+                K.apply(src, {'categories': ['playlists'], 'experimental': ['playlists']})
             self.assertEqual(str(e.exception), 'mission_scans')
-        g = cat(src, 'scantargets')
-        self.assertEqual((g['blocked'], g['scanGate']['waitingFor']), ('mission_scans', ['wyman']))
-        self.assertEqual(sum(g['scanGate']['wymanCars'].values()), 1)
 
     def test_story_not_complete_is_refused(self):
         src = base.save(unique=ALL5, story_pct=72.0)
@@ -50,25 +63,27 @@ class Gate(unittest.TestCase):
             K.apply(src, {'categories': ['waink'], **EXP})
         self.assertEqual(cat(src, 'scantargets')['scanGate']['waitingFor'], ['story'])
 
-    def test_both_missing(self):
-        self.assertEqual(cat(base.save(), 'scantargets')['scanGate']['waitingFor'], ['story', 'wyman'])
+    def test_the_family_waits_for_the_story_alone(self):
+        self.assertEqual(cat(base.save(), 'scantargets')['scanGate']['waitingFor'], ['story'])
+        self.assertEqual(cat(base.save(), 'unidentified')['scanGate']['waitingFor'], ['story', 'wyman'])
 
     def test_every_line_of_the_family_says_why(self):
-        src = base.save()
+        src = base.save()                                               # story 0%: the family waits for the story
         for key in ('scantargets', 'waink', 'underwater'):
             self.assertEqual(cat(src, key)['blocked'], 'mission_scans', key)
 
-    def test_everything_leaves_the_family_out(self):
+    def test_everything_sweeps_the_family_once_the_story_is_done(self):
         src = base.save(unique=TRANSGRESSOR_ONLY, story_pct=100.0)
         out, log = K.apply(src, {'categories': ['everything'], 'card_items': 'skip', 'watch_items': 'skip'})
-        self.assertNotEqual(out, src)                                   # the rest is still written
-        self.assertTrue(all(e == (0, 0) for e in entries(out, K.SCAN146)))
-        self.assertEqual((pct(out, 'waink'), pct(out, 'underwater')), (0.0, 0.0))
-        left = [x for x in log if x.get('what') == 'scantargets_left_out']
-        self.assertEqual(left, [{'what': 'scantargets_left_out', 'code': 'mission_scans', 'waitingFor': ['wyman']}])
+        self.assertTrue(all(e[1] == K.DONE for e in entries(out, K.SCAN146)))   # the 146 family is written now
+        self.assertEqual((pct(out, 'waink'), pct(out, 'underwater')), (100.0, 100.0))
+        self.assertFalse([x for x in log if x.get('what') == 'scantargets_left_out'])
+        # the unnamed keys are still left out (they wait for the Wyman cars)
+        self.assertEqual([x for x in log if x.get('what') == 'unidentified_left_out'],
+                         [{'what': 'unidentified_left_out', 'code': 'mission_scans', 'waitingFor': ['wyman']}])
         self.assertEqual(entries(out, K.WYMAN.values()), [TRANSGRESSOR_ONLY.get(k, (0, 0)) for k in K.WYMAN.values()])
 
-    def test_open_once_the_chain_and_the_story_are_done(self):
+    def test_open_once_the_story_is_done(self):
         src = base.save(unique=ALL5, story_pct=100.0)
         self.assertIsNone(cat(src, 'scantargets')['blocked'])
         self.assertTrue(cat(src, 'scantargets')['scanGate']['open'])
@@ -138,12 +153,17 @@ VIC = R + 'research_scratch/megasave/vic100/dec/sdimg_SAVEDATASARC0000/sdimg_SAV
 
 @unittest.skipUnless(os.path.exists(OWNER_100) and os.path.exists(VIC), 'reference saves not on this machine')
 class RealSaves(unittest.TestCase):
-    def test_a_played_100_percent_save_stays_shut(self):
-        g = cat(open(OWNER_100, 'rb').read(), 'scantargets')['scanGate']
-        self.assertEqual(g['waitingFor'], ['wyman'])                    # story complete, no Wyman car recorded
+    def test_a_played_100_percent_save_opens_the_family_240(self):
+        # story complete, no Wyman car recorded (Standard-Edition-like): the 146 family opens, the unnamed keys wait
+        b = open(OWNER_100, 'rb').read()
+        self.assertEqual(cat(b, 'scantargets')['scanGate']['waitingFor'], [])
+        self.assertTrue(cat(b, 'scantargets')['scanGate']['open'])
+        self.assertEqual(cat(b, 'unidentified')['scanGate']['waitingFor'], ['wyman'])
 
     def test_the_bulk_marked_reference_save_is_open(self):
-        self.assertTrue(cat(open(VIC, 'rb').read(), 'scantargets')['scanGate']['open'])
+        b = open(VIC, 'rb').read()
+        self.assertTrue(cat(b, 'scantargets')['scanGate']['open'])
+        self.assertTrue(cat(b, 'unidentified')['scanGate']['open'])     # all five cars collected in this save
 
 
 if __name__ == '__main__':

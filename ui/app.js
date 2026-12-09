@@ -14233,9 +14233,9 @@
     return (S.stuntSel[file] || new Set()).size > 0;
   }
   // a line whose part of the save couldn't be read can't be picked
-  // 1.52.0: a collectibles category the engine holds back on this save (collectibles2 scan_gate: the 146 scan targets
-  // include the wrecks Wyman's Classic Car Collection waits for), so its lines get no pick
+  // 1.52.0: a collectibles category the engine holds back on this save (collectibles2 scan_gate / GATE_NEEDS)
   // 1.53.0: the unnamed keys too (the flamingos and playlists lines pick them with the flamingos), where the shells are
+  // 1.56.0 (#240): the 146 scan family waits for the story alone; only the unnamed keys still wait for the Wyman cars
   const collHeld = (file, cat) => { const cs = S.comp[file]?.collectibles?.categories || [], want = cat === 'flamingoplaylists' ? ['flamingos', 'unidentified'] : [cat];
     return cs.filter(c => want.includes(c.key)).map(c => c.blocked).find(Boolean) || ''; };
   const lineHeld = (file, key) => { const p = LINE_PICK[key]; return p?.[0] === 'coll' ? collHeld(file, p[1]) : ''; };
@@ -14427,12 +14427,13 @@
         <p class="cp3-sub">${exp ? 'Experiments are on, so this picks them too. Turn off Experimental at the top of this tab to pick only what is tested.'
           : 'Safe means tested on a PS5. Experiments stay off unless you turn on Experimental at the top of this tab.'}</p>
         ${P.data && !P.data.ok && !P.busy ? previewFailureCallout(failed, P.data.detail, d) : ''}
-        <p class="note clamp comp-notes"><span>Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money, rewards and trophies aren’t given.</span> <span>Tested on a PS5 with every pick at once: the save loads and plays, and the game’s 100% screen shows every line as written. Gym memberships and map discoveries show in the game’s stats too. The game shows the 100% figure about one point higher than the one worked out here. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium’s own pages.</span> <span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets and the unnamed collectibles (cocaine flamingos and playlists) are left out until the story is complete and all five of Wyman’s cars are collected: among them are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.</span></p>
+        <p class="note clamp comp-notes"><span>Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money, rewards and trophies aren’t given.</span> <span>Tested on a PS5 with every pick at once: the save loads and plays, and the game’s 100% screen shows every line as written. Gym memberships and map discoveries show in the game’s stats too. The game shows the 100% figure about one point higher than the one worked out here. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium’s own pages.</span> <span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles (cocaine flamingos and playlists) until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.</span></p>
       </div>`;
   }
 
-  // a line held back on this save (collectibles2 scan_gate: the 146 scan targets hold the wrecks Wyman's Classic Car
-  // Collection waits for): what is wrong, and what the save still waits for
+  // a line held back on this save (collectibles2 scan_gate / GATE_NEEDS): the 146 scan family (underwater + WAiNK)
+  // waits for the story alone; the unnamed collectibles also wait for the five Wyman cars (the shells live among
+  // them). What is wrong, and what the save still waits for.
   function heldProblem(file, key) {
     const code = lineHeld(file, key), p = LINE_PICK[key];
     if (code !== 'mission_scans') return cp3Problem(esc(ERR['save_' + code] || ERR.save_layout_changed), '');
@@ -14441,7 +14442,10 @@
     const fix = wait.includes('story') && wait.includes('wyman') ? `Finish the story and collect all five of Wyman’s cars in the game (${cars} of 5 so far), then download the save again.`
       : wait.includes('story') ? 'Finish the story in the game, then download the save again.'
       : `Collect all five of Wyman’s cars in the game (${cars} of 5 so far), then download the save again.`;
-    return cp3Problem(esc('Some of these scans are the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones. Marking them all now can leave that mission stuck.'), esc(fix));
+    const why = g.category === 'scantargets'
+      ? 'A story mission can still be waiting for one of these scans, so they are left out until the story is complete.'
+      : 'Some of these scans are the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones. Marking them all now can leave that mission stuck.';
+    return cp3Problem(esc(why), esc(fix));
   }
 
   function lineRow(s, l, a, v) {
@@ -14839,7 +14843,7 @@
         <div class="cp3-exp-head"><h3 id="cp3-exp-h">Experiments</h3>${expMark()}</div>
         <p class="cp3-risk">${sign('caution')}<span>Not fully tested on a PS5 yet. They may do nothing in the game, or need a fix later. Keep a copy of your save.</span></p>
         ${exp ? '' : `<div class="row cp3-exp-off"><span class="note">${esc(T('Turn on Experimental at the top of this tab.'))}</span>${compExpBtn()}</div>`}
-        <p class="note clamp comp-notes"><span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete and all five of Wyman’s cars are collected: some of them are the wrecks Wyman’s Classic Car Collection waits for, and marking those scanned leaves that mission stuck.</span></p>
+        <p class="note clamp comp-notes"><span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed ones until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those scanned leaves that mission stuck.</span></p>
         <div class="cp3-folds">
         ${sm ? cp3Fold('compTasks', S.keep.compTasks || d.sidemissions, 'Record optional tasks', exp ? `${nf.format(sm.count?.offered || 0)} on offer now` : 'Only with Experimental on', optionalTasks(s), !!d.sidemissions) : ''}
         ${g ? cp3Fold('compGangs', S.keep.compGangs || d.gangs?.clear_found, 'Clear gang operations already found', exp ? (gOk === 1 ? '1 can be cleared' : `${nf.format(gOk)} can be cleared`) : 'Only with Experimental on', gangClear(s), !!d.gangs?.clear_found?.length) : ''}

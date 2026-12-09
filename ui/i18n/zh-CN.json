@@ -6872,5 +6872,8 @@
 "Loading the 3D parts catalogue. Merge Cars needs it before you can pick parts.": "正在加载 3D 零件目录。Merge Cars 需要它才能让你选择零件。",
 "This car has no 3D model yet, so there are no parts to merge onto it here.": "这辆车还没有 3D 模型，所以这里没有可以装到它上面的零件。",
 "Parts and liveries you fit from another car are saved even with Experimental off. Only changes to this car’s own parts need Experimental.": "你从其他车辆装上的零件和涂装，即使实验性关闭也会保存。只有对这辆车自身零件的改动才需要实验性。",
-"Turn on Experimental at the top of the Garage tab to change this car’s own parts too. Parts from other cars are saved either way.": "在车库选项卡顶部打开实验性，也可以更改这辆车自身的零件。来自其他车辆的零件无论如何都会保存。"
+"Turn on Experimental at the top of the Garage tab to change this car’s own parts too. Parts from other cars are saved either way.": "在车库选项卡顶部打开实验性，也可以更改这辆车自身的零件。来自其他车辆的零件无论如何都会保存。",
+"A story mission can still be waiting for one of these scans, so they are left out until the story is complete.": "剧情任务可能还在等其中某个扫描，所以在剧情通关之前它们不包括在内。",
+"The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles (cocaine flamingos and playlists) until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.": "在剧情通关之前，水下和 WAiNK 扫描目标不包括在内；未命名的收集品（可卡因火烈鸟和播放列表）则要等到怀曼的五辆车也都提走为止：未命名的收集品里有怀曼的经典车收藏任务在等的车辆残骸，把它们标记为已找到会让这个任务卡住。",
+"The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed ones until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those scanned leaves that mission stuck.": "在剧情通关之前，水下和 WAiNK 扫描目标不包括在内；未命名的则要等到怀曼的五辆车也都提走为止：未命名的收集品里有怀曼的经典车收藏任务在等的车辆残骸，把它们标记为已扫描会让这个任务卡住。"
 }

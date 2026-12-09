@@ -292,6 +292,15 @@ THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Save Garage 1.50
   not pinned (4 candidates in the one save inside that step), and where the script remembers a car as complete is not
   located, so there is still no repair. 1.55.0: the 15 shell keys are pinned from the game files and always left out,
   and an experimental undo is offered (WYMAN'S SHELLS).
+  1.56.0 (GitHub #240, Paoaoaoaoao): the two conditions are split per category (GATE_NEEDS, scan_gate). Wyman's
+  Classic Car Collection is Ultimate Edition content, so a Standard Edition save can never collect the five cars and
+  was wrongly held out of WAiNK and underwater forever. But every mission scan ever identified is a Wyman shell, and
+  1.55.0 pinned all 15 shells to the unnamed keys (never the 146 family) and always leaves them out of a write. So the
+  146 family ('scantargets': underwater + WAiNK) now waits for the story alone: once no story mission is left, nothing
+  waits on those scans. The unnamed keys ('unidentified', aliases playlists and flamingoplaylists) keep both the story
+  and the five Wyman cars, because the shells live among them and nothing shows the rest of that group is free of
+  mission scans. The Wyman-cars requirement on the 146 family had been an over-broad proxy from when the shells' home
+  was unknown; naming scantargets/waink/underwater on a story-complete save is now allowed, and 'everything' sweeps it.
 
 RISK: medium for the proven writes (watch items are not added; without card_items 'give' marked cards still spawn on
 the map, and picked up then they count as duplicates: Don't Touch My Deck stayed at 0 of 3 on a PS5, #121; the card
@@ -572,18 +581,31 @@ def _line(st, key):
 
 
 GATED = ('scantargets', 'unidentified')     # the categories scan_gate holds back
+# What each gated category waits for before a sweep is allowed (GitHub #240, Paoaoaoaoao, 1.56.0). The only mission
+# scans ever identified are the 15 Wyman shells, and the game files pin every one of them to the unnamed unique keys
+# (WYMAN'S SHELLS), never to the 146 scan family; the shells are also always left out of a write. So the 146 family
+# (underwater discoveries + WAiNK locations) is held by the story alone: once no story mission is left, nothing waits
+# on those scans. Requiring the five Wyman cars there was an over-broad proxy from when the shells' home was unknown,
+# and it can never be met on a Standard Edition save (Wyman's Classic Car Collection is Ultimate Edition content), so
+# it wrongly blocked WAiNK and underwater for Standard Edition players. The unnamed keys ('unidentified') keep both
+# conditions: the shells live among them, and nothing shows the rest of that group is free of mission scans.
+GATE_NEEDS = {'scantargets': ('story',), 'unidentified': ('story', 'wyman')}
 
 
-def scan_gate(tabs, st):
-    """Whether the 146-key scan family may be swept (THE SCAN FAMILY AND THE MISSIONS): {'open', 'waitingFor' (subset
-    of ['story', 'wyman']), 'storyPercent', 'wymanCars': {car: collected}}."""
+def scan_gate(tabs, st, category='scantargets'):
+    """Whether a gated category may be swept (THE SCAN FAMILY AND THE MISSIONS): {'open', 'waitingFor' (subset of the
+    category's GATE_NEEDS, within ['story', 'wyman']), 'storyPercent', 'wymanCars': {car: collected}, 'category'}.
+    The 146 scan family ('scantargets': underwater + WAiNK) waits for the story alone; the unnamed keys
+    ('unidentified') also wait for the five Wyman cars (GitHub #240)."""
     cars = {}
     for c, k in WYMAN.items():
         ps = tabs['U']['pos'].get(k & M32)
         cars[c] = bool(ps) and _entry(tabs, 'U', ps[0])[1] in (DONE, RETURNED)
     story = st.value(TP, 'story')
-    waiting = ([] if story is not None and story >= 99.999 else ['story']) + ([] if all(cars.values()) else ['wyman'])
-    return {'open': not waiting, 'waitingFor': waiting, 'storyPercent': story, 'wymanCars': cars}
+    needs = GATE_NEEDS[category]
+    waiting = (['story'] if 'story' in needs and not (story is not None and story >= 99.999) else []) \
+        + (['wyman'] if 'wyman' in needs and not all(cars.values()) else [])
+    return {'open': not waiting, 'waitingFor': waiting, 'storyPercent': story, 'wymanCars': cars, 'category': category}
 
 
 def _stamps(tabs):
@@ -910,14 +932,16 @@ def read(b):
     cat('flamingos', 'COCAINE FLAMINGOS DESTROYED', len(FLAMINGOS), _found(tabs, U, FLAMINGOS.values()),
         {'label': 'COCAINE FLAMINGOS DESTROYED', 'of': 100, 'percentRowCandidates': _unnamed_pct(st)},
         {'names': 'pinkflamingoslocation<NNN><a-d>', 'needed': 100, 'items': _flamingo_items(tabs)})
-    gate = scan_gate(tabs, st)
-    held = {'scanGate': gate, 'blocked': None if gate['open'] else 'mission_scans'}
+    gate_scan = scan_gate(tabs, st, 'scantargets')
+    held_scan = {'scanGate': gate_scan, 'blocked': None if gate_scan['open'] else 'mission_scans'}
     cat('scantargets', 'UNDERWATER DISCOVERIES + WAiNK LOCATIONS (the 146-key family)', len(SCAN146), _found(tabs, U, SCAN146), _line(st, 'waink'),
-        dict(held, underwaterLine=_line(st, 'underwater'), needs='both lines are set to 100 when all 146 are found'))
+        dict(held_scan, underwaterLine=_line(st, 'underwater'), needs='both lines are set to 100 when all 146 are found'))
     unk_keys = [k for k in tabs[U]['pos'] if k not in _known_sets()[0]]
+    gate_unid = scan_gate(tabs, st, 'unidentified')
+    held_unid = {'scanGate': gate_unid, 'blocked': None if gate_unid['open'] else 'mission_scans'}
     cat('unidentified', 'UNIDENTIFIED COLLECTIBLES (97 unnamed unique keys, the playlist posters among them)', len(unk_keys),
         _found(tabs, U, unk_keys), {'label': 'UNIQUE PLAYLISTS COMPLETED', 'of': 2, 'percentRowCandidates': _unnamed_pct(st)},
-        dict(held, wymanShells={c: _found(tabs, U, ks)[0] for c, ks in WYMAN_SHELLS.items()},
+        dict(held_unid, wymanShells={c: _found(tabs, U, ks)[0] for c, ks in WYMAN_SHELLS.items()},
              wymanShellsLeftOut=len(WYMAN_SHELLS_ALL)))
     ex_u, ex_i = list(AHOL), list(GOLD_DOUBLOONS) + list(INF303)
     fx_u, fx_i = _found(tabs, U, ex_u), _found(tabs, I, ex_i)
@@ -926,11 +950,11 @@ def read(b):
         {'ahol': fx_u[0], 'goldDoubloons': _found(tabs, I, GOLD_DOUBLOONS)[0],
          'meteorites': _found(tabs, I, list(dict.fromkeys(METEORITES)))[0], 'aholMap': _ahol_map(s)})
     cat('underwater', 'UNDERWATER DISCOVERIES FOUND', 33, _found(tabs, U, UNDERWATER_KNOWN), _line(st, 'underwater'),
-        dict(held, identified=len(UNDERWATER_KNOWN), family146Found=_found(tabs, U, SCAN146)[0]))
-    cat('waink', 'WAiNK LOCATIONS SCANNED', 108, (0, 0, 0), _line(st, 'waink'), dict(held, identified=0, needed=100))
+        dict(held_scan, identified=len(UNDERWATER_KNOWN), family146Found=_found(tabs, U, SCAN146)[0]))
+    cat('waink', 'WAiNK LOCATIONS SCANNED', 108, (0, 0, 0), _line(st, 'waink'), dict(held_scan, identified=0, needed=100))
     cat('playlists', 'UNIQUE PLAYLISTS COMPLETED', 5, (0, 0, 0),
         {'label': 'UNIQUE PLAYLISTS COMPLETED', 'of': 2, 'percentRowCandidates': _unnamed_pct(st)},
-        dict(held, identified=0, posters={'The Sniper of La Perle': 4, 'The Vault Radio': 1}))
+        dict(held_unid, identified=0, posters={'The Sniper of La Perle': 4, 'The Vault Radio': 1}))
     dbl = [_entry(tabs, I, tabs[I]['pos'][k][0]) for k in DOUBLOONS_OCIO]
     tre = [_entry(tabs, U, tabs[U]['pos'][k][0]) for k in KENTON_TREASURES if k in tabs[U]['pos']]
     kl, sets = _line(st, 'kenton'), st.value(*KENTON_SETS)
@@ -1208,7 +1232,7 @@ def apply(b, choice=None):
     for held_cat in GATED:
         if held_cat not in cats:
             continue
-        gate = scan_gate(tabs, st)
+        gate = scan_gate(tabs, st, held_cat)
         if gate['open']:
             continue
         if any(held_cat in ALIASES.get(x, (x,)) for x in names):
