@@ -5260,3 +5260,25 @@ input.gtr-val[type="number"] { width: 92px; min-width: 0; max-width: 92px; flex:
 .gtr-empty-box { padding: 1.5rem 1rem; text-align: center; border: 1px dashed var(--sg-border-2, rgba(255,255,255,.14)); border-radius: 12px; color: var(--sg-text-2, #c4c1d8); }
 /* ==== end gtr ==== */
 
+
+/* 1.57.0 PLATES: the plate design slot as pictures (gePlateGrid), and the bulk plate tool (gaBulkPlates) */
+.ge-plates { grid-column: 1 / -1; display: grid; gap: .4rem; margin-top: .4rem; }
+.ge-pl-bar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.ge-pl-bar .ge-pl-q { flex: 1 1 12rem; }
+.ge-pl-h { margin: .3rem 0 0; font-size: var(--sg-text-label); font-weight: 600; color: var(--sg-text-2); }
+.ge-pl-h .ge-pl-c { color: var(--sg-text-3); font-weight: 400; }
+.ge-pl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .35rem; }
+.ge-pl-list, .ga-bulk .ge-pl-grid { max-height: 24rem; overflow: auto; }
+.ge-pl { position: relative; display: grid; gap: 2px; justify-items: center; padding: 4px; border: 1px solid var(--sg-line-1); background: rgb(255 255 255 / .03); color: inherit; cursor: pointer; text-align: center; }
+.ge-pl img { display: block; width: 96px; height: 48px; object-fit: cover; }
+.ge-pl-n { font-size: .72rem; line-height: 1.2; color: var(--sg-text-2); overflow-wrap: anywhere; }
+.ge-pl-new { font-size: .62rem; line-height: 1.2; color: var(--sg-sign-yellow); }
+.ge-pl:hover:not(:disabled), .ge-pl:focus-visible { background: rgb(255 255 255 / .09); }
+.ge-pl.is-on { outline: 2px solid var(--sg-text-1); outline-offset: -2px; background: rgb(255 255 255 / .12); }
+.ge-pl:disabled { cursor: default; opacity: .6; }
+.st-opt-pl { width: 48px; height: 24px; object-fit: cover; flex: none; }
+.ga-bulk { display: grid; gap: .6rem; }
+.ga-bulk-cars { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .25rem .8rem; max-height: 20rem; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.ga-bulk-cars label { display: flex; gap: .4rem; align-items: center; font-size: var(--sg-text-label); }
+.ga-bulk-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ga-bulk-skip { margin: 0; padding-left: 1.1rem; font-size: var(--sg-text-label); color: var(--sg-text-3); }

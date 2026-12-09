@@ -85,6 +85,13 @@ game-written saves on 7 Dec 2026, dev_scratch/findings/vehicles-weapons.md items
     every road model with slots (not aircraft, boats, trains, trailers or bicycles).
   NAMES: the game's own name of each option (its English text in the item database: relations 50b297c8, kind
     1e32a1bb, from the text tables of --text), for the page; display only.
+1.57.0 PLATES (EXPERIMENTAL as every MODS slot): the plate design slot offers every plate design the game has
+(engine/garageplatedesigns.py, tools/gen_garageplates.py: 94 designs, each a car word and a bike word), not only the 38
+the shop sells: a model gets the words of its own plate kind (the kind its configurations' plate words are; every
+plate word the owner's saves hold is a car word on a car and a bike word on a bike), plus its configurations' own plate
+words. Every design word is in LOOSE, so a record holding one is read whatever it is. A design the shop sells is written
+with its shop item, as before; one it doesn't (dealer, government, military, other states) has no item in the
+catalogue and is written as its word alone, the way the game's own configurations hold their plate (garage.py MODS).
 """
 import json
 import re
@@ -95,6 +102,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 import garage  # noqa: E402
+import garageplatedesigns as gpd  # noqa: E402
 import money  # noqa: E402
 
 J = money.joaat
@@ -378,6 +386,7 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
             for s2 in loose:
                 if s2 != s and w in loose[s2]:
                     raise SystemExit('word %08x is loose in %s and %s' % (w, s, s2))
+    loose['plate_front_rear'] |= set(gpd.WORD)           # 1.57.0 PLATES: every design's words, so a record's is read
     loose_all = {w: s for s, ws in loose.items() for w in ws}
     for m in models:
         name, v = m['name'], V[m['name']]
@@ -403,6 +412,17 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
             mine = {w for w in own_words if w in cat_words[c]}
             if opts.get(s) or mine or name in SEEN.get(s, ()):
                 opts[s] |= shop_words[s] | mine
+        # 1.57.0 PLATES: every plate design the game has (garageplatedesigns), in the model's own plate kind (a car's
+        # plate words for a car, a bike's for a bike), and the model's own configurations' plate words whatever they are
+        if opts.get('plate_front_rear'):
+            cfg_words = {w for c in configs for w in c}
+            kind = gpd.kind_of(cfg_words) or gpd.kind_of(opts['plate_front_rear'] & own_words)
+            if kind:
+                opts['plate_front_rear'] = {w for w in opts['plate_front_rear'] if gpd.WORD.get(w, (0, kind))[1] == kind
+                                            or w in cfg_words} | set(gpd.words(kind))
+                stats['plates_' + kind] += 1
+            else:
+                stats['plates_no_kind'] += 1
         # 1.55.0 rims: the shop's shared rims of the model's wheel family (a model whose rims only its configurations name,
         # as the bikes', gets the slot with them)
         own_rims = {w for w in own_words if w in cat_words[RIM_CAT]}
@@ -479,7 +499,8 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
     for w in offered:
         if w in rim_group:
             groups[rim_group[w]].add(w)
-    lists = {s: shop_words[s] for s in SHOP}
+    lists = {s: shop_words[s] for s in SHOP if s != 'plate_front_rear'}
+    lists.update({'plate_front_rear:' + k: set(gpd.words(k)) for k in ('car', 'bike')})   # 1.57.0 PLATES
     lists.update({'rims:' + f: ws for f, ws in shared_rims.items()})
     lists.update({'engine:' + f: set(ws) for f, ws in families.items()})
     return out, items, {s: sorted(ws) for s, ws in loose.items()}, stats, \

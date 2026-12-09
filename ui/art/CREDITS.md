@@ -12,6 +12,12 @@ request #92. Each is cropped and resized to 720 x 405 and, since 1.51.0, re-enco
 catalogue's model and preset hashes. The Firebug Dominator has no photo yet, and the Valiant Tempesta's is not used
 (it is in the Police & emergency section).
 
+## Licence plate designs
+
+The 94 pictures in `plates/` are the game's own licence plate designs (since 1.57.0), as SixNG (GPL-3.0) composes them
+from the plate textures of the owner's copy of the game (`sixng plates --all`), shrunk to 192 x 96 and encoded as WebP
+by `tools/gen_garageplates.py`. The file name is the game's plate definition hash. GTA VI (c) Rockstar Games.
+
 ## GTA VI artwork
 
 From Rockstar Games' GTA VI website, resized and re-encoded as WebP. GTA VI artwork (c) Rockstar Games.
