@@ -69,6 +69,9 @@ const GE = {viewer: null, key: '', busy: false, msg: '', err: false, solo: false
 const gaPicImg = () => '<img>', gaPickModel = m => m, m3dQualitySel = () => '<select></select>';
 const GE_TINTS = ['Stock'];
 const geSlotLabel = sl => sl.label;
+const geName = () => null, GE_SLOT = {};
+const joaat = t => { let h = 0; for (const ch of String(t).toLowerCase()) { h = (h + ch.charCodeAt(0)) >>> 0; h = (h + (h << 10)) >>> 0; h = (h ^ (h >>> 6)) >>> 0; }
+  h = (h + (h << 3)) >>> 0; h = (h ^ (h >>> 11)) >>> 0; h = (h + (h << 15)) >>> 0; return h.toString(16).padStart(8, '0'); };
 const gaPlateCtl = () => '';
 const G3D_MOD_SYNC = null;
 const pmGarage = () => ({aabbccdd: {name: 'Banshee'}, '11223344': {name: 'Tank'}});
