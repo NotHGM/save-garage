@@ -203,7 +203,17 @@ class Standout(unittest.TestCase):
         self.assertLessEqual(files, names)                            # no capture without a recipe
         self.assertEqual(len(files), 53)                              # the Firebug Dominator has none yet
         rows = {(r['model'], r['preset']): r['image'] for r in self.garage['standouts']}
-        self.assertEqual(sum(1 for x in rows.values() if x), 53)
+        # 53 captures on disk, less the two wrong-facing ones that are not offered (GitHub #228)
+        self.assertEqual(sum(1 for x in rows.values() if x), 53 - len(standout.WRONG_FACING_CAPTURES))
+
+    def test_wrong_facing_captures_fall_back_to_the_render(self):
+        # The two captures shot from the car's right (GitHub #228): their files are on disk, but picture() returns None
+        # so the Garage shows the correctly oriented carpics render instead of the mirrored photo.
+        art = ROOT / 'ui' / 'art' / 'standouts'
+        for model, preset in standout.WRONG_FACING_CAPTURES:
+            self.assertIn((model, preset), standout.RECIPES)
+            self.assertTrue((art / ('%08x-%08x.webp' % (model, preset))).is_file())
+            self.assertIsNone(standout.picture(model, preset))
 
 
     def test_page_text_in_every_language(self):
