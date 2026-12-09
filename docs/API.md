@@ -77,7 +77,8 @@ The whole app state, polled about once a second by the UI.
   "backupService": {"available": true, "on": true},
   "ownPs5": {"on": true, "host": "192.168.1.50", "keyPort": 9022, "jobPort": 9023, "use": "first", "crypto": true,
              "alone": true, "last": {"ok": true, "jobs": true, "keys": true, "jobsWhy": null, "keysWhy": null, "ago": 12} | null},
-  "pool": {"available": true, "keys": false, "crypt": false}
+  "pool": {"available": true, "keys": false, "crypt": false},
+  "queueWait": {"on": true, "minutes": 30, "default": 30}
 }
 ```
 
@@ -946,6 +947,7 @@ World tab sets the levels in it).
 | `/api/console/last` | none | Selects the PS5 used last (`last_console.json`) when it answers, as `/api/console` does: `{"found": true, "state": …}`, else `{"found": false}` |
 | `/api/pair` | none | Starts pairing (once per console and firmware) |
 | `/api/pair/settings` | `{"remember": true \| false}` | Saves `rememberPairing` in `config.json` (default `true`; `false` stores pairings in a private temp folder deleted on exit) and returns the updated state |
+| `/api/queue/settings` | `{"minutes": 0 \| 1-1440 \| null}` | Waiting in GarlicSaves' queue (GitHub #253, see "Waiting in GarlicSaves' queue"): the most minutes to wait (`30`, the default, is kept by leaving `"queueWait"` out of `config.json`), `0` for off (the waits before 1.57.0), `null` for no limit; returns `queueWait` |
 | `/api/backup/settings` | `{"on": true \| false}` | Lets Save Garage's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |
 | `/api/pool/settings` | `{"keys"?: bool, "crypt"?: bool}` | The two volunteer-pool consents, both off by default and separate from the backup switch (see `pool` above): `keys` routes transfer keys through a community console (no save sent), `crypt` routes the save crypto through one (the save and its PSN account ID). Saved under `"pool"` in `config.json` (only the `true` ones are kept); returns `pool` |
 | `/api/pair/forget` | none | Removes the saved pairing for the selected console and firmware and returns the updated state |
@@ -1108,6 +1110,48 @@ asked for up to 4 times in a row, 3, 6 and 9 s apart, before it ends; so does a 
 save job has a 20-minute polling budget. A timeout that reaches the application is reported as `garlic_unavailable`.
 The other codes are `not_paired`, `not_signed_in`, `garlic_unreachable`, `console_rejected`, `download_failed`, `no_gta_save` and
 `no_story_slot`.
+
+### Waiting in GarlicSaves' queue
+
+GitHub #253 (1.57.0). When GarlicSaves is overloaded, Save Garage holds its place in GarlicSaves' queue instead of failing
+after a few seconds. `state.queueWait` is `{"on", "minutes", "default"}`: `minutes` is the most it waits (`config.json`
+`"queueWait"`, 30 unless set; `null` no limit; `0` off, which is exactly the behaviour before 1.57.0), set with
+`/api/queue/settings` and on the Sign in step's Advanced options. While it is on (`garlic.Garlic.queue_wait`):
+
+* A request keeps its place: the same GarlicSaves job is checked until it is done, never sent again. GarlicSaves' job
+  API (`GET /api/v1/jobs/<id>`) answers `status` `queued`, `running`, `done` or `failed`, with no queue position or ETA as
+  of 1.57.0; when a later one gives them (`queue_position`/`position`, `eta_seconds`/`eta`), the page shows them.
+* A decrypt, encrypt or re-sign job waits up to the limit (`garlic_queue_cap` once it runs out, instead of the 20-minute
+  `garlic_unavailable`), checked every 1.5 s, then 3 s, then 5 s as before. A 429 to a status check is waited out (its
+  `Retry-After`, 60 s when it gives none) and the same job checked again; a 503 to a status check is GarlicSaves busy, not
+  down (checked again 5, 10, 20, then every 30 s). A 429 to sending the save makes no job: its `Retry-After` is waited
+  out and the save sent once more, unless the limit lasts past the queue-wait limit (then `garlic_rate_limited` at once,
+  with `until`). With the backup service or the pool on, the race above is unchanged: the backup still starts after 15 s
+  queued, at the first 5xx, and now also when GarlicSaves asks to slow down.
+* A set of transfer keys (`ppr_derive`) waits for as long as its asker does, on the one job it has (no second job while
+  it is queued, as before); a queued one is checked every second for 30 s, then as a save job is. A 429 to a check is
+  waited out; a 429 to the request itself is waited out and the request made once more; while a rate limit is on, the
+  key relay holds a new request unsent (as during its own pause) until it is over. With a key fallback (the user's PS5,
+  the pool, the backup key service) the fallback still starts after 4 s beside it, and the first keys are used; only
+  GarlicSaves' own 12 s limit there is gone.
+* A download's and a pairing's transfer code waits up to 120 s for each set of keys (`DT_ORACLE_WAIT`, 30 s before), and
+  a download stops waiting at once when the PS5 closes its connection meanwhile (`KeysAbandoned`). The send-back's
+  transfer code, which the PS5 drives with its own retries, waits 30 s as before.
+* A download whose try ends before the power prompt with `key_timeout` or `key_rate_limited` tries again by itself (stage
+  `key_queue_wait`), 5, 15, 30, then every 60 s, or once GarlicSaves' rate limit is over, until the limit, counted from
+  the first try that met the queue; then `key_queue_cap`. Each try is one new key job (a new handshake has new values).
+* A pairing whose PS5 gives up while its keys are slow keeps listening (stage `pair_key_retry`, `dt_pair.py` `keyRetry`):
+  the player selects Save Garage Pairing on the PS5 again.
+* Refusals (400, 401/403), no answer at all (a status check with no answer 4 times in a row, a key request's checks
+  for 45 s), an invalid save and every PS5-side error still end the job at once, as before.
+
+`state.job.queue` (`null` otherwise) is the page's "Waiting in the GarlicSaves queue" for a pairing, download or send-back:
+`{"waited", "status", "position", "eta", "retryIn", "tries", "limit"}`. `waited`: seconds since the job first waited
+there (a key request waiting 5 s or more, or a download between tries); `status`: `queued`, `running`, `limited`
+(GarlicSaves' rate limit), `held` (the relay's own pause) or `retry` (between tries); `retryIn`: seconds to the next try;
+`limit`: the setting in minutes (`null`: no limit). `/api/cancel` stops it at once: the wait between tries, the transfer
+code, and a save job's checks (`garlic.Cancelled`). A save job's own wait shows in `job.crypto` as before, with status
+`limited` while a rate limit is waited out.
 
 `backup_clock` (1.55.0): one of Save Garage's relays, the backup key service or the backup service for the save crypto,
 refused a request of the job with an HTTP 401, which means the request's time was more than 90 s from the relay's clock:
