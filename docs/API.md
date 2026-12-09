@@ -681,7 +681,7 @@ the Money tab keeps in step (`protected`, their base indexes, found by name as t
 Everything the Completion tab shows, one key per part: `stunts`, `compendium`, `discovery`, `challenges`, `gyms`,
 `activities`, `checklist` (the game's 100% checklist: `lines` with `key`, `label`, `section`, `value`, `of`, `percent`,
 `weight`, `grade`, `module`, `done`, plus `overall`), `tasks`, `gangs`, `robberies`, `fencing`, `activities2`, `hoops`,
-`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep` and, on a PS5 save,
+`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros` and, on a PS5 save,
 `sidemissions`. A part a save can't show yet (an early save lacks some records) is `null`, and
 `errors` says why, so the other parts still work.
 
@@ -893,7 +893,10 @@ and `errors` says why:
   region offered to leave for the game: of those that can be left, the one keeping the fewest cells covered) and
   `problem` (a refusal code).
 - `radio` (experimental, engine/radio.py): `stations` (each `id`, `name` or null, `rows`, `locked`, `talk`: VCRR's talk
-  episodes), `rows`, `lockedMusic`, `lockedTalk` and `problem` (a refusal code).
+  episodes), `rows`, `lockedMusic`, `lockedTalk`, `vault` (1.57.0, The Vault Radio: `id`, `name`, `unlocked`,
+  `canUnlock`, `problem`) and `problem` (a refusal code).
+- `news` (experimental, 1.57.0, engine/newsapp.py): `articles` (the articles the story has published in this save),
+  `unread`, `canMarkRead` and `problem`.
 - `contacts` (experimental, engine/phonecontacts.py): `contacts` (rows in the phone's contact list), `onPhones`,
   `restore` (contacts the story took off the phones: `id`, `name`, `phones`), `add` (contacts this save has no row for)
   and `problem`.
@@ -1264,7 +1267,8 @@ counts and reasons only: never the worker key, key material, the client or serve
   "levels": {"lucia": {"muscle": 4, "cardio": 3, "focus": 3}, "jason": {"cardio": 1}},   // counted from 0
   "growth": {"lucia": {"specialabilitymax": 100}, "jason": {"healthmax": 100, "staminamax": 100,
              "meleestaminamax": 100, "specialabilitymax": 100}},
-  "radio": {"unlock": "music"},             // or "all": VCRR's talk episodes too (experimental)
+  "radio": {"unlock": "music", "vault": true},   // or "all": VCRR's talk episodes too; vault: The Vault Radio (experimental)
+  "news": {"read": "all"},                  // every news article the save has marked read (experimental, 1.57.0)
   "contacts": {"restore": ["d3d89735"], "add": ["0f450ed3"]}   // ids from GET /api/world's contacts (experimental)
 }
 ```
@@ -1272,7 +1276,11 @@ counts and reasons only: never the worker key, key material, the client or serve
 Every key may be left out, and every edit is checked against the save before anything is written:
 
 - `radio` turns the locked rows of ScriptRadioFlow's track list to true where they stand (`music`: every station but
-  VCRR; `all`: VCRR's talk episodes too), and nothing else.
+  VCRR; `all`: VCRR's talk episodes too), and nothing else. `vault` (1.57.0) turns the station list's empty row
+  `[{"$0x3a1b32bb":{"$data":"0x00000000"}}]` into The Vault Radio's `[{"$0x3a1b32bb":{"$data":"0x914c61b6"}}]`, the two
+  shapes game-written saves have; any other shape is refused with `layout_changed`.
+- `news` (1.57.0) sets every postFlags 0 in ScriptNewsApp's NewsArticleSaveData to 1 in place, the one-way change the
+  game makes when an article is opened. No article is added, removed or moved.
 - `contacts` gives a contact the story took off the phones the phones game-written saves show it on (`restore`), or
   appends a contact row the save lacks with those phones and, when game-written saves give it one, its sorted row in
   section e576e2f2 (`add`). Refused: `unknown_contact`, `contact_not_offered` (detail: the id).
@@ -1594,6 +1602,18 @@ writes it, one `{heists_bank, fa0ce8b8}` record right after `{heists_bank, d27a0
 active one, before its finale, with The Missing Link recorded: otherwise `intel_not_now` (detail: `heist_done`,
 `not_active`, `no_missing_link`, `out_of_step`). A save that has it already is left as it is. Both keys can be sent
 together. Experimental, not tested on a PS5.
+
+### Mod shop intros (Completion tab, experimental, 1.57.0)
+
+```jsonc
+"completion": {"shopIntros": {"experimental": true, "mark": "all"}}
+```
+
+`shopIntros` in GET /api/completion reads ScriptShops' ShopIntroTutorialSaveData: `shops` (each of the 13 mod shops
+with `id`, `name` and `seen`), `seen`, `missing` and `problem`. The edit adds a `{ShopId, TutorialSeenCount 1}` row, as
+the game writes one, for each shop the list lacks, after the rows already there or in place of the game's empty row.
+No row is removed or changed. Without `"experimental": true` it is refused with `experimental_off`; a list in a shape
+the game doesn't write with `layout_changed`. Experimental, not tested on a PS5.
 
 ### Robberies (Completion tab)
 
