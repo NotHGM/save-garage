@@ -92,7 +92,8 @@ class Engine(unittest.TestCase):
         self.assertEqual({k['id'] for k in slot_of(out, 'lucia', SPARE)['kits']}, set(kits))
 
     def test_two_pieces_at_one_slot_stay_refused(self):
-        for name, kits in {'fishnets with a thong': (FISHNETS, THONG), 'skirt with shorts': (SKIRT, SHORTS)}.items():
+        # 1.57.0: fishnets with a thong are two layers (TIGHTS UNDER UNDERWEAR, test_outfit_tights.py); leggings aren't
+        for name, kits in {'fishnets with leggings': (FISHNETS, '063f7dd9'), 'skirt with shorts': (SKIRT, SHORTS)}.items():
             with self.subTest(name):
                 self.assertEqual(code(lambda: X.apply(self.b, self.edit(kits))), 'slot_clash')
 

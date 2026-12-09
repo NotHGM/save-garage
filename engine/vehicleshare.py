@@ -698,16 +698,18 @@ _BODY_OWNERS = None
 
 
 def _body_owners():
-    """{word: {model}} of the parts of every model's own body slots (garagemods.MODS, not SHARED_SLOTS)."""
+    """{word: {model}} of the parts of every model's own body slots (garagemods.MODS, not SHARED_SLOTS). Not the
+    upgrades' words (garage.UPGRADES: the same on every vehicle class), though 1.57.0's induction slot offers the turbo."""
     global _BODY_OWNERS
     if _BODY_OWNERS is None:
-        own = {}
+        own, every = {}, {u['word'] for u in g.UPGRADES.values()}
         for mh, slots in gm.MODS.items():
             for slot, (opts, stock, _) in slots.items():
                 if slot in SHARED_SLOTS:
                     continue
                 for w in gm.words(opts) + gm.words(stock):
-                    own.setdefault(w, set()).add(mh)
+                    if w not in every:
+                        own.setdefault(w, set()).add(mh)
         _BODY_OWNERS = own
     return _BODY_OWNERS
 

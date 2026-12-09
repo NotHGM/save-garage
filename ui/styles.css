@@ -3752,6 +3752,8 @@ details.note-fold > summary:focus-visible { outline: 2px solid var(--sg-focus); 
 .pb-card .pb-title { margin: 0; font: var(--sg-text-weight-strong) 1.1875rem/1.35 var(--sg-font-text); letter-spacing: 0; color: var(--sg-text-1); text-wrap: pretty; }
 .pb-label { display: block; margin-bottom: .2rem; color: var(--pb-ink); font: var(--sg-text-weight-strong) var(--sg-text-small)/1.4 var(--sg-font-text); }
 .pb-why p { margin: 0; max-width: var(--sg-measure); color: var(--sg-text-2); }
+.pb-why p.pb-where { margin-top: var(--sg-space-2); }
+.pb-where code { padding: .1rem .35rem; border-radius: var(--sg-radius-sm); background: var(--sg-surface-sunken); color: var(--sg-text-1); font: 500 var(--sg-text-small)/1.4 var(--sg-font-mono); overflow-wrap: anywhere; user-select: all; }
 .pb-why, .pb-fix { padding-inline-start: calc(1.75rem + var(--sg-space-3)); }
 .pb-steps { counter-reset: pb; list-style: none; margin: .35rem 0 0; padding: 0; display: grid; gap: var(--sg-space-3); max-width: var(--sg-measure); }
 .pb-steps li { counter-increment: pb; display: grid; grid-template-columns: 1.75rem 1fr; gap: .15rem var(--sg-space-3); align-items: start; }

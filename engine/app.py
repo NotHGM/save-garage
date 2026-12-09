@@ -1,7 +1,7 @@
 # Save Garage - Copyright (C) 2026 CoreyLyu76 (gta6-save-editor) and NotHGM - GNU GPL v3; NotHGM's parts also carry
 # the additional terms in NOTICE. See LICENSE.
 """Save Garage local service. The web UI only talks to the /api endpoints here; see docs/API.md."""
-import atexit, json, os, sys, subprocess, threading, time, shutil, struct, zipfile, sqlite3, mimetypes, re, traceback, ipaddress, math, secrets, hashlib, queue, filecmp, tempfile
+import atexit, errno, json, os, sys, subprocess, threading, time, shutil, struct, zipfile, sqlite3, mimetypes, re, traceback, ipaddress, math, secrets, hashlib, queue, filecmp, tempfile
 from contextlib import closing
 from functools import lru_cache
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -71,9 +71,10 @@ GTA_TITLES = list(gtatitles.KNOWN)      # GTA VI title IDs (regions); PPSA29660:
 # the World tab's edits: world.py (time, health, armour), player.py (each character and the relationship), levels.py
 # (strength, cardio and focus), growth.py (the four capacity bars), fog.py (the map), and teleport.py (where the player
 # loads in, the Teleport tab) while savedit.TELEPORT is on (held back from 1.49.0, on in 1.50.0); 1.55.0: radio.py (story-gated
-# radio tracks turned on) and phonecontacts.py (phone contacts put back or added), both experimental
+# radio tracks turned on) and phonecontacts.py (phone contacts put back or added), both experimental; 1.57.0: newsapp.py
+# (news articles marked read), experimental
 WORLD_KEYS = ('time', 'health', 'armour', 'lucia', 'jason', 'relationship', 'relationshipForce', 'levels', 'growth',
-              'fog', 'radio', 'contacts') + (('teleport',) if savedit.TELEPORT else ())
+              'fog', 'radio', 'contacts', 'news') + (('teleport',) if savedit.TELEPORT else ())
 NOWIN = 0x08000000 if os.name == 'nt' else 0
 PY = sys.executable
 LAST_SEEN = {'t': time.time()}
@@ -1012,8 +1013,154 @@ class Fail(Exception):
     """part and field: for save_bad_request, the part of the edit that was refused and what in it (savedit.named), which
     the page's message names. slot: the save a refusal is about (save_autosave_too_big: always the Autosave), in the job's
     error, so the page can say which save it was when another one is open (1.51.0: "I'm not editing my autosave")."""
-    def __init__(self, code, detail='', part=None, field=None, slot=None):
+    def __init__(self, code, detail='', part=None, field=None, slot=None, info=None):
         super().__init__(code); self.code, self.detail, self.part, self.field, self.slot = code, detail, part, field, slot
+        self.info = info or {}                  # more for the page, in the job's error as it is (disk_full: 'free', 'need')
+
+
+# ---------------- a full drive, or a data folder this computer won't let Save Garage write in (1.57.0) ----------------
+# jriftq (Discord, 1.56.0, Windows): opening the editor ended with "Problem: internal ... OSError(28, 'No space left on
+# device')" and a traceback: the drive was full. Any OSError a job, a background decrypt or a request ends with goes
+# through os_fail first: a full drive (ENOSPC, EDQUOT; Windows ERROR_DISK_FULL 112, ERROR_HANDLE_DISK_FULL 39) is
+# disk_full, with how much is free on the data folder's drive; a write in the data folder refused (EACCES, EPERM: an
+# antivirus, Windows' Controlled Folder Access, a file another program holds) is data_folder_denied. A refusal outside
+# the data folder, or with no file at all (a port on Linux: the page's own permission card), stays as it was. Before a
+# download or a decrypt of one, need_room refuses at once with disk_full when the drive has less than DISK_MIN_FREE left,
+# and before an edited or recovered save is written with less than EDIT_MIN_FREE, rather than failing half way.
+DISK_FULL_ERRNO = {errno.ENOSPC} | ({errno.EDQUOT} if hasattr(errno, 'EDQUOT') else set())
+DISK_FULL_WINERROR = {112, 39}                  # ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL
+DENIED_ERRNO = {errno.EACCES, errno.EPERM}
+DISK_MIN_FREE = 500 * 1024 * 1024               # a download, its backup (orig/) and the decrypted copies, with room to spare
+EDIT_MIN_FREE = 100 * 1024 * 1024               # an edited or recovered save's folder (at most a few tens of MB)
+
+
+def disk_free(path=None):
+    """The bytes free on the drive that holds path (the data folder by default; its nearest folder that exists), or None
+    when that can't be read."""
+    p = Path(path or DATA)
+    try:
+        while not p.exists() and p.parent != p:
+            p = p.parent
+        return shutil.disk_usage(str(p)).free
+    except (OSError, ValueError):
+        return None
+
+
+def _in_data(name):
+    """Whether a file name an OSError gives is in the data folder."""
+    if not name:
+        return False
+    try:
+        path, data = Path(os.path.abspath(os.fsdecode(name))), Path(os.path.abspath(str(DATA)))
+    except (TypeError, ValueError):
+        return False
+    return path == data or data in path.parents
+
+
+def os_error_kind(e):
+    """'disk_full', 'data_folder_denied' or None for an exception, or the OSError it was raised from or during."""
+    seen = set()
+    while e is not None and id(e) not in seen:
+        seen.add(id(e))
+        if isinstance(e, OSError):
+            if e.errno in DISK_FULL_ERRNO or getattr(e, 'winerror', None) in DISK_FULL_WINERROR:
+                return 'disk_full'
+            if e.errno in DENIED_ERRNO and (_in_data(e.filename) or _in_data(getattr(e, 'filename2', None))):
+                return 'data_folder_denied'
+        e = e.__cause__ or e.__context__
+    return None
+
+
+def disk_full_fail(what='', free=None, need=DISK_MIN_FREE):
+    """Fail('disk_full'): the detail says what was being written and how much is free, info gives the page the free
+    bytes ('free', None when unknown) and what Save Garage asks for ('need')."""
+    free = disk_free() if free is None else free
+    said = '%s; ' % what if what else ''
+    room = 'free on the data folder\'s drive: %s' % ('unknown' if free is None else '%d MB' % (free // (1024 * 1024)))
+    return Fail('disk_full', '%s%s (%s)' % (said, room, DATA), info={'free': free, 'need': need})
+
+
+def os_fail(e):
+    """The Fail an exception is (os_error_kind), or None when it isn't one of these."""
+    kind = os_error_kind(e)
+    if kind == 'disk_full':
+        return disk_full_fail(repr(e))
+    if kind == 'data_folder_denied':
+        return Fail('data_folder_denied', '%r (%s)' % (e, DATA))
+    return None
+
+
+def need_room(what, need=DISK_MIN_FREE):
+    """Refuse with disk_full, before anything is written, when the data folder's drive has less than need free. A drive
+    whose free space can't be read goes on (a failed write still ends as disk_full)."""
+    free = disk_free()
+    if free is not None and free < need:
+        log('Only %d MB free on the data folder\'s drive, %d MB needed: %s not started' % (free // 2 ** 20, need // 2 ** 20, what))
+        raise disk_full_fail('not enough room for ' + what, free, need)
+
+
+def write_whole(path, data):
+    """Write a file so it is either whole or not there: a temporary file next to it, then renamed over it. A write that
+    fails (a full drive) leaves the earlier file, or none, never half of one."""
+    path = Path(path)
+    tmp = path.with_name('.%s.%s.part' % (path.name, secrets.token_hex(4)))
+    try:
+        with open(tmp, 'wb') as f:
+            f.write(data if isinstance(data, bytes) else data.encode('utf-8'))
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
+def replace_folder(src, dest, fill=None):
+    """dest made a copy of the folder src, then changed by fill(copy) when given (its answer is returned), whole or not
+    at all: built next to it (.<name>.part), then put in dest's place. A failure on the way (a full drive) leaves the
+    earlier dest as it was and no half-made copy."""
+    dest = Path(dest)
+    work, old = dest.with_name('.%s.part' % dest.name), dest.with_name('.%s.old' % dest.name)
+    if old.exists() and not dest.exists():      # a run stopped between its two renames (a power cut): the earlier dest
+        old.rename(dest)
+    for left in (work, old):                    # left over from a run that stopped
+        if left.exists():
+            shutil.rmtree(left)
+    try:
+        shutil.copytree(src, work)
+        out = fill(work) if fill else None
+    except BaseException:
+        shutil.rmtree(work, ignore_errors=True)
+        raise
+    had = dest.exists()
+    if had:
+        dest.rename(old)
+    try:
+        work.rename(dest)
+    except BaseException:
+        if had:
+            old.rename(dest)
+        shutil.rmtree(work, ignore_errors=True)
+        raise
+    if had:
+        shutil.rmtree(old, ignore_errors=True)
+    return out
+
+
+def copy_whole(src, dst):
+    """shutil.copyfile, whole or not at all (write_whole's way)."""
+    dst = Path(dst)
+    tmp = dst.with_name('.%s.%s.part' % (dst.name, secrets.token_hex(4)))
+    try:
+        shutil.copyfile(src, tmp)
+        os.replace(tmp, dst)
+    except BaseException:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 # A decrypt or encrypt job GarlicSaves turned down (garlic.GarlicRefused) ends with these codes; an invalid request is 'internal'.
@@ -1037,7 +1184,7 @@ def job_failed_code(error):
 # A job's endings that stay as they are when a relay refused a request of the job for this computer's clock (start_job's
 # clock_first): a Cancel, and the player's own steps or the save, which no service caused.
 CLOCK_KEEPS = ('cancelled', 'backup_clock', 'busy', 'not_signed_in', 'not_paired', 'no_console', 'no_session', 'no_change',
-               'nothing_to_upload', 'no_gta_save', 'no_story_slot', 'no_pending_download')
+               'nothing_to_upload', 'no_gta_save', 'no_story_slot', 'no_pending_download', 'disk_full', 'data_folder_denied')
 
 
 def start_job(kind, fn):
@@ -1063,10 +1210,12 @@ def start_job(kind, fn):
         log('Ended with %s %s; a refusal for this computer\'s clock came first' % (code, detail))
         return 'backup_clock', '%s; then %s' % (clock, code)
 
-    def failed(code, detail, part=None, field=None, slot=None):
+    def failed(code, detail, part=None, field=None, slot=None, info=None):
         code, detail = clock_first(code, detail)
         log('FAIL %s %s' % (code, detail))
         error = {'code': code, 'detail': scrub(detail)[:300]}
+        if code == 'disk_full' and info:        # the bytes free on the data folder's drive, and what Save Garage asks for
+            error.update({k: info[k] for k in ('free', 'need') if k in info})
         if slot:                                # the save the refusal is about (Fail.slot)
             error['slot'] = str(slot)[:80]
         if part:                                # the part of the edit a save_bad_request was about, and what in it (savedit.named)
@@ -1094,7 +1243,7 @@ def start_job(kind, fn):
             with LOCK:
                 JOB.update(status='done', needPower=False, accounts=None)
         except Fail as e:
-            failed(e.code, e.detail, e.part, e.field, e.slot)
+            failed(e.code, e.detail, e.part, e.field, e.slot, e.info)
         except garlic.NotSignedIn:              # a backstop: no job that needs the key starts without one, and Sign out waits
             failed('not_signed_in', '')
         except garlic.Cancelled:                # Cancel while a GarlicSaves save job was waited for
@@ -1114,7 +1263,12 @@ def start_job(kind, fn):
             else:
                 failed(code, str(e))
         except Exception as e:
-            internal(e)
+            coded = os_fail(e)                  # a full drive, a data folder Windows won't let it write in: said plainly
+            if coded is None:
+                internal(e)
+            else:
+                log_traceback(e)
+                failed(coded.code, coded.detail, info=coded.info)
         finally:
             kill_proc()
     threading.Thread(target=run, daemon=True).start()
@@ -2169,7 +2323,7 @@ def is_ps5_session():
 def completion_readers(b, parts=None):
     """(key, reader) for every part of the Completion tab. The checklist comes last: run in order with parts = the dict
     the results go into, it checks each line against the other parts' items (itemsAgree) without reading them again."""
-    import compendium, discovery, challenges, gyms, activities, checklist, tasks, gangs, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, sidemissions, hideoutwatches, heistprep
+    import compendium, discovery, challenges, gyms, activities, checklist, tasks, gangs, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, sidemissions, hideoutwatches, heistprep, shopintros
     import collectibles2 as collectibles
     readers = [('stunts', lambda: savedit.stunts(savedit.section(b, money.SEC_STAT))), ('compendium', lambda: compendium.read(b)),
                ('discovery', lambda: discovery.read(b)), ('challenges', lambda: challenges.read(b)), ('gyms', lambda: gyms.read(b)),
@@ -2178,7 +2332,7 @@ def completion_readers(b, parts=None):
                ('activities2', lambda: activities2.read(b)), ('hoops', lambda: hoops.read(b)), ('vehicles', lambda: vehicles_compendium.read(b)),
                ('collectibles', lambda: collectibles.read(b)), ('missedEvents', lambda: socialposts.read(b)), ('storyFixes', lambda: storyfixes.read(b)),
                ('hideoutWatches', lambda: hideoutwatches.read(b)), ('heistPrep', lambda: heistprep.read(b)),
-               ('cheats', lambda: challenges.read_cheats(b))]
+               ('shopIntros', lambda: shopintros.read(b)), ('cheats', lambda: challenges.read_cheats(b))]
     if is_ps5_session():
         readers.append(('sidemissions', lambda: sidemissions.read(b)))
     readers.append(('checklist', lambda: checklist.read(b, parts=parts)))
@@ -2899,8 +3053,11 @@ DECRYPTS = {'queue': [], 'workers': 0}
 def decrypt_error(e, t0=None):
     """{'code', 'detail'} for a background decrypt that failed, the codes a job ends with for the same error (start_job),
     and 'until' for a GarlicSaves rate limit."""
+    info = {}
+    if not isinstance(e, Fail) and os_fail(e) is not None:     # a full drive, the data folder refused (os_fail)
+        e = os_fail(e)
     if isinstance(e, Fail):
-        code, detail = e.code, e.detail
+        code, detail, info = e.code, e.detail, e.info
     elif isinstance(e, garlic.NotSignedIn):
         code, detail = 'not_signed_in', ''
     elif isinstance(e, garlic.Cancelled):
@@ -2920,6 +3077,8 @@ def decrypt_error(e, t0=None):
     if t0 is not None and code not in CLOCK_KEEPS and garlic.clock_refused_since(t0) is not None:
         code, detail = 'backup_clock', str(garlic.clock_refused_since(t0))
     out = {'code': code, 'detail': scrub(str(detail))[:300]}
+    if code == 'disk_full':
+        out.update({k: info[k] for k in ('free', 'need') if k in info})
     if code in LIMIT_CODES and G.limited():
         out['until'] = round(time.time() + G.limit_left())
     return out
@@ -2993,7 +3152,7 @@ def _decrypt_worker():
             with LOCK:
                 slot = any_slot(item['file']) if STATE.get('session') == item['session'] else None
                 if slot is not None and slot.get('decrypt') == 'running':
-                    slot.update(decrypt='failed', decryptError={'code': 'internal', 'detail': scrub(repr(e))[:300]})
+                    slot.update(decrypt='failed', decryptError=decrypt_error(e))
 
 
 def _decrypt_item(item):
@@ -3044,17 +3203,18 @@ def job_retry_decrypt():
     if not p:
         raise Fail('no_pending_download')
     sess, lib, imgs = p['session'], p['session'] / 'lib', p['imgs']
+    need_room('decrypting the download')
     log('Retrying decryption of the downloaded save')
     orig = sess / 'orig'
     orig.mkdir(exist_ok=True)
-    for f in imgs:
+    for f in imgs:                              # the backup's files, each whole or not there (1.57.0: copy_whole)
         dst = orig / f.name
         if not dst.is_file():
-            shutil.copyfile(f, dst)
+            copy_whole(f, dst)
     if not (orig / 'hashes.json').is_file():
-        (orig / 'hashes.json').write_text(json.dumps({f.name: backup_digest(orig / f.name) for f in imgs}), 'utf-8')
+        write_whole(orig / 'hashes.json', json.dumps({f.name: backup_digest(orig / f.name) for f in imgs}))
     if not (orig / 'sizes.json').is_file():
-        (orig / 'sizes.json').write_text(json.dumps({f.name: f.stat().st_size for f in imgs}), 'utf-8')
+        write_whole(orig / 'sizes.json', json.dumps({f.name: f.stat().st_size for f in imgs}))
     if not (sess / 'download-entry.txt').is_file():
         (sess / 'download-entry.txt').write_text(str(p['entryId']), 'utf-8')
     _decrypt_download(sess, lib, p['entryId'], p['owner'], p['userName'], p['title'], imgs)
@@ -3329,12 +3489,32 @@ def chosen_entry(entries, owner, title):
     return found[0]
 
 
+def keep_originals(sess, imgs):
+    """The download's backup, sess/orig: the files the PS5 sent, their hashes and sizes. Made whole in orig.part, then
+    renamed (1.57.0): a download is listed and kept as a backup by its orig/ (kept_download), so a full drive must
+    never leave one with half of a file in it."""
+    part = sess / 'orig.part'
+    if part.exists():
+        shutil.rmtree(part)
+    try:
+        part.mkdir()
+        for f in imgs:
+            shutil.copyfile(f, part / f.name)
+        (part / 'hashes.json').write_text(json.dumps({f.name: backup_digest(part / f.name) for f in imgs}), 'utf-8')
+        (part / 'sizes.json').write_text(json.dumps({f.name: f.stat().st_size for f in imgs}), 'utf-8')
+        part.rename(sess / 'orig')
+    except BaseException:
+        shutil.rmtree(part, ignore_errors=True)
+        raise
+
+
 def job_download(reuse=False):
     c = STATE['console']
     if not STATE['paired']:
         raise Fail('not_paired')
     if not backend_reachable():
         raise Fail(unreachable_code())
+    need_room('a download')
     timestamp = time.time()
     while True:
         sess = (console_dir() / 'sessions') / time.strftime('%Y%m%d-%H%M%S', time.localtime(timestamp))
@@ -3401,11 +3581,7 @@ def job_download(reuse=False):
     imgs = transfer_files(save_dir) if save_dir.is_dir() else []        # no folder: the PS5 sent no file of the save
     if not imgs:
         raise Fail('download_failed', 'no files')
-    (sess / 'orig').mkdir()
-    for f in imgs:
-        shutil.copyfile(f, sess / 'orig' / f.name)
-    (sess / 'orig/hashes.json').write_text(json.dumps({f.name: backup_digest(sess / 'orig' / f.name) for f in imgs}), 'utf-8')
-    (sess / 'orig' / 'sizes.json').write_text(json.dumps({f.name: f.stat().st_size for f in imgs}), 'utf-8')
+    keep_originals(sess, imgs)
     (sess / 'download-entry.txt').write_text(str(e['id']), 'utf-8')
     try:
         if e['id'] not in r.get('reusedEntries', []):
@@ -3552,7 +3728,7 @@ def job_patch_many(items):
 
     def where(e, n, slot_file):
         return Fail(e.code, (e.detail + ' ' if e.detail else '') + '(save %d of %d: %s)' % (n, len(items), slot_file),
-                    e.part, e.field, slot_file)
+                    e.part, e.field, slot_file, e.info)
     for n, (slot_file, edits) in enumerate(items, 1):
         stage('patching', slotFile=slot_file, slotIndex=n, slotCount=len(items))
         try:
@@ -3593,14 +3769,14 @@ def _patch_one_of_many(items):
     except Fail as e:
         if e.code == 'no_change':
             raise Fail('no_change')
-        raise Fail(e.code, (e.detail + ' ' if e.detail else '') + '(save 1 of 1: %s)' % slot_file, e.part, e.field, slot_file)
+        raise Fail(e.code, (e.detail + ' ' if e.detail else '') + '(save 1 of 1: %s)' % slot_file, e.part, e.field, slot_file, e.info)
     if ready is None:
         xbox_sync()
     else:
         try:
             patch_finish(ready)
         except Fail as e:
-            raise Fail(e.code, (e.detail + ' ' if e.detail else '') + '(save 1 of 1: %s)' % slot_file, e.part, e.field, slot_file)
+            raise Fail(e.code, (e.detail + ' ' if e.detail else '') + '(save 1 of 1: %s)' % slot_file, e.part, e.field, slot_file, e.info)
     stage('ready_to_upload', slotFile=None, slotIndex=None, slotCount=None)
 
 
@@ -3625,6 +3801,7 @@ def patch_prepare(slot_file, edits):
         raise Fail('bad_slot')
     if (edits.get('completion') or {}).get('sidemissions') and not is_ps5_session():
         raise Fail('save_ps5_only', 'recording optional tasks is offered on PS5 saves only')
+    need_room('saving the edits', EDIT_MIN_FREE)
     stage('patching')
     src = Path(slot['dir']) / slot['inner']
     try:
@@ -3650,19 +3827,25 @@ def patch_prepare(slot_file, edits):
         # only to 16 bytes left none when the JSON ended on a 16-byte boundary). The size guard above has measured
         # at least this much.
         data = money.repad(data)
-        tmp.write_bytes(data)
-        os.replace(tmp, folder / slot['inner'])
+        try:
+            tmp.write_bytes(data)
+            os.replace(tmp, folder / slot['inner'])
+        except BaseException:                   # a full drive: the earlier edited file stays, never half of one
+            tmp.unlink(missing_ok=True)
+            raise
         with LOCK:
             slot.update(modified=True, applied=edits, changes=summarize(plog))
             enc_refresh()                       # an encrypted export made before this is out of date now
         stage('local_saved')
         return None
     mod = sess / 'mod' / Path(slot['dir']).name
-    if mod.exists():
-        shutil.rmtree(mod)
-    shutil.copytree(slot['dir'], mod)
-    (mod / slot['inner']).write_bytes(data)
-    dated = date_edited(mod, slot['file'])
+
+    def fill(work):                              # the edited save in the copy, dated now
+        (work / slot['inner']).write_bytes(data)
+        return date_edited(work, slot['file'])
+    # 1.57.0: made whole beside it, then put in place (replace_folder): until then the earlier edits' folder was removed
+    # first and a full drive could leave a half-written edited save, still marked as waiting to be sent back
+    dated = replace_folder(slot['dir'], mod, fill)
     if slot['file'] == savedit.AUTOSAVE_FILE:            # 1.52.0: the one edit players lost; the page says it too
         log('This is the Autosave: start the game with Continue and load nothing else first, or the game autosaves over '
             'these edits. A manual save keeps them for sure.')
@@ -3685,7 +3868,7 @@ def date_edited(mod, name):
         log('Could not date the edited save %s now (%s); it keeps the time of the save it came from.'
             % (name, getattr(e, 'detail', None) or type(e).__name__))
         return None
-    path.write_bytes(out)
+    write_whole(path, out)
     log('Edited save %s dated %s, so the game lists it as the newest save.' % (name, savetimes.iso(when) or when))
     return when
 
@@ -3876,9 +4059,12 @@ def downloads_listing(exclude=None):
 def kept_folder(item):
     """The folder POST /api/local-open-folder opens: none given, where every download is kept (saves_folder); 'open',
     the download open now; else a download or recovered copy the lists offer ("<date>" or "<date>/<copy>" of the chosen
-    PS5, "<console>/<date>" or "<console>/<date>/<copy>" of any). bad_slot for anything else."""
+    PS5, "<console>/<date>" or "<console>/<date>/<copy>" of any); 'data', the data folder itself (1.57.0: the disk_full
+    and data_folder_denied cards). bad_slot for anything else."""
     if item is None or item == '':
         return saves_folder()
+    if item == 'data':
+        return DATA
     if not isinstance(item, str):
         raise Fail('bad_slot')
     if item == 'open':
@@ -4127,7 +4313,7 @@ def make_room(mod, inner):
     except (OSError, ValueError, struct.error, xboxsave.XboxSaveError):
         return
     if out != chives:
-        path.write_bytes(out)
+        write_whole(path, out)
         log('Re-pack room: the save file of %s goes from %d to %d bytes.' % (mod.name, before, after))
 
 
@@ -4172,7 +4358,7 @@ def normalize_allocation(mod, name):
         log('Image allocation of %s: refused (%s).' % (name, e.detail))
         raise Fail(e.code, e.detail)
     except (OSError, ValueError) as e:
-        raise Fail('enc_bad_layout', '%s: %s' % (name, type(e).__name__))
+        raise os_fail(e) or Fail('enc_bad_layout', '%s: %s' % (name, type(e).__name__))
     log(encsave.allocation_line(name, report))
     return report
 
@@ -4488,11 +4674,9 @@ def job_repack(files, selection):
         stage('repacking', slotFile=name, slotIndex=n, slotCount=len(files))
         slot = slot_by_file(name)
         mod = sess / 'mod' / Path(slot['dir']).name
-        if mod.exists():
-            shutil.rmtree(mod)
-        shutil.copytree(slot['dir'], mod)
         log('Re-pack for PS Plus cloud: %s (%s).' % (name, ', '.join(rows[name]['problems'])))
-        prepare_encrypt(mod, slot)              # encrypted at the send-back, as an edit is (1.56.0)
+        replace_folder(slot['dir'], mod)        # made whole beside it, then put in place (1.57.0)
+        prepare_encrypt(mod, slot)              # encrypted at the send-back, as an edit is (1.56.0); its writes are whole
         mark_encrypt(sess, slot)
         changes = [{'kind': 'stat', 'label': REPACK_LABEL, 'from': '', 'to': 'done'}]
         for suffix, kept in zip(SAVED_EDITS, ({}, changes)):
@@ -4713,6 +4897,7 @@ def job_recover(name, selection_id, data):
         sess = Path(STATE['session'])
         owner, title, entry_id = STATE['user']['id'], STATE['title'], STATE['entryId']
     stage('recover_check')
+    need_room('putting the file into the save', EDIT_MIN_FREE)
     if len(data) > (sess / 'orig' / name).stat().st_size:
         raise Fail('invalid_recovery_file')
     validate_recovery(data, slot_bytes(slot))
@@ -5468,6 +5653,7 @@ def public_state(polling=False):
     here = getattr(REQUEST, 'loopback', False)
     s['savesHere'] = len(offline_backups()) if here else None
     s['savesFolder'] = str(saves_folder()) if here else None
+    s['dataFolder'] = str(DATA) if here else None       # 1.57.0: where a full drive or a refused write is (disk_full)
     return s
 
 
@@ -6438,10 +6624,13 @@ class H(BaseHTTPRequestHandler):
         except xboxsave.XboxSaveError as e:
             return self._send(409, {'error': e.code, 'detail': e.detail})
         except Fail as e:
-            return self._send(409, {'error': e.code, 'detail': str(e.detail)})
+            return self._send_fail(e)
         except (KeyError, ValueError) as e:
             return self._send(400, {'error': 'bad_request', 'detail': repr(e)[:300]})
         except Exception as e:
+            coded = os_fail(e)                  # a full drive, the data folder refused (1.57.0)
+            if coded is not None:
+                return self._send_fail(coded)
             return self._send(500, {'error': 'internal', 'detail': scrub(repr(e))[:300]})
 
     def _enc(self, method, url, n=0):
@@ -6464,11 +6653,24 @@ class H(BaseHTTPRequestHandler):
         except xboxsave.XboxSaveError as e:
             return self._send(409, {'error': e.code, 'detail': e.detail})
         except Fail as e:
-            return self._send(409, {'error': e.code, 'detail': str(e.detail)})
+            return self._send_fail(e)
         except (KeyError, ValueError) as e:
             return self._send(400, {'error': 'bad_request', 'detail': repr(e)[:300]})
         except Exception as e:
+            coded = os_fail(e)                  # a full drive, the data folder refused (1.57.0)
+            if coded is not None:
+                return self._send_fail(coded)
             return self._send(500, {'error': 'internal', 'detail': scrub(repr(e))[:300]})
+
+    def _send_fail(self, e):
+        """A Fail as the request's answer (409): its code and detail, and for disk_full the bytes free and needed."""
+        body = {'error': e.code, 'detail': str(e.detail)}
+        if e.code == 'disk_full':
+            body['detail'] = scrub(body['detail'])
+            body.update({k: e.info[k] for k in ('free', 'need') if k in e.info})
+        elif e.code == 'data_folder_denied':
+            body['detail'] = scrub(body['detail'])
+        return self._send(409, body)
 
     def _local_only(self, token=True):
         REQUEST.loopback = False
@@ -6604,14 +6806,14 @@ class H(BaseHTTPRequestHandler):
             if not slot:
                 return self._send(404, {'error': 'no_slot'})
             try:
-                import world, player, levels, growth, fog, teleport, radio, phonecontacts
+                import world, player, levels, growth, fog, teleport, radio, phonecontacts, newsapp
                 b = slot_bytes(slot)
                 out = world.read(b)
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
             out['errors'] = {}
-            mods = (('player', player), ('levels', levels), ('growth', growth), ('fog', fog), ('radio', radio), ('contacts', phonecontacts)) \
-                + ((('teleport', teleport),) if savedit.TELEPORT else ())
+            mods = (('player', player), ('levels', levels), ('growth', growth), ('fog', fog), ('radio', radio), ('contacts', phonecontacts),
+                    ('news', newsapp)) + ((('teleport', teleport),) if savedit.TELEPORT else ())
             for key, mod in mods:   # each on its own: one that can't be read leaves the rest working
                 try:
                     out[key] = mod.read(b)
@@ -7296,11 +7498,15 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {'job': start_job('upload', lambda: job_upload(to, ipv4, global_ipv6, overwrite))})
             self._send(404, {'error': 'not_found'})
         except Fail as e:
-            self._send(409, {'error': e.code, 'detail': str(e.detail)})
+            self._send_fail(e)
         except (KeyError, ValueError) as e:
             self._send(400, {'error': 'bad_request', 'detail': repr(e)})
         except Exception as e:
-            self._send(500, {'error': 'internal', 'detail': repr(e)})
+            coded = os_fail(e)                  # a full drive, the data folder refused (1.57.0)
+            if coded is not None:
+                self._send_fail(coded)
+            else:
+                self._send(500, {'error': 'internal', 'detail': repr(e)})
 
 
 def already_running():
