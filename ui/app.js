@@ -2971,6 +2971,7 @@
       d.money[`${c.inv}:${c.idx}`] = c;
       if (c.stacks) d.stacksOn[`${c.inv}:${c.idx}`] = true;       // saved with the bank's extra stacks: the box stays ticked
       if (c.repair) d.repairOn[`${c.inv}:${c.idx}`] = true;       // saved with the BuckMe limit fix (issue #19)
+      if (c.from) (d.fromOn ??= {})[`${c.inv}:${c.idx}`] = c.from; // saved with who BuckMe pending says it's from
     }
     for (const c of a.ammo || []) d.ammo[`${c.inv}:${c.idx}`] = c;
     for (const c of a.stats || []) d.stats[`${c.group}:${c.row}`] = c;
@@ -2985,11 +2986,15 @@
   }
 
   const rawKey = (sec, path) => sec + ':' + JSON.stringify(path);
-  const draftOf = file => S.drafts[file] || (S.drafts[file] = {money: {}, ammo: {}, stats: {}, world: {}, raw: {}, completion: {}, guns: {}, items: {}, removeItems: {}, consumables: {}, missingAmmo: {}, outfits: {}, equip: {}, outfitEditor: {}, stacksOn: {}, repairOn: {}});
+  const draftOf = file => S.drafts[file] || (S.drafts[file] = {money: {}, ammo: {}, stats: {}, world: {}, raw: {}, completion: {}, guns: {}, items: {}, removeItems: {}, consumables: {}, missingAmmo: {}, outfits: {}, equip: {}, outfitEditor: {}, stacksOn: {}, repairOn: {}, fromOn: {}});
   // the bank's experimental extra stacks, ticked for this bank field ("inv:idx"); its changes then carry stacks: true
   const stacksOn = (file, key) => !!draftOf(file).stacksOn?.[key];
   // the BuckMe limit fix for this bank field: its change carries repair: true, and stays a change at the same amount
   const repairOn = (file, key) => !!draftOf(file).repairOn?.[key];
+  // who BuckMe pending says the money is from (money.PENDING_SENDERS): 'anonymous' (the game's blank, as before) or a
+  // contact; its change carries from, and stays a change at the same amount while anonymous deposits are relabelled
+  const fromOn = (file, key) => draftOf(file).fromOn?.[key] || 'anonymous';
+  const PENDING_FROM = {anonymous: 'Anonymous', yasmani: 'Yasmani'};
   // Saved outfits (outfits.py) draft: d.outfits[who] is [outfit ids] to add, or {add: [ids], clear: [slot hexes], place:
   // {id: slot hex}} once a slot is cleared or replaced (place: the slot a replacing outfit goes into); the engine takes
   // either shape. These read and write it either way.
@@ -3312,6 +3317,15 @@
           // BuckMe pending past 100 chunks of half the BuckMe limit (1.52.0, adam3735): larger chunks, still at most 100 entries
           ? `Up to $${nf.format(x.maxStacks)}. Above $${nf.format(x.max)}, the deposits are queued in larger amounts, each more than half your BuckMe limit, still in at most ${nf.format(x.maxEntries || 100)} entries. The game may refuse deposits above half the BuckMe limit or more than ${nf.format(x.maxEntries || 100)} entries. Not tested on a PS5 yet. Keep a copy of your save.`
           : `Up to $${nf.format(x.maxStacks)}. Amounts above $${nf.format(x.max)} go into extra stacks the game may not let you spend: a player couldn’t make a phone payment with them. Save Garage adds at most ${nf.format(x.stackCap ?? 100)} stacks: with thousands of them, the game nearly froze whenever it paid. Use it only if you’re fine with that.`}</span></div></details>`;
+    // BuckMe pending: who the deposits say they came from. Yasmani's values are copied from his own BuckMe deposits in a
+    // game-written save (money.PENDING_SENDERS); not tested on a console yet
+    const pendingFrom = (x, key) => {
+      const cur = fromOn(s.file, key), opts = (x.senders || ['anonymous']).filter(k => PENDING_FROM[k]);
+      if (opts.length < 2) return '';
+      const now = x.anonymous ? `${nf.format(x.anonymous)} queued ${x.anonymous === 1 ? 'deposit' : 'deposits'} ($${nf.format(x.anonymousTotal || 0)}) ${x.anonymous === 1 ? 'shows' : 'show'} as anonymous now; picking a name changes ${x.anonymous === 1 ? 'it' : 'them'} too, even without a new amount.` : '';
+      return `<div class="row mg3-from"><label>From <select data-pending-from="${key}" data-inv="${x.inv}" data-idx="${x.idx}" data-value="${x.value}">${opts.map(k => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(PENDING_FROM[k])}</option>`).join('')}</select></label> ${riskTag('untested')}</div>
+        <p class="help">Who BuckMe says the money came from. Anonymous is how Save Garage has always queued it. Yasmani uses the values the game writes when he pays you for goods.${now ? ' ' + now : ''}</p>`;
+    };
     const d = draftOf(s.file), shown = x => { const dr = x && d.money[`${x.inv}:${x.idx}`]; return dr ? dr.newValue : x?.value; };
     const bank = items.find(x => x.kind === 'bank'), sav = items.find(x => x.kind === 'savings');
     const who = x => x.kind !== 'cash' ? '' : `<img class="av" src="art/${x.inv === 0 ? 'lucia' : 'jason'}-avatar-256.webp" alt="" width="256" height="256" decoding="async">`;
@@ -3354,8 +3368,9 @@
           <p class="mg3-now"><span>In the save now:</span> <b class="fig">$${nf.format(x.value)}</b></p>
           ${problem(x, key)}
           <div class="inputs">${cell({kind: 'money', key, label: 'Amount in dollars', value: x.value, display: String(x.value), unit: 'money', type: 'int', max: lim, wide: true, money: true,
-            attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>
+            attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"${x.kind === 'pending' ? ' data-pending-card="1"' : ''}`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>
           ${safe}
+          ${x.kind === 'pending' ? pendingFrom(x, key) : ''}
           <p class="mg3-wait">${ic('check')}<span>Changed. Press Save edits to keep it.</span></p>
           ${exp ? stacksOpt(x, key, on) : ''}</section>`;
     };
@@ -3401,6 +3416,21 @@
     const v = fromDisplay(input.value, 'money', 'int');
     if (!el.checked && input.value.trim() !== input.dataset.init && v != null && v > +el.dataset.max) input.value = el.dataset.max;
     onEdit(input);
+  }
+
+  // BuckMe pending's From picker: the pending change carries from; with a name picked and anonymous deposits already queued,
+  // it stays a change at the same amount so those are relabelled too
+  function onPendingFrom(el) {
+    const s = slotOf(S.slot);
+    if (!s) return;
+    const d = draftOf(s.file), key = el.dataset.pendingFrom, v = el.value;
+    d.fromOn ??= {};
+    if (v === 'anonymous') delete d.fromOn[key]; else d.fromOn[key] = v;
+    const input = el.closest('.field')?.querySelector('input[data-edit="money"]');
+    if (input) { onEdit(input); return; }
+    const cur = d.money[key];
+    if (cur) { if (v === 'anonymous') delete cur.from; else cur.from = v; }
+    renderPending(); renderCounts();
   }
 
   // ---- ammo
@@ -16115,6 +16145,7 @@
       d.money[k] = c;
       if (c.stacks) d.stacksOn[k] = true;
       if (c.repair) d.repairOn[k] = true;
+      if (c.from) (d.fromOn ??= {})[k] = c.from;
     }
     for (const c of e.ammo || []) d.ammo[`${c.inv}:${c.idx}`] = c;
     for (const c of e.stats || []) d.stats[`${c.group}:${c.row}`] = c;
@@ -16419,13 +16450,14 @@
       if (bad) { delete d[bucket][key]; mark(cellEl, false, el); renderPending(); renderCounts(); return; }
     }
     const fix = kind === 'money' && repairOn(s.file, key);
-    if (same && !fix) delete d[bucket][key];
+    const frm = kind === 'money' && el.dataset.pendingCard ? fromOn(s.file, key) : 'anonymous';
+    if (same && !fix && frm === 'anonymous') delete d[bucket][key];
     else {
       const base = {value: orig, newValue: same ? orig : newValue, label: el.dataset.label || ''};
       d[bucket][key] = kind === 'stat'
         ? {group: el.dataset.group, row: +el.dataset.row, base: +el.dataset.base, qual: +el.dataset.qual, owner: +el.dataset.owner, ...base}
         : {inv: +el.dataset.inv, idx: +el.dataset.idx, ...base, ...(kind === 'money' && stacksOn(s.file, key) ? {stacks: true} : {}),
-           ...(fix ? {repair: true} : {})};
+           ...(fix ? {repair: true} : {}), ...(frm !== 'anonymous' ? {from: frm} : {})};
     }
     mark(cellEl, !same, el);
     if (kind === 'stat') updateTotal(el);
@@ -17929,6 +17961,7 @@
         || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
         || el.dataset.gaCall !== undefined || el.dataset.gaCallSlot !== undefined || el.dataset.gaArmed !== undefined || el.dataset.gaMove !== undefined || el.dataset.gaPspec !== undefined) onGarage(el);
     if (el.dataset.stacks && el.type === 'checkbox') onStacks(el);
+    if (el.dataset.pendingFrom) onPendingFrom(el);
     if (el.dataset.edit && el.type === 'checkbox') onEdit(el);
     if (el.dataset.raw && el.type === 'checkbox') onRaw(el);
     if (el.dataset.find === 'varies' || el.dataset.find === 'named' || el.dataset.find === 'game') {

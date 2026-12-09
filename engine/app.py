@@ -2454,6 +2454,8 @@ def patch_edits(body):
         raise ValueError('stacks must be true or false')    # the bank's opt-in to its extra 85,000 stacks
     if any(isinstance(c, dict) and not isinstance(c.get('repair', False), bool) for c in edits['money']):
         raise ValueError('repair must be true or false')    # the BuckMe limit fix (issue #19)
+    if any(isinstance(c, dict) and c.get('from') is not None and c['from'] not in money.PENDING_SENDERS for c in edits['money']):
+        raise ValueError('from must be one of: ' + ', '.join(money.PENDING_SENDERS))   # who BuckMe pending says it's from
     if body.get('completion'):
         c = body['completion']
         if not isinstance(c, dict):
