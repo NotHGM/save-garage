@@ -182,7 +182,7 @@ class Tools(unittest.TestCase):
         r = subprocess.run(['python3', '-I', str(ROOT / 'tools/carpics/recipes.py')], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         rec = json.loads(r.stdout)
-        self.assertEqual(len(rec), 54)
+        self.assertEqual(len(rec), 55)   # 1.57.0: the 2-Stroke Sanchez (pull request #222)
         self.assertTrue(all(re.fullmatch(r'[0-9a-f]{8}:[0-9a-f]{8}', k) and all(re.fullmatch(r'[0-9a-f]{8}', w) for w in v) for k, v in rec.items()))
         self.assertIn('d3be5f0c:9cf77514', rec)
 
