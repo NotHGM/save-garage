@@ -69,5 +69,11 @@ class Cargo(unittest.TestCase):
         self.assertEqual(out[2], 'undefined')
 
 
+class AppReadsCargo(unittest.TestCase):
+    def test_manifest_loader_keeps_the_props(self):
+        src = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+        self.assertIn('out.cargo = (await g3dModule()).readCargo?.(j, base) || {};', src)
+
+
 if __name__ == '__main__':
     unittest.main()

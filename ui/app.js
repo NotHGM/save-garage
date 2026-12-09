@@ -4595,6 +4595,8 @@
       // the web3d export's format (1.51.0): cars made of a body and parts, per configuration (garage3d.js readGarage)
       if (String(j?.format || '').startsWith('save-garage-web3d/')) {
         try { const g3 = await g3dModule(); out.garage = g3.readGarage(j, base); G3D_MOD_SYNC ||= g3; } catch { /* no cars then */ }   // (G3D_MOD_SYNC: a parked car's picture is its closest configuration's)
+        // the truck-bed cargo props (1.57.0, garage3d.js readCargo): models of their own, read for the Garage's 3D views
+        try { out.cargo = (await g3dModule()).readCargo?.(j, base) || {}; } catch { out.cargo = {}; }
       }
       // and Lucia's and Jason's hair models (1.51.0: Story hairstyles' 3D buttons), by hair kit; the biggest file where
       // the export has two for one kit (a short stub and the whole style)
