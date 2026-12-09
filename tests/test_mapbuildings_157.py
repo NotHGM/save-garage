@@ -1,5 +1,5 @@
-"""1.57.0, the Teleport map's 3D and Game-map buildings now come from the game's REAL static-building geometry (map
-placements x archetype bounding boxes, in derived/map/buildings.jsonl) instead of the old roof-minus-ground height-map
+"""1.57.0, the Teleport map's 3D and Game-map buildings now come from the game's REAL static-building geometry (its
+world-space occlusion geometry, in derived/map/buildings.jsonl) instead of the old roof-minus-ground height-map
 guess. This checks the generator's new rasteriser (tools/gen_teleportmap.py buildings_raster/point_in_poly) turns real
 world footprints into the right 8 m grid cells and heights, and that the shipped ui/map artifacts still parse and carry
 buildings. The on-disk SGWD/SGGM format is unchanged, so the app readers (ui/teleport-map.js, ui/teleport-gamemap.js)
@@ -98,11 +98,11 @@ class Artifacts(unittest.TestCase):
         self.assertEqual(buf[:4], b'SGWD')
         self.assertEqual(struct.unpack('<H', buf[4:6])[0], 2)
         # the building block starts after terrain + coast + roads + borders; rather than re-walk it all, just confirm
-        # the magic/version and that leonida.json reports buildings from the map placements
+        # the magic/version and that leonida.json reports buildings from the real map geometry
         import json
         meta = json.loads((MAP / 'leonida.json').read_text('utf-8'))
         self.assertGreater(meta['land']['buildings'], 500)
-        self.assertEqual(meta['land'].get('buildingSource'), 'map-placements')
+        self.assertEqual(meta['land'].get('buildingSource'), 'map-occluders')
         self.assertGreater(meta['land'].get('buildingInstances', 0), 500)
 
     def test_gamemap_has_building_layers(self):

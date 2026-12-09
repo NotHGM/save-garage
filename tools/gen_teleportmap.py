@@ -21,12 +21,12 @@
   map/water_8m.png      per 8 m cell the surface height of the game's water there, v = round((z + 100) * 100) (0: none)
   map/regions.json      the game's map regions: the counties and the cities, towns and rural areas, each a name and an
                         outline
-  map/buildings.jsonl   the game's real static buildings from its map placement data (ymap-style entity instances x
-                        ytyp-style archetype bounding boxes), one JSON building a line: 'poly' the world [x, y] footprint
-                        (a convex outline from the archetype bbox turned by the instance heading), 'roof' and 'base' the
-                        world z of the top and bottom, plus 'name'. The owner's build_buildings.py makes it from SixNG
-                        placements + link-archetypes + lod-links (HD only, LOD/detail copies dropped). The 3D and
-                        Game-map buildings come from this, not the old roof-minus-ground height-map guess.
+  map/buildings.jsonl   the game's real static buildings from its own map files, one JSON building a line: 'poly' the
+                        world [x, y] footprint (a convex outline), 'roof' and 'base' the world z of the top and bottom.
+                        The owner's build_buildings.py makes it from the game's world-space occlusion geometry (SixNG
+                        `occluders`: the authored box occluders and occlude-model silhouette meshes, which are the real
+                        building shapes with real heights). The 3D and Game-map buildings come from this, not the old
+                        roof-minus-ground height-map guess.
 
 It writes (only numbers and pictures made here; nothing is copied out of the game files as it is):
   ui/map/ground.bin.gz  the 8 m ground grid both the page and engine/teleport.py read (see GROUND below)
@@ -426,11 +426,11 @@ def point_in_poly(gx, gy, poly):
 
 def buildings_raster(derived, x_min, y_max, H, W, low):
     """The real buildings for the 3D and Game-map views, rasterised into LAND's 8 m grid from the game's own map
-    placements (derived/map/buildings.jsonl, written by the owner's build_buildings.py: one JSON building a line, with
-    'poly' its world [x, y] footprint - a convex outline from the archetype's bounding box, turned by the instance's
-    heading - and 'roof'/'base' the world z of its top and bottom). Returns the building mask, the roof height above the
-    ground plane in each cell (metres, 0 where there is no building) and how many instances were placed. These replace
-    the old roof-vs-ground height-map guess, so a box has the building's real shape and height, not an 8 m stack."""
+    geometry (derived/map/buildings.jsonl, written by the owner's build_buildings.py from the game's world-space
+    occlusion geometry: one JSON building a line, with 'poly' its world [x, y] footprint - a convex outline - and
+    'roof'/'base' the world z of its top and bottom). Returns the building mask, the roof height above the ground plane
+    in each cell (metres, 0 where there is no building) and how many buildings were placed. These replace the old
+    roof-vs-ground height-map guess, so a box has the building's real shape and height, not an 8 m stack."""
     broofz = np.full((H, W), -1e30)
     mask = np.zeros((H, W), bool)
     n = 0
@@ -524,7 +524,7 @@ def land(derived, gbox, out):
     img.save(out, 'WEBP', quality=74, method=6)
     info = {'width': W, 'height': H, 'xMin': x_min, 'yMax': y_max, 'xMax': x_min + W * 8, 'yMin': y_max - H * 8, 'cell': 8,
             'deep': '#174a7c'}
-    # the buildings: real footprints from the game's map placements (bmask) off the roads, a little opened (no lone
+    # the buildings: real footprints from the game's own map geometry (bmask) off the roads, a little opened (no lone
     # cells), as boxes whose height is the building's real roof above the ground (bheight), not the height-map guess.
     # Adjacent cells of equal quantised height merge into rectangles, so a building is a few real-shaped boxes.
     b = bmask & ~roads & (bheight >= BUILDING_MIN)
@@ -539,7 +539,7 @@ def land(derived, gbox, out):
         np.clip(np.round(base * 10), -32000, 32000).astype('<i2').tobytes()
     info['buildings'] = len(rects)
     info['buildingInstances'] = bcount
-    info['buildingSource'] = 'map-placements'
+    info['buildingSource'] = 'map-occluders'
     masks = {'water': water, 'depth': depth, 'urban': urban, 'roof': roof, 'tree': tree, 'beach': beach, 'roads': allroads,
              'h': h, 'bmask': bmask, 'bheight': bheight, 'x_min': x_min, 'y_max': y_max}
     return info, body, masks
