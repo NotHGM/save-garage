@@ -10308,6 +10308,7 @@
     police: ['Add police cars, fire trucks and ambulances.', ['Pick a look', 'Select Add', GA3_SAVE]],
     special: ['Add edition cars, standout looks and special vehicles.', ['Pick a car', 'Select Add', GA3_SAVE]],
     props: ['Give your save garages and properties, so you have more spots.', ['Turn on a garage or property', GA3_SAVE]],
+    share: ['Import a car someone shared, or share one of your own.', ['Paste a code or open a vehicle file', 'Pick where it goes', 'Add to my changes', GA3_SAVE]],
   };
   // the changes waiting on a spot: a car picked for it, a parked car removed, replaced or changed
   function ga3SpotWaiting(file, o) {

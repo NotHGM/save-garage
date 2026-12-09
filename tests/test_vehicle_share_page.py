@@ -170,5 +170,43 @@ class Languages(unittest.TestCase):
                 self.assertTrue(t in d or template(t) in d, (lang, t))
 
 
+class LeadSteps(unittest.TestCase):
+    """GitHub #221: the Share & import tab would not open. panelGarage runs `const [leadT, leadSteps] = GA3_LEAD[sub]`
+    for the chosen sub-tab, and GA3_LEAD had no 'share' key, so opening the tab destructured undefined and threw,
+    taking the whole Garage render down. Every sub-tab panelGarage accepts must have a GA3_LEAD entry."""
+    @classmethod
+    def setUpClass(cls):
+        cls.js = UI.read_text(encoding='utf-8')
+
+    def subs(self):
+        # the whitelist panelGarage validates S.ga.sub against before rendering
+        m = re.search(r'\.includes\(S\.ga\.sub\)', self.js)
+        arr = self.js[self.js.rindex('[', 0, m.start()):m.start()]
+        return re.findall(r"'([^']+)'", arr)
+
+    def lead_keys(self):
+        block = self.js[self.js.index('const GA3_LEAD = {'):]
+        block = block[:block.index('\n  };')]
+        return re.findall(r'^\s{4}([\w-]+):', block, re.M)
+
+    def test_share_has_a_lead(self):
+        self.assertIn('share', self.lead_keys())
+
+    def test_every_sub_tab_has_a_lead(self):
+        subs = self.subs()
+        self.assertIn('share', subs)
+        keys = set(self.lead_keys())
+        for sub in subs:
+            self.assertIn(sub, keys, sub)
+
+    def test_share_lead_strings_are_translated(self):
+        for s in ('Import a car someone shared, or share one of your own.',
+                  'Paste a code or open a vehicle file', 'Pick where it goes'):
+            for lang in LANGS:
+                d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % lang)).read_text(encoding='utf-8'))
+                self.assertIn(s, d, (lang, s))
+                self.assertTrue(d[s] and '—' not in d[s], (lang, s))
+
+
 if __name__ == '__main__':
     unittest.main()
