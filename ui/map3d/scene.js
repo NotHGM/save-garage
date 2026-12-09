@@ -79,6 +79,7 @@ export async function createScene(stage, B, opts = {}) {
       P.land = {img, xMin: L.xMin, xMax: L.xMax, yMin: L.yMin, yMax: L.yMax};
     }
     if (pl.style === 'map' && !P.game && opts.loadGameMap) P.game = await opts.loadGameMap();
+    if (key !== look.style + (look.night ? 'n' : 'd') || disposed) return;     // the look changed meanwhile: its own call paints
     paint(baseC.getContext('2d'), P, L.xMin, L.yMax, bm, baseC.width, baseC.height, 1.3, {...pl, blocks: true});
     baseTex.needsUpdate = true;
     painted = key; detAt = null;
@@ -87,7 +88,7 @@ export async function createScene(stage, B, opts = {}) {
   }
   // the part round the camera, at the screen's sharpness, when the camera rests somewhere new
   function paintDetail(force) {
-    if (!painted) return;
+    if (!painted || painted !== look.style + (look.night ? 'n' : 'd')) return;
     const c = cam, side = Math.min(16000, Math.max(700, c.dist * (flat ? 2.2 : 2.8)));
     if (!force && detAt && detAt.key === painted && Math.hypot(c.x - detAt.x, c.y - detAt.y) < detAt.side * 0.2 && side / detAt.side < 1.45 && detAt.side / side < 1.45) return;
     if (side > 14000) { groundU.detOn.value = 0; detAt = null; request(); return; }
