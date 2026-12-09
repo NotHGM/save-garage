@@ -502,10 +502,13 @@ REASONS = {
     'scantargets': 'The 146 keys of the numbered family (prefix state 73eb3813) hold the 33 underwater discoveries and the '
                    'WAiNK locations; nothing in a save says which numbers are which, so every one of them is marked found '
                    '(the 100% saves have all 146) and both lines are set to 100. In two 100% saves all 146 were written '
-                   'by a bulk edit and the game kept them; no 146-key scan was ever played in the saves here. Their '
-                   'map category is probably 0xa452f0bf (discovery.py, unknown), which is left alone. The family also '
-                   'holds scans missions wait for (the wrecks of Wyman\'s Classic Car Collection), so it is only '
-                   'written once the story is complete and all five Wyman cars are collected. Experimental.',
+                   'by a bulk edit and the game kept them; no 146-key scan was ever played in the saves here. The game '
+                   'records each scan on the map as it is played, and that per-location state is probably 0xa452f0bf '
+                   '(discovery.py, unconfirmed), which is left alone (not guessed): so a swept save keeps the completion '
+                   'count but individual targets (e.g. Peewees billboards, Vice Beach utility markings) can still show '
+                   'unscanned on the in-game map and cannot be rescanned once that activity is over (GitHub #242). This '
+                   'family waits only for the story to be complete (GitHub #240; the five Wyman cars gate the unnamed '
+                   'keys, not this family, since the shells it watches are among the unnamed keys). Experimental.',
     'unidentified': 'The 97 unique keys no group names (the 5 playlist posters, 6 of Jason\'s styles and some magazines, '
                     'books and comics are among them). Every one is found in both 100% saves. The 15 shells of Wyman\'s '
                     'Classic Car Collection are never marked (WYMAN\'S SHELLS). Experimental.',
