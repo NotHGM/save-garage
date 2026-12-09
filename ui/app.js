@@ -98,6 +98,32 @@
   // file of the save was sent whole (each checked against the upload's manifest) and the PS5 sent its finish (0xB3) and
   // its close (0x94); status done as well, so a job that failed after that point never shows it (1.56.0)
   const sentBack = job => job?.kind === 'upload' && job.stage === 'uploaded' && job.status === 'done';
+  // 1.57.0, the GarlicSaves outage: about 23 players deleted the GTA VI save on their PS5 because they read the steps as
+  // saying so, then the send-back failed and the PS5 had no save at all. The PS5 does take the edited save only once its
+  // old one is gone (Data Transfer won't replace it: CE-120064-3), unless the experimental replace option is on, so the
+  // delete step stays, but it now comes only after this notice and only once the engine has checked the original and
+  // its backup on this computer (state.backupReady). A tick the first time (SEND_SAFE_KEY); shown, ticked, every time
+  // after. Its folder button opens where the open download is kept.
+  const SEND_SAFE_KEY = 'save-garage-send-safe';
+  const folderButton = (id, primary) => `<button class="btn small${primary ? ' primary' : ''}" type="button" data-act="open-folder" data-id="${esc(id || '')}">${ic('folder')}Open the folder</button>`;
+  function sendSafeNotice() {
+    const over = S.overwrite;
+    return `<div class="callout danger send-safe" role="note" data-send-safe>
+      <strong>${over ? 'Don’t delete the save on your PS5.' : 'Don’t delete the save on your PS5 until the step below.'}</strong>
+      <p>${over ? 'Save Garage writes your edited save over it. Your original and a backup stay on this computer.'
+        : 'Your original save and a backup stay on this computer. The PS5 only takes your edited save once its old one is gone, so you delete it right before you send, not earlier. If sending fails, your save is still here and you can send it again.'}</p>
+      ${onThisComputer() ? `<div class="row">${folderButton('open')}</div>` : ''}
+      <label class="check"><input type="checkbox" data-act="send-safe" ${S.sendSafe ? 'checked' : ''}><span>${over ? 'I understand. My original and a backup stay on this computer.'
+        : 'I understand. I delete the save on my PS5 only at the step below, right before I send.'}</span></label></div>`;
+  }
+  // the Send button: the PS5's save deleted (or the replace option on), the notice ticked, the keys able to come
+  const sendReady = st => (S.deleted || S.overwrite) && S.sendSafe && !running() && !keyBlock(st);
+  // a send-back that failed: the save is on this computer still, with the folder and Send it again right there
+  // (not for a backup that failed its check, which says so itself)
+  const sendFailedSafe = (st, job) => job?.kind === 'upload' && job.status === 'error' && job.error?.code !== 'incomplete_backup' && st?.backupReady !== false
+    ? `<div class="callout send-safe-after" role="status" data-send-failed-safe><strong>Your save is safe on this computer.</strong>
+        <p>The send-back didn’t finish, but nothing is lost: your original save, its backup and your edits are still on this computer. If you already deleted the save on your PS5, send it again and the PS5 gets your edited save.</p>
+        <div class="row"><button class="btn primary" type="button" data-act="upload" ${running() || keyBlock(st) ? 'disabled' : ''}>${ic('send', 1)}Send it again</button>${onThisComputer() ? folderButton('open') : ''}</div></div>` : '';
   function loadGuide(st) {
     const edited = (st.slots || []).filter(x => x.modified);
     if (!edited.length) return '';
@@ -683,6 +709,8 @@
     selection_changed: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of Save Garage, changed what is open.', steps: ['Reload the page.', 'Try again.']},
     no_slot: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of Save Garage, changed what is open.', steps: ['Reload the page.', 'Try again.']},
     delete_failed: {title: 'That couldn’t be deleted', why: 'Another program may be using it.', steps: ['Close anything that uses it, such as a folder window.', 'Try again.']},
+    open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'Save Garage couldn’t open a window for it on this computer. Your saves are still there.',
+      steps: ['Open Show details and copy the folder’s path.', 'Paste it into your file manager’s address bar.']},
     // encrypted PS5 saves
     enc_decrypt_failed: {title: 'Your save couldn’t be unlocked this time', why: ERR.enc_decrypt_failed, steps: PB_WAIT_TRY},
     enc_cow_failed: {title: 'Your save couldn’t be locked again', why: 'The service that locks the save for your PS5 failed on its last step. Your edit isn’t the cause, and nothing on your PS5 changed.',
@@ -942,6 +970,7 @@
     ipv4: (() => { try { return localStorage.getItem(IPV4_KEY) === '1'; } catch { return false; } })(),
     globalIpv6: (() => { try { return localStorage.getItem(GLOBAL_IPV6_KEY) === '1'; } catch { return false; } })(),
     overwrite: false, mustsWhy: false,
+    sendSafe: (() => { try { return localStorage.getItem(SEND_SAFE_KEY) === '1'; } catch { return false; } })(),
     reuse: false, pick: null,
     found: null, plat: {}, keysBusy: null, keysError: null, journeyFrom: null};   // saves from other platforms: what a file holds, where a save goes, the key file, a save on its way to a PS5
 
@@ -1622,6 +1651,7 @@
       view === 'edit' ? [S.slot, S.tab, job.kind === 'recover' && job.status === 'done', st.reuseSummary?.localGroup && st.reuseSummary.sourceDate, S.detail[S.slot] ? 1 : 0, S.stats[S.slot] ? 1 : 0, S.items[S.slot] ? 1 : 0, S.catalog ? 1 : 0, S.garage[S.slot] ? 1 : 0, s?.modified, JSON.stringify(s?.applied || null), s?.decrypt || '', s?.decryptError?.code || '',
         (st.slots || []).map(x => x.decrypt || '').join('')].join(',') : '',
       view === 'connect' ? [S.searching, JSON.stringify(S.consoles)].join(',') : '',
+      ['connect', 'download'].includes(view) ? [st.savesHere, st.savesFolder].join(',') : '',
       view === 'send' ? [st.backupReady, sentBack(job), (st.slots || []).map(x => x.modified).join(''), keyBlock(st)?.why || '',
         Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0,
         (st.users || []).map(u => u.id).join(' '), S.sendTo || ''].join(',') : '',
@@ -1749,7 +1779,8 @@
     return `<section class="panel local-picker" aria-labelledby="lp-h">
         <div class="lp-head"><h2 class="h3${titled ? '' : ' vh'}" id="lp-h">Open a save on this computer</h2>
           <p class="detail">${st.console ? 'Your downloads from this PS5 stay on this computer, so you can open one again.'
-            : 'Your downloads stay on this computer. Open a save from one, or a decrypted save file, to edit it without the PS5.'}</p></div>
+            : 'Your downloads stay on this computer. Open a save from one, or a decrypted save file, to edit it without the PS5.'}</p>
+          ${savesWhere(st)}</div>
         ${returnFile ? '' : `<div class="file-pick send-have">
           <span class="porthole" aria-hidden="true">${ic('send')}</span>
           <div class="fp-text"><strong>Already have a save for your PS5?</strong>
@@ -1794,10 +1825,19 @@
       if (box.isConnected) box.innerHTML = problemCard(e, {level: 3});
     } finally { delete box.dataset.busy; }
   }
+  // 1.57.0: every download on this computer is listed, from every PS5 (history.elsewhere: the other PS5s' downloads, as
+  // "<console>/<date>", opened as files the way they are before a PS5 is chosen), decrypted or not (notDecrypted: a
+  // download GarlicSaves couldn't decrypt, the outage of December 2026, whose original is safe all the same), each with
+  // the PS5 it came from and a button that opens its folder
+  const offlineId = id => /^[0-9a-fA-F]{12}\//.test(id);
   function recentList(st, history, files) {
-    const downloads = history.sessions || history.backups || [], sent = new Set(history.sent || []), latest = downloads[0];
+    const here = history.sessions || history.backups || [], elsewhere = history.elsewhere || [];
+    const downloads = [...here, ...elsewhere].sort((a, b) => b.split('/').pop().localeCompare(a.split('/').pop()));
+    const sent = new Set([...(history.sent || []), ...(history.sentIds || []), ...(history.elsewhereSent || [])]);
+    const raw = new Set([...(history.notDecrypted || []), ...(history.elsewhereNotDecrypted || [])]);
+    const latest = here[0] || downloads[0];
     const latestDate = latest ? latest.split('/').pop() : null;
-    const consoles = new Set(downloads.map(id => id.includes('/') ? id.split('/')[0] : ''));
+    const names = history.consoles || {};
     const open = !st.localEdit && !st.recoveredSlot ? st.snapshot?.date : null;       // the download open now
     const openRec = !st.localEdit ? st.snapshot?.recovery || null : null;            // the recovered copy open now
     const n = k => ` <span class="n" data-no-i18n>${nf.format(k)}</span>`;
@@ -1806,19 +1846,31 @@
           <span class="porthole" aria-hidden="true">${ic(icon)}</span>
           <span class="dl-text">${title ? `<span class="dl-title">${title}</span>` : ''}${when(date)}${sub}${tags.length ? `<span class="dl-tags">${tags.join('')}</span>` : ''}</span>
           ${now ? '' : ic('chevron-right', 1)}</button>
+          <button class="dl-del dl-folder" type="button" data-act="open-folder" data-id="${esc(id)}" title="Open the folder" aria-label="${esc(`${T('Open the folder')}: ${delLabel}`)}">${ic('folder')}</button>
           <button class="dl-del" type="button" data-act="local-delete" data-kind="${delKind}" data-id="${esc(id)}" data-open="${now || openDel ? '1' : ''}" data-label="${esc(delLabel)}" title="Delete from this computer" aria-label="${esc(`${T('Delete from this computer')}: ${delLabel}`)}" ${running() ? 'disabled' : ''}>${ic('trash')}</button></div>${slots ? `<div class="dl-slots" data-backup-slots="${esc(id)}" aria-live="polite"></div>` : ''}</li>`;
-    const tags = (date, id, now) => [now && '<span class="dl-tag now">Open now</span>', sent.has(date) && '<span class="dl-tag sent">Sent to the PS5</span>',
-      consoles.size > 1 && id.includes('/') && `<span class="dl-tag" data-no-i18n>PS5 · ${esc(id.split('/')[0].slice(-4))}</span>`].filter(Boolean);
+    // the PS5 a download came from: its name when Save Garage kept it, else the end of its console ID
+    const ps5Tag = id => {
+      const host = offlineId(id) ? id.split('/')[0] : st.console?.hostId;
+      if (!host) return '';
+      const name = names[host.toUpperCase()] || (st.console && st.console.hostId?.toUpperCase() === host.toUpperCase() ? st.console.name : '');
+      return `<span class="dl-tag ps5" data-no-i18n>${ic('console')}${esc(name || 'PS5 · ' + host.slice(-4))}</span>`;
+    };
+    const tags = (date, id, now, key) => [now && '<span class="dl-tag now">Open now</span>', (sent.has(date) || sent.has(key)) && '<span class="dl-tag sent">Sent to the PS5</span>',
+      raw.has(key) && '<span class="dl-tag raw">Not decrypted yet</span>', ps5Tag(id)].filter(Boolean);
     const download = (id, i) => {
-      const date = id.split('/').pop(), now = date === open && !id.includes('/');
-      const openDel = !st.localEdit && !id.includes('/') && st.snapshot?.date === date;
-      return card({act: 'choose-backup', id, icon: 'download', title: i ? '' : 'Latest download', date, tags: tags(date, id, now), now, openDel, slots: !st.console,
+      // another PS5's download, with this one chosen, goes by its id alone: its date may match one of this PS5's
+      const date = id.split('/').pop(), other = offlineId(id) && !!st.console, mine = !offlineId(id), now = date === open && mine;
+      const openDel = !st.localEdit && mine && st.snapshot?.date === date;
+      const isSent = sent.has(id) || (!other && sent.has(date));
+      return card({act: 'choose-backup', id, icon: 'download', title: i ? '' : 'Latest download', date, tags: tags(other ? '' : date, id, now, id), now, openDel,
+        slots: !st.console || offlineId(id),
         delKind: 'download', delLabel: `${T(i ? 'Download' : 'Latest download')}, ${dateOf(date)}`,
-        data: ` data-latest="${!i}" data-sent="${sent.has(date)}"`});
+        data: ` data-latest="${!i}" data-sent="${isSent}" data-raw="${raw.has(id)}"`});
     };
     const recovered = r => {
       const now = !!openRec && r.id === openRec;
-      return card({act: 'choose-backup', id: r.id, icon: 'restore', title: 'Recovered copy', date: '@' + r.created, tags: tags(r.date, r.id, now), now, slots: !st.console,
+      return card({act: 'choose-backup', id: r.id, icon: 'restore', title: 'Recovered copy', date: '@' + r.created, tags: tags(offlineId(r.id) && st.console ? '' : r.date, r.id, now, ''), now,
+        slots: !st.console || offlineId(r.id),
         delKind: 'recovery', delLabel: `${T('Recovered copy')}, ${dateOf('@' + r.created)}`,
         sub: `<span class="dl-sub">Download date: ${when(r.date)}</span>`, data: ` data-latest="${r.date === latestDate}" data-sent="${sent.has(r.date)}"`});
     };
@@ -1827,9 +1879,10 @@
       tags: otherPlatform(f.platform) ? [platTag(f.platform)] : []});
     const more = (key, summary, list, open) => `<details class="dl-more" data-keep="${key}" ${S.keep[key] ?? open ? 'open' : ''}><summary>${summary}${n(list.length)}</summary>
         <ul class="dl-list">${list.join('')}</ul></details>`;
-    const recs = history.recoveries || [];
+    const recs = [...(history.recoveries || []), ...(history.elsewhereRecoveries || [])];
+    const rest = downloads.filter(id => id !== latest);
     return [latest ? `<ul class="dl-list">${download(latest, 0)}</ul>` : '<p class="note">No downloads on this computer yet.</p>',
-      downloads.length > 1 ? more('dlEarlier', 'Earlier downloads', downloads.slice(1).map((id, i) => download(id, i + 1)), false) : '',
+      rest.length ? more('dlEarlier', 'Earlier downloads', rest.map((id, i) => download(id, i + 1)), false) : '',
       recs.length ? more('dlRecovered', 'Recovered copies', recs.map(recovered), false) : '',
       files.length ? more('dlEdited', 'Saves edited on this computer', files.map(edited), !downloads.length) : ''].join('');
   }
@@ -1864,6 +1917,28 @@
       pickError(e);
     }
   }
+
+  // Open the folder (1.57.0): the file manager on where a download is kept (data-id: a download or recovered copy the
+  // lists offer, 'open' the download open now, none: where every download is). Only on this computer, as the lists are.
+  async function openFolder(b) {
+    if (!onThisComputer() || b.disabled) return;
+    b.disabled = true;
+    try {
+      await api('/api/local-open-folder', b.dataset.id ? {id: b.dataset.id} : {});
+      toast('The folder is open in a new window.', 'ok');
+    } catch (e) {
+      problemNear(b, {code: e.code || 'internal', detail: e.detail || ''}, {raw: e.code === 'open_folder_failed' ? e.detail : undefined});
+    } finally { b.disabled = false; }
+  }
+  // where the downloads are kept on this computer, and its folder button (state.savesFolder, loopback only)
+  const savesWhere = st => onThisComputer() && st?.savesFolder ? `<div class="saves-where"><p class="note"><span>Every download is kept in this folder, from every PS5, also after a restart:</span>
+      <code dir="ltr" data-no-i18n>${esc(st.savesFolder)}</code></p><div class="row">${folderButton('')}</div></div>` : '';
+  // the Connect and Download steps with no save open: the downloads already on this computer are safe and one click away
+  // (1.57.0: after a restart, players saw an empty step and thought their saves were gone)
+  const savesSafe = st => onThisComputer() && st?.savesHere && !st.hasSession && !returnFile
+    ? `<div class="callout info saves-safe" role="note"><strong>Your downloads are safe on this computer.</strong>
+        <span>Save Garage keeps every download, from every PS5, even after a restart. You don’t need to find your PS5 to open one.</span>
+        <div class="row"><button class="btn small" type="button" data-act="open-local-pick">${ic('pc')}Show my downloads</button>${folderButton('')}</div></div>` : '';
 
   // open a save of an earlier download, a save edited on this computer or a decrypted file, in place of what is open
   async function openLocalSave(path, body) {
@@ -2516,6 +2591,7 @@
         <p>Save Garage talks to your PS5 over your home network, so it finds it first.</p></section>
       <div class="stack st3-body">
         ${returnFile ? returnNote() : ''}
+        ${savesSafe(S.state)}
         ${st3Ready(['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'])}
         <div class="find st3-go">
           <button class="btn ${found ? '' : 'primary'}" data-act="discover" ${S.searching ? 'disabled aria-busy="true"' : ''}>${ic(S.searching ? 'spinner' : 'search')}${S.searching ? 'Searching…' : 'Find my PS5'}</button>
@@ -2999,6 +3075,7 @@
       <div class="stack st3-body">
         ${returnFile && (!S.state.hasSession || !S.state.paired) ? returnNote() : ''}
         ${signinFirst('download')}
+        ${savesSafe(S.state)}
         <div data-pending-decrypt></div>
         ${again ? '<div class="callout">You already have a save downloaded. Downloading again replaces it here, and edits you haven’t sent are lost.</div>' : ''}
         ${st3Ready(['In GTA VI, you saved to a manual slot (pause menu, then Game, then Save).', 'GTA VI is closed and the PS5 shows its home screen.'])}
@@ -17381,7 +17458,7 @@
     }
     return `
       <section class="title-card st3-head">${stepChip('send', st)}<h1>Send your save back</h1>
-        <p>Your edits are ready. The PS5 only takes a save when its old one is gone, so you delete that first.</p>
+        <p>Your edits are ready. The PS5 only takes a save once its old one is gone, so you delete it right before you send, in the steps below.</p>
         ${stepGuide('send')}</section>
       <div class="stack st3-body">
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
@@ -17389,17 +17466,20 @@
         ${accountChoice(st)}
         ${uploading && keyBlock(st) ? keyBusyCard(keyBlock(st), true) : ''}
         ${uploading ? '' : keyBlock(st) ? keyBusyCard(keyBlock(st)) : !S.keyCheck?.done ? '<p class="note" role="status">Checking GarlicSaves…</p>' : ''}
-        ${!uploading && (keyBlock(st) || !S.keyCheck?.done) ? '' : `<div class="st3-steps"><ol class="how">
-          <li><strong>${target ? 'Switch the PS5 to that account and delete its GTA VI save.' : 'Delete the GTA VI save on the PS5.'}</strong>${st3Screen(st3Menu([...PS5_MENU_DELETE, 'Grand Theft Auto VI']))}
-            <label class="check"><input type="checkbox" data-act="deleted" ${S.deleted ? 'checked' : ''}><span>I deleted the GTA VI save on my PS5</span></label></li>
+        ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true ? '' : sendSafeNotice()}
+        ${!uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !S.sendSafe) ? '' : `<div class="st3-steps"><ol class="how">
+          ${S.overwrite ? '<li><strong>Leave the GTA VI save on the PS5.</strong></li>' : `<li><strong>${target ? 'Switch the PS5 to that account and delete its GTA VI save.' : 'Delete the GTA VI save on the PS5.'}</strong>
+            <span class="path">Do it now, right before you send. Your backup is checked and kept on this computer.</span>${st3Screen(st3Menu([...PS5_MENU_DELETE, 'Grand Theft Auto VI']))}
+            <label class="check"><input type="checkbox" data-act="deleted" ${S.deleted ? 'checked' : ''}><span>I deleted the GTA VI save on my PS5</span></label></li>`}
           <li><strong>Click Send save to PS5, then start the transfer on the PS5.</strong>${st3Screen(`${st3Menu(PS5_MENU_TRANSFER)}${st3Pick('Save Garage', 'send')}${st3Menu(['Start Transfer'], 'Then choose')}`)}</li>
         </ol></div>`}
         ${snapshotNote(st)}
         ${st.slots.some(slot => slot.recovered) ? '<div class="callout info">Saves that hold your file from this computer keep their own mission titles on the PS5.</div>' : ''}
         ${st.slots.some(slot => slot.modified && slot.cloudRisk) ? `<div class="callout cloud-risk">${esc(CLOUD_RISK)}</div>` : ''}
-        <div class="row st3-go"><button class="btn primary" data-act="upload" ${(S.deleted || S.overwrite) && !running() && !keyBlock(st) ? '' : 'disabled'}>${ic('send', 1)}Send save to PS5</button>
+        <div class="row st3-go"><button class="btn primary" data-act="upload" ${sendReady(st) ? '' : 'disabled'}>${ic('send', 1)}Send save to PS5</button>
           <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>
-        ${S.deleted || S.overwrite || running() || keyBlock(st) || !S.keyCheck?.done ? '' : '<p class="note st3-why">Tick “I deleted the GTA VI save on my PS5” above first.</p>'}
+        ${running() || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true ? '' : !S.sendSafe ? '<p class="note st3-why">Tick “I understand” in the box above first.</p>'
+          : S.deleted || S.overwrite ? '' : '<p class="note st3-why">Tick “I deleted the GTA VI save on my PS5” above first.</p>'}
         ${running() ? '' : st3Time(JOB_TIME.upload)}
         ${jobBox('upload restore')}${stallSlot}
         ${summary || allList ? `<div class="send-lists">${summary}${allList}</div>` : ''}
@@ -17620,6 +17700,10 @@
           'When you send a save back, your PS5 receives it, and the other console is Save Garage. Only a download needs your PS5’s power button, because then your PS5 is the one sending. This page tells you when.',
           'If you pressed it, turn the PS5 on again, open Data Transfer and pick Save Garage again. If this page no longer waits for the PS5, click Send save to PS5 first.')],
       ['user-data', 'The PS5 asks what to transfer', para('Tick User data only, and leave Console Settings unticked. It’s the right option for sending your saves back. On a PS5 in Italian, leave Impostazioni della console unticked.')],
+      ['where', 'Where are my downloads and backups on this computer?',
+        () => para('Save Garage keeps every download on this computer: the original saves from your PS5, the backup it checks before a send-back, and your edits. They stay there after a restart, from every PS5 and every pairing, and only go when you delete them yourself.',
+          'Open a save on this computer lists them all, even before you find your PS5. A send-back that fails leaves them there too, so you can send again.')
+          + (onThisComputer() ? `${savesWhere(S.state)}${S.state?.savesFolder ? '' : `<div class="row">${folderButton('')}</div>`}` : '')],
       ['wont-load', 'If the save won’t load',
         howList([['Delete the GTA VI save on the PS5 again.', AFTER_DELETE], ['On the Send back step, click Put the originals back.', 'This swaps your untouched saves back in.'], ['Send the saves to the PS5 again.']])
         + para('Then try fewer edits, starting with ones labelled Tested on PS5.')]]],
@@ -18702,7 +18786,8 @@
             ${['waiting_receipts', 'waiting_console', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'need_power', 'choose_account'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
             ${logBlock(job)}</div>`;
         } else if (job.status === 'error') {
-          html = jobProblem({...job.error, slot: job.error?.slot || job.slotFile, log: job.log || []}, job.kind, 'job|' + (job.id ?? '') + '|' + (job.error?.code || ''));
+          html = (kinds.includes('upload') ? sendFailedSafe(st, job) : '')
+            + jobProblem({...job.error, slot: job.error?.slot || job.slotFile, log: job.log || []}, job.kind, 'job|' + (job.id ?? '') + '|' + (job.error?.code || ''));
         } else if (job.status === 'done') {
           html = `<div class="job ok"><div class="stage">${esc(stage)}</div>${backupNote(job)}${workerNote(job)}</div>`;
         }
@@ -19212,7 +19297,9 @@
       if (go) { if (toastEl.contains(b)) toastEl.classList.remove('show'); findGo(go); }
       return;
     }
-    if (a === 'deleted') { S.deleted = b.checked; const up = $('[data-act="upload"]'); if (up) up.disabled = !((S.deleted || S.overwrite) && !running() && !keyBlock(S.state)); return; }
+    if (a === 'deleted') { S.deleted = b.checked; const up = $('.st3-go [data-act="upload"]'); if (up) up.disabled = !sendReady(S.state); return; }
+    if (a === 'send-safe') { S.sendSafe = b.checked; try { localStorage.setItem(SEND_SAFE_KEY, b.checked ? '1' : '0'); } catch {} S.mainKey = ''; renderMain(); return; }
+    if (a === 'open-folder') { openFolder(b); return; }
     if (a === 'pick-exp') {                     // Completion's Experimental switch, the bar at the top of the tab (1.53.1)
       compExpSet(S.slot, b.checked);
       if (!b.checked && draftOf(S.slot).completion.sidemissions) { delete draftOf(S.slot).completion.sidemissions; renderPending(); renderCounts(); }
@@ -19359,7 +19446,7 @@
       if (running()) return;
       pickSay(null);
       const id = b.dataset.id, st = S.state;
-      if (st.console) {                          // opened as the download to edit and send
+      if (st.console && !offlineId(id)) {        // opened as the download to edit and send
         const why = snapshotWhy({older: b.dataset.latest !== 'true', sent: b.dataset.sent === 'true'});
         if (why && !confirm(T(`${why} Sending it replaces every GTA VI save on the PS5 with the versions from that download. Open it?`) + '\n' + dateOf(id.split('/')[0]))) return;
         if (dirtySlots(st).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
@@ -19376,7 +19463,7 @@
         box.innerHTML = names.length ? `<p class="note">Choose the save to edit.</p><div class="saves wrap">${names.map(name => `
             <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}"><span class="k">${slotLabel(name)}</span>
               <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span></button>`).join('')}</div>`
-          : '<p class="note">There are no decrypted saves in this download.</p>';
+          : `<p class="note">This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.</p><div class="row">${folderButton(id)}</div>`;
       }).catch(e => { if (box.isConnected) box.innerHTML = problemCard(e, {level: 3}); });
       return;
     }
@@ -20509,7 +20596,7 @@
     if (el.hasAttribute('data-reuse-download')) S.reuse = el.checked;
     if (el.hasAttribute('data-ipv4-send')) { S.ipv4 = el.checked; try { localStorage.setItem(IPV4_KEY, el.checked ? '1' : '0'); } catch {} }
     if (el.hasAttribute('data-global-ipv6')) { S.globalIpv6 = el.checked; try { localStorage.setItem(GLOBAL_IPV6_KEY, el.checked ? '1' : '0'); } catch {} }
-    if (el.hasAttribute('data-overwrite-send')) { S.overwrite = el.checked; const up = $('[data-act="upload"]'); if (up) up.disabled = !((S.deleted || S.overwrite) && !running() && !keyBlock(S.state)); }
+    if (el.hasAttribute('data-overwrite-send')) { S.overwrite = el.checked; S.mainKey = ''; renderMain(); $('[data-overwrite-send]')?.focus({preventScroll: true}); }   // the notice and step 1 say what it does
     if (el.checked && el.nextElementSibling?.classList.contains('track')) ignite(el.nextElementSibling);   // a switch lights up when turned on
   });
 

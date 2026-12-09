@@ -2460,6 +2460,19 @@ while a file is open on its own every other client is refused.
   download or recovery id), its decrypted story saves, `{"slots": {"SARC0001": "<mission title>", "memory.dat": "…"},
   "savedAt": {"SARC0001": "2026-11-20T16:27:05Z", "memory.dat": null}}` (each save's `savedAt`, see the state's `slots`).
   `POST /api/open-backup-slot` with `{"backup", "name"}` opens one of them on its own, with its `savedAt`.
+- From 1.57.0 a download is listed whenever its original (`orig/`) is on this computer, decrypted or not (a download
+  GarlicSaves couldn't decrypt used to be left out of both lists), and from every PS5: the folders of every
+  `consoles/<hostId>` are read, whichever pairing made them. Both lists add `notDecrypted` (the ids of downloads with no
+  decrypted save yet), `consoles` (`{"<HOSTID>": "<PS5 name>"}`, kept in `consoles/<hostId>/console.json` when a PS5
+  is chosen) and `folder` (where the downloads are kept). `/api/local-history` adds the other PS5s' downloads as
+  `elsewhere` (`<console>/<date>`, opened as with `/api/offline-backups`), with `elsewhereRecoveries`, `elsewhereSent`
+  and `elsewhereNotDecrypted`, and `console` (the chosen PS5's hostId); `/api/offline-backups` adds `sentIds`. The
+  state says how many downloads there are (`savesHere`) and where (`savesFolder`), to this computer only (null to
+  others).
+- `POST /api/local-open-folder` with `{"id": "…"}` (this computer only, 1.57.0) shows a folder in the file manager:
+  a download or recovered copy the lists offer, `"open"` for the download open now, or none for where every download
+  is kept. Answers `{"opened": true, "path": "…"}`; `bad_slot` for any other id, `no_session` for `"open"` with none,
+  `open_folder_failed` (its detail the folder's path) when no window could be opened.
 - `POST /api/local-delete` with `{"kind": "edited" | "download" | "recovery", "id": "…"}` (this computer only) deletes
   a file edited on its own (its `id` from `/api/local-library`), a download with its backups and recovered copies
   (`<date>` with a PS5 chosen, `<console>/<date>` before), or one recovered copy (`<date>/<copy>` or
