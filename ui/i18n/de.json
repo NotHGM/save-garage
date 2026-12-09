@@ -7040,5 +7040,19 @@
 "Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "Ohne die Schutzweste gespeichert: Lucia besitzt sie nicht, und das Spiel zeigt ein gespeichertes Outfit mit einem Teil, das sie nicht besitzt, eventuell nicht an.",
 "Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "Ohne die Schutzweste gespeichert: Jason besitzt sie nicht, und das Spiel zeigt ein gespeichertes Outfit mit einem Teil, das er nicht besitzt, eventuell nicht an.",
 "To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "Um den Platz zu wählen, in den ein fertiges Outfit kommt, wähle das Outfit bei einem leeren Platz aus.",
-"Goes into the outfit slot you chose when you save.": "Kommt beim Speichern in den Outfit-Platz, den du gewählt hast."
+"Goes into the outfit slot you chose when you save.": "Kommt beim Speichern in den Outfit-Platz, den du gewählt hast.",
+"Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.": "Das Laufwerk deines Computers ist voll, deshalb konnte Save Garage seine Arbeitsdateien nicht speichern. Schaffe etwas Platz auf dem Laufwerk mit dem Datenordner von Save Garage (es braucht mindestens einige hundert MB für einen Download und seine Sicherung) und versuche es dann noch einmal.",
+"This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.": "Dieser Computer hat Save Garage nicht in seinen Datenordner schreiben lassen. Meist blockiert das ein Virenschutz oder der überwachte Ordnerzugriff von Windows. Erlaube Save Garage dort und versuche es dann noch einmal.",
+"Your computer’s drive is full": "Das Laufwerk deines Computers ist voll",
+"Free up space on the drive that holds Save Garage’s data folder.": "Schaffe Platz auf dem Laufwerk mit dem Datenordner von Save Garage.",
+"Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.": "Leere den Papierkorb und lösche oder verschiebe große Dateien, die du nicht brauchst, etwa alte Videos oder Downloads.",
+"Leave at least a few hundred MB free.": "Lass mindestens einige hundert MB frei.",
+"Save Garage couldn’t write in its data folder": "Save Garage konnte nicht in seinen Datenordner schreiben",
+"Allow Save Garage in your antivirus, or add its data folder as an exception.": "Erlaube Save Garage in deinem Virenschutz oder füge seinen Datenordner als Ausnahme hinzu.",
+"If Controlled Folder Access is on, allow Save Garage there.": "Wenn der überwachte Ordnerzugriff an ist, erlaube Save Garage dort.",
+"Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.": "Windows-Sicherheit, dann Viren- & Bedrohungsschutz, dann Ransomware-Schutz verwalten, dann App durch überwachten Ordnerzugriff zulassen.",
+"Close any program or folder window that has Save Garage’s files open.": "Schließe alle Programme und Ordnerfenster, die Dateien von Save Garage geöffnet haben.",
+"Save Garage’s data folder:": "Datenordner von Save Garage:",
+"Free space on that drive: {0} MB": "Freier Platz auf diesem Laufwerk: {0} MB",
+"Free space on that drive: {0} GB": "Freier Platz auf diesem Laufwerk: {0} GB"
 }

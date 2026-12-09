@@ -508,6 +508,10 @@
     // the PS5 asked for IPv6 data, psutil couldn't be loaded and Windows' own adapter list couldn't be read (PR #18)
     adapter_query_failed: 'Windows couldn’t list this computer’s network adapters. Unzip the whole Save Garage download into a new folder and start it from there.',
     tool_failed: 'Save processing failed. Open the details below.',
+    // 1.57.0 (jriftq, Discord, Windows: "Problem: internal ... OSError(28, 'No space left on device')"): the drive that holds
+    // the data folder is full, or this computer didn't let Save Garage write in it (engine os_fail, need_room)
+    disk_full: 'Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.',
+    data_folder_denied: 'This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.',
     internal: 'Something went wrong. Open the details below.',
     busy: 'Another task is running. Wait for it to finish.',
     bad_request: 'That choice is no longer available. Start the download again.',
@@ -729,6 +733,15 @@
     selection_changed: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of Save Garage, changed what is open.', steps: ['Reload the page.', 'Try again.']},
     no_slot: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of Save Garage, changed what is open.', steps: ['Reload the page.', 'Try again.']},
     delete_failed: {title: 'That couldn’t be deleted', why: 'Another program may be using it.', steps: ['Close anything that uses it, such as a folder window.', 'Try again.']},
+    // 1.57.0: a full drive, or a write in the data folder refused. The card shows the folder (state.dataFolder, this computer
+    // only) and the free space when the engine could read it (error.free), and opens the folder (kept_folder 'data')
+    disk_full: {title: 'Your computer’s drive is full', why: null,
+      steps: [['Free up space on the drive that holds Save Garage’s data folder.', 'Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.'],
+        'Leave at least a few hundred MB free.', 'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
+    data_folder_denied: {title: 'Save Garage couldn’t write in its data folder', why: null,
+      steps: ['Allow Save Garage in your antivirus, or add its data folder as an exception.',
+        ['If Controlled Folder Access is on, allow Save Garage there.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
+        'Close any program or folder window that has Save Garage’s files open.', 'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
     open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'Save Garage couldn’t open a window for it on this computer. Your saves are still there.',
       steps: ['Open Show details and copy the folder’s path.', 'Paste it into your file manager’s address bar.']},
     // encrypted PS5 saves
@@ -818,9 +831,15 @@
     if (/backup service: .*\(HTTP 403\b/.test(d)) return 'backup_refused';
     return code;
   }
+  // the data folder (state.dataFolder: sent to this computer only, as the downloads' folder is), for the disk_full and
+  // data_folder_denied cards; set as each state arrives
+  let pbDataFolder = null;
+  const DATA_CODES = ['disk_full', 'data_folder_denied'];
+  const pbSize = b => b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${Math.floor(b / 1048576)} MB`;
   function problemOf(err, ctx = {}) {
     const e = typeof err === 'string' ? {code: err} : err || {};
-    const raw = e.code || 'internal', perm = ctx.perm ?? /PermissionError/.test(e.detail || '');
+    // a PermissionError is the Linux port card, unless the engine named it (data_folder_denied: a file in the data folder)
+    const raw = e.code || 'internal', perm = ctx.perm ?? (!DATA_CODES.includes(raw) && /PermissionError/.test(e.detail || ''));
     const code = perm ? 'permission' : pbCode(raw, e.detail);
     let base = PB[code], fam = null;
     if (!base && code === 'permission') base = {title: 'This computer blocked the PS5 connection', why: 'Linux lets programs use the connection Save Garage needs only when you allow it.',
@@ -864,6 +883,12 @@
     // the fix: the action that failed, again (the Xbox flow says which one in ctx.retry, [its action, the label])
     if (p.fix?.retry) { const r = ctx.kind === 'xbox' ? ctx.retry : PB_RETRY[ctx.kind]; p.fix = r ? (ctx.kind === 'xbox' ? {xboxAct: r[0], label: r[1]} : {act: r[0], label: r[1]}) : null; }
     if (p.fix?.back) p.fix = {...p.fix, data: {back: SIGNIN_BACK[ctx.kind] || ''}};
+    // a full drive, a refused write: where the data folder is and how much is free, and Open the folder on this computer
+    if (DATA_CODES.includes(raw)) {
+      p.folder = pbDataFolder || null;
+      p.free = raw === 'disk_full' && Number.isFinite(e.free) && e.free >= 0 ? pbSize(e.free) : null;
+    }
+    if (p.fix?.here && !pbDataFolder) p.fix = null;
     p.help ||= HELP_ERR[raw] || null;
     p.guide ||= GUIDE_ERR[raw] || GUIDE_ERR[code] || null;      // the matching savegarage.dev page, by code
     // Show details: the code, then what the engine said, then its log (technical, in English, for a report)
@@ -875,6 +900,9 @@
   // the card's HTML. opts: ctx (as problemOf), compact (no Why label: the pending bar), level (the title's heading level,
   // 2 by default), close (a Close button), title / whyHtml / steps / fixHtml (the caller's own, in place of the code's)
   let pbSeq = 0;
+  // the data folder's path (never translated) and the drive's free space, under Why, for disk_full and data_folder_denied
+  const pbWhere = p => (p.folder ? `<p class="pb-where"><span>Save Garage’s data folder:</span> <code dir="ltr" data-no-i18n>${esc(p.folder)}</code></p>` : '')
+    + (p.free ? `<p class="pb-where"><span>Free space on that drive: ${esc(p.free)}</span></p>` : '');
   const pbHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
   function problemCard(err, opts = {}) {
     const p = err?.pb ? err : problemOf(err, opts.ctx);
@@ -895,7 +923,7 @@
     return `<section class="pb-card pb-${p.tone === 'warn' ? 'warn' : 'bad'}${opts.compact ? ' pb-compact' : ''}" aria-labelledby="${id}" data-pb="${esc(p.key || p.code)}" tabindex="-1">
       <div class="pb-say" role="alert"><div class="pb-head"><span class="pb-sign" aria-hidden="true">${sign(p.tone === 'warn' ? 'caution' : 'danger')}</span>
         <h${lvl} class="pb-title" id="${id}"><span class="vh">${p.tone === 'warn' ? 'Needs your attention:' : 'Problem:'} </span><span>${esc(title)}</span></h${lvl}></div>
-        ${why ? `<div class="pb-why"><span class="pb-label">Why this happened</span><p>${why}</p></div>` : ''}</div>
+        ${why ? `<div class="pb-why"><span class="pb-label">Why this happened</span><p>${why}</p>${pbWhere(p)}</div>` : ''}</div>
       ${steps.length ? `<div class="pb-fix"><span class="pb-label">How to fix it</span><ol class="pb-steps">${steps.map(li).join('')}</ol></div>` : ''}
       ${acts ? `<div class="pb-acts">${acts}</div>` : ''}
       ${raw ? `<details class="log pb-details"><summary>${ic('chevron-down')}<span>Show details</span></summary><div class="pb-raw"><pre tabindex="0" data-no-i18n>${esc(raw)}</pre>
@@ -1023,6 +1051,7 @@
       const e = new Error((data && data.error) || 'request_failed');
       e.code = (data && data.error) || 'request_failed';
       e.detail = data && data.detail;
+      if (data && Number.isFinite(data.free)) e.free = data.free;      // disk_full: the bytes free (1.57.0)
       throw e;
     }
     return data;
@@ -1034,7 +1063,7 @@
       const out = await api(path, body ?? {});
       if (after) after(out);
     } catch (e) {
-      S.localError = {code: e.code || 'request_failed', detail: e.detail || '', at: Date.now()};
+      S.localError = {code: e.code || 'request_failed', detail: e.detail || '', free: e.free, at: Date.now()};
       renderJob(); renderPending();             // on the Edit step the bar is where it shows (localErrLine)
     }
   }
@@ -1224,6 +1253,7 @@
       if (returnTarget) S.slot = returnTarget;
     }
     S.state = st;
+    pbDataFolder = st.dataFolder || null;
     window.SGPlatformChoice.setSupported(st.xboxCloud?.supported === true);
     window.SGXboxFlow.update(st);
     if (supportDlg?.dataset.mode === 'ask' && job.status === 'running') supportClose();   // never during a job

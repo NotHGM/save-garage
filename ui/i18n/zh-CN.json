@@ -7043,5 +7043,19 @@
 "Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "保存时不含防弹衣：Lucia 没有防弹衣，而含有她没有的物品的已保存服装可能不会在游戏中显示。",
 "Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "保存时不含防弹衣：Jason 没有防弹衣，而含有他没有的物品的已保存服装可能不会在游戏中显示。",
 "To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "要选择现成服装放入的栏位，请在空栏位上选择该服装。",
-"Goes into the outfit slot you chose when you save.": "保存时会放入你选择的服装栏位。"
+"Goes into the outfit slot you chose when you save.": "保存时会放入你选择的服装栏位。",
+"Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.": "你的电脑磁盘已满，所以 Save Garage 无法保存它的工作文件。请在存放 Save Garage 数据文件夹的磁盘上腾出一些空间（下载及其备份至少需要几百 MB），然后重试。",
+"This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.": "这台电脑不允许 Save Garage 写入它的数据文件夹。通常是杀毒软件或 Windows 的受控制文件夹访问拦截了它。请在那里允许 Save Garage，然后重试。",
+"Your computer’s drive is full": "你的电脑磁盘已满",
+"Free up space on the drive that holds Save Garage’s data folder.": "请在存放 Save Garage 数据文件夹的磁盘上腾出空间。",
+"Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.": "清空回收站，并删除或移走不需要的大文件，例如旧视频或下载内容。",
+"Leave at least a few hundred MB free.": "至少留出几百 MB 的空闲空间。",
+"Save Garage couldn’t write in its data folder": "Save Garage 无法写入它的数据文件夹",
+"Allow Save Garage in your antivirus, or add its data folder as an exception.": "在杀毒软件中允许 Save Garage，或把它的数据文件夹添加为例外。",
+"If Controlled Folder Access is on, allow Save Garage there.": "如果开启了受控制文件夹访问，请在那里允许 Save Garage。",
+"Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.": "依次打开 Windows 安全中心、病毒和威胁防护、管理勒索软件防护、允许应用通过受控制文件夹访问。",
+"Close any program or folder window that has Save Garage’s files open.": "关闭所有打开了 Save Garage 文件的程序或文件夹窗口。",
+"Save Garage’s data folder:": "Save Garage 数据文件夹：",
+"Free space on that drive: {0} MB": "该磁盘的可用空间：{0} MB",
+"Free space on that drive: {0} GB": "该磁盘的可用空间：{0} GB"
 }
