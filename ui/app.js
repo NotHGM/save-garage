@@ -10066,7 +10066,7 @@
     const expBar = `<div class="ga-exp-top${expOn ? ' is-on' : ''}"><label class="toggle exp-switch"><input type="checkbox" role="switch" id="ga-exp" data-ga-exp aria-describedby="ga-exp-top-help" ${expOn ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label>
       <p class="note" id="ga-exp-top-help">Unlocks what no PS5 has tested yet: story safehouses, impound lots, garages never on sale, cars without a record, and mods and liveries from the 3D editor.</p></div>`;
     // 1.53.0: each sub-tab opens with one sentence and its steps (GA3_LEAD); Your garages marks the step the player is on
-    const [leadT, leadSteps] = GA3_LEAD[sub];
+    const [leadT, leadSteps] = GA3_LEAD[sub] || ['', []];   // a sub tab without a lead still opens (#221)
     const mineStep = sub !== 'mine' ? -1 : Object.keys(S.ga.open).some(k => k.startsWith(s.file + ':') && S.ga.open[k]) ? 2 : S.ga.garageKey ? 1 : 0;
     const lead = `<div class="ga3-lead"><p class="ga3-lead-t">${leadT}</p>${ga3Steps(leadSteps, mineStep)}</div>`;
     return head + expBar + `<div class="ga-sum" id="ga-sum">${gaSummary(s, plan)}</div>` + gaSubTabs(s, plan, sub) + `<div class="ga-stage" id="ga-stage" role="tabpanel" aria-labelledby="ga-tab-${sub}">${lead}${body}</div>`;
@@ -12772,7 +12772,7 @@
   function mmKeep(file, car) {
     if (car?.kind !== 'car') return;
     const all = mmKept(), m = all[car.v.key] || {};
-    for (const e of Object.values(pmStore(file, car))) for (const w of e.put || []) if (e.from) m[w] = e.from;
+    for (const e of Object.values(pmStore(file, car))) for (const w of e.put || []) if (e.from && !(car.v.mods?.words || []).some(h => h.toLowerCase() === String(w).toLowerCase())) m[w] = e.from;   // MY MODS 1.57 (expcodes): not a word the car had already
     all[car.v.key] = m;
     try { localStorage.setItem('mm-saved', JSON.stringify(all)); } catch { /* full or private */ }
   }
@@ -13614,7 +13614,12 @@
     if (a === 'ge-reset') {
       const car = geCar(), g = s && gaDraft(s.file);
       if (S.ga.sub === 'merge') {                          // MY MODS: Merge Cars' undo: own-part picks and merges
-        if (car?.kind === 'car') { delete g.mods[car.v.key]; delete g.mm[car.v.key]; } else if (car?.kind === 'add') delete car.a.mods; else if (car) delete E.look[car.id];
+        if (ST.on && car) { ST.hist.push(stSnap(s.file, car)); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = []; }   // MY MODS: the studio can undo it
+        if (car?.kind === 'car') {
+          delete g.mods[car.v.key];
+          const m = g.mm[car.v.key];            // MY MODS 1.57 (expcodes): what is already saved stays, only the unsaved picks go
+          if (m) { for (const k of Object.keys(m)) if (!m[k]?.saved) delete m[k]; if (!Object.keys(m).length) delete g.mm[car.v.key]; }
+        } else if (car?.kind === 'add') delete car.a.mods; else if (car) delete E.look[car.id];
         if (car) delete E.pm?.[car.id];
         gaTidy(s.file); gaRender(); return;
       }

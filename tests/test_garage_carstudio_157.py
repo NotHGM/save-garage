@@ -14,7 +14,8 @@ Node.js on the page's own code (stEditor, stAct and their helpers, with the rest
 - the part list's search, Stock and the "In your save" line;
 - every vehicle to try on (All vehicles) and its pick; the way in and out (st-enter / st-exit) keeps the tab you came from;
 - the static wiring: every st-* action rendered has a branch in stAct, both editors open the studio, the wheel zooms its
-  view, the page class, and its stylesheet is linked;
+  view, the page class, its stylesheet is linked, and the two Merge Cars fixes taken from the fork (Undo keeps what is
+  already saved; a word the car already had is not recorded as put on by My Mods);
 - the credit to expcodes in the app, CREDITS.md and the stylesheet's header, and the new strings in all 12 languages."""
 import json
 import pathlib
@@ -200,6 +201,12 @@ class StudioWiring(unittest.TestCase):
         self.assertIn('.st {', css)
         self.assertNotIn('mm-refresh', css)            # the fork's developer refresh button stays out
         self.assertNotIn('.st-imp', css)               # Import 3D models is not ported
+
+    def test_merge_cars_fixes_from_the_fork(self):
+        reset = self._fn_body('geAct')
+        self.assertIn('if (!m[k]?.saved) delete m[k]', reset)          # Undo keeps the merges already in the save
+        self.assertIn("!(car.v.mods?.words || []).some(h => h.toLowerCase() === String(w).toLowerCase())", self._fn_body('mmKeep'))
+        self.assertIn("GA3_LEAD[sub] || ['', []]", self.app)
 
     def test_nothing_new_is_written(self):
         # a pick is geSelect's (Mod shop, Experimental only), a look is pmPreset's (Merge Cars): no new request key
