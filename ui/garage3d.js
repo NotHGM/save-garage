@@ -114,6 +114,29 @@ export function readGarage(j, base) {
   return out;
 }
 
+// THE CARGO SECTION (1.57.0): the game's truck-bed cargo props (boxes, coolers, tools, litter ...) as models of their
+// own, from the web3d export of the game's prop models: cargo.props {key: {name, title, group, file, bytes, triangles,
+// size: [x, y, z] metres (glTF axes), hd: {file, bytes, triangles}}}, key = joaat of the model name. Each prop sits at
+// its own origin; nothing places it on a car yet. Versions before 1.57.0 read only format, mod_slots and vehicles, so
+// they skip this section. readCargo(j, base): the props, checked ({key: {name, title, group, size, src, hd}})
+const MAX_CARGO = 2000;
+export function readCargo(j, base) {
+  const out = {};
+  if (!j || typeof j !== 'object' || !String(j.format || '').startsWith('save-garage-web3d/')) return out;
+  const props = j.cargo?.props;
+  if (!props || typeof props !== 'object' || Array.isArray(props)) return out;
+  for (const [k, x] of Object.entries(props).slice(0, MAX_CARGO)) {
+    if (!HEX.test(k) || !x || typeof x !== 'object') continue;
+    const src = srcOf(x, base);
+    if (!src) continue;
+    const name = typeof x.name === 'string' && /^[a-z0-9_]{1,80}$/.test(x.name) ? x.name : '';
+    const size = Array.isArray(x.size) && x.size.length === 3 && x.size.every(v => Number.isFinite(v) && v >= 0 && v < 100) ? x.size : null;
+    out[k] = {name, title: typeof x.title === 'string' ? x.title.slice(0, 80) : name,
+      group: typeof x.group === 'string' && /^[a-z0-9_ ]{1,40}$/.test(x.group) ? x.group : '', size, src, hd: srcOf(x.hd, base)};
+  }
+  return out;
+}
+
 // the pieces only a police or emergency configuration has (no civilian configuration of the model has them): its light
 // bar, lamps and push bar. The viewer looks for the lamps among them.
 export function sirenPieces(v, n) {
