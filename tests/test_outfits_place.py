@@ -53,6 +53,7 @@ WANT_J = {'6d89bedc': ('e9816d77', 'The Cartel Heist', 13), '880274e1': ('37108f
           '9c0b9d3b': ('30005f6d', 'Jumpsuit', 8), '9dc7a0b3': ('050f6e37', 'Operation Savage Glory', 10),
           'b8a05664': ('0ce5d246', 'Soldier', 19), 'ca6379ea': ('6d7920f8', 'Police', 16),
           'fd375f91': ('5f04e6e1', 'Bird in the Hand', 11)}
+VEST = 'aa9decef'                                               # Lucia's Body Armor vest (outfits.OWNED_ONLY)
 BODY = 23                                                       # the body/appearance items a captured look starts with
 
 
@@ -165,8 +166,9 @@ class Leonida(unittest.TestCase):
     def test_nine_write_in_order(self):
         """On a save with every outfit slot empty the nine go into the first nine listed outfit slots in the save's order
         (a1205245, which the game doesn't list, skipped), in outfitdata's order, each the source record with only its
-        key changed; nothing else in the section changes; again changes nothing."""
-        b = T.save()
+        key changed; nothing else in the section changes; again changes nothing. Lucia owns her Body Armor vest, as on
+        the PS5 test's save (three of them hold it, outfits.py PIECES ONLY AN OWNER CAN WEAR)."""
+        b = T.save(lucia_owned=[VEST])
         out, log = savedit.apply(b, {'outfits': {'lucia': [o['id'] for o in LEONIDA]}})
         t0, t1 = fl.Save(b).text(O.SEC), fl.Save(out).text(O.SEC)
         want = t0
@@ -223,7 +225,7 @@ class Leonida(unittest.TestCase):
 
     def test_place_replaces_a_chosen_slot(self):
         """'place' puts an outfit into the slot the player names: a slot being cleared (a replace), or an empty one."""
-        full = T.save(lucia=T.full_outfits(), lucia_owned=T.OWN)
+        full = T.save(lucia=T.full_outfits(), lucia_owned=T.OWN + [VEST])     # she owns the vest Bird in the Hand holds
         bird = next(o for o in LEONIDA if o['name'] == 'Bird in the Hand')
         self.assertEqual(next(x for x in T.chars(full)['lucia']['outfits'] if x['id'] == bird['id'])['state'], 'slot_in_use')
         choice = {'lucia': {'add': [bird['id']], 'clear': ['9c0b9d3b'], 'place': {bird['id']: '9c0b9d3b'}}}
@@ -235,7 +237,7 @@ class Leonida(unittest.TestCase):
         self.assertEqual([(x['label'], x['slots']) for x in log if x['what'] == 'outfits'], [('Saved outfits added (Lucia)', ['9c0b9d3b'])])
         self.assertEqual(savedit.apply(out, {'outfits': choice}), (out, []))      # the same replace again: nothing
         # into an empty slot that isn't the first one (and not its own)
-        b = T.save()
+        b = T.save(lucia_owned=[VEST])
         out2, log2 = O.apply(b, {'lucia': {'add': [bird['id']], 'place': {bird['id']: 'fefd631d'}}})
         self.assertEqual(rec(out2, 'lucia', 0xfefd631d), O.outfit_text(bird, 0xfefd631d))
         self.assertEqual(rec(out2, 'lucia', int(bird['slot'], 16)), O.empty_text(int(bird['slot'], 16)))

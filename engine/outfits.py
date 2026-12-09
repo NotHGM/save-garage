@@ -77,7 +77,8 @@ WHERE AN OUTFIT GOES
       first one the save lists, skipping a1205245 (HIDDEN), and an outfit is skipped once no listed slot is empty or
       10 are filled (THE 10-OUTFIT LIMIT).
   The record written is the source record with its $key set to the slot it goes into: the kits, label and flag text
-  exactly as the source save has them; in its own slot, the source record byte for byte. An outfit counts as in a save
+  exactly as the source save has them; in its own slot, the source record byte for byte (1.57.0: less a piece the
+  character doesn't own and Save Garage can't give, PIECES ONLY AN OWNER CAN WEAR). An outfit counts as in a save
   ('has') when any outfit slot holds that record whatever its key, so the same outfit is never written twice.
 
 WHAT IT CHANGES
@@ -132,6 +133,25 @@ STORY OUTFITS (1.53.0, experimental)
   'title', 'group' (the mission, else the chapter), 'chapter', 'mission' and 'descIds' for the page's Story outfits
   list, which adds them one at a time: 'all' leaves them out. None is tested on a PS5.
 
+PIECES ONLY AN OWNER CAN WEAR: THE BODY ARMOUR (1.57.0, OWNED_ONLY)
+  Discord (elputoshars, Xbox, and a second player; GitHub #211 on Xbox too): Lucia's ready-made "The Cartel Heist"
+  added to a save with free slots never showed in her wardrobe, while Jason's "The Cartel Heist" added the same way and
+  her own outfit did. The two records differ in one way that matters: hers holds aa9decef,
+  garment_s01_armortorsomilitary_fr1_000_001, the Body Armor vest the gun shop sells her (player.VEST), and his holds
+  82c4094b, a costume colour of his armour that is no item at all. The vest is an item of the game's item database
+  (gamewardrobeitems.GAME_ITEMS) that Save Garage doesn't offer (several wardrobe slots: NOT_OFFERED), so step 1 below
+  never gives it, and a character who hasn't bought armour has no vest row (items.py, removing body armour: the second
+  playthrough's saves hold none). Every PS5 test that listed Lucia's Cartel Heist, Operation Savage Glory and Bird in
+  the Hand (the three bundled outfits with the vest: research_scratch ps5test-145, player-model saves-1737, leonida
+  batch2 and birdtest) ran on a save where she owned it, while each piece a PS5 showed hiding her saved outfits
+  (equip.HIDES: the Earthy Green vest 39fc8baa and the work boots e54125f5) is an item-database garment she didn't
+  own there. Costume pieces with no item never needed owning (docs/outfit-notes.md). So such a piece is only written
+  when the character owns that very garment (a row in its inventory): otherwise the outfit is written without it, the
+  rest of the record exactly as bundled, and read() and the log name what was left out ('leftOut'). An outfit is 'has'
+  whichever of the two records a slot holds. OWNED_ONLY is that kind of piece in the bundled and story outfits: Lucia's
+  vest (the three above and three story looks, among them The Cartel Heist 02 and 04) and three colours of Jason's vest
+  in three of his story looks. Not tested on a console yet.
+
 RISK: shown in the Wardrobe (no switch). The bundled outfits were tested on a PS5 after title update 930.087.001 (30 Nov
 2026, the owner's SARC0006), each in its own slot: they were listed in the game and could be worn. The nine 'leonida'
 outfits of Lucia's were tested on the owner's PS5 on 2-3 Dec 2026 in the slots outfitdata gives them, two of them in a
@@ -146,6 +166,7 @@ import re
 
 import featurelib as fl
 import gamelabels
+import gamewardrobeitems
 import garmentdata
 import guns
 import items
@@ -327,11 +348,17 @@ def empty_text(slot):
     return record_text(slot, (), 0, 0)
 
 
-def outfit_text(o, slot=None):
+def outfit_text(o, slot=None, drop=()):
     """The source record of an outfit (outfitdata.OUTFITS entry), with the key of `slot` (an int) when it goes into another
-    outfit slot than its own: the kits, label and flag text the same either way."""
-    return record_text(int(o['slot'], 16) if slot is None else slot, [(int(g, 16), int(s, 16)) for g, s in o['kits']],
-                       int(o['label'], 16), o['flag'])
+    outfit slot than its own: the kits, label and flag text the same either way. drop: garments (hex) written without
+    (left_out, PIECES ONLY AN OWNER CAN WEAR), every other kit as bundled, in its order."""
+    return record_text(int(o['slot'], 16) if slot is None else slot,
+                       [(int(g, 16), int(s, 16)) for g, s in o['kits'] if g not in drop], int(o['label'], 16), o['flag'])
+
+
+def _bodies(o):
+    """The records (after the slot key) an outfit may be in a save as: as bundled, and without its OWNED_ONLY pieces."""
+    return {_body(outfit_text(o)), _body(outfit_text(o, drop=OWNED_ONLY.get(o['id'], ())))}
 
 
 def _body(rec):
@@ -343,6 +370,34 @@ def _catalog(g, who):
     """The garment's catalogue entry when it is clothing the Wardrobe adds to this character, else None."""
     e = items.ITEMS.get(int(g, 16))
     return e if e and items.WHO_CODE[who] in e['c'] and e['k'] not in GEAR else None
+
+
+def owned_only(g, who):
+    """Whether a garment (hex or int) is a piece only an owner can wear in a saved outfit (PIECES ONLY AN OWNER CAN WEAR):
+    a garment of the game's item database that Save Garage doesn't add to this character's wardrobe."""
+    h = g if isinstance(g, str) else '%08x' % g
+    return (h in gamewardrobeitems.GAME_ITEMS and (gamewardrobeitems.NOT_OFFERED.get(h) or (None, None))[1] == 'garment'
+            and _catalog(h, who) is None)
+
+
+# {outfit id: (garment hex, ...)}: the OWNED_ONLY pieces of each bundled and story outfit that holds one
+OWNED_ONLY = {o['id']: tuple(g for g, _ in o['kits'] if owned_only(g, o['who'])) for o in D.OUTFITS}
+OWNED_ONLY = {i: gs for i, gs in OWNED_ONLY.items() if gs}
+
+
+def left_out(o, have):
+    """The OWNED_ONLY pieces (hex) of an outfit that are written without, for a character whose inventory holds `have`
+    (ints; None when it can't be read, which leaves them all out)."""
+    return [g for g in OWNED_ONLY.get(o['id'], ()) if have is None or int(g, 16) not in have]
+
+
+def _have(b, who):
+    """The garments (ints) of a character's inventory, or None when it can't be read."""
+    try:
+        _, invs = guns._inventories(fl.Save(b).text(money.SEC_INV))
+        return items._State(invs[NTH[who]], who).have
+    except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
+        return None
 
 
 # ---------------------------------------------------------------- the layout
@@ -437,9 +492,9 @@ def _slots(t, spans):
 
 
 def _at(recs, o):
-    """The outfit slot holding this outfit (its record, whatever the key), or None."""
-    body = _body(outfit_text(o))
-    return next((slot for slot, rec in recs.items() if _body(rec) == body), None)
+    """The outfit slot holding this outfit (its record, whatever the key, with or without its OWNED_ONLY pieces), or None."""
+    bodies = _bodies(o)
+    return next((slot for slot, rec in recs.items() if _body(rec) in bodies), None)
 
 
 def _leftover(slot, rec):
@@ -502,9 +557,10 @@ def _state(recs, o):
     return 'add' if room else 'slot_in_use'
 
 
-def _plan(recs, adds, clears, places):
+def _plan(recs, adds, clears, places, have=None):
     """Where one character's outfits go. recs: its outfit slots ({slot: record bytes}); adds: outfit ids in outfitdata's
-    order; clears: slots to empty; places: {id: slot} chosen by the player. -> ({slot: the record it should hold}, for the
+    order; clears: slots to empty; places: {id: slot} chosen by the player; have: the garments (ints) its inventory
+    holds, for the OWNED_ONLY pieces written (None: none of them). -> ({slot: the record it should hold}, for the
     cleared slots and the outfits placed; {id: 'add' | 'has' | 'slot_in_use'}; {id: slot it goes into}).
     Two rounds: the player's places (each into its slot, if that is empty or being cleared); then the rest, in
     outfitdata's order, each into the first free listed outfit slot in the save's order (never HIDDEN, which a clear
@@ -527,13 +583,14 @@ def _plan(recs, adds, clears, places):
         o = BY_ID[i]
         free.remove(slot)
         filled += 1
-        held.add(_body(outfit_text(o)))
-        target[slot] = outfit_text(o, slot)
+        rec = outfit_text(o, slot, left_out(o, have))
+        held.add(_body(rec))
+        target[slot] = rec
         states[i], where[i] = 'add', slot
     for i in [i for i in adds if i in places]:                     # 1. the player's places
         slot = places[i]
         replace = not _vacant(slot, recs[slot])                    # it held an outfit (it is free, so it is being cleared)
-        if _body(outfit_text(BY_ID[i])) in held:
+        if _bodies(BY_ID[i]) & held:
             states[i] = 'has'
         elif slot in free and (replace or filled < LIMIT):
             put(i, slot)
@@ -541,7 +598,7 @@ def _plan(recs, adds, clears, places):
             states[i] = 'slot_in_use'
     for i in [i for i in adds if i not in places]:                 # 2. into the first free slot, while under the limit
         avail = [s for s in free if s not in chosen]
-        if _body(outfit_text(BY_ID[i])) in held:
+        if _bodies(BY_ID[i]) & held:
             states[i] = 'has'
         elif avail and filled < LIMIT:
             put(i, avail[0])
@@ -562,7 +619,8 @@ def read(b):
     'tested' (confirmed on a PS5: every 'leonida' one, and the bundled ones outfitdata marks), 'notes' (what that
     testing showed, short English phrases, or []), 'trunkPieces' (1.53.0: the garments Saved Outfits takes off and a
     car trunk keeps, trunk_piece; the page's trunk tip), 'gameOutfit' (the game's own outfit id it was built from, for the
-    whole look in 3D; None for the others) and its garments, each with
+    whole look in 3D; None for the others), 'leftOut' (1.57.0: the OWNED_ONLY pieces it is written without, since the
+    character doesn't own them, PIECES ONLY AN OWNER CAN WEAR) and the garments it is written with, each with
     'catalog' (clothing the Wardrobe can add to this character), 'owned' (in its inventory; None when the inventory can't
     be read) and the name a hash search found ('n', for garments the catalogue doesn't name). Per character also the
     room for more outfits ('free': the empty listed outfit slots an add may fill, at most LIMIT less the slots in use),
@@ -620,8 +678,10 @@ def read(b):
                                  for slot, n in odd.items()]
         for n, oid in enumerate(ORDER[who], 1):
             o = BY_ID[oid]
-            garments = []
+            garments, gone = [], left_out(o, have)
             for g, st_ in o['kits']:
+                if g in gone:                               # written without it: not one of its garments here
+                    continue
                 cat = _catalog(g, who) is not None
                 garments.append({'id': g, 'state': st_, 'catalog': cat, 'owned': None if have is None else int(g, 16) in have,
                                  'n': D.NAMES.get(g)})
@@ -634,7 +694,7 @@ def read(b):
                                      'descWords': o['descWords'], 'storyNumber': o['number']} if o.get('story') else
                                     {'group': o['group'], 'chapter': o.get('chapter')} if o.get('group') else {}),
                                  'state': _state(recs, o) if recs else None, 'at': None if at is None else '%08x' % at,
-                                 'trunkPieces': trunk_pieces(o['kits']), 'garments': garments})
+                                 'trunkPieces': trunk_pieces(o['kits']), 'leftOut': gone, 'garments': garments})
         if recs:                                            # each outfit slot's occupancy, for the clear/replace controls
             has_by_slot = {}
             for o in c['outfits']:
@@ -803,11 +863,12 @@ def apply(b, choice):
     # the records to actually rewrite, {who: {slot: new bytes}}: a write whose record equals the one already there is
     # dropped (clearing an empty slot, or an outfit replaced by itself, changes nothing)
     writes, added = {}, []
-    odd_cleared = {}
+    odd_cleared, have = {}, {}                                    # have: PIECES ONLY AN OWNER CAN WEAR
     for who in sorted(set(adds) | set(clears), key=lambda w: NTH[w]):
         recs = _slots(t0, spans0[who])
         odd_cleared[who] = sorted('%08x' % sl for sl in unknown_slots(recs) if sl in clears.get(who, ()))
-        target, _, where = _plan(recs, adds.get(who, []), clears.get(who, ()), places.get(who, {}))
+        have[who] = _have(b, who) if any(i in OWNED_ONLY for i in adds.get(who, ())) else None
+        target, _, where = _plan(recs, adds.get(who, []), clears.get(who, ()), places.get(who, {}), have[who])
         for slot, rec in target.items():
             if rec != recs[slot]:
                 writes.setdefault(who, {})[slot] = rec
@@ -868,11 +929,14 @@ def apply(b, choice):
             first = False
         os_ = [(o, slot) for w, o, slot in added if w == who]
         if os_:
-            notitems = sum(1 for o, _ in os_ for g, _ in o['kits'] if not _catalog(g, who))
+            gone = {o['id']: left_out(o, have.get(who)) for o, _ in os_ if left_out(o, have.get(who))}
+            notitems = sum(1 for o, _ in os_ for g, _ in o['kits'] if not _catalog(g, who) and g not in gone.get(o['id'], ()))
             log.append({'what': 'outfits', 'label': 'Saved outfits added (%s)' % NAME[who], 'from': '', 'to': len(os_),
                         'character': who, 'outfits': [o['id'] for o, _ in os_], 'names': [o['name'] for o, _ in os_],
-                        'slots': ['%08x' % slot for _, slot in os_], 'garments': sum(len(o['kits']) for o, _ in os_),
+                        'slots': ['%08x' % slot for _, slot in os_],
+                        'garments': sum(len(o['kits']) - len(gone.get(o['id'], ())) for o, _ in os_),
                         'itemsAdded': len(lacking.get(who, [])), 'notItems': notitems,
+                        **({'leftOut': gone} if gone else {}),
                         **({'bytes': len(t2) - len(t)} if first else {})})
             first = False
     return out, log + log_kept

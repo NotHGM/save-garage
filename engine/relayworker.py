@@ -90,7 +90,8 @@ class RelayWorker:
         auth = self.signer.sign(body + str(when).encode())              # per-install folds in the install id; else today's
         inst = ['-H', 'X-SG-Install: ' + self.signer.headers()['X-SG-Install']] if self.signer.headers() else []
         # the request bytes go to curl on stdin (--data-binary @-), never on the command line
-        cmd = [self.curl, '-q', '-sS', '-m', str(timeout), '--connect-timeout', str(self.CONNECT_TIMEOUT),
+        cmd = [self.curl, '-q', '-sS'] + garlic.revoke_args(self.curl) + [
+               '-m', str(timeout), '--connect-timeout', str(self.CONNECT_TIMEOUT),
                '-X', 'POST', '-H', 'Content-Type: application/octet-stream',
                '-H', 'X-SG-Time: %d' % when, '-H', 'X-SG-Auth: ' + auth,
                '-H', 'X-SG-Ver: ' + (self.version or '')[:16]] + inst + ['--data-binary', '@-',
@@ -286,7 +287,8 @@ class RelayCrypto:
         token, no answer, an older relay without the endpoint, too many asks). Sends no token and nothing of a save."""
         if not self.token:
             return 'unknown'
-        cmd = [self.curl, '-q', '-sS', '-m', str(self.STATUS_TIMEOUT), '--connect-timeout', str(self.STATUS_TIMEOUT),
+        cmd = [self.curl, '-q', '-sS'] + garlic.revoke_args(self.curl) + [
+               '-m', str(self.STATUS_TIMEOUT), '--connect-timeout', str(self.STATUS_TIMEOUT),
                '-H', 'Accept: application/json', '-o', '-', '-w', r'\n%{http_code}', self.status_url()]
         try:
             r = subprocess.run(cmd, capture_output=True, timeout=self.STATUS_TIMEOUT + 5, creationflags=NOWIN)
@@ -431,7 +433,8 @@ class RelayCrypto:
             conf.append('header = "X-SG-Name: %s"' % name)
         if account:
             conf.append('header = "X-SG-Account: %s"' % account)
-        cmd = [self.curl, '-q', '-sS', '-m', str(self.TIMEOUT), '--connect-timeout', str(self.CONNECT_TIMEOUT),
+        cmd = [self.curl, '-q', '-sS'] + garlic.revoke_args(self.curl) + [
+               '-m', str(self.TIMEOUT), '--connect-timeout', str(self.CONNECT_TIMEOUT),
                '-X', 'POST', '--data-binary', '@' + str(src), '-D', '-', '-o', str(dest), '-w', r'\n%{http_code}',
                '-K', '-', self.url]
         try:

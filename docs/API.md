@@ -77,7 +77,8 @@ The whole app state, polled about once a second by the UI.
   "backupService": {"available": true, "on": true},
   "ownPs5": {"on": true, "host": "192.168.1.50", "keyPort": 9022, "jobPort": 9023, "use": "first", "crypto": true,
              "alone": true, "last": {"ok": true, "jobs": true, "keys": true, "jobsWhy": null, "keysWhy": null, "ago": 12} | null},
-  "pool": {"available": true, "keys": false, "crypt": false}
+  "pool": {"available": true, "keys": false, "crypt": false},
+  "queueWait": {"on": true, "minutes": 30, "default": 30}
 }
 ```
 
@@ -946,6 +947,7 @@ World tab sets the levels in it).
 | `/api/console/last` | none | Selects the PS5 used last (`last_console.json`) when it answers, as `/api/console` does: `{"found": true, "state": …}`, else `{"found": false}` |
 | `/api/pair` | none | Starts pairing (once per console and firmware) |
 | `/api/pair/settings` | `{"remember": true \| false}` | Saves `rememberPairing` in `config.json` (default `true`; `false` stores pairings in a private temp folder deleted on exit) and returns the updated state |
+| `/api/queue/settings` | `{"minutes": 0 \| 1-1440 \| null}` | Waiting in GarlicSaves' queue (GitHub #253, see "Waiting in GarlicSaves' queue"): the most minutes to wait (`30`, the default, is kept by leaving `"queueWait"` out of `config.json`), `0` for off (the waits before 1.57.0), `null` for no limit; returns `queueWait` |
 | `/api/backup/settings` | `{"on": true \| false}` | Lets Save Garage's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |
 | `/api/pool/settings` | `{"keys"?: bool, "crypt"?: bool}` | The two volunteer-pool consents, both off by default and separate from the backup switch (see `pool` above): `keys` routes transfer keys through a community console (no save sent), `crypt` routes the save crypto through one (the save and its PSN account ID). Saved under `"pool"` in `config.json` (only the `true` ones are kept); returns `pool` |
 | `/api/pair/forget` | none | Removes the saved pairing for the selected console and firmware and returns the updated state |
@@ -1108,6 +1110,57 @@ asked for up to 4 times in a row, 3, 6 and 9 s apart, before it ends; so does a 
 save job has a 20-minute polling budget. A timeout that reaches the application is reported as `garlic_unavailable`.
 The other codes are `not_paired`, `not_signed_in`, `garlic_unreachable`, `console_rejected`, `download_failed`, `no_gta_save` and
 `no_story_slot`.
+
+### Waiting in GarlicSaves' queue
+
+GitHub #253 (1.57.0). When GarlicSaves is overloaded, Save Garage holds its place in GarlicSaves' queue instead of failing
+after a few seconds. `state.queueWait` is `{"on", "minutes", "default"}`: `minutes` is the most it waits (`config.json`
+`"queueWait"`, 30 unless set; `null` no limit; `0` off, which is exactly the behaviour before 1.57.0), set with
+`/api/queue/settings` and on the Sign in step's Advanced options. While it is on (`garlic.Garlic.queue_wait`):
+
+* A request keeps its place: the same GarlicSaves job is checked until it is done, never sent again. GarlicSaves' job
+  API (`GET /api/v1/jobs/<id>`) answers `status` `queued`, `running`, `done` or `failed`, with no queue position or ETA as
+  of 1.57.0; when a later one gives them (`queue_position`/`position`, `eta_seconds`/`eta`), the page shows them.
+* A decrypt, encrypt or re-sign job waits up to the limit (`garlic_queue_cap` once it runs out, instead of the 20-minute
+  `garlic_unavailable`), checked every 1.5 s, then 3 s, then 5 s as before. A 429 to a status check is waited out (its
+  `Retry-After`, 60 s when it gives none) and the same job checked again; a 503 to a status check is GarlicSaves busy, not
+  down (checked again 5, 10, 20, then every 30 s). A 429 to sending the save makes no job: its `Retry-After` is waited
+  out and the save sent once more, unless the limit lasts past the queue-wait limit (then `garlic_rate_limited` at once,
+  with `until`). With the backup service or the pool on, the race above is unchanged: the backup still starts after 15 s
+  queued, at the first 5xx, and now also when GarlicSaves asks to slow down.
+* A set of transfer keys (`ppr_derive`) waits for as long as its asker does, on the one job it has (no second job while
+  it is queued, as before); a queued one is checked every second for 30 s, then as a save job is. A 429 to a check is
+  waited out; a 429 to the request itself is waited out and the request made once more; while a rate limit is on, the
+  key relay holds a new request unsent (as during its own pause) until it is over. With a key fallback (the user's PS5,
+  the pool, the backup key service) the fallback still starts after 4 s beside it, and the first keys are used; only
+  GarlicSaves' own 12 s limit there is gone.
+* A download's and a pairing's transfer code waits up to 120 s for each set of keys (`DT_ORACLE_WAIT`, 30 s before), and
+  a download stops waiting at once when the PS5 closes its connection meanwhile (`KeysAbandoned`). The send-back's
+  transfer code, which the PS5 drives with its own retries, waits 30 s as before.
+* A download whose try ends before the power prompt with `key_timeout` or `key_rate_limited` tries again by itself (stage
+  `key_queue_wait`), 5, 15, 30, then every 60 s, or once GarlicSaves' rate limit is over, until the limit, counted from
+  the first try that met the queue; then `key_queue_cap`. Each try is one new key job (a new handshake has new values).
+* A pairing whose PS5 gives up while its keys are slow keeps listening (stage `pair_key_retry`, `dt_pair.py` `keyRetry`):
+  the player selects Save Garage Pairing on the PS5 again.
+* Refusals (400, 401/403), no answer at all (a status check with no answer 4 times in a row, a key request's checks
+  for 45 s), an invalid save and every PS5-side error still end the job at once, as before.
+
+`state.job.queue` (`null` otherwise) is the page's "Waiting in the GarlicSaves queue" for a pairing, download or send-back:
+`{"waited", "status", "position", "eta", "retryIn", "tries", "limit"}`. `waited`: seconds since the job first waited
+there (a key request waiting 5 s or more, or a download between tries); `status`: `queued`, `running`, `limited`
+(GarlicSaves' rate limit), `held` (the relay's own pause) or `retry` (between tries); `retryIn`: seconds to the next try;
+`limit`: the setting in minutes (`null`: no limit). `/api/cancel` stops it at once: the wait between tries, the transfer
+code, and a save job's checks (`garlic.Cancelled`). A save job's own wait shows in `job.crypto` as before, with status
+`limited` while a rate limit is waited out.
+
+`tls_revocation_check` (1.57.0): on Windows, curl (System32, Schannel) checks the certificate's revocation and fails the
+connection when the revocation server (CRL or OCSP) can't be reached: curl exit 35 with `CRYPT_E_NO_REVOCATION_CHECK`
+(0x80092012) or `CRYPT_E_REVOCATION_OFFLINE` (0x80092013), usually a firewall, antivirus, proxy or school or work network
+blocking that server. Every curl Save Garage runs on Windows gets `--ssl-revoke-best-effort` when it knows it (curl 7.70
+or later, read once from `curl --version`): the certificate is still checked and a revoked one still refused, only an
+unreachable revocation server no longer ends the connection. An older curl that fails that way gives this code instead
+of `garlic_unreachable` (a job, the sign-in) or `xbox_keys_download` (the key file), and an update download ends with
+it. Never `--ssl-no-revoke` or `-k`. macOS and Linux curl are unchanged.
 
 `backup_clock` (1.55.0): one of Save Garage's relays, the backup key service or the backup service for the save crypto,
 refused a request of the job with an HTTP 401, which means the request's time was more than 90 s from the relay's clock:
@@ -2107,7 +2160,7 @@ save), `xbox_bad_header`, `xbox_bad_checksum`, `xbox_truncated`, `xbox_bad_tag` 
 damaged, or not written by the game), `xbox_bad_padding`, `xbox_bad_lz4`, `xbox_size_mismatch`, `xbox_not_jsav`,
 `xbox_bad_jsav`, `xbox_too_big`, `xbox_container_mismatch` (a slot's `chives.dat` doesn't hold the save decrypted next to
 it), `xbox_no_container` (GarlicSaves sent no `chives.dat` with the slot), `xbox_no_import`, `xbox_keys_missing`,
-`xbox_keys_unknown`, `xbox_keys_download`, `xbox_verify_failed`, and `no_slot`, `busy` and `bad_request` as elsewhere.
+`xbox_keys_unknown`, `xbox_keys_download`, `tls_revocation_check` (see above), `xbox_verify_failed`, and `no_slot`, `busy` and `bad_request` as elsewhere.
 
 ### With the local files of pull request #34
 
@@ -2396,8 +2449,9 @@ built-in key. `state.garlic` says where things are:
   request), `unavailable` (a 5xx to the first request, or to three checks in a row), `expired` (the code ran out,
   after `expires_in` or 10 minutes, or GarlicSaves said so), `refused` (GarlicSaves turned the sign-in down),
   `bad_link` (a sign-in link that isn't an http or https address), `bad_answer` (an answer Save Garage doesn't
-  understand), `not_saved` (`config.json` couldn't be written) or `internal`.
-  `detail` (1.56.0, GitHub #190), with `unreachable` only: what curl did, for **Show details** and the terminal. Lines
+  understand), `not_saved` (`config.json` couldn't be written), `tls_revocation_check` (1.57.0: Windows' curl couldn't
+  check the certificate's revocation, see below) or `internal`.
+  `detail` (1.56.0, GitHub #190), with `unreachable` and `tls_revocation_check` only: what curl did, for **Show details** and the terminal. Lines
   of plain English: curl's exit code, its own words, which curl and its `--version` line, and whether a proxy was used
   and where it was set (`config.json`, or the variable's name). IP addresses, host names other than GarlicSaves', user
   names in addresses, the device code and the proxy's address are taken out.
@@ -2460,6 +2514,19 @@ while a file is open on its own every other client is refused.
   download or recovery id), its decrypted story saves, `{"slots": {"SARC0001": "<mission title>", "memory.dat": "…"},
   "savedAt": {"SARC0001": "2026-11-20T16:27:05Z", "memory.dat": null}}` (each save's `savedAt`, see the state's `slots`).
   `POST /api/open-backup-slot` with `{"backup", "name"}` opens one of them on its own, with its `savedAt`.
+- From 1.57.0 a download is listed whenever its original (`orig/`) is on this computer, decrypted or not (a download
+  GarlicSaves couldn't decrypt used to be left out of both lists), and from every PS5: the folders of every
+  `consoles/<hostId>` are read, whichever pairing made them. Both lists add `notDecrypted` (the ids of downloads with no
+  decrypted save yet), `consoles` (`{"<HOSTID>": "<PS5 name>"}`, kept in `consoles/<hostId>/console.json` when a PS5
+  is chosen) and `folder` (where the downloads are kept). `/api/local-history` adds the other PS5s' downloads as
+  `elsewhere` (`<console>/<date>`, opened as with `/api/offline-backups`), with `elsewhereRecoveries`, `elsewhereSent`
+  and `elsewhereNotDecrypted`, and `console` (the chosen PS5's hostId); `/api/offline-backups` adds `sentIds`. The
+  state says how many downloads there are (`savesHere`) and where (`savesFolder`), to this computer only (null to
+  others).
+- `POST /api/local-open-folder` with `{"id": "…"}` (this computer only, 1.57.0) shows a folder in the file manager:
+  a download or recovered copy the lists offer, `"open"` for the download open now, or none for where every download
+  is kept. Answers `{"opened": true, "path": "…"}`; `bad_slot` for any other id, `no_session` for `"open"` with none,
+  `open_folder_failed` (its detail the folder's path) when no window could be opened.
 - `POST /api/local-delete` with `{"kind": "edited" | "download" | "recovery", "id": "…"}` (this computer only) deletes
   a file edited on its own (its `id` from `/api/local-library`), a download with its backups and recovered copies
   (`<date>` with a PS5 chosen, `<console>/<date>` before), or one recovered copy (`<date>/<copy>` or

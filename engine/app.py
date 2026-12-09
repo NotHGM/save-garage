@@ -117,6 +117,56 @@ G = garlic.Garlic(CFG.get('serverUrl'), DEV_KEY or (ACCOUNT['signin'] or {}).get
                   install_id=None if DEV_KEY else (ACCOUNT['signin'] or {}).get('installation'))
 G.user_agent = garlic.user_agent(VERSION)                   # GitHub #190: Save Garage's own, not curl's
 
+# GitHub #253, waiting in GarlicSaves' queue: when GarlicSaves is overloaded, a key request, a decrypt or an encrypt keeps
+# its place in GarlicSaves' queue (the same job, checked until it is done) instead of failing after a few seconds, and a
+# download whose PS5 gave up on slow keys tries again by itself. config.json "queueWait": the most minutes to wait,
+# 0 for off (the waits before 1.57.0), null for no limit; QUEUE_WAIT_DEFAULT when it isn't set. garlic.Garlic.queue_wait.
+QUEUE_SETTING = 'queueWait'
+QUEUE_WAIT_DEFAULT = 30
+QUEUE_WAIT_MAX = 24 * 60
+
+
+def queue_wait_minutes():
+    """The most minutes Save Garage waits in GarlicSaves' queue: 0 (off), None (no limit) or 1 to QUEUE_WAIT_MAX."""
+    if QUEUE_SETTING not in CFG:
+        return QUEUE_WAIT_DEFAULT
+    v = CFG.get(QUEUE_SETTING)
+    if v is None:
+        return None
+    if isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= QUEUE_WAIT_MAX:
+        return v
+    return QUEUE_WAIT_DEFAULT
+
+
+def apply_queue_wait():
+    """Give GarlicSaves' client the queue-wait setting (garlic.Garlic.queue_wait: seconds, 0 off, None no limit)."""
+    m = queue_wait_minutes()
+    G.queue_wait = None if m is None else m * 60
+
+
+def queue_state():
+    """state.queueWait for the page (docs/API.md): {'on', 'minutes' (None: no limit), 'default'}."""
+    m = queue_wait_minutes()
+    return {'on': m != 0, 'minutes': m, 'default': QUEUE_WAIT_DEFAULT}
+
+
+def set_queue_wait(body):
+    """POST /api/queue/settings: {"minutes": 0 (off) | 1 to QUEUE_WAIT_MAX | null (no limit)}."""
+    if 'minutes' not in body:
+        raise ValueError('minutes must be given')
+    m = body.get('minutes')
+    if m is not None and (not isinstance(m, int) or isinstance(m, bool) or not 0 <= m <= QUEUE_WAIT_MAX):
+        raise ValueError('minutes must be a whole number from 0 to %d, or null' % QUEUE_WAIT_MAX)
+    if m == QUEUE_WAIT_DEFAULT:
+        save_config(remove=(QUEUE_SETTING,))    # the default: nothing to keep
+    else:
+        save_config(**{QUEUE_SETTING: m})
+    apply_queue_wait()
+    return queue_state()
+
+
+apply_queue_wait()
+
 
 def _codec_keys():
     """The GTA VI save keys (data/xbox/keys.json, as the Xbox import feature stores them) the local worker needs for the
@@ -537,6 +587,13 @@ def backend_reachable():
     return G.reachable() or (_CRYPTO_FALLBACK is not None and _CRYPTO_FALLBACK.reachable())
 
 
+def unreachable_code():
+    """Why GarlicSaves couldn't be reached, for a Fail: tls_revocation_check when the latest probe (G.reachable) failed
+    on Windows' revocation check (garlic.revocation_failure: a firewall, antivirus or network blocks the revocation
+    server), else garlic_unreachable."""
+    return 'tls_revocation_check' if getattr(G, 'tls_revocation', False) else 'garlic_unreachable'
+
+
 def write_private(path, text):
     """Write a file so a reader never sees half of it and it survives a power cut once this returns, readable and
     writable by its owner only (mode 600; on Windows the per-user data folder keeps it to the user)."""
@@ -783,7 +840,7 @@ def relay():
     if RELAY['r'] is None:
         key_fb = _key_fallback(LOCAL_WORKER)            # the key fallback with the pool folded in when it is on
         RELAY['r'] = garlic.OracleRelay(
-            G, key_line, wait=KEY_WAIT, local=key_fb,
+            G, key_line, wait=key_wait, local=key_fb,
             local_allowed=(key_fb.any_allowed if isinstance(key_fb, poolrouting.KeyChain) else key_backup_allowed),
             first=OWN, first_allowed=own_first_now)
     return RELAY['r']
@@ -989,7 +1046,7 @@ def start_job(kind, fn):
             raise Fail('busy')
         JOB.update(id=JOB['id'] + 1, kind=kind, status='running', stage='starting', needPower=False, progress=None, error=None, hint=None, accounts=None,
                    wait=None, log=[], slotFile=None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
-                   started=time.time(), stageSince=time.time(), timings=[])
+                   started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None)
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
         CANCEL.clear()
     t0 = time.monotonic()
@@ -1044,10 +1101,12 @@ def start_job(kind, fn):
             failed('cancelled', '')
         except garlic.GarlicRefused as e:       # its text is the HTTP status and the wait, never GarlicSaves' words
             failed(GARLIC_REFUSED.get(e.reason, 'internal'), e)
+        except garlic.QueueWaitOver as e:      # GitHub #253: waited in GarlicSaves' queue as long as the setting allows
+            failed('garlic_queue_cap', e)
         except (garlic.Unavailable, garlic.JobTimedOut) as e:
             failed('garlic_unavailable', e)
         except garlic.NetworkError as e:        # no answer at all, after the tries garlic.py makes: the connection or GarlicSaves
-            failed('garlic_unreachable', e)
+            failed('tls_revocation_check' if garlic.revocation_error(e) else 'garlic_unreachable', e)
         except garlic.JobFailed as e:           # the worker's own message, when it is a known one (job_failed_code)
             code = job_failed_code(e)
             if code is None:
@@ -1528,6 +1587,7 @@ def _select_console(c):
         STATE['console'] = {'host': c['host'], 'name': c['name'], 'hostId': c['hostId'], 'firmware': c['firmware']}
         STATE.update(session=None, slots=[], skipped=[], users=[], readyToUpload=False, user=None, entryId=None, reuseSummary=None,
                      titleCopy=None)
+        remember_console(STATE['console'])
         refresh_paired()
         try:
             restore_session()
@@ -1551,8 +1611,10 @@ def job_pair():
     c = STATE['console']; prefix_path().parent.mkdir(parents=True, exist_ok=True)
     opts = {'ps5Ip': c['host'], 'hostId': c['hostId'], 'systemVersion': c['firmware'], 'oracleHost': '127.0.0.1', 'oraclePort': relay().port,
             'prefixPath': str(prefix_path()), 'duration': 300}
+    if G.holds():               # GitHub #253: a PS5 that gives up on slow keys doesn't end the pairing (dt_pair keyRetry)
+        opts['keyRetry'] = min(G.hold_limit(), QUEUE_WAIT_MAX * 60)
     t0 = time.monotonic()
-    p = spawn(['poc.dt_pair', '-'], stdin_text=json.dumps(opts) + '\n')
+    p = spawn(['poc.dt_pair', '-'], env=oracle_env(), stdin_text=json.dumps(opts) + '\n')
     stage('pair_waiting_console')
     ok = False
     for line in p.stdout:
@@ -1563,6 +1625,10 @@ def job_pair():
             continue
         if ev.get('type') == 'status' and 'connected' in ev.get('message', ''):
             stage('pair_reading')
+        if ev.get('type') == 'keywait':         # the PS5 gave up on slow keys: the page asks for Save Garage Pairing again
+            with LOCK:
+                JOB['queueWait'] = {'since': (JOB.get('queueWait') or {}).get('since') or t0}
+            stage('pair_key_retry')
         if ev.get('type') == 'paired':
             ok = True
         if ev.get('type') == 'error':
@@ -2227,7 +2293,7 @@ def slot_items(slot):
         b = slot_bytes(slot)
         out = items.read(b)
         out['sizeLimit'] = slot.get('sizeLimit')
-        out['removable'] = items.removable_status(b)       # shop cosmetics (hair, make-up, tattoos) the Remove button can take out
+        out['removable'] = items.removable_status(b)       # shop cosmetics (hair, make-up, tattoos, piercings) Remove takes out
         try:                                    # 1.52.0: why the salon may be stuck (Show details under the Remove button)
             out['salonReport'] = items.salon_report(b)
         except Exception:
@@ -2841,10 +2907,12 @@ def decrypt_error(e, t0=None):
         code, detail = 'cancelled', ''
     elif isinstance(e, garlic.GarlicRefused):
         code, detail = GARLIC_REFUSED.get(e.reason, 'internal'), str(e)
+    elif isinstance(e, garlic.QueueWaitOver):
+        code, detail = 'garlic_queue_cap', str(e)
     elif isinstance(e, (garlic.Unavailable, garlic.JobTimedOut)):
         code, detail = 'garlic_unavailable', str(e)
     elif isinstance(e, garlic.NetworkError):
-        code, detail = 'garlic_unreachable', str(e)
+        code, detail = 'tls_revocation_check' if garlic.revocation_error(e) else 'garlic_unreachable', str(e)
     elif isinstance(e, garlic.JobFailed):
         code, detail = job_failed_code(e) or 'internal', str(e)
     else:
@@ -2971,7 +3039,7 @@ def _decrypt_item(item):
 def job_retry_decrypt():
     """Retry GarlicSaves decryption on the latest already-downloaded session without reconnecting to the PS5."""
     if not backend_reachable():
-        raise Fail('garlic_unreachable')
+        raise Fail(unreachable_code())
     p = _pending_decrypt()
     if not p:
         raise Fail('no_pending_download')
@@ -3075,8 +3143,10 @@ def restore_session(selected_session=None):
                 s['applied'], s['changes'] = saved_edits(sess, f.name)
                 s['editedAt'] = saved_edit_date(sess, f.name)
             slots.append(s)
-    if not any(not s.get('decrypt') for s in slots):
+    if automatic and not any(not s.get('decrypt') for s in slots):
         return                                  # nothing decrypted: the Download step offers to decrypt it (_pending_decrypt)
+    # 1.57.0: one the player picked from the list opens even with nothing decrypted yet (a download GarlicSaves couldn't
+    # decrypt in an outage, listed since): its saves wait, and each is decrypted when it is opened, as after a download
     try:                                        # as job_download: a time param.sfo couldn't give, from the PS5's headers
         savetimes.fill_from_headers(slots + skipped, lib, entry_id)
     except Exception as exc:
@@ -3097,6 +3167,28 @@ def restore_session(selected_session=None):
 # known, so these waits stay as they are.
 KEY_WAIT = 30
 KEY_RETRY_WAIT = 5                      # seconds before the one automatic second try when the key service was too slow
+# GitHub #253: while Save Garage waits in GarlicSaves' queue (G.holds()), the transfer code of a download or a pairing
+# waits up to KEY_HOLD seconds for each set of keys (DT_ORACLE_WAIT), and a download stops waiting at once when the PS5
+# closes its connection meanwhile. How long a PS5 keeps its side of the handshake open isn't known, so each try is held
+# at most this long; when the PS5 gave up, the download tries again by itself (QUEUE_RETRY_WAITS apart, the last one on
+# and on, or once GarlicSaves' rate limit is over) for as long as the queue-wait setting allows. Each new try is one new
+# key job at GarlicSaves (a new handshake has new values), so they are spaced out.
+KEY_HOLD = 120
+QUEUE_RETRY_WAITS = (5, 15, 30, 60)
+
+
+def key_wait():
+    """Seconds the transfer code waits for one set of keys: KEY_HOLD while waiting in GarlicSaves' queue (at most the
+    queue-wait limit), else KEY_WAIT. The key relay's `wait`, so keys that come within it aren't called late."""
+    if not G.holds():
+        return KEY_WAIT
+    return max(KEY_WAIT, min(KEY_HOLD, G.hold_limit()))
+
+
+def oracle_env():
+    """The transfer code's environment for its key wait (vendor/poc/dt_ppr_client.py oracle_wait): set only while
+    waiting in GarlicSaves' queue, so the send-back's transfer code, which the PS5 drives, waits as before."""
+    return {'DT_ORACLE_WAIT': str(int(key_wait()))} if G.holds() else {}
 # ... and when GarlicSaves rate limited a key request: until its Retry-After is over (60 s when it gave none), at most 75 s
 KEY_LIMIT_WAIT, KEY_LIMIT_MAX = garlic.RATE_WINDOW, 75
 # A key request GarlicSaves refused ends the download with the code for its reason. A refused invalid request has none:
@@ -3107,7 +3199,7 @@ LIMIT_CODES = ('key_rate_limited', 'garlic_rate_limited')     # the error codes 
 
 def download_try(opts):
     """Run the download worker once. Returns what it reported, with the last stage it reached."""
-    p = spawn(['dl_worker', json.dumps(opts)])
+    p = spawn(['dl_worker', json.dumps(opts)], env=oracle_env())
     r = {'entries': [], 'users': [], 'nosave': False, 'err': None, 'files': 0, 'chosen': None, 'stage': None}
 
     def at(s, **kw):
@@ -3159,6 +3251,29 @@ def download_try(opts):
             log('Encrypted channel: open' if msg.startswith('Encrypted channel:') else msg)    # not the PS5's address: details get shared in bug reports
     p.wait()
     return r
+
+
+def queue_retry(tries, held, code, refused, detail):
+    """GitHub #253: a download try before the power prompt ended because GarlicSaves' key service kept it waiting (code
+    key_timeout or key_rate_limited) while Save Garage waits in GarlicSaves' queue. The seconds until the next try
+    (QUEUE_RETRY_WAITS by try, or until GarlicSaves' rate limit is over), with the page's waiting state set; Fail
+    key_queue_cap once the next try would come after the queue-wait limit, counted from `held` (a time.monotonic())."""
+    if code == 'key_rate_limited' and refused is not None:
+        wait = refused.limit_left(KEY_LIMIT_WAIT) or KEY_LIMIT_WAIT
+    else:
+        wait = QUEUE_RETRY_WAITS[min(tries, len(QUEUE_RETRY_WAITS)) - 1]
+    limit = G.hold_limit()
+    waited = time.monotonic() - held
+    if waited + wait > limit:
+        log('Stopped waiting in GarlicSaves\' queue after %d min (the queue-wait setting)' % max(1, round(waited / 60)))
+        raise Fail('key_queue_cap', "%s; waited %d min in GarlicSaves' queue, the most Save Garage is set to wait"
+                   % (detail, max(1, round(limit / 60))))
+    log('GarlicSaves is overloaded: still waiting in its queue (%d min %d s so far), trying again in %d s'
+        % (waited // 60, waited % 60, math.ceil(wait)))
+    with LOCK:
+        JOB['queueWait'] = {'since': held, 'tries': tries}
+    stage('key_queue_wait')
+    return wait
 
 
 def download_error(err, reached, late, refused=None):
@@ -3219,7 +3334,7 @@ def job_download(reuse=False):
     if not STATE['paired']:
         raise Fail('not_paired')
     if not backend_reachable():
-        raise Fail('garlic_unreachable')
+        raise Fail(unreachable_code())
     timestamp = time.time()
     while True:
         sess = (console_dir() / 'sessions') / time.strftime('%Y%m%d-%H%M%S', time.localtime(timestamp))
@@ -3234,13 +3349,17 @@ def job_download(reuse=False):
     opts = {'oracleHost': '127.0.0.1', 'oraclePort': keys.port, 'clientHost': c['host'], 'output': str(lib), 'interface': '',
             'hostId': c['hostId'], 'systemVersion': c['firmware'], 'hardware': 0, 'approvalPrefixPath': str(prefix_path()),
             'waitForSelection': True, 'reuseDownloads': reuse, 'titles': GTA_TITLES}
-    for first in (True, False):
+    tries = 0
+    held = None                                 # GitHub #253: when this download first waited in GarlicSaves' queue
+    while True:
+        first = tries == 0
+        tries += 1
         t0 = time.monotonic()
         r = download_try(opts)
         if not r['err']:
             break
         tried = keys.derivations.since(t0)
-        late = [d for d in tried if d.late(KEY_WAIT)]
+        late = [d for d in tried if d.late(key_wait())]
         for d in late:                          # the worker stopped waiting for these: say so in the details
             line = d.report_unanswered()
             if line:
@@ -3253,9 +3372,14 @@ def job_download(reuse=False):
                 break
         code = download_error(r['err'], r['stage'], late, why)
         # before the power prompt with nothing downloaded yet, one more try: 5 s later when the key service was too slow,
-        # once the rate limit is over when GarlicSaves limited the requests
-        again = first and r['stage'] == 'connecting' and not (r['files'] or r['entries'])
-        if again and code == 'key_timeout':
+        # once the rate limit is over when GarlicSaves limited the requests. While waiting in GarlicSaves' queue (#253):
+        # more tries, spaced out, until the queue-wait limit (queue_retry).
+        early = r['stage'] == 'connecting' and not (r['files'] or r['entries'])
+        again = first and early
+        if G.holds() and early and code in ('key_timeout', 'key_rate_limited'):
+            held = t0 if held is None else held
+            wait = queue_retry(tries, held, code, refused, detail)
+        elif again and code == 'key_timeout':
             log('The key service was slow, trying again')
             stage('key_retry')
             wait = KEY_RETRY_WAIT
@@ -3267,7 +3391,7 @@ def job_download(reuse=False):
         else:
             raise Fail(code, detail)
         if pause(wait):
-            raise Fail(code, detail)
+            raise Fail('cancelled' if held is not None else code, detail)
     entries, users, chosen = r['entries'], r['users'], r['chosen']
     if r['nosave'] or not entries:
         raise Fail('no_gta_save')
@@ -3668,14 +3792,132 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
         CACHE.clear()
 
 
+def kept_download(path):
+    """Whether path is a download kept on this computer: a session folder (YYYYMMDD-HHMMSS) with its original saves
+    (orig/, copied as soon as the PS5 sent them, before any decrypt). 1.57.0: its decrypted copies (dec/) are no longer
+    needed to list it. Until then a download GarlicSaves couldn't decrypt (the GarlicSaves outage of December 2026) had
+    its original on disk but was left out of every list, so players thought their saves were gone."""
+    try:
+        return (re.fullmatch(r'[0-9]{8}-[0-9]{6}', path.name) is not None and not path.is_symlink() and path.is_dir()
+                and (path / 'orig').is_dir())
+    except OSError:
+        return False
+
+
+def has_decrypted(path):
+    """Whether a download has a decrypted copy of any of its saves (dec/sdimg_*), so its saves open as files."""
+    try:
+        return any(p.is_dir() for p in (path / 'dec').glob('sdimg_*'))
+    except OSError:
+        return False
+
+
 def offline_backups():
+    """Every download on this computer, from every PS5 and whichever pairing made it: {"<console>/<date>": folder},
+    read across all of DATA/consoles/<hostId>/sessions. Needs no PS5 chosen, so it lists them before pairing and after a
+    restart too."""
     sessions = {}
     for path in (DATA / 'consoles').glob('*/sessions/*'):
         device = path.parent.parent.name
-        if (re.fullmatch(r'[0-9a-fA-F]{12}', device) and re.fullmatch(r'\d{8}-\d{6}', path.name)
-                and (path / 'dec').is_dir() and (path / 'orig').is_dir()):
+        if re.fullmatch(r'[0-9a-fA-F]{12}', device) and kept_download(path):
             sessions[device + '/' + path.name] = path
     return sessions
+
+
+def console_names():
+    """{hostId in capitals: the PS5's name} for each console folder with a console.json (remember_console), so the
+    lists can say which PS5 a download came from."""
+    names = {}
+    for path in (DATA / 'consoles').glob('*/console.json'):
+        try:
+            name = json.loads(path.read_text('utf-8')).get('name')
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(name, str) and name.strip() and re.fullmatch(r'[0-9a-fA-F]{12}', path.parent.name):
+            names[path.parent.name.upper()] = name.strip()[:64]
+    return names
+
+
+def remember_console(c):
+    """Keep the chosen PS5's name next to its downloads (DATA/consoles/<hostId>/console.json): only adds or updates that
+    small file, never moves or removes anything."""
+    try:
+        folder = DATA / 'consoles' / c['hostId']
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / 'console.json').write_text(json.dumps({'hostId': c['hostId'], 'name': c.get('name') or ''}), 'utf-8')
+    except (OSError, KeyError, TypeError):
+        pass
+
+
+def saves_folder():
+    """Where the downloads are kept: DATA/consoles (on the Windows desktop app LOCALAPPDATA\\SaveGarage\\consoles), or
+    the data folder itself before the first download."""
+    root = DATA / 'consoles'
+    return root if root.is_dir() else DATA
+
+
+def downloads_listing(exclude=None):
+    """The downloads offline_backups() finds, for the page: their ids, the ones sent back, the ones not decrypted yet,
+    the copies recovered into them and each console's name. exclude: a hostId whose downloads are left out (the chosen
+    PS5's, which /api/local-history lists by date)."""
+    backups = offline_backups()
+    if exclude:
+        backups = {k: v for k, v in backups.items() if k.split('/')[0].upper() != exclude.upper()}
+    ordered = sorted(backups, key=lambda key: (key.split('/')[1], key), reverse=True)
+    recoveries = [{'id': key + '/' + copy.name, 'date': key.split('/')[1], 'created': int(recovery_made(copy))}
+                  for key in ordered for copy in recovery_copies(backups[key])]
+    return {'backups': ordered, 'recoveries': recoveries,
+            'sent': [key.split('/')[1] for key in ordered if (backups[key] / 'uploaded').exists()],
+            'sentIds': [key for key in ordered if (backups[key] / 'uploaded').exists()],
+            'notDecrypted': [key for key in ordered if not has_decrypted(backups[key])],
+            'consoles': console_names()}
+
+
+def kept_folder(item):
+    """The folder POST /api/local-open-folder opens: none given, where every download is kept (saves_folder); 'open',
+    the download open now; else a download or recovered copy the lists offer ("<date>" or "<date>/<copy>" of the chosen
+    PS5, "<console>/<date>" or "<console>/<date>/<copy>" of any). bad_slot for anything else."""
+    if item is None or item == '':
+        return saves_folder()
+    if not isinstance(item, str):
+        raise Fail('bad_slot')
+    if item == 'open':
+        if not STATE.get('session') or STATE.get('localEdit'):
+            raise Fail('no_session')
+        return source_snapshot(Path(STATE['session']))
+    found = None
+    if STATE.get('console') and re.fullmatch(r'[0-9]{8}-[0-9]{6}', item):
+        found = snapshot_history().get(item)
+    elif STATE.get('console') and re.fullmatch(r'[0-9]{8}-[0-9]{6}/[0-9a-f]{24}', item):
+        found = resolve_recovery(item, snapshot_history())
+    elif re.fullmatch(r'[0-9a-fA-F]{12}/[0-9]{8}-[0-9]{6}(?:/[0-9a-f]{24})?', item):
+        found = _resolve_offline_session(item)
+    if found is None:
+        raise Fail('bad_slot')
+    return found
+
+
+def open_folder(path):
+    """Show a folder in the computer's file manager (Explorer, Finder, the desktop's own). On Linux the packaged app's
+    opener gets the library path the app was started with, as open_browser does. open_folder_failed, with the folder as
+    the detail so the page can say where it is, when it can't."""
+    path = str(path)
+    try:
+        opener = getattr(os, 'startfile', None)
+        if opener is not None:
+            opener(path)
+            return
+        env = dict(os.environ)
+        if sys.platform.startswith('linux') and FROZEN:
+            orig = env.get('LD_LIBRARY_PATH_ORIG')
+            if orig:
+                env['LD_LIBRARY_PATH'] = orig
+            else:
+                env.pop('LD_LIBRARY_PATH', None)
+        subprocess.run(['open', path] if MAC else ['xdg-open', path], check=True, timeout=30, env=env,
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as e:
+        raise Fail('open_folder_failed', path) from e
 
 
 def _resolve_offline_recovery(key):
@@ -4282,11 +4524,13 @@ def poll_digest(path):
 
 
 def snapshot_history():
+    """The chosen PS5's downloads on this computer, {date: folder}: every one whose original is kept (kept_download),
+    decrypted or not."""
     history = {}
     if STATE.get('console') and not STATE.get('localEdit'):
         for root in (console_dir() / 'sessions',):
             for path in root.glob('????????-??????'):
-                if re.fullmatch(r'[0-9]{8}-[0-9]{6}', path.name) and (path / 'orig').is_dir() and (path / 'dec').is_dir():
+                if kept_download(path):
                     history.setdefault(path.name, path)
     return history
 
@@ -5197,6 +5441,8 @@ def public_state(polling=False):
         job['elapsed'] = int(max(0, now - started)) if running and started else None
         job['stageElapsed'] = int(max(0, now - since)) if running and since else None
         job.pop('timings', None)
+        job['queue'] = job_queue(job)                           # GitHub #253: waiting in GarlicSaves' queue
+        job.pop('startedMono', None); job.pop('queueWait', None)
         s['xboxCloud'] = xbox_cloud().public() if getattr(REQUEST, 'loopback', False) else {'supported': False}
         s['titles'] = GTA_TITLES
         s['rememberPairing'] = remember_pairing()
@@ -5211,12 +5457,53 @@ def public_state(polling=False):
         s['ownPs5'] = own_state()
         s['pool'] = pool_state()
         s['keyService'] = key_service_state()
+        s['queueWait'] = queue_state()
         fo = failover_state()
         if fo is not None:
             s['failover'] = fo
     # Polls snapshot the state under LOCK; hashing must not block other requests.
     s['backupReady'] = None if s['job']['status'] == 'running' else bool(verify and backup_ready(*verify, polling=polling))
+    # 1.57.0: how many downloads this computer keeps (every PS5's), and where, so the page can say they are safe before a
+    # PS5 is found; to this computer only, as the lists are
+    here = getattr(REQUEST, 'loopback', False)
+    s['savesHere'] = len(offline_backups()) if here else None
+    s['savesFolder'] = str(saves_folder()) if here else None
     return s
+
+
+# GitHub #253: the page's "Waiting in the GarlicSaves queue" (state.job.queue) while a pairing, download or send-back
+# waits for its transfer keys there: shown once a key request has waited QUEUE_SHOW seconds, and between a download's
+# tries (key_queue_wait) or a pairing's (pair_key_retry).
+QUEUE_SHOW = 5
+QUEUE_KINDS = ('pair', 'download', 'upload')
+QUEUE_STAGES = ('connecting', 'key_queue_wait', 'pair_waiting_console', 'pair_reading', 'pair_key_retry', 'waiting_console',
+                'console_connected')
+
+
+def job_queue(job):
+    """state.job.queue: {'waited' (seconds since this job first waited in GarlicSaves' queue), 'status' ('queued',
+    'running', 'limited' (GarlicSaves' rate limit), 'held' (Save Garage's own pause) or 'retry' (between tries)),
+    'position', 'eta' (when GarlicSaves gives them), 'retryIn' (seconds to the next try), 'tries', 'limit' (the
+    queue-wait setting in minutes, None: no limit)}, or None. job: the copy public_state sends, before the times it
+    keeps for this are taken out. Only while Save Garage waits in the queue (the setting is on)."""
+    if job.get('status') != 'running' or job.get('kind') not in QUEUE_KINDS or job.get('stage') not in QUEUE_STAGES:
+        return None
+    if not G.holds():
+        return None
+    q, t0, now = job.get('queueWait') or {}, job.get('startedMono'), time.monotonic()
+    r = RELAY['r']
+    live = r.live(t0) if r is not None and t0 is not None else None
+    if live and now - live['started'] < QUEUE_SHOW:
+        live = None
+    between = job.get('stage') in ('key_queue_wait', 'pair_key_retry')
+    if not live and not between:
+        return None
+    since = [x for x in (q.get('since'), live['started'] if live else None) if x is not None]
+    status = ({'rate_limited': 'limited'}.get(live['status'], live['status']) if live else 'retry')
+    return {'waited': int(max(0, now - min(since))) if since else 0, 'status': status,
+            'position': live['position'] if live else None, 'eta': live['eta'] if live else None,
+            'retryIn': job.get('wait') if job.get('stage') == 'key_queue_wait' else None,
+            'tries': q.get('tries', 0), 'limit': queue_wait_minutes()}
 
 
 def update_state():
@@ -5316,7 +5603,9 @@ def xbox_fetch_keys():
             if e.code == 'network' and attempt < XBOX_KEYS_TRIES - 1:
                 time.sleep(XBOX_KEYS_BACKOFF * (attempt + 1))
                 continue
-            raise Fail('xbox_keys_download', e.detail or e.code)
+            # Windows couldn't check GitHub's certificate's revocation (garlic.revocation_failure): not tried again,
+            # since a blocked revocation server stays blocked; the page says what to do
+            raise Fail('tls_revocation_check' if e.code == 'tls_revocation_check' else 'xbox_keys_download', e.detail or e.code)
     if hashlib.sha256(data).hexdigest() != xboxsave.KEYS_SOURCE_SHA256:
         raise Fail('xbox_keys_unknown', 'the downloaded file is not the one expected')
     xbox_install_keys(data)
@@ -6257,11 +6546,7 @@ class H(BaseHTTPRequestHandler):
                 saves = backup_saves(session)
                 return self._send(200, {'slots': {name: s['title'] for name, s in saves.items()},
                                         'savedAt': {name: s['savedAt'] for name, s in saves.items()}})
-            ordered = sorted(backups, key=lambda key: (key.split('/')[1], key), reverse=True)
-            recoveries = [{'id': key + '/' + copy.name, 'date': key.split('/')[1], 'created': int(recovery_made(copy))}
-                          for key in ordered for copy in recovery_copies(backups[key])]
-            sent = [key.split('/')[1] for key in ordered if (backups[key] / 'uploaded').exists()]
-            return self._send(200, {'backups': ordered, 'recoveries': recoveries, 'sent': sent})
+            return self._send(200, dict(downloads_listing(), folder=str(saves_folder())))
         if path == '/api/drafts':                  # the unsaved edits kept for the saves open now (drafts.py)
             keys = [k for k in parse_qs(url.query).get('keys', [''])[0].split(',') if k][:64]
             mine = draft_keys()
@@ -6273,8 +6558,17 @@ class H(BaseHTTPRequestHandler):
                 history = snapshot_history()
                 recoveries = [{'id': recovery_key(copy), 'date': date, 'created': int(recovery_made(copy))}
                                   for date in sorted(history, reverse=True) for copy in recovery_copies(history[date])]
+                host = (STATE.get('console') or {}).get('hostId')
+                # 1.57.0: the other PS5s' downloads too (elsewhere, opened as files as before a PS5 is chosen), and the
+                # chosen PS5's not decrypted yet, so no download on this computer is ever missing from the list
+                others = downloads_listing(exclude=host) if host else downloads_listing()
                 return self._send(200, {'sessions': sorted(history, reverse=True), 'recoveries': recoveries,
-                                            'sent': [k for k, p in history.items() if (p / 'uploaded').exists()]})
+                                            'sent': [k for k, p in history.items() if (p / 'uploaded').exists()],
+                                            'notDecrypted': [k for k, p in history.items() if not has_decrypted(p)],
+                                            'console': host, 'consoles': others['consoles'],
+                                            'elsewhere': others['backups'], 'elsewhereRecoveries': others['recoveries'],
+                                            'elsewhereSent': others['sentIds'], 'elsewhereNotDecrypted': others['notDecrypted'],
+                                            'folder': str(saves_folder())})
         if path == '/api/pending-decrypt':
             return self._send(200, {'pending': pending_decrypt_public()})
         if path == '/api/key-check':                   # the Send back step, before it says to delete the PS5 save (1.56.0)
@@ -6682,6 +6976,11 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/local-delete':
                 delete_local_item(body.get('kind'), body.get('id'))
                 return self._send(200, {'ok': True, 'state': public_state()})
+            if path == '/api/local-open-folder':     # 1.57.0: Open the folder, where a download (or all of them) is kept
+                with LOCK:
+                    folder = kept_folder(body.get('id') if isinstance(body, dict) else None)
+                open_folder(folder)
+                return self._send(200, {'opened': True, 'path': str(folder)})
             if path == '/api/firewall/allow':          # Windows only, on the player's click: add the two rules elevated (UAC prompt)
                 if not winfirewall.supported():
                     raise Fail('not_supported')
@@ -6754,6 +7053,8 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/pair/settings':           # {"remember": false} keeps pairings for this session only
                 set_remember_pairing(body.get('remember'))
                 return self._send(200, public_state())
+            if path == '/api/queue/settings':          # GitHub #253: {"minutes": 0 | 1-1440 | null}, how long to wait in GarlicSaves' queue
+                return self._send(200, set_queue_wait(body))
             if path == '/api/backup/settings':         # {"on": false} keeps Save Garage's backup service from stepping in
                 on = body.get('on')
                 if not isinstance(on, bool):

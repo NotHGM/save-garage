@@ -174,7 +174,8 @@ class EveryOutfit(unittest.TestCase):
         b = T.save()
         for o in STORY:
             with self.subTest(o['id']):
-                edit = {o['who']: {'slots': {'563e915a': {'kits': o['kits'], 'label': o['label'], 'flag': 0}}}}
+                kits = [k for k in o['kits'] if k[0] not in O.left_out(o, set())]      # as Saved outfits writes it here
+                edit = {o['who']: {'slots': {'563e915a': {'kits': kits, 'label': o['label'], 'flag': 0}}}}
                 self.assertEqual(X.check(b, edit), {o['who']: {'563e915a': []}})
 
     def test_written_by_saved_outfits_and_read_back(self):
@@ -192,8 +193,9 @@ class EveryOutfit(unittest.TestCase):
                 recs = O._slots(t, O._layout(t)[who])
                 edit = {who: {'slots': {}}}
                 for o in batch:
-                    self.assertEqual(recs[int(at[o['id']], 16)], O.outfit_text(o, int(at[o['id']], 16)))
-                    edit[who]['slots'][at[o['id']]] = {'kits': o['kits'], 'label': o['label'], 'flag': 0}
+                    gone = O.left_out(o, set())                 # 1.57.0: the vest the character doesn't own, left out
+                    self.assertEqual(recs[int(at[o['id']], 16)], O.outfit_text(o, int(at[o['id']], 16), gone))
+                    edit[who]['slots'][at[o['id']]] = {'kits': [k for k in o['kits'] if k[0] not in gone], 'label': o['label'], 'flag': 0}
                 self.assertEqual(X.check(out, edit), {who: {s: [] for s in edit[who]['slots']}})
                 self.assertEqual(X.apply(out, edit), (out, []))                     # the editor sees nothing to change
 
