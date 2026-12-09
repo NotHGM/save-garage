@@ -37,7 +37,7 @@ def stats(won, overrides):
     for key, _, (base, qual, owner), percent, _, _ in A.LINES:
         if key != 'races':
             rows.extend([('u32', base, qual, owner, 0), ('float', 'totalprogressmade', percent, ST, 0)])
-    rows.append(('u32', A.B_DECKS, 0, ST, 0))
+    rows.append(('u32', A.B_DECKS, A.BRET, ST, 0))          # Bret's per-contact row (the line's counter is the Total)
     rows.extend(('bool', 'started', 0, game, False) for game, _ in A.ARCADE)
     return synth.stats_section((kind, b, q, o, overrides.get((b, q), v)) for kind, b, q, o, v in rows)
 

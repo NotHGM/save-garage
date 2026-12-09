@@ -15132,6 +15132,11 @@
       : l.key === 'races' ? 'Marks every race won, with the game’s own race results for Hit \'n\' Run VC, Animal Crackers, and the Gellhorn Raceway and Mud Club races whose ids are known. Tested on a PS5: the trophy Earn Cash, Not Kudos came.'
       : l.key === 'drones' ? 'Marks every route flown under its par time and every venue found, with each route’s own result, the way a save with every route flown holds them. Best times aren’t written. Tested on a PS5: the trophy Top Fun came. Tested on a PS5 by sauronshotdogs: with the routes’ own results written, the drone races count as finished and the drone reward came to his residence.'
       : l.key === 'bret' ? 'Sets the count only: deck progress isn’t in the save.' : 'Sets the checklist count; the individual results aren’t written, since no save has one played to copy.';
+    // 1.57.0 (#251): Bret's decks count the Total, what the game's progress menu shows; where his contact page's own
+    // counter differs (as Save Garage 1.56.0 left it), both are shown
+    const count = l => l.key === 'bret' && l.contact != null && l.contact !== l.counter
+      ? `${nf.format(l.counter)} of ${nf.format(l.of)} in the progress menu, ${nf.format(l.contact)} of ${nf.format(l.of)} on Bret’s contact page.`
+      : `${nf.format(l.counter)} of ${nf.format(l.of)}.`;
     const vc = C.activities2.vc;
     const vcField = vc ? `<div class="field"><div class="name"><span data-no-i18n>${esc(vc.label)}</span>
         <span class="help">${nf.format(vc.counter)} of ${nf.format(vc.of)} races won.</span>
@@ -15139,7 +15144,7 @@
         <div class="inputs">${!vc.done_line && chosen.has('vc') ? '<span class="note">Will be completed. Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="vc">Undo</button>'
           : `<button class="btn small" data-act="act-line" data-value="vc" ${!vc.available || vc.done_line ? 'disabled' : ''}>${vc.done_line ? 'Done' : 'Apply'}</button>`}</div></div>` : '';
     const acts = `<div class="group"><div class="section-head"><h3>Activities</h3>${open.length > 1 ? '<button class="btn small" data-act="act-line" data-value="all">Complete all</button>' : ''}<p>Races, ranges, video games, pool, mini golf, drone trials and Bret’s target decks. Prize money and trophies for them aren’t given.</p></div>
-      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${nf.format(l.counter)} of ${nf.format(l.of)}. ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span></div>
+      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span></div>
         <div class="inputs">${chosen.has(l.key) ? `<span class="note">${l.key === 'shootingranges' && d.activities2.courses ? (d.activities2.courses.length === 1 ? '1 course will get gold.' : `${nf.format(d.activities2.courses.length)} courses will get gold.`) : 'Will be completed.'} Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="${l.key}">Undo</button>`
           : canRaise(l) ? `<button class="btn small" data-act="act-line" data-value="${l.key}">Raise to gold</button>`
           : l.counter >= l.of && C.again?.[l.key] ? `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="act-line" data-value="${l.key}">Apply again</button>`

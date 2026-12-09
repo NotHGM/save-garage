@@ -45,6 +45,7 @@ def apply_again(b, found):
             comp[x['part']][merged] += x['choice'][merged]
             if x['part'] == 'activities2':
                 comp[x['part']]['level'].update(x['choice']['level'])
+                comp[x['part']]['unverified_ok'] = comp[x['part']].get('unverified_ok') or x['choice'].get('unverified_ok', False)
         else:
             comp[x['part']] = {k: (dict(v) if isinstance(v, dict) else list(v) if isinstance(v, list) else v)
                                for k, v in x['choice'].items()}
@@ -101,7 +102,9 @@ class Picks(unittest.TestCase):
         raise_ = {'key': 'shootingranges', 'confidence': 'verified', 'belowGold': 3, 'counter': 42, 'of': 42}
         self.assertIsNone(reapply.choice('shootingranges', [raise_]))     # the page offers Raise to gold instead
         self.assertIsNone(reapply.choice('story'))
-        self.assertIsNone(reapply.choice('bret', [{'key': 'bret', 'confidence': 'counter_only'}]))
+        # Bret's decks (#251): the page's counter pick, offered again on a save 1.56.0 left with the Total below 15
+        self.assertEqual(reapply.choice('bret', [{'key': 'bret', 'confidence': 'counter_only'}]),
+                         ('activities2', {'lines': ['bret'], 'level': {'bret': 'counter'}, 'unverified_ok': True}))
 
 
 @unittest.skipUnless(os.path.isfile(REAL), 'the owner\'s decrypted save is not on this computer')

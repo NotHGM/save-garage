@@ -25,9 +25,15 @@ HOW IT DECIDES
   own medals in every range pool the game has made (SHOOTING RANGE RECORDS), so a save played on since, with more
   pools, is offered it again.
 
-  Left out: lines with no pick on the page (the story, the experiments: Bret's decks, the scan targets, Kenton's sets,
-  the flamingos and playlists, optional tasks and gang operations) and a medal line below gold, which the page
-  already offers as "Raise to gold".
+  Bret's target decks (an experiment, at its one level, the counter, with unverified_ok as the page sends it): Save
+  Garage 1.56.0 set his contact page's counter and the percent to 15/15 but left the Total the progress menu reads
+  below 15 wherever the two counters differed (GitHub issue #251, PS5). The percent reads done, so the page showed
+  Done with nothing to click; the write now raises the Total too, so such a save is offered it again. A save the game
+  completed itself, with both counters at 15, is not.
+
+  Left out: lines with no pick on the page (the story, the other experiments: the scan targets, Kenton's sets, the
+  flamingos and playlists, optional tasks and gang operations) and a medal line below gold, which the page already
+  offers as "Raise to gold".
 
 WHAT IT RETURNS
   check(b) -> {line key: {'part': the Completion part (or 'stunts'), 'choice': the pick, 'changes': n}} for each line
@@ -75,7 +81,7 @@ PICKS = {
 # 1.52.0 (issue #117): the race challenges are an 'inferred' line, so the page's pick for them is the counter, which never
 # raises the map's medal ints; once every challenge is gold in the stats, Apply again picks 'full' for them
 MEDAL_INT_LINES = ('racechallenges',)
-ACTIVITY_LINES = ('races', 'racechallenges', 'shootingranges', 'videogames', 'pool', 'minigolf', 'drones')
+ACTIVITY_LINES = ('races', 'racechallenges', 'shootingranges', 'videogames', 'pool', 'minigolf', 'drones', 'bret')
 APPLY = {'compendium': compendium.apply, 'discovery': discovery.apply, 'challenges': challenges.apply, 'gyms': gyms.apply,
          'activities': activities.apply, 'robberies': robberies.apply, 'fencing': fencing.apply,
          'activities2': activities2.apply, 'hoops': hoops.apply, 'vehicles': vehicles_compendium.apply,
@@ -106,6 +112,8 @@ def choice(key, act_lines=None):
         line = next((x for x in act_lines or [] if x.get('key') == key), None)
         if line is None or _can_raise(line):
             return None
+        if key == 'bret':           # 1.57.0 (#251): the page's pick (actPick), the counter, always with unverified_ok
+            return 'activities2', {'lines': ['bret'], 'level': {'bret': 'counter'}, 'unverified_ok': True}
         if key in MEDAL_INT_LINES and line.get('belowGold') == 0 and (line.get('counter') or 0) >= (line.get('of') or 0):
             # every challenge at gold in the stats: 'full' then writes only what the stats don't hold, the medal the map
             # reads (activities2.RACE_MEDAL_INT), on a save an older version, or the game since, left it on silver

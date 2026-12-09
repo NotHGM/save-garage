@@ -278,14 +278,23 @@ DRONE TIME TRIALS COMPLETED 0/42 (drones; the page writes 'full', TESTED ON A PS
               dropped the Discovered names, though all 14 venues stayed on the map; the venues run on found.<venue>.
 
 BRET'S TARGET DECKS 0/15 (bret; counter only)
-  rows        <a49f352b>.cs_bret_vogel (per contact: the CONTACTS page 'TARGET DECKS COMPLETED 0 / 15') and
-              <a49f352b> with no qualifier (story-wide); percent totalprogressmade.<a49f352b>; also
-              huntinganimalssold / huntingcashcollected per species and .cs_bret_vogel (all 0).
+  rows        <a49f352b> with no qualifier (story-wide, the Total: what the progress menu shows, so the line's
+              counter) and <a49f352b>.cs_bret_vogel (per contact: the CONTACTS page 'TARGET DECKS COMPLETED 0 / 15');
+              percent totalprogressmade.<a49f352b>; also huntinganimalssold / huntingcashcollected per species and
+              .cs_bret_vogel (all 0).
+  progress    the progress menu reads the Total, not the per-contact row (GitHub issue #251, reporter-confirmed on a
+              PS5): a save at 4/15 that 1.56.0 wrote showed 15/15 here and still 4/15 in the game, since the Total
+              (no longer equal to the per-contact row once decks are turned in) was left alone; one more deck in the
+              game made it 5/15. Setting only the Total 5 -> 15 then showed 15/15 in the game. read() counts the
+              Total ('done', 'counter'), with the per-contact row as 'contact'.
   deck state  not located: nothing in any save was ever sold to Bret (all hunting-sale rows are 0) and no section
               holds a deck index or per-deck progress; joaat('bret_vogel') appears only in ScriptSocialMedia. The
               deck contents (15 decks x 3 animals) are only in the game text. A save before and after one completed
               deck would show where the game keeps it.
-  writes      both counters (the story-wide one only where it equalled the per-contact one) = 15, percent 100.
+  writes      both counters raised to 15, each never lowered, whatever the other holds (before 1.57.0 the Total
+              only where it equalled the per-contact row: #251); percent pct(Total, 15) = 100. A save the older
+              write left with the Total below 15 and the percent at 100 reads done in the checklist: Apply again
+              (reapply.py) offers the line there and writes the Total.
 
 THE UNLOCK LISTS (CodeSaveBlocks 6df5d2cf / 7f587594, read with weaponunlocks._lists: one state per id, bit flags)
   0 locked, 2 unlocked or paid (the bit a cheat is unlocked by, challenges.py), 14 / 15 got. 32 activity entries,
@@ -561,7 +570,7 @@ LINES = (
     ('pool', 'POOL OPPONENTS DEFEATED', ('opponentsdefeated', 'pool', ST), 'pool', 5, 'inferred'),
     ('minigolf', 'MINI GOLF LOCATIONS PLAYED', ('golfcoursescompleted', 0, ST), 'golfcoursescompleted', 2, 'inferred'),
     ('drones', 'DRONE TIME TRIALS COMPLETED', ('droneracesroutescompleted', 0, ST), 'droneracesroutescompleted', 42, 'tested'),
-    ('bret', "BRET'S TARGET DECKS", (B_DECKS, BRET, ST), B_DECKS, 15, 'counter_only'),
+    ('bret', "BRET'S TARGET DECKS", (B_DECKS, 0, ST), B_DECKS, 15, 'counter_only'),    # the Total (#251)
 )
 LINE = {x[0]: x for x in LINES}
 LEVELS = ('full', 'counter')
@@ -741,8 +750,9 @@ def _read_drones(st):
 
 
 def _read_bret(st):
-    return {'items': [], 'done': st.value(B_DECKS, BRET), 'itemsTotal': 15, 'storyWide': st.value(B_DECKS),
-            'consistent': st.value(B_DECKS, BRET) == st.value(B_DECKS),
+    # 'done' is the Total, what the game's progress menu shows (#251); 'contact' is Bret's contact page
+    return {'items': [], 'done': st.value(B_DECKS), 'itemsTotal': 15, 'storyWide': st.value(B_DECKS),
+            'contact': st.value(B_DECKS, BRET), 'consistent': st.value(B_DECKS, BRET) == st.value(B_DECKS),
             'speciesSold': st.value('uniquehuntinganimalssold'), 'animalsSold': st.value('huntinganimalssold', BRET)}
 
 
@@ -809,7 +819,8 @@ def read(b):
                       "Races and drones (tested on a PS5, 4 Dec 2026: both trophies came): 'full' writes each race won "
                       "and each drone route flown the way game-written saves hold them, with the game's own race results "
                       "(ContentPools) for the races whose ids are known; best times are not written.",
-                      "Bret's target decks: only the counters; the deck progress is not in any save.",
+                      "Bret's target decks: only the counters; the deck progress is not in any save. The progress "
+                      "menu reads the Total (counter), Bret's contact page the per-contact row (contact): #251.",
                       "Unlocks: the activity entries of the unlock lists (2 = unlocked or paid, as the game writes "
                       "them); 'full' on a line raises that line's entries, the extra 'unlocks' all of them. Entries "
                       "the story may set are left alone: the flow entries (unlock_flow_story000_*), the Ambrosia and "
@@ -1228,13 +1239,14 @@ def _apply_drones(ed, level):
 
 
 def _apply_bret(ed, level):
-    cur = ed.get(B_DECKS, BRET)
-    story = ed.get(B_DECKS)
-    new = max(0, LINE['bret'][4] - cur)
-    _counter(ed, 'bret', new, "Bret's target decks completed")
-    if story == cur:
-        ed.add(B_DECKS, 0, ST, new, "Target decks completed (all contacts)")
-    return ed.get(B_DECKS, BRET), new
+    """Both counters raised to 15, never lowered, each whatever the other holds: the progress menu reads the Total
+    (#251), the contact page the per-contact row. -> (the Total, the most either counter moved)."""
+    total = LINE['bret'][4]
+    contact = _raise_to(ed, B_DECKS, BRET, ST, total, "Bret's target decks completed (his contact page)")
+    story = _raise_to(ed, B_DECKS, 0, ST, total, "Target decks completed (the progress menu)")
+    cnt = ed.get(B_DECKS)
+    _percent(ed, 'bret', cnt)
+    return cnt, max(contact, story)
 
 
 COURSE_IDS = {course_id(r, t) for _, r, t in _courses()}
