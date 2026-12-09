@@ -117,6 +117,56 @@ G = garlic.Garlic(CFG.get('serverUrl'), DEV_KEY or (ACCOUNT['signin'] or {}).get
                   install_id=None if DEV_KEY else (ACCOUNT['signin'] or {}).get('installation'))
 G.user_agent = garlic.user_agent(VERSION)                   # GitHub #190: Save Garage's own, not curl's
 
+# GitHub #253, waiting in GarlicSaves' queue: when GarlicSaves is overloaded, a key request, a decrypt or an encrypt keeps
+# its place in GarlicSaves' queue (the same job, checked until it is done) instead of failing after a few seconds, and a
+# download whose PS5 gave up on slow keys tries again by itself. config.json "queueWait": the most minutes to wait,
+# 0 for off (the waits before 1.57.0), null for no limit; QUEUE_WAIT_DEFAULT when it isn't set. garlic.Garlic.queue_wait.
+QUEUE_SETTING = 'queueWait'
+QUEUE_WAIT_DEFAULT = 30
+QUEUE_WAIT_MAX = 24 * 60
+
+
+def queue_wait_minutes():
+    """The most minutes Save Garage waits in GarlicSaves' queue: 0 (off), None (no limit) or 1 to QUEUE_WAIT_MAX."""
+    if QUEUE_SETTING not in CFG:
+        return QUEUE_WAIT_DEFAULT
+    v = CFG.get(QUEUE_SETTING)
+    if v is None:
+        return None
+    if isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= QUEUE_WAIT_MAX:
+        return v
+    return QUEUE_WAIT_DEFAULT
+
+
+def apply_queue_wait():
+    """Give GarlicSaves' client the queue-wait setting (garlic.Garlic.queue_wait: seconds, 0 off, None no limit)."""
+    m = queue_wait_minutes()
+    G.queue_wait = None if m is None else m * 60
+
+
+def queue_state():
+    """state.queueWait for the page (docs/API.md): {'on', 'minutes' (None: no limit), 'default'}."""
+    m = queue_wait_minutes()
+    return {'on': m != 0, 'minutes': m, 'default': QUEUE_WAIT_DEFAULT}
+
+
+def set_queue_wait(body):
+    """POST /api/queue/settings: {"minutes": 0 (off) | 1 to QUEUE_WAIT_MAX | null (no limit)}."""
+    if 'minutes' not in body:
+        raise ValueError('minutes must be given')
+    m = body.get('minutes')
+    if m is not None and (not isinstance(m, int) or isinstance(m, bool) or not 0 <= m <= QUEUE_WAIT_MAX):
+        raise ValueError('minutes must be a whole number from 0 to %d, or null' % QUEUE_WAIT_MAX)
+    if m == QUEUE_WAIT_DEFAULT:
+        save_config(remove=(QUEUE_SETTING,))    # the default: nothing to keep
+    else:
+        save_config(**{QUEUE_SETTING: m})
+    apply_queue_wait()
+    return queue_state()
+
+
+apply_queue_wait()
+
 
 def _codec_keys():
     """The GTA VI save keys (data/xbox/keys.json, as the Xbox import feature stores them) the local worker needs for the
@@ -783,7 +833,7 @@ def relay():
     if RELAY['r'] is None:
         key_fb = _key_fallback(LOCAL_WORKER)            # the key fallback with the pool folded in when it is on
         RELAY['r'] = garlic.OracleRelay(
-            G, key_line, wait=KEY_WAIT, local=key_fb,
+            G, key_line, wait=key_wait, local=key_fb,
             local_allowed=(key_fb.any_allowed if isinstance(key_fb, poolrouting.KeyChain) else key_backup_allowed),
             first=OWN, first_allowed=own_first_now)
     return RELAY['r']
@@ -989,7 +1039,7 @@ def start_job(kind, fn):
             raise Fail('busy')
         JOB.update(id=JOB['id'] + 1, kind=kind, status='running', stage='starting', needPower=False, progress=None, error=None, hint=None, accounts=None,
                    wait=None, log=[], slotFile=None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
-                   started=time.time(), stageSince=time.time(), timings=[])
+                   started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None)
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
         CANCEL.clear()
     t0 = time.monotonic()
@@ -1044,6 +1094,8 @@ def start_job(kind, fn):
             failed('cancelled', '')
         except garlic.GarlicRefused as e:       # its text is the HTTP status and the wait, never GarlicSaves' words
             failed(GARLIC_REFUSED.get(e.reason, 'internal'), e)
+        except garlic.QueueWaitOver as e:      # GitHub #253: waited in GarlicSaves' queue as long as the setting allows
+            failed('garlic_queue_cap', e)
         except (garlic.Unavailable, garlic.JobTimedOut) as e:
             failed('garlic_unavailable', e)
         except garlic.NetworkError as e:        # no answer at all, after the tries garlic.py makes: the connection or GarlicSaves
@@ -1552,8 +1604,10 @@ def job_pair():
     c = STATE['console']; prefix_path().parent.mkdir(parents=True, exist_ok=True)
     opts = {'ps5Ip': c['host'], 'hostId': c['hostId'], 'systemVersion': c['firmware'], 'oracleHost': '127.0.0.1', 'oraclePort': relay().port,
             'prefixPath': str(prefix_path()), 'duration': 300}
+    if G.holds():               # GitHub #253: a PS5 that gives up on slow keys doesn't end the pairing (dt_pair keyRetry)
+        opts['keyRetry'] = min(G.hold_limit(), QUEUE_WAIT_MAX * 60)
     t0 = time.monotonic()
-    p = spawn(['poc.dt_pair', '-'], stdin_text=json.dumps(opts) + '\n')
+    p = spawn(['poc.dt_pair', '-'], env=oracle_env(), stdin_text=json.dumps(opts) + '\n')
     stage('pair_waiting_console')
     ok = False
     for line in p.stdout:
@@ -1564,6 +1618,10 @@ def job_pair():
             continue
         if ev.get('type') == 'status' and 'connected' in ev.get('message', ''):
             stage('pair_reading')
+        if ev.get('type') == 'keywait':         # the PS5 gave up on slow keys: the page asks for Save Garage Pairing again
+            with LOCK:
+                JOB['queueWait'] = {'since': (JOB.get('queueWait') or {}).get('since') or t0}
+            stage('pair_key_retry')
         if ev.get('type') == 'paired':
             ok = True
         if ev.get('type') == 'error':
@@ -2842,6 +2900,8 @@ def decrypt_error(e, t0=None):
         code, detail = 'cancelled', ''
     elif isinstance(e, garlic.GarlicRefused):
         code, detail = GARLIC_REFUSED.get(e.reason, 'internal'), str(e)
+    elif isinstance(e, garlic.QueueWaitOver):
+        code, detail = 'garlic_queue_cap', str(e)
     elif isinstance(e, (garlic.Unavailable, garlic.JobTimedOut)):
         code, detail = 'garlic_unavailable', str(e)
     elif isinstance(e, garlic.NetworkError):
@@ -3100,6 +3160,28 @@ def restore_session(selected_session=None):
 # known, so these waits stay as they are.
 KEY_WAIT = 30
 KEY_RETRY_WAIT = 5                      # seconds before the one automatic second try when the key service was too slow
+# GitHub #253: while Save Garage waits in GarlicSaves' queue (G.holds()), the transfer code of a download or a pairing
+# waits up to KEY_HOLD seconds for each set of keys (DT_ORACLE_WAIT), and a download stops waiting at once when the PS5
+# closes its connection meanwhile. How long a PS5 keeps its side of the handshake open isn't known, so each try is held
+# at most this long; when the PS5 gave up, the download tries again by itself (QUEUE_RETRY_WAITS apart, the last one on
+# and on, or once GarlicSaves' rate limit is over) for as long as the queue-wait setting allows. Each new try is one new
+# key job at GarlicSaves (a new handshake has new values), so they are spaced out.
+KEY_HOLD = 120
+QUEUE_RETRY_WAITS = (5, 15, 30, 60)
+
+
+def key_wait():
+    """Seconds the transfer code waits for one set of keys: KEY_HOLD while waiting in GarlicSaves' queue (at most the
+    queue-wait limit), else KEY_WAIT. The key relay's `wait`, so keys that come within it aren't called late."""
+    if not G.holds():
+        return KEY_WAIT
+    return max(KEY_WAIT, min(KEY_HOLD, G.hold_limit()))
+
+
+def oracle_env():
+    """The transfer code's environment for its key wait (vendor/poc/dt_ppr_client.py oracle_wait): set only while
+    waiting in GarlicSaves' queue, so the send-back's transfer code, which the PS5 drives, waits as before."""
+    return {'DT_ORACLE_WAIT': str(int(key_wait()))} if G.holds() else {}
 # ... and when GarlicSaves rate limited a key request: until its Retry-After is over (60 s when it gave none), at most 75 s
 KEY_LIMIT_WAIT, KEY_LIMIT_MAX = garlic.RATE_WINDOW, 75
 # A key request GarlicSaves refused ends the download with the code for its reason. A refused invalid request has none:
@@ -3110,7 +3192,7 @@ LIMIT_CODES = ('key_rate_limited', 'garlic_rate_limited')     # the error codes 
 
 def download_try(opts):
     """Run the download worker once. Returns what it reported, with the last stage it reached."""
-    p = spawn(['dl_worker', json.dumps(opts)])
+    p = spawn(['dl_worker', json.dumps(opts)], env=oracle_env())
     r = {'entries': [], 'users': [], 'nosave': False, 'err': None, 'files': 0, 'chosen': None, 'stage': None}
 
     def at(s, **kw):
@@ -3162,6 +3244,29 @@ def download_try(opts):
             log('Encrypted channel: open' if msg.startswith('Encrypted channel:') else msg)    # not the PS5's address: details get shared in bug reports
     p.wait()
     return r
+
+
+def queue_retry(tries, held, code, refused, detail):
+    """GitHub #253: a download try before the power prompt ended because GarlicSaves' key service kept it waiting (code
+    key_timeout or key_rate_limited) while Save Garage waits in GarlicSaves' queue. The seconds until the next try
+    (QUEUE_RETRY_WAITS by try, or until GarlicSaves' rate limit is over), with the page's waiting state set; Fail
+    key_queue_cap once the next try would come after the queue-wait limit, counted from `held` (a time.monotonic())."""
+    if code == 'key_rate_limited' and refused is not None:
+        wait = refused.limit_left(KEY_LIMIT_WAIT) or KEY_LIMIT_WAIT
+    else:
+        wait = QUEUE_RETRY_WAITS[min(tries, len(QUEUE_RETRY_WAITS)) - 1]
+    limit = G.hold_limit()
+    waited = time.monotonic() - held
+    if waited + wait > limit:
+        log('Stopped waiting in GarlicSaves\' queue after %d min (the queue-wait setting)' % max(1, round(waited / 60)))
+        raise Fail('key_queue_cap', "%s; waited %d min in GarlicSaves' queue, the most Save Garage is set to wait"
+                   % (detail, max(1, round(limit / 60))))
+    log('GarlicSaves is overloaded: still waiting in its queue (%d min %d s so far), trying again in %d s'
+        % (waited // 60, waited % 60, math.ceil(wait)))
+    with LOCK:
+        JOB['queueWait'] = {'since': held, 'tries': tries}
+    stage('key_queue_wait')
+    return wait
 
 
 def download_error(err, reached, late, refused=None):
@@ -3237,13 +3342,17 @@ def job_download(reuse=False):
     opts = {'oracleHost': '127.0.0.1', 'oraclePort': keys.port, 'clientHost': c['host'], 'output': str(lib), 'interface': '',
             'hostId': c['hostId'], 'systemVersion': c['firmware'], 'hardware': 0, 'approvalPrefixPath': str(prefix_path()),
             'waitForSelection': True, 'reuseDownloads': reuse, 'titles': GTA_TITLES}
-    for first in (True, False):
+    tries = 0
+    held = None                                 # GitHub #253: when this download first waited in GarlicSaves' queue
+    while True:
+        first = tries == 0
+        tries += 1
         t0 = time.monotonic()
         r = download_try(opts)
         if not r['err']:
             break
         tried = keys.derivations.since(t0)
-        late = [d for d in tried if d.late(KEY_WAIT)]
+        late = [d for d in tried if d.late(key_wait())]
         for d in late:                          # the worker stopped waiting for these: say so in the details
             line = d.report_unanswered()
             if line:
@@ -3256,9 +3365,14 @@ def job_download(reuse=False):
                 break
         code = download_error(r['err'], r['stage'], late, why)
         # before the power prompt with nothing downloaded yet, one more try: 5 s later when the key service was too slow,
-        # once the rate limit is over when GarlicSaves limited the requests
-        again = first and r['stage'] == 'connecting' and not (r['files'] or r['entries'])
-        if again and code == 'key_timeout':
+        # once the rate limit is over when GarlicSaves limited the requests. While waiting in GarlicSaves' queue (#253):
+        # more tries, spaced out, until the queue-wait limit (queue_retry).
+        early = r['stage'] == 'connecting' and not (r['files'] or r['entries'])
+        again = first and early
+        if G.holds() and early and code in ('key_timeout', 'key_rate_limited'):
+            held = t0 if held is None else held
+            wait = queue_retry(tries, held, code, refused, detail)
+        elif again and code == 'key_timeout':
             log('The key service was slow, trying again')
             stage('key_retry')
             wait = KEY_RETRY_WAIT
@@ -3270,7 +3384,7 @@ def job_download(reuse=False):
         else:
             raise Fail(code, detail)
         if pause(wait):
-            raise Fail(code, detail)
+            raise Fail('cancelled' if held is not None else code, detail)
     entries, users, chosen = r['entries'], r['users'], r['chosen']
     if r['nosave'] or not entries:
         raise Fail('no_gta_save')
@@ -5320,6 +5434,8 @@ def public_state(polling=False):
         job['elapsed'] = int(max(0, now - started)) if running and started else None
         job['stageElapsed'] = int(max(0, now - since)) if running and since else None
         job.pop('timings', None)
+        job['queue'] = job_queue(job)                           # GitHub #253: waiting in GarlicSaves' queue
+        job.pop('startedMono', None); job.pop('queueWait', None)
         s['xboxCloud'] = xbox_cloud().public() if getattr(REQUEST, 'loopback', False) else {'supported': False}
         s['titles'] = GTA_TITLES
         s['rememberPairing'] = remember_pairing()
@@ -5334,6 +5450,7 @@ def public_state(polling=False):
         s['ownPs5'] = own_state()
         s['pool'] = pool_state()
         s['keyService'] = key_service_state()
+        s['queueWait'] = queue_state()
         fo = failover_state()
         if fo is not None:
             s['failover'] = fo
@@ -5345,6 +5462,41 @@ def public_state(polling=False):
     s['savesHere'] = len(offline_backups()) if here else None
     s['savesFolder'] = str(saves_folder()) if here else None
     return s
+
+
+# GitHub #253: the page's "Waiting in the GarlicSaves queue" (state.job.queue) while a pairing, download or send-back
+# waits for its transfer keys there: shown once a key request has waited QUEUE_SHOW seconds, and between a download's
+# tries (key_queue_wait) or a pairing's (pair_key_retry).
+QUEUE_SHOW = 5
+QUEUE_KINDS = ('pair', 'download', 'upload')
+QUEUE_STAGES = ('connecting', 'key_queue_wait', 'pair_waiting_console', 'pair_reading', 'pair_key_retry', 'waiting_console',
+                'console_connected')
+
+
+def job_queue(job):
+    """state.job.queue: {'waited' (seconds since this job first waited in GarlicSaves' queue), 'status' ('queued',
+    'running', 'limited' (GarlicSaves' rate limit), 'held' (Save Garage's own pause) or 'retry' (between tries)),
+    'position', 'eta' (when GarlicSaves gives them), 'retryIn' (seconds to the next try), 'tries', 'limit' (the
+    queue-wait setting in minutes, None: no limit)}, or None. job: the copy public_state sends, before the times it
+    keeps for this are taken out. Only while Save Garage waits in the queue (the setting is on)."""
+    if job.get('status') != 'running' or job.get('kind') not in QUEUE_KINDS or job.get('stage') not in QUEUE_STAGES:
+        return None
+    if not G.holds():
+        return None
+    q, t0, now = job.get('queueWait') or {}, job.get('startedMono'), time.monotonic()
+    r = RELAY['r']
+    live = r.live(t0) if r is not None and t0 is not None else None
+    if live and now - live['started'] < QUEUE_SHOW:
+        live = None
+    between = job.get('stage') in ('key_queue_wait', 'pair_key_retry')
+    if not live and not between:
+        return None
+    since = [x for x in (q.get('since'), live['started'] if live else None) if x is not None]
+    status = ({'rate_limited': 'limited'}.get(live['status'], live['status']) if live else 'retry')
+    return {'waited': int(max(0, now - min(since))) if since else 0, 'status': status,
+            'position': live['position'] if live else None, 'eta': live['eta'] if live else None,
+            'retryIn': job.get('wait') if job.get('stage') == 'key_queue_wait' else None,
+            'tries': q.get('tries', 0), 'limit': queue_wait_minutes()}
 
 
 def update_state():
@@ -6892,6 +7044,8 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/pair/settings':           # {"remember": false} keeps pairings for this session only
                 set_remember_pairing(body.get('remember'))
                 return self._send(200, public_state())
+            if path == '/api/queue/settings':          # GitHub #253: {"minutes": 0 | 1-1440 | null}, how long to wait in GarlicSaves' queue
+                return self._send(200, set_queue_wait(body))
             if path == '/api/backup/settings':         # {"on": false} keeps Save Garage's backup service from stepping in
                 on = body.get('on')
                 if not isinstance(on, bool):

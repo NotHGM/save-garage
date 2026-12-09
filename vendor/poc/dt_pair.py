@@ -26,6 +26,19 @@ HOST_ID = b"020000000001"
 HOST_NAME = b"Save Garage Pairing"
 PREFIX_SIZE = 32
 POWER_BODY_SIZE = 88
+# Save Garage (GitHub #253): with the "keyRetry" option, a PS5 that gives up while its transfer keys are slow (GarlicSaves'
+# queue) doesn't end the pairing: the listener stays, for KEY_RETRY_WINDOW seconds more each time, so the player can pick
+# Save Garage Pairing on the PS5 again, for keyRetry seconds in all. Keys that took KEY_SLOW seconds or more were slow.
+KEY_SLOW = 3.0
+KEY_RETRY_WINDOW = 180
+
+
+class KeysLate(Exception):
+    """A pairing try that ended while, or after, its transfer keys were slow to come; `error` is how it ended."""
+
+    def __init__(self, error):
+        super().__init__(str(error))
+        self.error = error
 
 
 class DeadlineReader:
@@ -92,9 +105,22 @@ def receive_prefix(client, oracle_host, oracle_port, deadline):
     server_value = os.urandom(16)
     client.sendall(server_value + bytes(48))
     client_value = recv_exact(reader, 64)[:16]
-    recv_key, recv_nonce = derive_receive_key(
-        oracle_host, oracle_port, client_value, server_value, deadline
-    )
+    asked = time.monotonic()
+    try:
+        recv_key, recv_nonce = derive_receive_key(
+            oracle_host, oracle_port, client_value, server_value, deadline
+        )
+    except (EOFError, OSError) as exc:          # no keys (in time): TimeoutError is an OSError
+        raise KeysLate(exc) from exc
+    if time.monotonic() - asked >= KEY_SLOW:
+        try:
+            return _read_request(reader, recv_key, recv_nonce, deadline)
+        except (EOFError, OSError) as exc:      # the PS5 gave up while its keys were slow
+            raise KeysLate(exc) from exc
+    return _read_request(reader, recv_key, recv_nonce, deadline)
+
+
+def _read_request(reader, recv_key, recv_nonce, deadline):
     if recv_record(reader, recv_key, recv_nonce, 0):
         raise ValueError("unexpected handshake completion")
     header = recv_record(reader, recv_key, recv_nonce, 1)
@@ -182,7 +208,12 @@ def drop_privileges_from_environment():
 def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
     ps5_ip, host_id, system_version, oracle_host, oracle_port, destination, duration = validate_options(options)
     bind_ip = bind_ip or local_ipv4_for(ps5_ip)
-    deadline = time.monotonic() + duration
+    started = time.monotonic()
+    deadline = started + duration
+    try:
+        key_retry = max(0.0, float(options.get("keyRetry") or 0))
+    except (TypeError, ValueError):
+        key_retry = 0.0
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as discovery, \
          socket.socket(socket.AF_INET, socket.SOCK_STREAM) as command:
         discovery.bind(("0.0.0.0", discovery_port))
@@ -215,11 +246,20 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                             emit("status", message="PS5 search received; Save Garage Pairing answered.")
                 else:
                     client, address = command.accept()
-                    with client:
-                        if address[0] != ps5_ip:
-                            continue
-                        emit("status", message="PS5 connected; reading its Data Transfer request.")
-                        prefix, observed_host_id = receive_prefix(client, oracle_host, oracle_port, deadline)
+                    try:
+                        with client:
+                            if address[0] != ps5_ip:
+                                continue
+                            emit("status", message="PS5 connected; reading its Data Transfer request.")
+                            prefix, observed_host_id = receive_prefix(client, oracle_host, oracle_port, deadline)
+                    except KeysLate as late:
+                        now = time.monotonic()
+                        if not key_retry or now - started >= key_retry:
+                            raise late.error from None
+                        emit("keywait", message="The PS5 stopped waiting for its transfer keys while the key "
+                                                "service was busy. Select Save Garage Pairing on the PS5 again.")
+                        deadline = max(deadline, min(now + KEY_RETRY_WINDOW, started + key_retry))
+                        continue
                     if observed_host_id != bytes.fromhex(host_id):
                         raise ValueError("Data Transfer request did not match the selected console")
                     save_prefix(prefix, destination)

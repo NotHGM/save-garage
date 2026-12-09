@@ -162,6 +162,9 @@
     pair_waiting_console: 'Waiting for the PS5', pair_reading: 'Reading the pairing request', paired: 'Paired',
     connecting: 'Connecting to your PS5', key_retry: 'The key service was slow, trying again', need_power: 'Press the PS5 power button', reading_list: 'Reading the save list',
     key_rate_wait: 'GarlicSaves is getting too many requests right now, so it is briefly limiting them.',
+    // GitHub #253: between a download's tries while Save Garage waits in GarlicSaves' queue, and a pairing whose PS5 gave
+    // up on slow keys (state.job.queue says how long it has waited)
+    key_queue_wait: 'Waiting in the GarlicSaves queue', pair_key_retry: 'Select Save Garage Pairing on the PS5 again',
     choose_account: 'Choose the PS5 account', downloading: 'Downloading your save', decrypting: 'Decrypting your save', ready: 'Your save is ready to edit',
     patching: 'Applying your edits', encrypting: 'Encrypting the edited save', importing: 'Getting the save ready to send',
     repacking: 'Re-packing the save for PS Plus cloud',
@@ -204,6 +207,9 @@
     key_timeout: 'Wait a minute and try again. GarlicSaves’ key service didn’t answer in time, because its worker consoles are busy. Nothing is wrong with your PS5 or Save Garage.',
     // 1.56.0: a send-back not started while the PS5 couldn't get its transfer keys (state.keyService)
     key_service_busy: 'GarlicSaves is busy right now, so Save Garage didn’t start the transfer. Don’t delete your PS5 save yet. Your edits are safe in Save Garage.',
+    // GitHub #253: Save Garage waited in GarlicSaves' queue as long as the queue-wait setting lets it (keys, or a save job)
+    key_queue_cap: 'Save Garage waited in the GarlicSaves queue for as long as you let it, and GarlicSaves still didn’t get to it. GarlicSaves is overloaded. Nothing is wrong with your PS5 or your network.',
+    garlic_queue_cap: 'Save Garage waited in the GarlicSaves queue for as long as you let it, and GarlicSaves still didn’t get to it. GarlicSaves is overloaded. Nothing is wrong with your PS5 or your network.',
     key_rate_limited: RATE_LIMITED,
     // GarlicSaves turned down the key of this computer's sign-in (HTTP 401, or 403 from its API): the job box offers Sign in again
     key_disabled: 'GarlicSaves refused your sign-in for key requests. It may have been turned off, or it may have expired. Sign in again, then try once more.',
@@ -569,6 +575,7 @@
     upload: ['upload', 'Send again'], connect: ['discover', 'Find my PS5 again'], signin: ['signin', 'Sign in again'], repack: ['cloud-check', 'Check my saves again']};
   const PB_HOME = 'Go to the PS5 home screen.';
   const PB_WAIT_TRY = ['Wait a few minutes.', 'Try again.'];
+  const PB_QUEUE_CAP = ['Try again later, when GarlicSaves is less busy.', 'Or let Save Garage wait longer: Sign in step, Advanced options.'];
   const PB_SUPPORT = 'If it happens again, choose Copy details below and send them to us on Discord or GitHub.';
   const PB_SEND = 'Choose Copy details below and send them to us on Discord or GitHub.';
   const PB_NETWORK = 'Connect the PS5 and this computer to the same home network. Not a guest Wi-Fi.';
@@ -601,6 +608,9 @@
     key_service_busy: {tone: 'warn', title: 'GarlicSaves is busy right now', why: 'GarlicSaves is busy right now, so Save Garage didn’t start the transfer. Your edits are safe in Save Garage.',
       steps: ['Don’t delete your PS5 save yet.', 'Wait a few minutes.', 'Try again.'], fix: {retry: true}},
     key_rate_limited: {tone: 'warn', title: 'Too many requests for now', why: RATE_LIMITED, steps: ['Wait a minute.', 'Try again.'], fix: {retry: true}},
+    // GitHub #253: the queue-wait limit ran out (Sign in step, Advanced options)
+    key_queue_cap: {tone: 'warn', title: 'GarlicSaves didn’t get to you in time', why: null, steps: PB_QUEUE_CAP, fix: {retry: true}},
+    garlic_queue_cap: {tone: 'warn', title: 'GarlicSaves didn’t get to you in time', why: null, steps: PB_QUEUE_CAP, fix: {retry: true}},
     key_disabled: {title: 'Your GarlicSaves sign-in stopped working', why: 'GarlicSaves turned down your sign-in. It may have expired, or it may have been turned off.',
       steps: ['Sign in to GarlicSaves again.', 'Try once more.'], fix: {act: 'signin', label: 'Sign in again', back: true}},
     // Save Garage's backup service (relayworker.RelayCrypto): 401 is the request's time, outside the relay's window, so this
@@ -1738,7 +1748,7 @@
     const g = st.garlic || {}, s = g.signin || {};
     return [g.signedIn, g.username, g.stored, g.devKey, g.refused, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
       st.backupService?.available, st.backupService?.on, ownKey(st),
-      st.pool?.available, st.pool?.keys, st.pool?.crypt].join(',');
+      st.pool?.available, st.pool?.keys, st.pool?.crypt, st.queueWait?.on, st.queueWait?.minutes].join(',');
   };
 
   const jobBox = kinds => `<div data-job="${kinds}"></div>`;
@@ -2696,6 +2706,21 @@
         <p class="note" id="backup-service-help">When GarlicSaves can’t decrypt, encrypt or re-sign a save, or is slow to start it, Save Garage’s own service at savegarage.dev does it too, and the first good result is used. The save and its PSN account ID go there over HTTPS, are processed in memory and aren’t stored. When GarlicSaves’ key service can’t be reached or is slow, it also gives the transfer keys for pairing, downloading and sending back, which sends no save.</p></div>`;
   }
 
+  // GitHub #253, waiting in GarlicSaves' queue (state.queueWait): on by default, 30 minutes. When GarlicSaves is overloaded
+  // Save Garage keeps its place in the queue and carries on by itself, up to the limit picked here (or with no limit);
+  // off, it stops after a few seconds as before 1.57.0. Saved in config.json (POST /api/queue/settings).
+  const QUEUE_CAPS = [[10, '10 minutes'], [30, '30 minutes'], [60, '1 hour'], [120, '2 hours'], [null, 'No limit']];
+  function queueWaitSetting(st) {
+    const q = st.queueWait;
+    if (!q) return '';
+    const caps = QUEUE_CAPS.some(([m]) => m === q.minutes) || !q.on ? QUEUE_CAPS : [...QUEUE_CAPS, [q.minutes, `${q.minutes} minutes`]];
+    return `<div class="opt queue-wait-opt"><label class="toggle small"><input type="checkbox" role="switch" data-act="queue-wait" aria-describedby="queue-wait-help" ${q.on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Wait in the GarlicSaves queue when it is busy</label>
+        <p class="note" id="queue-wait-help">When GarlicSaves is overloaded, Save Garage keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.</p>
+        ${q.on ? `<fieldset class="plat-how queue-cap"><legend>Stop waiting after</legend>
+          ${caps.map(([m, label]) => `<label class="opt-row"><input type="radio" name="queue-cap" data-act="queue-cap" value="${m == null ? 'none' : m}" ${m === q.minutes ? 'checked' : ''}><span class="opt-text"><span>${esc(label)}</span></span></label>`).join('')}
+        </fieldset>` : ''}</div>`;
+  }
+
   // The volunteer pool (state.pool): off by default, and separate from the backup switch. Two consents, because the
   // privacy facts differ: keys (ppr_derive) send no save, so that is a lighter opt-in; the save crypto sends the save
   // and its PSN account ID to a community member's jailbroken PS5, so that is an explicit opt-in that says so plainly.
@@ -2803,7 +2828,7 @@
         <div class="row st3-go">${g.refused ? `<button class="btn primary" data-act="signin">${ic('sign-in', 1)}Sign in again</button>` : `<button class="btn primary" data-act="signin-done">Continue${ic('arrow-right', 1)}</button>`}
           ${g.stored ? `<button class="btn" data-act="signout" ${running() ? 'disabled' : ''}>Sign out</button>` : ''}</div>
         ${g.stored ? '<p class="note">Signing out only forgets the key on this computer.</p>' : ''}
-        ${(st.backupService?.available || st.pool?.available) ? advanced('signinAdvanced', false, backupToggle(st) + poolToggle(st)) : ''}
+        ${advanced('signinAdvanced', false, queueWaitSetting(st) + backupToggle(st) + poolToggle(st))}
         ${ownFold(st)}
         ${jobBox('signin')}
       </div>`;
@@ -17838,6 +17863,7 @@
     decrypt_bad: 'garlicsaves', decrypt_failed: 'garlicsaves', decrypt_bad_backup: 'garlicsaves', resign_failed: 'garlicsaves',
     enc_decrypt_failed: 'garlicsaves', enc_cow_failed: 'garlicsaves', enc_cow_layout: 'garlicsaves',
     key_rate_limited: 'garlicsaves', garlic_rate_limited: 'garlicsaves', key_timeout: 'garlicsaves',
+    key_queue_cap: 'garlicsaves', garlic_queue_cap: 'garlicsaves',
     garlic_unreachable: 'signin', garlic_unavailable: 'signin', signin_unreachable: 'signin', signin_unavailable: 'signin',
     save_item_limit: 'item-limit', permission: 'linux',
     xbox_cloud_locked: 'xbox', xbox_cloud_changed: 'xbox-changed', xbox_not_jsav: 'not-jsav'};
@@ -17850,7 +17876,7 @@
   const HELP_ERR = {
     console_not_found: ['connect', 'not-found'], pair_failed: ['connect', 'not-listed'], port_in_use: ['connect', 'ports'],
     garlic_unreachable: ['signin', 'offline'], garlic_unavailable: ['signin', 'offline'], key_disabled: ['signin', 'refused'], garlic_key_disabled: ['signin', 'refused'],
-    power_timeout: ['download', 'power'], power_closed: ['download', 'power'], key_timeout: ['download', 'key-busy'], key_rate_limited: ['download', 'limited'], garlic_rate_limited: ['download', 'limited'],
+    power_timeout: ['download', 'power'], power_closed: ['download', 'power'], key_timeout: ['download', 'key-busy'], key_queue_cap: ['download', 'key-busy'], key_rate_limited: ['download', 'limited'], garlic_rate_limited: ['download', 'limited'],
     console_timeout: ['download', 'no-answer'], decrypt_bad: ['download', 'unreadable'], decrypt_bad_backup: ['download', 'unreadable'], story_slots_empty: ['download', 'empty'], decrypt_failed: ['download', 'unreadable'], download_failed: ['download'], upload_failed: ['send', 'nw']};
   const errHelp = (code, perm) => { const t = perm ? ['connect', 'permission'] : HELP_ERR[code]; return t ? `<div class="row">${helpLink(...t)}</div>` : ''; };
   // the Help view's group, with the answer open, scrolled to and focused
@@ -18780,6 +18806,7 @@
             ${p ? `<div class="detail">${p.total ? `File ${p.files} of ${p.total}` : `${p.files} files so far`}</div>` : ''}
             ${est ? `<div class="detail eta">${est.late ? '<span>Taking longer than usual</span>' : `<span>About ${ago(est.seconds)} to go</span> <small>Estimated from your recent saves</small>`}</div>` : ''}
             ${job.stage === 'key_rate_wait' && job.wait != null ? `<div class="detail">Trying again in ${esc(job.wait)} s</div>` : ''}
+            ${queueBox(job)}
             ${cryptoLines(job)}
             <div class="bar ${pct != null ? 'fixed' : ''}"><span ${pct != null ? `style="width:${pct}%"` : ''}></span></div>
             ${stageList(job)}
@@ -18793,7 +18820,7 @@
             ${backupNote(job)}${workerNote(job)}
             ${job.kind === 'upload' && job.keyBusy && !noFiles ? `<div class="callout"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
               <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}
-            ${['waiting_receipts', 'waiting_console', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'need_power', 'choose_account'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
+            ${job.queue || ['waiting_receipts', 'waiting_console', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
             ${logBlock(job)}</div>`;
         } else if (job.status === 'error') {
           html = (kinds.includes('upload') ? sendFailedSafe(st, job) : '')
@@ -18824,7 +18851,7 @@
     repack: ['repacking', 'ready_to_upload'],
     'enc-open': ['enc_decrypting', 'enc_checking', 'enc_opened'], 'enc-export': ['enc_preparing', 'encrypting', 'enc_checking', 'enc_exported']};
   // waiting_receipts: the PS5 closed its side before the last files were confirmed, still part of sending (PR #32)
-  const STAGE_AT = {key_retry: 'connecting', key_rate_wait: 'connecting', choose_account: 'reading_list', resigning: 'preparing', resign_check: 'preparing',
+  const STAGE_AT = {key_retry: 'connecting', key_rate_wait: 'connecting', key_queue_wait: 'connecting', pair_key_retry: 'pair_waiting_console', choose_account: 'reading_list', resigning: 'preparing', resign_check: 'preparing',
     waiting_receipts: 'transferring', importing: 'encrypting'};
   // a send-back's steps still to come, in words that say they haven't happened (1.56.0: rapidcarcano87 pasted the list
   // of steps of a send-back waiting at "Waiting for Data Transfer", and he and the support bot read its last step, "Your
@@ -18840,6 +18867,29 @@
     const name = (k, i) => i > at && job.kind === 'upload' && STAGE_NEXT[k] ? STAGE_NEXT[k] : STAGE[k];
     return `<ol class="stages">${list.map((k, i) => `<li${i < at ? ' class="done"' : i === at ? ' aria-current="step"' : ' class="next"'}>${esc(name(k, i))}${took(i)}</li>`).join('')}</ol>`;
   }
+
+  // GitHub #253: a pairing, download or send-back waiting in GarlicSaves' queue for its transfer keys (state.job.queue):
+  // how long so far, its place or ETA when GarlicSaves gives them, that the wait is GarlicSaves' and not the player's,
+  // and when Save Garage stops waiting (the queue-wait setting). Cancel is the job's own, under it.
+  const queueWho = {limited: 'GarlicSaves asked Save Garage to slow down, so it waits before asking again.',
+    held: 'Save Garage is pausing its requests for a moment, so it doesn’t add to the queue.',
+    running: 'A GarlicSaves console has your request now.',
+    retry: 'The PS5 stopped waiting, so Save Garage asks again by itself.'};
+  const queueBox = job => {
+    const q = job.queue;
+    if (!q) return '';
+    const where = q.position != null ? `Number ${q.position} in the queue` : q.eta != null ? `About ${ago(q.eta)} to go` : '';
+    const again = job.stage === 'pair_key_retry' ? 'On the PS5, select Save Garage Pairing again. Save Garage keeps listening.'
+      : q.retryIn != null ? `Asking again in ${q.retryIn} s` : '';
+    // (no live region: the time waited changes every second; the step's own name says what is going on)
+    const who = job.stage === 'pair_key_retry' ? '' : queueWho[q.status] || '';
+    return `<div class="callout queue-wait">${job.stage === 'key_queue_wait' ? '' : '<strong>Waiting in the GarlicSaves queue</strong>'}
+      <div class="detail"><span class="m">Waited ${esc(ago(q.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}</div>
+      ${who ? `<div>${esc(who)}</div>` : ''}${again ? `<div>${esc(again)}</div>` : ''}
+      <div>GarlicSaves is overloaded right now. This isn’t your PS5 or your network.</div>
+      <div>Keep this page open. Save Garage keeps your place and carries on by itself.</div>
+      <div class="detail">${q.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div></div>`;
+  };
 
   // which service is working on a save's decrypt, encrypt or re-sign (state.job.crypto, 1.51.0), for how long, and its
   // place in GarlicSaves' queue or its ETA when GarlicSaves gives them; "Trying the backup service" once that starts too
@@ -18857,14 +18907,20 @@
       const who = c.service === 'backup' ? backupWho
         : c.service === 'worker' ? 'Your PS5 is working on it'
         : c.status === 'sending' ? 'Sending it to GarlicSaves'
+        : c.status === 'limited' ? 'GarlicSaves asked Save Garage to slow down, so it waits its turn'
         : c.status === 'running' || c.status === 'done' ? 'GarlicSaves is working on it'
         : 'Waiting in GarlicSaves’ queue';
       const where = c.service === 'backup' || c.service === 'worker' ? '' : c.position != null ? `Number ${c.position} in the queue`
         : c.eta != null ? `About ${ago(c.eta)} to go` : '';
       return `<div class="detail crypto">${slot ? `${slotTag(slot)} ` : ''}<span>${esc(who)}</span>${where ? ` · <span>${esc(where)}</span>` : ''} · <span class="m">${esc(ago(c.elapsed || 0))}</span>${c.service === 'both' ? `<div><strong>${esc(tryingWho)}</strong> <span>The first good result is used.</span></div>` : ''}${c.service === 'bothWorker' ? `<div><strong>Trying your PS5 too</strong> <span>The first good result is used.</span></div>` : ''}</div>`;
     }).join('');
-    return `${rows}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;
+    // GitHub #253: a save that has waited a while in GarlicSaves' queue: whose wait it is, and that it keeps its place
+    const long = list.some(([, c]) => ['queued', 'pending', 'limited'].includes(c.status) && c.service !== 'backup' && c.service !== 'worker'
+      && (c.elapsed || 0) >= CRYPTO_QUEUE_NOTE);
+    const note = long ? `<div class="detail queue-note">GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.</div>` : '';
+    return `${rows}${note}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;
   }
+  const CRYPTO_QUEUE_NOTE = 20;     // seconds a save waits in GarlicSaves' queue before the page says whose wait it is
 
   // Save edits under way, in the bar (1.53.0: it showed the step's name only, for minutes while GarlicSaves had the save):
   // about how long is left (state.job.estimate) or that it is taking longer than usual, which service has the save and
@@ -19323,6 +19379,14 @@
       return;
     }
     if (a === 'comp-exp-goto') { const x = $('#comp-exp'); x?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); x?.focus({preventScroll: true}); return; }
+    // GitHub #253: waiting in GarlicSaves' queue, on or off, and how long (saved in data/config.json as queueWait)
+    if (a === 'queue-wait' || a === 'queue-cap') {
+      const q = S.state?.queueWait || {};
+      const minutes = a === 'queue-wait' ? (b.checked ? (q.default ?? 30) : 0) : (b.value === 'none' ? null : Number(b.value));
+      api('/api/queue/settings', {minutes}).then(v => { if (S.state) S.state.queueWait = v; })
+        .catch(e => { if (a === 'queue-wait') b.checked = !b.checked; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
+      return;
+    }
     if (a === 'backup-service') {               // saved in data/config.json as backupService (false only)
       const on = b.checked;
       api('/api/backup/settings', {on}).then(v => { if (S.state) S.state.backupService = v; })
