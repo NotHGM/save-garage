@@ -6951,5 +6951,6 @@
 "No trunk storage on this vehicle.": "Dieses Fahrzeug hat keinen Kofferraum.",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "Wähle oben {0}, {1}, {2} oder {3} Plätze, um diesem Fahrzeug einen Kofferraum zu geben.",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "Gib einen Item-Hash aus {0} Hex-Zeichen ein (z. B. 8c703474)",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Beutetaschen mit ihrer Beute wurden auf einer PS5 und einer Xbox geladen. Jeder andere Gegenstand in einem Kofferraumplatz ist experimentell: Kein vom Spiel geschriebener Spielstand hat dort einen."
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Beutetaschen mit ihrer Beute wurden auf einer PS5 und einer Xbox geladen. Jeder andere Gegenstand in einem Kofferraumplatz ist experimentell: Kein vom Spiel geschriebener Spielstand hat dort einen.",
+"Being added": "Wird hinzugefügt"
 }

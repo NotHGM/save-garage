@@ -6951,5 +6951,6 @@
 "No trunk storage on this vehicle.": "У этого транспорта нет багажника.",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "Выбери выше {0}, {1}, {2} или {3} слотов, чтобы добавить багажник этому транспорту.",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "Введи хеш предмета из {0} hex-символов (например, 8c703474)",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Сумки с добычей загружались на PS5 и Xbox. Любой другой предмет в слоте багажника экспериментальный: ни в одном сохранении, записанном игрой, его там нет."
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Сумки с добычей загружались на PS5 и Xbox. Любой другой предмет в слоте багажника экспериментальный: ни в одном сохранении, записанном игрой, его там нет.",
+"Being added": "Будет добавлен"
 }

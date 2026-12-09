@@ -6951,5 +6951,6 @@
 "No trunk storage on this vehicle.": "Questo veicolo non ha un bagagliaio.",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "Scegli sopra {0}, {1}, {2} o {3} slot per aggiungere un bagagliaio a questo veicolo.",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "Inserisci un hash di oggetto di {0} caratteri esadecimali (es. 8c703474)",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Le borse del bottino con il loro contenuto sono state caricate su una PS5 e una Xbox. Qualsiasi altro oggetto in uno slot del bagagliaio è sperimentale: nessun salvataggio scritto dal gioco ne ha uno lì."
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Le borse del bottino con il loro contenuto sono state caricate su una PS5 e una Xbox. Qualsiasi altro oggetto in uno slot del bagagliaio è sperimentale: nessun salvataggio scritto dal gioco ne ha uno lì.",
+"Being added": "In aggiunta"
 }

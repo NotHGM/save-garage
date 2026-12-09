@@ -6951,5 +6951,6 @@
 "No trunk storage on this vehicle.": "Ce véhicule n’a pas de coffre.",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "Choisis {0}, {1}, {2} ou {3} emplacements ci-dessus pour ajouter un coffre à ce véhicule.",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "Saisis un hash d’objet de {0} caractères hex (par ex. 8c703474)",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Les sacs de butin et leur contenu ont été chargés sur une PS5 et une Xbox. Tout autre objet dans un emplacement du coffre est expérimental : aucune sauvegarde écrite par le jeu n’en contient."
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Les sacs de butin et leur contenu ont été chargés sur une PS5 et une Xbox. Tout autre objet dans un emplacement du coffre est expérimental : aucune sauvegarde écrite par le jeu n’en contient.",
+"Being added": "En cours d’ajout"
 }

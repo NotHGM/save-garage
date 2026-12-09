@@ -6951,5 +6951,6 @@
 "No trunk storage on this vehicle.": "この乗り物にはトランクがありません。",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "上で{0}、{1}、{2}、{3}スロットのいずれかを選ぶと、この乗り物にトランクを追加します。",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "{0}桁の16進アイテムハッシュを入力してください（例：8c703474）",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "戦利品バッグと中身はPS5とXboxで読み込みを確認済みです。トランクのスロットにそれ以外のアイテムを入れるのは実験的です。ゲームが書いたセーブにはそうしたものがありません。"
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "戦利品バッグと中身はPS5とXboxで読み込みを確認済みです。トランクのスロットにそれ以外のアイテムを入れるのは実験的です。ゲームが書いたセーブにはそうしたものがありません。",
+"Being added": "追加予定"
 }

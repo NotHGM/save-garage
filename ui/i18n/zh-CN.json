@@ -6954,5 +6954,6 @@
 "No trunk storage on this vehicle.": "此载具没有后备箱。",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "在上方选择 {0}、{1}、{2} 或 {3} 个槽位，为此载具添加后备箱。",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "请输入 {0} 位十六进制物品哈希（例如 8c703474）",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "装有赃物的赃物包已在 PS5 和 Xbox 上读取确认。在后备箱槽位放入其他任何物品属于实验性：游戏写入的存档中从没有这种情况。"
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "装有赃物的赃物包已在 PS5 和 Xbox 上读取确认。在后备箱槽位放入其他任何物品属于实验性：游戏写入的存档中从没有这种情况。",
+"Being added": "待添加"
 }

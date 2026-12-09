@@ -6951,5 +6951,6 @@
 "No trunk storage on this vehicle.": "Este veículo não tem porta-malas.",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "Escolha {0}, {1}, {2} ou {3} espaços acima para adicionar um porta-malas a este veículo.",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "Digite um hash de item com {0} caracteres hex (ex.: 8c703474)",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "As bolsas de saque com o conteúdo foram carregadas em um PS5 e em um Xbox. Qualquer outro item em um espaço do porta-malas é experimental: nenhum save escrito pelo jogo tem um ali."
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "As bolsas de saque com o conteúdo foram carregadas em um PS5 e em um Xbox. Qualquer outro item em um espaço do porta-malas é experimental: nenhum save escrito pelo jogo tem um ali.",
+"Being added": "Será adicionado"
 }

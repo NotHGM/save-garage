@@ -6951,5 +6951,6 @@
 "No trunk storage on this vehicle.": "Dit voertuig heeft geen kofferbak.",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "Kies hierboven {0}, {1}, {2} of {3} plekken om dit voertuig een kofferbak te geven.",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "Voer een item-hash van {0} hex-tekens in (bijv. 8c703474)",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Buittassen met hun buit zijn geladen op een PS5 en een Xbox. Elk ander item op een kofferbakplek is experimenteel: geen door de game geschreven savegame heeft er daar een."
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "Buittassen met hun buit zijn geladen op een PS5 en een Xbox. Elk ander item op een kofferbakplek is experimenteel: geen door de game geschreven savegame heeft er daar een.",
+"Being added": "Wordt toegevoegd"
 }

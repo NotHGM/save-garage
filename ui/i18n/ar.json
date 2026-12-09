@@ -6951,5 +6951,6 @@
 "No trunk storage on this vehicle.": "لا يوجد صندوق في هذه المركبة.",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "اختر {0} أو {1} أو {2} أو {3} خانات في الأعلى لإضافة صندوق إلى هذه المركبة.",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "أدخل رمز تجزئة للعنصر من {0} خانات ست عشرية (مثل 8c703474)",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "حُمّلت حقائب الغنائم بمحتواها على PS5 وXbox. أي عنصر آخر في خانة الصندوق تجريبي: لا يحتوي أي حفظ كتبته اللعبة على عنصر كهذا هناك."
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "حُمّلت حقائب الغنائم بمحتواها على PS5 وXbox. أي عنصر آخر في خانة الصندوق تجريبي: لا يحتوي أي حفظ كتبته اللعبة على عنصر كهذا هناك.",
+"Being added": "قيد الإضافة"
 }

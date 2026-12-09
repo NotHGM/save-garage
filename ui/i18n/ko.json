@@ -6951,5 +6951,6 @@
 "No trunk storage on this vehicle.": "이 차량에는 트렁크가 없어요.",
 "Pick {0}, {1}, {2} or {3} slots above to add a trunk to this vehicle.": "위에서 {0}, {1}, {2}, {3}칸 중 하나를 고르면 이 차량에 트렁크가 추가돼요.",
 "Enter an {0}-character hex item hash (e.g. 8c703474)": "{0}자리 16진수 아이템 해시를 입력하세요(예: 8c703474)",
-"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "전리품 가방과 내용물은 PS5와 Xbox에서 불러와 확인했어요. 트렁크 칸에 다른 아이템을 넣는 건 실험적이에요. 게임이 쓴 세이브에는 그런 것이 없어요."
+"Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.": "전리품 가방과 내용물은 PS5와 Xbox에서 불러와 확인했어요. 트렁크 칸에 다른 아이템을 넣는 건 실험적이에요. 게임이 쓴 세이브에는 그런 것이 없어요.",
+"Being added": "추가 예정"
 }
