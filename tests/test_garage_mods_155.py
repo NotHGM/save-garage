@@ -56,8 +56,9 @@ class Tables(unittest.TestCase):
         for _s, lab in gm.SLOTS:
             self.assertNotIn('—', lab)
         # left out: where the colour is held isn't proven (row without a word), or the shape isn't the game's
+        # (1.57.0 offers induction, test_garage_mods_157.py)
         for s in ('manufacturer_paint', 'manufacturer_paint_type', 'paynspray_paint', 'manufacturer_window_tints',
-                  'respray_chs_frame', 'respray_ext_roof_colour', 'brakediscs', 'induction', 'tracker'):
+                  'respray_chs_frame', 'respray_ext_roof_colour', 'brakediscs', 'tracker'):
             self.assertNotIn(s, labels)
         self.assertTrue(set(gm.NOT_3D) <= set(gm.NEW))
         self.assertNotIn('plate_front_rear', gm.NOT_3D)
