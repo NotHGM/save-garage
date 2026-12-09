@@ -33,7 +33,9 @@
   "yMin": -9680,
   "cell": 8,
   "deep": "#174a7c",
-  "buildings": 54173
+  "buildings": 40750,
+  "buildingCells": 297986,
+  "buildingSource": "map-occluders"
  },
  "coast": {
   "lines": 867,
@@ -186,39 +188,39 @@
    },
    {
     "kind": 20,
-    "chunks": 120,
-    "shapes": 10893,
-    "points": 120706
+    "chunks": 126,
+    "shapes": 3666,
+    "points": 45372
    },
    {
     "kind": 21,
-    "chunks": 115,
-    "shapes": 6460,
-    "points": 72435
+    "chunks": 106,
+    "shapes": 1442,
+    "points": 17235
    },
    {
     "kind": 22,
-    "chunks": 100,
-    "shapes": 2062,
-    "points": 20799
+    "chunks": 68,
+    "shapes": 526,
+    "points": 6541
    },
    {
     "kind": 23,
-    "chunks": 66,
-    "shapes": 366,
-    "points": 3852
+    "chunks": 41,
+    "shapes": 250,
+    "points": 3130
    },
    {
     "kind": 24,
-    "chunks": 22,
-    "shapes": 127,
-    "points": 1501
+    "chunks": 17,
+    "shapes": 116,
+    "points": 1434
    },
    {
     "kind": 25,
     "chunks": 12,
-    "shapes": 57,
-    "points": 754
+    "shapes": 69,
+    "points": 903
    }
   ]
  },
@@ -226,9 +228,9 @@
  "waterZ": 1.5,
  "files": {
   "ground.bin.gz": 1671379,
-  "world.bin.gz": 386726,
+  "world.bin.gz": 349521,
   "land.webp": 520758,
-  "gamemap.bin.gz": 338720
+  "gamemap.bin.gz": 207488
  },
  "areas": [
   {

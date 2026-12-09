@@ -476,7 +476,9 @@ class MapFiles(unittest.TestCase):
             self.assertEqual(pts, meta['gamemap']['layers'][k]['points'])
         self.assertEqual(o, len(b))
         self.assertEqual(kinds, [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25])
-        self.assertGreater(meta['gamemap']['layers'][kinds.index(20)]['shapes'], 5000)
+        # the lowest building layer has plenty of blocks (1.57.0: real building footprints from the game's map geometry,
+        # fewer but larger and cleaner than the old height-map guess, so this is lower than before)
+        self.assertGreater(meta['gamemap']['layers'][kinds.index(20)]['shapes'], 3000)
 
     def test_three_js_vendored(self):
         v = pathlib.Path(__file__).resolve().parent.parent / 'ui' / 'vendor' / 'three'
