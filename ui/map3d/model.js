@@ -131,7 +131,7 @@ export function parseCoords(q) {
 // the index: [{kind: 'place'|'cat'|'marker'|'interior'|'spot', key, label, sub, text (folded), x, y, g, cat}]
 export function buildIndex(PL, meta, extra = []) {
   const out = [];
-  for (const p of meta?.places || []) out.push({kind: 'place', key: 'p:' + p.name, label: p.name, sub: p.kind, text: fold(p.name), x: p.x, y: p.y, rank: {county: 0, town: 1, area: 2}[p.kind] ?? 3});
+  for (const p of meta?.places || []) out.push({kind: 'place', key: 'p:' + p.name, label: p.name, sub: p.kind, text: fold(p.name), x: p.x, y: p.y, rank: {town: 0, county: 1, area: 2}[p.kind] ?? 3});
   for (const a of meta?.areas || []) if (!out.some(o => o.label === a.name)) out.push({kind: 'place', key: 'a:' + a.name, label: a.name, sub: 'area', text: fold(a.name), x: a.x, y: a.y, rank: 3});
   for (const c of PL.cats) out.push({kind: 'cat', key: 'c:' + c.id, label: c.name, text: fold(c.name + ' ' + c.id.replace(/-/g, ' ')), cat: c.id, n: c.n});
   const seen = new Set();
@@ -159,7 +159,11 @@ export function search(index, q, per = 8) {
       let s = 0;
       if (e.text.startsWith(f)) s = 5;
       else if (words.every(w => e.text.includes(w))) s = e.text.split(' ').some(t => t.startsWith(words[0])) ? 4 : 3;
-      else if (f.length >= 4) { const k = similar(f, e.text.slice(0, f.length + 4)); if (k >= 0.34) s = 1 + k; }
+      else if (f.length >= 4) {                          // a close spelling, at the start of any word
+        let k = 0;
+        for (let i = 0; i < e.text.length && k < 0.9; i = e.text.indexOf(' ', i) + 1 || e.text.length) k = Math.max(k, similar(f, e.text.slice(i, i + f.length + 1)));
+        if (k >= 0.34) s = 1 + k;
+      }
       if (!s) continue;
       s -= (e.rank || 0) * 0.01;
       let a = out.get(e.kind);

@@ -405,7 +405,8 @@ class MapFiles(unittest.TestCase):
         d = pathlib.Path(__file__).resolve().parent.parent / 'ui' / 'map'
         files = sorted(f.name for f in d.iterdir())
         # 1.53.0: the places from GTAVIMap (tools/gen_places.py, test_map_153.py) sit beside the map's own files
-        self.assertEqual(files, ['gamemap.bin.gz', 'ground.bin.gz', 'land.webp', 'leonida.json', 'places-vehicles.json', 'places.json', 'world.bin.gz'])
+        # 1.57.0: map3d.json, the 3D map's levels and interiors (tools/gen_map3d.py, test_map3d_157.py)
+        self.assertEqual(files, ['gamemap.bin.gz', 'ground.bin.gz', 'land.webp', 'leonida.json', 'map3d.json', 'places-vehicles.json', 'places.json', 'world.bin.gz'])
         self.assertLess(sum((d / f).stat().st_size for f in files), 5 * 1024 * 1024)
         meta = json.loads((d / 'leonida.json').read_text('utf-8'))
         for f, n in meta['files'].items():
@@ -508,8 +509,10 @@ class Page(unittest.TestCase):
         self.assertNotIn('http', csp.replace('connect-src \'self\' blob: https://discord.com https://savegarage.dev;', '').replace('img-src \'self\' data: blob: https://savegarage.dev;', ''))
         # no other inline script, and no inline event handlers in the page or the code that writes it
         self.assertEqual(len(re.findall(rb'<script(?![^>]*\bsrc=)', html)), 1)
-        for f in ('index.html', 'app.js', 'teleport-map.js', 'teleport-gamemap.js'):
+        for f in ('index.html', 'app.js', 'teleport-map.js', 'teleport-gamemap.js') + tuple('map3d/' + p.name for p in (root / 'ui' / 'map3d').glob('*.js')):
             self.assertIsNone(re.search(r'<[^>]+\son[a-z]+="', (root / 'ui' / f).read_text('utf-8')), f)
+            if f.startswith('map3d/'):                    # the site's style-src has no 'unsafe-inline': styles only through CSSOM
+                self.assertNotIn(' style="', (root / 'ui' / f).read_text('utf-8'), f)
 
 
 class Tab(unittest.TestCase):
@@ -520,11 +523,12 @@ class Tab(unittest.TestCase):
         self.assertIn("['teleport', 'Teleport', 'pin']", js)
         self.assertIn('function panelTeleport(s)', js)
         self.assertNotIn('teleportGroup', js)
-        self.assertIn("import('./teleport-map.js')", js)
-        # 1.51.0: three views (the game map flat or tilted, the detailed 3D map), the choice kept in this browser
-        # 1.53.0: the dark flat map first (the default, under the places)
-        self.assertIn("[['dark', 'Dark map'], ['game2d', 'Game map (2D)'], ['game3d', 'Game map (3D)'], ['detail', 'Detailed 3D']]", js)
-        self.assertIn("'save-garage-teleport-view'", js)
+        self.assertIn("import('./teleport-map.js')", js)          # the ground grid and groundAt, as before
+        # 1.57.0: the map is the Leonida 3D map (ui/map3d/, test_map3d_157.py); its own Satellite, Map and Night looks
+        # and its 2D and 3D replace the four views of 1.51.0 to 1.56.0 (and their 'save-garage-teleport-view' choice)
+        self.assertIn("import('./map3d/map3d.js')", js)
+        self.assertIn("mode: 'app'", js)
+        self.assertNotIn("'save-garage-teleport-view'", js)
         tm = (pathlib.Path(__file__).resolve().parent.parent / 'ui' / 'teleport-map.js').read_text(encoding='utf-8')
         self.assertIn("import('./teleport-gamemap.js')", tm)
 
