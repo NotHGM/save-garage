@@ -58,6 +58,28 @@ def user_agent(version):
     return 'SaveGarage/%s (+%s)' % (v, PROJECT_URL) if re.fullmatch(r'[0-9A-Za-z.+-]{1,32}', v) else USER_AGENT
 
 
+_PROXY_BAD = re.compile(r'[\s\x00-\x1f\x7f]')   # what curl's -x can't hold: any whitespace (inner) or a control character
+
+
+def clean_proxy(v):
+    """A proxy string safe to hand curl's -x, or '' for one curl would reject with a bad argument. curl exit 43 (a
+    libcurl function was given a bad argument) or 5 (unsupported proxy syntax) during the sign-in came down to a proxy
+    value curl can't use reaching -x: an empty host (Windows' own proxy set on but blank, which getproxies() turns into
+    'https://'), or whitespace or a control character in the value (a proxy pasted into config.json with a stray space
+    or a trailing newline, or set in an environment variable the same way). The proxy is the one free-form argument on
+    the sign-in curl line built from outside config or the environment; the User-Agent (user_agent()) and the URL are
+    not. Surrounding whitespace is stripped and a real proxy (with or without a scheme or user:pass@) is kept unchanged;
+    anything curl couldn't use becomes '' so Save Garage goes straight to GarlicSaves instead of handing curl a bad -x."""
+    s = str(v or '').strip()
+    if not s or _PROXY_BAD.search(s):
+        return ''
+    host = s.split('://', 1)[1] if '://' in s else s
+    host = host.rsplit('@', 1)[-1]              # a user:pass@ is fine; the host after it must not be empty
+    if not host or host[0] in ':/':             # 'https://', 'http://:3128', 'http:///path': no host for curl to use
+        return ''
+    return s
+
+
 def curl_env():
     """The environment curl runs with, or None for this process's own. The packaged Linux app (PyInstaller) runs with
     LD_LIBRARY_PATH pointing at its bundled libraries; a system curl that inherited it would load the bundled libssl
@@ -577,10 +599,14 @@ class Garlic:
         # the installation ID GarlicSaves gave at sign-in, sent as INSTALL_HEADER beside the key when there is one (safe
         # today, not required). None, or when it isn't a value GarlicSaves could have given (INSTALL_RE), so none goes out.
         self.install_id = install_id if (install_id and INSTALL_RE.fullmatch(install_id)) else None
-        # the proxy: config.json's "proxy" (engine/app.py), else the one the environment sets for the server's scheme
-        self.proxy_from = 'config.json' if proxy else None
+        # the proxy: config.json's "proxy" (engine/app.py), else the one the environment sets for the server's scheme.
+        # Either way it is cleaned (clean_proxy) before it can reach curl's -x: a proxy curl can't use (an empty host,
+        # whitespace or a control character) is dropped rather than handed over as a bad argument (curl exit 43/5).
         if proxy is None:
             proxy, self.proxy_from = self.detect_proxy(self.server, with_source=True)
+        else:
+            proxy = clean_proxy(proxy)
+            self.proxy_from = 'config.json' if proxy else None
         self.proxy = proxy
         self.user_agent = USER_AGENT            # engine/app.py puts the version in (user_agent())
         self._curl_version = None               # curl --version's first line, read once when a sign-in got no answer
@@ -635,7 +661,7 @@ class Garlic:
         Save Garage went to the proxy while curl in a terminal went straight to GarlicSaves (GitHub #190). curl still
         honours NO_PROXY for a proxy given with -x. with_source: (proxy, the variable's name or None)."""
         scheme = 'http' if str(server).lower().startswith('http://') else 'https'
-        v = urllib.request.getproxies().get(scheme) or ''
+        v = clean_proxy(urllib.request.getproxies().get(scheme) or '')
         if v and '://' not in v:
             v = 'http://' + v
         src = next((n for n in (scheme + '_proxy', scheme.upper() + '_PROXY') if os.environ.get(n)), scheme + '_proxy') if v else None
