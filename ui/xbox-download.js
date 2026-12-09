@@ -278,6 +278,7 @@
     xbox_not_connected:'Confirm your Xbox account first.',
     xbox_no_download:'Download Xbox saves first.',
     xbox_no_story_saves:'No editable GTA VI story saves were found in this download.',
+    xbox_save_file_missing:'One of this download’s save files is missing from your computer, so that save couldn’t be opened. Nothing was sent, and no save was changed. Download your Xbox saves again, then try again. If it keeps happening, check whether your antivirus is removing files from the download.',
     xbox_keys_missing:'Download the format keys before opening or sending a story save.',
     xbox_only_story_saves:'Only recognised GTA VI story saves can be sent from this editor.',
     xbox_slot_mismatch:'A save in the editable folder belongs to another slot. Use Open a save from this computer instead: it makes the save fit the slot you choose.',

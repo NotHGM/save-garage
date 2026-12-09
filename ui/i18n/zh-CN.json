@@ -6866,5 +6866,6 @@
 "Search cars and parts: tow hook, light bar, wheels, Buffalo…": "Search cars and parts: tow hook, light bar, wheels, Buffalo…",
 "Import a car someone shared, or share one of your own.": "导入别人分享的车辆，或分享你自己的车辆。",
 "Paste a code or open a vehicle file": "粘贴代码或打开车辆文件",
-"Pick where it goes": "选择放置位置"
+"Pick where it goes": "选择放置位置",
+"One of this download’s save files is missing from your computer, so that save couldn’t be opened. Nothing was sent, and no save was changed. Download your Xbox saves again, then try again. If it keeps happening, check whether your antivirus is removing files from the download.": "本次下载的一个存档文件在你的电脑上丢失了，因此无法打开该存档。没有发送任何内容，也没有更改任何存档。请重新下载你的 Xbox 存档，然后再试一次。如果一直出现这种情况，请检查你的杀毒软件是否在从下载中删除文件。"
 }

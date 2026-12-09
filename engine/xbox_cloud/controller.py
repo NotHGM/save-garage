@@ -278,7 +278,15 @@ class Controller:
             raise ToolError('xbox_keys_missing')
         decoded = []
         for save in self.saves:
-            raw = safe_file(self.batch, save['dataPath']).read_bytes()
+            try:
+                raw = safe_file(self.batch, save['dataPath']).read_bytes()
+            except OSError:
+                # 1.56.0 (iDrankiz, #220): the editable save file this download listed is gone from disk (removed by
+                # the player, antivirus, or a cleanup tool between the download and opening the editor). Fail with a
+                # handled, named message instead of an unhandled FileNotFoundError that left the Edit step doing
+                # nothing. Nothing was sent or changed: this is only the read.
+                raise errors.CodedError('xbox_save_file_missing',
+                                        '%s (%s): %s' % (save['slot'], save.get('title') or '', save['dataPath'])) from None
             try:
                 jsav, _ = self.app.xboxsave.decode(raw, keys)
             except self.app.xboxsave.XboxSaveError as e:
