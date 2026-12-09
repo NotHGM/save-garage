@@ -7080,5 +7080,19 @@
 "Mod shop intros seen (experimental)": "본 개조 상점 소개 (실험적)",
 "Mod shop intros seen": "본 개조 상점 소개",
 "locked": "잠김",
-"unlocked": "잠금 해제됨"
+"unlocked": "잠금 해제됨",
+"Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.": "컴퓨터 드라이브가 가득 차서 Save Garage가 작업 파일을 저장하지 못했어요. Save Garage 데이터 폴더가 있는 드라이브의 공간을 비운 다음(다운로드와 그 백업에 최소 수백 MB가 필요해요) 다시 시도하세요.",
+"This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.": "이 컴퓨터가 Save Garage의 데이터 폴더 쓰기를 허용하지 않았어요. 보통 백신 프로그램이나 Windows의 제어된 폴더 액세스가 막아요. 그곳에서 Save Garage를 허용한 다음 다시 시도하세요.",
+"Your computer’s drive is full": "컴퓨터 드라이브가 가득 찼어요",
+"Free up space on the drive that holds Save Garage’s data folder.": "Save Garage 데이터 폴더가 있는 드라이브의 공간을 비우세요.",
+"Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.": "휴지통을 비우고, 오래된 동영상이나 다운로드처럼 필요 없는 큰 파일을 삭제하거나 옮기세요.",
+"Leave at least a few hundred MB free.": "최소 수백 MB는 비워 두세요.",
+"Save Garage couldn’t write in its data folder": "Save Garage가 데이터 폴더에 쓰지 못했어요",
+"Allow Save Garage in your antivirus, or add its data folder as an exception.": "백신 프로그램에서 Save Garage를 허용하거나, 데이터 폴더를 예외로 추가하세요.",
+"If Controlled Folder Access is on, allow Save Garage there.": "제어된 폴더 액세스가 켜져 있으면 그곳에서 Save Garage를 허용하세요.",
+"Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.": "Windows 보안, 바이러스 및 위협 방지, 랜섬웨어 방지 관리, 제어된 폴더 액세스를 통해 앱 허용 순서로 여세요.",
+"Close any program or folder window that has Save Garage’s files open.": "Save Garage 파일을 열고 있는 프로그램이나 폴더 창을 모두 닫으세요.",
+"Save Garage’s data folder:": "Save Garage 데이터 폴더:",
+"Free space on that drive: {0} MB": "해당 드라이브의 여유 공간: {0} MB",
+"Free space on that drive: {0} GB": "해당 드라이브의 여유 공간: {0} GB"
 }

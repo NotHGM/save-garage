@@ -7080,5 +7080,19 @@
 "Mod shop intros seen (experimental)": "Introducciones de talleres vistas (experimental)",
 "Mod shop intros seen": "Introducciones de talleres vistas",
 "locked": "bloqueada",
-"unlocked": "desbloqueada"
+"unlocked": "desbloqueada",
+"Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.": "La unidad de tu equipo está llena, así que Save Garage no pudo guardar sus archivos de trabajo. Libera espacio en la unidad donde está la carpeta de datos de Save Garage (necesita al menos unos cientos de MB para una descarga y su copia de seguridad) y vuelve a intentarlo.",
+"This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.": "Este equipo no dejó que Save Garage escribiera en su carpeta de datos. Suele bloquearlo un antivirus o el Acceso controlado a carpetas de Windows. Permite Save Garage ahí y vuelve a intentarlo.",
+"Your computer’s drive is full": "La unidad de tu equipo está llena",
+"Free up space on the drive that holds Save Garage’s data folder.": "Libera espacio en la unidad donde está la carpeta de datos de Save Garage.",
+"Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.": "Vacía la Papelera de reciclaje y borra o mueve archivos grandes que no necesites, como vídeos o descargas antiguos.",
+"Leave at least a few hundred MB free.": "Deja libres al menos unos cientos de MB.",
+"Save Garage couldn’t write in its data folder": "Save Garage no pudo escribir en su carpeta de datos",
+"Allow Save Garage in your antivirus, or add its data folder as an exception.": "Permite Save Garage en tu antivirus o añade su carpeta de datos como excepción.",
+"If Controlled Folder Access is on, allow Save Garage there.": "Si el Acceso controlado a carpetas está activado, permite Save Garage ahí.",
+"Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.": "Seguridad de Windows, luego Protección antivirus y contra amenazas, luego Administrar la protección contra ransomware, luego Permitir una aplicación a través del acceso controlado a carpetas.",
+"Close any program or folder window that has Save Garage’s files open.": "Cierra cualquier programa o ventana de carpeta que tenga abiertos archivos de Save Garage.",
+"Save Garage’s data folder:": "Carpeta de datos de Save Garage:",
+"Free space on that drive: {0} MB": "Espacio libre en esa unidad: {0} MB",
+"Free space on that drive: {0} GB": "Espacio libre en esa unidad: {0} GB"
 }

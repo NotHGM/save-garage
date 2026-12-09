@@ -7080,5 +7080,19 @@
 "Mod shop intros seen (experimental)": "視聴済みの改造ショップ紹介（実験的）",
 "Mod shop intros seen": "視聴済みの改造ショップ紹介",
 "locked": "ロック中",
-"unlocked": "解放済み"
+"unlocked": "解放済み",
+"Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.": "コンピューターのドライブがいっぱいのため、Save Garageは作業ファイルを保存できませんでした。Save Garageのデータフォルダーがあるドライブの空き容量を増やしてから（ダウンロードとそのバックアップに少なくとも数百MB必要です）、もう一度お試しください。",
+"This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.": "このコンピューターが、Save Garageのデータフォルダーへの書き込みを許可しませんでした。通常はウイルス対策ソフトか、Windowsのコントロールされたフォルダー アクセスがブロックしています。そこでSave Garageを許可してから、もう一度お試しください。",
+"Your computer’s drive is full": "コンピューターのドライブがいっぱいです",
+"Free up space on the drive that holds Save Garage’s data folder.": "Save Garageのデータフォルダーがあるドライブの空き容量を増やしてください。",
+"Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.": "ごみ箱を空にし、古い動画やダウンロードなど、不要な大きいファイルを削除または移動してください。",
+"Leave at least a few hundred MB free.": "少なくとも数百MBの空きを残してください。",
+"Save Garage couldn’t write in its data folder": "Save Garageがデータフォルダーに書き込めませんでした",
+"Allow Save Garage in your antivirus, or add its data folder as an exception.": "ウイルス対策ソフトでSave Garageを許可するか、データフォルダーを例外に追加してください。",
+"If Controlled Folder Access is on, allow Save Garage there.": "コントロールされたフォルダー アクセスがオンなら、そこでSave Garageを許可してください。",
+"Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.": "Windows セキュリティ、ウイルスと脅威の防止、ランサムウェア防止の管理、コントロールされたフォルダー アクセスによるアプリの許可の順に開きます。",
+"Close any program or folder window that has Save Garage’s files open.": "Save Garageのファイルを開いているプログラムやフォルダーのウィンドウをすべて閉じてください。",
+"Save Garage’s data folder:": "Save Garageのデータフォルダー:",
+"Free space on that drive: {0} MB": "このドライブの空き容量: {0} MB",
+"Free space on that drive: {0} GB": "このドライブの空き容量: {0} GB"
 }

@@ -7080,5 +7080,19 @@
 "Mod shop intros seen (experimental)": "Geziene introducties van tuninggarages (experimenteel)",
 "Mod shop intros seen": "Geziene introducties van tuninggarages",
 "locked": "vergrendeld",
-"unlocked": "vrijgespeeld"
+"unlocked": "vrijgespeeld",
+"Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.": "De schijf van je computer is vol, dus Save Garage kon zijn werkbestanden niet opslaan. Maak wat ruimte vrij op de schijf met de gegevensmap van Save Garage (die heeft minstens een paar honderd MB nodig voor een download en de back-up ervan) en probeer het daarna opnieuw.",
+"This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.": "Deze computer liet Save Garage niet schrijven in zijn gegevensmap. Meestal blokkeert een antivirusprogramma of Beheerde maptoegang van Windows dit. Sta Save Garage daar toe en probeer het daarna opnieuw.",
+"Your computer’s drive is full": "De schijf van je computer is vol",
+"Free up space on the drive that holds Save Garage’s data folder.": "Maak ruimte vrij op de schijf met de gegevensmap van Save Garage.",
+"Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.": "Leeg de Prullenbak en verwijder of verplaats grote bestanden die je niet nodig hebt, zoals oude video’s of downloads.",
+"Leave at least a few hundred MB free.": "Laat minstens een paar honderd MB vrij.",
+"Save Garage couldn’t write in its data folder": "Save Garage kon niet schrijven in zijn gegevensmap",
+"Allow Save Garage in your antivirus, or add its data folder as an exception.": "Sta Save Garage toe in je antivirusprogramma, of voeg de gegevensmap toe als uitzondering.",
+"If Controlled Folder Access is on, allow Save Garage there.": "Als Beheerde maptoegang aan staat, sta Save Garage daar toe.",
+"Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.": "Windows-beveiliging, dan Virus- en bedreigingsbeveiliging, dan Ransomwarebeveiliging beheren, dan Een app toestaan via Beheerde maptoegang.",
+"Close any program or folder window that has Save Garage’s files open.": "Sluit alle programma’s en mapvensters die bestanden van Save Garage open hebben.",
+"Save Garage’s data folder:": "Gegevensmap van Save Garage:",
+"Free space on that drive: {0} MB": "Vrije ruimte op die schijf: {0} MB",
+"Free space on that drive: {0} GB": "Vrije ruimte op die schijf: {0} GB"
 }

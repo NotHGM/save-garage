@@ -7080,5 +7080,19 @@
 "Mod shop intros seen (experimental)": "Просмотренные вступления тюнинг-мастерских (экспериментально)",
 "Mod shop intros seen": "Просмотренные вступления тюнинг-мастерских",
 "locked": "закрыта",
-"unlocked": "открыта"
+"unlocked": "открыта",
+"Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.": "Диск компьютера заполнен, поэтому Save Garage не смог сохранить свои рабочие файлы. Освободи место на диске, где находится папка данных Save Garage (нужно хотя бы несколько сотен МБ для загрузки и её резервной копии), и попробуй снова.",
+"This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.": "Этот компьютер не дал Save Garage записывать в его папку данных. Обычно это блокирует антивирус или контролируемый доступ к папкам Windows. Разреши там Save Garage и попробуй снова.",
+"Your computer’s drive is full": "Диск компьютера заполнен",
+"Free up space on the drive that holds Save Garage’s data folder.": "Освободи место на диске, где находится папка данных Save Garage.",
+"Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.": "Очисти корзину и удали или перенеси большие ненужные файлы, например старые видео или загрузки.",
+"Leave at least a few hundred MB free.": "Оставь свободными хотя бы несколько сотен МБ.",
+"Save Garage couldn’t write in its data folder": "Save Garage не смог записать в свою папку данных",
+"Allow Save Garage in your antivirus, or add its data folder as an exception.": "Разреши Save Garage в антивирусе или добавь его папку данных в исключения.",
+"If Controlled Folder Access is on, allow Save Garage there.": "Если включён контролируемый доступ к папкам, разреши там Save Garage.",
+"Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.": "Безопасность Windows, затем Защита от вирусов и угроз, затем Управление защитой от программ-шантажистов, затем Разрешить работу приложения через контролируемый доступ к папкам.",
+"Close any program or folder window that has Save Garage’s files open.": "Закрой все программы и окна папок, в которых открыты файлы Save Garage.",
+"Save Garage’s data folder:": "Папка данных Save Garage:",
+"Free space on that drive: {0} MB": "Свободно на этом диске: {0} МБ",
+"Free space on that drive: {0} GB": "Свободно на этом диске: {0} ГБ"
 }

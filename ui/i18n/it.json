@@ -7080,5 +7080,19 @@
 "Mod shop intros seen (experimental)": "Introduzioni delle officine viste (sperimentale)",
 "Mod shop intros seen": "Introduzioni delle officine viste",
 "locked": "bloccata",
-"unlocked": "sbloccata"
+"unlocked": "sbloccata",
+"Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.": "L’unità del tuo computer è piena, quindi Save Garage non è riuscito a salvare i suoi file di lavoro. Libera spazio sull’unità che contiene la cartella dei dati di Save Garage (servono almeno alcune centinaia di MB per un download e la sua copia di backup), poi riprova.",
+"This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.": "Questo computer non ha permesso a Save Garage di scrivere nella sua cartella dei dati. Di solito lo blocca un antivirus, o l’Accesso alle cartelle controllato di Windows. Consenti Save Garage lì, poi riprova.",
+"Your computer’s drive is full": "L’unità del tuo computer è piena",
+"Free up space on the drive that holds Save Garage’s data folder.": "Libera spazio sull’unità che contiene la cartella dei dati di Save Garage.",
+"Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.": "Svuota il Cestino ed elimina o sposta i file grandi che non ti servono, come vecchi video o download.",
+"Leave at least a few hundred MB free.": "Lascia libere almeno alcune centinaia di MB.",
+"Save Garage couldn’t write in its data folder": "Save Garage non è riuscito a scrivere nella sua cartella dei dati",
+"Allow Save Garage in your antivirus, or add its data folder as an exception.": "Consenti Save Garage nel tuo antivirus, o aggiungi la sua cartella dei dati come eccezione.",
+"If Controlled Folder Access is on, allow Save Garage there.": "Se l’Accesso alle cartelle controllato è attivo, consenti Save Garage lì.",
+"Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.": "Sicurezza di Windows, poi Protezione da virus e minacce, poi Gestisci protezione ransomware, poi Consenti app tramite accesso alle cartelle controllato.",
+"Close any program or folder window that has Save Garage’s files open.": "Chiudi ogni programma o finestra di cartella che ha aperti file di Save Garage.",
+"Save Garage’s data folder:": "Cartella dei dati di Save Garage:",
+"Free space on that drive: {0} MB": "Spazio libero su quell’unità: {0} MB",
+"Free space on that drive: {0} GB": "Spazio libero su quell’unità: {0} GB"
 }
