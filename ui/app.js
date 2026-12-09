@@ -5260,7 +5260,8 @@
     const now = () => oeNow(s.file, who, c, sel) || {kits: [], label: c.labels.find(l => l.name === 'Outfit')?.hash || 'cbe62f7c', flag: 0};
     // 1.53.1 (pxrpxo, PS5): the models file every lower-body piece under 'bottom', but the game wears one piece a wardrobe
     // slot, and some slot pairs together (outfiteditor.LAYERS: a skirt over fishnets, shorts over briefs): those stay on
-    const layered = (gid, xid) => { const a = oeWSlot(c, gid), z = oeWSlot(c, xid); return !!(a && z && a !== z && oeLayerPair(a, z)); };
+    // 1.57.0: and fishnet tights with underwear or bikini bottoms, two pieces at one wardrobe slot (outfiteditor.TIGHTS, UNDIES)
+    const layered = (gid, xid) => { const a = oeWSlot(c, gid), z = oeWSlot(c, xid); return !!(a && z && (a !== z ? oeLayerPair(a, z) : oePieceLayer(gid, xid))); };
     const same = (g, x, gid, xid) => x && (g.slot === 'accessory' ? x.drawable === g.drawable : x.slot === g.slot && !layered(gid, xid));
     let t = now(), kits = t.kits;
     const before = t.kits;
@@ -7964,6 +7965,9 @@
   const oeWSlot = (c, id) => [c?.current, ...(c?.slots || [])].flatMap(x => x?.kits || []).find(k => k.id === id)?.slot || WDX?.byId?.get(id)?.s || null;
   // whether two wardrobe slots are a pair the game wears together (outfiteditor.LAYERS, sent as 'layers')
   const oeLayerPair = (a, z) => (OE.data[slotOf(S.slot)?.file]?.layers || []).some(p => p.includes(a) && p.includes(z));
+  // whether two pieces at one wardrobe slot are drawn on two layers the game wears together (outfiteditor.TIGHTS and
+  // UNDIES, sent as 'pieceLayers': fishnet tights with underwear or bikini bottoms)
+  const oePieceLayer = (g, x) => { const [t, u] = OE.data[slotOf(S.slot)?.file]?.pieceLayers || [[], []]; return (t.includes(g) && u.includes(x)) || (t.includes(x) && u.includes(g)); };
   function oeKitInfo(c, id) {                     // a garment's name and slot, from the save's data or the catalogue
     for (const x of [c.current, ...c.slots]) { const k = x?.kits?.find(z => z.id === id); if (k) return k; }
     const e = WDX?.byId?.get(id);
