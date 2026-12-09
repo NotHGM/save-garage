@@ -1,0 +1,144 @@
+// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Leonida 3D map: the ground's picture, painted on a 2D canvas for any part of the map, in either style and by day
+// or night. The 3D map lays it on its terrain (the whole map once, and the part round the camera again, sharper); the
+// flat map (no WebGL) draws it in tiles.
+//   Map      the pause-menu style: the water's depth bands, the land, sand, woods, parks and the building blocks
+//            (gamemap.bin), then the roads (world.bin), white with outlines and pale yellow highways
+//   Terrain  our own relief picture (land.webp: water by depth, sand, grass, tree tops, roofs), with the roads on it
+// Nothing here is a game picture: it is all drawn from shapes and heights made from the game's data.
+import {GM_KIND} from './data.js';
+
+export const PAL = {
+  deep: '#2a7b9c', depth: ['#2e84a4', '#338dac', '#3897b4', '#3fa2bd', '#47acc6', '#51b6ce', '#5fc0d5'], land: '#d3d7dc', sand: '#dedbcf', wild: '#c8d4c5',
+  park: '#68ad85', block: '#a5b6cc', blockEdge: '#8a9db8',
+};
+export const PAL_NIGHT = {
+  deep: '#0a1322', depth: ['#0c1728', '#0e1b2e', '#101f34', '#12233a', '#142740', '#172c47', '#1a324f'], land: '#1c212d', sand: '#252a33', wild: '#1a2723',
+  park: '#1d3529', block: '#272e3d', blockEdge: '#323a4c',
+  roads: {track: {fill: '#343a46'}, rail: {fill: '#4a5060'}, minor: {fill: '#2e3442', edge: null}, street: {fill: '#46506a', edge: null},
+    main: {fill: '#8a7a54', edge: '#151923'}, motorway: {fill: '#f0b54a', edge: '#3a2c12'}},
+};
+// roads: metres wide, the fewest CSS pixels, the fill, the outline, shown up to this many metres a pixel, dashed
+const RS = {
+  track: {w: 3, px: 0.8, fill: '#e6e0cf', far: 5, dash: [6, 5]},
+  rail: {w: 2.5, px: 1, fill: '#a7aeb8', far: 24, dash: [9, 5]},
+  minor: {w: 5, px: 0.9, fill: '#eef0f2', edge: '#b9c0c8', far: 4},
+  street: {w: 7, px: 1.2, fill: '#f4f5f7', edge: '#b0b8c1', far: 10},
+  main: {w: 10, px: 1.5, fill: '#f7f8f9', edge: '#a4adb8', far: 30},
+  motorway: {w: 12, px: 2.2, fill: '#efe3a8', edge: '#b8a868', far: Infinity},
+};
+// the Terrain style's roads: thinner, over the picture
+const RS_TERRAIN = {
+  track: {fill: 'rgba(222,206,170,0.8)'}, rail: {fill: 'rgba(70,64,58,0.9)'}, minor: {fill: 'rgba(240,236,226,0.85)', edge: null},
+  street: {fill: '#f3f0e8', edge: 'rgba(60,56,50,0.35)'}, main: {fill: '#fffaf0', edge: 'rgba(60,56,50,0.5)'}, motorway: {fill: '#f6c75a', edge: '#8f6418'},
+};
+const RS_TERRAIN_NIGHT = {
+  track: {fill: 'rgba(90,80,60,0.6)'}, rail: {fill: 'rgba(120,110,100,0.7)'}, minor: {fill: 'rgba(150,130,90,0.55)', edge: null},
+  street: {fill: 'rgba(214,170,96,0.8)', edge: null}, main: {fill: '#e9b45c', edge: 'rgba(0,0,0,0.5)'}, motorway: {fill: '#ffc861', edge: '#3a2508'},
+};
+export const ROAD_ORDER = ['track', 'rail', 'minor', 'street', 'main', 'motorway'];
+const PAD = 24;
+
+function grow(b, x, y) { if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; }
+const hits = (b, q, m = 0) => b[0] - m <= q[2] && b[2] + m >= q[0] && b[1] - m <= q[3] && b[3] + m >= q[1];
+
+// the roads cut into squares of cm metres (a line goes on in the next square as a new piece)
+export function prepareRoads(world, xMin, yMax, cm = 1024) {
+  const key = (x, y) => Math.floor((yMax - y) / cm) * 4096 + Math.floor((x - xMin) / cm), roads = {};
+  for (const kind of ROAD_ORDER) {
+    const sq = new Map();
+    for (const L of world.roads[kind] || []) {
+      const m = L.length / 3;
+      let cur = null, curKey = -1;
+      for (let k = 1; k < m; k++) {
+        const ax = L[3 * k - 3], ay = L[3 * k - 2], bx = L[3 * k], by = L[3 * k + 1], kk = key((ax + bx) / 2, (ay + by) / 2);
+        if (kk !== curKey) {
+          let s = sq.get(kk);
+          if (!s) sq.set(kk, s = {pts: [], box: [Infinity, Infinity, -Infinity, -Infinity], path: null});
+          cur = s; curKey = kk;
+          s.pts.push(NaN, NaN, ax, ay);
+          grow(s.box, ax, ay);
+        }
+        cur.pts.push(bx, by);
+        grow(cur.box, bx, by);
+      }
+    }
+    roads[kind] = [...sq.values()];
+  }
+  return roads;
+}
+function areaPath(c) {
+  if (c.path) return c.path;
+  const p = new Path2D();
+  for (const s of c.shapes) for (const r of s) {
+    p.moveTo(r[0], r[1]);
+    for (let j = 2; j < r.length; j += 2) p.lineTo(r[j], r[j + 1]);
+    p.closePath();
+  }
+  return (c.path = p);
+}
+function roadPath(s) {
+  if (s.path) return s.path;
+  const p = new Path2D(), a = s.pts;
+  for (let j = 0; j < a.length; j += 2) {
+    if (Number.isNaN(a[j])) { p.moveTo(a[j + 2], a[j + 3]); j += 2; } else p.lineTo(a[j], a[j + 1]);
+  }
+  return (s.path = p);
+}
+
+// paint(ctx, P, x0, y1, mpp, w, h, px, look): the box from x0 (west), y1 (north), mpp metres a canvas pixel, w x h
+// pixels; px canvas pixels a CSS pixel; look {style: 'map' | 'terrain', night, blocks (false: no building blocks)}.
+// P: {game (gamemap.bin, the Map style), land (the relief picture and its box, the Terrain style), roads}
+export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
+  const night = !!look.night, terrain = look.style === 'terrain' && P.land;
+  const pal = night ? PAL_NIGHT : PAL;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.filter = 'none';
+  ctx.fillStyle = terrain ? (night ? '#08101c' : '#174a7c') : pal.deep;
+  ctx.fillRect(0, 0, w, h);
+  const q = [x0, y1 - h * mpp, x0 + w * mpp, y1], one = mpp / px;
+  if (terrain) {
+    const L = P.land, img = L.img, k = img.width / (L.xMax - L.xMin);
+    const sx = (x0 - L.xMin) * k, sy = (L.yMax - y1) * k, sw = w * mpp * k, sh = h * mpp * k;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    if (night) ctx.filter = 'brightness(0.42) saturate(0.6) hue-rotate(-12deg)';
+    try { ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); } catch { /* the box is off the picture */ }
+    ctx.filter = 'none';
+  }
+  ctx.setTransform(1 / mpp, 0, 0, -1 / mpp, -x0 / mpp, y1 / mpp);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (!terrain && P.game) for (const L of P.game.layers) {
+    if (L.kind >= GM_KIND.building) {
+      if (L.kind !== GM_KIND.building || look.blocks === false || one > 30) continue;
+      ctx.fillStyle = pal.block; ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = Math.min(one * 0.8, 1.2);
+      for (const c of L.chunks) if (hits(c.box, q, 2)) { const p = areaPath(c); ctx.fill(p, 'evenodd'); if (one < 3) ctx.stroke(p); }
+      continue;
+    }
+    ctx.fillStyle = L.kind < GM_KIND.land ? pal.depth[L.kind - GM_KIND.depth] || pal.deep
+      : {[GM_KIND.land]: pal.land, [GM_KIND.sand]: pal.sand, [GM_KIND.wild]: pal.wild, [GM_KIND.park]: pal.park}[L.kind] || pal.land;
+    for (const c of L.chunks) if (hits(c.box, q, PAD)) ctx.fill(areaPath(c), 'evenodd');
+  }
+  // the roads: every outline, then every fill, the minor ones first, so crossings join
+  if (P.roads) {
+    const over = terrain ? (night ? RS_TERRAIN_NIGHT : RS_TERRAIN) : pal.roads;
+    const shown = ROAD_ORDER.filter(k => one <= RS[k].far * (terrain ? 0.6 : 1) && P.roads[k]?.length);
+    for (const pass of ['edge', 'fill']) for (const k of shown) {
+      const st = over ? {...RS[k], ...over[k]} : RS[k];
+      if (pass === 'edge' && !st.edge) continue;
+      const wFill = Math.max(st.w * (terrain ? 0.8 : 1), st.px * one), wEdge = wFill + Math.max(2.2, 1.3 * one);
+      ctx.lineWidth = pass === 'edge' ? wEdge : wFill;
+      ctx.strokeStyle = pass === 'edge' ? st.edge : st.fill;
+      ctx.setLineDash(st.dash && pass === 'fill' ? st.dash.map(v => v * Math.max(one, 1)) : []);
+      ctx.lineCap = st.dash ? 'butt' : 'round';
+      for (const s of P.roads[k]) if (hits(s.box, q, 20)) ctx.stroke(roadPath(s));
+    }
+    ctx.setLineDash([]);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+// the sky and sea colours behind the map, per look
+export function backdrop(look) {
+  if (look.style === 'terrain') return look.night ? {sky: '#070b14', sea: '#08101c', haze: '#0b1424'} : {sky: '#a9c9e2', sea: '#174a7c', haze: '#b9d3e6'};
+  return look.night ? {sky: '#070b14', sea: PAL_NIGHT.deep, haze: '#0c1422'} : {sky: '#9fd0e0', sea: PAL.deep, haze: '#a9d4e2'};
+}
