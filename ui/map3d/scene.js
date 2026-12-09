@@ -18,7 +18,7 @@
 // It draws only when something changed (requestAnimationFrame on demand), drops its resolution while a slow device
 // moves the camera, and reports a lost WebGL context to the page (which falls back to the flat map).
 import * as THREE from 'three';
-import {terrainZ, terrainWet, cellAt} from './data.js';
+import {terrainZ, terrainWet, cellAt, importAgain, loadImage} from './data.js';
 import {paint, prepareRoads, backdrop} from './paint.js';
 
 export const VEX = 1.2;                    // heights drawn this many times taller (the relief reads better)
@@ -75,10 +75,7 @@ export async function createScene(stage, B, opts = {}) {
     const pl = plook();
     if (painted === key) return;
     if (pl.style === 'terrain' && !P.land) {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = B.base + 'land.webp';
-      await img.decode();
+      const img = await loadImage(B.base + 'land.webp');
       P.land = {img, xMin: L.xMin, xMax: L.xMax, yMin: L.yMin, yMax: L.yMax};
     }
     if (pl.style === 'map' && !P.game && opts.loadGameMap) P.game = await opts.loadGameMap();
@@ -180,7 +177,7 @@ export async function createScene(stage, B, opts = {}) {
   }
   const terrainVert = n => `
     uniform highp sampler2DArray hmap; uniform vec2 origin; uniform float vex; uniform float seabed; uniform float flatK;
-    attribute vec3 grid; attribute vec3 tile;
+    attribute vec3 grid; attribute vec4 tile;
     varying vec2 vWorld; varying vec3 vNormal; varying float vDist; varying float vWet;
     const float N = ${n}.0; const float STEP = ${1024 / (n - 1)}.0;
     float hAt(int i, int j, int layer) {
@@ -196,14 +193,14 @@ export async function createScene(stage, B, opts = {}) {
       vNormal = normalize(vec3(-dx * vex, 2.0 * STEP, dy * vex));
       vec2 w = vec2(${g.x0}.0 + tile.x * 1024.0 + 4.0 + grid.x * STEP, ${g.y1}.0 - tile.y * 1024.0 - 4.0 - grid.y * STEP);
       vWorld = w;
-      z = z * flatK - grid.z * ${SKIRT}.0;
+      z = z * flatK - grid.z * ${SKIRT}.0 - tile.w * 2.5;   // under the game's models where they are shown
       vec4 mv = modelViewMatrix * vec4(w.x - origin.x, z * vex, -(w.y - origin.y), 1.0);
       vDist = -mv.z;
       gl_Position = projectionMatrix * mv;
     }`;
   const terrain = LODS.map((L2, lod) => {
     const geo = gridGeo(L2.n), cap = lod === 0 ? lodTex[0].image.depth : nTiles;
-    const attr = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
+    const attr = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
     attr.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('tile', attr);
     geo.instanceCount = 0;
@@ -642,6 +639,7 @@ export async function createScene(stage, B, opts = {}) {
         vec2 w = vec2(vWp.x + origin.x, -vWp.z + origin.y);
         vec2 uv = vec2((w.x - tbox.x) / tbox.z, (tbox.y - w.y) / tbox.w);
         float depth = (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? 51.0 : texture2D(depthTex, vec2(uv.x, uv.y)).r * 51.0;
+        if (depth < 0.12) discard;                          // land on our heights: the ground there shows
         vec2 q = w * 0.045;
         float nx = noise(q) - noise(q + vec2(3.1, 0.0)) + 0.5 * (noise(q * 3.7) - noise(q * 3.7 + vec2(1.7, 0.0)));
         float nz = noise(q + vec2(0.0, 5.3)) - noise(q + vec2(0.0, 8.1)) + 0.5 * (noise(q * 3.7 + vec2(0.0, 2.9)) - noise(q * 3.7 + vec2(4.4, 2.9)));
@@ -664,7 +662,7 @@ export async function createScene(stage, B, opts = {}) {
   // ------------------------------------------------------------------------------- the game's models (map art)
   // Per 1024 m cell, the overview tile when it is in view and the closer one near the camera (the least used closer
   // ones given up); a cell with either shown hides our own terrain and boxes there, which stay as the fallback
-  let art = null, artOn = false, gltf = null, artFlight = 0;
+  let art = null, artOn = false, gltf = null, gltfP = null, artFlight = 0;
   const artCells = new Map(), artMats = new Set(), artShown = new Set();
   const NEAR_CAP = small ? 8 : 20;
   const artCell = t => { let c = artCells.get(t); if (!c) artCells.set(t, c = {overview: {st: 0, obj: null}, near: {st: 0, obj: null, used: 0}}); return c; };
@@ -672,7 +670,10 @@ export async function createScene(stage, B, opts = {}) {
     const slot = artCell(t)[tier];
     slot.st = 1; artFlight++;
     try {
-      if (!gltf) { const {GLTFLoader} = await import('three/addons/loaders/GLTFLoader.js'); gltf = new GLTFLoader(); gltf.setCrossOrigin('anonymous'); }
+      if (!gltf) {
+        gltfP ||= importAgain('three/addons/loaders/GLTFLoader.js').then(m => { const l = new m.GLTFLoader(); l.setCrossOrigin('anonymous'); return l; }, e => { gltfP = null; throw e; });
+        gltf = await gltfP;
+      }
       const r = await fetch(tile.file, {credentials: 'omit', mode: 'cors', cache: 'force-cache'});
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const buf = await r.arrayBuffer();
@@ -702,8 +703,12 @@ export async function createScene(stage, B, opts = {}) {
       slot.obj = o; slot.st = 2; slot.used = performance.now();
       scene.add(o);
       ghostArt();
+      bldDirty = true;
       redraw();
-    } catch (e) { slot.st = 3; opts.log?.('map art ' + tile.key + ': ' + (e?.message || e)); }
+    } catch (e) {
+      slot.st = 3; opts.log?.('map art ' + tile.key + ': ' + (e?.message || e));
+      setTimeout(() => { if (slot.st === 3) { slot.st = 0; redraw(); } }, 20000);       // try again later (a dropped connection)
+    }
     finally { artFlight--; if (!disposed) redraw(); }
   }
   function dropArt(o) {
@@ -769,8 +774,11 @@ export async function createScene(stage, B, opts = {}) {
       pick[lod].push([t, d]);
     }
     artChoose(visible);
-    if (artShown.size) for (let lod = 0; lod < 3; lod++) pick[lod] = pick[lod].filter(([t]) => !artShown.has(t));
-    for (const t of artShown) wanted.delete(t);
+    if (artShown.size) {                       // under the game's models our ground is only the gap filler: coarse is enough
+      for (const x of pick[0].filter(([t]) => artShown.has(t))) pick[1].push(x);
+      pick[0] = pick[0].filter(([t]) => !artShown.has(t));
+      for (const t of artShown) wanted.delete(t);
+    }
     wantedNow = new Set(wanted);
     if (pick[0].length > terrain[0].cap) {
       pick[0].sort((a, b) => a[1] - b[1]);
@@ -780,8 +788,8 @@ export async function createScene(stage, B, opts = {}) {
     pick.forEach((list, lod) => {
       const A = terrain[lod].attr.array;
       list.forEach(([t], i) => {
-        A[3 * i] = t % g.cols; A[3 * i + 1] = (t / g.cols) | 0;
-        A[3 * i + 2] = lod === 0 ? res.get(t).layer : t;
+        A[4 * i] = t % g.cols; A[4 * i + 1] = (t / g.cols) | 0;
+        A[4 * i + 2] = lod === 0 ? res.get(t).layer : t; A[4 * i + 3] = artShown.has(t) ? 1 : 0;
         if (lod === 0) res.get(t).used = now;
       });
       terrain[lod].attr.needsUpdate = true;
@@ -806,8 +814,8 @@ export async function createScene(stage, B, opts = {}) {
     groundU.fogColor.value.set(day ? (look.style === 'sat' ? '#c9dbe8' : '#c4e2ea') : '#0b1528');
     groundU.waterCut.value = look.style === 'sat' && level !== 'below' ? 1 : 0;
     water.visible = look.style === 'sat';
-    sea.visible = farSea.visible = look.style !== 'sat';
-    waterU.shallow.value.set(day ? '#3fb2bd' : '#0f2a38'); waterU.deep.value.set(day ? '#0b4a78' : '#040b16');
+    sea.visible = look.style !== 'sat';
+    waterU.shallow.value.set(day ? '#3a9aa6' : '#0f2a38'); waterU.deep.value.set(day ? '#0c3d63' : '#040b16');
     waterU.skyCol.value.set(day ? '#bcd6ea' : '#0d1830'); waterU.sunCol.value.set(day ? '#fff3dd' : '#40506a');
     hemi.intensity = day ? 1.5 : 0.35; sunLight.intensity = day ? 1.7 : 0.15;
     const tiltK = Math.sin(cam.tilt * Math.PI / 180);

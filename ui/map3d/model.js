@@ -180,15 +180,15 @@ export function search(index, q, per = 8) {
 }
 
 // ------------------------------------------------------------------------------------------------------ deep links
-// #@x,y,dist,tilt,bearing&lv=street|above|below|f:<interior>:<n>&p=<place id>&c=<cat,cat>&s=map|terrain&n=1&d=2
+// #@x,y,dist,tilt,bearing&lv=street|above|below|f:<interior>:<n>&p=<place id>&c=<cat,cat>&s=map|night&d=2 (s left
+// out: Satellite; d=2: the 2D map)
 export function formatHash(v) {
   const r = (a, k = 0) => Number(a).toFixed(k).replace(/\.0+$/, '');
   let h = '#@' + [r(v.x), r(v.y), r(v.dist), r(v.tilt, 1), r(v.bearing, 1)].join(',');
   if (v.level && v.level !== 'all') h += '&lv=' + (typeof v.level === 'object' ? 'f:' + v.level.inner + ':' + v.level.floor : v.level);
   if (v.place) h += '&p=' + encodeURIComponent(v.place);
   if (v.cats?.length) h += '&c=' + v.cats.map(encodeURIComponent).join(',');
-  if (v.style && v.style !== 'map') h += '&s=' + v.style;
-  if (v.night) h += '&n=1';
+  if (v.style === 'map') h += '&s=' + (v.night ? 'night' : 'map');
   if (v.flat) h += '&d=2';
   return h;
 }
@@ -199,7 +199,7 @@ export function parseHash(h) {
   const nums = head.split(',').map(Number);
   if (nums.length < 2 || !nums.slice(0, 2).every(Number.isFinite)) return null;
   const v = {x: nums[0], y: nums[1], dist: Number.isFinite(nums[2]) ? nums[2] : null, tilt: Number.isFinite(nums[3]) ? nums[3] : null,
-    bearing: Number.isFinite(nums[4]) ? nums[4] : null, level: 'all', place: null, cats: null, style: 'map', night: false, flat: false};
+    bearing: Number.isFinite(nums[4]) ? nums[4] : null, level: 'all', place: null, cats: null, style: 'sat', night: false, flat: false};
   for (const kv of rest) {
     const i = kv.indexOf('='), k = kv.slice(0, i), val = kv.slice(i + 1);
     if (k === 'lv') {
@@ -207,8 +207,8 @@ export function parseHash(h) {
       v.level = m ? {inner: +m[1], floor: +m[2]} : LEVELS.includes(val) ? val : 'all';
     } else if (k === 'p') v.place = decodeURIComponent(val);
     else if (k === 'c') v.cats = val ? val.split(',').map(decodeURIComponent).filter(Boolean) : [];
-    else if (k === 's') v.style = val === 'terrain' ? 'terrain' : 'map';
-    else if (k === 'n') v.night = val === '1';
+    else if (k === 's') { v.style = val === 'map' || val === 'night' ? 'map' : 'sat'; v.night = val === 'night'; }
+    else if (k === 'n') { v.night = val === '1'; if (v.night) v.style = 'map'; }
     else if (k === 'd') v.flat = val === '2';
   }
   return v;

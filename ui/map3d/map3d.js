@@ -21,7 +21,7 @@
 //   storage   a prefix for this browser's saved settings ('sg-map3d')
 // The controller: {el, mode, view(kind), zoom(f), centre(x, y, d), keepInView(x, y), where(), step(), setMarker(m),
 //   setNow(p), setSpots(list), setFound(Set), found, select(id), resize(), redraw(), dispose(), project(x, y), places}
-import {loadBase, loadGround, loadGameMap, loadVehicles, createTiles, readArt, checkGlb} from './data.js';
+import {loadBase, loadGround, loadGameMap, loadVehicles, createTiles, readArt, checkGlb, importAgain} from './data.js';
 import {buildPlaces, placeText, floorLabel, INTERIOR_KIND, onLevel, counts, groupState, nextUnfound, exportFound, importFound,
   buildIndex, search, parseCoords, formatHash, parseHash, cluster, clampCam, flyAt, flyMs, ease, scaleBar, TILT, TIER,
   TELEPORT_LEVEL, LEVELS, FOUND_MODES} from './model.js';
@@ -31,6 +31,7 @@ const HERE = new URL('.', import.meta.url).href;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const CLUSTER_DIST = 6500;                 // camera metres beyond which dense categories gather into counts
 const DENSE = 120;                         // a category with this many places is dense
+const CLUSTER_ALL = 14000;                 // further out than this, every category gathers
 const LABEL_RANGE = {county: [4500, Infinity], town: [900, 32000], area: [500, 14000]};
 const SIZES = {s: 26, m: 34, l: 42};
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -176,7 +177,9 @@ export async function createMap3d(host, opts = {}) {
   }
   const META_CATS = B.places.cats;
   const allCats = META_CATS.map(c => c.id);
-  let on = new Set((opts.on ? [...opts.on] : store.get('on', null)) || allCats.filter(id => !id.startsWith('v-') && !['fuel-pumps', 'bus-stops', 'encounters', 'chargers'].includes(id)));
+  // shown at first: the things people collect (every other category is a click away)
+  const FIRST = new Set(['collectibles', 'cards', 'stunts', 'waink']);
+  let on = new Set((opts.on ? [...opts.on] : store.get('on', null)) || META_CATS.filter(c => FIRST.has(c.group)).map(c => c.id));
   let found = new Set(store.get('found', []));
   let foundMode = FOUND_MODES.includes(store.get('foundMode', 'show')) ? store.get('foundMode', 'show') : 'show';
   const saved = store.get('view', {});
@@ -202,6 +205,7 @@ export async function createMap3d(host, opts = {}) {
   if (opts.credit?.panel) $('.m3d-credit').innerHTML = opts.credit.panel;
 
   // ------------------------------------------------------------------------------------------------- the renderer
+  const artP = opts.art ? readArt(opts.art, B.grid, m => console.info(m)) : Promise.resolve(null);
   const tiles = createTiles(B, {remote: opts.tiles || null, ground: true, loadGround: () => loadGround(B), log: m => console.info(m)});
   states = new Float32Array(4 * PL.n);
   // two renderers over one camera, one set of places and one look: the 3D scene (scene.js, where WebGL works) and the
@@ -211,7 +215,7 @@ export async function createMap3d(host, opts = {}) {
   async function get3d() {
     if (scene3 || !gl) return scene3;
     try {
-      const m = await import('./scene.js');
+      const m = await importAgain('./scene.js');
       scene3 = await m.createScene(stage, B, {...common, look});
       scene3.setPlaces(PL, A, states); scene3.setArt(art); scene3.setLevel(level);
     } catch (e) { console.warn('Map: 3D is unavailable, showing the 2D map', e); scene3 = null; }
@@ -219,7 +223,7 @@ export async function createMap3d(host, opts = {}) {
   }
   async function get2d() {
     if (!flat2) {
-      const f = await import('./flat.js');
+      const f = await importAgain('./flat.js');
       flat2 = f.createFlat(stage, B, common);
       flat2.setPlaces(PL, A, states); flat2.setLook(look); flat2.setArt(art); flat2.setLevel(level);
     }
@@ -235,7 +239,7 @@ export async function createMap3d(host, opts = {}) {
   use(is3d ? scene3 : await get2d());
   el.classList.toggle('is-flat-only', !gl);
   $('.m3d-wait').hidden = true;
-  if (opts.art) readArt(opts.art, B.grid, m => console.info(m)).then(a => { art = a; for (const e of [scene3, flat2]) e?.setArt(a); el.classList.toggle('has-art', !!a); });
+  artP.then(a => { art = a; for (const e of [scene3, flat2]) e?.setArt(a); el.classList.toggle('has-art', !!a); });
   async function onLost() {
     say(t('3D stopped working in this browser, so the 2D map is shown.'));
     scene3?.dispose(); scene3 = null;
@@ -336,18 +340,18 @@ export async function createMap3d(host, opts = {}) {
       const pts = [];
       for (let g = 0; g < PL.n; g++) {
         const c = PL.cats[PL.cat[g]];
-        if (!dense.has(c.id) || !on.has(c.id) || g === sel || (foundMode === 'hide' && found.has(PL.ids[g]))) continue;
+        if ((!dense.has(c.id) && cam.dist < CLUSTER_ALL) || !on.has(c.id) || g === sel || (foundMode === 'hide' && found.has(PL.ids[g]))) continue;
         const [sx, sy, vis] = engine.project(PL.x[g], PL.y[g], PL.z[g]);
         if (vis) pts.push({sx, sy, g});
       }
-      for (const c of cluster(pts, 64)) {
-        if (c.n < 4) continue;
+      for (const c of cluster(pts, cam.dist > CLUSTER_ALL ? 78 : 64)) {
+        if (c.n < 3) continue;
         for (const g of c.members) hidden[g] = 1;
         let x = 0, y = 0, z = 0;
         for (const g of c.members) { x += PL.x[g]; y += PL.y[g]; z += PL.z[g]; }
         const k = {x: x / c.n, y: y / c.n, z: z / c.n, n: c.n, members: c.members};
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'm3d-cluster'; b.tabIndex = -1;
+        b.type = 'button'; b.className = 'm3d-cluster' + (c.n >= 50 ? ' k-big' : ''); b.tabIndex = -1;
         b.textContent = c.n > 999 ? Math.round(c.n / 100) / 10 + 'k' : String(c.n);
         b.setAttribute('aria-label', t('{0} places here. Zoom in to see them.', c.n));
         b.addEventListener('click', e => { e.stopPropagation(); zoomTo(k.members); });

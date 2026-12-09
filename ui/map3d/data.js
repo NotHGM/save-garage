@@ -11,6 +11,25 @@
 
 export const TILE_FORMAT = 'sg-map3d-tiles/1';
 
+// a picture, decoded, tried again when its download was cut short
+export async function loadImage(url, tries = 3) {
+  for (let k = 0; ; k++) {
+    try {
+      const r = await fetch(url, {credentials: 'same-origin'});
+      if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
+      return await createImageBitmap(await r.blob());
+    } catch (e) { if (k + 1 >= tries) throw e; await new Promise(r2 => setTimeout(r2, 300 * (k + 1))); }
+  }
+}
+// a module loaded on demand, tried again (under a new address, as a browser keeps a failed one) when a dropped
+// connection lost it; spec: a relative path from this folder ('./scene.js') or an import-map name
+export async function importAgain(spec, tries = 3) {
+  for (let k = 0; ; k++) {
+    try { return await import(k ? spec + '?again=' + k : spec); }
+    catch (e) { if (k + 1 >= tries) throw e; await new Promise(r => setTimeout(r, 250 * (k + 1))); }
+  }
+}
+
 export async function gunzip(buf) {
   const b = new Uint8Array(buf);
   if (b.length < 2 || b[0] !== 0x1f || b[1] !== 0x8b) return buf;
@@ -271,13 +290,14 @@ export function createTiles(B, opts = {}) {
     tried = true;
     if (!opts.remote || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
     try {
-      const r = await fetch(opts.remote + 'manifest.json', {cache: 'no-cache', credentials: 'omit', mode: 'cors', signal: AbortSignal.timeout?.(8000)});
+      remote = new URL(opts.remote, typeof location !== 'undefined' ? location.href : undefined).href;
+      const r = await fetch(remote + 'manifest.json', {cache: 'no-cache', credentials: 'omit', mode: 'cors', signal: AbortSignal.timeout?.(8000)});
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
       const g = j?.grid;
       if (j?.format !== TILE_FORMAT || !g || g.size !== B.grid.size || g.x0 !== B.grid.x0 || g.y1 !== B.grid.y1 || typeof j.tiles !== 'object') throw new Error('not a map tile manifest');
       if (!/^l0\/\{c\}_\{r\}\.\{h\}\.bin\.gz$/.test(j.lod0?.path || '')) throw new Error('unknown tile path');
-      manifest = j; remote = opts.remote;
+      manifest = j;
     } catch (e) { opts.log?.('map tiles: using the bundled map (' + (e?.message || e) + ')'); }
     return manifest;
   }
@@ -365,6 +385,7 @@ export function parseArt(j, base, grid) {
 export async function readArt(base, grid, log) {
   if (!base || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
   try {
+    base = new URL(base, typeof location !== 'undefined' ? location.href : undefined).href;
     const r = await fetch(base + 'manifest.json', {cache: 'no-cache', credentials: 'omit', mode: 'cors', signal: AbortSignal.timeout?.(10000)});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const a = parseArt(await r.json(), base + 'manifest.json', grid);

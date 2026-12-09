@@ -6,7 +6,7 @@
 // which is also the Map and Night looks and the fallback; then the places from the same sprite atlas. North is always
 // up; tilt and turn are ignored.
 import {paint, prepareRoads, backdrop} from './paint.js';
-import {cellAt, terrainZ} from './data.js';
+import {cellAt, terrainZ, loadImage} from './data.js';
 
 const TS = 256, ZMIN = -3, ZMAX = 6, FOV = 40;
 
@@ -153,7 +153,7 @@ export function createFlat(stage, B, opts = {}) {
   async function setLook(l) {
     look = {style: l.style === 'map' ? 'map' : 'sat', night: !!l.night};
     if (plook().style === 'terrain' && !P.land) {
-      const img = new Image(); img.src = B.base + 'land.webp'; await img.decode();
+      const img = await loadImage(B.base + 'land.webp');
       const L = B.meta.land;
       P.land = {img, xMin: L.xMin, xMax: L.xMax, yMin: L.yMin, yMax: L.yMax};
     }
