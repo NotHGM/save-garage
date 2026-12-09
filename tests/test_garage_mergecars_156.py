@@ -12,6 +12,7 @@ needed); and the page's request and 3D wiring (pmRequest -> mmSwaps, the Merge C
 and the in-app credit to expcodes)."""
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -211,6 +212,49 @@ class ThePage(unittest.TestCase):
             if shutil.which('node'):
                 r = subprocess.run(['node', '--check', str(ROOT / 'ui' / f)], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, r.stderr)
+
+
+class ButtonsAreWired(unittest.TestCase):
+    """Two users reported on 1.56.0 that the Garage "Merge Cars" controls "do nothing when clicked". The feature is the
+    My Mods port (its Garage sub-tab mmEditor, plus pmAct/geAct/pmSelect). This is the same class of bug as GitHub #221
+    (the Share & import tab that "did nothing" because its render threw): a control that looks live but silently no-ops.
+
+    Guard here: the Merge Cars sub-tab routes to mmEditor and has a GA3_LEAD entry (so opening it cannot destructure
+    undefined and throw, the #221 failure), and every data-act button the Merge Cars UI renders resolves to a real
+    branch in its click handlers (pmAct for pm-*, geAct for ge-*). A rendered action with no handler branch is a dead
+    button, which is exactly how "the button does nothing" looks to a user. The actions are pure My Mods (pm-*) plus the
+    shared 3D-editor ones (ge-*); both handlers live in ui/app.js."""
+    @classmethod
+    def setUpClass(cls):
+        cls.app = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+
+    def _fn_body(self, name):
+        """The source of the function `name`, from its 'function name(' to the next top-level 'function ' (functions in
+        app.js are indented two spaces inside the IIFE, so a two-space 'function' marks the next one)."""
+        i = self.app.index('function %s(' % name)
+        nxt = self.app.index('\n  function ', i + 1)
+        return self.app[i:nxt]
+
+    def test_merge_tab_opens(self):
+        # the sub-tab is routed to its editor and (the #221 lesson) has a lead, so opening it renders instead of throwing
+        self.assertIn("sub === 'merge' ? mmEditor(s, plan)", self.app)
+        self.assertIn("['merge', 'Merge Cars', 'sparkles'", self.app)
+        lead = self.app[self.app.index('const GA3_LEAD = {'):]
+        lead = lead[:lead.index('\n  };')]
+        self.assertIn('merge:', lead)
+
+    def test_every_merge_button_has_a_handler(self):
+        # the actions the handlers answer to: pm-* in pmAct, ge-* in geAct (each a `=== 'pm-x'`/`'ge-x'` or an includes-list)
+        pm_body, ge_body = self._fn_body('pmAct'), self._fn_body('geAct')
+        handled = set(re.findall(r"'(pm-[a-z0-9-]+)'", pm_body)) | set(re.findall(r"'(ge-[a-z0-9-]+)'", ge_body))
+        # every pm-/ge- action the page renders: the literal data-act="..." buttons, plus the two the part tiles build
+        # dynamically (pmTiles' last argument: pm-own for the car's own parts, pm-pick for a donor's parts)
+        rendered = set(re.findall(r'data-act="(pm-[a-z0-9-]+|ge-[a-z0-9-]+)"', self.app))
+        rendered |= set(re.findall(r"pmTiles\([^;]*?,\s*'(pm-[a-z0-9-]+)'\)", self.app))
+        self.assertIn('pm-pick', rendered)   # the donor-part tile is really built (the main "add a merged part" button)
+        self.assertIn('pm-own', rendered)
+        missing = sorted(a for a in rendered if a not in handled)
+        self.assertEqual(missing, [], 'Merge Cars / 3D-editor buttons with no handler branch (they would do nothing): %r' % missing)
 
 
 if __name__ == '__main__':
