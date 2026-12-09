@@ -1032,6 +1032,7 @@ TRUNK_PRESETS = (
      'contents': [{'item': 'f0c21b48', 'qty': 99}]},
 )
 _TRUNK_BAG_BY_ID = {b['id']: b for b in TRUNK_BAGS}
+TRUNK_BAG_ITEMS = frozenset(int(b['id'], 16) for b in TRUNK_BAGS)   # the slot items a trunk takes without experimental
 _TRUNK_COMM_BY_ID = {c['id']: c for c in TRUNK_COMMODITIES}
 TRUNK_CATALOG = {
     'sizes': [0, 2, 4, 6, 10],
@@ -3940,6 +3941,11 @@ def _choice(choice):
         if tsize is None and tslots is None:
             continue
         trunks.append({'guid': vg, 'size': tsize, 'slots': tslots})
+    # TRUNKS (pull request #227, 1.57.0): a stash bag in a trunk slot, with its loot, is what game-written saves hold (every
+    # trunk slot row in 17 owner saves is one of the three bags) and was loaded on a PS5 and an Xbox; any other item in a
+    # trunk slot (a weapon, a consumable, loose loot, a raw item hash) no game-written save has, so EXPERIMENTAL only
+    if not exp and any(sl['item'] not in TRUNK_BAG_ITEMS for tr in trunks for sl in tr['slots'] or ()):
+        raise fl.FeatureError('experimental_only')
     return {'add': out, 'give': gives, 'ledger': ledger, 'experimental': exp, 'autosave': autosave, 'plates': edits,
             'upgrades': upgrades, 'remove': remove, 'replace': replace, 'untag': untag, 'untrack': untrack, 'tracker': tracker,
             'mods': mods, 'mmSwaps': swaps, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'trunks': trunks}
@@ -6121,7 +6127,6 @@ def read(b):
                         'items': [{'id': k, 'label': UPGRADES[k]['label'], 'category': UPGRADES[k]['category'],
                                    'detail': UPGRADES[k]['detail']} for k in UPGRADE_ORDER],
                         'experimental': True, 'tested': True, 'why': UPGRADES_NOTE},
-           'trunks': {'supported': '2, 4, 6, or 10 slots + stash bags / items (experimental)', 'why': 'Trunk size & slot contents editor.'},
            'trunkCatalog': dict(TRUNK_CATALOG, items=_trunk_items()),
            'trunks': {'supported': 'the model\'s own size only', 'why': 'No game-written row gives a model another trunk size.'},
            'plates': {'length': PLATE_LEN, 'half': PLATE_HALF, 'gap': PLATE_GAP, 'chars': PLATE_CHARS, 'donor': plate_text(DONOR_BYTES)},

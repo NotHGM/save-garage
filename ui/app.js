@@ -9457,6 +9457,8 @@
     // the roof light bar and the character a car is registered to (garage.py LIGHTS AND SIREN, OWNERS: experimental)
     if (Object.keys(g.sirens || {}).length || Object.keys(g.owners || {}).length || Object.values(g.add).some(a => gaSirenOk(a.siren) || a.owner)) return true;
     if ((g.moves || []).length) return true;          // a car moved to another spot (garage.py MOVING CARS: experimental)
+    // TRUNKS (pull request #227): a trunk slot holding anything other than a stash bag (garage.py: experimental)
+    if (Object.values(g.trunks || {}).some(t => gaTrunkExp(G, t))) return true;
     return Object.keys(g.give).some(pid => GA_EXP.has(X.props.get(pid)?.kind));
   }
   const gaCap = garage => Number(String(garage || '').slice(-1)) || 1;
@@ -10076,6 +10078,12 @@
     }
     return g.trunks[v.guid];
   }
+  // a staged trunk with an item other than a stash bag in a slot (a weapon, a consumable, loose loot, a raw hash): the
+  // engine takes it only with experimental (garage.py TRUNKS); stash bags with their loot are console-tested
+  function gaTrunkExp(G, t) {
+    const bags = new Set((G?.trunkCatalog?.bags || []).map(b => b.id));
+    return (t?.slots || []).some(sl => !bags.has(String(sl.item || '').toLowerCase()));
+  }
   function gaTrunkVal(G, slots) {
     const byId = new Map((G.trunkCatalog?.commodities || []).map(c => [c.id, c]));
     let total = 0;
@@ -10234,8 +10242,9 @@
           </div>
           ${st.dirty ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset" data-guid="${esc(sel.guid)}">Reset vehicle</button>` : ''}
         </div>
-        ${st.size > 0 ? `<div class="gtr-grid">${slotCards.join('')}</div>`
-          : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p><p class="note" style="margin:0">Pick <b>2</b>, <b>4</b>, <b>6</b>, or <b>10 ★</b> above to test adding a trunk row to this vehicle.</p></div>`}
+        ${st.size > 0 ? `<p class="note gtr-exp">${riskTag('experimental')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.</span></p>
+          <div class="gtr-grid">${slotCards.join('')}</div>`
+          : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p><p class="note" style="margin:0">Pick 2, 4, 6 or 10 slots above to add a trunk to this vehicle.</p></div>`}
       </section>
     </div>`;
   }
