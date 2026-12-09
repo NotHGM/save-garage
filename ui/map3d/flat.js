@@ -12,7 +12,7 @@ const TS = 256, ZMIN = -3, ZMAX = 6, FOV = 40;
 
 export function createFlat(stage, B, opts = {}) {
   const canvas = document.createElement('canvas');
-  canvas.className = 'm3d-canvas';
+  canvas.className = 'lm3-canvas';
   stage.prepend(canvas);
   const ctx = canvas.getContext('2d');
   const P = {game: null, land: null, roads: prepareRoads(B.world, B.grid.x0, B.grid.y1)};

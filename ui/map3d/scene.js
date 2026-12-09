@@ -38,7 +38,7 @@ export async function createScene(stage, B, opts = {}) {
   const baseDpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
   let dpr = baseDpr;
   renderer.setPixelRatio(dpr);
-  renderer.domElement.className = 'm3d-canvas';
+  renderer.domElement.className = 'lm3-canvas';
   stage.prepend(renderer.domElement);
   const gl = renderer.getContext();
   const g = B.grid, ox = g.x0 + g.cols * g.size / 2, oy = g.y1 - g.rows * g.size / 2;

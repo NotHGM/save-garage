@@ -57,9 +57,9 @@ const SVG = {
 };
 
 function ensureCss() {
-  if (document.querySelector('link[data-m3d-css]')) return;
+  if (document.querySelector('link[data-lm3-css]')) return;
   const l = document.createElement('link');
-  l.rel = 'stylesheet'; l.href = HERE + 'map3d.css'; l.dataset.m3dCss = '';
+  l.rel = 'stylesheet'; l.href = HERE + 'map3d.css'; l.dataset.lm3Css = '';
   document.head.append(l);
 }
 
@@ -81,89 +81,89 @@ export async function createMap3d(host, opts = {}) {
 
   // ---------------------------------------------------------------------------------------------------- the shell
   const el = document.createElement('div');
-  el.className = 'm3d';
+  el.className = 'lm3';
   el.innerHTML = shellHTML();
   host.append(el);
   const $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)];
-  const stage = $('.m3d-stage'), tags = $('.m3d-tags'), marks = $('.m3d-marks'), live = $('.m3d-live');
+  const stage = $('.lm3-stage'), tags = $('.lm3-tags'), marks = $('.lm3-marks'), live = $('.lm3-live');
   const say = text => { live.textContent = ''; requestAnimationFrame(() => { live.textContent = text; }); };
-  $('.m3d-wait').hidden = false;
+  $('.lm3-wait').hidden = false;
 
   function shellHTML() {
-    const seg = (name, items, label) => `<div class="m3d-seg" role="group" aria-label="${esc(label)}">${items.map(([v, l]) => `<button type="button" data-${name}="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
+    const seg = (name, items, label) => `<div class="lm3-seg" role="group" aria-label="${esc(label)}">${items.map(([v, l]) => `<button type="button" data-${name}="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
     return `
-    <div class="m3d-top">
+    <div class="lm3-top">
       ${seg('look', [['sat', t('Satellite')], ['map', t('Map')], ['night', t('Night')]], t('Map style'))}
       ${seg('dim', [['2d', '2D'], ['3d', '3D']], t('2D or 3D'))}
-      <span class="m3d-grow"></span>
-      <button type="button" class="m3d-icon" data-act="help" aria-label="${esc(t('How to use the map'))}" aria-expanded="false">${SVG.help}</button>
+      <span class="lm3-grow"></span>
+      <button type="button" class="lm3-icon" data-act="help" aria-label="${esc(t('How to use the map'))}" aria-expanded="false">${SVG.help}</button>
     </div>
-    <div class="m3d-body">
-      <div class="m3d-search" role="search">
-        <span class="m3d-sicon">${SVG.search}</span>
-        <input type="search" class="m3d-q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="m3d-results" autocomplete="off" spellcheck="false"
+    <div class="lm3-body">
+      <div class="lm3-search" role="search">
+        <span class="lm3-sicon">${SVG.search}</span>
+        <input type="search" class="lm3-q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lm3-results" autocomplete="off" spellcheck="false"
           placeholder="${esc(t('Search places, categories or x y'))}" aria-label="${esc(t('Search the map'))}">
-        <button type="button" class="m3d-icon m3d-menu" data-act="sheet" aria-label="${esc(t('Filters'))}">${SVG.layers}</button>
-        <div class="m3d-results" id="m3d-results" role="listbox" hidden></div>
-        <p class="m3d-vh m3d-scount" aria-live="polite"></p>
+        <button type="button" class="lm3-icon lm3-menu" data-act="sheet" aria-label="${esc(t('Filters'))}">${SVG.layers}</button>
+        <div class="lm3-results" id="lm3-results" role="listbox" hidden></div>
+        <p class="lm3-vh lm3-scount" aria-live="polite"></p>
       </div>
-      <aside class="m3d-panel" aria-label="${esc(t('Filters'))}" data-stop="peek">
-        <button type="button" class="m3d-handle" data-act="sheet" aria-label="${esc(t('Show more or less of the list'))}"><span></span></button>
-        <div class="m3d-pbody">
-          <div class="m3d-prow">
-            <span class="m3d-plabel">${esc(t('Found'))}</span>
+      <aside class="lm3-panel" aria-label="${esc(t('Filters'))}" data-stop="peek">
+        <button type="button" class="lm3-handle" data-act="sheet" aria-label="${esc(t('Show more or less of the list'))}"><span></span></button>
+        <div class="lm3-pbody">
+          <div class="lm3-prow">
+            <span class="lm3-plabel">${esc(t('Found'))}</span>
             ${seg('found', FOUND_MODES.map(m => [m, {show: t('Show'), fade: t('Fade'), hide: t('Hide')}[m]]), t('Places you found'))}
           </div>
-          <div class="m3d-prow">
-            <button type="button" class="m3d-btn" data-act="all-on">${esc(t('Show all'))}</button>
-            <button type="button" class="m3d-btn" data-act="all-off">${esc(t('Hide all'))}</button>
-            <span class="m3d-shown"></span>
+          <div class="lm3-prow">
+            <button type="button" class="lm3-btn" data-act="all-on">${esc(t('Show all'))}</button>
+            <button type="button" class="lm3-btn" data-act="all-off">${esc(t('Hide all'))}</button>
+            <span class="lm3-shown"></span>
           </div>
-          <div class="m3d-tree" role="tree" aria-label="${esc(t('Categories'))}"></div>
-          <div class="m3d-pfoot">
-            ${app ? `<button type="button" class="m3d-btn m3d-primary" data-act="read-found">${esc(t('Read found from my save'))}</button>` : ''}
-            <div class="m3d-prow m3d-small">
-              <button type="button" class="m3d-link" data-act="export">${esc(t('Save my progress to a file'))}</button>
-              <label class="m3d-link m3d-file">${esc(t('Load progress from a file'))}<input type="file" accept="application/json,.json" data-act="import"></label>
-              <button type="button" class="m3d-link" data-act="reset">${esc(t('Clear found'))}</button>
+          <div class="lm3-tree" role="tree" aria-label="${esc(t('Categories'))}"></div>
+          <div class="lm3-pfoot">
+            ${app ? `<button type="button" class="lm3-btn lm3-primary" data-act="read-found">${esc(t('Read found from my save'))}</button>` : ''}
+            <div class="lm3-prow lm3-small">
+              <button type="button" class="lm3-link" data-act="export">${esc(t('Save my progress to a file'))}</button>
+              <label class="lm3-link lm3-file">${esc(t('Load progress from a file'))}<input type="file" accept="application/json,.json" data-act="import"></label>
+              <button type="button" class="lm3-link" data-act="reset">${esc(t('Clear found'))}</button>
             </div>
-            <p class="m3d-pnote" aria-live="polite"></p>
-            <div class="m3d-credit"></div>
+            <p class="lm3-pnote" aria-live="polite"></p>
+            <div class="lm3-credit"></div>
           </div>
         </div>
       </aside>
-      <div class="m3d-stage" tabindex="0" role="application" aria-roledescription="${esc(t('map'))}" aria-label="${esc(t('Map of Leonida'))}" aria-describedby="m3d-keys">
-        <div class="m3d-tags" aria-hidden="true" data-no-i18n></div>
-        <div class="m3d-marks" aria-hidden="true"></div>
-        <div class="m3d-wait" hidden><span class="m3d-spin"></span><span>${esc(t('Loading the map…'))}</span></div>
-        <div class="m3d-status" aria-hidden="true"><span class="m3d-xy" data-no-i18n></span><span class="m3d-lvl"></span><span class="m3d-scale"><i></i><b data-no-i18n></b></span></div>
-        <div class="m3d-picker" hidden role="listbox" aria-label="${esc(t('Places here'))}"></div>
-        <p class="m3d-vh" id="m3d-keys">${esc(t('Drag to move the map. Right-drag or Ctrl-drag to turn and tilt it. Wheel or pinch to zoom. Keys: arrows move, plus and minus zoom, Q and E turn, R and F tilt, N faces north, T changes the tilt, H shows all of Leonida, 1 to 4 pick a level, slash searches.'))}</p>
+      <div class="lm3-stage" tabindex="0" role="application" aria-roledescription="${esc(t('map'))}" aria-label="${esc(t('Map of Leonida'))}" aria-describedby="lm3-keys">
+        <div class="lm3-tags" aria-hidden="true" data-no-i18n></div>
+        <div class="lm3-marks" aria-hidden="true"></div>
+        <div class="lm3-wait" hidden><span class="lm3-spin"></span><span>${esc(t('Loading the map…'))}</span></div>
+        <div class="lm3-status" aria-hidden="true"><span class="lm3-xy" data-no-i18n></span><span class="lm3-lvl"></span><span class="lm3-scale"><i></i><b data-no-i18n></b></span></div>
+        <div class="lm3-picker" hidden role="listbox" aria-label="${esc(t('Places here'))}"></div>
+        <p class="lm3-vh" id="lm3-keys">${esc(t('Drag to move the map. Right-drag or Ctrl-drag to turn and tilt it. Wheel or pinch to zoom. Keys: arrows move, plus and minus zoom, Q and E turn, R and F tilt, N faces north, T changes the tilt, H shows all of Leonida, 1 to 4 pick a level, slash searches.'))}</p>
       </div>
-      <div class="m3d-rail" role="toolbar" aria-label="${esc(t('Map controls'))}" aria-orientation="vertical">
-        <button type="button" class="m3d-compass" data-act="north" aria-label="${esc(t('Face north and look straight down'))}" title="${esc(t('Face north and look straight down'))} (N)">
-          <svg viewBox="0 0 40 40" aria-hidden="true"><g class="m3d-needle"><path d="M20 5l5 15h-10z" class="n"/><path d="M20 35l-5-15h10z" class="s"/></g><text x="20" y="13.5">N</text></svg></button>
+      <div class="lm3-rail" role="toolbar" aria-label="${esc(t('Map controls'))}" aria-orientation="vertical">
+        <button type="button" class="lm3-compass" data-act="north" aria-label="${esc(t('Face north and look straight down'))}" title="${esc(t('Face north and look straight down'))} (N)">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><g class="lm3-needle"><path d="M20 5l5 15h-10z" class="n"/><path d="M20 35l-5-15h10z" class="s"/></g><text x="20" y="13.5">N</text></svg></button>
         ${seg('dim2', [['2d', '2D'], ['3d', '3D']], t('2D or 3D'))}
-        <div class="m3d-tilts" role="group" aria-label="${esc(t('Tilt'))}">
+        <div class="lm3-tilts" role="group" aria-label="${esc(t('Tilt'))}">
           <button type="button" data-tilt="top" title="${esc(t('Straight down'))} (T)">${esc(t('Top'))}</button>
           <button type="button" data-tilt="map" title="${esc(t('Tilted'))} (T)">45°</button>
           <button type="button" data-tilt="low" title="${esc(t('Low'))} (T)">70°</button>
         </div>
-        <div class="m3d-levels" role="group" aria-label="${esc(t('Level'))}">
+        <div class="lm3-levels" role="group" aria-label="${esc(t('Level'))}">
           ${LEVELS.map((l, i) => `<button type="button" data-level="${l}" aria-pressed="${l === 'all'}" title="${esc(levelName(l))} (${i + 1})">${esc(levelName(l))}</button>`).join('')}
-          <button type="button" class="m3d-floorbtn" data-act="floors" aria-expanded="false" hidden>${esc(t('Floors'))}</button>
-          <div class="m3d-floors" role="group" hidden></div>
+          <button type="button" class="lm3-floorbtn" data-act="floors" aria-expanded="false" hidden>${esc(t('Floors'))}</button>
+          <div class="lm3-floors" role="group" hidden></div>
         </div>
-        <div class="m3d-zoom">
+        <div class="lm3-zoom">
           <button type="button" data-act="zin" aria-label="${esc(t('Zoom in'))}" title="${esc(t('Zoom in'))} (+)">${SVG.plus}</button>
           <button type="button" data-act="zout" aria-label="${esc(t('Zoom out'))}" title="${esc(t('Zoom out'))} (-)">${SVG.minus}</button>
         </div>
-        <button type="button" class="m3d-home" data-act="home" aria-label="${esc(t('All of Leonida'))}" title="${esc(t('All of Leonida'))} (H)">${SVG.home}</button>
+        <button type="button" class="lm3-home" data-act="home" aria-label="${esc(t('All of Leonida'))}" title="${esc(t('All of Leonida'))} (H)">${SVG.home}</button>
       </div>
-      <section class="m3d-card" hidden aria-live="polite"></section>
-      <div class="m3d-help" hidden role="dialog" aria-label="${esc(t('How to use the map'))}"></div>
+      <section class="lm3-card" hidden aria-live="polite"></section>
+      <div class="lm3-help" hidden role="dialog" aria-label="${esc(t('How to use the map'))}"></div>
     </div>
-    <p class="m3d-vh m3d-live" role="status" aria-live="polite"></p>`;
+    <p class="lm3-vh lm3-live" role="status" aria-live="polite"></p>`;
   }
   function levelName(l) { return {all: t('All'), above: t('Above'), street: t('Street'), below: t('Below')}[l] || l; }
 
@@ -172,7 +172,7 @@ export async function createMap3d(host, opts = {}) {
   try {
     B = await loadBase(opts.dataBase || 'map/', {ground: opts.ground});
   } catch (e) {
-    $('.m3d-wait').innerHTML = `<span>${esc(t('The map couldn’t be loaded.'))}</span>`;
+    $('.lm3-wait').innerHTML = `<span>${esc(t('The map couldn’t be loaded.'))}</span>`;
     throw e;
   }
   const META_CATS = B.places.cats;
@@ -202,7 +202,7 @@ export async function createMap3d(host, opts = {}) {
     sel = selId !== null && PL.byId.has(selId) ? PL.byId.get(selId) : null;
   }
   rebuildPlaces();
-  if (opts.credit?.panel) $('.m3d-credit').innerHTML = opts.credit.panel;
+  if (opts.credit?.panel) $('.lm3-credit').innerHTML = opts.credit.panel;
 
   // ------------------------------------------------------------------------------------------------- the renderer
   const artP = opts.art ? readArt(opts.art, B.grid, m => console.info(m)) : Promise.resolve(null);
@@ -238,7 +238,7 @@ export async function createMap3d(host, opts = {}) {
   if (!scene3) is3d = false;
   use(is3d ? scene3 : await get2d());
   el.classList.toggle('is-flat-only', !gl);
-  $('.m3d-wait').hidden = true;
+  $('.lm3-wait').hidden = true;
   artP.then(a => { art = a; for (const e of [scene3, flat2]) e?.setArt(a); el.classList.toggle('has-art', !!a); });
   async function onLost() {
     say(t('3D stopped working in this browser, so the 2D map is shown.'));
@@ -253,7 +253,7 @@ export async function createMap3d(host, opts = {}) {
   const rank = {town: 0, county: 1, area: 2};
   const labels = [...(B.meta.places || [])].sort((a, b) => (rank[a.kind] ?? 3) - (rank[b.kind] ?? 3)).map(a => {
     const s = document.createElement('span');
-    s.className = 'm3d-place k-' + a.kind;
+    s.className = 'lm3-place k-' + a.kind;
     s.textContent = a.name;
     s.hidden = true;
     tags.append(s);
@@ -277,7 +277,7 @@ export async function createMap3d(host, opts = {}) {
 
   // -------------------------------------------------------------------------------- the marks over the map (DOM)
   const mk = cls => { const d = document.createElement('span'); d.className = cls; d.hidden = true; marks.append(d); return d; };
-  const pinEl = mk('m3d-tpin'), nowEl = mk('m3d-tnow'), pointEl = mk('m3d-point');
+  const pinEl = mk('lm3-tpin'), nowEl = mk('lm3-tnow'), pointEl = mk('lm3-point');
   let spotEls = [], clusterEls = [];
   function placeMark(e, x, y, z) {
     const [sx, sy, vis] = engine.project(x, y, z);
@@ -351,7 +351,7 @@ export async function createMap3d(host, opts = {}) {
         for (const g of c.members) { x += PL.x[g]; y += PL.y[g]; z += PL.z[g]; }
         const k = {x: x / c.n, y: y / c.n, z: z / c.n, n: c.n, members: c.members};
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'm3d-cluster' + (c.n >= 50 ? ' k-big' : ''); b.tabIndex = -1;
+        b.type = 'button'; b.className = 'lm3-cluster' + (c.n >= 50 ? ' k-big' : ''); b.tabIndex = -1;
         b.textContent = c.n > 999 ? Math.round(c.n / 100) / 10 + 'k' : String(c.n);
         b.setAttribute('aria-label', t('{0} places here. Zoom in to see them.', c.n));
         b.addEventListener('click', e => { e.stopPropagation(); zoomTo(k.members); });
@@ -390,7 +390,7 @@ export async function createMap3d(host, opts = {}) {
   }
   const stop = () => cancelAnimationFrame(anim);
   function compass() {
-    const n = $('.m3d-needle'), c = $('.m3d-compass');
+    const n = $('.lm3-needle'), c = $('.lm3-compass');
     n.style.transform = `rotate(${-cam.bearing}deg)`;
     c.style.transform = `scaleY(${Math.cos(cam.tilt * Math.PI / 180) * 0.4 + 0.6})`;
     c.classList.toggle('is-turned', cam.bearing > 0.5 && cam.bearing < 359.5 || cam.tilt > 0.5);
@@ -398,8 +398,8 @@ export async function createMap3d(host, opts = {}) {
   }
   function scaleLine() {
     const s = scaleBar(engine.mpp * (is3d ? 1 / Math.max(0.35, Math.cos(cam.tilt * Math.PI / 180)) ** 0 : 1));
-    $('.m3d-scale i').style.width = s.px.toFixed(0) + 'px';
-    $('.m3d-scale b').textContent = s.label;
+    $('.lm3-scale i').style.width = s.px.toFixed(0) + 'px';
+    $('.lm3-scale b').textContent = s.label;
   }
 
   // ------------------------------------------------------------------------------------------------- pointer input
@@ -408,7 +408,7 @@ export async function createMap3d(host, opts = {}) {
   const local = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   stage.addEventListener('contextmenu', e => e.preventDefault());
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('.m3d-cluster, .m3d-picker, .m3d-tspot')) return;
+    if (e.target.closest('.lm3-cluster, .lm3-picker, .lm3-tspot')) return;
     stop();
     stage.setPointerCapture?.(e.pointerId);
     const [px, py] = local(e);
@@ -498,7 +498,7 @@ export async function createMap3d(host, opts = {}) {
     return out.sort((a, b) => a[0] - b[0]);
   }
   function tap(px, py, type) {
-    $('.m3d-picker').hidden = true;
+    $('.lm3-picker').hidden = true;
     const hits = near(px, py, type === 'mouse' ? 10 : 18);
     if (hits.length > 1 && hits[1][0] - hits[0][0] < 6) return picker(hits.slice(0, 8).map(h => h[1]), px, py);
     if (hits.length) return choose(hits[0][1], {fly: false});
@@ -509,7 +509,7 @@ export async function createMap3d(host, opts = {}) {
   }
   // several places under one tap: a small list to pick from
   function picker(list, px, py) {
-    const pk = $('.m3d-picker');
+    const pk = $('.lm3-picker');
     pk.innerHTML = list.map(g => { const x = placeText(PL, g); return `<button type="button" role="option" data-g="${g}">${iconSvg(x.cat, 18)}<span data-no-i18n>${esc(x.title)}</span></button>`; }).join('');
     pk.hidden = false;
     const r = stage.getBoundingClientRect();
@@ -522,11 +522,11 @@ export async function createMap3d(host, opts = {}) {
     hoverRaf = requestAnimationFrame(() => {
       hoverRaf = 0;
       const p = engine.pickGround(px, py);
-      if (!p) { $('.m3d-xy').textContent = ''; $('.m3d-lvl').textContent = ''; return; }
+      if (!p) { $('.lm3-xy').textContent = ''; $('.lm3-lvl').textContent = ''; return; }
       const z = p.z;
-      $('.m3d-xy').textContent = `x ${Math.round(p.x)}  y ${Math.round(p.y)}  z ${fmt(z)}`;
+      $('.lm3-xy').textContent = `x ${Math.round(p.x)}  y ${Math.round(p.y)}  z ${fmt(z)}`;
       const c = engine.cell?.(p.x, p.y);
-      $('.m3d-lvl').textContent = !c ? '' : c.water ? t('Water') : c.none ? '' : c.high !== null && c.low !== null ? t('Street, with levels above and below') : c.high !== null ? t('Street, with a level above') : c.low !== null ? t('Street, with a level below') : t('Street');
+      $('.lm3-lvl').textContent = !c ? '' : c.water ? t('Water') : c.none ? '' : c.high !== null && c.low !== null ? t('Street, with levels above and below') : c.high !== null ? t('Street, with a level above') : c.low !== null ? t('Street, with a level below') : t('Street');
       const h = near(px, py, 8);
       stage.classList.toggle('is-over', h.length > 0);
       stage.title = h.length ? placeText(PL, h[0][1]).title : '';
@@ -537,15 +537,15 @@ export async function createMap3d(host, opts = {}) {
   el.addEventListener('keydown', e => {
     const inField = e.target.matches('input, textarea, select');
     if (e.key === 'Escape') {
-      if (!$('.m3d-help').hidden) { toggleHelp(false); e.preventDefault(); return; }
-      if (!$('.m3d-picker').hidden) { $('.m3d-picker').hidden = true; stage.focus(); e.preventDefault(); return; }
-      if (!$('.m3d-results').hidden) { closeResults(); e.preventDefault(); return; }
+      if (!$('.lm3-help').hidden) { toggleHelp(false); e.preventDefault(); return; }
+      if (!$('.lm3-picker').hidden) { $('.lm3-picker').hidden = true; stage.focus(); e.preventDefault(); return; }
+      if (!$('.lm3-results').hidden) { closeResults(); e.preventDefault(); return; }
       if (sel !== null || point) { closeCard(); stage.focus(); e.preventDefault(); return; }
-      if ($('.m3d-panel').dataset.stop !== 'peek' && narrow()) { sheet('peek'); e.preventDefault(); }
+      if ($('.lm3-panel').dataset.stop !== 'peek' && narrow()) { sheet('peek'); e.preventDefault(); }
       return;
     }
     if (inField || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target.closest('.m3d-card, .m3d-panel, .m3d-results') && !['/', '[', ']'].includes(e.key)) return;
+    if (e.target.closest('.lm3-card, .lm3-panel, .lm3-results') && !['/', '[', ']'].includes(e.key)) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, far = e.shiftKey ? 4 : 1, stepM = cam.dist * 0.12 * far;
     const b = cam.bearing * Math.PI / 180, move = (fx, fy) => { stop(); applyCam({...cam, x: cam.x + (fx * Math.cos(b) + fy * Math.sin(b)) * stepM, y: cam.y + (-fx * Math.sin(b) + fy * Math.cos(b)) * stepM}); };
     const act = {
@@ -556,7 +556,7 @@ export async function createMap3d(host, opts = {}) {
       r: () => is3d && applyCam({...cam, tilt: cam.tilt + 7}), f: () => (sel !== null ? toggleFound(sel) : is3d && applyCam({...cam, tilt: cam.tilt - 7})),
       n: () => fly({bearing: 0, tilt: 0}), t: () => cycleTilt(), h: () => fly(home()),
       1: () => setLevel('all'), 2: () => setLevel('above'), 3: () => setLevel('street'), 4: () => setLevel('below'),
-      '/': () => { $('.m3d-q').focus(); }, ']': () => stepUnfound(1), '[': () => stepUnfound(-1),
+      '/': () => { $('.lm3-q').focus(); }, ']': () => stepUnfound(1), '[': () => stepUnfound(-1),
       Enter: () => { if (app && opts.onPick && e.target === stage) opts.onPick(cam.x, cam.y); },
     }[k];
     if (act) { e.preventDefault(); act(); }
@@ -599,7 +599,7 @@ export async function createMap3d(host, opts = {}) {
       }
     }
     if (typeof level === 'object') best = {i: level.inner};
-    const fb = $('.m3d-floorbtn'), fl = $('.m3d-floors');
+    const fb = $('.lm3-floorbtn'), fl = $('.lm3-floors');
     floorsNear = best ? best.i : null;
     fb.hidden = floorsNear === null;
     if (floorsNear === null) { fl.hidden = true; fb.setAttribute('aria-expanded', 'false'); return; }
@@ -608,34 +608,34 @@ export async function createMap3d(host, opts = {}) {
       const L = floorLabel(b, f), label = L.n === null ? t(L.key) : t(L.key, L.n);
       items.push(`<button type="button" data-floor="${f}" aria-pressed="${typeof level === 'object' && level.inner === floorsNear && level.floor === f}">${esc(label)}</button>`);
     }
-    fl.innerHTML = `<p class="m3d-ftitle"><span>${esc(t(INTERIOR_KIND[b[8]] || 'Interior'))}</span></p>` + items.join('');
+    fl.innerHTML = `<p class="lm3-ftitle"><span>${esc(t(INTERIOR_KIND[b[8]] || 'Interior'))}</span></p>` + items.join('');
   }
 
   // ------------------------------------------------------------------------------------------------- filters (tree)
   function tree() {
     const C = counts(PL, found), metaCat = id => META_CATS.find(c => c.id === id);
     const open = store.get('open', {});
-    $('.m3d-tree').innerHTML = B.places.groups.map(gr => {
+    $('.lm3-tree').innerHTML = B.places.groups.map(gr => {
       const st = groupState(gr, on), gc = C.group.get(gr.id) || {n: 0, found: 0};
       const n = gr.cats.reduce((a, id) => a + (metaCat(id)?.n || 0), 0);
       const rows = gr.cats.map(id => {
         const c = metaCat(id);
         if (!c) return '';
         const k = C.byId.get(id), fd = k?.found || 0;
-        return `<div class="m3d-cat" role="treeitem" aria-selected="false" data-cat="${esc(id)}">
-          <label><input type="checkbox" data-cat-on="${esc(id)}" ${on.has(id) ? 'checked' : ''}>${iconSvg(c, 20)}<span class="m3d-cname" data-no-i18n>${esc(c.name)}</span></label>
-          <span class="m3d-count" data-no-i18n>${fd ? `${nf.format(fd)}/${nf.format(c.n)}` : nf.format(c.n)}</span>
-          <button type="button" class="m3d-only" data-only="${esc(id)}" aria-label="${esc(t('Only {0}', c.name))}" title="${esc(t('Only this'))}">${SVG.only}</button></div>`;
+        return `<div class="lm3-cat" role="treeitem" aria-selected="false" data-cat="${esc(id)}">
+          <label><input type="checkbox" data-cat-on="${esc(id)}" ${on.has(id) ? 'checked' : ''}>${iconSvg(c, 20)}<span class="lm3-cname" data-no-i18n>${esc(c.name)}</span></label>
+          <span class="lm3-count" data-no-i18n>${fd ? `${nf.format(fd)}/${nf.format(c.n)}` : nf.format(c.n)}</span>
+          <button type="button" class="lm3-only" data-only="${esc(id)}" aria-label="${esc(t('Only {0}', c.name))}" title="${esc(t('Only this'))}">${SVG.only}</button></div>`;
       }).join('');
-      return `<div class="m3d-group${open[gr.id] ? ' is-open' : ''}" role="treeitem" aria-expanded="${!!open[gr.id]}" data-group="${esc(gr.id)}">
-        <div class="m3d-ghead"><input type="checkbox" data-group-on="${esc(gr.id)}" aria-label="${esc(t('Show {0}', t(gr.name)))}" ${st === 'on' ? 'checked' : ''}>
-          <button type="button" class="m3d-gname" data-act="group" aria-expanded="${!!open[gr.id]}">${SVG.chev}<span>${esc(t(gr.name))}</span></button>
-          <span class="m3d-count" data-no-i18n>${gc.found ? `${nf.format(gc.found)}/${nf.format(n)}` : nf.format(n)}</span></div>
-        <div class="m3d-cats" role="group">${rows}</div></div>`;
+      return `<div class="lm3-group${open[gr.id] ? ' is-open' : ''}" role="treeitem" aria-expanded="${!!open[gr.id]}" data-group="${esc(gr.id)}">
+        <div class="lm3-ghead"><input type="checkbox" data-group-on="${esc(gr.id)}" aria-label="${esc(t('Show {0}', t(gr.name)))}" ${st === 'on' ? 'checked' : ''}>
+          <button type="button" class="lm3-gname" data-act="group" aria-expanded="${!!open[gr.id]}">${SVG.chev}<span>${esc(t(gr.name))}</span></button>
+          <span class="lm3-count" data-no-i18n>${gc.found ? `${nf.format(gc.found)}/${nf.format(n)}` : nf.format(n)}</span></div>
+        <div class="lm3-cats" role="group">${rows}</div></div>`;
     }).join('');
     for (const gr of B.places.groups) { const i = el.querySelector(`[data-group-on="${CSS.escape(gr.id)}"]`); if (i) i.indeterminate = groupState(gr, on) === 'mixed'; }
     const shown = [...on].reduce((a, id) => a + (metaCat(id)?.n || 0), 0);
-    $('.m3d-shown').textContent = t('{0} shown', nf.format(shown));
+    $('.lm3-shown').textContent = t('{0} shown', nf.format(shown));
   }
   async function setOn(next, why) {
     on = new Set(next);
@@ -676,13 +676,13 @@ export async function createMap3d(host, opts = {}) {
     return [town?.p.name, county?.p.name].filter(Boolean).join(', ');
   }
   function levelBadge(g) {
-    if (PL.lv[g] === 3 && PL.inner[g] >= 0) return `<span class="m3d-badge k-floor">${esc(floorText(PL.inner[g], PL.floor[g]))}</span>`;
+    if (PL.lv[g] === 3 && PL.inner[g] >= 0) return `<span class="lm3-badge k-floor">${esc(floorText(PL.inner[g], PL.floor[g]))}</span>`;
     const tier = ['street', 'above', 'below'][PL.tier[g]];
-    return `<span class="m3d-badge k-${tier}">${esc(levelName(tier))}</span>`;
+    return `<span class="lm3-badge k-${tier}">${esc(levelName(tier))}</span>`;
   }
   function choose(g, o = {}) {
     sel = g; point = null;
-    $('.m3d-picker').hidden = true;
+    $('.lm3-picker').hidden = true;
     const c = PL.cats[PL.cat[g]];
     if (!on.has(c.id)) { on.add(c.id); store.set('on', [...on]); opts.onFilters?.(new Set(on)); tree(); }
     if (!onLevel(PL, g, level) && o.switchLevel !== false) {
@@ -698,56 +698,56 @@ export async function createMap3d(host, opts = {}) {
   }
   function closeCard() {
     sel = null; point = null;
-    const cd = $('.m3d-card');
+    const cd = $('.lm3-card');
     cd.hidden = true; cd.innerHTML = '';
     el.classList.remove('has-card');
     updateStates(); writeHash(); onFrame();
   }
   function card() {
-    const cd = $('.m3d-card');
+    const cd = $('.lm3-card');
     if (sel === null) return;
     const g = sel, x = placeText(PL, g), c = x.cat, gr = B.places.groups.find(q => q.cats.includes(c.id));
     const C = counts(PL, found).cat[c.k], left = c.n - C.found, isF = found.has(PL.ids[g]);
     const inner = PL.inner[g] >= 0 ? PL.interiors[PL.inner[g]] : null;
     const tier = PL.tier[g], lvSel = TELEPORT_LEVEL[tier];
     cd.innerHTML = `
-      <div class="m3d-chead">${iconSvg(c, 30)}<div class="m3d-ctitle"><h3 data-no-i18n>${esc(x.title)}</h3>
-        <p class="m3d-cpath"><span>${esc(gr ? t(gr.name) : '')}</span> <span aria-hidden="true">›</span> <span data-no-i18n>${esc(c.name)}</span></p></div>
-        <button type="button" class="m3d-icon" data-act="close" aria-label="${esc(t('Close'))}">${SVG.x}</button></div>
-      <p class="m3d-cline">${levelBadge(g)} <span data-no-i18n>${esc(placeName(PL.x[g], PL.y[g]))}</span></p>
-      ${x.sub ? `<p class="m3d-csub" data-no-i18n>${esc(x.sub)}</p>` : ''}
-      ${x.note ? `<p class="m3d-cnote" data-no-i18n>${esc(x.note)}</p>` : ''}
-      ${x.code ? `<p class="m3d-cnote"><span>${esc(t('Door code:'))}</span> <strong data-no-i18n>${esc(x.code)}</strong></p>` : ''}
-      ${inner ? `<p class="m3d-cnote"><span>${esc(t(INTERIOR_KIND[inner[8]] || 'Interior'))}</span>${inner[6] >= 2 ? ` <button type="button" class="m3d-link" data-act="show-floor">${esc(t('Show this floor'))}</button>` : ''}</p>` : ''}
-      <p class="m3d-xyz"><span data-no-i18n>x ${fmt(PL.x[g])}  y ${fmt(PL.y[g])}  z ${fmt(PL.z[g])}</span>
-        <button type="button" class="m3d-icon" data-act="copy-xyz" aria-label="${esc(t('Copy the coordinates'))}" title="${esc(t('Copy the coordinates'))}">${SVG.copy}</button></p>
-      ${app && opts.onTeleport ? `<div class="m3d-tp"><button type="button" class="m3d-btn m3d-primary" data-act="teleport">${SVG.pin}<span>${esc(t('Teleport here'))}</span></button>
-        <label class="m3d-tplv"><span class="m3d-vh">${esc(t('Which floor'))}</span><select data-tp-level>${[['street', t('Street level')], ['lowest', t('Lowest level')], ['upper', t('Upper floor or roof')]].map(([v, l]) => `<option value="${v}" ${v === lvSel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
-        <p class="m3d-tpmsg" aria-live="polite"></p>` : ''}
-      <div class="m3d-cacts">
-        <label class="m3d-found"><input type="checkbox" data-act="found" ${isF ? 'checked' : ''}><span>${esc(t('Found'))}</span></label>
-        <button type="button" class="m3d-btn" data-act="copy-link">${SVG.link}<span>${esc(t('Copy link'))}</span></button>
+      <div class="lm3-chead">${iconSvg(c, 30)}<div class="lm3-ctitle"><h3 data-no-i18n>${esc(x.title)}</h3>
+        <p class="lm3-cpath"><span>${esc(gr ? t(gr.name) : '')}</span> <span aria-hidden="true">›</span> <span data-no-i18n>${esc(c.name)}</span></p></div>
+        <button type="button" class="lm3-icon" data-act="close" aria-label="${esc(t('Close'))}">${SVG.x}</button></div>
+      <p class="lm3-cline">${levelBadge(g)} <span data-no-i18n>${esc(placeName(PL.x[g], PL.y[g]))}</span></p>
+      ${x.sub ? `<p class="lm3-csub" data-no-i18n>${esc(x.sub)}</p>` : ''}
+      ${x.note ? `<p class="lm3-cnote" data-no-i18n>${esc(x.note)}</p>` : ''}
+      ${x.code ? `<p class="lm3-cnote"><span>${esc(t('Door code:'))}</span> <strong data-no-i18n>${esc(x.code)}</strong></p>` : ''}
+      ${inner ? `<p class="lm3-cnote"><span>${esc(t(INTERIOR_KIND[inner[8]] || 'Interior'))}</span>${inner[6] >= 2 ? ` <button type="button" class="lm3-link" data-act="show-floor">${esc(t('Show this floor'))}</button>` : ''}</p>` : ''}
+      <p class="lm3-xyz"><span data-no-i18n>x ${fmt(PL.x[g])}  y ${fmt(PL.y[g])}  z ${fmt(PL.z[g])}</span>
+        <button type="button" class="lm3-icon" data-act="copy-xyz" aria-label="${esc(t('Copy the coordinates'))}" title="${esc(t('Copy the coordinates'))}">${SVG.copy}</button></p>
+      ${app && opts.onTeleport ? `<div class="lm3-tp"><button type="button" class="lm3-btn lm3-primary" data-act="teleport">${SVG.pin}<span>${esc(t('Teleport here'))}</span></button>
+        <label class="lm3-tplv"><span class="lm3-vh">${esc(t('Which floor'))}</span><select data-tp-level>${[['street', t('Street level')], ['lowest', t('Lowest level')], ['upper', t('Upper floor or roof')]].map(([v, l]) => `<option value="${v}" ${v === lvSel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
+        <p class="lm3-tpmsg" aria-live="polite"></p>` : ''}
+      <div class="lm3-cacts">
+        <label class="lm3-found"><input type="checkbox" data-act="found" ${isF ? 'checked' : ''}><span>${esc(t('Found'))}</span></label>
+        <button type="button" class="lm3-btn" data-act="copy-link">${SVG.link}<span>${esc(t('Copy link'))}</span></button>
       </div>
-      <div class="m3d-cnav">
-        <button type="button" class="m3d-btn" data-act="prev" title="[">${SVG.prev}<span>${esc(t('Previous unfound'))}</span></button>
-        <button type="button" class="m3d-btn" data-act="next" title="]"><span>${esc(t('Next unfound'))}</span>${SVG.next}</button>
+      <div class="lm3-cnav">
+        <button type="button" class="lm3-btn" data-act="prev" title="[">${SVG.prev}<span>${esc(t('Previous unfound'))}</span></button>
+        <button type="button" class="lm3-btn" data-act="next" title="]"><span>${esc(t('Next unfound'))}</span>${SVG.next}</button>
       </div>
-      <p class="m3d-cprog">${esc(t('{0} of {1} found, {2} left in this category.', nf.format(C.found), nf.format(c.n), nf.format(left)))}</p>
-      ${opts.credit?.card ? `<div class="m3d-credit">${opts.credit.card}</div>` : ''}`;
+      <p class="lm3-cprog">${esc(t('{0} of {1} found, {2} left in this category.', nf.format(C.found), nf.format(c.n), nf.format(left)))}</p>
+      ${opts.credit?.card ? `<div class="lm3-credit">${opts.credit.card}</div>` : ''}`;
     cd.hidden = false;
     el.classList.add('has-card');
     if (narrow()) sheet('peek');
   }
   function showPoint(p) {
     sel = null; point = p;
-    const cd = $('.m3d-card'), c = engine.cell?.(p.x, p.y);
-    cd.innerHTML = `<div class="m3d-chead"><span class="m3d-pdot"></span><div class="m3d-ctitle"><h3>${esc(t('A point on the map'))}</h3>
-        <p class="m3d-cpath" data-no-i18n>${esc(placeName(p.x, p.y))}</p></div>
-        <button type="button" class="m3d-icon" data-act="close" aria-label="${esc(t('Close'))}">${SVG.x}</button></div>
-      ${c && !c.none ? `<p class="m3d-cline"><span class="m3d-badge k-${c.water ? 'below' : 'street'}">${esc(c.water ? t('Water') : t('Street'))}</span>${c.high !== null ? ` <span class="m3d-badge k-above">${esc(t('A level above'))}</span>` : ''}${c.low !== null ? ` <span class="m3d-badge k-below">${esc(t('A level below'))}</span>` : ''}</p>` : ''}
-      <p class="m3d-xyz"><span data-no-i18n>x ${fmt(p.x)}  y ${fmt(p.y)}  z ${fmt(p.z)}</span>
-        <button type="button" class="m3d-icon" data-act="copy-xyz" aria-label="${esc(t('Copy the coordinates'))}">${SVG.copy}</button></p>
-      <div class="m3d-cacts"><button type="button" class="m3d-btn" data-act="copy-link">${SVG.link}<span>${esc(t('Copy link'))}</span></button></div>`;
+    const cd = $('.lm3-card'), c = engine.cell?.(p.x, p.y);
+    cd.innerHTML = `<div class="lm3-chead"><span class="lm3-pdot"></span><div class="lm3-ctitle"><h3>${esc(t('A point on the map'))}</h3>
+        <p class="lm3-cpath" data-no-i18n>${esc(placeName(p.x, p.y))}</p></div>
+        <button type="button" class="lm3-icon" data-act="close" aria-label="${esc(t('Close'))}">${SVG.x}</button></div>
+      ${c && !c.none ? `<p class="lm3-cline"><span class="lm3-badge k-${c.water ? 'below' : 'street'}">${esc(c.water ? t('Water') : t('Street'))}</span>${c.high !== null ? ` <span class="lm3-badge k-above">${esc(t('A level above'))}</span>` : ''}${c.low !== null ? ` <span class="lm3-badge k-below">${esc(t('A level below'))}</span>` : ''}</p>` : ''}
+      <p class="lm3-xyz"><span data-no-i18n>x ${fmt(p.x)}  y ${fmt(p.y)}  z ${fmt(p.z)}</span>
+        <button type="button" class="lm3-icon" data-act="copy-xyz" aria-label="${esc(t('Copy the coordinates'))}">${SVG.copy}</button></p>
+      <div class="lm3-cacts"><button type="button" class="lm3-btn" data-act="copy-link">${SVG.link}<span>${esc(t('Copy link'))}</span></button></div>`;
     cd.hidden = false;
     el.classList.add('has-card');
     updateStates(); onFrame();
@@ -785,7 +785,7 @@ export async function createMap3d(host, opts = {}) {
   // ------------------------------------------------------------------------------------------------------- search
   let results = [], active = -1;
   function runSearch() {
-    const q = $('.m3d-q').value;
+    const q = $('.lm3-q').value;
     if (parseHash(q)) { results = [{kind: 'link', key: 'link', v: parseHash(q)}]; }
     else {
       const r = search(index, q);
@@ -797,34 +797,34 @@ export async function createMap3d(host, opts = {}) {
   }
   const GROUP_NAME = {coords: 'Go to', place: 'Places', cat: 'Categories', marker: 'Markers', spot: 'Named spots', interior: 'Interiors', link: 'Link'};
   function drawResults(q) {
-    const box2 = $('.m3d-results'), input = $('.m3d-q');
+    const box2 = $('.lm3-results'), input = $('.lm3-q');
     if (!q.trim()) { closeResults(); return; }
     let html = '', grp = '';
     results.forEach((r, i) => {
-      if (r.group !== grp) { grp = r.group; html += `<p class="m3d-rgroup" role="presentation">${esc(t(GROUP_NAME[grp] || ''))}</p>`; }
+      if (r.group !== grp) { grp = r.group; html += `<p class="lm3-rgroup" role="presentation">${esc(t(GROUP_NAME[grp] || ''))}</p>`; }
       let icon = '', label = '', sub = '', badge = '';
-      if (r.kind === 'coords') { icon = `<span class="m3d-ricon">${SVG.pin}</span>`; label = `<span data-no-i18n>x ${fmt(r.x)}, y ${fmt(r.y)}${r.z !== null ? ', z ' + fmt(r.z) : ''}</span>`; }
-      else if (r.kind === 'link') { icon = `<span class="m3d-ricon">${SVG.link}</span>`; label = esc(t('Open this map link')); }
-      else if (r.kind === 'place') { icon = `<span class="m3d-ricon">${SVG.pin}</span>`; label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = esc(t({county: 'County', town: 'Town', area: 'Area'}[r.sub] || 'Area')); }
+      if (r.kind === 'coords') { icon = `<span class="lm3-ricon">${SVG.pin}</span>`; label = `<span data-no-i18n>x ${fmt(r.x)}, y ${fmt(r.y)}${r.z !== null ? ', z ' + fmt(r.z) : ''}</span>`; }
+      else if (r.kind === 'link') { icon = `<span class="lm3-ricon">${SVG.link}</span>`; label = esc(t('Open this map link')); }
+      else if (r.kind === 'place') { icon = `<span class="lm3-ricon">${SVG.pin}</span>`; label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = esc(t({county: 'County', town: 'Town', area: 'Area'}[r.sub] || 'Area')); }
       else if (r.kind === 'cat') { const c = PL.cats.find(x => x.id === r.cat) || META_CATS.find(x => x.id === r.cat); icon = c ? iconSvg(c, 20) : ''; label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = esc(t('{0} places, show only these', nf.format(r.n || c?.n || 0))); }
       else if (r.kind === 'marker') { const x = placeText(PL, r.g); icon = iconSvg(x.cat, 20); label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = `<span data-no-i18n>${esc(x.cat.name)}, ${esc(placeName(PL.x[r.g], PL.y[r.g]))}</span>`; badge = levelBadge(r.g); }
-      else if (r.kind === 'interior') { icon = `<span class="m3d-ricon">${SVG.layers}</span>`; label = `<span>${esc(t(INTERIOR_KIND[r.ikind] || 'Interior'))}</span>`; sub = `<span data-no-i18n>${esc(r.place)}</span>`; const b = PL.interiors[r.i]; if (b?.[6] >= 2) badge = `<span class="m3d-badge k-floor">${esc(t('{0} floors', b[6]))}</span>`; }
-      else if (r.kind === 'spot') { icon = `<span class="m3d-ricon">${SVG.pin}</span>`; label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = `<span data-no-i18n>${esc(r.sub || '')}</span>`; }
-      html += `<button type="button" role="option" id="m3d-r${i}" class="m3d-result" data-r="${i}" aria-selected="${i === active}">${icon}<span class="m3d-rtext"><span class="m3d-rlabel">${label}</span>${sub ? `<small>${sub}</small>` : ''}</span>${badge}</button>`;
-      if (r.last && r.more) html += `<p class="m3d-rmore">${esc(t('{0} more: type a little more of the name.', r.more))}</p>`;
+      else if (r.kind === 'interior') { icon = `<span class="lm3-ricon">${SVG.layers}</span>`; label = `<span>${esc(t(INTERIOR_KIND[r.ikind] || 'Interior'))}</span>`; sub = `<span data-no-i18n>${esc(r.place)}</span>`; const b = PL.interiors[r.i]; if (b?.[6] >= 2) badge = `<span class="lm3-badge k-floor">${esc(t('{0} floors', b[6]))}</span>`; }
+      else if (r.kind === 'spot') { icon = `<span class="lm3-ricon">${SVG.pin}</span>`; label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = `<span data-no-i18n>${esc(r.sub || '')}</span>`; }
+      html += `<button type="button" role="option" id="lm3-r${i}" class="lm3-result" data-r="${i}" aria-selected="${i === active}">${icon}<span class="lm3-rtext"><span class="lm3-rlabel">${label}</span>${sub ? `<small>${sub}</small>` : ''}</span>${badge}</button>`;
+      if (r.last && r.more) html += `<p class="lm3-rmore">${esc(t('{0} more: type a little more of the name.', r.more))}</p>`;
     });
-    if (!results.length) html = `<p class="m3d-rnone">${esc(t('Nothing matches.'))}</p>`;
+    if (!results.length) html = `<p class="lm3-rnone">${esc(t('Nothing matches.'))}</p>`;
     box2.innerHTML = html;
     box2.hidden = false;
     el.classList.add('is-searching');
     input.setAttribute('aria-expanded', 'true');
-    input.setAttribute('aria-activedescendant', active >= 0 ? 'm3d-r' + active : '');
-    $('.m3d-scount').textContent = results.length ? t('{0} results', results.length) : t('Nothing matches.');
+    input.setAttribute('aria-activedescendant', active >= 0 ? 'lm3-r' + active : '');
+    $('.lm3-scount').textContent = results.length ? t('{0} results', results.length) : t('Nothing matches.');
   }
   function closeResults() {
-    $('.m3d-results').hidden = true;
+    $('.lm3-results').hidden = true;
     el.classList.remove('is-searching');
-    $('.m3d-q').setAttribute('aria-expanded', 'false');
+    $('.lm3-q').setAttribute('aria-expanded', 'false');
   }
   function pickResult(i) {
     const r = results[i];
@@ -853,7 +853,7 @@ export async function createMap3d(host, opts = {}) {
     }
     if (r.kind === 'spot') { fly({x: r.x, y: r.y, dist: Math.min(cam.dist, 1500)}); opts.onSpot?.(r.id); }
   }
-  const q = $('.m3d-q');
+  const q = $('.lm3-q');
   q.addEventListener('input', runSearch);
   q.addEventListener('focus', () => { if (q.value.trim()) runSearch(); });
   q.addEventListener('keydown', e => {
@@ -861,9 +861,9 @@ export async function createMap3d(host, opts = {}) {
       e.preventDefault();
       if (!results.length) return;
       active = (active + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
-      for (const b of $$('.m3d-result')) b.setAttribute('aria-selected', String(+b.dataset.r === active));
-      q.setAttribute('aria-activedescendant', 'm3d-r' + active);
-      el.querySelector('#m3d-r' + active)?.scrollIntoView({block: 'nearest'});
+      for (const b of $$('.lm3-result')) b.setAttribute('aria-selected', String(+b.dataset.r === active));
+      q.setAttribute('aria-activedescendant', 'lm3-r' + active);
+      el.querySelector('#lm3-r' + active)?.scrollIntoView({block: 'nearest'});
     } else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) pickResult(active); }
   });
 
@@ -874,7 +874,7 @@ export async function createMap3d(host, opts = {}) {
     const a = b.dataset.act;
     if (b.dataset.look) { setLook(b.dataset.look === 'sat' ? {style: 'sat', night: false} : {style: 'map', night: b.dataset.look === 'night'}); return; }
     if (b.dataset.dim || b.dataset.dim2) { setDim((b.dataset.dim || b.dataset.dim2) === '3d'); return; }
-    if (b.dataset.found !== undefined && b.closest('.m3d-seg')) { foundMode = b.dataset.found; store.set('foundMode', foundMode); recluster(); updateStates(); syncUI(); return; }
+    if (b.dataset.found !== undefined && b.closest('.lm3-seg')) { foundMode = b.dataset.found; store.set('foundMode', foundMode); recluster(); updateStates(); syncUI(); return; }
     if (b.dataset.tilt) { if (!is3d) setDim(true); fly({tilt: TILT[b.dataset.tilt]}, 400); return; }
     if (b.dataset.level) { setLevel(b.dataset.level); return; }
     if (b.dataset.floor !== undefined && floorsNear !== null) { setLevel({inner: floorsNear, floor: +b.dataset.floor}); floorsCheck(); return; }
@@ -885,23 +885,23 @@ export async function createMap3d(host, opts = {}) {
     if (a === 'north') { fly({bearing: 0, tilt: 0}, 500); return; }
     if (a === 'zin' || a === 'zout') { stop(); zoomAt(a === 'zin' ? 1.6 : 1 / 1.6); return; }
     if (a === 'home') { fly(home()); return; }
-    if (a === 'floors') { const fl = $('.m3d-floors'); fl.hidden = !fl.hidden; b.setAttribute('aria-expanded', String(!fl.hidden)); return; }
+    if (a === 'floors') { const fl = $('.lm3-floors'); fl.hidden = !fl.hidden; b.setAttribute('aria-expanded', String(!fl.hidden)); return; }
     if (a === 'all-on') { setOn(allCats.filter(id => !id.startsWith('v-')), t('Showing every category.')); return; }
     if (a === 'all-off') { setOn([], t('Every category hidden.')); return; }
     if (a === 'group') {
       const gid = b.closest('[data-group]').dataset.group, open = store.get('open', {});
       open[gid] = !open[gid]; store.set('open', open); tree();
-      el.querySelector(`[data-group="${CSS.escape(gid)}"] .m3d-gname`)?.focus();
+      el.querySelector(`[data-group="${CSS.escape(gid)}"] .lm3-gname`)?.focus();
       return;
     }
-    if (a === 'sheet') { sheet({peek: 'half', half: 'full', full: 'peek'}[$('.m3d-panel').dataset.stop] || 'half'); return; }
+    if (a === 'sheet') { sheet({peek: 'half', half: 'full', full: 'peek'}[$('.lm3-panel').dataset.stop] || 'half'); return; }
     if (a === 'close') { closeCard(); stage.focus(); return; }
     if (a === 'copy-xyz') { const p = sel !== null ? {x: PL.x[sel], y: PL.y[sel], z: PL.z[sel]} : point; if (p) copy(`${fmt(p.x)}, ${fmt(p.y)}, ${fmt(p.z)}`, t('Coordinates copied.')); return; }
     if (a === 'copy-link') { copy(linkNow(), t('Link copied.')); return; }
     if (a === 'prev' || a === 'next') { stepUnfound(a === 'next' ? 1 : -1); return; }
     if (a === 'show-floor' && sel !== null) { setLevel({inner: PL.inner[sel], floor: PL.floor[sel]}); fly({x: PL.x[sel], y: PL.y[sel], dist: Math.min(cam.dist, 450), tilt: is3d ? 55 : 0}); return; }
     if (a === 'teleport' && sel !== null) {
-      const g = sel, lvl = $('[data-tp-level]')?.value || TELEPORT_LEVEL[PL.tier[g]], msg = $('.m3d-tpmsg');
+      const g = sel, lvl = $('[data-tp-level]')?.value || TELEPORT_LEVEL[PL.tier[g]], msg = $('.lm3-tpmsg');
       b.disabled = true;
       try {
         const r = await opts.onTeleport({x: PL.x[g], y: PL.y[g], z: PL.z[g], level: lvl, id: PL.ids[g], title: placeText(PL, g).title});
@@ -910,7 +910,7 @@ export async function createMap3d(host, opts = {}) {
       return;
     }
     if (a === 'read-found' && opts.readFound) {
-      const note = $('.m3d-pnote');
+      const note = $('.lm3-pnote');
       b.disabled = true; note.textContent = t('Reading your save…');
       try {
         const ids = await opts.readFound(B.places);
@@ -944,7 +944,7 @@ export async function createMap3d(host, opts = {}) {
     }
     if (i.dataset.act === 'found' && sel !== null) { toggleFound(sel); return; }
     if (i.dataset.act === 'import' && i.files?.[0]) {
-      const s = importFound(await i.files[0].text(), PL), note = $('.m3d-pnote');
+      const s = importFound(await i.files[0].text(), PL), note = $('.lm3-pnote');
       i.value = '';
       if (!s) { note.textContent = t('That file isn’t map progress from Save Garage.'); return; }
       for (const id of s) found.add(id);
@@ -955,7 +955,7 @@ export async function createMap3d(host, opts = {}) {
   // hovering a category flashes its places
   let flashTimer = 0;
   el.addEventListener('pointerover', e => {
-    const row = e.target.closest?.('.m3d-cat');
+    const row = e.target.closest?.('.lm3-cat');
     if (!row || row.dataset.cat === flash || e.pointerType !== 'mouse') return;
     flash = row.dataset.cat; updateStates();
     clearTimeout(flashTimer); flashTimer = setTimeout(() => { flash = null; updateStates(); }, 900);
@@ -964,15 +964,15 @@ export async function createMap3d(host, opts = {}) {
   // ---------------------------------------------------------------------------------------------- layout and UI
   const narrow = () => el.getBoundingClientRect().width < 640;
   function sheet(stop) {
-    const p = $('.m3d-panel');
+    const p = $('.lm3-panel');
     p.dataset.stop = stop;
     el.dataset.sheet = stop;
   }
   // the sheet's handle can be dragged between its three stops
   {
-    const handle = $('.m3d-handle');
+    const handle = $('.lm3-handle');
     let y0 = null, s0 = null;
-    handle.addEventListener('pointerdown', e => { y0 = e.clientY; s0 = $('.m3d-panel').dataset.stop; handle.setPointerCapture?.(e.pointerId); });
+    handle.addEventListener('pointerdown', e => { y0 = e.clientY; s0 = $('.lm3-panel').dataset.stop; handle.setPointerCapture?.(e.pointerId); });
     handle.addEventListener('pointerup', e => {
       if (y0 === null) return;
       const dy = e.clientY - y0, order = ['peek', 'half', 'full'], i = order.indexOf(s0);
@@ -1014,7 +1014,7 @@ export async function createMap3d(host, opts = {}) {
     const lk = look.style === 'sat' ? 'sat' : look.night ? 'night' : 'map';
     for (const b of $$('[data-look]')) b.setAttribute('aria-pressed', String(b.dataset.look === lk));
     for (const b of $$('[data-dim], [data-dim2]')) b.setAttribute('aria-pressed', String((b.dataset.dim || b.dataset.dim2) === (is3d ? '3d' : '2d')));
-    for (const b of $$('.m3d-seg [data-found]')) b.setAttribute('aria-pressed', String(b.dataset.found === foundMode));
+    for (const b of $$('.lm3-seg [data-found]')) b.setAttribute('aria-pressed', String(b.dataset.found === foundMode));
     for (const b of $$('[data-level]')) b.setAttribute('aria-pressed', String(b.dataset.level === level));
     el.classList.toggle('is-2d', !is3d);
     el.classList.toggle('is-night', look.night);
@@ -1022,12 +1022,12 @@ export async function createMap3d(host, opts = {}) {
     el.classList.toggle('is-floor', typeof level === 'object');
   }
   function toggleHelp(force) {
-    const hp = $('.m3d-help'), open = force ?? hp.hidden;
+    const hp = $('.lm3-help'), open = force ?? hp.hidden;
     hp.hidden = !open;
     $('[data-act="help"]').setAttribute('aria-expanded', String(open));
     if (!open) return;
     const row = (k, v) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`;
-    hp.innerHTML = `<div class="m3d-hhead"><h3>${esc(t('How to use the map'))}</h3><button type="button" class="m3d-icon" data-act="help" aria-label="${esc(t('Close'))}">${SVG.x}</button></div>
+    hp.innerHTML = `<div class="lm3-hhead"><h3>${esc(t('How to use the map'))}</h3><button type="button" class="lm3-icon" data-act="help" aria-label="${esc(t('Close'))}">${SVG.x}</button></div>
       <table><tbody>
         ${row(t('Move'), t('Drag, or the arrow keys'))}
         ${row(t('Zoom'), t('Wheel, pinch, double-click, or plus and minus'))}
@@ -1038,9 +1038,9 @@ export async function createMap3d(host, opts = {}) {
         ${row(t('Search'), t('Slash, then a name, a category or x y'))}
         ${row(t('Found'), t('F on a picked place, and [ or ] for the previous or next one not found yet'))}
       </tbody></table>
-      <div class="m3d-prow"><span class="m3d-plabel">${esc(t('Place size'))}</span>${['s', 'm', 'l'].map(k => `<button type="button" class="m3d-chip" data-size="${k}" aria-pressed="${k === sizeKey}">${esc({s: t('Small'), m: t('Medium'), l: t('Large')}[k])}</button>`).join('')}</div>
-      <label class="m3d-prow"><input type="checkbox" data-names ${names ? 'checked' : ''}> <span>${esc(t('Place names'))}</span></label>
-      ${app ? `<p class="m3d-pnote">${esc(t('Click the map where you want to be to place the Teleport marker, or pick a place and use Teleport here. With the keyboard, move the map and press Enter to place it at the middle.'))}</p>` : ''}`;
+      <div class="lm3-prow"><span class="lm3-plabel">${esc(t('Place size'))}</span>${['s', 'm', 'l'].map(k => `<button type="button" class="lm3-chip" data-size="${k}" aria-pressed="${k === sizeKey}">${esc({s: t('Small'), m: t('Medium'), l: t('Large')}[k])}</button>`).join('')}</div>
+      <label class="lm3-prow"><input type="checkbox" data-names ${names ? 'checked' : ''}> <span>${esc(t('Place names'))}</span></label>
+      ${app ? `<p class="lm3-pnote">${esc(t('Click the map where you want to be to place the Teleport marker, or pick a place and use Teleport here. With the keyboard, move the map and press Enter to place it at the middle.'))}</p>` : ''}`;
   }
   el.addEventListener('click', e => {
     const s = e.target.closest('[data-size]');
@@ -1062,7 +1062,7 @@ export async function createMap3d(host, opts = {}) {
     for (const e of spotEls) e.remove();
     spotEls = spots.map(s => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'm3d-tspot' + (s.kind === 'save' ? ' k-save' : ''); b.tabIndex = -1; b.hidden = true;
+      b.type = 'button'; b.className = 'lm3-tspot' + (s.kind === 'save' ? ' k-save' : ''); b.tabIndex = -1; b.hidden = true;
       b.setAttribute('aria-label', s.label || '');
       b.addEventListener('click', e => { e.stopPropagation(); opts.onSpot?.(s.id); });
       marks.append(b);

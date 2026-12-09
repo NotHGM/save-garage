@@ -5156,3 +5156,11 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 /* MY MODS: a part from another car can be clicked */
 [data-ge3d-host] canvas { cursor: crosshair; }
 
+
+/* ==== m3d: the Teleport tab's Leonida 3D map (1.57.0; the map's own styles are ui/map3d/map3d.css) ==== */
+.tp3d { position: relative; height: clamp(32rem, 76vh, 56rem); margin-top: var(--sg-space-3); border-radius: 12px; overflow: hidden; background: #0b1022; }
+.tp3d > .tpm-wait { position: absolute; inset: 0; display: grid; place-content: center; grid-auto-flow: column; gap: .5rem; align-items: center; }
+.tp3d .lm3 { border-radius: 12px; }
+.tp3d-under { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 52rem) { .tp3d { height: clamp(28rem, 82vh, 48rem); } .tp3d-under { grid-template-columns: minmax(0, 1fr); } }
+/* ==== end m3d ==== */

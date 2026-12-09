@@ -65,7 +65,7 @@ export const GLYPHS = {
 
 export const INK = '#0e0d22';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-export function iconSvg(cat, size = 20, cls = 'm3d-ico') {
+export function iconSvg(cat, size = 20, cls = 'lm3-ico') {
   return `<svg class="${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.5" fill="${esc(cat.color)}"/>`
     + `<path d="${GLYPHS[cat.icon] || GLYPHS.pin}" transform="translate(5.6 5.6) scale(.533)" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
