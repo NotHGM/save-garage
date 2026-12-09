@@ -6339,7 +6339,7 @@
           <button class="btn small quiet" data-act="wd-clear-all" data-who="${who}" ${wdPickCount(s.file, who) ? '' : 'disabled'}>Clear all categories</button></div>
       ${wd3Fold('wd3-bulk-opts', on.length ? `Options for these buttons (${on.length} on)` : 'Options for these buttons', `
         <div class="wd-bulk-switches">${WD_BULK.map(([k, label]) => `<label class="toggle"><input type="checkbox" role="switch" data-wd-${k} ${W[k] ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${label}</label>`).join('')}</div>
-        <p class="note">Add everything picks every item in every category except hair, makeup and tattoos (the game’s shops manage those), plus every part for the guns the character has or gets. Unlock all clothing picks every garment for Lucia and for Jason, nothing else; Saved outfits has the outfits. Both leave out story items unless you include them. A mission can get stuck when you already own its outfit: after every garment was added in Chapter 4, the first Chapter 5 mission’s wardrobe step wouldn’t open.</p>`)}
+        <p class="note">Add everything picks every item in every category except hair, makeup and tattoos (the game’s shops manage those), plus every part for the guns the character has or gets. It leaves out the piercings the shop sells too: add the ones you want one at a time. Unlock all clothing picks every garment for Lucia and for Jason, nothing else; Saved outfits has the outfits. Both leave out story items unless you include them. A mission can get stuck when you already own its outfit: after every garment was added in Chapter 4, the first Chapter 5 mission’s wardrobe step wouldn’t open.</p>`)}
       ${on.map(([, , warn]) => `<div class="callout danger">${warn()}</div>`).join('')}</div>`);
   }
   function wdClothingStage(s, gunsHere) {
@@ -6442,7 +6442,7 @@
   // grillz, tattoos) that break the barber, salon and tattoo parlour, offer to take them all back out (engine items.remove,
   // staged as a removeItems edit). Only shows for a character that has some. Buying them back is done in the game.
   const WD_REMOVE_LABELS = [['hair', 'hairstyles'], ['makeup', 'make-up'], ['nail_polish', 'nail polish'],
-                            ['toenail_polish', 'toenail polish'], ['grillz', 'grillz'], ['tattoo', 'tattoos']];
+                            ['toenail_polish', 'toenail polish'], ['grillz', 'grillz'], ['tattoo', 'tattoos'], ['piercing', 'piercings']];
   // 1.52.0: "Why the salon may be stuck" (engine items.salon_report): the rows at each shop slot and what looks unusual,
   // under Show details, so a report can quote it. The lines are technical and stay in English (data-no-i18n).
   const SALON_SLOTS = {'68146fbf': 'hair style', 'c428c925': 'hair colour', 'd1845892': 'make-up', '908ce235': 'nail polish',
@@ -6480,6 +6480,7 @@
         <p class="note">${whoName(who)} has ${esc(kinds)} in this save. A save filled with every hairstyle, make-up or tattoo (for example by “Add everything” in an older version) can stop the game’s barber, salon and tattoo shops working. This takes them all back out so the shops work again; buy the ones you want again in the game. Tested on a PS5 by albi, shadowrx_, Spiker and WWRRRYYYYY: hair and tattoos could be changed in the shops again. ${riskTag('tested')}</p>
         ${rem.unlisted ? `<p class="note">This now also takes out hair, make-up and nail items Save Garage’s list doesn’t name, such as the game’s own story hair, which earlier versions left behind. ${riskTag('experimental')}</p>` : ''}
         ${rem.byKind?.tattoo ? `<p class="note">A tattoo now comes out together with the part of each look that wears it, so it doesn’t stay on once its row is gone. ${riskTag('experimental')}</p>` : ''}
+        ${rem.byKind?.piercing ? `<p class="note">Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game. ${riskTag('experimental')}</p>` : ''}
         ${rem.wornOnly ? `<p class="note">${esc(`${nf.format(rem.wornOnly)} of these tattoos are still worn with no row left: an earlier Remove took the row and left the part the game wears.`)}</p>` : ''}
         ${salonDetails(s, who)}</div>`;
   }
@@ -6706,6 +6707,7 @@
   // and a story style left in another state, put back as the game writes them. 1.52.0: also a piercing she doesn't own in
   // one of her outfits (where 'outfit'; worn: the outfit she has on), which put the 6 back on her at every reload while she
   // wore a story outfit (her report, 6 Dec 2026); the story outfits' own earrings and piercings she owns stay. Not PS5-tested.
+  const LR_ROWS = 'She also has piercings in her inventory, which an older “Add everything” may have put there, and this fix leaves them there. If piercings keep coming back after it, use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair: it takes them out together with the part of her looks and outfits that wears them.';
   const LR_WHY = {items_layout: 'Her wardrobe can’t be read, so what she wears isn’t known.', look_layout: 'One of her looks isn’t written the way the game writes it.',
     hair_layout: 'Her looks can’t be read.'};
   function shRepairBlock(s, R) {
@@ -6714,13 +6716,17 @@
     const head = `<h4 class="sh-fix-h">Fix Lucia’s look after a story hairstyle ${riskTag('tested')}</h4>`;    // presidentsdaughter, 6 Dec 2026
     if (X.problem) return `<div class="sh-fix">${head}<p class="note">${esc(`Not offered for this save. ${LR_WHY[X.problem] || ''}`.trim())}</p>${X.detail ? `<p class="note" data-no-i18n>${esc(X.problem + ': ' + X.detail)}</p>` : ''}</div>`;
     const list = X.lucia || [];
-    if (!list.length) return `<div class="sh-fix">${head}<p class="note">Nothing to fix: no piercing she isn’t wearing is left in her looks or outfits.</p></div>`;
+    // 1.57.0 (vitherenegade): piercing rows this fix leaves (engine items.removable_status byKind.piercing), which the
+    // Remove button takes out with their looks' parts
+    const rows1 = S.items[s.file]?.removable?.lucia?.byKind?.piercing || 0;
+    if (!list.length) return `<div class="sh-fix">${head}<p class="note">Nothing to fix: no piercing she isn’t wearing is left in her looks or outfits.</p>${rows1 ? `<p class="note">${esc(LR_ROWS)}</p>` : ''}</div>`;
     const out = x => x.where !== 'outfit' ? 'taken out' : x.worn ? 'taken out of the outfit she has on' : 'taken out of an outfit';
     const rows = list.map(x => `<li>${x.action === 'base' ? `<span>${esc(shName(x.kit, R))}</span>: <span>back to how it’s normally worn</span>` : `${gnName(x.kit, null, 'Piercing')}: <span>${out(x)}</span>`} <span class="note" data-no-i18n>${esc(`record ${x.record}, kit ${x.kit}`)}</span></li>`).join('');
     const inOutfit = list.some(x => x.where === 'outfit');
     return `<div class="sh-fix">${head}
         <p class="note">Takes out the piercings left in her looks and outfits that she isn’t wearing and that the game’s wardrobe can’t always take off (a hair change, or an outfit she wears, can bring one back), and puts a story hairstyle left in another state back to how it’s normally worn. The story outfits’ own earrings and the piercings she owns stay. Nothing else changes. Tested on a PS5 by presidentsdaughter: on a manual save, the piercings were gone in the game.</p>
         ${inOutfit ? '<p class="note">Some of them are in her outfits, which put them back on her each time the game loads a save with that outfit on. Taking them out of an outfit isn’t tested on a PS5 yet.</p>' : ''}
+        ${rows1 ? `<p class="note">${esc(LR_ROWS)}</p>` : ''}
         <ul class="sh-fix-list">${rows}</ul>
         <label class="toggle"><input type="checkbox" role="switch" data-sh-repair ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${esc(list.length === 1 ? 'Fix 1 piece when I save' : `Fix ${nf.format(list.length)} pieces when I save`)}</label></div>`;
   }
@@ -7524,7 +7530,11 @@
   // The luxury watches (tag 'watch', issue #116) stay out too unless "Include luxury watches" is on: gang hideouts hand them
   // out, and a player who already owned every watch found a hideout's watch still not picked up in the save
   // 1.55.0: the 122 camos for any gun (tag anycamo) stay out too: for each gun that would be thousands of rows
-  const wdBulkOK = e => (S.wd.story || !e.tg.includes('story')) && (S.wd.watch || !e.tg.includes('watch')) && !e.tg.includes('anycamo');
+  // 1.57.0 (vitherenegade): and the face piercings the shop sells (catalogue piercings in the main list, l 1): Add everything
+  // put all 28 of Lucia's in, a form the game writes only for the ones bought, and stray ones came back on her
+  // (engine lookrepair.py SHOP PIERCINGS); the Piercings category's own Add all still adds them
+  const wdBulkOK = e => (S.wd.story || !e.tg.includes('story')) && (S.wd.watch || !e.tg.includes('watch')) && !e.tg.includes('anycamo')
+    && !(e.k === 'piercing' && e.l === 1);
   function wdAddAll(file, who, cat, gun) {
     if (cat === 'hair' && !S.wd.hairMulti) return;      // one hairstyle per character per edit (wdSalonWarn's switch)
     // 1.56.0 (GitHub #199): Add all for one gun leaves the any-gun camos out too; with them it wrote 120 or more camos under

@@ -6909,5 +6909,16 @@
 "This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.": "此车的零件无法在这里写入。请在车库标签顶部打开实验性功能，或选择停在车库车位里的车。",
 "Hide this car and show only the parts from other cars. Click one to hide or remove it.": "隐藏此车，只显示来自其他车辆的零件。点击一个零件可将其隐藏或移除。",
 "A click puts a look on, another click takes it off. They add up. Parts from other cars are written even with Experimental off, the same as in Merge Cars.": "点击一次装上外观，再点一次取下。可以叠加。来自其他车辆的零件即使关闭实验性功能也会写入，与 Merge Cars 相同。",
-"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "游戏中的每辆载具，都可以在 3D 中试装。对它们的选择只会显示，绝不会写入。"
+"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "游戏中的每辆载具，都可以在 3D 中试装。对它们的选择只会显示，绝不会写入。",
+"It leaves out the piercings the shop sells too: add the ones you want one at a time.": "商店出售的穿孔饰品也不会添加：想要的请逐个添加。",
+"Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone.": "现在穿孔饰品也会与每个造型和服装中穿戴它的部分一起移除，行删除后不会再留在身上。",
+"Buy the ones you want again in the game.": "想要的请在游戏中重新购买。",
+"She also has piercings in her inventory, which an older “Add everything” may have put there, and this fix leaves them there.": "她的物品栏里也有穿孔饰品，可能是旧版本的“全部添加”放进去的，这个修复会把它们留在那里。",
+"If piercings keep coming back after it, use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair: it takes them out together with the part of her looks and outfits that wears them.": "如果之后穿孔饰品仍然反复出现，请使用工具与发型中的“移除 Lucia 的发型、妆容和纹身”：它会把它们连同造型和服装中穿戴它们的部分一起移除。",
+"Piercings taken off (Lucia)": "已移除穿孔饰品（露西娅）",
+"Piercings taken off (Jason)": "已移除穿孔饰品（Jason）",
+"Piercings left as they are (Lucia)": "穿孔饰品保持原样（露西娅）",
+"Piercings left as they are (Jason)": "穿孔饰品保持原样（Jason）",
+"Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game.": "现在穿孔饰品也会与每个造型和服装中穿戴它的部分一起移除，行删除后不会再留在身上。想要的请在游戏中重新购买。",
+"She also has piercings in her inventory, which an older “Add everything” may have put there, and this fix leaves them there. If piercings keep coming back after it, use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair: it takes them out together with the part of her looks and outfits that wears them.": "她的物品栏里也有穿孔饰品，可能是旧版本的“全部添加”放进去的，这个修复会把它们留在那里。如果之后穿孔饰品仍然反复出现，请使用工具与发型中的“移除 Lucia 的发型、妆容和纹身”：它会把它们连同造型和服装中穿戴它们的部分一起移除。"
 }

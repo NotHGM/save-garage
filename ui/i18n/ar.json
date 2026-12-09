@@ -6906,5 +6906,16 @@
 "This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.": "لا يمكن كتابة قطع هذه السيارة هنا. شغّل الوضع التجريبي أعلى تبويب المرآب، أو اختر سيارة مركونة في موقف مرآب.",
 "Hide this car and show only the parts from other cars. Click one to hide or remove it.": "أخفِ هذه السيارة واعرض القطع القادمة من سيارات أخرى فقط. انقر قطعة لإخفائها أو إزالتها.",
 "A click puts a look on, another click takes it off. They add up. Parts from other cars are written even with Experimental off, the same as in Merge Cars.": "نقرة تضع مظهرًا، ونقرة أخرى تزيله. وتتراكم المظاهر. تُكتب القطع القادمة من سيارات أخرى حتى مع إيقاف الوضع التجريبي، كما في Merge Cars.",
-"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "كل مركبة في اللعبة لتجربتها بالأبعاد الثلاثية. الاختيارات عليها للعرض فقط ولا تُكتب أبدًا."
+"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "كل مركبة في اللعبة لتجربتها بالأبعاد الثلاثية. الاختيارات عليها للعرض فقط ولا تُكتب أبدًا.",
+"It leaves out the piercings the shop sells too: add the ones you want one at a time.": "ويستثني أيضًا الثقوب التي يبيعها المتجر: أضف ما تريده منها واحدًا تلو الآخر.",
+"Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone.": "تُزال الثقوب الآن أيضًا، كلٌّ منها مع الجزء الذي يرتديها في كل مظهر وزي، حتى لا يبقى أيٌّ منها بعد إزالة صفه.",
+"Buy the ones you want again in the game.": "اشترِ ما تريده منها مجددًا في اللعبة.",
+"She also has piercings in her inventory, which an older “Add everything” may have put there, and this fix leaves them there.": "لديها أيضًا ثقوب في مخزونها، ربما وضعتها هناك «إضافة الكل» في إصدار أقدم، وهذا الإصلاح يتركها هناك.",
+"If piercings keep coming back after it, use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair: it takes them out together with the part of her looks and outfits that wears them.": "إذا ظلت الثقوب تعود بعده، فاستخدم «إزالة شعر Lucia ومكياجها ووشومها» ضمن الأدوات والشعر: فهو يزيلها مع الجزء الذي يرتديها في مظاهرها وأزيائها.",
+"Piercings taken off (Lucia)": "ثقوب أُزيلت (لوسيا)",
+"Piercings taken off (Jason)": "ثقوب أُزيلت (Jason)",
+"Piercings left as they are (Lucia)": "ثقوب تُركت كما هي (لوسيا)",
+"Piercings left as they are (Jason)": "ثقوب تُركت كما هي (Jason)",
+"Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game.": "تُزال الثقوب الآن أيضًا، كلٌّ منها مع الجزء الذي يرتديها في كل مظهر وزي، حتى لا يبقى أيٌّ منها بعد إزالة صفه. اشترِ ما تريده منها مجددًا في اللعبة.",
+"She also has piercings in her inventory, which an older “Add everything” may have put there, and this fix leaves them there. If piercings keep coming back after it, use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair: it takes them out together with the part of her looks and outfits that wears them.": "لديها أيضًا ثقوب في مخزونها، ربما وضعتها هناك «إضافة الكل» في إصدار أقدم، وهذا الإصلاح يتركها هناك. إذا ظلت الثقوب تعود بعده، فاستخدم «إزالة شعر Lucia ومكياجها ووشومها» ضمن الأدوات والشعر: فهو يزيلها مع الجزء الذي يرتديها في مظاهرها وأزيائها."
 }

@@ -6906,5 +6906,16 @@
 "This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.": "이 차의 부품은 여기서 기록할 수 없습니다. 차고 탭 위쪽에서 실험적 기능을 켜거나, 차고 자리에 주차된 차를 고르세요.",
 "Hide this car and show only the parts from other cars. Click one to hide or remove it.": "이 차를 숨기고 다른 차의 부품만 보여 줍니다. 부품을 클릭하면 숨기거나 뺄 수 있습니다.",
 "A click puts a look on, another click takes it off. They add up. Parts from other cars are written even with Experimental off, the same as in Merge Cars.": "한 번 클릭하면 룩이 적용되고 다시 클릭하면 빠집니다. 여러 개를 겹칠 수 있습니다. 다른 차의 부품은 Merge Cars와 마찬가지로 실험적 기능이 꺼져 있어도 기록됩니다.",
-"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "게임의 모든 차량을 3D로 시험해 볼 수 있습니다. 여기서 고른 것은 보여 주기만 하고 기록하지 않습니다."
+"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "게임의 모든 차량을 3D로 시험해 볼 수 있습니다. 여기서 고른 것은 보여 주기만 하고 기록하지 않습니다.",
+"It leaves out the piercings the shop sells too: add the ones you want one at a time.": "상점에서 파는 피어싱도 제외됩니다. 원하는 것은 하나씩 추가하세요.",
+"Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone.": "이제 피어싱도 각 룩과 의상에서 착용하는 부분과 함께 제거되므로, 행이 없어진 뒤에 남지 않습니다.",
+"Buy the ones you want again in the game.": "원하는 것은 게임에서 다시 구입하세요.",
+"She also has piercings in her inventory, which an older “Add everything” may have put there, and this fix leaves them there.": "인벤토리에도 피어싱이 있습니다. 이전 버전의 \"모두 추가\"가 넣었을 수 있으며, 이 수정은 그것들을 그대로 둡니다.",
+"If piercings keep coming back after it, use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair: it takes them out together with the part of her looks and outfits that wears them.": "이후에도 피어싱이 계속 돌아오면 도구와 헤어의 “Lucia의 머리, 메이크업, 타투 제거”를 사용하세요. 룩과 의상에서 착용하는 부분과 함께 제거합니다.",
+"Piercings taken off (Lucia)": "피어싱 제거됨 (루시아)",
+"Piercings taken off (Jason)": "피어싱 제거됨 (Jason)",
+"Piercings left as they are (Lucia)": "피어싱 그대로 둠 (루시아)",
+"Piercings left as they are (Jason)": "피어싱 그대로 둠 (Jason)",
+"Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game.": "이제 피어싱도 각 룩과 의상에서 착용하는 부분과 함께 제거되므로, 행이 없어진 뒤에 남지 않습니다. 원하는 것은 게임에서 다시 구입하세요.",
+"She also has piercings in her inventory, which an older “Add everything” may have put there, and this fix leaves them there. If piercings keep coming back after it, use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair: it takes them out together with the part of her looks and outfits that wears them.": "인벤토리에도 피어싱이 있습니다. 이전 버전의 \"모두 추가\"가 넣었을 수 있으며, 이 수정은 그것들을 그대로 둡니다. 이후에도 피어싱이 계속 돌아오면 도구와 헤어의 “Lucia의 머리, 메이크업, 타투 제거”를 사용하세요. 룩과 의상에서 착용하는 부분과 함께 제거합니다."
 }

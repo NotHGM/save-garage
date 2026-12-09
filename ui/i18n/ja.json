@@ -6906,5 +6906,16 @@
 "This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.": "この車のパーツはここでは書き込めません。ガレージタブの上部で実験的機能をオンにするか、ガレージの区画に停めた車を選んでください。",
 "Hide this car and show only the parts from other cars. Click one to hide or remove it.": "この車を隠して、ほかの車のパーツだけを表示します。パーツをクリックすると隠したり外したりできます。",
 "A click puts a look on, another click takes it off. They add up. Parts from other cars are written even with Experimental off, the same as in Merge Cars.": "クリックで見た目を付け、もう一度クリックで外します。重ねて使えます。ほかの車のパーツは、Merge Cars と同じく実験的機能がオフでも書き込まれます。",
-"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "ゲームのすべての乗り物を3Dで試せます。これらへの選択は表示のみで、書き込まれません。"
+"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "ゲームのすべての乗り物を3Dで試せます。これらへの選択は表示のみで、書き込まれません。",
+"It leaves out the piercings the shop sells too: add the ones you want one at a time.": "ショップで売っているピアスも対象外です。欲しいものは1つずつ追加してください。",
+"Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone.": "ピアスも、各ルックと各衣装で身につけている部分と一緒に外れるようになり、行がなくなった後に残らなくなりました。",
+"Buy the ones you want again in the game.": "欲しいものはゲーム内で買い直してください。",
+"She also has piercings in her inventory, which an older “Add everything” may have put there, and this fix leaves them there.": "インベントリにもピアスがあります。以前のバージョンの「すべて追加」で入った可能性があり、この修正ではそのまま残ります。",
+"If piercings keep coming back after it, use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair: it takes them out together with the part of her looks and outfits that wears them.": "この後もピアスが戻ってくる場合は、ツールと髪型の「Luciaの髪、メイク、タトゥーを削除」を使ってください。ルックと衣装で身につけている部分と一緒に取り除きます。",
+"Piercings taken off (Lucia)": "ピアスを外した（ルシア）",
+"Piercings taken off (Jason)": "ピアスを外した（Jason）",
+"Piercings left as they are (Lucia)": "ピアスはそのまま（ルシア）",
+"Piercings left as they are (Jason)": "ピアスはそのまま（Jason）",
+"Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game.": "ピアスも、各ルックと各衣装で身につけている部分と一緒に外れるようになり、行がなくなった後に残らなくなりました。欲しいものはゲーム内で買い直してください。",
+"She also has piercings in her inventory, which an older “Add everything” may have put there, and this fix leaves them there. If piercings keep coming back after it, use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair: it takes them out together with the part of her looks and outfits that wears them.": "インベントリにもピアスがあります。以前のバージョンの「すべて追加」で入った可能性があり、この修正ではそのまま残ります。この後もピアスが戻ってくる場合は、ツールと髪型の「Luciaの髪、メイク、タトゥーを削除」を使ってください。ルックと衣装で身につけている部分と一緒に取り除きます。"
 }
