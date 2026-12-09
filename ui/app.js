@@ -500,6 +500,9 @@
     platform_bad_slot: 'Choose the slot of a story save.',
     xbox_keys_missing: 'This needs the key file. Set it up first.',
     xbox_keys_unknown: 'That file doesn’t hold the values Save Garage checks for, so it wasn’t kept. Choose gta6_save_tool.py from alfizari’s GTA-6-Save-decrypt.',
+    // Windows' curl couldn't reach the certificate's revocation server (curl exit 35, CRYPT_E_NO_REVOCATION_CHECK or
+    // CRYPT_E_REVOCATION_OFFLINE; engine/garlic.py revocation_failure): the sign-in, GarlicSaves, the key file or an update
+    tls_revocation_check: 'Windows couldn’t check the server’s security certificate, because something blocked the revocation check. A firewall, antivirus, VPN or proxy, or a school or work network usually causes this. Turn those off or try another network, then try again.',
     xbox_keys_download: 'Save Garage couldn’t download the key file from GitHub. Try again in a moment, or choose “Load the file myself” to set it from a copy you downloaded. Show details has the exact error.',
     xbox_verify_failed: 'The file Save Garage wrote didn’t give your save back when it was read again, so it wasn’t kept. Try again.',
     // the PS5 asked for IPv6 data, psutil couldn't be loaded and Windows' own adapter list couldn't be read (PR #18)
@@ -524,11 +527,12 @@
     bad_checksum: 'the download doesn’t match its signed checksum', too_large: 'the download is larger than allowed',
     bad_archive: 'the download holds unsafe files', bad_package: 'the download isn’t a Save Garage build for this computer',
     disk: 'the update couldn’t be saved on this computer', install_failed: 'the new version couldn’t be put in place',
-    start_failed: 'the new version didn’t start', internal: 'something went wrong'};
+    start_failed: 'the new version didn’t start', internal: 'something went wrong',
+    tls_revocation_check: 'Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)'};
   const RELEASES = 'https://github.com/NotHGM/save-garage/releases';
   // why a GarlicSaves sign-in stopped (state.garlic.signin.error; {0} is the HTTP status of GarlicSaves' answer)
   const SIGNIN_ERR = {
-    unreachable: ERR.garlic_unreachable, rate_limited: RATE_LIMITED,
+    unreachable: ERR.garlic_unreachable, rate_limited: RATE_LIMITED, tls_revocation_check: ERR.tls_revocation_check,
     expired: 'The code expired before the sign-in was approved. Start again for a new code.',
     refused: 'GarlicSaves refused the sign-in. If you didn’t mean to turn it down, start again.',
     unavailable: 'GarlicSaves couldn’t handle the sign-in just now (HTTP {0}). Try again in a few minutes.',
@@ -603,6 +607,12 @@
     // GarlicSaves and the sign-in
     garlic_unreachable: {title: 'Can’t reach GarlicSaves', why: 'Save Garage needs the internet to reach GarlicSaves, the service that unlocks your saves. It got no answer.',
       steps: ['Check that this computer is online: open any website.', 'Turn off a VPN or proxy if you use one.', 'Try again.'], fix: {retry: true}},
+    // Windows' revocation check was blocked (engine/garlic.py revoke_args, revocation_failure): curl 7.70+ carries on
+    // with --ssl-revoke-best-effort, so this is an older Windows curl on a network that blocks the revocation server
+    tls_revocation_check: {title: 'Windows couldn’t check the security certificate',
+      why: 'Windows checks that a server’s security certificate hasn’t been revoked. The server that answers that check couldn’t be reached, so Windows stopped the connection. A firewall, antivirus, VPN or proxy, or a school or work network usually blocks it. Your saves are fine.',
+      steps: ['Turn off a VPN or proxy if you use one.', 'Turn off HTTPS scanning in your antivirus, if it has it.', 'Or try another network, such as your phone’s hotspot.',
+        'Update Windows. Newer versions let Save Garage carry on when only this check is blocked.', 'Try again.'], fix: {retry: true}},
     garlic_unavailable: {title: 'GarlicSaves is down right now', why: 'GarlicSaves’ servers are down or too busy. Nothing is wrong with your PS5 or Save Garage.', steps: PB_WAIT_TRY, fix: {retry: true}},
     key_timeout: {title: 'GarlicSaves is too busy right now', why: 'GarlicSaves didn’t answer in time, because it is busy. Nothing is wrong with your PS5 or Save Garage.', steps: ['Wait a minute.', 'Try again.'], fix: {retry: true}},
     key_service_busy: {tone: 'warn', title: 'GarlicSaves is busy right now', why: 'GarlicSaves is busy right now, so Save Garage didn’t start the transfer. Your edits are safe in Save Garage.',
@@ -767,6 +777,7 @@
     internal: {title: 'Something went wrong', why: 'Save Garage hit a problem it has no name for yet.', steps: PB_UNKNOWN_STEPS}};
   // codes that say the same as another
   Object.assign(PB, {garlic_rate_limited: PB.key_rate_limited, garlic_key_disabled: PB.key_disabled, decrypt_bad_backup: PB.decrypt_bad, signin_unreachable: PB.garlic_unreachable,
+    signin_tls_revocation_check: PB.tls_revocation_check,
     signin_rate_limited: PB.key_rate_limited, enc_decrypt_bad: PB.enc_decrypt_failed, enc_decrypt_bad_backup: PB.enc_decrypt_failed,
     xbox_broker_timeout: PB.xbox_signed_out, xbox_broker_failed: PB.xbox_signed_out, xbox_signin_expired: PB.xbox_signed_out, xbox_broker_closed: PB.xbox_account_changed});
   // families: a code with no entry of its own gets its family's card, with the code's own ERR text as Why

@@ -1153,6 +1153,15 @@ there (a key request waiting 5 s or more, or a download between tries); `status`
 code, and a save job's checks (`garlic.Cancelled`). A save job's own wait shows in `job.crypto` as before, with status
 `limited` while a rate limit is waited out.
 
+`tls_revocation_check` (1.57.0): on Windows, curl (System32, Schannel) checks the certificate's revocation and fails the
+connection when the revocation server (CRL or OCSP) can't be reached: curl exit 35 with `CRYPT_E_NO_REVOCATION_CHECK`
+(0x80092012) or `CRYPT_E_REVOCATION_OFFLINE` (0x80092013), usually a firewall, antivirus, proxy or school or work network
+blocking that server. Every curl Save Garage runs on Windows gets `--ssl-revoke-best-effort` when it knows it (curl 7.70
+or later, read once from `curl --version`): the certificate is still checked and a revoked one still refused, only an
+unreachable revocation server no longer ends the connection. An older curl that fails that way gives this code instead
+of `garlic_unreachable` (a job, the sign-in) or `xbox_keys_download` (the key file), and an update download ends with
+it. Never `--ssl-no-revoke` or `-k`. macOS and Linux curl are unchanged.
+
 `backup_clock` (1.55.0): one of Save Garage's relays, the backup key service or the backup service for the save crypto,
 refused a request of the job with an HTTP 401, which means the request's time was more than 90 s from the relay's clock:
 this computer's date and time are wrong. Once that happened, the job ends with `backup_clock` whatever failed after it
@@ -2151,7 +2160,7 @@ save), `xbox_bad_header`, `xbox_bad_checksum`, `xbox_truncated`, `xbox_bad_tag` 
 damaged, or not written by the game), `xbox_bad_padding`, `xbox_bad_lz4`, `xbox_size_mismatch`, `xbox_not_jsav`,
 `xbox_bad_jsav`, `xbox_too_big`, `xbox_container_mismatch` (a slot's `chives.dat` doesn't hold the save decrypted next to
 it), `xbox_no_container` (GarlicSaves sent no `chives.dat` with the slot), `xbox_no_import`, `xbox_keys_missing`,
-`xbox_keys_unknown`, `xbox_keys_download`, `xbox_verify_failed`, and `no_slot`, `busy` and `bad_request` as elsewhere.
+`xbox_keys_unknown`, `xbox_keys_download`, `tls_revocation_check` (see above), `xbox_verify_failed`, and `no_slot`, `busy` and `bad_request` as elsewhere.
 
 ### With the local files of pull request #34
 
@@ -2440,8 +2449,9 @@ built-in key. `state.garlic` says where things are:
   request), `unavailable` (a 5xx to the first request, or to three checks in a row), `expired` (the code ran out,
   after `expires_in` or 10 minutes, or GarlicSaves said so), `refused` (GarlicSaves turned the sign-in down),
   `bad_link` (a sign-in link that isn't an http or https address), `bad_answer` (an answer Save Garage doesn't
-  understand), `not_saved` (`config.json` couldn't be written) or `internal`.
-  `detail` (1.56.0, GitHub #190), with `unreachable` only: what curl did, for **Show details** and the terminal. Lines
+  understand), `not_saved` (`config.json` couldn't be written), `tls_revocation_check` (1.57.0: Windows' curl couldn't
+  check the certificate's revocation, see below) or `internal`.
+  `detail` (1.56.0, GitHub #190), with `unreachable` and `tls_revocation_check` only: what curl did, for **Show details** and the terminal. Lines
   of plain English: curl's exit code, its own words, which curl and its `--version` line, and whether a proxy was used
   and where it was set (`config.json`, or the variable's name). IP addresses, host names other than GarlicSaves', user
   names in addresses, the device code and the proxy's address are taken out.

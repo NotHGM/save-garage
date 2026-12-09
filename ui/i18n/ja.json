@@ -7029,5 +7029,12 @@
 "Keep this page open. Save Garage keeps your place and carries on by itself.": "このページを開いたままにしてください。Save Garageが順番を確保し、自動で続けます。",
 "GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.": "GarlicSavesは現在過負荷になっています。PS5やネットワークの問題ではありません。このページを開いたままにしてください。Save Garageが順番を確保し、自動で続けます。",
 "On the PS5, select Save Garage Pairing again. Save Garage keeps listening.": "PS5でもう一度「Save Garage Pairing」を選んでください。Save Garageは待ち受けを続けます。",
-"When GarlicSaves is overloaded, Save Garage keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.": "GarlicSavesが過負荷のとき、Save Garageは数秒で止まらずに、キューでの順番を確保して自動で続けます。待っている間はページを開いたままにしてください。キャンセルでいつでも止められます。"
+"When GarlicSaves is overloaded, Save Garage keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.": "GarlicSavesが過負荷のとき、Save Garageは数秒で止まらずに、キューでの順番を確保して自動で続けます。待っている間はページを開いたままにしてください。キャンセルでいつでも止められます。",
+"Windows couldn’t check the server’s security certificate, because something blocked the revocation check. A firewall, antivirus, VPN or proxy, or a school or work network usually causes this. Turn those off or try another network, then try again.": "失効確認が何かにブロックされたため、Windowsはサーバーのセキュリティ証明書を確認できませんでした。多くの場合、ファイアウォール、ウイルス対策ソフト、VPNやプロキシ、または学校や職場のネットワークが原因です。それらをオフにするか別のネットワークを試してから、もう一度お試しください。",
+"Windows couldn’t check the security certificate": "Windowsがセキュリティ証明書を確認できませんでした",
+"Windows checks that a server’s security certificate hasn’t been revoked. The server that answers that check couldn’t be reached, so Windows stopped the connection. A firewall, antivirus, VPN or proxy, or a school or work network usually blocks it. Your saves are fine.": "Windowsは、サーバーのセキュリティ証明書が失効していないかを確認します。その確認に答えるサーバーに接続できなかったため、Windowsは接続を止めました。多くの場合、ファイアウォール、ウイルス対策ソフト、VPNやプロキシ、または学校や職場のネットワークがこの確認をブロックしています。セーブデータは無事です。",
+"Turn off HTTPS scanning in your antivirus, if it has it.": "ウイルス対策ソフトにHTTPSスキャンがあれば、オフにしてください。",
+"Or try another network, such as your phone’s hotspot.": "または、スマホのテザリング（ホットスポット）など別のネットワークを試してください。",
+"Update Windows. Newer versions let Save Garage carry on when only this check is blocked.": "Windowsを更新してください。新しいバージョンでは、この確認だけがブロックされている場合、Save Garageはそのまま続行できます。",
+"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "Windowsがダウンロードのセキュリティ証明書を確認できませんでした（ファイアウォール、ウイルス対策ソフト、またはネットワークが確認をブロックしました）"
 }

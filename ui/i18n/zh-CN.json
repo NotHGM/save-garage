@@ -7032,5 +7032,12 @@
 "Keep this page open. Save Garage keeps your place and carries on by itself.": "请保持此页面打开。Save Garage 会保留你的位置并自动继续。",
 "GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.": "GarlicSaves 目前负载过重。这不是你的 PS5 或网络的问题。请保持此页面打开。Save Garage 会保留你的位置并自动继续。",
 "On the PS5, select Save Garage Pairing again. Save Garage keeps listening.": "请在 PS5 上再次选择 Save Garage Pairing。Save Garage 会继续等待连接。",
-"When GarlicSaves is overloaded, Save Garage keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.": "当 GarlicSaves 负载过重时，Save Garage 会保留你在队列中的位置并自动继续，而不是几秒后就停止。等待期间请保持页面打开。随时可以点“取消”停止。"
+"When GarlicSaves is overloaded, Save Garage keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.": "当 GarlicSaves 负载过重时，Save Garage 会保留你在队列中的位置并自动继续，而不是几秒后就停止。等待期间请保持页面打开。随时可以点“取消”停止。",
+"Windows couldn’t check the server’s security certificate, because something blocked the revocation check. A firewall, antivirus, VPN or proxy, or a school or work network usually causes this. Turn those off or try another network, then try again.": "由于吊销检查被拦截，Windows 无法验证服务器的安全证书。这通常是防火墙、杀毒软件、VPN 或代理，或者学校、公司网络造成的。请关闭它们或换一个网络，然后重试。",
+"Windows couldn’t check the security certificate": "Windows 无法验证安全证书",
+"Windows checks that a server’s security certificate hasn’t been revoked. The server that answers that check couldn’t be reached, so Windows stopped the connection. A firewall, antivirus, VPN or proxy, or a school or work network usually blocks it. Your saves are fine.": "Windows 会检查服务器的安全证书是否已被吊销。负责回答这项检查的服务器无法连接，所以 Windows 中断了连接。这通常是防火墙、杀毒软件、VPN 或代理，或者学校、公司网络拦截了它。你的存档没有问题。",
+"Turn off HTTPS scanning in your antivirus, if it has it.": "如果你的杀毒软件有 HTTPS 扫描功能，请关闭它。",
+"Or try another network, such as your phone’s hotspot.": "或者换一个网络试试，比如手机热点。",
+"Update Windows. Newer versions let Save Garage carry on when only this check is blocked.": "请更新 Windows。在较新的版本中，如果只是这项检查被拦截，Save Garage 可以继续运行。",
+"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "Windows 无法验证下载内容的安全证书（防火墙、杀毒软件或网络拦截了这项检查）"
 }

@@ -587,6 +587,13 @@ def backend_reachable():
     return G.reachable() or (_CRYPTO_FALLBACK is not None and _CRYPTO_FALLBACK.reachable())
 
 
+def unreachable_code():
+    """Why GarlicSaves couldn't be reached, for a Fail: tls_revocation_check when the latest probe (G.reachable) failed
+    on Windows' revocation check (garlic.revocation_failure: a firewall, antivirus or network blocks the revocation
+    server), else garlic_unreachable."""
+    return 'tls_revocation_check' if getattr(G, 'tls_revocation', False) else 'garlic_unreachable'
+
+
 def write_private(path, text):
     """Write a file so a reader never sees half of it and it survives a power cut once this returns, readable and
     writable by its owner only (mode 600; on Windows the per-user data folder keeps it to the user)."""
@@ -1099,7 +1106,7 @@ def start_job(kind, fn):
         except (garlic.Unavailable, garlic.JobTimedOut) as e:
             failed('garlic_unavailable', e)
         except garlic.NetworkError as e:        # no answer at all, after the tries garlic.py makes: the connection or GarlicSaves
-            failed('garlic_unreachable', e)
+            failed('tls_revocation_check' if garlic.revocation_error(e) else 'garlic_unreachable', e)
         except garlic.JobFailed as e:           # the worker's own message, when it is a known one (job_failed_code)
             code = job_failed_code(e)
             if code is None:
@@ -2905,7 +2912,7 @@ def decrypt_error(e, t0=None):
     elif isinstance(e, (garlic.Unavailable, garlic.JobTimedOut)):
         code, detail = 'garlic_unavailable', str(e)
     elif isinstance(e, garlic.NetworkError):
-        code, detail = 'garlic_unreachable', str(e)
+        code, detail = 'tls_revocation_check' if garlic.revocation_error(e) else 'garlic_unreachable', str(e)
     elif isinstance(e, garlic.JobFailed):
         code, detail = job_failed_code(e) or 'internal', str(e)
     else:
@@ -3032,7 +3039,7 @@ def _decrypt_item(item):
 def job_retry_decrypt():
     """Retry GarlicSaves decryption on the latest already-downloaded session without reconnecting to the PS5."""
     if not backend_reachable():
-        raise Fail('garlic_unreachable')
+        raise Fail(unreachable_code())
     p = _pending_decrypt()
     if not p:
         raise Fail('no_pending_download')
@@ -3327,7 +3334,7 @@ def job_download(reuse=False):
     if not STATE['paired']:
         raise Fail('not_paired')
     if not backend_reachable():
-        raise Fail('garlic_unreachable')
+        raise Fail(unreachable_code())
     timestamp = time.time()
     while True:
         sess = (console_dir() / 'sessions') / time.strftime('%Y%m%d-%H%M%S', time.localtime(timestamp))
@@ -5596,7 +5603,9 @@ def xbox_fetch_keys():
             if e.code == 'network' and attempt < XBOX_KEYS_TRIES - 1:
                 time.sleep(XBOX_KEYS_BACKOFF * (attempt + 1))
                 continue
-            raise Fail('xbox_keys_download', e.detail or e.code)
+            # Windows couldn't check GitHub's certificate's revocation (garlic.revocation_failure): not tried again,
+            # since a blocked revocation server stays blocked; the page says what to do
+            raise Fail('tls_revocation_check' if e.code == 'tls_revocation_check' else 'xbox_keys_download', e.detail or e.code)
     if hashlib.sha256(data).hexdigest() != xboxsave.KEYS_SOURCE_SHA256:
         raise Fail('xbox_keys_unknown', 'the downloaded file is not the one expected')
     xbox_install_keys(data)

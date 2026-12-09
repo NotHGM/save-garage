@@ -7029,5 +7029,12 @@
 "Keep this page open. Save Garage keeps your place and carries on by itself.": "이 페이지를 열어 두세요. Save Garage가 순서를 지키며 알아서 계속 진행해요.",
 "GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.": "지금 GarlicSaves에 요청이 몰려 있어요. PS5나 네트워크 문제가 아니에요. 이 페이지를 열어 두세요. Save Garage가 순서를 지키며 알아서 계속 진행해요.",
 "On the PS5, select Save Garage Pairing again. Save Garage keeps listening.": "PS5에서 Save Garage Pairing을 다시 선택하세요. Save Garage는 계속 기다리고 있어요.",
-"When GarlicSaves is overloaded, Save Garage keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.": "GarlicSaves에 요청이 몰리면 Save Garage는 몇 초 만에 멈추지 않고 대기열의 순서를 지키며 알아서 계속 진행해요. 기다리는 동안 페이지를 열어 두세요. 언제든 취소로 멈출 수 있어요."
+"When GarlicSaves is overloaded, Save Garage keeps your place in its queue and carries on by itself, instead of stopping after a few seconds. Leave the page open while it waits. Cancel stops it at any time.": "GarlicSaves에 요청이 몰리면 Save Garage는 몇 초 만에 멈추지 않고 대기열의 순서를 지키며 알아서 계속 진행해요. 기다리는 동안 페이지를 열어 두세요. 언제든 취소로 멈출 수 있어요.",
+"Windows couldn’t check the server’s security certificate, because something blocked the revocation check. A firewall, antivirus, VPN or proxy, or a school or work network usually causes this. Turn those off or try another network, then try again.": "무언가가 인증서 해지 확인을 막아서 Windows가 서버의 보안 인증서를 확인하지 못했어요. 보통 방화벽, 백신 프로그램, VPN이나 프록시, 또는 학교나 회사 네트워크 때문이에요. 그것들을 끄거나 다른 네트워크를 써 본 다음 다시 시도하세요.",
+"Windows couldn’t check the security certificate": "Windows가 보안 인증서를 확인하지 못했어요",
+"Windows checks that a server’s security certificate hasn’t been revoked. The server that answers that check couldn’t be reached, so Windows stopped the connection. A firewall, antivirus, VPN or proxy, or a school or work network usually blocks it. Your saves are fine.": "Windows는 서버의 보안 인증서가 해지되지 않았는지 확인해요. 이 확인에 응답하는 서버에 연결할 수 없어서 Windows가 연결을 중단했어요. 보통 방화벽, 백신 프로그램, VPN이나 프록시, 또는 학교나 회사 네트워크가 이 확인을 막아요. 세이브는 안전해요.",
+"Turn off HTTPS scanning in your antivirus, if it has it.": "백신 프로그램에 HTTPS 검사 기능이 있으면 끄세요.",
+"Or try another network, such as your phone’s hotspot.": "또는 휴대폰 핫스팟 같은 다른 네트워크를 써 보세요.",
+"Update Windows. Newer versions let Save Garage carry on when only this check is blocked.": "Windows를 업데이트하세요. 새 버전에서는 이 확인만 막혀 있을 때 Save Garage가 계속 진행할 수 있어요.",
+"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "Windows가 다운로드의 보안 인증서를 확인하지 못했어요(방화벽, 백신 프로그램 또는 네트워크가 확인을 막았어요)"
 }
