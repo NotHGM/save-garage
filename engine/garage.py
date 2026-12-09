@@ -828,6 +828,19 @@ MODS ("mods": [{"key": record id, "set": {slot: part | null}}], and "mods": {slo
   its word 191 times of 260) and respray_ext_roof_colour (the game names none of its items). Also not known for the
   new slots: how a plate design goes with a plate_text word (PLATE WORD), and which wheel sizes the shop lists for a
   given model.
+  1.57.0 PLATES (EXPERIMENTAL as every slot here): the plate design slot offers every plate design the game has
+  (garageplatedesigns: 94 designs, tools/gen_garageplates.py), not only the 38 its shop sells: dealer plates (Giorgio
+  Gallo and the novelty stickers), government and emergency (U.S. Government, State Trooper, city, county and state),
+  military and veterans, other states (San Andreas, North Yankton, Liberty City, New Austin, Alderney, Gloriana) and the
+  game's other Leonida specialty plates. Each design is two part words, one drawn on a car's plate and one on a bike's;
+  a model is offered the words of its own kind (the owner's saves hold a car word on every car and a bike word on every
+  bike), and every design word is read as the slot's, so a configuration that comes with a dealer plate now shows it as
+  its stock plate instead of an unknown word. WHAT IS WRITTEN is MODS' own write: a design the shop sells with its shop
+  item's row; one it doesn't with its word alone, as the game's own configurations hold theirs (the saves hold
+  03500964, 252adda2, 53053264, f37e8423 and f39396b1 that way). Not tested on a PS5. plate_design() gives the page
+  each design's name, group, picture (ui/art/plates/<design>.webp) and whether a save was seen holding it
+  (garageplatedesigns.SEEN); the page warns on the ones never seen. The plate's text (PLATES above) is separate and
+  PS5-tested; the page's bulk plate tool writes the text and the design per car exactly as the per-car edits do.
   REFUSED: experimental_only, mod_unknown_slot (not an editor slot), mod_slot_twice (a slot named twice, by suffix or
   hash), mod_unknown_part (not a part of that slot of the model), mod_wrong_slot (the model has no such slot, or the
   part belongs to another), mod_tracker, mod_no_stock, mod_slot_locked (the save holds the slot twice), mod_no_record;
@@ -938,6 +951,7 @@ import garagepartswap as gps
 import garagepolice as gp
 import garagepolicekit as gpk
 import garageplates as gpl
+import garageplatedesigns as gpd
 import garagepolicevariants as gpv
 import garagetracker as gt
 import garagestock as gs
@@ -2484,7 +2498,7 @@ def mod_catalogue(models):
     slots: [{slot, hash, label, new}] (every editor slot, in order), models: {model hex: _mod_catalogue}, names: {part
     hex: the game's name of it} and groups: {rim hex: its wheel type} for the options of those models (display only)};
     a model without mod slots or not known is left out."""
-    out, names, groups = {}, {}, {}
+    out, names, groups, plates = {}, {}, {}, {}
     for x in models:
         try:
             mh = _hexid(x, 'bad_request')
@@ -2492,16 +2506,32 @@ def mod_catalogue(models):
             continue
         if gmods.slots(mh):
             out[fl.hexid(mh)] = _mod_catalogue(mh)
-            for d in gmods.slots(mh).values():
+            for sl, d in gmods.slots(mh).items():
                 for w in d['options']:
                     if w in gmods.NAME:
                         names[fl.hexid(w)] = gmods.NAME[w]
                     if w in gmods.GROUP:
                         groups[fl.hexid(w)] = gmods.GROUP[w]
+                    if sl == 'plate_front_rear' and w in gpd.WORD:
+                        plates[fl.hexid(w)] = plate_design(w)
+                        names.setdefault(fl.hexid(w), plates[fl.hexid(w)]['name'])
     return {'experimental': True, 'tested': False, 'note': MODS_NOTE, 'newNote': MODS_NEW_NOTE,
             'slots': [{'slot': sl, 'hash': fl.hexid(J(sl)), 'label': lab, 'new': sl in gmods.NEW}
                       for sl, lab in gmods.SLOTS],
-            'models': out, 'names': names, 'groups': groups}
+            'models': out, 'names': names, 'groups': groups, 'plates': plates,
+            'plateGroups': [{'key': k, 'label': lab} for k, lab in gpd.GROUPS]}
+
+
+def plate_design(w):
+    """A plate design word's page entry (PLATES 1.57.0 in MODS): {design (the plate definition, its picture's name),
+    group, name, kind ('car' or 'bike'), shop (the game's mod shop sells it, so it is written with its shop item),
+    seen (a save was seen holding this word), img (the picture under ui/)}; None for a word that is no design."""
+    if w not in gpd.WORD:
+        return None
+    dh, kind = gpd.WORD[w]
+    d = gpd.BY_DESIGN[dh]
+    return {'design': dh, 'group': d[1], 'name': gmods.NAME.get(w) or d[2], 'kind': kind, 'shop': d[5],
+            'seen': w in gpd.SEEN, 'img': 'art/plates/%s.webp' % dh}
 
 
 def _build_words(d):

@@ -11021,6 +11021,7 @@
     return `<div class="group ga-own"><div class="section-head"><h3>Your garages</h3>${riskTag('tested')}
         <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Mod shop.</p></div>
       <p class="note">${esc(T(GA_TAG_NOTE))}</p>
+      ${gaBulkPlates(s)}
       <div class="ga-mine-bar">
         <span class="search ga-mine-search">${ic('search')}<input type="search" id="ga-mine-q" placeholder="Search your vehicles, plates or garages" aria-label="Search your vehicles" value="${esc(S.ga.mineQ || '')}" data-ga-mine-q><kbd class="kbd" data-no-i18n aria-hidden="true">/</kbd></span>
         <h4 class="ga3-h" id="ga3-gpick-h"><span class="ga3-h-n" aria-hidden="true">1</span>Pick a garage</h4>
@@ -11303,6 +11304,168 @@
     no_record: 'This car has no car record yet, so it has no plate in the save. The game gives it one the first time it comes out. Park it in a garage and save in the game, then you can change it.',
     shared: 'Another car shares this car’s record, so Save Garage leaves its plate alone.',
     layout: 'This car’s record isn’t laid out the way the game writes one, so Save Garage leaves its plate alone.'};
+  // BULK PLATES (1.57.0; Discord, "Change all car plates at once"): one plate text, plate design or frame for many cars
+  // at once. Each car gets exactly the per-car edit its own controls make: the text as a plate edit (g.plates, PLATES,
+  // tested on a PS5) on a car whose plate can be changed (plateEdit), the design and the frame as Mod shop picks (g.mods,
+  // MODS, experimental: only with Experimental on and a car whose parts can be changed, and only a design or frame its
+  // model is offered). A car that can't take a part is skipped and the list says why. Nothing is written until the save
+  // is saved; Undo puts every car's plate edits back as they were before Apply.
+  const GB = () => (S.ga.bulk ||= {text: '', design: '', frame: '', cls: '', off: {}, q: '', grp: '', undo: null, done: 0, open: false});
+  const GB_TEXT = 'Plate text is tested on a PS5. A plate design or frame is a Mod shop part: experimental, only with Experimental on.';
+  // the designs the save's cars are offered: plate definition -> {name, img, group, seen, words: {car word or bike word}}
+  function gbDesigns(file) {
+    const out = {};
+    for (const [w, d] of Object.entries(S.garage[file]?.mods?.plates || {})) {
+      const x = out[d.design] ||= {design: d.design, name: d.name, img: d.img, group: d.group, seen: false, words: []};
+      x.words.push(w); x.seen = x.seen || d.seen;
+    }
+    return out;
+  }
+  // what the bulk tool does to one car: {text, design, frame} (the edit, or null) and why each part it can't take is skipped
+  function gbPlan(file, v, B, designs) {
+    const out = {text: null, design: null, frame: null, why: []};
+    const pl = B.text.trim() ? gaParsePlate(B.text.toUpperCase().replace(/\s+/g, ' ').trim()) : null;
+    if (pl && !pl.error) {
+      if (v.plateEdit && v.key) out.text = gaPlateText(pl.l, pl.r);
+      else out.why.push(T('Its plate text can’t be changed here.'));
+    }
+    if (B.design || B.frame) {
+      const slots = geSlots(file, v.model) || [], mods = v.modEdit && v.key && gaExpOn(file);
+      const opts = slot => slots.find(x => x.slot === slot)?.options || [];
+      if (B.design) {
+        const words = designs[B.design]?.words || [];
+        const w = opts('plate_front_rear').find(p => words.includes(p)) || null;   // the design's car or bike word this model takes
+        if (!gaExpOn(file)) out.why.push(T('A plate design needs Experimental on.'));
+        else if (!mods) out.why.push(T('Its parts can’t be changed here, so its plate design stays.'));
+        else if (!w) out.why.push(T('This plate design isn’t offered for this vehicle.'));
+        else out.design = w;
+      }
+      if (B.frame) {
+        const w = opts('plate_base').find(p => geName(file, p) === B.frame) || null;   // a frame by its name: some names are two words
+        if (!gaExpOn(file)) out.why.push(T('A plate frame needs Experimental on.'));
+        else if (!mods) out.why.push(T('Its parts can’t be changed here, so its plate frame stays.'));
+        else if (!w) out.why.push(T('This plate frame isn’t offered for this vehicle.'));
+        else out.frame = w;
+      }
+    }
+    return out;
+  }
+  // the cars the tool can pick: every car of the save with a record (a key), with its class for the filter
+  function gbCars(file) {
+    const G = S.garage[file], X = gaIndex(G);
+    return (G.vehicles || []).filter(v => v.key).map(v => ({v, m: X.byId.get(v.model), cls: X.byId.get(v.model)?.class || ''}));
+  }
+  function gaBulkPlates(s) {
+    const file = s.file, G = S.garage[file], B = GB();
+    if (!G?.vehicles?.length) return '';
+    const designs = gbDesigns(file), ds = Object.values(designs), exp = gaExpOn(file);
+    const cars = gbCars(file), classes = [...new Set(cars.map(c => c.cls).filter(Boolean))].sort();
+    const shown = cars.filter(c => !B.cls || c.cls === B.cls);
+    const chosen = shown.filter(c => !B.off[c.v.key]);
+    const plans = chosen.map(c => ({c, p: gbPlan(file, c.v, B, designs)}));
+    const doing = plans.filter(x => x.p.text || x.p.design || x.p.frame);
+    const skipped = plans.filter(x => x.p.why.length);
+    const pl = B.text.trim() ? gaParsePlate(B.text.toUpperCase().replace(/\s+/g, ' ').trim()) : null;
+    const textErr = pl?.error ? ERR['save_' + pl.error] || '' : '';
+    const nothing = !B.text.trim() && !B.design && !B.frame;
+    // the design pictures: a search and a group filter, as the Mod shop's plate pictures
+    const q = B.q.trim().toLowerCase(), groups = gePlateGroups(file).filter(g => ds.some(d => d.group === g.key));
+    const tiles = ds.filter(d => (!B.grp || d.group === B.grp) && (!q || d.name.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name, 'en'))
+      .map(d => `<button type="button" class="ge-pl${d.design === B.design ? ' is-on' : ''}" data-gb="design" data-d="${esc(d.design)}" aria-pressed="${d.design === B.design}"${exp ? '' : ' disabled'} title="${esc(d.name)}">
+        <img src="${esc(d.img)}" alt="" width="96" height="48" loading="lazy" decoding="async"><span class="ge-pl-n" data-no-i18n>${esc(d.name)}</span>${d.seen ? '' : `<span class="ge-pl-new">${esc(T('Never seen in a save'))}</span>`}</button>`).join('');
+    const frames = [...new Set(cars.flatMap(c => (geSlots(file, c.v.model) || []).find(x => x.slot === 'plate_base')?.options || []))]
+      .map(p => ({p, n: geName(file, p)})).filter(x => x.n).sort((a, b) => a.n.localeCompare(b.n, 'en'));
+    const seenName = new Set(), frameOpts = frames.filter(x => !seenName.has(x.n) && seenName.add(x.n));
+    const designName = B.design ? designs[B.design]?.name || '' : '';
+    const what = [B.text.trim() && !textErr ? T('plate text') : '', B.design ? T('plate design') : '', B.frame ? T('plate frame') : ''].filter(Boolean).join(', ');
+    const count = doing.length === 1 ? T('Changes the plate on 1 car') : T('Changes the plate on {0} cars').replace('{0}', nf.format(doing.length));
+    return `<details class="ga-bulk-d" data-gb-d${B.open ? ' open' : ''}><summary>${ic('tag')}<span>Change plates on many cars</span></summary>
+      <div class="ga-bulk">
+        <p class="ge-fine">${esc(T('Pick a plate text, a plate design or a frame once, then apply it to all your cars or the ones you tick. Each car gets the same change its own plate controls make. Nothing is written until you save, and Undo puts the plates back.'))}</p>
+        <p class="ge-fine">${esc(T(GB_TEXT))}</p>
+        <label class="ga-sel"><span>Plate text</span><input type="text" class="in" data-gb-text value="${esc(B.text)}" maxlength="8" placeholder="${esc(T('Leave empty to keep each car’s text'))}" autocomplete="off" spellcheck="false" dir="ltr"></label>
+        ${textErr ? `<p class="callout warn" role="status">${esc(textErr)}</p>` : ''}
+        <h5 class="ge-pl-h">${esc(T('Plate design'))} ${riskTag('experimental')}${designName ? ` <span class="ge-pl-c" data-no-i18n>${esc(designName)}</span>` : ''}</h5>
+        ${exp ? '' : `<p class="ge-fine">${esc(T('Turn on Experimental at the top of the Garage tab to change plate designs and frames.'))}</p>`}
+        ${ds.length ? `<div class="ge-plates"><div class="ge-pl-bar"><label class="st-search ge-pl-q">${ic('search')}<input type="search" data-gb-q value="${esc(B.q)}" placeholder="${esc(T('Search plates'))}" aria-label="${esc(T('Search plates'))}" autocomplete="off"></label>
+          <select data-gb-sel="grp" aria-label="${esc(T('Plate group'))}"><option value="">${esc(T('All plates'))} (${nf.format(ds.length)})</option>${groups.map(g => `<option value="${esc(g.key)}"${g.key === B.grp ? ' selected' : ''}>${esc(T(g.label))}</option>`).join('')}</select>
+          ${B.design ? `<button type="button" class="btn small quiet" data-gb="nodesign">${esc(T('Keep each car’s design'))}</button>` : ''}</div>
+          <div class="ge-pl-grid">${tiles || `<p class="ge-fine">${esc(T('No plate matches.'))}</p>`}</div><p class="ge-fine">${esc(T(GE_PLATE_NOTE))}</p></div>` : ''}
+        ${frameOpts.length ? `<label class="ga-sel"><span>Plate frame</span><select data-gb-sel="frame"${exp ? '' : ' disabled'}><option value="">${esc(T('Keep each car’s frame'))}</option>${frameOpts.map(x => `<option value="${esc(x.n)}"${x.n === B.frame ? ' selected' : ''} data-no-i18n>${esc(x.n)}</option>`).join('')}</select></label>` : ''}
+        <div class="ga-bulk-bar"><label class="ga-sel"><span>Class</span><select data-gb-sel="cls"><option value="">${esc(T('All classes'))}</option>${classes.map(c => `<option value="${esc(c)}"${c === B.cls ? ' selected' : ''}>${esc(T(c))}</option>`).join('')}</select></label>
+          <button type="button" class="btn small quiet" data-gb="all">${esc(T('Select all'))}</button><button type="button" class="btn small quiet" data-gb="none">${esc(T('Select none'))}</button>
+          <span class="ge-fine">${esc(T('{0} of {1} cars ticked').replace('{0}', nf.format(chosen.length)).replace('{1}', nf.format(shown.length)))}</span></div>
+        <ul class="ga-bulk-cars">${shown.map(c => `<li><label><input type="checkbox" data-gb-car="${esc(c.v.key)}"${B.off[c.v.key] ? '' : ' checked'}><span data-no-i18n>${esc(c.m?.label || c.v.label || c.v.model)}</span>${c.v.plate ? ` <span class="ga-mini-plate" data-no-i18n dir="ltr">${esc(c.v.plate)}</span>` : ''}</label></li>`).join('')}</ul>
+        <div class="ga-bulk-bar"><button type="button" class="btn small primary" data-gb="apply"${nothing || textErr || !doing.length ? ' disabled' : ''}>${ic('check')}${esc(nothing ? T('Pick a plate text, design or frame') : count)}</button>
+          ${B.undo ? `<button type="button" class="btn small quiet" data-gb="undo">${ic('restore')}${esc(T('Undo'))}</button>` : ''}
+          ${B.done ? `<span class="ga-flag new" role="status">${esc((B.done === 1 ? T('Changed on 1 car') : T('Changed on {0} cars').replace('{0}', nf.format(B.done))) + '. ' + T('Not saved yet.'))}</span>` : ''}</div>
+        ${!nothing && what ? `<p class="ge-fine" data-no-i18n>${esc(`${T('Applies')}: ${what}`)}</p>` : ''}
+        ${skipped.length ? `<details class="ga-bulk-skipd"><summary>${esc(skipped.length === 1 ? T('1 car skipped') : T('{0} cars skipped').replace('{0}', nf.format(skipped.length)))}</summary><ul class="ga-bulk-skip">${skipped.map(x => `<li><span data-no-i18n>${esc(x.c.m?.label || x.c.v.label || x.c.v.model)}</span>: ${esc(x.p.why.join(' '))}</li>`).join('')}</ul></details>` : ''}
+      </div></details>`;
+  }
+  // Apply: each ticked car's plate edits, kept for Undo first (its plate edit and its Mod shop picks as they were)
+  function gbApply(file) {
+    const B = GB(), g = gaDraft(file), designs = gbDesigns(file), undo = {plates: {}, mods: {}};
+    let n = 0;
+    for (const c of gbCars(file)) {
+      if ((B.cls && c.cls !== B.cls) || B.off[c.v.key]) continue;
+      const v = c.v, p = gbPlan(file, v, B, designs);
+      if (!p.text && !p.design && !p.frame) continue;
+      undo.plates[v.key] = g.plates[v.key] ? {...g.plates[v.key]} : null;
+      undo.mods[v.key] = g.mods[v.key] ? {...g.mods[v.key]} : null;
+      if (p.text) { if (p.text === v.plate) delete g.plates[v.key]; else g.plates[v.key] = {key: v.key, from: v.plate || '', to: p.text}; }
+      const set = {...(g.mods[v.key] || {})};
+      for (const [slot, w] of [['plate_front_rear', p.design], ['plate_base', p.frame]]) {
+        if (!w) continue;
+        if (w === (v.mods?.slots?.[slot]?.part ?? null)) delete set[slot]; else set[slot] = w;   // as geSelect: the record's own part is no change
+      }
+      if (Object.keys(set).length) g.mods[v.key] = set; else delete g.mods[v.key];
+      n++;
+    }
+    B.undo = n ? undo : null; B.done = n;
+    gaTidy(file); gaRender(); renderPending(); renderCounts();
+  }
+  function gbUndo(file) {
+    const B = GB(), g = gaDraft(file), u = B.undo;
+    if (!u) return;
+    for (const [k, x] of Object.entries(u.plates)) { if (x) g.plates[k] = x; else delete g.plates[k]; }
+    for (const [k, x] of Object.entries(u.mods)) { if (x) g.mods[k] = x; else delete g.mods[k]; }
+    B.undo = null; B.done = 0;
+    gaTidy(file); gaRender(); renderPending(); renderCounts();
+  }
+  function gbRefocus(sel, pos) {
+    gaRender();
+    const n = main.querySelector(sel);
+    if (n) { n.focus({preventScroll: true}); if (pos != null) try { n.setSelectionRange(pos, pos); } catch { /* not a text box */ } }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('[data-gb]'), s = slotOf(S.slot);
+    if (!b || !s || !S.garage[s.file]) return;
+    const B = GB(), k = b.dataset.gb;
+    if (k === 'design') { B.design = B.design === b.dataset.d ? '' : b.dataset.d; B.done = 0; gbRefocus(`[data-gb="design"][data-d="${CSS.escape(b.dataset.d)}"]`); }
+    else if (k === 'nodesign') { B.design = ''; B.done = 0; gbRefocus('[data-gb-q]'); }
+    else if (k === 'all' || k === 'none') {
+      for (const c of gbCars(s.file)) if (!B.cls || c.cls === B.cls) { if (k === 'all') delete B.off[c.v.key]; else B.off[c.v.key] = true; }
+      B.done = 0; gbRefocus(`[data-gb="${k}"]`);
+    }
+    else if (k === 'apply') { gbApply(s.file); main.querySelector('[data-gb="undo"]')?.focus({preventScroll: true}); }
+    else if (k === 'undo') { gbUndo(s.file); main.querySelector('[data-gb="apply"]')?.focus({preventScroll: true}); }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target, s = slotOf(S.slot);
+    if (!s || !S.garage[s.file] || !el.matches?.('[data-gb-text],[data-gb-q]')) return;
+    const B = GB(), pos = el.selectionStart;
+    if (el.dataset.gbText !== undefined) { B.text = el.value.toUpperCase(); B.done = 0; gbRefocus('[data-gb-text]', pos); }
+    else { B.q = el.value; gbRefocus('[data-gb-q]', pos); }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target, s = slotOf(S.slot);
+    if (!s || !S.garage[s.file]) return;
+    const B = GB();
+    if (el.matches?.('[data-gb-car]')) { if (el.checked) delete B.off[el.dataset.gbCar]; else B.off[el.dataset.gbCar] = true; B.done = 0; gbRefocus(`[data-gb-car="${CSS.escape(el.dataset.gbCar)}"]`); }
+    else if (el.matches?.('[data-gb-sel]')) { B[el.dataset.gbSel] = el.value; B.done = 0; gbRefocus(`[data-gb-sel="${el.dataset.gbSel}"]`); }
+  });
+  document.addEventListener('toggle', e => { if (e.target.matches?.('[data-gb-d]')) GB().open = e.target.open; }, true);
   function gaPlateCtl(file, v, sid) {
     if (!v.plateEdit || !v.key) return '';
     const p = gaDraft(file).plates[v.key], k = esc(v.key), h = p ? gaParsePlate(p.to) : gaHalves(v.plate) || {l: '', r: ''};
@@ -12466,6 +12629,7 @@
       api(`/api/garage/mods?model=${encodeURIComponent(model)}`).then(r => {
         GE.cat[model] = r?.models?.[model] || [];
         Object.assign(GE.names, r?.names || {}); Object.assign(GE.groups, r?.groups || {});
+        Object.assign(GE.plates ||= {}, r?.plates || {}); if (r?.plateGroups) GE.plateGroups = r.plateGroups;
         geRefresh();
       }).catch(() => { GE.cat[model] = []; geRefresh(); });
     }
@@ -12475,6 +12639,31 @@
   // type (GROUPS); from the save's catalogue, else from what /api/garage/mods gave
   const geName = (file, p) => S.garage[file]?.mods?.names?.[p] ?? GE.names[p] ?? null;
   const geGroup = (file, p) => S.garage[file]?.mods?.groups?.[p] ?? GE.groups[p] ?? null;
+  // 1.57.0 PLATES (garage.py MODS 1.57.0 PLATES; experimental): every plate design the game has, each with its name,
+  // group and picture (ui/art/plates/<design>.webp), from the save's catalogue, else from what /api/garage/mods gave
+  const gePlate = (file, p) => S.garage[file]?.mods?.plates?.[p] ?? GE.plates?.[p] ?? null;
+  const gePlateGroups = file => S.garage[file]?.mods?.plateGroups || GE.plateGroups || [];
+  const GE_PLATE_NOTE = 'Every plate design the game has, not only the ones its shop sells. Plates marked “Never seen in a save” are ones no save was seen holding: they are written the way the game holds its own plates, but may not show. Experimental: keep a backup of your save.';
+  // the plate design slot as pictures: a search, a group filter, and the plates of each group; a tile picks the plate
+  // as the slot's list does (act: the click that picks it). on: the tiles can be picked
+  function gePlateGrid(file, sl, cur, on, act = 'ge-plate') {
+    const E = S.ga.ge, q = (E.plq || '').trim().toLowerCase(), grp = E.plg || '';
+    const all = (sl.options || []).map(p => ({p, d: gePlate(file, p)})).filter(x => x.d);
+    if (!all.length) return '';
+    const groups = gePlateGroups(file).filter(g => all.some(x => x.d.group === g.key));
+    const shown = all.filter(x => (!grp || x.d.group === grp) && (!q || x.d.name.toLowerCase().includes(q))).sort((a, b) => a.d.name.localeCompare(b.d.name, 'en'));
+    const tile = x => `<button type="button" class="ge-pl${x.p === cur ? ' is-on' : ''}" data-act="${act}" data-slot="${esc(sl.slot)}" data-p="${esc(x.p)}" aria-pressed="${x.p === cur}"${on ? '' : ' disabled'} title="${esc(x.d.name)}">
+        <img src="${esc(x.d.img)}" alt="" width="96" height="48" loading="lazy" decoding="async"><span class="ge-pl-n" data-no-i18n>${esc(x.d.name)}</span>${x.d.seen ? '' : `<span class="ge-pl-new">${esc(T('Never seen in a save'))}</span>`}</button>`;
+    const body = groups.filter(g => !grp || g.key === grp).map(g => {
+      const xs = shown.filter(x => x.d.group === g.key);
+      return xs.length ? `<h6 class="ge-pl-h"><span>${esc(T(g.label))}</span> <span class="ge-pl-c">${nf.format(xs.length)}</span></h6><div class="ge-pl-grid">${xs.map(tile).join('')}</div>` : '';
+    }).join('');
+    return `<div class="ge-plates" role="group" aria-label="${esc(T('Plate designs'))}">
+        <div class="ge-pl-bar"><label class="st-search ge-pl-q">${ic('search')}<input type="search" data-ge-plq value="${esc(E.plq || '')}" placeholder="${esc(T('Search plates'))}" aria-label="${esc(T('Search plates'))}" autocomplete="off"></label>
+        <select data-ge-sel="plg" aria-label="${esc(T('Plate group'))}"><option value="">${esc(T('All plates'))} (${nf.format(all.length)})</option>${groups.map(g => `<option value="${esc(g.key)}"${g.key === grp ? ' selected' : ''}>${esc(T(g.label))}</option>`).join('')}</select></div>
+        <div class="ge-pl-list">${body || `<p class="ge-fine">${esc(T('No plate matches.'))}</p>`}</div>
+        <p class="ge-fine">${esc(T(GE_PLATE_NOTE))}</p></div>`;
+  }
   // the wheel types the page shows (a rim's type is rim_<type>_<NNN>): the universal rims are Standard, the bike rims by kind
   const GE_WHEEL_TYPES = [['highend', 'High end'], ['street', 'Street'], ['race', 'Race'], ['muscle', 'Muscle'], ['lowrider', 'Lowrider'],
     ['donk', 'Donk'], ['hotrod', 'Hot rod'], ['offroad', 'Off-road'], ['retro', 'Retro'], ['uni', 'Standard'], ['motorbike_sports', 'Sports bike'],
@@ -12748,7 +12937,7 @@
       return `<div class="ge-slot${changed ? ' is-changed' : ''}"><label for="${id}">${ic(GE_ICON[sl.slot] || 'wrench')}<span>${esc(T(geSlotLabel(sl)))}</span></label>${fresh}
         ${filter}<select id="${id}" data-ge-slot="${esc(sl.slot)}" ${(live || car.kind === 'model') && !locked ? '' : 'disabled'}>
           ${sl.nullable !== false ? `<option value=""${cur == null ? ' selected' : ''}>${esc(T('Stock'))}</option>` : ''}${opts}${cur != null && !(sl.options || []).includes(cur) ? `<option value="${esc(cur)}" selected>${esc(T(geOther(sl, cur) ? 'A part from another car' : 'A part not in the list'))}</option>` : ''}</select>
-        ${src.gv ? pmTiles(car.model, sl.slot, sl.options || [], cur, 'pm-own') : ''}
+        ${sl.slot === 'plate_front_rear' ? gePlateGrid(s.file, sl, cur, (live || car.kind === 'model') && !locked) : src.gv ? pmTiles(car.model, sl.slot, sl.options || [], cur, 'pm-own') : ''}
         ${mostLack ? `<p class="ge-fine">${esc(T(car.kind === 'model' ? 'Most of these have no 3D model yet, so the car is shown without them.' : 'Most of these have no 3D model yet, so the car is shown without them. They are still fitted when you save.'))}</p>` : ''}
         ${changed ? `<span class="ga-flag new">${car.kind === 'model' ? esc(T('Tried on')) : 'Will be changed'}</span>` : ''}${diff}</div>`;
     };
@@ -12910,7 +13099,7 @@
         <div class="st-list" role="listbox" aria-label="${esc(T(geSlotLabel(sl)))}">${list.map(o => {
           const on = (o.p || null) === (cur ?? null);
           return `<button type="button" class="st-opt${on ? ' is-on' : ''}" role="option" aria-selected="${on}" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(o.p)}" ${live ? '' : 'disabled'}>
-            <span class="st-opt-n" data-no-i18n>${esc(o.label)}</span>${o.p && stock.includes(o.p) ? `<span class="st-tag">${esc(T('Stock'))}</span>` : ''}${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`;
+            ${sl.slot === 'plate_front_rear' && gePlate(s.file, o.p) ? `<img class="st-opt-pl" src="${esc(gePlate(s.file, o.p).img)}" alt="" width="64" height="32" loading="lazy" decoding="async">` : ''}<span class="st-opt-n" data-no-i18n>${esc(o.label)}</span>${o.p && stock.includes(o.p) ? `<span class="st-tag">${esc(T('Stock'))}</span>` : ''}${sl.slot === 'plate_front_rear' && gePlate(s.file, o.p) && !gePlate(s.file, o.p).seen ? `<span class="st-tag">${esc(T('Never seen in a save'))}</span>` : ''}${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`;
         }).join('') || `<p class="st-note">${esc(T('No part matches.'))}</p>`}</div>`;
     } else {
       const k = ST.cat;
@@ -13066,6 +13255,15 @@
     }
   }
   // the studio's search box, and Escape out of a part list
+  document.addEventListener('input', e => {             // 1.57.0 PLATES: the plate pictures' search
+    const el = e.target;
+    if (!el.matches?.('[data-ge-plq]')) return;
+    S.ga.ge.plq = el.value;
+    const pos = el.selectionStart;
+    geRefresh();
+    const n = main.querySelector('[data-ge-plq]');
+    if (n) { n.focus({preventScroll: true}); try { n.setSelectionRange(pos, pos); } catch { /* not a text box */ } }
+  });
   document.addEventListener('input', e => {
     const el = e.target;
     if (!el.matches?.('[data-st-q]')) return;
@@ -13157,6 +13355,7 @@
       return `<div class="ge-slot${changed ? ' is-changed' : ''}"><label for="${id}">${ic(GE_ICON[sl.slot] || 'wrench')}<span>${esc(T(geSlotLabel(sl)))}</span></label>${fresh}
         ${filter}<select id="${id}" data-ge-slot="${esc(sl.slot)}" ${(live || car.kind === 'model') && !locked ? '' : 'disabled'}>
           ${sl.nullable !== false || forceOn ? `<option value=""${cur == null ? ' selected' : ''}>${esc(T('Stock'))}</option>` : ''}${opts}${cur != null && !(sl.options || []).includes(cur) ? `<option value="${esc(cur)}" selected>${esc(T(geOther(sl, cur) ? 'A part from another car' : 'A part not in the list'))}</option>` : ''}</select>
+        ${sl.slot === 'plate_front_rear' ? gePlateGrid(s.file, sl, cur, (live || car.kind === 'model') && !locked) : ''}
         ${mostLack ? `<p class="ge-fine">${esc(T(car.kind === 'model' ? 'Most of these have no 3D model yet, so the car is shown without them.' : 'Most of these have no 3D model yet, so the car is shown without them. They are still fitted when you save.'))}</p>` : ''}
         ${changed ? `<span class="ga-flag new">${car.kind === 'model' ? esc(T('Tried on')) : 'Will be changed'}</span>` : ''}${diff}</div>`;
     };
@@ -14096,6 +14295,7 @@
     if (a === 'ge-load') { E.want = true; GE.fail = ''; geMount(); $('[data-ge3d-host]')?.focus({preventScroll: true}); return; }
     if (a === 'ge-open') { E.sel = b.dataset.car; E.want = true; S.ga.sub = 'studio'; gaRender(); $('#ga-tab-studio')?.scrollIntoView({block: 'start', behavior: motionOK() ? 'smooth' : 'auto'}); $('[data-ge3d-host]')?.focus({preventScroll: true}); return; }
     if (a === 'ge-car') { E.sel = b.dataset.car; E.want = E.want || gpAuto(); gaRender(); $('[data-ge3d-host]')?.focus({preventScroll: true}); return; }
+    if (a === 'ge-plate') { geSelect({dataset: {geSlot: b.dataset.slot}, value: b.dataset.p || ''}); return; }   // a plate picture (1.57.0 PLATES)
     if (a === 'ge-tint') { E.tint[E.sel] = +b.dataset.tint || 0; v?.setWindowTint?.(+b.dataset.tint || 0); geRefresh(); return; }
     if (a === 'ge-reset') {
       const car = geCar(), g = s && gaDraft(s.file);
@@ -14172,6 +14372,7 @@
     const d = el.dataset;
     if (d.geSel === 'car') { E.sel = el.value; E.want = E.want || gpAuto(); gaRender(); return; }
     if (d.geSel === 'ps-donor') { (E.psDonor ||= {})[E.sel] = /^[0-9a-f]{8}$/.test(el.value) ? el.value : ''; geRefresh(); $('#ge-ps-donor')?.focus({preventScroll: true}); return; }
+    if (d.geSel === 'plg') { E.plg = el.value; geRefresh(); return; }   // the plate group the plate pictures show (1.57.0)
     if (d.geSel === 'wt') { (E.wt ||= {})[E.sel + ':' + (d.geWtSlot || '')] = el.value; gaRender(); return; }   // the wheel type a rim list shows (1.55.0)
     if (d.geSel === 'cfg') { E.cfg[E.sel] = el.value; delete E.paint[E.sel]; }
     else if (d.geSel === 'pattern' && GE.viewer) { GE.viewer.setSirenPattern(el.value); geRefresh(); return; }
