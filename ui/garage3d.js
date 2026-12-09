@@ -20,10 +20,23 @@
 //   configurations[n].parts / .slots  the configuration's part words, and its part in each mod slot (its stock parts)
 //   configurations[n].hd: {file, bytes}  the whole configuration in high detail, every part fitted (LOD0, full maps)
 //   pieces[key].hd: {file, bytes}  a piece in high detail, where the export made one
+//   pieces[key].origin             the export pass that added the piece after the rest (gaps157): a configuration's
+//                                  whole-car high-detail file was made before it, so hasn't got it
+//   mods[part].brackets: [key]     MOUNT BRACKETS (1.57.0): the part's pieces the game fits only when an accessory
+//                                  hangs on them (a light bar's mount on a bumper), never with the part on its own
+//   mods[part].switches: [{default, options: {key: [piece]}}]  the game's switches the part owns: per switch, the
+//                                  pieces of the option whose key another fitted part gives (the brackets are options)
+//   mods[part].pieces_with: {owner: [piece]}  pieces shown while this part and the owner part are both fitted: the
+//                                  options of the owner's switches that this part's key picks
 // COLOURS: the game stores a car's colours (colour_rgb, the palettes) as linear RGB, which is why they all read dark;
 // this hands the Showroom sRGB, so a configuration's silver is silver (GTA VI Explorer shows the '19 Buffalo so).
 // A MOD in the editor is a part in one of the model's slots (one part per slot, as the game fits them): assemble()
 // takes the configuration's pieces, drops those of the part it had in that slot, adds the new part's and its decals.
+// BRACKETS: the game picks a bracket by key. A switch of the part (a bumper, a truck-bed rack) has an option per key;
+// a fitted part that gives the key (a light bar, a tow hitch) picks that option. The manifest has no table of the keys
+// a part gives, so readGarage reads them off the switches and pieces_with it has (partKeys): one switch option of the
+// owner and this part's pieces_with for that owner all in it, never one shared with another option. Per switch one
+// bracket (the first option whose key a fitted part gives), none when no fitted part gives one of its keys.
 
 export const HEX = /^[0-9a-f]{8}$/;
 const FILE = /^(?!.*\.\.)[A-Za-z0-9_-][A-Za-z0-9_./@-]{0,200}\.glb$/;
@@ -48,7 +61,7 @@ function tierOf(t, base) {
   for (const [k, p] of Object.entries(t.pieces || {}).slice(0, MAX_PIECES)) {
     const s = srcOf(p, base);
     if (s && KEY.test(k)) pieces[k] = {src: s, hd: srcOf(p.hd, base), role: typeof p.role === 'string' ? p.role.slice(0, 20) : '',
-      part: typeof p.part === 'string' && HEX.test(p.part) ? p.part : null};
+      part: typeof p.part === 'string' && HEX.test(p.part) ? p.part : null, late: typeof p.origin === 'string'};
   }
   return {body, pieces};
 }
@@ -67,24 +80,57 @@ export function gameColour(hex) {
 
 // the vehicles of a web3d manifest, checked: {hash: {name, make, tiers: {web, hd?}, palettes, configs, mods, decals,
 // slotNames}}
+// a part's switch options as {key: [piece]} lists (a switch the manifest repeats: its options in one list), and the
+// options that are only brackets, one {key: [piece]} per switch
+function switchesOf(m, web) {
+  const all = {}, brackets = [];
+  const br = new Set((Array.isArray(m.brackets) ? m.brackets : []).filter(k => typeof k === 'string' && web.pieces[k]).slice(0, 60));
+  for (const s of (Array.isArray(m.switches) ? m.switches : []).slice(0, 40)) {
+    const one = {};
+    for (const [K, ks] of Object.entries(s?.options && typeof s.options === 'object' ? s.options : {}).slice(0, 40)) {
+      if (!HEX.test(K) || !Array.isArray(ks)) continue;
+      const x = ks.filter(k => typeof k === 'string' && KEY.test(k)).slice(0, 20);
+      (all[K] ||= new Set()); for (const k of x) all[K].add(k);
+      if (x.length && x.every(k => br.has(k))) one[K] = x;
+    }
+    if (Object.keys(one).length) brackets.push(one);
+  }
+  return {all, brackets, br};
+}
+
 export function readGarage(j, base) {
   const out = {};
   if (!j || typeof j !== 'object' || !String(j.format || '').startsWith('save-garage-web3d/')) return out;
-  const slotNames = {};
+  const slotNames = {}, partKeys = {};
   for (const [h, n] of Object.entries(j.mod_slots || {})) if (HEX.test(h) && typeof n === 'string' && /^[a-z0-9_]{1,40}$/.test(n)) slotNames[h] = n;
   for (const [h, x] of Object.entries(j.vehicles || {})) {
     if (!HEX.test(h) || !x || typeof x !== 'object') continue;
     const web = tierOf(x, base);
     if (!web) continue;
     const hd = tierOf(x.tiers?.hd || x.hd, base);
-    const mods = {};
+    const mods = {}, opts = {};
     for (const [p, m] of Object.entries(x.mods || {}).slice(0, MAX_MODS)) {
       if (!HEX.test(p) || !m || typeof m !== 'object' || !HEX.test(m.slot || '')) continue;
-      mods[p] = {slot: m.slot, pieces: (Array.isArray(m.pieces) ? m.pieces : []).filter(k => typeof k === 'string' && web.pieces[k]).slice(0, 60),
+      const sw = switchesOf(m, web);
+      opts[p] = sw.all;
+      for (const k of sw.br) web.pieces[k].bracket = true;
+      mods[p] = {slot: m.slot, pieces: (Array.isArray(m.pieces) ? m.pieces : []).filter(k => typeof k === 'string' && web.pieces[k] && !sw.br.has(k)).slice(0, 60),
         hides: (Array.isArray(m.hides) ? m.hides : []).filter(k => typeof k === 'string').map(k => k.slice(0, 120)).slice(0, 60)};
+      if (sw.brackets.length) mods[p].brackets = sw.brackets;
+    }
+    // the keys a part gives, read off this car's switches: its pieces_with for an owner all in one option of the
+    // owner's switches and in no other option (an option shared with another key, or its 'also' key, tells nothing)
+    for (const [A, a] of Object.entries(x.mods || {}).slice(0, MAX_MODS)) {
+      if (!HEX.test(A) || !a?.pieces_with || typeof a.pieces_with !== 'object') continue;
+      for (const [O, ks] of Object.entries(a.pieces_with).slice(0, 200)) {
+        const o = opts[O];
+        if (!o || !Array.isArray(ks) || !ks.length) continue;
+        const hit = Object.keys(o).filter(K => ks.some(k => o[K].has(k)));
+        if (hit.length === 1 && ks.every(k => o[hit[0]].has(k))) (partKeys[A] ||= new Set()).add(hit[0]);
+      }
     }
     // a piece the manifest names a part for, and the part not in the mods table: its slot is unknown, but its pieces are
-    for (const [k, p] of Object.entries(web.pieces)) if (p.part && mods[p.part] && !mods[p.part].pieces.includes(k) && !(x.mods?.[p.part]?.pieces)) mods[p.part].pieces.push(k);
+    for (const [k, p] of Object.entries(web.pieces)) if (p.part && !p.bracket && mods[p.part] && !mods[p.part].pieces.includes(k) && !(x.mods?.[p.part]?.pieces)) mods[p.part].pieces.push(k);
     const decals = {};
     for (const [p, d] of Object.entries(x.decals || {}).slice(0, MAX_MODS)) {
       const s = HEX.test(p) && srcOf(d, base);
@@ -109,8 +155,11 @@ export function readGarage(j, base) {
     const palettes = (Array.isArray(x.palettes) ? x.palettes : []).slice(0, 8)
       .map(p => (Array.isArray(p) ? p : []).filter(c => RGB.test(c)).map(c => gameColour(c.toLowerCase())).slice(0, 160));
     out[h] = {name: typeof x.display_name === 'string' ? x.display_name.slice(0, 60) : '', make: typeof x.make === 'string' ? x.make.slice(0, 40) : '',
-      tiers: hd ? {web, hd} : {web}, palettes, configs, mods, decals, slotNames};
+      tiers: hd ? {web, hd} : {web}, palettes, configs, mods, decals, slotNames, partKeys};
   }
+  // a part's word is the same on every car (the game's part keys agree across its vehicle records), so the keys read
+  // off any car count on all of them: a part from another car picks this car's brackets too
+  for (const [p, s] of Object.entries(partKeys)) partKeys[p] = [...s].sort();
   return out;
 }
 
@@ -124,11 +173,24 @@ export function sirenPieces(v, n) {
   return new Set(c.pieces.filter(k => !civil.has(k)));
 }
 
-// the pieces of a part: the mods table's, else every piece the manifest marks with the part
+// the pieces of a part: the mods table's, else every piece the manifest marks with the part (never its brackets)
 function piecesOf(v, part) {
   const m = v.mods?.[part];
   if (m?.pieces?.length) return m.pieces;
-  return Object.entries(v.tiers.web.pieces).filter(([, p]) => p.part === part).map(([k]) => k);
+  return Object.entries(v.tiers.web.pieces).filter(([, p]) => p.part === part && !p.bracket).map(([k]) => k);
+}
+
+// BRACKETS: the bracket pieces of this car's parts `owners` that the parts `words` (every part fitted: this car's own
+// and any from other cars) pick: per switch of an owner, the first option whose key one of them gives. [piece key]
+export function bracketsFor(v, owners, words) {
+  const have = new Set(), out = new Set(), K = v?.partKeys || {};
+  for (const p of words || []) for (const k of K[p] || []) have.add(k);
+  if (!have.size) return [];
+  for (const p of owners || []) for (const sw of v.mods?.[p]?.brackets || []) {
+    const k = Object.keys(sw).find(x => have.has(x));
+    if (k) for (const x of sw[k]) out.add(x);
+  }
+  return [...out];
 }
 
 // the part in each slot for configuration n with the player's mods on top: {slot: part}; mods {slot: part | null},
@@ -145,8 +207,10 @@ export function fitted(v, n, mods = {}) {
 // role}], hidden, paint, tier, bytes, exact, missing}, or null when the configuration isn't in the manifest. missing:
 // the mod parts picked that have no 3D model in the assets (the car is shown without them). clear (1.55.0): slots
 // whose part comes from another car (foreignFiles): the configuration's own part of each comes off, nothing goes in;
-// its wheels stay loaded but hidden (ref), as the bones the other car's wheels are put on
-export function assemble(v, n, tier = 'web', {mods = {}, clear = []} = {}) {
+// its wheels stay loaded but hidden (ref), as the bones the other car's wheels are put on. words (1.57.0): the parts
+// from other cars fitted too, whose keys pick this car's brackets as its own parts' do. parts: the part words fitted
+// (the configuration's with the mods on top), brackets: the bracket pieces they pick (bracketsFor)
+export function assemble(v, n, tier = 'web', {mods = {}, clear = [], words = []} = {}) {
   const c = v?.configs?.[String(n)];
   if (!c) return null;
   const W = v.tiers.web, T = v.tiers.hd || W, siren = sirenPieces(v, String(n));
@@ -173,6 +237,9 @@ export function assemble(v, n, tier = 'web', {mods = {}, clear = []} = {}) {
     add.push(...ks);
     hidden.push(...(v.mods[p]?.hides || []));
   }
+  // the brackets the fitted parts pick: none on most cars, as no part of theirs gives a bracket's key
+  const brackets = bracketsFor(v, parts, [...parts, ...hexList(words, 200)]);
+  add.push(...brackets.filter(k => !c.pieces.includes(k) && !add.includes(k)));
   const changed = drop.size > 0 || add.length > 0 || clear.length > 0;
   const files = [];
   const hdTier = tier === 'hd';
@@ -181,6 +248,8 @@ export function assemble(v, n, tier = 'web', {mods = {}, clear = []} = {}) {
   if (hdTier && !changed && c.hd) {
     files.push({src: c.hd, siren: false, role: 'body'});
     hidden = [];
+    // pieces a later export pass added to the configuration (the '90 Elegy's race seats): not in that file
+    for (const k of c.pieces) { const p = W.pieces[k]; if (p?.late) files.push({src: p.hd || p.src, siren: siren.has(k), role: p.role === 'wheel' || p.role === 'brake' ? 'wheel' : 'part'}); }
   } else {
     for (const src of (hdTier && v.tiers.hd ? T : W).body) files.push({src, siren: false, role: 'body'});
     for (const k of new Set([...c.pieces.filter(k => !drop.has(k)), ...add])) {
@@ -191,7 +260,7 @@ export function assemble(v, n, tier = 'web', {mods = {}, clear = []} = {}) {
     for (const k of refs) { const p = W.pieces[k]; if (p && !add.includes(k)) files.push({src: p.src, siren: false, role: 'wheel', ref: true}); }
   }
   for (const p of parts) { const d = v.decals[p]; if (d) files.push({src: hdTier && d.hd ? d.hd : d.src, siren: false, role: 'decal'}); }
-  return {files, hidden, paint: c.paint, tier: hdTier ? 'hd' : 'web', exact: c.exact, changed, missing,
+  return {files, hidden, paint: c.paint, tier: hdTier ? 'hd' : 'web', exact: c.exact, changed, missing, parts: [...parts], brackets,
     bytes: files.reduce((a, f) => a + (f.src.size || 0), 0)};
 }
 
@@ -199,11 +268,11 @@ export function assemble(v, n, tier = 'web', {mods = {}, clear = []} = {}) {
 // to show on this car: its pieces and stickers, marked foreign. The game fits a part on the car's own bones of the
 // names the part is modelled around, so the Showroom moves each of their bones onto this car's bone of that name
 // (viewer3d.js fitForeign); a bone this car hasn't got leaves the piece where it sits on its own model. [] when the
-// assets have no model of it
-export function foreignFiles(v, part, tier = 'web') {
+// assets have no model of it. words (1.57.0): the other parts fitted on the car, whose keys pick the part's brackets
+export function foreignFiles(v, part, tier = 'web', words = []) {
   if (!v || !HEX.test(part || '')) return [];
   const hd = tier === 'hd', out = [];
-  for (const k of piecesOf(v, part)) {
+  for (const k of new Set([...piecesOf(v, part), ...bracketsFor(v, [part], [part, ...hexList(words, 200)])])) {
     const p = (hd && v.tiers.hd?.pieces[k]) || v.tiers.web.pieces[k];
     if (p) out.push({src: hd && p.hd ? p.hd : p.src, siren: false, role: p.role === 'wheel' || p.role === 'brake' ? 'wheel' : 'part', foreign: true});
   }
@@ -293,6 +362,16 @@ export function mergeAssembly(asm, v, n, mods, merges, garage, tier = 'web') {
   const hd = tier === 'hd', now = fitted(v, n, mods), out = {...asm, files: [...asm.files], foreign: 0};
   const srcOfPiece = (d, k) => { const p = (hd && d.tiers.hd?.pieces[k]) || d.tiers.web.pieces[k]; return p ? (hd && p.hd ? p.hd : p.src) : null; };
   const urls = (d, part) => new Set([...piecesOf(d, part).map(k => srcOfPiece(d, k)?.url), d.decals?.[part]?.src?.url, d.decals?.[part]?.hd?.url].filter(Boolean));
+  // BRACKETS (1.57.0): every part now on the car, this car's own (less those a merge takes off) and the donors', picks
+  // the brackets of this car's parts and of the donors' parts by its keys
+  const own = new Set(asm.parts || []), words = new Set();
+  for (const m of merges) {
+    const d = garage?.[m.from];
+    if (!d) continue;
+    if (m.kit != null) { const off = new Set([...(m.offW || []), ...(m.goneW || [])]); for (const w of donorKits(d).find(k => k.cfg === String(m.kit))?.words || []) if (!off.has(w)) words.add(w); }
+    else if (m.part) { words.add(m.part); if (now[m.slot]) own.delete(now[m.slot]); }
+  }
+  for (const w of own) words.add(w);
   for (const m of merges) {
     const d = garage?.[m.from];
     if (!d) continue;
@@ -305,6 +384,7 @@ export function mergeAssembly(asm, v, n, mods, merges, garage, tier = 'web') {
       if (kit) add = kit.pieces.filter(k => !offP.has(k)).map(k => ({src: srcOfPiece(d, k), siren: true, role: 'part', fit: {...fit('part'), group: `${group}:${k}`}, mm: {from: m.from, kit: String(m.kit), w: d.tiers.web.pieces[k]?.part || ''}}));
     } else if (m.part) {
       add = piecesOf(d, m.part).map(k => { const p = d.tiers.web.pieces[k]; return {src: srcOfPiece(d, k), siren: false, role: p?.role === 'wheel' || p?.role === 'brake' ? 'wheel' : 'part', fit: fit(p?.role === 'wheel' ? 'wheel' : 'part'), mm: {from: m.from, slot: m.slot, w: m.part}}; });
+      for (const k of bracketsFor(d, [m.part], words)) if (!piecesOf(d, m.part).includes(k)) add.push({src: srcOfPiece(d, k), siren: false, role: 'part', fit: fit('part'), mm: {from: m.from, slot: m.slot, w: m.part}});
       const dc = d.decals?.[m.part];
       if (dc) add.push({src: hd && dc.hd ? dc.hd : dc.src, siren: false, role: 'decal', fit: fit('scale'), mm: {from: m.from, slot: m.slot, w: m.part}});
       // this car's own part in that slot out; for wheels every own wheel file stays as a hidden reference
@@ -320,6 +400,13 @@ export function mergeAssembly(asm, v, n, mods, merges, garage, tier = 'web') {
     out.files.push(...add);
     out.foreign += add.length;
   }
+  // this car's own brackets again: off where their part or the part giving their key went, on where a donor's part
+  // gives the key
+  const want = bracketsFor(v, own, words), was = new Set((asm.brackets || []).filter(k => !want.includes(k)).map(k => srcOfPiece(v, k)?.url));
+  out.files = out.files.filter(f => f.fit || !was.has(f.src.url));
+  const have = new Set(out.files.map(f => f.src.url));
+  for (const k of want) { const src = srcOfPiece(v, k); if (src && !have.has(src.url)) out.files.push({src, siren: false, role: 'part'}); }
+  out.brackets = want;
   out.bytes = out.files.reduce((a, f) => a + (f.src.size || 0), 0);
   out.changed = true;
   return out;

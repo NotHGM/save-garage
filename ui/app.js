@@ -12546,12 +12546,14 @@
     return GE_PS_OWNER.by.get(part) || '';
   }
   // the car to show with its parts from other cars: each part's pieces from the model it comes from, the car's own part
-  // of that slot off (garage3d.js assemble clear, foreignFiles)
+  // of that slot off (garage3d.js assemble clear, foreignFiles). Every part on the car picks the mount brackets of the
+  // car's parts and of the other cars' parts by its keys (words, 1.57.0)
   function geAsm(src, view, foreign, tier) {
-    const fs = Object.entries(foreign || {});
-    const asm = G3D_MOD_SYNC.assemble(src.gv, src.cfg, tier, {mods: view, clear: fs.map(([sl]) => joaat(sl))});
+    const fs = Object.entries(foreign || {}), words = fs.map(([, x]) => x.part);
+    const asm = G3D_MOD_SYNC.assemble(src.gv, src.cfg, tier, {mods: view, clear: fs.map(([sl]) => joaat(sl)), words});
     if (!asm || !fs.length) return asm;
-    const more = fs.flatMap(([, x]) => G3D_MOD_SYNC.foreignFiles(/^[0-9a-f]{8}$/.test(x.from || '') ? m3dFor('vehicle', x.from)?.garage : null, x.part, asm.tier));
+    const all = [...(asm.parts || []), ...words];
+    const more = fs.flatMap(([, x]) => G3D_MOD_SYNC.foreignFiles(/^[0-9a-f]{8}$/.test(x.from || '') ? m3dFor('vehicle', x.from)?.garage : null, x.part, asm.tier, all));
     return {...asm, files: [...asm.files, ...more], bytes: asm.bytes + more.reduce((a, f) => a + (f.src.size || 0), 0)};
   }
   const GE_PS_GRADE = {fits: 'Fits', mayNotShow: 'May not show', unsupported: 'Can’t be fitted'};
