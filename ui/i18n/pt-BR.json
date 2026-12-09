@@ -6906,5 +6906,9 @@
 "This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.": "As peças deste carro não podem ser gravadas aqui. Ative Experimental no topo da aba Garagem, ou escolha um carro estacionado numa vaga de garagem.",
 "Hide this car and show only the parts from other cars. Click one to hide or remove it.": "Esconde este carro e mostra só as peças de outros carros. Clique numa para escondê-la ou removê-la.",
 "A click puts a look on, another click takes it off. They add up. Parts from other cars are written even with Experimental off, the same as in Merge Cars.": "Um clique coloca um visual, outro clique tira. Eles se somam. As peças de outros carros são gravadas mesmo com Experimental desligado, como no Merge Cars.",
-"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "Qualquer veículo do jogo, para experimentar em 3D. As escolhas neles só são mostradas, nunca gravadas."
+"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "Qualquer veículo do jogo, para experimentar em 3D. As escolhas neles só são mostradas, nunca gravadas.",
+"Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "Salvo sem o colete à prova de balas: a Lucia não tem um, e o jogo pode não mostrar uma roupa salva com uma peça que ela não tem.",
+"Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "Salvo sem o colete à prova de balas: o Jason não tem um, e o jogo pode não mostrar uma roupa salva com uma peça que ele não tem.",
+"To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "Para escolher o espaço para onde vai uma roupa pronta, escolha a roupa em um espaço vazio.",
+"Goes into the outfit slot you chose when you save.": "Vai para o espaço de roupa que você escolheu ao salvar."
 }

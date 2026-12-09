@@ -127,7 +127,9 @@ class Looks(unittest.TestCase):
                 with self.subTest(lk['id']):
                     o = by[lk['base']]
                     self.assertEqual(o['who'], lk['who'])
-                    self.assertEqual(lk['kits'][:len(o['kits'])], [list(k) for k in o['kits']])
+                    # 1.57.0: less the pieces only an owner can wear (outfits.OWNED_ONLY, the Body Armor vest)
+                    base = [list(k) for k in o['kits'] if k[0] not in O.OWNED_ONLY.get(o['id'], ())]
+                    self.assertEqual(lk['kits'][:len(base)], base)
 
 
 class Page(unittest.TestCase):

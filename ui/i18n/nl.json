@@ -6906,5 +6906,9 @@
 "This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.": "De onderdelen van deze auto kunnen hier niet worden geschreven. Zet Experimenteel aan bovenaan het tabblad Garage, of kies een auto die op een garageplek staat.",
 "Hide this car and show only the parts from other cars. Click one to hide or remove it.": "Verberg deze auto en toon alleen de onderdelen van andere auto’s. Klik op een onderdeel om het te verbergen of te verwijderen.",
 "A click puts a look on, another click takes it off. They add up. Parts from other cars are written even with Experimental off, the same as in Merge Cars.": "Eén klik zet een look aan, nog een klik haalt hem eraf. Ze tellen op. Onderdelen van andere auto’s worden ook met Experimenteel uit geschreven, net als in Merge Cars.",
-"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "Elk voertuig uit de game, om in 3D te passen. Keuzes daarop worden alleen getoond, nooit geschreven."
+"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "Elk voertuig uit de game, om in 3D te passen. Keuzes daarop worden alleen getoond, nooit geschreven.",
+"Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "Opgeslagen zonder het kogelwerend vest: Lucia heeft het niet, en het spel toont een opgeslagen outfit met een stuk dat ze niet heeft misschien niet.",
+"Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "Opgeslagen zonder het kogelwerend vest: Jason heeft het niet, en het spel toont een opgeslagen outfit met een stuk dat hij niet heeft misschien niet.",
+"To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "Kies de outfit bij een lege plek om te kiezen in welke plek een kant-en-klare outfit komt.",
+"Goes into the outfit slot you chose when you save.": "Komt bij het opslaan in de outfitplek die je hebt gekozen."
 }
