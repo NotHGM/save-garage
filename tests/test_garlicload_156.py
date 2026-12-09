@@ -743,7 +743,8 @@ class KeyPage(unittest.TestCase):
         at_delete = view.index("'Delete the GTA VI save on the PS5.'")
         self.assertIn('keyBlock(st) || !S.keyCheck?.done', view[:at_delete])     # nothing about deleting until checked
         self.assertIn("api('/api/key-check')", self.JS)
-        self.assertIn("&& !keyBlock(st) ? '' : 'disabled'", view)             # Send stays off while the keys can't come
+        self.assertIn("data-act=\"upload\" ${sendReady(st) ? '' : 'disabled'}", view)   # Send stays off while the keys can't come
+        self.assertIn("S.sendSafe && !running() && !keyBlock(st);", self.JS)   # (sendReady, 1.57.0: also the safety notice ticked)
         self.assertIn('keyBusyCard(keyBlock(st), true)', view)                # the pause during a send-back, with its time
 
     def test_words_in_every_language(self):

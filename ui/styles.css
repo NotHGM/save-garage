@@ -2833,7 +2833,7 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 .local-recent { display: grid; gap: var(--sg-space-3); min-width: 0; }
 .dl-list { display: grid; gap: var(--sg-space-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
 .dl-list > li { display: grid; gap: var(--sg-space-2); min-width: 0; }
-.dl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sg-space-2); align-items: stretch; min-width: 0; }
+.dl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sg-space-2); align-items: stretch; min-width: 0; }
 .dl-card {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sg-space-4); width: 100%; min-height: 4rem;
   padding: .7rem 1rem; text-align: start; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2); background: var(--sg-surface-2);
@@ -2868,6 +2868,24 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 }
 .dl-del:active:not(:disabled) { transform: scale(var(--sg-press)); }
 .dl-del:disabled { opacity: .4; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {   /* Open the folder (1.57.0): not the delete button's red */
+  .dl-del.dl-folder:hover:not(:disabled) { color: var(--sg-text-1); border-color: rgb(255 255 255 / .32); background: var(--sg-surface-3); }
+}
+.dl-tag.raw { color: var(--sg-sign-yellow-text); }
+.dl-tag.ps5 .icon { width: .95rem; height: .95rem; }
+/* 1.57.0: where the downloads are kept, the Send back step's notice before the PS5's save is deleted, and a failed
+   send-back's "your save is safe" card */
+.saves-where { display: grid; gap: .4rem; margin-top: .5rem; }
+.saves-where .note { margin: 0; }
+.saves-where code { display: block; margin-top: .2rem; overflow-wrap: anywhere; font-size: var(--sg-text-small); color: var(--sg-text-1); }
+.callout.saves-safe > span { display: block; margin-top: .3rem; }
+.callout.saves-safe .row, .callout.send-safe .row, .callout.send-safe-after .row { margin-top: .6rem; }
+.callout.send-safe p, .callout.send-safe-after p { margin: .35rem 0 0; max-width: var(--sg-measure); }
+.callout.send-safe-after {
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335c26d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
+  --tint: rgb(53 194 109 / .08); border-color: rgb(53 194 109 / .45); margin-bottom: var(--sg-space-3);
+}
+.callout.send-safe-after strong { font-size: var(--sg-text-body, 1rem); }
 .dl-slots:empty { display: none; }
 .dl-slots { display: grid; gap: var(--sg-space-2); padding-inline-start: calc(2.75rem + var(--sg-space-4) + 1rem); }
 .saves.wrap { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }

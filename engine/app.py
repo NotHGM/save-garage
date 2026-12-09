@@ -1528,6 +1528,7 @@ def _select_console(c):
         STATE['console'] = {'host': c['host'], 'name': c['name'], 'hostId': c['hostId'], 'firmware': c['firmware']}
         STATE.update(session=None, slots=[], skipped=[], users=[], readyToUpload=False, user=None, entryId=None, reuseSummary=None,
                      titleCopy=None)
+        remember_console(STATE['console'])
         refresh_paired()
         try:
             restore_session()
@@ -3075,8 +3076,10 @@ def restore_session(selected_session=None):
                 s['applied'], s['changes'] = saved_edits(sess, f.name)
                 s['editedAt'] = saved_edit_date(sess, f.name)
             slots.append(s)
-    if not any(not s.get('decrypt') for s in slots):
+    if automatic and not any(not s.get('decrypt') for s in slots):
         return                                  # nothing decrypted: the Download step offers to decrypt it (_pending_decrypt)
+    # 1.57.0: one the player picked from the list opens even with nothing decrypted yet (a download GarlicSaves couldn't
+    # decrypt in an outage, listed since): its saves wait, and each is decrypted when it is opened, as after a download
     try:                                        # as job_download: a time param.sfo couldn't give, from the PS5's headers
         savetimes.fill_from_headers(slots + skipped, lib, entry_id)
     except Exception as exc:
@@ -3668,14 +3671,132 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
         CACHE.clear()
 
 
+def kept_download(path):
+    """Whether path is a download kept on this computer: a session folder (YYYYMMDD-HHMMSS) with its original saves
+    (orig/, copied as soon as the PS5 sent them, before any decrypt). 1.57.0: its decrypted copies (dec/) are no longer
+    needed to list it. Until then a download GarlicSaves couldn't decrypt (the GarlicSaves outage of December 2026) had
+    its original on disk but was left out of every list, so players thought their saves were gone."""
+    try:
+        return (re.fullmatch(r'[0-9]{8}-[0-9]{6}', path.name) is not None and not path.is_symlink() and path.is_dir()
+                and (path / 'orig').is_dir())
+    except OSError:
+        return False
+
+
+def has_decrypted(path):
+    """Whether a download has a decrypted copy of any of its saves (dec/sdimg_*), so its saves open as files."""
+    try:
+        return any(p.is_dir() for p in (path / 'dec').glob('sdimg_*'))
+    except OSError:
+        return False
+
+
 def offline_backups():
+    """Every download on this computer, from every PS5 and whichever pairing made it: {"<console>/<date>": folder},
+    read across all of DATA/consoles/<hostId>/sessions. Needs no PS5 chosen, so it lists them before pairing and after a
+    restart too."""
     sessions = {}
     for path in (DATA / 'consoles').glob('*/sessions/*'):
         device = path.parent.parent.name
-        if (re.fullmatch(r'[0-9a-fA-F]{12}', device) and re.fullmatch(r'\d{8}-\d{6}', path.name)
-                and (path / 'dec').is_dir() and (path / 'orig').is_dir()):
+        if re.fullmatch(r'[0-9a-fA-F]{12}', device) and kept_download(path):
             sessions[device + '/' + path.name] = path
     return sessions
+
+
+def console_names():
+    """{hostId in capitals: the PS5's name} for each console folder with a console.json (remember_console), so the
+    lists can say which PS5 a download came from."""
+    names = {}
+    for path in (DATA / 'consoles').glob('*/console.json'):
+        try:
+            name = json.loads(path.read_text('utf-8')).get('name')
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(name, str) and name.strip() and re.fullmatch(r'[0-9a-fA-F]{12}', path.parent.name):
+            names[path.parent.name.upper()] = name.strip()[:64]
+    return names
+
+
+def remember_console(c):
+    """Keep the chosen PS5's name next to its downloads (DATA/consoles/<hostId>/console.json): only adds or updates that
+    small file, never moves or removes anything."""
+    try:
+        folder = DATA / 'consoles' / c['hostId']
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / 'console.json').write_text(json.dumps({'hostId': c['hostId'], 'name': c.get('name') or ''}), 'utf-8')
+    except (OSError, KeyError, TypeError):
+        pass
+
+
+def saves_folder():
+    """Where the downloads are kept: DATA/consoles (on the Windows desktop app LOCALAPPDATA\\SaveGarage\\consoles), or
+    the data folder itself before the first download."""
+    root = DATA / 'consoles'
+    return root if root.is_dir() else DATA
+
+
+def downloads_listing(exclude=None):
+    """The downloads offline_backups() finds, for the page: their ids, the ones sent back, the ones not decrypted yet,
+    the copies recovered into them and each console's name. exclude: a hostId whose downloads are left out (the chosen
+    PS5's, which /api/local-history lists by date)."""
+    backups = offline_backups()
+    if exclude:
+        backups = {k: v for k, v in backups.items() if k.split('/')[0].upper() != exclude.upper()}
+    ordered = sorted(backups, key=lambda key: (key.split('/')[1], key), reverse=True)
+    recoveries = [{'id': key + '/' + copy.name, 'date': key.split('/')[1], 'created': int(recovery_made(copy))}
+                  for key in ordered for copy in recovery_copies(backups[key])]
+    return {'backups': ordered, 'recoveries': recoveries,
+            'sent': [key.split('/')[1] for key in ordered if (backups[key] / 'uploaded').exists()],
+            'sentIds': [key for key in ordered if (backups[key] / 'uploaded').exists()],
+            'notDecrypted': [key for key in ordered if not has_decrypted(backups[key])],
+            'consoles': console_names()}
+
+
+def kept_folder(item):
+    """The folder POST /api/local-open-folder opens: none given, where every download is kept (saves_folder); 'open',
+    the download open now; else a download or recovered copy the lists offer ("<date>" or "<date>/<copy>" of the chosen
+    PS5, "<console>/<date>" or "<console>/<date>/<copy>" of any). bad_slot for anything else."""
+    if item is None or item == '':
+        return saves_folder()
+    if not isinstance(item, str):
+        raise Fail('bad_slot')
+    if item == 'open':
+        if not STATE.get('session') or STATE.get('localEdit'):
+            raise Fail('no_session')
+        return source_snapshot(Path(STATE['session']))
+    found = None
+    if STATE.get('console') and re.fullmatch(r'[0-9]{8}-[0-9]{6}', item):
+        found = snapshot_history().get(item)
+    elif STATE.get('console') and re.fullmatch(r'[0-9]{8}-[0-9]{6}/[0-9a-f]{24}', item):
+        found = resolve_recovery(item, snapshot_history())
+    elif re.fullmatch(r'[0-9a-fA-F]{12}/[0-9]{8}-[0-9]{6}(?:/[0-9a-f]{24})?', item):
+        found = _resolve_offline_session(item)
+    if found is None:
+        raise Fail('bad_slot')
+    return found
+
+
+def open_folder(path):
+    """Show a folder in the computer's file manager (Explorer, Finder, the desktop's own). On Linux the packaged app's
+    opener gets the library path the app was started with, as open_browser does. open_folder_failed, with the folder as
+    the detail so the page can say where it is, when it can't."""
+    path = str(path)
+    try:
+        opener = getattr(os, 'startfile', None)
+        if opener is not None:
+            opener(path)
+            return
+        env = dict(os.environ)
+        if sys.platform.startswith('linux') and FROZEN:
+            orig = env.get('LD_LIBRARY_PATH_ORIG')
+            if orig:
+                env['LD_LIBRARY_PATH'] = orig
+            else:
+                env.pop('LD_LIBRARY_PATH', None)
+        subprocess.run(['open', path] if MAC else ['xdg-open', path], check=True, timeout=30, env=env,
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as e:
+        raise Fail('open_folder_failed', path) from e
 
 
 def _resolve_offline_recovery(key):
@@ -4282,11 +4403,13 @@ def poll_digest(path):
 
 
 def snapshot_history():
+    """The chosen PS5's downloads on this computer, {date: folder}: every one whose original is kept (kept_download),
+    decrypted or not."""
     history = {}
     if STATE.get('console') and not STATE.get('localEdit'):
         for root in (console_dir() / 'sessions',):
             for path in root.glob('????????-??????'):
-                if re.fullmatch(r'[0-9]{8}-[0-9]{6}', path.name) and (path / 'orig').is_dir() and (path / 'dec').is_dir():
+                if kept_download(path):
                     history.setdefault(path.name, path)
     return history
 
@@ -5216,6 +5339,11 @@ def public_state(polling=False):
             s['failover'] = fo
     # Polls snapshot the state under LOCK; hashing must not block other requests.
     s['backupReady'] = None if s['job']['status'] == 'running' else bool(verify and backup_ready(*verify, polling=polling))
+    # 1.57.0: how many downloads this computer keeps (every PS5's), and where, so the page can say they are safe before a
+    # PS5 is found; to this computer only, as the lists are
+    here = getattr(REQUEST, 'loopback', False)
+    s['savesHere'] = len(offline_backups()) if here else None
+    s['savesFolder'] = str(saves_folder()) if here else None
     return s
 
 
@@ -6257,11 +6385,7 @@ class H(BaseHTTPRequestHandler):
                 saves = backup_saves(session)
                 return self._send(200, {'slots': {name: s['title'] for name, s in saves.items()},
                                         'savedAt': {name: s['savedAt'] for name, s in saves.items()}})
-            ordered = sorted(backups, key=lambda key: (key.split('/')[1], key), reverse=True)
-            recoveries = [{'id': key + '/' + copy.name, 'date': key.split('/')[1], 'created': int(recovery_made(copy))}
-                          for key in ordered for copy in recovery_copies(backups[key])]
-            sent = [key.split('/')[1] for key in ordered if (backups[key] / 'uploaded').exists()]
-            return self._send(200, {'backups': ordered, 'recoveries': recoveries, 'sent': sent})
+            return self._send(200, dict(downloads_listing(), folder=str(saves_folder())))
         if path == '/api/drafts':                  # the unsaved edits kept for the saves open now (drafts.py)
             keys = [k for k in parse_qs(url.query).get('keys', [''])[0].split(',') if k][:64]
             mine = draft_keys()
@@ -6273,8 +6397,17 @@ class H(BaseHTTPRequestHandler):
                 history = snapshot_history()
                 recoveries = [{'id': recovery_key(copy), 'date': date, 'created': int(recovery_made(copy))}
                                   for date in sorted(history, reverse=True) for copy in recovery_copies(history[date])]
+                host = (STATE.get('console') or {}).get('hostId')
+                # 1.57.0: the other PS5s' downloads too (elsewhere, opened as files as before a PS5 is chosen), and the
+                # chosen PS5's not decrypted yet, so no download on this computer is ever missing from the list
+                others = downloads_listing(exclude=host) if host else downloads_listing()
                 return self._send(200, {'sessions': sorted(history, reverse=True), 'recoveries': recoveries,
-                                            'sent': [k for k, p in history.items() if (p / 'uploaded').exists()]})
+                                            'sent': [k for k, p in history.items() if (p / 'uploaded').exists()],
+                                            'notDecrypted': [k for k, p in history.items() if not has_decrypted(p)],
+                                            'console': host, 'consoles': others['consoles'],
+                                            'elsewhere': others['backups'], 'elsewhereRecoveries': others['recoveries'],
+                                            'elsewhereSent': others['sentIds'], 'elsewhereNotDecrypted': others['notDecrypted'],
+                                            'folder': str(saves_folder())})
         if path == '/api/pending-decrypt':
             return self._send(200, {'pending': pending_decrypt_public()})
         if path == '/api/key-check':                   # the Send back step, before it says to delete the PS5 save (1.56.0)
@@ -6682,6 +6815,11 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/local-delete':
                 delete_local_item(body.get('kind'), body.get('id'))
                 return self._send(200, {'ok': True, 'state': public_state()})
+            if path == '/api/local-open-folder':     # 1.57.0: Open the folder, where a download (or all of them) is kept
+                with LOCK:
+                    folder = kept_folder(body.get('id') if isinstance(body, dict) else None)
+                open_folder(folder)
+                return self._send(200, {'opened': True, 'path': str(folder)})
             if path == '/api/firewall/allow':          # Windows only, on the player's click: add the two rules elevated (UAC prompt)
                 if not winfirewall.supported():
                     raise Fail('not_supported')
