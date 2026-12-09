@@ -456,7 +456,14 @@ class Fetcher:
     by piece; -q keeps a ~/.curlrc out of it."""
 
     def __init__(self, proxy='', curl=None, user_agent=None):
-        self.proxy = proxy or ''
+        # Sanitise the proxy exactly as the GarlicSaves sign-in does (garlic.clean_proxy): a blank, whitespace or
+        # otherwise unusable value becomes '' so get() hands curl no -x at all and goes direct, rather than a bad -x
+        # that makes curl die (exit 43/5) and the Xbox key download or an update fail (GitHub #190, #209). garlic is
+        # imported here, not at module top, so bootstrap.py's minimal import closure (updater + ed25519, which installs
+        # an update without the rest of engine/ present) is unchanged; a Fetcher is only ever built in the running app,
+        # where garlic.py is there.
+        import garlic
+        self.proxy = garlic.clean_proxy(proxy)
         self.curl = curl or curl_path()
         self.user_agent = user_agent or USER_AGENT
 
