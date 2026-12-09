@@ -7043,5 +7043,7 @@
 "Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "保存时不含防弹衣：Lucia 没有防弹衣，而含有她没有的物品的已保存服装可能不会在游戏中显示。",
 "Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "保存时不含防弹衣：Jason 没有防弹衣，而含有他没有的物品的已保存服装可能不会在游戏中显示。",
 "To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "要选择现成服装放入的栏位，请在空栏位上选择该服装。",
-"Goes into the outfit slot you chose when you save.": "保存时会放入你选择的服装栏位。"
+"Goes into the outfit slot you chose when you save.": "保存时会放入你选择的服装栏位。",
+"Neckwear": "领带与领饰",
+"Pieces made for other characters may be swapped for the character’s own after a load. Masks like these stayed on when the outfit was worn from the car trunk: add the outfit to the trunk and change there.": "为其他角色制作的物品在读档后可能会被换成角色自己的物品。像这样的面具在从车辆后备箱穿上服装时没有掉落：把服装加入后备箱，然后在那里换装。"
 }

@@ -151,6 +151,9 @@ PIECES ONLY AN OWNER CAN WEAR: THE BODY ARMOUR (1.57.0, OWNED_ONLY)
   whichever of the two records a slot holds. OWNED_ONLY is that kind of piece in the bundled and story outfits: Lucia's
   vest (the three above and three story looks, among them The Cartel Heist 02 and 04) and three colours of Jason's vest
   in three of his story looks. Not tested on a console yet.
+  1.57.0: the Wardrobe offers the vest's colours and the motocross chest guards one at a time (items.OWNER_ONLY); they
+  stay pieces only an owner wears here (owned_only, _catalog): an outfit never adds one, so owning one is the player's
+  choice in the Wardrobe first.
 
 RISK: shown in the Wardrobe (no switch). The bundled outfits were tested on a PS5 after title update 930.087.001 (30 Nov
 2026, the owner's SARC0006), each in its own slot: they were listed in the game and could be worn. The nine 'leonida'
@@ -270,6 +273,9 @@ def mask_piece(g):
     """Whether this garment (int or hex) is a mask or face cover the car trunk tip is for (MASK TIP, 1.55.0): a
     trunk_piece that isn't an air tank."""
     g = int(g, 16) if isinstance(g, str) else g
+    p = tryonpieces.BY_ID.get('%08x' % g)
+    if p is not None and p['trunk'] and p['sub'] != 'masks':
+        return False                                    # 1.57.0: a try-on kit (hat, tie, watch...) has its own tip (KIT_TIP)
     return trunk_piece(g) and _kind(g)[0] != 'backpacktank'
 
 
@@ -369,15 +375,18 @@ def _body(rec):
 def _catalog(g, who):
     """The garment's catalogue entry when it is clothing the Wardrobe adds to this character, else None."""
     e = items.ITEMS.get(int(g, 16))
+    if e and int(g, 16) in items.OWNER_ONLY:
+        return None                                     # 1.57.0: body armour the Wardrobe adds only when asked (items.OWNER_ONLY)
     return e if e and items.WHO_CODE[who] in e['c'] and e['k'] not in GEAR else None
 
 
 def owned_only(g, who):
     """Whether a garment (hex or int) is a piece only an owner can wear in a saved outfit (PIECES ONLY AN OWNER CAN WEAR):
-    a garment of the game's item database that Save Garage doesn't add to this character's wardrobe."""
+    a garment of the game's item database that Save Garage doesn't add to this character's wardrobe, or (1.57.0) the
+    body armour its Wardrobe adds one at a time but an outfit never gives (items.OWNER_ONLY)."""
     h = g if isinstance(g, str) else '%08x' % g
-    return (h in gamewardrobeitems.GAME_ITEMS and (gamewardrobeitems.NOT_OFFERED.get(h) or (None, None))[1] == 'garment'
-            and _catalog(h, who) is None)
+    return (h in gamewardrobeitems.GAME_ITEMS and _catalog(h, who) is None
+            and ((gamewardrobeitems.NOT_OFFERED.get(h) or (None, None))[1] == 'garment' or int(h, 16) in items.OWNER_ONLY))
 
 
 # {outfit id: (garment hex, ...)}: the OWNED_ONLY pieces of each bundled and story outfit that holds one

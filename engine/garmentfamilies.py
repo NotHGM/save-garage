@@ -17,6 +17,8 @@ VARIANTS: item -> [key, colour, colour from, rgb, rgb from, looks]. colour from:
   (derived, for the search: "white gloves" finds a glove the game calls khaki that looks off-white), or null.
 ADDED BY HAND (1.53.1, put back after a regeneration): J:costumebondage_mr1_000, the Costume Bondage suit c98f25b5
   (items.TRY_ON; colour #0b0b0b from GTA VI Explorer, marked derived).
+ADDED BY HAND (1.57.0, put back after a regeneration): the Body Armor colours and chest guards the Wardrobe offers now
+  (the lines after the try-on pieces).
 ADDED BY HAND (1.54.0, put back after a regeneration): the families and variants of the other try-on pieces, from
   tryonpieces.py (the lines after VARIANTS); a family the table has (the Mascot costume's pieces) gets their ids added.
 """
@@ -7795,6 +7797,16 @@ for _k, _f in _fams.items():
     else:
         FAMILIES[_k] = _f
 VARIANTS.update(_vars)
+# 1.57.0 (ADDED BY HAND, put back after a regeneration): the Body Armor colours and motocross chest guards the Wardrobe
+# offers now (itemcatalog, tools/gen_itemdbwardrobe.py ARMOUR), in their model's family; colours the game's names of them
+for _h, _k, _c in (('4f08b5c2', 'L:armortorsomilitary_fr1_000:7daea743', 'Brown'),
+                   ('5c535057', 'L:armortorsomilitary_fr1_000:7daea743', 'Brown Camo'),
+                   ('e11d3a03', 'J:armortorsomilitary_mr1_000:7daea743', 'Earthy Green'),
+                   ('6ef3077f', 'L:armortorsomotorcross_fr1_000', 'Black, Red & Yellow'),
+                   ('c07229a3', 'J:armortorsomotorcross_mr1_000', 'Black & Lime Green')):
+    if _h not in VARIANTS:
+        FAMILIES[_k][6].append(_h)
+        VARIANTS[_h] = [_k, _c, 'game', None, None, None]
 
 
 def family(h):

@@ -42,7 +42,11 @@ STORY OUTFITS (1.53.0, story_rows)
   watch or a dressing (cutscene partials), a look whose garments and states are another look's or a bundled outfit's
   (duplicates), and a look whose garments less the jewellery, watches, earphones and glasses are another look's of
   the same group, or of any look kept when it has no mission of its own (near-duplicates: the first in the game's
-  order stays). A garment equip.HIDES lists for that
+  order stays). 1.57.0: leg armour (armorleg*) counts as the lower-body piece, so Jason's American football look 229
+  (938433be: a sports T-shirt over the football leg armour 942d1041) is a whole outfit; and a near-duplicate stays
+  when it holds a necklace that no other look or bundled outfit has (a bracelet, ring or watch more still makes a
+  near-duplicate), so Lucia's look 141 (07641f89: Evelyn's riviere necklace b1466056, with the chain bracelet 72f8d078
+  and the ring 1b87bd57, all worn in no other look) is offered. A garment equip.HIDES lists for that
   character (it hid whole saved outfits on a PS5) is taken out, with a note.
   Name: the mission the look is worn in (--missions: grade confirmed or likely), else the named bundled outfit whose
   garments it shares at MATCH or more (the plan's garment match), as "<Mission> 01", "<Mission> 02" when a mission
@@ -165,6 +169,9 @@ GRADES = ('confirmed', 'likely')      # the --missions grades a mission name is 
 BASE_BRA = '49400ca6'                 # Lucia's balcony bra under every look: left out of the garment match
 TORSO = {'top', 'full', 'outer', 'bodicebustier', 'bodicecorset'}
 LOWER = {'bottom', 'full'}
+LOWER_ARMOUR = re.compile(r'^armorleg.*$')     # 1.57.0: leg armour is a look's lower-body piece (Jason's football look)
+NECKLACE = 'neck'                              # 1.57.0: a near-duplicate with a necklace of its own stays (Lucia's look 141)
+TYPE_WORDS = {'armorlegfootball': 'American football leg armour'}     # 1.57.0: a type no word table has (Jason's look 229)
 ACCESSORY = re.compile(r'^(bracelet|piercing|neck|watch|rings.*|headphones.*|shades.*|specs.*)$')
 ARMOUR = re.compile(r'^armor.*$')
 NOTE_BASE = 'Built from the game’s own outfit, without the hair'
@@ -235,7 +242,7 @@ def _words(g, look):
     dr = next((x.get('drawable') or '' for x in look['parts'] if x['item'] == g), '')
     m = re.search(r'(?:^|_)([a-z]+)_(?:fr1|mr1)_', dr)
     t = m.group(1) if m else ''
-    w = itemcatalog.TYPES.get(t) or outfitdata.TYPES.get(t)
+    w = itemcatalog.TYPES.get(t) or outfitdata.TYPES.get(t) or TYPE_WORDS.get(t)
     if not w and t:
         w = t.capitalize()
     return w or 'Costume piece'
@@ -272,7 +279,7 @@ def story_rows(data, outfits, shown, missions, skip):
                 out['no garments'] = out.get('no garments', 0) + 1
                 continue
             slots = {d['kind'][g][1] for g, _ in kits}
-            if not slots & LOWER or (who == 'lucia' and not slots & TORSO):
+            if not (slots & LOWER or any(LOWER_ARMOUR.match(x) for x in slots)) or (who == 'lucia' and not slots & TORSO):
                 out['not a whole outfit'] = out.get('not a whole outfit', 0) + 1
                 continue
             notes = [NOTE_BASE]
@@ -315,8 +322,8 @@ def story_rows(data, outfits, shown, missions, skip):
             chapter = m.get('chapter')
             torso = next((g for want in ('outer', 'full', 'top', 'bodicebustier', 'bodicecorset') for g, _ in kits
                           if slot_of[g] == want), None)
-            second = next((g for want in (('feet',) if slot_of.get(torso) == 'full' else ('bottom', 'feet')) for g, _ in kits
-                           if slot_of[g] == want), None)
+            second = next((g for want in (('feet',) if slot_of.get(torso) == 'full' else ('bottom', 'armorlegfootball', 'feet'))
+                           for g, _ in kits if slot_of[g] == want), None)
             desc = [g for g in (torso, second) if g]
             words = [_words(g, look) for g in desc]
             core = frozenset(g for g, _ in kits if not ACCESSORY.match(slot_of[g]))
@@ -324,10 +331,15 @@ def story_rows(data, outfits, shown, missions, skip):
             cands.append({'who': who, 'oid': oid, 'index': index, 'kits': kits, 'notes': notes, 'mission': mission,
                           'grade': grade or (m.get('grade') or None), 'label': label if _label_ok(label, shown) else GENERIC,
                           'chapter': chapter, 'group': group, 'desc': desc, 'words': words, 'core': core})
+        worn = {}                                        # garment -> how many looks and bundled outfits wear it
+        for kits in [c['kits'] for c in cands] + [o['kits'] for o in outfits if o['who'] == who]:
+            for g in {g for g, _ in kits}:
+                worn[g] = worn.get(g, 0) + 1
         seen, cores = set(), set()
         for c in cands:                                  # near-duplicates: the first of a group stays, and one with no
             k = (c['group'], c['core'])                  # mission of its own goes when any look kept has its garments
-            if k in seen or (not c['mission'] and c['core'] in cores):
+            own = any(worn[g] == 1 and d['kind'][g][1] == NECKLACE for g, _ in c['kits'])        # a necklace of its own
+            if (k in seen or (not c['mission'] and c['core'] in cores)) and not own:
                 out['a near-duplicate'] = out.get('a near-duplicate', 0) + 1
                 c['drop'] = True
                 continue
