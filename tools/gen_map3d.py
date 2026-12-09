@@ -7,8 +7,8 @@ owner's tools; nothing is copied out of the game files as it is.
     python3 tools/gen_map3d.py [--interiors CATALOG] [--derived DIR --tiles-out DIR]
 
 ui/map/map3d.json (always written; format sg-map3d/1):
-  grid      the tile grid the 3D map uses: 1024 m squares (128 cells of the 8 m ground grid) from the ground grid's
-            north-west corner, cols x rows of them
+  grid      the tile grid the 3D map uses: 1024 m squares (128 cells of the 8 m ground grid) on whole multiples of
+            1024 m from the world's origin (the game model tiles' cells), cols x rows of them from x0 (west), y1 (north)
   levels    per category of places.json and places-vehicles.json, one character per place (in the file's order):
             's' street, 'a' above (a roof, an upper floor, a bridge or a deck), 'b' below (a tunnel, an underpass, a
             basement, under water), 'f' on a floor of an interior with several floors, '-' off the ground grid
@@ -338,7 +338,12 @@ def unpack_tile(b):
 
 
 def grid_of(G):
-    return {'x0': G['x_min'], 'y1': G['y_max'], 'size': TILE, 'cols': -(-G['w'] // CELLS), 'rows': -(-G['h'] // CELLS)}
+    """The tile grid: 1024 m squares on whole multiples of 1024 from the world's origin (the same squares as the game
+    model tiles' cells), covering the ground grid."""
+    x0 = (G['x_min'] // TILE) * TILE
+    y1 = -((-G['y_max']) // TILE) * TILE
+    x1, y0 = G['x_min'] + G['w'] * 8, G['y_max'] - G['h'] * 8
+    return {'x0': x0, 'y1': y1, 'size': TILE, 'cols': -(-(x1 - x0) // TILE), 'rows': -(-(y1 - y0) // TILE)}
 
 
 def tiles(derived, out, G):
@@ -349,7 +354,8 @@ def tiles(derived, out, G):
     ground = -302 + lo / 65535 * 706
     wpng = np.array(Image.open(derived / 'map' / 'water_8m.png')).astype(np.float64)
     water = np.where(wpng > 0, wpng / 100 - 100, np.nan)
-    ec, er = int((G['x_min'] - env['x_min']) // 8), int((env['y_max'] - G['y_max']) // 8)
+    grid = grid_of(G)
+    ec, er = int((grid['x0'] - env['x_min']) // 8), int((env['y_max'] - grid['y1']) // 8)
     blds = {}
     for line in open(derived / 'map' / 'buildings.jsonl', encoding='utf-8'):
         d = json.loads(line)
@@ -362,9 +368,8 @@ def tiles(derived, out, G):
         hgt = float(d['roof']) - float(d['base'])
         if L < 1 or Wd < 1 or hgt < 1:
             continue
-        col, row = int((cx - G['x_min']) // TILE), int((G['y_max'] - cy) // TILE)
+        col, row = int((cx - grid['x0']) // TILE), int((grid['y1'] - cy) // TILE)
         blds.setdefault((col, row), []).append((cx, cy, float(d['base']), hgt, L, Wd, math.atan2(e1[1], e1[0])))
-    grid = grid_of(G)
     n = CELLS + 1
     (out / 'l0').mkdir(parents=True, exist_ok=True)
     index, total = {}, 0
@@ -382,7 +387,7 @@ def tiles(derived, out, G):
             land = np.isnan(wsub) | (gsub > wsub + 0.5)
             if not b and not land.any():
                 continue                                   # open water: the page's coarse squares do
-            x0, y1 = G['x_min'] + col * TILE, G['y_max'] - row * TILE
+            x0, y1 = grid['x0'] + col * TILE, grid['y1'] - row * TILE
             raw = gzip.compress(pack_tile(col, row, x0, y1, gsub, wsub, b), 9, mtime=0)
             h = hashlib.sha256(raw).hexdigest()[:10]
             (out / 'l0' / ('%d_%d.%s.bin.gz' % (col, row, h))).write_bytes(raw)

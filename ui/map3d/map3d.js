@@ -21,7 +21,7 @@
 //   storage   a prefix for this browser's saved settings ('sg-map3d')
 // The controller: {el, mode, view(kind), zoom(f), centre(x, y, d), keepInView(x, y), where(), step(), setMarker(m),
 //   setNow(p), setSpots(list), setFound(Set), found, select(id), resize(), redraw(), dispose(), project(x, y), places}
-import {loadBase, loadGround, loadGameMap, loadVehicles, createTiles} from './data.js';
+import {loadBase, loadGround, loadGameMap, loadVehicles, createTiles, readArt, checkGlb} from './data.js';
 import {buildPlaces, placeText, floorLabel, INTERIOR_KIND, onLevel, counts, groupState, nextUnfound, exportFound, importFound,
   buildIndex, search, parseCoords, formatHash, parseHash, cluster, clampCam, flyAt, flyMs, ease, scaleBar, TILT, TIER,
   TELEPORT_LEVEL, LEVELS, FOUND_MODES} from './model.js';
@@ -92,8 +92,7 @@ export async function createMap3d(host, opts = {}) {
     const seg = (name, items, label) => `<div class="m3d-seg" role="group" aria-label="${esc(label)}">${items.map(([v, l]) => `<button type="button" data-${name}="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
     return `
     <div class="m3d-top">
-      ${seg('style', [['map', t('Map')], ['terrain', t('Terrain')]], t('Map style'))}
-      <button type="button" class="m3d-chip" data-act="night" aria-pressed="false">${esc(t('Night'))}</button>
+      ${seg('look', [['sat', t('Satellite')], ['map', t('Map')], ['night', t('Night')]], t('Map style'))}
       ${seg('dim', [['2d', '2D'], ['3d', '3D']], t('2D or 3D'))}
       <span class="m3d-grow"></span>
       <button type="button" class="m3d-icon" data-act="help" aria-label="${esc(t('How to use the map'))}" aria-expanded="false">${SVG.help}</button>
@@ -168,7 +167,7 @@ export async function createMap3d(host, opts = {}) {
   function levelName(l) { return {all: t('All'), above: t('Above'), street: t('Street'), below: t('Below')}[l] || l; }
 
   // ------------------------------------------------------------------------------------------------------ the data
-  let B, PL, A, index, engine, states;
+  let B, PL, A, index, engine, states, scene3 = null, flat2 = null, art = null;
   try {
     B = await loadBase(opts.dataBase || 'map/', {ground: opts.ground});
   } catch (e) {
@@ -181,7 +180,7 @@ export async function createMap3d(host, opts = {}) {
   let found = new Set(store.get('found', []));
   let foundMode = FOUND_MODES.includes(store.get('foundMode', 'show')) ? store.get('foundMode', 'show') : 'show';
   const saved = store.get('view', {});
-  let look = {style: saved.style === 'terrain' ? 'terrain' : 'map', night: !!saved.night};
+  let look = {style: saved.style === 'map' ? 'map' : 'sat', night: saved.style === 'map' && !!saved.night};
   let is3d = saved.is3d !== false;
   let level = 'all', sel = null, point = null, sizeKey = SIZES[saved.size] ? saved.size : 'm', names = saved.names !== false;
   let pin = null, nowP = null, spots = [], clusters = [], flash = null, floorsNear = null;
@@ -195,7 +194,8 @@ export async function createMap3d(host, opts = {}) {
     PL = buildPlaces(B.places, B.vehicles, B.m3);
     A = makeAtlas(PL.cats);
     index = buildIndex(PL, B.meta, (spots || []).map(s => ({kind: 'spot', key: 's:' + s.id, label: s.label, sub: s.sub, x: s.x, y: s.y, id: s.id})));
-    if (engine) states = engine.setPlaces(PL, A);
+    states = new Float32Array(4 * PL.n);
+    for (const e of [scene3, flat2]) e?.setPlaces(PL, A, states);
     sel = selId !== null && PL.byId.has(selId) ? PL.byId.get(selId) : null;
   }
   rebuildPlaces();
@@ -203,28 +203,45 @@ export async function createMap3d(host, opts = {}) {
 
   // ------------------------------------------------------------------------------------------------- the renderer
   const tiles = createTiles(B, {remote: opts.tiles || null, ground: true, loadGround: () => loadGround(B), log: m => console.info(m)});
-  async function makeEngine(force2d) {
-    const common = {onFrame, onRest, onLost, tiles, loadGameMap: () => loadGameMap(B), size: () => SIZES[sizeKey]};
-    if (!force2d && webglOK()) {
-      try { const m = await import('./scene.js'); return await m.createScene(stage, B, common); } catch (e) { console.warn('Map: 3D is unavailable, showing the flat map', e); }
-    }
-    const f = await import('./flat.js');
-    return f.createFlat(stage, B, common);
+  states = new Float32Array(4 * PL.n);
+  // two renderers over one camera, one set of places and one look: the 3D scene (scene.js, where WebGL works) and the
+  // 2D map (flat.js); only the one in use draws
+  const common = {onFrame, onRest, onLost, tiles, loadGameMap: () => loadGameMap(B), size: () => SIZES[sizeKey], checkGlb, log: m => console.info(m)};
+  const gl = webglOK();
+  async function get3d() {
+    if (scene3 || !gl) return scene3;
+    try {
+      const m = await import('./scene.js');
+      scene3 = await m.createScene(stage, B, {...common, look});
+      scene3.setPlaces(PL, A, states); scene3.setArt(art); scene3.setLevel(level);
+    } catch (e) { console.warn('Map: 3D is unavailable, showing the 2D map', e); scene3 = null; }
+    return scene3;
   }
-  engine = await makeEngine(false);
-  el.classList.toggle('is-flat-only', engine.kind === '2d');
-  states = engine.setPlaces(PL, A);
-  engine.setLook(look);
-  engine.setFlat(!is3d || engine.kind === '2d');
+  async function get2d() {
+    if (!flat2) {
+      const f = await import('./flat.js');
+      flat2 = f.createFlat(stage, B, common);
+      flat2.setPlaces(PL, A, states); flat2.setLook(look); flat2.setArt(art); flat2.setLevel(level);
+    }
+    return flat2;
+  }
+  function use(e) {
+    for (const x of [scene3, flat2]) if (x && x !== e) x.setActive(false);
+    engine = e;
+    e.setActive(true);
+  }
+  if (is3d && gl) await get3d();
+  if (!scene3) is3d = false;
+  use(is3d ? scene3 : await get2d());
+  el.classList.toggle('is-flat-only', !gl);
   $('.m3d-wait').hidden = true;
+  if (opts.art) readArt(opts.art, B.grid, m => console.info(m)).then(a => { art = a; for (const e of [scene3, flat2]) e?.setArt(a); el.classList.toggle('has-art', !!a); });
   async function onLost() {
-    say(t('3D stopped working in this browser, so the flat map is shown.'));
-    engine.dispose();
-    engine = await makeEngine(true);
+    say(t('3D stopped working in this browser, so the 2D map is shown.'));
+    scene3?.dispose(); scene3 = null;
     el.classList.add('is-flat-only');
-    states = engine.setPlaces(PL, A);
-    engine.setLook(look);
     is3d = false;
+    use(await get2d());
     applyCam(cam); updateStates(); syncUI();
   }
 
@@ -307,6 +324,7 @@ export async function createMap3d(host, opts = {}) {
       states[s] = scale; states[s + 1] = alpha; states[s + 2] = badge; states[s + 3] = g === sel ? 1 : 0;
     }
     engine.updatePlaces(SIZES[sizeKey]);
+    if (engine !== scene3) scene3?.updatePlaces(SIZES[sizeKey]);
   }
   // dense categories far out: a count per screen cell instead of hundreds of icons
   function recluster() {
@@ -548,7 +566,7 @@ export async function createMap3d(host, opts = {}) {
   // -------------------------------------------------------------------------------------------------------- levels
   function setLevel(lv, quiet) {
     level = lv;
-    engine.setLevel(lv);
+    for (const e of [scene3, flat2]) e?.setLevel(lv);
     updateStates();
     syncUI();
     if (!quiet) say(typeof lv === 'object' ? floorText(lv.inner, lv.floor) : t('Level: {0}', levelName(lv)));
@@ -747,7 +765,7 @@ export async function createMap3d(host, opts = {}) {
   }
   function applyLink(v) {
     if (!v) return false;
-    if (v.style !== look.style || v.night !== look.night) { look = {style: v.style, night: v.night}; engine.setLook(look); }
+    if (v.style !== look.style || v.night !== look.night) setLook({style: v.style === 'map' ? 'map' : 'sat', night: v.style === 'map' && v.night});
     if (v.flat === is3d) setDim(!v.flat, true);
     if (v.cats) setOn(v.cats);
     const c = {...cam, x: v.x, y: v.y};
@@ -850,7 +868,7 @@ export async function createMap3d(host, opts = {}) {
     const b = e.target.closest('button, [data-act]');
     if (!b || !el.contains(b)) return;
     const a = b.dataset.act;
-    if (b.dataset.style) { look = {...look, style: b.dataset.style}; engine.setLook(look); syncUI(); onRest(); return; }
+    if (b.dataset.look) { setLook(b.dataset.look === 'sat' ? {style: 'sat', night: false} : {style: 'map', night: b.dataset.look === 'night'}); return; }
     if (b.dataset.dim || b.dataset.dim2) { setDim((b.dataset.dim || b.dataset.dim2) === '3d'); return; }
     if (b.dataset.found !== undefined && b.closest('.m3d-seg')) { foundMode = b.dataset.found; store.set('foundMode', foundMode); recluster(); updateStates(); syncUI(); return; }
     if (b.dataset.tilt) { if (!is3d) setDim(true); fly({tilt: TILT[b.dataset.tilt]}, 400); return; }
@@ -859,7 +877,6 @@ export async function createMap3d(host, opts = {}) {
     if (b.dataset.only) { setOn([b.dataset.only], t('Showing only {0}.', META_CATS.find(c => c.id === b.dataset.only)?.name || '')); return; }
     if (b.dataset.r !== undefined) { pickResult(+b.dataset.r); return; }
     if (b.dataset.g !== undefined) { choose(+b.dataset.g, {fly: false}); return; }
-    if (a === 'night') { look = {...look, night: !look.night}; engine.setLook(look); syncUI(); onRest(); return; }
     if (a === 'help') { toggleHelp(); return; }
     if (a === 'north') { fly({bearing: 0, tilt: 0}, 500); return; }
     if (a === 'zin' || a === 'zout') { stop(); zoomAt(a === 'zin' ? 1.6 : 1 / 1.6); return; }
@@ -960,18 +977,39 @@ export async function createMap3d(host, opts = {}) {
     });
     handle.addEventListener('click', e => { if (handle.dataset.dragged) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   }
-  function setDim(three, quiet) {
-    if (three && engine.kind === '2d') { say(t('This browser can’t show 3D maps, so only the flat map is offered.')); return; }
-    is3d = three;
-    engine.setFlat(!is3d);
-    if (is3d) fly({tilt: cam.tilt < 5 ? TILT.map : cam.tilt}, quiet ? 0 : 400);
-    else fly({tilt: 0, bearing: 0}, quiet ? 0 : 400);
+  function setLook(l) {
+    look = l;
+    for (const e of [scene3, flat2]) e?.setLook(look);
     syncUI(); onRest();
   }
+  // 2D and 3D: the 3D camera eases to straight down, north up, before the 2D map takes over; the 3D one starts from
+  // there and tilts
+  let dimBusy = false;
+  async function setDim(three, quiet) {
+    if (dimBusy || three === is3d) { syncUI(); return; }
+    if (three && !gl) { say(t('This browser can’t show 3D maps, so only the 2D map is offered.')); return; }
+    dimBusy = true;
+    try {
+      if (three) {
+        const s3 = await get3d();
+        if (!s3) { say(t('This browser can’t show 3D maps, so only the 2D map is offered.')); return; }
+        is3d = true;
+        use(s3);
+        applyCam({...cam, tilt: 0, bearing: 0});
+        fly({tilt: cam.tilt < 5 ? TILT.map : cam.tilt}, quiet ? 0 : 450);
+      } else {
+        if (!quiet && !reduceMotion() && engine === scene3) { fly({tilt: 0, bearing: 0}, 380); await new Promise(r => setTimeout(r, 400)); }
+        is3d = false;
+        use(await get2d());
+        applyCam({...cam, tilt: 0, bearing: 0});
+      }
+      updateStates(); onFrame();
+    } finally { dimBusy = false; syncUI(); onRest(); }
+  }
   function syncUI() {
-    for (const b of $$('[data-style]')) b.setAttribute('aria-pressed', String(b.dataset.style === look.style));
+    const lk = look.style === 'sat' ? 'sat' : look.night ? 'night' : 'map';
+    for (const b of $$('[data-look]')) b.setAttribute('aria-pressed', String(b.dataset.look === lk));
     for (const b of $$('[data-dim], [data-dim2]')) b.setAttribute('aria-pressed', String((b.dataset.dim || b.dataset.dim2) === (is3d ? '3d' : '2d')));
-    $('[data-act="night"]').setAttribute('aria-pressed', String(look.night));
     for (const b of $$('.m3d-seg [data-found]')) b.setAttribute('aria-pressed', String(b.dataset.found === foundMode));
     for (const b of $$('[data-level]')) b.setAttribute('aria-pressed', String(b.dataset.level === level));
     el.classList.toggle('is-2d', !is3d);
@@ -1030,7 +1068,7 @@ export async function createMap3d(host, opts = {}) {
     onFrame();
   }
   const ctl = {
-    el, get mode() { return engine.kind === '2d' ? '2d' : is3d ? '3d' : 'game2d'; }, surface: stage, get places() { return B.places; },
+    el, get mode() { return is3d ? '3d' : '2d'; }, surface: stage, get places() { return B.places; },
     setMarker(m) { pin = m ? {...m, z: m.z ?? engine.heightAt(m.x, m.y)} : null; onFrame(); },
     setNow(p) { nowP = p ? {...p, z: (p.z ?? 1) - 1.5} : null; onFrame(); },
     setSpots,
@@ -1052,7 +1090,7 @@ export async function createMap3d(host, opts = {}) {
     resize() { engine.resize(); },
     stats() { return engine.stats(); },
     get engine() { return engine; },
-    dispose() { cancelAnimationFrame(anim); clearTimeout(hashTimer); engine.dispose(); el.remove(); },
+    dispose() { cancelAnimationFrame(anim); clearTimeout(hashTimer); scene3?.dispose(); flat2?.dispose(); el.remove(); },
   };
   return ctl;
 }

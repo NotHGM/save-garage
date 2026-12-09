@@ -318,3 +318,70 @@ export function createTiles(B, opts = {}) {
     forget(col, row) { cache.delete(col + '_' + row); },
   };
 }
+
+// ------------------------------------------------------------------------------------------- the game's own visuals
+// The map art (on the Save Garage assets site, <assets>/map/manifest.json; never bundled): the game's own textured
+// low-detail models of the city and the terrain as GLB tiles on the same 1024 m cells as our grid (an overview tier
+// for the whole map and a closer tier streamed near the camera), and a top-down picture pyramid rendered from them.
+// readArt(base) -> {base, overview: Map key -> tile, near: Map key -> tile, sat: {...} | null} or null; a tile is
+// {key: '<col>_<row>' of our grid, file (absolute URL), box [x0, y0, x1, y1] (map metres), bytes}. Read formats:
+//   sg-mapart/1        {tiles: [{key?, tier: 'overview' | 'near', file, box: [x0, y0, x1, y1] | bounds, bytes}],
+//                       satellite: {path: 'sat/{z}/{x}/{y}.webp', tile: 256, box: [x0, y0, x1, y1], zmin, zmax,
+//                       rows: 'north-first' | 'south-first'}}
+//   savegarage-map/1   {tiles: [{file, box: [x0, y0, x1, y1]}]}: one tier, the overview
+//   any manifest with chunks or tiles carrying tier, file and map_bounds or a glTF-frame cell
+export const ART_TIERS = {overview: 'overview', near: 'near', slod4: 'overview', slod3: 'overview', slod2: 'near', far: 'overview', close: 'near'};
+export function parseArt(j, base, grid) {
+  if (!j || typeof j !== 'object') return null;
+  const list = Array.isArray(j.tiles) ? j.tiles : Array.isArray(j.chunks) ? j.chunks : null;
+  if (!list) return null;
+  const out = {base, overview: new Map(), near: new Map(), sat: null, format: String(j.format || '')};
+  const tiersPresent = new Set(list.map(t => t?.tier || t?.lod).filter(Boolean));
+  for (const t of list.slice(0, 20000)) {
+    if (!t || typeof t.file !== 'string' || !/^[A-Za-z0-9_./-]+\.glb$/.test(t.file) || t.file.includes('..')) continue;
+    let tier = ART_TIERS[t.tier || t.lod] || (tiersPresent.size ? null : 'overview');
+    if (!tier && tiersPresent.size === 1) tier = 'overview';
+    if (!tier) continue;
+    // with several game tiers, the most distant one is the overview and the closest one streams near the camera
+    if (tiersPresent.has('slod4') && (t.tier || t.lod) === 'slod3') continue;
+    let b = null;
+    if (Array.isArray(t.box) && t.box.length === 4 && t.box.every(Number.isFinite)) b = t.box;
+    else if (Array.isArray(t.map_bounds) && t.map_bounds.length === 6) b = [t.map_bounds[0], t.map_bounds[1], t.map_bounds[3], t.map_bounds[4]];
+    else if (Array.isArray(t.cell) && t.cell.length === 4) b = [t.cell[0], -t.cell[3], t.cell[2], -t.cell[1]];
+    if (!b) continue;
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    const col = Math.floor((cx - grid.x0) / grid.size), row = Math.floor((grid.y1 - cy) / grid.size);
+    const url = new URL(t.file, base).href;
+    if (!url.startsWith(new URL('.', base).href)) continue;
+    out[tier].set(col + '_' + row, {key: col + '_' + row, col, row, file: url, box: b, bytes: +t.bytes || 0, tier});
+  }
+  const s = j.satellite;
+  if (s && typeof s.path === 'string' && /^[A-Za-z0-9_./{}-]+$/.test(s.path) && !s.path.includes('..') && Array.isArray(s.box) && s.box.length === 4 && s.box.every(Number.isFinite)) {
+    out.sat = {path: new URL('.', base).href + s.path, tile: +s.tile || 256, box: s.box, zmin: +s.zmin || 0, zmax: Number.isFinite(+s.zmax) ? +s.zmax : 6,
+      southFirst: s.rows === 'south-first'};
+  }
+  return out.overview.size || out.near.size || out.sat ? out : null;
+}
+export async function readArt(base, grid, log) {
+  if (!base || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
+  try {
+    const r = await fetch(base + 'manifest.json', {cache: 'no-cache', credentials: 'omit', mode: 'cors', signal: AbortSignal.timeout?.(10000)});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const a = parseArt(await r.json(), base + 'manifest.json', grid);
+    if (!a) throw new Error('not a map art manifest');
+    return a;
+  } catch (e) { log?.('map art: using the bundled map (' + (e?.message || e) + ')'); return null; }
+}
+// a GLB worth handing to the loader: the glTF 2 binary container, a sane size, and only extensions three.js reads
+// without a decoder (no Draco, no meshopt, no KTX2: those need WebAssembly)
+const GLB_EXT_OK = new Set(['KHR_mesh_quantization', 'KHR_texture_transform', 'KHR_materials_unlit']);
+export function checkGlb(buf, max = 48 << 20) {
+  if (buf.byteLength < 20 || buf.byteLength > max) throw new Error('glb: bad size');
+  const dv = new DataView(buf);
+  if (dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(4, true) !== 2) throw new Error('glb: not glTF 2');
+  const n = dv.getUint32(12, true);
+  if (dv.getUint32(16, true) !== 0x4e4f534a || 20 + n > buf.byteLength) throw new Error('glb: no JSON');
+  const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
+  for (const e of j.extensionsRequired || []) if (!GLB_EXT_OK.has(e)) throw new Error('glb: needs ' + e);
+  return j;
+}
