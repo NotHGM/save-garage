@@ -334,8 +334,49 @@ class BlockRules(unittest.TestCase):
                                'COMODO Firewall': 'comodo', 'ZoneAlarm Free Firewall': 'zonealarm', 'Reset Shield': ''})
 
     def test_status_asks_for_the_rule_details(self):
-        for field in ('DisplayName', 'DisplayGroup', 'PolicyStoreSource', 'PolicyStoreSourceType', '$_.Name'):
+        for field in ('DisplayName', 'DisplayGroup', 'PolicyStoreSource', 'PolicyStoreSourceType', '$_.Name', 'productState'):
             self.assertIn(field, W.PS_STATUS)
+
+    # productState: byte layout is pp ss dd; the 0x1000 bit of the status byte is set only while the firewall is on.
+    ON = str(0x41000)                                  # enabled, definitions up to date
+    ON_STALE_DEFS = str(0x61100)                       # enabled, definitions out of date (still on)
+    OFF = str(0x40000)                                 # listed but switched off
+    SNOOZED = str(0x40100)                             # snoozed/expired: status byte 0x01, on bit clear
+
+    def test_only_firewalls_reported_on_are_named(self):
+        # the 1.56.0 false positive: a product that is listed but switched off, expired or half-removed (a leftover OEM
+        # McAfee trial on a Malwarebytes-only PC, a half-removed Kaspersky) must not be named as an active firewall.
+        r = W.evaluate(raw(third=[{'name': 'McAfee Firewall', 'state': self.OFF},
+                                  {'name': 'Kaspersky Plus', 'state': self.SNOOZED},
+                                  {'name': 'Malwarebytes', 'state': self.OFF}]), PROG)
+        self.assertEqual(r['thirdParty'], [])
+        self.assertEqual(r['thirdPartyInfo'], [])
+
+    def test_no_third_party_av_names_nothing(self):
+        self.assertEqual(W.evaluate(raw(third=[]), PROG)['thirdParty'], [])
+        self.assertEqual(W.evaluate(raw(third=None), PROG)['thirdParty'], [])
+
+    def test_a_firewall_reported_on_is_still_named(self):
+        # detection must keep working when the product really is on (both the up-to-date and out-of-date status bytes).
+        r = W.evaluate(raw(third=[{'name': 'McAfee Firewall', 'state': self.ON},
+                                  {'name': 'Norton 360', 'state': self.ON_STALE_DEFS},
+                                  {'name': 'Avast Antivirus', 'state': self.OFF}]), PROG)
+        self.assertEqual(r['thirdParty'], ['McAfee Firewall', 'Norton 360'])
+        self.assertEqual({x['name']: x['vendor'] for x in r['thirdPartyInfo']}, {'McAfee Firewall': 'mcafee', 'Norton 360': 'norton'})
+
+    def test_unreadable_or_absent_state_is_treated_as_on(self):
+        # plain strings (old cached status, the other tests) and a blank/garbage state keep the product named: no state,
+        # no reason to drop it.
+        r = W.evaluate(raw(third=['Norton 360', {'name': 'ESET Security', 'state': ''}, {'name': 'Comodo', 'state': 'x'}]), PROG)
+        self.assertEqual(r['thirdParty'], ['Comodo', 'ESET Security', 'Norton 360'])
+
+    def test_failed_add_doesnt_blame_a_switched_off_firewall(self):
+        # with only a switched-off McAfee listed, a netsh failure must not be reported as a third-party firewall in charge
+        # (which would name McAfee); it falls back to the plain netsh reason.
+        off = {'checked': True, 'thirdParty': []}
+        self.assertEqual(W.fail_reason(None, 1, off), 'netsh')
+        on = {'checked': True, 'thirdParty': ['McAfee Firewall']}
+        self.assertEqual(W.fail_reason(None, 1, on), 'third_party')
 
 
 class DisableBlocks(unittest.TestCase):

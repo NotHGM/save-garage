@@ -3,8 +3,9 @@ inbound rule that lets the PS5 reach Save Garage on TCP 1004-1005 and UDP 1006.
 
 status() reads, never changes: the inbound rules that cover those ports for Save Garage's program on the Private
 profile, the network profiles in use (a Public network gets none of the Private rules), whether the firewall is on for
-the Private profile, and the firewall products Windows Security Center knows about (Avast, Norton and others have their
-own firewalls, which these rules don't reach). It runs one PowerShell command and parses its JSON, so nothing depends on
+the Private profile, and the third-party firewalls Windows Security Center reports as actually on (Avast, Norton and
+others have their own firewalls, which these rules don't reach); a product that is listed but switched off, expired or
+half-removed is not named, so a stale registration can't be mistaken for an active firewall (1.56.0 false positive). It runs one PowerShell command and parses its JSON, so nothing depends on
 the language Windows is in.
 
 allow() adds the two rules, only when the player clicks the button for it: one elevated netsh run (PowerShell's
@@ -54,7 +55,7 @@ $o.rules = @(Get-NetFirewallRule -Direction Inbound -Enabled True | ForEach-Obje
              protocol = [string]$p.Protocol; port = (@($p.LocalPort) -join ','); program = [string]$a.Program;
              id = [string]$_.Name; group = [string]$_.DisplayGroup; source = [string]$_.PolicyStoreSource;
              sourceType = [string]$_.PolicyStoreSourceType} })
-$o.thirdParty = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object { [string]$_.displayName })
+$o.thirdParty = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object { [ordered]@{name = [string]$_.displayName; state = [string]$_.productState} })
 $o.localRules = @(Get-NetFirewallProfile -PolicyStore ActiveStore | ForEach-Object { [ordered]@{name = [string]$_.Name; allow = [string]$_.AllowLocalFirewallRules} })
 $o.service = [string](Get-Service -Name mpssvc).Status
 ConvertTo-Json -InputObject $o -Depth 4 -Compress
@@ -121,6 +122,34 @@ def vendor_of(name):
     return ''
 
 
+def _state_enabled(state):
+    """Whether a Security Center product's firewall is actually on, from its productState. productState is a bitfield
+    whose middle byte is the on/off state; the 0x1000 bit is set only while the firewall is enabled. Windows keeps the
+    registration of a product that is switched off, snoozed, expired or improperly removed (an OEM McAfee trial, a
+    half-removed Kaspersky), and that stale entry still carries a displayName: naming it as an active firewall is the
+    1.56.0 false positive (a Malwarebytes-only PC told it had McAfee, a PC with no third-party AV told Kaspersky). A
+    blank or unreadable state counts as on, so detection isn't lost where Windows doesn't give a usable value."""
+    s = str(state or '').strip()
+    if not s:
+        return True
+    try:
+        v = int(s)
+    except ValueError:
+        try:
+            v = int(s, 16)
+        except ValueError:
+            return True
+    return bool(v & 0x1000)
+
+
+def _fw_product(entry):
+    """A Security Center FirewallProduct as (name, enabled). New shape: {'name', 'state'}. Old shape (and the tests'
+    plain strings, and any cached status from before 1.56.0): a bare name, taken as enabled since no state is known."""
+    if isinstance(entry, dict):
+        return str(entry.get('name', '')), _state_enabled(entry.get('state'))
+    return str(entry), True
+
+
 def _source(rule):
     """Where a rule comes from: 'local' (this computer, so it can be turned off here), 'policy' (group policy or MDM: an
     administrator controls it) or 'system' (Windows or a program keeps it: dynamic, generated, hard-coded)."""
@@ -184,7 +213,10 @@ def evaluate(raw, program):
                        'sourceType': str(r.get('sourceType') or ''), 'from': src,
                        'local': src == 'local' and bool(r.get('id')), 'anyProgram': prog.lower() in ('any', ''),
                        'ports': entry['ports']})
-    third = sorted({str(n) for n in _as_list(raw.get('thirdParty')) if n and 'windows' not in str(n).lower()})
+    # only firewalls Security Center reports as actually on: a switched-off, expired or half-removed product is still
+    # listed but isn't in charge, so naming it would be the 1.56.0 false positive (McAfee/Kaspersky claimed when absent)
+    products = [_fw_product(n) for n in _as_list(raw.get('thirdParty')) if n]
+    third = sorted({name for name, enabled in products if name and enabled and 'windows' not in name.lower()})
     # 1.56.0: an administrator's policy (group policy, Intune, Defender for Business) can say that only its own rules count:
     # AllowLocalFirewallRules False on the Private profile in the active store. Rules added here are then ignored.
     local = {str(x.get('name', '')).lower(): str(x.get('allow', '')) for x in _as_list(raw.get('localRules')) if isinstance(x, dict)}
