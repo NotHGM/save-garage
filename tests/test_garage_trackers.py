@@ -468,7 +468,8 @@ class PoliceLookIsThePlainCarButTheParts(unittest.TestCase):
         drop = (garage.G, garage.V_SERIAL, garage.V_KEY)
         self.assertEqual({k: x for k, x in rp['cols'].items() if k not in drop},
                          {k: x for k, x in rn['cols'].items() if k not in drop})
-        self.assertEqual(kp, kn)
+        # 1.57.0: the plain car has its model's trunk (TRUNKS OF ADDED CARS); the police look keeps the PS5-tested rows
+        self.assertEqual(kp, [k for k in kn if k[1] != garage.S_TRUNK])
         self.assertEqual(changed_sections(base, pol), changed_sections(base, plain))
         self.assertNotIn(garage.SEC_TRACK, changed_sections(base, pol))
         self.assertFalse({gt.SEC_UNLOCK, gt.SEC_AO, gt.SEC_SCP} & changed_sections(base, pol))

@@ -9422,7 +9422,9 @@
         // with its armed build (garage.py ARMED BUILDS, 1.54.0; experimental): gaTidy drops it on a model without one
         // an aircraft standout (garage.py STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS, 1.55.0) keeps its slot too; gaTidy
         // drops the slot from any other standout
-        ...(e.experimental === true && !a.edition && a.police !== true && /^[0-9a-f]{8}$/.test(String(a.slotModel || '')) ? {slotModel: String(a.slotModel), record: 'donor', ...(a.armed === true && !a.standout ? {armed: true} : {})} : {})});
+        ...(e.experimental === true && !a.edition && a.police !== true && /^[0-9a-f]{8}$/.test(String(a.slotModel || '')) ? {slotModel: String(a.slotModel), record: 'donor', ...(a.armed === true && !a.standout ? {armed: true} : {})} : {}),
+        // the trunk of the car this add puts in (garage.py TRUNKS OF ADDED CARS), as the Trunks tab left it
+        ...(!a.edition && a.trunkEdit && typeof a.trunkEdit === 'object' ? {trunkEdit: gaTrunkOut(a.trunkEdit)} : {})});
     }
     for (const pid of e.properties?.give || []) g.give[String(pid).toLowerCase()] = true;
     for (const p of e.plates || []) {
@@ -9467,7 +9469,8 @@
                   ...(gaSirenOk(a.siren) && a.police && a.record === 'donor' && !a.edition && !a.standout ? {siren: gaSirenOk(a.siren)} : {}),
                   ...(gaOwnerOk(a.owner) && !a.edition ? {owner: gaOwnerOk(a.owner)} : {}),
                   ...(a.policeSpec && !a.edition && !a.standout ? {policeSpec: true, record: 'donor'} : {}),
-                  ...(a.slotModel && !a.edition && !a.police ? {slotModel: a.slotModel, record: 'donor', ...(a.armed && !a.standout ? {armed: true} : {})} : {})}));
+                  ...(a.slotModel && !a.edition && !a.police ? {slotModel: a.slotModel, record: 'donor', ...(a.armed && !a.standout ? {armed: true} : {})} : {}),
+                  ...(a.trunkEdit && !a.edition ? {trunkEdit: gaTrunkOut(a.trunkEdit)} : {})}));
     const give = Object.keys(g.give || {}), plates = Object.values(g.plates || {}).map(p => ({key: p.key, from: p.from, to: p.to}));
     const upgrades = Object.entries(g.upgrades || {}).filter(([, a]) => Array.isArray(a) && a.length).map(([key, add]) => ({key, add}));
     const remove = Object.values(g.remove || {}).map(r => r.ident);
@@ -9491,11 +9494,7 @@
     const owners = Object.entries(g.owners || {}).map(([key, owner]) => ({key, owner: owner || null}));
     const specs = Object.entries(g.specs || {}).filter(([, x]) => typeof x === 'boolean').map(([key, police]) => ({key, police}));
     const moves = (g.moves || []).filter(m => m && m.key && m.to).map(m => ({key: m.key, to: m.to}));
-    const trunks = Object.values(g.trunks || {}).filter(t => t && t.guid).map(t => ({
-      guid: t.guid, ...(t.size !== undefined ? {size: t.size} : {}),
-      ...(Array.isArray(t.slots) ? {slots: t.slots.map(sl => ({slotIndex: sl.slotIndex, item: sl.item, qty: sl.qty || 1,
-        contents: (sl.contents || []).map(c => ({item: c.item, qty: c.qty || 1}))}))} : {})
-    }));
+    const trunks = Object.values(g.trunks || {}).filter(t => t && t.guid).map(t => ({guid: t.guid, ...gaTrunkOut(t)}));
     // shared cars (vehicleshare.py): experimental, so the edit says so; a car to replace that another pick takes out is left
     const shared = Object.values(g.shared || {}).filter(x => x.spot || (x.replace && !g.remove?.[x.replace] && !g.replace?.[x.replace]))
       .map(x => ({car: x.car, ...(x.spot ? {spot: x.spot} : {replace: x.replace}), ...(x.plate ? {plate: x.plate} : {}), ...(x.name ? {name: [...x.name]} : {})}));
@@ -9511,7 +9510,7 @@
     (e.mods || []).map(m => [m.key, Object.entries(m.set || {}).sort(), !!m.force]).sort(), (e.partSwaps || []).map(m => [m.key, Object.entries(m.set || {}).sort()]).sort(), (e.mmSwaps || []).map(m => [m.key, m.put, m.drop]).sort(), (e.sirens || []).map(x => [x.key, x.bar ?? '', x.livery ?? '', x.lights ?? '', !!x.sound]).sort(),
     (e.owners || []).map(x => [x.key, x.owner ?? '']).sort(), (e.moves || []).map(x => [x.key, x.to]),
     (e.shared || []).map(x => [JSON.stringify(x.car || {}), x.spot || '', x.replace || '', x.plate || '', (x.name || []).join(',')]).sort(),
-    (e.add || []).map(a => [Object.entries(a.mods || {}).sort(), a.siren?.bar ?? '', a.siren?.livery ?? '', a.siren?.lights ?? '', !!a.siren?.sound, a.owner ?? '', a.slotModel ?? '', !!a.policeSpec, !!a.armed]),
+    (e.add || []).map(a => [Object.entries(a.mods || {}).sort(), a.siren?.bar ?? '', a.siren?.livery ?? '', a.siren?.lights ?? '', !!a.siren?.sound, a.owner ?? '', a.slotModel ?? '', !!a.policeSpec, !!a.armed, JSON.stringify(a.trunkEdit ?? null)]),
     (e.specs || []).map(x => [x.key, !!x.police]).sort(),
     (e.trunks || []).map(t => [t.guid, t.size ?? -1, (t.slots || []).map(sl => [sl.slotIndex, sl.item, sl.qty || 1, (sl.contents || []).map(c => [c.item, c.qty || 1])])]).sort()]) : '';
   // the save's data, indexed once: the properties by id, the models by id with their search text, in list order
@@ -9602,7 +9601,7 @@
     if (Object.keys(g.sirens || {}).length || Object.keys(g.owners || {}).length || Object.values(g.add).some(a => gaSirenOk(a.siren) || a.owner)) return true;
     if ((g.moves || []).length) return true;          // a car moved to another spot (garage.py MOVING CARS: experimental)
     // TRUNKS (pull request #227): a trunk slot holding anything other than a stash bag (garage.py: experimental)
-    if (Object.values(g.trunks || {}).some(t => gaTrunkExp(G, t))) return true;
+    if (Object.values(g.trunks || {}).some(t => gaTrunkExp(G, t)) || Object.values(g.add || {}).some(a => a?.trunkEdit && gaTrunkExp(G, a.trunkEdit))) return true;
     return Object.keys(g.give).some(pid => GA_EXP.has(X.props.get(pid)?.kind));
   }
   const gaCap = garage => Number(String(garage || '').slice(-1)) || 1;
@@ -10201,8 +10200,24 @@
   }
 
   // ---- Trunk Editor (garage.py trunks): resize trunks (0/2/4/6/10 slots), edit stash bags & commodity qty, or test raw items
+  // cars this edit adds (garage.py TRUNKS OF ADDED CARS, 1.57.0): the Trunks tab lists them too, with the trunk the add
+  // writes (the model's, read()'s catalogue trunk); their edit rides on the add pick (trunkEdit) and is written once the
+  // car is in, so it is never lost to a car the save doesn't hold yet
+  const GA_TR_T5 = 180;            // Marked Bills T5 a unit, as testers were paid (garage.py TRUNK_COMMODITIES has the same)
+  function gaTrunkNew(file) {
+    const G = S.garage[file], g = gaDraft(file), X = gaIndex(G);
+    return Object.values(g.add || {}).filter(a => a && !a.edition && a.uid).map(a => {
+      const m = X.byId.get(a.model);
+      return {guid: 'new' + a.uid, pick: a, model: a.model, label: m?.label || a.model, where: 'new', trunk: {size: m?.trunk || 0, slots: [], value: 0}};
+    });
+  }
+  const gaTrunkVeh = (file, guid) => (S.garage[file]?.vehicles || []).find(x => x.guid === guid) || gaTrunkNew(file).find(x => x.guid === guid);
+  // a trunk edit as garage.py takes it ("trunks" entries, an add's "trunkEdit")
+  const gaTrunkOut = t => ({...(t.size !== undefined ? {size: t.size} : {}),
+    ...(Array.isArray(t.slots) ? {slots: t.slots.map(sl => ({slotIndex: sl.slotIndex, item: sl.item, qty: sl.qty || 1,
+      contents: (sl.contents || []).map(c => ({item: c.item, qty: c.qty || 1}))}))} : {})});
   function gaTrunkState(file, v) {
-    const g = gaDraft(file), staged = g.trunks?.[v.guid];
+    const g = gaDraft(file), staged = v.pick ? v.pick.trunkEdit : g.trunks?.[v.guid];
     const base = v.trunk || {size: 0, slots: [], value: 0};
     if (!staged) return {size: base.size || 0, slots: (base.slots || []).map(sl => ({
       slotIndex: sl.slotIndex ?? 0, item: sl.item, qty: sl.qty || 1,
@@ -10216,6 +10231,10 @@
   }
   function gaTrunkEnsure(file, v) {
     const g = gaDraft(file);
+    if (v.pick) {
+      if (!v.pick.trunkEdit) { const cur = gaTrunkState(file, v); v.pick.trunkEdit = {size: cur.size, slots: structuredClone(cur.slots)}; }
+      return v.pick.trunkEdit;
+    }
     if (!g.trunks[v.guid]) {
       const cur = gaTrunkState(file, v);
       g.trunks[v.guid] = {guid: v.guid, size: cur.size, slots: structuredClone(cur.slots)};
@@ -10240,7 +10259,7 @@
     const bagById = new Map((cat.bags || []).map(b => [b.id, b]));
     const commById = new Map((cat.commodities || []).map(c => [c.id, c]));
     const itemById = new Map((cat.items || []).map(x => [x.id, x]));
-    const vehs = [...(G.vehicles || [])].sort((a, b) => {
+    const vehs = [...(G.vehicles || []), ...gaTrunkNew(s.file)].sort((a, b) => {
       const ta = gaTrunkState(s.file, a), tb = gaTrunkState(s.file, b);
       if (ta.dirty !== tb.dirty) return ta.dirty ? -1 : 1;
       if ((tb.slots.length > 0) !== (ta.slots.length > 0)) return tb.slots.length - ta.slots.length;
@@ -10251,7 +10270,7 @@
     if (!S.ga.trunkGuid || !vehs.some(v => v.guid === S.ga.trunkGuid)) S.ga.trunkGuid = vehs[0].guid;
     const sel = vehs.find(v => v.guid === S.ga.trunkGuid) || vehs[0];
     const picOf = v => gaPicImg(X.byId.get(v.model), v);
-    const whereLbl = w => w === 'garage' ? 'Garage' : w === 'storage' ? 'Storage' : w === 'exclusive' ? 'Exclusive' : w === 'impound' ? 'Impound' : (w || 'Vehicle');
+    const whereLbl = w => w === 'garage' ? 'Garage' : w === 'storage' ? 'Storage' : w === 'exclusive' ? 'Exclusive' : w === 'impound' ? 'Impound' : w === 'new' ? 'Being added' : (w || 'Vehicle');
     const railItems = vehs.map(v => {
       const st = gaTrunkState(s.file, v), val = gaTrunkVal(G, st.slots), on = v.guid === sel.guid;
       return `<button type="button" class="gtr-veh${on ? ' is-on' : ''}${st.dirty ? ' is-dirty' : ''}" data-act="ga-tr-sel" data-guid="${esc(v.guid)}">
@@ -10274,14 +10293,17 @@
     const sizePills = (cat.sizes || [0, 2, 4, 6, 10]).map(n =>
       `<button type="button" class="gtr-sz${st.size === n ? ' is-on' : ''}" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${n}">${n === 0 ? 'None' : n === 10 ? '10 ★' : `${n}`}</button>`
     ).join('');
+    // a preset's worth from the catalogue's unit values (what testers were paid at a fence; none where it isn't known)
+    const preVal = pid => { const p = (cat.presets || []).find(x => x.id === pid); return (p?.contents || []).reduce((n, c) => n + (commById.get(c.item)?.unitValue || 0) * (c.qty || 0), 0); };
     const quickPresets = [
-      ['marked_t5_99', 'Marked Bills T5 ×99', '$356.4k'],
-      ['cocaine_99', 'Cocaine ×99', '$158.4k'],
-      ['meth_99', 'Crystal ×99', '$82.2k'],
-      ['weed_99', 'Weed ×99', ''],
-      ['lean_99', 'Lean ×99', ''],
-      ['jewelry_99', 'Jewelry ×99', '$20.8k'],
-    ];
+      ['marked_t5_99', 'Marked Bills T5 ×99'],
+      ['cocaine_99', 'Cocaine ×99'],
+      ['meth_99', 'Crystal ×99'],
+      ['weed_99', 'Weed ×99'],
+      ['lean_99', 'Lean ×99'],
+      ['jewelry_99', 'Jewelry ×99'],
+    ].map(([pid, lbl]) => [pid, lbl, preVal(pid) ? `$${nf.format(preVal(pid))}` : '']);
+    const t5 = commById.get('faef2a6a')?.unitValue || GA_TR_T5;
 
     const itemGroups = ['Weapons', 'Consumables', 'Stash Bags', 'Commodities'];
     const itemOpts = itemGroups.map(grp => {
@@ -10380,7 +10402,7 @@
         <div class="gtr-toolbar">
           <div class="gtr-acts">
             ${st.size > 0 ? `<button type="button" class="btn small primary" data-act="ga-tr-fill" data-guid="${esc(sel.guid)}" data-preset="marked_t5_99">Fill all with Marked Bills T5 ×99</button>
-              <label class="gtr-val-wrap" title="Target dollar value per bag ($3,600/unit Marked Bills T5, max 99 = $356,400)"><span>Bag target $</span><input class="gtr-val" type="number" id="tr-target-val-${esc(sel.guid)}" min="3600" max="${3600 * qtyMax}" step="3600" value="${3600 * qtyMax}" placeholder="Target $ per bag" aria-label="Bag target dollars"></label>
+              <label class="gtr-val-wrap" title="Target dollar value per bag ($${nf.format(t5)}/unit Marked Bills T5, max ${qtyMax} = $${nf.format(t5 * qtyMax)})"><span>Bag target $</span><input class="gtr-val" type="number" id="tr-target-val-${esc(sel.guid)}" min="${t5}" max="${t5 * qtyMax}" step="${t5}" value="${t5 * qtyMax}" placeholder="Target $ per bag" aria-label="Bag target dollars"></label>
               <button type="button" class="btn small" data-act="ga-tr-fillval" data-guid="${esc(sel.guid)}">Fill all to $</button>
               <button type="button" class="btn small quiet" data-act="ga-tr-clear" data-guid="${esc(sel.guid)}">Clear all</button>` : ''}
           </div>
@@ -10402,7 +10424,7 @@
   function gaTrunkAct(b) {
     const s = slotOf(S.slot), G = s && S.garage[s.file];
     if (!G) return;
-    const g = gaDraft(s.file), a = b.dataset.act, guid = b.dataset.guid, v = (G.vehicles || []).find(x => x.guid === guid);
+    const g = gaDraft(s.file), a = b.dataset.act, guid = b.dataset.guid, v = gaTrunkVeh(s.file, guid);
     if (!v) return;
     const slot = Number(b.dataset.slot), qtyMax = G.trunkCatalog?.qtyMax || 99;
     if (a === 'ga-tr-sel') { S.ga.trunkGuid = guid; gaTrunkRender(); return; }
@@ -10414,7 +10436,7 @@
       else tr.slots = (tr.slots || []).filter(x => x.slotIndex < sz);
       gaTidy(s.file); gaTrunkRender(); return;
     }
-    if (a === 'ga-tr-reset') { delete g.trunks[guid]; gaTidy(s.file); gaTrunkRender(); return; }
+    if (a === 'ga-tr-reset') { if (v.pick) delete v.pick.trunkEdit; else delete g.trunks[guid]; gaTidy(s.file); gaTrunkRender(); return; }
     if (a === 'ga-tr-clear') { const tr = gaTrunkEnsure(s.file, v); tr.slots = []; gaTidy(s.file); gaTrunkRender(); return; }
     if (a === 'ga-tr-fill') {
       const pre = (G.trunkCatalog?.presets || []).find(p => p.id === (b.dataset.preset || 'cocaine_99'));
@@ -10425,8 +10447,11 @@
       gaTidy(s.file); gaTrunkRender(); return;
     }
     if (a === 'ga-tr-fillval') {
-      const dollars = Math.max(3600, parseInt($(`#tr-target-val-${guid}`)?.value || '356400', 10) || 356400);
-      const qty = Math.max(1, Math.min(qtyMax, Math.round(dollars / 3600)));
+      // Marked Bills T5 at the catalogue's unit value (garage.py TRUNK_COMMODITIES): the most bills that stay within
+      // the target, at least one and at most a full stack
+      const unit = (G.trunkCatalog?.commodities || []).find(c => c.id === 'faef2a6a')?.unitValue || GA_TR_T5;
+      const dollars = Math.max(unit, parseInt($(`#tr-target-val-${guid}`)?.value || String(unit * qtyMax), 10) || unit * qtyMax);
+      const qty = Math.max(1, Math.min(qtyMax, Math.floor(dollars / unit)));
       const tr = gaTrunkEnsure(s.file, v), n = tr.size || 6;
       tr.size = n;
       tr.slots = Array.from({length: n}, (_, i) => ({slotIndex: i, item: '0f8b3aa4', qty: 1, contents: [{item: 'faef2a6a', qty}]}));
@@ -10491,7 +10516,7 @@
     if (!G) return;
     const d = el.dataset, qtyMax = G.trunkCatalog?.qtyMax || 99;
     if (d.gaTrSize !== undefined) {
-      const v = (G.vehicles || []).find(x => x.guid === d.gaTrSize);
+      const v = gaTrunkVeh(s.file, d.gaTrSize);
       if (!v) return;
       const sz = parseInt(el.value, 10);
       const tr = gaTrunkEnsure(s.file, v);
@@ -10501,7 +10526,7 @@
       gaTidy(s.file); gaTrunkRender(); return;
     }
     if (d.gaTrCqty !== undefined) {
-      const v = (G.vehicles || []).find(x => x.guid === d.gaTrCqty);
+      const v = gaTrunkVeh(s.file, d.gaTrCqty);
       if (!v) return;
       const slot = Number(d.slot), ci = Number(d.ci);
       const qty = Math.max(1, Math.min(qtyMax, parseInt(el.value, 10) || 1));
@@ -10510,17 +10535,17 @@
       gaTidy(s.file); gaTrunkRender(); return;
     }
     if (d.gaTrCval !== undefined) {
-      const v = (G.vehicles || []).find(x => x.guid === d.gaTrCval);
+      const v = gaTrunkVeh(s.file, d.gaTrCval);
       if (!v) return;
       const slot = Number(d.slot), ci = Number(d.ci), unit = Math.max(1, parseInt(d.unit || '1600', 10) || 1600);
       const dollars = Math.max(unit, parseInt(el.value, 10) || unit);
-      const qty = Math.max(1, Math.min(qtyMax, Math.round(dollars / unit)));
+      const qty = Math.max(1, Math.min(qtyMax, Math.floor(dollars / unit)));
       const tr = gaTrunkEnsure(s.file, v), sl = tr.slots.find(x => x.slotIndex === slot);
       if (sl?.contents?.[ci]) sl.contents[ci].qty = qty;
       gaTidy(s.file); gaTrunkRender(); return;
     }
     if (d.gaTrSqty !== undefined) {
-      const v = (G.vehicles || []).find(x => x.guid === d.gaTrSqty);
+      const v = gaTrunkVeh(s.file, d.gaTrSqty);
       if (!v) return;
       const slot = Number(d.slot);
       const qty = Math.max(1, Math.min(qtyMax, parseInt(el.value, 10) || 1));
@@ -10577,7 +10602,7 @@
       ['mine', 'Your garages', 'car', nf.format(totalCars), mineStaged],
       ['studio', 'Mod shop', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {})]).size + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],
       ['merge', 'Merge Cars', 'sparkles', nf.format(geCars(s, plan).length), Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length).length],   // MY MODS
-      ['trunks', 'Trunks', 'trunk', nf.format((G.vehicles || []).filter(v => (v.trunk?.size || 0) > 0).length), Object.keys(g.trunks || {}).length],
+      ['trunks', 'Trunks', 'trunk', nf.format((G.vehicles || []).filter(v => (v.trunk?.size || 0) > 0).length), Object.keys(g.trunks || {}).length + Object.values(g.add || {}).filter(a => a?.trunkEdit).length],
       ['add', 'Add a car', 'plus', nf.format(visCatalog), addPicks, addActive],
       ['police', 'Police & emergency', 'wanted', nf.format((G.policeLooks || []).length), polPicks],
       ['special', 'Edition & Special', 'trophy', nf.format(edSpecCount), specPicks],
@@ -14633,7 +14658,9 @@
     ...Object.keys(g.untag || {}).map(k => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Red tag: ${v ? name(v.model) : k}`, value: 'tagged', newValue: 'cleared'}; }),
     ...Object.keys(g.untrack || {}).map(k => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Tracker: ${v ? name(v.model) : k}`, value: v?.trackerKind === 'integrated' ? 'standard' : v?.trackerKind || 'advanced', newValue: 'removed'}; }),
     ...Object.entries(g.specs || {}).map(([k, on]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Police spec: ${v ? name(v.model) : k}`, value: v?.policeSpec ? 'police spec' : 'normal spec', newValue: on ? 'police spec' : 'normal spec'}; }),
-    ...Object.entries(g.trunks || {}).map(([, tr]) => { const v = (G.vehicles || []).find(x => x.guid === tr.guid); return {label: `Trunk: ${v ? v.label : tr.guid}`, value: `${v?.trunk?.size || 0}-slot (${v?.trunk?.slots?.length || 0} items)`, newValue: `${tr.size ?? v?.trunk?.size ?? 0}-slot (${(tr.slots || []).length} items)`}; }), ...tracker];
+    ...Object.entries(g.trunks || {}).map(([, tr]) => { const v = (G.vehicles || []).find(x => x.guid === tr.guid); return {label: `Trunk: ${v ? v.label : tr.guid}`, value: `${v?.trunk?.size || 0}-slot (${v?.trunk?.slots?.length || 0} items)`, newValue: `${tr.size ?? v?.trunk?.size ?? 0}-slot (${(tr.slots || []).length} items)`}; }),
+    // the trunk of a car this edit adds (garage.py TRUNKS OF ADDED CARS)
+    ...gaTrunkNew(file).filter(v => v.pick.trunkEdit).map(v => ({label: `Trunk: ${v.label}`, value: `${v.trunk.size}-slot (0 items)`, newValue: `${v.pick.trunkEdit.size ?? v.trunk.size}-slot (${(v.pick.trunkEdit.slots || []).length} items)`})), ...tracker];
   }
 
   // what a value in All stats or Save data stands for: a game name (left as it is), or one of Save Garage's own words,

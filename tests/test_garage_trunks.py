@@ -21,11 +21,11 @@ class TrunkCatalogTests(unittest.TestCase):
         t5 = by_comm['faef2a6a']
         coke = by_comm['e60d02f5']
         self.assertEqual(t5['label'], 'Marked Bills T5')
-        self.assertEqual(t5['unitValue'], 3600)
-        self.assertEqual(t5['unitValue'] * garage.TRUNK_QTY_MAX, 356400)
+        self.assertEqual(t5['unitValue'], 180)                  # 1.57.0: what testers were paid (was 3600)
+        self.assertEqual(t5['unitValue'] * garage.TRUNK_QTY_MAX, 17820)
         self.assertEqual(coke['label'], 'Cocaine')
-        self.assertEqual(coke['unitValue'], 1600)
-        self.assertEqual(coke['unitValue'] * garage.TRUNK_QTY_MAX, 158400)
+        self.assertEqual(coke['unitValue'], 1200)               # 1.57.0: a brick at Tyrone's (was 1600)
+        self.assertEqual(coke['unitValue'] * garage.TRUNK_QTY_MAX, 118800)
 
         by_preset = {p['id']: p for p in garage.TRUNK_CATALOG['presets']}
         self.assertIn('marked_t5_99', by_preset)
@@ -152,7 +152,7 @@ class TrunkViewTests(unittest.TestCase):
         }
         res = garage._trunk_view(view, veh_row)
         self.assertEqual(res['size'], 10)
-        self.assertEqual(res['value'], 356400 + 1600)
+        self.assertEqual(res['value'], 17820 + 1200)
         self.assertEqual(len(res['slots']), 1)
         self.assertEqual(res['slots'][0]['slotIndex'], 0)
         self.assertEqual(len(res['slots'][0]['contents']), 2)
