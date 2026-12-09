@@ -943,7 +943,12 @@ def _left_out_log(plans):
 # again), WWRRRYYYYY (4 Dec, the salon no longer stuck on one style) and Spiker (4 Dec, "i can finally change my tattoos
 # and hair"). One report (Patch, 5 Dec, 1.50.0) of Lucia's tattoos still stuck after Add everything, unclear whether
 # this remove was used.
-REMOVABLE_KINDS = frozenset({'hair', 'makeup', 'nail_polish', 'toenail_polish', 'grillz', 'tattoo'})
+# 1.57.0 (vitherenegade, Discord, 9 Dec 2026: Lucia's piercings back after the look fix and Remove both): piercings too,
+# the catalogue's piercings in the main list only (the face piercings the shop sells, lookrepair.py SHOP PIERCINGS: an
+# older "Add everything" put all 28 of Lucia's there, a form the game writes only for the ones bought). The game's own
+# ear piercings are wardrobe-list rows and never one of these. A piercing's kits in the character's records go with its
+# row (lookrepair.take_out), so none stays on with no row left; taking them out together isn't tested on a PS5 yet.
+REMOVABLE_KINDS = frozenset({'hair', 'makeup', 'nail_polish', 'toenail_polish', 'grillz', 'tattoo', 'piercing'})
 
 
 def _array_tokens(t, vs):
@@ -1269,15 +1274,17 @@ def remove_choice(b, who=None):
 
 def remove(b, choice):
     """choice: {'remove': [{'owner': 'lucia' | 'jason', 'item': '<8 hex>'}]} -> (new bytes, log). Only hair, make-up, nail
-    polish, grillz and tattoos can be removed (REMOVABLE_KINDS); anything else is refused. The other character's cosmetics
-    too: a "give everything" save can hold Jason's tattoos and hairstyles in Lucia's inventory (and the other way round),
-    and removable_status lists every one a character has, so the Remove button stages them (Discord, 4 Dec 2026: Remove
-    then save failed with save_not_offered while the catalogue's character check was here). A row the character doesn't
-    have is skipped. Every change is checked against the row it removes before it is written.
+    polish, grillz, tattoos and (1.57.0) main-list piercings can be removed (REMOVABLE_KINDS); anything else is refused.
+    The other character's cosmetics too: a "give everything" save can hold Jason's tattoos and hairstyles in Lucia's
+    inventory (and the other way round), and removable_status lists every one a character has, so the Remove button
+    stages them (Discord, 4 Dec 2026: Remove then save failed with save_not_offered while the catalogue's character
+    check was here). A row the character doesn't have is skipped. Every change is checked against the row it removes before it is written.
     Tattoos (after 1.54.0, tatfix-155): a catalogue tattoo goes through tattoos.py, its rows and its kit in every look
     record together, as the game never holds one without the other. 1.54.0 took out the row only, and when the game had
     written the kit the tattoo stayed on (ririlicious.png, Discord, 7 Dec 2026). A save whose looks tattoos.py can't read
-    (tattoo_layout: early in the Prologue, or laid out another way) still has the rows taken out, as before."""
+    (tattoo_layout: early in the Prologue, or laid out another way) still has the rows taken out, as before.
+    Piercings (1.57.0): a catalogue piercing's main-list rows, and its kits in every record of the character
+    (lookrepair.take_out), together; where the kits can't be taken out safely the piercings stay (_piercing_targets)."""
     if not isinstance(choice, dict) or set(choice) - {'remove'} or not isinstance(choice.get('remove', []), list):
         raise fl.FeatureError('bad_request')
     targets = defaultdict(set)
@@ -1287,12 +1294,13 @@ def remove(b, choice):
         item = _hex(e.get('item'))
         c = ITEMS.get(item)
         if c is not None and c['k'] not in REMOVABLE_KINDS:     # whichever character the catalogue has it for; an item the
-            raise fl.FeatureError('not_offered', "Item %s isn't a hairstyle, make-up, nail, grillz or tattoo item, so it isn't removed"
+            raise fl.FeatureError('not_offered', "Item %s isn't a hairstyle, make-up, nail, grillz, piercing or tattoo item, so it isn't removed"
                                   % _what(item))                # catalogue doesn't list: only its rows at SHOP_SLOTS go (_shop_kind)
         targets[e['owner']].add(item)
     if not any(targets.values()):
         return b, []
     b0, tlog = b, []
+    pier, plog = _piercing_targets(b, targets)
     tat = [{'owner': w, 'item': '%08x' % h} for w in sorted(targets) for h in sorted(targets[w])
            if (ITEMS.get(h) or {}).get('k') == 'tattoo']
     if tat:
@@ -1308,13 +1316,14 @@ def remove(b, choice):
     t = s.text(SEC)
     top, invs = guns._inventories(t)
     plans = {}                                                   # who -> (sorted del positions, kind counts)
+    v_rows = {}                                                  # who -> the rows taken out
     for who, want in targets.items():
         inv = invs[NTH[who]]
         v = guns._view(inv, who)
         parents = {r['parent_guid'] for r in v['rows'] if r['parent_guid'] != r['guid']}
         del_pos, removed, del_rows = [], Counter(), []
         for r in v['rows']:
-            if r['list'] == 1 and r['item'] in want and (kind := _shop_kind(r, v)):
+            if r['list'] == 1 and r['item'] in want and (kind := _shop_kind(r, v)) and (kind != 'piercing' or r['item'] in pier[who]):
                 if r['guid'] in parents:                         # a cosmetic is a leaf; never pull one out from under a child
                     raise fl.FeatureError('items_layout')
                 del_pos.append(r['pos'])
@@ -1328,7 +1337,9 @@ def remove(b, choice):
             if len(still) != len(_column(inv[money.K_PARENTS])):
                 raise fl.FeatureError('items_layout')
             plans[who] = (sorted(set(del_pos)), removed)
+            v_rows[who] = del_rows
     if not plans:
+        tlog = tlog + plog
         if tlog:
             tlog[0]['bytes'] = len(b) - len(b0)
         return b, tlog
@@ -1352,9 +1363,40 @@ def remove(b, choice):
                     'character': who, 'removed': dict(removed), 'rows': len(del_pos), 'items': [n_old, n_old - len(del_pos)]})
     s.set_text(SEC, t2)
     out = s.build()
-    log = tlog + log
+    for who in sorted(plans):                                    # 1.57.0: a piercing's kits go with its row (_piercing_targets)
+        gone_rows = {r['item'] for r in v_rows[who] if (ITEMS.get(r['item']) or {}).get('k') == 'piercing'}
+        if gone_rows:
+            import lookrepair
+            out, gone = lookrepair.take_out(out, who, gone_rows)
+            if gone:
+                plog.append({'what': 'items', 'step': 'piercings', 'label': 'Piercings taken off (%s)' % NAME[who],
+                             'from': len(gone), 'to': 0, 'character': who, 'kits': sorted({'%08x' % h for _, h in gone}),
+                             'records': sorted({'%08x' % sl for sl, _ in gone}), 'way': 'experimental', 'experimental': True})
+    log = tlog + log + plog
     if log:
         log[0]['bytes'] = len(out) - len(b0)
+    return out, log
+
+
+def _piercing_targets(b, targets):
+    """1.57.0 (vitherenegade): ({who: the catalogue piercings of targets[who] whose rows remove() may take out}, log).
+    A piercing the shop sells is a main-list row at slotid_wardrobe_piercing plus its kit in each of the character's
+    looks (lookrepair.py, SHOP PIERCINGS), so the row only goes when the kits can go too (lookrepair.take_out, tried on
+    this save first): where a record holding one isn't written the game's way, that character's piercings stay, rows and
+    kits, with a log line saying so, and the rest is removed as before."""
+    import lookrepair
+    out, log = {}, []
+    for who in NTH:
+        want = {h for h in targets.get(who, ()) if (ITEMS.get(h) or {}).get('k') == 'piercing'}
+        if want:
+            try:
+                lookrepair.take_out(b, who, want)
+            except fl.FeatureError as e:
+                log.append({'what': 'items', 'step': 'piercings', 'label': 'Piercings left as they are (%s)' % NAME[who],
+                            'from': len(want), 'to': len(want), 'character': who, 'reason': str(e),
+                            'detail': getattr(e, 'detail', None)})
+                want = set()
+        out[who] = want
     return out, log
 
 
