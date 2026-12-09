@@ -6906,5 +6906,12 @@
 "This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.": "이 차의 부품은 여기서 기록할 수 없습니다. 차고 탭 위쪽에서 실험적 기능을 켜거나, 차고 자리에 주차된 차를 고르세요.",
 "Hide this car and show only the parts from other cars. Click one to hide or remove it.": "이 차를 숨기고 다른 차의 부품만 보여 줍니다. 부품을 클릭하면 숨기거나 뺄 수 있습니다.",
 "A click puts a look on, another click takes it off. They add up. Parts from other cars are written even with Experimental off, the same as in Merge Cars.": "한 번 클릭하면 룩이 적용되고 다시 클릭하면 빠집니다. 여러 개를 겹칠 수 있습니다. 다른 차의 부품은 Merge Cars와 마찬가지로 실험적 기능이 꺼져 있어도 기록됩니다.",
-"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "게임의 모든 차량을 3D로 시험해 볼 수 있습니다. 여기서 고른 것은 보여 주기만 하고 기록하지 않습니다."
+"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "게임의 모든 차량을 3D로 시험해 볼 수 있습니다. 여기서 고른 것은 보여 주기만 하고 기록하지 않습니다.",
+"Windows couldn’t check the server’s security certificate, because something blocked the revocation check. A firewall, antivirus, VPN or proxy, or a school or work network usually causes this. Turn those off or try another network, then try again.": "무언가가 인증서 해지 확인을 막아서 Windows가 서버의 보안 인증서를 확인하지 못했어요. 보통 방화벽, 백신 프로그램, VPN이나 프록시, 또는 학교나 회사 네트워크 때문이에요. 그것들을 끄거나 다른 네트워크를 써 본 다음 다시 시도하세요.",
+"Windows couldn’t check the security certificate": "Windows가 보안 인증서를 확인하지 못했어요",
+"Windows checks that a server’s security certificate hasn’t been revoked. The server that answers that check couldn’t be reached, so Windows stopped the connection. A firewall, antivirus, VPN or proxy, or a school or work network usually blocks it. Your saves are fine.": "Windows는 서버의 보안 인증서가 해지되지 않았는지 확인해요. 이 확인에 응답하는 서버에 연결할 수 없어서 Windows가 연결을 중단했어요. 보통 방화벽, 백신 프로그램, VPN이나 프록시, 또는 학교나 회사 네트워크가 이 확인을 막아요. 세이브는 안전해요.",
+"Turn off HTTPS scanning in your antivirus, if it has it.": "백신 프로그램에 HTTPS 검사 기능이 있으면 끄세요.",
+"Or try another network, such as your phone’s hotspot.": "또는 휴대폰 핫스팟 같은 다른 네트워크를 써 보세요.",
+"Update Windows. Newer versions let Save Garage carry on when only this check is blocked.": "Windows를 업데이트하세요. 새 버전에서는 이 확인만 막혀 있을 때 Save Garage가 계속 진행할 수 있어요.",
+"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "Windows가 다운로드의 보안 인증서를 확인하지 못했어요(방화벽, 백신 프로그램 또는 네트워크가 확인을 막았어요)"
 }

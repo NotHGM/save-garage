@@ -96,8 +96,9 @@ LINUX_TOP = ('SaveGarage', '_internal', 'build.json')               # what a Lin
 
 class UpdateError(Exception):
     """Why an update stopped. code is one of: check_failed, network, unsigned, bad_signature, bad_version, no_asset,
-    bad_checksum, too_large, bad_archive, bad_package, disk, install_failed, start_failed, internal, and cancelled (a
-    download that ended because automatic updates were turned off or the version was skipped)."""
+    bad_checksum, too_large, bad_archive, bad_package, disk, install_failed, start_failed, internal, tls_revocation_check
+    (Windows couldn't check a certificate's revocation, garlic.revocation_failure), and cancelled (a download that ended
+    because automatic updates were turned off or the version was skipped)."""
 
     def __init__(self, code, detail=''):
         super().__init__('%s: %s' % (code, detail) if detail else code)
@@ -463,6 +464,7 @@ class Fetcher:
         # an update without the rest of engine/ present) is unchanged; a Fetcher is only ever built in the running app,
         # where garlic.py is there.
         import garlic
+        self._garlic = garlic                   # revoke_args and revocation_failure in get(): the same as every other curl
         self.proxy = garlic.clean_proxy(proxy)
         self.curl = curl or curl_path()
         self.user_agent = user_agent or USER_AGENT
@@ -471,9 +473,12 @@ class Fetcher:
         """stop(): checked as the body arrives; when it says so the download ends with UpdateError('cancelled')."""
         check_url(url)
         proto = '=https' if url.startswith('https://') else '=http'
-        cmd = [self.curl, '-q', '-sS', '-f', '-L', '--max-redirs', '5', '--proto', proto, '--proto-redir', proto,
-               '--connect-timeout', '10', '-m', str(int(timeout)), '--speed-limit', '1000', '--speed-time', '60',
-               '--max-filesize', str(limit), '-A', self.user_agent, '-H', 'Accept: ' + accept]
+        # Windows: --ssl-revoke-best-effort when its curl knows it (garlic.revoke_args): a revocation server the
+        # network blocks no longer fails the download, a revoked certificate still does
+        cmd = [self.curl, '-q', '-sS'] + self._garlic.revoke_args(self.curl) + [
+            '-f', '-L', '--max-redirs', '5', '--proto', proto, '--proto-redir', proto, '--connect-timeout', '10',
+            '-m', str(int(timeout)), '--speed-limit', '1000', '--speed-time', '60', '--max-filesize', str(limit),
+            '-A', self.user_agent, '-H', 'Accept: ' + accept]
         if self.proxy:
             cmd += ['-x', self.proxy]
         cmd.append(url)
@@ -513,7 +518,9 @@ class Fetcher:
         if rc == 63:
             raise UpdateError('too_large', 'over %d bytes' % limit)
         if rc != 0:
-            raise UpdateError('network', 'curl exit %d: %s' % (rc, err.decode('utf-8', 'replace').strip()[:160]))
+            said = err.decode('utf-8', 'replace').strip()
+            why = 'tls_revocation_check' if self._garlic.revocation_failure(rc, said) else 'network'
+            raise UpdateError(why, 'curl exit %d: %s' % (rc, said[:160]))
         return b''.join(chunks)
 
 

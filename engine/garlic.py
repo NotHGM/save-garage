@@ -96,6 +96,58 @@ def curl_env():
     return e
 
 
+# Windows' curl (System32, Schannel) checks a certificate's revocation and, by default, fails the whole connection when
+# it can't reach the revocation server (CRL or OCSP): curl exit 35, "CRYPT_E_NO_REVOCATION_CHECK (0x80092012)" or
+# "CRYPT_E_REVOCATION_OFFLINE (0x80092013)". A firewall, antivirus, proxy or a school, work or ISP network that blocks
+# that server is enough (1.57.0: signin_unreachable for a user whose browser worked). --ssl-revoke-best-effort (curl
+# 7.70+) keeps the certificate check and still refuses a certificate that IS revoked; it only lets the connection go on
+# when the revocation server can't be asked. Never --ssl-no-revoke, never -k. macOS and Linux curl are left as they are.
+REVOKE_FLAG = '--ssl-revoke-best-effort'
+REVOKE_SINCE = (7, 70)
+_REVOKE = {}                                    # curl path -> whether it takes REVOKE_FLAG, asked once (revoke_args)
+_REVOKE_LOCK = threading.Lock()
+_REVOKE_FAIL = re.compile(r'CRYPT_E_NO_REVOCATION_CHECK|CRYPT_E_REVOCATION_OFFLINE|0x8009201[23]', re.I)
+
+
+def schannel():
+    """Whether curl here is Windows' own (Schannel), the one that fails when a revocation server can't be reached."""
+    return os.name == 'nt'
+
+
+def _takes_revoke_flag(curl):
+    """Whether this curl knows REVOKE_FLAG: its version (curl --version's first line) is REVOKE_SINCE or newer."""
+    try:
+        r = subprocess.run([curl, '--version'], capture_output=True, timeout=10, env=curl_env(), creationflags=NOWIN)
+    except (subprocess.SubprocessError, OSError):
+        return False
+    m = re.match(rb'\s*curl ([0-9]+)\.([0-9]+)', r.stdout or b'')
+    return bool(m) and (int(m.group(1)), int(m.group(2))) >= REVOKE_SINCE
+
+
+def revoke_args(curl):
+    """The arguments every curl Save Garage runs gets for the revocation check: [REVOKE_FLAG] on Windows when its curl
+    knows it (asked once per curl, then kept), else none. An older curl gets nothing it would refuse; when it then
+    fails that way, revocation_failure() tells so and the page says what to do (tls_revocation_check)."""
+    if not schannel():
+        return []
+    with _REVOKE_LOCK:
+        ok = _REVOKE.get(curl)
+        if ok is None:
+            ok = _REVOKE[curl] = _takes_revoke_flag(curl)
+    return [REVOKE_FLAG] if ok else []
+
+
+def revocation_failure(exit, text):
+    """Whether a curl failure is Windows not being able to check the certificate's revocation (exit 35 with
+    CRYPT_E_NO_REVOCATION_CHECK or CRYPT_E_REVOCATION_OFFLINE in its words): the error code tls_revocation_check."""
+    return exit == 35 and _REVOKE_FAIL.search(str(text or '')) is not None
+
+
+def revocation_error(e):
+    """Whether e is a NetworkError for that (revocation_failure)."""
+    return isinstance(e, NetworkError) and revocation_failure(e.exit, e.stderr)
+
+
 # What Show details may say about curl's own words: no address, host name (but GarlicSaves'), user name or token.
 _IPV4 = re.compile(r'(?<![\w.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![\w.])')
 _IPV6 = re.compile(r'(?<![\w:])(?=[0-9A-Fa-f:]*[0-9A-Fa-f])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?:%[\w.-]+)?(?![\w:])')
@@ -179,10 +231,12 @@ class NotSignedIn(GarlicError):
 class SignInError(GarlicError):
     """Why a sign-in stopped. code: unreachable (no answer from GarlicSaves), rate_limited (HTTP 429 to the first
     request), unavailable (a 5xx), expired (the code ran out first, or GarlicSaves said so), refused (GarlicSaves turned
-    the sign-in down), bad_link (a sign-in link that isn't an http or https address), bad_answer (an answer Save Garage
+    the sign-in down), tls_revocation_check (Windows couldn't check GarlicSaves' certificate's revocation: curl exit 35,
+    revocation_failure), bad_link (a sign-in link that isn't an http or https address), bad_answer (an answer Save Garage
     doesn't understand) or cancelled. status: the HTTP status of the answer it stopped at, if any. Its text is these two
-    only, never GarlicSaves' words, which could quote a key. detail: for unreachable, what curl did (Garlic.diagnose:
-    its exit code and scrubbed words, which curl, whether a proxy was used), for Show details; never in the text."""
+    only, never GarlicSaves' words, which could quote a key. detail: for unreachable and tls_revocation_check, what
+    curl did (Garlic.diagnose: its exit code and scrubbed words, which curl, whether a proxy was used), for Show
+    details; never in the text."""
 
     def __init__(self, code, status=None, detail=None):
         self.code, self.status, self.detail = code, status, detail
@@ -610,6 +664,7 @@ class Garlic:
         self.proxy = proxy
         self.user_agent = USER_AGENT            # engine/app.py puts the version in (user_agent())
         self._curl_version = None               # curl --version's first line, read once when a sign-in got no answer
+        self.tls_revocation = False             # the latest reachable() failed on Windows' revocation check (revocation_failure)
         # on Windows the curl Windows ships: a curl.exe in the current folder, which Windows would look in first, must never run
         self.curl = (os.path.join(os.environ.get('SystemRoot') or r'C:\Windows', 'System32', 'curl.exe') if os.name == 'nt'
                      else shutil.which('curl') or 'curl')
@@ -688,8 +743,8 @@ class Garlic:
                 conf.append('header = "%s: %s"' % (INSTALL_HEADER, self.install_id))
         if data is not None:
             conf.append('data-raw = "%s"' % data.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n'))
-        cmd = [self.curl, '-q', '-sS', '-m', str(timeout if stall else timeout - 10), '-D', '-', '-w', r'\n%{http_code}', '-K', '-',
-               '-A', self.user_agent]
+        cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', str(timeout if stall else timeout - 10), '-D', '-',
+               '-w', r'\n%{http_code}', '-K', '-', '-A', self.user_agent]
         if stall:
             cmd += ['--connect-timeout', str(min(self.CONNECT_TIMEOUT, timeout)), '--speed-limit', '1', '--speed-time', str(int(stall))]
         if self.proxy:
@@ -768,15 +823,19 @@ class Garlic:
         429 means GarlicSaves is up but busy (it is applying backpressure to drain its queue), not down, so it must never
         read as unreachable. A 429 here is recorded as the rate limit GarlicSaves announced (_note_limit, honouring its
         Retry-After), so the key service then reads busy with the wait left, not unreachable. Any other answer, or none
-        at all (no connection, a timeout, a 5xx), is not reachable."""
+        at all (no connection, a timeout, a 5xx), is not reachable. tls_revocation: whether this probe failed because
+        Windows couldn't check the certificate's revocation (revocation_failure), so the page can say tls_revocation_check."""
+        self.tls_revocation = False
         try:
-            cmd = [self.curl, '-q', '-sS', '-m', '10', '-o', os.devnull, '-D', '-', '-w', r'\n%{http_code}', '-A', self.user_agent]
+            cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', '10', '-o', os.devnull, '-D', '-', '-w', r'\n%{http_code}',
+                                                                      '-A', self.user_agent]
             if self.proxy:
                 cmd += ['-x', self.proxy]
             r = subprocess.run(cmd + [self.server + '/'], capture_output=True, timeout=15, env=curl_env(), creationflags=NOWIN)
         except Exception:
             return False
         if r.returncode != 0:
+            self.tls_revocation = revocation_failure(r.returncode, (r.stderr or b'').decode('utf-8', 'replace'))
             return False
         out, _, code = r.stdout.rpartition(b'\n')
         status = int(code.strip()) if code.strip().isdigit() else 0
@@ -1107,13 +1166,15 @@ class Garlic:
     def _device(self, path, obj):
         """POST obj as JSON to one of GarlicSaves' device endpoints, without the worker key. Returns (HTTP status,
         headers, the answer when it is a JSON object, else None). No answer at all raises SignInError('unreachable'),
-        its detail what curl did (diagnose)."""
+        its detail what curl did (diagnose), or SignInError('tls_revocation_check') when Windows couldn't check the
+        certificate's revocation (revocation_error)."""
         secrets = [v for v in obj.values() if isinstance(v, str) and v != DEVICE_NAME]
         try:
             status, headers, body = self._curl(['-X', 'POST', '-H', 'Content-Type: application/json', '-H', 'Accept: application/json',
                                                 self.server + path], timeout=40, key=False, data=json.dumps(obj))
         except (GarlicError, subprocess.SubprocessError, OSError) as e:   # curl's own words are scrubbed (diagnose)
-            raise SignInError('unreachable', detail=self.diagnose(e, secrets)) from None
+            why = 'tls_revocation_check' if revocation_error(e) else 'unreachable'
+            raise SignInError(why, detail=self.diagnose(e, secrets)) from None
         if not 100 <= status <= 599:
             raise SignInError('unreachable', detail=self.diagnose(None, secrets))
         try:

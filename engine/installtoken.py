@@ -219,7 +219,9 @@ def enroll(shared, iid, url, version='', curl=None, timeout=15):
     body = json.dumps({'install_id': iid, 'version': str(version or '')[:32]}, sort_keys=True).encode('ascii')
     when = int(time.time())
     auth = hmac.new(bytes.fromhex(shared), body + str(when).encode(), hashlib.sha256).hexdigest()
-    cmd = [curl, '-q', '-sS', '-m', str(timeout), '--connect-timeout', str(min(8, timeout)),
+    import garlic                               # here, not at the top, as updater.Fetcher does: revoke_args
+    cmd = [curl, '-q', '-sS'] + garlic.revoke_args(curl) + [
+           '-m', str(timeout), '--connect-timeout', str(min(8, timeout)),
            '-X', 'POST', '-H', 'Content-Type: application/json', '-H', 'Accept: application/json',
            '-H', 'X-SG-Time: %d' % when, '-H', 'X-SG-Auth: ' + auth, '-H', 'X-SG-Enroll: ' + iid,
            '--data-binary', '@-', '-o', '-', '-w', r'\n%{http_code}', url.rstrip('/')]

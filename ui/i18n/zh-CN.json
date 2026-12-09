@@ -6909,5 +6909,12 @@
 "This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.": "此车的零件无法在这里写入。请在车库标签顶部打开实验性功能，或选择停在车库车位里的车。",
 "Hide this car and show only the parts from other cars. Click one to hide or remove it.": "隐藏此车，只显示来自其他车辆的零件。点击一个零件可将其隐藏或移除。",
 "A click puts a look on, another click takes it off. They add up. Parts from other cars are written even with Experimental off, the same as in Merge Cars.": "点击一次装上外观，再点一次取下。可以叠加。来自其他车辆的零件即使关闭实验性功能也会写入，与 Merge Cars 相同。",
-"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "游戏中的每辆载具，都可以在 3D 中试装。对它们的选择只会显示，绝不会写入。"
+"Every vehicle of the game, to try on in 3D. Picks on these are shown only, never written.": "游戏中的每辆载具，都可以在 3D 中试装。对它们的选择只会显示，绝不会写入。",
+"Windows couldn’t check the server’s security certificate, because something blocked the revocation check. A firewall, antivirus, VPN or proxy, or a school or work network usually causes this. Turn those off or try another network, then try again.": "由于吊销检查被拦截，Windows 无法验证服务器的安全证书。这通常是防火墙、杀毒软件、VPN 或代理，或者学校、公司网络造成的。请关闭它们或换一个网络，然后重试。",
+"Windows couldn’t check the security certificate": "Windows 无法验证安全证书",
+"Windows checks that a server’s security certificate hasn’t been revoked. The server that answers that check couldn’t be reached, so Windows stopped the connection. A firewall, antivirus, VPN or proxy, or a school or work network usually blocks it. Your saves are fine.": "Windows 会检查服务器的安全证书是否已被吊销。负责回答这项检查的服务器无法连接，所以 Windows 中断了连接。这通常是防火墙、杀毒软件、VPN 或代理，或者学校、公司网络拦截了它。你的存档没有问题。",
+"Turn off HTTPS scanning in your antivirus, if it has it.": "如果你的杀毒软件有 HTTPS 扫描功能，请关闭它。",
+"Or try another network, such as your phone’s hotspot.": "或者换一个网络试试，比如手机热点。",
+"Update Windows. Newer versions let Save Garage carry on when only this check is blocked.": "请更新 Windows。在较新的版本中，如果只是这项检查被拦截，Save Garage 可以继续运行。",
+"Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)": "Windows 无法验证下载内容的安全证书（防火墙、杀毒软件或网络拦截了这项检查）"
 }
