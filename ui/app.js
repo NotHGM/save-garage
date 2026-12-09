@@ -12672,10 +12672,13 @@
   const GE_ICON = {livery: 'sparkles', rims: 'gauge', tyres: 'gauge', exhaust: 'wrench', bonnet: 'car', roof: 'car', roof_attachments: 'car'};
   const GE_TINTS = ['Stock', 'Light smoke', 'Dark smoke', 'Limo', 'Pure black'];
   // the Mod shop's part groups (1.53.0): [key, name, the slots in it, icon]
-  const GE_GROUPS = [['wheels', 'Wheels', ['rims', 'wheel_rim_size', 'tyres', 'respray_wheel_brake_caliper'], 'gauge'],
-    ['front', 'Front and back', ['bumper_f', 'bumper_r', 'splitter', 'diffuser', 'grille', 'spoiler'], 'car'],
-    ['sides', 'Sides and body', ['skirts', 'wing_l', 'wing_r', 'mirrors', 'body_kit', 'chassis'], 'car'],
-    ['top', 'Hood and roof', ['bonnet', 'bonnet_catches', 'intakes', 'roof', 'roof_attachments', 'aerials'], 'car'],
+  // 1.57.0 (garage.py MODS 1.57.0 SLOTS; experimental, not tested on a PS5): canards, roof scoop, side steps, induction,
+  // hood catches, tyre lettering and the interior (steering wheel, seats, shifter, plaque, roll cage)
+  const GE_GROUPS = [['wheels', 'Wheels', ['rims', 'wheel_rim_size', 'tyres', 'tyres_sidewall_sticker', 'respray_wheel_brake_caliper'], 'gauge'],
+    ['front', 'Front and back', ['bumper_f', 'bumper_r', 'bumper_f_canards', 'splitter', 'diffuser', 'grille', 'spoiler'], 'car'],
+    ['sides', 'Sides and body', ['skirts', 'sidesteps', 'wing_l', 'wing_r', 'mirrors', 'body_kit', 'chassis'], 'car'],
+    ['top', 'Hood and roof', ['bonnet', 'bonnet_catches', 'intakes', 'induction', 'roof', 'roof_scoops', 'roof_attachments', 'aerials'], 'car'],
+    ['interior', 'Interior', ['steering', 'seats', 'interior_shifter_head', 'plaques', 'interior_rollcage'], 'user'],
     ['rear', 'Exhaust and truck bed', ['exhaust', 'truckbed_accessories', 'respray_ext_bedliner'], 'wrench'],
     // 1.55.0 (garage.py MODS 1.55.0 SLOTS; experimental, not tested on a PS5)
     ['finish', 'Part finishes', ['respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1',
