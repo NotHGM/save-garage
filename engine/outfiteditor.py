@@ -27,7 +27,8 @@ WHAT IS EDITABLE, AND WHAT COUNTS AS EVIDENCE
     backups, research_scratch/leonida, timestamps, ps5test-145) none of the 1,431 records (outfit and game slots, 6,204
     kits) and none of the 34 bundled outfits has two garments at one slot, and on a PS5 two lower-body pieces in one
     saved outfit hid it. A garment's slot is its wardrobe row's in this save, else the catalogue's; costume pieces with
-    neither are not compared.
+    neither are not compared. One exception (1.57.0, TIGHTS UNDER UNDERWEAR below): Lucia's fishnet tights with one
+    pair of briefs, bikini bottoms or a thong, which the game draws on two layers.
   * A garment's StateName must be one this garment has somewhere in that evidence; a garment never seen worn gets
     equip.state_for's answer (BASE only where every garment seen at its slot is BASE), or the one state the other colours
     of its model have in that evidence (family_state, 1.51.0), or a state the game's own outfit definitions give it
@@ -110,9 +111,28 @@ LAYERS: TWO PIECES IN THE BOTTOMS AREA (1.53.1, the page's picker only; nothing 
   the Cooties romper over the fishnets 5d61ba5b (a game outfit, seen on a PS5), cargo and tube skirts, a mini dress,
   cargo and track trousers and cargo shorts over briefs, thongs and bikini bottoms; and sports socks under shorts,
   leggings, jeans, cargo, dress and track trousers. None of those records has two lower_layer_02 pieces (a skirt over
-  leggings) or two undergarments_lower pieces (fishnets with a thong). LAYERS is those slot pairs, sent to the page as
+  leggings) or two undergarments_lower pieces (fishnets with a thong; 1.57.0 allows that pair, TIGHTS UNDER UNDERWEAR
+  below). LAYERS is those slot pairs, sent to the page as
   'layers'; the page keeps both pieces of such a pair and still replaces a piece at the same slot. check() is
   unchanged: it already accepts such a pair (two slots).
+
+TIGHTS UNDER UNDERWEAR (1.57.0, check() and the page's picker)
+  Players on Discord (comeoutside, vxnv) couldn't save Lucia in a bikini or underwear with her Fishnet Tights 5d61ba5b
+  (slot_clash), though another player wears that in the game. Both sit at slotid_wardrobe_undergarments_lower, but the
+  game draws them on two layers: tights (basebottomstights) on layer 9583343f, briefs, bikini bottoms, G-strings, tangas
+  and thongs (undies*) on 397a7c2f, the layer of every such piece in Lucia's own game outfits (SixNG ped-look of the
+  owner's game files, Dec 2026). And the game's own outfits for other characters on Lucia's body
+  (fr1) wear the two together: Vicki's beach look (cs_vicki 81c6e6d6, 5b7e9a46) fishnet stockings 18b3299a over swim
+  bottoms 54451fcd, Annabelle's (cs_annabelle da6916ad) stockings 87cbd03d with the VCIA Takedown swim briefs e6756d72,
+  one of Lucia's own catalogue pieces, and stockings with a G-string (cs_annabelle 918b04f2, bed35f82; cs_baelux 184a4384,
+  a77ee42f). The model of Lucia's fishnets (basebottomstights_fr1_002) is on that same layer 9583343f in Baelux's and Jada
+  Watts's outfits. None of the owner's saves and backups (70 files, 2,726 records with garments, Dec 2026) has the pair:
+  no record there has two pieces at one slot. So two pieces at undergarments_lower are no clash when one is in TIGHTS
+  and the other in UNDIES (Lucia's catalogue pieces of those models); anything else there stays a slot_clash: two
+  undies, two tights, and leggings (basebottomssports, drawn on the trousers' layers) with either, which no game outfit
+  wears. Jason's basebottomstights leggings aren't in TIGHTS: no game outfit on his body (mr1) shows the layering. Sent to
+  the page as 'pieceLayers' ([TIGHTS, UNDIES]), so the picker keeps the tights when underwear is put on (and the other
+  way round). Not tested on a PS5 through Save Garage.
 
 TRY ON: OTHER CHARACTERS' PIECES (1.53.1, experimental, not tested on a PS5)
   items.TRY_ON lists pieces of other characters' clothes the page's picker offers to try on (the Costume Bondage suit
@@ -218,6 +238,19 @@ SLOT_LOWER = 0x7b3af719                                         # slotid_wardrob
 SLOT_UNDER_LOWER = 0x75eb6957                                   # slotid_wardrobe_undergarments_lower
 SLOT_SOCKS = 0x74b680fb                                         # slotid_wardrobe_footwear_01
 LAYERS = (frozenset((SLOT_LOWER, SLOT_UNDER_LOWER)), frozenset((SLOT_LOWER, SLOT_SOCKS)))
+# TIGHTS UNDER UNDERWEAR (module docstring): at undergarments_lower, one piece of each set is no clash
+# Lucia's Fishnet Tights (basebottomstights_fr1_002), drawn on the tights layer 9583343f
+TIGHTS = frozenset((0x5d61ba5b,))
+# Lucia's underwear and bikini bottoms at undergarments_lower (undiesgstring, undiesswimming, undiesthong), the layer 397a7c2f
+UNDIES = frozenset((
+    0xb31b16de, 0xa0bb721b, 0x97885fb5, 0x69318308, 0xad9d1171, 0xe78d82f5,  # undiesgstring_fr1_004
+    0xe24dd101, 0x2f146a8d, 0x65efd847, 0x3cc685f5, 0xe6756d72,  # undiesswimming_fr1_004, _005
+    0xa4e57279, 0x989459d7, 0x4651b553, 0x341810e0, 0xd888d9bb, 0x8770378f, 0x741290d4, 0x2324eef2,  # undiesswimming_fr1_019
+    0xb6ba92d3, 0x1db460c5, 0x0f85c468,
+    0x33c695c7, 0x5ea4eb83, 0x50724f1e, 0x7a49a2cc, 0x6c1c0671, 0xf0ec9058, 0x03a335c5, 0xd4ffd87f,  # undiesswimming_fr1_024
+    0xe7097c92, 0x178e531f,
+    0x478f0b66, 0x77eeec25, 0x2b21528b, 0x5dda37fc, 0x41197e7b, 0xf85b6d00, 0xe23a40be, 0x07110953,  # undiesthong_fr1_005
+    0x395aede6))
 ACK_CODES = ('unknown_state', 'unknown_label')
 ALLOWED_CODES = ('unwritten_garment', 'untested_state')  # written because the slot allows it (allowUnwritten) or the
                                                           # character's allowUntested (UNTESTED, module docstring)
@@ -531,7 +564,8 @@ def read(b):
     can only be emptied), and 'problem'/'problemDetail' when PlayerSavedOutfits can't be edited at all. 'trunkPieces'
     (1.53.0): the garments Saved Outfits takes off and a car trunk keeps (outfits.trunk_ids), for the page's tip. 'maskPieces'
     (1.55.0): those that are masks or face covers (outfits.mask_ids), for the page's car trunk tip (MASK TIP). 'layers'
-    (1.53.1): LAYERS, the wardrobe slot pairs the picker keeps together. 'armourPieces' (1.56.0): torso armour other than
+    (1.53.1): LAYERS, the wardrobe slot pairs the picker keeps together. 'pieceLayers' (1.57.0): [TIGHTS, UNDIES], one
+    piece of each the picker keeps together at one slot (TIGHTS UNDER UNDERWEAR). 'armourPieces' (1.56.0): torso armour other than
     the shop's vest (outfits.armour_ids), for the page's ARMOUR TIP. 'barePreset' (1.56.0): the game's Nudist look for
     this character ({'kits', 'label'} | None), what the Outfit editor's "Remove all clothing" writes into a slot (BARE).
     'barePieces' (1.56.0): every garment the game's Nudist (bare) outfits use (BARE_PIECES, see its note), so the page
@@ -593,7 +627,8 @@ def read(b):
     # the pieces Saved Outfits takes off and a car trunk keeps (outfits.trunk_piece, 1.53.0): the page's trunk tip
     return {'feature': FEATURE, 'characters': chars, 'maxKits': MAX_KITS, 'generic': _hex(GENERIC), 'trunkPieces': O.trunk_ids(), 'maskPieces': O.mask_ids(),
             'armourPieces': O.armour_ids(), 'barePieces': list(BARE_PIECES),
-            'layers': [sorted(_hex(x) for x in p) for p in LAYERS], 'risk': 'experimental'}
+            'layers': [sorted(_hex(x) for x in p) for p in LAYERS], 'pieceLayers': [sorted(map(_hex, TIGHTS)), sorted(map(_hex, UNDIES))],
+            'risk': 'experimental'}
 
 
 # ---------------------------------------------------------------- export / import
@@ -719,6 +754,23 @@ def _where(e, who, si):
     return e
 
 
+def slot_clash(at):
+    """Whether [(garment, wardrobe slot or None)] puts two garments at one slot (slot_clash, module docstring), but for
+    one TIGHTS piece and one UNDIES piece at undergarments_lower (TIGHTS UNDER UNDERWEAR). A garment without a slot is
+    not compared."""
+    by = {}
+    for g, sl in at:
+        if sl is not None:
+            by.setdefault(sl, []).append(g)
+    for sl, gs in by.items():
+        if len(gs) < 2:
+            continue
+        if sl == SLOT_UNDER_LOWER and len(gs) == 2 and len(TIGHTS.intersection(gs)) == 1 and len(UNDIES.intersection(gs)) == 1:
+            continue
+        return True
+    return False
+
+
 def check(b, edit):
     """Every slot's problems, nothing written: {who: {slot hex: [codes]}} (an empty list: fine). Raises for what can
     never be written (bad shapes, layout, not_compatible, hides_outfit, unverified_garment, bad_state, slot_clash,
@@ -748,9 +800,7 @@ def check(b, edit):
                     if hard in p:
                         raise _where(fl.FeatureError(hard, _hex(g)), who, si)
                 probs += [x for x in p if x not in probs]
-            at = [equip._kit_slot(g, ev.rowmap) for g, _ in kits]                # one garment a wardrobe slot (docstring)
-            at = [x for x in at if x is not None]
-            if len(at) != len(set(at)):
+            if slot_clash([(g, equip._kit_slot(g, ev.rowmap)) for g, _ in kits]):   # one garment a wardrobe slot (docstring)
                 raise _where(fl.FeatureError('slot_clash'), who, si)
             if label and label not in ev.labels:
                 if label not in gamelabels.OWNER_LABELS:
