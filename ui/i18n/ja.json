@@ -8586,5 +8586,9 @@
 "If the look doesn’t show, load the save a second time.": "外観が表示されない場合は、セーブをもう一度読み込んでください。",
 "Another save slot may keep the look until you load that slot again.": "別のセーブスロットでは、そのスロットを読み込み直すまで外観が残ることがあります。",
 "A look that matches a save confirmed working on PS5 and Xbox is written the way that save holds it: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "PS5とXboxで動作が確認されたセーブと一致する外観は、そのセーブと同じ形で書き込まれます：顔、髪、体、着ている衣装、そしてそれらを描くためのゲーム自身のデータです。Luciaが今着ている服を残すには、彼女の服を外してください。",
-"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "これまでのテストでは、他のキャラクターのアイテムはプレイヤーに残りませんでした：再読み込み後、ゲームが他のキャラクターの服をプレイヤー自身の服に入れ替えました。外観が表示されない、または崩れて見える場合は、本人の外観に戻してください。"
+"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "これまでのテストでは、他のキャラクターのアイテムはプレイヤーに残りませんでした：再読み込み後、ゲームが他のキャラクターの服をプレイヤー自身の服に入れ替えました。外観が表示されない、または崩れて見える場合は、本人の外観に戻してください。",
+"{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "そのうち{0}台はガレージのスペースを使っていません：外の駐車場にあるか、押収中か、保管中です。",
+"{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "そのうち{0}台はガレージのスペースを使っていません：外の駐車場にあるか、押収中か、保管中です。",
+"This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "このキャラクターにはインベントリの空き枠がないため、持っていない種類の弾薬は追加できません。",
+"Undo another pick here or under Consumables.": "ここか「消耗品」で、ほかの選択を元に戻してください。"
 }

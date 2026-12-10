@@ -89,7 +89,8 @@ let EXP = false, VEH = 0, MAIN = null, PARK = null;
 const gaVehicles = () => VEH, gaTarget = () => null, gaExpOn = () => EXP;
 const gaSpotFor = (file, plan) => plan.firstFree(false) || (gaExpOn(file) ? plan.firstFree(true) : null);
 const esc = s => String(s), nf = {format: n => String(n)};
-eval(grab('gaAddBlock') + grab('gaBlockNote'));
+const gaDraft = () => ({add: {}, remove: {}}), gaLooseId = v => v?.guid ? `guid:${v.guid}` : (v?.key || '');   // garagelimit-157: gaOffSpot
+eval(grab('gaAddBlock') + grab('gaOffSpot') + grab('gaBlockNote'));
 const plan = {firstFree: withParking => MAIN || (withParking ? PARK : null)};
 S.garage.f = {maxVehicles: 40};
 const out = {};

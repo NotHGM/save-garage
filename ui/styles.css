@@ -4316,6 +4316,8 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 .mg3-names { display: block; margin-top: .2rem; color: var(--sg-text-2); font-size: var(--sg-text-small); }
 .mg3-pb-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-3); padding-top: .2rem; }
 .gunfield .inputs > .mg3-problem { width: 100%; }
+/* Missing ammo with no free inventory slot (garagelimit-157): the card above that character's greyed-out Adds */
+.consfield .inputs > .mg3-problem { margin-bottom: var(--sg-space-3); }
 
 /* Guns and ammo: one character at a time, the gun lists under the name, grouped by type */
 .mg3-who { margin-top: var(--sg-space-6); }

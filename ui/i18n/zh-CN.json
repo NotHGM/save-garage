@@ -8589,5 +8589,9 @@
 "If the look doesn’t show, load the save a second time.": "如果外观没有显示，请再载入一次存档。",
 "Another save slot may keep the look until you load that slot again.": "在你重新载入那个存档栏位之前，另一个栏位可能会保留这个外观。",
 "A look that matches a save confirmed working on PS5 and Xbox is written the way that save holds it: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "与已确认在 PS5 和 Xbox 上可用的存档一致的外观，会按那个存档的方式写入：脸、头发和身体，她身穿的服装，以及游戏用来绘制这些部件的自身数据。不选她的衣服，就能保留 Lucia 现在穿的衣服。",
-"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "在之前的测试中，其他角色的物品没有留在玩家身上：重新载入后，游戏把其他角色的衣服换成了玩家自己的。如果外观没有显示或看起来损坏，请恢复角色自己的外观。"
+"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "在之前的测试中，其他角色的物品没有留在玩家身上：重新载入后，游戏把其他角色的衣服换成了玩家自己的。如果外观没有显示或看起来损坏，请恢复角色自己的外观。",
+"{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "其中 {0} 辆不占车库车位：停在外面的停车场、被扣押或存放中。",
+"{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "其中 {0} 辆不占车库车位：停在外面的停车场、被扣押或存放中。",
+"This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "这个角色已没有空闲的物品栏位，所以无法添加未携带的弹药种类。",
+"Undo another pick here or under Consumables.": "在这里或“消耗品”中撤销另一个选择。"
 }

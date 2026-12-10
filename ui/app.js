@@ -4194,7 +4194,12 @@
         return `<li class="${on ? 'on' : ''}"><span class="nm" id="${id}-n">${esc(x.label)}${x.special || x.nonLethal ? ' <span class="wd-tag mammo-new">New</span>' : ''}</span>
           <span class="n">${nf.format(on ? x.full : 0)} of ${nf.format(x.full)}</span><span class="was">${on ? 'was 0' : ''}</span>${ctl}</li>`;
       }).join('');
-      return `<div class="field consfield"><div class="name">${who}<span class="help">${c.missing.length === 1 ? '1 standard ammo type not carried yet.' : `${nf.format(c.missing.length)} standard ammo types not carried yet.`}</span></div><div class="inputs"><ul class="cons" aria-labelledby="mammo-who-${c.key}">${cards}</ul></div></div>`;
+      // garagelimit-157: Add was greyed out with no reason once the character's inventory was full; say so, as
+      // Consumables does for the same slots
+      const blocked = room < 1 && c.missing.some(x => !mine.has(x.id));
+      const pb = blocked ? mg3Problem('mammo-room', esc('This character has no free inventory slots left, so ammo types they don’t carry can’t be added.'),
+        esc('Undo another pick here or under Consumables.')) : '';
+      return `<div class="field consfield"><div class="name">${who}<span class="help">${c.missing.length === 1 ? '1 standard ammo type not carried yet.' : `${nf.format(c.missing.length)} standard ammo types not carried yet.`}</span></div><div class="inputs">${pb}<ul class="cons" aria-labelledby="mammo-who-${c.key}">${cards}</ul></div></div>`;
     }).join('');
     return head + acts + `<div class="fields">${rows}</div></div>`;
   }
@@ -13513,6 +13518,8 @@
     const exp = gaExpOn(s.file), room = gaVehicles(s.file, plan) < (G.maxVehicles || 40);
     const spot = spots.find(o => o.id === W.standoutSpot) || spots[0];
     const picks = Object.entries(g.add).filter(([, a]) => a.standout).sort((p, q) => p[1].uid - q[1].uid);
+    // garagelimit-157: at the phone's 40 vehicles every Add below is greyed out; the limit card says so here (it said
+    // nothing, and players read it as standouts not working with garage spots free). A replace keeps the count, so not then
     // replacing a parked car (ga-replace): a configuration goes into its spot in place, so the garage/spot picker and
     // the free-spot checks don't apply. The spot must be inside a standard garage (gaStandoutGarage), as a standout add is.
     const rep = S.ga.replaceFor && S.ga.replaceFor.file === s.file ? S.ga.replaceFor : null;
@@ -13526,6 +13533,7 @@
         <p>The game’s standout looks of ordinary cars, each with its own parts and wheels, from DKSus17’s research. Each recipe is checked before anything is written, and each car goes in without a tracker, into a free spot of a garage you already own. Police standouts are under Police & emergency.</p>
         <p>Tested on a PS5 by DKSus17 (4 December 2026, firmware 14.40): all of these loaded, worked and stayed after saving and reloading, added by an earlier Save Garage. This version adds them the same way but without a tracker, which a PS5 has not shown yet. Photos by DKSus17.</p></div>
       ${exp ? '' : ga3Problem('Standout vehicles are added only with Experimental on.', 'Turn on Experimental at the top of this tab.', ga3ExpBtn(), 'so-exp-note')}
+      ${rep || room ? '' : gaBlockNote(s.file, plan, 'limit', false, 'so-limit-note')}
       ${rep ? repNote : noSpot}
       ${rep ? '' : gaPickList(s, plan, picks, 'so')}
       <div class="finder wd-tools so-tools"><span class="search">${ic('search')}<input type="search" id="ga-standout-query" data-ga-standout-query aria-label="Search standout vehicles" placeholder="Search standout vehicles" value="${esc(query)}"></span>
@@ -13629,7 +13637,7 @@
     return `<div class="group ga-eds"><div class="section-head"><h3>Edition cars</h3>${riskTag('caution')}
         <p>Each as the game writes it: waiting for delivery, so the game delivers it, or delivered, together with its garage.</p>
         <p class="note">The game hands an edition car only to a copy of GTA VI that has that edition. On another edition its garage can open with no car in it.</p></div>
-      ${room || (G.editionCars || []).every(e => e.owned) ? '' : gaBlockNote(s.file, plan, 'limit')}${(G.editionCars || []).some(e => !e.owned && g.add['e:' + e.model]?.record === 'donor') ? gaPickPlateNote('ga-eplate-note') : ''}<ul class="ga-ed-list">${cards}</ul></div>`;
+      ${room || (G.editionCars || []).every(e => e.owned) ? '' : gaBlockNote(s.file, plan, 'limit', false, 'ed-limit-note')}${(G.editionCars || []).some(e => !e.owned && g.add['e:' + e.model]?.record === 'donor') ? gaPickPlateNote('ga-eplate-note') : ''}<ul class="ga-ed-list">${cards}</ul></div>`;
   }
 
   // Experimental: special vehicles the game gives no way to own in the story (military, emergency, service). Offered on
@@ -17192,8 +17200,18 @@
     if (gaTarget(file, plan) || gaSpotFor(file, plan)) return null;
     return !gaExpOn(file) && plan.firstFree(true) ? 'parking' : 'nospot';
   }
-  // the callout that says so, with the way out: the cars to remove, or Garages and properties
-  function gaBlockNote(file, plan, why = gaAddBlock(file, plan), here = false) {
+  // garagelimit-157 (Discord: "standouts can't be picked with 2 free spots"): the vehicles of the 40 that take no
+  // garage spot (parked in a property's parking, impounded, in storage, or picked for a parking spot), so the limit
+  // note can say why spots show free while nothing more fits. A car this edit removes isn't counted
+  function gaOffSpot(file, plan) {
+    const G = S.garage[file], g = gaDraft(file), rm = g.remove || {};
+    const off = id => !id || String(id).includes(':ambient') || plan.spots?.get?.(id)?.garage?.kind === 'impound';
+    return (G.vehicles || []).filter(v => !rm[v.spotId] && !rm[gaLooseId(v)] && off(v.spotId)).length
+      + Object.values(g.add || {}).filter(a => a.spot && String(a.spot).includes(':ambient')).length;
+  }
+  // the callout that says so, with the way out: the cars to remove, or Garages and properties. id: the limit card's own
+  // id where one page shows it in more than one section (Edition & Special: editions, standouts, special vehicles)
+  function gaBlockNote(file, plan, why = gaAddBlock(file, plan), here = false, id = 'ga-block-limit') {
     if (!why) return '';
     // 1.53.0: what is wrong, then how to fix it, then the button that goes there. The markup is ga3Problem's, written
     // out here because the tests run this function on its own (TODO(pb-problem-card): the shared problem card)
@@ -17202,8 +17220,11 @@
     const props = '<button type="button" class="btn small" data-act="ga-sub" data-sub="props">Garages and properties</button>';
     if (why === 'limit') {
       const G = S.garage[file], max = G.maxVehicles || 40, n = gaVehicles(file, plan);
-      return card(`<span>${esc(`The phone lists at most ${nf.format(max)} vehicles, and this save has ${nf.format(n)} with your picks.`)}</span> <span>${esc('Impounded cars, cars in storage and edition cars waiting for delivery count too, so no car can be added even with spots free.')}</span>`,
-        esc('Remove a car under Your garages to add another.'), here ? '' : '<button type="button" class="btn small" data-act="ga-sub" data-sub="mine">Your garages</button>', 'ga-block-limit');
+      const off = gaOffSpot(file, plan);
+      const offTxt = off ? ` <span>${esc(off === 1 ? `${nf.format(off)} of them takes no garage spot: it is in parking outside, impounded or in storage.`
+        : `${nf.format(off)} of them take no garage spot: they are in parking outside, impounded or in storage.`)}</span>` : '';
+      return card(`<span>${esc(`The phone lists at most ${nf.format(max)} vehicles, and this save has ${nf.format(n)} with your picks.`)}</span> <span>${esc('Impounded cars, cars in storage and edition cars waiting for delivery count too, so no car can be added even with spots free.')}</span>${offTxt}`,
+        esc('Remove a car under Your garages to add another.'), here ? '' : '<button type="button" class="btn small" data-act="ga-sub" data-sub="mine">Your garages</button>', id);
     }
     if (why === 'parking') {
       return card(esc('The only free spots are in a story safehouse’s parking, which takes a car only with Experimental on.'),
