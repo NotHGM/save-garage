@@ -918,6 +918,30 @@ MODS ("mods": [{"key": record id, "set": {slot: part | null}}], and "mods": {slo
   each design's name, group, picture (ui/art/plates/<design>.webp) and whether a save was seen holding it
   (garageplatedesigns.SEEN); the page warns on the ones never seen. The plate's text (PLATES above) is separate and
   PS5-tested; the page's bulk plate tool writes the text and the design per car exactly as the per-car edits do.
+  1.57.0 PAINT FINISH ("finishes": [{"key": record id, "finish": item hex}]; EXPERIMENTAL, NOT TESTED ON A PS5;
+  Discord #feature-requests 1580658372708016258, "holographic rainbow" paint on other cars; engine/garagepaint.py,
+  tools/gen_garagepaint.py, dev_scratch/research/holopaint-157.md): the mod shop's Paint Type of a parked car. A car's
+  paint is three layers, each with a colour, a specular and a TYPE word in the record (the library slots paint1_type,
+  paint2_type, paint3_type); the type gives the layer its coat (clear coat, flakes, thin film). A shop Paint Type item
+  names an option list of exactly three type words, and the record holds those three, not the item's own word: 309 of
+  309 paint type rows (slotid_vmod_<model>_base_manufacturer_paint_type) of cars without a Pay 'n' Spray row name an
+  item whose three words the record holds (Flip 14 times, Large Flake Glitter Flip 3, Pearlescent 22), and 2,384 of
+  2,390 game-written records hold one word in each layer slot. This is why "no game-written record holds their word"
+  above: the row's item word is the list, the record holds its parts. The colour shift ("holographic", "chameleon")
+  finishes are the coats with a thin film: Flip (the Chameleon Elegy is the '90 Elegy's configuration 22 in dark blue
+  with Flip), the three Glitter Flips, Pearlescent, and nine the shop doesn't sell (no name in the game's text; some
+  standouts wear them, garagepaint.SEEN). WHAT IS WRITTEN: the record's three type words swapped in place for the
+  finish's three (every other word, the colour words too, as it was; the CRC worked out again), and the row as the
+  game keeps it for a bought finish: the old manufacturer_paint_type row out, a new one with the finish's item for a
+  finish the shop sells; none for one it doesn't (written as words alone, as a configuration's paint is). Applying
+  again changes nothing; a car's own unnamed finish (one the page doesn't offer) can be put back. REFUSED:
+  experimental_only, paint_unknown (not one of the game's 40 Paint Type items), paint_layout (the record
+  doesn't hold one type word per layer), paint_pns (a Pay 'n' Spray respray: the game keeps a paynspray_paint row and
+  its own type words, and how it takes a finish under it is not known), mod_slot_locked (two paint type rows, or one
+  with rows under it), and for a parked car stale_item, record_shared and read_only as MODS has them. Not known (why
+  it is experimental): how the game draws a finish the shop doesn't sell on a model whose shop never offered it; how it
+  looks varies per car, as the colour shift runs between the car's own colour and its partner colour.
+  read(): per vehicle paintFinish ({item, name, edit, why}); "paintFinishes": the offered finishes for the page.
   REFUSED: experimental_only, mod_unknown_slot (not an editor slot), mod_slot_twice (a slot named twice, by suffix or
   hash), mod_unknown_part (not a part of that slot of the model), mod_wrong_slot (the model has no such slot, or the
   part belongs to another), mod_tracker, mod_no_stock, mod_slot_locked (the save holds the slot twice), mod_no_record;
@@ -1025,6 +1049,7 @@ import gamenames
 import garagedata as gd
 import garagetrunks as gtr
 import garagemods as gmods
+import garagepaint as gpaint
 import garagepartswap as gps
 import garagepolice as gp
 import garagepolicekit as gpk
@@ -2402,6 +2427,13 @@ def _plan_mods(req, v, state):
             raise fl.FeatureError('record_shared')
         r = hits[0]
         st = state[r['guid']]
+        if 'finish' in e:                               # PAINT FINISH (1.57.0)
+            ch = _finish_changes(_finish_state(st, v, r), st, v, e['finish'])
+            if ch:
+                words, remove, add = ch
+                plan.append({'guid': r['guid'], 'row': r, 'state': st, 'words': words, 'remove': remove, 'add': add,
+                             'changes': [], 'want': {}, 'swap': set(), 'finish': e['finish']})
+            continue
         if st['why'] is not None:
             raise fl.FeatureError('read_only')
         if 'mmswap' in e:                               # MY MODS: PART SWAP (Merge Cars)
@@ -2462,6 +2494,85 @@ def _forced_slots(st, r, v, want):
         if new is not None and new not in ss['words'] and new in st['words']:
             st['slots'][slot] = dict(ss, word=new, words=[new])   # already in the record as a forced part: a no-op now
     return st
+
+
+FINISH_SUFFIX = 'manufacturer_paint_type'         # PAINT FINISH: the row the game keeps for a bought Paint Type
+PNS_SUFFIX = 'paynspray_paint'                   # a Pay 'n' Spray respray's row (the finish is refused under it)
+
+
+def _finish_state(st, v, r):
+    """PAINT FINISH: the paint finish of a car of MODS state st (_car_mods) and vehicle row r: {'why': None or the
+    reason it can't be changed (the MODS why, paint_layout, paint_pns), 'item': the finish its three type words are
+    (None when they aren't one), 'at': the three words' places in the record, 'rows': the paint type rows under the car,
+    'slot': their slot id}."""
+    out = {'why': st['why'] if st else 'layout', 'item': None, 'at': None, 'rows': [], 'slot': None}
+    if out['why'] is not None:
+        return out
+    name = MODELS.get(st['model'], {}).get('name')
+    if st['words'] is None or not name:
+        out['why'] = 'layout'
+        return out
+    words = st['words']
+    at = []
+    for k in range(3):
+        idx = [i for i, w in enumerate(words) if w in gpaint.PART_ITEM and gpaint.FINISHES[gpaint.PART_ITEM[w]]['parts'][k] == w]
+        if len(idx) != 1:
+            out['why'] = 'paint_layout'
+            return out
+        at.append(idx[0])
+    if len({w for w in words if w in gpaint.PART_ITEM}) != 3:
+        out['why'] = 'paint_layout'                # another type word besides the three: not the game's shape
+        return out
+    kids = v['kids'].get(r['guid'], ())
+    out['slot'] = J('slotid_vmod_%s_base_%s' % (name, FINISH_SUFFIX))
+    out['rows'] = [k for k in kids if k['slot'] == out['slot']]
+    out['at'] = at
+    items = {gpaint.PART_ITEM[words[i]] for i in at}
+    out['item'] = items.pop() if len(items) == 1 else None
+    if any(k['slot'] == J('slotid_vmod_%s_base_%s' % (name, PNS_SUFFIX)) for k in kids):
+        out['why'] = 'paint_pns'
+    return out
+
+
+def _finish_changes(fs, st, v, item):
+    """(new words, rows to take out, rows to add) for PAINT FINISH `item` on a car of finish state fs (_finish_state):
+    its three type words swapped in place, the paint type row as the game keeps it (the finish's item for a finish the
+    shop sells, none for one it doesn't). None when the car is as asked already. mod_slot_locked: two rows, or one with
+    rows under it."""
+    if fs['why'] is not None:
+        raise fl.FeatureError(fs['why'] if fs['why'] in ('paint_layout', 'paint_pns') else 'read_only')
+    f = gpaint.FINISHES[item]
+    if len(fs['rows']) > 1 or any(k['list'] != 1 or v['kids'].get(k['guid']) for k in fs['rows']):
+        raise fl.FeatureError('mod_slot_locked')
+    want_item = item if f['shop'] else 0
+    words = list(st['words'])
+    for k, i in enumerate(fs['at']):
+        words[i] = f['parts'][k]
+    rows_ok = [x['item'] for x in fs['rows']] == ([want_item] if want_item else [])
+    if words == list(st['words']) and rows_ok:
+        return None
+    remove = [] if rows_ok else list(fs['rows'])
+    add = [] if rows_ok or not want_item else [(want_item, fs['slot'])]
+    if set(words) & set(TRACKER_WORDS) - set(st['words']):
+        raise fl.FeatureError('verify_failed')
+    return words, remove, add
+
+
+def _finish_view(fs):
+    """read()'s view of a car's paint finish: {'item': hex or None, 'name', 'shift', 'edit', 'why'}."""
+    f = gpaint.FINISHES.get(fs['item']) if fs and fs['item'] is not None else None
+    return {'item': fl.hexid(fs['item']) if f else None, 'name': f['name'] if f else None,
+            'shift': bool(f and f['shift']), 'edit': bool(fs) and fs['why'] is None,
+            'why': fs['why'] if fs else 'layout'}
+
+
+def paint_finishes():
+    """The page's paint finishes (PAINT FINISH), in their order: item, the game's name (None for a finish the shop
+    doesn't sell), shift (a colour shift: a thin film), shop, film (its thickness), flakes, and seenOn (the game's own
+    cars that wear an unnamed one)."""
+    return [{'item': fl.hexid(it), 'name': gpaint.FINISHES[it]['name'], 'shift': gpaint.FINISHES[it]['shift'],
+             'shop': gpaint.FINISHES[it]['shop'], 'film': gpaint.FINISHES[it]['film'],
+             'flakes': gpaint.FINISHES[it]['flakes'], 'seenOn': list(gpaint.SEEN.get(it, ()))} for it in gpaint.OFFER]
 
 
 def _apply_mods(b, req):
@@ -2559,12 +2670,28 @@ def _apply_mods(b, req):
                 forced_not_read.append(slot)             # the model does not list this part: written, but not read back
         if set(st2['words']) & set(TRACKER_WORDS) - set(st['words']):
             raise fl.FeatureError('verify_failed')
+        if 'finish' in p:                               # PAINT FINISH: the three type words read back as the finish
+            fs2 = _finish_state(st2, v2, r2)
+            if fs2['item'] != p['finish'] or fs2['why'] not in (None,):
+                raise fl.FeatureError('verify_failed')
         p['forcedNotRead'] = forced_not_read
     log = []
     for p in plan:
         r = p['row']
         cont = v0['by_guid'][v0['by_guid'][r['parent_guid']]['parent_guid']]
         mh = p['state']['model']
+        if 'finish' in p:                                # PAINT FINISH (1.57.0)
+            f = gpaint.FINISHES[p['finish']]
+            fs0 = _finish_state(p['state'], v0, r)
+            was = gpaint.FINISHES.get(fs0['item']) if fs0['item'] is not None else None
+            log.append({'what': 'garage', 'step': 'paint', 'model': fl.hexid(mh), 'key': p['state']['key'],
+                        'label': 'Paint finish (experimental): %s (%s, spot %d)' % (
+                            model_label(mh), property_label(v0['by_guid'][cont['parent_guid']]['item']), SPOT_INDEX[r['slot']] + 1),
+                        'from': (was['name'] or 'unnamed finish %s' % fl.hexid(fs0['item'])) if was else 'unknown',
+                        'to': f['name'] or '%s %s' % ('colour shift' if f['shift'] else 'unnamed finish', fl.hexid(p['finish'])),
+                        'finish': fl.hexid(p['finish']), 'shift': f['shift'],
+                        'rows': {'added': len(p['add']), 'removed': len(p['remove'])}, 'experimental': True, 'tested': False})
+            continue
         if 'mmswap' in p:                                # MY MODS: PART SWAP (Merge Cars)
             log.append({'what': 'garage', 'step': 'mods', 'model': fl.hexid(mh), 'key': p['state']['key'],
                         'label': 'Parts from other cars (experimental): %s (%s, spot %d)' % (
@@ -3626,8 +3753,8 @@ def _choice(choice):
     if set(choice) & UPGRADE_KEYS_TOP:
         raise fl.FeatureError('not_supported_yet')
     if set(choice) - {'add', 'properties', 'plates', 'upgrades', 'remove', 'replace', 'untag', 'untrack', 'tracker', 'experimental',
-                      'autosave', 'mods', 'partSwaps', 'mmSwaps', 'sirens', 'owners', 'shared', 'moves', 'specs', 'trunks',
-                      'condition'}:
+                      'autosave', 'mods', 'partSwaps', 'mmSwaps', 'finishes', 'sirens', 'owners', 'shared', 'moves', 'specs',
+                      'trunks', 'condition'}:
         raise fl.FeatureError('bad_request')
     # untrack: the record ids of parked cars whose tracker to take out (REMOVE TRACKER, _plan_untrack)
     untrack_raw = choice.get('untrack')
@@ -3761,6 +3888,24 @@ def _choice(choice):
             raise fl.FeatureError('bad_request')
         swaps.append({'key': key, 'mmswap': _swap_spec({k: x[k] for k in ('put', 'drop', 'rows') if k in x})})
     # MY MODS: forced, part swaps no longer need Experimental
+    # finishes: the paint finish of parked cars (PAINT FINISH in the module notes; 1.57.0), EXPERIMENTAL only
+    fin_raw = choice.get('finishes')
+    fin_raw = [] if fin_raw is None else fin_raw
+    if not isinstance(fin_raw, list):
+        raise fl.FeatureError('bad_request')
+    finishes = []
+    for x in fin_raw:
+        if not isinstance(x, dict) or set(x) != {'key', 'finish'}:
+            raise fl.FeatureError('bad_request')
+        key = _hexid(x['key'], 'bad_request')
+        item = _hexid(x['finish'], 'paint_unknown')
+        if not key or any(e['key'] == key for e in finishes):
+            raise fl.FeatureError('bad_request')
+        if item not in gpaint.FINISHES:               # an offered finish, or a car's own unnamed one put back
+            raise fl.FeatureError('paint_unknown')
+        finishes.append({'key': key, 'finish': item})
+    if finishes and not exp:
+        raise fl.FeatureError('experimental_only')
     # sirens: the roof light bar of parked police cars (LIGHTS AND SIREN in the module notes), EXPERIMENTAL only
     sirens_raw = choice.get('sirens')
     sirens_raw = [] if sirens_raw is None else sirens_raw
@@ -4156,7 +4301,7 @@ def _choice(choice):
         raise fl.FeatureError('experimental_only')
     return {'add': out, 'give': gives, 'ledger': ledger, 'experimental': exp, 'autosave': autosave, 'plates': edits,
             'upgrades': upgrades, 'remove': remove, 'replace': replace, 'untag': untag, 'untrack': untrack, 'tracker': tracker,
-            'mods': mods, 'mmSwaps': swaps, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'trunks': trunks,
+            'mods': mods, 'mmSwaps': swaps, 'finishes': finishes, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'trunks': trunks,
             'condition': condition}
 
 
@@ -6127,6 +6272,9 @@ def _apply_main(b, req):
     if req.get('mmSwaps'):                              # MY MODS: Merge Cars, parts of other cars on parked cars
         b, wlog = _apply_mods(b, {'mods': req['mmSwaps']})
         log += wlog
+    if req.get('finishes'):                             # PAINT FINISH (1.57.0; EXPERIMENTAL), after the mods
+        b, flog = _apply_mods(b, {'mods': req['finishes']})
+        log += flog
     if req['sirens']:                                   # the roof light bar of parked police cars (EXPERIMENTAL)
         b, slog = _apply_sirens(b, req)
         log += slog
@@ -6497,6 +6645,8 @@ def read(b):
            # bars, and the condition edit (CONDITION: repair, refuel and clean a car out in the world)
            'perfWords': vst.perf_words(),
            'condition': {'experimental': True, 'tested': False}}
+    # PAINT FINISH (1.57.0; EXPERIMENTAL, not tested on a PS5): the finishes the page offers
+    out['paintFinishes'] = {'experimental': True, 'tested': False, 'items': paint_finishes()}
     out['standouts'] = []
     for (mh, preset), recipe in standout.offered():
         try:
@@ -6658,6 +6808,9 @@ def read(b):
                              'modEdit': r['guid'] in car_mods and car_mods[r['guid']]['why'] is None,
                              'modWhy': (car_mods.get(r['guid']) or {'why': 'layout'})['why'],
                              'mods': _mods_view(car_mods.get(r['guid'])),
+                             # PAINT FINISH (1.57.0; EXPERIMENTAL): the finish its paint type words are, and whether
+                             # "finishes" can change it (edit) or why not (why: a MODS why, paint_layout, paint_pns)
+                             'paintFinish': _finish_view(_finish_state(car_mods.get(r['guid']), v, r)),
                              'sirenEdit': r['guid'] in car_sirens and car_sirens[r['guid']]['why'] is None,
                              'sirenWhy': (car_sirens.get(r['guid']) or {'why': 'layout'})['why'],
                              'siren': _siren_view(car_sirens.get(r['guid'])),

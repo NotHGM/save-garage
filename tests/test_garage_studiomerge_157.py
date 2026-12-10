@@ -85,6 +85,7 @@ const gaSirenCtl = (file, v, key, a) => `<select data-ge-siren-bar data-key="${k
 const GE_EXP = 'Writing mods and liveries into a save is experimental and not tested on a PS5 yet. Keep a backup of the save.';
 const gaPlatePic = p => p, GA_PLATE_WHY = {layout: 'Read only.'}, gaNoPlate = () => 'No plate.', GA_NO_PLATE_HELP = {}, gaNoPlateKind = () => '';
 const geDonorOf = () => '';
+const geFinishUi = (file, c, st) => c.kind === 'car' ? `<h4 class="st-gh">Paint finish</h4><button type="button" class="st-chip" data-act="ge-finish" data-item="0000f001">Flip</button>` : '';
 // the Mod shop's own sections: Force any part and Parts from other cars, as the page has them
 eval(take('  function geForceCtl(file, car, live) {', '  // MY MODS: Merge Cars, the Garage tab beside'));
 const gePsSection = (s, c) => `<section class="ge-sec ge-ps"><button type="button" class="btn small" data-act="ge-ps-open">Show parts from other cars</button></section>`;
@@ -174,6 +175,8 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   geAct({dataset: {act: 'ge-paint', rgb: '#00ff00'}}); assert.equal(S.ga.ge.paint['v:00000001'], '#00ff00'); assert.equal(GE.viewer.paint, '#00ff00');
   ST.cat = 'lights'; h = stEditor(s, {}); assert.match(h, /data-act="ge-tint" data-tint="1"/);
   geAct({dataset: {act: 'ge-tint', tint: '1'}}); assert.equal(S.ga.ge.tint['v:00000001'], 1);
+  // PAINT FINISH (holopaint, 1.57.0): in the studio's Paint section, its one place
+  ST.cat = 'paint'; h = stEditor(s, {}); assert.match(h, /data-act="ge-finish" data-item="0000f001"/);
   // MORE: Show details, with the picks
   ST.cat = 'more'; h = stEditor(s, {}); assert.match(h, /Show details/); assert.match(h, /bumper_f: 0000000a -&gt; 0000000b/);
   // LIVERY: under Paint, as one of the slots
@@ -241,7 +244,8 @@ class StudioMergeWiring(unittest.TestCase):
                        "gaPlateCtl(s.file, pv, 'st-car')", 'data-act="ga-plate-reset"', 'gaSirenCtl(s.file, null, car.key, car.a)',
                        'data-ge-sel="wt" data-ge-wt-slot=', 'data-ge-sel="cfg"', "gpSirenOpts(vw, 'ge', GE.busy)",
                        'data-act="ge-spin"', 'data-act="ge-lights"', 'data-act="ge-tint"', 'data-act="ge-paint"', 'data-act="ge-reset"',
-                       "geSelect({dataset: {geSlot: b.dataset.slot}, value: b.dataset.p || ''})", 'data-ga-exp', 'gaCondCtl(s.file, car.v)'):
+                       "geSelect({dataset: {geSlot: b.dataset.slot}, value: b.dataset.p || ''})", 'data-ga-exp', 'gaCondCtl(s.file, car.v)',
+                       'geFinishUi(s.file, car, true)'):
             self.assertIn(needle, studio, needle)
         self.assertFalse('api(' in studio.replace("api(`/api/garage/", ''), 'the studio makes no request of its own')
         # the draft keys the request is built from are the same (garage.py takes mods, swaps, mmSwaps, force as before)

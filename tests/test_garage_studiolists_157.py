@@ -88,7 +88,7 @@ const geOptions = (file, sl) => sl.options.map((p, i) => ({p, i, name: NAMES[p] 
 const geSource = () => ({gv: null});
 const GE = {viewer: null, key: '', busy: false, msg: '', err: false, solo: false};
 const gaPicImg = () => '<img>', gaPickModel = m => m, m3dQualitySel = () => '<select></select>', m3dBackdropSel = () => '<select data-m3bd></select>';
-const GE_TINTS = ['Stock'], GE_SLOT = {}, geSlotLabel = sl => sl.label || GE_SLOT[sl.slot] || `Slot ${sl.slot}`, gaPlateCtl = () => '', G3D_MOD_SYNC = null;
+const GE_TINTS = ['Stock'], GE_SLOT = {}, geSlotLabel = sl => sl.label || GE_SLOT[sl.slot] || `Slot ${sl.slot}`, gaPlateCtl = () => '', G3D_MOD_SYNC = null, geFinishUi = () => '';   // geFinishUi: 1.57.0 PAINT FINISH
 const pmGarage = () => ({aabbccdd: {}, '11223344': {}, '55667788': {}});
 const MM_CATS = [], PM_PRESETS = [], MM_CAT_OF = {}, pmPresetOn = () => false, MMT = {tab: 'quick'};
 // 1.57.0 STUDIO PARITY: the Garage's Experimental switch (mmX) and its note; the list picks saved as words go to pmStore

@@ -77,6 +77,7 @@ const geSource = () => ({gv: null});
 const GE = {viewer: null, key: '', busy: false, msg: '', err: false, solo: false};
 const gaPicImg = () => '<img>', gaPickModel = m => m, m3dQualitySel = () => '<select></select>', m3dBackdropSel = () => '<select data-m3bd></select>';
 const GE_TINTS = ['Stock'];
+const geFinishUi = () => '';   // 1.57.0 PAINT FINISH (tests/test_holopaint_157.py)
 const geSlotLabel = sl => sl.label;
 const geName = () => null, GE_SLOT = {};
 const joaat = t => { let h = 0; for (const ch of String(t).toLowerCase()) { h = (h + ch.charCodeAt(0)) >>> 0; h = (h + (h << 10)) >>> 0; h = (h ^ (h >>> 6)) >>> 0; }
