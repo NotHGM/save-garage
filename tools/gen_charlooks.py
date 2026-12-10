@@ -2,10 +2,11 @@
 """Character looks (1.57.0, experimental): other characters' faces, hair and bodies for Lucia and Jason, from the game's
 ped data. Writes engine/charlooksdata.py; engine/charlooks.py has the research and the write.
 
-    python3 -I tools/gen_charlooks.py --vars <dir> --parts <dir> [--parts <dir> ...] --lucia <file> --jason <file>
-                                      [--pick <model>=<file> ...] [--check]
+    python3 -I tools/gen_charlooks.py --vars <dir> [--vars <dir> ...] --parts <dir> [--parts <dir> ...] --lucia <file>
+                                      --jason <file> [--pick <model>=<file> ...] [--labels <file> --text <dir>] [--check]
 
---vars    a folder of SixNG `ped-variations <resource>` outputs, <dir>/<model>.json, one per character (cs_*, fr1 or mr1)
+--vars    folders of SixNG `ped-variations <resource>` outputs, <dir>/<model>.json, one per character (cs_*, fr1 or mr1;
+          the resource is the model's entry in SixNG's ped_models index); a model in several folders: the first one's
 --parts   folders of SixNG `ped-parts <model> -o <dir>` outputs (<dir>/<model>/parts.json): each character's body fit,
           display name, resource and drawable names
 --lucia, --jason   the players' own `ped-variations` outputs (player_story000_00 and _01), whose kits are the ones a
@@ -15,6 +16,10 @@ ped data. Writes engine/charlooksdata.py; engine/charlooks.py has the research a
 --pick    a whole look as a list of (item, state) pairs for one character, in the community file form
           (<Item hash="0x..." variant="0x..."/>; only item ids and states are read): its kits are used for that
           character instead of the default pick below, each checked against the character's own ped data
+--labels  tools/charlooks_labels.tsv: per character whose set has no display name, the game text label that names it
+          (text table and label hash); --text the folder of the game's American text tables (SixNG `text`). The name
+          is the game's string (labels()). A labelled character needs no ped-parts output: its fit comes from its head
+          drawables (fit_of()) and its look from its variations alone (1.57.0, the characters players asked for)
 --check   build and compare with engine/charlooksdata.py; exit 1 when they differ
 The game files are read as data at run time and never copied: only item ids, states, roles, model names and display
 names come out of them.
@@ -25,16 +30,19 @@ ROLES (role(): from the variation item's tags, layer and drawable, the way the g
         layer c31870ed: make-up)
   hair  the hairstyle (tag 002f77d9 has_hair) and the hair colour (items with a strand colour, or an untagged kit on the
         overlay layer, the shape of the barber's colours)
-  body  hands and feet (the skin: the same drawables for every fr1 or mr1 character, retextured), the build preset (tag
+  body  hands and feet (the upper and lower body skin, layers b4d9d470 and e0622b84: the same drawables for every fr1 or
+        mr1 character, retextured, or a creature's own body, cs_farmm_bodyuppercau_mr1_000; a skin set with no
+        drawable names is known by its two layers, SKIN), the build preset (tag
         36313cc7, a body-shape preset), body-shape controls (tag 6b3fb5a6) and body decals (decorations with no
         drawable on another layer: tattoos)
   outfit  the rest of the character's first listed outfit: garments, jewellery, nails, piercings
   Kept (no role): first-person hands (drawable _fp), body hair (scextrahiddenpoly, bodyhair, leghair), underwear.
 
 A CHARACTER IS OFFERED when its body fit is the player's (fr1 Lucia, mr1 Jason) and its data has a whole look: one head
-set (head, eyes, eye caps, teeth; a set with several heads is a group of people, 'one_head'), brows, lashes (Lucia's side), a hairstyle with a colour, hands and feet, and a listed
-outfit, and the game's data names it (the set's display name: the story cast the game titles; 'unnamed' otherwise,
-except NAMED: cs_jason_old, an older head of Jason's, cs_jason_old_head_mr1_cau_000_o). Its look: the head set and the grooming set (the unlisted variations), the hairstyle most of its listed outfits
+set (head, eyes, eye caps, teeth; a set with several heads is a group of people, 'one_head', unless every head is the
+character's own, cs_raul_head_mr1_lat_000 and _002: the first is kept), brows, lashes (Lucia's side), a hairstyle with a colour, hands and feet, and a listed
+outfit, and the game's data names it (the set's display name: the story cast the game titles; else a --labels row;
+'unnamed' otherwise; a labelled character on another body is left out as 'body <fit>'), except NAMED: cs_jason_old, an older head of Jason's, cs_jason_old_head_mr1_cau_000_o). Its look: the head set and the grooming set (the unlisted variations), the hairstyle most of its listed outfits
 wear with the colour that outfit gives it, the body and build sets, and the first listed outfit (the game viewer's
 default look) as the outfit. A --pick replaces that with the given kits (Vicki and Mandy: the community files the owner
 supplied; their meta entries f0f1xxxx are no game kits and are left out).
@@ -80,7 +88,7 @@ def role(it, drawable):
         return 'eyes'
     if d.startswith('eyecaps'):
         return 'eyecaps'
-    if d.startswith('teeth'):
+    if re.match(r'(.+_)?teeth[a-z]*_[a-z]{2}\d_', d):        # teethmodular_mr1_000, or a character's own (..._teethgaps_mr1_000)
         return 'teeth'
     if '2cd31b46' in t or d.startswith('lashes'):
         return 'lashes'
@@ -90,9 +98,9 @@ def role(it, drawable):
         return 'brows'
     if 'strand_colour' in it:
         return 'haircolour'
-    if d.startswith('hand_'):
+    if d.startswith('hand_') or re.search(r'_bodyupper[a-z]*_[a-z]{2}\d_', d):   # the upper body skin (a creature's own body)
         return 'hands'
-    if d.startswith('feet_'):
+    if d.startswith('feet_') or re.search(r'_bodylower[a-z]*_[a-z]{2}\d_', d):
         return 'feet'
     if '36313cc7' in t:
         return 'build'
@@ -128,12 +136,18 @@ def drawables(parts):
     return {v['item']: p['drawable'] for p in (parts or {}).get('parts', []) for v in p['variants'] if v['item']}
 
 
+SKIN = {'b4d9d470': 'hands', 'e0622b84': 'feet'}    # the layers of a character's skin set (its hands and feet)
+
+
 def classify(vs, names):
-    """item -> (role, state) for every item of a character's variations that has a role."""
+    """item -> (role, state) for every item of a character's variations that has a role. A skin set (an unlisted
+    variation of two items, one on each SKIN layer) is the hands and feet even when no drawable name says so (characters
+    with no ped-parts output): in all 99 such sets of the characters that have names, the names agree."""
     out = {}
     for v in vs:
+        skin = not v.get('listed') and sorted(it.get('layer') or '' for it in v['items']) == sorted(SKIN)
         for it in v['items']:
-            r = role(it, names.get(it['item']))
+            r = role(it, names.get(it['item'])) or (SKIN[it['layer']] if skin and not (names.get(it['item']) or it.get('drawable')) else None)
             if r and it['item'] not in out:
                 out[it['item']] = (r, it.get('state') or BASE)
     return out
@@ -198,9 +212,28 @@ def _sets(vs, kinds):
     return out
 
 
+def head_name(it):
+    return it.get('drawable') or ((it.get('tags') or {}).get('1c114e61') or [''])[0]
+
+
+def _one_face(vs, kinds):
+    """The variations without the other head sets of a character whose head sets are all its own faces (the same
+    `<name>_head_` prefix: cs_raul_head_mr1_lat_000 and _002): the first face is kept. Head sets of different people
+    (several prefixes) stay, and the look is 'one_head'."""
+    heads = [(v['id'], head_name(it)) for v in vs if not v.get('listed') for it in v['items']
+             if kinds.get(it['item'], ('',))[0] == 'head']
+    pre = {re.sub(r'_head_.*', '', h) for _, h in heads}
+    if len(heads) < 2 or len(pre) != 1 or not all('_head_' in h for _, h in heads):
+        return vs
+    keep = min(heads, key=lambda x: x[1])[0]
+    drop = {vid for vid, _ in heads if vid != keep}
+    return [v for v in vs if v['id'] not in drop]
+
+
 def _look(vs, kinds):
     look = {'face': [], 'hair': [], 'body': []}
     seen = set()
+    vs = _one_face(vs, kinds)
 
     def add(i, r, s):
         if i not in seen:
@@ -254,8 +287,51 @@ def pick(path):
                                                            Path(path).read_text())]
 
 
+FIT = re.compile(r'_head_([a-z]{2}\d)_')
+
+
+def fit_of(vs):
+    """The body fit of a character with no ped-parts output, from its head drawables (cs_nicole_head_fr1_asi_000_m_full,
+    or the head tag's value): 'fr1', 'mr1', ..., or None when its heads name no fit or more than one."""
+    fits = set()
+    for v in vs:
+        for it in v['items']:
+            t = it.get('tags') or {}
+            for d in [it.get('drawable') or ''] + list(t.get('1c114e61') or []):
+                m = FIT.search(d)
+                if m and ('1c114e61' in t or re.search(r'_head_[a-z]{2}\d_[a-z]{3}_\d{3}_[a-z](_full)?$', d)):
+                    fits.add(m.group(1))
+    return fits.pop() if len(fits) == 1 else None
+
+
+def labels(path, text):
+    """model -> (display name, 'table:label') from the game's own text: each row of --labels names the text table and
+    the label hash (joaat of the label) whose string is that character's name; --text is the folder of the game's
+    American text tables (SixNG `text` output, <table>.json: label hash -> string). The string is read from the game's
+    data at run time, never typed here."""
+    out = {}
+    if not path:
+        return out
+    tables = {}
+    for line in Path(path).read_text(encoding='utf-8').splitlines():
+        line = line.split('#', 1)[0].strip()
+        if not line:
+            continue
+        model, table, label = line.split()
+        if table not in tables:
+            tables[table] = json.loads((Path(text) / ('%s.json' % table)).read_text(encoding='utf-8'))
+        s = (tables[table].get('0x%08X' % int(label, 16)) or '').strip()
+        if s.endswith('?') and ' ' not in s:             # a name called out in a scene ('Raymond?'): the name itself
+            s = s[:-1]
+        if not s or re.search(r'[~?!.:]', s) or len(s) > 24 or len(s.split()) > 3:
+            raise SystemExit('%s: label %s:%s is not a plain name' % (model, table, label))
+        out[model] = (s, '%s:%08x' % (table, int(label, 16)))
+    return out
+
+
 def build(a):
     parts = load_parts(a.parts)
+    names_of = labels(a.labels, a.text)
     own_groups, stories = {}, []
     sys.path.insert(0, str(ROOT / 'engine'))
     import outfitdata                                                       # the story looks' numbers, as the page shows them
@@ -267,11 +343,21 @@ def build(a):
         stories += story_faces(who, load_vars(f), names, number)
     picks = dict(x.split('=', 1) for x in a.pick or [])
     presets, roles, skipped = [], {}, []
-    for f in sorted(Path(a.vars).glob('*.json')):
-        model = f.stem
-        p = parts.get(model)
+    files = {}
+    for d in a.vars:                                   # the first folder that has a character's variations wins
+        for f in sorted(Path(d).glob('*.json')):
+            files.setdefault(f.stem, f)
+    for model in sorted(files):
+        f, p = files[model], parts.get(model)
+        if not p and model in names_of:                 # no ped-parts output: the fit from its heads, no drawable names
+            vs = load_vars(f)
+            p = {'model': model, 'display': None, 'fit': fit_of(vs), 'parts': []}
+        if p and model in names_of and p.get('fit') not in FITS:
+            skipped.append((model, ['body %s' % (p.get('fit') or 'unknown')]))
         if not p or p.get('fit') not in FITS:
             continue
+        if not p.get('display') and model in names_of:
+            p = dict(p, display=names_of[model][0], label=names_of[model][1])
         who, names, vs = FITS[p['fit']], drawables(p), load_vars(f)
         kinds = classify(vs, names)
         if model in picks:
@@ -300,6 +386,7 @@ def build(a):
                 roles[i] = kinds[i][0]
         presets.append({'id': model[3:] if model.startswith('cs_') else model, 'model': model, 'who': who, 'fit': p['fit'],
                         'name': NAMED.get(model) or display(model, p), 'about': ABOUT.get(model, ''), 'src': src,
+                        'label': p.get('label', ''),
                         'outfits': sum(1 for v in vs if v.get('listed')),
                         'face': look['face'], 'hair': look['hair'], 'body': look['body'], 'outfit': out})
     for p in stories:
@@ -338,6 +425,8 @@ def render(own_groups, presets, roles, skipped):
         lines.append('    {"id": %s, "model": %s, "who": %s, "fit": %s, "name": %s, "about": %s, "src": %s, "outfits": %d,' % (
             json.dumps(p['id']), json.dumps(p['model']), json.dumps(p['who']), json.dumps(p['fit']),
             json.dumps(p['name']), json.dumps(p['about']), json.dumps(p['src']), p['outfits']))
+        if p.get('label'):
+            lines.append('     "label": %s,' % json.dumps(p['label']))
         for g in ('face', 'hair', 'body', 'outfit'):
             lines.append('     "%s": %s%s' % (g, kits(p[g]), ',' if g != 'outfit' else '},'))
     lines.append(']')
@@ -354,7 +443,9 @@ def render(own_groups, presets, roles, skipped):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--vars', required=True)
+    ap.add_argument('--vars', action='append', required=True)
+    ap.add_argument('--labels', help='model, text table and label hash per line: the names of characters whose set has none')
+    ap.add_argument('--text', help="the folder of the game's American text tables (<table>.json), for --labels")
     ap.add_argument('--parts', action='append', required=True)
     ap.add_argument('--lucia', required=True)
     ap.add_argument('--jason', required=True)
