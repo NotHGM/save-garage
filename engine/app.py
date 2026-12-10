@@ -105,7 +105,15 @@ WORLD_KEYS = ('time', 'health', 'armour', 'lucia', 'jason', 'relationship', 'rel
               'fog', 'radio', 'contacts', 'news') + (('teleport',) if savedit.TELEPORT else ())
 NOWIN = 0x08000000 if os.name == 'nt' else 0
 PY = sys.executable
-LAST_SEEN = {'t': time.time()}
+# Process-free mode (SAVEGARAGE_INPROC=1): the PS5 tools run as threads in this process (engine/inproc.py), for a host
+# that can't start a process (Save Garage for iPhone; the Android app may use it too, instead of its launcher). Off
+# unless set, and then nothing below changes: py_cmd's command lines go to inproc instead of a new process.
+INPROC = os.environ.get('SAVEGARAGE_INPROC') == '1'
+if INPROC:
+    import inproc
+    inproc.install()
+    PY = inproc.PYTHON
+LAST_SEEN ={'t': time.time()}
 
 
 def py_cmd(mod, *args):
