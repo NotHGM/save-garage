@@ -50,7 +50,7 @@ class TheData(unittest.TestCase):
         self.assertEqual(gvar.CONFIG[COMET7, HARDTOP], 4)
         self.assertEqual(standout.kind(COMET7, HARDTOP), 'look')
         self.assertEqual(g._standout_build(COMET7, HARDTOP, r)['preset'], HARDTOP)
-        self.assertEqual({gvar.CONFIG[k] for k in gvar.LOOKS}, {4, 18, 6})
+        self.assertEqual({gvar.CONFIG[k] for k in gvar.LOOKS}, {4, 18, 6, 8})       # 8: the pig police Impaler (1.57.0)
         for (mh, key), rec in list(gvar.LOOKS.items()) + list(gvar.STANDOUTS.items()):
             self.assertFalse(g.OMITTED_PARTS.intersection(rec['parts']) or standout.TRACKER_PARTS.intersection(rec['parts']))
             self.assertEqual(rec['children'], tuple(g._vehicle_child_rows(mh)))

@@ -265,13 +265,17 @@ AMMO_TYPES = ('pistol', 'revolver', 'smg', 'rifle', 'shotgun', 'sniper', 'marksm
               'thrown_grenade', 'thrown_bomb', 'launched_rpg',
               # 1.55.0: the grenade launcher, flare gun and Coil Shocker, and the Molotov and Flash Grenade (their ids are
               # ammo_<type>, the item database's names; game-written saves hold each at slotid_ammo under the character)
-              'launched_grenade', 'special_flare', 'special_stun', 'molotov', 'thrown_flashbang')
+              'launched_grenade', 'special_flare', 'special_stun', 'molotov', 'thrown_flashbang',
+              # 1.57.0: the non-lethal ammo chapter 5 missions hand out (AMMO_NONLETHAL below)
+              'pistol_rubber', 'rifle_rubber', 'sniper_non_lethal')
 AMMO_ITEMS = {joaat('ammo_' + t): t for t in AMMO_TYPES}
 AMMO_ITEMS[0x785b097b] = 'speargun'          # ammo_launched_spear (the item database's name); 'speargun' since 1.4x
 AMMO_HASH = {t: h for h, t in AMMO_ITEMS.items()}
 # the game's text for the ammo types itemnames.py has no label for (the item database's name labels)
 _AMMO_TEXT = {'launched_grenade': 'Grenade launcher ammo', 'special_flare': 'Flare gun ammo', 'special_stun': 'Coil Shocker charge',
-              'molotov': 'Molotov', 'thrown_flashbang': 'Flash grenade'}
+              'molotov': 'Molotov', 'thrown_flashbang': 'Flash grenade',
+              'pistol_rubber': 'Rubber pistol ammo', 'rifle_rubber': 'Rubber assault rifle ammo',
+              'sniper_non_lethal': 'Sniper rifle non-lethal ammo'}
 
 
 def _sentence(text):
@@ -288,6 +292,14 @@ SLOT_AMMO = joaat('slotid_ammo')
 # standard type leaves in a real save. The full amount of grenades, sticky bombs, RPG and speargun ammo isn't known.
 AMMO_FULL = {'pistol': 100, 'shotgun': 100, 'marksman': 120, 'rifle': 300, 'sniper': 80,
              'revolver': 100, 'smg': 300, 'mg': 200, 'minigun': 300, 'sporting': 200}
+# 1.57.0: non-lethal ammo (ammo_pistol_rubber, ammo_rifle_rubber, ammo_sniper_non_lethal; the game's text names them
+# Rubber Pistol Ammo, Rubber Assault Rifle Ammo and Sniper Rifle Non-Lethal Ammo). Chapter 5 missions hand it out. Its
+# full load is the most the item catalogue lets slotid_ammo hold of it (catalog_sp 0622eda3, 9ea8b8f4), which for the
+# pistol, assault rifle and sniper ammo is AMMO_FULL's figure too (100, 300, 80); the one save on this machine that
+# holds these rows (another console's, read only) holds exactly these amounts. Left out: ammo_shotgun_bag (3df292d0),
+# which that save also holds (100) but the game's text never names. Kept apart from AMMO_FULL, so ammo.py's standard
+# types stay as they are.
+AMMO_NONLETHAL = {'pistol_rubber': 100, 'rifle_rubber': 300, 'sniper_non_lethal': 80}
 # The most Save Garage writes where the full load isn't known. Where it is, the full load is the limit: tested on a PS5,
 # the game cut 9,999 rounds back to a full load when it loaded the save.
 AMMO_MAX = 9999
@@ -302,8 +314,9 @@ def ammo(sec_txt):
         for r, item in enumerate(v['item']):
             if item & M32 in AMMO_ITEMS and v['slot'][r] & M32 == SLOT_AMMO:
                 t = AMMO_ITEMS[item & M32]
+                full = AMMO_FULL.get(t) or AMMO_NONLETHAL.get(t)
                 out.append({'inv': n, 'idx': r, 'type': t, 'label': AMMO_LABELS[t], 'value': v['qty'][r],
-                            'full': AMMO_FULL.get(t), 'max': AMMO_FULL.get(t) or AMMO_MAX})
+                            'full': full, 'max': full or AMMO_MAX})
     return out
 
 

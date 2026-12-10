@@ -4035,10 +4035,13 @@
   function missingAmmoSection(s, d) {
     const M = d.missingAmmo, picks = draftOf(s.file).missingAmmo || {};
     const open = (M?.characters || []).filter(c => !c.problem).flatMap(c => c.missing.map(x => [c.key, x.id]));
-    const left = open.filter(([who, id]) => !(picks[who] || []).includes(id)).length;
+    // the non-lethal types (1.57.0) are added only one by one: Add all missing leaves them out (ammo.py NONLETHAL)
+    const nonLethal = new Set((M?.characters || []).flatMap(c => (c.missing || []).filter(x => x.nonLethal).map(x => x.id)));
+    const left = open.filter(([who, id]) => !nonLethal.has(id) && !(picks[who] || []).includes(id)).length;
     const head = `<div class="group consumables" id="missing-ammo"><div class="section-head">
         <p>Adds ordinary ammo types a character isn’t carrying yet, at a full load. Each type takes one inventory slot, up to ${nf.format((M?.itemMax ?? ITEM_SEEN) + (M?.itemHeadroom ?? ITEM_HEADROOM))} in all. Grenades, sticky bombs, Molotovs and Flash Grenades come with their weapons under Add guns, so they aren’t listed here.</p>
-        <p class="note">New in this version, not tested on a PS5 yet: grenade launcher, flare gun, RPG and speargun ammo and the Coil Shocker charge. Their full load isn’t known, so they come with as many as a game save holds.</p></div>`;
+        <p class="note">New in this version, not tested on a PS5 yet: grenade launcher, flare gun, RPG and speargun ammo and the Coil Shocker charge. Their full load isn’t known, so they come with as many as a game save holds.</p>
+        <p class="note">Also new and not tested on a PS5 yet: the non-lethal ammo some chapter 5 missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.</p></div>`;
     if (!M) return head + '<div class="callout">This part of the save can’t be read yet.</div></div>';
     const acts = `<div class="row cons-acts"><button class="btn small" data-act="mammo-all" ${left ? '' : 'disabled'}>Add all missing</button>
         <button class="btn small quiet" data-act="mammo-none" ${consCount(picks) ? '' : 'disabled'}>Clear</button></div>`;
@@ -4051,7 +4054,7 @@
         const on = mine.has(x.id), id = `mammo-${c.key}-${x.id}`;
         const btn = (act, text, cls, off) => `<button class="btn small${cls}" id="${id}-b" data-act="${act}" data-who="${c.key}" data-id="${x.id}" aria-labelledby="${id}-b ${id}-n mammo-who-${c.key}" ${off ? 'disabled' : ''}>${text}</button>`;
         const ctl = on ? btn('mammo-undo', 'Undo', ' quiet') : btn('mammo-add', 'Add', '', room < 1);
-        return `<li class="${on ? 'on' : ''}"><span class="nm" id="${id}-n">${esc(x.label)}${x.special ? ' <span class="wd-tag mammo-new">New</span>' : ''}</span>
+        return `<li class="${on ? 'on' : ''}"><span class="nm" id="${id}-n">${esc(x.label)}${x.special || x.nonLethal ? ' <span class="wd-tag mammo-new">New</span>' : ''}</span>
           <span class="n">${nf.format(on ? x.full : 0)} of ${nf.format(x.full)}</span><span class="was">${on ? 'was 0' : ''}</span>${ctl}</li>`;
       }).join('');
       return `<div class="field consfield"><div class="name">${who}<span class="help">${c.missing.length === 1 ? '1 standard ammo type not carried yet.' : `${nf.format(c.missing.length)} standard ammo types not carried yet.`}</span></div><div class="inputs"><ul class="cons" aria-labelledby="mammo-who-${c.key}">${cards}</ul></div></div>`;
@@ -4065,7 +4068,7 @@
       for (const c of M?.characters || []) {
         if (c.problem) continue;
         let room = Math.max(0, (c.itemsFree ?? 0) - consRows(s.file, c.key));
-        const ids = c.missing.filter(() => room-- > 0).map(x => x.id);
+        const ids = c.missing.filter(x => !x.nonLethal && room-- > 0).map(x => x.id);
         if (ids.length) d.missingAmmo[c.key] = ids; else delete d.missingAmmo[c.key];
       }
     } else if (a === 'mammo-none') d.missingAmmo = {};
@@ -13039,7 +13042,8 @@
     return `<div class="ga-looks" id="ga-config-looks"><div class="section-head"><h3>Game configuration looks</h3>${riskTag('experimental')}
         <p>The game’s own versions of a car with parts the Mod shop can’t fit, such as the wide fenders of the street racer’s ’88 Comet. Each one is added with the part list the game uses for it, without a tracker, into a free spot of a garage you already own.</p>
         <p>Not tested on a PS5 yet.</p>
-        <p>New: the Comet S2 hardtop (data from nichtlegacy) and widebody versions of the ’90 Elegy and the Dubsta.</p></div>
+        <p>New: the Comet S2 hardtop (data from nichtlegacy) and widebody versions of the ’90 Elegy and the Dubsta.</p>
+        <p>New in this version: the pig police ’95 Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration 8).</p></div>
       <ul class="ga-grid so-grid">${list.map(([id, v]) => gaStandoutCard(X, id, v, n[id] || 0, can)).join('')}</ul></div>`;
   }
   // GAME VARIANTS (garage.py, 1.54.0): the game's standouts no list had, from the game's own data (someasshole's
@@ -20446,7 +20450,7 @@
     ['BuckMe pending', [W_EDIT, 'Money'], 'pending deposits queued employer more than 100 million', {tab: 'money', find: 'BuckMe pending'}],
     ['Guns and ammo', [W_EDIT], 'ammo bullets rounds guns weapons fill all refill full', {tab: 'ammo'}],
     ['Add guns', [W_EDIT, 'Guns and ammo'], 'add guns weapons pick give buy', {tab: 'ammo', find: 'Add guns'}],
-    ['Missing ammo', [W_EDIT, 'Guns and ammo'], 'ammo types not listed', {tab: 'ammo', find: 'Missing ammo'}],
+    ['Missing ammo', [W_EDIT, 'Guns and ammo'], 'ammo types not listed non-lethal rubber bullets', {tab: 'ammo', find: 'Missing ammo'}],
     ['Copy guns between Lucia and Jason', [W_EDIT, 'Guns and ammo'], 'share weapons copy experimental trunk', {tab: 'ammo', find: 'Copy guns between Lucia and Jason'}],
     ['More guns', [W_EDIT, 'Guns and ammo'], 'unlock guns weapons add experimental trunk car boot', {tab: 'ammo', find: 'More guns'}],
     ['Standout weapons', [W_EDIT, 'Guns and ammo'], 'standout unique missable legendary little friend lyle reward ex-con pickup', {tab: 'ammo', find: 'Standout weapons'}],
@@ -20490,7 +20494,7 @@
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer caracara pulsebike rocket bike', {tab: 'garage', ga: 'special'}],
     ['Standout vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'standout unique', {tab: 'garage', ga: 'special', find: 'Standout vehicles'}],
-    ['Game configuration looks', [W_EDIT, W_GA, 'Edition & Special'], 'widebody comet config hardtop elegy dubsta', {tab: 'garage', ga: 'special', find: 'Game configuration looks'}],
+    ['Game configuration looks', [W_EDIT, W_GA, 'Edition & Special'], 'widebody comet config hardtop elegy dubsta impaler pig police', {tab: 'garage', ga: 'special', find: 'Game configuration looks'}],
     ['More standouts from the game’s data', [W_EDIT, W_GA, 'Edition & Special'], 'standout game data bret rebel', {tab: 'garage', ga: 'special', find: 'More standouts from the game’s data'}],
     ['Aircraft standouts', [W_EDIT, W_GA, 'Edition & Special'], 'standout aircraft plane helicopter shamal maverick mallard scooterbrothers', {tab: 'garage', ga: 'special', find: 'Aircraft standouts'}],
     ['Mission versions', [W_EDIT, W_GA, 'Edition & Special'], 'mission version rally sugoi bison reclaimer tow boomazoom', {tab: 'garage', ga: 'special', find: 'Mission versions'}],
