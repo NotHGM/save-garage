@@ -674,6 +674,19 @@ img[src$="jason-portrait-1200.webp"] { --eyes-x: .525; --eyes-y: .275; }
 .weapons.guns li:has(input:focus-visible) { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
 .field.gunfield { align-items: start; }
 .field.gunfield .inputs { flex-direction: column; align-items: stretch; gap: var(--sg-space-3); }
+/* 1.57.0: a weapon's type as a small tag beside its name (Revolver, SMG, Melee, ...), the Guns tab's search, and a
+   weapon variant that waits for its gun */
+.wtag { display: inline-flex; align-items: center; justify-self: start; width: max-content; max-width: 100%; min-height: 1.25rem; padding: .05rem .45rem;
+  border-radius: var(--sg-radius-pill); background: rgb(255 255 255 / .07); border: 1px solid var(--sg-line-1); color: var(--sg-text-2);
+  font-size: .7rem; font-weight: 600; line-height: 1.15; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-gun-banner-txt .wtag { margin-top: .1rem; }
+.guns-find { margin: var(--sg-space-4) 0 var(--sg-space-2); }
+.guns-find .search { flex: 1 1 18rem; max-width: 34rem; }
+.weapons.guns li.is-wait { opacity: .62; }
+.weapons.guns li.is-wait label { cursor: default; }
+.wd-elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: 0 0 var(--sg-space-3); }
+.wd-elsewhere .note { margin: 0; }
+.wd-elsewhere .n { color: var(--sg-text-3); font-variant-numeric: tabular-nums; }
 /* the Ammo tab's consumables (issue #44): a card each, how many of the most, then Max (Undo once picked) */
 .cons-acts { margin-bottom: var(--sg-space-4); }
 .field.consfield { align-items: start; }
