@@ -23,7 +23,7 @@ APP = (UI / 'app.js').read_text('utf-8')
 HTML = (UI / 'index.html').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((UI / 'i18n').glob('*.json'))}
 NODE = shutil.which('node')
-EM = '—'
+EM = '\u2014'
 
 # the shell's words (dev_scratch/i18n/delta_158_wdx_h.py adds them in every language)
 WORDS = (
@@ -55,7 +55,7 @@ OLD_WORDS = ('Looks', 'Browse', 'Wearing', 'Lucia or Jason', 'Undo', 'Redo', '3D
 
 def node(script):
     r = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
-    if r.returncode != 0:
+    if r.returncode != 0 or 'did not close' in r.stderr:      # a module's dispose failing is a failure too
         raise AssertionError(r.stderr)
     return json.loads(r.stdout)
 
@@ -90,6 +90,8 @@ class El {
   querySelectorAll(sel) { return [...this.all()].filter(e => e.matches(sel)); }
   addEventListener(t, f) { (this.listeners[t] ||= []).push(f); } removeEventListener(t, f) { this.listeners[t] = (this.listeners[t] || []).filter(x => x !== f); }
   focus() { globalThis.__focus = this; } showModal() { this.attrs.open = ''; } close() { delete this.attrs.open; }
+  remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(c => c !== this); this.parentNode = null; }
+  append(...els) { for (const e of els) { e.parentNode = this; this.children.push(e); } }
   get offsetParent() { return this.parentNode; } getBoundingClientRect() { return {height: 300}; }
 }
 function one(el, s) {
@@ -157,8 +159,13 @@ const SLOTS = [{slot: '00001001', number: 1, listed: true, name: '', empty: fals
   {slot: '00001003', number: 3, listed: true, name: '', empty: true, pieces: 0, free: true, edited: false, staged: 'replace'}];
 const host = {contract: 1, demo: %s, file: () => %s, who: () => 'lucia', T: s => s, quality: () => 'web', setQuality(q) { host.q = q; },
   models3d: () => (host.hdp ? {manifest: {hdplus: {format: 'save-garage-hdplus/1'}}} : {manifest: {}}),
-  toast: (t, k) => toasts.push([t, k]), outfitEditor: async () => ({}), outfitSlots: () => SLOTS,
-  stageSlot: (w, s, t) => staged.push([w, s, t])};
+  toast: (t, k) => toasts.push([t, k]), outfitSlots: () => SLOTS, editorDraft: () => ({slots: {}}),
+  // the engine as the real builder (lane E) reads it: the save's outfits, a check with no problem, no other call
+  outfitEditor: async () => (host.file() ? {characters: [{key: 'lucia', current: {slot: '00001009', kits: []}, labels: [], states: [], shown: {},
+    owned: [], untested: [], modelStates: {}, guessStates: {}, slots: SLOTS.map(x => ({slot: x.slot, empty: x.empty, kits: [], label: '00000000', flag: 0}))}]} : null),
+  api: async (p, body) => { calls.push(p); if (p.startsWith('/api/outfit-editor/check')) return {problems: {}, pieces: {}}; throw Object.assign(new Error('no'), {code: 'not_here'}); },
+  stageSlot: (w, s, t, o) => staged.push([w, s, t, o])};
+const calls = [];
 const root = new El('div');
 const h = await I.mount(root, host);
 const {ctx} = h, q = s => root.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -238,12 +245,17 @@ const dlg = q('[data-wdx-write-dlg]');
 out.open = dlg.open; out.slot = dlg.querySelector('[data-wdx-slot]').children.map(o => [o.attrs.value, 'selected' in o.attrs]);
 out.go = !dlg.querySelector('[data-wdx-write-go]').disabled;
 fire(root, 'click', dlg.querySelector('[data-wdx-write-go]')); await sleep(60);
-out.staged = staged; out.draftSlot = ctx.store.outfit().slot; out.toasts = toasts; out.closed = !dlg.open;
+out.staged = staged; out.draftSlot = ctx.store.outfit().slot; out.toasts = toasts; out.closed = !dlg.open; out.calls = calls;
 ''')
         self.assertTrue(out['open'])
         self.assertEqual([v for v, sel in out['slot'] if sel], ['00001002'], 'the first free slot')
         self.assertTrue(out['go'])
-        self.assertEqual(out['staged'], [['lucia', '00001002', {'kits': [], 'label': '00000000', 'flag': 0}]], 'host.stageSlot, through the builder')
+        self.assertEqual(len(out['staged']), 1, 'host.stageSlot once, through the builder')
+        who, slot, target, opts = out['staged'][0]
+        self.assertEqual([who, slot], ['lucia', '00001002'])
+        self.assertEqual([k[0] for k in target['kits']], ['0008a1ae'], "the builder's target (it picks the state and label)")
+        self.assertEqual(set(opts), {'allowUntested', 'acknowledgeUnverified'})
+        self.assertIn('/api/outfit-editor/check', out['calls'], "the builder checks with the engine before it stages")
         self.assertEqual(out['draftSlot'], '00001002')
         self.assertEqual(out['toasts'], [['It’s in outfit 2 now. Press Save edits to this save to write it.', 'ok']])
         self.assertTrue(out['closed'])
@@ -252,11 +264,12 @@ out.staged = staged; out.draftSlot = ctx.store.outfit().slot; out.toasts = toast
         demo = self.run_shell('''
 fire(root, 'click', q('[data-wdx-write]')); await sleep(20);
 out.label = q('[data-wdx-write-t]').textContent; out.h = q('[id="wdx-write-h"]').textContent;
-out.link = q('[data-wdx-write-dlg]').querySelector('a').attrs.href; out.staged = staged;''', demo=True)
+out.link = q('[data-wdx-write-dlg]').querySelector('a').attrs.href; out.staged = staged; out.writes = calls.filter(p => p.includes('check'));''', demo=True)
         self.assertEqual(demo['label'], 'Write to a save (in the app)')
         self.assertEqual(demo['h'], 'Writing needs the Save Garage app')
         self.assertEqual(demo['link'], '/download')
         self.assertEqual(demo['staged'], [])
+        self.assertEqual(demo['writes'], [], 'no engine check in the demo')
         none = self.run_shell('''
 fire(root, 'click', q('[data-wdx-write]')); await sleep(20);
 out.h = q('[id="wdx-write-h"]').textContent; out.aria = q('[data-wdx-write]').attrs['aria-disabled'];''', file='')

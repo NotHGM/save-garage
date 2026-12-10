@@ -106,7 +106,8 @@ function make({file = '', exp = false, story = null, who = 'lucia'} = {}) {
   };
   const host = {file: () => file, experimental: () => exp, who: () => who,
     models3d: () => ({manifest: {looks: F.looks3d}}),
-    api: async p => { calls.push(p); if (p === '/api/garments') return F.garmentsApi; if (p.startsWith('/api/items?file=')) return F.itemsApi; throw new Error('no'); },
+    // (the builder, lane E, also reads each worn piece's way of wearing from /api/equip: not the rail's, so not counted)
+    api: async p => { if (!p.startsWith('/api/equip?')) calls.push(p); if (p === '/api/garments') return F.garmentsApi; if (p.startsWith('/api/items?file=')) return F.itemsApi; throw new Error('no'); },
     outfitEditor: async () => (file ? F.editor : null)};
   const ctx = {bus, store, data, host, local, t: (s, ...a) => String(s).replace(/\{(\d+)\}/g, (m, i) => a[i] ?? m), esc: s => s,
     prefs: {get: (k, d) => (prefs.has(k) ? prefs.get(k) : d), set: (k, v) => prefs.set(k, v)}};

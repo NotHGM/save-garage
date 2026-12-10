@@ -823,7 +823,7 @@ export function create(ctx = {}) {
     disposed = true;
     clearTimeout(timer);
     for (const f of offs.splice(0)) { try { f(); } catch { /* gone already */ } }
-    el?.querySelector('[data-wdx-wear]')?.remove();
+    el?.querySelector?.('[data-wdx-wear]')?.remove?.();
     el = null;
   }
   return {mount, apply, undo, redo, diff, target, status, check, stage, dispose};

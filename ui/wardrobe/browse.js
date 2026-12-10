@@ -856,7 +856,7 @@ export function create(ctx = {}) {
     ro = null;
     for (const f of offs.splice(0)) { try { f(); } catch { /* gone */ } }
     rows.clear();
-    box?.remove();
+    box?.remove?.();
     el = box = scroller = space = null;
   }
   return {mount, refresh, setCategory, focusSearch, reveal, dispose};

@@ -875,8 +875,8 @@ export function create(ctx = {}) {
     cmpRun++;
     for (const f of offs.splice(0)) { try { f(); } catch { /* gone */ } }
     clearTimeout(typing);
-    if (dlg) { Object.values(view.cmp?.pics || {}).forEach(u => u && URL.revokeObjectURL(u)); if (dlg.open) dlg.close(); dlg.remove(); dlg = null; }
-    body?.remove();
+    if (dlg) { Object.values(view.cmp?.pics || {}).forEach(u => u && URL.revokeObjectURL(u)); if (dlg.open) dlg.close?.(); dlg.remove?.(); dlg = null; }
+    body?.remove?.();
     body = null; el = null;
     thumbs.clear();
   }
