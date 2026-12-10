@@ -1,20 +1,22 @@
 // Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // Outfit share codes and outfit files (the Outfit editor's and Saved outfits' Share, 1.52.0): one outfit as a short
-// code to paste in a chat (SG1-L-... for Lucia, SG1-J-... for Jason), or one or more as a small .sgoutfit.json file.
-// The same format as engine/outfitshare.py, whose docstring and docs/outfit-share.md describe it: base64url of a small
+// code to paste in a chat (SG2-L-... for Lucia, SG2-J-... for Jason since 1.57.0: ui/sharecode2.js, about half as long
+// as the SG1 codes, which still read), or one or more as a small .sgoutfit.json file.
+// The same format as engine/outfitshare.py, whose docstring and docs/outfit-share.md describe it. SG1: base64url of a small
 // binary (the name label, the flag, the StateNames once each, the garments with an index into them) and a CRC-32 over
 // the version, the character and all of it, so a typo is caught. Codes and files are someone else's input: read
 // strictly (size limits, only known fields, 8-hex-digit hashes, no zeros, each garment once, at most 60), and display
 // names are plain text the page always escapes. Whether the game writes those garments, states and names for this
 // character is the Outfit editor's check (engine/outfiteditor.py), which every imported outfit goes through.
-// encode(who, kits, label, flag) -> code; decode(text) -> {character, label, flag, kits}; buildFile([outfit]) -> text;
+// encode(who, kits, label, flag) -> an SG2 code (encodeSG1: the old SG1 code); decode(text) -> {character, label, flag,
+// kits}, from an SG2 or SG1 code; buildFile([outfit]) -> text;
 // parseFile(text) -> [outfit]. Errors throw an Error whose .code is one of outfitshare.py's (share_checksum, ...).
 // Runs in the page (window.SGOutfitShare) and in Node (tests/test_outfit_share.py).
 (() => {
-  const VERSION = 1, PREFIX = 'SG1', FILE_FORMAT = 'save-garage-outfits', FILE_VERSION = 1, LEGACY = 'save-garage-outfit';
+  const VERSION = 1, VERSION2 = 2, PREFIX = 'SG1', FILE_FORMAT = 'save-garage-outfits', FILE_VERSION = 1, LEGACY = 'save-garage-outfit';
   const WHO = {L: 'lucia', J: 'jason'}, LETTER = {lucia: 'L', jason: 'J'};
-  const MAX_KITS = 60, MAX_CODE = 1000, MAX_FILE = 256 * 1024, MAX_OUTFITS = 50, MAX_NAME = 100;
+  const MAX_KITS = 60, MAX_CODE = 1500, MAX_FILE = 256 * 1024, MAX_OUTFITS = 50, MAX_NAME = 100;
   const HEX8 = /^[0-9a-fA-F]{8}$/, CTRL = /[\u0000-\u001f\u007f<>]/, CTRL_ALL = new RegExp(CTRL.source, 'g');
   const OUTFIT_KEYS = new Set(['character', 'label', 'flag', 'kits', 'name', 'pieces']);
   const fail = (code, detail) => { const e = new Error(code); e.code = code; if (detail) e.detail = detail; return e; };
@@ -63,12 +65,24 @@
     if (!kits.length && flag) throw fail(code, 'flag without garments');
   }
 
+  // the short codes (ui/sharecode2.js): the page's window.SGShareCode, or the file next to this one in Node
+  const SC = () => (typeof window !== 'undefined' && window.SGShareCode) || (typeof require === 'function' ? require('./sharecode2.js') : null);
   // ---- the code
-  function encode(who, kits, label, flag = 0) {
+  function checked(who, kits, label, flag) {
     if (!LETTER[who]) throw fail('share_bad_code', 'character');
     const ks = (kits || []).map(([g, s]) => [num(g), num(s)]), lab = label ? num(label) : 0;
     if (ks.length > MAX_KITS) throw fail('share_bad_code', 'kits');
     checkOutfit(ks, lab, flag, 'share_bad_code');
+    return {ks, lab};
+  }
+  // 1.57.0: the SG2 code
+  function encode(who, kits, label, flag = 0) {
+    const {ks, lab} = checked(who, kits, label, flag);
+    return SC().outfitEncode(LETTER[who], ks, lab, flag);
+  }
+  // the old SG1 code (1.52.0 to 1.56.0)
+  function encodeSG1(who, kits, label, flag = 0) {
+    const {ks, lab} = checked(who, kits, label, flag);
     const states = [];
     for (const [, s] of ks) if (!states.includes(s)) states.push(s);
     const body = new Uint8Array(8 + 4 * states.length + 5 * ks.length), dv = new DataView(body.buffer);
@@ -127,6 +141,13 @@
   function decodeOne(t) {
     const m = /^SG(\d{1,3})-([A-Za-z])-(.*)$/i.exec(t);
     if (!m) throw fail('share_not_code');
+    if (Number(m[1]) === VERSION2) {                   // SG2 (1.57.0)
+      const letter = m[2].toUpperCase();
+      if (!WHO[letter]) throw fail('share_bad_code', 'character');
+      const o = SC().outfitDecode(letter, m[3]);
+      checkOutfit(o.kits, o.label, o.flag, 'share_bad_code');
+      return {character: WHO[letter], label: hex(o.label), flag: o.flag, kits: o.kits.map(([g, s]) => [hex(g), hex(s)])};
+    }
     if (Number(m[1]) !== VERSION) throw fail('share_version', m[1]);
     const letter = m[2].toUpperCase();
     if (!WHO[letter]) throw fail('share_bad_code', 'character');
@@ -242,7 +263,7 @@
     return c && c.length <= MAX_CODE ? c : null;
   }
   const toLink = (base, code) => String(base || '').replace(/#.*$/s, '') + LINK_PREFIX + code;
-  const api = {encode, decode, clean, candidates, fit, parseFile, buildFile, fileName, crc32, fromLink, toLink, LINK_PREFIX, MAX_KITS, MAX_CODE, MAX_FILE, MAX_OUTFITS, FILE_EXT: '.sgoutfit.json'};
+  const api = {encode, encodeSG1, decode, clean, candidates, fit, parseFile, buildFile, fileName, crc32, fromLink, toLink, LINK_PREFIX, MAX_KITS, MAX_CODE, MAX_FILE, MAX_OUTFITS, FILE_EXT: '.sgoutfit.json'};
   if (typeof window !== 'undefined') window.SGOutfitShare = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

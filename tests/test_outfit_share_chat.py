@@ -1,5 +1,6 @@
 """Shared outfit codes from a chat (1.54.0, Discord, 7 Dec 2026): Pxrp posts outfits in #pxrps-creations as
-"<name>\\nCode: SG1-L-...", and players reported the codes "don't work". What was wrong, and what this covers:
+"<name>\\nCode: SG1-L-...", and players reported the codes "don't work". What was wrong, and what this covers (1.57.0:
+the same for the shorter SG2 codes Save Garage now writes):
 
   * a code pasted with the chat's formatting (the whole message with its name and "Code:", bold, underline, spoiler,
     strike-through and quote markdown, a full stop after it, a line break inside it, a phone's dashes and invisible
@@ -88,6 +89,18 @@ class PastedFromAChat(unittest.TestCase):
                 self.assertEqual(o['character'], 'lucia')
                 self.assertEqual(S.decode('%s\nCode: %s' % (name, c)), o)     # the whole message, copied
 
+    def test_every_pxrp_outfit_as_an_sg2_code(self):
+        # 1.57.0: the same outfits as the shorter SG2 codes Save Garage now writes, pasted the same ways
+        for name, c in PXRP:
+            with self.subTest(name):
+                o = S.decode(c)
+                c2 = S.encode(o['character'], o['kits'], o['label'], o['flag'])
+                self.assertTrue(c2.startswith('SG2-L-'))
+                self.assertLess(len(c2), len(c))
+                self.assertEqual(S.decode('%s\nCode: %s' % (name, c2)), o)
+                for what, text in pasted(c2).items():
+                    self.assertEqual(S.decode(text.replace('sg1-l-', 'sg2-l-').replace('SG1 - L - ', 'SG2 - L - ')), o, what)
+
     def test_chat_formatting_is_tolerated(self):
         c = PXRP[0][1]
         want = S.decode(c)
@@ -101,7 +114,7 @@ class PastedFromAChat(unittest.TestCase):
         self.assertEqual(code_of(lambda: S.decode('Code: ' + c[:30] + 'x' + c[31:])), 'share_checksum')
         self.assertEqual(code_of(lambda: S.decode('see https://example.com/' + c)), 'share_not_code')   # inside a link
         self.assertEqual(code_of(lambda: S.decode('xSG1-L-AAAA')), 'share_not_code')             # inside a word
-        self.assertEqual(code_of(lambda: S.decode('Code: ' + c.replace('SG1', 'SG2'))), 'share_version')
+        self.assertEqual(code_of(lambda: S.decode('Code: ' + c.replace('SG1', 'SG3'))), 'share_version')
         self.assertEqual(code_of(lambda: S.decode('Code: ' + c.replace('SG1-L', 'SG1-X'))), 'share_bad_code')
         self.assertEqual(code_of(lambda: S.decode('Code: SG1-L-' + 'A' * 2000)), 'share_too_long')
         self.assertEqual(code_of(lambda: S.decode('just words')), 'share_not_code')
@@ -166,8 +179,12 @@ class PageReadsTheSame(unittest.TestCase):
     def test_the_same_readings(self):
         c = PXRP[0][1]
         inputs = list(pasted(c).values()) + ['%s\nCode: %s' % n for n in PXRP] + [
-            c[:-1] + '.', 'see https://example.com/' + c, 'xSG1-L-AAAA', c.replace('SG1', 'SG2'), 'SG1-L-' + 'A' * 2000, 'just words', '', '  ',
+            c[:-1] + '.', 'see https://example.com/' + c, 'xSG1-L-AAAA', c.replace('SG1', 'SG3'), 'SG1-L-' + 'A' * 2000, 'just words', '', '  ',
             'a\n' + c + '\nb c']
+        o = S.decode(c)
+        c2 = S.encode(o['character'], o['kits'], o['label'], o['flag'])          # 1.57.0: the same, as an SG2 code
+        inputs += [x.replace('sg1-l-', 'sg2-l-').replace('SG1 - L - ', 'SG2 - L - ') for x in pasted(c2).values()] + [
+            c2[:-1] + '.', c2 + '\nlooks good', c2.replace('-', ' ').replace('SG2 L ', 'SG2-L-'), c2.lower(), 'SG2-L-' + 'A' * 2000]
         got = self.js(f"return {json.dumps(inputs)}.map(t => {{ try {{ return [S.decode(t), S.candidates(t)]; }} catch (e) {{ return e.code; }} }});")
         want = []
         for t in inputs:

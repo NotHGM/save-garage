@@ -1,5 +1,5 @@
 // Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-// The new Wardrobe's Share sheet (lane G; ui/wardrobe/CONTRACT.md, "share.js"): the look being built as an SG1 code and
+// The new Wardrobe's Share sheet (lane G; ui/wardrobe/CONTRACT.md, "share.js"): the look being built as an SG2 code and
 // a .sgoutfit.json file (window.SGOutfitShare, ui/outfitshare.js, the same format as the engine's outfitshare.py), a
 // link that opens the look in the web demo (the code in the address's #fragment, so nothing goes to a server), a share
 // card PNG (the 3D picture through lighting.capture or viewer.renderTo, with the list of pieces), copy buttons, and
@@ -14,7 +14,7 @@
 // Nothing here runs at import time, so Node can import the file (tests/test_wardrobe3d_share.py).
 export const NAME = 'share';
 export const LANE = 'G';
-export const LINK_PREFIX = '#wdx=';                  // the deep link's fragment: #wdx=<SG1 code>
+export const LINK_PREFIX = '#wdx=';                  // the deep link's fragment: #wdx=<SG2 code> (SG1 before 1.57.0)
 export const DEMO_URL = 'https://savegarage.dev/demo/';   // where a link opens when it's made outside the demo
 export const GENERIC = 'cbe62f7c';                   // the game's "Outfit" (outfiteditor.GENERIC): a look with no name
 export const BASE_STATE = '44e21c90';                // equip.BASE: the usual way of wearing, for a piece with none picked
@@ -65,10 +65,10 @@ const W = {
 // the reading errors, in the Outfit editor's words (app.js oshErr)
 const ERR = {
   share_empty: 'Paste a code first, or open an outfit file.',
-  share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,000 characters.',
-  share_not_code: 'That isn’t an outfit code. Outfit codes start with SG1-L- (Lucia) or SG1-J- (Jason).',
+  share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,500 characters.',
+  share_not_code: 'That isn’t an outfit code. Outfit codes start with SG2-L- or SG1-L- (Lucia), SG2-J- or SG1-J- (Jason).',
   share_version: 'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
-  share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it.',
+  share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it, or if you typed it, check each character.',
   share_bad_code: 'This code adds up, but what is in it isn’t a valid outfit, so it wasn’t read.',
   share_bad_file: 'That file isn’t a valid Save Garage outfit file, so it wasn’t read.',
   share_too_big: W.fileTooBig,
@@ -120,7 +120,7 @@ export function create(ctx = {}) {
     });
   }
   const label = o => (HEX8.test(o?.label || '') && o.label !== '00000000' ? o.label : GENERIC);
-  // the look as an SG1 code ('' when it can't be one: nothing worn, or no SGOutfitShare)
+  // the look as an SG2 code ('' when it can't be one: nothing worn, or no SGOutfitShare)
   function code(w) {
     const o = draft(w), X = SH(), ks = kits(w);
     if (!X || !o || !ks.length) return '';
@@ -459,7 +459,7 @@ export function create(ctx = {}) {
   function importHtml() {
     return `<div class="wdx-share-import" data-wdx-share-drop>
       <label class="wdx-share-lab" for="wdx-share-in">${esc(W.inLabel)}</label>
-      <textarea id="wdx-share-in" class="wdx-share-in" rows="3" placeholder="SG1-L-…" spellcheck="false" autocomplete="off" autocapitalize="off" data-wdx-share-in data-no-i18n>${esc(S.text)}</textarea>
+      <textarea id="wdx-share-in" class="wdx-share-in" rows="3" placeholder="SG2-L-…" spellcheck="false" autocomplete="off" autocapitalize="off" data-wdx-share-in data-no-i18n>${esc(S.text)}</textarea>
       <div class="wdx-share-row">
         <button type="button" class="btn small primary" data-wdx-share-act="read" ${S.busy ? 'disabled' : ''}>${ic('search')}<span>${esc(W.read)}</span></button>
         <label class="btn small quiet wdx-share-filebtn">${ic('upload')}<span>${esc(W.openFile)}</span><input type="file" accept=".json,application/json" class="vh" data-wdx-share-file></label>

@@ -88,7 +88,7 @@ WHAT IT CHANGES (Lucia's inventory 0 in section d3f59a5e holds every vehicle and
   the freed spot must not be a safehouse's parking); no police/variant word goes with a standout.
 
 SHARED CARS (experimental; two cars tested on one PS5, 6 Dec 2026; vehicleshare.py, docs/vehicle-share.md)
-  "shared": [{"code": "SGV1-..."} or {"car": {...}}, with "spot" or "replace" and optionally "plate" and "name"] puts a
+  "shared": [{"code": "SGV2-..." (or SGV1-...)} or {"car": {...}}, with "spot" or "replace" and optionally "plate" and "name"] puts a
   car someone shared into a free spot (an add) or a car's spot (a replace: the removal above, then the add in the freed
   spot). It needs "experimental": true. vehicleshare.prepare reads it strictly and holds it against the catalogue
   (unknown_model, HELD BACK, edition cars, trackers, another model's parts); _plan refuses an edition's model on a save

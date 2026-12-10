@@ -27,6 +27,7 @@ import standoutdata as sd
 import vehiclenames as vn
 import vehicleshare as vs
 import vehicleshare_data as vd
+import sharecode2 as sc2
 import test_garage_upgrades as tu
 import test_garage_remove as tr
 from test_vehicles_all_discovered import veh_save
@@ -117,6 +118,14 @@ def rebody(code, fn):
     return 'SGV1-' + base64.urlsafe_b64encode(body + struct.pack('>I', crc)).decode().rstrip('=')
 
 
+def v2_code(fields):
+    """An SGV2 code from raw bit fields [(value, nbits)] with the right checksum."""
+    w = vs.sc2.Writer()
+    for x, n in fields:
+        w.put(x, n)
+    return 'SGV2-' + vs.sc2.to_base62('SGV2', *w.bits())
+
+
 def bits_code(fields):
     """A code from raw bit fields [(value, nbits)] with the right CRC (to reach the content checks)."""
     w = vs._Writer()
@@ -160,36 +169,45 @@ class Code(unittest.TestCase):
                     a_car(plate='BOB  RU '), a_car(plate=' SX 661 ', name=['00000000', 'f476ce8c']),
                     a_car(rows=[]), a_car(words=['deadbeef']), a_car(rows=[['00000001', '00000002', True, 65535]])):
             code = vs.encode(car)
-            self.assertTrue(code.startswith('SGV1-'))
-            self.assertRegex(code, r'^SGV1-[A-Za-z0-9_-]+$')
+            self.assertRegex(code, r'^SGV2-[0-9A-Za-z]+$')                       # 1.57.0: letters and digits only
             self.assertEqual(vs.decode(code), vs.check_car(car))
             self.assertEqual(vs.decode(vs.encode(car, use_base=False)), vs.check_car(car))
             self.assertEqual(vs.decode('  `' + code[:20] + '\n' + code[20:] + '`  '), vs.check_car(car))
+            old = vs.encode_v1(car)                                                 # the SGV1 code still reads
+            self.assertRegex(old, r'^SGV1-[A-Za-z0-9_-]+$')
+            self.assertEqual(vs.decode(old), vs.check_car(car))
+            self.assertEqual(vs.decode(vs.encode_v1(car, use_base=False)), vs.check_car(car))
+            self.assertLessEqual(len(code), len(old) + 2)
 
     def test_example_in_the_docs(self):
         doc = (ROOT / 'docs' / 'vehicle-share.md').read_text('utf-8')
         code = next(line.strip() for line in doc.splitlines() if re.fullmatch(r'SGV1-[A-Za-z0-9_-]+', line.strip()))
         car = vs.decode(code)
         self.assertEqual(car['model'], '%08x' % H['chavosxs'])
-        self.assertEqual(vs.encode(car), code)
+        self.assertEqual(vs.encode_v1(car), code)
         self.assertIn(json.dumps(car['plate']), doc)
+        new = next(line.strip() for line in doc.splitlines() if re.fullmatch(r'SGV2-[0-9A-Za-z]+', line.strip()))
+        self.assertEqual(vs.decode(new), car)                                       # the same car, as SGV2
+        self.assertEqual(vs.encode(car), new)
 
     def test_parse_errors(self):
-        good = vs.encode(a_car())
+        good, old = vs.encode(a_car()), vs.encode_v1(a_car())
         cases = {
             'share_empty': ['', '   ', '``', None],
             'share_too_long': ['SGV1-' + 'A' * 9000, 'x' * 40000],
             'share_not_code': ['hello', 'SGV-AAAA', 'SG1-AAAA', 'https://example.com/SGV1-x'],
             'share_outfit_code': ['SG1-L-y-YvfAAAAUTiHJACXWG6WwDrKGmPAKUKekY', 'sg1-j-AAAA'],
-            'share_version': ['SGV2-' + good[5:], 'SGV0-AAAA'],
+            'share_version': ['SGV3-' + good[5:], 'SGV0-AAAA'],
             'share_checksum': [good[:-1], good + 'A', good[:10] + '!' + good[11:], 'SGV1-A', 'SGV1-AAAAA',
-                               good[:-4] + ('AAAA' if good[-4:] != 'AAAA' else 'BBBB')],
+                               good[:-4] + ('AAAA' if good[-4:] != 'AAAA' else 'BBBB'), 'SGV2-', 'SGV2-A', 'SGV2-0' + good[5:],
+                               good[:12] + '_' + good[13:], good[:12] + '-' + good[13:], 'SGV2-' + 'Z' * 6,
+                               good.replace('SGV2-', 'SGV1-'), old[:-1], old + 'A', old.replace('SGV1-', 'SGV2-')],
         }
         for code, texts in cases.items():
             for t in texts:
                 self.assertEqual(err(vs.decode, t), code, repr(t)[:60])
         # a last character whose unused bits differ: the same bytes, written another way
-        data = good[5:]
+        data = old[5:]
         if len(data) % 4:
             last = vs.B64.pattern and 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
             i = last.index(data[-1])
@@ -197,7 +215,7 @@ class Code(unittest.TestCase):
             self.assertEqual(err(vs.decode, 'SGV1-' + data[:-1] + other), 'share_checksum')
 
     def test_bad_content_behind_a_good_checksum(self):
-        good = vs.encode(a_car())
+        good = vs.encode_v1(a_car())                                     # SGV1 codes as 1.56.0 wrote them
         mh = H['chavosxs']
         self.assertEqual(err(vs.decode, rebody(good, lambda b: b[:-3])), 'share_bad_code')            # bytes missing
         self.assertEqual(err(vs.decode, rebody(good, lambda b: b + b'\x00\x00')), 'share_bad_code')  # left over
@@ -230,11 +248,71 @@ class Code(unittest.TestCase):
         missing = [(mh, 32), (0, 1), (0, 1), (0, 2), (1, 2), (0, 16), (1, 1), (1, 1), (1, 1), (1, 1)]
         self.assertEqual(err(vs.decode, bits_code(missing)), 'share_base_changed')                    # no stock build
 
+    def test_sgv2_bad_content_behind_a_good_checksum(self):
+        mh = H['chavosxs']
+        t = 1
+        model = (sc2.index('models', t)[mh], sc2.ref_width('models', t))
+        one_word = [(0, 2), (1, 1), (0b111, 3), (0x12345678, 32), (1, 1)]          # 1 raw word, 0 rows
+        head = [(1, 1), model, (0, 1), (0, 1), (0, 2)]
+        self.assertIsNotNone(vs.decode(v2_code(head + one_word)))
+        n_models = sc2.D.VERSIONS[0]['models']
+        cases = {
+            'bits left over': head + one_word + [(0, 1)],
+            'short': head + one_word[:-1],
+            'plate kind 3': [(1, 1), model, (0, 1), (0, 1), (3, 2)] + one_word,
+            'name 120': [(1, 1), model, (0, 1), (1, 1), (120, 7), (1, 7), (0, 2)] + one_word,
+            'a name of no word': [(1, 1), model, (0, 1), (1, 1), (0, 7), (0, 7), (0, 2)] + one_word,
+            'a model index past the table': [(1, 1), (n_models + 1, sc2.ref_width('models', t)), (0, 1), (0, 1), (0, 2)] + one_word,
+            'a word twice': head + [(0, 2), (0b010, 3), (0b111, 3), (0x12345678, 32), (0b111, 3), (0x12345678, 32), (1, 1)],
+            'a 0 word': head + [(0, 2), (1, 1), (0b111, 3), (0, 32), (1, 1)],
+            'a garage slot': head + [(0, 2), (1, 1), (0b111, 3), (0x12345678, 32), (0b010, 3), (0b111, 3), (g.S_GARAGE, 32),
+                                     (vs._v2(t)[2][vd.ITEMS[0]], len(vs._v2(t)[3]).bit_length()), (0, 1), (0, 1)],
+            'an item index past the table': head + [(0, 2), (1, 1), (0b111, 3), (0x12345678, 32), (0b010, 3), (0b10, 2),
+                                                    (len(vs._v2(t)[3]) + 1, len(vs._v2(t)[3]).bit_length()), (0, 1), (0, 1)],
+        }
+        for what, fields in cases.items():
+            with self.subTest(what):
+                self.assertEqual(err(vs.decode, v2_code(fields)), 'share_bad_code')
+        self.assertEqual(err(vs.decode, v2_code([(1, 1), (n_models, sc2.ref_width('models', t)), (0x01020304, 32), (0, 1), (0, 1), (0, 2)] + one_word)),
+                         'share_unknown_model')
+        with_base = [(1, 1), model, (0, 1), (0, 1), (0, 2), (2, 2), (vs._fingerprint(DONOR) ^ 1, 16), (0, 1), (len(DONOR), 8)]
+        self.assertEqual(err(vs.decode, v2_code(with_base)), 'share_base_changed')
+        w = sc2.Writer()
+        w.gamma(sc2.SETS)                                                            # a table set newer than this one's
+        self.assertEqual(err(vs.decode, v2_code([(w.v, w.n), model, (0, 1), (0, 1), (0, 2)] + one_word)), 'share_version')
+
+    def test_a_row_item_is_named_by_the_cars_own_word(self):
+        # a mod-shop row whose item is the item of the car's word for that slot: 1 bit (garagemods.ITEM, ROWITEMS)
+        T = vs._v2(1)
+        m = g.MODELS[H['chavosxs']]
+        w, (it, sfx) = next((w, x[0]) for w, x in T[5].items() if w in DONOR and x)
+        slot = '%08x' % (g.J('slotid_vmod_%s_base_%s' % (m['name'], sfx)) & M32)
+        car = a_car(words=['%08x' % x for x in DONOR], rows=[['%08x' % it, slot, False, 1]])
+        plain = a_car(words=['%08x' % x for x in DONOR], rows=[])
+        self.assertEqual(vs.decode(vs.encode(car)), vs.check_car(car))
+        bits = lambda c: sc2.from_base62('SGV2', vs.encode(c)[5:])[1]
+        self.assertLessEqual(bits(car) - bits(plain), 1 + 1 + len(T[4]).bit_length() + 2 + 2)   # slot, item, flags
+
+    def test_sgv2_typo_anywhere_is_caught(self):
+        abc = sc2.BASE62
+        rnd = random.Random(7)
+        for car in (a_car(), a_car(words=['%08x' % w for w in DONOR])):
+            code = vs.encode(car)
+            for i in range(len(code)):
+                for c in rnd.sample(abc, 3) if i >= 5 else ['X', '3']:
+                    if c == code[i]:
+                        continue
+                    t = code[:i] + c + code[i + 1:]
+                    self.assertIn(err(vs.decode, t), ('share_checksum', 'share_not_code', 'share_version', 'share_outfit_code'), (i, c))
+            for i in range(5, len(code) - 1):                                       # two characters swapped
+                if code[i] != code[i + 1]:
+                    self.assertEqual(err(vs.decode, code[:i] + code[i + 1] + code[i] + code[i + 2:]), 'share_checksum')
+
     def test_a_typo_anywhere_is_caught(self):
         abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
         rnd = random.Random(7)
         for car in (a_car(), a_car(words=['%08x' % w for w in DONOR])):
-            code = vs.encode(car)
+            code = vs.encode_v1(car)
             for i in range(len(code)):
                 for c in rnd.sample(abc, 3) if i >= 5 else ['X', '2']:
                     if c == code[i]:
@@ -603,7 +681,7 @@ class Api(unittest.TestCase):
         status, out = self.post('/api/garage/share', {'key': '00001001'})
         self.assertEqual(status, 200)
         car = out['cars'][0]
-        self.assertTrue(car['code'].startswith('SGV1-'))
+        self.assertTrue(car['code'].startswith('SGV2-'))
         self.assertEqual(car['appName'], 'Dream Car')
         self.assertEqual(vs.parse_file(out['file'])[0]['label'], car['label'])
         self.assertTrue(out['experimental'])

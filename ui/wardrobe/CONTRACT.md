@@ -43,7 +43,7 @@ contract"). The machine-readable block at the end is what tests/test_wardrobe3d_
   root. A failed import shows "The new Wardrobe couldn't load..." with the switch still there.
 - The old 3D outfit view (W3) is not drawn while the preview is on, so there is one WebGL view at a time.
 - The page's declutter passes (More help clamping, warning folding) skip `.wdx-root`.
-- A shared look's link, `#wdx=SG1-L-...` or `#wdx=SG1-J-...` (share.js LINK_PREFIX), opens Wardrobe > Outfit editor
+- A shared look's link, `#wdx=SG2-L-...` or `#wdx=SG2-J-...` (`SG1-` before 1.57.0; share.js LINK_PREFIX), opens Wardrobe > Outfit editor
   with the preview on for that visit (not stored), on the code's character (app.js openHash, at load and on
   hashchange); share.js then reads `location.hash` and wears the look. Without an open save the page asks for one first,
   as the Wardrobe always does.
@@ -327,7 +327,7 @@ icons only while the store's `ui.rail` is 'icons' (76 px wide: section titles as
 label, no text lines). Compare is a modal `<dialog>` inside the looks region.
 
 ### share.js (lane G)
-Exports `LINK_PREFIX` ('#wdx='). Instance: `open()`, `close()`, `code(who?)` -> SG1 code or '', `file(who?)` ->
+Exports `LINK_PREFIX` ('#wdx='). Instance: `open()`, `close()`, `code(who?)` -> SG2 code or '', `file(who?)` ->
 .sgoutfit.json text or '', `link(who?)` -> demo link fragment or '', `readLink(hash)` -> `{outfit, skipped}` | null,
 `importText(text)` -> Promise<{outfit, skipped: [{id, why}]} | {error}>, `card(who?)` -> Promise<Blob|null>. Codes
 and files use window.SGOutfitShare (encode, decode, buildFile, parseFile); an import is checked against the save

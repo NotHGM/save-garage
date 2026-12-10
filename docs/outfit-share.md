@@ -8,6 +8,10 @@ The page writes codes and files with `ui/outfitshare.js`; the engine reads them 
 (`POST /api/outfit-editor/import`, [API.md](API.md)). Both follow this page and are tested against each other
 (`tests/test_outfit_share.py`).
 
+Since 1.57.0 Save Garage writes the shorter **SG2** codes (`SG2-L-...`, `SG2-J-...`, [below](#the-code-sg2-1570)),
+about half as long and only digits, capital letters and dashes. The SG1 codes of 1.52.0 to 1.56.0 still import exactly as
+before, and links to a look (`#wdx=...`) carry whichever code they were made with.
+
 ## What an outfit is
 
 A saved outfit in the save is a record of one of the character's 11 outfit slots:
@@ -21,7 +25,65 @@ A saved outfit in the save is a record of one of the character's 11 outfit slots
 
 The slot itself isn't shared: the person importing picks it.
 
-## The code
+## The code (SG2, 1.57.0)
+
+```
+SG2-L-<data>     Lucia
+SG2-J-<data>     Jason
+```
+
+Example (the same outfit as the SG1 example below, Lucia, two garments, named "Outfit"), then a Jason look of 11 pieces
+as SG1 and as SG2:
+
+```
+SG2-L-AAD5V-G0G02-0GJF5-C
+SG1-J-9ZvCagAAAkTiHJD0-kD2CyoEMqYAmMRPMAADtJ4PAb37awUAa_vcGgCpbGSGAPY0P4cArXL7fgB4JMonAHs9wD0AyQbhyACvHFW5
+SG2-J-N211V-KGR0G-JXWC2-M11JM-RV3W0-V21WM-TT5F3-2MPRS-460TT-02F1A-T04R0-2H0
+```
+
+`<data>` is [Crockford's base32](https://www.crockford.com/base32.html): the digits and the capital letters without I,
+L, O and U, 5 bits a character, in groups of 5 with a dash between. It is read in any case, with I and L read as 1 and O
+as 0, and dashes and spaces anywhere are ignored, so a code typed from a screenshot or a video reads too. Nothing in it
+is changed by a chat's markdown or a phone's keyboard (no `_`, `*`, `~`). The bits, most significant first:
+
+| Bits | Field |
+|------|-------|
+| 24 | the checksum: the low 24 bits of the CRC-32 (zlib) of the ASCII text `SG2L` or `SG2J`, the bits after the checksum packed into bytes (zero-padded) and their number of bits as a big-endian u16 |
+| γ | the table set, less 1 (`1` for set 1) |
+| 1 | 1: the outfit has a name (not 0) |
+| 1 | 1: it has a flag (not 0) |
+| ref | the name, against `LABELS` |
+| 10 | the flag, 1-999 |
+| γ | `nstates`, the StateNames the garments are worn in, each once, in the order the garments first use them |
+| ref x nstates | the StateNames, against `STATES` |
+| 6 | `nkits`, 0-60 |
+| per garment | the garment (ref, against `GARMENTS`), then its StateName's place in the list above in as many bits as `nstates - 1` has (none for one StateName) |
+| 0-4 | zero bits to a whole character |
+
+A **ref** is the value's place in the table, as far as the code's table set goes (`n` entries), in as many bits as `n`
+has; the place `n` itself is the escape, followed by the value's 32 bits. **γ(n)** is the Elias gamma code of n + 1
+(`1` is 0, `010` is 1, `011` is 2). The tables are in [sharecode2_data.py](../engine/sharecode2_data.py) (the page's
+copy: `ui/sharecode2-data.js`), built by `tools/gen_sharecode2_data.py` from Save Garage's own data: every garment and
+look piece the catalogue, the game's item database, the bundled and story outfits, the character looks and the hair
+data know (12,056 in set 1, so a garment costs 14 bits instead of 32), the StateNames and the outfit names. They are
+**append-only**: a later Save Garage adds entries at the end with a new table set, so every code reads the same in every
+later version, and a code that needs a newer set than this Save Garage has is `share_version`, never read wrongly. The
+writer uses the set that gives the shortest code (the oldest of equals), so a code that uses nothing new still reads in
+older versions.
+
+A code is read strictly: everything SG1 checks (below), no bits left but the padding, and only the one way of writing an
+outfit (it is written again from what was read and must come out the same). More than 1,500 characters is
+`share_too_long` (the longest SG2 code, 60 garments and StateNames no table has, is 1,331; a real outfit is 30 to 80).
+
+Lengths (characters, with the dashes) of 908 outfits from Save Garage's own data (the bundled, story and modded outfits
+and the character looks) and of 90 outfits in players' saves:
+
+| | SG1 median | SG2 median | SG1 longest | SG2 longest |
+|---|---|---|---|---|
+| Save Garage's outfits | 66 | 38 | 193 | 111 |
+| players' saved outfits | 78 | 46 | 417 | 279 |
+
+## The old code (SG1, 1.52.0 to 1.56.0)
 
 ```
 SG1-L-<base64url>     Lucia
@@ -50,15 +112,15 @@ Example (Lucia, two garments, named "Outfit"):
 SG1-L-y-YvfAAAAUTiHJACXWG6WwDrKGmPAKUKekY
 ```
 
-Reading a code:
+Reading a code (SG2 and SG1 alike):
 
 - The code is found in what was pasted (1.54.0): from `SG<number>-<letter>-` on (not inside a link or a word), its
   characters and the spaces and line breaks inside it, up to anything else. So a whole chat message ("Tactical PJ's" on
   one line, "Code: SG1-L-..." on the next), bold, underline, spoiler, strike-through and quote markdown, backticks and
   quotes, a full stop after it, a phone's dashes and invisible characters all read. Words on the line after the code are
-  tried without and with each next piece; the CRC decides which is the code. More than 1,000 characters is
-  `share_too_long`.
-- Not `SG<number>-<letter>-...` is `share_not_code`; another version than 1 is `share_version`.
+  tried without and with each next piece; the CRC decides which is the code. More than 1,500 characters is
+  `share_too_long` (1,000 before 1.57.0).
+- Not `SG<number>-<letter>-...` is `share_not_code`; another version than 1 or 2 is `share_version`.
 - A character outside base64url, a length base64 can't have, a way of writing the bytes that isn't the one base64url
   gives, or a CRC that doesn't match is `share_checksum`. The CRC covers the version and the character too, so a typo
   anywhere, or a `J` changed to an `L`, is caught.
