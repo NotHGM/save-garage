@@ -348,24 +348,22 @@ class CopyEdits(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
+    # 1.57.0 (GitHub #271): the Standout and Legendary weapons lists are one Standout weapons list
+    # (test_gunlists_271.py has its own strings)
     EN = ['Standout weapons', 'Fill ammo, add guns, standout weapons, finishes and parts.',
-          'Each one is added the way picking it up in the world does.',
-          'Thanks to vyriith for the saves from just before and just after picking up Lyle’s H&L .38, which showed how the game writes it.',
           '{0} standout weapons can be added.', '{0} standout weapon can be added.', '{0} standout weapons picked.',
           'Standout weapons added (Lucia and Jason)', 'Standout weapons added (Lucia)', 'Standout weapons added (Jason)',
           'These need their gun first, for Lucia, Jason or both:',
           'This save doesn’t say which character it was made as, so standout weapons can’t be added to it. Try a save the game wrote itself.',
-          # the Legendary weapons group, back in 1.53.1 (vyriith's PS5 test)
-          'tested on a PS5', 'Legendary weapons', '{0} legendary weapons can be added.',
-          'Thanks to vyriith, whose PS5 test showed that a legendary weapon shows up when it is the finish in use.',
+          'tested on a PS5',
           'Marked tested on a PS5: it showed up in the game after Save Garage added it. The others aren’t tested on a PS5 yet. Marked edition: the game may only honour it on the edition that comes with it. Marked not seen in a game save: only edited saves have shown it so far.']
 
     def test_behind_the_switch_and_translated(self):
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
         sec = js[js.index('  function standoutSection('):js.index('  function setStandout(')]
         self.assertIn('Thanks to vyriith', sec)
-        self.assertIn('Each one is added the way picking it up in the world does.', sec)
-        self.assertIn("${expOn ? standout + legendary : ''}", js)
+        self.assertIn('As picking it up does: Lucia and Jason both get it, the way the game writes a pickup', sec)
+        self.assertIn("${expOn ? standout : ''}", js)
         self.assertIn("riskTag('experimental')", sec)
         engine = (ROOT / 'engine' / 'guns.py').read_text('utf-8')
         for s in self.EN:
@@ -374,8 +372,6 @@ class Page(unittest.TestCase):
                 continue
             self.assertTrue(s.split('{0}')[-1].replace('H&L', 'H&amp;L') in js, s)
             self.assertNotIn('—', s)
-        leg = js[js.index('  function legendarySection('):js.index('  // ---- the armory')]
-        self.assertIn('Thanks to vyriith', leg)
         self.assertIn("T('tested on a PS5')", js)
         for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
             d = json.loads(f.read_text(encoding='utf-8'))

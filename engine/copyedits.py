@@ -166,7 +166,7 @@ def _guns(dst, choice, skipped):
     copied = filter_bucket(choice.get('copy'), 'copyable', 'Copied guns (%s)', 'not_in_save')
     verified = filter_bucket(choice, 'offered', 'Guns (%s)', 'not_offered')
     exp = filter_bucket(choice.get('experimental'), 'experimental', 'Experimental guns (%s)', 'not_offered')
-    legend = filter_bucket(choice.get('legendary'), 'legendary', 'Legendary weapons (%s)', 'not_offered')
+    legend = filter_bucket(choice.get('legendary'), 'legendary', 'Standout weapons (%s)', 'not_offered')   # 1.57.0: one list (#271)
     out.update(verified)
     if legend:
         out['legendary'] = legend

@@ -98,7 +98,7 @@ class Page(unittest.TestCase):
         self.assertNotIn('weapon wheel yet', self.js)
         self.assertIn('data-guns-exp', sec)
         self.assertIn("const adds = expOn ? `<div class=\"fields\">${rows}</div>${copySection}${expSection}` : '';", sec)
-        self.assertIn("${expOn ? standout + legendary : ''}${armory}", sec)   # standout and legendary weapons wait too (1.53.1); finishes, parts and discovery stay
+        self.assertIn("${expOn ? standout : ''}${armory}", sec)   # standout weapons wait too (1.53.1, one list in 1.57.0); finishes, parts and discovery stay
         done = cut(self.js, "    if (a === 'guns-complete' || a === 'guns-complete-clear') {", "    if (a === 'guns-all'")
         self.assertIn('gunsExpOn(s.file)', done)
         wd = cut(self.js, '  function wdOffered(', '\n  // a weapon variant')

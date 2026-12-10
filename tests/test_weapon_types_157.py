@@ -43,9 +43,9 @@ WT_MORE = ['Handgun', 'Rifle', 'Explosive', 'Grenade']
 TEXTS = [lab for lab, _ in wt.TYPES.values()] + WT_MORE + [
     'Search weapons, like “revolver” or “Donnie”', 'Search weapons', 'No weapon matches. Clear the search.',
     'Character and edition weapons',
-    'Editions, story characters’ guns, rewards and shop finishes, such as Donnie’s H&L .38. Each goes under its gun, '
-    'already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&L .38 and DWNPLY’s K17. '
-    'It is the same as picking one under Wardrobe and gear, Weapon parts.',
+    'Editions, story characters’ guns and shop finishes, such as Donnie’s H&L .38 and DWNPLY’s K17. Each goes under its '
+    'gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&L .38 and DWNPLY’s '
+    'K17. It is the same as picking one under Wardrobe and gear, Weapon parts.',   # 1.57.0 (#271): the rewards are under Standout weapons
     'A weapon variant needs its gun: one the character has, or one picked above in this edit.',
     'Already has every weapon variant offered here.', '{0} weapon variants can be added.', '{0} weapon variant can be added.',
     '{0} picked.', 'add the gun first', 'Also found under other guns:']
@@ -68,6 +68,9 @@ def entries(G):
             yield 'notOffered', e
     for e in (G['standout'] or {}).get('weapons') or []:
         yield 'standout', e
+    for k in ('weapons', 'left'):
+        for e in (G.get('standoutList') or {}).get(k) or []:
+            yield 'standoutList', e
 
 
 class Types(unittest.TestCase):
@@ -123,7 +126,8 @@ class GunsTab(unittest.TestCase):
             self.assertEqual((v['label'], v['gun'], v['type'], v['hasGun'], v['ps5Tested'], v['story']),
                              ("Donnie's H&L .38", 'b0942fb7', 'revolver', False, True, True))
             self.assertEqual(v['name'], 'weaponspec_revolver_civilian_default')
-            self.assertEqual(len(c['variants']), len(items.VARIANTS))
+            # 1.57.0 (#271): all but the reward, ex-con and story weapons, which the one Standout weapons list has
+            self.assertEqual(len(c['variants']), sum(1 for e in items.VARIANTS if int(e['id'], 16) not in guns.STANDOUT_KITS))
             self.assertEqual({x['id'] for x in c['variants'] if x['ps5Tested']}, {'%08x' % k for k in wu.PS5_CONFIRMED})
         self.assertEqual(wu.PS5_CONFIRMED, {DONNIE, DWNPLY})
 
@@ -225,7 +229,7 @@ class Page(unittest.TestCase):
 
     def test_a_tag_beside_every_weapon_name(self):
         for fn, end in (('const gunTile = g =>', 'const gunItem ='), ('const gunItem = (who, g, on', '// 1.55.0 (guns.py NEW IN 1.55.0)'),
-                        ('const standoutItem = (g, on) =>', 'const standoutSum'), ('const legendaryItem = (who, g, on) =>', 'function legendarySection'),
+                        ('const standoutItem = (g, way) =>', 'const standoutSum'),
                         ('const variantItem = (file, who, v) =>', 'function variantsSection')):
             body = cut(JS, fn, end)
             self.assertRegex(body, r'\$\{wtTag\((g|v)\.type\)\}', fn)

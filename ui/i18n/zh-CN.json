@@ -8291,5 +8291,16 @@
 "Rubber assault rifle ammo": "橡胶突击步枪弹药",
 "Sniper rifle non-lethal ammo": "非致命狙击步枪弹药",
 "Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "同样是新功能，尚未在 PS5 上测试：第 {0} 章部分任务发放的非致命弹药（橡胶手枪弹药、橡胶突击步枪弹药和非致命狙击步枪弹药）。只有其他主机的存档里有这些弹药，也不知道在这些任务之外你的枪能否装填，所以不会和其他弹药一起添加。请逐种添加。",
-"New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "本版本新增：车顶装有猪耳朵和警灯条、车头装有推铲的警用 ’{0} Impaler SZ（游戏内配置 {1}）。"
+"New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "本版本新增：车顶装有猪耳朵和警灯条、车头装有推铲的警用 ’{0} Impaler SZ（游戏内配置 {1}）。",
+"Who gets it": "给谁",
+"Lucia and Jason, as picking it up does": "Lucia 和 Jason，按拾取的方式",
+"The reward, ex-con and story weapons the game hands out for jobs, secrets and collectibles, such as Lyle’s H&L .38 and the Little Friend W-{0}, each listed once. Tick one, then pick who gets it.": "游戏为任务、秘密和收集品发放的奖励、前科犯和剧情武器，例如 Lyle’s H&L .38 和 Little Friend W-{0}，每件只列出一次。勾选一件，然后选择给谁。",
+"For Lucia, Jason, or both: it goes under that character’s gun and is put in use in place of the finish they had on it. That is the way tested on a PS5. A character without the gun gets the gun too. The parts, camos and platings on the gun’s own kit stay, only not in use: to put that kit back in use, open Wardrobe and gear, Weapon parts, pick the gun, and use What this gun has in this save.": "给 Lucia、Jason 或两人：它会放在该角色的枪下，并替换该枪上原来的涂装成为使用中。这是在 PS5 上测试过的方式。没有这把枪的角色也会得到这把枪。枪自身套件上的部件、迷彩和镀层会保留，只是不再使用：要重新使用该套件，请打开“衣橱和装备”的“武器部件”，选择这把枪，然后使用“这把武器在此存档中的内容”。",
+"As picking it up does: Lucia and Jason both get it, the way the game writes a pickup, in use only for the character this save was made as. Offered only for the weapons the first way can’t give, such as Gil’s Kalinga .50. Not tested on a PS5 yet.": "按拾取的方式：Lucia 和 Jason 都会得到它，与游戏写入拾取的方式相同，只有制作此存档的角色会使用它。只为第一种方式无法提供的武器提供，例如 Gil’s Kalinga .50。尚未在 PS5 上测试。",
+"Finishes you already have are never removed. Character and edition weapons, such as DWNPLY’s K17 and Donnie’s H&L .38, are in their own list above.": "你已有的涂装永远不会被移除。角色与版本武器，例如 DWNPLY’s K17 和 Donnie’s H&L .38，在上方它们自己的列表中。",
+"Thanks to vyriith, whose PS5 test showed that a standout weapon shows up when it is the finish in use, and whose saves from just before and just after picking up Lyle’s H&L .38 showed how the game writes a pickup.": "感谢 vyriith，他的 PS5 测试表明特色武器在作为使用中的涂装时会出现，他提供的拾取 Lyle’s H&L .38 之前和之后的存档也让我们看到了游戏如何写入拾取。",
+"Editions, story characters’ guns and shop finishes, such as Donnie’s H&L .38 and DWNPLY’s K17. Each goes under its gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&L .38 and DWNPLY’s K17. It is the same as picking one under Wardrobe and gear, Weapon parts.": "版本武器、剧情角色的枪和商店涂装，例如 Donnie’s H&L .38 和 DWNPLY’s K17。每一件都会放在对应的枪下，并已解锁，因此武器柜可以装备它。Necrul 已在 PS5 上用 Donnie’s H&L .38 和 DWNPLY’s K17 测试过。这与在“衣橱和装备”的“武器部件”中选择相同。",
+"Reward and ex-con weapons, such as the Little Friend W-{0}, are under Standout weapons, with Experimental on, each listed once.": "奖励和前科犯武器，例如 Little Friend W-{0}，在开启实验性后位于“特色武器”中，每件只列出一次。",
+"Standout weapons (Lucia)": "特色武器（Lucia）",
+"Standout weapons (Jason)": "特色武器（Jason）"
 }
