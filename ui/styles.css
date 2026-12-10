@@ -5295,3 +5295,9 @@ input.gtr-val[type="number"] { width: 92px; min-width: 0; max-width: 92px; flex:
 .ga-bulk-cars label { display: flex; gap: .4rem; align-items: center; font-size: var(--sg-text-label); }
 .ga-bulk-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .ga-bulk-skip { margin: 0; padding-left: 1.1rem; font-size: var(--sg-text-label); color: var(--sg-text-3); }
+
+/* MY MODS 1.57.0 (from expcodes' fork): the experimental note over Stickers, stacked liveries and the Glitch lab */
+.mm-xnote { margin: .4rem 0; }
+.mm-xoff { margin: .2rem 0 .5rem; font-weight: 600; }
+.mm-stackbar { flex-wrap: wrap; }
+.mm-stackchk { display: inline-flex; align-items: center; gap: .35rem; }
