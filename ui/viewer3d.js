@@ -171,6 +171,17 @@ function keepScene(key, obj) {
 function copyScene(obj) {
   const c = obj.clone(true);
   c.traverse(o => { if (o.material) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });
+  // a skinned mesh's copy kept the kept file's own bones, so moving the copy's bones (a ride height, a tilted car) left
+  // the skin behind: each copy's skin goes on the copy's own bones (the two trees walked side by side). From expcodes'
+  // fork (My Mods, GPL-3.0), see CREDITS.md
+  const map = new Map(), a = [], b = [];
+  obj.traverse(o => a.push(o));
+  c.traverse(o => b.push(o));
+  if (a.length === b.length) a.forEach((o, i) => map.set(o, b[i]));
+  for (const o of b) if (o.isSkinnedMesh && o.skeleton) {
+    const bones = o.skeleton.bones.map(x => map.get(x) || x);
+    if (bones.some((x, i) => x !== o.skeleton.bones[i])) o.bind(new THREE.Skeleton(bones, o.skeleton.boneInverses), o.bindMatrix);
+  }
   return c;
 }
 const meshesOf = root => { const out = []; root?.traverse(o => { if (o.isMesh) out.push(o); }); return out; };
@@ -750,7 +761,11 @@ export class Viewer {
   }
   frame() {
     this.root.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(this.base?.root || this.root, true);
+    // only what is on show: a hidden piece (a replaced stock part, a reference wheel kept hidden) doesn't widen the
+    // frame (from expcodes' fork, My Mods); with nothing visible, the whole tree as before
+    const box = new THREE.Box3(), one = new THREE.Box3(), from = this.base?.root || this.root;
+    from.traverseVisible(o => { if (o.isMesh && o.geometry && !o.userData.sgRef) { one.makeEmpty(); one.expandByObject(o, true); box.union(one); } });
+    if (box.isEmpty()) box.setFromObject(from, true);
     if (box.isEmpty()) { this.render(); return; }
     const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
     const r = Math.max(size.length() / 2, 0.05);
@@ -1173,7 +1188,9 @@ export class Showroom extends Viewer {
     // the Viewer's own floor stays off: the showroom has its own (stage()); quality is set below, by setQuality
     super(host, {view: [-0.62, 0.28, -1], backdrop: 'garage', ...o, quality, floor: false});
     const r = this.renderer;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
+    // a car's paint keeps its colour in the light (the filmic curve turned a dark red salmon): the neutral curve where
+    // this three.js has it (from expcodes' fork, My Mods), else THREE.ACESFilmicToneMapping as before
+    r.toneMapping = THREE.NeutralToneMapping || THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.0;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     // the Viewer's neutral studio (three.js's RoomEnvironment, made here) lights the car; of its key, fill and rim
@@ -1378,7 +1395,9 @@ export class Showroom extends Viewer {
         if (n.endsWith('#paint') && role !== 'decal' && (!primary.size || primary.has(shaderOf(n)) || !shaderOf(n))) {
           const p = new THREE.MeshPhysicalMaterial();
           THREE.MeshStandardMaterial.prototype.copy.call(p, m);
-          Object.assign(p, {metalness: 0.3, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1, side: THREE.FrontSide});
+          // the colour coat keeps its depth under the lacquer: its own white sheen turned down (a dark red came out salmon),
+          // the sharp reflections are the clear coat's (from expcodes' fork, My Mods)
+          Object.assign(p, {metalness: 0.35, roughness: 0.42, specularIntensity: 0.3, clearcoat: 1, clearcoatRoughness: 0.035, envMapIntensity: 1, side: THREE.FrontSide});
           // a paint material's picture that is a colour strip (16 x 256: the game's trim palette, which the export
           // also binds to the paint) made a car's paint near-black on the panels whose UVs fall in its dark rows
           // (the Comet S2): the paint is the configuration's colour on its own, as GTA VI Explorer shows it
@@ -1398,6 +1417,15 @@ export class Showroom extends Viewer {
           Object.assign(c, {transparent: true, opacity: Math.min(c.opacity, 0.35), roughness: 0.02, metalness: 0, envMapIntensity: 1.2, depthWrite: false});
           if (!c.map) c.color.set(0x20262c);
           c.userData.sgGlass = {opacity: c.opacity, colour: c.color.clone()};
+          // see-through glass lost its reflections with its opacity (the windscreen looked like a hole): what it reflects
+          // stays as bright as it would on solid glass, as on the cars in the game (from expcodes' fork, My Mods)
+          const before = c.onBeforeCompile, key0 = c.customProgramCacheKey?.bind(c);
+          c.onBeforeCompile = (sh, r) => {
+            before?.call(c, sh, r);
+            sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
+              'diffuseColor.a = clamp(max(diffuseColor.a, dot(reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3(0.3333)) * 1.8), 0.0, 1.0);\n#include <opaque_fragment>');
+          };
+          c.customProgramCacheKey = () => (key0 ? key0() : '') + '|sg-glass';
         } else if (m.transparent) {
           Object.assign(c, {opacity: Math.min(c.opacity, 0.7), roughness: 0.05, depthWrite: false});      // lamp lenses
         } else if (c.metalness >= 0.75) {
