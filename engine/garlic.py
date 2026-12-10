@@ -4,6 +4,11 @@
 worker key. Uses curl because Cloudflare blocks Python's own HTTP fingerprint."""
 import json, math, select, subprocess, sys, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
 from pathlib import Path
+import curlshim
+# With SAVEGARAGE_HTTP=python (Save Garage for Android and for iPhone, which have no curl to run) curl's command lines
+# below are answered in this process by engine/curlshim.py, with the same output and exit codes; anywhere else this is
+# the subprocess module itself.
+subprocess = curlshim.subprocess_for_curl()
 
 DEFAULT_SERVER = 'https://garlicsaves.com'
 # No worker key is built in. GarlicSaves authorises each installation with the user's own account (Garlic.sign_in);

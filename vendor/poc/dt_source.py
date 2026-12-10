@@ -450,8 +450,20 @@ def cache_pairing_prefix(body):
     print("[pairing] cached console approval for future metadata downloads", flush=True)
 
 
+def netifs_wanted():
+    """A phone (the engine's NETIFS: SAVEGARAGE_NETIFS=1, or Python on Android or iOS saying so): no psutil there, so the
+    interfaces come from the C library's getifaddrs() (engine/netifs.py), which gives the same."""
+    return os.environ.get("SAVEGARAGE_NETIFS") == "1" or sys.platform in ("android", "ios")
+
+
 def adapter_addresses():
     """Local interface names and their IP addresses; portable Windows installs can also query the OS directly."""
+    if netifs_wanted():
+        try:
+            import netifs
+            return {name: [a.address for a in rows] for name, rows in netifs.addresses().items()}
+        except (ImportError, OSError):
+            pass
     try:
         import psutil
     except (ImportError, OSError):

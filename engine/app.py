@@ -30,6 +30,10 @@ elif os.name == 'nt':
 else:
     APP_SUPPORT = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
 DATA = APP_SUPPORT / 'SaveGarage' if DESKTOP else ROOT / 'data'
+# A host that keeps its data elsewhere names the folder itself (Save Garage for Android and for iPhone: the app's own
+# storage). The mobile settings below all do nothing unless they are set; a computer sets none of them.
+if os.environ.get('SAVEGARAGE_DATA'):
+    DATA = Path(os.environ['SAVEGARAGE_DATA'])
 # GarlicTransfer (Electron) user-data folder, used to reuse a pairing it already made.
 if MAC:
     GT_DIR = Path.home() / 'Library' / 'Application Support' / 'garlic-transfer'
@@ -38,7 +42,31 @@ elif os.name == 'nt':
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
 VERSION = '1.56.0'
-PORT = int(os.environ.get('SAVEGARAGE_PORT', '7283'))          # 7283 spells SAVE on a phone keypad
+# The ports the PS5's Data Transfer is offered when it pairs and when a save is sent back: TCP 1004 (control), TCP 1005
+# (data) and UDP 1006 (its search), unless SAVEGARAGE_DT_PORT, SAVEGARAGE_DT_DATA_PORT and SAVEGARAGE_DT_DISCOVERY_PORT
+# say otherwise. Save Garage for Android can't listen below 1024 and names ports above it (the iPhone app can, and keeps
+# the defaults). The PS5 is told the control port in the discovery answer (host-request-port); the data port and the
+# PS5's own search port aren't in any answer, so whether a PS5 follows other ports is what the Android prototype has to
+# find out (dev_scratch/research/nopc).
+DT_PORTS = {k: int(os.environ.get(v, d)) for k, v, d in (('command', 'SAVEGARAGE_DT_PORT', '1004'),
+                                                          ('data', 'SAVEGARAGE_DT_DATA_PORT', '1005'),
+                                                          ('discovery', 'SAVEGARAGE_DT_DISCOVERY_PORT', '1006'))}
+# The PS5 searches on UDP 1006 only, so a listener on another port never hears it: then the pairing and the send-back
+# announce themselves to the console instead (as on a Mac, where the search often doesn't arrive over Wi-Fi).
+DT_ANNOUNCE = MAC or DT_PORTS['discovery'] != 1006 or os.environ.get('SAVEGARAGE_DT_ANNOUNCE') == '1'
+# The data address a send-back gives the PS5, pinned (SAVEGARAGE_DT_ADVERTISE, an IPv4 or IPv6 literal: a LAN helper or a
+# relay in front of a phone, dev_scratch/research/nopc/04). Unset: dt_source finds this device's own address, as always.
+DT_ADVERTISE = os.environ.get('SAVEGARAGE_DT_ADVERTISE', '').strip()
+try:
+    DT_ADVERTISE = str(ipaddress.ip_address(DT_ADVERTISE)) if DT_ADVERTISE else ''
+except ValueError:
+    print('SAVEGARAGE_DT_ADVERTISE is not an IP address, ignored: %r' % DT_ADVERTISE, flush=True)
+    DT_ADVERTISE = ''
+# A phone: this device's addresses come from getifaddrs() (engine/netifs.py), because the host name resolves only to
+# loopback there, there is no ifconfig to run and no psutil. SAVEGARAGE_NETIFS=1 asks for it (the Android app, whose
+# Python says 'linux'); Python 3.13+ on Android or iOS says so itself. The send-back tool reads the same setting.
+NETIFS = os.environ.get('SAVEGARAGE_NETIFS') == '1' or sys.platform in ('android', 'ios')
+PORT =int(os.environ.get('SAVEGARAGE_PORT', '7283'))          # 7283 spells SAVE on a phone keypad
 # The UI listens on this computer only unless SAVEGARAGE_HOST says otherwise. SAVEGARAGE_ALLOW lists the client
 # networks that may use the UI and API (default: this computer). The Host and Origin checks below also accept
 # the SAVEGARAGE_HOST address.
@@ -959,6 +987,22 @@ def account_registry(sess, user_id):
     return None
 
 
+def account_prefix(account_id):
+    """The pairing a PS5 gives for its owner's account, worked out from that account's PSN account ID (a decimal number)
+    instead: its power request carries SHA-256 of the 8-byte account ID (vendor/poc/dt_backend.power_request_prefix; checked
+    against a real pairing). None for anything that isn't a 64-bit decimal number."""
+    v = str(account_id or '').strip()
+    if not re.fullmatch(r'[0-9]{1,20}', v) or int(v) >= 1 << 64:
+        return None
+    return hashlib.sha256(int(v).to_bytes(8, 'big')).digest()
+
+
+# Experimental, for a host that can't take the PS5's pairing connection (Save Garage for Android, where the PS5 may not
+# follow other ports): SAVEGARAGE_PSN_ACCOUNT_ID, the console owner's PSN account ID, stands in for a pairing. A download
+# connects only out to the PS5, so with it nothing has to reach the phone. Sending back still needs the PS5 to connect in.
+PSN_ACCOUNT_PREFIX = account_prefix(os.environ.get('SAVEGARAGE_PSN_ACCOUNT_ID'))
+
+
 def refresh_paired():
     c = STATE['console']
     if not c:
@@ -972,6 +1016,10 @@ def refresh_paired():
             if _valid_prefix(old) and not old.parent.is_symlink():
                 p.parent.mkdir(parents=True, exist_ok=True)
                 write_private(p, old.read_bytes())
+        if not _valid_prefix(p) and PSN_ACCOUNT_PREFIX:    # no pairing, but the owner's account ID was given
+            p.parent.mkdir(parents=True, exist_ok=True)
+            write_private(p, PSN_ACCOUNT_PREFIX)
+            log('Paired from the PSN account ID given in the app (Experimental): no pairing connection was needed.')
     paired = _existing_prefix(c) is not None
     STATE['paired'] = paired
     STATE['pairingStatus'] = 'paired' if paired else ('previous' if _has_previous_pairing(c) else 'unpaired')
@@ -1659,10 +1707,24 @@ def own_alone():
 # ---------------- steps ----------------
 def local_ipv4s():
     """(IP, broadcast) for each local interface. On macOS gethostbyname_ex often returns only 127.0.0.1, so read ifconfig."""
+    import socket
+    if NETIFS:
+        # a phone (see NETIFS): the interfaces themselves, from getifaddrs() (engine/netifs.py); the host name, which
+        # knows only loopback there, if they can't be read
+        try:
+            import netifs
+            found = netifs.ipv4_with_broadcast()
+        except OSError:
+            found = []
+        if found:
+            return found
+        try:
+            return [(ip, ip.rsplit('.', 1)[0] + '.255') for ip in set(socket.gethostbyname_ex(socket.gethostname())[2])]
+        except OSError:
+            return []
     if MAC:
         txt = subprocess.run(['/sbin/ifconfig'], capture_output=True, text=True, timeout=5).stdout
         return re.findall(r'inet (\d+\.\d+\.\d+\.\d+) netmask \S+ broadcast (\d+\.\d+\.\d+\.\d+)', txt)
-    import socket
     return [(ip, ip.rsplit('.', 1)[0] + '.255') for ip in set(socket.gethostbyname_ex(socket.gethostname())[2])]
 
 
@@ -1767,6 +1829,10 @@ def job_pair():
     c = STATE['console']; prefix_path().parent.mkdir(parents=True, exist_ok=True)
     opts = {'ps5Ip': c['host'], 'hostId': c['hostId'], 'systemVersion': c['firmware'], 'oracleHost': '127.0.0.1', 'oraclePort': relay().port,
             'prefixPath': str(prefix_path()), 'duration': 300}
+    if DT_PORTS['command'] != 1004 or DT_PORTS['discovery'] != 1006:
+        opts.update(commandPort=DT_PORTS['command'], discoveryPort=DT_PORTS['discovery'])
+    if DT_ANNOUNCE and not MAC:     # a Mac pairs on the wildcard address and hears the search; see DT_ANNOUNCE
+        opts['announce'] = True
     if G.holds():               # GitHub #253: a PS5 that gives up on slow keys doesn't end the pairing (dt_pair keyRetry)
         opts['keyRetry'] = min(G.hold_limit(), QUEUE_WAIT_MAX * 60)
     t0 = time.monotonic()
@@ -4101,12 +4167,20 @@ def kept_folder(item):
     return found
 
 
+# A host app that shows folders its own way (Save Garage for Android and for iPhone share them): a function taking the path, set by the
+# host after import. None: the computer's file manager, below.
+SHELL_OPEN = None
+
+
 def open_folder(path):
     """Show a folder in the computer's file manager (Explorer, Finder, the desktop's own). On Linux the packaged app's
     opener gets the library path the app was started with, as open_browser does. open_folder_failed, with the folder as
     the detail so the page can say where it is, when it can't."""
     path = str(path)
     try:
+        if SHELL_OPEN is not None:
+            SHELL_OPEN(path)
+            return
         opener = getattr(os, 'startfile', None)
         if opener is not None:
             opener(path)
@@ -5324,9 +5398,10 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         raise Fail('upload_incomplete', 'empty manifest')
     env = {'DT_METADATA': str(up / 'generated-metadata.db'), 'DT_ASSETS': str(lib), 'DT_MANIFEST': str(up / 'generated-upload-manifest.json'),
            'DT_UPLOAD_KIND': 'save', 'DT_LOG': str(up / 'dt-source.log'), 'DT_PAIRING_PREFIX': str(prefix_path()), 'DT_EXPECTED_HOST_ID': c['hostId'],
-           'DT_AUTO_POWER': '1', 'DT_PORT': '1004', 'DT_DATA_PORT': '1005', 'DT_DISCOVERY_PORT': '1006', "DT_HOST_NAME": "Save Garage",
+           'DT_AUTO_POWER': '1', 'DT_PORT': str(DT_PORTS['command']), 'DT_DATA_PORT': str(DT_PORTS['data']),
+           'DT_DISCOVERY_PORT': str(DT_PORTS['discovery']), "DT_HOST_NAME": "Save Garage",
            'DT_ORACLE_HOST': '127.0.0.1', 'DT_ORACLE_PORT': str(relay().port), 'DT_SYSTEM_VERSION': c['firmware']}
-    if MAC:     # a Mac on Wi-Fi often misses the console's search broadcast, so the source announces itself
+    if DT_ANNOUNCE:     # a Mac on Wi-Fi often misses the console's search broadcast, so the source announces itself
         env['DT_CONSOLE_IP'] = c['host']
     registry = account_registry(sess, user['id'])
     if registry:                # a PS5 that takes only accounts from Japan asks for one of them (issue #43)
@@ -5337,6 +5412,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     if global_ipv6:             # global IPv6 send-back (issue #56): advertise a global IPv6 data address, not link-local
         env['DT_ADVERTISE'] = 'global'
         log('Send over global IPv6 is on (Experimental): the PS5 is pointed at this computer’s global IPv6 address for the save data.')
+    elif DT_ADVERTISE:          # a pinned data address (SAVEGARAGE_DT_ADVERTISE): a helper or relay in front of this device
+        env['DT_ADVERTISE'] = DT_ADVERTISE
+        log('Send-back data address pinned to %s (SAVEGARAGE_DT_ADVERTISE).' % DT_ADVERTISE)
     t0 = time.monotonic()
     slotreuse.invalidate_group(console_dir() / 'sessions')
     p = spawn(['poc.dt_source'], env=env)
