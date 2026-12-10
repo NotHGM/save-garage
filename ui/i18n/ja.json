@@ -7695,5 +7695,11 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "新しいワードローブを読み込めませんでした。プレビューをオフにすると衣装エディターを使えます。",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "新しいワードローブは制作中です。完成した部分から順にここに表示されます。",
 "Looks": "ルック",
-"Browse": "ブラウズ"
+"Browse": "ブラウズ",
+"Upper body": "上半身",
+"Three-quarter": "斜め前",
+"HD {0} of {1}": "HD {0}/{1}",
+"High detail: {0} of {1} pieces loaded": "高精細：{1}点中{0}点を読み込み済み",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D表示。ドラッグまたは矢印キーで回転、プラスとマイナスでズーム、1〜7でカメラのプリセット、Rでリセット。",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "3D表示のメモリが不足したため、画質を「シンプル」に切り替えました。"
 }

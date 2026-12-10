@@ -7695,5 +7695,11 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "تعذّر تحميل خزانة الملابس الجديدة. أوقف المعاينة لاستخدام محرر الأزياء.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "خزانة الملابس الجديدة قيد الإنشاء. ستظهر أجزاؤها هنا عند اكتمالها.",
 "Looks": "الإطلالات",
-"Browse": "تصفّح"
+"Browse": "تصفّح",
+"Upper body": "الجزء العلوي من الجسم",
+"Three-quarter": "ثلاثة أرباع",
+"HD {0} of {1}": "HD {0} من {1}",
+"High detail: {0} of {1} pieces loaded": "تفاصيل عالية: تم تحميل {0} من {1} قطع",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "عرض ثلاثي الأبعاد. اسحب أو استخدم مفاتيح الأسهم للتدوير، والزائد والناقص للتكبير، ومن 1 إلى 7 لزوايا الكاميرا، وR لإعادة الضبط.",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "نفدت ذاكرة العرض ثلاثي الأبعاد، لذا أصبح الآن على الجودة البسيطة."
 }

@@ -37,7 +37,16 @@
 //   setPieces(files)                a gun (1.57.0): its parts as pieces in the weapon's space; a later call swaps
 //                                   only the pieces that changed (guns3d.js build and swap)
 //   setLights('studio' | 'room'), setSpin(on), rotate(dx, dy), zoom(f), reset(), resize(), dispose()
+//   useBase(obj, {meshLayers})      (1.57.0) loadBase for a body already read
+//   replaceBase(obj, {meshLayers})  (1.57.0) the body's meshes from another tier of the same base (same bones, rest pose
+//                                   and materials) on the skeleton already worn; answers {fresh, old}; dropMeshes(old)
+//   renameSlot(from, to)            a slot's piece under another key (an HD copy taking the web copy's place)
+//   setTier(q)                      'web' <-> 'hd' without a new view: pixel ratio, shadow map, texture filtering
 // new Viewer(host, {view, quality, spin}): view is the direction the camera looks from; quality 'hd', 'web' or 'simple'
+// 1.57.0 options for the new Wardrobe (ui/wardrobe/viewer.js), off unless asked: hair(line) makes strand hair itself
+// (an Object3D in the line's place, false to keep the line as it is, null for the usual ribbons); onDemand: true draws
+// at most once a frame, on the next animation frame after a change, with onTick(now) called first each frame (return
+// true to be called again next frame: eased cameras, damping, a turntable); stats() then says what the last frame cost.
 //
 // QUALITY (1.54.0, issue #172; ui/quality3d.js keeps the player's pick): 'hd' High, 'web' Normal, 'simple' Simple (the
 // phone profile: no smoothing, a pixel ratio of 1, pictures at most SIMPLE_TEX pixels a side, smaller shadows and no
@@ -147,13 +156,43 @@ async function download(src, {onProgress, signal} = {}) {
   return out.buffer;
 }
 
-const disposeTree = root => root?.traverse(o => {
-  if (o.geometry && !o.geometry.userData?.sgCached) o.geometry.dispose();
+// a geometry that shares a kept model's buffers (shareGeometry) gives back only what is its own: its index (and its
+// vertex array bindings), never the kept model's buffers
+function disposeGeometry(g) {
+  if (g.userData?.sgShell) { g.attributes = {}; g.morphAttributes = {}; g.dispose(); return; }
+  if (!g.userData?.sgCached) g.dispose();
+}
+export const disposeTree = root => root?.traverse(o => {
+  if (o.geometry) disposeGeometry(o.geometry);
   for (const m of [].concat(o.material || [])) {
     for (const v of Object.values(m)) if (v && v.isTexture && !v.userData?.sgCached) v.dispose();
     m.dispose();
   }
 });
+// a kept model's shapes and pictures marked as shared, so taking a copy off never frees them (the cache owns them)
+export function shareTree(root) {
+  root?.traverse(o => {
+    if (o.geometry) o.geometry.userData.sgCached = true;
+    for (const m of [].concat(o.material || [])) for (const v of Object.values(m)) if (v && v.isTexture) v.userData.sgCached = true;
+  });
+  return root;
+}
+// a mesh's own geometry over a kept model's vertex buffers (the same data on the graphics card, no copy) with its own
+// index, which cull() rewrites: two copies of one file (a colourway previewed beside the worn one) never cut each other
+export function shareGeometry(root) {
+  root?.traverse(o => {
+    if (!o.isMesh || !o.geometry || o.geometry.userData?.sgShell || o.geometry.isInstancedBufferGeometry) return;
+    const a = o.geometry, g = new THREE.BufferGeometry();
+    if (a.index) g.setIndex(new THREE.BufferAttribute(a.index.array.slice(), 1));
+    for (const [k, v] of Object.entries(a.attributes)) g.setAttribute(k, v);
+    g.morphAttributes = a.morphAttributes; g.morphTargetsRelative = a.morphTargetsRelative;
+    for (const x of a.groups) g.addGroup(x.start, x.count, x.materialIndex);
+    g.boundingBox = a.boundingBox; g.boundingSphere = a.boundingSphere;
+    g.userData = {sgShell: true};
+    o.geometry = g;
+  });
+  return root;
+}
 // MY MODS: FAST 3D. A car part file is read once: the ready model is kept and each new load gets a copy that shares
 // its shapes and pictures (own materials), so putting a part on or off no longer re-reads every file of the car
 const sceneCache = new Map(), SCENE_MAX = 160;
@@ -170,7 +209,7 @@ function keepScene(key, obj) {
     old.traverse(o => { if (o.geometry) { delete o.geometry.userData.sgCached; o.geometry.dispose(); } for (const m of [].concat(o.material || [])) for (const v of Object.values(m)) if (v && v.isTexture) { delete v.userData.sgCached; v.dispose(); } });
   }
 }
-function copyScene(obj) {
+export function copyScene(obj) {
   const c = obj.clone(true);
   c.traverse(o => { if (o.material) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });
   // a skinned mesh's copy kept the kept file's own bones, so moving the copy's bones (a ride height, a tilted car) left
@@ -294,8 +333,13 @@ export class Viewer {
   // quality: 'hd' (full pixel ratio, sharper shadows) or 'web' (phones). spin: turn slowly on its own (a turntable)
   // backdrop: 'wardrobe', 'garage' or null, the game room drawn around the subject (BACKDROPS below); a viewer with a
   // floor gets the wardrobe unless it says otherwise
-  constructor(host, {onChange, view = [0.55, 0.28, 1], quality, spin = false, lights = 'studio', floor = true, backdrop} = {}) {
+  constructor(host, {onChange, view = [0.55, 0.28, 1], quality, spin = false, lights = 'studio', floor = true, backdrop, hair = null, onDemand = false, onTick = null} = {}) {
     this.host = host;
+    this.hairMaker = typeof hair === 'function' ? hair : null;
+    this.onDemand = !!onDemand;
+    this.onTick = typeof onTick === 'function' ? onTick : null;
+    this.drawRaf = 0;
+    this.frameInfo = {ms: 0, calls: 0, triangles: 0, at: 0, frames: 0};
     this.view = new THREE.Vector3(...view).normalize();
     this.onChange = onChange || (() => {});
     this.quality = quality === 'simple' || quality === 'web' ? quality : quality !== 'hd' && lowEnd() ? 'web' : 'hd';
@@ -418,6 +462,11 @@ export class Viewer {
     const lines = [];
     obj.traverse(o => { if ((o.isLineSegments || o.isLine) && !o.isLineSegments2) lines.push(o); });
     for (const o of lines) {
+      if (this.hairMaker) {
+        const made = this.hairMaker(o);
+        if (made === false) continue;
+        if (made) { made.name ||= o.name; o.parent.add(made); o.parent.remove(o); continue; }
+      }
       const g = o.geometry, pos = g.getAttribute('position'), col = g.getAttribute('color');
       if (!pos) continue;
       const idx = g.index ? g.index.array : null, n = idx ? idx.length : pos.count;
@@ -478,7 +527,10 @@ export class Viewer {
   // ---- characters
   // meshLayers: {mesh name prefix (the drawable's GUID): layer hash}, which of the other pieces' masks cover each mesh
   async loadBase(src, {meshLayers = {}, ...opts} = {}) {
-    const obj = await this.open(src, opts);
+    return this.useBase(await this.open(src, opts), {meshLayers});
+  }
+  // a body already read (the new Wardrobe reads and keeps its own copies) as the base, as loadBase does
+  useBase(obj, {meshLayers = {}} = {}) {
     this.clear();
     const bones = new Map(), rest = new Map();
     obj.traverse(o => {
@@ -583,6 +635,58 @@ export class Viewer {
     if (draw) { if (this.base) this.cull(); this.render(); }
     return true;
   }
+  // a slot's piece under another key (an HD copy that faded in takes the web copy's place); false when there is none
+  renameSlot(from, to) {
+    const s = this.slots.get(from);
+    if (!s || from === to) return false;
+    this.removeSlot(to, false);
+    this.slots.delete(from);
+    this.slots.set(to, s);
+    if (this.lit === from) this.lit = to;
+    return true;
+  }
+  // the body's meshes from another tier of the same base (1.57.0, the hd and HD+ bases: same bone names, joint order,
+  // rest pose and materials) on the skeleton already worn, so the garments bound to it stay as they are. The old meshes
+  // stay until dropMeshes(old) (the caller fades one into the other). Answers {fresh, old} or null without a base
+  replaceBase(obj, {meshLayers = {}} = {}) {
+    if (!this.base) return null;
+    const old = meshesOf(this.base.root).filter(o => !this.isSlotMesh(o));
+    const fresh = meshesOf(obj);
+    for (const o of fresh) {
+      const k = Object.keys(meshLayers).find(g => o.name.startsWith(g));
+      o.userData.sgLayer = k ? meshLayers[k] : '';
+      const was = old.find(x => x.name === o.name);
+      if (was) o.userData.sgHidden = was.userData.sgHidden;
+    }
+    const wrap = new THREE.Group();
+    for (const o of fresh) wrap.add(o);
+    // the same binding as a garment's: each skinned mesh on the worn skeleton's bones of the same names
+    this.bindToBase(wrap);
+    for (const o of fresh) this.base.root.add(o);
+    obj.traverse(o => { if (o.isMesh && !fresh.includes(o)) disposeTree(o); });
+    return {fresh, old};
+  }
+  isSlotMesh(o) {
+    for (let p = o; p && p !== this.base?.root; p = p.parent) for (const s of this.slots.values()) if (s.root === p) return true;
+    return false;
+  }
+  dropMeshes(list = []) {
+    for (const o of list) { o.parent?.remove(o); disposeTree(o); }
+    if (this.base) this.cull(false);
+    this.render();
+  }
+  // 'web' <-> 'hd' in place (Simple needs a new view: its smoothing is set when the view is made)
+  setTier(q) {
+    if (!this.renderer || (q !== 'web' && q !== 'hd') || this.quality === 'simple' || this.quality === q) return false;
+    this.quality = q;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q === 'hd' && !lowEnd() ? 2 : 1.5));
+    this.anisotropy = Math.min(this.renderer.capabilities.getMaxAnisotropy?.() || 1, q === 'hd' ? 8 : 4);
+    const sm = q === 'hd' ? 2048 : 1024;
+    this.key.shadow.mapSize.set(sm, sm);
+    this.key.shadow.map?.dispose(); this.key.shadow.map = null;
+    this.resize();
+    return true;
+  }
   // the game's layer rule: a triangle of a mesh on layer L is hidden when its three vertices' regions (COLOR_1's first
   // byte) are all in the masks other worn pieces give for L. An inner garment the outer ones cover mostly goes whole,
   // so it can't poke through
@@ -593,21 +697,29 @@ export class Viewer {
       for (const o of meshesOf(own.root)) {
         const g = o.geometry, layer = o.userData.sgLayer;
         if (!g.index) continue;
-        if (!o.userData.sgIndex) o.userData.sgIndex = g.index.array.slice();
-        const all = o.userData.sgIndex, reg = g.getAttribute('color_1');
+        // the kept triangles are written to the front of the mesh's own index and only those are drawn (draw range):
+        // no new index buffer per change, so trying many pieces on never piles buffers up on the graphics card
+        const U = g.userData;
+        if (!U.sgAll) U.sgAll = g.index.array.slice();
+        const all = U.sgAll, keep = g.index.array, reg = g.getAttribute('color_1');
         const masks = layer && reg ? owners.filter(x => x !== own).flatMap(x => (x.hides || []).filter(h => Array.isArray(h) && h[0] === layer).map(h => h[1])) : [];
         o.visible = o.userData.sgHidden !== true;
-        if (!masks.length) { if (g.index.count !== all.length) g.setIndex(new THREE.BufferAttribute(all, 1)); continue; }
+        if (!masks.length) {
+          if (U.sgCount != null) { keep.set(all); g.index.needsUpdate = true; g.setDrawRange(0, Infinity); U.sgCount = null; }
+          continue;
+        }
         const hide = new Uint8Array(256);
         for (const m of masks) { const b = maskBits(m); for (let n = 1; n < 256; n++) hide[n] |= b[n]; }
-        const r = i => Math.round(reg.getX(i) * 255), keep = new (all.constructor)(all.length);
+        const r = i => Math.round(reg.getX(i) * 255);
         let k = 0;
         for (let t = 0; t < all.length; t += 3) {
           const a = all[t], b = all[t + 1], c = all[t + 2];
           if (hide[r(a)] && hide[r(b)] && hide[r(c)]) continue;
           keep[k++] = a; keep[k++] = b; keep[k++] = c;
         }
-        g.setIndex(new THREE.BufferAttribute(keep.slice(0, k), 1));
+        g.index.needsUpdate = true;
+        g.setDrawRange(0, k);
+        U.sgCount = k;
         if (!own.base && k < all.length * 0.5) o.visible = false;
       }
     }
@@ -1081,12 +1193,36 @@ export class Viewer {
   }
   render() {
     if (!this.renderer || this.lost) return;
+    if (this.onDemand) { this.dirty = true; this.wake(); return; }
+    this.draw();
+  }
+  // onDemand: the next animation frame runs onTick(now) and draws once if anything changed
+  wake() {
+    if (this.drawRaf || !this.renderer || this.lost || typeof requestAnimationFrame !== 'function') return;
+    this.drawRaf = requestAnimationFrame(now => {
+      this.drawRaf = 0;
+      if (!this.renderer || this.lost) return;
+      let more = false;
+      try { more = !!this.onTick?.(now); } catch (e) { console.error('3D view:', e); }
+      if (this.dirty) { this.dirty = false; this.draw(); }
+      if (more) this.wake();
+    });
+  }
+  draw() {
+    if (!this.renderer || this.lost) return;
     if (this.bd?.on) this.bdCull();
+    const t0 = performance.now();
     this.renderer.render(this.scene, this.camera);
+    const f = this.frameInfo, info = this.renderer.info?.render;
+    f.ms = performance.now() - t0; f.at = t0; f.frames++;
+    if (info) { f.calls = info.calls; f.triangles = info.triangles; }
     this.onChange();
   }
+  // what the last frame cost: {ms (CPU time to submit it), calls, triangles, at, frames}
+  stats() { return {...this.frameInfo}; }
   dispose() {
     cancelAnimationFrame(this.raf);
+    if (this.drawRaf) { cancelAnimationFrame(this.drawRaf); this.drawRaf = 0; }
     this.bdDispose();
     this.ro?.disconnect();
     this.controls?.dispose();

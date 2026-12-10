@@ -7695,5 +7695,11 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "De nieuwe garderobe kon niet laden. Zet het voorbeeld uit om de Outfit-editor te gebruiken.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "Aan de nieuwe garderobe wordt nog gewerkt. De onderdelen verschijnen hier zodra ze klaar zijn.",
 "Looks": "Looks",
-"Browse": "Bladeren"
+"Browse": "Bladeren",
+"Upper body": "Bovenlichaam",
+"Three-quarter": "Driekwart",
+"HD {0} of {1}": "HD {0} van {1}",
+"High detail: {0} of {1} pieces loaded": "Veel detail: {0} van {1} onderdelen geladen",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D-weergave. Sleep of gebruik de pijltjestoetsen om te draaien, plus en min om te zoomen, 1 tot 7 voor camerastanden, R om terug te zetten.",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "De 3D-weergave had te weinig geheugen, dus hij staat nu op de kwaliteit Eenvoudig."
 }

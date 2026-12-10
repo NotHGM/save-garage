@@ -7695,5 +7695,11 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "새 옷장을 불러오지 못했어요. 미리 보기를 끄면 의상 편집기를 쓸 수 있어요.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "새 옷장은 아직 만드는 중이에요. 완성된 부분부터 여기에 표시돼요.",
 "Looks": "룩",
-"Browse": "둘러보기"
+"Browse": "둘러보기",
+"Upper body": "상반신",
+"Three-quarter": "4분의 3 각도",
+"HD {0} of {1}": "HD {0}/{1}",
+"High detail: {0} of {1} pieces loaded": "고화질: {1}개 중 {0}개 불러옴",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D 보기. 드래그하거나 화살표 키로 돌리고, 더하기와 빼기로 확대와 축소, 1~7로 카메라 프리셋, R로 초기화해요.",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "3D 보기의 메모리가 부족해서 품질을 단순으로 바꿨어요."
 }

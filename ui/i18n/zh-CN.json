@@ -7698,5 +7698,11 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "新衣橱无法加载。关闭预览即可使用服装编辑器。",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "新衣橱正在制作中。完成的部分会陆续显示在这里。",
 "Looks": "造型",
-"Browse": "浏览"
+"Browse": "浏览",
+"Upper body": "上半身",
+"Three-quarter": "四分之三侧",
+"HD {0} of {1}": "HD {0}/{1}",
+"High detail: {0} of {1} pieces loaded": "高细节：已加载 {0}/{1} 件",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D 视图。拖动或用方向键旋转，加号和减号缩放，1 到 7 切换镜头预设，R 重置。",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "3D 视图内存不足，已切换为“简单”画质。"
 }

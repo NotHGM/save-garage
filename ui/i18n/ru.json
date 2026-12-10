@@ -7695,5 +7695,11 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Не удалось загрузить новый гардероб. Выключи предпросмотр, чтобы пользоваться редактором нарядов.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "Новый гардероб ещё в разработке. Его части появятся здесь, когда будут готовы.",
 "Looks": "Образы",
-"Browse": "Обзор"
+"Browse": "Обзор",
+"Upper body": "Верх тела",
+"Three-quarter": "Три четверти",
+"HD {0} of {1}": "HD {0} из {1}",
+"High detail: {0} of {1} pieces loaded": "Высокая детализация: загружено {0} из {1} вещей",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D-вид. Перетаскивай или используй стрелки, чтобы вращать, плюс и минус для масштаба, от 1 до 7 для ракурсов камеры, R для сброса.",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "Для 3D-вида не хватило памяти, поэтому теперь он в качестве «Простое»."
 }

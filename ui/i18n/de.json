@@ -7695,5 +7695,11 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Die neue Garderobe konnte nicht geladen werden. Schalte die Vorschau aus, um den Outfit-Editor zu verwenden.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "Die neue Garderobe wird gerade gebaut. Ihre Teile erscheinen hier, sobald sie fertig sind.",
 "Looks": "Looks",
-"Browse": "Durchsuchen"
+"Browse": "Durchsuchen",
+"Upper body": "Oberkörper",
+"Three-quarter": "Dreiviertelansicht",
+"HD {0} of {1}": "HD {0} von {1}",
+"High detail: {0} of {1} pieces loaded": "Hohe Detailstufe: {0} von {1} Teilen geladen",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D-Ansicht. Ziehen oder Pfeiltasten zum Drehen, Plus und Minus zum Zoomen, 1 bis 7 für die Kameraansichten, R zum Zurücksetzen.",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "Der 3D-Ansicht ging der Speicher aus, deshalb läuft sie jetzt in der Qualität Einfach."
 }
