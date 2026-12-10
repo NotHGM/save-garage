@@ -102,6 +102,8 @@
 .wdx .wdx-prob.wdx-is-sel { border-color: var(--sg-focus); }
 .wdx .wdx-prob-h { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
 .wdx .wdx-prob-t { margin: .3rem 0 0; font-size: var(--sg-text-small); }
+.wdx .wdx-prob-meta { margin: .2rem 0 0; display: flex; flex-wrap: wrap; gap: .2rem .5rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.wdx .wdx-prob-meta > span + span::before { content: "·"; margin-inline-end: .5rem; color: var(--sg-text-3); }
 .wdx .wdx-prob-fix { display: flex; flex-wrap: wrap; gap: .4rem; margin-block-start: .5rem; }
 .wdx .wdx-prob-fix .btn .icon { inline-size: 1rem; block-size: 1rem; }
 .wdx .wdx-note { margin: .3rem 0 0; flex-basis: 100%; color: var(--sg-text-2); font-size: var(--sg-text-small); }
