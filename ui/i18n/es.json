@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Recompensas de los campos de tiro en esta partida: {0} de {1}",
 "Shooting range rewards given (experimental)": "Recompensas de los campos de tiro dadas (experimental)",
 "{0} of {1} range rewards in this save.": "{0} de {1} recompensas de los campos de tiro en esta partida.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Para conseguir el resto, empieza un desafío en cada campo de tiro en el juego, aunque lo falles, o dalas en Experimentos, Recompensas de los campos de tiro."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Para conseguir el resto, empieza un desafío en cada campo de tiro en el juego, aunque lo falles, o dalas en Experimentos, Recompensas de los campos de tiro.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "En el nivel de fuerza máximo el peso se pone en el más bajo, como en las partidas guardadas por el propio juego.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "En el nivel de fuerza máximo las partidas guardadas por el propio juego siempre tienen el peso más bajo, así que ahí no se ofrece uno más alto.",
+"Lower the strength first to choose a higher weight.": "Baja primero la fuerza para elegir un peso más alto.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "La fuerza está en el nivel máximo con un peso por encima del más bajo, un cuerpo que no tiene ninguna partida guardada por el juego.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "El juego puede mostrar un cuerpo así con poco músculo y poca grasa, y ninguno de los dos niveles puede subir para moverlo, así que se queda bloqueado.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "Sugerido: nivel de fuerza {0}, que mantiene el peso y deja al gimnasio margen para volver a subir la fuerza."
 }

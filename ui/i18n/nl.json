@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Beloningen van de schietbanen in deze save: {0} van {1}",
 "Shooting range rewards given (experimental)": "Beloningen van de schietbanen gegeven (experimenteel)",
 "{0} of {1} range rewards in this save.": "{0} van {1} beloningen van de schietbanen in deze save.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Start voor de rest in het spel op elke schietbaan een uitdaging, ook een die je niet haalt, of geef ze onder Experimenten, Beloningen van de schietbanen."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Start voor de rest in het spel op elke schietbaan een uitdaging, ook een die je niet haalt, of geef ze onder Experimenten, Beloningen van de schietbanen.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "Op het hoogste krachtniveau wordt het gewicht op het laagste gezet, zoals in de eigen saves van het spel.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "Op het hoogste krachtniveau hebben de eigen saves van het spel altijd het laagste gewicht, dus daar wordt geen hoger gewicht aangeboden.",
+"Lower the strength first to choose a higher weight.": "Verlaag eerst de kracht om een hoger gewicht te kiezen.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "De kracht staat op het hoogste niveau met een gewicht boven het laagste, een lichaam dat geen door het spel geschreven save heeft.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "Het spel kan zo’n lichaam tonen met weinig spieren en weinig vet, en geen van beide niveaus kan stijgen om het te bewegen, dus het blijft vastzitten.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "Voorstel: krachtniveau {0}, dat het gewicht houdt en de sportschool ruimte laat om de kracht weer te verhogen."
 }

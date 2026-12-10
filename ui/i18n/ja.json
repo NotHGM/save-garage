@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "このセーブの射撃場の報酬：{0}/{1}",
 "Shooting range rewards given (experimental)": "射撃場の報酬を付与（実験的）",
 "{0} of {1} range rewards in this save.": "このセーブの射撃場の報酬：{0}/{1}。",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "残りを手に入れるには、ゲームで各射撃場のチャレンジを始めてください（失敗しても構いません）。または実験的な項目の「射撃場の報酬」で付与できます。"
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "残りを手に入れるには、ゲームで各射撃場のチャレンジを始めてください（失敗しても構いません）。または実験的な項目の「射撃場の報酬」で付与できます。",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "筋力が最高レベルのときは、ゲーム自身のセーブと同じく体重は最も低い値になります。",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "筋力が最高レベルのとき、ゲーム自身のセーブは常に最も低い体重なので、そこではそれより高い体重は選べません。",
+"Lower the strength first to choose a higher weight.": "高い体重を選ぶには、先に筋力を下げてください。",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "筋力が最高レベルで体重が最も低い値より上になっています。ゲームが書いたセーブにはない体の状態です。",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "ゲームはこのような体を筋肉も脂肪も少ない姿で表示することがあり、どちらのレベルも上がれないため動かせず、固まったままになります。",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "おすすめ: 筋力レベル{0}。体重を保ったまま、ジムでまた筋力を上げる余地が残ります。"
 }

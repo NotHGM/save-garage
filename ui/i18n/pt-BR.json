@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Recompensas dos estandes de tiro neste save: {0} de {1}",
 "Shooting range rewards given (experimental)": "Recompensas dos estandes de tiro dadas (experimental)",
 "{0} of {1} range rewards in this save.": "{0} de {1} recompensas dos estandes de tiro neste save.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Para conseguir o resto, comece um desafio em cada estande no jogo, mesmo um que você falhe, ou dê-as em Experimentos, Recompensas dos estandes de tiro."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Para conseguir o resto, comece um desafio em cada estande no jogo, mesmo um que você falhe, ou dê-as em Experimentos, Recompensas dos estandes de tiro.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "No nível de força máximo o peso é definido como o mais baixo, como nos saves do próprio jogo.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "No nível de força máximo os saves do próprio jogo sempre têm o peso mais baixo, então um peso maior não é oferecido ali.",
+"Lower the strength first to choose a higher weight.": "Abaixe a força primeiro para escolher um peso maior.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "A força está no nível máximo com um peso acima do mais baixo, um corpo que nenhum save escrito pelo jogo tem.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "O jogo pode mostrar um corpo assim com pouco músculo e pouca gordura, e nenhum dos dois níveis pode subir para mexer nele, então ele fica travado.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "Sugerido: nível de força {0}, que mantém o peso e deixa a academia com espaço para aumentar a força de novo."
 }

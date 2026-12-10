@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Schießstand-Belohnungen in diesem Spielstand: {0} von {1}",
 "Shooting range rewards given (experimental)": "Schießstand-Belohnungen vergeben (experimentell)",
 "{0} of {1} range rewards in this save.": "{0} von {1} Schießstand-Belohnungen in diesem Spielstand.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Um den Rest zu bekommen, starte im Spiel an jedem Schießstand eine Herausforderung, auch eine, die du nicht schaffst, oder vergib sie unter Experimente, Schießstand-Belohnungen."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Um den Rest zu bekommen, starte im Spiel an jedem Schießstand eine Herausforderung, auch eine, die du nicht schaffst, oder vergib sie unter Experimente, Schießstand-Belohnungen.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "Auf der höchsten Stärkestufe wird das Gewicht auf das niedrigste gesetzt, wie in den eigenen Spielständen des Spiels.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "Auf der höchsten Stärkestufe haben die eigenen Spielstände des Spiels immer das niedrigste Gewicht, deshalb wird dort kein höheres angeboten.",
+"Lower the strength first to choose a higher weight.": "Senke zuerst die Stärke, um ein höheres Gewicht zu wählen.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "Die Stärke ist auf der höchsten Stufe mit einem Gewicht über dem niedrigsten, ein Körper, den kein vom Spiel geschriebener Spielstand hat.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "Das Spiel kann so einen Körper mit wenig Muskeln und wenig Fett zeigen, und keine der beiden Stufen kann steigen, um ihn zu bewegen, also bleibt er festgefahren.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "Vorschlag: Stärkestufe {0}, die das Gewicht behält und dem Fitnessstudio Raum lässt, die Stärke wieder zu erhöhen."
 }

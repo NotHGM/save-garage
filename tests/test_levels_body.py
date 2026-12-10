@@ -96,9 +96,9 @@ class Body(unittest.TestCase):
         self.assertEqual((record(out, 'jason')[L.METER['cardio']], record(out, 'jason')[L.METER['muscle']]), (0, 2))
 
     def test_choose_the_weight(self):
-        b = save(strength=(1, 3))
+        b = save(strength=(1, 2))
         out, log = L.apply(b, {'jason': {'weight': 2}})
-        self.assertEqual(state(out, 'jason'), (3, 14, 2, 2, 3, 2))
+        self.assertEqual(state(out, 'jason'), (2, 10, 2, 2, 2, 2))
         self.assertEqual(state(out, 'lucia'), state(b, 'lucia'))
         self.assertEqual([x['label'] for x in log], ['Weight level (Jason)'])
         self.assertEqual(L.apply(out, {'jason': {'weight': 2}}), (out, []))
@@ -116,12 +116,15 @@ class Body(unittest.TestCase):
 
     def test_the_stuck_save(self):
         """A player's save: strength 4 and weight 3, both at the top, the body value 0. The game can't add to either
-        level, and it never works the body value out again, so the body stays at 0."""
+        level, and it never works the body value out again, so the body stays at 0. The repair keeps the weight one
+        strength level below the top (TOP OF THE SCALE: no game-written save holds the top strength with a weight)."""
         b = save(strength=(4, 3), weight=(3, 0), progress=(0, 12))
-        self.assertEqual(body(b)['problems'], ['body_value'])
-        self.assertEqual(L.read(b)['repair'], {'lucia': {'body': 4}})
+        self.assertEqual(body(b)['problems'], ['body_value', 'top_weight'])
+        self.assertEqual(L.read(b)['repair'], {'lucia': {'body': 3}})
         out, log = L.repair(b)
-        self.assertEqual(state(out, 'lucia'), (4, 19, 3, 3, 4, 3))               # the player's own weight kept
+        self.assertEqual(state(out, 'lucia'), (3, 15, 3, 3, 3, 3))               # the player's own weight kept
+        top, _ = L.apply(b, {'lucia': {'body': 4}})                                # at the top: the story's shape
+        self.assertEqual(state(top, 'lucia'), (4, 16, 0, 0, 4, 0))
         self.assertEqual(state(out, 'jason'), state(b, 'jason'))
         self.assertIsNone(L.read(out)['repair'])
         self.assertEqual(L.repair(out), (out, []))                                # again: nothing
@@ -130,24 +133,27 @@ class Body(unittest.TestCase):
 
     def test_the_1520_weight_edit_on_a_stuck_body(self):
         """1.52.0 wrote the weight into the body value's own strength part: on the stuck save, 0 + weight. Now the
-        record's strength counts."""
+        record's strength counts, and at the top strength the weight written is 0 (TOP OF THE SCALE)."""
         out, _ = L.apply(save(strength=(4, 0), weight=(3, 0), progress=(0, 0)), {'lucia': {'weight': 1}})
-        self.assertEqual(state(out, 'lucia'), (4, 17, 1, 1, 4, 1))
+        self.assertEqual(state(out, 'lucia'), (4, 16, 0, 0, 4, 0))
+        out, _ = L.apply(save(strength=(3, 0), weight=(3, 0), progress=(0, 0)), {'lucia': {'weight': 1}})
+        self.assertEqual(state(out, 'lucia'), (3, 13, 1, 1, 3, 1))
 
     def test_an_older_strength_edit(self):
         """Up to 1.51.0 a strength edit wrote 4 x strength over a weight the game had given: thin, weight still 2."""
         b = save(strength=(4, 0), weight=(2, 0), progress=(16, 0))
-        self.assertEqual(body(b)['problems'], ['body_value'])
+        self.assertEqual(body(b)['problems'], ['body_value', 'top_weight'])
         out, log = L.repair(b)
-        self.assertEqual(state(out, 'lucia'), (4, 18, 2, 2, 4, 2))
-        self.assertEqual([(x['label'], x['from'], x['to']) for x in log], [('Weight level (Lucia)', 3, 3)])      # the weight put back in the body value
+        self.assertEqual(state(out, 'lucia'), (3, 14, 2, 2, 3, 2))               # the weight kept, a level below the top
+        self.assertEqual([(x['label'], x['from'], x['to']) for x in log],
+                         [('Strength level (Lucia)', 5, 4), ('Weight level (Lucia)', 3, 3)])
 
     def test_a_1521_strength_edit(self):
         """1.52.1 counted 3 as out of range: 4 x 4 + 1 in the body value, 3 left in the record and the stats."""
         b = save(strength=(4, 2), weight=(3, 0), progress=(17, 8))
-        self.assertEqual(body(b)['problems'], ['body_value'])
+        self.assertEqual(body(b)['problems'], ['body_value', 'top_weight'])
         out, _ = L.repair(b)
-        self.assertEqual(state(out, 'lucia'), (4, 19, 3, 3, 4, 3))
+        self.assertEqual(state(out, 'lucia'), (3, 15, 3, 3, 3, 3))
 
     def test_a_weight_no_game_writes(self):
         b = save(strength=(1, 0), weight=(5, 0), progress=(9, 0))
@@ -191,7 +197,7 @@ class Body(unittest.TestCase):
         self.assertEqual(state(out, 'lucia')[4], 1)
 
     def test_nothing_to_repair(self):
-        for b in (save(), save(strength=(4, 3), weight=(1, 1)), save(strength=(2, 1), weight=(3, 2))):
+        for b in (save(), save(strength=(4, 3)), save(strength=(3, 2), weight=(1, 1)), save(strength=(2, 1), weight=(3, 2))):
             self.assertEqual(L.repair(b), (b, []))
             self.assertEqual(L.apply(b, {'lucia': {'body': body(b)['pick']}}), (b, []))
 

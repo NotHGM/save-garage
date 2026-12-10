@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Награды тиров в этом сохранении: {0} из {1}",
 "Shooting range rewards given (experimental)": "Награды тиров выданы (экспериментально)",
 "{0} of {1} range rewards in this save.": "{0} из {1} наград тиров в этом сохранении.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Чтобы получить остальные, начните в игре испытание в каждом тире, даже проваленное, или выдайте их в разделе Эксперименты, Награды тиров."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Чтобы получить остальные, начните в игре испытание в каждом тире, даже проваленное, или выдайте их в разделе Эксперименты, Награды тиров.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "На высшем уровне силы вес ставится на самый низкий, как в собственных сохранениях игры.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "На высшем уровне силы собственные сохранения игры всегда держат самый низкий вес, поэтому более высокий там не предлагается.",
+"Lower the strength first to choose a higher weight.": "Сначала понизь силу, чтобы выбрать более высокий вес.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "Сила на высшем уровне при весе выше самого низкого: такого тела нет ни в одном сохранении, записанном игрой.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "Игра может показывать такое тело с малыми мышцами и малым жиром, и ни один из уровней не может вырасти, чтобы сдвинуть его, поэтому оно застревает.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "Рекомендуется: уровень силы {0}, который сохраняет вес и оставляет спортзалу место, чтобы снова поднять силу."
 }

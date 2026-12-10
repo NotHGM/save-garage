@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Ricompense dei poligoni di tiro in questo salvataggio: {0} su {1}",
 "Shooting range rewards given (experimental)": "Ricompense dei poligoni di tiro date (sperimentale)",
 "{0} of {1} range rewards in this save.": "{0} ricompense dei poligoni di tiro su {1} in questo salvataggio.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Per avere il resto, avvia una sfida in ogni poligono nel gioco, anche una che fallisci, oppure dalle in Esperimenti, Ricompense dei poligoni di tiro."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Per avere il resto, avvia una sfida in ogni poligono nel gioco, anche una che fallisci, oppure dalle in Esperimenti, Ricompense dei poligoni di tiro.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "Al livello di forza massimo il peso viene impostato al più basso, come nei salvataggi del gioco stesso.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "Al livello di forza massimo i salvataggi del gioco stesso hanno sempre il peso più basso, quindi lì non ne viene offerto uno più alto.",
+"Lower the strength first to choose a higher weight.": "Abbassa prima la forza per scegliere un peso più alto.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "La forza è al livello massimo con un peso sopra il più basso, un corpo che nessun salvataggio scritto dal gioco contiene.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "Il gioco può mostrare un corpo così con pochi muscoli e poco grasso, e nessuno dei due livelli può salire per muoverlo, quindi resta bloccato.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "Consigliato: livello di forza {0}, che mantiene il peso e lascia alla palestra spazio per aumentare di nuovo la forza."
 }

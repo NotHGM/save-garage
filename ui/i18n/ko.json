@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "이 세이브의 사격장 보상: {1} 중 {0}",
 "Shooting range rewards given (experimental)": "사격장 보상 지급됨 (실험 기능)",
 "{0} of {1} range rewards in this save.": "이 세이브의 사격장 보상: {1} 중 {0}.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "나머지를 받으려면 게임에서 각 사격장의 도전을 시작하세요(실패해도 됩니다). 또는 실험 항목의 사격장 보상에서 지급하세요."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "나머지를 받으려면 게임에서 각 사격장의 도전을 시작하세요(실패해도 됩니다). 또는 실험 항목의 사격장 보상에서 지급하세요.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "근력이 최고 레벨이면 게임이 직접 쓴 세이브처럼 체중이 가장 낮은 값으로 설정돼요.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "근력이 최고 레벨일 때 게임이 직접 쓴 세이브는 항상 가장 낮은 체중이라, 그 상태에서는 더 높은 체중을 고를 수 없어요.",
+"Lower the strength first to choose a higher weight.": "더 높은 체중을 고르려면 먼저 근력을 낮추세요.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "근력이 최고 레벨이면서 체중이 가장 낮은 값보다 높아요. 게임이 쓴 세이브에는 없는 몸 상태예요.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "게임은 이런 몸을 근육도 지방도 적은 모습으로 보여줄 수 있고, 두 레벨 모두 올라갈 수 없어 움직이지 못하니 그대로 굳어 버려요.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "추천: 근력 레벨 {0}. 체중은 그대로 두고, 헬스장에서 다시 근력을 올릴 여지를 남겨요."
 }

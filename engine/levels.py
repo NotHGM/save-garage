@@ -177,10 +177,37 @@ THE LOOK (1.54.0; brickeymichael and vitherenegade on Discord, 7 Dec, PS5, 1.53.
   it (slots and body value), and a photo of the body and the stats page right after loading and again after an in-game
   day.
 
+TOP OF THE SCALE (1.57.0; blackcat0173 on Discord, 10 Dec: after Save Garage edits, "even working out regularly keeps
+  them at low muscle and a lean body", both characters, Lucia given her fifth strength level before Making Gainz)
+  Up to 1.56 a strength at the top (Lucia 4, Jason 3) was written beside any weight: "Max all" kept the weight, a weight
+  choice was taken at any strength, and the repair kept the record's weight at the top, so Save Garage wrote the body
+  values 17 to 19 for Lucia and 13 to 15 for Jason. No game-written save holds one (THE BODY's RISK note; 93 distinct
+  decrypted saves checked again for this report, 186 records): every record at the top strength has the weight 0
+  (Lucia 16, Jason 12), and the story does the same when it gives Lucia her last level in Making Gainz (strength 0 to 4
+  counted as one level-up, the weight 1 to 0 counted as a level-down, the body value 1 to 16, slot 29 100, the calorie
+  balance -50). A body value past the scale is drawn low by the game: Jason's 16 (Save Garage's old strength 4) came
+  back from the game with slot 29 at 40, low muscle, in the game's own later saves of it. With the strength at the top
+  and the weight already above 0, neither level can rise, so the game has no step left to move such a body.
+  So the weight written with the top strength is 0, the shape of every game-written record there, in every write: a
+  strength set to the top, "Max all", a weight choice (clamped, logged as written; the page offers no higher weight
+  there), and the repair at the top. read() reports 'top_weight' among a body's problems where the record's strength
+  is at (or past) the top with a weight above 0, or the body value is past 4 x the top, and the repair's pick is then
+  one level below the top: the weight is kept and the gym can raise strength again (picking the top writes weight 0).
+  The weight counters only grow, as the game's do: a lower weight (or cardio or focus level) adds to numleveldowns
+  where up to 1.56 numlevelups was taken down.
+  Not changed, reported only: the time of day (world.py) can set the clock back by up to a day while the physique
+  record's last-update time $0x119dc4e7 (equal to the clock in 174 of the 186 records, the other 12 all after a time
+  of day edit) and the workout windows in $0x539625d9 stay ahead of it; the game reaches them again within that
+  in-game day. Lucia's strength 4 before Making Gainz is in no game-written save (the highest there is 3), but the
+  mission writes 4 itself, the same top shape as above.
+  RISK: experimental, not tested on a PS5. What would settle it: the locked save as sent back, then Repair body at the
+  suggested level, one gym level-up and one "Weight gained" in the game, and the next save after each.
+
 REPAIR (repair(), and the World tab's fix): a save that holds Jason's strength above 3 in either copy, or a body value
   past level 3, gets the consistent level 3 state, the one a game save holds at that level (BODY STUCK above), and
-  every body whose copies disagree is written as above at the record's strength and weight. That is the same write
-  as choosing those levels, so running it again changes nothing.
+  every body whose copies disagree is written as above at the record's strength and weight (one level below the top
+  for a body past the scale, TOP OF THE SCALE). That is the same write as choosing those levels, so running it again
+  changes nothing.
 
 REFUSED (FeatureError, nothing written): levels_layout (a record, level or stat isn't where or what this module
   expects), out_of_range (also Jason's strength above 3), weight_withdrawn (a weight choice while WEIGHT_OFFERED is
@@ -211,6 +238,7 @@ LABEL = {'muscle': 'Strength', 'cardio': 'Cardio', 'focus': 'Focus'}
 KEEP_COUNTS = ('cardio', 'focus', 'weight')          # currentlevel = numlevelups - numleveldowns
 WEIGHT_LEVEL, WEIGHT_POINTS = '$0x1f03ac22', '$0x08afad69'   # the weight level and its points (WEIGHT above)
 WEIGHT_MAX = 3                                       # the highest weight level a game-written save holds (THE BODY)
+WEIGHT_AT_TOP = 0                                    # the weight with the top strength level (TOP OF THE SCALE)
 WEIGHT_OFFERED = True                                # 1.53.0: written with the body (BODY STUCK); False refuses it
 # the sessions done toward the next level (0 to 2), set back to 0 by the game at a level-up (THE BODY)
 METER = {'muscle': '$0x9e5680ec', 'cardio': '$0x62d12a89'}
@@ -305,12 +333,30 @@ def _in_range(v):
     return min(max(v, 0), WEIGHT_MAX)
 
 
+def _weight_with(who, strength, weight):
+    """The weight written beside that strength: WEIGHT_AT_TOP at the character's top strength (TOP OF THE SCALE)."""
+    return WEIGHT_AT_TOP if strength >= CHAR_MAX[who]['muscle'] else weight
+
+
+def _count(st, a, o, v, label):
+    """currentlevel = numlevelups - numleveldowns for a level set to v, with both counters only growing, as the game's
+    do: a higher level adds to the ups, a lower one to the downs (TOP OF THE SCALE). Rows the stats don't hold stay."""
+    ups, downs = st.value('numlevelups', a, o), st.value('numleveldowns', a, o)
+    if not isinstance(ups, int) or not isinstance(downs, int) or ups - downs == v:
+        return
+    if ups - downs < v:
+        st.set('numlevelups', a, v + downs, label, owner=o)
+    else:
+        st.set('numleveldowns', a, ups - v, label, owner=o)
+
+
 def _body(ph, st, who, look=None):
     """The body of a character whose record and stats hold the weight (THE BODY, BODY STUCK), or None:
     value ($0x98a91935), level (the record's strength), weight (the record's weight brought into 0..WEIGHT_MAX, the
-    weight a repair keeps), pick (the strength a repair offers: the record's, at most the character's top), expected
-    (4 x pick + weight, what a repair writes), look (the attribute slots of THE LOOK as {'muscle', 'weight'}, None where
-    they can't be read), problems (each way the copies differ from every game-written save) and needsRepair."""
+    weight a repair keeps), pick (the strength a repair offers: the record's, at most the character's top, and one
+    below the top for a body past the scale, TOP OF THE SCALE), expected (4 x pick + the weight written with it, what a
+    repair writes), look (the attribute slots of THE LOOK as {'muscle', 'weight'}, None where they can't be read),
+    problems (each way the copies differ from every game-written save) and needsRepair."""
     w = ph[who]['weight']
     if w is None:
         return None
@@ -329,6 +375,8 @@ def _body(ph, st, who, look=None):
         problems.append('weight_copies')             # the stats' weight differs from the record's
     if ph[who]['muscle']['points'][1] or w['points'][1]:
         problems.append('points')                    # 0 in every game-written save
+    if (lvl >= top and raw > WEIGHT_AT_TOP) or 4 * top + WEIGHT_AT_TOP < prog < 4 * (top + 1):
+        problems.append('top_weight')                # the top strength with a weight: past the scale (TOP OF THE SCALE)
     pick, weight = min(lvl, top), _in_range(raw)
     shown = None
     if look:
@@ -336,8 +384,11 @@ def _body(ph, st, who, look=None):
         want = _look_of(who, pick, weight)
         if any(look[i][1] != v for i, v in want.items()):
             problems.append('look')                  # the fat and muscle slots differ from the levels' (THE LOOK)
-    return {'value': prog, 'level': lvl, 'weight': weight, 'pick': pick, 'expected': 4 * pick + weight,
-            'look': shown, 'problems': problems, 'needsRepair': bool(problems)}
+    if pick == top and weight > WEIGHT_AT_TOP:
+        pick = top - 1                               # the weight kept, and room for the gym (TOP OF THE SCALE)
+    return {'value': prog, 'level': lvl, 'weight': weight, 'pick': pick,
+            'expected': 4 * pick + _weight_with(who, pick, weight), 'look': shown, 'problems': problems,
+            'needsRepair': bool(problems)}
 
 
 def read(b):
@@ -388,7 +439,8 @@ def _repair_choice(chars):
 def _checked(choice):
     """choice: {'lucia': {'muscle': 0-4, 'cardio': 0-3, 'focus': 0-3, 'body': 0-4}, 'jason': {'muscle': 0-3, ...}};
     any part may be left out. 'body' is the repair (BODY STUCK) at that strength; with 'muscle' too, both must be the
-    same level. 'weight': 0-3, written with the body (refused as weight_withdrawn while WEIGHT_OFFERED is off)."""
+    same level. 'weight': 0-3, written with the body (refused as weight_withdrawn while WEIGHT_OFFERED is off; written as
+    WEIGHT_AT_TOP beside the top strength, TOP OF THE SCALE)."""
     if not isinstance(choice, dict) or not choice or set(choice) - set(RECORD):
         raise fl.FeatureError('bad_request')
     out = {}
@@ -414,8 +466,8 @@ def apply(b, choice):
     holds the chosen value in both is left alone, so applying the same choice again changes nothing. In a save whose
     record and stats hold the weight, strength ('muscle' or 'body') and the weight are written together, the way a
     game-written save holds them (BODY STUCK): both strength copies, the weight in the record and the stats, the body
-    value 4 x strength + weight, the points 0. A level that moves also has its sessions counter set to 0, as the game
-    does at a level-up."""
+    value 4 x strength + weight, the points 0, and the weight 0 beside the top strength (TOP OF THE SCALE). A level that
+    moves also has its sessions counter set to 0, as the game does at a level-up."""
     want = _checked(choice)
     s, ph, st = _load(b)
     if any(('body' in c or 'weight' in c) and ph[who]['weight'] is None for who, c in want.items()):
@@ -441,7 +493,7 @@ def apply(b, choice):
             (wspan, raw), (wpspan, wpoints) = w['level'], w['points']
             prog_span, prog = ph[who]['muscle']['progress']
             sv = c.get('muscle', min(now, CHAR_MAX[who]['muscle']))
-            wv = c.get('weight', _in_range(raw))
+            wv = _weight_with(who, sv, c.get('weight', _in_range(raw)))   # 0 with the top strength (TOP OF THE SCALE)
             label, wlabel = 'Strength level (%s)' % NAME[who], 'Weight level (%s)' % NAME[who]
             stat_now, wstat = st.value('currentlevel', 'muscle', o), st.value('currentlevel', 'weight', o)
             ups, downs = st.value('numlevelups', 'weight', o), st.value('numleveldowns', 'weight', o)
@@ -458,8 +510,7 @@ def apply(b, choice):
                 edits.append((prog_span, 4 * sv + wv))
             st.set('currentlevel', 'muscle', sv, label, owner=o)
             st.set('currentlevel', 'weight', wv, wlabel, owner=o)
-            if ups - downs != wv:
-                st.set('numlevelups', 'weight', wv + downs, wlabel, owner=o)
+            _count(st, 'weight', o, wv, wlabel)
             # THE LOOK: the muscle and fat slots the game works out from the body value, as it holds them
             moved = set()
             for i, v in _look_of(who, sv, wv).items() if who in looks else ():
@@ -490,9 +541,7 @@ def apply(b, choice):
                     moved = True
             st.set('currentlevel', a, v, label, owner=o)
             if a in KEEP_COUNTS:
-                ups, downs = st.value('numlevelups', a, o), st.value('numleveldowns', a, o)
-                if ups is not None and downs is not None and ups - downs != v:
-                    st.set('numlevelups', a, v + downs, label, owner=o)
+                _count(st, a, o, v, label)
             if now != v or stat_now != v or moved:
                 log.append({'what': 'world', 'label': label, 'from': now + 1, 'to': v + 1})
     if not log:
@@ -518,7 +567,8 @@ def apply(b, choice):
         if 'body' in c:
             c['muscle'] = c.pop('body')
         for a, v in c.items():
-            if a == 'weight':
+            if a == 'weight':                         # 0 where the strength written is the top (TOP OF THE SCALE)
+                v = _weight_with(ch['key'], ch['levels']['muscle']['value'], v)
                 if not ch['weight'] or ch['weight']['raw'] != v or ch['weight']['stat'] != v:
                     raise fl.FeatureError('verify_failed')
                 continue

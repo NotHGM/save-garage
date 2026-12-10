@@ -177,6 +177,28 @@ Saves that would settle it, each with a photo of the character and the stats pag
 2. The same after one in-game day and after sleeping: whether the look changes later than the load.
 3. An unedited save before and after "Weight gained": which values move, and when the body changes on screen.
 
+## The top of the scale (1.57.0)
+
+A player (blackcat0173 on Discord, 10 Dec) found both characters stuck at low muscle and a lean body after Save Garage
+edits, however much they trained; Lucia had her fifth strength level from Save Garage before Making Gainz.
+
+- **Save:** no record of the 93 distinct decrypted saves on the development machine (186 records) holds the top
+  strength (Lucia 4, Jason 3) beside a weight above 0: the body value there is always 16 or 12. Making Gainz takes
+  Lucia's weight down when it gives her strength 4 (the owner's playthrough: weight 1 to 0 counted as a level-down,
+  strength 0 to 4 as one level-up, the body value 1 to 16).
+- **Save:** a body value past a character's scale is drawn low: Jason's 16 (Save Garage's old strength 4) came back
+  from the game with slot 29 at 40.
+- **Save Garage up to 1.56** wrote the body values 17 to 19 for Lucia and 13 to 15 for Jason: "Max all" and a strength
+  set to the top kept the weight, a weight was taken at any strength, and the repair kept the weight at the top.
+- **Guess:** such a body is drawn low by the game, and since neither level can rise the game never moves it: the
+  report's "low muscle and a lean body" whatever the training.
+
+1.57.0 writes the weight 0 beside the top strength in every write (as the game's own saves and the story hold it),
+offers no higher weight there, and Repair body names the lock (`top_weight`) and suggests the strength one level below
+the top, which keeps the weight and leaves the gym room. The weight, cardio and focus counters now only grow (a lower
+level adds to `numleveldowns`). Not tested on a PS5: the test is the locked save as sent back, then Repair body at the
+suggested level, one gym level-up and one "Weight gained" in the game, with the next save after each.
+
 ## Still unknown
 
 (1.53.0: slots 14 and 29 follow `$0x98a91935`, and the game rewrites them; see "The body value and its copies".)
