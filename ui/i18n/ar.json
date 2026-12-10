@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "مكافآت ميادين الرماية في هذا الحفظ: {0} من {1}",
 "Shooting range rewards given (experimental)": "مُنحت مكافآت ميادين الرماية (تجريبي)",
 "{0} of {1} range rewards in this save.": "{0} من {1} من مكافآت ميادين الرماية في هذا الحفظ.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "للحصول على الباقي، ابدأ تحديًا في كل ميدان في اللعبة، ولو فشلت فيه، أو امنحها من التجارب، مكافآت ميادين الرماية."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "للحصول على الباقي، ابدأ تحديًا في كل ميدان في اللعبة، ولو فشلت فيه، أو امنحها من التجارب، مكافآت ميادين الرماية.",
+"Try the new Wardrobe (preview)": "جرّب خزانة الملابس الجديدة (معاينة)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "نظرة أولى على خزانة الملابس الجديدة ثلاثية الأبعاد. لم تكتمل بعد. أوقف هذا الخيار للعودة إلى محرر الأزياء الذي تعرفه.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "تعذّر تحميل خزانة الملابس الجديدة. أوقف المعاينة لاستخدام محرر الأزياء.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "خزانة الملابس الجديدة قيد الإنشاء. ستظهر أجزاؤها هنا عند اكتمالها.",
+"Looks": "الإطلالات",
+"Browse": "تصفّح"
 }

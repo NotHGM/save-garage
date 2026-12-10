@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "このセーブの射撃場の報酬：{0}/{1}",
 "Shooting range rewards given (experimental)": "射撃場の報酬を付与（実験的）",
 "{0} of {1} range rewards in this save.": "このセーブの射撃場の報酬：{0}/{1}。",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "残りを手に入れるには、ゲームで各射撃場のチャレンジを始めてください（失敗しても構いません）。または実験的な項目の「射撃場の報酬」で付与できます。"
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "残りを手に入れるには、ゲームで各射撃場のチャレンジを始めてください（失敗しても構いません）。または実験的な項目の「射撃場の報酬」で付与できます。",
+"Try the new Wardrobe (preview)": "新しいワードローブを試す（プレビュー）",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "新しい3Dワードローブの先行版です。まだ完成していません。オフにすると、いつもの衣装エディターに戻ります。",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "新しいワードローブを読み込めませんでした。プレビューをオフにすると衣装エディターを使えます。",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "新しいワードローブは制作中です。完成した部分から順にここに表示されます。",
+"Looks": "ルック",
+"Browse": "ブラウズ"
 }

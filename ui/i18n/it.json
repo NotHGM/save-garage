@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Ricompense dei poligoni di tiro in questo salvataggio: {0} su {1}",
 "Shooting range rewards given (experimental)": "Ricompense dei poligoni di tiro date (sperimentale)",
 "{0} of {1} range rewards in this save.": "{0} ricompense dei poligoni di tiro su {1} in questo salvataggio.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Per avere il resto, avvia una sfida in ogni poligono nel gioco, anche una che fallisci, oppure dalle in Esperimenti, Ricompense dei poligoni di tiro."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Per avere il resto, avvia una sfida in ogni poligono nel gioco, anche una che fallisci, oppure dalle in Esperimenti, Ricompense dei poligoni di tiro.",
+"Try the new Wardrobe (preview)": "Prova il nuovo guardaroba (anteprima)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "Un primo sguardo al nuovo guardaroba in 3D. Non è ancora finito. Disattiva questa opzione per tornare all’Editor degli outfit che conosci.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Non è stato possibile caricare il nuovo guardaroba. Disattiva l’anteprima per usare l’Editor degli outfit.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "Il nuovo guardaroba è in costruzione. Le sue parti compaiono qui man mano che sono pronte.",
+"Looks": "Look",
+"Browse": "Sfoglia"
 }

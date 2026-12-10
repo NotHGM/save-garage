@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Nagrody strzelnic w tym zapisie: {0} z {1}",
 "Shooting range rewards given (experimental)": "Nagrody strzelnic dane (eksperymentalne)",
 "{0} of {1} range rewards in this save.": "{0} z {1} nagród strzelnic w tym zapisie.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Aby dostać resztę, zacznij w grze wyzwanie na każdej strzelnicy, nawet nieudane, albo daj je w Eksperymentach, Nagrody strzelnic."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Aby dostać resztę, zacznij w grze wyzwanie na każdej strzelnicy, nawet nieudane, albo daj je w Eksperymentach, Nagrody strzelnic.",
+"Try the new Wardrobe (preview)": "Wypróbuj nową garderobę (podgląd)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "Wczesna wersja nowej garderoby 3D. Nie jest jeszcze gotowa. Wyłącz to, aby wrócić do znanego Ci Edytora strojów.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Nie udało się wczytać nowej garderoby. Wyłącz podgląd, aby używać Edytora strojów.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "Nowa garderoba jest w budowie. Jej części pojawią się tutaj, gdy będą gotowe.",
+"Looks": "Stylizacje",
+"Browse": "Przeglądaj"
 }

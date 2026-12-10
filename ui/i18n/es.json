@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Recompensas de los campos de tiro en esta partida: {0} de {1}",
 "Shooting range rewards given (experimental)": "Recompensas de los campos de tiro dadas (experimental)",
 "{0} of {1} range rewards in this save.": "{0} de {1} recompensas de los campos de tiro en esta partida.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Para conseguir el resto, empieza un desafío en cada campo de tiro en el juego, aunque lo falles, o dalas en Experimentos, Recompensas de los campos de tiro."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Para conseguir el resto, empieza un desafío en cada campo de tiro en el juego, aunque lo falles, o dalas en Experimentos, Recompensas de los campos de tiro.",
+"Try the new Wardrobe (preview)": "Probar el nuevo vestuario (vista previa)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "Un primer vistazo al nuevo vestuario en 3D. Aún no está terminado. Desactiva esto para volver al Editor de atuendos que ya conoces.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "No se pudo cargar el nuevo vestuario. Desactiva la vista previa para usar el Editor de atuendos.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "El nuevo vestuario está en construcción. Sus partes aparecerán aquí a medida que estén listas.",
+"Looks": "Looks",
+"Browse": "Explorar"
 }

@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Schießstand-Belohnungen in diesem Spielstand: {0} von {1}",
 "Shooting range rewards given (experimental)": "Schießstand-Belohnungen vergeben (experimentell)",
 "{0} of {1} range rewards in this save.": "{0} von {1} Schießstand-Belohnungen in diesem Spielstand.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Um den Rest zu bekommen, starte im Spiel an jedem Schießstand eine Herausforderung, auch eine, die du nicht schaffst, oder vergib sie unter Experimente, Schießstand-Belohnungen."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Um den Rest zu bekommen, starte im Spiel an jedem Schießstand eine Herausforderung, auch eine, die du nicht schaffst, oder vergib sie unter Experimente, Schießstand-Belohnungen.",
+"Try the new Wardrobe (preview)": "Die neue Garderobe ausprobieren (Vorschau)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "Ein früher Blick auf die neue 3D-Garderobe. Sie ist noch nicht fertig. Schalte das aus, um zum gewohnten Outfit-Editor zurückzukehren.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Die neue Garderobe konnte nicht geladen werden. Schalte die Vorschau aus, um den Outfit-Editor zu verwenden.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "Die neue Garderobe wird gerade gebaut. Ihre Teile erscheinen hier, sobald sie fertig sind.",
+"Looks": "Looks",
+"Browse": "Durchsuchen"
 }

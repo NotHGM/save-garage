@@ -1629,7 +1629,7 @@
   //   then the first one), and each other one folds into a line with its first sentence that opens it again. Errors
   //   (role="alert"), information callouts and callouts in job boxes are left alone.
   const CLAMP = '.title-card > p, .section-head > p, p.help, span.help, p.note, p.detail, .lp-head > p, .clamp';
-  const CLAMP_SKIP = '.w3e, .callout, .job, [data-job], [data-stall], .send-musts, .signin-code, .copy-panel, .help-groups, .credits, dialog, .caps dd, .review, .local-recent';
+  const CLAMP_SKIP = '.w3e, .wdx-root, .callout, .job, [data-job], [data-stall], .send-musts, .signin-code, .copy-panel, .help-groups, .credits, dialog, .caps dd, .review, .local-recent';
   const moreOpen = new Set(), foldOpen = new Set();
   const textKey = el => el.textContent.replace(/\s+/g, ' ').trim().slice(0, 80);
   function clampLong() {
@@ -1650,7 +1650,7 @@
   }
   function foldWarnings() {
     // key-busy: the Send back step's "don't delete your PS5 save yet" is never folded (1.56.0)
-    const list = $$('.callout', main).filter(el => !el.matches('.info, .ok, [role="alert"], .key-busy') && !el.closest('details, [data-job], [data-stall], [data-fw-check], [data-pick-msg], .job, .help-groups, .pending, dialog') && el.getClientRects().length);
+    const list = $$('.callout', main).filter(el => !el.matches('.info, .ok, [role="alert"], .key-busy') && !el.closest('details, .wdx-root, [data-job], [data-stall], [data-fw-check], [data-pick-msg], .job, .help-groups, .pending, dialog') && el.getClientRects().length);
     if (list.length < 2) return;
     const rank = el => el.matches('.danger, .signin-first') ? 0 : 1;
     const keep = list.reduce((a, b) => rank(b) < rank(a) ? b : a);
@@ -1753,6 +1753,7 @@
     if (newView && motionOK()) { main.classList.remove('is-entering'); void main.offsetWidth; main.classList.add('is-entering'); }   // a new screen rises in
     if (view === 'edit' && S.tab === 'teleport' && main.querySelector('[data-tpm-host]')) tpMount();   // the 3D map, moved into this drawing
     w3dMount();                                  // the Wardrobe's 3D outfit view, moved into this drawing (or let go)
+    nw3Mount();                                  // the new Wardrobe (preview), moved into this drawing (or closed)
     if (main.querySelector('[data-gp3d-host]')) gpMount(); else if (GP.viewer || S.ga.pol.want) gpClose();   // the Police section's 3D preview
     if (main.querySelector('[data-ge3d-host]')) geMount(); else if (GE.viewer || S.ga.ge.want) geClose();   // the 3D garage editor
     // the long texts shortened (More help) and the warnings folded now, not a frame later: the page has its final height
@@ -5118,6 +5119,56 @@
     run();
   }
 
+  // ---- The new Wardrobe (preview; ui/wardrobe/CONTRACT.md): a 3D editor built as modules under ui/wardrobe/, shown in
+  // the Outfit editor's place while "Try the new Wardrobe (preview)" is on (this browser, off by default). Its root
+  // element is made once and moved into each drawing (as the 3D outfit view's is), and let go when the part isn't
+  // shown. nw3Host is the one bridge it has to the page; everything else about it lives in ui/wardrobe/.
+  const NW3_KEY = 'sg-wdx-preview';
+  const NW3 = {on: null, root: null, run: null, inst: null, failed: ''};
+  function nw3On() {
+    if (NW3.on == null) { try { NW3.on = localStorage.getItem(NW3_KEY) === '1'; } catch { NW3.on = false; } }
+    return NW3.on;
+  }
+  function nw3Set(on) {
+    NW3.on = !!on; NW3.failed = '';
+    try { localStorage.setItem(NW3_KEY, on ? '1' : '0'); } catch { /* this page only */ }
+  }
+  const nw3Switch = () => `<div class="nw3-switch"><label class="toggle"><input type="checkbox" role="switch" data-wdx-preview aria-describedby="nw3-help" ${nw3On() ? 'checked' : ''}><span class="track" aria-hidden="true"></span> <strong>Try the new Wardrobe (preview)</strong></label>
+      <p class="note" id="nw3-help">An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.</p></div>`;
+  const nw3Html = () => NW3.failed ? `<div class="callout warn" role="alert"><p>The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.</p></div>`
+    : '<div class="wdx-host" data-wdx-host></div>';
+  function nw3Host() {
+    const file = () => slotOf(S.slot)?.file || '';
+    return {contract: 1, version: PAGE_VERSION || '', demo: !!window.SG_DEMO, file, who: () => (S.wd.who === 'jason' ? 'jason' : 'lucia'),
+      api, T, esc, lang: () => document.documentElement.lang || 'en', experimental: () => wdExp(),
+      models3d: () => S.models3d || null, loadModels3d: () => m3dLoad(), viewerModule: () => m3dModule(),
+      quality: () => m3dQuality(), setQuality: q => m3dPick(q), guard: kind => m3dGuard(kind), toast: (msg, kind) => toast(msg, kind),
+      outfitEditor: async (force = false) => { const f = file(); if (!f) return null; await oeLoad(f, force); return OE.data[f] || null; },
+      editorDraft: who => { const f = file(); return f ? JSON.parse(JSON.stringify(draftOf(f).outfitEditor?.[who] || {slots: {}})) : {slots: {}}; },
+      stageSlot: (who, slot, target) => { const f = file(); if (f) { oeSet(f, who, slot, target); wdRender(false); } },
+      lastCheck: () => OE.check[file()] || null,
+      close: () => { nw3Set(false); wdRender(true); }};
+  }
+  // after every drawing: the editor into its place, or closed when the place isn't drawn
+  function nw3Mount() {
+    const ph = main.querySelector('[data-wdx-host]');
+    if (!ph) { nw3Close(); return; }
+    if (!NW3.root) { NW3.root = document.createElement('div'); NW3.root.className = 'wdx-root'; }
+    if (NW3.root.parentNode !== ph) ph.append(NW3.root);
+    if (NW3.inst) { NW3.inst.update?.(); return; }
+    if (NW3.run) return;
+    const root = NW3.root;
+    NW3.run = import('./wardrobe/index.js' + m3dVer()).then(m => m.mount(root, nw3Host()))
+      .then(inst => { if (NW3.root === root) NW3.inst = inst; else inst?.unmount?.(); })
+      .catch(e => { console.error('New Wardrobe:', e); if (NW3.root === root) { nw3Close(); NW3.failed = String(e?.message || 'module'); S.mainKey = ''; renderMain(); } })
+      .finally(() => { NW3.run = null; if (NW3.root && !NW3.inst && !NW3.failed) nw3Mount(); });
+  }
+  function nw3Close() {
+    try { NW3.inst?.unmount?.(); } catch (e) { console.error('New Wardrobe:', e); }
+    NW3.root?.remove();
+    NW3.root = null; NW3.inst = null;
+  }
+
   // ---- The Wardrobe's 3D outfit view (Outfit editor, Saved outfits): Lucia or Jason, from the Save Garage assets,
   // wearing what the preview lists, kept in step with every change (a piece added, removed or swapped, Take off and
   // Keep on). One live view at a time: its element (and WebGL context) moves into whichever preview the page drew last
@@ -6657,7 +6708,7 @@
     const sub = ['clothing', 'weapons', 'outfits', 'editor', 'barber', 'tools'].includes(W.sub) ? W.sub : 'clothing';
     const stage = sub === 'weapons' ? wdWeaponsStage(s, gunsHere)
       : sub === 'outfits' ? `<div class="group wd-stage-card">${ofMain(s, who)}</div>`
-      : sub === 'editor' ? `<div class="group wd-stage-card">${oeMain(s, who)}</div>`
+      : sub === 'editor' ? `<div class="group wd-stage-card">${nw3Switch()}${nw3On() ? nw3Html() : oeMain(s, who)}</div>`
       : sub === 'tools' ? wdToolsStage(s, who)
       : sub === 'barber' ? `<div class="wd-barber">${wdBarberStage(s, who)}</div>`
       : wdClothingStage(s, gunsHere);
@@ -21696,6 +21747,12 @@
       gunsExpSet(el.checked);
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       $('[data-guns-exp]')?.focus();
+      return;
+    }
+    if (el.dataset.wdxPreview !== undefined) {     // Try the new Wardrobe (preview), this browser: ui/wardrobe/ in the Outfit editor's place
+      nw3Set(el.checked);
+      wdRender(true);
+      $('[data-wdx-preview]')?.focus();
       return;
     }
     if (el.dataset.wdExp !== undefined) {          // Experimental options (this browser): show the wardrobe's unconfirmed options

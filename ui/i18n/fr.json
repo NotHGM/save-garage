@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Récompenses des stands de tir dans cette sauvegarde : {0} sur {1}",
 "Shooting range rewards given (experimental)": "Récompenses des stands de tir données (expérimental)",
 "{0} of {1} range rewards in this save.": "{0} récompenses des stands de tir sur {1} dans cette sauvegarde.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Pour avoir le reste, lancez un défi à chaque stand dans le jeu, même un défi raté, ou donnez-les dans Expériences, Récompenses des stands de tir."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Pour avoir le reste, lancez un défi à chaque stand dans le jeu, même un défi raté, ou donnez-les dans Expériences, Récompenses des stands de tir.",
+"Try the new Wardrobe (preview)": "Essayer la nouvelle garde-robe (aperçu)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "Un premier aperçu de la nouvelle garde-robe en 3D. Elle n’est pas encore terminée. Désactive cette option pour revenir à l’Éditeur de tenues que tu connais.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "La nouvelle garde-robe n’a pas pu se charger. Désactive l’aperçu pour utiliser l’Éditeur de tenues.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "La nouvelle garde-robe est en cours de construction. Ses parties apparaissent ici au fur et à mesure.",
+"Looks": "Looks",
+"Browse": "Parcourir"
 }

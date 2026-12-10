@@ -7360,5 +7360,11 @@
 "Range rewards in this save: {0} of {1}": "Награды тиров в этом сохранении: {0} из {1}",
 "Shooting range rewards given (experimental)": "Награды тиров выданы (экспериментально)",
 "{0} of {1} range rewards in this save.": "{0} из {1} наград тиров в этом сохранении.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Чтобы получить остальные, начните в игре испытание в каждом тире, даже проваленное, или выдайте их в разделе Эксперименты, Награды тиров."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Чтобы получить остальные, начните в игре испытание в каждом тире, даже проваленное, или выдайте их в разделе Эксперименты, Награды тиров.",
+"Try the new Wardrobe (preview)": "Попробовать новый гардероб (предпросмотр)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "Первый взгляд на новый 3D-гардероб. Он ещё не готов. Выключи это, чтобы вернуться к привычному редактору нарядов.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Не удалось загрузить новый гардероб. Выключи предпросмотр, чтобы пользоваться редактором нарядов.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "Новый гардероб ещё в разработке. Его части появятся здесь, когда будут готовы.",
+"Looks": "Образы",
+"Browse": "Обзор"
 }

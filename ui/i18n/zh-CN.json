@@ -7363,5 +7363,11 @@
 "Range rewards in this save: {0} of {1}": "此存档中的射击场奖励：{0}/{1}",
 "Shooting range rewards given (experimental)": "已发放射击场奖励（实验性）",
 "{0} of {1} range rewards in this save.": "此存档中的射击场奖励：{0}/{1}。",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "要获得其余奖励，请在游戏中于每个射击场开始一次挑战（失败也可以），或在实验性项目的“射击场奖励”中发放。"
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "要获得其余奖励，请在游戏中于每个射击场开始一次挑战（失败也可以），或在实验性项目的“射击场奖励”中发放。",
+"Try the new Wardrobe (preview)": "试用新衣橱（预览）",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "抢先体验新的 3D 衣橱。它还没有完成。关闭此项即可回到熟悉的服装编辑器。",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "新衣橱无法加载。关闭预览即可使用服装编辑器。",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "新衣橱正在制作中。完成的部分会陆续显示在这里。",
+"Looks": "造型",
+"Browse": "浏览"
 }
