@@ -8098,7 +8098,6 @@
 "Code copied. Paste it in a chat.": "Code gekopieerd. Plak hem in een chat.",
 "Link to the web demo": "Link naar de webdemo",
 "Opens this look in the Save Garage demo, in any browser. The look is inside the link, so nothing is uploaded.": "Opent deze look in de demo van Save Garage, in elke browser. De look zit in de link zelf, dus er wordt niets geüpload.",
-"Copy link": "Link kopiëren",
 "Link copied. Anyone who opens it sees this look in the demo.": "Link gekopieerd. Iedereen die hem opent, ziet deze look in de demo.",
 "Outfit file": "Outfitbestand",
 "A small .sgoutfit.json file to keep, or to open with Import in Save Garage.": "Een klein .sgoutfit.json-bestand om te bewaren, of om te openen met Importeren in Save Garage.",
@@ -8540,5 +8539,6 @@
 "Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.": "Save Garage kreeg geen toegang tot de 3D-modellen van savegarage.dev omdat de datum of tijd van deze computer niet klopt. Zet de klok goed en probeer het daarna opnieuw.",
 "savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.": "savegarage.dev accepteerde de toegang van deze kopie tot de 3D-modellen niet (die is misschien verlopen). Probeer het opnieuw.",
 "Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.": "Save Garage kreeg geen toegang tot de 3D-modellen van savegarage.dev, dus de 3D-weergaven staan voorlopig uit. Controleer je internetverbinding en probeer het daarna opnieuw.",
-"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "De modellen zijn voor officiële versies van Save Garage: vóór het eerste vraagt Save Garage savegarage.dev om een pas die laat zien dat het er een is. De pas geldt een dag of twee, is voor elke kopie van Save Garage hetzelfde en bevat niets over jou, deze computer of je save."
+"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "De modellen zijn voor officiële versies van Save Garage: vóór het eerste vraagt Save Garage savegarage.dev om een pas die laat zien dat het er een is. De pas geldt een dag of twee, is voor elke kopie van Save Garage hetzelfde en bevat niets over jou, deze computer of je save.",
+"Matches a save confirmed working on PS5 and Xbox.": "Komt overeen met een save waarvan bevestigd is dat hij werkt op PS5 en Xbox."
 }

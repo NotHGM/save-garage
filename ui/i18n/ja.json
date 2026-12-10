@@ -8098,7 +8098,6 @@
 "Code copied. Paste it in a chat.": "コードをコピーしました。チャットに貼り付けてください。",
 "Link to the web demo": "Webデモへのリンク",
 "Opens this look in the Save Garage demo, in any browser. The look is inside the link, so nothing is uploaded.": "このルックをSave Garageのデモで開きます（どのブラウザでも開けます）。ルックはリンク自体に含まれているため、何もアップロードされません。",
-"Copy link": "リンクをコピー",
 "Link copied. Anyone who opens it sees this look in the demo.": "リンクをコピーしました。開いた人はデモでこのルックを見られます。",
 "Outfit file": "衣装ファイル",
 "A small .sgoutfit.json file to keep, or to open with Import in Save Garage.": "保存用、またはSave Garageの「インポート」で開くための小さな.sgoutfit.jsonファイルです。",
@@ -8540,5 +8539,6 @@
 "Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.": "この PC の日付または時刻が正しくないため、Save Garage は savegarage.dev の 3D モデルへのアクセスを得られませんでした。時計を合わせてから、もう一度試してください。",
 "savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.": "savegarage.dev がこのコピーの 3D モデルへのアクセスを受け付けませんでした (期限が切れた可能性があります)。もう一度試してください。",
 "Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.": "Save Garage は savegarage.dev の 3D モデルへのアクセスを得られなかったため、3D 表示は今はオフです。インターネット接続を確認してから、もう一度試してください。",
-"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "モデルは Save Garage の公式リリース用です。最初のモデルの前に、Save Garage は公式であることを示すパスを savegarage.dev に求めます。パスの有効期間は 1〜2 日で、すべての Save Garage で同じものであり、あなたやこの PC、セーブデータについての情報は含みません。"
+"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "モデルは Save Garage の公式リリース用です。最初のモデルの前に、Save Garage は公式であることを示すパスを savegarage.dev に求めます。パスの有効期間は 1〜2 日で、すべての Save Garage で同じものであり、あなたやこの PC、セーブデータについての情報は含みません。",
+"Matches a save confirmed working on PS5 and Xbox.": "PS5とXboxで動作が確認されたセーブと同じ内容です。"
 }

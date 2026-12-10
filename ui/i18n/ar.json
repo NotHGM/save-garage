@@ -8098,7 +8098,6 @@
 "Code copied. Paste it in a chat.": "تم نسخ الرمز. الصقه في محادثة.",
 "Link to the web demo": "رابط إلى العرض التجريبي على الويب",
 "Opens this look in the Save Garage demo, in any browser. The look is inside the link, so nothing is uploaded.": "يفتح هذه الإطلالة في العرض التجريبي لـ Save Garage، في أي متصفح. الإطلالة داخل الرابط نفسه، لذلك لا يُرفع أي شيء.",
-"Copy link": "نسخ الرابط",
 "Link copied. Anyone who opens it sees this look in the demo.": "تم نسخ الرابط. كل من يفتحه يرى هذه الإطلالة في العرض التجريبي.",
 "Outfit file": "ملف الزي",
 "A small .sgoutfit.json file to keep, or to open with Import in Save Garage.": "ملف .sgoutfit.json صغير للاحتفاظ به، أو لفتحه عبر «استيراد» في Save Garage.",
@@ -8540,5 +8539,6 @@
 "Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.": "لم يتمكن Save Garage من الحصول على إذن الوصول إلى النماذج ثلاثية الأبعاد من savegarage.dev لأن تاريخ هذا الكمبيوتر أو وقته غير صحيح. اضبط الساعة، ثم أعد المحاولة.",
 "savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.": "لم يقبل savegarage.dev إذن وصول هذه النسخة إلى النماذج ثلاثية الأبعاد (ربما انتهت صلاحيته). أعد المحاولة.",
 "Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.": "لم يتمكن Save Garage من الحصول على إذن الوصول إلى النماذج ثلاثية الأبعاد من savegarage.dev، لذا العروض ثلاثية الأبعاد متوقفة حاليًا. تحقق من اتصالك بالإنترنت، ثم أعد المحاولة.",
-"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "النماذج مخصصة لإصدارات Save Garage الرسمية: قبل أول نموذج، يطلب Save Garage من savegarage.dev تصريحًا يُثبت أنه إصدار رسمي. يدوم التصريح يومًا أو يومين، وهو نفسه لكل نسخ Save Garage، ولا يحمل أي شيء عنك أو عن هذا الكمبيوتر أو عن حفظك."
+"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "النماذج مخصصة لإصدارات Save Garage الرسمية: قبل أول نموذج، يطلب Save Garage من savegarage.dev تصريحًا يُثبت أنه إصدار رسمي. يدوم التصريح يومًا أو يومين، وهو نفسه لكل نسخ Save Garage، ولا يحمل أي شيء عنك أو عن هذا الكمبيوتر أو عن حفظك.",
+"Matches a save confirmed working on PS5 and Xbox.": "يطابق ملف حفظ تأكّد أنه يعمل على PS5 وXbox."
 }

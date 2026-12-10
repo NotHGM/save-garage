@@ -6925,7 +6925,7 @@
 "Click the map where you want to be to place the Teleport marker, or pick a place and use Teleport here. With the keyboard, move the map and press Enter to place it at the middle.": "Нажми на карту там, где хочешь оказаться, чтобы поставить метку телепорта, или выбери место и нажми «Телепорт сюда». С клавиатуры двигай карту и жми Enter, чтобы поставить метку в центре.",
 "Club": "Клуб",
 "Coordinates copied.": "Координаты скопированы.",
-"Copy link": "Копировать ссылку",
+"Copy link": "Скопировать ссылку",
 "Copy the coordinates": "Копировать координаты",
 "Copy this:": "Скопируй это:",
 "County": "Округ",
@@ -8098,7 +8098,6 @@
 "Code copied. Paste it in a chat.": "Код скопирован. Вставь его в чат.",
 "Link to the web demo": "Ссылка на веб-демо",
 "Opens this look in the Save Garage demo, in any browser. The look is inside the link, so nothing is uploaded.": "Открывает этот образ в демо Save Garage в любом браузере. Образ хранится в самой ссылке, поэтому ничего не загружается.",
-"Copy link": "Скопировать ссылку",
 "Link copied. Anyone who opens it sees this look in the demo.": "Ссылка скопирована. Любой, кто её откроет, увидит этот образ в демо.",
 "Outfit file": "Файл наряда",
 "A small .sgoutfit.json file to keep, or to open with Import in Save Garage.": "Небольшой файл .sgoutfit.json, чтобы сохранить его или открыть через «Импорт» в Save Garage.",
@@ -8540,5 +8539,6 @@
 "Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.": "Save Garage не получил доступ к 3D-моделям с savegarage.dev, потому что на этом компьютере неверные дата или время. Поставьте часы правильно и попробуйте снова.",
 "savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.": "savegarage.dev не принял доступ этой копии к 3D-моделям (возможно, его срок истёк). Попробуйте снова.",
 "Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.": "Save Garage не получил доступ к 3D-моделям с savegarage.dev, поэтому 3D-просмотр пока выключен. Проверьте подключение к интернету и попробуйте снова.",
-"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "Модели предназначены для официальных выпусков Save Garage: перед первой моделью Save Garage запрашивает у savegarage.dev пропуск, который показывает, что это официальный выпуск. Пропуск действует день или два, одинаков для всех копий Save Garage и не содержит ничего о вас, этом компьютере или вашем сохранении."
+"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "Модели предназначены для официальных выпусков Save Garage: перед первой моделью Save Garage запрашивает у savegarage.dev пропуск, который показывает, что это официальный выпуск. Пропуск действует день или два, одинаков для всех копий Save Garage и не содержит ничего о вас, этом компьютере или вашем сохранении.",
+"Matches a save confirmed working on PS5 and Xbox.": "Совпадает с сохранением, работа которого подтверждена на PS5 и Xbox."
 }

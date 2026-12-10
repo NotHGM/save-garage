@@ -8098,7 +8098,6 @@
 "Code copied. Paste it in a chat.": "코드를 복사했어요. 채팅에 붙여 넣으세요.",
 "Link to the web demo": "웹 데모 링크",
 "Opens this look in the Save Garage demo, in any browser. The look is inside the link, so nothing is uploaded.": "이 룩을 Save Garage 데모에서 열어요. 어떤 브라우저에서든 돼요. 룩이 링크 안에 들어 있어서 아무것도 업로드되지 않아요.",
-"Copy link": "링크 복사",
 "Link copied. Anyone who opens it sees this look in the demo.": "링크를 복사했어요. 링크를 여는 사람은 데모에서 이 룩을 볼 수 있어요.",
 "Outfit file": "의상 파일",
 "A small .sgoutfit.json file to keep, or to open with Import in Save Garage.": "보관하거나 Save Garage의 가져오기로 열 수 있는 작은 .sgoutfit.json 파일이에요.",
@@ -8540,5 +8539,6 @@
 "Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.": "이 컴퓨터의 날짜나 시간이 맞지 않아 Save Garage가 savegarage.dev의 3D 모델에 접근하지 못했어요. 시계를 맞춘 다음 다시 시도하세요.",
 "savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.": "savegarage.dev가 이 사본의 3D 모델 접근을 받아들이지 않았어요(만료됐을 수 있어요). 다시 시도하세요.",
 "Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.": "Save Garage가 savegarage.dev의 3D 모델에 접근하지 못해 지금은 3D 보기가 꺼져 있어요. 인터넷 연결을 확인한 다음 다시 시도하세요.",
-"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "모델은 공식 Save Garage 릴리스용이에요. 첫 모델을 받기 전에 Save Garage는 공식 사본임을 보여 주는 패스를 savegarage.dev에 요청해요. 패스는 하루나 이틀 동안 유효하고, 모든 Save Garage 사본에 똑같으며, 나나 이 컴퓨터, 세이브에 관한 정보는 담지 않아요."
+"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "모델은 공식 Save Garage 릴리스용이에요. 첫 모델을 받기 전에 Save Garage는 공식 사본임을 보여 주는 패스를 savegarage.dev에 요청해요. 패스는 하루나 이틀 동안 유효하고, 모든 Save Garage 사본에 똑같으며, 나나 이 컴퓨터, 세이브에 관한 정보는 담지 않아요.",
+"Matches a save confirmed working on PS5 and Xbox.": "PS5와 Xbox에서 작동이 확인된 세이브와 같습니다."
 }

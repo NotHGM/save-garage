@@ -102,7 +102,7 @@ class Engine(unittest.TestCase):
         self.assertEqual([k['id'] for k in lu['kits']], ['%08x' % SHIRT, '%08x' % COLOUR, '%08x' % STYLE])
         self.assertEqual(r['characters']['jason']['records'], 3)
         self.assertEqual((r['model'], r['modelName']), ('%08x' % JASON_MODEL, 'Jason'))
-        self.assertIn({'id': '%08x' % LUCIA_MODEL, 'name': 'Lucia', 'model': 'player_lucia'}, r['models'])
+        self.assertIn({'id': '%08x' % LUCIA_MODEL, 'name': 'Lucia', 'model': 'player_lucia', 'working': None}, r['models'])
         self.assertEqual(len(r['models']), len(M.MODELS))
 
     def test_add_goes_into_every_look_record_only(self):
