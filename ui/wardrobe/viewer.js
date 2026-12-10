@@ -43,7 +43,7 @@ export function create(ctx = {}) {
   // private parts and the page's viewer module, loaded once
   let M = null;                                  // {V, THREE, S, H, L, C}
   let el = null, dom = {};                       // the stage region and its elements
-  let view = null, hairShared = null, cache = null, queue = null, slicer = null;
+  let view = null, hairShared = null, hairLod = null, cache = null, queue = null, slicer = null;
   let who = '', shape = '', quality = 'web', framed = false, built = 0, stage = null, disposed = false;
   let C = null;                                  // the character's manifest entry
   const slots = new Map();                       // slot key -> {id, key (cache), tier, uniforms, hidden, item, part, src}
@@ -392,7 +392,7 @@ export function create(ctx = {}) {
       o.userData.sgOwn = true;
       for (const m of [].concat(o.material)) if (m.color) m.userData.sgBase = m.color.clone();
     });
-    L.patchTree(THREE, c, U, {base: isBase, shared: hairShared, raycast: H.hairRaycast(THREE)});
+    L.patchTree(THREE, c, U, {base: isBase, shared: hairShared, raycast: H.hairRaycast(THREE), lod: hairLod || (hairLod = H.hairLod(THREE))});
     c.userData.sgU = U;
     cache.pin(entry.key);
     perf.bytesDirty = true;

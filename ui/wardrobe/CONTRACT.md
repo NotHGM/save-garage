@@ -258,7 +258,11 @@ with `hd` and `gameOutfit`) in place of the pieces, until `showLook(null)` or th
 such model. Emits viewer:ready, viewer:progress, viewer:pick, viewer:lost, camera:change. Keeps the page's
 `sg-3d-lost` recovery through `host.lost()` (Simple, redraw, never reload) and calls `host.guard` before loads.
 Keyboard on the stage: arrows turn, +/- zoom, 1 to 7 presets, R resets; drag, wheel, pinch. Strand hair keeps under
-the triangle budget per file (viewer-hair.js `HAIR_TRIS`: fewer child strands first, phones less).
+the triangle budget per file (viewer-hair.js `HAIR_TRIS`: fewer child strands first, phones less). Hair pass
+(wdx-hair-157): strand hair's level of detail is by strand count: far away (a strand under `LOD.px` pixels wide) a
+random share of the strands is drawn, each as much wider, so a style covers what all its strands would; close up every
+strand at its own width; while the view moves a file draws at most `LIVE_SEGS` segments (the still picture draws them
+all). Sub-pixel coverage is cut per strand, so dense hair fills up.
 Studio pass (wdx-studio-157): the character stands in one still frame of the game's own idle clip (viewer-stances.js,
 made by tools/gen_wardrobe_stances.py; Lucia's heels idle while a mid or high heeled shoe is on), with the feet on the
 floor and what isn't skinned (strand hair) carried by the head; the camera bar's "Arms out" switch (`ctx.prefs`
@@ -626,6 +630,10 @@ breaks a caller.
   inset, still picture and contact shadows; private files viewer-stances.js and viewer-still.js; lighting.js's neutral
   mood as the studio (RIGS `studio`, `tone`); ui/viewer3d.js's Viewer `setStance`, `studioEnv`, `drawHook`, and
   `changedAt` (set by `render()`). Words: dev_scratch/i18n/delta_158_wdx_studio.py.
+
+- Contract 1, wdx-hair-157 (the hair pass, additions only): viewer-hair.js's strand order, level of detail (`LOD`,
+  `LIVE_SEGS`, `lodShare`, `hairLod`, set on every copy by viewer-look.js `patchTree({lod})`) and per-strand coverage;
+  research in dev_scratch/research/wardrobe3d/07-hair.md. No new words.
 
 ## 16. Switch-over plan (later; not done in the preview)
 
