@@ -363,7 +363,10 @@ export function create(ctx = {}) {
     const st = id => { try { return ctx.builder?.status?.(id, w) || 'unknown'; } catch { return 'unknown'; } };
     const choose = (g, family) => {
       let c = groups[g].filter(it => (!owned || it.owned === true) && (exp || tierOf(it) < 2) && !(it.slot && taken.has(it.slot)) && st(it.id) !== 'refused');
-      if (!exp) { const calm = c.filter(it => st(it.id) !== 'experimental'); if (calm.length) c = calm; }
+      // pieces the save is known to take first (safe, or added to the wardrobe), then the rest
+      const sure = c.filter(it => ['safe', 'added'].includes(st(it.id)));
+      if (sure.length) c = sure;
+      else if (!exp) { const calm = c.filter(it => st(it.id) !== 'experimental'); if (calm.length) c = calm; }
       for (const tier of [0, 1, 2]) { const x = c.filter(it => tierOf(it) === tier); if (x.length) { c = x; break; } }
       const with3d = c.filter(it => it.m3d);
       if (with3d.length) c = with3d;
