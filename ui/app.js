@@ -6977,7 +6977,7 @@
   // so an older page shows no button. Camos and finishes are layered materials in the game, not models: not shown.
   const GN = {host: null, viewer: null, gun: '', key: '', want: null, run: null, ctl: null, failed: '', loading: false};
   const gn3Has = gun => !!(gun && S.models3d?.manifest?.weapons?.guns?.[gun]);
-  const gn3Button = gun => !gn3Has(gun) ? '' : `<button type="button" class="btn small${S.wd.gun3d ? '' : ' quiet'} gn3d-btn" data-act="gn3d" aria-pressed="${!!S.wd.gun3d}"${S.wd.gun3d ? ' aria-controls="gn3d-box"' : ''}>${ic(S.wd.gun3d ? 'x' : 'eye')}${S.wd.gun3d ? 'Close the 3D view' : 'View in 3D'}</button>`;
+  const gn3Button = gun => !gn3Has(gun) ? '' : `<button type="button" class="btn small${S.wd.gun3d ? '' : ' quiet'} gn3d-btn" data-act="wd-gn3d" aria-pressed="${!!S.wd.gun3d}"${S.wd.gun3d ? ' aria-controls="gn3d-box"' : ''}>${ic(S.wd.gun3d ? 'x' : 'eye')}${S.wd.gun3d ? 'Close the 3D view' : 'View in 3D'}</button>`;
   const gn3Place = (who, gun, name) => !S.wd.gun3d || !gn3Has(gun) ? '' : `<div class="gn3d" id="gn3d-box" data-gn3d-host data-who="${who}" data-gun="${esc(gun)}" data-name="${esc(name || '')}">
       <div class="gn3d-slot"></div>
       <p class="gn3d-msg" role="status" aria-live="polite"></p>
@@ -22599,7 +22599,7 @@
       }
       if (a === 'wd-gearcat') { W.sub = 'weapons'; W.gearCat = b.dataset.cat === 'gear' ? 'gear' : 'weapons'; W.limit = WD_PAGE; W.q = ''; W.partKind = ''; wdRender(true); return; }
       if (a === 'wd-gun') { W.gun = b.dataset.gun; W.limit = WD_PAGE; W.q = b.dataset.keepQ !== undefined ? W.q : ''; W.partKind = ''; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $(`[data-act="wd-gun"][data-gun="${CSS.escape(W.gun)}"]`)?.focus({preventScroll: true}); return; }
-      if (a === 'gn3d') { W.gun3d = !W.gun3d; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $('[data-act="gn3d"]')?.focus({preventScroll: true}); return; }   // Weapon parts: View in 3D
+      if (a === 'wd-gn3d') { W.gun3d = !W.gun3d; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $('[data-act="wd-gn3d"]')?.focus({preventScroll: true}); return; }   // Weapon parts: View in 3D
       if (a === 'wd-partkind') { W.partKind = b.dataset.kind || ''; W.limit = WD_PAGE; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $(`[data-act="wd-partkind"][data-kind="${CSS.escape(W.partKind)}"]`)?.focus({preventScroll: true}); return; }
       if (a === 'wd-view') {
         const v = b.dataset.value === 'list' ? 'list' : 'grid';

@@ -287,7 +287,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("const gn3Has = gun => !!(gun && S.models3d?.manifest?.weapons?.guns?.[gun]);", self.app)
         self.assertIn("const gn3Button = gun => !gn3Has(gun) ? '' :", self.app)
         self.assertIn('${gn3Button(W.gun)}', self.app)
-        self.assertIn("if (a === 'gn3d') {", self.app)
+        self.assertIn("if (a === 'wd-gn3d') {", self.app)
 
     def test_kept_in_step(self):
         self.assertIn('gn3dMount();                                 // Weapon parts\' gun in 3D', self.app)
