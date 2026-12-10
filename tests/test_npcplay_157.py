@@ -17,6 +17,7 @@ import unittest
 import synth  # noqa: F401  (puts engine on sys.path)
 import charlooks as L
 import charlooksdata as C
+import charlooksworn as CW
 from test_charlooks_157 import murmur64
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -110,6 +111,32 @@ class Fit(unittest.TestCase):
         self.assertIsNone(G.fit_of([var(mb1), var(mr1)]))           # two bodies: not offered
 
 
+class SexyyRed(unittest.TestCase):
+    """The one new character with a working save ("Sexy Red as Lucia", 02-mandy-saves.md): its kits and render-cache
+    entries come from that save (tools/gen_charlooksworn.py), its name from the game's label."""
+    def test_confirmed(self):
+        p = L.PRESETS[('lucia', 'tal_sr')]
+        self.assertTrue(p['confirmed'])
+        self.assertEqual(p['src'], 'save')
+        self.assertEqual(p['name'], 'Sexyy Red')
+        self.assertEqual(CW.LOOKS['tal_sr']['name'], p['name'])
+        self.assertEqual(CW.LOOKS['tal_sr']['model'], 'cs_tal_sr')
+
+    def test_drawn_pieces_are_hers(self):
+        """The save's head, eyes, lashes, hair, hands and feet are the ones the generator picks from cs_tal_sr's own ped
+        data (so the model is right), and every worn kit has the save's cache entry, in zone 12-21 or past 22."""
+        w = CW.LOOKS['tal_sr']
+        gen = next(p for p in C.PRESETS if p['model'] == 'cs_tal_sr')
+        mine = {k for g in ('face', 'hair', 'body') for k, _ in gen[g]}
+        for k in ('f65486ab', 'eb17e6f3', '81ba8d7b', 'ac692b37', 'd16402d4', '19c25032'):
+            self.assertIn(k, mine)
+            self.assertIn(k, [x for x, _ in w['worn']])
+        self.assertEqual(sorted(w['cache']), sorted(w['zone'] + w['after']))
+        self.assertEqual({k for k, _ in w['worn']}, set(w['zone'] + w['after']))
+        for k, e in w['cache'].items():
+            self.assertEqual(json.loads(e)['$0x65121749']['$data'], '0x' + k)
+
+
 class NewLooks(unittest.TestCase):
     def test_model_keys(self):
         """The mod menu's model keys of the characters asked for are their model names' MurmurHash3."""
@@ -121,7 +148,7 @@ class NewLooks(unittest.TestCase):
         look, its kits are its own, and it is offered on the page with the rest."""
         r = rows()
         got = [p for p in C.PRESETS if p['model'] in r]
-        self.assertTrue(got)
+        self.assertEqual([p['model'] for p in got], ['cs_tal_sr'])      # only characters with a working save
         for p in got:
             self.assertEqual(p['fit'], {'lucia': 'fr1', 'jason': 'mr1'}[p['who']], p['id'])
             self.assertEqual(p['src'], 'game')
@@ -130,6 +157,7 @@ class NewLooks(unittest.TestCase):
                 self.assertIn(need, roles, (p['id'], need))
             self.assertEqual(roles.count('head'), 1, p['id'])
             self.assertIn((p['who'], p['id']), L.PRESETS)
+            self.assertTrue(L.PRESETS[(p['who'], p['id'])].get('confirmed'), p['id'])
             self.assertNotIn('\u2014', p['name'])
         ids = [(p['who'], p['id']) for p in C.PRESETS]
         self.assertEqual(len(ids), len(set(ids)))

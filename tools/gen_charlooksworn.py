@@ -2,7 +2,8 @@
 """Character looks confirmed by working saves (1.57.0): reads Lucia's look from community "play as" story saves that
 players report working on real consoles, and writes engine/charlooksworn.py. engine/charlooks.py has the research.
 
-    python3 -I tools/gen_charlooksworn.py --save mandy=<decrypted JSAV> --save vicki=<decrypted JSAV> [--check]
+    python3 -I tools/gen_charlooksworn.py --save mandy=<decrypted JSAV> --save vicki=<decrypted JSAV>
+                                          --save tal_sr=<decrypted JSAV> [--check]
 
 Only game data comes out of a save: the kit ids (KitName, StateName) of the other character's look in Lucia's base
 look record 3db5f65a and in the outfit she wears (9d26590d), and the render-cache entries ($0xcabbe057) the game
@@ -42,7 +43,8 @@ K_CACHE = '$0xcabbe057'
 GROUP = {'head': 'face', 'eyes': 'face', 'eyecaps': 'face', 'teeth': 'face', 'brows': 'face', 'lashes': 'face',
          'overlay': 'face', 'complexion': 'face', 'decal': 'face', 'hair': 'hair', 'haircolour': 'hair',
          'hands': 'body', 'feet': 'body', 'build': 'body', 'shape': 'body', 'tattoo': 'body'}
-NAMES = {'mandy': ('Mandy', 'cs_mandy'), 'vicki': ('Vicki', 'cs_vicki')}
+NAMES = {'mandy': ('Mandy', 'cs_mandy'), 'vicki': ('Vicki', 'cs_vicki'),
+         'tal_sr': ('Sexyy Red', 'cs_tal_sr')}        # the "Sexy Red as Lucia" save; the name is the game's label (global 7dd06f16)
 
 
 def _hair(k):
@@ -133,7 +135,7 @@ def main():
     for x in a.save:
         pid, _, path = x.partition('=')
         if pid not in NAMES or not path:
-            raise SystemExit('--save mandy=<path> or vicki=<path>')
+            raise SystemExit('--save <%s>=<path>' % '|'.join(sorted(NAMES)))
         saves[pid] = path
     text = build(saves)
     if a.check:
