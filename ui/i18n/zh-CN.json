@@ -8387,5 +8387,20 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "如果账号没错，在 Xbox 联网时启动 GTA VI 并存档一次，回到主页等待一分钟，然后再次选择“检查 Xbox 账号”。",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage 没有在这个账号的 Xbox 游戏记录中找到 GTA VI。如果你的 Xbox 隐私设置隐藏了游戏记录或成就，它就不会显示在那里。选择“使用此账号”后，Save Garage 仍会在云端查找它的 GTA VI 存档。",
 "Tomás Pendant": "托马斯吊坠",
-"Tomás necklace": "托马斯项链"
+"Tomás necklace": "托马斯项链",
+"Play as another character": "扮演其他角色",
+"Dressing now": "正在换装",
+"Dress Lucia": "为 Lucia 换装",
+"Dress Jason": "为 Jason 换装",
+"Looks for Lucia": "Lucia 的外观",
+"Looks for Jason": "Jason 的外观",
+"The 3D view shows the character’s own look. A character look shows in the game once you save your edits and load the save.": "3D 视图显示的是角色本来的外观。保存编辑并载入存档后，角色外观会在游戏中显示。",
+"Which parts change, and putting the own look back, are in Character looks. The player model swap is in Tools & hair.": "要更改哪些部分、以及换回本来的外观，请在“角色外观”中设置。玩家模型替换在“工具与发型”中。",
+"Open Character looks": "打开角色外观",
+"Character looks need the Save Garage app.": "角色外观需要 Save Garage 应用。",
+"You play as Lucia and Jason. A character look puts another character’s face, hair and body on one of them, from the game’s own data, and you can put their own look back later.": "你扮演的是 Lucia 和 Jason。角色外观会用游戏自己的数据，把另一个角色的脸、头发和身体放到他们其中一人身上，之后也可以换回本来的外观。",
+"Who you dress": "为谁换装",
+"Resize Browse": "调整浏览栏宽度",
+"Change its colour": "更换颜色",
+"Go to Character looks": "前往角色外观"
 }

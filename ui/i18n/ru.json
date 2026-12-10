@@ -8384,5 +8384,20 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "Если это нужный аккаунт, запусти GTA VI на Xbox, пока консоль в сети, сохранись один раз, перейди на главную, подожди минуту, затем снова выбери «Проверить учётную запись Xbox».",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage не нашёл GTA VI в истории игр Xbox этого аккаунта. Если настройки конфиденциальности Xbox скрывают твою историю игр или достижения, там её не видно. Когда ты выберешь «Использовать эту запись», Save Garage всё равно поищет его сохранения GTA VI в облаке.",
 "Tomás Pendant": "Кулон Томаса (Tomás)",
-"Tomás necklace": "Ожерелье Томаса (Tomás)"
+"Tomás necklace": "Ожерелье Томаса (Tomás)",
+"Play as another character": "Играть за другого персонажа",
+"Dressing now": "Сейчас одеваешь",
+"Dress Lucia": "Одеть Lucia",
+"Dress Jason": "Одеть Jason",
+"Looks for Lucia": "Внешность для Lucia",
+"Looks for Jason": "Внешность для Jason",
+"The 3D view shows the character’s own look. A character look shows in the game once you save your edits and load the save.": "В 3D-виде показана собственная внешность персонажа. Внешность персонажа появится в игре, когда ты сохранишь правки и загрузишь сохранение.",
+"Which parts change, and putting the own look back, are in Character looks. The player model swap is in Tools & hair.": "Выбор меняемых частей и возврат собственной внешности находятся в разделе «Внешность персонажей». Замена модели игрока находится в разделе «Инструменты и причёски».",
+"Open Character looks": "Открыть «Внешность персонажей»",
+"Character looks need the Save Garage app.": "Для внешности персонажей нужно приложение Save Garage.",
+"You play as Lucia and Jason. A character look puts another character’s face, hair and body on one of them, from the game’s own data, and you can put their own look back later.": "Ты играешь за Lucia и Jason. Внешность персонажа переносит лицо, волосы и тело другого персонажа на одного из них из данных самой игры, а собственную внешность можно потом вернуть.",
+"Who you dress": "Кого ты одеваешь",
+"Resize Browse": "Изменить ширину обзора",
+"Change its colour": "Сменить цвет",
+"Go to Character looks": "Перейти к разделу «Внешность персонажей»"
 }

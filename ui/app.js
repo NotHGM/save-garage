@@ -5413,7 +5413,35 @@
         return c.slots.map((sl, i) => { const x = oeSlotLabel(c, sl, f, who);
           return {slot: sl.slot, number: i + 1, listed: sl.listed !== false, name: x.name && x.name !== 'Outfit' ? x.name : '', empty: !x.t, pieces: x.t ? x.t.kits.length : 0,
             free: oeFree(f, who, c, sl), edited: x.edited, staged: oeStaged(f, who, sl.slot)?.by || null}; }); },
+      // 1.57.0 (wardrobeux): "Play as another character" in the new Wardrobe. What Character looks (charlooks.py, read
+      // with GET /api/items) offers each character, what is on now and what is picked; null before the save is read
+      charLooks: () => nw3CharLooks(file()),
+      // stage a Character look (preset id) or take the pick back (null), through Character looks' own handler
+      useCharLook: (who, id) => { if (!['lucia', 'jason'].includes(who)) return false;
+        onCharLooks(id ? 'cl-use' : 'cl-unpick', {dataset: {who, id: id || ''}}); return true; },
+      // the classic page for the rest: 'charlooks' (Barber & salon, Character looks), 'modelswap' (Tools & hair,
+      // Character glitches) or 'experimental' (the Experimental options switch); the editor closes as the page moves
+      goTo: (place, who) => nw3GoTo(place, who),
       close: () => { nw3Set(false); wdRender(true); }};
+  }
+  function nw3CharLooks(f) {
+    const R = f && S.items[f]?.charLooks;
+    if (!R?.characters) return null;
+    const pick = clEdit(draftOf(f).charLooks), out = {experimental: wdExp(), who: {}};
+    for (const who of ['lucia', 'jason']) {
+      const c = R.characters[who] || {}, list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
+      const named = list.find(p => p.id === c.now);
+      out.who[who] = {now: named ? 'preset' : c.now || null, nowName: named ? named.name : null, problem: c.problem || null, picked: pick[who] || null,
+        presets: list.map(p => ({id: p.id, name: p.name, about: p.about || '', src: p.src || '', pieces: (p.kits?.face || 0) + (p.kits?.hair || 0) + (p.kits?.body || 0),
+          outfit: p.outfit ? p.outfit.kits.length : 0}))};
+    }
+    return out;
+  }
+  function nw3GoTo(place, who) {
+    if (['lucia', 'jason'].includes(who)) S.wd.who = who;
+    if (place === 'charlooks') findGo({tab: 'wardrobe', wd: 'barber', find: 'Character looks'});
+    else if (place === 'modelswap') findGo({tab: 'wardrobe', wd: 'tools', find: 'Character glitches'});
+    else if (place === 'experimental') findGo({tab: 'wardrobe', find: 'Experimental options'});
   }
   // after every drawing: the editor into its place, or closed when the place isn't drawn
   function nw3Mount() {
@@ -5436,6 +5464,10 @@
     if (!NW3.reveal) return;
     NW3.reveal = false;
     const card = NW3.root?.closest('.wd-stage-card');
+    if (!card) return;
+    // under the page's sticky head (Edit's section bar), so the editor's own bar (Lucia, Jason, Undo) stays in view
+    const nav = document.querySelector('.edit-nav'), head = nav && getComputedStyle(nav).position === 'sticky' ? nav.getBoundingClientRect().height : 0;
+    card.style.scrollMarginBlockStart = `${Math.round(head) + 8}px`;
     card?.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
   function nw3Close() {
@@ -6946,7 +6978,7 @@
       }).join('');
       return `<li class="wd-group${salon ? ' is-salon' : ''}" aria-hidden="true">${esc(groupName)}</li>${items}`;
     }).join('');
-    return wdBulkBar(s, who) + `<div class="wd-layout"><nav aria-label="Categories"><ul class="wd-cats">${cats}</ul></nav>
+    return wdBulkBar(s, who) + clPromo(s, who, 'clothing') + `<div class="wd-layout"><nav aria-label="Categories"><ul class="wd-cats">${cats}</ul></nav>
         <div class="wd-main" id="wd-main">${wdMain(s, gunsHere)}</div></div>
       ${wdLegend()}`;
   }
@@ -6995,7 +7027,7 @@
       : sub === 'outfits' ? `<div class="group wd-stage-card">${ofMain(s, who)}</div>`
       : sub === 'editor' ? `<div class="group wd-stage-card">${nw3Switch()}${nw3On() ? nw3Html() : oeMain(s, who)}</div>`
       : sub === 'tools' ? wdToolsStage(s, who)
-      : sub === 'barber' ? `<div class="wd-barber">${wdBarberStage(s, who)}</div><div class="cl-stage">${wdCharLooksStage(s, who)}</div>`
+      : sub === 'barber' ? `${clPromo(s, who, 'barber')}<div class="wd-barber">${wdBarberStage(s, who)}</div><div class="cl-stage">${wdCharLooksStage(s, who)}</div>`
       : wdClothingStage(s, gunsHere);
     return head + wdExpPanel() + `<h3 class="wd3-step-h wd3-what-h">What do you want to do?</h3>` + wdSubTabs(s, gunsHere, sub)
       + (sub === 'editor' ? '' : wd3Who(s, who))
@@ -8229,6 +8261,26 @@
     return body + intro + warn + how + gate + now + partsHtml + back
       + (list.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${list.map(p => clRow(s, who, p, pick, on, room)).join('')}</ul>` : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
       + `<p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
+  }
+  // 1.57.0 (wardrobeux): "Play as another character", a card at the top of Clothing & style and the Barber that leads to
+  // Character looks (and the player model swap), which sat at the end of the Barber where few found them. Names the
+  // characters on offer (Vicki, Mandy...) as the game does. where: 'clothing' or 'barber'
+  function clPromo(s, who, where) {
+    const R = S.items[s.file]?.charLooks;
+    if (!R?.characters) return '';
+    const list = (R.presets?.[who] || []).filter(p => p.id !== 'own'), pick = clEdit(draftOf(s.file).charLooks)[who];
+    const names = list.slice(0, 6).map(p => `<li class="cl-promo-who${pick?.preset === p.id ? ' is-on' : ''}"><span class="cl-promo-av" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span><span data-no-i18n>${esc(p.name)}</span></li>`).join('')
+      + (list.length > 6 ? `<li class="cl-promo-who is-more"><span>${esc(T(`${nf.format(list.length - 6)} more`))}</span></li>` : '');
+    const line = who === 'jason' ? 'Put another man’s face, hair and body on Jason, from the game’s own data for that character, and put Jason’s own look back.'
+      : 'Put another character’s face, hair and body on Lucia, such as Vicki or Mandy, from the game’s own data for that character, and put Lucia’s own look back.';
+    const go = where === 'barber' ? 'Go to Character looks' : 'Open Character looks';
+    return `<section class="cl-promo" aria-labelledby="cl-promo-h"><div class="cl-promo-head"><span class="cl-promo-ic" aria-hidden="true">${ic('user')}</span>
+        <h3 id="cl-promo-h">Play as another character</h3>${riskTag('experimental')}</div>
+      <p class="cl-promo-t">${esc(line)}</p>
+      ${names ? `<ul class="cl-promo-list" aria-label="${esc(T('Character looks'))}">${names}</ul>` : ''}
+      <p class="note cl-promo-warn">${esc('Experimental, not tested on a PS5.')} ${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</p>
+      <div class="row"><button type="button" class="btn small primary" data-act="cl-go" data-place="charlooks" data-who="${who}">${ic('user')}<span>${esc(go)}</span>${ic('chevron-right', 1)}</button>
+        <button type="button" class="btn small quiet" data-act="cl-go" data-place="modelswap" data-who="${who}">${ic('wrench')}<span>${esc('Player model swap')}</span></button></div></section>`;
   }
   function onCharLooksPart(el) {
     const s = slotOf(S.slot), who = el.dataset.who, p = el.dataset.clPart;
@@ -23056,6 +23108,7 @@
       return;
     }
     if (a === 'nl-more') { onNails(a, b); return; }   // the nail salon: the next page of owned nail polishes
+    if (a === 'cl-go') { nw3GoTo(b.dataset.place, b.dataset.who); return; }   // Play as another character: to Character looks or the model swap
     if (a.startsWith('cl-')) { onCharLooks(a, b); return; }   // Character looks (charlooks.py)
     if (a.startsWith('wd-')) {                  // Wardrobe and gear
       const s = slotOf(S.slot), W = S.wd, d = draftOf(S.slot);

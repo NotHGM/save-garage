@@ -99,6 +99,9 @@ version query (`new URL(import.meta.url).search`).
 | `lastCheck()` | the page's last `/api/outfit-editor/check` result for the open save, or null |
 | `outfitSlots(who)` | the save's outfit slots, after `outfitEditor()`: `[{slot, number, listed, name, empty, pieces, free, edited, staged}]` (number as the Outfit editor counts them; name the game's outfit name or ''; free: a new outfit may go there (app.js oeFree); edited: changed in the edits; staged: 'add', 'replace', 'clear' when Saved outfits stages something there, else null); [] without a save |
 | `lost(quality)` | a 3D view's WebGL context was lost at that quality: the page's rule (ui/quality3d.js: Simple from now on, the note under the views); answers whether to make the view again (false when it was Simple already). The viewer calls this instead of `window.SGQuality3D` |
+| `charLooks()` | what Character looks (engine/charlooks.py, read with `GET /api/items`) offers: `{experimental, who: {lucia, jason: {now: 'own'\|'mixed'\|'preset'\|null, nowName, problem, picked: {preset, parts}\|{restore}\|null, presets: [{id, name, about, src, pieces, outfit}]}}}`, or null before the save is read (wardrobeux-157) |
+| `useCharLook(who, id)` | stages that Character look for the character (`id` a preset id), or takes the pick back (`id` null), through Character looks' own handler (app.js onCharLooks: the Experimental gate, the kept copy of the own look, the toast); answers false for a bad `who` |
+| `goTo(place, who)` | the classic page for the rest, the editor closing as the page moves: 'charlooks' (Barber & salon, Character looks), 'modelswap' (Tools & hair, Character glitches) or 'experimental' (the Experimental options switch) |
 | `close()` | turns the preview off and redraws |
 
 Lane H may add members (documented here first); nobody removes one while a module uses it.
@@ -289,7 +292,9 @@ viewer's studio environment's lamps (`studio: true`, Viewer.studioEnv) and Neutr
 
 ### browse.js (lane D)
 Exports `PREVIEW_DELAY` 120, `MAX_TILES` 60, `LONG_PRESS` 380 (ms of touch before a preview). Instance: `mount(el)`, `refresh()`, `setCategory(cat, sub)`,
-`focusSearch()`, `reveal(id)`. Emits item:try, item:preview, item:preview-end, item:fav. Reads `data.query`,
+`focusSearch()`, `reveal(id)`. Every category is on view with its count (wardrobeux-157): beside the pieces as a list
+when Browse is 440 px wide or more (container `wdx-br`), else as wrapping chips that scroll away above the pieces (the
+grid keeps the panel's height); kinds wrap as chips over the pieces. Emits item:try, item:preview, item:preview-end, item:fav. Reads `data.query`,
 `data.item`, `data.thumb`, `builder.status`, `looks.isFavourite`, and `looks.list('story')` for a search's whole looks
 (above the pieces; "Wear this look" calls `ctx.setWho` for the other character's look, then `looks.wear`). Keyboard: roving tabindex, arrows move, Enter
 wears, Space previews, F favourites. Hover (desktop) or long-press (touch) previews; tiles are buttons named with
@@ -347,11 +352,22 @@ otherwise. Nothing may change the editor through it.
 
 What the shell draws and does:
 - The bar: Back to the page (phone full screen), the Looks rail button (open or icons, kept in `ctx.prefs` 'rail'),
-  Lucia or Jason, Undo and Redo (their title names the step), 3D quality (Simple, Normal, High, and Highest (HD+) when
+  Lucia or Jason, "Play as another character" with the Experimental tag (a line of its own on a phone), Undo and Redo (their title names the step), 3D quality (Simple, Normal, High, and Highest (HD+) when
   the assets have the HD+ tier; not on phones), the Browse drawer button (tablet), full screen (phone), Keyboard
   shortcuts.
 - Panels: Looks and Browse are each in a `section.wdx-panel` with the shell's heading (`h3.wdx-ph`: "Looks",
-  "Browse"); Looks and Browse draw no title of their own. The Wearing region is in `section.wdx-wearbox` (named
+  "Browse"); Looks and Browse draw no title of their own. Browse's heading is for screen readers only beside the stage
+  (desktop, compact). The Looks panel starts with the shell's "Play as another character" card (the two faces, the
+  characters on offer as name tags, the Experimental tag; not on a phone, where the bar has the button).
+- Play as another character (wardrobeux-157): the bar's button and the Looks card open the Characters sheet (a modal
+  `<dialog>` in the footer region): Lucia or Jason to dress (`ctx.setWho`), the Experimental warning (keep a backup),
+  and for each character the Character looks `host.charLooks()` lists (Vicki, Mandy...) with "Use this look" or
+  "Remove pick" (`host.useCharLook`, disabled while Experimental options are off, with a button to that switch), then
+  "Open Character looks" and "Player model swap" (`host.goTo`). The 3D view keeps the character's own look; the sheet
+  says so. A page redraw (a pick redraws it) shows an open dialog as a modal again (`update()`).
+- The splitter between the stage and Browse (desktop, compact): drag it or use the arrow keys, Home and End on it
+  (`role="separator"`); a double click goes back to the default. Kept in `ctx.prefs` 'browseW' (px), Browse never under
+  300 px and the stage never under 360 px. The Wearing region is in `section.wdx-wearbox` (named
   "Wearing" for screen readers) with no shell heading: the builder draws its own head (title, count, Clear all).
 - The footer (sticky at the bottom): "n pieces on." and one pill per status from the last `check:result` (icon and
   words, never colour alone), "Loading n of m" or "HD n of m" from `viewer:progress` (not on phones: lane A's stage
@@ -407,12 +423,13 @@ words for the reason, app.js oeSay/oeErr); no check yet -> 'unknown'.
   Reserved by lane H: `data-wdx-preview`, `data-wdx-host`, `data-wdx-region`, `data-wdx-who`, `data-wdx-undo`,
   `data-wdx-redo`, `data-wdx-shell`, `data-wdx-css`, and every other `data-wdx-*` index.js draws (`data-wdx-panel-of`,
   `-grip`, `-tab`, `-share`, `-write`, `-write-*`, `-quality`, `-keys*`, `-full-on`, `-full-off`, `-rail-toggle`,
-  `-drawer-toggle`, `-snack*`, `-status`, `-counts`, `-load*`, `-note`, `-sum`, `-slot*`, `-dlg-close`). Other lanes
+  `-drawer-toggle`, `-snack*`, `-status`, `-counts`, `-load*`, `-note`, `-sum`, `-slot*`, `-dlg-close`, `-chars*`,
+  `-split`). Other lanes
   name theirs after their module (`data-wdx-browse-*`, `data-wdx-view-*`...). Classes too: the shell's are
   `wdx-shell`, `-bar`, `-panel`, `-ph`, `-stage`, `-wearbox`, `-wearing`, `-foot`, `-sum`, `-status`, `-counts`, `-st*`,
   `-load*`, `-fnote`, `-acts`, `-tabs`, `-tab*`, `-snack*`, `-dlg*`, `-wdiff*`, `-field`, `-fine`, `-warn`, `-keys*`,
   `-sb`, `-who*`, `-tube`, `-hist`, `-q`, `-back`, `-rail-b`, `-drawer-b`, `-full-b`, `-grip`, `-flip`, `-overlay`,
-  `-live`, `-looks`, `-browse`; a module's start with its module's word or a short prefix of its own (`wdx-lk-`,
+  `-live`, `-looks`, `-browse`, `-chars*`, `-ch-*`, `-exp-tag`, `-split`; a module's start with its module's word or a short prefix of its own (`wdx-lk-`,
   `wdx-share-`, `wdx-wear-`...). The shell renamed its `wdx-ib`, `wdx-wear`, `wdx-diff` and `wdx-note` to keep clear
   of the builder's.
 - The shell's state is on `.wdx-shell` for every lane's CSS to read (never to set): `data-wdx-layout` (desktop,
@@ -434,7 +451,8 @@ words for the reason, app.js oeSay/oeErr); no check yet -> 'unknown'.
   draws it struck through or with its words), `i-undo`, `i-redo`, `i-keyboard`, `i-panel`, `i-share`.
 - RTL: Arabic sets `dir="rtl"` on `<html>`. Use logical properties (`inline-start`, `inline-end`, `margin-inline`,
   `inset-inline`) only; the columns mirror by themselves. Turn arrows mirror; the 3D picture and the camera never do.
-- Layout: desktop three columns (Looks 200 to 240 px, Stage flex, Browse 320 to 460 px), Wearing strip and footer
+- Layout: desktop three columns (Looks 236 to 280 px, Stage flex and at least 360 px, Browse 360 to 760 px, 46% of
+  the editor's width by default, or the splitter's width), Wearing strip and footer
   below, about the window's height; under 1280 px the rail is icons (76 px: the Looks module draws an icon list when
   `ui.rail` is 'icons'); under 1024 px Browse is a drawer over the stage's end side; under 700 px (phones, 390 x 844)
   the stage on top, the Wearing row and a tab bar, and full screen (the default; Back to the page leaves it) holds
@@ -560,7 +578,8 @@ breaks a caller.
              "light:change", "photo:open", "photo:close", "quality:change", "look:wear", "check:result", "write:request",
              "write:done", "share:open", "toast", "announce", "error"],
   "host": ["contract", "version", "demo", "file", "who", "api", "T", "esc", "lang", "experimental", "models3d", "loadModels3d",
-           "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "outfitSlots", "lost", "close"],
+           "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "outfitSlots", "lost",
+           "charLooks", "useCharLook", "goTo", "close"],
   "strings": ["Try the new Wardrobe (preview)",
               "An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.",
               "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.",
@@ -639,6 +658,16 @@ breaks a caller.
 - Contract 1, outfitsearch-157 (additions only): browse.js shows the whole looks a search names (story looks and the
   game's ready-made outfits, by name: `lookHits`, `LOOKS_SHOWN`) above the pieces, read with `looks.list('story')` and
   worn with `looks.wear`. No new event. Words: dev_scratch/i18n/delta_157_outfitsearch.py.
+
+- Contract 1, wardrobeux-157 (the owner's layout pass, additions only): host `charLooks()`, `useCharLook(who, id)`,
+  `goTo(place, who)` and the Characters sheet ("Play as another character": the bar's button, the Looks card); the
+  splitter beside Browse (`ctx.prefs` 'browseW'); wider default columns from the editor's width (container units) and a
+  taller main row; Browse's categories always on view (a list beside the pieces, or wrapping chips that scroll away),
+  kinds wrapping, the picked category lit with the accent colour (the hovered picked chip no longer loses its words),
+  tile names on two lines; the Wearing strip lower (a piece with ways of wearing is wider instead of taller); app.js
+  nw3Reveal keeps the bar under the page's sticky section bar; ui/app.js clPromo, the same entry at the top of Clothing &
+  style and the Barber. `SHORTCUTS` gains "[  ]" (Change its colour), the hint line's keys where it isn't drawn. Lanes D
+  and E's files were edited in this pass (browse.js/css, builder.css). Words: dev_scratch/i18n/delta_157_wardrobeux.py.
 
 ## 16. Switch-over plan (later; not done in the preview)
 

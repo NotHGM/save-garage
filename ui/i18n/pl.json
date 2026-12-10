@@ -8384,5 +8384,20 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "Jeśli to właściwe konto, uruchom GTA VI na Xboksie online, zapisz raz, przejdź do ekranu głównego, poczekaj minutę, a potem ponownie wybierz Sprawdź konto Xbox.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage nie znalazł GTA VI w historii gier Xbox tego konta. Jeśli ustawienia prywatności Xbox ukrywają twoją historię gier lub osiągnięcia, tej gry tam nie widać. Gdy wybierzesz Użyj tego konta, Save Garage i tak poszuka jego zapisów GTA VI w chmurze.",
 "Tomás Pendant": "Wisiorek Tomása",
-"Tomás necklace": "Naszyjnik Tomása"
+"Tomás necklace": "Naszyjnik Tomása",
+"Play as another character": "Graj jako inna postać",
+"Dressing now": "Teraz ubierasz",
+"Dress Lucia": "Ubierz Lucię",
+"Dress Jason": "Ubierz Jasona",
+"Looks for Lucia": "Wygląd dla Lucii",
+"Looks for Jason": "Wygląd dla Jasona",
+"The 3D view shows the character’s own look. A character look shows in the game once you save your edits and load the save.": "Widok 3D pokazuje własny wygląd postaci. Wygląd postaci pojawi się w grze, gdy zapiszesz zmiany i wczytasz zapis.",
+"Which parts change, and putting the own look back, are in Character looks. The player model swap is in Tools & hair.": "Wybór zmienianych części i przywrócenie własnego wyglądu są w sekcji Wygląd postaci. Zamiana modelu gracza jest w sekcji Narzędzia i fryzury.",
+"Open Character looks": "Otwórz Wygląd postaci",
+"Character looks need the Save Garage app.": "Wygląd postaci wymaga aplikacji Save Garage.",
+"You play as Lucia and Jason. A character look puts another character’s face, hair and body on one of them, from the game’s own data, and you can put their own look back later.": "Grasz jako Lucia i Jason. Wygląd postaci nakłada twarz, włosy i ciało innej postaci na jedno z nich, z własnych danych gry, a własny wygląd możesz potem przywrócić.",
+"Who you dress": "Kogo ubierasz",
+"Resize Browse": "Zmień szerokość sekcji Przeglądaj",
+"Change its colour": "Zmień kolor",
+"Go to Character looks": "Przejdź do sekcji Wygląd postaci"
 }

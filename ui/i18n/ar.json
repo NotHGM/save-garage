@@ -8384,5 +8384,20 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "إن كان هو الحساب الصحيح، شغّل GTA VI على جهاز Xbox وأنت متصل بالإنترنت واحفظ مرة واحدة، ثم انتقل إلى الشاشة الرئيسية وانتظر دقيقة، ثم اختر «التحقق من حساب Xbox» مرة أخرى.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "لم يجد Save Garage لعبة GTA VI في سجل ألعاب Xbox لهذا الحساب. إذا كانت إعدادات خصوصية Xbox تخفي سجل ألعابك أو إنجازاتك، فلن تظهر فيه. عندما تختار «استخدام هذا الحساب» يبحث Save Garage عن ملفات حفظ GTA VI الخاصة به في السحابة على أي حال.",
 "Tomás Pendant": "قلادة توماس (Tomás)",
-"Tomás necklace": "عقد توماس (Tomás)"
+"Tomás necklace": "عقد توماس (Tomás)",
+"Play as another character": "العب بشخصية أخرى",
+"Dressing now": "قيد الإلباس الآن",
+"Dress Lucia": "ألبس Lucia",
+"Dress Jason": "ألبس Jason",
+"Looks for Lucia": "مظاهر لـ Lucia",
+"Looks for Jason": "مظاهر لـ Jason",
+"The 3D view shows the character’s own look. A character look shows in the game once you save your edits and load the save.": "يعرض العرض ثلاثي الأبعاد مظهر الشخصية الأصلي. يظهر مظهر الشخصية في اللعبة بعد حفظ تعديلاتك وتحميل ملف الحفظ.",
+"Which parts change, and putting the own look back, are in Character looks. The player model swap is in Tools & hair.": "اختيار الأجزاء التي تتغير وإعادة المظهر الأصلي موجودان في مظاهر الشخصيات. وتبديل نموذج اللاعب موجود في الأدوات والشعر.",
+"Open Character looks": "افتح مظاهر الشخصيات",
+"Character looks need the Save Garage app.": "مظاهر الشخصيات تحتاج إلى تطبيق Save Garage.",
+"You play as Lucia and Jason. A character look puts another character’s face, hair and body on one of them, from the game’s own data, and you can put their own look back later.": "أنت تلعب بـ Lucia وJason. مظهر الشخصية يضع وجه شخصية أخرى وشعرها وجسمها على أحدهما، من بيانات اللعبة نفسها، ويمكنك إعادة مظهره الأصلي لاحقًا.",
+"Who you dress": "من تُلبس",
+"Resize Browse": "تغيير عرض التصفّح",
+"Change its colour": "غيّر لونها",
+"Go to Character looks": "اذهب إلى مظاهر الشخصيات"
 }

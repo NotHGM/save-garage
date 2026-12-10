@@ -45,7 +45,8 @@ export const SORT_LABELS = Object.freeze([['relevance', 'Best match'], ['name', 
 // a worn piece's builder status -> [icon, words]; 'safe' and 'unknown' show nothing
 const STATUS_MARK = {added: ['plus', 'Will be added'], experimental: ['sign-caution', 'Experimental'], refused: ['lock', 'Can’t be written']};
 const HEX8 = /^[0-9a-f]{8}$/;
-const GRID = {min: 120, minNarrow: 92, gap: 10, text: 48, textTouch: 72};   // tile width (3 columns on a phone); the name and swatches under it (a 44 px colour button on touch)
+// tile width (3 columns on a phone); under it the name on up to two lines and the swatches (a 44 px colour button on touch)
+const GRID = {min: 112, minNarrow: 92, gap: 12, text: 66, textTouch: 90};
 const LIST = {row: 64, gap: 4};
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const icon = (name, cls = '') => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -385,14 +386,6 @@ export function create(ctx = {}) {
   function chip({attr, val, label, count, on, ic = '', dim = false, title = '', off = false}) {
     return `<button type="button" class="wdx-br-chip${on ? ' wdx-is-on' : ''}${dim ? ' wdx-is-dim' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}"${off ? ' disabled' : ''}${title ? ` title="${esc(title)}"` : ''}>${ic}<span>${esc(label)}</span>${count == null ? '' : `<span class="wdx-br-n">${n(count)}</span>`}</button>`;
   }
-  let shownCat = null;
-  function showOn(row) {
-    const on = row?.querySelector('.wdx-is-on');
-    if (!on || !row.getBoundingClientRect) return;
-    const rr = row.getBoundingClientRect(), cr = on.getBoundingClientRect(), pad = 24;
-    if (cr.left < rr.left) row.scrollLeft -= rr.left - cr.left + pad;
-    else if (cr.right > rr.right) row.scrollLeft += cr.right - rr.right + pad;
-  }
   function catsHtml() {
     const b = B(), w = who();
     void w;
@@ -450,12 +443,15 @@ export function create(ctx = {}) {
     if (q && document.activeElement !== q && q.value !== b.q) q.value = b.q || '';
     box.querySelector('[data-wdx-qclear]').hidden = !b.q;
     const catsEl = box.querySelector('[data-wdx-cats]');
+    // a category or kind button that has focus keeps it through the redraw (the buttons are drawn again)
+    const fc = typeof document !== 'undefined' ? document.activeElement?.closest?.('[data-wdx-cat], [data-wdx-sub]') : null;
+    const keep = fc && box.contains(fc) ? (fc.dataset.wdxCat != null ? `[data-wdx-cat="${fc.dataset.wdxCat}"]` : `[data-wdx-sub="${fc.dataset.wdxSub}"]`) : '';
+    // every category on view at once (they wrap; 1.57.0, wardrobeux: a row that scrolled sideways hid most of them)
     catsEl.innerHTML = catsHtml();
-    // the category picked in view in its row (another one picked, from code or the keyboard), never moving the page
-    if (shownCat !== b.cat) { shownCat = b.cat; showOn(catsEl); }
     const subs = box.querySelector('[data-wdx-subs]'), sh = subsHtml();
     subs.innerHTML = sh;
     subs.hidden = !sh;
+    if (keep && /^\[data-wdx-(cat|sub)="[a-z0-9_-]+"\]$/i.test(keep)) (box.querySelector(keep) || box.querySelector(`[data-wdx-cat="${b.cat}"]`))?.focus({preventScroll: true});
     const k = activeCount(), fb = box.querySelector('[data-wdx-filters-b]');
     fb.setAttribute('aria-expanded', String(filtersOpen));
     fb.classList.toggle('wdx-is-active', k > 0);
@@ -748,7 +744,7 @@ export function create(ctx = {}) {
   function onClick(e) {
     const t = e.target;
     const cat = t.closest('[data-wdx-cat]');
-    if (cat) { setCategory(cat.dataset.wdxCat, 'all'); return; }
+    if (cat) { setCategory(cat.dataset.wdxCat, 'all'); if (e.detail > 0) toPieces(); return; }
     const sub = t.closest('[data-wdx-sub]');
     if (sub) { focusIdx = 0; scroller.scrollTop = 0; setB({sub: sub.dataset.wdxSub}); return; }
     if (t.closest('[data-wdx-filters-b]')) { filtersOpen = !filtersOpen; drawHead(); return; }
@@ -876,6 +872,15 @@ export function create(ctx = {}) {
     if (e.target.matches('[data-wdx-sort]')) { focusIdx = 0; scroller.scrollTop = 0; setB({sort: e.target.value}); }
   }
 
+  // narrow Browse (a phone, the tablet's drawer): a category tapped scrolls the categories away, so its kinds and pieces
+  // fill the panel (browse.css: the panel's body scrolls there; beside the list on a wide panel nothing moves)
+  function toPieces() {
+    const body = box?.querySelector('.wdx-br-body'), main = box?.querySelector('.wdx-br-main');
+    if (!body || !main || typeof getComputedStyle !== 'function' || getComputedStyle(body).overflowY !== 'auto') return;
+    const top = body.scrollTop + main.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    body.scrollTo?.({top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }
+
   // ---- mount --------------------------------------------------------------------------------------------------------
   function mount(region) {
     el = region;
@@ -885,14 +890,18 @@ export function create(ctx = {}) {
     if (view && (view === 'grid' || view === 'list') && view !== B().view) {
       if (store) store.set({browse: {...B(), view}}, {silent: true}); else localB.view = view;
     }
+    // 1.57.0 (wardrobeux): the search on top; under it the categories, a list beside the pieces when Browse is wide
+    // enough (browse.css, container wdx-br) and wrapping chips above them when it isn't; every category always on view
     el.insertAdjacentHTML('beforeend', `<div class="wdx-br" data-wdx-browse>
+      <div class="wdx-br-search">${icon('search', 'wdx-br-sicon')}
+        <input type="search" class="wdx-br-q" data-wdx-q placeholder="Search every piece" aria-label="Search the wardrobe" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" class="wdx-br-qx" data-wdx-qclear aria-label="Clear the search" hidden>${icon('x')}</button>
+      </div>
+      <div class="wdx-br-body">
+      <div class="wdx-br-cats" data-wdx-cats role="group" aria-label="Categories"></div>
+      <div class="wdx-br-main">
       <div class="wdx-br-head">
-        <div class="wdx-br-search">${icon('search', 'wdx-br-sicon')}
-          <input type="search" class="wdx-br-q" data-wdx-q placeholder="Search every piece" aria-label="Search the wardrobe" autocomplete="off" spellcheck="false" enterkeyhint="search">
-          <button type="button" class="wdx-br-qx" data-wdx-qclear aria-label="Clear the search" hidden>${icon('x')}</button>
-        </div>
-        <div class="wdx-br-cats wdx-br-scrollx" data-wdx-cats role="group" aria-label="Categories"></div>
-        <div class="wdx-br-subs wdx-br-scrollx" data-wdx-subs role="group" aria-label="Kinds" hidden></div>
+        <div class="wdx-br-subs" data-wdx-subs role="group" aria-label="Kinds" hidden></div>
         <div class="wdx-br-tools">
           <button type="button" class="wdx-br-chip wdx-br-fbtn" data-wdx-filters-b aria-expanded="false" aria-controls="wdx-br-filters">${icon('sliders')}<span>Filters</span><span class="wdx-br-n" data-wdx-fcount></span></button>
           <p class="wdx-br-count" data-wdx-count aria-live="polite"></p>
@@ -911,6 +920,7 @@ export function create(ctx = {}) {
         <div class="wdx-br-loading" data-wdx-loading hidden aria-hidden="true">${'<span class="wdx-br-ghost"></span>'.repeat(12)}</div>
       </div>
       <p class="wdx-br-hint">Hover or hold a piece to preview it. Enter or a tap puts it on, F keeps it as a favourite, [ and ] change its colour.</p>
+      </div></div>
     </div>`);
     box = el.querySelector('[data-wdx-browse]');
     scroller = box.querySelector('[data-wdx-scroll]');

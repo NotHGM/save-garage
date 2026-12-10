@@ -6,12 +6,48 @@
 .wdx .wdx-br {
   --wdx-studio: radial-gradient(120% 95% at 50% 32%, #9a94b4 0%, #6f6890 46%, #3e3860 100%);
   --wdx-ring: var(--sg-accent-solid);
-  display: flex; flex-direction: column; gap: var(--sg-space-2);
+  display: flex; flex-direction: column; gap: var(--sg-space-3);
   block-size: 100%; min-block-size: 0; box-sizing: border-box;
   padding: var(--sg-space-3); border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-lg);
   background: var(--sg-surface-1); box-shadow: var(--sg-elev-1);
 }
-.wdx .wdx-br-head { position: relative; z-index: 4; display: flex; flex-direction: column; gap: var(--sg-space-2); min-inline-size: 0; }
+/* in the shell's Browse panel (which has the border, the background and the heading): no second box inside the first */
+.wdx .wdx-browse > .wdx-br { padding: 0 var(--sg-space-4) var(--sg-space-4); border: 0; border-radius: 0; background: none; box-shadow: none; }
+.wdx .wdx-br-head { position: relative; z-index: 4; display: flex; flex-direction: column; gap: var(--sg-space-3); min-inline-size: 0; }
+/* 1.57.0 (wardrobeux): the categories and the pieces. Narrow (a phone, the tablet's drawer): the categories wrap as chips
+   above the pieces. Wide enough (440 px and more): a list of every category with its count beside the pieces, the one
+   picked lit, the kinds as wrapping chips over the pieces */
+.wdx .wdx-br { container: wdx-br / inline-size; }
+.wdx .wdx-br-body { display: flex; flex-direction: column; gap: var(--sg-space-3); flex: 1 1 auto; min-block-size: 0; min-inline-size: 0; }
+.wdx .wdx-br-main { display: flex; flex-direction: column; gap: var(--sg-space-3); flex: 1 1 auto; min-block-size: 0; min-inline-size: 0; }
+/* narrow: the categories, the kinds and the tools scroll away above the pieces, which then fill the panel (the grid
+   is as tall as the panel's body, browse.js's virtual rows unchanged); a swipe down at the grid's top brings them back */
+@container wdx-br (max-width: 439.98px) {
+  .wdx .wdx-br-body { display: block; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; container: wdx-brb / size; }
+  .wdx .wdx-br-cats { margin-block-end: var(--sg-space-3); }
+  .wdx .wdx-br-scroll { flex: none; block-size: 100cqb; min-block-size: 0; overscroll-behavior: auto; }
+}
+@container wdx-br (min-width: 440px) {
+  .wdx .wdx-br-body { display: grid; grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--sg-space-3); }
+  .wdx .wdx-br-cats {
+    flex-direction: column; flex-wrap: nowrap; gap: 2px; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    padding-inline-end: var(--sg-space-3); border-inline-end: 1px solid var(--sg-line-1);
+  }
+  .wdx .wdx-br-cats .wdx-br-chip {
+    inline-size: 100%; min-block-size: 32px; padding-block: .3rem; padding-inline: .55rem .5rem; border-color: transparent; border-radius: var(--sg-radius-sm);
+    background: transparent; white-space: normal; text-align: start; line-height: 1.2;
+  }
+  .wdx .wdx-br-cats .wdx-br-chip::after { content: none; }
+  .wdx .wdx-br-cats .wdx-br-chip > span:not(.wdx-br-n) { flex: 1 1 auto; min-inline-size: 0; }
+  .wdx .wdx-br-cats .wdx-br-chip:hover:not(:disabled) { background: var(--sg-surface-2); border-color: transparent; }
+  .wdx .wdx-br-cats .wdx-br-chip.wdx-is-on, .wdx .wdx-br-cats .wdx-br-chip.wdx-is-on:hover:not(:disabled) {
+    border-color: transparent; border-inline-start: 3px solid var(--sg-accent-solid); padding-inline-start: calc(.55rem - 2px); box-shadow: none;
+    background: color-mix(in oklab, var(--sg-accent-solid) 20%, var(--sg-surface-2));
+  }
+  .wdx .wdx-br-subs { padding-block-start: 0; border-block-start: 0; }
+  .wdx .wdx-br-hint { display: none; }   /* the pieces get the height; the keyboard shortcuts sheet (?) has these keys */
+}
+
 
 /* search */
 .wdx .wdx-br-search { position: relative; display: flex; align-items: center; }
@@ -35,32 +71,32 @@
 .wdx .wdx-br-qx:hover { background: var(--sg-surface-2); color: var(--sg-text-1); }
 .wdx .wdx-br-qx .icon { inline-size: 1rem; block-size: 1rem; }
 
-/* chips: categories, kinds, filters */
-.wdx .wdx-br-scrollx {
-  display: flex; gap: .4rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  padding-block: 4px; margin-block: -4px; padding-inline: 2px;
-  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-}
-[dir="rtl"] .wdx .wdx-br-scrollx { mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); }
-.wdx .wdx-br-scrollx::-webkit-scrollbar { display: none; }
+/* chips: categories, kinds, filters. 1.57.0 (wardrobeux): categories and kinds wrap, so every one is on view with its
+   count (a row that scrolled sideways hid most of them); the one picked is lit in the accent colour, with a tick */
+.wdx .wdx-br-cats, .wdx .wdx-br-subs { display: flex; flex-wrap: wrap; gap: .45rem; min-inline-size: 0; }
+.wdx .wdx-br-subs { gap: .3rem; padding-block-start: var(--sg-space-3); border-block-start: 1px solid var(--sg-line-1); }
+.wdx .wdx-br-subs[hidden] { display: none; }
 .wdx .wdx-br-chip {
   position: relative; flex: none; display: inline-flex; align-items: center; gap: .4rem;
-  min-block-size: var(--sg-control-h-sm); padding-block: 0; padding-inline: .8rem;
+  min-block-size: var(--sg-control-h-sm); padding-block: 0; padding-inline: .75rem .85rem;
   border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-pill);
   background: var(--sg-surface-2); color: var(--sg-text-2); font: inherit; font-size: var(--sg-text-small); white-space: nowrap; cursor: pointer;
   transition: background var(--sg-dur-fast) var(--sg-ease-out), color var(--sg-dur-fast) var(--sg-ease-out), border-color var(--sg-dur-fast) var(--sg-ease-out);
 }
 .wdx .wdx-br-chip::after { content: ""; position: absolute; inset: -4px -2px; }
 .wdx .wdx-br-chip .icon { inline-size: 1rem; block-size: 1rem; flex: none; }
-.wdx .wdx-br-chip:hover:not(:disabled) { color: var(--sg-text-1); border-color: var(--sg-line-control); }
-.wdx .wdx-br-chip.wdx-is-on { background: var(--sg-text-1); border-color: transparent; color: var(--sg-night-900); }
+.wdx .wdx-br-chip:hover:not(:disabled) { color: var(--sg-text-1); border-color: var(--sg-line-control); background: var(--sg-surface-3); }
+.wdx .wdx-br-chip.wdx-is-on, .wdx .wdx-br-chip.wdx-is-on:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--sg-accent-solid) 24%, var(--sg-surface-2)); border-color: var(--sg-accent-solid); color: var(--sg-text-1);
+  font-weight: 600; box-shadow: inset 0 0 0 1px var(--sg-accent-solid);
+}
+.wdx .wdx-br-cats .wdx-br-chip.wdx-is-on .icon { color: var(--sg-text-1); }
 .wdx .wdx-br-chip.wdx-is-dim:not(.wdx-is-on) { opacity: .55; }
 .wdx .wdx-br-chip:disabled { cursor: not-allowed; opacity: .45; }
-.wdx .wdx-br-n { font-variant-numeric: tabular-nums; font-size: var(--sg-text-label); color: var(--sg-text-3); }
-.wdx .wdx-br-chip.wdx-is-on .wdx-br-n { color: rgb(16 15 39 / .62); }
-.wdx .wdx-br-subs .wdx-br-chip { min-block-size: 2rem; background: transparent; }
-.wdx .wdx-br-subs .wdx-br-chip.wdx-is-on { background: var(--sg-surface-3); color: var(--sg-text-1); border-color: var(--sg-line-control); }
-.wdx .wdx-br-subs .wdx-br-chip.wdx-is-on .wdx-br-n { color: var(--sg-text-2); }
+.wdx .wdx-br-n { font-variant-numeric: tabular-nums; font-size: var(--sg-text-label); font-weight: 400; color: var(--sg-text-3); }
+.wdx .wdx-br-chip.wdx-is-on .wdx-br-n { color: var(--sg-text-2); }
+.wdx .wdx-br-subs .wdx-br-chip { min-block-size: 1.85rem; padding-inline: .6rem .65rem; gap: .3rem; background: transparent; font-size: .8125rem; }
+.wdx .wdx-br-subs .wdx-br-chip.wdx-is-on { background: var(--sg-surface-3); border-color: var(--sg-text-2); box-shadow: none; }
 
 /* tools: filters, count, sort, grid or list */
 /* the tools wrap (longer words in other languages never push the panel wider); the count has a line of its own */
@@ -146,7 +182,7 @@
 .wdx .wdx-br-space { position: relative; contain: layout style; }
 .wdx .wdx-br-row {
   position: absolute; inset-block-start: 0; inset-inline: 0;
-  display: grid; grid-template-columns: repeat(var(--wdx-cols, 3), minmax(0, 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(var(--wdx-cols, 3), minmax(0, 1fr)); gap: 12px;
   contain: layout style;
 }
 
@@ -176,7 +212,7 @@
 .wdx .wdx-tile-b:hover .wdx-tile-pic img { transform: scale(1.05); }
 .wdx .wdx-tile-b:hover .wdx-tile-pic { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
 
-.wdx .wdx-tile.wdx-is-worn .wdx-tile-pic { box-shadow: inset 0 0 0 2px var(--wdx-ring), 0 6px 18px -8px rgb(255 111 108 / .7); }
+.wdx .wdx-tile.wdx-is-worn .wdx-tile-pic { box-shadow: inset 0 0 0 3px var(--wdx-ring), 0 6px 18px -8px rgb(255 111 108 / .7); }
 
 .wdx .wdx-tile.wdx-is-preview .wdx-tile-pic { box-shadow: inset 0 0 0 2px var(--sg-lagoon), 0 0 22px -4px rgb(70 222 214 / .55); }
 .wdx .wdx-tile.wdx-is-found .wdx-tile-pic { animation: wdx-br-found 1.2s var(--sg-ease-out); }
@@ -184,9 +220,10 @@
 .wdx .wdx-tile.wdx-is-no3d .wdx-tile-pic img { opacity: .82; filter: saturate(.7); }
 .wdx .wdx-tile.wdx-is-gone { visibility: hidden; }
 .wdx .wdx-tile-txt { display: flex; flex-direction: column; min-inline-size: 0; padding-inline: 2px; }
+/* the name on up to two lines (browse.js GRID.text keeps the room for them); the whole name is in the tile's title */
 .wdx .wdx-tile-name {
-  display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  block-size: 17px; font-size: var(--sg-text-label); font-weight: 600; line-height: 17px; color: var(--sg-text-1);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  block-size: 34px; font-size: var(--sg-text-label); font-weight: 600; line-height: 17px; color: var(--sg-text-1);
 }
 .wdx .wdx-tile-col, .wdx .wdx-tile-sub { display: none; }
 
@@ -198,9 +235,9 @@
 .wdx .wdx-mark-worn .icon { stroke-width: 3; }
 .wdx .wdx-mark-added { background: var(--sg-sign-green, #22b573); color: #04140c; }
 .wdx .wdx-mark-refused { background: var(--sg-sign-red, #f3413c); color: #fff; }
-/* the name line is 17 px and 5 px below the picture, so the pills sit 6 px above the picture's bottom edge */
+/* the name is two 17 px lines 5 px below the picture, so the pills sit 6 px above the picture's bottom edge */
 .wdx .wdx-tile-pills {
-  position: absolute; z-index: 2; inset-inline: 6px; inset-block-end: 28px;
+  position: absolute; z-index: 2; inset-inline: 6px; inset-block-end: 45px;
   display: flex; align-items: center; gap: 3px; pointer-events: none;
 }
 .wdx .wdx-pill {
@@ -267,7 +304,7 @@
 .wdx [data-wdx-layout="list"] .wdx-tile-pic { inline-size: 52px; flex: none; border-radius: var(--sg-radius-sm); }
 .wdx [data-wdx-layout="list"] .wdx-tile-pic::after { display: none; }
 .wdx [data-wdx-layout="list"] .wdx-tile-txt { flex: 1; gap: 1px; }
-.wdx [data-wdx-layout="list"] .wdx-tile-name { block-size: auto; line-height: 1.3; font-size: var(--sg-text-small); }
+.wdx [data-wdx-layout="list"] .wdx-tile-name { block-size: auto; -webkit-line-clamp: 1; line-clamp: 1; line-height: 1.3; font-size: var(--sg-text-small); }
 .wdx [data-wdx-layout="list"] .wdx-tile-col, .wdx [data-wdx-layout="list"] .wdx-tile-sub { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--sg-text-label); color: var(--sg-text-3); }
 .wdx [data-wdx-layout="list"] .wdx-tile-col + .wdx-tile-sub { display: none; }
 .wdx [data-wdx-layout="list"] .wdx-tile-corner { inset-block-start: 50%; inset-inline-start: 4px; transform: translateY(-50%) translateX(-6px); }
@@ -299,7 +336,8 @@
 @media (max-width: 1023px) {
   /* under the sticky stage (about 55% of the height): the panel fills what is left; lane H's bottom sheet sizes it later */
   .wdx .wdx-br { block-size: max(22rem, calc(100vh - 55vh - 1rem)); block-size: max(22rem, calc(100dvh - 55vh - 1rem)); padding: var(--sg-space-2); }
-  .wdx .wdx-br-head { gap: .4rem; }
+  .wdx .wdx-browse > .wdx-br { padding: var(--sg-space-2) var(--sg-space-3) var(--sg-space-3); }
+  .wdx .wdx-br-head { gap: var(--sg-space-2); }
 }
 @media (prefers-reduced-motion: reduce) {
   .wdx .wdx-br *, .wdx .wdx-br *::before, .wdx .wdx-br *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }

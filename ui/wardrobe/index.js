@@ -44,7 +44,8 @@ export const SHORTCUTS = Object.freeze([
   ['Ctrl+Z', 'Undo', ''], ['Ctrl+Shift+Z, Ctrl+Y', 'Redo', ''], ['/', 'Search the clothes', ''],
   ['?', 'Show the keyboard shortcuts', ''], ['Esc', 'Close a panel, a drawer or Photo mode', ''],
   ['←  →', 'Turn the character', 'stage'], ['+  -', 'Zoom in or out', 'stage'], ['1-7', 'Camera presets', 'stage'], ['R', 'Reset the camera', 'stage'],
-  ['←  →  ↑  ↓', 'Move between tiles', 'browse'], ['Enter', 'Put it on', 'browse'], ['Space', 'Preview it on the model', 'browse'], ['F', 'Add to or remove from favourites', 'browse']]);
+  ['←  →  ↑  ↓', 'Move between tiles', 'browse'], ['Enter', 'Put it on', 'browse'], ['Space', 'Preview it on the model', 'browse'], ['F', 'Add to or remove from favourites', 'browse'],
+  ['[  ]', 'Change its colour', 'browse']]);
 // the 3D quality choices: [value, English label]; 'hdp' is High with the HD+ tier (04-hdplus-contract.md), offered only
 // when the assets have it (host.models3d().manifest.hdplus)
 export const QUALITY_CHOICES = Object.freeze([['simple', 'Simple'], ['web', 'Normal'], ['hd', 'High'], ['hdp', 'Highest (HD+)']]);
@@ -75,14 +76,21 @@ export function statusCounts(outfit, check) {
 
 function shellHtml(who) {
   const b = w => `<button type="button" class="wdx-who-b" data-wdx-who="${w}" aria-pressed="${who === w}"><span class="wdx-tube" aria-hidden="true"></span><span data-no-i18n>${WHO_NAME[w]}</span></button>`;
-  const panel = (name, label, iconId) => `<section class="wdx-panel wdx-p-${name}" data-wdx-panel-of="${name}" aria-labelledby="wdx-h-${name}">
-      <h3 class="wdx-ph" id="wdx-h-${name}">${icon(iconId)}<span>${label}</span></h3>
+  const panel = (name, label, iconId, top = '') => `<section class="wdx-panel wdx-p-${name}" data-wdx-panel-of="${name}" aria-labelledby="wdx-h-${name}">
+      <h3 class="wdx-ph" id="wdx-h-${name}">${icon(iconId)}<span>${label}</span></h3>${top}
       <div class="wdx-${name}" data-wdx-region="${name}"></div></section>`;
+  // "Play as another character" at the top of Looks (1.57.0, wardrobeux): the two faces, the characters on offer as
+  // name tags (charsCard), the Experimental tag; it opens the Characters sheet as the bar's button does
+  const card = `<button type="button" class="wdx-chars-card" data-wdx-chars aria-haspopup="dialog">
+      <span class="wdx-chars-faces" aria-hidden="true"><img src="art/lucia-avatar-256.webp" alt="" width="36" height="36" decoding="async"><img src="art/jason-avatar-256.webp" alt="" width="36" height="36" decoding="async"></span>
+      <span class="wdx-chars-txt"><span class="wdx-chars-t">Play as another character</span><span class="wdx-chars-names" data-wdx-chars-names data-no-i18n></span></span>
+      <span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span></button>`;
   return `<div class="wdx-shell" data-wdx-shell data-wdx-layout="desktop" data-wdx-who-now="${who}" data-wdx-sheet="half" data-wdx-panel="browse" data-wdx-rail="open" data-wdx-drawer="false" data-wdx-full="false" data-wdx-photo="false">
     <header class="wdx-bar" data-wdx-region="bar">
       <button type="button" class="wdx-sb wdx-back" data-wdx-full-off aria-label="Back to the page">${icon('chevron-right')}</button>
       <button type="button" class="wdx-sb wdx-rail-b" data-wdx-rail-toggle aria-expanded="true" aria-controls="wdx-p-looks" aria-label="Looks">${icon('panel', true)}</button>
       <div class="wdx-who" role="group" aria-label="Lucia or Jason">${b('lucia')}${b('jason')}</div>
+      <button type="button" class="wdx-chars-b" data-wdx-chars aria-haspopup="dialog">${icon('user')}<span class="wdx-chars-bt">Play as another character</span><span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span></button>
       <div class="wdx-bar-end">
         <div class="wdx-hist">
           <button type="button" class="wdx-sb" data-wdx-undo aria-label="Undo" aria-keyshortcuts="Control+Z" disabled>${icon('undo', true)}</button>
@@ -94,8 +102,9 @@ function shellHtml(who) {
         <button type="button" class="wdx-sb wdx-keys-b" data-wdx-keys aria-label="Keyboard shortcuts" aria-keyshortcuts="Shift+?">${icon('keyboard')}</button>
       </div>
     </header>
-    ${panel('looks', 'Looks', 'sparkles').replace('<section ', '<section id="wdx-p-looks" ')}
+    ${panel('looks', 'Looks', 'sparkles', card).replace('<section ', '<section id="wdx-p-looks" ')}
     <section class="wdx-stage" data-wdx-region="stage" aria-label="3D view"></section>
+    <div class="wdx-split" data-wdx-split role="separator" tabindex="0" aria-orientation="vertical" aria-controls="wdx-p-browse" aria-label="Resize Browse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true"></span></div>
     <button type="button" class="wdx-grip" data-wdx-grip aria-label="Resize the panel" aria-expanded="true"><span aria-hidden="true"></span></button>
     ${panel('browse', 'Browse', 'grid').replace('<section ', '<section id="wdx-p-browse" ')}
     <section class="wdx-wearbox" id="wdx-p-wearing" data-wdx-panel-of="wearing" aria-label="Wearing"><div class="wdx-wearing" data-wdx-region="wearing"></div></section>
@@ -117,6 +126,7 @@ function shellHtml(who) {
       <div class="wdx-snack" data-wdx-snack role="status" hidden></div>
       <dialog class="wdx-dlg" data-wdx-write-dlg aria-labelledby="wdx-write-h"></dialog>
       <dialog class="wdx-dlg wdx-keys" data-wdx-keys-dlg aria-labelledby="wdx-keys-h"></dialog>
+      <dialog class="wdx-dlg wdx-chars-dlg" data-wdx-chars-dlg aria-labelledby="wdx-chars-h"></dialog>
     </footer>
     <div class="wdx-overlay" data-wdx-region="overlay"></div>
     <p class="wdx-live vh" data-wdx-region="live" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -412,6 +422,123 @@ function openKeys(ctx) {
   dlg.querySelector('h2')?.focus();
 }
 
+// ---- Play as another character (1.57.0, wardrobeux; CONTRACT.md 3: host.charLooks, useCharLook, goTo). Who is dressed
+// (Lucia or Jason), and the Character looks the save offers each of them (Vicki, Mandy and the others, engine
+// charlooks.py), staged through Character looks' own handler in the page, with its Experimental gate and its warning.
+// Which parts change, putting the own look back and the player model swap stay on their pages (goTo).
+const CHAR_NOW = {lucia: {own: 'Lucia’s look now: her own.', mixed: 'Lucia’s look now: a mix of looks.'},
+  jason: {own: 'Jason’s look now: his own.', mixed: 'Jason’s look now: a mix of looks.'}};
+function charsInfo(ctx) { try { return ctx.host.charLooks?.() || null; } catch { return null; } }
+// the Looks card's name tags: the characters on offer, the dressed character's first (game names, never translated)
+function charsCard(ctx) {
+  const el = q(ctx, '[data-wdx-chars-names]');
+  if (!el) return;
+  const R = charsInfo(ctx), who = ctx.store?.get().who === 'jason' ? 'jason' : 'lucia', other = who === 'jason' ? 'lucia' : 'jason';
+  const names = R ? [...(R.who?.[who]?.presets || []), ...(R.who?.[other]?.presets || [])].map(p => String(p.name || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i) : [];
+  const text = names.length ? names.slice(0, 3).join(' · ') + (names.length > 3 ? ` +${names.length - 3}` : '') : '';
+  if (el.textContent !== text) el.textContent = text;
+  el.hidden = !text;
+}
+function drawChars(ctx) {
+  const me = current, dlg = q(ctx, '[data-wdx-chars-dlg]');
+  if (!me || !dlg) return;
+  const {host} = ctx, E = ctx.esc, now = ctx.store.get().who, R = charsInfo(ctx), exp = !!R?.experimental;
+  const face = w => `<img src="art/${w}-avatar-256.webp" alt="" width="56" height="56" decoding="async">`;
+  const whoTile = w => `<li><button type="button" class="wdx-ch-who wdx-is-${w}" data-wdx-chars-who="${w}" aria-pressed="${now === w}">${face(w)}<span class="wdx-ch-txt"><span class="wdx-ch-name" data-no-i18n>${WHO_NAME[w]}</span><span class="wdx-ch-sub">${now === w ? 'Dressing now' : w === 'jason' ? 'Dress Jason' : 'Dress Lucia'}</span></span>${now === w ? icon('check') : ''}</button></li>`;
+  const mono = name => `<span class="wdx-ch-av" aria-hidden="true" data-no-i18n>${E(String(name || '?').trim().charAt(0).toUpperCase())}</span>`;
+  const section = w => {
+    const c = R?.who?.[w];
+    if (!c) return '';
+    const h = `<h3 id="wdx-ch-h-${w}">${w === 'jason' ? 'Looks for Jason' : 'Looks for Lucia'}</h3>`;
+    if (c.problem) return `<section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-${w}">${h}<p class="wdx-fine">${w === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save'}</p></section>`;
+    const nowLine = c.now === 'preset' && c.nowName ? `<p class="wdx-ch-now"><span>Look now:</span> <b data-no-i18n>${E(c.nowName)}</b></p>`
+      : CHAR_NOW[w][c.now] ? `<p class="wdx-ch-now">${CHAR_NOW[w][c.now]}</p>` : '';
+    const tile = (p, i) => {
+      const picked = c.picked?.preset === p.id, id = `wdx-ch-${w}-${i}`;
+      return `<li class="wdx-ch-card${picked ? ' wdx-is-on' : ''}">${mono(p.name)}<span class="wdx-ch-txt"><span class="wdx-ch-name" id="${id}" data-no-i18n>${E(p.name)}</span><span class="wdx-ch-sub">${Number(p.pieces) | 0} look pieces from the game’s data</span></span>
+        ${picked ? `<span class="wdx-ch-state">${icon('check')}<span>Picked</span></span><button type="button" class="btn small quiet" data-wdx-chars-unpick="${w}" aria-describedby="${id}">Remove pick</button>`
+          : `<button type="button" class="btn small" data-wdx-chars-use="${w}" data-wdx-chars-id="${E(p.id)}" aria-describedby="${id}"${exp ? '' : ' disabled'}>Use this look</button>`}</li>`;
+    };
+    return `<section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-${w}">${h}${nowLine}${c.presets?.length ? `<ul class="wdx-ch-grid">${c.presets.map(tile).join('')}</ul>` : '<p class="wdx-fine">No character looks for this body yet.</p>'}</section>`;
+  };
+  const warn = `<div class="wdx-ch-warn" role="note">${icon('sign-caution')}<p><strong>Experimental, not tested on a PS5.</strong> <span>The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.</span></p></div>`;
+  const off = exp ? '' : `<div class="wdx-ch-off"><p>Turn on Experimental options at the top of Wardrobe and gear to use it.</p><button type="button" class="btn small" data-wdx-chars-go="experimental">${icon('flask')}<span>Experimental options</span></button></div>`;
+  const more = `<div class="wdx-ch-more"><p class="wdx-fine">${icon('cube')}<span>The 3D view shows the character’s own look. A character look shows in the game once you save your edits and load the save.</span></p>
+      <p class="wdx-fine">${icon('user')}<span>Which parts change, and putting the own look back, are in Character looks. The player model swap is in Tools &amp; hair.</span></p>
+      <div class="wdx-ch-links"><button type="button" class="btn small quiet" data-wdx-chars-go="charlooks">${icon('user')}<span>Open Character looks</span></button><button type="button" class="btn small quiet" data-wdx-chars-go="modelswap">${icon('wrench')}<span>Player model swap</span></button></div></div>`;
+  const order = now === 'jason' ? ['jason', 'lucia'] : ['lucia', 'jason'];
+  const body = host.demo ? '<p>Character looks need the Save Garage app.</p>' : !host.file?.() ? '<p class="wdx-ch-now">Open a save first</p>'
+    : !R ? '<p>Character looks can’t read this save.</p>' : warn + off + order.map(section).join('') + more;
+  // what had focus is found again after the redraw (a pick redraws the page, and this sheet with it)
+  const a = typeof document !== 'undefined' ? document.activeElement : null;
+  const was = me.ui.charsFocus || (a && dlg.contains(a) ? (a.getAttribute('aria-describedby') || (a.dataset.wdxCharsWho ? `who:${a.dataset.wdxCharsWho}` : a.dataset.wdxCharsGo ? `go:${a.dataset.wdxCharsGo}` : '')) : '');
+  dlg.innerHTML = `<div class="wdx-dlg-box"><div class="wdx-ch-top"><h2 id="wdx-chars-h" tabindex="-1">Play as another character</h2><span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span>
+      <button type="button" class="wdx-sb wdx-ch-x" data-wdx-dlg-close aria-label="Close">${icon('x')}</button></div>
+    <p>You play as Lucia and Jason. A character look puts another character’s face, hair and body on one of them, from the game’s own data, and you can put their own look back later.</p>
+    <section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-who"><h3 id="wdx-ch-h-who">Who you dress</h3><ul class="wdx-ch-whos">${whoTile('lucia')}${whoTile('jason')}</ul></section>
+    ${body}
+    <div class="wdx-dlg-acts"><button type="button" class="btn" data-wdx-dlg-close>Close</button></div></div>`;
+  charsCard(ctx);
+  if (!was) return;
+  const back = was.startsWith('who:') ? dlg.querySelector(`[data-wdx-chars-who="${was.slice(4)}"]`) : was.startsWith('go:') ? dlg.querySelector(`[data-wdx-chars-go="${was.slice(3)}"]`)
+    : /^wdx-ch-(lucia|jason)-\d+$/.test(was) ? dlg.querySelector(`[aria-describedby="${was}"]`) : null;
+  (back && !back.disabled ? back : dlg.querySelector('h2'))?.focus();
+}
+function openChars(ctx) {
+  const dlg = q(ctx, '[data-wdx-chars-dlg]');
+  if (!dlg) return;
+  drawChars(ctx);
+  show(dlg);
+  dlg.querySelector('h2')?.focus();
+}
+function useChar(ctx, who, id, el) {
+  if (current) current.ui.charsFocus = el?.getAttribute?.('aria-describedby') || '';
+  let ok = false;
+  try { ok = !!ctx.host.useCharLook?.(who, id || null); } catch (e) { ctx.bus.emit('error', {module: 'index', code: 'charlooks', detail: String(e?.message || e)}); }
+  if (ok && id) ctx.announce('Look picked. It is written when you save.');
+  const dlg = q(ctx, '[data-wdx-chars-dlg]');
+  if (dlg?.open) drawChars(ctx);          // focus back on the same character's button (Remove pick, or Use this look)
+  if (current) current.ui.charsFocus = '';
+}
+
+// ---- the splitter between the stage and Browse (1.57.0, wardrobeux): drag it, or arrows on it, to give Browse more or
+// less room; kept in ctx.prefs 'browseW' (px), never narrower than 300 px nor squeezing the stage under 360 px
+const SPLIT = {min: 300, stage: 360, step: 24};
+function splitBounds(ctx) {
+  const sh = shell(ctx), w = sh?.getBoundingClientRect?.().width, rail = q(ctx, '.wdx-p-looks')?.getBoundingClientRect?.().width || 0;
+  if (!Number.isFinite(w) || w <= 0) return null;
+  return {min: SPLIT.min, max: Math.max(SPLIT.min, Math.round(w - rail - SPLIT.stage - 2 * 12))};
+}
+function setSplit(ctx, px, save = false) {
+  const sh = shell(ctx), el = q(ctx, '[data-wdx-split]'), b = splitBounds(ctx);
+  if (!sh || !el || !b || !Number.isFinite(px)) return;
+  const v = Math.round(Math.min(b.max, Math.max(b.min, px)));
+  sh.style.setProperty('--wdx-browse-w', `${v}px`);
+  el.setAttribute('aria-valuenow', String(Math.round(((v - b.min) / Math.max(1, b.max - b.min)) * 100)));
+  if (save) ctx.prefs.set('browseW', v);
+}
+function splitHandlers(ctx, el) {
+  let start = null;
+  const sh = shell(ctx), rtl = () => typeof getComputedStyle === 'function' && getComputedStyle(sh).direction === 'rtl';
+  const width = () => q(ctx, '.wdx-p-browse')?.getBoundingClientRect?.().width || 400;
+  const down = e => { if (e.button > 0) return; start = {x: e.clientX, w: width()}; el.setPointerCapture?.(e.pointerId); sh.dataset.wdxSplitting = 'true'; e.preventDefault(); };
+  const move = e => { if (!start) return; const dx = e.clientX - start.x; setSplit(ctx, start.w + (rtl() ? dx : -dx)); };
+  const up = () => { if (!start) return; start = null; delete sh.dataset.wdxSplitting; setSplit(ctx, width(), true); };
+  const key = e => {
+    const b = splitBounds(ctx);
+    if (!b) return;
+    const grow = rtl() ? 'ArrowRight' : 'ArrowLeft', shrink = rtl() ? 'ArrowLeft' : 'ArrowRight';
+    const w = width(), to = e.key === grow ? w + SPLIT.step : e.key === shrink ? w - SPLIT.step : e.key === 'Home' ? b.min : e.key === 'End' ? b.max : null;
+    if (to == null) return;
+    e.preventDefault();
+    setSplit(ctx, to, true);
+  };
+  const reset = () => { sh.style.removeProperty('--wdx-browse-w'); ctx.prefs.set('browseW', null); el.setAttribute('aria-valuenow', '50'); };
+  const on = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['keydown', key], ['dblclick', reset]];
+  for (const [n, f] of on) el.addEventListener(n, f);
+  return () => { for (const [n, f] of on) el.removeEventListener(n, f); };
+}
+
 async function setWho(ctx, who) {
   if (!['lucia', 'jason'].includes(who)) return;
   const changed = ctx.store.get().who !== who;
@@ -420,6 +547,7 @@ async function setWho(ctx, who) {
   if (changed) ctx.announce(who === 'jason' ? 'Dressing Jason.' : 'Dressing Lucia.');
   syncBar(ctx);
   drawFooter(ctx);
+  charsCard(ctx);
   try { await ctx.data.load(who); await ctx.viewer.setCharacter(who); await ctx.viewer.dress(ctx.store.outfit(who).pieces); } catch (e) { ctx.bus.emit('error', {module: 'index', code: 'load', detail: String(e?.message || e)}); }
   ctx.browse.refresh();
 }
@@ -520,6 +648,15 @@ export async function mount(root, host = {}) {
     if (t.closest?.('[data-wdx-write-go]')) { writeGo(ctx); return; }
     if (t.closest?.('[data-wdx-dlg-close]')) { t.closest('dialog')?.close(); return; }
     if (t.closest?.('[data-wdx-keys]')) { openKeys(ctx); return; }
+    if (t.closest?.('[data-wdx-chars]')) { openChars(ctx); return; }
+    const cw = t.closest?.('[data-wdx-chars-who]');
+    if (cw) { const w = cw.dataset.wdxCharsWho; q(ctx, '[data-wdx-chars-dlg]')?.close(); setWho(ctx, w); return; }
+    const cu = t.closest?.('[data-wdx-chars-use]');
+    if (cu) { useChar(ctx, cu.dataset.wdxCharsUse, cu.dataset.wdxCharsId, cu); return; }
+    const cx = t.closest?.('[data-wdx-chars-unpick]');
+    if (cx) { useChar(ctx, cx.dataset.wdxCharsUnpick, null, cx); return; }
+    const cg = t.closest?.('[data-wdx-chars-go]');
+    if (cg) { q(ctx, '[data-wdx-chars-dlg]')?.close(); ctx.host.goTo?.(cg.dataset.wdxCharsGo, ctx.store.get().who); return; }
     if (t.closest?.('[data-wdx-rail-toggle]')) { ctx.prefs.set('rail', sh.dataset.wdxRail === 'open' ? 'icons' : 'open'); applyUi(ctx); return; }
     if (t.closest?.('[data-wdx-drawer-toggle]')) { me.ui.drawer = !me.ui.drawer; applyUi(ctx); if (me.ui.drawer) ctx.browse.focusSearch?.(); return; }
     if (t.closest?.('[data-wdx-full-on]')) { me.ui.full = true; ctx.prefs.set('full', true); applyUi(ctx); q(ctx, '[data-wdx-full-off]')?.focus(); return; }
@@ -577,8 +714,12 @@ export async function mount(root, host = {}) {
   me.offs.push(() => root.removeEventListener('click', onClick), () => root.removeEventListener('change', onChange), () => root.removeEventListener('keydown', onKey));
   const grip = q(ctx, '[data-wdx-grip]');
   if (grip) me.offs.push(gripHandlers(ctx, grip));
+  const split = q(ctx, '[data-wdx-split]');
+  if (split) me.offs.push(splitHandlers(ctx, split));
+  const keptW = Number(ctx.prefs.get('browseW', null));
+  if (keptW > 0) setSplit(ctx, keptW);
   if (typeof window !== 'undefined') {
-    const onResize = () => setLayout(ctx, window.innerWidth);
+    const onResize = () => { setLayout(ctx, window.innerWidth); const w = Number(ctx.prefs.get('browseW', null)); if (w > 0) setSplit(ctx, w); };
     window.addEventListener('resize', onResize, {signal: abort.signal});
   }
   await setWho(ctx, ctx.store.get().who || who0);
@@ -617,6 +758,13 @@ export function update() {
   if (q3 && q3 !== ctx.store.get().quality) ctx.store.set({quality: q3});
   drawQuality(ctx);
   drawFooter(ctx);
+  charsCard(ctx);
+  // a redraw of the page moves the editor's root (app.js nw3Mount): a dialog that was open is shown as a modal again
+  for (const d of ctx.root.querySelectorAll('dialog[open]')) {
+    try { if (typeof d.matches === 'function' && !d.matches(':modal')) { d.close(); d.showModal(); } } catch { /* an old browser: left as it is */ }
+  }
+  const cd = q(ctx, '[data-wdx-chars-dlg]');
+  if (cd?.open) drawChars(ctx);
   ctx.bus.emit('host:update', {});
 }
 

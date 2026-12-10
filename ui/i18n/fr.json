@@ -8384,5 +8384,20 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "Si c’est le bon compte, lance GTA VI en ligne sur ta Xbox, sauvegarde une fois, va sur l’Accueil, attends une minute, puis choisis de nouveau Vérifier le compte Xbox.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage n’a pas trouvé GTA VI dans l’historique de jeux Xbox de ce compte. Si tes paramètres de confidentialité Xbox masquent ton historique de jeux ou tes succès, il n’y est pas visible. Quand tu choisis Utiliser ce compte, Save Garage cherche quand même ses sauvegardes GTA VI dans le cloud.",
 "Tomás Pendant": "Pendentif de Tomás",
-"Tomás necklace": "Collier de Tomás"
+"Tomás necklace": "Collier de Tomás",
+"Play as another character": "Jouer un autre personnage",
+"Dressing now": "Tu l’habilles en ce moment",
+"Dress Lucia": "Habiller Lucia",
+"Dress Jason": "Habiller Jason",
+"Looks for Lucia": "Looks pour Lucia",
+"Looks for Jason": "Looks pour Jason",
+"The 3D view shows the character’s own look. A character look shows in the game once you save your edits and load the save.": "La vue 3D montre le look d’origine du personnage. Un look de personnage apparaît dans le jeu une fois tes modifications enregistrées et la sauvegarde chargée.",
+"Which parts change, and putting the own look back, are in Character looks. The player model swap is in Tools & hair.": "Les parties à changer et le retour au look d’origine sont dans Looks de personnage. Le changement de modèle du joueur est dans Outils et coiffures.",
+"Open Character looks": "Ouvrir Looks de personnage",
+"Character looks need the Save Garage app.": "Les looks de personnage ont besoin de l’appli Save Garage.",
+"You play as Lucia and Jason. A character look puts another character’s face, hair and body on one of them, from the game’s own data, and you can put their own look back later.": "Tu joues Lucia et Jason. Un look de personnage met le visage, les cheveux et le corps d’un autre personnage sur l’un d’eux, à partir des données du jeu, et tu peux remettre son look d’origine plus tard.",
+"Who you dress": "Qui tu habilles",
+"Resize Browse": "Redimensionner Parcourir",
+"Change its colour": "Changer sa couleur",
+"Go to Character looks": "Aller aux Looks de personnage"
 }
