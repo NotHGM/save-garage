@@ -8590,5 +8590,7 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "{0} منها لا تشغل مكانًا في مرآب: إنها في الموقف خارجه أو محجوزة أو في المخزن.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "{0} منها لا تشغل مكانًا في مرآب: إنها في الموقف خارجه أو محجوزة أو في المخزن.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "لم يعد لدى هذه الشخصية خانات مخزون فارغة، لذا لا يمكن إضافة أنواع ذخيرة لا تحملها.",
-"Undo another pick here or under Consumables.": "تراجع عن اختيار آخر هنا أو في المواد الاستهلاكية."
+"Undo another pick here or under Consumables.": "تراجع عن اختيار آخر هنا أو في المواد الاستهلاكية.",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "إذا استمر الفشل، فأغلق Save Garage وشغّله مرة واحدة باختيار تشغيل كمسؤول.",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "انقر بزر الماوس الأيمن على Save Garage على سطح المكتب أو في قائمة ابدأ، ثم اختر تشغيل كمسؤول. في قائمة ابدأ قد يكون ضمن المزيد."
 }

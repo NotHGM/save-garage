@@ -8590,5 +8590,7 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "そのうち{0}台はガレージのスペースを使っていません：外の駐車場にあるか、押収中か、保管中です。",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "そのうち{0}台はガレージのスペースを使っていません：外の駐車場にあるか、押収中か、保管中です。",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "このキャラクターにはインベントリの空き枠がないため、持っていない種類の弾薬は追加できません。",
-"Undo another pick here or under Consumables.": "ここか「消耗品」で、ほかの選択を元に戻してください。"
+"Undo another pick here or under Consumables.": "ここか「消耗品」で、ほかの選択を元に戻してください。",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "それでも失敗する場合は、Save Garage を閉じ、「管理者として実行」で一度起動してください。",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "デスクトップまたはスタートメニューで Save Garage を右クリックし、「管理者として実行」を選んでください。スタートメニューでは「その他」の中にある場合があります。"
 }

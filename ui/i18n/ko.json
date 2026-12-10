@@ -8590,5 +8590,7 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "그중 {0}대는 차고 자리를 쓰지 않아요: 바깥 주차장에 있거나, 견인됐거나, 보관 중이에요.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "그중 {0}대는 차고 자리를 쓰지 않아요: 바깥 주차장에 있거나, 견인됐거나, 보관 중이에요.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "이 캐릭터는 인벤토리 빈칸이 없어서, 가지고 있지 않은 탄약 종류는 추가할 수 없습니다.",
-"Undo another pick here or under Consumables.": "여기나 소모품에서 다른 선택을 되돌리세요."
+"Undo another pick here or under Consumables.": "여기나 소모품에서 다른 선택을 되돌리세요.",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "계속 실패하면 Save Garage를 닫고 관리자 권한으로 실행으로 한 번 시작하세요.",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "바탕 화면이나 시작 메뉴에서 Save Garage를 마우스 오른쪽 단추로 클릭한 다음 관리자 권한으로 실행을 선택하세요. 시작 메뉴에서는 자세히 아래에 있을 수 있습니다."
 }

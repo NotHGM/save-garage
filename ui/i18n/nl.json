@@ -8590,5 +8590,7 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "{0} daarvan neemt geen garageplek in: hij staat op de parkeerplaats buiten, is in beslag genomen of staat opgeslagen.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "{0} daarvan nemen geen garageplek in: ze staan op de parkeerplaats buiten, zijn in beslag genomen of staan opgeslagen.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "Dit personage heeft geen vrije inventarisplekken meer, dus munitiesoorten die het niet bij zich heeft, kunnen niet worden toegevoegd.",
-"Undo another pick here or under Consumables.": "Maak hier of onder Verbruiksartikelen een andere keuze ongedaan."
+"Undo another pick here or under Consumables.": "Maak hier of onder Verbruiksartikelen een andere keuze ongedaan.",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "Blijft het mislukken, sluit Save Garage dan en start het één keer met Als administrator uitvoeren.",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "Klik met de rechtermuisknop op Save Garage op het bureaublad of in het Startmenu en kies Als administrator uitvoeren. In het Startmenu kan dat onder Meer staan."
 }

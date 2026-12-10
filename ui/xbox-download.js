@@ -191,7 +191,8 @@
     const act = err ? null : failure ? lastAction : jobErr ? j.kind.slice(5) : null;
     const retry = RETRYABLE.includes(act) ? [act, 'Try again'] : null;
     if(!P)return `<p class="sgxb-status sgxb-status--error" role="alert">${ic('danger')}${esc(errors[e.code]||message||errors.xbox_cloud_failed)}</p>${errorDetails()}${keys}`;
-    return P.card(e,{level,ctx:{kind:'xbox',retry,errText:c=>errors[c]||bridge?.errText?.(c)||(c==='xbox_cloud_failed'&&message)||errors.xbox_cloud_failed}})+keys;
+    // os: the engine's (the Xbox flow runs only on Windows: cloud().supported), for the steps only Windows has (#264)
+    return P.card(e,{level,ctx:{kind:'xbox',retry,os:cloud().supported?'win':'',errText:c=>errors[c]||bridge?.errText?.(c)||(c==='xbox_cloud_failed'&&message)||errors.xbox_cloud_failed}})+keys;
   }
   // whether what failed was the key file: an action that downloaded it (failure.keys, set in perform and loadKeys), a
   // key file code, or an editor job whose key download Windows stopped, while the key file still isn't set up

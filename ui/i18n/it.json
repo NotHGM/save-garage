@@ -8590,5 +8590,7 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "{0} di questi non occupa un posto in garage: è nel parcheggio fuori, sequestrato o in deposito.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "{0} di questi non occupano un posto in garage: sono nel parcheggio fuori, sequestrati o in deposito.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "Questo personaggio non ha più spazi liberi nell’inventario, quindi i tipi di munizioni che non porta non si possono aggiungere.",
-"Undo another pick here or under Consumables.": "Annulla un’altra scelta qui o in Consumabili."
+"Undo another pick here or under Consumables.": "Annulla un’altra scelta qui o in Consumabili.",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "Se continua a non riuscire, chiudi Save Garage e avvialo una volta con Esegui come amministratore.",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "Fai clic con il tasto destro su Save Garage sul desktop o nel menu Start, poi scegli Esegui come amministratore. Nel menu Start può trovarsi sotto Altro."
 }

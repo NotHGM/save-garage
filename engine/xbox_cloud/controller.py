@@ -658,6 +658,13 @@ class Controller:
             except ToolError as e:
                 # The broker's and the service's common failures get their own codes and messages (errors.py);
                 # anything else is still xbox_cloud_failed, with the reason in the job log's details.
+                # 1.57.0 (#264): whether Save Garage runs elevated goes in the details too (two players got past a link
+                # to the Xbox app that kept stopping by running it as administrator; the card reads this line)
+                from .native_bridge import admin_line
+                try:
+                    self.app.log(admin_line(self.storage.http.broker if self.storage else self.broker))
+                except Exception:
+                    pass
                 raise self.app.Fail(*errors.classify(e)) from None
             except self.app.xboxsave.XboxSaveError as e:
                 raise self.app.Fail(e.code, e.detail) from None

@@ -8593,5 +8593,7 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "其中 {0} 辆不占车库车位：停在外面的停车场、被扣押或存放中。",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "其中 {0} 辆不占车库车位：停在外面的停车场、被扣押或存放中。",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "这个角色已没有空闲的物品栏位，所以无法添加未携带的弹药种类。",
-"Undo another pick here or under Consumables.": "在这里或“消耗品”中撤销另一个选择。"
+"Undo another pick here or under Consumables.": "在这里或“消耗品”中撤销另一个选择。",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "如果仍然失败，请关闭 Save Garage，然后用“以管理员身份运行”启动一次。",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "在桌面或开始菜单中右键单击 Save Garage，然后选择“以管理员身份运行”。在开始菜单中，它可能在“更多”里。"
 }

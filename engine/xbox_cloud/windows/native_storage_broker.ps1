@@ -204,6 +204,10 @@ try {
     $state.xuid = [string]$target.xuid
     $state.gamertag = [string]$user.Gamertag
     $state.server_profile_verified = $true
+    # 1.57.0 (#264): this process's id and whether it runs elevated, so a link that stops later can say whether the broker
+    # ended itself (this file, complete) or its process was ended without a word. Names no account.
+    $state.pid = [int]$PID
+    try { $state.elevated = [bool](New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) } catch {}
     Save-State
     # Never wait forever: if Save Garage stopped before connecting, stop too.
     $connecting = $pipe.WaitForConnectionAsync()

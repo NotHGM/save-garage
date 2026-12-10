@@ -8590,5 +8590,7 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "{0} davon belegt keinen Garagenstellplatz: Es steht auf dem Parkplatz draußen, ist abgeschleppt oder eingelagert.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "{0} davon belegen keinen Garagenstellplatz: Sie stehen auf dem Parkplatz draußen, sind abgeschleppt oder eingelagert.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "Diese Figur hat keine freien Inventarplätze mehr, daher können Munitionsarten, die sie nicht trägt, nicht hinzugefügt werden.",
-"Undo another pick here or under Consumables.": "Mach hier oder unter Verbrauchsgegenstände eine andere Auswahl rückgängig."
+"Undo another pick here or under Consumables.": "Mach hier oder unter Verbrauchsgegenstände eine andere Auswahl rückgängig.",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "Wenn es weiter fehlschlägt, schließe Save Garage und starte es einmal mit Als Administrator ausführen.",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "Klicke mit der rechten Maustaste auf Save Garage auf dem Desktop oder im Startmenü und wähle dann Als Administrator ausführen. Im Startmenü kann es unter Mehr stehen."
 }
