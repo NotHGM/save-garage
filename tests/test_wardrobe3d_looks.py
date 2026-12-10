@@ -149,7 +149,7 @@ out.noSave = {n: story.length, calls: [...calls], first: story[0], allPieces: st
 calls.length = 0;
 const b = make({file: 'SAVE1'});
 const s2 = await b.looks.list('story', 'lucia');
-out.withSave = {n: s2.length, story: s2.filter(l => l.tags.includes('story')).length, hd: s2.filter(l => l.hd).length, calls: [...calls]};
+out.withSave = {n: s2.length, story: s2.filter(l => l.tags.includes('story')).length, hd: s2.filter(l => l.hd).length, hdOutfit: s2.filter(l => l.hd && l.gameOutfit).length, calls: [...calls]};
 await b.looks.list('story', 'lucia');
 out.cached = calls.length;
 const save = await b.looks.list('save', 'lucia');
@@ -165,12 +165,13 @@ out.fromData = {n: s3.length, tags: s3[0].tags, calls: calls.length};
         self.assertTrue(out['noSave']['allPieces'])
         self.assertGreater(out['noSave']['named'], out['noSave']['n'] // 2, 'game names, game text')
         first = out['noSave']['first']
-        self.assertEqual(set(first), {'id', 'who', 'source', 'name', 'game', 'tags', 'outfit', 'hd', 'thumb'})
+        self.assertEqual(set(first), {'id', 'who', 'source', 'name', 'game', 'tags', 'outfit', 'hd', 'thumb', 'gameOutfit'})
         self.assertEqual(set(first['outfit']), {'who', 'slot', 'label', 'flag', 'allowUnwritten', 'pieces'})
         self.assertEqual(set(first['outfit']['pieces'][0]), {'id', 'state', 'hidden', 'pinned'})
         self.assertEqual(out['withSave']['n'], self.fx['listed']['lucia'], "with a save: its outfits listing (story and bundled)")
         self.assertEqual(out['withSave']['story'], out['withSave']['n'])
         self.assertEqual(out['withSave']['hd'], 5, 'the HD whole look sizes from the 3D manifest')
+        self.assertEqual(out['withSave']['hdOutfit'], 5, 'a story look keeps its game outfit id (viewer.showLook reads it)')
         self.assertEqual(out['withSave']['calls'], ['/api/items?file=SAVE1'])
         self.assertEqual(out['cached'], 1, 'read once')
         self.assertEqual(out['save'][0][:3], ['save:lucia:now', 'Wearing now', False])

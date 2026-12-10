@@ -85,3 +85,7 @@
 @media (prefers-reduced-motion: reduce) {
   .wdx-ghost, .wdx-hd-dot { animation: none; }
 }
+/* touch: every camera button at least 44 px (the page's small buttons are 36) */
+@media (pointer: coarse) {
+  .wdx .btn.small.wdx-cam-b, .wdx .wdx-cam-i { min-block-size: 44px; }
+}

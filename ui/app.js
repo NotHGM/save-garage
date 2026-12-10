@@ -5232,6 +5232,9 @@
       api, T, esc, lang: () => document.documentElement.lang || 'en', experimental: () => wdExp(),
       models3d: () => S.models3d || null, loadModels3d: () => m3dLoad(), viewerModule: () => m3dModule(),
       quality: () => m3dQuality(), setQuality: q => m3dPick(q), guard: kind => m3dGuard(kind), toast: (msg, kind) => toast(msg, kind),
+      // a view's WebGL context was lost at quality q: the page's rule (ui/quality3d.js, Simple from now on); whether to
+      // make the view again (false: it was Simple already)
+      lost: q => m3dLost(q).again,
       outfitEditor: async (force = false) => { const f = file(); if (!f) return null; await oeLoad(f, force); return OE.data[f] || null; },
       editorDraft: who => { const f = file(); return f ? JSON.parse(JSON.stringify(draftOf(f).outfitEditor?.[who] || {slots: {}})) : {slots: {}}; },
       // opts: the character's two switches as the Outfit editor has them (outfiteditor.py allowUntested, acknowledgeUnverified),

@@ -98,6 +98,7 @@ version query (`new URL(import.meta.url).search`).
 | `stageSlot(who, slot, target, opts?)` | puts a target into that outfit slot of the draft (app.js oeSet: undo step, Saved outfits conflicts, auto check). The page's Save edits writes it. `opts`: `{allowUntested, acknowledgeUnverified}`, the character's two switches as the Outfit editor keeps them (set in the draft first; a key left out is left as it is) |
 | `lastCheck()` | the page's last `/api/outfit-editor/check` result for the open save, or null |
 | `outfitSlots(who)` | the save's outfit slots, after `outfitEditor()`: `[{slot, number, listed, name, empty, pieces, free, edited, staged}]` (number as the Outfit editor counts them; name the game's outfit name or ''; free: a new outfit may go there (app.js oeFree); edited: changed in the edits; staged: 'add', 'replace', 'clear' when Saved outfits stages something there, else null); [] without a save |
+| `lost(quality)` | a 3D view's WebGL context was lost at that quality: the page's rule (ui/quality3d.js: Simple from now on, the note under the views); answers whether to make the view again (false when it was Simple already). The viewer calls this instead of `window.SGQuality3D` |
 | `close()` | turns the preview off and redraws |
 
 Lane H may add members (documented here first); nobody removes one while a module uses it.
@@ -158,8 +159,9 @@ State (`initialState`):
 API: `get()`, `set(patch, {silent})` (top-level keys replaced whole; `outfits` is ignored here),
 `subscribe(fn(state, prev, keys), keys?)` -> unsubscribe, `outfit(who?)`, `commit(outfit, {label, who})` -> bool,
 `undo(who?)`, `redo(who?)`, `canUndo(who?)`, `canRedo(who?)`, `history(who?)` -> `{undo: [label], redo: [label]}`,
-`reset(who?)` (empty draft, no history), `seed(who, outfit)` (lane E: the starting draft, what the save has on,
-when the character has no draft and no history yet; not an undo step), `persist()`, `restore()`, `ext(lane)` -> that lane's mutable object,
+`reset(who?)` (empty draft, no history), `seed(who, outfit)` -> bool (lane E: the starting draft, what the save has on,
+when the character has no draft and no history yet; not an undo step; the builder asks after every read of the save's
+outfits, so a draft started over by the shell, another save, is dressed again), `persist()`, `restore()`, `ext(lane)` -> that lane's mutable object,
 `dispose()`. Exports also `WHO`, `QUALITIES`, `CAMERAS`, `HISTORY_MAX` (100 steps per character), `DRAFT_KEY`,
 `emptyOutfit(who)`, `piece(id, state)`, `initialState(opts)`.
 
@@ -230,9 +232,13 @@ Instance:
 - `categories(who)` -> `[{id, label, count, subs: [{id, label, count}]}]`.
 - `thumb(id, who)` -> `{url}` | `{sheet, x, y, w, h, sw, sh}` | null (sw, sh: the whole sheet's size in pixels, for
   `background-size`).
-- `storyLooks(who)` -> Promise `[Look]` (the manifest's looks plus the game's bundled outfits from `/api/garments`).
-- `saveOutfits(who)` -> Promise `[Look]` (the save's 11 outfit slots and "Wearing now", `/api/outfit-editor`).
+- `storyLooks(who)` -> Promise `[Look]` (the manifest's looks plus the game's bundled outfits from `/api/garments`), each
+  with `gameOutfit` (section 7) where the game's outfit id is known, and `group`, `chapter`, `bundled` for sorting.
+- `saveOutfits(who)` -> Promise `[Look]` (the save's 11 outfit slots and "Wearing now", `/api/outfit-editor`; "Wearing
+  now" has `current: true`, an empty slot `empty: true`).
 - `names(ids, who)` -> Promise `{id: name}` in the page language (`/api/garment-names`).
+- `info(who)` -> `{source, generated, count, models}` of the loaded catalogue (source as `load` answers; generated: the
+  split manifest's date, '' otherwise; count: pieces; models: garment models), null before `load`.
 
 ### viewer.js (lane A)
 Exports `CAMERAS` (full, upper, face, hands, feet, back, three-quarter: keys 1 to 7), `AUTO_FRAME` (category ->
@@ -243,20 +249,24 @@ the viewer adds no delay of its own; aborted on end), `camera(name, {instant})` 
 `setHidden(id, bool)`, `setQuality(q)`, `setStage(stage)` (lane B's `{apply({THREE, scene, camera, renderer}),
 dispose()}`, applied whenever the scene is built), `renderTo(w, h, {transparent, scale})` -> Promise<Blob|null> PNG
 off-screen, `stats()` -> `{fps, frameMs, drawCalls, triangles, gpuBytes, hd: {done, total}, tier}`, `three()` ->
-`{THREE, scene, camera, renderer, viewer}` | null. Emits viewer:ready, viewer:progress, viewer:pick, viewer:lost,
-camera:change. Keeps the page's `sg-3d-lost` recovery (Simple, redraw, never reload) and calls `host.guard` before
-loads. Keyboard on the stage: arrows turn, +/- zoom, 1 to 7 presets, R resets; drag, wheel, pinch.
-Planned addition (lane F's request; lane A adds it, then it joins the block in section 14): `showLook(look | null,
-{hd})` -> Promise<bool>: draws the manifest's whole story look (`host.models3d().manifest.looks[who][outfitId]`, a
-Look whose `hd` is set; HD only on this explicit call, the caller shows its size first) in place of the pieces, until
-`showLook(null)` or the next `dress()`; answers false when there is no such model. Until it exists callers check
-`typeof ctx.viewer.showLook === 'function'` and hide "Show whole HD story look".
+`{THREE, scene, camera, renderer, viewer}` | null, `on(name, fn)` -> off (a bus listener; a bare name means
+`viewer:<name>`, so `on('ready', f)` hears viewer:ready), `wear(id)` -> Promise (adds one piece to what is drawn, view
+only: the outfit is the builder's), `showLook(look | null, {hd = true})` -> Promise<bool>: draws the game's whole story
+look, the manifest's file `host.models3d().manifest.looks[look.who][look.gameOutfit]` (body and clothes in one; HD only
+on this explicit call, the caller shows its size first: Looks' "Show the whole look in high detail" on a story look
+with `hd` and `gameOutfit`) in place of the pieces, until `showLook(null)` or the next `dress()`; false when there is no
+such model. Emits viewer:ready, viewer:progress, viewer:pick, viewer:lost, camera:change. Keeps the page's
+`sg-3d-lost` recovery through `host.lost()` (Simple, redraw, never reload) and calls `host.guard` before loads.
+Keyboard on the stage: arrows turn, +/- zoom, 1 to 7 presets, R resets; drag, wheel, pinch. Strand hair keeps under
+the triangle budget per file (viewer-hair.js `HAIR_TRIS`: fewer child strands first, phones less).
 
 ### lighting.js (lane B)
-Exports `MOODS` (neutral, daylight, sunset, neon, spotlight, mono, with labels Neutral, Daylight, Sunset, Neon night,
-Spotlight, Monochrome), `BACKDROPS` (plain, gradient, room = the game's walk-in wardrobe from our export,
+Exports `MOODS` (neutral, daylight, sunset, neon, spotlight, mono, overcast, pastel, storm, poolside, with labels
+Neutral, Daylight, Sunset, Neon night, Spotlight, Monochrome, Overcast, Pastel morning, Storm light, Poolside; the
+first six are the spec's, the last four lane B's), `BACKDROPS` (plain, gradient, room = the game's walk-in wardrobe from our export,
 transparent), `MAX_LIGHTS` 3, `ASPECTS` (1:1, 4:5, 9:16, 16:9), `PHOTO_MAX` 4096. Instance: `mount(el)` (its controls
-in the stage region; hands the viewer its stage), `apply(mood)`, `backdrop(kind, {colour})`, `addLight(Light)` ->
+in the stage region, which the shell mounts it into after the viewer, index.REGIONS; a shell that doesn't still gets
+them on the first viewer:ready, and a second mount does nothing; hands the viewer its stage), `apply(mood)`, `backdrop(kind, {colour})`, `addLight(Light)` ->
 index | -1, `updateLight(i, patch)`, `removeLight(i)`, `openPhoto()`, `closePhoto()`, `capture({aspect, long,
 transparent})` -> Promise<Blob|null>. Light = `{colour: '#rrggbb', intensity: 0..10, angle: degrees, height: -1..1}`.
 Real three.js lights only. SSAO and accumulated anti-aliasing only in Photo mode.
@@ -274,7 +284,9 @@ strip: one chip per piece with thumbnail, name, status, wear-style toggle, eye, 
 bool (one undo step), `undo(who?)`, `redo(who?)`, `diff(who?)` -> `{added: [id], removed: [id], changed: [{id, from,
 to}]}`, `target(who?)` -> the engine target, `status(id, who?)`, `check(who?)` -> Promise<CheckResult|null>,
 `stage(who?)` -> Promise<{ok, code}>. Listens to item:try, look:wear, write:request; emits item:select, check:result,
-write:done, toast (what came off, with Undo), announce ("Put on X, took off Y").
+write:done, toast (what came off, with Undo), announce ("Put on X, took off Y"). The strip starts from what the save
+shows the character wearing (`store.seed()` once the save's outfits are read). The selected piece is shown under the
+strip with its whole name, kind and colour (chips cut long names short; their title holds the whole name).
 
 Actions (`{type, who?, ...}`; `who` defaults to the store's):
 `wear {id, state?}` (what shares its wardrobe slot comes off, a one-piece takes off top and bottom, pairs in
@@ -306,9 +318,15 @@ with `/api/outfit-editor/import` and `/check` when there is an engine, and in th
 
 ### index.js (lane H)
 Exports `CONTRACT_VERSION`, `PREFIX` ('wdx-'), `MODULES`, `REGIONS`, `BUDGETS`, `LAYOUTS` ([name, width it is under]),
-`SHEETS` (peek, half, full), `SHORTCUTS` ([keys, English, where]), `QUALITY_CHOICES`, `layoutFor(width)`,
+`SHEETS` (peek, half, full), `SHORTCUTS` ([keys, English, where]), `QUALITY_CHOICES`, `DEBUG_KEY`, `layoutFor(width)`,
 `statusCounts(outfit, checkResult)` -> `[[STATUS, n]]`, `mount(root, host)` -> Promise `{ctx, update(), unmount()}`,
-`update()`, `unmount()`.
+`update()`, `unmount()`. `REGIONS` maps a region to its module, or to a list mounted in order (stage: viewer, then
+lighting).
+
+QA hook: while the page has `window.__wdxQA` (tests/ui/wardrobe3d's probe) or localStorage `sg-wdx-debug` (DEBUG_KEY)
+is '1', the mounted editor sets `window.__wdxDebug`, frozen and read-only: `contract`, `stats()` (viewer.stats()),
+`layout()`, `who()`, `worn()` (ids), `status()` (the last check's `{id: STATUS}`). Removed at unmount; never set
+otherwise. Nothing may change the editor through it.
 
 What the shell draws and does:
 - The bar: Back to the page (phone full screen), the Looks rail button (open or icons, kept in `ctx.prefs` 'rail'),
@@ -321,7 +339,7 @@ What the shell draws and does:
 - The footer (sticky at the bottom): "n pieces on." and one pill per status from the last `check:result` (icon and
   words, never colour alone), "Loading n of m" or "HD n of m" from `viewer:progress` (not on phones: lane A's stage
   indicator says it there), Share (emits `share:open` only; the Share module opens its sheet on it), Write to save. On phones a tab bar: Looks,
-  Browse, Share, Write.
+  Browse, Wearing (with the number of pieces on), Share, Write.
 - Write to save opens the shell's Write sheet (a dialog in the footer region): in the demo it explains that writing
   needs the app and links `/download`; without a save or without pieces it says what to do first; else it lists what
   comes on, comes off and is worn differently (`builder.diff`), the status pills, the outfit slot (`host.outfitSlots`,
@@ -346,11 +364,16 @@ Item   = {id: hex8, who, name: string|null, cat: CATEGORIES key, sub: string, sl
           part: string (the 3D slot word: top, bottom, feet, hat, hair...), model: string (colour group key),
           colours: [hex8] (the group, in order), colour: {name, rgb: '#rrggbb'|null, family: FACETS colour|null},
           fits: 'own'|'kit'|'npc'|'story', owned: bool|null, states: [hex8],
-          m3d: {web: Src, hd: Src|null, tint, layer: hex8|'', hides: [[hex8, hex]], hair: bool} | null,
+          m3d: {web: Src, hd: Src|null, hdp: Src|null, tint, layer: hex8|'', hides: [[hex8, hex]], hair: bool} | null,
           thumb: {url}|{sheet, x, y, w, h, sw, sh}|null, isNew: bool}
 Src    = {url, size, meshopt: true}                                           // as app.js m3dManifest's src()
+// Item.m3d.hdp: the HD+ file (04-hdplus-contract.md), only while the manifest has that tier; a character's default hair
+// also has hdpFace (the HD+ brows and lashes, a file of their own) beside hdp (the scalp)
 Look   = {id, who, source: SOURCES key | 'shared', name: string, game: bool (name is game text: data-no-i18n),
-          tags: [STYLE_TAGS key], outfit: Outfit, hd: {bytes}|null, thumb: {url}|null}
+          tags: [STYLE_TAGS key], outfit: Outfit, hd: {bytes}|null, thumb: {url}|null,
+          gameOutfit: hex8|null}  // a story look's game outfit id (the key of manifest.looks[who], for viewer.showLook)
+// data.js's looks may carry more, which looks.js doesn't keep: story looks group, chapter, bundled, hd.url, hd.hair;
+// save looks current (Wearing now), empty (an empty slot)
 Target = {kits: [[hex8 garment, hex8 state]], label: hex8, flag: 0..999, allowUnwritten?: true}   // outfiteditor._target
 CheckResult = {problems: {who: {slotHex: [code]}}, pieces: {who: {slotHex: {id: [code]}}}, preview?, refused?, detail?, field?}
 ```
@@ -398,8 +421,9 @@ words for the reason, app.js oeSay/oeErr); no check yet -> 'unknown'.
   below, about the window's height; under 1280 px the rail is icons (76 px: the Looks module draws an icon list when
   `ui.rail` is 'icons'); under 1024 px Browse is a drawer over the stage's end side; under 700 px (phones, 390 x 844)
   the stage on top, the Wearing row and a tab bar, and full screen (the default; Back to the page leaves it) holds
-  Looks or Browse in a bottom sheet (peek about 8.5rem, half 34% of the height, full 52%; drag the grip or press it).
-  The stage never scrolls away. Photo mode shows the bar and the stage alone.
+  Looks, Browse or Wearing (store `ui.panel` 'wearing'; the strip is not shown under the stage then) in a bottom
+  sheet (peek about 8.5rem, half 34% of the height, full 52%; drag the grip or press it). The stage never scrolls
+  away and keeps at least 30% of the height. Photo mode shows the bar and the stage alone.
 - Accessibility: every control is a real button or input with a name; tiles named with garment, colour and status;
   state never by colour alone; visible focus; 44 px touch targets; roving tabindex in the grid; the Wearing strip is
   the text alternative of the 3D; `prefers-reduced-motion` stops the turntable and eased cameras; the live region
@@ -496,11 +520,11 @@ breaks a caller.
     "bus": {"lane": "H", "exports": ["NAME", "LANE", "EVENTS", "create"],
             "instance": ["on", "off", "once", "emit", "clear", "dispose"]},
     "store": {"lane": "E", "exports": ["NAME", "LANE", "WHO", "QUALITIES", "CAMERAS", "HISTORY_MAX", "DRAFT_KEY", "emptyOutfit", "piece", "initialState", "create"],
-              "instance": ["get", "set", "subscribe", "outfit", "commit", "undo", "redo", "canUndo", "canRedo", "history", "reset", "persist", "restore", "ext", "dispose"]},
+              "instance": ["get", "set", "subscribe", "outfit", "commit", "seed", "undo", "redo", "canUndo", "canRedo", "history", "reset", "persist", "restore", "ext", "dispose"]},
     "data": {"lane": "C", "exports": ["NAME", "LANE", "CATEGORIES", "FACETS", "SORTS", "create"],
-             "instance": ["load", "ready", "query", "item", "group", "categories", "thumb", "storyLooks", "saveOutfits", "names", "dispose"]},
+             "instance": ["load", "ready", "query", "item", "group", "categories", "thumb", "storyLooks", "saveOutfits", "names", "info", "dispose"]},
     "viewer": {"lane": "A", "exports": ["NAME", "LANE", "CAMERAS", "AUTO_FRAME", "create"],
-               "instance": ["mount", "setCharacter", "dress", "preview", "endPreview", "camera", "highlight", "setHidden", "setQuality", "setStage", "renderTo", "stats", "three", "dispose"]},
+               "instance": ["mount", "setCharacter", "dress", "preview", "endPreview", "camera", "highlight", "setHidden", "setQuality", "setStage", "renderTo", "stats", "three", "showLook", "on", "wear", "dispose"]},
     "lighting": {"lane": "B", "exports": ["NAME", "LANE", "MOODS", "BACKDROPS", "MAX_LIGHTS", "ASPECTS", "PHOTO_MAX", "create"],
                  "instance": ["mount", "apply", "backdrop", "addLight", "updateLight", "removeLight", "openPhoto", "closePhoto", "capture", "dispose"]},
     "builder": {"lane": "E", "exports": ["NAME", "LANE", "ACTIONS", "STATUS", "create"],
@@ -512,14 +536,14 @@ breaks a caller.
     "share": {"lane": "G", "exports": ["NAME", "LANE", "LINK_PREFIX", "create"],
               "instance": ["open", "close", "code", "file", "link", "readLink", "importText", "card", "dispose"]},
     "index": {"lane": "H", "exports": ["CONTRACT_VERSION", "PREFIX", "MODULES", "REGIONS", "BUDGETS", "LAYOUTS", "SHEETS", "SHORTCUTS",
-                                     "QUALITY_CHOICES", "layoutFor", "statusCounts", "mount", "update", "unmount"]}
+                                     "QUALITY_CHOICES", "DEBUG_KEY", "layoutFor", "statusCounts", "mount", "update", "unmount"]}
   },
   "events": ["store:change", "host:update", "char:change", "layout:change", "outfit:change", "item:try", "item:preview", "item:preview-end",
              "item:fav", "item:select", "viewer:pick", "viewer:ready", "viewer:progress", "viewer:lost", "camera:change",
              "light:change", "photo:open", "photo:close", "quality:change", "look:wear", "check:result", "write:request",
              "write:done", "share:open", "toast", "announce", "error"],
   "host": ["contract", "version", "demo", "file", "who", "api", "T", "esc", "lang", "experimental", "models3d", "loadModels3d",
-           "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "outfitSlots", "close"],
+           "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "outfitSlots", "lost", "close"],
   "strings": ["Try the new Wardrobe (preview)",
               "An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.",
               "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.",
@@ -570,6 +594,21 @@ breaks a caller.
   - the contract's checked strings: the base shell's placeholder line ("The new Wardrobe is being built...") is gone
     from the page; the footer's first line, Write to save, the Write sheet's title, Keyboard shortcuts and Wearing are
     checked instead.
+
+- Contract 1, wdx-polish-157 (lane H's polish pass, additions only):
+  - host: `lost(quality)` (the viewer no longer calls `window.SGQuality3D.lost` itself).
+  - store: `seed()` joins section 14; the builder seeds after every read of the save's outfits, so the editor opens
+    dressed as the save is (the strip, the avatar and Looks' "Wearing now" agree).
+  - data: `info(who)`; `Item.m3d.hdp`; a Look's `gameOutfit`, which looks.js keeps and viewer.showLook reads (no more
+    parsing `story:<id>`); app.js m3dManifest keeps the HD+ face hair as `hdpFace`.
+  - viewer: `on`, `wear`, `showLook` join section 14; strand hair keeps under `HAIR_TRIS` per file.
+  - builder: actions `untested`, `acknowledge`, Outfit fields `allowUntested`, `acknowledgeUnverified` (section 6 and
+    7, unchanged); the selected piece's whole name under the strip.
+  - lighting: the 4 extra moods are named here; the shell mounts lighting into the stage (`REGIONS.stage` is
+    ['viewer', 'lighting']), its own mount on viewer:ready stays as a fallback.
+  - index: `DEBUG_KEY` and the QA hook `window.__wdxDebug`; the phone's Wearing tab and sheet panel; the stage keeps
+    30% of the phone's height.
+  - words: dev_scratch/i18n/delta_158_wdx_polish.py.
 
 ## 16. Switch-over plan (later; not done in the preview)
 

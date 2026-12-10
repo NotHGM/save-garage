@@ -207,9 +207,9 @@
 .wdx-shell[data-wdx-layout="phone"] .wdx-keys-b { display: none; }
 .wdx-shell[data-wdx-layout="phone"] .wdx-full-b { display: inline-grid; }
 .wdx-shell[data-wdx-layout="phone"] .wdx-bar { flex-wrap: nowrap; gap: var(--sg-space-2); }
-.wdx-shell[data-wdx-layout="phone"] .wdx-who-b { padding-inline: .75rem .85rem; min-block-size: 38px; }
+.wdx-shell[data-wdx-layout="phone"] .wdx-who-b { padding-inline: .75rem .85rem; min-block-size: 44px; }
 .wdx-shell[data-wdx-layout="phone"] .wdx-q { display: none; }   /* phones keep the page's quality (View settings); HD stays a choice there */
-.wdx-shell[data-wdx-layout="phone"] .wdx-hist .wdx-sb { inline-size: 38px; block-size: 38px; }
+.wdx-shell[data-wdx-layout="phone"] .wdx-hist .wdx-sb { inline-size: 44px; block-size: 44px; }
 .wdx-shell[data-wdx-layout="phone"] .wdx-wearbox { padding: .2rem .35rem; border-radius: var(--sg-radius-md); }
 .wdx-shell[data-wdx-layout="phone"] .wdx-foot { padding: .35rem; gap: .35rem; border-radius: var(--sg-radius-lg); }
 .wdx-shell[data-wdx-layout="phone"] .wdx-sum { flex-basis: 100%; padding-inline: .5rem; }
@@ -259,7 +259,7 @@
 .wdx-shell[data-wdx-full="true"] .wdx-panel .wdx-ph { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; }
 .wdx-shell[data-wdx-full="true"]:not([data-wdx-panel="browse"]) .wdx-p-browse, .wdx-shell[data-wdx-full="true"]:not([data-wdx-panel="looks"]) .wdx-p-looks { display: none; }
 .wdx-shell[data-wdx-full="true"] .wdx-grip {
-  grid-area: grip; display: grid; place-items: center; block-size: 28px; margin-block-end: calc(-1 * .4rem); padding: 0; border: 1px solid var(--sg-line-1); border-block-end: 0;
+  grid-area: grip; display: grid; place-items: center; block-size: 44px; margin-block-end: calc(-1 * .4rem); padding: 0; border: 1px solid var(--sg-line-1); border-block-end: 0;
   border-start-start-radius: var(--sg-radius-lg); border-start-end-radius: var(--sg-radius-lg); background: var(--sg-surface-1); cursor: grab; touch-action: none;
 }
 .wdx-grip > span { inline-size: 2.75rem; block-size: 5px; border-radius: 3px; background: var(--sg-line-control); }

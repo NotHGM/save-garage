@@ -38,7 +38,7 @@ export const SORT_LABELS = Object.freeze([['relevance', 'Best match'], ['name', 
 // a worn piece's builder status -> [icon, words]; 'safe' and 'unknown' show nothing
 const STATUS_MARK = {added: ['plus', 'Will be added'], experimental: ['sign-caution', 'Experimental'], refused: ['lock', 'Can’t be written']};
 const HEX8 = /^[0-9a-f]{8}$/;
-const GRID = {min: 120, minNarrow: 92, gap: 10, text: 48};   // tile width (3 columns on a phone); the name and swatches under it
+const GRID = {min: 120, minNarrow: 92, gap: 10, text: 48, textTouch: 72};   // tile width (3 columns on a phone); the name and swatches under it (a 44 px colour button on touch)
 const LIST = {row: 64, gap: 4};
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const icon = (name, cls = '') => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -121,7 +121,7 @@ export function localQuery(items, p = {}, opts = {}) {
 
 // What fits in view: {cols, tileW, rowH, rows (total), first, last (rows to draw, inclusive), height}. Never more than
 // MAX_TILES tiles: the overscan shrinks first, then the rows drawn.
-export function layout({width = 360, height = 600, scrollTop = 0, count = 0, view = 'grid'} = {}) {
+export function layout({width = 360, height = 600, scrollTop = 0, count = 0, view = 'grid', text = GRID.text} = {}) {
   const w = Math.max(160, width);
   let cols = 1, tileW = w, rowH = LIST.row + LIST.gap;
   if (view !== 'list') {
@@ -130,7 +130,7 @@ export function layout({width = 360, height = 600, scrollTop = 0, count = 0, vie
     // a very wide panel gets bigger tiles rather than more of them than MAX_TILES can fill the view with
     for (;;) {
       tileW = Math.floor((w - GRID.gap * (cols - 1)) / cols);
-      rowH = tileW + GRID.text + GRID.gap;
+      rowH = tileW + text + GRID.gap;
       if (cols <= 2 || cols * (Math.ceil(Math.max(1, height) / rowH) + 1) <= MAX_TILES) break;
       cols--;
     }
@@ -163,6 +163,7 @@ export function marks(it, {worn = false, status = 'unknown', fav = false} = {}) 
 export function create(ctx = {}) {
   const bus = ctx.bus, store = ctx.store, host = ctx.host || {};
   const esc = typeof ctx.esc === 'function' ? ctx.esc : escHtml;
+  const touch = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   const tr = (s, ...a) => (typeof ctx.t === 'function' ? ctx.t(s, ...a) : String(s).replace(/\{(\d+)\}/g, (m, i) => a[i] ?? m));
   const offs = [];
   let el = null, box = null, scroller = null, space = null, ro = null;
@@ -299,7 +300,8 @@ export function create(ctx = {}) {
     void w;
     const cats = labels().cats;
     const have = base?.counts?.cat || {}, now = res.counts?.cat || {};
-    const all = Object.values(now).reduce((a, v) => a + v, 0);
+    // Everything: the list's own count while it is open (a model in two categories is one piece), else the categories' sum
+    const all = b.cat === 'all' && !res.loading ? res.total : Object.values(now).reduce((a, v) => a + v, 0);
     const list = cats.filter(c => (have[c.id] || 0) > 0 || b.cat === c.id);
     const out = [chip({attr: 'data-wdx-cat', val: 'all', label: 'Everything', count: all, on: b.cat === 'all', ic: icon(CAT_ICON.all)})];
     for (const c of list) out.push(chip({attr: 'data-wdx-cat', val: c.id, label: c.label, count: now[c.id] || 0, on: b.cat === c.id, ic: icon(CAT_ICON[c.id] || 'tag'), dim: !now[c.id]}));
@@ -362,6 +364,7 @@ export function create(ctx = {}) {
     if (filtersOpen) fp.innerHTML = filtersHtml();
     box.querySelector('[data-wdx-count]').textContent = countText();
     const sel = box.querySelector('[data-wdx-sort]');
+    sel.setAttribute('aria-label', tr('Sort'));            // the page's translator leaves a <select> alone
     sel.innerHTML = SORT_LABELS.map(([v, l]) => `<option value="${v}"${b.sort === v ? ' selected' : ''}>${esc(tr(l))}</option>`).join('');
     for (const v of box.querySelectorAll('[data-wdx-view]')) v.setAttribute('aria-pressed', String(v.dataset.wdxView === (b.view || 'grid')));
     scroller.dataset.wdxLayout = b.view === 'list' ? 'list' : 'grid';
@@ -384,6 +387,14 @@ export function create(ctx = {}) {
     const cs = it.colours || [];
     if (cs.length < 2) return '';
     const wn = worn();
+    // a touch screen: the dots are one button (44 px high) that puts on the next colour, as ] does on a keyboard
+    if (touch()) {
+      const k = cs.indexOf(cur), nx = cs[(k + 1) % cs.length], nm = (item(nx) || it).colour?.name || '';
+      return `<button type="button" class="wdx-sw wdx-sw-next" tabindex="-1" data-wdx-sw-next="${nx}" aria-label="${esc(tr('Next colour'))}${nm ? esc(`: ${nm}`) : ''}" data-no-i18n>${cs.slice(0, SWATCHES).map(c => {
+        const rgb = (item(c) || it).colour?.rgb || '';
+        return `<span class="wdx-sw-b${c === cur ? ' wdx-is-on' : ''}${wn.has(c) ? ' wdx-is-worn' : ''}" aria-hidden="true"${rgb ? ` style="--wdx-c: ${esc(rgb)}"` : ''}></span>`;
+      }).join('')}${cs.length > SWATCHES ? `<span class="wdx-sw-more" aria-hidden="true">+${cs.length - SWATCHES}</span>` : ''}</button>`;
+    }
     let list = cs.slice(0, SWATCHES);
     if (!list.includes(cur)) list = [...list.slice(0, SWATCHES - 1), cur];
     const more = cs.length - list.length;
@@ -447,7 +458,7 @@ export function create(ctx = {}) {
   function draw(all = false) {
     if (!scroller) return;
     const m = measure(), b = B();
-    const next = layout({width: m.width, height: m.height, scrollTop: scroller.scrollTop, count: res.ids.length, view: b.view});
+    const next = layout({width: m.width, height: m.height, scrollTop: scroller.scrollTop, count: res.ids.length, view: b.view, text: touch() ? GRID.textTouch : GRID.text});
     const reflow = !lay || next.cols !== lay.cols || next.rowH !== lay.rowH;
     lay = next;
     const hadFocus = scroller.contains(document.activeElement);
@@ -658,9 +669,10 @@ export function create(ctx = {}) {
     if (!cell) return;
     const i = +cell.dataset.wdxI, qid = tile(i), it = item(qid);
     if (press?.fired) { press = null; e.preventDefault(); return; }       // the end of a long-press, not a tap
-    const sw = t.closest('[data-wdx-sw]');
+    const sw = t.closest('[data-wdx-sw]'), nx = t.closest('[data-wdx-sw-next]');
     focusIdx = i;
     if (t.closest('[data-wdx-fav]')) { toggleFav(shown(qid)); return; }
+    if (nx) { pickColour(it, nx.dataset.wdxSwNext); tryOn(nx.dataset.wdxSwNext); draw(true); return; }
     if (sw) { pickColour(it, sw.dataset.wdxSw); tryOn(sw.dataset.wdxSw); draw(true); return; }
     if (t.closest('[data-wdx-try]')) {
       const id = shown(qid);
@@ -787,7 +799,7 @@ export function create(ctx = {}) {
         </div>
         <div class="wdx-br-filters" id="wdx-br-filters" data-wdx-filters hidden></div>
       </div>
-      <div class="wdx-br-scroll" data-wdx-scroll>
+      <div class="wdx-br-scroll" data-wdx-scroll tabindex="0">
         <div class="wdx-br-space" data-wdx-space role="grid" aria-label="Pieces" aria-rowcount="0" aria-colcount="1"></div>
         <div class="wdx-br-empty" data-wdx-empty hidden>${icon('search', 'wdx-br-eicon')}<p>Nothing matches. Try fewer words, another category or fewer filters.</p><button type="button" class="btn small" data-wdx-reset>Show everything</button></div>
         <div class="wdx-br-loading" data-wdx-loading hidden aria-hidden="true">${'<span class="wdx-br-ghost"></span>'.repeat(12)}</div>
@@ -816,6 +828,12 @@ export function create(ctx = {}) {
     on(space, 'pointercancel', onUp);
     on(space, 'contextmenu', e => { if (press) e.preventDefault(); });   // a long-press previews, it doesn't open the menu
     on(space, 'focusout', onFocusOut);
+    // the list itself takes focus (a keyboard can scroll it while it loads or is empty); arriving from outside, focus goes
+    // on to the current tile, so a Tab lands where the arrows work
+    on(scroller, 'focus', e => {
+      if (e.target !== scroller || scroller.contains(e.relatedTarget)) return;
+      space.querySelector('[data-wdx-try][tabindex="0"]')?.focus({preventScroll: true});
+    });
     on(space, 'focusin', e => { const c = tileOf(e); if (c && e.target.matches('[data-wdx-try]')) focusIdx = +c.dataset.wdxI; });
     on(scroller, 'scroll', schedule, {passive: true});
     if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => { pad = null; schedule(); }); ro.observe(scroller); }

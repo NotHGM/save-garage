@@ -268,7 +268,7 @@ export function create(ctx = {}) {
         const {THREE, S, H, L, V} = M;
         L.fixNormals(obj, S.greenUp(src.url));
         const segs = H.countSegments(obj);
-        if (segs) await H.buildAll(THREE, obj, {shared: hairShared, msaa: v.quality !== 'simple', tier, yieldFn: () => slicer.yield()});
+        if (segs) await H.buildAll(THREE, obj, {shared: hairShared, msaa: v.quality !== 'simple', tier, phone: phone(), yieldFn: () => slicer.yield()});
         if (kind === 'base') { await slicer.yield(); L.weldSeams(THREE, obj); }
         V.shareTree(obj);
         await L.uploadTextures(v.renderer, obj, slicer);
@@ -980,8 +980,9 @@ export function create(ctx = {}) {
   function onLost(e) {
     e.stopPropagation?.();
     const lostQ = e.detail?.quality || view?.quality || quality;
-    const Q = typeof globalThis !== 'undefined' ? globalThis.SGQuality3D : null;
-    const again = Q?.lost ? Q.lost(lostQ) : lostQ !== 'simple';
+    // the page's rule through the host (CONTRACT.md 3, host.lost); without one, again unless it was Simple already
+    let again = lostQ !== 'simple';
+    try { if (typeof host.lost === 'function') again = !!host.lost(lostQ); } catch { /* the page's rule failed: keep ours */ }
     emit('viewer:lost', {quality: lostQ});
     teardown();
     if (again) { quality = 'simple'; lostNote = t('The 3D view ran out of memory, so it’s on Simple quality now.'); note(lostNote); setTimeout(() => { if (!disposed) setCharacter(who, {shape}).then(() => setTimeout(() => { if (lostNote) { lostNote = ''; note(''); } }, 6000)); }, 0); }

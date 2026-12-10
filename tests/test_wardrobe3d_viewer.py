@@ -242,7 +242,10 @@ console.log(JSON.stringify({t: [...sp.t].map(x => +x.toFixed(3)), strands: sp.st
   w1: +W1.getX(0).toFixed(6), t1: [W1.getZ(0), W1.getW(2)], w2: W2.getX(0), slot2: m2.userData.sgHair, slot1: m1.userData.sgHair,
   a2c: [m1.material.alphaToCoverage, m2.material.alphaToCoverage, !!m2.material.defines.SG_HASHED], lights: m1.material.lights,
   width: [m1.material.defines.SG_CLONES, m2.material.defines.SG_CLONES, (await H.buildHair(THREE, Object.assign(new THREE.LineSegments(geoOf(null)), {name: 'hair_1'}), {shared, tier: 'web'})).geometry.instanceCount], sharedRes: m1.material.uniforms.sgRes === shared.sgRes,
-  n, built, left: root.children.map(o => o.type), hits: ray.intersectObject(copy).length}));''' % url('viewer-hair.js'), cwd=d)
+  n, built, left: root.children.map(o => o.type), hits: ray.intersectObject(copy).length,
+  // the triangle budget: a big web style loses children first, never strands; phones get less
+  cap: [H.clonesWithin('web', 30000), H.clonesWithin('web', 46000), H.clonesWithin('web', 46000, {phone: true}), H.clonesWithin('web', 900000),
+        H.clonesWithin('hd', 100000), H.clonesWithin('hdp', 5000000)]}));''' % url('viewer-hair.js'), cwd=d)
         self.assertEqual(out['t'], [0, 0.333, 0.667, 1, 0, 0.5, 1])
         self.assertEqual(out['strands'], 2)
         self.assertEqual(out['segs'], 5)                        # HD+ draws every strand once
@@ -260,6 +263,7 @@ console.log(JSON.stringify({t: [...sp.t].map(x => +x.toFixed(3)), strands: sp.st
         self.assertEqual(out['built'], 5)
         self.assertEqual(out['left'], ['Mesh'])
         self.assertGreater(out['hits'], 0)
+        self.assertEqual(out['cap'], [3, 2, 1, 1, 2, 1], 'children dropped to stay under HAIR_TRIS, at least the strand itself')
 
 
 @unittest.skipUnless(NODE, 'Node.js is not installed')

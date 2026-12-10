@@ -8147,5 +8147,13 @@
 "Three-quarter": "Tre quarti",
 "High detail: {0} of {1} pieces loaded": "Alto dettaglio: {0} di {1} capi caricati",
 "3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "Vista 3D. Trascina o usa le frecce per ruotare, più e meno per lo zoom, da 1 a 7 per le inquadrature, R per ripristinare.",
-"The 3D view ran out of memory, so it’s on Simple quality now.": "La vista 3D ha esaurito la memoria, quindi ora usa la qualità Semplice."
+"The 3D view ran out of memory, so it’s on Simple quality now.": "La vista 3D ha esaurito la memoria, quindi ora usa la qualità Semplice.",
+"Selected piece": "Capo scelto",
+"Show the whole look in high detail": "Mostra tutto il look in alta definizione",
+"Back to your outfit": "Torna al tuo outfit",
+"Loading the whole look in high detail…": "Caricamento di tutto il look in alta definizione…",
+"Showing the whole story look. Put anything on to go back to your outfit.": "Stai vedendo tutto il look della storia. Indossa qualsiasi cosa per tornare al tuo outfit.",
+"Showing the whole story look.": "Stai vedendo tutto il look della storia.",
+"This look has no high detail model.": "Questo look non ha un modello in alta definizione.",
+"Next colour": "Colore successivo"
 }

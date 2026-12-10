@@ -180,6 +180,7 @@ function syncBar(ctx) {
 function drawQuality(ctx) {
   const sel = q(ctx, '[data-wdx-quality]');
   if (!sel) return;
+  sel.setAttribute('aria-label', ctx.t('3D quality'));         // the page's translator leaves a <select> alone
   const hasHdp = !!ctx.host.models3d?.()?.manifest?.hdplus;
   const now = ctx.store.get().quality === 'hd' && hasHdp && ctx.prefs.get('hdplus', false) ? 'hdp' : ctx.store.get().quality;
   sel.innerHTML = QUALITY_CHOICES.filter(([k]) => k !== 'hdp' || hasHdp)
@@ -583,7 +584,28 @@ export async function mount(root, host = {}) {
   await setWho(ctx, ctx.store.get().who || who0);
   syncBar(ctx);
   drawFooter(ctx);
+  debugHook(ctx, me);
   return {ctx, update, unmount};
+}
+
+// the QA hook (CONTRACT.md, index.js): read-only numbers for tests/ui/wardrobe3d (whose probe sets window.__wdxQA before
+// the page loads) or anyone who sets localStorage 'sg-wdx-debug' to '1'; never there otherwise, gone at unmount
+export const DEBUG_KEY = 'sg-wdx-debug';
+function debugHook(ctx, me) {
+  if (typeof window === 'undefined') return;
+  let on = !!window.__wdxQA;
+  try { on ||= localStorage.getItem(DEBUG_KEY) === '1'; } catch { /* storage off */ }
+  if (!on) return;
+  const safe = f => { try { return f(); } catch { return null; } };
+  window.__wdxDebug = Object.freeze({
+    contract: CONTRACT_VERSION,
+    stats: () => safe(() => ctx.viewer?.stats?.() || null),
+    layout: () => ctx.layout(),
+    who: () => ctx.store.get().who,
+    worn: () => safe(() => ctx.store.outfit().pieces.map(p => p.id)) || [],
+    status: () => safe(() => ({...(me.ui.check[ctx.store.get().who]?.pieces || {})})) || {},
+  });
+  me.offs.push(() => { if (window.__wdxDebug?.contract === CONTRACT_VERSION) delete window.__wdxDebug; });
 }
 
 // the page drew again (another save, the language, the 3D list arrived): the modules hear host:update

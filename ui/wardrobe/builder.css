@@ -42,7 +42,11 @@
 }
 .wdx .wdx-chip-pic .icon { inline-size: 1.5rem; block-size: 1.5rem; }
 .wdx .wdx-chip-txt { display: grid; gap: .15rem; min-inline-size: 0; }
-.wdx .wdx-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sg-text-small); font-weight: 600; }
+/* the name on up to two lines (the whole name is in its title and under the strip when selected) */
+.wdx .wdx-chip-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  font-size: var(--sg-text-small); font-weight: 600; line-height: 1.25;
+}
 .wdx .wdx-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; line-height: 1.2; color: var(--sg-text-2); }
 .wdx .wdx-badge .icon { flex: none; inline-size: .95rem; block-size: .95rem; }
 .wdx .wdx-badge.wdx-is-safe { color: var(--sg-sign-green-text); }
