@@ -424,6 +424,20 @@ class CurlShimWithGarlic(unittest.TestCase):
     """The engine's own Garlic through the shim instead of curl, against tests/sendback_sim.py's fake GarlicSaves: the
     same outcome as with curl."""
 
+    def setUp(self):
+        # sendback_sim.load_engine re-imports garlic, relayworker and localworker fresh; put the modules (and sys.path)
+        # back afterwards, or tests run later in the same process see a second copy of those modules
+        self._mods = {m: sys.modules.get(m) for m in ('garlic', 'relayworker', 'localworker', 'curlshim', 'sendback_sim')}
+        self._path = list(sys.path)
+
+    def tearDown(self):
+        for m, mod in self._mods.items():
+            if mod is None:
+                sys.modules.pop(m, None)
+            else:
+                sys.modules[m] = mod
+        sys.path[:] = self._path
+
     def test_fast_and_one_5xx(self):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import sendback_sim as sim
