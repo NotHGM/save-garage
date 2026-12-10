@@ -207,4 +207,10 @@ body.st-open { overflow: hidden; }
 .st-hand-k { color: var(--st-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-hand-bar { height: 4px; background: rgba(255, 255, 255, .07); }
 .st-hand-bar i { display: block; height: 100%; background: var(--st-acc); }
+/* VEHICLE STATS in the studio: the bars in its own colours */
+.st .vs-bar { border-radius: 0; background: rgba(255, 255, 255, .07); }
+.st .vs-bar i { background: rgba(255, 255, 255, .45); border-radius: 0; }
+.st .vs-bar b, .st .vs-v small { background: var(--st-acc); color: var(--st-acc); }
+.st .vs-v small { background: none; }
+.st .vs-k, .st .vs-d { font-size: 12px; }
 .st-hand-v { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }

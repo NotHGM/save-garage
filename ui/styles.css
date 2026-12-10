@@ -2057,6 +2057,20 @@ button.w3e-wpic { cursor: pointer; }
 .ga-part-pill { display: inline-flex; align-items: center; min-height: 1.4rem; padding: .08rem .52rem; border-radius: var(--sg-radius-pill);
   background: var(--sg-surface-sunken); border: 1px solid var(--sg-line-1); color: var(--sg-text-2); font-size: .75rem; font-weight: 500; }
 .ga-picks .ga-plate-err { grid-column: 1 / -1; }
+/* VEHICLE STATS (1.57.0): the estimated bars (stock, and the gain the upgrades add on top), in the Garage and the studio */
+.vs-card { display: grid; gap: .35rem; }
+.vs-r { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) 3.2rem; align-items: center; gap: .55rem; font-size: .78rem; }
+.vs-k { color: var(--sg-text-2); font-weight: 600; }
+.vs-bar { position: relative; height: .42rem; border-radius: var(--sg-radius-pill); background: var(--sg-surface-sunken); overflow: hidden; }
+.vs-bar i { position: absolute; inset: 0 auto 0 0; background: var(--sg-text-3); border-radius: inherit; }
+.vs-bar b { position: absolute; top: 0; bottom: 0; background: var(--sg-sun-gold); }
+.vs-v { text-align: end; font-variant-numeric: tabular-nums; color: var(--sg-text-1); font-weight: 650; }
+.vs-v small { color: var(--sg-sun-gold); font-weight: 700; }
+.vs-d { grid-column: 2 / -1; color: var(--sg-text-1); }
+.vs-fit { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .1rem 0 0; font-size: .75rem; color: var(--sg-text-3); }
+.vs-boost { color: var(--sg-text-3); }
+.ga-lmore { margin-top: .4rem; }
+.ga-lmore-panel { margin-top: .5rem; }
 /* an aircraft called with ScooterBrothers (1.53.0, experimental): its switch, and the warning under the pick */
 .ga-sel.ga-call { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .4rem; align-self: center; }
 .ga-picks .ga-call-note { grid-column: 1 / -1; margin: 0; }
