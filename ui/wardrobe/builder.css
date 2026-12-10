@@ -17,7 +17,7 @@
 
 /* the strip: one row of chips that scrolls sideways (a swipe on a phone) */
 .wdx .wdx-chips {
-  list-style: none; margin: 0; padding: .15rem .1rem .5rem; display: flex; gap: .5rem; overflow-x: auto;
+  list-style: none; margin: 0; padding: .15rem .1rem .5rem; display: flex; align-items: flex-start; gap: .5rem; overflow-x: auto;
   scroll-snap-type: x proximity; overscroll-behavior-inline: contain; scrollbar-width: thin;
 }
 .wdx .wdx-chip {
@@ -25,6 +25,8 @@
   border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1);
   border-inline-start: 3px solid var(--sg-line-2); scroll-snap-align: start;
 }
+/* 1.57.0 (wardrobeux): a piece with ways of wearing gets the room for them on one line, so the strip stays low */
+.wdx .wdx-chip:has(.wdx-seg) { inline-size: 19.5rem; }
 .wdx .wdx-chip.wdx-is-safe { border-inline-start-color: var(--sg-sign-green); }
 .wdx .wdx-chip.wdx-is-added { border-inline-start-color: var(--sg-lagoon); }
 .wdx .wdx-chip.wdx-is-experimental { border-inline-start-color: var(--sg-sign-yellow); }
@@ -67,7 +69,7 @@
 .wdx .wdx-chip-acts { display: flex; gap: .3rem; margin-block-start: auto; }
 .wdx .wdx-off { margin-inline-start: auto; }
 .wdx .wdx-ib {
-  inline-size: 36px; block-size: 36px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  inline-size: 34px; block-size: 34px; display: grid; place-items: center; padding: 0; cursor: pointer;
   border-radius: 50%; border: 1px solid transparent; background: var(--sg-surface-2); color: var(--sg-text-2);
 }
 .wdx .wdx-ib .icon { inline-size: 1.05rem; block-size: 1.05rem; }

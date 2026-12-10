@@ -772,6 +772,28 @@ img[src$="jason-portrait-1200.webp"] { --eyes-x: .525; --eyes-y: .275; }
 .nw3-switch .note { flex: 1 1 22rem; margin: 0; color: var(--sg-text-3); font-size: var(--sg-text-small); }
 .wd-stage-card:has(> .wdx-host) { scroll-margin-block-start: var(--sg-space-3); }
 html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
+/* 1.57.0 (wardrobeux): "Play as another character" at the top of Clothing & style and the Barber (app.js clPromo), lit
+   in Lucia's or Jason's colour so it isn't missed; the characters on offer as name tags, the Experimental tag beside */
+.cl-promo {
+  --cl-tube: var(--sg-tube-lucia);
+  display: grid; gap: var(--sg-space-3); min-width: 0; padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-lg);
+  border: 1px solid color-mix(in oklab, var(--cl-tube) 50%, var(--sg-line-2));
+  background: linear-gradient(115deg, color-mix(in oklab, var(--cl-tube) 16%, var(--sg-surface-1)), var(--sg-surface-1) 65%); box-shadow: var(--sg-elev-1);
+}
+.cl-promo:has([data-who="jason"]) { --cl-tube: var(--sg-tube-jason); }
+.cl-promo-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
+.cl-promo-head h3 { margin: 0; font-size: var(--sg-text-h3); }
+.cl-promo-ic { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; background: var(--sg-surface-3); color: var(--cl-tube); box-shadow: 0 0 0 2px color-mix(in oklab, var(--cl-tube) 35%, transparent); }
+.cl-promo-ic .icon { inline-size: 1.3rem; block-size: 1.3rem; }
+.cl-promo-t { margin: 0; max-inline-size: var(--sg-measure, 70ch); color: var(--sg-text-2); }
+.cl-promo-list { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); margin: 0; padding: 0; list-style: none; }
+.cl-promo-who { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 2.25rem; padding-block: .2rem; padding-inline: .2rem .85rem; border-radius: var(--sg-radius-pill);
+  background: var(--sg-surface-2); border: 1px solid var(--sg-line-2); font-weight: 600; font-size: var(--sg-text-small); }
+.cl-promo-who.is-on { border-color: var(--sg-accent-solid); box-shadow: 0 0 0 1px var(--sg-accent-solid); }
+.cl-promo-who.is-more { padding-inline: .85rem; color: var(--sg-text-2); font-weight: 400; }
+.cl-promo-av { display: grid; place-items: center; inline-size: 1.85rem; block-size: 1.85rem; border-radius: 50%; background: color-mix(in oklab, var(--cl-tube) 30%, var(--sg-surface-3)); color: var(--sg-text-1); font-weight: 700; }
+.cl-promo-warn { margin: 0; font-size: var(--sg-text-small); color: var(--sg-sign-yellow-text); }
+.cl-promo .row { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
 
 /* Compact bulk-unlock card at top of Clothing & style */
 .wd-bulk-card {
