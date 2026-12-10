@@ -148,6 +148,9 @@ class Wiring(unittest.TestCase):
     def test_tabs_and_handlers(self):
         bar = self._fn_body('mmTabBar')
         self.assertIn("['stk', '🏷', 'Stickers', stks], ['lab', '⚡', 'Glitch lab', 0]", bar)
+        mm = self._fn_body('mmEditor')                      # each tab has its pane
+        self.assertIn("stk: () => pmPanel(s, car, src, 'stk')", mm)
+        self.assertIn("lab: () => pmPanel(s, car, src, 'lab')", mm)
         handled = set(re.findall(r"'(pm-[a-z0-9-]+)'", self._fn_body('pmAct')))
         block = self.app[self.app.index('  // ---- MY MODS 1.57.0: STICKERS, STACKED LIVERIES'):self.app.index('  // MY MODS: what this car has from My Mods')]
         rendered = set(re.findall(r'data-act="(pm-[a-z0-9-]+)"', block))
