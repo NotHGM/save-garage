@@ -95,7 +95,7 @@ class NoFilesTests(Uploads):
             self.assertIn("'%s'" % hint, JS[JS.index('const NO_FILES'):JS.index('function uploadNoFilesHelp(')])
         self.assertIn("'Delete the GTA VI save on the PS5.', AFTER_DELETE", body)
         self.assertIn('callout danger', body)
-        self.assertIn("${noFiles ? uploadNoFilesHelp(job.hint) : ''}", JS)
+        self.assertIn("${noFiles ? uploadNoFilesHelp(refusal.hint, refusal) : ''}", JS)   # keynote-157: it stays after a reconnect
 
     def test_its_texts_in_every_language(self):
         self.assertEqual(len(LANGS), 12)

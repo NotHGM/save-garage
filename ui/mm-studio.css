@@ -4,235 +4,304 @@
    CREDITS.md. Only the rules of the parts Save Garage took are kept (no high-quality files, no Import 3D models).
    Also from his fork, in the second 1.57.0 port: the rules of the presets (.st-mg-on, .st-pre-*), with the handling
    bars, the fitment mark and the error line added for Save Garage's own data. */
-/* MY MODS: CAR STUDIO (app.js stEditor). Save Garage's own workbench look (2026-12-09): a slim bar on top, the cars in
-   a column on the left, the 3D view framed in the middle, a dense parts panel on the right. Square corners, neutral
-   hairlines, the Vice sunset as the one accent; rows kept short so a whole category fits without scrolling. */
+/* MY MODS: CAR EDITOR STUDIO (app.js stEditor), the Garage's one car editor since 1.57.0 (studiomerge: the Mod shop is
+   in it). Its layout is expcodes' (the cars on the left, the 3D view in the middle, the parts on the right, Undo, Redo
+   and Done on top); its look is Save Garage's own (ui/tokens.css): the night-indigo surfaces as rounded cards on the
+   page's canvas, Archivo for headings and Onest for text, the sunset for "act" (Done) and the selected section,
+   flamingo for what is picked, sun gold for what will change when you save, the app's focus ring, pills and radii. */
 body.st-open { overflow: hidden; }
 .st {
-  --st-bg: #0b0c10;
-  --st-pane: #121318;
-  --st-pane-hi: #191b22;
-  --st-line: rgba(255, 255, 255, .07);
-  --st-line-hi: rgba(255, 255, 255, .16);
-  --st-text: #eceef3;
-  --st-dim: #9298a6;
-  --st-faint: #636978;
-  --st-acc: var(--sg-tangerine, #ff943c);
-  --st-acc-ink: #1d0f04;
-  --st-acc-soft: rgba(255, 148, 60, .13);
-  --st-top: 44px;
-  --st-cars: 208px;
-  --st-side: clamp(420px, 32vw, 640px);
-  position: fixed; inset: 0; z-index: 900; margin: 0 !important; padding: 0 !important; max-width: none !important;
-  background: var(--st-bg); color: var(--st-text); font-family: "Onest SG", system-ui, sans-serif; font-size: 13px; overflow: hidden;
-  display: grid; grid-template-columns: var(--st-cars) minmax(0, 1fr) var(--st-side); grid-template-rows: var(--st-top) minmax(0, 1fr);
+  --st-cars: 15rem;
+  --st-side: clamp(26rem, 33vw, 42rem);
+  --st-gap: var(--sg-space-3);
+  --st-row-h: 2.5rem;
+  position: fixed; inset: 0; z-index: 900; margin: 0 !important; max-width: none !important;
+  display: grid; grid-template-columns: var(--st-cars) minmax(0, 1fr) var(--st-side); grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--st-gap); padding: var(--st-gap) !important; overflow: hidden;
+  background: radial-gradient(60rem 22rem at 50% -8rem, rgb(250 40 137 / .10), transparent 70%), var(--sg-bg);
+  color: var(--sg-text-1); font: var(--sg-text-weight) var(--sg-text-small)/var(--sg-leading-ui) var(--sg-font-text);
   border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
 }
-.st * { box-sizing: border-box; border-radius: 0; }
+.st *, .st *::before, .st *::after { box-sizing: border-box; }
 .st button { font: inherit; color: inherit; cursor: pointer; }
-.st button:disabled { cursor: default; opacity: .35; }
-.st .icon { width: 16px; height: 16px; flex: none; }
-.st :focus-visible { outline: 1px solid var(--st-acc); outline-offset: -1px; }
+.st button:disabled { cursor: not-allowed; opacity: .42; }
+.st .icon { width: 1.1rem; height: 1.1rem; flex: none; }
+.st :focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+/* a card of the studio: the app's raised surface */
+.st-top, .st-strip, .st-panel { background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-lg); box-shadow: var(--sg-elev-1); }
 
-/* top bar */
-.st-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 0 8px; background: var(--st-pane);
-  border-bottom: 1px solid var(--st-line); min-width: 0; }
-.st-icon { width: 30px; height: 30px; border: 0; background: transparent; display: grid; place-items: center; color: var(--st-dim); }
-.st-icon:hover:not(:disabled) { background: rgba(255, 255, 255, .07); color: var(--st-text); }
-.st-brand { font-family: "Archivo SG", "Onest SG", sans-serif; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-.st-top .pm-badge { border-radius: 0 !important; transform: scale(.88); }
-.st-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin-left: 10px; padding-left: 14px; border-left: 1px solid var(--st-line); overflow: hidden; }
-.st-title b { font-family: "Archivo SG", "Onest SG", sans-serif; font-size: 16px; font-weight: 750; white-space: nowrap; }
-.st-kicker { color: var(--st-dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st-pill { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; color: var(--st-dim);
-  border: 1px solid var(--st-line-hi); white-space: nowrap; align-self: center; }
-.st-pill.is-ed { color: var(--st-acc); }
+/* top bar: the studio's name, the car, the counts, Undo and Redo, Done */
+.st-top { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sg-space-3); min-width: 0; padding: var(--sg-space-2) var(--sg-space-3); }
+.st-icon { width: var(--sg-control-h-sm); height: var(--sg-control-h-sm); flex: none; display: grid; place-items: center; padding: 0; border: 1px solid transparent;
+  border-radius: var(--sg-radius-pill); background: transparent; color: var(--sg-text-2);
+  transition: background-color var(--sg-dur-fast) var(--sg-ease-out), color var(--sg-dur-fast) var(--sg-ease-out); }
+.st-icon:hover:not(:disabled) { background: rgb(255 255 255 / .07); color: var(--sg-text-1); }
+.st-brand { font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.375rem)/1 var(--sg-font-display); font-stretch: var(--sg-display-stretch);
+  letter-spacing: var(--sg-tracking-display); white-space: nowrap; }
+.st-top .risk, .st-top .pm-badge { white-space: nowrap; flex: none; }
+.st-title { display: flex; align-items: baseline; gap: var(--sg-space-2); min-width: 0; margin-inline-start: var(--sg-space-2); padding-inline-start: var(--sg-space-3);
+  border-inline-start: 1px solid var(--sg-line-2); overflow: hidden; }
+.st-title b { font: 700 var(--sg-text-body)/1.2 var(--sg-font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.st-kicker { color: var(--sg-text-3); font-size: var(--sg-text-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-pill { display: inline-flex; align-items: center; min-height: 1.35rem; padding: .05rem .55rem; border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-2);
+  font-size: .75rem; font-weight: 650; color: var(--sg-text-2); white-space: nowrap; align-self: center; }
+.st-pill.is-ed { color: var(--sg-text-projected); border-color: rgb(251 210 107 / .45); }
 .st-sp { flex: 1; }
-.st-count { color: var(--st-dim); font-size: 12px; white-space: nowrap; }
-.st-count b { color: var(--st-text); font-weight: 700; }
-.st-ur { display: flex; }
+.st-count { color: var(--sg-text-3); font-size: var(--sg-text-label); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st-count b { color: var(--sg-text-1); font-weight: 700; }
+.st-ur { display: flex; gap: .15rem; }
 .st-redo .icon { transform: scaleX(-1); }
-.st-done { height: 30px; padding: 0 14px; border: 0; background: var(--st-acc); color: var(--st-acc-ink) !important; font-weight: 750;
-  display: inline-flex; align-items: center; gap: 6px; }
-.st-done:hover { filter: brightness(1.08); }
+.st-done { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .45rem; min-height: var(--sg-control-h-sm); padding: .35rem 1.1rem;
+  border: 1px solid transparent; border-radius: var(--sg-radius-pill); background: var(--sg-sunset); color: var(--sg-text-on-accent) !important; font-weight: 650;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 8px 22px -10px rgb(250 40 137 / .8); white-space: nowrap; }
+.st-done::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: var(--sg-sunset-hi); opacity: 0; transition: opacity var(--sg-dur-fast) var(--sg-ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .st-done:hover::before { opacity: 1; }
+  .st-done:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), var(--sg-glow-sunset); }
+}
+.st-done:active { transform: scale(var(--sg-press)); }
 
 /* the cars, a column on the left */
-.st-strip { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-height: 0; background: var(--st-pane); border-right: 1px solid var(--st-line); }
-.st-strip-h { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 12px 6px; }
-.st-strip-h b { font-size: 10.5px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--st-faint); }
-.st-strip-h span { color: var(--st-faint); font-size: 11px; }
-.st-cars { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .12) transparent; }
-.st-car { position: relative; width: 100%; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 8px;
-  border: 0; border-left: 2px solid transparent; background: transparent; text-align: left; }
-.st-car:hover { background: rgba(255, 255, 255, .04); }
-.st-car.is-on { background: var(--st-pane-hi); border-left-color: var(--st-acc); }
-.st-car-pic { width: 46px; height: 28px; flex: none; display: grid; place-items: center; overflow: hidden; }
-.st-car-pic img, .st-car-pic .ge-card-pic { max-width: 100%; max-height: 100%; width: auto !important; height: auto !important; object-fit: contain; border-radius: 0 !important; }
-.st-car-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.st-car-n { font-weight: 600; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-car-s { color: var(--st-faint); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-car-dot { position: absolute; top: 50%; right: 8px; width: 6px; height: 6px; margin-top: -3px; background: var(--st-acc); }
+.st-strip { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: var(--sg-space-2); gap: var(--sg-space-2); }
+.st-strip-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sg-space-2); padding: .25rem .35rem 0; }
+.st-strip-h b { font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.125rem)/1.1 var(--sg-font-display); font-stretch: var(--sg-display-stretch); }
+.st-strip-h span { color: var(--sg-text-3); font-size: var(--sg-text-label); font-variant-numeric: tabular-nums; }
+.st-allb { display: flex; align-items: center; gap: .5rem; width: 100%; min-height: var(--sg-control-h-sm); padding: .35rem .8rem; border: 1px solid var(--sg-line-control);
+  border-radius: var(--sg-radius-pill); background: transparent; color: var(--sg-text-1); font-weight: 600; }
+.st-allb span { margin-inline-start: auto; color: var(--sg-text-3); font-weight: 500; font-size: var(--sg-text-label); font-variant-numeric: tabular-nums; }
+.st-allb:hover { background: rgb(255 255 255 / .06); }
+.st-allb.is-on { border-color: var(--sg-text-accent); background: var(--sg-surface-2); }
+.st-cars { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: .3rem; padding: 2px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .14) transparent; }
+.st-car { position: relative; width: 100%; min-height: 3.25rem; display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); align-items: center; gap: .55rem; padding: .35rem .5rem;
+  border: 1px solid transparent; border-radius: var(--sg-radius-md); background: transparent; text-align: start; color: var(--sg-text-2);
+  transition: background-color var(--sg-dur-fast) var(--sg-ease-out), border-color var(--sg-dur-fast) var(--sg-ease-out); }
+.st-car:hover { background: var(--sg-surface-2); }
+.st-car.is-on { border-color: var(--sg-text-accent); background: var(--sg-surface-2); color: var(--sg-text-1); box-shadow: var(--sg-elev-1); }
+.st-car-pic { width: 3.6rem; height: 2.4rem; display: grid; place-items: center; overflow: hidden; border-radius: 6px; background: var(--sg-surface-sunken); }
+.st-car-pic img, .st-car-pic .ge-card-pic { max-width: 100%; max-height: 100%; width: auto !important; height: auto !important; object-fit: contain; background: none !important; }
+.st-car-t { display: grid; gap: .05rem; min-width: 0; line-height: 1.25; }
+.st-car-n { font-weight: 650; color: var(--sg-text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-car-s { color: var(--sg-text-3); font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-car-dot { position: absolute; top: .45rem; inset-inline-end: .45rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--sg-sun-gold); box-shadow: 0 0 6px rgb(251 210 107 / .6); }
 
-/* the 3D view, framed in the middle */
-.st-view { grid-column: 2; grid-row: 2; position: relative; min-width: 0; min-height: 0; background: #07080b; overflow: hidden; }
-.st-stage { position: absolute; inset: 0; outline: none; }
+/* the 3D view in the middle: the app's 3D stage, framed as a card */
+.st-view { grid-column: 2; grid-row: 2; position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--sg-radius-lg); border: 1px solid var(--sg-line-2);
+  background: radial-gradient(70% 65% at 50% 45%, rgb(255 255 255 / .08), transparent 75%), var(--sg-surface-sunken); }
+.st-stage { position: absolute; inset: 0; outline: none; touch-action: none; cursor: grab; }
+.st-stage:active { cursor: grabbing; }
+.st-stage:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: -3px; border-radius: inherit; }
 .st-stage .m3d-canvas, .st-stage canvas { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; }
-.st-cams, .st .bd3-toggle, .st-toast { background: rgba(14, 15, 20, .86); border: 1px solid var(--st-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.st-cams { position: absolute; left: 10px; bottom: 10px; display: flex; z-index: 2; }
-.st-cams button { width: 30px; height: 30px; border: 0; background: transparent; display: grid; place-items: center; font-size: 15px; color: var(--st-dim); }
-.st-cams button:hover:not(:disabled) { background: rgba(255, 255, 255, .08); color: var(--st-text); }
-.st .bd3-toggle { position: absolute; left: 250px; bottom: 10px; top: auto; right: auto; z-index: 2; height: 32px; padding: 0 10px; color: var(--st-dim);
-  font-size: 12px; font-weight: 600; border-radius: 0 !important; box-shadow: none; display: inline-flex; align-items: center; gap: 6px; }
-.st .bd3-toggle:hover { color: var(--st-text); }
-.st .bd3-toggle[aria-pressed="true"] { color: var(--st-acc); }
-.st-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; color: var(--st-dim); font-size: 13px; pointer-events: none; text-shadow: 0 1px 8px #000; }
+/* the camera buttons over the view, as the 3D views' elsewhere in the app */
+.st-cams { position: absolute; inset-inline-start: var(--sg-space-3); bottom: var(--sg-space-3); z-index: 2; display: flex; flex-wrap: wrap; gap: .3rem; max-width: calc(100% - 2 * var(--sg-space-3)); }
+.st-cams button { display: inline-grid; place-items: center; min-width: 2.5rem; min-height: 2.5rem; padding: .3rem .5rem; font-size: 1.05rem; line-height: 1; color: #e9e7f5;
+  border-radius: var(--sg-radius-md); border: 1px solid rgb(255 255 255 / .12); background: rgb(13 12 32 / .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.st-cams button .icon { width: 1.05rem; height: 1.05rem; }
+.st-cams button:hover:not(:disabled) { background: rgb(37 33 66 / .9); }
+.st-cams button[aria-pressed="true"] { border-color: var(--sg-text-accent); }
+.st-cams .st-solo { padding: 0 .85rem; font-size: var(--sg-text-small); font-weight: 650; white-space: nowrap; }
+.st-cams .st-solo[aria-pressed="true"] { border-color: transparent; background: var(--sg-sunset); color: var(--sg-text-on-accent); }
+.st .bd3-toggle { inset-inline-start: auto; inset-inline-end: var(--sg-space-3); bottom: var(--sg-space-3); top: auto; z-index: 2; }
+.st-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; max-width: 80%; text-align: center; color: var(--sg-text-2); font-size: var(--sg-text-small);
+  pointer-events: none; text-shadow: 0 1px 8px rgb(3 2 14 / .9); }
 .st-msg:empty { display: none; }
-.st-msg.is-err { color: #ff9a9a; }
-.st-toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; z-index: 3;
-  padding: 0 0 0 12px; height: 32px; font-size: 12.5px; animation: st-in .18s ease-out; max-width: 60%; }
+.st-msg.is-err { color: var(--sg-sign-red-text); }
+.st-toast { position: absolute; left: 50%; top: var(--sg-space-3); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: var(--sg-space-2); max-width: min(32rem, 80%);
+  min-height: 2.5rem; padding: .3rem .35rem .3rem 1rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-2); border: 1px solid var(--sg-line-2); box-shadow: var(--sg-elev-2);
+  font-size: var(--sg-text-small); animation: st-in var(--sg-dur-medium) var(--sg-ease-out); }
 .st-toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-toast button { height: 100%; padding: 0 12px; border: 0; border-left: 1px solid var(--st-line); background: transparent; color: var(--st-acc); font-weight: 700; }
-.st-toast button:hover { background: rgba(255, 255, 255, .06); }
+.st-toast button { min-height: 2rem; padding: .25rem .85rem; border: 1px solid var(--sg-line-control); border-radius: var(--sg-radius-pill); background: transparent; color: var(--sg-text-1); font-weight: 650; }
+.st-toast button:hover { background: rgb(255 255 255 / .07); }
 @keyframes st-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
-
-/* the parts panel on the right: section tabs, then the list */
-.st-panel { grid-column: 3; grid-row: 2; display: flex; flex-direction: column; min-height: 0; background: var(--st-pane); border-left: 1px solid var(--st-line); }
-.st-rail { display: flex; flex-wrap: nowrap; border-bottom: 1px solid var(--st-line); flex: none; }
-.st-rail-b { position: relative; flex: 1 1 auto; height: 34px; padding: 0 5px; min-width: 0; font-size: 12px; border: 0; border-bottom: 2px solid transparent; background: transparent;
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--st-dim); white-space: nowrap; }
-.st-rail-b:hover { color: var(--st-text); background: rgba(255, 255, 255, .03); }
-.st-rail-b.is-on { color: var(--st-text); border-bottom-color: var(--st-acc); }
-.st-rail-ic { display: none; }
-.st-rail-t { font-size: 12px; font-weight: 650; }
-.st-dot { font-size: 10px; font-weight: 750; color: var(--st-acc); }
-.st-ph { display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px; flex: none; }
-.st-ph h3 { margin: 0; font-family: "Archivo SG", "Onest SG", sans-serif; font-size: 14px; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-ph-n { margin-left: auto; color: var(--st-faint); font-size: 11.5px; font-weight: 600; }
-.st-back { width: 26px; height: 26px; border: 1px solid var(--st-line); background: transparent; display: grid; place-items: center; flex: none; }
-.st-back .icon { transform: scaleX(-1); width: 14px; height: 14px; }
-.st-back:hover { background: rgba(255, 255, 255, .07); }
-.st-search { margin: 4px 10px 6px; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; flex: none;
-  background: rgba(0, 0, 0, .3); border: 1px solid var(--st-line); color: var(--st-faint); }
-.st-search:focus-within { border-color: var(--st-line-hi); }
-.st-search .icon { width: 14px; height: 14px; }
-.st-search input { flex: 1; min-width: 0; border: 0 !important; outline: none; background: transparent !important; color: var(--st-text); font: inherit; font-size: 12.5px; box-shadow: none !important; padding: 0 !important; }
-.st-was { display: flex; align-items: center; gap: 8px; margin: 0 10px 6px; color: var(--st-dim); font-size: 12px; flex: none; }
-.st-was b { color: var(--st-text); font-weight: 600; }
-/* the list: rows in as many columns as fit; headings, notes and cards across all of them */
-.st-list { flex: 1; overflow-y: auto; padding: 2px 10px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  align-content: start; column-gap: 6px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .12) transparent; }
-.st-list > :not(.st-row):not(.st-opt) { grid-column: 1 / -1; }
-.st-gh { margin: 12px 0 4px; font-size: 10.5px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--st-faint);
-  display: flex; align-items: center; gap: 8px; }
-.st-gh:first-child { margin-top: 6px; }
-.st-only { letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--st-faint); }
-.st-row, .st-opt { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 6px 0 8px; margin-bottom: 2px;
-  border: 0; border-left: 2px solid transparent; background: rgba(255, 255, 255, .025); text-align: left; min-width: 0; }
-.st-row:hover, .st-opt:hover:not(:disabled) { background: rgba(255, 255, 255, .06); }
-.st-row-n { font-weight: 600; font-size: 12.5px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
-.st-row-v { margin-left: auto; color: var(--st-dim); font-size: 12px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
-.st-row .icon { color: var(--st-faint); width: 13px; height: 13px; }
-.st-row.is-changed { border-left-color: var(--st-acc); }
-.st-row.is-changed .st-row-v { color: var(--st-acc); }
-/* modded and in the save (not the factory part): a white bar and a bright value; orange stays for unsaved changes */
-.st-row.is-mod { border-left-color: rgba(255, 255, 255, .7); }
-.st-row.is-mod .st-row-v { color: var(--st-text); font-weight: 650; }
-.st-mark { display: none; }
-.st-opt.is-on { background: var(--st-acc-soft); border-left-color: var(--st-acc); }
-.st-opt-n { font-size: 12.5px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.st-tag { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 5px; color: var(--st-faint);
-  border: 1px solid var(--st-line); white-space: nowrap; }
-.st-check { margin-left: auto; width: 16px; height: 16px; color: var(--st-acc); display: grid; place-items: center; flex: none; }
-.st-tag + .st-check { margin-left: 0; }
-.st-tag + .st-tag { margin-left: 4px; }
-.st-check .icon { width: 14px; height: 14px; }
-.st-note { margin: 6px 0; color: var(--st-dim); font-size: 12px; line-height: 1.45; }
-.st-chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border: 1px solid var(--st-line-hi);
-  background: transparent; font-size: 12px; font-weight: 600; }
-.st-chip:hover { background: rgba(255, 255, 255, .07); }
-.st-chip.is-on { border-color: var(--st-acc); color: var(--st-acc); }
-.st-chip .icon { width: 13px; height: 13px; }
-.st-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 4px; }
-.st-sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(28px, 1fr)); gap: 3px; margin: 0 0 6px; }
-.st-swb { aspect-ratio: 1; border: 0; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
-.st-swb:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
-.st-swb.is-on { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px #000; }
-.st-card { margin: 0 0 6px; padding: 8px 10px; background: rgba(255, 255, 255, .025); border-left: 2px solid var(--st-line-hi); }
-.st-card-k { font-size: 10.5px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--st-faint); }
-.st-card-v { margin-top: 2px; font-size: 14px; font-weight: 700; }
-.st-card-s { margin-top: 2px; color: var(--st-dim); font-size: 12px; line-height: 1.4; }
-.st-card .st-chip { margin-top: 6px; }
-.st-plate { margin: 0 0 6px; }
-
-/* the way in, on the Mod shop and Merge Cars */
-.st-enter-b { margin-left: 12px; vertical-align: middle; }
-
-
-@media (max-width: 1250px) {
-  .st { --st-cars: 64px; }
-  .st-car-t, .st-strip-h span { display: none; }
-  .st-strip-h b { font-size: 0; }
-  .st-car { justify-content: center; padding: 0; }
-  .st-kicker { display: none; }
-}
-@media (max-width: 900px) { .st { --st-side: 46vw; } .st-count { display: none; } }
-@media (prefers-reduced-motion: reduce) { .st-toast { animation: none; } }
-/* MY MODS: All vehicles (the strip's button) */
-.st-allb { display: flex; align-items: center; gap: 7px; width: calc(100% - 16px); margin: 0 8px 6px; height: 30px; padding: 0 10px; border: 1px solid var(--st-line-hi);
-  background: rgba(255, 255, 255, .03); color: var(--st-text); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; border-radius: 0; }
-.st-allb span { margin-left: auto; color: var(--st-faint); font-weight: 500; font-size: 11px; }
-.st-allb:hover, .st-allb.is-on { background: rgba(255, 255, 255, .08); }
-.st-allb .icon { width: 14px; height: 14px; }
-
-/* the 3D view's Parts only button, and the box a clicked part opens, in the studio */
-.st-cams .st-solo { width: auto; padding: 0 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.st-cams .st-solo[aria-pressed="true"] { background: var(--st-acc); color: var(--st-acc-ink); }
 .st-view .mm-pick { z-index: 30; }
-.st-top .risk, .st-gh .risk { transform: scale(.88); }
+
+/* the parts panel on the right: the sections as the Garage's segmented tabs, then the list */
+.st-panel { grid-column: 3; grid-row: 2; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.st-rail { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; margin: var(--sg-space-2); padding: .25rem;
+  border-radius: var(--sg-radius-md); background: var(--sg-surface-sunken); border: 1px solid var(--sg-line-1); }
+.st-rail-b { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 0; min-height: 2.25rem; padding: .3rem .35rem;
+  border: 1px solid transparent; border-radius: calc(var(--sg-radius-md) - 3px); background: transparent; color: var(--sg-text-2); white-space: nowrap;
+  transition: background-color var(--sg-dur-fast) var(--sg-ease-out), border-color var(--sg-dur-fast) var(--sg-ease-out), color var(--sg-dur-fast) var(--sg-ease-out); }
+.st-rail-ic { display: inline-grid; }
+.st-rail-ic .icon { width: .95rem; height: .95rem; opacity: .82; }
+.st-rail-t { font-size: var(--sg-text-label); font-weight: 650; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (hover: hover) and (pointer: fine) { .st-rail-b:not(.is-on):hover { color: var(--sg-text-1); background: rgb(255 255 255 / .05); } }
+.st-rail-b.is-on { color: var(--sg-text-1); border-color: rgb(253 93 98 / .55);
+  background: linear-gradient(180deg, rgb(250 40 137 / .16), rgb(253 93 98 / .08)), var(--sg-surface-2); box-shadow: 0 2px 12px rgb(250 40 137 / .18), inset 0 1px 0 rgb(255 255 255 / .12); }
+.st-rail-b.is-on .st-rail-ic .icon { color: var(--sg-flamingo); opacity: 1; }
+.st-dot { display: inline-grid; place-items: center; min-width: 1.1rem; height: 1.1rem; padding: 0 .3rem; border-radius: var(--sg-radius-pill); background: rgb(251 210 107 / .22);
+  border: 1px solid rgb(251 210 107 / .5); color: var(--sg-text-projected); font-size: .68rem; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+.st-ph { display: flex; align-items: center; gap: var(--sg-space-2); padding: var(--sg-space-1) var(--sg-space-3) var(--sg-space-1); flex: none; }
+.st-ph h3 { margin: 0; font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.25rem)/1.1 var(--sg-font-display); font-stretch: var(--sg-display-stretch);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-ph-n { margin-inline-start: auto; color: var(--sg-text-3); font-size: var(--sg-text-label); font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-back { width: var(--sg-control-h-sm); height: var(--sg-control-h-sm); flex: none; display: grid; place-items: center; padding: 0; border: 1px solid var(--sg-line-control);
+  border-radius: var(--sg-radius-pill); background: transparent; }
+.st-back .icon { transform: scaleX(-1); width: 1rem; height: 1rem; }
+[dir="rtl"] .st-back .icon { transform: none; }
+.st-back:hover { background: rgb(255 255 255 / .07); }
+/* the search box and the wheel type menu: the app's inputs */
+.st-search { margin: var(--sg-space-1) var(--sg-space-3) var(--sg-space-2); display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 .85rem; flex: none;
+  background: var(--sg-input-bg); border: 1px solid var(--sg-input-border); border-radius: var(--sg-radius-md); color: var(--sg-text-3);
+  transition: border-color var(--sg-dur-fast) var(--sg-ease-out), box-shadow var(--sg-dur-fast) var(--sg-ease-out); }
+.st-search:hover { border-color: var(--sg-input-border-hover); }
+.st-search:focus-within { border-color: var(--sg-input-border-focus); box-shadow: 0 0 0 3px rgb(255 104 155 / .3); }
+.st-search .icon { width: 1rem; height: 1rem; }
+.st-search input { flex: 1; min-width: 0; min-height: 0; border: 0 !important; outline: none; background: transparent !important; color: var(--sg-text-1); font: inherit; box-shadow: none !important; padding: .5rem 0 !important; }
+.st-wt { display: flex; align-items: center; gap: var(--sg-space-2); margin: 0 var(--sg-space-3) var(--sg-space-2); flex: none; color: var(--sg-text-2); font-size: var(--sg-text-label); font-weight: 600; }
+.st-wt select { flex: 1; min-width: 0; }
+.st-was { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2); margin: 0 var(--sg-space-3) var(--sg-space-2); color: var(--sg-text-2); font-size: var(--sg-text-label); flex: none; }
+.st-was b { color: var(--sg-text-1); font-weight: 650; }
+.st-was .st-chip { margin-inline-start: auto; }
+/* the list: rows in as many columns as fit; headings, notes, cards and the Mod shop's sections across all of them */
+.st-list { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sg-space-1) var(--sg-space-3) var(--sg-space-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  align-content: start; gap: .35rem .4rem; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .14) transparent; }
+.st-list > :not(.st-row):not(.st-opt) { grid-column: 1 / -1; }
+.st-gh { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem var(--sg-space-2); margin: var(--sg-space-3) 0 .15rem; font: 700 var(--sg-text-small)/1.3 var(--sg-font-text); color: var(--sg-text-1); }
+.st-gh:first-child { margin-top: var(--sg-space-1); }
+.st-gh .risk, .st-top .risk { font-size: .75rem; }
+.st-gh .st-gh-act { margin-inline-start: auto; }
+.st-only { font-size: var(--sg-text-label); font-weight: 500; color: var(--sg-text-3); }
+.st-row, .st-opt { width: 100%; min-width: 0; display: flex; align-items: center; gap: .5rem; min-height: var(--st-row-h); padding: .3rem .55rem .3rem .75rem;
+  border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-sm); background: rgb(255 255 255 / .025); text-align: start; color: var(--sg-text-1);
+  transition: background-color var(--sg-dur-fast) var(--sg-ease-out), border-color var(--sg-dur-fast) var(--sg-ease-out); }
+.st-row:hover, .st-opt:hover:not(:disabled) { background: var(--sg-surface-2); border-color: var(--sg-line-2); }
+.st-row-n { font-weight: 600; display: flex; align-items: center; gap: .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.st-row-n .icon { color: var(--sg-text-3); width: 1rem; height: 1rem; }
+.st-row-v { margin-inline-start: auto; color: var(--sg-text-2); font-size: var(--sg-text-label); text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
+.st-row > .icon { color: var(--sg-text-3); width: .95rem; height: .95rem; }
+[dir="rtl"] .st-row > .icon { transform: scaleX(-1); }
+/* a slot changed and waiting for Save edits: sun gold, as the Garage's "Will be changed" */
+.st-row.is-changed { border-color: color-mix(in srgb, var(--sg-sun-gold) 45%, transparent); background: rgb(251 210 107 / .06); }
+.st-row.is-changed .st-row-v { color: var(--sg-text-projected); font-weight: 650; }
+.st-row.is-mod { border-color: var(--sg-line-2); }
+.st-row.is-mod .st-row-v { color: var(--sg-text-1); font-weight: 650; }
+.st-mark { display: none; }
+/* the part picked in a list: flamingo, as a picked chip elsewhere */
+.st-opt.is-on { border-color: var(--sg-text-accent); background: rgb(253 93 98 / .12); }
+.st-opt-n { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.st-opt-pl { border-radius: 4px; }
+.st-tag { margin-inline-start: auto; display: inline-flex; align-items: center; min-height: 1.3rem; padding: 0 .5rem; border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-2);
+  font-size: .72rem; font-weight: 600; color: var(--sg-text-3); white-space: nowrap; }
+.st-check { margin-inline-start: auto; width: 1.1rem; height: 1.1rem; color: var(--sg-flamingo); display: grid; place-items: center; flex: none; }
+.st-tag + .st-check { margin-inline-start: 0; }
+.st-tag + .st-tag { margin-inline-start: .25rem; }
+.st-check .icon { width: 1rem; height: 1rem; }
+.st-note { margin: .25rem 0; color: var(--sg-text-3); font-size: var(--sg-text-label); line-height: 1.45; max-width: var(--sg-measure); }
+.st-err { color: var(--sg-sign-red-text); }
+.st-chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; padding: .25rem .8rem; border: 1px solid var(--sg-line-control); border-radius: var(--sg-radius-pill);
+  background: transparent; color: var(--sg-text-1); font-size: var(--sg-text-label); font-weight: 600; white-space: nowrap;
+  transition: background-color var(--sg-dur-fast) var(--sg-ease-out), border-color var(--sg-dur-fast) var(--sg-ease-out); }
+.st-chip:hover:not(:disabled) { background: rgb(255 255 255 / .07); border-color: rgb(255 255 255 / .62); }
+.st-chip.is-on { border-color: var(--sg-text-accent); color: var(--sg-text-1); background: rgb(253 93 98 / .12); }
+.st-chip .icon { width: .95rem; height: .95rem; }
+.st-chip[hidden] { display: none; }
+.st-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .25rem; }
+/* paint: round swatches, as the Garage's */
+.st-sw { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .35rem; }
+.st-swb { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50%; border: 2px solid rgb(255 255 255 / .25); background: var(--sw); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .35); }
+.st-swb:hover { border-color: rgb(255 255 255 / .6); }
+.st-swb.is-on { border-color: var(--sg-text-1); box-shadow: 0 0 0 2px var(--sg-flamingo), inset 0 0 0 1px rgb(0 0 0 / .35); }
+.st-card { display: grid; gap: .3rem; margin: 0 0 .1rem; padding: .75rem .9rem; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-1); background: rgb(255 255 255 / .03); }
+.st-card-k { font-size: var(--sg-text-label); font-weight: 650; color: var(--sg-text-3); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.st-card-v { font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.25rem)/1.15 var(--sg-font-display); font-stretch: var(--sg-display-stretch); }
+.st-card-s { color: var(--sg-text-2); font-size: var(--sg-text-label); line-height: 1.45; margin: 0; }
+.st-card .st-chip { justify-self: start; margin-top: .2rem; }
+.st-card-3d { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-4); }
+.st-card-3d > .st-card-s, .st-card-3d > .note, .st-card-3d > .m3d-flash { flex-basis: 100%; }
+.st-plate { margin: 0 0 .35rem; }
+/* the Mod shop's parts inside the studio (1.57.0 studiomerge): its Experimental note and switch, Force any part, the
+   lights and siren of a police car being added, Parts from other cars, the condition and the details */
+.st-exp { display: grid; gap: var(--sg-space-2); }
+.st-exp .exp-switch { justify-self: start; }
+.st .ge-sec { padding: .75rem .9rem; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-1); background: rgb(255 255 255 / .03); }
+.st .ge-force .callout { margin: 0; }
+.st-ps .ge-sec { gap: .6rem; }
+.st-siren { display: grid; gap: .5rem; }
+.st .ga-mod-sec { padding: .75rem .9rem; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-1); background: rgb(255 255 255 / .03); }
+.st .ga-mod-sec + .ga-mod-sec { border-top: 1px solid var(--sg-line-1); }
+.st-details { margin-top: var(--sg-space-2); }
+.st-details pre { max-height: 16rem; overflow: auto; }
+.st .vs-card { padding: .75rem .9rem; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-1); background: rgb(255 255 255 / .03); }
+
+/* the way in, beside the studio's name */
+.st-enter-b { margin-inline-start: var(--sg-space-3); vertical-align: middle; }
 
 /* MY MODS (STUDIO LISTS, 1.57.0 second port): presets, from the fork; handling bars, fitment mark and error line, ours */
-.st-mg-on { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--st-line); }
-.st-mg-on .st-row-n { flex-direction: column; align-items: flex-start; gap: 1px; white-space: normal; }
-.st-mg-on small { font-weight: 500; font-size: 11px; color: var(--st-faint); }
-.st-pre-f { grid-column: 1 / -1; display: flex; gap: 6px; padding: 4px 0 8px; }
-.st-pre-f input { flex: 1; min-width: 0; height: 26px; padding: 0 8px; border: 1px solid var(--st-line-hi); border-radius: 0; background: rgba(255, 255, 255, .03); color: var(--st-text); font: inherit; font-size: 12.5px; outline: none; }
-.st-pre-f input:focus { border-color: rgba(255, 255, 255, .45); }
-.st-pre-b { display: flex; gap: 4px; flex: none; }
-.st-pre-code { grid-column: 1 / -1; width: 100%; margin: 4px 0 8px; padding: 6px 8px; border: 1px solid var(--st-line-hi); border-radius: 0; background: rgba(0, 0, 0, .35); color: var(--st-text); font: 11px/1.4 ui-monospace, Consolas, monospace; resize: vertical; word-break: break-all; min-height: 46px; box-sizing: border-box; }
-.st-row-n .st-only { margin-left: 2px; font-size: 10.5px; }
-.st-tag.st-fit { display: inline-flex; align-items: center; gap: 3px; }
-.st-tag.st-fit .icon { width: 11px; height: 11px; }
-.st-err { color: #ff8a80; }
-.st-hand-r { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; }
-.st-hand-k { color: var(--st-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-hand-bar { height: 4px; background: rgba(255, 255, 255, .07); }
-.st-hand-bar i { display: block; height: 100%; background: var(--st-acc); }
-/* VEHICLE STATS in the studio: the bars in its own colours */
-.st .vs-bar { border-radius: 0; background: rgba(255, 255, 255, .07); }
-.st .vs-bar i { background: rgba(255, 255, 255, .45); border-radius: 0; }
-.st .vs-bar b, .st .vs-v small { background: var(--st-acc); color: var(--st-acc); }
-.st .vs-v small { background: none; }
-.st .vs-k, .st .vs-d { font-size: 12px; }
-.st-hand-v { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.st-mg-on { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--sg-space-2); padding: .45rem .75rem;
+  border-radius: var(--sg-radius-sm); border: 1px solid var(--sg-line-1); background: rgb(255 255 255 / .025); }
+.st-mg-on .st-row-n { flex-direction: column; align-items: flex-start; gap: .05rem; white-space: normal; }
+.st-mg-on small { font-weight: 500; font-size: .75rem; color: var(--sg-text-3); }
+.st-pre-f { grid-column: 1 / -1; display: flex; gap: .4rem; padding: .25rem 0 .5rem; }
+.st-pre-f input { flex: 1; min-width: 0; min-height: 2.25rem; padding: 0 .75rem; border: 1px solid var(--sg-input-border); border-radius: var(--sg-radius-md);
+  background: var(--sg-input-bg); color: var(--sg-text-1); font: inherit; outline: none; }
+.st-pre-f input:focus { border-color: var(--sg-input-border-focus); box-shadow: 0 0 0 3px rgb(255 104 155 / .3); }
+.st-pre-b { display: flex; gap: .3rem; flex: none; }
+.st-pre-code { grid-column: 1 / -1; width: 100%; margin: .25rem 0 .5rem; padding: .5rem .65rem; border: 1px solid var(--sg-input-border); border-radius: var(--sg-radius-md);
+  background: var(--sg-input-bg); color: var(--sg-text-1); font: .75rem/1.4 var(--sg-font-mono); resize: vertical; word-break: break-all; min-height: 3rem; }
+.st-row-n .st-only { margin-inline-start: 2px; font-size: .72rem; }
+.st-tag.st-fit { gap: .2rem; }
+.st-tag.st-fit .icon { width: .75rem; height: .75rem; }
+.st-hand-r { display: grid; grid-template-columns: minmax(0, 1fr) 5rem auto; align-items: center; gap: var(--sg-space-2); margin-top: .2rem; font-size: var(--sg-text-label); }
+.st-hand-k { color: var(--sg-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-hand-bar { height: .42rem; border-radius: var(--sg-radius-pill); background: var(--sg-surface-sunken); overflow: hidden; }
+.st-hand-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sg-sunset); }
+.st-hand-v { font-weight: 650; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
 
 /* MY MODS 1.57.0 (STUDIO PARITY, from the fork): a numbered list in Merge (tyre width, rim size) runs down the first
    column, then the second, as his does */
 .st-list.st-down { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--n, 1), auto); grid-auto-flow: column; align-content: start; }
 
 /* 1.57.0 (garagefeel, after expcodes' fork): a row's notes on a small second line under its name, so the name, the
-   notes and the part on the car all show in full; the lists with no name folded under one row; the car views'
-   background picker beside the 3D quality */
-.st-row.st-row-2 { min-height: 38px; padding-top: 3px; padding-bottom: 3px; }
-.st-row-2 .st-row-n { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; }
+   notes and the part on the car all show in full; the lists with no name folded under one row */
+.st-row.st-row-2 { min-height: 3rem; }
+.st-row-2 .st-row-n { flex-direction: column; align-items: flex-start; justify-content: center; gap: .05rem; }
 .st-row-t { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.st-row-tags { font-size: 10.5px; font-weight: 500; color: var(--st-faint); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.st-fold { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; margin: 2px 0; padding: 0 8px;
-  border: 1px dashed var(--st-line-hi); background: transparent; color: var(--st-dim); font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer; }
-.st-fold:hover { background: rgba(255, 255, 255, .05); color: var(--st-text); }
-.st-fold .icon { width: 13px; height: 13px; transition: transform .15s ease; }
+.st-row-tags { font-size: .72rem; font-weight: 500; color: var(--sg-text-3); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.st-fold { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; width: 100%; min-height: var(--st-row-h); margin: .15rem 0; padding: 0 .75rem;
+  border: 1px dashed var(--sg-line-2); border-radius: var(--sg-radius-sm); background: transparent; color: var(--sg-text-2); font-weight: 600; text-align: start; }
+.st-fold:hover { background: rgb(255 255 255 / .05); color: var(--sg-text-1); }
+.st-fold .icon { width: .95rem; height: .95rem; transition: transform var(--sg-dur-base) var(--sg-ease-out); }
 .st-fold[aria-expanded="true"] .icon { transform: rotate(90deg); }
-.st-fold .st-only { margin-left: auto; font-size: 11px; }
-.st-card-3d { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
-@media (prefers-reduced-motion: reduce) { .st-fold .icon { transition: none; } }
+.st-fold .st-only { margin-inline-start: auto; }
 /* a note between a list's header and its options (outside the scrolling list): the panel's own side margins */
-.st-panel > .st-note { margin: 2px 10px 6px; flex: none; }
+.st-panel > .st-note { margin: .15rem var(--sg-space-3) .4rem; flex: none; }
+
+/* narrower windows: the cars as pictures only, then a narrower parts panel */
+@media (max-width: 1250px) {
+  .st { --st-cars: 5rem; }
+  .st-car { grid-template-columns: 1fr; justify-items: center; padding: .35rem; }
+  .st-car-t, .st-strip-h span, .st-allb span, .st-kicker { display: none; }
+  .st-strip-h b { font-size: .8rem; }
+  .st-allb { justify-content: center; padding: .35rem; font-size: 0; }
+  .st-allb .icon { width: 1.1rem; height: 1.1rem; }
+}
+@media (max-width: 1500px) { .st-rail-ic { display: none; } }   /* the section names whole before their icons */
+@media (max-width: 1100px) { .st-count { display: none; } }
+@media (max-width: 900px) { .st { --st-side: 46vw; } .st-title { display: none; } }
+/* a phone: the top bar, the cars as a row, the 3D view, then the parts, one under the other */
+@media (max-width: 700px) {
+  .st { --st-gap: var(--sg-space-2); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(12rem, 36vh) minmax(0, 1fr); }
+  .st-top { grid-column: 1; flex-wrap: nowrap; gap: var(--sg-space-2); padding: .35rem .5rem; }
+  .st-brand { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .st-top .risk, .st-top .pm-badge { display: none; }
+  .st-strip { grid-column: 1; grid-row: 2; flex-direction: row; align-items: center; padding: .35rem; gap: .35rem; }
+  .st-strip-h { display: none; }
+  .st-allb { width: auto; flex: none; min-height: 2.75rem; }
+  .st-cars { display: flex; overflow-x: auto; overflow-y: hidden; gap: .3rem; padding: 2px; }
+  .st-car { flex: none; width: 4.25rem; min-height: 2.75rem; }
+  .st-car-pic { width: 3.4rem; height: 2.2rem; }
+  .st-view { grid-column: 1; grid-row: 3; }
+  .st-panel { grid-column: 1; grid-row: 4; }
+  .st-rail-b { min-height: 2.75rem; padding: .25rem .15rem; }
+  .st-rail-t { font-size: .75rem; }
+  .st-list { grid-template-columns: minmax(0, 1fr); }
+  .st-row, .st-opt { min-height: 2.75rem; }
+  .st-cams button { min-width: 2.75rem; min-height: 2.75rem; }
+  .st-cams { inset-inline-end: var(--sg-space-2); inset-inline-start: var(--sg-space-2); bottom: var(--sg-space-2); }
+  .st .bd3-toggle { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-toast { animation: none; }
+  .st-fold .icon, .st-car, .st-row, .st-opt, .st-rail-b, .st-chip, .st-icon { transition: none; }
+  .st-done:active { transform: none; }
+}

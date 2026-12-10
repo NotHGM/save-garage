@@ -101,7 +101,7 @@ const top = q => findResults(q).slice(0, 3).map(e => e.t);
 console.log(JSON.stringify({rel: top('relationship'), glow: top('underglow'), vic: top('victory'), fw: top('firewall'), none: findResults('zzqx').length, start: findResults('').length}));"""
         out = json.loads(nodescript.run(['node', '-e', script], capture_output=True, text=True, check=True).stdout)
         self.assertIn('Relationship', out['rel'])
-        self.assertIn('Mod shop', out['glow'])
+        self.assertIn('Car Editor Studio', out['glow'])   # 1.57.0: the Mod shop is the Car Editor Studio
         self.assertIn('Open a save on this computer', out['vic'])
         self.assertIn('Allow Save Garage through Windows Firewall', out['fw'])
         self.assertEqual(out['none'], 0)

@@ -105,7 +105,9 @@ class Behaviour(unittest.TestCase):
         self.assertNotIn("drawImage(L.img", between(SRC['flat.js'], 'if (sat) {', 'else if (key)'))
 
     def test_toolbar_shown_while_loading(self):
-        mount = between(APP, '  async function tpMount() {', '  // the map’s own bar') if '’s own bar' in APP else between(APP, '  async function tpMount() {', "  // the map's own bar")
+        i = APP.index('  async function tpMount() {')
+        ends = [j for j in (APP.find('\n  async function ', i + 10), APP.find('\n  function ', i + 10)) if j > 0]
+        mount = APP[i:min(ends)]                                     # tpMount up to the next top-level function
         self.assertIn("S.tpMap = {mode: 'loading', el:", mount)
         self.assertIn('tpReveal(h)', mount)
         self.assertIn("ground: S.tpDataP.then(", mount)              # the map doesn't wait for the ground grid first

@@ -240,8 +240,8 @@ class Page(unittest.TestCase):
     def test_picker(self):
         self.assertIn('function gePlateGrid(file, sl, cur, on, act = \'ge-plate\')', self.js)
         self.assertIn("if (a === 'ge-plate') { geSelect({dataset: {geSlot: b.dataset.slot}, value: b.dataset.p || ''}); return; }", self.js)
-        self.assertEqual(self.js.count("sl.slot === 'plate_front_rear' ? gePlateGrid("), 2)       # the Mod shop and Merge Cars
-        self.assertIn('class="st-opt-pl"', self.js)                                                  # the studio's list
+        self.assertEqual(self.js.count("sl.slot === 'plate_front_rear' ? gePlateGrid("), 1)       # Merge Cars' Workbench
+        self.assertIn('class="st-opt-pl"', self.js)                                                  # the studio's list (the Mod shop's, 1.57.0)
 
     def test_bulk_writes_the_per_car_edits(self):
         self.assertIn('${gaBulkPlates(s)}', self.js)

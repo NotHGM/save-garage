@@ -118,8 +118,10 @@ console.log(JSON.stringify({slot: V.mods.dddd0000?.slot, s5: V.configs['5'].slot
 class ThePage(unittest.TestCase):
     def test_editor_and_request(self):
         app = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-        self.assertIn("['studio', 'Mod shop', 'wrench'", app)
-        self.assertIn("sub === 'studio' ? geEditor(s, plan)", app)
+        # 1.57.0 (studiomerge): the Mod shop is the Car Editor Studio: one tab, and the Mod shop's way in opens the studio
+        self.assertIn("['merge', 'Car Editor Studio', 'wrench'", app)
+        self.assertNotIn("['studio', 'Mod shop', 'wrench'", app)
+        self.assertIn("if (S.ga.sub === 'studio') { if (!ST.on) stOpen('mine'); else S.ga.sub = 'merge'; }", app)
         self.assertIn("if (main.querySelector('[data-ge3d-host]')) geMount(); else if (GE.viewer || S.ga.ge.want) geClose();", app)
         # the request garage.py MODS takes: parked cars by record id, an add's own mods, Experimental with them;
         # a parked car's mods carry the force flag (MODS FORCE) when the user turned it on for that car

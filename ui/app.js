@@ -1417,6 +1417,7 @@
     const signin = st.garlic?.signin?.status;
     if (S.lastSignin && S.lastSignin !== 'done' && signin === 'done') signedIn();
     S.lastSignin = signin || null;
+    trackRefusal(job);
     trackStall(job);
     // edits being saved make any export made before them out of date: its download goes (the destination picked stays).
     // Cleared while the save runs, not when it ends, so an export made after it is never cleared.
@@ -1492,7 +1493,7 @@
   // an upload that sits at "PS5 connected" and doesn't move on: since when, by this page's clock (from the first poll
   // that saw it), so renderStall can show the network checklist after about a minute (issue #31)
   function trackStall(job) {
-    if (job.kind !== 'upload' || job.status !== 'running' || job.stage !== 'console_connected') S.stall = null;
+    if (job.kind !== 'upload' || job.status !== 'running' || job.stage !== 'console_connected' || S.noFiles?.id === job.id) S.stall = null;   // a refusal is the problem then
     else if (S.stall?.id !== job.id) S.stall = {id: job.id, since: Date.now()};
   }
 
@@ -11358,7 +11359,8 @@
   };
   // a car's way into the Mod shop (the Garage's 3D editor): a parked car by its record ('v:<key>'), any model to try
   // (in a card's actions it shows the wrench alone, styles.css: the title is its tooltip, the label stays for screen readers)
-  const geBtn = (id, label) => `<button type="button" class="btn small quiet ge-open" data-act="ge-open" data-car="${esc(id)}" title="Mod shop"${label ? ` aria-label="${esc(`${T('Mod shop')}: ${label}`)}"` : ''}>${ic('wrench')}<span class="btn-lbl">Mod shop</span></button>`;
+  // 1.57.0 (studiomerge): the Mod shop is the Car Editor Studio, so the button opens the studio on the car
+  const geBtn = (id, label) => `<button type="button" class="btn small quiet ge-open" data-act="ge-open" data-car="${esc(id)}" title="Car Editor Studio"${label ? ` aria-label="${esc(`${T('Car Editor Studio')}: ${label}`)}"` : ''}>${ic('wrench')}<span class="btn-lbl">Car Editor Studio</span></button>`;
   // a model's picture alone (inside another button: the Mod shop's car cards), or its class icon
   const gaPicImg = (m, v = null) => { const key = gaCarKey(m, null, v); if (key) return gaCarImg(key, 'ge-card-pic', ' class="ge-card-pic is-render"');
     const x = gaArt(m); return x ? `<img class="ge-card-pic" src="art/vehicles/${esc(x[1])}" alt="" width="${x[2]}" height="${x[3]}" loading="lazy" decoding="async">` : `<span class="ge-card-pic is-fallback">${ic(gaIcon(m))}</span>`; };
@@ -12025,13 +12027,15 @@
     const head = `<div class="section-head"><h2>Garage</h2>${testedBadge('garage')}
         <p>Parks cars in free spots of the garages the save owns, adds edition cars, and gives garages and properties, each written the way the game writes it. Nothing is bought, and no money is spent.</p></div>`;
     if (G.problem) return head + `<div class="callout danger">${esc(ERR['save_' + G.problem] || ERR.save_layout_changed)}</div>`;
-    const plan = gaPlan(s.file), sub = ['mine', 'studio', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
+    // 1.57.0 (studiomerge): the Mod shop ('studio', from a search result or a link of before) opens the Car Editor Studio,
+    // the one car editor now; Done goes back to Your garages
+    if (S.ga.sub === 'studio') { if (!ST.on) stOpen('mine'); else S.ga.sub = 'merge'; }
+    const plan = gaPlan(s.file), sub = ['mine', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'].includes(S.ga.sub) ? S.ga.sub : 'mine';
     const body = sub === 'add' ? gaAddCar(s, plan)
       : sub === 'trunks' ? gaTrunks(s)
       : sub === 'share' ? vshTab(s, plan)
       : sub === 'police' ? gaPolice(s, plan)
-      : sub === 'studio' ? geEditor(s, plan)
-      : sub === 'merge' ? mmEditor(s, plan)                // MY MODS: Merge Cars
+      : sub === 'merge' ? mmEditor(s, plan)                // MY MODS: Car Editor Studio (ST.on), else Merge Cars' Workbench
       : sub === 'special' ? gaEditions(s, plan) + gaStandouts(s, plan) + gaSpecials(s, plan, true)
       : sub === 'props' ? gaProperties(s)
       : gaGarages(s, plan) + gaTracker(s);
@@ -12065,8 +12069,10 @@
     const addActive = !!(S.ga.replaceFor?.file === s.file || gaTarget(s.file, plan));
     const tabs = [
       ['mine', 'Your garages', 'car', nf.format(totalCars), mineStaged],
-      ['studio', 'Mod shop', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {}), ...Object.keys(g.finish || {})]).size + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],
-      ['merge', 'Car Editor Studio', 'sparkles', nf.format(geCars(s, plan).length), Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length).length],   // MY MODS
+      // 1.57.0 (studiomerge): one car editor. The Mod shop's tab is gone: its slots, Force, plate, Parts from other cars,
+      // paint and tint are in the Car Editor Studio (My Mods), which counts the cars both of them changed
+      ['merge', 'Car Editor Studio', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {}), ...Object.keys(g.finish || {}), ...Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length)]).size
+        + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],   // MY MODS
       ['trunks', 'Trunks', 'trunk', nf.format((G.vehicles || []).filter(v => (v.trunk?.size || 0) > 0).length), Object.keys(g.trunks || {}).length + Object.values(g.add || {}).filter(a => a?.trunkEdit).length],
       ['add', 'Add a car', 'plus', nf.format(visCatalog), addPicks, addActive],
       ['police', 'Police & emergency', 'wanted', nf.format((G.policeLooks || []).length), polPicks],
@@ -12074,7 +12080,7 @@
       ['props', 'Garages and properties', 'grid', `${nf.format(ownedProps)}/${nf.format(normProps.length)}`, propStaged],
       ['share', 'Share & import', 'send', nf.format((G.vehicles || []).filter(v => v.shareable).length), Object.keys(g.shared || {}).length],
     ];
-    return `<nav class="ga-tabs" role="tablist" aria-label="Garage sections">${tabs.map(([id, label, icon, count, staged, pulse]) => `
+    return `<nav class="ga-tabs ga-subtabs" role="tablist" aria-label="Garage sections">${tabs.map(([id, label, icon, count, staged, pulse]) => `
       <button type="button" class="ga-tab${sub === id ? ' is-on' : ''}${pulse ? ' is-pulse' : ''}" role="tab" id="ga-tab-${id}" aria-selected="${sub === id}" aria-controls="ga-stage" tabindex="${sub === id ? 0 : -1}" data-act="ga-sub" data-sub="${id}">
         ${ic(icon)}<span class="ga-tab-lbl">${esc(label)}</span><span class="ga-tab-n" data-no-i18n>${esc(count)}</span>
         ${staged ? `<span class="ga-tab-dot" title="${esc(T(`${staged} picked`))}" data-no-i18n>${nf.format(staged)}</span>` : ''}</button>`).join('')}</nav>`;
@@ -12278,7 +12284,6 @@
   const GA3_SAVE = 'Select Save edits at the bottom of the page';
   const GA3_LEAD = {
     mine: ['Change the cars you have, or fill an empty spot with a new one.', ['Pick a garage', 'Pick a car, or a free spot', 'Change it', GA3_SAVE]],
-    studio: ['Try new parts and a livery on a car in 3D.', ['Pick a car', 'Pick a part for each place on the car', GA3_SAVE]],
     merge: ['My Mods: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
     trunks: ['Edit vehicle trunk capacity (2/4/6/10 slots), stash bags, commodity quantities, or test raw items in any trunk.', ['Pick a vehicle', 'Resize trunk or edit slots & quantities', GA3_SAVE]],
     add: ['Put a new car in one of your free spots.', ['Find a car', 'Select Add', 'Check its spot under Cars to add', GA3_SAVE]],
@@ -12331,7 +12336,7 @@
       row('<span>Spot</span>', at(v.spotId), at(mvTo));
     }
     const nMods = k ? geChangedN(file, k) : 0;
-    if (nMods) rows.push(`<div><dt><span>Mod shop</span></dt><dd><span class="ga3-now">${esc(nMods === 1 ? '1 part changed' : `${nf.format(nMods)} parts changed`)}</span></dd></div>`);
+    if (nMods) rows.push(`<div><dt><span>Car Editor Studio</span></dt><dd><span class="ga3-now">${esc(nMods === 1 ? '1 part changed' : `${nf.format(nMods)} parts changed`)}</span></dd></div>`);
     return rows.length ? `<dl class="ga3-diff" aria-label="${esc(T('Changes waiting'))}">${rows.join('')}</dl>` : '';
   }
   // how to fix a tracker a mod shop refuses (gaTrackerNote says what is wrong and stays as the tests run it)
@@ -12514,7 +12519,7 @@
         waitTag(loose.filter(v => g.remove[gaLooseId(v)]).length + edLoose.length)) : '',
     ].filter(Boolean).join('');
     return `<div class="group ga-own"><div class="section-head"><h3>Your garages</h3>${riskTag('tested')}
-        <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Mod shop.</p></div>
+        <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p></div>
       <p class="note">${esc(T(GA_TAG_NOTE))}</p>
       ${gaBulkPlates(s)}
       <div class="ga-mine-bar">
@@ -13000,7 +13005,7 @@
     }).join('');
     return `<div class="ga-mod-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title" id="ga-up-${k}-lbl">Performance upgrades</span>${headAct}</div>
       <div class="ga-mod-grid" role="group" aria-labelledby="ga-up-${k}-lbl">${tiles}</div>
-      <p class="ga-mod-note">Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Mod shop: experimental, not tested on a PS5.</p></div>`;
+      <p class="ga-mod-note">Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.</p></div>`;
   }
   // the lights and siren of a parked police car (Customize) or of a police car being added (Mod shop): garage.py LIGHTS AND
   // SIREN. The roof light bar (pull request #132 by NexusRisen), and since 1.54.0 the game's police liveries by department,
@@ -13297,7 +13302,7 @@
         · <span>${esc(`Spot ${to.index + 1}`)}</span></span><span class="ga-target-acts"><button class="btn small quiet" data-act="ga-sub" data-sub="mine">Your garages</button><button class="btn small quiet" data-act="ga-target-clear">First free spot</button></span></div>` : '';
     return `<div class="group ga-add"><div class="section-head"><h3>Add a car</h3>${riskTag('caution')}
         <p>Puts a car in a free spot, as the game parks one. Where a save holds a record of the model’s look and parts, the car comes with it. A car added with a record was tested on a PS5: the game delivered it when asked. Without one, the game has to make the record when the car first comes out, which a PS5 test still has to show.</p>
-        <p>Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Mod shop, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.</p></div>
+        <p>Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.</p></div>
       ${expOn
         ? `<div class="callout danger">${esc('With Experimental on, the picker also lists vehicles the game keeps no story-mode way to own: aircraft, boats, construction machines, military and emergency vehicles. A car added from one has no wheels until the game rebuilds it, which it can’t do for these, and adding one can make GTA VI refuse to load the save. Save Garage keeps a backup, but add one at a time and load the game to check before you rely on it.')}</div>`
         : unseenHeld ? ga3Problem(esc('Some vehicles aren’t shown: aircraft, boats, trains, military and emergency vehicles, and other kinds never kept in a game garage. The game has no story-mode way to own them, so a car added from one spawns with no wheels and can stop the save loading.'), esc(T('To add one anyway, turn on Experimental at the top of this tab.')), ga3ExpBtn()) : ''}
@@ -14418,9 +14423,9 @@
     if (ST.on) return stEditor(s, plan);   // MY MODS: CAR EDITOR STUDIO, over Merge Cars
     const G = S.garage[s.file], E = S.ga.ge, cars = geCars(s, plan), expOn = gaExpOn(s.file), X = gaIndex(G);
     const head = `<div class="section-head"><h3>Workbench <span class="ga-flag">My Mods</span></h3>${riskTag('experimental')}<button type="button" class="btn small primary st-enter-b" data-act="st-enter">${ic('sparkles')}Open Car Editor Studio</button>
-      <p>Put parts from any GTA VI vehicle on your car and see it in 3D first. Save Garage’s own editor is in the Mod shop tab.</p>
+      <p>Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.</p>
       <p class="callout warn ge-exp" id="ge-exp">${esc(T(GE_EXP))}</p></div>`;
-    if (!cars.length) return `<div class="group ge">${head}<div class="empty">${ic('car')}<p>No car in your garages yet.</p><div class="row"><button type="button" class="btn small primary" data-act="ga-sub" data-sub="add">${ic('plus')}Add a car</button></div></div></div>`;
+    if (!cars.length) return geEditor(s, plan);   // 1.57.0 (studiomerge): the studio's own empty state, with Add a car
     if (!cars.some(c => c.id === E.sel)) E.sel = cars[0].id;
     const car = cars.find(c => c.id === E.sel), src = geSource(car), tier = m3dQuality() === 'hd' ? 'hd' : 'web', vw = GE.viewer;
     const loaded = !!vw && GE.key.startsWith(car.id + '|');
@@ -14631,13 +14636,17 @@
     ...(car.kind === 'car' && gaDraft(s.file).finish?.[car.v.key] ? ['paint:finish'] : [])]).size;
   function stEditor(s, plan) {
     const E = S.ga.ge, cars = geCars(s, plan), X = gaIndex(S.garage[s.file]);
-    if (!cars.length) { ST.on = false; return (ST.from === 'studio' ? geEditor : mmEditor)(s, plan); }
+    if (!cars.length) { ST.on = false; return geEditor(s, plan); }
     if (!cars.some(c => c.id === E.sel)) E.sel = cars[0].id;
     E.want = true;
     const car = cars.find(c => c.id === E.sel), info = stInfo(s, car), vw = GE.viewer, src = geSource(car);
     const loaded = !!vw && GE.key.startsWith(car.id + '|');
     const canWrite = car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && !car.a.standout : false;
-    const live = (canWrite && gaExpOn(s.file)) || car.kind === 'model';
+    const expOn = gaExpOn(s.file), live = (canWrite && expOn) || car.kind === 'model';
+    // 1.57.0 (studiomerge): the Mod shop's own checks, now here. FORCE (garage.py MODS FORCE) on for this parked car lists
+    // Factory even where the model has no stock part to go back to; a locked slot can't be changed
+    const forceOn = canWrite && expOn && car.kind === 'car' && !!gaDraft(s.file).modsForce?.[car.v?.key];
+    const lockedSl = sl => car.kind === 'car' && !!car.v.mods?.slots?.[sl.slot]?.locked;
     const total = cars.reduce((n, c) => n + (c.kind === 'model' ? 0 : stCount(s, c)), 0);
     const edited = cars.filter(c => c.kind !== 'model' && stCount(s, c)).length;
     const byCat = {}, every = [...info.slots, ...stExtraSlots(s, car)], cd = stCarData(car.model), no3d = new Set(cd?.n || []);
@@ -14650,17 +14659,17 @@
         <span class="st-rail-ic">${ic(icon)}</span><span class="st-rail-t">${esc(T(label))}</span>${nCat(k) ? `<span class="st-dot">${nCat(k)}</span>` : ''}</button>`).join('');
     // 1.57.0 (garagefeel): a row's notes (Experimental, Not shown in 3D) go on a small second line under its name, as in
     // expcodes' fork, so neither they nor the part on the car are cut off
-    const row = sl => { const tg = [sl.extra ? T(chOk ? 'Experimental' : 'Shown only') : '', unseen(sl) ? T('Not shown in 3D') : ''].filter(Boolean);
+    const row = (sl, groupNew = false) => { const tg = [sl.extra ? T(chOk ? 'Experimental' : 'Shown only') : '', sl.new && !sl.extra && !groupNew ? T('New, not tested on a PS5') : '', unseen(sl) ? T('Not shown in 3D') : ''].filter(Boolean);
       return `<button type="button" class="st-row${tg.length ? ' st-row-2' : ''}${info.changed(sl) ? ' is-changed' : ''}" data-act="st-open" data-slot="${esc(sl.slot)}">
         <span class="st-row-n">${tg.length ? `<span class="st-row-t">${esc(stSlotText(sl))}</span><span class="st-row-tags">${esc(tg.join(' · '))}</span>` : esc(stSlotText(sl))}</span>
         <span class="st-row-v" data-no-i18n>${esc(info.name(sl, info.cur(sl)))}</span>${ic('chevron-right')}</button>`; };
     // the lists the game gives no name (Unnamed list 1c85a733 ...): folded under one row, open while one of them is changed
     const unnamed = sl => sl.extra && (sl.hash || !sl.label);
-    const rows = sls => {
+    const rows = (sls, groupNew = false) => {
       const named = sls.filter(sl => !unnamed(sl)), un = sls.filter(unnamed);
-      if (un.length < 3) return sls.map(row).join('');
+      if (un.length < 3) return sls.map(sl => row(sl, groupNew)).join('');
       const open = ST.fold || un.some(sl => info.changed(sl));
-      return named.map(row).join('') + `<button type="button" class="st-fold" data-act="st-fold" aria-expanded="${open}">${ic('chevron-right')}<span>${esc(T('Lists with no name'))}</span><span class="st-only">${nf.format(un.length)} · ${esc(T(chOk ? 'Experimental' : 'Shown only'))}</span></button>${open ? un.map(row).join('') : ''}`;
+      return named.map(sl => row(sl, groupNew)).join('') + `<button type="button" class="st-fold" data-act="st-fold" aria-expanded="${open}">${ic('chevron-right')}<span>${esc(T('Lists with no name'))}</span><span class="st-only">${nf.format(un.length)} · ${esc(T(chOk ? 'Experimental' : 'Shown only'))}</span></button>${open ? un.map(sl => row(sl)).join('') : ''}`;
     };
     const open = ST.slot && every.find(x => x.slot === ST.slot);
     let panel;
@@ -14674,11 +14683,17 @@
       const sl = open, cur = info.cur(sl), q = ST.q.trim().toLowerCase(), fit = SD.d?.fit || {};
       const own = sl.extra ? [] : geOptions(s.file, sl).map(o => ({...o, label: (o.name ? stCarbonName(o.name) : stName(s.file, o.p)) || T(`Option ${o.i + 1}`)}));
       const ownSet = new Set(own.map(o => o.p));
+      // 1.57.0 (studiomerge): the Mod shop's wheel type filter (1.55.0; the shop's shared rims are hundreds), the same
+      // choice (E.wt) through the same menu (geSelect 'wt'); the part fitted and the factory part always stay listed
+      const types = own.some(o => o.type) ? GE_WHEEL_TYPES.filter(([t]) => own.some(o => o.type === t)) : [];
+      const wt = types.length > 1 ? (E.wt || {})[car.id + ':' + sl.slot] || '' : '';
+      const ownShown = wt ? own.filter(o => o.type === wt || o.p === cur || (sl.stock || []).includes(o.p)) : own;
+      const locked = lockedSl(sl);
       const rest = (cd?.o?.[sl.slot] || []).filter(p => !ownSet.has(p)).map((p, i) => ({p, i: own.length + i, label: stName(s.file, p) || T(`Option ${own.length + i + 1}`)}));
       const sortL = l => { const by = new Map(l.map(o => [o.p, o])); return stNumSort(l.map(o => o.p), p => by.get(p).label).map(p => by.get(p)); };
       const hit = o => !q || o.label.toLowerCase().includes(q);
       const tryOn = sl.extra && car.kind === 'model';
-      const list = [...((sl.nullable !== false && !sl.extra) || tryOn ? [{p: '', label: T('Factory'), i: -1}] : []), ...sortL(sl.extra ? rest : own)].filter(hit);
+      const list = [...(((sl.nullable !== false || forceOn) && !sl.extra) || tryOn ? [{p: '', label: T('Factory'), i: -1}] : []), ...sortL(sl.extra ? rest : ownShown)].filter(hit);
       const more = sl.extra ? [] : sortL(rest).filter(hit);
       const stock = sl.stock || [];
       const opt = (o, ok, act = 'st-pick') => opt1(o, ok).replace('data-act="st-pick"', act === 'st-chpick' ? 'data-act="st-chpick"' : 'data-act="st-pick"');
@@ -14689,35 +14704,55 @@
       };
       panel = `<div class="st-ph"><button type="button" class="st-back" data-act="st-close-list" aria-label="${esc(T('Back'))}">${ic('chevron-right')}</button><h3>${esc(stSlotText(sl))}</h3><span class="st-ph-n">${nf.format(own.length + rest.length)}</span></div>
         <label class="st-search">${ic('search')}<input type="search" data-st-q value="${esc(ST.q)}" placeholder="${esc(T('Search parts…'))}" autocomplete="off"></label>
-        ${car.kind === 'car' ? `<div class="st-was"><span>${esc(T('In your save'))}: <b data-no-i18n>${esc(info.name(sl, info.now(sl)))}</b></span>${info.changed(sl) ? `<button type="button" class="st-chip" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(info.now(sl) ?? '')}" ${live || stCh(s, car, sl.slot) ? '' : 'disabled'}>${ic('restore')}${esc(T('Reset'))}</button>` : ''}</div>` : ''}
+        ${types.length > 1 ? `<label class="st-wt"><span>${esc(T('Wheel type'))}</span><select data-ge-sel="wt" data-ge-wt-slot="${esc(sl.slot)}"><option value="">${esc(T('All wheel types'))}</option>${types.map(([t, name]) => `<option value="${esc(t)}"${t === wt ? ' selected' : ''}>${esc(T(name))}</option>`).join('')}</select></label>` : ''}
+        ${car.kind === 'car' ? `<div class="st-was"><span>${esc(T('In your save'))}: <b data-no-i18n>${esc(info.name(sl, info.now(sl)))}</b></span>${info.changed(sl) ? `<button type="button" class="st-chip" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(info.now(sl) ?? '')}" ${(live && !locked) || stCh(s, car, sl.slot) ? '' : 'disabled'}>${ic('restore')}${esc(T('Reset'))}</button>` : ''}</div>` : ''}
         ${sl.extra && chOk ? `<p class="st-note">${esc(T(ST_EXTRA_SAVE))} ${esc(T(ST_X_NOTE))}</p>${mmX() ? '' : `<p class="st-note">${esc(T(MM_X_OFF))}</p>`}` : sl.extra ? `<p class="st-note">${esc(T(tryOn ? ST_EXTRA_TRY : ST_EXTRA_NOTE))}</p>` : live ? '' : `<p class="st-note">${esc(T(ST_NO_WRITE))}</p>`}
         ${unseen(sl) ? `<p class="st-note">${esc(T('The 3D view can’t draw this list, so a pick doesn’t change the car on screen.'))}</p>` : ''}
-        <div class="st-list" role="listbox" aria-label="${esc(stSlotText(sl))}">${list.map(o => sl.extra && chOk ? opt(o, mmX() || (o.p || null) === (cur ?? null), 'st-chpick') : opt(o, sl.extra ? tryOn : live)).join('') || (more.length ? '' : `<p class="st-note">${esc(T('No part matches.'))}</p>`)}
+        <div class="st-list" role="listbox" aria-label="${esc(stSlotText(sl))}">${list.map(o => sl.extra && chOk ? opt(o, mmX() || (o.p || null) === (cur ?? null), 'st-chpick') : opt(o, sl.extra ? tryOn : live && !locked)).join('') || (more.length ? '' : `<p class="st-note">${esc(T('No part matches.'))}</p>`)}
         ${more.length ? `<h4 class="st-gh">${esc(T('More options of this car'))} <span class="st-only">${esc(T(chOk ? 'Experimental' : 'Shown only, not written'))}</span></h4>${chOk ? `<p class="st-note">${esc(T('The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.'))} ${esc(T(ST_X_NOTE))}</p>` : ''}${more.map(o => chOk ? opt(o, mmX(), 'st-chpick') : opt(o, false)).join('')}` : ''}</div>`;
     } else {
       const k = ST.cat;
       const groups = (ST_GROUPS[k] || []).map(([g, h]) => {
-        const sls = (byCat[k] || []).filter(([x]) => x === g).map(([, sl]) => sl);
-        return sls.length ? `<h4 class="st-gh">${esc(T(h))}</h4>${rows(sls)}` : '';
+        const sls = (byCat[k] || []).filter(([x]) => x === g).map(([, sl]) => sl), allNew = sls.length && sls.every(sl => sl.new && !sl.extra);
+        return sls.length ? `<h4 class="st-gh">${esc(T(h))}${allNew ? ` ${riskTag('experimental')}` : ''}</h4>${allNew && S.garage[s.file]?.mods?.newNote ? `<p class="st-note">${esc(T(S.garage[s.file].mods.newNote))}</p>` : ''}${rows(sls, !!allNew)}` : '';
       }).join('');
       const sw = src.gv && G3D_MOD_SYNC ? G3D_MOD_SYNC.swatches(src.gv, src.cfg) : [];
       const paint = E.paint[car.id] || (src.gv ? src.gv.configs[src.cfg]?.paint : null);
       const n = stCount(s, car);
+      // 1.57.0 (studiomerge): what the Mod shop showed besides its slots is here now: why a car's parts can't be written
+      // and how to fix it, the Garage tab's own Experimental switch (data-ga-exp, the same state), Force any part, the
+      // car's game configuration and light bar in 3D, its condition and trunk, its plate, the lights and siren of a
+      // police car being added, Parts from other cars (under Merge) and Show details (under More)
+      const [why, fix] = stWhy(car, canWrite);
+      const cfgs = src.gv ? Object.keys(src.gv.configs) : [];
+      const host = (() => { try { return new URL(S.models3d?.assets?.base || '').host; } catch { return ''; } })();
+      const trunk = car.kind === 'car' && (car.v.trunk?.size || 0) > 0;
       const extra = ({
-        car: `<div class="st-card"><div class="st-card-k">${esc(T('Car'))}</div><div class="st-card-v" data-no-i18n>${esc(car.label)}</div><div class="st-card-s">${esc(car.where)}</div></div>
+        car: `${car.kind !== 'model' && !expOn ? `<div class="st-exp">${ga3Problem(esc(T('Parts and liveries you fit from another car are saved even with Experimental off. Only changes to this car’s own parts need Experimental.')), esc(T(ST_EXP_FIX)))}
+            <label class="toggle exp-switch"><input type="checkbox" role="switch" data-ga-exp><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label></div>` : ''}
+          ${why ? ga3Problem(esc(T(why)), fix ? esc(T(fix)) : '') : ''}
+          <div class="st-card"><div class="st-card-k">${esc(T('Car'))}</div><div class="st-card-v" data-no-i18n>${esc(car.label)}</div><div class="st-card-s">${esc(car.where)}</div></div>
           <div class="st-card"><div class="st-card-k">${esc(T('Changes on this car'))}</div><div class="st-card-v">${nf.format(n)}</div>
             ${n && car.kind !== 'model' ? `<button type="button" class="st-chip" data-act="ge-reset">${ic('restore')}${esc(T('Undo changes to this car'))}</button>` : ''}
             ${stFreshN(s, car) ? `<button type="button" class="st-chip" data-act="st-fresh" ${live ? '' : 'disabled'} title="${esc(T('Every part back to the car’s factory one, on this car only, through the Mod shop. Written when you save edits.'))}">${ic('restore')}${esc(T('Back to factory'))}</button>` : ''}</div>
-          <div class="st-card st-card-3d">${m3dQualitySel()}${m3dBackdropSel()}</div>
+          ${geForceCtl(s.file, car, canWrite && expOn)}
+          <div class="st-card st-card-3d">${m3dQualitySel()}${m3dBackdropSel()}
+            ${cfgs.length > 1 ? `<label class="m3d-opt">Look <select data-ge-sel="cfg" ${GE.busy ? 'disabled' : ''}>${cfgs.map(c => `<option value="${esc(c)}"${c === src.cfg ? ' selected' : ''}>${esc(T(`Game configuration ${c}`))}${src.gv.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}
+            ${gpSirenOpts(vw, 'ge', GE.busy)}
+            ${m3dWhyNote()}
+            <p class="st-card-s m3d-src">${src.gv || src.one ? `<span>${esc(T('Model from Save Garage 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.` : src.wait ? '<span>Looking for a 3D model…</span>' : '<span>No 3D model yet.</span>'}</p></div>
           ${stStatsUi(s, car)}
+          ${car.kind === 'car' ? gaCondCtl(s.file, car.v) : ''}
+          ${trunk ? `<button type="button" class="st-row" data-act="st-exit" data-to="trunks"><span class="st-row-n">${ic('trunk')}${esc(T('Trunk'))}</span><span class="st-row-v">${esc(T('Opens the Trunks tab'))}</span>${ic('chevron-right')}</button>` : ''}
           ${stHandUi(car)}
           ${stHmvUi(s, car, X)}
+          <p class="st-note">${esc(T(GE_EXP))} ${esc(T('Save edits, at the bottom of the page, writes them.'))}</p>
           <p class="st-note">${PM_BADGE} ${esc(T(ST_MINE))}</p>`,
         paint: (sw.length ? `<h4 class="st-gh">${esc(T('Paint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-sw">${sw.map(c => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}"></button>`).join('')}</div>` : '') + geFinishUi(s.file, car, true),
         presets: stPreUi(s, car, live, X) + stPresetUi(s, car),
-        lights: `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`,
-        plate: car.kind === 'car' && car.v.plateEdit && car.v.key ? `<h4 class="st-gh">${esc(T('Plate text'))}</h4><div class="st-plate">${gaPlateCtl(s.file, car.v, 'st-car')}</div>` : '',
-        more: `${stStatsUi(s, car)}<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>`,
+        lights: `${car.kind === 'add' && canWrite ? `<div class="st-siren">${gaSirenCtl(s.file, null, car.key, car.a)}</div>` : ''}<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`,
+        plate: stPlateUi(s, car),
+        more: `${stStatsUi(s, car)}<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>${stDetails(s, car)}`,
       }[k] || '');
       const empty = !groups && !extra ? `<p class="st-note">${esc(T(info.slots.length || geSlots(s.file, car.model) ? 'Nothing to change here on this car.' : 'Looking up this car’s parts…'))}</p>` : '';
       const tail = k === 'paint' ? stCarbonUi(s, car, live) : k === 'wheels' ? stFitMove(s, car, X) : '';     // MY MODS: FULL CARBON, after the part finishes; 1.57.0 FITMENT FROM OTHER CARS after the wheels
@@ -14743,7 +14778,7 @@
       <aside class="st-strip" aria-label="${esc(T('Your cars'))}"><div class="st-strip-h"><b>${esc(T('Your cars'))}</b><span>${nf.format(cars.length)}</span></div><button type="button" class="st-allb${ST.all ? ' is-on' : ''}" data-act="st-all" aria-pressed="${ST.all}">${ic('car')}${esc(T('All vehicles'))}<span>${nf.format(Object.keys(pmGarage()).length)}</span></button><div class="st-cars">${strip}</div></aside>
       <section class="st-view">
         <div class="st-stage" data-ge3d-host data-no-i18n tabindex="0" role="img" aria-label="${esc(`${T('3D model')}: ${car.label}`)}"></div>
-        <div class="st-cams">${cam('left', 'Turn left', '⟲')}${cam('in', 'Zoom in', ic('plus'))}${cam('reset', 'Reset view', ic('refresh'))}${cam('out', 'Zoom out', ic('minus'))}${cam('right', 'Turn right', '⟳')}<button type="button" class="st-solo" data-act="pm-solo" aria-pressed="${!!GE.solo}" ${loaded && !GE.busy ? '' : 'disabled'} title="${esc(T('Hide this car and show only the parts from other cars. Click one to hide or remove it.'))}">${esc(T(GE.solo ? 'Show car' : 'Parts only'))}</button></div>
+        <div class="st-cams" role="group" aria-label="${esc(T('View controls'))}">${cam('left', 'Turn left', '⟲')}${cam('in', 'Zoom in', ic('plus'))}${cam('reset', 'Reset view', ic('refresh'))}${cam('out', 'Zoom out', ic('minus'))}${cam('right', 'Turn right', '⟳')}<button type="button" data-act="ge-spin" aria-pressed="${!!vw?.spin}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Turntable'))}" title="${esc(T('Turntable'))}">${ic('refresh')}</button>${vw?.hasSirens ? `<button type="button" data-act="ge-lights" aria-pressed="${!!vw.sirens.on}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Light bar'))}" title="${esc(T('Light bar'))}">${ic('sparkles')}</button>` : ''}<button type="button" class="st-solo" data-act="pm-solo" aria-pressed="${!!GE.solo}" ${loaded && !GE.busy ? '' : 'disabled'} title="${esc(T('Hide this car and show only the parts from other cars. Click one to hide or remove it.'))}">${esc(T(GE.solo ? 'Show car' : 'Parts only'))}</button></div>
         <p class="st-msg${GE.err ? ' is-err' : ''}" role="status" aria-live="polite">${esc(GE.msg)}</p>
         ${toast}
       </section>
@@ -14751,6 +14786,39 @@
     </div>`;
   }
   const ST_NO_WRITE = 'This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.';
+  const ST_EXP_FIX = 'Turn on Experimental here to change this car’s own parts too. You can try them on in 3D without it.';
+  // 1.57.0 (studiomerge): the Mod shop's reasons a car's parts can't be written, and how to fix it: [why, fix] or ['', '']
+  const ST_MOD_WHY = {not_parked: 'This car isn’t parked in a garage spot, so its mods can’t be changed here.',
+    no_record: 'This car has no record yet, so there is nothing to write its mods into. Call it once in the game and park it in a garage.',
+    shared: 'Another car shares this car’s record, so its mods are left alone.', street_record: 'The game holds this car’s record in its street form, so its mods are left alone. Park it in a garage in the game and save.',
+    layout: 'This car’s record doesn’t look the way Save Garage expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.'};
+  function stWhy(car, canWrite) {
+    if (car.kind === 'model') return ['Add this car to write its parts. You can try them on here.', ''];
+    if (car.kind === 'add') return canWrite ? ['', ''] : ['A car added without a record has no parts to change. Pick the car record for it under Add a car.', ''];
+    if (car.v.modEdit) return ['', ''];
+    const tryOn = 'You can still try parts on it in 3D here, but they won’t be written.';
+    return [ST_MOD_WHY[car.v.modWhy] || 'This car’s mods can’t be changed.', {not_parked: 'Park it in a garage spot in the game, save, then open the save here again.', shared: tryOn, layout: tryOn}[car.v.modWhy] || ''];
+  }
+  // the plate: the Garage's own plate editor (gaPlateCtl, the one Customize under Your garages shows), so a plate changed
+  // here or there is the same edit; read-only with the reason where the save can't take one (the Mod shop's, 1.53.0)
+  function stPlateUi(s, car) {
+    const pv = car.kind === 'car' ? car.v : null;
+    if (!pv) return '';
+    const pedited = !!(pv.key && gaDraft(s.file).plates?.[pv.key]);
+    return `<h4 class="st-gh">${esc(T('Plate text'))}${pv.plateEdit && pv.plateTested === false ? ` ${riskTag('experimental')}` : ''}
+        ${pv.plateEdit && pv.key ? `<button type="button" class="st-chip st-gh-act" id="ga-plate-reset-${esc(pv.key)}" data-act="ga-plate-reset" data-key="${esc(pv.key)}"${pedited ? '' : ' hidden'}>${ic('restore')}${esc(T('Reset'))}</button>` : ''}</h4>
+      <span class="vh" id="st-car-n" data-no-i18n>${esc(car.label)}</span>
+      <div class="st-plate">${pv.plateEdit && pv.key ? gaPlateCtl(s.file, pv, 'st-car')
+        : pv.record && pv.plate ? `<span class="ga-plate-pv ga-plate-ro" data-no-i18n dir="ltr" title="${esc(T('As the game shows it'))}">${gaPlatePic(pv.plate)}</span><p class="st-note">${esc(T(GA_PLATE_WHY[pv.plateWhy] || GA_PLATE_WHY.layout))}</p>`
+        : `<p class="st-note">${gaNoPlate(pv)} ${esc(T(GA_NO_PLATE_HELP[gaNoPlateKind(pv)]))}</p>`}</div>`;
+  }
+  // Show details: each slot's game name and the part hashes, for a bug report (never translated; the Mod shop's)
+  function stDetails(s, car) {
+    const slots = geSlots(s.file, car.model), picks = gePicks(s.file, car), swaps = geSwaps(s.file, car);
+    const nowOf = sl => car.kind === 'car' ? car.v.mods?.slots?.[sl.slot]?.part ?? null : null;
+    const lines = (slots || []).map(sl => `${sl.slot}: ${nowOf(sl) ?? 'stock'}${Object.prototype.hasOwnProperty.call(picks, sl.slot) ? ` -> ${picks[sl.slot] ?? 'stock'}` : swaps[sl.slot]?.part ? ` -> ${swaps[sl.slot].part} (from ${swaps[sl.slot].from || '?'})` : ''}`);
+    return lines.length ? `<details class="sh-details ga3-details st-details"><summary>Show details</summary><pre data-no-i18n>${esc(`${car.model}\n${lines.join('\n')}`)}</pre></details>` : '';
+  }
   // every vehicle in Save Garage's 3D data (the tank, aircraft, trucks too), to try on in the studio: by class, then name
   const stCarName = (X, h) => { const m = X.byId.get(h), v = pmGarage()[h]; return m?.label || [v?.make, v?.name].filter(Boolean).join(' ') || h; };
   function stAllCars(X) {
@@ -15085,7 +15153,10 @@
     const writes = pmWrites(s.file, car), from = ST.mgFrom, G = pmGarage(), cd = stCarData(car.model), sd = stData();
     const head = `<h4 class="st-gh">${PM_BADGE} ${esc(T('Merge cars'))} ${riskTag('experimental')}</h4>
       <p class="st-note">${esc(T(writes ? 'Put a part of any other car on this one. It takes the place of this car’s own part of that kind and is written when you save edits, like the Workbench’s merges. A part made for another car may sit differently or be left off by the game: keep a backup.' : 'Put a part of any other car on this one. Shown in 3D only: this car isn’t parked in a garage of this save.'))}</p>`;
-    if (!sd) return `<div class="st-list">${head}<p class="st-note">${esc(T(SD.state === 'none' ? 'The studio’s option lists couldn’t be read.' : 'Looking up this car’s parts…'))}</p></div>`;
+    // 1.57.0 (studiomerge): Save Garage's own Parts from other cars (the Mod shop's, 1.55.0: graded Fits, May not show,
+    // Can't be fitted, written as partSwaps with Experimental on) under the studio's merges, as the same section
+    const own = `<div class="st-ps">${gePsSection(s, car, geSlots(s.file, car.model))}</div>`;
+    if (!sd) return `<div class="st-list">${head}<p class="st-note">${esc(T(SD.state === 'none' ? 'The studio’s option lists couldn’t be read.' : 'Looking up this car’s parts…'))}</p>${own}</div>`;
     const partName = (h, w) => stName(s.file, w) || stHmvName(w) || `#${w}`;
     const mine = stMgMine(s, car).map(([k, m]) => `<div class="st-mg-on"><span class="st-row-n"><span data-no-i18n>${esc(partName(m.from, m.part || m.put[0]))}</span><small>${esc(T('from'))} <span data-no-i18n>${esc(stCarName(X, m.from))}</span>${m.nodraw ? ` · ${esc(T('not drawn in 3D'))}` : ''}${m.x ? ` · ${esc(T('Experimental'))}` : ''}</small></span><button type="button" class="st-chip" data-act="st-mg-del" data-k="${esc(k)}">${ic('x')}${esc(T('Take off'))}</button></div>`).join('');
     const offW = new Set(Object.values(pmStore(s.file, car)).flatMap(m => m.drop || []));
@@ -15096,7 +15167,7 @@
       // the cars sharing the most parts with this one first (the studio data's fitment links), then the rest by name
       const shared = new Map(stFitCars(car.model)), hs = Object.keys(sd.cars).filter(h => h !== car.model)
         .sort((a, b) => (shared.get(b) || 0) - (shared.get(a) || 0) || stCarName(X, a).localeCompare(stCarName(X, b)));
-      return `<div class="st-list">${top}<h4 class="st-gh">${esc(T('Take parts from'))} <span class="st-only">${nf.format(hs.length)}</span></h4>${hs.map(h => `<button type="button" class="st-row" data-act="st-mg-from" data-m="${h}"><span class="st-row-n" data-no-i18n>${esc(stCarName(X, h))}</span><span class="st-row-v">${shared.get(h) ? `${nf.format(shared.get(h))} ${esc(T('shared parts'))}` : ''}</span>${ic('chevron-right')}</button>`).join('')}</div>`;
+      return `<div class="st-list">${top}${own}<h4 class="st-gh">${esc(T('Take parts from'))} <span class="st-only">${nf.format(hs.length)}</span></h4>${hs.map(h => `<button type="button" class="st-row" data-act="st-mg-from" data-m="${h}"><span class="st-row-n" data-no-i18n>${esc(stCarName(X, h))}</span><span class="st-row-v">${shared.get(h) ? `${nf.format(shared.get(h))} ${esc(T('shared parts'))}` : ''}</span>${ic('chevron-right')}</button>`).join('')}</div>`;
     }
     const dc = sd.cars[from];
     if (!dc) return `${back('st-mg-from', stCarName(X, from))}<div class="st-list"><p class="st-note">${esc(T('Its parts couldn’t be read. Pick another car.'))}</p></div>`;
@@ -15416,12 +15487,15 @@
     const g = gaDraft(file);
     return {file, car: car?.id || '', mods: JSON.stringify(g.mods || {}), swaps: JSON.stringify(g.swaps || {}), mm: JSON.stringify(g.mm || {}), finish: JSON.stringify(g.finish || {}),
       look: JSON.stringify(S.ga.ge.look || {}), pm: JSON.stringify(S.ga.ge.pm || {}),
+      force: JSON.stringify(g.modsForce || {}), ps: JSON.stringify(S.ga.ge.psLook || {}),   // 1.57.0 (studiomerge): the Mod shop's Force and tried-on parts
       adds: JSON.stringify(Object.fromEntries(Object.entries(g.add || {}).map(([k, a]) => [k, a.mods || null])))};
   }
-  const stSame = (a, b) => ['mods', 'swaps', 'mm', 'finish', 'look', 'pm', 'adds'].every(k => a[k] === b[k]);
+  const stSame = (a, b) => ['mods', 'swaps', 'mm', 'finish', 'look', 'pm', 'adds', 'force', 'ps'].every(k => a[k] === b[k]);
   function stRestore(x) {
     const g = gaDraft(x.file);
     g.mods = JSON.parse(x.mods); g.swaps = JSON.parse(x.swaps); g.mm = JSON.parse(x.mm); g.finish = JSON.parse(x.finish || '{}'); S.ga.ge.look = JSON.parse(x.look); S.ga.ge.pm = JSON.parse(x.pm);
+    if (x.force != null) g.modsForce = JSON.parse(x.force);
+    if (x.ps != null) S.ga.ge.psLook = JSON.parse(x.ps);
     for (const [k, m] of Object.entries(JSON.parse(x.adds))) if (g.add[k]) { if (m) g.add[k].mods = m; else delete g.add[k].mods; }
     gaTidy(x.file); gaRender();
   }
@@ -15438,8 +15512,10 @@
     if (say) stSay(say);
     return true;
   }
+  // the tab Done goes back to: the one the studio was opened from (Your garages, Trunks, the Merge Cars Workbench...)
+  const ST_BACK = ['mine', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'];
   function stOpen(sub, carId) {
-    if (!ST.on) ST.from = ['studio', 'merge'].includes(sub) ? sub : 'studio';
+    if (!ST.on) ST.from = ST_BACK.includes(sub) ? sub : 'mine';
     ST.on = true; ST.slot = ''; ST.q = ''; ST.all = false; S.ga.ge.want = true;
     if (carId) S.ga.ge.sel = carId;
     S.ga.sub = 'merge';                // the studio draws Merge Cars' looks in 3D (geMount), so it stands on that tab
@@ -15451,7 +15527,8 @@
     if (a === 'st-enter') { stOpen(S.ga.sub, b.dataset.car); gaRender(); return; }
     if (a === 'st-exit') {
       ST.on = false; ST.slot = ''; ST.all = false; document.body.classList.remove('st-open');
-      S.ga.sub = b.dataset.to === 'merge' ? 'merge' : ST.from || 'studio';
+      // to: 'merge' the Merge Cars Workbench, 'trunks' the car's trunk (the Trunks tab); else the tab it came from
+      S.ga.sub = b.dataset.to === 'merge' ? 'merge' : b.dataset.to === 'trunks' ? 'trunks' : ST_BACK.includes(ST.from) ? ST.from : 'mine';
       if (b.dataset.to === 'merge') MMT.tab = 'donor';
       gaRender(); $(`#ga-tab-${S.ga.sub}`)?.focus({preventScroll: true}); return;
     }
@@ -15601,161 +15678,17 @@
     if (ST.slot || ST.all) { ST.slot = ''; ST.all = false; ST.q = ''; ST.y = ST.back || 0; geRefresh(); }
     else if (ST.cat === 'merge' && (ST.mgCat || ST.mgFrom)) { if (ST.mgCat) ST.mgCat = ''; else ST.mgFrom = ''; geRefresh(); }
   });
+  // the Mod shop (1.51.0 to 1.56.0) is the Car Editor Studio since 1.57.0 (studiomerge): every slot, Force, the plate,
+  // Parts from other cars, paint, tint, the 3D view's look and light bar and Show details are in the studio (stEditor),
+  // written by the same code (geSelect, geAct, gaPlateCtl) as before. Without a car to edit, the studio's tab says so
   function geEditor(s, plan) {
-    if (ST.on) return stEditor(s, plan);   // MY MODS: CAR EDITOR STUDIO, over the Mod shop
-    const G = S.garage[s.file], E = S.ga.ge, cars = geCars(s, plan), expOn = gaExpOn(s.file), X = gaIndex(G);
-    const head = `<div class="section-head"><h3>Mod shop</h3>${riskTag('experimental')}<button type="button" class="btn small primary st-enter-b" data-act="st-enter">${ic('sparkles')}Open Car Editor Studio</button>
-      <p>Your cars in 3D. Pick a car, then try parts, a livery, paint and window tint on it. Parts and liveries are written into the car when you save; paint and tint are shown only.</p>
-      <p class="callout warn ge-exp" id="ge-exp">${esc(T(GE_EXP))}</p></div>`;
-    if (!cars.length) return `<div class="group ge">${head}<div class="empty">${ic('car')}<p>No car in your garages yet.</p><div class="row"><button type="button" class="btn small primary" data-act="ga-sub" data-sub="add">${ic('plus')}Add a car</button></div></div></div>`;
-    if (!cars.some(c => c.id === E.sel)) E.sel = cars[0].id;
-    const car = cars.find(c => c.id === E.sel), src = geSource(car), tier = m3dQuality() === 'hd' ? 'hd' : 'web', vw = GE.viewer;
-    const loaded = !!vw && GE.key.startsWith(car.id + '|');
-    const slots = geSlots(s.file, car.model);
-    const canWrite = car.kind === 'car' ? !!car.v.modEdit : car.kind === 'add' ? car.a.record === 'donor' && !car.a.edition && !car.a.standout : false;
-    const why = car.kind === 'model' ? 'Add this car to write its parts. You can try them on here.'
-      : car.kind === 'car' && !car.v.modEdit ? ({not_parked: 'This car isn’t parked in a garage spot, so its mods can’t be changed here.',
-      no_record: 'This car has no record yet, so there is nothing to write its mods into. Call it once in the game and park it in a garage.',
-      shared: 'Another car shares this car’s record, so its mods are left alone.', street_record: 'The game holds this car’s record in its street form, so its mods are left alone. Park it in a garage in the game and save.',
-      layout: 'This car’s record doesn’t look the way Save Garage expects, so its mods are left alone.', no_slots: 'The game has no mod slots for this model.'}[car.v.modWhy] || 'This car’s mods can’t be changed.')
-      : car.kind === 'add' && !canWrite ? 'A car added without a record has no parts to change. Pick the car record for it under Add a car.' : '';
-    // 1.53.0: how to fix it, where the reason above doesn't say
-    const tryOn = 'You can still try parts on it in 3D here, but they won’t be written.';
-    const fix = car.kind === 'car' && !car.v.modEdit ? {not_parked: 'Park it in a garage spot in the game, save, then open the save here again.', shared: tryOn, layout: tryOn}[car.v.modWhy] || '' : '';
-    const picks = gePicks(s.file, car), view = slots ? geView(s.file, car, slots) : {};
-    const dis = loaded && !GE.busy ? '' : 'disabled';
-    const cam = (a, label, icon, cls = '') => `<button type="button" class="${cls}" data-act="ge-3d" data-do="${a}" ${dis} aria-label="${esc(T(label))}" title="${esc(T(label))}">${icon}</button>`;
-    const host = (() => { try { return new URL(S.models3d?.assets?.base || '').host; } catch { return ''; } })();
-    const cfgs = src.gv ? Object.keys(src.gv.configs) : [];
-    const sw = src.gv && G3D_MOD_SYNC ? G3D_MOD_SYNC.swatches(src.gv, src.cfg) : [];
-    const paint = E.paint[car.id] || (src.gv ? src.gv.configs[src.cfg]?.paint : null);
-    const asm = src.gv && G3D_MOD_SYNC ? geAsm(src, view, slots ? geForeign(s.file, car) : {}, tier) : null;
-    const srcNote = src.gv || src.one ? `<span>${esc(T('Model from Save Garage 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.`
-      : src.wait ? '<span>Looking for a 3D model…</span>' : '<span>No 3D model yet.</span>';
-    const live = canWrite && expOn;
-    // FORCE (garage.py MODS FORCE): on for this parked car. With it on, the slot lists Stock even where the model has no
-    // stock to go back to (mod_no_stock), so a non-nullable slot can be stripped; the engine writes it as a forced edit.
-    const forceOn = live && car.kind === 'car' && !!gaDraft(s.file).modsForce?.[car.v?.key];
-    // a slot's row: its icon, its name, the part picked (Stock first); a part with no 3D model says so
-    // a slot's row: its icon, its name, the part picked (Stock first); a part with no 3D model says so. 1.53.0: what the
-    // car has now and what it will have, by name (Stock, Option 3); the part's hash only under Show details
-    const swaps = geSwaps(s.file, car);
-    // a part of another model in a slot: a pick, or what read() marks "other" in the record
-    const geOther = (sl, p) => swaps[sl.slot]?.part === p || (car.kind === 'car' && car.v.mods?.slots?.[sl.slot]?.part === p && !!car.v.mods.slots[sl.slot].other);
-    const partName = (sl, p) => {
-      if (p == null || p === '') return T('Stock');
-      const o = geOptions(s.file, sl).find(x => x.p === p);
-      if (o) return o.name || T(`Option ${o.i + 1}`);
-      // a part from another car: its game name where the list of its car gave one
-      return geOther(sl, p) ? (GE_PS.names[p] ? `${GE_PS.names[p]} (${T('from another car')})` : T('A part from another car')) : T('A part not in the list');
-    };
-    const nowOf = sl => car.kind === 'car' ? car.v.mods?.slots?.[sl.slot]?.part ?? null : null;
-    const slotRow = (sl, groupNew = false) => {
-      // 1.55.0: a part from another car picked for the slot shows as the slot's part (PARTS FROM OTHER CARS)
-      const swapped = !Object.prototype.hasOwnProperty.call(picks, sl.slot) ? swaps[sl.slot]?.part : null;
-      const cur = Object.prototype.hasOwnProperty.call(picks, sl.slot) ? picks[sl.slot] : swapped || (car.kind === 'car' ? car.v.mods?.slots?.[sl.slot]?.part ?? null : null);
-      const locked = car.kind === 'car' && car.v.mods?.slots?.[sl.slot]?.locked;
-      // 1.55.0: the game's names; a slot with no 3D part of its own (a finish, a size, an engine stage) says nothing of
-      // 3D models; rims by wheel type, with a filter (the shop's shared rims are hundreds)
-      const all = geOptions(s.file, sl), typed = all.some(o => o.type);
-      const wt = typed ? (E.wt || {})[car.id + ':' + sl.slot] || '' : '';
-      // a slot most of whose parts have no 3D model (the shop's shared rims) says so once, under its list
-      const lacks = o => sl.model3d !== false && src.gv && G3D_MOD_SYNC && !G3D_MOD_SYNC.hasModel(src.gv, o.p);
-      const mostLack = all.length > 8 && all.filter(lacks).length * 2 > all.length;
-      const one = o => {
-        const no3d = !mostLack && lacks(o);
-        return `<option value="${esc(o.p)}"${o.p === cur ? ' selected' : ''}>${esc(o.name || T(`Option ${o.i + 1}`))}${(sl.stock || []).includes(o.p) ? esc(` · ${T('Stock')}`) : ''}${no3d ? esc(` · ${T(car.kind === 'model' ? 'No 3D model yet' : 'No 3D model yet: it will still be fitted')}`) : ''}</option>`;
-      };
-      const shown = wt ? all.filter(o => o.type === wt || o.p === cur || (sl.stock || []).includes(o.p)) : all;
-      const types = typed ? GE_WHEEL_TYPES.filter(([k]) => all.some(o => o.type === k)) : [];
-      const opts = typed && !wt
-        ? [...shown.filter(o => !o.type).map(one), ...types.map(([k, name]) => `<optgroup label="${esc(T(name))}">${shown.filter(o => o.type === k).map(one).join('')}</optgroup>`)].join('')
-        : shown.map(one).join('');
-      const id = `ge-sl-${esc(sl.slot)}`, changed = Object.prototype.hasOwnProperty.call(picks, sl.slot) || !!swapped;
-      const diff = changed && car.kind !== 'model' ? `<p class="ga3-slot-diff"><span class="ga3-was" data-no-i18n>${esc(partName(sl, nowOf(sl)))}</span><span class="vh"> becomes </span>${ic('arrow-right', true)}<span class="ga3-now" data-no-i18n>${esc(partName(sl, cur))}</span></p>` : '';
-      const filter = types.length > 1 ? `<label class="ge-wt" for="${id}-wt"><span>${esc(T('Wheel type'))}</span>
-        <select id="${id}-wt" data-ge-sel="wt" data-ge-wt-slot="${esc(sl.slot)}"><option value="">${esc(T('All wheel types'))}</option>${types.map(([k, name]) => `<option value="${esc(k)}"${k === wt ? ' selected' : ''}>${esc(T(name))}</option>`).join('')}</select></label>` : '';
-      const fresh = sl.new && !groupNew ? `<span class="ga-flag ge-new">${esc(T('New, not tested on a PS5'))}</span>` : '';
-      return `<div class="ge-slot${changed ? ' is-changed' : ''}"><label for="${id}">${ic(GE_ICON[sl.slot] || 'wrench')}<span>${esc(T(geSlotLabel(sl)))}</span></label>${fresh}
-        ${filter}<select id="${id}" data-ge-slot="${esc(sl.slot)}" ${(live || car.kind === 'model') && !locked ? '' : 'disabled'}>
-          ${sl.nullable !== false || forceOn ? `<option value=""${cur == null ? ' selected' : ''}>${esc(T('Stock'))}</option>` : ''}${opts}${cur != null && !(sl.options || []).includes(cur) ? `<option value="${esc(cur)}" selected>${esc(T(geOther(sl, cur) ? 'A part from another car' : 'A part not in the list'))}</option>` : ''}</select>
-        ${sl.slot === 'plate_front_rear' ? gePlateGrid(s.file, sl, cur, (live || car.kind === 'model') && !locked) : ''}
-        ${mostLack ? `<p class="ge-fine">${esc(T(car.kind === 'model' ? 'Most of these have no 3D model yet, so the car is shown without them.' : 'Most of these have no 3D model yet, so the car is shown without them. They are still fitted when you save.'))}</p>` : ''}
-        ${changed ? `<span class="ga-flag new">${car.kind === 'model' ? esc(T('Tried on')) : 'Will be changed'}</span>` : ''}${diff}</div>`;
-    };
-    const livery = (slots || []).filter(sl => sl.slot === 'livery'), parts = (slots || []).filter(sl => sl.slot !== 'livery');
-    // the parts grouped by where they are on the car (1.53.0), each group with its own icon; a slot the list doesn't
-    // know goes under Other parts
-    const where = sl => GE_GROUPS.find(([, , list]) => list.includes(sl.slot))?.[0] || 'other';
-    const newNote = G.mods?.newNote || '';
-    const partGroups = [...GE_GROUPS, ['other', 'Other parts', [], 'wrench']].map(([k, name, , icon]) => {
-      const list = parts.filter(sl => where(sl) === k);
-      // 1.55.0: a group of new slots only says once that they're new and not tested on a PS5
-      const allNew = list.length && list.every(sl => sl.new);
-      return list.length ? `<section class="ge-sec ga3-pgroup"><h5 class="ga3-pgroup-h">${ic(icon)}<span>${esc(T(name))}</span>${allNew ? ` ${riskTag('experimental')}` : ''}</h5>${allNew && newNote ? `<p class="ge-fine">${esc(T(newNote))}</p>` : ''}<div class="ge-slots">${list.map(sl => slotRow(sl, !!allNew)).join('')}</div></section>` : '';
-    }).join('');
-    // Show details: each slot's game name and the part hashes, for a bug report (never translated)
-    const detailLines = (slots || []).map(sl => `${sl.slot}: ${nowOf(sl) ?? 'stock'}${Object.prototype.hasOwnProperty.call(picks, sl.slot) ? ` -> ${picks[sl.slot] ?? 'stock'}` : swaps[sl.slot]?.part ? ` -> ${swaps[sl.slot].part} (from ${swaps[sl.slot].from || '?'})` : ''}`);
-    const details = detailLines.length ? `<details class="sh-details ga3-details"><summary>Show details</summary><pre data-no-i18n>${esc(`${car.model}\n${detailLines.join('\n')}`)}</pre></details>` : '';
-    const nPicked = new Set([...Object.keys(picks), ...Object.keys(swaps)]).size;
-    const cards = cars.map(c => `<li><button type="button" class="ge-card${c.id === car.id ? ' is-on' : ''}" data-act="ge-car" data-car="${esc(c.id)}" aria-pressed="${c.id === car.id}" title="${esc(`${c.label} · ${c.where}`)}">
-        ${gaPicImg(c.kind === 'add' ? gaPickModel(X.byId.get(c.model), c.a) : X.byId.get(c.model), c.v)}<span class="ge-card-txt"><span class="ge-card-nm" data-no-i18n>${esc(c.label)}</span><span class="ge-card-sub">${esc(c.where)}</span>${(() => { const n = new Set([...Object.keys(gePicks(s.file, c)), ...Object.keys(geSwaps(s.file, c))]).size; return n && c.kind !== 'model' ? `<span class="ga3-wait">${esc(n === 1 ? '1 part changed' : `${nf.format(n)} parts changed`)}</span>` : ''; })()}</span></button></li>`).join('');
-    // the plate: the Garage's own plate editor (gaPlateCtl, the one Customize under Your garages shows), so a plate
-    // changed here or there is the same edit; read-only with the reason where the save can't take one
-    const pv = car.kind === 'car' ? car.v : null, pedited = !!(pv?.key && gaDraft(s.file).plates[pv.key]);
-    const plate = !pv ? '' : `<section class="ge-sec"><h4 class="ge-sec-h">${ic('tag')}Plate${pv.plateEdit && pv.plateTested === false ? ` ${riskTag('experimental')}` : ''}
-        ${pv.plateEdit && pv.key ? `<button type="button" class="btn small quiet" id="ga-plate-reset-${esc(pv.key)}" data-act="ga-plate-reset" data-key="${esc(pv.key)}"${pedited ? '' : ' hidden'}>${ic('restore')}Reset</button>` : ''}</h4>
-        <span class="vh" id="ge-car-n" data-no-i18n>${esc(car.label)}</span>
-        ${pv.plateEdit && pv.key ? gaPlateCtl(s.file, pv, 'ge-car')
-          : pv.record && pv.plate ? `<span class="ga-plate-pv ga-plate-ro" data-no-i18n dir="ltr" title="${esc(T('As the game shows it'))}">${gaPlatePic(pv.plate)}</span><p class="ge-fine">${esc(T(GA_PLATE_WHY[pv.plateWhy] || GA_PLATE_WHY.layout))}</p>`
-          : `<p class="ge-fine">${gaNoPlate(pv)} ${esc(T(GA_NO_PLATE_HELP[gaNoPlateKind(pv)]))}</p>`}</section>`;
-    return `<div class="group ge">${head}
-      ${expOn || car.kind === 'model' ? '' : ga3Problem('Mods and liveries aren’t written while Experimental is off.', 'Turn on Experimental at the top of the Garage tab to write mods and liveries. You can look at them in 3D without it.', ga3ExpBtn())}
-      <div class="ge-pick"><h4 class="ge-sec-h ga3-h" id="ge-cars-h"><span class="ga3-h-n" aria-hidden="true">1</span>Your cars</h4><ul class="ge-cars" aria-labelledby="ge-cars-h">${cards}</ul></div>
-      <div class="ge-grid">
-        <section class="ge-main gp-editor ge-editor" id="ge-editor" aria-labelledby="ge-ed-h">
-          <div class="gp-ed-head"><h4 class="ga-sub vh" id="ge-ed-h">3D view</h4><span class="gp-ed-name" data-no-i18n>${esc(car.label)}</span></div>
-          <div class="gp-stage-wrap ge-view">
-            <div class="gp-stage m3d-stage" data-ge3d-host data-no-i18n tabindex="0" role="img" aria-roledescription="${esc(T('3D model'))}" aria-label="${esc(`${T('3D model')}: ${car.label}`)}" aria-describedby="ge-keys"></div>
-            ${loaded || E.want ? '' : `<div class="gp-poster">${src.gv || src.one ? `<button type="button" class="btn primary" data-act="ge-load">${ic('eye')}Load the 3D view</button>
-              <p class="note">${esc(`About ${M3D_MB(asm?.bytes || src.one?.size || 0)} MB`)}</p>` : `<p class="note">${srcNote}</p>`}</div>`}
-            <div class="ge-cams" role="group" aria-label="${esc(T('View controls'))}">
-              ${cam('left', 'Turn left', '⟲', 'is-turn')}${cam('in', 'Zoom in', ic('plus'))}${cam('reset', 'Reset view', ic('refresh'))}${cam('out', 'Zoom out', ic('minus'))}${cam('right', 'Turn right', '⟳', 'is-turn')}
-              <button type="button" data-act="ge-spin" aria-pressed="${!!vw?.spin}" ${dis} aria-label="${esc(T('Turntable'))}" title="${esc(T('Turntable'))}">${ic('refresh')}</button>
-              ${vw?.hasSirens ? `<button type="button" data-act="ge-lights" aria-pressed="${!!vw.sirens.on}" ${dis} aria-label="${esc(T('Light bar'))}" title="${esc(T('Light bar'))}">${ic('sparkles')}</button>` : ''}
-            </div>
-          </div>
-          <p class="vh" id="ge-keys">Arrow keys turn the car, plus and minus zoom.</p>
-          <p class="m3d-msg ge-msg${GE.err ? ' is-err' : ''}" role="status" aria-live="polite">${esc(GE.msg)}</p>
-          <div class="m3d-opts gp-opts">
-            ${m3dQualitySel()}${m3dBackdropSel()}
-            ${cfgs.length > 1 ? `<label class="m3d-opt">Look <select data-ge-sel="cfg" ${GE.busy ? 'disabled' : ''}>${cfgs.map(c => `<option value="${esc(c)}"${c === src.cfg ? ' selected' : ''}>${esc(T(`Game configuration ${c}`))}${src.gv.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}
-            ${gpSirenOpts(vw, 'ge', GE.busy)}
-          </div>
-          ${m3dWhyNote()}
-          <p class="note m3d-src">${srcNote}${asm?.missing?.length ? ` <span>${esc(T(car.kind === 'model' ? 'Some parts picked have no 3D model yet, so the car is shown without them.' : 'Some parts picked have no 3D model yet, so the car is shown without them. They will still be fitted when you save.'))}</span>` : ''}</p>
-        </section>
-        <div class="ge-shop ge-mods" aria-labelledby="ge-mods-h">
-          <div class="ge-shop-head"><h4 class="ga-sub ga3-h" id="ge-mods-h"><span class="ga3-h-n" aria-hidden="true">2</span>Mods and livery</h4>
-            ${nPicked ? `<button type="button" class="btn small quiet" data-act="ge-reset">${ic('restore')}Undo changes to this car</button>` : ''}</div>
-          ${why ? ga3Problem(esc(T(why)), fix ? esc(T(fix)) : '') : ''}
-          <p class="ge-fine">One part per slot, from the game’s own parts for this model.</p>
-          ${car.kind === 'add' && canWrite ? gaSirenCtl(s.file, null, car.key, car.a) : ''}
-          ${livery.length ? `<section class="ge-sec"><h4 class="ge-sec-h">${ic('sparkles')}Livery</h4><div class="ge-slots">${livery.map(sl => slotRow(sl)).join('')}</div></section>` : ''}
-          ${geForceCtl(s.file, car, live)}
-          <section class="ge-sec"><h4 class="ge-sec-h">${ic('wrench')}Parts</h4>
-            ${!slots ? '<p class="note">Looking up this car’s mod slots…</p>' : !parts.length ? '<p class="note">The game has no mod slots for this model.</p>' : partGroups}</section>
-          ${gePsSection(s, car, slots)}
-          ${sw.length ? `<section class="ge-sec"><h4 class="ge-sec-h" id="ge-paint-h">${ic('palette')}Paint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4><div role="radiogroup" aria-labelledby="ge-paint-h" class="gp-swatches">${sw.map((c, i) => `<button type="button" class="gp-sw ge-sw" role="radio" aria-checked="${c === paint}" tabindex="${c === paint || (!sw.includes(paint) && i === 0) ? 0 : -1}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}" ${dis}></button>`).join('')}</div></section>` : ''}
-              ${geFinishUi(s.file, car, false)}
-          <section class="ge-sec"><h4 class="ge-sec-h" id="ge-tint-h">${ic('eye')}Window tint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4>
-            <div class="ge-chips" role="radiogroup" aria-labelledby="ge-tint-h">${GE_TINTS.map((t, i) => `<button type="button" class="ge-chip" role="radio" aria-checked="${(E.tint[car.id] || 0) === i}" data-act="ge-tint" data-tint="${i}" ${dis}>${esc(T(t))}</button>`).join('')}</div></section>
-          ${plate}
-          ${details}
-          <p class="ge-fine">${esc(T(GE_EXP))} Save edits, at the bottom of the page, writes them.</p>
-        </div>
-      </div></div>`;
+    if (ST.on) return stEditor(s, plan);   // MY MODS: CAR EDITOR STUDIO
+    const head = `<div class="section-head"><h3>Car Editor Studio</h3>${riskTag('experimental')}
+      <p>${esc(T(ST_LEAD))}</p></div>`;
+    if (!geCars(s, plan).length) return `<div class="group ge">${head}<div class="empty">${ic('car')}<p>No car in your garages yet.</p><div class="row"><button type="button" class="btn small primary" data-act="ga-sub" data-sub="add">${ic('plus')}Add a car</button></div></div></div>`;
+    return `<div class="group ge">${head}<div class="row"><button type="button" class="btn primary st-enter-b" data-act="st-enter">${ic('sparkles')}Open Car Editor Studio</button></div></div>`;
   }
+  const ST_LEAD = 'Your cars in 3D, with every part, livery, plate, wheel and finish the game has for them, and parts from other cars. Parts and liveries are written into the car when you save; paint and tint are shown only.';
   // ---- MY MODS: PART MERGE. Parts of ANY car on the car picked in the Mod shop, shown in 3D (garage3d.js mergeAssembly,
   // viewer3d.js fitForeign) and, for a parked car with Experimental on, written as a part swap (garage.py PART SWAP:
   // "partSwaps": [{key, put, drop}]). A merge: {from: donor model, slot, part, put, drop} or {from, kit: config, put}.
@@ -15852,10 +15785,12 @@
     const kept = car.kind === 'car' && pmGarage() ? Object.values(pmStore(file, car)).filter(m => m.saved && !m.hidden && !m.gone).flatMap(m => (m.put || []).map(w => mmFind(car, w)).filter(Boolean)) : [];
     return [...mine, ...kept, ...mmSaved(car, file).filter(m => !off.has(m.part))];
   };
-  function pmAsm(file, car, src, tier, view) {
-    const merges = pmList(file, car);
-    let asm = G3D_MOD_SYNC.assemble(src.gv, src.cfg, tier, {mods: view});
-    if (merges.length && tier === 'hd' && asm && !asm.changed) asm = G3D_MOD_SYNC.assemble(src.gv, src.cfg, 'web', {mods: view});
+  // foreign: the Mod shop's Parts from other cars to draw too (the Car Editor Studio, 1.57.0), through geAsm as it does
+  function pmAsm(file, car, src, tier, view, foreign = null) {
+    const merges = pmList(file, car), fs = foreign && Object.keys(foreign).length ? foreign : null;
+    const base = t => fs ? geAsm(src, view, fs, t) : G3D_MOD_SYNC.assemble(src.gv, src.cfg, t, {mods: view});
+    let asm = base(tier);
+    if (merges.length && tier === 'hd' && asm && !asm.changed) asm = base('web');
     return merges.length ? G3D_MOD_SYNC.mergeAssembly(asm, src.gv, src.cfg, view, merges, pmGarage(), tier) : asm;
   }
   // MY MODS: START FRESH. Every part word in a car's record that belongs to OTHER models in the 3D data and never to
@@ -16844,7 +16779,8 @@
     if (src.wait || src.none) return;
     const slots = geSlots(s.file, car.model) || [];
     const view = geView(s.file, car, slots), foreign = geForeign(s.file, car), mm = S.ga.sub === 'merge';   // MY MODS: Merge Cars draws its own merges
-    const q = m3dQuality(), key = `${car.id}|${src.cfg}:${JSON.stringify(view)}:${mm ? 'mm:' + JSON.stringify(pmList(s.file, car)) : JSON.stringify(foreign)}|${q}`;
+    // 1.57.0 (studiomerge): the Car Editor Studio draws the Mod shop's Parts from other cars as well as its merges
+    const q = m3dQuality(), key = `${car.id}|${src.cfg}:${JSON.stringify(view)}:${mm ? 'mm:' + JSON.stringify(pmList(s.file, car)) + (ST.on ? ':' + JSON.stringify(foreign) : '') : JSON.stringify(foreign)}|${q}`;
     if (key === GE.key || key === GE.fail || GE.busy) return;   // a failed load waits for Load or another car: no retry loop
     geLoad(car, src, view, key, q, foreign);
   }
@@ -16869,7 +16805,7 @@
       done = await m3dGuard('mod-shop', GE.viewer.quality);
       if (ctl.signal.aborted) return;
       const progress = (got, total) => { GE.msg = total ? `Loading the 3D model: ${M3D_MB(got)} of ${M3D_MB(total)} MB` : `Loading the 3D model: ${M3D_MB(got)} MB`; const m = main.querySelector('.ge-msg'); if (m) m.textContent = GE.msg; };
-      if (src.gv) await GE.viewer.loadAssembly(key.includes(':mm:') ? pmAsm(slotOf(S.slot)?.file, car, src, q === 'hd' ? 'hd' : 'web', view) : geAsm(src, view, foreign, q === 'hd' ? 'hd' : 'web'), {signal: ctl.signal, onProgress: progress, keepView: same});
+      if (src.gv) await GE.viewer.loadAssembly(key.includes(':mm:') ? pmAsm(slotOf(S.slot)?.file, car, src, q === 'hd' ? 'hd' : 'web', view, ST.on ? foreign : null) : geAsm(src, view, foreign, q === 'hd' ? 'hd' : 'web'), {signal: ctl.signal, onProgress: progress, keepView: same});
       else await GE.viewer.loadVehicle(src.one, {signal: ctl.signal});
       if (ctl.signal.aborted) return;
       const paint = S.ga.ge.paint[car.id];
@@ -16923,8 +16859,18 @@
   }
   function geAct(b) {
     const E = S.ga.ge, a = b.dataset.act, v = GE.viewer, s = slotOf(S.slot);
+    // 1.57.0 (studiomerge): in the Car Editor Studio, the Mod shop's Force and Parts from other cars are one Undo step each
+    // (only when they changed something): the action runs as before, then what it changed is kept for the studio's Undo
+    if (ST.on && s && !geAct.inner && ['ge-force', 'ge-ps-fit', 'ge-ps-off', 'ge-ps-stock'].includes(a)) {
+      const car = geCar(), before = car && stSnap(s.file, car);
+      geAct.inner = true;
+      try { geAct(b); } finally { geAct.inner = false; }
+      if (before && !stSame(before, stSnap(s.file, car))) { ST.hist.push(before); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = []; geRefresh(); }
+      return;
+    }
     if (a === 'ge-load') { E.want = true; GE.fail = ''; geMount(); $('[data-ge3d-host]')?.focus({preventScroll: true}); return; }
-    if (a === 'ge-open') { E.sel = b.dataset.car; E.want = true; S.ga.sub = 'studio'; gaRender(); $('#ga-tab-studio')?.scrollIntoView({block: 'start', behavior: motionOK() ? 'smooth' : 'auto'}); $('[data-ge3d-host]')?.focus({preventScroll: true}); return; }
+    // a car's Car Editor Studio button (Your garages, Customize; the Mod shop's of before): the studio on that car
+    if (a === 'ge-open') { stOpen(S.ga.sub, b.dataset.car); gaRender(); $('[data-ge3d-host]')?.focus({preventScroll: true}); return; }
     if (a === 'ge-car') { E.sel = b.dataset.car; E.want = E.want || gpAuto(); gaRender(); $('[data-ge3d-host]')?.focus({preventScroll: true}); return; }
     if (a === 'ge-plate') { geSelect({dataset: {geSlot: b.dataset.slot}, value: b.dataset.p || ''}); return; }   // a plate picture (1.57.0 PLATES)
     if (a === 'ge-tint') { E.tint[E.sel] = +b.dataset.tint || 0; v?.setWindowTint?.(+b.dataset.tint || 0); geRefresh(); return; }
@@ -16932,6 +16878,8 @@
       const car = geCar(), g = s && gaDraft(s.file);
       if (S.ga.sub === 'merge') {                          // MY MODS: Merge Cars' undo: own-part picks and merges
         if (ST.on && car) { ST.hist.push(stSnap(s.file, car)); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = []; }   // MY MODS: the studio can undo it
+        // 1.57.0 (studiomerge): the studio's Undo changes to this car is the Mod shop's too, so its parts from other cars go
+        if (ST.on && car) { if (car.kind === 'car') { delete g.swaps[car.v.key]; delete g.finish?.[car.v.key]; } if (E.psLook) delete E.psLook[car.id]; }
         if (car?.kind === 'car') {
           delete g.mods[car.v.key];
           const m = g.mm[car.v.key];            // MY MODS 1.57 (expcodes): what is already saved stays, only the unsaved picks go
@@ -20512,7 +20460,7 @@
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
-        ${uploading && keyBlock(st) ? keyBusyCard(keyBlock(st), true) : ''}
+        ${uploading && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true) : ''}
         ${uploading ? '' : prepCard(st, job, target)}
         ${uploading ? '' : keyBlock(st) ? keyBusyCard(keyBlock(st)) : !S.keyCheck?.done ? '<p class="note" role="status">Checking GarlicSaves…</p>' : ''}
         ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()}
@@ -20986,8 +20934,8 @@
     ['Tracker removal', [W_EDIT, W_GA, 'Your garages'], 'tracker red tag mamba randy', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['Change a car: plate, upgrades, remove or replace', [W_EDIT, W_GA, 'Your garages'], 'customize customise plate licence license turbo nitrous transmission upgrade remove replace delete car', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Add a car to a free spot', [W_EDIT, W_GA, 'Your garages'], 'empty spot free spot park add car here', {tab: 'garage', ga: 'mine', find: 'Add a car here'}],
-    ['Mod shop', [W_EDIT, W_GA], 'mods livery underglow neon wheels rims spoiler bumper tint paint plate tuning', {tab: 'garage', ga: 'studio'}],
-    ['Paint finish', [W_EDIT, W_GA, 'Mod shop'], 'paint finish type holographic hologram rainbow chameleon colour color shift flip flop pearlescent iridescent glitter giorgio zorrusso', {tab: 'garage', ga: 'studio', find: 'Paint finish'}],
+    ['Car Editor Studio', [W_EDIT, W_GA], 'mod shop mods livery underglow neon wheels rims spoiler bumper tint paint plate tuning my mods', {tab: 'garage', ga: 'studio'}],
+    ['Paint finish', [W_EDIT, W_GA, 'Car Editor Studio'], 'paint finish type holographic hologram rainbow chameleon colour color shift flip flop pearlescent iridescent glitter giorgio zorrusso', {tab: 'garage', ga: 'studio', stcat: 'paint', find: 'Paint finish'}],
     ['Add a car', [W_EDIT, W_GA], 'add car vehicle new spawn bike pulsebike rocket bike', {tab: 'garage', ga: 'add'}],
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer caracara pulsebike rocket bike', {tab: 'garage', ga: 'special'}],
@@ -21155,6 +21103,7 @@
       if (go.cat) S.wd.cat = go.cat;            // a Clothing & style category (Tattoos)
       if (go.ofv) S.wd.ofView = go.ofv;        // Saved outfits: which list (rd3-wardrobe)
       if (go.ga) S.ga.sub = go.ga;
+      if (go.stcat) { ST.cat = go.stcat; ST.slot = ''; ST.all = false; }   // 1.57.0: a Car Editor Studio section (Paint finish)
       show('edit');
     } else if (go.view) {
       if (!available(go.view, st) && !SIDE.includes(go.view)) {
@@ -21813,8 +21762,9 @@
   // PS5; upload_save_on_ps5 is the close after the PS5 read the save list, upload_overwrite_rejected the same with the
   // experimental replace option on
   const NO_FILES = ['upload_no_files_yet', 'upload_no_files_unsupported', 'upload_save_on_ps5', 'upload_overwrite_rejected'];
-  function uploadNoFilesHelp(hint) {
+  function uploadNoFilesHelp(hint, seen) {
     if (!NO_FILES.includes(hint)) return '';
+    const again = !!seen?.again, ended = !!seen?.ended;
     const lead = hint === 'upload_overwrite_rejected'
       ? 'The PS5 read the save list and stopped without taking the save, likely because the existing GTA VI save is still on the PS5.'
       : hint === 'upload_save_on_ps5'
@@ -21825,10 +21775,82 @@
       ['Start Data Transfer on the PS5 again and pick Save Garage.', `${PS5_TRANSFER}, then pick “Save Garage” and choose Start Transfer.`]];
     return `<div class="callout danger no-files" role="alert"><strong class="no-files-title">The PS5 didn’t take the save</strong>
       <div>${esc(lead)}</div>
+      ${again ? '<div class="no-files-again">The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.</div>' : ''}
       <ol class="how">${steps.map(x => Array.isArray(x) ? `<li><strong>${esc(x[0])}</strong>${x[1] ? `<span class="path">${esc(x[1])}</span>` : ''}</li>` : `<li><strong>${esc(x)}</strong></li>`).join('')}</ol>
-      <div>${hint === 'upload_no_files_yet' ? 'If the PS5 is still transferring, wait. ' : ''}Keep this page open: it waits for the PS5.</div>
+      ${ended ? '' : `<div>${hint === 'upload_no_files_yet' ? 'If the PS5 is still transferring, wait. ' : ''}Keep this page open: it waits for the PS5.</div>`}
       ${hint === 'upload_no_files_unsupported' ? '<div>The PS5 requested information this version could not supply. Show details lists the request.</div>' : ''}
       <div class="row">${helpLink('send', 'nothing', 'More help')}${guideLink('ce-120064')}</div></div>`;
+  }
+
+  // ---- a send-back's status after its keys and after a refusal (1.57.0, GitHub #295 and #290, lilhooka on a Mac with
+  // 1.56.0). The page kept saying "GarlicSaves' key service is slow or busy" while Show details said Save Garage's backup
+  // key service had answered in 1.2 s, and the PS5 then stopped at File 0 of 8 because a GTA VI save was still on it
+  // (CE-120064-3); its card had gone again when the PS5 connected once more, so the player and support read it all as a
+  // GarlicSaves outage. job.keyBusy marks any key line that isn't GarlicSaves' own answer in time (app.key_line), the
+  // backup's or the pool's answer too, and only a file that moves clears it. Now the page reads where the keys came from
+  // in the relay's lines (garlic.Derivation._summary, the newest key line of this send wins): once they are in, the busy
+  // note goes, a backup or pool source says so, and none of it shows after the PS5 has connected and moved on.
+  // GarlicSaves' late answer ("answered too late") is no answer here.
+  const KEY_FROM = [[/^Key service: answered in ([\d.]+) s/, 'garlic'],
+    [/^Key service: Save Garage's backup key service answered in ([\d.]+) s/, 'backup'],
+    [/^Key service: a community console in the Save Garage pool answered in ([\d.]+) s/, 'pool'],
+    [/^Key service: your PS5 answered in ([\d.]+) s/, 'own']];
+  function sendKeys(job) {
+    const log = job?.log || [];
+    for (let i = log.length - 1; i >= 0; i--) {
+      const m = String(log[i]?.m || '');
+      if (!m.startsWith('Key service:')) continue;
+      for (const [re, by] of KEY_FROM) { const x = re.exec(m); if (x) return {by, secs: +x[1]}; }
+      return {by: null};                        // the newest key line isn't an answer: no keys for this try yet
+    }
+    return null;                                // no keys asked for yet
+  }
+  const KEY_WAIT_STAGES = ['waiting_console', 'console_connected'];
+  // where the keys came from, said plainly: a note while the send waits for the PS5 (backup or pool only: GarlicSaves is
+  // the usual source and the user's own PS5 has workerNote), and a line in Show details for every source
+  const KEY_SOURCE_NOTE = {backup: 'Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.',
+    pool: 'Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.'};
+  const KEY_SOURCE_LINE = {garlic: 'Transfer keys came from GarlicSaves in {0} s.', backup: 'Transfer keys came from Save Garage’s backup service in {0} s.',
+    pool: 'Transfer keys came from a community console in the Save Garage pool in {0} s.', own: 'Transfer keys came from your own PS5 in {0} s.'};
+  function sendKeyNotes(job, refusal) {
+    const sources = job.keyNote === 'sources' ? '<div class="callout">GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.</div>' : '';
+    if (job.kind !== 'upload') return sources;            // a download's, as before
+    if (refusal || !KEY_WAIT_STAGES.includes(job.stage)) return '';
+    const k = sendKeys(job);
+    if (k?.by) return KEY_SOURCE_NOTE[k.by] ? `<p class="note key-from" role="status">${ic('check-circle')}<span>${esc(KEY_SOURCE_NOTE[k.by])}</span></p>` : '';
+    return `${sources}
+      ${job.keyBusy ? `<div class="callout key-slow"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
+        <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}`;
+  }
+  function keySourceLine(job) {
+    const k = job.kind === 'upload' ? sendKeys(job) : null;
+    if (!k) return '';
+    const t = k.by ? KEY_SOURCE_LINE[k.by].replace('{0}', k.secs.toFixed(1)) : 'No transfer keys yet for this try.';
+    return `<p class="log-keys">${esc(t)}</p>`;
+  }
+  // the PS5's refusal after it read the save list (NO_FILES_KEEP: a GTA VI save still on it, CE-120064-3) stays the
+  // send's current problem once it has happened: the engine clears job.hint when the PS5 connects again, which took
+  // the card away. Kept per job (S.noFiles) until a file moves (the save was deleted and the transfer goes), a newer
+  // hint (a network one) takes over, or another job starts; when the send then ends waiting (upload_stalled,
+  // upload_no_ps5, upload_failed), the card stays above that error, without "it waits for the PS5". A close before the
+  // save list (upload_no_files_yet, _unsupported) says less, so it goes with its hint as before.
+  const NO_FILES_KEEP = ['upload_save_on_ps5', 'upload_overwrite_rejected'];
+  const NO_FILES_ENDS = ['upload_stalled', 'upload_no_ps5', 'upload_failed'];
+  function trackRefusal(job) {
+    const r = S.noFiles;
+    if (job.kind !== 'upload' || (r && r.id !== job.id)) S.noFiles = null;
+    if (job.kind !== 'upload') return;
+    const moved = (job.progress?.files || 0) > 0 || ['transferring', 'waiting_receipts', 'uploaded'].includes(job.stage);
+    if (job.status === 'running' && NO_FILES_KEEP.includes(job.hint)) S.noFiles = {id: job.id, hint: job.hint};
+    else if (moved || (job.status === 'running' && job.hint)) S.noFiles = null;
+  }
+  function sendRefusal(job) {
+    if (job.kind !== 'upload') return null;
+    if (job.status === 'running' && NO_FILES.includes(job.hint)) return {hint: job.hint};
+    const r = S.noFiles;
+    if (!r || r.id !== job.id) return null;
+    if (job.status === 'running') return {hint: r.hint, again: true};
+    return job.status === 'error' && NO_FILES_ENDS.includes(job.error?.code) ? {hint: r.hint, again: true, ended: true} : null;
   }
 
   // the upload has sat at "PS5 connected" for about a minute (trackStall): the PS5 has most likely shown NW-102248-7 or
@@ -21884,10 +21906,11 @@
           // has got, never all the way; past the usual time it says so instead
           const pct = p && p.total ? Math.round(100 * p.files / p.total)
             : est && !est.late && job.elapsed != null ? Math.min(95, Math.round(100 * job.elapsed / Math.max(1, job.elapsed + est.seconds))) : null;
-          // the PS5 closed before any file (NO_FILES): what it means and what to do come first, before the steps
-          const noFiles = job.kind === 'upload' && NO_FILES.includes(job.hint);
+          // the PS5 closed before any file (NO_FILES): what it means and what to do come first, before the steps; it stays
+          // when the PS5 connects again (sendRefusal), until a file moves
+          const refusal = sendRefusal(job), noFiles = !!refusal;
           html = `<div class="job"><div class="stage">${esc(stage)}</div>
-            ${noFiles ? uploadNoFilesHelp(job.hint) : ''}
+            ${noFiles ? uploadNoFilesHelp(refusal.hint, refusal) : ''}
             ${JOB_TIME[job.kind] && !noFiles ? st3Time(JOB_TIME[job.kind]) : ''}
             ${p ? `<div class="detail">${p.total ? `File ${p.files} of ${p.total}` : `${p.files} files so far`}</div>` : ''}
             ${est ? `<div class="detail eta">${est.late ? '<span>Taking longer than usual</span>' : `<span>About ${ago(est.seconds)} to go</span> <small>Estimated from your recent saves</small>`}</div>` : ''}
@@ -21906,13 +21929,13 @@
             ${uploadNetworkHelp(job.hint)}
             ${uploadWaitHelp(job)}
             ${backupNote(job)}${workerNote(job)}
-            ${job.keyNote === 'sources' ? '<div class="callout">GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.</div>' : ''}
-            ${job.kind === 'upload' && job.keyBusy && !noFiles ? `<div class="callout"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
-              <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}
+            ${sendKeyNotes(job, refusal)}
             ${job.queue || ['waiting_receipts', 'waiting_console', 'console_connected', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account', 'line_wait'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
             ${logBlock(job)}</div>`;
         } else if (job.status === 'error') {
+          const refusal = kinds.includes('upload') ? sendRefusal(job) : null;     // the PS5's refusal earlier in this send
           html = (kinds.includes('upload') ? sendFailedSafe(st, job) : '')
+            + (refusal ? `<div class="job">${uploadNoFilesHelp(refusal.hint, refusal)}</div>` : '')
             + jobProblem({...job.error, slot: job.error?.slot || job.slotFile, log: job.log || []}, job.kind, 'job|' + (job.id ?? '') + '|' + (job.error?.code || ''));
         } else if (job.status === 'done') {
           html = `<div class="job ok"><div class="stage">${esc(stage)}</div>${backupNote(job)}${workerNote(job)}</div>`;
@@ -22084,7 +22107,8 @@
   // tabindex: a long log scrolls inside its box, so the keyboard can scroll it too
   // Show details: what a job wrote, behind a summary drawn as a small button (styles.css details.log), so it is found
   // under an error without hunting for it (Discord, 1.51.0)
-  const logBlock = job => (job.log || []).length ? `<details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary><pre tabindex="0">${esc(job.log.map(l => l.m).join('\n'))}</pre></details>` : '';
+  // a send-back's Show details says first where its transfer keys came from (keySourceLine, GitHub #295)
+  const logBlock = job => (job.log || []).length ? `<details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<pre tabindex="0">${esc(job.log.map(l => l.m).join('\n'))}</pre></details>` : '';
 
   // ------------------------------------------------------------ pending bar
   // ---- copying one save's edits to others (issue #27): the server matches each edit to the same thing in each save
@@ -23266,8 +23290,8 @@
         const sub = b.dataset.sub;
         // MY MODS 1.57.0 (expcodes' fork, update 2): the Car Editor Studio tab opens the studio; Done goes back to Your
         // garages, and the Merge Cars Workbench is a link under the studio's More
-        if (sub === 'merge' && !ST.on) { stOpen('merge'); ST.from = 'mine'; gaRender(); return; }
-        if (['mine', 'studio', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'].includes(sub)) { if (ST.on) { ST.on = false; document.body.classList.remove('st-open'); } S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
+        if ((sub === 'merge' || sub === 'studio') && !ST.on) { stOpen(S.ga.sub); gaRender(); return; }   // 1.57.0: the Mod shop's way in too
+        if (['mine', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'].includes(sub)) { if (ST.on) { ST.on = false; document.body.classList.remove('st-open'); } S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
         return;
       }
       if (a.startsWith('ga-tr-')) { gaTrunkAct(b); return; }

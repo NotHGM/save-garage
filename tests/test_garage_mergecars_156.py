@@ -201,7 +201,7 @@ class ThePage(unittest.TestCase):
         self.assertIn('const mmSwaps = Object.entries(g.mm || {}).map(', app)
         self.assertIn('...(mmSwaps.length ? {mmSwaps} : {})', app)
         # Merge Cars is its own Garage sub tab, separate from the Mod shop (studio)
-        self.assertIn("['merge', 'Car Editor Studio', 'sparkles'", app)    # 1.57.0: the tab opens the studio (expcodes' flow)
+        self.assertIn("['merge', 'Car Editor Studio', 'wrench'", app)    # 1.57.0: the tab opens the studio (expcodes' flow), the one car editor
         self.assertIn("sub === 'merge' ? mmEditor(s, plan)", app)
         # the 3D side: click a part and fit a foreign part
         self.assertIn('mmPick(x, y)', viewer)
@@ -239,7 +239,7 @@ class ButtonsAreWired(unittest.TestCase):
     def test_merge_tab_opens(self):
         # the sub-tab is routed to its editor and (the #221 lesson) has a lead, so opening it renders instead of throwing
         self.assertIn("sub === 'merge' ? mmEditor(s, plan)", self.app)
-        self.assertIn("['merge', 'Car Editor Studio', 'sparkles'", self.app)    # 1.57.0: the tab opens the studio
+        self.assertIn("['merge', 'Car Editor Studio', 'wrench'", self.app)    # 1.57.0: the tab opens the studio
         lead = self.app[self.app.index('const GA3_LEAD = {'):]
         lead = lead[:lead.index('\n  };')]
         self.assertIn('merge:', lead)
@@ -310,8 +310,10 @@ class UxClarity(unittest.TestCase):
         self.assertIn(EXP_WHAT, self.app)
         self.assertIn(EXP_FIX, self.app)
         self.assertIn('Parts from other cars are saved either way.', self.app)
-        # the old wording that implied nothing saves is gone from Merge Cars; it stays once in the Mod shop (own parts) editor
-        self.assertEqual(self.app.count('Mods and liveries aren’t written while Experimental is off.'), 1)
+        # the old wording that implied nothing saves is gone from Merge Cars; 1.57.0 (studiomerge): the Mod shop it stayed in
+        # is the Car Editor Studio now, which says what Merge Cars says (its merges save with Experimental off too)
+        self.assertEqual(self.app.count('Mods and liveries aren’t written while Experimental is off.'), 0)
+        self.assertEqual(self.app.count(EXP_WHAT), 2)
 
     def test_new_strings_translated_in_all_twelve_languages(self):
         for s in NEW_STRINGS:
