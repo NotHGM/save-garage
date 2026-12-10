@@ -97,10 +97,10 @@ class Session(unittest.TestCase):
         """app.write_whole that fails as on a full drive for a file whose name ends with one of names."""
         real = app.write_whole
 
-        def write(path, data):
+        def write(path, data, **kw):
             if Path(path).name.endswith(names):
                 raise enospc(str(path))
-            return real(path, data)
+            return real(path, data, **kw)
         return patch.object(app, 'write_whole', side_effect=write)
 
     def roomy(self):
