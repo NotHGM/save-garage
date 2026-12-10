@@ -8385,5 +8385,15 @@
 "On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.": "在 Xbox 上：设置、账户、隐私和在线安全、Xbox 隐私。",
 "Save Garage checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.": "Save Garage 检查了这台电脑上 Xbox 应用登录的账号。它没有在该账号的 Xbox 游戏记录中找到 GTA VI，Xbox 云存储中也没有它的 GTA VI 存档。要么 Xbox 应用登录的账号不是你玩 GTA VI 的那个账号，要么 Xbox 隐私设置隐藏了这个账号的游戏记录。",
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "如果账号没错，在 Xbox 联网时启动 GTA VI 并存档一次，回到主页等待一分钟，然后再次选择“检查 Xbox 账号”。",
-"Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage 没有在这个账号的 Xbox 游戏记录中找到 GTA VI。如果你的 Xbox 隐私设置隐藏了游戏记录或成就，它就不会显示在那里。选择“使用此账号”后，Save Garage 仍会在云端查找它的 GTA VI 存档。"
+"Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage 没有在这个账号的 Xbox 游戏记录中找到 GTA VI。如果你的 Xbox 隐私设置隐藏了游戏记录或成就，它就不会显示在那里。选择“使用此账号”后，Save Garage 仍会在云端查找它的 GTA VI 存档。",
+"Paint finish": "涂装饰面",
+"Colour shift": "变色",
+"Other finishes": "其他饰面",
+"As on": "见于",
+"The game’s own paint types, the mod shop’s Paint Type. Colour shift finishes (holographic, chameleon) change colour with the light and the angle, between the car’s colour and its partner colour, so how one looks depends on the car and its colour. New and not tested on a PS5 yet: keep a backup.": "游戏自带的涂装类型，即改装店的涂装类型。变色饰面（全息、变色龙）会随光线和角度在车辆颜色与其搭配色之间变色，所以效果因车辆和颜色而异。新功能，尚未在 PS5 上测试：请保留备份。",
+"This car has a Pay ’n’ Spray respray, so its paint finish is left alone.": "这辆车在 Pay ’n’ Spray 重新喷过漆，所以它的涂装饰面保持不变。",
+"This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "这辆车的涂装不是游戏写入的布局，所以保持不变。",
+"This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "这里无法更改这辆车的涂装饰面。请选择停在车库车位上的车辆。",
+"A finish the game doesn’t name": "游戏中没有名称的饰面",
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "该涂装饰面不是游戏中的，因此未写入任何内容。请重新加载页面后再选一次。"
 }
