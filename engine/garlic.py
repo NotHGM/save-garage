@@ -729,7 +729,8 @@ class Garlic:
         self.health = Health()                  # how it has been answering lately, from these requests' timings
         self.limits = None                      # a LimitStore once keep_limits() is called (engine/app.py: the data folder)
         # The Save Garage line (engine/saveline.py, off by default): when set and on, a save job waits for its turn there
-        # before it is sent here, and says how it went. line_lane: 'normal', or 'low' for a bulk task. None: as before.
+        # before it is sent here, and says how it went. line_lane: 'normal', 'quick' for a short check (never behind big
+        # jobs), or 'low' for a bulk task. None: as before.
         self.line = None
         self.line_lane = 'normal'
 
@@ -1188,7 +1189,7 @@ class Garlic:
                              'position': None, 'eta': None, 'line': view})
         while True:
             left = self.hold_limit() - (time.monotonic() - t0)
-            turn = gate.wait_turn(self.line_lane if self.line_lane in ('normal', 'low') else 'normal',
+            turn = gate.wait_turn(self.line_lane if self.line_lane in ('quick', 'normal', 'low') else 'normal',
                                   fields.get('operation') or 'decrypt', stop=stop, on_wait=waiting,
                                   limit=None if math.isinf(left) else max(0.0, left))
 

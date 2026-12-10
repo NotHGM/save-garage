@@ -735,7 +735,8 @@ class KeyPage(unittest.TestCase):
              'Don’t delete your PS5 save yet.', 'Try again in a few minutes.', 'Your edits are safe in Save Garage.',
              'Save Garage asks GarlicSaves again in {0} s.', 'Save Garage asks GarlicSaves again in {0} min {1} s.',
              'Checking GarlicSaves…', 'Wait a few minutes.',
-             'GarlicSaves is busy right now, so Save Garage didn’t start the transfer.')
+             # 03-smart-line.md: the send-back not started, in the clearer words (busy, not down; nothing was sent)
+             'GarlicSaves is too busy to give transfer keys right now, so Save Garage didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in Save Garage.')
 
     def test_the_send_back_step_checks_before_it_says_to_delete(self):
         view = self.JS[self.JS.index('  function viewSend() {'):]

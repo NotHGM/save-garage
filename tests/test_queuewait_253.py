@@ -658,7 +658,7 @@ class Words(unittest.TestCase):
     def test_the_page_has_the_waiting_state_cancel_and_the_setting(self):
         for needle in ("const queueBox = job =>", "${queueBox(job)}", "job.queue || [", "data-act=\"queue-wait\"",
                        "data-act=\"queue-cap\"", "api('/api/queue/settings', {minutes})", "key_queue_cap: {tone: 'warn'",
-                       "garlic_queue_cap: {tone: 'warn'", "queueWaitSetting(st) + backupToggle(st)"):
+                       "garlic_queue_cap: {tone: 'warn'", "queueWaitSetting(st) + lineToggle(st) + backupToggle(st)"):
             self.assertIn(needle, UI)
 
 
