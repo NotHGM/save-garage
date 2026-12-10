@@ -142,7 +142,7 @@ class OneSaveRestored(unittest.TestCase):
             sess = Path(folder) / stamp(60)
             state = opened(sess, two_saves(sess))
             with patch.dict(app.STATE, state), patch.object(app, 'job_restore') as job, \
-                    patch.object(app, 'start_job', side_effect=lambda kind, fn: (fn(), 9)[1]):      # runs the job's function
+                    patch.object(app, 'start_job', side_effect=lambda kind, fn, **kw: (fn(), 9)[1]):      # runs the job's function
                 self.assertEqual(request('POST', '/api/restore', {'selectionId': 's' * 24, 'slot': SLOT2}), (200, {'job': 9}))
                 job.assert_called_once_with(SLOT2)
                 self.assertEqual(request('POST', '/api/restore', {'selectionId': 's' * 24}), (200, {'job': 9}))

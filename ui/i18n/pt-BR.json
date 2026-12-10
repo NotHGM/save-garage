@@ -8556,5 +8556,14 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "As chaves de transferência vieram do serviço reserva do Save Garage em {0} s.",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "As chaves de transferência vieram de um console da comunidade no grupo do Save Garage em {0} s.",
 "Transfer keys came from your own PS5 in {0} s.": "As chaves de transferência vieram do seu próprio PS5 em {0} s.",
-"No transfer keys yet for this try.": "Ainda não há chaves de transferência para esta tentativa."
+"No transfer keys yet for this try.": "Ainda não há chaves de transferência para esta tentativa.",
+"Saves to:": "Salva em:",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "As alterações salvas neste save são enviadas de volta com ele. Desfazer? O original dele volta, e ele é enviado sem mudanças.",
+"Undo them": "Desfazer",
+"Undo these edits": "Desfazer estas alterações",
+"Undo this save’s edits": "Desfazer as alterações deste save",
+"Sent back with your edits:": "Enviados de volta com suas alterações:",
+"Your changes are back on the Autosave, which is open now.": "Suas alterações voltaram para o Save automático, que é o que está aberto agora.",
+"Your changes are back on Manual save {0}, which is open now.": "Suas alterações voltaram para o Save manual {0}, que é o que está aberto agora.",
+"Your changes are back on that save, which is open now.": "Suas alterações voltaram para aquele save, que é o que está aberto agora."
 }

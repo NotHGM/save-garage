@@ -8559,5 +8559,14 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "传输密钥由 Save Garage 的备用服务提供，用时 {0} 秒。",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "传输密钥由 Save Garage 池中的一台社区主机提供，用时 {0} 秒。",
 "Transfer keys came from your own PS5 in {0} s.": "传输密钥由你自己的 PS5 提供，用时 {0} 秒。",
-"No transfer keys yet for this try.": "这次尝试还没有拿到传输密钥。"
+"No transfer keys yet for this try.": "这次尝试还没有拿到传输密钥。",
+"Saves to:": "保存到：",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "保存到此存档的修改会随它一起发回。要撤销吗？它的原档会放回，并按原样发送。",
+"Undo them": "撤销",
+"Undo these edits": "撤销这些修改",
+"Undo this save’s edits": "撤销此存档的修改",
+"Sent back with your edits:": "带着你的修改发回：",
+"Your changes are back on the Autosave, which is open now.": "你的修改已恢复到自动存档，现在打开的就是它。",
+"Your changes are back on Manual save {0}, which is open now.": "你的修改已恢复到手动存档 {0}，现在打开的就是它。",
+"Your changes are back on that save, which is open now.": "你的修改已恢复到那个存档，现在打开的就是它。"
 }

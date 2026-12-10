@@ -8556,5 +8556,14 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "De overdrachtssleutels kwamen in {0} s van de reservedienst van Save Garage.",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "De overdrachtssleutels kwamen in {0} s van een communityconsole in de Save Garage-pool.",
 "Transfer keys came from your own PS5 in {0} s.": "De overdrachtssleutels kwamen in {0} s van je eigen PS5.",
-"No transfer keys yet for this try.": "Nog geen overdrachtssleutels voor deze poging."
+"No transfer keys yet for this try.": "Nog geen overdrachtssleutels voor deze poging.",
+"Saves to:": "Opslaan in:",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "De wijzigingen die in deze savegame zijn opgeslagen, worden ermee teruggestuurd. Ongedaan maken? Het origineel komt terug, en de savegame wordt ongewijzigd verstuurd.",
+"Undo them": "Ongedaan maken",
+"Undo these edits": "Deze wijzigingen ongedaan maken",
+"Undo this save’s edits": "Wijzigingen van deze savegame ongedaan maken",
+"Sent back with your edits:": "Teruggestuurd met je wijzigingen:",
+"Your changes are back on the Autosave, which is open now.": "Je wijzigingen zijn terug in Automatisch opgeslagen, die nu open is.",
+"Your changes are back on Manual save {0}, which is open now.": "Je wijzigingen zijn terug in Handmatig opgeslagen {0}, die nu open is.",
+"Your changes are back on that save, which is open now.": "Je wijzigingen zijn terug in die savegame, die nu open is."
 }

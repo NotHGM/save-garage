@@ -8556,5 +8556,14 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "Ключи передачи пришли от резервного сервиса Save Garage за {0} с.",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "Ключи передачи пришли от консоли сообщества в пуле Save Garage за {0} с.",
 "Transfer keys came from your own PS5 in {0} s.": "Ключи передачи пришли от твоей собственной PS5 за {0} с.",
-"No transfer keys yet for this try.": "Для этой попытки ключей передачи пока нет."
+"No transfer keys yet for this try.": "Для этой попытки ключей передачи пока нет.",
+"Saves to:": "Сохраняется в:",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "Изменения, сохранённые в этом сохранении, отправляются вместе с ним. Отменить их? Вернётся его оригинал, и оно будет отправлено без изменений.",
+"Undo them": "Отменить их",
+"Undo these edits": "Отменить эти изменения",
+"Undo this save’s edits": "Отменить изменения этого сохранения",
+"Sent back with your edits:": "Отправляются с твоими изменениями:",
+"Your changes are back on the Autosave, which is open now.": "Твои изменения вернулись в автосохранение, оно сейчас открыто.",
+"Your changes are back on Manual save {0}, which is open now.": "Твои изменения вернулись в ручное сохранение {0}, оно сейчас открыто.",
+"Your changes are back on that save, which is open now.": "Твои изменения вернулись в то сохранение, оно сейчас открыто."
 }

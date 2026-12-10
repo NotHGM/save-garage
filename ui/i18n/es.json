@@ -8556,5 +8556,14 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "Las claves de transferencia llegaron del servicio de respaldo de Save Garage en {0} s.",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "Las claves de transferencia llegaron de una consola de la comunidad del grupo de Save Garage en {0} s.",
 "Transfer keys came from your own PS5 in {0} s.": "Las claves de transferencia llegaron de tu propia PS5 en {0} s.",
-"No transfer keys yet for this try.": "Todavía no hay claves de transferencia para este intento."
+"No transfer keys yet for this try.": "Todavía no hay claves de transferencia para este intento.",
+"Saves to:": "Se guarda en:",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "Los cambios guardados en esta partida se envían con ella. ¿Deshacerlos? Vuelve su original y se envía sin cambios.",
+"Undo them": "Deshacerlos",
+"Undo these edits": "Deshacer estos cambios",
+"Undo this save’s edits": "Deshacer los cambios de esta partida",
+"Sent back with your edits:": "Se devuelven con tus cambios:",
+"Your changes are back on the Autosave, which is open now.": "Tus cambios han vuelto al Guardado automático, que es el que está abierto ahora.",
+"Your changes are back on Manual save {0}, which is open now.": "Tus cambios han vuelto al Guardado manual {0}, que es el que está abierto ahora.",
+"Your changes are back on that save, which is open now.": "Tus cambios han vuelto a esa partida, que es la que está abierta ahora."
 }

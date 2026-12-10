@@ -8556,5 +8556,14 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "전송 키는 Save Garage 백업 서비스에서 {0}초 만에 왔어요.",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "전송 키는 Save Garage 풀의 커뮤니티 콘솔에서 {0}초 만에 왔어요.",
 "Transfer keys came from your own PS5 in {0} s.": "전송 키는 내 PS5에서 {0}초 만에 왔어요.",
-"No transfer keys yet for this try.": "이번 시도의 전송 키는 아직 없어요."
+"No transfer keys yet for this try.": "이번 시도의 전송 키는 아직 없어요.",
+"Saves to:": "저장 위치:",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "이 세이브에 저장한 수정 사항은 세이브와 함께 다시 보내져요. 취소할까요? 원본으로 돌아가고, 바뀌지 않은 채로 보내져요.",
+"Undo them": "취소하기",
+"Undo these edits": "이 수정 사항 취소",
+"Undo this save’s edits": "이 세이브의 수정 사항 취소",
+"Sent back with your edits:": "수정 사항과 함께 다시 보내는 세이브:",
+"Your changes are back on the Autosave, which is open now.": "변경 사항을 자동 저장에 되살렸어요. 지금 열려 있는 세이브예요.",
+"Your changes are back on Manual save {0}, which is open now.": "변경 사항을 수동 저장 {0}에 되살렸어요. 지금 열려 있는 세이브예요.",
+"Your changes are back on that save, which is open now.": "변경 사항을 그 세이브에 되살렸어요. 지금 열려 있는 세이브예요."
 }
