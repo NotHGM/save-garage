@@ -2028,7 +2028,8 @@ class FailoverGarlic:
     RETRYABLE = (RateLimited, Unavailable, NetworkError, JobTimedOut, BadResult)
     # a job GarlicSaves' worker ran and failed in a way that is about its own console, not the save: tried once on the
     # fallback (another console) too. 'Cannot finalize the populated CoW image' is the encrypt worker's last step (the
-    # kernel's CoW conversion of the filled image); what Save Garage sends is checked for it first (encsave.check_cow).
+    # kernel's CoW conversion of the filled image); what Save Garage sends is checked for it first (encsave.check_cow,
+    # and from 1.57.0 a data region the worker can't finish, which failed the same on every console: cow_unaligned).
     # When the fallback fails as well, GarlicSaves' own error is the one raised, so the page names it (enc_cow_failed).
     WORKER_FAILED = ('populated CoW image',)
     EARLY_HOLD = 300        # seconds with no hedge after the fallback was busy, limiting or unreachable on one

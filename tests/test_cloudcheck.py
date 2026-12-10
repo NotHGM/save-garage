@@ -108,6 +108,13 @@ class Slot(unittest.TestCase):
             self.assertTrue(r['flagged'])
             self.assertFalse(r['fixable'])
 
+    def test_a_data_region_the_worker_cannot_finish_is_not_a_cloud_fix(self):
+        # 1.57.0: 99 + 64 in 163 blocks is made 160 at the next encrypt so the worker can finish it (encsave
+        # 'align'); that is no allocation problem for the cloud, and a re-pack isn't offered for it
+        with TemporaryDirectory() as d:
+            r = C.check_slot(MANUAL, str(slot(d, savedata=99, system=64, blocks=163)), str(pathlib.Path(d, 'orig', MANUAL)))
+            self.assertEqual((r['allocation'], codes(r), r['fixable']), ('align', ['oversized'], False))
+
     def test_a_bigger_image_declared_as_such_is_only_oversized(self):
         with TemporaryDirectory() as d:
             r = C.check_slot(MANUAL, str(slot(d, savedata=96, system=64, blocks=160)), str(pathlib.Path(d, 'orig', MANUAL)))
