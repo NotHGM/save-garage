@@ -93,7 +93,12 @@ class Files(unittest.TestCase):
     def test_old_views_unchanged_by_default(self):
         """the Viewer's new options are off unless asked: the old Outfit editor and the Garage draw as before"""
         js = (UI / 'viewer3d.js').read_text('utf-8')
-        self.assertIn("hair = null, onDemand = false, onTick = null} = {}) {", js)
+        self.assertIn("hair = null, onDemand = false, onTick = null, backdropButton = true, backdropAuto = true} = {}) {", js)
+        # lane B owns the backdrop in the new editor: the room is there for it, without the view's own button
+        wjs = (WD / 'viewer.js').read_text('utf-8')
+        self.assertIn("backdrop: 'wardrobe', backdropButton: false, backdropAuto: false", wjs)
+        self.assertIn("if (!this.bdOwnButton || !this.bd?.kind", js)
+        self.assertIn("(!this.bdAuto && !this.bdWanted)", js)
         self.assertIn("if (this.onDemand) { this.dirty = true; this.wake(); return; }", js)
         self.assertIn('this.draw();', js)
         # Showroom keeps its own tick(): the new hook has another name

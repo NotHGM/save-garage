@@ -176,7 +176,7 @@ export function create(ctx = {}) {
     quality = normQ(host.quality?.() || quality);
     let v;
     try {
-      v = new P.V.Viewer(dom.canvas, {view: [0.62, 0.1, 1], quality: quality === 'hdp' ? 'hd' : quality, floor: true, backdrop: null, onDemand: true,
+      v = new P.V.Viewer(dom.canvas, {view: [0.62, 0.1, 1], quality: quality === 'hdp' ? 'hd' : quality, floor: true, backdrop: 'wardrobe', backdropButton: false, backdropAuto: false, onDemand: true,
         hair: () => false, onTick: tick, onChange: drawn});
     } catch (e) {
       note(t(e?.code === 'webgl' ? 'This browser can’t show 3D models (WebGL is off or not supported).' : 'The 3D viewer couldn’t start in this browser.'));

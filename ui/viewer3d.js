@@ -46,7 +46,9 @@
 // 1.57.0 options for the new Wardrobe (ui/wardrobe/viewer.js), off unless asked: hair(line) makes strand hair itself
 // (an Object3D in the line's place, false to keep the line as it is, null for the usual ribbons); onDemand: true draws
 // at most once a frame, on the next animation frame after a change, with onTick(now) called first each frame (return
-// true to be called again next frame: eased cameras, damping, a turntable); stats() then says what the last frame cost.
+// true to be called again next frame: eased cameras, damping, a turntable); stats() then says what the last frame cost;
+// backdropButton: false leaves out the view's own Simple background button, backdropAuto: false loads the game room
+// only when setSimple(false) asks for it (the new Wardrobe's lighting controls own the backdrop choice).
 //
 // QUALITY (1.54.0, issue #172; ui/quality3d.js keeps the player's pick): 'hd' High, 'web' Normal, 'simple' Simple (the
 // phone profile: no smoothing, a pixel ratio of 1, pictures at most SIMPLE_TEX pixels a side, smaller shadows and no
@@ -333,11 +335,16 @@ export class Viewer {
   // quality: 'hd' (full pixel ratio, sharper shadows) or 'web' (phones). spin: turn slowly on its own (a turntable)
   // backdrop: 'wardrobe', 'garage' or null, the game room drawn around the subject (BACKDROPS below); a viewer with a
   // floor gets the wardrobe unless it says otherwise
-  constructor(host, {onChange, view = [0.55, 0.28, 1], quality, spin = false, lights = 'studio', floor = true, backdrop, hair = null, onDemand = false, onTick = null} = {}) {
+  constructor(host, {onChange, view = [0.55, 0.28, 1], quality, spin = false, lights = 'studio', floor = true, backdrop, hair = null, onDemand = false, onTick = null, backdropButton = true, backdropAuto = true} = {}) {
     this.host = host;
     this.hairMaker = typeof hair === 'function' ? hair : null;
     this.onDemand = !!onDemand;
     this.onTick = typeof onTick === 'function' ? onTick : null;
+    // the new Wardrobe picks its backdrop in its own controls: no "Simple background" button of the view's, and the
+    // room loads only once setSimple(false) asks for it
+    this.bdOwnButton = backdropButton !== false;
+    this.bdAuto = backdropAuto !== false;
+    this.bdWanted = false;
     this.drawRaf = 0;
     this.frameInfo = {ms: 0, calls: 0, triangles: 0, at: 0, frames: 0};
     this.view = new THREE.Vector3(...view).normalize();
@@ -983,7 +990,7 @@ export class Viewer {
   }
   // the toggle over the view, once there is a backdrop to show
   bdButton() {
-    if (!this.bd?.kind || !this.host || !this.bdSrc) return;
+    if (!this.bdOwnButton || !this.bd?.kind || !this.host || !this.bdSrc) return;
     let b = this.bd.btn;
     if (!b) {
       b = this.bd.btn = document.createElement('button');
@@ -1008,6 +1015,7 @@ export class Viewer {
   // the plain background (true) or the room (false); byUser: remembered for every 3D view
   setSimple(simple, byUser = false) {
     if (!this.bd?.kind) return;
+    this.bdWanted = !simple;
     if (byUser) bdSetPref(simple ? '1' : '0');
     if (simple) this.bdShow(false);
     else if (this.bd.root) this.bdShow(true);
@@ -1025,7 +1033,7 @@ export class Viewer {
   bdSync() {
     if (!this.bd?.kind || !this.renderer) return;
     this.bdButton();
-    if (this.quality === 'simple' || this.lost || simpleBackground() || !this.bdSrc) { if (this.bd.on) { this.bdShow(false); this.render(); } return; }
+    if (this.quality === 'simple' || this.lost || simpleBackground() || !this.bdSrc || (!this.bdAuto && !this.bdWanted)) { if (this.bd.on) { this.bdShow(false); this.render(); } return; }
     if (this.bd.root) {
       this.bdPlace();
       if (this.bd.on) { this.bd.saved.far = this.controls.maxDistance; this.bdLook(true); } else this.bdShow(true);
