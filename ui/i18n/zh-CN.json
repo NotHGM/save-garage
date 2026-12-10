@@ -8578,6 +8578,6 @@
 "Load the save as Jason, then switch to Lucia.": "以 Jason 载入存档，然后切换到 Lucia。",
 "If the look doesn’t show, load the save a second time.": "如果外观没有显示，请再载入一次存档。",
 "Another save slot may keep the look until you load that slot again.": "在你重新载入那个存档栏位之前，另一个栏位可能会保留这个外观。",
-"Mandy and Vicki are written the way saves confirmed working on PS5 and Xbox hold them: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "Mandy 和 Vicki 的写入方式与已确认在 PS5 和 Xbox 上可用的存档一致：脸、头发和身体，她身穿的服装，以及游戏用来绘制这些部件的自身数据。不选她的衣服，就能保留 Lucia 现在穿的衣服。",
+"A look that matches a save confirmed working on PS5 and Xbox is written the way that save holds it: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "与已确认在 PS5 和 Xbox 上可用的存档一致的外观，会按那个存档的方式写入：脸、头发和身体，她身穿的服装，以及游戏用来绘制这些部件的自身数据。不选她的衣服，就能保留 Lucia 现在穿的衣服。",
 "Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "在之前的测试中，其他角色的物品没有留在玩家身上：重新载入后，游戏把其他角色的衣服换成了玩家自己的。如果外观没有显示或看起来损坏，请恢复角色自己的外观。"
 }

@@ -447,7 +447,7 @@ class Page(unittest.TestCase):
           'Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.',
           'Her clothes, in the outfit she wears', 'Load the save as Jason, then switch to Lucia.',
           'If the look doesn’t show, load the save a second time.', 'Another save slot may keep the look until you load that slot again.',
-          'Mandy and Vicki are written the way saves confirmed working on PS5 and Xbox hold them: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.',
+          'A look that matches a save confirmed working on PS5 and Xbox is written the way that save holds it: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.',
           'Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.',
           'While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.',
           'Character looks can’t read this save.', 'Lucia’s look can’t be changed in this save', 'Jason’s look can’t be changed in this save',
