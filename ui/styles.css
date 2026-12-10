@@ -690,6 +690,9 @@ img[src$="jason-portrait-1200.webp"] { --eyes-x: .525; --eyes-y: .275; }
 .guns-find .search { flex: 1 1 18rem; max-width: 34rem; }
 .weapons.guns li.is-wait { opacity: .62; }
 .weapons.guns li.is-wait label { cursor: default; }
+/* 1.57.0 (GitHub #271): the one Standout weapons list: Who gets it, under a ticked weapon */
+.weapons.guns .sw-who { display: block; width: calc(100% - 1.3rem); margin: 0 .65rem .65rem; min-height: 2rem; font-size: .75rem; }
+.weapons.guns li:not(.on) .sw-who { display: none; }
 .wd-elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: 0 0 var(--sg-space-3); }
 .wd-elsewhere .note { margin: 0; }
 .wd-elsewhere .n { color: var(--sg-text-3); font-variant-numeric: tabular-nums; }

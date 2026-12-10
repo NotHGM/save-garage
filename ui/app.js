@@ -4293,8 +4293,7 @@
         <p class="note">New in this version, not tested on a PS5 yet: the Klose K17 MCD, AdB PD-90, Hillinger M306, Deever Tech GLR40 and Hauners H-AT, with the kit and parts the gun shop sells them with. They go to the car’s trunk. The Goodwin LMG 6 now comes with the shop’s standard kit and parts too, instead of Francisco’s story kit. Molotovs and Flash Grenades go to the weapon wheel, with 5 Molotovs or 3 Flash Grenades.</p>
         <div class="fields">${expRows}</div></div></details>`;
     const armory = armorySection(G, picks);
-    const standout = standoutSection(G, picks);
-    const legendary = legendarySection(G, picks);
+    const standout = standoutSection(G, picks);          // 1.57.0 (#271): the Standout and Legendary lists as one
     // guns an earlier version added with only a finish (guns.py finishOnly): they didn't show up in the game on a PS5,
     // and nothing here changes a gun a character has, so say which ones and what to do
     const finishOnly = G.characters.filter(c => !c.problem && (c.finishOnly || []).length).map(c => `<div class="callout danger guns-finish-only" role="note">
@@ -4309,7 +4308,7 @@
         'Nothing to do here for now. To get one, buy it or pick it up in the game. A later version of Save Garage may add them.')}
       <ul class="weapons">${no.map(g => gunTile(g)).join('')}</ul></div></details>` : '';
     const adds = expOn ? `<div class="fields">${rows}</div>${copySection}${expSection}` : '';
-    return head + expBar + `${gunFind()}${finishOnly}${adds}${variantsSection(s, G)}${expOn ? standout + legendary : ''}${armory}${expOn ? left : ''}</div>`;
+    return head + expBar + `${gunFind()}${finishOnly}${adds}${variantsSection(s, G)}${expOn ? standout : ''}${armory}${expOn ? left : ''}</div>`;
   }
   // 1.57.0: one search for every weapon list of the Guns tab, by name, gun, type or the game's own words, in English and
   // in the page's language (gunHay, ui/garmentsearch.js): the lists stay drawn, and gunsFilter hides what doesn't match
@@ -4340,6 +4339,7 @@
   // by type, with the Guns tab's search. A pick is the same pick Weapon parts makes, d.items[wdKey(who, kit, gun)] =
   // {owner, item, gun} (items.apply, its unlock state raised as weaponunlocks does: PS5-confirmed by Necrul for Donnie's
   // H&L .38 and DWNPLY's K17). A variant waits for its gun: one the character has, or picks in this edit.
+  // 1.57.0 (#271): the reward, ex-con and story weapons left this list for the one Standout weapons list (guns.read).
   const gvReady = (file, who, v) => !!(v.hasGun || gunPicksOf(draftOf(file).guns, who).includes(v.gun) || draftOf(file).items?.[wdKey(who, v.gun, '')]);
   const gvPicked = (file, who, list) => list.filter(v => draftOf(file).items?.[wdKey(who, v.id, v.gun)]).length;
   const gvSum = n => n ? (n === 1 ? '1 picked.' : `${nf.format(n)} picked.`) : 'None picked yet.';
@@ -4362,7 +4362,8 @@
         <div class="inputs">${mg3Grouped(list, v => v.name, v => variantItem(s.file, c.key, v), 'weapons guns', `mg3-gw-${c.key}`)}</div></div>`;
     }).join('');
     return `<details class="plat-more guns-variants" data-keep="gunVariants" ${S.keep.gunVariants || total ? 'open' : ''}><summary><span class="pm-text"><span>Character and edition weapons</span>${total ? `<span class="mg3-count">${nf.format(total)}</span>` : ''}${riskTag('tested')}</span></summary>
-        <div class="plat-more-body"><p class="note">Editions, story characters’ guns, rewards and shop finishes, such as Donnie’s H&amp;L .38. Each goes under its gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&amp;L .38 and DWNPLY’s K17. It is the same as picking one under Wardrobe and gear, Weapon parts.</p>
+        <div class="plat-more-body"><p class="note">Editions, story characters’ guns and shop finishes, such as Donnie’s H&amp;L .38 and DWNPLY’s K17. Each goes under its gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&amp;L .38 and DWNPLY’s K17. It is the same as picking one under Wardrobe and gear, Weapon parts.</p>
+        <p class="note">Reward and ex-con weapons, such as the Little Friend W-10, are under Standout weapons, with Experimental on, each listed once.</p>
         <p class="note">A weapon variant needs its gun: one the character has, or one picked above in this edit.</p>
         <div class="fields">${rows}</div></div></details>`;
   }
@@ -4390,99 +4391,89 @@
     return gone;
   }
 
-  // ---- standout weapons (1.53.1, guns.py STANDOUT WEAPONS; vyriith, #156): the reward and ex-con finishes (Lyle's
-  // H&L .38, the Little Friend W-10, ...) written the way picking one up in the world writes it, for both characters at
-  // once: {standout: [kit ids]}. Behind the Guns tab's Experimental switch. Replaces 1.52.0's per-character Legendary
-  // weapons list, withdrawn because the game wanted the pickup's award as well (the engine's legendary key stays).
+  // ---- standout weapons, one list (1.57.0, GitHub #271, LukaJanky): the reward, ex-con and story weapons (Lyle's
+  // H&L .38, the Little Friend W-10, Gil's Kalinga .50, ...), each once, from guns.py standoutList. Up to 1.56.0 they
+  // were in two lists: Standout weapons (1.53.1, vyriith #156: written the way the game's pickup writes it, for Lucia and
+  // Jason at once) and Legendary weapons (one character at a time, in use on that gun: the write vyriith tested on a
+  // PS5). A tick takes the weapon's first way, the PS5-tested write for everyone without it; Who gets it, on a ticked
+  // weapon, gives its other ways, and "as picking it up does" only where the PS5-tested write can't give it (Gil's
+  // Kalinga .50, the Soldier's Combat Knife). Behind the Guns tab's Experimental switch. The picks are the keys
+  // guns.apply took in 1.56.0, so a way writes what it did then: both / lucia / jason are {legendary: {lucia?: [kit
+  // ids], jason?: [...]}}, pickup is {standout: [kit ids]}.
   const standoutPicks = g => Array.isArray(g?.standout) ? g.standout : [];
-  const standoutItem = (g, on) => {
-    const w = weaponArt(g.name, g.gunLabel);
-    return `<li class="${on ? 'on' : ''}" data-gq="${esc(gunHay(g))}"><label><input type="checkbox" data-standout="${esc(g.id)}" ${on ? 'checked' : ''}>
-    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc([g.gunLabel, g.story ? T('story weapon') : ''].filter(Boolean).join(', '))}</span></label></li>`;
+  const SW_WAYS = {both: 'Lucia and Jason', lucia: 'Lucia', jason: 'Jason', pickup: 'Lucia and Jason, as picking it up does'};
+  // the way a weapon is picked in the draft ('' when it isn't)
+  const swWay = (picks, id) => {
+    if (standoutPicks(picks).includes(id)) return 'pickup';
+    const [l, j] = ['lucia', 'jason'].map(w => gunModeList(picks, 'legendary', w).includes(id));
+    return l && j ? 'both' : l ? 'lucia' : j ? 'jason' : '';
+  };
+  function swSet(d, id, way) {
+    setStandout(d, standoutPicks(d.guns).filter(x => x !== id).concat(way === 'pickup' ? [id] : []));
+    for (const w of ['lucia', 'jason']) {
+      const cur = gunModeList(d.guns, 'legendary', w).filter(x => x !== id);
+      setGunPick(d, 'legendary', w, way === w || way === 'both' ? [...cur, id] : cur);
+    }
+  }
+  const standoutItem = (g, way) => {
+    const w = weaponArt(g.name, g.gunLabel), ways = [...new Set([...(g.ways || []), ...(way ? [way] : [])])];
+    const notes = [g.gunLabel, g.story ? T('story weapon') : '', g.ps5Tested ? T('tested on a PS5') : '', (g.withGun || []).length ? T('with the gun') : '',
+      g.edition ? T('edition') : '', g.gameWritten === false && !g.ps5Tested ? T('not seen in a game save') : ''].filter(Boolean).join(', ');
+    const who = `<select class="sw-who" data-sw-who="${esc(g.id)}" aria-label="${esc(T('Who gets it'))}" ${ways.length > 1 ? '' : 'disabled'}>${ways.map(k => `<option value="${k}" ${k === (way || g.way) ? 'selected' : ''}>${esc(T(SW_WAYS[k]))}</option>`).join('')}</select>`;
+    return `<li class="${way ? 'on' : ''}" data-gq="${esc(gunHay(g))}"><label><input type="checkbox" data-sw="${esc(g.id)}" ${way ? 'checked' : ''}>
+    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc(notes)}</span></label>${who}</li>`;
   };
   const standoutSum = (n) => n ? (n === 1 ? '1 standout weapon picked.' : `${nf.format(n)} standout weapons picked.`) : 'None picked yet.';
+  const swPicked = (picks, list) => list.filter(g => swWay(picks, g.id)).length;
   function standoutSection(G, picks) {
-    const SO = G?.standout;
-    if (!SO) return '';
-    const ready = (SO.weapons || []).filter(g => g.state === 'ready');
-    const needs = (SO.weapons || []).filter(g => g.state === 'needs_gun'), odd = (SO.weapons || []).filter(g => g.state === 'layout');
-    const picked = new Set(standoutPicks(picks).filter(id => ready.some(g => g.id === id)));
-    let body;
-    if (SO.problem === 'standout_character') body = mg3Problem('guns-standout', esc(ERR.save_standout_character), '');   // TODO(pb-): shared problem card
-    else if (SO.problem) body = mg3Problem('guns-standout', esc(ERR['save_' + SO.problem] || ERR.save_layout_changed), '');
-    else {
-      const help = ready.length ? `${ready.length === 1 ? '1 standout weapon can be added.' : `${nf.format(ready.length)} standout weapons can be added.`}${SO.owned ? ` ${nf.format(SO.owned)} already found.` : ''}`
-        : SO.owned ? 'Lucia and Jason already have every standout weapon that can be added here.' : 'No standout weapons can be added to this save.';
-      const ctl = ready.length ? `${mg3Grouped(ready, g => g.name, g => standoutItem(g, picked.has(g.id)), 'weapons guns', 'mg3-gs')}
-        <p class="note" data-standout-sum>${esc(standoutSum(picked.size))}</p>
-        <div class="row"><button class="btn small" data-act="standout-all" ${picked.size === ready.length ? 'disabled' : ''}>Pick all</button>
-          <button class="btn small quiet" data-act="standout-none" ${picked.size ? '' : 'disabled'}>Clear</button></div>` : '';
-      const left = (needs.length ? mg3Problem('guns-standout-gun', `<span>These need their gun first, for Lucia, Jason or both:</span>
+    const SL = G?.standoutList, SO = G?.standout;
+    if (!SL) return '';
+    const list = SL.weapons || [], left = SL.left || [];
+    const needs = left.filter(g => g.state === 'needs_gun'), odd = left.filter(g => g.state === 'layout');
+    const n = swPicked(picks, list);
+    const help = list.length ? `${list.length === 1 ? '1 standout weapon can be added.' : `${nf.format(list.length)} standout weapons can be added.`}${SL.owned ? ` ${nf.format(SL.owned)} already found.` : ''}`
+      : SL.owned ? 'Lucia and Jason already have every standout weapon that can be added here.' : 'No standout weapons can be added to this save.';
+    const ctl = list.length ? `${mg3Grouped(list, g => g.name, g => standoutItem(g, swWay(picks, g.id)), 'weapons guns', 'mg3-gs')}
+        <p class="note" data-standout-sum>${esc(standoutSum(n))}</p>
+        <div class="row"><button class="btn small" data-act="sw-all" ${n === list.length ? 'disabled' : ''}>Pick all</button>
+          <button class="btn small quiet" data-act="sw-none" ${n ? '' : 'disabled'}>Clear</button></div>` : '';
+    // TODO(pb-): the shared problem card
+    const why = SO?.problem && SL.other ? mg3Problem('guns-standout', esc(SO.problem === 'standout_character' ? ERR.save_standout_character : ERR['save_' + SO.problem] || ERR.save_layout_changed), '') : '';
+    const rest = (needs.length ? mg3Problem('guns-standout-gun', `<span>These need their gun first, for Lucia, Jason or both:</span>
           <span class="mg3-names" data-no-i18n>${esc(needs.map(g => `${g.label} (${g.gunLabel})`).join(', '))}</span>`,
           'Buy the gun in the game, or add it under Add guns and save. Then they can be picked here.') : '')
-        + (odd.length ? mg3Problem('guns-standout-odd', `<span>These can’t be added, because the gun they go under isn’t laid out the way the game writes it:</span>
+      + (odd.length ? mg3Problem('guns-standout-odd', `<span>These can’t be added, because the gun they go under isn’t laid out the way the game writes it:</span>
           <span class="mg3-names" data-no-i18n>${esc(odd.map(g => g.label).join(', '))}</span>`, 'Nothing to do here: pick them up in the game.') : '');
-      // 1.56.0 (#194): a story weapon among them (engine guns.STORY_STANDOUT, Gil's Kalinga .50): the story gives it
-      const storyNote = ready.some(g => g.id === '64572c77') ? '<p class="note">Gil’s Kalinga .50 is the pistol from the safe-cracking training in Chapter 3: the story gives it to Lucia and Jason. Add it only if you finished that training and didn’t get it.</p>' : '';
-      body = `<p class="help">${help}</p>${storyNote}${ctl}${left}`;
-    }
-    return `<details class="plat-more guns-exp" data-keep="standout" ${S.keep.standout || picked.size ? 'open' : ''}><summary><span class="pm-text"><span>Standout weapons</span>${riskTag('experimental')}</span></summary>
-        <div class="plat-more-body"><p class="note">Each one is added the way picking it up in the world does.</p>
-        <p class="note">Lucia and Jason both get it, under its gun. The character this save was made as has it in use in place of the finish they had on that gun. The game’s record of the pickup is written too, and the weapon is marked as discovered. Finishes you already have are never removed. Not tested on a PS5 yet.</p>
-        <p class="help">Thanks to vyriith for the saves from just before and just after picking up Lyle’s H&amp;L .38, which showed how the game writes it.</p>
-        ${body}</div></details>`;
+    // 1.56.0 (#194): a story weapon among them (engine guns.STORY_STANDOUT, Gil's Kalinga .50): the story gives it
+    const storyNote = list.some(g => g.id === '64572c77') ? '<p class="note">Gil’s Kalinga .50 is the pistol from the safe-cracking training in Chapter 3: the story gives it to Lucia and Jason. Add it only if you finished that training and didn’t get it.</p>' : '';
+    return `<details class="plat-more guns-exp" data-keep="standout" ${S.keep.standout || n ? 'open' : ''}><summary><span class="pm-text"><span>Standout weapons</span>${n ? `<span class="mg3-count">${nf.format(n)}</span>` : ''}${riskTag('experimental')}</span></summary>
+        <div class="plat-more-body"><p class="note">The reward, ex-con and story weapons the game hands out for jobs, secrets and collectibles, such as Lyle’s H&amp;L .38 and the Little Friend W-10, each listed once. Tick one, then pick who gets it.</p>
+        <p class="note">For Lucia, Jason, or both: it goes under that character’s gun and is put in use in place of the finish they had on it. That is the way tested on a PS5. A character without the gun gets the gun too. The parts, camos and platings on the gun’s own kit stay, only not in use: to put that kit back in use, open Wardrobe and gear, Weapon parts, pick the gun, and use What this gun has in this save.</p>
+        <p class="note">As picking it up does: Lucia and Jason both get it, the way the game writes a pickup, in use only for the character this save was made as. Offered only for the weapons the first way can’t give, such as Gil’s Kalinga .50. Not tested on a PS5 yet.</p>
+        <p class="note">Marked tested on a PS5: it showed up in the game after Save Garage added it. The others aren’t tested on a PS5 yet. Marked edition: the game may only honour it on the edition that comes with it. Marked not seen in a game save: only edited saves have shown it so far.</p>
+        <p class="note">Finishes you already have are never removed. Character and edition weapons, such as DWNPLY’s K17 and Donnie’s H&amp;L .38, are in their own list above.</p>
+        <p class="help">Thanks to vyriith, whose PS5 test showed that a standout weapon shows up when it is the finish in use, and whose saves from just before and just after picking up Lyle’s H&amp;L .38 showed how the game writes a pickup.</p>
+        <p class="help">${help}</p>${why}${storyNote}${ctl}${rest}</div></details>`;
   }
   function setStandout(d, ids) {
     if (ids.length) d.guns.standout = [...new Set(ids)]; else delete d.guns.standout;
   }
+  // a weapon ticked or not (data-sw), or its Who gets it menu (data-sw-who): the draft's picks, then the counts in place
   function onStandout(el) {
     const s = slotOf(S.slot);
     if (!s) return;
-    const d = draftOf(s.file), cur = new Set(standoutPicks(d.guns));
-    if (el.checked) cur.add(el.dataset.standout); else cur.delete(el.dataset.standout);
-    setStandout(d, [...cur]);
-    el.closest('li')?.classList.toggle('on', el.checked);
-    const ready = (S.detail[s.file]?.guns?.standout?.weapons || []).filter(g => g.state === 'ready');
-    const n = [...cur].filter(id => ready.some(g => g.id === id)).length;
+    const d = draftOf(s.file), id = el.dataset.sw ?? el.dataset.swWho;
+    const li = el.closest('li'), box = li?.querySelector('[data-sw]'), menu = li?.querySelector('[data-sw-who]');
+    if (el.dataset.sw !== undefined) swSet(d, id, el.checked ? (menu?.value || '') : '');
+    else if (box?.checked) swSet(d, id, el.value);
+    li?.classList.toggle('on', !!box?.checked);
+    const list = S.detail[s.file]?.guns?.standoutList?.weapons || [], n = swPicked(d.guns, list);
     const sum = $('[data-standout-sum]');
     if (sum) sum.textContent = standoutSum(n);
-    const all = $('[data-act="standout-all"]'), none = $('[data-act="standout-none"]');
-    if (all) all.disabled = n === ready.length;
+    const all = $('[data-act="sw-all"]'), none = $('[data-act="sw-none"]');
+    if (all) all.disabled = n === list.length;
     if (none) none.disabled = !n;
     renderPending(); renderCounts();
-  }
-
-  // ---- legendary weapons (guns.py LEGENDARY WEAPONS EQUIPPED): the reward and ex-con finishes (Little Friend W-10,
-  // Cursed Knife, ...) for one character, under a gun it has or with the gun, put in use in place of the finish it had on
-  // that gun. Back in 1.53.1 after vyriith's PS5 test (written equipped, they showed up). Behind the Experimental switch.
-  const legendaryItem = (who, g, on) => {
-    const w = weaponArt(g.name, g.gunLabel);
-    const notes = [g.gunLabel, g.ps5Tested ? T('tested on a PS5') : '', g.withGun ? T('with the gun') : '', g.edition ? T('edition') : '', g.gameWritten || g.ps5Tested ? '' : T('not seen in a game save')].filter(Boolean).join(', ');
-    return `<li class="${on ? 'on' : ''}" data-gq="${esc(gunHay(g))}"><label><input type="checkbox" data-gun="${who}" data-gun-mode="legendary" data-id="${esc(g.id)}" ${on ? 'checked' : ''}>
-    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc(notes)}</span></label></li>`;
-  };
-  function legendarySection(G, picks) {
-    const ch = (G?.characters || []).filter(c => !c.problem);
-    if (!ch.length || G.legendaryWorking === false) return '';
-    const rows = ch.map(c => {
-      const list = c.legendary || [], have = (c.legendaryOwned || []).length;
-      const picked = new Set(gunModeList(picks, 'legendary', c.key));
-      let help, ctl = '';
-      if (!list.length) help = have ? `Already has all ${nf.format(have)} legendary weapons offered here.` : 'No legendary weapons can be added to this character.';
-      else {
-        help = `${list.length === 1 ? '1 legendary weapon can be added.' : `${nf.format(list.length)} legendary weapons can be added.`}${have ? ` ${nf.format(have)} already found.` : ''} <span data-gun-sum="legendary:${c.key}">${gunSum(c, picks, 'legendary')}</span>`;
-        ctl = `${mg3Grouped(list, g => g.name, g => legendaryItem(c.key, g, picked.has(g.id)), 'weapons guns', `mg3-gl-${c.key}`)}
-          <div class="row"><button class="btn small" data-act="guns-all" data-gun-mode="legendary" data-who="${c.key}" ${picked.size === list.length ? 'disabled' : ''}>Pick all</button>
-            <button class="btn small quiet" data-act="guns-none" data-gun-mode="legendary" data-who="${c.key}" ${picked.size ? '' : 'disabled'}>Clear</button></div>`;
-      }
-      return `<div class="field gunfield"><div class="name">${person(c.key, c.name)}<span class="help">${help}</span></div><div class="inputs">${ctl}</div></div>`;
-    }).join('');
-    const n = ['lucia', 'jason'].reduce((m, w) => m + gunModeList(picks, 'legendary', w).length, 0);
-    return `<details class="plat-more guns-exp" data-keep="legendary" ${S.keep.legendary || n ? 'open' : ''}><summary><span class="pm-text"><span>Legendary weapons</span>${riskTag('experimental')}</span></summary>
-        <div class="plat-more-body"><p class="note">The reward and ex-con finishes the game hands out for jobs, secrets and collectibles, such as the Little Friend W-10 and the Cursed Knife, for one character at a time. Each goes under its gun and is put in use in place of the finish that character had on that gun. A character without the gun gets the gun too. Finishes you already have are never removed. The parts, camos and platings fitted on the gun’s own kit stay as well, only not in use: to put that kit back in use, open Wardrobe and gear, Weapon parts, pick the gun, and use What this gun has in this save.</p>
-        <p class="note">Marked tested on a PS5: it showed up in the game after Save Garage added it. The others aren’t tested on a PS5 yet. Marked edition: the game may only honour it on the edition that comes with it. Marked not seen in a game save: only edited saves have shown it so far.</p>
-        <p class="help">Thanks to vyriith, whose PS5 test showed that a legendary weapon shows up when it is the finish in use.</p>
-        <div class="fields">${rows}</div></div></details>`;
   }
 
   // ---- the armory: every finish and extra part on the guns a character has, and every weapon and finish discovered
@@ -20628,8 +20619,7 @@
     ['Missing ammo', [W_EDIT, 'Guns and ammo'], 'ammo types not listed non-lethal rubber bullets', {tab: 'ammo', find: 'Missing ammo'}],
     ['Copy guns between Lucia and Jason', [W_EDIT, 'Guns and ammo'], 'share weapons copy experimental trunk', {tab: 'ammo', find: 'Copy guns between Lucia and Jason'}],
     ['More guns', [W_EDIT, 'Guns and ammo'], 'unlock guns weapons add experimental trunk car boot', {tab: 'ammo', find: 'More guns'}],
-    ['Standout weapons', [W_EDIT, 'Guns and ammo'], 'standout unique missable legendary little friend lyle reward ex-con pickup', {tab: 'ammo', find: 'Standout weapons'}],
-    ['Legendary weapons', [W_EDIT, 'Guns and ammo'], 'legendary little friend cursed knife reward ex-con unique missable', {tab: 'ammo', find: 'Legendary weapons'}],
+    ['Standout weapons', [W_EDIT, 'Guns and ammo'], 'standout unique missable legendary little friend lyle cursed knife reward ex-con pickup', {tab: 'ammo', find: 'Standout weapons'}],
     ['Finishes, extra parts and discovery', [W_EDIT, 'Guns and ammo'], 'camo finish skin attachment parts variants gold silver', {tab: 'ammo', find: 'Finishes, extra parts and discovery'}],
     // 1.53.1: each section's Experimental switch, a bar at the top of the section (Guns: at the top of Add guns)
     ['Experimental', [W_EDIT, 'Guns and ammo'], 'experimental switch add guns trunk untested', {tab: 'ammo', find: 'Experimental'}],
@@ -21955,7 +21945,7 @@
       const nm = k === 'lucia' ? 'Lucia' : 'Jason';
       return [added ? {label: `Guns added (${nm})`, value: '', newValue: added} : null,
               copied ? {label: `Guns copied to ${nm}`, value: '', newValue: copied} : null,
-              legend ? {label: `Legendary weapons added (${nm})`, value: '', newValue: legend} : null];
+              legend ? {label: `Standout weapons added (${nm})`, value: '', newValue: legend} : null];   // 1.57.0 (#271): one Standout list
     }).filter(Boolean).concat(standoutPicks(d.guns).length ? [{label: 'Standout weapons added (Lucia and Jason)', value: '', newValue: standoutPicks(d.guns).length}] : [])
       .concat([['variants', 'Gun finishes added'], ['mods', 'Gun extra parts added'], ['discover', 'Weapons and finishes discovered'], ['named', 'Finishes only named in the game’s text']]
       .filter(([k]) => armoryOn(d.guns, k)).map(([, label]) => ({label, value: '', newValue: 'all'})));
@@ -22771,10 +22761,12 @@
     if (a.startsWith('oe-')) { onOutfitEditor(a, b); return; }
     if (a.startsWith('osh-')) { onShare(a, b); return; }
     if (a.startsWith('vsh-')) { onVsh(a, b); return; }
-    if (a === 'standout-all' || a === 'standout-none') {
+    if (a === 'sw-all' || a === 'sw-none') {       // the Standout weapons list (1.57.0, #271): each weapon's first way, or none
       const s = slotOf(S.slot), d = draftOf(s.file);
-      const ready = (S.detail[s.file]?.guns?.standout?.weapons || []).filter(g => g.state === 'ready');
-      setStandout(d, a === 'standout-all' ? ready.map(g => g.id) : []);
+      for (const g of S.detail[s.file]?.guns?.standoutList?.weapons || []) {
+        if (a === 'sw-none') swSet(d, g.id, '');
+        else if (!swWay(d.guns, g.id)) swSet(d, g.id, g.way);
+      }
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
@@ -23657,7 +23649,7 @@
       return;
     }
     if (el.dataset.gun && el.type === 'checkbox') onGun(el);
-    if (el.dataset.standout && el.type === 'checkbox') onStandout(el);
+    if ((el.dataset.sw && el.type === 'checkbox') || el.dataset.swWho) onStandout(el);   // the Standout weapons list (1.57.0)
     if (el.dataset.gvar && el.type === 'checkbox') onGunVariant(el);
     if (el.dataset.arm && el.type === 'checkbox') onArmory(el);
     if (el.dataset.wdItem !== undefined && el.type === 'checkbox') onWardrobe(el);
