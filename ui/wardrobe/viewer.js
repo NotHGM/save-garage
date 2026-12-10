@@ -141,6 +141,18 @@ export function create(ctx = {}) {
     }
     if (store?.subscribe) offs.push(store.subscribe(s => { const tt = !!s.camera?.turntable && !reduced(); if (tt !== cam.turntable) setTurntable(tt, false); }, ['camera']));
     if (ctx.prefs?.get?.('viewerPerf', false)) dom.perf.hidden = false;
+    // the stage resized (the phone's sheet, a rotation, the rail): the preset framed again unless the camera was moved
+    if (typeof ResizeObserver === 'function') {
+      let last = '';
+      const ro = new ResizeObserver(() => {
+        const k = `${dom.canvas.clientWidth}x${dom.canvas.clientHeight}`;
+        if (k === last) return;
+        last = k;
+        if (view?.renderer && base && !cam.moved && !cam.active) requestAnimationFrame(() => camera(cam.preset, {instant: true}));
+      });
+      ro.observe(dom.canvas);
+      offs.push(() => ro.disconnect());
+    }
   }
   function syncBar() {
     if (!dom.view) return;
@@ -185,7 +197,7 @@ export function create(ctx = {}) {
       decodeGltfBufferAsync: async (count, size, source, mode, filter) => { await slicer.yield(); const out = new Uint8Array(count * size); dec.decodeGltfBuffer(out, count, size, source, mode, filter); return out; }});
     const c = view.controls;
     c.enableDamping = true; c.dampingFactor = 0.14; c.rotateSpeed = 0.8; c.zoomSpeed = 0.9;
-    c.addEventListener('start', () => { cam.active = true; cam.tween = null; view.wake?.(); });
+    c.addEventListener('start', () => { cam.active = true; cam.moved = true; cam.tween = null; view.wake?.(); });
     c.addEventListener('end', () => { cam.active = false; view.wake?.(); });
     view.scene.background = null;
     try { stage?.apply?.(three()); } catch (e) { emit('error', {module: NAME, code: 'stage', detail: String(e?.message || e)}); }
@@ -786,7 +798,7 @@ export function create(ctx = {}) {
     const H = dom.canvas?.clientHeight || 0;
     if (!H) return {bottom: 0, top: 0};
     const bar = dom.view?.querySelector('.wdx-cams')?.offsetHeight || 0;
-    return {bottom: Math.min(0.35, bar / H), top: Math.min(0.1, 40 / H)};
+    return {bottom: Math.min(0.3, bar / H), top: Math.min(0.08, (H < 440 ? 24 : 40) / H)};
   }
   function viewOf(name) {
     const {THREE, C: Cm} = M;
@@ -796,12 +808,14 @@ export function create(ctx = {}) {
   function camera(name, {instant = false} = {}) {
     if (name === 'reset') name = 'three-quarter';
     if (!CAMERAS.includes(name)) return;
+    cam.moved = false;
     if (name === 'hands' && cam.preset === 'hands' && !instant) cam.side = cam.side === 'R' ? 'L' : 'R';
     else if (name !== 'hands') cam.side = 'R';
+    const prev = cam.preset;
     cam.preset = name;
     syncBar();
     if (store?.get && store.get().camera?.preset !== name) store.set({camera: {...store.get().camera, preset: name}});
-    emit('camera:change', {preset: name});
+    if (prev !== name || !instant) emit('camera:change', {preset: name});
     if (!view?.renderer || !base) return;
     const to = viewOf(name), c = view.controls;
     c.minDistance = 0.18; c.maxDistance = Math.max(4, viewOf('full').dist * 2.2);
@@ -827,12 +841,14 @@ export function create(ctx = {}) {
   }
   function turn(rad) {
     if (!view || !base) return;
+    cam.moved = true;
     const {THREE} = M, c = view.controls, off = view.camera.position.clone().sub(c.target), s = new THREE.Spherical().setFromVector3(off);
     s.theta += rad;
     moveTo({target: c.target.clone(), position: c.target.clone().add(new THREE.Vector3().setFromSpherical(s))}, false);
   }
   function zoomBy(f) {
     if (!view || !base) return;
+    cam.moved = true;
     const c = view.controls, off = view.camera.position.clone().sub(c.target);
     const d = Math.max(c.minDistance, Math.min(c.maxDistance, off.length() * f));
     moveTo({target: c.target.clone(), position: c.target.clone().add(off.setLength(d))}, false);
@@ -879,6 +895,7 @@ export function create(ctx = {}) {
     emit('viewer:pick', {id: s ? id : null, slot: s ? (s.item?.slot || s.part || null) : null});
   }
   function frameSlot(id) {
+    cam.moved = true;
     const {THREE} = M, r = view.slots.get(id)?.root;
     if (!r) return;
     const box = new THREE.Box3().setFromObject(r, true);

@@ -2,7 +2,7 @@
    The new Wardrobe's 3D stage (lane A; ui/wardrobe/CONTRACT.md, "viewer.js"): the canvas, the camera bar, the HD
    indicator, the Preview mark, the loading silhouette and the messages. Logical properties only, so Arabic mirrors the
    bar; the 3D picture is never mirrored, and the turn buttons keep left and right as they are on the model. */
-.wdx-view { position: absolute; inset: 0; overflow: hidden; }
+.wdx-view { position: absolute; inset: 0; overflow: hidden; container-type: size; container-name: wdx-stage; }
 .wdx-canvas { position: absolute; inset: 0; outline: none; touch-action: none; cursor: grab; }
 .wdx-canvas:active { cursor: grabbing; }
 .wdx-canvas canvas { display: block; inline-size: 100%; block-size: 100%; }
@@ -55,7 +55,11 @@
   padding: var(--sg-space-2, .5rem); pointer-events: none;
   background: linear-gradient(0deg, color-mix(in srgb, var(--sg-night-950) 70%, transparent), transparent);
 }
-.wdx-cams-row { display: flex; gap: .25rem; max-inline-size: 100%; overflow-x: auto; scrollbar-width: none; pointer-events: auto; padding-block: 2px; }
+.wdx-cams-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; max-inline-size: 100%; pointer-events: auto; padding-block: 2px; }
+/* turn, zoom, turntable and reset: a column at the stage's side, above the presets (physical right: the turn arrows
+   keep left and right as on the model, so the column is left to right in Arabic too) */
+.wdx-cams-tools { position: absolute; inset-block-end: 100%; inset-inline-end: var(--sg-space-2, .5rem); flex-direction: column; flex-wrap: nowrap;
+  padding: .25rem; border-radius: var(--sg-radius-pill); background: color-mix(in srgb, var(--sg-night-950) 55%, transparent); }
 .wdx-cams-row::-webkit-scrollbar { display: none; }
 .wdx-cam-b, .wdx-cam-i { min-block-size: 44px; min-inline-size: 44px; flex: none; border-radius: var(--sg-radius-pill); }
 .wdx-cam-b { padding-inline: .8rem; white-space: nowrap; }
@@ -63,10 +67,19 @@
 .wdx-cam-i { display: inline-grid; place-items: center; padding: 0; }
 .wdx-cam-i[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--sg-text-accent); }
 
+/* the stage's own width decides (the three-column layout leaves it narrow on a laptop) */
+@container wdx-stage (max-width: 760px) {
+  .wdx-cams-row { gap: 2px; }
+  .wdx-cam-b { padding-inline: .5rem; font-size: var(--sg-text-small, .8rem); }
+}
+/* a short stage (a phone, the sheet pulled up): the presets alone; swipe turns and pinch zooms */
+@container wdx-stage (max-height: 440px) {
+  .wdx-cams { padding-block: .25rem; background: linear-gradient(0deg, color-mix(in srgb, var(--sg-night-950) 55%, transparent), transparent); }
+  .wdx-cams-tools { display: none; }
+  .wdx-cams-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .wdx-pill, .wdx-hd { inset-block-start: .4rem; padding-block: .1rem; }
+}
 @media (max-width: 720px) {
-  .wdx-cams { align-items: stretch; }
-  .wdx-cams-row { justify-content: flex-start; }
-  .wdx-cams-tools { justify-content: center; }
   .wdx-cam-b { padding-inline: .65rem; }
 }
 @media (prefers-reduced-motion: reduce) {
