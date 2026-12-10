@@ -993,9 +993,9 @@ SPOT = [J('slotid_vehicle_%d' % k) for k in range(3)]
 SPOT_INDEX = {h: k for k, h in enumerate(SPOT)}
 SPOT_ORDER = {(1, False): (0,), (2, False): (1, 0), (3, False): (0, 1, 2), (1, True): (0,), (2, True): (0, 1), (3, True): (0, 1, 2)}
 TRUNK_ITEM = {n: J('vehicle_trunk_storage_%d' % n) for n in (2, 4, 6)}
-TRUNK_SIZES = {n: J('vehicle_trunk_storage_%d' % n) for n in (2, 4, 6, 10)}
+TRUNK_SIZES = {n: J('vehicle_trunk_storage_%d' % n) for n in (2, 4, 6, 10, 16)}
 TRUNK_SIZE_BY_ITEM = {h: n for n, h in TRUNK_SIZES.items()}
-TRUNK_SLOTS = tuple(J('slotid_trunk_slot_%d' % i) for i in range(10))
+TRUNK_SLOTS = tuple(J('slotid_trunk_slot_%d' % i) for i in range(16))
 TRUNK_SLOT_INDEX = {h: i for i, h in enumerate(TRUNK_SLOTS)}
 S_STASH_CONTENT = 0xe2f17c38
 TRUNK_BAGS = (
@@ -1034,7 +1034,7 @@ TRUNK_PRESETS = (
 _TRUNK_BAG_BY_ID = {b['id']: b for b in TRUNK_BAGS}
 _TRUNK_COMM_BY_ID = {c['id']: c for c in TRUNK_COMMODITIES}
 TRUNK_CATALOG = {
-    'sizes': [0, 2, 4, 6, 10],
+    'sizes': [0, 2, 4, 6, 10, 16],
     'qtyMax': TRUNK_QTY_MAX,
     'bags': list(TRUNK_BAGS),
     'commodities': list(TRUNK_COMMODITIES),
@@ -3888,7 +3888,7 @@ def _choice(choice):
         moves.append({'kind': kind, 'val': val, 'to': (int(m.group(1), 16), bool(m.group(2)), int(m.group(3)))})
     if moves and not exp:
         raise fl.FeatureError('experimental_only')
-    # trunks: edit a vehicle's trunk storage size (0/2/4/6/10) and/or trunk slot items & stash bag contents
+    # trunks: edit a vehicle's trunk storage size (0/2/4/6/10/16) and/or trunk slot items & stash bag contents
     trunks_raw = choice.get('trunks')
     trunks_raw = [] if trunks_raw is None else trunks_raw
     if not isinstance(trunks_raw, list):
@@ -3907,7 +3907,7 @@ def _choice(choice):
             raise fl.FeatureError('bad_request')
         trunk_seen.add(vg)
         tsize = x.get('size')
-        if tsize is not None and (not isinstance(tsize, int) or isinstance(tsize, bool) or tsize not in (0, 2, 4, 6, 10)):
+        if tsize is not None and (not isinstance(tsize, int) or isinstance(tsize, bool) or tsize not in (0, 2, 4, 6, 10, 16)):
             raise fl.FeatureError('bad_request')
         tslots = None
         if 'slots' in x and x['slots'] is not None:
@@ -5601,7 +5601,7 @@ def apply(b, choice):
 
 
 def _trunk_view(v, r):
-    """Read a vehicle's trunk row, capacity (0/2/4/6/10), slot items, and stash-bag contents."""
+    """Read a vehicle's trunk row, capacity (0/2/4/6/10/16), slot items, and stash-bag contents."""
     tr = next((k for k in v['kids'].get(r['guid'], ()) if k['slot'] == S_TRUNK), None)
     if tr is None:
         return {'size': 0, 'item': None, 'guid': None, 'slots': [], 'value': 0}
@@ -6121,7 +6121,7 @@ def read(b):
                         'items': [{'id': k, 'label': UPGRADES[k]['label'], 'category': UPGRADES[k]['category'],
                                    'detail': UPGRADES[k]['detail']} for k in UPGRADE_ORDER],
                         'experimental': True, 'tested': True, 'why': UPGRADES_NOTE},
-           'trunks': {'supported': '2, 4, 6, or 10 slots + stash bags / items (experimental)', 'why': 'Trunk size & slot contents editor.'},
+           'trunks': {'supported': '2, 4, 6, 10, or 16 slots + stash bags / items (experimental)', 'why': 'Trunk size & slot contents editor.'},
            'trunkCatalog': dict(TRUNK_CATALOG, items=_trunk_items()),
            'trunks': {'supported': 'the model\'s own size only', 'why': 'No game-written row gives a model another trunk size.'},
            'plates': {'length': PLATE_LEN, 'half': PLATE_HALF, 'gap': PLATE_GAP, 'chars': PLATE_CHARS, 'donor': plate_text(DONOR_BYTES)},

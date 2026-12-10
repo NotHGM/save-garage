@@ -10053,7 +10053,7 @@
     $(`[data-vsh="${k}"]`)?.focus({preventScroll: true});
   }
 
-  // ---- Trunk Editor (garage.py trunks): resize trunks (0/2/4/6/10 slots), edit stash bags & commodity qty, or test raw items
+  // ---- Trunk Editor (garage.py trunks): resize trunks (0/2/4/6/10/16 slots), edit stash bags & commodity qty, or test raw items
   function gaTrunkState(file, v) {
     const g = gaDraft(file), staged = g.trunks?.[v.guid];
     const base = v.trunk || {size: 0, slots: [], value: 0};
@@ -10083,7 +10083,7 @@
   }
   function gaTrunks(s) {
     if (!S.models3d) m3dLoad();
-    const G = S.garage[s.file], X = gaIndex(G), cat = G.trunkCatalog || {sizes: [0, 2, 4, 6, 10], bags: [], commodities: [], presets: []};
+    const G = S.garage[s.file], X = gaIndex(G), cat = G.trunkCatalog || {sizes: [0, 2, 4, 6, 10, 16], bags: [], commodities: [], presets: []};
     const bagById = new Map((cat.bags || []).map(b => [b.id, b]));
     const commById = new Map((cat.commodities || []).map(c => [c.id, c]));
     const itemById = new Map((cat.items || []).map(x => [x.id, x]));
@@ -10118,8 +10118,8 @@
     const st = gaTrunkState(s.file, sel), val = gaTrunkVal(G, st.slots), qtyMax = cat.qtyMax || 99;
     const byIdx = new Map(st.slots.map(sl => [sl.slotIndex, sl]));
     const commOpts = (cat.commodities || []).map(c => `<option value="${esc(c.id)}">${esc(c.label)}${c.unitValue ? ` ($${nf.format(c.unitValue)})` : ''}</option>`).join('');
-    const sizePills = (cat.sizes || [0, 2, 4, 6, 10]).map(n =>
-      `<button type="button" class="gtr-sz${st.size === n ? ' is-on' : ''}" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${n}">${n === 0 ? 'None' : n === 10 ? '10 ★' : `${n}`}</button>`
+    const sizePills = (cat.sizes || [0, 2, 4, 6, 10, 16]).map(n =>
+      `<button type="button" class="gtr-sz${st.size === n ? ' is-on' : ''}" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${n}">${n === 0 ? 'None' : `${n}`}</button>`
     ).join('');
     const quickPresets = [
       ['marked_t5_99', 'Marked Bills T5 ×99', '$356.4k'],
@@ -10234,7 +10234,7 @@
           ${st.dirty ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset" data-guid="${esc(sel.guid)}">Reset vehicle</button>` : ''}
         </div>
         ${st.size > 0 ? `<div class="gtr-grid">${slotCards.join('')}</div>`
-          : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p><p class="note" style="margin:0">Pick <b>2</b>, <b>4</b>, <b>6</b>, or <b>10 ★</b> above to test adding a trunk row to this vehicle.</p></div>`}
+          : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p><p class="note" style="margin:0">Pick <b>2</b>, <b>4</b>, <b>6</b>, <b>10</b>, or <b>16</b> above to test adding a trunk row to this vehicle.</p></div>`}
       </section>
     </div>`;
   }
@@ -10636,7 +10636,7 @@
     mine: ['Change the cars you have, or fill an empty spot with a new one.', ['Pick a garage', 'Pick a car, or a free spot', 'Change it', GA3_SAVE]],
     studio: ['Try new parts and a livery on a car in 3D.', ['Pick a car', 'Pick a part for each place on the car', GA3_SAVE]],
     merge: ['My Mods: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
-    trunks: ['Edit vehicle trunk capacity (2/4/6/10 slots), stash bags, commodity quantities, or test raw items in any trunk.', ['Pick a vehicle', 'Resize trunk or edit slots & quantities', GA3_SAVE]],
+    trunks: ['Edit vehicle trunk capacity (2/4/6/10/16 slots), stash bags, commodity quantities, or test raw items in any trunk.', ['Pick a vehicle', 'Resize trunk or edit slots & quantities', GA3_SAVE]],
     add: ['Put a new car in one of your free spots.', ['Find a car', 'Select Add', 'Check its spot under Cars to add', GA3_SAVE]],
     police: ['Add police cars, fire trucks and ambulances.', ['Pick a look', 'Select Add', GA3_SAVE]],
     special: ['Add edition cars, standout looks and special vehicles.', ['Pick a car', 'Select Add', GA3_SAVE]],
