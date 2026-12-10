@@ -114,6 +114,9 @@ if INPROC:
     import inproc
     inproc.install()
     PY = inproc.PYTHON
+# the program Windows Firewall rules have to name: this process's own image, which is the one that listens (under a
+# venv or the Microsoft Store Python, PY is a launcher for another python.exe; winfirewall.this_program, 1.57.0)
+FW_PROGRAM = PY if INPROC else winfirewall.this_program()
 LAST_SEEN ={'t': time.time()}
 
 
@@ -6780,7 +6783,7 @@ def enc_store(name, data):
     try:
         saves = encsave.read_upload(name, data)
     except encsave.EncSaveError as e:
-        raise Fail(e.code, e.detail)
+        raise Fail(e.code, e.detail, info={'found': e.found} if e.found else None)
     root = enc_root() / 'uploads'
     uid = secrets.token_hex(12)
     d = root / uid
@@ -7178,6 +7181,8 @@ class H(BaseHTTPRequestHandler):
             body.update({k: e.info[k] for k in ('free', 'need') if k in e.info})
         elif e.code == 'data_folder_denied':
             body['detail'] = scrub(body['detail'])
+        if isinstance(e.info.get('found'), dict):   # a zip with no story save: how many files and their names (1.57.0)
+            body['found'] = e.info['found']
         return self._send(409, body)
 
     def _local_only(self, token=True):
@@ -7284,7 +7289,7 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/key-check':                   # the Send back step, before it says to delete the PS5 save (1.56.0)
             return self._send(200, key_service_check())
         if path == '/api/firewall':                    # Windows only: the inbound rules pairing needs, the network profile, third-party firewalls (read only)
-            return self._send(200, winfirewall.status(PY))
+            return self._send(200, winfirewall.status(FW_PROGRAM))
         if path == '/api/update/notes':                # the latest release's notes, as plain text, for the update prompt
             return self._send(200, UPDATER.notes())
         if path == '/api/state':
@@ -7717,14 +7722,14 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('not_supported')
                 body = body if isinstance(body, dict) else {}
                 public = body.get('public') is True                # the rules for Public networks too: only when the player chose it
-                return self._send(200, winfirewall.allow(DATA, PY, public=public, private=not public or body.get('private') is not False))
+                return self._send(200, winfirewall.allow(DATA, FW_PROGRAM, public=public, private=not public or body.get('private') is not False))
             if path == '/api/firewall/disable':        # Windows only, on the player's click: turn off the block rules it was shown (UAC prompt)
                 if not winfirewall.supported():
                     raise Fail('not_supported')
                 ids = body.get('ids') if isinstance(body, dict) else None
                 if not isinstance(ids, list) or not ids or len(ids) > 64 or not all(isinstance(i, str) and 0 < len(i) <= 1024 for i in ids):
                     raise Fail('bad_request')
-                return self._send(200, winfirewall.disable_blocks(ids, PY))
+                return self._send(200, winfirewall.disable_blocks(ids, FW_PROGRAM))
             if STATE.get('localEdit'):
                 xbox_multi = STATE.get('xboxCloudSession') and path in ('/api/patch-many', '/api/copy-edits')
                 if path not in ('/api/patch', '/api/preview', '/api/stunt-edits', '/api/cancel', '/api/quit', '/api/network',

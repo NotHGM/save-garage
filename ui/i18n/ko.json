@@ -8301,5 +8301,15 @@
 "Standout weapons (Lucia)": "스탠드아웃 무기 (Lucia)",
 "Standout weapons (Jason)": "스탠드아웃 무기 (Jason)",
 "Arms out, to check the fit": "팔을 벌려 핏 확인하기",
-"Standing pose": "서 있는 자세"
+"Standing pose": "서 있는 자세",
+"Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.": "Windows에 Save Garage 규칙이 있지만, 다른 폴더에 있는 다른 Save Garage 사본의 규칙입니다. 규칙은 그 규칙에 적힌 프로그램만 통과시킵니다.",
+"You can delete the old rules in wf.msc, under Inbound Rules.": "오래된 규칙은 wf.msc의 인바운드 규칙에서 삭제할 수 있습니다.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "Save Garage는 이 프로그램에 대해 개인 네트워크에서 TCP 포트 {0}, {1}과 UDP 포트 {2}을(를) 허용하는 인바운드 규칙을 찾았습니다:",
+"Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "Windows에 다른 프로그램 경로에 대한 Save Garage 또는 Python 규칙이 있으며, 이 규칙은 해당되지 않습니다:",
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "Windows에 다른 프로그램 경로에 대한 Save Garage 또는 Python 규칙들이 있으며, 이 규칙들은 해당되지 않습니다:",
+"Save Garage found no files in it.": "Save Garage가 그 안에서 파일을 찾지 못했어요.",
+"Save Garage found {0} file, and it doesn’t look like a GTA VI story save:": "Save Garage가 파일 {0}개를 찾았지만, GTA VI 스토리 세이브로 보이지 않아요:",
+"Save Garage found {0} files, and none looks like a GTA VI story save:": "Save Garage가 파일 {0}개를 찾았지만, 어느 것도 GTA VI 스토리 세이브로 보이지 않아요:",
+"A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "GTA VI 스토리 세이브는 SARC0001이나 memory.dat(복호화됨), 또는 sdimg_SAVEDATASARC0001이나 sdimg_sce_sdmemory(암호화됨) 같은 이름의 파일이에요.",
+"These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "암호화된 PS5 세이브 이미지(sdimg_…)예요. 아래의 ‘암호화된 세이브 열기’로 여세요."
 }

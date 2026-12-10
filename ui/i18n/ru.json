@@ -8301,5 +8301,15 @@
 "Standout weapons (Lucia)": "Особое оружие (Lucia)",
 "Standout weapons (Jason)": "Особое оружие (Jason)",
 "Arms out, to check the fit": "Руки в стороны, чтобы проверить посадку",
-"Standing pose": "Поза стоя"
+"Standing pose": "Поза стоя",
+"Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.": "В Windows есть правила для Save Garage, но они для другой копии Save Garage в другой папке. Правило пропускает только ту программу, которую называет.",
+"You can delete the old rules in wf.msc, under Inbound Rules.": "Старые правила можно удалить в wf.msc, в разделе Правила для входящих подключений.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "Save Garage искал правила для входящих подключений, которые разрешают TCP-порты {0} и {1} и UDP-порт {2} в частных сетях для этой программы:",
+"Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "В Windows есть правило Save Garage или Python для другого пути к программе, оно не считается:",
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "В Windows есть правила Save Garage или Python для других путей к программе, они не считаются:",
+"Save Garage found no files in it.": "Save Garage не нашёл здесь ни одного файла.",
+"Save Garage found {0} file, and it doesn’t look like a GTA VI story save:": "Save Garage нашёл файлов: {0}, и он не похож на сохранение сюжетного режима GTA VI:",
+"Save Garage found {0} files, and none looks like a GTA VI story save:": "Save Garage нашёл файлов: {0}, и ни один не похож на сохранение сюжетного режима GTA VI:",
+"A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "Сохранение сюжетного режима GTA VI это файл с именем вроде SARC0001 или memory.dat (расшифрованное) либо sdimg_SAVEDATASARC0001 или sdimg_sce_sdmemory (зашифрованное).",
+"These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "Это зашифрованные образы сохранений PS5 (sdimg_…). Открой их ниже через «Открой зашифрованное сохранение»."
 }

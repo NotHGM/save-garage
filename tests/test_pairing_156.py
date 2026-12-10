@@ -257,7 +257,7 @@ class FirewallReasons(unittest.TestCase):
 
     def test_each_reason(self):
         cases = [(win(code=2), 'elevation'),                                   # Start-Process -Verb RunAs itself failed
-                 (win(code=1), 'netsh'),
+                 (win(code=1), 'refused'),
                  (win(code=1, third=['McAfee Firewall']), 'third_party'),          # 0enj had McAfee
                  (win(code=0, add=False, third=['McAfee Firewall']), 'third_party'),
                  (win(code=0, add=False), 'missing'),
@@ -276,9 +276,10 @@ class FirewallReasons(unittest.TestCase):
         self.assertEqual(r['result'], 'cancelled')
         self.assertNotIn('reason', r)
 
-    def test_a_quote_in_the_path_and_a_folder_that_cant_be_written(self):
+    def test_a_quote_in_the_path(self):
         self.assertEqual(self.allow(win(), program='C:\\a"b\\python.exe')['reason'], 'path')
-        self.assertEqual(self.allow(win(), data=self.data / 'missing' / 'folder')['reason'], 'folder')
+        # 1.57.0: no script file any more, so a data folder that can't be written doesn't matter
+        self.assertEqual(self.allow(win(), data=self.data / 'missing' / 'folder')['result'], 'added')
 
     def test_the_manual_command(self):
         cmd = W.manual_command("C:\\Users\\O'Neil\\SaveGarage\\app\\python\\python.exe")

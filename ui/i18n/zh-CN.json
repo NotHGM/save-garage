@@ -8304,5 +8304,15 @@
 "Standout weapons (Lucia)": "特色武器（Lucia）",
 "Standout weapons (Jason)": "特色武器（Jason）",
 "Arms out, to check the fit": "张开手臂，查看合身程度",
-"Standing pose": "站立姿势"
+"Standing pose": "站立姿势",
+"Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.": "Windows 中有 Save Garage 的规则，但它们属于另一个文件夹中的另一份 Save Garage。规则只放行它所指定的程序。",
+"You can delete the old rules in wf.msc, under Inbound Rules.": "你可以在 wf.msc 的入站规则中删除旧规则。",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "Save Garage 查找了为此程序在专用网络上允许 TCP 端口 {0} 和 {1} 以及 UDP 端口 {2} 的入站规则：",
+"Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "Windows 中有一条针对其他程序路径的 Save Garage 或 Python 规则，它不算数：",
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "Windows 中有针对其他程序路径的 Save Garage 或 Python 规则，它们不算数：",
+"Save Garage found no files in it.": "Save Garage 在其中没有找到任何文件。",
+"Save Garage found {0} file, and it doesn’t look like a GTA VI story save:": "Save Garage 找到了 {0} 个文件，但它看起来不像 GTA VI 剧情存档：",
+"Save Garage found {0} files, and none looks like a GTA VI story save:": "Save Garage 找到了 {0} 个文件，但没有一个看起来像 GTA VI 剧情存档：",
+"A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "GTA VI 剧情存档是名称类似 SARC0001 或 memory.dat（已解密），或 sdimg_SAVEDATASARC0001 或 sdimg_sce_sdmemory（已加密）的文件。",
+"These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "这些是加密的 PS5 存档映像（sdimg_…）。请在下方用“打开加密存档”打开它们。"
 }

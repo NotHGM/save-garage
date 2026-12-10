@@ -525,6 +525,7 @@
     upload_failed: 'Sending failed. Check the PS5 and the network, then try again.',
     download_failed: 'The download failed. Go back to the PS5 home screen and try again.',
     // saves from other platforms, and the key file the Xbox format needs (docs/API.md, "Saves from other platforms")
+    platform_encrypted: 'These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.',
     platform_no_saves: PLAT_NONE, xbox_not_a_save: PLAT_NONE, platform_too_big: PLAT_BIG, xbox_too_big: PLAT_BIG, xbox_bad_upload: PLAT_BIG,
     xbox_bad_header: PLAT_DAMAGED, xbox_bad_checksum: PLAT_DAMAGED, xbox_truncated: PLAT_DAMAGED, xbox_bad_tag: PLAT_DAMAGED,
     xbox_bad_padding: PLAT_DAMAGED, xbox_bad_lz4: PLAT_DAMAGED, xbox_bad_header_blob: PLAT_DAMAGED, xbox_size_mismatch: PLAT_DAMAGED, xbox_not_jsav: PLAT_UNREADABLE,
@@ -877,7 +878,7 @@
     [/^save_/, {tone: 'warn', title: 'Save Garage didn’t save this edit', steps: [PB_SAFE, 'Change or undo the edit.', 'Save again.']}],
     [/^(xbox_bad_|xbox_truncated|xbox_size_mismatch|xbox_not_jsav|xbox_container_mismatch|platform_bad_manifest|platform_missing_blob|platform_slot_mismatch|platform_header_mismatch)/,
       {tone: 'warn', title: 'This save is damaged', steps: ['Choose another copy of the save.', PB_SUPPORT]}],
-    [/^(platform_no_saves|xbox_not_a_save|enc_none|platform_not_a_profile|xbox_not_story|xbox_header_blob_only|platform_json_only|platform_jsav_name|enc_not_image|enc_bad_name|enc_decrypted|platform_bad_zip|platform_bad_slot|platform_need_profile)$/,
+    [/^(platform_no_saves|xbox_not_a_save|enc_none|platform_not_a_profile|xbox_not_story|xbox_header_blob_only|platform_json_only|platform_jsav_name|enc_not_image|enc_bad_name|enc_decrypted|platform_bad_zip|platform_bad_slot|platform_need_profile|platform_encrypted)$/,
       {tone: 'warn', title: 'That file can’t be opened here', steps: PB_FILE_STEPS}],
     [/^(platform_too_big|xbox_too_big|xbox_bad_upload|enc_too_big|enc_two_copies)$/, {tone: 'warn', title: 'That file is too big to open', steps: ['Choose just the save, or a zip of one save folder.']}],
     [/^(platform_no_such_save|platform_no_upload|platform_no_export|xbox_no_import|enc_no_upload)$/, {tone: 'warn', title: 'That file isn’t here any more', steps: ['Choose the file again.']}],
@@ -973,6 +974,8 @@
       p.free = raw === 'disk_full' && Number.isFinite(e.free) && e.free >= 0 ? pbSize(e.free) : null;
     }
     if (p.fix?.here && !pbDataFolder) p.fix = null;
+    // a zip (or folder) with no story save: how many files it has and their names (1.57.0, minijar)
+    if (e.found && typeof e.found === 'object' && Number.isFinite(e.found.files)) p.found = e.found;
     p.help ||= HELP_ERR[raw] || null;
     p.guide ||= GUIDE_ERR[raw] || GUIDE_ERR[code] || null;      // the matching savegarage.dev page, by code
     // Show details: the code, then what the engine said, then its log (technical, in English, for a report)
@@ -986,7 +989,18 @@
   let pbSeq = 0;
   // the data folder's path (never translated) and the drive's free space, under Why, for disk_full and data_folder_denied
   const pbWhere = p => (p.folder ? `<p class="pb-where"><span>Save Garage’s data folder:</span> <code dir="ltr" data-no-i18n>${esc(p.folder)}</code></p>` : '')
-    + (p.free ? `<p class="pb-where"><span>Free space on that drive: ${esc(p.free)}</span></p>` : '');
+    + (p.free ? `<p class="pb-where"><span>Free space on that drive: ${esc(p.free)}</span></p>` : '') + pbFound(p.found);
+  // what a zip or folder with no story save holds, and what a story save is called (1.57.0: "no story save" alone left a
+  // player guessing whether the zip was read at all)
+  function pbFound(f) {
+    if (!f || !Number.isFinite(f.files)) return '';
+    const names = (Array.isArray(f.names) ? f.names : []).slice(0, 12).map(String);
+    const head = f.files === 0 ? 'Save Garage found no files in it.'
+      : f.files === 1 ? 'Save Garage found 1 file, and it doesn’t look like a GTA VI story save:'
+      : `Save Garage found ${f.files} files, and none looks like a GTA VI story save:`;
+    return `<p class="pb-where"><span>${head}</span>${names.length ? ` <code dir="ltr" data-no-i18n>${esc(names.join(', ') + (f.files > names.length ? ', …' : ''))}</code>` : ''}</p>
+      <p class="pb-where"><span>A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).</span></p>`;
+  }
   const pbHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
   function problemCard(err, opts = {}) {
     const p = err?.pb ? err : problemOf(err, opts.ctx);
@@ -1136,6 +1150,7 @@
       e.code = (data && data.error) || 'request_failed';
       e.detail = data && data.detail;
       if (data && Number.isFinite(data.free)) e.free = data.free;      // disk_full: the bytes free (1.57.0)
+      if (data && data.found && typeof data.found === 'object') e.found = data.found;   // a zip with no story save: what it holds
       throw e;
     }
     return data;
@@ -2168,7 +2183,7 @@
     if (!f) return '';
     if (f.busy) return `<p class="loading">${f.busy === 'open' ? 'Opening the save…' : 'Reading the file…'}</p>`;
     const saves = f.saves || [], ok = saves.filter(x => x.supported), from = f.from || f.platform || 'ps5';
-    if (f.error && !saves.length) return problemCard(f.error, {level: 3, ctx: {errText: platErr}});
+    if (f.error && !saves.length) return problemCard(f.found ? {code: f.error, found: f.found} : f.error, {level: 3, ctx: {errText: platErr}});
     const locked = ok.some(x => x.encrypted) && !keysReady();
     const froms = XBOX_FORMAT.filter(p => (f.platforms || []).includes(p));
     const chip = x => `<button class="save" type="button" id="pf-save-${x.id}" data-act="${S.sendIntent ? 'plat-send' : 'plat-open'}" data-save="${x.id}" ${locked || running() ? 'disabled' : ''}>
@@ -2188,15 +2203,19 @@
   }
 
   // a file chosen, or a folder made into one zip: what it holds, then a save with nothing to choose opens at once
-  async function openAnyFile(blob, name) {
+  async function openAnyFile(blob, name, fromEnc = false) {
     if (running()) return;
     pickSay(null);
     // an encrypted image as it came off the PS5 (sdimg_...): the encrypted save's own way in, which decrypts it first
-    if (ENC_IMAGE.test(String(name || '').split('/').pop())) { S.sendIntent = false; encFile(blob, name); return; }
+    if (!fromEnc && ENC_IMAGE.test(String(name || '').split('/').pop())) { S.sendIntent = false; encFile(blob, name, true); return; }
+    // a zip too big for a decrypted save can only be the encrypted images of a title folder (up to 192 MB): that way too
+    if (!fromEnc && blob?.size > platMax() && blob.size <= ENC_MAX && /\.zip$/i.test(String(name || ''))) { S.sendIntent = false; S.found = null; platRedraw(); encFile(blob, name, true); return; }
     if (!blob || !blob.size || blob.size > platMax()) { S.found = {error: blob?.size ? 'platform_too_big' : 'platform_no_saves'}; platRedraw(); platFocus('[data-found] .pb-card'); return; }
     S.found = {busy: 'read'}; platRedraw(); platSay('Reading the file…');
     try {
       const info = await api('/api/platform/inspect?' + new URLSearchParams({name}), blob);
+      // 1.57.0: a zip of encrypted images (sdimg_SAVEDATASARC0001...) goes to Open an encrypted save, which decrypts them
+      if (info.kind === 'enc-zip' && !fromEnc) { S.sendIntent = false; S.found = null; platSay(''); platRedraw(); encFile(blob, name, true); return; }
       const ok = (info.saves || []).filter(x => x.supported);
       S.found = Object.assign(info, {from: info.platform});
       if (!info.supported) info.error = info.why || 'platform_no_saves';
@@ -2221,7 +2240,10 @@
       seen.add(path.toLowerCase()); keep.push({path, file: f});
     }
     const name = (files[0]?.webkitRelativePath || '').split('/')[0] || 'folder';
-    if (!keep.length) return {error: 'platform_no_saves'};
+    // nothing of a decrypted save: the folder of encrypted images goes to Open an encrypted save (1.57.0); else what it holds
+    if (!keep.length && files.some(f => ENC_IMAGE.test(f.name))) return {enc: true};
+    const own = [...new Set(files.filter(f => !/^(\._|\.DS_Store$)/.test(f.name)).map(f => f.name))].sort((a, b) => a.localeCompare(b));
+    if (!keep.length) return {error: 'platform_no_saves', found: {files: files.filter(f => !/^(\._|\.DS_Store$)/.test(f.name)).length, names: own.slice(0, 12)}};
     if (keep.reduce((n, x) => n + x.file.size, 0) > platMax()) return {error: 'platform_too_big'};
     try { return {zip: await zipStored(keep), name}; } catch { return {error: 'platform_no_saves'}; }
   }
@@ -2230,7 +2252,8 @@
     pickSay(null);
     S.found = {busy: 'read'}; platRedraw(); platSay('Reading the file…');
     const got = await folderZip(files);
-    if (got.error) { S.found = {error: got.error}; platSay(''); platRedraw(); platFocus('[data-found] .pb-card'); return; }
+    if (got.enc) { S.found = null; S.sendIntent = false; platSay(''); platRedraw(); encFolder(files); return; }
+    if (got.error) { S.found = {error: got.error, found: got.found}; platSay(''); platRedraw(); platFocus('[data-found] .pb-card'); return; }
     openAnyFile(got.zip, got.name);
   }
   let CRC = null;
@@ -2593,7 +2616,9 @@
   // computer, the enc-open job; /api/local-enc/export encrypts the saved edits again for the account in its param.sfo,
   // the enc-export job, and /api/local-enc/download gives the image, under its own name, to copy back over the original
   // with the game closed. Nothing goes to the PS5 from here.
-  const ENC_IMAGE = /^sdimg_(SAVEDATASARC[0-9]{4}|sce_sdmemory)$/;
+  const ENC_IMAGE = /^sdimg_(SAVEDATASARC[0-9]{4}|sce_sdmemory)$/i;
+  // an image's name as the PS5 writes it, whatever case a copy gave it (encsave.canon_image, 1.57.0)
+  const encCanon = n => { const m = /^sdimg_(?:savedatasarc([0-9]{4})|sce_sdmemory)$/i.exec(String(n || '')); return m ? (m[1] ? 'sdimg_SAVEDATASARC' + m[1] : 'sdimg_sce_sdmemory') : null; };
   const ENC_MAX = 192 * 1048576;                      // encsave.MAX_UPLOAD: a zip of a whole title folder
   const encName = n => n === 'sdimg_sce_sdmemory' ? 'Autosave' : slotLabel(n.replace('sdimg_SAVEDATA', ''));
   // what the picker holds: busy ('read' or 'open'), an error code, the saves to choose from (a zip's: id; a folder's:
@@ -2628,7 +2653,7 @@
   }
   function encRedraw() { for (const el of $$('[data-enc-box]')) swap(el, encBox()); }
   // one file: it goes up and, when it is one save, starts decrypting; a zip may hold several to choose from
-  async function encFile(blob, name) {
+  async function encFile(blob, name, fromPlat = false) {
     if (running()) return;
     if (dirtySlots(S.state).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
     const E = encState();
@@ -2641,7 +2666,11 @@
       const info = await api('/api/local-enc/inspect?' + new URLSearchParams({name}), blob);
       E.id = info.id; E.saves = info.saves || [];
       if (E.saves.length === 1) { E.busy = null; return encOpen(E.saves[0].name); }
-    } catch (e) { E.error = e.code || 'request_failed'; }
+    } catch (e) {
+      // decrypted saves, not images (1.57.0): Open a save file's way, rather than a card that sends the player there
+      if (e.code === 'enc_decrypted' && !fromPlat) { E.busy = null; encRedraw(); return openAnyFile(blob, name, true); }
+      E.error = e.found ? {code: e.code, detail: e.detail || '', found: e.found} : e.code || 'request_failed';
+    }
     E.busy = null; encRedraw();
     platFocus(E.error ? '[data-enc-box] .pb-card' : '[data-enc-box] [data-act="enc-pick"]');
   }
@@ -2649,10 +2678,12 @@
   function encFolder(files) {
     const E = encState(), found = {};
     Object.assign(E, {error: null, saves: null, id: null, files: null});
-    for (const f of files) if (ENC_IMAGE.test(f.name) && !found[f.name]) found[f.name] = f;
+    for (const f of files) { const n = encCanon(f.name); if (n && !found[n]) found[n] = f; }
     const names = Object.keys(found).sort((a, b) => (a === 'sdimg_sce_sdmemory') - (b === 'sdimg_sce_sdmemory') || (a < b ? -1 : a > b ? 1 : 0));
     if (names.length === 1) return encFile(found[names[0]], names[0]);
-    if (!names.length) E.error = 'enc_none'; else { E.files = found; E.saves = names.map(name => ({name})); }
+    const own = files.filter(f => !/^(\._|\.DS_Store$)/.test(f.name));
+    if (!names.length) E.error = {code: 'enc_none', found: {files: own.length, names: [...new Set(own.map(f => f.name))].sort((a, b) => a.localeCompare(b)).slice(0, 12)}};
+    else { E.files = found; E.saves = names.map(name => ({name})); }
     encRedraw();
     platFocus(E.error ? '[data-enc-box] .pb-card' : '[data-enc-box] [data-act="enc-pick"]');
   }
@@ -3071,8 +3102,6 @@
   const FW_FAIL = {
     path: ['Save Garage’s folder path has a character a Windows Firewall rule can’t hold.',
       ['Move the Save Garage folder to a simple path, such as a folder called SaveGarage in your user folder.', 'Start Save Garage from there and choose the button again.']],
-    folder: ['Save Garage couldn’t write to its data folder, so it couldn’t prepare the rules.',
-      ['Don’t run Save Garage from inside a zip, or from a folder that OneDrive or an antivirus protects.', FW_MANUAL]],
     powershell: ['Windows PowerShell couldn’t be started on this computer. It may be missing, or blocked by an administrator.', [FW_MANUAL]],
     timeout: ['Windows’ permission prompt was left open, so nothing was changed.',
       [['Choose Allow Save Garage through Windows Firewall again.', 'The prompt can open behind other windows. Look for a flashing shield on the taskbar.'], 'When Windows asks, choose Yes.']],
@@ -3082,12 +3111,24 @@
       ['Ask the administrator or your IT department to allow TCP ports 1004 and 1005 and UDP port 1006 from your home network for Save Garage.', 'Or pair and send back from another computer.']],
     service: ['The Windows Defender Firewall service isn’t running, so Windows can’t add rules.',
       ['Press Windows+R, type services.msc and press Enter.', 'Open Windows Defender Firewall. Set Startup type to Automatic and click Start.', 'Come back and choose Check again.']],
-    netsh: ['Windows started adding the rules, but refused them.', [FW_MANUAL]],
+    refused: ['Windows started adding the rules, but refused them.', [FW_MANUAL]],
     third_party: ['Another firewall on this computer is in charge, so Windows Firewall didn’t take the rules.',
       ['Allow Save Garage in that firewall’s settings, as shown below.', 'Or uninstall it, if you don’t use it.']],
     blocked: ['The rules were added, but a block rule still wins over them.', ['Turn off the block rule shown above.', 'Come back and choose Check again.']],
     unchecked: ['Windows didn’t say whether the rules are there.', ['Choose Check again.', 'If they are still missing, ' + FW_MANUAL.toLowerCase()]],
+    // 1.57.0: the Save Garage rules Windows lists name another program path (a moved or older copy)
+    program: ['Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.',
+      [FW_MANUAL, 'You can delete the old rules in wf.msc, under Inbound Rules.']],
     missing: ['Windows said yes, but the rules still aren’t there.', [FW_MANUAL]]};
+  // 1.57.0: what the check looked for (this program, the three ports, private networks), and the Save Garage rules that
+  // name another program path, so a card that stays says what Windows has
+  function fwCheckedHTML(f) {
+    const other = f?.elsewhere || [];
+    return (f?.program ? `<p class="pb-where"><span>Save Garage looked for inbound rules that allow TCP ports 1004 and 1005 and UDP port 1006 on private networks for this program:</span>
+        <code class="path" data-no-i18n dir="ltr">${esc(f.program)}</code></p>` : '')
+      + (other.length ? `<p class="pb-where"><span>${other.length === 1 ? 'Windows has a Save Garage or Python rule for another program path, which doesn’t count:' : 'Windows has Save Garage or Python rules for other program paths, which don’t count:'}</span>
+        ${other.slice(0, 6).map(x => `<code class="path" data-no-i18n dir="ltr">${esc(x)}</code>`).join(' ')}</p>` : '');
+  }
   // adding the rules by hand: Windows Security (no command), or an administrator PowerShell with this computer's path
   function fwManualHTML(f) {
     const prog = f?.program || '';
@@ -3159,6 +3200,7 @@
         <div class="row"><button class="btn primary small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Allow Save Garage through Windows Firewall</button>
           <span class="risk caution">${sign('caution')}Experimental, not tested yet</span></div>
         <p class="note">Windows asks for your permission first. Save Garage then adds two rules for private networks: TCP ports 1004 and 1005, and UDP port 1006, for Save Garage only and from your home network only. Nothing changes if you say no.</p>
+        ${f.elsewhere?.length ? fwCheckedHTML(f) : ''}
         ${FW.publicToo && f.publicMissing?.length ? '<p class="note">As you chose below, it also adds the same two rules for Public networks.</p>' : ''}</div></div>`);
     if (FW.result === 'added') out.push('<div class="callout info" role="status">The firewall rules were added. Start pairing again.</div>');
     else if (FW.result === 'disabled') out.push('<div class="callout info" role="status">The block rules were turned off. Start pairing again.</div>');
@@ -3166,8 +3208,9 @@
     else if (FW.result === 'failed') {
       const [why, steps] = FW_FAIL[FW.reason] || ['Windows didn’t let Save Garage add its two rules.', [FW_MANUAL]];
       out.push(problemCard({pb: true, code: 'firewall_failed', tone: FW.reason === 'policy' ? 'warn' : 'bad', title: 'The firewall rules couldn’t be added',
-        why, steps: [...steps, 'Start pairing again.'], help: ['connect', 'ce-112025'], guide: 'firewall', raw: 'Reason: ' + (FW.reason || 'unknown')},
-        {level: 3, fixHtml: `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`})
+        why, steps: [...steps, 'Start pairing again.'], help: ['connect', 'ce-112025'], guide: 'firewall',
+        raw: 'Reason: ' + (FW.reason || 'unknown') + (f.missing?.length ? '. Missing: ' + f.missing.join(', ') : '') + (f.elsewhere?.length ? '. Rules for: ' + f.elsewhere.join('; ') : '')},
+        {level: 3, whyHtml: `<span>${esc(why)}</span>${fwCheckedHTML(f)}`, fixHtml: `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`})
         + (['blocked', 'third_party', 'timeout', 'service'].includes(FW.reason) ? '' : fwManualHTML(f)));
     }
     else if (FW.result === 'disable_failed') out.push('<div class="callout danger" role="alert">Save Garage couldn’t turn off the block rules. Turn them off by hand in wf.msc, as shown above, then check again.</div>');

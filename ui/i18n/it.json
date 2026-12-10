@@ -8301,5 +8301,15 @@
 "Standout weapons (Lucia)": "Armi standout (Lucia)",
 "Standout weapons (Jason)": "Armi standout (Jason)",
 "Arms out, to check the fit": "Braccia aperte, per controllare la vestibilità",
-"Standing pose": "Posa in piedi"
+"Standing pose": "Posa in piedi",
+"Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.": "Windows ha regole per Save Garage, ma sono per un’altra copia di Save Garage, in un’altra cartella. Una regola lascia passare solo il programma che nomina.",
+"You can delete the old rules in wf.msc, under Inbound Rules.": "Puoi eliminare le vecchie regole in wf.msc, in Regole connessioni in entrata.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "Save Garage ha cercato regole connessioni in entrata che consentano le porte TCP {0} e {1} e la porta UDP {2} sulle reti private per questo programma:",
+"Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "Windows ha una regola di Save Garage o Python per un altro percorso del programma, che non conta:",
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "Windows ha regole di Save Garage o Python per altri percorsi del programma, che non contano:",
+"Save Garage found no files in it.": "Save Garage non ci ha trovato nessun file.",
+"Save Garage found {0} file, and it doesn’t look like a GTA VI story save:": "Save Garage ha trovato {0} file, e non sembra un salvataggio della modalità storia di GTA VI:",
+"Save Garage found {0} files, and none looks like a GTA VI story save:": "Save Garage ha trovato {0} file, e nessuno sembra un salvataggio della modalità storia di GTA VI:",
+"A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "Un salvataggio della modalità storia di GTA VI è un file con un nome come SARC0001 o memory.dat (decifrato), oppure sdimg_SAVEDATASARC0001 o sdimg_sce_sdmemory (cifrato).",
+"These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "Queste sono immagini di salvataggio PS5 cifrate (sdimg_…). Aprile con Apri un salvataggio cifrato, qui sotto."
 }
