@@ -913,6 +913,7 @@ img[src$="jason-portrait-1200.webp"] { --eyes-x: .525; --eyes-y: .275; }
 .bb-src { display: inline-flex; align-items: center; min-height: 1.4rem; padding: 0 .5rem; border-radius: var(--sg-radius-pill); font-size: var(--sg-text-label); font-weight: 600;
   border: 1px solid var(--sg-line-1); color: var(--sg-text-2); background: var(--sg-surface-1); }
 .bb-src.is-barber { color: var(--sg-orchid); border-color: rgb(199 151 253 / .35); background: rgb(199 151 253 / .08); }
+.bb-src.is-npc { border-style: dashed; }
 .bb-card.is-keep .sh-media .icon { opacity: .45; }
 .bb-cols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: var(--sg-space-2); }
 .bb-col { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "r s n" "r s t"; align-items: center; column-gap: .6rem; row-gap: .1rem;
@@ -1009,6 +1010,11 @@ button.wd-3d-link { font-family: inherit; cursor: pointer; }
 .wd-g-note { color: var(--sg-text-2); font-size: .78rem; line-height: 1.38; margin: 0; }
 .eq-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .6rem; }
 .eq-card-top > p { margin: 0; }
+/* 1.57.0 Add by item code (Tools & hair) */
+.ic-eg code { overflow-wrap: anywhere; }
+.ic-out .callout > * + * { margin-top: .45rem; }
+.ic-others { flex-wrap: wrap; }
+.ic-code-link { margin: 0 0 .4rem; }
 .oe-found-acts { display: inline-flex; align-items: center; gap: .35rem; flex: none; }
 
 /* Collapsible local outfit screenshots helper */

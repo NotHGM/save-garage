@@ -6972,6 +6972,13 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
                 return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
+        if path == '/api/item-code':                   # 1.57.0 Add by item code: what a code is and which way adds it (itemcode.py)
+            try:                                       # static: no save read, nothing written
+                import itemcode
+                return self._send(200, itemcode.lookup((parse_qs(url.query).get('code') or [''])[0][:160]))
+            except Exception as e:
+                code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
+                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
         if path == '/api/garage/mods':                 # the Garage mod editor's slots and options for some models (static data)
             try:
                 import garage

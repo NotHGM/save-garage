@@ -52,6 +52,11 @@ REFUSED (FeatureError, nothing written)
   only an edited save has: Tools & hair's Remove button clears them); items_layout, item_limit, guid_overflow;
   verify_failed. A single look that can't be read safely (two styles, an odd kit, a beard colour this version doesn't
   know) is skipped and listed, the others are changed.
+
+OTHER CHARACTERS' HAIR (1.57.0, Discord: "is there a hash code for the long straight NPC hair to use on Lucia?")
+  Lucia's hairstyles also list storyhair.NPC_STYLES, long straight hair other characters on her body wear (source
+  'npc'), written as a story style is: the kit only, in each look with hair, her inventory left as it is. No player's
+  save has held one, so like everything here they need the Experimental options switch; the page says so.
 """
 import copy
 import json
@@ -116,7 +121,7 @@ BROW_IDS = {_i(i) for i, _, _, _ in SH.BROWS}
 LASH_IDS = {_i(i) for i, _, _, _ in SH.LASHES}
 ALL_STYLES = {_i(i) for i in BD.ALL_STYLES}
 ALL_COLOURS = {_i(i) for i in BD.ALL_COLOURS}
-NAMES = {**BD.NAMES, **{i: n for i, n, _, _ in SH.STYLES + SH.JASON_STYLES + SH.BEARDS + SH.BROWS + SH.LASHES},
+NAMES = {**BD.NAMES, **{i: n for i, n, _, _ in SH.STYLES + SH.JASON_STYLES + SH.BEARDS + SH.BROWS + SH.LASHES + SH.NPC_STYLES},
          '%08x' % STORY_COLOUR: 'Story dark'}
 for _shop, (_worn, _) in BEARD_COLOUR_WORN.items():                # the worn beard colour reads as the barber's name
     NAMES[_worn] = BD.NAMES.get(_shop, NAMES.get(_worn))
@@ -132,8 +137,9 @@ def name(h):
 
 # ---------------------------------------------------------------- what is on offer
 def _offer():
-    """{who: {kind: [{'id', 'name', 'source': 'barber'|'story', 'row', 'model', 'wears'}]}}: a barber item first in the
-    catalogue's order, then the story kits. 'wears' is the kit written into the looks, 'model' the id of its 3D model."""
+    """{who: {kind: [{'id', 'name', 'source': 'barber'|'story'|'npc', 'row', 'model', 'wears'}]}}: a barber item first in
+    the catalogue's order, then the story kits, then (Lucia's styles, 1.57.0) other characters' hair with 'worn', who wears
+    it in the game. 'wears' is the kit written into the looks, 'model' the id of its 3D model."""
     out = {}
     for who in WHO:
         o = {k: [] for k in KINDS[who]}
@@ -144,6 +150,11 @@ def _offer():
         for i, n, _, tested in story:
             if i not in have:
                 o['style'].append({'id': i, 'name': n, 'source': 'story', 'row': False, 'model': i, 'wears': i, 'tested': tested})
+        if who == 'lucia':                                # 1.57.0: other characters' long straight hair (OTHER CHARACTERS' HAIR)
+            for i, n, m, worn in SH.NPC_STYLES:
+                if i not in have:
+                    o['style'].append({'id': i, 'name': n, 'source': 'npc', 'row': False, 'model': i, 'wears': i,
+                                       'tested': False, 'worn': list(worn), 'drawable': m})
         for i, n in BD.COLOURS[who]:
             o['colour'].append({'id': i, 'name': n, 'source': 'barber', 'row': True, 'model': None, 'wears': i})
         if who == 'lucia':

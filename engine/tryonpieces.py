@@ -893,6 +893,33 @@ TRUNK = frozenset(int(p['id'], 16) for p in PIECES if p['trunk'])
 DROPPED_OK = frozenset(int(p['id'], 16) for p in PIECES if p['dropped'])   # MASKS: the PS5's dropped masks
 _WHO = {'jason': 'Jason', 'lucia': 'Lucia'}
 
+# ---------------------------------------------------------------- NO MASCOT COSTUME FOR LUCIA (1.57.0)
+# Discord (thread 1580400308134351018): "can we get the furry suit for lucia too, I don't want it for just jason". The
+# game has no Lucia version of it. The Mascot costume (Jason's game outfit "Mascot", outfitdata j-9dc7a0b3, and the
+# colours and heads above) is made of these models, all for Jason's body (mr1): the one-piece animal suit
+# costumeanimal_mr1_004, the big heads masksnovelty_mr1_058, 059 and 060, the paws glovesnovelty_mr1_000, the big shoes
+# shoesnovelty_mr1_000 and 003, and the tails beltattachmentnovelty_mr1_000 and 001. The game's files hold no fr1
+# (Lucia) model of any of them: the drawables index (gamefiles/work/index/packs.json) and the 887,446 names of the
+# Xbox file list (gamefiles/work/names/viceviewer_names.txt) list, for her body, only costumeanimal_fr1_000 among the
+# animal suits, which is her own Peewees x Mr Enigma Onesie (ad37e894, sold in the game's clothes shops; its only kit),
+# and no novelty gloves, novelty shoes, belt tails or mascot heads at all. No other character on her body wears one
+# either (none of the fr1 characters of the ped data, gamefiles/work/npc152 and npc2). A Jason piece is refused on Lucia
+# (outfiteditor not_compatible: the model is made for his body), so nothing can put the suit on her.
+# The closest she has: her onesie with an animal mask (her werewolf and rabbit masks, her models of Jason's, and the
+# bunny masquerade mask, all try-on pieces above), as the Costume looks "Bunny onesie" and "Party animal" do.
+MASCOT_MODELS = ('costumeanimal_mr1_004', 'masksnovelty_mr1_058', 'masksnovelty_mr1_059', 'masksnovelty_mr1_060',
+                 'glovesnovelty_mr1_000', 'shoesnovelty_mr1_000', 'shoesnovelty_mr1_003', 'beltattachmentnovelty_mr1_000',
+                 'beltattachmentnovelty_mr1_001')
+MASCOT_OUTFIT_KITS = ('b6f2da7a', 'ecd49679', '6df7e091', '37d14207', '918a3c27')     # the game's Mascot outfit (Jason)
+MASCOT_IDS = frozenset(MASCOT_OUTFIT_KITS) | frozenset(p['id'] for p in PIECES if p['model'] in MASCOT_MODELS)
+LUCIA_CLOSEST = {'onesie': 'ad37e894',                                  # Peewees x Mr Enigma Onesie, her own
+                 'masks': ('bbf65c54', 'd1ce4b4d', '7f442986'),       # werewolf, rabbit, bunny masquerade (try on)
+                 'looks': ('l-co-bunny', 'l-co-party-animal')}         # moddedlooks.COSTUME_LOOKS
+NO_LUCIA_MASCOT = ('The game has no Lucia version of the Mascot costume: the animal suit, the big heads, the paws, the '
+                   'shoes and the tail are made for Jason’s body only. The closest for Lucia is her own Peewees x Mr '
+                   'Enigma Onesie (sold in the game’s clothes shops) with an animal mask, as in the Costume looks Bunny '
+                   'onesie and Party animal.')
+
 
 def try_on():
     """{id: {who, cat, words}}, and 'sub' for a piece with one (the bags): the Outfit editor's try-on entries

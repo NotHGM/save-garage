@@ -6000,6 +6000,7 @@
       <div class="w3e-cats" role="group" aria-label="${esc(T('Categories'))}">${catBtn('all', 'Everything', 'grid', W3E.cat === 'all')}${W3E_TOP.filter(([k]) => all.some(x => w3eIn(x, k))).map(([k, l, i]) => catBtn(k, l, i, W3E.cat === k)).join('')}</div>
       ${subs.length > 1 ? `<div class="w3e-subs" role="group" aria-label="${esc(T('Show only'))}">${[['all', `All ${w3eTopName(W3E.cat).toLowerCase()}`], ...subs.map(k => [k, k === 'more' ? 'Other' : W3E_SUB_NAME[k] || 'Other'])].map(([k, l]) => `<button type="button" class="w3e-chip${W3E.sub === k ? ' is-on' : ''}" data-act="w3e-sub" data-k="${k}" aria-pressed="${W3E.sub === k}"><span>${esc(l)}</span> ${count(subN(k))}</button>`).join('')}</div>` : ''}
       ${readOnly ? `<p class="w3e-ro">${ic('info')}<span>${esc(`Pick one of ${whoName(who)}’s outfits above to change clothes. What is worn now can’t be changed here.`)}</span></p>` : ''}
+      ${who === 'lucia' && FUR_RE.test(W3E.q) ? `<p class="w3e-fine w3e-nolucia" role="note">${ic('info')}<span>${esc(NO_LUCIA_MASCOT)}</span></p>` : ''}
       ${!readOnly && w3eLayerOn(who, sel) ? `<p class="w3e-fine w3e-layer" role="status">${ic('info')}<span>${esc(T('To wear two bottoms together (like a skirt over fishnets), copy the piece’s code, then use Add piece by code.'))}</span>
         <button type="button" class="btn small quiet" data-act="oe-layer-code">${ic('copy')}<span>Copy its code and open Add piece by code</span></button></p>` : ''}
       ${skel || (shown.length ? `<ul class="w3e-tiles" aria-label="${esc(T('Clothes'))}">${shown.map((k, i) => (i === firstPart ? `<li class="gg3-part" role="presentation"><span>${esc(T(firstPart ? 'Close matches: not every word matches' : 'Nothing matches every word. Close matches:'))}</span></li>` : '') + tile(k)).join('')}</ul>` : empty)}
@@ -6608,6 +6609,7 @@
   function wdBulkBar(s, who) {
     const W = S.wd, on = WD_BULK.filter(([k]) => W[k]);
     return wd3Intro('shirt', 'Pick clothes by category below, or add every garment at once.', `<button class="btn primary" data-act="wd-clothing">${ic('plus')}Unlock all clothing for both</button>`, `<div class="wd3-bulk">
+        <p class="ic-code-link"><button type="button" class="link" data-act="ic-open">${esc('Have an item code? Add by item code')}</button></p>
         <div class="row"><button class="btn small" data-act="wd-everything" data-who="${who}">${ic('plus')}${who === 'jason' ? 'Add everything for Jason' : 'Add everything for Lucia'}</button>
           <button class="btn small quiet" data-act="wd-clear-all" data-who="${who}" ${wdPickCount(s.file, who) ? '' : 'disabled'}>Clear all categories</button></div>
       ${wd3Fold('wd3-bulk-opts', on.length ? `Options for these buttons (${on.length} on)` : 'Options for these buttons', `
@@ -6650,7 +6652,8 @@
   const wdLegend = () => wd3Fold('wd3-legend', 'What the labels mean', `<dl class="wd-legend">${Object.keys(WD_TAG).map(t => `<div><dt>${wdTag(t)}</dt><dd>${WD_LEGEND[t]}</dd></div>`).join('')}</dl>`);
   function wdToolsStage(s, who) {
     const fixes = [wdRemoveShops(s, who), wdRemoveClothes(s, who), wdFixVariants(s), wdFixInventory(s, who)].filter(Boolean).join('');
-    return wd3Intro('wrench', 'Change hairstyles, put on an item by its code, and fix the shops and the wardrobe.', '', `<button type="button" class="link" data-act="wd-tattoos">Tattoos are under Clothing &amp; style</button>`) + `<div class="wd-tools-grid">
+    return wd3Intro('wrench', 'Add an item by its code, change hairstyles, and fix the shops and the wardrobe.', '', `<button type="button" class="link" data-act="wd-tattoos">Tattoos are under Clothing &amp; style</button>`) + `<div class="wd-tools-grid">
+      <section class="group wd-tool-sec">${icMain(s, who)}</section>
       <section class="group wd-tool-sec">${shBlock(s, true)}</section>
       <section class="group wd-tool-sec">${eqMain(s, who)}</section>
       ${fixes ? `<div class="wd-fixes-wrap">${fixes}</div>` : ''}</div>`;
@@ -7260,11 +7263,12 @@
     const list = R.offer?.[who]?.[kind] || [];
     const curName = cur ? (cur.name || '0x' + cur.id.toUpperCase()) : '';
     // a story kit's name is Save Garage's own words (translated); a barber item's is the game's (kept as the game writes it)
-    const curNoI18n = cur && list.some(x => x.source === 'story' && (x.id === cur.id || x.wears === cur.id)) ? '' : ' data-no-i18n';
+    const curNoI18n = cur && list.some(x => (x.source === 'story' || x.source === 'npc') && (x.id === cur.id || x.wears === cur.id)) ? '' : ' data-no-i18n';
     const now = curName ? `<p class="bb-now"><span>Now:</span> <b${curNoI18n}>${esc(curName)}</b></p>` : `<p class="bb-now note">${esc('None in the looks now.')}</p>`;
     const keepLbl = 'Keep as it is';
     const radio = (id, checked) => `<input type="radio" class="sg-radio" name="bb-${who}-${kind}" data-bb="${kind}" data-bb-who="${who}" data-bb-id="${esc(id)}" ${checked ? 'checked' : ''} ${on ? '' : 'disabled'}>`;
-    const srcTag = x => x.source === 'barber' ? `<span class="bb-src is-barber">${esc('Barber')}</span>` : `<span class="bb-src is-story">${esc('Story')}</span>`;
+    const srcTag = x => x.source === 'barber' ? `<span class="bb-src is-barber">${esc('Barber')}</span>`
+      : x.source === 'npc' ? `<span class="bb-src is-npc">${esc('Other characters')}</span>` : `<span class="bb-src is-story">${esc('Story')}</span>`;
     const isNow = x => cur && (cur.id === x.wears || cur.id === x.id);
     if (kind === 'colour' || kind === 'beardColour') {
       const opts = list.map(x => `<li><label class="bb-col${pick === x.id ? ' on' : ''}">${radio(x.id, pick === x.id)}${bbSwatch(R, x.id)}<span class="bb-col-nm"${x.source === 'barber' ? ' data-no-i18n' : ''}>${esc(x.name)}</span>${isNow(x) ? `<span class="sub">${esc('Has it now')}</span>` : ''}${x.source === 'story' ? srcTag(x) : ''}</label></li>`).join('');
@@ -7287,18 +7291,21 @@
       const b3d = x.model ? (m3dBtn('garment', x.model, {title: x.name, sub: T(who === 'jason' ? 'Jason’s hair' : 'Lucia’s hair'), compact: false, wear: true}) || '') : '';
       return `<li class="sh-card bb-card${pick === x.id ? ' on' : ''}"><label class="sh-pick">${media(x.model)}
         <span class="sh-line">${radio(x.id, pick === x.id)}<span class="wd-ic-badge sm is-hair" aria-hidden="true">${ic('scissors')}</span>
-        <span class="txt"><span class="nm"${x.source === 'barber' ? ' data-no-i18n' : ''}>${esc(x.name)}</span>${isNow(x) ? `<span class="sub">${esc('Has it now')}</span>` : ''}</span></span>
+        <span class="txt"><span class="nm"${x.source === 'barber' ? ' data-no-i18n' : ''}>${esc(x.name)}</span>${isNow(x) ? `<span class="sub">${esc('Has it now')}</span>` : ''}${x.worn?.length ? `<span class="sub"><span>Worn by</span> <span data-no-i18n>${esc(x.worn.join(', '))}</span></span>` : ''}</span></span>
         <span class="tags">${srcTag(x)}${x.tested ? riskTag('tested') : ''}</span></label>${b3d ? `<div class="sh-acts">${b3d}</div>` : ''}</li>`;
     };
     const keep = `<li class="sh-card bb-card is-keep${pick ? '' : ' on'}"><label class="sh-pick"><span class="sh-media" aria-hidden="true">${ic('restore')}</span>
         <span class="sh-line">${radio('', !pick)}<span class="wd-ic-badge sm is-hair" aria-hidden="true">${ic('scissors')}</span>
         <span class="txt"><span class="nm">${esc(keepLbl)}</span>${curName ? `<span class="sub"${curNoI18n}>${esc(curName)}</span>` : ''}</span></span></label></li>`;
-    const nB = list.filter(x => x.source === 'barber').length, nS = list.length - nB;
+    const nB = list.filter(x => x.source === 'barber').length, nN = list.filter(x => x.source === 'npc').length, nS = list.length - nB - nN;
     const pill = (k, label, n) => `<button type="button" class="ga-pill${src === k ? ' is-on' : ''}" data-act="bb-src" data-src="${k}" aria-pressed="${src === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(n)}</span></button>`;
-    const tools = kind !== 'style' ? '' : `<div class="bb-tools"><div class="wd-mode-bar" role="group" aria-label="${esc(T('Where it comes from'))}">${pill('all', 'All', list.length)}${pill('barber', 'Barber', nB)}${pill('story', 'Story', nS)}</div>
+    const tools = kind !== 'style' ? '' : `<div class="bb-tools"><div class="wd-mode-bar" role="group" aria-label="${esc(T('Where it comes from'))}">${pill('all', 'All', list.length)}${pill('barber', 'Barber', nB)}${pill('story', 'Story', nS)}${nN ? pill('npc', 'Other characters', nN) : ''}</div>
         <div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="Search hairstyles" aria-label="Search hairstyles" value="${esc(W.bbQ || '')}" data-bb-q autocomplete="off" spellcheck="false"></span></div></div>`;
     const more = total > lim ? `<div class="row"><button type="button" class="btn small quiet" data-act="bb-more">${esc(`Show more (${nf.format(total - lim)} left)`)}</button></div>` : '';
-    const extra = kind === 'beard' ? `<p class="note">${esc(`The barber sells ${nf.format(R.beardsSold || 0)} beards. ${nf.format(R.beardsOffered || 0)} are here: for the others, the piece the game wears in his looks isn’t known yet.`)}</p>` : '';
+    const extra = (kind === 'beard' ? `<p class="note">${esc(`The barber sells ${nf.format(R.beardsSold || 0)} beards. ${nf.format(R.beardsOffered || 0)} are here: for the others, the piece the game wears in his looks isn’t known yet.`)}</p>` : '')
+      // 1.57.0: other characters' long straight hair for Lucia (engine storyhair.NPC_STYLES), and the way in for a code
+      + (kind === 'style' && nN && (src === 'all' || src === 'npc') ? `<p class="note">${riskTag('experimental')} ${esc('Other characters: long straight hair other characters wear in the game. No player’s save has held one, so the game may swap it for her own hair after a load. Keep a backup of your save.')}</p>` : '')
+      + (kind === 'style' ? `<p class="note"><button type="button" class="link" data-act="ic-open">${esc('Have a hair code? Add by item code')}</button></p>` : '');
     return `<section class="group bb-sec" aria-labelledby="bb-h-${kind}"><div class="section-head"><h3 id="bb-h-${kind}">${esc(BB_HEAD[kind])}</h3></div>${now}${tools}${extra}
       <ul class="sh-grid bb-grid" aria-labelledby="bb-h-${kind}">${keep}${shown.slice(0, lim).map(card).join('')}</ul>${more}
       ${!total ? `<p class="note">${esc('Nothing matches that search.')}</p>` : ''}</section>`;
@@ -7308,6 +7315,7 @@
     const intro = wd3Intro('scissors', 'Pick a new hairstyle and hair colour, and for Jason a beard. A barber style is written the way the game writes one bought at a barber; a story style as the game wears it in a mission.');
     const how = wd3Fold('wd3-barber-how', 'How it works', `<p>A style, colour or beard from the barber goes in the character’s inventory in place of the one they have, and is worn in each of their looks, the way the game writes one bought at a barber. A story style, the Tourist Trap wigs among them, is only worn in the looks, as Story hairstyles does it: no barber sells it.</p>
         <p>The barber’s styles and colours are each character’s own: Jason’s aren’t offered to Lucia, and the other way round.</p>
+        <p>Lucia’s hairstyles also list long straight hair other characters wear in the game, under Other characters. It is worn the way a story style is, and no player’s save has held one yet.</p>
         <p>Not tested on a PS5 yet. After loading the save, check the hair, save in the game, load again, and visit a barber once to check it still works. Keep a backup of your save.</p>`);
     if (!R || !c) return intro + `<div class="callout">${esc('The Barber can’t read this save.')}</div>`;
     if (c.problem) return intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s hair can’t be changed in this save' : 'Lucia’s hair can’t be changed in this save',
@@ -7406,18 +7414,22 @@
     wdRender(true);
     $(`[data-nl="${CSS.escape(kind)}"][data-nl-who="${CSS.escape(who)}"][data-nl-id="${CSS.escape(id || '')}"]`)?.focus({preventScroll: true});
   }
+  // a Barber pick (the Barber's own cards, and 1.57.0 Add by item code)
+  function bbSetPick(file, who, kind, id) {
+    const d = draftOf(file);
+    ((d.barber ||= {})[who] ||= {})[kind] = id;
+    // one hair pick for Lucia: a Barber style or colour replaces a story hairstyle picked under Tools & hair
+    if (who === 'lucia' && (kind === 'style' || kind === 'colour') && d.storyHair?.lucia?.style) {
+      if (d.storyHair.lucia.repair) d.storyHair.lucia = {repair: true}; else { delete d.storyHair.lucia; if (!shCount(d.storyHair)) delete d.storyHair; }
+    }
+  }
   function onBarber(el) {
     const s = slotOf(S.slot);
     if (!s) return;
     const d = draftOf(s.file), who = el.dataset.bbWho, kind = el.dataset.bb, id = el.dataset.bbId;
     if (!BB_KINDS[who]?.includes(kind)) return;
-    if (id) {
-      ((d.barber ||= {})[who] ||= {})[kind] = id;
-      // one hair pick for Lucia: a Barber style or colour replaces a story hairstyle picked under Tools & hair
-      if (who === 'lucia' && (kind === 'style' || kind === 'colour') && d.storyHair?.lucia?.style) {
-        if (d.storyHair.lucia.repair) d.storyHair.lucia = {repair: true}; else { delete d.storyHair.lucia; if (!shCount(d.storyHair)) delete d.storyHair; }
-      }
-    } else if (d.barber?.[who]) {
+    if (id) bbSetPick(s.file, who, kind, id);
+    else if (d.barber?.[who]) {
       delete d.barber[who][kind];
       if (!Object.keys(d.barber[who]).length) delete d.barber[who];
       if (!bbCount(d.barber)) delete d.barber;
@@ -7446,6 +7458,7 @@
         <li><span>Save pieces marked “Not tested yet”, worn an untested way:</span> ${go('editor', 'Outfit editor')} <span>(Advanced options)</span></li>
         <li><span>Save untested ways of wearing a piece, and untested outfit names:</span> ${go('editor', 'Outfit editor')} <span>(Advanced options)</span></li>
         <li><span>Put on or take off an item by its code, untested places too:</span> ${go('tools', 'Tools & hair')}</li>
+        <li><span>Add an item by its code that the game has never written that way:</span> ${go('tools', 'Tools & hair')} <span>(Add by item code)</span></li>
         <li><span>More than one hairstyle in one edit:</span> ${go('clothing', 'Clothing & style')} <span>(Hair)</span></li>
         <li><span>Change hairstyles, hair colours and beards:</span> ${go('barber', 'Barber')}</li>
         <li><span>Keep one nail polish and take the rest off, or go natural:</span> ${go('barber', 'Barber & salon')}</li>
@@ -7582,7 +7595,7 @@
   // a page of the category's items that match the search (visual 2:1 studio card grid for Weapons, icon/art rows for clothing & parts)
   function wdList(s, list) {
     const W = S.wd, who = W.who, cat = wdActiveCat();
-    if (GG3_CATS.has(cat) && W.q.trim() && gg3Index() && window.SGSearch) return gg3SearchAll(s);   // 1.53.0: every garment
+    if (GG3_CATS.has(cat) && W.q.trim() && gg3Index() && window.SGSearch) return icFur(who, W.q) + gg3SearchAll(s);   // 1.53.0: every garment (1.57.0: and no Lucia mascot costume)
     list ||= wdFiltered(s.file, who, cat, W.gun);
     if (cat === 'gear' && W.q.trim()) {             // 1.57.0: Weapon parts searches one gun; say which other guns hold a match
       const also = wdGearElsewhere(s.file, who);
@@ -7940,6 +7953,128 @@
     wdButtons(s);
   }
 
+  // ---- Add by item code (engine/itemcode.py, 1.57.0; Discord: "how do I add from hash code", "how do I enter the outfit
+  // ids", "is there a hash code for the long straight NPC hair"): one box for a code, looked up everywhere Save Garage
+  // knows items (GET /api/item-code, no save needed). It says what the code is, whose it is, whether the character has it
+  // and whether the game has ever written it, and adds it the way Save Garage already adds that kind of item (the
+  // Wardrobe's add, Weapons & gear, the Barber, Saved outfits or the Outfit editor), each with its own checks. A way not
+  // proven on a PS5 for that item needs the Experimental options switch; an unknown code is refused and never written
+  const IC = {r: null, busy: false, error: '', code: ''};
+  const IC_DIRECT = new Set(['clothing', 'piercing', 'makeup', 'nail_polish', 'toenail_polish', 'grillz', 'hair', 'phone_wallpaper', 'phone_case', 'phone_ringtone', 'phone_tint']);
+  const IC_SEEN = {game: 'Seen in a game-written save: the game has written it.', edited: 'Only seen in saves another tool edited, never in one the game wrote.',
+    itemdb: 'In the game’s item database, but never seen in a save.', gamedata: 'In the game’s own outfits, never seen in a wardrobe.',
+    barber: 'The game writes it when you buy it at a barber.', story: 'The game puts it on in the story.',
+    npc: 'Only other characters wear it in the game. Never seen in a player’s save.', outfit: 'Only inside the game’s own outfits.', never: 'Never seen in a save.'};
+  const IC_NEVER = 'Never seen in a save this way. Keep a backup of your save.';
+  // 1.57.0 (Discord: "can we get the furry suit for lucia too"): the game has no Lucia version of the Mascot costume
+  // (engine tryonpieces.py NO MASCOT COSTUME FOR LUCIA). Said where people look for it: a search for it with Lucia picked
+  // (Clothing & style, the Outfit editor), the Costume looks, and Add by item code
+  const NO_LUCIA_MASCOT = 'The game has no Lucia version of the Mascot costume: the animal suit, the big heads, the paws, the shoes and the tail are made for Jason’s body only. The closest for Lucia is her own Peewees x Mr Enigma Onesie (sold in the game’s clothes shops) with an animal mask, as in the Costume looks Bunny onesie and Party animal.';
+  const FUR_RE = /\b(fur+y|furries|fur ?suits?|mascots?|animal suits?)\b/i;
+  const icFur = (who, q) => who === 'lucia' && FUR_RE.test(q || '') ? `<div class="callout info wd-nolucia" role="note"><p>${esc(NO_LUCIA_MASCOT)}</p></div>` : '';
+  function icMain(s, who) {
+    return `<div class="section-head of-head" id="ic-sec"><h3>Add by item code</h3>
+        <p>Type an item’s code to see what it is, whose it is and whether the character has it, then add it the way Save Garage adds that kind of item. Nothing changes until you save your edits.</p>
+        <p class="note">It takes a hash of 8 hexadecimal digits, with or without 0x, or an internal name. Clothes, hair, guns and other characters’ pieces are all found.</p>
+        <p class="note ic-eg"><span>For example:</span> <code data-no-i18n>0x0DB60FAF</code> <code data-no-i18n>d0ca3df5</code> <code data-no-i18n>garment_costumeanimal_mr1_004_003_006</code></p></div>
+      <form class="row" data-ic-form><label class="vh" for="ic-code">Item code</label>
+        <input id="ic-code" class="in" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="0x0DB60FAF" value="${esc(IC.code)}" data-ic-code>
+        <button class="btn small primary" type="submit" data-act="ic-look" ${IC.busy ? 'disabled' : ''}>Look up</button></form>
+      <div class="ic-out" role="status" aria-live="polite">${icCard(s, who, IC.r)}</div>`;
+  }
+  function icCard(s, who, r) {
+    if (IC.error) return `<div class="callout danger"><p>${esc(IC.error === 'bad_code' ? 'That isn’t an item code. Use 8 hexadecimal digits, with or without 0x, or an internal name.' : 'Couldn’t look this code up.')}</p></div>`;
+    if (!r) return '';
+    const hex = `<span class="fig" data-no-i18n>0x${esc(r.hash.toUpperCase())}</span>`;
+    const internal = r.internal ? `<p class="note"><span>Internal name:</span> <code data-no-i18n>${esc(r.internal)}</code></p>` : '';
+    if (!r.known) return `<div class="callout danger"><p><b>${esc('Save Garage doesn’t know this code')}</b> ${hex}</p>${internal}
+      <p>${esc('It isn’t in the item catalogue, the other characters’ pieces or the hair lists, so it can’t be added. Unknown codes are never written.')}</p>
+      <p class="note">${esc('Check the code: 8 hexadecimal digits, with or without 0x, or an internal name.')}</p></div>`;
+    const d = draftOf(s.file), c = wdChar(s.file, who), exp = wdExp(), mine = !r.who.length || r.who.includes(who);
+    const slot = r.slotName ? r.slotName.replace(/^slotid_(wardrobe_)?/, '').replace(/_/g, ' ') : '';
+    const info = [
+      slot ? `<li><span>Slot:</span> <span data-no-i18n>${esc(slot)}</span></li>` : '',
+      `<li><span>For:</span> ${r.who.length ? `<span data-no-i18n>${esc(r.who.map(whoName).join(', '))}</span>` : `<span>${esc('Not known')}</span>`}</li>`,
+      r.seen && IC_SEEN[r.seen] ? `<li>${esc(IC_SEEN[r.seen])}</li>` : '',
+      r.worn?.length ? `<li><span>Worn in the game by:</span> <span data-no-i18n>${esc(r.worn.join(', '))}</span></li>` : ''].join('');
+    const others = r.others?.length ? `<p class="note">${esc('Other pieces of this model:')}</p><div class="row ic-others">${r.others.map(o => `<button type="button" class="btn small quiet" data-act="ic-pick" data-code="${esc(o.hash)}"><span data-no-i18n>${esc(o.name)}</span></button>`).join('')}</div>` : '';
+    const top = `<div class="eq-card-top"><p><b data-no-i18n>${esc(r.name || '0x' + r.hash.toUpperCase())}</b> ${hex}</p>${gmLinkBtn(r.hash, false) || ''}</div>${internal}<ul class="note">${info}</ul>`;
+    const fur = who === 'lucia' && r.noLucia ? `<p class="note">${esc(NO_LUCIA_MASCOT)}</p>` : '';
+    if (!mine) return `<div class="callout danger">${top}<p>${esc(who === 'lucia' ? 'This is Jason’s, so Lucia can’t have it. Pick Jason above to add it to him.' : 'This is Lucia’s, so Jason can’t have it. Pick Lucia above to add it to her.')}</p>${fur}${others}</div>`;
+    const exNote = (line = IC_NEVER) => `<p class="note">${riskTag('experimental')} ${esc(line)}${exp ? '' : ' ' + esc(WD_EXP_GO)}</p>`;
+    let act = '';
+    if (r.route === 'wardrobe' || r.route === 'weapons') {
+      const has = r.route === 'weapons' && r.kind === 'weapon' ? !!c?.guns?.[r.hash] : !!c?._have?.has(r.hash);
+      const e = WDX?.byId.get(r.hash), picked = !!d.items?.[wdKey(who, r.hash, '')];
+      const state = `<p>${esc(has ? 'Already in the inventory.' : picked ? 'Picked: it is added when you save your edits.' : 'Not in the inventory yet.')}</p>`;
+      const btn = has ? '' : picked ? `<button type="button" class="btn small quiet" data-act="ic-unpick">${ic('restore')}<span>Undo</span></button>`
+        : r.route === 'weapons' || !IC_DIRECT.has(r.kind) || !e ? `<button type="button" class="btn small" data-act="ic-show">${ic('search')}<span>${esc(r.route === 'weapons' ? 'Show it in Weapons & gear' : 'Show it in its list')}</span></button>`
+        : `<button type="button" class="btn small primary" data-act="ic-add" ${r.proven || exp ? '' : 'disabled'}>${ic('plus')}<span>Add to the wardrobe</span></button>`;
+      act = state + (btn ? `<div class="row">${btn}</div>` : '') + (has ? '' : r.proven ? `<p class="note">${esc('Seen in a game-written save, so the Wardrobe adds it the way it adds any item.')}</p>` : exNote());
+    } else if (r.route === 'barber') {
+      const R = S.items[s.file]?.barber, cur = R?.characters?.find(x => x.key === who)?.current?.[r.barberKind];
+      const now = cur && cur.id === r.hash, picked = d.barber?.[who]?.[r.barberKind] === r.hash;
+      act = `<p>${esc(now ? 'Wearing it now.' : picked ? 'Picked in the Barber: it is written when you save your edits.' : 'Not wearing it now.')}</p>`
+        + (now ? '' : picked ? `<div class="row"><button type="button" class="btn small quiet" data-act="wd-sub" data-sub="barber">${ic('scissors')}<span>Open the Barber</span></button></div>`
+          : `<div class="row"><button type="button" class="btn small primary" data-act="ic-barber" ${exp ? '' : 'disabled'}>${ic('scissors')}<span>Pick it in the Barber</span></button></div>`)
+        + exNote(r.source === 'npc' ? IC_NEVER : 'The Barber isn’t tested on a PS5 yet. Keep a backup of your save.');
+    } else if (r.route === 'saved_outfit') {
+      const outs = r.outfits.filter(o => !o.story);
+      act = `<p>${esc('It isn’t a wardrobe item: it comes with the game’s own outfit below. Saved outfits adds that outfit the way the game writes it.')}</p>
+        <ul class="note">${outs.map(o => `<li data-no-i18n>${esc(o.name)}</li>`).join('')}</ul>
+        <div class="row"><button type="button" class="btn small primary" data-act="wd-sub" data-sub="outfits">${ic('hanger')}<span>Open Saved outfits</span></button></div>`;
+    } else if (r.route === 'outfit') {
+      act = `<p>${esc('It isn’t a wardrobe item. The Outfit editor can put it in an outfit: saving it needs “Allow pieces the game hasn’t given” under Advanced options.')}</p>
+        <div class="row"><button type="button" class="btn small" data-act="ic-editor">${ic('sliders')}<span>Try it on in the Outfit editor</span></button></div>`
+        + exNote() + (r.trunk ? `<p class="note">${esc(MASK_TIP)}</p>` : '');
+    } else {
+      act = `<p>${esc(r.why === 'hair_not_offered' ? 'This is one of the game’s hair kits, but no barber sells it and Save Garage doesn’t offer it yet, so it can’t be added.'
+        : 'The game has this item, but Save Garage doesn’t offer it, so it can’t be added.')}</p>${r.reason ? `<p class="note" data-no-i18n>${esc(r.reason)}</p>` : ''}`;
+    }
+    return `<div class="callout${r.route === 'none' ? ' danger' : ''}">${top}${act}${fur}${others}</div>`;
+  }
+  async function icLook(code) {
+    IC.code = code; IC.busy = true; IC.error = ''; wdRender(true);
+    try { IC.r = await api('/api/item-code?code=' + encodeURIComponent(code)); }
+    catch (e) { IC.r = null; IC.error = e.code || 'request_failed'; }
+    IC.busy = false; wdRender(true);
+    $('[data-ic-code]')?.focus({preventScroll: true});
+  }
+  async function onItemCode(a, b) {
+    const s = slotOf(S.slot); if (!s || !WDX) return;
+    const W = S.wd, who = W.who, r = IC.r;
+    if (a === 'ic-open') {                                     // the links to it from the other parts of Wardrobe and gear
+      W.sub = 'tools'; wdRender(true);
+      const inp = $('[data-ic-code]');
+      if (inp) { inp.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); inp.focus({preventScroll: true}); }
+      return;
+    }
+    if (a === 'ic-look') { const v = ($('[data-ic-code]')?.value || '').trim(); if (v && !IC.busy) await icLook(v.slice(0, 160)); return; }
+    if (a === 'ic-pick') { await icLook(b.dataset.code); return; }
+    if (!r?.known || (r.who.length && !r.who.includes(who))) return;
+    if (a === 'ic-add') {
+      const e = WDX.byId.get(r.hash);
+      if (!e || r.route !== 'wardrobe' || (!r.proven && !wdExp())) return;
+      wdSet(s.file, who, e, '', true); wdRender(true); toast(T('Picked: it is added when you save your edits.'), 'ok'); return;
+    }
+    if (a === 'ic-unpick') { const e = WDX.byId.get(r.hash); if (e) wdSet(s.file, who, e, '', false); wdRender(true); return; }
+    if (a === 'ic-show') {
+      if (r.route === 'weapons') { W.sub = 'weapons'; W.gearCat = r.kind === 'weapon' ? 'weapons' : 'gear'; }
+      else { W.sub = 'clothing'; W.cat = r.cat; }
+      W.q = r.hash; W.limit = WD_PAGE; W.partKind = ''; wdRender(true); $('[data-wd-q]')?.focus({preventScroll: true}); return;
+    }
+    if (a === 'ic-barber') {
+      if (!wdExp() || r.route !== 'barber' || !BB_KINDS[who]?.includes(r.barberKind)) return;
+      bbSetPick(s.file, who, r.barberKind, r.hash);
+      W.sub = 'barber'; W.bbSrc = 'all'; W.bbQ = ''; wdRender(true); $('#wd-tab-barber')?.focus({preventScroll: true});
+      toast(T('Picked in the Barber: it is written when you save your edits.'), 'ok'); return;
+    }
+    if (a === 'ic-editor') {
+      W3E.adv = true; W3E.code = '0x' + r.hash.toUpperCase(); W.sub = 'editor'; wdRender(true);
+      toast(T('Pick an outfit to change, then press Add under Advanced options, Add a piece by its code. The code is filled in.'), 'info');
+    }
+  }
+
   // ---- Equip item by hash (engine/equip.py, experimental): look a hash up for the character picked above (GET /api/equip),
   // see what equipping it would change, and stage the equip or unequip in d.equip[who]. Only the armour vest's slot is
   // verified against game-written saves; any other slot needs the box ticked (the engine refuses it otherwise)
@@ -7975,7 +8110,8 @@
     const err = mine?.error ? `<div class="callout danger">${esc(eqErr[mine.error] || 'Couldn’t look this up (' + mine.error + ').')}</div>` : '';
     return `<div class="section-head of-head"><h3>Equip item by hash</h3>${riskTag('experimental')}
         <p>Equips or unequips one wardrobe item for ${whoName(who)} by its hash, for items the in-game wardrobe doesn’t list (gloves, bags and so on). It writes the two marks the game writes for a worn garment, and only the armour vest’s are checked against game-written saves. In a PS5 test, Jason’s sports gloves 0xD63D6549 didn’t show when put on this way; they also hide any saved outfit that holds them, so they are refused. In another, Jason wore the Senator mask when the save loaded, but it was gone after the game saved and loaded again. Nothing is written until you save the changes.</p>
-        <p class="note">Masks and some face items come off when the game saves and loads again; add the outfit with the mask to a car trunk, or wear it from the wardrobe.</p></div>
+        <p class="note">Masks and some face items come off when the game saves and loads again; add the outfit with the mask to a car trunk, or wear it from the wardrobe.</p>
+        <p class="note">To add an item to the wardrobe by its code, use Add by item code above.</p></div>
       <form class="row" data-eq-form><label class="vh" for="eq-hash">Item hash</label>
         <input id="eq-hash" class="in" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="0xD63D6549" value="${esc(mine?.hash || '')}" data-eq-hash>
         <button class="btn small primary" type="submit" data-act="eq-look" ${EQ.busy ? 'disabled' : ''}>Look up</button></form>
@@ -9360,6 +9496,7 @@
         <ul class="of-slot-list" aria-label="${esc(T('Tryhard and modded'))}">${list.map(lk => mdRow(s, c, lk, room)).join('')}</ul></div>` : '')
       + (cos.length ? `<div class="of-story of-modded" id="of-costumes"><h4>Costume looks</h4>
         <p class="note">${esc(`Furry, mascot and animal costumes and a few uniforms for ${whoName(c.key)}. Most use pieces only other characters wear in the game: the look allows them for its outfit, and the game may drop them.`)}</p>
+        ${c.key === 'lucia' ? `<p class="note">${esc(NO_LUCIA_MASCOT)}</p>` : ''}
         <ul class="of-slot-list" aria-label="${esc(T('Costume looks'))}">${cos.map(lk => mdRow(s, c, lk, room)).join('')}</ul></div>` : '');
   }
   // Add these outfits (the character shown), Add all saved outfits (both characters) and Clear picks (the character shown).
@@ -18578,6 +18715,11 @@
         para('On the Completion tab, open Cheats and click Unlock all 62 cheats. Then save your edits and send the save back. The list there shows each cheat’s buttons, and an option lets you use them before the story ends.',
           'To use a cheat, press up on the D-pad to take out the phone, then hold L1 and R1 and press its buttons.',
           'Using a cheat in the game turns off trophies and saving for the rest of that session.')],
+      // 1.57.0 (Discord: "how do I add from hash code", "how do I enter the outfit ids"): Add by item code
+      ['item-code', 'How do I add an item by its code?',
+        para('Open Wardrobe and gear, then Tools & hair, and type the code under Add by item code. It takes a hash of 8 hexadecimal digits, with or without 0x, or the internal name another tool shows. Clothes, hair, guns, costume pieces and other characters’ pieces are all found.',
+          'It says what the item is, whose it is, whether the character has it and whether the game has ever written it, then adds it the way Save Garage adds that kind of item: to the wardrobe, in the Barber, with a game outfit under Saved outfits, or in the Outfit editor.',
+          'An item Save Garage has never seen the game write that way needs Experimental options: keep a backup of your save. A code Save Garage doesn’t know is never written.')],
       ['zero', 'A balance of 0 can’t be edited', para('The game doesn’t store an empty balance. Get a little money in the game, save, and download again.')],
       ['ammo', 'An ammo type isn’t listed', para('Only ammo a character is carrying is listed. Pick some up in the game, save, and download again.')],
       ['spend', 'Money I added can’t be spent, or the game nearly freezes when it pays',
@@ -18821,6 +18963,7 @@
     ['Barber', [W_EDIT, W_WD], 'barber hair hairstyle haircut colour color dye beard stubble goatee brows lashes wig tourist trap buzz cut mullet faux hawk', {tab: 'wardrobe', wd: 'barber'}],
     ['Story hairstyles', [W_EDIT, W_WD, 'Tools & hair'], 'hair hairstyle chapter 2 braid ponytail lucia', {tab: 'wardrobe', wd: 'tools', find: 'Story hairstyles'}],
     ['Fix Lucia’s look after a story hairstyle', [W_EDIT, W_WD, 'Tools & hair'], 'piercings look fix', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
+    ['Add by item code', [W_EDIT, W_WD, 'Tools & hair'], 'add item code hash id ids 0x internal name paste outfit ids npc hair lookup', {tab: 'wardrobe', wd: 'tools', find: 'Add by item code'}],
     ['Equip item by hash', [W_EDIT, W_WD, 'Tools & hair'], 'hash code equip 0x', {tab: 'wardrobe', wd: 'tools', find: 'Equip item by hash'}],
     ['Remove owned clothing', [W_EDIT, W_WD, 'Tools & hair'], 'remove clothes take off mission merch', {tab: 'wardrobe', wd: 'tools', find: 'Remove owned clothing'}],
     ['Why the salon may be stuck', [W_EDIT, W_WD, 'Tools & hair'], 'salon barber tattoo shop stuck make-up nails remove hair', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],
@@ -20207,7 +20350,7 @@
   // forms are handled by their buttons: none submits the page (the Content-Security-Policy allows no inline handler)
   document.addEventListener('submit', e => {
     const f = e.target;
-    if (!f.matches?.('[data-eq-form]')) return;
+    if (!f.matches?.('[data-eq-form], [data-ic-form]')) return;
     e.preventDefault();
   });
   document.addEventListener('click', e => {
@@ -20823,6 +20966,7 @@
     if (a.startsWith('rc-')) { onRemoveClothes(a, b); return; }
     if (a.startsWith('gg-')) { onGunGear(a, b); return; }
     if (a.startsWith('eq-')) { onEquip(a, b); return; }
+    if (a.startsWith('ic-')) { onItemCode(a, b); return; }   // Add by item code (1.57.0)
     if (a.startsWith('oe-')) { onOutfitEditor(a, b); return; }
     if (a.startsWith('osh-')) { onShare(a, b); return; }
     if (a.startsWith('vsh-')) { onVsh(a, b); return; }
@@ -20866,7 +21010,7 @@
       return;
     }
     if (a === 'bb-src' || a === 'bb-more') {     // the Barber: where the hairstyles come from, and the next page of them
-      if (a === 'bb-src') { S.wd.bbSrc = ['all', 'barber', 'story'].includes(b.dataset.src) ? b.dataset.src : 'all'; S.wd.bbLimit = BB_PAGE; }
+      if (a === 'bb-src') { S.wd.bbSrc = ['all', 'barber', 'story', 'npc'].includes(b.dataset.src) ? b.dataset.src : 'all'; S.wd.bbLimit = BB_PAGE; }
       else S.wd.bbLimit = (S.wd.bbLimit || BB_PAGE) + BB_PAGE;
       wdRender(true);
       $(a === 'bb-src' ? `[data-act="bb-src"][data-src="${CSS.escape(S.wd.bbSrc)}"]` : '[data-act="bb-more"]')?.focus({preventScroll: true});
@@ -21826,7 +21970,7 @@
 
   document.addEventListener('submit', e => {
     const f = e.target;
-    if (f.dataset.eqForm !== undefined) { e.preventDefault(); return; }   // the item-hash form: Enter does nothing (no inline handler: the page's CSP)
+    if (f.dataset.eqForm !== undefined || f.dataset.icForm !== undefined) { e.preventDefault(); return; }   // the item-hash and item-code forms: Enter clicks their button (no inline handler: the page's CSP)
     if (f.dataset.form !== 'ip') return;
     e.preventDefault();
     const host = $('#ip').value.trim();

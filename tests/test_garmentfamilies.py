@@ -87,7 +87,7 @@ class Table(unittest.TestCase):
 class DisplayOnly(unittest.TestCase):
     def test_only_the_catalogue_view_reads_it(self):
         for f in ENGINE.glob('*.py'):
-            if f.name in ('garmentfamilies.py', 'items.py'):
+            if f.name in ('garmentfamilies.py', 'items.py', 'itemcode.py'):   # itemcode: whose a code is, for the page (1.57.0)
                 continue
             with self.subTest(f.name):
                 self.assertNotIn('garmentfamilies', f.read_text('utf-8'))

@@ -2661,6 +2661,21 @@ saved outfit, even acknowledged; Jason's sports gloves `0xD63D6549` are one). In
 an unequip through `kept_elsewhere` only for the item that is itself worn there (its wardrobe row flagged worn, its kit not in the outfit), and
 then writes only that row's flag. An equip is refused with `kept_elsewhere` as before.
 
+## Add by item code
+
+`GET /api/item-code?code=<code>` (1.57.0, engine/itemcode.py) says what an item code is, without a save: the code is 8
+hexadecimal digits with or without `0x`, an internal name (hashed with joaat, lower case, such as
+`garment_costumeanimal_mr1_004_003_006`) or a model name Save Garage lists pieces under (such as
+`hairlob_fr1_040_straight_l09`). It returns `{input, hash, via: hash|name|model, internal, known, name, kind, cat, slot,
+slotName, who, route, proven, seen, tags, worn, outfits, trunk, why, reason, source, barberKind, noLucia, others}`.
+`route` is the existing way that adds it: `barber` (the Barber's `barber` edit), `wardrobe` or `weapons` (the `items`
+edit), `outfit` (the Outfit editor, with the outfit's `allowUnwritten`), `saved_outfit` (Saved outfits, the game outfits
+in `outfits`), or `none` with `why`: `unknown`, `not_offered` (with the item database's `reason`) or
+`hair_not_offered`. `proven` is true only for a way tested on a PS5 for that item (a catalogue item seen in a
+game-written save, or a game outfit). `seen` says whether the game has ever written it (`game`, `edited`, `itemdb`,
+`gamedata`, `barber`, `story`, `npc`, `outfit`, `never`). A code that is neither is refused with `400 bad_code`.
+Nothing is written; the page stages the change through the route's own edit and checks.
+
 ## Outfit editor (experimental)
 
 - `GET /api/outfit-editor?file=` returns `outfiteditor.read`: per character the outfit worn (with `wornElsewhere`, the wardrobe rows worn outside its kits, and `takeOff`, those Take off can clear), the 11 outfit slots, the labels it may use, the StateNames (`states`: hash and word, where known), `shown` (each garment's StateNames in the evidence), `owned` (the garments in the character's wardrobe, `null` when it can't be read), `wholeOutfits` (the garment lists of the game's own outfits: a piece the character can't own is written only inside its whole outfit, `unowned_garment` otherwise), `untested` (catalogue garments no state is known for, `unknown_state` whatever the page picks) and `modelStates` (the state of a never-worn colour, from its model's other colours) and `problem`/`problemDetail`.
