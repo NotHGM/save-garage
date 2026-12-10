@@ -586,10 +586,17 @@ export function create(ctx = {}) {
   }
   // a way of wearing picked that the 3D export has no model of (it has one per piece: the usual way)
   const shownUsual = (p, w) => HEX8.test(p.state || '') && p.state !== gameState(p.id, w) && !(item(p.id, w)?.m3d?.states || []).includes(p.state);
+  // a piece's name for its chip and the selected row: a piece nobody has named yet (not in the catalogue, the save or
+  // the game's lists) says so in words, with its code beside it
+  function nameHtml(id, w, cls, title = true) {
+    const n = nameOf(id, w);
+    if (n !== '0x' + id.toUpperCase()) return `<span class="${cls}" data-no-i18n${title ? ` title="${esc(n)}"` : ''}>${esc(n)}</span>`;
+    return `<span class="${cls}"><span>Unknown piece</span> <span class="wdx-chip-code" data-no-i18n>${esc(n)}</span></span>`;
+  }
   function chip(p, w, sel) {
     const d = detailOf(p.id, w), nm = esc(nameOf(p.id, w));
     return `<li class="wdx-chip wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}${p.hidden ? ' wdx-is-hidden' : ''}" data-wdx-piece="${p.id}">
-      <button type="button" class="wdx-chip-main" data-wdx-b="select" data-wdx-id="${p.id}" aria-pressed="${sel}">${pic(p.id, w)}<span class="wdx-chip-txt"><span class="wdx-chip-name" data-no-i18n title="${nm}">${nm}</span>${badge(d.s)}</span></button>
+      <button type="button" class="wdx-chip-main" data-wdx-b="select" data-wdx-id="${p.id}" aria-pressed="${sel}">${pic(p.id, w)}<span class="wdx-chip-txt">${nameHtml(p.id, w, 'wdx-chip-name')}${badge(d.s)}</span></button>
       ${seg(p, w)}${shownUsual(p, w) ? `<p class="wdx-chip-note" title="The 3D view shows the usual way of wearing it.">${ic('info')}<span>Usual way in 3D</span></p>` : ''}
       <div class="wdx-chip-acts">
         <button type="button" class="wdx-ib" data-wdx-b="hide" data-wdx-id="${p.id}" aria-pressed="${!!p.hidden}" title="Hide in the 3D view">${ic(p.hidden ? 'eyeoff' : 'eye')}<span class="vh">Hide in the 3D view</span></button>
@@ -666,7 +673,7 @@ export function create(ctx = {}) {
     if (!sel && !x.text && !x.fix && !x.three) return '';
     const it = item(id, w), cat = sel ? (ctx.exports?.data?.CATEGORIES || []).find(c => c[0] === it?.cat)?.[1] || '' : '', col = sel ? it?.colour?.name || '' : '';
     const meta = cat || col ? `<p class="wdx-prob-meta">${cat ? `<span>${esc(cat)}</span>` : ''}${col ? `<span data-no-i18n>${esc(col)}</span>` : ''}</p>` : '';
-    return `<li class="wdx-prob wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}"><p class="wdx-prob-h"><strong data-no-i18n>${esc(nameOf(id, w))}</strong> ${badge(d.s)}</p>${meta}
+    return `<li class="wdx-prob wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}"><p class="wdx-prob-h">${nameHtml(id, w, 'wdx-prob-n', false)} ${badge(d.s)}</p>${meta}
       ${x.text ? `<p class="wdx-prob-t">${x.text}</p>` : ''}${x.three ? `<p class="wdx-note">${x.three}</p>` : ''}${x.fix ? `<div class="wdx-prob-fix">${x.fix}</div>` : ''}</li>`;
   }
   // the three experimental switches, each with the pieces it lets through, shown when Experimental is on, one of them
