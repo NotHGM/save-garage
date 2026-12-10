@@ -8313,5 +8313,17 @@
 "A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "Ein Story-Spielstand von GTA VI ist eine Datei mit einem Namen wie SARC0001 oder memory.dat (entschlüsselt) oder sdimg_SAVEDATASARC0001 oder sdimg_sce_sdmemory (verschlüsselt).",
 "These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "Das sind verschlüsselte PS5-Spielstandabbilder (sdimg_…). Öffne sie unten mit „Einen verschlüsselten Spielstand öffnen“.",
 "Also new: the Anime Akane, the Akane with the anime wrap that is parked at a house in the Keys (game configuration {0}). A player found it in their own save and shared it as a car code.": "Ebenfalls neu: der Anime Akane, der Akane mit der Anime-Folierung, der bei einem Haus in den Keys parkt (Spielkonfiguration {0}). Ein Spieler hat ihn in seinem eigenen Spielstand gefunden und als Fahrzeugcode geteilt.",
-"Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.": "Aus dem Spielstand eines Spielers: Er hat dieses Auto als Code geteilt, und es stellte sich als eine der eigenen Versionen des Akane im Spiel heraus."
+"Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.": "Aus dem Spielstand eines Spielers: Er hat dieses Auto als Code geteilt, und es stellte sich als eine der eigenen Versionen des Akane im Spiel heraus.",
+"Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.": "Save Garage hat einen Ordner, den es gerade benutzt hat, auf diesem Computer nicht gefunden. Etwas hat ihn verschoben oder gelöscht, während Save Garage gearbeitet hat, oder sein Pfad ist für Windows zu lang. GarlicSaves und deine PS5 sind in Ordnung.",
+"A folder Save Garage uses wasn’t there": "Ein Ordner, den Save Garage benutzt, war nicht da",
+"Don’t move, rename or delete files in Save Garage’s data folder while it is working.": "Verschiebe, benenne oder lösche keine Dateien im Datenordner von Save Garage, während es arbeitet.",
+"If an antivirus or a cleanup tool removed files from it, allow Save Garage there.": "Wenn ein Virenschutz oder ein Aufräumprogramm Dateien daraus entfernt hat, erlaube Save Garage dort.",
+"Add Save Garage’s data folder as an exception in that program.": "Füge den Datenordner von Save Garage in diesem Programm als Ausnahme hinzu.",
+"The path of a file Save Garage was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.": "Der Pfad einer Datei, die Save Garage benutzt hat, ist für Windows zu lang. Windows hört bei {0} Zeichen auf, außer lange Pfade sind eingeschaltet.",
+"Choose a shorter data folder.": "Wähle einen kürzeren Datenordner.",
+"Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.": "Setze die Umgebungsvariable SAVEGARAGE_DATA auf einen kurzen Ordner, etwa C:\\SaveGarage, und starte Save Garage dann neu.",
+"Or turn on long paths in Windows.": "Oder schalte lange Pfade in Windows ein.",
+"Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Setze LongPathsEnabled in der Registrierung unter HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem auf {0} und starte den Computer dann neu.",
+"The folder that wasn’t there:": "Der Ordner, der nicht da war:",
+"Length of that path: {0} characters": "Länge dieses Pfads: {0} Zeichen"
 }

@@ -556,6 +556,9 @@
     // the data folder is full, or this computer didn't let Save Garage write in it (engine os_fail, need_room)
     disk_full: 'Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.',
     data_folder_denied: 'This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.',
+    // 1.57.0 (wilmer789.): a folder Save Garage was using wasn't there, or its path was too long for Windows (engine
+    // path_fail; FileNotFoundError "The system cannot find the path specified"). Never a GarlicSaves problem
+    data_path_missing: 'Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.',
     internal: 'Something went wrong. Open the details below.',
     busy: 'Another task is running. Wait for it to finish.',
     bad_request: 'That choice is no longer available. Start the download again.',
@@ -795,6 +798,12 @@
       steps: ['Allow Save Garage in your antivirus, or add its data folder as an exception.',
         ['If Controlled Folder Access is on, allow Save Garage there.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
         'Close any program or folder window that has Save Garage’s files open.', 'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
+    // 1.57.0: the folder that wasn't there is shown under Why (error.folder, scrubbed: <data> is the data folder); a path
+    // too long for Windows (error.long) gets PB_PATH_LONG's Why and steps instead (problemOf)
+    data_path_missing: {title: 'A folder Save Garage uses wasn’t there', why: null,
+      steps: ['Don’t move, rename or delete files in Save Garage’s data folder while it is working.',
+        ['If an antivirus or a cleanup tool removed files from it, allow Save Garage there.', 'Add Save Garage’s data folder as an exception in that program.'],
+        'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
     open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'Save Garage couldn’t open a window for it on this computer. Your saves are still there.',
       steps: ['Open Show details and copy the folder’s path.', 'Paste it into your file manager’s address bar.']},
     // encrypted PS5 saves
@@ -903,7 +912,12 @@
   // the data folder (state.dataFolder: sent to this computer only, as the downloads' folder is), for the disk_full and
   // data_folder_denied cards; set as each state arrives
   let pbDataFolder = null;
-  const DATA_CODES = ['disk_full', 'data_folder_denied'];
+  const DATA_CODES = ['disk_full', 'data_folder_denied', 'data_path_missing'];
+  // a path too long for Windows (data_path_missing with error.long): Windows takes 260 characters unless long paths are on
+  const PB_PATH_LONG = {why: 'The path of a file Save Garage was using is too long for Windows. Windows stops at 260 characters unless long paths are turned on.',
+    steps: [['Choose a shorter data folder.', 'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.'],
+      ['Or turn on long paths in Windows.', 'Set LongPathsEnabled to 1 in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.'],
+      'Try again.']};
   const pbSize = b => b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${Math.floor(b / 1048576)} MB`;
   // police spec with what it can't go with (gaPspecWith), in the problem card of a refused save
   // (save_police_spec_conflict): its detail is garage.py's
@@ -973,6 +987,12 @@
       p.folder = pbDataFolder || null;
       p.free = raw === 'disk_full' && Number.isFinite(e.free) && e.free >= 0 ? pbSize(e.free) : null;
     }
+    // the folder that wasn't there (scrubbed by the engine) and, for a path too long for Windows, how long it was
+    if (raw === 'data_path_missing') {
+      p.missing = typeof e.folder === 'string' && e.folder ? e.folder : null;
+      p.pathLength = Number.isFinite(e.length) && e.length > 0 ? e.length : null;
+      if (e.long) { p.why = PB_PATH_LONG.why; p.steps = [...PB_PATH_LONG.steps]; }
+    }
     if (p.fix?.here && !pbDataFolder) p.fix = null;
     // a zip (or folder) with no story save: how many files it has and their names (1.57.0, minijar)
     if (e.found && typeof e.found === 'object' && Number.isFinite(e.found.files)) p.found = e.found;
@@ -989,6 +1009,8 @@
   let pbSeq = 0;
   // the data folder's path (never translated) and the drive's free space, under Why, for disk_full and data_folder_denied
   const pbWhere = p => (p.folder ? `<p class="pb-where"><span>Save Garage’s data folder:</span> <code dir="ltr" data-no-i18n>${esc(p.folder)}</code></p>` : '')
+    + (p.missing ? `<p class="pb-where"><span>The folder that wasn’t there:</span> <code dir="ltr" data-no-i18n>${esc(p.missing)}</code></p>` : '')
+    + (p.pathLength ? `<p class="pb-where"><span>Length of that path: ${nf.format(p.pathLength)} characters</span></p>` : '')
     + (p.free ? `<p class="pb-where"><span>Free space on that drive: ${esc(p.free)}</span></p>` : '') + pbFound(p.found);
   // what a zip or folder with no story save holds, and what a story save is called (1.57.0: "no story save" alone left a
   // player guessing whether the zip was read at all)
@@ -3336,7 +3358,7 @@
   function decPanel(s) {
     if (s.decrypt === 'failed') {
       const e = s.decryptError || {code: 'internal'};
-      return problemCard({code: e.code, detail: e.detail || '', until: e.until}, {level: 2, ctx: {kind: 'download'},
+      return problemCard({...e, code: e.code, detail: e.detail || ''}, {level: 2, ctx: {kind: 'download'},
         fixHtml: `<button class="btn small primary" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button>`});
     }
     return loading('Decrypting this save…');

@@ -433,14 +433,22 @@ class RelayCrypto:
             conf.append('header = "X-SG-Name: %s"' % name)
         if account:
             conf.append('header = "X-SG-Account: %s"' % account)
+        # on Windows curl runs in the result's folder and gets both files from there (garlic.curl_file), so a folder name
+        # Windows' curl can't take never reaches it (1.57.0)
+        got, cwd = garlic.curl_file(dest)
+        sent = garlic.curl_file(src, cwd)[0] if cwd else str(src)
+        got = got if cwd else str(dest)
         cmd = [self.curl, '-q', '-sS'] + garlic.revoke_args(self.curl) + [
                '-m', str(self.TIMEOUT), '--connect-timeout', str(self.CONNECT_TIMEOUT),
-               '-X', 'POST', '--data-binary', '@' + str(src), '-D', '-', '-o', str(dest), '-w', r'\n%{http_code}',
+               '-X', 'POST', '--data-binary', '@' + sent, '-D', '-', '-o', got, '-w', r'\n%{http_code}',
                '-K', '-', self.url]
         try:
-            out, err, returncode = run_stoppable(cmd, ''.join(c + '\n' for c in conf).encode('ascii'), self.TIMEOUT + 15, stop)
+            out, err, returncode = run_stoppable(cmd, ''.join(c + '\n' for c in conf).encode('ascii'), self.TIMEOUT + 15, stop,
+                                                 cwd=cwd)
         except (subprocess.SubprocessError, OSError) as e:
             raise BackupNetworkError('network: backup service: ' + type(e).__name__) from None
+        if returncode in garlic.LOCAL_FILE_EXITS:   # the save or the result's file on this computer, not the service
+            raise garlic.LocalFileError(returncode, str(dest if returncode == 23 else src))
         if returncode != 0:
             raise BackupNetworkError('network: backup service: curl %d' % returncode)
         out, _, code = out.rpartition(b'\n')
@@ -474,13 +482,16 @@ def retry_after(value):
     return garlic.retry_after(value)
 
 
-def run_stoppable(cmd, stdin, timeout, stop=None):
+def run_stoppable(cmd, stdin, timeout, stop=None, cwd=None):
     """subprocess.run(cmd) with stdin, its output captured, ended at `timeout` seconds (subprocess.TimeoutExpired) or as
-    soon as stop is set (the process is killed, garlic.Cancelled). Returns (stdout, stderr, return code)."""
+    soon as stop is set (the process is killed, garlic.Cancelled). Returns (stdout, stderr, return code). cwd: the
+    folder it runs in, when given."""
+    where = {'cwd': cwd} if cwd else {}
     if stop is None:
-        r = subprocess.run(cmd, input=stdin, capture_output=True, timeout=timeout, creationflags=NOWIN)
+        r = subprocess.run(cmd, input=stdin, capture_output=True, timeout=timeout, creationflags=NOWIN, **where)
         return r.stdout, r.stderr, r.returncode
-    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NOWIN)
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NOWIN,
+                         **where)
     box = {}
 
     def talk():
