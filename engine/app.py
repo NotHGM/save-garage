@@ -858,6 +858,7 @@ def log(msg):
     with LOCK:
         JOB['log'].append({'t': round(time.time(), 1), 'm': scrub(msg)[:300]})
         del JOB['log'][:-200]
+        JOB['activeMono'] = time.monotonic()    # the stale-job check (reap_stale_job): the job last did something
 
 
 def key_line(msg):
@@ -1361,9 +1362,11 @@ def start_job(kind, fn):
             raise Fail('busy')
         JOB.update(id=JOB['id'] + 1, kind=kind, status='running', stage='starting', needPower=False, progress=None, error=None, hint=None, accounts=None,
                    wait=None, log=[], slotFile=None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
-                   started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None)
+                   started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None,
+                   ps5=None, activeMono=time.monotonic())
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
         CANCEL.clear()
+        job_id = JOB['id']
     LINE.warm()                                 # the Save Garage line's light, read now so no GarlicSaves job waits for it
     t0 = time.monotonic()
 
@@ -1380,6 +1383,9 @@ def start_job(kind, fn):
         return 'backup_clock', '%s; then %s' % (clock, code)
 
     def failed(code, detail, part=None, field=None, slot=None, info=None):
+        with LOCK:
+            if not mine():                      # ended already by the stale-job check: it said what happened
+                return
         code, detail = clock_first(code, detail)
         log('FAIL %s %s' % (code, detail))
         error = {'code': code, 'detail': scrub(detail)[:300]}
@@ -1394,14 +1400,21 @@ def start_job(kind, fn):
         if code in LIMIT_CODES and G.limited():  # when the rate limit ends (issue #49: GarlicSaves can ask for an hour)
             error['until'] = round(time.time() + G.limit_left())
         with LOCK:
-            JOB.update(status='error', error=error, needPower=False, accounts=None, wait=None)
+            if mine():
+                JOB.update(status='error', error=error, needPower=False, accounts=None, wait=None)
+
+    def mine():
+        """Under LOCK: whether JOB is still this job, running. Not once the stale-job check ended it (reap_stale_job),
+        nor when another job started after that: a worker that comes back late changes nothing then."""
+        return JOB['id'] == job_id and JOB['status'] == 'running'
 
     def internal(e):                            # an error with no code: its traceback, unless the clock explains it
         log_traceback(e)
         if garlic.clock_refused_since(t0) is not None:
             return failed('internal', repr(e))
         with LOCK:
-            JOB.update(status='error', error={'code': 'internal', 'detail': scrub(repr(e))[:300]}, needPower=False, accounts=None)
+            if mine():
+                JOB.update(status='error', error={'code': 'internal', 'detail': scrub(repr(e))[:300]}, needPower=False, accounts=None)
 
     def run():
         try:
@@ -1416,7 +1429,8 @@ def start_job(kind, fn):
                 _stage_ended(time.time())
             remember_stage_times()              # before the job reads as done, so the next one has them
             with LOCK:
-                JOB.update(status='done', needPower=False, accounts=None)
+                if mine():
+                    JOB.update(status='done', needPower=False, accounts=None)
         except Fail as e:
             failed(e.code, e.detail, e.part, e.field, e.slot, e.info)
         except garlic.NotSignedIn:              # a backstop: no job that needs the key starts without one, and Sign out waits
@@ -1444,10 +1458,48 @@ def start_job(kind, fn):
             else:
                 log_traceback(e)
                 failed(coded.code, coded.detail, info=coded.info)
+        except BaseException as e:              # noqa: B036 (1.57.0) a stopped thread still ends its job, never "running" for ever
+            failed('job_lost', 'the task stopped (%s)' % type(e).__name__)
         finally:
-            kill_proc()
-    threading.Thread(target=run, daemon=True).start()
-    return JOB['id']
+            with LOCK:
+                current = JOB['id'] == job_id
+            if current:                         # never the process of a job that started after this one was ended
+                kill_proc()
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    with LOCK:                                  # once it runs: a thread not started yet reads as gone
+        JOB_THREAD.update(t=worker, id=job_id)
+    return job_id
+
+
+# 1.57.0 (Discord, a Mac on 1.56.0: Send over IPv4 stayed greyed out after a send that stalled): a job that reads as
+# running while nothing runs it any more is ended, with what happened, so the page never waits on it for ever: its worker
+# thread is gone, or a send-back waiting for the PS5 (UPLOAD_WAITS) did nothing for well over UPLOAD_IDLE (the send-back
+# ends itself after UPLOAD_IDLE; this is for one whose worker got stuck). Checked on each state poll.
+JOB_THREAD = {'t': None, 'id': None}
+STALE_GRACE = 600
+
+
+def reap_stale_job(now=None):
+    """End a running job whose worker is gone or that has done nothing for far too long (see JOB_THREAD). Returns the
+    error code it was ended with, or None."""
+    now = time.monotonic() if now is None else now
+    with LOCK:
+        if JOB['status'] != 'running':
+            return None
+        t = JOB_THREAD['t'] if JOB_THREAD['id'] == JOB['id'] else None
+        quiet = now - (JOB.get('activeMono') or now)
+        if t is not None and not t.is_alive():
+            code, detail = 'job_lost', 'the task stopped without finishing (at %s)' % (JOB.get('stage') or 'its start')
+        elif JOB.get('kind') == 'upload' and JOB.get('stage') in UPLOAD_WAITS and quiet > UPLOAD_IDLE + STALE_GRACE:
+            code, detail = 'upload_no_ps5', idle_detail(int(quiet // 60), JOB.get('ps5'))
+        else:
+            return None
+        JOB['log'].append({'t': round(time.time(), 1), 'm': 'FAIL %s %s (ended by the stale-task check)' % (code, detail)})
+        JOB.update(status='error', error={'code': code, 'detail': detail[:300]}, needPower=False, accounts=None, wait=None)
+    CANCEL.set()                                # a worker still waiting somewhere stops at its next check
+    kill_proc()
+    return code
 
 
 def stage(s, **kw):
@@ -5275,6 +5327,8 @@ def transfer_path_note(line):
     low = line.lower()
     if low.startswith('[compat] the ps5 asked for the newer console info'):
         return 'The PS5 asked for the newer kind of answer: its data comes over IPv6.'
+    if low.startswith('[compat] ipv4 fallback'):
+        return 'The PS5 asked for the newer kind of answer and got the older one (the IPv4 fallback): its data comes over IPv4.'
     if low.startswith('[compat] ipv4 send-back'):
         return 'The PS5 asked for the newer kind of answer and got the older one (IPv4 send-back): its data comes over IPv4.'
     if low.startswith('[compat] legacy console info'):
@@ -5307,7 +5361,7 @@ def data_address_note(line):
     m = re.match(r"\[compat\] the data connection reached this pc's ([\w-]+) ipv6 address", low)
     if m:
         return 'The data connection reached this computer\'s %s IPv6 address.' % m[1]
-    if low.startswith('[compat] no data connection '):
+    if low.startswith('[compat] no data connection ') and 'after the ipv6 answer' not in low:     # the fallback's: said already
         return 'No data connection ' + line[len('[compat] no data connection '):].replace(' PC', ' computer') + '.'
     return None
 
@@ -5330,6 +5384,12 @@ UPLOAD_RECEIPT_WAIT = 120
 # files stream it allows for 14.40's slowest send-backs (#126: about 10 KB/s, a chunk line every 2 MiB).
 UPLOAD_STALL = 900
 UPLOAD_STALL_FILES = 1800
+# 1.57.0 (Discord, a Mac on 1.56.0: the send waited on with its switches greyed out): a send-back that has heard nothing
+# from the PS5 for this long while it waits for one (no control or data connection, nothing on either; its searches
+# don't count) ends with upload_no_ps5, so a forgotten or stuck send never keeps every other task waiting.
+UPLOAD_IDLE = 1200
+# the stages where only the PS5 moves a send-back on: Cancel is offered there, and the stale-job check watches them
+UPLOAD_WAITS = ('waiting_console', 'console_connected')
 # dt_source's lines for the data channel's 0x92 (Echo), which the PS5 on system software 14.40 asks for with 4,000,000
 # bytes and then sends nothing (issue #126): what was asked and how far it got go in the details as they are (sizes,
 # flags and timings only). Each record's own line ("echo record") stays out.
@@ -5362,6 +5422,64 @@ def receipts_short(files, total, missing):
         return '%d of %d files arrived; the PS5 didn\'t finish the transfer' % (files, total)
     more = ' and %d more' % (len(names) - 4) if len(names) > 4 else ''
     return '%d of %d files arrived; missing %s%s' % (files, total, ', '.join(names[:4]), more)
+
+
+def idle_detail(minutes, seen):
+    """upload_no_ps5's detail: how long nothing came from the PS5, and how far it had got (seen: None, 'search',
+    'control' or 'data')."""
+    got = {'search': 'the PS5 searched for Save Garage but never connected',
+           'control': 'the PS5 connected, but never opened the data connection',
+           'data': 'the PS5 opened the data connection, then stopped'}.get(seen, 'no PS5 connected')
+    return 'nothing from the PS5 for %d min; %s' % (minutes, got)
+
+
+def upload_fallback_event(line):
+    """dt_source's "[fallback] {...}" line (the automatic IPv4 fallback, 1.57.0): {'issue': 'ipv6_stall', 'advertised':
+    'link-local' | 'global', 'seconds': n, 'to': 'ipv4' | None}, or None for any other line."""
+    if not line.startswith('[fallback] '):
+        return None
+    try:
+        event = json.loads(line[len('[fallback] '):])
+    except ValueError:
+        return None
+    return event if isinstance(event, dict) and event.get('issue') == 'ipv6_stall' else None
+
+
+# The PS5s that send back over IPv4 (config.json "sendIpv4": {hostId: {"at": epoch seconds, "worked": bool}}): set when
+# the automatic IPv4 fallback was needed for that PS5, so its next send-back gives the IPv4 answer from the start.
+# "worked": a data connection came over IPv4 since. Send over IPv4 switched off on the Send back step forgets it, and so
+# does a send that gave the remembered IPv4 answer and got no data connection while it had never worked.
+def ipv4_remembered(c):
+    table = CFG.get('sendIpv4')
+    rec = table.get((c or {}).get('hostId') or '') if isinstance(table, dict) else None
+    return rec if isinstance(rec, dict) else None
+
+
+def remember_ipv4(c, worked=False):
+    host = (c or {}).get('hostId')
+    if not host:
+        return
+    with LOCK:
+        cur = dict(CFG.get('sendIpv4') or {}) if isinstance(CFG.get('sendIpv4'), dict) else {}
+        old = cur.get(host) if isinstance(cur.get(host), dict) else {}
+        cur[host] = {'at': old.get('at') or int(time.time()), 'worked': bool(worked or old.get('worked'))}
+    try:
+        save_config(sendIpv4=cur)
+    except Fail:
+        CFG['sendIpv4'] = cur                  # an unreadable config.json: remembered until Save Garage closes
+
+
+def forget_ipv4(c):
+    host = (c or {}).get('hostId')
+    if not host or ipv4_remembered(c) is None:
+        return False
+    with LOCK:
+        cur = {k: v for k, v in (CFG.get('sendIpv4') or {}).items() if k != host}
+    try:
+        save_config(sendIpv4=cur) if cur else save_config(remove=('sendIpv4',))
+    except Fail:
+        CFG['sendIpv4'] = cur
+    return True
 
 
 def stall_detail(minutes, files, total, echo_done, catalogue):
@@ -5534,9 +5652,18 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     registry = account_registry(sess, user['id'])
     if registry:                # a PS5 that takes only accounts from Japan asks for one of them (issue #43)
         env['DT_USER_REGISTRY'] = str(registry)
-    if ipv4:                    # IPv4 send-back (issue #48): every PS5 gets the answer 1.30.0 gave, the data comes over IPv4
-        env['DT_FORCE_LEGACY'] = '1'
+    # 1.57.0: a PS5 the automatic IPv4 fallback was needed for gets the IPv4 answer from the start (ipv4_remembered),
+    # unless the player asked for global IPv6 for this send
+    remembered = ipv4_remembered(c)
+    auto_ipv4 = bool(remembered) and not ipv4 and not global_ipv6
+    if auto_ipv4:
+        ipv4 = True
+        log('Sending over IPv4 for this PS5: an earlier send over IPv6 got no data connection from it, so Save Garage '
+            'remembers IPv4 for it. Turn off Send over IPv4 on the Send back step to try IPv6 again.')
+    elif ipv4:                  # IPv4 send-back (issue #48): every PS5 gets the answer 1.30.0 gave, the data comes over IPv4
         log('IPv4 send-back is on (Experimental): the PS5 gets the older kind of answer, with its data over IPv4.')
+    if ipv4:
+        env['DT_FORCE_LEGACY'] = '1'
     if global_ipv6:             # global IPv6 send-back (issue #56): advertise a global IPv6 data address, not link-local
         env['DT_ADVERTISE'] = 'global'
         log('Send over global IPv6 is on (Experimental): the PS5 is pointed at this computer’s global IPv6 address for the save data.')
@@ -5561,9 +5688,18 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     def stall_at():
         return None if progress_at is None else progress_at + (UPLOAD_STALL_FILES if streaming else UPLOAD_STALL)
 
+    # 1.57.0: when anything last came from the PS5 (UPLOAD_IDLE), and how far it got (idle_detail)
+    idle_at = time.monotonic()
+    seen = None
+
+    def idle_due():
+        return idle_at + UPLOAD_IDLE if progress_at is None and drain_until is None else None
+
     def deadline():
-        times = [t for t in (drain_until, stall_at()) if t is not None]
+        times = [t for t in (drain_until, stall_at(), idle_due()) if t is not None]
         return min(times) if times else None
+    fell_back = False               # the automatic IPv4 fallback switched this send to IPv4 (upload_fallback_event)
+    v4_answered = False             # the PS5 got an answer with the IPv4 data address
     waiting_for_data = False
     data_seen = False
     no_global_ipv6 = False          # ipv6detect: the PS5 wants IPv6 data and this PC has no global IPv6, only link-local
@@ -5576,6 +5712,16 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     transfer_logged = False
     for line in upload_lines(p.stdout, deadline):
         line = line.rstrip(); low = line.lower()
+        if line and not low.startswith('[ddp]'):     # its searches and the announcements don't count (UPLOAD_IDLE)
+            idle_at = time.monotonic()
+        if seen is None and SEARCH_LINE.match(low):
+            seen = 'search'
+        if '[tcp] connection from' in low and seen in (None, 'search'):
+            seen = 'control'
+        if '[data] connection from' in low:
+            seen = 'data'
+        with LOCK:
+            JOB['ps5'] = seen
         # anything the PS5 sends or asks for on the data connection is progress; its close isn't (after a close before
         # any file the watchdog stays off, below)
         if (low.startswith('[data] ') and not low.startswith(('[data] session ended', '[data] connection ended'))
@@ -5608,6 +5754,25 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             # doesn't support, so the PS5 closes on a new one: the note waits for that close, or goes with a file.
             unsupported = True
             log(line)
+        event = upload_fallback_event(line)
+        if event is not None:
+            secs, where = event.get('seconds') or 20, 'global' if event.get('advertised') == 'global' else 'link-local'
+            waiting_for_data = False            # the close that ends this try is the switch, not a PS5 giving up
+            if event.get('to') == 'ipv4':
+                fell_back = True
+                remember_ipv4(c)
+                log('No data connection came %d s after the PS5 was told to fetch the save over IPv6 (this computer\'s '
+                    '%s address). Save Garage ended that try and switched this send to IPv4, and remembers IPv4 for '
+                    'this PS5. If the PS5 shows an error, pick Save Garage on it again.' % (secs, where))
+                stage('waiting_console', hint={'code': 'ipv4_fallback', 'platform': sys.platform})
+            else:
+                log('No data connection came %d s after the PS5 was told to fetch the save over IPv6 (this computer\'s '
+                    '%s address), and the PS5 did not reach this computer over IPv4, so there is no IPv4 address to '
+                    'switch to.' % (secs, where))
+                stage('waiting_console', hint={'code': 'ipv6_data_unreached', 'platform': sys.platform})
+            continue
+        if low.startswith('[compat] console info advertises data address ipv4 '):
+            v4_answered = True
         hint = upload_network_hint(line)
         if hint:
             stage('waiting_console', hint=hint)
@@ -5653,6 +5818,10 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         elif '[data] connection from' in low:
             data_seen = True
             waiting_for_data, disconnects, no_global_ipv6 = False, 0, False
+            if (fell_back or auto_ipv4) and 'over IPv4' in connection_note(line):
+                remember_ipv4(c, worked=True)
+                if fell_back:
+                    log('The PS5 opened its data connection over IPv4 after the switch.')
             stage('console_connected', hint=None)
         elif waiting_for_data and not files and '[cmd] session ended: connection closed' in low:
             waiting_for_data = False
@@ -5747,6 +5916,19 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             log(line)
         if closed and finished and files == total:
             break
+    if auto_ipv4 and v4_answered and not data_seen and not (remembered or {}).get('worked') and not CANCEL.is_set():
+        # the remembered IPv4 answer never worked for this PS5, and didn't now: the next send tries IPv6 again
+        forget_ipv4(c)
+        log('The PS5 opened no data connection over IPv4 either, so Save Garage no longer remembers IPv4 for it. '
+            'The next send tries IPv6 again.')
+    if CANCEL.is_set() and files != total:
+        raise Fail('cancelled', 'send-back cancelled (%d of %d files)' % (files, total))
+    due = idle_due()
+    if due is not None and time.monotonic() >= due and files != total:
+        # 1.57.0: nothing from the PS5 for UPLOAD_IDLE while waiting for it: the send ends, so it can be started again
+        detail = idle_detail(UPLOAD_IDLE // 60, seen)
+        log('Stopped waiting: %s.' % detail)
+        raise Fail('upload_no_ps5', detail)
     if drain_until is None and stall_at() is not None and time.monotonic() >= stall_at() and files != total:
         # GitHub #189: the PS5 went quiet on the data connection and never asked for (the rest of) the save
         limit = UPLOAD_STALL_FILES if streaming else UPLOAD_STALL
@@ -5814,6 +5996,7 @@ def xbox_sync():
 
 
 def public_state(polling=False):
+    reap_stale_job()
     with LOCK:
         s = json.loads(json.dumps({k: v for k, v in STATE.items()}))
         for sl in s['slots']:
@@ -5840,6 +6023,8 @@ def public_state(polling=False):
         s['hasSession'] = bool(STATE['session'])
         if s['console']:
             s['console']['sameSubnet'] = same_subnet(s['console']['host'])
+            rec = ipv4_remembered(STATE['console'])     # 1.57.0: this PS5 sends back over IPv4 (the automatic fallback)
+            s['console']['sendIpv4'] = {'worked': bool(rec.get('worked'))} if rec else None
         s['job'] = json.loads(json.dumps(JOB)); s['job']['log'] = s['job']['log'][-40:]
         now = time.time()
         for c in (s['job'].get('crypto') or {}).values():      # seconds since the save job started, for the page
@@ -5853,7 +6038,7 @@ def public_state(polling=False):
         job.pop('timings', None)
         job['queue'] = job_queue(job)                           # GitHub #253: waiting in GarlicSaves' queue
         job['line'] = line_view(job)                            # the Save Garage line, while this job waits in it
-        job.pop('startedMono', None); job.pop('queueWait', None)
+        job.pop('startedMono', None); job.pop('queueWait', None); job.pop('activeMono', None)
         s['xboxCloud'] = xbox_cloud().public() if getattr(REQUEST, 'loopback', False) else {'supported': False}
         s['titles'] = GTA_TITLES
         s['rememberPairing'] = remember_pairing()
@@ -7753,6 +7938,15 @@ class H(BaseHTTPRequestHandler):
                 if slot_file is not None and not (isinstance(slot_file, str) and slot_by_file(slot_file)):
                     raise Fail('bad_slot')
                 return self._send(200, {'job': start_job('restore', lambda: job_restore(slot_file))})
+            if path == '/api/upload/ipv4':             # 1.57.0: {"on": false} forgets this PS5's remembered IPv4 send-back
+                on = body.get('on') if isinstance(body, dict) else None
+                if not isinstance(on, bool) or not STATE.get('console'):
+                    raise Fail('bad_request')
+                if on:
+                    remember_ipv4(STATE['console'])
+                else:
+                    forget_ipv4(STATE['console'])
+                return self._send(200, public_state())
             if path == '/api/upload':
                 to = body.get('to') if isinstance(body, dict) else None
                 if to is not None:              # another account on this PS5: the copy itself is the change

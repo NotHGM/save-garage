@@ -478,6 +478,9 @@
     upload_unconfirmed: 'Save Garage sent every file, but the PS5 didn’t confirm the end of the transfer. Load the save in GTA VI: if your edits are there, you’re done. If not, send it again. Your backup is safe.',
     // the stall watchdog (GitHub #189, 1.56.0): the PS5 went quiet after the catalogue or its speed check
     upload_stalled: 'The PS5 stopped asking for the save, so Save Garage stopped waiting. The PS5 didn’t take the save, and your edits are still on this computer.',
+    // 1.57.0: nothing from the PS5 for 20 minutes while the send waited for it, and a task whose worker stopped
+    upload_no_ps5: 'Nothing came from the PS5 for 20 minutes, so Save Garage stopped waiting. Your edits are still on this computer.',
+    job_lost: 'This task stopped without finishing, so Save Garage ended it. Nothing was lost. Try again.',
     // a file from this computer, or putting it into a save of a download (pull request #34)
     invalid_recovery_file: 'That file isn’t a decrypted GTA VI story save Save Garage can open. Choose memory.dat or a SARC file, such as SARC0001, of up to 32 MB.',
     incomplete_backup: 'The backup on this computer doesn’t match what was downloaded. Keep the saves on your PS5 and download them again.',
@@ -765,6 +768,12 @@
         ['Turn on Send over IPv4 and send again.', 'Some PS5s ask to get the save over IPv6, which some home networks block. The button below does both.'],
         ['If it stops again, try a phone hotspot.', 'Connect the PS5 and this computer to the same phone hotspot and send once. If it works there, the router is the cause.']],
       fix: {act: 'upload-ipv4', label: 'Send again over IPv4'}, help: ['send', 'nw']},
+    upload_no_ps5: {title: 'The PS5 didn’t connect', why: ERR.upload_no_ps5,
+      steps: [[PB_NETWORK, 'No VPN on this computer, and a cable helps.'],
+        ['Allow Save Garage through the firewall on this computer.', 'On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.'],
+        ['Turn on Send over IPv4 and send again.', 'Some PS5s ask to get the save over IPv6, which some home networks block. The button below does both.']],
+      fix: {act: 'upload-ipv4', label: 'Send again over IPv4'}, help: ['send', 'nw']},
+    job_lost: {tone: 'warn', title: 'The task stopped', why: ERR.job_lost, steps: ['Try again.'], fix: {retry: true}},
     nothing_to_upload: {tone: 'warn', title: 'Nothing to send yet', why: ERR.nothing_to_upload, steps: ['Make your edits on the Edit step.', 'Choose Save edits to this save.', 'Come back and send.'], fix: {go: {view: 'edit'}, label: 'Go to Edit'}},
     resign_failed: {title: 'Couldn’t get the save ready for the other account', why: 'GarlicSaves couldn’t sign the saves for the other account, so nothing was sent.', steps: ['Wait a minute.', 'Send again.'], fix: {retry: true}},
     cloud_not_fixable: {tone: 'warn', title: 'These saves changed since the check', why: ERR.cloud_not_fixable, steps: ['Check your saves again.'], fix: {act: 'cloud-check', label: 'Check my saves again'}},
@@ -20007,9 +20016,11 @@
         ${summary || allList ? `<div class="send-lists">${summary}${allList}</div>` : ''}
         <details class="other-save adv st3-fold" data-keep="sendCloudFirst" ${S.keep.sendCloudFirst ? 'open' : ''}><summary>${ic('chevron-down')}Back up the original to PS Plus first (optional)</summary>
           <div class="adv-body"><p class="note">The save on the PS5 is still the original now, and Save Garage keeps it on this computer too. Don’t rely on a cloud copy of the edited save for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did. Turn off auto-sync for GTA VI until you know the edited save works.</p></div></details>
-        ${advanced('sendAdvanced', S.ipv4 || S.globalIpv6 || S.overwrite, `
-        <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-ipv4-send aria-describedby="ipv4-help" ${S.ipv4 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over IPv4, the way older versions did</label> ${riskTag('experimental')}
-          <p class="help" id="ipv4-help">Try this if the PS5 shows a network error right after you pick Save Garage. Some PS5s ask to get the save over IPv6, which some home networks block.</p></div>
+        ${advanced('sendAdvanced', S.ipv4 || !!st.console?.sendIpv4 || S.globalIpv6 || S.overwrite, `
+        <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-ipv4-send aria-describedby="ipv4-help" ${S.ipv4 || st.console?.sendIpv4 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over IPv4, the way older versions did</label> ${riskTag('experimental')}
+          <p class="help" id="ipv4-help">Try this if the PS5 shows a network error right after you pick Save Garage. Some PS5s ask to get the save over IPv6, which some home networks block.</p>
+          ${st.console?.sendIpv4 ? '<p class="help">On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.</p>' : ''}
+          ${running() ? '<p class="help">To change this now, choose Cancel on the send first.</p>' : ''}</div>
         <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-global-ipv6 aria-describedby="global-ipv6-help" ${S.globalIpv6 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over your main IPv6 address</label> ${riskTag('experimental')}
           <p class="help" id="global-ipv6-help">For a PS5 Pro that never opens the save connection (it reaches the native transfer screen but the send-back stalls). It points the PS5 at this computer’s main IPv6 address instead of its link-local one. Save Garage already switches to this on its own if the first tries don’t connect; this just forces it from the start.</p></div>
         <div class="opt"><label class="toggle small exp-switch"><input type="checkbox" role="switch" data-overwrite-send aria-describedby="overwrite-help" ${S.overwrite ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> <span>Try replacing without deleting the save on the PS5</span></label> ${riskTag('experimental')}
@@ -20351,7 +20362,7 @@
   const GUIDE_ERR = {
     pair_failed: 'ce-112025', console_not_found: 'ce-112025', console_timeout: 'troubleshooting',
     ps5_auth_timeout: 'power', power_closed: 'power', power_timeout: 'power',
-    upload_failed: 'nw', upload_incomplete: 'nw', upload_stalled: 'nw', upload_unconfirmed: 'wont-load',
+    upload_failed: 'nw', upload_incomplete: 'nw', upload_stalled: 'nw', upload_unconfirmed: 'wont-load', upload_no_ps5: 'nw',
     decrypt_bad: 'garlicsaves', decrypt_failed: 'garlicsaves', decrypt_bad_backup: 'garlicsaves', resign_failed: 'garlicsaves',
     enc_decrypt_failed: 'garlicsaves', enc_cow_failed: 'garlicsaves', enc_cow_layout: 'garlicsaves',
     key_rate_limited: 'garlicsaves', garlic_rate_limited: 'garlicsaves', key_timeout: 'garlicsaves',
@@ -21188,8 +21199,17 @@
         <span class="path">It gives the PS5 the answer older versions gave, so the save comes over IPv4.</span>
         <span><button class="btn small" data-act="upload-ipv4">${ic('send')}Switch it on and send again</button></span></li>`;
   }
+  // 1.57.0: a Mac's firewall can let the PS5's first connection in and still be the reason no data connection comes
+  const MAC_FIREWALL = 'On a Mac, open System Settings, then Network, then Firewall, then Options, and allow incoming connections for Save Garage (for the browser version, for Python). Also allow Local Network for it in Privacy & Security.';
   function uploadNetworkHelp(hint) {
     const on = !!S.ipv4;
+    if (hint?.code === 'ipv4_fallback') {
+      // the automatic IPv4 fallback: no data connection came after the IPv6 answer, so the send switched to IPv4 itself
+      return `<div class="callout ipv6" role="status"><strong>The PS5 didn’t fetch the save over IPv6, so Save Garage switched to IPv4.</strong>
+        <div>The PS5 was told to fetch the save from this computer’s IPv6 address and didn’t connect within 20 seconds. Save Garage ended that try and now gives the PS5 its IPv4 address. It remembers this for this PS5.</div>
+        <div>If the PS5 shows an error, choose OK, then search again on the PS5 and select Save Garage. Keep this page open.</div>
+        <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
+    }
     if (hint?.code === 'ipv6_no_global') {
       // ipv6detect: the PS5 asked for its data over IPv6 and this computer has no global IPv6, only a link-local address
       // the PS5 is not reaching. Steer straight to IPv4 (the fix), with its switch first and prominent, before the ~30 s
@@ -21204,6 +21224,7 @@
       return `<div class="callout ipv6" role="status"><strong>The PS5 connected, but the IPv6 data connection has not reached TCP port 1005.</strong>
         <div>Use the same home network on both devices. Check for guest Wi-Fi or client isolation.</div>
         ${hint.platform === 'win32' ? '<div>On Windows, see app/docs/transfer-network.md for the private-network firewall repair.</div>' : ''}
+        ${hint.platform === 'darwin' ? `<div>${esc(MAC_FIREWALL)}</div>` : ''}
         <ol class="how">${ipv4Step(on)}</ol>
         <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
@@ -21217,6 +21238,26 @@
         <span class="path">${esc(steps)}</span></li>${ipv4Step(on)}</ol>
       <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
       <div class="row">${helpLink('send', 'ipv6', 'More help')}${guideLink('ipv6')}</div></div></div>`;
+  }
+
+  // 1.57.0 (GitHub #265: a Mac stuck at "Waiting for Data Transfer on the PS5"): after WAIT_HELP_AFTER seconds with no
+  // other help showing, what usually keeps the PS5 away, named by how far it got (state.job.ps5: null, 'search',
+  // 'control', 'data'), and Send over IPv4 one click away. The send ends by itself after 20 minutes with nothing from the PS5.
+  const WAIT_HELP_AFTER = 45;
+  function uploadWaitHelp(job) {
+    if (job.kind !== 'upload' || job.stage !== 'waiting_console' || job.hint || (job.stageElapsed ?? 0) < WAIT_HELP_AFTER) return '';
+    const lead = job.ps5 === 'search' ? 'The PS5 found Save Garage but hasn’t connected to it.'
+      : job.ps5 ? 'The PS5 connected, then stopped before the save.' : 'No PS5 has connected yet.';
+    const mac = IS_MAC ? `<li><strong>A firewall on this computer.</strong><span class="path">${esc(MAC_FIREWALL)}</span></li>`
+      : `<li><strong>A firewall on this computer.</strong><span class="path">Allow Save Garage through the firewall or antivirus on this computer for private networks.</span></li>`;
+    return `<div class="callout wait-help" role="status"><strong>${esc(lead)}</strong>
+      <div>The usual causes:</div>
+      <ol class="how"><li><strong>The PS5 isn’t on the same network as this computer.</strong><span class="path">${esc(PB_NETWORK)} No VPN on this computer.</span></li>
+        ${mac}
+        <li><strong>IPv6.</strong><span class="path">Some PS5s ask to get the save over IPv6, which some home networks block.</span></li>
+        ${ipv4Step(!!S.ipv4)}</ol>
+      <div>On the PS5: ${esc(PS5_TRANSFER)}. Pick Save Garage when it appears.</div>
+      <div class="row">${helpLink('send', 'nw', 'More help')}</div></div>`;
   }
 
   // the PS5 stopped before any file (job.hint): the PS5's "no data to transfer" (CE-120064-3), which a GTA VI save still
@@ -21315,10 +21356,11 @@
             ${job.kind === 'upload' && ['waiting_console', 'console_connected'].includes(job.stage) && !noFiles ? `<div class="callout"><strong>${NO_POWER}</strong>
               <div>${NO_POWER_WHY}</div><div class="row">${helpLink('send', 'no-power', 'More help')}</div></div>` : ''}
             ${uploadNetworkHelp(job.hint)}
+            ${uploadWaitHelp(job)}
             ${backupNote(job)}${workerNote(job)}
             ${job.kind === 'upload' && job.keyBusy && !noFiles ? `<div class="callout"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
               <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}
-            ${job.queue || ['waiting_receipts', 'waiting_console', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account', 'line_wait'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
+            ${job.queue || ['waiting_receipts', 'waiting_console', 'console_connected', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account', 'line_wait'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
             ${logBlock(job)}</div>`;
         } else if (job.status === 'error') {
           html = (kinds.includes('upload') ? sendFailedSafe(st, job) : '')
@@ -23273,7 +23315,11 @@
     }
     if (el.dataset && el.dataset.copyTo !== undefined) { S.copyTo[el.dataset.copyTo] = el.checked; if (el.checked) decryptSlot(el.dataset.copyTo); }
     if (el.hasAttribute('data-reuse-download')) S.reuse = el.checked;
-    if (el.hasAttribute('data-ipv4-send')) { S.ipv4 = el.checked; try { localStorage.setItem(IPV4_KEY, el.checked ? '1' : '0'); } catch {} }
+    if (el.hasAttribute('data-ipv4-send')) {
+      S.ipv4 = el.checked; try { localStorage.setItem(IPV4_KEY, el.checked ? '1' : '0'); } catch {}
+      // 1.57.0: off also forgets this PS5's IPv4 send-back that the automatic fallback remembered (state.console.sendIpv4)
+      if (!el.checked && S.state?.console?.sendIpv4) api('/api/upload/ipv4', {on: false}).then(st => { S.state = st; renderMain(); }).catch(() => {});
+    }
     if (el.hasAttribute('data-global-ipv6')) { S.globalIpv6 = el.checked; try { localStorage.setItem(GLOBAL_IPV6_KEY, el.checked ? '1' : '0'); } catch {} }
     if (el.hasAttribute('data-overwrite-send')) { S.overwrite = el.checked; S.mainKey = ''; renderMain(); $('[data-overwrite-send]')?.focus({preventScroll: true}); }   // the notice and step 1 say what it does
     if (el.checked && el.nextElementSibling?.classList.contains('track')) ignite(el.nextElementSibling);   // a switch lights up when turned on

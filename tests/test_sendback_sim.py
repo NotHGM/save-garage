@@ -92,5 +92,59 @@ class SendBack(unittest.TestCase):
             self.scenario('both_at_once')
 
 
+def ipv6_loopback():
+    import socket
+    try:
+        with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as s:
+            s.bind(('::1', 0))
+        return True
+    except OSError:
+        return False
+
+
+@unittest.skipUnless(ipv6_loopback(), 'needs an IPv6 loopback address')
+class SendBackNetwork(unittest.TestCase):
+    """1.57.0: sim.PS5_SCENARIOS, the real dt_source against a simulated PS5 over loopback: a PS5 that never opens the IPv6
+    data connection stalls without the automatic IPv4 fallback, and gets every file over IPv4 with it. The engine's side
+    of the same lines is in tests/test_sendback_v6stall_157.py."""
+    SCALE = 20
+
+    def scenario(self, name):
+        what, policy, env, want = sim.PS5_SCENARIOS[name]
+        r = sim.ps5_run(name, self.SCALE)
+        self.assertEqual(r['outcome'], want, '%s: %s' % (what, '\n'.join(r['lines'][-30:])))
+        return r
+
+    def test_ipv6_reached(self):
+        r = self.scenario('v6_ok')
+        self.assertEqual(r['data_targets'], ['IPv6', 'IPv6'])
+        self.assertEqual(r['files'], sorted(sim.PS5_FILES))
+        self.assertFalse([l for l in r['lines'] if l.startswith('[fallback]')])
+
+    def test_ipv6_stall_without_the_fallback(self):
+        # 1.56.0: the PS5 sits on the IPv6 answer until it gives up by itself, and nothing arrives
+        r = self.scenario('v6_stall')
+        self.assertEqual(r['answers'], [('extended', '::1')])
+        self.assertEqual((r['data_targets'], r['files'], r['closed_by_save_garage']), ([], [], 0))
+
+    def test_ipv6_stall_falls_back_to_ipv4(self):
+        r = self.scenario('v6_stall_fallback')
+        self.assertEqual(r['answers'], [('extended', '::1'), ('legacy', '127.0.0.1'), ('legacy', '127.0.0.1')])
+        self.assertEqual(r['data_targets'], ['IPv4', 'IPv4'])
+        self.assertEqual(r['closed_by_save_garage'], 1)
+        self.assertEqual(r['files'], sorted(sim.PS5_FILES))
+        self.assertLess(r['seconds'], 120)          # the fallback's 20 s, the power waits, two data sessions
+
+    def test_ipv6_stall_without_an_ipv4_path(self):
+        r = self.scenario('v6_stall_no_ipv4')
+        self.assertEqual((r['data_targets'], r['closed_by_save_garage']), ([], 0))
+        self.assertEqual(len([l for l in r['lines'] if l.startswith('[fallback] ') and '"to": null' in l]), 1)
+
+    def test_remembered_ipv4(self):
+        r = self.scenario('v4_remembered')
+        self.assertEqual([kind for kind, _ in r['answers']], ['legacy', 'legacy'])
+        self.assertEqual(r['data_targets'], ['IPv4', 'IPv4'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -47,6 +47,7 @@ def reset_state():
     dt_source.POWER_REQUESTS.clear()
     dt_source.DATA_SEEN.clear()
     dt_source.DATA_REACHED.update(ipv6=None, answered=None, connections=0)
+    dt_source.V4_FALLBACK.update(on=False, since=None, address=None)
     dt_source.DATA_REACHED.pop('listener', None)
 
 

@@ -356,6 +356,7 @@ class IPv4SendBackTests(unittest.TestCase):
         dt_source.POWER_REQUESTS.clear()
         dt_source.DATA_SEEN.clear()
         dt_source.DATA_REACHED.update(ipv6=None, answered=None, connections=0)
+        dt_source.V4_FALLBACK.update(on=False, since=None, address=None)
 
     @staticmethod
     def power_request(extended=True):
@@ -469,6 +470,7 @@ class ShouldAdvertiseGlobalTests(unittest.TestCase):
         dt_source.POWER_REQUESTS.clear()
         dt_source.DATA_SEEN.clear()
         dt_source.DATA_REACHED.update(ipv6=None, answered=None, connections=0)
+        dt_source.V4_FALLBACK.update(on=False, since=None, address=None)
         for k in ('DT_ADVERTISE', 'DT_NO_AUTO_GLOBAL'):
             os.environ.pop(k, None)
 
