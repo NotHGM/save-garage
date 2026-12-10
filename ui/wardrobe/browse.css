@@ -63,14 +63,15 @@
 .wdx .wdx-br-subs .wdx-br-chip.wdx-is-on .wdx-br-n { color: var(--sg-text-2); }
 
 /* tools: filters, count, sort, grid or list */
-.wdx .wdx-br-tools { display: flex; align-items: center; gap: .5rem; min-inline-size: 0; }
+/* the tools wrap (longer words in other languages never push the panel wider); the count has a line of its own */
+.wdx .wdx-br-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-inline-size: 0; }
 .wdx .wdx-br-fbtn.wdx-is-active:not([aria-expanded="true"]) { border-color: var(--sg-accent-solid); color: var(--sg-text-1); }
 .wdx .wdx-br-fbtn[aria-expanded="true"] { background: var(--sg-surface-3); color: var(--sg-text-1); border-color: var(--sg-line-control); }
 .wdx .wdx-br-fbtn .wdx-br-n:not(:empty) {
   display: inline-grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; padding-inline: .25rem; box-sizing: border-box;
   border-radius: var(--sg-radius-pill); background: var(--sg-accent-solid); color: var(--sg-text-on-accent);
 }
-.wdx .wdx-br-count { flex: 1; min-inline-size: 0; margin: 0; color: var(--sg-text-3); font-size: var(--sg-text-label); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wdx .wdx-br-count { order: 5; flex: 1 1 100%; min-inline-size: 0; margin: 0; color: var(--sg-text-3); font-size: var(--sg-text-label); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wdx .wdx-br-sort { position: relative; display: inline-flex; align-items: center; }
 .wdx .wdx-br-sort select {
   appearance: none; min-block-size: var(--sg-control-h-sm); padding-block: 0; padding-inline: .75rem 1.9rem;
@@ -276,10 +277,6 @@
   /* under the sticky stage (about 55% of the height): the panel fills what is left; lane H's bottom sheet sizes it later */
   .wdx .wdx-br { block-size: max(22rem, calc(100vh - 55vh - 1rem)); block-size: max(22rem, calc(100dvh - 55vh - 1rem)); padding: var(--sg-space-2); }
   .wdx .wdx-br-head { gap: .4rem; }
-}
-@media (max-width: 480px) {
-  .wdx .wdx-br-tools { flex-wrap: wrap; }
-  .wdx .wdx-br-count { order: 5; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wdx .wdx-br *, .wdx .wdx-br *::before, .wdx .wdx-br *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
