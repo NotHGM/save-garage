@@ -352,7 +352,7 @@ class ThePage(unittest.TestCase):
         self.assertIn("m3dGuard('wardrobe')", APP)
         self.assertIn("host.addEventListener('sg-3d-lost', e => w3dLost(", APP)
         self.assertIn("m.setGuard?.(m3dGuard)", APP)
-        self.assertEqual(APP.count('${m3dQualitySel('), 9)           # Mod shop, Police, two Wardrobe views, View in 3D, Help, Merge Cars, Car Editor Studio, Weapon parts' gun
+        self.assertEqual(APP.count('${m3dQualitySel('), 8)           # Police, two Wardrobe views, View in 3D, Help, Merge Cars, Car Editor Studio (the Mod shop's since 1.57.0), Weapon parts' gun
         self.assertIn("['3d-quality', 'The 3D view is slow, or the page reloads when a 3D view opens'", APP)
         js = (UI / 'viewer3d.js').read_text('utf-8')
         self.assertIn("addEventListener('webglcontextlost', this.onLost)", js)

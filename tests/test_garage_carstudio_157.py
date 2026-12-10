@@ -36,6 +36,14 @@ const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b));
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
 const PM_BADGE = '<span class="pm-badge">My Mods</span>';
+// 1.57.0 (studiomerge): the Mod shop's parts the studio shows now (the page's own, stubbed here)
+const ga3Problem = (w, f = '', act = '') => `<div class="ga3-problem"><p>${w}</p>${f ? `<p>How to fix it: ${f}</p>` : ''}${act}</div>`, sign = k => `<svg data-sign="${k}"></svg>`;
+const geForceCtl = (file, c, live) => c.kind === 'car' ? `<section class="ge-force"><input type="checkbox" data-act="ge-force"${live ? '' : ' disabled'}></section>` : '';
+const gpSirenOpts = () => '', m3dWhyNote = () => '', gaSirenCtl = () => '<div class="siren"></div>';
+const GE_EXP = 'Writing mods and liveries into a save is experimental and not tested on a PS5 yet. Keep a backup of the save.';
+const GE_WHEEL_TYPES = [['street', 'Street'], ['race', 'Race']];
+const gePsSection = (s, c) => `<section class="ge-sec ge-ps"><h4>Parts from other cars</h4>${c.kind === 'car' ? '<button type="button" class="btn small" data-act="ge-ps-open">Show parts from other cars</button>' : ''}</section>`;
+const gaPlatePic = p => p, GA_PLATE_WHY = {layout: 'Read only.'}, gaNoPlate = () => 'No plate.', GA_NO_PLATE_HELP = {}, gaNoPlateKind = () => '';
 const document = {addEventListener() {}, body: {classList: {remove() {}, toggle() {}}}};
 const $ = () => null;
 const main = {querySelector: () => null};
@@ -89,9 +97,10 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   assert.equal(stSlotGroup(SLOTS[2]), 'livery'); assert.equal(stCatOf('livery'), 'paint');
   assert.equal(stSlotGroup(SLOTS[3]), 'interior'); assert.equal(stCatOf('interior'), 'interior');
   assert.equal(stSlotGroup(SLOTS[4]), 'perf'); assert.equal(stCatOf('perf'), 'more');
-  // the way in: from the Mod shop, onto Merge Cars' tab (its looks draw in 3D), keeping where it came from
+  // the way in: onto Merge Cars' tab (its looks draw in 3D). 1.57.0 (studiomerge): the Mod shop ('studio') is the studio
+  // now, so a way in from it goes back to Your garages
   stAct({dataset: {act: 'st-enter'}});
-  assert.equal(ST.on, true); assert.equal(ST.from, 'studio'); assert.equal(S.ga.sub, 'merge'); assert.equal(S.ga.ge.want, true);
+  assert.equal(ST.on, true); assert.equal(ST.from, 'mine'); assert.equal(S.ga.sub, 'merge'); assert.equal(S.ga.ge.want, true);
   // Body: the bumper row, its value the save's own part; Experimental off: its list is disabled and says how to unlock
   ST.cat = 'body';
   let h = stEditor(s, {});
@@ -149,9 +158,12 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   assert.match(h, /Try it on/);
   ST.slot = 'bumper_f'; h = stEditor(s, {});
   assert.doesNotMatch(h, /data-p="0000000b" disabled/);     // a car only tried on is never written, its list is live
-  // the way out goes back to the tab it came from, or to Merge Cars' Workbench
+  // the way out goes back to the tab it came from, or to Merge Cars' Workbench, or the Trunks tab
   stAct({dataset: {act: 'st-exit'}});
-  assert.equal(ST.on, false); assert.equal(S.ga.sub, 'studio');
+  assert.equal(ST.on, false); assert.equal(S.ga.sub, 'mine');
+  S.ga.sub = 'trunks'; stAct({dataset: {act: 'st-enter'}}); assert.equal(ST.from, 'trunks');
+  stAct({dataset: {act: 'st-exit'}}); assert.equal(S.ga.sub, 'trunks');
+  S.ga.sub = 'mine'; stAct({dataset: {act: 'st-enter'}}); stAct({dataset: {act: 'st-exit', to: 'trunks'}}); assert.equal(S.ga.sub, 'trunks');
   S.ga.sub = 'merge'; stAct({dataset: {act: 'st-enter'}}); assert.equal(ST.from, 'merge');
   stAct({dataset: {act: 'st-exit', to: 'merge'}}); assert.equal(S.ga.sub, 'merge'); assert.equal(MMT.tab, 'donor');
   console.log('ok');

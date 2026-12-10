@@ -44,6 +44,14 @@ const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b));
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
 const PM_BADGE = '<span class="pm-badge">My Mods</span>';
+// 1.57.0 (studiomerge): the Mod shop's parts the studio shows now (the page's own, stubbed here)
+const ga3Problem = (w, f = '', act = '') => `<div class="ga3-problem"><p>${w}</p>${f ? `<p>How to fix it: ${f}</p>` : ''}${act}</div>`, sign = k => `<svg data-sign="${k}"></svg>`;
+const geForceCtl = (file, c, live) => c.kind === 'car' ? `<section class="ge-force"><input type="checkbox" data-act="ge-force"${live ? '' : ' disabled'}></section>` : '';
+const gpSirenOpts = () => '', m3dWhyNote = () => '', gaSirenCtl = () => '<div class="siren"></div>';
+const GE_EXP = 'Writing mods and liveries into a save is experimental and not tested on a PS5 yet. Keep a backup of the save.';
+const GE_WHEEL_TYPES = [['street', 'Street'], ['race', 'Race']];
+const gePsSection = (s, c) => `<section class="ge-sec ge-ps"><h4>Parts from other cars</h4>${c.kind === 'car' ? '<button type="button" class="btn small" data-act="ge-ps-open">Show parts from other cars</button>' : ''}</section>`;
+const gaPlatePic = p => p, GA_PLATE_WHY = {layout: 'Read only.'}, gaNoPlate = () => 'No plate.', GA_NO_PLATE_HELP = {}, gaNoPlateKind = () => '';
 const document = {addEventListener() {}, body: {classList: {remove() {}, toggle() {}}}};
 const $ = () => null;
 const INPUTS = {name: '', code: ''};

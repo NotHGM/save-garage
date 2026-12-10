@@ -8384,5 +8384,12 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "맞는 계정이라면 Xbox가 온라인인 상태에서 GTA VI를 실행해 한 번 저장하고, 홈으로 가서 1분 기다린 다음, Xbox 계정 확인을 다시 누르세요.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "이 계정의 Xbox 게임 기록에서 GTA VI를 찾지 못했어요. Xbox 개인 정보 설정에서 게임 기록이나 도전 과제를 숨겨 두었다면 그곳에 보이지 않아요. 이 계정 사용을 누르면 Save Garage가 그래도 클라우드에서 GTA VI 세이브를 찾아봐요.",
 "Tomás Pendant": "토마스 펜던트",
-"Tomás necklace": "토마스 목걸이"
+"Tomás necklace": "토마스 목걸이",
+"Opens the Trunks tab": "트렁크 탭을 엽니다",
+"Turn on Experimental here to change this car’s own parts too. You can try them on in 3D without it.": "이 차 자체 부품도 변경하려면 여기서 실험적을 켜세요. 켜지 않아도 3D로 시험해 볼 수 있습니다.",
+"Your cars in 3D, with every part, livery, plate, wheel and finish the game has for them, and parts from other cars. Parts and liveries are written into the car when you save; paint and tint are shown only.": "내 차량을 3D로. 게임이 그 차량에 갖춘 모든 부품, 리버리, 번호판, 휠, 마감과 다른 차의 부품이 있습니다. 부품과 리버리는 저장할 때 차량에 기록되고, 도색과 틴트는 표시만 됩니다.",
+"Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.": "GTA VI의 어떤 차량 부품이든 내 차에 달고 먼저 3D로 확인하세요. 차 자체 부품, 번호판, 아무 부품이나 강제 적용은 Car Editor Studio에 있습니다.",
+"Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.": "이 차 바꾸기를 선택해 주차된 차의 번호판을 바꾸거나 터보, 변속기, 니트로를 추가하세요. PS5에서 테스트되었습니다. 번호판은 주 문장 양쪽에 각각 최대 3개의 글자나 숫자를 넣을 수 있습니다. 새 차체 부품과 리버리는 Car Editor Studio에 있습니다.",
+"Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.": "PS5에서 확인됨. 엔진 단계, 다른 변속기 레벨, KERS와 외형 부품은 Car Editor Studio에 있습니다: 실험적, PS5에서 테스트 안 됨.",
+"Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.": "터보, 변속기, 니트로는 내 차고에서 주차된 차에 추가할 수 있으며 PS5에서 테스트되었습니다. Car Editor Studio에서는 주차된 차와 여기서 추가하는 차에 엔진 단계, 변속기 레벨, 부스트도 달 수 있습니다: 실험적, PS5에서 테스트 안 됨."
 }
