@@ -21,6 +21,7 @@ import synth
 import checklist
 import featurelib as fl
 import gangs as G
+import collectibles2 as K
 import hideoutwatches as HW
 
 ST = 'story000'
@@ -35,6 +36,7 @@ CLEARED = 'compoundkoltworkvangarage'       # cleared by the game
 STILT = 'compoundkingfishersstilthouse'     # not one of the 39: refused
 OTHER = 0x13572468                          # an unrelated Discovery entry
 TRAP = 'compoundpttyhouselockup'           # 1.55.0 (#116, 7 Dec 2026): robbed, recovering, only its watch left
+PALMER = 'compoundlapolillanegrafishwarehouse'  # 1.57.0 (gangs.py PALMER): its Crowex watch left, maybe its safe too
 SAFE, CROWEX, BG, BG_TRAP = 0x3825210a, 0xb0f0574a, 0x415c4713, 0xee789964
 
 
@@ -42,7 +44,7 @@ def o(n):
     return G._owner(n)
 
 
-def build(watch_owned=True, watson=False, trap=None, extra_rows=(), extra_sections=()):
+def build(watch_owned=True, watson=False, trap=None, extra_rows=(), extra_sections=(), palmer=None):
     """trap: None, or Southside Trap House as lulu1125088's 7 Dec 2026 save holds it (#116): robbed once, its one item
     (a Blanc & Giroux watch) not taken, the record's hit bit dropped while it recovers ({'recovery': False} leaves
     RecoveryTimestamp out, 'status' overrides 0x23e)."""
@@ -57,6 +59,9 @@ def build(watch_owned=True, watson=False, trap=None, extra_rows=(), extra_sectio
     if trap is not None:
         st[o(TRAP)] = (1, 0, 1, 0)
         slots[o(TRAP)] = [(G.SLOTS[1], BG_TRAP, False)]
+    if palmer is not None:                      # palmer: {'safe': taken or not}; as the game-written saves hold it
+        st[o(PALMER)] = (1, 0, 0, 1 + palmer['safe'])
+        slots[o(PALMER)] = [(G.SLOTS[0], SAFE, palmer['safe']), (G.SLOTS[1], 0x0368ccbe, False), (G.SLOTS[3], 0x15c91700, True)]
     rows, sums = [], {}
     for name, gang, *_ in G.LOCATIONS:
         h = o(name)
@@ -98,11 +103,12 @@ def build(watch_owned=True, watson=False, trap=None, extra_rows=(), extra_sectio
                      + ([dict(rec(TRAP, trap.get('status', 0x23e), [(0, False)]), **{
                          fl.key('EngagedTimestamp'): 1574789982, fl.key('AttackedTimestamp'): 1574791302,
                          G.K_ROBBED: 1574791303, fl.key('CooldownTimestamp'): 0, fl.key('RestockTimestamp'): 1574964103,
-                         **({G.K_RECOVERY: 1574964103} if trap.get('recovery', True) else {})})] if trap is not None else []),
+                         **({G.K_RECOVERY: 1574964103} if trap.get('recovery', True) else {})})] if trap is not None else [])
+                     + ([rec(PALMER, 0x3e, [(1, True), (int(palmer['safe']), palmer['safe']), (0, False)])] if palmer is not None else []),
            G.K_GANGS: [{G.K_ID: q, G.K_KNOWN: True} for _, q, _, _ in G.GANGS]}
     fs = [(o(FOUND), 0x700), (o(UNTIPPED), 0x200), (o(TIPPED), 0x100), (o(LOOT), 0x300), (o(WATCH), 0x300),
           (o(CLEARED), 0x380), (o(STILT), 0x300), (OTHER, 0xc0)] + ([(o(WATSON), 0x300)] if watson else []) \
-        + ([(o(TRAP), 0x300)] if trap is not None else [])
+        + ([(o(TRAP), 0x300)] if trap is not None else []) + ([(o(PALMER), 0x300)] if palmer is not None else [])
     dis = {G.K_DISCOVERED: [], G.K_CATS: [], G.K_FLAGSTATE: [{G.K_NAME: {'$data': '0x%08x' % h}, G.K_STATEFLAGS: f} for h, f in fs]}
     b = synth.container([(fl.STATS, synth.stats_section(rows)), (G.SEC_ENTERPRISES, synth.code_section(G.SEC_ENTERPRISES, ent)),
                          (G.SEC_DISCOVERY, synth.code_section(G.SEC_DISCOVERY, dis)), (0x3000010d, synth.empty_challenges())]
@@ -270,13 +276,13 @@ class TrapHouse116(unittest.TestCase):
         b, _ = build(trap={})
         with mock.patch.object(HW, '_owned', return_value=self.NONE):
             self.assertEqual(loc(G.read(b), TRAP)['clearWhy'], 'items_left')        # no key marked: pick it up
-            with mock.patch.object(G, '_watch_keys_found', return_value={TRAP}):
+            with mock.patch.object(G, '_watch_keys', return_value={TRAP: True}):
                 x = loc(G.read(b), TRAP)
                 self.assertEqual((x['clearWhy'], x['watch116Basis']), (None, 'key'))
                 out, log = G.apply(b, {'clear_found': [fl.hexid(o(TRAP))], 'experimental': True})
                 self.check_cleared(b, out, log)
         with mock.patch.object(HW, '_owned', side_effect=KeyError('no inventory')), \
-                mock.patch.object(G, '_watch_keys_found', return_value={TRAP}):
+                mock.patch.object(G, '_watch_keys', return_value={TRAP: True}):
             self.assertEqual(loc(G.read(b), TRAP)['watch116Basis'], 'key')        # the wardrobe unreadable: the key alone
 
     def test_the_key_read_and_a_save_edit_with_the_key_repair(self):
@@ -322,7 +328,7 @@ class RealSaves(unittest.TestCase):
                 r0 = G.read(b)
                 out, log = G.apply(b, EXP)
                 r1 = G.read(out)
-                n = len(r0['clearFound']['offered'])
+                n = sum(1 for x in r0['locations'] if x['canClear'] and x.get('watch116Basis') != 'give')   # PALMER: picked alone
                 self.assertEqual(sum(1 for x in log if x['what'] == 'gang_clear'), n)
                 self.assertEqual(sum(1 for x in r1['locations'] if x['counted'] and x['cleared']),
                                  sum(1 for x in r0['locations'] if x['counted'] and x['cleared']) + n)
@@ -331,7 +337,9 @@ class RealSaves(unittest.TestCase):
                 self.assertEqual(G.apply(out, EXP), (out, []))
                 s0, s1 = fl.Save(b), fl.Save(out)
                 changed = {e[0] for e, x, y in zip(s0.ents, s0.secs, s1.secs) if x != y}
-                self.assertLessEqual(changed, {G.SEC_ENTERPRISES, G.SEC_DISCOVERY, fl.STATS})
+                # gangs.py PALMER: a hideout whose watch the clear takes also gets its collectible key marked
+                keyed = any(x.get('watchKeyMarked') for x in log)
+                self.assertLessEqual(changed, {G.SEC_ENTERPRISES, G.SEC_DISCOVERY, fl.STATS} | ({K.SEC} if keyed else set()))
 
     def test_issue_116_save(self):
         b = pathlib.Path(SAVES[-1]).read_bytes()
