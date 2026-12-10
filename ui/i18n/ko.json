@@ -8147,5 +8147,16 @@
 "Three-quarter": "4분의 3 각도",
 "High detail: {0} of {1} pieces loaded": "고화질: {1}개 중 {0}개 불러옴",
 "3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D 보기. 드래그하거나 화살표 키로 돌리고, 더하기와 빼기로 확대와 축소, 1~7로 카메라 프리셋, R로 초기화해요.",
-"The 3D view ran out of memory, so it’s on Simple quality now.": "3D 보기의 메모리가 부족해서 품질을 단순으로 바꿨어요."
+"The 3D view ran out of memory, so it’s on Simple quality now.": "3D 보기의 메모리가 부족해서 품질을 단순으로 바꿨어요.",
+"Save Garage is taking longer than usual to start": "Save Garage 시작이 평소보다 오래 걸리고 있습니다",
+"Save Garage’s page didn’t start": "Save Garage 페이지가 시작되지 않았습니다",
+"The page is open, but the editor hasn’t shown anything yet. Nothing on your PS5 or in your saves was changed.": "페이지는 열렸지만 편집기가 아직 아무것도 표시하지 않았습니다. PS5와 세이브는 아무것도 바뀌지 않았습니다.",
+"The window opened, but the editor stopped before it could show anything. Nothing on your PS5 or in your saves was changed.": "창은 열렸지만 편집기가 아무것도 표시하기 전에 멈췄습니다. PS5와 세이브는 아무것도 바뀌지 않았습니다.",
+"This Mac’s web engine (Safari) is older than Save Garage needs. Install the macOS and Safari updates in Software Update. Until then, make Chrome or Firefox your default browser and use Open in browser.": "이 Mac의 웹 엔진(Safari)이 Save Garage에 필요한 것보다 오래되었습니다. 소프트웨어 업데이트에서 macOS와 Safari 업데이트를 설치하세요. 그때까지는 Chrome이나 Firefox를 기본 브라우저로 설정하고 '브라우저에서 열기'를 사용하세요.",
+"This browser is older than Save Garage needs. Update it, or open Save Garage in Chrome, Firefox or Edge.": "이 브라우저는 Save Garage에 필요한 것보다 오래되었습니다. 업데이트하거나 Chrome, Firefox 또는 Edge에서 Save Garage를 여세요.",
+"Reason:": "이유:",
+"Open in browser": "브라우저에서 열기",
+"Reload": "새로고침",
+"You can also choose View, then Open in Browser (Shift-Command-O). Keep this window open while you use it.": "'View'에서 'Open in Browser'(Shift-Command-O)를 선택해도 됩니다. 사용하는 동안 이 창을 열어 두세요.",
+"If it stays like this, open Save Garage in another browser, such as Chrome, Firefox or Edge.": "계속 이 상태라면 Chrome, Firefox 또는 Edge 같은 다른 브라우저에서 Save Garage를 여세요."
 }

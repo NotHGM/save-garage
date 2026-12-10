@@ -8150,5 +8150,16 @@
 "Three-quarter": "四分之三侧",
 "High detail: {0} of {1} pieces loaded": "高细节：已加载 {0}/{1} 件",
 "3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D 视图。拖动或用方向键旋转，加号和减号缩放，1 到 7 切换镜头预设，R 重置。",
-"The 3D view ran out of memory, so it’s on Simple quality now.": "3D 视图内存不足，已切换为“简单”画质。"
+"The 3D view ran out of memory, so it’s on Simple quality now.": "3D 视图内存不足，已切换为“简单”画质。",
+"Save Garage is taking longer than usual to start": "Save Garage 启动比平时慢",
+"Save Garage’s page didn’t start": "Save Garage 的页面没有启动",
+"The page is open, but the editor hasn’t shown anything yet. Nothing on your PS5 or in your saves was changed.": "页面已打开，但编辑器还没有显示任何内容。你的 PS5 和存档都没有被更改。",
+"The window opened, but the editor stopped before it could show anything. Nothing on your PS5 or in your saves was changed.": "窗口已打开，但编辑器在显示任何内容之前就停止了。你的 PS5 和存档都没有被更改。",
+"This Mac’s web engine (Safari) is older than Save Garage needs. Install the macOS and Safari updates in Software Update. Until then, make Chrome or Firefox your default browser and use Open in browser.": "这台 Mac 的网页引擎（Safari）比 Save Garage 需要的版本旧。请在“软件更新”中安装 macOS 和 Safari 的更新。在此之前，请把 Chrome 或 Firefox 设为默认浏览器，然后使用“在浏览器中打开”。",
+"This browser is older than Save Garage needs. Update it, or open Save Garage in Chrome, Firefox or Edge.": "这个浏览器比 Save Garage 需要的版本旧。请更新它，或在 Chrome、Firefox 或 Edge 中打开 Save Garage。",
+"Reason:": "原因：",
+"Open in browser": "在浏览器中打开",
+"Reload": "重新加载",
+"You can also choose View, then Open in Browser (Shift-Command-O). Keep this window open while you use it.": "你也可以选择“View”，然后选“Open in Browser”（Shift-Command-O）。使用期间请保持这个窗口打开。",
+"If it stays like this, open Save Garage in another browser, such as Chrome, Firefox or Edge.": "如果一直这样，请在其他浏览器（如 Chrome、Firefox 或 Edge）中打开 Save Garage。"
 }
