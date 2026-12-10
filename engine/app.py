@@ -1403,14 +1403,18 @@ def tool_os_fail(text):
     return None
 
 
-def write_whole(path, data):
+def write_whole(path, data, sync=False):
     """Write a file so it is either whole or not there: a temporary file next to it, then renamed over it. A write that
-    fails (a full drive) leaves the earlier file, or none, never half of one."""
+    fails (a full drive) leaves the earlier file, or none, never half of one. sync: on the disk itself before it is renamed
+    and the rename after it (fsync), so a power cut can't leave it empty either (what swap_in writes)."""
     path = Path(path)
     tmp = path.with_name('.%s.%s.part' % (path.name, secrets.token_hex(4)))
     try:
         with open(tmp, 'wb') as f:
             f.write(data if isinstance(data, bytes) else data.encode('utf-8'))
+            if sync:
+                f.flush()
+                os.fsync(f.fileno())
         os.replace(tmp, path)
     except BaseException:
         try:
@@ -1418,6 +1422,42 @@ def write_whole(path, data):
         except OSError:
             pass
         raise
+    if sync:
+        sync_dir(path.parent)
+
+
+def sync_dir(path):
+    """fsync a folder, so the renames in it are on the disk; where a folder can't be (Windows), nothing."""
+    if os.name == 'nt':
+        return
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
+def sync_tree(path):
+    """fsync every file and folder in path, as far as it can be: what a swap plan says is whole is then whole after a
+    power cut, not just in the cache."""
+    for root, dirs, names in os.walk(path):
+        for name in names:
+            try:
+                fd = os.open(os.path.join(root, name), os.O_RDWR if os.name == 'nt' else os.O_RDONLY)
+            except OSError:
+                continue
+            try:
+                os.fsync(fd)
+            except OSError:
+                pass
+            finally:
+                os.close(fd)
+        sync_dir(root)
 
 
 def _beside(path, tag):
@@ -1456,44 +1496,59 @@ def swap_in(folder, files, mark):
     mark's last. A failure before the plan is written changes nothing; one after it is undone here (undo_swap), and a
     power cut is finished as Save Garage starts (settle_swaps), the new folder being whole by then. Until 1.57.0 the
     folder was swapped first and the checks ran after it, so a failed second edit left its folder marked to be sent with
-    the first edit's changes on the page."""
+    the first edit's changes on the page. Everything staged, then the plan, is on the disk (fsync) before the first rename:
+    a plan a power cut left is never empty, nor are the parts it points to."""
     folder = Path(folder)
     parts = [folder] + list(files) + [mark]
     plan = _beside(folder, 'swap.json')
     try:
+        sync_tree(_beside(folder, 'part'))
         for path, text in files.items():
             if text is not None:
-                write_whole(_beside(path, 'part'), text)
-        write_whole(_beside(mark, 'part'), '1')
+                write_whole(_beside(path, 'part'), text, sync=True)
+        write_whole(_beside(mark, 'part'), '1', sync=True)
         write_whole(plan, json.dumps({'parts': [p.name for p in parts],
                                       'put': [p.name for p in parts if files.get(p, '') is not None],
-                                      'had': [p.name for p in parts if p.exists() or p.is_symlink()]}))
+                                      'had': [p.name for p in parts if p.exists() or p.is_symlink()]}), sync=True)
     except BaseException:
-        for path in parts:
+        for path in [plan] + [_beside(path, 'part') for path in parts]:     # the plan first: never one without its parts
             try:
-                _remove(_beside(path, 'part'))
+                _remove(path)
             except OSError:
                 pass
         raise
     try:
-        finish_swap(plan)
+        _put_in(plan)
     except BaseException:
         try:
             undo_swap(plan)
         except OSError as e:                    # left for settle_swaps, as after a power cut
             log('Could not undo an unfinished save of %s: %s' % (folder.name, e))
         raise
+    _drop_old(plan)                             # all in: from here a failure is only something left to clear
+
+
+class BadPlan(ValueError):
+    """A swap plan that can't be read (empty or cut short by a power cut before 1.57.0 wrote it to the disk)."""
 
 
 def _swap_plan(plan):
-    p = json.loads(plan.read_text('utf-8'))
-    return [plan.parent / n for n in p['parts']], set(p['put']), set(p['had'])
+    try:
+        p = json.loads(plan.read_text('utf-8'))
+        parts, put, had = p['parts'], p['put'], p['had']
+        names = [*parts, *put, *had]
+        if not parts or not all(isinstance(n, str) and n and n not in ('.', '..') and '/' not in n and '\\' not in n
+                                for n in names):
+            raise ValueError('names it can not have')
+    except (ValueError, KeyError, TypeError) as e:
+        raise BadPlan('%s: %s' % (plan.name, e)) from e
+    return [plan.parent / n for n in parts], set(put), set(had)
 
 
-def finish_swap(plan):
-    """Put in place what swap_in staged (its plan): the earlier mark set aside first, then the folder, the files and the
-    new mark last, each renamed over what was there (kept as .<name>.old until all are in). Done again after a power
-    cut, it goes on from where it stopped."""
+def _put_in(plan):
+    """finish_swap's renames: the earlier mark set aside first, then the folder, the files and the new mark last, each
+    renamed over what was there (kept as .<name>.old until all are in), a file the edits drop set aside too. Done again
+    after a power cut, it goes on from where it stopped."""
     parts, put, _ = _swap_plan(plan)
 
     def retire(path):
@@ -1511,17 +1566,47 @@ def finish_swap(plan):
         elif new.exists():
             retire(path)
             new.rename(path)
-    plan.unlink()
-    for path in parts:
-        try:
-            _remove(_beside(path, 'old'))
-        except OSError:
-            pass
+
+
+def _drop_old(plan):
+    """What _put_in set aside (.<name>.old, a file the edits drop among them) removed, and only then the plan: a power
+    cut on the way leaves the plan, so startup finishes the clearing (finish_swap) and never puts back a dropped file as
+    if the swap had been cut before its renames. Something that can't be removed (a file another program holds) keeps
+    the plan for the next time; nothing fails for it. True when all is cleared."""
+    try:
+        parts = _swap_plan(plan)[0]
+        sync_dir(plan.parent)                   # the renames on the disk before the plan goes
+        left = []
+        for path in parts:
+            try:
+                _remove(_beside(path, 'old'))
+            except OSError as e:
+                left.append('%s (%s)' % (path.name, e))
+        if not left:
+            plan.unlink()
+            sync_dir(plan.parent)
+            return True
+        log('Could not clear what the save of %s set aside, left for the next start: %s' % (parts[0].name, ', '.join(left)))
+    except OSError as e:
+        log('Could not clear the plan of a finished save, left for the next start: %s' % e)
+    return False
+
+
+def finish_swap(plan):
+    """Put in place what swap_in staged (its plan, _put_in), then clear what was set aside (_drop_old). Done again after a
+    power cut, at any point, it goes on from where it stopped."""
+    _put_in(plan)
+    _drop_old(plan)
 
 
 def undo_swap(plan):
-    """Put back what was there before swap_in's plan began (finish_swap failed half way)."""
-    parts, _, had = _swap_plan(plan)
+    """Put back what was there before swap_in's plan began (finish_swap failed half way). The plan is first renamed to
+    .<folder>.unswap.json, so an undo a power cut stops is done to the end at startup, not finished the other way."""
+    undo = plan.with_name('.%s.unswap.json' % plan.name[1:].rsplit('.', 2)[0])
+    if plan != undo and plan.exists():
+        os.replace(plan, undo)
+        sync_dir(plan.parent)
+    parts, _, had = _swap_plan(undo)
     for path in reversed(parts):
         old = _beside(path, 'old')
         if old.exists() or old.is_symlink():
@@ -1530,20 +1615,56 @@ def undo_swap(plan):
         elif path.name not in had:
             _remove(path)
         _remove(_beside(path, 'part'))
+    sync_dir(plan.parent)
+    undo.unlink()
+
+
+def _settle_bad_plan(plan, err):
+    """A plan that can't be read is taken as no plan: if anything it staged is still waiting (.part), it hadn't all gone
+    in, so what it set aside (.old) is put back over it, the earlier save whole; if not, every rename was done and only
+    the set-aside copies are left to clear. Either way the plan goes, so Save edits and Re-pack work again."""
+    name = plan.name[1:].rsplit('.', 2)[0]
+    mine = [p for p in plan.parent.iterdir() if p.name.startswith('.%s.' % name) and p.name.endswith(('.old', '.part'))]
+    staged = [p for p in mine if p.name.endswith('.part')]
+    for old in mine:
+        if old.name.endswith('.old'):
+            path = old.with_name(old.name[1:-len('.old')])
+            if staged:
+                _remove(path)
+                old.rename(path)
+            else:
+                _remove(old)
+    for left in staged:
+        _remove(left)
     plan.unlink()
+    sync_dir(plan.parent)
+    log('A save plan for %s could not be read (%s); %s.' % (name, err, 'the earlier save was put back' if staged
+                                                                     else 'its save was already in, set-aside copies cleared'))
+    return ('put back %s as it was before (its plan could not be read)' % name if staged
+            else 'finished saving the edits of %s (its plan could not be read)' % name)
 
 
 def settle_swaps(mod):
     """What a swap cut short (a power cut, Save Garage closed) left in a download's mod/ folder, settled: one whose plan
-    was written has its new parts whole, so it is finished (finish_swap); otherwise each part set aside (.<name>.old)
-    comes back where its place is empty, and what was staged (.<name>.part) goes. Returns what was done, as log lines."""
+    was written has its new parts whole, so it is finished (finish_swap); one being undone is undone to the end; one whose
+    plan can't be read is put back, or cleared if it was all in (_settle_bad_plan); otherwise each part set aside
+    (.<name>.old) comes back where its place is empty, and what was staged (.<name>.part) goes. Returns what was done,
+    as log lines."""
     done = []
     mod = Path(mod)
     if not mod.is_dir() or mod.is_symlink():
         return done
-    for plan in sorted(mod.glob('.*.swap.json')):
-        finish_swap(plan)
-        done.append('finished saving the edits of %s' % plan.name[1:-len('.swap.json')])
+    plans = [(p, undo_swap, 'put back %s as it was before') for p in sorted(mod.glob('.*.unswap.json'))]
+    plans += [(p, finish_swap, 'finished saving the edits of %s') for p in sorted(mod.glob('.*.swap.json'))]
+    for plan, settle, said in plans:
+        if not plan.is_file():
+            _remove(plan)
+            continue
+        try:
+            settle(plan)
+            done.append(said % plan.name[1:].rsplit('.', 2)[0])
+        except BadPlan as e:
+            done.append(_settle_bad_plan(plan, e))
     for old in sorted(mod.glob('.*.old')):
         path = old.with_name(old.name[1:-len('.old')])
         if path.exists() or path.is_symlink():
