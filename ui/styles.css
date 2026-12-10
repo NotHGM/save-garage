@@ -2956,6 +2956,13 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
   --tint: rgb(53 194 109 / .08); border-color: rgb(53 194 109 / .45); margin-bottom: var(--sg-space-3);
 }
 .callout.send-safe-after strong { font-size: var(--sg-text-body, 1rem); }
+/* 1.57.0 (encfirst-157): the save ready before the delete step, and a prep that failed (Don't delete yet) */
+.callout.send-prep p { margin: .35rem 0 0; max-width: var(--sg-measure); }
+.callout.send-prep .row { margin-top: .6rem; }
+.callout.send-prep.ready {
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335c26d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
+  --tint: rgb(53 194 109 / .08); border-color: rgb(53 194 109 / .45);
+}
 .dl-slots:empty { display: none; }
 .dl-slots { display: grid; gap: var(--sg-space-2); padding-inline-start: calc(2.75rem + var(--sg-space-4) + 1rem); }
 .saves.wrap { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }

@@ -8384,5 +8384,15 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "إن كان هو الحساب الصحيح، شغّل GTA VI على جهاز Xbox وأنت متصل بالإنترنت واحفظ مرة واحدة، ثم انتقل إلى الشاشة الرئيسية وانتظر دقيقة، ثم اختر «التحقق من حساب Xbox» مرة أخرى.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "لم يجد Save Garage لعبة GTA VI في سجل ألعاب Xbox لهذا الحساب. إذا كانت إعدادات خصوصية Xbox تخفي سجل ألعابك أو إنجازاتك، فلن تظهر فيه. عندما تختار «استخدام هذا الحساب» يبحث Save Garage عن ملفات حفظ GTA VI الخاصة به في السحابة على أي حال.",
 "Tomás Pendant": "قلادة توماس (Tomás)",
-"Tomás necklace": "عقد توماس (Tomás)"
+"Tomás necklace": "عقد توماس (Tomás)",
+"Your save is ready to send": "حفظك جاهز للإرسال",
+"Save Garage packed it on this computer before you change anything on your PS5.": "جهّزه Save Garage على هذا الكمبيوتر قبل أن تغيّر أي شيء على PS5.",
+"Getting your save ready to send": "جارٍ تجهيز حفظك للإرسال",
+"Save Garage packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.": "يجهّز Save Garage حفظك المعدّل أولًا، قبل أن تغيّر أي شيء على PS5. أبقِ الحفظ على PS5 الآن.",
+"Don’t delete the save on your PS5 yet.": "لا تحذف الحفظ من PS5 بعد.",
+"GarlicSaves (and the backup) couldn’t prepare your save right now; nothing is lost. Try again later.": "تعذّر على GarlicSaves (والخدمة الاحتياطية) تجهيز حفظك الآن؛ لم يضِع شيء. حاول مرة أخرى لاحقًا.",
+"Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "تعذّر على Save Garage تجهيز حفظك للإرسال؛ لم يضِع شيء. البطاقة أدناه توضّح السبب.",
+"First, Save Garage gets your save ready to send.": "أولًا، يجهّز Save Garage حفظك للإرسال.",
+"Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "أبقِ الحفظ على PS5 الآن. تأتي خطوة حذفه بعد أن يصبح حفظك جاهزًا.",
+"Get it ready": "جهّزه"
 }

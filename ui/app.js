@@ -137,7 +137,7 @@
         : 'I understand. I delete the save on my PS5 only at the step below, right before I send.'}</span></label></div>`;
   }
   // the Send button: the PS5's save deleted (or the replace option on), the notice ticked, the keys able to come
-  const sendReady = st => (S.deleted || S.overwrite) && S.sendSafe && !running() && !keyBlock(st);
+  const sendReady = st => (S.deleted || S.overwrite) && prepReady(st) && S.sendSafe && !running() && !keyBlock(st);
   // a send-back that failed: the save is on this computer still, with the folder and Send it again right there
   // (not for a backup that failed its check, which says so itself)
   const sendFailedSafe = (st, job) => job?.kind === 'upload' && job.status === 'error' && job.error?.code !== 'incomplete_backup' && st?.backupReady !== false
@@ -191,7 +191,7 @@
     patching: 'Applying your edits', encrypting: 'Encrypting the edited save', importing: 'Getting the save ready to send',
     repacking: 'Re-packing the save for PS Plus cloud',
     local_saved: 'Edits saved on this computer', recover_check: 'Checking your file and this download’s backup',
-    ready_to_upload: 'Edits saved and ready to send', preparing: 'Preparing the transfer',
+    ready_to_upload: 'Edits saved and ready to send', preparing: 'Preparing the transfer', send_ready: 'Your save is ready to send',
     resigning: 'Signing the saves for the other account', resign_check: 'Checking the copy for the other account', waiting_receipts: 'Waiting for the remaining files', waiting_console: 'Waiting for Data Transfer on the PS5',
     console_connected: 'PS5 connected. Keep this page open.', transferring: 'Sending your save', uploaded: 'Your save is back on the PS5', starting: 'Starting',
     // an encrypted PS5 save (jailbroken PS5 or no Data Transfer): opening it, and encrypting it again
@@ -600,7 +600,7 @@
   const signinSteps = s => s.error !== 'unreachable' ? undefined
     : [...PB.garlic_unreachable.steps, ...(/^proxy: yes\b/m.test(s.detail || '') ? [SIGNIN_PROXY_STEP] : []), ...(s.detail ? [SIGNIN_REPORT_STEP] : [])];
   // the step to come back to after signing in, for a job that needs the sign-in
-  const SIGNIN_BACK = {pair: 'pair', download: 'download', 'retry-decrypt': 'download', patch: 'edit', upload: 'send', restore: 'send',
+  const SIGNIN_BACK = {pair: 'pair', download: 'download', 'retry-decrypt': 'download', patch: 'edit', upload: 'send', 'send-prep': 'send', restore: 'send',
     'enc-export': 'edit'};
   // a sign-in link GarlicSaves gave (the server only passes on http and https addresses; checked again here)
   const webLink = v => typeof v === 'string' && /^https?:\/\/[!-~]+$/i.test(v) ? v : null;
@@ -1304,7 +1304,7 @@
     const job = st.job || {};
     // a Re-pack from "Check my saves for cloud problems" runs where that check is, on the Send back step, so its progress
     // shows in the check's own job box (1.52.0: it went to the Edit step, where nothing showed it)
-    if (job.status === 'running') return {pair: 'pair', download: 'download', patch: 'edit', restore: 'send', upload: 'send', repack: 'send'}[job.kind] || 'edit';
+    if (job.status === 'running') return {pair: 'pair', download: 'download', patch: 'edit', restore: 'send', upload: 'send', repack: 'send', 'send-prep': 'send'}[job.kind] || 'edit';
     const ok = id => available(id, st), mv = SIDE.includes(S.manualView) ? S.sideFrom : S.manualView;   // under Credits or Help: the step it was opened from
     if (mv && ok(mv)) return mv;
     if (!st.console) return 'connect';
@@ -1853,7 +1853,7 @@
       ['connect', 'download'].includes(view) ? [st.savesHere, st.savesFolder].join(',') : '',
       view === 'send' ? [st.backupReady, sentBack(job), (st.slots || []).map(x => x.modified).join(''), keyBlock(st)?.why || '',
         Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0,
-        (st.users || []).map(u => u.id).join(' '), S.sendTo || ''].join(',') : '',
+        (st.users || []).map(u => u.id).join(' '), S.sendTo || '', prepState(st, job, sendTarget(st)), JSON.stringify(st.sendPrep || null)].join(',') : '',
       ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
       ['pair', 'download', 'send'].includes(view) ? job.status === 'running' : ''].join('|');   // st3: the time hint moves into the job box while it runs
     if (key === S.mainKey) return;
@@ -1873,6 +1873,7 @@
     if (fwBox) showFirewall(fwBox);
     if (main.querySelector('[data-cloud-check]')) cloudMount();      // Check my saves for cloud problems (cloudcheck.py)
     if (view === 'send' && !running() && (st.readyToUpload || sendTarget(st)) && !sentBack(job)) keyCheck();   // before the delete step (1.56.0)
+    if (view === 'send' && prepAuto(st, job)) sendPrep();   // the save ready before the delete step, too (1.57.0, encfirst-157)
     if (main.querySelector('[data-wd-check]')) wdcMount();           // an earlier clothing edit missing from this download (wardrobecheck.py)
     if (S.gunQ && main.querySelector('[data-gun-scope]')) gunsFilter();   // the Guns tab's search stays applied (1.57.0)
     if (newView && motionOK()) { main.classList.remove('is-entering'); void main.offsetWidth; main.classList.add('is-entering'); }   // a new screen rises in
@@ -20339,6 +20340,54 @@
     act('/api/cloud-fix', {files, selectionId: st.selectionId});
   }
 
+  // ---- the save ready before the delete step (1.57.0, encfirst-157). 10 Dec 2026: about ten players on 1.56.0 deleted
+  // their PS5 save at this step, then the send-back failed at its first stage, the encrypt, while GarlicSaves and the
+  // backup were busy or down (garlic_unavailable, HTTP 503), and the PS5 was left with no save. The encrypt needs nothing
+  // from the PS5, so the step now has it done first (/api/send-prep, a 'send-prep' job: every save edited since it was
+  // last encrypted, and for another account its copy) and shows the notice, the delete step and Send only once
+  // state.sendPrep says nothing is left (prepReady). It starts by itself when the step opens (prepAuto), once for the
+  // same edits and account (prepSig): a prep that failed says to keep the save on the PS5, with Try again; one the player
+  // cancelled offers Get it ready.
+  const prepSig = (st, to) => [st?.selectionId || '', to?.id || '', (st?.slots || []).map(x => x.editedAt || '').join(',')].join('|');
+  function prepState(st, job, to) {
+    if (job?.kind === 'send-prep' && job.status === 'running') return 'running';
+    const p = st?.sendPrep;
+    if (!p) return 'unknown';
+    if (p.pending > 0 || (to && !(p.copies || []).includes(to.id)))
+      return job?.kind === 'send-prep' && job.status === 'error' && job.error?.code !== 'cancelled' && S.prepSig === prepSig(st, to) ? 'failed' : 'needed';
+    return 'ready';
+  }
+  const prepReady = st => prepState(st, st?.job || {}, sendTarget(st)) === 'ready';
+  const prepAuto = (st, job) => !running() && (st.readyToUpload || sendTarget(st)) && !sentBack(job) && st.backupReady === true
+    && !mustSignIn(st) && prepState(st, job, sendTarget(st)) === 'needed' && S.prepSig !== prepSig(st, sendTarget(st));
+  function sendPrep() {
+    const st = S.state, to = sendTarget(st);
+    if (!st || running()) return;
+    S.prepSig = prepSig(st, to);
+    act('/api/send-prep', to ? {to: to.id} : {});
+  }
+  // a prep that ended with GarlicSaves or the backup busy, down or limiting: their words; anything else, the card below
+  const PREP_SERVICE = /^(garlic_|backup_|key_|line_|tls_|enc_cow_failed$|job_lost$)/;
+  function prepCard(st, job, to) {
+    const state = prepState(st, job, to);
+    if (state === 'ready') return `<div class="callout send-prep ready" role="status" data-send-prep="ready"><strong>Your save is ready to send</strong>
+      <p>Save Garage packed it on this computer before you change anything on your PS5.</p></div>`;
+    if (state === 'running') return `<div class="callout send-prep" role="status" data-send-prep="running"><strong>Getting your save ready to send</strong>
+      <p>Save Garage packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.</p>
+      <div class="row"><button class="link" type="button" data-act="cancel">Cancel</button></div></div>${jobBox('send-prep')}`;
+    if (state === 'failed') {
+      const service = PREP_SERVICE.test(job.error?.code || '');
+      return `<div class="callout danger send-prep" role="alert" data-send-prep="failed"><strong>Don’t delete the save on your PS5 yet.</strong>
+        <p>${service ? 'GarlicSaves (and the backup) couldn’t prepare your save right now; nothing is lost. Try again later.'
+          : 'Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.'}</p>
+        <div class="row"><button class="btn small primary" type="button" data-act="send-prep">${ic('refresh')}Try again</button></div></div>${jobBox('send-prep')}`;
+    }
+    if (state === 'needed') return `<div class="callout send-prep" data-send-prep="needed"><strong>First, Save Garage gets your save ready to send.</strong>
+      <p>Keep the save on your PS5 for now. The step to delete it comes once your save is ready.</p>
+      <div class="row"><button class="btn small primary" type="button" data-act="send-prep" ${running() ? 'disabled' : ''}>Get it ready</button></div></div>${jobBox('send-prep')}`;
+    return '';
+  }
+
   // ---- the transfer keys before a send-back (1.56.0). 8 Dec 2026: players deleted their PS5 save as this step says, the
   // send-back then got no keys from a busy GarlicSaves, and the PS5 was left with no save. The step asks
   // /api/key-check before it shows the delete step (S.keyCheck, at most once a minute), and while the keys can't come
@@ -20428,9 +20477,10 @@
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
         ${uploading && keyBlock(st) ? keyBusyCard(keyBlock(st), true) : ''}
+        ${uploading ? '' : prepCard(st, job, target)}
         ${uploading ? '' : keyBlock(st) ? keyBusyCard(keyBlock(st)) : !S.keyCheck?.done ? '<p class="note" role="status">Checking GarlicSaves…</p>' : ''}
-        ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true ? '' : sendSafeNotice()}
-        ${!uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !S.sendSafe) ? '' : `<div class="st3-steps"><ol class="how">
+        ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()}
+        ${!uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `<div class="st3-steps"><ol class="how">
           ${S.overwrite ? '<li><strong>Leave the GTA VI save on the PS5.</strong></li>' : `<li><strong>${target ? 'Switch the PS5 to that account and delete its GTA VI save.' : 'Delete the GTA VI save on the PS5.'}</strong>
             <span class="path">Do it now, right before you send. Your backup is checked and kept on this computer.</span>${st3Screen(st3Menu([...PS5_MENU_DELETE, 'Grand Theft Auto VI']))}
             <label class="check"><input type="checkbox" data-act="deleted" ${S.deleted ? 'checked' : ''}><span>I deleted the GTA VI save on my PS5</span></label></li>`}
@@ -20441,7 +20491,7 @@
         ${st.slots.some(slot => slot.modified && slot.cloudRisk) ? `<div class="callout cloud-risk">${esc(CLOUD_RISK)}</div>` : ''}
         <div class="row st3-go"><button class="btn primary" data-act="upload" ${sendReady(st) ? '' : 'disabled'}>${ic('send', 1)}Send save to PS5</button>
           <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>
-        ${running() || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true ? '' : !S.sendSafe ? '<p class="note st3-why">Tick “I understand” in the box above first.</p>'
+        ${running() || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : !S.sendSafe ? '<p class="note st3-why">Tick “I understand” in the box above first.</p>'
           : S.deleted || S.overwrite ? '' : '<p class="note st3-why">Tick “I deleted the GTA VI save on my PS5” above first.</p>'}
         ${running() ? '' : st3Time(JOB_TIME.upload)}
         ${jobBox('upload restore')}${stallSlot}
@@ -21738,7 +21788,7 @@
   const oeFixButton = e => oeErrFix(e).replace(/^<div class="row">|<\/div>$/g, '');
   // how long a running job usually takes, in plain words, in its job box (1.53.0, st3)
   const JOB_TIME = {pair: 'Pairing waits up to 5 minutes for you.', download: 'Usually a few minutes. Keep this page open.',
-    upload: 'Usually a few minutes. Keep this page open until it says Done.'};
+    upload: 'Usually a few minutes. Keep this page open until it says Done.', 'send-prep': 'Usually a few minutes. Keep this page open.'};
   // 1.56.0 (kingdesta: the press did nothing on a PS5 just reset; swetoon: a beep, then the PS5's own wait ran out): when the
   // power step hasn't moved on for a while (state.job.stageElapsed), what to check, before the PS5 gives up by itself
   const POWER_STUCK_AFTER = 90;
@@ -21819,6 +21869,8 @@
   // not each time its edits are saved
   const STAGES = {pair: ['pair_waiting_console', 'pair_reading', 'paired'], download: ['connecting', 'need_power', 'reading_list', 'downloading', 'decrypting', 'ready'],
     patch: ['patching', 'ready_to_upload'], upload: ['encrypting', 'preparing', 'waiting_console', 'console_connected', 'transferring', 'uploaded'],
+    // 1.57.0 (encfirst-157): the Send back step gets the save ready before its delete step (/api/send-prep)
+    'send-prep': ['encrypting', 'preparing', 'send_ready'],
     recover: ['recover_check', 'ready_to_upload'],
     repack: ['repacking', 'ready_to_upload'],
     'enc-open': ['enc_decrypting', 'enc_checking', 'enc_opened'], 'enc-export': ['enc_preparing', 'encrypting', 'enc_checking', 'enc_exported']};
@@ -21831,7 +21883,7 @@
   const STAGE_NEXT = {console_connected: 'Next: the PS5 connects', transferring: 'Next: Save Garage sends your save',
     uploaded: 'Last: the PS5 confirms it took every file'};
   function stageList(job) {
-    const all = STAGES[job.kind], list = job.kind === 'upload' && !job.encrypts ? all.filter(k => k !== 'encrypting') : all;
+    const all = STAGES[job.kind], list = ['upload', 'send-prep'].includes(job.kind) && !job.encrypts ? all.filter(k => k !== 'encrypting') : all;
     const where = job.stage === 'line_wait' ? (job.kind === 'upload' ? 'waiting_console' : 'connecting') : STAGE_AT[job.stage] || job.stage;
     const at = list ? list.indexOf(where) : -1;
     if (at < 0) return '';
@@ -22543,7 +22595,7 @@
       return;
     }
     // pairing, downloading, saving edits and sending need the GarlicSaves sign-in: without it, the sign-in step comes first
-    if (['pair', 'download', 'retry-decrypt', 'upload'].includes(a) && mustSignIn(S.state)) { goSignIn(SIGNIN_BACK[a]); return; }
+    if (['pair', 'download', 'retry-decrypt', 'upload', 'send-prep'].includes(a) && mustSignIn(S.state)) { goSignIn(SIGNIN_BACK[a]); return; }
     if (a === 'pair') { act('/api/pair'); return; }
     if (a === 'fw-allow') { firewallAllow(); return; }
     if (a === 'fw-disable') { firewallDisable(); return; }
@@ -22634,8 +22686,9 @@
       return;
     }
     if (a === 'key-check') { keyCheck(true); S.mainKey = ''; renderMain(); return; }
+    if (a === 'send-prep') { sendPrep(); return; }      // Get it ready, Try again (1.57.0, encfirst-157)
     if (a === 'upload') {
-      if (keyBlock(S.state)) { S.mainKey = ''; renderMain(); return; }   // the card above says why
+      if (keyBlock(S.state) || !prepReady(S.state)) { S.mainKey = ''; renderMain(); return; }   // the card above says why
       const {snapshot} = S.state, why = snapshotWhy(snapshot);
       if (why && !confirm(T(`${why} Sending it replaces every GTA VI save on the PS5 with the versions from that download. Send it?`) + '\n' + dateOf(snapshot.date))) return;
       const to = sendTarget(S.state);

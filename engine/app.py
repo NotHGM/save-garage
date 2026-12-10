@@ -1996,7 +1996,7 @@ SIGNIN = {'run': 0, 'status': 'idle', 'code': None, 'link': None, 'until': None,
           'stop': None}
 # the jobs that go through GarlicSaves (the key relay, decrypt, encrypt): refused with not_signed_in without a key
 NEEDS_SIGNIN = ('/api/pair', '/api/download', '/api/retry-decrypt', '/api/patch', '/api/patch-many', '/api/upload', '/api/cloud-fix',
-                '/api/decrypt-slot')
+                '/api/decrypt-slot', '/api/send-prep')
 
 
 def signin_start():
@@ -6173,6 +6173,81 @@ def prepare_overwrite_upload(meta_db, manifest_path, now=None):
     return old_max or None, new_ts, updated_headers
 
 
+# ---------------- the save ready before the delete step (1.57.0, branch encfirst-157) ----------------
+# 10 Dec 2026, about ten PS5 players on 1.56.0: they deleted the GTA VI save on their PS5 at the Send back step, then the
+# send-back failed at its first stage, the encrypt, because GarlicSaves and the backup were busy or down
+# (garlic_unavailable, HTTP 503, stage encrypting). The old save was gone from the PS5 and the new one couldn't be sent
+# until the services came back. The encrypt needs nothing from the PS5: only the edited folder on this computer, the
+# account from the download (slot['account']) and GarlicSaves or its backup. So the Send back step now runs
+# job_send_prep first (POST /api/send-prep): every save edited since it was last encrypted is encrypted and imported
+# into the transfer library (encrypt_pending, its cached image reused when the folder is the same: slotreuse), and for
+# another account on this PS5 the copy is re-signed (copy_to_user). Only once state.sendPrep says nothing is left
+# (pending 0, and the copy ready for that account) does the page show the delete step. The send-back then encrypts
+# nothing (encrypt_for_send finds no mark) and copy_to_user reuses the copy (copy.json), so what is left after the delete
+# is the PS5's own transfer and its keys (key_service_check, before the delete step since 1.56.0).
+
+
+def encrypt_for_send(sess):
+    """The saves edited since they were last encrypted, encrypted and imported into the transfer library (encrypt_pending),
+    with the backup checked before (the originals) and after (the whole library). job_send_prep and job_upload."""
+    todo = pending_encrypts(sess)
+    stage('encrypting' if todo else 'preparing', encrypts=len(todo))
+    if todo:
+        if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId'], originals_only=True):
+            raise Fail('incomplete_backup')     # before anything is sent to be encrypted
+        encrypt_pending(sess)
+        stage('preparing', slotFile=None, slotIndex=None, slotCount=None)
+    if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId']):
+        raise Fail('incomplete_backup')
+    return len(todo)
+
+
+def copy_ready(sess, target):
+    """Whether this session holds a copy for user target (copy_to_user's copy.json) made from the library entry as it is
+    now and signed for that user's account: from the manifest's hashes, so nothing is read in full (job_upload's
+    copy_to_user checks the files themselves before it uses the copy)."""
+    try:
+        lib = sess / 'lib'
+        m = json.loads((sess / 'copies' / target / 'copy.json').read_text('utf-8'))
+        doc = json.loads((lib / 'Transfer-Metadata' / 'manifest.json').read_text('utf-8'))
+        rows = doc[str(STATE['entryId'])]['files']
+        if not rows or m.get('source') != [r['sha256'] for r in rows] or str(m.get('entry')) not in doc:
+            return False
+        return m.get('account') == sfo_account_of(lib / 'Transfer-Metadata' / 'metadata.db', target)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, sqlite3.Error, Fail):
+        return False
+
+
+def send_prep_state():
+    """state.sendPrep, for the Send back step: {'pending': how many saves wait to be encrypted, 'copies': the other users
+    of this PS5 whose copy is ready (copy_ready)}, or None without a PS5 download open. The page shows the delete step only
+    once pending is 0 (and, sending to another user, that user is in copies)."""
+    if not STATE.get('session') or STATE.get('localEdit') or not STATE.get('user'):
+        return None
+    sess = Path(STATE['session'])
+    try:
+        pending = len(pending_encrypts(sess))
+    except OSError:
+        pending = 0
+    own = str(STATE['user'].get('id', '')).lower()
+    others = [u['id'] for u in STATE.get('users') or [] if str(u.get('id', '')).lower() != own]
+    return {'pending': pending, 'copies': [u for u in others if (sess / 'copies' / u / 'copy.json').is_file() and copy_ready(sess, u)]}
+
+
+def job_send_prep(target=None):
+    """Get the open download's saves ready to send before the player deletes anything on the PS5: every step of the
+    send-back that goes through GarlicSaves or its backup and not through the PS5 (encrypt_for_send; for target, another
+    user on this PS5, its copy re-signed and checked: copy_to_user). Ends at send_ready. A failure (GarlicSaves busy or
+    down) ends the job with that service's code, and the page keeps the delete step hidden: the PS5 still has its save."""
+    sess = Path(STATE['session'])
+    need_room('getting the saves ready to send', EDIT_MIN_FREE)
+    encrypt_for_send(sess)
+    user = STATE['user']
+    if target and target.lower() != str(user['id']).lower():
+        copy_to_user(sess, sess / 'lib', STATE['entryId'], target.lower())
+    stage('send_ready', slotFile=None, slotIndex=None, slotCount=None)
+
+
 def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     """Send the session's saves back to the PS5: to the account they came from, or, with target (another user on this PS5,
     an 8-hex user ID), as that account's saves, signed for it first (copy_to_user)."""
@@ -6183,15 +6258,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     # 1.57.0 (fishman3757): a nearly full drive is refused here, before the saves are encrypted and the upload's files
     # written, and before the page asks for anything on the PS5 (deleting its save first), not half way through
     need_room('sending the saves back', EDIT_MIN_FREE)
-    todo = pending_encrypts(sess)               # 1.56.0: the edited saves are encrypted now, once (encrypt_pending)
-    stage('encrypting' if todo else 'preparing', encrypts=len(todo))
-    if todo:
-        if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId'], originals_only=True):
-            raise Fail('incomplete_backup')     # before anything is sent to be encrypted
-        encrypt_pending(sess)
-        stage('preparing', slotFile=None, slotIndex=None, slotCount=None)
-    if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId']):
-        raise Fail('incomplete_backup')
+    # 1.56.0: the edited saves are encrypted now, once (encrypt_pending). 1.57.0 (encfirst-157): the Send back step had
+    # them encrypted already (job_send_prep), before it showed the delete step, so normally there is none left here
+    encrypt_for_send(sess)
     user, entry_id = STATE['user'], STATE['entryId']
     if target and target.lower() != str(user['id']).lower():
         entry_id, user = copy_to_user(sess, lib, entry_id, target.lower())
@@ -6632,6 +6701,8 @@ def public_state(polling=False):
             s['failover'] = fo
     # Polls snapshot the state under LOCK; hashing must not block other requests.
     s['backupReady'] = None if s['job']['status'] == 'running' else bool(verify and backup_ready(*verify, polling=polling))
+    # 1.57.0 (encfirst-157): what is left to do on this computer and at GarlicSaves before the delete step can show
+    s['sendPrep'] = None if s['job']['status'] == 'running' else send_prep_state()
     # 1.57.0: how many downloads this computer keeps (every PS5's), and where, so the page can say they are safe before a
     # PS5 is found; to this computer only, as the lists are
     here = getattr(REQUEST, 'loopback', False)
@@ -8522,7 +8593,7 @@ class H(BaseHTTPRequestHandler):
                 else:
                     forget_ipv4(STATE['console'])
                 return self._send(200, public_state())
-            if path == '/api/upload':
+            if path in ('/api/upload', '/api/send-prep'):
                 to = body.get('to') if isinstance(body, dict) else None
                 if to is not None:              # another account on this PS5: the copy itself is the change
                     if not isinstance(to, str) or not re.fullmatch(r'[0-9a-fA-F]{8}', to) or \
@@ -8532,6 +8603,10 @@ class H(BaseHTTPRequestHandler):
                         to = None
                 if not to and not STATE['readyToUpload']:
                     raise Fail('nothing_to_upload')
+                if path == '/api/send-prep':    # 1.57.0 (encfirst-157): ready to send before the delete step
+                    if not STATE.get('session') or STATE.get('localEdit'):
+                        raise Fail('no_session')
+                    return self._send(200, {'job': start_job('send-prep', lambda: job_send_prep(to))})
                 ipv4 = isinstance(body, dict) and body.get('ipv4') is True     # IPv4 send-back (issue #48)
                 global_ipv6 = isinstance(body, dict) and body.get('globalIpv6') is True  # global IPv6 send-back (issue #56)
                 overwrite = isinstance(body, dict) and body.get('overwrite') is True     # experimental overwrite-without-deleting test

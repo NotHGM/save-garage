@@ -8387,5 +8387,15 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "如果账号没错，在 Xbox 联网时启动 GTA VI 并存档一次，回到主页等待一分钟，然后再次选择“检查 Xbox 账号”。",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage 没有在这个账号的 Xbox 游戏记录中找到 GTA VI。如果你的 Xbox 隐私设置隐藏了游戏记录或成就，它就不会显示在那里。选择“使用此账号”后，Save Garage 仍会在云端查找它的 GTA VI 存档。",
 "Tomás Pendant": "托马斯吊坠",
-"Tomás necklace": "托马斯项链"
+"Tomás necklace": "托马斯项链",
+"Your save is ready to send": "你的存档已准备好发送",
+"Save Garage packed it on this computer before you change anything on your PS5.": "在你更改 PS5 上的任何内容之前，Save Garage 已在这台电脑上打包好它。",
+"Getting your save ready to send": "正在准备发送你的存档",
+"Save Garage packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.": "在你更改 PS5 上的任何内容之前，Save Garage 会先打包你编辑过的存档。现在请先把存档留在 PS5 上。",
+"Don’t delete the save on your PS5 yet.": "先不要删除 PS5 上的存档。",
+"GarlicSaves (and the backup) couldn’t prepare your save right now; nothing is lost. Try again later.": "GarlicSaves（以及备用服务）现在无法准备你的存档；没有丢失任何内容。请稍后再试。",
+"Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage 无法准备发送你的存档；没有丢失任何内容。下方的卡片说明了原因。",
+"First, Save Garage gets your save ready to send.": "首先，Save Garage 会准备好要发送的存档。",
+"Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "现在请先把存档留在 PS5 上。存档准备好后，才会出现删除它的步骤。",
+"Get it ready": "准备存档"
 }

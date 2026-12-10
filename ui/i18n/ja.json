@@ -8384,5 +8384,15 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "正しいアカウントなら、Xbox をオンラインにした状態で GTA VI を起動して一度セーブし、ホームに戻って1分待ってから、もう一度「Xbox アカウントを確認」を選んでください。",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "このアカウントの Xbox のゲーム履歴に GTA VI が見つかりませんでした。Xbox のプライバシー設定でゲーム履歴や実績を非公開にしていると、そこには表示されません。「このアカウントを使う」を選ぶと、Save Garage はそれでもクラウドの GTA VI のセーブデータを探します。",
 "Tomás Pendant": "トマスのペンダント",
-"Tomás necklace": "トマスのネックレス"
+"Tomás necklace": "トマスのネックレス",
+"Your save is ready to send": "セーブデータを送る準備ができました",
+"Save Garage packed it on this computer before you change anything on your PS5.": "PS5 で何かを変える前に、Save Garage がこのコンピューターでセーブデータをまとめました。",
+"Getting your save ready to send": "セーブデータを送る準備をしています",
+"Save Garage packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.": "PS5 で何かを変える前に、Save Garage がまず編集したセーブデータをまとめます。今は PS5 のセーブデータをそのままにしてください。",
+"Don’t delete the save on your PS5 yet.": "PS5 のセーブデータはまだ削除しないでください。",
+"GarlicSaves (and the backup) couldn’t prepare your save right now; nothing is lost. Try again later.": "GarlicSaves（とバックアップ）は今セーブデータを準備できませんでした。何も失われていません。しばらくしてからもう一度お試しください。",
+"Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage はセーブデータを送る準備ができませんでした。何も失われていません。理由は下のカードに書かれています。",
+"First, Save Garage gets your save ready to send.": "まず、Save Garage がセーブデータを送る準備をします。",
+"Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "今は PS5 のセーブデータをそのままにしてください。削除する手順は、セーブデータの準備ができてから表示されます。",
+"Get it ready": "準備する"
 }
