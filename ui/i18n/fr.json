@@ -8372,5 +8372,10 @@
 "For Jason": "Pour Jason",
 "For Lucia": "Pour Lucia",
 "1 more whole outfit matches.": "1 autre tenue complète correspond.",
-"{0} more whole outfits match.": "{0} autres tenues complètes correspondent."
+"{0} more whole outfits match.": "{0} autres tenues complètes correspondent.",
+"In your browser, open the GitHub page below and download gta6_save_tool.py.": "Dans ton navigateur, ouvre la page GitHub ci-dessous et télécharge gta6_save_tool.py.",
+"Choose Load the file myself, then choose gta6_save_tool.py.": "Choisis « Charger le fichier moi-même », puis choisis gta6_save_tool.py.",
+"The window to choose the file can open behind Save Garage. If nothing happens, look for it on the taskbar.": "La fenêtre pour choisir le fichier peut s’ouvrir derrière Save Garage. Si rien ne se passe, cherche-la dans la barre des tâches.",
+"The window to choose the file can open behind Save Garage.": "La fenêtre pour choisir le fichier peut s’ouvrir derrière Save Garage.",
+"If nothing happens, look for it on the taskbar.": "Si rien ne se passe, cherche-la dans la barre des tâches."
 }

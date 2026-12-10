@@ -15,6 +15,9 @@
   let failure = null;   // 1.53.0: what failed, as {code, detail, log}, for the page's problem card (window.SGProblem)
   let lastAction = null;   // 1.56.0: the action behind failure, so a card's Try again does it again (RETRYABLE)
   const RETRYABLE = ['signin', 'download', 'upload', 'restore'];
+  // the codes a key file download ends with (engine/app.py xbox_fetch_keys): GitHub's answer or the network, the
+  // revocation check Windows couldn't make, a file that isn't the one expected
+  const KEY_FETCH_CODE = c => /^xbox_keys_/.test(c||'') || c==='tls_revocation_check';
   const ACCOUNT_CODES = ['xbox_game_not_played', 'xbox_cloud_not_found', 'xbox_cloud_denied', 'xbox_game_missing'];
   let requestPending = false, leaving = false;
   // Open a save from this computer (1.52.0, Pilliwinx): what /api/platform/inspect said of the file, folder or zip
@@ -25,6 +28,10 @@
   function button(action, text, disabled=false) {
     return `<button type="button" class="btn${['next','signin','confirm','download','editor','upload'].includes(action)?' primary':''}" data-xbox-action="${action}" ${disabled?'disabled':''}>${text}</button>`;
   }
+  // 1.57.0 (GitHub #209, #285, abxenq): where the steps ask for the key file, Load the file myself sits next to its
+  // download, for networks where the download fails (a blocked revocation check, a broken proxy). The picker, its way
+  // round and its route are the page's own (ui/app.js keysPicker, keysManual, keysSend, through the bridge)
+  const keysPicker = off => cloud().keys ? '' : bridge?.keysPicker?.(off) || '';
   function navMarkup() {
     const i=steps.findIndex(s=>s[0]===step);
     return `<nav class="sgxb-nav" aria-label="Xbox steps"><button class="btn quiet" data-xbox-go="${i?steps[i-1][0]:'platform'}">Previous</button><button class="btn quiet" data-xbox-go="platform">Choose your console</button><button class="btn quiet" data-xbox-go="${steps[Math.min(i+1,5)][0]}" ${i===0&&!understood?'disabled':''}>Next</button></nav>`;
@@ -89,7 +96,7 @@
       ${target?`<div class="callout sgxb-replace"><p>${fact('This slot will be replaced:',`${target.title||target.slot} · ${target.slot}`)}${c.identity?fact('Xbox account:',c.identity.gamertag):''}</p><p>The save there is replaced when you choose Send to Xbox. Your download stays as it was, and Send to Xbox downloads a fresh backup first, so Restore backup can put the old save back.</p></div>`:''}
       <p>Only the slot’s name and number change, so the game accepts the save in this slot. The game data stays exactly as it is.</p>
       <p class="note">Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental and not tested on an Xbox yet.</p>
-      <div class="row">${!c.keys?button('keys','Download the key file',busy()):''}${button('place','Put it in this slot',off||!c.keys||!target)}</div>`:''}
+      <div class="row">${!c.keys?button('keys','Download the key file',busy())+keysPicker(busy()):''}${button('place','Put it in this slot',off||!c.keys||!target)}</div>`:''}
     </div>`;
   }
   // Step 1: what this is, before anything happens. Nothing is contacted until "Check Xbox account" on step 2.
@@ -144,8 +151,8 @@
     if(step==='connect')return intro();
     if(step==='signin')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 2 of 6</span></span><h1>Sign in to Xbox</h1><p>Open the Xbox app to choose or change your account, then check the account here.</p><div class="row">${button('app','Open Xbox app')}${button('signin','Check Xbox account',disabled)}</div>${c.identity?`<div class="panel"><h2>Confirm your Xbox account</h2><p data-no-i18n>${esc(c.identity.gamertag)} · ${esc(c.identity.xuid)}</p><label for="xbox-title">Game</label><select id="xbox-title">${(c.games||[]).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select><div class="row">${button('confirm','Use this account',disabled||!c.games?.length)}</div>${!c.games?.length?`<p>${errors.xbox_game_missing}</p>`:c.games[0].inHistory===false?'<p class="note">GTA VI isn’t in this account’s Xbox game history. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.</p>':''}</div>`:''}</section>`;
     if(step==='download')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 3 of 6</span></span><h1>Download Xbox saves</h1><p>Download a complete backup of this account’s GTA VI cloud saves.</p><div class="row">${button('download','Download saves',disabled||!c.connected)}</div></section><div class="sgxb-download-content"><button type="button" class="btn" data-xbox-action="folder" ${c.batch?'':'disabled'}>${ic('data')}Open download directory</button><div class="sgxb-timestamp" data-no-i18n>${esc(c.batch||'')}</div><p>${!c.batch?(c.otherDownloads?'No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.':'No download yet'):c.restored?'Last download, kept on this computer. Download saves again before you send if you played since.':'Download complete'}</p></div>${saveList()}`;
-    if(step==='operations')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 4 of 6</span></span><h1>Operations</h1><p>The original download is kept intact. Prepared files belong in its editable folder.</p><div class="row">${button('backup','Save timestamped backup',disabled||!c.batch)}${button('folder','Open download directory',!c.batch)}${button('backup-folder','Open backup directory',!c.backupFolder)}</div><p class="sgxb-path" data-no-i18n>${esc(c.backupFolder||c.folder||'')}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}</div></section>${saveList()}`;
-    if(step==='edit')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 5 of 6</span></span><h1>Edit</h1><p>${c.batch?'Open the downloaded story saves in the editor.':'Download Xbox saves first.'}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}</div></section>`;
+    if(step==='operations')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 4 of 6</span></span><h1>Operations</h1><p>The original download is kept intact. Prepared files belong in its editable folder.</p><div class="row">${button('backup','Save timestamped backup',disabled||!c.batch)}${button('folder','Open download directory',!c.batch)}${button('backup-folder','Open backup directory',!c.backupFolder)}</div><p class="sgxb-path" data-no-i18n>${esc(c.backupFolder||c.folder||'')}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}${keysPicker(disabled)}</div></section>${saveList()}`;
+    if(step==='edit')return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 5 of 6</span></span><h1>Edit</h1><p>${c.batch?'Open the downloaded story saves in the editor.':'Download Xbox saves first.'}</p><div class="row">${button('editor',c.keys?'Open editor':'Download format keys and open editor',disabled||!c.saves?.length)}${keysPicker(disabled)}</div></section>`;
     return sendPage();
   }
   function update(st) {
@@ -170,16 +177,29 @@
   const fail = e => ({code: e?.code || 'xbox_cloud_failed', detail: e?.detail || (e?.code ? '' : e?.message || ''), log: e?.log || []});
   function problemHtml(err, level=2) {
     const j=state.job, P=window.SGProblem;
-    const jobErr = j?.kind?.startsWith('xbox-')&&j.status==='error' ? {code:j.error?.code||'xbox_cloud_failed',detail:j.error?.detail,log:j.log||[]} : null;
+    let jobErr = j?.kind?.startsWith('xbox-')&&j.status==='error' ? {code:j.error?.code||'xbox_cloud_failed',detail:j.error?.detail,log:j.log||[]} : null;
+    // an editor job that stopped at the key file is over once the key file is set up (Load the file myself, 1.57.0)
+    if(jobErr&&cloud().keys&&j.kind==='xbox-editor'&&KEY_FETCH_CODE(jobErr.code))jobErr=null;
     let e = err || failure || jobErr || (message && step==='send' ? {code:'xbox_cloud_failed',detail:message} : null);
     if(!e)return '';
+    // a key file that didn't come (any error: GitHub's answer, a blocked revocation check, a proxy, a wrong file): the
+    // card says so, then the way round it, Load the file myself (GitHub #209, #285)
+    const keys = !err&&keysFailed(e) ? bridge?.keysManual?.(busy()) || '' : '';
     // the account these are about, by its gamertag, on the card (1.57.0, fxtment, 1gorixxx)
     if(ACCOUNT_CODES.includes(e.code)&&cloud().identity?.gamertag)e={...e,account:cloud().identity.gamertag};
     // Try again: what failed, again (the action that set failure, else the failed job's kind); never for a place error
     const act = err ? null : failure ? lastAction : jobErr ? j.kind.slice(5) : null;
     const retry = RETRYABLE.includes(act) ? [act, 'Try again'] : null;
-    if(!P)return `<p class="sgxb-status sgxb-status--error" role="alert">${ic('danger')}${esc(errors[e.code]||message||errors.xbox_cloud_failed)}</p>${errorDetails()}`;
-    return P.card(e,{level,ctx:{kind:'xbox',retry,errText:c=>errors[c]||bridge?.errText?.(c)||(c==='xbox_cloud_failed'&&message)||errors.xbox_cloud_failed}});
+    if(!P)return `<p class="sgxb-status sgxb-status--error" role="alert">${ic('danger')}${esc(errors[e.code]||message||errors.xbox_cloud_failed)}</p>${errorDetails()}${keys}`;
+    return P.card(e,{level,ctx:{kind:'xbox',retry,errText:c=>errors[c]||bridge?.errText?.(c)||(c==='xbox_cloud_failed'&&message)||errors.xbox_cloud_failed}})+keys;
+  }
+  // whether what failed was the key file: an action that downloaded it (failure.keys, set in perform and loadKeys), a
+  // key file code, or an editor job whose key download Windows stopped, while the key file still isn't set up
+  function keysFailed(e) {
+    if(cloud().keys)return false;
+    if(/^xbox_keys_/.test(e.code||''))return true;
+    if(failure)return failure.keys===true;
+    return state.job?.kind==='xbox-editor'&&KEY_FETCH_CODE(e.code);
   }
   function errorText() {
     if(message)return message;
@@ -204,6 +224,8 @@
     if(action==='next'){if(understood)go('signin');return;}
     if(['upload','send-edits'].includes(action)){await send(false);return;}
     if(action==='restore'){await send(true);return;}
+    // the key file is downloaded by Download the key file, and by Download format keys and open editor when it is missing
+    const fetchesKeys = action==='keys' || (action==='editor'&&!cloud().keys);
     requestPending=true;message='';failure=null;lastAction=action;bridge.refresh();
     try {
       if(action==='keys'){await bridge.request('/api/xbox/keys',{fetch:true});return;}
@@ -219,8 +241,23 @@
         if(action==='confirm'&&step===origin)go('download');
         if(action==='editor'&&step===origin)go('edit');
       }
-    } catch(e){message=errors[e.code]||e.message||errors.xbox_cloud_failed;failure=fail(e);}
+    } catch(e){message=errors[e.code]||e.message||errors.xbox_cloud_failed;failure={...fail(e),keys:fetchesKeys};}
     finally{requestPending=false;bridge.refresh();}
+  }
+  // Load the file myself (1.57.0, GitHub #209, #285): the key file the player saved from the browser, sent as the
+  // fold-out below the file picker sends it (bridge.loadKeys, ui/app.js keysSend). On the Edit step the editor opens
+  // next, as it does when the step is reached with the key file set up
+  async function loadKeys(file) {
+    if(busy()||!bridge?.loadKeys)return;
+    requestPending=true;message='';failure=null;lastAction='keys';bridge.refresh();
+    let ok=false;
+    try {
+      await bridge.loadKeys(file);
+      message=step==='send'?'':'Key file ready';ok=true;   // on Send back a message is that step's error
+      update(await bridge.request('/api/state').catch(()=>state));   // cloud.keys now, not at the next poll
+    } catch(e){message=errText(e);failure={...fail(e),keys:true};}
+    finally{requestPending=false;bridge.refresh();}
+    if(ok&&step==='edit'&&cloud().batch&&cloud().keys&&!cloud().editorActive&&!busy())perform('editor');
   }
   // a file, or a folder made into one zip as the PS5 flow does (bridge.zipFolder): kept and read by /api/platform/inspect
   async function placeOpen(blob, name) {
@@ -334,7 +371,8 @@
     if(e.target.id==='xbox-place-folder')placeFolder(e.target.files);
     if(e.target.id==='xbox-place-save'){place.save=Number(e.target.value);bridge?.refresh();}
     if(e.target.id==='xbox-place-slot'){place.container=e.target.value;bridge?.refresh();}
-    if(e.target.matches?.('[data-xbox-ack]')){understood=e.target.checked;bridge?.refresh();}
+    if(e.target.matches?.('[data-xbox-ack]')){understood=e.target.checked;bridge?.refresh();return;}
+    if(e.target.matches?.('[data-xbox-keys-file]')){const f=e.target.files?.[0];e.target.value='';if(f)loadKeys(f);}
   });
   window.SGXboxFlow=Object.freeze({steps,errors,bind:b=>{bridge=b;},update,go,getStep:()=>step,renderInto,
     renderStatus,renderRoute,uploadNotice,uploadWarning:UPLOAD_WARNING,editorNav:navMarkup,editorSend,localPanel});
