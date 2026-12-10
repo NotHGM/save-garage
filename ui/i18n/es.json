@@ -8311,5 +8311,7 @@
 "Save Garage found {0} file, and it doesn’t look like a GTA VI story save:": "Save Garage encontró {0} archivo, y no parece una partida del modo historia de GTA VI:",
 "Save Garage found {0} files, and none looks like a GTA VI story save:": "Save Garage encontró {0} archivos, y ninguno parece una partida del modo historia de GTA VI:",
 "A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "Una partida del modo historia de GTA VI es un archivo con un nombre como SARC0001 o memory.dat (descifrada), o sdimg_SAVEDATASARC0001 o sdimg_sce_sdmemory (cifrada).",
-"These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "Son imágenes de partida de PS5 cifradas (sdimg_…). Ábrelas con Abre una partida cifrada, más abajo."
+"These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "Son imágenes de partida de PS5 cifradas (sdimg_…). Ábrelas con Abre una partida cifrada, más abajo.",
+"Also new: the Anime Akane, the Akane with the anime wrap that is parked at a house in the Keys (game configuration {0}). A player found it in their own save and shared it as a car code.": "También nuevo: el Anime Akane, el Akane con el vinilo de anime que está aparcado junto a una casa en los Keys (configuración del juego {0}). Un jugador lo encontró en su propia partida y lo compartió como código de coche.",
+"Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.": "Encontrado en la partida de un jugador: compartió este coche como código y resultó ser una de las versiones del Akane que tiene el propio juego."
 }

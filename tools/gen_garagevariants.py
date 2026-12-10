@@ -29,6 +29,14 @@ WHAT COMES OUT (each checked as below)
     the pig ears and light bar roof part (c8351e9e), the front plow (impaler5_scoop), cyan headlights and pink exhaust
     flames. It is no standout of the game (none of someasshole's 269 recipes is an impaler5) and no emergency
     configuration (no siren pattern), so it is a look like the others, keyed joaat('impaler5_config_8').
+    1.57.0: the Anime Akane (akane configuration 5, a Discord request; dev_scratch/research/animeakane-157.md). Found
+    through a car share code a player (dangar._.) took from their own save: its OriginalPresets is 06e1588a and its
+    words are configuration 5's (155 of its 156) less five part group picks, plus one small sticker part. 06e1588a is
+    configuration 5's own name in the game's vehicle data (struct 51019114, field at +8, packs.rpf@946a010; SixNG
+    doesn't copy it to vehicles.json), so it is the key and the preset written, as for the Comet S2 hardtop. The anime
+    wrap is its livery part 31c04842 (slot livery 805d8f10): four anime stickers that liveries.json doesn't list,
+    because no variation brand of the Akane names it. Only configuration 5 has it (FEATURE checks).
+  FROM_SAVE: the looks first found through a player's own save (the page says so on their card).
   STANDOUTS: the game's standouts no table offered yet (someasshole's 269 recipes less the ones standoutdata,
     garagelooks and garagepolicevariants have), keyed (model, preset) and written with that preset (the game keeps a
     standout's preset in its row, OriginalPresets). Only land vehicles a garage holds whose recipe is on the model's
@@ -98,9 +106,17 @@ LOOKS = (
     ('impaler5', 8, None, "Pig Police '95 Impaler SZ (configuration 8)",
      'the pig ears and light bar on the roof (impaler5 roof c8351e9e), the front plow (impaler5_scoop), cyan headlights '
      'and pink exhaust flames: the car of the heist on the track (Discord request, 1.57.0)'),
+    ('akane', 5, 0x06e1588a, 'Anime Akane',
+     'the anime wrap (livery part 31c04842: four anime stickers), street rims (rim_street_020): the car parked at a '
+     'house in the Keys; the game keeps it as OriginalPresets 06e1588a (a player\'s share code, Discord request, 1.57.0)'),
 )
-# looks that are not a body kit (no body_kit part to check): the Comet S2 hardtop's roof, the pig Impaler's roof and plow
-NOT_KIT = ('comet7', 'impaler5')
+# looks that are not a body kit (no body_kit part to check): the Comet S2 hardtop's roof, the pig Impaler's roof and
+# plow, the Anime Akane's livery
+NOT_KIT = ('comet7', 'impaler5', 'akane')
+# a look's own part that only its configuration of the model has: the Anime Akane's anime livery
+FEATURE = {('akane', 5): 0x31c04842}
+# looks first found through a player's own save: (model, configuration) -> where from
+FROM_SAVE = {('akane', 5): "a car share code dangar._. (Discord) took from their own save, 10 Dec 2026"}
 BODY_KIT = J('body_kit')
 # MISSION (1.55.0): the game's mission versions offered as looks of their base model: (variant hash, base model, what it
 # is or None). The variant's display name (the '70 Reclaimer Tow) or a standout recipe of the same parts (the Speedy
@@ -196,6 +212,10 @@ def build_looks(V):
         kit = {int(x['name'], 16) for x in V[name]['mods'] if int(x['slot'], 16) == BODY_KIT}
         if name not in NOT_KIT and not kit.intersection(raw):
             raise SystemExit('%s %d: no body_kit part' % (name, n))
+        if (name, n) in FEATURE:
+            w = FEATURE[name, n]
+            if [i for i, c in enumerate(V[name]['configurations']) if w in map(part_hash, c['parts'])] != [n]:
+                raise SystemExit('%s %d: part %08x is not its own' % (name, n, w))
         key = preset if preset is not None else J('%s_config_%d' % (name, n))
         parts = words_of(names)
         for (m2, p2), r2 in BASE.items():
@@ -203,7 +223,7 @@ def build_looks(V):
                 raise SystemExit('%s %d: offered already as %s' % (name, n, r2['name']))
         r = recipe_of(mh, key, label, "The game's own vehicle data (%s configuration %d)" % (name, n), parts,
                       preset or 0)
-        out.append({'model': mh, 'key': key, 'config': n, 'note': note, 'recipe': r})
+        out.append({'model': mh, 'key': key, 'config': n, 'note': note, 'recipe': r, 'from_save': FROM_SAVE.get((name, n))})
     return out
 
 
@@ -412,6 +432,9 @@ def render(stock, looks, standouts, called, mission, left, pspec):
     L.append('}')
     L.append('OVERSIZED = frozenset({%s})' % ', '.join('(0x%08x, 0x%08x)' % (x['model'], x['key'])
                                                     for x in standouts if x['key'] in OVERSIZED))
+    L.append('FROM_SAVE = {')
+    L.extend('    (0x%08x, 0x%08x): %r,' % (x['model'], x['key'], x['from_save']) for x in looks if x.get('from_save'))
+    L.append('}')
     L.append('POLICE_SPEC = {')
     L.extend('    0x%08x: 0x%08x,   # %s' % x for x in pspec)
     L.append('}')

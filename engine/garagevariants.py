@@ -715,6 +715,37 @@ LOOKS = {
         ),
         'children': ((0x7521f812, 0x3e1c20fe, False), (0xf976a238, 0x25b2c8c1, False), (0xd43ad209, 0x1ec7fb17, False), (0x9b13bceb, 0x80e15054, False), (0x7e417c7c, 0xbdce668b, False), (0x53511513, 0x23c538be, False),),
     },
+    (0x8777ee43, 0x06e1588a): {
+        'name': 'Anime Akane',
+        'source': "The game's own vehicle data (akane configuration 5)",
+        'spec': 0xbcb17d6c,
+        'item': 0x83e6fb1e,
+        'saved_preset': 0x06e1588a,
+        'checksum': 0x62a3f0f9,
+        'parts': (
+            0x36709cc8, 0x63bb6afb, 0xa86b1720, 0xb0ce883c, 0x3a5e7f0c, 0xf1cf0d89, 0xc59a03ab, 0x0d4b6f95,
+            0x29282632, 0xfa62e35f, 0x8b1ea617, 0x547568b0, 0xa47c7007, 0xfb34bc59, 0x5aa7d621, 0xc2864e17,
+            0x89f1a5a2, 0x56544852, 0x05f50f71, 0xe4b53d8d, 0xbc9e52e4, 0x582ae550, 0x13dfa405, 0x1771567a,
+            0x5e7b5550, 0x89f88ab3, 0x674d1aa8, 0xbcf151cd, 0x2a99048e, 0x19e54102, 0xc37bfb6b, 0x785d7af9,
+            0x78a686bb, 0x80a306cf, 0x0f6f331d, 0x9dbf0777, 0xfb76ceb1, 0x6fdfbf3f, 0xf33fd98e, 0xfe4cfd61,
+            0x97452b3f, 0x8bc9c2d9, 0xa4d10587, 0x4879d584, 0x00d34c67, 0xfb581211, 0x99f16c5d, 0xaacce8a4,
+            0x172cc303, 0x67d53b08, 0x119237e7, 0xe3ce7611, 0xbc61f4c6, 0x4f1b49cc, 0xc387adfc, 0x00adcc14,
+            0xfa5a1089, 0x7984f91e, 0x312fcc96, 0x477493a9, 0x4cc73b1c, 0xbcae4d03, 0xf57eab20, 0x3f9f208e,
+            0x58b554bc, 0xb7a8aecb, 0xaa662af1, 0x32303747, 0x80b9ac3b, 0x4e6785f5, 0x83168010, 0x5b57d780,
+            0xe32a28fd, 0xa05b2ad8, 0xb8a8476e, 0xeaa2e2a1, 0x5b4da05c, 0x4ba5b062, 0xdf63b641, 0xb78efcfb,
+            0xe902fd85, 0x438ad57a, 0x30adfe19, 0xb8539b74, 0xb221bcfd, 0x54a6518a, 0x0cb1e248, 0xcafe424f,
+            0x18dff192, 0x1bf8da35, 0xe6ba1cef, 0x8436fb70, 0x41f7625a, 0xe2ad0394, 0x6fc679ee, 0x79bd3c46,
+            0x24d289d8, 0x80dea2ce, 0x102e0f49, 0xdf241e6f, 0x724aa8db, 0xc8f9de8d, 0x4c60ba8f, 0x249f84d3,
+            0x494a68d9, 0x0626b6c5, 0x8a98c3c5, 0x9b754447, 0x83f17461, 0xde6c6db6, 0x2fa4bf9e, 0x68db4388,
+            0xc6f33f04, 0xc93de0ef, 0x85d43c26, 0x8019a39f, 0x41794ed6, 0xa387b615, 0x824ce3fb, 0x31c04842,
+            0x9438ce08, 0x565bd799, 0xcba0e700, 0xd2a86560, 0x1c06d296, 0xebb563de, 0x7aded864, 0xfdc9d78a,
+            0x683f9392, 0xd8f61c7f, 0x7062ded2, 0x81c0c69b, 0xb55b92f2, 0xb652a0bb, 0xf3dd47ef, 0x0aa235cb,
+            0x42f9fbfd, 0x18b078d1, 0x86dc1a2a, 0x70ba620a, 0x0180c1fb, 0xd5cb132d, 0xd8882d17, 0xb6831b62,
+            0x69f4d17a, 0xf5a0cb8f, 0x8f6c99f0, 0xf8273c61, 0x232be68a, 0xb2bfa7a8, 0x1a0723f2, 0xa4e4684d,
+            0x8fcf34b3, 0x4ea635db, 0xabafccff, 0xa2bd2634, 0x5dbe22d4, 0x6e48e7fb, 0xdc67eca1, 0x14d5ca7f,
+        ),
+        'children': ((0x7521f812, 0x92f5fdba, False), (0xf976a238, 0xfc278688, False), (0xd43ad209, 0xde71d8c6, False), (0x9b13bceb, 0xd0f6d695, False), (0x7e417c7c, 0x301ccc1c, False), (0x53511513, 0x23c538be, False),),
+    },
 }
 STANDOUTS = {
     (0x1779bdf3, 0x22fba983): {
@@ -6784,6 +6815,7 @@ CONFIG = {
     (0x0bba2261, 0xcc84da4d): 18,
     (0x462fe277, 0x2199ea87): 6,
     (0xe3788bb1, 0xf28ebc27): 8,
+    (0x8777ee43, 0x06e1588a): 5,
     (0x1779bdf3, 0x22fba983): 1,
     (0xd2389392, 0xec7e898f): 14,
     (0xe2234987, 0xbf21b971): 7,
@@ -7009,6 +7041,7 @@ NOTE = {
     (0x0bba2261, 0xcc84da4d): 'the body kit with the wide arches',
     (0x462fe277, 0x2199ea87): 'the body kit with the wide arches',
     (0xe3788bb1, 0xf28ebc27): 'the pig ears and light bar on the roof (impaler5 roof c8351e9e), the front plow (impaler5_scoop), cyan headlights and pink exhaust flames: the car of the heist on the track (Discord request, 1.57.0)',
+    (0x8777ee43, 0x06e1588a): "the anime wrap (livery part 31c04842: four anime stickers), street rims (rim_street_020): the car parked at a house in the Keys; the game keeps it as OriginalPresets 06e1588a (a player's share code, Discord request, 1.57.0)",
     (0xb802dd46, 0xecb1223f): 'GitHub #170: clips and explodes when its garage door is opened; call it with ScooterBrothers',
     (0x920016f1, 0x0db71d5f): "called with ScooterBrothers in a road car's slot: a garage holds no Aircraft",
     (0x2a54c47d, 0x3c230275): "called with ScooterBrothers in a road car's slot: a garage holds no Aircraft",
@@ -7089,6 +7122,9 @@ DROPPED = {
     (0x5a9ec131, 0xe88ccbbd): 3,
 }
 OVERSIZED = frozenset({(0xb802dd46, 0xecb1223f)})
+FROM_SAVE = {
+    (0x8777ee43, 0x06e1588a): 'a car share code dangar._. (Discord) took from their own save, 10 Dec 2026',
+}
 POLICE_SPEC = {
     0xfdaebf27: 0x186742c0,   # aleutian
     0xd09e6bcd: 0x780f5bbd,   # ambulance2

@@ -13067,6 +13067,7 @@
     const note = v.oversized ? `<p class="note warn ga-card-note">${esc(GA_OVERSIZED)}</p>`
       : v.called ? `${gaCallPs5Only('ga-card-note')}<p class="note warn ga-card-note">${esc(GA_CALL_NOTE)}</p>`
       : v.mission && v.dropped ? `<p class="note ga-card-note">${esc(v.dropped === 1 ? GA_MISSION_DROPPED_1 : GA_MISSION_DROPPED.replace('{0}', nf.format(v.dropped)))}</p>`
+      : v.look && v.fromSave ? `<p class="note ga-card-note">${esc(GA_FROM_SAVE)}</p>`
       : !v.look && !v.game && !v.called && !v.mission && v.note ? `<p class="note warn ga-card-note">${esc(v.note)}</p>` : '';
     // a mission look's configuration number is the mission version's: its 3D view is that version's model, if there is one
     const m3 = v.mission ? (m ? gaM3d({...m, model: v.mission}, v.config) : '') : gaM3d(m, v.config);
@@ -13088,6 +13089,8 @@
   // Game configuration looks (garage.py GAME CONFIGURATION LOOKS; 1.52.0): the game's own configurations of a car with a
   // part the Mod shop can't fit (the '88 Comet's wide fenders, a body kit), added whole the way the standouts are, into
   // the garage and spot picked above. Not tested on a PS5.
+  // 1.57.0: a look first found through a player's own save (garage.py read() fromSave: the Anime Akane)
+  const GA_FROM_SAVE = 'Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.';
   function gaConfigLooks(s, can) {
     const X = gaIndex(S.garage[s.file]), n = gaStandoutPicked(gaDraft(s.file));
     const list = [...X.standouts].filter(([, v]) => v.look);
@@ -13096,7 +13099,8 @@
         <p>The game’s own versions of a car with parts the Mod shop can’t fit, such as the wide fenders of the street racer’s ’88 Comet. Each one is added with the part list the game uses for it, without a tracker, into a free spot of a garage you already own.</p>
         <p>Not tested on a PS5 yet.</p>
         <p>New: the Comet S2 hardtop (data from nichtlegacy) and widebody versions of the ’90 Elegy and the Dubsta.</p>
-        <p>New in this version: the pig police ’95 Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration 8).</p></div>
+        <p>New in this version: the pig police ’95 Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration 8).</p>
+        <p>Also new: the Anime Akane, the Akane with the anime wrap that is parked at a house in the Keys (game configuration 5). A player found it in their own save and shared it as a car code.</p></div>
       <ul class="ga-grid so-grid">${list.map(([id, v]) => gaStandoutCard(X, id, v, n[id] || 0, can)).join('')}</ul></div>`;
   }
   // GAME VARIANTS (garage.py, 1.54.0): the game's standouts no list had, from the game's own data (someasshole's
@@ -20702,7 +20706,7 @@
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer caracara pulsebike rocket bike', {tab: 'garage', ga: 'special'}],
     ['Standout vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'standout unique', {tab: 'garage', ga: 'special', find: 'Standout vehicles'}],
-    ['Game configuration looks', [W_EDIT, W_GA, 'Edition & Special'], 'widebody comet config hardtop elegy dubsta impaler pig police', {tab: 'garage', ga: 'special', find: 'Game configuration looks'}],
+    ['Game configuration looks', [W_EDIT, W_GA, 'Edition & Special'], 'widebody comet config hardtop elegy dubsta impaler pig police anime akane wrap itasha', {tab: 'garage', ga: 'special', find: 'Game configuration looks'}],
     ['More standouts from the game’s data', [W_EDIT, W_GA, 'Edition & Special'], 'standout game data bret rebel', {tab: 'garage', ga: 'special', find: 'More standouts from the game’s data'}],
     ['Aircraft standouts', [W_EDIT, W_GA, 'Edition & Special'], 'standout aircraft plane helicopter shamal maverick mallard scooterbrothers', {tab: 'garage', ga: 'special', find: 'Aircraft standouts'}],
     ['Mission versions', [W_EDIT, W_GA, 'Edition & Special'], 'mission version rally sugoi bison reclaimer tow boomazoom', {tab: 'garage', ga: 'special', find: 'Mission versions'}],
