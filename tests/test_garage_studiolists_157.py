@@ -72,7 +72,8 @@ const geCars = () => { const out = [car, car2]; if (S.ga.ge.sel.startsWith('m:')
 const geCar = () => geCars().find(c => c.id === S.ga.ge.sel);
 const geSlots = (file, model) => SLOTS[model] || [];
 const gePicks = (file, c) => c.kind === 'model' ? S.ga.ge.look[c.id] || {} : draft.mods[c.v.key] || {};
-const geSwaps = () => ({}), pmStore = () => ({}), GE_PS = {names: {}};
+const geSwaps = () => ({}), GE_PS = {names: {}};
+const pmStore = (file, c, make) => { if (c.kind !== 'car') return {}; if (make) draft.mm[c.v.key] ||= {}; return draft.mm[c.v.key] || {}; };
 const geName = (file, p) => NAMES[p] ?? null;
 const geOptions = (file, sl) => sl.options.map((p, i) => ({p, i, name: NAMES[p] ?? null}));
 const geSource = () => ({gv: null});
@@ -81,7 +82,12 @@ const gaPicImg = () => '<img>', gaPickModel = m => m, m3dQualitySel = () => '<se
 const GE_TINTS = ['Stock'], GE_SLOT = {}, geSlotLabel = sl => sl.label || GE_SLOT[sl.slot] || `Slot ${sl.slot}`, gaPlateCtl = () => '', G3D_MOD_SYNC = null;
 const pmGarage = () => ({aabbccdd: {}, '11223344': {}, '55667788': {}});
 const MM_CATS = [], PM_PRESETS = [], MM_CAT_OF = {}, pmPresetOn = () => false, MMT = {tab: 'quick'};
-const mmKeep = () => {}, pmDropEmpty = () => {}, pmWrites = () => true, pmPreset = () => {};
+// 1.57.0 STUDIO PARITY: the Garage's Experimental switch (mmX) and its note; the list picks saved as words go to pmStore
+const mmX = () => EXP, MM_X_OFF = 'Turn on Experimental at the top of the Garage tab to put these on.', pmGlPresets = () => [], mmGlPresets = () => [], pmPresetById = () => null;
+const pmOwnWords = () => new Set(), mmSaved = () => [];
+const mmKeep = () => {}, pmPreset = () => {};
+const pmWrites = (f, c) => c.kind === 'car' && !!c.v?.modEdit;      // as the page's own
+const pmDropEmpty = (f, c) => { if (c.kind === 'car' && draft.mm[c.v.key] && !Object.keys(draft.mm[c.v.key]).length) delete draft.mm[c.v.key]; };
 const GE_GROUPS = [['wheels', 'Wheels', ['rims', 'wheel_rim_size']], ['front', 'Front and back', ['bumper_f']],
   ['finish', 'Part finishes', ['respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1']]];
 const joaat = t => { let h = 0; for (const ch of String(t).toLowerCase()) { h = (h + ch.charCodeAt(0)) >>> 0; h = (h + (h << 10)) >>> 0; h = (h ^ (h >>> 6)) >>> 0; }
@@ -117,15 +123,26 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   ST.cat = 'body';
   let h = stEditor(s, {});
   assert.match(h, /data-act="st-open" data-slot="doors"/);
-  assert.match(h, /Doors<span class="st-only">Shown only<\\/span>/);
+  assert.match(h, /Doors<span class="st-only">Experimental<\\/span>/);       // 1.57.0: saved as words, experimental
   assert.match(h, /Forged Carbon 2 Matte/);                     // the record's word of the list, by its carbon name
   ST.cat = 'more'; h = stEditor(s, {});
-  assert.match(h, /Unnamed list c0ffee00<span class="st-only">Shown only<\\/span><span class="st-only">Not shown in 3D<\\/span>/);
-  // a parked car: the extra list is disabled and says why; its options carry the fitment mark
+  assert.match(h, /Unnamed list c0ffee00<span class="st-only">Experimental<\\/span><span class="st-only">Not shown in 3D<\\/span>/);
+  // a parked car: the extra list is saved as words (1.57.0), so with Experimental off it is disabled and says how to
+  // unlock it; its options carry the fitment mark
   stAct({dataset: {act: 'st-open', slot: 'doors'}, querySelector: () => null});
   h = stEditor(s, {});
-  assert.match(h, /data-slot="doors" data-p="0000000d" disabled/);
-  assert.match(h, /The Mod shop has no list for this part, so Save Garage can’t write it/);
+  assert.match(h, /data-act="st-chpick" data-slot="doors" data-p="0000000d" disabled/);
+  assert.match(h, /A pick is saved as the car’s part words/);
+  assert.match(h, /Turn on Experimental at the top of the Garage tab/);
+  stAct({dataset: {act: 'st-chpick', slot: 'doors', p: '0000000d'}, querySelector: () => null});
+  assert.deepEqual(draft.mm, {});                                // nothing with Experimental off
+  EXP = true;
+  stAct({dataset: {act: 'st-chpick', slot: 'doors', p: '0000000d'}, querySelector: () => ({textContent: 'Gloss Carbon Door'})});
+  assert.deepEqual(draft.mm['00000001']['ch:doors'], {clean: true, x: true, from: '', ch: 'doors', put: ['0000000d'], drop: ['000000d2']});
+  h = stEditor(s, {}); assert.match(h, /data-act="st-chpick" data-slot="doors" data-p="0000000d" >/);
+  stAct({dataset: {act: 'st-undo'}});
+  assert.deepEqual(draft.mm, {});
+  EXP = false;
   assert.match(h, /title="Also on: Comet"/);
   // the sizing list (Mod shop slot) is number-sorted
   ST.slot = 'wheel_rim_size'; h = stEditor(s, {});
@@ -135,7 +152,8 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   ST.slot = 'bumper_f'; h = stEditor(s, {});
   assert.match(h, /data-slot="bumper_f" data-p="0000000b" >/);
   assert.match(h, /More options of this car/);
-  assert.match(h, /data-slot="bumper_f" data-p="0000000c" disabled>\\s*<span class="st-opt-n" data-no-i18n>Option 3<\\/span><span class="st-tag">Not shown in 3D<\\/span>/);
+  // the data's third option is saved as words (1.57.0, Experimental, which is on here)
+  assert.match(h, /data-act="st-chpick" data-slot="bumper_f" data-p="0000000c" >\\s*<span class="st-opt-n" data-no-i18n>Option 3<\\/span><span class="st-tag">Not shown in 3D<\\/span>/);
   assert.match(h, /data-p="0000000b" >[\\s\\S]*?Also on: Elegy/);
   // the unnamed list, number-sorted by the data's names
   ST.slot = 'c0ffee00'; h = stEditor(s, {});
@@ -148,12 +166,13 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   assert.equal(ST.toast.text, 'Doors: Gloss Carbon Door');
   assert.deepEqual(draft.mods, {});
   S.ga.ge.sel = 'v:00000001'; ST.slot = '';
-  // HANDLING and FITMENT in the Car section
+  // HANDLING in the Car section; the cars sharing parts lead the Merge list (1.57.0: expcodes' flow)
   ST.cat = 'car'; h = stEditor(s, {});
   assert.match(h, /Handling/); assert.match(h, /Weight[\\s\\S]*?1,430 kg/); assert.match(h, /Steering angle[\\s\\S]*?42.1°/); assert.match(h, /Forward gears/);
-  assert.match(h, /Fitment from other cars/);
   assert.deepEqual(stFitCars('aabbccdd'), [['55667788', 2], ['11223344', 1]]);
-  assert.match(h, /data-act="st-pickcar" data-m="55667788"[\\s\\S]*?2 shared parts/);
+  ST.cat = 'merge'; h = stEditor(s, {});
+  assert.match(h, /data-act="st-mg-from" data-m="55667788"[\\s\\S]*?2 shared parts/);
+  ST.cat = 'car';
   assert.equal(stHandUi({model: '55667788'}), '');
   assert.equal(stHandRank('mass', 1430), 0); assert.equal(stHandRank('mass', 2000), 100);
   // BACK TO FACTORY: nothing to do yet; then a bumper and a finish picked, and back, as one Undo step
@@ -354,10 +373,15 @@ class StudioListsWiring(unittest.TestCase):
         cls.act = cls.app[i:cls.app.index('\n  }\n', i)]
 
     def test_writes_only_through_the_mod_shop(self):
+        # 1.57.0 (STUDIO PARITY, deliberately changed): besides the Mod shop's own edit (geSelect), the studio now saves a
+        # list's pick as words ('ch:<slot>') and merges other cars' parts, both through Merge Cars' store (pmStore,
+        # written as mmSwaps); a list pick and a fitment merge carry x (EXPERIMENTAL). Nothing else is written.
         self.assertNotIn('api(', self.block)
-        self.assertNotIn('g.mods', self.block)
-        self.assertNotIn('g.mm', self.block)
-        self.assertNotIn('pmStore(s.file, car, true)', self.block)
+        self.assertNotIn('g.mm', self.block.replace('gaDraft(file).mm?.', ''))
+        par = self.block[self.block.index('  // ---- MY MODS 1.57.0, STUDIO PARITY'):self.block.index('  // BACK TO FACTORY')]
+        self.assertIn("store[k] = {clean: true, x: true, from: '', ch: sl.slot", par)
+        self.assertIn('if (fit) { e.x = true; e.fit = slot; }', par)
+        self.assertEqual(len(re.findall(r'pmStore\(s\.file, car, true\)', self.block)), 3)   # stChPut, stFitClash, stMgPick
         self.assertEqual(len(re.findall(r'geSelect\(\{dataset: \{geSlot: ', self.block)), 3)   # back to factory, full carbon, a preset
         self.assertNotIn('g.mods', self.act[self.act.index("'st-fresh'"):self.act.index("'st-undo'")])
         self.assertIn("fetch('studio/studio-cars.json')", self.block)

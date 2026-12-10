@@ -201,7 +201,7 @@ class ThePage(unittest.TestCase):
         self.assertIn('const mmSwaps = Object.entries(g.mm || {}).map(', app)
         self.assertIn('...(mmSwaps.length ? {mmSwaps} : {})', app)
         # Merge Cars is its own Garage sub tab, separate from the Mod shop (studio)
-        self.assertIn("['merge', 'Merge Cars', 'sparkles'", app)
+        self.assertIn("['merge', 'Car Editor Studio', 'sparkles'", app)    # 1.57.0: the tab opens the studio (expcodes' flow)
         self.assertIn("sub === 'merge' ? mmEditor(s, plan)", app)
         # the 3D side: click a part and fit a foreign part
         self.assertIn('mmPick(x, y)', viewer)
@@ -239,7 +239,7 @@ class ButtonsAreWired(unittest.TestCase):
     def test_merge_tab_opens(self):
         # the sub-tab is routed to its editor and (the #221 lesson) has a lead, so opening it renders instead of throwing
         self.assertIn("sub === 'merge' ? mmEditor(s, plan)", self.app)
-        self.assertIn("['merge', 'Merge Cars', 'sparkles'", self.app)
+        self.assertIn("['merge', 'Car Editor Studio', 'sparkles'", self.app)    # 1.57.0: the tab opens the studio
         lead = self.app[self.app.index('const GA3_LEAD = {'):]
         lead = lead[:lead.index('\n  };')]
         self.assertIn('merge:', lead)

@@ -10773,7 +10773,7 @@
     const tabs = [
       ['mine', 'Your garages', 'car', nf.format(totalCars), mineStaged],
       ['studio', 'Mod shop', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {})]).size + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],
-      ['merge', 'Merge Cars', 'sparkles', nf.format(geCars(s, plan).length), Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length).length],   // MY MODS
+      ['merge', 'Car Editor Studio', 'sparkles', nf.format(geCars(s, plan).length), Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length).length],   // MY MODS
       ['trunks', 'Trunks', 'trunk', nf.format((G.vehicles || []).filter(v => (v.trunk?.size || 0) > 0).length), Object.keys(g.trunks || {}).length + Object.values(g.add || {}).filter(a => a?.trunkEdit).length],
       ['add', 'Add a car', 'plus', nf.format(visCatalog), addPicks, addActive],
       ['police', 'Police & emergency', 'wanted', nf.format((G.policeLooks || []).length), polPicks],
@@ -13015,6 +13015,8 @@
     const out = {}, cur = car.kind === 'car' ? car.v.mods?.slots || {} : {};
     for (const [k, x] of Object.entries(cur)) if (x?.part) out[joaat(k)] = x.part;
     for (const [k, p] of Object.entries(gePicks(file, car))) { const h = /^[0-9a-f]{8}$/.test(k) ? k : joaat(k); if (p) out[h] = p; else delete out[h]; }
+    // MY MODS 1.57.0: a list's pick saved as words (Car Editor Studio, 'ch:<slot>') shows on the car too
+    if (car.kind === 'car' && car.v?.key) for (const m of Object.values(gaDraft(file).mm?.[car.v.key] || {})) if (m?.ch) { const h = /^[0-9a-f]{8}$/.test(m.ch) ? m.ch : joaat(m.ch); if (m.put?.[0]) out[h] = m.put[0]; else delete out[h]; }
     return out;
   }
   function geSource(car) {
@@ -13242,7 +13244,7 @@
   const ST = {on: false, from: '', cat: 'body', slot: '', q: '', y: 0, back: 0, all: false, hist: [], fut: [], toast: null};
   const ST_MINE = 'Car Editor Studio (My Mods) is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage. A pick here is the Mod shop’s own edit and is written the same way. Keep a backup of your save.';
   const ST_CATS = [['car', 'Car', 'car'], ['presets', 'Presets', 'sparkles'], ['paint', 'Paint', 'palette'], ['wheels', 'Wheels', 'gauge'], ['body', 'Body', 'car'],
-    ['lights', 'Lights', 'sparkles'], ['interior', 'Interior', 'user'], ['plate', 'Plate', 'tag'], ['more', 'More', 'sliders']];
+    ['lights', 'Lights', 'sparkles'], ['interior', 'Interior', 'user'], ['plate', 'Plate', 'tag'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']];
   // the Mod shop's groups (GE_GROUPS, with their own headings) in the studio's sections; the livery and the interior
   // finishes have sections of their own, any slot no group lists goes under More
   const ST_GROUPS = {paint: [['livery', 'Livery'], ['finish', 'Part finishes']], wheels: [['wheels', 'Wheels']],
@@ -13260,11 +13262,13 @@
   // the studio's state of a car: the part picked or fitted for each slot, and its name
   function stInfo(s, car) {
     const slots = geSlots(s.file, car.model) || [], picks = gePicks(s.file, car), sw = geSwaps(s.file, car);
-    const has = sl => Object.prototype.hasOwnProperty.call(picks, sl.slot);
     // a list only the studio data has: the record's word of that list (a parked car), else nothing known
     const now = sl => car.kind !== 'car' ? null : sl.extra ? (car.v.mods?.words || []).map(w => String(w).toLowerCase()).find(w => sl.options.includes(w)) ?? null
       : car.v.mods?.slots?.[sl.slot]?.part ?? null;
-    const cur = sl => has(sl) ? picks[sl.slot] : sw[sl.slot]?.part || now(sl);
+    // MY MODS 1.57.0: a list's pick saved as words ('ch:<slot>', STUDIO PARITY) is the slot's pick
+    const ch = sl => { const m = stCh(s, car, sl.slot); return m ? (m.put?.[0] ?? null) : undefined; };
+    const has = sl => Object.prototype.hasOwnProperty.call(picks, sl.slot) || ch(sl) !== undefined;
+    const cur = sl => ch(sl) !== undefined ? ch(sl) : Object.prototype.hasOwnProperty.call(picks, sl.slot) ? picks[sl.slot] : sw[sl.slot]?.part || now(sl);
     const name = (sl, p) => {
       if (p == null || p === '') return T('Stock');
       const o = geOptions(s.file, sl).find(x => x.p === p), n = stName(s.file, p);
@@ -13293,15 +13297,17 @@
     for (const sl of every) { const g = stSlotGroup(sl); (byCat[stCatOf(g)] ||= []).push([g, sl]); }
     // MY MODS: a list none of whose options the 3D view can draw says so on its row
     const unseen = sl => sl.model3d === false || (!!cd && !!(cd.o?.[sl.slot] || []).length && (cd.n3d || cd.o[sl.slot].every(p => no3d.has(p))));
-    const nCat = k => (byCat[k] || []).filter(([, sl]) => info.changed(sl)).length;
+    const nCat = k => k === 'merge' ? stMgMine(s, car).length : (byCat[k] || []).filter(([, sl]) => info.changed(sl)).length;
+    const chOk = pmWrites(s.file, car);                // MY MODS 1.57.0: a list without a Mod shop slot is saved as words (EXPERIMENTAL)
     const rail = ST_CATS.map(([k, label, icon]) => `<button type="button" class="st-rail-b${ST.cat === k ? ' is-on' : ''}" data-act="st-cat" data-cat="${k}" aria-pressed="${ST.cat === k}">
         <span class="st-rail-ic">${ic(icon)}</span><span class="st-rail-t">${esc(T(label))}</span>${nCat(k) ? `<span class="st-dot">${nCat(k)}</span>` : ''}</button>`).join('');
     const row = sl => `<button type="button" class="st-row${info.changed(sl) ? ' is-changed' : ''}" data-act="st-open" data-slot="${esc(sl.slot)}">
-        <span class="st-row-n">${esc(stSlotText(sl))}${sl.extra ? `<span class="st-only">${esc(T('Shown only'))}</span>` : ''}${unseen(sl) ? `<span class="st-only">${esc(T('Not shown in 3D'))}</span>` : ''}</span>
+        <span class="st-row-n">${esc(stSlotText(sl))}${sl.extra ? `<span class="st-only">${esc(T(chOk ? 'Experimental' : 'Shown only'))}</span>` : ''}${unseen(sl) ? `<span class="st-only">${esc(T('Not shown in 3D'))}</span>` : ''}</span>
         <span class="st-row-v" data-no-i18n>${esc(info.name(sl, info.cur(sl)))}</span>${ic('chevron-right')}</button>`;
     const open = ST.slot && every.find(x => x.slot === ST.slot);
     let panel;
     if (ST.all) panel = stAllCars(X);
+    else if (ST.cat === 'merge') panel = stMerge(s, car, X);   // MY MODS 1.57.0: MERGE (STUDIO PARITY)
     else if (open) {
       // MY MODS (STUDIO LISTS): the Mod shop's own options of the slot (written), then the rest of the car's full list
       // (shown only); a list the Mod shop has no slot for is tried on only. Number-sorted, carbon names shortened, each
@@ -13316,18 +13322,19 @@
       const list = [...((sl.nullable !== false && !sl.extra) || tryOn ? [{p: '', label: T('Stock'), i: -1}] : []), ...sortL(sl.extra ? rest : own)].filter(hit);
       const more = sl.extra ? [] : sortL(rest).filter(hit);
       const stock = sl.stock || [];
-      const opt = (o, ok) => {
+      const opt = (o, ok, act = 'st-pick') => opt1(o, ok).replace('data-act="st-pick"', act === 'st-chpick' ? 'data-act="st-chpick"' : 'data-act="st-pick"');
+      const opt1 = (o, ok) => {
         const on = (o.p || null) === (cur ?? null), n = (fit[o.p] || []).filter(m => m !== car.model);
         return `<button type="button" class="st-opt${on ? ' is-on' : ''}" role="option" aria-selected="${on}" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(o.p)}" ${ok ? '' : 'disabled'}>
             ${sl.slot === 'plate_front_rear' && gePlate(s.file, o.p) ? `<img class="st-opt-pl" src="${esc(gePlate(s.file, o.p).img)}" alt="" width="64" height="32" loading="lazy" decoding="async">` : ''}<span class="st-opt-n" data-no-i18n>${esc(o.label)}</span>${o.p && stock.includes(o.p) ? `<span class="st-tag">${esc(T('Stock'))}</span>` : ''}${sl.slot === 'plate_front_rear' && gePlate(s.file, o.p) && !gePlate(s.file, o.p).seen ? `<span class="st-tag">${esc(T('Never seen in a save'))}</span>` : ''}${o.p && (cd?.n3d || no3d.has(o.p)) ? `<span class="st-tag">${esc(T('Not shown in 3D'))}</span>` : ''}${n.length ? `<span class="st-tag st-fit" title="${esc(`${T('Also on')}: ${n.slice(0, 8).map(m => stCarName(X, m)).join(', ')}${n.length > 8 ? ' …' : ''}`)}">${ic('car')}${nf.format(n.length)}</span>` : ''}${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`;
       };
       panel = `<div class="st-ph"><button type="button" class="st-back" data-act="st-close-list" aria-label="${esc(T('Back'))}">${ic('chevron-right')}</button><h3>${esc(stSlotText(sl))}</h3><span class="st-ph-n">${nf.format(own.length + rest.length)}</span></div>
         <label class="st-search">${ic('search')}<input type="search" data-st-q value="${esc(ST.q)}" placeholder="${esc(T('Search parts…'))}" autocomplete="off"></label>
-        ${car.kind === 'car' ? `<div class="st-was"><span>${esc(T('In your save'))}: <b data-no-i18n>${esc(info.name(sl, info.now(sl)))}</b></span>${info.changed(sl) ? `<button type="button" class="st-chip" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(info.now(sl) ?? '')}" ${live ? '' : 'disabled'}>${ic('restore')}${esc(T('Reset'))}</button>` : ''}</div>` : ''}
-        ${sl.extra ? `<p class="st-note">${esc(T(tryOn ? ST_EXTRA_TRY : ST_EXTRA_NOTE))}</p>` : live ? '' : `<p class="st-note">${esc(T(ST_NO_WRITE))}</p>`}
+        ${car.kind === 'car' ? `<div class="st-was"><span>${esc(T('In your save'))}: <b data-no-i18n>${esc(info.name(sl, info.now(sl)))}</b></span>${info.changed(sl) ? `<button type="button" class="st-chip" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(info.now(sl) ?? '')}" ${live || stCh(s, car, sl.slot) ? '' : 'disabled'}>${ic('restore')}${esc(T('Reset'))}</button>` : ''}</div>` : ''}
+        ${sl.extra && chOk ? `<p class="st-note">${esc(T(ST_EXTRA_SAVE))} ${esc(T(ST_X_NOTE))}</p>${mmX() ? '' : `<p class="st-note">${esc(T(MM_X_OFF))}</p>`}` : sl.extra ? `<p class="st-note">${esc(T(tryOn ? ST_EXTRA_TRY : ST_EXTRA_NOTE))}</p>` : live ? '' : `<p class="st-note">${esc(T(ST_NO_WRITE))}</p>`}
         ${unseen(sl) ? `<p class="st-note">${esc(T('The 3D view can’t draw this list, so a pick doesn’t change the car on screen.'))}</p>` : ''}
-        <div class="st-list" role="listbox" aria-label="${esc(stSlotText(sl))}">${list.map(o => opt(o, sl.extra ? tryOn : live)).join('') || (more.length ? '' : `<p class="st-note">${esc(T('No part matches.'))}</p>`)}
-        ${more.length ? `<h4 class="st-gh">${esc(T('More options of this car'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4>${more.map(o => opt(o, false)).join('')}` : ''}</div>`;
+        <div class="st-list" role="listbox" aria-label="${esc(stSlotText(sl))}">${list.map(o => sl.extra && chOk ? opt(o, mmX() || (o.p || null) === (cur ?? null), 'st-chpick') : opt(o, sl.extra ? tryOn : live)).join('') || (more.length ? '' : `<p class="st-note">${esc(T('No part matches.'))}</p>`)}
+        ${more.length ? `<h4 class="st-gh">${esc(T('More options of this car'))} <span class="st-only">${esc(T(chOk ? 'Experimental' : 'Shown only, not written'))}</span></h4>${chOk ? `<p class="st-note">${esc(T('The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.'))} ${esc(T(ST_X_NOTE))}</p>` : ''}${more.map(o => chOk ? opt(o, mmX(), 'st-chpick') : opt(o, false)).join('')}` : ''}</div>`;
     } else {
       const k = ST.cat;
       const groups = (ST_GROUPS[k] || []).map(([g, h]) => {
@@ -13344,7 +13351,6 @@
             ${stFreshN(s, car) ? `<button type="button" class="st-chip" data-act="st-fresh" ${live ? '' : 'disabled'} title="${esc(T('Every part back to the car’s factory one, on this car only, through the Mod shop. Written when you save edits.'))}">${ic('restore')}${esc(T('Back to factory'))}</button>` : ''}</div>
           <div class="st-card">${m3dQualitySel()}</div>
           ${stHandUi(car)}
-          ${stFitUi(car, X)}
           <p class="st-note">${PM_BADGE} ${esc(T(ST_MINE))}</p>`,
         paint: sw.length ? `<h4 class="st-gh">${esc(T('Paint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-sw">${sw.map(c => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}"></button>`).join('')}</div>` : '',
         presets: stPreUi(s, car, live, X) + stPresetUi(s, car),
@@ -13353,7 +13359,7 @@
         more: `<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>`,
       }[k] || '');
       const empty = !groups && !extra ? `<p class="st-note">${esc(T(info.slots.length || geSlots(s.file, car.model) ? 'Nothing to change here on this car.' : 'Looking up this car’s parts…'))}</p>` : '';
-      const tail = k === 'paint' ? stCarbonUi(s, car, live) : '';     // MY MODS: FULL CARBON, after the part finishes
+      const tail = k === 'paint' ? stCarbonUi(s, car, live) : k === 'wheels' ? stFitMove(s, car, X) : '';     // MY MODS: FULL CARBON, after the part finishes; 1.57.0 FITMENT FROM OTHER CARS after the wheels
       panel = `<div class="st-list">${k === 'paint' || k === 'lights' || k === 'plate' ? extra + groups : groups + extra}${tail}${empty}</div>`;
     }
     const strip = cars.map(c => { const n = c.kind === 'model' ? 0 : stCount(s, c);
@@ -13493,6 +13499,7 @@
     [/^(doors|boot|bodyshell|heli_body|wing|sidestep|mudflaps|arch_covers|curbfeelers|windows|badges|sticker|flag|kits|body_kit|chassis|bumper|splitter|skirt|diffuser|grill|bullbars|skidplate|spoiler|main_trim)/, 'sides']];
   const ST_EXTRA_NOTE = 'The Mod shop has no list for this part, so Save Garage can’t write it. Every option the game lists for this car is here to see; try them on a car from All vehicles.';
   const ST_EXTRA_TRY = 'The Mod shop has no list for this part: try its options on here. They are never written.';
+  const ST_EXTRA_SAVE = 'The Mod shop has no list for this part. A pick is saved as the car’s part words, as expcodes’ fork does.';
   function stExtraSlots(s, car) {
     const c = stCarData(car.model);
     if (!c) return [];
@@ -13541,6 +13548,117 @@
     return `<h4 class="st-gh">${PM_BADGE} ${esc(T('Fitment from other cars'))} <span class="st-only">${nf.format(top.length)}</span></h4>
       <p class="st-note">${esc(T(ST_FIT_NOTE))}</p>${top.slice(0, 12).map(([m, n]) => `<button type="button" class="st-row" data-act="st-pickcar" data-m="${esc(m)}"><span class="st-row-n" data-no-i18n>${esc(stCarName(X, m))}</span><span class="st-row-v">${nf.format(n)} ${esc(T('shared parts'))}</span>${ic('chevron-right')}</button>`).join('')}`;
   }
+  // ---- MY MODS 1.57.0, STUDIO PARITY (expcodes' fork, my-mods branch, Car Editor Studio updates 1 to 3: stMerge,
+  // stMgPick, stFitUi, stFitClash, stChPut), ported with credit in CREDITS.md and ST_MINE and fitted to Save Garage's own
+  // data: ui/studio/studio-cars.json (every option list, the fitment links) and the 3D assets manifest (pmGarage). His
+  // version read a separately downloaded car pack; nothing of that is used.
+  // MERGE: any option of another car on this one. A part Save Garage's 3D data has is the Workbench's own merge (the same
+  // store key, pmWords, drawn in 3D, written like every Merge Cars merge); an option only the studio data lists is the
+  // same kind of entry, not drawn ('mg:<slot>', nodraw). A fitment option of another car (tyre width, camber, rim size,
+  // spacing, offset: ST_FIT_SLOTS) is EXPERIMENTAL (x, mmX), as in his fork.
+  // LISTS THE MOD SHOP HAS NO SLOT FOR, and the options of a Mod shop slot its list doesn't sell: saved as words like his
+  // ('ch:<slot>': the new word in, the record's words of that list out), EXPERIMENTAL, drawn through geView.
+  const ST_FIT_SLOTS = ['wheel_width', 'wheel_width_front', 'wheel_width_rear', 'wheel_size', 'wheel_size_rear', 'wheel_rim_size_front', 'wheel_rim_size_rear',
+    'wheel_rim_offset', 'wheel_spacing', 'wheel_spacing_front', 'wheel_spacing_rear', 'wheel_camber', 'wheel_camber_front', 'wheel_camber_rear'];
+  const stFitKind = sl => ST_FIT_SLOTS.includes(sl);
+  const ST_X_NOTE = 'Experimental: this writes a part into the car that no game-made save has. The game can crash, revert the car or not show it, and it is not tested on a PS5. Keep a backup of your save.';
+  const stHex = w => /^[0-9a-f]{8}$/.test(String(w)) ? String(w) : '';
+  // the slot each word is listed in (the studio data), for a word saved in a record
+  function stWordSlot() {
+    if (SD.ws && SD.wsOf === SD.d) return SD.ws;
+    const m = new Map();
+    for (const c of Object.values(SD.d?.cars || {})) for (const [sl, ws] of Object.entries(c.o || {})) for (const w of ws) if (!m.has(w)) m.set(w, sl);
+    SD.wsOf = SD.d;
+    return (SD.ws = m);
+  }
+  const stRecWords = car => car.kind === 'car' ? (car.v.mods?.words || []).map(w => String(w).toLowerCase()) : [];
+  const stCh = (s, car, slot) => (pmWrites(s.file, car) ? pmStore(s.file, car)['ch:' + slot] : null) || null;
+  // a list's pick saved as words (a parked car the page can write, Experimental on): the record's words of the list out
+  function stChPut(s, car, sl, w) {
+    const store = pmStore(s.file, car, true), k = 'ch:' + sl.slot, cd = stCarData(car.model);
+    const list = new Set([...(cd?.o?.[sl.slot] || []), ...(sl.options || [])]);
+    const saved = stRecWords(car).filter(x => list.has(x));
+    if (!sl.extra) { const g = gaDraft(s.file); if (g.mods[car.v.key]) { delete g.mods[car.v.key][sl.slot]; if (!Object.keys(g.mods[car.v.key]).length) delete g.mods[car.v.key]; } }
+    if ((w == null && !saved.length) || (w != null && saved.length === 1 && saved[0] === w)) delete store[k];
+    else store[k] = {clean: true, x: true, from: '', ch: sl.slot, put: w ? [w] : [], drop: saved.filter(x => x !== w)};
+    pmDropEmpty(s.file, car);
+  }
+  // borrowed fitment of the same kind already on the car: "both axles" clashes with front and with rear, front and rear
+  // don't clash with each other. Pending ones are dropped from the store, saved ones are returned to be dropped
+  function stFitClash(s, car, slot) {
+    if (!stFitKind(slot)) return [];
+    const base = k => k.replace(/_(front|rear)$/, ''), hit = k => !!k && stFitKind(k) && base(k) === base(slot) && (k === slot || k === base(k) || slot === base(slot));
+    const st = pmStore(s.file, car, true), own = pmOwnWords(s.file, car.model);
+    for (const [k, e] of Object.entries(st)) if (e?.mg && !e.saved && hit(e.fit)) delete st[k];
+    const ws = stWordSlot();
+    return stRecWords(car).filter(w => !own.has(w) && hit(ws.get(w)));
+  }
+  // a merge picked (again: taken off): the other car's word in, this car's own words of that slot out
+  function stMgPick(s, car, from, slot, w) {
+    const G = pmGarage(), d = G[from], mo = d?.mods?.[w] || d?.decals?.[w], src = geSource(car), st = pmStore(s.file, car, true);
+    const fit = stFitKind(slot), key = mo && src.gv ? mo.slot : 'mg:' + slot;
+    if (st[key]?.part === w && st[key].from === from) { delete st[key]; pmDropEmpty(s.file, car); return false; }
+    const old = stFitClash(s, car, slot), cd = stCarData(car.model);
+    let e;
+    if (mo && src.gv) { const m = {from, slot: mo.slot, part: w}; e = {...m, ...pmWords(car, src, m)}; }
+    else e = {from, slot, part: w, put: [w], drop: stRecWords(car).filter(x => (cd?.o?.[slot] || []).includes(x) && x !== w), nodraw: true};
+    e.drop = [...new Set([...(e.drop || []), ...old])].filter(x => x !== w);
+    e.mg = true;
+    if (fit) { e.x = true; e.fit = slot; }
+    st[key] = e;
+    return true;
+  }
+  // what is on this car from other cars: the store's merges, then the ones already in the save
+  const stMgMine = (s, car) => Object.entries(pmStore(s.file, car)).filter(([, m]) => m?.from && (m.put || []).length && !m.gone && !m.test && !m.perf && !m.clean);
+  function stMerge(s, car, X) {
+    const writes = pmWrites(s.file, car), from = ST.mgFrom, G = pmGarage(), cd = stCarData(car.model), sd = stData();
+    const head = `<h4 class="st-gh">${PM_BADGE} ${esc(T('Merge cars'))} ${riskTag('experimental')}</h4>
+      <p class="st-note">${esc(T(writes ? 'Put a part of any other car on this one. It takes the place of this car’s own part of that kind and is written when you save edits, like the Workbench’s merges. A part made for another car may sit differently or be left off by the game: keep a backup.' : 'Put a part of any other car on this one. Shown in 3D only: this car isn’t parked in a garage of this save.'))}</p>`;
+    if (!sd) return `<div class="st-list">${head}<p class="st-note">${esc(T(SD.state === 'none' ? 'The studio’s option lists couldn’t be read.' : 'Looking up this car’s parts…'))}</p></div>`;
+    const partName = (h, w) => stName(s.file, w) || `#${w}`;
+    const mine = stMgMine(s, car).map(([k, m]) => `<div class="st-mg-on"><span class="st-row-n"><span data-no-i18n>${esc(partName(m.from, m.part || m.put[0]))}</span><small>${esc(T('from'))} <span data-no-i18n>${esc(stCarName(X, m.from))}</span>${m.nodraw ? ` · ${esc(T('not drawn in 3D'))}` : ''}${m.x ? ` · ${esc(T('Experimental'))}` : ''}</small></span><button type="button" class="st-chip" data-act="st-mg-del" data-k="${esc(k)}">${ic('x')}${esc(T('Take off'))}</button></div>`).join('');
+    const offW = new Set(Object.values(pmStore(s.file, car)).flatMap(m => m.drop || []));
+    const inSave = (writes ? mmSaved(car, s.file) : []).filter(m => !offW.has(m.part)).map(m => `<div class="st-mg-on"><span class="st-row-n"><span data-no-i18n>${esc(partName(m.from, m.part))}</span><small>${esc(T('from'))} <span data-no-i18n>${esc(stCarName(X, m.from))}</span> · ${esc(T('in the save'))}</small></span><button type="button" class="st-chip" data-act="st-mg-off" data-w="${esc(m.part)}">${ic('x')}${esc(T('Take off'))}</button></div>`).join('');
+    const top = `${head}${mine || inSave ? `<h4 class="st-gh">${esc(T('On this car from other cars'))}</h4>${mine}${inSave}` : ''}`;
+    const back = (act, label) => `<div class="st-ph"><button type="button" class="st-back" data-act="${act}" aria-label="${esc(T('Back'))}">${ic('chevron-right')}</button><h3 data-no-i18n>${esc(label)}</h3></div>`;
+    if (!from) {
+      // the cars sharing the most parts with this one first (the studio data's fitment links), then the rest by name
+      const shared = new Map(stFitCars(car.model)), hs = Object.keys(sd.cars).filter(h => h !== car.model)
+        .sort((a, b) => (shared.get(b) || 0) - (shared.get(a) || 0) || stCarName(X, a).localeCompare(stCarName(X, b)));
+      return `<div class="st-list">${top}<h4 class="st-gh">${esc(T('Take parts from'))} <span class="st-only">${nf.format(hs.length)}</span></h4>${hs.map(h => `<button type="button" class="st-row" data-act="st-mg-from" data-m="${h}"><span class="st-row-n" data-no-i18n>${esc(stCarName(X, h))}</span><span class="st-row-v">${shared.get(h) ? `${nf.format(shared.get(h))} ${esc(T('shared parts'))}` : ''}</span>${ic('chevron-right')}</button>`).join('')}</div>`;
+    }
+    const dc = sd.cars[from];
+    if (!dc) return `${back('st-mg-from', stCarName(X, from))}<div class="st-list"><p class="st-note">${esc(T('Its parts couldn’t be read. Pick another car.'))}</p></div>`;
+    const nameOf = sl => stSlotText({slot: sl, label: ST_SLOT_NAMES[sl] || GE_SLOT[sl] || '', extra: true, hash: /^[0-9a-f]{8}$/.test(sl)});
+    const onW = new Set(stMgMine(s, car).map(([, m]) => m.part || m.put[0]));
+    const no3d = new Set(dc.n || []), fac = new Set(Object.values(G[from]?.configs || {}).flatMap(c => c.parts || []));
+    if (ST.mgCat && dc.o[ST.mgCat]) {
+      const sl = ST.mgCat, ws = stNumSort(dc.o[sl], w => stName(s.file, w) || w), fit = stFitKind(sl), live = !fit || mmX();
+      return `${back('st-mg-cat', `${nameOf(sl)} · ${stCarName(X, from)}`)}
+        ${fit ? `<p class="st-note">${esc(T(ST_X_NOTE))}</p>${mmX() ? '' : `<p class="st-note">${esc(T(MM_X_OFF))}</p>`}` : ''}
+        <div class="st-list${ws !== dc.o[sl] ? ' st-down' : ''}" style="--n:${Math.ceil(ws.length / 2)}" role="listbox" aria-label="${esc(nameOf(sl))}">${ws.map((w, i) => { const on = onW.has(w);
+          return `<button type="button" class="st-opt${on ? ' is-on' : ''}" role="option" aria-selected="${on}" data-act="st-mg-pick" data-m="${from}" data-slot="${esc(sl)}" data-w="${w}"${on || live ? '' : ' disabled'}><span class="st-opt-n" data-no-i18n>${esc(stName(s.file, w) || `${T('Option')} ${i + 1}`)}</span>${fac.has(w) ? `<span class="st-tag">${esc(T('Its factory part'))}</span>` : ''}${dc.n3d || no3d.has(w) ? `<span class="st-tag">${esc(T('Not shown in 3D'))}</span>` : ''}${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`; }).join('')}</div>`;
+    }
+    const by = new Map();
+    for (const sl of Object.keys(dc.o).filter(k => dc.o[k].length)) { const g = ST_EXTRA_GROUP.find(([re]) => re.test(sl))?.[1] || 'other'; if (!by.has(g)) by.set(g, []); by.get(g).push(sl); }
+    const head2 = g => Object.values(ST_GROUPS).flat().find(([x]) => x === g)?.[1] || 'Other parts';
+    return `${back('st-mg-from', stCarName(X, from))}<div class="st-list">${[...by].map(([g, sls]) => `<h4 class="st-gh">${esc(T(head2(g)))}</h4>${sls.map(sl => `<button type="button" class="st-row" data-act="st-mg-cat" data-slot="${esc(sl)}"><span class="st-row-n">${esc(nameOf(sl))}${stFitKind(sl) ? `<span class="st-only">${esc(T('Experimental'))}</span>` : ''}</span><span class="st-row-v">${nf.format(dc.o[sl].length)}</span>${ic('chevron-right')}</button>`).join('')}`).join('')}</div>`;
+  }
+  // FITMENT FROM OTHER CARS: a fitment list this car has none of (tyre width, camber, rim size...): the list of the car
+  // that has the most options of it, put on through Merge. EXPERIMENTAL
+  function stFitMove(s, car, X) {
+    const cd = stCarData(car.model), sd = stData();
+    if (!cd || !sd) return '';
+    const rows = ST_FIT_SLOTS.filter(k => !(cd.o?.[k] || []).length).map(k => {
+      let best = null, n = 0;
+      for (const [h, c] of Object.entries(sd.cars)) if (h !== car.model && (c.o?.[k] || []).length > n) { n = c.o[k].length; best = h; }
+      if (!best) return '';
+      const on = stMgMine(s, car).find(([, m]) => m.fit === k)?.[1];
+      return `<button type="button" class="st-row${on ? ' is-changed' : ''}" data-act="st-fit" data-m="${best}" data-slot="${k}"><span class="st-row-n">${esc(T(ST_SLOT_NAMES[k] || k))}</span><span class="st-row-v" data-no-i18n>${esc(on ? stName(s.file, on.part) || T('On') : stCarName(X, best))}</span>${ic('chevron-right')}</button>`;
+    }).join('');
+    return rows ? `<h4 class="st-gh">${PM_BADGE} ${esc(T('Fitment from other cars'))} ${riskTag('experimental')}</h4>
+      <p class="st-note">${esc(T('This car has no list of its own for these. Each opens the list of a car that has it, put on through Merge. Whether the game applies it on this car is not tested: keep a backup.'))}</p>${rows}` : '';
+  }
   // BACK TO FACTORY: every Mod shop slot whose part isn't one of the model's own stock parts, back to its stock (empty
   // where the slot can be, else the model's first stock part), through geSelect
   const stIsFactory = (sl, p) => (p == null || p === '' ? sl.nullable !== false : (sl.stock || []).includes(p));
@@ -13554,11 +13672,14 @@
     }
     return out;
   }
-  const stFreshN = (s, car) => stFreshPlan(s, car).length;
+  const stChKeys = (s, car) => pmWrites(s.file, car) ? Object.keys(pmStore(s.file, car)).filter(k => k.startsWith('ch:')) : [];
+  const stFreshN = (s, car) => stFreshPlan(s, car).length + stChKeys(s, car).length;
   function stFresh(s, car) {
-    const plan = stFreshPlan(s, car);
+    const plan = stFreshPlan(s, car), ch = stChKeys(s, car);
+    for (const k of ch) delete pmStore(s.file, car)[k];
+    if (ch.length) pmDropEmpty(s.file, car);
     for (const [slot, p] of plan) geSelect({dataset: {geSlot: slot}, value: p});
-    return plan.length;
+    return plan.length + ch.length;
   }
   // FULL CARBON: every part finish (the Mod shop's respray_* slots) that has a carbon option set to one weave in one
   // click; a finish without that weave takes its nearest carbon. "Back to saved" puts the save's own finish back
@@ -13737,7 +13858,7 @@
     if (a === 'st-cat') { ST.all = false; ST.cat = b.dataset.cat; ST.slot = ''; ST.q = ''; ST.y = 0; geRefresh(); return; }
     if (a === 'st-all') { ST.all = !ST.all; ST.y = 0; geRefresh(); if (ST.all) main.querySelector('.st-panel .st-opt.is-on')?.scrollIntoView({block: 'center'}); return; }
     if (a === 'st-pickcar') { S.ga.ge.sel = 'm:' + b.dataset.m; ST.all = false; ST.slot = ''; ST.q = ''; ST.y = 0; geRefresh(); return; }
-    if (a === 'st-car') { ST.all = false; S.ga.ge.sel = b.dataset.car; ST.slot = ''; ST.q = ''; geRefresh(); return; }
+    if (a === 'st-car') { ST.all = false; ST.mgFrom = ''; ST.mgCat = ''; S.ga.ge.sel = b.dataset.car; ST.slot = ''; ST.q = ''; geRefresh(); return; }
     if (a === 'st-open') { keepY(); ST.back = ST.y; ST.slot = b.dataset.slot; ST.q = ''; ST.y = 0; geRefresh(); main.querySelector('.st-opt.is-on')?.scrollIntoView({block: 'center'}); return; }
     if (a === 'st-close-list') { ST.slot = ''; ST.q = ''; ST.y = ST.back || 0; geRefresh(); return; }
     if (a === 'st-pick') {
@@ -13746,7 +13867,49 @@
       keepY();
       const sl = [...(geSlots(s.file, car.model) || []), ...stExtraSlots(s, car)].find(x => x.slot === b.dataset.slot);
       const name = b.querySelector('.st-opt-n')?.textContent || T('Stock');
-      stChange(s, car, () => geSelect({dataset: {geSlot: b.dataset.slot}, value: b.dataset.p || ''}), `${sl ? stSlotText(sl) : b.dataset.slot}: ${name}`);
+      // a list without a Mod shop slot on a car that can be written: its pick is saved as words (1.57.0, ch; Reset too)
+      if (sl?.extra && pmWrites(s.file, car)) {
+        if (!mmX() && !stCh(s, car, sl.slot)) { stSay(T(MM_X_OFF), true); geRefresh(); return; }
+        stChange(s, car, () => { stChPut(s, car, sl, b.dataset.p || null); gaTidy(s.file); }, `${stSlotText(sl)}: ${name}`);
+        geRefresh();
+        return;
+      }
+      // a Mod shop pick takes the place of the list's pick saved as words (1.57.0, ch)
+      stChange(s, car, () => { if (stCh(s, car, b.dataset.slot)) { delete pmStore(s.file, car)['ch:' + b.dataset.slot]; pmDropEmpty(s.file, car); } geSelect({dataset: {geSlot: b.dataset.slot}, value: b.dataset.p || ''}); }, `${sl ? stSlotText(sl) : b.dataset.slot}: ${name}`);
+      geRefresh();
+      return;
+    }
+    // MY MODS 1.57.0, STUDIO PARITY (expcodes' fork): a list's pick saved as words, merges, fitment from other cars
+    if (a === 'st-chpick') {
+      const car = geCar();
+      if (!car || !pmWrites(s.file, car)) return;
+      const sl = [...(geSlots(s.file, car.model) || []), ...stExtraSlots(s, car)].find(x => x.slot === b.dataset.slot);
+      if (!sl) return;
+      const w = b.dataset.p || null;
+      if (!mmX() && !(stCh(s, car, sl.slot) && (w === stInfo(s, car).now(sl) || w === stInfo(s, car).cur(sl)))) { GE.msg = T(MM_X_OFF); stSay(T(MM_X_OFF), true); geRefresh(); return; }
+      keepY();
+      const name = b.querySelector?.('.st-opt-n')?.textContent || T('Stock');
+      stChange(s, car, () => { stChPut(s, car, sl, w); gaTidy(s.file); }, `${stSlotText(sl)}: ${name}`);
+      geRefresh();
+      return;
+    }
+    if (a === 'st-mg-from') { keepY(); ST.mgFrom = ST.mgFrom && !b.dataset.m ? '' : b.dataset.m || ''; ST.mgCat = ''; ST.y = 0; geRefresh(); return; }
+    if (a === 'st-mg-cat') { ST.mgCat = ST.mgCat && !b.dataset.slot ? '' : b.dataset.slot || ''; ST.y = 0; geRefresh(); return; }
+    if (a === 'st-fit') { ST.cat = 'merge'; ST.slot = ''; ST.all = false; ST.mgFrom = b.dataset.m || ''; ST.mgCat = b.dataset.slot || ''; ST.y = 0; geRefresh(); return; }
+    if (a === 'st-mg-pick' || a === 'st-mg-del' || a === 'st-mg-off') {
+      const car = geCar();
+      if (!car) return;
+      GE.pick = null;
+      keepY();
+      if (a === 'st-mg-pick' && stFitKind(b.dataset.slot) && !b.classList?.contains('is-on') && !mmX()) { stSay(T(MM_X_OFF), true); geRefresh(); return; }
+      let on = false;
+      const name = b.querySelector?.('.st-opt-n')?.textContent || '';
+      stChange(s, car, () => {
+        if (a === 'st-mg-pick') on = stMgPick(s, car, b.dataset.m, b.dataset.slot, b.dataset.w);
+        else if (a === 'st-mg-del') delete pmStore(s.file, car)[b.dataset.k];
+        else { const st = pmStore(s.file, car, true), e = st.leftover ||= {clean: true, leftover: true, from: '', put: [], drop: []}; if (/^[0-9a-f]{8}$/.test(b.dataset.w) && !e.drop.includes(b.dataset.w)) e.drop.push(b.dataset.w); }
+        mmKeep(s.file, car); pmDropEmpty(s.file, car); if (pmWrites(s.file, car)) gaTidy(s.file);
+      }, on || (a === 'st-mg-pick' && !b.classList?.contains('is-on')) ? `${T('Merged')}: ${name}` : T('Part from another car taken off'));
       geRefresh();
       return;
     }
@@ -13822,6 +13985,7 @@
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || !ST.on || !main.querySelector('.st')) return;
     if (ST.slot || ST.all) { ST.slot = ''; ST.all = false; ST.q = ''; ST.y = ST.back || 0; geRefresh(); }
+    else if (ST.cat === 'merge' && (ST.mgCat || ST.mgFrom)) { if (ST.mgCat) ST.mgCat = ''; else ST.mgFrom = ''; geRefresh(); }
   });
   function geEditor(s, plan) {
     if (ST.on) return stEditor(s, plan);   // MY MODS: CAR EDITOR STUDIO, over the Mod shop
@@ -14068,7 +14232,7 @@
   }
   const pmList = (file, car) => {
     if (!file || !car) return [];
-    const mine = Object.values(pmStore(file, car)).filter(m => !m.clean && !m.perf && !m.test && !m.hidden && !m.gone);
+    const mine = Object.values(pmStore(file, car)).filter(m => !m.clean && !m.perf && !m.test && !m.hidden && !m.gone && !m.nodraw);
     const off = new Set(Object.values(pmStore(file, car)).flatMap(m => [...(m.put || []), ...(m.drop || []), ...(m.goneW || []), ...(m.offW || [])]));
     const kept = car.kind === 'car' && pmGarage() ? Object.values(pmStore(file, car)).filter(m => m.saved && !m.hidden && !m.gone).flatMap(m => (m.put || []).map(w => mmFind(car, w)).filter(Boolean)) : [];
     return [...mine, ...kept, ...mmSaved(car, file).filter(m => !off.has(m.part))];
@@ -14770,6 +14934,7 @@
       const list = Object.entries(set).map(([k, m]) => m.perf ? `<li>${esc(m.name)} (performance) <button type="button" class="btn small quiet" data-act="pm-del" data-k="${esc(k)}">${ic('trash')}Take off</button></li>`
         : m.leftover ? `<li>Leftovers from earlier merges: ${m.drop.length} parts come off when you save <button type="button" class="btn small quiet" data-act="pm-del" data-k="${esc(k)}">${ic('trash')}Keep them</button></li>`
         : m.saved ? `<li>Saved before: ${m.put?.length || 0} parts on, ${m.drop?.length || 0} off <button type="button" class="btn small quiet" data-act="pm-del" data-k="${esc(k)}">${ic('trash')}Undo</button></li>`
+        : m.ch ? `<li><span>${esc(T('Car Editor Studio list'))}</span> <span data-no-i18n>${esc(stSlotText({slot: m.ch, label: ST_SLOT_NAMES[m.ch] || GE_SLOT[m.ch] || '', extra: true, hash: /^[0-9a-f]{8}$/.test(m.ch)}))}</span> <button type="button" class="btn small quiet" data-act="pm-del" data-k="${esc(k)}">${ic('trash')}Take off</button></li>`
         : m.clean ? `<li>Start fresh: ${m.drop.length} parts from other cars come off${m.put?.length ? `, ${m.put.length} of its own back` : ''} when you save <button type="button" class="btn small quiet" data-act="pm-del" data-k="${esc(k)}">${ic('trash')}Keep them</button></li>`
         : m.test ? `<li>Test: <code>${esc(m.name)}</code></li>`
         : `<li><span data-no-i18n>${esc(nm(m.from))}</span>: ${esc(m.kit != null ? `lights, siren and extras ${m.kit}` : G3D_MOD_SYNC.slotLabel(G[m.from], m.slot))} <button type="button" class="btn small quiet" data-act="pm-del" data-k="${esc(k)}">${ic('trash')}Take off</button></li>`).join('');
@@ -21254,6 +21419,9 @@
       const g = gaDraft(s.file), list = () => { const m = $('#ga-models'); if (m) m.innerHTML = gaModelList(s, gaPlan(s.file), gaCanAdd(s.file, gaPlan(s.file))); };
       if (a === 'ga-sub') {
         const sub = b.dataset.sub;
+        // MY MODS 1.57.0 (expcodes' fork, update 2): the Car Editor Studio tab opens the studio; Done goes back to Your
+        // garages, and the Merge Cars Workbench is a link under the studio's More
+        if (sub === 'merge' && !ST.on) { stOpen('merge'); ST.from = 'mine'; gaRender(); return; }
         if (['mine', 'studio', 'merge', 'trunks', 'add', 'police', 'special', 'props', 'share'].includes(sub)) { if (ST.on) { ST.on = false; document.body.classList.remove('st-open'); } S.ga.sub = sub; gaRender(); $(`#ga-tab-${sub}`)?.focus({preventScroll: true}); }
         return;
       }
