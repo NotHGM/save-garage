@@ -170,8 +170,10 @@ class Controller:
     def no_saves(self, game, cloud):
         """Xbox cloud storage has no GTA VI saves for this account (1.57.0, fxtment, 1gorixxx): why, as far as Save
         Garage can tell. GTA VI in this account's game history: the saves haven't reached the cloud
-        (xbox_cloud_not_found). Not in it either: most likely the Xbox app is signed in to another account than the one
-        that plays GTA VI (xbox_game_not_played). The details name the account checked and what Title Hub gave."""
+        (xbox_cloud_not_found). Not in it either (xbox_game_not_played): the Xbox app is signed in to another account
+        than the one that plays GTA VI, or Xbox privacy settings hide the account's game history (confirmed for fxtment,
+        10 Dec 2026), so Title Hub left GTA VI out. The details name the account checked and what Title Hub gave, with
+        'history looks hidden' when it came back empty or refused (discovery.history_hidden)."""
         listed = bool(game.get('inHistory'))
         code, reason = ('xbox_cloud_not_found', 'cloud_empty') if listed else ('xbox_game_not_played', 'not_in_history')
         tag = (self.identity or {}).get('gamertag', '')

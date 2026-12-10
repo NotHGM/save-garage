@@ -8377,5 +8377,10 @@
 "Choose Load the file myself, then choose gta6_save_tool.py.": "「ファイルを自分で読み込む」を選び、gta6_save_tool.py を選んでください。",
 "The window to choose the file can open behind Save Garage. If nothing happens, look for it on the taskbar.": "ファイルを選ぶウィンドウが Save Garage の後ろに開くことがあります。何も起きない場合は、タスクバーを確認してください。",
 "The window to choose the file can open behind Save Garage.": "ファイルを選ぶウィンドウが Save Garage の後ろに開くことがあります。",
-"If nothing happens, look for it on the taskbar.": "何も起きない場合は、タスクバーを確認してください。"
+"If nothing happens, look for it on the taskbar.": "何も起きない場合は、タスクバーを確認してください。",
+"If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.": "Xbox のプライバシー設定でゲーム履歴や実績を非公開にしていると、Save Garage が GTA VI を見つけられないことがあります。ゲームとアプリの履歴を他の人が見られるように設定してから、もう一度「Xbox アカウントを確認」を選んでください。",
+"On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.": "Xbox で: 設定、アカウント、プライバシーとオンライン安全性、Xbox プライバシー。",
+"Save Garage checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.": "Save Garage は、この PC の Xbox アプリにサインインしているアカウントを確認しました。そのアカウントの Xbox のゲーム履歴に GTA VI が見つからず、Xbox クラウドストレージにも GTA VI のセーブデータがありません。Xbox アプリに GTA VI を遊んでいるのとは別のアカウントでサインインしているか、Xbox のプライバシー設定でこのアカウントのゲーム履歴が非公開になっています。",
+"If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "正しいアカウントなら、Xbox をオンラインにした状態で GTA VI を起動して一度セーブし、ホームに戻って1分待ってから、もう一度「Xbox アカウントを確認」を選んでください。",
+"Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "このアカウントの Xbox のゲーム履歴に GTA VI が見つかりませんでした。Xbox のプライバシー設定でゲーム履歴や実績を非公開にしていると、そこには表示されません。「このアカウントを使う」を選ぶと、Save Garage はそれでもクラウドの GTA VI のセーブデータを探します。"
 }

@@ -625,6 +625,10 @@
   const PB_SAFE = 'Your save is safe: nothing was changed.';
   // Xbox (1.57.0, fxtment: "How can I keep any downloaded copies when the tool doesn't even recognise my profile?")
   const PB_KEPT = ['Downloads you already made stay on this PC.', 'Save Garage never deletes them. Sign in with the account they came from, and Download shows its last one.'];
+  // Xbox privacy settings that hide the game and app history (achievements) keep GTA VI out of the account's Title Hub
+  // history (1.57.0, fxtment, Discord: "if you have the achievements hidden on your profile, it won't connect")
+  const PB_XBOX_PRIVACY = ['If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.',
+    'On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.'];
   const PB_UNTOUCHED = 'Nothing was sent, and no save was changed.';
   const PB_STORY = 'Check that it is a story save: the Autosave or a save you made in the game.';
   const PB_SETTING = 'Save Garage couldn’t change this setting';
@@ -857,11 +861,13 @@
     xbox_cloud_not_found: {tone: 'warn', title: 'No GTA VI saves in this Xbox account’s cloud', why: 'Xbox cloud storage has no GTA VI saves for this account yet. The Xbox puts a save in the cloud only when the game saves while the Xbox is online.',
       steps: ['On your Xbox, start GTA VI while online, load your story and save once.', ['Press the Xbox button, go to Home and wait a minute.', 'That gives the Xbox time to put the save in the cloud.'],
         'Here, choose Check Xbox account, then Use this account.', PB_KEPT], fix: {xbox: 'signin', label: 'Go to Sign in'}},
-    xbox_game_not_played: {tone: 'warn', title: 'GTA VI isn’t on this Xbox account', why: 'Save Garage checked the account signed in to the Xbox app on this PC. GTA VI isn’t in its Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Usually the Xbox app is signed in to a different account from the one you play GTA VI on.',
+    // the privacy step is second, first when the history looked hidden or empty (problemOf)
+    xbox_game_not_played: {tone: 'warn', title: 'GTA VI isn’t on this Xbox account', why: 'Save Garage checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.',
       steps: [['Check the account below. It must be the one you play GTA VI on, on your Xbox.', 'Two accounts can have nearly the same gamertag: check every letter and number.'],
+        PB_XBOX_PRIVACY,
         ['If it isn’t, open the Xbox app, sign out, then sign in with the account you play GTA VI on.', 'Sign out is in the menu of your profile picture in the Xbox app.'],
-        'If it is the right account, start GTA VI on your Xbox while online, save once, then go to Home and wait a minute.',
-        'Then choose Check Xbox account again.', PB_KEPT], fix: {xboxAct: 'app', label: 'Open Xbox app'}},
+        'If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.',
+        PB_KEPT], fix: {xboxAct: 'app', label: 'Open Xbox app'}},
     xbox_game_missing: {tone: 'warn', title: 'Check your Xbox account first', why: 'Save Garage hasn’t checked an Xbox account for GTA VI yet.',
       steps: ['Choose Check Xbox account.', 'Then choose Use this account.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     xbox_app_missing: {title: 'The Xbox app is missing', why: 'Save Garage couldn’t start inside the Xbox app.', steps: ['Install or update the Xbox app from the Microsoft Store.', 'Open it once.', 'Try again.']},
@@ -989,6 +995,11 @@
     if (raw === 'pair_failed' && ctx.os === 'win') p.fix2 = {act: 'fw-allow', label: 'Allow Save Garage through Windows Firewall'};
     // the cloud's lock, met before anything was sent (AcquireLock is the send's first request): say so
     if (raw === 'xbox_cloud_locked' && /\bAcquireLock\b/.test(e.detail || '')) p.steps.unshift(PB_UNTOUCHED);
+    // the Xbox sign-in's Title Hub line (discovery.summary, in the details or the job log): a history that looked hidden
+    // or empty puts the privacy step first; a refusal for an account whose history didn't list GTA VI gets it too
+    const xbHistory = ctx.kind === 'xbox' ? [e.detail || '', ...(Array.isArray(e.log) ? e.log.map(l => typeof l === 'string' ? l : l?.m || '') : [])].join('\n') : '';
+    if (raw === 'xbox_game_not_played' && /history looks hidden/.test(xbHistory)) p.steps = [PB_XBOX_PRIVACY, ...p.steps.filter(s => s !== PB_XBOX_PRIVACY)];
+    if (raw === 'xbox_cloud_denied' && /GTA VI not listed/.test(xbHistory)) p.steps.unshift(PB_XBOX_PRIVACY);
     // ... and how long the send waited for it first (uploads.take_lock, 1.57.0)
     const lockWaited = raw === 'xbox_cloud_locked' && /still locked after waiting (\d+) min/.exec(e.detail || '');
     if (lockWaited) p.why += ` Save Garage waited ${lockWaited[1]} minutes for it, and it stayed locked.`;

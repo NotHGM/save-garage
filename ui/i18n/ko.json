@@ -8377,5 +8377,10 @@
 "Choose Load the file myself, then choose gta6_save_tool.py.": "“파일 직접 불러오기”를 선택한 다음 gta6_save_tool.py를 선택하세요.",
 "The window to choose the file can open behind Save Garage. If nothing happens, look for it on the taskbar.": "파일을 선택하는 창이 Save Garage 뒤에 열릴 수 있습니다. 아무 일도 일어나지 않으면 작업 표시줄을 확인하세요.",
 "The window to choose the file can open behind Save Garage.": "파일을 선택하는 창이 Save Garage 뒤에 열릴 수 있습니다.",
-"If nothing happens, look for it on the taskbar.": "아무 일도 일어나지 않으면 작업 표시줄을 확인하세요."
+"If nothing happens, look for it on the taskbar.": "아무 일도 일어나지 않으면 작업 표시줄을 확인하세요.",
+"If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.": "Xbox 개인 정보 설정에서 게임 기록이나 도전 과제를 숨겨 두었다면 Save Garage가 GTA VI를 찾지 못할 수 있어요. 다른 사람이 게임 및 앱 기록을 볼 수 있도록 허용한 다음, Xbox 계정 확인을 다시 누르세요.",
+"On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.": "Xbox에서: 설정, 계정, 개인 정보 및 온라인 안전, Xbox 개인 정보.",
+"Save Garage checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.": "Save Garage가 이 PC의 Xbox 앱에 로그인된 계정을 확인했어요. 그 계정의 Xbox 게임 기록에서 GTA VI를 찾지 못했고, Xbox 클라우드 저장소에도 GTA VI 세이브가 없어요. Xbox 앱이 GTA VI를 플레이하는 계정과 다른 계정으로 로그인되어 있거나, Xbox 개인 정보 설정이 이 계정의 게임 기록을 숨기고 있어요.",
+"If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "맞는 계정이라면 Xbox가 온라인인 상태에서 GTA VI를 실행해 한 번 저장하고, 홈으로 가서 1분 기다린 다음, Xbox 계정 확인을 다시 누르세요.",
+"Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "이 계정의 Xbox 게임 기록에서 GTA VI를 찾지 못했어요. Xbox 개인 정보 설정에서 게임 기록이나 도전 과제를 숨겨 두었다면 그곳에 보이지 않아요. 이 계정 사용을 누르면 Save Garage가 그래도 클라우드에서 GTA VI 세이브를 찾아봐요."
 }

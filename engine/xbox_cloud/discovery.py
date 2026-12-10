@@ -15,7 +15,13 @@ service decorated without the SCID or PFN. Now:
 - an id Title Hub still leaves out is GTA VI's own: the PFN from the Microsoft Store catalog, the SCID the game itself
   uses (common.GTA6_PFN, GTA6_SCID).
 So GTA VI is always offered, and Xbox cloud storage itself says whether this account has GTA VI saves (controller
-confirm, which names the account and says why when it has none). `report` says what was found, for the job log."""
+confirm, which names the account and says why when it has none). `report` says what was found, for the job log.
+
+Confirmed cause (fxtment, Discord, 10 Dec 2026, on 1.56.0: "if you have the achievements hidden on your profile, it won't
+connect"): Xbox privacy settings that hide the account's game and app history (achievements) keep GTA VI out of what
+Title Hub gives. The history then comes back empty, refused, or without GTA VI. That no longer stops anything here (the
+lookup and GTA VI's own ids above), and when the history looks hidden the report says so (`hidden`: 'empty' or
+'refused'), so the details and the cards can name the privacy setting."""
 import base64
 import json
 import re
@@ -110,7 +116,8 @@ def discover(broker, report=None):
     (what the direct ask gave), filled (ids that came from GTA VI's own), named (title IDs of other entries named GTA VI)."""
     report = {} if report is None else report
     xuid = broker.state['xuid']
-    report.update(titles=0, pages=0, history='ok', inHistory=False, truncated=False, lookup=None, filled=[], named=[])
+    report.update(titles=0, pages=0, history='ok', inHistory=False, truncated=False, lookup=None, filled=[], named=[],
+                  hidden='')
     entry = None
     url, seen, continuation = history_url(xuid), set(), None
     try:
@@ -139,6 +146,7 @@ def discover(broker, report=None):
     except Unanswered as e:
         report['history'] = str(e)
     report['inHistory'] = entry is not None
+    report['hidden'] = history_hidden(report)
     source = 'history'
     if entry is None or missing_ids(entry):
         try:
@@ -160,8 +168,24 @@ def discover(broker, report=None):
     if entry is None:
         source = 'known'
     return [{'id': GTA6_TITLE_ID, 'name': target['name'], 'ready': True, 'target': target, 'source': source,
-             'inHistory': report['inHistory'],
+             'inHistory': report['inHistory'], 'historyHidden': bool(report['hidden']) and not report['inHistory'],
              'devices': entry.get('devices') if isinstance(entry, dict) and isinstance(entry.get('devices'), list) else []}]
+
+
+def history_hidden(report):
+    """How the history looked when Xbox privacy settings may hide it (they hide the game and app history, achievements
+    included, and GTA VI with it): 'refused' (Title Hub answered 401 or 403), 'empty' (it answered with no titles at
+    all), else ''. Empty can also be an account that hasn't played anything; a history that lists other games but not
+    GTA VI can't be told apart from one that never had it."""
+    if report.get('history') in ('HTTP 401', 'HTTP 403'):
+        return 'refused'
+    if report.get('history', 'ok') == 'ok' and not report.get('titles'):
+        return 'empty'
+    return ''
+
+
+HIDDEN = {'empty': 'history looks hidden or empty (Xbox privacy settings can hide it)',
+          'refused': 'history looks hidden (Title Hub refused it; Xbox privacy settings can hide it)'}
 
 
 def gta_vi_name(name):
@@ -177,6 +201,7 @@ def summary(report, gamertag=''):
                  report.get('titles', 0), report.get('pages', 0),
                  '' if report.get('history', 'ok') == 'ok' else ' (%s)' % report['history'],
                  'listed' if report.get('inHistory') else 'not listed'),
+             HIDDEN.get(report.get('hidden'), '') if not report.get('inHistory') else '',
              'history may be cut short' if report.get('truncated') and not report.get('inHistory') else '',
              'direct lookup: ' + str(report['lookup']) if report.get('lookup') else '',
              'GTA VI ids filled in: ' + '+'.join(report['filled']) if report.get('filled') else '',

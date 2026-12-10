@@ -301,7 +301,7 @@ class Account(unittest.TestCase):
 class Page(unittest.TestCase):
     XB = (ROOT / 'ui' / 'xbox-download.js').read_text('utf-8')
     JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-    TEXTS = ('GTA VI isn’t in this account’s Xbox game history. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.',
+    TEXTS = ('Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.',
              'No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.',
              'Xbox account checked:')
 
@@ -344,6 +344,122 @@ class Page(unittest.TestCase):
             for k in self.TEXTS:
                 self.assertTrue(d.get(k), (f.stem, k))
                 self.assertNotIn('\u2014', d[k])
+
+
+class Privacy(unittest.TestCase):
+    """1.57.0, fxtment (Discord, 10 Dec 2026), who had "No GTA VI cloud storage metadata was found for this account" on
+    1.56.0: "if you have the achievements hidden on your profile, it won't connect". Xbox privacy settings that hide the
+    game and app history keep GTA VI out of Title Hub. A hidden history must not stop the download: GTA VI's own ids
+    reach Xbox cloud storage, which decides. The details and the cards name the privacy setting."""
+    PRIVATE = (([()], ()), ([403], 403), ([()], 403), ([others(4)], [dict(GTA, titleHistory=None, serviceConfigId=None, pfn=None)]))
+
+    class Cloud(TitleHub):
+        """Title Hub as scripted, and GTA VI's Connected Storage container list: `blobs` (or a status). Keeps the storage
+        requests, so the test sees which SCID and PFN reached the cloud."""
+        def __init__(self, *a, blobs=(), **k):
+            super().__init__(*a, **k)
+            self.blobs, self.storage = blobs, []
+
+        def exchange(self, payload):
+            if '/connectedstorage/' in payload['url']:
+                self.storage.append(payload)
+                if isinstance(self.blobs, int):
+                    return self.reply({}, self.blobs)
+                return self.reply({'blobs': list(self.blobs)})
+            return super().exchange(payload)
+
+    setUp, tearDown, sign_in = Account.setUp, Account.tearDown, Account.sign_in
+
+    def connect(self, pages, lookup, blobs):
+        self.sign_in(self.Cloud(pages, lookup=lookup, gamertag='fxtment'))
+        hub = self.Cloud(pages, lookup=lookup, blobs=blobs, gamertag='fxtment')    # a new broker, as confirm starts one
+        with patch.object(self.c, 'broker_for', lambda target=None: hub):
+            self.c.confirm(GTA6_TITLE_ID)
+        return hub
+
+    def test_a_hidden_history_reads_as_hidden(self):
+        for (pages, lookup), hidden in zip(self.PRIVATE, ('empty', 'refused', 'empty', '')):
+            report = {}
+            g = discovery.discover(TitleHub(pages, lookup=lookup), report)[0]
+            self.assertEqual((g['ready'], g['inHistory'], report['hidden'], g['historyHidden']), (True, False, hidden, bool(hidden)))
+            self.assertEqual((g['target']['scid'], g['target']['pfn']), (GTA6_SCID, GTA6_PFN))
+            line = discovery.summary(report, 'fxtment')
+            self.assertEqual('history looks hidden' in line, bool(hidden), line)
+        self.assertIn('game history: 0 titles in 1 page(s), GTA VI not listed; history looks hidden or empty (Xbox privacy settings can hide it)',
+                      discovery.summary(discovery.discover(TitleHub([()], lookup=()), r := {}) and r))
+        # a refused history: the sign-in carries on and says Title Hub refused it
+        r = {}
+        discovery.discover(TitleHub([403], lookup=403), r)
+        self.assertIn('game history: 0 titles in 0 page(s) (HTTP 403), GTA VI not listed; history looks hidden (Title Hub refused it', discovery.summary(r))
+        # listed: never called hidden, whatever else
+        r = {}
+        discovery.discover(TitleHub([403], lookup=[GTA]), r)
+        self.assertNotIn('history looks hidden', discovery.summary(r))
+
+    def test_a_hidden_history_with_saves_in_the_cloud_connects(self):
+        for pages, lookup in self.PRIVATE:
+            hub = self.connect(pages, lookup, [{'fileName': 'SARC0001,savedGame'}])
+            self.assertTrue(self.c.public()['connected'], (pages, lookup))
+            self.assertEqual((self.c.target['scid'], self.c.target['pfn'], self.c.target['xuid']), (GTA6_SCID, GTA6_PFN, '1000'))
+            # what reached Xbox cloud storage: GTA VI's own SCID in the URL, its PFN in the headers
+            self.assertEqual(len(hub.storage), 1)
+            self.assertIn('/connectedstorage/users/xuid(1000)/scids/%s' % GTA6_SCID, hub.storage[0]['url'])
+            self.assertEqual(hub.storage[0]['headers'].get('x-xbl-pfn'), GTA6_PFN)
+            self.assertEqual(self.c.public()['games'][0]['inHistory'], False)
+            self.c.close()
+
+    def test_a_hidden_history_and_an_empty_cloud_names_the_privacy_setting(self):
+        for (pages, lookup), hidden in zip(self.PRIVATE, (True, True, True, False)):
+            for blobs, cloud in (((), 'no saves (HTTP 200)'), (404, 'HTTP 404')):
+                with self.assertRaises(errors.CodedError) as e:
+                    self.connect(pages, lookup, blobs)
+                self.assertEqual(e.exception.code, 'xbox_game_not_played')
+                self.assertIn('reason not_in_history; cloud: %s; account fxtment' % cloud, e.exception.detail)
+                self.assertEqual('history looks hidden' in e.exception.detail, hidden, e.exception.detail)
+                self.assertIsNone(self.c.storage)
+                self.assertEqual(errors.classify(e.exception)[0], 'xbox_game_not_played')
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+    def test_the_cards_name_the_privacy_setting(self):
+        out = PC.node("""const ctx = {kind: 'xbox', errText: () => ''};
+          const d = 'reason not_in_history; cloud: HTTP 404; account fx; game history: ';
+          console.log(JSON.stringify({
+            plain: problemOf({code: 'xbox_game_not_played', detail: d + '12 titles in 1 page(s), GTA VI not listed'}, ctx),
+            hidden: problemOf({code: 'xbox_game_not_played', detail: d + '0 titles in 1 page(s), GTA VI not listed; history looks hidden or empty (Xbox privacy settings can hide it)'}, ctx),
+            denied: problemOf({code: 'xbox_cloud_denied', detail: 'ListContainers HTTP 403', log: [{m: 'Xbox sign-in: account fx; game history: 0 titles in 0 page(s) (HTTP 403), GTA VI not listed'}]}, ctx),
+            deniedListed: problemOf({code: 'xbox_cloud_denied', detail: 'ListContainers HTTP 403', log: ['Xbox sign-in: account fx; game history: 3 titles in 1 page(s), GTA VI listed']}, ctx),
+            empty: problemOf({code: 'xbox_cloud_not_found'}, ctx)}));""")
+        privacy = 'If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.'
+        first = lambda s: s[0] if isinstance(s, str) else s[0]
+        steps = lambda p: [first(s) for s in p['steps']]
+        self.assertEqual(steps(out['plain']).index(privacy), 1)          # high: right after checking the account
+        self.assertEqual(steps(out['hidden']).index(privacy), 0)         # first when the history looked hidden
+        self.assertEqual(steps(out['hidden']).count(privacy), 1)
+        self.assertEqual(len(out['plain']['steps']), 5)
+        self.assertEqual(out['plain']['steps'][1][1], 'On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.')
+        self.assertIn('Xbox privacy settings hide this account’s game history', out['plain']['why'])
+        self.assertEqual(steps(out['denied'])[0], privacy)
+        self.assertNotIn(privacy, steps(out['deniedListed']))
+        self.assertNotIn(privacy, steps(out['empty']))                   # GTA VI was in the history: not this
+        for p in out.values():
+            text = json.dumps(p['steps'])
+            self.assertNotIn('PowerShell', text)
+            self.assertNotIn('http', text.replace('xboxAct', ''))
+
+    def test_every_language(self):
+        texts = ('If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.',
+                 'On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.',
+                 'Save Garage checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.',
+                 'If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.',
+                 Page.TEXTS[0])
+        js = (ROOT / 'ui' / 'app.js').read_text('utf-8') + (ROOT / 'ui' / 'xbox-download.js').read_text('utf-8')
+        for t in texts:
+            self.assertIn(t, js)
+        for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
+            d = json.loads(f.read_text('utf-8'))
+            for t in texts:
+                self.assertTrue(d.get(t), (f.stem, t[:40]))
+                self.assertNotIn('\u2014', d[t])
 
 
 def between(src, a, b):
