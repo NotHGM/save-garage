@@ -22,10 +22,10 @@ export const WIDTHS = Object.freeze({lashes: 0.00022, brows: 0.00034, beard: 0.0
 // the share of the game's strands each tier keeps (03-hd-assets.md 1.3), and the strands drawn for each kept one
 export const DENSITY = Object.freeze({web: 0.25, hd: 0.6, hdp: 1});
 export const clonesFor = tier => (tier === 'web' ? 3 : tier === 'hd' ? 2 : 1);
-// the most triangles one hair file may draw (two per ribbon): fewer children where a style would pass it, so a whole
-// outfit stays inside the frame's triangle budget (index.BUDGETS: 300k web, 1.5M HD); phones get less. A strand itself
-// is always drawn (children only are dropped).
-export const HAIR_TRIS = Object.freeze({web: 200000, hd: 700000, hdp: Infinity, phone: 140000});
+// the most triangles one hair file may draw, all its strand objects together (two per ribbon): fewer children where a
+// style would pass it, so the body, the hair and an outfit stay inside the frame's triangle budget (index.BUDGETS: 300k
+// web, 1.5M HD); phones get less. A strand itself is always drawn (children only are dropped).
+export const HAIR_TRIS = Object.freeze({web: 180000, hd: 700000, hdp: Infinity, phone: 120000});
 export function clonesWithin(tier, segs, {phone = false} = {}) {
   const most = clonesFor(tier), cap = phone ? Math.min(HAIR_TRIS.phone, HAIR_TRIS[tier] ?? HAIR_TRIS.web) : HAIR_TRIS[tier] ?? HAIR_TRIS.web;
   if (!(segs > 0) || !Number.isFinite(cap)) return most;
@@ -178,7 +178,8 @@ export function hairMaterial(THREE, shared, {msaa = true, width = 1, taper = 0.3
 
 // a line object's strands as one instanced ribbon mesh (async: long hair is built in slices, yieldFn between them).
 // tier: 'web' | 'hd' | 'hdp' (the default widths); answers the mesh, or null for an empty line
-export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', phone = false, yieldFn = async () => {}, chunk = 40000} = {}) {
+// fileSegs: the segments of the whole file (buildAll), so the budget is the file's, not one strand object's
+export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', phone = false, fileSegs = 0, yieldFn = async () => {}, chunk = 40000} = {}) {
   const g = o.geometry, pos = g?.getAttribute('position'), col = g?.getAttribute('color');
   if (!pos || pos.count < 2) return null;
   let idx = g.index ? g.index.array : null;
@@ -232,7 +233,7 @@ export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', ph
   geo.setAttribute('position', new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3));
   geo.setIndex([0, 1, 2, 0, 2, 3]);
   // every attribute moves on once per strand-and-children (meshPerAttribute), so the children read the same segment
-  const K = slot === 'hair' || slot === 'beard' ? clonesWithin(tier, segs, {phone}) : 1;
+  const K = slot === 'hair' || slot === 'beard' ? clonesWithin(tier, Math.max(segs, fileSegs || 0), {phone}) : 1;
   const ib = new THREE.InstancedInterleavedBuffer(P, 6, K), cb = new THREE.InstancedInterleavedBuffer(C, 6, K);
   geo.setAttribute('iA', new THREE.InterleavedBufferAttribute(ib, 3, 0));
   geo.setAttribute('iB', new THREE.InterleavedBufferAttribute(ib, 3, 3));
@@ -278,8 +279,9 @@ export async function buildAll(THREE, root, opts = {}) {
   const lines = [];
   root.traverse(o => { if (o.isLineSegments || o.isLine) lines.push(o); });
   let segs = 0;
+  const fileSegs = countSegments(root);
   for (const o of lines) {
-    const m = await buildHair(THREE, o, opts);
+    const m = await buildHair(THREE, o, {...opts, fileSegs});
     if (opts.yieldFn) await opts.yieldFn();
     if (!o.parent) continue;
     if (m) { o.parent.add(m); segs += m.userData.sgSegments; }

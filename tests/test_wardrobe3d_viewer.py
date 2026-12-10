@@ -244,7 +244,7 @@ console.log(JSON.stringify({t: [...sp.t].map(x => +x.toFixed(3)), strands: sp.st
   width: [m1.material.defines.SG_CLONES, m2.material.defines.SG_CLONES, (await H.buildHair(THREE, Object.assign(new THREE.LineSegments(geoOf(null)), {name: 'hair_1'}), {shared, tier: 'web'})).geometry.instanceCount], sharedRes: m1.material.uniforms.sgRes === shared.sgRes,
   n, built, left: root.children.map(o => o.type), hits: ray.intersectObject(copy).length,
   // the triangle budget: a big web style loses children first, never strands; phones get less
-  cap: [H.clonesWithin('web', 30000), H.clonesWithin('web', 46000), H.clonesWithin('web', 46000, {phone: true}), H.clonesWithin('web', 900000),
+  cap: [H.clonesWithin('web', 30000), H.clonesWithin('web', 42000), H.clonesWithin('web', 42000, {phone: true}), H.clonesWithin('web', 900000),
         H.clonesWithin('hd', 100000), H.clonesWithin('hdp', 5000000)]}));''' % url('viewer-hair.js'), cwd=d)
         self.assertEqual(out['t'], [0, 0.333, 0.667, 1, 0, 0.5, 1])
         self.assertEqual(out['strands'], 2)
