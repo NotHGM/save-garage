@@ -19110,38 +19110,11 @@
   const tpx = file => ((S.tpx ||= {})[file] ||= {});
   const tpTeleport = s => S.world[s.file]?.teleport;
   const tpGround = () => S.tpData?.d?.ground;
-  // the map's views: the dark flat map (the default since 1.53.0, under the places), the pause-menu style flat map and
-  // its tilted 3D version (teleport-gamemap.js), and the detailed 3D map; the choice is kept in this browser. Without
-  // WebGL only the flat ones are offered.
-  const TP_VIEW_KEY = 'save-garage-teleport-view';
-  const TP_VIEWS = [['dark', 'Dark map'], ['game2d', 'Game map (2D)'], ['game3d', 'Game map (3D)'], ['detail', 'Detailed 3D']];
-  const tpFlatView = v => v === 'dark' || v === 'game2d';
-  const tpGL = () => (S.tpGL ??= (() => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; } })());
-  function tpView() {
-    if (!S.tpView) {
-      let v = '';
-      try { v = localStorage.getItem(TP_VIEW_KEY) || ''; } catch { /* storage off */ }
-      S.tpView = TP_VIEWS.some(([k]) => k === v) ? v : 'dark';
-    }
-    return tpGL() || tpFlatView(S.tpView) ? S.tpView : 'dark';
-  }
-  // another view: the old map goes, the new one opens on the same place
-  function tpSwitch(v) {
-    if (!TP_VIEWS.some(([k]) => k === v) || v === tpView()) return;
-    S.tpView = v;
-    try { localStorage.setItem(TP_VIEW_KEY, v); } catch { /* this page only */ }
-    if (S.tpMap?.dispose) { S.tpStart = S.tpMap.where?.() || null; S.tpMap.dispose(); }
-    S.tpPlaces?.dispose(); S.tpPlaces = null;
-    S.tpMap = null;
-    S.mainKey = ''; renderMain();
-  }
+  // the map: ui/map3d/ (1.57.0), the Leonida 3D map the site's map page shares: Satellite, Map and Night looks, 2D and
+  // 3D, levels, the places with their filters, search and found tracking, and Teleport here on a place's card. It
+  // keeps its own settings in this browser; the places shown are kept under MP_KEY as before.
   function tpHelp() {
-    const mode = S.tpMap?.mode || (tpView() === 'detail' ? '3d' : tpView());
-    const kb = 'With the keyboard: the arrow keys move the marker (with Shift, further), plus and minus zoom, T looks straight down and 0 shows the whole map.';
-    const no3d = tpGL() ? '' : 'This browser can’t show 3D maps, so only the flat maps are offered. ';
-    if (mode === 'game2d' || mode === 'dark') return no3d + 'Click or tap the map to place the marker. Drag to move the map, and use the mouse wheel or pinch to zoom. With the keyboard: the arrow keys move the marker (with Shift, further), plus and minus zoom and 0 shows the whole map.';
-    if (mode === '2d') return 'This browser can’t show the 3D map, so this is a flat relief map. Click or tap the map to place the marker. Drag to move the map, and use the mouse wheel or pinch to zoom. ' + kb;
-    return 'Click or tap the map to place the marker. Drag to move the map, drag with the right mouse button or two fingers to turn it, and use the mouse wheel or pinch to zoom. ' + kb;
+    return 'Click or tap the map where you want to be to place the marker, or pick a place and use Teleport here. Drag to move the map, right-drag or two fingers to turn and tilt it, and the wheel or a pinch to zoom. With the keyboard: the arrow keys move the map, Enter places the marker at its middle, and the question mark button lists every key.';
   }
   function panelTeleport(s) {
     const P = tpTeleport(s);
@@ -19160,41 +19133,28 @@
         <div class="inputs">${cell('x', 'X (east)')}${cell('y', 'Y (north)')}${cell('z', 'Z (height)')}
           <div class="world-acts"><button class="btn small" data-act="tp-fill">${st.m && st.res && !st.problem ? 'Start from the marker' : 'Start from the current position'}</button></div></div></div></div></div></details>`;
     const D = S.tpData;
-    const wait = D?.failed ? `<div class="tpm-wait callout danger">The map couldn’t be loaded. The named spots and the custom position below still work.</div>`
+    const wait = D?.failed || S.tpMapFailed ? `<div class="tpm-wait callout danger">The map couldn’t be loaded. The named spots and the custom position below still work.</div>`
       : `<div class="tpm-wait">${ic('spinner')}<span>Loading the map…</span></div>`;
-    const key = (cls, text) => `<li><span class="tpm-key ${cls}" aria-hidden="true"></span>${text}</li>`;
-    const view = tpView(), mode = S.tpMap?.mode, game = mode ? /^(game|dark)/.test(mode) : view !== 'detail', flat = mode ? tpFlatView(mode) || mode === '2d' : tpFlatView(view);
     const whoLine = who === 'Jason' ? 'Only Jason, the character this save was made as, moves.' : 'Only Lucia, the character this save was made as, moves.';
     return `${head}
       ${st3Trap(`<span>${whoLine}</span> <span>Street level works best. Keep a backup.</span>`)}
-      <div class="tp-grid st3-tp">
-        <div class="tpm">
-          <div class="tpm-bar" role="group" aria-label="Map">
-            <button class="btn small" data-act="tpm-zoom" data-z="in" aria-label="Zoom in">${ic('plus')}</button><button class="btn small" data-act="tpm-zoom" data-z="out" aria-label="Zoom out">${ic('minus')}</button>
-            <button class="btn small" data-act="tpm-zoom" data-z="fit">Whole map</button>
-          </div>
-          <div class="tpm-box" data-tpm-host>${S.tpMap ? '' : wait}</div>
-          <p class="vh" id="tpm-live" role="status" aria-live="polite"></p>
-          <details class="other-save adv st3-fold" data-keep="tpMore" ${S.keep.tpMore ? 'open' : ''}><summary>${ic('chevron-down')}More map controls and how to use the map</summary>
-            <div class="adv-body stack">
-              <fieldset class="tp-view"><legend class="vh">Map view</legend>${TP_VIEWS.map(([k, label]) => `<label><input type="radio" name="tp-view" value="${k}" data-tp-view ${view === k ? 'checked' : ''} ${!tpFlatView(k) && !tpGL() ? 'disabled' : ''}><span>${label}</span></label>`).join('')}</fieldset>
-              <div class="row">${flat ? '' : '<button class="btn small" data-act="tpm-zoom" data-z="top">Top-down</button>'}<button class="btn small" data-act="tpm-zoom" data-z="now">Where it loads in now</button></div>
-              <p class="note" id="tpm-help">${tpHelp()}</p>
-              <ul class="tpm-legend">${game ? key('k-gpin', 'The marker') + key('k-gnow', 'Where the save loads in now') + key('k-gspot', 'Named spots') + key('k-ghwy', 'Highways') + key('k-gstreet', 'Streets') + key('k-gblock', 'Buildings') + key('k-gpark', 'Parks') + key('k-gwater', 'Shallow to deep water')
-                : key('k-pin', 'The marker') + key('k-now', 'Where the save loads in now') + key('k-spot', 'Named spots') + key('k-motorway', 'Motorways') + key('k-road', 'Main roads') + key('k-street', 'Streets') + key('k-building', 'Buildings') + key('k-shallow', 'Shallow to deep water')}</ul>
-              <div class="tp-about"><h3>Where the heights come from</h3>
-                <p class="note">The map and the heights come from the game’s own files: its height map, coastline and roads, and the navigation mesh that says where people can walk. A marker stands on the walkable surface at street level in its ${nf.format(P.cell)} m square, plus ${nf.format(P.lift)} m, so the player drops a little rather than loading into the ground. Where a square has several levels, street level is the one nearest the ground around it; Lowest level picks a canal path, an underpass or a basement below it, and Upper floor or roof the highest surface. At the 26 places where the game itself loaded a player in, 19 were within 1 m, and only the 6 on upper floors were below it. Water, and places where no one can walk, are refused. The area names are rough.</p></div>
-            </div></details>
-        </div>
+      <div class="tp3d" data-tpm-host>${S.tpMap ? '' : wait}</div>
+      <p class="vh" id="tpm-live" role="status" aria-live="polite"></p>
+      <p class="vh" id="tpm-help">${tpHelp()}</p>
+      <div class="tp-grid st3-tp tp3d-under">
         <div class="tp-side">
-          <div class="mp3-card" id="mp3-card" ${mp().sel ? '' : 'hidden'}>${mpCard(s)}</div>
           <div class="tp-read" id="tp-read">${tpReadout(s, P, st, t)}</div>
           <fieldset class="tp-level st3-level"><legend>Which floor</legend>${TP_LEVELS.map(([k, label]) => `<label><input type="radio" name="tp-level" value="${k}" data-tp-level ${tpLevel(st) === k ? 'checked' : ''}><span>${label}</span></label>`).join('')}</fieldset>
-          ${mpPanel(s)}
+        </div>
+        <div class="tp-side">
           <div class="tp-spots"><h3 id="tp-spots-h">Named spots</h3>
             <p class="note">Where the game loaded a player in, and places it recorded a crime at. Picking one moves the marker there.</p>
             <label class="vh" for="tp-q">Search the named spots</label><input type="search" id="tp-q" placeholder="Search the named spots" value="${esc(st.q || '')}" data-tp-q autocomplete="off">
             <ul class="tp-list" id="tp-list" aria-labelledby="tp-spots-h">${tpList(P, st, t)}</ul></div>
+          <details class="other-save adv st3-fold" data-keep="tpMore" ${S.keep.tpMore ? 'open' : ''}><summary>${ic('chevron-down')}Where the heights come from</summary>
+            <div class="adv-body stack"><div class="tp-about">
+                <p class="note">The map and the heights come from the game’s own files: its height map, coastline and roads, and the navigation mesh that says where people can walk. A marker stands on the walkable surface at street level in its ${nf.format(P.cell)} m square, plus ${nf.format(P.lift)} m, so the player drops a little rather than loading into the ground. Where a square has several levels, street level is the one nearest the ground around it; Lowest level picks a canal path, an underpass or a basement below it, and Upper floor or roof the highest surface. At the 26 places where the game itself loaded a player in, 19 were within 1 m, and only the 6 on upper floors were below it. Water, and places where no one can walk, are refused. The area names are rough.</p></div>
+            </div></details>
         </div>
       </div>
       <details class="other-save adv st3-fold" data-keep="tpRisk" ${S.keep.tpRisk ? 'open' : ''}><summary>${ic('chevron-down')}What can go wrong with Teleport</summary>
@@ -19284,7 +19244,7 @@
     const st = tpx(file), r = st.res;
     M.setMarker(st.m ? {x: st.m.x, y: st.m.y, z: r ? r.z - P.lift : 0, bad: !!st.problem} : null);
     M.setNow(P.position || null);
-    if (M.spotsFor !== file) { M.setSpots(P.spots.map(x => ({id: x.id, x: x.x, y: x.y, z: x.z - (x.kind === 'ground' ? P.lift : 0), kind: x.kind}))); M.spotsFor = file; }
+    if (M.spotsFor !== file) { M.setSpots(tpSpotList(P)); M.spotsFor = file; }
   }
   // the parts that change as the marker moves, without drawing the tab again (the map keeps its focus and its view)
   function tpRedraw(file, announce) {
@@ -19316,57 +19276,74 @@
     else if (d.teleport) delete d.teleport;             // refused: no choice (a spot or a custom position gives way too)
     tpRedraw(file, true);
   }
-  // the map: the module and its data once, then the map moved into this drawing of the tab
+  // the map: the ground grid (teleport-map.js, the heights a marker gets) once, then the map (ui/map3d/), made once and
+  // moved into each new drawing of the tab. The Save Garage assets address (when it is set and online) gives the
+  // game's own models and pictures (map/) and the higher-detail squares (map/m3d/); without them the bundled map does.
   async function tpMount() {
-    const host0 = $('[data-tpm-host]');
-    if (!host0 || S.tpMounting) return;
+    const host = $('[data-tpm-host]');
+    if (!host) return;
+    // the ground grid (the marker's heights) loads by itself; the tab is drawn again when it is here
+    if (!S.tpDataP) {
+      S.tpDataP = import('./teleport-map.js').then(async m => { S.tpData = {m, d: await m.loadData('map/')}; return S.tpData.d; })
+        .catch(e => { console.error('Teleport map', e); S.tpData = {failed: true}; return null; })
+        .finally(() => { if (S.tab === 'teleport') { S.mainKey = ''; renderMain(); } });
+    }
+    if (S.tpMap?.el) {                                   // made (or being made): moved into this drawing of the tab
+      const fresh = S.tpMap.el.parentNode !== host;
+      if (fresh) { host.querySelector('.tpm-wait')?.remove(); host.append(S.tpMap.el); }
+      host.querySelector('.tpm-wait')?.remove();
+      if (S.tpData && !S.tpData.failed) tpMarks(S.slot);
+      S.tpMap.resize?.();
+      if (fresh && S.tpReveal) { S.tpReveal = false; tpReveal(host); }
+      return;
+    }
+    if (S.tpMounting || S.tpMapFailed) return;
     S.tpMounting = true;
     try {
-      if (!S.tpData) {
-        mpLoad(mp().D ? false : [...mp().on].some(id => /^v-/.test(id)));   // the places, alongside
-        try { const m = await import('./teleport-map.js'); S.tpData = {m, d: await m.loadData('map/')}; }
-        catch (e) { console.error('Teleport map', e); S.tpData = {failed: true}; }
-        S.tpMounting = false;
-        if (S.tab === 'teleport') { S.mainKey = ''; renderMain(); }   // the marker's height, now the grid is here (and the map)
-        return;
+      // the map's code and the assets address at once, the ground grid alongside: the map's own bar and panel show
+      // straight away, with the map loading in them
+      const modP = import('./map3d/map3d.js');
+      const infoP = m3dLoad().catch(() => {});             // the assets address: the art follows when it is known
+      await Promise.race([infoP, new Promise(r => setTimeout(r, 1500))]);
+      const assets = S.models3d?.assets?.base || '';
+      const artP = Promise.race([infoP, new Promise(r => setTimeout(r, 20000))])
+        .then(() => { const a = S.models3d?.assets?.base || ''; return S.models3d?.mapArt || (a ? a + 'map/' : null); });
+      const s0 = slotOf(S.slot), P0 = s0 && tpTeleport(s0);
+      const {createMap3d} = await modP;
+      const h = $('[data-tpm-host]') || host;
+      h.querySelector('.tpm-wait')?.remove();
+      const made = createMap3d(h, {
+        dataBase: 'map/', mode: 'app', ground: S.tpDataP.then(d => d?.ground || null),
+        art: artP, tiles: assets ? assets + 'map/m3d/' : null,
+        on: mp().on, onFilters: on => { mp().on = new Set(on); mpSave(); },
+        credit: {panel: `<p class="mp3-credit"><span>Map data:</span> <a href="${MP_SOURCE}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTAVIMap by jeanropke${ic('external', 1)}</a></p>`,
+          card: `<p class="mp3-credit"><span>Map data:</span> <span data-no-i18n>GTAVIMap by jeanropke</span></p>`},
+        spots: P0 && !P0.problem ? tpSpotList(P0) : [],
+        onPick: (x, y) => tpSetMarker(S.slot, x, y),
+        onSpot: id => tpPickSpot(id),
+        onTeleport: p => mpTeleport(p),
+        readFound: places => mpReadFound(S.slot, places),
+      });
+      S.tpMap = {mode: 'loading', el: h.querySelector(':scope > .lm3:last-of-type')};
+      if (S.tpReveal) { S.tpReveal = false; tpReveal(h); }   // the map's bar in view now, while it loads
+      try {
+        S.tpMap = await made;
+        S.tpMap.spotsFor = s0?.file;
+      } catch (e) {
+        console.error('Teleport map', e); S.tpMap?.el?.remove(); S.tpMap = null; S.tpMapFailed = true;
       }
-      const host = $('[data-tpm-host]');
-      if (!host || S.tpData.failed) return;
-      if (!S.tpMap) {
-        const P = tpTeleport(slotOf(S.slot) || {});
-        S.tpMap = {mode: 'loading'};
-        if (!S.models3d && tpView() === 'detail') await m3dLoad().catch(() => {});  // the Save Garage assets address: the game's city models for the detailed map, when it has them
-        const start = S.tpStart; S.tpStart = null;
-        S.tpMap = await S.tpData.m.createMap(host, S.tpData.d, {
-          view: tpView(), start,
-          assetsBase: S.models3d?.assets?.base || '',
-          describedBy: 'tpm-help', label: {role: T('map'), name: 'Teleport map of Leonida'},   // the name is translated on the page, as it changes language
-          onPick: (x, y) => tpSetMarker(S.slot, x, y),
-          onSpot: id => tpPickSpot(id),
-          onFrame: () => S.tpPlaces?.draw(),
-          onTap: (px, py, kind) => !!S.tpPlaces?.tap(px, py, kind),
-          onArrow: (dx, dy, big) => {
-            const s = slotOf(S.slot), P2 = s && tpTeleport(s);
-            if (!P2 || P2.problem || !S.tpMap.step) return;
-            const st = tpx(S.slot), from = st.m || P2.position, k = S.tpMap.step() * (big ? 5 : 1);
-            const x = from.x + dx * k, y = from.y + dy * k;
-            tpSetMarker(S.slot, x, y);
-            S.tpMap.keepInView(x, y);
-          }});
-        try {                                            // the places over it (ui/teleport-places.js)
-          mpIcons = await import('./teleport-places.js');
-          if (S.tpMap?.surface) S.tpPlaces = mpIcons.createPlaces(S.tpMap, {onPick: (c, i) => mpPick(c, i, false)});
-        } catch (e) { console.error('Teleport places', e); }
-        S.tpMounting = false; S.mainKey = ''; renderMain(); return;   // the help text, the legend and the buttons for this view
-      }
-      const h = $('[data-tpm-host]');
-      if (h && S.tpMap.el && S.tpMap.el.parentNode !== h) { h.querySelector('.tpm-wait')?.remove(); h.append(S.tpMap.el); }
-      h?.querySelector('.tpm-wait')?.remove();
-      tpMarks(S.slot);
-      mpSync();
-      S.tpMap.resize?.();
     } finally { S.tpMounting = false; }
+    if (S.tab === 'teleport') { S.mainKey = ''; renderMain(); }
   }
+  // the map's own bar (its looks, 2D or 3D) never under the section's sticky bar: when the map is shown and its top is
+  // under that bar (the page above it changed height while it loaded), the page moves just enough to show it
+  function tpReveal(h) {
+    requestAnimationFrame(() => {
+      const nav = $('[data-edit-nav]'), top = h.getBoundingClientRect().top, under = nav ? nav.getBoundingClientRect().bottom : 0;
+      if (top < under + 4 && top > -h.offsetHeight / 2) window.scrollBy({top: top - under - 8, behavior: 'auto'});
+    });
+  }
+  const tpSpotList = P => P.spots.map(x => ({id: x.id, label: tpName(x), sub: x.area, x: x.x, y: x.y, z: x.z - (x.kind === 'ground' ? P.lift : 0), kind: x.kind}));
   function tpPickSpot(id) {
     const s = slotOf(S.slot), P = s && tpTeleport(s), x = P?.spots.find(q => q.id === id);
     if (!x) return;
@@ -19404,151 +19381,40 @@
     tpRedraw(s.file, false);
   }
 
-  // ---- Teleport: places on the map (1.53.0). GTAVIMap's places (map data: GTAVIMap by jeanropke) in Save Garage's
-  // format (ui/map/places.json, and places-vehicles.json loaded only when a vehicle spawn layer is shown; written by
-  // tools/gen_places.py), drawn over the map by ui/teleport-places.js. Layers to show, a search, and a card for the
-  // place picked with one button, Teleport here, which sets the marker there (the same draft as a click on the map:
-  // {marker: {x, y, level}}). Where the save knows a place is done and the place's GTAVIMap key carries the very hash
-  // the save uses (hoops, gold doubloons, under-the-bridge and knife flights; tools/gen_places.py TRACK), the map ticks
-  // it, from the Completion data (GET /api/completion). S.mp: {D, V, on (Set of category ids), q, sel {c, i}, moved}.
-  const MP_KEY = 'save-garage-map-places';
+  // ---- Teleport: places on the map (1.53.0; drawn by ui/map3d/ since 1.57.0). GTAVIMap's places (map data: GTAVIMap
+  // by jeanropke) in Save Garage's format (ui/map/places.json, and places-vehicles.json loaded only when a vehicle spawn
+  // layer is shown; written by tools/gen_places.py). The map has the filters, the search and a card for the place picked
+  // with Teleport here, which sets the marker there (the same draft as a click on the map: {marker: {x, y, level}}).
+  // Where the save knows a place is done and the place's GTAVIMap key carries the very hash the save uses (hoops, gold
+  // doubloons, under-the-bridge and knife flights; tools/gen_places.py TRACK), Read found from my save ticks it, from the
+  // Completion data (GET /api/completion). S.mp: {on (Set of category ids, null until the map's first choice)}.
+  const MP_KEY = 'save-garage-map-places-157';          // 1.57.0: a new key, so the map starts calm (nothing shown)
   const MP_SOURCE = 'https://jeanropke.github.io/GTAVIMap/';
-  const mp = () => (S.mp ||= {D: null, V: null, on: new Set((() => { try { return JSON.parse(localStorage.getItem(MP_KEY) || '[]'); } catch { return []; } })()), q: '', sel: null, moved: null});
-  const mpCat = id => mp().D?.cats.find(c => c.id === id);
-  const mpPts = cat => (cat.group === 'spawns' ? mp().V?.pts[cat.id] : mp().D?.pts[cat.id]);
-  const mpTitle = (P, i, cat) => P.t?.[i] || P.s?.[i] || cat.name;
-  async function mpLoad(vehicles) {
-    const M = mp();
-    const get = async f => { const r = await fetch('map/' + f, {cache: 'no-store'}); if (!r.ok) throw new Error(f + ': HTTP ' + r.status); return r.json(); };
-    try {
-      if (!M.D && !M.loading) { M.loading = true; M.D = await get('places.json'); M.loading = false; mpSync(); mpPanelRedraw(); }
-      if (vehicles && !M.V && !M.vLoading) { M.vLoading = true; M.V = await get('places-vehicles.json'); M.vLoading = false; S.tpPlaces?.setData(M.D, M.V); mpPanelRedraw(); }
-    } catch (e) { console.error('Teleport places', e); M.failed = true; M.loading = M.vLoading = false; mpPanelRedraw(); }
-  }
+  const mp = () => (S.mp ||= {on: (() => { try { const v = JSON.parse(localStorage.getItem(MP_KEY) || 'null'); return Array.isArray(v) && v.length ? new Set(v) : null; } catch { return null; } })()});
   function mpSave() { try { localStorage.setItem(MP_KEY, JSON.stringify([...mp().on])); } catch { /* this page only */ } }
   // what this save has done, by category: the place indexes whose save key the Completion data lists as done
-  function mpDone(file) {
-    const C = S.comp[file], M = mp(), out = new Map();
-    if (!C || C.failed || !M.D) return out;
+  function mpDone(file, D) {
+    const C = S.comp[file], out = new Map();
+    if (!C || C.failed || !D) return out;
     const hoops = new Set((C.hoops?.hoops || []).filter(h => h.scored).map(h => h.n));
     const dbl = new Set(C.collectibles?.other?.goldDoubloons?.foundNumbers || []);
     const stunts = new Set(C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys || []);
     const known = {hoops: !!C.hoops?.hoops, doubloons: !!C.collectibles?.other?.goldDoubloons?.foundNumbers, stunts: !!C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys};
-    for (const cat of M.D.cats) {
+    for (const cat of D.cats) {
       if (!cat.track || !known[cat.track]) continue;
-      const P = M.D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : stunts;
+      const P = D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : stunts;
       for (const [i, k] of Object.entries(P.k || {})) if (has.has(k)) set.add(+i);
       out.set(cat.id, set);
     }
     return out;
   }
-  // the Completion data, once, when a layer the save can tick is shown
-  async function mpNeedDone(file) {
-    const M = mp();
-    if (!M.D || S.comp[file] || S.mpCompBusy || !M.D.cats.some(c => c.track && M.on.has(c.id))) return;
-    S.mpCompBusy = true;
-    try { S.comp[file] = await api('/api/completion?file=' + encodeURIComponent(file)); } catch (e) { S.comp[file] = {failed: e.code || 'request_failed'}; }
-    S.mpCompBusy = false;
-    if (S.slot === file && S.tab === 'teleport') { S.tpPlaces?.setDone(mpDone(file)); mpPanelRedraw(); }
-  }
-  function mpSync() {
-    const P = S.tpPlaces, M = mp();
-    if (!P) return;
-    P.setData(M.D, M.V); P.setOn(M.on); P.setDone(mpDone(S.slot)); P.setSelected(M.sel);
-    mpNeedDone(S.slot);
-  }
-  function mpSetOn(id, on) {
-    const M = mp(), cat = mpCat(id);
-    if (!cat) return;
-    if (on) M.on.add(id); else M.on.delete(id);
-    mpSave();
-    if (on && cat.group === 'spawns') mpLoad(true);
-    S.tpPlaces?.setOn(M.on);
-    const box = $(`[data-mp3-cat="${CSS.escape(id)}"]`); if (box) box.checked = on;
-    const shown = $('#mp3-shown'); if (shown) shown.textContent = mpShown();
-    mpNeedDone(S.slot);
-  }
-  const mpShown = () => T(`${nf.format([...mp().on].reduce((n, id) => n + (mpCat(id)?.n || 0), 0))} shown`);
-  // the layer list: each group a fold, each category a box with its icon and count ("12 of 46 done" where the save says)
-  function mpLayers(file) {
-    const M = mp(), done = mpDone(file);
-    if (!M.D) return `<p class="note">${M.failed ? 'The places couldn’t be loaded.' : 'Loading the places…'}</p>`;
-    return M.D.groups.map(gr => {
-      const cats = gr.cats.map(mpCat).filter(Boolean), n = cats.reduce((a, c) => a + c.n, 0);
-      const rows = cats.map(c => {
-        const d = done.get(c.id), known = Object.keys(mpPts(c)?.k || {}).length;   // done of the places the save can be asked about
-        const count = d ? `<span>${nf.format(d.size)} of ${nf.format(known)} done</span>` : `<span data-no-i18n>${nf.format(c.n)}</span>`;
-        return `<li><label class="mp3-cat"><input type="checkbox" data-mp3-cat="${esc(c.id)}" ${M.on.has(c.id) ? 'checked' : ''}>${mpIcons?.glyphSvg(c) || ''}<span class="mp3-name" data-no-i18n>${esc(c.name)}</span><span class="mp3-n${d?.size ? ' is-done' : ''}">${count}</span></label></li>`;
-      }).join('');
-      return `<details class="mp3-group" data-keep="mp3g-${esc(gr.id)}" ${S.keep['mp3g-' + gr.id] ? 'open' : ''}><summary>${ic('chevron-down')}<span class="mp3-gname">${esc(gr.name)}</span><span class="mp3-n" data-no-i18n>${nf.format(n)}</span></summary>
-        <p class="mp3-gacts"><button type="button" class="btn small quiet" data-act="mp3-group" data-group="${esc(gr.id)}" data-on="1">Show all</button><button type="button" class="btn small quiet" data-act="mp3-group" data-group="${esc(gr.id)}" data-on="0">Hide all</button></p>
-        <ul class="mp3-cats">${rows}</ul></details>`;
-    }).join('');
-  }
-  let mpIcons = null;                                    // ui/teleport-places.js, once loaded (its glyphSvg)
-  function mpPanel(s) {
-    const M = mp();
-    return `<div class="mp3-places" id="mp3-places"><h3 id="mp3-h">Places on the map</h3>
-      <p class="note">Collectibles, stunts, shops and more. Pick one, then Teleport here.</p>
-      <label class="vh" for="mp3-q">Search places</label><input type="search" id="mp3-q" placeholder="Search places" value="${esc(M.q)}" data-mp3-q autocomplete="off" aria-controls="mp3-results">
-      <ul class="mp3-results" id="mp3-results" aria-label="Search results">${mpResults()}</ul>
-      <details class="mp3-layers st3-fold" data-keep="mp3Layers" ${S.keep.mp3Layers ?? true ? 'open' : ''}><summary>${ic('chevron-down')}<span>Show on the map</span> <span class="mp3-shown" id="mp3-shown">${mpShown()}</span></summary>
-        <div class="mp3-list" id="mp3-list">${mpLayers(s.file)}</div></details>
-      <p class="mp3-credit"><span>Map data:</span> <a href="${MP_SOURCE}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTAVIMap by jeanropke${ic('external', 1)}</a></p></div>`;
-  }
-  function mpResults() {
-    const M = mp(), q = M.q.trim().toLowerCase();
-    if (q.length < 2 || !M.D) return '';
-    const words = q.split(/\s+/), out = [], seen = new Set();
-    for (const data of [M.D, M.V]) {
-      if (!data) continue;
-      for (const cat of data === M.D ? M.D.cats.filter(c => c.group !== 'spawns') : M.D.cats.filter(c => c.group === 'spawns')) {
-        const P = data.pts[cat.id];
-        if (!P) continue;
-        for (let i = 0; i < P.id.length && out.length < 30; i++) {
-          const title = mpTitle(P, i, cat), text = `${title} ${P.s?.[i] || ''} ${cat.name}`.toLowerCase();
-          if (!words.every(w => text.includes(w)) || seen.has(cat.id + '|' + title)) continue;
-          seen.add(cat.id + '|' + title);
-          out.push(`<li><button type="button" class="mp3-result" data-act="mp3-pick" data-c="${esc(cat.id)}" data-i="${i}">${mpIcons?.glyphSvg(cat, 18) || ''}<span><span class="t" data-no-i18n>${esc(title)}</span><small data-no-i18n>${esc(cat.name)}, ${esc(S.tpData?.m ? S.tpData.m.areaOf(P.p[3 * i], P.p[3 * i + 1]) : '')}</small></span></button></li>`);
-        }
-      }
-    }
-    return out.length ? out.join('') : `<li class="note">No place matches.</li>`;
-  }
-  // the card of the place picked: its name, category, notes, whether the save has done it, and Teleport here
-  function mpCard(s) {
-    const M = mp(), sel = M.sel, cat = sel && mpCat(sel.c), P = cat && mpPts(cat);
-    if (!P) return '';
-    const i = sel.i, sub = P.t?.[i] && P.s?.[i] ? P.s[i] : '', note = P.h?.[i] || (P.t?.[i] || P.s?.[i] ? '' : cat.desc || '');
-    const d = mpDone(s.file).get(cat.id), tracked = cat.track && P.k?.[i] !== undefined;
-    const state = tracked && d ? (d.has(i) ? riskTagText('tested', 'Done in this save') : `<span class="note">Not done yet in this save</span>`) : '';
-    const moved = M.moved > 0 ? `<p class="note">No walkable ground right there, so the marker is on the nearest walkable ground, ${nf.format(M.moved)} m away.</p>`
-      : M.moved === -1 ? `<p class="note">No walkable ground near this place, so the marker can’t go there.</p>` : '';
-    return `<div class="mp3-card-in"><div class="mp3-head">${mpIcons?.glyphSvg(cat, 28) || ''}<div><p class="mp3-cat-name" data-no-i18n>${esc(cat.name)}</p><h3 data-no-i18n>${esc(mpTitle(P, i, cat))}</h3>${sub ? `<p class="mp3-sub" data-no-i18n>${esc(sub)}</p>` : ''}</div>
-      <button type="button" class="btn small quiet mp3-x" data-act="mp3-close" aria-label="Close">${ic('x')}</button></div>
-      ${note ? `<p class="mp3-note" data-no-i18n>${esc(note)}</p>` : ''}${P.c?.[i] ? `<p class="note"><span>Door code:</span> <strong data-no-i18n>${esc(P.c[i])}</strong></p>` : ''}
-      ${state ? `<p class="mp3-state">${state}</p>` : ''}
-      <div class="world-acts"><button type="button" class="btn primary" data-act="mp3-go">${ic('pin')}Teleport here</button></div>${moved}
-      <p class="mp3-credit"><span>Map data:</span> <span data-no-i18n>GTAVIMap by jeanropke</span></p></div>`;
-  }
-  function mpPanelRedraw() {
-    const s = slotOf(S.slot);
-    if (!s || S.tab !== 'teleport') return;
-    const list = $('#mp3-list'); if (list) list.innerHTML = mpLayers(s.file);
-    const res = $('#mp3-results'); if (res) res.innerHTML = mpResults();
-    const card = $('#mp3-card'); if (card) { card.innerHTML = mpCard(s); card.hidden = !card.innerHTML; }
-    const shown = $('#mp3-shown'); if (shown) shown.textContent = mpShown();
-  }
-  function mpPick(c, i, move) {
-    const M = mp(), cat = mpCat(c), P = cat && mpPts(cat);
-    if (!P) return;
-    M.sel = {c, i}; M.moved = null;
-    if (!M.on.has(c)) mpSetOn(c, true);
-    S.tpPlaces?.setSelected(M.sel);
-    if (move) S.tpMap?.centre?.(P.p[3 * i], P.p[3 * i + 1], 2500);
-    mpPanelRedraw();
-    const live = $('#tpm-live'); if (live) live.textContent = `${mpTitle(P, i, cat)}, ${cat.name}`;
-    $('#mp3-card [data-act="mp3-go"]')?.focus({preventScroll: true});
+  // Read found from my save: the Completion data (GET /api/completion, once) as the places it says are done; nothing is
+  // written to the save
+  async function mpReadFound(file, D) {
+    if (!S.comp[file] || S.comp[file].failed) S.comp[file] = await api('/api/completion?file=' + encodeURIComponent(file));
+    const ids = new Set();
+    for (const [cat, set] of mpDone(file, D)) for (const i of set) ids.add(String(D.pts[cat].id[i]));
+    return ids;
   }
   // the nearest walkable ground to x, y within 160 m (rings 8 m apart), for a place on the water or inside a block
   function mpNearest(x, y, level) {
@@ -19561,20 +19427,25 @@
     }
     return null;
   }
-  function mpGo() {
-    const s = slotOf(S.slot), P = s && tpTeleport(s), M = mp(), cat = M.sel && mpCat(M.sel.c), pts = cat && mpPts(cat);
-    if (!P || P.problem || !pts || !tpGround()) return;
-    const st = tpx(s.file), x = pts.p[3 * M.sel.i], y = pts.p[3 * M.sel.i + 1];
-    let at = {x, y};
-    M.moved = 0;
+  // Teleport here on a place's card: the marker on the place at the level picked there (the map preselects the place's
+  // own level), or on the nearest walkable ground when the place itself has none
+  async function mpTeleport({x, y, level}) {
+    const s = slotOf(S.slot), P = s && tpTeleport(s);
+    if (!P || P.problem || !tpGround()) return {ok: false, text: T('This part of the save can’t be read yet.')};
+    const st = tpx(s.file);
+    if (TP_LEVELS.some(([k]) => k === level)) st.level = level;
+    let at = {x, y}, moved = 0;
     const g = S.tpData.m.groundAt(tpGround(), x, y, tpLevel(st));
     if (g.problem === 'teleport_water' || g.problem === 'teleport_no_ground') {
       const n = mpNearest(x, y, tpLevel(st));
-      if (n) { at = n; M.moved = n.d; } else M.moved = -1;
+      if (!n) return {ok: false, text: T('No walkable ground near this place, so the marker can’t go there.')};
+      at = n; moved = n.d;
     }
     tpSetMarker(s.file, at.x, at.y);
-    S.tpMap?.keepInView?.(at.x, at.y);
-    const card = $('#mp3-card'); if (card) card.innerHTML = mpCard(s);
+    for (const r of $$('[data-tp-level]')) r.checked = r.value === tpLevel(st);
+    if (st.problem) return {ok: false, text: T(tpProblem(st.problem, P, st))};
+    return {ok: true, text: moved ? T(`No walkable ground right there, so the marker is on the nearest walkable ground, ${nf.format(moved)} m away.`) + ' ' + T('Will load in here. Save edits to apply it.')
+      : T('Will load in here. Save edits to apply it.')};
   }
 
   // Lucia and Jason: special meter, skills, levels, capacity bars, criminal profile and a vest each, then their
@@ -22868,6 +22739,7 @@
     if (a === 'tab') {                         // a section, from its chip, a task card on the Edit home or a card's Edit
       const was = S.tab;
       S.tab = b.dataset.tab;
+      if (was !== S.tab && S.tab === 'teleport') S.tpReveal = true;     // the map's own bar shown (tpReveal)
       if (b.dataset.who) { S.scrollTo = 'who-' + b.dataset.who; S.pp3Who = b.dataset.who; }   // and on a phone, that character's column
       if (b.dataset.sub && S.tab === 'wardrobe') S.wd.sub = b.dataset.sub;
       if (b.dataset.sub && S.tab === 'garage') S.ga.sub = b.dataset.sub;
@@ -23545,20 +23417,6 @@
       return;
     }
     if (a === 'tp-spot') { tpPickSpot(b.dataset.id); return; }   // Teleport: a named spot, the marker moves there
-    if (a === 'mp3-pick') { mpPick(b.dataset.c, +b.dataset.i, true); return; }   // Teleport: a place from the search
-    if (a === 'mp3-go') { mpGo(); return; }         // Teleport here: the marker on the place picked
-    if (a === 'mp3-close') { const M = mp(); M.sel = null; M.moved = null; S.tpPlaces?.setSelected(null); mpPanelRedraw(); return; }
-    if (a === 'mp3-group') {                        // Show all or Hide all in a group of places
-      const g = mp().D?.groups.find(x => x.id === b.dataset.group);
-      for (const id of g?.cats || []) mpSetOn(id, b.dataset.on === '1');
-      return;
-    }
-    if (a === 'tpm-zoom') {                         // Teleport map: zoom in or out, straight down, the save's position, the whole map
-      const M = S.tpMap, z = b.dataset.z;
-      if (!M?.view) return;
-      if (z === 'in' || z === 'out') M.zoom(z === 'in' ? 1.5 : 1 / 1.5); else M.view(z === 'fit' ? 'all' : z);
-      return;
-    }
     if (a === 'sd-home') { S.sd[S.slot].cur = null; S.sd[S.slot].node = null; S.mainKey = ''; renderMain(); return; }
     if (a === 'sd-open') { sdOpen(S.slot, b.dataset.section, JSON.parse(b.dataset.path), b.dataset.label, false); return; }
     if (a === 'sd-more') { const c = S.sd[S.slot].cur; sdOpen(S.slot, c.section, c.path, null, true); return; }
@@ -23971,11 +23829,6 @@
     if (el.dataset.edit && el.type !== 'checkbox') onEdit(el);
     if (el.dataset.world) onWorld(el);
     if (el.dataset.tp) onTeleport(el);
-    if (el.dataset.mp3Q !== undefined) {            // Teleport: the places, as you type (the vehicle spawns load for it)
-      mp().q = el.value;
-      if (el.value.trim().length > 2 && !mp().V) mpLoad(true);
-      const r = $('#mp3-results'); if (r) r.innerHTML = mpResults();
-    }
     if (el.dataset.tpQ !== undefined) {             // Teleport: the named spots, as you type
       const s = slotOf(S.slot), P = s && tpTeleport(s);
       if (P) { const st = tpx(s.file); st.q = el.value; const list = $('#tp-list'); if (list) list.innerHTML = tpList(P, st, draftOf(s.file).world.teleport); }
@@ -24066,8 +23919,6 @@
     if (el.id === 'ga-standout-spot') { S.ga.standoutSpot = el.value; return; }
     if (el.dataset.worldProfile !== undefined) { onProfilePick(el); return; }   // World: the criminal profile pick
     if (el.dataset.worldProfileLevel !== undefined) { onProfileLevel(el); return; }   // World: the breaking-point level pick
-    if (el.dataset.tpView !== undefined) { tpSwitch(el.value); return; }
-    if (el.dataset.mp3Cat !== undefined) { mpSetOn(el.dataset.mp3Cat, el.checked); return; }   // Teleport: a layer of places on or off   // Teleport: the game map (2D or 3D) or the detailed 3D map
     if (el.dataset.tpLevel !== undefined) {         // Teleport: street level, lowest level or upper floor, for the marker as it is and the next one
       const st = tpx(S.slot);
       st.level = el.value;
