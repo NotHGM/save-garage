@@ -162,6 +162,14 @@
   Q.editorCanvases = wdxCanvases;
   const BODY_TRIS = 5000;               // a frame with at least this many triangles has the character on it
 
+  // the page's own animation-frame callbacks, timed: the script work of each frame (on a CPU renderer the drawing
+  // itself happens in the GPU process, so this is the part a lane's code decides)
+  let script = 0;
+  const raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = function (cb) {
+    return raf(t => { const a = now(); try { return cb(t); } finally { script += now() - a; } });
+  };
+
   // one record per animation frame: the time, and what the editor's canvases drew in it
   let last = now();
   const tick = t => {
@@ -175,12 +183,14 @@
       s.draws = 0; s.tris = 0;
     }
     for (const r of Q.canvases) { const c = r.deref(), s = c && per.get(c); if (s) { s.draws = 0; s.tris = 0; } }
-    Q.frames.push({t: Math.round(t * 10) / 10, dt: Math.round((t - last) * 10) / 10, draws, tris: Math.round(tr)});
+    Q.frames.push({t: Math.round(t * 10) / 10, dt: Math.round((t - last) * 10) / 10, draws, tris: Math.round(tr),
+      js: Math.round(script * 10) / 10});
+    script = 0;
     if (Q.frames.length > FRAME_KEEP) Q.frames.splice(0, Q.frames.length - FRAME_KEEP);
     last = t;
-    requestAnimationFrame(tick);
+    raf(tick);
   };
-  requestAnimationFrame(tick);
+  raf(tick);
 
   // a snapshot for run.py
   Q.snapshot = () => {
@@ -199,4 +209,6 @@
   };
   // the frames since a time (performance.now())
   Q.framesSince = (t0, t1 = Infinity) => Q.frames.filter(f => f.t >= t0 && f.t <= t1);
+  // the first frame since t0 with the character on it (ms after t0), or null
+  Q.firstBody = t0 => { const f = Q.frames.find(x => x.t >= t0 && x.tris >= BODY_TRIS); return f ? Math.round(f.t - t0) : null; };
 })();

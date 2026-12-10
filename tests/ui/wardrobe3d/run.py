@@ -119,10 +119,11 @@ def resolve(lane=None, root=None, ref=None):
     """{label, kind: 'tree'|'ref'|'combo', path|ref|parts, commit, dirty} for what to test, or None when it doesn't
     exist. lane 'all' is every lane's work laid over the lanes' base (an integration preview before lane H merges)."""
     if lane == 'all':
-        parts = [s for s in (resolve(lane=x) for x in 'abcdefgh') if s]
-        base = git('merge-base', 'main', 'wdx-h-157', check=False).stdout.strip() or 'main'
+        base = 'main'                   # main, with the lanes' work that isn't in it yet laid over it
+        merged = lambda x: git('merge-base', '--is-ancestor', 'wdx-%s-157' % x, 'main', check=False).returncode == 0
+        parts = [s for s in (resolve(lane=x) for x in 'abcdefgh') if s and (s['dirty'] or not merged(s['label']))]
         return {'label': 'all', 'kind': 'combo', 'ref': base, 'parts': parts, 'dirty': sum(x['dirty'] for x in parts),
-                'commit': base[:8], 'path': 'lanes %s over %s' % (','.join('%s:%s%s' % (x['label'], x['commit'], '+%d' % x['dirty'] if x['dirty'] else '') for x in parts), base[:8])}
+                'commit': git('rev-parse', '--short=8', base).stdout.strip(), 'path': 'lanes %s over %s' % (','.join('%s:%s%s' % (x['label'], x['commit'], '+%d' % x['dirty'] if x['dirty'] else '') for x in parts), base[:8])}
     if root:
         p = Path(root).resolve()
         head = git('rev-parse', 'HEAD', cwd=p, check=False).stdout.strip()[:8]
@@ -515,8 +516,12 @@ class Page:
 
 def open_save(pg):
     """Opens the test save as the page's "Choose a file" does (POST /api/local-open), then reloads the page."""
-    r = pg.ctx.request.post(pg.base + 'api/local-open?name=' + SAVE.name.replace(' ', '%20'), data=SAVE.read_bytes(),
-                            headers={'Content-Type': 'application/octet-stream', 'Origin': pg.base.rstrip('/')}, timeout=180000)
+    for _ in range(30):                  # 'busy' while the engine finishes something else: wait and ask again
+        r = pg.ctx.request.post(pg.base + 'api/local-open?name=' + SAVE.name.replace(' ', '%20'), data=SAVE.read_bytes(),
+                                headers={'Content-Type': 'application/octet-stream', 'Origin': pg.base.rstrip('/')}, timeout=180000)
+        if r.status != 409:
+            break
+        pg.p.wait_for_timeout(2000)
     if not r.ok:
         log('opening the save failed: %s %s' % (r.status, r.text()[:200]))
         return False
@@ -537,8 +542,15 @@ def open_editor(pg, timeout=120000):
         p.wait_for_function("() => document.querySelector('[data-act]') || document.body.innerText.length > 200", timeout=120000)
     except Exception:
         return False
-    if not p.locator('[data-act="tab"][data-tab="wardrobe"]').count():
-        if not open_save(pg):
+    tab = p.locator('[data-act="tab"][data-tab="wardrobe"]')
+    try:                                 # the save may be open already (another view opened it): its tabs come
+        tab.first.wait_for(state='attached', timeout=20000)
+    except Exception:
+        st = pg.ev("() => fetch('/api/state').then(r => r.json()).catch(() => ({}))") or {}
+        if st.get('localEdit'):
+            p.reload(wait_until='domcontentloaded', timeout=120000)
+            tab.first.wait_for(state='attached', timeout=180000)
+        elif not open_save(pg):
             return False
     p.locator('[data-act="tab"][data-tab="wardrobe"]').first.click()
     p.wait_for_selector('[data-act="wd-sub"][data-sub="editor"]', timeout=timeout)
@@ -546,7 +558,7 @@ def open_editor(pg, timeout=120000):
     sw = p.locator('input[data-wdx-preview]')
     sw.first.wait_for(state='attached', timeout=timeout)
     if not sw.first.is_checked():
-        sw.first.check()
+        sw.first.evaluate('el => el.click()')
     try:
         p.wait_for_selector('.wdx-root [data-wdx-shell]', timeout=timeout)
     except Exception:
@@ -579,15 +591,19 @@ def stage_el(pg):
 
 
 def stage_shot(pg, path):
-    """A picture of the stage region (the 3D view)."""
+    """A picture of the stage region (the 3D view), scrolled to the middle of the window (clear of the page's sticky
+    head); None when it can't be taken."""
     loc = pg.p.locator('[data-wdx-region="stage"]')
     if not loc.count():
         return None
-    try:
-        loc.first.screenshot(path=str(path), timeout=60000, animations='disabled')
-        return path
-    except Exception:
-        return None
+    for attempt in range(2):
+        try:
+            loc.first.evaluate("el => el.scrollIntoView({block: 'center', inline: 'nearest'})")
+            loc.first.screenshot(path=str(path), timeout=120000, animations='disabled')
+            return path
+        except Exception as e:
+            log('stage picture %s failed (%s): %s' % (Path(path).name, attempt + 1, str(e).splitlines()[0][:120]))
+    return None
 
 
 def img_diff(a, b):
@@ -712,16 +728,17 @@ def check_a11y(res, pg, axe):
     if VIEWS[view]['lang'] == 'ar':
         t = pg.ev("""() => {
             const root = document.querySelector('.wdx-root'), out = [];
+            const LATIN_OK = /\\b(Lucia|Jason|HD\\+?|3D|SG1|PNG|JSON|WebP|Ctrl|Shift|Esc|Enter|Tab)\\b/g;   // names and key words stay in Latin letters
             const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
             for (let n = w.nextNode(); n; n = w.nextNode()) {
               const s = n.nodeValue.trim(), el = n.parentElement;
-              if (!s || !/[A-Za-z]{3,}/.test(s) || el.closest('[data-no-i18n], script, style, code, kbd')) continue;
+              if (!s || !/[A-Za-z]{3,}/.test(s.replace(LATIN_OK, '')) || el.closest('[data-no-i18n], script, style, code, kbd')) continue;
               const r = el.getBoundingClientRect(); if (!r.width && !el.closest('.vh')) continue;
               out.push(s.slice(0, 50));
             }
             for (const el of root.querySelectorAll('[aria-label], [title], [placeholder]')) {
               if (el.closest('[data-no-i18n]')) continue;
-              for (const a of ['aria-label', 'title', 'placeholder']) { const v = el.getAttribute(a); if (v && /[A-Za-z]{3,}/.test(v) && !/[\\u0600-\\u06ff]/.test(v)) out.push(a + '=' + v.slice(0, 40)); }
+              for (const a of ['aria-label', 'title', 'placeholder']) { const v = el.getAttribute(a); if (v && /[A-Za-z]{3,}/.test(v.replace(LATIN_OK, '')) && !/[\\u0600-\\u06ff]/.test(v)) out.push(a + '=' + v.slice(0, 40)); }
             }
             const R = n => { const e = root.querySelector('[data-wdx-region="' + n + '"]'); if (!e) return null; const b = e.getBoundingClientRect(); return b.width ? b.left + b.width / 2 : null; };
             return {dir: document.documentElement.dir, untranslated: [...new Set(out)], looks: R('looks'), browse: R('browse')};
@@ -767,7 +784,7 @@ def check_keys(res, pg, out, shots):
     if not stops:
         res.add('keys', view, 'Tab reaches the editor', 'FAIL', 'no stop inside .wdx-root')
         return
-    noring = ['%s "%s"' % (s['tag'], s['name']) for s in stops if not s['ring']]
+    noring = ['%s "%s" (%s)' % (s['tag'], s['name'], s['region'] or 'shell') for s in stops if not s['ring']]
     pos = ['%s "%s"' % (s['tag'], s['name']) for s in stops if (s['tabindex'] or '0').lstrip('-').isdigit() and int(s['tabindex'] or 0) > 0]
     regions = []
     for s in stops:
@@ -785,13 +802,18 @@ def check_keys(res, pg, out, shots):
         t0 = pg.ev(TABBABLE_TILES + '.length')
         res.add('keys', view, 'Browse: roving tabindex (one tile in the Tab order)', 'PASS' if t0 == 1 else 'FAIL', '%d of %d tiles tabbable' % (t0, n))
         if pg.ev('(() => { const t = ' + TABBABLE_TILES + '[0]; if (!t) return false; t.focus(); return true; })()'):
-            a = pg.ev('() => document.activeElement && document.activeElement.outerHTML.slice(0, 160)')
+            keep = '() => { window.__wdxQAel = document.activeElement; }'
+            moved = '() => document.activeElement !== window.__wdxQAel'
+            pg.ev(keep)
             p.keyboard.press('ArrowRight' if VIEWS[view]['lang'] != 'ar' else 'ArrowLeft')
-            b = pg.ev('() => document.activeElement && document.activeElement.outerHTML.slice(0, 160)')
+            p.wait_for_timeout(150)
+            a = pg.ev(moved)
+            pg.ev(keep)
             p.keyboard.press('ArrowDown')
-            c = pg.ev('() => document.activeElement && document.activeElement.outerHTML.slice(0, 160)')
-            res.add('keys', view, 'Browse: arrow keys move between tiles', 'PASS' if a != b and b != c else 'FAIL',
-                    'right %s, down %s' % ('moved' if a != b else 'stayed', 'moved' if b != c else 'stayed'))
+            p.wait_for_timeout(150)
+            b = pg.ev(moved)
+            res.add('keys', view, 'Browse: arrow keys move between tiles', 'PASS' if a and b else 'FAIL',
+                    'right %s, down %s' % ('moved' if a else 'stayed', 'moved' if b else 'stayed'))
     else:
         res.add('keys', view, 'Browse: roving tabindex', 'SKIP', 'no tiles yet (lane D)')
     # the stage keys
@@ -843,12 +865,18 @@ def check_reduced_motion(res, browser, base):
         if not st or not has_canvas(pg):
             res.add('keys', 'desktop', 'reduced motion: instant camera', 'SKIP', 'no 3D stage yet (lane A)')
             return
+        work = Path(tempfile.mkdtemp())
+        a = stage_shot(pg, work / 'a.png')
         st.focus()
         t = pg.now()
         pg.p.keyboard.press('3')
         settle(pg)
         n = pg.ev('([t]) => window.__wdxQA.framesSince(t).filter(f => f.draws > 0).length', [t])
-        res.add('keys', 'desktop', 'reduced motion: instant camera', 'PASS' if n <= 3 else 'FAIL', '%d frames drawn after the key' % n)
+        b = stage_shot(pg, work / 'b.png')
+        moved = bool(a and b and img_diff(a, b) > 0.002)
+        shutil.rmtree(work, ignore_errors=True)
+        res.add('keys', 'desktop', 'reduced motion: instant camera', 'PASS' if (moved and n <= 3) else 'FAIL',
+                '%d frames drawn after the key, the view %s' % (n, 'changed' if moved else 'did not change'))
     finally:
         pg.close()
 
@@ -865,8 +893,9 @@ def check_perf(res, pg, first_open_at):
     c = cs[0]
     q = pg.ev("() => localStorage.getItem('sg-3d-quality') || ''") or 'web'
     q = q if q in ('simple', 'web', 'hd') else 'web'
-    if c['firstBodyAt'] is not None and s['shellAt'] is not None:
-        res.metric(view, 'first lit frame (cold)', round(c['firstBodyAt'] - s['shellAt']), 'firstFrameMs.cold', kind='timing', unit='ms')
+    cold = pg.ev('([t]) => window.__wdxQA.firstBody(t)', [s['shellAt']]) if s['shellAt'] is not None else None
+    if cold is not None:
+        res.metric(view, 'first lit frame (cold)', cold, 'firstFrameMs.cold', kind='timing', unit='ms')
     else:
         res.add('perf', view, 'first lit frame (cold)', 'FAIL', 'no frame with the character (>= 5000 triangles) was drawn')
     res.metric(view, 'pixel ratio (canvas px / CSS px)', c['ratio'], 'pixelRatio.' + q, unit='x',
@@ -895,6 +924,11 @@ def check_perf(res, pg, first_open_at):
         p.mouse.up()
         t1 = pg.now()
         f = [x for x in pg.ev('([a, b]) => window.__wdxQA.framesSince(a, b)', [t0, t1]) if x['draws'] > 0]
+        js = sorted(x.get('js', 0) for x in f)
+        if js:
+            res.metric(view, 'script time per frame while dragging (p95)', js[int(0.95 * (len(js) - 1))],
+                       'frameMs.' + ('phone' if VIEWS[view]['mobile'] else 'desktop'), kind='timing', unit='ms',
+                       note='the page\'s animation-frame callbacks, median %s ms' % js[len(js) // 2])
         dts = sorted(x['dt'] for x in f[1:])
         if dts:
             res.metric(view, 'frame time while dragging (p95)', dts[int(0.95 * (len(dts) - 1))],
@@ -910,23 +944,23 @@ def check_perf(res, pg, first_open_at):
     tiles(res, pg)
     tryon(res, pg)
     # warm: the preview off and on again in the same page (cached files)
-    sw = p.locator('input[data-wdx-preview]').first
+    flip = "el => el.click()"          # the switch's own input (its track covers it for a pointer)
     try:
-        sw.uncheck()
+        p.locator('input[data-wdx-preview]').first.evaluate(flip)
         p.wait_for_selector('.wdx-root [data-wdx-shell]', state='detached', timeout=30000)
-        sw = p.locator('input[data-wdx-preview]').first
-        sw.check()
+        p.locator('input[data-wdx-preview]').first.wait_for(state='attached', timeout=30000)
+        p.locator('input[data-wdx-preview]').first.evaluate(flip)
         p.wait_for_selector('.wdx-root [data-wdx-shell]', timeout=60000)
-        end = time.time() + 30
+        end = time.time() + 90
         while time.time() < end:
             s = pg.snap()
-            c = s['canvases'][0] if s['canvases'] else None
-            if c and c['firstBodyAt'] is not None and s['shellAt'] is not None:
-                res.metric(view, 'first lit frame (warm)', round(c['firstBodyAt'] - s['shellAt']), 'firstFrameMs.warm', kind='timing', unit='ms')
+            warm = pg.ev('([t]) => window.__wdxQA.firstBody(t)', [s['shellAt']]) if s['shellAt'] is not None else None
+            if warm is not None:
+                res.metric(view, 'first lit frame (warm)', warm, 'firstFrameMs.warm', kind='timing', unit='ms')
                 break
             p.wait_for_timeout(250)
         else:
-            res.add('perf', view, 'first lit frame (warm)', 'FAIL', 'nothing drawn within 30 s of turning the preview on again')
+            res.add('perf', view, 'first lit frame (warm)', 'FAIL', 'no frame with the character within 90 s of turning the preview on again')
     except Exception as e:
         res.add('perf', view, 'first lit frame (warm)', 'FAIL', 'could not turn the preview off and on: %s' % e)
 
@@ -1216,7 +1250,12 @@ def status_md(out_root, status_file):
             '<lane>/report.md, screenshots beside it. Timing budgets are WARN only (SwiftShader, no GPU, load about 45).', '',
             '| Lane | Commit | Run (UTC) | Totals | Per check | Draw calls | First lit frame | First FAILs |',
             '|---|---|---|---|---|---|---|---|'] + rows
-    status_file.write_text('\n'.join(text) + '\n', 'utf-8')
+    notes = ''
+    if status_file.is_file():                    # a hand-written "## Notes" section below the table is kept
+        old = status_file.read_text('utf-8')
+        if '\n## Notes' in old:
+            notes = '\n' + old[old.index('\n## Notes') + 1:]
+    status_file.write_text('\n'.join(text) + '\n' + notes, 'utf-8')
     return status_file
 
 
