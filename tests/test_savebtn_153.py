@@ -464,7 +464,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('dkForget();', on)
         for part in ("safely('main', renderMain)", "safely('job', renderJob)", 'renderPending();', "safely('drafts', () => dkState(st))"):
             self.assertIn(part, on)
-        self.assertIn("try { onState(st); } catch (e) { console.error('State', e); }", cut(JS, '  async function poll() {', '\n  }\n'))
+        self.assertIn("try { onState(st); } catch (e) { console.error('State', e); window.SGBoot?.problem(e); }", cut(JS, '  async function poll() {', '\n  }\n'))
         bar = cut(JS, '  function renderPendingBar() {', '\n  // the bar leaves when')
         self.assertIn('localErrLine(gate, s) + (isDirty ? saveAskLine(S.saveAsk, s) + saveWaitLine(st)', bar)
         self.assertIn("busy = running() || !!S.saving", bar)

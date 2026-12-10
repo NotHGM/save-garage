@@ -49,7 +49,7 @@ class CalmPage(unittest.TestCase):
 
     def test_send_options_fold_but_open_when_on(self):
         send = between('function viewSend()', 'const stallSlot')
-        self.assertIn("advanced('sendAdvanced', S.ipv4 || S.globalIpv6 || S.overwrite,", send)
+        self.assertIn("advanced('sendAdvanced', S.ipv4 || !!st.console?.sendIpv4 || S.globalIpv6 || S.overwrite,", send)
         self.assertIn("'If sending fails')", send)
         for attr in ('data-ipv4-send', 'data-global-ipv6', 'data-overwrite-send'):
             self.assertLess(send.index("advanced('sendAdvanced'"), send.index(attr))
