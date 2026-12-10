@@ -398,7 +398,9 @@ def apply(b, edits):
     tattoos.py's ({'add': [{'owner': 'lucia' | 'jason', 'item': hex}], 'remove': [...]}, the Wardrobe's Tattoos); 'barber' is barber.py's
     ({'lucia': {'style': hex, 'colour': hex, ...}, 'jason': {...}}, the Wardrobe's Barber); 'nails' is nails.py's
     ({'lucia': {'manicure': hex | 'none', 'pedicure': hex | 'none'}, 'jason': {...}}, the Wardrobe's nail salon: keep one
-    nail polish the character owns, or take them off); 'fixInventory'
+    nail polish the character owns, or take them off); 'charLooks' is charlooks.py's ({'experimental': True, 'lucia':
+    {'preset': id, 'parts': [...]} | {'restore': {'records': {...}}}, 'jason': {...}}, the Barber & salon's Character
+    looks, experimental); 'fixInventory'
     is invrepair.py's ({'characters': ['lucia', 'jason']}, run before everything else); 'gunGear' is gungear.py's
     ({'remove': [{'owner', 'gun', 'item', 'kit'}], 'reset': [{'owner', 'gun'}]}, the Wardrobe's Weapon parts: items
     taken out from under a gun, run after the repair and before the rest); 'completion' holds
@@ -501,6 +503,10 @@ def apply(b, edits):
         import tattoos                               # the kit in the look records together, after the hair
         b, tlog = _step('tattoos', tattoos.apply, b, edits['tattoos'])
         log += tlog
+    if edits.get('charLooks'):                       # Character looks (charlooks.py, 1.57.0, experimental): another character's
+        import charlooks                             # face, hair and body in the look records, or the character's own put
+        b, clog = _step('charLooks', charlooks.apply, b, edits['charLooks'])   # back; last of the look parts, so it
+        log += clog                                  # is what the records hold
     comp = edits.get('completion') or {}
     if comp:
         import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards

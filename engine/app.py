@@ -2500,6 +2500,12 @@ def slot_items(slot):
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['nails'] = None
             out['errors']['nails'] = repr(e)[:200]
+        try:                                    # Character looks: the looks on offer and what each character's looks hold (charlooks.py)
+            import charlooks
+            out['charLooks'] = charlooks.read(b)
+        except Exception as e:                  # a save this can't read leaves the rest of the section working
+            out['charLooks'] = None
+            out['errors']['charLooks'] = repr(e)[:200]
         return out
     return cached(('items', slot['file']), build)
 
@@ -2717,7 +2723,7 @@ def summarize(plog):
         elif w == 'ammo':
             out.append({'kind': 'ammo', 'label': '%s (%s)' % (x.get('label') or x['type'] + ' ammo', 'Lucia' if x['inv'] == 0 else 'Jason'),
                         'from': x['from'], 'to': x['to']})
-        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber'):
+        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber', 'charlooks'):
             label = str(x.get('label') or _completion_label(x))
             if w == 'completion' and x.get('step') == 'stat' and label in ('100% completion (overall figure)', '100% completion'):
                 # The feature modules and the final checklist refresh use different labels for the same figure.
@@ -3690,6 +3696,10 @@ def patch_edits(body):
         if not isinstance(body['barber'], dict):
             raise ValueError('barber must be an object')
         edits['barber'] = body['barber']
+    if body.get('charLooks'):                   # Character looks: another character's face, hair and body (charlooks.py, experimental)
+        if not isinstance(body['charLooks'], dict):
+            raise ValueError('charLooks must be an object')
+        edits['charLooks'] = body['charLooks']
     if body.get('nails'):                       # the nail salon: keep one manicure/pedicure, or take them off (nails.py, experimental)
         if not isinstance(body['nails'], dict):
             raise ValueError('nails must be an object')
