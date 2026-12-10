@@ -343,7 +343,7 @@ class Page(unittest.TestCase):
             d = json.loads(f.read_text('utf-8'))
             for k in self.TEXTS:
                 self.assertTrue(d.get(k), (f.stem, k))
-                self.assertNotIn('—', d[k])
+                self.assertNotIn('\u2014', d[k])
 
 
 def between(src, a, b):
