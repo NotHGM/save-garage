@@ -125,7 +125,7 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   assert.ok(h.includes('data-act="st-pick" data-slot="bumper_f" data-p="0000000a" >') && h.includes('Reset'));
   // search: only what matches, and Stock tagged
   ST.q = 'zzz'; h = stEditor(s, {}); assert.ok(h.includes('No part matches.')); ST.q = '';
-  h = stEditor(s, {}); assert.ok(h.includes('Part a</span><span class="st-tag">Stock</span>'));
+  h = stEditor(s, {}); assert.ok(h.includes('Part a</span><span class="st-tag">Factory</span>'));   // 1.57.0: the fork's word
   // Undo, then Redo
   stAct({dataset: {act: 'st-undo'}});
   assert.equal(draft.mods['00000001'], undefined);

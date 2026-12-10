@@ -400,7 +400,8 @@ def apply(b, edits):
     ({'lucia': {'manicure': hex | 'none', 'pedicure': hex | 'none'}, 'jason': {...}}, the Wardrobe's nail salon: keep one
     nail polish the character owns, or take them off); 'charLooks' is charlooks.py's ({'experimental': True, 'lucia':
     {'preset': id, 'parts': [...]} | {'restore': {'records': {...}}}, 'jason': {...}}, the Barber & salon's Character
-    looks, experimental); 'fixInventory'
+    looks, experimental); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
+    [hex], 'drop': [hex]}, 'jason': {...}, 'model': hex}, the Wardrobe's Character glitches, My Mods); 'fixInventory'
     is invrepair.py's ({'characters': ['lucia', 'jason']}, run before everything else); 'gunGear' is gungear.py's
     ({'remove': [{'owner', 'gun', 'item', 'kit'}], 'reset': [{'owner', 'gun'}]}, the Wardrobe's Weapon parts: items
     taken out from under a gun, run after the repair and before the rest); 'completion' holds
@@ -507,6 +508,10 @@ def apply(b, edits):
         import charlooks                             # face, hair and body in the look records, or the character's own put
         b, clog = _step('charLooks', charlooks.apply, b, edits['charLooks'])   # back; last of the look parts, so it
         log += clog                                  # is what the records hold
+    if edits.get('mmChar'):                          # Character glitches (mmchar.py, My Mods by expcodes, experimental):
+        import mmchar                                # any look kit in the look records, the player model; after the
+        b, clog = _step('mmChar', mmchar.apply, b, edits['mmChar'])   # tattoos, so its picks are the last word
+        log += clog
     comp = edits.get('completion') or {}
     if comp:
         import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards

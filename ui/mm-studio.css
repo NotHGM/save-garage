@@ -214,3 +214,7 @@ body.st-open { overflow: hidden; }
 .st .vs-v small { background: none; }
 .st .vs-k, .st .vs-d { font-size: 12px; }
 .st-hand-v { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* MY MODS 1.57.0 (STUDIO PARITY, from the fork): a numbered list in Merge (tyre width, rim size) runs down the first
+   column, then the second, as his does */
+.st-list.st-down { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--n, 1), auto); grid-auto-flow: column; align-content: start; }

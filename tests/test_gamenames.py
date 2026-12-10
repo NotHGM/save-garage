@@ -27,7 +27,7 @@ CATALOG = GAME / 'work' / 'itemdb' / 'catalog_sp.zmt'
 TEXT = GAME / 'out' / 'text' / 'data.rpf' / 'data' / 'lang' / 'american_final.rpf'
 VEHICLES = GAME / 'out' / 'vehicles' / 'vehicles' / 'vehicles.json'
 # the only modules that read the table, all for what the page shows (guns.py doesn't: it offers to copy only named guns)
-READERS = {'items.py', 'compendium.py', 'hashnames.py', 'garage.py', 'storyhair.py'}   # storyhair: name() only (1.52.0)
+READERS = {'items.py', 'compendium.py', 'hashnames.py', 'garage.py', 'storyhair.py', 'mmchar.py'}   # storyhair, mmchar: name() only (1.52.0, 1.57.0)
 
 
 class Table(unittest.TestCase):
@@ -118,6 +118,11 @@ class DisplayOnly(unittest.TestCase):
         self.assertNotRegex((ENGINE / 'guns.py').read_text('utf-8'), re.compile(r'\bgamenames\b'))
         # storyhair reads it only to name a hair kit for the page, never where it finds or writes one
         tree = ast.parse((ENGINE / 'storyhair.py').read_text('utf-8'))
+        users = {f.name for f in tree.body if isinstance(f, ast.FunctionDef)
+                 and any(isinstance(n, ast.Name) and n.id == 'gamenames' for n in ast.walk(f))}
+        self.assertEqual(users, {'name'})
+        # Character glitches (mmchar, 1.57.0) the same: a kit's name for the page and the log
+        tree = ast.parse((ENGINE / 'mmchar.py').read_text('utf-8'))
         users = {f.name for f in tree.body if isinstance(f, ast.FunctionDef)
                  and any(isinstance(n, ast.Name) and n.id == 'gamenames' for n in ast.walk(f))}
         self.assertEqual(users, {'name'})

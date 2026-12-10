@@ -31,7 +31,8 @@ SRC = ('game', 'model', 'colour', 'described', 'tested', 'shop', 'name', 'costum
 # the only places that may read the table, all of them views for the page
 READERS = {'items.py': {'catalog'}, 'equip.py': {'resolve'}, 'outfiteditor.py': {'component'}, 'garments.py': {'build'},
            'hideoutwatches.py': {'read'},     # 1.51.0: the watch names the hideout watch repair shows
-           'garmentnames_i18n.py': {'names', 'coverage'}}   # 1.52.0: the names in the page's other languages
+           'garmentnames_i18n.py': {'names', 'coverage'},   # 1.52.0: the names in the page's other languages
+           'mmchar.py': {'name'}}   # 1.57.0: Character glitches (expcodes' fork) names a kit for the page and the log, nothing else
 
 
 class Coverage(unittest.TestCase):

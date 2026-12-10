@@ -5156,6 +5156,34 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 
 .mm-chip.is-off { opacity: .55; }
 
+/* MY MODS: Character glitches (Wardrobe and gear > Tools), ported in 1.57.0 from expcodes' "Save Garage: My Mods
+   edition" (https://github.com/expcodes/save-garage, ui/styles.css, GPL-3.0) with permission of the licence; credited
+   in CREDITS.md. With its NPC looks: hair tiles, colour swatches and the unique tattoos */
+.mc .mm-oncar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .5rem 0; }
+.mc .mc-warn { margin: .5rem 0; }
+.mc-find { display: flex; gap: .4rem; margin: .5rem 0; }
+.mc-find input, .mc-find select { flex: 1; min-width: 0; border-radius: 0; }
+.mc-hits { list-style: none; margin: 0 0 .5rem; padding: 0; max-height: 18rem; overflow: auto; border: 1px solid var(--sg-line-1, #3a3760); }
+.mc-hit { display: flex; width: 100%; justify-content: space-between; gap: .6rem; padding: .3rem .5rem; background: none; border: 0; border-bottom: 1px solid var(--sg-line-1, #3a3760); color: inherit; text-align: start; cursor: pointer; border-radius: 0; }
+.mc-hit:hover { background: rgba(255, 255, 255, .06); }
+.mc-hit.is-on { background: rgba(255, 255, 255, .12); font-weight: 650; }
+.mc-now summary { cursor: pointer; margin: .4rem 0; }
+.mc-h { margin: .9rem 0 .2rem; }
+.mc-npc { margin: .6rem 0; border: 1px solid var(--sg-line-1, #3a3760); padding: .5rem .7rem; }
+.mc-npc > summary { cursor: pointer; font-weight: 650; }
+.mc-npc .mm-oncar { flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
+.mc-ntiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .35rem; max-height: 430px; overflow: auto; padding-inline-end: .2rem; }
+.mc-ntile { display: flex; flex-direction: column; align-items: stretch; gap: .2rem; padding: .25rem; border: 1px solid var(--sg-line-1, #3a3760); background: rgba(255, 255, 255, .02); color: inherit; cursor: pointer; font-size: .72rem; line-height: 1.15; text-align: start; border-radius: 0; }
+.mc-ntile img, .mc-nnone { width: 100%; aspect-ratio: 1; object-fit: cover; display: grid; place-items: center; background: rgba(0, 0, 0, .25); opacity: .9; }
+.mc-ntile:hover, .mc-nsw:hover { background: rgba(255, 255, 255, .07); }
+.mc-ntile.is-on, .mc-nsw.is-on { outline: 2px solid #fff; outline-offset: -2px; background: rgba(255, 255, 255, .1); font-weight: 650; }
+.mc-nsws { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .3rem; max-height: 260px; overflow: auto; }
+.mc-nsw { display: flex; align-items: center; gap: .4rem; padding: .2rem .35rem .2rem .2rem; border: 1px solid var(--sg-line-1, #3a3760); background: none; color: inherit; cursor: pointer; font-size: .75rem; text-align: start; border-radius: 0; }
+.mc-nsw i { flex: 0 0 26px; height: 26px; border: 1px solid rgba(255, 255, 255, .25); }
+.mc-ntats { margin-top: .5rem; }
+.mc-ntats .mm-chips { max-height: 300px; overflow: auto; }
+.mc-ntat { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 .3rem 0 0 !important; font-size: .82rem !important; opacity: 1 !important; }
+
 /* MY MODS: WORKBENCH. The Mod shop's right column as one panel with tabs: it stays on screen beside the 3D view and
    only the open tab scrolls (no more scrolling the whole page) */
 .ge-shop.mm-shop { position: sticky; top: var(--pm-top2, var(--pm-top, 6rem)); max-height: calc(100vh - var(--pm-top2, var(--pm-top, 6rem)) - 12px);
@@ -5324,3 +5352,9 @@ input.gtr-val[type="number"] { width: 92px; min-width: 0; max-width: 92px; flex:
 .ga-bulk-cars label { display: flex; gap: .4rem; align-items: center; font-size: var(--sg-text-label); }
 .ga-bulk-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .ga-bulk-skip { margin: 0; padding-left: 1.1rem; font-size: var(--sg-text-label); color: var(--sg-text-3); }
+
+/* MY MODS 1.57.0 (from expcodes' fork): the experimental note over Stickers, stacked liveries and the Glitch lab */
+.mm-xnote { margin: .4rem 0; display: block; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.mm-xoff { margin: .2rem 0 .5rem; font-weight: 600; }
+.mm-stackbar { flex-wrap: wrap; }
+.mm-stackchk { display: inline-flex; align-items: center; gap: .35rem; }
