@@ -92,6 +92,9 @@ FEATURE = 'variant_unlock'
 OWNED = 15                                                      # the state of every variant the characters own
 K_IDS, K_STATES = challenges.K_UNLOCK_IDS, challenges.K_UNLOCK_STATES     # c17a88eb, d681b464
 _KEYS = challenges._UNLOCK_KEYS
+# the variants Necrul added and saw equippable on his PS5 after this module's 0 -> 15 (THE BUG): Donnie's H&L .38 and
+# DWNPLY's K17; the page marks them tested where it offers weapon variants (the Guns tab's Character and edition weapons)
+PS5_CONFIRMED = frozenset({0xd6587a06, 0x520e3438})
 LABEL = 'Weapon variants made equippable'
 GARMENT_LABEL = 'Owned garments shown in the wardrobe'
 # weapon kits that aren't a gun's base kit: editions, bonus, character, reward and shop kits (the catalogue's

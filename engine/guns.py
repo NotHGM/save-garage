@@ -199,6 +199,7 @@ import itemnames
 import money
 import savedit
 import weaponawards
+import weapontypes
 
 FEATURE = 'guns'
 SEC = money.SEC_INV
@@ -253,6 +254,12 @@ _HIST = re.compile(r'0x[0-9a-f]{8}')
 
 def _h(x):
     return J(x) if isinstance(x, str) else x
+
+
+def _type(h, gun=None):
+    """1.57.0: the weapon's type key (weapontypes.TYPES: 'revolver', 'smg', ...), or a kit's by its gun; None when not
+    known. For the page's type tags and search only."""
+    return weapontypes.type_of(_h(h), [_h(gun)] if gun is not None else ())
 
 
 def rows_of(spec):
@@ -531,7 +538,7 @@ def _finish_only(view):
             continue
         label, kind = _label(spec)
         old = gamekits.FINISH_ONLY_BEFORE.get(r['item'])
-        out.append({'id': fl.hexid(r['item']), 'label': label, 'kind': kind, 'name': spec,
+        out.append({'id': fl.hexid(r['item']), 'label': label, 'kind': kind, 'name': spec, 'type': _type(r['item']),
                     'finish': fl.hexid(old) if old in kits else None})
     out.sort(key=lambda x: (x['label'].lower(), x['id']))
     return out
@@ -543,7 +550,7 @@ def _legendary_entry(k, state, who):
     glabel = _label_hash(e['gun'])[0]
     extra = rows_of(_gun_spec_for(e['gun'], who)[0]) if state == 'with_gun' else 0
     return {'id': fl.hexid(k), 'label': e['label'], 'gun': fl.hexid(e['gun']), 'gunLabel': glabel, 'name': spec,
-            'kind': glabel, 'edition': e['edition'], 'gameWritten': e['game'], 'seen': e['seen'],
+            'type': _type(k, e['gun']), 'words': weapontypes.words(k), 'kind': glabel, 'edition': e['edition'], 'gameWritten': e['game'], 'seen': e['seen'],
             'withGun': state == 'with_gun', 'rows': 1 + extra, 'experimental': k not in PS5_TESTED, 'ps5Tested': k in PS5_TESTED}
 
 
@@ -675,7 +682,7 @@ def read(b):
     for who, name, nth in CHARACTERS:
         c = {'key': who, 'name': name, 'problem': problems.get(who), 'offered': [], 'owned': [], 'left': [],
              'experimental': [], 'experimentalOwned': [], 'experimentalLeft': [], 'copyable': [], 'legendary': [], 'legendaryOwned': [],
-             'finishOnly': [],
+             'finishOnly': [], 'variants': [], 'variantsOwned': None,
              'items': None, 'itemsFree': None}
         if who not in views:
             chars.append(c)
@@ -690,14 +697,14 @@ def read(b):
                          'rowsWithNamed': len(full['rows'])}
         for spec in OFFERED[who]:
             label, kind = _label(spec)
-            entry = {'id': fl.hexid(J(spec)), 'name': spec, 'label': label, 'kind': kind, 'rows': rows_of(spec),
+            entry = {'id': fl.hexid(J(spec)), 'name': spec, 'label': label, 'kind': kind, 'type': _type(spec), 'rows': rows_of(spec),
                      'thrown': spec in gundata.THROWN, 'ammo': gundata.THROWN.get(spec, (None, None))[1],
                      'discovered': None if found is None else J(spec) in found, **_arrival(spec)}
             state = _state(spec, view)
             c['offered' if state == 'can_add' else 'owned' if state == 'owned' else 'left'].append(entry)
         for spec in EXPERIMENTAL[who]:
             label, kind = _label(spec)
-            entry = {'id': fl.hexid(J(spec)), 'name': spec, 'label': label, 'kind': kind, 'rows': rows_of(spec),
+            entry = {'id': fl.hexid(J(spec)), 'name': spec, 'label': label, 'kind': kind, 'type': _type(spec), 'rows': rows_of(spec),
                      'thrown': spec in gundata.THROWN, 'ammo': gundata.THROWN.get(spec, (None, None))[1],
                      'discovered': None if found is None else J(spec) in found, 'experimental': True, **_arrival(spec)}
             state = _state(spec, view)
@@ -715,7 +722,7 @@ def read(b):
                 if _plan_state(wp, view) != 'can_add':
                     continue
                 copy_list.append({
-                    'id': fl.hexid(h), 'name': wp['name'], 'label': wp['label'], 'kind': wp['kind'],
+                    'id': fl.hexid(h), 'name': wp['name'], 'label': wp['label'], 'kind': wp['kind'], 'type': _type(h),
                     'rows': wp['rows'], 'parts': wp['parts'], 'thrown': wp['thrown'],
                     'ammo': wp['ammo'][1] if wp['thrown'] else None,
                     'from': other, 'fromName': NAME[other],
@@ -723,13 +730,18 @@ def read(b):
                     'arrives': 'wheel' if wp['thrown'] else ADDED_TO, 'new': False})
             copy_list.sort(key=lambda x: (x['label'].lower(), x['id']))
             c['copyable'] = copy_list
+        try:                                                        # 1.57.0: the weapon variants (items.variant_offers)
+            import items
+            c['variants'], c['variantsOwned'] = items.variant_offers(invs[nth], who)
+        except fl.FeatureError:
+            c['variants'], c['variantsOwned'] = [], None
         chars.append(c)
     cands = _weapon_candidates()
     disc = None if found is None else {'missing': sum(1 for h, g in cands.items() if g == 'seen' and h not in found),
                                        'missingNamedFinishes': sum(1 for h, g in cands.items() if g == 'named-finish' and h not in found)}
     return {'feature': FEATURE, 'characters': chars, 'discover': disc, 'itemLimit': ITEM_LIMIT, 'itemReserve': ITEM_RESERVE, 'itemMax': ITEM_MAX,
             'itemSeen': money.ITEM_SEEN, 'itemHeadroom': ITEM_HEADROOM,
-            'notOffered': {who: [dict(zip(('label', 'kind'), _label(sp)), id=fl.hexid(J(sp))) for sp in gundata.NOT_OFFERED[who]]
+            'notOffered': {who: [dict(zip(('label', 'kind'), _label(sp)), id=fl.hexid(J(sp)), name=sp, type=_type(sp)) for sp in gundata.NOT_OFFERED[who]]
                            for who, _, _ in CHARACTERS},
             'legendaryWorking': LEGENDARY_WORKING, 'addWorking': ADD_WORKING, 'addedTo': ADDED_TO, 'risk': 'experimental',
             'standout': _standout_read(b, views, invs)}
@@ -832,7 +844,8 @@ def _standout_read(b, views, invs):
         award, gun, _ = STANDOUT[k]
         glabel = _label_hash(gun)[0] or _catalog_label(gun)
         out['weapons'].append({'id': fl.hexid(k), 'label': _standout_label(k), 'gun': fl.hexid(gun), 'gunLabel': glabel,
-                               'name': _ITEMS_BY_HASH.get(gun), 'award': fl.hexid(award), 'state': st, 'ps5Tested': k in PS5_TESTED,
+                               'name': _ITEMS_BY_HASH.get(gun), 'type': _type(k, gun), 'words': weapontypes.words(k),
+                               'award': fl.hexid(award), 'state': st, 'ps5Tested': k in PS5_TESTED,
                                'story': k in STORY_STANDOUT,
                                'needs': [NAME[w] for w, s in sides.items() if not s['have'] and s['gun'] is None],
                                'rows': sum(1 for s in sides.values() if not s['have'])})

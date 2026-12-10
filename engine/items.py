@@ -94,6 +94,7 @@ import garmentnames
 import guns
 import itemcatalog
 import money
+import weapontypes
 import weaponunlocks
 
 FEATURE = 'items'
@@ -151,6 +152,21 @@ GEAR_KINDS = ('weapon', 'weapon_kit') + PART_KINDS
 # from its item database (gamenames.py, 1.50.0), for display only; nothing else changes, and itemcatalog stays as it is.
 SHOWN_ITEMS = [dict(e, t=gamenames.text(e['id'])) if e['k'] in GEAR_KINDS and not e.get('t') and gamenames.text(e['id']) else e
                for e in itemcatalog.ITEMS]
+# 1.57.0 (Discord: "Donnie's revolver" wasn't found): a weapon's or weapon variant's type ('wt', weapontypes.TYPES: a
+# variant has its gun's) and the game's own words for it ('ww': "Double Action Revolver", "Donnie's H&L .38 Revolver"),
+# for the page's type tags and search only.
+
+
+def _typed(e):
+    if e['k'] not in ('weapon', 'weapon_kit'):
+        return e
+    h = int(e['id'], 16)
+    t = weapontypes.type_of(h, [int(g, 16) for g in e.get('g') or ()])
+    w = weapontypes.words(h)
+    return dict(e, **({'wt': t} if t else {}), **({'ww': w} if w else {})) if t or w else e
+
+
+SHOWN_ITEMS = [_typed(e) for e in SHOWN_ITEMS]
 # 1.52.0, "Worn by other characters": who else wears a catalogue garment (npcgarments.py, from the game's ped data), for
 # the page only: 'wb' the characters wearing exactly this item, 'wm' those wearing the same garment model in a colour
 # that can't be owned. Nothing that checks or writes reads these.
@@ -1681,3 +1697,38 @@ def read(b):
     return {'feature': FEATURE, 'characters': chars, 'guidDigits': guid_digits, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX,
             'itemSeen': money.ITEM_SEEN, 'itemHeadroom': ITEM_HEADROOM,
             'size': len(b), 'risk': 'experimental'}
+
+
+# ---------------------------------------------------------------- weapon variants on the Guns tab (1.57.0)
+# A player on Discord asked how to add "Donnie's revolver": Save Garage offered it, as Donnie's H&L .38, only under
+# Wardrobe and gear, Weapon parts, after picking the H&L .38. The Guns tab now lists every weapon variant (an edition,
+# character, reward or shop finish: a catalogue kit that isn't a gun's base kit) for each character, with its type, and
+# a pick there is the same pick Weapon parts makes ({'owner', 'item', 'gun'} in this module's apply, which raises its
+# unlock state as weaponunlocks does: PS5-confirmed by Necrul for Donnie's H&L .38 and DWNPLY's K17).
+VARIANTS = [e for e in SHOWN_ITEMS if e['k'] == 'weapon_kit' and not e.get('b') and e.get('t') and e.get('g')]
+
+
+def variant_offers(inv, who):
+    """The weapon variants this character doesn't have, for the Guns tab: ([{'id', 'label', 'gun', 'gunLabel', 'name'
+    (the gun's weaponspec, or None), 'type', 'words', 'kit' (the kit's own name), 'hasGun', 'story', 'edition',
+    'gameWritten', 'ps5Tested'}], how many it has). The gun is the first of the variant's guns the character has, else
+    its first gun (hasGun false: the gun has to be there first, as Weapon parts asks). FeatureError as _State."""
+    st = _State(inv, who)
+    code = WHO_CODE[who]
+    out, have = [], 0
+    for e in VARIANTS:
+        if code not in e['c']:
+            continue
+        k = int(e['id'], 16)
+        if k in st.have:
+            have += 1
+            continue
+        gs = [int(g, 16) for g in e['g']]
+        gun = next((g for g in gs if g in st.guns), gs[0])
+        tg = e.get('tg') or []
+        out.append({'id': e['id'], 'label': e['t'], 'gun': '%08x' % gun, 'gunLabel': _gun_name(gun),
+                    'name': guns._ITEMS_BY_HASH.get(gun), 'type': e.get('wt'), 'words': e.get('ww', ''), 'kit': e.get('n') or '',
+                    'hasGun': gun in st.guns, 'story': 'story' in tg, 'edition': 'edition' in tg, 'gameWritten': 'game' in tg,
+                    'ps5Tested': k in weaponunlocks.PS5_CONFIRMED})
+    out.sort(key=lambda x: (x['gunLabel'].lower(), x['label'].lower(), x['id']))
+    return out, have

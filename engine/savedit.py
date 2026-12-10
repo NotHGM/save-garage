@@ -22,6 +22,7 @@ import itemnames
 import meanings
 import money
 import statnames
+import weapontypes
 
 M32 = 0xffffffff
 joaat = money.joaat
@@ -716,7 +717,8 @@ def weapon_label(name):
 
 def weapons(sec_txt):
     """Weapons in each protagonist's weapon list: [{inv, id, name, label, kind}]. inv 0 = Lucia, inv 1 = Jason.
-    label is what the game calls the weapon; kind is the type of weapon when the label doesn't say it."""
+    label is what the game calls the weapon; kind is the type of weapon when the label doesn't say it; type the
+    weapon's weapontypes key (1.57.0, for the page's type tag), or None."""
     root = json.loads(sec_txt)['$0x7a47cb05']['$0xd3f59a5e']['$0x789bdd41']
     out = []
     for n in range(min(2, len(root))):
@@ -735,7 +737,8 @@ def weapons(sec_txt):
                 label, kind = kind, ''
             elif kind.split(' ')[0].lower() in label.lower().replace(' ', ''):
                 kind = ''
-            out.append({'inv': n, 'id': '%08x' % h, 'name': name, 'label': label, 'kind': kind})
+            out.append({'inv': n, 'id': '%08x' % h, 'name': name, 'label': label, 'kind': kind,
+                        'type': weapontypes.type_of(h)})      # 1.57.0: the type tag (display only)
     return out
 
 
