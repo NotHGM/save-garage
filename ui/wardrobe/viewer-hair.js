@@ -12,7 +12,12 @@
 //   (alpha to coverage on a smoothed view, a hashed alpha test on Simple), so dense hair reads as soft mass instead of
 //   a dark block, and nothing has to be sorted;
 // - a Kajiya-Kay highlight from the strand's direction (a white primary and a tinted secondary lobe), a softer root;
-// - the scene's real lights (directional, point, spot) and an ambient term that follows the image-based light.
+// - the scene's real lights (directional, point, spot) and an ambient term that follows the image-based light;
+// - self-shadowing (1.57 studio pass): every point's depth under the groom's outer surface (the scalp hair's shell,
+//   found once on load from all its strands in spherical bins around the head) darkens the strands inside the volume,
+//   diffuse and highlight alike, and a back-lit transmission lobe lights the outer strands from a rim light behind;
+// - the still picture (viewer-still.js) draws the strands with a different random cut of their coverage each pass
+//   (stochastic transparency), so the average is each strand's true coverage, soft and unsorted.
 // Everything that touches three.js gets it as an argument, so this file loads in Node with no DOM.
 export const NAME = 'viewer-hair';
 export const LANE = 'A';
@@ -53,9 +58,9 @@ export function strandParams(index, count) {
 
 // the shader. View space throughout; iA/iB a segment's ends, cA/cB their colours, iW (widthA, widthB, tA, tB)
 const VERT = /* glsl */`
-attribute vec3 iA; attribute vec3 iB; attribute vec3 cA; attribute vec3 cB; attribute vec4 iW; attribute float iR;
-uniform vec2 sgRes; uniform float sgMinPx; uniform float sgWidth; uniform float sgTaper;
-varying vec3 vCol; varying float vT; varying float vCov; varying vec3 vTan; varying vec3 vPos; varying float vSide;
+attribute vec3 iA; attribute vec3 iB; attribute vec3 cA; attribute vec3 cB; attribute vec4 iW; attribute float iR; attribute vec2 iO;
+uniform vec2 sgRes; uniform float sgMinPx; uniform float sgWidth; uniform float sgTaper; uniform float sgHasOcc;
+varying vec3 vCol; varying float vT; varying float vCov; varying vec3 vTan; varying vec3 vPos; varying float vSide; varying float vOcc;
 void main() {
   float k = float(gl_InstanceID % SG_CLONES);                 // 0: the strand itself, 1 and 2: its children
   float sideOf = k < 0.5 ? 0.0 : (k < 1.5 ? 1.0 : -1.0);
@@ -79,15 +84,17 @@ void main() {
   vCol = mix(cA, cB, s) * (1.0 + sideOf * (0.06 + 0.1 * r));
   vT = t + k * (0.05 + 0.12 * r);                              // children end a little sooner (the tip fade)
   vCov = cov; vTan = T; vPos = p; vSide = position.y;
+  vOcc = sgHasOcc > 0.5 ? mix(iO.x, iO.y, s) * (1.0 - abs(sideOf) * 0.12) : 1.0;
   gl_Position = projectionMatrix * vec4(p, 1.0);
 }`;
 const FRAG = /* glsl */`
 #include <common>
 #include <lights_pars_begin>
 uniform vec3 sgAmbient; uniform vec3 sgRim; uniform float sgFade; uniform float sgFadeSide; uniform float sgSpec;
-varying vec3 vCol; varying float vT; varying float vCov; varying vec3 vTan; varying vec3 vPos; varying float vSide;
+uniform float sgStochastic; uniform float sgSeed;
+varying vec3 vCol; varying float vT; varying float vCov; varying vec3 vTan; varying vec3 vPos; varying float vSide; varying float vOcc;
 float sgHash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
-vec3 sgStrand(vec3 T, vec3 N, vec3 V, vec3 L, vec3 col, float ao) {
+vec3 sgStrand(vec3 T, vec3 N, vec3 V, vec3 L, vec3 col, float ao, float occ) {
   float tl = dot(T, L);
   float diff = mix(0.3, 1.0, sqrt(max(0.0, 1.0 - tl * tl))) * clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0) * RECIPROCAL_PI;
   vec3 H = normalize(L + V);
@@ -95,7 +102,10 @@ vec3 sgStrand(vec3 T, vec3 N, vec3 V, vec3 L, vec3 col, float ao) {
   float h1 = dot(T1, H), h2 = dot(T2, H);
   float s1 = pow(sqrt(max(0.0, 1.0 - h1 * h1)), 140.0), s2 = pow(sqrt(max(0.0, 1.0 - h2 * h2)), 36.0);
   float lit = smoothstep(-0.1, 0.35, dot(N, L)) * smoothstep(-0.2, 0.3, dot(N, V));
-  return col * diff * ao + (vec3(0.04) * s1 + col * 0.25 * s2) * sgSpec * lit * ao;
+  // light through the outer strands from behind (a rim light): forward scattering, coloured by the hair
+  float tt = pow(max(0.0, dot(-V, L)), 6.0) * smoothstep(0.35, 0.9, occ) * 0.9;
+  float shade = ao * occ;
+  return col * diff * shade + (vec3(0.04) * s1 + col * 0.25 * s2) * sgSpec * lit * shade * occ + col * tt * ao;
 }
 void main() {
   float h = sgHash(gl_FragCoord.xy);
@@ -108,8 +118,9 @@ void main() {
   float x = clamp(vSide, -1.0, 1.0);
   vec3 N = normalize(side * x + Vp * sqrt(max(0.0, 1.0 - x * x)));
   float ao = mix(0.5, 1.0, smoothstep(0.0, 0.4, vT));
+  float occ = vOcc;
   vec3 col = vCol;
-  vec3 outC = (sgAmbient + ambientLightColor) * col * ao;
+  vec3 outC = (sgAmbient + ambientLightColor) * col * ao * mix(0.35, 1.0, occ);
   IncidentLight L;
   #if NUM_DIR_LIGHTS > 0
   DirectionalLight dl;
@@ -117,7 +128,7 @@ void main() {
   for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
     dl = directionalLights[i];
     getDirectionalLightInfo(dl, L);
-    outC += L.color * sgStrand(T, N, V, L.direction, col, ao);
+    outC += L.color * sgStrand(T, N, V, L.direction, col, ao, occ);
   }
   #pragma unroll_loop_end
   #endif
@@ -127,7 +138,7 @@ void main() {
   for (int i = 0; i < NUM_POINT_LIGHTS; i++) {
     pl = pointLights[i];
     getPointLightInfo(pl, vPos, L);
-    outC += L.color * sgStrand(T, N, V, L.direction, col, ao);
+    outC += L.color * sgStrand(T, N, V, L.direction, col, ao, occ);
   }
   #pragma unroll_loop_end
   #endif
@@ -137,13 +148,25 @@ void main() {
   for (int i = 0; i < NUM_SPOT_LIGHTS; i++) {
     sl = spotLights[i];
     getSpotLightInfo(sl, vPos, L);
-    outC += L.color * sgStrand(T, N, V, L.direction, col, ao);
+    outC += L.color * sgStrand(T, N, V, L.direction, col, ao, occ);
   }
   #pragma unroll_loop_end
   #endif
   outC += sgRim * pow(1.0 - abs(dot(N, V)), 2.0);
   if (vT > 1.0) discard;
   float alpha = vCov * (1.0 - smoothstep(0.72, 1.0, abs(x))) * (1.0 - 0.75 * smoothstep(0.7, 1.0, vT));
+  if (sgStochastic > 0.5) {
+    if (alpha < fract(sgHash(gl_FragCoord.xy + vec2(sgSeed, sgSeed * 0.618)) + sgSeed * 0.381966)) discard;
+    alpha = 1.0;
+  }
+  #ifndef SG_HASHED
+  else if (alpha < 0.25) {
+    // alpha to coverage can't show less than a quarter of a pixel (4 samples): a thinner strand is kept at random
+    // instead, at a quarter, so a distant groom keeps its true density rather than vanishing
+    if (alpha * 4.0 < sgHash(gl_FragCoord.xy + 3.7)) discard;
+    alpha = 0.25;
+  }
+  #endif
   #ifdef SG_HASHED
   if (alpha < sgHash(gl_FragCoord.yx + 17.0)) discard;
   alpha = 1.0;
@@ -164,7 +187,7 @@ export function sharedUniforms(THREE) {
 export function hairMaterial(THREE, shared, {msaa = true, width = 1, taper = 0.35, spec = 1, clones = 1} = {}) {
   const U = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, {
     sgWidth: {value: width}, sgTaper: {value: taper}, sgSpec: {value: spec}, sgRim: {value: new THREE.Color(0, 0, 0)},
-    sgFade: {value: 1}, sgFadeSide: {value: 0}}]);
+    sgFade: {value: 1}, sgFadeSide: {value: 0}, sgStochastic: {value: 0}, sgSeed: {value: 0}, sgHasOcc: {value: 0}}]);
   Object.assign(U, shared);
   const m = new THREE.ShaderMaterial({uniforms: U, vertexShader: VERT, fragmentShader: FRAG, lights: true, side: THREE.DoubleSide,
     transparent: false, depthWrite: true, alphaToCoverage: !!msaa, defines: {SG_CLONES: Math.max(1, clones | 0), ...(msaa ? {} : {SG_HASHED: 1})}});
@@ -179,7 +202,7 @@ export function hairMaterial(THREE, shared, {msaa = true, width = 1, taper = 0.3
 // a line object's strands as one instanced ribbon mesh (async: long hair is built in slices, yieldFn between them).
 // tier: 'web' | 'hd' | 'hdp' (the default widths); answers the mesh, or null for an empty line
 // fileSegs: the segments of the whole file (buildAll), so the budget is the file's, not one strand object's
-export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', phone = false, fileSegs = 0, yieldFn = async () => {}, chunk = 40000} = {}) {
+export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', phone = false, fileSegs = 0, occ = null, yieldFn = async () => {}, chunk = 40000} = {}) {
   const g = o.geometry, pos = g?.getAttribute('position'), col = g?.getAttribute('color');
   if (!pos || pos.count < 2) return null;
   let idx = g.index ? g.index.array : null;
@@ -209,6 +232,7 @@ export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', ph
     }
   }
   const P = new Float32Array(segs * 6), C = new Uint16Array(segs * 6), W = new Float32Array(segs * 4), R = new Float32Array(segs);
+  const O = occ ? new Uint8Array(segs * 2) : null;
   let strandR = 0.5;
   const c16 = v => Math.max(0, Math.min(65535, Math.round(v * 65535)));
   for (let s0 = 0; s0 < segs; s0 += chunk) {
@@ -224,6 +248,7 @@ export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', ph
       W[w] = fileWidth ? Math.max(0.00005, col.getW(a) * fileWidth) : fixed;
       W[w + 1] = fileWidth ? Math.max(0.00005, col.getW(b) * fileWidth) : fixed;
       W[w + 2] = t[a]; W[w + 3] = t[b];
+      if (O) { O[s * 2] = occ[a]; O[s * 2 + 1] = occ[b]; }
       if (s === 0 || idx[s * 2] !== idx[s * 2 - 1]) strandR = ((Math.imul(s + 1, 2654435761) >>> 0) % 10007) / 10007;   // a new strand
       R[s] = strandR;
     }
@@ -241,12 +266,14 @@ export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', ph
   geo.setAttribute('cB', new THREE.InterleavedBufferAttribute(cb, 3, 3, true));
   geo.setAttribute('iW', new THREE.InstancedBufferAttribute(W, 4, false, K));
   geo.setAttribute('iR', new THREE.InstancedBufferAttribute(R, 1, false, K));
+  if (O) geo.setAttribute('iO', new THREE.InstancedBufferAttribute(O, 2, true, K));
   geo.instanceCount = segs * K;
   if (!g.boundingSphere) g.computeBoundingSphere();
   geo.boundingSphere = g.boundingSphere.clone();
   geo.boundingSphere.radius += 0.01;
   geo.userData.sgHairSegments = segs;
   const mesh = new THREE.Mesh(geo, hairMaterial(THREE, shared, {msaa, clones: K}));
+  mesh.material.uniforms.sgHasOcc.value = O ? 1 : 0;
   mesh.name = o.name;
   mesh.position.copy(o.position); mesh.quaternion.copy(o.quaternion); mesh.scale.copy(o.scale);
   mesh.castShadow = false; mesh.receiveShadow = false;
@@ -280,8 +307,9 @@ export async function buildAll(THREE, root, opts = {}) {
   root.traverse(o => { if (o.isLineSegments || o.isLine) lines.push(o); });
   let segs = 0;
   const fileSegs = countSegments(root);
+  const occ = await shellOcclusion(THREE, lines.filter(o => slotOf(o) === 'hair'), opts.yieldFn);
   for (const o of lines) {
-    const m = await buildHair(THREE, o, {...opts, fileSegs});
+    const m = await buildHair(THREE, o, {...opts, fileSegs, occ: occ.get(o) || null});
     if (opts.yieldFn) await opts.yieldFn();
     if (!o.parent) continue;
     if (m) { o.parent.add(m); segs += m.userData.sgSegments; }
@@ -289,6 +317,56 @@ export async function buildAll(THREE, root, opts = {}) {
     o.material?.dispose?.();
   }
   return segs;
+}
+
+// how deep each strand point sits under the groom's outer surface: the points of all the scalp strands in spherical
+// bins around their centre (BINS), each bin's outer radius (the shell, smoothed over its neighbours), then per point
+// 255 at the shell falling to about a fifth OCC_DEPTH metres inside. Answers Map(line object -> Uint8Array per vertex)
+export const OCC_BINS = Object.freeze([24, 48]);
+export const OCC_DEPTH = 0.014;
+export async function shellOcclusion(THREE, lines, yieldFn = async () => {}) {
+  const out = new Map();
+  if (!lines.length) return out;
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  const pts = lines.map(o => { o.updateMatrix(); return {o, pos: o.geometry?.getAttribute('position'), m: o.matrix}; }).filter(x => x.pos && x.pos.count);
+  for (const {pos, m} of pts) for (let i = 0; i < pos.count; i += 7) box.expandByPoint(v.fromBufferAttribute(pos, i).applyMatrix4(m));
+  if (box.isEmpty()) return out;
+  const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  c.y -= size.y * 0.12;                          // nearer the skull's centre than the hair's (long hair hangs down)
+  const [NT, NP] = OCC_BINS, rmax = new Float32Array(NT * NP);
+  const bin = p => {
+    const x = p.x - c.x, y = p.y - c.y, z = p.z - c.z, r = Math.hypot(x, y, z) || 1e-6;
+    const th = Math.min(NT - 1, Math.floor(Math.acos(Math.max(-1, Math.min(1, y / r))) / Math.PI * NT));
+    const ph = Math.min(NP - 1, Math.floor((Math.atan2(z, x) / (Math.PI * 2) + 0.5) * NP));
+    return [th * NP + ph, r];
+  };
+  for (const {pos, m} of pts) {
+    for (let i = 0; i < pos.count; i++) { const [k, r] = bin(v.fromBufferAttribute(pos, i).applyMatrix4(m)); if (r > rmax[k]) rmax[k] = r; }
+    await yieldFn();
+  }
+  // the shell smoothed: each bin the mean of the filled bins around it (stray strands don't make a shell of their own)
+  const shell = new Float32Array(NT * NP);
+  for (let t = 0; t < NT; t++) for (let p = 0; p < NP; p++) {
+    let sum = 0, n = 0;
+    for (let dt = -1; dt <= 1; dt++) for (let dp = -1; dp <= 1; dp++) {
+      const tt = t + dt;
+      if (tt < 0 || tt >= NT) continue;
+      const r = rmax[tt * NP + ((p + dp + NP) % NP)];
+      if (r > 0) { sum += r; n++; }
+    }
+    shell[t * NP + p] = n ? Math.max(rmax[t * NP + p], sum / n) : 0;
+  }
+  for (const {o, pos, m} of pts) {
+    const a = new Uint8Array(pos.count);
+    for (let i = 0; i < pos.count; i++) {
+      const [k, r] = bin(v.fromBufferAttribute(pos, i).applyMatrix4(m));
+      const d = Math.max(0, shell[k] - r);
+      a[i] = Math.round(255 * (0.18 + 0.82 * Math.exp(-d / OCC_DEPTH)));
+    }
+    out.set(o, a);
+    await yieldFn();
+  }
+  return out;
 }
 
 // how many segments a hair file holds, before building it (the HD+ guard: past HAIR_MAX_SEGMENTS the web hair stays)

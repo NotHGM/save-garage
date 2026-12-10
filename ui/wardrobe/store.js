@@ -32,7 +32,7 @@ export function initialState({who = 'lucia', file = '', quality = 'web'} = {}) {
     selected: null,                             // a worn garment id, or null
     hover: null,                                // {id, who} while a tile is previewed on the model, else null
     camera: {preset: 'three-quarter', auto: true, turntable: false},
-    lighting: {mood: 'neutral', backdrop: 'plain', colour: '#16152b', lights: []},
+    lighting: {mood: 'neutral', backdrop: 'gradient', colour: '#1b222b', lights: []},
     quality: QUALITIES.includes(quality) ? quality : 'web',
     ui: {rail: 'open', sheet: 'half', panel: 'browse', photo: false, compare: null, busy: 0},
     browse: {cat: 'all', sub: 'all', q: '', facets: {}, sort: 'relevance', view: 'grid'},

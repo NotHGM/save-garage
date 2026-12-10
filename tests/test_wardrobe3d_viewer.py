@@ -299,12 +299,12 @@ console.log(JSON.stringify({
   isSkin: [L.isSkin(skin), L.isSkin(cloth), L.isSkin(eye), L.isSkin({userData: {sg_skin: {}}})],
   flip: [f1, f2, m0.material.normalScale.y, m1.material.normalScale.y], welded,
   nh: [nh.getX(0), nh.getY(0)].map(v => +v.toFixed(4)), nb: [nb.getX(0), nb.getY(0)].map(v => +v.toFixed(4)), rest: [nh.getY(1), nb.getX(1)]}));''' % url('viewer-look.js'), cwd=d)
-        self.assertEqual(out['keys'], ['sgwdx-skin-1', 'sgwdx-1'], 'skin and cloth compile to two programs, not one')
+        self.assertEqual(out['keys'], ['sgwdx-skin-2', 'sgwdx-2'], 'skin and cloth compile to two programs, not one')
         self.assertTrue(out['skinScatter'])
         self.assertFalse(out['clothScatter'])
         self.assertEqual(out['fade'], [True, True])
         self.assertTrue(out['shared'])
-        self.assertEqual(out['env'], 0.8)
+        self.assertEqual(out['env'], 0.65)
         self.assertEqual(out['isSkin'], [True, False, False, True])
         self.assertEqual(out['flip'], [1, 0, -1, 1])
         self.assertEqual(out['welded'], 2)

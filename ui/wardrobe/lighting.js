@@ -33,15 +33,19 @@ export const ASPECTS = Object.freeze([['1:1', 1, 1, 'Square'], ['4:5', 4, 5, 'Po
 export const PHOTO_MAX = 4096;                          // the longest side of a photo, in pixels
 // the photo sizes offered (the longest side) and their English names
 export const PHOTO_SIZES = Object.freeze([[1080, 'Small'], [2048, 'Large'], [4096, 'Huge']]);
-export const DEFAULTS = Object.freeze({mood: 'neutral', backdrop: 'plain', colour: '#16152b', lights: []});
+export const DEFAULTS = Object.freeze({mood: 'neutral', backdrop: 'gradient', colour: '#1b222b', lights: []});
 
 // One mood: lights [{c: colour, i: intensity, az: degrees around the character (0 = the camera's side, 90 = to its
 // right as seen from the camera), el: degrees above the floor, spot?: {angle, penumbra}}] (the first is the key and
 // casts the shadow), hemi: [sky, ground, intensity] or null, env: the image-based light, exposure, ground: the floor
-// shadow's darkness, tint: the backdrop colour it suggests, mono: grey picture.
+// shadow's darkness, tint: the backdrop colour it suggests, mono: grey picture, studio: the viewer's studio environment
+// (Viewer.studioEnv) instead of its room's, tone: 'neutral' for Neutral tone mapping (else the view's ACES).
 export const RIGS = Object.freeze({
-  neutral: {lights: [{c: '#fff4e8', i: 2.2, az: 35, el: 45}, {c: '#dfe8ff', i: 0.7, az: -60, el: 15}, {c: '#c8d6ff', i: 1.4, az: -160, el: 35}],
-    hemi: null, env: 0.7, exposure: 1, ground: 0.32, tint: '#16152b'},
+  // the studio (1.57 studio pass): a large warm key at the front left, a soft fill at the right, a cool and a warm rim
+  // behind, a little top light; the viewer's studio environment (the same lamps as reflections) and Neutral tone mapping
+  neutral: {lights: [{c: '#fff1e2', i: 2.7, az: -42, el: 28}, {c: '#dbe6ff', i: 0.5, az: 55, el: 8}, {c: '#b8d2ff', i: 1.6, az: -135, el: 18},
+    {c: '#ffcfb3', i: 1.25, az: 138, el: 16}, {c: '#fffaf2', i: 0.4, az: 0, el: 78}],
+    hemi: null, env: 0.9, exposure: 1.6, ground: 0.42, tint: '#1b222b', studio: true, tone: 'neutral'},
   daylight: {lights: [{c: '#fff6e6', i: 3, az: 25, el: 62}, {c: '#cfe2ff', i: 0.5, az: -90, el: 20}, {c: '#ffffff', i: 1, az: 180, el: 30}],
     hemi: ['#bcd9ff', '#c9b48f', 0.6], env: 0.9, exposure: 1, ground: 0.38, tint: '#8fb8d8'},
   sunset: {lights: [{c: '#ff9a4d', i: 3, az: 70, el: 12}, {c: '#6a6cff', i: 0.45, az: -70, el: 20}, {c: '#ff5f7a', i: 2.2, az: -150, el: 15}],
@@ -164,6 +168,7 @@ export function create(ctx = {}) {
     rig = {THREE, scene, renderer, camera: o.camera || null, viewer: v, group: new THREE.Group(), lights: [], key: null, hemi: null, dirty: true,
       prev: {before: Object.prototype.hasOwnProperty.call(scene, 'onBeforeRender') ? scene.onBeforeRender : null,
         exposure: renderer?.toneMappingExposure, env: scene.environmentIntensity, ground: v?.ground?.material?.opacity,
+        envMap: scene.environment, tone: renderer?.toneMapping,
         filter: renderer?.domElement?.style?.filter || ''}};
     rig.group.name = 'wdx-lighting';
     scene.add(rig.group);
@@ -182,6 +187,8 @@ export function create(ctx = {}) {
     if (prev.before) scene.onBeforeRender = prev.before; else delete scene.onBeforeRender;
     if (renderer) { if (prev.exposure !== undefined) renderer.toneMappingExposure = prev.exposure; if (renderer.domElement?.style) renderer.domElement.style.filter = prev.filter; }
     if (prev.env !== undefined) scene.environmentIntensity = prev.env;
+    if (prev.envMap !== undefined) scene.environment = prev.envMap;
+    if (renderer && prev.tone !== undefined) renderer.toneMapping = prev.tone;
     if (v?.lights) v.lights.visible = true;
     if (v?.ground?.material && prev.ground !== undefined) v.ground.material.opacity = prev.ground;
     if (v?.bd?.root) v.bd.root.visible = !!v.bd.on;
@@ -255,7 +262,13 @@ export function create(ctx = {}) {
     if (v?.lights && v.lights !== rig.group) v.lights.visible = false;
     const room = s.backdrop === 'room' && !override.noRoom && roomOn(v);
     scene.environmentIntensity = R.env * (room ? 0.75 : 1);
-    if (renderer) renderer.toneMappingExposure = R.exposure;
+    const env = R.studio && !room && typeof v?.studioEnv === 'function' ? v.studioEnv() : rig.prev.envMap;
+    if (env !== undefined && scene.environment !== env) scene.environment = env;
+    if (renderer) {
+      renderer.toneMappingExposure = R.exposure;
+      const tm = R.tone === 'neutral' && rig.THREE.NeutralToneMapping !== undefined ? rig.THREE.NeutralToneMapping : rig.prev.tone;
+      if (tm !== undefined && renderer.toneMapping !== tm) renderer.toneMapping = tm;
+    }
     if (v?.ground?.material) v.ground.material.opacity = R.ground;
     if (room) v.bd.root.visible = true;
     else { scene.background = null; if (v?.bd?.root) v.bd.root.visible = false; }
