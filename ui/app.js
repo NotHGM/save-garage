@@ -16272,7 +16272,7 @@
         <div class="inputs">${cell('x', 'X (east)')}${cell('y', 'Y (north)')}${cell('z', 'Z (height)')}
           <div class="world-acts"><button class="btn small" data-act="tp-fill">${st.m && st.res && !st.problem ? 'Start from the marker' : 'Start from the current position'}</button></div></div></div></div></div></details>`;
     const D = S.tpData;
-    const wait = D?.failed ? `<div class="tpm-wait callout danger">The map couldn’t be loaded. The named spots and the custom position below still work.</div>`
+    const wait = D?.failed || S.tpMapFailed ? `<div class="tpm-wait callout danger">The map couldn’t be loaded. The named spots and the custom position below still work.</div>`
       : `<div class="tpm-wait">${ic('spinner')}<span>Loading the map…</span></div>`;
     const whoLine = who === 'Jason' ? 'Only Jason, the character this save was made as, moves.' : 'Only Lucia, the character this save was made as, moves.';
     return `${head}
@@ -16419,48 +16419,68 @@
   // moved into each new drawing of the tab. The Save Garage assets address (when it is set and online) gives the
   // game's own models and pictures (map/) and the higher-detail squares (map/m3d/); without them the bundled map does.
   async function tpMount() {
-    const host0 = $('[data-tpm-host]');
-    if (!host0 || S.tpMounting) return;
+    const host = $('[data-tpm-host]');
+    if (!host) return;
+    // the ground grid (the marker's heights) loads by itself; the tab is drawn again when it is here
+    if (!S.tpDataP) {
+      S.tpDataP = import('./teleport-map.js').then(async m => { S.tpData = {m, d: await m.loadData('map/')}; return S.tpData.d; })
+        .catch(e => { console.error('Teleport map', e); S.tpData = {failed: true}; return null; })
+        .finally(() => { if (S.tab === 'teleport') { S.mainKey = ''; renderMain(); } });
+    }
+    if (S.tpMap?.el) {                                   // made (or being made): moved into this drawing of the tab
+      const fresh = S.tpMap.el.parentNode !== host;
+      if (fresh) { host.querySelector('.tpm-wait')?.remove(); host.append(S.tpMap.el); }
+      host.querySelector('.tpm-wait')?.remove();
+      if (S.tpData && !S.tpData.failed) tpMarks(S.slot);
+      S.tpMap.resize?.();
+      if (fresh && S.tpReveal) { S.tpReveal = false; tpReveal(host); }
+      return;
+    }
+    if (S.tpMounting || S.tpMapFailed) return;
     S.tpMounting = true;
     try {
-      if (!S.tpData) {
-        try { const m = await import('./teleport-map.js'); S.tpData = {m, d: await m.loadData('map/')}; }
-        catch (e) { console.error('Teleport map', e); S.tpData = {failed: true}; }
-        S.tpMounting = false;
-        if (S.tab === 'teleport') { S.mainKey = ''; renderMain(); }   // the marker's height, now the grid is here (and the map)
-        return;
+      // the map's code and the assets address at once, the ground grid alongside: the map's own bar and panel show
+      // straight away, with the map loading in them
+      const modP = import('./map3d/map3d.js');
+      const infoP = m3dLoad().catch(() => {});             // the assets address: the art follows when it is known
+      await Promise.race([infoP, new Promise(r => setTimeout(r, 1500))]);
+      const assets = S.models3d?.assets?.base || '';
+      const artP = Promise.race([infoP, new Promise(r => setTimeout(r, 20000))])
+        .then(() => { const a = S.models3d?.assets?.base || ''; return S.models3d?.mapArt || (a ? a + 'map/' : null); });
+      const s0 = slotOf(S.slot), P0 = s0 && tpTeleport(s0);
+      const {createMap3d} = await modP;
+      const h = $('[data-tpm-host]') || host;
+      h.querySelector('.tpm-wait')?.remove();
+      const made = createMap3d(h, {
+        dataBase: 'map/', mode: 'app', ground: S.tpDataP.then(d => d?.ground || null),
+        art: artP, tiles: assets ? assets + 'map/m3d/' : null,
+        on: mp().on, onFilters: on => { mp().on = new Set(on); mpSave(); },
+        credit: {panel: `<p class="mp3-credit"><span>Map data:</span> <a href="${MP_SOURCE}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTAVIMap by jeanropke${ic('external', 1)}</a></p>`,
+          card: `<p class="mp3-credit"><span>Map data:</span> <span data-no-i18n>GTAVIMap by jeanropke</span></p>`},
+        spots: P0 && !P0.problem ? tpSpotList(P0) : [],
+        onPick: (x, y) => tpSetMarker(S.slot, x, y),
+        onSpot: id => tpPickSpot(id),
+        onTeleport: p => mpTeleport(p),
+        readFound: places => mpReadFound(S.slot, places),
+      });
+      S.tpMap = {mode: 'loading', el: h.querySelector(':scope > .lm3:last-of-type')};
+      if (S.tpReveal) { S.tpReveal = false; tpReveal(h); }   // the map's bar in view now, while it loads
+      try {
+        S.tpMap = await made;
+        S.tpMap.spotsFor = s0?.file;
+      } catch (e) {
+        console.error('Teleport map', e); S.tpMap?.el?.remove(); S.tpMap = null; S.tpMapFailed = true;
       }
-      const host = $('[data-tpm-host]');
-      if (!host || S.tpData.failed) return;
-      if (!S.tpMap) {
-        S.tpMap = {mode: 'loading'};
-        await Promise.race([m3dLoad().catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
-        const assets = S.models3d?.assets?.base || '';
-        const s0 = slotOf(S.slot), P0 = s0 && tpTeleport(s0);
-        try {
-          const {createMap3d} = await import('./map3d/map3d.js');
-          S.tpMap = await createMap3d(host, {
-            dataBase: 'map/', mode: 'app', ground: S.tpData.d.ground,
-            art: S.models3d?.mapArt || (assets ? assets + 'map/' : null), tiles: assets ? assets + 'map/m3d/' : null,
-            on: mp().on, onFilters: on => { mp().on = new Set(on); mpSave(); },
-            credit: {panel: `<p class="mp3-credit"><span>Map data:</span> <a href="${MP_SOURCE}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTAVIMap by jeanropke${ic('external', 1)}</a></p>`,
-              card: `<p class="mp3-credit"><span>Map data:</span> <span data-no-i18n>GTAVIMap by jeanropke</span></p>`},
-            spots: P0 && !P0.problem ? tpSpotList(P0) : [],
-            onPick: (x, y) => tpSetMarker(S.slot, x, y),
-            onSpot: id => tpPickSpot(id),
-            onTeleport: p => mpTeleport(p),
-            readFound: places => mpReadFound(S.slot, places),
-          });
-          S.tpMap.spotsFor = s0?.file;
-        } catch (e) { console.error('Teleport map', e); S.tpMap = null; S.tpData.failed = true; }
-        S.tpMounting = false; S.mainKey = ''; renderMain(); return;
-      }
-      const h = $('[data-tpm-host]');
-      if (h && S.tpMap.el && S.tpMap.el.parentNode !== h) { h.querySelector('.tpm-wait')?.remove(); h.append(S.tpMap.el); }
-      h?.querySelector('.tpm-wait')?.remove();
-      tpMarks(S.slot);
-      S.tpMap.resize?.();
     } finally { S.tpMounting = false; }
+    if (S.tab === 'teleport') { S.mainKey = ''; renderMain(); }
+  }
+  // the map's own bar (its looks, 2D or 3D) never under the section's sticky bar: when the map is shown and its top is
+  // under that bar (the page above it changed height while it loaded), the page moves just enough to show it
+  function tpReveal(h) {
+    requestAnimationFrame(() => {
+      const nav = $('[data-edit-nav]'), top = h.getBoundingClientRect().top, under = nav ? nav.getBoundingClientRect().bottom : 0;
+      if (top < under + 4 && top > -h.offsetHeight / 2) window.scrollBy({top: top - under - 8, behavior: 'auto'});
+    });
   }
   const tpSpotList = P => P.spots.map(x => ({id: x.id, label: tpName(x), sub: x.area, x: x.x, y: x.y, z: x.z - (x.kind === 'ground' ? P.lift : 0), kind: x.kind}));
   function tpPickSpot(id) {
@@ -16507,7 +16527,7 @@
   // Where the save knows a place is done and the place's GTAVIMap key carries the very hash the save uses (hoops, gold
   // doubloons, under-the-bridge and knife flights; tools/gen_places.py TRACK), Read found from my save ticks it, from the
   // Completion data (GET /api/completion). S.mp: {on (Set of category ids, null until the map's first choice)}.
-  const MP_KEY = 'save-garage-map-places';
+  const MP_KEY = 'save-garage-map-places-157';          // 1.57.0: a new key, so the map starts calm (nothing shown)
   const MP_SOURCE = 'https://jeanropke.github.io/GTAVIMap/';
   const mp = () => (S.mp ||= {on: (() => { try { const v = JSON.parse(localStorage.getItem(MP_KEY) || 'null'); return Array.isArray(v) && v.length ? new Set(v) : null; } catch { return null; } })()});
   function mpSave() { try { localStorage.setItem(MP_KEY, JSON.stringify([...mp().on])); } catch { /* this page only */ } }
@@ -19644,6 +19664,7 @@
     if (a === 'tab') {                         // a section, from its chip, a task card on the Edit home or a card's Edit
       const was = S.tab;
       S.tab = b.dataset.tab;
+      if (was !== S.tab && S.tab === 'teleport') S.tpReveal = true;     // the map's own bar shown (tpReveal)
       if (b.dataset.who) { S.scrollTo = 'who-' + b.dataset.who; S.pp3Who = b.dataset.who; }   // and on a phone, that character's column
       if (b.dataset.sub && S.tab === 'wardrobe') S.wd.sub = b.dataset.sub;
       if (b.dataset.sub && S.tab === 'garage') S.ga.sub = b.dataset.sub;

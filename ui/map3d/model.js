@@ -229,8 +229,18 @@ export function cluster(points, cell) {
     if (!c) m.set(k, c = {sx: 0, sy: 0, n: 0, members: []});
     c.sx += p.sx; c.sy += p.sy; c.n++; c.members.push(p.g);
   }
-  const out = [];
-  for (const c of m.values()) { c.sx /= c.n; c.sy /= c.n; out.push(c); }
+  const cells = [...m.values()];
+  for (const c of cells) { c.sx /= c.n; c.sy /= c.n; }
+  // then the biggest first takes in any smaller one whose middle is closer than 0.7 of a cell (the squares' edges
+  // otherwise split a group in two, side by side)
+  cells.sort((a, b) => b.n - a.n);
+  const out = [], r2 = (cell * 0.7) ** 2;
+  for (const c of cells) {
+    const into = out.find(o => (o.sx - c.sx) ** 2 + (o.sy - c.sy) ** 2 < r2);
+    if (!into) { out.push(c); continue; }
+    into.sx = (into.sx * into.n + c.sx * c.n) / (into.n + c.n); into.sy = (into.sy * into.n + c.sy * c.n) / (into.n + c.n);
+    into.n += c.n; into.members.push(...c.members);
+  }
   return out;
 }
 

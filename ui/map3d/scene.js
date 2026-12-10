@@ -18,8 +18,8 @@
 // It draws only when something changed (requestAnimationFrame on demand), drops its resolution while a slow device
 // moves the camera, and reports a lost WebGL context to the page (which falls back to the flat map).
 import * as THREE from 'three';
-import {terrainZ, terrainWet, cellAt, importAgain, loadImage} from './data.js';
-import {paint, prepareRoads, backdrop, createSat} from './paint.js';
+import {terrainZ, terrainWet, cellAt, importAgain, loadImage, GM_KIND} from './data.js';
+import {paint, prepareRoads, backdrop, createSat, PAL, PAL_NIGHT} from './paint.js';
 
 export const VEX = 1.2;                    // heights drawn this many times taller (the relief reads better)
 const FOV = 40;
@@ -27,6 +27,8 @@ const LODS = [{n: 129, step: 8}, {n: 33, step: 32}, {n: 9, step: 128}];
 const TAU = 14;                            // pixels a terrain spacing may cover before the next finer one is used
 const SKIRT = 40;
 const NONE = -9999;
+const MAP_ZK = 0.25;                       // the Map and Night looks: the ground's heights this much (a calm, near-flat map
+                                           // the buildings stand on); the levels Below and the floors use the real heights
 
 const GLSL_FOG = `
   uniform vec3 fogColor; uniform float fogNear; uniform float fogFar;
@@ -118,7 +120,7 @@ export async function createScene(stage, B, opts = {}) {
       if (detOn > 0.5) {
         vec2 ud = (vWorld - detBox.xy) / detBox.zw;
         vec2 e = min(ud, 1.0 - ud);
-        float k = smoothstep(0.0, 0.04, min(e.x, e.y));
+        float k = smoothstep(0.0, 0.12, min(e.x, e.y));
         if (k > 0.0) col = mix(col, texture2D(detTex, ud).rgb, k);
       }
       vec3 n = normalize(vNormal);
@@ -231,7 +233,7 @@ export async function createScene(stage, B, opts = {}) {
   scene.add(sea);
   const farMat = new THREE.MeshBasicMaterial({color: 0x174a7c, fog: true});
   const farSea = new THREE.Mesh(new THREE.PlaneGeometry(400000, 400000).rotateX(-Math.PI / 2), farMat);
-  farSea.position.y = -1.5;
+  farSea.position.y = -40;                             // well under the ground: a near-flat map never shows it through
   farSea.renderOrder = -1;
   scene.add(farSea);
   scene.fog = new THREE.Fog(0x9fd0e0, 1e5, 2e5);
@@ -273,6 +275,80 @@ export async function createScene(stage, B, opts = {}) {
   let wantedNow = new Set();
   const tileCentre = t => [g.x0 + ((t % g.cols) + 0.5) * g.size, g.y1 - (((t / g.cols) | 0) + 0.5) * g.size];
   const tileDist = t => { const [x, y] = tileCentre(t); return Math.hypot(x - cam.x, y - cam.y); };
+
+  // ---------------------------------------------------------------------------------- the Map look's buildings (3D)
+  // The building footprints (footprints.bin, the same ones painted flat on the ground) raised to their own heights, one
+  // mesh per 1024 m square near the camera, in the Map and Night looks in 3D only: flat roofs a shade lighter than the
+  // walls, the walls lit by their side to the sun, faded into the distance like the ground
+  const bU = {roof: {value: new THREE.Color()}, wall: {value: new THREE.Color()}, alpha: {value: 1},
+    fogColor: groundU.fogColor, fogNear: groundU.fogNear, fogFar: groundU.fogFar};
+  const bMat = new THREE.ShaderMaterial({uniforms: bU, side: THREE.DoubleSide, vertexShader: `
+      attribute float shade; varying float vShade; varying float vDist;
+      void main() { vShade = shade; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `
+      uniform vec3 roof; uniform vec3 wall; uniform float alpha; varying float vShade; varying float vDist;
+      ${GLSL_FOG}
+      void main() {
+        vec3 c = vShade > 1.5 ? roof : wall * vShade;
+        gl_FragColor = vec4(fogged(c, vDist), alpha);
+        #include <colorspace_fragment>
+      }`});
+  const bGroup = new THREE.Group();
+  bGroup.renderOrder = 2;
+  scene.add(bGroup);
+  const bCells = new Map();                            // fp chunk key -> mesh (null: nothing there)
+  const SUN2 = [-0.55, 0.83];                          // the light's direction on the ground (from the north-west)
+  function buildingsFor(key) {
+    if (bCells.has(key)) return bCells.get(key);
+    const c = P.fp?.chunks.get(key);
+    if (!c) { bCells.set(key, null); return null; }
+    const n = c.xy.length / 8, pos = new Float32Array(n * 20 * 3), sh = new Float32Array(n * 20), idx = new Uint32Array(n * 30);
+    let v = 0, ii = 0;
+    const put = (x, y, z, s2) => { pos[3 * v] = x - ox; pos[3 * v + 1] = z * VEX; pos[3 * v + 2] = -(y - oy); sh[v] = s2; return v++; };
+    for (let f = 0; f < n; f++) {
+      const a = c.xy.subarray(8 * f, 8 * f + 8), cx = (a[0] + a[2] + a[4] + a[6]) / 4, cy = (a[1] + a[3] + a[5] + a[7]) / 4;
+      const gz = Math.max(0, heightAt(cx, cy)) * MAP_ZK, hgt = Math.min(140, c.h[f] > 0.5 ? c.h[f] : 6), z0 = gz - 1.5, z1 = gz + Math.max(2.5, hgt);
+      let area = 0;
+      for (let k = 0; k < 4; k++) { const k2 = (k + 1) % 4; area += a[2 * k] * a[2 * k2 + 1] - a[2 * k2] * a[2 * k + 1]; }
+      const sgn = area >= 0 ? 1 : -1;
+      const t0 = put(a[0], a[1], z1, 2), t1 = put(a[2], a[3], z1, 2), t2 = put(a[4], a[5], z1, 2), t3 = put(a[6], a[7], z1, 2);
+      idx.set([t0, t1, t2, t0, t2, t3], ii); ii += 6;
+      for (let k = 0; k < 4; k++) {
+        const k2 = (k + 1) % 4, ax = a[2 * k], ay = a[2 * k + 1], bx = a[2 * k2], by = a[2 * k2 + 1];
+        const len = Math.hypot(bx - ax, by - ay) || 1, nx = sgn * (by - ay) / len, ny = -sgn * (bx - ax) / len;
+        const lit = 0.74 + 0.2 * Math.max(-1, Math.min(1, -(nx * SUN2[0] + ny * SUN2[1])));
+        const w0 = put(ax, ay, z0, lit), w1 = put(bx, by, z0, lit), w2 = put(bx, by, z1, lit), w3 = put(ax, ay, z1, lit);
+        idx.set([w0, w1, w2, w0, w2, w3], ii); ii += 6;
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('shade', new THREE.BufferAttribute(sh, 1));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeBoundingSphere();
+    const m = new THREE.Mesh(geo, bMat);
+    m.renderOrder = 2; m.visible = false;
+    bGroup.add(m);
+    bCells.set(key, m);
+    return m;
+  }
+  function buildingsChoose(visible) {
+    for (const m of bCells.values()) if (m) m.visible = false;
+    const on = look.style === 'map' && zk() === MAP_ZK && P.fp && cam.dist < 7000;
+    bGroup.visible = !!on;
+    if (!on) return;
+    const day = !look.night;
+    bU.roof.value.set(day ? PAL.block : PAL_NIGHT.block);
+    bU.wall.value.set(day ? PAL.blockSide : PAL_NIGHT.blockSide);
+    let made = 0;
+    for (const [t, d] of visible) {
+      if (d > Math.max(2500, cam.dist * 1.4)) continue;
+      const col = t % g.cols, row = (t / g.cols) | 0, key = Math.round((g.x0 + col * g.size) / 1024) + '_' + Math.round((g.y1 - (row + 1) * g.size) / 1024);
+      if (!bCells.has(key)) { if (made >= 3) { redraw(); continue; } made++; }   // a few new squares a frame
+      const m = buildingsFor(key);
+      if (m) m.visible = true;
+    }
+  }
 
   // --------------------------------------------------------------------------------------------------- the places
   const mGeo = new THREE.InstancedBufferGeometry();
@@ -460,7 +536,7 @@ export async function createScene(stage, B, opts = {}) {
   // the ground under a pixel: march along the ray until it is under the terrain, then halve the step
   function pickGround(px, py) {
     const r = rayAt(px, py), o = r.origin, d = r.direction;
-    const below = t => { const x = o.x + d.x * t + ox, y = -(o.z + d.z * t) + oy, z = (o.y + d.y * t) / VEX; return z <= (flat ? 0 : heightAt(x, y)); };
+    const below = t => { const x = o.x + d.x * t + ox, y = -(o.z + d.z * t) + oy, z = (o.y + d.y * t) / VEX; return z <= (flat ? 0 : heightAt(x, y) * zk()); };
     let t0 = 0, step = Math.max(4, cam.dist / 200), t = step, far = cam.dist * 12 + 20000;
     while (t < far && !below(t)) { t0 = t; t += step; step *= 1.04; }
     if (t >= far) return pickPlane(px, py, 0);
@@ -469,10 +545,14 @@ export async function createScene(stage, B, opts = {}) {
     return {x, y, z: flat ? 0 : heightAt(x, y)};
   }
   function project(x, y, z) {
-    v3.set(x - ox, ((z ?? heightAt(x, y)) * (flat ? 0.02 : 1) + 1.5) * VEX, -(y - oy)).project(camera);
+    v3.set(x - ox, ((z ?? heightAt(x, y)) * zk() + 1.5) * VEX, -(y - oy)).project(camera);
     if (v3.z > 1 || v3.z < -1) return [NaN, NaN, false];
     return [(v3.x + 1) / 2 * w, (1 - v3.y) / 2 * h, Math.abs(v3.x) <= 1.2 && Math.abs(v3.y) <= 1.2];
   }
+
+  // how much of the ground's real height is drawn (see MAP_ZK)
+  function zk() { return flat ? 0.02 : look.style === 'map' && (level === 'all' || level === 'above' || level === 'street') ? MAP_ZK : 1; }
+  function updateZk() { const k = zk(); if (groundU.flatK.value !== k) { groundU.flatK.value = k; detAt = null; } }
 
   // ------------------------------------------------------------------------------------------------ sky and light
   const SUN = new THREE.Vector3(-0.5, 0.62, 0.6).normalize();          // late afternoon, from the south-west
@@ -565,7 +645,8 @@ export async function createScene(stage, B, opts = {}) {
       const g2 = await gltf.parseAsync(buf, new URL('.', tile.file).href);
       const o = g2.scene, drop = [];
       o.updateMatrixWorld(true);
-      o.traverse(m => { if (m.isMesh) dropGround(m); });
+      const dry = await dryMask();
+      o.traverse(m => { if (m.isMesh) dropGround(m, dry); });
       o.position.set(-ox, 0, oy);
       o.scale.set(1, VEX, 1);
       o.traverse(m => {
@@ -601,7 +682,39 @@ export async function createScene(stage, B, opts = {}) {
   // the models' own ground goes: a near-level triangle within GROUND_M of our terrain is ground (our picture is drawn
   // there); roofs, bridges and raised roads stay
   const GROUND_M = 6, LOW_M = 5, pa = new THREE.Vector3(), pb = new THREE.Vector3(), pc = new THREE.Vector3(), nrm = new THREE.Vector3();
-  function dropGround(m) {
+  // where the game's models may stand: our land outline (gamemap.bin) and a corridor along every road (bridges), as an
+  // 8 m raster made once; a model triangle over open water off the roads (a docked ship, a pier's end, a breakwater)
+  // goes, so nothing hangs over the sea
+  let dryP = null;
+  function dryMask() {
+    return dryP ||= (async () => {
+      try {
+        const game = P.game || (P.game = await opts.loadGameMap?.());
+        if (!game) return null;
+        const cell = 8, x0 = L.xMin, y1 = L.yMax, W = Math.ceil(lw / cell), H = Math.ceil(lh / cell);
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const ctx = c.getContext('2d', {willReadFrequently: true});
+        ctx.setTransform(1 / cell, 0, 0, -1 / cell, -x0 / cell, y1 / cell);
+        ctx.fillStyle = '#fff';
+        for (const Lr of game.layers) if (Lr.kind === GM_KIND.land) for (const ch of Lr.chunks) {
+          const p = new Path2D();
+          for (const sh of ch.shapes) for (const r of sh) { p.moveTo(r[0], r[1]); for (let j = 2; j < r.length; j += 2) p.lineTo(r[j], r[j + 1]); p.closePath(); }
+          ctx.fill(p, 'evenodd');
+        }
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 40; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const k of ['motorway', 'main', 'street', 'minor', 'rail']) for (const sq of P.roads[k] || []) {
+          const p = new Path2D(), a = sq.pts;
+          for (let j = 0; j < a.length; j += 2) { if (Number.isNaN(a[j])) { p.moveTo(a[j + 2], a[j + 3]); j += 2; } else p.lineTo(a[j], a[j + 1]); }
+          ctx.stroke(p);
+        }
+        const d = ctx.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+        for (let k = 0; k < W * H; k++) m[k] = d[4 * k] > 100 ? 1 : 0;
+        return {m, W, H, x0, y1, cell};
+      } catch (e) { opts.log?.('map: the land mask ' + (e?.message || e)); return null; }
+    })();
+  }
+  const isDry = (D, x, y) => { const c = Math.floor((x - D.x0) / D.cell), r = Math.floor((D.y1 - y) / D.cell); return c >= 0 && r >= 0 && c < D.W && r < D.H && D.m[r * D.W + c] === 1; };
+  function dropGround(m, dry) {
     const g2 = m.geometry, P2 = g2.getAttribute('position');
     if (!P2) return;
     const idx = g2.index ? g2.index.array : null, n = idx ? idx.length : P2.count, keep = [];
@@ -613,6 +726,7 @@ export async function createScene(stage, B, opts = {}) {
       const cx = (pa.x + pb.x + pc.x) / 3, cy = -(pa.z + pb.z + pc.z) / 3, ch = (pa.y + pb.y + pc.y) / 3, top = Math.max(pa.y, pb.y, pc.y);
       const gz = Math.max(0, heightAt(cx, cy));
       if (flatTri && ch < gz + GROUND_M || top < gz + LOW_M) continue;     // ground, banks, kerbs and low clutter
+      if (dry && !isDry(dry, cx, cy)) continue;                              // over the water, off the roads
       keep.push(idx ? idx[k] : k, idx ? idx[k + 1] : k + 1, idx ? idx[k + 2] : k + 2);
     }
     if (keep.length === n) return;
@@ -665,12 +779,22 @@ export async function createScene(stage, B, opts = {}) {
     upTimer = setTimeout(() => { upTimer = 0; detTex.needsUpdate = true; redraw(); }, 500);
   }
   function tileIn(t, canvas, at) {
-    if (!at || at.z !== t.z || look.style !== 'sat' || disposed || (t.st === 2 && !t.img?.width)) return;
-    const [dx, dy, px] = (at.sat || P.sat).place(t, at.x0, at.y1, at.mpp);
+    if (!at || t.z > at.z || look.style !== 'sat' || disposed || (t.st === 2 && !t.img?.width)) return;
+    const sat = at.sat || P.sat, [dx, dy, px] = sat.place(t, at.x0, at.y1, at.mpp);
     if (dx > canvas.width || dy > canvas.height || dx + px < 0 || dy + px < 0) return;
     const ctx = canvas.getContext('2d');
-    if (t.st === 3) { ctx.fillStyle = (at.sat || P.sat).S.sea; ctx.fillRect(dx, dy, px, px); }   // no tile: the open sea
-    else ctx.drawImage(t.img, dx, dy, px, px);
+    if (t.st === 3) { if (t.z === at.z) { ctx.fillStyle = sat.S.sea; ctx.fillRect(dx, dy, px, px); } }   // no tile: the open sea
+    else if (t.z === at.z) ctx.drawImage(t.img, dx, dy, px, px);
+    else {                                               // a coarser stand-in: under the sharper tiles already there
+      ctx.drawImage(t.img, dx, dy, px, px);
+      const f = 2 ** (at.z - t.z);
+      for (let r = 0; r < f; r++) for (let c = 0; c < f; c++) {
+        const k = sat.peek(at.z, t.x * f + c, t.y * f + r);
+        if (!k) continue;
+        const [ex, ey, ep] = sat.place(k, at.x0, at.y1, at.mpp);
+        if (ex <= canvas.width && ey <= canvas.height && ex + ep >= 0 && ey + ep >= 0) ctx.drawImage(k.img, ex, ey, ep, ep);
+      }
+    }
     texSoon(canvas === baseC);
   }
   function setArt(a) {
@@ -709,6 +833,7 @@ export async function createScene(stage, B, opts = {}) {
       pick[lod].push([t, d]);
     }
     artChoose(visible);
+    buildingsChoose(visible);
     if (artShown.size) {                       // under the game's models our ground is only the gap filler: coarse is enough
       for (const x of pick[0].filter(([t]) => artShown.has(t))) pick[1].push(x);
       pick[0] = pick[0].filter(([t]) => !artShown.has(t));
@@ -801,16 +926,17 @@ export async function createScene(stage, B, opts = {}) {
   // ------------------------------------------------------------------------------------------------------ settings
   function setLook(l) {
     look = {style: l.style === 'map' ? 'map' : 'sat', night: !!l.night};
-    groundU.relief.value = look.style === 'sat' ? 0.4 : 0.45;
-    groundU.ambient.value = look.night ? 0.55 : look.style === 'sat' ? 0.62 : 0.66;
+    groundU.relief.value = look.style === 'sat' ? 0.4 : 0.12;
+    groundU.ambient.value = look.night ? 0.62 : look.style === 'sat' ? 0.62 : 0.74;
     groundU.night.value = look.night ? 1 : 0;
     artOn = !!art && look.style === 'sat' && !look.night;
+    updateZk();
     paintBase().catch(e => console.warn('Map: the ground picture', e));
     request();
   }
   function setFlat(f) {
     flat = !!f;
-    groundU.flatK.value = flat ? 0.02 : 1;
+    updateZk();
     detAt = null;
     applyCam(); request();
     clearTimeout(restTimer); restTimer = setTimeout(rest, 450);
@@ -821,11 +947,14 @@ export async function createScene(stage, B, opts = {}) {
     const ghost = below ? 0.22 : 0;
     for (const t of terrain) { t.mesh.material.transparent = below; t.mesh.material.depthWrite = !below; t.mesh.material.uniforms.ghost.value = ghost; t.mesh.material.needsUpdate = true; }
     groundU.seabed.value = below ? 1 : 0;
+    updateZk();
     seaMat.transparent = below; seaMat.depthWrite = !below; seaMat.needsUpdate = true;
     if (below && !underRoads) buildUnderRoads();
     if (underRoads) underRoads.visible = below;
     waterU.ghost.value = below ? 0.35 : 0; water.material.transparent = below; water.material.depthWrite = !below; water.material.needsUpdate = true;
     ghostArt();
+    const bg = below ? 0.18 : typeof level === 'object' ? 0.4 : 1;
+    bU.alpha.value = bg; bMat.transparent = bg < 1; bMat.depthWrite = bg === 1; bMat.needsUpdate = true;
     if (typeof level === 'object') {
       const b = B.m3.interiors[level.inner], fz = b[4] + level.floor * (B.m3.floorM || 4);
       slab.visible = true;

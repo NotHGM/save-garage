@@ -6,9 +6,10 @@
 //   dataBase  the map data folder ('map/'): leonida.json, world.bin.gz, map3d.json, places.json, places-vehicles.json,
 //             gamemap.bin.gz, land.webp and (when opts.ground isn't given) ground.bin.gz
 //   mode      'app' (Teleport here, Read found from my save, a click on the map places the teleport marker) or 'site'
+//   art       the map art's base URL (the game's models and satellite picture), or a promise of it
 //   tiles     the higher-detail tile set's base URL (ending in '/'), tried first; without it, or offline, the bundled
 //             data does (data.js createTiles)
-//   ground    the parsed ground grid, when the host has it already
+//   ground    the parsed ground grid (or a promise of it), when the host has it already
 //   t         a translator t(english) -> text (default: the English as it is; the app's page translates what it shows)
 //   credit    {panel, card}: HTML the host puts under the filters and on each place's card (the places' data credit)
 //   on, onFilters(Set)  the categories shown at the start, and a call when they change (the host keeps them)
@@ -29,10 +30,11 @@ import {iconSvg, atlas as makeAtlas} from './icons.js';
 
 const HERE = new URL('.', import.meta.url).href;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const CLUSTER_DIST = 6500;                 // camera metres beyond which dense categories gather into counts
+const CLUSTER_DIST = 4500;                 // camera metres beyond which dense categories gather into counts
 const DENSE = 120;                         // a category with this many places is dense
-const CLUSTER_ALL = 14000;                 // further out than this, every category gathers
-const CLUSTER_MIN = 350;                   // ... and only when more places than this are on the screen
+const CLUSTER_ALL = 9000;                  // further out than this, every category gathers
+const CLUSTER_MIN = 80;                    // ... and nearer when more places than this are on the screen
+const CLUSTER_NEAR = 700;                  // closer than this, every place is shown on its own
 const LABEL_RANGE = {county: [4500, Infinity], town: [900, 32000], area: [500, 14000]};
 const SIZES = {s: 24, m: 30, l: 38};
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -173,6 +175,8 @@ export async function createMap3d(host, opts = {}) {
 
   // ------------------------------------------------------------------------------------------------------ the data
   let B, PL, A, index, engine, states, scene3 = null, flat2 = null, art = null;
+  // the 3D code (and three.js) on its way while the data comes, rather than after it
+  if (store.get('view', {}).is3d !== false && webglOK()) importAgain('./scene.js').catch(() => {});
   try {
     B = await loadBase(opts.dataBase || 'map/', {ground: opts.ground});
   } catch (e) {
@@ -181,10 +185,10 @@ export async function createMap3d(host, opts = {}) {
   }
   const META_CATS = B.places.cats;
   const allCats = META_CATS.map(c => c.id);
-  // shown at first: the things people collect (every other category is a click away)
-  const FIRST = new Set(['collectibles', 'cards', 'stunts', 'waink']);
-  let on = new Set((opts.on ? [...opts.on] : store.get('on', null)) || META_CATS.filter(c => FIRST.has(c.group)).map(c => c.id));
-  for (const id of store.get('extras', ['_spots', '_now'])) on.add(id);
+  // shown at first: only where the save loads in (and the marker), a calm map; every category and the named spots are
+  // a click away in the list (the settings' keys changed in 1.57.0, so an older busier choice doesn't come back)
+  let on = new Set((opts.on ? [...opts.on] : store.get('on2', null)) || []);
+  for (const id of store.get('extras2', ['_now'])) on.add(id);
   let found = new Set(store.get('found', []));
   let foundMode = FOUND_MODES.includes(store.get('foundMode', 'show')) ? store.get('foundMode', 'show') : 'show';
   const saved = store.get('view', {});
@@ -210,7 +214,8 @@ export async function createMap3d(host, opts = {}) {
   if (opts.credit?.panel) $('.lm3-credit').innerHTML = opts.credit.panel;
 
   // ------------------------------------------------------------------------------------------------- the renderer
-  const artP = opts.art ? readArt(opts.art, B.grid, m => console.info(m)) : Promise.resolve(null);
+  // opts.art: the map art's address, or a promise of it (the host may still be asking where its assets are)
+  const artP = Promise.resolve(opts.art).then(u => u ? readArt(u, B.grid, m => console.info(m)) : null).catch(e => { console.warn('Map: the map art', e); return null; });
   const tiles = createTiles(B, {remote: opts.tiles || null, ground: true, loadGround: () => loadGround(B), log: m => console.info(m)});
   states = new Float32Array(4 * PL.n);
   // two renderers over one camera, one set of places and one look: the 3D scene (scene.js, where WebGL works) and the
@@ -266,8 +271,33 @@ export async function createMap3d(host, opts = {}) {
     tags.append(s);
     return {el: s, a, w: 0, h: 0, on: false};
   });
-  function layoutLabels(w, h) {
-    const taken = [];
+  // where each label goes: on its place, or just above, below, right or left of it, whichever covers the fewest
+  // markers (a count bubble counts for four), chosen when the camera rests (so labels don't jump while it moves); the
+  // markers a label still covers are drawn faint under it (dimUnder)
+  const CANDS = [[0, 0], [0, -1], [0, 1], [1, 0], [-1, 0]];
+  let dimUnder = new Set();
+  function candBox(L, x, y, k) {
+    const [cx, cy] = CANDS[k], ox = cx * (L.w / 2 + 14), oy = cy * (L.h + 10);
+    return [x + ox - L.w / 2 - 4, y + oy - L.h / 2 - 3, x + ox + L.w / 2 + 4, y + oy + L.h / 2 + 3, ox, oy];
+  }
+  function markPoints() {                              // the markers on screen now: [sx, sy, weight, place or -1]
+    const pts = [];
+    if (!PL || !states) return pts;
+    for (let g = 0; g < PL.n; g++) {
+      if (states[4 * g] <= 0 || hidden[g]) continue;
+      const [sx, sy, vis] = engine.project(PL.x[g], PL.y[g], PL.z[g]);
+      if (vis) pts.push([sx, sy - 12, 1, g]);          // a pin's head sits above its point
+    }
+    clusters.forEach(c => { const [sx, sy, vis] = engine.project(c.x, c.y, c.z); if (vis) pts.push([sx, sy, 4, -1]); });
+    if (on.has('_spots')) spots.forEach((sp, i) => { const [sx, sy, vis] = engine.project(sp.x, sp.y, sp.z); if (vis) pts.push([sx, sy, 1, -2 - i]); });
+    if (pin) { const [sx, sy, vis] = engine.project(pin.x, pin.y, pin.z); if (vis) pts.push([sx, sy - 18, 6, -1]); }
+    if (nowP && on.has('_now')) { const [sx, sy, vis] = engine.project(nowP.x, nowP.y, nowP.z); if (vis) pts.push([sx, sy, 4, -1]); }
+    return pts;
+  }
+  function layoutLabels(w, h, choose) {
+    const taken = [], pts = choose ? markPoints() : null, under = new Set();
+    const sr = $('.lm3-status').getBoundingClientRect(), st = stage.getBoundingClientRect();   // never under the scale box
+    if (sr.width) taken.push([sr.left - st.left - 4, sr.top - st.top - 4, sr.right - st.left + 4, sr.bottom - st.top + 4]);
     labelBoxes = taken;
     for (const L of labels) {
       const [lo, hi] = LABEL_RANGE[L.a.kind] || [0, Infinity];
@@ -275,12 +305,30 @@ export async function createMap3d(host, opts = {}) {
       if (on2) { [x, y, vis] = engine.project(L.a.x, L.a.y, engine.heightAt(L.a.x, L.a.y) + 30); on2 = vis; }
       if (on2) {
         if (!L.w) { L.el.hidden = false; L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; L.on = true; }
-        const bx = [x - L.w / 2 - 6, y - L.h / 2 - 4, x + L.w / 2 + 6, y + L.h / 2 + 4];
-        on2 = bx[0] >= 0 && bx[2] <= w && bx[1] >= 0 && bx[3] <= h && !taken.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1]);
-        if (on2) { taken.push(bx); L.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; }
+        const free = b => b[0] >= 0 && b[2] <= w && b[1] >= 0 && b[3] <= h && !taken.some(t2 => b[0] < t2[2] && b[2] > t2[0] && b[1] < t2[3] && b[3] > t2[1]);
+        if (choose) {
+          let best = -1, bestScore = Infinity;
+          for (let k = 0; k < CANDS.length; k++) {
+            const b = candBox(L, x, y, k);
+            if (!free(b)) continue;
+            let sc = k ? 0.5 : 0;                        // on the place itself unless that covers something
+            for (const p of pts) if (p[0] > b[0] - 6 && p[0] < b[2] + 6 && p[1] > b[1] - 6 && p[1] < b[3] + 6) sc += p[2];
+            if (sc < bestScore - 0.01) { bestScore = sc; best = k; }
+          }
+          L.cand = best < 0 ? 0 : best;
+        }
+        const bx = candBox(L, x, y, L.cand || 0);
+        on2 = free(bx);
+        if (on2) {
+          taken.push(bx);
+          L.el.style.transform = `translate(${(x + bx[4]).toFixed(1)}px, ${(y + bx[5]).toFixed(1)}px) translate(-50%, -50%)`;
+          if (choose) for (const p of pts) if (p[3] !== -1 && p[0] > bx[0] - 4 && p[0] < bx[2] + 4 && p[1] > bx[1] - 4 && p[1] < bx[3] + 4) under.add(p[3]);
+        }
       }
       if (on2 !== L.on) { L.el.hidden = !on2; L.on = on2; }
     }
+    if (choose) spotEls.forEach((e, i) => e.classList.toggle('is-under', under.has(-2 - i)));
+    if (choose && (under.size !== dimUnder.size || [...under].some(g => !dimUnder.has(g)))) { dimUnder = under; updateStates(); }
   }
 
   // -------------------------------------------------------------------------------- the marks over the map (DOM)
@@ -292,9 +340,9 @@ export async function createMap3d(host, opts = {}) {
     e.hidden = !vis;
     if (vis) e.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
   }
-  function onFrame() {
+  function onFrame(choose) {
     const r = stage.getBoundingClientRect();
-    layoutLabels(r.width, r.height);
+    layoutLabels(r.width, r.height, choose === true);
     pinEl.hidden = !pin; if (pin) { placeMark(pinEl, pin.x, pin.y, pin.z); pinEl.classList.toggle('is-bad', !!pin.bad); }
     nowEl.hidden = !nowP || !on.has('_now'); if (!nowEl.hidden) placeMark(nowEl, nowP.x, nowP.y, nowP.z);
     pointEl.hidden = !point; if (point) placeMark(pointEl, point.x, point.y, point.z);
@@ -313,6 +361,7 @@ export async function createMap3d(host, opts = {}) {
   }
   function onRest() {
     recluster();
+    onFrame(true);
     floorsCheck();
     writeHash();
     store.set('view', {cam, style: look.style, night: look.night, is3d, size: sizeKey, names});
@@ -337,6 +386,7 @@ export async function createMap3d(host, opts = {}) {
         const lv = onLevel(PL, g, level);
         scale = (lv ? 1 : 0.7) * far; alpha = lv ? 1 : 0.35;
         if (f && foundMode === 'fade') alpha *= 0.4;
+        if (dimUnder.has(g)) { alpha *= 0.3; scale *= 0.8; }
         badge = f ? 1 : lv ? 0 : relTier(g);
         if (flash === c.id) scale *= 1.3;
       }
@@ -346,29 +396,34 @@ export async function createMap3d(host, opts = {}) {
     engine.updatePlaces(SIZES[sizeKey]);
     if (engine !== scene3) scene3?.updatePlaces(SIZES[sizeKey]);
   }
-  // dense categories far out: a count per screen cell instead of hundreds of icons
+  // many places on the screen: a count per screen cell instead of hundreds of icons. Far out every category gathers;
+  // nearer, the dense ones always and the rest when the screen holds more than CLUSTER_MIN; close in (CLUSTER_NEAR)
+  // nothing does. The cell is smaller nearer in, so the counts split up as the camera comes down.
   function recluster() {
     const was = hidden.some(v => v);
     hidden.fill(0);
     for (const e of clusterEls) e.remove();
     clusterEls = []; clusters = [];
-    if (cam.dist > CLUSTER_DIST) {
-      // only when there are many: far out every category, nearer only the dense ones, and only past CLUSTER_MIN on screen
+    if (cam.dist > CLUSTER_NEAR) {
       const pts = [];
+      let busy = 0;
+      for (let g = 0; g < PL.n; g++) if (on.has(PL.cats[PL.cat[g]].id) && engine.project(PL.x[g], PL.y[g], PL.z[g])[2]) busy++;
+      const every = cam.dist >= CLUSTER_ALL || busy > CLUSTER_MIN;
       for (let g = 0; g < PL.n; g++) {
         const c = PL.cats[PL.cat[g]];
-        if ((!dense.has(c.id) && cam.dist < CLUSTER_ALL) || !on.has(c.id) || g === sel || (foundMode === 'hide' && found.has(PL.ids[g]))) continue;
+        if ((!dense.has(c.id) && !every) || !on.has(c.id) || g === sel || (foundMode === 'hide' && found.has(PL.ids[g]))) continue;
         const [sx, sy, vis] = engine.project(PL.x[g], PL.y[g], PL.z[g]);
         if (vis) pts.push({sx, sy, g});
       }
-      for (const c of pts.length < CLUSTER_MIN ? [] : cluster(pts, 96)) {
-        if (c.n < 6) continue;
+      const cellPx = cam.dist > CLUSTER_DIST ? 84 : 64;
+      for (const c of pts.length < CLUSTER_MIN / 2 ? [] : cluster(pts, cellPx)) {
+        if (c.n < 4) continue;
         for (const g of c.members) hidden[g] = 1;
         let x = 0, y = 0, z = 0;
         for (const g of c.members) { x += PL.x[g]; y += PL.y[g]; z += PL.z[g]; }
         const k = {x: x / c.n, y: y / c.n, z: z / c.n, n: c.n, members: c.members};
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'lm3-cluster' + (c.n >= 50 ? ' k-big' : ''); b.tabIndex = -1;
+        b.type = 'button'; b.className = 'lm3-cluster' + (c.n >= 200 ? ' k-huge' : c.n >= 40 ? ' k-big' : ''); b.tabIndex = -1;
         b.textContent = c.n > 999 ? Math.round(c.n / 100) / 10 + 'k' : String(c.n);
         b.setAttribute('aria-label', t('{0} places here. Zoom in to see them.', c.n));
         b.addEventListener('click', e => { e.stopPropagation(); zoomTo(k.members); });
@@ -387,7 +442,7 @@ export async function createMap3d(host, opts = {}) {
   }
 
   // ------------------------------------------------------------------------------------------------------ the camera
-  let anim = 0;
+  let anim = 0, rest2d = 0;
   // the closest the camera may come: where the map art's picture is still sharp (2D: about 0.8 m a screen pixel) and,
   // in 3D, where the game's low-detail models still look right
   function minDist() {
@@ -400,6 +455,7 @@ export async function createMap3d(host, opts = {}) {
     c.dist = Math.max(c.dist, minDist());
     if (is3d && look.style === 'sat' && art) c.tilt = Math.min(c.tilt, 58);
     cam = engine.setCam(clampCam(c, box, c.tilt > TILT.max && c.dist < 2500));
+    if (engine.kind === '2d') { clearTimeout(rest2d); rest2d = setTimeout(onRest, 160); }   // the 2D map has no rest call of its own
   }
   function fly(to, ms) {
     cancelAnimationFrame(anim);
@@ -679,9 +735,9 @@ export async function createMap3d(host, opts = {}) {
   }
   async function setOn(next, why) {
     on = new Set(next);
-    store.set('on', [...on]);
+    store.set('on2', [...on]);
     opts.onFilters?.(new Set([...on].filter(id => !id.startsWith('_'))));
-    store.set('extras', Object.values(EXTRA).filter(id => on.has(id)));
+    store.set('extras2', Object.values(EXTRA).filter(id => on.has(id)));
     if ([...on].some(id => id.startsWith('v-')) && !B.vehicles) {
       say(t('Loading the vehicle spawns…'));
       try { await loadVehicles(B); rebuildPlaces(); } catch (e) { console.warn('Map: vehicle spawns', e); }
@@ -727,7 +783,7 @@ export async function createMap3d(host, opts = {}) {
     sel = g; point = null;
     $('.lm3-picker').hidden = true;
     const c = PL.cats[PL.cat[g]];
-    if (!on.has(c.id)) { on.add(c.id); store.set('on', [...on]); opts.onFilters?.(new Set(on)); tree(); }
+    if (!on.has(c.id)) { on.add(c.id); store.set('on2', [...on]); opts.onFilters?.(new Set(on)); tree(); }
     if (!onLevel(PL, g, level) && o.switchLevel !== false) {
       const lv = PL.lv[g] === 3 && PL.inner[g] >= 0 && typeof level === 'object' ? {inner: PL.inner[g], floor: PL.floor[g]} : ['street', 'above', 'below'][PL.tier[g]];
       setLevel(lv, true);
@@ -1062,6 +1118,8 @@ export async function createMap3d(host, opts = {}) {
     for (const b of $$('[data-level]')) b.setAttribute('aria-pressed', String(b.dataset.level === level));
     el.classList.toggle('is-2d', !is3d);
     el.classList.toggle('is-night', look.night);
+    el.classList.toggle('is-map', look.style === 'map' && !look.night);
+    el.classList.toggle('is-sat', look.style === 'sat');
     el.classList.toggle('is-below', level === 'below');
     el.classList.toggle('is-floor', typeof level === 'object');
   }
@@ -1139,6 +1197,10 @@ export async function createMap3d(host, opts = {}) {
     stats() { return engine.stats(); },
     get engine() { return engine; },
     dispose() { cancelAnimationFrame(anim); clearTimeout(hashTimer); scene3?.dispose(); flat2?.dispose(); el.remove(); },
+    // for tests and screenshots: the camera as it is, and set straight away (no flight)
+    get cam() { return {...cam}; },
+    jump(c) { applyCam({...cam, ...c}); onRest(); },
   };
+  Object.defineProperty(el, 'lm3', {value: ctl});
   return ctl;
 }

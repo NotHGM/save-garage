@@ -20,6 +20,15 @@ export function createFlat(stage, B, opts = {}) {
   let cam = {x: 0, y: 0, dist: 30000, tilt: 0, bearing: 0}, PL = null, A = null, state = null, art = null, active = true;
   const plook = () => ({style: look.style === 'sat' ? 'terrain' : 'map', night: look.night});
   const tiles = new Map();
+  // the whole map painted once, small, per look: what shows where a sharper tile isn't painted yet (never an empty sea)
+  let over = null;
+  function overview() {
+    if (over?.key === key) return over;
+    const L = B.meta.land, W = 1024, mpp = Math.max(L.xMax - L.xMin, L.yMax - L.yMin) / W, c = document.createElement('canvas');
+    c.width = Math.round((L.xMax - L.xMin) / mpp); c.height = Math.round((L.yMax - L.yMin) / mpp);
+    paint(c.getContext('2d'), P, L.xMin, L.yMax, mpp, c.width, c.height, 1, plook());
+    return (over = {key, c, x0: L.xMin, y1: L.yMax, mpp});
+  }
   const mppOf = () => cam.dist * 2 * Math.tan(FOV * Math.PI / 360) / h;
   const toScreen = (x, y) => { const k = mppOf(); return [(x - cam.x) / k + w / 2, (cam.y - y) / k + h / 2]; };
   const toWorld = (px, py) => { const k = mppOf(); return {x: cam.x + (px - w / 2) * k, y: cam.y - (py - h / 2) * k}; };
@@ -50,14 +59,14 @@ export function createFlat(stage, B, opts = {}) {
     const sx = x => Math.round(((x - cam.x) / k + w / 2) * dpr), sy = y => Math.round(((cam.y - y) / k + h / 2) * dpr);
     const queue = [];
     const sat = look.style === 'sat' && P.sat;
-    if (sat) {                                            // the map art's picture, over our relief while its tiles come
-      if (P.land) {
-        const L = P.land, kk = L.img.width / (L.xMax - L.xMin), x0 = cam.x - w / 2 * k, y1 = cam.y + h / 2 * k;
-        try { ctx.drawImage(L.img, (x0 - L.xMin) * kk, (L.yMax - y1) * kk, w * k * kk, h * k * kk, 0, 0, canvas.width, canvas.height); } catch { /* off it */ }
-      }
+    if (sat) {                                            // the map art's picture (a coarser level of it stands in while tiles come)
       P.sat.draw(ctx, cam.x - w / 2 * k, cam.y + h / 2 * k, k / dpr, canvas.width, canvas.height);
     }
-    else for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    else if (key) {
+      const o = overview(), x0 = cam.x - w / 2 * k, y1 = cam.y + h / 2 * k;
+      ctx.drawImage(o.c, (x0 - o.x0) / o.mpp, (o.y1 - y1) / o.mpp, w * k / o.mpp, h * k / o.mpp, 0, 0, canvas.width, canvas.height);
+    }
+    if (!sat) for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
       const x0 = tx * size, y1 = -ty * size, dx = sx(x0), dy = sy(y1), dw = sx(x0 + size) - dx, dh = sy(y1 - size) - dy;
       const t = tile(z, tx, ty);
       if (t) { ctx.drawImage(t.c, dx, dy, dw, dh); continue; }

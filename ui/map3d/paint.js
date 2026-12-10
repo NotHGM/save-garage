@@ -8,24 +8,28 @@
 // Nothing here is a game picture: it is all drawn from shapes and heights made from the game's data.
 import {GM_KIND} from './data.js';
 
+// The Map look's palette: warm light land, water a soft blue that deepens offshore, woods and parks two greens, the
+// buildings a shade darker than the land, the roads white with pale casings and the big roads warm (main, then
+// motorway); Night the same in the dark. Road widths: their real width on the ground when zoomed in, never thinner
+// than px CSS pixels (wider for the bigger roads), and each class shown only up to far metres a pixel.
 export const PAL = {
-  deep: '#2a7b9c', depth: ['#2e84a4', '#338dac', '#3897b4', '#3fa2bd', '#47acc6', '#51b6ce', '#5fc0d5'], land: '#d3d7dc', sand: '#dedbcf', wild: '#c8d4c5',
-  park: '#8cc6a2', block: '#c2c8d1', blockEdge: '#a3adba',
+  deep: '#78b2d4', depth: ['#7fb8d7', '#87bfdb', '#90c5df', '#99cbe3', '#a2d1e7', '#aad6ea', '#b2daec'], land: '#f2f0ea', sand: '#f3e9cf', wild: '#e1ead6',
+  park: '#cde7c4', block: '#e2ddd3', blockEdge: '#cdc6b8', blockSide: '#d3ccbf',
 };
 export const PAL_NIGHT = {
-  deep: '#0a1322', depth: ['#0c1728', '#0e1b2e', '#101f34', '#12233a', '#142740', '#172c47', '#1a324f'], land: '#1c212d', sand: '#252a33', wild: '#1a2723',
-  park: '#1d3529', block: '#2b3343', blockEdge: '#394357',
-  roads: {track: {fill: '#343a46'}, rail: {fill: '#3f4555'}, minor: {fill: '#323949', edge: null}, street: {fill: '#414a60', edge: null},
-    main: {fill: '#525c76', edge: null}, motorway: {fill: '#7d6b4c', edge: null}},
+  deep: '#0a1220', depth: ['#0b1424', '#0c1627', '#0d182a', '#0e1a2e', '#101d32', '#112036', '#13233b'], land: '#1b202b', sand: '#222632', wild: '#19231f',
+  park: '#1a2b25', block: '#2f3647', blockEdge: '#3a4357', blockSide: '#272e3d',
+  roads: {track: {fill: '#2b303b'}, rail: {fill: '#3a4050'}, minor: {fill: '#2a3040', edge: null}, street: {fill: '#353d51', edge: '#171b25'},
+    main: {fill: '#4d5670', edge: '#161a24'}, motorway: {fill: '#a37a45', edge: '#3a2a14'}},
 };
 // roads: metres wide, the fewest CSS pixels, the fill, the outline, shown up to this many metres a pixel, dashed
 const RS = {
-  track: {w: 3, px: 0.8, fill: '#e6e0cf', far: 5, dash: [6, 5]},
-  rail: {w: 2.5, px: 1, fill: '#a7aeb8', far: 24, dash: [9, 5]},
-  minor: {w: 4, px: 0.7, fill: '#f6f7f8', edge: null, far: 3},
-  street: {w: 6, px: 1.0, fill: '#ffffff', edge: '#c3c9d1', far: 8},
-  main: {w: 9, px: 1.4, fill: '#ffffff', edge: '#b4bcc6', far: 26},
-  motorway: {w: 10, px: 1.7, fill: '#f6efd2', edge: '#cfc39a', far: Infinity},
+  track: {w: 3, px: 0.7, fill: '#e4dbc6', far: 4, dash: [5, 4]},
+  rail: {w: 2.5, px: 0.9, fill: '#b9b3aa', far: 20, dash: [8, 5]},
+  minor: {w: 4.5, px: 0.6, fill: '#ffffff', edge: null, far: 3.2},
+  street: {w: 6, px: 0.9, fill: '#ffffff', edge: '#dcd6ca', far: 9},
+  main: {w: 8, px: 1.3, fill: '#fff7dc', edge: '#e6d3a0', far: 30},
+  motorway: {w: 11, px: 2, fill: '#fcd08a', edge: '#dba659', far: Infinity},
 };
 // the Terrain style's roads: thinner, over the picture
 const RS_TERRAIN = {
@@ -67,10 +71,53 @@ export function prepareRoads(world, xMin, yMax, cm = 1024) {
   }
   return roads;
 }
+// a ring's corners rounded off: corner cutting (Chaikin) three times, each cut at most CUT_M metres from the corner, so
+// the 8 m steps the shapes were traced on become smooth curves while long straight edges (a chunk's own edge, which
+// its neighbour overlaps) keep their ends where they were
+const CUT_M = 5, SIMPLIFY_M = 4.5;
+// Douglas-Peucker on a closed ring (x, y pairs): the points within tol metres of the line they sit between go
+function simplifyRing(r, tol) {
+  const n = r.length / 2;
+  if (n < 8) return r;
+  // split at the point farthest from the first, then simplify both halves
+  let far = 0, fd = -1;
+  for (let i = 1; i < n; i++) { const d = (r[2 * i] - r[0]) ** 2 + (r[2 * i + 1] - r[1]) ** 2; if (d > fd) { fd = d; far = i; } }
+  const keep = new Uint8Array(n);
+  keep[0] = keep[far] = 1;
+  const stack = [[0, far], [far, n]];
+  while (stack.length) {
+    const [i0, i1] = stack.pop(), j1 = i1 % n;
+    const ax = r[2 * i0], ay = r[2 * i0 + 1], bx = r[2 * j1], by = r[2 * j1 + 1], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1e-9;
+    let best = -1, bd = tol;
+    for (let i = i0 + 1; i < i1; i++) { const d = Math.abs((r[2 * i] - ax) * dy - (r[2 * i + 1] - ay) * dx) / L; if (d > bd) { bd = d; best = i; } }
+    if (best >= 0) { keep[best] = 1; stack.push([i0, best], [best, i1]); }
+  }
+  let m = 0;
+  for (let i = 0; i < n; i++) m += keep[i];
+  if (m < 4) return r;
+  const out = new Float32Array(2 * m);
+  for (let i = 0, k = 0; i < n; i++) if (keep[i]) { out[k++] = r[2 * i]; out[k++] = r[2 * i + 1]; }
+  return out;
+}
+export function smoothRing(r, rounds = 3) {
+  let a = simplifyRing(r, SIMPLIFY_M);
+  for (let k = 0; k < rounds; k++) {
+    const n = a.length / 2, out = new Float32Array(4 * n);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, ax = a[2 * i], ay = a[2 * i + 1], bx = a[2 * j], by = a[2 * j + 1];
+      const len = Math.hypot(bx - ax, by - ay) || 1, f = Math.min(0.25, CUT_M / len);
+      out[4 * i] = ax + (bx - ax) * f; out[4 * i + 1] = ay + (by - ay) * f;
+      out[4 * i + 2] = bx - (bx - ax) * f; out[4 * i + 3] = by - (by - ay) * f;
+    }
+    a = out;
+  }
+  return a;
+}
 function areaPath(c) {
   if (c.path) return c.path;
   const p = new Path2D();
-  for (const s of c.shapes) for (const r of s) {
+  for (const s of c.shapes) for (const r0 of s) {
+    const r = r0.length >= 6 ? smoothRing(r0) : r0;
     p.moveTo(r[0], r[1]);
     for (let j = 2; j < r.length; j += 2) p.lineTo(r[j], r[j + 1]);
     p.closePath();
@@ -134,6 +181,7 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
   // the buildings' footprints (Map look): flat, light, a hairline edge close in; none far out
   if (!terrain && P.fp && look.blocks !== false && one < 12) {
     ctx.fillStyle = pal.block; ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = Math.min(one * 0.9, 1);
+    ctx.globalAlpha = one > 6 ? 0.6 : 1;                 // far out the buildings are a faint texture, not a pattern
     for (const c of P.fp.chunks.values()) {
       if (!hits(c.box, q, 2)) continue;
       if (!c.path) {
@@ -141,8 +189,10 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
         for (let k = 0; k < a.length; k += 8) { p.moveTo(a[k], a[k + 1]); p.lineTo(a[k + 2], a[k + 3]); p.lineTo(a[k + 4], a[k + 5]); p.lineTo(a[k + 6], a[k + 7]); p.closePath(); }
         c.path = p;
       }
-      ctx.fill(c.path);                                   // no outline: overlapping footprints read as one clean block
+      ctx.fill(c.path);                                   // overlapping footprints read as one clean block
+      if (one < 1.6) ctx.stroke(c.path);                   // close in, a hairline edge
     }
+    ctx.globalAlpha = 1;
   }
   // the roads: every outline, then every fill, the minor ones first, so crossings join
   if (P.roads) {
@@ -151,7 +201,8 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
     for (const pass of ['edge', 'fill']) for (const k of shown) {
       const st = over ? {...RS[k], ...over[k]} : RS[k];
       if (pass === 'edge' && !st.edge) continue;
-      const wFill = Math.max(st.w * (terrain ? 0.8 : 1), st.px * one), wEdge = wFill + Math.max(2.2, 1.3 * one);
+      // fill: its width on the ground, at least px CSS pixels; casing: a pixel and a bit either side (none when tiny)
+      const wFill = Math.max(st.w * (terrain ? 0.8 : 1), st.px * one), wEdge = wFill + Math.max(st.w * 0.18, (wFill / one > 1.6 ? 1.2 : 0.8) * one);
       ctx.lineWidth = pass === 'edge' ? wEdge : wFill;
       ctx.strokeStyle = pass === 'edge' ? st.edge : st.fill;
       ctx.setLineDash(st.dash && pass === 'fill' ? st.dash.map(v => v * Math.max(one, 1)) : []);
@@ -165,7 +216,7 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
 // the sky and sea colours behind the map, per look
 export function backdrop(look) {
   if (look.style === 'terrain') return look.night ? {sky: '#070b14', sea: '#08101c', haze: '#0b1424'} : {sky: '#a9c9e2', sea: '#174a7c', haze: '#b9d3e6'};
-  return look.night ? {sky: '#070b14', sea: PAL_NIGHT.deep, haze: '#0c1422'} : {sky: '#9fd0e0', sea: PAL.deep, haze: '#a9d4e2'};
+  return look.night ? {sky: '#070b14', sea: PAL_NIGHT.deep, haze: '#0c1422'} : {sky: '#cfe6f2', sea: PAL.deep, haze: '#dcebf3'};
 }
 
 // The map art's top-down picture (data.js parseSat): createSat(S, onLoad) -> {draw(ctx, x0, y1, mpp, w, h): true when
@@ -213,6 +264,7 @@ export function createSat(S, onLoad, keep = 320) {
   const place = (t, x0, y1, mpp) => { const ts = (S.box[2] - S.box[0]) / 2 ** t.z; return [(S.box[0] + t.x * ts - x0) / mpp, (y1 - (S.box[3] - t.y * ts)) / mpp, ts / mpp + 0.6]; };
   const api = {
     S, z: null, place,
+    peek(z, x, y) { const t = cache.get(z + '/' + x + '/' + y); return t && t.st === 2 && t.img?.width ? t : null; },
     draw(ctx, x0, y1, mpp, w, h, bias = 0.4) {
       const side = S.box[2] - S.box[0];
       const z = Math.max(S.zmin, Math.min(S.zmax, Math.ceil(Math.log2(side / (S.tile * mpp)) + bias)));   // never coarser than the screen
@@ -230,6 +282,8 @@ export function createSat(S, onLoad, keep = 320) {
         if (t) { ctx.drawImage(t.img, dx, dy, px + 0.6, px + 0.6); continue; }
         if (cache.get(z + '/' + c + '/' + r)?.st === 3) { ctx.fillStyle = S.sea; ctx.fillRect(dx, dy, px + 0.6, px + 0.6); continue; }   // none there: the sea
         done = false;
+        const za = Math.max(S.zmin, Math.min(z - 1, 2));  // a coarse stand-in, asked for first (the queue goes coarse first),
+        if (za < z) want(za, c >> (z - za), r >> (z - za), 0);   // so a gap is never another picture
         for (let up = 1; up <= 6 && z - up >= S.zmin; up++) {
           const f = 2 ** up, pc = Math.floor(c / f), pr = Math.floor(r / f), p = cache.get((z - up) + '/' + pc + '/' + pr);
           if (!p || p.st !== 2 || !p.img?.width) continue;

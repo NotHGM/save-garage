@@ -31,9 +31,12 @@ How a place gets its level (worked out here once, so the page never guesses):
        * else 's'. A place at exactly z 0 on land has no real height in the data: 's'.
 
 ui/map/footprints.bin.gz (with --derived; kept as it is otherwise): the building footprints the Map look draws, flat
-  and crisp: gzip of 'SGFP', u16 version 1, i32 x0, i32 y0 (the south-west origin), u32 count n, then per footprint
-  u16 x, u16 y of its first corner (0.5 m from the origin) and i16 dx, dy of the other three (0.1 m from the first):
-  the four-cornered outlines of derived/map/buildings.jsonl (the game's occluders), 1.5 m^2 and up.
+  and crisp (and raised in 3D): gzip of 'SGFP', u16 version 2, i32 x0, i32 y0 (the south-west origin), u32 count n, then
+  per footprint u16 x, u16 y of its first corner (0.5 m from the origin) and i16 dx, dy of the other three (0.1 m from
+  the first), then n u8 heights (0.5 m, roof over base, at most 127.5): the four-cornered outlines of
+  derived/map/buildings.jsonl (the game's occluders), 1.5 m^2 and up, only those that are mostly over a building block
+  of the bundled gamemap.bin.gz (real roofs, off the roads) and on its land: the occluders also hold the game's big terrain
+  and sea-floor boxes (grid-snapped, metres under the sea), which are not buildings and drew as slabs in the water.
 
 The tiles (--derived and --tiles-out; for savegarage.dev/assets3d/map/m3d/, never bundled in the app):
   manifest.json  {format: 'sg-map3d-tiles/1', grid, lod0: {n, cell, path}, tiles: {'<col>_<row>': hash}, bytes}
@@ -342,20 +345,162 @@ def unpack_tile(b):
             'buildings': cols}
 
 
+FP_COVER = 0.45             # a footprint is kept when this share of it lies on the game map's building blocks
+FP_LAND = 0.85              # ... this share of it on land (not a deck or a pier over a canal), ...
+FP_MAX_M2 = 30000.0         # ... no bigger than this, ...
+FP_LONG_M = 360.0           # ... no side longer than this, ...
+FP_THIN = (7.0, 140.0)      # ... and not a thin strip (this many times longer than wide and longer than this many metres)
+
+
+def gamemap_rings(kinds):
+    """The rings of ui/map/gamemap.bin.gz's layers of these kinds: {kind: [(chunk row, chunk column, ring), ...]}, and
+    the file's chunk metres."""
+    buf = gzip.decompress((MAP / 'gamemap.bin.gz').read_bytes())
+    assert buf[:4] == b'SGGM'
+    _, x_min, y_max, cm, nl = struct.unpack_from('<HiiHB', buf, 4)
+    o, out = 17, {k: [] for k in kinds}
+    for _ in range(nl):
+        kind, nch = struct.unpack_from('<BI', buf, o)
+        o += 5
+        for _ in range(nch):
+            cr, cc, ns = struct.unpack_from('<HHI', buf, o)
+            o += 8
+            per = struct.unpack_from('<%dH' % ns, buf, o); o += 2 * ns
+            counts = struct.unpack_from('<%dH' % sum(per), buf, o); o += 2 * sum(per)
+            x, y = x_min + cc * cm, y_max - cr * cm
+            for m in counts:
+                d = np.frombuffer(buf, '<i2', 2 * m, o).reshape(-1, 2).astype(np.int64)
+                o += 4 * m
+                pts = np.cumsum(d, 0) + [x, y]
+                x, y = pts[-1]
+                if kind in out:
+                    out[kind].append((cr, cc, pts))
+    return out
+
+
+def block_mask(cell=4.0):
+    """Two rasters of cell metres over the same box: the building blocks of ui/map/gamemap.bin.gz (kind 20, the lowest
+    storey band: every block; grown by one cell) and its land (kind 10, outlines and holes, even-odd). (blocks, land,
+    x0, y1, cell)."""
+    from PIL import Image, ImageDraw
+    R = gamemap_rings((10, 20))
+    xs = np.concatenate([r[:, 0] for _, _, r in R[20]]); ys = np.concatenate([r[:, 1] for _, _, r in R[20]])
+    x0, y1 = float(xs.min()) - 64, float(ys.max()) + 64
+    W, H = int((xs.max() + 64 - x0) / cell) + 1, int((y1 - ys.min() + 64) / cell) + 1
+    px = lambda r: [((a - x0) / cell, (y1 - b) / cell) for a, b in r.tolist()]
+    im = Image.new('1', (W, H), 0)
+    dr = ImageDraw.Draw(im)
+    for _, _, r in R[20]:                             # outlines and courtyards alike filled: a courtyard is small
+        dr.polygon(px(r), fill=1)
+    m = np.array(im, bool)
+    g = m.copy()
+    g[1:] |= m[:-1]; g[:-1] |= m[1:]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
+    land = np.zeros((H, W), bool)
+    chunks = {}
+    for cr, cc, r in R[10]:
+        chunks.setdefault((cr, cc), []).append(r)
+    for rings in chunks.values():                     # even-odd a chunk at a time (its rings overlap the next chunk's)
+        allp = np.vstack(rings)
+        c0, r0 = max(0, int((allp[:, 0].min() - x0) / cell) - 1), max(0, int((y1 - allp[:, 1].max()) / cell) - 1)
+        c1, r1 = min(W, int((allp[:, 0].max() - x0) / cell) + 2), min(H, int((y1 - allp[:, 1].min()) / cell) + 2)
+        if c1 <= c0 or r1 <= r0:
+            continue
+        acc = np.zeros((r1 - r0, c1 - c0), bool)
+        for r in rings:
+            one = Image.new('1', (c1 - c0, r1 - r0), 0)
+            ImageDraw.Draw(one).polygon([(a - c0, b - r0) for a, b in px(r)], fill=1)
+            acc ^= np.array(one, bool)
+        land[r0:r1, c0:c1] |= acc
+    return g, land, x0, y1, cell
+
+
+def road_points(step=3.0, kinds=(0, 1, 2, 3)):
+    """Points every step metres along ui/map/world.bin.gz's roads of these kinds (0 motorways .. 3 service roads), with
+    their deck heights: an (n, 3) array of x, y, z."""
+    b = gzip.decompress((MAP / 'world.bin.gz').read_bytes())
+    tw, th = struct.unpack_from('<HH', b, 6)
+    o = 22 + 2 * tw * th
+
+    def lines(dims):
+        nonlocal o
+        ox, oy, n = struct.unpack_from('<iiI', b, o)
+        counts = struct.unpack_from('<%dH' % n, b, o + 12)
+        o += 12 + 2 * n
+        res = []
+        for m in counts:
+            a = np.frombuffer(b, '<i2', dims * m, o).reshape(m, dims).astype(np.float64)
+            o += 2 * dims * m
+            xy = np.cumsum(a[:, :2], 0) + [ox, oy]
+            res.append(np.column_stack([xy, a[:, 2] / 10]) if dims == 3 else xy)
+        return res
+    lines(2)
+    nl = b[o]; o += 1
+    pts = []
+    for _ in range(nl):
+        kind = b[o]; o += 1
+        for L in lines(3):
+            if kind not in kinds:
+                continue
+            for a, c in zip(L[:-1], L[1:]):
+                k = max(1, int(np.hypot(*(c[:2] - a[:2])) / step))
+                t = np.arange(k)[:, None] / k
+                pts.append(a + (c - a) * t)
+    return np.vstack(pts)
+
+
+FP_ROAD_INSET = 3.0         # a road this far inside a footprint's edges (two points or more) means the footprint is a
+                            # box over a whole block, streets and all (an occluder), not a building: left out
+
+
 def footprints(derived, out):
-    polys = []
+    M, LAND, mx0, my1, mc = block_mask()
+    RP = road_points()
+    grid = {}
+    for i, (x, y) in enumerate(np.floor(RP[:, :2] / 64).astype(int).tolist()):
+        grid.setdefault((x, y), []).append(i)
+    grid = {k: np.array(v) for k, v in grid.items()}
+    crossed = 0
+    polys, heights, dropped = [], [], 0
     for line in open(derived / 'map' / 'buildings.jsonl', encoding='utf-8'):
         d = json.loads(line)
         p = d.get('poly') or []
         if len(p) != 4:
             continue
         a = 0.5 * abs(sum(p[i][0] * p[(i + 1) % 4][1] - p[(i + 1) % 4][0] * p[i][1] for i in range(4)))
-        if a >= 1.5:
-            polys.append(p)
+        if a < 1.5:
+            continue
+        # the share of the footprint on the blocks: sampled on a grid over it (at least 5 x 5 points)
+        P = np.asarray(p, np.float64)
+        u, v = np.meshgrid(np.linspace(0.1, 0.9, 5), np.linspace(0.1, 0.9, 5))
+        pts = P[0] + u.ravel()[:, None] * (P[1] - P[0]) + v.ravel()[:, None] * (P[3] - P[0])
+        c = np.floor((pts[:, 0] - mx0) / mc).astype(int); r = np.floor((my1 - pts[:, 1]) / mc).astype(int)
+        ok = (c >= 0) & (r >= 0) & (c < M.shape[1]) & (r < M.shape[0])
+        cover = M[r[ok], c[ok]].sum() / len(pts)
+        on_land = LAND[r[ok], c[ok]].sum() / len(pts)
+        s1, s2 = float(np.hypot(*(P[1] - P[0]))), float(np.hypot(*(P[3] - P[0])))
+        long_, short = max(s1, s2), max(0.1, min(s1, s2))
+        if a > FP_MAX_M2 or cover < FP_COVER or on_land < FP_LAND or long_ > FP_LONG_M or (long_ / short > FP_THIN[0] and long_ > FP_THIN[1]):
+            dropped += 1
+            continue
+        # a road runs through it (not just along an edge): a box over the street too
+        bx0, by0 = np.floor(P.min(0) / 64).astype(int); bx1, by1 = np.floor(P.max(0) / 64).astype(int)
+        near = [grid[(gx, gy)] for gx in range(bx0, bx1 + 1) for gy in range(by0, by1 + 1) if (gx, gy) in grid]
+        if near:
+            q = RP[np.concatenate(near), :2] - P[0]
+            u, v = P[1] - P[0], P[3] - P[0]
+            lu, lv = float(np.hypot(*u)), float(np.hypot(*v))
+            su, sv = q @ u / (lu * lu), q @ v / (lv * lv)
+            iu, iv = FP_ROAD_INSET / lu, FP_ROAD_INSET / lv
+            if ((su > iu) & (su < 1 - iu) & (sv > iv) & (sv < 1 - iv)).sum() >= 2:
+                crossed += 1
+                dropped += 1
+                continue
+        polys.append(p)
+        heights.append(int(min(255, max(0, round((float(d.get('roof', 0)) - float(d.get('base', 0))) * 2)))))
     xs = [q[0] for p in polys for q in p]
     ys = [q[1] for p in polys for q in p]
     x0, y0 = int(math.floor(min(xs))) - 1, int(math.floor(min(ys))) - 1
-    head = b'SGFP' + struct.pack('<HiiI', 1, x0, y0, len(polys))
+    head = b'SGFP' + struct.pack('<HiiI', 2, x0, y0, len(polys))
     body = bytearray()
     for p in polys:
         fx, fy = round((p[0][0] - x0) * 2), round((p[0][1] - y0) * 2)
@@ -364,8 +509,11 @@ def footprints(derived, out):
         bx, by = x0 + fx / 2, y0 + fy / 2
         for q in p[1:]:
             body += struct.pack('<hh', round((q[0] - bx) * 10), round((q[1] - by) * 10))
+    body += bytes(heights)
     raw = gzip.compress(head + bytes(body), 9, mtime=0)
     Path(out).write_bytes(raw)
+    print('footprints: %d kept, %d left out (not on a building block or on land, a terrain box, or a box over a street: %d)'
+          % (len(polys), dropped, crossed))
     return len(polys), len(raw)
 
 

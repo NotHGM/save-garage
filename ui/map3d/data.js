@@ -187,8 +187,9 @@ async function get(url, kind, opt = {}) {
 export async function loadBase(base = 'map/', opts = {}) {
   const want = [get(base + 'leonida.json', 'json'), get(base + 'world.bin.gz', 'arrayBuffer'), get(base + 'map3d.json', 'json'),
     opts.places ? Promise.resolve(opts.places) : get(base + 'places.json', 'json')];
-  const [meta, w, m3, places] = await Promise.all(want);
-  const B = {base, meta, world: parseWorld(await gunzip(w)), m3, places, vehicles: null, ground: opts.ground || null, game: null};
+  // opts.ground: the parsed ground grid, or a promise of it (null: this map loads its own when it needs it)
+  const [meta, w, m3, places, ground] = await Promise.all([...want, Promise.resolve(opts.ground).catch(() => null)]);
+  const B = {base, meta, world: parseWorld(await gunzip(w)), m3, places, vehicles: null, ground: ground || null, game: null};
   B.grid = m3.grid;
   return B;
 }
@@ -425,16 +426,17 @@ export function checkGlb(buf, max = 48 << 20) {
   return j;
 }
 
-// footprints.bin (tools/gen_map3d.py): 'SGFP', u16 version 1, i32 x0, y0, u32 n, then per footprint u16 x, y (0.5 m) of its
-// first corner and i16 dx, dy (0.1 m) of the other three. Returns {n, chunks: Map '<cx>_<cy>' (1024 m squares) -> {box,
-// xy: Float32Array of 8 numbers a footprint}}, for drawing a square at a time
+// footprints.bin (tools/gen_map3d.py): 'SGFP', u16 version 1 or 2, i32 x0, y0, u32 n, then per footprint u16 x, y (0.5 m)
+// of its first corner and i16 dx, dy (0.1 m) of the other three; version 2 then n u8 heights (0.5 m). Returns {n, chunks:
+// Map '<cx>_<cy>' (1024 m squares) -> {box, xy: Float32Array of 8 numbers a footprint, h: Float32Array of heights (m)}},
+// for drawing a square at a time
 export function parseFootprints(buf) {
   if (!magic(buf, 'SGFP')) throw new Error('footprints: not SGFP');
-  const dv = new DataView(buf);
-  if (dv.getUint16(4, true) !== 1) throw new Error('footprints: not version 1');
+  const dv = new DataView(buf), ver = dv.getUint16(4, true);
+  if (ver !== 1 && ver !== 2) throw new Error('footprints: not version 1 or 2');
   const x0 = dv.getInt32(6, true), y0 = dv.getInt32(10, true), n = dv.getUint32(14, true);
-  if (buf.byteLength !== 18 + 16 * n) throw new Error('footprints: bad size');
-  const lists = new Map();
+  if (buf.byteLength !== 18 + (ver === 2 ? 17 : 16) * n) throw new Error('footprints: bad size');
+  const lists = new Map(), hs = 18 + 16 * n;
   let o = 18;
   for (let i = 0; i < n; i++, o += 16) {
     const ax = x0 + dv.getUint16(o, true) / 2, ay = y0 + dv.getUint16(o + 2, true) / 2;
@@ -442,14 +444,15 @@ export function parseFootprints(buf) {
     for (let k = 0; k < 3; k++) p.push(ax + dv.getInt16(o + 4 + 4 * k, true) / 10, ay + dv.getInt16(o + 6 + 4 * k, true) / 10);
     const key = Math.floor(ax / 1024) + '_' + Math.floor(ay / 1024);
     let a = lists.get(key);
-    if (!a) lists.set(key, a = []);
-    a.push(...p);
+    if (!a) lists.set(key, a = {xy: [], h: []});
+    a.xy.push(...p);
+    a.h.push(ver === 2 ? dv.getUint8(hs + i) / 2 : 0);
   }
   const chunks = new Map();
   for (const [key, a] of lists) {
-    const xy = new Float32Array(a), box = [Infinity, Infinity, -Infinity, -Infinity];
+    const xy = new Float32Array(a.xy), box = [Infinity, Infinity, -Infinity, -Infinity];
     for (let k = 0; k < xy.length; k += 2) { box[0] = Math.min(box[0], xy[k]); box[2] = Math.max(box[2], xy[k]); box[1] = Math.min(box[1], xy[k + 1]); box[3] = Math.max(box[3], xy[k + 1]); }
-    chunks.set(key, {box, xy, path: null});
+    chunks.set(key, {box, xy, h: new Float32Array(a.h), path: null});
   }
   return {n, chunks};
 }

@@ -388,14 +388,25 @@ class Rules(unittest.TestCase):
         b = gzip.decompress((MAP / 'footprints.bin.gz').read_bytes())
         self.assertEqual(b[:4], b'SGFP')
         ver, x0, y0, n = struct.unpack_from('<HiiI', b, 4)
-        self.assertEqual((ver, len(b)), (1, 18 + 16 * n))
-        self.assertGreater(n, 20000)
+        self.assertEqual((ver, len(b)), (2, 18 + 17 * n))                  # version 2: a height per footprint at the end
+        self.assertGreater(n, 15000)
+        heights = b[18 + 16 * n:]
+        self.assertGreater(sum(1 for h in heights if h >= 20) / n, 0.5)    # most are 10 m or more (half metres)
         self.assertLess(len((MAP / 'footprints.bin.gz').read_bytes()), 500 * 1024)
         g = J['grid']
         for k in range(0, n, 997):
             fx, fy = struct.unpack_from('<HH', b, 18 + 16 * k)
             x, y = x0 + fx / 2, y0 + fy / 2
             self.assertTrue(g['x0'] - 3000 < x < g['x0'] + g['cols'] * 1024 + 3000 and g['y1'] - g['rows'] * 1024 - 3000 < y < g['y1'] + 3000, (x, y))
+        # no footprint is one of the game's terrain or sea-floor boxes (grid-snapped, out over the water; v4 owner report:
+        # square slabs floating in the sea), and none is a long strip
+        for k in range(n):
+            fx, fy = struct.unpack_from('<HH', b, 18 + 16 * k)
+            d = struct.unpack_from('<6h', b, 18 + 16 * k + 4)
+            xs = [0, d[0] / 10, d[2] / 10, d[4] / 10]; ys = [0, d[1] / 10, d[3] / 10, d[5] / 10]
+            self.assertLess(max(max(xs) - min(xs), max(ys) - min(ys)), 400, k)
+        sea = (-7936.0 - x0, 1960.0 - y0)                                   # one such box, west of Capri
+        self.assertFalse(any(struct.unpack_from('<HH', b, 18 + 16 * k) == (round(sea[0] * 2), round(sea[1] * 2)) for k in range(n)))
 
     def test_no_drawn_boxes(self):
         """1.57.0 (owner): our 8 m boxes are data only (levels, picking), never drawn; the city is the game's own models
@@ -404,7 +415,7 @@ class Rules(unittest.TestCase):
         self.assertNotIn('rebuildBuildings', src)
         self.assertNotIn('vH / 4.0', src)
         self.assertNotIn('BoxGeometry(1, 1, 1).translate', src)
-        self.assertIn('function dropGround(m)', src)
+        self.assertIn('function dropGround(m, dry)', src)
         self.assertIn("opts.nearArt === true", src)                       # the close game tier only when asked
 
     def test_tile_manifest_paths(self):
