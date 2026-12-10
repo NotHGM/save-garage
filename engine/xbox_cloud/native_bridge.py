@@ -418,6 +418,7 @@ class NativeBroker:
         """Starts the broker process for self.target and connects to it (a new session folder and pipe each time)."""
         from .common import write_json
         self.launch_notes = []
+        self.pid = self.used = None     # this broker's, never the last one's (loss_note)
         clear_stale_sessions(self.data_dir / 'broker')
         self.job = self.data_dir / 'broker' / uuid.uuid4().hex
         self.job.mkdir(parents=True)
@@ -489,16 +490,22 @@ class NativeBroker:
             if state.get('errorType'):
                 raise CodedError(broker_init(state), broker_detail(state))
             if state.get('ready'):
+                pid = state.get('pid')
+                self.pid = pid if isinstance(pid, int) and not isinstance(pid, bool) and pid > 0 else None
                 # Connect first, so a refusal below can tell the broker to stop rather than leave it waiting.
-                raw = open('\\\\.\\pipe\\' + self.pipe_name, 'r+b', buffering=0)
+                # 1.57.0: a pipe that isn't there (the broker stopped right after it said ready) is the broker's
+                # failure, which start() tries once more, never an unnamed FileNotFoundError
+                try:
+                    raw = open('\\\\.\\pipe\\' + self.pipe_name, 'r+b', buffering=0)
+                except OSError as e:
+                    raise CodedError('xbox_broker_failed', 'Could not open the broker pipe (%s)%s'
+                                     % (link_kind(e), self.loss_note())) from None
                 self.stream = io.BufferedRWPair(raw, raw, 65536)
                 if ((self.target['xuid'] and state.get('xuid') != self.target['xuid']) or not state.get('server_profile_verified')
                         or not re.fullmatch(r'\d{1,20}', str(state.get('xuid', '')))):
                     raise CodedError('xbox_account_changed', 'Native broker account/profile mismatch')
                 self.target['xuid'] = state['xuid']
                 self.state = state
-                pid = state.get('pid')
-                self.pid = pid if isinstance(pid, int) and not isinstance(pid, bool) and pid > 0 else None
                 self.used = time.monotonic()
                 return
             time.sleep(0.1)

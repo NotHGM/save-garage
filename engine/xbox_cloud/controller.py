@@ -18,6 +18,8 @@ from .common import GTA6_TITLE_ID, ToolError, read_json, require_gta6, safe_file
 
 
 gta_vi = discovery.gta_vi_name
+# The Xbox app (Microsoft.GamingApp) as Windows' Start menu names it: Open Xbox app opens it (dispatch 'app')
+XBOX_APP = r'shell:AppsFolder\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App'
 
 
 # In an editor's session folder (1.53.0): the save each slot opened with, as the download held it (<slot>), and the sha256 of
@@ -633,7 +635,15 @@ class Controller:
         if os.name != 'nt':
             raise self.app.Fail('xbox_windows_required')
         if action == 'app':
-            os.startfile(r'shell:AppsFolder\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App')
+            # 1.57.0 (jaycippedits, Discord, 1.56.0: Open Xbox app gave "Problem: internal ... FileNotFoundError(2, 'The
+            # system cannot find the file specified')"): Windows has no Xbox app for this Windows user (not installed, or
+            # its install is broken), so it can't open it. Its own card, with what Windows couldn't open in the details.
+            from .native_bridge import link_kind
+            try:
+                os.startfile(XBOX_APP)
+            except OSError as e:
+                raise self.app.Fail('xbox_app_not_found', 'Windows could not open the Xbox app (%s): %s'
+                                    % (link_kind(e), XBOX_APP)) from None
             return {'opened': True}
         if action == 'folder':
             if body.get('which') not in ('download', 'backup'):

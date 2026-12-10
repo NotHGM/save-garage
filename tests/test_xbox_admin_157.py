@@ -9,9 +9,12 @@ editing, then Send). 1.57.0 starts a new broker then (test_xbox_net_157); this a
   state file, complete, with what it threw) or its process ended without a word;
 - when the link kept stopping even on a new link each try, the card's last step on Windows is to start Save Garage once
   with Run as administrator, unless the details say it already runs that way.
+Also jaycippedits (Discord, 1.56.0): Open Xbox app with no Xbox app installed was "Problem: internal ...
+FileNotFoundError(2, ...)"; now xbox_app_not_found, naming what Windows couldn't open.
 
 Fakes only: never contacts Xbox, starts PowerShell or uses player data."""
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -226,6 +229,82 @@ class Card(unittest.TestCase):
         xb = PC.XB
         call = xb[xb.index('return P.card(e,{level,ctx:{'):]
         self.assertIn("os:cloud().supported?'win':''", call[:200])
+
+
+class XboxAppNotFound(unittest.TestCase):
+    """jaycippedits (Discord, 1.56.0): Open Xbox app gave "Problem: internal ... FileNotFoundError(2, 'The system cannot
+    find the file specified')": Windows has no Xbox app for this Windows user. Now its own card, naming what Windows
+    couldn't open."""
+    def open_app(self, startfile):
+        c = Controller(app)
+        with patch('xbox_cloud.controller.os', SimpleNamespace(name='nt', startfile=startfile)):
+            return c.dispatch('app', {})
+
+    def test_a_missing_xbox_app_is_named(self):
+        def missing(path):
+            e = FileNotFoundError(2, 'The system cannot find the file specified')
+            e.winerror = 2
+            raise e
+        with self.assertRaises(app.Fail) as e:
+            self.open_app(missing)
+        self.assertEqual(e.exception.code, 'xbox_app_not_found')
+        self.assertEqual(e.exception.detail, 'Windows could not open the Xbox app (FileNotFoundError, errno 2, winerror 2): '
+                                             r'shell:AppsFolder\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App')
+
+    def test_any_refusal_to_open_it(self):
+        def refused(path):
+            raise OSError(1155, 'No application is associated')
+        with self.assertRaises(app.Fail) as e:
+            self.open_app(refused)
+        self.assertEqual(e.exception.code, 'xbox_app_not_found')
+
+    def test_an_installed_app_opens(self):
+        opened = []
+        self.assertEqual(self.open_app(opened.append), {'opened': True})
+        self.assertEqual(opened, [r'shell:AppsFolder\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App'])
+
+    def test_a_pipe_that_isnt_there_is_the_brokers_failure(self):
+        b = native_bridge.NativeBroker.__new__(native_bridge.NativeBroker)
+        b.target, b.pipe_name, b.job, b.used = {'xuid': '1000'}, 'XboxSaveTransfer-' + '0' * 32, None, None
+        with tempfile.TemporaryDirectory() as d:
+            ready = Path(d) / 'state.json'
+            ready.write_text(json.dumps({'ready': True, 'xuid': '1000', 'server_profile_verified': True}))
+
+            def gone(*a, **k):
+                raise FileNotFoundError(2, 'No such file or directory')
+            with patch('builtins.open', gone):
+                with self.assertRaises(errors.CodedError) as e:
+                    b._connect(ready)
+        self.assertEqual(e.exception.code, 'xbox_broker_failed')       # start() tries once more
+        self.assertIn('Could not open the broker pipe (FileNotFoundError, errno 2)', e.exception.detail)
+        self.assertIn('xbox_broker_failed', native_bridge.RETRY_START)
+
+    @unittest.skipUnless(PC.shutil.which('node'), 'Node.js is not installed')
+    def test_the_card(self):
+        out = PC.node("""console.log(JSON.stringify(problemOf({code: 'xbox_app_not_found',
+          detail: 'Windows could not open the Xbox app (FileNotFoundError, errno 2, winerror 2): shell:AppsFolder\\\\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App'},
+          {kind: 'xbox', os: 'win'})));""")
+        self.assertEqual(out['title'], 'Windows couldn’t find the Xbox app')
+        self.assertNotEqual(out['key'], 'internal')
+        text = json.dumps(out['steps'], ensure_ascii=False)
+        self.assertIn('Gaming Services', text)
+        self.assertIn('Microsoft Store', text)
+        self.assertNotIn('PowerShell', text + out['why'])
+        self.assertIn('Microsoft.GamingApp_8wekyb3d8bbwe', out['raw'])            # Show details names what was missing
+        self.assertEqual(out['fix'], {'xboxAct': 'app', 'label': 'Open Xbox app'})
+
+    def test_its_message_and_card_in_every_language(self):
+        import test_xbox_errors
+        message = test_xbox_errors.ui_errors()['xbox_app_not_found']
+        js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+        block = js[js.index('    xbox_app_not_found: {'):js.index('    xbox_app_missing: {')]
+        keys = {message} | {k for k in re.findall(r"'([^']+)'", block) if ' ' in k}
+        self.assertEqual(len(keys), 9)                  # title, why, 5 steps, the fix's label, the message
+        for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
+            d = json.loads(f.read_text('utf-8'))
+            for k in keys:
+                self.assertTrue(d.get(k), (f.stem, k))
+                self.assertNotIn('\u2014', d[k])
 
 
 class Translations(unittest.TestCase):

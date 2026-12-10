@@ -8592,5 +8592,9 @@
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "لم يعد لدى هذه الشخصية خانات مخزون فارغة، لذا لا يمكن إضافة أنواع ذخيرة لا تحملها.",
 "Undo another pick here or under Consumables.": "تراجع عن اختيار آخر هنا أو في المواد الاستهلاكية.",
 "If it keeps failing, close Save Garage and start it once with Run as administrator.": "إذا استمر الفشل، فأغلق Save Garage وشغّله مرة واحدة باختيار تشغيل كمسؤول.",
-"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "انقر بزر الماوس الأيمن على Save Garage على سطح المكتب أو في قائمة ابدأ، ثم اختر تشغيل كمسؤول. في قائمة ابدأ قد يكون ضمن المزيد."
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "انقر بزر الماوس الأيمن على Save Garage على سطح المكتب أو في قائمة ابدأ، ثم اختر تشغيل كمسؤول. في قائمة ابدأ قد يكون ضمن المزيد.",
+"Windows couldn’t find the Xbox app": "تعذّر على Windows العثور على تطبيق Xbox",
+"Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "طلب Save Garage من Windows فتح تطبيق Xbox، ولم يتمكن Windows من العثور عليه لحساب Windows الخاص بك. إنه غير مثبّت، أو أن تثبيته معطوب. يحتاج Save Garage إلى تطبيق Xbox للوصول إلى حفظاتك السحابية على Xbox.",
+"Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "افتح تطبيق Xbox من قائمة ابدأ وسجّل الدخول بالحساب الذي تلعب به GTA VI.",
+"Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "تعذّر على Windows العثور على تطبيق Xbox لحساب Windows الخاص بك. ثبّت تطبيق Xbox و Gaming Services أو حدّثهما من Microsoft Store، وأعد تشغيل الكمبيوتر، وافتح تطبيق Xbox مرة واحدة وسجّل الدخول، ثم حاول مجددًا."
 }
