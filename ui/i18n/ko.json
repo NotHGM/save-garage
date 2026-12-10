@@ -7712,5 +7712,21 @@
 "Save Garage asks again in {0} s (try {1} of {2}).": "Save Garage가 {0}초 뒤에 다시 확인해요({1}/{2}번째).",
 "Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "지금 Xbox와 모든 PC에서 GTA VI를 종료하면 전송이 저절로 이어져요.",
 "Stop waiting": "그만 기다리기",
-"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "다른 기기가 지금 이 세이브를 사용 중이에요. Xbox에서 GTA VI를 종료하세요(GTA VI를 실행 중인 PC가 있으면 그것도요). 계속 잠겨 있으면 Xbox에서 GTA VI를 한 번 실행했다가 제대로 끝내거나, 다른 슬롯으로 보내거나, 10분 기다린 다음 다시 보내세요."
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "다른 기기가 지금 이 세이브를 사용 중이에요. Xbox에서 GTA VI를 종료하세요(GTA VI를 실행 중인 PC가 있으면 그것도요). 계속 잠겨 있으면 Xbox에서 GTA VI를 한 번 실행했다가 제대로 끝내거나, 다른 슬롯으로 보내거나, 10분 기다린 다음 다시 보내세요.",
+"Add all in this category picks only what the game itself keeps on one gun: up to {0} kits with at most {1} weapon variants (character and story variants only with story items on), one camo, {2} parts for one slot and {3} under the standard kit. Save Garage leaves out anything past that when it saves.": "이 카테고리 모두 추가는 게임 자체가 무기 하나에 두는 것만 고릅니다: 키트 최대 {0}개(무기 변형은 최대 {1}개, 캐릭터와 스토리 변형은 스토리 아이템을 켰을 때만), 위장 1개, 슬롯 하나에 부품 {2}개, 표준 키트 아래에 {3}개까지예요. 그보다 많은 것은 Save Garage가 저장할 때 뺍니다.",
+"Add all in this category picks only what the game itself keeps on one gun: up to {0} kits with at most {1} weapon variants (character and story variants only with story items on), one camo, {2} parts for one slot and {3} under the standard kit.": "이 카테고리 모두 추가는 게임 자체가 무기 하나에 두는 것만 고릅니다: 키트 최대 {0}개(무기 변형은 최대 {1}개, 캐릭터와 스토리 변형은 스토리 아이템을 켰을 때만), 위장 1개, 슬롯 하나에 부품 {2}개, 표준 키트 아래에 {3}개까지예요.",
+"Save Garage leaves out anything past that when it saves.": "그보다 많은 것은 Save Garage가 저장할 때 뺍니다.",
+"One weapon variant was taken out of a gun but is still marked as owned in this save, with no gun holding it.": "무기에서 뺀 무기 변형 1개가 어느 무기에도 없는데 이 세이브에서 아직 보유 중으로 표시돼 있어요.",
+"{0} weapon variants were taken out of a gun but are still marked as owned in this save, with no gun holding them.": "무기에서 뺀 무기 변형 {0}개가 어느 무기에도 없는데 이 세이브에서 아직 보유 중으로 표시돼 있어요.",
+"No save the game wrote holds a variant that way, and the game may crash with that gun.": "게임이 쓴 세이브에는 이런 상태의 변형이 없고, 그 무기로 게임이 튕길 수 있어요.",
+"This marks each one as not owned again, as the game keeps a variant nobody has.": "아무도 갖고 있지 않은 변형을 게임이 두는 것처럼, 각각을 다시 미보유로 표시해요.",
+"Reset and Remove do it themselves from now on.": "이제부터는 초기화와 제거가 이 작업을 알아서 해요.",
+"Fix weapon variants taken out of guns ({0})": "무기에서 뺀 무기 변형 고치기 ({0})",
+"Weapon variants no longer held, no longer marked owned": "아무도 갖고 있지 않은 무기 변형, 더 이상 보유로 표시 안 함",
+"A weapon variant taken out of this gun is still marked as owned in this save, which the game never writes.": "이 무기에서 뺀 무기 변형이 이 세이브에서 아직 보유 중으로 표시돼 있어요. 게임은 이렇게 쓰지 않아요.",
+"{0} weapon variants taken out of this gun are still marked as owned in this save, which the game never writes.": "이 무기에서 뺀 무기 변형 {0}개가 이 세이브에서 아직 보유 중으로 표시돼 있어요. 게임은 이렇게 쓰지 않아요.",
+"Fix it with Fix weapon variants taken out of guns, under Tools & hair.": "도구 및 헤어의 무기에서 뺀 무기 변형 고치기로 고치세요.",
+"Fix them with Fix weapon variants taken out of guns, under Tools & hair.": "도구 및 헤어의 무기에서 뺀 무기 변형 고치기로 모두 고치세요.",
+"Gun items left out (Lucia), past what the game keeps for one gun: {0}": "뺀 무기 아이템 (Lucia), 게임이 무기 하나에 두는 것보다 많음: {0}",
+"Gun items left out (Jason), past what the game keeps for one gun: {0}": "뺀 무기 아이템 (Jason), 게임이 무기 하나에 두는 것보다 많음: {0}"
 }

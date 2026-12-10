@@ -7712,5 +7712,21 @@
 "Save Garage asks again in {0} s (try {1} of {2}).": "سيحاول Save Garage مجددًا بعد {0} ث (المحاولة {1} من {2}).",
 "Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "أغلق GTA VI الآن على Xbox وعلى أي حاسوب، وسيكمل الإرسال وحده.",
 "Stop waiting": "إيقاف الانتظار",
-"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "جهاز آخر يستخدم ملف الحفظ هذا الآن. أغلق GTA VI على Xbox (وعلى أي حاسوب يشغّلها). إذا بقي مقفلًا، شغّل GTA VI مرة واحدة على Xbox وأغلقها كما يجب، أو أرسل إلى خانة أخرى، أو انتظر 10 دقائق، ثم أرسل مجددًا."
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "جهاز آخر يستخدم ملف الحفظ هذا الآن. أغلق GTA VI على Xbox (وعلى أي حاسوب يشغّلها). إذا بقي مقفلًا، شغّل GTA VI مرة واحدة على Xbox وأغلقها كما يجب، أو أرسل إلى خانة أخرى، أو انتظر 10 دقائق، ثم أرسل مجددًا.",
+"Add all in this category picks only what the game itself keeps on one gun: up to {0} kits with at most {1} weapon variants (character and story variants only with story items on), one camo, {2} parts for one slot and {3} under the standard kit. Save Garage leaves out anything past that when it saves.": "إضافة الكل في هذه الفئة تختار فقط ما تحتفظ به اللعبة نفسها على سلاح واحد: حتى {0} أطقم منها {1} نسخ سلاح على الأكثر (نسخ الشخصيات والقصة فقط عند تشغيل عناصر القصة)، وتمويه واحد، و{2} قطع لخانة واحدة، و{3} تحت الطقم القياسي. يترك Save Garage ما يزيد عن ذلك عند الحفظ.",
+"Add all in this category picks only what the game itself keeps on one gun: up to {0} kits with at most {1} weapon variants (character and story variants only with story items on), one camo, {2} parts for one slot and {3} under the standard kit.": "إضافة الكل في هذه الفئة تختار فقط ما تحتفظ به اللعبة نفسها على سلاح واحد: حتى {0} أطقم منها {1} نسخ سلاح على الأكثر (نسخ الشخصيات والقصة فقط عند تشغيل عناصر القصة)، وتمويه واحد، و{2} قطع لخانة واحدة، و{3} تحت الطقم القياسي.",
+"Save Garage leaves out anything past that when it saves.": "يترك Save Garage ما يزيد عن ذلك عند الحفظ.",
+"One weapon variant was taken out of a gun but is still marked as owned in this save, with no gun holding it.": "أُزيلت نسخة سلاح من سلاح، لكنها لا تزال معلّمة كمملوكة في ملف الحفظ هذا، دون سلاح يحملها.",
+"{0} weapon variants were taken out of a gun but are still marked as owned in this save, with no gun holding them.": "أُزيلت {0} نسخ سلاح من سلاح، لكنها لا تزال معلّمة كمملوكة في ملف الحفظ هذا، دون سلاح يحملها.",
+"No save the game wrote holds a variant that way, and the game may crash with that gun.": "لا يحتفظ أي ملف حفظ كتبته اللعبة بنسخة بهذا الشكل، وقد تنهار اللعبة مع ذلك السلاح.",
+"This marks each one as not owned again, as the game keeps a variant nobody has.": "يعلّم هذا كل واحدة منها كغير مملوكة من جديد، كما تحتفظ اللعبة بنسخة لا يملكها أحد.",
+"Reset and Remove do it themselves from now on.": "إعادة التعيين والإزالة تفعلان ذلك وحدهما من الآن.",
+"Fix weapon variants taken out of guns ({0})": "إصلاح نسخ الأسلحة المُزالة من الأسلحة ({0})",
+"Weapon variants no longer held, no longer marked owned": "نسخ أسلحة لم يعد أحد يملكها، لم تعد معلّمة كمملوكة",
+"A weapon variant taken out of this gun is still marked as owned in this save, which the game never writes.": "نسخة سلاح أُزيلت من هذا السلاح لا تزال معلّمة كمملوكة في ملف الحفظ هذا، وهو ما لا تكتبه اللعبة أبدًا.",
+"{0} weapon variants taken out of this gun are still marked as owned in this save, which the game never writes.": "{0} نسخ سلاح أُزيلت من هذا السلاح لا تزال معلّمة كمملوكة في ملف الحفظ هذا، وهو ما لا تكتبه اللعبة أبدًا.",
+"Fix it with Fix weapon variants taken out of guns, under Tools & hair.": "أصلحها عبر إصلاح نسخ الأسلحة المُزالة من الأسلحة، ضمن الأدوات والشعر.",
+"Fix them with Fix weapon variants taken out of guns, under Tools & hair.": "أصلحها كلها عبر إصلاح نسخ الأسلحة المُزالة من الأسلحة، ضمن الأدوات والشعر.",
+"Gun items left out (Lucia), past what the game keeps for one gun: {0}": "عناصر سلاح تُركت (Lucia)، أكثر مما تحتفظ به اللعبة على سلاح واحد: {0}",
+"Gun items left out (Jason), past what the game keeps for one gun: {0}": "عناصر سلاح تُركت (Jason)، أكثر مما تحتفظ به اللعبة على سلاح واحد: {0}"
 }

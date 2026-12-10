@@ -86,8 +86,18 @@ def old_version(b, choice):
         return items.apply(b, choice)
 
 
+def lift_gun_limits(test):
+    """ADD_K17 gives the polymer gun its base kit and three variants: 4 kits, past the 3 the game keeps on a gun, so
+    since 1.57.0 items.apply leaves the 4th out (items.py WHAT ONE GUN HOLDS). These tests are about the unlock states
+    of all three, so the limit is lifted for them (test_guns_gear_199 and test_gun_bulk_157 test the limit)."""
+    p = mock.patch.multiple(items, GAME_MAX_KITS=999, GAME_MAX_PARTS=999, GAME_MAX_PER_SLOT=999)
+    p.start()
+    test.addCleanup(p.stop)
+
+
 class AddingVariants(unittest.TestCase):
     def setUp(self):
+        lift_gun_limits(self)
         self.b = with_lists(make_save())
 
     def test_items_apply_raises_the_added_variants_only(self):
@@ -141,11 +151,12 @@ class AddingVariants(unittest.TestCase):
         out, log = items.apply(b, ADD_K17)
         self.assertFalse(any(x.get('step') == 'variant_unlock' for x in log))
         self.assertEqual(wu.status(out), {'count': 0, 'ids': [], 'owned': 4, 'unlisted': 4, 'garments': 0,
-                                          'problem': None})
+                                          'stale': 0, 'staleIds': [], 'problem': None})
 
 
 class RepairingOlderSaves(unittest.TestCase):
     def setUp(self):
+        lift_gun_limits(self)
         self.old, _ = old_version(with_lists(make_save()), ADD_K17)
 
     def test_status_reports_the_locked_variants(self):
