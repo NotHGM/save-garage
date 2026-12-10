@@ -140,7 +140,8 @@ class Controller:
         broker = self.broker_for(game['target'])
         try:
             identity = NativeIdentity(broker)
-            storage = Storage(Transport(broker), identity, game['target'])
+            # the lock id of a send that may not have given the cloud's lock back is kept here (1.57.0, Storage.acquire_lock)
+            storage = Storage(Transport(broker), identity, game['target'], lock_file=self.root / 'locks.json')
             storage.list_containers()           # require actual cloud read permission, not a cached token
         except Exception:
             broker.close()
@@ -461,7 +462,7 @@ class Controller:
             directory = self.root / 'transfers' / operation
             uploads.prepare(root, selected, 'restore' if restore else 'edited', directory)
             journal = uploads.execute(self.storage, directory, directory / 'after-upload',
-                                      progress=lambda s: self.app.stage('xbox_uploading'))
+                                      progress=lambda s: self.app.stage('xbox_uploading'), wait=self.lock_wait)
             if not journal['cloud_verified']:
                 raise ToolError('xbox_readback_failed')
             if not restore:
@@ -483,6 +484,20 @@ class Controller:
                     backup.verify(before)
                     self.restore_point = (before, selected)
             raise
+
+    def lock_wait(self, seconds, attempt, tries):
+        """Another device holds the cloud's lock (uploads.take_lock, 1.57.0): wait before asking again, with the seconds
+        left in job.wait and the try in transfer.lockWait for the page's countdown. True when Cancel stopped it."""
+        with self.app.LOCK:
+            if self.transfer is not None:
+                self.transfer['lockWait'] = {'try': attempt, 'tries': tries}
+        self.app.stage('xbox_lock_wait')
+        try:
+            return self.app.pause(seconds)
+        finally:
+            with self.app.LOCK:
+                if self.transfer is not None:
+                    self.transfer.pop('lockWait', None)
 
     def adopt(self, journal, restore=False):
         """After a verified send or restore: the cloud as Save Garage read it back then (the journal's 'after' backup)

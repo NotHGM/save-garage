@@ -795,9 +795,14 @@
     // 1.56.0 (jayeng12, denis_2_, Discord, 8 Dec 2026): "AcquireLock: HTTP 409, service code=2019 ... locked by another
     // client". The save is in use, not changed: nothing to download again. No "Send anyway": breaking the lock would take
     // the save from a game that is still running (engine/xbox_cloud/errors.py)
-    xbox_cloud_locked: {tone: 'warn', title: 'Another device is using this save right now', why: 'Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, and the save stays locked until the game closes. It isn’t a newer save.',
+    // 1.57.0 (roxxiee.5oh, Discord, 10 Dec 2026: one slot stayed locked after an Xbox system update, a restart didn't
+    // help, another slot went through): a send now waits for the lock (uploads.take_lock) and gives back a lock an
+    // earlier send may still hold; the card names the three ways out
+    xbox_cloud_locked: {tone: 'warn', title: 'Another device is using this save right now', why: 'Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.',
       steps: [['Close GTA VI on your Xbox (and any PC running it).', 'A game in Quick Resume can still hold the save. On the Xbox, press the Xbox button, highlight GTA VI, press Menu, then choose Quit.'],
-        'Wait a minute.', 'Send again.'], fix: {retry: true}},
+        ['If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.', 'The game gives the save back when it closes properly.'],
+        'Or send to another slot: open another story save in the editor, make your edits there, then send.',
+        'Or wait 10 minutes, then send again.'], fix: {retry: true}},
     xbox_signed_out: {tone: 'warn', title: 'Nobody is signed in to the Xbox app', why: 'Save Garage uses the Xbox app’s sign-in, and no account is signed in there.',
       steps: ['Open the Xbox app.', 'Sign in with the account that plays GTA VI.', 'Try again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     xbox_account_changed: {tone: 'warn', title: 'The Xbox app has another account now', why: 'The Xbox app is now signed in to a different account.', steps: ['Go back to Sign in.', 'Check the account again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
@@ -916,6 +921,9 @@
     if (raw === 'pair_failed' && ctx.os === 'win') p.fix2 = {act: 'fw-allow', label: 'Allow Save Garage through Windows Firewall'};
     // the cloud's lock, met before anything was sent (AcquireLock is the send's first request): say so
     if (raw === 'xbox_cloud_locked' && /\bAcquireLock\b/.test(e.detail || '')) p.steps.unshift(PB_UNTOUCHED);
+    // ... and how long the send waited for it first (uploads.take_lock, 1.57.0)
+    const lockWaited = raw === 'xbox_cloud_locked' && /still locked after waiting (\d+) min/.exec(e.detail || '');
+    if (lockWaited) p.why += ` Save Garage waited ${lockWaited[1]} minutes for it, and it stayed locked.`;
     // the fix: the action that failed, again (the Xbox flow says which one in ctx.retry, [its action, the label])
     if (p.fix?.retry) { const r = ctx.kind === 'xbox' ? ctx.retry : PB_RETRY[ctx.kind]; p.fix = r ? (ctx.kind === 'xbox' ? {xboxAct: r[0], label: r[1]} : {act: r[0], label: r[1]}) : null; }
     if (p.fix?.back) p.fix = {...p.fix, data: {back: SIGNIN_BACK[ctx.kind] || ''}};
@@ -4787,11 +4795,16 @@
         const url = new URL(x.file, base).href, n = Number(x.size ?? x.bytes);
         return url.startsWith(base) ? {url, size: Number.isFinite(n) && n > 0 ? n : 0, meshopt: true} : null;
       };
-      // a file in both tiers: {web, hd}; hd as {hd: {file}}, {file_hd}, or {tiers: {hd: {file}}}
+      // the HD+ tier (1.57, dev_scratch/research/wardrobe3d/04-hdplus-contract.md): read only in its known format; then
+      // each entry with an HD+ file has tiers().hdp, and out.hdplus says the tier is there (the new Wardrobe offers it)
+      const hdp = j?.hdplus?.format === 'save-garage-hdplus/1';
+      out.hdplus = hdp ? {format: j.hdplus.format, totals: j.hdplus.totals && typeof j.hdplus.totals === 'object' ? j.hdplus.totals : null} : null;
+      // a file in both tiers: {web, hd} (and hdp, the HD+ file or null, with that tier); hd as {hd: {file}}, {file_hd},
+      // or {tiers: {hd: {file}}}
       const tiers = x => {
         if (!x || typeof x !== 'object') return null;
         const web = src(x.tiers?.web) || src(x), hd = src(x.tiers?.hd) || src(x.hd) || src(x.file_hd ? {file: x.file_hd, bytes: x.bytes_hd} : null);
-        return web || hd ? {web: web || hd, hd: hd || null} : null;
+        return web || hd ? {web: web || hd, hd: hd || null, ...(hdp ? {hdp: src(x.hdp)} : {})} : null;
       };
       const rgb = t => (typeof t === 'string' && /^#[0-9a-fA-F]{6}$/.test(t)) ? t
         : Array.isArray(t) && t.length === 3 && t.every(n => Number.isInteger(n) && n >= 0 && n < 256) ? t : null;
@@ -5166,7 +5179,7 @@
   // element is made once and moved into each drawing (as the 3D outfit view's is), and let go when the part isn't
   // shown. nw3Host is the one bridge it has to the page; everything else about it lives in ui/wardrobe/.
   const NW3_KEY = 'sg-wdx-preview';
-  const NW3 = {on: null, root: null, run: null, inst: null, failed: ''};
+  const NW3 = {on: null, root: null, run: null, inst: null, failed: '', reveal: false};
   function nw3On() {
     if (NW3.on == null) { try { NW3.on = localStorage.getItem(NW3_KEY) === '1'; } catch { NW3.on = false; } }
     return NW3.on;
@@ -5187,8 +5200,22 @@
       quality: () => m3dQuality(), setQuality: q => m3dPick(q), guard: kind => m3dGuard(kind), toast: (msg, kind) => toast(msg, kind),
       outfitEditor: async (force = false) => { const f = file(); if (!f) return null; await oeLoad(f, force); return OE.data[f] || null; },
       editorDraft: who => { const f = file(); return f ? JSON.parse(JSON.stringify(draftOf(f).outfitEditor?.[who] || {slots: {}})) : {slots: {}}; },
-      stageSlot: (who, slot, target) => { const f = file(); if (f) { oeSet(f, who, slot, target); wdRender(false); } },
+      // opts: the character's two switches as the Outfit editor has them (outfiteditor.py allowUntested, acknowledgeUnverified),
+      // set in the draft before the slot, so the check and Save edits see them; left as they are when not given
+      stageSlot: (who, slot, target, opts) => { const f = file(); if (!f) return;
+        if (opts && typeof opts === 'object') { const d = oeDraft(f, who);
+          if ('allowUntested' in opts) { if (opts.allowUntested) d.allowUntested = true; else delete d.allowUntested; }
+          if ('acknowledgeUnverified' in opts) d.acknowledgeUnverified = !!opts.acknowledgeUnverified; }
+        oeSet(f, who, slot, target); wdRender(false); },
       lastCheck: () => OE.check[file()] || null,
+      // the save's outfit slots for Write to save (after outfitEditor()): number as the Outfit editor counts them, the
+      // name the game shows, whether it holds an outfit, is free for a new one, is changed in the edits, or Saved outfits
+      // stages something there ('add', 'replace', 'clear'); [] without a save or before the outfits are read
+      outfitSlots: who => { const f = file(), c = f && OE.data[f] && !OE.data[f].loading ? oeChar(f, who) : null;
+        if (!c || c.problem) return [];
+        return c.slots.map((sl, i) => { const x = oeSlotLabel(c, sl, f, who);
+          return {slot: sl.slot, number: i + 1, listed: sl.listed !== false, name: x.name && x.name !== 'Outfit' ? x.name : '', empty: !x.t, pieces: x.t ? x.t.kits.length : 0,
+            free: oeFree(f, who, c, sl), edited: x.edited, staged: oeStaged(f, who, sl.slot)?.by || null}; }); },
       close: () => { nw3Set(false); wdRender(true); }};
   }
   // after every drawing: the editor into its place, or closed when the place isn't drawn
@@ -5201,9 +5228,16 @@
     if (NW3.run) return;
     const root = NW3.root;
     NW3.run = import('./wardrobe/index.js' + m3dVer()).then(m => m.mount(root, nw3Host()))
-      .then(inst => { if (NW3.root === root) NW3.inst = inst; else inst?.unmount?.(); })
+      .then(inst => { if (NW3.root === root) { NW3.inst = inst; nw3Reveal(); } else inst?.unmount?.(); })
       .catch(e => { console.error('New Wardrobe:', e); if (NW3.root === root) { nw3Close(); NW3.failed = String(e?.message || 'module'); S.mainKey = ''; renderMain(); } })
       .finally(() => { NW3.run = null; if (NW3.root && !NW3.inst && !NW3.failed) nw3Mount(); });
+  }
+  // just switched on: the editor's card to the top of the window, so the 3D stage fills it (the page's head stays above)
+  function nw3Reveal() {
+    if (!NW3.reveal) return;
+    NW3.reveal = false;
+    const card = NW3.root?.closest('.wd-stage-card');
+    card?.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
   function nw3Close() {
     try { NW3.inst?.unmount?.(); } catch (e) { console.error('New Wardrobe:', e); }
@@ -6610,7 +6644,7 @@
     if (R?.removableClothing?.[who]?.count) avail++;
     if (d.removeClothes?.all?.includes(who) || Object.values(d.removeClothes?.pick || {}).some(x => x.owner === who)) staged++;
     const v = R?.variantStates;
-    if (v && !v.problem && (v.count || v.garments)) avail++;
+    if (v && !v.problem && (v.count || v.garments || v.stale)) avail++;
     if (d.fixVariants) staged++;
     const inv = R?.invRepair?.characters?.find(x => x.key === who);
     if (inv && inv.state === 'repairable') avail++;
@@ -7069,10 +7103,13 @@
     const total = keys.reduce((n, k) => n + G.guns[k].kits.reduce((m, x) => m + 1 + x.parts.length, 0), 0);
     const odd = keys.some(k => (G.guns[k].odd || []).some(c => GG_ODD[c]));
     const staged = ['remove', 'use', 'reset'].some(part => Object.values(gg[part] || {}).some(p => p.owner === who && keys.includes(p.gun)));
-    const open = odd || staged || S.keep[`gg:${who}|${gun}`];
+    // 1.57.0: a variant of this gun taken out earlier but still marked owned (weaponunlocks stale): fixed under Tools & hair
+    const staleV = (S.items[s.file]?.variantStates?.staleIds || []).filter(id => WDX?.byId.get(id)?.g?.includes(gun)).length;
+    const open = odd || staged || staleV || S.keep[`gg:${who}|${gun}`];
     return `<details class="wd3-fold gg-panel" data-keep="${esc(`gg:${who}|${gun}`)}"${open ? ' open' : ''}><summary>${ic('chevron-down')}<span>What this gun has in this save</span> <span class="n" data-no-i18n>${nf.format(total)}</span>${odd ? ` <span class="risk danger">${sign('danger')}Not as the game writes it</span>` : ''}</summary>
       <div class="gg-body">
         <p class="note">Everything the save holds for this gun: its kits and, under each kit, its parts, camos and finishes. Remove takes an item out when you save. Use this kit and Fit put back in use a kit or a part you already own, for example after a legendary weapon took a gun off its own kit. The gun, its standard kit and the standard kit’s own parts stay, and so do weapons the game recorded as found. ${riskTag('experimental')}</p>
+        ${staleV ? `<div class="callout danger"><p>${esc(staleV === 1 ? 'A weapon variant taken out of this gun is still marked as owned in this save, which the game never writes. Fix it with Fix weapon variants taken out of guns, under Tools & hair.' : `${nf.format(staleV)} weapon variants taken out of this gun are still marked as owned in this save, which the game never writes. Fix them with Fix weapon variants taken out of guns, under Tools & hair.`)}</p></div>` : ''}
         ${keys.map((k, i) => ggBlock(s, who, k, G.guns[k], i)).join('')}
       </div></details>`;
   }
@@ -7109,9 +7146,12 @@
   // so this only shows for a save that has such variants. It covers both characters: the state is one per variant.
   // The same edit raises garments a character owns that are listed at state 0, which the wardrobe doesn't show (PR #100,
   // Flailes; the game writes 0 -> 15 when it hands one out), so it also shows for a save with only those.
+  // 1.57.0 (zymdog, Discord: the game still crashed with the Kalinga .50 after Reset to the standard kit): a weapon
+  // variant taken out of a gun (Remove, Reset) stayed marked owned (15) with no row of it left, which no game-written save
+  // holds; the same edit puts each back as one nobody owns (weaponunlocks.py A VARIANT NOBODY HOLDS ANY MORE: stale)
   function wdFixVariants(s) {
-    const v = S.items[s.file]?.variantStates, g = v?.garments || 0;     // garments: owned ones hidden at state 0 (PR #100)
-    if (!v || v.problem || (!v.count && !g)) return '';
+    const v = S.items[s.file]?.variantStates, g = v?.garments || 0, st = v?.stale || 0;     // garments: owned ones hidden at state 0 (PR #100)
+    if (!v || v.problem || (!v.count && !g && !st)) return '';
     const on = !!draftOf(s.file).fixVariants;
     const vNote = !v.count ? '' : `${esc(v.count === 1 ? 'One weapon variant in this save is in the inventory but still locked: it shows under Progress > Weapons > Variants, but the weapon locker won’t equip it.'
           : `${nf.format(v.count)} weapon variants in this save are in the inventory but still locked: they show under Progress > Weapons > Variants, but the weapon locker won’t equip them.`)}
@@ -7119,11 +7159,14 @@
     const gNote = !g ? '' : `${esc(g === 1 ? 'One garment in this save is in the wardrobe list but at unlock state 0, which the game doesn’t show.'
           : `${nf.format(g)} garments in this save are in the wardrobe list but at unlock state 0, which the game doesn’t show.`)}
         This gives each one the state the game gives a garment it hands out, as any wardrobe edit now does. A contributor’s PS5 kept this for 138 garments; that they then show in the wardrobe isn’t confirmed yet.`;
+    const sNote = !st ? '' : `${esc(st === 1 ? 'One weapon variant was taken out of a gun but is still marked as owned in this save, with no gun holding it. No save the game wrote holds a variant that way, and the game may crash with that gun.'
+          : `${nf.format(st)} weapon variants were taken out of a gun but are still marked as owned in this save, with no gun holding them. No save the game wrote holds a variant that way, and the game may crash with that gun.`)}
+        This marks each one as not owned again, as the game keeps a variant nobody has. Reset and Remove do it themselves from now on. ${riskTag('experimental')}`;
     return `<div class="wd-foot wd-fixvariants"><div class="row">
         <button class="btn${on ? ' quiet' : ''}" data-act="wd-fix-variants" aria-pressed="${on}">${ic(on ? 'restore' : 'check')}${on
-          ? (v.count ? 'Leave the weapon variants as they are' : 'Leave the garments as they are')
-          : v.count ? `Make added weapon variants equippable (${nf.format(v.count)})` : `Show owned garments in the wardrobe (${nf.format(g)})`}</button></div>
-        ${vNote ? `<p class="note">${vNote}</p>` : ''}${gNote ? `<p class="note">${gNote}</p>` : ''}</div>`;
+          ? (v.count || st ? 'Leave the weapon variants as they are' : 'Leave the garments as they are')
+          : v.count ? `Make added weapon variants equippable (${nf.format(v.count)})` : st ? `Fix weapon variants taken out of guns (${nf.format(st)})` : `Show owned garments in the wardrobe (${nf.format(g)})`}</button></div>
+        ${vNote ? `<p class="note">${vNote}</p>` : ''}${sNote ? `<p class="note">${sNote}</p>` : ''}${gNote ? `<p class="note">${gNote}</p>` : ''}</div>`;
   }
   // ---- Story hairstyles (Lucia) (engine/storyhair.py): one of Lucia's hairstyles from the story, which no barber sells,
   // given by swapping the hair kit in each of her looks in the save (her inventory and saved outfits stay as they are).
@@ -7633,138 +7676,6 @@
     $(`[data-bb="${CSS.escape(kind)}"][data-bb-who="${CSS.escape(who)}"][data-bb-id="${CSS.escape(id || '')}"]`)?.focus({preventScroll: true});
   }
 
-  // ---- Character looks (engine/charlooks.py, 1.57.0, experimental): another character's face, hair and body (Vicki,
-  // Mandy and more for Lucia, men of the cast for Jason) written into the character's look records, and their own look
-  // put back. What is on offer and what the looks hold now come with GET /api/items (charLooks). The pick is
-  // d.charLooks = {who: {preset, parts} | {restore: {records}}}; the edit sends it with experimental: true (the engine
-  // refuses it without). Before the first look is staged, the character's own look records (read() 'own') are kept in
-  // this browser (CL_KEY), so "Put back <name>'s own look" writes them back kit for kit. The outfit goes into a free
-  // saved-outfit slot through the Outfit editor, as the costume looks do (of-mdadd), with all its checks.
-  const CL_KEY = 'sg-charlooks-own';
-  const CL_PARTS = ['face', 'hair', 'body'];
-  const CL_PART_NAME = {face: 'Face and make-up', hair: 'Hair', body: 'Body and skin'};
-  const clAll = () => { try { const v = JSON.parse(localStorage.getItem(CL_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
-  const clKept = (file, who) => { const v = clAll()[`${file}|${who}`]; return v && v.records && typeof v.records === 'object' ? v : null; };
-  function clKeep(file, who, own) {
-    if (!own?.records || !Object.keys(own.records).length) return;
-    const all = clAll();
-    all[`${file}|${who}`] = {records: own.records, size: own.size, at: Date.now()};
-    try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
-  }
-  const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
-  function clEdit(x) {
-    const out = {};
-    for (const who of ['lucia', 'jason']) {
-      const v = x?.[who];
-      if (!v || typeof v !== 'object') continue;
-      if (v.restore?.records && typeof v.restore.records === 'object') {
-        const recs = Object.fromEntries(Object.entries(v.restore.records).filter(([k, l]) => clHex(k) && Array.isArray(l)
-          && l.every(p => Array.isArray(p) && p.length === 2 && clHex(p[0]) && clHex(p[1]))));
-        const size = Number.isInteger(v.restore.size) && v.restore.size > 0 ? {size: v.restore.size} : {};
-        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size}};
-      } else if (typeof v.preset === 'string' && v.preset) {
-        const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
-        if (parts.length) out[who] = {preset: v.preset, parts};
-      }
-    }
-    return out;
-  }
-  const clCount = x => Object.keys(clEdit(x)).length;
-  const clStaged = (file, who) => clEdit(draftOf(file).charLooks)[who] ? 1 : 0;
-  const CL_NOW = {
-    lucia: {own: 'Lucia’s look now: her own.', mixed: 'Lucia’s look now: a mix of looks.'},
-    jason: {own: 'Jason’s look now: his own.', mixed: 'Jason’s look now: a mix of looks.'}};
-  function clRow(s, who, p, pick, on, room) {
-    const picked = pick?.preset === p.id, n = p.kits.face + p.kits.hair + p.kits.body;
-    const use = picked ? `<span class="of-srow-state is-on">${esc('Picked')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
-      : `<button type="button" class="btn small" data-act="cl-use" data-who="${who}" data-id="${esc(p.id)}" ${on ? '' : 'disabled'}>${ic('user')}<span>${esc('Use this look')}</span></button>`;
-    const outfit = p.outfit ? `<button type="button" class="btn small quiet" data-act="cl-outfit" data-who="${who}" data-id="${esc(p.id)}" ${on && room ? '' : 'disabled'} title="${esc(T(room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('hanger')}<span>${esc('Add the outfit to a free slot')}</span></button>` : '';
-    const notes = [];
-    if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
-    if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
-    if (p.left?.length) notes.push(`<li>${esc(p.left.length === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(p.left.length)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
-    return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span></span>
-        <span class="of-slot-kits">${esc(`${nf.format(n)} look pieces from the game’s data`)}${p.outfit ? ` <span aria-hidden="true">·</span> ${esc(`outfit of ${nf.format(p.outfit.kits.length)} pieces`)}` : ''}</span>
-        ${notes.length ? `<ul class="of-tips">${notes.join('')}</ul>` : ''}</span>
-      <span class="of-slot-acts">${outfit}${use}</span></li>`;
-  }
-  function wdCharLooksStage(s, who) {
-    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
-    const head = `<div class="section-head"><h3 id="cl-h-${who}">${esc('Character looks')}</h3></div>`;
-    const intro = `<p class="note">${esc(who === 'jason' ? 'Put another man’s face, hair and body on Jason, from the game’s own data for that character, and put Jason’s own look back.' : 'Put another character’s face, hair and body on Lucia, such as Vicki or Mandy, from the game’s own data for that character, and put Lucia’s own look back.')}</p>`;
-    const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
-    const how = wd3Fold('wd3-cl-how', 'How it works', `<p>${esc('The look goes into the character’s own look records, the place the game keeps their face, hair and body, written the way the game writes them. Clothes, tattoos and make-up bought in the game, nails and the first-person hands stay as they are. The outfit is a separate button: it goes into a free saved-outfit slot through the Outfit editor.')}</p>
-        <p>${esc('Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. Nobody has tried faces yet. If the look doesn’t show, or looks broken, put the own look back.')}</p>
-        <p>${esc('While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.')}</p>
-        <p>${esc('Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.')}</p>`);
-    const body = `<section class="group bb-sec cl-sec" aria-labelledby="cl-h-${who}">${head}`;
-    if (!R || !c) return body + intro + `<div class="callout">${esc('Character looks can’t read this save.')}</div></section>`;
-    if (c.problem) return body + intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
-      what: esc(ERR['save_' + c.problem] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
-      + (c.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '') + '</section>';
-    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who], on = wdExp() || !!pick;
-    const gate = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
-    const list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
-    const named = list.find(p => p.id === c.now);
-    const now = named ? `<p class="bb-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW[who][c.now] ? `<p class="bb-now note">${esc(CL_NOW[who][c.now])}</p>` : '';
-    const parts = pick?.preset ? pick.parts : (S.wd.clParts?.[who] || CL_PARTS);
-    const partsHtml = `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${CL_PARTS.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${esc(CL_PART_NAME[p])}</span></label>`).join('')}</fieldset>`;
-    const kept = clKept(s.file, who), restoring = !!pick?.restore, ownPick = pick?.preset === 'own';
-    const back = c.now === 'own' && !pick ? '' : `<div class="row cl-back">${restoring || ownPick
-      ? `<span class="of-srow-state is-on">${esc(who === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
-      : kept ? `<button type="button" class="btn small" data-act="cl-restore" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put Jason’s own look back' : 'Put Lucia’s own look back')}</span></button>
-        <button type="button" class="btn small quiet" data-act="cl-own" data-who="${who}" ${on ? '' : 'disabled'}><span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`
-      : `<button type="button" class="btn small" data-act="cl-own" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`}</div>`;
-    const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
-    return body + intro + warn + how + gate + now + partsHtml + back
-      + (list.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${list.map(p => clRow(s, who, p, pick, on, room)).join('')}</ul>` : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
-      + `<p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
-  }
-  function onCharLooksPart(el) {
-    const s = slotOf(S.slot), who = el.dataset.who, p = el.dataset.clPart;
-    if (!s || !['lucia', 'jason'].includes(who) || !CL_PARTS.includes(p)) return;
-    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who];
-    let parts = pick?.preset ? [...pick.parts] : [...(S.wd.clParts?.[who] || CL_PARTS)];
-    parts = el.checked ? CL_PARTS.filter(x => x === p || parts.includes(x)) : parts.filter(x => x !== p);
-    if (!parts.length) { toast('Pick at least one part to change.'); el.checked = true; return; }
-    (S.wd.clParts ||= {})[who] = parts;
-    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts};
-    wdRender(true);
-    $(`[data-cl-part="${CSS.escape(p)}"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
-  }
-  async function onCharLooks(a, b) {
-    const s = slotOf(S.slot), who = b.dataset.who;
-    if (!s || !['lucia', 'jason'].includes(who)) return;
-    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who], d = draftOf(s.file);
-    if (!c || c.problem) return;
-    const set = v => { d.charLooks = clEdit(d.charLooks); if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
-    if (a === 'cl-unpick') set(null);
-    else if (!wdExp() && a !== 'cl-outfit') return;
-    else if (a === 'cl-use') {
-      if (c.now === 'own' && c.own) clKeep(s.file, who, c.own);          // the own look, kept before the first look is written
-      set({preset: b.dataset.id, parts: [...(S.wd.clParts?.[who] || CL_PARTS)]});
-      toast('Look picked. It is written when you save.', 'ok');
-    } else if (a === 'cl-restore') {
-      const kept = clKept(s.file, who);
-      if (!kept) return;
-      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {})}});
-    } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_PARTS]});
-    else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
-      if (!wdExp()) return;
-      const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
-      if (!p?.outfit) return;
-      if (!oeChar(s.file, who)) await oeLoad(s.file);
-      const oc = oeChar(s.file, who), slot = mdFreeSlot(s.file, who);
-      if (!oc || oc.problem) { toast(oeErr[oc?.problem] || 'The Outfit editor can’t read this save’s outfits.', 'error'); return; }
-      if (!slot || !ofLeft(s.file, who)) { toast('No free outfit slots: empty or replace one in Your outfit slots.'); return; }
-      oeSet(s.file, who, slot, JSON.parse(JSON.stringify(p.outfit)));
-      (OE.sel[s.file] ||= {})[who] = slot;
-      const n = oc.slots.findIndex(x => x.slot === slot) + 1;
-      toast(T(`Added to Outfit ${n} in the Outfit editor. Check it, then press Save edits to this save.`), 'ok', {act: 'oe-undo', label: T('Undo')});
-    }
-    wdRender(true);
-    $(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
-  }
   // ---- MY MODS: CHARACTER GLITCHES (engine/mmchar.py), ported in 1.57.0 from expcodes' fork "Save Garage: My Mods
   // edition" (github.com/expcodes/save-garage, GPL-3.0) with permission of the licence; credited in CREDITS.md and in
   // MC_MINE. Any look kit on Lucia or Jason (the other one's tattoos and clothes, other characters' hair, NPC-only hair,
@@ -8028,6 +7939,139 @@
     }, 220);
   });
 
+  // ---- Character looks (engine/charlooks.py, 1.57.0, experimental): another character's face, hair and body (Vicki,
+  // Mandy and more for Lucia, men of the cast for Jason) written into the character's look records, and their own look
+  // put back. What is on offer and what the looks hold now come with GET /api/items (charLooks). The pick is
+  // d.charLooks = {who: {preset, parts} | {restore: {records}}}; the edit sends it with experimental: true (the engine
+  // refuses it without). Before the first look is staged, the character's own look records (read() 'own') are kept in
+  // this browser (CL_KEY), so "Put back <name>'s own look" writes them back kit for kit. The outfit goes into a free
+  // saved-outfit slot through the Outfit editor, as the costume looks do (of-mdadd), with all its checks.
+  const CL_KEY = 'sg-charlooks-own';
+  const CL_PARTS = ['face', 'hair', 'body'];
+  const CL_PART_NAME = {face: 'Face and make-up', hair: 'Hair', body: 'Body and skin'};
+  const clAll = () => { try { const v = JSON.parse(localStorage.getItem(CL_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+  const clKept = (file, who) => { const v = clAll()[`${file}|${who}`]; return v && v.records && typeof v.records === 'object' ? v : null; };
+  function clKeep(file, who, own) {
+    if (!own?.records || !Object.keys(own.records).length) return;
+    const all = clAll();
+    all[`${file}|${who}`] = {records: own.records, size: own.size, at: Date.now()};
+    try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
+  }
+  const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
+  function clEdit(x) {
+    const out = {};
+    for (const who of ['lucia', 'jason']) {
+      const v = x?.[who];
+      if (!v || typeof v !== 'object') continue;
+      if (v.restore?.records && typeof v.restore.records === 'object') {
+        const recs = Object.fromEntries(Object.entries(v.restore.records).filter(([k, l]) => clHex(k) && Array.isArray(l)
+          && l.every(p => Array.isArray(p) && p.length === 2 && clHex(p[0]) && clHex(p[1]))));
+        const size = Number.isInteger(v.restore.size) && v.restore.size > 0 ? {size: v.restore.size} : {};
+        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size}};
+      } else if (typeof v.preset === 'string' && v.preset) {
+        const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
+        if (parts.length) out[who] = {preset: v.preset, parts};
+      }
+    }
+    return out;
+  }
+  const clCount = x => Object.keys(clEdit(x)).length;
+  const clStaged = (file, who) => clEdit(draftOf(file).charLooks)[who] ? 1 : 0;
+  const CL_NOW = {
+    lucia: {own: 'Lucia’s look now: her own.', mixed: 'Lucia’s look now: a mix of looks.'},
+    jason: {own: 'Jason’s look now: his own.', mixed: 'Jason’s look now: a mix of looks.'}};
+  function clRow(s, who, p, pick, on, room) {
+    const picked = pick?.preset === p.id, n = p.kits.face + p.kits.hair + p.kits.body;
+    const use = picked ? `<span class="of-srow-state is-on">${esc('Picked')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
+      : `<button type="button" class="btn small" data-act="cl-use" data-who="${who}" data-id="${esc(p.id)}" ${on ? '' : 'disabled'}>${ic('user')}<span>${esc('Use this look')}</span></button>`;
+    const outfit = p.outfit ? `<button type="button" class="btn small quiet" data-act="cl-outfit" data-who="${who}" data-id="${esc(p.id)}" ${on && room ? '' : 'disabled'} title="${esc(T(room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('hanger')}<span>${esc('Add the outfit to a free slot')}</span></button>` : '';
+    const notes = [];
+    if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
+    if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
+    if (p.left?.length) notes.push(`<li>${esc(p.left.length === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(p.left.length)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
+    return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span></span>
+        <span class="of-slot-kits">${esc(`${nf.format(n)} look pieces from the game’s data`)}${p.outfit ? ` <span aria-hidden="true">·</span> ${esc(`outfit of ${nf.format(p.outfit.kits.length)} pieces`)}` : ''}</span>
+        ${notes.length ? `<ul class="of-tips">${notes.join('')}</ul>` : ''}</span>
+      <span class="of-slot-acts">${outfit}${use}</span></li>`;
+  }
+  function wdCharLooksStage(s, who) {
+    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
+    const head = `<div class="section-head"><h3 id="cl-h-${who}">${esc('Character looks')}</h3></div>`;
+    const intro = `<p class="note">${esc(who === 'jason' ? 'Put another man’s face, hair and body on Jason, from the game’s own data for that character, and put Jason’s own look back.' : 'Put another character’s face, hair and body on Lucia, such as Vicki or Mandy, from the game’s own data for that character, and put Lucia’s own look back.')}</p>`;
+    const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
+    const how = wd3Fold('wd3-cl-how', 'How it works', `<p>${esc('The look goes into the character’s own look records, the place the game keeps their face, hair and body, written the way the game writes them. Clothes, tattoos and make-up bought in the game, nails and the first-person hands stay as they are. The outfit is a separate button: it goes into a free saved-outfit slot through the Outfit editor.')}</p>
+        <p>${esc('Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. Nobody has tried faces yet. If the look doesn’t show, or looks broken, put the own look back.')}</p>
+        <p>${esc('While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.')}</p>
+        <p>${esc('Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.')}</p>`);
+    const body = `<section class="group bb-sec cl-sec" aria-labelledby="cl-h-${who}">${head}`;
+    if (!R || !c) return body + intro + `<div class="callout">${esc('Character looks can’t read this save.')}</div></section>`;
+    if (c.problem) return body + intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
+      what: esc(ERR['save_' + c.problem] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
+      + (c.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '') + '</section>';
+    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who], on = wdExp() || !!pick;
+    const gate = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
+    const list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
+    const named = list.find(p => p.id === c.now);
+    const now = named ? `<p class="bb-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW[who][c.now] ? `<p class="bb-now note">${esc(CL_NOW[who][c.now])}</p>` : '';
+    const parts = pick?.preset ? pick.parts : (S.wd.clParts?.[who] || CL_PARTS);
+    const partsHtml = `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${CL_PARTS.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${esc(CL_PART_NAME[p])}</span></label>`).join('')}</fieldset>`;
+    const kept = clKept(s.file, who), restoring = !!pick?.restore, ownPick = pick?.preset === 'own';
+    const back = c.now === 'own' && !pick ? '' : `<div class="row cl-back">${restoring || ownPick
+      ? `<span class="of-srow-state is-on">${esc(who === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
+      : kept ? `<button type="button" class="btn small" data-act="cl-restore" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put Jason’s own look back' : 'Put Lucia’s own look back')}</span></button>
+        <button type="button" class="btn small quiet" data-act="cl-own" data-who="${who}" ${on ? '' : 'disabled'}><span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`
+      : `<button type="button" class="btn small" data-act="cl-own" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`}</div>`;
+    const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
+    return body + intro + warn + how + gate + now + partsHtml + back
+      + (list.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${list.map(p => clRow(s, who, p, pick, on, room)).join('')}</ul>` : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
+      + `<p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
+  }
+  function onCharLooksPart(el) {
+    const s = slotOf(S.slot), who = el.dataset.who, p = el.dataset.clPart;
+    if (!s || !['lucia', 'jason'].includes(who) || !CL_PARTS.includes(p)) return;
+    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who];
+    let parts = pick?.preset ? [...pick.parts] : [...(S.wd.clParts?.[who] || CL_PARTS)];
+    parts = el.checked ? CL_PARTS.filter(x => x === p || parts.includes(x)) : parts.filter(x => x !== p);
+    if (!parts.length) { toast('Pick at least one part to change.'); el.checked = true; return; }
+    (S.wd.clParts ||= {})[who] = parts;
+    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts};
+    wdRender(true);
+    $(`[data-cl-part="${CSS.escape(p)}"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
+  }
+  async function onCharLooks(a, b) {
+    const s = slotOf(S.slot), who = b.dataset.who;
+    if (!s || !['lucia', 'jason'].includes(who)) return;
+    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who], d = draftOf(s.file);
+    if (!c || c.problem) return;
+    const set = v => { d.charLooks = clEdit(d.charLooks); if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
+    if (a === 'cl-unpick') set(null);
+    else if (!wdExp() && a !== 'cl-outfit') return;
+    else if (a === 'cl-use') {
+      if (c.now === 'own' && c.own) clKeep(s.file, who, c.own);          // the own look, kept before the first look is written
+      set({preset: b.dataset.id, parts: [...(S.wd.clParts?.[who] || CL_PARTS)]});
+      toast('Look picked. It is written when you save.', 'ok');
+    } else if (a === 'cl-restore') {
+      const kept = clKept(s.file, who);
+      if (!kept) return;
+      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {})}});
+    } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_PARTS]});
+    else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
+      if (!wdExp()) return;
+      const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
+      if (!p?.outfit) return;
+      if (!oeChar(s.file, who)) await oeLoad(s.file);
+      const oc = oeChar(s.file, who), slot = mdFreeSlot(s.file, who);
+      if (!oc || oc.problem) { toast(oeErr[oc?.problem] || 'The Outfit editor can’t read this save’s outfits.', 'error'); return; }
+      if (!slot || !ofLeft(s.file, who)) { toast('No free outfit slots: empty or replace one in Your outfit slots.'); return; }
+      oeSet(s.file, who, slot, JSON.parse(JSON.stringify(p.outfit)));
+      (OE.sel[s.file] ||= {})[who] = slot;
+      const n = oc.slots.findIndex(x => x.slot === slot) + 1;
+      toast(T(`Added to Outfit ${n} in the Outfit editor. Check it, then press Save edits to this save.`), 'ok', {act: 'oe-undo', label: T('Undo')});
+    }
+    wdRender(true);
+    $(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
+  }
+
   // ---- Experimental options: one switch at the top of Wardrobe and gear (kept in this browser) shows the wardrobe's
   // options a PS5 hasn't confirmed, with what each can do. Each keeps its own scope (the override is per outfit); off,
   // they are hidden unless already on in the draft, so nothing staged ever disappears from view.
@@ -8143,7 +8187,10 @@
     const owned = cat === 'gear' ? 0 : cat === 'weapons' ? Object.keys(c.guns || {}).filter(g => X.byId.has(g)).length
       : (X.byCat[cat] || []).filter(e => e.c.includes(who === 'jason' ? 'J' : 'L') && c._have.has(e.id)).length;
     const pickedHere = list.filter(e => d.items[key(e)]).length;
-    const addAllN = list.filter(e => !e.tg.includes('anycamo')).length, addAllPicked = list.filter(e => !e.tg.includes('anycamo') && d.items[key(e)]).length;   // what Add all takes
+    // what Add all takes (for one gun, only what the game keeps on a gun: wdGearBulk, 1.57.0)
+    const gearBulk = cat === 'gear' && W.gun ? wdGearBulk(s.file, who, W.gun, list) : null;
+    const addAllN = gearBulk ? gearBulk.length : list.filter(e => !e.tg.includes('anycamo')).length;
+    const addAllPicked = gearBulk ? 0 : list.filter(e => !e.tg.includes('anycamo') && d.items[key(e)]).length;
 
     let picker = '', partBar = '';
     if (cat === 'gear') {
@@ -8180,6 +8227,7 @@
       <div class="row"><button class="btn small${S.wd.sub === 'clothing' ? '' : ' primary'}" data-act="wd-all" ${addAllN && addAllPicked < addAllN && (cat !== 'hair' || W.hairMulti) ? '' : 'disabled'}>Add all in this category</button>
         <button class="btn small quiet" data-act="wd-none" ${pickedHere ? '' : 'disabled'}>Clear</button></div>
       <label class="toggle"><input type="checkbox" role="switch" data-wd-game ${W.game ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Only items seen in a game-written save</label></div>
+      ${cat === 'gear' && W.gun && all.length ? '<p class="note">Add all in this category picks only what the game itself keeps on one gun: up to 3 kits with at most 2 weapon variants (character and story variants only with story items on), one camo, 5 parts for one slot and 34 under the standard kit. Save Garage leaves out anything past that when it saves.</p>' : ''}
       ${cat === 'gear' && all.some(wdVariant) ? '<p class="note">Weapon variants are listed with this switch on too: they’re added already unlocked, so the weapon locker equips them (tested on a PS5 by Necrul).</p>' : ''}
       ${owned ? `<p class="note">${esc(`${nf.format(owned)} already in the inventory.`)}</p>` : ''}`;
     return wdSalonWarn(cat, who) + wdNpcNote(cat, who) + tools + `<div id="wd-items">${all.length ? wdList(s, list) : empty('Everything in this category is already in the inventory.', 'check')}</div>`;
@@ -8432,11 +8480,55 @@
   // (engine lookrepair.py SHOP PIERCINGS); the Piercings category's own Add all still adds them
   const wdBulkOK = e => (S.wd.story || !e.tg.includes('story')) && (S.wd.watch || !e.tg.includes('watch')) && !e.tg.includes('anycamo')
     && !(e.k === 'piercing' && e.l === 1);
+  // 1.57.0 (zymdog, Discord, 10 Dec 2026: the game crashed after Add all in this category for several guns, and the page
+  // said "Not as the game writes it"): Add all for one gun picks only what the game itself keeps on a gun (engine
+  // items.py WHAT ONE GUN HOLDS, gungear.py WHAT THE GAME WRITES): 3 kits, 2 of them variants at most (no character or
+  // story variant unless the story switch is on), one camo, 5 rows in a slot and 34 under the standard kit, counting
+  // what the gun has and what is picked for it already. Its standard kit first, then items seen in a game-written save.
+  const GUN_MAX = {kits: 3, variants: 2, camos: 1, perSlot: 5, parts: 34};
+  const GUN_BULK_ORDER = e => e.k === 'weapon_kit' ? (e.b ? 0 : 1) : 2;
+  function wdGearBulk(file, who, gun, list) {
+    const have = wdChar(file, who)?.guns?.[gun], rec = WDX.guns[gun] || {}, d = draftOf(file);
+    const ent = id => WDX.byId.get(id), slotOf = e => e.gs?.[gun] || e.s, isPicked = e => !!d.items[wdKey(who, e.id, gun)];
+    const kits = new Set(have?.kits || []), parts = new Set(have?.parts || []);
+    if (!have) { if (rec.kit) kits.add(rec.kit); for (const [p] of rec.p || []) parts.add(p); }   // a gun being added comes with its kit and parts
+    for (const e of WDX.fits[gun] || []) if (isPicked(e)) {
+      (e.k === 'weapon_kit' ? kits : parts).add(e.id);
+      if (e.b) for (const [p] of rec.p || []) parts.add(p);
+    }
+    let nKits = kits.size, nVar = [...kits].filter(k => ent(k) && !ent(k).b).length, nCamo = 0;
+    const per = {};
+    for (const id of parts) { const e = ent(id); if (!e) continue; per[slotOf(e)] = (per[slotOf(e)] || 0) + 1; if (e.k === 'camo') nCamo++; }
+    let nParts = parts.size;
+    const out = [];
+    const order = [...list].sort((a, b) => GUN_BULK_ORDER(a) - GUN_BULK_ORDER(b) || (b.tg[0] === 'game') - (a.tg[0] === 'game'));
+    for (const e of order) {
+      if (e.tg.includes('anycamo') || isPicked(e)) continue;
+      if (e.k === 'weapon_kit') {
+        if (nKits >= GUN_MAX.kits || (!e.b && (nVar >= GUN_MAX.variants || (!S.wd.story && e.tg.includes('story'))))) continue;
+        nKits++;
+        if (!e.b) nVar++;
+        else for (const [p] of rec.p || []) if (!parts.has(p)) { parts.add(p); nParts++; const x = ent(p); if (x) per[slotOf(x)] = (per[slotOf(x)] || 0) + 1; }
+        out.push(e);
+        continue;
+      }
+      const sl = slotOf(e);
+      if ((e.k === 'camo' && nCamo >= GUN_MAX.camos) || nParts >= GUN_MAX.parts || (per[sl] || 0) >= GUN_MAX.perSlot) continue;
+      nParts++; per[sl] = (per[sl] || 0) + 1;
+      if (e.k === 'camo') nCamo++;
+      out.push(e);
+    }
+    return out;
+  }
   function wdAddAll(file, who, cat, gun) {
     if (cat === 'hair' && !S.wd.hairMulti) return;      // one hairstyle per character per edit (wdSalonWarn's switch)
     // 1.56.0 (GitHub #199): Add all for one gun leaves the any-gun camos out too; with them it wrote 120 or more camos under
-    // one gun, where the game keeps one
-    const add = (c, g, shown) => { for (const e of (shown ? wdFiltered : wdOffered)(file, who, c, g)) if (shown ? !e.tg.includes('anycamo') : wdBulkOK(e)) wdSet(file, who, e, c === 'gear' ? g : e.k === 'weapon_kit' ? e.g?.[0] : '', true); };
+    // one gun, where the game keeps one. 1.57.0: and stays within what the game keeps on a gun (wdGearBulk)
+    const add = (c, g, shown) => {
+      const list = (shown ? wdFiltered : wdOffered)(file, who, c, g);
+      for (const e of c === 'gear' ? wdGearBulk(file, who, g, shown ? list : list.filter(wdBulkOK)) : list)
+        if (shown ? !e.tg.includes('anycamo') : wdBulkOK(e)) wdSet(file, who, e, c === 'gear' ? g : e.k === 'weapon_kit' ? e.g?.[0] : '', true);
+    };
     if (cat !== 'all') { add(cat, gun, true); return; }
     add('weapons');
     for (const g of wdGuns(file, who)) add('gear', g);
@@ -8502,7 +8594,8 @@
     const W = S.wd, cat = wdActiveCat(), d = draftOf(s.file), list = wdFiltered(s.file, W.who, cat, W.gun).filter(x => !x.tg.includes('anycamo'));   // what Add all takes
     const k = list.filter(x => d.items[wdKey(W.who, x.id, cat === 'gear' ? W.gun : x.k === 'weapon_kit' ? x.g?.[0] : '')]).length;
     const all = $('[data-act="wd-all"]'), none = $('[data-act="wd-none"]'), clear = $('[data-act="wd-clear-all"]');
-    if (all) all.disabled = !list.length || k >= list.length || (cat === 'hair' && !W.hairMulti);
+    // for one gun: what wdGearBulk would still pick (1.57.0)
+    if (all) all.disabled = cat === 'gear' && W.gun ? !wdGearBulk(s.file, W.who, W.gun, list).length : !list.length || k >= list.length || (cat === 'hair' && !W.hairMulti);
     if (none) none.disabled = !k;
     if (clear) clear.disabled = !wdPickCount(s.file, W.who);
   }
@@ -16975,17 +17068,32 @@
     const cur = [...new Set(cats)], sets = (more && 'sets' in more ? more.sets : old.cards === 'sets_but_one') && cur.includes('cards');
     const repair = [...new Set(more && 'repair' in more ? more.repair : old.repair || [])];
     const exp = cur.filter(k => EXP_PICK.includes(k)).concat(sets ? ['cardsets'] : [], repair.includes('wyman_shells') ? ['wymanshells'] : [],
-      repair.includes('hideout_watches') ? ['hideoutwatches'] : [], repair.includes('cards_back') ? ['cardsback'] : []);
+      repair.includes('hideout_watches') ? ['hideoutwatches'] : [], repair.includes('cards_back') ? ['cardsback'] : [],
+      repair.includes('magazine_styles_unlock') ? ['magstyleunlock'] : [], repair.includes('magazine_styles_back') ? ['magstylesback'] : []);
     const give = sets || (o.give && cur.includes('cards')) || repair.includes('card_items');
     if (!cur.length && !repair.length) { delete d.collectibles; return; }
     d.collectibles = {categories: cur, card_items: sets || o.give ? 'give' : 'skip', watch_items: 'skip', ...(give ? {card_character: o.who} : {}),
                       ...(sets ? {cards: 'sets_but_one'} : {}), ...(repair.length ? {repair} : {}), ...(exp.length ? {experimental: exp} : {}),
-                      ...(repair.includes('cards_back') ? {card_sets: [...cardBack(file)]} : {})};
+                      ...(repair.includes('cards_back') ? {card_sets: [...cardBack(file)]} : {}),
+                      ...(repair.includes('magazine_styles_back') ? {magstyle_groups: [...magBack(file)]} : {})};
+  }
+  // 1.57.0 (collectibles2 MAGAZINE STYLES): the magazine groups whose bulk-marked scans go back, ticked one by one; kept
+  // per save in this page and sent as magstyle_groups while the repair is picked. The tattoos start ticked: only the
+  // game's own scan unlocks them
+  function magBack(file) {
+    if (!S.magBack) S.magBack = {};
+    if (!S.magBack[file]) {
+      const swept = S.comp[file]?.collectibles?.repairs?.magazineStyles?.swept || {};
+      S.magBack[file] = new Set(swept.tattoo?.length ? ['tattoo'] : []);
+    }
+    return S.magBack[file];
   }
   function pickColl(file, key, on) {
     const cur = new Set(draftOf(file).completion.collectibles?.categories || []);
     if (on) cur.add(key); else cur.delete(key);
-    setColl(file, [...cur], key === 'cards' ? {sets: false} : undefined);
+    // marking the magazine styles and putting their scans back are opposite edits (collectibles2 MAGAZINE STYLES)
+    const rep = (draftOf(file).completion.collectibles?.repair || []).filter(r => !(on && key === 'magazinestyles' && r === 'magazine_styles_back'));
+    setColl(file, [...cur], key === 'cards' ? {sets: false, repair: rep} : {repair: rep});
   }
   function pickRepair(file, key, on) {
     const d = draftOf(file).completion, cur = new Set(d.collectibles?.repair || []);
@@ -17043,7 +17151,7 @@
     if (!(file in S.compExp)) S.compExp[file] = !!compExpKept()[file];
     const c = S.drafts[file]?.completion;
     return S.compExp[file] || !!S.stuntTick?.[file]?.size || !!(c?.sidemissions?.experimental || c?.gangs?.experimental
-      || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback'].includes(x)));
+      || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback', 'magstyleunlock', 'magstylesback'].includes(x)));
   }
   function compExpSet(file, on) {
     S.compExp[file] = on;
@@ -17766,6 +17874,8 @@
     const hwPick = !!(d.hideoutWatches?.locations?.length || Object.values(d.hideoutWatches?.watches || {}).some(x => x?.length)) || rep.includes('hideout_watches');
     const ceOk = !!(C.collectibles?.repairs?.wymanShells?.swept || []).length, cePick = d.collectibles?.cards === 'sets_but_one' || rep.includes('wyman_shells') || rep.includes('cards_back');
     const cbOk = !!(C.collectibles?.repairs?.cardsBack?.ready || []).length;
+    const ms = C.collectibles?.repairs?.magazineStyles, msPick = rep.includes('magazine_styles_unlock') || rep.includes('magazine_styles_back');
+    const msOk = !!(ms?.toUnlock || Object.keys(ms?.swept || {}).length);
     const hp = C.heistPrep, hpOk = !!hp?.towers?.canRaise, hpIntel = !!hp?.intel?.canAdd;
     const si = C.shopIntros, siPick = !!d.shopIntros?.mark;
     const rr = C.rangeRewards, rrPick = !!d.rangeRewards?.give;
@@ -17780,6 +17890,7 @@
         ${g ? cp3Fold('compGangs', S.keep.compGangs || d.gangs?.clear_found, 'Clear gang operations already found', exp ? (gOk === 1 ? '1 can be cleared' : `${nf.format(gOk)} can be cleared`) : 'Only with Experimental on', gangClear(s), !!d.gangs?.clear_found?.length) : ''}
         ${cp3Fold('compFixes', S.keep.compFixes ?? sfOk, 'Story fixes', !sf || sf.problem ? '' : sfOk ? 'A fix is offered for this save' : 'No fix needed for this save', storyFixes(s), sfPick)}
         ${cp3Fold('compWatches', S.keep.compWatches ?? (hw?.offered || hwKeys), 'Gang hideout watches', !hw || hw.problem ? '' : hw.offered || hwKeys ? 'A repair is offered for this save' : 'No repair needed for this save', `${hideoutWatches(s)}`, hwPick)}
+        ${C.collectibles ? cp3Fold('compMagStyles', S.keep.compMagStyles ?? (msPick || !!ms?.toUnlock), 'Magazine styles', ms?.toUnlock ? 'Styles can be unlocked in the stores in this save' : msOk ? 'Scans can be put back in this save' : 'No repair needed for this save', magStyleExperiments(s), msPick) : ''}
         ${C.collectibles ? cp3Fold('compCollExp', S.keep.compCollExp ?? cePick, 'Card sets and Wyman’s shells', cbOk ? 'Cards can be put back on the map in this save' : ceOk ? 'An undo is offered for this save' : '', collectibleExperiments(s), cePick) : ''}
         ${cp3Fold('compHeists', S.keep.compHeists ?? (hpOk || hpIntel), 'Heist prep', !hp || hp.problem ? '' : hpOk && hpIntel ? 'Cell towers and Monty’s intel can be added in this save' : hpOk ? 'Cell towers can be added in this save' : hpIntel ? 'Monty’s intel can be added in this save' : 'Read only for this save', heistPrep(s), !!(d.heistPrep?.towers || d.heistPrep?.intel))}
         ${si ? cp3Fold('compShopIntros', S.keep.compShopIntros ?? siPick, 'Mod shop intros', si.problem ? '' : !si.missing ? 'All recorded as seen' : exp ? `${nf.format(si.missing)} not seen yet` : 'Only with Experimental on', shopIntros(s), siPick) : ''}
@@ -17902,7 +18013,7 @@
     magazines: ['Magazines, books and comics', c => `The ${c.entries} identified so far; ${c.found} found. They count toward MAGAZINES, BOOKS & COMICS (${c.line?.value ?? '?'} of ${c.line?.of ?? 30}).`],
     watches: ['Luxury watches', c => `All ${c.entries} watches, which count as discovered styles (${c.line?.value ?? '?'} of ${c.line?.of ?? 70}); ${c.found} found. The watches themselves aren’t added to the wardrobe.${c.hideoutHeld === 1 ? ' 1 watch is left out: it is loot in a gang hideout you haven’t cleared, and a hideout only counts when you pick its watch up there.' : c.hideoutHeld ? ` ${nf.format(c.hideoutHeld)} watches are left out: they are loot in gang hideouts you haven’t cleared, and a hideout only counts when you pick its watch up there.` : ''}`],
     bookswaps: ['Book swaps (experimental)', c => `${c.entries} library book swaps that count toward magazines, books and comics. No save has one yet, so how the game records it is a best guess. Tested on a PS5: the game counts them.`],
-    magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. No save has one yet, and the store unlock they give may be stored elsewhere. Tested on a PS5: the game counts them.`],
+    magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. Tested on a PS5: the game counts them. Once all the hairstyle or make-up magazines are marked, their styles are unlocked in the salon and barbers too. The magazine tattoos aren’t unlocked: which tattoos each magazine gives isn’t known yet. To get them, put the tattoo scans back under Experiments and scan them in the game.`],
     flamingos: ['Cocaine flamingos (experimental)', c => `All ${c.entries} are identified, but no save has had one destroyed, so how the game records it is a best guess. Tested on a PS5: the game counts them.`]};
   // Inspection has its own view state: searching these stored records never selects an edit or changes a draft.
   // The texts are written in English and translated by the page's translator like the rest of the tab (1.52.0).
@@ -17989,6 +18100,36 @@
         : '<button class="btn small" data-act="coll-repair" data-value="wyman_shells">Undo the shells</button>'}</div></div>`;
     return `<div class="group"><div class="fields">${cardsBackField(s, cards, exp, off)}${setsField}${shellField}</div></div>`;
   }
+  // 1.57.0 (collectibles2 MAGAZINE STYLES, magstyleunlocks.py; Discord, kzrentv): the magazine styles' store unlocks a
+  // 1.56.0 pick never wrote (Apply again), and the bulk-marked magazine scans back to not scanned, ticked per group
+  const MAG_GROUPS = [['tattoo', 'Magazine tattoos'], ['makeup', 'Lucia’s make-up looks'], ['hairstylefemale', 'Lucia’s hairstyles'], ['hairstylemale', 'Jason’s hairstyles']];
+  function magStyleExperiments(s) {
+    const C = S.comp[s.file]?.collectibles, exp = compExpOn(s.file), rep = draftOf(s.file).completion.collectibles?.repair || [];
+    if (!C) return '<p class="note">This part of the save can’t be read yet.</p>';
+    const ms = C.repairs?.magazineStyles || {}, swept = ms.swept || {}, ticked = magBack(s.file);
+    const off = cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn();
+    const onU = rep.includes('magazine_styles_unlock'), onB = rep.includes('magazine_styles_back');
+    const unlockField = `<div class="field"><div class="name">Unlock magazine styles in the stores ${riskTag('experimental')}
+        <span class="help">When you scan a style magazine with WAiNK, the game marks it found and unlocks its style in the stores. Older versions of Save Garage marked the magazines found but didn’t unlock the styles, so DISCOVERED STYLES reads full, the salon doesn’t sell them, and scanning the magazine again does nothing.</span>
+        <span class="help">This unlocks Jason’s 7 magazine hairstyles, Lucia’s 7 and her 8 make-up looks, for each group whose magazines are all found. The magazine tattoos aren’t unlocked, because which tattoos each magazine gives isn’t known yet: put their scans back below and scan them in the game.</span>
+        <span class="help">${ms.problem ? 'This part of the save can’t be read yet.' : ms.toUnlock === 1 ? '1 style can be unlocked in this save.' : ms.toUnlock ? `${nf.format(ms.toUnlock)} styles can be unlocked in this save.` : 'Nothing to unlock in this save: every group with all its magazines found is unlocked already.'}</span>
+        <span class="help">Experimental and not tested on a PS5: whether the salon and the barbers then sell them. Keep a copy of your save.</span></div>
+      <div class="inputs">${!ms.toUnlock && !onU ? '' : !exp ? off : onU ? '<span class="note">Will be unlocked. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="magazine_styles_unlock">Undo</button>'
+        : onB ? '<span class="note">Not together with putting the scans back.</span>'
+        : '<button class="btn small" data-act="coll-repair" data-value="magazine_styles_unlock">Unlock the styles</button>'}</div></div>`;
+    const groups = MAG_GROUPS.filter(([g]) => (swept[g] || []).length);
+    const rows = groups.map(([g, name]) => `<label class="opt-row"><input type="checkbox" data-mag-back="${g}" ${ticked.has(g) ? 'checked' : ''} ${onB || !exp ? 'disabled' : ''}><span class="opt-text"><span>${esc(name)}</span> <span class="note">${swept[g].length === 1 ? '1 magazine' : `${nf.format(swept[g].length)} magazines`}</span></span></label>`).join('');
+    const n = groups.filter(([g]) => ticked.has(g)).length;
+    const backField = `<div class="field"><div class="name">Put magazine scans back ${riskTag('experimental')}
+        <span class="help">Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.</span>
+        <span class="help">Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.</span>
+        ${rows ? `<div class="inputs card-back">${rows}</div>` : ''}</div>
+      <div class="inputs">${!groups.length ? '<span class="note">No magazine in this save carries a bulk edit’s timestamp.</span>' : !exp ? off
+        : onB ? '<span class="note">Will be put back. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="magazine_styles_back">Undo</button>'
+        : onU || (draftOf(s.file).completion.collectibles?.categories || []).includes('magazinestyles') ? '<span class="note">Not together with marking or unlocking the magazine styles.</span>'
+        : `<button class="btn small" data-act="coll-repair" data-value="magazine_styles_back" ${n ? '' : 'disabled'}>${n ? 'Put these scans back' : 'Tick a group first'}</button>`}</div></div>`;
+    return `<div class="group"><div class="fields">${unlockField}${backField}</div></div>`;
+  }
   // 1.56.0 (collectibles2 CARDS BACK, GitHub #121): on a save where a bulk edit marked the cards found, one player's card
   // per ticked set goes back to never found (and out of the pocket), so the player's own pickup completes the set
   function cardsBackField(s, cards, exp, off) {
@@ -18034,7 +18175,9 @@
       rep.includes('card_items') && {label: `Cards found but not in a pocket, put in a pocket (${who})`, value: '', newValue: 'given'},
       rep.includes('wyman_shells') && {label: 'Wyman’s shells marked found by a bulk edit (experimental)', value: '', newValue: 'not found'},
       rep.includes('hideout_watches') && {label: 'Hideout watches marked found by a bulk edit (experimental)', value: '', newValue: 'not found'},
-      rep.includes('cards_back') && {label: `Collectible cards put back on the map: ${(c.card_sets || []).length} ${(c.card_sets || []).length === 1 ? 'set' : 'sets'} (experimental)`, value: '', newValue: 'not found'}].filter(Boolean);
+      rep.includes('cards_back') && {label: `Collectible cards put back on the map: ${(c.card_sets || []).length} ${(c.card_sets || []).length === 1 ? 'set' : 'sets'} (experimental)`, value: '', newValue: 'not found'},
+      rep.includes('magazine_styles_unlock') && {label: 'Magazine styles unlocked in the stores (experimental)', value: '', newValue: 'unlocked'},
+      rep.includes('magazine_styles_back') && {label: 'Magazine scans marked by a bulk edit (experimental)', value: '', newValue: 'not scanned'}].filter(Boolean);
   }
   function collectibleParts(s) {
     const C = S.comp[s.file], d = draftOf(s.file).completion;
@@ -19554,7 +19697,7 @@
     const feat = new Set((S.detail[S.slot]?.featured || []).flatMap(f => f.entries.map(e => `${e.group}:${e.row}`)));
     const stunt = S.stuntKeys[S.slot] || new Set();
     n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage);
-    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + clCount(d.charLooks) + mcCount(d.mmChar);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, My Mods)
+    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + clCount(d.charLooks);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, My Mods)
     n['world-lucia'] = worldWho(d.world, 'lucia'); n['world-jason'] = worldWho(d.world, 'jason');   // the Lucia and Jason columns (1.53.0)
     for (const k of Object.keys(d.stats)) n[stunt.has(k) ? 'completion' : feat.has(k) ? 'stats' : 'all']++;
     for (const el of $$('[data-count]')) el.textContent = n[el.dataset.count] || '';
@@ -21453,7 +21596,8 @@
       .concat(nlReview(d.nails, s.file))
       .concat((d.fixInventory || []).map(k => { const R = S.items[s.file]?.invRepair?.characters?.find(x => x.key === k);
         return {label: k === 'lucia' ? 'Inventory fixed (Lucia)' : 'Inventory fixed (Jason)', value: '', newValue: R?.changes ? R.changes.rows + R.changes.items + (R.changes.orphans || 0) + (R.changes.reparented || 0) : 'yes'}; }))
-      .concat(d.fixVariants && S.items[s.file]?.variantStates?.garments ? [{label: 'Owned garments shown in the wardrobe', value: '', newValue: S.items[s.file].variantStates.garments}] : []);
+      .concat(d.fixVariants && S.items[s.file]?.variantStates?.garments ? [{label: 'Owned garments shown in the wardrobe', value: '', newValue: S.items[s.file].variantStates.garments}] : [])
+      .concat(d.fixVariants && S.items[s.file]?.variantStates?.stale ? [{label: 'Weapon variants no longer held, no longer marked owned', value: '', newValue: S.items[s.file].variantStates.stale}] : []);
     // a consumable as the engine's log names it, "Adrenaline (Lucia)", from what it carries to the most (once the Ammo tab has read it)
     const consList = Object.entries(d.consumables || {}).flatMap(([k, ids]) => (Array.isArray(ids) ? ids : []).map(id => {
       const x = S.detail[s.file]?.consumables?.characters?.find(c => c.key === k)?.consumables?.find(y => y.id === id);
@@ -23159,6 +23303,7 @@
     }
     if (el.dataset.wdxPreview !== undefined) {     // Try the new Wardrobe (preview), this browser: ui/wardrobe/ in the Outfit editor's place
       nw3Set(el.checked);
+      NW3.reveal = el.checked;
       wdRender(true);
       $('[data-wdx-preview]')?.focus();
       return;
@@ -23186,6 +23331,13 @@
       if (el.checked) set.add(el.dataset.cardBack); else set.delete(el.dataset.cardBack);
       S.mainKey = ''; renderMain();
       $(`[data-card-back="${el.dataset.cardBack}"]`)?.focus();
+      return;
+    }
+    if (el.dataset.magBack !== undefined) {          // a group ticked for Put magazine scans back (MAGAZINE STYLES)
+      const s = slotOf(S.slot), set = magBack(s.file);
+      if (el.checked) set.add(el.dataset.magBack); else set.delete(el.dataset.magBack);
+      S.mainKey = ''; renderMain();
+      $(`[data-mag-back="${el.dataset.magBack}"]`)?.focus();
       return;
     }
     if (el.dataset.cardGive !== undefined || el.dataset.cardWho !== undefined) {   // the cards' pocket option and whose (collectibles2)
@@ -23284,7 +23436,16 @@
   });
 
   // ------------------------------------------------------------ start
-  const openHash = () => { if (location.hash === '#usage') { S.manualView = 'usage'; S.mainKey = ''; renderMain(); renderStatus?.(); } };
+  const openHash = () => {
+    if (location.hash === '#usage') { S.manualView = 'usage'; S.mainKey = ''; renderMain(); renderStatus?.(); return; }
+    // a shared look's link (#wdx=SG1-L-... or SG1-J-..., ui/wardrobe/share.js LINK_PREFIX): the new Wardrobe, on for this
+    // visit (the switch isn't stored), on the code's character; its Share module reads the link and puts the look on
+    const m = /^#wdx=(?:SG1-([LJ])-)?/i.exec(location.hash);
+    if (!m) return;
+    NW3.on = true; NW3.failed = ''; NW3.reveal = true;
+    if (m[1]) S.wd.who = m[1].toUpperCase() === 'J' ? 'jason' : 'lucia';
+    S.wd.sub = 'editor'; S.tab = 'wardrobe'; S.mainKey = ''; renderMain();
+  };
   window.addEventListener('hashchange', openHash);
   takeCarry();                                   // after a reload for a new version: the edits, save, tab and PS5 it had
   api('/api/network', {}).catch(() => {});

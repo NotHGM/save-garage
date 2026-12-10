@@ -43,6 +43,6 @@ export function create(ctx = {}) {
   const stats = () => ({fps: 0, frameMs: 0, drawCalls: 0, triangles: 0, gpuBytes: 0, hd: {done: 0, total: 0}, tier: 'web', who, preset, staged: !!stage});
   // the three.js objects for lane B (null until a scene exists): {THREE, scene, camera, renderer, viewer}
   const three = () => null;
-  function dispose() { el?.querySelector('[data-wdx-view]')?.remove(); el = null; stage = null; }
+  function dispose() { el?.querySelector?.('[data-wdx-view]')?.remove?.(); el = null; stage = null; }
   return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, setQuality, setStage, renderTo, stats, three, dispose};
 }

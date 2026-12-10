@@ -72,6 +72,18 @@ WHAT IT CHANGES
   offers it on its own for saves edited by an older version (savedit edit 'fixVariants', which raises the garments
   too).
 
+A VARIANT NOBODY HOLDS ANY MORE (1.57.0; zymdog on Discord, 10 Dec 2026: the game still crashed with the Fairview
+  Kalinga .50 after Reset to the standard kit)
+  Add all for one gun (Weapon parts) gave the Kalinga .50 its Convict and Black Eagle Import kits, and this module put
+  both at 15, as every owned variant is. gungear.py's Remove and Reset took the kit rows out again, but the states
+  stayed at 15: a variant marked owned with no row of it anywhere, which the game-written saves never hold (10 saves,
+  all 21 inventories each: 914 variants nobody holds at 0, and only fa12e791, the unnamed kit the game itself moves
+  between 14 and 15, otherwise). Whether that is what the game trips on isn't known. Now a weapon variant at state 15
+  (bits 0 to 3 set) that no inventory of the save holds a row of goes back to state & ~15 (0 from 15), as an unowned
+  one is: after gungear.apply, after every items and guns edit (after_edit), and with "Make added weapon variants
+  equippable" (status 'stale': how many) for a save an earlier version left so. fa12e791 is left alone, and so is
+  every variant when an inventory can't be read.
+
 REFUSED (FeatureError): unlock_layout (a section naming either key doesn't hold both once at the top of its payload,
 as an int_array and a char_array of the same length; an id twice; a state that isn't 0-255), verify_failed.
 A save with no unlock lists, or no inventory Save Garage can read, has nothing to raise.
@@ -103,6 +115,9 @@ VARIANT_KITS = frozenset(int(e['id'], 16) for e in itemcatalog.ITEMS if e['k'] =
 # garments: the catalogue's clothing (the wardrobe list's items, not the game's own piercings); owned ones at state 0
 # are hidden in the wardrobe (see GARMENTS)
 GARMENTS = frozenset(int(e['id'], 16) for e in itemcatalog.ITEMS if e['k'] == 'clothing')
+# a variant the game itself puts at 14 or 15 while nobody holds it (A VARIANT NOBODY HOLDS ANY MORE): never lowered
+GAME_UNHELD = frozenset({0xfa12e791})
+STALE_LABEL = 'Weapon variants no longer held, no longer marked owned'
 
 
 def _lists(s):
@@ -151,12 +166,48 @@ def owned(s):
     return {k: tuple(v) for k, v in out.items()}
 
 
+def held(s):
+    """Every item id a row of any inventory of the save holds (all 21, not only Lucia's and Jason's: a stash or a car
+    may hold a kit), or None when an inventory can't be read."""
+    try:
+        _, invs = guns._inventories(s.text(money.SEC_INV))
+        out = set()
+        for inv in invs:
+            for L in guns.LISTS:
+                if not isinstance(inv, dict) or L not in inv:
+                    continue
+                col = inv[L][money.K_ITEM]
+                vals = col if isinstance(col, list) else col.get('$data', [])
+                out |= {int(v) & fl.M32 for v in vals}
+        return out
+    except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return None
+
+
+def _stale(found, s, have):
+    """{variant id: (section index, position, old, new)}: the variants at state 15 nobody holds a row of any more, back
+    to state & ~15 (A VARIANT NOBODY HOLDS ANY MORE)."""
+    cand = [k for k, (_, _, v) in found.items() if k in VARIANT_KITS and k not in GAME_UNHELD and k not in have
+            and v & OWNED == OWNED]
+    if not cand:
+        return {}
+    rows = held(s)
+    if rows is None:
+        return {}
+    return {k: found[k][:2] + (found[k][2], found[k][2] & ~OWNED) for k in cand if k not in rows}
+
+
 def _plan(s):
-    """(owned variants and garments, {id: (section index, position, old, new)} to raise, [unlisted variant ids],
-    lists)."""
+    """(owned variants and garments, {id: (section index, position, old, new)} to raise or, for a variant nobody holds
+    any more, to lower (_stale), [unlisted variant ids], lists)."""
     have = owned(s)
-    if not have:
-        return have, {}, [], {}
+    if not have:                                    # nothing to raise: only a variant nobody holds may need lowering
+        try:
+            found, lists = _lists(s)
+        except fl.FeatureError:
+            return have, {}, [], {}
+        stale = _stale(found, s, have)
+        return have, stale, [], lists if stale else {}
     found, lists = _lists(s)
     todo, unlisted = {}, []
     for k in sorted(have):
@@ -168,6 +219,7 @@ def _plan(s):
         new = old | OWNED if k in VARIANT_KITS else (OWNED if old == 0 else old)
         if new != old:
             todo[k] = (n, pos, old, new)
+    todo.update(_stale(found, s, have))
     return have, todo, unlisted, lists
 
 
@@ -175,7 +227,7 @@ def status(b):
     """What the Wardrobe and gear section shows: {'count': owned variants not yet equippable, 'ids': [hex], 'owned':
     owned variants, 'unlisted': owned variants in neither list, 'garments': owned garments hidden at state 0,
     'problem': None or a refusal code}. Read only."""
-    empty = {'count': 0, 'ids': [], 'owned': 0, 'unlisted': 0, 'garments': 0}
+    empty = {'count': 0, 'ids': [], 'owned': 0, 'unlisted': 0, 'garments': 0, 'stale': 0, 'staleIds': []}
     try:
         s = fl.Save(b)
         have, todo, unlisted, _ = _plan(s)
@@ -183,10 +235,12 @@ def status(b):
         return dict(empty, problem=str(e))
     except (money.SaveError, ValueError, KeyError, TypeError, IndexError):
         return dict(empty, problem='unlock_layout')
-    variants = [k for k in todo if k in VARIANT_KITS]
+    variants = [k for k in todo if k in VARIANT_KITS and todo[k][3] > todo[k][2]]
+    stale = [k for k in todo if k in VARIANT_KITS and todo[k][3] < todo[k][2]]
     return {'count': len(variants), 'ids': [fl.hexid(k) for k in variants],
             'owned': sum(1 for k in have if k in VARIANT_KITS), 'unlisted': len(unlisted),
-            'garments': len(todo) - len(variants), 'problem': None}
+            'garments': len(todo) - len(variants) - len(stale), 'stale': len(stale), 'staleIds': [fl.hexid(k) for k in stale],
+            'problem': None}
 
 
 def apply(b, choice=True):
@@ -195,8 +249,15 @@ def apply(b, choice=True):
     applying it again changes nothing."""
     if choice is not True and choice != {'variants': 'owned'}:
         raise fl.FeatureError('bad_request')
+    return _apply(b)
+
+
+def _apply(b, only_unheld=False):
+    """apply(b), or with only_unheld only the variants nobody holds any more lowered (after_removal)."""
     s = fl.Save(b)
     have, todo, unlisted, lists = _plan(s)
+    if only_unheld:
+        todo = {k: v for k, v in todo.items() if k in VARIANT_KITS and v[3] < v[2]}
     if not todo:
         return b, []
     per = defaultdict(list)
@@ -222,18 +283,33 @@ def apply(b, choice=True):
     s2 = fl.Save(out)                               # read back: each one at its new state, nothing left to raise
     found2, _ = _lists(s2)
     _, todo2, _, _ = _plan(s2)
+    if only_unheld:
+        todo2 = {k: v for k, v in todo2.items() if k in VARIANT_KITS and v[3] < v[2]}
     if todo2 or any(found2.get(k, (None, None, None))[2] != new for k, (_, _, _, new) in todo.items()):
         raise fl.FeatureError('verify_failed')
     log = []
-    for label, part in ((LABEL, [k for k in todo if k in VARIANT_KITS]),
-                        (GARMENT_LABEL, [k for k in todo if k not in VARIANT_KITS])):
+    for label, part in ((LABEL, [k for k in todo if k in VARIANT_KITS and todo[k][3] > todo[k][2]]),
+                        (GARMENT_LABEL, [k for k in todo if k not in VARIANT_KITS]),
+                        (STALE_LABEL, [k for k in todo if k in VARIANT_KITS and todo[k][3] < todo[k][2]])):
         if part:
-            log.append({'what': 'items', 'step': FEATURE, 'label': label, 'from': '', 'to': len(part),
-                        'ids': [fl.hexid(k) for k in part], 'states': {fl.hexid(k): list(todo[k][2:]) for k in part},
-                        'owners': {fl.hexid(k): list(have[k]) for k in part}})
+            log.append({'what': 'items', 'step': FEATURE if label != STALE_LABEL else 'variant_unheld', 'label': label,
+                        'from': '', 'to': len(part), 'ids': [fl.hexid(k) for k in part],
+                        'states': {fl.hexid(k): list(todo[k][2:]) for k in part},
+                        'owners': {fl.hexid(k): list(have.get(k, ())) for k in part}})
     log[0]['unlisted'] = [fl.hexid(k) for k in unlisted]
     log[0]['bytes'] = len(out) - len(b)
     return out, log
+
+
+def after_removal(b):
+    """For gungear.apply (1.57.0): every weapon variant nobody holds a row of any more back from state 15 (A VARIANT
+    NOBODY HOLDS ANY MORE), nothing else; (b, []) when the save's unlock lists aren't as expected."""
+    try:
+        return _apply(b, only_unheld=True)
+    except fl.FeatureError as e:
+        if str(e) != 'unlock_layout':
+            raise
+        return b, []
 
 
 def after_edit(b):

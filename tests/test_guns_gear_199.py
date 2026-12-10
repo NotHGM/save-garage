@@ -162,8 +162,11 @@ class GiveEverythingForOneGun(unittest.TestCase):
         guns.check_kept(guns.held_weapons(self.b), guns.held_weapons(out))   # nothing the gun had changed
 
     def test_the_old_shape_is_marked_and_reset_undoes_it_byte_for_byte(self):
-        # what 1.55.0 wrote: every row not fitted (built here by turning the flags of the new rows off)
-        out, _ = items.apply(self.b, give_everything(self.b, 'lucia', CARBINE))
+        # what 1.55.0 and 1.56.0 wrote, past what the game keeps on a gun (1.57.0 leaves that out: items.py WHAT ONE GUN
+        # HOLDS), built here with the limits lifted
+        from unittest.mock import patch
+        with patch.multiple(items, GAME_MAX_KITS=999, GAME_MAX_PARTS=999, GAME_MAX_PER_SLOT=999):
+            out, _ = items.apply(self.b, give_everything(self.b, 'lucia', CARBINE))
         g = gungear.read(out)['lucia']['guns'][CARBINE]
         self.assertTrue({'many_camos', 'many_kits', 'many_parts', 'many_in_slot'} <= set(g['odd']), g['odd'])
         self.assertGreater(g['reset']['rows'], 200)

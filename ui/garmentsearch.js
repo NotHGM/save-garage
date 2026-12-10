@@ -39,9 +39,11 @@
     ['hoodie', 'hooded sweatshirt', 'hooded top']];
   const STOP = new Set(['a', 'an', 'the', 'with', 'and', 'of', 'for', 'in', 'on', 'to', 'my', 'outfit', 'outfits', 'some', 'that', 'this']);
 
-  // lower case, no accents, letters and digits only (others become spaces), one space between words
+  // lower case, no accents, letters and digits only (others become spaces), one space between words. Every combining
+  // mark goes, not only the Latin accents: NFKD splits Arabic letters with a hamza (أ, ؤ, ئ) and Japanese voiced kana
+  // (が) into a letter and a mark, and a mark left in would become a space in the middle of the word
   function fold(s) {
-    return String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    return String(s ?? '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
       .replace(/[ßæœøłđðþı]/g, c => FOLD[c]).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   }
   // a word's plain forms: itself and its singular (English and the Romance languages' plural endings), and the words

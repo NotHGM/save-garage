@@ -12,9 +12,12 @@ export const CAMERAS = Object.freeze(['full', 'upper', 'face', 'hands', 'feet', 
 export const HISTORY_MAX = 100;                                            // undo steps kept per character
 export const DRAFT_KEY = 'sg-wdx-draft:';                                  // + the save's file ('demo' without one)
 
-// an outfit being built: the pieces worn (each garment once), and what the save needs to write it into an outfit slot
+// an outfit being built: the pieces worn (each garment once), and what the save needs to write it into an outfit slot.
+// allowUnwritten is the outfit's own experimental switch (the engine's per-slot 'allowUnwritten'); allowUntested and
+// acknowledgeUnverified are the character's (the engine's per-character options), kept here because each character has
+// one draft, so turning one on or off is an undo step like any other change.
 export function emptyOutfit(who) {
-  return {who, slot: null, label: null, flag: 0, allowUnwritten: false, pieces: []};
+  return {who, slot: null, label: null, flag: 0, allowUnwritten: false, allowUntested: false, acknowledgeUnverified: false, pieces: []};
 }
 // a piece: {id: 8 hex garment, state: 8 hex StateName or null (the builder picks the game's), hidden, pinned}
 export const piece = (id, state = null) => ({id, state, hidden: false, pinned: false});
@@ -114,6 +117,15 @@ export function create(ctx = {}) {
   const canUndo = who => hist[who_(who)].undo.length > 0;
   const canRedo = who => hist[who_(who)].redo.length > 0;
   const history = who => { const h = hist[who_(who)]; return {undo: h.undo.map(x => x.label), redo: h.redo.map(x => x.label)}; };
+  // the starting draft of a character who has none yet (what the save shows them wearing): no undo step, and only while
+  // the draft is empty and has no history, so it never replaces work. Answers whether it was used.
+  function seed(who, next) {
+    const w = who_(who ?? next?.who);
+    if (!next || !Array.isArray(next.pieces) || state.outfits[w].pieces.length || hist[w].undo.length || hist[w].redo.length) return false;
+    put(w, {...emptyOutfit(w), ...clone(next), who: w});
+    changed(w, '');
+    return true;
+  }
   // start over for a character (another save, say): an empty draft and no history
   function reset(who) {
     for (const w of who ? [who_(who)] : WHO) { hist[w] = {undo: [], redo: []}; put(w, emptyOutfit(w)); changed(w, ''); }
@@ -143,5 +155,5 @@ export function create(ctx = {}) {
   // a lane's own slice (created on first use); a plain object the lane may change in place
   function ext(lane) { return (state.ext[lane] ||= {}); }
   function dispose() { subs.clear(); }
-  return {get, set, subscribe, outfit, commit, undo, redo, canUndo, canRedo, history, reset, persist, restore, ext, dispose};
+  return {get, set, subscribe, outfit, commit, seed, undo, redo, canUndo, canRedo, history, reset, persist, restore, ext, dispose};
 }
