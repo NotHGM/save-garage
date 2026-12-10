@@ -7,8 +7,8 @@
     catalogue, the game's text and the one save on this machine that holds them (another console's), where present;
   * the pig police '95 Impaler SZ as a game configuration look (impaler5 configuration 8, tools/gen_garagevariants.py
     LOOKS), checked against the game's vehicle data where present and added to a real save, read back;
-  * the "Anime Akane" isn't offered: none of the Akane's game data is it (the research note says why); checked here
-    so a later look doesn't pass for it unnoticed.
+  * the "Anime Akane": not found in the Akane's game data here; a player's share code later showed it is the Akane's
+    configuration 5, whose livery part liveries.json doesn't list. It is offered since (tests/test_anime_akane_157.py).
 """
 import json
 import os
@@ -198,11 +198,12 @@ class PigPoliceImpaler(unittest.TestCase):
 
 
 class AnimeAkane(unittest.TestCase):
-    """Not offered: no configuration, standout or look of the Akane is the anime one (requests-157.md)."""
+    """requests-157.md found no anime Akane in liveries.json; a player's share code later showed it is configuration 5
+    (offered since: tests/test_anime_akane_157.py). Its Mystery Paint Job stays in the Mod shop."""
 
-    def test_nothing_offered_for_it(self):
-        mine = [r['name'] for (m, _), r in standout.ALL.items() if m == AKANE]
-        self.assertEqual(mine, ["Cousin Carlo's Akane"])
+    def test_offered_now(self):
+        mine = sorted(r['name'] for (m, _), r in standout.ALL.items() if m == AKANE)
+        self.assertEqual(mine, ['Anime Akane', "Cousin Carlo's Akane"])
         self.assertIn(0x8eabb35f, garagemods.words(garagemods.MODS[AKANE]['livery'][0]))   # its Mystery Paint Job, in the Mod shop
         self.assertEqual(garagemods.NAME[0x8eabb35f], 'Mystery Paint Job')
 
@@ -211,7 +212,7 @@ class AnimeAkane(unittest.TestCase):
         brands = json.load(open(LIVERIES, encoding='utf-8'))['vehicles']['akane']
         own = {s['part'] for b in brands if b.get('tags') for s in b['stickers']}
         self.assertEqual(own, {'1b3e3801', '9c775a67', 'a42104bf', 'bd1d3c91', 'cdaa5a4c', 'd4057129', 'ed3ff2a9',
-                               'f73991d6', 'fe7f7f19'})                    # nine business ads, no anime one
+                               'f73991d6', 'fe7f7f19'})                    # nine business ads: the anime one isn't listed
         self.assertNotIn('8eabb35f', {s['part'] for b in brands for s in b['stickers']})
 
 

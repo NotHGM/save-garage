@@ -68,6 +68,7 @@ import garagedata as gd
 import garagelooks as gl
 import garagemods as gm
 import garagestock as gs
+import standout
 import standoutdata as sd
 import vehiclenames as vn
 import vehicleshare_data as vd
@@ -801,7 +802,9 @@ def catalogue_check(car):
             raise _err('share_wrong_part', _h(sl))
     _rows_check(rows)
     preset = int(car['preset'], 16)
-    so = sd.RECIPES.get((mh, preset)) or gl.LOOKS.get((mh, preset))
+    # the build the preset names, for the page ("Configuration: ..."): a standout, a game configuration look (1.57.0:
+    # also garagevariants' looks, such as the Anime Akane a player's code holds) or a game standout. Display only.
+    so = standout.recipe(mh, preset)
     return {'model': car['model'], 'label': g.model_label(mh), 'class': m['class'], 'tag': m['tag'],
             'variant': so['name'] if so else None, 'edition': m['edition'] or None}
 
