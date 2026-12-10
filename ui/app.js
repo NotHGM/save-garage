@@ -5888,7 +5888,11 @@
   const gg3Rgb = (id, g) => gg3Of(id)?.rgb || (g ? w3dRgb(g) : 'var(--sg-surface-1)');
   // the texts a search looks through for a variant: its colour (in both languages) and its family's mesh words
   // (the colour it looks too, Save Garage's nearest colour word to its swatch, and whose it is)
-  const gg3Hay = id => { const v = gg3Of(id); if (!v) return []; return [gg3Colour(id), gg3Colour(id, true), v.looks, v.looks ? T(gg3Cap(v.looks)) : '', ...(v.fam.words || []), ...gg3Words(v.fam), v.fam.name, whoName(v.fam.who)]; };
+  // (1.57.0) and the other names the game gives the item (engine garmentnames.ALSO: Lucia's Boxing Glove Pendant is the
+  // game's "Tomás Pendant"), in English and the page's language. Every wardrobe search reads this: Clothing & style's
+  // list and its whole-family search, and the Outfit editor's picker
+  const gnAlso = id => (S.catalog?.also?.[id] || []).flatMap(w => [w, T(w)]);
+  const gg3Hay = id => { const v = gg3Of(id), also = gnAlso(id); if (!v) return also; return [gg3Colour(id), gg3Colour(id, true), v.looks, v.looks ? T(gg3Cap(v.looks)) : '', ...(v.fam.words || []), ...gg3Words(v.fam), v.fam.name, whoName(v.fam.who), ...also]; };
   // the picture beside a family follows the colour pointed at or focused (data-gg3-pic on a swatch: its thumbnail; the
   // tile's .gg3-cur says its colour), so each colour can be seen before it is picked
   for (const ev of ['pointerover', 'focusin']) document.addEventListener(ev, e => {

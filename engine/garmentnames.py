@@ -31,6 +31,13 @@ ADDED BY HAND (1.57.0, the rows a regeneration makes from gamenames.py): the gam
 ADDED BY HAND (1.57.0, drawn rows): the pieces of the story looks added in 1.57.0 (Jason's American football look 229,
   Lucia's look 141): 994934ad, 942d1041, 58efc386, b94f5998, b1466056, 72f8d078, 1b87bd57, their words translated in
   the page's other languages (the translated names table's hand block).
+ADDED BY HAND (1.57.0, put back after a regeneration): ALSO (after LABELS), item hash -> other names the game (or the
+  players, after the game's words) give it, which the page's wardrobe searches find it by as well as by its name (in
+  English and, through the page's translations, ui/i18n, in its language). c3a087dc, Lucia's Boxing Glove Pendant (Gold) in the item database: the
+  game's shared wardrobe script names it "Tomás Pendant" (label af9a85cb, pushed after the item three times, then
+  "Wear"; no other garment is near it), and the motel manager script (motelspeaktomanager) uses it six times, which fits
+  the game's text "She's holding on to your necklace as collateral" (label 8331d962, the motel rent).
+  Discord, adamd5712, asking for "Lucia's Tomas necklace": a search for "Tomas" found nothing.
 CHANGED BY HAND (1.56.0): 94cb20e2, a6e45ac6 (night vision goggles), 0ba2a683 and 37291f24 (the Headliners T-shirt) carry
   their garments.EVIDENCE labels, the 'tested' rows a regeneration would make from them.
 """
@@ -5760,6 +5767,9 @@ LABELS = {
 }
 import tryonpieces as _tryon  # noqa: E402  (1.54.0: other characters' pieces to try on, names in English)
 LABELS.update(_tryon.labels())
+ALSO = {
+    "c3a087dc": ["Tomás Pendant", "Tomás necklace"],
+}
 
 
 def parts(h):
