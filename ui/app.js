@@ -298,6 +298,9 @@
     // Story hairstyles (storyhair.py)
     save_no_hair: 'No hairstyle of Lucia’s was found in this save, so her hair is left as it is.',
     save_hair_layout: 'Lucia’s hair in this save doesn’t look the way Save Garage expects, so it is left as it is.',
+    // Character glitches (mmchar.py, My Mods)
+    save_wardrobe_experimental_off: 'Character glitches are experimental: turn on Experimental options at the top of Wardrobe and gear first.',
+    save_glitch_no_looks: 'Character glitches found no look of this character in this save that it can change, so nothing was put on. Play past the start of the Prologue, save in the game and download the save again.',
     // the Barber (barber.py)
     save_barber_layout: 'This character’s looks in this save aren’t stored the way the game writes them, so their hair is left as it is.',
     save_barber_no_hair: 'None of this character’s looks in this save holds a hairstyle yet, so there is nothing to change. Play past the prologue, save, and try again.',
@@ -818,9 +821,9 @@
     xbox_broker_timeout: PB.xbox_signed_out, xbox_broker_failed: PB.xbox_signed_out, xbox_signin_expired: PB.xbox_signed_out, xbox_broker_closed: PB.xbox_account_changed});
   // families: a code with no entry of its own gets its family's card, with the code's own ERR text as Why
   const PB_FAMILY = [
-    [/^save_(.*_layout|not_jsav|ledger_not_found|unproven_format|award_condition|fog_(version|entry|repeat)|card_items_unknown|watch_items_unknown|look_layout)$|^enc_bad_|^enc_no_(keystone|sfo|template|layout|account)$/,
+    [/^save_(.*_layout|not_jsav|ledger_not_found|unproven_format|award_condition|fog_(version|entry|repeat)|card_items_unknown|watch_items_unknown|look_layout|glitch_no_looks)$|^enc_bad_|^enc_no_(keystone|sfo|template|layout|account)$/,
       {tone: 'warn', title: 'Save Garage left this part of the save alone', steps: [PB_SAFE, 'Download the save again and try once more.', 'If it still happens, Save Garage needs an update. ' + PB_SEND]}],
-    [/^save_(experimental_only|unverified|vehicles_unverified|experimental_off|gang_experimental_off|parking_only|no_parts_record|edition_not_owned|edition_not_delivered|model_not_garageable)$/,
+    [/^save_(experimental_only|unverified|vehicles_unverified|experimental_off|gang_experimental_off|wardrobe_experimental_off|parking_only|no_parts_record|edition_not_owned|edition_not_delivered|model_not_garageable)$/,
       {tone: 'warn', title: 'This needs Experimental turned on', steps: ['Turn on Experimental in that section.', 'Save again.']}],
     [/^save_(unverified_garment|garment_dropped|unknown_label|bad_label|unverified_flag|slot_clash|unnamed_outfit|too_many_kits|hides_outfit|unknown_state|bad_state|slot_worn|outfit_slot_twice|bad_export|unverified_slot|not_owned|no_wardrobe_row|unknown_item|not_compatible|bad_hash|kept_elsewhere|same_slot)$/,
       {tone: 'warn', title: 'An outfit can’t be saved yet', steps: ['Open that outfit in the Outfit editor and change it.', 'Save again.'], fix: {go: {tab: 'wardrobe', wd: 'editor'}, label: 'Open the Outfit editor'}}],
@@ -3436,6 +3439,7 @@
     for (const op of ['add', 'remove']) for (const p of a.tattoos?.[op] || []) (d.tattoos ||= {})[`${p.owner}:${p.item}`] = {owner: p.owner, item: p.item, op};   // saved with tattoos
     if (a.barber && typeof a.barber === 'object' && bbCount(a.barber)) d.barber = bbEdit(a.barber);   // saved with Barber picks
     if (a.nails && typeof a.nails === 'object' && nlCount(a.nails)) d.nails = nlEdit(a.nails);   // saved with nail salon picks
+    if (a.mmChar && typeof a.mmChar === 'object') { const m = mcFromApplied(a.mmChar); if (m) d.mmChar = m; }   // saved with Character glitches (My Mods)
     if (a.garage) gaMerge(d, a.garage, true);
     if (a.world) d.world = JSON.parse(JSON.stringify(a.world));
     if (a.completion) d.completion = JSON.parse(JSON.stringify(a.completion));
@@ -3504,6 +3508,7 @@
                            ...(ttCount(d.tattoos) ? {tattoos: ttEdit(d.tattoos)} : {}),
                            ...(bbCount(d.barber) ? {barber: bbEdit(d.barber)} : {}),
                            ...(nlCount(d.nails) ? {nails: nlEdit(d.nails)} : {}),
+                           ...(mcCount(d.mmChar) ? {mmChar: mcEdit(d.mmChar)} : {}),
                            ...(gaCount(d.garage) ? {garage: gaEdit(d.garage)} : {}),
                            ...(consCount(d.consumables) ? {consumables: JSON.parse(JSON.stringify(d.consumables))} : {}),
                            ...(consCount(d.missingAmmo) ? {missingAmmo: JSON.parse(JSON.stringify(d.missingAmmo))} : {}),
@@ -3575,7 +3580,7 @@
     + (Array.isArray(g?.standout) ? g.standout.length : 0);
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
                          + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gaCount(d.garage)
-                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + fiCount(d.fixInventory)
+                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + fiCount(d.fixInventory) + mcCount(d.mmChar)
                          + consCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
   const worldKey = w => stable(w || {});
@@ -3595,7 +3600,7 @@
   const rcKey = r => [...(r?.all || [])].sort().join(',') + '/' + rmKey(r);    // Remove owned clothing ({all, remove}), the same way
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
-    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails))
+    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + gunsKey(e?.consumables) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',');          // consumables' and missing ammo's picks have the guns' shape {who: [ids]}; outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
 
@@ -3613,7 +3618,7 @@
     const out = {...d};
     for (const k of DRAFT_PARTS) if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {};
     if (out.fixInventory != null && !Array.isArray(out.fixInventory)) delete out.fixInventory;
-    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'removeClothes', 'gunGear']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
+    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
     try { norm(draftList(out)); editCount(out, ''); } catch { return null; }
     return out;
   }
@@ -6522,6 +6527,7 @@
     if (inv && inv.state === 'repairable') avail++;
     if ((d.fixInventory || []).includes(who)) staged++;
     if (shCount(d.storyHair)) staged += shCount(d.storyHair);
+    staged += Object.keys(d.mmChar?.[who]?.add || {}).length + Object.keys(d.mmChar?.[who]?.drop || {}).length + (d.mmChar?.model ? 1 : 0);   // Character glitches (My Mods)
     staged += (d.equip?.[who]?.equip?.length || 0) + (d.equip?.[who]?.unequip?.length || 0);
     return {avail, staged};
   }
@@ -6637,6 +6643,7 @@
     return wd3Intro('wrench', 'Change hairstyles, put on an item by its code, and fix the shops and the wardrobe.', '', `<button type="button" class="link" data-act="wd-tattoos">Tattoos are under Clothing &amp; style</button>`) + `<div class="wd-tools-grid">
       <section class="group wd-tool-sec">${shBlock(s, true)}</section>
       <section class="group wd-tool-sec">${eqMain(s, who)}</section>
+      <section class="group wd-tool-sec mc-sec">${mcBlock(s, who)}</section>
       ${fixes ? `<div class="wd-fixes-wrap">${fixes}</div>` : ''}</div>`;
   }
   // 1.53.0 redesign: the title and one sentence (the rest under How it works), Who (two big toggles), the five parts as
@@ -7410,6 +7417,269 @@
     $(`[data-bb="${CSS.escape(kind)}"][data-bb-who="${CSS.escape(who)}"][data-bb-id="${CSS.escape(id || '')}"]`)?.focus({preventScroll: true});
   }
 
+  // ---- MY MODS: CHARACTER GLITCHES (engine/mmchar.py), ported in 1.57.0 from expcodes' fork "Save Garage: My Mods
+  // edition" (github.com/expcodes/save-garage, GPL-3.0) with permission of the licence; credited in CREDITS.md and in
+  // MC_MINE. Any look kit on Lucia or Jason (the other one's tattoos and clothes, other characters' hair, NPC-only hair,
+  // colours and tattoos the story doesn't sell, two hairstyles at once), kits taken off, and the player model swap.
+  // EXPERIMENTAL: usable only with the Wardrobe's Experimental options on (wdExp); off, the block is one line with
+  // WD_EXP_GO, and the picks already staged stay listed and can be taken back. The engine refuses the edit without
+  // experimental: true (mmchar.py EXPERIMENTAL). GET /api/mymods/char reads the kits and model (with the catalogue once).
+  // Draft: d.mmChar = {lucia: {add: {hex: name}, drop: {hex: name}}, jason: {...}, model: {id, name}}; the edit
+  // (mcEdit) {experimental: true, lucia: {add: [hex], drop: [hex]}, jason: {...}, model: hex}.
+  const MC = {data: {}, busy: {}, ref: {}, q: '', fresh: new Set(), t: 0, nowOpen: false};
+  const MC_WHO = ['lucia', 'jason'];
+  const MC_BADGE = '<span class="pm-badge" title="Character glitches (My Mods), a feature by expcodes ported into Save Garage">My Mods</span>';
+  const MC_MINE = 'Character glitches (My Mods) is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage. It writes look pieces and a player model that no save the game wrote has, so it is experimental.';
+  const MC_WARN = 'The game can drop pieces when the save loads, the look can glitch, and the model swap can make the game refuse the save or crash. Not tested on a PS5. Keep a backup of your save.';
+  const MC_OFF = 'Character glitches are an experimental option.';
+  const mcObj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  function mcCount(m) {
+    m = mcObj(m);
+    let n = m.model ? 1 : 0;
+    for (const w of MC_WHO) n += Object.keys(mcObj(mcObj(m[w]).add)).length + Object.keys(mcObj(mcObj(m[w]).drop)).length;
+    return n;
+  }
+  function mcEdit(m) {
+    m = mcObj(m);
+    const o = {experimental: true};
+    for (const w of MC_WHO) { const a = Object.keys(mcObj(mcObj(m[w]).add)).sort(), r = Object.keys(mcObj(mcObj(m[w]).drop)).sort(); if (a.length || r.length) o[w] = {add: a, drop: r}; }
+    if (m.model?.id) o.model = m.model.id;
+    return o;
+  }
+  function mcFromApplied(a) {
+    const o = {};
+    for (const w of MC_WHO) {
+      const x = a?.[w];
+      if (!x) continue;
+      const add = Object.fromEntries((x.add || []).map(h => [h, h])), drop = Object.fromEntries((x.drop || []).map(h => [h, h]));
+      if (Object.keys(add).length || Object.keys(drop).length) o[w] = {add, drop};
+    }
+    if (a?.model) o.model = {id: a.model, name: a.model};
+    return mcCount(o) ? o : null;
+  }
+  function mcName(f, h) {
+    const R = MC.data[f];
+    return R?.catalogue?.find(x => x.id === h)?.n || Object.values(R?.characters || {}).flatMap(c => c.kits || []).find(k => k.id === h)?.name
+      || R?.models?.find(x => x.id === h)?.name || null;
+  }
+  const mcLabel = (f, h, n) => (n && n !== h ? n : mcName(f, h)) || h;
+  function mcTidy(d) {
+    const m = d.mmChar;
+    if (!m) return;
+    for (const w of MC_WHO) if (m[w] && !Object.keys(m[w].add || {}).length && !Object.keys(m[w].drop || {}).length) delete m[w];
+    if (!mcCount(m)) delete d.mmChar;
+  }
+  const MC_LINE = {lucia: ['Character glitch, put on (Lucia)', 'Character glitch, taken off (Lucia)'], jason: ['Character glitch, put on (Jason)', 'Character glitch, taken off (Jason)']};
+  function mcReview(m, file) {
+    const out = [];
+    for (const w of MC_WHO) {
+      const x = m?.[w];
+      if (!x) continue;
+      for (const [h, n] of Object.entries(x.add || {})) out.push({label: MC_LINE[w][0], value: '', newValue: mcLabel(file, h, n)});
+      for (const [h, n] of Object.entries(x.drop || {})) out.push({label: MC_LINE[w][1], value: mcLabel(file, h, n), newValue: '-'});
+    }
+    if (m?.model) out.push({label: 'Player model swap (My Mods)', value: MC.data[file]?.modelName || MC.data[file]?.model || '', newValue: mcLabel(file, m.model.id, m.model.name)});
+    return out;
+  }
+  async function mcLoad(s) {
+    const f = s.file;
+    if (MC.busy[f]) return;
+    MC.busy[f] = true;
+    const need = !MC.data[f]?.catalogue;
+    try {
+      const r = await api(`/api/mymods/char?file=${encodeURIComponent(f)}${need ? '&cat=1' : ''}&t=${Date.now()}`);
+      if (!need) r.catalogue = MC.data[f].catalogue;
+      MC.data[f] = r;
+    } catch (e) { MC.data[f] = {error: e.code || String(e), catalogue: MC.data[f]?.catalogue}; }
+    MC.ref[f] = s.applied;
+    MC.busy[f] = false;
+    if (S.tab === 'wardrobe') wdRender(true);
+  }
+  // what is staged, as chips that take it back: shown with Experimental on or off, so a pick never disappears from view
+  function mcStaged(s, who) {
+    const f = s.file, d = draftOf(f), m = d.mmChar?.[who] || {}, mp = d.mmChar?.model;
+    const chip = (label, act, id, cls, sym, tip) => `<li class="mm-chip${cls ? ' ' + cls : ''}"><span data-no-i18n>${esc(label)}</span><button type="button" data-act="${act}" data-id="${esc(id)}" data-who="${who}" title="${esc(tip)}" aria-label="${esc(tip)}">${sym}</button></li>`;
+    const add = Object.entries(m.add || {}).map(([h, n]) => chip(mcLabel(f, h, n), 'mc-unadd', h, MC.fresh.has(h) ? 'is-new' : '', '✕', 'Take off'));
+    const drop = Object.entries(m.drop || {}).map(([h, n]) => `<li class="mm-chip is-off"><s data-no-i18n>${esc(mcLabel(f, h, n))}</s><button type="button" data-act="mc-undrop" data-id="${esc(h)}" data-who="${who}" title="Keep it" aria-label="Keep it">↺</button></li>`);
+    return {add, drop, model: mp ? `<div class="mm-oncar"><span>Player model swap:</span> <b data-no-i18n>${esc(mcLabel(f, mp.id, mp.name))}</b><button type="button" class="btn small quiet" data-act="mc-unmodel">${ic('restore')}Undo the model swap</button></div>` : ''};
+  }
+  function mcBlock(s, who) {
+    const f = s.file, d = draftOf(f), exp = wdExp(), has = !!mcCount(d.mmChar);
+    const head = `<div class="section-head"><h3>Character glitches</h3> ${MC_BADGE} ${riskTag('experimental')}</div>`;
+    const warn = `<p class="callout warn mc-warn">${esc(T(MC_WARN))}</p>`;
+    const mine = `<p class="note mc-mine">${esc(T(MC_MINE))}</p>`;
+    if (!exp) {                                   // Experimental off: one line, and the picks already staged (to take back)
+      const st = mcStaged(s, who), o = d.mmChar?.[who === 'jason' ? 'lucia' : 'jason'], other = Object.keys(o?.add || {}).length + Object.keys(o?.drop || {}).length;
+      return `<div class="mc is-standalone">${head}<p class="note">${esc(MC_OFF)} ${esc(WD_EXP_GO)}</p>${has ? warn : ''}
+        ${st.add.length ? `<div class="mm-oncar"><ul class="mm-chips">${st.add.join('')}</ul></div>` : ''}${st.drop.length ? `<div class="mm-oncar"><ul class="mm-chips">${st.drop.join('')}</ul></div>` : ''}${st.model}
+        ${other ? `<p class="note">${esc(who === 'jason' ? 'Picks for Lucia are staged too: switch to Lucia to see them.' : 'Picks for Jason are staged too: switch to Jason to see them.')}</p>` : ''}</div>`;
+    }
+    const R = MC.data[f];
+    if ((!R || MC.ref[f] !== s.applied) && !MC.busy[f]) setTimeout(() => mcLoad(s));
+    if (!R) return `<div class="mc is-standalone">${head}${warn}${loading('Reading this save…')}</div>`;
+    if (R.error && !R.characters) return `<div class="mc is-standalone">${head}${warn}<p class="note">Can’t read the characters in this save. <span data-no-i18n>(${esc(R.error)})</span></p></div>`;
+    const m = d.mmChar?.[who] || {}, add = m.add || {}, drop = m.drop || {}, ch = R.characters?.[who] || {};
+    const st = mcStaged(s, who);
+    const cur = (ch.kits || []).filter(k => !add[k.id] && !drop[k.id]);
+    const wearing = cur.map(k => `<li class="mm-chip"><span data-no-i18n>${esc(k.name || k.id)}</span><button type="button" data-act="mc-drop" data-id="${esc(k.id)}" data-who="${who}" title="Take off" aria-label="Take off">✕</button></li>`).concat(st.drop);
+    const q = MC.q.trim().toLowerCase(), cat = R.catalogue || [];
+    const hits = q ? cat.filter(x => x.n.toLowerCase().includes(q) || x.id === q || x.k === q).slice(0, 80) : [];
+    const kindName = {tattoo: 'Tattoo', hair: 'Hair', piercing: 'Piercing', clothing: 'Clothing', colour: 'Hair colour'};
+    const whose = c => c === 'L' ? 'Lucia’s' : c === 'J' ? 'Jason’s' : c === 'LJ' ? 'Both' : c === 'npc' ? 'Not in the story' : 'Game';
+    const list = hits.map(x => `<li><button type="button" class="mc-hit${add[x.id] ? ' is-on' : ''}" data-act="mc-add" data-id="${esc(x.id)}" data-n="${esc(x.n)}" data-who="${who}" aria-pressed="${!!add[x.id]}"><span data-no-i18n>${esc(x.n)}</span><span class="ge-fine"><span>${kindName[x.k] || esc(x.k)}</span> · <span>${whose(x.c)}</span></span></button></li>`).join('');
+    const models = R.models || [], mp = d.mmChar?.model;
+    const mopts = `<option value="">${esc(T('Keep as it is'))}</option>`
+      + models.filter(x => x.id !== R.model).map(x => `<option value="${esc(x.id)}"${mp?.id === x.id ? ' selected' : ''}>${esc(x.name)} (${esc(x.model)})</option>`).join('')
+      + (mp && !models.some(x => x.id === mp.id) ? `<option value="${esc(mp.id)}" selected>${esc(mcLabel(f, mp.id, mp.name))}</option>` : '');
+    const intro = who === 'jason' ? 'Puts any look piece on Jason: Lucia’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of his looks.'
+      : 'Puts any look piece on Lucia: Jason’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of her looks.';
+    const nowSum = who === 'jason' ? `What Jason wears now (${nf.format(cur.length)})` : `What Lucia wears now (${nf.format(cur.length)})`;
+    return `<div class="mc is-standalone">${head}${warn}
+      <p class="note">${esc(intro)}</p>
+      ${ch.error ? `<p class="note">${esc(who === 'jason' ? 'Jason’s looks can’t be read in this save, so nothing can be put on him.' : 'Lucia’s looks can’t be read in this save, so nothing can be put on her.')} <span data-no-i18n>(${esc(ch.error)})</span></p>` : `
+      <div class="mm-oncar"><button type="button" class="btn small" data-act="mc-rand" data-who="${who}" title="Clear what you added and put 3 random pieces on">${ic('sparkles')}Random glitch</button><button type="button" class="btn small quiet" data-act="mc-randmore" data-who="${who}" title="Keep what is added and put 2 more on">${ic('plus')}More random</button>
+        ${st.add.length ? `<ul class="mm-chips">${st.add.join('')}</ul>` : '<span class="ge-fine">Nothing added yet</span>'}</div>
+      <div class="mc-find"><input type="search" data-mc-q placeholder="Search: tattoo, hair, jacket, a name, or type a hash" aria-label="Search the look pieces" value="${esc(MC.q)}" autocomplete="off" spellcheck="false"><button type="button" class="btn small quiet" data-act="mc-hash" data-who="${who}" title="Put the typed name or 8-digit hash on as it is">${ic('plus')}Add as typed</button></div>
+      ${q ? (list ? `<ul class="mc-hits">${list}</ul>` : '<p class="note">Nothing found.</p>') : ''}
+      ${mcNpc(s, who, add)}
+      <details class="mc-now"${MC.nowOpen ? ' open' : ''}><summary>${esc(nowSum)}</summary><p class="note">✕ takes a piece off; ↺ keeps it.</p><ul class="mm-chips">${wearing.join('')}</ul></details>`}
+      <h4 class="mc-h">Player model swap</h4>
+      <p class="note"><span>The save loads in as:</span> <b data-no-i18n>${esc(R.modelName || R.model || '?')}</b></p>
+      <p class="note">The game may spawn that model, ignore it, refuse the save or crash. Only this one number changes.</p>
+      <div class="mc-find"><select data-mc-model aria-label="${esc(T('Player model'))}">${mopts}</select><input type="text" data-mc-modeltxt placeholder="or any model name / hash" aria-label="Any model name or hash" autocomplete="off" spellcheck="false"><button type="button" class="btn small" data-act="mc-model">Use typed</button></div>
+      ${st.model}
+      ${mine}</div>`;
+  }
+  // MY MODS: NPC LOOKS. Hair, hair colours and tattoos the item database gives to no character (mmchar catalogue c 'npc'):
+  // hair as tiles (with Save Garage's own 3D shot of the hair where it has one, the same pictures as Story hairstyles),
+  // colours as swatches; a hair or colour picked takes the place of the one worn (and of another one added), so the game
+  // isn't handed two at once
+  const MC_HUE = [[/jet black|off black|warm black|black/i, '#16120f'], [/platinum rose|rose gold|muted platinum/i, '#e3b2a6'], [/platinum/i, '#e6e2d8'],
+    [/strawberry/i, '#d98f5c'], [/peach/i, '#efbf98'], [/bleach|extra light|pale light|intense light/i, '#efdfae'], [/ash blonde|blonde ash/i, '#c9b48a'],
+    [/blonde/i, '#d6b574'], [/copper/i, '#a5522b'], [/dark chestnut|dark brown/i, '#3a2416'], [/chestnut/i, '#6c3a21'], [/light brown/i, '#8b6541'],
+    [/ash brown|brown ash/i, '#6d5a48'], [/brown/i, '#5a3a24'], [/taupe/i, '#8a7c6a'], [/lilac/i, '#b69ad6'], [/pink/i, '#ef89b7'], [/blue|denim|aqua/i, '#4a78c8'],
+    [/magenta/i, '#c1308b'], [/orange/i, '#ee7a22'], [/red|auburn|burgundy/i, '#a8262a'], [/green/i, '#3b9a51'], [/yellow/i, '#e7cf3f'], [/rose/i, '#d78aa0'], [/./, '#777']];
+  const mcHue = n => MC_HUE.find(([r]) => r.test(n))[1];
+  function mcSwatch(n) {
+    const parts = n.replace(/\s*\(\d+\)$/, '').split(/-(?=[A-Z])|\s+with\s+|\s+&\s+/);
+    if (parts.length > 1) return `linear-gradient(180deg, ${mcHue(parts[0])}, ${mcHue(parts[1])})`;
+    if (/balayage|highlights|ombr/i.test(n)) return `linear-gradient(180deg, ${mcHue(n.replace(/blonde/ig, '') || n)}, ${mcHue('blonde')})`;
+    return mcHue(n);
+  }
+  const mcKind = (f, id) => { const R = MC.data[f]; if (!R?.catalogue) return null; if (R._kind?.size !== R.catalogue.length) R._kind = new Map(R.catalogue.map(x => [x.id, x.k])); return R._kind.get(id) || null; };
+  function mcNpc(s, who, add) {
+    const R = MC.data[s.file], cat = R?.catalogue || [];
+    const hair = cat.filter(x => x.c === 'npc' && x.k === 'hair'), cols = cat.filter(x => x.c === 'npc' && x.k === 'colour'), tats = cat.filter(x => x.c === 'npc' && x.k === 'tattoo');
+    const allTats = cat.filter(x => x.k === 'tattoo').length, nAdd = Object.keys(add).length;
+    if (!hair.length && !tats.length) return '';
+    const HT = S.models3d?.manifest?.hairThumbs, base = S.models3d?.assets?.base;
+    const pic = id => { const w = HT?.[who]?.has(id) ? who : HT?.lucia?.has(id) ? 'lucia' : HT?.jason?.has(id) ? 'jason' : null; return w && base ? new URL(`thumbs/hair/${w}/${id}.webp`, base).href : null; };
+    const sorted = [...hair].sort((a, b) => (pic(b.id) ? 1 : 0) - (pic(a.id) ? 1 : 0));
+    const tiles = sorted.map(x => { const u = pic(x.id); return `<button type="button" class="mc-ntile${add[x.id] ? ' is-on' : ''}" data-act="mc-nhair" data-id="${esc(x.id)}" data-n="${esc(x.n)}" data-who="${who}" aria-pressed="${!!add[x.id]}">${u ? `<img src="${esc(u)}" alt="" width="96" height="96" loading="lazy" decoding="async">` : `<span class="mc-nnone">${ic('scissors')}</span>`}<span data-no-i18n>${esc(x.n)}</span></button>`; }).join('');
+    const sw = cols.map(x => `<button type="button" class="mc-nsw${add[x.id] ? ' is-on' : ''}" data-act="mc-ncol" data-id="${esc(x.id)}" data-n="${esc(x.n)}" data-who="${who}" aria-pressed="${!!add[x.id]}"><i style="background:${mcSwatch(x.n)}"></i><span data-no-i18n>${esc(x.n)}</span></button>`).join('');
+    const tl = tats.map(x => `<li class="mm-chip${add[x.id] ? ' is-new' : ''}"><button type="button" class="mc-ntat" data-act="mc-add" data-id="${esc(x.id)}" data-n="${esc(x.n)}" data-who="${who}" aria-pressed="${!!add[x.id]}"><span data-no-i18n>${esc(x.n)}</span></button></li>`).join('');
+    return `<details class="mc-npc" open><summary>${esc(`NPC looks: ${nf.format(hair.length)} hairstyles, ${nf.format(cols.length)} hair colours, ${nf.format(tats.length)} tattoos the story doesn’t sell`)}</summary>
+      <div class="mm-oncar">
+        <button type="button" class="btn small" data-act="mc-rnpc" data-who="${who}" title="A random NPC hairstyle and hair colour in place of the ones worn now">${ic('sparkles')}NPC hair and colour</button>
+        <button type="button" class="btn small" data-act="mc-rtat" data-who="${who}" title="3 random tattoos the story doesn’t sell">${ic('sparkles')}3 unique tattoos</button>
+        <button type="button" class="btn small quiet" data-act="mc-alltat" data-set="npc" data-who="${who}" title="Every unique tattoo at once: a much bigger save, and the game may drop them">${esc(`Put on all unique tattoos (${nf.format(tats.length)})`)}</button>
+        <button type="button" class="btn small quiet" data-act="mc-alltat" data-set="all" data-who="${who}" title="Every tattoo Save Garage knows, both characters’ and the unique ones: a much bigger save, and the game may drop them">${esc(`Put on all tattoos (${nf.format(allTats)})`)}</button>
+        <button type="button" class="btn small quiet" data-act="mc-clear" data-who="${who}" ${nAdd ? '' : 'disabled'} title="Take off everything added here: random pieces, hair, colours, tattoos">${ic('trash')}${esc(`Remove all added (${nf.format(nAdd)})`)}</button>
+      </div>
+      <p class="note">A hairstyle or colour picked here takes the place of the one worn now. Pictures are Save Garage’s own 3D shots of the hair where it has one. Colours are close guesses from their names.</p>
+      <h4 class="mc-h">Hairstyles</h4><div class="mc-ntiles">${tiles}</div>
+      <h4 class="mc-h">Hair colours</h4><div class="mc-nsws">${sw}</div>
+      <details class="mc-ntats"><summary>${esc(`Unique tattoos (${nf.format(tats.length)}): click one to put it on`)}</summary><ul class="mm-chips">${tl}</ul></details>
+    </details>`;
+  }
+  function mcSwapKind(s, who, m, k, id, n) {
+    if (m.add[id]) { delete m.add[id]; return; }
+    for (const h of Object.keys(m.add)) if (mcKind(s.file, h) === k) delete m.add[h];
+    for (const kit of MC.data[s.file]?.characters?.[who]?.kits || []) if (kit.id !== id && mcKind(s.file, kit.id) === k) m.drop[kit.id] = kit.name || kit.id;
+    m.add[id] = n; delete m.drop[id]; MC.fresh = new Set([id]);
+  }
+  function mcNpcAct(s, who, a, b, m) {
+    const cat = MC.data[s.file]?.catalogue || [], pick = x => x[Math.floor(Math.random() * x.length)];
+    if (a === 'mc-nhair') mcSwapKind(s, who, m, 'hair', b.dataset.id, b.dataset.n);
+    else if (a === 'mc-ncol') mcSwapKind(s, who, m, 'colour', b.dataset.id, b.dataset.n);
+    else if (a === 'mc-rnpc') {
+      const h = pick(cat.filter(x => x.c === 'npc' && x.k === 'hair')), c = pick(cat.filter(x => x.c === 'npc' && x.k === 'colour'));
+      if (h) { delete m.add[h.id]; mcSwapKind(s, who, m, 'hair', h.id, h.n); }
+      if (c) { delete m.add[c.id]; mcSwapKind(s, who, m, 'colour', c.id, c.n); }
+      MC.fresh = new Set([h?.id, c?.id].filter(Boolean));
+    } else if (a === 'mc-rtat') {
+      const pool = cat.filter(x => x.c === 'npc' && x.k === 'tattoo' && !m.add[x.id]), nw = [];
+      for (let i = 0; i < 3 && pool.length; i++) { const x = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; m.add[x.id] = x.n; delete m.drop[x.id]; nw.push(x.id); }
+      MC.fresh = new Set(nw);
+    } else if (a === 'mc-alltat') {
+      const set = cat.filter(x => x.k === 'tattoo' && (b.dataset.set === 'all' || x.c === 'npc'));
+      for (const x of set) { m.add[x.id] = x.n; delete m.drop[x.id]; }
+      MC.fresh = new Set();
+    } else return false;
+    return true;
+  }
+  function mcRandom(s, who, m, fresh) {
+    const cat = MC.data[s.file]?.catalogue || [];
+    if (!cat.length) return;
+    if (fresh) m.add = {};
+    const other = who === 'lucia' ? 'J' : 'L', pick = a => a[Math.floor(Math.random() * a.length)];
+    const pools = [cat.filter(x => x.k === 'tattoo' && x.c === 'npc'), cat.filter(x => x.k === 'hair' && x.c === 'npc'), cat.filter(x => x.k === 'tattoo' && x.c === other), cat.filter(x => x.k === 'tattoo'), cat.filter(x => x.k === 'hair' && x.c === 'game'),
+      cat.filter(x => x.k === 'clothing' && x.c === other), cat.filter(x => x.k === 'piercing')].filter(p => p.length);
+    const nw = [];
+    for (let n = 0, t = 0; n < (fresh ? 3 : 2) && t < 40; t++) {
+      const x = pick(pick(pools));
+      if (m.add[x.id]) continue;
+      m.add[x.id] = x.n; delete m.drop[x.id]; nw.push(x.id); n++;
+    }
+    MC.fresh = new Set(nw);
+  }
+  // the actions that only take a pick back work with Experimental off too; every other one needs it on
+  const MC_UNDO = new Set(['mc-unadd', 'mc-undrop', 'mc-clear', 'mc-unmodel']);
+  function mcAct(b) {
+    const s = slotOf(S.slot);
+    if (!s) return;
+    const d = draftOf(s.file), who = MC_WHO.includes(b.dataset.who) ? b.dataset.who : S.wd?.who || 'lucia', a = b.dataset.act, id = b.dataset.id;
+    if (!MC_UNDO.has(a) && !wdExp()) return;
+    const mine = () => { d.mmChar ||= {}; const m = d.mmChar[who] ||= {add: {}, drop: {}}; m.add ||= {}; m.drop ||= {}; return m; };
+    const hex = v => /^(0x)?[0-9a-f]{8}$/i.test(v) ? v.replace(/^0x/i, '').toLowerCase() : mmJoaat(v);
+    if (a === 'mc-add') { const m = mine(); if (m.add[id]) delete m.add[id]; else { m.add[id] = b.dataset.n || id; delete m.drop[id]; MC.fresh = new Set([id]); } }
+    else if (a === 'mc-unadd') delete mine().add[id];
+    else if (a === 'mc-drop') { MC.nowOpen = true; mine().drop[id] = mcName(s.file, id) || id; }
+    else if (a === 'mc-undrop') { MC.nowOpen = true; delete mine().drop[id]; }
+    else if (a === 'mc-clear') { mine().add = {}; MC.fresh = new Set(); }
+    else if (a === 'mc-unmodel') { if (d.mmChar) delete d.mmChar.model; }
+    else if (a === 'mc-hash') { const v = (main.querySelector('[data-mc-q]')?.value || '').trim(); if (!v) return; const h = hex(v); mine().add[h] = mcName(s.file, h) || v; MC.fresh = new Set([h]); }
+    else if (a === 'mc-rand' || a === 'mc-randmore') mcRandom(s, who, mine(), a === 'mc-rand');
+    else if (a === 'mc-model') {
+      const v = (main.querySelector('[data-mc-modeltxt]')?.value || '').trim();
+      if (!v) return;
+      const h = hex(v);
+      if (h === MC.data[s.file]?.model) { if (d.mmChar) delete d.mmChar.model; } else (d.mmChar ||= {}).model = {id: h, name: mcName(s.file, h) || v};
+    } else if (!mcNpcAct(s, who, a, b, mine())) { mcTidy(d); return; }
+    mcTidy(d);
+    wdRender(true); renderPending(); renderCounts();
+  }
+  document.addEventListener('change', e => {
+    if (!e.target.matches?.('[data-mc-model]')) return;
+    const s = slotOf(S.slot);
+    if (!s || !wdExp()) return;
+    const d = draftOf(s.file), v = e.target.value;
+    if (v) (d.mmChar ||= {}).model = {id: v, name: mcName(s.file, v) || v}; else if (d.mmChar) delete d.mmChar.model;
+    mcTidy(d);
+    wdRender(true); renderPending(); renderCounts();
+  });
+  document.addEventListener('input', e => {
+    if (!e.target.matches?.('[data-mc-q]')) return;
+    MC.q = e.target.value;
+    clearTimeout(MC.t);
+    MC.t = setTimeout(() => {
+      const pos = e.target.selectionStart;
+      wdRender(true);
+      const el = main.querySelector('[data-mc-q]');
+      if (el) { el.focus({preventScroll: true}); try { el.setSelectionRange(pos, pos); } catch { /* search inputs */ } }
+    }, 220);
+  });
+
   // ---- Experimental options: one switch at the top of Wardrobe and gear (kept in this browser) shows the wardrobe's
   // options a PS5 hasn't confirmed, with what each can do. Each keeps its own scope (the override is per outfit); off,
   // they are hidden unless already on in the draft, so nothing staged ever disappears from view.
@@ -7433,6 +7703,7 @@
         <li><span>More than one hairstyle in one edit:</span> ${go('clothing', 'Clothing & style')} <span>(Hair)</span></li>
         <li><span>Change hairstyles, hair colours and beards:</span> ${go('barber', 'Barber')}</li>
         <li><span>Keep one nail polish and take the rest off, or go natural:</span> ${go('barber', 'Barber & salon')}</li>
+        <li><span>Put any look piece on a character, or swap the player model:</span> ${go('tools', 'Tools & hair')} <span>(Character glitches, My Mods)</span></li>
         <li><span>Add guns a character doesn’t have (they go to the car’s trunk):</span> ${go('weapons', 'Weapons & gear')}</li></ul>` : ''}
     </div>`;
   }
@@ -18140,7 +18411,7 @@
     const feat = new Set((S.detail[S.slot]?.featured || []).flatMap(f => f.entries.map(e => `${e.group}:${e.row}`)));
     const stunt = S.stuntKeys[S.slot] || new Set();
     n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage);
-    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py)
+    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character glitches (mmchar.py, My Mods)
     n['world-lucia'] = worldWho(d.world, 'lucia'); n['world-jason'] = worldWho(d.world, 'jason');   // the Lucia and Jason columns (1.53.0)
     for (const k of Object.keys(d.stats)) n[stunt.has(k) ? 'completion' : feat.has(k) ? 'stats' : 'all']++;
     for (const el of $$('[data-count]')) el.textContent = n[el.dataset.count] || '';
@@ -18679,7 +18950,7 @@
   // save_bad_request with the part of the edit the engine refused and what in it (savedit.named, 1.51.0): the part as the
   // page names it, so a report says where to look. The field is the engine's own words, left in English.
   const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Wardrobe and gear', removeItems: 'Wardrobe and gear', removeClothing: 'Wardrobe and gear', gunGear: 'Weapon parts',
-    fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', fixVariants: 'Weapon variants', consumables: 'Consumables',
+    fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
@@ -20028,6 +20299,7 @@
       .concat(shReview(d.storyHair, s.file))
       .concat(ttReview(d.tattoos, s.file))
       .concat(bbReview(d.barber, s.file))
+      .concat(mcReview(d.mmChar, s.file))
       .concat(nlReview(d.nails, s.file))
       .concat((d.fixInventory || []).map(k => { const R = S.items[s.file]?.invRepair?.characters?.find(x => x.key === k);
         return {label: k === 'lucia' ? 'Inventory fixed (Lucia)' : 'Inventory fixed (Jason)', value: '', newValue: R?.changes ? R.changes.rows + R.changes.items + (R.changes.orphans || 0) + (R.changes.reparented || 0) : 'yes'}; }))
@@ -20931,6 +21203,7 @@
       wdRender(true);
       return;
     }
+    if (a.startsWith('mc-')) { mcAct(b); return; }   // MY MODS: CHARACTER GLITCHES
     if (a.startsWith('st-')) { stAct(b); return; }   // MY MODS: CAR EDITOR STUDIO
     if (a.startsWith('pm-')) { pmAct(b); return; }   // MY MODS: PART MERGE
     if (a.startsWith('ge-')) { geAct(b); return; }   // the Garage's 3D editor
@@ -21374,7 +21647,7 @@
     if (running()) { saveRefused('busy', STAGE[S.state.job.stage] || S.state.job.stage || ''); return false; }
     S.saveAsk = null;
     const d = draftList(draftOf(s.file));
-    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber);
+    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar;
     if (none && !s.modified) { saveRefused('no_change'); return false; }          // was a silent return
     if (none) {                                // this save's original only: the other saves keep their edits, saved or not
       S.saving = null; S.saveAsk = {file: s.file, kind: 'restore'}; renderPending(); return false;
