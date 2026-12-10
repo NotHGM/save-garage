@@ -8362,5 +8362,9 @@
 "GTA VI isn’t in this Xbox account’s game history, and its cloud has no GTA VI saves. Check that the Xbox app is signed in to the account you play GTA VI on, then choose Check Xbox account again. Downloads you already made stay on this PC.": "이 Xbox 계정의 게임 기록에 GTA VI가 없고, 클라우드에도 GTA VI 세이브가 없어요. Xbox 앱이 GTA VI를 플레이하는 계정으로 로그인되어 있는지 확인한 다음 Xbox 계정 확인을 다시 누르세요. 이미 받은 다운로드는 이 PC에 그대로 남아요.",
 "Xbox cloud storage has no GTA VI saves for this account yet. On your Xbox, start GTA VI while online and save once, go to Home and wait a minute, then choose Check Xbox account again. Downloads you already made stay on this PC.": "Xbox 클라우드 저장소에 이 계정의 GTA VI 세이브가 아직 없어요. Xbox가 온라인인 상태에서 GTA VI를 실행해 한 번 저장하고, 홈으로 가서 1분 기다린 다음 Xbox 계정 확인을 다시 누르세요. 이미 받은 다운로드는 이 PC에 그대로 남아요.",
 "GTA VI isn’t in this account’s Xbox game history. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "이 계정의 Xbox 게임 기록에 GTA VI가 없어요. 이 계정 사용을 누르면 Save Garage가 그래도 클라우드에서 GTA VI 세이브를 찾아봐요.",
-"No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.": "이 계정의 다운로드는 아직 없어요. 다른 Xbox 계정의 다운로드는 이 PC에 남아 있어요. 그 계정으로 로그인하면 마지막 다운로드가 보여요."
+"No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.": "이 계정의 다운로드는 아직 없어요. 다른 Xbox 계정의 다운로드는 이 PC에 남아 있어요. 그 계정으로 로그인하면 마지막 다운로드가 보여요.",
+"Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "추정 크기: 게임 파일에 이 모델의 트렁크 크기가 없어서 Save Garage가 게임에서 가장 작은 트렁크인 {0}칸을 줘요. 게임에서 다른 크기가 보이면 위에서 다른 크기를 고르세요.",
+"Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage는 이 모델의 트렁크를 {0}칸으로 추정해요. 게임 파일에 크기가 없어요.",
+"The game gives this model a {0}-slot trunk.": "게임에서 이 모델의 트렁크는 {0}칸이에요.",
+"Add a {0}-slot trunk": "{0}칸 트렁크 추가"
 }

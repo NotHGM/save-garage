@@ -8365,5 +8365,9 @@
 "GTA VI isn’t in this Xbox account’s game history, and its cloud has no GTA VI saves. Check that the Xbox app is signed in to the account you play GTA VI on, then choose Check Xbox account again. Downloads you already made stay on this PC.": "这个 Xbox 账号的游戏记录中没有 GTA VI，它的云端也没有 GTA VI 存档。确认 Xbox 应用登录的是你玩 GTA VI 的账号，然后再次选择“检查 Xbox 账号”。你已经下载的内容会保留在这台电脑上。",
 "Xbox cloud storage has no GTA VI saves for this account yet. On your Xbox, start GTA VI while online and save once, go to Home and wait a minute, then choose Check Xbox account again. Downloads you already made stay on this PC.": "Xbox 云存储中还没有这个账号的 GTA VI 存档。在 Xbox 联网时启动 GTA VI 并存档一次，回到主页等待一分钟，然后再次选择“检查 Xbox 账号”。你已经下载的内容会保留在这台电脑上。",
 "GTA VI isn’t in this account’s Xbox game history. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "这个账号的 Xbox 游戏记录中没有 GTA VI。选择“使用此账号”后，Save Garage 仍会在云端查找它的 GTA VI 存档。",
-"No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.": "这个账号还没有下载。你其他 Xbox 账号的下载仍保留在这台电脑上：用那个账号登录即可看到它最近的一次下载。"
+"No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.": "这个账号还没有下载。你其他 Xbox 账号的下载仍保留在这台电脑上：用那个账号登录即可看到它最近的一次下载。",
+"Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "估计大小：游戏文件没有给出此车型的后备箱大小，因此 Save Garage 给它 {0} 个槽位，即游戏使用的最小后备箱。如果游戏显示的大小不同，请在上方选择其他大小。",
+"Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage 估计此车型的后备箱为 {0} 个槽位：游戏文件没有给出它的大小。",
+"The game gives this model a {0}-slot trunk.": "游戏给此车型的后备箱有 {0} 个槽位。",
+"Add a {0}-slot trunk": "添加 {0} 个槽位的后备箱"
 }

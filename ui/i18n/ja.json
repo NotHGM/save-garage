@@ -8362,5 +8362,9 @@
 "GTA VI isn’t in this Xbox account’s game history, and its cloud has no GTA VI saves. Check that the Xbox app is signed in to the account you play GTA VI on, then choose Check Xbox account again. Downloads you already made stay on this PC.": "この Xbox アカウントのゲーム履歴に GTA VI がなく、クラウドにも GTA VI のセーブデータがありません。Xbox アプリが GTA VI を遊んでいるアカウントでサインインしているか確認し、もう一度「Xbox アカウントを確認」を選んでください。これまでのダウンロードはこの PC に残ります。",
 "Xbox cloud storage has no GTA VI saves for this account yet. On your Xbox, start GTA VI while online and save once, go to Home and wait a minute, then choose Check Xbox account again. Downloads you already made stay on this PC.": "Xbox クラウドストレージには、このアカウントの GTA VI のセーブデータがまだありません。Xbox をオンラインにした状態で GTA VI を起動して一度セーブし、ホームに戻って1分待ってから、もう一度「Xbox アカウントを確認」を選んでください。これまでのダウンロードはこの PC に残ります。",
 "GTA VI isn’t in this account’s Xbox game history. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "このアカウントの Xbox のゲーム履歴に GTA VI がありません。「このアカウントを使う」を選ぶと、Save Garage はそれでもクラウドの GTA VI のセーブデータを探します。",
-"No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.": "このアカウントのダウンロードはまだありません。ほかの Xbox アカウントのダウンロードはこの PC に残っています。そのアカウントでサインインすると最新のものが表示されます。"
+"No download of this account yet. Downloads of your other Xbox accounts stay on this PC: sign in with that account to see its last one.": "このアカウントのダウンロードはまだありません。ほかの Xbox アカウントのダウンロードはこの PC に残っています。そのアカウントでサインインすると最新のものが表示されます。",
+"Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "推定サイズ：ゲームのファイルにはこのモデルのトランクサイズがないため、Save Garage はゲームで最も小さいトランクの{0}スロットにしています。ゲームで違うサイズが表示される場合は、上で別のサイズを選んでください。",
+"Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage はこのモデルのトランクを{0}スロットと推定しています。ゲームのファイルにはサイズがありません。",
+"The game gives this model a {0}-slot trunk.": "ゲームではこのモデルのトランクは{0}スロットです。",
+"Add a {0}-slot trunk": "{0}スロットのトランクを追加"
 }

@@ -30,9 +30,9 @@ WHAT IT CHANGES (Lucia's inventory 0 in section d3f59a5e holds every vehicle and
     unsigned columns as the game writes them;
   * its child rows under it (main list): the five base wear rows (bodywork, engine, interior, wheels, tires at
     slotid_vmod_<model>_base_wear_<kind>, not equipped) for four-wheeled civilian road vehicles, and its trunk
-    (vehicle_trunk_storage_<n> at slotid_trunk, not equipped) when the model's size is known (TRUNKS OF ADDED CARS
-    below; garagedata.MODELS trunk before 1.57.0); a police look of the Tempesta gets the rows of a game-made Tempesta instead (POLICE
-    LOOK below), less its tracker row. No registration row: the game writes one only under edition cars (RED TAG below);
+    (vehicle_trunk_storage_<n> at slotid_trunk, not equipped) with the model's size, or an estimate for a car model
+    the game's data doesn't size (TRUNKS OF ADDED CARS below; garagedata.MODELS trunk before 1.57.0); a police look
+    of the Tempesta gets the rows of a game-made Tempesta instead (POLICE LOOK below), less its tracker row. No registration row: the game writes one only under edition cars (RED TAG below);
     no tracker row (TRACKERS below);
   * the record (Vehicles section 7e56d644): a complete garage-form vehicle record built from garagestock.STOCK (native
     stock part lists from the SaveRift catalog, or shared community builds), a police look (garagepolice) or a donor
@@ -293,7 +293,7 @@ NOT SUPPORTED YET (not_supported_yet)
   stages (by the model's engine family), transmission levels 1 to 3 and boost (nitrous or KERS) as slots, EXPERIMENTAL
   and not tested on a PS5; brakes and suspension stay out (VEHICLE STATS AND CONDITION below: the game sells no brakes
   upgrade, no armour and no bulletproof tyres, and holds a suspension setup as a row alone). Trunk sizes: each model's
-  is fixed (2, 4 or 6) and the game sells no other, so an add's "trunk" is only the model's own size (TRUNKS OF ADDED
+  is fixed (2, 4, 6 or 10) and the game sells no other, so an add's "trunk" is only the model's own size (TRUNKS OF ADDED
   CARS); another size goes in with "trunkEdit" or the Trunks tab ("trunks"), as pull request #227 writes it.
 
 VEHICLE STATS AND CONDITION (1.57.0; vehstats.py, dev_scratch/research/vehstats/01-findings.md)
@@ -588,16 +588,26 @@ TRUNKS OF ADDED CARS (1.57.0; Discord, lurannh, PS5: a heist bag wouldn't go in 
   loot at 0xe2f17c38). Until 1.57.0 an added car got it only for the 13 models garagedata.MODELS had a size for, so most
   added cars (Thrax, Tempesta, Growler, Kamacho ...) had no trunk, and a bag had nowhere to go. With one (the Trunks tab,
   pull request #227) an added Thrax kept ten bags through a save and reload on a PS5 and they sold at a fence (kingchenc).
-  garagetrunks.py (tools/gen_garagetrunks.py, which says what counts) has the size per model: SEEN, the row the game
-  wrote under its own cars of the model in the decrypted saves on the development machine (54 models; one size each, no
-  model with two), and LAYOUT, the size of the model's game layout where at least three models of that layout were
-  seen, all with one size (68 more four-wheeled cars; the 54 models seen fall in 13 layouts, none with two sizes).
-  The 13 models garagedata.MODELS had keep its size (TRUNK_FROM 'garagedata'); 43 more come from SEEN ('saves') and
-  68 from LAYOUT ('layout'). A model in none gets no trunk row, as before. The row is the one the 13
-  models have always had (_vehicle_child_rows: after the wear rows), so nothing new is gated; only its size comes from
-  the table. A police look keeps garagedata's size only (GD_TRUNK): its rows are the PS5-tested 1.45.0 ones. A standout
-  or game look of a model with a known size gets the trunk when its recipe has none (_standout_build, as #136 did for
-  size 6). OPEN: garagedata's Elegy 4 is the GTA+ edition car's row; the 5 game-made plain Elegys of SEEN have 2.
+  garagetrunks.py (tools/gen_garagetrunks.py, which says what counts) has the size per model, first match wins: SEEN,
+  the row the game wrote under its own cars of the model in the decrypted saves on the development machine (54 models;
+  one size each, no model with two); GAME, the trunk row of the default contents the game's item database gives the
+  model's vehicle item (93 more cars; it agrees with SEEN on 52 of the 53 models both have, the Ganado is 6 there and 4
+  in every save, and SEEN stays); TYPE, the size of the model's storage type (model_info 90fd77d1: every model of a type
+  with a GAME size has one size, 149 of 149) for the 5 cars the item database gives no contents; ESTIMATE, 2 for the 5
+  cars nothing sizes (GitHub #283, below). The 13 models garagedata.MODELS had keep its size (TRUNK_FROM 'garagedata');
+  the others are 'saves', 'game', 'type' or 'estimate'. Every model of WEAR_CLASSES gets a size; other classes only from
+  SEEN. Sizes are 2, 4, 6 and 10 (the vans: Burrito, Speedo, Youga ... are 10 in the item database). The row is the one
+  the 13 models have always had (_vehicle_child_rows: after the wear rows), so nothing new is gated; only its size comes
+  from the table. A police look keeps garagedata's size only (GD_TRUNK): its rows are the PS5-tested 1.45.0 ones. A
+  standout or game look of a model with a known size gets the trunk when its recipe has none (_standout_build, as #136
+  did for size 6). OPEN: garagedata's Elegy 4 is the GTA+ edition car's row; the 5 game-made plain Elegys of SEEN and
+  the item database have 2.
+  #283 (Datadelete10426, 1.56.0): with no trunk row the game's trunk count climbs as items go in (2/8) and items past
+  the second can't be taken out; the first 1.57.0 table still left 33 car models without a size (plain Dominator, Neon,
+  Stallion, Slamvan, the vans ...). ESTIMATE covers the last 5 (Bandito, Blast, Outlaw, Spritz, Trotter: no storage
+  type and no default contents in the game's data, so nothing says what the game gives them): the smallest trunk the
+  game writes, so the car always has a trunk row, never more room than a game-made car has. read() says so
+  ('trunkFrom': 'estimate') and the Trunks tab marks the size as an estimate.
   "trunkEdit" on an add ({size, slots}, as a "trunks" entry has them, the same experimental rule): the Trunks tab's edit
   of the car this add puts in. "trunks" and these run last (_apply), so the trunk of a car added in the same edit is
   there to edit (before 1.57.0 such an edit found no car and was dropped without a word); a "trunks" GUID the save
@@ -1075,7 +1085,7 @@ GARAGES = {J('garage_01'): 1, J('garage_02'): 2, J('garage_03'): 3}             
 SPOT = [J('slotid_vehicle_%d' % k) for k in range(3)]
 SPOT_INDEX = {h: k for k, h in enumerate(SPOT)}
 SPOT_ORDER = {(1, False): (0,), (2, False): (1, 0), (3, False): (0, 1, 2), (1, True): (0,), (2, True): (0, 1), (3, True): (0, 1, 2)}
-TRUNK_ITEM = {n: J('vehicle_trunk_storage_%d' % n) for n in (2, 4, 6)}
+TRUNK_ITEM = {n: J('vehicle_trunk_storage_%d' % n) for n in (2, 4, 6, 10)}   # 10: the vans (TRUNKS OF ADDED CARS)
 TRUNK_SIZES = {n: J('vehicle_trunk_storage_%d' % n) for n in (2, 4, 6, 10)}
 TRUNK_SIZE_BY_ITEM = {h: n for n, h in TRUNK_SIZES.items()}
 TRUNK_SLOTS = tuple(J('slotid_trunk_slot_%d' % i) for i in range(10))
@@ -1370,7 +1380,8 @@ for _m in MODELS.values():                    # a label that is only the model n
         _m['label'] = gamenames.vehicle(_m['hash'])
 # TRUNKS OF ADDED CARS (module notes; 1.57.0): the trunk size a car this module adds gets, by where it is known from.
 # 'garagedata': the 13 models garagedata.MODELS had a size for, as 1.56.0 wrote them (the Sanchez's 0 is no trunk);
-# 'saves': game-written rows of the model (garagetrunks.SEEN); 'layout': the size of its game layout (garagetrunks.LAYOUT).
+# 'saves': game-written rows of the model (garagetrunks.SEEN); 'game': the game's item database (garagetrunks.GAME);
+# 'type': its storage type's size (garagetrunks.TYPE); 'estimate': the smallest size, nothing else known (#283).
 TRUNK_FROM = {}
 GD_TRUNK = {_mh: _m['trunk'] for _mh, _m in MODELS.items()}     # garagedata's alone, what a police look keeps
 for _mh, _m in MODELS.items():

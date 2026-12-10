@@ -11509,6 +11509,14 @@
     }).join('');
 
     const st = gaTrunkState(s.file, sel), val = gaTrunkVal(G, st.slots), qtyMax = cat.qtyMax || 99;
+    // the model's own trunk (read()'s catalogue: trunk, trunkFrom; garage.py TRUNKS OF ADDED CARS). 'estimate' (GitHub
+    // #283): the game's files give the model no size, so an add gives it the smallest the game uses, and the tab says so;
+    // a car with no trunk row (one added before 1.57.0) is offered the model's size in one click
+    const selM = X.byId.get(sel.model), ownSize = selM?.trunk || 0, ownEst = selM?.trunkFrom === 'estimate';
+    const estNote = ownEst && st.size === ownSize && (sel.where === 'new' || !(sel.trunk?.size))
+      ? `<p class="note gtr-est">${esc(`Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it ${ownSize} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.`)}</p>` : '';
+    const ownOffer = ownSize ? `<p class="note" style="margin:.35rem 0 0">${esc(ownEst ? `Save Garage’s estimate for this model is a ${ownSize}-slot trunk: the game’s files give no size for it.` : `The game gives this model a ${ownSize}-slot trunk.`)}</p>
+      <p style="margin:.5rem 0 0"><button type="button" class="btn small primary" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${ownSize}">${esc(`Add a ${ownSize}-slot trunk`)}</button></p>` : '';
     const byIdx = new Map(st.slots.map(sl => [sl.slotIndex, sl]));
     const commOpts = (cat.commodities || []).map(c => `<option value="${esc(c.id)}">${esc(c.label)}${c.unitValue ? ` ($${nf.format(c.unitValue)})` : ''}</option>`).join('');
     const sizePills = (cat.sizes || [0, 2, 4, 6, 10]).map(n =>
@@ -11629,9 +11637,9 @@
           </div>
           ${st.dirty ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset" data-guid="${esc(sel.guid)}">Reset vehicle</button>` : ''}
         </div>
-        ${st.size > 0 ? `<p class="note gtr-exp">${riskTag('experimental')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.</span></p>
+        ${estNote}${st.size > 0 ? `<p class="note gtr-exp">${riskTag('experimental')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.</span></p>
           <div class="gtr-grid">${slotCards.join('')}</div>`
-          : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p><p class="note" style="margin:0">Pick 2, 4, 6 or 10 slots above to add a trunk to this vehicle.</p></div>`}
+          : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p><p class="note" style="margin:0">Pick 2, 4, 6 or 10 slots above to add a trunk to this vehicle.</p>${ownOffer}</div>`}
       </section>
     </div>`;
   }
