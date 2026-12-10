@@ -13,7 +13,7 @@ on the page's own code (stEditor and stAct with the real geAct and geSelect, the
   plate (gaPlateCtl and its Reset), paint and window tint, the turntable and light bar, the game configuration
   look, the lights and siren of a police car being added, Show details, the Experimental switch when it is off;
 - the way in: the Mod shop's tab is gone, its search entry and a car's button open the studio, Done goes back;
-- the studio's look is Save Garage's (its tokens, no colours of its own) and the new strings are in all 12 languages."""
+- the studio's look is Save Garage's (its tokens, no colours of its own) and the new strings are in all 13 languages."""
 import json
 import pathlib
 import re
@@ -25,7 +25,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 
 SCRIPT = r"""
 const assert = require('node:assert/strict');
@@ -275,7 +275,7 @@ class StudioMergeWiring(unittest.TestCase):
         # a phone layout: the parts under the 3D view
         self.assertIn('@media (max-width: 700px)', body)
 
-    def test_strings_in_all_twelve_languages(self):
+    def test_strings_in_all_thirteen_languages(self):
         consts = dict(re.findall(r"const (ST_EXP_FIX|ST_LEAD) = '((?:[^'\\]|\\.)*)'", self.app))
         new = [consts['ST_EXP_FIX'], consts['ST_LEAD'], 'Opens the Trunks tab',
                'Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.',
