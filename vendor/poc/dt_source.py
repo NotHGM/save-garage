@@ -134,8 +134,11 @@ METADATA_PATH = os.environ.get("DT_METADATA", "poc/dt-crypto/metadata-125-only13
 # PC's address on the console's network, so it is detected from the discovery
 # packet that arrives (see discovery_server) unless it is pinned with
 # --advertise-address / DT_ADVERTISE.  The literal below is only a last-resort
-# fallback for a machine with no usable route.
-DATA_ADDRESS = bytes.fromhex("00000000000000000000ffffc0a8006f")
+# placeholder: when no search has been heard (a phone can't listen on UDP 1006, a
+# Mac's Wi-Fi may drop it) the console info gives the address of the interface
+# that routes to the PS5 instead (legacy_data_address), never this.
+FALLBACK_ADDRESS = bytes.fromhex("00000000000000000000ffffc0a8006f")
+DATA_ADDRESS = FALLBACK_ADDRESS
 ADDRESS_PINNED = False
 COMMAND_PORT = int(os.environ.get("DT_PORT", "1004"))
 DATA_PORT = int(os.environ.get("DT_DATA_PORT", str(COMMAND_PORT + 1)))
@@ -255,6 +258,15 @@ def discovery_server(port, ipv6=False):
     print(f"[ddp] listening on UDP {port}", flush=True)
     console_ip = os.environ.get("DT_CONSOLE_IP", "")
     if console_ip and not ipv6:
+        # Announcing without waiting for a search (a Mac on Wi-Fi, or a phone that can't listen on UDP 1006): the
+        # console's search may never arrive here, so the data address is the route toward the console from the start.
+        if not ADDRESS_PINNED:
+            detected = local_ipv4_toward(console_ip)
+            mapped = ipv4_mapped(detected) if detected else None
+            if mapped:
+                DATA_ADDRESS = mapped
+                print(f"[ddp] advertising data address {detected} (route toward {console_ip}), data port {DATA_PORT}",
+                      flush=True)
         threading.Thread(target=advertise, args=(sock, console_ip), daemon=True).start()
     while True:
         data, address = sock.recvfrom(4096)
@@ -450,8 +462,20 @@ def cache_pairing_prefix(body):
     print("[pairing] cached console approval for future metadata downloads", flush=True)
 
 
+def netifs_wanted():
+    """A phone (the engine's NETIFS: SAVEGARAGE_NETIFS=1, or Python on Android or iOS saying so): no psutil there, so the
+    interfaces come from the C library's getifaddrs() (engine/netifs.py), which gives the same."""
+    return os.environ.get("SAVEGARAGE_NETIFS") == "1" or sys.platform in ("android", "ios")
+
+
 def adapter_addresses():
     """Local interface names and their IP addresses; portable Windows installs can also query the OS directly."""
+    if netifs_wanted():
+        try:
+            import netifs
+            return {name: [a.address for a in rows] for name, rows in netifs.addresses().items()}
+        except (ImportError, OSError):
+            pass
     try:
         import psutil
     except (ImportError, OSError):
@@ -544,6 +568,37 @@ def should_advertise_global(peer_ip):
     return False, None
 
 
+def legacy_data_address(sock):
+    """The data address the legacy (IPv4) console info gives. Pinned (DT_ADVERTISE), or learnt from the console's search
+    (discovery_server): that one, as always. Never learnt, because no search reached this device (a phone that can't
+    listen on UDP 1006, a Mac whose Wi-Fi drops the broadcast): the address of the interface that routes to the PS5 on
+    this command connection, not the FALLBACK_ADDRESS placeholder (192.168.0.111), which sent such a PS5 looking for
+    its data on someone else's network (dev_scratch/research/nopc/04, section 3)."""
+    if ADDRESS_PINNED or DATA_ADDRESS != FALLBACK_ADDRESS:
+        return DATA_ADDRESS
+    try:
+        peer = ipaddress.ip_address(sock.getpeername()[0].split("%")[0])
+        peer = getattr(peer, "ipv4_mapped", None) or peer
+    except (OSError, ValueError, TypeError, AttributeError, IndexError):
+        peer = None
+    detected = local_ipv4_toward(str(peer)) if peer is not None and peer.version == 4 else ""
+    if not detected:                # no route to ask about: the address the console's command connection reached
+        try:
+            own = ipaddress.ip_address(sock.getsockname()[0].split("%")[0])
+            own = getattr(own, "ipv4_mapped", None) or own
+            detected = str(own) if own.version == 4 and not own.is_unspecified else ""
+        except (OSError, ValueError, TypeError, AttributeError, IndexError):
+            detected = ""
+    mapped = ipv4_mapped(detected) if detected else None
+    if mapped:
+        print(f"[ddp] no search heard: advertising data address {detected} (route toward {peer}), data port {DATA_PORT}",
+              flush=True)
+        return mapped
+    print("[ddp] no search heard and no IPv4 route toward the console: advertising the placeholder data address",
+          flush=True)
+    return DATA_ADDRESS
+
+
 def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_attempts=None):
     if address_attempts is None:
         address_attempts = {}
@@ -579,7 +634,10 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
             extended = wants_extended(body)
             # IPv4 send-back (issue #48): the answer 1.30.0 gave every console, so the data comes over IPv4
             forced = extended and os.environ.get("DT_FORCE_LEGACY") == "1"
-            if forced:
+            # A pinned IPv4 data address (a helper or relay in front of a phone, nopc/04) can't go in the newer console
+            # info, whose data comes over IPv6: such a PS5 gets the legacy one instead, as Send over IPv4 gives it
+            pinned_ipv4 = extended and not forced and ADDRESS_PINNED and address_kind(DATA_ADDRESS) == "IPv4"
+            if forced or pinned_ipv4:
                 extended = False
             if extended:
                 peer_ip = sock.getpeername()[0]
@@ -591,7 +649,11 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
                 # and once a data connection has come every later answer gives the address it reached (DATA_REACHED).
                 want_global, why = should_advertise_global(peer_ip)
                 reached = DATA_REACHED["ipv6"]
-                if reached is not None:
+                if ADDRESS_PINNED:
+                    # a pinned IPv6 address (DT_ADVERTISE): the newer console info gives it too, not this device's own
+                    address = DATA_ADDRESS
+                    print("[compat] advertising the pinned IPv6 data address on the newer console info", flush=True)
+                elif reached is not None:
                     # the console's data connection already reached this address: give it the same one (issue #158)
                     address = reached
                     print("[compat] advertising the IPv6 data address the PS5's last data connection reached (%s)"
@@ -611,9 +673,13 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
                 print("[compat] the PS5 asked for the newer console info: IPv6 data, oracle keys", flush=True)
                 watch_data_connection(address)
             else:
-                address = DATA_ADDRESS
-                print("[compat] IPv4 send-back: the PS5 asked for the newer console info and gets the legacy one" if forced
-                      else "[compat] legacy console info and data listener", flush=True)
+                address = legacy_data_address(sock)
+                if pinned_ipv4:
+                    print("[compat] pinned IPv4 data address: the PS5 asked for the newer console info and gets the "
+                          "legacy one, so its data comes over IPv4 (as Send over IPv4)", flush=True)
+                else:
+                    print("[compat] IPv4 send-back: the PS5 asked for the newer console info and gets the legacy one"
+                          if forced else "[compat] legacy console info and data listener", flush=True)
             response_body = console_info(hardware, product_code, body[56:73], version_a, version_b, address, extended)
             print(f"[compat] console info advertises data address {format_data_address(address)} port {DATA_PORT}", flush=True)
             if os.environ.get("DT_LOG_CONSOLE_INFO") == "1":
