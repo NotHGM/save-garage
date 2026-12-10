@@ -1,0 +1,467 @@
+# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""The Save Garage line (engine/saveline.py; dev_scratch/research/queue/01-design.md): the app takes a ticket before a
+GarlicSaves job, beats while it waits, goes to GarlicSaves itself once admitted, and says how the job went.
+
+  * Off by default, and fail-open: a line that is off, old, full, refusing or unreachable never holds anyone up; the
+    app goes direct, exactly as before, and doesn't ask the line again for a while.
+  * Cancel and "don't wait" leave the line at once; the place survives an app restart (the stored ticket).
+  * A per-key 429 is the player's own limit and is reported as such, never as GarlicSaves being busy.
+  * A save job that an outage ends goes back into the line at its place instead of failing.
+  * Requests are signed exactly as the line service checks them.
+
+The line and GarlicSaves are both faked. Nothing goes to the network."""
+import hashlib
+import hmac
+import json
+import os
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path[:0] = [str(HERE), str(ROOT / 'engine')]
+import garlic  # noqa: E402
+import installtoken  # noqa: E402
+import saveline  # noqa: E402
+
+TOKEN = 'a' * 64
+IID = '0123456789abcdef0123456789abcdef'
+IMAGE = b'\0' * 8 + b'\x0b\x2a\x33\x01' + b'G' * (0x2000 - 12)
+
+
+class FakeLine:
+    """Stands in for curl_transport. script: answers for join/beat in order (a dict, an HTTP status, or 'down' for no
+    answer); after it, `then`. Every call is kept (path, body, headers); done/leave answer {'ok': True}."""
+
+    def __init__(self, script=(), then=None):
+        self.script, self.then = list(script), then
+        self.calls = []
+        self.lock = threading.Lock()
+
+    def __call__(self, url, body, headers):
+        what = url.rsplit('/', 1)[1]
+        with self.lock:
+            self.calls.append((what, json.loads(body), dict(headers)))
+            if what in ('done', 'leave'):
+                return 200, b'{"ok":true,"mode":"on"}'
+            plan = self.script.pop(0) if self.script else self.then
+        if plan == 'down':
+            raise saveline.LineDown('curl 7')
+        if isinstance(plan, int):
+            return plan, b'{"error":"x"}'
+        return 200, json.dumps(plan).encode()
+
+    def said(self, what):
+        return [b for w, b, _ in self.calls if w == what]
+
+
+def ans(state='waiting', position=3, eta=40, poll=0.01, mode='on', ticket='q1.t.' + '0' * 64, **kw):
+    d = {'mode': mode, 'state': state, 'position': position, 'eta': eta, 'poll': poll, 'ticket': ticket, 'lane': 'normal',
+         'install': False}
+    if state == 'admitted':
+        d.update(go='q1.g.' + '1' * 64, position=0, eta=0)
+    d.update(kw)
+    return d
+
+
+def make_line(fake, on=True, data=None, token=TOKEN, **kw):
+    saveline.POLL_MIN = 0.01
+    ln = saveline.Line(lambda: installtoken.Signer(token) if token else None, lambda: IID, data_dir=data,
+                       enabled=lambda: on, version='1.57.0', transport=fake, **kw)
+    return ln
+
+
+class FailOpen(unittest.TestCase):
+    def test_off_by_default_sends_nothing(self):
+        fake = FakeLine()
+        p = make_line(fake, on=False).wait_turn('normal', 'decrypt')
+        self.assertFalse(p.real)
+        self.assertEqual(fake.calls, [])
+
+    def test_a_build_without_a_token_is_never_in_the_line(self):
+        fake = FakeLine()
+        self.assertFalse(make_line(fake, token=None).wait_turn('normal', 'decrypt').real)
+        self.assertEqual(fake.calls, [])
+
+    def test_no_answer_goes_direct_and_stops_asking_for_a_while(self):
+        for plan in ('down', 404, 502, 403, 401):
+            fake = FakeLine([plan])
+            ln = make_line(fake)
+            self.assertFalse(ln.wait_turn('normal', 'decrypt').real, plan)
+            self.assertFalse(ln.usable())                       # OPEN_FOR: no retry storm on our own service
+            self.assertEqual(len(fake.calls), 1)
+            self.assertFalse(ln.wait_turn('normal', 'decrypt').real)
+            self.assertEqual(len(fake.calls), 1)
+
+    def test_a_line_that_is_off_or_full_says_so(self):
+        for mode in ('off', 'full'):
+            fake = FakeLine([{'mode': mode, 'state': 'admitted', 'recheck': 600}])
+            ln = make_line(fake)
+            self.assertFalse(ln.wait_turn('normal', 'decrypt').real)
+            self.assertFalse(ln.usable())
+
+    def test_two_missed_heartbeats_go_direct(self):
+        fake = FakeLine([ans(), 'down', 'down'])
+        ln = make_line(fake)
+        self.assertFalse(ln.wait_turn('normal', 'decrypt').real)
+        self.assertIsNone(ln.public())
+
+    def test_malformed_answers_go_direct(self):
+        for bad in (b'not json', b'[1,2]'):
+            ln = make_line(lambda url, body, headers, bad=bad: (200, bad))
+            self.assertFalse(ln.wait_turn('normal', 'decrypt').real)
+
+
+class Waiting(unittest.TestCase):
+    def test_waits_for_its_turn_then_beats_in_the_background(self):
+        fake = FakeLine([ans(position=3), ans(position=2), ans(state='next', position=1)], then=ans(state='admitted'))
+        ln = make_line(fake)
+        seen = []
+        saveline.BEAT_ADMITTED, old = 0.02, saveline.BEAT_ADMITTED
+        try:
+            p = ln.wait_turn('normal', 'decrypt', on_wait=seen.append)
+            self.assertTrue(p.real)
+            self.assertEqual([v['position'] for v in seen], [3, 2, 1])
+            self.assertEqual(seen[-1]['state'], 'next')
+            time.sleep(0.15)
+            beats = len(fake.said('beat'))
+            self.assertGreater(beats, 3)                        # keeps its slot while the job runs
+            p.progress({'status': 'running', 'waited': 12.5})
+            p.done('ok')
+            time.sleep(0.06)
+            self.assertLessEqual(len(fake.said('beat')), beats + 1)     # and stops once it reported
+        finally:
+            saveline.BEAT_ADMITTED = old
+        self.assertEqual(fake.said('done')[-1], {'ticket': ans()['ticket'], 'outcome': 'ok', 'queued': 12.5})
+        self.assertEqual(fake.said('join')[0], {'install': IID, 'lane': 'normal', 'op': 'decrypt'})
+        self.assertIsNone(ln.public())
+
+    def test_cancel_leaves_the_line(self):
+        stop = threading.Event()
+        fake = FakeLine(then=ans(poll=0.3))
+        ln = make_line(fake)
+        threading.Timer(0.05, stop.set).start()
+        with self.assertRaises(garlic.Cancelled):
+            ln.wait_turn('normal', 'decrypt', stop=stop)
+        self.assertEqual(len(fake.said('leave')), 1)
+
+    def test_dont_wait_leaves_the_line_for_the_fallback(self):
+        fake = FakeLine(then=ans(poll=0.3))
+        ln = make_line(fake)
+        threading.Timer(0.05, ln.skip.set).start()
+        with self.assertRaises(saveline.LineSkipped) as got:
+            ln.wait_turn('normal', 'decrypt')
+        self.assertIsInstance(got.exception, garlic.Unavailable)    # so FailoverGarlic hands it to the fallback
+        self.assertEqual(len(fake.said('leave')), 1)
+
+    def test_the_queue_wait_limit_ends_the_wait_and_goes_direct(self):
+        fake = FakeLine(then=ans(poll=0.02))
+        ln = make_line(fake)
+        p = ln.wait_turn('normal', 'decrypt', limit=0.05)
+        self.assertFalse(p.real)
+        self.assertEqual(len(fake.said('leave')), 1)
+
+    def test_the_place_survives_an_app_restart(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake = FakeLine([ans(ticket='q1.mine.' + 'a' * 64)], then='down')
+            make_line(fake, data=d).wait_turn('normal', 'decrypt')
+            stored = Path(d) / saveline.TICKET_FILE
+            self.assertTrue(stored.exists())
+            if os.name != 'nt':
+                self.assertEqual(stored.stat().st_mode & 0o777, 0o600)
+            fake2 = FakeLine([ans(state='admitted', ticket='q1.mine.' + 'a' * 64)])
+            p = make_line(fake2, data=d).wait_turn('normal', 'decrypt')      # the app restarted
+            self.assertEqual(fake2.said('join')[0]['ticket'], 'q1.mine.' + 'a' * 64)
+            p.done('ok')
+            self.assertFalse(stored.exists())                   # done: nothing kept
+            fake3 = FakeLine([ans(state='admitted')])
+            make_line(fake3, data=d).wait_turn('transfer', 'keys')
+            self.assertNotIn('ticket', fake3.said('join')[0])
+
+    def test_again_keeps_the_place_for_the_next_wait(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake = FakeLine([ans(state='admitted', ticket='q1.keep.' + 'b' * 64)], then=ans(state='admitted'))
+            ln = make_line(fake, data=d)
+            p = ln.wait_turn('normal', 'decrypt')
+            p.done('down', again=True)
+            self.assertEqual(fake.said('done')[-1]['again'], True)
+            ln.wait_turn('normal', 'decrypt')
+            self.assertEqual(fake.said('join')[1]['ticket'], 'q1.keep.' + 'b' * 64)
+
+    def test_requests_are_signed_as_the_line_checks_them(self):
+        fake = FakeLine([ans(state='admitted')])
+        make_line(fake).wait_turn('transfer', 'keys')
+        what, body, headers = fake.calls[0]
+        raw = json.dumps(body, separators=(',', ':'), sort_keys=True).encode()
+        canon = (b'sg-queue-v1\n/queue/v1/join\n' + headers['X-SG-Time'].encode() + b'\n'
+                 + hashlib.sha256(raw).hexdigest().encode())
+        self.assertEqual(headers['X-SG-Auth'], hmac.new(bytes.fromhex(TOKEN), canon, hashlib.sha256).hexdigest())
+        self.assertNotIn('X-SG-Install', headers)               # the shared token until the line says it checks per install
+        self.assertNotIn(TOKEN, json.dumps(fake.calls))
+
+    def test_per_install_signer_only_once_the_line_verifies_them(self):
+        tok = 'c' * 64
+        fake = FakeLine([ans(install=True)], then=ans(state='admitted', install=True))
+        ln = make_line(fake, per_install=lambda: installtoken.Signer(tok, IID))
+        ln.wait_turn('normal', 'decrypt')
+        self.assertNotIn('X-SG-Install', fake.calls[0][2])
+        self.assertEqual(fake.calls[1][2]['X-SG-Install'], IID)
+
+    def test_a_transfer_turn_says_when_data_transfer_began(self):
+        fake = FakeLine([ans(state='admitted', startIn=180, lane='transfer')])
+        ln = make_line(fake)
+        p = ln.wait_turn('transfer', 'keys')
+        self.assertIs(ln.current('transfer'), p)
+        self.assertEqual(ln.public()['startIn'], 180)
+        p.mark_started()
+        p.mark_started()
+        time.sleep(0.05)
+        self.assertEqual([b.get('started') for b in fake.said('beat')], [True])
+        p.done('ok')
+        self.assertIsNone(ln.current('transfer'))
+
+
+class Outcomes(unittest.TestCase):
+    def test_what_each_ending_means(self):
+        o = saveline.outcome_of
+        self.assertEqual(o(None), 'ok')
+        self.assertEqual(o(garlic.RateLimited(429, 30)), 'rate_limited')     # the player's own limit: neutral
+        self.assertEqual(o(garlic.Unavailable(503)), 'busy')
+        self.assertEqual(o(garlic.Unavailable(502)), 'down')
+        self.assertEqual(o(garlic.NetworkError('x')), 'down')
+        self.assertEqual(o(garlic.QueueWaitOver(1800)), 'timeout')
+        self.assertEqual(o(garlic.KeyDisabled(401)), 'refused')
+        self.assertEqual(o(garlic.Cancelled()), 'cancelled')
+        self.assertEqual(o(saveline.LineSkipped()), 'fallback')
+        self.assertEqual(o(garlic.JobFailed('bad save')), 'failed')
+
+    def test_env_setting(self):
+        for v, want in (('1', True), ('on', True), ('0', False), ('', None), ('maybe', None)):
+            os.environ[saveline.ENV] = v
+            try:
+                self.assertIs(saveline.env_setting(), want)
+            finally:
+                del os.environ[saveline.ENV]
+
+
+# ---------------------------------------------------------------- a save job through the line (garlic.Garlic._job)
+class FakeGarlicSaves:
+    """posts: what each job request gets ('ok' or an HTTP status); checks: each status check; then 'done'."""
+
+    def __init__(self, posts=(), checks=('running',)):
+        self.posts, self.checks = list(posts), list(checks)
+        self.sent = self.made = 0
+        self.lock = threading.Lock()
+        self.order = []
+
+    def __call__(self, args, timeout=320, key=True, data=None, stall=None):
+        url = next(a for a in reversed(args) if a.startswith('http'))
+        h = {'content-type': 'application/json'}
+        with self.lock:
+            if args[:2] == ['-X', 'POST']:
+                self.sent += 1
+                self.order.append('garlic')
+                plan = self.posts.pop(0) if self.posts else 'ok'
+                if plan != 'ok':
+                    return plan, h, b'{"error":"x"}'
+                self.made += 1
+                return 201, h, json.dumps({'job_id': 'job%d' % self.made, 'status': 'queued'}).encode()
+            if url.endswith('/result'):
+                with zipfile.ZipFile(args[args.index('-o') + 1], 'w') as z:
+                    z.writestr('image', IMAGE)
+                return 200, {}, b''
+            plan = self.checks.pop(0) if self.checks else 'done'
+        return 200, h, json.dumps({'status': plan}).encode()
+
+
+def fast_garlic(fake, wait=60):
+    g = garlic.Garlic('https://garlic.invalid', 'k' * 32, '')
+    g.queue_wait = wait
+    g.CHECK_EVERY = ((None, 0.01),)
+    g.RUNNING_EVERY = 0.01
+    g.DOWN_WAITS = (0.01, 0.01, 0.01)
+    g.stop = threading.Event()
+    g._curl = fake
+    return g
+
+
+class ThroughTheLine(unittest.TestCase):
+    def encrypt(self, g):
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder) / 'workspace.zip'
+            src.write_bytes(b'PK')
+            out = Path(folder) / 'out.img'
+            g.encrypt(str(src), 'aa' * 8, str(out))
+            return out.read_bytes()
+
+    def test_garlicsaves_is_asked_only_once_admitted(self):
+        gs = FakeGarlicSaves()
+        fake = FakeLine([ans(position=2), ans(position=1)], then=ans(state='admitted'))
+        orig = fake.__call__
+
+        def line(url, body, headers):
+            gs.order.append('line:' + url.rsplit('/', 1)[1])
+            return orig(url, body, headers)
+        g = fast_garlic(gs)
+        g.line = make_line(line)
+        progress = []
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder) / 'w.zip'
+            src.write_bytes(b'PK')
+            g.encrypt(str(src), 'aa' * 8, str(Path(folder) / 'o.img'), on_progress=progress.append)
+        self.assertEqual(gs.order[:4], ['line:join', 'line:beat', 'line:beat', 'garlic'])
+        self.assertEqual(fake.said('done')[-1]['outcome'], 'ok')
+        waiting = [p for p in progress if p.get('line')]
+        self.assertTrue(waiting and all(p['status'] == 'sending' for p in waiting))   # FailoverGarlic's hedge still works
+
+    def test_an_outage_puts_the_job_back_in_line_instead_of_failing(self):
+        gs = FakeGarlicSaves(posts=[503, 503, 503, 503])        # all DOWN_TRIES tries of the first turn get a 503
+        fake = FakeLine(then=ans(state='admitted'))
+        g = fast_garlic(gs)
+        g.line = make_line(fake)
+        trouble = []
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder) / 'w.zip'
+            src.write_bytes(b'PK')
+            g.encrypt(str(src), 'aa' * 8, str(Path(folder) / 'o.img'), on_trouble=trouble.append)
+        outcomes = [(d['outcome'], d.get('again')) for d in fake.said('done')]
+        self.assertEqual(outcomes, [('busy', True), ('ok', None)])
+        self.assertEqual(gs.made, 1)
+        self.assertTrue(any(isinstance(e, garlic.Unavailable) for e in trouble))
+
+    def test_a_refusal_is_reported_as_such_and_never_requeued(self):
+        gs = FakeGarlicSaves(posts=[400])
+        fake = FakeLine(then=ans(state='admitted'))
+        g = fast_garlic(gs)
+        g.line = make_line(fake)
+        with self.assertRaises(garlic.BadRequest):
+            self.encrypt(g)
+        self.assertEqual(fake.said('done')[-1]['outcome'], 'refused')
+        self.assertNotIn('again', fake.said('done')[-1])
+
+    def test_queue_waiting_off_means_no_line(self):
+        gs = FakeGarlicSaves()
+        fake = FakeLine(then=ans(state='admitted'))
+        g = fast_garlic(gs, wait=0)
+        g.line = make_line(fake)
+        self.assertEqual(self.encrypt(g), IMAGE)
+        self.assertEqual(fake.calls, [])
+
+    def test_line_down_is_exactly_as_before(self):
+        gs = FakeGarlicSaves()
+        g = fast_garlic(gs)
+        g.line = make_line(FakeLine(['down']))
+        self.assertEqual(self.encrypt(g), IMAGE)
+        self.assertEqual(gs.made, 1)
+
+
+# ---------------------------------------------------------------- the app's wiring
+class App(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import app
+        cls.app = app
+
+    def test_off_by_default_and_the_setting(self):
+        app = self.app
+        saved = dict(app.CFG)
+        try:
+            app.CFG.pop(app.LINE_SETTING, None)
+            self.assertFalse(app.line_on())
+            self.assertIs(app.G.line, app.LINE)
+            with unittest.mock.patch.object(app, 'save_config', lambda remove=(), **kw: (
+                    app.CFG.update(kw), [app.CFG.pop(k, None) for k in remove])):
+                self.assertTrue(app.set_line({'on': True})['on'])
+                self.assertTrue(app.line_on())
+                self.assertFalse(app.set_line({'on': False})['on'])
+                with self.assertRaises(ValueError):
+                    app.set_line({'on': 'yes'})
+            os.environ[saveline.ENV] = '1'
+            try:
+                st = app.line_state()
+                self.assertTrue(st['on'] and st['forced'])
+            finally:
+                del os.environ[saveline.ENV]
+        finally:
+            app.CFG.clear()
+            app.CFG.update(saved)
+
+    def test_a_transfer_turn_is_reported_when_the_job_ends(self):
+        app = self.app
+        reports = []
+
+        class Turn:
+            started = True
+
+            def done(self, outcome):
+                reports.append(outcome)
+        for status, code, want in (('done', None, 'ok'), ('error', 'key_timeout', 'timeout'),
+                                   ('error', 'key_rate_limited', 'rate_limited'), ('error', 'console_rejected', 'unused')):
+            app.TURN['p'] = Turn()
+            with unittest.mock.patch.dict(app.JOB, {'status': status, 'error': {'code': code} if code else None}):
+                app.line_turn_end()
+            self.assertEqual(reports[-1], want)
+            self.assertIsNone(app.TURN['p'])
+
+    def test_line_view_only_while_waiting(self):
+        app = self.app
+        with unittest.mock.patch.object(app.LINE, 'public', lambda: {'lane': 'normal', 'state': 'waiting', 'position': 4,
+                                                                     'eta': 60, 'startIn': None, 'garlic': 'busy', 'waited': 3}):
+            v = app.line_view({'status': 'running'})
+            self.assertEqual(v['position'], 4)
+            self.assertIn('canSkip', v)
+            self.assertIsNone(app.line_view({'status': 'done'}))
+        with unittest.mock.patch.object(app.LINE, 'public', lambda: {'lane': 'normal', 'state': 'admitted', 'position': 0,
+                                                                     'eta': 0, 'startIn': None, 'garlic': 'ok', 'waited': 3}):
+            self.assertIsNone(app.line_view({'status': 'running'}))      # its turn: the job goes on as usual
+
+
+# ---------------------------------------------------------------- the page and its 12 languages
+LANGS = ('de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN')
+EM = '\u2014'
+KEYS = ['Waiting in the Save Garage line', 'Wait in the Save Garage line when GarlicSaves is busy',
+        'When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.',
+        'This works together with waiting in the GarlicSaves queue, so that needs to be on too.',
+        'It’s your turn. Start Data Transfer on your PS5 now.', 'It’s your turn. Save Garage is connecting to your PS5.',
+        'Save Garage holds your turn for {0} more minutes.', 'You’re number {0} in line', 'Get your PS5 ready, you’re next.',
+        'Turn it on and open Data Transfer, but wait for Save Garage before you start it.', 'Make sure it is on.',
+        'GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.',
+        'The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.',
+        'Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.',
+        'Don’t wait, start now', 'Use the backup service now']
+
+
+class Page(unittest.TestCase):
+    def test_the_page_says_each_line(self):
+        js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
+        for k in KEYS:
+            if k.startswith('Keep this page open'):
+                k = k.replace('{0}', '5')
+            for part in k.split('{0}'):
+                self.assertIn(part, js, k)
+        for s in ("data-act=\"save-line\"", "data-act=\"line-skip\"", "'/api/line/settings'", "'/api/line/skip'",
+                  "line_wait: 'Waiting in the Save Garage line'", '${lineBox(job)}'):
+            self.assertIn(s, js)
+
+    def test_translated_in_every_language(self):
+        for code in LANGS:
+            d = json.loads((ROOT / 'ui' / 'i18n' / (code + '.json')).read_text(encoding='utf-8'))
+            for k in KEYS:
+                self.assertIn(k, d, code)
+                self.assertNotIn(EM, d[k], code)
+                self.assertEqual(d[k].count('{0}'), k.count('{0}'), (code, k))
+
+    def test_no_em_dash(self):
+        for p in ('engine/saveline.py', 'tests/test_saveline.py'):
+            self.assertNotIn(EM, (ROOT / p).read_text(encoding='utf-8'), p)
+
+
+import unittest.mock  # noqa: E402
+
+if __name__ == '__main__':
+    unittest.main()

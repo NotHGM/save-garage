@@ -8126,5 +8126,21 @@
 "Beards": "لحى",
 "Body hair": "شعر الجسم",
 "Ties & neckwear": "ربطات عنق ووشاحات",
-"Nails": "أظافر"
+"Nails": "أظافر",
+"Waiting in the Save Garage line": "في الانتظار في طابور Save Garage",
+"Wait in the Save Garage line when GarlicSaves is busy": "الانتظار في طابور Save Garage عندما يكون GarlicSaves مشغولًا",
+"When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "عندما يكون GarlicSaves مثقلًا أو عائدًا بعد انقطاع، يتناوب لاعبو Save Garage بدلًا من أن يطلبوا جميعًا في الوقت نفسه، فلا يغرق بالطلبات وينتهي الجميع أسرع. لا يُرسَل إلى savegarage.dev إلا تذكرة: لا حفظ ولا طلب مفاتيح ولا حساب ولا تسجيل دخول. إذا تعذّر الوصول إلى الطابور، يذهب Save Garage إلى GarlicSaves مباشرة كما كان من قبل.",
+"This works together with waiting in the GarlicSaves queue, so that needs to be on too.": "يعمل هذا مع الانتظار في طابور GarlicSaves، لذا يجب تشغيله أيضًا.",
+"It’s your turn. Start Data Transfer on your PS5 now.": "حان دورك. ابدأ نقل البيانات على جهاز PS5 الآن.",
+"It’s your turn. Save Garage is connecting to your PS5.": "حان دورك. يتصل Save Garage بجهاز PS5 الخاص بك.",
+"Save Garage holds your turn for {0} more minutes.": "يحتفظ Save Garage بدورك لمدة {0} دقائق أخرى.",
+"You’re number {0} in line": "أنت رقم {0} في الطابور",
+"Get your PS5 ready, you’re next.": "جهّز جهاز PS5، أنت التالي.",
+"Turn it on and open Data Transfer, but wait for Save Garage before you start it.": "شغّله وافتح نقل البيانات، لكن انتظر Save Garage قبل أن تبدأ.",
+"Make sure it is on.": "تأكد من أنه يعمل.",
+"GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.": "لا يستجيب GarlicSaves الآن. سيبدأ Save Garage دورك فور عودته، في مكانك.",
+"The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "يمنع الطابور لاعبي Save Garage من أن يطلبوا من GarlicSaves جميعًا في الوقت نفسه، فلا يغرق بالطلبات وينتهي الجميع أسرع.",
+"Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "أبقِ هذه الصفحة مفتوحة. يبقى مكانك محفوظًا حتى لو أعدت تشغيل Save Garage خلال {0} دقائق.",
+"Don’t wait, start now": "لا تنتظر، ابدأ الآن",
+"Use the backup service now": "استخدم الخدمة الاحتياطية الآن"
 }

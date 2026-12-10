@@ -8126,5 +8126,21 @@
 "Beards": "수염",
 "Body hair": "체모",
 "Ties & neckwear": "넥타이 및 스카프",
-"Nails": "네일"
+"Nails": "네일",
+"Waiting in the Save Garage line": "Save Garage 대기열에서 기다리는 중",
+"Wait in the Save Garage line when GarlicSaves is busy": "GarlicSaves가 붐빌 때 Save Garage 대기열에서 기다리기",
+"When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "GarlicSaves가 과부하 상태이거나 장애에서 복구되는 중이면 Save Garage 플레이어들이 한꺼번에 요청하지 않고 차례대로 진행합니다. 그래서 GarlicSaves가 넘치지 않고 모두가 더 빨리 끝납니다. savegarage.dev에는 번호표만 보내며, 세이브, 키 요청, 계정, 로그인 정보는 보내지 않습니다. 대기열에 연결할 수 없으면 Save Garage는 예전처럼 GarlicSaves에 바로 연결합니다.",
+"This works together with waiting in the GarlicSaves queue, so that needs to be on too.": "이 기능은 GarlicSaves 대기열에서 기다리기와 함께 작동하므로 그것도 켜야 합니다.",
+"It’s your turn. Start Data Transfer on your PS5 now.": "차례가 되었습니다. 지금 PS5에서 데이터 전송을 시작하세요.",
+"It’s your turn. Save Garage is connecting to your PS5.": "차례가 되었습니다. Save Garage가 PS5에 연결하는 중입니다.",
+"Save Garage holds your turn for {0} more minutes.": "Save Garage가 {0}분 더 차례를 맡아 둡니다.",
+"You’re number {0} in line": "대기 순서 {0}번",
+"Get your PS5 ready, you’re next.": "PS5를 준비하세요. 다음 차례입니다.",
+"Turn it on and open Data Transfer, but wait for Save Garage before you start it.": "전원을 켜고 데이터 전송을 여세요. 단, 시작은 Save Garage를 기다린 뒤에 하세요.",
+"Make sure it is on.": "전원이 켜져 있는지 확인하세요.",
+"GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.": "GarlicSaves가 지금 응답하지 않습니다. 돌아오는 즉시 Save Garage가 원래 순서대로 시작합니다.",
+"The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "대기열 덕분에 Save Garage 플레이어들이 GarlicSaves에 한꺼번에 요청하지 않으므로, GarlicSaves가 넘치지 않고 모두가 더 빨리 끝납니다.",
+"Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "이 페이지를 열어 두세요. {0}분 안에 Save Garage를 다시 시작해도 순서가 유지됩니다.",
+"Don’t wait, start now": "기다리지 않고 지금 시작",
+"Use the backup service now": "지금 백업 서비스 사용"
 }

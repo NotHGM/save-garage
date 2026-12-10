@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, parse_qs, quote, unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import money, garlic, savedit, updater, slotreuse, savetimes, gtatitles, drafts
 import poolrouting
+import saveline
 import winfirewall
 import models3d
 
@@ -729,6 +730,115 @@ G.stop = CANCEL                                             # ... and one waitin
 PROC = {'p': None}
 RELAY = {'r': None}
 
+# ---------------- the Save Garage line (engine/saveline.py; dev_scratch/research/queue/01-design.md) ----------------
+# Save Garage's own waiting line for GarlicSaves at savegarage.dev/queue/v1, apart from the community pool. OFF by
+# default: config.json "saveLine": true, or SAVEGARAGE_QUEUE=1 (=0 forces it off). It works with waiting in GarlicSaves'
+# queue (#253): with that off, nothing waits, in the line or anywhere. Only an official build (a release token) takes
+# part; the line never sees a save, a key request, an account or the sign-in. Whatever goes wrong with it, the app goes
+# to GarlicSaves directly, as before the line (saveline fail-open).
+LINE_SETTING = 'saveLine'
+
+
+def line_on():
+    forced = saveline.env_setting()
+    return forced if forced is not None else CFG.get(LINE_SETTING) is True
+
+
+def _line_signer():
+    """The shared release-token signer (every official build has it), or None for a source build or fork."""
+    if TOKEN_PROVIDER is None or not TOKEN_PROVIDER.available():
+        return None
+    import installtoken
+    return installtoken.Signer(TOKEN_PROVIDER.shared)
+
+
+def _line_install_signer():
+    """The per-install signer, once this install has one; used only when the line says it verifies them."""
+    if TOKEN_PROVIDER is None or not TOKEN_PROVIDER.enrolled():
+        return None
+    return TOKEN_PROVIDER.signer()
+
+
+LINE = saveline.Line(_line_signer, lambda: TOKEN_PROVIDER.install_id() if TOKEN_PROVIDER is not None else None,
+                     data_dir=DATA, enabled=line_on, version=VERSION, per_install=_line_install_signer)
+G.line = LINE
+TURN = {'p': None}                  # the transfer turn this job holds (line_reserve), reported when the job ends
+
+
+def line_state():
+    """state.saveLine for the page: {'on', 'available' (an official build), 'forced' (SAVEGARAGE_QUEUE set),
+    'needsQueueWait' (on, but waiting in GarlicSaves' queue is off, so nothing waits)}."""
+    return {'on': line_on(), 'available': _line_signer() is not None, 'forced': saveline.env_setting() is not None,
+            'needsQueueWait': line_on() and not G.holds()}
+
+
+def set_line(body):
+    """POST /api/line/settings: {"on": true | false}."""
+    on = body.get('on')
+    if not isinstance(on, bool):
+        raise ValueError('on must be true or false')
+    if on:
+        save_config(**{LINE_SETTING: True})
+    else:
+        save_config(remove=(LINE_SETTING,))     # off is the default: nothing to keep
+    return line_state()
+
+
+def line_can_skip(lane):
+    """Whether "don't wait" is offered while waiting in `lane`: only when something else can do the job, so leaving
+    the line never strands the player. Keys: the maintainer relay (or the player's own PS5); a save job: a crypt
+    fallback the player allows (the backup service, the pool with its consent, or their own PS5)."""
+    try:
+        if lane == 'transfer':
+            return OWN is not None or bool(key_fallback_ready())
+        side = _garlic_side()
+        return isinstance(side, garlic.FailoverGarlic) and side._can_failover()
+    except Exception:
+        return False
+
+
+def line_reserve(kind):
+    """Before a download's or a send-back's PS5 step: wait for a transfer turn in the Save Garage line, so the keys
+    are asked for when GarlicSaves can give them in time (the PS5 gives up after about 30 s, NW-102254-4). The page
+    says "Get your PS5 ready, you're next", then "It's your turn" with a start window. Nothing to do when the line is
+    off or can't be reached (fail-open), or when the player's own PS5 gives the keys first."""
+    if not (LINE.usable() and G.holds()) or own_first_now():
+        return None
+    stage('line_wait')
+    limit = G.hold_limit()
+    try:
+        turn = LINE.wait_turn('transfer', 'keys', stop=CANCEL, limit=None if math.isinf(limit) else limit)
+    except saveline.LineSkipped:
+        log('Not waiting in the Save Garage line: going ahead now.')
+        return None
+    if turn.real:
+        TURN['p'] = turn
+        log('Your turn in the Save Garage line: %s.'
+            % ('start Data Transfer on the PS5 now' if kind == 'upload' else 'connecting to the PS5'))
+    else:
+        log('The Save Garage line is off or can\'t be reached: going to GarlicSaves directly, as before.')
+    return turn
+
+
+# what a download's or a send-back's ending means for the line: its keys came in time, or not (sgqueue line.SIGNALS)
+TURN_OUTCOMES = {'key_timeout': 'timeout', 'key_queue_cap': 'timeout', 'key_rate_limited': 'rate_limited',
+                 'garlic_unreachable': 'down', 'garlic_unavailable': 'down', 'cancelled': 'cancelled'}
+
+
+def line_turn_end():
+    """Report the transfer turn this job held, if any, when the job ends (start_job). Never raises."""
+    turn, TURN['p'] = TURN['p'], None
+    if turn is None:
+        return
+    try:
+        err = JOB.get('error') or {}
+        outcome = 'ok' if JOB.get('status') == 'done' else TURN_OUTCOMES.get(err.get('code'), 'unused')
+        if outcome == 'ok' and not turn.started:
+            outcome = 'unused'                  # no key was asked for: nothing to learn about GarlicSaves
+        turn.done(outcome)
+    except Exception:
+        pass
+
 
 HOME = os.path.expanduser('~')
 CONSOLE_DIR_RE = re.compile(r'(consoles[\\/])[0-9A-Fa-f]{12}(?![0-9A-Fa-f])')
@@ -1293,6 +1403,12 @@ def start_job(kind, fn):
             JOB.update(status='error', error={'code': 'internal', 'detail': scrub(repr(e))[:300]}, needPower=False, accounts=None)
 
     def run():
+        try:
+            run_job()
+        finally:
+            line_turn_end()                     # the Save Garage line hears how a transfer turn went
+
+    def run_job():
         try:
             fn()
             with LOCK:
@@ -3609,6 +3725,7 @@ def job_download(reuse=False):
     lib = sess / 'lib'
     lib.mkdir()
     keys = relay()
+    line_reserve('download')                   # the Save Garage line (off by default): a transfer turn first
     opts = {'oracleHost': '127.0.0.1', 'oraclePort': keys.port, 'clientHost': c['host'], 'output': str(lib), 'interface': '',
             'hostId': c['hostId'], 'systemVersion': c['firmware'], 'hardware': 0, 'approvalPrefixPath': str(prefix_path()),
             'waitForSelection': True, 'reuseDownloads': reuse, 'titles': GTA_TITLES}
@@ -5423,6 +5540,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     elif DT_ADVERTISE:          # a pinned data address (SAVEGARAGE_DT_ADVERTISE): a helper or relay in front of this device
         env['DT_ADVERTISE'] = DT_ADVERTISE
         log('Send-back data address pinned to %s (SAVEGARAGE_DT_ADVERTISE).' % DT_ADVERTISE)
+    line_reserve('upload')                     # the Save Garage line (off by default): a transfer turn first
     t0 = time.monotonic()
     slotreuse.invalidate_group(console_dir() / 'sessions')
     p = spawn(['poc.dt_source'], env=env)
@@ -5731,6 +5849,7 @@ def public_state(polling=False):
         job['stageElapsed'] = int(max(0, now - since)) if running and since else None
         job.pop('timings', None)
         job['queue'] = job_queue(job)                           # GitHub #253: waiting in GarlicSaves' queue
+        job['line'] = line_view(job)                            # the Save Garage line, while this job waits in it
         job.pop('startedMono', None); job.pop('queueWait', None)
         s['xboxCloud'] = xbox_cloud().public() if getattr(REQUEST, 'loopback', False) else {'supported': False}
         s['titles'] = GTA_TITLES
@@ -5747,6 +5866,7 @@ def public_state(polling=False):
         s['pool'] = pool_state()
         s['keyService'] = key_service_state()
         s['queueWait'] = queue_state()
+        s['saveLine'] = line_state()
         fo = failover_state()
         if fo is not None:
             s['failover'] = fo
@@ -5794,6 +5914,20 @@ def job_queue(job):
             'position': live['position'] if live else None, 'eta': live['eta'] if live else None,
             'retryIn': job.get('wait') if job.get('stage') == 'key_queue_wait' else None,
             'tries': q.get('tries', 0), 'limit': queue_wait_minutes()}
+
+
+def line_view(job):
+    """state.job.line: where this job stands in the Save Garage line (saveline.Line.public, plus 'canSkip' and the
+    job's kind), or None when it isn't waiting there."""
+    if job.get('status') != 'running':
+        return None
+    v = LINE.public()
+    if v is None:
+        return None
+    if v['state'] == 'admitted' and not (v['lane'] == 'transfer' and v.get('startIn') is not None):
+        return None                             # its turn: the job goes on as usual
+    v['canSkip'] = v['state'] != 'admitted' and line_can_skip(v['lane'])
+    return v
 
 
 def update_state():
@@ -7386,6 +7520,11 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, public_state())
             if path == '/api/queue/settings':          # GitHub #253: {"minutes": 0 | 1-1440 | null}, how long to wait in GarlicSaves' queue
                 return self._send(200, set_queue_wait(body))
+            if path == '/api/line/settings':           # the Save Garage line: {"on": true | false} (off by default)
+                return self._send(200, set_line(body))
+            if path == '/api/line/skip':               # "Don't wait": leave the line, something else does the job
+                LINE.skip.set()
+                return self._send(200, {'ok': True})
             if path == '/api/backup/settings':         # {"on": false} keeps Save Garage's backup service from stepping in
                 on = body.get('on')
                 if not isinstance(on, bool):

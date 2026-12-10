@@ -8126,5 +8126,21 @@
 "Beards": "Baarden",
 "Body hair": "Lichaamshaar",
 "Ties & neckwear": "Stropdassen & sjaaltjes",
-"Nails": "Nagels"
+"Nails": "Nagels",
+"Waiting in the Save Garage line": "Wacht in de Save Garage-rij",
+"Wait in the Save Garage line when GarlicSaves is busy": "Wacht in de Save Garage-rij als GarlicSaves druk is",
+"When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "Als GarlicSaves overbelast is of terugkomt na een storing, komen Save Garage-spelers om de beurt aan bod in plaats van allemaal tegelijk te vragen. Zo raakt het niet overspoeld en is iedereen sneller klaar. Alleen een ticket gaat naar savegarage.dev: geen save, geen sleutelaanvraag, geen account en geen aanmelding. Is de rij niet bereikbaar, dan gaat Save Garage zoals voorheen rechtstreeks naar GarlicSaves.",
+"This works together with waiting in the GarlicSaves queue, so that needs to be on too.": "Dit werkt samen met wachten in de wachtrij van GarlicSaves, dus dat moet ook aan staan.",
+"It’s your turn. Start Data Transfer on your PS5 now.": "Je bent aan de beurt. Start nu Dataoverdracht op je PS5.",
+"It’s your turn. Save Garage is connecting to your PS5.": "Je bent aan de beurt. Save Garage maakt verbinding met je PS5.",
+"Save Garage holds your turn for {0} more minutes.": "Save Garage houdt je beurt nog {0} minuten vast.",
+"You’re number {0} in line": "Je bent nummer {0} in de rij",
+"Get your PS5 ready, you’re next.": "Maak je PS5 klaar, jij bent de volgende.",
+"Turn it on and open Data Transfer, but wait for Save Garage before you start it.": "Zet hem aan en open Dataoverdracht, maar wacht op Save Garage voordat je het start.",
+"Make sure it is on.": "Zorg dat hij aan staat.",
+"GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.": "GarlicSaves antwoordt nu niet. Save Garage start je zodra het terug is, op je eigen plek.",
+"The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "De rij zorgt dat Save Garage-spelers GarlicSaves niet allemaal tegelijk vragen, zodat het niet overspoeld raakt en iedereen sneller klaar is.",
+"Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "Laat deze pagina open. Je plek blijft bewaard, ook als je Save Garage binnen {0} minuten opnieuw start.",
+"Don’t wait, start now": "Niet wachten, nu starten",
+"Use the backup service now": "Nu de reservedienst gebruiken"
 }

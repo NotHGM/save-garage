@@ -8126,5 +8126,21 @@
 "Beards": "Bärte",
 "Body hair": "Körperbehaarung",
 "Ties & neckwear": "Krawatten & Halstücher",
-"Nails": "Nägel"
+"Nails": "Nägel",
+"Waiting in the Save Garage line": "Wartet in der Save-Garage-Schlange",
+"Wait in the Save Garage line when GarlicSaves is busy": "In der Save-Garage-Schlange warten, wenn GarlicSaves ausgelastet ist",
+"When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "Wenn GarlicSaves überlastet ist oder nach einem Ausfall wieder anläuft, kommen Save-Garage-Spieler der Reihe nach dran, statt alle gleichzeitig zu fragen. So wird GarlicSaves nicht überrannt und alle sind schneller fertig. Nur ein Ticket geht an savegarage.dev: kein Spielstand, keine Schlüsselanfrage, kein Konto und keine Anmeldung. Ist die Schlange nicht erreichbar, geht Save Garage wie bisher direkt zu GarlicSaves.",
+"This works together with waiting in the GarlicSaves queue, so that needs to be on too.": "Das funktioniert zusammen mit dem Warten in der GarlicSaves-Warteschlange, das muss also auch an sein.",
+"It’s your turn. Start Data Transfer on your PS5 now.": "Du bist dran. Starte jetzt die Datenübertragung auf deiner PS5.",
+"It’s your turn. Save Garage is connecting to your PS5.": "Du bist dran. Save Garage verbindet sich mit deiner PS5.",
+"Save Garage holds your turn for {0} more minutes.": "Save Garage hält deinen Platz noch {0} Minuten frei.",
+"You’re number {0} in line": "Du bist Nummer {0} in der Schlange",
+"Get your PS5 ready, you’re next.": "Mach deine PS5 bereit, du bist als Nächstes dran.",
+"Turn it on and open Data Transfer, but wait for Save Garage before you start it.": "Schalte sie ein und öffne Datenübertragung, aber warte mit dem Start auf Save Garage.",
+"Make sure it is on.": "Achte darauf, dass sie eingeschaltet ist.",
+"GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.": "GarlicSaves antwortet gerade nicht. Save Garage startet dich, sobald es wieder da ist, an deinem Platz.",
+"The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "Die Schlange sorgt dafür, dass nicht alle Save-Garage-Spieler GarlicSaves gleichzeitig fragen. So wird es nicht überrannt und alle sind schneller fertig.",
+"Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "Lass diese Seite offen. Dein Platz bleibt erhalten, auch wenn du Save Garage innerhalb von {0} Minuten neu startest.",
+"Don’t wait, start now": "Nicht warten, jetzt starten",
+"Use the backup service now": "Jetzt den Ersatzdienst nutzen"
 }

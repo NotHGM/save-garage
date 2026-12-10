@@ -184,6 +184,8 @@
     // GitHub #253: between a download's tries while Save Garage waits in GarlicSaves' queue, and a pairing whose PS5 gave
     // up on slow keys (state.job.queue says how long it has waited)
     key_queue_wait: 'Waiting in the GarlicSaves queue', pair_key_retry: 'Select Save Garage Pairing on the PS5 again',
+    // the Save Garage line (state.job.line): a download or send-back waiting for its turn before the PS5 step
+    line_wait: 'Waiting in the Save Garage line',
     choose_account: 'Choose the PS5 account', downloading: 'Downloading your save', decrypting: 'Decrypting your save', ready: 'Your save is ready to edit',
     patching: 'Applying your edits', encrypting: 'Encrypting the edited save', importing: 'Getting the save ready to send',
     repacking: 'Re-packing the save for PS Plus cloud',
@@ -1853,7 +1855,7 @@
     const g = st.garlic || {}, s = g.signin || {};
     return [g.signedIn, g.username, g.stored, g.devKey, g.refused, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
       st.backupService?.available, st.backupService?.on, ownKey(st),
-      st.pool?.available, st.pool?.keys, st.pool?.crypt, st.queueWait?.on, st.queueWait?.minutes].join(',');
+      st.pool?.available, st.pool?.keys, st.pool?.crypt, st.queueWait?.on, st.queueWait?.minutes, st.saveLine?.on, st.saveLine?.available].join(',');
   };
 
   const jobBox = kinds => `<div data-job="${kinds}"></div>`;
@@ -2826,6 +2828,17 @@
         </fieldset>` : ''}</div>`;
   }
 
+  // The Save Garage line (state.saveLine): off by default. When GarlicSaves is overloaded or coming back from an outage,
+  // Save Garage players take turns instead of all asking at once. Only a ticket goes to savegarage.dev. It waits within
+  // the queue-wait limit above, so it needs that on. Saved in config.json as saveLine (POST /api/line/settings).
+  function lineToggle(st) {
+    const l = st.saveLine;
+    if (!l?.available) return '';
+    return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-act="save-line" aria-describedby="save-line-help" ${l.on ? 'checked' : ''} ${l.forced ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Wait in the Save Garage line when GarlicSaves is busy</label>${riskTag('experimental')}
+        <p class="note" id="save-line-help">When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.</p>
+        ${l.needsQueueWait ? '<p class="note">This works together with waiting in the GarlicSaves queue, so that needs to be on too.</p>' : ''}</div>`;
+  }
+
   // The volunteer pool (state.pool): off by default, and separate from the backup switch. Two consents, because the
   // privacy facts differ: keys (ppr_derive) send no save, so that is a lighter opt-in; the save crypto sends the save
   // and its PSN account ID to a community member's jailbroken PS5, so that is an explicit opt-in that says so plainly.
@@ -2933,7 +2946,7 @@
         <div class="row st3-go">${g.refused ? `<button class="btn primary" data-act="signin">${ic('sign-in', 1)}Sign in again</button>` : `<button class="btn primary" data-act="signin-done">Continue${ic('arrow-right', 1)}</button>`}
           ${g.stored ? `<button class="btn" data-act="signout" ${running() ? 'disabled' : ''}>Sign out</button>` : ''}</div>
         ${g.stored ? '<p class="note">Signing out only forgets the key on this computer.</p>' : ''}
-        ${advanced('signinAdvanced', false, queueWaitSetting(st) + backupToggle(st) + poolToggle(st))}
+        ${advanced('signinAdvanced', false, queueWaitSetting(st) + lineToggle(st) + backupToggle(st) + poolToggle(st))}
         ${ownFold(st)}
         ${jobBox('signin')}
       </div>`;
@@ -21282,6 +21295,7 @@
             ${p ? `<div class="detail">${p.total ? `File ${p.files} of ${p.total}` : `${p.files} files so far`}</div>` : ''}
             ${est ? `<div class="detail eta">${est.late ? '<span>Taking longer than usual</span>' : `<span>About ${ago(est.seconds)} to go</span> <small>Estimated from your recent saves</small>`}</div>` : ''}
             ${job.stage === 'key_rate_wait' && job.wait != null ? `<div class="detail">Trying again in ${esc(job.wait)} s</div>` : ''}
+            ${lineBox(job)}
             ${queueBox(job)}
             ${cryptoLines(job)}
             <div class="bar ${pct != null ? 'fixed' : ''}"><span ${pct != null ? `style="width:${pct}%"` : ''}></span></div>
@@ -21296,7 +21310,7 @@
             ${backupNote(job)}${workerNote(job)}
             ${job.kind === 'upload' && job.keyBusy && !noFiles ? `<div class="callout"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
               <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}
-            ${job.queue || ['waiting_receipts', 'waiting_console', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
+            ${job.queue || ['waiting_receipts', 'waiting_console', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account', 'line_wait'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
             ${logBlock(job)}</div>`;
         } else if (job.status === 'error') {
           html = (kinds.includes('upload') ? sendFailedSafe(st, job) : '')
@@ -21336,13 +21350,40 @@
     uploaded: 'Last: the PS5 confirms it took every file'};
   function stageList(job) {
     const all = STAGES[job.kind], list = job.kind === 'upload' && !job.encrypts ? all.filter(k => k !== 'encrypting') : all;
-    const at = list ? list.indexOf(STAGE_AT[job.stage] || job.stage) : -1;
+    const where = job.stage === 'line_wait' ? (job.kind === 'upload' ? 'waiting_console' : 'connecting') : STAGE_AT[job.stage] || job.stage;
+    const at = list ? list.indexOf(where) : -1;
     if (at < 0) return '';
     // the step under way with how long it has taken so far (state.job.stageElapsed), so a long wait doesn't look frozen
     const took = i => i === at && job.status === 'running' && job.stageElapsed != null ? ` <span class="m">${esc(ago(job.stageElapsed))}</span>` : '';
     const name = (k, i) => i > at && job.kind === 'upload' && STAGE_NEXT[k] ? STAGE_NEXT[k] : STAGE[k];
     return `<ol class="stages">${list.map((k, i) => `<li${i < at ? ' class="done"' : i === at ? ' aria-current="step"' : ' class="next"'}>${esc(name(k, i))}${took(i)}</li>`).join('')}</ol>`;
   }
+
+  // The Save Garage line (state.job.line): a job waiting for its turn before Save Garage asks GarlicSaves. Its place and
+  // about how long, calm words on why, "Get your PS5 ready" when a send-back is next, "It's your turn" with how long the
+  // turn is held, and "Don't wait" only when something else can do the job (canSkip). Cancel is the job's own.
+  const lineBox = job => {
+    const l = job.line;
+    if (!l) return '';
+    const send = job.kind === 'upload';
+    if (l.state === 'admitted') {
+      if (l.lane !== 'transfer') return '';
+      const mins = Math.max(1, Math.ceil((l.startIn || 0) / 60));
+      return `<div class="callout line-turn" role="status"><strong>${send ? 'It’s your turn. Start Data Transfer on your PS5 now.' : 'It’s your turn. Save Garage is connecting to your PS5.'}</strong>
+        ${send ? `<div>Save Garage holds your turn for ${mins} more minutes.</div>` : ''}</div>`;
+    }
+    const where = l.position != null ? `You’re number ${l.position} in line` : '';
+    const when = l.eta != null ? `About ${ago(l.eta)} to go` : '';
+    const next = l.state === 'next' && l.lane === 'transfer'
+      ? `<div class="line-next" role="status"><strong>Get your PS5 ready, you’re next.</strong> ${send ? 'Turn it on and open Data Transfer, but wait for Save Garage before you start it.' : 'Make sure it is on.'}</div>` : '';
+    const down = l.garlic === 'down' ? '<div>GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.</div>' : '';
+    const skip = l.canSkip ? `<div class="row"><button class="link" data-act="line-skip">${l.lane === 'transfer' ? 'Don’t wait, start now' : 'Use the backup service now'}</button></div>` : '';
+    return `<div class="callout queue-wait line-wait"><strong>Waiting in the Save Garage line</strong>
+      <div class="detail"><span class="m">Waited ${esc(ago(l.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}${when ? ` · <span>${esc(when)}</span>` : ''}</div>
+      ${next}${down}
+      <div>The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.</div>
+      <div>Keep this page open. Your place is kept, even if you restart Save Garage within 5 minutes.</div>${skip}</div>`;
+  };
 
   // GitHub #253: a pairing, download or send-back waiting in GarlicSaves' queue for its transfer keys (state.job.queue):
   // how long so far, its place or ETA when GarlicSaves gives them, that the wait is GarlicSaves' and not the player's,
@@ -21382,6 +21423,7 @@
       const tryingWho = pool ? 'Trying a community console in the Save Garage pool' : 'Trying the backup service';
       const who = c.service === 'backup' ? backupWho
         : c.service === 'worker' ? 'Your PS5 is working on it'
+        : c.status === 'sending' && job.line ? 'Waiting in the Save Garage line'
         : c.status === 'sending' ? 'Sending it to GarlicSaves'
         : c.status === 'limited' ? 'GarlicSaves asked Save Garage to slow down, so it waits its turn'
         : c.status === 'running' || c.status === 'done' ? 'GarlicSaves is working on it'
@@ -21872,6 +21914,12 @@
         .catch(e => { if (a === 'queue-wait') b.checked = !b.checked; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
       return;
     }
+    if (a === 'save-line') {                    // the Save Garage line, saved in data/config.json as saveLine (true only)
+      const on = b.checked;
+      api('/api/line/settings', {on}).then(v => { if (S.state) S.state.saveLine = v; })
+        .catch(e => { b.checked = !on; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
+      return;
+    }
     if (a === 'backup-service') {               // saved in data/config.json as backupService (false only)
       const on = b.checked;
       api('/api/backup/settings', {on}).then(v => { if (S.state) S.state.backupService = v; })
@@ -22043,6 +22091,7 @@
     if (a === 'retry-decrypt') { act('/api/retry-decrypt'); return; }
     if (a === 'choose-account') { act('/api/choose-account', {owner: b.dataset.owner, ...(b.dataset.title ? {title: b.dataset.title} : {})}); return; }
     if (a === 'cancel') { act('/api/cancel'); return; }
+    if (a === 'line-skip') { act('/api/line/skip'); return; }    // leave the Save Garage line: a fallback does the job
     if (a === 'update-check') {                 // checks now, and the prompt shows what it finds
       if (!updDlg) openUpdate(false, b);
       S.updErr = null;
