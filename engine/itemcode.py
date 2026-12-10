@@ -26,6 +26,8 @@ WHERE IT IS LOOKED UP, IN THIS ORDER, AND THE WAY ('route') THAT ADDS IT
      (only seen in edited saves, from the item database, from the game's own outfits) is experimental.
   3. other characters' pieces to try on (items.TRY_ON: the Costume Bondage suit and tryonpieces.py) -> 'outfit' (the
      Outfit editor, through the outfit's "Allow pieces the game hasn't given"; experimental, never seen in a save).
+     A try-on piece no longer offered (tryonpieces offered=False: Vicki's dancer boots, GitHub #263) -> 'none', why
+     'not_offered', with tryonpieces.NOT_SHOWN_NOTE as the reason (1.57.0).
   4. a piece that exists only inside the game's own outfits (items.ONLY_IN: the Mascot costume's suit and head, the
      Cartel Heist bodysuits) -> 'saved_outfit' (Saved outfits adds the game outfit that holds it, as the game writes
      it; 'outfits' names them), else 'outfit' when no outfit Save Garage offers holds it.
@@ -172,6 +174,11 @@ def describe(h, code=None, via='hash', internal=None):
         import npcgarments
         r['worn'] = list(npcgarments.WORN_BY.get(x, []))
         r['trunk'] = h in tryonpieces.TRUNK
+        return r
+    p = tryonpieces.BY_ID.get(x)
+    if p and not p['offered']:                      # 1.57.0: a try-on piece no longer offered (Vicki's boots, GitHub #263)
+        r.update(known=True, name=shown or p['name'], kind='garment', cat=p['cat'], who=[p['who']], route='none',
+                 why='not_offered', reason=tryonpieces.NOT_SHOWN_NOTE, seen='never', worn=list(p['worn']))
         return r
     t = items.TRY_ON.get(x)
     if t:
