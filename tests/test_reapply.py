@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # synth.py, wh
 
 import synth
 import money
+import rangerewards
 import reapply
 import savedit
 import test_stunt_counties as stunts
@@ -124,7 +125,7 @@ class RealSave(unittest.TestCase):
                     'vehicles': {'count': 'min'}, 'challenges': {'categories': 'all'}, 'compendium': {'groups': ['animals', 'weapons']},
                     'activities2': {'lines': ACTS, 'unverified_ok': not old, 'level': {
                         k: 'full' if k == 'shootingranges' or (k in NEW_FULL and not old) else 'counter' for k in ACTS}},
-                    'stuntDiscovery': ids}
+                    'stuntDiscovery': ids, **({} if old else {'rangeRewards': dict(rangerewards.PICK)})}
         cls.new = savedit.apply(b, {'stats': st, 'completion': everything(False)})[0]
         cls.old = savedit.apply(b, {'stats': [e for e in st if 'county' not in e['label']], 'completion': everything(True)})[0]
 
@@ -133,7 +134,9 @@ class RealSave(unittest.TestCase):
 
     def test_an_older_versions_save_is_offered_what_it_misses(self):
         found = reapply.check(self.old)
-        self.assertEqual(set(found), {'hoops', 'stunts', 'videogames', 'races', 'drones'})   # #96, #101, #97, 1.49 records
+        # #96, #101, #97, 1.49 records; 1.57.0 the shooting range rewards (gold on every course, none of the rewards)
+        self.assertEqual(set(found), {'hoops', 'stunts', 'videogames', 'races', 'drones', 'rangeRewards'})
+        self.assertEqual(found['rangeRewards']['choice'], rangerewards.PICK)
         for k in ('races', 'drones'):
             self.assertEqual(found[k]['choice'], {'lines': [k], 'level': {k: 'full'}, 'unverified_ok': False})
         self.assertEqual(found['stunts']['choice'], {'groups': ['jumps', 'base', 'bridges']})

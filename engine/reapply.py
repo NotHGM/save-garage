@@ -31,6 +31,12 @@ HOW IT DECIDES
   Done with nothing to click; the write now raises the Total too, so such a save is offered it again. A save the game
   completed itself, with both counters at 15, is not.
 
+  The shooting range rewards (1.57.0, rangerewards.py, an experiment; Discord "Firing Range", sviviid): a save whose
+  42 courses read gold but which never got the range rewards (Save Garage's gold, with no challenge started at each
+  range in the game since) is offered them under the key 'rangeRewards', part 'rangeRewards', with the pick the page
+  sends ({'experimental': True, 'give': 'all'}). It is not a checklist line (the rewards count for none), so it is
+  checked once after the lines. A save the game completed itself already holds them and is not offered.
+
   Left out: lines with no pick on the page (the story, the other experiments: the scan targets, Kenton's sets, the
   flamingos and playlists, optional tasks and gang operations) and a medal line below gold, which the page already
   offers as "Raise to gold".
@@ -48,6 +54,7 @@ import activities
 import robberies
 import fencing
 import activities2
+import rangerewards
 import hoops
 import vehicles_compendium
 import collectibles2 as collectibles
@@ -85,7 +92,7 @@ ACTIVITY_LINES = ('races', 'racechallenges', 'shootingranges', 'videogames', 'po
 APPLY = {'compendium': compendium.apply, 'discovery': discovery.apply, 'challenges': challenges.apply, 'gyms': gyms.apply,
          'activities': activities.apply, 'robberies': robberies.apply, 'fencing': fencing.apply,
          'activities2': activities2.apply, 'hoops': hoops.apply, 'vehicles': vehicles_compendium.apply,
-         'collectibles': collectibles.apply}
+         'collectibles': collectibles.apply, 'rangeRewards': rangerewards.apply}
 
 
 def _can_raise(line):
@@ -172,4 +179,14 @@ def check(b, parts=None):
         n = _changes(b, *c)
         if n:
             out[key] = {'part': c[0], 'choice': c[1], 'changes': n}
+    rr = parts.get('rangeRewards')
+    if rr is None:
+        try:
+            rr = rangerewards.read(b)
+        except Exception:                          # a save whose rewards can't be read: the page can't pick them either
+            rr = {}
+    if rr.get('canGive'):
+        n = _changes(b, 'rangeRewards', dict(rangerewards.PICK))
+        if n:
+            out['rangeRewards'] = {'part': 'rangeRewards', 'choice': dict(rangerewards.PICK), 'changes': n}
     return out
