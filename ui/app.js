@@ -813,8 +813,17 @@
       steps: ['Open the Xbox app.', 'Sign in with the account that plays GTA VI.', 'Try again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     xbox_account_changed: {tone: 'warn', title: 'The Xbox app has another account now', why: 'The Xbox app is now signed in to a different account.', steps: ['Go back to Sign in.', 'Check the account again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     // 1.56.0 (qo30, Discord, 8 Dec 2026): no connection and no answer in time are two cards, each with what to do
-    xbox_network: {title: 'Can’t reach Xbox cloud storage', why: 'The connection between this computer and Xbox cloud storage failed. This is the connection, not your save.',
+    // 1.57.0 (#264 astheypass, bacon.24): only a connection that couldn't be opened at all (the name didn't resolve, it
+    // was refused) is this card, the one that points at this computer's network. A connection that broke off part way is
+    // xbox_connection_dropped, and the link to the Xbox app on this PC (a bare OSError before 1.57.0) is xbox_broker_closed
+    xbox_network: {title: 'Can’t reach Xbox cloud storage', why: 'Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. This computer may be offline, or a VPN, proxy, firewall or antivirus may be blocking it.',
       steps: ['Check that this computer is online: open a website.', 'Turn off a VPN or proxy, and allow Save Garage in your antivirus or firewall.', 'Try again.'], fix: {retry: true}},
+    xbox_connection_dropped: {title: 'The connection to Xbox cloud storage kept dropping', why: 'Save Garage reached Xbox cloud storage, but the connection broke off part way. It tried again on a new connection, and that broke off too. This is usually brief.',
+      steps: ['Wait a minute.', 'Try again.', 'If it keeps happening, use a cable or a stronger Wi-Fi signal, and pause big downloads or streams.'], fix: {retry: true}},
+    xbox_broker_closed: {title: 'The link to the Xbox app stopped', why: 'Save Garage reaches Xbox cloud storage through the Xbox app on this PC, and that link stopped part way. Save Garage started it again, and it stopped again. This isn’t your internet connection.',
+      steps: ['Open the Xbox app and check that it’s signed in to the account that plays GTA VI.', 'Update the Xbox app and Gaming Services in the Microsoft Store.', 'Try again.'], fix: {retry: true}},
+    xbox_signin_expired: {tone: 'warn', title: 'The Xbox app’s sign-in ran out', why: 'The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.',
+      steps: ['Open the Xbox app.', 'Sign out, then sign back in with the account that plays GTA VI.', 'Try again.'], fix: {retry: true}},
     xbox_cloud_timeout: {title: 'Xbox cloud storage didn’t answer in time', why: 'Save Garage asked Xbox cloud storage, and no answer came back in time. The connection is slow or dropping, or Xbox cloud storage is slow right now.',
       steps: ['Wait a minute.', 'Use a cable, or move closer to the router, and pause big downloads or streams on this network.', 'Try again.'], fix: {retry: true}},
     xbox_service_busy: {title: 'Xbox cloud storage is busy', why: 'Xbox cloud storage is busy or down right now.', steps: PB_WAIT_TRY},
@@ -839,7 +848,7 @@
   Object.assign(PB, {garlic_rate_limited: PB.key_rate_limited, garlic_key_disabled: PB.key_disabled, decrypt_bad_backup: PB.decrypt_bad, signin_unreachable: PB.garlic_unreachable,
     signin_tls_revocation_check: PB.tls_revocation_check,
     signin_rate_limited: PB.key_rate_limited, enc_decrypt_bad: PB.enc_decrypt_failed, enc_decrypt_bad_backup: PB.enc_decrypt_failed,
-    xbox_broker_timeout: PB.xbox_signed_out, xbox_broker_failed: PB.xbox_signed_out, xbox_signin_expired: PB.xbox_signed_out, xbox_broker_closed: PB.xbox_account_changed});
+    xbox_broker_timeout: PB.xbox_signed_out, xbox_broker_failed: PB.xbox_signed_out});
   // families: a code with no entry of its own gets its family's card, with the code's own ERR text as Why
   const PB_FAMILY = [
     [/^save_(.*_layout|not_jsav|ledger_not_found|unproven_format|award_condition|fog_(version|entry|repeat)|card_items_unknown|watch_items_unknown|look_layout|glitch_no_looks)$|^enc_bad_|^enc_no_(keystone|sfo|template|layout|account)$/,

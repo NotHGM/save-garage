@@ -88,6 +88,16 @@ function Get-Credentials([string]$method, [string]$url, [byte[]]$body, [bool]$fo
     # Credentials are generated natively for this method, URL and body; headers are sent below.
     return Await-Native ($user.GetTokenAndSignatureAsync($request)) $tokenType
 }
+# No redirects, cookies or proxy; 30 s per request. Made again when Save Garage asks for a fresh connection (1.57.0).
+function New-HttpClient {
+    $handler = [System.Net.Http.HttpClientHandler]::new()
+    $handler.AllowAutoRedirect = $false
+    $handler.UseCookies = $false
+    $handler.UseProxy = $false
+    $made = [System.Net.Http.HttpClient]::new($handler)
+    $made.Timeout = [TimeSpan]::FromSeconds(30)
+    return $made
+}
 function Send-Native([string]$method, [string]$url, $headers, [byte[]]$body, [bool]$forceRefresh = $false) {
     $script:requestStage = 'GetNativeCredentials'
     $credentials = Get-Credentials $method $url $body $forceRefresh
@@ -174,12 +184,7 @@ try {
     if ($null -eq $user -or -not [string]$user.XuidStr) { throw 'No Xbox app account is signed in' }
     if ($target.xuid -and [string]$user.XuidStr -ne [string]$target.xuid) { throw 'Selected Xbox app account mismatch' }
     $target.xuid = [string]$user.XuidStr
-    $handler = [System.Net.Http.HttpClientHandler]::new()
-    $handler.AllowAutoRedirect = $false
-    $handler.UseCookies = $false
-    $handler.UseProxy = $false
-    $client = [System.Net.Http.HttpClient]::new($handler)
-    $client.Timeout = [TimeSpan]::FromSeconds(30)
+    $client = New-HttpClient
     $state.stage = 'ProfileCheck'
     $profile = Confirm-ServerProfile 'https://profile.xboxlive.com/users/me/profile/settings?settings=Gamertag'
     $profileJson = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($profile.body_base64)) | ConvertFrom-Json
@@ -219,7 +224,14 @@ try {
             if ($method -notin @('GET', 'POST', 'PUT', 'DELETE')) { throw 'Unsupported broker HTTP method' }
             if ($method -eq 'DELETE' -and -not $url.StartsWith($storagePrefix + '/lock?', [StringComparison]::Ordinal)) { throw 'Only lock release DELETE is permitted' }
             $body = [Convert]::FromBase64String([string]$command.body_base64)
-            $reply = Send-Native $method $url $command.headers $body
+            # 1.57.0 (#264): the request before this one lost its connection, so none of the old ones is used again
+            if ($command.fresh_connection -eq $true) {
+                $old = $client
+                $client = New-HttpClient
+                try { $old.Dispose() } catch {}
+            }
+            # ... or Xbox Live said the sign-in ran out (401), or the Xbox app gave none: ask it for a new token
+            $reply = Send-Native $method $url $command.headers $body ($command.force_refresh -eq $true)
         } catch {
             $deep = $_.Exception
             while ($null -ne $deep.InnerException) { $deep = $deep.InnerException }
@@ -227,6 +239,12 @@ try {
             $safeMessage = [regex]::Replace($safeMessage, 'https?://\S+|eyJ[A-Za-z0-9_.-]+|[A-Za-z0-9_+/=-]{48,}', '[redacted]')
             if ($safeMessage.Length -gt 240) { $safeMessage = $safeMessage.Substring(0, 240) }
             $reply = @{ native_error = $deep.GetType().FullName; hresult = ('0x{0:X8}' -f ($deep.HResult -band 0xffffffffL)); stage = $script:requestStage; diagnostic = $safeMessage }
+            # How the connection failed, in numbers and names that read the same in any Windows language (1.57.0):
+            # WebException.Status and the socket error number, from anywhere in the chain
+            for ($e = $_.Exception; $null -ne $e; $e = $e.InnerException) {
+                if ($e -is [System.Net.WebException] -and -not $reply.web_status) { $reply.web_status = [string]$e.Status }
+                if ($e -is [System.Net.Sockets.SocketException] -and $null -eq $reply.socket_error) { $reply.socket_error = [int]$e.ErrorCode }
+            }
         }
         $writer.WriteLine(($reply | ConvertTo-Json -Depth 8 -Compress))
     }

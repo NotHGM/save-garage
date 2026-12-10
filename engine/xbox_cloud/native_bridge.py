@@ -19,7 +19,7 @@ import sys
 import time
 import uuid
 
-from .common import ToolError, read_json, require_gta6, target_metadata
+from .common import LinkLost, ToolError, read_json, require_gta6, target_metadata
 from .errors import CodedError, broker_detail, broker_init
 
 CREATE_NO_WINDOW = 0x08000000
@@ -279,9 +279,18 @@ def run_launcher(command, timeout, notes=None):
 ARM_SUSPECT = ('xbox_app_missing', 'xbox_gaming_services', 'xbox_broker_failed', 'xbox_broker_timeout')
 
 
+def link_kind(exc):
+    """An exception's class with its errno and Windows error number, for the log: never its message."""
+    parts = [type(exc).__name__]
+    for name in ('errno', 'winerror'):
+        value = getattr(exc, name, None)
+        if isinstance(value, int):
+            parts.append('%s %d' % (name, value))
+    return ', '.join(parts)
+
+
 class NativeBroker:
     def __init__(self, target=None, *, data_dir, scripts_dir):
-        from .common import write_json
         if target:
             self.target = require_gta6(target_metadata(target))
             if not self.target['xuid']:
@@ -291,12 +300,23 @@ class NativeBroker:
         script = Path(scripts_dir) / 'launch_xbox_app_broker.ps1'
         if os.name != 'nt' or not script.is_file():
             raise ToolError('xbox_windows_required')
+        self.script, self.data_dir = script, Path(data_dir)
         self.stream = None
         self.state = {}
         self.launch_notes = []
-        clear_stale_sessions(Path(data_dir) / 'broker')
-        self.job = Path(data_dir) / 'broker' / uuid.uuid4().hex
+        self.job = None
+        self.dropped = False            # the link failed (drop): the next request starts a new broker (restart)
+        self.restarts = 0
+        self._launch()
+
+    def _launch(self):
+        """Starts the broker process for self.target and connects to it (a new session folder and pipe each time)."""
+        from .common import write_json
+        self.launch_notes = []
+        clear_stale_sessions(self.data_dir / 'broker')
+        self.job = self.data_dir / 'broker' / uuid.uuid4().hex
         self.job.mkdir(parents=True)
+        script = self.script
         try:
             metadata, ready = self.job / 'target.json', self.job / 'state.json'
             write_json(metadata, self.target)
@@ -324,6 +344,33 @@ class NativeBroker:
             raise
         except BaseException:
             self.close()
+            raise
+        self.dropped = False
+
+    def drop(self):
+        """The link to the broker failed (1.57.0, #264): let it go without the close command (nothing may be listening),
+        remove its session folder, and mark it so the next request starts a new one (restart). A broker that is still
+        running exits when its pipe closes."""
+        stream, self.stream = self.stream, None
+        if stream is not None:
+            try:
+                stream.close()
+            except (OSError, ValueError):
+                pass
+        if getattr(self, 'job', None) is not None:
+            shutil.rmtree(self.job, ignore_errors=True)
+        self.dropped = True
+
+    def restart(self):
+        """A new broker for the same account and game, in place of one whose link failed: the same checks as the first
+        start (a different account in the Xbox app is xbox_account_changed). Raises the start's own error."""
+        if not self.dropped:
+            self.drop()
+        self.restarts += 1
+        try:
+            self._launch()
+        except BaseException:
+            self.dropped = True         # still to be started again: a later request (giving the lock back) tries once more
             raise
 
     def _connect(self, ready):
@@ -353,16 +400,32 @@ class NativeBroker:
         if self.stream is None:
             raise ToolError('Native broker connection is closed')
         raw = json.dumps(payload, ensure_ascii=True, separators=(',', ':')).encode() + b'\n'
-        self.stream.write(raw)
-        self.stream.flush()
-        line = self.stream.readline()
+        # 1.57.0 (#264, bacon.24): a broker that stopped makes the write fail (on Windows a pipe whose other end closed
+        # gives a bare OSError, errno 22): the request never left. A failure after it, or no answer, may follow a request
+        # the broker did send. Transport tells the two apart (LinkLost.sent) and starts a new broker.
+        try:
+            self.stream.write(raw)
+            self.stream.flush()
+        except (OSError, ValueError) as exc:
+            raise LinkLost(link_kind(exc), sent=False) from None
+        try:
+            line = self.stream.readline()
+        except (OSError, ValueError) as exc:
+            raise LinkLost(link_kind(exc), sent=True) from None
         if not line:
-            raise ToolError('Native broker disconnected; inspect the upload journal before retrying')
-        result = json.loads(line)
+            raise LinkLost('the broker closed the pipe', sent=True)
+        try:
+            result = json.loads(line)
+        except ValueError:
+            raise LinkLost('an unreadable answer', sent=True) from None
         if result.get('native_error'):
+            # the broker's WebException.Status and socket error number (1.57.0) say how the connection failed in any
+            # Windows language; its message is translated
+            extra = ''.join(' [%s %s]' % (name, re.sub(r'[^A-Za-z0-9-]', '', str(result[key]))[:40])
+                            for key, name in (('web_status', 'web'), ('socket_error', 'socket')) if result.get(key) not in (None, ''))
             raise ToolError('Native request failed: ' + str(result.get('hresult')) + ' / ' +
                             str(result.get('stage')) + ' / ' + str(result.get('native_error')) + ' / ' +
-                            str(result.get('diagnostic', '')))
+                            str(result.get('diagnostic', '')) + extra)
         return result
 
     def close(self):
@@ -373,9 +436,10 @@ class NativeBroker:
                 pass
             try:
                 self.stream.close()
-            except OSError:
+            except (OSError, ValueError):
                 pass
             self.stream = None
+        self.dropped = False            # closed on purpose: not started again
         # target.json and state.json hold the account's XUID and gamertag: they go with the session.
         if getattr(self, 'job', None) is not None:
             shutil.rmtree(self.job, ignore_errors=True)
@@ -395,7 +459,9 @@ class NativeIdentity:
         self.token = self
 
     def validate(self):
-        if self.broker.stream is None or not self.broker.state.get('server_profile_verified'):
+        # a broker whose link failed (dropped) is started again by the next request (Transport, 1.57.0)
+        if (self.broker.stream is None and not getattr(self.broker, 'dropped', False)) \
+                or not self.broker.state.get('server_profile_verified'):
             raise ToolError('Native broker session is not authenticated')
 
     def authorization_header(self):

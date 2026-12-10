@@ -23,7 +23,7 @@ from xbox_cloud.transport import ServiceError
 CODES = ['xbox_app_missing', 'xbox_gaming_services', 'xbox_signed_out', 'xbox_account_changed', 'xbox_broker_timeout',
          'xbox_broker_failed', 'xbox_broker_closed', 'xbox_signin_expired', 'xbox_cloud_denied', 'xbox_cloud_not_found',
          'xbox_cloud_changed', 'xbox_service_busy', 'xbox_network', 'xbox_windows_arm', 'xbox_profile_check_failed',
-         'xbox_cloud_locked', 'xbox_cloud_timeout']
+         'xbox_cloud_locked', 'xbox_cloud_timeout', 'xbox_connection_dropped']
 
 
 def ui_errors():

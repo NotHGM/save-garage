@@ -15,6 +15,15 @@ class ToolError(RuntimeError):
     pass
 
 
+class LinkLost(ToolError):
+    """The pipe to the native broker (the Xbox app's sign-in on this PC) failed (1.57.0, #264). `sent` is False when the
+    request never reached the broker (writing it failed: the broker had already stopped), True when it may have (the
+    answer never came back). `kind` names what failed (exception class, errno), never a message or an address."""
+    def __init__(self, kind, sent):
+        super().__init__('Native broker disconnected; inspect the upload journal before retrying')
+        self.kind, self.sent = kind, sent
+
+
 # GTA VI on Xbox Series (research_scratch/xbox_research: the Microsoft Store catalog, and the 7952987A folder name the
 # game itself uses). Every Xbox SCID ends in its title's ID in hex. The broker, discovery and storage only ever work on
 # this one title: nothing here can read or write another game's cloud saves.
