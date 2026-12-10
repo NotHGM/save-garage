@@ -10,6 +10,7 @@ export const EVENTS = Object.freeze({
   'store:change': 'store',        // {keys, state, prev}: any store.set or commit
   'host:update': 'index',         // {}: the page drew again (another save, language, the 3D list arrived)
   'char:change': 'index',         // {who}
+  'layout:change': 'index',       // {layout}: 'desktop' | 'compact' | 'tablet' | 'phone' (index.LAYOUTS; also ctx.layout())
   'outfit:change': 'store',       // {who, outfit, label, canUndo, canRedo}: a history step, undo or redo
   'item:try': 'browse',           // {id, who}: wear it (builder applies it)
   'item:preview': 'browse',       // {id, who}: show it on the model without wearing it (viewer)
@@ -24,7 +25,7 @@ export const EVENTS = Object.freeze({
   'light:change': 'lighting',     // {mood, backdrop}
   'photo:open': 'lighting',       // {}
   'photo:close': 'lighting',      // {}
-  'quality:change': 'index',      // {quality}
+  'quality:change': 'index',      // {quality, hdplus}: hdplus true when High uses the HD+ tier (ctx.prefs 'hdplus')
   'look:wear': 'looks',           // {look, source}: load a whole look as a new draft (builder applies 'load')
   'check:result': 'builder',      // {who, pieces: {id: status}, blocking: [codes]}
   'write:request': 'index',       // {who}: Write to save pressed (builder stages it)

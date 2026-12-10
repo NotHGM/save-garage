@@ -465,6 +465,7 @@ class Fetcher:
         # where garlic.py is there.
         import garlic
         self._garlic = garlic                   # revoke_args and revocation_failure in get(): the same as every other curl
+        self._run = garlic.subprocess           # curl, or engine/curlshim.py with SAVEGARAGE_HTTP=python (garlic.py)
         self.proxy = garlic.clean_proxy(proxy)
         self.curl = curl or curl_path()
         self.user_agent = user_agent or USER_AGENT
@@ -483,7 +484,7 @@ class Fetcher:
             cmd += ['-x', self.proxy]
         cmd.append(url)
         try:
-            p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NOWIN)
+            p = self._run.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NOWIN)
         except OSError as e:
             raise UpdateError('network', 'curl: %s' % e)
         watchdog = threading.Timer(timeout + 15, p.kill)

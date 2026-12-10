@@ -228,7 +228,21 @@
     if (x.kits?.length && x.label && !known.has(x.label.toLowerCase())) { notes.push({what: 'label', from: x.label, to: GENERIC}); x.label = GENERIC; }
     return [x, notes];
   }
-  const api = {encode, decode, clean, candidates, fit, parseFile, buildFile, fileName, crc32, MAX_KITS, MAX_CODE, MAX_FILE, MAX_OUTFITS, FILE_EXT: '.sgoutfit.json'};
+  // a link to a look (the new Wardrobe's Share, ui/wardrobe/share.js): the code rides in the address's #fragment after
+  // LINK_PREFIX, so the look travels inside the link and never reaches a server. fromLink(text) -> the code part of a
+  // link, a fragment or a pasted text holding one (null when there is none); toLink(base, code) -> the address without
+  // its own fragment, then the code's. decode() reads the code part as it reads any pasted code.
+  const LINK_PREFIX = '#wdx=';
+  function fromLink(text) {
+    if (typeof text !== 'string' || text.length > MAX_CODE * 4) return null;
+    const i = text.indexOf(LINK_PREFIX);
+    if (i < 0) return null;
+    let c = text.slice(i + LINK_PREFIX.length).split(/[\s&#?]/)[0];
+    try { c = decodeURIComponent(c); } catch { return null; }
+    return c && c.length <= MAX_CODE ? c : null;
+  }
+  const toLink = (base, code) => String(base || '').replace(/#.*$/s, '') + LINK_PREFIX + code;
+  const api = {encode, decode, clean, candidates, fit, parseFile, buildFile, fileName, crc32, fromLink, toLink, LINK_PREFIX, MAX_KITS, MAX_CODE, MAX_FILE, MAX_OUTFITS, FILE_EXT: '.sgoutfit.json'};
   if (typeof window !== 'undefined') window.SGOutfitShare = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
