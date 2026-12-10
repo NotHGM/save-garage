@@ -2978,6 +2978,13 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
   --tint: rgb(53 194 109 / .08); border-color: rgb(53 194 109 / .45); margin-bottom: var(--sg-space-3);
 }
 .callout.send-safe-after strong { font-size: var(--sg-text-body, 1rem); }
+/* 1.57.0 (encfirst-157): the save ready before the delete step, and a prep that failed (Don't delete yet) */
+.callout.send-prep p { margin: .35rem 0 0; max-width: var(--sg-measure); }
+.callout.send-prep .row { margin-top: .6rem; }
+.callout.send-prep.ready {
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335c26d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
+  --tint: rgb(53 194 109 / .08); border-color: rgb(53 194 109 / .45);
+}
 .dl-slots:empty { display: none; }
 .dl-slots { display: grid; gap: var(--sg-space-2); padding-inline-start: calc(2.75rem + var(--sg-space-4) + 1rem); }
 .saves.wrap { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
@@ -5416,3 +5423,11 @@ input.gtr-val[type="number"] { width: 92px; min-width: 0; max-width: 92px; flex:
 .mm-xoff { margin: .2rem 0 .5rem; font-weight: 600; }
 .mm-stackbar { flex-wrap: wrap; }
 .mm-stackchk { display: inline-flex; align-items: center; gap: .35rem; }
+
+/* ==== m3d: the Teleport tab's Leonida 3D map (1.57.0; the map's own styles are ui/map3d/map3d.css) ==== */
+.tp3d { position: relative; height: clamp(32rem, 76vh, 56rem); margin-top: var(--sg-space-3); border-radius: 12px; overflow: hidden; background: #0b1022; }
+.tp3d > .tpm-wait { position: absolute; inset: 0; display: grid; place-content: center; grid-auto-flow: column; gap: .5rem; align-items: center; }
+.tp3d .lm3 { border-radius: 12px; }
+.tp3d-under { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 52rem) { .tp3d { height: clamp(28rem, 82vh, 48rem); } .tp3d-under { grid-template-columns: minmax(0, 1fr); } }
+/* ==== end m3d ==== */

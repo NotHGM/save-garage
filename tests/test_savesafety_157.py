@@ -275,11 +275,11 @@ class SendBackNotice(unittest.TestCase):
         view = self.view_send()
         notice, delete = view.index('sendSafeNotice()'), view.index("'Delete the GTA VI save on the PS5.'")
         self.assertLess(notice, delete)
-        self.assertIn("st.backupReady !== true ? '' : sendSafeNotice()", view)
+        self.assertIn("st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()", view)   # 1.57.0: and the save ready (encfirst-157)
         # the delete step is drawn only once the notice is ticked and the backup is checked
-        self.assertIn("st.backupReady !== true || !S.sendSafe) ? '' : `<div class=\"st3-steps\">", view)
+        self.assertIn("st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `<div class=\"st3-steps\">", view)
         self.assertIn("data-act=\"upload\" ${sendReady(st) ? '' : 'disabled'}", view)
-        self.assertIn('const sendReady = st => (S.deleted || S.overwrite) && S.sendSafe && !running() && !keyBlock(st);', UI)
+        self.assertIn('const sendReady = st => (S.deleted || S.overwrite) && prepReady(st) && S.sendSafe && !running() && !keyBlock(st);', UI)
 
     def test_notice_is_a_required_tick_the_first_time(self):
         self.assertIn("const SEND_SAFE_KEY = 'save-garage-send-safe';", UI)

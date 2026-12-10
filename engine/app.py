@@ -14,6 +14,7 @@ import winpath
 import saveline
 import winfirewall
 import models3d
+import assetgrant
 
 MAX_RECOVERY = 32 * 1024 * 1024
 
@@ -44,6 +45,8 @@ elif os.name == 'nt':
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
 VERSION = '1.56.0'
+# the 3D models' grant (engine/assetgrant.py, 1.57.0): asked of savegarage.dev's relay when the page first wants them
+ASSET_GRANTS = assetgrant.Grants(version=VERSION)
 # The ports the PS5's Data Transfer is offered when it pairs and when a save is sent back: TCP 1004 (control), TCP 1005
 # (data) and UDP 1006 (its search), unless SAVEGARAGE_DT_PORT, SAVEGARAGE_DT_DATA_PORT and SAVEGARAGE_DT_DISCOVERY_PORT
 # say otherwise. Save Garage for Android can't listen below 1024 and names ports above it (the iPhone app can, and keeps
@@ -96,6 +99,14 @@ STATIC_TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
                 '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2',
                 '.gz': 'application/octet-stream'}
 
+
+# DEVELOPMENT ONLY, off unless set: SAVEGARAGE_MAP_ART_DIR=<folder> serves a staged copy of the Leonida map art (the
+# folder holding tiles/manifest.json and sat/meta.json, as the Save Garage assets site has them under map/) at /mapart/
+# from this server, and /api/models3d names it (mapArt), so the Teleport tab's map uses it in place of the assets
+# address; the page's policy stays 'self'. Without the variable, /mapart/ is a 404 like any unknown path.
+MAP_ART_DIR = Path(os.environ['SAVEGARAGE_MAP_ART_DIR']).resolve() if os.environ.get('SAVEGARAGE_MAP_ART_DIR') else None
+MAP_ART_TYPES = {'.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg',
+                 '.jpeg': 'image/jpeg', '.png': 'image/png', '.bin': 'application/octet-stream', '.gz': 'application/octet-stream'}
 
 GTA_TITLES = list(gtatitles.KNOWN)      # GTA VI title IDs (regions); PPSA29660: GarlicSaves treats it as GTA VI too
 # the World tab's edits: world.py (time, health, armour), player.py (each character and the relationship), levels.py
@@ -1996,7 +2007,7 @@ SIGNIN = {'run': 0, 'status': 'idle', 'code': None, 'link': None, 'until': None,
           'stop': None}
 # the jobs that go through GarlicSaves (the key relay, decrypt, encrypt): refused with not_signed_in without a key
 NEEDS_SIGNIN = ('/api/pair', '/api/download', '/api/retry-decrypt', '/api/patch', '/api/patch-many', '/api/upload', '/api/cloud-fix',
-                '/api/decrypt-slot')
+                '/api/decrypt-slot', '/api/send-prep')
 
 
 def signin_start():
@@ -5908,9 +5919,12 @@ def data_address_note(line):
     second answer and a second data connection for the files, so a report that stops there shows what that answer said.
     None for any other line."""
     low = line.lower()
-    m = re.match(r'\[compat\] console info advertises data address (ipv6 link-local|ipv6|ipv4) \S+ port (\d+)$', low)
+    m = re.match(r'\[compat\] console info advertises data address (ipv6 link-local|ipv6 local-only|ipv6|ipv4) \S+ '
+                 r'port (\d+)$', low)
     if m:
-        kind = {'ipv6 link-local': 'link-local IPv6', 'ipv6': 'global IPv6', 'ipv4': 'IPv4'}[m[1]]
+        # 1.57.0 (#291): a unique local fd... address is local-only, not global (dt_source address_kind)
+        kind = {'ipv6 link-local': 'link-local IPv6', 'ipv6 local-only': 'local-only IPv6 (fd..)', 'ipv6': 'global IPv6',
+                'ipv4': 'IPv4'}[m[1]]
         return 'The answer points the PS5 at this computer\'s %s address, port %s.' % (kind, m[2])
     m = re.match(r"\[compat\] advertising the ipv6 data address the ps5's last data connection reached \(([\w-]+)\)", low)
     if m:
@@ -5923,6 +5937,8 @@ def data_address_note(line):
         return 'The PS5 gets this computer\'s global IPv6 address (%s).' % why
     if low.startswith('[compat] wanted a global ipv6 data address but found none'):
         return 'This computer has no global IPv6 address, so the PS5 gets its link-local one.'
+    if low.startswith('[compat] this computer has no global ipv6 address'):
+        return 'This computer has no global IPv6 address on the network the PS5 uses, only a link-local one.'
     m = re.match(r"\[compat\] the data connection reached this pc's ([\w-]+) ipv6 address", low)
     if m:
         return 'The data connection reached this computer\'s %s IPv6 address.' % m[1]
@@ -6045,6 +6061,114 @@ def forget_ipv4(c):
     except Fail:
         CFG['sendIpv4'] = cur
     return True
+
+
+# 1.57.0 (GitHub #286, v6answer-157): the PS5s that asked for the newer kind of answer (their data over IPv6) and what
+# happened when the answer gave this computer's link-local IPv6 address (config.json "ipv6Answer": {hostId: {"at": epoch
+# seconds, "linkLocal": "stalled" | "reached"}}). "stalled": no data connection came after a link-local answer, "reached":
+# one did. A PS5 that stalled on link-local, on a computer with no global IPv6 address on the network it uses for that
+# PS5, has no send-back path known to work (the IPv4 answer is turned down by such PS5s, #7: NW-102265-6), so the Send
+# back step says so before the delete step (state.console.ipv6Path), while nothing on the PS5 has been deleted yet.
+NO_GLOBAL_IPV6 = ('[compat] this computer has no global ipv6 address',
+                  '[compat] wanted a global ipv6 data address but found none')
+
+
+def ipv6_answer(c):
+    table = CFG.get('ipv6Answer')
+    rec = table.get((c or {}).get('hostId') or '') if isinstance(table, dict) else None
+    return rec if isinstance(rec, dict) else None
+
+
+def remember_ipv6_answer(c, link_local):
+    """How this PS5's last link-local answer (the newer answer) went: 'stalled' (no data connection came) or 'reached'.
+    A PS5 is written down when it stalls; 'reached' only updates one already there, so a PS5 that just works never adds
+    anything to config.json. Written only when something changes."""
+    host = (c or {}).get('hostId')
+    if not host or link_local not in ('stalled', 'reached'):
+        return
+    with LOCK:
+        cur = dict(CFG.get('ipv6Answer') or {}) if isinstance(CFG.get('ipv6Answer'), dict) else {}
+        old = cur.get(host) if isinstance(cur.get(host), dict) else None
+        if old is None and link_local == 'reached':
+            return
+        rec = dict(old or {'at': int(time.time())})
+        rec['linkLocal'] = link_local
+        if rec == old:
+            return
+        cur[host] = rec
+    try:
+        save_config(ipv6Answer=cur)
+    except Fail:
+        CFG['ipv6Answer'] = cur                # an unreadable config.json: remembered until Save Garage closes
+
+
+GLOBAL_IPV6 = ipaddress.ip_network('2000::/3')   # global unicast; fc00::/7 (fd...) is local-only (#291)
+_IPV6_SEEN = {}                                 # host -> (monotonic time, computer_ipv6's answer), for the state polls
+
+
+def interface_addresses():
+    """{adapter name: [IP address text]} for this computer, from psutil (or getifaddrs() on a phone, NETIFS). None when
+    neither can be read: on Windows without psutil the transfer tool asks PowerShell, which is too slow for a state poll."""
+    if NETIFS:
+        try:
+            import netifs
+            return {name: [a.address for a in rows] for name, rows in netifs.addresses().items()}
+        except (ImportError, OSError, AttributeError):
+            pass
+    try:
+        import psutil
+        import socket
+        return {name: [a.address for a in rows if a.family in (socket.AF_INET, socket.AF_INET6)]
+                for name, rows in psutil.net_if_addrs().items()}
+    except (ImportError, OSError):
+        return None
+
+
+def computer_ipv6(host, ttl=15.0):
+    """The IPv6 addresses this computer has on the network adapter it uses to reach the PS5 at host (an IPv4 address):
+    {'adapter': name, 'global': a global IPv6 address (2000::/3, not a unique local fd... one) there, 'linkLocal': a link-local one there}, the
+    same test the transfer tool makes before its answer (local_global_ipv6). None when it can't tell. Kept ttl seconds."""
+    now = time.monotonic()
+    hit = _IPV6_SEEN.get(host)
+    if hit and now - hit[0] < ttl:
+        return hit[1]
+    out = None
+    try:
+        import socket
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as r:
+            r.connect((host, 1006))
+            mine = ipaddress.ip_address(r.getsockname()[0])
+        for name, rows in (interface_addresses() or {}).items():
+            ips = []
+            for text in rows:
+                try:
+                    ips.append(ipaddress.ip_address(str(text).split('%')[0]))
+                except ValueError:
+                    continue
+            if mine not in ips:
+                continue
+            v6 = [a for a in ips if a.version == 6]
+            out = {'adapter': str(name),       # global: 2000::/3 only, a unique local fd... address is not (#291)
+                   'global': any(a in GLOBAL_IPV6 for a in v6),
+                   'linkLocal': any(a.is_link_local for a in v6)}
+            break
+    except (OSError, ValueError, TypeError):
+        out = None
+    _IPV6_SEEN[host] = (now, out)
+    return out
+
+
+def ipv6_path(c):
+    """state.console.ipv6Path: {'adapter': name} when this PS5 asked for the newer answer and stalled on this computer's
+    link-local address, and this computer still has no global IPv6 address on the network it uses for the PS5. None
+    otherwise, or when that can't be told."""
+    rec = ipv6_answer(c)
+    if not rec or rec.get('linkLocal') != 'stalled' or not (c or {}).get('host'):
+        return None
+    net = computer_ipv6(c['host'])
+    if not net or net['global']:
+        return None
+    return {'adapter': net['adapter']}
 
 
 def stall_detail(minutes, files, total, echo_done, catalogue):
@@ -6173,6 +6297,81 @@ def prepare_overwrite_upload(meta_db, manifest_path, now=None):
     return old_max or None, new_ts, updated_headers
 
 
+# ---------------- the save ready before the delete step (1.57.0, branch encfirst-157) ----------------
+# 10 Dec 2026, about ten PS5 players on 1.56.0: they deleted the GTA VI save on their PS5 at the Send back step, then the
+# send-back failed at its first stage, the encrypt, because GarlicSaves and the backup were busy or down
+# (garlic_unavailable, HTTP 503, stage encrypting). The old save was gone from the PS5 and the new one couldn't be sent
+# until the services came back. The encrypt needs nothing from the PS5: only the edited folder on this computer, the
+# account from the download (slot['account']) and GarlicSaves or its backup. So the Send back step now runs
+# job_send_prep first (POST /api/send-prep): every save edited since it was last encrypted is encrypted and imported
+# into the transfer library (encrypt_pending, its cached image reused when the folder is the same: slotreuse), and for
+# another account on this PS5 the copy is re-signed (copy_to_user). Only once state.sendPrep says nothing is left
+# (pending 0, and the copy ready for that account) does the page show the delete step. The send-back then encrypts
+# nothing (encrypt_for_send finds no mark) and copy_to_user reuses the copy (copy.json), so what is left after the delete
+# is the PS5's own transfer and its keys (key_service_check, before the delete step since 1.56.0).
+
+
+def encrypt_for_send(sess):
+    """The saves edited since they were last encrypted, encrypted and imported into the transfer library (encrypt_pending),
+    with the backup checked before (the originals) and after (the whole library). job_send_prep and job_upload."""
+    todo = pending_encrypts(sess)
+    stage('encrypting' if todo else 'preparing', encrypts=len(todo))
+    if todo:
+        if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId'], originals_only=True):
+            raise Fail('incomplete_backup')     # before anything is sent to be encrypted
+        encrypt_pending(sess)
+        stage('preparing', slotFile=None, slotIndex=None, slotCount=None)
+    if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId']):
+        raise Fail('incomplete_backup')
+    return len(todo)
+
+
+def copy_ready(sess, target):
+    """Whether this session holds a copy for user target (copy_to_user's copy.json) made from the library entry as it is
+    now and signed for that user's account: from the manifest's hashes, so nothing is read in full (job_upload's
+    copy_to_user checks the files themselves before it uses the copy)."""
+    try:
+        lib = sess / 'lib'
+        m = json.loads((sess / 'copies' / target / 'copy.json').read_text('utf-8'))
+        doc = json.loads((lib / 'Transfer-Metadata' / 'manifest.json').read_text('utf-8'))
+        rows = doc[str(STATE['entryId'])]['files']
+        if not rows or m.get('source') != [r['sha256'] for r in rows] or str(m.get('entry')) not in doc:
+            return False
+        return m.get('account') == sfo_account_of(lib / 'Transfer-Metadata' / 'metadata.db', target)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, sqlite3.Error, Fail):
+        return False
+
+
+def send_prep_state():
+    """state.sendPrep, for the Send back step: {'pending': how many saves wait to be encrypted, 'copies': the other users
+    of this PS5 whose copy is ready (copy_ready)}, or None without a PS5 download open. The page shows the delete step only
+    once pending is 0 (and, sending to another user, that user is in copies)."""
+    if not STATE.get('session') or STATE.get('localEdit') or not STATE.get('user'):
+        return None
+    sess = Path(STATE['session'])
+    try:
+        pending = len(pending_encrypts(sess))
+    except OSError:
+        pending = 0
+    own = str(STATE['user'].get('id', '')).lower()
+    others = [u['id'] for u in STATE.get('users') or [] if str(u.get('id', '')).lower() != own]
+    return {'pending': pending, 'copies': [u for u in others if (sess / 'copies' / u / 'copy.json').is_file() and copy_ready(sess, u)]}
+
+
+def job_send_prep(target=None):
+    """Get the open download's saves ready to send before the player deletes anything on the PS5: every step of the
+    send-back that goes through GarlicSaves or its backup and not through the PS5 (encrypt_for_send; for target, another
+    user on this PS5, its copy re-signed and checked: copy_to_user). Ends at send_ready. A failure (GarlicSaves busy or
+    down) ends the job with that service's code, and the page keeps the delete step hidden: the PS5 still has its save."""
+    sess = Path(STATE['session'])
+    need_room('getting the saves ready to send', EDIT_MIN_FREE)
+    encrypt_for_send(sess)
+    user = STATE['user']
+    if target and target.lower() != str(user['id']).lower():
+        copy_to_user(sess, sess / 'lib', STATE['entryId'], target.lower())
+    stage('send_ready', slotFile=None, slotIndex=None, slotCount=None)
+
+
 def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     """Send the session's saves back to the PS5: to the account they came from, or, with target (another user on this PS5,
     an 8-hex user ID), as that account's saves, signed for it first (copy_to_user)."""
@@ -6183,15 +6382,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     # 1.57.0 (fishman3757): a nearly full drive is refused here, before the saves are encrypted and the upload's files
     # written, and before the page asks for anything on the PS5 (deleting its save first), not half way through
     need_room('sending the saves back', EDIT_MIN_FREE)
-    todo = pending_encrypts(sess)               # 1.56.0: the edited saves are encrypted now, once (encrypt_pending)
-    stage('encrypting' if todo else 'preparing', encrypts=len(todo))
-    if todo:
-        if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId'], originals_only=True):
-            raise Fail('incomplete_backup')     # before anything is sent to be encrypted
-        encrypt_pending(sess)
-        stage('preparing', slotFile=None, slotIndex=None, slotCount=None)
-    if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId']):
-        raise Fail('incomplete_backup')
+    # 1.56.0: the edited saves are encrypted now, once (encrypt_pending). 1.57.0 (encfirst-157): the Send back step had
+    # them encrypted already (job_send_prep), before it showed the delete step, so normally there is none left here
+    encrypt_for_send(sess)
     user, entry_id = STATE['user'], STATE['entryId']
     if target and target.lower() != str(user['id']).lower():
         entry_id, user = copy_to_user(sess, lib, entry_id, target.lower())
@@ -6238,6 +6431,12 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     elif DT_ADVERTISE:          # a pinned data address (SAVEGARAGE_DT_ADVERTISE): a helper or relay in front of this device
         env['DT_ADVERTISE'] = DT_ADVERTISE
         log('Send-back data address pinned to %s (SAVEGARAGE_DT_ADVERTISE).' % DT_ADVERTISE)
+    before = ipv6_path(c)                       # 1.57.0 (#286): what the Send back step showed before the delete step
+    if before:
+        log('This PS5 asked for the newer kind of answer before (its data over IPv6) and did not fetch the save from this '
+            'computer\'s link-local IPv6 address, and this computer still has no global IPv6 address on the network '
+            'adapter it uses for the PS5 (%s). PS5s like this have turned the older IPv4 answer down too (NW-102265-6). '
+            'What is known to work: IPv6 turned on in the router, or a phone hotspot that gives IPv6.' % before['adapter'])
     line_reserve('upload')                     # the Save Garage line (off by default): a transfer turn first
     t0 = time.monotonic()
     slotreuse.invalidate_group(console_dir() / 'sessions')
@@ -6271,6 +6470,25 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     waiting_for_data = False
     data_seen = False
     no_global_ipv6 = False          # ipv6detect: the PS5 wants IPv6 data and this PC has no global IPv6, only link-local
+    # 1.57.0 (#286): dt_source said its last IPv6 answer could only give a link-local address (no global IPv6 on the
+    # adapter facing the PS5), and whether that answer gave link-local. The card (no_global_ipv6) waits for the PS5 to
+    # show it is stuck there: a PS5 that reaches the link-local address connects within a second and never sees it.
+    no_global_known = False
+    link_local_answer = False
+
+    def no_global_card():
+        nonlocal no_global_ipv6
+        if not no_global_ipv6:          # the log line goes once
+            no_global_ipv6 = True
+            log('The PS5 asked for the save over IPv6 (the newer kind of answer), and this computer has no global IPv6 '
+                'address on the network it uses for the PS5, only a link-local one the PS5 is not reaching. PS5s that '
+                'ask for this have turned the older IPv4 answer down too (NW-102265-6), so Send over IPv4 rarely helps '
+                'here. Nothing is lost: the save stays on this computer. What is known to work: IPv6 turned on in the '
+                'router, or a phone hotspot that gives IPv6, then Send over your main IPv6 address.')
+        hint = {'code': 'ipv6_no_global', 'platform': sys.platform}
+        if fell_back:
+            hint['ipv4Tried'] = True
+        stage('waiting_console', hint=hint)
     unsupported = False
     disconnects = 0
     searched = False
@@ -6324,23 +6542,52 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             log(line)
         event = upload_fallback_event(line)
         if event is not None:
-            secs, where = event.get('seconds') or 20, 'global' if event.get('advertised') == 'global' else 'link-local'
+            secs, where = event.get('seconds') or 20, {'global': 'global', 'local-only': 'local-only (fd..)'}.get(
+                event.get('advertised'), 'link-local')
             waiting_for_data = False            # the close that ends this try is the switch, not a PS5 giving up
+            if where != 'global' and not data_seen:
+                remember_ipv6_answer(c, 'stalled')
             if event.get('to') == 'ipv4':
                 fell_back = True
                 remember_ipv4(c)
                 log('No data connection came %d s after the PS5 was told to fetch the save over IPv6 (this computer\'s '
                     '%s address). Save Garage ended that try and switched this send to IPv4, and remembers IPv4 for '
                     'this PS5. If the PS5 shows an error, pick Save Garage on it again.' % (secs, where))
-                stage('waiting_console', hint={'code': 'ipv4_fallback', 'platform': sys.platform})
+                if no_global_known:     # #286: the IPv4 answer is still tried, but the card says what is known to work
+                    no_global_card()
+                else:
+                    stage('waiting_console', hint={'code': 'ipv4_fallback', 'platform': sys.platform})
             else:
                 log('No data connection came %d s after the PS5 was told to fetch the save over IPv6 (this computer\'s '
                     '%s address), and the PS5 did not reach this computer over IPv4, so there is no IPv4 address to '
                     'switch to.' % (secs, where))
-                stage('waiting_console', hint={'code': 'ipv6_data_unreached', 'platform': sys.platform})
+                if no_global_known:
+                    no_global_card()
+                else:
+                    stage('waiting_console', hint={'code': 'ipv6_data_unreached', 'platform': sys.platform})
             continue
         if low.startswith('[compat] console info advertises data address ipv4 '):
             v4_answered = True
+        if low.startswith('[compat] console info advertises data address '):
+            # link-local, or a unique local fd... address (#291): neither is a global one
+            link_local_answer = low.startswith(('[compat] console info advertises data address ipv6 link-local ',
+                                                '[compat] console info advertises data address ipv6 local-only '))
+            if low.startswith('[compat] console info advertises data address ipv6 ') and not link_local_answer:
+                no_global_known = False         # a global IPv6 answer: this computer has one after all
+        if 'asked for the newer console info' in low and low.startswith('[compat] '):
+            if no_global_ipv6 and not data_seen:
+                no_global_card()                # the card stays over the PS5's next try (its reconnect cleared it)
+        if low.startswith(("[compat] the data connection reached this pc's link-local",
+                           "[compat] the data connection reached this pc's local-only")):
+            remember_ipv6_answer(c, 'reached')
+        if low.startswith(NO_GLOBAL_IPV6[0]):
+            no_global_known = True
+        if (low.startswith('[compat] no data connection ') and not data_seen
+                and ('after the answer: it advertised a link-local' in low
+                     or 'after the answer: it advertised a local-only' in low)):
+            remember_ipv6_answer(c, 'stalled')  # the 30 s watch: no data connection after a link-local answer
+            if no_global_known:
+                no_global_card()
         hint = upload_network_hint(line)
         if hint:
             stage('waiting_console', hint=hint)
@@ -6354,7 +6601,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         note = transfer_path_note(line) or data_address_note(line)
         if note:
             log(note)
-        if not data_seen and low.startswith('[compat] wanted a global ipv6 data address but found none'):
+        if not data_seen and low.startswith(NO_GLOBAL_IPV6[1]):
             # ipv6detect: the PS5 asked over IPv6 and re-sent its power request without opening the data connection, and
             # dt_source found no global IPv6 on the adapter facing the PS5, so it can only point the console at a
             # link-local address a stuck console (the CFI-71xx pattern, #56) won't reach. Steer to the IPv4 path up front
@@ -6364,10 +6611,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             # '[data] connection from' clears this hint, so a send-back that already works is untouched. The hint is
             # re-set on each reconnection (a fresh control connection clears it to console_connected first); the log line
             # goes once.
-            if not no_global_ipv6:
-                no_global_ipv6 = True
-                log('The PS5 asked for the save over IPv6, but this computer has no global IPv6 address, only a link-local one the PS5 is not reaching. Turn on Send over IPv4 and send again.')
-            stage('waiting_console', hint={'code': 'ipv6_no_global', 'platform': sys.platform})
+            # 1.57.0 (#286): the card no longer steers to IPv4, which PS5s asking for the newer answer turn down (#7)
+            no_global_known = True
+            no_global_card()
         if '[data] connection from' in low or '[tcp] connection from' in low:
             log(connection_note(line))
         note = registry_note(line)
@@ -6394,6 +6640,10 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         elif waiting_for_data and not files and '[cmd] session ended: connection closed' in low:
             waiting_for_data = False
             disconnects += 1
+            if link_local_answer:               # the PS5 gave up on this computer's link-local address (#286)
+                remember_ipv6_answer(c, 'stalled')
+                if no_global_known:
+                    no_global_card()
             if disconnects >= 2 and not no_global_ipv6:     # the specific no-global-IPv6 steer wins over the generic one
                 stage('waiting_console', hint={'code': 'ipv6_data_unreached', 'platform': sys.platform})
                 log('The console reconnected without opening the IPv6 data connection (TCP 1005).')
@@ -6597,6 +6847,8 @@ def public_state(polling=False):
             s['console']['sameSubnet'] = same_subnet(s['console']['host'])
             rec = ipv4_remembered(STATE['console'])     # 1.57.0: this PS5 sends back over IPv4 (the automatic fallback)
             s['console']['sendIpv4'] = {'worked': bool(rec.get('worked'))} if rec else None
+            # 1.57.0 (#286): this PS5 stalled on the link-local address and this computer has no global IPv6 for it
+            s['console']['ipv6Path'] = ipv6_path(STATE['console'])
         s['job'] = json.loads(json.dumps(JOB)); s['job']['log'] = s['job']['log'][-40:]
         now = time.time()
         for c in (s['job'].get('crypto') or {}).values():      # seconds since the save job started, for the page
@@ -6632,6 +6884,8 @@ def public_state(polling=False):
             s['failover'] = fo
     # Polls snapshot the state under LOCK; hashing must not block other requests.
     s['backupReady'] = None if s['job']['status'] == 'running' else bool(verify and backup_ready(*verify, polling=polling))
+    # 1.57.0 (encfirst-157): what is left to do on this computer and at GarlicSaves before the delete step can show
+    s['sendPrep'] = None if s['job']['status'] == 'running' else send_prep_state()
     # 1.57.0: how many downloads this computer keeps (every PS5's), and where, so the page can say they are safe before a
     # PS5 is found; to this computer only, as the lists are
     here = getattr(REQUEST, 'loopback', False)
@@ -7894,8 +8148,12 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, raw=garment_names(lang if re.fullmatch(r'[a-zA-Z]{2}(?:-[A-Za-z]{2})?', lang) else 'en'))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
-        if path == '/api/models3d':                    # 3D: where the Save Garage 3D models are (static)
-            return self._send(200, models3d.index(CFG))
+        if path == '/api/models3d':                    # 3D: where the Save Garage 3D models are, under the grant (1.57.0)
+            grant = ASSET_GRANTS.get(force=parse_qs(url.query).get('renew') == ['1']) if models3d.needs_grant(CFG) else None
+            out = models3d.index(CFG, grant)
+            if MAP_ART_DIR:                            # dev only: the map art served from this computer (see MAP_ART_DIR)
+                out = dict(out, mapArt='/mapart/')
+            return self._send(200, out)
         if path == '/api/outfit-art':                  # local user-supplied outfit screenshots (read only, never cached)
             try:
                 return self._send(200, outfit_art_manifest())
@@ -8053,6 +8311,11 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, raw=slot_stats(slot))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+        if MAP_ART_DIR and path.startswith('/mapart/'):   # dev only (MAP_ART_DIR): a staged map art folder, read only
+            f = (MAP_ART_DIR / path[len('/mapart/'):]).resolve()
+            if MAP_ART_DIR not in f.parents or not f.is_file() or f.suffix.lower() not in MAP_ART_TYPES:
+                return self._send(404, {'error': 'not_found'})
+            return self._send(200, raw=f.read_bytes(), ctype=MAP_ART_TYPES[f.suffix.lower()], headers={'X-Content-Type-Options': 'nosniff'})
         base, rel = UI, path.lstrip('/')
         f = (base / (rel or 'index.html')).resolve()
         if base.resolve() not in f.parents or not f.is_file():
@@ -8522,7 +8785,7 @@ class H(BaseHTTPRequestHandler):
                 else:
                     forget_ipv4(STATE['console'])
                 return self._send(200, public_state())
-            if path == '/api/upload':
+            if path in ('/api/upload', '/api/send-prep'):
                 to = body.get('to') if isinstance(body, dict) else None
                 if to is not None:              # another account on this PS5: the copy itself is the change
                     if not isinstance(to, str) or not re.fullmatch(r'[0-9a-fA-F]{8}', to) or \
@@ -8532,6 +8795,10 @@ class H(BaseHTTPRequestHandler):
                         to = None
                 if not to and not STATE['readyToUpload']:
                     raise Fail('nothing_to_upload')
+                if path == '/api/send-prep':    # 1.57.0 (encfirst-157): ready to send before the delete step
+                    if not STATE.get('session') or STATE.get('localEdit'):
+                        raise Fail('no_session')
+                    return self._send(200, {'job': start_job('send-prep', lambda: job_send_prep(to))})
                 ipv4 = isinstance(body, dict) and body.get('ipv4') is True     # IPv4 send-back (issue #48)
                 global_ipv6 = isinstance(body, dict) and body.get('globalIpv6') is True  # global IPv6 send-back (issue #56)
                 overwrite = isinstance(body, dict) and body.get('overwrite') is True     # experimental overwrite-without-deleting test

@@ -116,7 +116,10 @@ class Page(unittest.TestCase):
             for t in texts:
                 self.assertTrue(d.get(t), (code, t))
                 self.assertNotIn('—', d[t], (code, t))
-        for t in texts[:20]:
+        # 1.57.0: the Leonida 3D map (ui/map3d/, test_map3d_157.py) draws the places, their filters, search and card; these
+        # texts of the 1.53.0 places panel are still the page's own
+        for t in ['Teleport here', 'No walkable ground right there, so the marker is on the nearest walkable ground, {0} m away.',
+                  'No walkable ground near this place, so the marker can’t go there.', 'Map data:']:
             self.assertIn(t.split('{')[0].rstrip(), JS, t)
 
     def test_credit_on_the_map(self):

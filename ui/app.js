@@ -137,7 +137,7 @@
         : 'I understand. I delete the save on my PS5 only at the step below, right before I send.'}</span></label></div>`;
   }
   // the Send button: the PS5's save deleted (or the replace option on), the notice ticked, the keys able to come
-  const sendReady = st => (S.deleted || S.overwrite) && S.sendSafe && !running() && !keyBlock(st);
+  const sendReady = st => (S.deleted || S.overwrite) && prepReady(st) && S.sendSafe && !running() && !keyBlock(st);
   // a send-back that failed: the save is on this computer still, with the folder and Send it again right there
   // (not for a backup that failed its check, which says so itself)
   const sendFailedSafe = (st, job) => job?.kind === 'upload' && job.status === 'error' && job.error?.code !== 'incomplete_backup' && st?.backupReady !== false
@@ -191,7 +191,7 @@
     patching: 'Applying your edits', encrypting: 'Encrypting the edited save', importing: 'Getting the save ready to send',
     repacking: 'Re-packing the save for PS Plus cloud',
     local_saved: 'Edits saved on this computer', recover_check: 'Checking your file and this download’s backup',
-    ready_to_upload: 'Edits saved and ready to send', preparing: 'Preparing the transfer',
+    ready_to_upload: 'Edits saved and ready to send', preparing: 'Preparing the transfer', send_ready: 'Your save is ready to send',
     resigning: 'Signing the saves for the other account', resign_check: 'Checking the copy for the other account', waiting_receipts: 'Waiting for the remaining files', waiting_console: 'Waiting for Data Transfer on the PS5',
     console_connected: 'PS5 connected. Keep this page open.', transferring: 'Sending your save', uploaded: 'Your save is back on the PS5', starting: 'Starting',
     // an encrypted PS5 save (jailbroken PS5 or no Data Transfer): opening it, and encrypting it again
@@ -440,6 +440,10 @@
     save_partswap_unsupported: 'A part from another car is for a slot this car doesn’t have, so nothing was written. Pick a part marked Fits or May not show.',
     save_mod_slot_locked: 'That slot holds a part the game manages itself on this car, so it is left alone.',
     save_mod_no_record: 'A car added without a record has no parts to change. Pick the car record for it.',
+    // 1.57.0 PAINT FINISH (garage.py, experimental)
+    save_paint_unknown: 'That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.',
+    save_paint_layout: 'This car’s paint isn’t laid out the way the game writes it, so it’s left alone.',
+    save_paint_pns: 'This car has a Pay ’n’ Spray respray, so its paint finish is left alone.',
     save_vehicle_active: 'That car is the one the game has a character driving, and the only one it tracks, so Save Garage leaves it. Switch to another car in the game and save, then try again.',
     save_remove_unsupported: 'That car has parts Save Garage doesn’t recognise, so it won’t remove it rather than risk the save. Reload the page and try again.',
     save_bad_spot: 'That spot isn’t one a car can go in. Reload the page and try again.',
@@ -600,7 +604,7 @@
   const signinSteps = s => s.error !== 'unreachable' ? undefined
     : [...PB.garlic_unreachable.steps, ...(/^proxy: yes\b/m.test(s.detail || '') ? [SIGNIN_PROXY_STEP] : []), ...(s.detail ? [SIGNIN_REPORT_STEP] : [])];
   // the step to come back to after signing in, for a job that needs the sign-in
-  const SIGNIN_BACK = {pair: 'pair', download: 'download', 'retry-decrypt': 'download', patch: 'edit', upload: 'send', restore: 'send',
+  const SIGNIN_BACK = {pair: 'pair', download: 'download', 'retry-decrypt': 'download', patch: 'edit', upload: 'send', 'send-prep': 'send', restore: 'send',
     'enc-export': 'edit'};
   // a sign-in link GarlicSaves gave (the server only passes on http and https addresses; checked again here)
   const webLink = v => typeof v === 'string' && /^https?:\/\/[!-~]+$/i.test(v) ? v : null;
@@ -1304,7 +1308,7 @@
     const job = st.job || {};
     // a Re-pack from "Check my saves for cloud problems" runs where that check is, on the Send back step, so its progress
     // shows in the check's own job box (1.52.0: it went to the Edit step, where nothing showed it)
-    if (job.status === 'running') return {pair: 'pair', download: 'download', patch: 'edit', restore: 'send', upload: 'send', repack: 'send'}[job.kind] || 'edit';
+    if (job.status === 'running') return {pair: 'pair', download: 'download', patch: 'edit', restore: 'send', upload: 'send', repack: 'send', 'send-prep': 'send'}[job.kind] || 'edit';
     const ok = id => available(id, st), mv = SIDE.includes(S.manualView) ? S.sideFrom : S.manualView;   // under Credits or Help: the step it was opened from
     if (mv && ok(mv)) return mv;
     if (!st.console) return 'connect';
@@ -1853,7 +1857,7 @@
       ['connect', 'download'].includes(view) ? [st.savesHere, st.savesFolder].join(',') : '',
       view === 'send' ? [st.backupReady, sentBack(job), (st.slots || []).map(x => x.modified).join(''), keyBlock(st)?.why || '',
         Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0,
-        (st.users || []).map(u => u.id).join(' '), S.sendTo || ''].join(',') : '',
+        (st.users || []).map(u => u.id).join(' '), S.sendTo || '', prepState(st, job, sendTarget(st)), JSON.stringify(st.sendPrep || null)].join(',') : '',
       ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
       ['pair', 'download', 'send'].includes(view) ? job.status === 'running' : ''].join('|');   // st3: the time hint moves into the job box while it runs
     if (key === S.mainKey) return;
@@ -1873,6 +1877,7 @@
     if (fwBox) showFirewall(fwBox);
     if (main.querySelector('[data-cloud-check]')) cloudMount();      // Check my saves for cloud problems (cloudcheck.py)
     if (view === 'send' && !running() && (st.readyToUpload || sendTarget(st)) && !sentBack(job)) keyCheck();   // before the delete step (1.56.0)
+    if (view === 'send' && prepAuto(st, job)) sendPrep();   // the save ready before the delete step, too (1.57.0, encfirst-157)
     if (main.querySelector('[data-wd-check]')) wdcMount();           // an earlier clothing edit missing from this download (wardrobecheck.py)
     if (S.gunQ && main.querySelector('[data-gun-scope]')) gunsFilter();   // the Guns tab's search stays applied (1.57.0)
     if (newView && motionOK()) { main.classList.remove('is-entering'); void main.offsetWidth; main.classList.add('is-entering'); }   // a new screen rises in
@@ -4817,11 +4822,13 @@
   const M3D_FILE = /^(?!.*\.\.)[A-Za-z0-9_-][A-Za-z0-9_./-]{0,200}\.glb$/;
   const M3D_HEX = /^[0-9a-f]{8}$/;
   async function m3dLoad(force = false) {
-    if (S.models3d && !force) return;
+    if (S.models3d && !force) { m3dRenew(); return; }
+    // 1.57.0: Try again after savegarage.dev refused the files asks the engine for a new grant (engine/assetgrant.py)
+    const renew = force && [401, 403].includes(S.models3d?.error?.status) ? '?renew=1' : '';
     S.models3d = {loading: true};
     let r;
     try {
-      r = await api('/api/models3d');
+      r = await api('/api/models3d' + renew);
     } catch (e) {
       // no engine behind the page (savegarage.dev's demo): the assets on the page's own site, if it has them
       const base = new URL('/assets3d/', location.href).href, manifest = await m3dManifest(base).catch(() => null);
@@ -4842,6 +4849,26 @@
     }
     M3X = null;
     if (S.manualView === 'help' || (['wardrobe', 'garage'].includes(S.tab) && viewFor(S.state) === 'edit')) { S.mainKey = ''; renderMain(); }
+  }
+  // 1.57.0: the grant the models are read under (/api/models3d assets.gate, engine/assetgrant.py) lasts one to two
+  // days; once it is half way through (renewAt) the engine has the next one. A page left open that long takes it, and
+  // the list under it, in the background, and swaps them in only when both came: the views on screen keep what they
+  // have, the next model is read under the new grant. Nothing changes when it fails (the old grant still has hours).
+  // Checked whenever the page reaches for the 3D state (m3dLoad, host.models3d), so no timer.
+  let M3D_RENEWING = false;
+  async function m3dRenew() {
+    const M = S.models3d, at = Number(M?.assets?.gate?.renewAt) || 0;
+    if (M3D_RENEWING || !M?.manifest || !at || Date.now() / 1000 < at) return;
+    M3D_RENEWING = true;
+    try {
+      const r = await api('/api/models3d');
+      const base = r?.assets?.base;
+      if (!base || r.assets.gate?.state !== 'ok') return;
+      if (base === M.assets.base) { M.assets.gate = r.assets.gate; return; }
+      const manifest = await m3dManifest(base);
+      if (S.models3d === M) { S.models3d = {...r, manifest}; M3X = null; }
+    } catch (e) { console.info('3D: the new grant did not load', e?.kind || e?.message || e); }
+    finally { M3D_RENEWING = false; }
   }
   // ---- fetching the Save Garage assets (1.56.0). skattygb, 1.55.0: in the Windows app the Wardrobe's pictures and 3D
   // list didn't load ("The 3D view isn't available here") while a browser on the same PC showed them. The page asks
@@ -4910,7 +4937,7 @@
   // what the page keeps of a failure, for the notes and Help: {kind, status, tries, where (the address), offline}
   function m3dErrInfo(e, base) {
     let where = '';
-    try { const u = new URL('manifest.json', base); where = u.host + u.pathname; } catch { /* no address */ }
+    try { const u = new URL('manifest.json', base); where = u.host + u.pathname.replace(/\/g\/[^/]+\//, '/'); } catch { /* no address */ }   // not the grant (1.57.0)
     const kind = ['http', 'stalled', 'slow', 'network', 'cors', 'json', 'format'].includes(e?.kind) ? e.kind : 'other';
     return {kind, status: Number.isInteger(e?.status) ? e.status : 0, tries: Number(e?.tries) || 1, where,
       offline: typeof navigator !== 'undefined' && navigator.onLine === false};
@@ -4926,11 +4953,23 @@
     format: 'What came back from savegarage.dev isn’t the 3D models list. A network filter or a sign-in page (on public Wi-Fi, say) may have answered in its place.',
     other: 'The 3D models list from savegarage.dev didn’t load.',
     offline: 'This PC seems to be offline, so the 3D models list from savegarage.dev didn’t load.'};
+  // 1.57.0: savegarage.dev refused the list (403) and the engine has no grant for it (assets.gate.state,
+  // engine/assetgrant.py STATES), or had one that was refused: why, in the player's words
+  const M3D_WHY_GATE = {
+    no_token: 'Save Garage’s 3D models are for official Save Garage releases, and this copy isn’t one (it was built from the source code or changed), so the 3D views are off. Download Save Garage from savegarage.dev to use them.',
+    refused: 'This version of Save Garage is too old for the 3D models on savegarage.dev, so the 3D views are off. Update Save Garage to use them.',
+    clock: 'Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.',
+    ok: 'savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.',
+    other: 'Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.'};
   // the note where a 3D view or picture would be: what failed, a hint for the Windows app, and Try again
   function m3dFailNote(cls = 'w3e-fine') {
     const E = S.models3d?.error;
     if (!E) return '';
-    const why = M3D_WHY_LOAD[E.offline ? 'offline' : E.kind] || M3D_WHY_LOAD.other;
+    // refused by the gate: a 403 (nginx's, readable), or without a grant also an answer the page can't read (a
+    // Cloudflare block page has no CORS header, so it looks like 'cors')
+    const G = S.models3d?.assets?.gate?.state;
+    const gated = G && !E.offline && ((E.kind === 'http' && [401, 403].includes(E.status)) || (G !== 'ok' && E.kind === 'cors'));
+    const why = gated ? (M3D_WHY_GATE[G] || M3D_WHY_GATE.other) : (M3D_WHY_LOAD[E.offline ? 'offline' : E.kind] || M3D_WHY_LOAD.other);
     const app = /^windows\//.test(S.state?.shell || '') && ['network', 'cors', 'stalled'].includes(E.kind)
       ? `<span class="${cls}">${esc(T('If savegarage.dev opens in your browser, allow Save Garage and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.'))}</span>` : '';
     const detail = [E.where || 'savegarage.dev', E.status ? `HTTP ${E.status}` : E.kind, `${E.tries}×`].join(' · ');
@@ -5390,7 +5429,7 @@
     const file = () => slotOf(S.slot)?.file || '';
     return {contract: 1, version: PAGE_VERSION || '', demo: !!window.SG_DEMO, file, who: () => (S.wd.who === 'jason' ? 'jason' : 'lucia'),
       api, T, esc, lang: () => document.documentElement.lang || 'en', experimental: () => wdExp(),
-      models3d: () => S.models3d || null, loadModels3d: () => m3dLoad(), viewerModule: () => m3dModule(),
+      models3d: () => { m3dRenew(); return S.models3d || null; }, loadModels3d: () => m3dLoad(), viewerModule: () => m3dModule(),
       quality: () => m3dQuality(), setQuality: q => m3dPick(q), guard: kind => m3dGuard(kind), toast: (msg, kind) => toast(msg, kind),
       // a view's WebGL context was lost at quality q: the page's rule (ui/quality3d.js, Simple from now on); whether to
       // make the view again (false: it was Simple already)
@@ -8190,7 +8229,7 @@
   function clKeep(file, who, own) {
     if (!own?.records || !Object.keys(own.records).length) return;
     const all = clAll();
-    all[`${file}|${who}`] = {records: own.records, size: own.size, at: Date.now()};
+    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), at: Date.now()};
     try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
   }
   const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
@@ -8203,7 +8242,9 @@
         const recs = Object.fromEntries(Object.entries(v.restore.records).filter(([k, l]) => clHex(k) && Array.isArray(l)
           && l.every(p => Array.isArray(p) && p.length === 2 && clHex(p[0]) && clHex(p[1]))));
         const size = Number.isInteger(v.restore.size) && v.restore.size > 0 ? {size: v.restore.size} : {};
-        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size}};
+        const worn = v.restore.worn && clHex(v.restore.worn.active) && clHex(v.restore.worn.last)   // the outfit pointers (a confirmed look moves them)
+          ? {worn: {active: v.restore.worn.active, last: v.restore.worn.last}} : {};
+        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn}};
       } else if (typeof v.preset === 'string' && v.preset) {
         const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
         if (parts.length) out[who] = {preset: v.preset, parts};
@@ -8223,6 +8264,7 @@
     const outfit = p.outfit ? `<button type="button" class="btn small quiet" data-act="cl-outfit" data-who="${who}" data-id="${esc(p.id)}" ${on && room ? '' : 'disabled'} title="${esc(T(room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('hanger')}<span>${esc('Add the outfit to a free slot')}</span></button>` : '';
     const notes = [];
     if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
+    if (p.confirmed) notes.push(`<li>${esc('Matches a save confirmed working on PS5 and Xbox.')}</li>`);   // charlooks CW: the look of a working save
     if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
     if (p.left?.length) notes.push(`<li>${esc(p.left.length === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(p.left.length)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
     return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span></span>
@@ -8309,7 +8351,7 @@
     } else if (a === 'cl-restore') {
       const kept = clKept(s.file, who);
       if (!kept) return;
-      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {})}});
+      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {})}});
     } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_PARTS]});
     else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
       if (!wdExp()) return;
@@ -10712,7 +10754,7 @@
   // the picks: cars to add (add), properties to give (give), plate and upgrade edits on parked cars by record id
   const GA_UP_LABELS = {turbo: 'Turbo', transmission: 'Transmission', nitrous: 'Nitrous'};
   const GA_UP_DETAIL = {turbo: 'Forced induction for stronger acceleration', transmission: 'Upgraded gearbox for quicker shifts', nitrous: 'Nitrous oxide boost system'};
-  const gaDraft = file => { const d = draftOf(file), g = d.garage || (d.garage = {add: {}, give: {}, plates: {}, upgrades: {}, remove: {}, replace: {}, untag: {}, untrack: {}, trunks: {}, moves: [], specs: {}, exp: false, seq: 0}); g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.trunks ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.condition ||= {}; return g; };
+  const gaDraft = file => { const d = draftOf(file), g = d.garage || (d.garage = {add: {}, give: {}, plates: {}, upgrades: {}, remove: {}, replace: {}, untag: {}, untrack: {}, trunks: {}, moves: [], specs: {}, exp: false, seq: 0}); g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.trunks ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.finish ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.condition ||= {}; return g; };
   // police spec on a car to add (see the notes at gaSendsNone): what it clashes with, and the clean-up
   const gaPspecWith = a => !a?.policeSpec ? '' : a.edition ? 'edition' : a.standout ? 'standout' : a.slotModel ? 'call' : a.record === 'none' ? 'norecord' : '';
   const gaPspecSends = a => !!a.policeSpec && !gaPspecWith(a).replace('norecord', '');
@@ -10754,7 +10796,7 @@
   // the first free spot, and copying the same edit again adds no more of them
   function gaMerge(d, e, sameSave = false) {
     const g = d.garage || (d.garage = {add: {}, give: {}, plates: {}, upgrades: {}, remove: {}, replace: {}, untag: {}, untrack: {}, trunks: {}, moves: [], specs: {}, exp: false, seq: 0}), had = {}, got = {};
-    g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.trunks ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.specs ||= {}; g.condition ||= {};
+    g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.trunks ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.finish ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.specs ||= {}; g.condition ||= {};
     // These targets belong to the original save. Restore them when reopening that save only.
     if (sameSave) {
       // shared cars (vehicleshare.py): their spot or the car they replace is this save's; the engine checks the car again
@@ -10823,6 +10865,10 @@
       const k = String(m?.key || '').toLowerCase(), set = geModsOk(m?.set);   // came from isn't in the edit
       if (/^[0-9a-f]{8}$/.test(k) && set) for (const [sl, p] of Object.entries(set)) if (p) (g.swaps[k] ||= {})[sl] = {part: p, from: ''};
     }
+    for (const f of e.finishes || []) {           // 1.57.0 PAINT FINISH (garage.py): a parked car's paint finish
+      const k = String(f?.key || '').toLowerCase(), it = String(f?.finish || '').toLowerCase();
+      if (/^[0-9a-f]{8}$/.test(k) && /^[0-9a-f]{8}$/.test(it)) g.finish[k] = it;
+    }
     for (const sr of e.sirens || []) {
       const k = String(sr?.key || '').toLowerCase(), spec = gaSirenOk(sr);
       if (/^[0-9a-f]{8}$/.test(k) && spec) g.sirens[k] = {...(g.sirens[k] || {}), ...spec};
@@ -10876,6 +10922,8 @@
       return {key, put: P, drop: [...new Set(drop)].filter(w => /^[0-9a-f]{8}$/.test(w) && !P.includes(w)), ...(R.length ? {rows: R} : {})};
     }).filter(x => x.put.length || x.drop.length || x.rows?.length);
     const sirens = Object.entries(g.sirens || {}).filter(([, x]) => gaSirenOk(x)).map(([key, sp]) => ({key, ...gaSirenOk(sp)}));
+    // 1.57.0 PAINT FINISH: experimental, so the edit says so
+    const finishes = Object.entries(g.finish || {}).filter(([, it]) => /^[0-9a-f]{8}$/.test(String(it))).map(([key, finish]) => ({key, finish}));
     const owners = Object.entries(g.owners || {}).map(([key, owner]) => ({key, owner: owner || null}));
     const specs = Object.entries(g.specs || {}).filter(([, x]) => typeof x === 'boolean').map(([key, police]) => ({key, police}));
     const moves = (g.moves || []).filter(m => m && m.key && m.to).map(m => ({key: m.key, to: m.to}));
@@ -10885,7 +10933,7 @@
     // shared cars (vehicleshare.py): experimental, so the edit says so; a car to replace that another pick takes out is left
     const shared = Object.values(g.shared || {}).filter(x => x.spot || (x.replace && !g.remove?.[x.replace] && !g.replace?.[x.replace]))
       .map(x => ({car: x.car, ...(x.spot ? {spot: x.spot} : {replace: x.replace}), ...(x.plate ? {plate: x.plate} : {}), ...(x.name ? {name: [...x.name]} : {})}));
-    return {...(shared.length ? {shared, experimental: true} : {}), ...(condition.length ? {condition, experimental: true} : {}), ...(specs.length ? {specs} : {}), ...(trunks.length ? {trunks} : {}), ...(mods.length ? {mods} : {}), ...(partSwaps.length ? {partSwaps} : {}), ...(mmSwaps.length ? {mmSwaps} : {}), ...(sirens.length ? {sirens} : {}), ...(owners.length ? {owners} : {}), ...(moves.length ? {moves} : {}), ...(add.length ? {add} : {}), ...(give.length ? {properties: {give}} : {}), ...(plates.length ? {plates} : {}),
+    return {...(shared.length ? {shared, experimental: true} : {}), ...(condition.length ? {condition, experimental: true} : {}), ...(specs.length ? {specs} : {}), ...(trunks.length ? {trunks} : {}), ...(mods.length ? {mods} : {}), ...(partSwaps.length ? {partSwaps} : {}), ...(mmSwaps.length ? {mmSwaps} : {}), ...(finishes.length ? {finishes, experimental: true} : {}), ...(sirens.length ? {sirens} : {}), ...(owners.length ? {owners} : {}), ...(moves.length ? {moves} : {}), ...(add.length ? {add} : {}), ...(give.length ? {properties: {give}} : {}), ...(plates.length ? {plates} : {}),
             ...(upgrades.length ? {upgrades} : {}), ...(remove.length ? {remove} : {}), ...(replace.length ? {replace} : {}),
             ...(untag.length ? {untag} : {}), ...(untrack.length ? {untrack} : {}), ...(g.tracker ? {tracker: true} : {}), ...(g.exp ? {experimental: true} : {})};
   }
@@ -10894,7 +10942,7 @@
   const gaSig = e => e ? JSON.stringify([(e.add || []).map(a => [a.model, a.spot || '', a.record || '', !!a.edition, gaPlateNorm(a.plate), !!a.police, a.variant || '', a.standout || '']).sort(), [...(e.properties?.give || [])].sort(), !!e.experimental,
     (e.plates || []).map(p => [p.key, gaPlateNorm(p.to)]).sort(), (e.upgrades || []).map(u => [u.key, [...(u.add || [])].sort()]).sort(),
     [...(e.remove || [])].sort(), (e.replace || []).map(r => [r.key, r.model, !!r.police, r.variant || '', r.standout || '']).sort(), [...(Array.isArray(e.untag) ? e.untag : [])].sort(), !!e.tracker, [...(e.untrack || [])].sort(),
-    (e.mods || []).map(m => [m.key, Object.entries(m.set || {}).sort(), !!m.force]).sort(), (e.partSwaps || []).map(m => [m.key, Object.entries(m.set || {}).sort()]).sort(), (e.mmSwaps || []).map(m => [m.key, m.put, m.drop]).sort(), (e.sirens || []).map(x => [x.key, x.bar ?? '', x.livery ?? '', x.lights ?? '', !!x.sound]).sort(),
+    (e.mods || []).map(m => [m.key, Object.entries(m.set || {}).sort(), !!m.force]).sort(), (e.partSwaps || []).map(m => [m.key, Object.entries(m.set || {}).sort()]).sort(), (e.mmSwaps || []).map(m => [m.key, m.put, m.drop]).sort(), (e.finishes || []).map(x => [x.key, x.finish]).sort(), (e.sirens || []).map(x => [x.key, x.bar ?? '', x.livery ?? '', x.lights ?? '', !!x.sound]).sort(),
     (e.owners || []).map(x => [x.key, x.owner ?? '']).sort(), (e.moves || []).map(x => [x.key, x.to]),
     (e.shared || []).map(x => [JSON.stringify(x.car || {}), x.spot || '', x.replace || '', x.plate || '', (x.name || []).join(',')]).sort(),
     (e.add || []).map(a => [Object.entries(a.mods || {}).sort(), a.siren?.bar ?? '', a.siren?.livery ?? '', a.siren?.lights ?? '', !!a.siren?.sound, a.owner ?? '', a.slotModel ?? '', !!a.policeSpec, !!a.armed, JSON.stringify(a.trunkEdit ?? null)]),
@@ -10985,6 +11033,7 @@
     if (Object.values(g.add).some(a => a.edition && (G.editionCars || []).find(e => e.model === a.model)?.experimental)) return true;
     // mods and liveries from the 3D garage editor (garage.py MODS: experimental, not tested on a PS5)
     if (Object.keys(g.mods || {}).length || Object.keys(g.swaps || {}).length || Object.keys(g.mm || {}).length || Object.values(g.add).some(a => a.mods && Object.keys(a.mods).length)) return true;
+    if (Object.keys(g.finish || {}).length) return true;   // 1.57.0 PAINT FINISH: experimental, not tested on a PS5
     // the roof light bar and the character a car is registered to (garage.py LIGHTS AND SIREN, OWNERS: experimental)
     if (Object.keys(g.sirens || {}).length || Object.keys(g.owners || {}).length || Object.values(g.add).some(a => gaSirenOk(a.siren) || a.owner)) return true;
     if ((g.moves || []).length) return true;          // a car moved to another spot (garage.py MOVING CARS: experimental)
@@ -11107,6 +11156,8 @@
     for (const k of Object.keys(g.mm || {})) if (going.has(k) || !Object.keys(g.mm[k] || {}).length || !(S.garage[file]?.vehicles || []).some(v => v.key === k && v.modEdit)) delete g.mm[k];   // MY MODS
     for (const k of Object.keys(g.mods || {})) if (going.has(k) || !Object.keys(g.mods[k] || {}).length || !(S.garage[file]?.vehicles || []).some(v => v.key === k && v.modEdit)) delete g.mods[k];   // the save has it, or can't take it yet
     for (const k of Object.keys(g.modsForce || {})) if (!g.mods[k]) delete g.modsForce[k];   // force has no meaning without mods on that car
+    // 1.57.0 PAINT FINISH: only on a car read() offers it on, not on a car going out, and only where it changes the finish
+    for (const k of Object.keys(g.finish || {})) { const v = (S.garage[file]?.vehicles || []).find(x => x.key === k); if (going.has(k) || !v?.paintFinish?.edit || v.paintFinish.item === g.finish[k]) delete g.finish[k]; }
     // parts from other cars the same way; a part the record holds already is no change
     for (const k of Object.keys(g.swaps || {})) {
       const v = (S.garage[file]?.vehicles || []).find(x => x.key === k && x.modEdit);
@@ -12000,7 +12051,7 @@
     const addActive = !!(S.ga.replaceFor?.file === s.file || gaTarget(s.file, plan));
     const tabs = [
       ['mine', 'Your garages', 'car', nf.format(totalCars), mineStaged],
-      ['studio', 'Mod shop', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {})]).size + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],
+      ['studio', 'Mod shop', 'wrench', nf.format(geCars(s, plan).length), new Set([...Object.keys(g.mods || {}), ...Object.keys(g.swaps || {}), ...Object.keys(g.finish || {})]).size + Object.values(g.add).filter(a => (a.mods && Object.keys(a.mods).length) || gaSirenOk(a.siren)).length],
       ['merge', 'Car Editor Studio', 'sparkles', nf.format(geCars(s, plan).length), Object.keys(g.mm || {}).filter(k => Object.keys(g.mm[k] || {}).length).length],   // MY MODS
       ['trunks', 'Trunks', 'trunk', nf.format((G.vehicles || []).filter(v => (v.trunk?.size || 0) > 0).length), Object.keys(g.trunks || {}).length + Object.values(g.add || {}).filter(a => a?.trunkEdit).length],
       ['add', 'Add a car', 'plus', nf.format(visCatalog), addPicks, addActive],
@@ -14145,7 +14196,7 @@
     return (S.ga.ge.psLook ||= {})[car.id] || {};
   }
   // how many slots a parked car's picks change (its mods and its parts from other cars)
-  const geChangedN = (file, key) => { const g = gaDraft(file); return new Set([...Object.keys(g.mods[key] || {}), ...Object.keys(g.swaps[key] || {})]).size; };
+  const geChangedN = (file, key) => { const g = gaDraft(file); return new Set([...Object.keys(g.mods[key] || {}), ...Object.keys(g.swaps[key] || {})]).size + (g.finish?.[key] ? 1 : 0); };
   function gePsCat(model, donor) {
     const k = model + '|' + (donor || '');
     if (GE_PS.cat[k]) return GE_PS.cat[k];
@@ -14298,6 +14349,42 @@
     ['lights', 'Lights and flames', ['light_tint_front', 'exhaust_vfx'], 'sparkles'],
     ['plate', 'Plate parts', ['plate_front_rear', 'plate_base', 'plate_position'], 'tag'],
     ['perf', 'Engine and drivetrain', ['engine', 'transmission', 'boost'], 'gauge']];
+  // 1.57.0 PAINT FINISH (garage.py PAINT FINISH, engine/garagepaint.py; EXPERIMENTAL, not tested on a PS5; Discord
+  // #feature-requests 1580658372708016258): the game's own paint types, the mod shop's Paint Type, on a parked car. The
+  // colour shift ones (holographic, chameleon: a coat with a thin film) first, Flip at the top (the Chameleon Elegy's),
+  // then the nine the shop doesn't sell (no name in the game: "Colour shift" and a number, with a car that wears it),
+  // then the shop's other finishes. A pick is the draft's g.finish[key], written by Save edits with Experimental on.
+  const GE_FINISH_NOTE = 'The game’s own paint types, the mod shop’s Paint Type. Colour shift finishes (holographic, chameleon) change colour with the light and the angle, between the car’s colour and its partner colour, so how one looks depends on the car and its colour. New and not tested on a PS5 yet: keep a backup.';
+  const GE_FINISH_WHY = {paint_pns: 'This car has a Pay ’n’ Spray respray, so its paint finish is left alone.',
+    paint_layout: 'This car’s paint isn’t laid out the way the game writes it, so it’s left alone.'};
+  function geFinishName(file, it) {
+    const all = S.garage[file]?.paintFinishes?.items || [], f = all.find(x => x.item === it);
+    if (!f) return T('A finish the game doesn’t name');
+    if (f.name) return f.name;
+    const n = all.filter(x => x.shift && !x.name).findIndex(x => x.item === it) + 1;
+    return `${T('Colour shift')} ${n}`;
+  }
+  function geFinishUi(file, car, st) {
+    const items = S.garage[file]?.paintFinishes?.items || [];
+    if (car.kind !== 'car' || !items.length) return '';
+    const pf = car.v?.paintFinish, g = gaDraft(file), pick = g.finish?.[car.v.key] || null, now = pf?.item || null;
+    const cur = pick || now, live = !!pf?.edit && gaExpOn(file);
+    const tag = st ? `<span class="st-only">${esc(T('Experimental'))}</span>` : riskTag('experimental');
+    const head = st ? `<h4 class="st-gh" id="ge-finish-h">${esc(T('Paint finish'))} ${tag}</h4>` : `<h4 class="ge-sec-h" id="ge-finish-h">${ic('palette')}${esc(T('Paint finish'))} ${tag}</h4>`;
+    const why = !pf?.edit ? T(GE_FINISH_WHY[pf?.why] || 'This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.') : !live ? T(ST_NO_WRITE) : '';
+    const chip = f => { const on = f.item === cur, seen = f.seenOn?.length ? `${T('As on')} ${f.seenOn.slice(0, 2).join(', ')}` : '';
+      return `<button type="button" class="${st ? `st-chip${on ? ' is-on' : ''}` : 'ge-chip'}" role="radio" aria-checked="${on}" data-act="ge-finish" data-item="${esc(f.item)}" ${seen ? `title="${esc(seen)}"` : ''} ${live ? '' : 'disabled'}><span data-no-i18n>${esc(geFinishName(file, f.item))}</span></button>`; };
+    const wrap = st ? 'st-chips' : 'ge-chips';
+    const shift = items.filter(f => f.shift), plain = items.filter(f => !f.shift);
+    return `${st ? '' : '<section class="ge-sec ge-finish">'}${head}
+      <p class="${st ? 'st-note' : 'ge-fine'}">${esc(T(GE_FINISH_NOTE))}</p>
+      ${why ? `<p class="${st ? 'st-note' : 'note'}">${esc(why)}</p>` : ''}
+      ${now ? `<p class="${st ? 'st-note' : 'ge-fine'}">${esc(T('In your save'))}: <b data-no-i18n>${esc(geFinishName(file, now))}</b>${pick ? ` <button type="button" class="${st ? 'st-chip' : 'btn small quiet'}" data-act="ge-finish" data-item="${esc(now)}">${ic('restore')}${esc(T('Reset'))}</button>` : ''}</p>` : ''}
+      <p class="${st ? 'st-note' : 'ge-fine'}"><b>${esc(T('Colour shift'))}</b></p>
+      <div class="${wrap}" role="radiogroup" aria-labelledby="ge-finish-h">${shift.map(chip).join('')}</div>
+      <p class="${st ? 'st-note' : 'ge-fine'}"><b>${esc(T('Other finishes'))}</b></p>
+      <div class="${wrap}" role="radiogroup" aria-labelledby="ge-finish-h">${plain.map(chip).join('')}</div>${st ? '' : '</section>'}`;
+  }
   // FORCE override (garage.py MODS FORCE; EXPERIMENTAL and OFFLINE only, 1.56.0): a loud opt-in, off by default, for a
   // parked car only, that tells the engine to write the parts picked for this car even when the model's own data lists
   // no slot or option for them. Mirrors the criminal profile's profileForce toggle and the keep-a-backup crash-warn
@@ -14466,6 +14553,7 @@
             stk: () => pmPanel(s, car, src, 'stk'),          // MY MODS 1.57.0 (expcodes' fork): Stickers and the Glitch lab
             lab: () => pmPanel(s, car, src, 'lab'),
             paint: () => `${sw.length ? `<section class="ge-sec"><h4 class="ge-sec-h" id="ge-paint-h">${ic('palette')}Paint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4><div role="radiogroup" aria-labelledby="ge-paint-h" class="gp-swatches">${sw.map((c, i) => `<button type="button" class="gp-sw ge-sw" role="radio" aria-checked="${c === paint}" tabindex="${c === paint || (!sw.includes(paint) && i === 0) ? 0 : -1}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}" ${dis}></button>`).join('')}</div></section>` : ''}
+              ${geFinishUi(s.file, car, false)}
               <section class="ge-sec"><h4 class="ge-sec-h" id="ge-tint-h">${ic('eye')}Window tint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4>
                 <div class="ge-chips" role="radiogroup" aria-labelledby="ge-tint-h">${GE_TINTS.map((t, i) => `<button type="button" class="ge-chip" role="radio" aria-checked="${(E.tint[car.id] || 0) === i}" data-act="ge-tint" data-tint="${i}" ${dis}>${esc(T(t))}</button>`).join('')}</div></section>
               ${plate}`,
@@ -14525,7 +14613,8 @@
   }
   // how many slots of a car the studio changes: its Mod shop picks, its 1.55 parts from other cars and its unsaved merges
   const stCount = (s, car) => new Set([...Object.keys(gePicks(s.file, car)), ...Object.keys(geSwaps(s.file, car)),
-    ...Object.entries(pmStore(s.file, car, false)).filter(([, m]) => m && !m.saved).map(([k]) => 'mm:' + k)]).size;
+    ...Object.entries(pmStore(s.file, car, false)).filter(([, m]) => m && !m.saved).map(([k]) => 'mm:' + k),
+    ...(car.kind === 'car' && gaDraft(s.file).finish?.[car.v.key] ? ['paint:finish'] : [])]).size;
   function stEditor(s, plan) {
     const E = S.ga.ge, cars = geCars(s, plan), X = gaIndex(S.garage[s.file]);
     if (!cars.length) { ST.on = false; return (ST.from === 'studio' ? geEditor : mmEditor)(s, plan); }
@@ -14610,7 +14699,7 @@
           ${stHandUi(car)}
           ${stHmvUi(s, car, X)}
           <p class="st-note">${PM_BADGE} ${esc(T(ST_MINE))}</p>`,
-        paint: sw.length ? `<h4 class="st-gh">${esc(T('Paint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-sw">${sw.map(c => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}"></button>`).join('')}</div>` : '',
+        paint: (sw.length ? `<h4 class="st-gh">${esc(T('Paint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-sw">${sw.map(c => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}"></button>`).join('')}</div>` : '') + geFinishUi(s.file, car, true),
         presets: stPreUi(s, car, live, X) + stPresetUi(s, car),
         lights: `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`,
         plate: car.kind === 'car' && car.v.plateEdit && car.v.key ? `<h4 class="st-gh">${esc(T('Plate text'))}</h4><div class="st-plate">${gaPlateCtl(s.file, car.v, 'st-car')}</div>` : '',
@@ -15311,14 +15400,14 @@
   // a snapshot of what the studio can change (the draft's mods, part swaps and merges, the tried-on looks), for Undo
   function stSnap(file, car) {
     const g = gaDraft(file);
-    return {file, car: car?.id || '', mods: JSON.stringify(g.mods || {}), swaps: JSON.stringify(g.swaps || {}), mm: JSON.stringify(g.mm || {}),
+    return {file, car: car?.id || '', mods: JSON.stringify(g.mods || {}), swaps: JSON.stringify(g.swaps || {}), mm: JSON.stringify(g.mm || {}), finish: JSON.stringify(g.finish || {}),
       look: JSON.stringify(S.ga.ge.look || {}), pm: JSON.stringify(S.ga.ge.pm || {}),
       adds: JSON.stringify(Object.fromEntries(Object.entries(g.add || {}).map(([k, a]) => [k, a.mods || null])))};
   }
-  const stSame = (a, b) => ['mods', 'swaps', 'mm', 'look', 'pm', 'adds'].every(k => a[k] === b[k]);
+  const stSame = (a, b) => ['mods', 'swaps', 'mm', 'finish', 'look', 'pm', 'adds'].every(k => a[k] === b[k]);
   function stRestore(x) {
     const g = gaDraft(x.file);
-    g.mods = JSON.parse(x.mods); g.swaps = JSON.parse(x.swaps); g.mm = JSON.parse(x.mm); S.ga.ge.look = JSON.parse(x.look); S.ga.ge.pm = JSON.parse(x.pm);
+    g.mods = JSON.parse(x.mods); g.swaps = JSON.parse(x.swaps); g.mm = JSON.parse(x.mm); g.finish = JSON.parse(x.finish || '{}'); S.ga.ge.look = JSON.parse(x.look); S.ga.ge.pm = JSON.parse(x.pm);
     for (const [k, m] of Object.entries(JSON.parse(x.adds))) if (g.add[k]) { if (m) g.add[k].mods = m; else delete g.add[k].mods; }
     gaTidy(x.file); gaRender();
   }
@@ -15644,6 +15733,7 @@
             ${!slots ? '<p class="note">Looking up this car’s mod slots…</p>' : !parts.length ? '<p class="note">The game has no mod slots for this model.</p>' : partGroups}</section>
           ${gePsSection(s, car, slots)}
           ${sw.length ? `<section class="ge-sec"><h4 class="ge-sec-h" id="ge-paint-h">${ic('palette')}Paint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4><div role="radiogroup" aria-labelledby="ge-paint-h" class="gp-swatches">${sw.map((c, i) => `<button type="button" class="gp-sw ge-sw" role="radio" aria-checked="${c === paint}" tabindex="${c === paint || (!sw.includes(paint) && i === 0) ? 0 : -1}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}" ${dis}></button>`).join('')}</div></section>` : ''}
+              ${geFinishUi(s.file, car, false)}
           <section class="ge-sec"><h4 class="ge-sec-h" id="ge-tint-h">${ic('eye')}Window tint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4>
             <div class="ge-chips" role="radiogroup" aria-labelledby="ge-tint-h">${GE_TINTS.map((t, i) => `<button type="button" class="ge-chip" role="radio" aria-checked="${(E.tint[car.id] || 0) === i}" data-act="ge-tint" data-tint="${i}" ${dis}>${esc(T(t))}</button>`).join('')}</div></section>
           ${plate}
@@ -16836,7 +16926,7 @@
         if (car) delete E.pm?.[car.id];
         gaTidy(s.file); gaRender(); return;
       }
-      if (car?.kind === 'car') { delete g.mods[car.v.key]; delete g.swaps[car.v.key]; } else if (car?.kind === 'add') delete car.a.mods; else if (car) delete E.look[car.id];
+      if (car?.kind === 'car') { delete g.mods[car.v.key]; delete g.swaps[car.v.key]; delete g.finish?.[car.v.key]; } else if (car?.kind === 'add') delete car.a.mods; else if (car) delete E.look[car.id];
       if (car && E.psLook) delete E.psLook[car.id];
       gaTidy(s.file); gaRender(); return;
     }
@@ -16866,6 +16956,13 @@
       if (!car || car.kind !== 'car' || !geSwapWrites(s.file, car) || !/^[a-z0-9_]{1,40}$/.test(sl || '')) return;
       (g.mods[car.v.key] ||= {})[sl] = null;
       if (g.swaps[car.v.key]) { delete g.swaps[car.v.key][sl]; if (!Object.keys(g.swaps[car.v.key]).length) delete g.swaps[car.v.key]; }
+      gaTidy(s.file); gaRender(); return;
+    }
+    if (a === 'ge-finish') {                       // 1.57.0 PAINT FINISH: a pick, or the car's own finish back
+      const car = geCar(), g = s && gaDraft(s.file), it = b.dataset.item;
+      if (car?.kind !== 'car' || !car.v?.paintFinish?.edit || !/^[0-9a-f]{8}$/.test(it || '')) return;
+      if (ST.on) { ST.hist.push(stSnap(s.file, car)); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = []; }   // the studio can undo it
+      if (it === car.v.paintFinish.item) delete g.finish[car.v.key]; else g.finish[car.v.key] = it;
       gaTidy(s.file); gaRender(); return;
     }
     if (a === 'ge-siren-reset') {
@@ -17361,6 +17458,8 @@
     ...Object.entries(g.sirens || {}).filter(([, sp]) => sp && 'bar' in sp).map(([k, sp]) => { const v = (G.vehicles || []).find(x => x.key === k), bar = h => h ? ((G.sirens?.options || []).find(o => o.hash === h)?.name || h) : 'none'; return {label: `Roof light bar: ${v ? name(v.model) : k}`, value: bar(v?.siren?.bar), newValue: bar(sp.bar)}; }),
     ...Object.entries(g.mods || {}).filter(([, m]) => m && Object.keys(m).length).map(([k, m]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Visual mods: ${v ? name(v.model) : k}`, value: '', newValue: `${Object.keys(m).length} slot${Object.keys(m).length === 1 ? '' : 's'}`}; }),
     ...Object.entries(g.swaps || {}).filter(([, m]) => m && Object.keys(m).length).map(([k, m]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Parts from other cars (experimental): ${v ? name(v.model) : k}`, value: '', newValue: `${Object.keys(m).length} slot${Object.keys(m).length === 1 ? '' : 's'}`}; }),
+    // 1.57.0 PAINT FINISH (experimental)
+    ...Object.entries(g.finish || {}).map(([k, it]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Paint finish (experimental): ${v ? name(v.model) : k}`, value: v?.paintFinish?.item ? geFinishName(file, v.paintFinish.item) : '', newValue: geFinishName(file, it)}; }),
     ...Object.entries(g.mm || {}).filter(([, m]) => m && Object.keys(m).length).map(([k, m]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Merge Cars (My Mods): ${v ? name(v.model) : k}`, value: '', newValue: `${Object.keys(m).length} merge${Object.keys(m).length === 1 ? '' : 's'}`}; }),   // MY MODS
     ...Object.entries(g.owners || {}).map(([k, ow]) => { const v = (G.vehicles || []).find(x => x.key === k || gaLooseId(x) === k); return {label: `Registered to: ${v ? name(v.model) : k}`, value: gaOwnerLabel(v?.owner), newValue: gaOwnerLabel(ow)}; }),
     ...[...gaMoveSim(file).final].map(([from, to]) => { const v = (G.vehicles || []).find(x => x.spotId === from);
@@ -19066,38 +19165,11 @@
   const tpx = file => ((S.tpx ||= {})[file] ||= {});
   const tpTeleport = s => S.world[s.file]?.teleport;
   const tpGround = () => S.tpData?.d?.ground;
-  // the map's views: the dark flat map (the default since 1.53.0, under the places), the pause-menu style flat map and
-  // its tilted 3D version (teleport-gamemap.js), and the detailed 3D map; the choice is kept in this browser. Without
-  // WebGL only the flat ones are offered.
-  const TP_VIEW_KEY = 'save-garage-teleport-view';
-  const TP_VIEWS = [['dark', 'Dark map'], ['game2d', 'Game map (2D)'], ['game3d', 'Game map (3D)'], ['detail', 'Detailed 3D']];
-  const tpFlatView = v => v === 'dark' || v === 'game2d';
-  const tpGL = () => (S.tpGL ??= (() => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; } })());
-  function tpView() {
-    if (!S.tpView) {
-      let v = '';
-      try { v = localStorage.getItem(TP_VIEW_KEY) || ''; } catch { /* storage off */ }
-      S.tpView = TP_VIEWS.some(([k]) => k === v) ? v : 'dark';
-    }
-    return tpGL() || tpFlatView(S.tpView) ? S.tpView : 'dark';
-  }
-  // another view: the old map goes, the new one opens on the same place
-  function tpSwitch(v) {
-    if (!TP_VIEWS.some(([k]) => k === v) || v === tpView()) return;
-    S.tpView = v;
-    try { localStorage.setItem(TP_VIEW_KEY, v); } catch { /* this page only */ }
-    if (S.tpMap?.dispose) { S.tpStart = S.tpMap.where?.() || null; S.tpMap.dispose(); }
-    S.tpPlaces?.dispose(); S.tpPlaces = null;
-    S.tpMap = null;
-    S.mainKey = ''; renderMain();
-  }
+  // the map: ui/map3d/ (1.57.0), the Leonida 3D map the site's map page shares: Satellite, Map and Night looks, 2D and
+  // 3D, levels, the places with their filters, search and found tracking, and Teleport here on a place's card. It
+  // keeps its own settings in this browser; the places shown are kept under MP_KEY as before.
   function tpHelp() {
-    const mode = S.tpMap?.mode || (tpView() === 'detail' ? '3d' : tpView());
-    const kb = 'With the keyboard: the arrow keys move the marker (with Shift, further), plus and minus zoom, T looks straight down and 0 shows the whole map.';
-    const no3d = tpGL() ? '' : 'This browser can’t show 3D maps, so only the flat maps are offered. ';
-    if (mode === 'game2d' || mode === 'dark') return no3d + 'Click or tap the map to place the marker. Drag to move the map, and use the mouse wheel or pinch to zoom. With the keyboard: the arrow keys move the marker (with Shift, further), plus and minus zoom and 0 shows the whole map.';
-    if (mode === '2d') return 'This browser can’t show the 3D map, so this is a flat relief map. Click or tap the map to place the marker. Drag to move the map, and use the mouse wheel or pinch to zoom. ' + kb;
-    return 'Click or tap the map to place the marker. Drag to move the map, drag with the right mouse button or two fingers to turn it, and use the mouse wheel or pinch to zoom. ' + kb;
+    return 'Click or tap the map where you want to be to place the marker, or pick a place and use Teleport here. Drag to move the map, right-drag or two fingers to turn and tilt it, and the wheel or a pinch to zoom. With the keyboard: the arrow keys move the map, Enter places the marker at its middle, and the question mark button lists every key.';
   }
   function panelTeleport(s) {
     const P = tpTeleport(s);
@@ -19116,41 +19188,28 @@
         <div class="inputs">${cell('x', 'X (east)')}${cell('y', 'Y (north)')}${cell('z', 'Z (height)')}
           <div class="world-acts"><button class="btn small" data-act="tp-fill">${st.m && st.res && !st.problem ? 'Start from the marker' : 'Start from the current position'}</button></div></div></div></div></div></details>`;
     const D = S.tpData;
-    const wait = D?.failed ? `<div class="tpm-wait callout danger">The map couldn’t be loaded. The named spots and the custom position below still work.</div>`
+    const wait = D?.failed || S.tpMapFailed ? `<div class="tpm-wait callout danger">The map couldn’t be loaded. The named spots and the custom position below still work.</div>`
       : `<div class="tpm-wait">${ic('spinner')}<span>Loading the map…</span></div>`;
-    const key = (cls, text) => `<li><span class="tpm-key ${cls}" aria-hidden="true"></span>${text}</li>`;
-    const view = tpView(), mode = S.tpMap?.mode, game = mode ? /^(game|dark)/.test(mode) : view !== 'detail', flat = mode ? tpFlatView(mode) || mode === '2d' : tpFlatView(view);
     const whoLine = who === 'Jason' ? 'Only Jason, the character this save was made as, moves.' : 'Only Lucia, the character this save was made as, moves.';
     return `${head}
       ${st3Trap(`<span>${whoLine}</span> <span>Street level works best. Keep a backup.</span>`)}
-      <div class="tp-grid st3-tp">
-        <div class="tpm">
-          <div class="tpm-bar" role="group" aria-label="Map">
-            <button class="btn small" data-act="tpm-zoom" data-z="in" aria-label="Zoom in">${ic('plus')}</button><button class="btn small" data-act="tpm-zoom" data-z="out" aria-label="Zoom out">${ic('minus')}</button>
-            <button class="btn small" data-act="tpm-zoom" data-z="fit">Whole map</button>
-          </div>
-          <div class="tpm-box" data-tpm-host>${S.tpMap ? '' : wait}</div>
-          <p class="vh" id="tpm-live" role="status" aria-live="polite"></p>
-          <details class="other-save adv st3-fold" data-keep="tpMore" ${S.keep.tpMore ? 'open' : ''}><summary>${ic('chevron-down')}More map controls and how to use the map</summary>
-            <div class="adv-body stack">
-              <fieldset class="tp-view"><legend class="vh">Map view</legend>${TP_VIEWS.map(([k, label]) => `<label><input type="radio" name="tp-view" value="${k}" data-tp-view ${view === k ? 'checked' : ''} ${!tpFlatView(k) && !tpGL() ? 'disabled' : ''}><span>${label}</span></label>`).join('')}</fieldset>
-              <div class="row">${flat ? '' : '<button class="btn small" data-act="tpm-zoom" data-z="top">Top-down</button>'}<button class="btn small" data-act="tpm-zoom" data-z="now">Where it loads in now</button></div>
-              <p class="note" id="tpm-help">${tpHelp()}</p>
-              <ul class="tpm-legend">${game ? key('k-gpin', 'The marker') + key('k-gnow', 'Where the save loads in now') + key('k-gspot', 'Named spots') + key('k-ghwy', 'Highways') + key('k-gstreet', 'Streets') + key('k-gblock', 'Buildings') + key('k-gpark', 'Parks') + key('k-gwater', 'Shallow to deep water')
-                : key('k-pin', 'The marker') + key('k-now', 'Where the save loads in now') + key('k-spot', 'Named spots') + key('k-motorway', 'Motorways') + key('k-road', 'Main roads') + key('k-street', 'Streets') + key('k-building', 'Buildings') + key('k-shallow', 'Shallow to deep water')}</ul>
-              <div class="tp-about"><h3>Where the heights come from</h3>
-                <p class="note">The map and the heights come from the game’s own files: its height map, coastline and roads, and the navigation mesh that says where people can walk. A marker stands on the walkable surface at street level in its ${nf.format(P.cell)} m square, plus ${nf.format(P.lift)} m, so the player drops a little rather than loading into the ground. Where a square has several levels, street level is the one nearest the ground around it; Lowest level picks a canal path, an underpass or a basement below it, and Upper floor or roof the highest surface. At the 26 places where the game itself loaded a player in, 19 were within 1 m, and only the 6 on upper floors were below it. Water, and places where no one can walk, are refused. The area names are rough.</p></div>
-            </div></details>
-        </div>
+      <div class="tp3d" data-tpm-host>${S.tpMap ? '' : wait}</div>
+      <p class="vh" id="tpm-live" role="status" aria-live="polite"></p>
+      <p class="vh" id="tpm-help">${tpHelp()}</p>
+      <div class="tp-grid st3-tp tp3d-under">
         <div class="tp-side">
-          <div class="mp3-card" id="mp3-card" ${mp().sel ? '' : 'hidden'}>${mpCard(s)}</div>
           <div class="tp-read" id="tp-read">${tpReadout(s, P, st, t)}</div>
           <fieldset class="tp-level st3-level"><legend>Which floor</legend>${TP_LEVELS.map(([k, label]) => `<label><input type="radio" name="tp-level" value="${k}" data-tp-level ${tpLevel(st) === k ? 'checked' : ''}><span>${label}</span></label>`).join('')}</fieldset>
-          ${mpPanel(s)}
+        </div>
+        <div class="tp-side">
           <div class="tp-spots"><h3 id="tp-spots-h">Named spots</h3>
             <p class="note">Where the game loaded a player in, and places it recorded a crime at. Picking one moves the marker there.</p>
             <label class="vh" for="tp-q">Search the named spots</label><input type="search" id="tp-q" placeholder="Search the named spots" value="${esc(st.q || '')}" data-tp-q autocomplete="off">
             <ul class="tp-list" id="tp-list" aria-labelledby="tp-spots-h">${tpList(P, st, t)}</ul></div>
+          <details class="other-save adv st3-fold" data-keep="tpMore" ${S.keep.tpMore ? 'open' : ''}><summary>${ic('chevron-down')}Where the heights come from</summary>
+            <div class="adv-body stack"><div class="tp-about">
+                <p class="note">The map and the heights come from the game’s own files: its height map, coastline and roads, and the navigation mesh that says where people can walk. A marker stands on the walkable surface at street level in its ${nf.format(P.cell)} m square, plus ${nf.format(P.lift)} m, so the player drops a little rather than loading into the ground. Where a square has several levels, street level is the one nearest the ground around it; Lowest level picks a canal path, an underpass or a basement below it, and Upper floor or roof the highest surface. At the 26 places where the game itself loaded a player in, 19 were within 1 m, and only the 6 on upper floors were below it. Water, and places where no one can walk, are refused. The area names are rough.</p></div>
+            </div></details>
         </div>
       </div>
       <details class="other-save adv st3-fold" data-keep="tpRisk" ${S.keep.tpRisk ? 'open' : ''}><summary>${ic('chevron-down')}What can go wrong with Teleport</summary>
@@ -19240,7 +19299,7 @@
     const st = tpx(file), r = st.res;
     M.setMarker(st.m ? {x: st.m.x, y: st.m.y, z: r ? r.z - P.lift : 0, bad: !!st.problem} : null);
     M.setNow(P.position || null);
-    if (M.spotsFor !== file) { M.setSpots(P.spots.map(x => ({id: x.id, x: x.x, y: x.y, z: x.z - (x.kind === 'ground' ? P.lift : 0), kind: x.kind}))); M.spotsFor = file; }
+    if (M.spotsFor !== file) { M.setSpots(tpSpotList(P)); M.spotsFor = file; }
   }
   // the parts that change as the marker moves, without drawing the tab again (the map keeps its focus and its view)
   function tpRedraw(file, announce) {
@@ -19272,57 +19331,74 @@
     else if (d.teleport) delete d.teleport;             // refused: no choice (a spot or a custom position gives way too)
     tpRedraw(file, true);
   }
-  // the map: the module and its data once, then the map moved into this drawing of the tab
+  // the map: the ground grid (teleport-map.js, the heights a marker gets) once, then the map (ui/map3d/), made once and
+  // moved into each new drawing of the tab. The Save Garage assets address (when it is set and online) gives the
+  // game's own models and pictures (map/) and the higher-detail squares (map/m3d/); without them the bundled map does.
   async function tpMount() {
-    const host0 = $('[data-tpm-host]');
-    if (!host0 || S.tpMounting) return;
+    const host = $('[data-tpm-host]');
+    if (!host) return;
+    // the ground grid (the marker's heights) loads by itself; the tab is drawn again when it is here
+    if (!S.tpDataP) {
+      S.tpDataP = import('./teleport-map.js').then(async m => { S.tpData = {m, d: await m.loadData('map/')}; return S.tpData.d; })
+        .catch(e => { console.error('Teleport map', e); S.tpData = {failed: true}; return null; })
+        .finally(() => { if (S.tab === 'teleport') { S.mainKey = ''; renderMain(); } });
+    }
+    if (S.tpMap?.el) {                                   // made (or being made): moved into this drawing of the tab
+      const fresh = S.tpMap.el.parentNode !== host;
+      if (fresh) { host.querySelector('.tpm-wait')?.remove(); host.append(S.tpMap.el); }
+      host.querySelector('.tpm-wait')?.remove();
+      if (S.tpData && !S.tpData.failed) tpMarks(S.slot);
+      S.tpMap.resize?.();
+      if (fresh && S.tpReveal) { S.tpReveal = false; tpReveal(host); }
+      return;
+    }
+    if (S.tpMounting || S.tpMapFailed) return;
     S.tpMounting = true;
     try {
-      if (!S.tpData) {
-        mpLoad(mp().D ? false : [...mp().on].some(id => /^v-/.test(id)));   // the places, alongside
-        try { const m = await import('./teleport-map.js'); S.tpData = {m, d: await m.loadData('map/')}; }
-        catch (e) { console.error('Teleport map', e); S.tpData = {failed: true}; }
-        S.tpMounting = false;
-        if (S.tab === 'teleport') { S.mainKey = ''; renderMain(); }   // the marker's height, now the grid is here (and the map)
-        return;
+      // the map's code and the assets address at once, the ground grid alongside: the map's own bar and panel show
+      // straight away, with the map loading in them
+      const modP = import('./map3d/map3d.js');
+      const infoP = m3dLoad().catch(() => {});             // the assets address: the art follows when it is known
+      await Promise.race([infoP, new Promise(r => setTimeout(r, 1500))]);
+      const assets = S.models3d?.assets?.base || '';
+      const artP = Promise.race([infoP, new Promise(r => setTimeout(r, 20000))])
+        .then(() => { const a = S.models3d?.assets?.base || ''; return S.models3d?.mapArt || (a ? a + 'map/' : null); });
+      const s0 = slotOf(S.slot), P0 = s0 && tpTeleport(s0);
+      const {createMap3d} = await modP;
+      const h = $('[data-tpm-host]') || host;
+      h.querySelector('.tpm-wait')?.remove();
+      const made = createMap3d(h, {
+        dataBase: 'map/', mode: 'app', ground: S.tpDataP.then(d => d?.ground || null),
+        art: artP, tiles: assets ? assets + 'map/m3d/' : null,
+        on: mp().on, onFilters: on => { mp().on = new Set(on); mpSave(); },
+        credit: {panel: `<p class="mp3-credit"><span>Map data:</span> <a href="${MP_SOURCE}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTAVIMap by jeanropke${ic('external', 1)}</a></p>`,
+          card: `<p class="mp3-credit"><span>Map data:</span> <span data-no-i18n>GTAVIMap by jeanropke</span></p>`},
+        spots: P0 && !P0.problem ? tpSpotList(P0) : [],
+        onPick: (x, y) => tpSetMarker(S.slot, x, y),
+        onSpot: id => tpPickSpot(id),
+        onTeleport: p => mpTeleport(p),
+        readFound: places => mpReadFound(S.slot, places),
+      });
+      S.tpMap = {mode: 'loading', el: h.querySelector(':scope > .lm3:last-of-type')};
+      if (S.tpReveal) { S.tpReveal = false; tpReveal(h); }   // the map's bar in view now, while it loads
+      try {
+        S.tpMap = await made;
+        S.tpMap.spotsFor = s0?.file;
+      } catch (e) {
+        console.error('Teleport map', e); S.tpMap?.el?.remove(); S.tpMap = null; S.tpMapFailed = true;
       }
-      const host = $('[data-tpm-host]');
-      if (!host || S.tpData.failed) return;
-      if (!S.tpMap) {
-        const P = tpTeleport(slotOf(S.slot) || {});
-        S.tpMap = {mode: 'loading'};
-        if (!S.models3d && tpView() === 'detail') await m3dLoad().catch(() => {});  // the Save Garage assets address: the game's city models for the detailed map, when it has them
-        const start = S.tpStart; S.tpStart = null;
-        S.tpMap = await S.tpData.m.createMap(host, S.tpData.d, {
-          view: tpView(), start,
-          assetsBase: S.models3d?.assets?.base || '',
-          describedBy: 'tpm-help', label: {role: T('map'), name: 'Teleport map of Leonida'},   // the name is translated on the page, as it changes language
-          onPick: (x, y) => tpSetMarker(S.slot, x, y),
-          onSpot: id => tpPickSpot(id),
-          onFrame: () => S.tpPlaces?.draw(),
-          onTap: (px, py, kind) => !!S.tpPlaces?.tap(px, py, kind),
-          onArrow: (dx, dy, big) => {
-            const s = slotOf(S.slot), P2 = s && tpTeleport(s);
-            if (!P2 || P2.problem || !S.tpMap.step) return;
-            const st = tpx(S.slot), from = st.m || P2.position, k = S.tpMap.step() * (big ? 5 : 1);
-            const x = from.x + dx * k, y = from.y + dy * k;
-            tpSetMarker(S.slot, x, y);
-            S.tpMap.keepInView(x, y);
-          }});
-        try {                                            // the places over it (ui/teleport-places.js)
-          mpIcons = await import('./teleport-places.js');
-          if (S.tpMap?.surface) S.tpPlaces = mpIcons.createPlaces(S.tpMap, {onPick: (c, i) => mpPick(c, i, false)});
-        } catch (e) { console.error('Teleport places', e); }
-        S.tpMounting = false; S.mainKey = ''; renderMain(); return;   // the help text, the legend and the buttons for this view
-      }
-      const h = $('[data-tpm-host]');
-      if (h && S.tpMap.el && S.tpMap.el.parentNode !== h) { h.querySelector('.tpm-wait')?.remove(); h.append(S.tpMap.el); }
-      h?.querySelector('.tpm-wait')?.remove();
-      tpMarks(S.slot);
-      mpSync();
-      S.tpMap.resize?.();
     } finally { S.tpMounting = false; }
+    if (S.tab === 'teleport') { S.mainKey = ''; renderMain(); }
   }
+  // the map's own bar (its looks, 2D or 3D) never under the section's sticky bar: when the map is shown and its top is
+  // under that bar (the page above it changed height while it loaded), the page moves just enough to show it
+  function tpReveal(h) {
+    requestAnimationFrame(() => {
+      const nav = $('[data-edit-nav]'), top = h.getBoundingClientRect().top, under = nav ? nav.getBoundingClientRect().bottom : 0;
+      if (top < under + 4 && top > -h.offsetHeight / 2) window.scrollBy({top: top - under - 8, behavior: 'auto'});
+    });
+  }
+  const tpSpotList = P => P.spots.map(x => ({id: x.id, label: tpName(x), sub: x.area, x: x.x, y: x.y, z: x.z - (x.kind === 'ground' ? P.lift : 0), kind: x.kind}));
   function tpPickSpot(id) {
     const s = slotOf(S.slot), P = s && tpTeleport(s), x = P?.spots.find(q => q.id === id);
     if (!x) return;
@@ -19360,151 +19436,40 @@
     tpRedraw(s.file, false);
   }
 
-  // ---- Teleport: places on the map (1.53.0). GTAVIMap's places (map data: GTAVIMap by jeanropke) in Save Garage's
-  // format (ui/map/places.json, and places-vehicles.json loaded only when a vehicle spawn layer is shown; written by
-  // tools/gen_places.py), drawn over the map by ui/teleport-places.js. Layers to show, a search, and a card for the
-  // place picked with one button, Teleport here, which sets the marker there (the same draft as a click on the map:
-  // {marker: {x, y, level}}). Where the save knows a place is done and the place's GTAVIMap key carries the very hash
-  // the save uses (hoops, gold doubloons, under-the-bridge and knife flights; tools/gen_places.py TRACK), the map ticks
-  // it, from the Completion data (GET /api/completion). S.mp: {D, V, on (Set of category ids), q, sel {c, i}, moved}.
-  const MP_KEY = 'save-garage-map-places';
+  // ---- Teleport: places on the map (1.53.0; drawn by ui/map3d/ since 1.57.0). GTAVIMap's places (map data: GTAVIMap
+  // by jeanropke) in Save Garage's format (ui/map/places.json, and places-vehicles.json loaded only when a vehicle spawn
+  // layer is shown; written by tools/gen_places.py). The map has the filters, the search and a card for the place picked
+  // with Teleport here, which sets the marker there (the same draft as a click on the map: {marker: {x, y, level}}).
+  // Where the save knows a place is done and the place's GTAVIMap key carries the very hash the save uses (hoops, gold
+  // doubloons, under-the-bridge and knife flights; tools/gen_places.py TRACK), Read found from my save ticks it, from the
+  // Completion data (GET /api/completion). S.mp: {on (Set of category ids, null until the map's first choice)}.
+  const MP_KEY = 'save-garage-map-places-157';          // 1.57.0: a new key, so the map starts calm (nothing shown)
   const MP_SOURCE = 'https://jeanropke.github.io/GTAVIMap/';
-  const mp = () => (S.mp ||= {D: null, V: null, on: new Set((() => { try { return JSON.parse(localStorage.getItem(MP_KEY) || '[]'); } catch { return []; } })()), q: '', sel: null, moved: null});
-  const mpCat = id => mp().D?.cats.find(c => c.id === id);
-  const mpPts = cat => (cat.group === 'spawns' ? mp().V?.pts[cat.id] : mp().D?.pts[cat.id]);
-  const mpTitle = (P, i, cat) => P.t?.[i] || P.s?.[i] || cat.name;
-  async function mpLoad(vehicles) {
-    const M = mp();
-    const get = async f => { const r = await fetch('map/' + f, {cache: 'no-store'}); if (!r.ok) throw new Error(f + ': HTTP ' + r.status); return r.json(); };
-    try {
-      if (!M.D && !M.loading) { M.loading = true; M.D = await get('places.json'); M.loading = false; mpSync(); mpPanelRedraw(); }
-      if (vehicles && !M.V && !M.vLoading) { M.vLoading = true; M.V = await get('places-vehicles.json'); M.vLoading = false; S.tpPlaces?.setData(M.D, M.V); mpPanelRedraw(); }
-    } catch (e) { console.error('Teleport places', e); M.failed = true; M.loading = M.vLoading = false; mpPanelRedraw(); }
-  }
+  const mp = () => (S.mp ||= {on: (() => { try { const v = JSON.parse(localStorage.getItem(MP_KEY) || 'null'); return Array.isArray(v) && v.length ? new Set(v) : null; } catch { return null; } })()});
   function mpSave() { try { localStorage.setItem(MP_KEY, JSON.stringify([...mp().on])); } catch { /* this page only */ } }
   // what this save has done, by category: the place indexes whose save key the Completion data lists as done
-  function mpDone(file) {
-    const C = S.comp[file], M = mp(), out = new Map();
-    if (!C || C.failed || !M.D) return out;
+  function mpDone(file, D) {
+    const C = S.comp[file], out = new Map();
+    if (!C || C.failed || !D) return out;
     const hoops = new Set((C.hoops?.hoops || []).filter(h => h.scored).map(h => h.n));
     const dbl = new Set(C.collectibles?.other?.goldDoubloons?.foundNumbers || []);
     const stunts = new Set(C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys || []);
     const known = {hoops: !!C.hoops?.hoops, doubloons: !!C.collectibles?.other?.goldDoubloons?.foundNumbers, stunts: !!C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys};
-    for (const cat of M.D.cats) {
+    for (const cat of D.cats) {
       if (!cat.track || !known[cat.track]) continue;
-      const P = M.D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : stunts;
+      const P = D.pts[cat.id], set = new Set(), has = cat.track === 'hoops' ? hoops : cat.track === 'doubloons' ? dbl : stunts;
       for (const [i, k] of Object.entries(P.k || {})) if (has.has(k)) set.add(+i);
       out.set(cat.id, set);
     }
     return out;
   }
-  // the Completion data, once, when a layer the save can tick is shown
-  async function mpNeedDone(file) {
-    const M = mp();
-    if (!M.D || S.comp[file] || S.mpCompBusy || !M.D.cats.some(c => c.track && M.on.has(c.id))) return;
-    S.mpCompBusy = true;
-    try { S.comp[file] = await api('/api/completion?file=' + encodeURIComponent(file)); } catch (e) { S.comp[file] = {failed: e.code || 'request_failed'}; }
-    S.mpCompBusy = false;
-    if (S.slot === file && S.tab === 'teleport') { S.tpPlaces?.setDone(mpDone(file)); mpPanelRedraw(); }
-  }
-  function mpSync() {
-    const P = S.tpPlaces, M = mp();
-    if (!P) return;
-    P.setData(M.D, M.V); P.setOn(M.on); P.setDone(mpDone(S.slot)); P.setSelected(M.sel);
-    mpNeedDone(S.slot);
-  }
-  function mpSetOn(id, on) {
-    const M = mp(), cat = mpCat(id);
-    if (!cat) return;
-    if (on) M.on.add(id); else M.on.delete(id);
-    mpSave();
-    if (on && cat.group === 'spawns') mpLoad(true);
-    S.tpPlaces?.setOn(M.on);
-    const box = $(`[data-mp3-cat="${CSS.escape(id)}"]`); if (box) box.checked = on;
-    const shown = $('#mp3-shown'); if (shown) shown.textContent = mpShown();
-    mpNeedDone(S.slot);
-  }
-  const mpShown = () => T(`${nf.format([...mp().on].reduce((n, id) => n + (mpCat(id)?.n || 0), 0))} shown`);
-  // the layer list: each group a fold, each category a box with its icon and count ("12 of 46 done" where the save says)
-  function mpLayers(file) {
-    const M = mp(), done = mpDone(file);
-    if (!M.D) return `<p class="note">${M.failed ? 'The places couldn’t be loaded.' : 'Loading the places…'}</p>`;
-    return M.D.groups.map(gr => {
-      const cats = gr.cats.map(mpCat).filter(Boolean), n = cats.reduce((a, c) => a + c.n, 0);
-      const rows = cats.map(c => {
-        const d = done.get(c.id), known = Object.keys(mpPts(c)?.k || {}).length;   // done of the places the save can be asked about
-        const count = d ? `<span>${nf.format(d.size)} of ${nf.format(known)} done</span>` : `<span data-no-i18n>${nf.format(c.n)}</span>`;
-        return `<li><label class="mp3-cat"><input type="checkbox" data-mp3-cat="${esc(c.id)}" ${M.on.has(c.id) ? 'checked' : ''}>${mpIcons?.glyphSvg(c) || ''}<span class="mp3-name" data-no-i18n>${esc(c.name)}</span><span class="mp3-n${d?.size ? ' is-done' : ''}">${count}</span></label></li>`;
-      }).join('');
-      return `<details class="mp3-group" data-keep="mp3g-${esc(gr.id)}" ${S.keep['mp3g-' + gr.id] ? 'open' : ''}><summary>${ic('chevron-down')}<span class="mp3-gname">${esc(gr.name)}</span><span class="mp3-n" data-no-i18n>${nf.format(n)}</span></summary>
-        <p class="mp3-gacts"><button type="button" class="btn small quiet" data-act="mp3-group" data-group="${esc(gr.id)}" data-on="1">Show all</button><button type="button" class="btn small quiet" data-act="mp3-group" data-group="${esc(gr.id)}" data-on="0">Hide all</button></p>
-        <ul class="mp3-cats">${rows}</ul></details>`;
-    }).join('');
-  }
-  let mpIcons = null;                                    // ui/teleport-places.js, once loaded (its glyphSvg)
-  function mpPanel(s) {
-    const M = mp();
-    return `<div class="mp3-places" id="mp3-places"><h3 id="mp3-h">Places on the map</h3>
-      <p class="note">Collectibles, stunts, shops and more. Pick one, then Teleport here.</p>
-      <label class="vh" for="mp3-q">Search places</label><input type="search" id="mp3-q" placeholder="Search places" value="${esc(M.q)}" data-mp3-q autocomplete="off" aria-controls="mp3-results">
-      <ul class="mp3-results" id="mp3-results" aria-label="Search results">${mpResults()}</ul>
-      <details class="mp3-layers st3-fold" data-keep="mp3Layers" ${S.keep.mp3Layers ?? true ? 'open' : ''}><summary>${ic('chevron-down')}<span>Show on the map</span> <span class="mp3-shown" id="mp3-shown">${mpShown()}</span></summary>
-        <div class="mp3-list" id="mp3-list">${mpLayers(s.file)}</div></details>
-      <p class="mp3-credit"><span>Map data:</span> <a href="${MP_SOURCE}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTAVIMap by jeanropke${ic('external', 1)}</a></p></div>`;
-  }
-  function mpResults() {
-    const M = mp(), q = M.q.trim().toLowerCase();
-    if (q.length < 2 || !M.D) return '';
-    const words = q.split(/\s+/), out = [], seen = new Set();
-    for (const data of [M.D, M.V]) {
-      if (!data) continue;
-      for (const cat of data === M.D ? M.D.cats.filter(c => c.group !== 'spawns') : M.D.cats.filter(c => c.group === 'spawns')) {
-        const P = data.pts[cat.id];
-        if (!P) continue;
-        for (let i = 0; i < P.id.length && out.length < 30; i++) {
-          const title = mpTitle(P, i, cat), text = `${title} ${P.s?.[i] || ''} ${cat.name}`.toLowerCase();
-          if (!words.every(w => text.includes(w)) || seen.has(cat.id + '|' + title)) continue;
-          seen.add(cat.id + '|' + title);
-          out.push(`<li><button type="button" class="mp3-result" data-act="mp3-pick" data-c="${esc(cat.id)}" data-i="${i}">${mpIcons?.glyphSvg(cat, 18) || ''}<span><span class="t" data-no-i18n>${esc(title)}</span><small data-no-i18n>${esc(cat.name)}, ${esc(S.tpData?.m ? S.tpData.m.areaOf(P.p[3 * i], P.p[3 * i + 1]) : '')}</small></span></button></li>`);
-        }
-      }
-    }
-    return out.length ? out.join('') : `<li class="note">No place matches.</li>`;
-  }
-  // the card of the place picked: its name, category, notes, whether the save has done it, and Teleport here
-  function mpCard(s) {
-    const M = mp(), sel = M.sel, cat = sel && mpCat(sel.c), P = cat && mpPts(cat);
-    if (!P) return '';
-    const i = sel.i, sub = P.t?.[i] && P.s?.[i] ? P.s[i] : '', note = P.h?.[i] || (P.t?.[i] || P.s?.[i] ? '' : cat.desc || '');
-    const d = mpDone(s.file).get(cat.id), tracked = cat.track && P.k?.[i] !== undefined;
-    const state = tracked && d ? (d.has(i) ? riskTagText('tested', 'Done in this save') : `<span class="note">Not done yet in this save</span>`) : '';
-    const moved = M.moved > 0 ? `<p class="note">No walkable ground right there, so the marker is on the nearest walkable ground, ${nf.format(M.moved)} m away.</p>`
-      : M.moved === -1 ? `<p class="note">No walkable ground near this place, so the marker can’t go there.</p>` : '';
-    return `<div class="mp3-card-in"><div class="mp3-head">${mpIcons?.glyphSvg(cat, 28) || ''}<div><p class="mp3-cat-name" data-no-i18n>${esc(cat.name)}</p><h3 data-no-i18n>${esc(mpTitle(P, i, cat))}</h3>${sub ? `<p class="mp3-sub" data-no-i18n>${esc(sub)}</p>` : ''}</div>
-      <button type="button" class="btn small quiet mp3-x" data-act="mp3-close" aria-label="Close">${ic('x')}</button></div>
-      ${note ? `<p class="mp3-note" data-no-i18n>${esc(note)}</p>` : ''}${P.c?.[i] ? `<p class="note"><span>Door code:</span> <strong data-no-i18n>${esc(P.c[i])}</strong></p>` : ''}
-      ${state ? `<p class="mp3-state">${state}</p>` : ''}
-      <div class="world-acts"><button type="button" class="btn primary" data-act="mp3-go">${ic('pin')}Teleport here</button></div>${moved}
-      <p class="mp3-credit"><span>Map data:</span> <span data-no-i18n>GTAVIMap by jeanropke</span></p></div>`;
-  }
-  function mpPanelRedraw() {
-    const s = slotOf(S.slot);
-    if (!s || S.tab !== 'teleport') return;
-    const list = $('#mp3-list'); if (list) list.innerHTML = mpLayers(s.file);
-    const res = $('#mp3-results'); if (res) res.innerHTML = mpResults();
-    const card = $('#mp3-card'); if (card) { card.innerHTML = mpCard(s); card.hidden = !card.innerHTML; }
-    const shown = $('#mp3-shown'); if (shown) shown.textContent = mpShown();
-  }
-  function mpPick(c, i, move) {
-    const M = mp(), cat = mpCat(c), P = cat && mpPts(cat);
-    if (!P) return;
-    M.sel = {c, i}; M.moved = null;
-    if (!M.on.has(c)) mpSetOn(c, true);
-    S.tpPlaces?.setSelected(M.sel);
-    if (move) S.tpMap?.centre?.(P.p[3 * i], P.p[3 * i + 1], 2500);
-    mpPanelRedraw();
-    const live = $('#tpm-live'); if (live) live.textContent = `${mpTitle(P, i, cat)}, ${cat.name}`;
-    $('#mp3-card [data-act="mp3-go"]')?.focus({preventScroll: true});
+  // Read found from my save: the Completion data (GET /api/completion, once) as the places it says are done; nothing is
+  // written to the save
+  async function mpReadFound(file, D) {
+    if (!S.comp[file] || S.comp[file].failed) S.comp[file] = await api('/api/completion?file=' + encodeURIComponent(file));
+    const ids = new Set();
+    for (const [cat, set] of mpDone(file, D)) for (const i of set) ids.add(String(D.pts[cat].id[i]));
+    return ids;
   }
   // the nearest walkable ground to x, y within 160 m (rings 8 m apart), for a place on the water or inside a block
   function mpNearest(x, y, level) {
@@ -19517,20 +19482,25 @@
     }
     return null;
   }
-  function mpGo() {
-    const s = slotOf(S.slot), P = s && tpTeleport(s), M = mp(), cat = M.sel && mpCat(M.sel.c), pts = cat && mpPts(cat);
-    if (!P || P.problem || !pts || !tpGround()) return;
-    const st = tpx(s.file), x = pts.p[3 * M.sel.i], y = pts.p[3 * M.sel.i + 1];
-    let at = {x, y};
-    M.moved = 0;
+  // Teleport here on a place's card: the marker on the place at the level picked there (the map preselects the place's
+  // own level), or on the nearest walkable ground when the place itself has none
+  async function mpTeleport({x, y, level}) {
+    const s = slotOf(S.slot), P = s && tpTeleport(s);
+    if (!P || P.problem || !tpGround()) return {ok: false, text: T('This part of the save can’t be read yet.')};
+    const st = tpx(s.file);
+    if (TP_LEVELS.some(([k]) => k === level)) st.level = level;
+    let at = {x, y}, moved = 0;
     const g = S.tpData.m.groundAt(tpGround(), x, y, tpLevel(st));
     if (g.problem === 'teleport_water' || g.problem === 'teleport_no_ground') {
       const n = mpNearest(x, y, tpLevel(st));
-      if (n) { at = n; M.moved = n.d; } else M.moved = -1;
+      if (!n) return {ok: false, text: T('No walkable ground near this place, so the marker can’t go there.')};
+      at = n; moved = n.d;
     }
     tpSetMarker(s.file, at.x, at.y);
-    S.tpMap?.keepInView?.(at.x, at.y);
-    const card = $('#mp3-card'); if (card) card.innerHTML = mpCard(s);
+    for (const r of $$('[data-tp-level]')) r.checked = r.value === tpLevel(st);
+    if (st.problem) return {ok: false, text: T(tpProblem(st.problem, P, st))};
+    return {ok: true, text: moved ? T(`No walkable ground right there, so the marker is on the nearest walkable ground, ${nf.format(moved)} m away.`) + ' ' + T('Will load in here. Save edits to apply it.')
+      : T('Will load in here. Save edits to apply it.')};
   }
 
   // Lucia and Jason: special meter, skills, levels, capacity bars, criminal profile and a vest each, then their
@@ -20391,6 +20361,54 @@
     act('/api/cloud-fix', {files, selectionId: st.selectionId});
   }
 
+  // ---- the save ready before the delete step (1.57.0, encfirst-157). 10 Dec 2026: about ten players on 1.56.0 deleted
+  // their PS5 save at this step, then the send-back failed at its first stage, the encrypt, while GarlicSaves and the
+  // backup were busy or down (garlic_unavailable, HTTP 503), and the PS5 was left with no save. The encrypt needs nothing
+  // from the PS5, so the step now has it done first (/api/send-prep, a 'send-prep' job: every save edited since it was
+  // last encrypted, and for another account its copy) and shows the notice, the delete step and Send only once
+  // state.sendPrep says nothing is left (prepReady). It starts by itself when the step opens (prepAuto), once for the
+  // same edits and account (prepSig): a prep that failed says to keep the save on the PS5, with Try again; one the player
+  // cancelled offers Get it ready.
+  const prepSig = (st, to) => [st?.selectionId || '', to?.id || '', (st?.slots || []).map(x => x.editedAt || '').join(',')].join('|');
+  function prepState(st, job, to) {
+    if (job?.kind === 'send-prep' && job.status === 'running') return 'running';
+    const p = st?.sendPrep;
+    if (!p) return 'unknown';
+    if (p.pending > 0 || (to && !(p.copies || []).includes(to.id)))
+      return job?.kind === 'send-prep' && job.status === 'error' && job.error?.code !== 'cancelled' && S.prepSig === prepSig(st, to) ? 'failed' : 'needed';
+    return 'ready';
+  }
+  const prepReady = st => prepState(st, st?.job || {}, sendTarget(st)) === 'ready';
+  const prepAuto = (st, job) => !running() && (st.readyToUpload || sendTarget(st)) && !sentBack(job) && st.backupReady === true
+    && !mustSignIn(st) && prepState(st, job, sendTarget(st)) === 'needed' && S.prepSig !== prepSig(st, sendTarget(st));
+  function sendPrep() {
+    const st = S.state, to = sendTarget(st);
+    if (!st || running()) return;
+    S.prepSig = prepSig(st, to);
+    act('/api/send-prep', to ? {to: to.id} : {});
+  }
+  // a prep that ended with GarlicSaves or the backup busy, down or limiting: their words; anything else, the card below
+  const PREP_SERVICE = /^(garlic_|backup_|key_|line_|tls_|enc_cow_failed$|job_lost$)/;
+  function prepCard(st, job, to) {
+    const state = prepState(st, job, to);
+    if (state === 'ready') return `<div class="callout send-prep ready" role="status" data-send-prep="ready"><strong>Your save is ready to send</strong>
+      <p>Save Garage packed it on this computer before you change anything on your PS5.</p></div>`;
+    if (state === 'running') return `<div class="callout send-prep" role="status" data-send-prep="running"><strong>Getting your save ready to send</strong>
+      <p>Save Garage packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.</p>
+      <div class="row"><button class="link" type="button" data-act="cancel">Cancel</button></div></div>${jobBox('send-prep')}`;
+    if (state === 'failed') {
+      const service = PREP_SERVICE.test(job.error?.code || '');
+      return `<div class="callout danger send-prep" role="alert" data-send-prep="failed"><strong>Don’t delete the save on your PS5 yet.</strong>
+        <p>${service ? 'GarlicSaves (and the backup) couldn’t prepare your save right now; nothing is lost. Try again later.'
+          : 'Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.'}</p>
+        <div class="row"><button class="btn small primary" type="button" data-act="send-prep">${ic('refresh')}Try again</button></div></div>${jobBox('send-prep')}`;
+    }
+    if (state === 'needed') return `<div class="callout send-prep" data-send-prep="needed"><strong>First, Save Garage gets your save ready to send.</strong>
+      <p>Keep the save on your PS5 for now. The step to delete it comes once your save is ready.</p>
+      <div class="row"><button class="btn small primary" type="button" data-act="send-prep" ${running() ? 'disabled' : ''}>Get it ready</button></div></div>${jobBox('send-prep')}`;
+    return '';
+  }
+
   // ---- the transfer keys before a send-back (1.56.0). 8 Dec 2026: players deleted their PS5 save as this step says, the
   // send-back then got no keys from a busy GarlicSaves, and the PS5 was left with no save. The step asks
   // /api/key-check before it shows the delete step (S.keyCheck, at most once a minute), and while the keys can't come
@@ -20476,13 +20494,15 @@
         <p>Your edits are ready. The PS5 only takes a save once its old one is gone, so you delete it right before you send, in the steps below.</p>
         ${stepGuide('send')}</section>
       <div class="stack st3-body">
+        ${uploading ? '' : ipv6PathCard(st)}
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
         ${uploading && keyBlock(st) ? keyBusyCard(keyBlock(st), true) : ''}
+        ${uploading ? '' : prepCard(st, job, target)}
         ${uploading ? '' : keyBlock(st) ? keyBusyCard(keyBlock(st)) : !S.keyCheck?.done ? '<p class="note" role="status">Checking GarlicSaves…</p>' : ''}
-        ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true ? '' : sendSafeNotice()}
-        ${!uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !S.sendSafe) ? '' : `<div class="st3-steps"><ol class="how">
+        ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()}
+        ${!uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `<div class="st3-steps"><ol class="how">
           ${S.overwrite ? '<li><strong>Leave the GTA VI save on the PS5.</strong></li>' : `<li><strong>${target ? 'Switch the PS5 to that account and delete its GTA VI save.' : 'Delete the GTA VI save on the PS5.'}</strong>
             <span class="path">Do it now, right before you send. Your backup is checked and kept on this computer.</span>${st3Screen(st3Menu([...PS5_MENU_DELETE, 'Grand Theft Auto VI']))}
             <label class="check"><input type="checkbox" data-act="deleted" ${S.deleted ? 'checked' : ''}><span>I deleted the GTA VI save on my PS5</span></label></li>`}
@@ -20493,7 +20513,7 @@
         ${st.slots.some(slot => slot.modified && slot.cloudRisk) ? `<div class="callout cloud-risk">${esc(CLOUD_RISK)}</div>` : ''}
         <div class="row st3-go"><button class="btn primary" data-act="upload" ${sendReady(st) ? '' : 'disabled'}>${ic('send', 1)}Send save to PS5</button>
           <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>
-        ${running() || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true ? '' : !S.sendSafe ? '<p class="note st3-why">Tick “I understand” in the box above first.</p>'
+        ${running() || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : !S.sendSafe ? '<p class="note st3-why">Tick “I understand” in the box above first.</p>'
           : S.deleted || S.overwrite ? '' : '<p class="note st3-why">Tick “I deleted the GTA VI save on my PS5” above first.</p>'}
         ${running() ? '' : st3Time(JOB_TIME.upload)}
         ${jobBox('upload restore')}${stallSlot}
@@ -20743,6 +20763,7 @@
     ['privacy', 'Privacy', 'lock', 0, [
       ['models3d', '3D: where do the models come from?',
         () => para('The 3D views (View in 3D, the Outfit editor and Saved outfits, the Garage’s 3D editor) use Save Garage’s own 3D models, exported from the game’s files and hosted at savegarage.dev/assets3d/. The page asks savegarage.dev for a model when you open one, with nothing about you or your save, and your browser may keep it in its cache. Nothing is asked of any other site.')
+          + para('The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.')
           + para('An item without a model is marked “No 3D model yet”. Without the models (no internet, or a browser without WebGL) an outfit shows as a list.')
           + (S.models3d?.error ? `<p class="note m3d-fail">${m3dFailNote('m3d-fail-line')}</p>` : '')]]],
     ['support', 'Supporting Save Garage', 'heart', 0, [
@@ -20952,6 +20973,7 @@
     ['Change a car: plate, upgrades, remove or replace', [W_EDIT, W_GA, 'Your garages'], 'customize customise plate licence license turbo nitrous transmission upgrade remove replace delete car', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Add a car to a free spot', [W_EDIT, W_GA, 'Your garages'], 'empty spot free spot park add car here', {tab: 'garage', ga: 'mine', find: 'Add a car here'}],
     ['Mod shop', [W_EDIT, W_GA], 'mods livery underglow neon wheels rims spoiler bumper tint paint plate tuning', {tab: 'garage', ga: 'studio'}],
+    ['Paint finish', [W_EDIT, W_GA, 'Mod shop'], 'paint finish type holographic hologram rainbow chameleon colour color shift flip flop pearlescent iridescent glitter giorgio zorrusso', {tab: 'garage', ga: 'studio', find: 'Paint finish'}],
     ['Add a car', [W_EDIT, W_GA], 'add car vehicle new spawn bike pulsebike rocket bike', {tab: 'garage', ga: 'add'}],
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer caracara pulsebike rocket bike', {tab: 'garage', ga: 'special'}],
@@ -21694,13 +21716,17 @@
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
     }
     if (hint?.code === 'ipv6_no_global') {
-      // ipv6detect: the PS5 asked for its data over IPv6 and this computer has no global IPv6, only a link-local address
-      // the PS5 is not reaching. Steer straight to IPv4 (the fix), with its switch first and prominent, before the ~30 s
-      // timeout. The page keeps waiting: a console that does accept the link-local address still connects and this clears.
-      return `<div class="callout ipv6" role="status"><strong>The PS5 asked for the save over IPv6, but this computer has no global IPv6 address.</strong>
-        <div>The PS5 connected over IPv4, then asked to receive the save over IPv6, and this computer has only a link-local IPv6 address for it, which the PS5 is not reaching. Send it over IPv4 instead:</div>
-        <ol class="how">${ipv4Step(on)}</ol>
-        <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
+      // ipv6detect (1.56.0), reworded in 1.57.0 (GitHub #286): the PS5 asked for its data over IPv6 (the newer answer),
+      // this computer has no global IPv6 on that network, only a link-local address the PS5 is not reaching. PS5s that
+      // ask for the newer answer have turned the IPv4 answer down (#7, NW-102265-6), so the card no longer steers there:
+      // it says nothing is lost and what is known to work, a network that gives this computer a global IPv6 address.
+      return `<div class="callout ipv6" role="status"><strong>This PS5 wants the save over IPv6, and this computer has no main IPv6 address.</strong>
+        <div>The PS5 connected over IPv4, then asked for the newer kind of answer, which sends the save over IPv6. On this network this computer has only a link-local IPv6 address, and the PS5 is not reaching it.</div>
+        <div>${hint.ipv4Tried ? 'Save Garage also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-102265-6).'
+          : 'Send over IPv4 rarely helps here: PS5s that ask for the newer answer usually turn the IPv4 answer down (NW-102265-6).'}</div>
+        <div>Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.</div>
+        ${ipv6Ways()}
+        <div>After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.</div>
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
     }
     if (hint?.code === 'ipv6_data_unreached') {
@@ -21721,6 +21747,31 @@
         <span class="path">${esc(steps)}</span></li>${ipv4Step(on)}</ol>
       <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
       <div class="row">${helpLink('send', 'ipv6', 'More help')}${guideLink('ipv6')}</div></div></div>`;
+  }
+
+  // 1.57.0 (GitHub #286): the ways to a network that gives this computer a main (global) IPv6 address, the only send-back
+  // path known to work for a PS5 that asks for the newer answer and doesn't reach a link-local address
+  function ipv6Ways() {
+    return `<div>What works is a network that gives this computer a main IPv6 address:</div>
+      <ol class="how"><li><strong>Turn on IPv6 in your router.</strong><span class="path">In the router’s settings, look for IPv6 and set it to Native, Auto or On. Save, then restart the router, the PS5 and this computer.</span></li>
+        <li><strong>Or connect this computer and the PS5 to the same phone hotspot that gives IPv6.</strong><span class="path">Many mobile networks do. Some phones have an IPv6 setting for the hotspot.</span></li>
+        <li><strong>Or use another network that has IPv6.</strong></li></ol>`;
+  }
+  // 1.57.0 (GitHub #286): on the Send back step, before the delete step: this PS5 asked for the newer answer and didn't
+  // fetch the save from this computer's link-local address last time, and this computer still has no global IPv6 address
+  // on the network it uses for the PS5 (state.console.ipv6Path, engine ipv6_path). Nothing is deleted yet, so this is the
+  // moment to say it. It goes by itself once this computer has a global IPv6 address there, or the PS5 reaches link-local.
+  function ipv6PathCard(st) {
+    const path = st.console?.ipv6Path;
+    if (!path) return '';
+    return `<div class="callout warn ipv6-path" role="status"><strong>This PS5 needs IPv6 on your network to take the save back.</strong>
+      <div>Last time, this PS5 asked to get the save over IPv6 and didn’t fetch it from this computer’s link-local IPv6 address. This computer still has no main IPv6 address on the network it uses for the PS5, so the same is likely to happen again. PS5s like this turn the older IPv4 answer down too (NW-102265-6).</div>
+      ${path.adapter ? `<div class="path"><span>Network adapter</span>: <b data-no-i18n>${esc(path.adapter)}</b></div>` : ''}
+      <div>Before you delete the save on the PS5, do one of these:</div>
+      ${ipv6Ways()}
+      <div>Then turn on Send over your main IPv6 address under If sending fails. This message goes once this computer has a main IPv6 address.</div>
+      <div>Nothing is lost while you sort this out: the save on the PS5 stays until you delete it, and your edits stay on this computer.</div>
+      <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
   }
 
   // 1.57.0 (GitHub #265: a Mac stuck at "Waiting for Data Transfer on the PS5"): after WAIT_HELP_AFTER seconds with no
@@ -21790,7 +21841,7 @@
   const oeFixButton = e => oeErrFix(e).replace(/^<div class="row">|<\/div>$/g, '');
   // how long a running job usually takes, in plain words, in its job box (1.53.0, st3)
   const JOB_TIME = {pair: 'Pairing waits up to 5 minutes for you.', download: 'Usually a few minutes. Keep this page open.',
-    upload: 'Usually a few minutes. Keep this page open until it says Done.'};
+    upload: 'Usually a few minutes. Keep this page open until it says Done.', 'send-prep': 'Usually a few minutes. Keep this page open.'};
   // 1.56.0 (kingdesta: the press did nothing on a PS5 just reset; swetoon: a beep, then the PS5's own wait ran out): when the
   // power step hasn't moved on for a while (state.job.stageElapsed), what to check, before the PS5 gives up by itself
   const POWER_STUCK_AFTER = 90;
@@ -21871,6 +21922,8 @@
   // not each time its edits are saved
   const STAGES = {pair: ['pair_waiting_console', 'pair_reading', 'paired'], download: ['connecting', 'need_power', 'reading_list', 'downloading', 'decrypting', 'ready'],
     patch: ['patching', 'ready_to_upload'], upload: ['encrypting', 'preparing', 'waiting_console', 'console_connected', 'transferring', 'uploaded'],
+    // 1.57.0 (encfirst-157): the Send back step gets the save ready before its delete step (/api/send-prep)
+    'send-prep': ['encrypting', 'preparing', 'send_ready'],
     recover: ['recover_check', 'ready_to_upload'],
     repack: ['repacking', 'ready_to_upload'],
     'enc-open': ['enc_decrypting', 'enc_checking', 'enc_opened'], 'enc-export': ['enc_preparing', 'encrypting', 'enc_checking', 'enc_exported']};
@@ -21883,7 +21936,7 @@
   const STAGE_NEXT = {console_connected: 'Next: the PS5 connects', transferring: 'Next: Save Garage sends your save',
     uploaded: 'Last: the PS5 confirms it took every file'};
   function stageList(job) {
-    const all = STAGES[job.kind], list = job.kind === 'upload' && !job.encrypts ? all.filter(k => k !== 'encrypting') : all;
+    const all = STAGES[job.kind], list = ['upload', 'send-prep'].includes(job.kind) && !job.encrypts ? all.filter(k => k !== 'encrypting') : all;
     const where = job.stage === 'line_wait' ? (job.kind === 'upload' ? 'waiting_console' : 'connecting') : STAGE_AT[job.stage] || job.stage;
     const at = list ? list.indexOf(where) : -1;
     if (at < 0) return '';
@@ -22595,7 +22648,7 @@
       return;
     }
     // pairing, downloading, saving edits and sending need the GarlicSaves sign-in: without it, the sign-in step comes first
-    if (['pair', 'download', 'retry-decrypt', 'upload'].includes(a) && mustSignIn(S.state)) { goSignIn(SIGNIN_BACK[a]); return; }
+    if (['pair', 'download', 'retry-decrypt', 'upload', 'send-prep'].includes(a) && mustSignIn(S.state)) { goSignIn(SIGNIN_BACK[a]); return; }
     if (a === 'pair') { act('/api/pair'); return; }
     if (a === 'fw-allow') { firewallAllow(); return; }
     if (a === 'fw-disable') { firewallDisable(); return; }
@@ -22686,8 +22739,9 @@
       return;
     }
     if (a === 'key-check') { keyCheck(true); S.mainKey = ''; renderMain(); return; }
+    if (a === 'send-prep') { sendPrep(); return; }      // Get it ready, Try again (1.57.0, encfirst-157)
     if (a === 'upload') {
-      if (keyBlock(S.state)) { S.mainKey = ''; renderMain(); return; }   // the card above says why
+      if (keyBlock(S.state) || !prepReady(S.state)) { S.mainKey = ''; renderMain(); return; }   // the card above says why
       const {snapshot} = S.state, why = snapshotWhy(snapshot);
       if (why && !confirm(T(`${why} Sending it replaces every GTA VI save on the PS5 with the versions from that download. Send it?`) + '\n' + dateOf(snapshot.date))) return;
       const to = sendTarget(S.state);
@@ -22740,6 +22794,7 @@
     if (a === 'tab') {                         // a section, from its chip, a task card on the Edit home or a card's Edit
       const was = S.tab;
       S.tab = b.dataset.tab;
+      if (was !== S.tab && S.tab === 'teleport') S.tpReveal = true;     // the map's own bar shown (tpReveal)
       if (b.dataset.who) { S.scrollTo = 'who-' + b.dataset.who; S.pp3Who = b.dataset.who; }   // and on a phone, that character's column
       if (b.dataset.sub && S.tab === 'wardrobe') S.wd.sub = b.dataset.sub;
       if (b.dataset.sub && S.tab === 'garage') S.ga.sub = b.dataset.sub;
@@ -23418,20 +23473,6 @@
       return;
     }
     if (a === 'tp-spot') { tpPickSpot(b.dataset.id); return; }   // Teleport: a named spot, the marker moves there
-    if (a === 'mp3-pick') { mpPick(b.dataset.c, +b.dataset.i, true); return; }   // Teleport: a place from the search
-    if (a === 'mp3-go') { mpGo(); return; }         // Teleport here: the marker on the place picked
-    if (a === 'mp3-close') { const M = mp(); M.sel = null; M.moved = null; S.tpPlaces?.setSelected(null); mpPanelRedraw(); return; }
-    if (a === 'mp3-group') {                        // Show all or Hide all in a group of places
-      const g = mp().D?.groups.find(x => x.id === b.dataset.group);
-      for (const id of g?.cats || []) mpSetOn(id, b.dataset.on === '1');
-      return;
-    }
-    if (a === 'tpm-zoom') {                         // Teleport map: zoom in or out, straight down, the save's position, the whole map
-      const M = S.tpMap, z = b.dataset.z;
-      if (!M?.view) return;
-      if (z === 'in' || z === 'out') M.zoom(z === 'in' ? 1.5 : 1 / 1.5); else M.view(z === 'fit' ? 'all' : z);
-      return;
-    }
     if (a === 'sd-home') { S.sd[S.slot].cur = null; S.sd[S.slot].node = null; S.mainKey = ''; renderMain(); return; }
     if (a === 'sd-open') { sdOpen(S.slot, b.dataset.section, JSON.parse(b.dataset.path), b.dataset.label, false); return; }
     if (a === 'sd-more') { const c = S.sd[S.slot].cur; sdOpen(S.slot, c.section, c.path, null, true); return; }
@@ -23844,11 +23885,6 @@
     if (el.dataset.edit && el.type !== 'checkbox') onEdit(el);
     if (el.dataset.world) onWorld(el);
     if (el.dataset.tp) onTeleport(el);
-    if (el.dataset.mp3Q !== undefined) {            // Teleport: the places, as you type (the vehicle spawns load for it)
-      mp().q = el.value;
-      if (el.value.trim().length > 2 && !mp().V) mpLoad(true);
-      const r = $('#mp3-results'); if (r) r.innerHTML = mpResults();
-    }
     if (el.dataset.tpQ !== undefined) {             // Teleport: the named spots, as you type
       const s = slotOf(S.slot), P = s && tpTeleport(s);
       if (P) { const st = tpx(s.file); st.q = el.value; const list = $('#tp-list'); if (list) list.innerHTML = tpList(P, st, draftOf(s.file).world.teleport); }
@@ -23939,8 +23975,6 @@
     if (el.id === 'ga-standout-spot') { S.ga.standoutSpot = el.value; return; }
     if (el.dataset.worldProfile !== undefined) { onProfilePick(el); return; }   // World: the criminal profile pick
     if (el.dataset.worldProfileLevel !== undefined) { onProfileLevel(el); return; }   // World: the breaking-point level pick
-    if (el.dataset.tpView !== undefined) { tpSwitch(el.value); return; }
-    if (el.dataset.mp3Cat !== undefined) { mpSetOn(el.dataset.mp3Cat, el.checked); return; }   // Teleport: a layer of places on or off   // Teleport: the game map (2D or 3D) or the detailed 3D map
     if (el.dataset.tpLevel !== undefined) {         // Teleport: street level, lowest level or upper floor, for the marker as it is and the next one
       const st = tpx(S.slot);
       st.level = el.value;

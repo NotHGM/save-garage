@@ -11,6 +11,13 @@ it connect to that one origin and no other. Nothing about the player or the save
 There is no setting in the page. For testing, config.json "models3d" {"assetsBase": "<URL>/"} points at another copy
 (an https:// address, or http:// on this computer, such as tools/serve_assets3d.py), and "" turns 3D off.
 
+1.57.0: the models at savegarage.dev are for official Save Garage releases. An official release gets a grant from
+savegarage.dev's relay (engine/assetgrant.py, the one thing here that asks the network, and only for the default
+address), and index() gives the page the address under it, https://savegarage.dev/assets3d/g/<grant>/: the same origin,
+so the page's CSP doesn't change, and every file the page reads under that address carries the grant without the page
+doing anything. With no grant (a build from source, or the ask failed) the page gets the plain address and 'gate' says
+why, so the page can say it if savegarage.dev refuses the files.
+
 check_glb is the rule the page's viewer (ui/viewer3d.js checkGlb) applies to every file before it parses it, kept here
 for the tests and tools: a glTF 2.0 binary whose buffers and images are all inside the file (no URI, so nothing else is
 loaded from anywhere), with no extension that needs a decoder (Draco, meshopt, Basis), except EXT_meshopt_compression,
@@ -83,11 +90,29 @@ def origin_of(base):
 WARDROBE = {'lucia': 'wardrobe/lucia.json', 'jason': 'wardrobe/jason.json'}
 
 
-def index(cfg):
+def needs_grant(cfg):
+    """Whether the page reads the models from savegarage.dev (the default address), which wants a grant (1.57.0)."""
+    return settings(cfg)['assetsBase'] == DEFAULT_ASSETS
+
+
+GRANT_RE = re.compile(r'[0-9]{10}\.[A-Za-z0-9_-]{22}\Z')
+
+
+def index(cfg, grant=None):
     """GET /api/models3d: where the Save Garage 3D models are ('' when off), and (when on) where each character's
-    wardrobe manifest is under that address."""
+    wardrobe manifest is under that address. grant (assetgrant.Grants.get, for the default address only): with one,
+    the address is under it and 'gate' is {'state': 'ok', 'expires', 'renewAt'} (the page asks again after renewAt);
+    without, the plain address and 'gate' {'state': why}. None: no grant asked (another address, or the grant off)."""
     base = settings(cfg)['assetsBase']
     assets = {'base': base, 'default': DEFAULT_ASSETS}
+    if base == DEFAULT_ASSETS and isinstance(grant, dict):
+        g = grant.get('grant')
+        if isinstance(g, str) and GRANT_RE.match(g):
+            assets['base'] = base = '%sg/%s/' % (DEFAULT_ASSETS, g)
+            assets['gate'] = {'state': 'ok', 'expires': int(grant.get('expires') or 0),
+                              'renewAt': int(grant.get('renewAt') or 0)}
+        else:
+            assets['gate'] = {'state': str(grant.get('state') or 'unavailable')[:20]}
     if base:
         assets['wardrobe'] = dict(WARDROBE)
     return {'feature': FEATURE, 'assets': assets,

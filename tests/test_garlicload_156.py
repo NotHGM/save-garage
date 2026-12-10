@@ -632,7 +632,7 @@ class Page(unittest.TestCase):
     def test_send_back_steps(self):
         self.assertIn("upload: ['encrypting', 'preparing',", self.JS)
         self.assertIn("patch: ['patching', 'ready_to_upload']", self.JS)
-        self.assertIn("job.kind === 'upload' && !job.encrypts", self.JS)
+        self.assertIn("['upload', 'send-prep'].includes(job.kind) && !job.encrypts", self.JS)   # 1.57.0: and the prep (encfirst-157)
 
     def test_new_words_in_every_language(self):
         for w, js in zip(self.WORDS, ('Decrypting this save…', '1 save isn’t decrypted yet, so it wasn’t checked.',
