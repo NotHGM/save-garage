@@ -1141,8 +1141,7 @@ def _trunk_items():
             weps[hid] = gn or name.replace('weaponspec_', '').replace('_', ' ').title()
     for hid, lbl in sorted(weps.items(), key=lambda kv: (kv[1].lower(), kv[0])):
         out.append({'id': hid, 'label': lbl, 'group': 'Weapons', 'maxQty': 1})
-    for key, raw_name, max_q in _cons.CONSUMABLES:
-        h = _cons.J(raw_name)
+    for key, h, max_q in _cons.CONSUMABLES:
         lbl = _cons.LABEL.get(h, key.replace('_', ' ').title())
         out.append({'id': '%08x' % (h & 0xffffffff), 'label': lbl, 'group': 'Consumables', 'maxQty': max_q})
     for b in TRUNK_BAGS:

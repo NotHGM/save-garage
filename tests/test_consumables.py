@@ -19,7 +19,7 @@ import savedit
 J = M.joaat
 ADRENALINE, ZOMBIX, CIGARETTES, CIGAR = (J(n) for n in ('consumable_pocket_bullshark_001', 'consumable_pocket_pills_001',
                                                          'consumable_pocket_cigarettes_001', 'consumable_pocket_cigars_001'))
-CARD = 0x86c4f67d                                                 # a pocket item that isn't a consumable (not offered)
+CARD = 0xafe9dbaa                                                 # a pocket item that isn't a consumable (the Acid Baggie: not offered)
 HIGH = 0x5eed0001                                                  # the console's high 32 bits
 SP = (HIGH << 32) | 1
 
@@ -79,13 +79,16 @@ def main_rows(b, n):
 class Read(unittest.TestCase):
     def test_states(self):
         b = save({ZOMBIX: 2, CIGARETTES: 40, CIGAR: 9}, {ADRENALINE: 3})
-        new = {'vape': (0, 'add'), 'joint': (0, 'add'), 'manifestick': (0, 'add'), 'manifestick_pure': (0, 'add')}
+        new = {'vape': (0, 'add'), 'joint': (0, 'add'), 'manifestick': (0, 'add'), 'manifestick_pure': (0, 'add'), 'coke': (0, 'add'),
+               **{k: (0, 'add') for k, _, _ in C.EXPERIMENTAL}}
         self.assertEqual(state(b), {'lucia': {'adrenaline': (0, 'add'), 'zombix': (2, 'raise'), 'cigarettes': (40, 'full'), 'cigar': (9, 'over'), **new},
                                     'jason': {'adrenaline': (3, 'full'), 'zombix': (0, 'add'), 'cigarettes': (0, 'add'), 'cigar': (0, 'add'), **new}})
         r = C.read(b)
-        self.assertEqual([x['max'] for x in r['characters'][0]['consumables']], [3, 5, 40, 3, 2, 1, 5, 5])
+        self.assertEqual([x['max'] for x in r['characters'][0]['consumables']], [3, 5, 40, 3, 2, 1, 5, 5, 1, 10, 10, 10, 2, 10])
         self.assertEqual([x['label'] for x in r['characters'][0]['consumables']],
-                         ['Adrenaline', 'Zombix', 'Cigarettes', 'Macizo Cigar', 'Driip Vape', 'Joint', 'Vitality Manifestick', 'Pure Manifestick'])
+                         ['Adrenaline', 'Zombix', 'Cigarettes', 'Macizo Cigar', 'Driip Vape', 'Joint', 'Vitality Manifestick', 'Pure Manifestick',
+                          'Coke Baggie', 'Trauma Kit', 'First Aid Kit', 'Energy Bar', 'Veterinary Pills', 'Pet Snacks x10'])
+        self.assertEqual([x['experimental'] for x in r['characters'][0]['consumables']], [False] * 9 + [True] * 5)
         self.assertEqual(r['characters'][0]['items'], 7)                # 6 main rows and the character's row
         self.assertEqual((r['itemMax'], r['itemSeen'], r['itemHeadroom']), (5492, 5492, 300))   # 1.55.1: heraizen's fresh PS5 save
 
@@ -97,14 +100,15 @@ class Apply(unittest.TestCase):
     def test_all(self):
         out, log = savedit.apply(self.b, {'consumables': {'lucia': 'all', 'jason': 'all'}})
         most = {key: m for key, _, m in C.CONSUMABLES}
-        self.assertEqual(state(out), {w: {k: (m, 'full') for k, m in most.items()} for w in ('lucia', 'jason')})
+        exp = {key: (0, 'add') for key, _, _ in C.EXPERIMENTAL}       # 'all' never takes an experimental one
+        self.assertEqual(state(out), {w: {**{k: (m, 'full') for k, m in most.items()}, **exp} for w in ('lucia', 'jason')})
         self.assertEqual([(x['label'], x['from'], x['to'], x['added']) for x in log],
                          [('Adrenaline (Lucia)', 0, 3, True), ('Zombix (Lucia)', 2, 5, False), ('Cigarettes (Lucia)', 0, 40, True),
                           ('Macizo Cigar (Lucia)', 0, 3, True), ('Driip Vape (Lucia)', 0, 2, True), ('Joint (Lucia)', 0, 1, True),
-                          ('Vitality Manifestick (Lucia)', 0, 5, True), ('Pure Manifestick (Lucia)', 0, 5, True),
+                          ('Vitality Manifestick (Lucia)', 0, 5, True), ('Pure Manifestick (Lucia)', 0, 5, True), ('Coke Baggie (Lucia)', 0, 1, True),
                           ('Adrenaline (Jason)', 1, 3, False), ('Zombix (Jason)', 0, 5, True), ('Macizo Cigar (Jason)', 0, 3, True),
                           ('Driip Vape (Jason)', 0, 2, True), ('Joint (Jason)', 0, 1, True), ('Vitality Manifestick (Jason)', 0, 5, True),
-                          ('Pure Manifestick (Jason)', 0, 5, True)])
+                          ('Pure Manifestick (Jason)', 0, 5, True), ('Coke Baggie (Jason)', 0, 1, True)])
         again, log2 = savedit.apply(out, {'consumables': {'lucia': 'all', 'jason': 'all'}})
         self.assertEqual((again, log2), (out, []))                    # the same edit again changes nothing
         self.assertEqual(savedit.apply(self.b, {'consumables': {'lucia': 'all', 'jason': 'all'}})[0], out)
