@@ -887,9 +887,12 @@ and `errors` says why:
   `raw` (what the record holds), `stat`, `max`, `inShape` (the weight part of `$0x98a91935`), `consistent`, `bodyShape`
   and `outOfRange` (the record, its stat or `inShape` past `weightMax`); and, from 1.53.0, `body` (null where the save
   doesn't hold the weight): `value` (`$0x98a91935`, 4 x strength + weight), `level` (the record's strength), `weight`
-  (the record's weight brought into range), `pick` (the strength the repair keeps: the record's, at most the top),
-  `expected` (4 x `pick` + `weight`), `problems` (`above_top`, `body_value`, `weight_range`, `weight_copies`,
-  `points`: each way the copies differ from a game-written save) and `needsRepair`.
+  (the record's weight brought into range), `pick` (the strength the repair keeps: the record's, at most the top, and
+  from 1.57.0 one below the top where that keeps a weight above 0), `expected` (4 x `pick` + the weight written with
+  it: `weight`, or 0 at the top strength), `problems` (`above_top`, `body_value`, `weight_range`, `weight_copies`,
+  `points`, and from 1.57.0 `top_weight`, the top strength with a weight above 0 or a body value past 4 x the top, a
+  body no game-written save holds: each way the copies differ from a game-written save) and `needsRepair`. From
+  1.57.0 a `weight` choice, or the weight kept with a strength, is written as 0 beside the top strength.
 - `growth`: `characters`, one per character (`key`, `name` and `capacities`: `healthmax`, `staminamax`,
   `meleestaminamax` and `specialabilitymax`, each `{"value", "label", "max", "consistent"}`); `max` (100) and
   `problem` (a refusal code). `consistent` says whether the save's four copies of that capacity agree.

@@ -7366,5 +7366,11 @@
 "Close the 3D view": "Zamknij widok 3D",
 "Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "Pokazana z częściami zamontowanymi w tym zapisie i częściami wybranymi tutaj, po jednej na gniazdo, tak jak montuje je gra. Kamuflaże i wykończenia nie są pokazywane.",
 "{0} part has no 3D model yet, so the gun is shown without it.": "Część ({0}) nie ma jeszcze modelu 3D, więc broń jest pokazana bez niej.",
-"{0} parts have no 3D model yet, so the gun is shown without them.": "Części ({0}) nie mają jeszcze modeli 3D, więc broń jest pokazana bez nich."
+"{0} parts have no 3D model yet, so the gun is shown without them.": "Części ({0}) nie mają jeszcze modeli 3D, więc broń jest pokazana bez nich.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "Na najwyższym poziomie siły waga jest ustawiana na najniższą, tak jak w zapisach samej gry.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "Na najwyższym poziomie siły zapisy samej gry zawsze mają najniższą wagę, więc wyższa nie jest tam oferowana.",
+"Lower the strength first to choose a higher weight.": "Najpierw obniż siłę, aby wybrać wyższą wagę.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "Siła jest na najwyższym poziomie z wagą powyżej najniższej, a takiego ciała nie ma żaden zapis napisany przez grę.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "Gra może pokazać takie ciało z małą ilością mięśni i tłuszczu, a żaden z poziomów nie może wzrosnąć, żeby je ruszyć, więc zostaje zablokowane.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "Sugerowany: poziom siły {0}, który zachowuje wagę i zostawia siłowni miejsce, by znów podnieść siłę."
 }

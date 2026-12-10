@@ -78,17 +78,18 @@ class Look(unittest.TestCase):
         self.assertEqual([i for i in range(37) if before[i] != after[i]], [L.SLOT_WEIGHT])   # nothing else in the attributes
         self.assertEqual([x['label'] for x in log], ['Weight level (Lucia)'])
         self.assertEqual(L.apply(out, {'lucia': {'weight': 3}}), (out, []))      # again: nothing
+        b = save(strength=(1, 2), weight=(0, 0))
         for w, fat in enumerate(L.WEIGHT_LOOK):
-            self.assertEqual(slots(L.apply(b, {'jason': {'weight': w}})[0], 'jason'), (100, fat))
+            self.assertEqual(slots(L.apply(b, {'jason': {'weight': w}})[0], 'jason'), (80, fat))
 
     def test_strength_writes_the_muscle_slot(self):
         b = save(strength=(0, 0), weight=(2, 1))
-        for lvl, muscle in enumerate(L.MUSCLE_LOOK['lucia']):
+        for lvl, muscle in enumerate(L.MUSCLE_LOOK['lucia']):                   # the top level: weight 0, fat 40
             out, _ = L.apply(b, {'lucia': {'muscle': lvl}})
-            self.assertEqual(slots(out), (muscle, 80))
+            self.assertEqual(slots(out), (muscle, 80 if lvl < 4 else 40))
         for lvl, muscle in enumerate(L.MUSCLE_LOOK['jason']):
             out, _ = L.apply(b, {'jason': {'muscle': lvl}})
-            self.assertEqual(slots(out, 'jason'), (muscle, 60))
+            self.assertEqual(slots(out, 'jason'), (muscle, 60 if lvl < 3 else 40))
 
     def test_cardio_leaves_the_look(self):
         b = save(strength=(2, 1), weight=(3, 2), slots={'lucia': (40, 40), 'jason': (60, 80)})
@@ -114,7 +115,7 @@ class Look(unittest.TestCase):
 
     def test_the_stuck_save(self):
         b = save(strength=(4, 3), weight=(3, 0), progress=(0, 12), slots={'lucia': (40, 40), 'jason': (100, 40)})
-        self.assertEqual(TB.body(b)['problems'], ['body_value', 'look'])
+        self.assertEqual(TB.body(b)['problems'], ['body_value', 'top_weight', 'look'])
         out, _ = L.apply(b, {'lucia': {'body': 3}})
         self.assertEqual((TB.state(out, 'lucia')[:3], slots(out)), ((3, 15, 3), (90, 100)))
         self.assertEqual(slots(out, 'jason'), (100, 40))

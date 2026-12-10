@@ -7366,5 +7366,11 @@
 "Close the 3D view": "3D表示を閉じる",
 "Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "このセーブで装着されているパーツと、ここで選んだパーツを、ゲームと同じくスロットごとに1つずつ付けて表示します。迷彩と仕上げは表示されません。",
 "{0} part has no 3D model yet, so the gun is shown without it.": "{0}個のパーツにはまだ3Dモデルがないため、それを付けずに銃を表示しています。",
-"{0} parts have no 3D model yet, so the gun is shown without them.": "{0}個のパーツにはまだ3Dモデルがないため、それらを付けずに銃を表示しています。"
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0}個のパーツにはまだ3Dモデルがないため、それらを付けずに銃を表示しています。",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "筋力が最高レベルのときは、ゲーム自身のセーブと同じく体重は最も低い値になります。",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "筋力が最高レベルのとき、ゲーム自身のセーブは常に最も低い体重なので、そこではそれより高い体重は選べません。",
+"Lower the strength first to choose a higher weight.": "高い体重を選ぶには、先に筋力を下げてください。",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "筋力が最高レベルで体重が最も低い値より上になっています。ゲームが書いたセーブにはない体の状態です。",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "ゲームはこのような体を筋肉も脂肪も少ない姿で表示することがあり、どちらのレベルも上がれないため動かせず、固まったままになります。",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "おすすめ: 筋力レベル{0}。体重を保ったまま、ジムでまた筋力を上げる余地が残ります。"
 }

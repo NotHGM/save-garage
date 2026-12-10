@@ -7369,5 +7369,11 @@
 "Close the 3D view": "关闭 3D 视图",
 "Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "按此存档中已装上的配件和在这里选的配件显示，每个槽位一个，与游戏的装配方式相同。不显示迷彩和涂装。",
 "{0} part has no 3D model yet, so the gun is shown without it.": "{0} 个配件还没有 3D 模型，因此显示的枪没有装上它。",
-"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} 个配件还没有 3D 模型，因此显示的枪没有装上它们。"
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} 个配件还没有 3D 模型，因此显示的枪没有装上它们。",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "力量在最高等级时，体重会设为最低，与游戏自己的存档一致。",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "力量在最高等级时，游戏自己的存档总是最低体重，所以那里不提供更高的体重。",
+"Lower the strength first to choose a higher weight.": "要选择更高的体重，请先降低力量。",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "力量在最高等级而体重高于最低，这样的身体在任何游戏写入的存档中都没有。",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "游戏可能把这样的身体显示为肌肉少、脂肪少，而且两个等级都无法再提高来改变它，所以会一直卡住。",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "建议：力量等级 {0}，这样会保留体重，并让健身房还有空间再次提高力量。"
 }

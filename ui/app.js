@@ -17612,7 +17612,8 @@
       + (capped ? ` Jason’s last strength level has to come from the gym in the game: a level ${L.max.muscle + 1} written into the save gets stuck there.` : '')
       + ' The game keeps each level in two places, and both are changed together.'
       + ' A level at the top can’t go higher in the game.'
-      + (c.weight ? ' Strength also sets the body’s muscle; the weight below is kept.' : '');
+      + (c.weight ? ' Strength also sets the body’s muscle; the weight below is kept.'
+        + ' At the top strength level the weight is set to the lowest, as in the game’s own saves.' : '');   // TOP OF THE SCALE (levels.py)
     // a level past that top (or a copy of it): the fix sets the top in both places, as choosing it does
     const stuck = LEVELS.filter(a => c.levels[a].stuck);
     const fixed = stuck.length && stuck.every(a => dl[a] === c.levels[a].max);
@@ -17631,10 +17632,14 @@
     const c = L && !L.problem ? L.characters.find(x => x.key === key) : null, x = c?.weight;
     if (!x) return '';
     const top = L.weightMax ?? x.max;
+    // the top strength (as it is, or as picked) is written with the lowest weight (levels.py TOP OF THE SCALE)
+    const lv = c.levels.muscle, atTop = (dl.muscle ?? dl.body ?? Math.min(lv.value, lv.max)) >= lv.max;
     if (!L.weightOffered) return worldField('Weight', 'notWorking', `Weight level ${x.value + 1} of ${top + 1}. Setting the weight is switched off for now: after a weight or strength edit some players found the body stuck in the game, and why isn’t known yet.`, '');
-    const pick = dl.weight, cur = pick ?? x.value;
-    const opts = Array.from({length: top + 1}, (_, v) => `<button type="button" class="btn small${cur === v ? ' primary' : ''}" data-act="world-fill" data-what="weight" data-who="${key}" data-to="${v}" aria-pressed="${cur === v}">${v + 1}</button>`).join(' ');
-    const help = `Weight level ${x.value + 1} of ${top + 1}. Choosing a level writes it with strength, the body value and the body fat and muscle values the game works out from them, so every copy agrees. The game still moves the weight up or down over time, from what they eat and how much they train. A weight at the top can’t go higher in the game. Not tested on a PS5 yet.`;
+    const pick = dl.weight != null && atTop ? 0 : dl.weight, cur = pick ?? x.value;
+    const opts = Array.from({length: top + 1}, (_, v) => `<button type="button" class="btn small${cur === v ? ' primary' : ''}" data-act="world-fill" data-what="weight" data-who="${key}" data-to="${v}" aria-pressed="${cur === v}"${atTop && v > 0 ? ' disabled' : ''}>${v + 1}</button>`).join(' ');
+    const help = `Weight level ${x.value + 1} of ${top + 1}. Choosing a level writes it with strength, the body value and the body fat and muscle values the game works out from them, so every copy agrees. The game still moves the weight up or down over time, from what they eat and how much they train. A weight at the top can’t go higher in the game.`
+      + (atTop ? ' At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there. Lower the strength first to choose a higher weight.' : '')
+      + ' Not tested on a PS5 yet.';
     const note = pick != null ? ` <span class="note">Will be set to ${pick + 1}. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="weight" data-who="${key}">Undo</button>` : '';
     return worldField('Weight', 'experimental', help, `<div class="world-acts">${opts}${note}</div>`);
   }
@@ -17650,9 +17655,13 @@
     if (!B.needsRepair && pick == null) return worldField(name, 'experimental', 'Nothing to repair: the body values agree, as in a save the game wrote.', '');
     const opts = Array.from({length: c.levels.muscle.max + 1}, (_, v) => `<button type="button" class="btn small${pick === v ? ' primary' : ''}" data-act="world-fill" data-what="body" data-who="${key}" data-to="${v}" aria-pressed="${pick === v}">${v + 1}</button>`).join(' ');
     const lookOnly = B.problems?.length === 1 && B.problems[0] === 'look';   // only the fat and muscle slots differ (THE LOOK)
-    const help = (lookOnly ? 'The body fat and muscle values don’t match the strength and weight levels, most likely after an earlier edit, so the body can look low whatever the levels say.'
+    const topWeight = B.problems?.includes('top_weight');                     // the top strength with a weight (TOP OF THE SCALE)
+    const help = (topWeight ? 'Strength is at the top level with a weight above the lowest, a body no save the game wrote holds. The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.'
+      : lookOnly ? 'The body fat and muscle values don’t match the strength and weight levels, most likely after an earlier edit, so the body can look low whatever the levels say.'
       : 'The body value doesn’t match the strength and weight levels, most likely after an earlier edit. The game only changes the body when a level moves, so it stays stuck.')
       + ' The repair writes them back as the game does, at the strength level you pick, and keeps the weight.'
+      + ' At the top strength level the weight is set to the lowest, as in the game’s own saves.'
+      + (topWeight && B.pick < c.levels.muscle.max ? ` Suggested: strength level ${B.pick + 1}, which keeps the weight and leaves the gym room to raise strength again.` : '')
       + ' A strength at the top can’t go higher in the game, so pick a lower level if the gym should still raise it. Not tested on a PS5 yet.';
     const note = pick != null ? ` <span class="note">Will be repaired at strength level ${pick + 1}. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="body" data-who="${key}">Undo</button>` : '';
     return worldField(name, 'experimental', help, `<div class="world-acts"><span class="note">Strength</span> ${opts}${note}</div>`);
@@ -17898,6 +17907,7 @@
       const all = d.levels || {}, ch = all[who] || {};
       if (!ok || same) delete ch[what]; else ch[what] = v - 1;
       if (what === 'muscle' && ch.muscle != null) delete ch.body;   // a strength change writes the body too (levels.py BODY STUCK)
+      if (what === 'muscle' && ch.muscle >= x.max && ch.weight > 0) delete ch.weight;   // the top: the lowest weight (TOP OF THE SCALE)
       if (Object.keys(ch).length) all[who] = ch; else delete all[who];
       if (Object.keys(all).length) d.levels = all; else delete d.levels;
       mark(el.closest('.cell'), ok && !same, el);
@@ -21329,7 +21339,8 @@
         const c = w.levels?.characters?.find(x => x.key === who), all = d.levels || {}, ch = {};
         for (const a of LEVELS) { const x = c?.levels?.[a]; if (x && (x.value !== x.max || x.stuck)) ch[a] = x.max; }
         if (all[who]?.body != null && ch.muscle == null) ch.body = all[who].body;   // a body repair stays unless strength moves
-        if (all[who]?.weight != null) ch.weight = all[who].weight;
+        // the top strength is written with the lowest weight (levels.py TOP OF THE SCALE): a higher weight pick goes
+        if (all[who]?.weight != null && !(all[who].weight > 0 && ch.muscle != null && ch.muscle >= c.levels.muscle.max)) ch.weight = all[who].weight;
         if (Object.keys(ch).length) all[who] = ch; else delete all[who];
         if (Object.keys(all).length) d.levels = all; else delete d.levels;
       } else if (what === 'levelsFix') {          // a level stuck past what Save Garage writes: its top, in both places (levels.py)
@@ -21349,7 +21360,7 @@
         const c = w.levels?.characters?.find(x => x.key === who), all = d.levels || {}, ch = all[who] || {};
         const to = Number(b.dataset.to);
         if (a === 'world-undo' || !c?.body || !Number.isInteger(to) || to < 0 || to > c.levels.muscle.max) delete ch.body;
-        else { ch.body = to; delete ch.muscle; }
+        else { ch.body = to; delete ch.muscle; if (to >= c.levels.muscle.max && ch.weight > 0) delete ch.weight; }   // the top: the lowest weight
         if (Object.keys(ch).length) all[who] = ch; else delete all[who];
         if (Object.keys(all).length) d.levels = all; else delete d.levels;
       } else if (what === 'capacities') {         // one character's four bars, each to the maximum the game writes

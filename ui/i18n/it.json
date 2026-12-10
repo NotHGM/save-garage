@@ -7366,5 +7366,11 @@
 "Close the 3D view": "Chiudi la vista 3D",
 "Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "Mostrata con le parti montate in questo salvataggio e quelle scelte qui, una per slot, come le monta il gioco. Mimetiche e finiture non sono mostrate.",
 "{0} part has no 3D model yet, so the gun is shown without it.": "{0} parte non ha ancora un modello 3D, quindi l’arma è mostrata senza.",
-"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} parti non hanno ancora un modello 3D, quindi l’arma è mostrata senza."
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} parti non hanno ancora un modello 3D, quindi l’arma è mostrata senza.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "Al livello di forza massimo il peso viene impostato al più basso, come nei salvataggi del gioco stesso.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "Al livello di forza massimo i salvataggi del gioco stesso hanno sempre il peso più basso, quindi lì non ne viene offerto uno più alto.",
+"Lower the strength first to choose a higher weight.": "Abbassa prima la forza per scegliere un peso più alto.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "La forza è al livello massimo con un peso sopra il più basso, un corpo che nessun salvataggio scritto dal gioco contiene.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "Il gioco può mostrare un corpo così con pochi muscoli e poco grasso, e nessuno dei due livelli può salire per muoverlo, quindi resta bloccato.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "Consigliato: livello di forza {0}, che mantiene il peso e lascia alla palestra spazio per aumentare di nuovo la forza."
 }

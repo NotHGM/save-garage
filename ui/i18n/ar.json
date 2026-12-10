@@ -7366,5 +7366,11 @@
 "Close the 3D view": "أغلق العرض ثلاثي الأبعاد",
 "Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "تظهر بالقطع المركّبة في هذا الحفظ والقطع المختارة هنا، قطعة واحدة لكل خانة كما تركّبها اللعبة. لا تظهر التمويهات والتشطيبات.",
 "{0} part has no 3D model yet, so the gun is shown without it.": "{0} قطعة ليس لها نموذج ثلاثي الأبعاد بعد، لذا يظهر السلاح بدونها.",
-"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} قطع ليس لها نماذج ثلاثية الأبعاد بعد، لذا يظهر السلاح بدونها."
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} قطع ليس لها نماذج ثلاثية الأبعاد بعد، لذا يظهر السلاح بدونها.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "في أعلى مستوى للقوة يُضبط الوزن على الأدنى، كما في حفظات اللعبة نفسها.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "في أعلى مستوى للقوة تحمل حفظات اللعبة نفسها دائمًا أدنى وزن، لذلك لا يُعرض وزن أعلى هناك.",
+"Lower the strength first to choose a higher weight.": "اخفض القوة أولًا لتختار وزنًا أعلى.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "القوة في أعلى مستوى مع وزن فوق الأدنى، وهو جسم لا تحمله أي حفظة كتبتها اللعبة.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "قد ترسم اللعبة جسمًا كهذا بعضلات منخفضة ودهون منخفضة، ولا يمكن لأي من المستويين أن يرتفع ليحركه، فيبقى عالقًا.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "المقترح: مستوى القوة {0}، الذي يحتفظ بالوزن ويترك للنادي الرياضي مجالًا لرفع القوة من جديد."
 }

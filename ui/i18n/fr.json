@@ -7366,5 +7366,11 @@
 "Close the 3D view": "Fermer la vue 3D",
 "Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "Affichée avec les pièces montées dans cette sauvegarde et celles choisies ici, une par emplacement, comme le jeu les monte. Les camouflages et les finitions ne sont pas affichés.",
 "{0} part has no 3D model yet, so the gun is shown without it.": "{0} pièce n’a pas encore de modèle 3D, l’arme est donc affichée sans elle.",
-"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} pièces n’ont pas encore de modèle 3D, l’arme est donc affichée sans elles."
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} pièces n’ont pas encore de modèle 3D, l’arme est donc affichée sans elles.",
+"At the top strength level the weight is set to the lowest, as in the game’s own saves.": "Au niveau de force maximal, le poids est mis au plus bas, comme dans les sauvegardes du jeu lui-même.",
+"At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there.": "Au niveau de force maximal, les sauvegardes du jeu lui-même ont toujours le poids le plus bas, donc un poids plus élevé n’y est pas proposé.",
+"Lower the strength first to choose a higher weight.": "Baisse d’abord la force pour choisir un poids plus élevé.",
+"Strength is at the top level with a weight above the lowest, a body no save the game wrote holds.": "La force est au niveau maximal avec un poids au-dessus du plus bas, un corps qu’aucune sauvegarde écrite par le jeu ne contient.",
+"The game can draw such a body as low muscle and low fat, and neither level can rise to move it, so it stays locked.": "Le jeu peut afficher un tel corps avec peu de muscle et peu de graisse, et aucun des deux niveaux ne peut monter pour le faire bouger, donc il reste bloqué.",
+"Suggested: strength level {0}, which keeps the weight and leaves the gym room to raise strength again.": "Suggestion : niveau de force {0}, qui garde le poids et laisse à la salle de sport de quoi augmenter de nouveau la force."
 }
