@@ -7695,5 +7695,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Non è stato possibile caricare il nuovo guardaroba. Disattiva l’anteprima per usare l’Editor degli outfit.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "Il nuovo guardaroba è in costruzione. Le sue parti compaiono qui man mano che sono pronte.",
 "Looks": "Look",
-"Browse": "Sfoglia"
+"Browse": "Sfoglia",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "Lo spazio di archiviazione cloud Xbox dice che un altro dispositivo ha aperto questo salvataggio. Di solito GTA VI è ancora aperto sulla tua Xbox o su un PC, oppure il gioco si è fermato senza chiudersi bene (un crash, un aggiornamento di sistema), e il salvataggio resta bloccato finché il gioco non lo libera. Non è un salvataggio più recente.",
+"Xbox cloud storage says another device has this save open.": "Lo spazio di archiviazione cloud Xbox dice che un altro dispositivo ha aperto questo salvataggio.",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "Di solito GTA VI è ancora aperto sulla tua Xbox o su un PC, oppure il gioco si è fermato senza chiudersi bene (un crash, un aggiornamento di sistema), e il salvataggio resta bloccato finché il gioco non lo libera.",
+"It isn’t a newer save.": "Non è un salvataggio più recente.",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "Se resta bloccato, avvia GTA VI una volta sulla Xbox, lascia caricare la tua storia, poi esci dal gioco come sopra.",
+"The game gives the save back when it closes properly.": "Il gioco libera il salvataggio quando si chiude bene.",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "Oppure invia a un altro slot: apri un altro salvataggio della storia nell’editor, fai lì le tue modifiche, poi invia.",
+"Or wait {0} minutes, then send again.": "Oppure aspetta {0} minuti, poi invia di nuovo.",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "Save Garage ha aspettato {0} minuti, ed è rimasto bloccato.",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Un altro dispositivo sta usando questo salvataggio. Chiudi GTA VI sulla tua Xbox (e su qualsiasi PC dove è aperto). Se resta bloccato, avvia GTA VI una volta sulla Xbox e chiudilo bene, invia a un altro slot, oppure aspetta {0} minuti, poi invia di nuovo.",
+"Another device is using this save right now.": "Un altro dispositivo sta usando questo salvataggio.",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Se resta bloccato, avvia GTA VI una volta sulla Xbox e chiudilo bene, invia a un altro slot, oppure aspetta {0} minuti, poi invia di nuovo.",
+"Another device is using this save.": "Un altro dispositivo sta usando questo salvataggio.",
+"Save Garage asks again in {0} s (try {1} of {2}).": "Save Garage riprova tra {0} s (tentativo {1} di {2}).",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "Chiudi ora GTA VI sulla tua Xbox e su qualsiasi PC, e l’invio prosegue da solo.",
+"Stop waiting": "Smetti di aspettare",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "Un altro dispositivo sta usando questo salvataggio. Chiudi GTA VI sulla tua Xbox (e su qualsiasi PC dove è aperto). Se resta bloccato, avvia GTA VI una volta sulla Xbox e chiudilo bene, invia a un altro slot, oppure aspetta 10 minuti, poi invia di nuovo."
 }

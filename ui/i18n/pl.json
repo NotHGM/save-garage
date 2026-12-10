@@ -7695,5 +7695,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Nie udało się wczytać nowej garderoby. Wyłącz podgląd, aby używać Edytora strojów.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "Nowa garderoba jest w budowie. Jej części pojawią się tutaj, gdy będą gotowe.",
 "Looks": "Stylizacje",
-"Browse": "Przeglądaj"
+"Browse": "Przeglądaj",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "Magazyn w chmurze Xbox podaje, że inne urządzenie ma otwarty ten zapis. Zwykle GTA VI nadal działa na Xboksie lub na PC albo gra zatrzymała się bez poprawnego zamknięcia (awaria, aktualizacja systemu), a zapis pozostaje zablokowany, dopóki gra go nie zwolni. To nie jest nowszy zapis.",
+"Xbox cloud storage says another device has this save open.": "Magazyn w chmurze Xbox podaje, że inne urządzenie ma otwarty ten zapis.",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "Zwykle GTA VI nadal działa na Xboksie lub na PC albo gra zatrzymała się bez poprawnego zamknięcia (awaria, aktualizacja systemu), a zapis pozostaje zablokowany, dopóki gra go nie zwolni.",
+"It isn’t a newer save.": "To nie jest nowszy zapis.",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "Jeśli zostaje zablokowany, uruchom raz GTA VI na Xboksie, poczekaj, aż wczyta się fabuła, a potem zakończ grę jak wyżej.",
+"The game gives the save back when it closes properly.": "Gra zwalnia zapis, gdy zostanie poprawnie zamknięta.",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "Albo wyślij do innego slotu: otwórz w edytorze inny zapis fabuły, wprowadź tam zmiany, a potem wyślij.",
+"Or wait {0} minutes, then send again.": "Albo poczekaj {0} minut, a potem wyślij ponownie.",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "Save Garage czekał {0} minut, a zapis nadal był zablokowany.",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Inne urządzenie używa teraz tego zapisu. Zamknij GTA VI na Xboksie (i na każdym PC, na którym działa). Jeśli zostaje zablokowany, uruchom raz GTA VI na Xboksie i poprawnie je zamknij, wyślij do innego slotu albo poczekaj {0} minut, a potem wyślij ponownie.",
+"Another device is using this save right now.": "Inne urządzenie używa teraz tego zapisu.",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Jeśli zostaje zablokowany, uruchom raz GTA VI na Xboksie i poprawnie je zamknij, wyślij do innego slotu albo poczekaj {0} minut, a potem wyślij ponownie.",
+"Another device is using this save.": "Inne urządzenie używa tego zapisu.",
+"Save Garage asks again in {0} s (try {1} of {2}).": "Save Garage zapyta ponownie za {0} s (próba {1} z {2}).",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "Zamknij teraz GTA VI na Xboksie i na każdym PC, a wysyłanie ruszy samo.",
+"Stop waiting": "Przestań czekać",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "Inne urządzenie używa teraz tego zapisu. Zamknij GTA VI na Xboksie (i na każdym PC, na którym działa). Jeśli zostaje zablokowany, uruchom raz GTA VI na Xboksie i poprawnie je zamknij, wyślij do innego slotu albo poczekaj 10 minut, a potem wyślij ponownie."
 }

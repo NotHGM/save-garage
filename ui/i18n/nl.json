@@ -7695,5 +7695,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "De nieuwe garderobe kon niet laden. Zet het voorbeeld uit om de Outfit-editor te gebruiken.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "Aan de nieuwe garderobe wordt nog gewerkt. De onderdelen verschijnen hier zodra ze klaar zijn.",
 "Looks": "Looks",
-"Browse": "Bladeren"
+"Browse": "Bladeren",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "Xbox-cloudopslag meldt dat een ander apparaat deze save open heeft. Meestal draait GTA VI nog op je Xbox of op een pc, of is het spel niet goed afgesloten (een crash, een systeemupdate), en blijft de save vergrendeld tot het spel hem weer vrijgeeft. Het is geen nieuwere save.",
+"Xbox cloud storage says another device has this save open.": "Xbox-cloudopslag meldt dat een ander apparaat deze save open heeft.",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "Meestal draait GTA VI nog op je Xbox of op een pc, of is het spel niet goed afgesloten (een crash, een systeemupdate), en blijft de save vergrendeld tot het spel hem weer vrijgeeft.",
+"It isn’t a newer save.": "Het is geen nieuwere save.",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "Blijft hij vergrendeld, start GTA VI dan één keer op de Xbox, laat je verhaal laden en sluit het spel daarna af zoals hierboven.",
+"The game gives the save back when it closes properly.": "Het spel geeft de save vrij als het goed wordt afgesloten.",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "Of verstuur naar een ander slot: open een andere verhaalsave in de editor, doe je aanpassingen daar en verstuur dan.",
+"Or wait {0} minutes, then send again.": "Of wacht {0} minuten en verstuur dan opnieuw.",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "Save Garage heeft er {0} minuten op gewacht, en hij bleef vergrendeld.",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Een ander apparaat gebruikt deze save nu. Sluit GTA VI af op je Xbox (en op elke pc waarop het draait). Blijft hij vergrendeld, start GTA VI dan één keer op de Xbox en sluit het goed af, verstuur naar een ander slot, of wacht {0} minuten en verstuur dan opnieuw.",
+"Another device is using this save right now.": "Een ander apparaat gebruikt deze save nu.",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Blijft hij vergrendeld, start GTA VI dan één keer op de Xbox en sluit het goed af, verstuur naar een ander slot, of wacht {0} minuten en verstuur dan opnieuw.",
+"Another device is using this save.": "Een ander apparaat gebruikt deze save.",
+"Save Garage asks again in {0} s (try {1} of {2}).": "Save Garage vraagt het over {0} s opnieuw (poging {1} van {2}).",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "Sluit GTA VI nu af op je Xbox en op elke pc, dan gaat het versturen vanzelf verder.",
+"Stop waiting": "Stop met wachten",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "Een ander apparaat gebruikt deze save nu. Sluit GTA VI af op je Xbox (en op elke pc waarop het draait). Blijft hij vergrendeld, start GTA VI dan één keer op de Xbox en sluit het goed af, verstuur naar een ander slot, of wacht 10 minuten en verstuur dan opnieuw."
 }

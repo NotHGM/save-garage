@@ -7695,5 +7695,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "تعذّر تحميل خزانة الملابس الجديدة. أوقف المعاينة لاستخدام محرر الأزياء.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "خزانة الملابس الجديدة قيد الإنشاء. ستظهر أجزاؤها هنا عند اكتمالها.",
 "Looks": "الإطلالات",
-"Browse": "تصفّح"
+"Browse": "تصفّح",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "يفيد تخزين Xbox السحابي بأن جهازًا آخر يفتح ملف الحفظ هذا. عادةً ما تكون GTA VI لا تزال تعمل على Xbox أو على حاسوب، أو توقفت اللعبة دون أن تُغلق كما يجب (انهيار، أو تحديث للنظام)، ويبقى ملف الحفظ مقفلًا حتى تحرره اللعبة. ليس ملف حفظ أحدث.",
+"Xbox cloud storage says another device has this save open.": "يفيد تخزين Xbox السحابي بأن جهازًا آخر يفتح ملف الحفظ هذا.",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "عادةً ما تكون GTA VI لا تزال تعمل على Xbox أو على حاسوب، أو توقفت اللعبة دون أن تُغلق كما يجب (انهيار، أو تحديث للنظام)، ويبقى ملف الحفظ مقفلًا حتى تحرره اللعبة.",
+"It isn’t a newer save.": "ليس ملف حفظ أحدث.",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "إذا بقي مقفلًا، شغّل GTA VI مرة واحدة على Xbox، ودع القصة تُحمَّل، ثم أنهِ اللعبة كما في الأعلى.",
+"The game gives the save back when it closes properly.": "تحرر اللعبة ملف الحفظ عندما تُغلق كما يجب.",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "أو أرسل إلى خانة أخرى: افتح ملف حفظ قصة آخر في المحرر، وأجرِ تعديلاتك عليه، ثم أرسل.",
+"Or wait {0} minutes, then send again.": "أو انتظر {0} دقائق، ثم أرسل مجددًا.",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "انتظر Save Garage لمدة {0} دقائق، وبقي مقفلًا.",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "جهاز آخر يستخدم ملف الحفظ هذا الآن. أغلق GTA VI على Xbox (وعلى أي حاسوب يشغّلها). إذا بقي مقفلًا، شغّل GTA VI مرة واحدة على Xbox وأغلقها كما يجب، أو أرسل إلى خانة أخرى، أو انتظر {0} دقائق، ثم أرسل مجددًا.",
+"Another device is using this save right now.": "جهاز آخر يستخدم ملف الحفظ هذا الآن.",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "إذا بقي مقفلًا، شغّل GTA VI مرة واحدة على Xbox وأغلقها كما يجب، أو أرسل إلى خانة أخرى، أو انتظر {0} دقائق، ثم أرسل مجددًا.",
+"Another device is using this save.": "جهاز آخر يستخدم ملف الحفظ هذا.",
+"Save Garage asks again in {0} s (try {1} of {2}).": "سيحاول Save Garage مجددًا بعد {0} ث (المحاولة {1} من {2}).",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "أغلق GTA VI الآن على Xbox وعلى أي حاسوب، وسيكمل الإرسال وحده.",
+"Stop waiting": "إيقاف الانتظار",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "جهاز آخر يستخدم ملف الحفظ هذا الآن. أغلق GTA VI على Xbox (وعلى أي حاسوب يشغّلها). إذا بقي مقفلًا، شغّل GTA VI مرة واحدة على Xbox وأغلقها كما يجب، أو أرسل إلى خانة أخرى، أو انتظر 10 دقائق، ثم أرسل مجددًا."
 }

@@ -7695,5 +7695,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "새 옷장을 불러오지 못했어요. 미리 보기를 끄면 의상 편집기를 쓸 수 있어요.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "새 옷장은 아직 만드는 중이에요. 완성된 부분부터 여기에 표시돼요.",
 "Looks": "룩",
-"Browse": "둘러보기"
+"Browse": "둘러보기",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "Xbox 클라우드 저장소에 따르면 다른 기기가 이 세이브를 열고 있어요. 보통 GTA VI가 Xbox나 PC에서 아직 실행 중이거나, 게임이 제대로 종료되지 않고 멈춰서(충돌, 시스템 업데이트) 게임이 풀어 줄 때까지 세이브가 잠겨 있어요. 더 새로운 세이브가 아니에요.",
+"Xbox cloud storage says another device has this save open.": "Xbox 클라우드 저장소에 따르면 다른 기기가 이 세이브를 열고 있어요.",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "보통 GTA VI가 Xbox나 PC에서 아직 실행 중이거나, 게임이 제대로 종료되지 않고 멈춰서(충돌, 시스템 업데이트) 게임이 풀어 줄 때까지 세이브가 잠겨 있어요.",
+"It isn’t a newer save.": "더 새로운 세이브가 아니에요.",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "계속 잠겨 있으면 Xbox에서 GTA VI를 한 번 실행해 스토리를 불러온 다음, 위와 같이 게임을 끝내세요.",
+"The game gives the save back when it closes properly.": "게임은 제대로 종료될 때 세이브를 풀어 줘요.",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "또는 다른 슬롯으로 보내세요. 에디터에서 다른 스토리 세이브를 열고 거기서 편집한 다음 보내세요.",
+"Or wait {0} minutes, then send again.": "또는 {0}분 기다린 다음 다시 보내세요.",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "Save Garage가 {0}분 기다렸지만 계속 잠겨 있었어요.",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "다른 기기가 지금 이 세이브를 사용 중이에요. Xbox에서 GTA VI를 종료하세요(GTA VI를 실행 중인 PC가 있으면 그것도요). 계속 잠겨 있으면 Xbox에서 GTA VI를 한 번 실행했다가 제대로 끝내거나, 다른 슬롯으로 보내거나, {0}분 기다린 다음 다시 보내세요.",
+"Another device is using this save right now.": "다른 기기가 지금 이 세이브를 사용 중이에요.",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "계속 잠겨 있으면 Xbox에서 GTA VI를 한 번 실행했다가 제대로 끝내거나, 다른 슬롯으로 보내거나, {0}분 기다린 다음 다시 보내세요.",
+"Another device is using this save.": "다른 기기가 이 세이브를 사용 중이에요.",
+"Save Garage asks again in {0} s (try {1} of {2}).": "Save Garage가 {0}초 뒤에 다시 확인해요({1}/{2}번째).",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "지금 Xbox와 모든 PC에서 GTA VI를 종료하면 전송이 저절로 이어져요.",
+"Stop waiting": "그만 기다리기",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "다른 기기가 지금 이 세이브를 사용 중이에요. Xbox에서 GTA VI를 종료하세요(GTA VI를 실행 중인 PC가 있으면 그것도요). 계속 잠겨 있으면 Xbox에서 GTA VI를 한 번 실행했다가 제대로 끝내거나, 다른 슬롯으로 보내거나, 10분 기다린 다음 다시 보내세요."
 }

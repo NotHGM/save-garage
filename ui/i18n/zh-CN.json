@@ -7698,5 +7698,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "新衣橱无法加载。关闭预览即可使用服装编辑器。",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "新衣橱正在制作中。完成的部分会陆续显示在这里。",
 "Looks": "造型",
-"Browse": "浏览"
+"Browse": "浏览",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "Xbox 云存储显示另一台设备打开了这个存档。通常是 GTA VI 仍在你的 Xbox 或某台电脑上运行，或者游戏没有正常关闭就停止了（崩溃、系统更新），存档会一直锁定，直到游戏释放它。这不是更新的存档。",
+"Xbox cloud storage says another device has this save open.": "Xbox 云存储显示另一台设备打开了这个存档。",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "通常是 GTA VI 仍在你的 Xbox 或某台电脑上运行，或者游戏没有正常关闭就停止了（崩溃、系统更新），存档会一直锁定，直到游戏释放它。",
+"It isn’t a newer save.": "这不是更新的存档。",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "如果一直锁定，在 Xbox 上启动一次 GTA VI，等故事加载完成，然后按上面的方法退出游戏。",
+"The game gives the save back when it closes properly.": "游戏正常关闭时会释放存档。",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "或者发送到另一个槽位：在编辑器中打开另一个故事存档，在那里编辑，然后发送。",
+"Or wait {0} minutes, then send again.": "或者等待 {0} 分钟，然后重新发送。",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "Save Garage 等了 {0} 分钟，存档仍然锁定。",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "另一台设备正在使用这个存档。在 Xbox 上关闭 GTA VI（以及正在运行它的任何电脑）。如果一直锁定，在 Xbox 上启动一次 GTA VI 并正常退出，或者发送到另一个槽位，或者等待 {0} 分钟，然后重新发送。",
+"Another device is using this save right now.": "另一台设备正在使用这个存档。",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "如果一直锁定，在 Xbox 上启动一次 GTA VI 并正常退出，或者发送到另一个槽位，或者等待 {0} 分钟，然后重新发送。",
+"Another device is using this save.": "另一台设备正在使用这个存档。",
+"Save Garage asks again in {0} s (try {1} of {2}).": "Save Garage 将在 {0} 秒后再次尝试（第 {1} 次，共 {2} 次）。",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "现在在 Xbox 和所有电脑上关闭 GTA VI，发送会自动继续。",
+"Stop waiting": "停止等待",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "另一台设备正在使用这个存档。在 Xbox 上关闭 GTA VI（以及正在运行它的任何电脑）。如果一直锁定，在 Xbox 上启动一次 GTA VI 并正常退出，或者发送到另一个槽位，或者等待 10 分钟，然后重新发送。"
 }

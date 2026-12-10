@@ -795,9 +795,14 @@
     // 1.56.0 (jayeng12, denis_2_, Discord, 8 Dec 2026): "AcquireLock: HTTP 409, service code=2019 ... locked by another
     // client". The save is in use, not changed: nothing to download again. No "Send anyway": breaking the lock would take
     // the save from a game that is still running (engine/xbox_cloud/errors.py)
-    xbox_cloud_locked: {tone: 'warn', title: 'Another device is using this save right now', why: 'Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, and the save stays locked until the game closes. It isn’t a newer save.',
+    // 1.57.0 (roxxiee.5oh, Discord, 10 Dec 2026: one slot stayed locked after an Xbox system update, a restart didn't
+    // help, another slot went through): a send now waits for the lock (uploads.take_lock) and gives back a lock an
+    // earlier send may still hold; the card names the three ways out
+    xbox_cloud_locked: {tone: 'warn', title: 'Another device is using this save right now', why: 'Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.',
       steps: [['Close GTA VI on your Xbox (and any PC running it).', 'A game in Quick Resume can still hold the save. On the Xbox, press the Xbox button, highlight GTA VI, press Menu, then choose Quit.'],
-        'Wait a minute.', 'Send again.'], fix: {retry: true}},
+        ['If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.', 'The game gives the save back when it closes properly.'],
+        'Or send to another slot: open another story save in the editor, make your edits there, then send.',
+        'Or wait 10 minutes, then send again.'], fix: {retry: true}},
     xbox_signed_out: {tone: 'warn', title: 'Nobody is signed in to the Xbox app', why: 'Save Garage uses the Xbox app’s sign-in, and no account is signed in there.',
       steps: ['Open the Xbox app.', 'Sign in with the account that plays GTA VI.', 'Try again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     xbox_account_changed: {tone: 'warn', title: 'The Xbox app has another account now', why: 'The Xbox app is now signed in to a different account.', steps: ['Go back to Sign in.', 'Check the account again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
@@ -916,6 +921,9 @@
     if (raw === 'pair_failed' && ctx.os === 'win') p.fix2 = {act: 'fw-allow', label: 'Allow Save Garage through Windows Firewall'};
     // the cloud's lock, met before anything was sent (AcquireLock is the send's first request): say so
     if (raw === 'xbox_cloud_locked' && /\bAcquireLock\b/.test(e.detail || '')) p.steps.unshift(PB_UNTOUCHED);
+    // ... and how long the send waited for it first (uploads.take_lock, 1.57.0)
+    const lockWaited = raw === 'xbox_cloud_locked' && /still locked after waiting (\d+) min/.exec(e.detail || '');
+    if (lockWaited) p.why += ` Save Garage waited ${lockWaited[1]} minutes for it, and it stayed locked.`;
     // the fix: the action that failed, again (the Xbox flow says which one in ctx.retry, [its action, the label])
     if (p.fix?.retry) { const r = ctx.kind === 'xbox' ? ctx.retry : PB_RETRY[ctx.kind]; p.fix = r ? (ctx.kind === 'xbox' ? {xboxAct: r[0], label: r[1]} : {act: r[0], label: r[1]}) : null; }
     if (p.fix?.back) p.fix = {...p.fix, data: {back: SIGNIN_BACK[ctx.kind] || ''}};

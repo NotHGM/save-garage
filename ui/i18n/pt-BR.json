@@ -7695,5 +7695,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Não foi possível carregar o novo guarda-roupa. Desative a prévia para usar o Editor de trajes.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "O novo guarda-roupa está sendo construído. As partes dele aparecem aqui conforme ficam prontas.",
 "Looks": "Looks",
-"Browse": "Explorar"
+"Browse": "Explorar",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "O armazenamento na nuvem do Xbox diz que outro dispositivo está com este save aberto. Normalmente o GTA VI ainda está rodando no seu Xbox ou em um PC, ou o jogo parou sem fechar direito (um travamento, uma atualização do sistema), e o save continua bloqueado até o jogo liberá-lo. Não é um save mais novo.",
+"Xbox cloud storage says another device has this save open.": "O armazenamento na nuvem do Xbox diz que outro dispositivo está com este save aberto.",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "Normalmente o GTA VI ainda está rodando no seu Xbox ou em um PC, ou o jogo parou sem fechar direito (um travamento, uma atualização do sistema), e o save continua bloqueado até o jogo liberá-lo.",
+"It isn’t a newer save.": "Não é um save mais novo.",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "Se continuar bloqueado, abra o GTA VI uma vez no Xbox, deixe sua história carregar e depois saia do jogo como acima.",
+"The game gives the save back when it closes properly.": "O jogo libera o save quando fecha direito.",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "Ou envie para outro slot: abra outro save de história no editor, faça suas edições nele e depois envie.",
+"Or wait {0} minutes, then send again.": "Ou espere {0} minutos e envie de novo.",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "O Save Garage esperou {0} minutos, e ele continuou bloqueado.",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Outro dispositivo está usando este save agora. Feche o GTA VI no seu Xbox (e em qualquer PC que esteja rodando o jogo). Se continuar bloqueado, abra o GTA VI uma vez no Xbox e feche direito, envie para outro slot, ou espere {0} minutos e envie de novo.",
+"Another device is using this save right now.": "Outro dispositivo está usando este save agora.",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Se continuar bloqueado, abra o GTA VI uma vez no Xbox e feche direito, envie para outro slot, ou espere {0} minutos e envie de novo.",
+"Another device is using this save.": "Outro dispositivo está usando este save.",
+"Save Garage asks again in {0} s (try {1} of {2}).": "O Save Garage tenta de novo em {0} s (tentativa {1} de {2}).",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "Feche o GTA VI agora no seu Xbox e em qualquer PC, e o envio continua sozinho.",
+"Stop waiting": "Parar de esperar",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "Outro dispositivo está usando este save agora. Feche o GTA VI no seu Xbox (e em qualquer PC que esteja rodando o jogo). Se continuar bloqueado, abra o GTA VI uma vez no Xbox e feche direito, envie para outro slot, ou espere 10 minutos e envie de novo."
 }

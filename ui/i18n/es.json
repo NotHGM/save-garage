@@ -7695,5 +7695,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "No se pudo cargar el nuevo vestuario. Desactiva la vista previa para usar el Editor de atuendos.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "El nuevo vestuario está en construcción. Sus partes aparecerán aquí a medida que estén listas.",
 "Looks": "Looks",
-"Browse": "Explorar"
+"Browse": "Explorar",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "El almacenamiento en la nube de Xbox dice que otro dispositivo tiene esta partida abierta. Normalmente GTA VI sigue abierto en tu Xbox o en un PC, o el juego se detuvo sin cerrarse bien (un fallo, una actualización del sistema), y la partida sigue bloqueada hasta que el juego la libera. No es una partida más reciente.",
+"Xbox cloud storage says another device has this save open.": "El almacenamiento en la nube de Xbox dice que otro dispositivo tiene esta partida abierta.",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "Normalmente GTA VI sigue abierto en tu Xbox o en un PC, o el juego se detuvo sin cerrarse bien (un fallo, una actualización del sistema), y la partida sigue bloqueada hasta que el juego la libera.",
+"It isn’t a newer save.": "No es una partida más reciente.",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "Si sigue bloqueada, inicia GTA VI una vez en la Xbox, deja que cargue tu historia y luego cierra el juego como se indica arriba.",
+"The game gives the save back when it closes properly.": "El juego libera la partida cuando se cierra bien.",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "O envía a otra ranura: abre otra partida de historia en el editor, haz tus cambios ahí y luego envía.",
+"Or wait {0} minutes, then send again.": "O espera {0} minutos y vuelve a enviar.",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "Save Garage esperó {0} minutos y siguió bloqueada.",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Otro dispositivo está usando esta partida ahora mismo. Cierra GTA VI en tu Xbox (y en cualquier PC donde esté abierto). Si sigue bloqueada, inicia GTA VI una vez en la Xbox y ciérralo bien, envía a otra ranura, o espera {0} minutos y vuelve a enviar.",
+"Another device is using this save right now.": "Otro dispositivo está usando esta partida ahora mismo.",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Si sigue bloqueada, inicia GTA VI una vez en la Xbox y ciérralo bien, envía a otra ranura, o espera {0} minutos y vuelve a enviar.",
+"Another device is using this save.": "Otro dispositivo está usando esta partida.",
+"Save Garage asks again in {0} s (try {1} of {2}).": "Save Garage vuelve a preguntar en {0} s (intento {1} de {2}).",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "Cierra GTA VI ahora en tu Xbox y en cualquier PC, y el envío sigue solo.",
+"Stop waiting": "Dejar de esperar",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "Otro dispositivo está usando esta partida ahora mismo. Cierra GTA VI en tu Xbox (y en cualquier PC donde esté abierto). Si sigue bloqueada, inicia GTA VI una vez en la Xbox y ciérralo bien, envía a otra ranura, o espera 10 minutos y vuelve a enviar."
 }

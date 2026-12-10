@@ -121,7 +121,10 @@
   function sendPage() {
     const c=cloud(), t=c.transfer, job=state.job||{};
     const sending = busy() && (requestPending || /^xbox-(upload|restore)$/.test(job.kind||''));
-    const status = sending ? `<p class="sgxb-status">${ic('spinner')}Sending to Xbox…</p>`
+    // 1.57.0: another device holds the cloud's lock, and the send waits to ask again (job.wait: the seconds left)
+    const lockWait = sending && job.stage==='xbox_lock_wait' && t?.lockWait;
+    const status = lockWait ? `<div class="sgxb-status" role="status">${ic('spinner')}<p>Another device is using this save. Save Garage asks again in ${esc(job.wait ?? 0)} s (try ${esc(t.lockWait.try)} of ${esc(t.lockWait.tries)}).</p><p>Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.</p>${button('stop-wait','Stop waiting')}</div>`
+      : sending ? `<p class="sgxb-status">${ic('spinner')}Sending to Xbox…</p>`
       : t?.status==='verified' ? `<p class="sgxb-status sgxb-status--done">${ic('check-circle')}${t.restore?'Restored and checked: the cloud has your saves from before the send.':'Sent and checked: the cloud has your edited saves. Start GTA VI on the Xbox to load them.'}</p>`
       : t?.status==='error' || message ? `${problemHtml()||problemHtml({code:'xbox_cloud_failed'})}${c.canRestore?'<p>If anything was written, Restore backup puts back the saves from before this send.</p>':''}`
       : `<p class="sgxb-status">Nothing sent yet.</p>`;
@@ -147,7 +150,7 @@
   function update(st) {
     state=st;
     const c=cloud();
-    revision=JSON.stringify([c,st.job?.id,st.job?.status,st.job?.stage,requestPending,message,understood]);
+    revision=JSON.stringify([c,st.job?.id,st.job?.status,st.job?.stage,st.job?.stage==='xbox_lock_wait'?st.job?.wait:null,requestPending,message,understood]);
     if(!active()&&st.xboxCloudSession&&st.job?.status!=='running'&&!leaving){
       leaving=true;
       bridge?.request('/api/xbox-cloud/leave',{}).finally(()=>{leaving=false;});
@@ -191,6 +194,8 @@
     }
   }
   async function perform(action) {
+    // Stop waiting for the cloud's lock (1.57.0): the send's job is running, so this is the one action taken then
+    if(action==='stop-wait'){await bridge.request('/api/cancel',{}).catch(()=>{});return;}
     if(requestPending)return;
     if(action==='place'){await placeSave();return;}
     if(action==='next'){if(understood)go('signin');return;}
@@ -306,7 +311,7 @@
     xbox_cloud_changed:'The cloud save changed after you downloaded it. Download it again, redo your edits, then send.',
     xbox_service_busy:'Xbox cloud storage is busy or down right now. Wait a few minutes, then try again.',
     xbox_network:'Save Garage couldn’t reach Xbox cloud storage. Check your internet connection, VPN or firewall, then try again.',
-    xbox_cloud_locked:'Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it), wait a minute, then send again.',
+    xbox_cloud_locked:'Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.',
     xbox_cloud_timeout:'Xbox cloud storage didn’t answer in time. Wait a minute, use a cable or a stronger Wi-Fi signal if you can, then try again.',
     xbox_windows_arm:'The Xbox app’s sign-in didn’t start for Save Garage on this Windows on ARM PC. Install the latest Windows updates, update the Xbox app and Gaming Services in the Microsoft Store, restart the PC, then try again. If it still fails, use a PC with an Intel or AMD processor.'
   };

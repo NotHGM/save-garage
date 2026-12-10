@@ -7695,5 +7695,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "新しいワードローブを読み込めませんでした。プレビューをオフにすると衣装エディターを使えます。",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "新しいワードローブは制作中です。完成した部分から順にここに表示されます。",
 "Looks": "ルック",
-"Browse": "ブラウズ"
+"Browse": "ブラウズ",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "Xbox クラウド ストレージによると、ほかのデバイスがこのセーブデータを開いています。たいていは GTA VI が Xbox か PC でまだ起動しているか、ゲームが正しく終了せずに止まった（クラッシュやシステム アップデート）ため、ゲームが解放するまでセーブデータがロックされたままになっています。新しいセーブデータではありません。",
+"Xbox cloud storage says another device has this save open.": "Xbox クラウド ストレージによると、ほかのデバイスがこのセーブデータを開いています。",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "たいていは GTA VI が Xbox か PC でまだ起動しているか、ゲームが正しく終了せずに止まった（クラッシュやシステム アップデート）ため、ゲームが解放するまでセーブデータがロックされたままになっています。",
+"It isn’t a newer save.": "新しいセーブデータではありません。",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "ロックが解除されない場合は、Xbox で GTA VI を一度起動し、ストーリーが読み込まれたら、上の手順でゲームを終了してください。",
+"The game gives the save back when it closes properly.": "ゲームは正しく終了するとセーブデータを解放します。",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "または別のスロットに送信します。エディターで別のストーリー セーブデータを開き、そこで編集してから送信してください。",
+"Or wait {0} minutes, then send again.": "または {0} 分待ってから、もう一度送信してください。",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "Save Garage は {0} 分待ちましたが、ロックされたままでした。",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "ほかのデバイスがこのセーブデータを使用中です。Xbox で GTA VI を終了してください（GTA VI を起動している PC があればそちらも）。ロックが解除されない場合は、Xbox で GTA VI を一度起動して正しく終了するか、別のスロットに送信するか、{0} 分待ってからもう一度送信してください。",
+"Another device is using this save right now.": "ほかのデバイスがこのセーブデータを使用中です。",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "ロックが解除されない場合は、Xbox で GTA VI を一度起動して正しく終了するか、別のスロットに送信するか、{0} 分待ってからもう一度送信してください。",
+"Another device is using this save.": "ほかのデバイスがこのセーブデータを使用中です。",
+"Save Garage asks again in {0} s (try {1} of {2}).": "Save Garage は {0} 秒後にもう一度確認します（{1} / {2} 回目）。",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "今すぐ Xbox とすべての PC で GTA VI を終了すると、送信が自動で続きます。",
+"Stop waiting": "待つのをやめる",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "ほかのデバイスがこのセーブデータを使用中です。Xbox で GTA VI を終了してください（GTA VI を起動している PC があればそちらも）。ロックが解除されない場合は、Xbox で GTA VI を一度起動して正しく終了するか、別のスロットに送信するか、10 分待ってからもう一度送信してください。"
 }

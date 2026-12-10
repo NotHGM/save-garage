@@ -7695,5 +7695,22 @@
 "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Не удалось загрузить новый гардероб. Выключи предпросмотр, чтобы пользоваться редактором нарядов.",
 "The new Wardrobe is being built. Its parts show up here as they’re finished.": "Новый гардероб ещё в разработке. Его части появятся здесь, когда будут готовы.",
 "Looks": "Образы",
-"Browse": "Обзор"
+"Browse": "Обзор",
+"Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.": "Облачное хранилище Xbox сообщает, что это сохранение открыто на другом устройстве. Обычно GTA VI всё ещё запущена на Xbox или на ПК, либо игра остановилась, не закрывшись как следует (сбой, обновление системы), и сохранение остаётся заблокированным, пока игра его не освободит. Это не более новое сохранение.",
+"Xbox cloud storage says another device has this save open.": "Облачное хранилище Xbox сообщает, что это сохранение открыто на другом устройстве.",
+"Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back.": "Обычно GTA VI всё ещё запущена на Xbox или на ПК, либо игра остановилась, не закрывшись как следует (сбой, обновление системы), и сохранение остаётся заблокированным, пока игра его не освободит.",
+"It isn’t a newer save.": "Это не более новое сохранение.",
+"If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.": "Если блокировка не снимается, запусти GTA VI один раз на Xbox, дождись загрузки сюжета, затем выйди из игры, как описано выше.",
+"The game gives the save back when it closes properly.": "Игра освобождает сохранение, когда закрывается как следует.",
+"Or send to another slot: open another story save in the editor, make your edits there, then send.": "Или отправь в другой слот: открой в редакторе другое сюжетное сохранение, внеси изменения в него, затем отправь.",
+"Or wait {0} minutes, then send again.": "Или подожди {0} минут, затем отправь снова.",
+"Save Garage waited {0} minutes for it, and it stayed locked.": "Save Garage ждал {0} минуты, и сохранение осталось заблокированным.",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Сейчас это сохранение использует другое устройство. Закрой GTA VI на Xbox (и на любом ПК, где она запущена). Если блокировка не снимается, запусти GTA VI один раз на Xbox и выйди из неё как следует, отправь в другой слот или подожди {0} минут, затем отправь снова.",
+"Another device is using this save right now.": "Сейчас это сохранение использует другое устройство.",
+"If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait {0} minutes, then send again.": "Если блокировка не снимается, запусти GTA VI один раз на Xbox и выйди из неё как следует, отправь в другой слот или подожди {0} минут, затем отправь снова.",
+"Another device is using this save.": "Это сохранение использует другое устройство.",
+"Save Garage asks again in {0} s (try {1} of {2}).": "Save Garage спросит снова через {0} с (попытка {1} из {2}).",
+"Close GTA VI on your Xbox and on any PC now, and the send goes on by itself.": "Закрой GTA VI сейчас на Xbox и на любом ПК, и отправка продолжится сама.",
+"Stop waiting": "Не ждать",
+"Another device is using this save right now. Close GTA VI on your Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it properly, send to another slot, or wait 10 minutes, then send again.": "Сейчас это сохранение использует другое устройство. Закрой GTA VI на Xbox (и на любом ПК, где она запущена). Если блокировка не снимается, запусти GTA VI один раз на Xbox и выйди из неё как следует, отправь в другой слот или подожди 10 минут, затем отправь снова."
 }
