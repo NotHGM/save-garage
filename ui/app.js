@@ -417,6 +417,10 @@
     save_autosave_too_big: 'The Autosave (memory.dat) would get too big to send back: at most 2,080,000 bytes fit. Make these edits on a manual save instead, or add fewer items.',
     save_cheats_layout: 'This save’s cheat lists don’t look the way Save Garage expects, so they are left alone.',
     save_unlock_layout: 'This save’s unlock lists don’t look the way Save Garage expects, so the weapon variants are left as they are.',
+    // the shooting range rewards (rangerewards.py, 1.57.0, experimental)
+    save_range_not_gold: 'The shooting range rewards go with gold on all 42 courses. Pick the shooting ranges under Activities too, or win the rest in the game first.',
+    save_range_character: 'This save doesn’t say which character it was made as, so the shooting range rewards can’t be given. Try a save the game wrote itself.',
+    save_range_rewards_layout: 'This save’s inventory or unlock lists don’t look the way Save Garage expects, so the shooting range rewards are left out.',
     save_read_only: 'That part of the save is read-only.',
     save_not_editable: 'Only numbers and true/false values can be changed.',
     save_bad_request: 'The edit didn’t match this save. Reload the page and try again.',
@@ -3510,9 +3514,11 @@
   const hpCount = c => (c?.heistPrep?.towers ? 1 : 0) + (c?.heistPrep?.intel ? 1 : 0);
   // the mod shop intros pick (shopintros.py, 1.57.0): one change
   const siCount = c => c?.shopIntros?.mark ? 1 : 0;
-  const compCount = (c, file) => partCount(c) + meCount(c) + sfCount(c) + hwCount(c) + hpCount(c) + siCount(c) + (c?.awards ? 1 : 0) + cheatPick(c?.cheats, S.comp[file]?.cheats).filter(Boolean).length;
+  // the shooting range rewards pick (rangerewards.py, 1.57.0): one change
+  const rrCount = c => c?.rangeRewards?.give ? 1 : 0;
+  const compCount = (c, file) => partCount(c) + meCount(c) + sfCount(c) + hwCount(c) + hpCount(c) + siCount(c) + rrCount(c) + (c?.awards ? 1 : 0) + cheatPick(c?.cheats, S.comp[file]?.cheats).filter(Boolean).length;
   // what the checklist preview works with: the cheats, the missed events and the story fixes change no 100% line, so they're left out of it
-  const checklistPicks = c => Object.fromEntries(Object.entries(c || {}).filter(([k]) => k !== 'cheats' && k !== 'missedEvents' && k !== 'storyFixes' && k !== 'hideoutWatches' && k !== 'heistPrep' && k !== 'shopIntros' && k !== 'awards'));
+  const checklistPicks = c => Object.fromEntries(Object.entries(c || {}).filter(([k]) => k !== 'cheats' && k !== 'missedEvents' && k !== 'storyFixes' && k !== 'hideoutWatches' && k !== 'heistPrep' && k !== 'shopIntros' && k !== 'rangeRewards' && k !== 'awards'));
   // World edits: each key is one change, except a character's object ({meter, skills, profile, vest}), where each counts,
   // and the levels and capacities ({lucia: {muscle, cardio, focus}, jason: {...}}), where each value counts
   // (1.55.0: phone contacts count one per contact put back or added)
@@ -15858,6 +15864,35 @@
         <div class="inputs">${ctl}<ul class="hp-steps">${C.shops.map(row).join('')}</ul></div></div></div></div>`;
   }
 
+  // the shooting range rewards (rangerewards.py, 1.57.0, experimental; Discord "Firing Range"): what the game gives for
+  // gold on every course, which gold Save Garage wrote doesn't bring. GET /api/completion carries 'rangeRewards'; the pick
+  // goes in draftOf(file).completion.rangeRewards as {experimental: true, give: 'all'}, and only with Experimental on.
+  // It can be picked once every course reads gold, or will in this edit (the whole shooting ranges line, or every course
+  // below gold, picked under Activities); Apply again (reapply.py) offers it on a save whose golds came without them
+  const RR_KIND = {gun: 'Exclusive gun', finish: 'Finish', wrap: 'Gun wrap', tattoo: 'Tattoo'};
+  function rrGoldAfter(file) {
+    const C = S.comp[file], sr = (C.activities2?.lines || []).find(l => l.key === 'shootingranges');
+    const below = (sr?.items || []).filter(x => (x.medal || 0) < 4), picked = srPicked(file);
+    return !!C.rangeRewards?.eligible || (!!sr && below.length > 0 && below.every(x => picked.has(x.id)));
+  }
+  function rangeRewards(s) {
+    const C = S.comp[s.file].rangeRewards;
+    if (!C) return '<p class="note">This part of the save can’t be read yet.</p>';
+    if (C.problem) return `<div class="callout">${esc(ERR['save_' + C.problem] || ERR.save_layout_changed)}</div>`;
+    const exp = compExpOn(s.file), picked = !!draftOf(s.file).completion.rangeRewards?.give;
+    let ctl;
+    if (!C.missing) ctl = `<span class="note">${esc('Every range reward is already in this save.')}</span>`;
+    else if (!exp) ctl = cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn();
+    else if (!rrGoldAfter(s.file) && !picked) ctl = `<span class="note"><span>${esc(`Courses with gold: ${C.gold} of ${C.courses}.`)}</span> <span>${esc('The rewards go with gold on every course. Pick the shooting ranges under Activities too, or win the rest in the game.')}</span></span>`;
+    else ctl = `<label class="toggle"><input type="checkbox" role="switch" data-act="rr-give" ${picked ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${esc(`Give the ${C.missing} missing range rewards`)}</label>`
+      + (picked ? `<span class="note">${esc('Will be given. Save edits to apply it.')}</span>` : '');
+    const row = x => `<li class="hp-step${x.given ? ' is-done' : ''}">${x.name ? `<span data-no-i18n>${esc(x.name)}</span> <small>${esc(RR_KIND[x.kind] || x.kind)}</small>` : `<span>${esc('Tattoo with no name in the game’s text')}</span>`} <b>${x.given ? esc('Given') : esc('Not given yet')}</b></li>`;
+    return `<div class="group"><div class="section-head"><h3>Shooting range rewards</h3>${riskTag('experimental')}
+        <p><span>Gold at the shooting ranges comes with rewards: the exclusive Pocketblast DSG and Nightmare KZ-59, the Stainless Steel, Gold Plating and Bronze Plating finishes, five gun wraps and two tattoos, to buy or apply at the range stores and the tattoo parlour.</span> <span>The game gives them when a challenge ends at a range, so gold that Save Garage wrote has none of them until you start a challenge at each range.</span> <span>This gives them the way the game records them: on the character this save was made as, once each, only with gold on every course.</span> <span>Experimental: not tested on a PS5 yet.</span> <span>Keep a copy of your save.</span></p></div>
+        <div class="fields"><div class="field"><div class="name"><span>${esc(`Range rewards in this save: ${C.given} of ${C.total}`)}</span></div>
+        <div class="inputs">${ctl}<ul class="hp-steps">${(C.rewards || []).map(row).join('')}</ul></div></div></div></div>`;
+  }
+
   // a fold of the tab, drawn as a card: its title, and its state in plain words so it needn't be opened to know
   const cp3Fold = (key, open, title, state, body, picked) => `<details class="more-opts cp3-fold${picked ? ' is-picked' : ''}" data-keep="${key}" ${open ? 'open' : ''}>
       <summary><span class="cp3-sum-t">${title}</span>${picked ? '<span class="cp3-sum-s is-picked">Picked. Save edits to apply it.</span>' : state ? `<span class="cp3-sum-s">${state}</span>` : ''}</summary>
@@ -15882,6 +15917,7 @@
     const cbOk = !!(C.collectibles?.repairs?.cardsBack?.ready || []).length;
     const hp = C.heistPrep, hpOk = !!hp?.towers?.canRaise, hpIntel = !!hp?.intel?.canAdd;
     const si = C.shopIntros, siPick = !!d.shopIntros?.mark;
+    const rr = C.rangeRewards, rrPick = !!d.rangeRewards?.give;
     return `<section class="cp3-exp" aria-labelledby="cp3-exp-h">
         <div class="cp3-exp-head"><h3 id="cp3-exp-h">Experiments</h3>${expMark()}</div>
         <p class="cp3-risk">${sign('caution')}<span>Not fully tested on a PS5 yet. They may do nothing in the game, or need a fix later. Keep a copy of your save.</span></p>
@@ -15895,6 +15931,7 @@
         ${C.collectibles ? cp3Fold('compCollExp', S.keep.compCollExp ?? cePick, 'Card sets and Wyman’s shells', cbOk ? 'Cards can be put back on the map in this save' : ceOk ? 'An undo is offered for this save' : '', collectibleExperiments(s), cePick) : ''}
         ${cp3Fold('compHeists', S.keep.compHeists ?? (hpOk || hpIntel), 'Heist prep', !hp || hp.problem ? '' : hpOk && hpIntel ? 'Cell towers and Monty’s intel can be added in this save' : hpOk ? 'Cell towers can be added in this save' : hpIntel ? 'Monty’s intel can be added in this save' : 'Read only for this save', heistPrep(s), !!(d.heistPrep?.towers || d.heistPrep?.intel))}
         ${si ? cp3Fold('compShopIntros', S.keep.compShopIntros ?? siPick, 'Mod shop intros', si.problem ? '' : !si.missing ? 'All recorded as seen' : exp ? `${nf.format(si.missing)} not seen yet` : 'Only with Experimental on', shopIntros(s), siPick) : ''}
+        ${rr ? cp3Fold('compRangeRewards', S.keep.compRangeRewards ?? (rrPick || !!rr.canGive), 'Shooting range rewards', rr.problem ? '' : !rr.missing ? 'All given' : exp ? `${nf.format(rr.missing)} not given yet` : 'Only with Experimental on', rangeRewards(s), rrPick) : ''}
         </div></section>`;
   }
 
@@ -16188,7 +16225,7 @@
         <div class="inputs">${!vc.done_line && chosen.has('vc') ? '<span class="note">Will be completed. Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="vc">Undo</button>'
           : `<button class="btn small" data-act="act-line" data-value="vc" ${!vc.available || vc.done_line ? 'disabled' : ''}>${vc.done_line ? 'Done' : 'Apply'}</button>`}</div></div>` : '';
     const acts = `<div class="group"><div class="section-head"><h3>Activities</h3>${open.length > 1 ? '<button class="btn small" data-act="act-line" data-value="all">Complete all</button>' : ''}<p>Races, ranges, video games, pool, mini golf, drone trials and Bret’s target decks. Prize money and trophies for them aren’t given.</p></div>
-      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span></div>
+      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span>${l.key === 'shootingranges' ? rrNote(s) : ''}</div>
         <div class="inputs">${chosen.has(l.key) ? `<span class="note">${l.key === 'shootingranges' && d.activities2.courses ? (d.activities2.courses.length === 1 ? '1 course will get gold.' : `${nf.format(d.activities2.courses.length)} courses will get gold.`) : 'Will be completed.'} Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="${l.key}">Undo</button>`
           : canRaise(l) ? `<button class="btn small" data-act="act-line" data-value="${l.key}">Raise to gold</button>`
           : l.counter >= l.of && C.again?.[l.key] ? `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="act-line" data-value="${l.key}">Apply again</button>`
@@ -16204,6 +16241,14 @@
         <div class="inputs">${d.vehicles ? `<span class="note">Will be discovered. Save edits to apply it.</span> <button class="btn small" data-act="comp-undo" data-feature="vehicles">Undo</button>` : `<button class="btn small" data-act="comp-add" data-feature="vehicles" data-value="min" ${!v.needed || !(v.min ? v.min.adds : v.candidates) ? 'disabled' : ''}>${!v.needed ? 'Done' : !(v.min ? v.min.adds : v.candidates) ? 'No candidates left' : 'Discover'}</button> <button class="btn small" data-act="comp-add" data-feature="vehicles" data-value="all" ${!(v.all && v.all.adds) ? 'disabled' : ''}>${v.all && v.all.adds ? 'Discover all' : 'All discovered'}</button>`}</div>
         ${v.needed ? vehicleStrip(v) : ''}</div></div></div>`;
     return acts + hoopBox + veh;
+  }
+
+  // a shooting ranges line at gold without the range rewards (rangerewards.py, 1.57.0; Discord "Firing Range"): say so,
+  // and where they come from
+  function rrNote(s) {
+    const rr = S.comp[s.file].rangeRewards;
+    if (!rr || rr.problem || !rr.eligible || !rr.missing) return '';
+    return `<span class="help"><span>${esc(`${nf.format(rr.given)} of ${nf.format(rr.total)} range rewards in this save.`)}</span> <span>${esc('To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.')}</span></span>`;
   }
 
   // the 42 shooting-range courses one by one (GitHub issue #37), by venue and range, each with the medal it has: a tick gets
@@ -18180,7 +18225,7 @@
     fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', fixVariants: 'Weapon variants', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events',
-    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
+    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badRequestMessage(part, field) {
     const p = String(part);
@@ -19504,6 +19549,7 @@
       ...(cp.heistPrep?.towers ? [{label: 'Cell towers rigged (The Cartel Heist)', value: S.comp[s.file]?.heistPrep?.towers?.count ?? '', newValue: cp.heistPrep.towers}] : []),
       ...(cp.heistPrep?.intel ? [{label: 'Story fix: Monty’s intel (The Cartel Heist)', value: '', newValue: 'added'}] : []),
       ...(cp.shopIntros?.mark ? [{label: 'Mod shop intros seen (experimental)', value: S.comp[s.file]?.shopIntros?.seen ?? '', newValue: S.comp[s.file]?.shopIntros?.shops?.length ?? 'all'}] : []),
+      ...(cp.rangeRewards?.give ? [{label: 'Shooting range rewards given (experimental)', value: S.comp[s.file]?.rangeRewards?.given ?? '', newValue: S.comp[s.file]?.rangeRewards?.total ?? 'all'}] : []),
       ...(cp.hideoutWatches?.locations || []).map(o => ({label: 'Hideout watch repair: ' + (S.comp[s.file]?.hideoutWatches?.locations?.find(x => x.owner === o)?.label || o), value: '', newValue: 'watch removed'})),
       ...Object.entries(cp.hideoutWatches?.watches || {}).filter(([, v]) => v.length).map(([o, v]) => ({label: 'Hideout watch repair: ' + (S.comp[s.file]?.hideoutWatches?.locations?.find(x => x.owner === o)?.label || o), value: '', newValue: v.length + ' watches removed'})),
       ...cheatReview(cp.cheats, S.comp[s.file]?.cheats)].filter(Boolean);
@@ -19725,6 +19771,7 @@
       compExpSet(S.slot, b.checked);
       if (!b.checked && draftOf(S.slot).completion.sidemissions) { delete draftOf(S.slot).completion.sidemissions; renderPending(); renderCounts(); }
       if (!b.checked && draftOf(S.slot).completion.shopIntros) { delete draftOf(S.slot).completion.shopIntros; renderPending(); renderCounts(); }   // shopintros.py
+      if (!b.checked && draftOf(S.slot).completion.rangeRewards) { delete draftOf(S.slot).completion.rangeRewards; renderPending(); renderCounts(); }   // rangerewards.py
       if (!b.checked && draftOf(S.slot).completion.gangs?.clear_found) { setGangClear(S.slot, [], true); }
       const cc = draftOf(S.slot).completion.collectibles;      // 1.55.0: the card sets and the two experimental repairs go too
       if (!b.checked && cc && (cc.cards === 'sets_but_one' || (cc.repair || []).some(r => r !== 'card_items'))) {
@@ -20259,6 +20306,12 @@
       if (a === 'hp-intel') { if (b.checked) hp.intel = true; else delete hp.intel; }
       else if (n === 2 || n === 3) hp.towers = n; else delete hp.towers;
       if (Object.keys(hp).length) d.heistPrep = hp; else delete d.heistPrep;
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
+    if (a === 'rr-give') {                      // the shooting range rewards given, or the pick taken back (rangerewards.py)
+      const d = draftOf(S.slot).completion;
+      if (b.checked && compExpOn(S.slot)) d.rangeRewards = {experimental: true, give: 'all'}; else delete d.rangeRewards;
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }

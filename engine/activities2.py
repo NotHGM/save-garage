@@ -217,6 +217,13 @@ SHOOTING RANGE RECORDS (ContentPools ba7a26ca, 1.51.0; from pull request #128 by
                 to 15. The game inserts new ids in the middle of a list and which list an id goes in isn't known, so
                 adding them is not done. Settled on a PS5 (sauronshotdogs, #117, 6 Dec 2026): with the pairs written,
                 the game hands them out itself once a challenge at each range is started and failed.
+  rewards (1.57.0, rangerewards.py; Discord "Firing Range", sviviid: "They show on the map as all gold but I don't have
+              any of the rewards") This line still writes no reward: a player who doesn't start a challenge at each
+              range afterwards has gold everywhere and none of them. What the game writes for them is now known: twelve
+              awards of the award catalogue (the exclusive guns, the three finishes, five wraps, two tattoo pairs), each
+              its award id in the playing character's AwardIds and its unlock ids at 15 in the unlock lists, which sit
+              in a block and place fixed by the id's low 16 bits (the "middle of a list" above). The 18 ids are those
+              unlocks. rangerewards.py writes them, as an experiment of its own, once all 42 courses read gold.
 
 POOL OPPONENTS DEFEATED 0/5 (pool; per-venue flag meaning inferred)
   rows        <68ea5b9f>.pool<venue> (bool) and gameswon.pool<venue> (int32) at 7 venues (delights, kowaachobee,
