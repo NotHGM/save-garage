@@ -8555,5 +8555,9 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "Ключи передачи пришли от резервного сервиса Save Garage за {0} с.",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "Ключи передачи пришли от консоли сообщества в пуле Save Garage за {0} с.",
 "Transfer keys came from your own PS5 in {0} s.": "Ключи передачи пришли от твоей собственной PS5 за {0} с.",
-"No transfer keys yet for this try.": "Для этой попытки ключей передачи пока нет."
+"No transfer keys yet for this try.": "Для этой попытки ключей передачи пока нет.",
+"{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "Из них {0} не занимает место в гараже: стоит на парковке снаружи, на штрафстоянке или на хранении.",
+"{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "Из них {0} не занимают место в гараже: стоят на парковке снаружи, на штрафстоянке или на хранении.",
+"This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "У этого персонажа не осталось свободных мест в инвентаре, поэтому типы боеприпасов, которых он не носит, добавить нельзя.",
+"Undo another pick here or under Consumables.": "Отмените другой выбор здесь или в разделе «Расходные предметы»."
 }

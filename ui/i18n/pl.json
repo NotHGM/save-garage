@@ -8555,5 +8555,9 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "Klucze transferu przyszły z zapasowej usługi Save Garage w {0} s.",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "Klucze transferu przyszły z konsoli społeczności w puli Save Garage w {0} s.",
 "Transfer keys came from your own PS5 in {0} s.": "Klucze transferu przyszły z twojej własnej PS5 w {0} s.",
-"No transfer keys yet for this try.": "Na razie brak kluczy transferu dla tej próby."
+"No transfer keys yet for this try.": "Na razie brak kluczy transferu dla tej próby.",
+"{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "Bez miejsca w garażu: {0} z nich (na parkingu na zewnątrz, odholowany albo w przechowalni).",
+"{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "Bez miejsca w garażu: {0} z nich (na parkingu na zewnątrz, odholowane albo w przechowalni).",
+"This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "Ta postać nie ma już wolnych miejsc w ekwipunku, więc nie można dodać rodzajów amunicji, których nie nosi.",
+"Undo another pick here or under Consumables.": "Cofnij inny wybór tutaj albo w Przedmioty zużywalne."
 }

@@ -8555,5 +8555,9 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "転送キーは Save Garage のバックアップサービスから {0} 秒で届きました。",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "転送キーは Save Garage プールのコミュニティコンソールから {0} 秒で届きました。",
 "Transfer keys came from your own PS5 in {0} s.": "転送キーは自分の PS5 から {0} 秒で届きました。",
-"No transfer keys yet for this try.": "この試行の転送キーはまだ届いていません。"
+"No transfer keys yet for this try.": "この試行の転送キーはまだ届いていません。",
+"{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "そのうち{0}台はガレージのスペースを使っていません：外の駐車場にあるか、押収中か、保管中です。",
+"{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "そのうち{0}台はガレージのスペースを使っていません：外の駐車場にあるか、押収中か、保管中です。",
+"This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "このキャラクターにはインベントリの空き枠がないため、持っていない種類の弾薬は追加できません。",
+"Undo another pick here or under Consumables.": "ここか「消耗品」で、ほかの選択を元に戻してください。"
 }

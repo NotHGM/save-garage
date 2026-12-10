@@ -8558,5 +8558,9 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "传输密钥由 Save Garage 的备用服务提供，用时 {0} 秒。",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "传输密钥由 Save Garage 池中的一台社区主机提供，用时 {0} 秒。",
 "Transfer keys came from your own PS5 in {0} s.": "传输密钥由你自己的 PS5 提供，用时 {0} 秒。",
-"No transfer keys yet for this try.": "这次尝试还没有拿到传输密钥。"
+"No transfer keys yet for this try.": "这次尝试还没有拿到传输密钥。",
+"{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "其中 {0} 辆不占车库车位：停在外面的停车场、被扣押或存放中。",
+"{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "其中 {0} 辆不占车库车位：停在外面的停车场、被扣押或存放中。",
+"This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "这个角色已没有空闲的物品栏位，所以无法添加未携带的弹药种类。",
+"Undo another pick here or under Consumables.": "在这里或“消耗品”中撤销另一个选择。"
 }

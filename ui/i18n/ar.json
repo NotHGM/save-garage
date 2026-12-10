@@ -8555,5 +8555,9 @@
 "Transfer keys came from Save Garage’s backup service in {0} s.": "جاءت مفاتيح النقل من خدمة Save Garage الاحتياطية خلال {0} ثانية.",
 "Transfer keys came from a community console in the Save Garage pool in {0} s.": "جاءت مفاتيح النقل من منصة مجتمع في تجمّع Save Garage خلال {0} ثانية.",
 "Transfer keys came from your own PS5 in {0} s.": "جاءت مفاتيح النقل من جهاز PS5 الخاص بك خلال {0} ثانية.",
-"No transfer keys yet for this try.": "لا توجد مفاتيح نقل لهذه المحاولة بعد."
+"No transfer keys yet for this try.": "لا توجد مفاتيح نقل لهذه المحاولة بعد.",
+"{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "{0} منها لا تشغل مكانًا في مرآب: إنها في الموقف خارجه أو محجوزة أو في المخزن.",
+"{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "{0} منها لا تشغل مكانًا في مرآب: إنها في الموقف خارجه أو محجوزة أو في المخزن.",
+"This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "لم يعد لدى هذه الشخصية خانات مخزون فارغة، لذا لا يمكن إضافة أنواع ذخيرة لا تحملها.",
+"Undo another pick here or under Consumables.": "تراجع عن اختيار آخر هنا أو في المواد الاستهلاكية."
 }
