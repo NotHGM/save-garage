@@ -69,6 +69,18 @@ def stamp(seconds_ago):
     return time.strftime('%Y%m%d-%H%M%S', time.localtime(time.time() - seconds_ago))
 
 
+def can_symlink():
+    """Whether this system lets the tests make a symbolic link (Windows only with Developer Mode or as an administrator)."""
+    if os.name != 'nt':
+        return True
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            os.symlink(d, os.path.join(d, 'link'), target_is_directory=True)
+            return True
+        except OSError:
+            return False
+
+
 class RecoveryTests(unittest.TestCase):
     def test_offline_picker_lists_complete_sessions_and_supported_slot_names(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(app, 'DATA', Path(folder)):
@@ -630,25 +642,28 @@ class LocalDeleteTests(unittest.TestCase):
 
             # Refused when a link on the way leads out of the data folder (a sessions folder or a console's folder
             # linked elsewhere): what it points to stays
-            with tempfile.TemporaryDirectory() as outside:
-                elsewhere = Path(outside) / 'sessions'
-                make_session(elsewhere / stamp(120))
-                console = Path(folder) / 'consoles' / CONSOLE['hostId']
-                console.mkdir(parents=True, exist_ok=True)
-                (console / 'sessions').symlink_to(elsewhere, target_is_directory=True)
-                for kind, item in (('download', stamp(120)), ('download', CONSOLE['hostId'] + '/' + stamp(120))):
-                    app.STATE['console'] = CONSOLE if '/' not in item else None
-                    status, body = post('/api/local-delete', {'kind': kind, 'id': item})
-                    self.assertEqual((status, body['error']), (409, 'bad_slot'), item)
+            # (Windows makes a link only with Developer Mode or as an administrator, WinError 1314: then this part
+            # can't run, GitHub #280)
+            if can_symlink():
+                with tempfile.TemporaryDirectory() as outside:
+                    elsewhere = Path(outside) / 'sessions'
+                    make_session(elsewhere / stamp(120))
+                    console = Path(folder) / 'consoles' / CONSOLE['hostId']
+                    console.mkdir(parents=True, exist_ok=True)
+                    (console / 'sessions').symlink_to(elsewhere, target_is_directory=True)
+                    for kind, item in (('download', stamp(120)), ('download', CONSOLE['hostId'] + '/' + stamp(120))):
+                        app.STATE['console'] = CONSOLE if '/' not in item else None
+                        status, body = post('/api/local-delete', {'kind': kind, 'id': item})
+                        self.assertEqual((status, body['error']), (409, 'bad_slot'), item)
+                        self.assertTrue((elsewhere / stamp(120)).is_dir())
+                    (console / 'sessions').unlink()
+                    linked = Path(folder) / 'consoles' / 'aabbccddeeff'
+                    linked.symlink_to(Path(outside), target_is_directory=True)
+                    status, body = post('/api/local-delete', {'kind': 'download', 'id': 'aabbccddeeff/' + stamp(120)})
+                    self.assertEqual((status, body['error']), (409, 'bad_slot'))
                     self.assertTrue((elsewhere / stamp(120)).is_dir())
-                (console / 'sessions').unlink()
-                linked = Path(folder) / 'consoles' / 'aabbccddeeff'
-                linked.symlink_to(Path(outside), target_is_directory=True)
-                status, body = post('/api/local-delete', {'kind': 'download', 'id': 'aabbccddeeff/' + stamp(120)})
-                self.assertEqual((status, body['error']), (409, 'bad_slot'))
-                self.assertTrue((elsewhere / stamp(120)).is_dir())
-                linked.unlink()
-                app.STATE['console'] = CONSOLE
+                    linked.unlink()
+                    app.STATE['console'] = CONSOLE
 
             # Refused while a job is running
             app.JOB['status'] = 'running'

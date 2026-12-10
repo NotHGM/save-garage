@@ -165,6 +165,7 @@ class RunAsArm64(unittest.TestCase):
         self.assertIn('TerminateProcess', k.calls)
         self.assertEqual(k.live, {'lists': 0, 'handles': set()})
 
+    @unittest.skipIf(sys.platform == 'win32', 'checks what happens off Windows (no ctypes.WinDLL)')
     def test_not_windows_is_a_refusal(self):
         with self.assertRaises(AttributeError):                     # no ctypes.WinDLL here
             nb.run_as_arm64(COMMAND, 30)

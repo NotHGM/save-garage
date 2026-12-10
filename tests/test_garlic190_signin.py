@@ -24,6 +24,14 @@ NO_PROXY_ENV = {n: '' for n in ('http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTP
                                 'no_proxy', 'NO_PROXY')}
 
 
+def proxy_env(**env):
+    """NO_PROXY_ENV with env set, env's names last: on Windows https_proxy and HTTPS_PROXY are the same variable, and
+    NO_PROXY_ENV's '' set after env's value would undo it (GitHub #280)."""
+    out = {k: v for k, v in NO_PROXY_ENV.items() if k not in env}
+    out.update(env)
+    return out
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(('127.0.0.1', 0))
@@ -115,13 +123,16 @@ class RealCurl(unittest.TestCase):
         with self.assertRaises(garlic.SignInError) as c:
             first_code(g)
         d = c.exception.detail
-        self.assertIn('curl exit code: none (curl could not be started: No such file or directory)', d)
+        # the reason is the system's words, in its language on Windows (GitHub #280): only Save Garage's part is fixed
+        self.assertRegex(d, r'(?m)^curl exit code: none \(curl could not be started: [^\n]+\)$')
+        if os.name != 'nt':
+            self.assertIn('curl exit code: none (curl could not be started: No such file or directory)', d)
         self.assertIn('curl: /nonexistent/curl (curl --version gave nothing)', d)
 
 
 class Proxy(unittest.TestCase):
     def detect(self, server='https://garlicsaves.com', **env):
-        with patch.dict(os.environ, dict(NO_PROXY_ENV, **env)):
+        with patch.dict(os.environ, proxy_env(**env)):
             for k in [k for k, v in os.environ.items() if k.lower().endswith('_proxy') and not v]:
                 del os.environ[k]
             return garlic.Garlic.detect_proxy(server, with_source=True)
@@ -140,7 +151,7 @@ class Proxy(unittest.TestCase):
                          ('http://10.0.0.1:3128', 'http_proxy'))
 
     def test_the_garlic_keeps_where_its_proxy_came_from(self):
-        with patch.dict(os.environ, dict(NO_PROXY_ENV, https_proxy='http://10.0.0.1:3128')):
+        with patch.dict(os.environ, proxy_env(https_proxy='http://10.0.0.1:3128')):
             g = garlic.Garlic()
         self.assertEqual((g.proxy, g.proxy_from), ('http://10.0.0.1:3128', 'https_proxy'))
         self.assertEqual(garlic.Garlic(proxy='http://10.0.0.2:8080').proxy_from, 'config.json')

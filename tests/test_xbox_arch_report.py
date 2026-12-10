@@ -50,6 +50,10 @@ class NativeMachineDetection(unittest.TestCase):
         from types import SimpleNamespace
         from xbox_cloud import native_bridge
         self.nb, self.patch, self.mock, self.ns = native_bridge, patch, MagicMock, SimpleNamespace
+        # no IsWow64Process2 unless a test gives one: on Windows the real call would answer first (GitHub #280)
+        no_kernel32 = patch('ctypes.WinDLL', create=True, side_effect=OSError('no kernel32 in this test'))
+        no_kernel32.start()
+        self.addCleanup(no_kernel32.stop)
 
     def fake_winreg(self, value):
         def query(key, name):

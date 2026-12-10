@@ -355,9 +355,9 @@ class SecurityFixes(unittest.TestCase):
 
     def test_cloud_writes_need_confirmation_and_windows(self):
         c = Controller(app)
-        with self.assertRaises(app.Fail) as e:
-            c.dispatch('upload', {'confirmed': True})
-        if os.name != 'nt':
+        if os.name != 'nt':     # on Windows a confirmed upload is let through and starts a real job (GitHub #280)
+            with self.assertRaises(app.Fail) as e:
+                c.dispatch('upload', {'confirmed': True})
             self.assertEqual(e.exception.code, 'xbox_windows_required')
         fake_os = SimpleNamespace(name='nt', startfile=lambda p: None)
         with patch('xbox_cloud.controller.os', fake_os):

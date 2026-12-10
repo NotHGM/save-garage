@@ -2,6 +2,7 @@
 backup service as HTTP servers on 127.0.0.1, the engine's own Garlic, RelayCrypto and FailoverGarlic through curl) ends
 with exactly one correct result, or a clear error, within its time bound, and the backup service is never sent more
 than one request at a time, nor anything at all when the user switched it off. Nothing goes to a network."""
+import os
 import shutil
 import sys
 import unittest
@@ -11,6 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sendback_sim as sim
 
 SCALE = 40
+# Windows starts a process (each curl) several times slower than Linux or macOS, and every real millisecond counts SCALE
+# times here, so its time bounds get half as much again (GitHub #280); the outcomes checked are the same everywhere
+ALLOWANCE = 1.5 if os.name == 'nt' else 1
 IMAGE = 'sdimg_SAVEDATASARC0000'
 
 
@@ -25,7 +29,7 @@ class SendBack(unittest.TestCase):
         r = sim.Sim(self.engine, sc, SCALE).run()
         with self.subTest(name):
             self.assertIn(r['outcome'], allowed, '%s: %s' % (what, r))
-            self.assertLessEqual(r['seconds'], bound, '%s: %s' % (what, r))
+            self.assertLessEqual(r['seconds'], bound * ALLOWANCE, '%s: %s' % (what, r))
             # exactly one result, the right one (sim.Sim checks it is one of the two images and a save image), or none
             self.assertEqual(r['files'], [IMAGE] if r['outcome'] in ('garlic', 'backup') else [], r)
             self.assertLessEqual(r['relay_max_at_once'], 1, r)
@@ -40,7 +44,7 @@ class SendBack(unittest.TestCase):
         self.assertEqual(r['garlic_results'], 0)                                # GarlicSaves' result is never fetched
 
     def test_long_queue_position(self):
-        self.assertLess(self.scenario('long_queue_position')['seconds'], 25)
+        self.assertLess(self.scenario('long_queue_position')['seconds'], 25 * ALLOWANCE)
 
     def test_stuck(self):
         self.scenario('stuck')
@@ -85,7 +89,7 @@ class SendBack(unittest.TestCase):
     def test_the_next_save_in_an_outage_goes_to_the_backup_first(self):
         r = self.scenario('outage_next_save')
         self.assertEqual(r['again']['outcome'], 'backup', r)
-        self.assertLess(r['again']['seconds'], 15, r)                         # no wait for GarlicSaves to fail again
+        self.assertLess(r['again']['seconds'], 15 * ALLOWANCE, r)             # no wait for GarlicSaves to fail again
 
     def test_both_at_once(self):
         for _ in range(3):
@@ -133,7 +137,7 @@ class SendBackNetwork(unittest.TestCase):
         self.assertEqual(r['data_targets'], ['IPv4', 'IPv4'])
         self.assertEqual(r['closed_by_save_garage'], 1)
         self.assertEqual(r['files'], sorted(sim.PS5_FILES))
-        self.assertLess(r['seconds'], 120)          # the fallback's 20 s, the power waits, two data sessions
+        self.assertLess(r['seconds'], 120 * ALLOWANCE)  # the fallback's 20 s, the power waits, two data sessions
 
     def test_ipv6_stall_without_an_ipv4_path(self):
         r = self.scenario('v6_stall_no_ipv4')

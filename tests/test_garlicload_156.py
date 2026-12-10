@@ -451,7 +451,8 @@ class Limits(unittest.TestCase):
         self.restart(600)
         got = self.store().load()
         self.assertAlmostEqual(got['limited'] - self.mono[0], 3000, delta=0.2)
-        self.assertEqual(oct(self.path.stat().st_mode & 0o777), '0o600')
+        if os.name != 'nt':                 # Windows has no POSIX file mode (GitHub #280)
+            self.assertEqual(oct(self.path.stat().st_mode & 0o777), '0o600')
         self.assertEqual(set(json.loads(self.path.read_text())), {'limited'})   # times only
 
     def test_one_that_ended_is_gone(self):
