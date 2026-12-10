@@ -1,7 +1,9 @@
 /* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
    Car Editor Studio (My Mods), ported in 1.57.0 from expcodes' "Save Garage: My Mods edition"
    (https://github.com/expcodes/save-garage, ui/mm-studio.css, GPL-3.0) with permission of the licence; credited in
-   CREDITS.md. Only the rules of the parts Save Garage took are kept (no high-quality files, no Import 3D models). */
+   CREDITS.md. Only the rules of the parts Save Garage took are kept (no high-quality files, no Import 3D models).
+   Also from his fork, in the second 1.57.0 port: the rules of the presets (.st-mg-on, .st-pre-*), with the handling
+   bars, the fitment mark and the error line added for Save Garage's own data. */
 /* MY MODS: CAR STUDIO (app.js stEditor). Save Garage's own workbench look (2026-12-09): a slim bar on top, the cars in
    a column on the left, the 3D view framed in the middle, a dense parts panel on the right. Square corners, neutral
    hairlines, the Vice sunset as the one accent; rows kept short so a whole category fits without scrolling. */
@@ -187,3 +189,22 @@ body.st-open { overflow: hidden; }
 .st-cams .st-solo[aria-pressed="true"] { background: var(--st-acc); color: var(--st-acc-ink); }
 .st-view .mm-pick { z-index: 30; }
 .st-top .risk, .st-gh .risk { transform: scale(.88); }
+
+/* MY MODS (STUDIO LISTS, 1.57.0 second port): presets, from the fork; handling bars, fitment mark and error line, ours */
+.st-mg-on { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--st-line); }
+.st-mg-on .st-row-n { flex-direction: column; align-items: flex-start; gap: 1px; white-space: normal; }
+.st-mg-on small { font-weight: 500; font-size: 11px; color: var(--st-faint); }
+.st-pre-f { grid-column: 1 / -1; display: flex; gap: 6px; padding: 4px 0 8px; }
+.st-pre-f input { flex: 1; min-width: 0; height: 26px; padding: 0 8px; border: 1px solid var(--st-line-hi); border-radius: 0; background: rgba(255, 255, 255, .03); color: var(--st-text); font: inherit; font-size: 12.5px; outline: none; }
+.st-pre-f input:focus { border-color: rgba(255, 255, 255, .45); }
+.st-pre-b { display: flex; gap: 4px; flex: none; }
+.st-pre-code { grid-column: 1 / -1; width: 100%; margin: 4px 0 8px; padding: 6px 8px; border: 1px solid var(--st-line-hi); border-radius: 0; background: rgba(0, 0, 0, .35); color: var(--st-text); font: 11px/1.4 ui-monospace, Consolas, monospace; resize: vertical; word-break: break-all; min-height: 46px; box-sizing: border-box; }
+.st-row-n .st-only { margin-left: 2px; font-size: 10.5px; }
+.st-tag.st-fit { display: inline-flex; align-items: center; gap: 3px; }
+.st-tag.st-fit .icon { width: 11px; height: 11px; }
+.st-err { color: #ff8a80; }
+.st-hand-r { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; }
+.st-hand-k { color: var(--st-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-hand-bar { height: 4px; background: rgba(255, 255, 255, .07); }
+.st-hand-bar i { display: block; height: 100%; background: var(--st-acc); }
+.st-hand-v { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
