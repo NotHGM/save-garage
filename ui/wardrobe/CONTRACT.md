@@ -95,7 +95,7 @@ version query (`new URL(import.meta.url).search`).
 | `toast(text, kind)` | the page's toast ('ok', 'info', 'error') |
 | `outfitEditor(force?)` | Promise of `GET /api/outfit-editor?file=` for the open save (null without one) |
 | `editorDraft(who)` | a copy of the save's Outfit editor draft for a character: `{slots: {slotHex: target or null}, acknowledgeUnverified?, allowUntested?}` |
-| `stageSlot(who, slot, target)` | puts a target into that outfit slot of the draft (app.js oeSet: undo step, Saved outfits conflicts, auto check). The page's Save edits writes it |
+| `stageSlot(who, slot, target, opts?)` | puts a target into that outfit slot of the draft (app.js oeSet: undo step, Saved outfits conflicts, auto check). The page's Save edits writes it. `opts`: `{allowUntested, acknowledgeUnverified}`, the character's two switches as the Outfit editor keeps them (set in the draft first; a key left out is left as it is) |
 | `lastCheck()` | the page's last `/api/outfit-editor/check` result for the open save, or null |
 | `outfitSlots(who)` | the save's outfit slots, after `outfitEditor()`: `[{slot, number, listed, name, empty, pieces, free, edited, staged}]` (number as the Outfit editor counts them; name the game's outfit name or ''; free: a new outfit may go there (app.js oeFree); edited: changed in the edits; staged: 'add', 'replace', 'clear' when Saved outfits stages something there, else null); [] without a save |
 | `close()` | turns the preview off and redraws |
@@ -116,6 +116,7 @@ Lane H may add members (documented here first); nobody removes one while a modul
 | `css(name)` | adds `ui/wardrobe/<name>` as a stylesheet once (with the version query) |
 | `region(name)` | the shell element of a region (section 8) |
 | `announce(text)` | the live region (screen readers): English in, translated by `t()`; the same text twice is read twice |
+| `exports` | every module's exports by name, frozen, set before any `create`: `ctx.exports.viewer.AUTO_FRAME`, `ctx.exports.data.CATEGORIES`, `ctx.exports.builder.STATUS`... Read constants here instead of copying them |
 | `setWho(who)` | dress the other character, as the bar's Lucia and Jason buttons do (store, `char:change`, data.load, the 3D view); a Promise. Use it instead of clicking the bar |
 | `layout()` | the shell's layout now: 'desktop' (1280 px and wider), 'compact' (1024 to 1279), 'tablet' (700 to 1023), 'phone' (under 700); `layout:change` says when it changes |
 | `prefs.get(k, default)`, `prefs.set(k, v)` | small preferences in localStorage `sg-wdx-prefs` (JSON) |
@@ -157,7 +158,8 @@ State (`initialState`):
 API: `get()`, `set(patch, {silent})` (top-level keys replaced whole; `outfits` is ignored here),
 `subscribe(fn(state, prev, keys), keys?)` -> unsubscribe, `outfit(who?)`, `commit(outfit, {label, who})` -> bool,
 `undo(who?)`, `redo(who?)`, `canUndo(who?)`, `canRedo(who?)`, `history(who?)` -> `{undo: [label], redo: [label]}`,
-`reset(who?)` (empty draft, no history), `persist()`, `restore()`, `ext(lane)` -> that lane's mutable object,
+`reset(who?)` (empty draft, no history), `seed(who, outfit)` (lane E: the starting draft, what the save has on,
+when the character has no draft and no history yet; not an undo step), `persist()`, `restore()`, `ext(lane)` -> that lane's mutable object,
 `dispose()`. Exports also `WHO`, `QUALITIES`, `CAMERAS`, `HISTORY_MAX` (100 steps per character), `DRAFT_KEY`,
 `emptyOutfit(who)`, `piece(id, state)`, `initialState(opts)`.
 
@@ -226,7 +228,8 @@ Instance:
   swatches are `item(id).colours`). Search uses window.SGSearch (ui/garmentsearch.js) in the page language and English.
 - `item(id, who)` -> Item | null; `group(id, who)` -> `{model, ids}`.
 - `categories(who)` -> `[{id, label, count, subs: [{id, label, count}]}]`.
-- `thumb(id, who)` -> `{url}` | `{sheet, x, y, w, h}` | null.
+- `thumb(id, who)` -> `{url}` | `{sheet, x, y, w, h, sw, sh}` | null (sw, sh: the whole sheet's size in pixels, for
+  `background-size`).
 - `storyLooks(who)` -> Promise `[Look]` (the manifest's looks plus the game's bundled outfits from `/api/garments`).
 - `saveOutfits(who)` -> Promise `[Look]` (the save's 11 outfit slots and "Wearing now", `/api/outfit-editor`).
 - `names(ids, who)` -> Promise `{id: name}` in the page language (`/api/garment-names`).
@@ -235,7 +238,8 @@ Instance:
 Exports `CAMERAS` (full, upper, face, hands, feet, back, three-quarter: keys 1 to 7), `AUTO_FRAME` (category ->
 preset). Instance: `mount(el)`, `setCharacter(who, {shape})`, `dress(pieces)` (exactly these pieces, web tier first,
 HD swapped in place when quality is 'hd'; resolves when the web tier is drawn), `preview(id)` / `endPreview()` (web
-tier only, after `PREVIEW_DELAY`, aborted on end), `camera(name, {instant})` (or 'reset'), `highlight(id|null)`,
+tier only, started at once: Browse has already waited `PREVIEW_DELAY` or `LONG_PRESS` before it emits item:preview, so
+the viewer adds no delay of its own; aborted on end), `camera(name, {instant})` (or 'reset'), `highlight(id|null)`,
 `setHidden(id, bool)`, `setQuality(q)`, `setStage(stage)` (lane B's `{apply({THREE, scene, camera, renderer}),
 dispose()}`, applied whenever the scene is built), `renderTo(w, h, {transparent, scale})` -> Promise<Blob|null> PNG
 off-screen, `stats()` -> `{fps, frameMs, drawCalls, triangles, gpuBytes, hd: {done, total}, tier}`, `three()` ->
@@ -258,7 +262,7 @@ transparent})` -> Promise<Blob|null>. Light = `{colour: '#rrggbb', intensity: 0.
 Real three.js lights only. SSAO and accumulated anti-aliasing only in Photo mode.
 
 ### browse.js (lane D)
-Exports `PREVIEW_DELAY` 120, `MAX_TILES` 60. Instance: `mount(el)`, `refresh()`, `setCategory(cat, sub)`,
+Exports `PREVIEW_DELAY` 120, `MAX_TILES` 60, `LONG_PRESS` 380 (ms of touch before a preview). Instance: `mount(el)`, `refresh()`, `setCategory(cat, sub)`,
 `focusSearch()`, `reveal(id)`. Emits item:try, item:preview, item:preview-end, item:fav. Reads `data.query`,
 `data.item`, `data.thumb`, `builder.status`, `looks.isFavourite`. Keyboard: roving tabindex, arrows move, Enter
 wears, Space previews, F favourites. Hover (desktop) or long-press (touch) previews; tiles are buttons named with
@@ -277,7 +281,10 @@ Actions (`{type, who?, ...}`; `who` defaults to the store's):
 `layers`/`pieceLayers` stay; the state defaults to what the game writes for it: `shown`, `guessStates`,
 `modelStates` of `/api/outfit-editor`), `remove {id}`, `state {id, state}`, `hide {id, hidden}` (view only),
 `pin {id, pinned}` (kept by Randomise and Clear with keepPinned), `clear {keepPinned?}`, `load {outfit}`,
-`slot {slot}` (the save's outfit slot to write into), `label {label}`, `allow {on}` (allowUnwritten, Experimental).
+`slot {slot}` (the save's outfit slot to write into), `label {label}`, `allow {on}` (allowUnwritten, Experimental),
+`untested {on}` (allowUntested: "Allow pieces with an untested way of wearing", per character), `acknowledge {on}`
+(acknowledgeUnverified: "Save this way of wearing anyway"). `stage()` passes the last two to `host.stageSlot` as its
+`opts`.
 
 ### looks.js (lane F)
 Exports `STYLE_TAGS` (everyday, street, smart, night, beach, sport, work, heist, biker, retro, dark, bright, story),
@@ -309,8 +316,8 @@ What the shell draws and does:
   the assets have the HD+ tier; not on phones), the Browse drawer button (tablet), full screen (phone), Keyboard
   shortcuts.
 - Panels: Looks and Browse are each in a `section.wdx-panel` with the shell's heading (`h3.wdx-ph`: "Looks",
-  "Browse"), and the Wearing region in `section.wdx-wear` with its heading "Wearing". A module draws no title of its
-  own for its region.
+  "Browse"); Looks and Browse draw no title of their own. The Wearing region is in `section.wdx-wearbox` (named
+  "Wearing" for screen readers) with no shell heading: the builder draws its own head (title, count, Clear all).
 - The footer (sticky at the bottom): "n pieces on." and one pill per status from the last `check:result` (icon and
   words, never colour alone), "Loading n of m" or "HD n of m" from `viewer:progress` (not on phones: lane A's stage
   indicator says it there), Share (emits `share:open` only; the Share module opens its sheet on it), Write to save. On phones a tab bar: Looks,
@@ -332,14 +339,15 @@ What the shell draws and does:
 ## 7. Data shapes
 
 ```
-Outfit = {who, slot: hex8|null, label: hex8|null, flag: 0..999, allowUnwritten: bool, pieces: [Piece]}
+Outfit = {who, slot: hex8|null, label: hex8|null, flag: 0..999, allowUnwritten: bool, allowUntested?: bool,
+          acknowledgeUnverified?: bool, pieces: [Piece]}
 Piece  = {id: hex8, state: hex8|null, hidden: bool, pinned: bool}           // each id once; state null = builder picks
 Item   = {id: hex8, who, name: string|null, cat: CATEGORIES key, sub: string, slot: hex8|null (the game's wardrobe slot),
           part: string (the 3D slot word: top, bottom, feet, hat, hair...), model: string (colour group key),
           colours: [hex8] (the group, in order), colour: {name, rgb: '#rrggbb'|null, family: FACETS colour|null},
           fits: 'own'|'kit'|'npc'|'story', owned: bool|null, states: [hex8],
           m3d: {web: Src, hd: Src|null, tint, layer: hex8|'', hides: [[hex8, hex]], hair: bool} | null,
-          thumb: {url}|{sheet, x, y, w, h}|null, isNew: bool}
+          thumb: {url}|{sheet, x, y, w, h, sw, sh}|null, isNew: bool}
 Src    = {url, size, meshopt: true}                                           // as app.js m3dManifest's src()
 Look   = {id, who, source: SOURCES key | 'shared', name: string, game: bool (name is game text: data-no-i18n),
           tags: [STYLE_TAGS key], outfit: Outfit, hd: {bytes}|null, thumb: {url}|null}
@@ -360,7 +368,13 @@ words for the reason, app.js oeSay/oeErr); no check yet -> 'unknown'.
   `data-wdx-redo`, `data-wdx-shell`, `data-wdx-css`, and every other `data-wdx-*` index.js draws (`data-wdx-panel-of`,
   `-grip`, `-tab`, `-share`, `-write`, `-write-*`, `-quality`, `-keys*`, `-full-on`, `-full-off`, `-rail-toggle`,
   `-drawer-toggle`, `-snack*`, `-status`, `-counts`, `-load*`, `-note`, `-sum`, `-slot*`, `-dlg-close`). Other lanes
-  name theirs after their module (`data-wdx-browse-*`, `data-wdx-view-*`...).
+  name theirs after their module (`data-wdx-browse-*`, `data-wdx-view-*`...). Classes too: the shell's are
+  `wdx-shell`, `-bar`, `-panel`, `-ph`, `-stage`, `-wearbox`, `-wearing`, `-foot`, `-sum`, `-status`, `-counts`, `-st*`,
+  `-load*`, `-fnote`, `-acts`, `-tabs`, `-tab*`, `-snack*`, `-dlg*`, `-wdiff*`, `-field`, `-fine`, `-warn`, `-keys*`,
+  `-sb`, `-who*`, `-tube`, `-hist`, `-q`, `-back`, `-rail-b`, `-drawer-b`, `-full-b`, `-grip`, `-flip`, `-overlay`,
+  `-live`, `-looks`, `-browse`; a module's start with its module's word or a short prefix of its own (`wdx-lk-`,
+  `wdx-share-`, `wdx-wear-`...). The shell renamed its `wdx-ib`, `wdx-wear`, `wdx-diff` and `wdx-note` to keep clear
+  of the builder's.
 - The shell's state is on `.wdx-shell` for every lane's CSS to read (never to set): `data-wdx-layout` (desktop,
   compact, tablet, phone), `data-wdx-rail` (open, icons, closed), `data-wdx-sheet` (peek, half, full),
   `data-wdx-panel` (looks, browse: the phone's sheet), `data-wdx-full` (phone full screen), `data-wdx-drawer`,
@@ -376,7 +390,8 @@ words for the reason, app.js oeSay/oeErr); no check yet -> 'unknown'.
   with `.wdx`. Colours, radii, spacing and motion come from ui/tokens.css (`--sg-*`). The page's shared classes may be
   used as they are (`btn`, `btn small`, `quiet`, `primary`, `toggle`, `icon`, `vh`), never restyled outside `.wdx`.
 - Icons: the page's sprite, `<svg class="icon" aria-hidden="true"><use href="#i-name"/></svg>` (ids in ui/index.html).
-  A new icon is a request to lane H.
+  A new icon is a request to lane H. For the wardrobe: `i-flask` (experimental), `i-cube` (has a 3D model; "No 3D"
+  draws it struck through or with its words), `i-undo`, `i-redo`, `i-keyboard`, `i-panel`, `i-share`.
 - RTL: Arabic sets `dir="rtl"` on `<html>`. Use logical properties (`inline-start`, `inline-end`, `margin-inline`,
   `inset-inline`) only; the columns mirror by themselves. Turn arrows mirror; the 3D picture and the camera never do.
 - Layout: desktop three columns (Looks 200 to 240 px, Stage flex, Browse 320 to 460 px), Wearing strip and footer
@@ -522,6 +537,12 @@ breaks a caller.
     the lookup, so number templates ("Outfit {0}") are found (lane G's request; share.js's own fill-then-t still works);
     `announce()` translates and repeats.
   - the Share button emits `share:open` only (lane G's request), on the footer and on the phone's tab bar.
+  - builder (lane E's requests): `host.stageSlot(who, slot, target, opts)` with `{allowUntested,
+    acknowledgeUnverified}` (app.js sets them in the Outfit editor's draft first); actions `untested` and
+    `acknowledge`; Outfit fields `allowUntested` and `acknowledgeUnverified`; `store.seed()`. A `toast` with `undo: true`
+    gets the shell's Undo button, which calls `builder.undo()` as the bar's Undo does. `seed` joins the block in section 14
+    when lane E merges (the base stub lacks it). `ctx.t` fills numbers first (D, E,
+    F and G asked; done above).
   - looks (lane F's requests): randomise's `slots` are CATEGORIES keys (part words accepted); a modal `<dialog>` may
     sit in the module's own region (Compare); `viewer.showLook()` planned for the whole HD story look (section 6,
     viewer.js); the rail's icons mode is the Looks module's to draw (section 6, looks.js).
@@ -530,7 +551,8 @@ breaks a caller.
   - events: `layout:change {layout}`; `quality:change` carries `hdplus`; `write:done` is owed once per
     `write:request`; a `toast` with `undo` is the shell's own.
   - index exports: `LAYOUTS`, `SHEETS`, `SHORTCUTS`, `QUALITY_CHOICES`, `layoutFor`, `statusCounts`.
-  - DOM: the Looks and Browse regions sit in shell panels with the shell's headings, Wearing in `section.wdx-wear`;
+  - DOM: the Looks and Browse regions sit in shell panels with the shell's headings, Wearing in `section.wdx-wearbox`
+    (the builder's own head is its title);
     the shell's state attributes on `.wdx-shell`; more reserved `data-wdx-*` names (section 8).
   - HD+ (dev_scratch/research/wardrobe3d/04-hdplus-contract.md): app.js m3dManifest reads the tier only when
     `hdplus.format` is 'save-garage-hdplus/1': each `tiers()` answer gains `hdp` (the HD+ Src or null: characters'
@@ -538,7 +560,12 @@ breaks a caller.
     shell offers "Highest (HD+)" then; it is quality 'hd' plus `ctx.prefs` 'hdplus' true, so the store's QUALITIES and
     the page's quality3d levels stay as they are. Lane A: with quality 'hd' and hdplus on, prefer `src.hdp`, fall back
     to `hd`, then `web`, per piece; never start HD+ on a phone unless picked.
-  - icons in ui/index.html: `i-undo`, `i-redo`, `i-keyboard`, `i-panel`, `i-flask`, `i-share`.
+  - icons in ui/index.html: `i-undo`, `i-redo`, `i-keyboard`, `i-panel`, `i-flask`, `i-share`, `i-cube`.
+  - browse (lane D's requests): `ctx.exports` (AUTO_FRAME and the other modules' constants, so browse drops its copy);
+    `data.thumb()` sprite cells carry `sw`, `sh` (lane C to fill); the hover delay is Browse's alone (`viewer.preview`
+    starts at once); `browse.LONG_PRESS` 380; `i-flask` and `i-cube` for Experimental and "No 3D"; ui/garmentsearch.js
+    `fold()` strips every combining mark (Arabic letters with a hamza, Japanese voiced kana no longer split a word),
+    a shared-file fix made by lane H.
   - words: dev_scratch/i18n/delta_158_wdx_h.py (68 texts, 12 languages).
   - the contract's checked strings: the base shell's placeholder line ("The new Wardrobe is being built...") is gone
     from the page; the footer's first line, Write to save, the Write sheet's title, Keyboard shortcuts and Wearing are
