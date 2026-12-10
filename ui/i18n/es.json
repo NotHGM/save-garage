@@ -8404,5 +8404,13 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage no pudo preparar tu partida guardada para enviarla; no se ha perdido nada. La tarjeta de abajo explica por qué.",
 "First, Save Garage gets your save ready to send.": "Primero, Save Garage prepara tu partida guardada para enviarla.",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "De momento, deja la partida guardada en tu PS5. El paso para borrarla llega cuando tu partida guardada esté lista.",
-"Get it ready": "Prepararla"
+"Get it ready": "Prepararla",
+"The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.": "La PS5 ya se detuvo así antes en este envío y no se ha enviado nada desde entonces, así que lo más probable es que siga siendo el problema.",
+"Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.": "Las claves llegaron del servicio de respaldo de Save Garage, así que el hecho de que GarlicSaves esté ocupado no retrasa este envío.",
+"Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.": "Las claves llegaron de una consola de la comunidad del grupo de Save Garage, así que el hecho de que GarlicSaves esté ocupado no retrasa este envío.",
+"Transfer keys came from GarlicSaves in {0} s.": "Las claves de transferencia llegaron de GarlicSaves en {0} s.",
+"Transfer keys came from Save Garage’s backup service in {0} s.": "Las claves de transferencia llegaron del servicio de respaldo de Save Garage en {0} s.",
+"Transfer keys came from a community console in the Save Garage pool in {0} s.": "Las claves de transferencia llegaron de una consola de la comunidad del grupo de Save Garage en {0} s.",
+"Transfer keys came from your own PS5 in {0} s.": "Las claves de transferencia llegaron de tu propia PS5 en {0} s.",
+"No transfer keys yet for this try.": "Todavía no hay claves de transferencia para este intento."
 }

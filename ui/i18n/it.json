@@ -8404,5 +8404,13 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage non è riuscito a preparare il salvataggio per l’invio; non si è perso nulla. La scheda qui sotto spiega perché.",
 "First, Save Garage gets your save ready to send.": "Prima, Save Garage prepara il tuo salvataggio per l’invio.",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "Per ora lascia il salvataggio sulla PS5. Il passaggio per eliminarlo arriva quando il salvataggio è pronto.",
-"Get it ready": "Preparalo"
+"Get it ready": "Preparalo",
+"The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.": "La PS5 si è già fermata così prima in questo invio e da allora non è stato inviato nulla, quindi molto probabilmente il problema è ancora questo.",
+"Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.": "Le chiavi sono arrivate dal servizio di riserva di Save Garage, quindi GarlicSaves occupato non blocca questo invio.",
+"Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.": "Le chiavi sono arrivate da una console della comunità nel pool di Save Garage, quindi GarlicSaves occupato non blocca questo invio.",
+"Transfer keys came from GarlicSaves in {0} s.": "Le chiavi di trasferimento sono arrivate da GarlicSaves in {0} s.",
+"Transfer keys came from Save Garage’s backup service in {0} s.": "Le chiavi di trasferimento sono arrivate dal servizio di riserva di Save Garage in {0} s.",
+"Transfer keys came from a community console in the Save Garage pool in {0} s.": "Le chiavi di trasferimento sono arrivate da una console della comunità nel pool di Save Garage in {0} s.",
+"Transfer keys came from your own PS5 in {0} s.": "Le chiavi di trasferimento sono arrivate dalla tua PS5 in {0} s.",
+"No transfer keys yet for this try.": "Ancora nessuna chiave di trasferimento per questo tentativo."
 }

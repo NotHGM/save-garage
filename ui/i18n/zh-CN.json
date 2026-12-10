@@ -8407,5 +8407,13 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage 无法准备发送你的存档；没有丢失任何内容。下方的卡片说明了原因。",
 "First, Save Garage gets your save ready to send.": "首先，Save Garage 会准备好要发送的存档。",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "现在请先把存档留在 PS5 上。存档准备好后，才会出现删除它的步骤。",
-"Get it ready": "准备存档"
+"Get it ready": "准备存档",
+"The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.": "PS5 在这次发送中之前就这样停下过，之后没有发送任何内容，所以问题很可能仍是这个。",
+"Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.": "密钥来自 Save Garage 的备用服务，所以 GarlicSaves 繁忙不会拖住这次发送。",
+"Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.": "密钥来自 Save Garage 池中的一台社区主机，所以 GarlicSaves 繁忙不会拖住这次发送。",
+"Transfer keys came from GarlicSaves in {0} s.": "传输密钥由 GarlicSaves 提供，用时 {0} 秒。",
+"Transfer keys came from Save Garage’s backup service in {0} s.": "传输密钥由 Save Garage 的备用服务提供，用时 {0} 秒。",
+"Transfer keys came from a community console in the Save Garage pool in {0} s.": "传输密钥由 Save Garage 池中的一台社区主机提供，用时 {0} 秒。",
+"Transfer keys came from your own PS5 in {0} s.": "传输密钥由你自己的 PS5 提供，用时 {0} 秒。",
+"No transfer keys yet for this try.": "这次尝试还没有拿到传输密钥。"
 }

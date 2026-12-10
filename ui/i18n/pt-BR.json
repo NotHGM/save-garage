@@ -8404,5 +8404,13 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "O Save Garage não conseguiu preparar seu save para enviar; nada foi perdido. O cartão abaixo diz por quê.",
 "First, Save Garage gets your save ready to send.": "Primeiro, o Save Garage prepara seu save para enviar.",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "Por enquanto, mantenha o save no seu PS5. A etapa para apagá-lo vem quando o seu save estiver pronto.",
-"Get it ready": "Preparar"
+"Get it ready": "Preparar",
+"The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.": "O PS5 já parou assim antes neste envio, e nada foi enviado desde então, então este provavelmente ainda é o problema.",
+"Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.": "As chaves vieram do serviço reserva do Save Garage, então o GarlicSaves ocupado não atrasa este envio.",
+"Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.": "As chaves vieram de um console da comunidade no grupo do Save Garage, então o GarlicSaves ocupado não atrasa este envio.",
+"Transfer keys came from GarlicSaves in {0} s.": "As chaves de transferência vieram do GarlicSaves em {0} s.",
+"Transfer keys came from Save Garage’s backup service in {0} s.": "As chaves de transferência vieram do serviço reserva do Save Garage em {0} s.",
+"Transfer keys came from a community console in the Save Garage pool in {0} s.": "As chaves de transferência vieram de um console da comunidade no grupo do Save Garage em {0} s.",
+"Transfer keys came from your own PS5 in {0} s.": "As chaves de transferência vieram do seu próprio PS5 em {0} s.",
+"No transfer keys yet for this try.": "Ainda não há chaves de transferência para esta tentativa."
 }

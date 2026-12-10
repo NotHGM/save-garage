@@ -8404,5 +8404,13 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage はセーブデータを送る準備ができませんでした。何も失われていません。理由は下のカードに書かれています。",
 "First, Save Garage gets your save ready to send.": "まず、Save Garage がセーブデータを送る準備をします。",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "今は PS5 のセーブデータをそのままにしてください。削除する手順は、セーブデータの準備ができてから表示されます。",
-"Get it ready": "準備する"
+"Get it ready": "準備する",
+"The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.": "この送信中に PS5 は前にもこのように止まり、それ以降は何も送られていません。そのため、おそらくまだこれが問題です。",
+"Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.": "キーは Save Garage のバックアップサービスから届いたので、GarlicSaves が混み合っていてもこの送信は止まりません。",
+"Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.": "キーは Save Garage プールのコミュニティコンソールから届いたので、GarlicSaves が混み合っていてもこの送信は止まりません。",
+"Transfer keys came from GarlicSaves in {0} s.": "転送キーは GarlicSaves から {0} 秒で届きました。",
+"Transfer keys came from Save Garage’s backup service in {0} s.": "転送キーは Save Garage のバックアップサービスから {0} 秒で届きました。",
+"Transfer keys came from a community console in the Save Garage pool in {0} s.": "転送キーは Save Garage プールのコミュニティコンソールから {0} 秒で届きました。",
+"Transfer keys came from your own PS5 in {0} s.": "転送キーは自分の PS5 から {0} 秒で届きました。",
+"No transfer keys yet for this try.": "この試行の転送キーはまだ届いていません。"
 }

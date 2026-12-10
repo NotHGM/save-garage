@@ -8404,5 +8404,13 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "تعذّر على Save Garage تجهيز حفظك للإرسال؛ لم يضِع شيء. البطاقة أدناه توضّح السبب.",
 "First, Save Garage gets your save ready to send.": "أولًا، يجهّز Save Garage حفظك للإرسال.",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "أبقِ الحفظ على PS5 الآن. تأتي خطوة حذفه بعد أن يصبح حفظك جاهزًا.",
-"Get it ready": "جهّزه"
+"Get it ready": "جهّزه",
+"The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.": "توقف جهاز PS5 بهذه الطريقة في وقت سابق من هذا الإرسال، ولم يُرسَل شيء منذ ذلك الحين، لذا فهذه على الأرجح ما زالت المشكلة.",
+"Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.": "جاءت المفاتيح من خدمة Save Garage الاحتياطية، لذلك لا يؤخر انشغال GarlicSaves هذا الإرسال.",
+"Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.": "جاءت المفاتيح من منصة مجتمع في تجمّع Save Garage، لذلك لا يؤخر انشغال GarlicSaves هذا الإرسال.",
+"Transfer keys came from GarlicSaves in {0} s.": "جاءت مفاتيح النقل من GarlicSaves خلال {0} ثانية.",
+"Transfer keys came from Save Garage’s backup service in {0} s.": "جاءت مفاتيح النقل من خدمة Save Garage الاحتياطية خلال {0} ثانية.",
+"Transfer keys came from a community console in the Save Garage pool in {0} s.": "جاءت مفاتيح النقل من منصة مجتمع في تجمّع Save Garage خلال {0} ثانية.",
+"Transfer keys came from your own PS5 in {0} s.": "جاءت مفاتيح النقل من جهاز PS5 الخاص بك خلال {0} ثانية.",
+"No transfer keys yet for this try.": "لا توجد مفاتيح نقل لهذه المحاولة بعد."
 }

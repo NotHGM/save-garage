@@ -8404,5 +8404,13 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage kon je save niet klaarmaken om te versturen; er is niets verloren. De kaart hieronder zegt waarom.",
 "First, Save Garage gets your save ready to send.": "Eerst maakt Save Garage je save klaar om te versturen.",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "Laat de save voorlopig op je PS5 staan. De stap om hem te verwijderen komt zodra je save klaar is.",
-"Get it ready": "Klaarmaken"
+"Get it ready": "Klaarmaken",
+"The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.": "De PS5 stopte eerder in deze verzending al op deze manier, en sindsdien is er niets verstuurd, dus dit is waarschijnlijk nog steeds het probleem.",
+"Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.": "De sleutels kwamen van de reservedienst van Save Garage, dus een druk GarlicSaves houdt deze verzending niet op.",
+"Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.": "De sleutels kwamen van een communityconsole in de Save Garage-pool, dus een druk GarlicSaves houdt deze verzending niet op.",
+"Transfer keys came from GarlicSaves in {0} s.": "De overdrachtssleutels kwamen in {0} s van GarlicSaves.",
+"Transfer keys came from Save Garage’s backup service in {0} s.": "De overdrachtssleutels kwamen in {0} s van de reservedienst van Save Garage.",
+"Transfer keys came from a community console in the Save Garage pool in {0} s.": "De overdrachtssleutels kwamen in {0} s van een communityconsole in de Save Garage-pool.",
+"Transfer keys came from your own PS5 in {0} s.": "De overdrachtssleutels kwamen in {0} s van je eigen PS5.",
+"No transfer keys yet for this try.": "Nog geen overdrachtssleutels voor deze poging."
 }

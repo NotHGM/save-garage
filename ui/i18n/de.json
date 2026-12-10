@@ -8404,5 +8404,13 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage konnte deinen Spielstand nicht zum Senden vorbereiten; nichts ist verloren. Die Karte unten sagt, warum.",
 "First, Save Garage gets your save ready to send.": "Zuerst bereitet Save Garage deinen Spielstand zum Senden vor.",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "Lass den Spielstand vorerst auf deiner PS5. Der Schritt zum Löschen kommt, sobald dein Spielstand bereit ist.",
-"Get it ready": "Vorbereiten"
+"Get it ready": "Vorbereiten",
+"The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.": "Die PS5 hat bei diesem Senden schon einmal so angehalten, und seitdem wurde nichts gesendet. Das ist also höchstwahrscheinlich immer noch das Problem.",
+"Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.": "Die Schlüssel kamen vom Ersatzdienst von Save Garage, deshalb hält ein ausgelastetes GarlicSaves dieses Senden nicht auf.",
+"Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.": "Die Schlüssel kamen von einer Community-Konsole im Save-Garage-Pool, deshalb hält ein ausgelastetes GarlicSaves dieses Senden nicht auf.",
+"Transfer keys came from GarlicSaves in {0} s.": "Die Übertragungsschlüssel kamen in {0} s von GarlicSaves.",
+"Transfer keys came from Save Garage’s backup service in {0} s.": "Die Übertragungsschlüssel kamen in {0} s vom Ersatzdienst von Save Garage.",
+"Transfer keys came from a community console in the Save Garage pool in {0} s.": "Die Übertragungsschlüssel kamen in {0} s von einer Community-Konsole im Save-Garage-Pool.",
+"Transfer keys came from your own PS5 in {0} s.": "Die Übertragungsschlüssel kamen in {0} s von deiner eigenen PS5.",
+"No transfer keys yet for this try.": "Für diesen Versuch gibt es noch keine Übertragungsschlüssel."
 }
