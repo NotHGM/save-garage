@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
@@ -42,7 +43,7 @@ MODULE = between(JS, '  // GarlicSaves limits the jobs it takes', '  const IPV4_
 
 def node(body):
     script = STUBS + MODULE + '\n' + body
-    out = subprocess.run(['node', '-e', script], capture_output=True, text=True)
+    out = nodescript.run(['node', '-e', script], capture_output=True, text=True)
     if out.returncode:
         raise AssertionError(out.stderr[-2000:])
     return json.loads(out.stdout)

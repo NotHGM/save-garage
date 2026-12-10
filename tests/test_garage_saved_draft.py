@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 UI = Path(__file__).resolve().parents[1] / 'ui' / 'app.js'
 
@@ -72,7 +73,7 @@ eval(take('  function seedDraft(s)', '  const draftList') +
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class SavedGarageDraft(unittest.TestCase):
     def test_reopen_keeps_edits_local_to_the_original_save(self):
-        result = subprocess.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
+        result = nodescript.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_gaTidy_drops_per_car_edits_on_spot_remove_and_shared_replace(self):
@@ -126,7 +127,7 @@ eval(take('  function seedDraft(s)', '  const draftList') +
   }
 `);
 """
-        result = subprocess.run(['node', '-e', tidy_script, str(UI)], capture_output=True, text=True, timeout=60)
+        result = nodescript.run(['node', '-e', tidy_script, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_gaTidy_drops_per_car_edits_of_a_loose_car_removed_by_its_guid(self):
@@ -180,5 +181,5 @@ eval(take('  function seedDraft(s)', '  const draftList') +
   }
 `);
 """
-        result = subprocess.run(['node', '-e', tidy_script, str(UI)], capture_output=True, text=True, timeout=60)
+        result = nodescript.run(['node', '-e', tidy_script, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)

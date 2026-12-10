@@ -20,6 +20,7 @@ import synth  # noqa: F401  (adds engine/ to sys.path)
 import test_garage_upgrades as tu
 import featurelib as fl
 import garage
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
@@ -108,7 +109,7 @@ class Page(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node is not on this computer')
     def test_the_reason_named(self):
-        out = json.loads(subprocess.run(['node', '-e', NODE, str(UI)], capture_output=True, text=True, check=True).stdout)
+        out = json.loads(nodescript.run(['node', '-e', NODE, str(UI)], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(out['limit'][0], 'limit')
         self.assertIn('The phone lists at most 40 vehicles, and this save has 40 with your picks.', out['limit'][1])
         self.assertIn('even with spots free', out['limit'][1])

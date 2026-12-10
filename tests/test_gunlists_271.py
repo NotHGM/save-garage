@@ -29,6 +29,7 @@ from test_guns_copy_recipes import col, make_save
 from test_guns_keep_rewards import reward_save
 from test_guns_standout import K_AW, K_CNT, K_IDS, LYLE, OTHER_AWARDS, RIDE_FREE, pickup_save, player
 from test_variant_unlock_states import A, B, C, D, unlock_section
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
@@ -247,7 +248,7 @@ for (const way of ['both', 'lucia', 'jason', 'pickup', '']) {
 }
 console.log(JSON.stringify(out));
 """
-        r = subprocess.run(['node', '-e', js], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', js], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         got = json.loads(r.stdout)
         for way in ('both', 'lucia', 'jason', 'pickup'):

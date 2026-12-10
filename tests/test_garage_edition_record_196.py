@@ -36,6 +36,7 @@ import test_garage_upgrades as tu
 import featurelib as fl
 import garage
 import money
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
@@ -201,7 +202,7 @@ class Page(unittest.TestCase):
         want = {c['model']: garage._record_mode({'model': int(c['model'], 16), 'edition': False, 'record': 'auto'})
                 for c in cat}
         eds = [hexm(n) for n in EDITION_ROWS]
-        p = subprocess.run(['node', '-e', PAGE, str(UI)], input=json.dumps({'cat': cat, 'want': want, 'eds': eds}),
+        p = nodescript.run(['node', '-e', PAGE, str(UI)], input=json.dumps({'cat': cat, 'want': want, 'eds': eds}),
                            capture_output=True, text=True, timeout=120)
         if p.returncode:
             raise AssertionError(p.stderr)

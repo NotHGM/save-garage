@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
@@ -67,7 +68,7 @@ console.log(JSON.stringify(out));
 class Target(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.out = json.loads(subprocess.run(['node', '-e', NODE, str(UI)], capture_output=True, text=True, check=True).stdout)
+        cls.out = json.loads(nodescript.run(['node', '-e', NODE, str(UI)], capture_output=True, text=True, check=True).stdout)
 
     def ids(self, name, part):
         return [o['id'] for o in self.out[name]['t'][part]]

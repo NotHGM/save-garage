@@ -27,6 +27,7 @@ import test_garage_upgrades as tu
 import featurelib as fl
 import garage
 import money
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 M32 = 0xffffffff
@@ -192,7 +193,7 @@ S.ga.replaceFor = {file: 'F', spot: 'p:0', ident: '00001001'};
 gaReplacePick('F', '16186345', true); out.noLook = gaEdit(g).replace;
 console.log(JSON.stringify(out));
 """
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout), {
             'police': [{'key': '00001001', 'model': '36f2d2cf', 'police': True}], 'label': "Police '19 Buffalo",

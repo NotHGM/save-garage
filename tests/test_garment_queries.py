@@ -18,6 +18,7 @@ import garmentnames as GN
 import garments
 import itemcatalog as IC
 import items
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JS = ROOT / 'ui' / 'garmentsearch.js'
@@ -124,7 +125,7 @@ for (const q of queries) {{
   out[q] = [...fam.values()].sort((a, b) => (b.full - a.full) || b.sc - a.sc || a.name.localeCompare(b.name)).slice(0, 8);
 }}
 console.log(JSON.stringify(out));"""
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=120)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=120)
         if r.returncode:
             raise AssertionError(r.stderr)
         cls.got = json.loads(r.stdout)

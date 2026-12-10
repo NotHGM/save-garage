@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui'
@@ -24,7 +25,7 @@ EM = '—'
 
 def node(script, cwd=None):
     # --preserve-symlinks: three.js's add-ons (linked into the sandbox) find the sandbox's 'three'
-    r = subprocess.run([NODE, '--preserve-symlinks', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=120, cwd=cwd)
+    r = nodescript.run([NODE, '--preserve-symlinks', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=120, cwd=cwd)
     if r.returncode != 0:
         raise AssertionError(r.stderr or r.stdout)
     return json.loads(r.stdout.strip().splitlines()[-1])

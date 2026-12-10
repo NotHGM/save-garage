@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
@@ -111,7 +112,7 @@ class ProblemButton(unittest.TestCase):
         btn = cut(self.js, '  const compExpBtn = ', '\n')
         expr = re.search(r"cp3Problem\(esc\('This is an experiment, and experiments are off\.'\), "
                          r"esc\('Turn on Experimental at the top of this tab\.'\)\) \+ compExpBtn\(\)", self.js).group(0)
-        html = json.loads(subprocess.run(['node', '-e', NODE % (problem, btn, expr)], capture_output=True, text=True,
+        html = json.loads(nodescript.run(['node', '-e', NODE % (problem, btn, expr)], capture_output=True, text=True,
                                          check=True).stdout)
         self.assertTrue(html.startswith('<div class="cp3-problem" data-problem>'), html[:80])
         self.assertTrue(html.endswith('<button type="button" class="btn small" data-act="comp-exp-goto">'
@@ -120,7 +121,7 @@ class ProblemButton(unittest.TestCase):
         self.assertEqual(html.count('<button'), 1)
         self.assertIn('<b>How to fix it:</b> Turn on Experimental at the top of this tab.</p></div></div><button', html)
         # the way it was: the button's HTML inside the card's class attribute
-        bad = json.loads(subprocess.run(['node', '-e', NODE % (problem, btn, "cp3Problem('a', 'b', compExpBtn())")],
+        bad = json.loads(nodescript.run(['node', '-e', NODE % (problem, btn, "cp3Problem('a', 'b', compExpBtn())")],
                                         capture_output=True, text=True, check=True).stdout)
         self.assertIn('class="cp3-problem <button', bad)
 

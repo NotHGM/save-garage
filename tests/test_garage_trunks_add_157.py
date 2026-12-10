@@ -22,6 +22,7 @@ import garagetrunks as gtr  # noqa: E402
 import money  # noqa: E402
 from test_garage_upgrades import _make_garage_save  # noqa: E402
 from test_vehicles_all_discovered import veh_save  # noqa: E402
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 J = money.joaat
@@ -263,7 +264,7 @@ class ValuesAndNames(unittest.TestCase):
         self.assertNotRegex(js[js.index('function gaTrunks('):js.index('function gaTrunkRender(')], r'\b3600\b|356\.4k|158\.4k')
         node = 'const unit=180,qtyMax=99,f=d=>Math.max(1,Math.min(qtyMax,Math.floor(Math.max(unit,d)/unit)));' \
                'console.log(JSON.stringify([f(17820),f(10000),f(1),f(1e9)]))'
-        r = subprocess.run(['node', '-e', node], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', node], capture_output=True, text=True, timeout=60)
         self.assertEqual(json.loads(r.stdout), [99, 55, 1, 99])
 
 

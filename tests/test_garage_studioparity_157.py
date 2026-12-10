@@ -22,6 +22,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_garage_studiolists_157 as SL  # noqa: E402
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
@@ -96,7 +97,7 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class Behaviour(unittest.TestCase):
     def test_in_node(self):
-        r = subprocess.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-3000:] + r.stdout[-2000:])
         self.assertIn('ok', r.stdout)
 

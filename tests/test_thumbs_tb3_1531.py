@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 UI = pathlib.Path(__file__).resolve().parent.parent / 'ui'
 APP = (UI / 'app.js').read_text(encoding='utf-8')
@@ -47,7 +48,7 @@ console.log(JSON.stringify({
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class Scan(unittest.TestCase):
     def test_boxes(self):
-        r = subprocess.run(['node', '-e', fn_source('tb3Scan') + fn_source('tb3Crop') + TEST], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', fn_source('tb3Scan') + fn_source('tb3Crop') + TEST], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         out = json.loads(r.stdout)
         self.assertEqual(out['ring'], [40, 45, 52, 55, 100])

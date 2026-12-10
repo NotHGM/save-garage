@@ -28,6 +28,7 @@ import outfits as O
 import savedit
 import test_outfits as T
 import tryonpieces as P
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text('utf-8')
@@ -209,7 +210,7 @@ class Search(unittest.TestCase):
                   "for (const q of qs) { const m = S.compile(q, {partial: true}); "
                   "out[q] = Object.entries(docs).filter(([, t]) => m.full(m.test(S.prep(t)))).map(([h]) => h); }\n"
                   "console.log(JSON.stringify(out));")
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         got = json.loads(r.stdout)
         for q, h in queries.items():
@@ -222,7 +223,7 @@ class Search(unittest.TestCase):
         script = ("const T = s => s; const HELP = [['connect', 'Connecting and pairing', 'console', 0, [['x', 'x', '']]]];\n" + src +
                   "\nconst top = q => findResults(q).slice(0, 4).map(e => e.t);\n"
                   "console.log(JSON.stringify(Object.fromEntries(['furry', 'mascot', 'onesie', 'costume', 'animal costume', 'werewolf'].map(q => [q, top(q)]))));")
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         got = json.loads(r.stdout)
         for q, res in got.items():

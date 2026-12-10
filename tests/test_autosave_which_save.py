@@ -19,6 +19,7 @@ import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'vendor')]
@@ -139,7 +140,7 @@ class Page(unittest.TestCase):
         import subprocess
         start = JS.index('  // which slot a save is, numbered')
         code = JS[start:JS.index('\n', JS.index('const slotTag = s =>', start))] + '\nconsole.log(JSON.stringify(' + expr + '));'
-        out = subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True)
+        out = nodescript.run(['node', '-e', code], capture_output=True, text=True, check=True)
         return json.loads(out.stdout)
 
     def test_slot_labels(self):

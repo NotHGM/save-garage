@@ -23,6 +23,7 @@ import featurelib as fl
 import player as P
 import savedit
 import test_outfits as T
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
@@ -411,7 +412,7 @@ class PageRun(unittest.TestCase):
             f = os.path.join(d, 'read.json')
             with open(f, 'w') as fh:
                 json.dump(L.read(save()), fh)
-            proc = subprocess.run(['node', '-e', PAGE_JS, str(ROOT / 'ui' / 'app.js'), f], capture_output=True, text=True, timeout=60)
+            proc = nodescript.run(['node', '-e', PAGE_JS, str(ROOT / 'ui' / 'app.js'), f], capture_output=True, text=True, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         r = json.loads(proc.stdout)
         n = len([p for p in C.PRESETS if p['who'] == 'lucia'])

@@ -8,6 +8,7 @@ import re
 import subprocess
 import shutil
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
@@ -98,7 +99,7 @@ class TaskFirstEdit(unittest.TestCase):
         script = "const T = s => s; const HELP = [['connect', 'Connecting and pairing', 'console', 0, [['not-listed', 'The PS5 doesn’t list Save Garage Pairing', '']]]];\n" + src + """
 const top = q => findResults(q).slice(0, 3).map(e => e.t);
 console.log(JSON.stringify({rel: top('relationship'), glow: top('underglow'), vic: top('victory'), fw: top('firewall'), none: findResults('zzqx').length, start: findResults('').length}));"""
-        out = json.loads(subprocess.run(['node', '-e', script], capture_output=True, text=True, check=True).stdout)
+        out = json.loads(nodescript.run(['node', '-e', script], capture_output=True, text=True, check=True).stdout)
         self.assertIn('Relationship', out['rel'])
         self.assertIn('Mod shop', out['glow'])
         self.assertIn('Open a save on this computer', out['vic'])

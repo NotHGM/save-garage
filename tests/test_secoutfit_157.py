@@ -34,6 +34,7 @@ import savedit
 import test_outfits as T
 import test_wearables_157 as W
 import tryonpieces as P
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
@@ -201,7 +202,7 @@ class Search(unittest.TestCase):
                   "for (const q of ['security', 'security guard', 'private security', 'polo']) { const m = S.compile(q, {partial: true}); "
                   "out[q] = Object.entries(docs).filter(([, t]) => m.full(m.test(S.prep(t)))).map(([h]) => h); }\n"
                   "console.log(JSON.stringify(out));")
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         got = json.loads(r.stdout)
         for q in ('security', 'security guard', 'private security'):

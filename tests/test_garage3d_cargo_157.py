@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = {
@@ -30,7 +31,7 @@ class Cargo(unittest.TestCase):
     def node(self, body, src=None):
         mod = (src or ROOT / 'ui' / 'garage3d.js').as_uri()
         script = "const G = await import(%s);\nconst M = %s;\nconst base = 'https://a.example/w/';\n%s" % (json.dumps(mod), json.dumps(SAMPLE), body)
-        r = subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
@@ -58,7 +59,7 @@ class Cargo(unittest.TestCase):
 
     def test_released_reader_ignores_the_section(self):
         """the 1.56.0 garage3d.js (git tag v1.56.0) reads the manifest with the cargo section the same as without it"""
-        r = subprocess.run(['git', 'show', 'v1.56.0:ui/garage3d.js'], cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run(['git', 'show', 'v1.56.0:ui/garage3d.js'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
         if r.returncode != 0: self.skipTest('no v1.56.0 tag in this checkout')
         with tempfile.TemporaryDirectory() as d:
             old = Path(d) / 'garage3d_v156.mjs'

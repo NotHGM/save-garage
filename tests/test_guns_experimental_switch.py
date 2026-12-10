@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import synth  # noqa: F401  (puts engine/ on the path)
 import guns
 from test_guns_copy_recipes import make_save
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
@@ -109,7 +110,7 @@ class Page(unittest.TestCase):
         helpers = cut(self.js, '  const gunPicksOf = ', '\n  // the armory switches')
         sw = cut(self.js, "  const GUNS_EXP_KEY = ", "\n  // the armory switches")
         helpers = helpers.replace(sw, '')
-        out = json.loads(subprocess.run(['node', '-e', NODE % (helpers, sw)], capture_output=True, text=True, check=True).stdout)
+        out = json.loads(nodescript.run(['node', '-e', NODE % (helpers, sw)], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(out, {'off': False, 'withPicks': True, 'armoryOnly': False, 'kept': True})
 
     def test_translated(self):

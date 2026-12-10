@@ -24,6 +24,7 @@ import outfitdata as D
 import outfits as O
 import savedit
 import test_outfits as T
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPARE = 0x6d89bedc
@@ -168,7 +169,7 @@ const oeDraft = (file, who) => { const d = draftOf(file); d.outfitEditor ||= {};
 const oeStaged = (file, who, slot) => { const pl = ofPlaces(file, who);
   return Object.values(pl).includes(slot) ? {by: 'replace'} : ofClears(file, who).includes(slot) ? {by: 'clear'} : null; };
 """ + ''.join(parts) + body + "\nconsole.log(JSON.stringify(out));"
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 

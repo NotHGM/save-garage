@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 A, B = '5255a737', '49863e9c'
@@ -91,7 +92,7 @@ const names = a => (a?.files || a || []).map(f => f.src.url.replace(base, '').re
 
 def run(src, body, sample=SAMPLE):
     script = "const G = await import(%s);\nconst M = %s;\n%s%s" % (json.dumps(src), json.dumps(sample), PRELUDE, body)
-    r = subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
+    r = nodescript.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
     if r.returncode:
         raise AssertionError(r.stderr)
     return json.loads(r.stdout)
@@ -181,7 +182,7 @@ def names_of(a):
 class ReleasedViewer(unittest.TestCase):
     """The live 3D assets are read by the released app: the 1.56.0 garage3d.js must ignore the bracket entries."""
     def test_156_ignores_brackets(self):
-        r = subprocess.run(['git', '-C', str(ROOT), 'show', 'v1.56.0:ui/garage3d.js'], capture_output=True, text=True)
+        r = subprocess.run(['git', '-C', str(ROOT), 'show', 'v1.56.0:ui/garage3d.js'], capture_output=True, text=True, encoding='utf-8')
         if r.returncode:
             self.skipTest('no v1.56.0 tag here')
         import copy

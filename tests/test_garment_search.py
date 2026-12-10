@@ -6,6 +6,7 @@ import pathlib
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JS = ROOT / 'ui' / 'garmentsearch.js'
@@ -48,7 +49,7 @@ CASES = [
 class Search(unittest.TestCase):
     def run_js(self, body):
         script = f"const S = require({json.dumps(str(JS))});\n{body}"
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 

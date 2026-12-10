@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 WD = ROOT / 'ui' / 'wardrobe'
@@ -76,7 +77,7 @@ const out = {};
 
 def node(body):
     script = FAKE % tuple(json.dumps((WD / f).as_uri()) for f in ('bus.js', 'store.js', 'builder.js')) + body
-    r = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
+    r = nodescript.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
     if r.returncode != 0:
         raise AssertionError(r.stderr)
     return json.loads(r.stdout.strip().splitlines()[-1])

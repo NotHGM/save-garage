@@ -9,6 +9,7 @@ import shutil
 import subprocess
 from pathlib import Path
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
@@ -24,7 +25,7 @@ KEPT_LABELS = ['Tested on PS5', 'Not tested yet']
 def render(script):
     """Run the module in node and return what a snippet prints (one value per line)."""
     node = shutil.which('node')
-    out = subprocess.run([node, '-e', "require(%r);\n%s" % (str(ROOT / 'ui' / 'tested-status.js'), script)],
+    out = nodescript.run([node, '-e', "require(%r);\n%s" % (str(ROOT / 'ui' / 'tested-status.js'), script)],
                          capture_output=True, text=True, check=True)
     return out.stdout
 

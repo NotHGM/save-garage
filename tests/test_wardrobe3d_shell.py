@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui'
@@ -54,7 +55,7 @@ OLD_WORDS = ('Looks', 'Browse', 'Wearing', 'Lucia or Jason', 'Undo', 'Redo', '3D
 
 
 def node(script):
-    r = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
+    r = nodescript.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
     if r.returncode != 0 or 'did not close' in r.stderr:      # a module's dispose failing is a failure too
         raise AssertionError(r.stderr)
     return json.loads(r.stdout)
@@ -382,7 +383,7 @@ class Search(unittest.TestCase):
     def test_fold_keeps_words_whole(self):
         """ui/garmentsearch.js (shared; lane D's report): a combining mark NFKD splits off (an Arabic hamza, a Japanese
         voiced mark) goes, instead of becoming a space inside the word"""
-        out = subprocess.run([NODE, '-e', '''
+        out = nodescript.run([NODE, '-e', '''
 const src = require('fs').readFileSync(%s, 'utf8'); globalThis.window = {}; new Function(src)();
 console.log(JSON.stringify(['قبعة أنيقة', 'سؤال', 'ガウン', 'Café'].map(window.SGSearch.fold)));''' % json.dumps(str(UI / 'garmentsearch.js'))],
                              capture_output=True, text=True, timeout=60, check=True).stdout

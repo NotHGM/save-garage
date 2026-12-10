@@ -19,6 +19,7 @@ import money
 from test_garage_upgrades import _make_garage_save
 from test_garage_rebuild import REAL
 from test_vehicles_all_discovered import veh_save
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 LAZER, BANSHEE = 0xb39b0ae6, 0xc1e908d2
@@ -190,7 +191,7 @@ eval(take('  const gaDraft =', '  // a plate as read()') + take('  const gaCallO
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class Page(unittest.TestCase):
     def test_pick_round_trip_and_controls(self):
-        result = subprocess.run(['node', '-e', UI_SCRIPT, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True,
+        result = nodescript.run(['node', '-e', UI_SCRIPT, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True,
                                 timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
 

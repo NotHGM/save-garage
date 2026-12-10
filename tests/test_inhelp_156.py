@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
@@ -64,7 +65,7 @@ def literal(name):
 class GuideLinks(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'), 'Node is not on this computer')
     def test_error_cards_resolve_to_the_right_page(self):
-        out = json.loads(subprocess.run(['node', '-e', NODE % (literal('GUIDE'), literal('GUIDE_ERR'))],
+        out = json.loads(nodescript.run(['node', '-e', NODE % (literal('GUIDE'), literal('GUIDE_ERR'))],
                                         capture_output=True, text=True, check=True).stdout)
         for code, url in EXPECTED_ERR.items():
             self.assertEqual(out['err'].get(code), url, code)

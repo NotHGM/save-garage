@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine'))
 import app                                                # noqa: E402
 import drafts                                             # noqa: E402
 import test_platforms                                     # noqa: E402
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
@@ -41,7 +42,7 @@ def cut(js, start, end):
 
 
 def node(script):
-    r = subprocess.run([NODE, '-e', script], capture_output=True, text=True, timeout=60)
+    r = nodescript.run([NODE, '-e', script], capture_output=True, text=True, timeout=60)
     if r.returncode:
         raise AssertionError(r.stderr)
     return json.loads(r.stdout.strip().splitlines()[-1])

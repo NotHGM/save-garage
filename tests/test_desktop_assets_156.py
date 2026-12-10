@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui'
@@ -82,7 +83,7 @@ const run = async (plan, o = {}) => {
 
 
 def node(body):
-    r = subprocess.run([NODE, '-e', HARNESS % CODE + '\n(async () => {\n' + body + '\n})().catch(e => { console.error(e); process.exit(1); });'],
+    r = nodescript.run([NODE, '-e', HARNESS % CODE + '\n(async () => {\n' + body + '\n})().catch(e => { console.error(e); process.exit(1); });'],
                        capture_output=True, text=True, timeout=90)
     if r.returncode:
         raise AssertionError(r.stderr or r.stdout)

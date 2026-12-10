@@ -17,6 +17,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import nodescript  # node scripts from a file, not -e (GitHub #280)
+
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui'
 APP = (UI / 'app.js').read_text('utf-8')
@@ -26,7 +28,7 @@ Q3 = UI / 'quality3d.js'
 
 def node(script, cwd=None, module=False, path=None):
     args = [NODE, str(path)] if path else [NODE, '--input-type=module', '-e', script] if module else [NODE, '-e', script]
-    r = subprocess.run(args, capture_output=True, text=True, timeout=60, cwd=cwd)
+    r = (subprocess.run if path else nodescript.run)(args, capture_output=True, text=True, timeout=60, cwd=cwd)
     if r.returncode:
         raise AssertionError(r.stderr or r.stdout)
     return json.loads(r.stdout.strip().splitlines()[-1])

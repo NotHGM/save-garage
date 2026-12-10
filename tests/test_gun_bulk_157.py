@@ -34,6 +34,7 @@ import weaponunlocks as wu
 from test_guns_copy_recipes import make_save
 from test_guns_gear_199 import A6AS, CARBINE, GAME, ZIP, give_everything, zip_save
 from test_variant_unlock_states import K17, POLYMER, PETE, with_lists, states
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
@@ -77,7 +78,7 @@ def ui_add_all(b, who, gun, story=False):
           const wdKey = (w, id, g) => w + ':' + id + ':' + g;
           %s
           console.log(JSON.stringify(wdGearBulk('f', 'jason', D.gun, D.offered).map(e => e.id)));""" % (json.dumps(f.name), fn)
-        out = subprocess.run(['node', '-e', script], capture_output=True, text=True)
+        out = nodescript.run(['node', '-e', script], capture_output=True, text=True)
         if out.returncode:
             raise AssertionError(out.stderr[-2000:])
         return json.loads(out.stdout), base

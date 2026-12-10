@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 WD = ROOT / 'ui' / 'wardrobe'
@@ -136,7 +137,7 @@ class Looks(unittest.TestCase):
 
     def run_js(self, body):
         script = HARNESS % json.dumps(WD.as_uri() + '/') + body + '\nconsole.log(JSON.stringify(out));'
-        r = subprocess.run([NODE, '--input-type=module', '-e', script, str(self.path)], capture_output=True, text=True, timeout=120)
+        r = nodescript.run([NODE, '--input-type=module', '-e', script, str(self.path)], capture_output=True, text=True, timeout=120)
         if r.returncode != 0:
             raise AssertionError(r.stderr[-3000:])
         return json.loads(r.stdout.strip().splitlines()[-1])

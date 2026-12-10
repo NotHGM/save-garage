@@ -15,6 +15,7 @@ import unittest
 import synth  # noqa: F401  (puts engine/ on the path)
 import outfits as O
 import test_outfits as T
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NUDIST = 0xe4cdbfa1                                              # a bundled outfit's label (Lucia's Nudist)
@@ -67,7 +68,7 @@ const ofAuto = () => C.outfits.filter(o => sc.add.includes(o.id) && !sc.place[o.
 const p = ofSlotPlan('f', 'lucia');
 console.log(JSON.stringify({used: p.used, room: p.room, filled: p.filled, rows: p.rows.map(r => [r.number, r.by, r.outfit, r.occupied])}));
 """
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 

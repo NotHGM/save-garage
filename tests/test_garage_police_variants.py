@@ -24,6 +24,7 @@ import garage
 import garagepolice as gp
 import garagepolicevariants as gpv
 import money
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 M32 = 0xffffffff
@@ -344,7 +345,7 @@ const X = gaIndex(G);
 const rows = X.police.map(m => [m.label, m.variant || '', m.text.startsWith('police '), gaRowKey(m)]);
 console.log(JSON.stringify({rows, inList: X.models.filter(m => m.policeRow).length, pick: gaPickKey({model: '98f65a5e', police: true, variant: 'a5088879'})}));
 """
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         out = json.loads(r.stdout)
         self.assertEqual(sorted(out['rows']), [['Enforcer Coquette', 'a5088879', True, '98f65a5e:police:a5088879'],

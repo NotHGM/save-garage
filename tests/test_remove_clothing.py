@@ -23,6 +23,7 @@ import money as M
 import removeclothes as R
 import savedit
 import test_outfits as T
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 
 def lucia_garments(n, story=False):
@@ -286,7 +287,7 @@ out.limit = S.wd.rcLimit;
 out.items = rmReview({'lucia:x': {owner: 'lucia', item: 'x'}, 'jason:y': {owner: 'jason', item: 'y'}, 'jason:z': {owner: 'jason', item: 'z'}});
 console.log(JSON.stringify(out));
 """
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         out = json.loads(r.stdout)
         self.assertEqual(out['mud'], {'remove': [{'owner': 'lucia', 'item': 'm1'}, {'owner': 'lucia', 'item': 'm2'}]})

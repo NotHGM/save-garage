@@ -31,6 +31,7 @@ from test_xboxsave import KEYS, jsav_like, section, SCRIPT, template   # noqa: E
 import test_outfits as T                                  # noqa: E402
 import test_outfit_editor as TOE                          # noqa: E402
 from test_money_cash import save as cash_save             # noqa: E402
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -331,7 +332,7 @@ const patchError = (e, s) => '<section class="pb-card"><div role="alert">' + (oe
 console.log(JSON.stringify([localErrLine(null, {}), localErrLine({code: 'selection_changed', detail: 'x', at: 5}, {}),
   localErrLine({code: 'save_unowned_garment', part: 'outfitEditor', field: 'jason:563e915a'}, {})]));
 """ % fn
-        none, plain, outfit = json.loads(subprocess.run(['node', '-e', script], capture_output=True, text=True,
+        none, plain, outfit = json.loads(nodescript.run(['node', '-e', script], capture_output=True, text=True,
                                                         check=True).stdout)
         self.assertEqual(none, '')
         self.assertIn('role="alert"', plain)
@@ -362,7 +363,7 @@ drafts = true;
 out.drafts = show({batch: 'b', pending: 0, editorActive: true});
 console.log(JSON.stringify(out));
 """ % self.XB
-        out = json.loads(subprocess.run(['node', '-e', script], capture_output=True, text=True, check=True).stdout)
+        out = json.loads(nodescript.run(['node', '-e', script], capture_output=True, text=True, check=True).stdout)
         upload = 'data-xbox-action="upload"'
         self.assertIn('Nothing to send yet: you haven’t changed anything in this download.', out['none'])
         self.assertIn(upload + ' disabled', out['none'])

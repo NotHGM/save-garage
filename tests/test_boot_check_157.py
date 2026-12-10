@@ -111,12 +111,12 @@ class CardWords(unittest.TestCase):
 class UnderNode(unittest.TestCase):
     def test_node_suite(self):
         out = subprocess.run(['node', '--test', str(ROOT / 'tests' / 'boot_check.test.mjs')],
-                             capture_output=True, text=True, timeout=300)
+                             capture_output=True, text=True, encoding='utf-8', timeout=300)
         self.assertEqual(out.returncode, 0, out.stdout[-4000:] + out.stderr[-2000:])
 
     def test_start_scripts_parse(self):
         for name in START_SCRIPTS:
-            out = subprocess.run(['node', '--check', str(UI / name)], capture_output=True, text=True, timeout=60)
+            out = subprocess.run(['node', '--check', str(UI / name)], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
             self.assertEqual(out.returncode, 0, (name, out.stderr))
 
 

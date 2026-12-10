@@ -197,7 +197,7 @@ class Page(unittest.TestCase):
         code = cut(JS, '  const WT = {', '  const OWNER = {')
         node = NODE % (json.dumps(str(ROOT / 'ui' / 'garmentsearch.js')), json.dumps(dicts, ensure_ascii=False),
                        json.dumps(cls.list), code)
-        cls.out = json.loads(subprocess.run(['node'], input=node, capture_output=True, text=True, check=True).stdout)
+        cls.out = json.loads(subprocess.run(['node'], input=node, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
         cls.lucia = lucia
 
     def test_the_page_has_the_engine_types(self):
