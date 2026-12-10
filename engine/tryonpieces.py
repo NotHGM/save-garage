@@ -115,6 +115,25 @@ TRY-ON KITS (1.57.0, experimental, not tested on a PS5; dev_scratch findings wea
   All get the car trunk tip (KIT_TIP): pieces made for other characters can be swapped for the character's own after a
   load, and masks of that kind stayed on when the outfit was worn from the car trunk (owner's PS5, 7 Dec 2026).
 
+SECURITY GUARD UNIFORM (1.57.0, experimental, not tested on a console; Discord feature requests, thread
+1580552543149359214: "the private security outfit ... the one from the port area in Vice City", for Lucia and Jason)
+  The game's security guards are their own ped models, one for each body: s_m_x_aa_securityguard_00 (mr1, Jason's)
+  and s_f_x_aa_securityguard_00 (fr1, Lucia's), and the warehouse guards s_m_x_aa_securityguardwarehouse_00 and
+  s_f_x_aa_securityguardwarehouse_00. Their ped data (SixNG ped-parts, gamefiles/work/npc157sec) wears, in every
+  outfit: a tucked-in uniform polo shirt (tshirtpolo_mr1_003 / tshirtpolo_fr1_003: navy on the guards, yellow on the
+  warehouse guards), cargo trousers (pantscargo_mr1_000 / fr1_000: brown, navy on the warehouse guards), a plain
+  baseball cap (hatcapcasual_mr1_001 / fr1_001), a duty belt (beltattachmentpolice) and tactical or work boots. Every
+  kit is a 'c' kit of GTA VI Explorer's item table (other characters only), none is in the item database, the
+  catalogue, a story or bundled outfit, the drops or equip.HIDES, and neither player's story outfits use these polo
+  models (player_story000_00 and _01 ped data). No 3D model of them is on the asset host.
+  Here: both polos, both cargo colours and the caps, for each body (Jason's two black caps are one colour, so one),
+  and Lucia's duty belt (Jason's is his own Police duty belt 03b49e0f, which a PS5 keeps). Not the guards' boots: the
+  game dropped other characters' shoes from Lucia (GitHub #263), and the shops sell both of them the same tactical
+  boots (her Lightweight Tactical Boots f4f941c2 is the guards' own model). moddedlooks.COSTUME_LOOKS has the whole
+  uniform as a "Security guard" costume look for each. The Headliners security T-shirt (garments.py, 0ba2a683 and
+  37291f24) is the other "security shirt": the chapter 4 story look Headliners, already offered. States: BASE, as the
+  other costume pieces; no car trunk tip (the 1.54.0 costume pieces have none).
+
 PIECES: one per item: id, who, cat (the picker's category: full, tops, bottoms, shoes, hats, glasses, under, other),
   name (the readable name, English like every garment name), model (<type>_<body>_<number>), drawable (the game's 3D
   file), internal (joaat-checked internal name or None), colour (a colour word or None) and rgb ('#rrggbb' or None),
@@ -369,6 +388,51 @@ KIT_KINDS = {
     'riviere2_l': ('Riviere necklace, model 2', 'necklaceriviere_fr1_002', 'necklaceriviere_fr1_002_regular_ws02_full',
                    'jewellery', 'neck', 'A riviere necklace, a line of stones, on a model no shop sells', _RIVIERE, None),
 }
+
+
+# ---------------------------------------------------------------- SECURITY GUARD UNIFORM (1.57.0, module docstring)
+_SEC = ['security', 'security guard', 'guard', 'private security', 'uniform', 'costume']
+_GUARDS, _WAREHOUSE = ['security guards'], ['warehouse security guards']
+
+
+def _sec(id, who, kind, colour, rgb, worn):
+    """A security guard's piece (SECURITY GUARD UNIFORM): kind is one of SEC_KINDS' keys; the name (with the colour),
+    category, subcategory, note line and words come from it, the model and drawable from the character's body."""
+    name, model, rest, cat, sub, what, words = SEC_KINDS[kind]
+    body = 'mr1' if who == 'jason' else 'fr1'
+    model = model % body
+    return _p(id, who, cat, '%s (costume, %s)' % (name, colour), model, '%s_%s' % (model, rest), what,
+              words + _SEC + [colour], colour=colour, rgb=rgb, worn=worn, sub=sub)
+
+
+# kind -> (name, model with %s for the body, the drawable after the model, category, subcategory, what, words)
+SEC_KINDS = {
+    'polo': ('Security guard polo shirt', 'tshirtpolo_%s_003', 'regular_oc_tu_short_full', 'tops', None,
+             'The private security guards’ uniform polo shirt, short sleeves, tucked in', ['polo', 'polo shirt', 'shirt']),
+    'cargo': ('Security guard cargo trousers', 'pantscargo_%s_000', 'regular_mw_long_full', 'bottoms', None,
+              'The private security guards’ uniform cargo trousers', ['cargo', 'cargos', 'cargo pants', 'trousers', 'pants']),
+    'cap': ('Security guard cap', 'hatcapcasual_%s_001', 'regular_ws00_full', 'hats', 'hats',
+            'The private security guards’ plain baseball cap', ['cap', 'baseball cap', 'hat']),
+    'belt': ('Duty belt', 'beltattachmentpolice_%s_000', 'regular_ws00_full', 'other', None,
+             'The duty belt security guards wear, Lucia’s model of Jason’s Police duty '
+             'belt (03b49e0f)', ['duty belt', 'police belt', 'belt', 'police']),
+}
+SECURITY = [
+    # Jason (mr1): s_m_x_aa_securityguard_00 and the warehouse guard
+    _sec('18c35e07', 'jason', 'polo', 'navy', '#17293d', _GUARDS),
+    _sec('2ab5d7df', 'jason', 'polo', 'yellow', '#fcff01', _WAREHOUSE),
+    _sec('230f4b5f', 'jason', 'cargo', 'brown', '#7a6c52', _GUARDS),
+    _sec('1d320b58', 'jason', 'cargo', 'navy', '#082144', _WAREHOUSE),
+    _sec('7660646d', 'jason', 'cap', 'black', '#212121', _GUARDS),
+    # Lucia (fr1): s_f_x_aa_securityguard_00 and the warehouse guard
+    _sec('65601d69', 'lucia', 'polo', 'navy', '#041936', _GUARDS),
+    _sec('2c462b1b', 'lucia', 'polo', 'yellow', '#fcff01', _WAREHOUSE),
+    _sec('6e46059e', 'lucia', 'cargo', 'brown', '#7a6c52', _GUARDS),
+    _sec('a415dd52', 'lucia', 'cargo', 'navy', '#082144', _WAREHOUSE),
+    _sec('8820ed70', 'lucia', 'cap', 'navy', '#11294c', _GUARDS),
+    _sec('6d9f056e', 'lucia', 'cap', 'black', '#212121', _WAREHOUSE),
+    _sec('1cd3b40f', 'lucia', 'belt', 'black', '#212121', ['bank, prison and other security guards']),
+]
 
 
 PIECES = [
@@ -897,6 +961,7 @@ PIECES = [
     _kit('4e162b35', 'lucia', 'riviere2_l', 'gold', worn=['the Swamp Witch']),
     _kit('6a3c1d47', 'lucia', 'riviere2_l', 'silver'),
 ]
+PIECES += SECURITY                                       # 1.57.0: the security guard uniform
 BY_ID = {p['id']: p for p in PIECES}
 TRUNK = frozenset(int(p['id'], 16) for p in PIECES if p['trunk'])
 DROPPED_OK = frozenset(int(p['id'], 16) for p in PIECES if p['dropped'])   # MASKS: the PS5's dropped masks

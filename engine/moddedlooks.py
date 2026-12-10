@@ -43,6 +43,10 @@ COSTUME LOOKS (1.54.0, group 'costume', experimental, not tested on a PS5)
   saw one come off even from a car trunk, docs/outfit-notes.md), and it gets no trunk tip for it (outfits.TRUNK_COSTUME).
   The page lists them under their own heading, Costume looks. Lucia has fewer pieces to try on than Jason (no mascot
   suit or animal head has an item for her body), so her animal looks are built on her own Peewees x Mr Enigma Onesie.
+  1.57.0: "Security guard" for each (Discord feature requests: the private security outfit), the guards' uniform
+  polo, cargo trousers and cap (tryonpieces.py SECURITY GUARD UNIFORM) with a duty belt (Jason's own Police duty belt,
+  as his Police outfit wears it; Lucia's model of it, to try on) and the shop's tactical boots (no other character's
+  shoes: the game dropped them from Lucia, GitHub #263).
 
 IDEAS NOT USED
   Two pieces at one wardrobe slot (a second pair of trousers, a mask over a ski mask): 'slot_clash', which hid a whole
@@ -321,6 +325,19 @@ COSTUME_LOOKS = [
                ['375af2f1', BASE],                                      # scrubs trousers (costume, Jumpsuit)
                ['760b7e9d', BASE],                                      # Shoe covers, blue (try on)
                ['4746ac23', BASE]]),                                    # Surgical Mask (Light Blue)
+    # ---- 1.57.0: the security guard uniform (tryonpieces.py SECURITY GUARD UNIFORM), for both
+    dict(_TRY, id='j-co-security', who='jason', title='Security guard',
+         kits=[['18c35e07', BASE],                                      # Security guard polo shirt, navy (try on)
+               ['230f4b5f', BASE],                                      # Security guard cargo trousers, brown (try on)
+               ['7660646d', BASE],                                      # Security guard cap, black (try on)
+               ['03b49e0f', 'f4fa40f6'],                                # Police duty belt, as his Police outfit wears it
+               ['c906e1c8', BASE]]),                                    # Lightweight Tactical Boots
+    dict(_TRY, id='l-co-security', who='lucia', title='Security guard',
+         kits=[['65601d69', BASE],                                      # Security guard polo shirt, navy (try on)
+               ['6e46059e', BASE],                                      # Security guard cargo trousers, brown (try on)
+               ['8820ed70', BASE],                                      # Security guard cap, navy (try on)
+               ['1cd3b40f', BASE],                                      # Duty belt, black (try on)
+               ['f4f941c2', LACED]]),                                   # Lightweight Tactical Boots (Black), the guards' model
 ]
 LOOKS += COSTUME_LOOKS
 
