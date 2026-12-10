@@ -1,0 +1,32 @@
+/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+   The new Wardrobe's shell (lane H; ui/wardrobe/CONTRACT.md, "DOM and CSS"). Every class here and in the other lanes'
+   stylesheets starts with wdx-; sizes and colours come from tokens.css (--sg-*). Logical properties only (inline-start,
+   inline-end), so Arabic (dir="rtl") mirrors the columns by itself; the 3D picture is never mirrored.
+   Desktop: Looks rail | Stage | Browse, then the Wearing strip and the footer. Under 1280 px the rail narrows to icons,
+   under 1024 px Browse becomes a drawer, and on phones the stage stays on top with Browse as a bottom sheet (lane H). */
+.wdx { display: block; min-block-size: 0; }
+.wdx-shell {
+  display: grid; gap: .75rem;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) minmax(320px, 440px);
+  grid-template-areas: "bar bar bar" "looks stage browse" "wearing wearing wearing" "foot foot foot";
+  grid-template-rows: auto minmax(420px, 70vh) auto auto;
+}
+.wdx-bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.wdx-who, .wdx-hist { display: flex; gap: .25rem; }
+.wdx-who-b { min-block-size: 44px; padding-inline: 1rem; border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-control); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.wdx-who-b[aria-pressed="true"] { background: var(--sg-accent-solid); border-color: transparent; color: var(--sg-text-on-accent); }
+.wdx-looks { grid-area: looks; min-inline-size: 0; overflow: auto; }
+.wdx-stage { grid-area: stage; position: relative; min-inline-size: 0; border-radius: var(--sg-radius-lg); background: radial-gradient(ellipse at 50% 35%, var(--sg-night-750), var(--sg-night-950) 70%); overflow: hidden; }
+.wdx-view { position: absolute; inset: 0; }
+.wdx-browse { grid-area: browse; min-inline-size: 0; overflow: auto; }
+.wdx-wearing { grid-area: wearing; min-inline-size: 0; }
+.wdx-foot { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; justify-content: space-between; }
+.wdx-status { margin: 0; color: var(--sg-text-2); }
+.wdx-overlay:empty { display: none; }
+.wdx :focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+@media (max-width: 1279px) { .wdx-shell { grid-template-columns: minmax(64px, 160px) minmax(0, 1fr) minmax(300px, 380px); } }
+@media (max-width: 1023px) {
+  .wdx-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 55vh auto auto auto auto;
+    grid-template-areas: "bar" "stage" "wearing" "browse" "looks" "foot"; }
+  .wdx-stage { position: sticky; inset-block-start: 0; z-index: 2; }
+}

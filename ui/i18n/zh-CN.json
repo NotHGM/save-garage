@@ -7692,5 +7692,11 @@
 "Will be ticked. Save edits to apply it.": "将会勾选。保存修改后生效。",
 "Save Garage marked some of these done without the tick on the map.": "Save Garage 把其中一些标为完成，但没有勾选地图上的框。",
 "On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "在游戏地图上，在这里标为完成的特技跳跃，其挑战框仍是空的；低空跳伞的标准时间框也一样。",
-"To tick them too, see Stunt challenges on the map under Experiments.": "若也要勾选，请看实验性项目中的“地图上的特技挑战”。"
+"To tick them too, see Stunt challenges on the map under Experiments.": "若也要勾选，请看实验性项目中的“地图上的特技挑战”。",
+"Try the new Wardrobe (preview)": "试用新衣橱（预览）",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "抢先体验新的 3D 衣橱。它还没有完成。关闭此项即可回到熟悉的服装编辑器。",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "新衣橱无法加载。关闭预览即可使用服装编辑器。",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "新衣橱正在制作中。完成的部分会陆续显示在这里。",
+"Looks": "造型",
+"Browse": "浏览"
 }

@@ -7689,5 +7689,11 @@
 "Will be ticked. Save edits to apply it.": "チェックが付きます。編集を保存すると反映されます。",
 "Save Garage marked some of these done without the tick on the map.": "Save Garage がマップのチェックなしで完了にしたものがあります。",
 "On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "ゲームのマップでは、ここで完了にしたスタントジャンプはチャレンジのボックスが空のままで、ベースジャンプは基準タイム突破のボックスが空のままです。",
-"To tick them too, see Stunt challenges on the map under Experiments.": "これにもチェックを付けるには、実験的な項目の「マップ上のスタントチャレンジ」を見てください。"
+"To tick them too, see Stunt challenges on the map under Experiments.": "これにもチェックを付けるには、実験的な項目の「マップ上のスタントチャレンジ」を見てください。",
+"Try the new Wardrobe (preview)": "新しいワードローブを試す（プレビュー）",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "新しい3Dワードローブの先行版です。まだ完成していません。オフにすると、いつもの衣装エディターに戻ります。",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "新しいワードローブを読み込めませんでした。プレビューをオフにすると衣装エディターを使えます。",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "新しいワードローブは制作中です。完成した部分から順にここに表示されます。",
+"Looks": "ルック",
+"Browse": "ブラウズ"
 }

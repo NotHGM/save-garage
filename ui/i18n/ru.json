@@ -7689,5 +7689,11 @@
 "Will be ticked. Save edits to apply it.": "Будет отмечено. Сохрани изменения, чтобы применить.",
 "Save Garage marked some of these done without the tick on the map.": "Save Garage отметил некоторые из них выполненными без флажка на карте.",
 "On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "На карте игры у трюкового прыжка, отмеченного здесь выполненным, флажок испытания остаётся пустым, а у прыжка BASE флажок контрольного времени.",
-"To tick them too, see Stunt challenges on the map under Experiments.": "Чтобы отметить и их, см. «Испытания трюков на карте» в разделе «Эксперименты»."
+"To tick them too, see Stunt challenges on the map under Experiments.": "Чтобы отметить и их, см. «Испытания трюков на карте» в разделе «Эксперименты».",
+"Try the new Wardrobe (preview)": "Попробовать новый гардероб (предпросмотр)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "Первый взгляд на новый 3D-гардероб. Он ещё не готов. Выключи это, чтобы вернуться к привычному редактору нарядов.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Не удалось загрузить новый гардероб. Выключи предпросмотр, чтобы пользоваться редактором нарядов.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "Новый гардероб ещё в разработке. Его части появятся здесь, когда будут готовы.",
+"Looks": "Образы",
+"Browse": "Обзор"
 }

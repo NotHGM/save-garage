@@ -7689,5 +7689,11 @@
 "Will be ticked. Save edits to apply it.": "سيتم تحديدها. احفظ التعديلات لتطبيقها.",
 "Save Garage marked some of these done without the tick on the map.": "علّم Save Garage بعضها كمنجزة دون العلامة على الخريطة.",
 "On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "على خريطة اللعبة، تبقى خانة التحدي فارغة للقفزة الاستعراضية المعلَّمة كمنجزة هنا، وخانة الوقت المرجعي للقفزة القاعدية.",
-"To tick them too, see Stunt challenges on the map under Experiments.": "لتحديدها أيضًا، راجع «تحديات الحركات الاستعراضية على الخريطة» ضمن التجارب."
+"To tick them too, see Stunt challenges on the map under Experiments.": "لتحديدها أيضًا، راجع «تحديات الحركات الاستعراضية على الخريطة» ضمن التجارب.",
+"Try the new Wardrobe (preview)": "جرّب خزانة الملابس الجديدة (معاينة)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "نظرة أولى على خزانة الملابس الجديدة ثلاثية الأبعاد. لم تكتمل بعد. أوقف هذا الخيار للعودة إلى محرر الأزياء الذي تعرفه.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "تعذّر تحميل خزانة الملابس الجديدة. أوقف المعاينة لاستخدام محرر الأزياء.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "خزانة الملابس الجديدة قيد الإنشاء. ستظهر أجزاؤها هنا عند اكتمالها.",
+"Looks": "الإطلالات",
+"Browse": "تصفّح"
 }

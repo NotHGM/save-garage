@@ -7689,5 +7689,11 @@
 "Will be ticked. Save edits to apply it.": "Zostanie zaznaczone. Zapisz zmiany, aby je zastosować.",
 "Save Garage marked some of these done without the tick on the map.": "Save Garage oznaczył niektóre z nich jako zrobione bez zaznaczenia na mapie.",
 "On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "Na mapie gry skok kaskaderski oznaczony tutaj jako zrobiony ma puste pole wyzwania, a skok BASE puste pole czasu referencyjnego.",
-"To tick them too, see Stunt challenges on the map under Experiments.": "Aby je też zaznaczyć, zobacz Wyzwania wyczynów na mapie w sekcji Eksperymenty."
+"To tick them too, see Stunt challenges on the map under Experiments.": "Aby je też zaznaczyć, zobacz Wyzwania wyczynów na mapie w sekcji Eksperymenty.",
+"Try the new Wardrobe (preview)": "Wypróbuj nową garderobę (podgląd)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "Wczesna wersja nowej garderoby 3D. Nie jest jeszcze gotowa. Wyłącz to, aby wrócić do znanego Ci Edytora strojów.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Nie udało się wczytać nowej garderoby. Wyłącz podgląd, aby używać Edytora strojów.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "Nowa garderoba jest w budowie. Jej części pojawią się tutaj, gdy będą gotowe.",
+"Looks": "Stylizacje",
+"Browse": "Przeglądaj"
 }

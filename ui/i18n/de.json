@@ -7689,5 +7689,11 @@
 "Will be ticked. Save edits to apply it.": "Wird abgehakt. Speichere die Änderungen, damit sie wirksam werden.",
 "Save Garage marked some of these done without the tick on the map.": "Save Garage hat einige davon ohne das Häkchen auf der Karte als erledigt markiert.",
 "On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "Auf der Karte des Spiels bleibt bei einem hier als erledigt markierten Stuntsprung das Kästchen der Herausforderung leer, bei einem Base-Jump das der Richtzeit.",
-"To tick them too, see Stunt challenges on the map under Experiments.": "Um sie auch abzuhaken, siehe „Stunt-Herausforderungen auf der Karte“ unter Experimente."
+"To tick them too, see Stunt challenges on the map under Experiments.": "Um sie auch abzuhaken, siehe „Stunt-Herausforderungen auf der Karte“ unter Experimente.",
+"Try the new Wardrobe (preview)": "Die neue Garderobe ausprobieren (Vorschau)",
+"An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.": "Ein früher Blick auf die neue 3D-Garderobe. Sie ist noch nicht fertig. Schalte das aus, um zum gewohnten Outfit-Editor zurückzukehren.",
+"The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.": "Die neue Garderobe konnte nicht geladen werden. Schalte die Vorschau aus, um den Outfit-Editor zu verwenden.",
+"The new Wardrobe is being built. Its parts show up here as they’re finished.": "Die neue Garderobe wird gerade gebaut. Ihre Teile erscheinen hier, sobald sie fertig sind.",
+"Looks": "Looks",
+"Browse": "Durchsuchen"
 }
