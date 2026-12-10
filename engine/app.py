@@ -5908,9 +5908,12 @@ def data_address_note(line):
     second answer and a second data connection for the files, so a report that stops there shows what that answer said.
     None for any other line."""
     low = line.lower()
-    m = re.match(r'\[compat\] console info advertises data address (ipv6 link-local|ipv6|ipv4) \S+ port (\d+)$', low)
+    m = re.match(r'\[compat\] console info advertises data address (ipv6 link-local|ipv6 local-only|ipv6|ipv4) \S+ '
+                 r'port (\d+)$', low)
     if m:
-        kind = {'ipv6 link-local': 'link-local IPv6', 'ipv6': 'global IPv6', 'ipv4': 'IPv4'}[m[1]]
+        # 1.57.0 (#291): a unique local fd... address is local-only, not global (dt_source address_kind)
+        kind = {'ipv6 link-local': 'link-local IPv6', 'ipv6 local-only': 'local-only IPv6 (fd..)', 'ipv6': 'global IPv6',
+                'ipv4': 'IPv4'}[m[1]]
         return 'The answer points the PS5 at this computer\'s %s address, port %s.' % (kind, m[2])
     m = re.match(r"\[compat\] advertising the ipv6 data address the ps5's last data connection reached \(([\w-]+)\)", low)
     if m:
@@ -6088,6 +6091,7 @@ def remember_ipv6_answer(c, link_local):
         CFG['ipv6Answer'] = cur                # an unreadable config.json: remembered until Save Garage closes
 
 
+GLOBAL_IPV6 = ipaddress.ip_network('2000::/3')   # global unicast; fc00::/7 (fd...) is local-only (#291)
 _IPV6_SEEN = {}                                 # host -> (monotonic time, computer_ipv6's answer), for the state polls
 
 
@@ -6111,7 +6115,7 @@ def interface_addresses():
 
 def computer_ipv6(host, ttl=15.0):
     """The IPv6 addresses this computer has on the network adapter it uses to reach the PS5 at host (an IPv4 address):
-    {'adapter': name, 'global': a global (routable, ULA too) IPv6 address there, 'linkLocal': a link-local one there}, the
+    {'adapter': name, 'global': a global IPv6 address (2000::/3, not a unique local fd... one) there, 'linkLocal': a link-local one there}, the
     same test the transfer tool makes before its answer (local_global_ipv6). None when it can't tell. Kept ttl seconds."""
     now = time.monotonic()
     hit = _IPV6_SEEN.get(host)
@@ -6133,8 +6137,8 @@ def computer_ipv6(host, ttl=15.0):
             if mine not in ips:
                 continue
             v6 = [a for a in ips if a.version == 6]
-            out = {'adapter': str(name),
-                   'global': any(not (a.is_link_local or a.is_loopback or a.is_unspecified or a.is_multicast) for a in v6),
+            out = {'adapter': str(name),       # global: 2000::/3 only, a unique local fd... address is not (#291)
+                   'global': any(a in GLOBAL_IPV6 for a in v6),
                    'linkLocal': any(a.is_link_local for a in v6)}
             break
     except (OSError, ValueError, TypeError):
@@ -6458,9 +6462,10 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             log(line)
         event = upload_fallback_event(line)
         if event is not None:
-            secs, where = event.get('seconds') or 20, 'global' if event.get('advertised') == 'global' else 'link-local'
+            secs, where = event.get('seconds') or 20, {'global': 'global', 'local-only': 'local-only (fd..)'}.get(
+                event.get('advertised'), 'link-local')
             waiting_for_data = False            # the close that ends this try is the switch, not a PS5 giving up
-            if where == 'link-local' and not data_seen:
+            if where != 'global' and not data_seen:
                 remember_ipv6_answer(c, 'stalled')
             if event.get('to') == 'ipv4':
                 fell_back = True
@@ -6484,18 +6489,22 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         if low.startswith('[compat] console info advertises data address ipv4 '):
             v4_answered = True
         if low.startswith('[compat] console info advertises data address '):
-            link_local_answer = low.startswith('[compat] console info advertises data address ipv6 link-local ')
+            # link-local, or a unique local fd... address (#291): neither is a global one
+            link_local_answer = low.startswith(('[compat] console info advertises data address ipv6 link-local ',
+                                                '[compat] console info advertises data address ipv6 local-only '))
             if low.startswith('[compat] console info advertises data address ipv6 ') and not link_local_answer:
                 no_global_known = False         # a global IPv6 answer: this computer has one after all
         if 'asked for the newer console info' in low and low.startswith('[compat] '):
             if no_global_ipv6 and not data_seen:
                 no_global_card()                # the card stays over the PS5's next try (its reconnect cleared it)
-        if low.startswith("[compat] the data connection reached this pc's link-local"):
+        if low.startswith(("[compat] the data connection reached this pc's link-local",
+                           "[compat] the data connection reached this pc's local-only")):
             remember_ipv6_answer(c, 'reached')
         if low.startswith(NO_GLOBAL_IPV6[0]):
             no_global_known = True
-        if (low.startswith('[compat] no data connection ') and 'after the answer: it advertised a link-local' in low
-                and not data_seen):
+        if (low.startswith('[compat] no data connection ') and not data_seen
+                and ('after the answer: it advertised a link-local' in low
+                     or 'after the answer: it advertised a local-only' in low)):
             remember_ipv6_answer(c, 'stalled')  # the 30 s watch: no data connection after a link-local answer
             if no_global_known:
                 no_global_card()

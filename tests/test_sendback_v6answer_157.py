@@ -76,11 +76,17 @@ class NoGlobalLine(unittest.TestCase):
         self.assertTrue(said)
         self.assertIn(NO_GLOBAL, out)
 
-    def test_a_global_or_ula_address_says_nothing(self):
-        for v6 in ('2001:db8::10', 'fd12:3456::10'):
-            said, out = self.note({'return_value': {'Wi-Fi': ['192.0.2.10', 'fe80::1%12', v6]}})
-            self.assertFalse(said, v6)
-            self.assertEqual(out, '')
+    def test_a_global_address_says_nothing(self):
+        said, out = self.note({'return_value': {'Wi-Fi': ['192.0.2.10', 'fe80::1%12', '2001:db8::10']}})
+        self.assertFalse(said)
+        self.assertEqual(out, '')
+
+    def test_unique_local_fd_addresses_are_not_global(self):
+        # GitHub #291 (CFI-1116A on Wi-Fi, FRITZ!Box): fe80 and two fd12 addresses, no global one
+        said, out = self.note({'return_value': {'WLAN': ['192.0.2.10', 'fe80::1%12', 'fd12:3456:789a::10',
+                                                         'fd12:3456:789a::1d2e']}})
+        self.assertTrue(said)
+        self.assertIn(NO_GLOBAL, out)
 
     def test_unreadable_adapters_say_nothing(self):
         said, out = self.note({'side_effect': ValueError('could not read Windows network adapters')})
@@ -90,6 +96,29 @@ class NoGlobalLine(unittest.TestCase):
     def test_the_engine_reads_it_as_a_show_details_line(self):
         self.assertEqual(app.data_address_note(NO_GLOBAL),
                          'This computer has no global IPv6 address on the network the PS5 uses, only a link-local one.')
+
+
+class LocalOnlyIsNotGlobal(unittest.TestCase):
+    """#291: a unique local address (fc00::/7) is local-only. 1.56.0 called fd12 "global IPv6" and answered with it."""
+    FD12 = ['192.0.2.10', 'fe80::1%12', 'fd12:3456:789a::10', 'fd12:3456:789a::1d2e']
+
+    def test_the_main_ipv6_switch_never_picks_it(self):
+        with patch.object(dt_source, 'adapter_addresses', return_value={'WLAN': self.FD12}):
+            with self.assertRaises(dt_source.LocalIPv6Unavailable):
+                dt_source.local_global_ipv6(Adapters.sock())
+        with patch.object(dt_source, 'adapter_addresses', return_value={'WLAN': self.FD12 + ['2001:db8::7']}):
+            self.assertEqual(dt_source.local_global_ipv6(Adapters.sock()), bytes.fromhex('20010db8' + '0' * 23 + '7'))
+
+    def test_show_details_says_local_only(self):
+        packed = bytes.fromhex('fd123456789a00000000000000000010')
+        self.assertEqual(dt_source.address_kind(packed), 'local-only')
+        self.assertEqual(dt_source.format_data_address(packed), 'IPv6 local-only fd12:3456:789a::10')
+        self.assertEqual(dt_source.address_kind(bytes.fromhex('20010db8000000000000000000000010')), 'global')
+        line = '[compat] console info advertises data address IPv6 local-only fd12:3456:789a::10 port 1005'
+        self.assertEqual(app.data_address_note(line),
+                         "The answer points the PS5 at this computer's local-only IPv6 (fd..) address, port 1005.")
+        self.assertEqual(app.data_address_note("[compat] the data connection reached this PC's local-only IPv6 address"),
+                         "The data connection reached this computer's local-only IPv6 address.")
 
 
 class TheAnswerIsUnchanged(unittest.TestCase):
@@ -126,6 +155,12 @@ class TheAnswerIsUnchanged(unittest.TestCase):
         info, lines = self.serve({'Wi-Fi': ['192.0.2.10', 'fe80::1%12']})
         self.assertEqual(info[56:72], LINK_LOCAL)
         self.assertEqual(struct.unpack_from('<I', info, 48)[0], 1)          # the newer layout
+        self.assertIn(NO_GLOBAL, lines)
+
+    def test_fd12_only_gets_link_local_and_the_line(self):
+        # #291's adapter: the newer answer gives link-local (never an fd12 address) and says there is no global one
+        info, lines = self.serve({'WLAN': LocalOnlyIsNotGlobal.FD12})
+        self.assertEqual(info[56:72], LINK_LOCAL)
         self.assertIn(NO_GLOBAL, lines)
 
     def test_with_a_global_address_no_line(self):
@@ -213,6 +248,13 @@ class TheCard(Upload):
         hints, _ = self.upload([TCP, ASKED, LL, FALLBACK])
         self.assertEqual(hints[-1], {'code': 'ipv4_fallback', 'platform': sys.platform})
 
+    def test_a_stall_on_a_local_only_answer_counts_too(self):
+        # an fd... answer (pinned, or reached earlier) that gets no data connection is remembered like link-local
+        fd = '[compat] console info advertises data address IPv6 local-only fd12::10 port 1005'
+        hints, _ = self.upload([TCP, NO_GLOBAL, ASKED, fd, CLOSED])
+        self.assertEqual(hints[-1], self.CARD)
+        self.assertEqual(self.remembered[CONSOLE['hostId']]['linkLocal'], 'stalled')
+
     def test_the_30_s_watch_counts_as_stuck(self):
         watch = ('[compat] no data connection 30 s after the answer: it advertised a link-local IPv6 address (no earlier '
                  'data connection), port 1005; IPv6 data listener open; 0 data connections so far')
@@ -241,10 +283,14 @@ class ThePathBeforeTheDelete(unittest.TestCase):
         self.assertEqual(self.path({'at': 1, 'linkLocal': 'stalled'}, {'lo': ['127.0.0.1', 'fe80::1%lo']}),
                          {'adapter': 'lo'})
 
-    def test_a_global_or_ula_address_clears_it(self):
-        for v6 in ('2001:db8::5', 'fd00::5'):
-            app._IPV6_SEEN.clear()
-            self.assertIsNone(self.path({'at': 1, 'linkLocal': 'stalled'}, {'lo': ['127.0.0.1', 'fe80::1%lo', v6]}), v6)
+    def test_a_global_address_clears_it(self):
+        self.assertIsNone(self.path({'at': 1, 'linkLocal': 'stalled'}, {'lo': ['127.0.0.1', 'fe80::1%lo', '2001:db8::5']}))
+
+    def test_fd12_only_is_no_global_address(self):
+        # #291: fe80 and two fd12 addresses, so the card shows before the delete step
+        self.assertEqual(self.path({'at': 1, 'linkLocal': 'stalled'},
+                                   {'WLAN': ['127.0.0.1', 'fe80::1%12', 'fd12:3456:789a::10', 'fd12:3456:789a::1d2e']}),
+                         {'adapter': 'WLAN'})
 
     def test_a_ps5_that_reached_link_local_or_is_unknown_gets_nothing(self):
         self.assertIsNone(self.path({'at': 1, 'linkLocal': 'reached'}, {'lo': ['127.0.0.1']}))
