@@ -180,6 +180,9 @@ The PS5 protocol uses ports 1004 to 1006, which Linux keeps for root. Allow them
   sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004
 and set it back afterwards with ...=1024. Saves and backups are kept in ~/.local/share/SaveGarage.
 TXT
+# the relay token, as copy_app does for Windows and macOS. A PyInstaller build's engine modules sit in _internal/, so
+# relayworker.load_token() looks one folder up from there: next to the SaveGarage executable. build_json lists it.
+[ -f "$HOME/.config/savegarage-relay/token.hex" ] && cp "$HOME/.config/savegarage-relay/token.hex" build_out/dist/SaveGarage/relay.token || true
 build_json build_out/dist/SaveGarage/build.json linux
 tar -C build_out/dist -czf "$OUT/SaveGarage-$VERSION-linux-x64.tar.gz" SaveGarage
 
