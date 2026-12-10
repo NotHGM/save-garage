@@ -1029,7 +1029,7 @@
   const KEEP_KEY = 'save-garage-open';
   const S = {
     state: null, failures: 0, offline: false, manualView: null, consoles: null, searching: false, mainKey: '',
-    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, world: {}, sd: {}, stuntSel: {}, stuntKeys: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
+    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, world: {}, sd: {}, stuntSel: {}, stuntTick: {}, stuntKeys: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
     preview: {}, compExp: {}, keep: (() => { try { return JSON.parse(localStorage.getItem(KEEP_KEY)) || {}; } catch { return {}; } })(), items: {}, catalog: null, garments: null, outfitArt: null,
     gunsExp: null, consExp: null,
     wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120},
@@ -1253,7 +1253,7 @@
       S.copyOpen = false; S.copyTo = {}; S.deleted = false;
       const recovered = st.recoveredFrom && st.recoveredFrom === S.state?.draftSession;   // a recovery made from what was open
       const keepDrafts = recovered ? Object.fromEntries(Object.entries(S.drafts).filter(([file]) => file !== st.recoveredSlot)) : {};
-      S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.world = {}; S.sd = {}; S.stuntSel = {}; S.stuntKeys = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
+      S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.world = {}; S.sd = {}; S.stuntSel = {}; S.stuntTick = {}; S.stuntKeys = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
       eqForget(); oeForget();                  // Equip by hash and Outfit editor caches: an old save's slots must never seed a new one
       dkForget();                              // the kept drafts: asked for again for what is open now, never dropped for it unasked
       const slots = sortedSlots(st);
@@ -3458,7 +3458,7 @@
 
   // a save's drafts and its picks on the Completion tab, gone: the next state seeds the draft again from what is saved
   function dropDrafts(files) {
-    for (const f of files) { delete S.drafts[f]; delete S.stuntSel[f]; delete S.stuntKeys[f]; delete S.preview[f]; }
+    for (const f of files) { delete S.drafts[f]; delete S.stuntSel[f]; delete S.stuntTick[f]; delete S.stuntKeys[f]; delete S.preview[f]; }
   }
 
   const rawKey = (sec, path) => sec + ':' + JSON.stringify(path);
@@ -15694,7 +15694,7 @@
   function compExpOn(file) {
     if (!(file in S.compExp)) S.compExp[file] = !!compExpKept()[file];
     const c = S.drafts[file]?.completion;
-    return S.compExp[file] || !!(c?.sidemissions?.experimental || c?.gangs?.experimental
+    return S.compExp[file] || !!S.stuntTick?.[file]?.size || !!(c?.sidemissions?.experimental || c?.gangs?.experimental
       || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback'].includes(x)));
   }
   function compExpSet(file, on) {
@@ -16044,7 +16044,8 @@
     };
     const left = c.groups.filter(g => g.done < g.count && !sel.has(g.id)).length;
     return `<div class="group"><div class="section-head"><h3>Stunts</h3>${left > 1 ? '<button class="btn small" data-act="stunts" data-group="all">Mark every stunt done</button>' : ''}
-        <p>The 100% checklist needs any ${nf.format(c.for100)} of the game’s 397 stunts. Unique stunts done in this save: ${c.uniqueTotal == null ? 'unknown' : nf.format(c.uniqueTotal)}. Under-the-bridge flights and knife flights can’t be told apart in the save, so they’re marked together.</p></div>
+        <p>The 100% checklist needs any ${nf.format(c.for100)} of the game’s 397 stunts. Unique stunts done in this save: ${c.uniqueTotal == null ? 'unknown' : nf.format(c.uniqueTotal)}. Under-the-bridge flights and knife flights can’t be told apart in the save, so they’re marked together.</p>
+        <p class="note">On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box. To tick them too, see Stunt challenges on the map under Experiments.</p></div>
         <div class="fields">${c.groups.map(row).join('')}</div></div>`;
   }
 
@@ -16366,6 +16367,35 @@
         <div class="inputs">${ctl}<ul class="hp-steps">${(C.rewards || []).map(row).join('')}</ul></div></div></div></div>`;
   }
 
+  // ---- stunt challenges on the map (1.57.0, GitHub #231, experimental): the map's card for a stunt jump is its challenge
+  // with a tick box, for a base jump Par Time Beaten. The game ticks it with completionstate 3 (savedit.STUNT_OPTIONS),
+  // which Mark all done (1) leaves empty. GET /api/completion's stunts.groups[] carry doneExtra (ticked), extraOption
+  // and markedUnticked; the picks are S.stuntTick[file] (type ids), sent to /api/stunt-edits as its options by
+  // setStunts. Apply again (reapply.py 'stuntTicks') offers them on a save an editor marked done without the tick.
+  const STUNT_TICK = {jumps: 'challenges', base: 'basePar'};
+  const STUNT_TICK_NAME = {jumps: (n, of) => `Stunt jump challenges done: ${n} of ${of}`, base: (n, of) => `Base jump par times beaten: ${n} of ${of}`};
+  const stuntTicksLeft = file => (S.comp[file]?.stunts?.groups || []).filter(g => STUNT_TICK[g.id] && g.count).reduce((n, g) => n + g.count - g.doneExtra, 0);
+  function stuntTicks(s) {
+    const c = S.comp[s.file].stunts;
+    if (!c) return '<p class="note">This part of the save can’t be read yet.</p>';
+    const exp = compExpOn(s.file), tick = S.stuntTick[s.file] || new Set(), again = S.comp[s.file].again?.stuntTicks;
+    const row = g => {
+      const left = g.count - g.doneExtra, on = tick.has(g.id);
+      const ctl = !left ? `<span class="note">${esc('All ticked')}</span>`
+        : !exp ? ''
+        : `<label class="toggle"><input type="checkbox" role="switch" data-act="stunt-tick" data-group="${esc(g.id)}" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${esc(`Tick the ${nf.format(left)} left`)}</label>`
+          + (on ? `<span class="note">${esc('Will be ticked. Save edits to apply it.')}</span>` : '');
+      return `<div class="field"><div class="name"><span>${esc(STUNT_TICK_NAME[g.id](nf.format(g.doneExtra), nf.format(g.count)))}</span></div>
+        <div class="inputs">${ctl}</div></div>`;
+    };
+    const repair = again && exp && !(again.choice.groups || []).every(g => tick.has(g))
+      ? `<div class="row"><span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="stunt-tick-again">Apply again</button><small class="tested">Save Garage marked some of these done without the tick on the map.</small></div>` : '';
+    return `<div class="group"><div class="section-head"><h3>Stunt challenges on the map</h3>${riskTag('experimental')}
+        <p><span>On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.</span> <span>The game ticks it when you land the jump with its challenge, or beat the par time.</span> <span>Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.</span> <span>This ticks the box the way the game records it, and marks the stunt done too.</span> <span>Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.</span> <span>Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.</span> <span>Experimental: not tested on a PS5 yet.</span> <span>Keep a copy of your save.</span></p></div>
+        ${exp ? '' : cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}${repair}
+        <div class="fields">${c.groups.filter(g => STUNT_TICK[g.id] && g.count).map(row).join('')}</div></div>`;
+  }
+
   // a fold of the tab, drawn as a card: its title, and its state in plain words so it needn't be opened to know
   const cp3Fold = (key, open, title, state, body, picked) => `<details class="more-opts cp3-fold${picked ? ' is-picked' : ''}" data-keep="${key}" ${open ? 'open' : ''}>
       <summary><span class="cp3-sum-t">${title}</span>${picked ? '<span class="cp3-sum-s is-picked">Picked. Save edits to apply it.</span>' : state ? `<span class="cp3-sum-s">${state}</span>` : ''}</summary>
@@ -16391,6 +16421,7 @@
     const hp = C.heistPrep, hpOk = !!hp?.towers?.canRaise, hpIntel = !!hp?.intel?.canAdd;
     const si = C.shopIntros, siPick = !!d.shopIntros?.mark;
     const rr = C.rangeRewards, rrPick = !!d.rangeRewards?.give;
+    const stLeft = C.stunts ? stuntTicksLeft(s.file) : 0, stPick = !!S.stuntTick[s.file]?.size, stAgain = !!C.again?.stuntTicks;
     return `<section class="cp3-exp" aria-labelledby="cp3-exp-h">
         <div class="cp3-exp-head"><h3 id="cp3-exp-h">Experiments</h3>${expMark()}</div>
         <p class="cp3-risk">${sign('caution')}<span>Not fully tested on a PS5 yet. They may do nothing in the game, or need a fix later. Keep a copy of your save.</span></p>
@@ -16405,6 +16436,7 @@
         ${cp3Fold('compHeists', S.keep.compHeists ?? (hpOk || hpIntel), 'Heist prep', !hp || hp.problem ? '' : hpOk && hpIntel ? 'Cell towers and Monty’s intel can be added in this save' : hpOk ? 'Cell towers can be added in this save' : hpIntel ? 'Monty’s intel can be added in this save' : 'Read only for this save', heistPrep(s), !!(d.heistPrep?.towers || d.heistPrep?.intel))}
         ${si ? cp3Fold('compShopIntros', S.keep.compShopIntros ?? siPick, 'Mod shop intros', si.problem ? '' : !si.missing ? 'All recorded as seen' : exp ? `${nf.format(si.missing)} not seen yet` : 'Only with Experimental on', shopIntros(s), siPick) : ''}
         ${rr ? cp3Fold('compRangeRewards', S.keep.compRangeRewards ?? (rrPick || !!rr.canGive), 'Shooting range rewards', rr.problem ? '' : !rr.missing ? 'All given' : exp ? `${nf.format(rr.missing)} not given yet` : 'Only with Experimental on', rangeRewards(s), rrPick) : ''}
+        ${C.stunts ? cp3Fold('compStuntTicks', S.keep.compStuntTicks ?? (stPick || stAgain), 'Stunt challenges on the map', !stLeft ? 'All ticked' : stAgain ? 'A repair is offered for this save' : exp ? `${nf.format(stLeft)} not ticked yet` : 'Only with Experimental on', stuntTicks(s), stPick) : ''}
         </div></section>`;
   }
 
@@ -17899,17 +17931,25 @@
     renderPending(); renderCounts();
   }
 
-  async function setStunts(file, ids) {
+  // ids: the stunt types marked done. ticks (1.57.0, #231, experimental): the types whose map tick box is ticked too
+  // (a stunt jump's challenge, a base jump's par time: completionstate 3, savedit.STUNT_OPTIONS); left out, the ticks
+  // picked so far stay. A ticked type is written done as well, so it goes in the marked ones when it isn't all done.
+  async function setStunts(file, ids, ticks) {
     const d = draftOf(file);
     for (const k of S.stuntKeys[file] || []) delete d.stats[k];
     S.stuntKeys[file] = new Set();
-    S.stuntSel[file] = new Set(ids);
-    if (ids.length) d.completion.stuntDiscovery = [...ids]; else delete d.completion.stuntDiscovery;
-    if (ids.length) {
+    const tick = new Set(compExpOn(file) ? (ticks ?? [...(S.stuntTick[file] || [])]) : []);
+    S.stuntTick[file] = tick;
+    const open = new Set(openStunts(file));
+    S.stuntSel[file] = new Set([...ids, ...[...tick].filter(g => open.has(g))]);
+    const groups = [...new Set([...S.stuntSel[file], ...tick])];
+    const options = Object.fromEntries([...tick].map(g => [STUNT_TICK[g], true]).filter(([o]) => o));
+    if (groups.length) d.completion.stuntDiscovery = groups; else delete d.completion.stuntDiscovery;
+    if (groups.length) {
       try {
-        const r = await api('/api/stunt-edits', {file, groups: ids});
+        const r = await api('/api/stunt-edits', {file, groups, ...(Object.keys(options).length ? {options} : {})});
         for (const e of r.edits) { const k = `${e.group}:${e.row}`; d.stats[k] = e; S.stuntKeys[file].add(k); }
-      } catch (e) { S.stuntSel[file] = new Set(); problemToast(e); }
+      } catch (e) { S.stuntSel[file] = new Set(); S.stuntTick[file] = new Set(); problemToast(e); }
     }
     S.mainKey = ''; renderMain(); renderPending(); renderCounts();
   }
@@ -20245,6 +20285,7 @@
       if (!b.checked && draftOf(S.slot).completion.sidemissions) { delete draftOf(S.slot).completion.sidemissions; renderPending(); renderCounts(); }
       if (!b.checked && draftOf(S.slot).completion.shopIntros) { delete draftOf(S.slot).completion.shopIntros; renderPending(); renderCounts(); }   // shopintros.py
       if (!b.checked && draftOf(S.slot).completion.rangeRewards) { delete draftOf(S.slot).completion.rangeRewards; renderPending(); renderCounts(); }   // rangerewards.py
+      if (!b.checked && S.stuntTick[S.slot]?.size) { const f = S.slot; S.stuntTick[f] = new Set(); setStunts(f, [...(S.stuntSel[f] || [])], []); }   // #231
       if (!b.checked && draftOf(S.slot).completion.gangs?.clear_found) { setGangClear(S.slot, [], true); }
       const cc = draftOf(S.slot).completion.collectibles;      // 1.55.0: the card sets and the two experimental repairs go too
       if (!b.checked && cc && (cc.cards === 'sets_but_one' || (cc.repair || []).some(r => r !== 'card_items'))) {
@@ -20782,6 +20823,18 @@
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
+    if (a === 'stunt-tick') {                   // a stunt type's map ticks (#231, experimental), or the pick taken back
+      const file = S.slot, tick = new Set(S.stuntTick[file] || []), g = b.dataset.group;
+      if (b.checked && compExpOn(file)) tick.add(g); else tick.delete(g);
+      setStunts(file, [...(S.stuntSel[file] || [])], [...tick]);
+      return;
+    }
+    if (a === 'stunt-tick-again') {             // Apply again's pick for them (reapply.py stuntTicks)
+      const file = S.slot, again = S.comp[file]?.again?.stuntTicks;
+      if (!again || !compExpOn(file)) return;
+      setStunts(file, [...(S.stuntSel[file] || [])], [...new Set([...(S.stuntTick[file] || []), ...(again.choice.groups || [])])]);
+      return;
+    }
     if (a === 'rr-give') {                      // the shooting range rewards given, or the pick taken back (rangerewards.py)
       const d = draftOf(S.slot).completion;
       if (b.checked && compExpOn(S.slot)) d.rangeRewards = {experimental: true, give: 'all'}; else delete d.rangeRewards;
@@ -21280,10 +21333,11 @@
     if (a === 'stunts' || a === 'stunts-undo') {
       const file = S.slot, sel = new Set(S.stuntSel[file] || []);
       const g = b.dataset.group;
-      if (a === 'stunts-undo') sel.delete(g);
+      const tick = new Set(S.stuntTick[file] || []);
+      if (a === 'stunts-undo') { sel.delete(g); tick.delete(g); }
       else if (g === 'all') for (const x of S.comp[file].stunts.groups) { if (x.done < x.count) sel.add(x.id); }
       else sel.add(g);
-      setStunts(file, [...sel]);
+      setStunts(file, [...sel], [...tick]);
       return;
     }
     if (a === 'fillall' || a === 'mg3-ammo-all') {   // each ammo type with a known full load, to that load: one character's (Refill all) or both (Fill all ammo)
@@ -21304,7 +21358,7 @@
     if (a === 'review') { S.reviewOpen = !S.reviewOpen; renderPending(); return; }
     if (a === 'discard') {
       const s = slotOf(S.slot);
-      delete S.drafts[s.file]; delete S.stuntSel[s.file]; delete S.stuntKeys[s.file]; seedDraft(s); S.localError = null; S.saveAsk = null; S.mainKey = ''; renderMain(); renderPending(); return;
+      delete S.drafts[s.file]; delete S.stuntSel[s.file]; delete S.stuntTick[s.file]; delete S.stuntKeys[s.file]; seedDraft(s); S.localError = null; S.saveAsk = null; S.mainKey = ''; renderMain(); renderPending(); return;
     }
     if (a === 'copy-open' || a === 'copy-cancel') { S.copyOpen = a === 'copy-open' && !S.copyOpen; renderPending(); return; }
     if (a === 'copy-open-manual') {             // from the Autosave's size note: Copy to other saves, a lone manual save picked
@@ -21347,7 +21401,7 @@
     }
     if (a === 'drop-auto') {                  // the Autosave's edits not saved yet (the ones copied to it) dropped; its saved edits stay
       const auto = slotOf(AUTOSAVE);
-      if (auto) { delete S.drafts[AUTOSAVE]; delete S.stuntSel[AUTOSAVE]; delete S.stuntKeys[AUTOSAVE]; seedDraft(auto); }
+      if (auto) { delete S.drafts[AUTOSAVE]; delete S.stuntSel[AUTOSAVE]; delete S.stuntTick[AUTOSAVE]; delete S.stuntKeys[AUTOSAVE]; seedDraft(auto); }
       renderPending(); renderCounts(); return;
     }
     if (a === 'save') { saveGuard(() => saveSlot(S.slot)); return; }

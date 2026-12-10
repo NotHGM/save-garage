@@ -7362,5 +7362,21 @@
 "To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "나머지를 받으려면 게임에서 각 사격장의 도전을 시작하세요(실패해도 됩니다). 또는 실험 항목의 사격장 보상에서 지급하세요.",
 "If a character has none of one, it is added, which takes one inventory slot. The Driip Vape, the Joint, the two Manifesticks and the Coke Baggie are included alongside Adrenaline, Zombix, Cigarettes and the Macizo Cigar. Tested on a PS5 for Lucia’s Adrenaline and Zombix; the rest take the same route but haven’t been checked yet.": "캐릭터에게 하나도 없으면 추가되며, 인벤토리 칸 하나를 씁니다. Driip Vape, Joint, 두 가지 Manifestick, Coke Baggie도 Adrenaline, Zombix, Cigarettes, Macizo Cigar와 함께 포함됩니다. PS5에서 Lucia의 Adrenaline과 Zombix로 테스트되었으며, 나머지는 같은 방식이지만 아직 확인되지 않았습니다.",
 "Molly, from Adventures in Babysitting, isn’t a pocket item in the game. It’s drug loot that goes in stash bags to be sold, and it can’t be used, so it can’t be added here.": "Adventures in Babysitting의 Molly는 게임에서 주머니 아이템이 아닙니다. 은닉 가방에 넣어 파는 마약 전리품이고 사용할 수 없어서 여기서는 추가할 수 없습니다.",
-"Shows more pocket items from the game’s own item list that no save the game wrote has held. They are filled to the most that list allows, one at a time, and left out of Fill all. Never seen in a save and not tested on a PS5: keep a backup of your save.": "게임 자체 아이템 목록에 있지만 게임이 쓴 세이브에는 한 번도 없었던 주머니 아이템을 더 보여 줍니다. 그 목록이 허용하는 최대치까지 하나씩 채우며, 소모품 모두 채우기에서는 빠집니다. 어떤 세이브에서도 본 적이 없고 PS5에서 테스트되지 않았습니다. 세이브 백업을 남겨 두세요."
+"Shows more pocket items from the game’s own item list that no save the game wrote has held. They are filled to the most that list allows, one at a time, and left out of Fill all. Never seen in a save and not tested on a PS5: keep a backup of your save.": "게임 자체 아이템 목록에 있지만 게임이 쓴 세이브에는 한 번도 없었던 주머니 아이템을 더 보여 줍니다. 그 목록이 허용하는 최대치까지 하나씩 채우며, 소모품 모두 채우기에서는 빠집니다. 어떤 세이브에서도 본 적이 없고 PS5에서 테스트되지 않았습니다. 세이브 백업을 남겨 두세요.",
+"Stunt challenges on the map": "지도의 스턴트 도전",
+"All ticked": "모두 체크됨",
+"{0} not ticked yet": "아직 체크 안 됨 {0}",
+"On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.": "게임 지도에서 각 스턴트 점프는 도전 과제를 체크 상자와 함께 보여 주고, 각 베이스 점프는 기준 시간 돌파 여부를 보여 줍니다.",
+"The game ticks it when you land the jump with its challenge, or beat the par time.": "도전 과제를 달성하며 점프를 착지하거나 기준 시간을 깨면 게임이 체크합니다.",
+"Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.": "\"모두 완료로 표시\"는 스턴트를 착지한 것처럼 완료로 세므로, 게임의 스턴트 진행도에는 완료로 나오지만 지도의 상자는 비어 있습니다.",
+"This ticks the box the way the game records it, and marks the stunt done too.": "이 기능은 게임이 기록하는 방식대로 상자를 체크하고, 스턴트도 완료로 표시합니다.",
+"Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.": "최고 속도, 거리, 최고 기록 시간은 0으로 남습니다. Save Garage는 하지 않은 기록을 만들어 내지 않습니다.",
+"Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.": "다리 밑 비행과 칼날 비행은 그대로 둡니다. 게임이 그 도전 과제를 어떻게 기록하는지 보여 주는 세이브 파일이 없기 때문입니다.",
+"Stunt jump challenges done: {0} of {1}": "스턴트 점프 도전 완료: {0}/{1}",
+"Base jump par times beaten: {0} of {1}": "베이스 점프 기준 시간 돌파: {0}/{1}",
+"Tick the {0} left": "남은 {0}개 체크",
+"Will be ticked. Save edits to apply it.": "체크됩니다. 편집을 저장하면 적용됩니다.",
+"Save Garage marked some of these done without the tick on the map.": "Save Garage가 지도 체크 없이 완료로 표시한 항목이 있습니다.",
+"On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "게임 지도에서, 여기서 완료로 표시한 스턴트 점프는 도전 과제 상자가 비어 있고, 베이스 점프는 기준 시간 돌파 상자가 비어 있습니다.",
+"To tick them too, see Stunt challenges on the map under Experiments.": "이것도 체크하려면 실험 항목의 지도의 스턴트 도전을 보세요."
 }

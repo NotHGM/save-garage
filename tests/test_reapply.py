@@ -37,10 +37,11 @@ def apply_again(b, found):
     """b with every pick reapply.check found, as the page sends them: the parts in 'completion', the stunts as their
     stat edits and stuntDiscovery."""
     comp, stats = {}, []
+    st_groups, st_opts = [], {}                 # the stunts line and the stunt ticks (#231): one stunt-edits call, as setStunts
     for key, x in found.items():
         if x['part'] == 'stunts':
-            stats += savedit.stunt_edits(savedit.section(b, money.SEC_STAT), x['choice']['groups'])
-            comp['stuntDiscovery'] = x['choice']['groups']
+            st_groups += [g for g in x['choice']['groups'] if g not in st_groups]
+            st_opts.update(x['choice'].get('options') or {})
         elif x['part'] in ('robberies', 'fencing', 'activities2', 'collectibles', 'compendium') and x['part'] in comp:
             merged = 'categories' if x['part'] == 'collectibles' else 'groups' if x['part'] == 'compendium' else 'lines'
             comp[x['part']][merged] += x['choice'][merged]
@@ -50,6 +51,9 @@ def apply_again(b, found):
         else:
             comp[x['part']] = {k: (dict(v) if isinstance(v, dict) else list(v) if isinstance(v, list) else v)
                                for k, v in x['choice'].items()}
+    if st_groups:
+        stats += savedit.stunt_edits(savedit.section(b, money.SEC_STAT), st_groups, st_opts)
+        comp['stuntDiscovery'] = st_groups
     return savedit.apply(b, {'stats': stats, 'completion': comp})[0]
 
 
@@ -115,6 +119,8 @@ class RealSave(unittest.TestCase):
         b = open(REAL, 'rb').read()
         ids = ['jumps', 'base', 'bridges']
         st = savedit.stunt_edits(savedit.section(b, money.SEC_STAT), ids)
+        # this version's save with the experiments on: the stunt ticks too (#231), as the range rewards
+        st_new = savedit.stunt_edits(savedit.section(b, money.SEC_STAT), ids, {'challenges': True, 'basePar': True})
 
         def everything(old):
             return {'robberies': {'lines': ['bankjobs', 'paydayloans', 'smashngrabs', 'stickups', 'vaults'], 'vaults': 'large'},
@@ -126,7 +132,7 @@ class RealSave(unittest.TestCase):
                     'activities2': {'lines': ACTS, 'unverified_ok': not old, 'level': {
                         k: 'full' if k == 'shootingranges' or (k in NEW_FULL and not old) else 'counter' for k in ACTS}},
                     'stuntDiscovery': ids, **({} if old else {'rangeRewards': dict(rangerewards.PICK)})}
-        cls.new = savedit.apply(b, {'stats': st, 'completion': everything(False)})[0]
+        cls.new = savedit.apply(b, {'stats': st_new, 'completion': everything(False)})[0]
         cls.old = savedit.apply(b, {'stats': [e for e in st if 'county' not in e['label']], 'completion': everything(True)})[0]
 
     def test_this_versions_save_has_nothing_to_apply_again(self):
@@ -135,7 +141,9 @@ class RealSave(unittest.TestCase):
     def test_an_older_versions_save_is_offered_what_it_misses(self):
         found = reapply.check(self.old)
         # #96, #101, #97, 1.49 records; 1.57.0 the shooting range rewards (gold on every course, none of the rewards)
-        self.assertEqual(set(found), {'hoops', 'stunts', 'videogames', 'races', 'drones', 'rangeRewards'})
+        # and the stunt ticks of the map (#231: every jump and base jump marked done without them)
+        self.assertEqual(set(found), {'hoops', 'stunts', 'videogames', 'races', 'drones', 'rangeRewards', 'stuntTicks'})
+        self.assertEqual(found['stuntTicks']['choice'], {'groups': ['jumps', 'base'], 'options': {'challenges': True, 'basePar': True}})
         self.assertEqual(found['rangeRewards']['choice'], rangerewards.PICK)
         for k in ('races', 'drones'):
             self.assertEqual(found[k]['choice'], {'lines': [k], 'level': {k: 'full'}, 'unverified_ok': False})

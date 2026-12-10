@@ -917,25 +917,51 @@ STUNT_COUNTIES = {
     'stuntjumps': ('stuntjump', {'vicedale': 55, 'mariana': 17, 'leonard': 13, 'lummox': 16, 'kelly': 29}),
     'underthebridge': ('underthebridge', {'vicedale': 67, 'mariana': 35, 'leonard': 32, 'lummox': 17, 'kelly': 51}),
 }
-# stunt_edits options, each off unless asked for (True). Neither is on the page yet; /api/stunt-edits passes them.
+# stunt_edits options, each off unless asked for (True). Since 1.57.0 the page sends them from the experiment "Stunt
+# challenges on the map" (GitHub #231); /api/stunt-edits passes them.
 #   challenges     the stunt jumps done with their challenge, completionstate 3 (every jump has one: the menu shows
-#                  "challenges x / 130", and the map list puts the jumps at 3 under Completed). Sets
-#                  stuntjumpchallengescompleted.stuntjumps to the jumps at 3, and the county ones once all 130 are.
-#                  Game-written: in the owner's saves every jump the game records with its challenge is at 3, and
-#                  stuntjumpchallengescompleted (and its county rows) counts exactly those (6 at 3, counter 6).
+#                  "challenges x / 130"). Sets stuntjumpchallengescompleted.stuntjumps to the jumps at 3, and the
+#                  county ones once all 130 are.
+#                  Game-written: in every game-written save here every jump the game records with its challenge is at
+#                  3, and stuntjumpchallengescompleted (and its county rows) counts exactly those (A1..A6 6 at 3,
+#                  counter 6; B7b 2 / 2; saves/SARC0001 26 / 26, SARC0002 5 / 5, SARC0005 4 / 4).
 #                  The game records the jump's best run with it; those rows stay as they are (0 for a jump never
 #                  played), as for the jumps the plain edit marks completed (1).
 #                  Not tested on a PS5 through this code; the contributor's PS5 kept the same rows (pull request #101).
 #   basePar        the base jumps done under their par time: completionstate 3 and partimecompleted true, and
-#                  partimescompleted.basejumps = the base jumps with the tick. Contributor's evidence only: a player's
-#                  4 played base jumps (3, true, counter 4; partimescompleted.totalstunts stayed 0). None of the owner's
-#                  saves has a base jump played, so this is experimental. No time is written.
+#                  partimescompleted.basejumps = the base jumps with the tick. Game-written: saves/SARC0001 (a
+#                  player's, 2 base jumps played under par: 3, true, counter 2; partimescompleted.totalstunts stayed
+#                  0), as in the contributor's save (4 played: 3, true, counter 4). A base jump played over par is 1
+#                  with partimecompleted false (test vicos). No time is written.
+# THE MAP (GitHub #231, obossip-pixel, PS5, 1.56.0): after "Mark all done" the game's Progress > Stunts read every jump
+# done, but hovering a jump on the map still read it as not completed. The map's card for a stunt jump is the jump's
+# challenge with a tick box (on the reporter's photo "Land the jump going over 64kph using a yellow taxi", the game's
+# text C6E32EF9), then Top Speed and the distance record; a base jump's card is "Par Time Beaten" with a tick box, the
+# par time and the best time. Each jump's rows in the stats are its only per-jump record: across the 31 decrypted saves
+# here no jump hash (130 jumps, hex or decimal) appears in any section but the stats; the StuntJumps section
+# (00894282) holds a single bool, the same in every save; the Discovery category 07b59c95 is 'found' (its popcount is
+# numfound.stuntjumps in every save, found and not completed included), and no ScriptContentPersistent int follows
+# the jumps as the race medals' do (#117): B7a -> B7b, two jumps done, adds five ints, three timestamps and two flags
+# (0 and 1), not a pair per jump. So the plain edit's 1 is what the game writes for a jump landed without its
+# challenge, and the tick is the 2 bit of the same completionstate (3), which only the options write. The best-run rows
+# stay at 0: the game never writes a run that wasn't played.
+# What isn't proven is that the map's tick box reads that bit: so the options are an experiment on the page. The PS5
+# test that settles it: in a save 1.56.0 marked (every jump at 1), tick the stunt jumps under Experiments, send it,
+# load it and hover any jump never played on the map (and one base jump). A ticked box there (and Progress > Stunts
+# reading 130 / 130 challenges) makes the options safe to put on Mark all done; an empty box means the map reads
+# something else, and the options go back off the page.
+#   Under-the-bridge and knife flights have challenges in the game's text too ("Stunt challenge complete" with their
+#   blips), but no game-written save holds one at 3 and the stats have no challenge counter for them, so they stay at 1.
 # Left out on merge: derivedValues (pull request #101), best-run rows (distance, speed, airtime, height) made up from the
 # save's measured jumps for stunts never played. The game never writes a best run that wasn't played, so Save Garage
 # doesn't either.
 # Bridge and knife flights never have a 3 in any save seen, so they stay at 1.
 STUNT_OPTIONS = ('challenges', 'basePar')
 STUNT_EXTRA_OPTION = {'jumps': 'challenges', 'base': 'basePar'}     # the option that gives a stunt type its 3
+# A stunt done in play always has its best run: in every game-written save each jump, base jump and flight at 1 or 3
+# has these rows above 0 (276 of them), and each one an editor marked has them all at 0. So a done stunt with none of
+# them was marked by Save Garage (or another editor), the save Apply again offers the challenges to (#231).
+STUNT_RUN_BASES = ('farthestdist', 'fastestspeed', 'maxairtime', 'activity_distance_in')
 
 
 def _stunt_index(sec_txt):
@@ -950,17 +976,30 @@ def _stunt_index(sec_txt):
     return lambda base, qual: where.get((_h(base), _h(qual), o0))
 
 
+def _stunt_played(ref, h):
+    """Whether stunt h has a best run in the stats (STUNT_RUN_BASES): played in the game, not marked by an editor."""
+    return any((r := ref(b, h)) is not None and r['value'] for b in STUNT_RUN_BASES)
+
+
 def stunts(sec_txt):
     """How many stunts of each type are done, out of the stunts in this save and the game's total. doneExtra: how many
-    are done with their extra (completionstate 3: a stunt jump's challenge, a base jump's par time)."""
+    are done with their extra (completionstate 3: a stunt jump's challenge, a base jump's par time; the map's tick box,
+    #231). extraOption: the stunt_edits option that writes it (None for the flights); markedUnticked: done stunts of
+    the type with no best run and no tick."""
     ref = _stunt_index(sec_txt)
     out = []
     for gid, label, hashes, _, game_total in STUNT_GROUPS:
         rows = [(h, ref('completionstate', h)) for h in hashes]
         states = [s for _, s in rows if s]
+        extra = STUNT_EXTRA_OPTION.get(gid)
         out.append({'id': gid, 'label': label, 'count': len(states), 'gameTotal': game_total,
                     'done': sum(1 for s in states if s['value']),
                     'doneExtra': sum(1 for s in states if s['value'] & 2),
+                    # the option that ticks this type's box on the map (#231), and its done stunts with no best run
+                    # and no tick: marked by an editor without it (what Apply again offers the challenges for)
+                    'extraOption': extra,
+                    'markedUnticked': sum(1 for h, s in rows if extra and s and s['value'] and not s['value'] & 2
+                                          and not _stunt_played(ref, h)),
                     'doneKeys': ['%08x' % h for h, s in rows if s and s['value']]})   # each stunt done (the Teleport map)
     pct = ref('totalprogressmade', 'totalstunts')
     unique = ref('uniquestuntscompleted', 'totalstunts')

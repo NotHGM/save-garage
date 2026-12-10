@@ -7362,5 +7362,21 @@
 "To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "للحصول على الباقي، ابدأ تحديًا في كل ميدان في اللعبة، ولو فشلت فيه، أو امنحها من التجارب، مكافآت ميادين الرماية.",
 "If a character has none of one, it is added, which takes one inventory slot. The Driip Vape, the Joint, the two Manifesticks and the Coke Baggie are included alongside Adrenaline, Zombix, Cigarettes and the Macizo Cigar. Tested on a PS5 for Lucia’s Adrenaline and Zombix; the rest take the same route but haven’t been checked yet.": "إذا لم يكن لدى الشخصية أي منها، فإنه يُضاف، ويشغل خانة واحدة في المخزون. يشمل ذلك Driip Vape وJoint ونوعي Manifestick وCoke Baggie إلى جانب Adrenaline وZombix وCigarettes وMacizo Cigar. اختُبر على PS5 مع Adrenaline وZombix الخاصين بـLucia؛ البقية تسلك الطريق نفسه لكنها لم تُفحص بعد.",
 "Molly, from Adventures in Babysitting, isn’t a pocket item in the game. It’s drug loot that goes in stash bags to be sold, and it can’t be used, so it can’t be added here.": "الـMolly من مهمة Adventures in Babysitting ليست غرضًا يُحمل في الجيب في اللعبة. إنها غنيمة مخدرات توضع في حقائب المخبأ لتُباع، ولا يمكن استخدامها، لذلك لا يمكن إضافتها هنا.",
-"Shows more pocket items from the game’s own item list that no save the game wrote has held. They are filled to the most that list allows, one at a time, and left out of Fill all. Never seen in a save and not tested on a PS5: keep a backup of your save.": "يعرض أغراض جيب إضافية من قائمة أغراض اللعبة نفسها لم يحملها أي حفظ كتبته اللعبة. تُملأ إلى أقصى ما تسمح به تلك القائمة، واحدًا تلو الآخر، وتُستثنى من «املأ كل المواد الاستهلاكية». لم تُرَ في أي حفظ ولم تُختبر على PS5: احتفظ بنسخة احتياطية من حفظك."
+"Shows more pocket items from the game’s own item list that no save the game wrote has held. They are filled to the most that list allows, one at a time, and left out of Fill all. Never seen in a save and not tested on a PS5: keep a backup of your save.": "يعرض أغراض جيب إضافية من قائمة أغراض اللعبة نفسها لم يحملها أي حفظ كتبته اللعبة. تُملأ إلى أقصى ما تسمح به تلك القائمة، واحدًا تلو الآخر، وتُستثنى من «املأ كل المواد الاستهلاكية». لم تُرَ في أي حفظ ولم تُختبر على PS5: احتفظ بنسخة احتياطية من حفظك.",
+"Stunt challenges on the map": "تحديات الحركات الاستعراضية على الخريطة",
+"All ticked": "تم تحديد الكل",
+"{0} not ticked yet": "{0} لم تُحدَّد بعد",
+"On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.": "على خريطة اللعبة، تعرض كل قفزة استعراضية تحدّيها مع مربع اختيار، وتعرض كل قفزة قاعدية ما إذا تم تجاوز الوقت المرجعي.",
+"The game ticks it when you land the jump with its challenge, or beat the par time.": "تضع اللعبة العلامة عندما تهبط بالقفزة مع إنجاز تحدّيها، أو تتجاوز الوقت المرجعي.",
+"Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.": "«تعليم الكل كمنجز» يحسب الحركة منجزة كما لو هبطت بها، لذا يعرضها تقدّم الحركات الاستعراضية في اللعبة منجزة بينما يبقى المربع على الخريطة فارغًا.",
+"This ticks the box the way the game records it, and marks the stunt done too.": "هذا يضع العلامة في المربع بالطريقة التي تسجلها بها اللعبة، ويعلّم الحركة كمنجزة أيضًا.",
+"Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.": "تبقى السرعة القصوى والمسافة وأفضل وقت على 0، لأن Save Garage لا يختلق محاولة لم تقم بها.",
+"Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.": "يبقى التحليق تحت الجسور ورحلات حدّ السكين كما هي، لأنه لا يوجد حفظ يُظهر كيف تسجّل اللعبة تحدياتها.",
+"Stunt jump challenges done: {0} of {1}": "تحديات القفزات الاستعراضية المنجزة: {0} من {1}",
+"Base jump par times beaten: {0} of {1}": "الأوقات المرجعية المتجاوزة في القفزات القاعدية: {0} من {1}",
+"Tick the {0} left": "تحديد الـ {0} المتبقية",
+"Will be ticked. Save edits to apply it.": "سيتم تحديدها. احفظ التعديلات لتطبيقها.",
+"Save Garage marked some of these done without the tick on the map.": "علّم Save Garage بعضها كمنجزة دون العلامة على الخريطة.",
+"On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "على خريطة اللعبة، تبقى خانة التحدي فارغة للقفزة الاستعراضية المعلَّمة كمنجزة هنا، وخانة الوقت المرجعي للقفزة القاعدية.",
+"To tick them too, see Stunt challenges on the map under Experiments.": "لتحديدها أيضًا، راجع «تحديات الحركات الاستعراضية على الخريطة» ضمن التجارب."
 }
