@@ -123,11 +123,13 @@ export function markInset(THREE, root) {
 }
 
 // every material of a copy patched with its piece's uniforms; hair materials (ShaderMaterial) get the piece's and the
-// view's uniform objects (a material's copy has copies of its uniforms). base: the body (its skin is lit as skin)
-export function patchTree(THREE, root, U, {base = false, shared = null, raycast = null} = {}) {
+// view's uniform objects (a material's copy has copies of its uniforms). base: the body (its skin is lit as skin);
+// raycast and lod: strand hair's pointer test and level of detail (a copy keeps neither)
+export function patchTree(THREE, root, U, {base = false, shared = null, raycast = null, lod = null} = {}) {
   root.traverse(o => {
     if (!o.material) return;
     if (raycast && o.userData?.sgHair && o.geometry?.userData?.sgLine) o.raycast = raycast;
+    if (lod && o.userData?.sgHair && o.geometry?.userData?.sgLod) o.onBeforeRender = lod;
     for (const m of [].concat(o.material)) {
       if (m.isShaderMaterial && m.userData?.sgHair) {
         Object.assign(m.uniforms, {sgFade: U.sgFade, sgFadeSide: U.sgFadeSide, sgRim: U.sgRim}, shared || {});
