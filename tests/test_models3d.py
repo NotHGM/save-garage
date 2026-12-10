@@ -157,7 +157,8 @@ class Endpoints(unittest.TestCase):
         status, headers, body = request('GET', '/api/models3d')
         j = json.loads(body)
         self.assertEqual(status, 200)
-        self.assertEqual(j['assets'], {'base': M.DEFAULT_ASSETS, 'default': 'https://savegarage.dev/assets3d/'})
+        self.assertEqual(j['assets'], {'base': M.DEFAULT_ASSETS, 'default': 'https://savegarage.dev/assets3d/',
+                                       'wardrobe': {'lucia': 'wardrobe/lucia.json', 'jason': 'wardrobe/jason.json'}})
         self.assertNotIn('six', j)
         app.CFG['models3d'] = {'assetsBase': 'http://127.0.0.1:8907/'}      # config.json only, for testing
         self.assertEqual(json.loads(request('GET', '/api/models3d')[2])['assets']['base'], 'http://127.0.0.1:8907/')
