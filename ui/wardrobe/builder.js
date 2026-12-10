@@ -85,6 +85,7 @@ export function create(ctx = {}) {
   let moreOpen = null;                            // the problems' fold opened or closed by hand (null: as the screen suits)
   let el = null, timer = 0, rules = null, rulesFor = null, rulesRaw = null, loading = null, expWas = null, disposed = false;
   const seq = {lucia: 0, jason: 0};
+  const retries = {};                              // reads of the save's outfits asked again while they load, by file
   const eq = {lucia: new Map(), jason: new Map()};   // /api/equip answers by garment: {known, compatible, slot, state, owned} | null
   const names = {lucia: new Map(), jason: new Map()};
   const asked = {lucia: new Set(), jason: new Set()};
@@ -139,31 +140,47 @@ export function create(ctx = {}) {
   function ensure() {
     const f = file();
     if (!engine() || typeof host.outfitEditor !== 'function') { rules = null; rulesRaw = null; rulesFor = f; return Promise.resolve(null); }
-    if (loading?.file === f) return loading.p;
+    // asked again while a read is on its way (the page drew again when the rules arrived): read once more after it, so
+    // the answer that arrived meanwhile is never missed
+    if (loading?.file === f) { loading.again = true; return loading.p; }
     const p = Promise.resolve().then(() => host.outfitEditor(false)).then(d => {
       if (disposed || file() !== f) return null;
-      if (!d || d.loading) return rulesFor === f ? rules : null;
-      if (d === rulesRaw && rulesFor === f) return rules;
+      // still on its way: ask again shortly (the page also draws again when it comes, but a drawing can come while
+      // the editor is busy elsewhere), for a minute at most
+      if (!d || d.loading) { if (d?.loading && (retries[f] = (retries[f] || 0) + 1) <= 120) setTimeout(() => { if (!disposed && file() === f) ensure(); }, 500); return rulesFor === f ? rules : null; }
+      if (d === rulesRaw && rulesFor === f) { if (rules) seedAll(); return rules; }
       if (rulesFor !== f || rulesRaw) { eq.lucia.clear(); eq.jason.clear(); }      // another save, or this one written again
       rulesRaw = d; rulesFor = f;
       rules = d.failed ? null : readRules(d);
       if (rules) onRules();
       return rules;
-    }).catch(() => null).finally(() => { if (loading?.p === p) loading = null; });
+    }).catch(() => null).finally(() => {
+      if (loading?.p !== p) return;
+      const again = loading.again;
+      loading = null;
+      if (again && !disposed) ensure();
+    });
     loading = {file: f, p};
     return p;
+  }
+  // each character's starting draft: what the save shows them wearing, while their draft is empty and has no history
+  // (store.seed refuses otherwise, so this never replaces work). Asked after every read of the rules, as the shell may
+  // have started the drafts over (another save) after the rules first arrived.
+  function seedAll() {
+    if (!store?.seed) return;
+    for (const w of ['lucia', 'jason']) {
+      const C = char(w);
+      if (!C) continue;
+      const cur = (C.raw.current?.kits || []).filter(k => HEX8.test(k?.id || ''));
+      if (cur.length) store.seed(w, {who: w, slot: null, label: null, flag: 0, allowUnwritten: false,
+        pieces: cur.map(k => ({id: k.id, state: HEX8.test(k.state || '') ? k.state : null, hidden: false, pinned: false}))});
+    }
   }
   // after the rules arrive: each character's starting draft (what the save shows them wearing, no undo step), the save's
   // outfit to compare with, the lookups the rules leave open, a check
   function onRules() {
-    for (const w of ['lucia', 'jason']) {
-      const C = rules.chars[w];
-      if (!C || C.problem) continue;
-      const cur = (C.raw.current?.kits || []).filter(k => HEX8.test(k?.id || ''));
-      if (cur.length && store.seed) store.seed(w, {who: w, slot: null, label: null, flag: 0, allowUnwritten: false,
-        pieces: cur.map(k => ({id: k.id, state: HEX8.test(k.state || '') ? k.state : null, hidden: false, pinned: false}))});
-      fillSaved(w);
-    }
+    seedAll();
+    for (const w of ['lucia', 'jason']) if (char(w)) fillSaved(w);
     const w = who_();
     lookups(w);
     publish(w, null);
@@ -551,7 +568,11 @@ export function create(ctx = {}) {
       if (base && m?.manifest?.thumbs?.[w]?.has?.(id)) { try { t = {url: new URL(`thumbs/${w}/${id}.webp`, base).href}; } catch { t = null; } }
     }
     if (t?.url) return `<img class="wdx-chip-pic" src="${esc(t.url)}" alt="" loading="lazy" decoding="async" crossorigin="anonymous">`;
-    if (t?.sheet) return `<span class="wdx-chip-pic" aria-hidden="true" style="background-image:url(&quot;${esc(t.sheet)}&quot;);background-position:${-t.x}px ${-t.y}px;inline-size:${t.w}px;block-size:${t.h}px"></span>`;
+    // a sprite sheet's cell, scaled to the chip's picture whatever its size (percentages of the sheet, as Browse does)
+    if (t?.sheet && t.sw > 0 && t.sh > 0 && t.w > 0 && t.h > 0) {
+      const px = t.sw > t.w ? (t.x / (t.sw - t.w)) * 100 : 0, py = t.sh > t.h ? (t.y / (t.sh - t.h)) * 100 : 0;
+      return `<span class="wdx-chip-pic" aria-hidden="true" style="background-image:url(&quot;${esc(t.sheet)}&quot;);background-size:${(t.sw / t.w) * 100}% ${(t.sh / t.h) * 100}%;background-position:${px}% ${py}%"></span>`;
+    }
     return `<span class="wdx-chip-pic wdx-is-icon" aria-hidden="true">${ic(PART_ICON[part(id, w)] || 'hanger')}</span>`;
   }
   const badge = s => { const [i, t] = BADGE[s] || BADGE.unknown; return `<span class="wdx-badge wdx-is-${s}">${ic(i)}<span class="${s === 'safe' ? 'vh' : 'wdx-badge-t'}">${t}</span></span>`; };
@@ -568,10 +589,17 @@ export function create(ctx = {}) {
   }
   // a way of wearing picked that the 3D export has no model of (it has one per piece: the usual way)
   const shownUsual = (p, w) => HEX8.test(p.state || '') && p.state !== gameState(p.id, w) && !(item(p.id, w)?.m3d?.states || []).includes(p.state);
+  // a piece's name for its chip and the selected row: a piece nobody has named yet (not in the catalogue, the save or
+  // the game's lists) says so in words, with its code beside it
+  function nameHtml(id, w, cls, title = true) {
+    const n = nameOf(id, w);
+    if (n !== '0x' + id.toUpperCase()) return `<span class="${cls}" data-no-i18n${title ? ` title="${esc(n)}"` : ''}>${esc(n)}</span>`;
+    return `<span class="${cls}"><span>Unknown piece</span> <span class="wdx-chip-code" data-no-i18n>${esc(n)}</span></span>`;
+  }
   function chip(p, w, sel) {
     const d = detailOf(p.id, w), nm = esc(nameOf(p.id, w));
     return `<li class="wdx-chip wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}${p.hidden ? ' wdx-is-hidden' : ''}" data-wdx-piece="${p.id}">
-      <button type="button" class="wdx-chip-main" data-wdx-b="select" data-wdx-id="${p.id}" aria-pressed="${sel}">${pic(p.id, w)}<span class="wdx-chip-txt"><span class="wdx-chip-name" data-no-i18n>${nm}</span>${badge(d.s)}</span></button>
+      <button type="button" class="wdx-chip-main" data-wdx-b="select" data-wdx-id="${p.id}" aria-pressed="${sel}">${pic(p.id, w)}<span class="wdx-chip-txt">${nameHtml(p.id, w, 'wdx-chip-name')}${badge(d.s)}</span></button>
       ${seg(p, w)}${shownUsual(p, w) ? `<p class="wdx-chip-note" title="The 3D view shows the usual way of wearing it.">${ic('info')}<span>Usual way in 3D</span></p>` : ''}
       <div class="wdx-chip-acts">
         <button type="button" class="wdx-ib" data-wdx-b="hide" data-wdx-id="${p.id}" aria-pressed="${!!p.hidden}" title="Hide in the 3D view">${ic(p.hidden ? 'eyeoff' : 'eye')}<span class="vh">Hide in the 3D view</span></button>
@@ -641,10 +669,14 @@ export function create(ctx = {}) {
     }
     return {text, fix, three: p && shownUsual(p, w) ? 'The 3D view shows the usual way of wearing it.' : ''};
   }
+  // a piece's row under the strip: what needs attention, and for the selected piece always (its whole name, kind and
+  // colour, which the chip cuts short)
   function noteRow(id, w, sel) {
     const d = detailOf(id, w), x = why(id, w, d);
-    if (!x.text && !x.fix && !x.three) return '';
-    return `<li class="wdx-prob wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}"><p class="wdx-prob-h"><strong data-no-i18n>${esc(nameOf(id, w))}</strong> ${badge(d.s)}</p>
+    if (!sel && !x.text && !x.fix && !x.three) return '';
+    const it = item(id, w), cat = sel ? (ctx.exports?.data?.CATEGORIES || []).find(c => c[0] === it?.cat)?.[1] || '' : '', col = sel ? it?.colour?.name || '' : '';
+    const meta = cat || col ? `<p class="wdx-prob-meta">${cat ? `<span>${esc(cat)}</span>` : ''}${col ? `<span data-no-i18n>${esc(col)}</span>` : ''}</p>` : '';
+    return `<li class="wdx-prob wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}"><p class="wdx-prob-h">${nameHtml(id, w, 'wdx-prob-n', false)} ${badge(d.s)}</p>${meta}
       ${x.text ? `<p class="wdx-prob-t">${x.text}</p>` : ''}${x.three ? `<p class="wdx-note">${x.three}</p>` : ''}${x.fix ? `<div class="wdx-prob-fix">${x.fix}</div>` : ''}</li>`;
   }
   // the three experimental switches, each with the pieces it lets through, shown when Experimental is on, one of them
@@ -692,16 +724,18 @@ export function create(ctx = {}) {
     if (!C) return '';
     const o = now(w), cur = C.raw.current?.slot;
     const opts = (C.raw.slots || []).map((s, i) => [s, i]).filter(([s]) => s.listed !== false && !s.unknown && s.slot !== cur)
-      .map(([s, i]) => `<option value="${s.slot}" data-no-i18n ${s.slot === o.slot ? 'selected' : ''}>${esc(tt('Outfit {0}', i + 1) + (s.labelName ? ': ' + s.labelName : '') + (s.empty ? ' ' + tt('(empty)') : ''))}</option>`);
+      .map(([s, i]) => `<option value="${s.slot}" data-no-i18n ${s.slot === o.slot ? 'selected' : ''}>${esc(tt('Outfit {0}', i + 1) + (s.labelName && String(s.labelName).trim().toLowerCase() !== 'outfit' ? ': ' + s.labelName : '') + (s.empty ? ' ' + tt('(empty)') : ''))}</option>`);
     return `<label class="wdx-slot"><span>Write into</span><select data-wdx-b="slot"><option value="" data-no-i18n>${esc(tt('Pick an outfit slot'))}</option>${opts.join('')}</select></label>`;
   }
   function html() {
     const st = store.get(), w = st.who, o = now(w), sel = st.selected;
     const chips = o.pieces.length ? o.pieces.map(p => chip(p, w, p.id === sel)).join('') : '<li class="wdx-chips-empty">Nothing on yet. Pick clothes in Browse, or start from a look.</li>';
-    // the selected piece first, then every piece that needs attention (refused, then experimental, then the rest)
+    // the selected piece on its own under the strip (its whole name, what needs doing), then every other piece that
+    // needs attention (refused, then experimental, then the rest)
     const rank = {refused: 0, experimental: 1, added: 2, unknown: 3, safe: 4};
-    const notes = o.pieces.filter(p => p.id === sel || ['refused', 'experimental'].includes(detailOf(p.id, w).s))
-      .sort((a, b) => (b.id === sel) - (a.id === sel) || rank[detailOf(a.id, w).s] - rank[detailOf(b.id, w).s]).map(p => noteRow(p.id, w, p.id === sel)).join('');
+    const insp = sel && o.pieces.some(p => p.id === sel) ? `<ul class="wdx-probs wdx-insp" aria-label="Selected piece">${noteRow(sel, w, true)}</ul>` : '';
+    const notes = o.pieces.filter(p => p.id !== sel && ['refused', 'experimental'].includes(detailOf(p.id, w).s))
+      .sort((a, b) => rank[detailOf(a.id, w).s] - rank[detailOf(b.id, w).s]).map(p => noteRow(p.id, w, false)).join('');
     // what needs attention and the switches, folded on a phone (the strip stays one row there, under the stage) and
     // open elsewhere, until opened or closed by hand
     const sw = switches(w), refused = o.pieces.filter(p => detailOf(p.id, w).s === 'refused').length;
@@ -713,7 +747,7 @@ export function create(ctx = {}) {
     return `<div class="wdx-wear-head"><h3 class="wdx-wear-h">Wearing</h3><span class="wdx-wear-n">${o.pieces.length === 1 ? '1 piece' : `${o.pieces.length} pieces`}</span>
         ${slotPick(w)}<button type="button" class="btn small quiet" data-wdx-b="clear" ${o.pieces.length ? '' : 'disabled'}>${ic('trash')}<span>Clear all</span></button></div>
       <ul class="wdx-chips" data-wdx-chips>${chips}</ul>
-      ${diffHtml(w)}
+      ${insp}${diffHtml(w)}
       ${more}`;
   }
   function render() {

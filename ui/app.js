@@ -4853,11 +4853,14 @@
       const hdp = j?.hdplus?.format === 'save-garage-hdplus/1';
       out.hdplus = hdp ? {format: j.hdplus.format, totals: j.hdplus.totals && typeof j.hdplus.totals === 'object' ? j.hdplus.totals : null} : null;
       // a file in both tiers: {web, hd} (and hdp, the HD+ file or null, with that tier); hd as {hd: {file}}, {file_hd},
-      // or {tiers: {hd: {file}}}
+      // or {tiers: {hd: {file}}}. A character's HD+ hair is two files (04-hdplus-contract.md: hair.hdp is the scalp and
+      // hair.hdp.face the brows and lashes): the face one is kept as hdpFace, so the HD+ scalp never sits over the web
+      // tier's brows and lashes
       const tiers = x => {
         if (!x || typeof x !== 'object') return null;
         const web = src(x.tiers?.web) || src(x), hd = src(x.tiers?.hd) || src(x.hd) || src(x.file_hd ? {file: x.file_hd, bytes: x.bytes_hd} : null);
-        return web || hd ? {web: web || hd, hd: hd || null, ...(hdp ? {hdp: src(x.hdp)} : {})} : null;
+        const face = hdp ? src(x.hdp?.face) : null;
+        return web || hd ? {web: web || hd, hd: hd || null, ...(hdp ? {hdp: src(x.hdp)} : {}), ...(face ? {hdpFace: face} : {})} : null;
       };
       const rgb = t => (typeof t === 'string' && /^#[0-9a-fA-F]{6}$/.test(t)) ? t
         : Array.isArray(t) && t.length === 3 && t.every(n => Number.isInteger(n) && n >= 0 && n < 256) ? t : null;
@@ -5232,7 +5235,7 @@
   // element is made once and moved into each drawing (as the 3D outfit view's is), and let go when the part isn't
   // shown. nw3Host is the one bridge it has to the page; everything else about it lives in ui/wardrobe/.
   const NW3_KEY = 'sg-wdx-preview';
-  const NW3 = {on: null, root: null, run: null, inst: null, failed: '', reveal: false};
+  const NW3 = {on: null, root: null, run: null, inst: null, failed: '', reveal: false, again: false};
   function nw3On() {
     if (NW3.on == null) { try { NW3.on = localStorage.getItem(NW3_KEY) === '1'; } catch { NW3.on = false; } }
     return NW3.on;
@@ -5251,6 +5254,9 @@
       api, T, esc, lang: () => document.documentElement.lang || 'en', experimental: () => wdExp(),
       models3d: () => S.models3d || null, loadModels3d: () => m3dLoad(), viewerModule: () => m3dModule(),
       quality: () => m3dQuality(), setQuality: q => m3dPick(q), guard: kind => m3dGuard(kind), toast: (msg, kind) => toast(msg, kind),
+      // a view's WebGL context was lost at quality q: the page's rule (ui/quality3d.js, Simple from now on); whether to
+      // make the view again (false: it was Simple already)
+      lost: q => m3dLost(q).again,
       outfitEditor: async (force = false) => { const f = file(); if (!f) return null; await oeLoad(f, force); return OE.data[f] || null; },
       editorDraft: who => { const f = file(); return f ? JSON.parse(JSON.stringify(draftOf(f).outfitEditor?.[who] || {slots: {}})) : {slots: {}}; },
       // opts: the character's two switches as the Outfit editor has them (outfiteditor.py allowUntested, acknowledgeUnverified),
@@ -5278,10 +5284,12 @@
     if (!NW3.root) { NW3.root = document.createElement('div'); NW3.root.className = 'wdx-root'; }
     if (NW3.root.parentNode !== ph) ph.append(NW3.root);
     if (NW3.inst) { NW3.inst.update?.(); return; }
-    if (NW3.run) return;
+    // a drawing while the editor is still mounting (the save's outfits arrived meanwhile, say): it hears it once mounted
+    if (NW3.run) { NW3.again = true; return; }
     const root = NW3.root;
+    NW3.again = false;
     NW3.run = import('./wardrobe/index.js' + m3dVer()).then(m => m.mount(root, nw3Host()))
-      .then(inst => { if (NW3.root === root) { NW3.inst = inst; nw3Reveal(); } else inst?.unmount?.(); })
+      .then(inst => { if (NW3.root === root) { NW3.inst = inst; nw3Reveal(); if (NW3.again) { NW3.again = false; inst?.update?.(); } } else inst?.unmount?.(); })
       .catch(e => { console.error('New Wardrobe:', e); if (NW3.root === root) { nw3Close(); NW3.failed = String(e?.message || 'module'); S.mainKey = ''; renderMain(); } })
       .finally(() => { NW3.run = null; if (NW3.root && !NW3.inst && !NW3.failed) nw3Mount(); });
   }

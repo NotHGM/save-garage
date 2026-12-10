@@ -648,8 +648,9 @@ export function create(ctx = {}) {
     if (lastUrl) { try { URL.revokeObjectURL(lastUrl); } catch { /* no URL */ } lastUrl = ''; }
   }
 
-  // the viewer's scene came (or changed) or its pieces moved: fit the lights again. And until the shell mounts this
-  // module into the stage itself, it does so when the viewer is ready.
+  // the viewer's scene came (or changed) or its pieces moved: fit the lights again. The shell mounts this module into
+  // the stage (index.js REGIONS); a host that doesn't (a test, an older shell) still gets the controls when the viewer
+  // is ready. mount() runs once either way.
   if (bus?.on) {
     offs.push(bus.on('viewer:ready', () => {
       if (!el && ctx.region) mount(ctx.region('stage'));

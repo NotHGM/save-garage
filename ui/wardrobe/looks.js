@@ -68,6 +68,8 @@ export function toLook(x, source, who) {
     source: SOURCE_KEYS.has(x.source) ? x.source : source, name: String(x.name ?? '').slice(0, 80), game: !!x.game,
     tags: (Array.isArray(x.tags) ? x.tags : []).filter(t => TAG_KEYS.has(t)), outfit,
     hd: Number.isFinite(bytes) && bytes > 0 ? {bytes} : null, thumb: url ? {url} : null,
+    // a story look's game outfit id (the key of the 3D manifest's whole looks, for viewer.showLook), else null
+    gameOutfit: HEX8.test(String(x.gameOutfit || '').toLowerCase()) ? String(x.gameOutfit).toLowerCase() : null,
     ...(Number.isFinite(x.at) ? {at: x.at} : {})};
 }
 
@@ -99,7 +101,7 @@ async function fallbackStory(host, who, signal) {
   }
   for (const o of rows) {
     const l = toLook({id: 'story:' + o.id, name: o.title || o.name || '', game: !!(o.title || o.name), tags: ['story'], garments: o.garments, kits: o.kits,
-      label: o.label, flag: o.flag, hd: hd(o)}, 'story', who);
+      label: o.label, flag: o.flag, hd: hd(o), gameOutfit: o.gameOutfit}, 'story', who);
     if (l) out.push(l);
   }
   return out;
@@ -138,7 +140,8 @@ export function create(ctx = {}) {
   let el = null, body = null;
   const cache = {story: {}, save: {}};                  // who -> Promise<[Look]>
   const thumbs = new Map();                             // look id -> data URL (story and save looks, this session)
-  const view = {open: null, q: '', shown: PAGE, tag: '', panel: null, removed: null, rename: null, more: null, busy: '', cmp: null};
+  // hdLook: the story look shown whole in high detail on the stage (viewer.showLook), until anything is put on
+  const view = {open: null, q: '', shown: PAGE, tag: '', panel: null, removed: null, rename: null, more: null, busy: '', cmp: null, hdLook: null};
   let pool = null;                                      // Randomise's pieces by group: {who, n, groups: {key: [Item]}}
   let queue = Promise.resolve();                        // viewer work (dress, render, restore) one job at a time
   let alive = true;
@@ -355,8 +358,15 @@ export function create(ctx = {}) {
     const taken = new Set(kept.map(p => item(p.id)?.slot).filter(Boolean));
     // the candidates of a group: the character's own first, then story pieces, then (Experimental) others'; with a 3D
     // model when any has one; in the colour family when asked
+    // never a piece the save would refuse (the builder's estimate: a way of wearing nobody has tested, a piece the game
+    // never gave this character); experimental ones only when asked, else when nothing calmer is left
+    const st = id => { try { return ctx.builder?.status?.(id, w) || 'unknown'; } catch { return 'unknown'; } };
     const choose = (g, family) => {
-      let c = groups[g].filter(it => (!owned || it.owned === true) && (exp || tierOf(it) < 2) && !(it.slot && taken.has(it.slot)));
+      let c = groups[g].filter(it => (!owned || it.owned === true) && (exp || tierOf(it) < 2) && !(it.slot && taken.has(it.slot)) && st(it.id) !== 'refused');
+      // pieces the save is known to take first (safe, or added to the wardrobe), then the rest
+      const sure = c.filter(it => ['safe', 'added'].includes(st(it.id)));
+      if (sure.length) c = sure;
+      else if (!exp) { const calm = c.filter(it => st(it.id) !== 'experimental'); if (calm.length) c = calm; }
       for (const tier of [0, 1, 2]) { const x = c.filter(it => tierOf(it) === tier); if (x.length) { c = x; break; } }
       const with3d = c.filter(it => it.m3d);
       if (with3d.length) c = with3d;
@@ -513,6 +523,7 @@ export function create(ctx = {}) {
       <span class="wdx-lk-tools">
         <button type="button" class="wdx-lk-tool" data-wdx-lk-act="fav" aria-pressed="${fav}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ICON('heart')}<span class="vh">Favourite</span></button>
         <button type="button" class="wdx-lk-tool" data-wdx-lk-act="compare" title="Compare with what you’re wearing">${ICON('pair')}<span class="vh">Compare</span></button>
+        ${canHd(l, sec) ? `<button type="button" class="wdx-lk-tool" data-wdx-lk-act="hd" aria-pressed="${view.hdLook === l.id}" title="${view.hdLook === l.id ? 'Back to your outfit' : 'Show the whole look in high detail'}">${ICON('cube')}<span class="vh">${view.hdLook === l.id ? 'Back to your outfit' : 'Show the whole look in high detail'}</span></button>` : ''}
         ${isMine ? `<button type="button" class="wdx-lk-tool" data-wdx-lk-act="more-tools" aria-expanded="${view.more === l.id}" title="More actions">${ICON('sliders')}<span class="vh">More actions</span></button>` : ''}
       </span>
       ${isMine && view.more === l.id ? `<span class="wdx-lk-row wdx-lk-moretools">
@@ -521,10 +532,23 @@ export function create(ctx = {}) {
         <button type="button" class="btn small quiet" data-wdx-lk-act="delete">${ICON('trash')}<span>Delete</span></button></span>` : ''}`}
     </li>`;
   }
+  // a story look the stage can show whole, from the game's own model of it (HD, its size on the card)
+  const canHd = (l, sec) => sec === 'story' && !!l.hd && !!l.gameOutfit && typeof ctx.viewer?.showLook === 'function';
+  async function showHd(l) {
+    if (!l) return;
+    if (view.hdLook === l.id) { view.hdLook = null; await ctx.viewer.showLook(null); setStatus(''); draw(); return; }
+    setStatus('Loading the whole look in high detail…');
+    const ok = await ctx.viewer.showLook(l, {hd: true}).catch(() => false);
+    view.hdLook = ok ? l.id : null;
+    setStatus(ok ? 'Showing the whole story look. Put anything on to go back to your outfit.' : 'This look has no high detail model.');
+    if (ok) emit('announce', {text: 'Showing the whole story look.'});
+    draw();
+  }
   function itemHtml(id) {
     const fav = isFavourite('item', id), th = ctx.data?.thumb?.(id, who());
     const pic = th?.url && SAFE_URL.test(th.url) ? `<img src="${esc(th.url)}" alt="" decoding="async" loading="lazy">`
-      : th?.sheet && SAFE_URL.test(th.sheet) ? `<span class="wdx-lk-sprite" style="background-image:url('${esc(th.sheet)}');background-position:-${+th.x || 0}px -${+th.y || 0}px;inline-size:${+th.w || 0}px;block-size:${+th.h || 0}px"></span>`
+      : th?.sheet && SAFE_URL.test(th.sheet) && th.sw > 0 && th.sh > 0 && th.w > 0 && th.h > 0
+        ? `<span class="wdx-lk-sprite" style="background-image:url('${esc(th.sheet)}');background-size:${(th.sw / th.w) * 100}% ${(th.sh / th.h) * 100}%;background-position:${th.sw > th.w ? (th.x / (th.sw - th.w)) * 100 : 0}% ${th.sh > th.h ? (th.y / (th.sh - th.h)) * 100 : 0}%"></span>`
         : ICON('hanger');
     return `<li class="wdx-lk-item" data-wdx-lk-item="${esc(id)}"><button type="button" class="wdx-lk-try" data-wdx-lk-act="try" title="Put it on"><span class="wdx-lk-ipic">${pic}</span><span class="wdx-lk-iname" data-no-i18n dir="auto">${pieceName(id)}</span></button>
       <button type="button" class="wdx-lk-tool" data-wdx-lk-act="ifav" aria-pressed="${fav}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ICON('heart')}<span class="vh">Favourite</span></button></li>`;
@@ -652,6 +676,7 @@ export function create(ctx = {}) {
     } else if (a === 'wear') wear(await lookOf(b));
     else if (a === 'fav') { const l = await lookOf(b); if (l) favourite('look', l, !isFavourite('look', l.id)); }
     else if (a === 'compare') { const l = await lookOf(b); if (l) compare(prefCmp(), {a: l}); }
+    else if (a === 'hd') showHd(await lookOf(b));
     else if (a === 'more-tools') { const id = b.closest('[data-wdx-lk-id]').dataset.wdxLkId; view.more = view.more === id ? null : id; draw(); }
     else if (a === 'rename') { view.more = null; view.rename = b.closest('[data-wdx-lk-id]').dataset.wdxLkId; await draw(); body.querySelector('[data-wdx-lk-newname]')?.select(); }
     else if (a === 'rename-cancel') { view.rename = null; draw(); }
@@ -843,13 +868,14 @@ export function create(ctx = {}) {
   function mount(region) {
     if (bus && !listening) {
       listening = true;
-      offs.push(bus.on('char:change', () => { view.q = ''; view.tag = ''; view.shown = PAGE; view.rename = null; pool = null; closeCompare(); draw(); }));
+      offs.push(bus.on('char:change', () => { view.q = ''; view.tag = ''; view.shown = PAGE; view.rename = null; view.hdLook = null; pool = null; closeCompare(); draw(); }));
       offs.push(bus.on('host:update', () => { const f = host.file?.() || ''; if (f !== lastFile) { lastFile = f; cache.save = {}; cache.story = {}; thumbs.clear(); } pool = null; draw(); }));
       offs.push(bus.on('item:fav', d => { if (d?.id) favourite('item', d.id, d.on !== false); }));
       offs.push(bus.on('item:try', d => { if (d?.id) remember('item', d.id); }));
       offs.push(bus.on('outfit:change', () => {
         const b = body?.querySelector('[data-wdx-lk-act="save-open"]'), none = !(store?.outfit(who()).pieces.length);
-        if (b && b.disabled !== none) draw();
+        // the viewer's next dress() ends a whole story look
+        if (view.hdLook) { view.hdLook = null; view.status = ''; draw(); } else if (b && b.disabled !== none) draw();
       }));
     }
     el = region;

@@ -8240,5 +8240,14 @@
 "About {0} to {1} minutes": "Примерно от {0} до {1} мин.",
 "That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "Это дольше, чем Save Garage настроен ждать ({0} мин.). Можно разрешить ему ждать дольше на шаге «Вход», в разделе «Дополнительные параметры», или вернуться позже.",
 "The wait went up because GarlicSaves slowed down.": "Ожидание выросло, потому что GarlicSaves замедлился.",
-"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves сейчас медленно выдаёт ключи для передачи, поэтому Save Garage сначала обращается к другим своим источникам ключей."
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves сейчас медленно выдаёт ключи для передачи, поэтому Save Garage сначала обращается к другим своим источникам ключей.",
+"Selected piece": "Выбранная вещь",
+"Show the whole look in high detail": "Показать весь образ в высокой детализации",
+"Back to your outfit": "Вернуться к твоему наряду",
+"Loading the whole look in high detail…": "Загружаем весь образ в высокой детализации…",
+"Showing the whole story look. Put anything on to go back to your outfit.": "Показан весь сюжетный образ. Надень что угодно, чтобы вернуться к своему наряду.",
+"Showing the whole story look.": "Показан весь сюжетный образ.",
+"This look has no high detail model.": "У этого образа нет модели высокой детализации.",
+"Next colour": "Следующий цвет",
+"Unknown piece": "Неизвестная вещь"
 }

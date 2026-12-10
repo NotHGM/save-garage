@@ -42,7 +42,11 @@
 }
 .wdx .wdx-chip-pic .icon { inline-size: 1.5rem; block-size: 1.5rem; }
 .wdx .wdx-chip-txt { display: grid; gap: .15rem; min-inline-size: 0; }
-.wdx .wdx-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sg-text-small); font-weight: 600; }
+/* the name on up to two lines (the whole name is in its title and under the strip when selected) */
+.wdx .wdx-chip-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  font-size: var(--sg-text-small); font-weight: 600; line-height: 1.25;
+}
 .wdx .wdx-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; line-height: 1.2; color: var(--sg-text-2); }
 .wdx .wdx-badge .icon { flex: none; inline-size: .95rem; block-size: .95rem; }
 .wdx .wdx-badge.wdx-is-safe { color: var(--sg-sign-green-text); }
@@ -102,6 +106,10 @@
 .wdx .wdx-prob.wdx-is-sel { border-color: var(--sg-focus); }
 .wdx .wdx-prob-h { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
 .wdx .wdx-prob-t { margin: .3rem 0 0; font-size: var(--sg-text-small); }
+.wdx .wdx-prob-n { font-weight: 700; }
+.wdx .wdx-chip-code { font: 500 .72rem/1.2 var(--sg-font-mono); color: var(--sg-text-3); }
+.wdx .wdx-prob-meta { margin: .2rem 0 0; display: flex; flex-wrap: wrap; gap: .2rem .5rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.wdx .wdx-prob-meta > span + span::before { content: "·"; margin-inline-end: .5rem; color: var(--sg-text-3); }
 .wdx .wdx-prob-fix { display: flex; flex-wrap: wrap; gap: .4rem; margin-block-start: .5rem; }
 .wdx .wdx-prob-fix .btn .icon { inline-size: 1rem; block-size: 1rem; }
 .wdx .wdx-note { margin: .3rem 0 0; flex-basis: 100%; color: var(--sg-text-2); font-size: var(--sg-text-small); }

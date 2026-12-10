@@ -8240,5 +8240,14 @@
 "About {0} to {1} minutes": "Od {0} do {1} min",
 "That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "To dłużej niż czas oczekiwania ustawiony w Save Garage ({0} min). Możesz pozwolić mu czekać dłużej w kroku Logowanie, w Opcjach zaawansowanych, albo wrócić później.",
 "The wait went up because GarlicSaves slowed down.": "Czas oczekiwania wzrósł, bo GarlicSaves zwolnił.",
-"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves wydaje teraz klucze transferu powoli, więc Save Garage najpierw pyta swoje inne źródła kluczy."
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves wydaje teraz klucze transferu powoli, więc Save Garage najpierw pyta swoje inne źródła kluczy.",
+"Selected piece": "Wybrana rzecz",
+"Show the whole look in high detail": "Pokaż cały strój w wysokiej szczegółowości",
+"Back to your outfit": "Wróć do swojego stroju",
+"Loading the whole look in high detail…": "Wczytywanie całego stroju w wysokiej szczegółowości…",
+"Showing the whole story look. Put anything on to go back to your outfit.": "Widać cały strój z fabuły. Załóż cokolwiek, aby wrócić do swojego stroju.",
+"Showing the whole story look.": "Widać cały strój z fabuły.",
+"This look has no high detail model.": "Ten strój nie ma modelu w wysokiej szczegółowości.",
+"Next colour": "Następny kolor",
+"Unknown piece": "Nieznana rzecz"
 }

@@ -149,7 +149,7 @@ out.noSave = {n: story.length, calls: [...calls], first: story[0], allPieces: st
 calls.length = 0;
 const b = make({file: 'SAVE1'});
 const s2 = await b.looks.list('story', 'lucia');
-out.withSave = {n: s2.length, story: s2.filter(l => l.tags.includes('story')).length, hd: s2.filter(l => l.hd).length, calls: [...calls]};
+out.withSave = {n: s2.length, story: s2.filter(l => l.tags.includes('story')).length, hd: s2.filter(l => l.hd).length, hdOutfit: s2.filter(l => l.hd && l.gameOutfit).length, calls: [...calls]};
 await b.looks.list('story', 'lucia');
 out.cached = calls.length;
 const save = await b.looks.list('save', 'lucia');
@@ -165,12 +165,13 @@ out.fromData = {n: s3.length, tags: s3[0].tags, calls: calls.length};
         self.assertTrue(out['noSave']['allPieces'])
         self.assertGreater(out['noSave']['named'], out['noSave']['n'] // 2, 'game names, game text')
         first = out['noSave']['first']
-        self.assertEqual(set(first), {'id', 'who', 'source', 'name', 'game', 'tags', 'outfit', 'hd', 'thumb'})
+        self.assertEqual(set(first), {'id', 'who', 'source', 'name', 'game', 'tags', 'outfit', 'hd', 'thumb', 'gameOutfit'})
         self.assertEqual(set(first['outfit']), {'who', 'slot', 'label', 'flag', 'allowUnwritten', 'pieces'})
         self.assertEqual(set(first['outfit']['pieces'][0]), {'id', 'state', 'hidden', 'pinned'})
         self.assertEqual(out['withSave']['n'], self.fx['listed']['lucia'], "with a save: its outfits listing (story and bundled)")
         self.assertEqual(out['withSave']['story'], out['withSave']['n'])
         self.assertEqual(out['withSave']['hd'], 5, 'the HD whole look sizes from the 3D manifest')
+        self.assertEqual(out['withSave']['hdOutfit'], 5, 'a story look keeps its game outfit id (viewer.showLook reads it)')
         self.assertEqual(out['withSave']['calls'], ['/api/items?file=SAVE1'])
         self.assertEqual(out['cached'], 1, 'read once')
         self.assertEqual(out['save'][0][:3], ['save:lucia:now', 'Wearing now', False])
@@ -325,6 +326,27 @@ out.res = res;
         self.assertEqual(r['expKit'], 0, 'with a one-piece roll the own pieces still come first')
         self.assertEqual(r['keptHair'], 10)
         self.assertFalse(out['nothing'])
+
+    def test_randomise_never_rolls_a_refused_piece(self):
+        """a piece the save would refuse (the builder's status: an untested way of wearing, say) is never rolled; one only
+        experimental is rolled when nothing calmer is left"""
+        out = self.run_js('''
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const a = make();
+const tops = F.items.lucia.filter(x => x.cat === 'tops').map(x => x.id);
+const bad = new Set(tops.filter((_, i) => i % 2 === 0)), real = a.builder.status;
+a.builder.status = (id, w) => (bad.has(id) ? 'refused' : real(id, w));
+let refused = 0, rolled = 0;
+for (let i = 0; i < 40; i++) {
+  a.builder.apply({type: 'clear'});
+  a.looks.randomise({random: rnd, slots: ['tops']});
+  const ps = a.store.outfit('lucia').pieces;
+  rolled += ps.length; refused += ps.filter(p => bad.has(p.id)).length;
+}
+out.res = {refused, rolled};
+''')
+        self.assertEqual(out['res']['refused'], 0)
+        self.assertGreater(out['res']['rolled'], 20)
 
     def test_experimental_pool(self):
         """a group with no own piece rolls from story pieces, and from try-on pieces only with Experimental on"""

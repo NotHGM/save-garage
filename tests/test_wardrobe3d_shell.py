@@ -28,7 +28,7 @@ EM = '\u2014'
 # the shell's words (dev_scratch/i18n/delta_158_wdx_h.py adds them in every language)
 WORDS = (
     'Back to the page', 'Open the editor full screen', 'Keyboard shortcuts', 'Resize the panel', 'Wardrobe panels',
-    'Try things on. Nothing changes in your save until you write it.', 'Nothing on yet. Pick something in Browse or start from a look.',
+    'Try things on. Nothing changes in your save until you write it.', 'Nothing on yet. Pick clothes in Browse, or start from a look.',
     '1 piece on.', '{0} pieces on.', '{0} safe', '{0} will be added', '{0} experimental', '{0} refused', '{0} not checked yet',
     'Loading {0} of {1}', 'HD {0} of {1}', 'Write to save', 'Write to a save (in the app)', 'Write', 'Highest (HD+)',
     'Writing needs the Save Garage app',
@@ -356,7 +356,8 @@ const g3dModule = async () => ({readGarage: () => ({}), readCargo: () => ({})}),
 const m3dErr = k => new Error(k);
 %s
 const man = fmt => ({format: 'save-garage-web3d/1', ...(fmt ? {hdplus: {format: fmt, totals: {garments: 1}}} : {}),
-  characters: {lucia: {base: {file: 'characters/lucia/base.glb', bytes: 9, hd: {file: 'hd/characters/lucia/base.glb', bytes: 99}, hdp: {file: 'hdp/characters/lucia/base.glb', bytes: 999}}}},
+  characters: {lucia: {base: {file: 'characters/lucia/base.glb', bytes: 9, hd: {file: 'hd/characters/lucia/base.glb', bytes: 99}, hdp: {file: 'hdp/characters/lucia/base.glb', bytes: 999}},
+    hair: {file: 'characters/lucia/base_hair.glb', bytes: 8, hdp: {file: 'hdp/characters/lucia/hair.glb', bytes: 80, face: {file: 'hdp/characters/lucia/face_hair.glb', bytes: 40}}}}},
   garments: [{character: 'lucia', item_id: '0008a1ae', slot: 'top', file: 'g/a.glb', bytes: 5, hdp: {file: 'hdp/g/a.glb', bytes: 50}}],
   garments_by_item: {'lucia:0008a1ae': [0]}});
 const base = 'https://assets.example/a/';
@@ -364,9 +365,14 @@ J = JSON.stringify(man('save-garage-hdplus/1')); const on = await m3dManifest(ba
 J = JSON.stringify(man('save-garage-hdplus/2')); const later = await m3dManifest(base);
 J = JSON.stringify(man(null)); const off = await m3dManifest(base);
 console.log(JSON.stringify({on: [on.hdplus, on.chars.lucia.base.hdp?.url, on.items.lucia['0008a1ae'].src.hdp?.url, on.chars.lucia.base.hd.url],
+  hair: [on.chars.lucia.hair.hdp?.url, on.chars.lucia.hair.hdpFace?.url, on.chars.lucia.hair.hdpFace?.size, 'hdpFace' in on.chars.lucia.base, 'hdpFace' in off.chars.lucia.hair],
   later: [later.hdplus, 'hdp' in later.chars.lucia.base, 'hdp' in later.items.lucia['0008a1ae'].src], off: [off.hdplus, 'hdp' in off.items.lucia['0008a1ae'].src]}));''' % (consts, fn))
         self.assertEqual(out['on'], [{'format': 'save-garage-hdplus/1', 'totals': {'garments': 1}}, 'https://assets.example/a/hdp/characters/lucia/base.glb',
                                      'https://assets.example/a/hdp/g/a.glb', 'https://assets.example/a/hd/characters/lucia/base.glb'])
+        # the HD+ hair is a scalp file and a face file (brows, lashes): both are kept, so the scalp never sits over the web
+        # tier's face hair
+        self.assertEqual(out['hair'], ['https://assets.example/a/hdp/characters/lucia/hair.glb', 'https://assets.example/a/hdp/characters/lucia/face_hair.glb',
+                                       40, False, False])
         self.assertEqual(out['later'], [None, False, False], 'an unknown HD+ format is never read')
         self.assertEqual(out['off'], [None, False])
 
