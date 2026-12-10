@@ -1804,6 +1804,9 @@ button.w3e-wpic { cursor: pointer; }
 .ga-tab.is-on .ga-tab-n { color: var(--sg-text-2); }
 .ga-tab.is-pulse:not(.is-on) { border-color: rgb(70 222 214 / .55); color: var(--sg-lagoon); }
 .ga-tab:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+/* 1.57.0 (studiomerge): the Garage's eight sections (the Mod shop is in the Car Editor Studio now) as two rows of four,
+   so no label breaks inside a word */
+@media (min-width: 900px) { .ga-tabs.ga-subtabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .ga-stage { display: grid; gap: var(--sg-space-5); min-width: 0; }
 .ga-stage > .group { margin: 0; }
 

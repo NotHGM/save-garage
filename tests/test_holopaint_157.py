@@ -305,7 +305,7 @@ class Page(unittest.TestCase):
     def test_picker_and_request(self):
         js = self.js
         self.assertIn('function geFinishUi(file, car, st)', js)
-        self.assertEqual(js.count('${geFinishUi(s.file, car, false)}'), 2)    # the Mod shop and the Workbench's paint tab
+        self.assertEqual(js.count('${geFinishUi(s.file, car, false)}'), 1)    # the Workbench's paint tab (1.57.0: the Mod shop is the studio)
         self.assertIn('geFinishUi(s.file, car, true)', js)                     # the Car Editor Studio's Paint section
         self.assertIn("finishes.length ? {finishes, experimental: true} : {}", js)
         self.assertIn("if (a === 'ge-finish')", js)

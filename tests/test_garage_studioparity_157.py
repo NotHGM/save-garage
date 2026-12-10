@@ -108,8 +108,11 @@ class Wiring(unittest.TestCase):
         cls.app = UI.read_text('utf-8')
 
     def test_tab_opens_the_studio_and_done_goes_home(self):
-        self.assertIn("['merge', 'Car Editor Studio', 'sparkles'", self.app)
-        self.assertIn("if (sub === 'merge' && !ST.on) { stOpen('merge'); ST.from = 'mine'; gaRender(); return; }", self.app)
+        # 1.57.0 (studiomerge): the one car editor's tab (the Mod shop's way in too) opens the studio; Done goes back to
+        # the tab it was opened from (Your garages from the tab bar)
+        self.assertIn("['merge', 'Car Editor Studio', 'wrench'", self.app)
+        self.assertIn("if ((sub === 'merge' || sub === 'studio') && !ST.on) { stOpen(S.ga.sub); gaRender(); return; }", self.app)
+        self.assertIn("if (!ST.on) ST.from = ST_BACK.includes(sub) ? sub : 'mine';", self.app)
         self.assertIn("['plate', 'Plate', 'tag'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']]", self.app)
 
     def test_not_drawn_merges_stay_out_of_the_3d_assembly(self):
