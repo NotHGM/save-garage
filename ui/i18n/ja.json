@@ -8301,5 +8301,10 @@
 "Standout weapons (Lucia)": "スタンドアウト武器（Lucia）",
 "Standout weapons (Jason)": "スタンドアウト武器（Jason）",
 "Arms out, to check the fit": "腕を広げてフィット感を確認",
-"Standing pose": "立ちポーズ"
+"Standing pose": "立ちポーズ",
+"Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.": "WindowsにはSave Garageのルールがありますが、別のフォルダーにある別のSave Garageのものです。ルールは、そこに書かれたプログラムしか通しません。",
+"You can delete the old rules in wf.msc, under Inbound Rules.": "古いルールは wf.msc の受信の規則で削除できます。",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "Save Garageは、このプログラムに対してプライベートネットワークでTCPポート{0}と{1}、UDPポート{2}を許可する受信の規則を探しました：",
+"Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "Windowsには、別のプログラムパスに対するSave GarageまたはPythonのルールがあり、これは数えられません：",
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "Windowsには、別のプログラムパスに対するSave GarageまたはPythonのルールがあり、これらは数えられません："
 }

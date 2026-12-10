@@ -8301,5 +8301,10 @@
 "Standout weapons (Lucia)": "스탠드아웃 무기 (Lucia)",
 "Standout weapons (Jason)": "스탠드아웃 무기 (Jason)",
 "Arms out, to check the fit": "팔을 벌려 핏 확인하기",
-"Standing pose": "서 있는 자세"
+"Standing pose": "서 있는 자세",
+"Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.": "Windows에 Save Garage 규칙이 있지만, 다른 폴더에 있는 다른 Save Garage 사본의 규칙입니다. 규칙은 그 규칙에 적힌 프로그램만 통과시킵니다.",
+"You can delete the old rules in wf.msc, under Inbound Rules.": "오래된 규칙은 wf.msc의 인바운드 규칙에서 삭제할 수 있습니다.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "Save Garage는 이 프로그램에 대해 개인 네트워크에서 TCP 포트 {0}, {1}과 UDP 포트 {2}을(를) 허용하는 인바운드 규칙을 찾았습니다:",
+"Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "Windows에 다른 프로그램 경로에 대한 Save Garage 또는 Python 규칙이 있으며, 이 규칙은 해당되지 않습니다:",
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "Windows에 다른 프로그램 경로에 대한 Save Garage 또는 Python 규칙들이 있으며, 이 규칙들은 해당되지 않습니다:"
 }

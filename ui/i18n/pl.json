@@ -8301,5 +8301,10 @@
 "Standout weapons (Lucia)": "Broń standout (Lucia)",
 "Standout weapons (Jason)": "Broń standout (Jason)",
 "Arms out, to check the fit": "Ręce rozłożone, aby sprawdzić dopasowanie",
-"Standing pose": "Poza stojąca"
+"Standing pose": "Poza stojąca",
+"Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.": "Windows ma reguły dla Save Garage, ale dotyczą innej kopii Save Garage, w innym folderze. Reguła przepuszcza tylko program, który wskazuje.",
+"You can delete the old rules in wf.msc, under Inbound Rules.": "Stare reguły możesz usunąć w wf.msc, w sekcji Reguły przychodzące.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "Save Garage szukał reguł przychodzących, które zezwalają na porty TCP {0} i {1} oraz port UDP {2} w sieciach prywatnych dla tego programu:",
+"Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "Windows ma regułę Save Garage lub Pythona dla innej ścieżki programu, która się nie liczy:",
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "Windows ma reguły Save Garage lub Pythona dla innych ścieżek programu, które się nie liczą:"
 }

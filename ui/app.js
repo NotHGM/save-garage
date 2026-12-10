@@ -3071,8 +3071,6 @@
   const FW_FAIL = {
     path: ['Save Garage’s folder path has a character a Windows Firewall rule can’t hold.',
       ['Move the Save Garage folder to a simple path, such as a folder called SaveGarage in your user folder.', 'Start Save Garage from there and choose the button again.']],
-    folder: ['Save Garage couldn’t write to its data folder, so it couldn’t prepare the rules.',
-      ['Don’t run Save Garage from inside a zip, or from a folder that OneDrive or an antivirus protects.', FW_MANUAL]],
     powershell: ['Windows PowerShell couldn’t be started on this computer. It may be missing, or blocked by an administrator.', [FW_MANUAL]],
     timeout: ['Windows’ permission prompt was left open, so nothing was changed.',
       [['Choose Allow Save Garage through Windows Firewall again.', 'The prompt can open behind other windows. Look for a flashing shield on the taskbar.'], 'When Windows asks, choose Yes.']],
@@ -3082,12 +3080,24 @@
       ['Ask the administrator or your IT department to allow TCP ports 1004 and 1005 and UDP port 1006 from your home network for Save Garage.', 'Or pair and send back from another computer.']],
     service: ['The Windows Defender Firewall service isn’t running, so Windows can’t add rules.',
       ['Press Windows+R, type services.msc and press Enter.', 'Open Windows Defender Firewall. Set Startup type to Automatic and click Start.', 'Come back and choose Check again.']],
-    netsh: ['Windows started adding the rules, but refused them.', [FW_MANUAL]],
+    refused: ['Windows started adding the rules, but refused them.', [FW_MANUAL]],
     third_party: ['Another firewall on this computer is in charge, so Windows Firewall didn’t take the rules.',
       ['Allow Save Garage in that firewall’s settings, as shown below.', 'Or uninstall it, if you don’t use it.']],
     blocked: ['The rules were added, but a block rule still wins over them.', ['Turn off the block rule shown above.', 'Come back and choose Check again.']],
     unchecked: ['Windows didn’t say whether the rules are there.', ['Choose Check again.', 'If they are still missing, ' + FW_MANUAL.toLowerCase()]],
+    // 1.57.0: the Save Garage rules Windows lists name another program path (a moved or older copy)
+    program: ['Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.',
+      [FW_MANUAL, 'You can delete the old rules in wf.msc, under Inbound Rules.']],
     missing: ['Windows said yes, but the rules still aren’t there.', [FW_MANUAL]]};
+  // 1.57.0: what the check looked for (this program, the three ports, private networks), and the Save Garage rules that
+  // name another program path, so a card that stays says what Windows has
+  function fwCheckedHTML(f) {
+    const other = f?.elsewhere || [];
+    return (f?.program ? `<p class="pb-where"><span>Save Garage looked for inbound rules that allow TCP ports 1004 and 1005 and UDP port 1006 on private networks for this program:</span>
+        <code class="path" data-no-i18n dir="ltr">${esc(f.program)}</code></p>` : '')
+      + (other.length ? `<p class="pb-where"><span>${other.length === 1 ? 'Windows has a Save Garage or Python rule for another program path, which doesn’t count:' : 'Windows has Save Garage or Python rules for other program paths, which don’t count:'}</span>
+        ${other.slice(0, 6).map(x => `<code class="path" data-no-i18n dir="ltr">${esc(x)}</code>`).join(' ')}</p>` : '');
+  }
   // adding the rules by hand: Windows Security (no command), or an administrator PowerShell with this computer's path
   function fwManualHTML(f) {
     const prog = f?.program || '';
@@ -3159,6 +3169,7 @@
         <div class="row"><button class="btn primary small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Allow Save Garage through Windows Firewall</button>
           <span class="risk caution">${sign('caution')}Experimental, not tested yet</span></div>
         <p class="note">Windows asks for your permission first. Save Garage then adds two rules for private networks: TCP ports 1004 and 1005, and UDP port 1006, for Save Garage only and from your home network only. Nothing changes if you say no.</p>
+        ${f.elsewhere?.length ? fwCheckedHTML(f) : ''}
         ${FW.publicToo && f.publicMissing?.length ? '<p class="note">As you chose below, it also adds the same two rules for Public networks.</p>' : ''}</div></div>`);
     if (FW.result === 'added') out.push('<div class="callout info" role="status">The firewall rules were added. Start pairing again.</div>');
     else if (FW.result === 'disabled') out.push('<div class="callout info" role="status">The block rules were turned off. Start pairing again.</div>');
@@ -3166,8 +3177,9 @@
     else if (FW.result === 'failed') {
       const [why, steps] = FW_FAIL[FW.reason] || ['Windows didn’t let Save Garage add its two rules.', [FW_MANUAL]];
       out.push(problemCard({pb: true, code: 'firewall_failed', tone: FW.reason === 'policy' ? 'warn' : 'bad', title: 'The firewall rules couldn’t be added',
-        why, steps: [...steps, 'Start pairing again.'], help: ['connect', 'ce-112025'], guide: 'firewall', raw: 'Reason: ' + (FW.reason || 'unknown')},
-        {level: 3, fixHtml: `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`})
+        why, steps: [...steps, 'Start pairing again.'], help: ['connect', 'ce-112025'], guide: 'firewall',
+        raw: 'Reason: ' + (FW.reason || 'unknown') + (f.missing?.length ? '. Missing: ' + f.missing.join(', ') : '') + (f.elsewhere?.length ? '. Rules for: ' + f.elsewhere.join('; ') : '')},
+        {level: 3, whyHtml: `<span>${esc(why)}</span>${fwCheckedHTML(f)}`, fixHtml: `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`})
         + (['blocked', 'third_party', 'timeout', 'service'].includes(FW.reason) ? '' : fwManualHTML(f)));
     }
     else if (FW.result === 'disable_failed') out.push('<div class="callout danger" role="alert">Save Garage couldn’t turn off the block rules. Turn them off by hand in wf.msc, as shown above, then check again.</div>');

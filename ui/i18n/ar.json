@@ -8301,5 +8301,10 @@
 "Standout weapons (Lucia)": "الأسلحة المميزة (Lucia)",
 "Standout weapons (Jason)": "الأسلحة المميزة (Jason)",
 "Arms out, to check the fit": "الذراعان ممدودتان، للتحقق من المقاس",
-"Standing pose": "وضعية الوقوف"
+"Standing pose": "وضعية الوقوف",
+"Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.": "لدى Windows قواعد لـ Save Garage، لكنها لنسخة أخرى من Save Garage في مجلد آخر. القاعدة لا تسمح إلا بالبرنامج الذي تذكره.",
+"You can delete the old rules in wf.msc, under Inbound Rules.": "يمكنك حذف القواعد القديمة في wf.msc، ضمن قواعد الوارد.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "بحث Save Garage عن قواعد وارد تسمح بمنفذي TCP {0} و{1} ومنفذ UDP {2} على الشبكات الخاصة لهذا البرنامج:",
+"Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "لدى Windows قاعدة لـ Save Garage أو Python لمسار برنامج آخر، ولا تُحتسب:",
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "لدى Windows قواعد لـ Save Garage أو Python لمسارات برامج أخرى، ولا تُحتسب:"
 }

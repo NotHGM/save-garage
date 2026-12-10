@@ -8304,5 +8304,10 @@
 "Standout weapons (Lucia)": "特色武器（Lucia）",
 "Standout weapons (Jason)": "特色武器（Jason）",
 "Arms out, to check the fit": "张开手臂，查看合身程度",
-"Standing pose": "站立姿势"
+"Standing pose": "站立姿势",
+"Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.": "Windows 中有 Save Garage 的规则，但它们属于另一个文件夹中的另一份 Save Garage。规则只放行它所指定的程序。",
+"You can delete the old rules in wf.msc, under Inbound Rules.": "你可以在 wf.msc 的入站规则中删除旧规则。",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "Save Garage 查找了为此程序在专用网络上允许 TCP 端口 {0} 和 {1} 以及 UDP 端口 {2} 的入站规则：",
+"Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "Windows 中有一条针对其他程序路径的 Save Garage 或 Python 规则，它不算数：",
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "Windows 中有针对其他程序路径的 Save Garage 或 Python 规则，它们不算数："
 }
