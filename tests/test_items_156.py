@@ -20,6 +20,7 @@ import garmentfamilies as F
 import garmentnames as GN
 import garmentnames_i18n as GI
 import garments
+import itemcode
 import items
 import npcgarments
 import outfiteditor as X
@@ -36,6 +37,9 @@ APP = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 BOOTS = {'b9871841': ('lucia', 'bootscombat_fr1_003'), 'fb74931b': ('lucia', 'bootscombat_fr1_002'),
          '87eaf5ef': ('jason', 'bootsmotorcross_mr1_000')}
+# 1.57.0: Vicki's boots left Lucia barefoot on an Xbox (GitHub #263), so they are no longer offered; still read and named
+VICKI = ('b9871841', 'fb74931b')
+OFFERED = {h: v for h, v in BOOTS.items() if h not in VICKI}
 NVG = {'94cb20e2': 'jason', 'a6e45ac6': 'lucia'}
 TEE = {'0ba2a683': 'lucia', '37291f24': 'jason'}
 MANY = '/home/helm/projects/gta-6-save/saves/SARC0000 (2)'          # Lucia 17 tattoos worn (test_tattoos.py)
@@ -47,12 +51,13 @@ class Boots(unittest.TestCase):
             with self.subTest(h):
                 p = tryonpieces.BY_ID[h]
                 self.assertEqual((p['who'], p['model'], p['cat'], p['state']), (who, model, 'shoes', tryonpieces.BASE))
-                self.assertEqual(items.TRY_ON[h]['who'], who)
+                if h in OFFERED:
+                    self.assertEqual(items.TRY_ON[h]['who'], who)
+                    self.assertIn('may not stay on', garments.info(h)['note'])
                 self.assertNotIn(int(h, 16), items.ITEMS)                       # never a wardrobe item
                 self.assertNotIn(h, GW.GAME_ITEMS)                               # not in the game's item database
                 self.assertNotIn(int(h, 16), garmentdrops.DROPPED)
                 self.assertEqual(GN.label(h), p['name'])
-                self.assertIn('may not stay on', garments.info(h)['note'])
 
     def test_vickis_boots_are_the_screenshots(self):
         look = next(x for x in npcgarments.SWAPPED_LOOKS if x[0] == "Vicki's beach look")
@@ -70,9 +75,54 @@ class Boots(unittest.TestCase):
         self.assertEqual(F.family('f4a482a5')['key'], f['key'])
         self.assertIn('billy', tryonpieces.BY_ID['87eaf5ef']['words'])
 
+    def test_vickis_boots_not_offered_to_lucia(self):
+        """GitHub #263 (larcoix, Xbox): both pairs left Lucia barefoot, worn directly and from the car trunk. Not in the
+        picker any more, but a save holding them still reads them with their names, families and a note."""
+        self.assertEqual(tryonpieces.NOT_SHOWN, {'jason': [], 'lucia': sorted(VICKI)})
+        for h in VICKI:
+            with self.subTest(h):
+                p = tryonpieces.BY_ID[h]
+                self.assertFalse(p['offered'])
+                self.assertNotIn(h, items.TRY_ON)                                # the picker's list
+                self.assertNotIn(h, tryonpieces.try_on())
+                self.assertNotIn(h, items.catalog()['tryOn'])
+                self.assertNotIn(h, items.ONLY_IN)                               # not offered through Saved outfits either
+                self.assertEqual(GN.label(h), p['name'])                         # still read and named
+                self.assertEqual(F.family(h)['model'], p['model'])
+                note = garments.info(h)['note']
+                self.assertIn('barefoot', note)
+                self.assertIn('#263', note)
+                self.assertIn('her own shoes', note)
+                self.assertNotIn('—', note)
+                r = itemcode.lookup(h)
+                self.assertEqual((r['known'], r['route'], r['why'], r['who']), (True, 'none', 'not_offered', ['lucia']))
+                self.assertEqual(r['name'], p['name'])
+        self.assertIn('87eaf5ef', items.TRY_ON)                                  # Billy's boots for Jason stay
+
+    def test_a_save_holding_them_still_reads_and_gets_the_note(self):
+        b = T.save()
+        kits = [[h, tryonpieces.BASE] for h in VICKI]
+        out, _ = savedit.apply(b, edit('lucia', kits, True))                    # as an older version wrote them
+        r = X.read(out)
+        self.assertEqual(r['notShown'], tryonpieces.NOT_SHOWN)
+        c = next(c for c in r['characters'] if c['key'] == 'lucia')
+        slot = next(s for s in c['slots'] if s['slot'] == EMPTY)
+        self.assertEqual(sorted(k['id'] for k in slot['kits']), sorted(VICKI))
+        self.assertEqual(X.check_pieces(out, edit('lucia', kits, None)['outfitEditor'])['lucia'][EMPTY],
+                         {h: [] for h in VICKI})                                 # held in the save: not refused
+        self.assertIn('NOT_SHOWN_NOTE', APP)
+        self.assertIn('oeHasNotShown(s.file, who, kits)', APP)
+        msg = APP.split("const NOT_SHOWN_NOTE = '", 1)[1].split("';", 1)[0]
+        self.assertIn('barefoot', msg)
+        self.assertNotIn('—', msg)
+        for code, d in LANGS.items():
+            with self.subTest(code):
+                self.assertTrue(d.get(msg))
+                self.assertNotIn('—', d[msg])
+
     def test_written_only_with_the_outfits_allow_and_on_its_character(self):
         b = T.save()
-        for h, (who, _) in BOOTS.items():
+        for h, (who, _) in OFFERED.items():
             other = 'jason' if who == 'lucia' else 'lucia'
             kits = [[h, tryonpieces.BASE]]
             with self.subTest(h):

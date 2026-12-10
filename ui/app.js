@@ -9033,7 +9033,7 @@
         <div class="w3e-adv-body"><div class="w3e-adv-sec"><h5>Codes</h5><p class="w3e-fine">${esc('Each piece has a code (a hash) that other tools use. Tap one to copy it.')}</p>
           <ul class="w3e-codes">${[...(cur.kits || []).map(k => k.id), ...cur.wornElsewhere].map(id => `<li><span data-no-i18n>${esc(name(id))}</span>${oeHash(id)}</li>`).join('')}</ul></div></div></details>`;
       o = w3eHtml(s, who, c, 'current', {kits: (cur.kits || []).map(k => [k.id, k.state]), ids: [...(cur.kits || []).map(k => k.id), ...elsewhere],
-        title: `What ${whoName(who)} has on`, rows, wearExtra, adv, imp, top: oeHasMask(s.file, cur.kits) ? maskTipNote() : '', stage: ready ? '' : flatStage(`What ${whoName(who)} has on`, null)});
+        title: `What ${whoName(who)} has on`, rows, wearExtra, adv, imp, top: `${oeHasMask(s.file, cur.kits) ? maskTipNote() : ''}${oeHasNotShown(s.file, who, cur.kits) ? notShownNote() : ''}`, stage: ready ? '' : flatStage(`What ${whoName(who)} has on`, null)});
     } else {
       const t = oeNow(s.file, who, c, sel), kits = t ? t.kits : [], i = c.slots.findIndex(x => x.slot === sel);
       const labels = c.labels.map(l => `<option value="${l.hash}" ${t && t.label === l.hash ? 'selected' : ''}>${esc(l.name || '0x' + l.hash.toUpperCase())}</option>`).join('');
@@ -9053,7 +9053,7 @@
       const armourSet = new Set(D_.armourPieces || []), armourHit = kits.some(([id]) => armourSet.has(id));
       const bareHit = oeHasBare(s.file, kits);                   // 1.56.0: a bare/Nudist piece a recent game update may stop showing (BARE_UPDATE_NOTE)
       const kitHit = !maskHit && oeKitTrunk(s.file, kits);     // 1.57.0: a try-on kit's own car trunk tip (KIT_TIP)
-      const top = `${maskHit ? maskTipNote() : kitHit ? `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p>${esc(KIT_TIP)}</p></div></div>` : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
+      const top = `${maskHit ? maskTipNote() : kitHit ? `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p>${esc(KIT_TIP)}</p></div></div>` : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${oeHasNotShown(s.file, who, kits) ? notShownNote() : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
         ${c.slots[i].unknown ? `<p class="w3e-note">${ic('info')}<span>${esc('Save Garage doesn’t know this outfit’s record (pieces with no outfit name, probably written by another tool), so it can’t be changed here. Empty this outfit under Advanced options clears it (experimental).')}</span></p>` : ''}
         ${staged ? `<div class="w3e-note is-info">${ic('info')}<div><p>${esc(staged.by === 'clear' ? 'Saved outfits will empty this outfit when you save.'
           : `Saved outfits will put ${staged.name} here when you save${staged.by === 'replace' ? ', in place of what is here' : ''}.`)}
@@ -9779,6 +9779,12 @@
   // and on any outfit here that holds a bare piece. Not tested on a PS5 on the updated game.
   const BARE_UPDATE_NOTE = 'A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. A few players have reported this since the update. Keep a backup, and avoid relying on bare or invisible pieces until it is confirmed.';
   const oeBarePieces = file => new Set(OE.data[file]?.barePieces || []);
+  // 1.57.0 (GitHub #263, larcoix on Xbox; engine tryonpieces.NOT_SHOWN, 'notShown'): Vicki's high-heeled combat boots left
+  // Lucia barefoot, worn directly and from the car trunk, so they are no longer offered. A save that holds them on her
+  // gets this calm note on that outfit, not a block
+  const NOT_SHOWN_NOTE = 'The game doesn’t show Vicki’s high-heeled combat boots on Lucia: she ends up barefoot, so Save Garage no longer offers them. Pick one of her own shoes instead.';
+  const oeHasNotShown = (file, who, kits) => { const n = new Set(OE.data[file]?.notShown?.[who] || []); return (kits || []).some(k => n.has(Array.isArray(k) ? k[0] : k?.id ?? k)); };
+  const notShownNote = () => `<p class="w3e-note">${ic('info')}<span>${esc(NOT_SHOWN_NOTE)}</span></p>`;
   const oeHasBare = (file, kits) => { const b = oeBarePieces(file); return (kits || []).some(k => b.has(Array.isArray(k) ? k[0] : k?.id ?? k)); };
   const oeHasMask = (file, kits) => { const m = oeMasks(file); return (kits || []).some(k => m.has(Array.isArray(k) ? k[0] : k?.id ?? k)); };
   // 1.57.0 (engine tryonpieces.py TRY-ON KITS, KIT_TIP): other characters' hats, ties, glasses, watches and necklaces

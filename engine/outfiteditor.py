@@ -597,7 +597,9 @@ def read(b):
     the shop's vest (outfits.armour_ids), for the page's ARMOUR TIP. 'barePreset' (1.56.0): the game's Nudist look for
     this character ({'kits', 'label'} | None), what the Outfit editor's "Remove all clothing" writes into a slot (BARE).
     'barePieces' (1.56.0): every garment the game's Nudist (bare) outfits use (BARE_PIECES, see its note), so the page
-    can warn on "Remove all clothing" and on any outfit holding one that a recent game update may stop showing."""
+    can warn on "Remove all clothing" and on any outfit holding one that a recent game update may stop showing.
+    'notShown' (1.57.0): tryonpieces.NOT_SHOWN, {character: [garments]} the game doesn't show on that character (Vicki's
+    dancer boots on Lucia, GitHub #263), no longer offered, so the page notes an outfit that holds one."""
     s = fl.Save(b)
     try:
         t = s.text(SEC)
@@ -654,7 +656,7 @@ def read(b):
         chars.append(c)
     # the pieces Saved Outfits takes off and a car trunk keeps (outfits.trunk_piece, 1.53.0): the page's trunk tip
     return {'feature': FEATURE, 'characters': chars, 'maxKits': MAX_KITS, 'generic': _hex(GENERIC), 'trunkPieces': O.trunk_ids(), 'maskPieces': O.mask_ids(),
-            'armourPieces': O.armour_ids(), 'barePieces': list(BARE_PIECES),
+            'armourPieces': O.armour_ids(), 'barePieces': list(BARE_PIECES), 'notShown': tryonpieces.NOT_SHOWN,
             'layers': [sorted(_hex(x) for x in p) for p in LAYERS], 'pieceLayers': [sorted(map(_hex, TIGHTS)), sorted(map(_hex, UNDIES))],
             'risk': 'experimental'}
 

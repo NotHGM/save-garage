@@ -223,7 +223,7 @@ def _only_in():
     out = {}
     for k, f in garmentfamilies.FAMILIES.items():
         for h in f[6]:
-            if int(h, 16) in ITEMS or h in TRY_ON:
+            if int(h, 16) in ITEMS or h in TRY_ON or h in tryonpieces.BY_ID:    # 1.57.0: a piece no longer offered too
                 continue
             nd = gamewardrobeitems.NOT_OFFERED.get(h)
             out[h] = {'in': sorted(where.get(h, []))[:4], 'db': nd[3] if nd else None}

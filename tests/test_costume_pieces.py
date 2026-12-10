@@ -62,8 +62,11 @@ class Pieces(unittest.TestCase):
         self.assertGreaterEqual(sum(1 for p in P.PIECES if p['who'] == 'lucia'), 15)
         for p in P.PIECES:
             with self.subTest(p['id']):
-                self.assertEqual(items.TRY_ON[p['id']], dict({'who': p['who'], 'cat': p['cat'], 'words': p['words']},
-                                                             **({'sub': p['sub']} if p['sub'] else {})))   # the bags: 'sub'
+                if not p['offered']:                                            # 1.57.0: Vicki's boots (GitHub #263)
+                    self.assertNotIn(p['id'], items.TRY_ON)
+                else:
+                    self.assertEqual(items.TRY_ON[p['id']], dict({'who': p['who'], 'cat': p['cat'], 'words': p['words']},
+                                                                 **({'sub': p['sub']} if p['sub'] else {})))   # the bags: 'sub'
                 self.assertIn('_%s_' % BODY[p['who']], p['drawable'])           # made for that character's body
                 self.assertIn('_%s_' % BODY[p['who']], p['model'] + '_')
                 self.assertIn(p['cat'], ('full', 'tops', 'bottoms', 'shoes', 'hats', 'glasses', 'under', 'other',
@@ -103,8 +106,11 @@ class Pieces(unittest.TestCase):
                 self.assertIn(p['id'], f['items'])
                 g = garments.info(p['id'])
                 self.assertEqual((g['label'], g['who'], g['inCatalogue']), (p['name'], [p['who']], False))
-                self.assertIn('may not stay on', g['note'])
-                self.assertIn('a PS5 dropped it' if p['dropped'] else 'other characters only', g['note'])   # 1.55.0 masks
+                if not p['offered']:                                            # 1.57.0: no longer offered (#263)
+                    self.assertIn(P.NOT_SHOWN_NOTE, g['note'])
+                else:
+                    self.assertIn('may not stay on', g['note'])
+                    self.assertIn('a PS5 dropped it' if p['dropped'] else 'other characters only', g['note'])   # 1.55.0 masks
                 for s in (g['note'], p['name'], *p['words']):
                     self.assertNotIn('—', s)
         # the Mascot costume's other colours join its families
