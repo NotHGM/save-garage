@@ -3508,6 +3508,7 @@
     const status = {money: (() => { const bank = (s.items || []).find(x => x.kind === 'bank'); return bank ? `<span>Bank</span> <span class="cash fig">$${nf.format(bank.value)}</span>` : ''; })(),
       complete: pct != null ? `<span class="fig">${esc(`${nf2.format(pct)}% complete`)}</span>` : ''};
     return `${supportNudge()}<section class="hub" aria-labelledby="hub-h"><h2 class="hub-h" id="hub-h">What do you want to change?</h2>
+      ${paCard(s)}
       <ul class="hub-grid" role="list">${TASKS.map(([id, title, line, icon, tab, sub, counts]) => `
         <li><button type="button" class="task${id === 'fix' ? ' is-fix' : ''}" data-act="tab" data-tab="${tab}"${sub ? ` data-sub="${sub}"` : ''} id="task-${id}" aria-describedby="task-${id}-d">
           <span class="task-ic" aria-hidden="true">${ic(icon)}</span>
@@ -8357,7 +8358,8 @@
       <p class="cl-promo-t">${esc(line)}</p>
       ${names ? `<ul class="cl-promo-list" aria-label="${esc(T('Character looks'))}">${names}</ul>` : ''}
       <p class="note cl-promo-warn">${esc('Experimental, not tested on a PS5.')} ${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</p>
-      <div class="row"><button type="button" class="btn small primary" data-act="cl-go" data-place="charlooks" data-who="${who}">${ic('user')}<span>${esc(go)}</span>${ic('chevron-right', 1)}</button>
+      <div class="row">${who === 'lucia' ? `<button type="button" class="btn small primary" data-act="pa-open">${ic('user')}<span>${esc('Choose a character')}</span>${ic('chevron-right', 1)}</button>` : ''}
+        <button type="button" class="btn small ${who === 'lucia' ? 'quiet' : 'primary'}" data-act="cl-go" data-place="charlooks" data-who="${who}">${ic('user')}<span>${esc(go)}</span>${ic('chevron-right', 1)}</button>
         <button type="button" class="btn small quiet" data-act="cl-go" data-place="modelswap" data-who="${who}">${ic('wrench')}<span>${esc('Player model swap')}</span></button></div></section>`;
   }
   function onCharLooksPart(el) {
@@ -8409,6 +8411,179 @@
     $(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
   }
 
+  // ---- Play as another character, on the Edit step's main view (1.57.0, playas; owner: "i want the changing models
+  // into npc to be more clear and easy for people to see"). Character looks sat in Barber & salon, and the new Wardrobe's
+  // sheet behind its preview switch, so few found them. A card under "What do you want to change?" names the looks
+  // confirmed by working saves (Mandy, Vicki, Sexyy Red, Valentina on Lucia: charlooks.py CW, 'confirmed') and opens one
+  // sheet: pick a character, with her clothes or not, Use this look, or put Lucia back. Every pick goes through Character
+  // looks' own handler (onCharLooks: its Experimental gate, the kept copy of her own look, experimental: true on save);
+  // the other looks (Jason's too) and which parts change stay in Character looks, the player model swap in Tools & hair.
+  // PA_LOOKS: the confirmed looks' ids and game names, for the card before the save's looks are read (tests check them
+  // against charlooks.PRESETS); the sheet lists what GET /api/items says the save offers.
+  const PA_LOOKS = [['mandy', 'Mandy'], ['vicki', 'Vicki'], ['tal_sr', 'Sexyy Red'], ['valentina', 'Valentina']];
+  const PA = {dlg: null, from: null, sel: '', clothes: true, file: ''};
+  const paList = file => (S.items[file]?.charLooks?.presets?.lucia || []).filter(p => p.confirmed && p.id !== 'own');
+  const paName = (file, id) => paList(file).find(p => p.id === id)?.name || PA_LOOKS.find(x => x[0] === id)?.[1] || id;
+  const paAv = (id, name) => `<span class="pa-av" data-pa-av="${esc(id)}" aria-hidden="true">${esc(String(name || '?').trim().charAt(0).toUpperCase())}</span>`;
+  // the pick for Lucia as one line: a look (with its name), her own look going back, or nothing
+  function paPicked(file) {
+    const pick = clEdit(draftOf(file).charLooks).lucia;
+    if (!pick) return '';
+    return pick.preset && pick.preset !== 'own' ? `Lucia will look like ${paName(file, pick.preset)} when you save your edits.` : 'Lucia’s own look goes back when you save.';
+  }
+  // the card on the Edit step's main view: who is on offer, one button to the sheet, and what is picked
+  function paCard(s) {
+    const items = S.items[s.file], list = items?.charLooks?.characters ? paList(s.file).map(p => [p.id, p.name]) : PA_LOOKS;
+    if (!list.length) return '';
+    const picked = paPicked(s.file);
+    return `<section class="pa-card${picked ? ' is-on' : ''}" aria-labelledby="pa-card-h">
+        <ul class="pa-faces" role="list" aria-label="${esc(T('Characters you can play as'))}">${list.map(([id, name]) => `<li class="pa-face">${paAv(id, name)}<span class="pa-face-n" data-no-i18n>${esc(name)}</span></li>`).join('')}</ul>
+        <div class="pa-card-txt"><h3 class="pa-card-h" id="pa-card-h"><span>Play as Mandy, Vicki and more</span>${expMark()}</h3>
+          <p class="pa-card-d" id="pa-card-d">Give Lucia another character’s face, hair, body and clothes, from saves players confirmed working on PS5 and Xbox. Keep a backup of your save.</p>
+          ${picked ? `<p class="pa-card-s">${ic('check')}<span>${esc(picked)}</span></p>` : ''}</div>
+        <button type="button" class="btn primary pa-card-go" data-act="pa-open" aria-describedby="pa-card-d">${ic('user')}<span>${picked ? 'Change or undo' : 'Choose a character'}</span>${ic('chevron-right', 1)}</button></section>`;
+  }
+  // the sheet's content, from the save's Character looks (read with GET /api/items, as the Wardrobe reads them)
+  function paBody() {
+    const s = slotOf(S.slot), file = s?.file || '';
+    const top = `<div class="pa-top"><h2 id="pa-h" tabindex="-1">Play as another character</h2>${expMark()}
+        <button type="button" class="btn small quiet pa-x" data-act="pa-close" aria-label="${esc(T('Close'))}">${ic('x')}</button></div>`;
+    const close = `<div class="dialog-actions"><button type="button" class="btn" data-act="pa-close">Close</button></div>`;
+    const items = S.items[file];
+    if (!file || !items) return `<div class="dialog-box">${top}${loading('Reading this save…')}${close}</div>`;
+    const R = items.charLooks, c = R?.characters?.lucia;
+    if (items.failed || !R || !c) return `<div class="dialog-box">${top}<div class="callout">${esc('Character looks can’t read this save.')}</div>${close}</div>`;
+    if (c.problem) return `<div class="dialog-box">${top}<div class="callout"><strong>${esc('Lucia’s look can’t be changed in this save')}</strong> <span>${esc(ERR['save_' + c.problem] || ERR.save_looks_layout || '')}</span></div>${close}</div>`;
+    const on = wdExp(), list = paList(file), d = draftOf(file), pick = clEdit(d.charLooks).lucia;
+    const staged = pick?.preset && pick.preset !== 'own' ? pick.preset : '', restoring = !!pick && !staged;
+    const sel = list.some(p => p.id === PA.sel) ? PA.sel : '';
+    const named = list.find(p => p.id === c.now) || (R.presets?.lucia || []).find(p => p.id === c.now && p.id !== 'own');
+    const now = named ? `<p class="pa-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW.lucia[c.now] ? `<p class="pa-now">${esc(CL_NOW.lucia[c.now])}</p>` : '';
+    const warn = `<div class="callout pa-warn" role="note"><strong>${esc('Experimental')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
+    const gate = on ? '' : `<div class="pa-exp"><label class="toggle exp-switch"><input type="checkbox" role="switch" data-pa-exp aria-describedby="pa-exp-help"><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental options</strong></label>
+        <p class="note" id="pa-exp-help">Turn on Experimental options to pick a character. The same switch is at the top of Wardrobe and gear.</p></div>`;
+    const tile = p => `<label class="pa-tile${staged === p.id ? ' is-picked' : ''}"><input type="radio" name="pa-who" value="${esc(p.id)}" data-pa-who="${esc(p.id)}" ${sel === p.id ? 'checked' : ''} ${on ? '' : 'disabled'}>
+        ${paAv(p.id, p.name)}<span class="pa-tile-n" data-no-i18n>${esc(p.name)}</span>${staged === p.id ? `<span class="pa-tile-s">${ic('check')}<span>${esc('Picked')}</span></span>` : c.now === p.id ? `<span class="pa-tile-s">${esc('Look now')}</span>` : ''}</label>`;
+    const pickHtml = list.length ? `<fieldset class="pa-pick"><legend>Pick a character</legend><div class="pa-grid">${list.map(tile).join('')}</div></fieldset>
+        <div class="pa-clothes"><label class="check"><input type="checkbox" data-pa-clothes aria-describedby="pa-clothes-help" ${PA.clothes ? 'checked' : ''} ${on ? '' : 'disabled'}><span>With her clothes</span></label>
+          <p class="note" id="pa-clothes-help">Her outfit goes into the outfit Lucia wears. Turn this off to keep Lucia’s own clothes.</p></div>`
+      : `<p class="note">${esc('No character looks for this body yet.')}</p>`;
+    // one main action: Use this look for the character picked, or what is picked and how to take it back
+    const use = staged && sel === staged
+      ? `<p class="pa-status" role="status">${ic('check')}<span>${esc(paPicked(file))}</span></p><button type="button" class="btn quiet" data-act="pa-unpick">${esc('Remove pick')}</button>`
+      : restoring ? `<p class="pa-status" role="status">${ic('restore')}<span>${esc('Lucia’s own look goes back when you save.')}</span></p><button type="button" class="btn quiet" data-act="pa-unpick">${esc('Remove pick')}</button>`
+      : `<button type="button" class="btn primary" data-act="pa-use" ${on && sel ? '' : 'disabled'}>${ic('user')}<span>${esc('Use this look')}</span></button>`;
+    const back = c.now !== 'own' && !restoring ? `<button type="button" class="btn quiet" data-act="pa-back" ${on ? '' : 'disabled'}>${ic('restore')}<span>Put Lucia back</span></button>` : '';
+    const how = staged ? `<section class="pa-how" aria-labelledby="pa-how-h"><h3 id="pa-how-h">How to see it in the game</h3>
+        <ol><li>${esc('Save your edits, then send the save back.')}</li>${CL_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>` : '';
+    const more = `<div class="pa-more"><p class="note">More looks, for Lucia and Jason, and which parts change are in Character looks.</p>
+        <div class="row"><button type="button" class="btn small quiet" data-act="pa-go" data-place="charlooks">${ic('user')}<span>${esc('Open Character looks')}</span></button>
+          <button type="button" class="btn small quiet" data-act="pa-go" data-place="modelswap">${ic('wrench')}<span>${esc('Player model swap')}</span>${MC_BADGE}</button></div></div>`;
+    return `<div class="dialog-box">${top}
+      <p class="pa-lead" id="pa-lead">Lucia takes the face, hair, body and clothes of the character you pick. Each look matches a save that players confirmed working on PS5 and Xbox.</p>
+      ${warn}${gate}${now}${pickHtml}<div class="pa-acts">${use}${back}</div>${how}${more}${close}</div>`;
+  }
+  // draw the sheet again, keeping the keyboard where it was (a radio, the switch, a button by its action)
+  function paDraw() {
+    const dlg = PA.dlg;
+    if (!dlg) return;
+    const a = document.activeElement, key = a && dlg.contains(a) ? (a.dataset.paWho ? `[data-pa-who="${CSS.escape(a.dataset.paWho)}"]` : a.matches('[data-pa-exp]') ? '[data-pa-exp]'
+      : a.matches('[data-pa-clothes]') ? '[data-pa-clothes]' : a.dataset.act ? `[data-act="${CSS.escape(a.dataset.act)}"]` : '') : '';
+    dlg.innerHTML = paBody();
+    const el = key && dlg.querySelector(key);
+    (el && !el.disabled ? el : dlg.querySelector('[data-act="pa-unpick"], [data-act="pa-use"]:not(:disabled), #pa-h'))?.focus({preventScroll: true});
+  }
+  // open the sheet (from the card, Find a feature, Help or the Experimental options list); on another step or tab it
+  // opens the Edit step first, and reads the save's looks when the Wardrobe hasn't yet
+  async function paOpen(from, here) {
+    const s = slotOf(S.slot);
+    if (!here && (!s || viewFor(S.state) !== 'edit')) { findGo({tab: 'overview', playas: true}); return; }
+    if (!s) return;
+    if (PA.dlg) return;
+    const file = s.file, pick = clEdit(draftOf(file).charLooks).lucia;
+    PA.file = file; PA.sel = pick?.preset && pick.preset !== 'own' ? pick.preset : '';
+    PA.clothes = pick?.parts ? pick.parts.includes('outfit') : !(S.wd.clParts?.lucia && !S.wd.clParts.lucia.includes('outfit'));
+    PA.from = from || (document.activeElement !== document.body ? document.activeElement : null);
+    const d = PA.dlg = document.createElement('dialog');
+    d.className = 'dialog pa-dlg'; d.id = 'pa-dlg';
+    d.setAttribute('aria-labelledby', 'pa-h');
+    d.setAttribute('aria-describedby', 'pa-lead');
+    d.innerHTML = paBody();
+    d.addEventListener('close', () => {
+      const back = PA.from;
+      PA.from = null; PA.dlg = null;
+      d.remove();
+      if (back?.isConnected) back.focus({preventScroll: true});
+      else main.querySelector('[data-act="pa-open"]')?.focus({preventScroll: true});
+    });
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+    d.addEventListener('keydown', e => {          // Tab and Shift+Tab go round the sheet's controls
+      if (e.key !== 'Tab') return;
+      const stops = $$('button:not(:disabled), input:not(:disabled)', d).filter(x => x.type !== 'radio' || x.checked || !$$('input[name="pa-who"]:checked', d).length && x === $('input[name="pa-who"]:not(:disabled)', d));
+      if (!stops.length) return;
+      const i = stops.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); stops[stops.length - 1].focus(); }
+      else if (!e.shiftKey && i === stops.length - 1) { e.preventDefault(); stops[0].focus(); }
+    });
+    document.body.append(d);
+    d.showModal();
+    $('#pa-h', d)?.focus({preventScroll: true});
+    if (!S.items[file]) {                          // what this save has, as the Wardrobe reads it (afterEdit)
+      try { S.items[file] = await api('/api/items?file=' + encodeURIComponent(file)); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
+      if (!S.items[file].failed) ofPrune(file);
+      if (S.slot === file && S.tab === 'overview') { S.mainKey = ''; renderMain(); }
+      if (PA.dlg === d) { paDraw(); $('#pa-h', d)?.focus({preventScroll: true}); }
+    }
+  }
+  // the sheet's buttons, each through Character looks' own handler (onCharLooks)
+  async function onPlayAs(a, b) {
+    if (a === 'pa-open') { paOpen(b); return; }
+    if (a === 'pa-close') { PA.dlg?.close(); return; }
+    if (a === 'pa-go') { const place = b.dataset.place; PA.from = null; PA.dlg?.close(); nw3GoTo(place, 'lucia'); return; }
+    const s = slotOf(S.slot);
+    if (!s || s.file !== PA.file) { PA.dlg?.close(); return; }
+    const who = {dataset: {who: 'lucia', id: ''}};
+    if (a === 'pa-use') {
+      if (!PA.sel) return;
+      (S.wd.clParts ||= {}).lucia = PA.clothes ? [...CL_PARTS] : [...CL_LOOK];
+      who.dataset.id = PA.sel;
+      await onCharLooks('cl-use', who);
+    } else if (a === 'pa-unpick') await onCharLooks('cl-unpick', who);
+    else if (a === 'pa-back') await onCharLooks(clKept(s.file, 'lucia') ? 'cl-restore' : 'cl-own', who);
+    else return;
+    paDraw();
+  }
+  // the sheet's radios, its clothes box and its Experimental options switch
+  function onPlayAsInput(el) {
+    const s = slotOf(S.slot);
+    if (!s || s.file !== PA.file) return;
+    if (el.dataset.paWho !== undefined) PA.sel = el.value;
+    else if (el.dataset.paClothes !== undefined) {
+      PA.clothes = el.checked;
+      (S.wd.clParts ||= {}).lucia = PA.clothes ? [...CL_PARTS] : [...CL_LOOK];
+      const pick = clEdit(draftOf(s.file).charLooks).lucia;   // a look picked already: picked again with or without her clothes
+      if (pick?.preset && pick.preset !== 'own' && wdExp()) onCharLooks('cl-use', {dataset: {who: 'lucia', id: pick.preset}});
+    } else if (el.dataset.paExp !== undefined) {   // the same switch as Wardrobe and gear's Experimental options
+      S.wd.exp = el.checked;
+      try { localStorage.setItem(WD_EXP, el.checked ? '1' : '0'); } catch { /* this page only */ }
+      wdRender(true);
+    }
+    paDraw();
+  }
+  // a Character look in the lists of edits (the Review list, and What's being sent on the Send back step, where the
+  // engine's line is "Mandy look (Lucia)"): "Lucia will look like Mandy". The lists aren't translated as a whole
+  // (.review holds the game's names), so the words are translated here.
+  function clReview(x, file) {
+    return Object.entries(clEdit(x)).map(([who, v]) => ({label: v.restore || v.preset === 'own' ? T(who === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back')
+      : T(`${whoName(who)} will look like ${who === 'lucia' ? paName(file, v.preset) : (S.items[file]?.charLooks?.presets?.jason || []).find(p => p.id === v.preset)?.name || v.preset}`), plain: T('Experimental')}));
+  }
+  function clSent(c) {
+    if (c?.feature !== 'charlooks' || !['lucia', 'jason'].includes(c.character)) return null;
+    const m = /^(.+) look \((?:Lucia|Jason)\)$/.exec(String(c.label || ''));
+    return {label: c.look === 'restore' || !m ? T(c.character === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back') : T(`${whoName(c.character)} will look like ${m[1]}`),
+      value: T(c.look !== 'restore' && (c.parts || []).includes('outfit') ? 'With her clothes' : 'Experimental')};
+  }
+
   // ---- Experimental options: one switch at the top of Wardrobe and gear (kept in this browser) shows the wardrobe's
   // options a PS5 hasn't confirmed, with what each can do. Each keeps its own scope (the override is per outfit); off,
   // they are hidden unless already on in the draft, so nothing staged ever disappears from view.
@@ -8433,6 +8608,7 @@
         <li><span>More than one hairstyle in one edit:</span> ${go('clothing', 'Clothing & style')} <span>(Hair)</span></li>
         <li><span>Change hairstyles, hair colours and beards:</span> ${go('barber', 'Barber')}</li>
         <li><span>Keep one nail polish and take the rest off, or go natural:</span> ${go('barber', 'Barber & salon')}</li>
+        <li><span>Play as Mandy, Vicki, Sexyy Red or Valentina: Lucia takes on their face, hair, body and clothes:</span> <button type="button" class="link" data-act="pa-open">Play as another character</button></li>
         <li><span>Put another character’s face, hair and body on Lucia or Jason:</span> ${go('barber', 'Barber & salon')} <span>(Character looks)</span></li>
         <li><span>Put any look piece on a character, or swap the player model:</span> ${go('tools', 'Tools & hair')} <span>(Character glitches, My Mods)</span></li>
         <li><span>Add guns a character doesn’t have (they go to the car’s trunk):</span> ${go('weapons', 'Weapons & gear')}</li></ul>` : ''}
@@ -20477,7 +20653,9 @@
     const edited = (st.slots || []).filter(x => x.modified);
     const summary = edited.length ? `<div class="panel"><h2 class="h3">What’s being sent</h2><ul class="review" style="max-height:none">${edited.map(x => { const ch = sentChanges(x.changes);
       if (x.recovered && !ch.length) return `<li><span>${esc(missionName(x))}</span><span>your file from this computer</span></li>`;
-      return ch.slice(0, 60).map(c => `<li><span>${esc(missionName(x))}: ${esc(changeLabel(c))}</span><span>${c.count > 1 ? `${nf.format(c.count)} changes` : c.from === '' || c.from == null ? esc(fmtChange(c.to)) : `${esc(fmtChange(c.from))} to ${esc(fmtChange(c.to))}`}</span></li>`).join('')
+      return ch.slice(0, 60).map(c => { const cl = clSent(c);   // a Character look: "Lucia will look like Mandy" (playas)
+        return cl ? `<li class="is-look"><span>${esc(missionName(x))}: ${esc(cl.label)}</span><span>${esc(cl.value)}</span></li>`
+          : `<li><span>${esc(missionName(x))}: ${esc(changeLabel(c))}</span><span>${c.count > 1 ? `${nf.format(c.count)} changes` : c.from === '' || c.from == null ? esc(fmtChange(c.to)) : `${esc(fmtChange(c.from))} to ${esc(fmtChange(c.to))}`}</span></li>`; }).join('')
       + (ch.length > 60 ? `<li><span>${esc(missionName(x))}: and ${nf.format(ch.length - 60)} more changes</span><span></span></li>` : '') ||
       `<li><span>${esc(missionName(x))}</span><span>edited</span></li>`; }).join('')}</ul></div>` : '';
     const all = sortedSlots(st);
@@ -20728,7 +20906,17 @@
           'After sending back, load that same save from Load Game. Continue loads the newest save, which is often the Autosave.')],
       ['experimental', 'What does Experimental mean?',
         para('Experimental options haven’t been tested on a PS5 yet, or only by a few players. They are marked with a yellow diamond and stay off until you turn them on.',
-          'Keep a copy before you use one: every download stays on this computer, and Put the originals back on the Send back step undoes your edits.')],
+          'Keep a copy before you use one: every download stays on this computer, and Put the originals back on the Send back step undoes your edits.',
+          'Playing as Mandy, Vicki, Sexyy Red or Valentina is one of them. Its sheet has the same switch, so you can turn it on there.')],
+      // 1.57.0 (playas): the Play as another character sheet on the Edit step's main view
+      ['play-as', 'How do I play as Mandy, Vicki or another character?',
+        () => para('Lucia can take the face, hair, body and clothes of Mandy, Vicki, Sexyy Red or Valentina. Each look matches a save that players confirmed working on PS5 and Xbox. It is experimental: keep a backup of your save.')
+          + howList([['Open your save, then click Choose a character under Play as Mandy, Vicki and more.', 'It is at the top of the Edit step, under What do you want to change?'],
+            ['Turn on Experimental options if the sheet asks, pick a character, and click Use this look.', 'Leave With her clothes on to wear her outfit too.'],
+            ['Save your edits, then send the save back.'],
+            ['Load the save as Jason, then switch to Lucia.', 'If the look doesn’t show, load the save a second time. Another save slot may keep the look until you load that slot again.']])
+          + para('To undo it, open the sheet again and click Put Lucia back, then save and send the save back.')
+          + `<div class="row"><button type="button" class="btn small" data-act="pa-open">${ic('user')}Play as another character</button></div>`],
       ['not-in-game', 'My edits don’t show when the game starts',
         para('Each save keeps its own values, and the game starts on the Autosave: it’s the one Continue loads. An edit to another save doesn’t show there.',
           'Load the save you edited in the game, or copy your edits to the Autosave:')
@@ -20985,6 +21173,9 @@
     ['Tools & hair', [W_EDIT, W_WD], 'tools hair salon', {tab: 'wardrobe', wd: 'tools'}],
     ['Barber', [W_EDIT, W_WD], 'barber hair hairstyle haircut colour color dye beard stubble goatee brows lashes wig tourist trap buzz cut mullet faux hawk', {tab: 'wardrobe', wd: 'barber'}],
     ['Character looks', [W_EDIT, W_WD, 'Barber & salon'], 'character look looks face head skin body npc vicki mandy replace lucia jason play as other character reskin', {tab: 'wardrobe', wd: 'barber', find: 'Character looks'}],
+    // 1.57.0 (playas): the sheet on the Edit step's main view, under the words players use for it
+    ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia', {tab: 'overview', playas: true}],
+    ['Player model swap (My Mods)', [W_EDIT, W_WD, 'Tools & hair', 'Character glitches'], 'model swap player model change model npc character swap my mods expcodes', {tab: 'wardrobe', wd: 'tools', find: 'Character glitches'}],
     ['Story hairstyles', [W_EDIT, W_WD, 'Tools & hair'], 'hair hairstyle chapter 2 braid ponytail lucia', {tab: 'wardrobe', wd: 'tools', find: 'Story hairstyles'}],
     ['Fix Lucia’s look after a story hairstyle', [W_EDIT, W_WD, 'Tools & hair'], 'piercings look fix', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
     ['Add by item code', [W_EDIT, W_WD, 'Tools & hair'], 'add item code hash id ids 0x internal name paste outfit ids npc hair lookup', {tab: 'wardrobe', wd: 'tools', find: 'Add by item code'}],
@@ -21079,7 +21270,7 @@
     for (const [t, line, go] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(line), go, line});
     return list;
   }
-  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
+  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Play as another character', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
   function findResults(q) {
     const all = findIndex();
     const words = fold(q).split(/\s+/).filter(Boolean);
@@ -21168,6 +21359,7 @@
       if (go.ga) S.ga.sub = go.ga;
       if (go.stcat) { ST.cat = go.stcat; ST.slot = ''; ST.all = false; }   // 1.57.0: a Car Editor Studio section (Paint finish)
       show('edit');
+      if (go.playas) { paOpen(null, true); return; }   // 1.57.0 (playas): the Play as another character sheet, over the Edit step
     } else if (go.view) {
       if (!available(go.view, st) && !SIDE.includes(go.view)) {
         toast(T('That step isn’t open yet. Finish the steps before it first.'));
@@ -22423,6 +22615,7 @@
       .concat(ttReview(d.tattoos, s.file))
       .concat(bbReview(d.barber, s.file))
       .concat(mcReview(d.mmChar, s.file))
+      .concat(clReview(d.charLooks, s.file))
       .concat(nlReview(d.nails, s.file))
       .concat((d.fixInventory || []).map(k => { const R = S.items[s.file]?.invRepair?.characters?.find(x => x.key === k);
         return {label: k === 'lucia' ? 'Inventory fixed (Lucia)' : 'Inventory fixed (Jason)', value: '', newValue: R?.changes ? R.changes.rows + R.changes.items + (R.changes.orphans || 0) + (R.changes.reparented || 0) : 'yes'}; }))
@@ -22469,7 +22662,7 @@
       : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Edit another save, or send them back to the PS5.'}</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`;
-    const review = S.reviewOpen ? `<ul class="review">${list.map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}</span></li>`).join('')}</ul>` : '';
+    const review = S.reviewOpen ? `<ul class="review">${list.map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${c.plain != null ? esc(c.plain) : `${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}`}</span></li>`).join('')}</ul>` : '';
     const job = st.job || {};
     const gate = S.localError;     // a refusal before any job ran (the Outfit editor's check, the request, something unexpected)
     const jobLine = gate || S.saving ? ''
@@ -23280,6 +23473,7 @@
     }
     if (a === 'nl-more') { onNails(a, b); return; }   // the nail salon: the next page of owned nail polishes
     if (a === 'cl-go') { nw3GoTo(b.dataset.place, b.dataset.who); return; }   // Play as another character: to Character looks or the model swap
+    if (a.startsWith('pa-')) { onPlayAs(a, b); return; }   // Play as another character, the sheet from the Edit step's main view (playas)
     if (a.startsWith('cl-')) { onCharLooks(a, b); return; }   // Character looks (charlooks.py)
     if (a.startsWith('wd-')) {                  // Wardrobe and gear
       const s = slotOf(S.slot), W = S.wd, d = draftOf(S.slot);
@@ -24102,6 +24296,7 @@
 
   document.addEventListener('change', e => {
     const el = e.target;
+    if (el.closest?.('#pa-dlg') && (el.dataset.paWho !== undefined || el.dataset.paClothes !== undefined || el.dataset.paExp !== undefined)) { onPlayAsInput(el); return; }   // Play as another character
     if (el.hasAttribute('data-own-use') && S.own) { S.own.use = el.value; return; }        // the own PS5 form's choice
     if (el.hasAttribute('data-flamingo-state')) { filterFlamingos(el); return; }
     if (el.hasAttribute('data-fw-public')) {        // Pair step: the rules cover Public networks too (off by default)

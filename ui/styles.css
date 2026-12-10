@@ -795,6 +795,89 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .cl-promo-warn { margin: 0; font-size: var(--sg-text-small); color: var(--sg-sign-yellow-text); }
 .cl-promo .row { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
 
+/* 1.57.0 (playas): Play as another character on the Edit step's main view (app.js paCard), lit in Lucia's colour under
+   "What do you want to change?", and its sheet (paBody): the characters as round initials (the game has no portraits of
+   them in Save Garage), each in a colour of its own, a radio tile per character and one main action */
+.pa-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sg-space-4) var(--sg-space-5);
+  margin-block-end: var(--sg-space-4); padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-lg);
+  border: 1px solid color-mix(in oklab, var(--sg-tube-lucia) 55%, var(--sg-line-2));
+  background: linear-gradient(110deg, color-mix(in oklab, var(--sg-tube-lucia) 20%, var(--sg-surface-1)), var(--sg-surface-1) 70%); box-shadow: var(--sg-elev-1);
+}
+.pa-card.is-on { border-color: var(--sg-tube-lucia); box-shadow: var(--sg-elev-1), 0 0 0 1px var(--sg-tube-lucia); }
+.pa-faces { display: flex; gap: var(--sg-space-3); margin: 0; padding: 0; list-style: none; }
+.pa-face { display: grid; justify-items: center; gap: .3rem; inline-size: 4.25rem; text-align: center; }
+.pa-face-n { font-size: var(--sg-text-label); font-weight: 600; line-height: 1.2; color: var(--sg-text-1); }
+.pa-av {
+  --pa-c: var(--sg-tube-lucia);
+  display: grid; place-items: center; inline-size: 3.25rem; block-size: 3.25rem; flex: none; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--pa-c) 70%, white 10%), color-mix(in oklab, var(--pa-c) 45%, var(--sg-surface-3)));
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--pa-c) 60%, transparent), var(--sg-elev-1);
+  color: var(--sg-sunset-ink); font: 700 1.35rem/1 var(--sg-font-display); font-stretch: var(--sg-display-stretch);
+}
+.pa-av[data-pa-av="mandy"] { --pa-c: #ffb35c; }
+.pa-av[data-pa-av="vicki"] { --pa-c: var(--sg-flamingo); }
+.pa-av[data-pa-av="tal_sr"] { --pa-c: #ff6b6b; }
+.pa-av[data-pa-av="valentina"] { --pa-c: var(--sg-orchid); }
+.pa-card-txt { display: grid; gap: .35rem; min-width: 0; }
+.pa-card-h { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin: 0;
+  font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.5rem)/1.1 var(--sg-font-display); font-stretch: var(--sg-display-stretch); }
+.pa-card-d { margin: 0; max-inline-size: 62ch; color: var(--sg-text-2); font-size: var(--sg-text-small); line-height: 1.45; }
+.pa-card-s, .pa-status { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: var(--sg-text-small); font-weight: 600; color: var(--sg-text-1); }
+.pa-card-s .icon, .pa-status .icon { inline-size: 1.05rem; block-size: 1.05rem; flex: none; color: var(--sg-sign-green-text); }
+.pa-card-go { white-space: nowrap; }
+.pa-dlg { width: min(42rem, 100% - 2 * var(--sg-space-4)); }
+.pa-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
+.pa-top h2 { margin: 0; }
+.pa-x { margin-inline-start: auto; }
+.pa-lead { color: var(--sg-text-2); }
+.pa-exp { display: grid; gap: .3rem; padding: var(--sg-space-3) var(--sg-space-4); border-radius: var(--sg-radius-md); border: 1px dashed rgb(246 215 50 / .45); background: var(--sg-surface-2); }
+.pa-exp .note { margin: 0; }
+.pa-now { margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.pa-pick { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pa-pick legend { padding: 0; margin-block-end: var(--sg-space-2); font-weight: 600; }
+.pa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--sg-space-3); }
+.pa-tile {
+  position: relative; display: flex; align-items: center; gap: var(--sg-space-3); min-block-size: 4.5rem; padding: var(--sg-space-3);
+  border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2); background: var(--sg-surface-2); cursor: pointer;
+  transition: border-color var(--sg-dur-fast), background-color var(--sg-dur-fast);
+}
+.pa-tile input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pa-tile:has(input:checked) { border-color: var(--sg-accent-solid); box-shadow: 0 0 0 1px var(--sg-accent-solid); background: var(--sg-surface-3); }
+.pa-tile:has(input:focus-visible) { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.pa-tile:has(input:disabled) { cursor: not-allowed; opacity: .6; }
+.pa-tile:has(input:disabled) input { cursor: not-allowed; }
+.pa-tile-n { font-weight: 700; font-size: 1.05rem; }
+.pa-tile-s { display: inline-flex; align-items: center; gap: .25rem; margin-inline-start: auto; font-size: var(--sg-text-label); font-weight: 600; color: var(--sg-sign-green-text); }
+.pa-tile-s .icon { inline-size: .95rem; block-size: .95rem; }
+@media (hover: hover) and (pointer: fine) { .pa-tile:not(:has(input:disabled)):hover { border-color: rgb(255 255 255 / .35); } }
+.pa-clothes { display: grid; gap: .3rem; }
+.pa-clothes .check { margin-top: 0; }
+.pa-clothes .note { margin: 0; }
+.pa-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-3); }
+.pa-how { display: grid; gap: var(--sg-space-2); padding: var(--sg-space-4); border-radius: var(--sg-radius-md); border: 1px solid color-mix(in oklab, var(--sg-sign-green-text) 45%, var(--sg-line-2)); background: var(--sg-surface-2); }
+.pa-how h3 { margin: 0; font-size: var(--sg-text-body, 1rem); }
+.pa-how ol { margin: 0; padding-inline-start: 1.3rem; display: grid; gap: .3rem; color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.pa-more { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-3); border-block-start: 1px solid var(--sg-line); }
+.pa-more .note { margin: 0; }
+.pa-more .row { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
+.pa-more .pm-badge { margin-inline-start: .35rem; }
+.send-lists .review li.is-look > span:first-child { font-weight: 600; color: var(--sg-text-1); }
+@media (max-width: 900px) {
+  .pa-card { grid-template-columns: minmax(0, 1fr); padding: var(--sg-space-4); }
+  .pa-card-go { justify-self: stretch; justify-content: center; }
+}
+@media (max-width: 600px) {
+  .pa-faces { gap: var(--sg-space-2); justify-content: space-between; }
+  .pa-face { inline-size: auto; flex: 1 1 0; }
+  .pa-av { inline-size: 2.75rem; block-size: 2.75rem; font-size: 1.15rem; }
+  .pa-card-h { font-size: calc(var(--sg-display-scale) * 1.3rem); }
+  .pa-grid { grid-template-columns: 1fr 1fr; }
+  .pa-tile { flex-direction: column; align-items: center; text-align: center; gap: .35rem; }
+  .pa-tile-s { margin-inline-start: 0; }
+  .pa-acts > .btn { flex: 1 1 100%; justify-content: center; }
+}
+
 /* Compact bulk-unlock card at top of Clothing & style */
 .wd-bulk-card {
   display: grid; gap: .6rem; padding: .85rem 1rem; border-radius: var(--sg-radius-md);
