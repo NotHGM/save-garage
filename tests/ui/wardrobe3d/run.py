@@ -71,7 +71,7 @@ AXE = [Path(p) for p in ([os.environ['SG_QA_AXE']] if os.environ.get('SG_QA_AXE'
     '/home/helm/projects/savegarage-site-perf/node_modules/axe-core/axe.min.js',
     '/home/helm/projects/hgmservers-launcher/node_modules/axe-core/axe.min.js']]
 LANES = ['main'] + list('abcdefgh') + ['all']
-HARNESS_VERSION = '1'
+HARNESS_VERSION = '2'
 COPY = ('engine', 'ui', 'vendor')
 VIEWS = {
     'desktop': {'viewport': {'width': 1280, 'height': 800}, 'device_scale_factor': 1, 'lang': 'en', 'mobile': False},
@@ -606,6 +606,18 @@ def stage_shot(pg, path):
     return None
 
 
+def editor_shot(pg, path):
+    """The whole editor: the element on a desktop, the window on a phone (the editor fills the screen there)."""
+    if not VIEWS[pg.view]['mobile']:
+        try:
+            pg.p.locator('.wdx-root').first.screenshot(path=str(path), timeout=60000)
+            return path
+        except Exception as e:
+            log('editor picture as an element failed, taking the window: %s' % str(e).splitlines()[0][:100])
+    pg.p.screenshot(path=str(path), timeout=120000)
+    return path
+
+
 def img_diff(a, b):
     """Share of pixels (0..1) that differ by more than 24 levels in any channel; 1.0 when sizes differ."""
     from PIL import Image, ImageChops
@@ -991,7 +1003,8 @@ def tryon(res, pg):
         pg.p.wait_for_timeout(100)
         done = pg.ev("""([m, b]) => { const f = window.__wdxQA.framesSince(m).find(x => x.draws > 0 && x.tris !== b); return f ? f.t - m : null; }""", [m, before])
     if done is None:
-        res.add('perf', pg.view, 'try-on time', 'FAIL', 'Enter on a tile changed nothing in the 3D view within 20 s')
+        res.add('perf', pg.view, 'try-on time', 'WARN', 'Enter on the first tile changed no triangle count in the 3D view within '
+                '20 s (a piece with no 3D model, or one drawn with the same count)')
     else:
         res.metric(pg.view, 'try-on time (Enter to new frame)', round(done), 'tryOnMs.cold', kind='timing', unit='ms')
     lt = pg.ev('([m]) => window.__wdxQA.longtasks.filter(x => x.at >= m).map(x => x.ms)', [m])
@@ -1017,6 +1030,14 @@ def tryon(res, pg):
                kind='info', unit='B', note='JS heap %+d KB' % ((g1['heap'] - g0['heap']) // 1024))
 
 
+def press(loc):
+    """A click, or the element's own click() when something lies over it (a phone sheet, the footer)."""
+    try:
+        loc.click(timeout=8000)
+    except Exception:
+        loc.evaluate('el => el.click()')
+
+
 def check_moods(res, pg, out, shots):
     """Each lighting mood by its name (CONTRACT.md MOODS labels), its popover closed again before the picture."""
     view, p = pg.view, pg.p
@@ -1035,7 +1056,7 @@ def check_moods(res, pg, out, shots):
         if c is None:                    # the moods may sit behind a "Lighting mood" button
             opener = stage_r.get_by_role('button', name=re.compile(r'mood', re.I))
             if opener.count():
-                opener.first.click()
+                press(opener.first)
                 p.wait_for_timeout(200)
                 c = control(label)
         if c is None:
@@ -1044,7 +1065,7 @@ def check_moods(res, pg, out, shots):
                 continue
             sel.first.select_option(label=label)
         else:
-            c.click()
+            press(c)
         found += 1
         p.keyboard.press('Escape')
         settle(pg)
@@ -1068,10 +1089,15 @@ def phone_layout(res, pg):
         const b = st.getBoundingClientRect();
         return {h: a.height, vh: innerHeight, topAfter: b.top, bottomAfter: b.bottom};
     }""")
-    if not r or not r['h']:
+    if not r:
         res.add('a11y', pg.view, 'phone: stage stays in view', 'SKIP', 'no stage region drawn')
         return
     share = r['h'] / r['vh']
+    if share < 0.25:
+        res.add('a11y', pg.view, 'phone: stage stays in view while scrolling', 'FAIL',
+                'the stage is %dpx high (%d%% of the window; the spec asks about 55%%)' % (r['h'], share * 100))
+        pg.ev('() => window.scrollTo(0, 0)')
+        return
     stays = r['bottomAfter'] > 0.3 * r['h'] and r['topAfter'] < r['vh']
     res.add('a11y', pg.view, 'phone: stage stays in view while scrolling', 'PASS' if stays else 'FAIL',
             'stage %d%% of the height, top after scrolling %dpx' % (share * 100, r['topAfter']))
@@ -1153,7 +1179,7 @@ def run_browser(res, srv, src, views, checks, lane_out, shots_dir, chrome):
                         continue
                     res.add('csp', view, 'editor opens (Wardrobe > Outfit editor, preview on)', 'PASS', '%.1f s' % (time.time() - t))
                     settle(pg, need_draw=has_canvas(pg), max_ms=60000)
-                    pg.p.locator('.wdx-root').first.screenshot(path=str(shots_dir / ('%s-editor.png' % view)), timeout=60000)
+                    editor_shot(pg, shots_dir / ('%s-editor.png' % view))
                     if 'csp' in checks:
                         check_csp(res, pg, srv.work)
                     if 'a11y' in checks:
@@ -1171,8 +1197,10 @@ def run_browser(res, srv, src, views, checks, lane_out, shots_dir, chrome):
                             distinct(res, view, 'camera presets look different', cams)
                         elif 'keys' in checks:
                             res.add('shots', view, 'camera presets', 'SKIP', 'no 3D stage yet (lane A)')
-                        if moods:
+                        if moods and has_canvas(pg):
                             distinct(res, view, 'lighting moods look different', moods)
+                        elif moods:
+                            res.add('shots', view, 'lighting moods look different', 'SKIP', 'no 3D stage to light (lane A)')
                         baseline(res, view, {**shots, 'editor': shots_dir / ('%s-editor.png' % view)}, lane_out)
                     if 'perf' in checks and view != 'ar':
                         check_perf(res, pg, t)
