@@ -8394,5 +8394,11 @@
 "This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "この車の塗装はゲームが書き込む形になっていないため、そのままにします。",
 "This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "この車の塗装の仕上げはここでは変更できません。ガレージのスペースに停めてある車を選んでください。",
 "A finish the game doesn’t name": "ゲームで名前のない仕上げ",
-"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "その塗装の仕上げはゲームのものではないため、何も書き込まれませんでした。ページを再読み込みして、もう一度選んでください。"
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "その塗装の仕上げはゲームのものではないため、何も書き込まれませんでした。ページを再読み込みして、もう一度選んでください。",
+"Save Garage’s 3D models are for official Save Garage releases, and this copy isn’t one (it was built from the source code or changed), so the 3D views are off. Download Save Garage from savegarage.dev to use them.": "Save Garage の 3D モデルは Save Garage の公式リリース用で、このコピーは公式ではありません (ソースコードからビルドされたか、変更されています)。そのため 3D 表示はオフです。使うには savegarage.dev から Save Garage をダウンロードしてください。",
+"This version of Save Garage is too old for the 3D models on savegarage.dev, so the 3D views are off. Update Save Garage to use them.": "この Save Garage のバージョンは savegarage.dev の 3D モデルには古すぎるため、3D 表示はオフです。使うには Save Garage を更新してください。",
+"Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.": "この PC の日付または時刻が正しくないため、Save Garage は savegarage.dev の 3D モデルへのアクセスを得られませんでした。時計を合わせてから、もう一度試してください。",
+"savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.": "savegarage.dev がこのコピーの 3D モデルへのアクセスを受け付けませんでした (期限が切れた可能性があります)。もう一度試してください。",
+"Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.": "Save Garage は savegarage.dev の 3D モデルへのアクセスを得られなかったため、3D 表示は今はオフです。インターネット接続を確認してから、もう一度試してください。",
+"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "モデルは Save Garage の公式リリース用です。最初のモデルの前に、Save Garage は公式であることを示すパスを savegarage.dev に求めます。パスの有効期間は 1〜2 日で、すべての Save Garage で同じものであり、あなたやこの PC、セーブデータについての情報は含みません。"
 }

@@ -8394,5 +8394,11 @@
 "This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "이 차량의 도장이 게임이 기록하는 방식으로 되어 있지 않아 그대로 둡니다.",
 "This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "이 차량의 도장 마감은 여기서 바꿀 수 없습니다. 차고 자리에 주차된 차량을 고르세요.",
 "A finish the game doesn’t name": "게임에 이름이 없는 마감",
-"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "그 도장 마감은 게임의 것이 아니어서 아무것도 기록하지 않았습니다. 페이지를 새로 고치고 다시 고르세요."
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "그 도장 마감은 게임의 것이 아니어서 아무것도 기록하지 않았습니다. 페이지를 새로 고치고 다시 고르세요.",
+"Save Garage’s 3D models are for official Save Garage releases, and this copy isn’t one (it was built from the source code or changed), so the 3D views are off. Download Save Garage from savegarage.dev to use them.": "Save Garage의 3D 모델은 공식 Save Garage 릴리스용인데, 이 사본은 공식이 아니에요(소스 코드로 빌드했거나 수정됨). 그래서 3D 보기가 꺼져 있어요. 사용하려면 savegarage.dev에서 Save Garage를 내려받으세요.",
+"This version of Save Garage is too old for the 3D models on savegarage.dev, so the 3D views are off. Update Save Garage to use them.": "이 Save Garage 버전은 savegarage.dev의 3D 모델을 쓰기에 너무 오래됐어요. 그래서 3D 보기가 꺼져 있어요. 사용하려면 Save Garage를 업데이트하세요.",
+"Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.": "이 컴퓨터의 날짜나 시간이 맞지 않아 Save Garage가 savegarage.dev의 3D 모델에 접근하지 못했어요. 시계를 맞춘 다음 다시 시도하세요.",
+"savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.": "savegarage.dev가 이 사본의 3D 모델 접근을 받아들이지 않았어요(만료됐을 수 있어요). 다시 시도하세요.",
+"Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.": "Save Garage가 savegarage.dev의 3D 모델에 접근하지 못해 지금은 3D 보기가 꺼져 있어요. 인터넷 연결을 확인한 다음 다시 시도하세요.",
+"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "모델은 공식 Save Garage 릴리스용이에요. 첫 모델을 받기 전에 Save Garage는 공식 사본임을 보여 주는 패스를 savegarage.dev에 요청해요. 패스는 하루나 이틀 동안 유효하고, 모든 Save Garage 사본에 똑같으며, 나나 이 컴퓨터, 세이브에 관한 정보는 담지 않아요."
 }

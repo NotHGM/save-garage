@@ -8397,5 +8397,11 @@
 "This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "这辆车的涂装不是游戏写入的布局，所以保持不变。",
 "This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "这里无法更改这辆车的涂装饰面。请选择停在车库车位上的车辆。",
 "A finish the game doesn’t name": "游戏中没有名称的饰面",
-"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "该涂装饰面不是游戏中的，因此未写入任何内容。请重新加载页面后再选一次。"
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "该涂装饰面不是游戏中的，因此未写入任何内容。请重新加载页面后再选一次。",
+"Save Garage’s 3D models are for official Save Garage releases, and this copy isn’t one (it was built from the source code or changed), so the 3D views are off. Download Save Garage from savegarage.dev to use them.": "Save Garage 的 3D 模型只供 Save Garage 官方版本使用，而这个副本不是官方版本（它是从源代码构建的或被修改过），所以 3D 视图已关闭。请从 savegarage.dev 下载 Save Garage 来使用它们。",
+"This version of Save Garage is too old for the 3D models on savegarage.dev, so the 3D views are off. Update Save Garage to use them.": "这个版本的 Save Garage 太旧，无法使用 savegarage.dev 上的 3D 模型，所以 3D 视图已关闭。请更新 Save Garage 来使用它们。",
+"Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.": "因为这台电脑的日期或时间不对，Save Garage 无法获得 savegarage.dev 上 3D 模型的访问权限。请把时钟调准，然后重试。",
+"savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.": "savegarage.dev 没有接受这个副本对 3D 模型的访问权限（它可能已经过期）。请重试。",
+"Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.": "Save Garage 无法获得 savegarage.dev 上 3D 模型的访问权限，所以 3D 视图暂时关闭。请检查你的网络连接，然后重试。",
+"The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.": "这些模型只供 Save Garage 官方版本使用：在加载第一个模型之前，Save Garage 会向 savegarage.dev 申请一个通行证，证明它是官方版本。通行证有效一到两天，所有 Save Garage 副本都相同，不含任何关于你、这台电脑或你存档的信息。"
 }

@@ -4821,11 +4821,13 @@
   const M3D_FILE = /^(?!.*\.\.)[A-Za-z0-9_-][A-Za-z0-9_./-]{0,200}\.glb$/;
   const M3D_HEX = /^[0-9a-f]{8}$/;
   async function m3dLoad(force = false) {
-    if (S.models3d && !force) return;
+    if (S.models3d && !force) { m3dRenew(); return; }
+    // 1.57.0: Try again after savegarage.dev refused the files asks the engine for a new grant (engine/assetgrant.py)
+    const renew = force && [401, 403].includes(S.models3d?.error?.status) ? '?renew=1' : '';
     S.models3d = {loading: true};
     let r;
     try {
-      r = await api('/api/models3d');
+      r = await api('/api/models3d' + renew);
     } catch (e) {
       // no engine behind the page (savegarage.dev's demo): the assets on the page's own site, if it has them
       const base = new URL('/assets3d/', location.href).href, manifest = await m3dManifest(base).catch(() => null);
@@ -4846,6 +4848,26 @@
     }
     M3X = null;
     if (S.manualView === 'help' || (['wardrobe', 'garage'].includes(S.tab) && viewFor(S.state) === 'edit')) { S.mainKey = ''; renderMain(); }
+  }
+  // 1.57.0: the grant the models are read under (/api/models3d assets.gate, engine/assetgrant.py) lasts one to two
+  // days; once it is half way through (renewAt) the engine has the next one. A page left open that long takes it, and
+  // the list under it, in the background, and swaps them in only when both came: the views on screen keep what they
+  // have, the next model is read under the new grant. Nothing changes when it fails (the old grant still has hours).
+  // Checked whenever the page reaches for the 3D state (m3dLoad, host.models3d), so no timer.
+  let M3D_RENEWING = false;
+  async function m3dRenew() {
+    const M = S.models3d, at = Number(M?.assets?.gate?.renewAt) || 0;
+    if (M3D_RENEWING || !M?.manifest || !at || Date.now() / 1000 < at) return;
+    M3D_RENEWING = true;
+    try {
+      const r = await api('/api/models3d');
+      const base = r?.assets?.base;
+      if (!base || r.assets.gate?.state !== 'ok') return;
+      if (base === M.assets.base) { M.assets.gate = r.assets.gate; return; }
+      const manifest = await m3dManifest(base);
+      if (S.models3d === M) { S.models3d = {...r, manifest}; M3X = null; }
+    } catch (e) { console.info('3D: the new grant did not load', e?.kind || e?.message || e); }
+    finally { M3D_RENEWING = false; }
   }
   // ---- fetching the Save Garage assets (1.56.0). skattygb, 1.55.0: in the Windows app the Wardrobe's pictures and 3D
   // list didn't load ("The 3D view isn't available here") while a browser on the same PC showed them. The page asks
@@ -4914,7 +4936,7 @@
   // what the page keeps of a failure, for the notes and Help: {kind, status, tries, where (the address), offline}
   function m3dErrInfo(e, base) {
     let where = '';
-    try { const u = new URL('manifest.json', base); where = u.host + u.pathname; } catch { /* no address */ }
+    try { const u = new URL('manifest.json', base); where = u.host + u.pathname.replace(/\/g\/[^/]+\//, '/'); } catch { /* no address */ }   // not the grant (1.57.0)
     const kind = ['http', 'stalled', 'slow', 'network', 'cors', 'json', 'format'].includes(e?.kind) ? e.kind : 'other';
     return {kind, status: Number.isInteger(e?.status) ? e.status : 0, tries: Number(e?.tries) || 1, where,
       offline: typeof navigator !== 'undefined' && navigator.onLine === false};
@@ -4930,11 +4952,23 @@
     format: 'What came back from savegarage.dev isn’t the 3D models list. A network filter or a sign-in page (on public Wi-Fi, say) may have answered in its place.',
     other: 'The 3D models list from savegarage.dev didn’t load.',
     offline: 'This PC seems to be offline, so the 3D models list from savegarage.dev didn’t load.'};
+  // 1.57.0: savegarage.dev refused the list (403) and the engine has no grant for it (assets.gate.state,
+  // engine/assetgrant.py STATES), or had one that was refused: why, in the player's words
+  const M3D_WHY_GATE = {
+    no_token: 'Save Garage’s 3D models are for official Save Garage releases, and this copy isn’t one (it was built from the source code or changed), so the 3D views are off. Download Save Garage from savegarage.dev to use them.',
+    refused: 'This version of Save Garage is too old for the 3D models on savegarage.dev, so the 3D views are off. Update Save Garage to use them.',
+    clock: 'Save Garage couldn’t get access to the 3D models from savegarage.dev because this computer’s date or time is wrong. Set the clock right, then try again.',
+    ok: 'savegarage.dev didn’t accept this copy’s access to the 3D models (it may have run out). Try again.',
+    other: 'Save Garage couldn’t get access to the 3D models from savegarage.dev, so the 3D views are off for now. Check your internet connection, then try again.'};
   // the note where a 3D view or picture would be: what failed, a hint for the Windows app, and Try again
   function m3dFailNote(cls = 'w3e-fine') {
     const E = S.models3d?.error;
     if (!E) return '';
-    const why = M3D_WHY_LOAD[E.offline ? 'offline' : E.kind] || M3D_WHY_LOAD.other;
+    // refused by the gate: a 403 (nginx's, readable), or without a grant also an answer the page can't read (a
+    // Cloudflare block page has no CORS header, so it looks like 'cors')
+    const G = S.models3d?.assets?.gate?.state;
+    const gated = G && !E.offline && ((E.kind === 'http' && [401, 403].includes(E.status)) || (G !== 'ok' && E.kind === 'cors'));
+    const why = gated ? (M3D_WHY_GATE[G] || M3D_WHY_GATE.other) : (M3D_WHY_LOAD[E.offline ? 'offline' : E.kind] || M3D_WHY_LOAD.other);
     const app = /^windows\//.test(S.state?.shell || '') && ['network', 'cors', 'stalled'].includes(E.kind)
       ? `<span class="${cls}">${esc(T('If savegarage.dev opens in your browser, allow Save Garage and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.'))}</span>` : '';
     const detail = [E.where || 'savegarage.dev', E.status ? `HTTP ${E.status}` : E.kind, `${E.tries}×`].join(' · ');
@@ -5394,7 +5428,7 @@
     const file = () => slotOf(S.slot)?.file || '';
     return {contract: 1, version: PAGE_VERSION || '', demo: !!window.SG_DEMO, file, who: () => (S.wd.who === 'jason' ? 'jason' : 'lucia'),
       api, T, esc, lang: () => document.documentElement.lang || 'en', experimental: () => wdExp(),
-      models3d: () => S.models3d || null, loadModels3d: () => m3dLoad(), viewerModule: () => m3dModule(),
+      models3d: () => { m3dRenew(); return S.models3d || null; }, loadModels3d: () => m3dLoad(), viewerModule: () => m3dModule(),
       quality: () => m3dQuality(), setQuality: q => m3dPick(q), guard: kind => m3dGuard(kind), toast: (msg, kind) => toast(msg, kind),
       // a view's WebGL context was lost at quality q: the page's rule (ui/quality3d.js, Simple from now on); whether to
       // make the view again (false: it was Simple already)
@@ -20752,6 +20786,7 @@
     ['privacy', 'Privacy', 'lock', 0, [
       ['models3d', '3D: where do the models come from?',
         () => para('The 3D views (View in 3D, the Outfit editor and Saved outfits, the Garage’s 3D editor) use Save Garage’s own 3D models, exported from the game’s files and hosted at savegarage.dev/assets3d/. The page asks savegarage.dev for a model when you open one, with nothing about you or your save, and your browser may keep it in its cache. Nothing is asked of any other site.')
+          + para('The models are for official Save Garage releases: before the first one, Save Garage asks savegarage.dev for a pass that shows it is one. The pass lasts a day or two, is the same for every copy of Save Garage, and carries nothing about you, this computer or your save.')
           + para('An item without a model is marked “No 3D model yet”. Without the models (no internet, or a browser without WebGL) an outfit shows as a list.')
           + (S.models3d?.error ? `<p class="note m3d-fail">${m3dFailNote('m3d-fail-line')}</p>` : '')]]],
     ['support', 'Supporting Save Garage', 'heart', 0, [
