@@ -45,11 +45,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 NODE = shutil.which('node')
 M32 = 0xffffffff
 # set 1 as written on 10 Dec 2026: these never change (a changed table would read old codes wrongly)
-SET1 = {'garments': 12056, 'states': 84, 'labels': 70, 'models': 334, 'presets': 282, 'words': 1736, 'items': 1737,
-        'suffixes': 7, 'rowitems': 7550, 'pslots': 58, 'parts': 9931}
-SET1_CRC = {'garments': 0xd28220c7, 'states': 0xffe9078d, 'labels': 0x54de4ba1, 'models': 0x12774e0a, 'presets': 0x957dbd50,
-            'words': 0x0dafdc21, 'items': 0x45ec207b, 'suffixes': 0x4bbe755f, 'rowitems': 0x5be8080b, 'pslots': 0x1e2b4431,
-            'parts': 0x7a4ae2d7}
+SET1 = {'garments': 12072, 'states': 84, 'labels': 70, 'models': 334, 'presets': 282, 'words': 1736, 'items': 1737, 'suffixes': 7, 'rowitems': 7550, 'pslots': 58, 'parts': 9931}
+SET1_CRC = {'garments': 0x70cd0d46, 'states': 0xffe9078d, 'labels': 0x54de4ba1, 'models': 0x12774e0a, 'presets': 0x957dbd50, 'words': 0x0dafdc21, 'items': 0x45ec207b, 'suffixes': 0x4bbe755f, 'rowitems': 0x5be8080b, 'pslots': 0x1e2b4431, 'parts': 0x7a4ae2d7}
 
 
 def code_of(fn):

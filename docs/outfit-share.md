@@ -36,9 +36,9 @@ Example (the same outfit as the SG1 example below, Lucia, two garments, named "O
 as SG1 and as SG2:
 
 ```
-SG2-L-AAD5V-G0G02-0GJF5-C
+SG2-L-VD32B-G0G02-0GJF7-4
 SG1-J-9ZvCagAAAkTiHJD0-kD2CyoEMqYAmMRPMAADtJ4PAb37awUAa_vcGgCpbGSGAPY0P4cArXL7fgB4JMonAHs9wD0AyQbhyACvHFW5
-SG2-J-N211V-KGR0G-JXWC2-M11JM-RV3W0-V21WM-TT5F3-2MPRS-460TT-02F1A-T04R0-2H0
+SG2-J-FAQDD-KGR0G-JXWM2-M11JM-RV5R0-V21XG-TW1F5-2MPRS-460TX-02F1A-X04R0-2H0
 ```
 
 `<data>` is [Crockford's base32](https://www.crockford.com/base32.html): the digits and the capital letters without I,
