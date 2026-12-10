@@ -215,7 +215,8 @@ class Page(unittest.TestCase):
         self.assertIn("const oeMasks = file => new Set(OE.data[file]?.maskPieces || []);", APP)
         self.assertIn('${maskHit ? maskTipNote() : kitHit ?', APP)                        # above the pieces (1.57.0: the try-on
         self.assertIn('esc(KIT_TIP)}</p></div></div>` : trunkHit ?', APP)                # kits' own tip comes before the general one)
-        self.assertIn("top: oeHasMask(s.file, cur.kits) ? maskTipNote() : ''", APP)       # What X has on
+        # What X has on (1.57.0, vickiboots: the top is a template now, as the Vicki's boots note (#263) can follow it)
+        self.assertIn("top: `${oeHasMask(s.file, cur.kits) ? maskTipNote() : ''}", APP)
         self.assertIn('<p class="w3e-save-trunk">${ic(\'car\')}<span>${esc(MASK_TIP)}</span></p>', APP)   # the Save box
         self.assertIn('const trunk = oeDraftMask(s.file) ?', APP)                          # the bar at the bottom
         self.assertIn("const maskOn = a === 'w3d-wear' && oeMasks(s.file).has(b.dataset.id) ? T(MASK_TIP) : '';", APP)

@@ -425,8 +425,11 @@ class _Evidence:
         story = self.story_states.get(g, ())
         if cat == 'other' and not seen and not story:
             return ['not_compatible']
-        if items.TRY_ON.get(_hex(g), {}).get('who', self.who) != self.who and not seen and not story:
-            return ['not_compatible']                   # TRY ON: another character's piece made for the other body
+        # TRY ON: another character's piece made for the other body. tryonpieces.BY_ID too: a piece no longer offered
+        # (Vicki's dancer boots, GitHub #263, 1.57.0) left items.TRY_ON but is still made for Lucia's body only
+        tw = items.TRY_ON.get(_hex(g), {}).get('who') or (tryonpieces.BY_ID.get(_hex(g)) or {}).get('who')
+        if tw not in (None, self.who) and not seen and not story:
+            return ['not_compatible']
         if cat is None and _body(g) not in (None, self.who) and g not in HIDES_ANY and not seen and not story:
             return ['not_compatible']                   # 1.57.0: a costume piece only the other body's game outfits hold
         out = []
