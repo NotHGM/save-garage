@@ -56,7 +56,7 @@ MODELS = (('player_lucia', 'Lucia'), ('player_jason', 'Jason'), ('player_story00
 
 # The models a working community save shows without a model swap: the Character looks look that writes that save's
 # records instead (charlooks CW). Display only.
-WORKING = {'cs_vicki': 'vicki', 'cs_mandy': 'mandy'}
+WORKING = {'cs_vicki': 'vicki', 'cs_mandy': 'mandy', 'cs_valentina': 'valentina'}
 
 
 def _hex(x):
