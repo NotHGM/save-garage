@@ -127,6 +127,9 @@ AIRCRAFT CALLED WITH SCOOTERBROTHERS (experimental; PS5-tested by a community te
   military stuff, tanks" (Discord, 7 Dec 2026), so CALLABLE is the aircraft and the garage_unseen Military class (the
   Rhino Tank among them), with the same rules. Other garage_unseen models (boats, trailers, trucks and the rest) stay out
   until tested: a player's wheelchair called this way crashed the game. Only the ones with a record are offered.
+  1.57.0, WIDER CALLS (from expcodes' fork): trucks, boats, SUVs, industrial, emergency, utility, transport, off-road,
+  other land vehicles and bikes may be called too (CALLABLE_EXP; trains, trailers and Unclassified never), with the same
+  rules; read() marks them 'callableExp' and the page warns on each that it can crash the game. Not tested on a PS5.
   Xbox (Discord #issues, 7 Dec 2026, 1.54.0): a P-996 LAZER called in a Banshee's slot crashed an Xbox's game while
   it was being delivered (a loading screen, then black). Nothing here depends on the platform: an Xbox save's JSAV
   is edited exactly as a PS5 one's (xboxsave.py changes only the container), and the call writes the same bytes in
@@ -1367,6 +1370,18 @@ AIRCRAFT = frozenset(mh for mh, m in MODELS.items()
 CALLABLE = frozenset(mh for mh, m in MODELS.items()
                      if (mh in AIRCRAFT or (m['tag'] == 'garage_unseen' and m['class'] == 'Military'))
                      and mh not in HELD_BACK and mh not in EDITIONS)
+# WIDER CALLS (1.57.0, EXPERIMENTAL, NOT TESTED ON A PS5; from expcodes' My Mods fork, github.com/expcodes/save-garage,
+# credited in CREDITS.md): the other garage_unseen classes his fork lets ScooterBrothers call: trucks, boats, SUVs,
+# industrial, emergency, utility, transport, off-road, other land vehicles and bikes. Trains, trailers and Unclassified
+# stay out (the wheelchair that crashed the game is Unclassified), as do HELD_BACK and the edition cars. A call needs
+# "experimental": true already; read() marks these 'callableExp' (not 'callable', which stays the PS5-tested set) and the
+# page shows CRASH_WARN_TEXT on each of them. CALL_ANY is what an add may call and what is read as called.
+CALL_CLASSES_EXP = ('Off-Road Vehicles', 'Trucks', 'Industrial', 'Emergency', 'Utility', 'Transport Vehicles',
+                    'Other land vehicles', 'Watercraft', 'SUVs', 'Bikes')
+CALLABLE_EXP = frozenset(mh for mh, m in MODELS.items()
+                         if m['tag'] == 'garage_unseen' and m['class'] in CALL_CLASSES_EXP and mh not in CALLABLE
+                         and mh not in HELD_BACK and mh not in EDITIONS)
+CALL_ANY = CALLABLE | CALLABLE_EXP
 SLOT_CARS = frozenset(mh for mh, m in MODELS.items()
                       if m['tag'] == 'garage_seen' and m['class'] != 'Bikes' and m['item'] and mh not in HELD_BACK
                       and mh not in EDITIONS)
@@ -2855,7 +2870,7 @@ def _move_why(v, r, main_garage, recs, rec_by_id):
     if r['cols'][V_BITS] & MOVE_OUT_BITS:
         return 'car_out'
     mh, modded, _slot = _display_model(r, recs, rec_by_id)
-    if modded or mh in CALLABLE or mh in AIRCRAFT:
+    if modded or mh in CALL_ANY or mh in AIRCRAFT:
         return 'called_car'
     par = v['by_guid'].get(r['parent_guid'])
     if GARAGES.get(par['item'] if par else None, 0) < 2:
@@ -3885,7 +3900,7 @@ def _choice(choice):
             # a standout only when it is an aircraft standout (STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS, 1.55.0)
             if 'standout' in a and standout.recipe(mh, _hexid(a['standout'], 'bad_request')) is None:
                 raise fl.FeatureError('unknown_standout')
-            if slot_mh not in SLOT_CARS or mh not in CALLABLE or edition or police or variant is not None \
+            if slot_mh not in SLOT_CARS or mh not in CALL_ANY or edition or police or variant is not None \
                     or ('standout' in a and not standout.called(mh, _hexid(a['standout'], 'bad_request'))):
                 raise fl.FeatureError('bad_slot_model')
             pick.update(record='donor', slot_model=slot_mh)
@@ -4803,7 +4818,7 @@ def _car_trackers(v, recs):
         raw = _record_raw(recs[hits[0]]) if len(hits) == 1 else None
         words = record_words(raw) if raw is not None else None
         rmodel = _record_model(raw) if raw is not None else None
-        called = rmodel in CALLABLE                      # an aircraft or military vehicle: its own tracker words too
+        called = rmodel in CALL_ANY                      # an aircraft or military vehicle: its own tracker words too
         tw = [w for w in words or () if w in TRACKER_WORDS or (called and w in CALLED_TRACKER_WORDS)]
         trows = [k for k in v['kids'].get(r['guid'], ()) if k['item'] in TRACKER_ITEMS]
         if not tw and not trows:
@@ -6527,6 +6542,9 @@ def read(b):
                     # AIRCRAFT CALLED WITH SCOOTERBROTHERS: an aircraft or other CALLABLE model that can take a road car's
                     # slot (it has a record), and a road car that can lend its slot ("slotModel")
                     'callable': mh in CALLABLE and d is not None, 'slotCar': mh in SLOT_CARS,
+                    # WIDER CALLS: a class only the experimental wider calls take (CALLABLE_EXP); the page shows the
+                    # crash warning on it
+                    'callableExp': mh in CALLABLE_EXP and d is not None,
                     # CRASH-PRONE (CRASH_WARN_MODELS / CRASH_WARN_POLICE_SPEC): players report the game can crash when
                     # this is spawned, or when this model is spawned on police spec; the card shows crashWarnText. The
                     # ScooterBrothers call warning rides the "callable" flag above (the whole call category is reported

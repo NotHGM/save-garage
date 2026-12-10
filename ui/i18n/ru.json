@@ -7360,5 +7360,6 @@
 "Range rewards in this save: {0} of {1}": "Награды тиров в этом сохранении: {0} из {1}",
 "Shooting range rewards given (experimental)": "Награды тиров выданы (экспериментально)",
 "{0} of {1} range rewards in this save.": "{0} из {1} наград тиров в этом сохранении.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Чтобы получить остальные, начните в игре испытание в каждом тире, даже проваленное, или выдайте их в разделе Эксперименты, Награды тиров."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Чтобы получить остальные, начните в игре испытание в каждом тире, даже проваленное, или выдайте их в разделе Эксперименты, Награды тиров.",
+"Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.": "Вызов транспорта этого типа (грузовики, лодки, внедорожники, рабочие и аварийные машины) взят из форка My Mods от expcodes и не проверен на PS5. Игра может вылететь при доставке. Сохраните резервную копию сохранения."
 }

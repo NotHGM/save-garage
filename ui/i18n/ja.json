@@ -7360,5 +7360,6 @@
 "Range rewards in this save: {0} of {1}": "このセーブの射撃場の報酬：{0}/{1}",
 "Shooting range rewards given (experimental)": "射撃場の報酬を付与（実験的）",
 "{0} of {1} range rewards in this save.": "このセーブの射撃場の報酬：{0}/{1}。",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "残りを手に入れるには、ゲームで各射撃場のチャレンジを始めてください（失敗しても構いません）。または実験的な項目の「射撃場の報酬」で付与できます。"
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "残りを手に入れるには、ゲームで各射撃場のチャレンジを始めてください（失敗しても構いません）。または実験的な項目の「射撃場の報酬」で付与できます。",
+"Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.": "この種類の車両(トラック、ボート、SUV、作業車両、緊急車両)の呼び出しは expcodes の My Mods フォーク由来で、PS5 では未テストです。配達時にゲームがクラッシュすることがあります。セーブのバックアップを取っておいてください。"
 }

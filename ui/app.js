@@ -9905,7 +9905,7 @@
       const byId = gaIndex(S.garage[file]).byId;
       // an aircraft standout (read() standouts 'called', 1.55.0) goes in only called: always with a road car's slot
       const X = gaIndex(S.garage[file]), calledSo = a => !!(a.standout && X.standouts.get(a.model + ':' + a.standout)?.called);
-      for (const a of Object.values(g.add)) if (a.slotModel && (a.edition || a.police || (a.standout ? !calledSo(a) : !byId.get(a.model)?.callable) || !byId.get(a.slotModel)?.slotCar)) delete a.slotModel;
+      for (const a of Object.values(g.add)) if (a.slotModel && (a.edition || a.police || (a.standout ? !calledSo(a) : !(byId.get(a.model)?.callable || byId.get(a.model)?.callableExp)) || !byId.get(a.slotModel)?.slotCar)) delete a.slotModel;
       for (const a of Object.values(g.add)) if (calledSo(a) && !a.slotModel) { const slot = gaSlotDefault(S.garage[file]); if (slot) { a.slotModel = slot; a.record = 'donor'; } }
       // 1.56.0: a plane, helicopter or military vehicle picked with Experimental on is called by default (the player can
       // untick it: noCall), since parked under its own item it never lists in ScooterBrothers (garage.py SPECIAL_VEHICLES)
@@ -11873,7 +11873,11 @@
   // PS5 by a community tester, 1.53.0): it takes a road car's inventory slot, so the app lists and delivers it under that
   // car's name and the aircraft comes. Offered on a pick read() marks callable, with Experimental on: since 1.53.1 every
   // helicopter, plane, military vehicle, tank and other vehicle the garage refuses as not garageable, with a record
-  const gaCallOk = (expOn, a, m, so) => expOn && m?.callable && !a.edition && !a.police && !so;
+  // 1.57.0 WIDER CALLS (garage.py CALLABLE_EXP, from expcodes' My Mods fork): trucks, boats, SUVs and the other classes
+  // read() marks callableExp can be called too, never ticked by default (gaCallWanted keeps to the tested set), each
+  // with the crash warning on its card (gaCrashProne) and GA_CALL_WIDE under the box
+  const gaCallOk = (expOn, a, m, so) => expOn && (m?.callable || m?.callableExp) && !a.edition && !a.police && !so;
+  const GA_CALL_WIDE = 'Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.';
   const gaSlotDefault = G => { const X = gaIndex(G); return X.byId.get(G.slotDefault)?.slotCar ? G.slotDefault : X.models.find(m => m.slotCar)?.model; };
   // 1.56.0 (ScooterBrothers reports): the road car a new call takes, one the save doesn't own and no other call picked,
   // so the app lists one car under that name (whether it lists two of one name is untested); the old default otherwise
@@ -11891,9 +11895,10 @@
   const GA_SPECIAL_CALL = 'Call these from a wide open area, such as a field or an empty car park, away from traffic: they are very large. If the game crashes when one is delivered, remove it under Your garages and tell us your console and where you called it.';
   function gaCallSelect(X, key, a) {
     const box = `<label class="ga-sel ga-call" for="ga-call-${a.uid}"><input type="checkbox" id="ga-call-${a.uid}" data-ga-call="${esc(key)}"${a.slotModel ? ' checked' : ''}><span>Call it with ScooterBrothers (experimental)</span></label>`;
-    if (!a.slotModel) return box;
+    const wide = X.byId.get(a.model)?.callableExp ? `<p class="note warn ga-call-note ga-call-wide">${PM_BADGE} ${esc(T(GA_CALL_WIDE))}</p>` : '';
+    if (!a.slotModel) return box + wide;
     const opts = X.models.filter(m => m.slotCar).map(m => `<option value="${esc(m.model)}"${m.model === a.slotModel ? ' selected' : ''}>${esc(m.label || m.name)}</option>`).join('');
-    return `${box}<label class="ga-sel" for="ga-calls-${a.uid}"><span>Road car’s slot</span><select id="ga-calls-${a.uid}" data-ga-call-slot="${esc(key)}">${opts}</select></label>${gaArmedBox(X, key, a)}`;
+    return `${box}${wide}<label class="ga-sel" for="ga-calls-${a.uid}"><span>Road car’s slot</span><select id="ga-calls-${a.uid}" data-ga-call-slot="${esc(key)}">${opts}</select></label>${gaArmedBox(X, key, a)}`;
   }
   // the line under a callable pick: why to call it when the box is off, or that the road car's name is taken
   const gaCallWarn = (file, X, a) => !a.slotModel ? (gaCallWanted(X, a) ? `<p class="note warn ga-call-note ga-call-off">${esc(T(GA_CALL_OFF))}</p>` : '')
@@ -11903,7 +11908,7 @@
   // spec (the police Lamborghini / Sovereign 107, Police Riot) or when an aircraft or military vehicle is called with
   // ScooterBrothers. These features stay on; this is a calm warning with a keep-a-backup line (crashWarnText). A called
   // standout (so.called) and any road car's slot pick (a.slotModel) are in the call category.
-  const gaCrashProne = (a, m, so) => !!(m?.crashWarn || (a.policeSpec && m?.crashWarnSpec) || a.slotModel || so?.called);
+  const gaCrashProne = (a, m, so) => !!(m?.crashWarn || (a.policeSpec && m?.crashWarnSpec) || a.slotModel || so?.called || m?.callableExp);
   const gaCrashWarn = (file, a, m, so) => gaCrashProne(a, m, so)
     ? `<p class="note warn ga-crash-note">${esc(T(S.garage[file]?.crashWarnText || ''))}</p>` : '';
   // armed (garage.py ARMED BUILDS, 1.54.0; experimental): the game's configuration with its weapon mounts (the Buzzard's

@@ -7360,5 +7360,6 @@
 "Range rewards in this save: {0} of {1}": "Nagrody strzelnic w tym zapisie: {0} z {1}",
 "Shooting range rewards given (experimental)": "Nagrody strzelnic dane (eksperymentalne)",
 "{0} of {1} range rewards in this save.": "{0} z {1} nagród strzelnic w tym zapisie.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Aby dostać resztę, zacznij w grze wyzwanie na każdej strzelnicy, nawet nieudane, albo daj je w Eksperymentach, Nagrody strzelnic."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Aby dostać resztę, zacznij w grze wyzwanie na każdej strzelnicy, nawet nieudane, albo daj je w Eksperymentach, Nagrody strzelnic.",
+"Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.": "Wzywanie tego rodzaju pojazdów (ciężarówki, łodzie, SUV-y, pojazdy robocze i ratunkowe) pochodzi z forka My Mods autorstwa expcodes i nie było testowane na PS5. Gra może się zawiesić przy dostawie. Zachowaj kopię zapasową zapisu."
 }

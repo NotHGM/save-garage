@@ -7360,5 +7360,6 @@
 "Range rewards in this save: {0} of {1}": "Schießstand-Belohnungen in diesem Spielstand: {0} von {1}",
 "Shooting range rewards given (experimental)": "Schießstand-Belohnungen vergeben (experimentell)",
 "{0} of {1} range rewards in this save.": "{0} von {1} Schießstand-Belohnungen in diesem Spielstand.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Um den Rest zu bekommen, starte im Spiel an jedem Schießstand eine Herausforderung, auch eine, die du nicht schaffst, oder vergib sie unter Experimente, Schießstand-Belohnungen."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Um den Rest zu bekommen, starte im Spiel an jedem Schießstand eine Herausforderung, auch eine, die du nicht schaffst, oder vergib sie unter Experimente, Schießstand-Belohnungen.",
+"Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.": "Das Rufen dieser Fahrzeugart (Lkw, Boote, SUVs, Arbeits- und Einsatzfahrzeuge) stammt aus dem My-Mods-Fork von expcodes und ist auf einer PS5 nicht getestet. Das Spiel kann bei der Lieferung abstürzen. Behalte eine Sicherung deines Spielstands."
 }

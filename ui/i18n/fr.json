@@ -7360,5 +7360,6 @@
 "Range rewards in this save: {0} of {1}": "Récompenses des stands de tir dans cette sauvegarde : {0} sur {1}",
 "Shooting range rewards given (experimental)": "Récompenses des stands de tir données (expérimental)",
 "{0} of {1} range rewards in this save.": "{0} récompenses des stands de tir sur {1} dans cette sauvegarde.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Pour avoir le reste, lancez un défi à chaque stand dans le jeu, même un défi raté, ou donnez-les dans Expériences, Récompenses des stands de tir."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Pour avoir le reste, lancez un défi à chaque stand dans le jeu, même un défi raté, ou donnez-les dans Expériences, Récompenses des stands de tir.",
+"Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.": "Appeler ce type de véhicule (camions, bateaux, SUV, véhicules de travail et d’urgence) vient du fork My Mods d’expcodes et n’est pas testé sur PS5. Le jeu peut planter à la livraison. Garde une sauvegarde de ta partie."
 }

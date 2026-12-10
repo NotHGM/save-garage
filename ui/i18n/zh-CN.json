@@ -7363,5 +7363,6 @@
 "Range rewards in this save: {0} of {1}": "此存档中的射击场奖励：{0}/{1}",
 "Shooting range rewards given (experimental)": "已发放射击场奖励（实验性）",
 "{0} of {1} range rewards in this save.": "此存档中的射击场奖励：{0}/{1}。",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "要获得其余奖励，请在游戏中于每个射击场开始一次挑战（失败也可以），或在实验性项目的“射击场奖励”中发放。"
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "要获得其余奖励，请在游戏中于每个射击场开始一次挑战（失败也可以），或在实验性项目的“射击场奖励”中发放。",
+"Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.": "呼叫这类载具(卡车、船、SUV、工程车和紧急车辆)来自 expcodes 的 My Mods 分支,未在 PS5 上测试。交付时可能导致游戏崩溃。请备份你的存档。"
 }

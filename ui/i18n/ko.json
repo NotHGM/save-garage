@@ -7360,5 +7360,6 @@
 "Range rewards in this save: {0} of {1}": "이 세이브의 사격장 보상: {1} 중 {0}",
 "Shooting range rewards given (experimental)": "사격장 보상 지급됨 (실험 기능)",
 "{0} of {1} range rewards in this save.": "이 세이브의 사격장 보상: {1} 중 {0}.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "나머지를 받으려면 게임에서 각 사격장의 도전을 시작하세요(실패해도 됩니다). 또는 실험 항목의 사격장 보상에서 지급하세요."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "나머지를 받으려면 게임에서 각 사격장의 도전을 시작하세요(실패해도 됩니다). 또는 실험 항목의 사격장 보상에서 지급하세요.",
+"Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.": "이 종류의 차량(트럭, 보트, SUV, 작업 차량, 긴급 차량) 호출은 expcodes의 My Mods 포크에서 가져온 기능이며 PS5에서 테스트되지 않았습니다. 배달될 때 게임이 충돌할 수 있습니다. 세이브를 백업해 두세요."
 }

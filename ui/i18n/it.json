@@ -7360,5 +7360,6 @@
 "Range rewards in this save: {0} of {1}": "Ricompense dei poligoni di tiro in questo salvataggio: {0} su {1}",
 "Shooting range rewards given (experimental)": "Ricompense dei poligoni di tiro date (sperimentale)",
 "{0} of {1} range rewards in this save.": "{0} ricompense dei poligoni di tiro su {1} in questo salvataggio.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Per avere il resto, avvia una sfida in ogni poligono nel gioco, anche una che fallisci, oppure dalle in Esperimenti, Ricompense dei poligoni di tiro."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "Per avere il resto, avvia una sfida in ogni poligono nel gioco, anche una che fallisci, oppure dalle in Esperimenti, Ricompense dei poligoni di tiro.",
+"Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.": "Chiamare questo tipo di veicolo (camion, barche, SUV, mezzi da lavoro e di emergenza) viene dal fork My Mods di expcodes e non è testato su PS5. Il gioco può bloccarsi alla consegna. Tieni una copia di backup del salvataggio."
 }
