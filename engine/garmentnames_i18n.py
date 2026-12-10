@@ -15,6 +15,8 @@ OWN: item hash -> [name label or None, colour label or None] for Save Garage's o
 TEXT: language -> {label: text}.
 DESC: language -> {English: translation} for Save Garage's own descriptive names (garmentnames.LABELS words that aren't
   the game's text, and itemcatalog.TYPES), translated with the page's translation tooling.
+ADDED BY HAND (1.57.0, put back after a regeneration): DESC's words for the pieces of the two story looks 1.57.0 adds
+  (the block after DESC).
 names(lang) gives {item hash: name} for the page; coverage() what share of the wardrobe's names each language has.
 """
 LANGS = {"de": "german", "nl": None, "fr": "french", "es": "spanish", "pt-BR": "brazilian", "it": "italian", "pl": "polish", "ru": "russian", "ar": None, "ja": "japanese", "ko": "korean", "zh-CN": "chinesesimp"}
@@ -52785,6 +52787,24 @@ DESC = {
         "Zombie look: teeth": "僵尸造型：牙齿",
     },
 }
+
+# 1.57.0 (ADDED BY HAND, put back after a regeneration): the words of the story looks added in 1.57.0 (Jason's look
+# 229, Lucia's look 141; tools/gen_gamewardrobe.py), translated with the page's translation tooling
+for _lang, _words in {
+    'ar': ['قفازات كرة القدم الأمريكية', 'واقي ساقين لكرة القدم الأمريكية', 'قلادة ريفيير الخاصة بـ Evelyn', 'سوار سلسلة', 'خاتم'],
+    'de': ['American-Football-Handschuhe', 'American-Football-Beinschutz', 'Evelyns Rivière-Halskette', 'Kettenarmband', 'Ring'],
+    'es': ['Guantes de fútbol americano', 'Protecciones de piernas de fútbol americano', 'Collar rivière de Evelyn', 'Pulsera de cadena', 'Anillo'],
+    'fr': ['Gants de football américain', 'Protections de jambes de football américain', 'Collier rivière d’Evelyn', 'Bracelet chaîne', 'Bague'],
+    'it': ['Guanti da football americano', 'Protezioni per gambe da football americano', 'Collana rivière di Evelyn', 'Bracciale a catena', 'Anello'],
+    'ja': ['アメフト用グローブ', 'アメフト用レッグプロテクター', 'Evelynのリビエールネックレス', 'チェーンブレスレット', '指輪'],
+    'ko': ['미식축구 장갑', '미식축구 다리 보호대', 'Evelyn의 리비에르 목걸이', '체인 팔찌', '반지'],
+    'nl': ['American-footballhandschoenen', 'American-football-beenbescherming', 'Rivière-halsketting van Evelyn', 'Schakelarmband', 'Ring'],
+    'pl': ['Rękawice do futbolu amerykańskiego', 'Ochraniacze nóg do futbolu amerykańskiego', 'Naszyjnik rivière Evelyn', 'Bransoletka łańcuszkowa', 'Pierścionek'],
+    'pt-BR': ['Luvas de futebol americano', 'Proteção de pernas de futebol americano', 'Colar rivière da Evelyn', 'Pulseira de corrente', 'Anel'],
+    'ru': ['Перчатки для американского футбола', 'Защита ног для американского футбола', 'Колье-ривьера Evelyn', 'Браслет-цепочка', 'Кольцо'],
+    'zh-CN': ['美式橄榄球手套', '美式橄榄球护腿', 'Evelyn 的排钻项链', '链条手链', '戒指'],
+}.items():
+    DESC[_lang].update(zip(['American football gloves', 'American football leg armour', 'Evelyn’s riviere necklace', 'Chain bracelet', 'Ring'], _words))
 
 
 def name(lang, h):

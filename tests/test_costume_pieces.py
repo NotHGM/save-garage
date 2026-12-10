@@ -66,7 +66,8 @@ class Pieces(unittest.TestCase):
                                                              **({'sub': p['sub']} if p['sub'] else {})))   # the bags: 'sub'
                 self.assertIn('_%s_' % BODY[p['who']], p['drawable'])           # made for that character's body
                 self.assertIn('_%s_' % BODY[p['who']], p['model'] + '_')
-                self.assertIn(p['cat'], ('full', 'tops', 'bottoms', 'shoes', 'hats', 'glasses', 'under', 'other'))
+                self.assertIn(p['cat'], ('full', 'tops', 'bottoms', 'shoes', 'hats', 'glasses', 'under', 'other',
+                                         'jewellery'))                       # 1.57.0: neckwear, watches, necklaces
                 self.assertIn(p['state'], (P.BASE, P.LACED))
         self.assertIn('c98f25b5', items.TRY_ON)                                   # the 1.53.1 suit stays
 

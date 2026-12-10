@@ -1431,6 +1431,12 @@ def _piercing_targets(b, targets):
 # the edited inventories are unchanged. It refuses (armour_layout, nothing written) when a vest is anywhere unexpected.
 VEST_GARMENTS = frozenset({J('garment_s01_armortorsomilitary_%s_000_%03d' % (g, v)) for g in ('fr1', 'mr1') for v in (1, 2, 3, 4)}
                           | {0xc07229a3, 0x6ef3077f})        # the two unnamed vests at slotid_wardrobe_armor_torso (edited saves)
+# 1.57.0 (findings wearables.md #1): the shop's Body Armor in its other colours and the motocross chest guards, offered in
+# the Wardrobe one at a time (tag itemdb, tools/gen_itemdbwardrobe.py ARMOUR) at the vest's own wardrobe row,
+# slotid_wardrobe_armor_torso, as the game keeps a bought vest. They stay pieces only an owner wears in an outfit
+# (outfits.owned_only): an outfit never adds one to the wardrobe (outfits.py, outfiteditor.py), as a vest Lucia hadn't
+# bought hid her Cartel Heist (1.57.0). Remove body armour takes them out with the rest (VEST_GARMENTS).
+OWNER_ONLY = VEST_GARMENTS
 VEST_SLOTS = frozenset(J(n) for n in ('slotid_wardrobe_armor_torso', 'slotid_locker_armor_01', 'slotid_locker_armor_02',
                                       'slotid_locker_armor_03'))
 VEST_WORN_SLOT = J('slotid_wardrobe_armor_torso')

@@ -26,6 +26,11 @@ label(h) joins them: "Crewneck T-shirt, style 35, colour 24".
 ADDED BY HAND (1.53.1, put back after a regeneration): c98f25b5, the Costume Bondage suit (items.TRY_ON, garments.EVIDENCE).
 ADDED BY HAND (1.54.0, put back after a regeneration): the names of the other try-on pieces, from tryonpieces.py (the
   two lines after LABELS).
+ADDED BY HAND (1.57.0, the rows a regeneration makes from gamenames.py): the game's names of the Body Armor colours and
+  motocross chest guards the Wardrobe offers now (itemcatalog ARMOUR rows): 4f08b5c2, 5c535057, 6ef3077f, c07229a3, e11d3a03.
+ADDED BY HAND (1.57.0, drawn rows): the pieces of the story looks added in 1.57.0 (Jason's American football look 229,
+  Lucia's look 141): 994934ad, 942d1041, 58efc386, b94f5998, b1466056, 72f8d078, 1b87bd57, their words translated in
+  the page's other languages (the translated names table's hand block).
 CHANGED BY HAND (1.56.0): 94cb20e2, a6e45ac6 (night vision goggles), 0ba2a683 and 37291f24 (the Headliners T-shirt) carry
   their garments.EVIDENCE labels, the 'tested' rows a regeneration would make from them.
 """
@@ -666,6 +671,7 @@ LABELS = {
     "1b72fd10": ["Open Denim Cutoffs (Ecru)", 18, 3, None, "game"],
     "1b79e8d7": ["Ripley Basic Swimsuit (Yellow-Orange Ombré)", 7, 5, None, "game"],
     "1b7ebd54": ["Bird in the Hand costume piece", None, None, None, "costume"],
+    "1b87bd57": ["Ring", 18, None, None, "drawn"],
     "1b8cfee0": ["Adorn 52 T-Shirt (Burgundy)", 37, 12, None, "game"],
     "1b90c4ab": ["Fur Bucket Hat (Black)", 7, 2, None, "game"],
     "1b91c4d6": ["Eris Cross Trainers (Gray & Lime)", 1, 12, None, "game"],
@@ -1819,6 +1825,7 @@ LABELS = {
     "4efa7dce": ["SWAT boots (likely)", None, None, None, "costume"],
     "4f02560d": ["Slinger Straight Jeans (Black Overdye)", 40, 17, None, "game"],
     "4f088647": ["Ocean Beach Graphic Sweatshirt (Light Gray Heather Melange)", 4, 14, None, "game"],
+    "4f08b5c2": ["Body Armor (Brown)", None, None, None, "game"],
     "4f177835": ["Boxers", 0, 2, None, "name"],
     "4f1fd997": ["Slim Fit Jeans (Dark Faded Black)", 14, 4, None, "game"],
     "4f305721": ["Ugglies (Forest Print)", None, None, None, "game"],
@@ -2046,6 +2053,7 @@ LABELS = {
     "58cce181": ["Luchador Mask (Navy, Red & Silver)", 1, 5, None, "game"],
     "58d69ca3": ["Weathered Eris Rise Low (Eclectic Rainbow Patterned)", None, None, None, "game"],
     "58ebb0d5": ["Moc Toe Boots (Black Leather & Gray Sole)", None, None, None, "game"],
+    "58efc386": ["Socks sports", 3, None, None, "drawn"],
     "58fdf22c": ["Multi Buckle Sandals (Black Leather)", 2, 3, None, "game"],
     "590d2dca": ["Hinterland Gilet (Tan)", None, None, None, "game"],
     "59119de3": ["Slim Fit Chino Shorts (Olive Linen)", 1, 12, None, "game"],
@@ -2118,6 +2126,7 @@ LABELS = {
     "5c39cc68": ["Phil's Ammu-Nation Cap (Deep Olive)", 1, 24, None, "game"],
     "5c471e32": ["Sport Motorcycle Helmet (Space Gray)", 4, 3, None, "game"],
     "5c4ef1eb": ["MID Energy Short Sleeve Shirt (White & Brown Striped)", 38, 18, None, "game"],
+    "5c535057": ["Body Armor (Brown Camo)", None, None, None, "game"],
     "5c60a408": ["Single Breasted Blazer (Navy Velvet)", 0, 19, None, "game"],
     "5c65a2a6": ["LS Panic Cap (Violet & Yellow)", 1, 15, 518, "game"],
     "5c7ebe78": ["Cardinal Snake", 78, None, None, "game"],
@@ -2517,6 +2526,7 @@ LABELS = {
     "6ec63d37": ["Mid Thigh Swim Shorts (White US Flag)", 4, 10, None, "game"],
     "6ed4c468": ["Wide Visor Shades (Orange-Brown & Pink)", 2, 5, None, "game"],
     "6ee5e30b": ["Tapered Beard", None, None, None, "game"],
+    "6ef3077f": ["Motocross Chest Guard (Black, Red & Yellow)", None, None, None, "game"],
     "6efa889c": ["Single Breasted Blazer (Dark Taupe)", None, None, None, "game"],
     "6f30c457": ["Slinger Slim Fit Jeans (Light Faded Indigo)", 27, 5, None, "game"],
     "6f314f59": ["Vice City Narcos Jersey (Neon Pink)", 1, 15, None, "game"],
@@ -2601,6 +2611,7 @@ LABELS = {
     "72d70cbf": ["Rod's Racing Cap (Faded Black & White)", None, None, None, "game"],
     "72e4d70b": ["Eris Basics Cross Strap Bra (Scarlet & Black)", 6, 9, None, "game"],
     "72e81543": ["Peaked cap", None, None, None, "tested"],
+    "72f8d078": ["Chain bracelet", 8, None, None, "drawn"],
     "72f93049": ["Slim Crew Neck T-Shirt (Faded Black)", 35, 60, None, "game"],
     "72ff89bd": ["Vice City Outline T-Shirt (Aqua)", 31, 29, None, "game"],
     "732894d3": ["Sports Wrap Shades (Classic Blue)", 0, 4, 577, "game"],
@@ -3367,6 +3378,7 @@ LABELS = {
     "9406a31e": ["Hawaiian Shirt (Aquamarine Paisley Print)", 17, 12, None, "game"],
     "940c1071": ["Island Vices", 67, None, None, "game"],
     "94271553": ["Beach Shorts (Classic Blue)", 0, 3, None, "game"],
+    "942d1041": ["American football leg armour", 0, None, None, "drawn"],
     "943732a7": ["247 Truck T-Shirt (Cream)", 24, 31, None, "game"],
     "943ef996": ["Skinny Thong Flip Flops (Light Teal)", 1, 2, 246, "game"],
     "94525fe2": ["Navigators (Silver & Gray)", 0, 1, 823, "game"],
@@ -3481,6 +3493,7 @@ LABELS = {
     "9930a35b": ["Eris Elite Regular Tank (Charcoal)", 1, 12, None, "game"],
     "993b558f": ["Low Top Skate Shoes (Gray & Black)", 8, 5, None, "game"],
     "994568c1": ["Scoop Neck Tank (Cedar)", 0, 53, None, "game"],
+    "994934ad": ["American football gloves", 1, None, None, "drawn"],
     "996c190f": ["Puerto Del Sol Sweatshirt (Shabby Gray Heather Melange)", 1, 6, None, "game"],
     "99700aad": ["Lightweight Tactical Boots (Earthy Green)", 0, 3, None, "game"],
     "997b6a37": ["Harness (Bird in the Hand costume)", 0, 2, 1, "costume"],
@@ -4023,6 +4036,7 @@ LABELS = {
     "b13139e2": ["Rimless Metal Shades (Pale Gold & Pink)", 3, 2, None, "game"],
     "b132d413": ["Classic Tennis Shoes (Off-White Mono)", 3, 10, None, "game"],
     "b13b33c4": ["Adorn Mini Dress (Dark Teal)", 13, 5, None, "game"],
+    "b1466056": ["Evelyn’s riviere necklace", 0, None, None, "drawn"],
     "b149efbd": ["Braided Leather Bracelet (Black)", None, None, None, "game"],
     "b14d71c1": ["Vice City Graphic Tank (White)", 1, 30, None, "game"],
     "b16d4bf5": ["Vice Beach Top (White Heather Melange)", 22, 4, None, "game"],
@@ -4177,6 +4191,7 @@ LABELS = {
     "b92b012b": ["Vice City Manatees Jacket (Light Teal Zipped)", None, None, None, "game"],
     "b9322d12": ["Daiquiri Republic Cap (Charcoal & White)", 8, 4, 8, "game"],
     "b9371d14": ["Marcus Blake Ski Mask (White & Black Geometric)", 0, 13, None, "game"],
+    "b94f5998": ["Football boots", 3, None, None, "drawn"],
     "b9691420": ["Lucia hair colour (story)", None, None, None, "costume"],
     "b96d01af": ["Skinny Thong Flip Flops (Light Blue & Blue)", 1, 8, None, "game"],
     "b96f5915": ["San Fierro Football Sweatshirt (Faded Gray Heather Melange)", 1, 4, None, "game"],
@@ -4328,6 +4343,7 @@ LABELS = {
     "c0572a5d": ["Right Rook Bar (Silver)", 0, 1, None, "game"],
     "c06d0400": ["Creased Crew Neck (Faded Coral)", 13, 27, None, "game"],
     "c07212fa": ["Los Santos Panic Shorts (Violet & Yellow)", 2, 15, None, "game"],
+    "c07229a3": ["Motocross Chest Guard (Black & Lime Green)", None, None, None, "game"],
     "c07ce3d8": ["Rectangle Shades (Clear Blue & Brown)", 1, 4, 572, "game"],
     "c0883152": ["Weathered Canvas High Tops (Brown & White)", 27, 18, None, "game"],
     "c09d3cca": ["Loose Short Sleeve Shirt (White Lace)", 38, 31, None, "game"],
@@ -5039,6 +5055,7 @@ LABELS = {
     "e0e66172": ["Nauti-Gal / Dirty Buoy T-Shirt (Light Gray Heather Melange)", 12, 106, None, "game"],
     "e1128b45": ["Pale Peach Iridescent", 0, 851, 1, "game"],
     "e11c031b": ["Jeans", 2, None, None, "drawn"],
+    "e11d3a03": ["Body Armor (Earthy Green)", None, None, None, "game"],
     "e12f86ff": ["Classic Athletic Shoes (White, Blue & Red)", None, None, None, "game"],
     "e1390f0d": ["Yoke Detail Shirt (Green, Red & Orange Plaid)", 14, 19, None, "game"],
     "e1458be5": ["Mack Jr. 7 Jersey (Orange & Cyan)", None, None, None, "game"],

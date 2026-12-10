@@ -5336,6 +5336,7 @@
     feet: [['sneakers', 'Sneakers', /sneaker|trainer|runner|skate/], ['boots', 'Boots', /boot/], ['sandals', 'Sandals & Flip-flops', /sandal|flip|slide/],
       ['socks', 'Socks', /sock/], ['shoes', 'Shoes', /shoe|loafer|heel|flat|pump|oxford/]],
     acc: [['hats', 'Hats', /hat|cap|beanie|helmet|bandana|visor/], ['glasses', 'Glasses', /glass|shade|goggle/], ['masks', 'Masks', /mask|balaclava|gaiter/],
+      ['neckwear', 'Neckwear', /neckwear|necktie|bowtie|cravat|stethoscope/],   // 1.57.0: ties and the like (engine tryonpieces.py TRY-ON KITS)
       ['neck', 'Necklaces', /neck|chain|choker|scarf|pendant|tie/], ['ears', 'Earrings', /earring|piercing|stud|hoop/],
       ['wrist', 'Watches & Bracelets', /watch|bracelet|bangle|wrist/], ['gloves', 'Gloves', /glove/], ['bags', 'Bags', /bag|backpack|purse|satchel/]],
     equip: [['belts', 'Belts', /belt|attachment|pouch/], ['holsters', 'Holsters', /holster/], ['armour', 'Armour', /armou?r|kevlar|plate/],
@@ -5372,7 +5373,7 @@
     const sub = (W3E_SUBS[cat] || []).find(x => x[2].test(t))?.[0] || 'more';
     const top = cat === 'tops' ? (['bras', 'swim', 'corsets'].includes(sub) ? 'under' : 'tops')
       : cat === 'bottoms' ? (sub === 'under' ? 'under' : 'bottoms') : cat === 'feet' ? 'shoes' : cat === 'full' ? 'full'
-      : cat === 'acc' ? (['hats', 'masks'].includes(sub) ? 'hats' : sub === 'glasses' ? 'glasses' : ['neck', 'ears', 'wrist'].includes(sub) ? 'jewellery' : 'other')
+      : cat === 'acc' ? (['hats', 'masks'].includes(sub) ? 'hats' : sub === 'glasses' ? 'glasses' : ['neck', 'neckwear', 'ears', 'wrist'].includes(sub) ? 'jewellery' : 'other')
       : 'other';
     return {top, sub, type: t};
   }
@@ -8177,7 +8178,8 @@
       // 1.56.0 (ARMOUR TIP, engine outfits.armour_ids): torso armour other than the shop's vest shares the vest's place
       const armourSet = new Set(D_.armourPieces || []), armourHit = kits.some(([id]) => armourSet.has(id));
       const bareHit = oeHasBare(s.file, kits);                   // 1.56.0: a bare/Nudist piece a recent game update may stop showing (BARE_UPDATE_NOTE)
-      const top = `${maskHit ? maskTipNote() : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
+      const kitHit = !maskHit && oeKitTrunk(s.file, kits);     // 1.57.0: a try-on kit's own car trunk tip (KIT_TIP)
+      const top = `${maskHit ? maskTipNote() : kitHit ? `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p>${esc(KIT_TIP)}</p></div></div>` : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
         ${c.slots[i].unknown ? `<p class="w3e-note">${ic('info')}<span>${esc('Save Garage doesn’t know this outfit’s record (pieces with no outfit name, probably written by another tool), so it can’t be changed here. Empty this outfit under Advanced options clears it (experimental).')}</span></p>` : ''}
         ${staged ? `<div class="w3e-note is-info">${ic('info')}<div><p>${esc(staged.by === 'clear' ? 'Saved outfits will empty this outfit when you save.'
           : `Saved outfits will put ${staged.name} here when you save${staged.by === 'replace' ? ', in place of what is here' : ''}.`)}
@@ -8905,6 +8907,11 @@
   const oeBarePieces = file => new Set(OE.data[file]?.barePieces || []);
   const oeHasBare = (file, kits) => { const b = oeBarePieces(file); return (kits || []).some(k => b.has(Array.isArray(k) ? k[0] : k?.id ?? k)); };
   const oeHasMask = (file, kits) => { const m = oeMasks(file); return (kits || []).some(k => m.has(Array.isArray(k) ? k[0] : k?.id ?? k)); };
+  // 1.57.0 (engine tryonpieces.py TRY-ON KITS, KIT_TIP): other characters' hats, ties, glasses, watches and necklaces
+  // offered to try on get the car trunk tip too, in their own words (they are no masks)
+  const KIT_TIP = 'Pieces made for other characters may be swapped for the character’s own after a load. Masks like these stayed on when the outfit was worn from the car trunk: add the outfit to the trunk and change there.';
+  const oeKitTrunk = (file, kits) => { const tr = new Set(OE.data[file]?.trunkPieces || []);
+    return (kits || []).some(k => { const id = Array.isArray(k) ? k[0] : k?.id ?? k, t = tryOnOf(id); return !!t?.sub && !['masks', 'bags'].includes(t.sub) && tr.has(id); }); };
   const maskTipNote = () => `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p class="w3e-trunk-h"><strong>Keep the mask on</strong></p><p>${esc(MASK_TIP)}</p></div></div>`;
   // an edited outfit of this save that holds a mask (the bar's line)
   const oeDraftMask = file => ['lucia', 'jason'].some(w => Object.values(draftOf(file).outfitEditor?.[w]?.slots || {}).some(t => t && oeHasMask(file, t.kits)));

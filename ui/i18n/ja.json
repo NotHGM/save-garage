@@ -7138,5 +7138,7 @@
 "This plate design isn’t offered for this vehicle.": "このデザインはこの乗り物には用意されていません。",
 "A plate frame needs Experimental on.": "プレートのフレームには実験的をオンにする必要があります。",
 "Its parts can’t be changed here, so its plate frame stays.": "ここではパーツを変更できないため、プレートのフレームはそのままです。",
-"This plate frame isn’t offered for this vehicle.": "このフレームはこの乗り物には用意されていません。"
+"This plate frame isn’t offered for this vehicle.": "このフレームはこの乗り物には用意されていません。",
+"Neckwear": "ネックウェア",
+"Pieces made for other characters may be swapped for the character’s own after a load. Masks like these stayed on when the outfit was worn from the car trunk: add the outfit to the trunk and change there.": "他のキャラクター用のアイテムは、ロード後にキャラクター自身のものに置き換えられることがあります。このようなマスクは、車のトランクから衣装を着たときには外れませんでした。衣装をトランクに入れて、そこで着替えてください。"
 }

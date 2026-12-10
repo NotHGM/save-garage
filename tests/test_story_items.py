@@ -60,7 +60,8 @@ class Catalogue(unittest.TestCase):
                 self.assertIn('Bird in the Hand', e['sn'])
             # the bundled Bird in the Hand outfit (the mission's label, coa_helis) holds exactly these catalogue garments
             o = next(o for o in D.OUTFITS if o['who'] == who and o['label'] == '5f04e6e1')
-            owned = {k for k, _ in o['kits'] if int(k, 16) in items.ITEMS and items.ITEMS[int(k, 16)]['l'] == 4}
+            owned = {k for k, _ in o['kits'] if int(k, 16) in items.ITEMS and items.ITEMS[int(k, 16)]['l'] == 4
+                     and int(k, 16) not in items.OWNER_ONLY}         # 1.57.0: the vest, offered on its own, never by an outfit
             self.assertEqual(owned, ids)
 
     def test_notes_name_a_mission_or_window(self):

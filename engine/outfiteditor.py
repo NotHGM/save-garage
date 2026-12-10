@@ -99,6 +99,8 @@ UNOWNED: A PIECE THE CHARACTER DOESN'T OWN AND CAN'T BE GIVEN (1.51.0, experimen
   character doesn't own it, so it is 'unowned_garment' (or 'unwritten_garment' with the slot's allowUnwritten): Lucia's
   Cartel Heist with her vest, which she hadn't bought, never showed. A bundled or story outfit without such pieces
   counts as whole too (the record Saved outfits writes then), and a slot that already holds the piece keeps it.
+  1.57.0: the Wardrobe offers the vest's other colours and the chest guards one at a time (items.OWNER_ONLY); an outfit
+  holding one still doesn't add it (ownable, WHAT IT CHANGES), so it is the player's choice in the Wardrobe first.
 
 LAYERS: TWO PIECES IN THE BOTTOMS AREA (1.53.1, the page's picker only; nothing above changes)
   The page's 3D picker files every lower-body garment under one body part ('bottom'), so picking a skirt took the
@@ -379,7 +381,7 @@ class _Evidence:
     def ownable(self, g):
         """Whether the character has, or can be given, a wardrobe item for this garment: a row in its wardrobe, or a
         catalogue wardrobe item for it (apply adds that one first). Unknown (True) when the wardrobe can't be read."""
-        return not self.inv_ok or g in self.owned or self.catalog(g) == 'mine'
+        return not self.inv_ok or g in self.owned or (self.catalog(g) == 'mine' and g not in items.OWNER_ONLY)
 
     def garment(self, g, s, allow=False, whole=False, untested=False):
         """[problem codes] for one garment in an outfit of this character. allow: the slot's allowUnwritten (module
@@ -865,7 +867,7 @@ def apply(b, edit):
         want = []
         for si in writes[who]:
             for g, _ in plan[who][0][si][0]:
-                if ev.catalog(g) == 'mine' and g not in want:
+                if ev.catalog(g) == 'mine' and g not in want and g not in items.OWNER_ONLY:   # 1.57.0: armour only when owned
                     want.append(g)
         if want and not ev.inv_ok:
             raise fl.FeatureError('items_layout')

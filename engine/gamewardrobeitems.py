@@ -5,7 +5,7 @@ game's item database and English text (the owner's game files, read at run time)
 GAME_ITEMS: every garment and cosmetic id in the game's item database (6311): each is in itemcatalog.ITEMS (some of them
   added from the item database, tag itemdb) or in NOT_OFFERED (tests/test_wardrobe_names.py checks it).
 NOT_OFFERED: id -> [the game's name or None, 'garment' or 'cosmetic', who ('L', 'J', 'LJ' or ''), why Save Garage
-  doesn't offer it]. Display only. Reasons: the item database gives it no character 1005; no name in the game's text 135; the item database gives it several slots 14; a PS5 showed it hiding a saved outfit 2.
+  doesn't offer it]. Display only. Reasons: the item database gives it no character 1005; no name in the game's text 135; the item database gives it several slots 5; a PS5 showed it hiding a saved outfit 2.
 """
 GAME_ITEMS = frozenset("""
 0008a1ae 00186f21 00233eb5 002530c0 004a0f51 0051bc8c 00663c84 00694392 006fcbca 007d4c62 00875c50 00897030
@@ -804,7 +804,6 @@ NOT_OFFERED = {
     "3c481c27": ["Dark Brown Variegated", "cosmetic", "", "the item database gives it no character"],
     "3c67f4ed": ["Man's Ruin", "cosmetic", "", "the item database gives it no character"],
     "3c8df840": ["Little Devil", "cosmetic", "", "the item database gives it no character"],
-    "3cb0712c": ["Body Armor (Brown Camo)", "garment", "J", "the item database gives it several slots (9fd13851, d7e2d44a, 63c4a54c, 1d9bc810, f4c2765e, c2cd9275)"],
     "3cb1306e": ["Gunner Girls Patchwork", "cosmetic", "", "the item database gives it no character"],
     "3cbfd9b5": ["Extra Light Blonde", "cosmetic", "", "the item database gives it no character"],
     "3cf07332": ["Backswept Spiky", "cosmetic", "", "the item database gives it no character"],
@@ -893,7 +892,6 @@ NOT_OFFERED = {
     "4e39964c": ["Chrysanthemum", "cosmetic", "", "the item database gives it no character"],
     "4e50a4a8": ["Parachute Bag (Stained Gray Melange)", "garment", "", "the item database gives it no character"],
     "4ef34235": ["Light Blue", "cosmetic", "", "the item database gives it no character"],
-    "4f08b5c2": ["Body Armor (Brown)", "garment", "L", "the item database gives it several slots (9fd13851, d7e2d44a, 63c4a54c, 1d9bc810, f4c2765e, c2cd9275)"],
     "4f94b655": [None, "cosmetic", "", "no name in the game's text"],
     "4fb4048f": ["Skinny Box Braids", "cosmetic", "", "the item database gives it no character"],
     "4fdcecf8": ["Wavy Center Part", "cosmetic", "", "the item database gives it no character"],
@@ -947,7 +945,6 @@ NOT_OFFERED = {
     "5b4b9771": [None, "garment", "", "no name in the game's text"],
     "5b6e6ff1": ["Undercut Slick Back", "cosmetic", "", "the item database gives it no character"],
     "5c15b969": ["Sprunk Head", "cosmetic", "", "the item database gives it no character"],
-    "5c535057": ["Body Armor (Brown Camo)", "garment", "L", "the item database gives it several slots (9fd13851, d7e2d44a, 63c4a54c, 1d9bc810, f4c2765e, c2cd9275)"],
     "5c7532c3": ["Chrysanthemum", "cosmetic", "", "the item database gives it no character"],
     "5d2eadac": ["Petal Mandala", "cosmetic", "", "the item database gives it no character"],
     "5d725405": ["Ship & Anchor", "cosmetic", "", "the item database gives it no character"],
@@ -980,7 +977,6 @@ NOT_OFFERED = {
     "63c5f467": ["Ancient Statue", "cosmetic", "", "the item database gives it no character"],
     "63d05de5": [None, "cosmetic", "", "no name in the game's text"],
     "63d9c43e": ["Family Web", "cosmetic", "", "the item database gives it no character"],
-    "63eebfa8": ["Body Armor (Black)", "garment", "J", "the item database gives it several slots (9fd13851, d7e2d44a, 63c4a54c, 1d9bc810, f4c2765e, c2cd9275)"],
     "643d2700": ["Lollipop", "cosmetic", "", "the item database gives it no character"],
     "645aa814": ["Long Straight Ear Tuck", "cosmetic", "", "the item database gives it no character"],
     "646dac8e": ["Copper Brown", "cosmetic", "", "the item database gives it no character"],
@@ -1028,7 +1024,6 @@ NOT_OFFERED = {
     "6e3313db": ["Love Cuts Patchwork", "cosmetic", "", "the item database gives it no character"],
     "6e624bb7": ["Platinum Rose", "cosmetic", "", "the item database gives it no character"],
     "6eb6a199": ["Light Brown Highlights", "cosmetic", "", "the item database gives it no character"],
-    "6ef3077f": ["Motocross Chest Guard (Black, Red & Yellow)", "garment", "L", "the item database gives it several slots (d7e2d44a, 9fd13851, 63c4a54c, 1d9bc810, f4c2765e, c2cd9275)"],
     "6f408173": ["Ceremonial Mandala", "cosmetic", "", "the item database gives it no character"],
     "6fce18c7": ["Intense Red", "cosmetic", "", "the item database gives it no character"],
     "6fe778ef": ["Ship & Anchor", "cosmetic", "", "the item database gives it no character"],
@@ -1322,7 +1317,6 @@ NOT_OFFERED = {
     "a88efffb": ["Floral Mandala", "cosmetic", "", "the item database gives it no character"],
     "a8ab46f2": ["Dual Morality", "cosmetic", "", "the item database gives it no character"],
     "aa25dc02": ["Flaming Panther", "cosmetic", "", "the item database gives it no character"],
-    "aa9decef": ["Body Armor (Black)", "garment", "L", "the item database gives it several slots (9fd13851, d7e2d44a, 63c4a54c, 1d9bc810, f4c2765e, c2cd9275)"],
     "aafb7a47": [None, "cosmetic", "", "no name in the game's text"],
     "ab3501b2": ["Reaper Head", "cosmetic", "", "the item database gives it no character"],
     "ab43d35a": ["Skull Stars", "cosmetic", "", "the item database gives it no character"],
@@ -1409,7 +1403,6 @@ NOT_OFFERED = {
     "bfa01cb4": ["Rose Garden", "cosmetic", "", "the item database gives it no character"],
     "c00b0b62": ["Hey, Man", "cosmetic", "", "the item database gives it no character"],
     "c070c50c": ["Brown Highlights", "cosmetic", "", "the item database gives it no character"],
-    "c07229a3": ["Motocross Chest Guard (Black & Lime Green)", "garment", "J", "the item database gives it several slots (d7e2d44a, 9fd13851, 63c4a54c, 1d9bc810, f4c2765e, c2cd9275)"],
     "c08754ed": ["Hammerhead Shark", "cosmetic", "", "the item database gives it no character"],
     "c095a5d1": ["Blue Shooting Star Faux Hawk", "cosmetic", "", "the item database gives it no character"],
     "c0c178e0": ["Long Braided Cornrows", "cosmetic", "", "the item database gives it no character"],
@@ -1474,7 +1467,6 @@ NOT_OFFERED = {
     "cf4cfa33": [None, "cosmetic", "", "no name in the game's text"],
     "cf536098": ["Yellow Leopard Buzz Cut", "cosmetic", "", "the item database gives it no character"],
     "cf57939e": ["Twin Tigers", "cosmetic", "", "the item database gives it no character"],
-    "cf6b169f": ["Body Armor (Brown)", "garment", "J", "the item database gives it several slots (9fd13851, d7e2d44a, 63c4a54c, 1d9bc810, f4c2765e, c2cd9275)"],
     "cfaac22b": ["Star Mandala", "cosmetic", "", "the item database gives it no character"],
     "cfaef1ba": ["Thick Cornrows & Low Bun", "cosmetic", "", "the item database gives it no character"],
     "d037834b": ["Long Wavy & Choppy Bangs", "cosmetic", "", "the item database gives it no character"],
@@ -1555,7 +1547,6 @@ NOT_OFFERED = {
     "e1040419": ["Green Scorpion Faux Hawk", "cosmetic", "", "the item database gives it no character"],
     "e11a1061": ["Cherry Blossoms & Clouds", "cosmetic", "", "the item database gives it no character"],
     "e11afee6": ["Gothic Joyride", "cosmetic", "", "the item database gives it no character"],
-    "e11d3a03": ["Body Armor (Earthy Green)", "garment", "J", "the item database gives it several slots (9fd13851, d7e2d44a, 63c4a54c, 1d9bc810, f4c2765e, c2cd9275)"],
     "e13b8318": ["Neon Pink Brain Buzz Cut", "cosmetic", "", "the item database gives it no character"],
     "e177ac06": ["Shaggy Ear Tuck", "cosmetic", "", "the item database gives it no character"],
     "e18cd810": ["Chrome Reaper", "cosmetic", "", "the item database gives it no character"],

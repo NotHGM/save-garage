@@ -23,6 +23,14 @@ WHAT IS ADDED (tag 'itemdb')
   for a garment, else the list those items have. These are shop items the
   game defines but no save Save Garage has seen holds, so the game may still drop one; the page tags them, and the bulk
   unlocks (items.clothing_ids) leave them out until a PS5 test.
+ARMOUR (1.57.0, findings wearables.md #1)
+  The item database gives the shop's Body Armor vest (garment_s01_armortorsomilitary_<body>_000_001 to _004: Black,
+  Earthy Green, Brown, Brown Camo) and the motocross chest guards (armortorsomotorcross_<body>_000_001) the vest's six
+  slots: the wardrobe's armour row slotid_wardrobe_armor_torso (9fd13851), where the game keeps a bought vest, the
+  three locker slots and two others. Each is offered for its one character at 9fd13851, kind clothing, category other,
+  list 4 (the vest's own row, items.py), tag itemdb as the rest here: one at a time, never in the bulk unlocks, and
+  never given by an outfit (items.OWNER_ONLY). Lucia's Earthy Green 39fc8baa stays out (equip.HIDES); Jason's second
+  set (_005 to _008, two slots, no locker) and Lucia's vest costume colours are not offered.
 WHAT IS NOT OFFERED (gamewardrobeitems.NOT_OFFERED, with the reason)
   a piece a PS5 showed hiding a saved outfit (equip.HIDES) or dropping after a load (garmentdrops.DROPPED),
   no character (most tattoos, hair colours, the 'Male' and 'Female' body items), several slots (body armour), no slot
@@ -39,6 +47,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 import equip  # noqa: E402
 import garmentdrops  # noqa: E402
+import featurelib as fl  # noqa: E402
 import hairdata  # noqa: E402
 
 spec = importlib.util.spec_from_file_location('gen_gamenames', ROOT / 'tools' / 'gen_gamenames.py')
@@ -52,6 +61,10 @@ TAGS_F, SLOTS_F, TAG, SLOT = 0xf964bfb7, 0xbb4d7354, 0xe9806307, 0xac2f285c
 LUCIA, JASON = 0x207ec4af, 0xba83522e
 EVERY = '1b69504d'                        # the slot nearly every garment has besides its own
 OFFER_SHARE = 0.8
+VEST_SLOT = '9fd13851'                    # slotid_wardrobe_armor_torso: the vest's wardrobe row (ARMOUR)
+ARMOUR = frozenset('%08x' % fl.joaat(n) for n in
+                   ['garment_s01_armortorsomilitary_%s_000_%03d' % (b, v) for b in ('fr1', 'mr1') for v in (1, 2, 3, 4)]
+                   + ['garment_s01_armortorsomotorcross_%s_000_001' % b for b in ('fr1', 'mr1')])
 MARK = 'ITEM DATABASE ITEMS:'
 TAG_TEXT = 'in the game\'s item database but never seen in a save: the game may drop it; not tested on a PS5'
 
@@ -105,6 +118,9 @@ def plan(db, items):
             why = 'no name in the game\'s text'
         elif who not in ('L', 'J'):
             why = 'the item database gives it no character' if not who else 'the item database gives it to both characters'
+        elif h in ARMOUR and VEST_SLOT in own:          # ARMOUR: at the vest's own wardrobe row
+            rows.append({'id': h, 'k': 'clothing', 'l': 4, 'c': who, 's': VEST_SLOT, 'cat': 'other', 'tg': ['itemdb']})
+            continue
         elif len(own) != 1:
             why = 'the item database gives it %s' % ('no slot of its own' if not own else 'several slots (%s)' % ', '.join(own))
         else:

@@ -90,14 +90,34 @@ BOOTS PLAYERS ASKED FOR (1.56.0, experimental, not tested on a PS5)
     model, de0c284b, with the same colours; one is enough. Lucia's model of the boots has no white kit in the game, so
     there is none for her.
 
+TRY-ON KITS (1.57.0, experimental, not tested on a PS5; dev_scratch findings wearables.md #4 to #8)
+  Hats, neckwear, novelty glasses, Crowex watches and riviere necklaces other characters wear, made for Jason's body (mr1)
+  or Lucia's (fr1). The same source and the same rules as the masks of 1.55.0: GTA VI Explorer's item table, 'c' kits
+  (listed for other characters only), none in the item database, the catalogue, a garment family's own items, a bundled
+  or story outfit, the drops or equip.HIDES; one kit per model and colour word (the table's colour word, else Save
+  Garage's nearest word to its preset colour, the preset colour kept where it agrees), a kit a story character wears
+  first (the item table's "worn by", and the game's ped data in gamefiles/work/npc152 for the bow tie, which César
+  wears and the item table lacks). A model the catalogue sells joins its family (the Raffia Panama Hat, Andres' Hat,
+  the Cowboy Hat, the Fun Cat Eye Shades, the Crowex Ambassador and Submerge, Lucia's story tie), so its colours show
+  with the shop's. Their states: BASE, the state the game's outfits wear hats, ties, glasses, watches and necklaces in.
+  * Hats (#4): cowboy hats and fedoras, the Raffia Panama Hat among them. Hats & masks > Hats.
+  * Neckwear (#5), a wearable type the player's wardrobe never had: neckties, Jason's bow tie, cravat and sailor tie,
+    Lucia's neck bow, and the doctors' stethoscope. Jewellery > Neckwear, a subcategory of its own.
+  * Novelty glasses (#6): the Fun Cat Eye Shades in the two colours Kai and Pooch wear and no shop sells.
+  * Crowex watches (#7): the Ambassador, Submerge and Octane in colours no hideout or shop gives. Jewellery > Watches.
+  * Necklaces (#8, the clean part): Lucia's riviere necklaces in gold and silver. The rings, bead necklaces and chain
+    bracelets other characters wear are left out: some 240 kits with no colour word, no preset colour and no name.
+  All get the car trunk tip (KIT_TIP): pieces made for other characters can be swapped for the character's own after a
+  load, and masks of that kind stayed on when the outfit was worn from the car trunk (owner's PS5, 7 Dec 2026).
+
 PIECES: one per item: id, who, cat (the picker's category: full, tops, bottoms, shoes, hats, glasses, under, other),
   name (the readable name, English like every garment name), model (<type>_<body>_<number>), drawable (the game's 3D
   file), internal (joaat-checked internal name or None), colour (a colour word or None) and rgb ('#rrggbb' or None),
   fam (the garment family key, '<L|J>:<model>' unless given), worn (characters wearing it in the game), trunk (whether
   Saved Outfits takes it off, as any mask), state (the StateName an outfit wears it in: BASE, or LACED for the novelty
   shoes, as the game's Mascot outfit wears them), what (one line for the piece's note), words (search words) and sub
-  (the picker's subcategory, 'bags' for the bags, 'masks' for every mask model at 'hats', else None: the page files it
-  under "Other" then), dropped (MASKS: an id garmentdrops.DROPPED holds, which the Outfit editor lets through as a
+  (the picker's subcategory, 'bags' for the bags, 'masks' for every mask model at 'hats', 1.57.0 'hats', 'glasses',
+  'neckwear', 'wrist' and 'neck' for the try-on kits, else None: the page files it under "Other" then), dropped (MASKS: an id garmentdrops.DROPPED holds, which the Outfit editor lets through as a
   try-on piece).
 """
 BASE, LACED = '44e21c90', '1e2f0834'
@@ -238,6 +258,111 @@ MASK_KINDS = {
                'A balaclava on a larger model no shop sells', _SKI, None),
     'dive_l': ('Diving mask', 'masksdiving_fr1_000', 'masksdiving_fr1_000_ud_un_full',
                'A diving mask, the model of the Diving Mask, in a colour no shop sells', _DIVE, None),
+}
+
+
+# ---------------------------------------------------------------- TRY-ON KITS (1.57.0, module docstring)
+KIT_TIP = ('Pieces made for other characters may be swapped for the character’s own after a load. Masks like these stayed '
+           'on when the outfit was worn from the car trunk: add the outfit to the trunk and change there.')   # ui/app.js KIT_TIP
+_HAT = ['hat', 'hats']
+_COWBOY = _HAT + ['cowboy hat', 'cowboy', 'stetson', 'western', 'rodeo']
+_FEDORA = _HAT + ['fedora', 'trilby', 'gangster']
+_PANAMA = _HAT + ['panama hat', 'panama', 'raffia', 'straw hat', 'straw', 'summer hat']
+_NECK = ['neckwear', 'neck', 'formal']
+_TIE = _NECK + ['tie', 'necktie', 'suit', 'office', 'business']
+_STETHO = _NECK + ['stethoscope', 'doctor', 'nurse', 'medic', 'medical', 'hospital', 'scrubs']
+_CATEYE = ['fun cat eye shades', 'cat eye', 'shades', 'sunglasses', 'novelty', 'party']
+_CROWEX = ['crowex', 'watch', 'watches', 'luxury watch', 'wristwatch']
+_RIVIERE = ['riviere', 'rivière', 'necklace', 'diamond necklace', 'diamonds', 'jewellery', 'jewelry']
+
+
+def _kit(id, who, kind, colour=None, rgb=None, worn=(), internal=None):
+    """A try-on kit (TRY-ON KITS): kind is one of KIT_KINDS' keys; the name (with the colour), model, drawable, category,
+    subcategory, note line, words and family come from it. Always with the car trunk tip."""
+    name, model, drawable, cat, sub, what, words, fam = KIT_KINDS[kind]
+    return _p(id, who, cat, '%s (%s)' % (name, colour) if colour else name, model, drawable, what,
+              words + ([colour] if colour and colour not in words else []), internal=internal, colour=colour, rgb=rgb,
+              fam=fam, worn=worn, trunk=True, sub=sub)
+
+
+# kind -> (name, model, drawable, category, subcategory, what, words, family key or None: the model's own, '<L|J>:<model>')
+KIT_KINDS = {
+    # hats (#4): a model the catalogue sells joins that family
+    'cowboy0_j': ('Cowboy hat', 'hatcowboy_mr1_000', 'hatcowboy_mr1_000_regular_ws00_full', 'hats', 'hats',
+                  'A cowboy hat on a model no shop sells', _COWBOY, None),
+    'cowboy3_j': ('Cowboy hat, model 3', 'hatcowboy_mr1_003', 'hatcowboy_mr1_003_regular_ws00_full', 'hats', 'hats',
+                  'A cowboy hat on a model no shop sells, Andrés’ and Chester’s', _COWBOY, None),
+    'cowboy4_j': ('Cowboy hat, model 4', 'hatcowboy_mr1_004', 'hatcowboy_mr1_004_regular_ws00_full', 'hats', 'hats',
+                  'A cowboy hat on a model no shop sells', _COWBOY, None),
+    'cowboy6_j': ('Cowboy hat, model 6', 'hatcowboy_mr1_006', 'hatcowboy_mr1_006_large_ws00_full', 'hats', 'hats',
+                  'A wide cowboy hat on a large model no shop sells', _COWBOY, None),
+    'fedora0_j': ('Fedora', 'hatfedora_mr1_000', 'hatfedora_mr1_000_regular_ws00_full', 'hats', 'hats',
+                  'A fedora on a model no shop sells', _FEDORA, None),
+    'panama1_j': ('Raffia Panama Hat', 'hatfedora_mr1_001', 'hatfedora_mr1_001_regular_ws00_full', 'hats', 'hats',
+                  'The Raffia Panama Hat’s model in a colour no shop sells', _PANAMA, 'J:hatfedora_mr1_001:e9bb5adc'),
+    'panama2_j': ('Raffia Panama Hat, model 2', 'hatfedora_mr1_002', 'hatfedora_mr1_002_regular_ws00_full', 'hats', 'hats',
+                  'The second Raffia Panama Hat model in a colour no shop sells', _PANAMA, 'J:hatfedora_mr1_002:e9bb5adc'),
+    'andres_j': ("Andres' Hat", 'hatfedora_mr1_005', 'hatfedora_mr1_005_regular_ws00_full', 'hats', 'hats',
+                 'Andrés’ fedora (8ee389ac) in a colour no shop sells', _FEDORA + ['andres', 'andrés'], 'J:hatfedora_mr1_005:d2201048'),
+    'fedora6_j': ('Fedora, model 6', 'hatfedora_mr1_006', 'hatfedora_mr1_006_regular_ws00_full', 'hats', 'hats',
+                  'A fedora on a model no shop sells', _FEDORA, None),
+    'cowboy0_l': ('Cowboy hat', 'hatcowboy_fr1_000', 'hatcowboy_fr1_000_regular_ws00_full', 'hats', 'hats',
+                  'A cowboy hat on a model no shop sells, Camila Fuentes’', _COWBOY, None),
+    'cowboy1_l': ('Cowboy Hat', 'hatcowboy_fr1_001', 'hatcowboy_fr1_001_regular_ws00_full', 'hats', 'hats',
+                  'The Cowboy Hat’s model in a colour no shop sells', _COWBOY, 'L:hatcowboy_fr1_001:578fb69f'),
+    'panama1_l': ('Raffia Panama Hat', 'hatfedora_fr1_001', 'hatfedora_fr1_001_regular_ws00_full', 'hats', 'hats',
+                  'The Raffia Panama Hat’s model in a colour no shop sells', _PANAMA, 'L:hatfedora_fr1_001:e9bb5adc'),
+    'panama2_l': ('Raffia Panama Hat, model 2', 'hatfedora_fr1_002', 'hatfedora_fr1_002_regular_ws00_full', 'hats', 'hats',
+                  'The second Raffia Panama Hat model in a colour no shop sells', _PANAMA, 'L:hatfedora_fr1_002:e9bb5adc'),
+    'fedora4_l': ('Fedora', 'hatfedora_fr1_004', 'hatfedora_fr1_004_regular_ws00_full', 'hats', 'hats',
+                  'A fedora on a model no shop sells', _FEDORA, None),
+    # neckwear (#5): a type the player's wardrobe never had (Jewellery > Neckwear)
+    'tie0_j': ('Necktie', 'neckweartie_mr1_000', 'neckweartie_mr1_000_regular_t_un_long_full', 'jewellery', 'neckwear',
+               'A long necktie, worn over the shirt', _TIE, None),
+    'tie1_j': ('Necktie, model 1', 'neckweartie_mr1_001', 'neckweartie_mr1_001_regular_t_un_long_full', 'jewellery', 'neckwear',
+               'A long necktie on a second model, worn over the shirt', _TIE, None),
+    'bowtie_j': ('Bow tie', 'neckwearbowtie_mr1_000', 'neckwearbowtie_mr1_000_regular_t_un_high_full', 'jewellery', 'neckwear',
+                 'A bow tie at the collar, César’s', _NECK + ['bow tie', 'bowtie', 'tuxedo', 'suit', 'tie'], None),
+    'cravat_j': ('Cravat', 'neckwearcravat_mr1_000', 'neckwearcravat_mr1_000_regular_t_tu_mid_full', 'jewellery', 'neckwear',
+                 'A cravat tucked into the collar, Halifax’s', _NECK + ['cravat', 'ascot', 'scarf', 'tie'], None),
+    'sailor_j': ('Sailor tie', 'neckwearsailortie_mr1_001', 'neckwearsailortie_mr1_001_regular_t_un_mid_full', 'jewellery',
+                 'neckwear', 'A short knotted sailor tie at the collar', _NECK + ['sailor tie', 'sailor', 'neckerchief', 'tie'], None),
+    'stetho_j': ('Stethoscope', 'neckwearstethoscope_mr1_000', 'neckwearstethoscope_mr1_000_regular_u_un_mid_full',
+                 'jewellery', 'neckwear', 'A doctor’s stethoscope around the neck', _STETHO, None),
+    'tie0_l': ('Necktie', 'neckweartie_fr1_000', 'neckweartie_fr1_000_regular_t_un_long_full', 'jewellery', 'neckwear',
+               'A long necktie, worn over the shirt', _TIE, None),
+    'tie2_l': ('Necktie, model 2', 'neckweartie_fr1_002', 'neckweartie_fr1_002_regular_t_un_mid_full', 'jewellery', 'neckwear',
+               'The model of the tie Lucia wears in a story look (ebdc77de), in another colour', _TIE, 'L:neckweartie_fr1_002'),
+    'bow_l': ('Neck bow', 'neckwearpussybow_fr1_000', 'neckwearpussybow_fr1_000_regular_t_un_mid_full', 'jewellery', 'neckwear',
+              'A soft bow tied at the collar (a pussy bow)', _NECK + ['neck bow', 'bow', 'pussy bow', 'blouse', 'tie'], None),
+    'stetho_l': ('Stethoscope', 'neckwearstethoscope_fr1_000', 'neckwearstethoscope_fr1_000_regular_u_un_mid_full',
+                 'jewellery', 'neckwear', 'A doctor’s stethoscope around the neck', _STETHO, None),
+    # novelty glasses (#6)
+    'cateye_j': ('Fun Cat Eye Shades', 'shadesnovelty_mr1_000', 'shadesnovelty_mr1_000_regular_ws00_full', 'glasses', 'glasses',
+                 'The Fun Cat Eye Shades in a colour no shop sells', _CATEYE, 'J:shadesnovelty_mr1_000:e34621d5'),
+    # Crowex watches (#7)
+    'ambassador_j': ('Crowex Ambassador', 'watchcrowex_mr1_000', 'watchcrowex_mr1_000_regular_ws00_full', 'jewellery', 'wrist',
+                     'The Crowex Ambassador in a colour no shop or hideout gives', _CROWEX + ['ambassador'],
+                     'J:watchcrowex_mr1_000:8cd6cbf7'),
+    'submerge_j': ('Crowex Submerge', 'watchcrowex_mr1_001', 'watchcrowex_mr1_001_regular_ws00_full', 'jewellery', 'wrist',
+                   'The Crowex Submerge in a colour no shop or hideout gives', _CROWEX + ['submerge', 'diver watch'], None),
+    'octane_j': ('Crowex Octane', 'watchcrowex_mr1_002', 'watchcrowex_mr1_002_regular_ws00_full', 'jewellery', 'wrist',
+                 'The Crowex Octane in a colour no shop or hideout gives', _CROWEX + ['octane', 'chronograph'], None),
+    'ambassador_l': ('Crowex Ambassador', 'watchcrowex_fr1_000', 'watchcrowex_fr1_000_regular_ws00_full', 'jewellery', 'wrist',
+                     'The Crowex Ambassador in a colour no shop or hideout gives', _CROWEX + ['ambassador'],
+                     'L:watchcrowex_fr1_000:8cd6cbf7'),
+    'submerge_l': ('Crowex Submerge', 'watchcrowex_fr1_001', 'watchcrowex_fr1_001_regular_ws00_full', 'jewellery', 'wrist',
+                   'The Crowex Submerge in a colour no shop or hideout gives', _CROWEX + ['submerge', 'diver watch'],
+                   'L:watchcrowex_fr1_001:7085935d'),
+    'octane_l': ('Crowex Octane', 'watchcrowex_fr1_002', 'watchcrowex_fr1_002_regular_ws00_full', 'jewellery', 'wrist',
+                 'The Crowex Octane in a colour no shop or hideout gives', _CROWEX + ['octane', 'chronograph'], None),
+    # riviere necklaces (#8, the clean part)
+    'riviere0_l': ('Riviere necklace', 'necklaceriviere_fr1_000', 'necklaceriviere_fr1_000_large_ws04_full', 'jewellery', 'neck',
+                   'A riviere necklace, a line of stones, on a large model no shop sells', _RIVIERE, None),
+    'riviere1_l': ('Riviere necklace, model 1', 'necklaceriviere_fr1_001', 'necklaceriviere_fr1_001_regular_ws00_full',
+                   'jewellery', 'neck', 'A riviere necklace, a line of stones, on a model no shop sells', _RIVIERE, None),
+    'riviere2_l': ('Riviere necklace, model 2', 'necklaceriviere_fr1_002', 'necklaceriviere_fr1_002_regular_ws02_full',
+                   'jewellery', 'neck', 'A riviere necklace, a line of stones, on a model no shop sells', _RIVIERE, None),
 }
 
 
@@ -605,6 +730,163 @@ PIECES = [
     _mask('bff7e672', 'lucia', 'dive_l', 'red'),
     _mask('897b8231', 'lucia', 'dive_l', 'white'),
     _mask('29af43ee', 'lucia', 'dive_l', 'yellow'),
+    # ---------------------------------------------------------------- TRY-ON KITS (1.57.0): hats, neckwear, glasses, watches, necklaces
+    # Jason (mr1), hatcowboy
+    _kit('1b43865c', 'jason', 'cowboy0_j', 'black', '#151515'),
+    _kit('9ffa843a', 'jason', 'cowboy0_j', 'grey', '#7e7669'),
+    _kit('f4b3c533', 'jason', 'cowboy0_j', 'khaki', '#b08f6c'),
+    _kit('d86f4229', 'jason', 'cowboy0_j', 'olive', '#7a6c52'),
+    _kit('2828ef8c', 'jason', 'cowboy0_j', 'silver', '#c3bcb6'),
+    _kit('10e10139', 'jason', 'cowboy3_j', 'beige', '#e1c8aa'),
+    _kit('910cc98c', 'jason', 'cowboy3_j', 'black', '#282828'),
+    _kit('a359b9e4', 'jason', 'cowboy3_j', 'brown', worn=['Andrés'], internal='garment_hatcowboy_mr1_003_002_001'),
+    _kit('aaf13f8a', 'jason', 'cowboy3_j', 'khaki', '#aea292'),
+    _kit('44d2fbe1', 'jason', 'cowboy3_j', 'sand', '#d2bb9b'),
+    _kit('d01abe99', 'jason', 'cowboy3_j', 'tan', '#bc9e5e', worn=['Chester']),
+    _kit('4c43a922', 'jason', 'cowboy3_j', 'white', '#eaeaea'),
+    _kit('472ea600', 'jason', 'cowboy4_j', 'beige', '#e1c8aa'),
+    _kit('ab91e761', 'jason', 'cowboy4_j', 'black', '#242424'),
+    _kit('16f9df15', 'jason', 'cowboy4_j', 'khaki', '#aea292'),
+    _kit('b46dee92', 'jason', 'cowboy4_j', 'tan', '#bc9e5e'),
+    _kit('cae51b6b', 'jason', 'cowboy4_j', 'white', '#eaeaea'),
+    _kit('42d4e165', 'jason', 'cowboy6_j', 'brown', '#a9692a', worn=['Andrés']),
+    _kit('433aeea8', 'jason', 'cowboy6_j', 'navy', worn=['Mario the dancer']),
+    _kit('1b704735', 'jason', 'cowboy6_j', 'purple', '#4e3930'),
+    _kit('914a5713', 'jason', 'cowboy6_j', 'silver', '#d3cbc6'),
+    # Jason (mr1), hatfedora
+    _kit('f5f047de', 'jason', 'fedora0_j', 'black', '#212121', worn=['Dr. Ray D’Angelo', 'Royce']),
+    _kit('0cdc76e3', 'jason', 'fedora0_j', 'grey', '#867368'),
+    _kit('62711c4c', 'jason', 'fedora0_j', 'olive', '#7a6c52'),
+    _kit('ef0be439', 'jason', 'fedora0_j', 'tan', '#b89b7e'),
+    _kit('8c133a3a', 'jason', 'fedora0_j', 'white', '#f1e6c5', worn=['Gil Reynolds']),
+    _kit('0c453595', 'jason', 'panama1_j', 'beige', '#d3bda3'),
+    _kit('e28b223d', 'jason', 'panama1_j', 'black', '#2b2b2b'),
+    _kit('7ff1ac47', 'jason', 'panama1_j', 'cream', '#e1d7c2', internal='garment_hatfedora_mr1_001_002_001'),
+    _kit('e837d8b0', 'jason', 'panama1_j', 'grey', '#867368', worn=['Royce']),
+    _kit('cde297c5', 'jason', 'panama1_j', 'khaki', '#a5856c'),
+    _kit('9086f59d', 'jason', 'panama1_j', 'olive', '#7a6c52'),
+    _kit('2c0e1c34', 'jason', 'panama1_j', 'white', '#f1e6c5'),
+    _kit('a80ee67f', 'jason', 'panama2_j', 'beige', '#d3bda3'),
+    _kit('cf3398b7', 'jason', 'panama2_j', 'black', '#1b1b1b'),
+    _kit('27c85d3f', 'jason', 'panama2_j', 'khaki', '#a5856c'),
+    _kit('563a513e', 'jason', 'andres_j', 'black', '#212121', worn=['Andrés', 'Kenny Brewster'], internal='garment_hatfedora_mr1_005_002_001'),
+    _kit('bcf1efb0', 'jason', 'andres_j', 'blue', '#4a708f'),
+    _kit('02faf2ab', 'jason', 'andres_j', 'cream', '#cebda7', worn=['Andrés']),
+    _kit('5dad5eb6', 'jason', 'andres_j', 'dark red', '#4c1717', worn=['Andrés', 'Herbert Watson']),
+    _kit('b80525cb', 'jason', 'andres_j', 'khaki', '#a47f5c'),
+    _kit('7923d493', 'jason', 'andres_j', 'navy', '#021731'),
+    _kit('dee7b1a1', 'jason', 'andres_j', 'tan', '#bc9e5e'),
+    _kit('d407caa7', 'jason', 'andres_j', 'white', '#e7e7e7'),
+    _kit('25a71545', 'jason', 'fedora6_j', 'black', '#1b1b1b'),
+    _kit('26fbe077', 'jason', 'fedora6_j', 'brown', '#664f18'),
+    _kit('17fcfaac', 'jason', 'fedora6_j', 'dark brown', '#2e2215'),
+    _kit('ab89e389', 'jason', 'fedora6_j', 'grey', '#867368'),
+    _kit('a866869a', 'jason', 'fedora6_j', 'olive', '#776c3e'),
+    # Lucia (fr1), hatcowboy
+    _kit('7756aa73', 'lucia', 'cowboy0_l', 'black'),
+    _kit('24eafc92', 'lucia', 'cowboy0_l', 'blue'),
+    _kit('6510e525', 'lucia', 'cowboy0_l', 'pink'),
+    _kit('64aef787', 'lucia', 'cowboy0_l', 'red'),
+    _kit('097046ae', 'lucia', 'cowboy1_l', 'black', '#232325'),
+    _kit('40a9fa8a', 'lucia', 'cowboy1_l', 'pink', '#89255c'),
+    # Lucia (fr1), hatfedora
+    _kit('9cf8c60d', 'lucia', 'panama1_l', 'black', '#2b2b2b'),
+    _kit('03900954', 'lucia', 'panama1_l', 'cream', '#e1d7c2', internal='garment_hatfedora_fr1_001_002_001'),
+    _kit('84e78d9b', 'lucia', 'panama1_l', 'gold', '#daac4f'),
+    _kit('ee6b3307', 'lucia', 'panama1_l', 'khaki', '#a5856c'),
+    _kit('f143db7a', 'lucia', 'panama2_l', 'beige', '#d3bda3', worn=['Maryam Ansari']),
+    _kit('6b8fdb73', 'lucia', 'panama2_l', 'khaki', '#a5856c', internal='garment_hatfedora_fr1_002_002_001'),
+    _kit('a7c30fe1', 'lucia', 'panama2_l', 'white', '#e1d7c2'),
+    _kit('27f6dd09', 'lucia', 'fedora4_l', 'black', '#212121'),
+    _kit('c0d47621', 'lucia', 'fedora4_l', 'brown'),
+    _kit('3f98deed', 'lucia', 'fedora4_l', 'khaki', '#a47f5c', worn=['the hotel widow']),
+    _kit('73c624b0', 'lucia', 'fedora4_l', 'olive', '#7a6c52'),
+    # Jason (mr1), neckweartie
+    _kit('c17dc169', 'jason', 'tie0_j', 'black', '#212121'),
+    _kit('5f304f78', 'jason', 'tie0_j', 'blue'),
+    _kit('0f8b3eb3', 'jason', 'tie0_j', 'burgundy', '#6c241f', internal='garment_neckweartie_mr1_000_004_001'),
+    _kit('b0a32d37', 'jason', 'tie0_j', 'charcoal', '#473f34'),
+    _kit('a8c9807c', 'jason', 'tie0_j', 'grey', '#867e71', worn=['Jerry Turner'], internal='garment_neckweartie_mr1_000_003_001'),
+    _kit('2789f743', 'jason', 'tie0_j', 'light pink', '#ee90bd', worn=['Mike Jimenez']),
+    _kit('638475df', 'jason', 'tie0_j', 'navy'),
+    _kit('ad67515e', 'jason', 'tie0_j', 'olive'),
+    _kit('555275bb', 'jason', 'tie0_j', 'orange', '#d34131', worn=['Jerry Turner']),
+    _kit('b54c9cc9', 'jason', 'tie0_j', 'purple', '#3a1a4f', worn=['Jerry Turner']),
+    _kit('7707210f', 'jason', 'tie0_j', 'red'),
+    _kit('2504b992', 'jason', 'tie0_j', 'white', worn=['Jerry Turner']),
+    _kit('a653f3fd', 'jason', 'tie1_j', 'black', '#212121', worn=['Gustavo']),
+    _kit('42cdf68a', 'jason', 'tie1_j', 'blue'),
+    _kit('a32feb54', 'jason', 'tie1_j', 'grey', '#75787d'),
+    _kit('8e9a38e4', 'jason', 'tie1_j', 'navy', '#061324', worn=['Buddy Krever']),
+    _kit('0edefa60', 'jason', 'tie1_j', 'orange', '#a5350e', worn=['Brian Bradley']),
+    _kit('4b6ea218', 'jason', 'tie1_j', 'pink', '#ec69a6', worn=['Jerry Turner']),
+    _kit('f3b59f05', 'jason', 'tie1_j', 'red', '#9e1a26', worn=['Gustavo', 'Mendez', 'President Russo']),
+    _kit('704ee7b3', 'jason', 'tie1_j', 'sand', '#bba88a', worn=['Dr. Ray D’Angelo']),
+    _kit('2369ddc7', 'jason', 'tie1_j', 'white', '#ececea'),
+    # Jason (mr1), neckwearbowtie
+    _kit('9beac4b8', 'jason', 'bowtie_j', 'grey', worn=['César']),
+    # Jason (mr1), neckwearcravat
+    _kit('63a50bba', 'jason', 'cravat_j', 'dark red', '#501104', worn=['Halifax']),
+    _kit('7b7d4867', 'jason', 'cravat_j', 'navy', '#0a2143', worn=['Halifax']),
+    _kit('6c1a1360', 'jason', 'cravat_j', 'pink', '#ea62ac', worn=['Halifax']),
+    _kit('dfd520fa', 'jason', 'cravat_j', 'red', '#702622', worn=['Halifax']),
+    _kit('654ecd3e', 'jason', 'cravat_j', 'white', '#eee6d6'),
+    # Jason (mr1), neckwearsailortie
+    _kit('c96b7421', 'jason', 'sailor_j', 'beige', '#e1c8aa'),
+    _kit('696cb6e8', 'jason', 'sailor_j', 'black', '#1e1e1e'),
+    _kit('6ee476e9', 'jason', 'sailor_j', 'blue', '#2a5e6b'),
+    _kit('05324b7c', 'jason', 'sailor_j', 'charcoal', '#2c3352', internal='garment_neckwearsailortie_mr1_001_002_001'),
+    _kit('0c51f66e', 'jason', 'sailor_j', 'dark grey', '#282f35'),
+    _kit('205549f9', 'jason', 'sailor_j', 'green', '#6d8c7c'),
+    _kit('f0ec48b4', 'jason', 'sailor_j', 'light yellow', '#f7f3b0'),
+    _kit('6a048a85', 'jason', 'sailor_j', 'olive'),
+    _kit('2453ca86', 'jason', 'sailor_j', 'pink', '#d62769'),
+    _kit('5a22a4a9', 'jason', 'sailor_j', 'red', '#b30122'),
+    _kit('b11a2043', 'jason', 'sailor_j', 'sand', '#c7b59a'),
+    _kit('1f23309c', 'jason', 'sailor_j', 'white', '#ececea', worn=['the Delights bartender']),
+    _kit('fc37a9ac', 'jason', 'sailor_j', 'yellow', '#e59e39'),
+    # Jason (mr1), neckwearstethoscope
+    _kit('079cc40b', 'jason', 'stetho_j', 'black'),
+    _kit('48af64c0', 'jason', 'stetho_j', 'blue'),
+    # Lucia (fr1), neckweartie
+    _kit('daae682d', 'lucia', 'tie0_l', 'black', '#212121'),
+    _kit('95082aad', 'lucia', 'tie0_l', 'blue', '#243455'),
+    _kit('f0bc906c', 'lucia', 'tie0_l', 'dark grey', '#454545'),
+    _kit('bac2d77a', 'lucia', 'tie0_l', 'navy', '#15253e'),
+    _kit('0cb5a80f', 'lucia', 'tie2_l', 'black'),
+    _kit('9f8431c8', 'lucia', 'tie2_l', 'brown', worn=['Camila Fuentes']),
+    _kit('f91aa594', 'lucia', 'tie2_l', 'navy'),
+    _kit('369caa6e', 'lucia', 'tie2_l', 'pink'),
+    _kit('1eb4f7a0', 'lucia', 'tie2_l', 'white'),
+    # Lucia (fr1), neckwearpussybow
+    _kit('29163744', 'lucia', 'bow_l', 'black'),
+    _kit('16c3f623', 'lucia', 'bow_l', 'red'),
+    _kit('38403561', 'lucia', 'bow_l', 'white'),
+    # Lucia (fr1), neckwearstethoscope
+    _kit('ddb7d8eb', 'lucia', 'stetho_l', 'black'),
+    _kit('bd9fda59', 'lucia', 'stetho_l', 'blue'),
+    # Jason (mr1), shadesnovelty
+    _kit('1e257fea', 'jason', 'cateye_j', 'green', '#00fe00'),
+    _kit('2b5a97ef', 'jason', 'cateye_j', 'white', '#ececea', worn=['Kai', 'Pooch']),
+    # Jason (mr1), watchcrowex
+    _kit('4bdf7ebd', 'jason', 'ambassador_j', 'brown', worn=['Gil Reynolds']),
+    _kit('43b72daa', 'jason', 'ambassador_j', 'silver', worn=['Gil Reynolds']),
+    _kit('675ed8a9', 'jason', 'submerge_j', 'gold', worn=['Andrés']),
+    _kit('a64d48f7', 'jason', 'octane_j', 'brown'),
+    _kit('ee4bbdbc', 'jason', 'octane_j', 'navy'),
+    _kit('f45300a8', 'jason', 'octane_j', 'purple'),
+    # Lucia (fr1), watchcrowex
+    _kit('003f0af1', 'lucia', 'ambassador_l', 'brown'),
+    _kit('43691ad7', 'lucia', 'ambassador_l', 'grey', worn=['Camila Fuentes']),
+    _kit('210dae17', 'lucia', 'submerge_l', worn=['Valentina']),
+    _kit('0bb07ca8', 'lucia', 'octane_l', worn=['Camila Fuentes']),
+    # Lucia (fr1), necklaceriviere
+    _kit('16c4e52f', 'lucia', 'riviere0_l', 'gold', worn=['Maryam Ansari']),
+    _kit('2054fa1f', 'lucia', 'riviere0_l', 'silver'),
+    _kit('06e4c1af', 'lucia', 'riviere1_l', 'gold', worn=['Camila Fuentes', 'Janice']),
+    _kit('20350ef5', 'lucia', 'riviere1_l', 'silver', worn=['Marissa Tercio']),
+    _kit('4e162b35', 'lucia', 'riviere2_l', 'gold', worn=['the Swamp Witch']),
+    _kit('6a3c1d47', 'lucia', 'riviere2_l', 'silver'),
 ]
 BY_ID = {p['id']: p for p in PIECES}
 TRUNK = frozenset(int(p['id'], 16) for p in PIECES if p['trunk'])
@@ -655,6 +937,8 @@ def note(p):
         out.append('A mascot costume’s head came off even from a car trunk.')
     if p['sub'] == 'bags':
         out.append('For looks only: it holds nothing, as no garment is an inventory item.')
+    elif p['trunk'] and p['sub'] != 'masks':
+        out.append(KIT_TIP)                             # 1.57.0: a try-on kit (TRY-ON KITS)
     elif p['trunk']:
         out.append(MASK_TIP)
     return ' '.join(out)
