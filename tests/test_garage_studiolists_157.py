@@ -255,7 +255,8 @@ class StudioData(unittest.TestCase):
             self.assertFalse('n' in c and 'n3d' in c, mh)
             for k, v in (c.get('h') or {}).items():
                 self.assertIn(k, {'mass', 'drag', 'steer', 'brake', 'handbrake', 'brakeFront', 'gripFront', 'gears', 'electric', 'tank', 'rpm',
-                                  'peakRpm', 'dmgCollision', 'dmgDeform', 'dmgEngine', 'dmgWeapon'})
+                                  'peakRpm', 'dmgCollision', 'dmgDeform', 'dmgEngine', 'dmgWeapon',
+                                  'torque', 'drive', 'tractionLoss'})        # 1.57.0: the estimated stat bars' (VEHICLE STATS)
                 self.assertIsInstance(v, bool if k == 'electric' else (int, float))
         for w, name in d['names'].items():
             self.assertRegex(w, HEX8)

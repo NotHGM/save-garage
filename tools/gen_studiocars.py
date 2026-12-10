@@ -41,6 +41,12 @@ HANDLING (h, rounded; a field is left out where the record has none):
   fGearRatios, the negative one is reverse), electric (bElectric), tank litres (FuelHandlingData fPetrolTankVolume),
   rpm (the last rpm of EngineHandlingData fTorqueCurve), peakRpm (the rpm where its torque factor is highest), and the
   damage multipliers dmgCollision, dmgDeform, dmgEngine, dmgWeapon (VehicleDamageHandlingData).
+  1.57.0, for the estimated stat bars (ui/app.js VEHICLE STATS): torque, the engine's peak torque in Nm (EngineHandlingData
+  field 81b322e1, a field the data doesn't name: read as torque by its values, 30 to 100 on the motorbikes, 200 to 600 on
+  the cars, 1,200 and more on the trucks, 600 to 970 on the electric and the fastest cars); drive, the front wheels'
+  share of the drive (WheelsHandlingData fDriveBias: 0 rear-wheel drive, 1 front-wheel drive, between them all four;
+  -1, no driven wheels, left out); tractionLoss (fLowSpeedTractionLossMult: how easily the driven wheels spin at low
+  speed, 1 the game's middle).
 """
 import json
 import math
@@ -133,6 +139,7 @@ MORE_SLOT_NAMES = (
     'wheel_width_rear',
 )
 TORQUE_POINTS, TORQUE_RPM, TORQUE_FACTOR = 'b96faa79', '4aa61533', '38cf7186'   # fTorqueCurve's points (unnamed fields)
+PEAK_TORQUE = '81b322e1'                                 # EngineHandlingData: the peak torque in Nm (unnamed; see HANDLING)
 
 
 def hx(w):
@@ -171,6 +178,10 @@ def handling(structs):
         h['handbrake'] = _r(wh['fHandBrakeForce'], 3)
         h['brakeFront'] = _r(wh['fBrakeBias'] * 100, 1)
         h['gripFront'] = _r(wh['fTractionBias'] * 100, 1)
+        if 0 <= wh.get('fDriveBias', -1) <= 1:
+            h['drive'] = _r(wh['fDriveBias'], 2)
+        if wh.get('fLowSpeedTractionLossMult', 0) > 0:
+            h['tractionLoss'] = _r(wh['fLowSpeedTractionLossMult'], 2)
     if dt:
         h['gears'] = sum(1 for g in dt.get('fGearRatios') or () if g > 0)
         h['electric'] = bool(dt.get('bElectric'))
@@ -180,6 +191,8 @@ def handling(structs):
     for v in ((en or {}).get('fTorqueCurve') or {}).values():
         if isinstance(v, dict) and isinstance(v.get(TORQUE_POINTS), list):
             pts = [(p.get(TORQUE_RPM, 0), p.get(TORQUE_FACTOR, 0)) for p in v[TORQUE_POINTS]]
+    if en and en.get(PEAK_TORQUE, 0) > 0:
+        h['torque'] = _r(en[PEAK_TORQUE], 0)
     if pts and max(r for r, _ in pts) > 0:
         h['rpm'] = int(max(r for r, _ in pts))
         top = max(f for _, f in pts)

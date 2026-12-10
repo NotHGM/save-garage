@@ -288,9 +288,22 @@ NOT SUPPORTED YET (not_supported_yet)
   vehicle class in the game-written saves and garagedata.DONORS (see UPGRADES below), so parked cars can take those three
   as experimental. As "upgrades" anything else stays not_supported_yet. Since 1.55.0 the mod editor (MODS) offers engine
   stages (by the model's engine family), transmission levels 1 to 3 and boost (nitrous or KERS) as slots, EXPERIMENTAL
-  and not tested on a PS5; brakes and suspension stay out. Trunk sizes: each model's
+  and not tested on a PS5; brakes and suspension stay out (VEHICLE STATS AND CONDITION below: the game sells no brakes
+  upgrade, no armour and no bulletproof tyres, and holds a suspension setup as a row alone). Trunk sizes: each model's
   is fixed (2, 4 or 6) and the game sells no other, so an add's "trunk" is only the model's own size (TRUNKS OF ADDED
   CARS); another size goes in with "trunkEdit" or the Trunks tab ("trunks"), as pull request #227 writes it.
+
+VEHICLE STATS AND CONDITION (1.57.0; vehstats.py, dev_scratch/research/vehstats/01-findings.md)
+  A save holds a car's parts, never a performance number: the engine stage, transmission level, turbo (or supercharger)
+  and boost are one part word each in its record, which MODS and UPGRADES already write; read() gives each car's as
+  "perf" and the words as "perfWords", for the page's stat bars, which are Save Garage's estimate from the model's
+  handling in the game's data (ui/app.js VEHICLE STATS). No save holds a car's own handling, so none can be set.
+  CONDITION ("condition": [{'key': record id, 'repair', 'refuel', 'clean'}]; EXPERIMENTAL, not tested on a PS5): only a
+  record in the street form holds a car's fuel (tag 5), dirt (tag 6) and damage (tags 2, 3, 4, 8, 9); the garage form a
+  parked car has holds none (read_only). vehstats.restore writes the damage tags as the game's own repair does (the
+  owner's A2 to A3 and A6b to A6c_as: byte for byte the same tags), the fuel 1.0, the dirt 0.0, and a repair sets the
+  row's RepairCosts to 0 where it holds a price (_apply_condition, after the trunks). read(): per car condition,
+  conditionEdit, conditionWhy ('parked', 'no_record', 'shared', 'layout') and repairCost.
 
 CARS WITHOUT A RECORD (no_parts_record; 3 Dec 2026, the Discord "Jugular gifted" report)
   A car added with no record (SaveKey 0, VehicleBitSets 0) spawns on its brake discs with no wheels or tyres and sinks
@@ -1003,6 +1016,7 @@ import money
 import savedit
 import standout
 import vehiclenames as vn
+import vehstats as vst
 
 FEATURE = 'garage'
 J = money.joaat
@@ -3408,10 +3422,11 @@ def _apply_specs(b, req):
     return out, log
 
 
-def _write_record_edits(t, recs, plates, upgrades, drops=(), sets=(), specs=()):
+def _write_record_edits(t, recs, plates, upgrades, drops=(), sets=(), specs=(), raws=()):
     """Apply plate changes, upgrade word appends, tracker word removals (drops: {'index', 'words'}, REMOVE TRACKER),
-    whole word lists (sets: {'index', 'words'}, MODS) and/or the record's spec (specs: {'index', 'old', 'new'}, POLICE
-    SPEC) in place to existing records in the Vehicles section."""
+    whole word lists (sets: {'index', 'words'}, MODS), the record's spec (specs: {'index', 'old', 'new'}, POLICE
+    SPEC) and/or whole new bytes (raws: {'index', 'raw'}, CONDITION, alone on its record) in place to existing records
+    in the Vehicles section."""
     a, _ = fl.walk(t, fl.CODE, fl.key(SEC_VEH), K_RECORDS)
     els = fl.elements(t, a)
     if len(els) != len(recs):
@@ -3428,6 +3443,10 @@ def _write_record_edits(t, recs, plates, upgrades, drops=(), sets=(), specs=()):
         by_idx.setdefault(d['index'], {})['set'] = d
     for d in specs:
         by_idx.setdefault(d['index'], {})['spec'] = d
+    for d in raws:
+        if d['index'] in by_idx:                        # whole bytes go alone: nothing else may edit that record too
+            raise fl.FeatureError('verify_failed')
+        by_idx[d['index']] = {'raw': d}
     edits, results = [], {}
     for idx, todo in by_idx.items():
         ea, _ = els[idx]
@@ -3459,6 +3478,10 @@ def _write_record_edits(t, recs, plates, upgrades, drops=(), sets=(), specs=()):
         se = todo.get('set')
         if se is not None:
             raw_bytes, crc = record_set_words(raw_bytes, se['words'])
+        rw = todo.get('raw')
+        if rw is not None:
+            raw_bytes = bytes(rw['raw'])
+            crc = zlib.crc32(raw_bytes) & M32
         span, toks = fl.typed_values(t, mem[K_REC_BYTES][0])
         if span is None or [int(x) for x in toks] != list(old[K_REC_BYTES]['$data']):
             raise fl.FeatureError('verify_failed')
@@ -3564,7 +3587,8 @@ def _choice(choice):
     if set(choice) & UPGRADE_KEYS_TOP:
         raise fl.FeatureError('not_supported_yet')
     if set(choice) - {'add', 'properties', 'plates', 'upgrades', 'remove', 'replace', 'untag', 'untrack', 'tracker', 'experimental',
-                      'autosave', 'mods', 'partSwaps', 'mmSwaps', 'sirens', 'owners', 'shared', 'moves', 'specs', 'trunks'}:
+                      'autosave', 'mods', 'partSwaps', 'mmSwaps', 'sirens', 'owners', 'shared', 'moves', 'specs', 'trunks',
+                      'condition'}:
         raise fl.FeatureError('bad_request')
     # untrack: the record ids of parked cars whose tracker to take out (REMOVE TRACKER, _plan_untrack)
     untrack_raw = choice.get('untrack')
@@ -4068,9 +4092,30 @@ def _choice(choice):
     if not exp and any(sl['item'] not in TRUNK_BAG_ITEMS for tr in trunks + [a['trunk_edit'] for a in out if a.get('trunk_edit')]
                        for sl in tr['slots'] or ()):
         raise fl.FeatureError('experimental_only')
+    # CONDITION (1.57.0, EXPERIMENTAL, not tested on a PS5; vehstats.py): [{'key': record id, 'repair', 'refuel', 'clean':
+    # bools, at least one true}] for cars whose record is in the street form
+    cond_raw = choice.get('condition')
+    cond_raw = [] if cond_raw is None else cond_raw
+    if not isinstance(cond_raw, list):
+        raise fl.FeatureError('bad_request')
+    condition = []
+    for x in cond_raw:
+        if not isinstance(x, dict) or 'key' not in x or set(x) - {'key', 'repair', 'refuel', 'clean'} or \
+                any(not isinstance(x.get(k, False), bool) for k in ('repair', 'refuel', 'clean')):
+            raise fl.FeatureError('bad_request')
+        key = _hexid(x['key'], 'bad_request')
+        if not key or any(c['key'] == key for c in condition):
+            raise fl.FeatureError('bad_request')
+        want = {k: x.get(k, False) for k in ('repair', 'refuel', 'clean')}
+        if not any(want.values()):
+            raise fl.FeatureError('bad_request')
+        condition.append(dict(want, key=key))
+    if condition and not exp:
+        raise fl.FeatureError('experimental_only')
     return {'add': out, 'give': gives, 'ledger': ledger, 'experimental': exp, 'autosave': autosave, 'plates': edits,
             'upgrades': upgrades, 'remove': remove, 'replace': replace, 'untag': untag, 'untrack': untrack, 'tracker': tracker,
-            'mods': mods, 'mmSwaps': swaps, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'trunks': trunks}
+            'mods': mods, 'mmSwaps': swaps, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'trunks': trunks,
+            'condition': condition}
 
 
 def _variant_of(a, mh, police, exp):
@@ -5692,7 +5737,8 @@ def apply(b, choice):
     Standout Vehicle or game configuration look in the freed spot, as an add's 'standout', experimental and no police
     look or variant with it)}], 'shared': [{'code': text | 'car': dict,
     'spot' | 'replace' (optional), 'plate' (optional), 'name' (optional)}] (experimental only: SHARED CARS),
-    'experimental': bool,
+    'condition': [{'key': record id, 'repair': bool, 'refuel': bool, 'clean': bool}] (optional, experimental only:
+    VEHICLE STATS AND CONDITION), 'experimental': bool,
     'autosave': bool (optional)} -> (new bytes, log).
 
     remove and replace name a car by its record id (SaveKey, 8 hex or an int), by its spot id (the "<property>:<spot>"
@@ -5883,8 +5929,12 @@ def _apply(b, req):
     out (remove, replace) has no trunk left to edit, which the log says."""
     req = dict(req, _added_trunks=[])
     edits = list(req.get('trunks') or ())
-    before = {r['guid'] & M64 for r in _view(fl.Save(b).text(SEC_INV))['vehicles']} if edits else set()
+    conds = list(req.get('condition') or ())
+    before_v = _view(fl.Save(b).text(SEC_INV))['vehicles'] if edits or conds else []
+    before = {r['guid'] & M64 for r in before_v}
     if any(e['guid'] not in before for e in edits):
+        raise fl.FeatureError('stale_item')
+    if any(not any(r['cols'][V_KEY] & M32 == c['key'] for r in before_v) for c in conds):
         raise fl.FeatureError('stale_item')
     b, log = _apply_main(b, req)
     edits += req['_added_trunks']
@@ -5893,7 +5943,122 @@ def _apply(b, req):
         log += tlog
         if req['autosave'] and len(b) > AUTOSAVE_MAX:
             raise fl.FeatureError('autosave_too_big')
+    if conds:
+        b, clog = _apply_condition(b, conds)
+        log += clog
     return b, log
+
+
+def _apply_condition(b, conds):
+    """CONDITION (vehstats.py; EXPERIMENTAL, not tested on a PS5): repair, refuel and/or clean each car named, in its
+    street-form record (vehstats.restore: the damage tags as the game's own repair writes them, the fuel float 1.0, the
+    dirt float 0.0) and, for a repair, the vehicle row's RepairCosts set to 0 where it holds a price. Nothing else: every
+    other record, row and column is checked to be as it was, and the result is read back. A car this same edit took out
+    is skipped (the log says so); read_only for a car whose record isn't in the street form (a parked car: the save holds
+    no condition for it), record_shared for a record two rows use, stale_item for a car or record not in the save."""
+    s = fl.Save(b)
+    t = s.text(SEC_INV)
+    v = _view(t)
+    try:
+        vt = s.text(SEC_VEH)
+        whole = fl.payload(vt, SEC_VEH)
+        old = whole[K_RECORDS]
+        if not isinstance(old, list):
+            raise ValueError
+    except (KeyError, ValueError, TypeError, money.SaveError):
+        raise fl.FeatureError('garage_layout')
+    raws, costs, log, want_cond = [], [], [], {}
+    for c in conds:
+        rows = [r for r in v['vehicles'] if r['cols'][V_KEY] & M32 == c['key']]
+        if not rows:                                    # taken out by this same edit (_apply checked it was in the save)
+            log.append({'what': 'garage', 'step': 'condition', 'key': fl.hexid(c['key']), 'skipped': 'removed',
+                        'label': 'Repair, refuel and clean skipped: the car is taken out in this edit'})
+            continue
+        if len(rows) > 1:
+            raise fl.FeatureError('record_shared')
+        idx = [i for i, rec in enumerate(old) if isinstance(rec, dict) and isinstance(rec.get(K_REC_ID), int)
+               and rec[K_REC_ID] & M32 == c['key']]
+        if not idx:
+            raise fl.FeatureError('stale_item')
+        if len(idx) > 1:
+            raise fl.FeatureError('record_shared')
+        raw = _record_raw(old[idx[0]])
+        tl = record_tlvs(raw) if raw is not None else None
+        new = vst.restore(raw, tl, c['repair'], c['refuel'], c['clean']) if tl else None
+        if new is None:
+            raise fl.FeatureError('read_only')
+        r = rows[0]
+        cost = vst.repair_cost(r['cols'][V_REPAIR]) if c['repair'] else None
+        if new == raw and cost is None:
+            continue                                    # already repaired, full and clean: nothing to write
+        if new != raw:
+            raws.append({'index': idx[0], 'raw': new})
+            want_cond[idx[0]] = vst.condition(new, record_tlvs(new))
+        if cost is not None:
+            costs.append((r, r['cols'][V_REPAIR], 0))
+        mh = _record_model(raw)
+        label = model_label(mh) if mh in MODELS else fl.hexid(r['item'])
+        done = [w for w, on in (('repaired', c['repair']), ('refuelled', c['refuel']), ('cleaned', c['clean'])) if on]
+        log.append({'what': 'garage', 'step': 'condition', 'key': fl.hexid(c['key']), 'model': fl.hexid(mh) if mh in MODELS else None,
+                    'label': 'Car %s: %s' % (', '.join(done), label), 'from': vst.condition(raw, tl),
+                    'to': vst.condition(new, record_tlvs(new)), 'repairCost': cost, 'experimental': True})
+    if not raws and not costs:
+        return b, log
+    if raws:
+        vt2, edited = _write_record_edits(vt, old, [], [], raws=raws)
+        whole2 = fl.payload(vt2, SEC_VEH)
+        expect = list(old)
+        for idx, (raw_bytes, crc) in edited.items():
+            expect[idx] = dict(old[idx], **{K_REC_CRC: _s32(crc) if old[idx][K_REC_CRC] < 0 else crc,
+                                            K_REC_BYTES: {'$content': 'char_array', '$data': list(raw_bytes)}})
+        if whole2[K_RECORDS] != expect or set(edited) != {d['index'] for d in raws} or \
+                {k: x for k, x in whole2.items() if k != K_RECORDS} != {k: x for k, x in whole.items() if k != K_RECORDS}:
+            raise fl.FeatureError('verify_failed')
+        s.set_text(SEC_VEH, vt2)
+    if costs:
+        t2, _v2 = _write_repair_costs(t, v, costs)
+        s.set_text(SEC_INV, t2)
+    out = s.build()
+    # read back: each car's record holds the condition asked, and its row the cost
+    s2 = fl.Save(out)
+    recs2 = fl.payload(s2.text(SEC_VEH), SEC_VEH)[K_RECORDS]
+    for idx, want in want_cond.items():
+        raw2 = _record_raw(recs2[idx])
+        if raw2 is None or vst.condition(raw2, record_tlvs(raw2)) != want or zlib.crc32(raw2) & M32 != recs2[idx][K_REC_CRC] & M32:
+            raise fl.FeatureError('verify_failed')
+    v3 = _view(s2.text(SEC_INV))
+    for r, _old, new in costs:
+        if v3['by_guid'][r['guid']]['cols'][V_REPAIR] != new:
+            raise fl.FeatureError('verify_failed')
+    return out, log
+
+
+def _write_repair_costs(t, v, plan):
+    """Set V_REPAIR in place for each planned vehicle row (CONDITION), checking every other row and column is unchanged."""
+    k = b'"%s":' % K_VEH.encode()
+    for r, old, new in plan:
+        vs = t.index(k, money._main(t, 0)) + len(k)
+        cols = {kk: a for kk, a, _z in fl.members(t, vs)}
+        if tuple(cols) != VEH_COLUMNS:
+            raise fl.FeatureError('garage_layout')
+        t = fl.typed_set(t, cols[V_REPAIR], r['pos'], _tok(old), _tok(new))
+    v2 = _view(t)
+    want = {r['guid']: new for r, _old, new in plan}
+    if len(v2['rows']) != len(v['rows']):
+        raise fl.FeatureError('verify_failed')
+    for a, b in zip(v['rows'], v2['rows']):
+        if a['list'] != b['list'] or a['guid'] != b['guid'] or a['parent_guid'] != b['parent_guid'] or a['item'] != b['item'] \
+                or a['slot'] != b['slot']:
+            raise fl.FeatureError('verify_failed')
+        if a['list'] == 2:
+            exp = dict(a['cols'], **({V_REPAIR: want[a['guid']]} if a['guid'] in want else {}))
+            if b['cols'] != exp:
+                raise fl.FeatureError('verify_failed')
+        elif (a['qty'], a['eq']) != (b['qty'], b['eq']):
+            raise fl.FeatureError('verify_failed')
+    if v2['items'] != v['items'] or v2['parents'] != v['parents']:
+        raise fl.FeatureError('verify_failed')
+    return t, v2
 
 
 def _apply_main(b, req):
@@ -6285,7 +6450,11 @@ def read(b):
            'share': {'experimental': True, 'tested': True},
            # the warning the page puts on a crash-prone card (CRASH_WARN_MODELS / CRASH_WARN_POLICE_SPEC and the
            # ScooterBrothers calls): calm, with a keep-a-backup line (dev_scratch/research/tested-matrix.md)
-           'crashWarnText': CRASH_WARN_TEXT}
+           'crashWarnText': CRASH_WARN_TEXT,
+           # VEHICLE STATS (vehstats.py): the performance part words by slot and level, for the page's estimated stat
+           # bars, and the condition edit (CONDITION: repair, refuel and clean a car out in the world)
+           'perfWords': vst.perf_words(),
+           'condition': {'experimental': True, 'tested': False}}
     out['standouts'] = []
     for (mh, preset), recipe in standout.offered():
         try:
@@ -6381,6 +6550,19 @@ def read(b):
             pvar = _police_variant(r, recs_list, rec_by_id)
             move_why = _move_why(v, r, main_garage, recs_list, rec_by_id)
             # SHARED CARS: why a car can't be shared (vehicleshare.export refuses the same), None when it can
+            # VEHICLE STATS and CONDITION (vehstats.py): the performance parts its record holds, and the fuel, dirt and
+            # damage of a street-form record; conditionWhy: 'parked' (the garage form holds none), 'no_record',
+            # 'shared' (two rows name the record) or 'layout'
+            key_r = r['cols'][V_KEY] & M32
+            idx_r = rec_by_id.get(key_r, []) if key_r else []
+            raw_r = _record_raw(recs_list[idx_r[0]]) if len(idx_r) == 1 else None
+            tl_r = record_tlvs(raw_r) if raw_r is not None else None
+            words_r = record_words(raw_r) if raw_r is not None else None
+            perf_r = vst.perf(words_r) if words_r is not None else None
+            cond_r = vst.condition(raw_r, tl_r) if tl_r else None
+            cond_why = 'no_record' if not key_r else \
+                'shared' if len(idx_r) > 1 or sum(1 for x in v['vehicles'] if x['cols'][V_KEY] & M32 == key_r) > 1 else \
+                'layout' if tl_r is None else 'parked' if len(tl_r) == 1 else 'layout' if cond_r is None else None
             share_why = 'share_not_parked' if where != 'garage' or spot_id is None else \
                 'read_only' if ':ambient' in spot_id or modded else 'vehicle_active' if tracked else \
                 'share_no_record' if not (cars.get(r['guid']) or {}).get('key') else \
@@ -6452,7 +6634,9 @@ def read(b):
                              'appName': vn.text(r['cols'][V_B3], r['cols'][V_A5]),
                              'nameWords': [fl.hexid(r['cols'][V_B3] & M32), fl.hexid(r['cols'][V_A5] & M32)],
                              'trunk': _trunk_view(v, r),
-                             'shareable': share_why is None, 'shareWhy': share_why})
+                             'shareable': share_why is None, 'shareWhy': share_why,
+                             'perf': perf_r, 'condition': cond_r, 'conditionEdit': cond_why is None,
+                             'conditionWhy': cond_why, 'repairCost': vst.repair_cost(r['cols'][V_REPAIR])})
             if mh is not None:
                 mod_models.add(mh)
         out['vehicles'] = vehicles
