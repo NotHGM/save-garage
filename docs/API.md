@@ -1818,7 +1818,7 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
   "untag": "all",                                       // experimental: clear the red tag flag on cars an editor added (or a list of record ids)
   "untrack": ["958e300a"],                              // experimental: take the tracker out of parked cars, by record id
   "tracker": true,                                      // experimental: unlock tracker removal before Randy's Mamba mission
-  "shared": [{"code": "SGV1-...", "spot": "3ce76600:1"},  // experimental: a car someone shared, into a free spot
+  "shared": [{"code": "SGV2-...", "spot": "3ce76600:1"},  // experimental: a car someone shared, into a free spot
              {"car": {...}, "replace": "958e300a", "plate": "NEW 123", "name": ["18da80ad", "f476ce8c"]}],  // or in a car's place
   "experimental": false,                                // true to give safehouses, impound lots and the like, or park in a safehouse's parking
   "autosave": true                                      // optional: this file is the Autosave, so keep it within the size limit
@@ -2787,8 +2787,9 @@ Nothing is written; the page stages the change through the route's own edit and 
   .sgvehicle.json holding them all>", "fileExt", "experimental": true, "tested": true}` or `{refused, detail}` (`stale_item`,
   `share_not_parked`, `read_only`, `vehicle_active`, `share_no_record`, `record_shared`, `model_held_back`,
   `share_edition_car`, `share_unsupported`, `bad_request`). `dropped` counts what was left out (`trackerWords`,
-  `trackerRows`, `marker`, `plateWords`, `cargoRows`). Nothing is written.
-- `POST /api/garage/import {"file", "code": "SGV1-..."}`, `{"file", "text": "<the text of a .sgvehicle.json>"}` or
+  `trackerRows`, `marker`, `plateWords`, `cargoRows`). `code` is SGV2 (1.57.0); `length` is its length, `tablesLength`
+  the SGV2 code without a build to start from, `plainLength` every hash whole. Nothing is written.
+- `POST /api/garage/import {"file", "code": "SGV2-..."}` (or an older `"SGV1-..."`), `{"file", "text": "<the text of a .sgvehicle.json>"}` or
   `{"file", "car": {...}}` reads a shared car or file and holds each car against that save (`file` names the save, as
   everywhere). It returns `{"cars": [{car, code, summary, check, refused, detail, trial, sent, experimental, tested}]}`
   or `{refused, detail}` for what can't be read (`share_empty`, `share_too_long`, `share_not_code`,
@@ -2801,7 +2802,7 @@ Nothing is written; the page stages the change through the route's own edit and 
   `model_held_back`, `share_edition_car`, ...). With `"target": {"spot": "<spot id>"}` or `{"replace": "<car>"}` (and
   optionally `"plate"` and `"name"`) and one car, `trial` is the whole Garage edit tried on the save, `{log}` or
   `{refused, detail}`; nothing is kept. The page then sends the car as a `shared` Garage edit (below).
-- `POST /api/outfit-editor/import {"code": "SG1-L-..."}` or `{"file": "<the text of a .sgoutfit.json>"}` reads a share code or an outfit file (engine/outfitshare.py; the format is in [outfit-share.md](outfit-share.md)) and returns `{"outfits": [{character, label, flag, kits, name?, pieces?}]}` or `{refused, detail}` (`share_empty`, `share_too_long`, `share_not_code`, `share_version`, `share_checksum`, `share_bad_code`, `share_bad_file`, `share_too_big`). Nothing is checked against a save there: the page puts the outfit into a slot of the Outfit editor's draft, and `check` and the save job check it as any outfit. The older `{"data": <export>}` returns `{character, slot, target}` or `{refused}`. `POST /api/outfit-editor/check {"file", "edit"}` returns `{problems, preview, pieces}` or `{refused, detail, pieces}` (`detail`: the garment, for a garment's refusal; `pieces`: each garment's own codes, `{who: {slot: {garment: [codes]}}}`, for the page's status of each piece). Neither writes anything.
+- `POST /api/outfit-editor/import {"code": "SG2-L-..."}` (or an older `"SG1-L-..."`) or `{"file": "<the text of a .sgoutfit.json>"}` reads a share code or an outfit file (engine/outfitshare.py; the format is in [outfit-share.md](outfit-share.md)) and returns `{"outfits": [{character, label, flag, kits, name?, pieces?}]}` or `{refused, detail}` (`share_empty`, `share_too_long`, `share_not_code`, `share_version`, `share_checksum`, `share_bad_code`, `share_bad_file`, `share_too_big`). Nothing is checked against a save there: the page puts the outfit into a slot of the Outfit editor's draft, and `check` and the save job check it as any outfit. The older `{"data": <export>}` returns `{character, slot, target}` or `{refused}`. `POST /api/outfit-editor/check {"file", "edit"}` returns `{problems, preview, pieces}` or `{refused, detail, pieces}` (`detail`: the garment, for a garment's refusal; `pieces`: each garment's own codes, `{who: {slot: {garment: [codes]}}}`, for the page's status of each piece). Neither writes anything.
 - The change is the `outfitEditor` edit of the save job: `{"outfitEditor": {"lucia": {"slots": {"563e915a": {"kits": [["51a1206f", "44e21c90"]], "label": "cbe62f7c", "flag": 0}}, "acknowledgeUnverified": false}}}` (a slot set to `null` is emptied).
   `flag` is 0-999 in shape, and must be 0 on a record without garments. `acknowledgeUnverified` lets through only `unknown_state` (a known
   StateName word on a garment it wasn't seen on) and `unknown_label` (a game mission title no outfit uses). Never written, acknowledged or

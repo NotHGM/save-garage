@@ -29,6 +29,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'engine'))
 import featurelib as fl  # noqa: E402
 import outfitshare as osh  # noqa: E402
 import vehicleshare as vs  # noqa: E402
+import sharecode2 as sc2  # noqa: E402
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -40,6 +41,7 @@ HEX8 = re.compile(r'[0-9a-f]{8}')
 SCRIPT = r"""
 const assert = require('node:assert/strict');
 const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
+globalThis.SGShareCode = require(require('node:path').join(require('node:path').dirname(process.argv[1]), 'sharecode2.js'));   // 1.57.0: the short codes, as the page loads them
 const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b));
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
@@ -217,11 +219,11 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   assert.deepEqual(saved[0].items, [[joaat('bumper_f'), '0000000b'], [joaat('respray_ext_mirrors'), '000000b2']]);
   stAct({dataset: {act: 'st-pre-code', id: saved[0].id}});
   const code = ST.preCode.code;
-  assert.match(code, /^SGP2-[A-Za-z0-9_-]+$/);
+  assert.match(code, /^SGP3-[0-9A-HJKMNP-TV-Z]{1,5}(-[0-9A-HJKMNP-TV-Z]{1,5})*$/);   // 1.57.0: SGP3
   const back = stPreRead(' ' + code.slice(0, 20) + '\\n' + code.slice(20) + ' ');
-  // SGP2: each word is in one list of the Banshee, so it goes in alone and its list is found from it on apply
+  // as SGP2: each word is in one list of the Banshee, so it goes in alone and its list is found from it on apply
   assert.equal(back.p.name, 'Street look'); assert.equal(back.p.model, 'aabbccdd'); assert.deepEqual(back.p.items, [['', '0000000b'], ['', '000000b2']]);
-  // without the car's lists every part keeps its list (the code is then as long as SGP1's)
+  // without the car's lists every part keeps its list (the code is then longer)
   const pinned = stPreRead(stPreCode(saved[0], null));
   assert.deepEqual(pinned.p.items, saved[0].items);
   assert.ok(code.length < stPreCode(saved[0], null).length);
@@ -229,7 +231,11 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   const two = stPreCode({name: 'x', model: 'aabbccdd', items: [[joaat('bumper_f'), ''], [joaat('respray_ext_mirrors'), '000000b1']]},
     [{options: ['000000b1']}, {options: ['000000b1', '0000000a']}]);
   assert.deepEqual(stPreRead(two).p.items, [[joaat('respray_ext_mirrors'), '000000b1'], [joaat('bumper_f'), '']]);
-  // an SGP1 code (1.57.0 before this) still imports as it was
+  // an SGP1 code (1.57.0 before this) and an SGP2 code (before sharecode2-157) still import as they were
+  const sgp2 = (() => { const keep = globalThis.SGShareCode; globalThis.SGShareCode = null; try { return stPreCode(saved[0], SLOTS.aabbccdd); } finally { globalThis.SGShareCode = keep; } })();
+  assert.match(sgp2, /^SGP2-[A-Za-z0-9_-]+$/);
+  assert.deepEqual(stPreRead(sgp2).p.items, back.p.items); assert.equal(stPreRead(sgp2).p.name, 'Street look');
+  // (these test words are in no table, so here SGP3 is no shorter; tests/test_sharecode2.py measures real presets)
   const b1 = [1, 3, 120, 121, 122, 0xaa, 0xbb, 0xcc, 0xdd, 1, ...[0, 0, 0, 1], ...[0, 0, 0, 0x0b]];
   const sgp1 = 'SGP1-' + stB64(Uint8Array.from([...b1, ...stU32(stCrc(Uint8Array.from([...'SGP1'].map(c => c.charCodeAt(0)).concat(b1))))]));
   assert.deepEqual(stPreRead(sgp1).p.items, [['00000001', '0000000b']]); assert.equal(stPreRead(sgp1).p.name, 'xyz');
@@ -238,7 +244,10 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   assert.deepEqual(stPreRead(vehicle), {err: 'vehicle'});
   assert.deepEqual(stPreRead('SG1-L-AAAAAAAAAAAA'), {err: 'outfit'});
   assert.deepEqual(stPreRead('SGT3.AAAAAAAAAAAAAAAAAAAA'), {err: 'not'});
-  assert.deepEqual(stPreRead('SGP3-' + code.slice(5)), {err: 'version'});
+  assert.deepEqual(stPreRead('SGP4-' + code.slice(5)), {err: 'version'});
+  assert.deepEqual(stPreRead(code.toLowerCase()).p.items, back.p.items);                // any case, dashes or not
+  assert.deepEqual(stPreRead(code.slice(0, 5) + code.slice(5).replace(/-/g, '')).p.items, back.p.items);
+  assert.deepEqual(stPreRead('SGP3-' + code.slice(5).replace(/-/g, '').slice(0, -1)), {err: 'bad'});
   assert.deepEqual(stPreRead('SGP1-' + code.slice(5)), {err: 'bad'});
   assert.deepEqual(stPreRead(''), {err: 'empty'});
   const flip = code.slice(0, 12) + (code[12] === 'A' ? 'B' : 'A') + code.slice(13);
@@ -344,22 +353,20 @@ class StudioListsBehaviour(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         out = json.loads(r.stdout.strip().splitlines()[-1])
         type(self).code = out['code']
-        # the code's layout and checksum, read here with Python's own base64 and zlib
-        data = out['code'].split('-', 1)[1]
-        raw = base64.urlsafe_b64decode(data + '=' * (-len(data) % 4))
-        body, crc = raw[:-4], int.from_bytes(raw[-4:], 'big')
-        self.assertEqual(zlib.crc32(b'SGP2' + body), crc)
-        self.assertEqual(body[0], 2)
-        n = body[1]
-        self.assertEqual(body[2:2 + n].decode('utf-8'), 'Street look')
-        self.assertEqual(body[2 + n:6 + n].hex(), out['model'])
-        # SGP2: the words alone (4 bytes each), then no pairs and no stock lists
+        # the SGP3 code's layout and checksum, read here with the engine's sharecode2 (docs: ui/sharecode2.js)
+        v, n = sc2.from_crockford('SGP3', out['code'].split('-', 1)[1])
+        rd = sc2.Reader(v, n)
+        t = sc2.get_set(rd)
+        self.assertEqual('%08x' % sc2.get_ref(rd, 'models', t), out['model'])
+        self.assertEqual(rd.get(1), 0)                                       # the name in 6 bits a character
+        name = ''.join(' abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'[rd.get(6)] for _ in range(rd.gamma()))
+        self.assertEqual(name, 'Street look')
+        # the words alone (each a place in the parts table, or written whole), then no pairs and no stock lists
         k = len(out['items'])
-        self.assertEqual(body[6 + n], k)
-        self.assertEqual([body[7 + n + 4 * i:11 + n + 4 * i].hex() for i in range(k)], [w for _, w in out['items']])
-        self.assertEqual(body[7 + n + 4 * k], 0)
-        self.assertEqual(body[8 + n + 4 * k], 0)
-        self.assertEqual(len(body), 9 + n + 4 * k)
+        self.assertEqual(rd.gamma(), k)
+        self.assertEqual(['%08x' % sc2.get_ref(rd, 'parts', t) for _ in range(k)], [w for _, w in out['items']])
+        self.assertEqual((rd.gamma(), rd.gamma()), (0, 0))
+        sc2.end(rd)
 
     def test_old_readers_refuse_the_preset_code(self):
         r = nodescript.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
@@ -376,8 +383,10 @@ class StudioListsBehaviour(unittest.TestCase):
 
 class OldVersionsReject(unittest.TestCase):
     def test_156_readers_are_these(self):
-        """1.56.0 shipped the same vehicle and outfit code readers: an SGP1 code is "not a code" there too (an error, no
-        change to the save). Checked against the v1.56.0 tag where the git history is at hand."""
+        """The vehicle and outfit code readers 1.56.0 shipped refuse an SGP code as "not a code" (an error, no change to
+        the save). Checked against the v1.56.0 tag where the git history is at hand. 1.57.0's outfit reader still has
+        1.56.0's SG1 reader unchanged (outfitshare._decode, behind the SG2 one); its vehicle reader reads SGV2 first
+        (sharecode2-157), and every SGP code is "not a code" to both (test_old_readers_refuse_the_preset_code)."""
         if not shutil.which('git') or not (ROOT / '.git').exists():
             self.skipTest('no git history here')
         for path, fn in (('engine/vehicleshare.py', 'decode'), ('engine/outfitshare.py', '_decode')):
@@ -387,10 +396,12 @@ class OldVersionsReject(unittest.TestCase):
             old = r.stdout
             new = (ROOT / path).read_text('utf-8')
             body = lambda t: t[t.index('def %s(' % fn):t.index('\ndef ', t.index('def %s(' % fn) + 1)]
-            self.assertEqual(body(old), body(new), path)
+            if fn == '_decode':
+                self.assertEqual(body(old), body(new), path)
             # the prefix test those readers start with: an SGP code matches neither
             for pat in re.findall(r"re\.fullmatch\(r'([^']+)'", body(old)):
-                self.assertIsNone(re.fullmatch(pat, 'SGP1-AAAAAAAAAAAAAAAAAAAA'), pat)
+                for code in ('SGP1-AAAAAAAAAAAAAAAAAAAA', 'SGP2-AAAAAAAAAAAAAAAAAAAA', 'SGP3-0AB12-CDE34-FGH56'):
+                    self.assertIsNone(re.fullmatch(pat, code), pat)
 
 
 class StudioListsWiring(unittest.TestCase):

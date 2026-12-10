@@ -394,7 +394,7 @@
     // a shared car (engine/vehicleshare.py, docs/vehicle-share.md): what the save path refuses an imported code or file with
     save_share_empty: 'A shared car in this edit has no code or car in it.',
     save_share_too_long: 'A shared car’s code is too long to be a vehicle code.',
-    save_share_not_code: 'A shared car’s code isn’t a vehicle code (they start with SGV1-).',
+    save_share_not_code: 'A shared car’s code isn’t a vehicle code (they start with SGV2- or SGV1-).',
     save_share_outfit_code: 'An outfit code was given as a shared car. Import outfit codes in the Outfit editor.',
     save_share_version: 'A shared car was made by a newer version of Save Garage. Update Save Garage, then try again.',
     save_share_checksum: 'A shared car’s code doesn’t add up: a character is wrong or missing.',
@@ -9342,7 +9342,7 @@
     const sel = (OE.sel[s.file] ||= {})[who] || 'current', dr = draftOf(s.file).outfitEditor?.[who] || {slots: {}};
     // Import a shared outfit: under step 2, a quiet second way to fill an outfit
     const imp = `<div class="osh-bar wd3-imp"><button type="button" class="btn small quiet" data-act="osh-open">${ic('upload')}<span>Import a shared outfit</span></button>
-      <span class="w3e-fine">${esc(T('From a code (SG1-…) or an outfit file.'))}</span></div>`;
+      <span class="w3e-fine">${esc(T('From a code (SG2-… or SG1-…) or an outfit file.'))}</span></div>`;
     const ready = w3dReady(who), name = id => w3eNice(w3dName(id, who), who, id), kind = id => w3eKindName(who, id);
     // the flat stage: the outfit's picture, else (1.53.1) a placeholder while the 3D models are still coming, else the
     // line that the 3D view isn't available (no models, no WebGL)
@@ -9628,7 +9628,7 @@
     wdRender(true);
   }
   // ---- Share an outfit (ui/outfitshare.js, engine/outfitshare.py, docs/outfit-share.md; 1.52.0, a player's "share
-  // outfits via codes or through files"): Copy code (SG1-L-... or SG1-J-..., short enough for a chat) and Download file
+  // outfits via codes or through files"): Copy code (SG2-L-... or SG2-J-... since 1.57.0, SG1- before; short enough for a chat) and Download file
   // (.sgoutfit.json, one outfit or a character's whole set) on each outfit in the Outfit editor and Saved outfits, and
   // Import a shared outfit in the Outfit editor. A code or file is someone else's input: it is read strictly (by the
   // engine, POST /api/outfit-editor/import, after the page's own reading), shown first (the pieces with their names and
@@ -9643,10 +9643,10 @@
   // "untested ways of wearing" switch right there for pieces worn in a way this save hasn't shown.
   const OSH = {file: '', open: false, text: '', err: null, detail: '', list: null, pick: 0, who: '', slot: '', allow: false, allowSet: false, autoAllow: null, check: null, checking: false, reading: null, src: ''};
   const oshErr = {share_empty: 'Paste a code first, or open an outfit file.',
-    share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,000 characters.',
-    share_not_code: 'That isn’t an outfit code. Outfit codes start with SG1-L- (Lucia) or SG1-J- (Jason).',
+    share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,500 characters.',
+    share_not_code: 'That isn’t an outfit code. Outfit codes start with SG2-L- or SG1-L- (Lucia), SG2-J- or SG1-J- (Jason).',
     share_version: 'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
-    share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it.',
+    share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it, or if you typed it, check each character.',
     share_bad_code: 'This code adds up, but what is in it isn’t a valid outfit, so it wasn’t read.',
     share_bad_file: 'That file isn’t a valid Save Garage outfit file, so it wasn’t read.',
     share_too_big: 'That file is too big for an outfit file (more than 50 outfits, or over 256 KB).'};
@@ -9756,7 +9756,7 @@
     }
     if (o && o.character === who && !OSH.check && !OSH.checking) oshCheck(s.file, who);
     const input = `<div class="osh-in"><label class="osh-lab" for="osh-code">Outfit code</label>
-        <textarea id="osh-code" class="in" data-osh="code" rows="3" placeholder="SG1-L-…" spellcheck="false" autocomplete="off" autocapitalize="off" data-no-i18n>${esc(OSH.text)}</textarea>
+        <textarea id="osh-code" class="in" data-osh="code" rows="3" placeholder="SG2-L-…" spellcheck="false" autocomplete="off" autocapitalize="off" data-no-i18n>${esc(OSH.text)}</textarea>
         <div class="row"><button type="button" class="btn small primary" data-act="osh-read">${ic('search')}<span>Read the code</span></button>
           <label class="btn small quiet file-btn">${ic('upload')}<span>Open outfit file</span><input type="file" accept=".json,application/json" data-osh="file" class="vh"></label>
           <button type="button" class="btn small quiet" data-act="osh-close">Close</button></div></div>`;
@@ -9818,7 +9818,7 @@
       }
     }
     return `<section class="osh-imp" aria-labelledby="osh-h"><div class="w3e-sec-h"><h4 class="w3e-h" id="osh-h">Import a shared outfit</h4></div>
-      <p class="w3e-fine">Paste a code someone shared (it starts with SG1-), or open an outfit file (.sgoutfit.json). You see the outfit and what the check says before anything changes.</p>
+      <p class="w3e-fine">Paste a code someone shared (it starts with SG2- or SG1-), or open an outfit file (.sgoutfit.json). You see the outfit and what the check says before anything changes.</p>
       ${input}${err}${prev}</section>`;
   }
   async function onShare(a, b) {
@@ -11304,7 +11304,7 @@
     + Object.values(gaDraft(file).shared || {}).filter(x => x.spot).length;
 
   // ---- Share a car and Import a shared car (engine/vehicleshare.py, docs/vehicle-share.md; EXPERIMENTAL: two
-  // shared cars loaded on one PS5, docs/vehicle-share.md "PS5 test"). A parked car with a record of its own shares as a code (SGV1-..., to paste in a chat) or a .sgvehicle.json
+  // shared cars loaded on one PS5, docs/vehicle-share.md "PS5 test"). A parked car with a record of its own shares as a code (SGV2-... since 1.57.0, SGV1- before; to paste in a chat) or a .sgvehicle.json
   // file: its model and configuration, every part word, the rows under it (mod items, upgrades, wear, the trunk), its
   // plate and its name in the phone app; never the save's own identities, trackers or the trunk's cargo. A code or file
   // is someone else's input: the engine reads it (POST /api/garage/import), the page shows it with Save Garage's checks
@@ -11315,7 +11315,7 @@
   const vshErr = {
     share_empty: 'Paste a code first, or open a vehicle file.',
     share_too_long: 'That is too long to be a vehicle code.',
-    share_not_code: 'That isn’t a vehicle code. Vehicle codes start with SGV1-.',
+    share_not_code: 'That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.',
     share_outfit_code: 'That is an outfit code. Import it in the Outfit editor, under Wardrobe.',
     share_version: 'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
     share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it.',
@@ -11493,7 +11493,7 @@
     const G = S.garage[s.file], X = gaIndex(G), g = gaDraft(s.file);
     if (VSH.file !== s.file) vshReset(s.file);
     const input = `<div class="osh-in"><label class="osh-lab" for="vsh-code">Vehicle code</label>
-        <textarea id="vsh-code" class="in" data-vsh="code" rows="3" placeholder="SGV1-…" spellcheck="false" autocomplete="off" autocapitalize="off" data-no-i18n>${esc(VSH.text)}</textarea>
+        <textarea id="vsh-code" class="in" data-vsh="code" rows="3" placeholder="SGV2-…" spellcheck="false" autocomplete="off" autocapitalize="off" data-no-i18n>${esc(VSH.text)}</textarea>
         <div class="row"><button type="button" class="btn small primary" data-act="vsh-read">${ic('search')}<span>Read the code</span></button>
           <label class="btn small quiet file-btn">${ic('upload')}<span>Open vehicle file</span><input type="file" accept=".json,application/json" data-vsh="file" class="vh"></label>
           ${VSH.cars || VSH.err ? '<button type="button" class="btn small quiet" data-act="vsh-clear">Clear</button>' : ''}</div></div>`;
@@ -11521,7 +11521,7 @@
         ${v.shareable && v.key ? vshMenu(v.key, label) : `<span class="w3e-fine vsh-why" title="${esc(T(vshSays(why)))}">${esc(T(VSH_WHY_SHORT[why] || 'Can’t be shared'))}</span>`}</li>`;
     }).join('');
     return `<div class="group vsh"><div class="section-head"><h3>Import a shared car</h3>${riskTag('share')}
-        <p>Paste a code someone shared (it starts with SGV1-), or open a vehicle file (.sgvehicle.json). You see the car and what Save Garage’s checks say about it in this save before anything changes. It goes in with its parts, upgrades, plate and phone-app name, under new identities of this save.</p></div>
+        <p>Paste a code someone shared (it starts with SGV2- or SGV1-), or open a vehicle file (.sgvehicle.json). You see the car and what Save Garage’s checks say about it in this save before anything changes. It goes in with its parts, upgrades, plate and phone-app name, under new identities of this save.</p></div>
       ${input}${err}${prev}${pending}</div>
       <div class="group vsh"><div class="section-head"><h3>Share your cars</h3>${riskTag('share')}
         <p>A code holds a parked car’s model and configuration, every part (paint, rims, body kit, roof, lights…), its upgrades and mod rows, its plate and its name in the phone app. Never your save’s own identities, trackers or what is in the trunk.</p></div>
@@ -15287,6 +15287,10 @@
   // preset is applied; a word in more than one list keeps its list's joaat (8 bytes), and a list set to stock is its
   // joaat. Layout: 2, the name (its length first), the model, then the count and the words, the count and the pairs, the
   // count and the stock lists, all big-endian, then CRC-32 of "SGP2" and those bytes. SGP1 codes still import.
+  // SGP3 (1.57.0, sharecode2-157: the owner's "a cleaner share code instead of it being so long"): the same parts as
+  // SGP2, the model, lists and parts as places in Save Garage's own tables and the name in 6 bits a letter, in
+  // Crockford's base32 with a dash every 5 (ui/sharecode2.js presetEncode, presetDecode). Every Code is SGP3; SGP1 and
+  // SGP2 codes still import as before.
   const ST_PRE_KEY = 'sg-studio-presets', ST_PRE_PREFIX = 'SGP1', ST_PRE_PREFIX2 = 'SGP2';
   // a part is [its list's joaat, its word]; from an SGP2 code the list may be '' (found from the word on apply)
   const stPreOk = p => !!p && typeof p.name === 'string' && /^[0-9a-f]{8}$/.test(p.model || '') && Array.isArray(p.items) && p.items.length > 0 && p.items.length <= 255
@@ -15331,6 +15335,7 @@
   // slots: the preset's car's Mod shop lists where known (a word in one of them only goes in alone), else every part
   // keeps its list
   function stPreCode(p, slots = null) {
+    if (globalThis.SGShareCode) return globalThis.SGShareCode.presetEncode(p, slots);     // SGP3 (1.57.0)
     const name = [...new TextEncoder().encode(String(p.name || '').slice(0, 40))].slice(0, 120);
     const inLists = new Map();
     for (const sl of slots || []) for (const o of sl.options || []) inLists.set(o, (inLists.get(o) || 0) + 1);
@@ -15356,6 +15361,12 @@
     const m = /^SGP(\d{1,3})-([A-Za-z0-9_-]*)$/i.exec(t);
     if (!m) return {err: 'not'};
     const ver = +m[1];
+    if (ver === 3) {                                                     // SGP3 (1.57.0, ui/sharecode2.js)
+      let d;
+      try { d = globalThis.SGShareCode.presetDecode(m[2]); } catch (e) { return {err: e?.code === 'share_version' ? 'version' : 'bad'}; }
+      const p = {id: stPreId(), name: d.name.slice(0, 40) || T('Shared preset'), model: d.model, at: Date.now(), items: d.items, shared: true};
+      return new Set(d.items.map(x => x[0] || 'w:' + x[1])).size === d.items.length && stPreOk(p) ? {p} : {err: 'bad'};
+    }
     if (ver !== 1 && ver !== 2) return {err: 'version'};
     if (m[2].length < 14 || m[2].length > 4000 || m[2].length % 4 === 1) return {err: 'bad'};
     let u8;
@@ -20848,7 +20859,7 @@
     ['Story outfits', [W_EDIT, W_WD, 'Saved outfits'], 'mission outfits chapter story looks', {tab: 'wardrobe', wd: 'outfits', ofv: 'story', find: 'Story outfits'}],
     ['Ready-made outfits', [W_EDIT, W_WD, 'Saved outfits'], 'ready made outfits share codes import', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Ready-made outfits'}],
     ['Your outfit slots', [W_EDIT, W_WD, 'Saved outfits'], 'empty replace remove outfit slot download outfits file', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Your outfit slots'}],
-    ['Import a shared outfit', [W_EDIT, W_WD, 'Outfit editor'], 'share code SG1 outfit file import paste', {tab: 'wardrobe', wd: 'editor', find: 'Import a shared outfit'}],
+    ['Import a shared outfit', [W_EDIT, W_WD, 'Outfit editor'], 'share code SG2 SG1 outfit file import paste', {tab: 'wardrobe', wd: 'editor', find: 'Import a shared outfit'}],
     ['Outfit editor', [W_EDIT, W_WD], 'outfit editor build custom outfit hash pieces 3d costume bondage suit gimp latex bodysuit furry mascot animal onesie fursuit tail mermaid antlers werewolf rabbit bunny mask try on other characters', {tab: 'wardrobe', wd: 'editor'}],
     // 1.54.0: the costume looks under Ready-made outfits (moddedlooks.py, group 'costume')
     ['Costume looks', [W_EDIT, W_WD, 'Saved outfits'], 'costume costumes furry fursuit mascot animal onesie bunny rabbit werewolf cat eagle reindeer merman mermaid firefighter pilot doctor maid devil demon halloween dress up', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Costume looks'}],
@@ -24123,9 +24134,10 @@
   // ------------------------------------------------------------ start
   const openHash = () => {
     if (location.hash === '#usage') { S.manualView = 'usage'; S.mainKey = ''; renderMain(); renderStatus?.(); return; }
-    // a shared look's link (#wdx=SG1-L-... or SG1-J-..., ui/wardrobe/share.js LINK_PREFIX): the new Wardrobe, on for this
-    // visit (the switch isn't stored), on the code's character; its Share module reads the link and puts the look on
-    const m = /^#wdx=(?:SG1-([LJ])-)?/i.exec(location.hash);
+    // a shared look's link (#wdx=SG2-L-... or SG2-J-..., SG1- before 1.57.0, ui/wardrobe/share.js LINK_PREFIX): the new
+    // Wardrobe, on for this visit (the switch isn't stored), on the code's character; its Share module reads the link
+    // and puts the look on
+    const m = /^#wdx=(?:SG[12]-([LJ])-)?/i.exec(location.hash);
     if (!m) return;
     NW3.on = true; NW3.failed = ''; NW3.reveal = true;
     if (m[1]) S.wd.who = m[1].toUpperCase() === 'J' ? 'jason' : 'lucia';

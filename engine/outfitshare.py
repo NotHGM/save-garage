@@ -7,7 +7,11 @@ writes a save: an imported outfit goes into the Outfit editor's draft like any o
 through outfiteditor.check (the other character's pieces, unowned, costume, unverified, hidden and so on, with the
 outfit's own allow switches) before Save outfit writes anything. docs/outfit-share.md has the format for other tools.
 
-THE CODE: SG1-L-<base64url> (Lucia) or SG1-J-<base64url> (Jason)
+THE CODE (1.57.0): SG2-L-<data> (Lucia) or SG2-J-<data> (Jason), sharecode2.py: the same outfit in about half the
+  characters (its garments, StateNames and name as places in Save Garage's own tables, Crockford base32 in groups of 5).
+  encode writes SG2; decode reads SG2 and SG1 (encode_sg1 still writes SG1, for the tests and other tools).
+
+THE OLD CODE: SG1-L-<base64url> (Lucia) or SG1-J-<base64url> (Jason)
   SG1 is the format's version. The base64url text (RFC 4648 section 5, no padding) is a small big-endian binary:
     label   u32      the outfit's name (WardrobeName, a hash of a game text label)
     flag    u16      0-999
@@ -52,15 +56,18 @@ import struct
 import zlib
 
 import featurelib as fl
+import sharecode2 as sc2
 
-VERSION = 1
+VERSION = 1                                               # SG1, the old code (_decode reads it as 1.56.0 did)
+VERSION2 = sc2.OUTFIT_VERSION                             # SG2, the code encode writes (1.57.0)
 PREFIX = 'SG%d' % VERSION
 FILE_FORMAT, FILE_VERSION, FILE_EXT = 'save-garage-outfits', 1, '.sgoutfit.json'
 LEGACY_FORMAT = 'save-garage-outfit'                      # outfiteditor.export, 1.51.0
 WHO = {'L': 'lucia', 'J': 'jason'}
 LETTER = {v: k for k, v in WHO.items()}
 MAX_KITS = 60                                             # outfiteditor.MAX_KITS
-MAX_CODE = 1000                                           # characters, after taking out spaces and line breaks
+MAX_CODE = 1500                                           # characters, after taking out spaces and line breaks (1.57.0: SG2's worst
+#                                                           case, 60 garments and StateNames no table has, is 1,331; SG1's 742)
 MAX_FILE = 256 * 1024                                     # bytes
 MAX_OUTFITS = 50
 MAX_NAME = 100
@@ -83,7 +90,27 @@ def _h(v):
 
 # ---------------------------------------------------------------- the code
 def encode(who, kits, label, flag=0):
-    """One outfit -> its code. kits [[garment hex, state hex]] (or ints); label and the states as hex or ints."""
+    """One outfit -> its code, SG2 (1.57.0). kits [[garment hex, state hex]] (or ints); label and the states as hex or
+    ints."""
+    letter, ks, lab = _checked(who, kits, label, flag)
+    return sc2.encode_outfit(letter, ks, lab, flag)
+
+
+def _checked(who, kits, label, flag):
+    if who not in LETTER:
+        raise _err('share_bad_code', 'character')
+    n = lambda v: v if isinstance(v, int) and not isinstance(v, bool) else int(v, 16)
+    ks = [(n(g), n(s)) for g, s in kits]
+    lab = n(label) if label not in (None, '') else 0
+    if len(ks) > MAX_KITS or not 0 <= flag <= 999 or not all(0 < g <= 0xffffffff and 0 < s <= 0xffffffff for g, s in ks) \
+            or not 0 <= lab <= 0xffffffff or len({g for g, _ in ks}) != len(ks):
+        raise _err('share_bad_code', 'outfit')
+    _check_outfit(ks, lab, flag, 'share_bad_code')
+    return LETTER[who], ks, lab
+
+
+def encode_sg1(who, kits, label, flag=0):
+    """One outfit -> its old SG1 code (what Save Garage 1.52.0 to 1.56.0 wrote; for the tests and other tools)."""
     if who not in LETTER:
         raise _err('share_bad_code', 'character')
     n = lambda v: v if isinstance(v, int) and not isinstance(v, bool) else int(v, 16)
@@ -169,12 +196,25 @@ def decode(text):
     err = None
     for t in cs:
         try:
-            return _decode(t)
+            return _decode_any(t)
         except fl.FeatureError as e:
             if str(e) != 'share_checksum':
                 raise
             err = e
     raise err
+
+
+def _decode_any(t):
+    """One candidate: SG2 (sharecode2.decode_outfit), else as 1.56.0 read it (_decode: SG1, the errors for the rest)."""
+    m = re.fullmatch(r'(?i)SG(\d{1,3})-([A-Za-z])-(.*)', t)
+    if not m or int(m.group(1)) != VERSION2:
+        return _decode(t)
+    letter = m.group(2).upper()
+    if letter not in WHO:
+        raise _err('share_bad_code', 'character')
+    label, flag, kits = sc2.decode_outfit(letter, m.group(3))
+    _check_outfit(kits, label, flag, 'share_bad_code')
+    return {'character': WHO[letter], 'label': _h(label), 'flag': flag, 'kits': [[_h(g), _h(s)] for g, s in kits]}
 
 
 def _decode(t):

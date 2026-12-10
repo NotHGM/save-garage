@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The new Wardrobe's Share sheet (lane G, ui/wardrobe/share.js; CONTRACT.md "share.js"): the look as an SG1 code, an
+"""The new Wardrobe's Share sheet (lane G, ui/wardrobe/share.js; CONTRACT.md "share.js"): the look as an SG2 code (SG1 before 1.57.0), an
 .sgoutfit.json file and a web demo link that read back to the same look; Import of a code, file or link checked before
 anything is worn (another character's code refused with its reason, pieces for the other body or unknown to Save
 Garage left out and listed, the engine's reading and check counting when there is one); wearing it as one undo step;
@@ -93,11 +93,13 @@ const f = w.share.file();
 out.file = SGOutfitShare.parseFile(f);
 out.back = w.share.readLink('https://savegarage.dev/demo/' + out.link);
 out.notOurs = [w.share.readLink('#usage'), w.share.readLink(''), w.share.readLink('#wdx=SG1-L-AAAA')];
+// a link made by 1.52.0 to 1.56.0 (an SG1 code) still opens the look
+out.old = w.share.readLink('https://savegarage.dev/demo/#wdx=' + SGOutfitShare.encodeSG1('lucia', [['0008a1ae', ST2], ['2b3c4d5e', BASE]], 'cbe62f7c', 0));
 out.card = await w.share.card();
 out.kind = [Sh.textKind(f), Sh.textKind('x ' + out.link), Sh.textKind(c)];
 ''')
         self.assertEqual(out['empty'], ['', '', ''], 'nothing worn, nothing to share')
-        self.assertTrue(out['code'].startswith('SG1-L-'))
+        self.assertTrue(out['code'].startswith('SG2-L-'))                     # 1.57.0: the shorter SG2 code
         self.assertEqual(out['decoded']['character'], 'lucia')
         self.assertEqual(out['decoded']['kits'], [['0008a1ae', '9f00aa11'], ['2b3c4d5e', '44e21c90']], 'a piece with no state goes as the usual way of wearing')
         self.assertEqual(out['decoded']['label'], 'cbe62f7c', 'a look with no name is the game’s "Outfit"')
@@ -108,6 +110,7 @@ out.kind = [Sh.textKind(f), Sh.textKind('x ' + out.link), Sh.textKind(c)];
         self.assertEqual(out['back']['outfit']['who'], 'lucia')
         self.assertEqual([p['id'] for p in out['back']['outfit']['pieces']], ['0008a1ae', '2b3c4d5e'])
         self.assertEqual(out['notOurs'], [None, None, None])
+        self.assertEqual([p['id'] for p in out['old']['outfit']['pieces']], ['0008a1ae', '2b3c4d5e'])
         self.assertIsNone(out['card'], 'no DOM, no card')
         self.assertEqual(out['kind'], ['file', 'link', 'code'])
 
@@ -194,7 +197,7 @@ const w = world();
 const c = SGOutfitShare.encode('lucia', [['0008a1ae', BASE]], 'cbe62f7c', 0);
 const typo = c.slice(0, -2) + (c.endsWith('A') ? 'BB' : 'AA');
 out.errs = [];
-for (const t of ['', 'hello there', typo, 'SG2-L-AAAA', '{"format": "save-garage-outfits", "version": 1, "outfits": []}', '{nope', 'x'.repeat(5000), '#wdx=' + typo])
+for (const t of ['', 'hello there', typo, 'SG3-L-AAAA', '{"format": "save-garage-outfits", "version": 1, "outfits": []}', '{nope', 'x'.repeat(5000), '#wdx=' + typo])
   out.errs.push((await w.share.importText(t)).error);
 out.linkSource = (await w.share.importText('https://savegarage.dev/demo/#wdx=' + typo)).source;
 ''')

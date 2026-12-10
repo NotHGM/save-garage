@@ -21,7 +21,13 @@ WHAT A SHARED CAR IS (the car dict, the same in a code, a file and the API)
   marker, what is in the trunk (bags and their contents under the trunk row: cargo, not the car), and the plate_text
   words when the record holds its own plate (garage.py PLATE WORD; the plate is in the code).
 
-THE CODE: SGV1-<base64url>
+THE CODE (1.57.0): SGV2-<base62>, sharecode2.py: the same car as SGV1 in fewer characters and only letters and digits
+  (base62, nothing a chat's markdown changes). The model and preset as places in Save Garage's tables, a mod-shop row's
+  item as "the item of the car's own part word for this slot" (one bit for most of them), a 24-bit checksum; the words
+  as SGV1 writes them (the frozen tables, then the words added since). encode writes SGV2; decode reads SGV2 and SGV1
+  (encode_v1 still writes SGV1). docs/vehicle-share.md has the layout.
+
+THE OLD CODE: SGV1-<base64url>
   base64url (RFC 4648 section 5, no padding) of a big-endian bit string, zero-padded to a byte, then the CRC-32 (zlib)
   of b'SGV1' + those bytes, 4 bytes. docs/vehicle-share.md has the bit layout. Known part words, items and slot suffixes
   are indices into the frozen tables of vehicleshare_data.py; unknown ones are written whole (raw 32 bits), so every car
@@ -71,10 +77,13 @@ import garagestock as gs
 import standout
 import standoutdata as sd
 import vehiclenames as vn
+import sharecode2 as sc2
 import vehicleshare_data as vd
 
-VERSION = 1
+VERSION = 1                           # SGV1, the old code (still read)
 PREFIX = 'SGV%d' % VERSION
+VERSION2 = 2                          # SGV2, the code encode writes (1.57.0)
+PREFIX2 = 'SGV%d' % VERSION2
 FILE_FORMAT, FILE_VERSION, FILE_EXT = 'save-garage-vehicles', 1, '.sgvehicle.json'
 MAX_CODE = 8000                       # characters, after taking out spaces and line breaks (the longest real car: ~1,300)
 MAX_FILE = 1024 * 1024                # bytes
@@ -310,7 +319,13 @@ def check_car(car, code='share_bad_code'):
 
 # ---------------------------------------------------------------- the code
 def encode(car, use_base=True):
-    """A car dict -> its code. use_base False writes the words without a build to start from (for measuring)."""
+    """A car dict -> its code, SGV2 (1.57.0). use_base False writes the words without a build to start from (for
+    measuring)."""
+    return encode2(car, use_base)
+
+
+def encode_v1(car, use_base=True):
+    """A car dict -> its old SGV1 code (what 1.52.0 to 1.56.0 wrote; for the tests and the measurements)."""
     car = check_car(car)
     mh = int(car['model'], 16)
     m = g.MODELS.get(mh)
@@ -410,13 +425,15 @@ def clean(text):
 
 
 def decode(text):
-    """A code -> the car dict. Raises the codes under REFUSED."""
+    """A code (SGV2 or SGV1) -> the car dict. Raises the codes under REFUSED."""
     t = clean(text)
     if re.fullmatch(r'(?i)SG\d{1,3}-[LJ]-.*', t):
         raise _err('share_outfit_code')
     m = re.fullmatch(r'(?i)SGV(\d{1,3})-(.*)', t)
     if not m:
         raise _err('share_not_code')
+    if int(m.group(1)) == VERSION2:
+        return _decode2(m.group(2))[0]
     if int(m.group(1)) != VERSION:
         raise _err('share_version', m.group(1))
     data = m.group(2)
@@ -503,6 +520,285 @@ def _index(i, n):
     if i >= n:
         raise ValueError('index')
     return i
+
+
+# ---------------------------------------------------------------- the SGV2 code (1.57.0, sharecode2.py)
+# After the checksum (sharecode2.to_base62), as bits:
+#   gamma(set - 1)                       the table set (sharecode2.py TABLE SETS)
+#   ref MODELS                           the model
+#   1 bit (+ ref PRESETS)                the preset, or none
+#   1 bit (+7+7), 2 bits (+48)           the name and the plate, as SGV1
+#   2 bits and the words                 as SGV1 (a build's key as ref PRESETS), a word against WORDS2: SGV1's frozen
+#                                        words, then the set's sharecode2 words, in SGV1's tiers
+#   gamma(rows), then each row: its slot (SGV1's codes, the suffix against SUFFIXES2), its item, equipped, quantity (SGV1)
+#   An item: where the car has part words whose mod-shop item goes at this slot (ROWITEMS, "cands"), 0 and its place
+#   among them (1 bit and no more for most rows); else where it is the item of one of the car's part words (any slot,
+#   "own"), 10 and its place among those; else 11 and ref ITEMS2 (SGV1's frozen items, then the set's). A choice that
+#   can't be taken isn't written (no cands: no first bit; no own: no second).
+_V2 = {}
+
+
+def _v2(t):
+    """The SGV2 tables of set t: (word index, words, item index, items, suffixes, {word: [(item, suffix)]})."""
+    if t not in _V2:
+        words = vd.WORDS + sc2.table('words', t)
+        items = vd.ITEMS + sc2.table('items', t)
+        rows = {}
+        for w, it, s in sc2.table('rowitems', t):
+            rows.setdefault(w, []).append((it, s))
+        _V2[t] = ({w: i for i, w in enumerate(words)}, words, {x: i for i, x in enumerate(items)}, items,
+                  vd.SUFFIXES + sc2.table('suffixes', t), rows)
+    return _V2[t]
+
+
+def _put_word2(w, x, T):
+    i = T[0].get(x)
+    if i is not None:
+        for prefix, plen, bits, base in WORD_TIERS:
+            if i - base < 1 << bits:
+                w.put(prefix, plen)
+                w.put(i - base, bits)
+                return
+    w.put(0b111, 3)
+    w.put(x, 32)
+
+
+def _word2_bits(x, T):
+    i = T[0].get(x)
+    if i is not None:
+        for _, plen, bits, base in WORD_TIERS:
+            if i - base < 1 << bits:
+                return plen + bits
+    return 35
+
+
+def _get_word2(r, T):
+    for prefix, plen, bits, base in WORD_TIERS:
+        if r.get(1) == 0:
+            i = base + r.get(bits)
+            if i >= len(T[1]):
+                raise ValueError('word index')
+            return T[1][i]
+    return r.get(32)
+
+
+def _uniq(xs):
+    out = []
+    for x in xs:
+        if x not in out:
+            out.append(x)
+    return out
+
+
+def _row_choices(words, slot, mname, T):
+    """(cands, own): the items the car's part words put at this slot, and the items of any of its part words."""
+    own, cands = [], []
+    for wd in words:
+        for it, s in T[5].get(wd, ()):
+            own.append(it)
+            if mname and J('slotid_vmod_%s_base_%s' % (mname, s)) & M32 == slot:
+                cands.append(it)
+    return _uniq(cands), _uniq(own)
+
+
+def _width(n):
+    return max(n - 1, 0).bit_length()
+
+
+def _put_item2(w, item, cands, own, t, T):
+    if cands:
+        if item in cands:
+            w.put(0, 1)
+            w.put(cands.index(item), _width(len(cands)))
+            return
+        w.put(1, 1)
+    if own:
+        if item in own:
+            w.put(0, 1)
+            w.put(own.index(item), _width(len(own)))
+            return
+        w.put(1, 1)
+    n = len(T[3])
+    k = n.bit_length()
+    i = T[2].get(item)
+    if i is None:
+        w.put(n, k)
+        w.put(item, 32)
+    else:
+        w.put(i, k)
+
+
+def _get_item2(r, cands, own, T):
+    if cands and r.get(1) == 0:
+        return cands[_index(r.get(_width(len(cands))), len(cands))]
+    if own and r.get(1) == 0:
+        return own[_index(r.get(_width(len(own))), len(own))]
+    n = len(T[3])
+    i = r.get(n.bit_length())
+    if i == n:
+        return r.get(32)
+    return T[3][_index(i, n)]
+
+
+def _bits2(car, t, use_base):
+    T = _v2(t)
+    mh = int(car['model'], 16)
+    m = g.MODELS[mh]
+    w = sc2.Writer()
+    sc2.put_set(w, t)
+    sc2.put_ref(w, 'models', t, mh)
+    preset = int(car['preset'], 16)
+    w.put(1 if preset else 0, 1)
+    if preset:
+        sc2.put_ref(w, 'presets', t, preset)
+    n1, n2 = (int(x, 16) for x in car['name'])
+    w.put(1 if (n1 or n2) else 0, 1)
+    if n1 or n2:
+        w.put(vn.INDEX[n1] if n1 else 0, 7)
+        w.put(vn.INDEX[n2] if n2 else 0, 7)
+    plate = car['plate']
+    if plate in PLACEHOLDERS:
+        w.put(PLACEHOLDERS.index(plate), 2)
+    else:
+        w.put(2, 2)
+        for c in plate:
+            w.put(PLATE_ALPHABET.index(c), 6)
+    words = [int(x, 16) for x in car['words']]
+    best = (_gamma_bits(len(words) - 1) + sum(_word2_bits(x, T) for x in words), None)
+    if use_base:
+        for kind, key, base in bases(mh):
+            ops = _diff(base, words)
+            bits = 2 + (sc2.ref_bits('presets', t, key) if kind == BASE_BUILD else 0) + 16 + \
+                sum(_gamma_bits(c) + _gamma_bits(d) + _gamma_bits(len(i)) + sum(_word2_bits(x, T) for x in i) for c, d, i in ops)
+            if bits < best[0]:
+                best = (bits, (kind, key, base, ops))
+    if best[1] is None:
+        w.put(BASE_NONE, 2)
+        w.gamma(len(words) - 1)
+        for x in words:
+            _put_word2(w, x, T)
+    else:
+        kind, key, base, ops = best[1]
+        w.put(kind, 2)
+        if kind == BASE_BUILD:
+            sc2.put_ref(w, 'presets', t, key)
+        w.put(_fingerprint(base), 16)
+        for c, d, ins in ops:
+            w.gamma(c)
+            w.gamma(d)
+            w.gamma(len(ins))
+            for x in ins:
+                _put_word2(w, x, T)
+    sfx = {J('slotid_vmod_%s_base_%s' % (m['name'], s)) & M32: i for i, s in enumerate(T[4])} if m['name'] else {}
+    sw = _width(len(T[4]))
+    w.gamma(len(car['rows']))
+    for item, slot, eq, qty in car['rows']:
+        item, slot = int(item, 16), int(slot, 16)
+        if slot in sfx:
+            w.put(0, 1)
+            w.put(sfx[slot], sw)
+        elif slot == g.S_TRUNK:
+            w.put(0b10, 2)
+        elif slot == g.S_REGISTRATION:
+            w.put(0b110, 3)
+        else:
+            w.put(0b111, 3)
+            w.put(slot, 32)
+        cands, own = _row_choices(words, slot, m['name'], T)
+        _put_item2(w, item, cands, own, t, T)
+        w.put(1 if eq else 0, 1)
+        w.put(1 if qty != 1 else 0, 1)
+        if qty != 1:
+            w.gamma(qty - 2)
+    return w.bits()
+
+
+def encode2(car, use_base=True):
+    """A car dict -> its SGV2 code, with the table set that gives the shortest code (ties: the oldest)."""
+    car = check_car(car)
+    if int(car['model'], 16) not in g.MODELS:
+        raise _err('share_unknown_model')
+    best = None
+    for t in range(1, sc2.SETS + 1):
+        v, n = _bits2(car, t, use_base)
+        if best is None or n < best[1]:
+            best = (v, n)
+    return '%s-%s' % (PREFIX2, sc2.to_base62(PREFIX2, *best))
+
+
+def _decode2(data):
+    """The base62 data of an SGV2 code -> (car dict, how its words are written: BASE_NONE...)."""
+    v, n = sc2.from_base62(PREFIX2, data)
+    try:
+        r = sc2.Reader(v, n)
+        t = sc2.get_set(r)
+        T = _v2(t)
+        mh = sc2.get_ref(r, 'models', t)
+        preset = sc2.get_ref(r, 'presets', t) if r.get(1) else 0
+        n1 = n2 = 0
+        if r.get(1):
+            i1, i2 = r.get(7), r.get(7)
+            if i1 > len(vn.NAMES) or i2 > len(vn.NAMES) or not (i1 or i2):
+                raise ValueError('name')
+            n1 = vn.NAMES[i1 - 1][1] if i1 else 0
+            n2 = vn.NAMES[i2 - 1][1] if i2 else 0
+        pk = r.get(2)
+        if pk == 3:
+            raise ValueError('plate')
+        plate = PLACEHOLDERS[pk] if pk < 2 else ''.join(PLATE_ALPHABET[_index(r.get(6), len(PLATE_ALPHABET))] for _ in range(8))
+        m = g.MODELS.get(mh)
+        if m is None:
+            raise _err('share_unknown_model')
+        kind = r.get(2)
+        if kind == BASE_NONE:
+            nw = r.gamma() + 1
+            if nw > MAX_WORDS:
+                raise ValueError('words')
+            words = [_get_word2(r, T) for _ in range(nw)]
+        else:
+            key = sc2.get_ref(r, 'presets', t) if kind == BASE_BUILD else 0
+            fp = r.get(16)
+            base = _base(mh, kind, key)
+            if base is None or _fingerprint(base) != fp:
+                raise _err('share_base_changed')
+            words, at = [], 0
+            while True:
+                c, d, k = r.gamma(), r.gamma(), r.gamma()
+                if at + c + d > len(base) or len(words) + c + k > MAX_WORDS:
+                    raise ValueError('words')
+                words += base[at:at + c]
+                at += c + d
+                words += [_get_word2(r, T) for _ in range(k)]
+                if at == len(base):
+                    break
+        sw = _width(len(T[4]))
+        nrows = r.gamma()
+        if nrows > MAX_ROWS:
+            raise ValueError('rows')
+        rows = []
+        for _ in range(nrows):
+            if r.get(1) == 0:
+                if not m['name']:
+                    raise ValueError('slot')
+                slot = J('slotid_vmod_%s_base_%s' % (m['name'], T[4][_index(r.get(sw), len(T[4]))])) & M32
+            elif r.get(1) == 0:
+                slot = g.S_TRUNK
+            elif r.get(1) == 0:
+                slot = g.S_REGISTRATION
+            else:
+                slot = r.get(32)
+            cands, own = _row_choices(words, slot, m['name'], T)
+            item = _get_item2(r, cands, own, T)
+            eq = bool(r.get(1))
+            qty = r.gamma() + 2 if r.get(1) else 1
+            rows.append([_h(item), _h(slot), eq, qty])
+        if r.left():
+            raise ValueError('bits left over')
+    except ValueError as e:
+        raise _err('share_bad_code', str(e)) from e
+    car = {'model': _h(mh), 'preset': _h(preset), 'name': [_h(n1), _h(n2)], 'plate': plate,
+           'words': [_h(w) for w in words], 'rows': rows}
+    return check_car(car), kind
 
 
 # ---------------------------------------------------------------- the file
@@ -682,6 +978,8 @@ def export(b, key, parking=False):
 
 def _code_base(code):
     """'stock', 'donor', 'build' or None: what the words of a code are written against (for the page and the docs)."""
+    if code.upper().startswith(PREFIX2 + '-'):
+        return {BASE_NONE: None, BASE_STOCK: 'stock', BASE_DONOR: 'donor', BASE_BUILD: 'build'}[_decode2(code.split('-', 1)[1])[1]]
     raw = base64.urlsafe_b64decode(code.split('-', 1)[1] + '=' * (-len(code.split('-', 1)[1]) % 4))
     r = _Reader(raw[:-4])
     r.get(32)

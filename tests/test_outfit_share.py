@@ -1,5 +1,5 @@
 """Outfit share codes and outfit files (engine/outfitshare.py, ui/outfitshare.js, docs/outfit-share.md; 1.52.0, a
-player's "share outfits via codes or through files"): round trips, the page's and the engine's code and file being the
+player's "share outfits via codes or through files"; 1.57.0 the shorter SG2 codes, SG1 still read): round trips, the page's and the engine's code and file being the
 same, a typo anywhere caught by the checksum, the limits, someone else's malicious input (huge, bad hashes, script tags,
 unknown fields), the other character's outfit, and an imported outfit going through the Outfit editor's own check (the
 synthetic saves of test_outfits; nothing from a real save). The JavaScript half runs under Node when Node is installed."""
@@ -21,6 +21,7 @@ import featurelib as fl
 import outfitdata as D
 import outfiteditor as X
 import outfitshare as S
+import sharecode2 as sc2
 import test_outfits as T
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -62,29 +63,96 @@ def rand_kits(n, seed=1):
     return out
 
 
+CROCK = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+
+
+def sg2_code(letter, fields):
+    """An SG2 code from raw bit fields [(value, nbits)] with a correct checksum (what a crafted code looks like)."""
+    w = sc2.Writer()
+    for x, n in fields:
+        w.put(x, n)
+    return 'SG2-%s-%s' % (letter, sc2.to_crockford('SG2' + letter, *w.bits()))
+
+
 class Code(unittest.TestCase):
+    """1.57.0: encode writes SG2 (engine/sharecode2.py); every SG1 code still reads exactly as before."""
+
     def test_round_trip_every_bundled_outfit(self):
         for o in D.OUTFITS:
             with self.subTest(o['name']):
+                want = {'character': o['who'], 'label': o['label'], 'flag': o['flag'], 'kits': [list(k) for k in o['kits']]}
                 c = S.encode(o['who'], o['kits'], o['label'], o['flag'])
-                self.assertTrue(c.startswith('SG1-%s-' % ('L' if o['who'] == 'lucia' else 'J')))
-                self.assertEqual(S.decode(c), {'character': o['who'], 'label': o['label'], 'flag': o['flag'], 'kits': [list(k) for k in o['kits']]})
+                self.assertRegex(c, r'^SG2-%s-[0-9A-HJKMNP-TV-Z]{1,5}(-[0-9A-HJKMNP-TV-Z]{1,5})*$' % ('L' if o['who'] == 'lucia' else 'J'))
+                self.assertEqual(S.decode(c), want)
+                old = S.encode_sg1(o['who'], o['kits'], o['label'], o['flag'])          # the SG1 code of 1.52.0 to 1.56.0
+                self.assertTrue(old.startswith('SG1-'))
+                self.assertEqual(S.decode(old), want)
+                self.assertLess(len(c), len(old))
+
+    def test_the_sg1_example_reads_as_it_did(self):
+        # the documented example and an outfit a player shared (Discord), read as 1.56.0 read them
+        self.assertEqual(S.decode('SG1-L-y-YvfAAAAUTiHJACXWG6WwDrKGmPAKUKekY'),
+                         {'character': 'lucia', 'label': GENERIC, 'flag': 0, 'kits': [['5d61ba5b', BASE], ['eb28698f', BASE]]})
+        old = 'SG1-J-9ZvCagAAAkTiHJD0-kD2CyoEMqYAmMRPMAADtJ4PAb37awUAa_vcGgCpbGSGAPY0P4cArXL7fgB4JMonAHs9wD0AyQbhyACvHFW5'
+        o = S.decode(old)
+        self.assertEqual((o['character'], o['label'], len(o['kits'])), ('jason', 'f59bc26a', 11))
+        self.assertEqual(S.encode_sg1(o['character'], o['kits'], o['label'], o['flag']), old)
+        new = S.encode(o['character'], o['kits'], o['label'], o['flag'])
+        self.assertEqual(S.decode(new), o)
+        self.assertLess(len(new), len(old) - 25)
+
+    def test_examples_in_the_docs(self):
+        doc = (ROOT / 'docs' / 'outfit-share.md').read_text('utf-8')
+        lines = [x.strip() for x in doc.splitlines()]
+        sg2 = [x for x in lines if x.startswith('SG2-') and ' ' not in x]
+        sg1 = [x for x in lines if x.startswith('SG1-') and ' ' not in x]
+        self.assertEqual(len(sg2), 2)
+        self.assertEqual(S.decode(sg2[0]), S.decode('SG1-L-y-YvfAAAAUTiHJACXWG6WwDrKGmPAKUKekY'))
+        self.assertIn('SG1-L-y-YvfAAAAUTiHJACXWG6WwDrKGmPAKUKekY', sg1)
+        for c in sg2:
+            o = S.decode(c)
+            self.assertEqual(S.encode(o['character'], o['kits'], o['label'], o['flag']), c)
+        self.assertEqual(S.decode(sg2[1]), S.decode(next(x for x in sg1 if x.startswith('SG1-J-'))))
 
     def test_sixty_garments_fit_a_chat_message(self):
-        kits = rand_kits(60)                                       # every StateName different: the longest a code gets
+        kits = rand_kits(60)                                       # every StateName different and no garment known: the longest
         c = S.encode('jason', kits, GENERIC, 999)
-        self.assertEqual(len(c), 742)
-        self.assertLess(len(c), 2000)                              # Discord's limit
+        self.assertLess(len(c), S.MAX_CODE)                        # and Discord's 2,000
+        self.assertEqual(S.MAX_CODE, 1500)
         self.assertEqual(S.decode(c)['kits'], kits)
+        self.assertEqual(len(S.encode_sg1('jason', kits, GENERIC, 999)), 742)
         self.assertEqual(code_of(lambda: S.encode('jason', rand_kits(61), GENERIC)), 'share_bad_code')
 
-    def test_chat_wrapping_is_ignored(self):
-        c = S.encode('lucia', [['5d61ba5b', BASE]], GENERIC)
-        for pasted in ('`%s`' % c, '```\n%s\n```' % c, '  %s\n' % c, c[:20] + '\n' + c[20:], '"%s"' % c, c.lower()[:6] + c[6:]):
-            self.assertEqual(S.decode(pasted)['kits'], [['5d61ba5b', BASE]])
+    def test_chat_wrapping_typing_and_case(self):
+        c = S.encode('lucia', bundled('lucia', 'Police')['kits'], bundled('lucia', 'Police')['label'])
+        want = S.decode(c)
+        data = c[6:]
+        for pasted in ('`%s`' % c, '```\n%s\n```' % c, '  %s\n' % c, c[:20] + '\n' + c[20:], '"%s"' % c, c.lower(),
+                       c[:6] + data.replace('-', ''), c[:6] + data.replace('-', ' '), c[:6] + data.replace('0', 'O').replace('1', 'l'),
+                       'Police look\nCode: **%s**.' % c, 'sg2-l-' + data.replace('1', 'I').lower()):
+            self.assertEqual(S.decode(pasted), want, pasted)
+        self.assertEqual(S.decode(S.encode('lucia', [['5d61ba5b', BASE]], GENERIC))['kits'], [['5d61ba5b', BASE]])
 
     def test_every_one_character_typo_is_caught(self):
         c = S.encode('lucia', bundled('lucia', 'Police')['kits'], bundled('lucia', 'Police')['label'])
+        head = len('SG2-L-')
+        for i in range(head, len(c)):
+            if c[i] == '-':
+                continue
+            for ch in (CROCK[(CROCK.index(c[i]) + 1) % 32], CROCK[(CROCK.index(c[i]) + 17) % 32], 'U', '_', '+'):
+                typo = c[:i] + ch + c[i + 1:]
+                self.assertEqual(code_of(lambda: S.decode(typo)), 'share_checksum', (i, ch))
+        flat = c[:head] + c[head:].replace('-', '')
+        for i in range(head, len(flat) - 1):                       # a character left out, two swapped
+            self.assertEqual(code_of(lambda: S.decode(flat[:i] + flat[i + 1:])), 'share_checksum')
+            if flat[i] != flat[i + 1]:
+                self.assertEqual(code_of(lambda: S.decode(flat[:i] + flat[i + 1] + flat[i] + flat[i + 2:])), 'share_checksum')
+        self.assertEqual(code_of(lambda: S.decode(c[:-1])), 'share_checksum')
+        self.assertEqual(code_of(lambda: S.decode(c + '0')), 'share_checksum')
+        self.assertEqual(code_of(lambda: S.decode(c + 'A')), 'share_checksum')
+
+    def test_sg1_typos_are_still_caught(self):
+        c = S.encode_sg1('lucia', bundled('lucia', 'Police')['kits'], bundled('lucia', 'Police')['label'])
         head = len('SG1-L-')
         alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
         for i in range(head, len(c)):
@@ -95,24 +163,69 @@ class Code(unittest.TestCase):
             self.assertIn(code_of(lambda: S.decode(c[:i] + c[i + 1:])), ('share_checksum',))
             if c[i] != c[i + 1]:
                 self.assertEqual(code_of(lambda: S.decode(c[:i] + c[i + 1] + c[i] + c[i + 2:])), 'share_checksum')
-        self.assertEqual(code_of(lambda: S.decode(c[:-1])), 'share_checksum')
-        self.assertEqual(code_of(lambda: S.decode(c + 'A')), 'share_checksum')
         self.assertEqual(code_of(lambda: S.decode(c[:head] + c[head:].replace('A', '+', 1) if 'A' in c[head:] else c + '+')), 'share_checksum')
 
-    def test_the_character_is_under_the_checksum(self):
+    def test_the_character_and_version_are_under_the_checksum(self):
         c = S.encode('jason', bundled('jason', 'Diver')['kits'], bundled('jason', 'Diver')['label'])
-        self.assertEqual(code_of(lambda: S.decode(c.replace('SG1-J-', 'SG1-L-'))), 'share_checksum')
-        self.assertEqual(code_of(lambda: S.decode(c.replace('SG1-J-', 'SG1-X-'))), 'share_bad_code')
+        self.assertEqual(code_of(lambda: S.decode(c.replace('SG2-J-', 'SG2-L-'))), 'share_checksum')
+        self.assertEqual(code_of(lambda: S.decode(c.replace('SG2-J-', 'SG2-X-'))), 'share_bad_code')
+        self.assertEqual(code_of(lambda: S.decode(c.replace('SG2-', 'SG1-'))), 'share_checksum')   # read as SG1: not base64url's
+        old = S.encode_sg1('jason', bundled('jason', 'Diver')['kits'], bundled('jason', 'Diver')['label'])
+        self.assertEqual(code_of(lambda: S.decode(old.replace('SG1-J-', 'SG1-L-'))), 'share_checksum')
+        self.assertEqual(code_of(lambda: S.decode(old.replace('SG1-', 'SG2-'))), 'share_checksum')
 
     def test_version_and_not_a_code(self):
         c = S.encode('lucia', [['5d61ba5b', BASE]], GENERIC)
-        self.assertEqual(code_of(lambda: S.decode(c.replace('SG1-', 'SG2-'))), 'share_version')
+        self.assertEqual(code_of(lambda: S.decode(c.replace('SG2-', 'SG3-'))), 'share_version')
+        self.assertEqual(code_of(lambda: S.decode(c.replace('SG2-', 'SG0-'))), 'share_version')
         for bad, want in (('', 'share_empty'), ('   \n', 'share_empty'), (None, 'share_empty'), ('hello', 'share_not_code'),
-                          ('SG1L' + c[5:], 'share_not_code'), ('https://example.com/SG1-L-AAAA', 'share_not_code'),
-                          ('SG1-L-' + 'A' * 2000, 'share_too_long'), ('x' * 10 ** 6, 'share_too_long')):
+                          ('SG2L' + c[5:], 'share_not_code'), ('https://example.com/SG2-L-AAAA', 'share_not_code'),
+                          ('SG2-L-' + 'A' * 2000, 'share_too_long'), ('x' * 10 ** 6, 'share_too_long')):
             self.assertEqual(code_of(lambda: S.decode(bad)), want, repr(bad)[:40])
 
-    def test_crafted_codes_with_a_good_checksum(self):
+    def test_a_newer_table_set_is_share_version(self):
+        n = sc2.SETS
+        # set n + 1 (gamma(n)): a Save Garage whose tables grew wrote it; this one can't read it, and says so
+        w = sc2.Writer()
+        w.gamma(n)
+        self.assertEqual(code_of(lambda: S.decode(sg2_code('L', [(w.v, w.n), (0, 2), (0, 1), (0, 6)]))), 'share_version')
+
+    def test_crafted_sg2_codes_with_a_good_checksum(self):
+        t = 1
+        L = lambda name: sc2.ref_width(name, t)
+        gi = sc2.index('garments', t)
+        known = next(iter(gi))
+        base = (sc2.index('states', t)[int(BASE, 16)], L('states'))
+        lab = (sc2.index('labels', t)[int(GENERIC, 16)], L('labels'))
+        head = [(1, 1), (1, 1), (0, 1)]                              # set 1, a name, no flag
+        ok = head + [lab, (0b010, 3), base, (1, 6), (gi[known], L('garments'))]
+        self.assertEqual(S.decode(sg2_code('L', ok))['kits'], [['%08x' % known, BASE]])
+        n_g = sc2.D.VERSIONS[0]['garments']
+        cases = {
+            'bits left over': ok + [(0, 5)],
+            'a 1 in the padding': ok + [(1, 1)],
+            'short': ok[:-1],
+            'garment index past the table': ok[:-1] + [(n_g + 1, L('garments'))],
+            'a known garment written whole': ok[:-1] + [(n_g, L('garments')), (known, 32)],
+            'zero garment': ok[:-1] + [(n_g, L('garments')), (0, 32)],
+            'a garment twice': head + [lab, (0b010, 3), base, (2, 6), (gi[known], L('garments')), (gi[known], L('garments'))],
+            'too many garments': head + [lab, (0b010, 3), base, (61, 6)] + [(i, L('garments')) for i in range(61)],
+            'state index out of range': head + [lab, (0b011, 3), base, base, (1, 6), (gi[known], L('garments')), (2, 1)],
+            'a state listed twice': head + [lab, (0b011, 3), base, base, (2, 6), (gi[known], L('garments')), (0, 1), (gi[known] + 1, L('garments')), (1, 1)],
+            'a state not used': head + [lab, (0b011, 3), base, (0, L('states')), (1, 6), (gi[known], L('garments')), (0, 1)],
+            'flag over 999': [(1, 1), (1, 1), (1, 1), lab, (1000, 10), (0b010, 3), base, (1, 6), (gi[known], L('garments'))],
+            'flag bit and flag 0': [(1, 1), (1, 1), (1, 1), lab, (0, 10), (0b010, 3), base, (1, 6), (gi[known], L('garments'))],
+            'garments without a name': [(1, 1), (0, 1), (0, 1), (0b010, 3), base, (1, 6), (gi[known], L('garments'))],
+            'flag without garments': [(1, 1), (1, 1), (1, 1), lab, (1, 10), (1, 1), (0, 6)],
+        }
+        for what, fields in cases.items():
+            with self.subTest(what):
+                self.assertEqual(code_of(lambda: S.decode(sg2_code('L', fields))), 'share_bad_code')
+        self.assertEqual(code_of(lambda: S.decode('SG2-L-' + '0' * 4)), 'share_checksum')   # nothing but a checksum's worth
+        self.assertEqual(S.decode(sg2_code('J', [(1, 1), (0, 1), (0, 1), (1, 1), (0, 6)])),
+                         {'character': 'jason', 'label': '00000000', 'flag': 0, 'kits': []})
+
+    def test_crafted_sg1_codes_with_a_good_checksum(self):
         lab = struct.pack('>IHB', int(GENERIC, 16), 0, 1) + struct.pack('>I', int(BASE, 16))
         ok = lab + struct.pack('>B', 1) + struct.pack('>IB', 0x5d61ba5b, 0)
         self.assertEqual(S.decode(raw_code('L', ok))['kits'], [['5d61ba5b', BASE]])
@@ -275,13 +388,22 @@ class Page(unittest.TestCase):
             self.assertEqual(c, S.encode(who, kits, label, flag))
         back = self.js(f"return {json.dumps(codes)}.map(c => S.decode(c));")
         self.assertEqual(back, [S.decode(c) for c in codes])
+        old = self.js(f"return {json.dumps(outfits)}.map(([w, k, l, f]) => S.encodeSG1(w, k, l, f));")   # the SG1 writer, kept
+        self.assertEqual(old, [S.encode_sg1(*o) for o in outfits])
+        self.assertEqual(self.js(f"return {json.dumps(old)}.map(c => S.decode(c));"), back)
 
     def test_the_same_refusals(self):
         c = S.encode('lucia', bundled('lucia', 'Police')['kits'], bundled('lucia', 'Police')['label'])
         good = S.build_file([{'character': 'lucia', 'label': GENERIC, 'flag': 0, 'kits': [['5d61ba5b', BASE]], 'name': 'x'}])
         lab = struct.pack('>IHB', int(GENERIC, 16), 0, 1) + struct.pack('>I', int(BASE, 16))
-        inputs = [c[:10] + ('B' if c[10] != 'B' else 'C') + c[11:], c[:-1], c.replace('SG1-L-', 'SG1-J-'), c.replace('SG1', 'SG2'),
-                  'hello', '', 'SG1-L-' + 'A' * 2000, c[:-1] + '+', raw_code('L', lab + b'\x01' + struct.pack('>IB', 0x5d61ba5b, 3)),
+        c1 = S.encode_sg1('lucia', bundled('lucia', 'Police')['kits'], bundled('lucia', 'Police')['label'])
+        ok = [(1, 1), (1, 1), (0, 1), (sc2.index('labels', 1)[int(GENERIC, 16)], sc2.ref_width('labels', 1)), (0b010, 3),
+              (sc2.index('states', 1)[int(BASE, 16)], sc2.ref_width('states', 1)), (1, 6), (5, sc2.ref_width('garments', 1))]
+        inputs = [c[:10] + ('B' if c[10] != 'B' else 'C') + c[11:], c[:-1], c.replace('SG2-L-', 'SG2-J-'), c.replace('SG2', 'SG3'),
+                  c.lower(), c.replace('-', ' ').replace('SG2 L ', 'SG2-L-'), c + 'U', c[:-1] + '_',
+                  sg2_code('L', ok), sg2_code('L', ok + [(0, 5)]), sg2_code('L', ok[:-1]), sg2_code('L', [(0, 1), (0, 1)]),
+                  c1[:10] + ('B' if c1[10] != 'B' else 'C') + c1[11:], c1[:-1], c1.replace('SG1-L-', 'SG1-J-'), c1,
+                  'hello', '', 'SG1-L-' + 'A' * 2000, c1[:-1] + '+', raw_code('L', lab + b'\x01' + struct.pack('>IB', 0x5d61ba5b, 3)),
                   raw_code('L', lab + b'\x01' + struct.pack('>IB', 0x5d61ba5b, 0) + b'\0'), '`%s`' % c]
         got = self.js(f"return {json.dumps(inputs)}.map(t => {{ try {{ S.decode(t); return null; }} catch (e) {{ return e.code; }} }});")
         self.assertEqual(got, [code_of(lambda: S.decode(t)) for t in inputs])
@@ -318,7 +440,9 @@ class Page_(unittest.TestCase):
     NEW = ['Share', 'Copy code', 'Download file', 'Import a shared outfit', 'Open outfit file', 'Read the code', 'Outfit code',
            'Put it in', 'Put it in this outfit', 'Outfits in this file', 'Name in the game:', 'replaced', 'Outfit {0} (empty)',
            'Paste a code first, or open an outfit file.',
-           'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it.',
+           'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it, or if you typed it, check each character.',
+           'That isn’t an outfit code. Outfit codes start with SG2-L- or SG1-L- (Lucia), SG2-J- or SG1-J- (Jason).',
+           'From a code (SG2-… or SG1-…) or an outfit file.',
            'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
            'This outfit is Jason’s, so it can’t go on Lucia: their clothes don’t fit each other. Switch to Jason to import it.',
            'This outfit is Lucia’s, so it can’t go on Jason: their clothes don’t fit each other. Switch to Lucia to import it.',
@@ -328,6 +452,9 @@ class Page_(unittest.TestCase):
     def test_loaded_before_app_js(self):
         html = (ROOT / 'ui' / 'index.html').read_text('utf-8')
         self.assertLess(html.index('src="outfitshare.js"'), html.index('src="app.js"'))
+        # 1.57.0: the short codes' tables and code before it (ui/sharecode2.js)
+        self.assertLess(html.index('src="sharecode2-data.js"'), html.index('src="sharecode2.js"'))
+        self.assertLess(html.index('src="sharecode2.js"'), html.index('src="outfitshare.js"'))
 
     def test_share_buttons_and_import(self):
         self.assertIn("oshMenu(`of:${c.key}:${o.id}`", APP)                        # each ready-made outfit

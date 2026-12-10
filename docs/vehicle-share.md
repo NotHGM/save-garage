@@ -8,6 +8,9 @@ The engine reads and writes codes and files with `engine/vehicleshare.py` (`POST
 `POST /api/garage/import`, and the Garage edit `"shared"`, [API.md](API.md)); `tests/test_vehicle_share.py` checks it.
 It is modelled on the [outfit share codes](outfit-share.md).
 
+Since 1.57.0 Save Garage writes **SGV2** codes ([below](#the-code-sgv2-1570)): the same car in about 12% fewer
+characters, and only letters and digits. SGV1 codes still import exactly as before.
+
 ## What a shared car is
 
 A car parked in a garage is a row in the inventory's vehicle list, the rows under it, and a vehicle record. A shared
@@ -32,7 +35,54 @@ would copy items), and the record's `plate_text` word when the record holds its 
 `plate_text` word would override it, see PLATE WORD in `engine/garage.py`). A car whose record holds the placeholder
 keeps its `plate_text` word, because that word is its plate.
 
-## The code
+## The code (SGV2, 1.57.0)
+
+```
+SGV2-<base62>
+```
+
+`<base62>` is the bit string below, with a 1 bit put in front, as a number in base 62 (`0-9 A-Z a-z`): letters and
+digits only, nothing a chat's markdown changes, and its length exact (no padding). The bits, most significant first:
+
+| Bits | Field |
+|------|-------|
+| 24 | the checksum: the low 24 bits of the CRC-32 (zlib) of the ASCII text `SGV2`, the bits after the checksum packed into bytes (zero-padded) and their number of bits as a big-endian u16 |
+| γ | the table set, less 1 (`1` for set 1) |
+| ref | the model, against `MODELS` |
+| 1 (+ref) | 1 and the preset (against `PRESETS`), or 0 for none |
+| 1 (+7+7), 2 (+48) | the name and the plate, as SGV1 |
+| 2 and the words | as SGV1, with the build's key of kind 3 as a ref against `PRESETS`; a word against SGV1's `WORDS` followed by the set's `WORDS` (the part words added to Save Garage's data since), in SGV1's tiers |
+| γ | the number of rows, then each row: |
+| 1+7, 2, 3 or 3+32 | slot: as SGV1, the suffix against SGV1's `SUFFIXES` followed by the set's |
+| | item: where the car has part words whose mod-shop item goes at this slot (`ROWITEMS`, the Mod shop's item of a part word in a slot), `0` and its place among them (one bit when there is one); else where it is the item of any of the car's part words, `10` (or `0` when the first choice had nothing) and its place among those; else `11` and a ref against SGV1's `ITEMS` followed by the set's. A choice with nothing in it isn't written |
+| 1 | equipped |
+| 1 (+γ) | 0 for a quantity of 1, or 1 and γ(quantity − 2) |
+
+A **ref** is the value's place in the table, as far as the code's table set goes (`n` entries), in as many bits as `n`
+has; the place `n` itself is the escape, followed by the value's 32 bits. The tables are in
+[sharecode2_data.py](../engine/sharecode2_data.py), built by `tools/gen_sharecode2_data.py` from Save Garage's own data,
+and are **append-only**: a later Save Garage adds entries at the end with a new table set, so a code reads the same in
+every later version, and one that needs a newer set is `share_version`, never read as another car. The writer uses the
+set that gives the shortest code (the oldest of equals). The builds the words are written against are not frozen, as in
+SGV1: their fingerprint guards them (`share_base_changed`).
+
+The same car as the SGV1 example below:
+
+```
+SGV2-2ZAbMvKe0grHj068jSPNDSQ4YBNuPns
+```
+
+What made SGV2 shorter, on 105 parked cars of players' saves: a mod-shop row's item named by the car's own part word
+(1,388 of 2,900 rows: one bit instead of 14), the model in 9 bits instead of 32, the preset as a place in a table, the
+24-bit checksum. The part words are most of a code and cost what they cost in SGV1: they are random-looking hashes in
+no order a table can predict, and the game's order is kept.
+
+| characters | shortest | median | mean | longest |
+|---|---|---|---|---|
+| SGV1 | 23 | 484 | 439 | 959 |
+| SGV2 | 17 | 426 | 390 | 859 |
+
+## The old code (SGV1, 1.52.0 to 1.56.0)
 
 ```
 SGV1-<base64url>
@@ -97,15 +147,16 @@ A car that is a build Save Garage has, unchanged, is a few dozen characters (the
 is 500 to 750: the child rows are most of that (a paint or respray item no table has costs 32 bits). Discord's limit
 is 2,000 characters.
 
-Reading a code:
+Reading a code (SGV2 and SGV1):
 
 - Spaces and line breaks are taken out, and backticks or quotes a chat adds around it. More than 8,000 characters is
   `share_too_long`.
-- An outfit code (`SG1-L-...`) is `share_outfit_code`; anything else that isn't `SGV<number>-...` is
-  `share_not_code`; another version than 1 is `share_version`.
-- A character outside base64url, a length base64 can't have, a way of writing the bytes that isn't the one base64url
-  gives, or a CRC that doesn't match is `share_checksum`. The CRC covers the version too, so a typo anywhere is caught.
-- Once the CRC matches, anything that isn't exactly the layout above (bits missing, a byte left over, padding that isn't
+- An outfit code (`SG2-L-...`, `SG1-L-...`) is `share_outfit_code`; anything else that isn't `SGV<number>-...` is
+  `share_not_code`; another version than 1 or 2, or an SGV2 code of a newer table set, is `share_version`.
+- SGV2: a character outside base62, a leading 0 or a checksum that doesn't match is `share_checksum`. SGV1: a character
+  outside base64url, a length base64 can't have, a way of writing the bytes that isn't the one base64url gives, or a
+  CRC that doesn't match. The checksum covers the version too, so a typo anywhere is caught.
+- Once the checksum matches, anything that isn't exactly the layout above (bits missing or left over, padding that isn't
   0, plate kind 3, a name place past 119, a table place past the table, more than 1,024 words or 256 rows, a 0 or
   `ffffffff` word, a word twice, a row at a property, garage or parking-spot slot, two rows at one slot, a quantity
   of 0) is `share_bad_code`. A model Save Garage doesn't know is `share_unknown_model`; words written against a build
@@ -191,7 +242,8 @@ Applying the same import again with the spot it took changes nothing (the spot h
 
 6 December 2026, one PS5 Pro on system software 14.40.00.05:
 
-- Two cars parked in garages of one save were shared as SGV1 codes with `vehicleshare.export`: a Toros named "SUV Car"
+- Two cars parked in garages of one save were shared as SGV1 codes (SGV2 reads into the same car dict and the same
+  Garage edit) with `vehicleshare.export`: a Toros named "SUV Car"
   with no plate saved (the game's placeholder) and a Growler named "Mami Highway" with the plate `A55 GRL`. From a copy
   of that save, the codes are 521 and 627 characters (168 and 167 part words, 35 and 47 rows under the car).
 - Both codes went into another save with the Garage edit `"shared"`, each **replacing** a parked car, run with the
