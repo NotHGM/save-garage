@@ -7040,5 +7040,9 @@
 "Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "防弾ベストなしで保存されます：Luciaはそれを持っていません。持っていないアイテムを含む保存済み衣装は、ゲームで表示されないことがあります。",
 "Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "防弾ベストなしで保存されます：Jasonはそれを持っていません。持っていないアイテムを含む保存済み衣装は、ゲームで表示されないことがあります。",
 "To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "既製の衣装を入れるスロットを選ぶには、空のスロットで衣装を選んでください。",
-"Goes into the outfit slot you chose when you save.": "保存すると、選んだ衣装スロットに入ります。"
+"Goes into the outfit slot you chose when you save.": "保存すると、選んだ衣装スロットに入ります。",
+"Close the 3D view": "3D表示を閉じる",
+"Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "このセーブで装着されているパーツと、ここで選んだパーツを、ゲームと同じくスロットごとに1つずつ付けて表示します。迷彩と仕上げは表示されません。",
+"{0} part has no 3D model yet, so the gun is shown without it.": "{0}個のパーツにはまだ3Dモデルがないため、それを付けずに銃を表示しています。",
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0}個のパーツにはまだ3Dモデルがないため、それらを付けずに銃を表示しています。"
 }

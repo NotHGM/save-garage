@@ -7040,5 +7040,9 @@
 "Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "Enregistrée sans le gilet pare-balles : Lucia ne le possède pas, et le jeu peut ne pas afficher une tenue enregistrée avec une pièce qu’elle ne possède pas.",
 "Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "Enregistrée sans le gilet pare-balles : Jason ne le possède pas, et le jeu peut ne pas afficher une tenue enregistrée avec une pièce qu’il ne possède pas.",
 "To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "Pour choisir l’emplacement d’une tenue toute faite, choisis la tenue sur un emplacement vide.",
-"Goes into the outfit slot you chose when you save.": "Va dans l’emplacement de tenue que tu as choisi à l’enregistrement."
+"Goes into the outfit slot you chose when you save.": "Va dans l’emplacement de tenue que tu as choisi à l’enregistrement.",
+"Close the 3D view": "Fermer la vue 3D",
+"Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "Affichée avec les pièces montées dans cette sauvegarde et celles choisies ici, une par emplacement, comme le jeu les monte. Les camouflages et les finitions ne sont pas affichés.",
+"{0} part has no 3D model yet, so the gun is shown without it.": "{0} pièce n’a pas encore de modèle 3D, l’arme est donc affichée sans elle.",
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} pièces n’ont pas encore de modèle 3D, l’arme est donc affichée sans elles."
 }

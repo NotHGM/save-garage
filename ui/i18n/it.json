@@ -7040,5 +7040,9 @@
 "Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "Salvato senza il giubbotto antiproiettile: Lucia non lo possiede, e il gioco potrebbe non mostrare un outfit salvato con un capo che lei non possiede.",
 "Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "Salvato senza il giubbotto antiproiettile: Jason non lo possiede, e il gioco potrebbe non mostrare un outfit salvato con un capo che lui non possiede.",
 "To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "Per scegliere lo slot in cui va un outfit già pronto, scegli l’outfit su uno slot vuoto.",
-"Goes into the outfit slot you chose when you save.": "Va nello slot outfit che hai scelto quando salvi."
+"Goes into the outfit slot you chose when you save.": "Va nello slot outfit che hai scelto quando salvi.",
+"Close the 3D view": "Chiudi la vista 3D",
+"Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "Mostrata con le parti montate in questo salvataggio e quelle scelte qui, una per slot, come le monta il gioco. Mimetiche e finiture non sono mostrate.",
+"{0} part has no 3D model yet, so the gun is shown without it.": "{0} parte non ha ancora un modello 3D, quindi l’arma è mostrata senza.",
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} parti non hanno ancora un modello 3D, quindi l’arma è mostrata senza."
 }

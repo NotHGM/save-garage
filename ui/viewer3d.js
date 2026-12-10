@@ -34,6 +34,8 @@
 //   setConfig(src)                  another configuration of the vehicle (its paint stays)
 //   setPart(name, src | null)       add, replace or remove a part model
 //   setPaint(rgb | null)            the paint colour, where the materials allow
+//   setPieces(files)                a gun (1.57.0): its parts as pieces in the weapon's space; a later call swaps
+//                                   only the pieces that changed (guns3d.js build and swap)
 //   setLights('studio' | 'room'), setSpin(on), rotate(dx, dy), zoom(f), reset(), resize(), dispose()
 // new Viewer(host, {view, quality, spin}): view is the direction the camera looks from; quality 'hd', 'web' or 'simple'
 //
@@ -450,7 +452,7 @@ export class Viewer {
 
   clear() {
     for (const c of [...this.root.children]) { this.root.remove(c); disposeTree(c); }
-    this.slots.clear(); this.parts.clear();
+    this.slots.clear(); this.parts.clear(); this.pieces?.clear();
     this.base = null; this.vehicle = null; this.lit = null; this.mmHov = null;
   }
 
@@ -719,6 +721,28 @@ export class Viewer {
     this.vehicle.colour = rgb ?? null;
     if (draw) this.render();
     return true;
+  }
+
+  // ---- a gun (1.57.0, guns3d.js build): its parts as pieces, every file in the weapon's own space, so they are only
+  // added to the scene. files [{key, src}]: the pieces of the build. A piece already on show with the same file stays,
+  // one the build no longer has goes, the new ones load (an attachment swap reads one file); a failed load leaves the
+  // gun as it was. The first build is framed
+  async setPieces(files = [], {signal, onProgress} = {}) {
+    const P = this.pieces ||= new Map();
+    const want = new Set(files.map(f => f.key));
+    const add = files.filter(f => P.get(f.key)?.userData.sgUrl !== f.src.url);
+    const got = add.map(() => 0), total = add.reduce((a, f) => a + (f.src.size || 0), 0);
+    const res = await Promise.allSettled(add.map((f, i) => this.openKept(f.src, {signal, onProgress: g => { got[i] = g; onProgress?.(got.reduce((a, b) => a + b, 0), total); }})));
+    const bad = res.find(r => r.status === 'rejected');
+    if (bad || signal?.aborted) {
+      for (const r of res) if (r.status === 'fulfilled') disposeTree(r.value);
+      throw signal?.aborted ? new DOMException('aborted', 'AbortError') : bad.reason;
+    }
+    const first = !P.size;
+    for (const [k, o] of [...P]) if (!want.has(k) || add.some(f => f.key === k)) { o.parent?.remove(o); disposeTree(o); P.delete(k); }
+    add.forEach((f, i) => { const o = res[i].value; o.userData.sgUrl = f.src.url; o.userData.sgPiece = f.key; this.root.add(o); P.set(f.key, o); });
+    if (first) this.frame(); else this.render();
+    return P.size;
   }
 
 

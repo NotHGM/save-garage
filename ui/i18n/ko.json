@@ -7040,5 +7040,9 @@
 "Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "방탄복 없이 저장됩니다: Lucia는 방탄복이 없으며, 갖고 있지 않은 아이템이 든 저장된 의상은 게임에 표시되지 않을 수 있습니다.",
 "Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "방탄복 없이 저장됩니다: Jason은 방탄복이 없으며, 갖고 있지 않은 아이템이 든 저장된 의상은 게임에 표시되지 않을 수 있습니다.",
 "To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "기성 의상이 들어갈 슬롯을 고르려면 빈 슬롯에서 의상을 고르세요.",
-"Goes into the outfit slot you chose when you save.": "저장할 때 고른 의상 슬롯에 들어갑니다."
+"Goes into the outfit slot you chose when you save.": "저장할 때 고른 의상 슬롯에 들어갑니다.",
+"Close the 3D view": "3D 보기 닫기",
+"Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "이 세이브에 장착된 부품과 여기서 고른 부품을 게임처럼 슬롯마다 하나씩 달아 보여 줍니다. 위장 무늬와 마감은 보이지 않습니다.",
+"{0} part has no 3D model yet, so the gun is shown without it.": "부품 {0}개에 아직 3D 모델이 없어 그 부품 없이 총을 보여 줍니다.",
+"{0} parts have no 3D model yet, so the gun is shown without them.": "부품 {0}개에 아직 3D 모델이 없어 그 부품들 없이 총을 보여 줍니다."
 }

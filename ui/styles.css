@@ -819,6 +819,16 @@ img[src$="jason-portrait-1200.webp"] { --eyes-x: .525; --eyes-y: .275; }
 .wd-gun-banner-txt { display: grid; gap: .15rem; min-width: 0; }
 .wd-gun-banner-txt .nm { font: var(--sg-display-weight) 1.1rem/1.2 var(--sg-font-display); color: var(--sg-text-1); }
 .wd-gun-banner-txt .sub { font-size: var(--sg-text-label); color: var(--sg-text-3); }
+.wd-gun-banner .gn3d-btn { margin-inline-start: auto; flex: none; }
+/* Weapon parts: View in 3D (1.57.0, guns3d.js): the picked gun with its parts, under its banner */
+.gn3d { display: grid; gap: .5rem; margin-top: var(--sg-space-3); --opv-accent: var(--sg-lagoon); --opv-accent-rgb: 70 222 214; }
+.gn3d .gn3d-view { aspect-ratio: 16 / 9; max-height: 56vh; }
+.gn3d-msg { margin: 0; font-size: var(--sg-text-label); color: var(--sg-text-3); }
+.gn3d-msg:empty { display: none; }
+.gn3d-msg.is-err { color: var(--sg-text-1); }
+.gn3d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.gn3d-foot .note { margin: 0; flex: 1 1 18rem; }
+@media (max-width: 40rem) { .gn3d .gn3d-view { aspect-ratio: 4 / 3; } }
 .wd-part-pills { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: var(--sg-space-4); }
 
 .wd-wgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); gap: var(--sg-space-3); }

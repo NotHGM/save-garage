@@ -7040,5 +7040,9 @@
 "Saved without the body armour: Lucia doesn’t own it, and the game may not show a saved outfit with a piece she doesn’t own.": "Opgeslagen zonder het kogelwerend vest: Lucia heeft het niet, en het spel toont een opgeslagen outfit met een stuk dat ze niet heeft misschien niet.",
 "Saved without the body armour: Jason doesn’t own it, and the game may not show a saved outfit with a piece he doesn’t own.": "Opgeslagen zonder het kogelwerend vest: Jason heeft het niet, en het spel toont een opgeslagen outfit met een stuk dat hij niet heeft misschien niet.",
 "To choose the slot a ready-made outfit goes into, pick the outfit on an empty slot.": "Kies de outfit bij een lege plek om te kiezen in welke plek een kant-en-klare outfit komt.",
-"Goes into the outfit slot you chose when you save.": "Komt bij het opslaan in de outfitplek die je hebt gekozen."
+"Goes into the outfit slot you chose when you save.": "Komt bij het opslaan in de outfitplek die je hebt gekozen.",
+"Close the 3D view": "3D-weergave sluiten",
+"Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "Getoond met de onderdelen die in deze save gemonteerd zijn en de onderdelen die je hier kiest, één per plek, zoals het spel ze monteert. Camo’s en afwerkingen worden niet getoond.",
+"{0} part has no 3D model yet, so the gun is shown without it.": "{0} onderdeel heeft nog geen 3D-model, dus het wapen wordt zonder getoond.",
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} onderdelen hebben nog geen 3D-model, dus het wapen wordt zonder getoond."
 }
