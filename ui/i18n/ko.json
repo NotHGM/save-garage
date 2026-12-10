@@ -8313,5 +8313,6 @@
 "A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "GTA VI 스토리 세이브는 SARC0001이나 memory.dat(복호화됨), 또는 sdimg_SAVEDATASARC0001이나 sdimg_sce_sdmemory(암호화됨) 같은 이름의 파일이에요.",
 "These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "암호화된 PS5 세이브 이미지(sdimg_…)예요. 아래의 ‘암호화된 세이브 열기’로 여세요.",
 "Also new: the Anime Akane, the Akane with the anime wrap that is parked at a house in the Keys (game configuration {0}). A player found it in their own save and shared it as a car code.": "이것도 새로 추가: Anime Akane. Keys의 한 집 앞에 세워져 있는, 애니메이션 랩핑을 한 Akane입니다(게임 속 구성 {0}). 한 플레이어가 자기 세이브에서 찾아 차량 코드로 공유해 주었습니다.",
-"Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.": "한 플레이어의 세이브에서 찾았습니다: 이 차를 코드로 공유해 주었는데, 게임에 원래 있는 Akane 버전 중 하나로 밝혀졌습니다."
+"Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.": "한 플레이어의 세이브에서 찾았습니다: 이 차를 코드로 공유해 주었는데, 게임에 원래 있는 Akane 버전 중 하나로 밝혀졌습니다.",
+"Security guard": "경비원"
 }
