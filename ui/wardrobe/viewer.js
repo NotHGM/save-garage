@@ -669,9 +669,8 @@ export function create(ctx = {}) {
   let lk = null, lookCtl = null;                 // {slots: [keys], base: [[mesh, sgHidden]]}
   function lookOf(look) {
     const all = chars()?.looks?.[look?.who || who] || {};
-    const ids = [look?.gameOutfit, look?.outfitId, look?.outfit_id, String(look?.id || '').replace(/^story:/, '')].filter(x => HEX8.test(x || ''));
-    for (const i of ids) if (all[i]?.src) return all[i];
-    return null;
+    const id = look?.gameOutfit;                 // the Look's game outfit id (CONTRACT.md "Data shapes")
+    return HEX8.test(id || '') && all[id]?.src ? all[id] : null;
   }
   async function showLook(look, {hd: wantHd = true} = {}) {
     lookCtl?.abort(); lookCtl = null;

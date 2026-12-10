@@ -102,7 +102,7 @@
 .wdx-lk-try { display: flex; align-items: center; gap: .5rem; flex: 1 1 auto; min-inline-size: 0; min-block-size: 44px; padding: .25rem; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .wdx-lk-ipic { flex: none; inline-size: 36px; block-size: 36px; display: grid; place-items: center; border-radius: var(--sg-radius-sm); background: var(--sg-surface-sunken); overflow: hidden; color: var(--sg-text-3); }
 .wdx-lk-ipic img { inline-size: 100%; block-size: 100%; object-fit: cover; }
-.wdx-lk-sprite { display: block; background-repeat: no-repeat; }
+.wdx-lk-sprite { display: block; inline-size: 100%; block-size: 100%; background-repeat: no-repeat; }
 .wdx-lk-iname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sg-text-small, .85rem); }
 
 /* a narrow rail (under 1280 px): no details line, smaller pictures */
