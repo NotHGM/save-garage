@@ -8313,5 +8313,6 @@
 "A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "Сохранение сюжетного режима GTA VI это файл с именем вроде SARC0001 или memory.dat (расшифрованное) либо sdimg_SAVEDATASARC0001 или sdimg_sce_sdmemory (зашифрованное).",
 "These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "Это зашифрованные образы сохранений PS5 (sdimg_…). Открой их ниже через «Открой зашифрованное сохранение».",
 "Also new: the Anime Akane, the Akane with the anime wrap that is parked at a house in the Keys (game configuration {0}). A player found it in their own save and shared it as a car code.": "Тоже новое: Anime Akane, Akane в аниме-оклейке, который стоит у дома на Keys (конфигурация из игры {0}). Игрок нашёл его в своём сохранении и поделился им как кодом машины.",
-"Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.": "Найдено в сохранении игрока: он поделился этой машиной как кодом, и она оказалась одной из собственных версий Akane в игре."
+"Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.": "Найдено в сохранении игрока: он поделился этой машиной как кодом, и она оказалась одной из собственных версий Akane в игре.",
+"This is taking much longer than usual.": "Это занимает гораздо больше времени, чем обычно."
 }

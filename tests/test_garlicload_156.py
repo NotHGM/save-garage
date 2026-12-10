@@ -616,7 +616,7 @@ class Page(unittest.TestCase):
 
     def test_the_page_says_a_save_is_being_decrypted_and_asks_for_it(self):
         self.assertIn("loading('Decrypting this save…')", self.JS)
-        self.assertIn("api('/api/decrypt-slot', {file, selectionId: S.state.selectionId})", self.JS)
+        self.assertIn("api('/api/decrypt-slot', {file, selectionId: S.state.selectionId, retry})", self.JS)
         click = self.JS[self.JS.index("    if (a === 'slot') {"):]
         self.assertIn('decryptSlot(S.slot)', click[:click.index('\n')])
         after_edit = self.JS[self.JS.index('  async function afterEdit() {'):]
