@@ -15,7 +15,7 @@
   --wdx-gap: var(--sg-space-3);
   --wdx-rail-w: clamp(200px, 17vw, 240px);
   --wdx-browse-w: clamp(320px, 28vw, 460px);
-  --wdx-main-h: clamp(440px, calc(100dvh - 19rem), 1040px);
+  --wdx-main-h: clamp(420px, calc(100dvh - 22rem), 1040px);   /* the Wearing strip and the footer fit under it */
   --wdx-dir: 1;
   position: relative; display: grid; gap: var(--wdx-gap);
   grid-template-columns: var(--wdx-rail-w) minmax(0, 1fr) var(--wdx-browse-w);

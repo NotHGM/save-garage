@@ -295,6 +295,14 @@ export function create(ctx = {}) {
   function chip({attr, val, label, count, on, ic = '', dim = false, title = '', off = false}) {
     return `<button type="button" class="wdx-br-chip${on ? ' wdx-is-on' : ''}${dim ? ' wdx-is-dim' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}"${off ? ' disabled' : ''}${title ? ` title="${esc(title)}"` : ''}>${ic}<span>${esc(label)}</span>${count == null ? '' : `<span class="wdx-br-n">${n(count)}</span>`}</button>`;
   }
+  let shownCat = null;
+  function showOn(row) {
+    const on = row?.querySelector('.wdx-is-on');
+    if (!on || !row.getBoundingClientRect) return;
+    const rr = row.getBoundingClientRect(), cr = on.getBoundingClientRect(), pad = 24;
+    if (cr.left < rr.left) row.scrollLeft -= rr.left - cr.left + pad;
+    else if (cr.right > rr.right) row.scrollLeft += cr.right - rr.right + pad;
+  }
   function catsHtml() {
     const b = B(), w = who();
     void w;
@@ -351,7 +359,10 @@ export function create(ctx = {}) {
     const q = box.querySelector('[data-wdx-q]');
     if (q && document.activeElement !== q && q.value !== b.q) q.value = b.q || '';
     box.querySelector('[data-wdx-qclear]').hidden = !b.q;
-    box.querySelector('[data-wdx-cats]').innerHTML = catsHtml();
+    const catsEl = box.querySelector('[data-wdx-cats]');
+    catsEl.innerHTML = catsHtml();
+    // the category picked in view in its row (another one picked, from code or the keyboard), never moving the page
+    if (shownCat !== b.cat) { shownCat = b.cat; showOn(catsEl); }
     const subs = box.querySelector('[data-wdx-subs]'), sh = subsHtml();
     subs.innerHTML = sh;
     subs.hidden = !sh;

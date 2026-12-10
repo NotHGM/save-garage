@@ -714,7 +714,7 @@ export function create(ctx = {}) {
     if (!C) return '';
     const o = now(w), cur = C.raw.current?.slot;
     const opts = (C.raw.slots || []).map((s, i) => [s, i]).filter(([s]) => s.listed !== false && !s.unknown && s.slot !== cur)
-      .map(([s, i]) => `<option value="${s.slot}" data-no-i18n ${s.slot === o.slot ? 'selected' : ''}>${esc(tt('Outfit {0}', i + 1) + (s.labelName ? ': ' + s.labelName : '') + (s.empty ? ' ' + tt('(empty)') : ''))}</option>`);
+      .map(([s, i]) => `<option value="${s.slot}" data-no-i18n ${s.slot === o.slot ? 'selected' : ''}>${esc(tt('Outfit {0}', i + 1) + (s.labelName && String(s.labelName).trim().toLowerCase() !== 'outfit' ? ': ' + s.labelName : '') + (s.empty ? ' ' + tt('(empty)') : ''))}</option>`);
     return `<label class="wdx-slot"><span>Write into</span><select data-wdx-b="slot"><option value="" data-no-i18n>${esc(tt('Pick an outfit slot'))}</option>${opts.join('')}</select></label>`;
   }
   function html() {
