@@ -8384,5 +8384,22 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "맞는 계정이라면 Xbox가 온라인인 상태에서 GTA VI를 실행해 한 번 저장하고, 홈으로 가서 1분 기다린 다음, Xbox 계정 확인을 다시 누르세요.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "이 계정의 Xbox 게임 기록에서 GTA VI를 찾지 못했어요. Xbox 개인 정보 설정에서 게임 기록이나 도전 과제를 숨겨 두었다면 그곳에 보이지 않아요. 이 계정 사용을 누르면 Save Garage가 그래도 클라우드에서 GTA VI 세이브를 찾아봐요.",
 "Tomás Pendant": "토마스 펜던트",
-"Tomás necklace": "토마스 목걸이"
+"Tomás necklace": "토마스 목걸이",
+"This PS5 wants the save over IPv6, and this computer has no main IPv6 address.": "이 PS5는 세이브를 IPv6로 받으려 하지만, 이 컴퓨터에는 기본 IPv6 주소가 없습니다.",
+"The PS5 connected over IPv4, then asked for the newer kind of answer, which sends the save over IPv6. On this network this computer has only a link-local IPv6 address, and the PS5 is not reaching it.": "PS5가 IPv4로 연결한 뒤, 세이브를 IPv6로 보내는 새로운 종류의 응답을 요청했습니다. 이 네트워크에서 이 컴퓨터에는 링크로컬 IPv6 주소만 있고, PS5가 거기에 도달하지 못합니다.",
+"Save Garage also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-{0}-{1}).": "Save Garage는 이전 IPv4 응답도 보냈습니다. 새로운 응답을 요청하는 PS5는 보통 이를 거부합니다 (NW-{0}-{1}).",
+"Send over IPv4 rarely helps here: PS5s that ask for the newer answer usually turn the IPv4 answer down (NW-{0}-{1}).": "여기서는 IPv4로 보내기가 거의 도움이 되지 않습니다. 새로운 응답을 요청하는 PS5는 보통 IPv4 응답을 거부합니다 (NW-{0}-{1}).",
+"Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.": "잃어버린 것은 없습니다. 편집한 세이브와 원본은 이 컴퓨터에 남아 있고, 언제든 이 페이지에서 다시 보낼 수 있습니다.",
+"After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.": "변경한 뒤 여기서 취소를 선택하고, 보내기가 실패할 때에서 기본 IPv6 주소로 보내기를 켠 다음 다시 보내세요.",
+"What works is a network that gives this computer a main IPv6 address:": "효과가 있는 것은 이 컴퓨터에 기본 IPv6 주소를 주는 네트워크입니다:",
+"Turn on IPv6 in your router.": "공유기에서 IPv6를 켜세요.",
+"In the router’s settings, look for IPv6 and set it to Native, Auto or On. Save, then restart the router, the PS5 and this computer.": "공유기 설정에서 IPv6를 찾아 Native, 자동 또는 켜기로 설정하세요. 저장한 다음 공유기, PS5, 이 컴퓨터를 다시 시작하세요.",
+"Or connect this computer and the PS5 to the same phone hotspot that gives IPv6.": "또는 이 컴퓨터와 PS5를 IPv6를 제공하는 같은 휴대폰 핫스팟에 연결하세요.",
+"Many mobile networks do. Some phones have an IPv6 setting for the hotspot.": "많은 모바일 네트워크가 제공합니다. 일부 휴대폰에는 핫스팟용 IPv6 설정이 있습니다.",
+"Or use another network that has IPv6.": "또는 IPv6가 있는 다른 네트워크를 사용하세요.",
+"This PS5 needs IPv6 on your network to take the save back.": "이 PS5가 세이브를 다시 받으려면 네트워크에 IPv6가 필요합니다.",
+"Last time, this PS5 asked to get the save over IPv6 and didn’t fetch it from this computer’s link-local IPv6 address. This computer still has no main IPv6 address on the network it uses for the PS5, so the same is likely to happen again. PS5s like this turn the older IPv4 answer down too (NW-{0}-{1}).": "지난번에 이 PS5는 세이브를 IPv6로 요청했고, 이 컴퓨터의 링크로컬 IPv6 주소에서 가져가지 않았습니다. 이 컴퓨터는 PS5에 쓰는 네트워크에 아직 기본 IPv6 주소가 없으므로 같은 일이 다시 일어날 가능성이 높습니다. 이런 PS5는 이전 IPv4 응답도 거부합니다 (NW-{0}-{1}).",
+"Before you delete the save on the PS5, do one of these:": "PS5의 세이브를 삭제하기 전에 다음 중 하나를 하세요:",
+"Then turn on Send over your main IPv6 address under If sending fails. This message goes once this computer has a main IPv6 address.": "그런 다음 보내기가 실패할 때에서 기본 IPv6 주소로 보내기를 켜세요. 이 컴퓨터에 기본 IPv6 주소가 생기면 이 메시지는 사라집니다.",
+"Nothing is lost while you sort this out: the save on the PS5 stays until you delete it, and your edits stay on this computer.": "해결하는 동안 잃어버리는 것은 없습니다. PS5의 세이브는 삭제할 때까지 남아 있고, 편집 내용은 이 컴퓨터에 남아 있습니다."
 }

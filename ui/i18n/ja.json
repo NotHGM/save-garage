@@ -8384,5 +8384,22 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "正しいアカウントなら、Xbox をオンラインにした状態で GTA VI を起動して一度セーブし、ホームに戻って1分待ってから、もう一度「Xbox アカウントを確認」を選んでください。",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "このアカウントの Xbox のゲーム履歴に GTA VI が見つかりませんでした。Xbox のプライバシー設定でゲーム履歴や実績を非公開にしていると、そこには表示されません。「このアカウントを使う」を選ぶと、Save Garage はそれでもクラウドの GTA VI のセーブデータを探します。",
 "Tomás Pendant": "トマスのペンダント",
-"Tomás necklace": "トマスのネックレス"
+"Tomás necklace": "トマスのネックレス",
+"This PS5 wants the save over IPv6, and this computer has no main IPv6 address.": "この PS5 はセーブデータを IPv6 で受け取ろうとしていますが、このコンピューターにはメインの IPv6 アドレスがありません。",
+"The PS5 connected over IPv4, then asked for the newer kind of answer, which sends the save over IPv6. On this network this computer has only a link-local IPv6 address, and the PS5 is not reaching it.": "PS5 は IPv4 で接続した後、セーブデータを IPv6 で送る新しい種類の応答を要求しました。このネットワークでは、このコンピューターにはリンクローカル IPv6 アドレスしかなく、PS5 はそこに到達できていません。",
+"Save Garage also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-{0}-{1}).": "Save Garage は古い IPv4 の応答も渡しました。新しい応答を要求する PS5 は、たいていそれを拒否します (NW-{0}-{1})。",
+"Send over IPv4 rarely helps here: PS5s that ask for the newer answer usually turn the IPv4 answer down (NW-{0}-{1}).": "ここでは IPv4 で送信してもほとんど効果がありません。新しい応答を要求する PS5 は、たいてい IPv4 の応答を拒否します (NW-{0}-{1})。",
+"Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.": "何も失われていません。編集したセーブデータと元のデータはこのコンピューターに残っており、このページからいつでも送り直せます。",
+"After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.": "変更した後、ここでキャンセルを選び、「送信に失敗する場合」の「メインの IPv6 アドレスで送信」をオンにして、もう一度送信してください。",
+"What works is a network that gives this computer a main IPv6 address:": "うまくいくのは、このコンピューターにメインの IPv6 アドレスを割り当てるネットワークです:",
+"Turn on IPv6 in your router.": "ルーターで IPv6 をオンにしてください。",
+"In the router’s settings, look for IPv6 and set it to Native, Auto or On. Save, then restart the router, the PS5 and this computer.": "ルーターの設定で IPv6 を探し、ネイティブ、自動、またはオンにします。保存してから、ルーター、PS5、このコンピューターを再起動してください。",
+"Or connect this computer and the PS5 to the same phone hotspot that gives IPv6.": "または、このコンピューターと PS5 を IPv6 が使える同じスマートフォンのテザリングにつないでください。",
+"Many mobile networks do. Some phones have an IPv6 setting for the hotspot.": "多くのモバイルネットワークは対応しています。テザリング用の IPv6 設定があるスマートフォンもあります。",
+"Or use another network that has IPv6.": "または、IPv6 が使える別のネットワークを使ってください。",
+"This PS5 needs IPv6 on your network to take the save back.": "この PS5 がセーブデータを受け取るには、ネットワークで IPv6 が必要です。",
+"Last time, this PS5 asked to get the save over IPv6 and didn’t fetch it from this computer’s link-local IPv6 address. This computer still has no main IPv6 address on the network it uses for the PS5, so the same is likely to happen again. PS5s like this turn the older IPv4 answer down too (NW-{0}-{1}).": "前回、この PS5 はセーブデータを IPv6 で要求し、このコンピューターのリンクローカル IPv6 アドレスから取得しませんでした。このコンピューターには、PS5 に使うネットワーク上にまだメインの IPv6 アドレスがないため、同じことが起こる可能性が高いです。このような PS5 は古い IPv4 の応答も拒否します (NW-{0}-{1})。",
+"Before you delete the save on the PS5, do one of these:": "PS5 のセーブデータを削除する前に、次のどれかを行ってください:",
+"Then turn on Send over your main IPv6 address under If sending fails. This message goes once this computer has a main IPv6 address.": "その後、「送信に失敗する場合」の「メインの IPv6 アドレスで送信」をオンにしてください。このコンピューターにメインの IPv6 アドレスができると、このメッセージは消えます。",
+"Nothing is lost while you sort this out: the save on the PS5 stays until you delete it, and your edits stay on this computer.": "解決するまで何も失われません。PS5 のセーブデータは削除するまで残り、編集内容はこのコンピューターに残ります。"
 }

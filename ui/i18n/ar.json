@@ -8384,5 +8384,22 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "إن كان هو الحساب الصحيح، شغّل GTA VI على جهاز Xbox وأنت متصل بالإنترنت واحفظ مرة واحدة، ثم انتقل إلى الشاشة الرئيسية وانتظر دقيقة، ثم اختر «التحقق من حساب Xbox» مرة أخرى.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "لم يجد Save Garage لعبة GTA VI في سجل ألعاب Xbox لهذا الحساب. إذا كانت إعدادات خصوصية Xbox تخفي سجل ألعابك أو إنجازاتك، فلن تظهر فيه. عندما تختار «استخدام هذا الحساب» يبحث Save Garage عن ملفات حفظ GTA VI الخاصة به في السحابة على أي حال.",
 "Tomás Pendant": "قلادة توماس (Tomás)",
-"Tomás necklace": "عقد توماس (Tomás)"
+"Tomás necklace": "عقد توماس (Tomás)",
+"This PS5 wants the save over IPv6, and this computer has no main IPv6 address.": "تريد PS5 هذه الحفظ عبر IPv6، وهذا الكمبيوتر ليس لديه عنوان IPv6 رئيسي.",
+"The PS5 connected over IPv4, then asked for the newer kind of answer, which sends the save over IPv6. On this network this computer has only a link-local IPv6 address, and the PS5 is not reaching it.": "اتصلت PS5 عبر IPv4، ثم طلبت النوع الأحدث من الرد، الذي يرسل الحفظ عبر IPv6. على هذه الشبكة لا يملك هذا الكمبيوتر سوى عنوان IPv6 محلي الارتباط، ولا تصل إليه PS5.",
+"Save Garage also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-{0}-{1}).": "أعطاها Save Garage أيضًا رد IPv4 الأقدم. أجهزة PS5 التي تطلب الرد الأحدث ترفضه عادةً (NW-{0}-{1}).",
+"Send over IPv4 rarely helps here: PS5s that ask for the newer answer usually turn the IPv4 answer down (NW-{0}-{1}).": "نادرًا ما يفيد الإرسال عبر IPv4 هنا: أجهزة PS5 التي تطلب الرد الأحدث ترفض رد IPv4 عادةً (NW-{0}-{1}).",
+"Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.": "لم يضع شيء. حفظك المعدّل والأصلي يبقيان على هذا الكمبيوتر، ويمكنك الإرسال مرة أخرى من هذه الصفحة في أي وقت.",
+"After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.": "بعد التغيير، اختر إلغاء هنا، وشغّل الإرسال عبر عنوان IPv6 الرئيسي ضمن إذا فشل الإرسال، ثم أرسل مرة أخرى.",
+"What works is a network that gives this computer a main IPv6 address:": "ما ينجح هو شبكة تعطي هذا الكمبيوتر عنوان IPv6 رئيسيًا:",
+"Turn on IPv6 in your router.": "شغّل IPv6 في الراوتر.",
+"In the router’s settings, look for IPv6 and set it to Native, Auto or On. Save, then restart the router, the PS5 and this computer.": "في إعدادات الراوتر، ابحث عن IPv6 واضبطه على Native أو Auto أو تشغيل. احفظ، ثم أعد تشغيل الراوتر وPS5 وهذا الكمبيوتر.",
+"Or connect this computer and the PS5 to the same phone hotspot that gives IPv6.": "أو وصّل هذا الكمبيوتر وPS5 بنفس نقطة اتصال الهاتف التي توفر IPv6.",
+"Many mobile networks do. Some phones have an IPv6 setting for the hotspot.": "كثير من شبكات الجوال توفره. بعض الهواتف فيها إعداد IPv6 لنقطة الاتصال.",
+"Or use another network that has IPv6.": "أو استخدم شبكة أخرى فيها IPv6.",
+"This PS5 needs IPv6 on your network to take the save back.": "تحتاج PS5 هذه إلى IPv6 على شبكتك لتستلم الحفظ.",
+"Last time, this PS5 asked to get the save over IPv6 and didn’t fetch it from this computer’s link-local IPv6 address. This computer still has no main IPv6 address on the network it uses for the PS5, so the same is likely to happen again. PS5s like this turn the older IPv4 answer down too (NW-{0}-{1}).": "في المرة الماضية طلبت PS5 هذه الحفظ عبر IPv6 ولم تجلبه من عنوان IPv6 المحلي الارتباط لهذا الكمبيوتر. ما زال هذا الكمبيوتر بلا عنوان IPv6 رئيسي على الشبكة التي يستخدمها لـ PS5، لذا من المرجح أن يتكرر الأمر. أجهزة PS5 مثل هذه ترفض أيضًا رد IPv4 الأقدم (NW-{0}-{1}).",
+"Before you delete the save on the PS5, do one of these:": "قبل أن تحذف الحفظ على PS5، افعل أحد هذه:",
+"Then turn on Send over your main IPv6 address under If sending fails. This message goes once this computer has a main IPv6 address.": "ثم شغّل الإرسال عبر عنوان IPv6 الرئيسي ضمن إذا فشل الإرسال. تختفي هذه الرسالة عندما يحصل هذا الكمبيوتر على عنوان IPv6 رئيسي.",
+"Nothing is lost while you sort this out: the save on the PS5 stays until you delete it, and your edits stay on this computer.": "لا يضيع شيء أثناء حل ذلك: يبقى الحفظ على PS5 حتى تحذفه، وتبقى تعديلاتك على هذا الكمبيوتر."
 }

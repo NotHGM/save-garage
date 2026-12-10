@@ -5923,6 +5923,8 @@ def data_address_note(line):
         return 'The PS5 gets this computer\'s global IPv6 address (%s).' % why
     if low.startswith('[compat] wanted a global ipv6 data address but found none'):
         return 'This computer has no global IPv6 address, so the PS5 gets its link-local one.'
+    if low.startswith('[compat] this computer has no global ipv6 address'):
+        return 'This computer has no global IPv6 address on the network the PS5 uses, only a link-local one.'
     m = re.match(r"\[compat\] the data connection reached this pc's ([\w-]+) ipv6 address", low)
     if m:
         return 'The data connection reached this computer\'s %s IPv6 address.' % m[1]
@@ -6045,6 +6047,113 @@ def forget_ipv4(c):
     except Fail:
         CFG['sendIpv4'] = cur
     return True
+
+
+# 1.57.0 (GitHub #286, v6answer-157): the PS5s that asked for the newer kind of answer (their data over IPv6) and what
+# happened when the answer gave this computer's link-local IPv6 address (config.json "ipv6Answer": {hostId: {"at": epoch
+# seconds, "linkLocal": "stalled" | "reached"}}). "stalled": no data connection came after a link-local answer, "reached":
+# one did. A PS5 that stalled on link-local, on a computer with no global IPv6 address on the network it uses for that
+# PS5, has no send-back path known to work (the IPv4 answer is turned down by such PS5s, #7: NW-102265-6), so the Send
+# back step says so before the delete step (state.console.ipv6Path), while nothing on the PS5 has been deleted yet.
+NO_GLOBAL_IPV6 = ('[compat] this computer has no global ipv6 address',
+                  '[compat] wanted a global ipv6 data address but found none')
+
+
+def ipv6_answer(c):
+    table = CFG.get('ipv6Answer')
+    rec = table.get((c or {}).get('hostId') or '') if isinstance(table, dict) else None
+    return rec if isinstance(rec, dict) else None
+
+
+def remember_ipv6_answer(c, link_local):
+    """How this PS5's last link-local answer (the newer answer) went: 'stalled' (no data connection came) or 'reached'.
+    A PS5 is written down when it stalls; 'reached' only updates one already there, so a PS5 that just works never adds
+    anything to config.json. Written only when something changes."""
+    host = (c or {}).get('hostId')
+    if not host or link_local not in ('stalled', 'reached'):
+        return
+    with LOCK:
+        cur = dict(CFG.get('ipv6Answer') or {}) if isinstance(CFG.get('ipv6Answer'), dict) else {}
+        old = cur.get(host) if isinstance(cur.get(host), dict) else None
+        if old is None and link_local == 'reached':
+            return
+        rec = dict(old or {'at': int(time.time())})
+        rec['linkLocal'] = link_local
+        if rec == old:
+            return
+        cur[host] = rec
+    try:
+        save_config(ipv6Answer=cur)
+    except Fail:
+        CFG['ipv6Answer'] = cur                # an unreadable config.json: remembered until Save Garage closes
+
+
+_IPV6_SEEN = {}                                 # host -> (monotonic time, computer_ipv6's answer), for the state polls
+
+
+def interface_addresses():
+    """{adapter name: [IP address text]} for this computer, from psutil (or getifaddrs() on a phone, NETIFS). None when
+    neither can be read: on Windows without psutil the transfer tool asks PowerShell, which is too slow for a state poll."""
+    if NETIFS:
+        try:
+            import netifs
+            return {name: [a.address for a in rows] for name, rows in netifs.addresses().items()}
+        except (ImportError, OSError, AttributeError):
+            pass
+    try:
+        import psutil
+        import socket
+        return {name: [a.address for a in rows if a.family in (socket.AF_INET, socket.AF_INET6)]
+                for name, rows in psutil.net_if_addrs().items()}
+    except (ImportError, OSError):
+        return None
+
+
+def computer_ipv6(host, ttl=15.0):
+    """The IPv6 addresses this computer has on the network adapter it uses to reach the PS5 at host (an IPv4 address):
+    {'adapter': name, 'global': a global (routable, ULA too) IPv6 address there, 'linkLocal': a link-local one there}, the
+    same test the transfer tool makes before its answer (local_global_ipv6). None when it can't tell. Kept ttl seconds."""
+    now = time.monotonic()
+    hit = _IPV6_SEEN.get(host)
+    if hit and now - hit[0] < ttl:
+        return hit[1]
+    out = None
+    try:
+        import socket
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as r:
+            r.connect((host, 1006))
+            mine = ipaddress.ip_address(r.getsockname()[0])
+        for name, rows in (interface_addresses() or {}).items():
+            ips = []
+            for text in rows:
+                try:
+                    ips.append(ipaddress.ip_address(str(text).split('%')[0]))
+                except ValueError:
+                    continue
+            if mine not in ips:
+                continue
+            v6 = [a for a in ips if a.version == 6]
+            out = {'adapter': str(name),
+                   'global': any(not (a.is_link_local or a.is_loopback or a.is_unspecified or a.is_multicast) for a in v6),
+                   'linkLocal': any(a.is_link_local for a in v6)}
+            break
+    except (OSError, ValueError, TypeError):
+        out = None
+    _IPV6_SEEN[host] = (now, out)
+    return out
+
+
+def ipv6_path(c):
+    """state.console.ipv6Path: {'adapter': name} when this PS5 asked for the newer answer and stalled on this computer's
+    link-local address, and this computer still has no global IPv6 address on the network it uses for the PS5. None
+    otherwise, or when that can't be told."""
+    rec = ipv6_answer(c)
+    if not rec or rec.get('linkLocal') != 'stalled' or not (c or {}).get('host'):
+        return None
+    net = computer_ipv6(c['host'])
+    if not net or net['global']:
+        return None
+    return {'adapter': net['adapter']}
 
 
 def stall_detail(minutes, files, total, echo_done, catalogue):
@@ -6238,6 +6347,12 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     elif DT_ADVERTISE:          # a pinned data address (SAVEGARAGE_DT_ADVERTISE): a helper or relay in front of this device
         env['DT_ADVERTISE'] = DT_ADVERTISE
         log('Send-back data address pinned to %s (SAVEGARAGE_DT_ADVERTISE).' % DT_ADVERTISE)
+    before = ipv6_path(c)                       # 1.57.0 (#286): what the Send back step showed before the delete step
+    if before:
+        log('This PS5 asked for the newer kind of answer before (its data over IPv6) and did not fetch the save from this '
+            'computer\'s link-local IPv6 address, and this computer still has no global IPv6 address on the network '
+            'adapter it uses for the PS5 (%s). PS5s like this have turned the older IPv4 answer down too (NW-102265-6). '
+            'What is known to work: IPv6 turned on in the router, or a phone hotspot that gives IPv6.' % before['adapter'])
     line_reserve('upload')                     # the Save Garage line (off by default): a transfer turn first
     t0 = time.monotonic()
     slotreuse.invalidate_group(console_dir() / 'sessions')
@@ -6271,6 +6386,25 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     waiting_for_data = False
     data_seen = False
     no_global_ipv6 = False          # ipv6detect: the PS5 wants IPv6 data and this PC has no global IPv6, only link-local
+    # 1.57.0 (#286): dt_source said its last IPv6 answer could only give a link-local address (no global IPv6 on the
+    # adapter facing the PS5), and whether that answer gave link-local. The card (no_global_ipv6) waits for the PS5 to
+    # show it is stuck there: a PS5 that reaches the link-local address connects within a second and never sees it.
+    no_global_known = False
+    link_local_answer = False
+
+    def no_global_card():
+        nonlocal no_global_ipv6
+        if not no_global_ipv6:          # the log line goes once
+            no_global_ipv6 = True
+            log('The PS5 asked for the save over IPv6 (the newer kind of answer), and this computer has no global IPv6 '
+                'address on the network it uses for the PS5, only a link-local one the PS5 is not reaching. PS5s that '
+                'ask for this have turned the older IPv4 answer down too (NW-102265-6), so Send over IPv4 rarely helps '
+                'here. Nothing is lost: the save stays on this computer. What is known to work: IPv6 turned on in the '
+                'router, or a phone hotspot that gives IPv6, then Send over your main IPv6 address.')
+        hint = {'code': 'ipv6_no_global', 'platform': sys.platform}
+        if fell_back:
+            hint['ipv4Tried'] = True
+        stage('waiting_console', hint=hint)
     unsupported = False
     disconnects = 0
     searched = False
@@ -6326,21 +6460,45 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         if event is not None:
             secs, where = event.get('seconds') or 20, 'global' if event.get('advertised') == 'global' else 'link-local'
             waiting_for_data = False            # the close that ends this try is the switch, not a PS5 giving up
+            if where == 'link-local' and not data_seen:
+                remember_ipv6_answer(c, 'stalled')
             if event.get('to') == 'ipv4':
                 fell_back = True
                 remember_ipv4(c)
                 log('No data connection came %d s after the PS5 was told to fetch the save over IPv6 (this computer\'s '
                     '%s address). Save Garage ended that try and switched this send to IPv4, and remembers IPv4 for '
                     'this PS5. If the PS5 shows an error, pick Save Garage on it again.' % (secs, where))
-                stage('waiting_console', hint={'code': 'ipv4_fallback', 'platform': sys.platform})
+                if no_global_known:     # #286: the IPv4 answer is still tried, but the card says what is known to work
+                    no_global_card()
+                else:
+                    stage('waiting_console', hint={'code': 'ipv4_fallback', 'platform': sys.platform})
             else:
                 log('No data connection came %d s after the PS5 was told to fetch the save over IPv6 (this computer\'s '
                     '%s address), and the PS5 did not reach this computer over IPv4, so there is no IPv4 address to '
                     'switch to.' % (secs, where))
-                stage('waiting_console', hint={'code': 'ipv6_data_unreached', 'platform': sys.platform})
+                if no_global_known:
+                    no_global_card()
+                else:
+                    stage('waiting_console', hint={'code': 'ipv6_data_unreached', 'platform': sys.platform})
             continue
         if low.startswith('[compat] console info advertises data address ipv4 '):
             v4_answered = True
+        if low.startswith('[compat] console info advertises data address '):
+            link_local_answer = low.startswith('[compat] console info advertises data address ipv6 link-local ')
+            if low.startswith('[compat] console info advertises data address ipv6 ') and not link_local_answer:
+                no_global_known = False         # a global IPv6 answer: this computer has one after all
+        if 'asked for the newer console info' in low and low.startswith('[compat] '):
+            if no_global_ipv6 and not data_seen:
+                no_global_card()                # the card stays over the PS5's next try (its reconnect cleared it)
+        if low.startswith("[compat] the data connection reached this pc's link-local"):
+            remember_ipv6_answer(c, 'reached')
+        if low.startswith(NO_GLOBAL_IPV6[0]):
+            no_global_known = True
+        if (low.startswith('[compat] no data connection ') and 'after the answer: it advertised a link-local' in low
+                and not data_seen):
+            remember_ipv6_answer(c, 'stalled')  # the 30 s watch: no data connection after a link-local answer
+            if no_global_known:
+                no_global_card()
         hint = upload_network_hint(line)
         if hint:
             stage('waiting_console', hint=hint)
@@ -6354,7 +6512,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         note = transfer_path_note(line) or data_address_note(line)
         if note:
             log(note)
-        if not data_seen and low.startswith('[compat] wanted a global ipv6 data address but found none'):
+        if not data_seen and low.startswith(NO_GLOBAL_IPV6[1]):
             # ipv6detect: the PS5 asked over IPv6 and re-sent its power request without opening the data connection, and
             # dt_source found no global IPv6 on the adapter facing the PS5, so it can only point the console at a
             # link-local address a stuck console (the CFI-71xx pattern, #56) won't reach. Steer to the IPv4 path up front
@@ -6364,10 +6522,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             # '[data] connection from' clears this hint, so a send-back that already works is untouched. The hint is
             # re-set on each reconnection (a fresh control connection clears it to console_connected first); the log line
             # goes once.
-            if not no_global_ipv6:
-                no_global_ipv6 = True
-                log('The PS5 asked for the save over IPv6, but this computer has no global IPv6 address, only a link-local one the PS5 is not reaching. Turn on Send over IPv4 and send again.')
-            stage('waiting_console', hint={'code': 'ipv6_no_global', 'platform': sys.platform})
+            # 1.57.0 (#286): the card no longer steers to IPv4, which PS5s asking for the newer answer turn down (#7)
+            no_global_known = True
+            no_global_card()
         if '[data] connection from' in low or '[tcp] connection from' in low:
             log(connection_note(line))
         note = registry_note(line)
@@ -6394,6 +6551,10 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         elif waiting_for_data and not files and '[cmd] session ended: connection closed' in low:
             waiting_for_data = False
             disconnects += 1
+            if link_local_answer:               # the PS5 gave up on this computer's link-local address (#286)
+                remember_ipv6_answer(c, 'stalled')
+                if no_global_known:
+                    no_global_card()
             if disconnects >= 2 and not no_global_ipv6:     # the specific no-global-IPv6 steer wins over the generic one
                 stage('waiting_console', hint={'code': 'ipv6_data_unreached', 'platform': sys.platform})
                 log('The console reconnected without opening the IPv6 data connection (TCP 1005).')
@@ -6597,6 +6758,8 @@ def public_state(polling=False):
             s['console']['sameSubnet'] = same_subnet(s['console']['host'])
             rec = ipv4_remembered(STATE['console'])     # 1.57.0: this PS5 sends back over IPv4 (the automatic fallback)
             s['console']['sendIpv4'] = {'worked': bool(rec.get('worked'))} if rec else None
+            # 1.57.0 (#286): this PS5 stalled on the link-local address and this computer has no global IPv6 for it
+            s['console']['ipv6Path'] = ipv6_path(STATE['console'])
         s['job'] = json.loads(json.dumps(JOB)); s['job']['log'] = s['job']['log'][-40:]
         now = time.time()
         for c in (s['job'].get('crypto') or {}).values():      # seconds since the save job started, for the page

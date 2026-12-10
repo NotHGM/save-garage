@@ -529,28 +529,49 @@ def local_global_ipv6(sock):
     """A global (routable) IPv6 on the interface carrying this command connection, preferring one that shares the
     peer's /64 prefix. For the experimental DT_ADVERTISE=global send-back path (issue #56): a console that will not
     open the data connection to the PC's link-local address may accept a global one on the same prefix."""
-    local = ipaddress.ip_address(sock.getsockname()[0].split("%")[0])
-    local = getattr(local, "ipv4_mapped", None) or local
     try:
         peer = ipaddress.ip_address(sock.getpeername()[0].split("%")[0])
     except (ValueError, OSError):
         peer = None
-    adapter = None
+    adapter, routable = adapter_global_ipv6(sock)
+    if peer is not None and peer.version == 6:
+        same_prefix = [a for a in routable if (int(a) >> 64) == (int(peer) >> 64)]
+        if same_prefix:
+            return same_prefix[0].packed
+    if routable:
+        return routable[0].packed
+    raise LocalIPv6Unavailable(adapter)
+
+
+def adapter_global_ipv6(sock):
+    """(the name of the adapter carrying this command connection or None, its global (routable) IPv6 addresses, sorted):
+    every IPv6 address there that is not link-local, loopback, unspecified or multicast, so a ULA (fd00::/8) counts."""
+    local = ipaddress.ip_address(sock.getsockname()[0].split("%")[0])
+    local = getattr(local, "ipv4_mapped", None) or local
     for name, addresses in adapter_addresses().items():
         ips = [ipaddress.ip_address(address.split("%")[0]) for address in addresses]
         if local not in ips:
             continue
-        adapter = name
-        routable = sorted({a for a in ips if a.version == 6 and not a.is_link_local
-                           and not a.is_loopback and not a.is_unspecified and not a.is_multicast}, key=int)
-        if peer is not None and peer.version == 6:
-            same_prefix = [a for a in routable if (int(a) >> 64) == (int(peer) >> 64)]
-            if same_prefix:
-                return same_prefix[0].packed
-        if routable:
-            return routable[0].packed
-        break
-    raise LocalIPv6Unavailable(adapter)
+        return name, sorted({a for a in ips if a.version == 6 and not a.is_link_local
+                             and not a.is_loopback and not a.is_unspecified and not a.is_multicast}, key=int)
+    return None, []
+
+
+def note_no_global_ipv6(sock):
+    """With the newer console info about to give this PC's link-local address: say so when the adapter carrying this
+    command connection has no global (routable) IPv6 address either (GitHub #286, v6answer-157). The newer console info
+    carries a 16-byte address with no zone, and every PS5 seen so far that asked for it and didn't reach the link-local
+    address also turned the legacy IPv4 answer down (#7, NW-102265-6), so on such a network only an IPv6 address the PS5
+    reaches (a global one, #56) is known to work. The engine shows that before the PS5 gives up. What is sent doesn't
+    change. Returns True when the line was printed."""
+    try:
+        adapter, routable = adapter_global_ipv6(sock)
+    except (ValueError, OSError):       # the adapters couldn't be read: say nothing rather than guess
+        return False
+    if adapter is None or routable:
+        return False
+    print("[compat] this computer has no global IPv6 address on the adapter facing the PS5, only link-local", flush=True)
+    return True
 
 
 def should_advertise_global(peer_ip):
@@ -670,6 +691,7 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
                         print("[compat] wanted a global IPv6 data address but found none; using link-local", flush=True)
                 else:
                     address = select_link_local(sock, address_attempts, sub if cmd == 0x91 else None)
+                    note_no_global_ipv6(sock)
                 if prepare_ipv6 is None:
                     raise ValueError("IPv6 data listener was not configured")
                 prepare_ipv6()
