@@ -85,6 +85,7 @@ export function create(ctx = {}) {
   let moreOpen = null;                            // the problems' fold opened or closed by hand (null: as the screen suits)
   let el = null, timer = 0, rules = null, rulesFor = null, rulesRaw = null, loading = null, expWas = null, disposed = false;
   const seq = {lucia: 0, jason: 0};
+  const retries = {};                              // reads of the save's outfits asked again while they load, by file
   const eq = {lucia: new Map(), jason: new Map()};   // /api/equip answers by garment: {known, compatible, slot, state, owned} | null
   const names = {lucia: new Map(), jason: new Map()};
   const asked = {lucia: new Set(), jason: new Set()};
@@ -144,7 +145,9 @@ export function create(ctx = {}) {
     if (loading?.file === f) { loading.again = true; return loading.p; }
     const p = Promise.resolve().then(() => host.outfitEditor(false)).then(d => {
       if (disposed || file() !== f) return null;
-      if (!d || d.loading) return rulesFor === f ? rules : null;
+      // still on its way: ask again shortly (the page also draws again when it comes, but a drawing can come while
+      // the editor is busy elsewhere), for a minute at most
+      if (!d || d.loading) { if (d?.loading && (retries[f] = (retries[f] || 0) + 1) <= 120) setTimeout(() => { if (!disposed && file() === f) ensure(); }, 500); return rulesFor === f ? rules : null; }
       if (d === rulesRaw && rulesFor === f) { if (rules) seedAll(); return rules; }
       if (rulesFor !== f || rulesRaw) { eq.lucia.clear(); eq.jason.clear(); }      // another save, or this one written again
       rulesRaw = d; rulesFor = f;
