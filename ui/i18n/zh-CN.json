@@ -8197,5 +8197,19 @@
 "You can leave this open and do something else.": "你可以让它保持打开，去做别的事。",
 "Your place is kept, even if you restart Save Garage within {0} minutes.": "即使在 {0} 分钟内重启 Save Garage，你的位置也会保留。",
 "While GarlicSaves is fine there is no wait at all. When it is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "GarlicSaves 正常时完全不用等待。当 GarlicSaves 过载或刚从故障中恢复时，Save Garage 玩家会轮流进行，而不是同时发出请求，这样它不会被挤垮，大家也能更快完成。发送到 savegarage.dev 的只有一张排队票：没有存档、没有密钥请求、没有账号，也没有登录信息。如果无法连接队列，Save Garage 会像以前一样直接连接 GarlicSaves。",
-"Players on older versions of Save Garage don’t wait in the line, so it works better the more players update.": "使用旧版 Save Garage 的玩家不会在队列中等待，所以更新的玩家越多，它的效果就越好。"
+"Players on older versions of Save Garage don’t wait in the line, so it works better the more players update.": "使用旧版 Save Garage 的玩家不会在队列中等待，所以更新的玩家越多，它的效果就越好。",
+"The link to the Xbox app on this PC kept stopping, even when Save Garage started it again. Open the Xbox app, check that you’re signed in, then try again.": "与此电脑上 Xbox 应用的连接一再中断，即使 Save Garage 重新启动它也是如此。打开 Xbox 应用，确认你已登录，然后再试。",
+"The Xbox app’s sign-in ran out, and it didn’t give a new one when Save Garage asked. Open the Xbox app, sign out and back in, then try again.": "Xbox 应用的登录已过期，Save Garage 请求时它也没有给出新的登录。打开 Xbox 应用，退出后重新登录，然后再试。",
+"Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. Check that this computer is online, turn off a VPN or proxy, allow Save Garage in your firewall or antivirus, then try again.": "Save Garage 无法从这台电脑打开到 Xbox 云存储的连接，重试后也不行。确认这台电脑已联网，关闭 VPN 或代理，在防火墙或杀毒软件中允许 Save Garage，然后再试。",
+"The connection to Xbox cloud storage kept breaking off part way, even on a new connection each time. Wait a minute, then try again.": "与 Xbox 云存储的连接总在中途断开，每次换新连接也是如此。等一分钟，然后再试。",
+"Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. This computer may be offline, or a VPN, proxy, firewall or antivirus may be blocking it.": "Save Garage 无法从这台电脑打开到 Xbox 云存储的连接，重试后也不行。这台电脑可能没有联网，或者 VPN、代理、防火墙或杀毒软件拦截了它。",
+"The connection to Xbox cloud storage kept dropping": "与 Xbox 云存储的连接一再断开",
+"Save Garage reached Xbox cloud storage, but the connection broke off part way. It tried again on a new connection, and that broke off too. This is usually brief.": "Save Garage 连上了 Xbox 云存储，但连接在中途断开了。它用新连接重试了，那个连接也断开了。这通常只是暂时的。",
+"If it keeps happening, use a cable or a stronger Wi-Fi signal, and pause big downloads or streams.": "如果一直这样，请改用网线或更强的 Wi-Fi 信号，并暂停大型下载或串流。",
+"The link to the Xbox app stopped": "与 Xbox 应用的连接已中断",
+"Save Garage reaches Xbox cloud storage through the Xbox app on this PC, and that link stopped part way. Save Garage started it again, and it stopped again. This isn’t your internet connection.": "Save Garage 通过此电脑上的 Xbox 应用访问 Xbox 云存储，而这个连接在中途中断了。Save Garage 重新启动了它，它又中断了。这不是你的网络连接的问题。",
+"Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "打开 Xbox 应用，确认它已登录你玩 GTA VI 的账户。",
+"The Xbox app’s sign-in ran out": "Xbox 应用的登录已过期",
+"The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "此电脑上的 Xbox 应用没有给 Save Garage 提供 Xbox 云存储的登录，即使 Save Garage 请求了新的登录也没有。",
+"Sign out, then sign back in with the account that plays GTA VI.": "退出登录，然后用你玩 GTA VI 的账户重新登录。"
 }

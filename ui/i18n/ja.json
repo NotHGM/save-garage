@@ -8194,5 +8194,19 @@
 "You can leave this open and do something else.": "このページは開いたままにして、ほかのことをしていても大丈夫です。",
 "Your place is kept, even if you restart Save Garage within {0} minutes.": "{0}分以内ならSave Garageを再起動しても順番は保たれます。",
 "While GarlicSaves is fine there is no wait at all. When it is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "GarlicSaves が正常なときは、待ち時間はまったくありません。GarlicSaves が混雑しているときや障害から復旧するときは、Save Garage のプレイヤーが一斉に頼むのではなく順番に進みます。そのため GarlicSaves があふれず、みんな早く終わります。savegarage.dev に送られるのは整理券だけで、セーブデータ、キーの要求、アカウント、サインイン情報は送られません。順番待ちに接続できないときは、これまでどおり Save Garage が GarlicSaves に直接つなぎます。",
-"Players on older versions of Save Garage don’t wait in the line, so it works better the more players update.": "古いバージョンのSave Garageを使っているプレイヤーは順番待ちに並ばないため、アップデートするプレイヤーが多いほどうまく機能します。"
+"Players on older versions of Save Garage don’t wait in the line, so it works better the more players update.": "古いバージョンのSave Garageを使っているプレイヤーは順番待ちに並ばないため、アップデートするプレイヤーが多いほどうまく機能します。",
+"The link to the Xbox app on this PC kept stopping, even when Save Garage started it again. Open the Xbox app, check that you’re signed in, then try again.": "この PC の Xbox アプリとの接続が何度も止まりました。Save Garage が再起動しても同じでした。Xbox アプリを開いてサインインしているか確認してから、もう一度お試しください。",
+"The Xbox app’s sign-in ran out, and it didn’t give a new one when Save Garage asked. Open the Xbox app, sign out and back in, then try again.": "Xbox アプリのサインインの期限が切れ、Save Garage が求めても新しいサインインが得られませんでした。Xbox アプリを開き、サインアウトしてからもう一度サインインし、もう一度お試しください。",
+"Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. Check that this computer is online, turn off a VPN or proxy, allow Save Garage in your firewall or antivirus, then try again.": "Save Garage はこのコンピューターから Xbox クラウドストレージへの接続を開けませんでした。もう一度試しても同じでした。このコンピューターがオンラインか確認し、VPN やプロキシをオフにし、ファイアウォールやウイルス対策ソフトで Save Garage を許可してから、もう一度お試しください。",
+"The connection to Xbox cloud storage kept breaking off part way, even on a new connection each time. Wait a minute, then try again.": "Xbox クラウドストレージへの接続が途中で何度も切れました。毎回新しい接続にしても同じでした。少し待ってから、もう一度お試しください。",
+"Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. This computer may be offline, or a VPN, proxy, firewall or antivirus may be blocking it.": "Save Garage はこのコンピューターから Xbox クラウドストレージへの接続を開けませんでした。もう一度試しても同じでした。このコンピューターがオフラインか、VPN、プロキシ、ファイアウォール、ウイルス対策ソフトがブロックしている可能性があります。",
+"The connection to Xbox cloud storage kept dropping": "Xbox クラウドストレージへの接続が何度も切れました",
+"Save Garage reached Xbox cloud storage, but the connection broke off part way. It tried again on a new connection, and that broke off too. This is usually brief.": "Save Garage は Xbox クラウドストレージに接続できましたが、途中で接続が切れました。新しい接続でもう一度試しましたが、それも切れました。たいていは一時的なものです。",
+"If it keeps happening, use a cable or a stronger Wi-Fi signal, and pause big downloads or streams.": "何度も起きる場合は、有線接続にするか Wi-Fi の電波が強い場所に移動し、大きなダウンロードやストリーミングを一時停止してください。",
+"The link to the Xbox app stopped": "Xbox アプリとの接続が止まりました",
+"Save Garage reaches Xbox cloud storage through the Xbox app on this PC, and that link stopped part way. Save Garage started it again, and it stopped again. This isn’t your internet connection.": "Save Garage はこの PC の Xbox アプリを通して Xbox クラウドストレージに接続しますが、その接続が途中で止まりました。Save Garage が再起動しましたが、また止まりました。インターネット接続の問題ではありません。",
+"Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "Xbox アプリを開き、GTA VI をプレイしているアカウントでサインインしているか確認してください。",
+"The Xbox app’s sign-in ran out": "Xbox アプリのサインインの期限が切れました",
+"The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "この PC の Xbox アプリは、Save Garage が新しいサインインを求めても、Xbox クラウドストレージ用のサインインを渡しませんでした。",
+"Sign out, then sign back in with the account that plays GTA VI.": "サインアウトしてから、GTA VI をプレイしているアカウントでもう一度サインインしてください。"
 }

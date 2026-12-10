@@ -5,7 +5,10 @@ Before 1.51.0 everything that wasn't already an xbox_* code became xbox_cloud_fa
 and the real reason only reached the job log. classify() maps the broker's and the service's common failures to their
 own codes; anything it doesn't recognise still ends as xbox_cloud_failed. The detail (for the job log) never holds a
 token: the broker and transport already strip those before a message is made."""
+import errno
 import re
+import socket
+import ssl
 
 from .common import ToolError
 
@@ -53,6 +56,98 @@ TIMEOUT_TYPES = ('TaskCanceledException', 'TimeoutException', 'OperationCanceled
 # ERROR_INTERNET_TIMEOUT / WINHTTP timeout, COR_E_OPERATIONCANCELED, COR_E_TIMEOUT, ERROR_TIMEOUT, WSAETIMEDOUT
 TIMEOUT_HRESULTS = {'0x80072EE2', '0x8013153B', '0x80131505', '0x800705B4', '0x8007274C'}
 TIMEOUT_TEXT = re.compile(r'(?i)timed out|time-?out|task was canceled|operation was canceled')
+
+# 1.57.0 (#264 astheypass, GitHub; bacon.24, Discord, 10 Dec 2026): "ListContainers: network failure (OSError)" on
+# Download and "AcquireLock: network failure (OSError)" on Send were the pipe to the Xbox app's sign-in on this PC (the
+# broker) failing, not the internet, and every retry used the same dead pipe. Transport now starts a new broker, or a
+# new connection, before it tries again, and a request that still fails says which of these it was:
+NET_CODES = {
+    'link': 'xbox_broker_closed',           # the link to the Xbox app on this PC (the broker's pipe) kept failing
+    'unreachable': 'xbox_network',          # no connection could be opened: the name didn't resolve, it was refused
+    'dropped': 'xbox_connection_dropped',   # connected, then the connection broke off part way
+    'timeout': 'xbox_cloud_timeout',        # connected, and no answer came in time
+    'signin': 'xbox_signin_expired',        # the Xbox app gave no sign-in for the request, even when asked to renew it
+}
+NET_WHAT = {
+    'link': 'lost the link to the Xbox app on this PC',
+    'unreachable': 'could not connect to Xbox cloud storage',
+    'dropped': 'the connection to Xbox cloud storage dropped',
+    'timeout': 'no answer from Xbox cloud storage in time',
+    'signin': 'the Xbox app gave no sign-in for the request',
+}
+# Socket error numbers (Windows' WSA ones and the POSIX ones) and the broker's WebException.Status names
+UNREACHABLE_ERRNOS = {10050, 10051, 10061, 10064, 10065, 11001, 11002, 11003, 11004} | {
+    getattr(errno, n) for n in ('ENETDOWN', 'ENETUNREACH', 'ECONNREFUSED', 'EHOSTDOWN', 'EHOSTUNREACH') if hasattr(errno, n)}
+DROPPED_ERRNOS = {10053, 10054, 10058} | {
+    getattr(errno, n) for n in ('ECONNRESET', 'ECONNABORTED', 'EPIPE', 'ESHUTDOWN') if hasattr(errno, n)}
+TIMEOUT_ERRNOS = {10060, errno.ETIMEDOUT}
+UNREACHABLE_WEB = {'NameResolutionFailure', 'ConnectFailure', 'ProxyNameResolutionFailure', 'SecureChannelFailure', 'TrustFailure'}
+DROPPED_WEB = {'ConnectionClosed', 'ReceiveFailure', 'SendFailure', 'KeepAliveFailure', 'PipelineFailure'}
+# WinINet / WinHTTP and Win32 socket HRESULTs: name not resolved, cannot connect, secure channel, host not found, refused
+UNREACHABLE_HRESULTS = {'0x80072EE7', '0x80072EFD', '0x80072F7D', '0x80072F8F', '0x80072AF9', '0x8007274D', '0x80072751'}
+# connection aborted, connection reset (WinINet), WSAECONNABORTED, WSAECONNRESET
+DROPPED_HRESULTS = {'0x80072EFE', '0x80072EFF', '0x80072745', '0x80072746'}
+# English Windows' words, for a broker that reported neither number (its messages are in the PC's own language)
+UNREACHABLE_TEXT = re.compile(r'(?i)could not be resolved|no such host|unable to connect|actively refused|'
+                              r'no connection could be made|network is unreachable|host is unreachable|secure channel|trust relationship')
+
+
+class NetFailure(CodedError):
+    """A request that got no answer after Transport tried again (1.57.0): `kind` is a NET_CODES key, `tries` how many
+    tries it made, `sent` whether the last one may have reached the cloud. The detail names the request, what failed
+    (exception class, errno, HRESULT) and the tries; never a token, an address or a body."""
+    def __init__(self, kind, stage, detail, tries, note=''):
+        self.kind, self.stage, self.tries = kind, stage, tries
+        text = '%s: %s (%s); %d %s' % (stage, NET_WHAT[kind], detail, tries, 'try' if tries == 1 else 'tries')
+        super().__init__(NET_CODES[kind], text + (', ' + note if note else ''))
+
+
+def native_parts(text):
+    """The broker's "Native request failed: <hresult> / <stage> / <type> / <message>[ [web <status>]][ [socket <n>]]"
+    as a dict (hresult, stage, type, message, web, socket), or None for any other text."""
+    if not text.startswith('Native request failed'):
+        return None
+    parts = [p.strip() for p in text[len('Native request failed:'):].split(' / ', 3)] + ['', '', '', '']
+    web = re.search(r'\[web ([A-Za-z0-9-]+)\]', text)
+    sock = re.search(r'\[socket (-?\d+)\]', text)
+    return {'hresult': parts[0].upper().replace('0X', '0x'), 'stage': parts[1], 'type': parts[2].rsplit('.', 1)[-1],
+            'message': parts[3], 'web': web.group(1) if web else '', 'socket': int(sock.group(1)) if sock else None}
+
+
+def native_kind(text):
+    """A NET_CODES key for a broker request that failed at signing (GetNativeCredentials) or sending (HttpSend), else
+    None (the broker refused it itself). A send failure it can't place is 'dropped': connected, then lost, never the
+    person's network without a sign of it."""
+    p = native_parts(text)
+    if not p:
+        return None
+    if p['stage'] == 'GetNativeCredentials':
+        return 'signin'
+    if p['stage'] != 'HttpSend':
+        return None
+    if timed_out(text) or p['socket'] in TIMEOUT_ERRNOS or p['web'] == 'Timeout':
+        return 'timeout'
+    if p['socket'] in UNREACHABLE_ERRNOS or p['web'] in UNREACHABLE_WEB or p['hresult'] in UNREACHABLE_HRESULTS \
+            or UNREACHABLE_TEXT.search(p['message']):
+        return 'unreachable'
+    return 'dropped'
+
+
+def socket_kind(exc):
+    """A NET_CODES key ('unreachable', 'dropped', 'timeout') for an exception from a direct request (an upload
+    address): what urllib wrapped (URLError's reason) when it wrapped something."""
+    inner = getattr(exc, 'reason', None)
+    inner = inner if isinstance(inner, BaseException) else exc
+    number = getattr(inner, 'winerror', None) or getattr(inner, 'errno', None)
+    if isinstance(inner, TimeoutError) or isinstance(exc, TimeoutError) or number in TIMEOUT_ERRNOS \
+            or str(getattr(exc, 'reason', '') or '').strip().lower() == 'timed out':
+        return 'timeout'
+    if isinstance(inner, ssl.SSLEOFError):
+        return 'dropped'
+    if isinstance(inner, (socket.gaierror, ConnectionRefusedError, ssl.SSLError)) or number in UNREACHABLE_ERRNOS:
+        return 'unreachable'
+    return 'dropped'
+
 
 CHANGED = ('Cloud save changed since download', 'Concurrent cloud modification', 'Cloud changed while preparing',
            'Container changed while downloading', 'Container index changed during backup')
@@ -207,7 +302,7 @@ def classify(exc):
         if '/ GetNativeCredentials /' in text:
             return 'xbox_signin_expired', text
         if '/ HttpSend /' in text:
-            return ('xbox_cloud_timeout' if timed_out(text) else 'xbox_network'), text
+            return NET_CODES[native_kind(text) or 'dropped'], text
     if text.startswith(('Native broker disconnected', 'Native broker connection is closed',
                         'Native broker session is not authenticated')):
         return 'xbox_broker_closed', text

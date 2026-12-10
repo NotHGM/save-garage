@@ -8194,5 +8194,19 @@
 "You can leave this open and do something else.": "이 화면을 열어 두고 다른 일을 해도 돼요.",
 "Your place is kept, even if you restart Save Garage within {0} minutes.": "{0}분 안에 Save Garage를 다시 시작해도 순서가 유지돼요.",
 "While GarlicSaves is fine there is no wait at all. When it is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "GarlicSaves가 정상일 때는 기다릴 필요가 전혀 없습니다. GarlicSaves가 과부하 상태이거나 장애에서 복구되는 중이면 Save Garage 플레이어들이 한꺼번에 요청하지 않고 차례대로 진행합니다. 그래서 GarlicSaves가 넘치지 않고 모두가 더 빨리 끝납니다. savegarage.dev에는 번호표만 보내며, 세이브, 키 요청, 계정, 로그인 정보는 보내지 않습니다. 대기열에 연결할 수 없으면 Save Garage는 예전처럼 GarlicSaves에 바로 연결합니다.",
-"Players on older versions of Save Garage don’t wait in the line, so it works better the more players update.": "이전 버전의 Save Garage를 쓰는 플레이어는 대기열에서 기다리지 않아요. 그래서 업데이트하는 플레이어가 많을수록 더 잘 작동해요."
+"Players on older versions of Save Garage don’t wait in the line, so it works better the more players update.": "이전 버전의 Save Garage를 쓰는 플레이어는 대기열에서 기다리지 않아요. 그래서 업데이트하는 플레이어가 많을수록 더 잘 작동해요.",
+"The link to the Xbox app on this PC kept stopping, even when Save Garage started it again. Open the Xbox app, check that you’re signed in, then try again.": "이 PC의 Xbox 앱과의 연결이 계속 멈췄어요. Save Garage가 다시 시작해도 마찬가지였어요. Xbox 앱을 열고 로그인되어 있는지 확인한 다음 다시 시도하세요.",
+"The Xbox app’s sign-in ran out, and it didn’t give a new one when Save Garage asked. Open the Xbox app, sign out and back in, then try again.": "Xbox 앱의 로그인이 만료되었고, Save Garage가 요청해도 새 로그인을 주지 않았어요. Xbox 앱을 열고 로그아웃했다가 다시 로그인한 다음 다시 시도하세요.",
+"Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. Check that this computer is online, turn off a VPN or proxy, allow Save Garage in your firewall or antivirus, then try again.": "Save Garage가 이 컴퓨터에서 Xbox 클라우드 저장소에 연결하지 못했어요. 다시 시도해도 마찬가지였어요. 이 컴퓨터가 온라인인지 확인하고, VPN이나 프록시를 끄고, 방화벽이나 백신 프로그램에서 Save Garage를 허용한 다음 다시 시도하세요.",
+"The connection to Xbox cloud storage kept breaking off part way, even on a new connection each time. Wait a minute, then try again.": "Xbox 클라우드 저장소와의 연결이 매번 새 연결로 시도해도 중간에 계속 끊겼어요. 잠시 기다린 다음 다시 시도하세요.",
+"Save Garage couldn’t open a connection to Xbox cloud storage from this computer, even after trying again. This computer may be offline, or a VPN, proxy, firewall or antivirus may be blocking it.": "Save Garage가 이 컴퓨터에서 Xbox 클라우드 저장소에 연결하지 못했어요. 다시 시도해도 마찬가지였어요. 이 컴퓨터가 오프라인이거나, VPN, 프록시, 방화벽 또는 백신 프로그램이 막고 있을 수 있어요.",
+"The connection to Xbox cloud storage kept dropping": "Xbox 클라우드 저장소와의 연결이 계속 끊겼어요",
+"Save Garage reached Xbox cloud storage, but the connection broke off part way. It tried again on a new connection, and that broke off too. This is usually brief.": "Save Garage가 Xbox 클라우드 저장소에 연결했지만, 중간에 연결이 끊겼어요. 새 연결로 다시 시도했지만 그것도 끊겼어요. 보통은 잠깐이에요.",
+"If it keeps happening, use a cable or a stronger Wi-Fi signal, and pause big downloads or streams.": "계속 그러면 유선 연결이나 더 강한 Wi-Fi 신호를 쓰고, 큰 다운로드나 스트리밍을 잠시 멈추세요.",
+"The link to the Xbox app stopped": "Xbox 앱과의 연결이 멈췄어요",
+"Save Garage reaches Xbox cloud storage through the Xbox app on this PC, and that link stopped part way. Save Garage started it again, and it stopped again. This isn’t your internet connection.": "Save Garage는 이 PC의 Xbox 앱을 통해 Xbox 클라우드 저장소에 연결하는데, 그 연결이 중간에 멈췄어요. Save Garage가 다시 시작했지만 또 멈췄어요. 인터넷 연결 문제가 아니에요.",
+"Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "Xbox 앱을 열고 GTA VI를 플레이하는 계정으로 로그인되어 있는지 확인하세요.",
+"The Xbox app’s sign-in ran out": "Xbox 앱의 로그인이 만료되었어요",
+"The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "이 PC의 Xbox 앱이 Save Garage가 새 로그인을 요청했는데도 Xbox 클라우드 저장소용 로그인을 주지 않았어요.",
+"Sign out, then sign back in with the account that plays GTA VI.": "로그아웃한 다음 GTA VI를 플레이하는 계정으로 다시 로그인하세요."
 }

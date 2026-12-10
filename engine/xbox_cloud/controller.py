@@ -141,7 +141,9 @@ class Controller:
         try:
             identity = NativeIdentity(broker)
             # the lock id of a send that may not have given the cloud's lock back is kept here (1.57.0, Storage.acquire_lock)
-            storage = Storage(Transport(broker), identity, game['target'], lock_file=self.root / 'locks.json')
+            # a failed request goes to the job log with what it ran into, and a broker whose link failed is started
+            # again by the next request (Transport, 1.57.0, #264)
+            storage = Storage(Transport(broker, log=self.app.log), identity, game['target'], lock_file=self.root / 'locks.json')
             storage.list_containers()           # require actual cloud read permission, not a cached token
         except Exception:
             broker.close()
