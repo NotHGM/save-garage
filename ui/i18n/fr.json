@@ -8590,5 +8590,6 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "{0} d’entre eux n’occupe aucune place de garage : il est sur le stationnement dehors, à la fourrière ou au garage de stockage.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "{0} d’entre eux n’occupent aucune place de garage : ils sont sur le stationnement dehors, à la fourrière ou au garage de stockage.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "Ce personnage n’a plus d’emplacement d’inventaire libre, donc les types de munitions qu’il ne porte pas ne peuvent pas être ajoutés.",
-"Undo another pick here or under Consumables.": "Annule un autre choix ici ou sous Consommables."
+"Undo another pick here or under Consumables.": "Annule un autre choix ici ou sous Consommables.",
+"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "Tu peux aussi faire un clic droit sur l’icône de Save Garage près de l’horloge et choisir « Open in your browser ». Garde cette fenêtre ouverte pendant que tu l’utilises."
 }

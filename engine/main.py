@@ -61,6 +61,22 @@ def _options(argv):
             raise SystemExit('--host must be an IP address, for example 192.168.1.20')
 
 
+START_DUMP = 45     # seconds: a start that hasn't opened its address by then prints where it is (stack_dump_later)
+
+
+def stack_dump_later(seconds=START_DUMP):
+    """If this start hasn't opened its address after `seconds`, print every thread's stack to stderr once (the desktop
+    apps keep it in engine.log), so a start that hangs says at which line. app.main() calls it off once the server
+    listens, and bootstrap.wait_and_exit() before it waits for an update's new version. Windows app, 1.56.0 (Discord,
+    10 Dec 2026): four minutes of "Starting Save Garage" and a log without a word from the engine. True when armed."""
+    try:
+        import faulthandler
+        faulthandler.dump_traceback_later(seconds, repeat=False, file=sys.stderr)
+        return True
+    except Exception:                                 # no usable stderr (a windowed build): nothing to say it on
+        return False
+
+
 if __name__ == '__main__':
     _fix_stdio()
     if len(sys.argv) >= 3 and sys.argv[1] == '--mod':
@@ -69,6 +85,7 @@ if __name__ == '__main__':
         runpy.run_module(mod, run_name='__main__', alter_sys=True)
     else:
         _options(sys.argv[1:])
+        stack_dump_later()
         import bootstrap                # installs an update downloaded earlier, before the app's modules load
         bootstrap.run(BASE)
         import app

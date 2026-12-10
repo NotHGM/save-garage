@@ -8593,5 +8593,6 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "其中 {0} 辆不占车库车位：停在外面的停车场、被扣押或存放中。",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "其中 {0} 辆不占车库车位：停在外面的停车场、被扣押或存放中。",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "这个角色已没有空闲的物品栏位，所以无法添加未携带的弹药种类。",
-"Undo another pick here or under Consumables.": "在这里或“消耗品”中撤销另一个选择。"
+"Undo another pick here or under Consumables.": "在这里或“消耗品”中撤销另一个选择。",
+"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "你也可以右键点击时钟旁边的 Save Garage 图标，然后选择“Open in your browser”。使用期间请保持这个窗口打开。"
 }

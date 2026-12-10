@@ -106,6 +106,12 @@ class CardWords(unittest.TestCase):
         self.assertIn('View, then Open in Browser (Shift-Command-O)', BOOT)
         self.assertIn("'sg-app://browser'", BOOT)
 
+    def test_the_windows_hint_names_the_tray_menu(self):
+        # winstart-157: desktop/windows MainForm.TrayMenu has "Open in your browser"; WebHost catches sg-app://browser
+        # in a window whose user agent ends with SaveGarage/<version>
+        self.assertIn('right-click the Save Garage icon by the clock and choose Open in your browser', BOOT)
+        self.assertIn('function inWinApp()', BOOT)
+
 
 @unittest.skipUnless(shutil.which('node'), 'node is not installed')
 class UnderNode(unittest.TestCase):

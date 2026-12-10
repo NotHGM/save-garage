@@ -8590,5 +8590,6 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "그중 {0}대는 차고 자리를 쓰지 않아요: 바깥 주차장에 있거나, 견인됐거나, 보관 중이에요.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "그중 {0}대는 차고 자리를 쓰지 않아요: 바깥 주차장에 있거나, 견인됐거나, 보관 중이에요.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "이 캐릭터는 인벤토리 빈칸이 없어서, 가지고 있지 않은 탄약 종류는 추가할 수 없습니다.",
-"Undo another pick here or under Consumables.": "여기나 소모품에서 다른 선택을 되돌리세요."
+"Undo another pick here or under Consumables.": "여기나 소모품에서 다른 선택을 되돌리세요.",
+"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "시계 옆의 Save Garage 아이콘을 마우스 오른쪽 버튼으로 클릭하고 'Open in your browser'를 선택해도 됩니다. 사용하는 동안 이 창을 열어 두세요."
 }
