@@ -795,9 +795,14 @@
     // 1.56.0 (jayeng12, denis_2_, Discord, 8 Dec 2026): "AcquireLock: HTTP 409, service code=2019 ... locked by another
     // client". The save is in use, not changed: nothing to download again. No "Send anyway": breaking the lock would take
     // the save from a game that is still running (engine/xbox_cloud/errors.py)
-    xbox_cloud_locked: {tone: 'warn', title: 'Another device is using this save right now', why: 'Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, and the save stays locked until the game closes. It isn’t a newer save.',
+    // 1.57.0 (roxxiee.5oh, Discord, 10 Dec 2026: one slot stayed locked after an Xbox system update, a restart didn't
+    // help, another slot went through): a send now waits for the lock (uploads.take_lock) and gives back a lock an
+    // earlier send may still hold; the card names the three ways out
+    xbox_cloud_locked: {tone: 'warn', title: 'Another device is using this save right now', why: 'Xbox cloud storage says another device has this save open. Usually GTA VI is still running on your Xbox or on a PC, or the game stopped without closing properly (a crash, a system update), and the save stays locked until the game gives it back. It isn’t a newer save.',
       steps: [['Close GTA VI on your Xbox (and any PC running it).', 'A game in Quick Resume can still hold the save. On the Xbox, press the Xbox button, highlight GTA VI, press Menu, then choose Quit.'],
-        'Wait a minute.', 'Send again.'], fix: {retry: true}},
+        ['If it stays locked, start GTA VI once on the Xbox, let your story load, then quit it as above.', 'The game gives the save back when it closes properly.'],
+        'Or send to another slot: open another story save in the editor, make your edits there, then send.',
+        'Or wait 10 minutes, then send again.'], fix: {retry: true}},
     xbox_signed_out: {tone: 'warn', title: 'Nobody is signed in to the Xbox app', why: 'Save Garage uses the Xbox app’s sign-in, and no account is signed in there.',
       steps: ['Open the Xbox app.', 'Sign in with the account that plays GTA VI.', 'Try again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     xbox_account_changed: {tone: 'warn', title: 'The Xbox app has another account now', why: 'The Xbox app is now signed in to a different account.', steps: ['Go back to Sign in.', 'Check the account again.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
@@ -916,6 +921,9 @@
     if (raw === 'pair_failed' && ctx.os === 'win') p.fix2 = {act: 'fw-allow', label: 'Allow Save Garage through Windows Firewall'};
     // the cloud's lock, met before anything was sent (AcquireLock is the send's first request): say so
     if (raw === 'xbox_cloud_locked' && /\bAcquireLock\b/.test(e.detail || '')) p.steps.unshift(PB_UNTOUCHED);
+    // ... and how long the send waited for it first (uploads.take_lock, 1.57.0)
+    const lockWaited = raw === 'xbox_cloud_locked' && /still locked after waiting (\d+) min/.exec(e.detail || '');
+    if (lockWaited) p.why += ` Save Garage waited ${lockWaited[1]} minutes for it, and it stayed locked.`;
     // the fix: the action that failed, again (the Xbox flow says which one in ctx.retry, [its action, the label])
     if (p.fix?.retry) { const r = ctx.kind === 'xbox' ? ctx.retry : PB_RETRY[ctx.kind]; p.fix = r ? (ctx.kind === 'xbox' ? {xboxAct: r[0], label: r[1]} : {act: r[0], label: r[1]}) : null; }
     if (p.fix?.back) p.fix = {...p.fix, data: {back: SIGNIN_BACK[ctx.kind] || ''}};
@@ -6636,7 +6644,7 @@
     if (R?.removableClothing?.[who]?.count) avail++;
     if (d.removeClothes?.all?.includes(who) || Object.values(d.removeClothes?.pick || {}).some(x => x.owner === who)) staged++;
     const v = R?.variantStates;
-    if (v && !v.problem && (v.count || v.garments)) avail++;
+    if (v && !v.problem && (v.count || v.garments || v.stale)) avail++;
     if (d.fixVariants) staged++;
     const inv = R?.invRepair?.characters?.find(x => x.key === who);
     if (inv && inv.state === 'repairable') avail++;
@@ -7095,10 +7103,13 @@
     const total = keys.reduce((n, k) => n + G.guns[k].kits.reduce((m, x) => m + 1 + x.parts.length, 0), 0);
     const odd = keys.some(k => (G.guns[k].odd || []).some(c => GG_ODD[c]));
     const staged = ['remove', 'use', 'reset'].some(part => Object.values(gg[part] || {}).some(p => p.owner === who && keys.includes(p.gun)));
-    const open = odd || staged || S.keep[`gg:${who}|${gun}`];
+    // 1.57.0: a variant of this gun taken out earlier but still marked owned (weaponunlocks stale): fixed under Tools & hair
+    const staleV = (S.items[s.file]?.variantStates?.staleIds || []).filter(id => WDX?.byId.get(id)?.g?.includes(gun)).length;
+    const open = odd || staged || staleV || S.keep[`gg:${who}|${gun}`];
     return `<details class="wd3-fold gg-panel" data-keep="${esc(`gg:${who}|${gun}`)}"${open ? ' open' : ''}><summary>${ic('chevron-down')}<span>What this gun has in this save</span> <span class="n" data-no-i18n>${nf.format(total)}</span>${odd ? ` <span class="risk danger">${sign('danger')}Not as the game writes it</span>` : ''}</summary>
       <div class="gg-body">
         <p class="note">Everything the save holds for this gun: its kits and, under each kit, its parts, camos and finishes. Remove takes an item out when you save. Use this kit and Fit put back in use a kit or a part you already own, for example after a legendary weapon took a gun off its own kit. The gun, its standard kit and the standard kit’s own parts stay, and so do weapons the game recorded as found. ${riskTag('experimental')}</p>
+        ${staleV ? `<div class="callout danger"><p>${esc(staleV === 1 ? 'A weapon variant taken out of this gun is still marked as owned in this save, which the game never writes. Fix it with Fix weapon variants taken out of guns, under Tools & hair.' : `${nf.format(staleV)} weapon variants taken out of this gun are still marked as owned in this save, which the game never writes. Fix them with Fix weapon variants taken out of guns, under Tools & hair.`)}</p></div>` : ''}
         ${keys.map((k, i) => ggBlock(s, who, k, G.guns[k], i)).join('')}
       </div></details>`;
   }
@@ -7135,9 +7146,12 @@
   // so this only shows for a save that has such variants. It covers both characters: the state is one per variant.
   // The same edit raises garments a character owns that are listed at state 0, which the wardrobe doesn't show (PR #100,
   // Flailes; the game writes 0 -> 15 when it hands one out), so it also shows for a save with only those.
+  // 1.57.0 (zymdog, Discord: the game still crashed with the Kalinga .50 after Reset to the standard kit): a weapon
+  // variant taken out of a gun (Remove, Reset) stayed marked owned (15) with no row of it left, which no game-written save
+  // holds; the same edit puts each back as one nobody owns (weaponunlocks.py A VARIANT NOBODY HOLDS ANY MORE: stale)
   function wdFixVariants(s) {
-    const v = S.items[s.file]?.variantStates, g = v?.garments || 0;     // garments: owned ones hidden at state 0 (PR #100)
-    if (!v || v.problem || (!v.count && !g)) return '';
+    const v = S.items[s.file]?.variantStates, g = v?.garments || 0, st = v?.stale || 0;     // garments: owned ones hidden at state 0 (PR #100)
+    if (!v || v.problem || (!v.count && !g && !st)) return '';
     const on = !!draftOf(s.file).fixVariants;
     const vNote = !v.count ? '' : `${esc(v.count === 1 ? 'One weapon variant in this save is in the inventory but still locked: it shows under Progress > Weapons > Variants, but the weapon locker won’t equip it.'
           : `${nf.format(v.count)} weapon variants in this save are in the inventory but still locked: they show under Progress > Weapons > Variants, but the weapon locker won’t equip them.`)}
@@ -7145,11 +7159,14 @@
     const gNote = !g ? '' : `${esc(g === 1 ? 'One garment in this save is in the wardrobe list but at unlock state 0, which the game doesn’t show.'
           : `${nf.format(g)} garments in this save are in the wardrobe list but at unlock state 0, which the game doesn’t show.`)}
         This gives each one the state the game gives a garment it hands out, as any wardrobe edit now does. A contributor’s PS5 kept this for 138 garments; that they then show in the wardrobe isn’t confirmed yet.`;
+    const sNote = !st ? '' : `${esc(st === 1 ? 'One weapon variant was taken out of a gun but is still marked as owned in this save, with no gun holding it. No save the game wrote holds a variant that way, and the game may crash with that gun.'
+          : `${nf.format(st)} weapon variants were taken out of a gun but are still marked as owned in this save, with no gun holding them. No save the game wrote holds a variant that way, and the game may crash with that gun.`)}
+        This marks each one as not owned again, as the game keeps a variant nobody has. Reset and Remove do it themselves from now on. ${riskTag('experimental')}`;
     return `<div class="wd-foot wd-fixvariants"><div class="row">
         <button class="btn${on ? ' quiet' : ''}" data-act="wd-fix-variants" aria-pressed="${on}">${ic(on ? 'restore' : 'check')}${on
-          ? (v.count ? 'Leave the weapon variants as they are' : 'Leave the garments as they are')
-          : v.count ? `Make added weapon variants equippable (${nf.format(v.count)})` : `Show owned garments in the wardrobe (${nf.format(g)})`}</button></div>
-        ${vNote ? `<p class="note">${vNote}</p>` : ''}${gNote ? `<p class="note">${gNote}</p>` : ''}</div>`;
+          ? (v.count || st ? 'Leave the weapon variants as they are' : 'Leave the garments as they are')
+          : v.count ? `Make added weapon variants equippable (${nf.format(v.count)})` : st ? `Fix weapon variants taken out of guns (${nf.format(st)})` : `Show owned garments in the wardrobe (${nf.format(g)})`}</button></div>
+        ${vNote ? `<p class="note">${vNote}</p>` : ''}${sNote ? `<p class="note">${sNote}</p>` : ''}${gNote ? `<p class="note">${gNote}</p>` : ''}</div>`;
   }
   // ---- Story hairstyles (Lucia) (engine/storyhair.py): one of Lucia's hairstyles from the story, which no barber sells,
   // given by swapping the hair kit in each of her looks in the save (her inventory and saved outfits stay as they are).
@@ -8170,7 +8187,10 @@
     const owned = cat === 'gear' ? 0 : cat === 'weapons' ? Object.keys(c.guns || {}).filter(g => X.byId.has(g)).length
       : (X.byCat[cat] || []).filter(e => e.c.includes(who === 'jason' ? 'J' : 'L') && c._have.has(e.id)).length;
     const pickedHere = list.filter(e => d.items[key(e)]).length;
-    const addAllN = list.filter(e => !e.tg.includes('anycamo')).length, addAllPicked = list.filter(e => !e.tg.includes('anycamo') && d.items[key(e)]).length;   // what Add all takes
+    // what Add all takes (for one gun, only what the game keeps on a gun: wdGearBulk, 1.57.0)
+    const gearBulk = cat === 'gear' && W.gun ? wdGearBulk(s.file, who, W.gun, list) : null;
+    const addAllN = gearBulk ? gearBulk.length : list.filter(e => !e.tg.includes('anycamo')).length;
+    const addAllPicked = gearBulk ? 0 : list.filter(e => !e.tg.includes('anycamo') && d.items[key(e)]).length;
 
     let picker = '', partBar = '';
     if (cat === 'gear') {
@@ -8207,6 +8227,7 @@
       <div class="row"><button class="btn small${S.wd.sub === 'clothing' ? '' : ' primary'}" data-act="wd-all" ${addAllN && addAllPicked < addAllN && (cat !== 'hair' || W.hairMulti) ? '' : 'disabled'}>Add all in this category</button>
         <button class="btn small quiet" data-act="wd-none" ${pickedHere ? '' : 'disabled'}>Clear</button></div>
       <label class="toggle"><input type="checkbox" role="switch" data-wd-game ${W.game ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Only items seen in a game-written save</label></div>
+      ${cat === 'gear' && W.gun && all.length ? '<p class="note">Add all in this category picks only what the game itself keeps on one gun: up to 3 kits with at most 2 weapon variants (character and story variants only with story items on), one camo, 5 parts for one slot and 34 under the standard kit. Save Garage leaves out anything past that when it saves.</p>' : ''}
       ${cat === 'gear' && all.some(wdVariant) ? '<p class="note">Weapon variants are listed with this switch on too: they’re added already unlocked, so the weapon locker equips them (tested on a PS5 by Necrul).</p>' : ''}
       ${owned ? `<p class="note">${esc(`${nf.format(owned)} already in the inventory.`)}</p>` : ''}`;
     return wdSalonWarn(cat, who) + wdNpcNote(cat, who) + tools + `<div id="wd-items">${all.length ? wdList(s, list) : empty('Everything in this category is already in the inventory.', 'check')}</div>`;
@@ -8459,11 +8480,55 @@
   // (engine lookrepair.py SHOP PIERCINGS); the Piercings category's own Add all still adds them
   const wdBulkOK = e => (S.wd.story || !e.tg.includes('story')) && (S.wd.watch || !e.tg.includes('watch')) && !e.tg.includes('anycamo')
     && !(e.k === 'piercing' && e.l === 1);
+  // 1.57.0 (zymdog, Discord, 10 Dec 2026: the game crashed after Add all in this category for several guns, and the page
+  // said "Not as the game writes it"): Add all for one gun picks only what the game itself keeps on a gun (engine
+  // items.py WHAT ONE GUN HOLDS, gungear.py WHAT THE GAME WRITES): 3 kits, 2 of them variants at most (no character or
+  // story variant unless the story switch is on), one camo, 5 rows in a slot and 34 under the standard kit, counting
+  // what the gun has and what is picked for it already. Its standard kit first, then items seen in a game-written save.
+  const GUN_MAX = {kits: 3, variants: 2, camos: 1, perSlot: 5, parts: 34};
+  const GUN_BULK_ORDER = e => e.k === 'weapon_kit' ? (e.b ? 0 : 1) : 2;
+  function wdGearBulk(file, who, gun, list) {
+    const have = wdChar(file, who)?.guns?.[gun], rec = WDX.guns[gun] || {}, d = draftOf(file);
+    const ent = id => WDX.byId.get(id), slotOf = e => e.gs?.[gun] || e.s, isPicked = e => !!d.items[wdKey(who, e.id, gun)];
+    const kits = new Set(have?.kits || []), parts = new Set(have?.parts || []);
+    if (!have) { if (rec.kit) kits.add(rec.kit); for (const [p] of rec.p || []) parts.add(p); }   // a gun being added comes with its kit and parts
+    for (const e of WDX.fits[gun] || []) if (isPicked(e)) {
+      (e.k === 'weapon_kit' ? kits : parts).add(e.id);
+      if (e.b) for (const [p] of rec.p || []) parts.add(p);
+    }
+    let nKits = kits.size, nVar = [...kits].filter(k => ent(k) && !ent(k).b).length, nCamo = 0;
+    const per = {};
+    for (const id of parts) { const e = ent(id); if (!e) continue; per[slotOf(e)] = (per[slotOf(e)] || 0) + 1; if (e.k === 'camo') nCamo++; }
+    let nParts = parts.size;
+    const out = [];
+    const order = [...list].sort((a, b) => GUN_BULK_ORDER(a) - GUN_BULK_ORDER(b) || (b.tg[0] === 'game') - (a.tg[0] === 'game'));
+    for (const e of order) {
+      if (e.tg.includes('anycamo') || isPicked(e)) continue;
+      if (e.k === 'weapon_kit') {
+        if (nKits >= GUN_MAX.kits || (!e.b && (nVar >= GUN_MAX.variants || (!S.wd.story && e.tg.includes('story'))))) continue;
+        nKits++;
+        if (!e.b) nVar++;
+        else for (const [p] of rec.p || []) if (!parts.has(p)) { parts.add(p); nParts++; const x = ent(p); if (x) per[slotOf(x)] = (per[slotOf(x)] || 0) + 1; }
+        out.push(e);
+        continue;
+      }
+      const sl = slotOf(e);
+      if ((e.k === 'camo' && nCamo >= GUN_MAX.camos) || nParts >= GUN_MAX.parts || (per[sl] || 0) >= GUN_MAX.perSlot) continue;
+      nParts++; per[sl] = (per[sl] || 0) + 1;
+      if (e.k === 'camo') nCamo++;
+      out.push(e);
+    }
+    return out;
+  }
   function wdAddAll(file, who, cat, gun) {
     if (cat === 'hair' && !S.wd.hairMulti) return;      // one hairstyle per character per edit (wdSalonWarn's switch)
     // 1.56.0 (GitHub #199): Add all for one gun leaves the any-gun camos out too; with them it wrote 120 or more camos under
-    // one gun, where the game keeps one
-    const add = (c, g, shown) => { for (const e of (shown ? wdFiltered : wdOffered)(file, who, c, g)) if (shown ? !e.tg.includes('anycamo') : wdBulkOK(e)) wdSet(file, who, e, c === 'gear' ? g : e.k === 'weapon_kit' ? e.g?.[0] : '', true); };
+    // one gun, where the game keeps one. 1.57.0: and stays within what the game keeps on a gun (wdGearBulk)
+    const add = (c, g, shown) => {
+      const list = (shown ? wdFiltered : wdOffered)(file, who, c, g);
+      for (const e of c === 'gear' ? wdGearBulk(file, who, g, shown ? list : list.filter(wdBulkOK)) : list)
+        if (shown ? !e.tg.includes('anycamo') : wdBulkOK(e)) wdSet(file, who, e, c === 'gear' ? g : e.k === 'weapon_kit' ? e.g?.[0] : '', true);
+    };
     if (cat !== 'all') { add(cat, gun, true); return; }
     add('weapons');
     for (const g of wdGuns(file, who)) add('gear', g);
@@ -8529,7 +8594,8 @@
     const W = S.wd, cat = wdActiveCat(), d = draftOf(s.file), list = wdFiltered(s.file, W.who, cat, W.gun).filter(x => !x.tg.includes('anycamo'));   // what Add all takes
     const k = list.filter(x => d.items[wdKey(W.who, x.id, cat === 'gear' ? W.gun : x.k === 'weapon_kit' ? x.g?.[0] : '')]).length;
     const all = $('[data-act="wd-all"]'), none = $('[data-act="wd-none"]'), clear = $('[data-act="wd-clear-all"]');
-    if (all) all.disabled = !list.length || k >= list.length || (cat === 'hair' && !W.hairMulti);
+    // for one gun: what wdGearBulk would still pick (1.57.0)
+    if (all) all.disabled = cat === 'gear' && W.gun ? !wdGearBulk(s.file, W.who, W.gun, list).length : !list.length || k >= list.length || (cat === 'hair' && !W.hairMulti);
     if (none) none.disabled = !k;
     if (clear) clear.disabled = !wdPickCount(s.file, W.who);
   }
@@ -21530,7 +21596,8 @@
       .concat(nlReview(d.nails, s.file))
       .concat((d.fixInventory || []).map(k => { const R = S.items[s.file]?.invRepair?.characters?.find(x => x.key === k);
         return {label: k === 'lucia' ? 'Inventory fixed (Lucia)' : 'Inventory fixed (Jason)', value: '', newValue: R?.changes ? R.changes.rows + R.changes.items + (R.changes.orphans || 0) + (R.changes.reparented || 0) : 'yes'}; }))
-      .concat(d.fixVariants && S.items[s.file]?.variantStates?.garments ? [{label: 'Owned garments shown in the wardrobe', value: '', newValue: S.items[s.file].variantStates.garments}] : []);
+      .concat(d.fixVariants && S.items[s.file]?.variantStates?.garments ? [{label: 'Owned garments shown in the wardrobe', value: '', newValue: S.items[s.file].variantStates.garments}] : [])
+      .concat(d.fixVariants && S.items[s.file]?.variantStates?.stale ? [{label: 'Weapon variants no longer held, no longer marked owned', value: '', newValue: S.items[s.file].variantStates.stale}] : []);
     // a consumable as the engine's log names it, "Adrenaline (Lucia)", from what it carries to the most (once the Ammo tab has read it)
     const consList = Object.entries(d.consumables || {}).flatMap(([k, ids]) => (Array.isArray(ids) ? ids : []).map(id => {
       const x = S.detail[s.file]?.consumables?.characters?.find(c => c.key === k)?.consumables?.find(y => y.id === id);
