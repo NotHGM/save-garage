@@ -8550,5 +8550,14 @@
 "Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.": "把任何 GTA VI 车辆的零件装到你的车上，先在 3D 中查看。车辆自身的零件、车牌和强制安装任意部件都在 Car Editor Studio 中。",
 "Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.": "选择“更改这辆车”可更改停放车辆的车牌，或添加涡轮增压、变速箱和氮气加速，已在 PS5 上测试。车牌在州徽两侧各最多 3 个字母或数字。新的车身零件和涂装在 Car Editor Studio 中。",
 "Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.": "已在 PS5 上确认。发动机等级、其他变速箱等级、KERS 和外观部件在 Car Editor Studio 中：实验性，未在 PS5 上测试。",
-"Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.": "涡轮增压、变速箱和氮气加速可在你的车库中添加到停放的车上，已在 PS5 上测试。在 Car Editor Studio 中，停放的车和你在这里添加的车还可以装发动机等级、变速箱等级和增压：实验性，未在 PS5 上测试。"
+"Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.": "涡轮增压、变速箱和氮气加速可在你的车库中添加到停放的车上，已在 PS5 上测试。在 Car Editor Studio 中，停放的车和你在这里添加的车还可以装发动机等级、变速箱等级和增压：实验性，未在 PS5 上测试。",
+"Saves to:": "保存到：",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "保存到此存档的修改会随它一起发回。要撤销吗？它的原档会放回，并按原样发送。",
+"Undo them": "撤销",
+"Undo these edits": "撤销这些修改",
+"Undo this save’s edits": "撤销此存档的修改",
+"Sent back with your edits:": "带着你的修改发回：",
+"Your changes are back on the Autosave, which is open now.": "你的修改已恢复到自动存档，现在打开的就是它。",
+"Your changes are back on Manual save {0}, which is open now.": "你的修改已恢复到手动存档 {0}，现在打开的就是它。",
+"Your changes are back on that save, which is open now.": "你的修改已恢复到那个存档，现在打开的就是它。"
 }

@@ -458,6 +458,11 @@ input.ip { width: 11.5rem; font-weight: 600; direction: ltr; }
   font: var(--sg-text-weight) var(--sg-text-label)/1.4 var(--sg-font-text); color: var(--sg-text-2); white-space: nowrap; }
 .slot-tag.is-auto { border-color: transparent; background: var(--sg-surface-3); color: var(--sg-text-1); font-weight: 600; }
 .pending .slot-line { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; font: var(--sg-text-weight) var(--sg-text-small)/1.4 var(--sg-font-text); color: var(--sg-text-1); }
+/* 1.57.0 (pendslot-157): "Saves to:" before the save Save edits saves to, and the Send back step's saves sent with edits */
+.pending .slot-to { color: var(--sg-text-2); }
+.send-slots .send-slot-list { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .4rem; }
+.send-slots .send-slot-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .75rem; }
+.send-slots .slot-line { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; }
 .save .t { font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.125rem)/1.1 var(--sg-font-display); font-stretch: var(--sg-display-stretch); overflow-wrap: anywhere; }
 .save .m { display: inline-flex; align-items: center; gap: .35rem; font-size: var(--sg-text-label); color: var(--sg-text-accent); }
 .save .m::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sg-accent-solid); box-shadow: 0 0 6px var(--sg-coral); }

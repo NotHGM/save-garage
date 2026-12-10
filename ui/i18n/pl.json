@@ -8547,5 +8547,14 @@
 "Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.": "Załóż na swój samochód części z dowolnego pojazdu z GTA VI i zobacz go najpierw w 3D. Własne części samochodu, jego tablica i Wymuś dowolną część są w Car Editor Studio.",
 "Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.": "Wybierz Zmień ten samochód, aby zmienić tablicę zaparkowanego samochodu albo dodać turbo, skrzynię biegów i podtlenek azotu, przetestowane na PS5. Tablica mieści do 3 liter lub cyfr po każdej stronie herbu stanu. Nowe części nadwozia i malowania są w Car Editor Studio.",
 "Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.": "Potwierdzone na PS5. Stopnie silnika, inne poziomy skrzyni biegów, KERS i widoczne części są w Car Editor Studio: eksperymentalne, nieprzetestowane na PS5.",
-"Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.": "Turbo, skrzynię biegów i podtlenek azotu można dodać do zaparkowanych aut w Twoich garażach, przetestowane na PS5. W Car Editor Studio zaparkowane auta i auta dodawane tutaj mogą też dostać stopnie silnika, poziomy skrzyni biegów i boost: eksperymentalne, nieprzetestowane na PS5."
+"Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.": "Turbo, skrzynię biegów i podtlenek azotu można dodać do zaparkowanych aut w Twoich garażach, przetestowane na PS5. W Car Editor Studio zaparkowane auta i auta dodawane tutaj mogą też dostać stopnie silnika, poziomy skrzyni biegów i boost: eksperymentalne, nieprzetestowane na PS5.",
+"Saves to:": "Zapisuje do:",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "Zmiany zapisane w tym zapisie są odsyłane razem z nim. Cofnąć je? Wraca jego oryginał i zostaje wysłany bez zmian.",
+"Undo them": "Cofnij je",
+"Undo these edits": "Cofnij te zmiany",
+"Undo this save’s edits": "Cofnij zmiany tego zapisu",
+"Sent back with your edits:": "Odsyłane z twoimi zmianami:",
+"Your changes are back on the Autosave, which is open now.": "Twoje zmiany wróciły do Autozapisu, który jest teraz otwarty.",
+"Your changes are back on Manual save {0}, which is open now.": "Twoje zmiany wróciły do Zapisu ręcznego {0}, który jest teraz otwarty.",
+"Your changes are back on that save, which is open now.": "Twoje zmiany wróciły do tamtego zapisu, który jest teraz otwarty."
 }

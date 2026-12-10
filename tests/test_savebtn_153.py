@@ -467,7 +467,8 @@ class Wiring(unittest.TestCase):
             self.assertIn(part, on)
         self.assertIn("try { onState(st); } catch (e) { console.error('State', e); window.SGBoot?.problem(e); }", cut(JS, '  async function poll() {', '\n  }\n'))
         bar = cut(JS, '  function renderPendingBar() {', '\n  // the bar leaves when')
-        self.assertIn('localErrLine(gate, s) + (isDirty ? saveAskLine(S.saveAsk, s) + saveWaitLine(st)', bar)
+        # 1.57.0 (pendslot-157): the question also when nothing is unsaved (Undo these edits, Discard of a save with saved edits)
+        self.assertIn("localErrLine(gate, s) + (isDirty || S.saveAsk?.kind === 'undo' ? saveAskLine(S.saveAsk, s) : '') + (isDirty ? saveWaitLine(st) : '')", bar)
         self.assertIn("busy = running() || !!S.saving", bar)
 
     def test_quit_and_restart_keep_the_drafts_first(self):

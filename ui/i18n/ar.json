@@ -8547,5 +8547,14 @@
 "Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.": "ضع قطعًا من أي مركبة في GTA VI على سيارتك وشاهدها بثلاثة أبعاد أولًا. قطع السيارة نفسها ولوحتها وفرض أي قطعة موجودة في Car Editor Studio.",
 "Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.": "اختر «غيّر هذه السيارة» لتغيير لوحة سيارة مركونة أو إضافة التوربو وناقل الحركة والنيتروز، مُختبَر على PS5. تتسع اللوحة لثلاثة أحرف أو أرقام على كل جانب من شعار الولاية. القطع الجديدة للهيكل والطلاءات موجودة في Car Editor Studio.",
 "Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.": "مؤكَّد على PS5. مراحل المحرك ومستويات ناقل الحركة الأخرى وKERS والقطع الظاهرة موجودة في Car Editor Studio: تجريبي، لم يُختبَر على PS5.",
-"Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.": "يمكن إضافة التوربو وناقل الحركة والنيتروز إلى السيارات المركونة من مرائبك، مُختبَر على PS5. في Car Editor Studio يمكن أيضًا للسيارات المركونة والسيارات التي تضيفها هنا أن تأخذ مراحل المحرك ومستويات ناقل الحركة والتعزيز: تجريبي، لم يُختبَر على PS5."
+"Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.": "يمكن إضافة التوربو وناقل الحركة والنيتروز إلى السيارات المركونة من مرائبك، مُختبَر على PS5. في Car Editor Studio يمكن أيضًا للسيارات المركونة والسيارات التي تضيفها هنا أن تأخذ مراحل المحرك ومستويات ناقل الحركة والتعزيز: تجريبي، لم يُختبَر على PS5.",
+"Saves to:": "يُحفَظ في:",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "التعديلات المحفوظة في ملف الحفظ هذا تُرسَل معه. هل تريد التراجع عنها؟ تعود نسخته الأصلية، ويُرسَل دون تغيير.",
+"Undo them": "التراجع عنها",
+"Undo these edits": "التراجع عن هذه التعديلات",
+"Undo this save’s edits": "التراجع عن تعديلات ملف الحفظ هذا",
+"Sent back with your edits:": "يُعاد إرسالها مع تعديلاتك:",
+"Your changes are back on the Autosave, which is open now.": "عادت تعديلاتك إلى الحفظ التلقائي، وهو المفتوح الآن.",
+"Your changes are back on Manual save {0}, which is open now.": "عادت تعديلاتك إلى حفظ يدوي {0}، وهو المفتوح الآن.",
+"Your changes are back on that save, which is open now.": "عادت تعديلاتك إلى ملف الحفظ ذاك، وهو المفتوح الآن."
 }

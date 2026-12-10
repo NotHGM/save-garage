@@ -1308,7 +1308,9 @@
     const job = st.job || {};
     // a Re-pack from "Check my saves for cloud problems" runs where that check is, on the Send back step, so its progress
     // shows in the check's own job box (1.52.0: it went to the Edit step, where nothing showed it)
-    if (job.status === 'running') return {pair: 'pair', download: 'download', patch: 'edit', restore: 'send', upload: 'send', repack: 'send', 'send-prep': 'send'}[job.kind] || 'edit';
+    // 1.57.0 (pendslot-157): one save's edits undone from the Edit step's bar (state.job.slotFiles) stay on the Edit step
+    if (job.status === 'running') return {pair: 'pair', download: 'download', patch: 'edit', restore: Array.isArray(job.slotFiles) && S.manualView !== 'send' ? 'edit' : 'send',
+      upload: 'send', repack: 'send', 'send-prep': 'send'}[job.kind] || 'edit';
     const ok = id => available(id, st), mv = SIDE.includes(S.manualView) ? S.sideFrom : S.manualView;   // under Credits or Help: the step it was opened from
     if (mv && ok(mv)) return mv;
     if (!st.console) return 'connect';
@@ -1383,6 +1385,10 @@
       const recovered = st.recoveredFrom && st.recoveredFrom === S.state?.draftSession;   // a recovery made from what was open
       const keepDrafts = recovered ? Object.fromEntries(Object.entries(S.drafts).filter(([file]) => file !== st.recoveredSlot)) : {};
       S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.world = {}; S.sd = {}; S.stuntSel = {}; S.stuntTick = {}; S.stuntKeys = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
+      // 1.57.0 (pendslot-157): the bar's question and its last refusal were the old download's.
+      // A question kept from it (S.saveAsk names a save by its file, and the next download has the same files) would
+      // have asked about the new download's save of the same slot
+      S.saveAsk = null; S.localError = null; S.reviewOpen = false;
       eqForget(); oeForget();                  // Equip by hash and Outfit editor caches: an old save's slots must never seed a new one
       dkForget();                              // the kept drafts: asked for again for what is open now, never dropped for it unasked
       const slots = sortedSlots(st);
@@ -20337,6 +20343,17 @@
       ${during ? '' : `<div class="row"><button class="btn small" type="button" data-act="key-check" ${S.keyCheck?.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>${guideLink(k.why === 'unreachable' ? 'signin' : 'garlicsaves')}</div>`}</div></div>`;
   }
 
+  // 1.57.0 (pendslot-157, pow4764): the saves this send-back carries edits for, named by their slot (Autosave, Manual
+  // save 4) before anything is deleted on the PS5, each with Undo this save's edits: an Autosave edited first and a
+  // manual save edited after it both go back edited, and only the Send back step's Undo all edits took one out
+  function sendSlots(st, edited) {
+    if (!edited.length || st.localEdit) return '';
+    const busy = running();
+    return `<div class="callout info send-slots" role="note"><strong>Sent back with your edits:</strong>
+      <ul class="send-slot-list">${sortedSlots(st).filter(x => x.modified).map(x => `<li>${slotLine(x)}
+        <button type="button" class="btn small quiet" data-act="undo-save" data-file="${esc(x.file)}" ${busy ? 'disabled' : ''}>${ic('restore')}Undo this save’s edits</button></li>`).join('')}</ul>
+      <span>The others are sent exactly as downloaded.</span></div>`;
+  }
   function viewSend() {
     const st = S.state;
     const job = st.job || {};
@@ -20358,7 +20375,7 @@
       <details class="other-save" data-keep="sendList" ${S.keep.sendList ? 'open' : ''}><summary>${ic('chevron-down')}Show the saves</summary>
       <ul class="review" style="max-height:none">${all.map(x => `<li><span>${esc(label(x))}${missionName(x) ? `: ${esc(missionName(x))}` : ''}${saved(x.savedAt)}</span><span>${x.modified ? 'edited' : 'unchanged'}</span></li>`).join('')}${total > all.length ? `<li><span>${total - all.length} other file${total - all.length > 1 ? 's' : ''}</span><span>unchanged</span></li>` : ''}</ul></details></div>` : '';
     if (job.kind === 'restore' && job.status === 'running')
-      return `<section class="title-card"><h1>Undo all edits</h1></section>${jobBox('restore')}`;
+      return `<section class="title-card"><h1>${job.slotFile || Array.isArray(job.slotFiles) ? 'Undo this save’s edits' : 'Undo all edits'}</h1></section>${jobBox('restore')}`;
     if (st.backupReady === false)             // the originals or the edited library don't match their hashes (pull request #34)
       return `<section class="title-card">${stepChip('send', st)}<h1>Send your save back</h1></section>
         <div class="stack"><div class="callout danger" role="alert">${esc(ERR.incomplete_backup)}</div>
@@ -20391,6 +20408,7 @@
       <div class="stack st3-body">
         ${uploading ? '' : ipv6PathCard(st)}
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
+        ${uploading ? '' : sendSlots(st, edited)}
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
         ${uploading && keyBlock(st) ? keyBusyCard(keyBlock(st), true) : ''}
@@ -22044,6 +22062,19 @@
 
   // the save the bar is about: its slot badge and its title
   const slotLine = s => `<span class="slot-line">${slotTag(s)} <span data-no-i18n>${esc(missionName(s))}</span></span>`;
+  // 1.57.0 (pendslot-157, pow4764: "Save edits and the send both stayed on the Autosave" after Manual save 4 was picked):
+  // the save Save edits saves to, said next to the button in so many words, and the saves a send-back carries edits for
+  const saveToLine = s => `<span class="slot-line"><span class="slot-to">Saves to:</span> ${slotTag(s)} <span data-no-i18n>${esc(missionName(s))}</span></span>`;
+  // edits saved to a save (state.slots[].modified) go back with it until its original is put back (/api/restore with its
+  // slot): asked in the bar (S.saveAsk 'undo') or, on the Send back step, for each save sent with edits
+  const UNDO_SAVED_ASK = 'The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.';
+  const canUndoSaved = s => !!(s?.modified && S.state && !S.state.localEdit && !S.state.xboxCloudSession && !xboxUI());
+  // Keep them opened the save the kept edits are for, and another save was open: which one is open now
+  const backOn = s => isAuto(s) ? 'Your changes are back on the Autosave, which is open now.'
+    : (m => m ? `Your changes are back on Manual save ${Number(m[1]) + 1}, which is open now.` : 'Your changes are back on that save, which is open now.')(/SARC([0-9]{4})$/.exec(s.inner || s.file || ''));
+  // a Save edits job (or a save's undo) is for the saves it names (state.job.slotFiles, 1.57.0): its progress, outcome and
+  // error are said in their bar only. A job from an engine before 1.57.0 names none: said for the save open, as before
+  const jobFor = (job, s) => !Array.isArray(job?.slotFiles) || job.slotFiles.includes(s.file);
   // a patch job's error, said for the save that is open: save_autosave_too_big names the Autosave, and when another save
   // is open (its edits were copied to the Autosave, then saved with Save edits to all saves) it says this save's edits
   // fit, and offers to leave the Autosave out (1.51.0)
@@ -22077,11 +22108,12 @@
   // showing dialogs answers a confirm() No at once, and Save edits then did nothing
   function saveAskLine(q, s) {
     if (!q || q.file !== s.file) return '';
-    const text = q.kind === 'restore' ? 'You removed every edit for this save. Put its original back instead?'
+    if (q.kind === 'undo' && !canUndoSaved(s)) return '';      // undone meanwhile, or nothing saved to undo
+    const text = q.kind === 'restore' ? 'You removed every edit for this save. Put its original back instead?' : q.kind === 'undo' ? UNDO_SAVED_ASK
       : 'Some of these edits come from All stats, where most values have unknown meanings and can break the save. Keep the originals backed up and check the save loads. Continue?';
-    const [yes, no] = q.kind === 'restore' ? ['Yes', 'No'] : ['Continue', 'Cancel'];
+    const [yes, no] = q.kind === 'restore' ? ['Yes', 'No'] : q.kind === 'undo' ? ['Undo them', 'Keep them'] : ['Continue', 'Cancel'];
     return `<div class="job-line sv3-msg sv3-ask" role="alert"><span class="risk caution">${sign('caution')}<span>${esc(text)}</span></span>
-      <span class="row"><button type="button" class="btn small primary" data-act="sv3-ask-yes">${esc(yes)}</button><button type="button" class="btn small quiet" data-act="sv3-ask-no">${esc(no)}</button></span></div>`;
+      <span class="row"><button type="button" class="btn small ${q.kind === 'undo' ? 'danger' : 'primary'}" data-act="sv3-ask-yes">${esc(yes)}</button><button type="button" class="btn small quiet" data-act="sv3-ask-no">${esc(no)}</button></span></div>`;
   }
   // another job running (a download, an export, a send): Save edits waits for it, and says so (1.52.0 only greyed it out)
   function saveWaitLine(st) {
@@ -22119,7 +22151,8 @@
     const isDirty = dirty(s);
     main.querySelector('[data-act="local-return"]')?.classList.toggle('primary', !isDirty);     // the bar's Save edits is the one then
     if (S.saving && Date.now() - S.saving.at > 180000) S.saving = null;   // never stuck on: the request ended long ago
-    const busy = running() || !!S.saving, saving = !!S.saving || (running() && st.job.kind === 'patch');
+    // Saving… on this save's button only: the request just sent for it (or for several saves), or a save job that is for it
+    const busy = running() || !!S.saving, saving = !!S.saving && (!S.saving.file || S.saving.file === s.file) || (running() && st.job.kind === 'patch' && jobFor(st.job, s));
     main.querySelector('[data-act="attach-local"]')?.classList.toggle('primary', !n && !s.modified);
     if (!n && !s.modified) { hideBar(true); return; }
     const w = d.world || {}, now = S.world[s.file], P = now?.player, F = now?.fog;
@@ -22240,26 +22273,26 @@
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Export the file, or prepare to send it to the PS5.'}</small></div>`
       : !n && s.modified && !isDirty
       ? `<div class="sum"><span id="pending-title">Edits waiting to be sent</span>${slotLine(s)}<small>They were saved earlier. Send them to the PS5, or undo them on the Send back step.</small></div>
-         <div class="row"><button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
+         <div class="row">${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}<button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
       : isDirty
-      ? `<div class="sum"><span id="pending-title">${n === 1 ? '1 change not saved yet' : `${nf.format(n)} changes not saved yet`}</span>${slotLine(s)}<small>${st.localEdit ? 'Saving keeps an edited copy on this computer.' : 'Saving encrypts the save through GarlicSaves and gets it ready to send.'}</small></div>
+      ? `<div class="sum"><span id="pending-title">${n === 1 ? '1 change not saved yet' : `${nf.format(n)} changes not saved yet`}</span>${st.localEdit ? slotLine(s) : saveToLine(s)}<small>${st.localEdit ? 'Saving keeps an edited copy on this computer.' : 'Saving encrypts the save through GarlicSaves and gets it ready to send.'}</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>
            <button class="btn quiet" data-act="discard">Discard</button>${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}${saving ? ' aria-busy="true"' : ''}>${ic(saving ? 'spinner' : 'save')}${saving ? 'Saving…' : 'Save edits to this save'}</button></div>`
       : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Edit another save, or send them back to the PS5.'}</small></div>
-         <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${copyButton(st)}${saveAllButton(st, busy)}
+         <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`;
     const review = S.reviewOpen ? `<ul class="review">${list.map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}</span></li>`).join('')}</ul>` : '';
     const job = st.job || {};
     const gate = S.localError;     // a refusal before any job ran (the Outfit editor's check, the request, something unexpected)
     const jobLine = gate || S.saving ? ''
-      : job.kind === 'patch' && job.status !== 'idle' && !(job.status === 'done' && !isDirty)
+      : job.kind === 'patch' && jobFor(job, s) && job.status !== 'idle' && !(job.status === 'done' && !isDirty)
       ? `<div class="job-line${job.status === 'error' ? ' pb-line" data-pb-key="' + esc('job|' + (job.id ?? '') + '|' + (job.error?.code || '')) : ''}">${job.status === 'error' ? patchError(job.error, s, job.slotCount > 1, job.log || []) : `<span class="pill"><span class="dot ${job.status === 'done' ? 'ok' : 'wait'}"></span>${esc(STAGE[job.stage] || job.stage)}</span>${job.slotCount > 1 && job.slotIndex ? ` <small>Save ${job.slotIndex} of ${job.slotCount}</small>` : ''}${job.status === 'running' ? saveProgress(job) : ''}`}</div>` : '';
     const z = isDirty && s.file === AUTOSAVE ? editSize(s.file) : null;
-    const big = job.kind === 'patch' && job.status === 'error' && tooBig(job.error?.code) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')
+    const big = job.kind === 'patch' && jobFor(job, s) && job.status === 'error' && tooBig(job.error?.code) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')
       : z?.limit && z.add && z.size > z.limit ? `<div class="job-line"><span class="risk danger">${sign('danger')}${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take.`)}</span></div>${autosaveNote(s.file)}` : '';
     const auto = s.file === AUTOSAVE && !st.localEdit && !big ? autosaveWarn('save') : '';     // 1.52.0: edits to it are easy to lose
-    const localLine = localErrLine(gate, s) + (isDirty ? saveAskLine(S.saveAsk, s) + saveWaitLine(st) : '');
+    const localLine = localErrLine(gate, s) + (isDirty || S.saveAsk?.kind === 'undo' ? saveAskLine(S.saveAsk, s) : '') + (isDirty ? saveWaitLine(st) : '');
     const trunk = oeDraftMask(s.file) ? `<div class="job-line pb-trunk">${ic('car')}<span>${esc(MASK_TIP)}</span></div>` : '';   // 1.55.0: an edited outfit holds a mask
     const full = html + localLine + jobLine + big + auto + trunk + (S.copyOpen ? copyPanel(st, s) : '') + review;
     if (pendingEl.dataset.html !== full) {
@@ -22681,7 +22714,7 @@
       $('#wd-tab-editor')?.scrollIntoView({block: 'start', behavior: motionOK() ? 'smooth' : 'auto'});
       return;
     }
-    if (a === 'slot') { S.slot = b.dataset.file; if (returnFile) returnTarget = S.slot; S.reviewOpen = false; S.copyOpen = false; S.copyTo = {}; S.mainKey = ''; decryptSlot(S.slot); renderMain(); renderPending(); return; }
+    if (a === 'slot') { S.slot = b.dataset.file; if (returnFile) returnTarget = S.slot; S.saveAsk = null; S.reviewOpen = false; S.copyOpen = false; S.copyTo = {}; S.mainKey = ''; decryptSlot(S.slot); renderMain(); renderPending(); return; }
     if (a === 'decrypt-slot') { decryptSlot(b.dataset.file); S.mainKey = ''; renderMain(); renderPending(); return; }
     if (a === 'sendto') { S.sendTo = b.dataset.user || null; S.mainKey = ''; renderMain(); return; }
     if (a === 'find-open') { findOpen(); return; }
@@ -23492,7 +23525,29 @@
     if (a === 'review') { S.reviewOpen = !S.reviewOpen; renderPending(); return; }
     if (a === 'discard') {
       const s = slotOf(S.slot);
-      delete S.drafts[s.file]; delete S.stuntSel[s.file]; delete S.stuntTick[s.file]; delete S.stuntKeys[s.file]; seedDraft(s); S.localError = null; S.saveAsk = null; S.mainKey = ''; renderMain(); renderPending(); return;
+      if (!s) return;
+      delete S.drafts[s.file]; delete S.stuntSel[s.file]; delete S.stuntTick[s.file]; delete S.stuntKeys[s.file]; seedDraft(s); S.localError = null;
+      // 1.57.0 (pendslot-157, pow4764): Discard is this save's whole draft. The copy kept for a restart goes now (not
+      // 800 ms later, when the page may be gone), and so does an offer of edits kept from before ("You have N unsaved
+      // changes") for this same save, which Keep them would otherwise bring back. Edits saved to it earlier aren't a
+      // draft: they go back with the save, so the bar asks at once whether to undo them too (S.saveAsk 'undo')
+      if (s.draftKey && DK.offers[s.draftKey]) { dkDrop(s.draftKey); renderKeep(); }
+      try { dkFlush(false); } catch { /* kept with the next change */ }
+      S.saveAsk = canUndoSaved(s) ? {file: s.file, kind: 'undo'} : null;
+      S.mainKey = ''; renderMain(); renderPending(); return;
+    }
+    if (a === 'undo-saved') {                  // the bar's Undo these edits: asked in the bar first (S.saveAsk 'undo')
+      const s = slotOf(S.slot);
+      if (!s || !canUndoSaved(s)) return;
+      S.saveAsk = {file: s.file, kind: 'undo'}; S.localError = null; renderPending(); return;
+    }
+    if (a === 'undo-save') {                   // the Send back step's Undo this save's edits, for one save of the list
+      const f = b.dataset.file, s = slotOf(f);
+      if (!s || !s.modified || running()) return;
+      if (!confirm(T(UNDO_SAVED_ASK) + '\n' + T(label(s)))) return;
+      S.manualView = 'send';
+      act('/api/restore', {selectionId: S.state.selectionId, slot: f}, () => dropDrafts([f]));
+      return;
     }
     if (a === 'copy-open' || a === 'copy-cancel') { S.copyOpen = a === 'copy-open' && !S.copyOpen; renderPending(); return; }
     if (a === 'copy-open-manual') {             // from the Autosave's size note: Copy to other saves, a lone manual save picked
@@ -23550,16 +23605,20 @@
       // draftFix put a car to add right already (police spec with what it can't go with): say so, it changed the edit
       const pspecFixed = Object.values(o.draft.garage?.add || {}).some(x => x?.pspecFixed && x.pspecFixed !== 'norecord');
       if (o.draft.garage && G && !G.failed && !G.problem) safely('garage', () => gaTidy(o.file));
+      // they are this save's edits, so it is opened. 1.57.0 (pendslot-157, pow4764): when another save was open (picked
+      // by hand, Manual save 4), the toast says which save is open now, so its next edits and Save edits are never taken
+      // for the save picked before
+      const moved = S.slot !== o.file, to = slotOf(o.file);
       S.slot = o.file; S.saveAsk = null; S.localError = null; S.mainKey = '';
       renderKeep(); safely('main', renderMain); renderPending(); safely('counts', renderCounts); dkSchedule();
       toast(pspecFixed ? 'Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.'
-        : 'Your changes are back. Save them when you’re ready.', 'ok');
+        : moved && to ? backOn(to) : 'Your changes are back. Save them when you’re ready.', 'ok');
       return;
     }
     if (a === 'sv3-ask-yes' || a === 'sv3-ask-no') {   // the bar's question before saving (S.saveAsk)
       const q = S.saveAsk; S.saveAsk = null;
       if (a === 'sv3-ask-no' || !q) { renderPending(); return; }
-      if (q.kind === 'restore') { renderPending(); act('/api/restore', {selectionId: S.state.selectionId, slot: q.file}, () => dropDrafts([q.file])); return; }
+      if (q.kind === 'restore' || q.kind === 'undo') { renderPending(); act('/api/restore', {selectionId: S.state.selectionId, slot: q.file}, () => dropDrafts([q.file])); return; }
       saveGuard(() => saveSlot(q.file, {...q.opts, risky: true}));
       return;
     }

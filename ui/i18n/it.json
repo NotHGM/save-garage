@@ -8547,5 +8547,14 @@
 "Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.": "Metti pezzi di qualsiasi veicolo di GTA VI sulla tua auto e guardala prima in 3D. I pezzi propri dell’auto, la sua targa e Forza qualsiasi parte sono nel Car Editor Studio.",
 "Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.": "Scegli Cambia quest’auto per cambiare la targa di un’auto parcheggiata o aggiungere turbo, trasmissione e nitro, testato su PS5. Una targa ha fino a 3 lettere o numeri su ogni lato dello stemma dello stato. I nuovi pezzi della carrozzeria e le livree sono nel Car Editor Studio.",
 "Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.": "Confermato su PS5. Stadi del motore, altri livelli di trasmissione, KERS e pezzi visibili sono nel Car Editor Studio: sperimentale, non testato su PS5.",
-"Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.": "Turbo, trasmissione e nitro si possono aggiungere alle auto parcheggiate in I tuoi garage, testato su PS5. Nel Car Editor Studio, le auto parcheggiate e quelle che aggiungi qui possono avere anche stadi del motore, livelli di trasmissione e boost: sperimentale, non testato su PS5."
+"Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.": "Turbo, trasmissione e nitro si possono aggiungere alle auto parcheggiate in I tuoi garage, testato su PS5. Nel Car Editor Studio, le auto parcheggiate e quelle che aggiungi qui possono avere anche stadi del motore, livelli di trasmissione e boost: sperimentale, non testato su PS5.",
+"Saves to:": "Salva in:",
+"The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.": "Le modifiche salvate in questo salvataggio vengono rimandate con esso. Annullarle? Torna il suo originale, e viene inviato senza modifiche.",
+"Undo them": "Annullale",
+"Undo these edits": "Annulla queste modifiche",
+"Undo this save’s edits": "Annulla le modifiche di questo salvataggio",
+"Sent back with your edits:": "Rimandati con le tue modifiche:",
+"Your changes are back on the Autosave, which is open now.": "Le tue modifiche sono tornate nel Salvataggio automatico, che ora è aperto.",
+"Your changes are back on Manual save {0}, which is open now.": "Le tue modifiche sono tornate nel Salvataggio manuale {0}, che ora è aperto.",
+"Your changes are back on that save, which is open now.": "Le tue modifiche sono tornate in quel salvataggio, che ora è aperto."
 }

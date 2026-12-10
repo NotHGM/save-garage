@@ -1742,12 +1742,16 @@ CLOCK_KEEPS = ('cancelled', 'backup_clock', 'busy', 'not_signed_in', 'not_paired
                'data_path_missing')
 
 
-def start_job(kind, fn):
+def start_job(kind, fn, slots=None):
+    """slots: the save files a Save edits or an undo job is for (state.job.slotFiles), so the page says its progress, its
+    outcome and its error for those saves only, and never for another save opened since (1.57.0, pendslot-157: a manual
+    save's bar said the Autosave's "Edits saved and ready to send" while the manual save's edits weren't saved yet).
+    None for every other job."""
     with LOCK:
         if JOB['status'] == 'running' or RESTART.is_set():      # nothing new starts while Save Garage restarts
             raise Fail('busy')
         JOB.update(id=JOB['id'] + 1, kind=kind, status='running', stage='starting', needPower=False, progress=None, error=None, hint=None, accounts=None,
-                   wait=None, log=[], slotFile=None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
+                   wait=None, log=[], slotFile=None, slotFiles=list(slots) if slots else None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
                    started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None,
                    ps5=None, activeMono=time.monotonic())
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
@@ -8731,7 +8735,7 @@ class H(BaseHTTPRequestHandler):
                 if not isinstance(slot, str) or not slot_by_file(slot):
                     raise Fail('bad_slot')        # said before a job starts, as /api/patch-many does
                 edits = patch_edits(body)
-                return self._send(200, {'job': start_job('patch', lambda: job_patch(slot, edits))})
+                return self._send(200, {'job': start_job('patch', lambda: job_patch(slot, edits), slots=[slot])})
             if path == '/api/cloud-fix':               # re-pack the saves the cloud check flags: {"files": [...], "selectionId"}
                 files = body.get('files') if isinstance(body, dict) else None
                 if not isinstance(files, list) or not files or len(files) > 32 or not all(isinstance(f, str) for f in files) \
@@ -8751,7 +8755,7 @@ class H(BaseHTTPRequestHandler):
                 if any(not slot_by_file(i['slot']) for i in items) or len({i['slot'] for i in items}) != len(items):
                     raise Fail('bad_slot')
                 todo = [(i['slot'], patch_edits(i)) for i in items]
-                return self._send(200, {'job': start_job('patch', lambda: job_patch_many(todo))})
+                return self._send(200, {'job': start_job('patch', lambda: job_patch_many(todo), slots=[f for f, _ in todo])})
             if path == '/api/copy-edits':              # one save's edits matched to other saves (issue #27), nothing written
                 src = slot_by_file(body.get('from') or '') if STATE['session'] else None
                 to = body.get('to')
@@ -8775,7 +8779,7 @@ class H(BaseHTTPRequestHandler):
                 slot_file = body.get('slot')
                 if slot_file is not None and not (isinstance(slot_file, str) and slot_by_file(slot_file)):
                     raise Fail('bad_slot')
-                return self._send(200, {'job': start_job('restore', lambda: job_restore(slot_file))})
+                return self._send(200, {'job': start_job('restore', lambda: job_restore(slot_file), slots=[slot_file] if slot_file else None)})
             if path == '/api/upload/ipv4':             # 1.57.0: {"on": false} forgets this PS5's remembered IPv4 send-back
                 on = body.get('on') if isinstance(body, dict) else None
                 if not isinstance(on, bool) or not STATE.get('console'):
