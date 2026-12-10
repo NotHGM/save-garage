@@ -8142,5 +8142,10 @@
 "The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "대기열 덕분에 Save Garage 플레이어들이 GarlicSaves에 한꺼번에 요청하지 않으므로, GarlicSaves가 넘치지 않고 모두가 더 빨리 끝납니다.",
 "Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "이 페이지를 열어 두세요. {0}분 안에 Save Garage를 다시 시작해도 순서가 유지됩니다.",
 "Don’t wait, start now": "기다리지 않고 지금 시작",
-"Use the backup service now": "지금 백업 서비스 사용"
+"Use the backup service now": "지금 백업 서비스 사용",
+"Upper body": "상반신",
+"Three-quarter": "4분의 3 각도",
+"High detail: {0} of {1} pieces loaded": "고화질: {1}개 중 {0}개 불러옴",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D 보기. 드래그하거나 화살표 키로 돌리고, 더하기와 빼기로 확대와 축소, 1~7로 카메라 프리셋, R로 초기화해요.",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "3D 보기의 메모리가 부족해서 품질을 단순으로 바꿨어요."
 }

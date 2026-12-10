@@ -8142,5 +8142,10 @@
 "The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "De rij zorgt dat Save Garage-spelers GarlicSaves niet allemaal tegelijk vragen, zodat het niet overspoeld raakt en iedereen sneller klaar is.",
 "Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "Laat deze pagina open. Je plek blijft bewaard, ook als je Save Garage binnen {0} minuten opnieuw start.",
 "Don’t wait, start now": "Niet wachten, nu starten",
-"Use the backup service now": "Nu de reservedienst gebruiken"
+"Use the backup service now": "Nu de reservedienst gebruiken",
+"Upper body": "Bovenlichaam",
+"Three-quarter": "Driekwart",
+"High detail: {0} of {1} pieces loaded": "Veel detail: {0} van {1} onderdelen geladen",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D-weergave. Sleep of gebruik de pijltjestoetsen om te draaien, plus en min om te zoomen, 1 tot 7 voor camerastanden, R om terug te zetten.",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "De 3D-weergave had te weinig geheugen, dus hij staat nu op de kwaliteit Eenvoudig."
 }

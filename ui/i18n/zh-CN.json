@@ -8145,5 +8145,10 @@
 "The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "队列让 Save Garage 玩家不会同时向 GarlicSaves 发出请求，这样它不会被挤垮，大家也能更快完成。",
 "Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "请保持此页面打开。即使在 {0} 分钟内重启 Save Garage，你的位置也会保留。",
 "Don’t wait, start now": "不等了，现在开始",
-"Use the backup service now": "现在使用备用服务"
+"Use the backup service now": "现在使用备用服务",
+"Upper body": "上半身",
+"Three-quarter": "四分之三侧",
+"High detail: {0} of {1} pieces loaded": "高细节：已加载 {0}/{1} 件",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D 视图。拖动或用方向键旋转，加号和减号缩放，1 到 7 切换镜头预设，R 重置。",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "3D 视图内存不足，已切换为“简单”画质。"
 }

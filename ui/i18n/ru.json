@@ -8142,5 +8142,10 @@
 "The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "Очередь не даёт игрокам Save Garage обращаться к GarlicSaves всем сразу, чтобы его не заваливало запросами и все справлялись быстрее.",
 "Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "Не закрывай эту страницу. Твоё место сохранится, даже если перезапустить Save Garage в течение {0} мин.",
 "Don’t wait, start now": "Не ждать, начать сейчас",
-"Use the backup service now": "Использовать резервный сервис сейчас"
+"Use the backup service now": "Использовать резервный сервис сейчас",
+"Upper body": "Верх тела",
+"Three-quarter": "Три четверти",
+"High detail: {0} of {1} pieces loaded": "Высокая детализация: загружено {0} из {1} вещей",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D-вид. Перетаскивай или используй стрелки, чтобы вращать, плюс и минус для масштаба, от 1 до 7 для ракурсов камеры, R для сброса.",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "Для 3D-вида не хватило памяти, поэтому теперь он в качестве «Простое»."
 }

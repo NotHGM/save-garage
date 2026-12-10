@@ -8142,5 +8142,10 @@
 "The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "A fila evita que os jogadores do Save Garage peçam ao GarlicSaves todos ao mesmo tempo, para que ele não fique sobrecarregado e todos terminem mais cedo.",
 "Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "Mantenha esta página aberta. Seu lugar é guardado, mesmo se você reiniciar o Save Garage em até {0} minutos.",
 "Don’t wait, start now": "Não esperar, começar agora",
-"Use the backup service now": "Usar o serviço reserva agora"
+"Use the backup service now": "Usar o serviço reserva agora",
+"Upper body": "Parte de cima",
+"Three-quarter": "Três quartos",
+"High detail: {0} of {1} pieces loaded": "Alto detalhe: {0} de {1} peças carregadas",
+"3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "Visualização 3D. Arraste ou use as setas para girar, mais e menos para o zoom, 1 a 7 para os enquadramentos, R para redefinir.",
+"The 3D view ran out of memory, so it’s on Simple quality now.": "A visualização 3D ficou sem memória, então agora está na qualidade Simples."
 }
