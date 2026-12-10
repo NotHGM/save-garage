@@ -633,6 +633,10 @@
   // history (1.57.0, fxtment, Discord: "if you have the achievements hidden on your profile, it won't connect")
   const PB_XBOX_PRIVACY = ['If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.',
     'On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.'];
+  // 1.57.0 (#264): the link to the Xbox app kept stopping, even on a new link each try. Two players (KarmaNyx, AsWePass)
+  // got past it by starting Save Garage with Run as administrator (problemOf adds it on Windows, for xbox_broker_closed)
+  const PB_XBOX_ADMIN = ['If it keeps failing, close Save Garage and start it once with Run as administrator.',
+    'Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.'];
   const PB_UNTOUCHED = 'Nothing was sent, and no save was changed.';
   const PB_STORY = 'Check that it is a story save: the Autosave or a save you made in the game.';
   const PB_SETTING = 'Save Garage couldn’t change this setting';
@@ -874,6 +878,11 @@
         PB_KEPT], fix: {xboxAct: 'app', label: 'Open Xbox app'}},
     xbox_game_missing: {tone: 'warn', title: 'Check your Xbox account first', why: 'Save Garage hasn’t checked an Xbox account for GTA VI yet.',
       steps: ['Choose Check Xbox account.', 'Then choose Use this account.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
+    // 1.57.0 (jaycippedits, Discord: Open Xbox app gave "Problem: internal ... FileNotFoundError(2, 'The system cannot
+    // find the file specified')"): Windows has no Xbox app for this Windows user; Show details names what it couldn't open
+    xbox_app_not_found: {title: 'Windows couldn’t find the Xbox app', why: 'Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.',
+      steps: ['Install or update the Xbox app from the Microsoft Store.', 'Update the Xbox app and Gaming Services in the Microsoft Store.', 'Restart the PC.',
+        'Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.', 'Try again.'], fix: {xboxAct: 'app', label: 'Open Xbox app'}},
     xbox_app_missing: {title: 'The Xbox app is missing', why: 'Save Garage couldn’t start inside the Xbox app.', steps: ['Install or update the Xbox app from the Microsoft Store.', 'Open it once.', 'Try again.']},
     xbox_gaming_services: {title: 'The Xbox app needs an update', why: 'Parts of the Xbox app’s sign-in are missing or out of date.', steps: ['Update the Xbox app and Gaming Services in the Microsoft Store.', 'Restart the PC.', 'Try again.']},
     // Windows on ARM (1.55.0, #187): the sign-in starts as an ARM64 program; when Windows refused that, it needs updating
@@ -1004,6 +1013,10 @@
     const xbHistory = ctx.kind === 'xbox' ? [e.detail || '', ...(Array.isArray(e.log) ? e.log.map(l => typeof l === 'string' ? l : l?.m || '') : [])].join('\n') : '';
     if (raw === 'xbox_game_not_played' && /history looks hidden/.test(xbHistory)) p.steps = [PB_XBOX_PRIVACY, ...p.steps.filter(s => s !== PB_XBOX_PRIVACY)];
     if (raw === 'xbox_cloud_denied' && /GTA VI not listed/.test(xbHistory)) p.steps.unshift(PB_XBOX_PRIVACY);
+    // the link to the Xbox app kept stopping after Save Garage started it again (the transport's note): on Windows, the
+    // last step is Run as administrator, unless the details say Save Garage already runs that way (native_bridge.admin_line)
+    if (raw === 'xbox_broker_closed' && ctx.os === 'win' && /a new link to the Xbox app for each try/.test(xbHistory)
+        && !/Save Garage as administrator: yes/.test(xbHistory)) p.steps.push(PB_XBOX_ADMIN);
     // ... and how long the send waited for it first (uploads.take_lock, 1.57.0)
     const lockWaited = raw === 'xbox_cloud_locked' && /still locked after waiting (\d+) min/.exec(e.detail || '');
     if (lockWaited) p.why += ` Save Garage waited ${lockWaited[1]} minutes for it, and it stayed locked.`;

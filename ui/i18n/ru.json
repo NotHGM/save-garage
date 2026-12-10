@@ -8590,5 +8590,11 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "Из них {0} не занимает место в гараже: стоит на парковке снаружи, на штрафстоянке или на хранении.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "Из них {0} не занимают место в гараже: стоят на парковке снаружи, на штрафстоянке или на хранении.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "У этого персонажа не осталось свободных мест в инвентаре, поэтому типы боеприпасов, которых он не носит, добавить нельзя.",
-"Undo another pick here or under Consumables.": "Отмените другой выбор здесь или в разделе «Расходные предметы»."
+"Undo another pick here or under Consumables.": "Отмените другой выбор здесь или в разделе «Расходные предметы».",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "Если ошибка повторяется, закрой Save Garage и запусти его один раз через «Запуск от имени администратора».",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "Щёлкни правой кнопкой мыши по Save Garage на рабочем столе или в меню «Пуск» и выбери «Запуск от имени администратора». В меню «Пуск» этот пункт может быть в разделе «Дополнительно».",
+"Windows couldn’t find the Xbox app": "Windows не нашла приложение Xbox",
+"Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "Save Garage попросил Windows открыть приложение Xbox, но Windows не нашла его для твоей учётной записи Windows. Оно не установлено, или его установка повреждена. Save Garage нужно приложение Xbox, чтобы добраться до твоих облачных сохранений Xbox.",
+"Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "Открой приложение Xbox из меню «Пуск» и войди в аккаунт, на котором ты играешь в GTA VI.",
+"Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "Windows не нашла приложение Xbox для твоей учётной записи Windows. Установи или обнови приложение Xbox и Gaming Services в Microsoft Store, перезагрузи компьютер, один раз открой приложение Xbox и войди, затем попробуй ещё раз."
 }

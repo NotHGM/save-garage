@@ -238,7 +238,8 @@ class BrokerScript(unittest.TestCase):
         written = set(re.findall(r'\$(?:script:)?state\.([A-Za-z_]+)\s*=', PS))
         self.assertLessEqual(written, {'languageMode', 'stage', 'forceRefresh', 'profileAttempts', 'profileStatus', 'profileXErr',
                                        'ready', 'xuid', 'gamertag', 'server_profile_verified', 'errorType', 'hresult',
-                                       'errorLine', 'requestStage', 'reason', 'complete', 'arch'})
+                                       'errorLine', 'requestStage', 'reason', 'complete', 'arch',
+                                       'pid', 'elevated'})      # 1.57.0 (#264): the process id, and whether it runs elevated
         self.assertIn("$xerr -match '^-?[0-9]{1,12}$|^0x[0-9A-Fa-f]{1,8}$'", PS)   # only a number gets through
         # 'arch' is the architecture report (1.55.0): processor names, PowerShell version, library file names; no credentials
         report = PS[PS.index('function Get-PeMachine'):PS.index('function Test-BrokerUrl')]

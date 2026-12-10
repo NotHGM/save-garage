@@ -8590,5 +8590,11 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "{0} deles não ocupa vaga de garagem: está no estacionamento do lado de fora, apreendido ou guardado.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "{0} deles não ocupam vaga de garagem: estão no estacionamento do lado de fora, apreendidos ou guardados.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "Este personagem não tem mais espaços livres no inventário, então tipos de munição que ele não carrega não podem ser adicionados.",
-"Undo another pick here or under Consumables.": "Desfaça outra escolha aqui ou em Consumíveis."
+"Undo another pick here or under Consumables.": "Desfaça outra escolha aqui ou em Consumíveis.",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "Se continuar falhando, feche o Save Garage e abra-o uma vez com Executar como administrador.",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "Clique com o botão direito no Save Garage na área de trabalho ou no menu Iniciar e escolha Executar como administrador. No menu Iniciar, pode estar em Mais.",
+"Windows couldn’t find the Xbox app": "O Windows não encontrou o aplicativo Xbox",
+"Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "O Save Garage pediu ao Windows para abrir o aplicativo Xbox, e o Windows não o encontrou para a sua conta do Windows. Ele não está instalado, ou a instalação está danificada. O Save Garage precisa do aplicativo Xbox para chegar aos seus saves na nuvem do Xbox.",
+"Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "Abra o aplicativo Xbox pelo menu Iniciar e entre com a conta que joga GTA VI.",
+"Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "O Windows não encontrou o aplicativo Xbox para a sua conta do Windows. Instale ou atualize o aplicativo Xbox e o Gaming Services pela Microsoft Store, reinicie o PC, abra o aplicativo Xbox uma vez e entre na conta, depois tente outra vez."
 }

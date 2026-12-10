@@ -8590,5 +8590,11 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "そのうち{0}台はガレージのスペースを使っていません：外の駐車場にあるか、押収中か、保管中です。",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "そのうち{0}台はガレージのスペースを使っていません：外の駐車場にあるか、押収中か、保管中です。",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "このキャラクターにはインベントリの空き枠がないため、持っていない種類の弾薬は追加できません。",
-"Undo another pick here or under Consumables.": "ここか「消耗品」で、ほかの選択を元に戻してください。"
+"Undo another pick here or under Consumables.": "ここか「消耗品」で、ほかの選択を元に戻してください。",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "それでも失敗する場合は、Save Garage を閉じ、「管理者として実行」で一度起動してください。",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "デスクトップまたはスタートメニューで Save Garage を右クリックし、「管理者として実行」を選んでください。スタートメニューでは「その他」の中にある場合があります。",
+"Windows couldn’t find the Xbox app": "Windows で Xbox アプリが見つかりませんでした",
+"Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "Save Garage が Windows に Xbox アプリを開くよう求めましたが、Windows はお使いの Windows アカウントで Xbox アプリを見つけられませんでした。インストールされていないか、インストールが壊れています。Save Garage が Xbox のクラウドセーブにアクセスするには Xbox アプリが必要です。",
+"Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "スタートメニューから Xbox アプリを開き、GTA VI をプレイしているアカウントでサインインしてください。",
+"Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "Windows で、お使いの Windows アカウントの Xbox アプリが見つかりませんでした。Microsoft Store で Xbox アプリと Gaming Services をインストールまたは更新し、PC を再起動して、Xbox アプリを一度開いてサインインしてから、もう一度お試しください。"
 }
