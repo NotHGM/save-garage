@@ -743,6 +743,12 @@ img[src$="jason-portrait-1200.webp"] { --eyes-x: .525; --eyes-y: .275; }
 .ga-tabs.wd-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }   /* .ga-tabs.wd-tabs: wins over .ga-tabs' 4 columns below */
 .wd-stage { display: grid; gap: var(--sg-space-5); min-width: 0; }
 .wd-stage-card { padding: var(--sg-space-4); border-radius: var(--sg-radius-lg, var(--sg-radius-md)); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); box-shadow: var(--sg-elev-1); min-width: 0; }
+/* the new Wardrobe (preview; ui/wardrobe/, its own stylesheets): the switch above it, one line where it fits, and no page
+   scrolling under the editor while a phone has it full screen */
+.nw3-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sg-space-4); margin-block-end: var(--sg-space-3); }
+.nw3-switch .note { flex: 1 1 22rem; margin: 0; color: var(--sg-text-3); font-size: var(--sg-text-small); }
+.wd-stage-card:has(> .wdx-host) { scroll-margin-block-start: var(--sg-space-3); }
+html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 
 /* Compact bulk-unlock card at top of Clothing & style */
 .wd-bulk-card {
