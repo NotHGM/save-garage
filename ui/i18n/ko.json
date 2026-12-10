@@ -8337,5 +8337,9 @@
 "Or turn on long paths in Windows.": "또는 Windows에서 긴 경로를 켜세요.",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "레지스트리의 HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem에서 LongPathsEnabled를 {0}(으)로 설정한 다음 컴퓨터를 다시 시작하세요.",
 "The folder that wasn’t there:": "없었던 폴더:",
-"Length of that path: {0} characters": "그 경로의 길이: {0}자"
+"Length of that path: {0} characters": "그 경로의 길이: {0}자",
+"Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "추정 크기: 게임 파일에 이 모델의 트렁크 크기가 없어서 Save Garage가 게임에서 가장 작은 트렁크인 {0}칸을 줘요. 게임에서 다른 크기가 보이면 위에서 다른 크기를 고르세요.",
+"Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage는 이 모델의 트렁크를 {0}칸으로 추정해요. 게임 파일에 크기가 없어요.",
+"The game gives this model a {0}-slot trunk.": "게임에서 이 모델의 트렁크는 {0}칸이에요.",
+"Add a {0}-slot trunk": "{0}칸 트렁크 추가"
 }

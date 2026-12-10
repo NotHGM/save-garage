@@ -8337,5 +8337,9 @@
 "Or turn on long paths in Windows.": "または、Windows で長いパスを有効にしてください。",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "レジストリの HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem で LongPathsEnabled を {0} に設定してから、コンピューターを再起動してください。",
 "The folder that wasn’t there:": "なかったフォルダー:",
-"Length of that path: {0} characters": "そのパスの長さ: {0} 文字"
+"Length of that path: {0} characters": "そのパスの長さ: {0} 文字",
+"Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "推定サイズ：ゲームのファイルにはこのモデルのトランクサイズがないため、Save Garage はゲームで最も小さいトランクの{0}スロットにしています。ゲームで違うサイズが表示される場合は、上で別のサイズを選んでください。",
+"Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage はこのモデルのトランクを{0}スロットと推定しています。ゲームのファイルにはサイズがありません。",
+"The game gives this model a {0}-slot trunk.": "ゲームではこのモデルのトランクは{0}スロットです。",
+"Add a {0}-slot trunk": "{0}スロットのトランクを追加"
 }

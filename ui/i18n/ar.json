@@ -8337,5 +8337,9 @@
 "Or turn on long paths in Windows.": "أو فعّل المسارات الطويلة في Windows.",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "اضبط LongPathsEnabled على {0} في السجل، تحت HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem، ثم أعد تشغيل الكمبيوتر.",
 "The folder that wasn’t there:": "المجلد الذي لم يكن موجودًا:",
-"Length of that path: {0} characters": "طول هذا المسار: {0} حرفًا"
+"Length of that path: {0} characters": "طول هذا المسار: {0} حرفًا",
+"Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "حجم تقديري: ملفات اللعبة لا تحدد حجم صندوق لهذا الطراز، لذلك يعطيه Save Garage عدد {0} خانات، وهو أصغر صندوق تستخدمه اللعبة. اختر حجمًا آخر في الأعلى إذا أظهرت اللعبة حجمًا مختلفًا.",
+"Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "تقدير Save Garage لهذا الطراز هو صندوق من {0} خانات: ملفات اللعبة لا تحدد له حجمًا.",
+"The game gives this model a {0}-slot trunk.": "تعطي اللعبة هذا الطراز صندوقًا من {0} خانات.",
+"Add a {0}-slot trunk": "أضف صندوقًا من {0} خانات"
 }

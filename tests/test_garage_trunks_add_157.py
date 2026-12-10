@@ -1,13 +1,15 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0, TRUNKS OF ADDED CARS (garage.py; Discord, lurannh, PS5: a heist bag wouldn't go in the trunk of a car Save
-Garage added). An added car gets the trunk row the game gives its model (garagetrunks.py, from game-written saves and
-the model's game layout), in the shape the 13 models always had; a model with no evidence gets nothing new; the Trunks
+Garage added; GitHub #283, an added Neon or Dominator had none). An added car gets the trunk row the game gives its model
+(garagetrunks.py, from game-written saves, the game's item database and the model's storage type), in the shape the 13
+models always had; the 5 car models nothing sizes get an estimate (2) and every car model gets a trunk; the Trunks
 tab's edit of a car added in the same edit is written ("trunkEdit"); the loot values and names come from the game and
 from what testers were paid."""
 import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import unittest
@@ -23,6 +25,7 @@ import money  # noqa: E402
 from test_garage_upgrades import _make_garage_save  # noqa: E402
 from test_vehicles_all_discovered import veh_save  # noqa: E402
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
+from test_problem_cards import between, node  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 J = money.joaat
@@ -69,22 +72,64 @@ def tokens(b, row):
 
 class TheTable(unittest.TestCase):
     def test_sizes_and_sources(self):
-        for name, x in list(gtr.SEEN.items()) + list(gtr.LAYOUT.items()):
-            self.assertIn(x[0], (2, 4, 6), name)
+        tables = (gtr.SEEN, gtr.GAME, gtr.TYPE, gtr.ESTIMATE)
+        for name, x in [kv for t in tables for kv in t.items()]:
+            self.assertIn(x if isinstance(x, int) else x[0], (2, 4, 6, 10), name)
             self.assertIn(J(name), g.MODELS, name)
-        self.assertFalse(set(gtr.SEEN) & set(gtr.LAYOUT))
+        for name in gtr.SEEN:                                       # the saves count only 2, 4 and 6 (the generator's notes)
+            self.assertIn(gtr.SEEN[name][0], (2, 4, 6), name)
+        names = [set(t) for t in tables]
+        self.assertEqual(sum(len(n) for n in names), len(set().union(*names)))      # one table per model
         self.assertEqual(gtr.CONFLICTS, {})
         for name, (size, saves, cars, owners) in gtr.SEEN.items():
             self.assertTrue(saves >= 1 and cars >= 1 and owners >= 1, name)
-        for name, (size, layout, seen) in gtr.LAYOUT.items():
-            self.assertGreaterEqual(seen, gtr.LAYOUT_MIN, name)
+        for name in list(gtr.GAME) + list(gtr.TYPE) + list(gtr.ESTIMATE):            # car classes only
             self.assertIn(g.MODELS[J(name)]['class'], g.WEAR_CLASSES, name)
+        for name, (size, ty) in gtr.TYPE.items():
+            self.assertEqual(gtr.TYPES[ty][0], size, name)
+            self.assertGreaterEqual(gtr.TYPES[ty][1], gtr.TYPE_MIN, name)
+        self.assertEqual(set(gtr.ESTIMATE.values()), {gtr.ESTIMATE_SIZE})
+        self.assertEqual(gtr.ESTIMATE_SIZE, 2)
         # the models of the report: game-written rows for each
         for mh, size in ((THRAX, 2), (TEMPESTA, 2), (GROWLER, 2), (KAMACHO, 6)):
             self.assertEqual((g.MODELS[mh]['trunk'], g.TRUNK_FROM[mh]), (size, 'saves'))
-        self.assertEqual((g.MODELS[BUFFALO6]['trunk'], g.TRUNK_FROM[BUFFALO6]), (4, 'layout'))
-        self.assertIsNone(g.MODELS[YOUGA2]['trunk'])            # a van no save shows, its layout seen once: nothing
-        self.assertNotIn(YOUGA2, g.TRUNK_FROM)
+        self.assertEqual((g.MODELS[BUFFALO6]['trunk'], g.TRUNK_FROM[BUFFALO6]), (4, 'game'))
+        self.assertEqual((g.MODELS[YOUGA2]['trunk'], g.TRUNK_FROM[YOUGA2]), (10, 'game'))   # a van: 10 in the item database
+
+    def test_the_rule_matches_the_data(self):
+        # TYPE (model_info's storage type): every model of a type with a game size has the type's size (149 of 149 in
+        # the 1.57.0 build), and the saves agree but for the Ganado (4 in every save, 6 in the game's item database)
+        self.assertEqual({ty: x[0] for ty, x in gtr.TYPES.items()}, {0x5a35c197: 2, 0xeffb6d24: 4, 0xa53b57a1: 6, 0xf8c87d86: 10})
+        self.assertEqual(sum(x[3] for x in gtr.TYPES.values()), 1)
+        self.assertEqual(gtr.GAME_DIFFERS, {'ganado': (4, 6)})
+        self.assertEqual((g.MODELS[J('ganado')]['trunk'], g.TRUNK_FROM[J('ganado')]), (4, 'garagedata'))
+
+    def test_every_car_model_has_a_trunk(self):
+        # GitHub #283 (Datadelete10426): no car model Save Garage adds is left without a trunk row
+        for mh, m in g.MODELS.items():
+            if m['class'] in g.WEAR_CLASSES and m['name']:
+                self.assertIn(m['trunk'], (2, 4, 6, 10), m['name'])
+                self.assertIn(g.TRUNK_FROM[mh], ('garagedata', 'saves', 'game', 'type', 'estimate'), m['name'])
+        for name, size in (('neon', 4), ('dominator', 2), ('stallion', 2), ('slamvan', 6), ('picador', 6), ('speedo', 10),
+                           ('burrito', 10), ('walton', 6), ('youga2', 10)):
+            self.assertEqual((g.MODELS[J(name)]['trunk'], g.TRUNK_FROM[J(name)]), (size, 'game'), name)
+        self.assertEqual(sorted(n for n, x in gtr.TYPE.items()), ['boxville', 'coquette2', 'mambagt', 'marshall', 'wymankitcar'])
+        self.assertEqual(sorted(gtr.ESTIMATE), ['bandito', 'blast', 'outlaw', 'spritz', 'trotter'])
+        for name in gtr.ESTIMATE:
+            self.assertEqual((g.MODELS[J(name)]['trunk'], g.TRUNK_FROM[J(name)]), (2, 'estimate'))
+        # a bike still gets no trunk
+        self.assertEqual(g.MODELS[J('sanchez')]['trunk'], 0)
+        self.assertIsNone(g.MODELS[J('bmx')]['trunk'])
+
+    def test_known_sizes_unchanged(self):
+        # the sizes read from game-written saves are the first 1.57.0 table's, model for model
+        first = {'allander': 6, 'animus': 4, 'asterope2': 4, 'baller2': 6, 'baller8': 6, 'caracara4x4': 6, 'carbonizzare': 2,
+                 'chavosxs': 4, 'cheetah2': 2, 'comet7': 2, 'cometretro': 2, 'contender': 6, 'coquette4': 2, 'dubsta': 6,
+                 'elegy': 2, 'emerus': 2, 'furia': 2, 'ganado': 4, 'gauntlet4': 2, 'greta': 4, 'growler': 2, 'hermes': 2,
+                 'hustler': 2, 'impaler6': 4, 'infernus2': 2, 'italirsx': 2}
+        for name, size in first.items():
+            self.assertEqual(gtr.SEEN[name][0], size, name)
+            self.assertEqual(g.MODELS[J(name)]['trunk'], size, name)
 
     def test_the_13_keep_their_size(self):
         known = {m[1]: m[8] for m in gd.MODELS if m[8]}
@@ -101,7 +146,23 @@ class TheTable(unittest.TestCase):
         finally:
             sys.path.pop(0)
         self.assertEqual(gen.CAR_CLASSES, g.WEAR_CLASSES)
-        self.assertEqual(gen.LAYOUT_MIN, gtr.LAYOUT_MIN)
+        self.assertEqual((gen.TYPE_MIN, gen.ESTIMATE_SIZE), (gtr.TYPE_MIN, gtr.ESTIMATE_SIZE))
+        self.assertEqual(set(gen.GAME_SIZES), set(g.TRUNK_ITEM))
+
+    def test_generator_output_is_deterministic(self):
+        # the same inputs render the same module, byte for byte, whatever order the tables were filled in
+        sys.path.insert(0, str(ROOT / 'tools'))
+        try:
+            import gen_garagetrunks as gen
+        finally:
+            sys.path.pop(0)
+        t = {'seen': {n: x for n, x in gtr.SEEN.items()}, 'game': dict(gtr.GAME), 'type': dict(gtr.TYPE),
+             'estimate': dict(gtr.ESTIMATE), 'conflicts': {}, 'differs': dict(gtr.GAME_DIFFERS), 'types': dict(gtr.TYPES)}
+        n = int(re.search(r'from (\d+) distinct decrypted saves', gtr.__doc__).group(1))
+        text = gen.render(t, n)
+        rev = {k: dict(reversed(list(v.items()))) for k, v in t.items()}
+        self.assertEqual(gen.render(rev, n), text)
+        self.assertEqual((ROOT / 'engine' / 'garagetrunks.py').read_text('utf-8'), text)
 
     def test_police_looks_keep_the_tested_rows(self):
         # a police look keeps garagedata's trunk only (the PS5-tested 1.45.0 Police Buffalo had none)
@@ -135,11 +196,41 @@ class TheAdd(unittest.TestCase):
         self.assertEqual(shape(k1, 'thrax'), shape(k2, 'comet7'))
         self.assertEqual(tokens(out, k1[-1]), tokens(out, k2[-1]))
 
-    def test_no_evidence_no_new_row(self):
-        out, _ = g.apply(self.base, {'add': [{'model': fl.hexid(YOUGA2)}]})
-        _row, kids, _v = added(out, guids(self.base), YOUGA2)
+    def test_neon_and_dominator_get_a_trunk(self):
+        # GitHub #283: the reporter's added Neon and plain Dominator had no trunk row
+        for name, size in (('neon', 4), ('dominator', 2), ('youga2', 10)):
+            mh = J(name)
+            out, log = g.apply(self.base, {'add': [{'model': fl.hexid(mh)}]})
+            _row, kids, _v = added(out, guids(self.base), mh)
+            tr = [k for k in kids if k['slot'] == g.S_TRUNK]
+            self.assertEqual([(k['list'], k['item'], k['qty'], k['eq']) for k in tr],
+                             [(1, J('vehicle_trunk_storage_%d' % size), 1, False)], name)
+            self.assertEqual(kids[-1]['slot'], g.S_TRUNK)                      # after the wear rows, as the 13 have it
+            line, = [x for x in log if x.get('step') == 'vehicle']
+            self.assertEqual(line['trunk'], size)
+
+    def test_every_car_model_added_has_a_trunk(self):
+        # every car model the add takes without experimental gets its trunk row; the experimental ones are checked too
+        cars = [mh for mh, m in g.MODELS.items() if m['class'] in g.WEAR_CLASSES and m['name'] and m['tag'] != 'edition']
+        for mh in cars:
+            with self.subTest(model=g.MODELS[mh]['name']):
+                out, _ = g.apply(self.base, {'add': [{'model': fl.hexid(mh)}], 'experimental': True})
+                _row, kids, _v = added(out, guids(self.base), mh)
+                tr = [k['item'] for k in kids if k['slot'] == g.S_TRUNK]
+                self.assertEqual(tr, [g.TRUNK_ITEM[g.MODELS[mh]['trunk']]])
+
+    def test_an_estimate_is_marked(self):
+        out, log = g.apply(self.base, {'add': [{'model': fl.hexid(J('spritz'))}]})
+        _row, kids, _v = added(out, guids(self.base), J('spritz'))
+        self.assertEqual([k['item'] for k in kids if k['slot'] == g.S_TRUNK], [J('vehicle_trunk_storage_2')])
+        cat = {c['model']: c for c in g.read(out)['catalogue']}
+        self.assertEqual((cat[fl.hexid(J('spritz'))]['trunk'], cat[fl.hexid(J('spritz'))]['trunkFrom']), (2, 'estimate'))
+        self.assertEqual(cat[fl.hexid(J('neon'))]['trunkFrom'], 'game')
+
+    def test_no_trunk_for_other_classes(self):
+        out, _ = g.apply(self.base, {'add': [{'model': fl.hexid(J('bmx'))}]})
+        _row, kids, _v = added(out, guids(self.base), J('bmx'))
         self.assertFalse(any(k['slot'] == g.S_TRUNK for k in kids))
-        self.assertEqual([k['slot'] for k in kids], [J('slotid_vmod_youga2_base_wear_%s' % w) for w, _ in g.WEAR_ROWS])
 
     def test_only_the_models_own_size(self):
         with self.assertRaises(fl.FeatureError) as ctx:
@@ -180,10 +271,10 @@ class SameSessionTrunkEdit(unittest.TestCase):
         self.assertEqual((slot['slotIndex'], slot['item'], [(c['item'], c['qty']) for c in slot['contents']]), (0, BAG, [(BILLS, 99)]))
         steps = [x['label'] for x in log if x.get('step') == 'trunk']
         self.assertEqual(steps, ['Trunk resized (10-slot): Thrax', 'Trunk contents updated (1 items): Thrax'])
-        # a model with no trunk of its own gets one from the edit
+        # a slots-only edit keeps the model's own size (a van's 10)
         out2, _ = g.apply(self.base, {'add': [{'model': fl.hexid(YOUGA2), 'trunkEdit': {'slots': self.edit()['slots']}}]})
         car2, = [c for c in g.read(out2)['vehicles'] if c['model'] == fl.hexid(YOUGA2)]
-        self.assertEqual((car2['trunk']['size'], len(car2['trunk']['slots'])), (6, 1))
+        self.assertEqual((car2['trunk']['size'], len(car2['trunk']['slots'])), (10, 1))
 
     def test_a_trunks_entry_for_a_car_added_earlier_in_the_session(self):
         out, _ = g.apply(self.base, {'add': [{'model': fl.hexid(THRAX)}]})
@@ -280,6 +371,35 @@ class ThePage(unittest.TestCase):
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % code)).read_text('utf-8'))
             self.assertTrue(d.get('Being added'), code)
             self.assertNotIn('—', d['Being added'])
+
+    def test_the_trunks_tab_says_when_a_size_is_an_estimate(self):
+        # GitHub #283: an estimated size is marked, and a car with no trunk row (added before 1.57.0) is offered its model's
+        js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+        body = js[js.index('function gaTrunks('):js.index('function gaTrunkRender(')]
+        self.assertIn("selM?.trunkFrom === 'estimate'", body)
+        self.assertIn('${estNote}${st.size > 0 ?', body)
+        self.assertIn('slots above to add a trunk to this vehicle.</p>${ownOffer}</div>', body)
+        self.assertIn('data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${ownSize}"', body)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+    def test_the_new_texts_in_every_language(self):
+        texts = ['Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it 2 slots, the '
+                 'smallest trunk the game uses. Pick another size above if the game shows a different one.',
+                 'Save Garage’s estimate for this model is a 2-slot trunk: the game’s files give no size for it.',
+                 'The game gives this model a 10-slot trunk.', 'Add a 4-slot trunk']
+        i18n = (ROOT / 'ui' / 'i18n.js').read_text('utf-8')
+        tpl = between(i18n, '  const NUM =', '  const SPLIT') + between(i18n, '  const norm =', '  // the units a text') \
+            + between(i18n, '  // placeholders numbered', '\n  let lang')
+        keys = node(tpl + 'console.log(JSON.stringify(%s.map(t => renumber(templateOf(t)))));' % json.dumps(texts))
+        js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+        for k in keys:
+            self.assertIn(k.replace('{0}', '${ownSize}'), js)               # the page writes these very texts
+        for code in LANGS:
+            d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % code)).read_text('utf-8'))
+            for k in keys:
+                self.assertTrue(d.get(k), (code, k))
+                self.assertNotIn('\u2014', d[k])               # no em dash
+                self.assertEqual(d[k].count('{0}'), 1, (code, k))
 
 
 if __name__ == '__main__':

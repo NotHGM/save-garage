@@ -8337,5 +8337,9 @@
 "Or turn on long paths in Windows.": "Oder schalte lange Pfade in Windows ein.",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Setze LongPathsEnabled in der Registrierung unter HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem auf {0} und starte den Computer dann neu.",
 "The folder that wasn’t there:": "Der Ordner, der nicht da war:",
-"Length of that path: {0} characters": "Länge dieses Pfads: {0} Zeichen"
+"Length of that path: {0} characters": "Länge dieses Pfads: {0} Zeichen",
+"Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Geschätzte Größe: Die Spieldateien nennen für dieses Modell keine Kofferraumgröße, darum gibt Save Garage ihm {0} Plätze, den kleinsten Kofferraum, den das Spiel verwendet. Wähle oben eine andere Größe, wenn das Spiel eine andere zeigt.",
+"Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage schätzt für dieses Modell einen Kofferraum mit {0} Plätzen: Die Spieldateien nennen keine Größe dafür.",
+"The game gives this model a {0}-slot trunk.": "Das Spiel gibt diesem Modell einen Kofferraum mit {0} Plätzen.",
+"Add a {0}-slot trunk": "Kofferraum mit {0} Plätzen hinzufügen"
 }

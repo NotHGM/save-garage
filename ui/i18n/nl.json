@@ -8337,5 +8337,9 @@
 "Or turn on long paths in Windows.": "Of schakel lange paden in Windows in.",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Zet LongPathsEnabled op {0} in het register, onder HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, en start de computer daarna opnieuw op.",
 "The folder that wasn’t there:": "De map die er niet was:",
-"Length of that path: {0} characters": "Lengte van dat pad: {0} tekens"
+"Length of that path: {0} characters": "Lengte van dat pad: {0} tekens",
+"Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Geschatte grootte: de spelbestanden geven geen kofferbakgrootte voor dit model, dus Save Garage geeft het {0} plekken, de kleinste kofferbak die het spel gebruikt. Kies hierboven een andere grootte als het spel een andere laat zien.",
+"Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage schat voor dit model een kofferbak van {0} plekken: de spelbestanden geven er geen grootte voor.",
+"The game gives this model a {0}-slot trunk.": "Het spel geeft dit model een kofferbak van {0} plekken.",
+"Add a {0}-slot trunk": "Kofferbak van {0} plekken toevoegen"
 }
