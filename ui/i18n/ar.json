@@ -8597,5 +8597,14 @@
 "Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "طلب Save Garage من Windows فتح تطبيق Xbox، ولم يتمكن Windows من العثور عليه لحساب Windows الخاص بك. إنه غير مثبّت، أو أن تثبيته معطوب. يحتاج Save Garage إلى تطبيق Xbox للوصول إلى حفظاتك السحابية على Xbox.",
 "Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "افتح تطبيق Xbox من قائمة ابدأ وسجّل الدخول بالحساب الذي تلعب به GTA VI.",
 "Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "تعذّر على Windows العثور على تطبيق Xbox لحساب Windows الخاص بك. ثبّت تطبيق Xbox و Gaming Services أو حدّثهما من Microsoft Store، وأعد تشغيل الكمبيوتر، وافتح تطبيق Xbox مرة واحدة وسجّل الدخول، ثم حاول مجددًا.",
-"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "يمكنك أيضًا النقر بزر الماوس الأيمن على أيقونة Save Garage بجانب الساعة واختيار «Open in your browser». أبقِ هذه النافذة مفتوحة أثناء استخدامه."
+"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "يمكنك أيضًا النقر بزر الماوس الأيمن على أيقونة Save Garage بجانب الساعة واختيار «Open in your browser». أبقِ هذه النافذة مفتوحة أثناء استخدامه.",
+"Saved, except the Autosave": "حُفظ كل شيء ما عدا الحفظ التلقائي",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5 ({0} of at most {1} bytes). Your other saves are saved and ready to send.": "لم تُحفظ تعديلاتك على الحفظ التلقائي: كانت ستجعله أكبر من أن يقبله PS5 ({0} من أصل {1} بايت على الأكثر). حُفظت حفظاتك الأخرى وهي جاهزة للإرسال.",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5 ({0} of at most {1} bytes).": "لم تُحفظ تعديلاتك على الحفظ التلقائي: كانت ستجعله أكبر من أن يقبله PS5 ({0} من أصل {1} بايت على الأكثر).",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5. Your other saves are saved and ready to send.": "لم تُحفظ تعديلاتك على الحفظ التلقائي: كانت ستجعله أكبر من أن يقبله PS5. حُفظت حفظاتك الأخرى وهي جاهزة للإرسال.",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5.": "لم تُحفظ تعديلاتك على الحفظ التلقائي: كانت ستجعله أكبر من أن يقبله PS5.",
+"Your other saves are saved and ready to send.": "حُفظت حفظاتك الأخرى وهي جاهزة للإرسال.",
+"Send without the Autosave": "الإرسال بدون الحفظ التلقائي",
+"Undo some Autosave edits": "التراجع عن بعض تعديلات الحفظ التلقائي",
+"Make a manual save in the game and edit that instead: manual saves have more room.": "أنشئ حفظًا يدويًا في اللعبة وعدّله بدلًا من ذلك: في الحفظ اليدوي مساحة أكبر."
 }

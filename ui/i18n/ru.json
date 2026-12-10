@@ -8597,5 +8597,14 @@
 "Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "Save Garage попросил Windows открыть приложение Xbox, но Windows не нашла его для твоей учётной записи Windows. Оно не установлено, или его установка повреждена. Save Garage нужно приложение Xbox, чтобы добраться до твоих облачных сохранений Xbox.",
 "Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "Открой приложение Xbox из меню «Пуск» и войди в аккаунт, на котором ты играешь в GTA VI.",
 "Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "Windows не нашла приложение Xbox для твоей учётной записи Windows. Установи или обнови приложение Xbox и Gaming Services в Microsoft Store, перезагрузи компьютер, один раз открой приложение Xbox и войди, затем попробуй ещё раз.",
-"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "Можно также щёлкнуть правой кнопкой по значку Save Garage рядом с часами и выбрать «Open in your browser». Не закрывай это окно, пока пользуешься им."
+"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "Можно также щёлкнуть правой кнопкой по значку Save Garage рядом с часами и выбрать «Open in your browser». Не закрывай это окно, пока пользуешься им.",
+"Saved, except the Autosave": "Сохранено, кроме автосохранения",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5 ({0} of at most {1} bytes). Your other saves are saved and ready to send.": "Изменения в автосохранении не сохранены: с ними оно стало бы слишком большим для PS5 ({0} из не более чем {1} байт). Остальные сохранения сохранены и готовы к отправке.",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5 ({0} of at most {1} bytes).": "Изменения в автосохранении не сохранены: с ними оно стало бы слишком большим для PS5 ({0} из не более чем {1} байт).",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5. Your other saves are saved and ready to send.": "Изменения в автосохранении не сохранены: с ними оно стало бы слишком большим для PS5. Остальные сохранения сохранены и готовы к отправке.",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5.": "Изменения в автосохранении не сохранены: с ними оно стало бы слишком большим для PS5.",
+"Your other saves are saved and ready to send.": "Остальные сохранения сохранены и готовы к отправке.",
+"Send without the Autosave": "Отправить без автосохранения",
+"Undo some Autosave edits": "Отменить часть изменений автосохранения",
+"Make a manual save in the game and edit that instead: manual saves have more room.": "Сделай в игре ручное сохранение и редактируй его: в ручных сохранениях больше места."
 }

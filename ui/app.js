@@ -1498,7 +1498,7 @@
       S.manualView = 'send'; S.mainKey = '';
       api('/api/state?verifyBackup=1').then(st => { if (S.manualView === 'send') onState(st); }).catch(() => {});
       passed('Ready to send to your PS5', 'Your edited save is packed and ready to send back');
-    } else if (job.kind === 'patch') passed('Edits saved', 'Ready to send back to your PS5');
+    } else if (job.kind === 'patch') { if (!autoSkipped(job)) passed('Edits saved', 'Ready to send back to your PS5'); }   // else its card in the bar says (1.57.0)
     else if (job.kind === 'upload') passed('Save delivered', 'Load it in GTA VI to check your changes');
     else if (msg) toast(msg);
     if (job.kind === 'download') S.reuse = false;
@@ -22278,8 +22278,39 @@
       return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), title: 'The Autosave would get too big', whyHtml: `<span>${esc(text)}</span>`, fixHtml: buttons,
         steps: [others > 1 ? 'Save the edits to every save but the Autosave.' : 'Save this manual save on its own.', 'Or leave the Autosave out, or pick fewer items for it.']});
     }
+    if (tooBig(code) && s.file === AUTOSAVE) {      // the Autosave alone: still an error, with its size and the same ways out (1.57.0)
+      return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), title: 'The Autosave would get too big',
+        whyHtml: `<span>${esc(autoBigText(err.size, err.limit, false))}</span>`, fixHtml: autoUndoButton(true), steps: [AUTO_ROOM, 'Or pick fewer items or cars.']});
+    }
     const oe = oeErrHtml({...err, slot: err?.slot || s.file});
     return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), whyHtml: oe, fixHtml: oe ? oeFixButton({...err, slot: err?.slot || s.file}) : ''});
+  }
+  // 1.57.0 (autosavebig-157; rkebk23, Discord, 1.56.0 on PS5: "2382144 bytes, at most 2080000 (save 2 of 2:
+  // sdimg_sce_sdmemory)"): Save edits to all saves saved the manual save, passed the Autosave over for its size, and
+  // still ended as a failure with no way on. The engine now ends such a job done, the Autosave in state.job.skipped and
+  // nothing written for it: its edits stay unsaved here, and it is sent back as it was. While they are still here, this
+  // card says so in the bar of each save of the job, with Send without the Autosave (the default), Undo some Autosave
+  // edits, and the tip to edit a manual save. Show details lists each save of the job, saved or not and why.
+  const AUTO_ROOM = 'Make a manual save in the game and edit that instead: manual saves have more room.';
+  const autoSkipped = job => (job?.skipped || []).find(x => tooBig(x?.code)) || null;
+  function autoBigText(size, limit, others) {
+    const say = Number.isFinite(size) && size > 0
+      ? `Your edits to the Autosave weren’t saved: they would make it too big for the PS5 (${nf.format(size)} of at most ${nf.format(Number.isFinite(limit) && limit > 0 ? limit : 2080000)} bytes).`
+      : 'Your edits to the Autosave weren’t saved: they would make it too big for the PS5.';
+    return others ? say + ' Your other saves are saved and ready to send.' : say;
+  }
+  const autoUndoButton = primary => slotOf(AUTOSAVE) && dirtySlots(S.state).some(x => x.file === AUTOSAVE)
+    ? `<button type="button" class="btn small${primary ? ' primary' : ''}" data-act="auto-undo-some">${ic('restore')}Undo some Autosave edits</button>` : '';
+  // the card, while the Autosave still has the edits that weren't saved (gone once they are saved, dropped or discarded)
+  function autoSkipCard(job, s) {
+    const sk = autoSkipped(job);
+    if (!sk || !dirtySlots(S.state).some(x => x.file === sk.file)) return '';
+    const name = f => { const x = slotOf(f); return x ? `${label(x)} (${f})` : f; };
+    const raw = [...(job.saved || []).map(f => 'Saved: ' + name(f)), `Not saved: ${name(sk.file)}, ${sk.code}${sk.detail ? ': ' + sk.detail : ''}. Its edits stay unsaved in Save Garage; it is sent back without them.`,
+      '', ...(job.log || []).map(l => typeof l === 'string' ? l : l?.m || '')].join('\n');
+    const send = xboxUI() ? '' : `<button type="button" class="btn small primary" data-act="go" data-view="send">${ic('send', 1)}Send without the Autosave</button>`;
+    return problemCard({pb: true, code: sk.code, key: 'autosave_skipped', tone: 'warn', raw}, {compact: true, title: 'Saved, except the Autosave',
+      whyHtml: `<span>${esc(autoBigText(sk.size, sk.limit, true))}</span>`, fixHtml: send + autoUndoButton(false), steps: [AUTO_ROOM]});
   }
 
   // Save edits refused before any job ran (S.localError: the Outfit editor's check in oeGate, the request itself, such
@@ -22472,11 +22503,13 @@
     const review = S.reviewOpen ? `<ul class="review">${list.map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}</span></li>`).join('')}</ul>` : '';
     const job = st.job || {};
     const gate = S.localError;     // a refusal before any job ran (the Outfit editor's check, the request, something unexpected)
+    const skip = !gate && !S.saving && job.kind === 'patch' && jobFor(job, s) && job.status === 'done' ? autoSkipCard(job, s) : '';
     const jobLine = gate || S.saving ? ''
+      : skip ? `<div class="job-line pb-line sv3-msg" data-pb-key="${esc('skip|' + (job.id ?? ''))}">${skip}</div>`
       : job.kind === 'patch' && jobFor(job, s) && job.status !== 'idle' && !(job.status === 'done' && !isDirty)
       ? `<div class="job-line${job.status === 'error' ? ' pb-line" data-pb-key="' + esc('job|' + (job.id ?? '') + '|' + (job.error?.code || '')) : ''}">${job.status === 'error' ? patchError(job.error, s, job.slotCount > 1, job.log || []) : `<span class="pill"><span class="dot ${job.status === 'done' ? 'ok' : 'wait'}"></span>${esc(STAGE[job.stage] || job.stage)}</span>${job.slotCount > 1 && job.slotIndex ? ` <small>Save ${job.slotIndex} of ${job.slotCount}</small>` : ''}${job.status === 'running' ? saveProgress(job) : ''}`}</div>` : '';
     const z = isDirty && s.file === AUTOSAVE ? editSize(s.file) : null;
-    const big = job.kind === 'patch' && jobFor(job, s) && job.status === 'error' && tooBig(job.error?.code) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')
+    const big = job.kind === 'patch' && jobFor(job, s) && (job.status === 'error' && tooBig(job.error?.code) || skip) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')
       : z?.limit && z.add && z.size > z.limit ? `<div class="job-line"><span class="risk danger">${sign('danger')}${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take.`)}</span></div>${autosaveNote(s.file)}` : '';
     const auto = s.file === AUTOSAVE && !st.localEdit && !big ? autosaveWarn('save') : '';     // 1.52.0: edits to it are easy to lose
     const localLine = localErrLine(gate, s) + (isDirty || S.saveAsk?.kind === 'undo' ? saveAskLine(S.saveAsk, s) : '') + (isDirty ? saveWaitLine(st) : '');
@@ -23774,6 +23807,12 @@
         if (!items.length) { saveRefused('no_change'); return; }
         return saveAct('/api/patch-many', {items, ...(xboxUI() ? {selectionId: S.state.selectionId} : {})});
       });
+      return;
+    }
+    if (a === 'auto-undo-some') {             // from the Autosave's size card: the Autosave open, its list of changes shown (1.57.0)
+      if (!slotOf(AUTOSAVE)) return;
+      S.slot = AUTOSAVE; S.saveAsk = null; S.localError = null; S.copyOpen = false; S.copyTo = {}; S.reviewOpen = true; S.mainKey = '';
+      renderMain(); renderPending(); pendingEl.querySelector('.review')?.scrollIntoView({block: 'nearest'});
       return;
     }
     if (a === 'drop-auto') {                  // the Autosave's edits not saved yet (the ones copied to it) dropped; its saved edits stay
