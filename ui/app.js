@@ -1753,6 +1753,7 @@
     if (newView && motionOK()) { main.classList.remove('is-entering'); void main.offsetWidth; main.classList.add('is-entering'); }   // a new screen rises in
     if (view === 'edit' && S.tab === 'teleport' && main.querySelector('[data-tpm-host]')) tpMount();   // the 3D map, moved into this drawing
     w3dMount();                                  // the Wardrobe's 3D outfit view, moved into this drawing (or let go)
+    gn3dMount();                                 // Weapon parts' gun in 3D, the same way
     if (main.querySelector('[data-gp3d-host]')) gpMount(); else if (GP.viewer || S.ga.pol.want) gpClose();   // the Police section's 3D preview
     if (main.querySelector('[data-ge3d-host]')) geMount(); else if (GE.viewer || S.ga.ge.want) geClose();   // the 3D garage editor
     // the long texts shortened (More help) and the warnings folded now, not a frame later: the page has its final height
@@ -4612,6 +4613,9 @@
     .then(m => { m.setBackdrops?.(() => S.models3d?.manifest?.backdrops || null); m.setGuard?.(m3dGuard); return m; })   // the game rooms behind the 3D views (bd3); edits kept before one loads
     .catch(e => { M3D_MOD = null; throw Object.assign(e, {code: 'module'}); }));
   const g3dModule = () => (G3D_MOD ||= import('./garage3d.js' + m3dVer()).catch(e => { G3D_MOD = null; throw Object.assign(e, {code: 'module'}); }));
+  // the guns in 3D (1.57.0): guns3d.js reads the manifest's "weapons" section and builds a gun from its parts
+  let GN3_MOD = null, GN3_SYNC = null;
+  const gn3Module = () => (GN3_MOD ||= import('./guns3d.js' + m3dVer()).catch(e => { GN3_MOD = null; throw Object.assign(e, {code: 'module'}); }));
   const M3D_FILE = /^(?!.*\.\.)[A-Za-z0-9_-][A-Za-z0-9_./-]{0,200}\.glb$/;
   const M3D_HEX = /^[0-9a-f]{8}$/;
   async function m3dLoad(force = false) {
@@ -4752,6 +4756,10 @@
         try { const g3 = await g3dModule(); out.garage = g3.readGarage(j, base); G3D_MOD_SYNC ||= g3; } catch { /* no cars then */ }   // (G3D_MOD_SYNC: a parked car's picture is its closest configuration's)
         // the truck-bed cargo props (1.57.0, garage3d.js readCargo): models of their own, read for the Garage's 3D views
         try { out.cargo = (await g3dModule()).readCargo?.(j, base) || {}; } catch { out.cargo = {}; }
+        // the guns (1.57.0, guns3d.js readWeapons): the "weapons" section, which only this version reads (older pages
+        // never look at it); null without one, and then no gun has a 3D button
+        out.weapons = null;
+        if (j.weapons) { try { const gn = await gn3Module(); out.weapons = gn.readWeapons(j, base); GN3_SYNC ||= gn; } catch { /* no guns in 3D then */ } }
       }
       // and Lucia's and Jason's hair models (1.51.0: Story hairstyles' 3D buttons), by hair kit; the biggest file where
       // the export has two for one kit (a short stub and the whole style)
@@ -4891,6 +4899,7 @@
       if (V.viewer) want.want = true;
     }
     if (W3.viewer) { W3.ctl?.abort(); W3.ctl = null; W3.viewer.dispose(); W3.viewer = null; W3.who = ''; W3.base = ''; W3.redo = !!W3.run; }
+    if (GN.viewer) { GN.ctl?.abort(); GN.viewer.dispose(); GN.viewer = null; GN.key = ''; GN.failed = ''; }   // the gun in 3D (gn3dMount loads it again)
     if (W3.failed === 'lost') W3.failed = '';
     if (viewFor(S.state || {}) === 'edit') { S.mainKey = ''; renderMain(); }
     if (fk) { try { main.querySelector(fk)?.focus({preventScroll: true}); } catch { /* not a selector */ } }
@@ -6808,6 +6817,122 @@
     if (!rcCount(r)) delete d.removeClothes;
     wdRender(true);
   }
+  // ---- A gun in 3D (1.57.0; ui/guns3d.js, viewer3d.js setPieces): Weapon parts' View in 3D. The picked gun, from the
+  // Save Garage 3D assets, with the attachments fitted to it in this save (the kit in use, with the Fit, Remove and
+  // Reset staged under What this gun has) and the ones picked here on top, one per slot as the game fits them, kept in
+  // step with every pick: only the parts that changed load. One live view, like the Wardrobe's outfit view: its element
+  // (and WebGL context) moves into the banner after every drawing (gn3dMount) and goes when the banner does or the view
+  // is closed. The button shows only for a gun the assets' weapons section has; only this version reads that section,
+  // so an older page shows no button. Camos and finishes are layered materials in the game, not models: not shown.
+  const GN = {host: null, viewer: null, gun: '', key: '', want: null, run: null, ctl: null, failed: '', loading: false};
+  const gn3Has = gun => !!(gun && S.models3d?.manifest?.weapons?.guns?.[gun]);
+  const gn3Button = gun => !gn3Has(gun) ? '' : `<button type="button" class="btn small${S.wd.gun3d ? '' : ' quiet'} gn3d-btn" data-act="gn3d" aria-pressed="${!!S.wd.gun3d}"${S.wd.gun3d ? ' aria-controls="gn3d-box"' : ''}>${ic(S.wd.gun3d ? 'x' : 'eye')}${S.wd.gun3d ? 'Close the 3D view' : 'View in 3D'}</button>`;
+  const gn3Place = (who, gun, name) => !S.wd.gun3d || !gn3Has(gun) ? '' : `<div class="gn3d" id="gn3d-box" data-gn3d-host data-who="${who}" data-gun="${esc(gun)}" data-name="${esc(name || '')}">
+      <div class="gn3d-slot"></div>
+      <p class="gn3d-msg" role="status" aria-live="polite"></p>
+      <div class="gn3d-foot">${m3dQualitySel()}<p class="note">${esc(T('Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.'))}</p></div>${m3dWhyNote()}</div>`;
+  const gn3MissText = n => n === 1 ? '1 part has no 3D model yet, so the gun is shown without it.' : `${nf.format(n)} parts have no 3D model yet, so the gun is shown without them.`;
+  // the attachments fitted to the gun in this save: its first row's kit in use (or the one Use this kit puts in use),
+  // the parts fitted under it, less the ones Remove takes out, with the ones Fit puts in use; Reset: the standard kit's
+  // own parts (gungear.read and its draft, What this gun has). Camos and finishes are left out
+  function gn3Fitted(file, who, gun) {
+    const G = S.items[file]?.gunGear?.[who], g = G && !G.problem ? G.guns?.[gun] : null;
+    if (!g?.kits?.length) return [];
+    const gg = draftOf(file).gunGear || {}, mine = part => Object.values(gg[part] || {}).filter(p => p.owner === who && p.gun === gun);
+    const att = p => p.kind !== 'camo' && p.kind !== 'finish';
+    if (gg.reset?.[`${who}|${gun}`]) return (g.kits.find(k => k.standard)?.parts || []).filter(p => p.factory && att(p)).map(p => p.item);
+    const useKit = mine('use').find(p => !p.kit && g.kits.some(k => k.item === p.item));
+    const kit = (useKit && g.kits.find(k => k.item === useKit.item)) || g.kits.find(k => k.equipped) || g.kits.find(k => k.standard);
+    if (!kit) return [];
+    const gone = new Set(mine('remove').map(p => p.item));
+    const out = kit.parts.filter(p => p.equipped && att(p) && !gone.has(p.item)).map(p => p.item);
+    for (const p of mine('use')) { const e = p.kit === kit.item && kit.parts.find(x => x.item === p.item); if (e && att(e) && !gone.has(p.item)) out.push(p.item); }
+    return out;
+  }
+  // the attachments picked for the gun on this page (Weapon parts), in the order picked
+  const gn3Picks = (file, who, gun) => wdPicks(file, who).filter(p => p.gun === gun && WDX?.byId.get(p.item)?.k === 'attachment').map(p => p.item);
+  function gn3dMount() {
+    const ph = main.querySelector('[data-gn3d-host]');
+    if (!ph) { if (GN.host) gn3dClose(); return; }
+    if (!GN.host) {
+      const host = GN.host = document.createElement('div');
+      host.className = 'opv-3d-view gn3d-view';
+      host.tabIndex = 0;
+      host.setAttribute('role', 'img');
+      host.setAttribute('aria-describedby', 'gn3d-keys');
+      host.innerHTML = `<div class="opv-3d-canvas"></div><div class="opv-3d-spin" aria-hidden="true" hidden>${ic('spinner')}</div><p class="vh" id="gn3d-keys">${esc(T('Arrow keys turn the model, plus and minus zoom, and 0 resets the view.'))}</p>`;
+      host.addEventListener('keydown', e => {
+        const k = {ArrowLeft: ['turn', -1], ArrowRight: ['turn', 1], ArrowUp: ['tilt', 1], ArrowDown: ['tilt', -1], '+': ['zoom', -1], '=': ['zoom', -1], '-': ['zoom', 1], '_': ['zoom', 1], Home: ['reset'], 0: ['reset']}[e.key];
+        if (!k || e.altKey || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        const v = GN.viewer;
+        if (!v?.renderer) return;
+        if (k[0] === 'turn') v.rotate(0.3 * k[1]); else if (k[0] === 'tilt') v.rotate(0, 0.2 * k[1]);
+        else if (k[0] === 'zoom') v.zoom(k[1] < 0 ? 0.85 : 1 / 0.85); else v.reset();
+      });
+      host.addEventListener('sg-3d-lost', e => gn3dLost(e.detail?.quality));
+    }
+    const slot = ph.querySelector('.gn3d-slot');
+    if (GN.host.parentNode !== slot) slot.append(GN.host);
+    GN.host.setAttribute('aria-label', `${T('3D model')}: ${ph.dataset.name || ph.dataset.gun}`);
+    const s = slotOf(S.slot);
+    if (s) gn3dSync(s.file, ph.dataset.who, ph.dataset.gun);
+  }
+  function gn3dClose() {
+    GN.ctl?.abort();
+    GN.viewer?.dispose();
+    GN.host?.remove();
+    Object.assign(GN, {host: null, viewer: null, gun: '', key: '', want: null, ctl: null, failed: '', loading: false});
+  }
+  // the view's WebGL context lost (out of graphics memory): Simple from now on, and the gun again on it (once)
+  function gn3dLost(q) {
+    const L = m3dLost(q || GN.viewer?.quality);
+    GN.ctl?.abort(); GN.viewer?.dispose();
+    Object.assign(GN, {viewer: null, gun: '', key: '', failed: L.again ? '' : 'lost'});
+    if (L.again) { S.mainKey = ''; renderMain(); } else gn3dMarks();
+  }
+  // the status line and the spinner, without drawing the page again
+  function gn3dMarks() {
+    const msg = GN.host?.closest('[data-gn3d-host]')?.querySelector('.gn3d-msg');
+    GN.host?.querySelector('.opv-3d-spin')?.toggleAttribute('hidden', !GN.loading);
+    if (!msg) return;
+    const miss = GN.want?.asm?.missing?.length || 0;
+    msg.classList.toggle('is-err', !!GN.failed);
+    msg.textContent = GN.failed ? T(M3D_ERR[GN.failed] || M3D_ERR.offline) : GN.loading ? T('Loading the 3D model…') : miss ? T(gn3MissText(miss)) : '';
+  }
+  // the build wanted now (guns3d.js build), loaded when it differs from what is on show: one load at a time, the latest
+  // wish next; a gun swapped for another starts from nothing, a part swapped loads only that part
+  function gn3dSync(file, who, gun) {
+    const W = S.models3d?.manifest?.weapons;
+    if (!W || !GN3_SYNC) return;
+    const q = m3dQuality(), asm = GN3_SYNC.build(W, gun, q === 'hd' ? 'hd' : 'web', {fitted: gn3Fitted(file, who, gun), picks: gn3Picks(file, who, gun)});
+    GN.want = {gun, q, asm, key: `${gun}|${q}|${(asm?.files || []).map(f => f.src.url).join(',')}`};
+    gn3dMarks();
+    if (GN.run) return;
+    GN.run = (async () => {
+      for (let n = 0; n < 12 && GN.host && GN.want && GN.want.key !== GN.key; n++) {
+        const want = GN.want, ctl = GN.ctl = new AbortController();
+        const done = await m3dGuard('gun', want.q);
+        GN.loading = true; gn3dMarks();
+        try {
+          const mod = await m3dModule();
+          if (!GN.host || ctl.signal.aborted) { done(); break; }
+          if (!GN.viewer) GN.viewer = new mod.Viewer(GN.host.querySelector('.opv-3d-canvas'), {quality: want.q, view: [0.4, 0.16, 1]});
+          else if (GN.gun !== want.gun) GN.viewer.clear();          // another gun: all of its parts go
+          GN.gun = want.gun;
+          await GN.viewer.setPieces(want.asm?.files || [], {signal: ctl.signal});
+          GN.key = want.key; GN.failed = '';
+          m3dDrawn(done);
+        } catch (e) {
+          done();
+          if (!GN.host || ctl.signal.aborted || e?.name === 'AbortError' || GN.viewer?.lost) break;
+          GN.failed = e?.code && M3D_ERR[e.code] ? e.code : 'offline'; GN.key = want.key;   // tried: again on the next change
+        }
+      }
+      GN.run = null; GN.loading = false; gn3dMarks();
+    })();
+  }
+
   // ---- What this gun has in this save (1.56.0, GitHub #199, louieuser on Xbox; engine gungear.py, staged as a gunGear
   // edit; experimental). Under the gun picker of Weapon parts: the save's kits for the gun and, under each, its parts,
   // camos and finishes with what is fitted, a Remove (or why it stays) on each, and Reset to the standard kit. A gun that
@@ -7553,8 +7678,8 @@
       const selE = X.byId.get(W.gun), selArt = selE && weaponArt(selE.n, selE.t || selE.name);
       const selBanner = selE ? `<div class="wd-gun-banner">
         ${selArt ? `<button type="button" class="wd-gun-hero pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(selArt[1])}" data-title="${esc(selE.name)}" aria-label="${esc(T(`Preview ${selE.name}`))}"><img src="art/weapons/${esc(selArt[1])}" width="${selArt[2]}" height="${selArt[3]}" alt="" decoding="async"></button>` : `<span class="wd-gun-hero is-fallback">${ic(weaponIcon(selE.n))}</span>`}
-        <div class="wd-gun-banner-txt"><span class="nm" data-no-i18n>${esc(selE.name)}</span>${wtTag(selE.wt)}</div></div>` : '';
-      picker = `<div class="wd-gun-picker"><div class="wd-gun-strip" role="group" aria-label="Select a gun">${gunCards}</div>${selBanner}</div>`;
+        <div class="wd-gun-banner-txt"><span class="nm" data-no-i18n>${esc(selE.name)}</span>${wtTag(selE.wt)}</div>${gn3Button(W.gun)}</div>` : '';
+      picker = `<div class="wd-gun-picker"><div class="wd-gun-strip" role="group" aria-label="Select a gun">${gunCards}</div>${selBanner}${selE ? gn3Place(who, W.gun, selE.name) : ''}</div>`;
 
       const pkCounts = {'': all.length, weapon_kit: 0, attachment: 0, camo: 0, finish: 0};
       for (const e of all) if (e.k in pkCounts) pkCounts[e.k]++;
@@ -7888,6 +8013,7 @@
         const sub = ['clothing', 'weapons', 'outfits', 'editor', 'barber', 'tools'].includes(S.wd.sub) ? S.wd.sub : 'clothing';
         tabsEl.outerHTML = wdSubTabs(s, gunsHere, sub);
       }
+      gn3dMount();                               // the gun in 3D with the parts picked now
     }
     renderPending(); renderCounts();
   }
@@ -20898,8 +21024,9 @@
         $(`[data-act="wd-ofview"][data-v="${W.ofView}"]`)?.focus({preventScroll: true}); return;
       }
       if (a === 'wd-gearcat') { W.sub = 'weapons'; W.gearCat = b.dataset.cat === 'gear' ? 'gear' : 'weapons'; W.limit = WD_PAGE; W.q = ''; W.partKind = ''; wdRender(true); return; }
-      if (a === 'wd-gun') { W.gun = b.dataset.gun; W.limit = WD_PAGE; W.q = b.dataset.keepQ !== undefined ? W.q : ''; W.partKind = ''; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); $(`[data-act="wd-gun"][data-gun="${CSS.escape(W.gun)}"]`)?.focus({preventScroll: true}); return; }
-      if (a === 'wd-partkind') { W.partKind = b.dataset.kind || ''; W.limit = WD_PAGE; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); $(`[data-act="wd-partkind"][data-kind="${CSS.escape(W.partKind)}"]`)?.focus({preventScroll: true}); return; }
+      if (a === 'wd-gun') { W.gun = b.dataset.gun; W.limit = WD_PAGE; W.q = b.dataset.keepQ !== undefined ? W.q : ''; W.partKind = ''; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $(`[data-act="wd-gun"][data-gun="${CSS.escape(W.gun)}"]`)?.focus({preventScroll: true}); return; }
+      if (a === 'gn3d') { W.gun3d = !W.gun3d; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $('[data-act="gn3d"]')?.focus({preventScroll: true}); return; }   // Weapon parts: View in 3D
+      if (a === 'wd-partkind') { W.partKind = b.dataset.kind || ''; W.limit = WD_PAGE; const m = $('#wd-main'); if (m) m.innerHTML = wdMain(s); gn3dMount(); $(`[data-act="wd-partkind"][data-kind="${CSS.escape(W.partKind)}"]`)?.focus({preventScroll: true}); return; }
       if (a === 'wd-view') {
         const v = b.dataset.value === 'list' ? 'list' : 'grid';
         if (W.view === v) return;

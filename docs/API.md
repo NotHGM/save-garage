@@ -507,6 +507,14 @@ proxy `GET /api/models3d/file`, its setting and `POST /api/models3d/settings`):
   files are meshopt-compressed (`EXT_meshopt_compression`): the page decodes them with meshoptimizer's decoder
   (`ui/vendor/meshoptimizer`, the plain-JavaScript reference decoder: no WebAssembly), and only these.
 
+  Since 1.57.0 the page also reads a `weapons` section, when the manifest has one (`ui/guns3d.js` readWeapons, Weapon
+  parts' View in 3D): `{"format": "save-garage-weapons/1", "models": {key: {model, model_hash, pieces, slots}}, "guns":
+  {weapon id: {model, kit, factory: [mod]}}}`. A model's `pieces` (`{piece: {file, bytes, hd: {file, bytes}}}`, files
+  under `weapons/` and `hd/weapons/` only) are its parts and attachments, each in the weapon's own space; `slots`
+  (`{slot: {default: [piece], mods: {mod: [piece]}}}`) say which pieces each weapon mod (the item id of the save and the
+  catalogue) puts on the gun, one mod per slot, and what a slot shows with none. Earlier pages read named keys only, so
+  they never see the section.
+
   Since 1.51.0 the Teleport tab's 3D map also reads `<base>map/manifest.json`, when there is one: the game's distant
   city models, in 1024 m tiles, which it loads near the camera in place of its own building boxes (without them, or
   offline, the map is complete on its own; nothing else changes):

@@ -7365,5 +7365,9 @@
 "To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "要获得其余奖励，请在游戏中于每个射击场开始一次挑战（失败也可以），或在实验性项目的“射击场奖励”中发放。",
 "If a character has none of one, it is added, which takes one inventory slot. The Driip Vape, the Joint, the two Manifesticks and the Coke Baggie are included alongside Adrenaline, Zombix, Cigarettes and the Macizo Cigar. Tested on a PS5 for Lucia’s Adrenaline and Zombix; the rest take the same route but haven’t been checked yet.": "如果角色一件都没有，就会添加它，这会占用一个物品栏位。Driip Vape、Joint、两种 Manifestick 和 Coke Baggie 与 Adrenaline、Zombix、Cigarettes 和 Macizo Cigar 一起包含在内。已在 PS5 上用 Lucia 的 Adrenaline 和 Zombix 测试；其余走同样的方式，但尚未核实。",
 "Molly, from Adventures in Babysitting, isn’t a pocket item in the game. It’s drug loot that goes in stash bags to be sold, and it can’t be used, so it can’t be added here.": "Adventures in Babysitting 里的 Molly 在游戏中不是口袋物品。它是放进藏匿包里拿去卖的毒品战利品，无法使用，所以不能在这里添加。",
-"Shows more pocket items from the game’s own item list that no save the game wrote has held. They are filled to the most that list allows, one at a time, and left out of Fill all. Never seen in a save and not tested on a PS5: keep a backup of your save.": "显示游戏自身物品列表中、还没有任何由游戏写入的存档持有过的更多口袋物品。它们会逐个补满到该列表允许的上限，并且不包含在“补满全部消耗品”中。从未在存档中出现过，也未在 PS5 上测试：请保留存档备份。"
+"Shows more pocket items from the game’s own item list that no save the game wrote has held. They are filled to the most that list allows, one at a time, and left out of Fill all. Never seen in a save and not tested on a PS5: keep a backup of your save.": "显示游戏自身物品列表中、还没有任何由游戏写入的存档持有过的更多口袋物品。它们会逐个补满到该列表允许的上限，并且不包含在“补满全部消耗品”中。从未在存档中出现过，也未在 PS5 上测试：请保留存档备份。",
+"Close the 3D view": "关闭 3D 视图",
+"Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.": "按此存档中已装上的配件和在这里选的配件显示，每个槽位一个，与游戏的装配方式相同。不显示迷彩和涂装。",
+"{0} part has no 3D model yet, so the gun is shown without it.": "{0} 个配件还没有 3D 模型，因此显示的枪没有装上它。",
+"{0} parts have no 3D model yet, so the gun is shown without them.": "{0} 个配件还没有 3D 模型，因此显示的枪没有装上它们。"
 }
