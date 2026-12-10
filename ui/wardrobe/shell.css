@@ -138,6 +138,9 @@
   background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--wdx-tube) 55%, var(--sg-surface-3)), var(--sg-surface-3)); color: var(--sg-text-1);
   font: 700 1.15rem/1 var(--sg-font-text); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
 }
+.wdx-ch-ok { display: inline-flex; align-items: flex-start; gap: .3rem; font-size: var(--sg-text-small); color: var(--sg-sign-green-text); }
+.wdx-ch-ok .icon { flex: none; inline-size: .95rem; block-size: .95rem; margin-block-start: .15rem; }
+.wdx-ch-tips { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: .25rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
 .wdx-ch-state { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; font-size: var(--sg-text-small); color: var(--sg-sign-green-text); }
 .wdx-ch-state .icon { inline-size: 1rem; block-size: 1rem; }
 .wdx-ch-now { color: var(--sg-text-2); font-size: var(--sg-text-small); }

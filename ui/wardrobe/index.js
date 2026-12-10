@@ -428,6 +428,8 @@ function openKeys(ctx) {
 // Which parts change, putting the own look back and the player model swap stay on their pages (goTo).
 const CHAR_NOW = {lucia: {own: 'Lucia’s look now: her own.', mixed: 'Lucia’s look now: a mix of looks.'},
   jason: {own: 'Jason’s look now: his own.', mixed: 'Jason’s look now: a mix of looks.'}};
+const CHAR_TIPS = ['Load the save as Jason, then switch to Lucia.', 'If the look doesn’t show, load the save a second time.',
+  'Another save slot may keep the look until you load that slot again.'];
 function charsInfo(ctx) { try { return ctx.host.charLooks?.() || null; } catch { return null; } }
 // the Looks card's name tags: the characters on offer, the dressed character's first (game names, never translated)
 function charsCard(ctx) {
@@ -455,11 +457,13 @@ function drawChars(ctx) {
       : CHAR_NOW[w][c.now] ? `<p class="wdx-ch-now">${CHAR_NOW[w][c.now]}</p>` : '';
     const tile = (p, i) => {
       const picked = c.picked?.preset === p.id, id = `wdx-ch-${w}-${i}`;
-      return `<li class="wdx-ch-card${picked ? ' wdx-is-on' : ''}">${mono(p.name)}<span class="wdx-ch-txt"><span class="wdx-ch-name" id="${id}" data-no-i18n>${E(p.name)}</span><span class="wdx-ch-sub">${Number(p.pieces) | 0} look pieces from the game’s data</span></span>
+      return `<li class="wdx-ch-card${picked ? ' wdx-is-on' : ''}">${mono(p.name)}<span class="wdx-ch-txt"><span class="wdx-ch-name" id="${id}" data-no-i18n>${E(p.name)}</span><span class="wdx-ch-sub">${Number(p.pieces) | 0} look pieces from the game’s data</span>${p.confirmed ? `<span class="wdx-ch-ok">${icon('check')}<span>Matches a save confirmed working on PS5 and Xbox.</span></span>` : ''}</span>
         ${picked ? `<span class="wdx-ch-state">${icon('check')}<span>Picked</span></span><button type="button" class="btn small quiet" data-wdx-chars-unpick="${w}" aria-describedby="${id}">Remove pick</button>`
           : `<button type="button" class="btn small" data-wdx-chars-use="${w}" data-wdx-chars-id="${E(p.id)}" aria-describedby="${id}"${exp ? '' : ' disabled'}>Use this look</button>`}</li>`;
     };
-    return `<section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-${w}">${h}${nowLine}${c.presets?.length ? `<ul class="wdx-ch-grid">${c.presets.map(tile).join('')}</ul>` : '<p class="wdx-fine">No character looks for this body yet.</p>'}</section>`;
+    // a look confirmed by working saves (Mandy, Vicki): what players do to see it in the game
+    const tips = c.presets?.some(p => p.confirmed) ? `<ul class="wdx-ch-tips">${CHAR_TIPS.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+    return `<section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-${w}">${h}${nowLine}${c.presets?.length ? `<ul class="wdx-ch-grid">${c.presets.map(tile).join('')}</ul>` : '<p class="wdx-fine">No character looks for this body yet.</p>'}${tips}</section>`;
   };
   const warn = `<div class="wdx-ch-warn" role="note">${icon('sign-caution')}<p><strong>Experimental, not tested on a PS5.</strong> <span>The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.</span></p></div>`;
   const off = exp ? '' : `<div class="wdx-ch-off"><p>Turn on Experimental options at the top of Wardrobe and gear to use it.</p><button type="button" class="btn small" data-wdx-chars-go="experimental">${icon('flask')}<span>Experimental options</span></button></div>`;

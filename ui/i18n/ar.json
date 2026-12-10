@@ -8555,5 +8555,11 @@
 "Who you dress": "من تُلبس",
 "Resize Browse": "تغيير عرض التصفّح",
 "Change its colour": "غيّر لونها",
-"Go to Character looks": "اذهب إلى مظاهر الشخصيات"
+"Go to Character looks": "اذهب إلى مظاهر الشخصيات",
+"Her clothes, in the outfit she wears": "ملابسها، في الزي الذي ترتديه",
+"Load the save as Jason, then switch to Lucia.": "حمّل ملف الحفظ بشخصية Jason، ثم بدّل إلى Lucia.",
+"If the look doesn’t show, load the save a second time.": "إذا لم يظهر المظهر، فحمّل ملف الحفظ مرة ثانية.",
+"Another save slot may keep the look until you load that slot again.": "قد تحتفظ خانة حفظ أخرى بالمظهر إلى أن تحمّل تلك الخانة من جديد.",
+"Mandy and Vicki are written the way saves confirmed working on PS5 and Xbox hold them: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "تُكتب Mandy وVicki كما تحفظهما ملفات حفظ تأكد أنها تعمل على PS5 وXbox: الوجه والشعر والجسم، والزي الذي ترتديه، وبيانات اللعبة نفسها لرسم هذه القطع. اترك ملابسها لتبقى ملابس Lucia الحالية.",
+"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "لم تبقَ قطع الشخصيات الأخرى على اللاعب في الاختبارات السابقة: استبدلت اللعبة ملابس الشخصيات الأخرى بملابس اللاعب نفسه بعد إعادة التحميل. إذا لم يظهر المظهر، أو بدا معطوبًا، فأعِد المظهر الأصلي."
 }

@@ -8555,5 +8555,11 @@
 "Who you dress": "Кого ты одеваешь",
 "Resize Browse": "Изменить ширину обзора",
 "Change its colour": "Сменить цвет",
-"Go to Character looks": "Перейти к разделу «Внешность персонажей»"
+"Go to Character looks": "Перейти к разделу «Внешность персонажей»",
+"Her clothes, in the outfit she wears": "Её одежда, в наряде, который на ней",
+"Load the save as Jason, then switch to Lucia.": "Загрузи сохранение за Jason, затем переключись на Lucia.",
+"If the look doesn’t show, load the save a second time.": "Если внешность не появилась, загрузи сохранение ещё раз.",
+"Another save slot may keep the look until you load that slot again.": "Другой слот сохранения может сохранять эту внешность, пока ты не загрузишь этот слот заново.",
+"Mandy and Vicki are written the way saves confirmed working on PS5 and Xbox hold them: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "Mandy и Vicki записываются так, как их хранят сохранения, подтверждённо работающие на PS5 и Xbox: лицо, волосы и тело, наряд, который на ней, и собственные данные игры для отрисовки этих вещей. Не включай её одежду, чтобы оставить ту, что сейчас на Lucia.",
+"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "В прошлых тестах вещи других персонажей не оставались на игроке: после перезагрузки игра заменяла одежду других персонажей собственной одеждой игрока. Если внешность не появляется или выглядит сломанной, верните собственную внешность."
 }

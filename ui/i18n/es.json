@@ -8555,5 +8555,11 @@
 "Who you dress": "A quién vistes",
 "Resize Browse": "Cambiar el ancho de Explorar",
 "Change its colour": "Cambiar su color",
-"Go to Character looks": "Ir a Aspecto de personajes"
+"Go to Character looks": "Ir a Aspecto de personajes",
+"Her clothes, in the outfit she wears": "Su ropa, en el conjunto que lleva",
+"Load the save as Jason, then switch to Lucia.": "Carga la partida como Jason y luego cambia a Lucia.",
+"If the look doesn’t show, load the save a second time.": "Si el aspecto no se ve, carga la partida una segunda vez.",
+"Another save slot may keep the look until you load that slot again.": "Otra ranura de guardado puede conservar el aspecto hasta que vuelvas a cargar esa ranura.",
+"Mandy and Vicki are written the way saves confirmed working on PS5 and Xbox hold them: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "Mandy y Vicki se escriben tal como las guardan partidas confirmadas que funcionan en PS5 y Xbox: la cara, el pelo y el cuerpo, el conjunto que lleva y los datos del propio juego para dibujar esas piezas. Deja fuera su ropa para conservar la que lleva Lucia.",
+"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "Las piezas de otros personajes no se han quedado en el jugador en pruebas anteriores: el juego cambió la ropa de otros personajes por la del propio jugador tras recargar. Si el aspecto no se ve, o se ve roto, devuelve el aspecto propio."
 }

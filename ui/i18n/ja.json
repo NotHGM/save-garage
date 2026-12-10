@@ -8555,5 +8555,11 @@
 "Who you dress": "着せ替える相手",
 "Resize Browse": "ブラウズの幅を変更",
 "Change its colour": "色を変える",
-"Go to Character looks": "キャラクターの外観へ"
+"Go to Character looks": "キャラクターの外観へ",
+"Her clothes, in the outfit she wears": "彼女の服（着ている衣装に）",
+"Load the save as Jason, then switch to Lucia.": "Jasonでセーブを読み込み、Luciaに切り替えてください。",
+"If the look doesn’t show, load the save a second time.": "外観が表示されない場合は、セーブをもう一度読み込んでください。",
+"Another save slot may keep the look until you load that slot again.": "別のセーブスロットでは、そのスロットを読み込み直すまで外観が残ることがあります。",
+"Mandy and Vicki are written the way saves confirmed working on PS5 and Xbox hold them: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "MandyとVickiは、PS5とXboxで動作が確認されたセーブと同じ形で書き込まれます：顔、髪、体、着ている衣装、そしてそれらを描くためのゲーム自身のデータです。Luciaが今着ている服を残すには、彼女の服を外してください。",
+"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "これまでのテストでは、他のキャラクターのアイテムはプレイヤーに残りませんでした：再読み込み後、ゲームが他のキャラクターの服をプレイヤー自身の服に入れ替えました。外観が表示されない、または崩れて見える場合は、本人の外観に戻してください。"
 }

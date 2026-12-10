@@ -398,12 +398,13 @@ const on = A.wdCharLooksStage({file: 'f'}, 'lucia');
 (async () => {
   const names = (on.match(/data-no-i18n>([^<]+)</g) || []).length;
   await A.onCharLooks('cl-use', {dataset: {who: 'lucia', id: 'vicki'}});
-  const staged = JSON.stringify(ctx.D.charLooks), kept = !!A.clKept('f', 'lucia');
+  const staged = JSON.stringify(ctx.D.charLooks), kept = !!A.clKept('f', 'lucia'), keptCopy = A.clKept('f', 'lucia');
   ctx.EXP = false;
   ctx.D = {};
   await A.onCharLooks('cl-use', {dataset: {who: 'lucia', id: 'vicki'}});
   console.log(JSON.stringify({offDisabled: (off.match(/data-act="cl-use"[^>]*disabled/g) || []).length, offButtons: (off.match(/data-act="cl-use"/g) || []).length,
-    onDisabled: (on.match(/data-act="cl-use"[^>]*disabled/g) || []).length, staged, kept, names, gatedStage: JSON.stringify(ctx.D.charLooks || null)}));
+    onDisabled: (on.match(/data-act="cl-use"[^>]*disabled/g) || []).length, staged, kept, names, gatedStage: JSON.stringify(ctx.D.charLooks || null),
+    keptRecords: Object.keys(keptCopy?.records || {}).sort(), keptWorn: keptCopy?.worn || null}));
 })();
 """
 
@@ -422,8 +423,14 @@ class PageRun(unittest.TestCase):
         r = json.loads(proc.stdout)
         n = len([p for p in C.PRESETS if p['who'] == 'lucia'])
         self.assertEqual((r['offButtons'], r['offDisabled'], r['onDisabled']), (n, n, 0))
-        self.assertEqual(json.loads(r['staged']), {'lucia': {'preset': 'vicki', 'parts': ['face', 'hair', 'body']}})
+        # Vicki is a look confirmed by working saves: her clothes go into the outfit she wears too (part 'outfit')
+        self.assertEqual(json.loads(r['staged']), {'lucia': {'preset': 'vicki', 'parts': ['face', 'hair', 'body', 'outfit']}})
         self.assertTrue(r['kept'])
+        # the kept copy has the worn record and the two outfit pointers (a confirmed look changes them; restore puts them back)
+        own = L.read(save())['characters']['lucia']['own']
+        self.assertIn('9d26590d', r['keptRecords'])
+        self.assertEqual(r['keptRecords'], sorted(own['records']))
+        self.assertEqual(r['keptWorn'], own.get('worn'))
         self.assertEqual(r['gatedStage'], 'null')
         self.assertEqual(r['names'], n)
 
@@ -437,7 +444,10 @@ class Page(unittest.TestCase):
           'Experimental, not tested on a PS5.',
           'The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.',
           'The look goes into the character’s own look records, the place the game keeps their face, hair and body, written the way the game writes them. Clothes, tattoos and make-up bought in the game, nails and the first-person hands stay as they are. The outfit is a separate button: it goes into a free saved-outfit slot through the Outfit editor.',
-          'Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. Nobody has tried faces yet. If the look doesn’t show, or looks broken, put the own look back.',
+          'Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.',
+          'Her clothes, in the outfit she wears', 'Load the save as Jason, then switch to Lucia.',
+          'If the look doesn’t show, load the save a second time.', 'Another save slot may keep the look until you load that slot again.',
+          'Mandy and Vicki are written the way saves confirmed working on PS5 and Xbox hold them: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.',
           'Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.',
           'While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.',
           'Character looks can’t read this save.', 'Lucia’s look can’t be changed in this save', 'Jason’s look can’t be changed in this save',

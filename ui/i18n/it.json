@@ -8555,5 +8555,11 @@
 "Who you dress": "Chi vesti",
 "Resize Browse": "Ridimensiona Sfoglia",
 "Change its colour": "Cambia il colore",
-"Go to Character looks": "Vai a Look dei personaggi"
+"Go to Character looks": "Vai a Look dei personaggi",
+"Her clothes, in the outfit she wears": "I suoi vestiti, nell’outfit che indossa",
+"Load the save as Jason, then switch to Lucia.": "Carica il salvataggio come Jason, poi passa a Lucia.",
+"If the look doesn’t show, load the save a second time.": "Se il look non si vede, carica il salvataggio una seconda volta.",
+"Another save slot may keep the look until you load that slot again.": "Un altro slot di salvataggio può tenere il look finché non ricarichi quello slot.",
+"Mandy and Vicki are written the way saves confirmed working on PS5 and Xbox hold them: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "Mandy e Vicki vengono scritte come le contengono i salvataggi confermati funzionanti su PS5 e Xbox: il viso, i capelli e il corpo, l’outfit che indossa e i dati del gioco per disegnare quei pezzi. Lascia fuori i suoi vestiti per tenere quelli che Lucia ha addosso.",
+"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "I capi di altri personaggi non sono rimasti sul giocatore nei test precedenti: dopo un ricaricamento il gioco ha sostituito i vestiti di altri personaggi con quelli del giocatore. Se il look non si vede, o sembra rotto, rimetti il look originale."
 }

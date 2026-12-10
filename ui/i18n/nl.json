@@ -8555,5 +8555,11 @@
 "Who you dress": "Wie je aankleedt",
 "Resize Browse": "Breedte van Bladeren aanpassen",
 "Change its colour": "Kleur wisselen",
-"Go to Character looks": "Naar Personagelooks"
+"Go to Character looks": "Naar Personagelooks",
+"Her clothes, in the outfit she wears": "Haar kleding, in de outfit die ze draagt",
+"Load the save as Jason, then switch to Lucia.": "Laad de save als Jason en wissel dan naar Lucia.",
+"If the look doesn’t show, load the save a second time.": "Verschijnt de look niet, laad de save dan nog een keer.",
+"Another save slot may keep the look until you load that slot again.": "Een ander saveslot kan de look houden tot je dat slot opnieuw laadt.",
+"Mandy and Vicki are written the way saves confirmed working on PS5 and Xbox hold them: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.": "Mandy en Vicki worden geschreven zoals saves die bevestigd werken op PS5 en Xbox ze bevatten: het gezicht, het haar en het lichaam, de outfit die ze draagt en de eigen gegevens van het spel om die stukken te tekenen. Laat haar kleding weg om de kleding te houden die Lucia nu draagt.",
+"Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.": "Stukken van andere personages zijn in eerdere tests niet op de speler gebleven: de game verving kleding van andere personages na het herladen door die van de speler zelf. Als de look niet verschijnt of kapot lijkt, zet dan de eigen look terug."
 }
