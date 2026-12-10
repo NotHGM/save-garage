@@ -8404,5 +8404,22 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage не смог подготовить сохранение к отправке; ничего не потеряно. Карточка ниже объясняет почему.",
 "First, Save Garage gets your save ready to send.": "Сначала Save Garage подготовит ваше сохранение к отправке.",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "Пока оставьте сохранение на PS5. Шаг с удалением появится, когда сохранение будет готово.",
-"Get it ready": "Подготовить"
+"Get it ready": "Подготовить",
+"This PS5 wants the save over IPv6, and this computer has no main IPv6 address.": "Эта PS5 хочет получить сохранение по IPv6, а у этого компьютера нет основного адреса IPv6.",
+"The PS5 connected over IPv4, then asked for the newer kind of answer, which sends the save over IPv6. On this network this computer has only a link-local IPv6 address, and the PS5 is not reaching it.": "PS5 подключилась по IPv4, затем запросила новый тип ответа, при котором сохранение идёт по IPv6. В этой сети у этого компьютера есть только link-local адрес IPv6, и PS5 до него не достаёт.",
+"Save Garage also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-{0}-{1}).": "Save Garage также дал ей старый ответ IPv4. PS5, которые запрашивают новый ответ, обычно его отклоняют (NW-{0}-{1}).",
+"Send over IPv4 rarely helps here: PS5s that ask for the newer answer usually turn the IPv4 answer down (NW-{0}-{1}).": "Отправка по IPv4 здесь редко помогает: PS5, которые запрашивают новый ответ, обычно отклоняют ответ IPv4 (NW-{0}-{1}).",
+"Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.": "Ничего не потеряно. Ваше изменённое сохранение и оригинал остаются на этом компьютере, и вы можете отправить снова с этой страницы в любой момент.",
+"After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.": "После изменения нажмите здесь Отмена, включите «Отправить через основной адрес IPv6» в разделе «Если отправка не удаётся» и отправьте снова.",
+"What works is a network that gives this computer a main IPv6 address:": "Работает сеть, которая даёт этому компьютеру основной адрес IPv6:",
+"Turn on IPv6 in your router.": "Включите IPv6 в роутере.",
+"In the router’s settings, look for IPv6 and set it to Native, Auto or On. Save, then restart the router, the PS5 and this computer.": "В настройках роутера найдите IPv6 и выберите Native, Auto или Вкл. Сохраните, затем перезапустите роутер, PS5 и этот компьютер.",
+"Or connect this computer and the PS5 to the same phone hotspot that gives IPv6.": "Или подключите этот компьютер и PS5 к одной точке доступа телефона, которая даёт IPv6.",
+"Many mobile networks do. Some phones have an IPv6 setting for the hotspot.": "Многие мобильные сети это делают. В некоторых телефонах есть настройка IPv6 для точки доступа.",
+"Or use another network that has IPv6.": "Или используйте другую сеть с IPv6.",
+"This PS5 needs IPv6 on your network to take the save back.": "Этой PS5 нужен IPv6 в вашей сети, чтобы принять сохранение обратно.",
+"Last time, this PS5 asked to get the save over IPv6 and didn’t fetch it from this computer’s link-local IPv6 address. This computer still has no main IPv6 address on the network it uses for the PS5, so the same is likely to happen again. PS5s like this turn the older IPv4 answer down too (NW-{0}-{1}).": "В прошлый раз эта PS5 запросила сохранение по IPv6 и не забрала его с link-local адреса IPv6 этого компьютера. У этого компьютера всё ещё нет основного адреса IPv6 в сети, которую он использует для PS5, поэтому, скорее всего, всё повторится. PS5 вроде этой отклоняют и старый ответ IPv4 (NW-{0}-{1}).",
+"Before you delete the save on the PS5, do one of these:": "Прежде чем удалять сохранение на PS5, сделайте одно из этого:",
+"Then turn on Send over your main IPv6 address under If sending fails. This message goes once this computer has a main IPv6 address.": "Затем включите «Отправить через основной адрес IPv6» в разделе «Если отправка не удаётся». Это сообщение пропадёт, когда у этого компьютера появится основной адрес IPv6.",
+"Nothing is lost while you sort this out: the save on the PS5 stays until you delete it, and your edits stay on this computer.": "Пока вы это решаете, ничего не теряется: сохранение на PS5 остаётся, пока вы его не удалите, а ваши изменения остаются на этом компьютере."
 }

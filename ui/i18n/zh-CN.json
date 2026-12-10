@@ -8407,5 +8407,22 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage 无法准备发送你的存档；没有丢失任何内容。下方的卡片说明了原因。",
 "First, Save Garage gets your save ready to send.": "首先，Save Garage 会准备好要发送的存档。",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "现在请先把存档留在 PS5 上。存档准备好后，才会出现删除它的步骤。",
-"Get it ready": "准备存档"
+"Get it ready": "准备存档",
+"This PS5 wants the save over IPv6, and this computer has no main IPv6 address.": "这台 PS5 想通过 IPv6 接收存档，但这台电脑没有主 IPv6 地址。",
+"The PS5 connected over IPv4, then asked for the newer kind of answer, which sends the save over IPv6. On this network this computer has only a link-local IPv6 address, and the PS5 is not reaching it.": "PS5 通过 IPv4 连接后，又请求了较新的应答方式，即通过 IPv6 发送存档。在这个网络上，这台电脑只有一个链路本地 IPv6 地址，而 PS5 无法访问它。",
+"Save Garage also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-{0}-{1}).": "Save Garage 也给了它较旧的 IPv4 应答。请求较新应答的 PS5 通常会拒绝它 (NW-{0}-{1})。",
+"Send over IPv4 rarely helps here: PS5s that ask for the newer answer usually turn the IPv4 answer down (NW-{0}-{1}).": "在这里通过 IPv4 发送很少有用：请求较新应答的 PS5 通常会拒绝 IPv4 应答 (NW-{0}-{1})。",
+"Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.": "没有任何丢失。你编辑过的存档和原始存档都还在这台电脑上，你可以随时从此页面重新发送。",
+"After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.": "更改后，在这里选择取消，在“如果发送失败”下打开“通过你的主 IPv6 地址发送”，然后重新发送。",
+"What works is a network that gives this computer a main IPv6 address:": "可行的是一个能给这台电脑分配主 IPv6 地址的网络：",
+"Turn on IPv6 in your router.": "在路由器中开启 IPv6。",
+"In the router’s settings, look for IPv6 and set it to Native, Auto or On. Save, then restart the router, the PS5 and this computer.": "在路由器设置中找到 IPv6，设为原生、自动或开启。保存后，重启路由器、PS5 和这台电脑。",
+"Or connect this computer and the PS5 to the same phone hotspot that gives IPv6.": "或者把这台电脑和 PS5 连接到同一个提供 IPv6 的手机热点。",
+"Many mobile networks do. Some phones have an IPv6 setting for the hotspot.": "许多移动网络都提供 IPv6。有些手机有热点的 IPv6 设置。",
+"Or use another network that has IPv6.": "或者使用另一个有 IPv6 的网络。",
+"This PS5 needs IPv6 on your network to take the save back.": "这台 PS5 需要你的网络支持 IPv6 才能接收存档。",
+"Last time, this PS5 asked to get the save over IPv6 and didn’t fetch it from this computer’s link-local IPv6 address. This computer still has no main IPv6 address on the network it uses for the PS5, so the same is likely to happen again. PS5s like this turn the older IPv4 answer down too (NW-{0}-{1}).": "上次，这台 PS5 通过 IPv6 请求存档，但没有从这台电脑的链路本地 IPv6 地址获取它。这台电脑在用于 PS5 的网络上仍然没有主 IPv6 地址，所以很可能会再次发生同样的情况。像这样的 PS5 也会拒绝较旧的 IPv4 应答 (NW-{0}-{1})。",
+"Before you delete the save on the PS5, do one of these:": "在删除 PS5 上的存档之前，请先做以下其中一项：",
+"Then turn on Send over your main IPv6 address under If sending fails. This message goes once this computer has a main IPv6 address.": "然后在“如果发送失败”下打开“通过你的主 IPv6 地址发送”。这台电脑一有主 IPv6 地址，此消息就会消失。",
+"Nothing is lost while you sort this out: the save on the PS5 stays until you delete it, and your edits stay on this computer.": "在你解决这个问题期间不会丢失任何内容：PS5 上的存档在你删除之前一直都在，你的编辑也保留在这台电脑上。"
 }

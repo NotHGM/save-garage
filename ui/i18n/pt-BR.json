@@ -8404,5 +8404,22 @@
 "Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "O Save Garage não conseguiu preparar seu save para enviar; nada foi perdido. O cartão abaixo diz por quê.",
 "First, Save Garage gets your save ready to send.": "Primeiro, o Save Garage prepara seu save para enviar.",
 "Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "Por enquanto, mantenha o save no seu PS5. A etapa para apagá-lo vem quando o seu save estiver pronto.",
-"Get it ready": "Preparar"
+"Get it ready": "Preparar",
+"This PS5 wants the save over IPv6, and this computer has no main IPv6 address.": "Este PS5 quer o save por IPv6, e este computador não tem um endereço IPv6 principal.",
+"The PS5 connected over IPv4, then asked for the newer kind of answer, which sends the save over IPv6. On this network this computer has only a link-local IPv6 address, and the PS5 is not reaching it.": "O PS5 conectou por IPv4 e depois pediu o tipo de resposta mais novo, que envia o save por IPv6. Nesta rede, este computador só tem um endereço IPv6 link-local, e o PS5 não o alcança.",
+"Save Garage also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-{0}-{1}).": "O Save Garage também deu a ele a resposta IPv4 mais antiga. PS5s que pedem a resposta mais nova costumam recusá-la (NW-{0}-{1}).",
+"Send over IPv4 rarely helps here: PS5s that ask for the newer answer usually turn the IPv4 answer down (NW-{0}-{1}).": "Enviar por IPv4 raramente ajuda aqui: PS5s que pedem a resposta mais nova costumam recusar a resposta IPv4 (NW-{0}-{1}).",
+"Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.": "Nada se perde. Seu save editado e o original continuam neste computador, e você pode enviar de novo por esta página quando quiser.",
+"After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.": "Depois da mudança, escolha Cancelar aqui, ative Enviar pelo seu endereço IPv6 principal em Se o envio falhar e envie de novo.",
+"What works is a network that gives this computer a main IPv6 address:": "O que funciona é uma rede que dê a este computador um endereço IPv6 principal:",
+"Turn on IPv6 in your router.": "Ative o IPv6 no seu roteador.",
+"In the router’s settings, look for IPv6 and set it to Native, Auto or On. Save, then restart the router, the PS5 and this computer.": "Nas configurações do roteador, procure IPv6 e defina como Nativo, Automático ou Ativado. Salve e reinicie o roteador, o PS5 e este computador.",
+"Or connect this computer and the PS5 to the same phone hotspot that gives IPv6.": "Ou conecte este computador e o PS5 ao mesmo hotspot do celular que forneça IPv6.",
+"Many mobile networks do. Some phones have an IPv6 setting for the hotspot.": "Muitas redes móveis fornecem. Alguns celulares têm uma opção de IPv6 para o hotspot.",
+"Or use another network that has IPv6.": "Ou use outra rede que tenha IPv6.",
+"This PS5 needs IPv6 on your network to take the save back.": "Este PS5 precisa de IPv6 na sua rede para receber o save de volta.",
+"Last time, this PS5 asked to get the save over IPv6 and didn’t fetch it from this computer’s link-local IPv6 address. This computer still has no main IPv6 address on the network it uses for the PS5, so the same is likely to happen again. PS5s like this turn the older IPv4 answer down too (NW-{0}-{1}).": "Da última vez, este PS5 pediu o save por IPv6 e não o buscou no endereço IPv6 link-local deste computador. Este computador ainda não tem um endereço IPv6 principal na rede que usa para o PS5, então é provável que aconteça o mesmo. PS5s como este também recusam a resposta IPv4 mais antiga (NW-{0}-{1}).",
+"Before you delete the save on the PS5, do one of these:": "Antes de apagar o save no PS5, faça uma destas coisas:",
+"Then turn on Send over your main IPv6 address under If sending fails. This message goes once this computer has a main IPv6 address.": "Depois ative Enviar pelo seu endereço IPv6 principal em Se o envio falhar. Esta mensagem some assim que este computador tiver um endereço IPv6 principal.",
+"Nothing is lost while you sort this out: the save on the PS5 stays until you delete it, and your edits stay on this computer.": "Nada se perde enquanto você resolve isso: o save no PS5 fica lá até você apagá-lo, e suas edições ficam neste computador."
 }

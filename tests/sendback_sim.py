@@ -604,6 +604,8 @@ def ps5_run(name, scale=20, dir=None):
         stack.enter_context(patch.object(dt, 'derive_session', return_value=PS5_KEYS))
         stack.enter_context(patch.object(dt, 'select_link_local', return_value=bytes(15) + b'\1'))     # '::1'
         stack.enter_context(patch.object(dt, 'local_global_ipv6', return_value=bytes(15) + b'\1'))
+        # 1.57.0: and the adapter's own global IPv6 (note_no_global_ipv6), so no "no global IPv6" line
+        stack.enter_context(patch.object(dt, 'adapter_global_ipv6', return_value=('lo', ['::1'])))
         stack.enter_context(contextlib.redirect_stdout(out))
         if policy.get('ctl') != 'ipv6':                     # main()'s IPv4 data listener, open from the start
             listeners.append(dt.open_data_listener(socket.AF_INET, '127.0.0.1', args))

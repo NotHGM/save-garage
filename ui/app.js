@@ -20534,6 +20534,7 @@
         <p>Your edits are ready. The PS5 only takes a save once its old one is gone, so you delete it right before you send, in the steps below.</p>
         ${stepGuide('send')}</section>
       <div class="stack st3-body">
+        ${uploading ? '' : ipv6PathCard(st)}
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
@@ -21754,13 +21755,17 @@
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
     }
     if (hint?.code === 'ipv6_no_global') {
-      // ipv6detect: the PS5 asked for its data over IPv6 and this computer has no global IPv6, only a link-local address
-      // the PS5 is not reaching. Steer straight to IPv4 (the fix), with its switch first and prominent, before the ~30 s
-      // timeout. The page keeps waiting: a console that does accept the link-local address still connects and this clears.
-      return `<div class="callout ipv6" role="status"><strong>The PS5 asked for the save over IPv6, but this computer has no global IPv6 address.</strong>
-        <div>The PS5 connected over IPv4, then asked to receive the save over IPv6, and this computer has only a link-local IPv6 address for it, which the PS5 is not reaching. Send it over IPv4 instead:</div>
-        <ol class="how">${ipv4Step(on)}</ol>
-        <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
+      // ipv6detect (1.56.0), reworded in 1.57.0 (GitHub #286): the PS5 asked for its data over IPv6 (the newer answer),
+      // this computer has no global IPv6 on that network, only a link-local address the PS5 is not reaching. PS5s that
+      // ask for the newer answer have turned the IPv4 answer down (#7, NW-102265-6), so the card no longer steers there:
+      // it says nothing is lost and what is known to work, a network that gives this computer a global IPv6 address.
+      return `<div class="callout ipv6" role="status"><strong>This PS5 wants the save over IPv6, and this computer has no main IPv6 address.</strong>
+        <div>The PS5 connected over IPv4, then asked for the newer kind of answer, which sends the save over IPv6. On this network this computer has only a link-local IPv6 address, and the PS5 is not reaching it.</div>
+        <div>${hint.ipv4Tried ? 'Save Garage also gave it the older IPv4 answer. PS5s that ask for the newer answer usually turn that down (NW-102265-6).'
+          : 'Send over IPv4 rarely helps here: PS5s that ask for the newer answer usually turn the IPv4 answer down (NW-102265-6).'}</div>
+        <div>Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.</div>
+        ${ipv6Ways()}
+        <div>After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.</div>
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
     }
     if (hint?.code === 'ipv6_data_unreached') {
@@ -21781,6 +21786,31 @@
         <span class="path">${esc(steps)}</span></li>${ipv4Step(on)}</ol>
       <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
       <div class="row">${helpLink('send', 'ipv6', 'More help')}${guideLink('ipv6')}</div></div></div>`;
+  }
+
+  // 1.57.0 (GitHub #286): the ways to a network that gives this computer a main (global) IPv6 address, the only send-back
+  // path known to work for a PS5 that asks for the newer answer and doesn't reach a link-local address
+  function ipv6Ways() {
+    return `<div>What works is a network that gives this computer a main IPv6 address:</div>
+      <ol class="how"><li><strong>Turn on IPv6 in your router.</strong><span class="path">In the router’s settings, look for IPv6 and set it to Native, Auto or On. Save, then restart the router, the PS5 and this computer.</span></li>
+        <li><strong>Or connect this computer and the PS5 to the same phone hotspot that gives IPv6.</strong><span class="path">Many mobile networks do. Some phones have an IPv6 setting for the hotspot.</span></li>
+        <li><strong>Or use another network that has IPv6.</strong></li></ol>`;
+  }
+  // 1.57.0 (GitHub #286): on the Send back step, before the delete step: this PS5 asked for the newer answer and didn't
+  // fetch the save from this computer's link-local address last time, and this computer still has no global IPv6 address
+  // on the network it uses for the PS5 (state.console.ipv6Path, engine ipv6_path). Nothing is deleted yet, so this is the
+  // moment to say it. It goes by itself once this computer has a global IPv6 address there, or the PS5 reaches link-local.
+  function ipv6PathCard(st) {
+    const path = st.console?.ipv6Path;
+    if (!path) return '';
+    return `<div class="callout warn ipv6-path" role="status"><strong>This PS5 needs IPv6 on your network to take the save back.</strong>
+      <div>Last time, this PS5 asked to get the save over IPv6 and didn’t fetch it from this computer’s link-local IPv6 address. This computer still has no main IPv6 address on the network it uses for the PS5, so the same is likely to happen again. PS5s like this turn the older IPv4 answer down too (NW-102265-6).</div>
+      ${path.adapter ? `<div class="path"><span>Network adapter</span>: <b data-no-i18n>${esc(path.adapter)}</b></div>` : ''}
+      <div>Before you delete the save on the PS5, do one of these:</div>
+      ${ipv6Ways()}
+      <div>Then turn on Send over your main IPv6 address under If sending fails. This message goes once this computer has a main IPv6 address.</div>
+      <div>Nothing is lost while you sort this out: the save on the PS5 stays until you delete it, and your edits stay on this computer.</div>
+      <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
   }
 
   // 1.57.0 (GitHub #265: a Mac stuck at "Waiting for Data Transfer on the PS5"): after WAIT_HELP_AFTER seconds with no
