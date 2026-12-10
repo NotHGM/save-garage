@@ -8369,5 +8369,10 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "估计大小：游戏文件没有给出此车型的后备箱大小，因此 Save Garage 给它 {0} 个槽位，即游戏使用的最小后备箱。如果游戏显示的大小不同，请在上方选择其他大小。",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage 估计此车型的后备箱为 {0} 个槽位：游戏文件没有给出它的大小。",
 "The game gives this model a {0}-slot trunk.": "游戏给此车型的后备箱有 {0} 个槽位。",
-"Add a {0}-slot trunk": "添加 {0} 个槽位的后备箱"
+"Add a {0}-slot trunk": "添加 {0} 个槽位的后备箱",
+"If your Xbox privacy settings hide your game history or achievements, Save Garage may not find GTA VI. Let others see your game and app history, then choose Check Xbox account again.": "如果你的 Xbox 隐私设置隐藏了游戏记录或成就，Save Garage 可能找不到 GTA VI。请允许其他人查看你的游戏和应用记录，然后再次选择“检查 Xbox 账号”。",
+"On your Xbox: Settings, Account, Privacy & online safety, Xbox privacy.": "在 Xbox 上：设置、账户、隐私和在线安全、Xbox 隐私。",
+"Save Garage checked the account signed in to the Xbox app on this PC. It didn’t find GTA VI in the account’s Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Either the Xbox app is signed in to a different account from the one you play GTA VI on, or Xbox privacy settings hide this account’s game history.": "Save Garage 检查了这台电脑上 Xbox 应用登录的账号。它没有在该账号的 Xbox 游戏记录中找到 GTA VI，Xbox 云存储中也没有它的 GTA VI 存档。要么 Xbox 应用登录的账号不是你玩 GTA VI 的那个账号，要么 Xbox 隐私设置隐藏了这个账号的游戏记录。",
+"If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "如果账号没错，在 Xbox 联网时启动 GTA VI 并存档一次，回到主页等待一分钟，然后再次选择“检查 Xbox 账号”。",
+"Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage 没有在这个账号的 Xbox 游戏记录中找到 GTA VI。如果你的 Xbox 隐私设置隐藏了游戏记录或成就，它就不会显示在那里。选择“使用此账号”后，Save Garage 仍会在云端查找它的 GTA VI 存档。"
 }
