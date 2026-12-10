@@ -7633,138 +7633,6 @@
     $(`[data-bb="${CSS.escape(kind)}"][data-bb-who="${CSS.escape(who)}"][data-bb-id="${CSS.escape(id || '')}"]`)?.focus({preventScroll: true});
   }
 
-  // ---- Character looks (engine/charlooks.py, 1.57.0, experimental): another character's face, hair and body (Vicki,
-  // Mandy and more for Lucia, men of the cast for Jason) written into the character's look records, and their own look
-  // put back. What is on offer and what the looks hold now come with GET /api/items (charLooks). The pick is
-  // d.charLooks = {who: {preset, parts} | {restore: {records}}}; the edit sends it with experimental: true (the engine
-  // refuses it without). Before the first look is staged, the character's own look records (read() 'own') are kept in
-  // this browser (CL_KEY), so "Put back <name>'s own look" writes them back kit for kit. The outfit goes into a free
-  // saved-outfit slot through the Outfit editor, as the costume looks do (of-mdadd), with all its checks.
-  const CL_KEY = 'sg-charlooks-own';
-  const CL_PARTS = ['face', 'hair', 'body'];
-  const CL_PART_NAME = {face: 'Face and make-up', hair: 'Hair', body: 'Body and skin'};
-  const clAll = () => { try { const v = JSON.parse(localStorage.getItem(CL_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
-  const clKept = (file, who) => { const v = clAll()[`${file}|${who}`]; return v && v.records && typeof v.records === 'object' ? v : null; };
-  function clKeep(file, who, own) {
-    if (!own?.records || !Object.keys(own.records).length) return;
-    const all = clAll();
-    all[`${file}|${who}`] = {records: own.records, size: own.size, at: Date.now()};
-    try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
-  }
-  const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
-  function clEdit(x) {
-    const out = {};
-    for (const who of ['lucia', 'jason']) {
-      const v = x?.[who];
-      if (!v || typeof v !== 'object') continue;
-      if (v.restore?.records && typeof v.restore.records === 'object') {
-        const recs = Object.fromEntries(Object.entries(v.restore.records).filter(([k, l]) => clHex(k) && Array.isArray(l)
-          && l.every(p => Array.isArray(p) && p.length === 2 && clHex(p[0]) && clHex(p[1]))));
-        const size = Number.isInteger(v.restore.size) && v.restore.size > 0 ? {size: v.restore.size} : {};
-        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size}};
-      } else if (typeof v.preset === 'string' && v.preset) {
-        const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
-        if (parts.length) out[who] = {preset: v.preset, parts};
-      }
-    }
-    return out;
-  }
-  const clCount = x => Object.keys(clEdit(x)).length;
-  const clStaged = (file, who) => clEdit(draftOf(file).charLooks)[who] ? 1 : 0;
-  const CL_NOW = {
-    lucia: {own: 'Lucia’s look now: her own.', mixed: 'Lucia’s look now: a mix of looks.'},
-    jason: {own: 'Jason’s look now: his own.', mixed: 'Jason’s look now: a mix of looks.'}};
-  function clRow(s, who, p, pick, on, room) {
-    const picked = pick?.preset === p.id, n = p.kits.face + p.kits.hair + p.kits.body;
-    const use = picked ? `<span class="of-srow-state is-on">${esc('Picked')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
-      : `<button type="button" class="btn small" data-act="cl-use" data-who="${who}" data-id="${esc(p.id)}" ${on ? '' : 'disabled'}>${ic('user')}<span>${esc('Use this look')}</span></button>`;
-    const outfit = p.outfit ? `<button type="button" class="btn small quiet" data-act="cl-outfit" data-who="${who}" data-id="${esc(p.id)}" ${on && room ? '' : 'disabled'} title="${esc(T(room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('hanger')}<span>${esc('Add the outfit to a free slot')}</span></button>` : '';
-    const notes = [];
-    if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
-    if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
-    if (p.left?.length) notes.push(`<li>${esc(p.left.length === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(p.left.length)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
-    return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span></span>
-        <span class="of-slot-kits">${esc(`${nf.format(n)} look pieces from the game’s data`)}${p.outfit ? ` <span aria-hidden="true">·</span> ${esc(`outfit of ${nf.format(p.outfit.kits.length)} pieces`)}` : ''}</span>
-        ${notes.length ? `<ul class="of-tips">${notes.join('')}</ul>` : ''}</span>
-      <span class="of-slot-acts">${outfit}${use}</span></li>`;
-  }
-  function wdCharLooksStage(s, who) {
-    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
-    const head = `<div class="section-head"><h3 id="cl-h-${who}">${esc('Character looks')}</h3></div>`;
-    const intro = `<p class="note">${esc(who === 'jason' ? 'Put another man’s face, hair and body on Jason, from the game’s own data for that character, and put Jason’s own look back.' : 'Put another character’s face, hair and body on Lucia, such as Vicki or Mandy, from the game’s own data for that character, and put Lucia’s own look back.')}</p>`;
-    const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
-    const how = wd3Fold('wd3-cl-how', 'How it works', `<p>${esc('The look goes into the character’s own look records, the place the game keeps their face, hair and body, written the way the game writes them. Clothes, tattoos and make-up bought in the game, nails and the first-person hands stay as they are. The outfit is a separate button: it goes into a free saved-outfit slot through the Outfit editor.')}</p>
-        <p>${esc('Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. Nobody has tried faces yet. If the look doesn’t show, or looks broken, put the own look back.')}</p>
-        <p>${esc('While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.')}</p>
-        <p>${esc('Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.')}</p>`);
-    const body = `<section class="group bb-sec cl-sec" aria-labelledby="cl-h-${who}">${head}`;
-    if (!R || !c) return body + intro + `<div class="callout">${esc('Character looks can’t read this save.')}</div></section>`;
-    if (c.problem) return body + intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
-      what: esc(ERR['save_' + c.problem] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
-      + (c.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '') + '</section>';
-    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who], on = wdExp() || !!pick;
-    const gate = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
-    const list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
-    const named = list.find(p => p.id === c.now);
-    const now = named ? `<p class="bb-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW[who][c.now] ? `<p class="bb-now note">${esc(CL_NOW[who][c.now])}</p>` : '';
-    const parts = pick?.preset ? pick.parts : (S.wd.clParts?.[who] || CL_PARTS);
-    const partsHtml = `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${CL_PARTS.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${esc(CL_PART_NAME[p])}</span></label>`).join('')}</fieldset>`;
-    const kept = clKept(s.file, who), restoring = !!pick?.restore, ownPick = pick?.preset === 'own';
-    const back = c.now === 'own' && !pick ? '' : `<div class="row cl-back">${restoring || ownPick
-      ? `<span class="of-srow-state is-on">${esc(who === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
-      : kept ? `<button type="button" class="btn small" data-act="cl-restore" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put Jason’s own look back' : 'Put Lucia’s own look back')}</span></button>
-        <button type="button" class="btn small quiet" data-act="cl-own" data-who="${who}" ${on ? '' : 'disabled'}><span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`
-      : `<button type="button" class="btn small" data-act="cl-own" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`}</div>`;
-    const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
-    return body + intro + warn + how + gate + now + partsHtml + back
-      + (list.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${list.map(p => clRow(s, who, p, pick, on, room)).join('')}</ul>` : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
-      + `<p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
-  }
-  function onCharLooksPart(el) {
-    const s = slotOf(S.slot), who = el.dataset.who, p = el.dataset.clPart;
-    if (!s || !['lucia', 'jason'].includes(who) || !CL_PARTS.includes(p)) return;
-    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who];
-    let parts = pick?.preset ? [...pick.parts] : [...(S.wd.clParts?.[who] || CL_PARTS)];
-    parts = el.checked ? CL_PARTS.filter(x => x === p || parts.includes(x)) : parts.filter(x => x !== p);
-    if (!parts.length) { toast('Pick at least one part to change.'); el.checked = true; return; }
-    (S.wd.clParts ||= {})[who] = parts;
-    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts};
-    wdRender(true);
-    $(`[data-cl-part="${CSS.escape(p)}"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
-  }
-  async function onCharLooks(a, b) {
-    const s = slotOf(S.slot), who = b.dataset.who;
-    if (!s || !['lucia', 'jason'].includes(who)) return;
-    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who], d = draftOf(s.file);
-    if (!c || c.problem) return;
-    const set = v => { d.charLooks = clEdit(d.charLooks); if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
-    if (a === 'cl-unpick') set(null);
-    else if (!wdExp() && a !== 'cl-outfit') return;
-    else if (a === 'cl-use') {
-      if (c.now === 'own' && c.own) clKeep(s.file, who, c.own);          // the own look, kept before the first look is written
-      set({preset: b.dataset.id, parts: [...(S.wd.clParts?.[who] || CL_PARTS)]});
-      toast('Look picked. It is written when you save.', 'ok');
-    } else if (a === 'cl-restore') {
-      const kept = clKept(s.file, who);
-      if (!kept) return;
-      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {})}});
-    } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_PARTS]});
-    else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
-      if (!wdExp()) return;
-      const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
-      if (!p?.outfit) return;
-      if (!oeChar(s.file, who)) await oeLoad(s.file);
-      const oc = oeChar(s.file, who), slot = mdFreeSlot(s.file, who);
-      if (!oc || oc.problem) { toast(oeErr[oc?.problem] || 'The Outfit editor can’t read this save’s outfits.', 'error'); return; }
-      if (!slot || !ofLeft(s.file, who)) { toast('No free outfit slots: empty or replace one in Your outfit slots.'); return; }
-      oeSet(s.file, who, slot, JSON.parse(JSON.stringify(p.outfit)));
-      (OE.sel[s.file] ||= {})[who] = slot;
-      const n = oc.slots.findIndex(x => x.slot === slot) + 1;
-      toast(T(`Added to Outfit ${n} in the Outfit editor. Check it, then press Save edits to this save.`), 'ok', {act: 'oe-undo', label: T('Undo')});
-    }
-    wdRender(true);
-    $(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
-  }
   // ---- MY MODS: CHARACTER GLITCHES (engine/mmchar.py), ported in 1.57.0 from expcodes' fork "Save Garage: My Mods
   // edition" (github.com/expcodes/save-garage, GPL-3.0) with permission of the licence; credited in CREDITS.md and in
   // MC_MINE. Any look kit on Lucia or Jason (the other one's tattoos and clothes, other characters' hair, NPC-only hair,
@@ -8027,6 +7895,139 @@
       if (el) { el.focus({preventScroll: true}); try { el.setSelectionRange(pos, pos); } catch { /* search inputs */ } }
     }, 220);
   });
+
+  // ---- Character looks (engine/charlooks.py, 1.57.0, experimental): another character's face, hair and body (Vicki,
+  // Mandy and more for Lucia, men of the cast for Jason) written into the character's look records, and their own look
+  // put back. What is on offer and what the looks hold now come with GET /api/items (charLooks). The pick is
+  // d.charLooks = {who: {preset, parts} | {restore: {records}}}; the edit sends it with experimental: true (the engine
+  // refuses it without). Before the first look is staged, the character's own look records (read() 'own') are kept in
+  // this browser (CL_KEY), so "Put back <name>'s own look" writes them back kit for kit. The outfit goes into a free
+  // saved-outfit slot through the Outfit editor, as the costume looks do (of-mdadd), with all its checks.
+  const CL_KEY = 'sg-charlooks-own';
+  const CL_PARTS = ['face', 'hair', 'body'];
+  const CL_PART_NAME = {face: 'Face and make-up', hair: 'Hair', body: 'Body and skin'};
+  const clAll = () => { try { const v = JSON.parse(localStorage.getItem(CL_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+  const clKept = (file, who) => { const v = clAll()[`${file}|${who}`]; return v && v.records && typeof v.records === 'object' ? v : null; };
+  function clKeep(file, who, own) {
+    if (!own?.records || !Object.keys(own.records).length) return;
+    const all = clAll();
+    all[`${file}|${who}`] = {records: own.records, size: own.size, at: Date.now()};
+    try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
+  }
+  const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
+  function clEdit(x) {
+    const out = {};
+    for (const who of ['lucia', 'jason']) {
+      const v = x?.[who];
+      if (!v || typeof v !== 'object') continue;
+      if (v.restore?.records && typeof v.restore.records === 'object') {
+        const recs = Object.fromEntries(Object.entries(v.restore.records).filter(([k, l]) => clHex(k) && Array.isArray(l)
+          && l.every(p => Array.isArray(p) && p.length === 2 && clHex(p[0]) && clHex(p[1]))));
+        const size = Number.isInteger(v.restore.size) && v.restore.size > 0 ? {size: v.restore.size} : {};
+        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size}};
+      } else if (typeof v.preset === 'string' && v.preset) {
+        const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
+        if (parts.length) out[who] = {preset: v.preset, parts};
+      }
+    }
+    return out;
+  }
+  const clCount = x => Object.keys(clEdit(x)).length;
+  const clStaged = (file, who) => clEdit(draftOf(file).charLooks)[who] ? 1 : 0;
+  const CL_NOW = {
+    lucia: {own: 'Lucia’s look now: her own.', mixed: 'Lucia’s look now: a mix of looks.'},
+    jason: {own: 'Jason’s look now: his own.', mixed: 'Jason’s look now: a mix of looks.'}};
+  function clRow(s, who, p, pick, on, room) {
+    const picked = pick?.preset === p.id, n = p.kits.face + p.kits.hair + p.kits.body;
+    const use = picked ? `<span class="of-srow-state is-on">${esc('Picked')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
+      : `<button type="button" class="btn small" data-act="cl-use" data-who="${who}" data-id="${esc(p.id)}" ${on ? '' : 'disabled'}>${ic('user')}<span>${esc('Use this look')}</span></button>`;
+    const outfit = p.outfit ? `<button type="button" class="btn small quiet" data-act="cl-outfit" data-who="${who}" data-id="${esc(p.id)}" ${on && room ? '' : 'disabled'} title="${esc(T(room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('hanger')}<span>${esc('Add the outfit to a free slot')}</span></button>` : '';
+    const notes = [];
+    if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
+    if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
+    if (p.left?.length) notes.push(`<li>${esc(p.left.length === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(p.left.length)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
+    return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span></span>
+        <span class="of-slot-kits">${esc(`${nf.format(n)} look pieces from the game’s data`)}${p.outfit ? ` <span aria-hidden="true">·</span> ${esc(`outfit of ${nf.format(p.outfit.kits.length)} pieces`)}` : ''}</span>
+        ${notes.length ? `<ul class="of-tips">${notes.join('')}</ul>` : ''}</span>
+      <span class="of-slot-acts">${outfit}${use}</span></li>`;
+  }
+  function wdCharLooksStage(s, who) {
+    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
+    const head = `<div class="section-head"><h3 id="cl-h-${who}">${esc('Character looks')}</h3></div>`;
+    const intro = `<p class="note">${esc(who === 'jason' ? 'Put another man’s face, hair and body on Jason, from the game’s own data for that character, and put Jason’s own look back.' : 'Put another character’s face, hair and body on Lucia, such as Vicki or Mandy, from the game’s own data for that character, and put Lucia’s own look back.')}</p>`;
+    const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
+    const how = wd3Fold('wd3-cl-how', 'How it works', `<p>${esc('The look goes into the character’s own look records, the place the game keeps their face, hair and body, written the way the game writes them. Clothes, tattoos and make-up bought in the game, nails and the first-person hands stay as they are. The outfit is a separate button: it goes into a free saved-outfit slot through the Outfit editor.')}</p>
+        <p>${esc('Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. Nobody has tried faces yet. If the look doesn’t show, or looks broken, put the own look back.')}</p>
+        <p>${esc('While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.')}</p>
+        <p>${esc('Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.')}</p>`);
+    const body = `<section class="group bb-sec cl-sec" aria-labelledby="cl-h-${who}">${head}`;
+    if (!R || !c) return body + intro + `<div class="callout">${esc('Character looks can’t read this save.')}</div></section>`;
+    if (c.problem) return body + intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
+      what: esc(ERR['save_' + c.problem] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
+      + (c.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '') + '</section>';
+    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who], on = wdExp() || !!pick;
+    const gate = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
+    const list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
+    const named = list.find(p => p.id === c.now);
+    const now = named ? `<p class="bb-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW[who][c.now] ? `<p class="bb-now note">${esc(CL_NOW[who][c.now])}</p>` : '';
+    const parts = pick?.preset ? pick.parts : (S.wd.clParts?.[who] || CL_PARTS);
+    const partsHtml = `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${CL_PARTS.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${esc(CL_PART_NAME[p])}</span></label>`).join('')}</fieldset>`;
+    const kept = clKept(s.file, who), restoring = !!pick?.restore, ownPick = pick?.preset === 'own';
+    const back = c.now === 'own' && !pick ? '' : `<div class="row cl-back">${restoring || ownPick
+      ? `<span class="of-srow-state is-on">${esc(who === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
+      : kept ? `<button type="button" class="btn small" data-act="cl-restore" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put Jason’s own look back' : 'Put Lucia’s own look back')}</span></button>
+        <button type="button" class="btn small quiet" data-act="cl-own" data-who="${who}" ${on ? '' : 'disabled'}><span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`
+      : `<button type="button" class="btn small" data-act="cl-own" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`}</div>`;
+    const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
+    return body + intro + warn + how + gate + now + partsHtml + back
+      + (list.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${list.map(p => clRow(s, who, p, pick, on, room)).join('')}</ul>` : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
+      + `<p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
+  }
+  function onCharLooksPart(el) {
+    const s = slotOf(S.slot), who = el.dataset.who, p = el.dataset.clPart;
+    if (!s || !['lucia', 'jason'].includes(who) || !CL_PARTS.includes(p)) return;
+    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who];
+    let parts = pick?.preset ? [...pick.parts] : [...(S.wd.clParts?.[who] || CL_PARTS)];
+    parts = el.checked ? CL_PARTS.filter(x => x === p || parts.includes(x)) : parts.filter(x => x !== p);
+    if (!parts.length) { toast('Pick at least one part to change.'); el.checked = true; return; }
+    (S.wd.clParts ||= {})[who] = parts;
+    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts};
+    wdRender(true);
+    $(`[data-cl-part="${CSS.escape(p)}"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
+  }
+  async function onCharLooks(a, b) {
+    const s = slotOf(S.slot), who = b.dataset.who;
+    if (!s || !['lucia', 'jason'].includes(who)) return;
+    const R = S.items[s.file]?.charLooks, c = R?.characters?.[who], d = draftOf(s.file);
+    if (!c || c.problem) return;
+    const set = v => { d.charLooks = clEdit(d.charLooks); if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
+    if (a === 'cl-unpick') set(null);
+    else if (!wdExp() && a !== 'cl-outfit') return;
+    else if (a === 'cl-use') {
+      if (c.now === 'own' && c.own) clKeep(s.file, who, c.own);          // the own look, kept before the first look is written
+      set({preset: b.dataset.id, parts: [...(S.wd.clParts?.[who] || CL_PARTS)]});
+      toast('Look picked. It is written when you save.', 'ok');
+    } else if (a === 'cl-restore') {
+      const kept = clKept(s.file, who);
+      if (!kept) return;
+      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {})}});
+    } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_PARTS]});
+    else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
+      if (!wdExp()) return;
+      const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
+      if (!p?.outfit) return;
+      if (!oeChar(s.file, who)) await oeLoad(s.file);
+      const oc = oeChar(s.file, who), slot = mdFreeSlot(s.file, who);
+      if (!oc || oc.problem) { toast(oeErr[oc?.problem] || 'The Outfit editor can’t read this save’s outfits.', 'error'); return; }
+      if (!slot || !ofLeft(s.file, who)) { toast('No free outfit slots: empty or replace one in Your outfit slots.'); return; }
+      oeSet(s.file, who, slot, JSON.parse(JSON.stringify(p.outfit)));
+      (OE.sel[s.file] ||= {})[who] = slot;
+      const n = oc.slots.findIndex(x => x.slot === slot) + 1;
+      toast(T(`Added to Outfit ${n} in the Outfit editor. Check it, then press Save edits to this save.`), 'ok', {act: 'oe-undo', label: T('Undo')});
+    }
+    wdRender(true);
+    $(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
+  }
 
   // ---- Experimental options: one switch at the top of Wardrobe and gear (kept in this browser) shows the wardrobe's
   // options a PS5 hasn't confirmed, with what each can do. Each keeps its own scope (the override is per outfit); off,
@@ -19554,7 +19555,7 @@
     const feat = new Set((S.detail[S.slot]?.featured || []).flatMap(f => f.entries.map(e => `${e.group}:${e.row}`)));
     const stunt = S.stuntKeys[S.slot] || new Set();
     n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage);
-    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + clCount(d.charLooks) + mcCount(d.mmChar);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, My Mods)
+    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + clCount(d.charLooks);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, My Mods)
     n['world-lucia'] = worldWho(d.world, 'lucia'); n['world-jason'] = worldWho(d.world, 'jason');   // the Lucia and Jason columns (1.53.0)
     for (const k of Object.keys(d.stats)) n[stunt.has(k) ? 'completion' : feat.has(k) ? 'stats' : 'all']++;
     for (const el of $$('[data-count]')) el.textContent = n[el.dataset.count] || '';
