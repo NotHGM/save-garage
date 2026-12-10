@@ -132,7 +132,7 @@ MODELS = (
     ('dzy200', 0xc9c60901, 0x8f9c18da, 'DZY 200', 'Aircraft', 'VC_HELICOPTER', 'garage_unseen', '', None, '', 'not listed as discoverable in game by the guide data and on no compendium page'),
     ('dzy80', 0x635d0e90, 0xa46a4adb, 'DZY 80', 'Aircraft', 'VC_HELICOPTER', 'garage_unseen', '', None, '', 'not listed as discoverable in game by the guide data and on no compendium page'),
     ('eboost', 0x015e402d, 0x0b78819f, 'FAN-E', 'Bikes', 'VC_MOTORCYCLE', 'garage_seen', '', None, '', 'never owned in a game-written save (only class evidence); PS5 test first'),
-    ('elegy', 0x0bba2261, 0xf856efdb, "'90 Elegy", 'Coupes', 'VC_SPORT', 'garage_seen', 'owned', 4, '', 'GTA+ variant exists (Annis Venturas BLVD Elegy: kit fdc63d86, preset elegy_pv_preset1, vehicle_storage_exclusive, GTA+ garage a5e222d4); offer only the base model'),
+    ('elegy', 0x0bba2261, 0xf856efdb, "'90 Elegy", 'Coupes', 'VC_SPORT', 'garage_seen', 'owned', 2, '', 'GTA+ variant exists (Annis Venturas BLVD Elegy: kit fdc63d86, preset elegy_pv_preset1, vehicle_storage_exclusive, GTA+ garage a5e222d4); offer only the base model'),
     ('emerus', 0x4ee74355, 0x92ed7092, 'Emerus', 'Supercars', 'VC_SUPER', 'garage_seen', '', None, '', 'never owned in a game-written save (only class evidence); PS5 test first'),
     ('emperor', 0xd7278283, 0xaa3b9841, "'85 Emperor", 'Sedans', 'VC_SEDAN', 'garage_seen', '', None, '', 'never owned in a game-written save (only class evidence); PS5 test first'),
     ('enduro', 0x6882fa73, 0x1020a4cc, "'72 Enduro", 'Bikes', 'VC_MOTORCYCLE', 'garage_seen', '', None, '', 'never owned in a game-written save (only class evidence); PS5 test first'),
