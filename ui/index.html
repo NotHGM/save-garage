@@ -16,6 +16,8 @@
        tab's map (teleport-map.js), each loaded only when it opens; the server's
        Content-Security-Policy allows this import map by its hash -->
   <script type="importmap">{"imports": {"three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/"}}</script>
+  <!-- boot-check.js first, not deferred: stand-ins for older Safari, and the card that says why the page stayed empty -->
+  <script src="boot-check.js"></script>
   <script defer src="android-shell.js"></script>
   <script defer src="i18n.js"></script>
   <script defer src="discord-invite.js"></script>

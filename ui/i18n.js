@@ -16,21 +16,47 @@
   // the same for attributes, except that a text box's placeholder and aria-label are the page's own words (its value never is)
   const SKIP_ATTRS = SKIP.replace('input, textarea, ', '');
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
-  const NUM = /(?<![A-Za-z0-9.])[-+]?\$?\d(?:[\d,]*\d)?(?:\.\d+)?%?(?![A-Za-z0-9])/g;   // numbers, not the 5 in PS5
-  const SPLIT = /(?<=[.!?…:])\s+(?=[A-Z0-9"“'‘$(¡¿])/;
+  // No lookbehind here (nor in any script the page loads at start): Safari, and the macOS app's window, before WebKit
+  // 16.4 (macOS 11 and 12 without the Safari updates) refuse a whole file over one regular expression with it, and the
+  // page stays empty (1.56.0 Mac app, Discord, 10 Dec 2026). These two check the character before by hand instead.
+  // numbers, not the 5 in PS5: a number right after a letter, a digit or a dot isn't one
+  const NUM = /[-+]?\$?\d(?:[\d,]*\d)?(?:\.\d+)?%?(?![A-Za-z0-9])/g;
+  const NUM_AFTER = /[A-Za-z0-9.]/;
+  function numbersOut(t) {                             // each number in t as \u0000
+    let out = '', at = 0, m;
+    NUM.lastIndex = 0;
+    while ((m = NUM.exec(t))) {
+      if (m.index > 0 && NUM_AFTER.test(t[m.index - 1])) { NUM.lastIndex = m.index + 1; continue; }   // try from the next character
+      out += t.slice(at, m.index) + '\u0000';
+      at = NUM.lastIndex;
+    }
+    return out + t.slice(at);
+  }
+  // sentences: t split at the spaces after . ! ? … or : where a capital, a digit, a quote, $, ( or ¡ ¿ follows
+  const SPLIT = /\s+(?=[A-Z0-9"“'‘$(¡¿])/g;
+  function sentences(t) {
+    const out = [];
+    let at = 0, m;
+    SPLIT.lastIndex = 0;
+    while ((m = SPLIT.exec(t))) {
+      if (m.index > 0 && '.!?…:'.includes(t[m.index - 1])) { out.push(t.slice(at, m.index)); at = SPLIT.lastIndex; }
+    }
+    out.push(t.slice(at));
+    return out;
+  }
 
   const norm = s => String(s).replace(/\s+/g, ' ').trim();
   // a text's translation key: numbers become {0}, {1}, ...
   function templateOf(s) {
     let k = 0;
-    const t = norm(s).split(/(\{\d+\})/).map(p => /^\{\d+\}$/.test(p) ? '\u0000' : p.replace(NUM, '\u0000')).join('');
+    const t = norm(s).split(/(\{\d+\})/).map(p => /^\{\d+\}$/.test(p) ? '\u0000' : numbersOut(p)).join('');
     return t.replace(/\u0000/g, () => `{${k++}}`);
   }
   // the units a text is translated in: the whole text, and each sentence of it
   function units(s) {
     const t = norm(s);
     if (!/[A-Za-z]{2}/.test(t)) return [];
-    const parts = t.split(SPLIT).filter(p => /[A-Za-z]{2}/.test(p));
+    const parts = sentences(t).filter(p => /[A-Za-z]{2}/.test(p));
     const out = new Set([renumber(templateOf(t))]);
     if (parts.length > 1) for (const p of parts) out.add(renumber(templateOf(p)));
     return [...out];
@@ -69,7 +95,7 @@
     if (!t || lang === 'en') return null;
     const whole = one(t);
     if (whole != null) return whole;
-    const parts = t.split(SPLIT);
+    const parts = sentences(t);
     if (parts.length < 2) return null;
     let any = false;
     const out = parts.map(p => { const x = one(p); if (x != null) any = true; return x ?? p; });

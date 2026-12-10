@@ -8147,5 +8147,16 @@
 "Three-quarter": "Dreiviertelansicht",
 "High detail: {0} of {1} pieces loaded": "Hohe Detailstufe: {0} von {1} Teilen geladen",
 "3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.": "3D-Ansicht. Ziehen oder Pfeiltasten zum Drehen, Plus und Minus zum Zoomen, 1 bis 7 für die Kameraansichten, R zum Zurücksetzen.",
-"The 3D view ran out of memory, so it’s on Simple quality now.": "Der 3D-Ansicht ging der Speicher aus, deshalb läuft sie jetzt in der Qualität Einfach."
+"The 3D view ran out of memory, so it’s on Simple quality now.": "Der 3D-Ansicht ging der Speicher aus, deshalb läuft sie jetzt in der Qualität Einfach.",
+"Save Garage is taking longer than usual to start": "Save Garage braucht länger als sonst zum Starten",
+"Save Garage’s page didn’t start": "Die Seite von Save Garage ist nicht gestartet",
+"The page is open, but the editor hasn’t shown anything yet. Nothing on your PS5 or in your saves was changed.": "Die Seite ist offen, aber der Editor zeigt noch nichts an. An deiner PS5 und deinen Spielständen wurde nichts geändert.",
+"The window opened, but the editor stopped before it could show anything. Nothing on your PS5 or in your saves was changed.": "Das Fenster ist aufgegangen, aber der Editor ist stehen geblieben, bevor er etwas anzeigen konnte. An deiner PS5 und deinen Spielständen wurde nichts geändert.",
+"This Mac’s web engine (Safari) is older than Save Garage needs. Install the macOS and Safari updates in Software Update. Until then, make Chrome or Firefox your default browser and use Open in browser.": "Die Web-Engine dieses Macs (Safari) ist älter, als Save Garage sie braucht. Installiere die macOS- und Safari-Updates unter Softwareupdate. Bis dahin mach Chrome oder Firefox zu deinem Standardbrowser und nutze „Im Browser öffnen“.",
+"This browser is older than Save Garage needs. Update it, or open Save Garage in Chrome, Firefox or Edge.": "Dieser Browser ist älter, als Save Garage ihn braucht. Aktualisiere ihn oder öffne Save Garage in Chrome, Firefox oder Edge.",
+"Reason:": "Grund:",
+"Open in browser": "Im Browser öffnen",
+"Reload": "Neu laden",
+"You can also choose View, then Open in Browser (Shift-Command-O). Keep this window open while you use it.": "Du kannst auch „View“ und dann „Open in Browser“ wählen (Umschalt-Befehl-O). Lass dieses Fenster offen, solange du es benutzt.",
+"If it stays like this, open Save Garage in another browser, such as Chrome, Firefox or Edge.": "Wenn es so bleibt, öffne Save Garage in einem anderen Browser, etwa Chrome, Firefox oder Edge."
 }

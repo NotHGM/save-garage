@@ -2,6 +2,7 @@
 'use strict';
 // Save Garage: redesigned UI for the local save editor service (same /api as the original UI, plus /api/slot and /api/stats).
 (() => {
+  window.SGBoot?.start();                         // ui/boot-check.js: this script runs (else the page says why it's empty)
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -1411,7 +1412,7 @@
     try {
       const st = await api('/api/state');
       S.failures = 0; S.offline = false;
-      try { onState(st); } catch (e) { console.error('State', e); }   // a drawing problem isn't Save Garage not answering
+      try { onState(st); } catch (e) { console.error('State', e); window.SGBoot?.problem(e); }   // a drawing problem isn't Save Garage not answering (boot-check.js shows it when the page is still empty)
     } catch {
       if (S.restarting) {
         S.restarting.down = true;
@@ -1696,7 +1697,7 @@
     const keep = list.reduce((a, b) => rank(b) < rank(a) ? b : a);
     for (const el of list) {
       if (el === keep) continue;
-      const first = (el.innerText || el.textContent).replace(/\s+/g, ' ').trim().split(/(?<=[.!?。！？])\s*/)[0];
+      const first = (el.innerText || el.textContent).replace(/\s+/g, ' ').trim().match(/^[^.!?。！？]*[.!?。！？]?/)[0];   // the first sentence (no lookbehind: Safari before 16.4 can't parse one)
       const d = document.createElement('details');
       d.className = 'note-fold'; d.open = foldOpen.has(first);
       d.innerHTML = `<summary data-no-i18n>${sign('caution')}<span>${esc(first.length > 110 ? first.slice(0, 108) + '…' : first)}</span></summary>`;
