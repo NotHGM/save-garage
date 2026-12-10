@@ -8337,5 +8337,11 @@
 "Or turn on long paths in Windows.": "Of schakel lange paden in Windows in.",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Zet LongPathsEnabled op {0} in het register, onder HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, en start de computer daarna opnieuw op.",
 "The folder that wasn’t there:": "De map die er niet was:",
-"Length of that path: {0} characters": "Lengte van dat pad: {0} tekens"
+"Length of that path: {0} characters": "Lengte van dat pad: {0} tekens",
+"Whole outfits": "Hele outfits",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "De hele outfit, alle stukken tegelijk: hij gaat bij het opslaan in een vrije outfitplek.",
+"For Jason": "Voor Jason",
+"For Lucia": "Voor Lucia",
+"1 more whole outfit matches.": "Nog 1 hele outfit komt overeen.",
+"{0} more whole outfits match.": "Nog {0} hele outfits komen overeen."
 }

@@ -8337,5 +8337,11 @@
 "Or turn on long paths in Windows.": "أو فعّل المسارات الطويلة في Windows.",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "اضبط LongPathsEnabled على {0} في السجل، تحت HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem، ثم أعد تشغيل الكمبيوتر.",
 "The folder that wasn’t there:": "المجلد الذي لم يكن موجودًا:",
-"Length of that path: {0} characters": "طول هذا المسار: {0} حرفًا"
+"Length of that path: {0} characters": "طول هذا المسار: {0} حرفًا",
+"Whole outfits": "أزياء كاملة",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "الزي كاملًا، كل القطع دفعة واحدة: يُوضع في خانة أزياء فارغة عند الحفظ.",
+"For Jason": "لـ Jason",
+"For Lucia": "لـ Lucia",
+"1 more whole outfit matches.": "يطابق زي كامل آخر.",
+"{0} more whole outfits match.": "تطابق {0} أزياء كاملة أخرى."
 }

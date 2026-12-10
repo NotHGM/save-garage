@@ -6258,6 +6258,7 @@
       ${who === 'lucia' && FUR_RE.test(W3E.q) ? `<p class="w3e-fine w3e-nolucia" role="note">${ic('info')}<span>${esc(NO_LUCIA_MASCOT)}</span></p>` : ''}
       ${!readOnly && w3eLayerOn(who, sel) ? `<p class="w3e-fine w3e-layer" role="status">${ic('info')}<span>${esc(T('To wear two bottoms together (like a skirt over fishnets), copy the piece’s code, then use Add piece by code.'))}</span>
         <button type="button" class="btn small quiet" data-act="oe-layer-code">${ic('copy')}<span>Copy its code and open Add piece by code</span></button></p>` : ''}
+      ${words.length ? wlHtml(slotOf(S.slot), who, W3E.q) : ''}
       ${skel || (shown.length ? `<ul class="w3e-tiles" aria-label="${esc(T('Clothes'))}">${shown.map((k, i) => (i === firstPart ? `<li class="gg3-part" role="presentation"><span>${esc(T(firstPart ? 'Close matches: not every word matches' : 'Nothing matches every word. Close matches:'))}</span></li>` : '') + tile(k)).join('')}</ul>` : empty)}
       ${tiles.length > shown.length ? `<div class="more"><button class="btn small" data-act="w3e-more">${esc(`Show more (${nf.format(nLeft)} left)`)}</button></div>` : ''}
       </div></section>`;
@@ -8379,7 +8380,7 @@
   // a page of the category's items that match the search (visual 2:1 studio card grid for Weapons, icon/art rows for clothing & parts)
   function wdList(s, list) {
     const W = S.wd, who = W.who, cat = wdActiveCat();
-    if (GG3_CATS.has(cat) && W.q.trim() && gg3Index() && window.SGSearch) return icFur(who, W.q) + gg3SearchAll(s);   // 1.53.0: every garment (1.57.0: and no Lucia mascot costume)
+    if (GG3_CATS.has(cat) && W.q.trim() && gg3Index() && window.SGSearch) return icFur(who, W.q) + wlHtml(s, who, W.q) + gg3SearchAll(s);   // 1.53.0: every garment (1.57.0: and no Lucia mascot costume, and whole outfits first)
     list ||= wdFiltered(s.file, who, cat, W.gun);
     if (cat === 'gear' && W.q.trim()) {             // 1.57.0: Weapon parts searches one gun; say which other guns hold a match
       const also = wdGearElsewhere(s.file, who);
@@ -10120,11 +10121,7 @@
       : nSel > room ? `Only ${nf.format(room)} fit: the first ${nf.format(room)} selected are added.` : '';
     const leftAll = ['lucia', 'jason'].reduce((n, w) => n + Math.min(ofLeft(s.file, w), ofOpen(s.file, w).filter(o => !ofPicks(s.file, w).includes(o.id)).length), 0);
     const projFree = Math.max(0, Math.min(lim, room));   // empty-slot adds lower it, pure clears raise it, replaces are net zero
-    const key = o => o.name + '|' + (o.variant || '');
-    const num = {}; for (const o of ready) if (o.name) num[key(o)] = (num[key(o)] || 0) + 1;
-    const seen = {}, titleGame = {};                     // two outfits with one name (Lucia's Jumpsuit, Jason's Police) are numbered
-    for (const o of ready) titleGame[o.id] = o.name ? o.name + (num[key(o)] > 1 ? ` (${seen[key(o)] = (seen[key(o)] || 0) + 1})` : '') : null;
-    for (const o of c.outfits) if (o.story) titleGame[o.id] = o.title;     // the story outfits: their own title (ofStoryTitle)
+    const titleGame = ofTitles(c);
     const titleDisp = o => (titleGame[o.id] || `Outfit ${o.number}`) + (o.variant && OF_VARIANT[o.variant] ? ' ' + OF_VARIANT[o.variant] : '');
     const titleOf = o => titleGame[o.id] ? ofTitleHtml(o, titleGame[o.id]) : `<span>${esc(`Outfit ${o.number}`)}</span>`;
     const ofFilteredList = () => {
@@ -10202,6 +10199,16 @@
       ${viewBar}
       <div class="wd3-view-body">${view === 'story' ? ofStory(s, c) : view === 'slots' ? (slots || `<div class="of-slots"><h4>Your outfit slots</h4>${empty('No outfit slots are in use yet.', 'hanger')}</div>`) : `${readyView}${ofModded(s, c)}`}</div>`;
   }
+  // each outfit's title as Saved outfits shows it: the game's name, numbered where two ready-made outfits share it (Lucia's
+  // Jumpsuit, Jason's Police), a story outfit's own title (ofStoryTitle), null for an outfit without a name ("Outfit N")
+  function ofTitles(c) {
+    const ready = c.outfits.filter(o => !o.story), key = o => o.name + '|' + (o.variant || '');
+    const num = {}; for (const o of ready) if (o.name) num[key(o)] = (num[key(o)] || 0) + 1;
+    const seen = {}, titleGame = {};
+    for (const o of ready) titleGame[o.id] = o.name ? o.name + (num[key(o)] > 1 ? ` (${seen[key(o)] = (seen[key(o)] || 0) + 1})` : '') : null;
+    for (const o of c.outfits) if (o.story) titleGame[o.id] = o.title;
+    return titleGame;
+  }
   // ---- Story outfits (1.53.0, outfits.py STORY OUTFITS): the game's own story and mission looks of the character,
   // built from the game's outfit data as the PS5-tested Overnight Charges and Coming Home are (src 'game'). Grouped by
   // chapter, then by mission (collapsed: only the groups opened, or holding a search match, list their outfits), each
@@ -10232,13 +10239,15 @@
     const rank = ch => Number.isInteger(ch.chapter) ? ch.chapter : ch.chapter ? 1e8 : 1e9;
     return [...chapters.values()].sort((a, b) => rank(a) - rank(b));
   }
-  function ofStoryRow(c, o, room) {
+  // opts (1.57.0, a clothes search's whole outfits, wlHtml): title (a ready-made outfit's numbered name), tag (in place of
+  // the tested or experimental mark) and who (whose outfit it is, before the title)
+  function ofStoryRow(c, o, room, opts = {}) {
     const file = c._file, who = c.key, picked = ofPicks(file, who).includes(o.id), has = ofHas(c, o), can = ofCan(c, o);
     const isOpen = !!S.wd.ofOpen?.[o.id];
     const first = new Set(o.descIds || []), order = [...o.garments.filter(g => first.has(g.id)), ...o.garments.filter(g => !first.has(g.id))];   // the main pieces first
     const names = order.map(g => ofGarmentName(g)).filter(Boolean), main = [...new Set(names)].slice(0, 5), more = o.garments.length - main.length;
     const notes = ofNotes(o).filter(n => n !== 'Built from the game’s own outfit, without the hair');
-    const tag = o.tested ? '<span class="wd-tag ga-tag--tested">Tested on PS5</span>' : expMark();   // 1.53.0: the one Experimental style
+    const tag = opts.tag ?? (o.tested ? '<span class="wd-tag ga-tag--tested">Tested on PS5</span>' : expMark());   // 1.53.0: the one Experimental style
     const ctl = has ? '<span class="of-srow-state">In this save</span>'
       : picked ? `<span class="of-srow-state is-on">Added</span><button type="button" class="btn small quiet" data-act="of-unpick" data-who="${who}" data-id="${esc(o.id)}">Don’t add it</button>`
       : !can ? '<span class="of-srow-state">Its wardrobe items can’t be added to this inventory.</span>'
@@ -10246,7 +10255,7 @@
     const drawer = isOpen ? `<div class="of-card-preview">${outfitPreviewHtml({who, title: o.title || o.name || '', compact: true, art: null, photoKey: '', key3d: `of:${who}:${o.id}`, look3d: o.gameOutfit || '',
       kits: o.garments.map(g => ({id: g.id, state: g.state, name: g.n, displayName: ofGarmentName(g)}))})}</div>` : '';
     const mos = wd3Mosaic(who, order.map(g => g.id));
-    return `<li class="of-srow${picked || has ? ' on' : ''}${mos ? ' wd3-has-pics' : ''}" data-sid="${esc(o.id)}">${mos ? `<button type="button" class="wd3-srow-pics" data-act="of-preview" data-id="${esc(o.id)}" tabindex="-1" aria-hidden="true">${mos}</button>` : ''}<span class="of-srow-main"><span class="of-srow-title"><b>${ofStoryTitle(o)}</b> ${tag}</span>
+    return `<li class="of-srow${picked || has ? ' on' : ''}${mos ? ' wd3-has-pics' : ''}" data-sid="${esc(o.id)}">${mos ? `<button type="button" class="wd3-srow-pics" data-act="of-preview" data-id="${esc(o.id)}" tabindex="-1" aria-hidden="true">${mos}</button>` : ''}<span class="of-srow-main"><span class="of-srow-title">${opts.who || ''}<b>${opts.title ? ofTitleHtml(o, opts.title) : ofStoryTitle(o)}</b> ${tag}</span>
         <span class="of-slot-kits"><span data-no-i18n>${esc(main.join(', '))}</span>${more > 0 ? ` <span>${esc(more === 1 ? '+1 more' : `+${nf.format(more)} more`)}</span>` : ''}</span>
         ${notes.length || o.trunkPieces?.length || o.leftOut?.length ? `<ul class="of-tips">${ofLeftOutLi(who, o)}${notes.map(n => `<li>${esc(n)}</li>`).join('')}${trunkTipLi(o.trunkPieces)}</ul>` : ''}</span>
       <span class="of-slot-acts"><button type="button" class="btn small quiet of-pv-btn${isOpen ? ' is-open' : ''}" data-act="of-preview" data-id="${esc(o.id)}" aria-expanded="${isOpen}">${ic('eye')}<span>${isOpen ? 'Hide preview' : 'Preview'}</span></button>${ctl}</span>${drawer}</li>`;
@@ -10289,12 +10298,12 @@
   // editor's own path (oeSet: its check, refusals and allow switches, and Save edits), never around it. A look that
   // needs a combination the wardrobe doesn't offer is tagged Experimental, with a line per combination and its evidence
   const MD = {data: null, loading: false, failed: false};
-  async function mdLoad() {
+  async function mdLoad(quiet = false) {          // quiet: the caller draws what changed (a search's whole outfits, wlRefresh)
     if (MD.data || MD.loading) return;
     MD.loading = true;
     try { MD.data = await api('/api/modded-looks'); MD.failed = false; } catch { MD.failed = true; }
     MD.loading = false;
-    if (S.tab === 'wardrobe') wdRender(true);
+    if (S.tab === 'wardrobe' && !quiet) wdRender(true);
   }
   const mdLooks = who => MD.data?.looks?.[who] || [];
   const mdName = (who, id) => oshPieceName(who, id) || ofGarmentName({id}) || `0x${id.toUpperCase()}`;
@@ -10303,7 +10312,7 @@
   const mdAt = (file, who, lk) => Object.entries(draftOf(file).outfitEditor?.[who]?.slots || {}).find(([, t]) => t && JSON.stringify(t) === JSON.stringify(lk.target))?.[0] || null;
   // a free slot for a look: listed, not the one worn, empty after every staged change and not taken by a pick's add
   const mdFreeSlot = (file, who) => ofSlotPlan(file, who)?.rows.find(r => !r.occupied && r.listed !== false && !r.worn && !r.by)?.slot || null;
-  function mdRow(s, c, lk, room) {
+  function mdRow(s, c, lk, room, whoTag = '') {
     const who = c.key, at = mdAt(s.file, who, lk), key = `md:${lk.id}`, isOpen = !!S.wd.ofOpen?.[key];
     const names = lk.target.kits.map(([id]) => mdName(who, id));
     const tag = lk.experimental ? '<span class="wd-tag of-tag-exp">Experimental</span>' : '<span class="wd-tag">Wardrobe pieces</span>';
@@ -10315,7 +10324,7 @@
       : `<button type="button" class="btn small" data-act="of-mdadd" data-who="${who}" data-id="${esc(lk.id)}" ${room ? '' : 'aria-disabled="true"'} title="${esc(T(room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('plus')}<span>Add to a free slot</span></button>`;
     const drawer = isOpen ? `<div class="of-card-preview">${outfitPreviewHtml({who, title: lk.title, compact: true, art: null, photoKey: '', key3d: `md:${who}:${lk.id}`,
       kits: lk.target.kits.map(([id, state]) => ({id, state, name: null, displayName: mdName(who, id)}))})}</div>` : '';
-    return `<li class="of-srow${at ? ' on' : ''}" data-mdid="${esc(lk.id)}"><span class="of-srow-main"><span class="of-srow-title"><b>${esc(lk.title)}</b> ${tag}</span>
+    return `<li class="of-srow${at ? ' on' : ''}" data-mdid="${esc(lk.id)}"><span class="of-srow-main"><span class="of-srow-title">${whoTag}<b>${esc(lk.title)}</b> ${tag}</span>
         <span class="of-slot-kits"><span data-no-i18n>${esc(names.join(', '))}</span></span>
         ${notes.length ? `<ul class="of-tips">${notes.join('')}</ul>` : ''}</span>
       <span class="of-slot-acts"><button type="button" class="btn small quiet of-pv-btn${isOpen ? ' is-open' : ''}" data-act="of-preview" data-id="${esc(key)}" aria-expanded="${isOpen}">${ic('eye')}<span>${isOpen ? 'Hide preview' : 'Preview'}</span></button>${oshMenu(`md:${who}:${lk.id}`, lk.title)}${ctl}</span>${drawer}</li>`;
@@ -10334,6 +10343,73 @@
         <p class="note">${esc(`Furry, mascot and animal costumes and a few uniforms for ${whoName(c.key)}. Most use pieces only other characters wear in the game: the look allows them for its outfit, and the game may drop them.`)}</p>
         ${c.key === 'lucia' ? `<p class="note">${esc(NO_LUCIA_MASCOT)}</p>` : ''}
         <ul class="of-slot-list" aria-label="${esc(T('Costume looks'))}">${cos.map(lk => mdRow(s, c, lk, room)).join('')}</ul></div>` : '');
+  }
+  // ---- Whole outfits in a clothes search (1.57.0; Discord: a search for "costume party" found only that costume's boots
+  // and gloves, so a new player took the costume for broken). A search of Clothing & style or of the Outfit editor that
+  // names a ready-made outfit, a story outfit or a costume look shows that whole outfit first, above the single pieces:
+  // Saved outfits' own row (ofStoryRow, mdRow) with its Preview and Add to a free slot, and whose outfit it is. Found by
+  // name only (the game's names, the page's words for a variant or a costume look in the page's language and in English),
+  // both characters', the character being dressed first among equal matches. The new Wardrobe does the same in its
+  // Browse panel (ui/wardrobe/browse.js lookHits)
+  const WL_MAX = 3;                                  // rows shown; the rest are counted, with a way to Saved outfits
+  const wlWho = w => `<span class="wd-tag wl-who is-${w}">${esc(w === 'jason' ? 'For Jason' : 'For Lucia')}</span> `;
+  // the outfits whose name matches q, best first: [{who, o (a Saved outfits outfit) or lk (a costume or modded look), title}]
+  function wlFind(file, who, q) {
+    const m = window.SGSearch?.compile(q || '');
+    if (!m || !m.words.length || window.SGSearch.fold(q).replace(/ /g, '').length < 3) return [];
+    const words = m.words.join(' '), out = [];
+    const hit = (names, extra = []) => {
+      let sc = m.test(names.filter(Boolean)), named = !!sc;
+      if (!sc && extra.length) sc = m.test([...names, ...extra].filter(Boolean));
+      return sc ? {sc, named, phrase: names.some(n => n && ` ${window.SGSearch.fold(n)} `.includes(` ${words} `))} : null;
+    };
+    for (const w of [who, who === 'jason' ? 'lucia' : 'jason']) {
+      const c = ofChar(file, w);
+      if (c && !c.problem) {
+        const titles = ofTitles(c);
+        for (const o of c.outfits || []) {
+          // a story look's name: its mission's (title and group) or its label's; a story look with neither is titled
+          // after its pieces ("Story look 41: Sports bodysuit, Motocross Boots"), which is no name to find it by
+          const v = o.variant && OF_VARIANT[o.variant], title = o.story ? (o.mission ? o.title : null) : titles[o.id];
+          if (!title && !o.name) continue;                       // "Outfit N" too
+          const h = hit([title, o.name, o.story && o.mission ? o.group : '', v, v && T(v)]);
+          if (h) out.push({...h, who: w, o, title: o.story ? null : title, key: title || o.name});
+        }
+      }
+      for (const lk of mdLooks(w)) {
+        const h = hit([lk.title, T(lk.title)], lk.group === 'costume' ? ['costume', T('Costume')] : []);
+        if (h) out.push({...h, who: w, lk, key: lk.title});
+      }
+    }
+    return out.sort((a, b) => b.named - a.named || b.phrase - a.phrase || (b.who === who) - (a.who === who) || b.sc - a.sc
+      || String(a.key).localeCompare(String(b.key)));
+  }
+  // the block above a search's pieces ('' without a match); data-wl stays so the costume looks can fill it once loaded
+  function wlHtml(s, who, q) {
+    if (!s || !(q || '').trim()) return '';
+    if (!MD.data && !MD.failed && !MD.loading) mdLoad(true).then(wlRefresh);
+    const hits = wlFind(s.file, who, q), shown = hits.slice(0, WL_MAX), more = hits.length - shown.length;
+    const attrs = `class="wl" data-wl data-wl-who="${who}" data-wl-q="${esc(q)}"`;
+    if (!shown.length) return `<div ${attrs} hidden></div>`;
+    const rows = shown.map(h => {
+      const c = ofChar(s.file, h.who), whoTag = wlWho(h.who);
+      if (h.lk) return mdRow(s, c || {key: h.who}, h.lk, !!mdFreeSlot(s.file, h.who) && ofLeft(s.file, h.who) > 0, whoTag);
+      const o = h.o, room = ofLeft(s.file, h.who) > 0;
+      if (o.story) return ofStoryRow(c, o, room, {who: whoTag});
+      const tag = o.tested ? '<span class="wd-tag ga-tag--tested">Tested on PS5</span>' : o.src === 'game' ? '<span class="wd3-of-src">From the game’s outfit data</span>'
+        : o.src === 'leonida' ? '' : `<span class="wd3-of-src">${o.src === 'both' ? 'Found in 2 players’ saves' : 'Found in 1 player’s save'}</span>`;
+      return ofStoryRow(c, o, room, {who: whoTag, title: h.title, tag});
+    }).join('');
+    return `<section ${attrs} aria-labelledby="wl-h"><h5 class="wl-h" id="wl-h">${ic('hanger')}<span>Whole outfits</span></h5>
+      <p class="wl-sub">${esc('The whole outfit, every piece at once: it goes into a free outfit slot when you save.')}</p>
+      <ul class="of-slot-list wl-list">${rows}</ul>
+      ${more > 0 ? `<p class="wl-more"><span>${esc(more === 1 ? '1 more whole outfit matches.' : `${nf.format(more)} more whole outfits match.`)}</span>
+        <button type="button" class="btn small quiet" data-act="wd-sub" data-sub="outfits">${ic('hanger')}<span>Open Saved outfits</span></button></p>` : ''}</section>`;
+  }
+  // the costume looks came after the block was drawn: draw it again in place (the search box keeps its focus)
+  function wlRefresh() {
+    const el = $('[data-wl]'), s = slotOf(S.slot);
+    if (el && s) el.outerHTML = wlHtml(s, el.dataset.wlWho, el.dataset.wlQ);
   }
   // Add these outfits (the character shown), Add all saved outfits (both characters) and Clear picks (the character shown).
   // Adding picks the outfits listed first, as many as there are empty slots, and keeps any clears/replaces already chosen;

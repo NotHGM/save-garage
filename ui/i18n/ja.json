@@ -8337,5 +8337,11 @@
 "Or turn on long paths in Windows.": "または、Windows で長いパスを有効にしてください。",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "レジストリの HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem で LongPathsEnabled を {0} に設定してから、コンピューターを再起動してください。",
 "The folder that wasn’t there:": "なかったフォルダー:",
-"Length of that path: {0} characters": "そのパスの長さ: {0} 文字"
+"Length of that path: {0} characters": "そのパスの長さ: {0} 文字",
+"Whole outfits": "衣装一式",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "衣装一式、全パーツをまとめて: 保存すると空いている衣装スロットに入ります。",
+"For Jason": "Jason用",
+"For Lucia": "Lucia用",
+"1 more whole outfit matches.": "ほかに衣装一式が1件一致します。",
+"{0} more whole outfits match.": "ほかに衣装一式が{0}件一致します。"
 }

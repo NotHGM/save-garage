@@ -290,7 +290,8 @@ viewer's studio environment's lamps (`studio: true`, Viewer.studioEnv) and Neutr
 ### browse.js (lane D)
 Exports `PREVIEW_DELAY` 120, `MAX_TILES` 60, `LONG_PRESS` 380 (ms of touch before a preview). Instance: `mount(el)`, `refresh()`, `setCategory(cat, sub)`,
 `focusSearch()`, `reveal(id)`. Emits item:try, item:preview, item:preview-end, item:fav. Reads `data.query`,
-`data.item`, `data.thumb`, `builder.status`, `looks.isFavourite`. Keyboard: roving tabindex, arrows move, Enter
+`data.item`, `data.thumb`, `builder.status`, `looks.isFavourite`, and `looks.list('story')` for a search's whole looks
+(above the pieces; "Wear this look" calls `ctx.setWho` for the other character's look, then `looks.wear`). Keyboard: roving tabindex, arrows move, Enter
 wears, Space previews, F favourites. Hover (desktop) or long-press (touch) previews; tiles are buttons named with
 the garment, its colour and its status.
 
@@ -634,6 +635,10 @@ breaks a caller.
 - Contract 1, wdx-hair-157 (the hair pass, additions only): viewer-hair.js's strand order, level of detail (`LOD`,
   `LIVE_SEGS`, `lodShare`, `hairLod`, set on every copy by viewer-look.js `patchTree({lod})`) and per-strand coverage;
   research in dev_scratch/research/wardrobe3d/07-hair.md. No new words.
+
+- Contract 1, outfitsearch-157 (additions only): browse.js shows the whole looks a search names (story looks and the
+  game's ready-made outfits, by name: `lookHits`, `LOOKS_SHOWN`) above the pieces, read with `looks.list('story')` and
+  worn with `looks.wear`. No new event. Words: dev_scratch/i18n/delta_157_outfitsearch.py.
 
 ## 16. Switch-over plan (later; not done in the preview)
 

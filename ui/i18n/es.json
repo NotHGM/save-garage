@@ -8337,5 +8337,11 @@
 "Or turn on long paths in Windows.": "O activa las rutas largas en Windows.",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Pon LongPathsEnabled en {0} en el registro, en HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, y luego reinicia el ordenador.",
 "The folder that wasn’t there:": "La carpeta que no estaba:",
-"Length of that path: {0} characters": "Longitud de esa ruta: {0} caracteres"
+"Length of that path: {0} characters": "Longitud de esa ruta: {0} caracteres",
+"Whole outfits": "Atuendos completos",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "El atuendo completo, todas las piezas a la vez: va a un hueco de atuendo libre al guardar.",
+"For Jason": "Para Jason",
+"For Lucia": "Para Lucia",
+"1 more whole outfit matches.": "Coincide 1 atuendo completo más.",
+"{0} more whole outfits match.": "Coinciden {0} atuendos completos más."
 }

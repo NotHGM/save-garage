@@ -8337,5 +8337,11 @@
 "Or turn on long paths in Windows.": "Или включите длинные пути в Windows.",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Задайте LongPathsEnabled значение {0} в реестре, в разделе HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, затем перезагрузите компьютер.",
 "The folder that wasn’t there:": "Папка, которой не оказалось:",
-"Length of that path: {0} characters": "Длина этого пути: {0} символов"
+"Length of that path: {0} characters": "Длина этого пути: {0} символов",
+"Whole outfits": "Целые наряды",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "Весь наряд, все вещи сразу: при сохранении попадёт в свободный слот нарядов.",
+"For Jason": "Для Jason",
+"For Lucia": "Для Lucia",
+"1 more whole outfit matches.": "Подходит ещё 1 целый наряд.",
+"{0} more whole outfits match.": "Подходит ещё целых нарядов: {0}."
 }

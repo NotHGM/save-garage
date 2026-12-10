@@ -12,6 +12,13 @@
 //
 // While data.query does not filter yet (lane C's stub answers every id with no counts), localQuery() below does the
 // same work over data.item(), so the panel behaves the same against the stub and the real catalogue.
+//
+// Whole looks (1.57.0; Discord: a search for "costume party" found only that costume's boots and gloves, so a new player
+// took the costume for broken): a search that names one of the game's whole looks (looks.list('story'): story looks and
+// the game's ready-made outfits, such as Costume Party) shows it above the pieces, with whose it is and "Wear this look"
+// (looks.wear, one undo step through the builder; the other character's is put on that character). Found by name only
+// (lookHits); the character's own looks first, the other character's added when they come (its catalogue is read once,
+// the first time a search needs it).
 export const NAME = 'browse';
 export const LANE = 'D';
 export const PREVIEW_DELAY = 120;                      // ms of hover (or long-press) before a preview starts
@@ -160,6 +167,30 @@ export function marks(it, {worn = false, status = 'unknown', fav = false} = {}) 
   return out;
 }
 
+// The whole looks a search names, best first (the whole phrase in the name, then the character being dressed, then the
+// score): looks [Look], q the search, opts {search (window.SGSearch), who, tr (the page's translation, for names that
+// aren't the game's own text)}. A look without a name or pieces is never found; a query under 3 letters finds none.
+// A story look without a mission is named after its pieces ("Story look 41: Sports bodysuit, Motocross Boots", the split
+// manifest's titles): that is no name, so a search for "boots" doesn't list it. Pure: Node runs it in the tests
+export const LOOKS_SHOWN = 3;
+const DESCRIBED = /^(story look|chapter \d+ look) \d+:/i;
+export function lookHits(looks, q, {search = null, who = 'lucia', tr = s => s} = {}) {
+  const S = search, text = String(q || '').trim();
+  if (!S?.compile || !text || S.fold(text).replace(/ /g, '').length < 3) return [];
+  const m = S.compile(text);
+  if (!m.words.length) return [];
+  const phrase = ` ${m.words.join(' ')} `, out = [], seen = new Set();
+  for (const l of Array.isArray(looks) ? looks : []) {
+    if (!l || !l.name || DESCRIBED.test(l.name) || !l.outfit?.pieces?.length || seen.has(`${l.who}|${l.id}`)) continue;
+    seen.add(`${l.who}|${l.id}`);
+    const names = l.game ? [l.name] : [l.name, tr(l.name)];
+    const sc = m.test(names);
+    if (sc) out.push({l, sc, phrase: names.some(x => ` ${S.fold(x)} `.includes(phrase))});
+  }
+  out.sort((a, b) => b.phrase - a.phrase || (b.l.who === who) - (a.l.who === who) || b.sc - a.sc || String(a.l.name).localeCompare(String(b.l.name)));
+  return out.map(x => x.l);
+}
+
 export function create(ctx = {}) {
   const bus = ctx.bus, store = ctx.store, host = ctx.host || {};
   const esc = typeof ctx.esc === 'function' ? ctx.esc : escHtml;
@@ -268,6 +299,65 @@ export function create(ctx = {}) {
     query();
     drawHead();
     draw(true);
+    findLooks();
+  }
+
+  // ---- whole looks a search names ----------------------------------------------------------------------------------
+  const storyCache = {};                       // who -> Promise<[Look]>, until the page draws again (refresh)
+  let lookKey = '', lookRun = 0, lookList = [];
+  function storyOf(w) {
+    return (storyCache[w] ||= Promise.resolve().then(() => ctx.looks?.list?.('story', w)).then(l => (Array.isArray(l) ? l : []), () => []));
+  }
+  async function findLooks(force = false) {
+    const q = String(B().q || '').trim(), w = who(), other = w === 'jason' ? 'lucia' : 'jason';
+    const key = `${w}|${q}`;
+    if (key === lookKey && !force) return;
+    lookKey = key;
+    const run = ++lookRun;
+    if (!q || typeof ctx.looks?.list !== 'function' || !search()) { lookList = []; drawLooks(); return; }
+    const mine = await storyOf(w);
+    if (run !== lookRun) return;
+    lookList = lookHits(mine, q, {search: search(), who: w, tr});
+    drawLooks();
+    const theirs = await storyOf(other);
+    if (run !== lookRun) return;
+    lookList = lookHits([...mine, ...theirs], q, {search: search(), who: w, tr});
+    drawLooks();
+  }
+  function lookPic(l) {
+    if (l.thumb?.url && /^(blob:|data:image\/|https:\/\/|\/(?!\/))/i.test(l.thumb.url)) return `<span class="wdx-tile-pic"><img src="${esc(l.thumb.url)}" alt="" loading="lazy" decoding="async" draggable="false"></span>`;
+    for (const p of l.outfit.pieces) {
+      let it = null;
+      try { it = data()?.item(p.id, l.who) || null; } catch { it = null; }
+      if (it?.thumb || (it && data()?.thumb?.(p.id, l.who))) return picHtml(it, p.id, l.who);
+    }
+    return `<span class="wdx-tile-pic wdx-is-icon">${icon('hanger', 'wdx-tile-ic')}</span>`;
+  }
+  let lookDrawn = null;
+  function drawLooks() {
+    const sec = box?.querySelector('[data-wdx-br-looks]');
+    if (!sec) return;
+    const shown = lookList.slice(0, LOOKS_SHOWN), more = lookList.length - shown.length;
+    const drawn = `${shown.map(l => `${l.who}|${l.id}|${l.thumb?.url || ''}`).join(',')}|${more}`;
+    if (drawn === lookDrawn) return;                  // the same looks: a focused button stays (the page draws often)
+    lookDrawn = drawn;
+    sec.hidden = !shown.length;
+    if (!shown.length) { sec.innerHTML = ''; return; }
+    const n = l => l.outfit.pieces.length;
+    sec.innerHTML = `<p class="wdx-br-looks-h" id="wdx-br-looks-h">${icon('hanger')}<span>Whole outfits</span></p>
+      <ul class="wdx-br-looks-list" aria-labelledby="wdx-br-looks-h">${shown.map((l, i) => `<li><button type="button" class="wdx-br-look" data-wdx-br-look="${i}" title="Wear this look">
+        ${lookPic(l)}<span class="wdx-br-look-txt"><span class="wdx-br-look-name"${l.game ? ' data-no-i18n' : ''}>${esc(l.name)}</span>
+        <span class="wdx-br-look-meta"><span class="wdx-br-look-who wdx-is-${l.who}">${esc(l.who === 'jason' ? 'For Jason' : 'For Lucia')}</span><span>${esc(n(l) === 1 ? '1 piece' : `${n(l)} pieces`)}</span></span></span>
+        <span class="wdx-br-look-go">${icon('hanger')}<span>Wear this look</span></span></button></li>`).join('')}</ul>
+      ${more > 0 ? `<p class="wdx-br-looks-more">${esc(more === 1 ? '1 more whole outfit matches.' : `${more} more whole outfits match.`)}</p>` : ''}`;
+  }
+  // "Wear this look": the look's own character first (the other one's look dresses that character), then looks.wear
+  async function wearLook(i) {
+    const l = lookList[i];
+    if (!l || typeof ctx.looks?.wear !== 'function') return;
+    endPreview();
+    if (l.who !== who() && typeof ctx.setWho === 'function') await ctx.setWho(l.who);
+    ctx.looks.wear(l);
   }
   const worn = () => new Set((store?.outfit(who())?.pieces || []).map(p => p.id));
   function isFav(id) {
@@ -648,6 +738,8 @@ export function create(ctx = {}) {
     meta = null;
     base = null;
     pad = null;
+    for (const k of Object.keys(storyCache)) delete storyCache[k];
+    lookKey = '';
     apply();
   }
 
@@ -676,6 +768,8 @@ export function create(ctx = {}) {
     const v = t.closest('[data-wdx-view]');
     if (v) { const view = v.dataset.wdxView; ctx.prefs?.set('browseView', view); setB({view}); return; }
     if (t.closest('[data-wdx-reset]')) { box.querySelector('[data-wdx-q]').value = ''; setB({q: '', facets: {}, cat: 'all', sub: 'all'}); return; }
+    const look = t.closest('[data-wdx-br-look]');
+    if (look) { wearLook(+look.dataset.wdxBrLook); return; }
     const cell = tileOf(e);
     if (!cell) return;
     const i = +cell.dataset.wdxI, qid = tile(i), it = item(qid);
@@ -810,6 +904,7 @@ export function create(ctx = {}) {
         </div>
         <div class="wdx-br-filters" id="wdx-br-filters" data-wdx-filters hidden></div>
       </div>
+      <div class="wdx-br-looks" data-wdx-br-looks hidden></div>
       <div class="wdx-br-scroll" data-wdx-scroll tabindex="0">
         <div class="wdx-br-space" data-wdx-space role="grid" aria-label="Pieces" aria-rowcount="0" aria-colcount="1"></div>
         <div class="wdx-br-empty" data-wdx-empty hidden>${icon('search', 'wdx-br-eicon')}<p>Nothing matches. Try fewer words, another category or fewer filters.</p><button type="button" class="btn small" data-wdx-reset>Show everything</button></div>

@@ -8340,5 +8340,11 @@
 "Or turn on long paths in Windows.": "或者在 Windows 中开启长路径。",
 "Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "在注册表的 HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem 下把 LongPathsEnabled 设为 {0}，然后重启电脑。",
 "The folder that wasn’t there:": "不见了的文件夹：",
-"Length of that path: {0} characters": "这个路径的长度：{0} 个字符"
+"Length of that path: {0} characters": "这个路径的长度：{0} 个字符",
+"Whole outfits": "整套服装",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "整套服装，所有部件一次穿上：保存时放入一个空的服装槽位。",
+"For Jason": "适用于 Jason",
+"For Lucia": "适用于 Lucia",
+"1 more whole outfit matches.": "另有 1 套整套服装匹配。",
+"{0} more whole outfits match.": "另有 {0} 套整套服装匹配。"
 }
