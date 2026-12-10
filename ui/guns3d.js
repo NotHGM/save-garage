@@ -12,15 +12,16 @@
 //     pieces: {piece: {file, bytes, hd: {file, bytes}}}   piece: 8 hex digits (the part's model hash, joaat of its w_*
 //            name). Every file is in the weapon's own space: a build is its pieces loaded together, nothing moved
 //     slots: {slot: {default: [piece], mods: {mod: [piece, ...]}}}   the game's slots of the weapon; mod: the weapon
-//            mod's item id (what the save and the Wardrobe and gear list hold), its pieces; default: the piece shown
-//            while no mod of the slot is fitted
-//   guns: {spec: {model, kit, factory: [mod]}}   per weapon id its family and its standard kit's mods
+//            mod's item id (what the save and the Wardrobe and gear list hold), its pieces in that slot (a mod can be
+//            in two slots); default: the piece shown while no mod of the slot is fitted (none for an attachment slot)
+//   guns: {spec: {model, kit, factory: [mod], pieces?}}   per weapon id its family and its standard kit's mods; pieces:
+//            the gun's own files of pieces that hang on a barrel or receiver its kit changes (the model's otherwise)
 // ONE PART PER SLOT, as the game fits them: build() takes the factory mods, then the mods fitted in the save, then the
 // parts picked on the page, a later one replacing an earlier one of the same slot. Camos and finishes are not models:
 // the game draws them with its layered materials, so every part shows its factory finish.
 
 export const HEX = /^[0-9a-f]{8}$/;
-const FILE = /^(?!.*\.\.)(?:hd\/)?weapons\/[0-9a-f]{8}\/(?:p_)?[0-9a-f]{8}\.glb$/;
+const FILE = /^(?!.*\.\.)(?:hd\/)?weapons\/[0-9a-f]{8}\/(?:[0-9a-f]{8}\/)?(?:p_)?[0-9a-f]{8}\.glb$/;
 const MKEY = /^w_[a-z0-9_]{1,40}(?:@c[0-9a-f]{1,8})?$/;
 const MAX_MODELS = 120, MAX_GUNS = 200, MAX_PIECES = 200, MAX_SLOTS = 60, MAX_MODS = 80;
 
@@ -35,7 +36,8 @@ export function srcOf(x, base) {
 const hexes = (a, max) => (Array.isArray(a) ? a : []).filter(k => typeof k === 'string' && HEX.test(k)).slice(0, max);
 
 // the guns of a manifest's weapons section, checked: {guns: {spec: {key, model, factory, pieces, slots, modSlot}}},
-// or null when the manifest has none (an older assets copy). pieces {piece: {web, hd}}; modSlot {mod: slot}
+// or null when the manifest has none (an older assets copy). pieces {piece: {web, hd}}; modSlot {mod: [slot]}: a mod
+// can fit an element in two slots (a sight mod: the front and the rear sight)
 export function readWeapons(j, base) {
   const W = j && typeof j === 'object' ? j.weapons : null;
   if (!W || typeof W !== 'object' || W.format !== 'save-garage-weapons/1') return null;
@@ -53,7 +55,7 @@ export function readWeapons(j, base) {
       const mods = {};
       for (const [md, ks] of Object.entries(s.mods || {}).slice(0, MAX_MODS)) {
         const list = hexes(ks, 8).filter(k => pieces[k]);
-        if (HEX.test(md) && list.length && !modSlot[md]) { mods[md] = list; modSlot[md] = sl; }
+        if (HEX.test(md) && list.length) { mods[md] = list; (modSlot[md] ||= []).push(sl); }
       }
       slots[sl] = {default: hexes(s.default, 8).filter(k => pieces[k]), mods};
     }
@@ -62,7 +64,15 @@ export function readWeapons(j, base) {
   const guns = {};
   for (const [sp, g] of Object.entries(W.guns || {}).slice(0, MAX_GUNS)) {
     const m = HEX.test(sp) && g && models[g.model];
-    if (m) guns[sp] = {key: g.model, ...m, factory: hexes(g.factory, 60)};
+    if (!m) continue;
+    // the gun's own copies of the pieces that hang on its barrel, handguard, receiver, slide or frame (the Kozlov
+    // Hind's short barrel puts its muzzle devices further back), in place of the model's
+    const own = {};
+    for (const [k, p] of Object.entries(g.pieces && typeof g.pieces === 'object' ? g.pieces : {}).slice(0, MAX_PIECES)) {
+      const web = m.pieces[k] && srcOf(p, base);
+      if (web) own[k] = {web, hd: srcOf(p.hd, base) || web};
+    }
+    guns[sp] = {key: g.model, ...m, pieces: {...m.pieces, ...own}, factory: hexes(g.factory, 60)};
   }
   return Object.keys(guns).length ? {guns} : null;
 }
@@ -73,7 +83,7 @@ export const hasGun = (W, spec) => !!W?.guns?.[spec];
 // earlier ones of their slot. {slot: mod}; mods of another gun, camos and finishes are left out (no slot here)
 export function fitted(g, {fitted: inSave = [], picks = []} = {}) {
   const out = {};
-  for (const list of [g?.factory || [], inSave, picks]) for (const md of list) { const sl = g?.modSlot?.[md]; if (sl) out[sl] = md; }
+  for (const list of [g?.factory || [], inSave, picks]) for (const md of list) for (const sl of g?.modSlot?.[md] || []) out[sl] = md;
   return out;
 }
 

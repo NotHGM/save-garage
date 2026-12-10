@@ -28,7 +28,8 @@ NODE = shutil.which('node')
 LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
 GUN, GUN2 = '63701876', '12345678'            # Duke 1922 (weaponspec_pistol_service_default), a second gun on one model
 MH = '64ba7c70'                               # w_pi_duke_01
-SL_MAG, SL_MUZ, SL_FOL, SL_GRIP = 'da748070', '3af92b85', 'eb920a0a', '6fad1258'
+SL_MAG, SL_MUZ, SL_FOL, SL_GRIP, SL_SF, SL_SR = 'da748070', '3af92b85', 'eb920a0a', '6fad1258', '3174ea58', 'e3b008eb'
+SIGHT2 = 'e5c06049'                           # the improved sights: a front and a rear sight, in two slots
 MAG1, MAG2, MUZ1, SUP1, GRIP1, GRIP2 = '08ac41c7', '6f27ddd5', '40fa16b8', '91f589df', '9b92b564', '8cff983e'
 P = lambda k: {'name': 'w_' + k, 'file': 'weapons/%s/%s.glb' % (MH, k), 'bytes': 100, 'triangles': 10,
                'hd': {'file': 'hd/weapons/%s/p_%s.glb' % (MH, k), 'bytes': 1000, 'triangles': 40}}
@@ -40,16 +41,24 @@ SAMPLE = {
         'models': {'w_pi_duke_01': {
             'model': 'w_pi_duke_01', 'model_hash': MH,
             'pieces': {'3e136cb5': P('3e136cb5'), '4adf86b1': P('4adf86b1'), '01392598': P('01392598'), '2c3bb2e8': P('2c3bb2e8'),
-                       '21e02dbb': P('21e02dbb'), '87cf91c9': P('87cf91c9'),
+                       '21e02dbb': P('21e02dbb'), '87cf91c9': P('87cf91c9'), '1e9caa3d': P('1e9caa3d'), '6e852498': P('6e852498'),
                        'aaaaaaaa': {'name': 'evil', 'file': '../../x.glb', 'bytes': 1},
                        'bbbbbbbb': {'name': 'elsewhere', 'file': 'garage/%s/x.glb' % MH, 'bytes': 1}},
             'slots': {SL_MAG: {'default': ['3e136cb5'], 'mods': {MAG1: ['3e136cb5'], MAG2: ['4adf86b1']}},
                       SL_MUZ: {'default': ['01392598'], 'mods': {MUZ1: ['01392598'], SUP1: ['2c3bb2e8'], 'cccccccc': ['aaaaaaaa']}},
                       SL_FOL: {'default': ['21e02dbb'], 'mods': {}},
+                      SL_SF: {'default': [], 'mods': {SIGHT2: ['1e9caa3d']}},
+                      SL_SR: {'default': [], 'mods': {SIGHT2: ['6e852498']}},
                       # one grip model in two finishes: two mods, one piece
                       SL_GRIP: {'default': ['87cf91c9'], 'mods': {GRIP1: ['87cf91c9'], GRIP2: ['87cf91c9']}}}}},
         'guns': {GUN: {'model': 'w_pi_duke_01', 'kit': '3ca840bd', 'factory': [MAG1, GRIP1]},
-                 GUN2: {'model': 'w_pi_duke_01', 'kit': None, 'factory': []},
+                 # a gun whose kit fits another barrel: its own copy of the suppressor (it hangs on the barrel's bones);
+                 # a copy of a piece the model hasn't got, or outside the model's folder, is never read
+                 GUN2: {'model': 'w_pi_duke_01', 'kit': None, 'factory': [],
+                        'pieces': {'2c3bb2e8': {'file': 'weapons/%s/%s/2c3bb2e8.glb' % (MH, GUN2), 'bytes': 7,
+                                                'hd': {'file': 'hd/weapons/%s/%s/p_2c3bb2e8.glb' % (MH, GUN2), 'bytes': 70}},
+                                   'dddddddd': {'file': 'weapons/%s/%s/dddddddd.glb' % (MH, GUN2), 'bytes': 7},
+                                   '01392598': {'file': 'garage/x/01392598.glb', 'bytes': 7}}},
                  'deadbeef': {'model': 'w_nope_01', 'factory': []}}}}
 
 
@@ -74,7 +83,7 @@ console.log(JSON.stringify({guns: Object.keys(W.guns).sort(), pieces: Object.key
         self.assertNotIn('aaaaaaaa', out['pieces'])                              # a file outside weapons/: never read
         self.assertNotIn('bbbbbbbb', out['pieces'])
         self.assertEqual(out['muz'], {MUZ1: ['01392598'], SUP1: ['2c3bb2e8']})   # a mod whose piece was refused: out
-        self.assertEqual(out['modSlot'][SUP1], SL_MUZ)
+        self.assertEqual(out['modSlot'][SUP1], [SL_MUZ])
         self.assertIsNone(out['none'])                                           # an assets copy without the section
         self.assertIsNone(out['other'])
         self.assertEqual(out['hd'], 'hd/weapons/%s/p_2c3bb2e8.glb' % MH)
@@ -107,6 +116,24 @@ console.log(JSON.stringify({urls: urls(a), tier: a.tier}));""" % (GUN, GRIP2))
         self.assertEqual(len(out['urls']), len(set(out['urls'])))
         self.assertIn('hd/weapons/%s/p_87cf91c9.glb' % MH, out['urls'])
         self.assertTrue(all(u.startswith('hd/weapons/') for u in out['urls']))
+
+    def test_a_mod_in_two_slots(self):
+        out = run_node("const a = G.build(W, '%s', 'web', {picks: ['%s']});\n"
+                       "console.log(JSON.stringify({urls: urls(a), mods: a.mods, slots: W.guns['%s'].modSlot['%s']}));" % (GUN, SIGHT2, GUN, SIGHT2))
+        self.assertEqual(out['slots'], [SL_SF, SL_SR])
+        self.assertIn('weapons/%s/1e9caa3d.glb' % MH, out['urls'])
+        self.assertIn('weapons/%s/6e852498.glb' % MH, out['urls'])
+        self.assertEqual((out['mods'][SL_SF], out['mods'][SL_SR]), (SIGHT2, SIGHT2))
+
+    def test_a_guns_own_pieces(self):
+        out = run_node("const a = G.build(W, '%s', 'web', {picks: ['%s']}), b = G.build(W, '%s', 'hd', {picks: ['%s']}), c = G.build(W, '%s', 'web', {picks: ['%s']});\n"
+                       "console.log(JSON.stringify({a: urls(a), b: urls(b), c: urls(c), d: urls(G.build(W, '%s')), keys: Object.keys(W.guns['%s'].pieces).sort()}));"
+                       % (GUN2, SUP1, GUN2, SUP1, GUN, SUP1, GUN2, GUN2))
+        self.assertIn('weapons/%s/%s/2c3bb2e8.glb' % (MH, GUN2), out['a'])
+        self.assertIn('hd/weapons/%s/%s/p_2c3bb2e8.glb' % (MH, GUN2), out['b'])
+        self.assertIn('weapons/%s/2c3bb2e8.glb' % MH, out['c'])                   # the other gun keeps the model's
+        self.assertNotIn('dddddddd', out['keys'])
+        self.assertIn('weapons/%s/01392598.glb' % MH, out['d'])                   # a copy outside the folder: the model's
 
     def test_attachment_swap(self):
         out = run_node("""const a = G.build(W, '%s'), b = G.build(W, '%s', 'web', {picks: ['%s']}), c = G.build(W, '%s', 'web', {picks: ['%s']});
