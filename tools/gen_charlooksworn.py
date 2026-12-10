@@ -3,7 +3,8 @@
 players report working on real consoles, and writes engine/charlooksworn.py. engine/charlooks.py has the research.
 
     python3 -I tools/gen_charlooksworn.py --save mandy=<decrypted JSAV> --save vicki=<decrypted JSAV>
-                                          --save tal_sr=<decrypted JSAV> [--check]
+                                          --save tal_sr=<decrypted JSAV> --save valentina=<decrypted JSAV> [--check]
+(vicki: the full-body Vicki save; valentina: the Valentina save, head cs_valentina_head_fr1_cau_000)
 
 Only game data comes out of a save: the kit ids (KitName, StateName) of the other character's look in Lucia's base
 look record 3db5f65a and in the outfit she wears (9d26590d), and the render-cache entries ($0xcabbe057) the game
@@ -14,10 +15,13 @@ player's own kits, names, ids, stats or times.
 
 WHAT IS TAKEN (per save)
   look   the kits of 3db5f65a that are another character's (charlooksdata.ROLES, a hair item, or a kit with a cache entry)
-         and not Lucia's own (charlooksdata.OWN), each in its group (face, hair, body) and in the record's order
+         and not Lucia's own (charlooksdata.OWN), each in its group (face, hair, body) and in the record's order; a
+         garment there (its cache entry's class tag 2d497cdb is 3aa5d196: the Valentina save has her dress in it) is
+         the outfit's, not the look's
   worn   the kits of 9d26590d that are another character's, in the record's order: the look's drawn pieces (head, eyes,
          lashes, hair, hands, feet, body decals) and the outfit (the kits with a cache entry that aren't look kits)
-  zone   the order of those kits in the cache's second zone (entries 12-21), and 'after' their order past entry 22
+  zone   the order of those kits in the cache's second zone (entries 12-21), and 'after' the rest in cache order
+         (past entry 22; a save the game filled further has some in 0-11)
   cache  {kit: the entry's text}
 --check   build and compare with engine/charlooksworn.py; exit 1 when they differ
 """
@@ -39,12 +43,14 @@ import player as P  # noqa: E402
 import storyhair as SH  # noqa: E402
 
 BASE_LOOK, WORN = '3db5f65a', '9d26590d'
+APPAREL = '{"$key":"0x2d497cdb","$0x063fa3f2":{"$data":"0x3aa5d196"}}'   # a cache entry's kit class tag: a garment
 K_CACHE = '$0xcabbe057'
 GROUP = {'head': 'face', 'eyes': 'face', 'eyecaps': 'face', 'teeth': 'face', 'brows': 'face', 'lashes': 'face',
          'overlay': 'face', 'complexion': 'face', 'decal': 'face', 'hair': 'hair', 'haircolour': 'hair',
          'hands': 'body', 'feet': 'body', 'build': 'body', 'shape': 'body', 'tattoo': 'body'}
 NAMES = {'mandy': ('Mandy', 'cs_mandy'), 'vicki': ('Vicki', 'cs_vicki'),
-         'tal_sr': ('Sexyy Red', 'cs_tal_sr')}        # the "Sexy Red as Lucia" save; the name is the game's label (global 7dd06f16)
+         'tal_sr': ('Sexyy Red', 'cs_tal_sr'),        # the "Sexy Red as Lucia" save; the name is the game's label (global 7dd06f16)
+         'valentina': ('Valentina', 'cs_valentina')}
 
 
 def _hair(k):
@@ -81,15 +87,17 @@ def take(path):
     ck = [json.loads(e)[P.K_KIT]['$data'][2:] for e in cache]
     entries = {k: e.decode() for k, e in zip(ck, cache) if k != '00000000'}
     own = C.OWN['lucia']
-    look = [(k, st) for k, st in recs[BASE_LOOK] if k not in own and (k in C.ROLES or _hair(k) or k in entries)]
+    garment = {k for k, e in entries.items() if APPAREL in e}       # clothes the creator put in the base look: outfit
+    look = [(k, st) for k, st in recs[BASE_LOOK] if k not in own and k not in garment
+            and (k in C.ROLES or _hair(k) or k in entries)]
     lk = {k for k, _ in look}
     worn = [(k, st) for k, st in recs[WORN] if k not in own and (k in lk or k in entries)]
     outfit = [(k, st) for k, st in worn if k not in lk]
     ours = {k for k, _ in worn}
     zone = [k for k in ck[12:22] if k in ours]
-    after = [k for k in ck[23:] if k in ours]
+    after = [k for k in ck[:12] + ck[23:] if k in ours]    # past 22; a save the game filled further has some in 0-11
     if set(zone) | set(after) != {k for k in ours if k in entries}:
-        raise SystemExit('%s: a worn kit has no cache entry in zone 12-21 or past 22' % path)
+        raise SystemExit('%s: a worn kit has no cache entry' % path)
     return {'face': [list(x) for x in look if group(x[0]) == 'face'],
             'hair': [list(x) for x in look if group(x[0]) == 'hair'],
             'body': [list(x) for x in look if group(x[0]) == 'body'],

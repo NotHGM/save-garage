@@ -35,8 +35,8 @@ BASE = 0x44e21c90
 LOOK, LOOK2, WORN, SAVED = 0x3db5f65a, 0x2750d0b2, 0x9d26590d, 0xe251a9c6
 PROP, HAT, OWNGARMENT = 0x11111111, 0x22222222, 0x239be3cc     # made-up cache kits; a catalogue garment of hers
 
-# What the working saves hold (kit ids only; the Mandy save has two slots with the same look, the Vicki save is the
-# Mandy save with the drawn pieces and the clothes swapped)
+# What the working saves hold (kit ids only; the Mandy save has two slots with the same look; the Vicki save is the
+# full-body one: Vicki's face, hair, overlays, skin, body shape and tattoo on Mandy's brows, make-up and build)
 WORKING = {
     'mandy': {
         # Lucia's base look record 3db5f65a: the other character's kits (in the record's order)
@@ -51,15 +51,17 @@ WORKING = {
         # the render cache's entries 12-21, and those after entry 22 (the player's own hats and glasses left out)
         'zone': 'da41b1ae 9342c964 4f8b73eb 806b7d17 2d338191 9ace2691 0f041bfd 8824ce5a 8ee41e40 ec487e52',
         'after': 'd7ecebfc 58ed26d1'},
-    'vicki': {
-        'look': '''e76ee9cc d8e95667 0e906361 322b75c7 4d156356 1e21faa6 d7ecebfc a18db6f1 7733f39e bdee046e a28df068
-                   14e0819e e50b1137 e2cf81e3 78dbdd55 1959e557 a58d2940 e98904df 75d96b01 ca9a0cef ba26c63b e180d739
-                   03ff7512 53f9a174 18661102''',
+    'vicki': {                                  # the full-body Vicki save: her own overlays, hair, shape and tattoo
+        'look': '''c05b9e31 85de0416 9349b1d7 56c8472f e76ee9cc d8e95667 4d156356 7733f39e bdee046e a28df068 3f39c350
+                   103632d5 49ac91c5 18661102 0a4780c5 c16b785b 535c3858 4a8df156 3845e72b ce4dee0e b6eb5ca8 c4f3abea
+                   0e906361 322b75c7 d7ecebfc a18db6f1 55bc168d e2cf81e3 78dbdd55 01f83d44 9c73231c e98904df 75d96b01
+                   ca9a0cef ba26c63b e180d739 9187134f 53f9a174 4ddc4266''',
         'kept': '''9df06b83 c4a50ff5 1058a252 49400ca6 446b58a5 70dae552 57a44e85 6b138f66 568c336a 311dcee0 20b0fcc8
                    117d2b10 09ee558b 3556a951 c59b1098 776b20b8 adb206b7 9a20772d 72c83830''',
-        'worn': 'c679fde8 2bef8f94 0505c0fb e76ee9cc d8e95667 0e906361 322b75c7 4d156356 1e21faa6 614a8cef d7ecebfc a18db6f1',
-        'zone': 'e76ee9cc d8e95667 1e21faa6 0e906361 322b75c7 c679fde8 2bef8f94 0505c0fb 4d156356 614a8cef',
-        'after': 'd7ecebfc a18db6f1'}}
+        'worn': '''0a4780c5 c16b785b 535c3858 4a8df156 3845e72b c05b9e31 ce4dee0e 85de0416 9349b1d7 56c8472f c679fde8
+                   2bef8f94 0505c0fb e76ee9cc d8e95667 0e906361 322b75c7 4d156356 49ac91c5 614a8cef d7ecebfc a18db6f1''',
+        'zone': 'e76ee9cc d8e95667 49ac91c5 0e906361 322b75c7 c679fde8 2bef8f94 0505c0fb 4d156356 614a8cef',
+        'after': '0a4780c5 c16b785b 535c3858 4a8df156 3845e72b d7ecebfc a18db6f1 c05b9e31 ce4dee0e 85de0416 9349b1d7 56c8472f'}}
 GONE = '144e6ee3 9b098d4e 2e50b2e8 5305781b c3705dc9 b9691420 492eee75 07d27af3 5ba5864b'    # hers, not in those records
 OUTFIT_ONLY = {'mandy': '9ace2691 0f041bfd 8824ce5a ec487e52', 'vicki': 'c679fde8 2bef8f94 0505c0fb 614a8cef'}
 
@@ -156,10 +158,13 @@ class Data(unittest.TestCase):
                 self.assertTrue(k in C.OWN['lucia'] or L.group_of('lucia', k) is None or k in L.KEEP_KITS, (pid, k))
 
     def test_vicki_keeps_mandys_grooming(self):
-        """The Vicki save is the Mandy save with the drawn pieces swapped: brows, make-up, complexion, body shape, the
-        Light Blonde colour and one body decal are Mandy's in both."""
+        """The full-body Vicki save keeps Mandy's brows, make-up, build, the Light Blonde colour and one body decal;
+        her complexion, hair, overlays and shape controls are Vicki's own."""
         m, v = CW.LOOKS['mandy'], CW.LOOKS['vicki']
-        shared = set(ids('7733f39e bdee046e a28df068 14e0819e 75d96b01 18661102 d7ecebfc'))
+        shared = set(ids('7733f39e bdee046e a28df068 75d96b01 18661102 d7ecebfc'))
+        own = set(ids('3f39c350 49ac91c5 0a4780c5 c16b785b 9187134f 4ddc4266'))      # cs_vicki's ped data
+        self.assertTrue(own <= {k for g in ('face', 'hair', 'body') for k, _ in v[g]})
+        self.assertFalse(own & {k for g in ('face', 'hair', 'body') for k, _ in m[g]})
         self.assertTrue(shared <= {k for g in ('face', 'hair', 'body') for k, _ in v[g]})
         self.assertTrue(shared <= {k for g in ('face', 'hair', 'body') for k, _ in m[g]})
         self.assertEqual(v['cache']['d7ecebfc'], m['cache']['d7ecebfc'])          # the same kit, the same entry
@@ -213,7 +218,7 @@ class Write(unittest.TestCase):
             self.assertEqual(c[L.CACHE_A:L.CACHE_A + L.CACHE_B], ids(WORKING[pid]['zone']))
             self.assertEqual(c[L.CACHE_A + L.CACHE_B], '00000000')
             self.assertEqual(c[L.CACHE_A + L.CACHE_B + 1:], ['%08x' % HAT] + ids(WORKING[pid]['after']))
-            self.assertEqual(len(c), L.CACHE_N + 3)              # the hat and two decals after 22 (the working saves: 2 hats)
+            self.assertEqual(len(c), L.CACHE_N + 1 + len(ids(WORKING[pid]['after'])))   # the hat, then the rest after 22
             for x in e[L.K_CACHE]:
                 k = x[P.K_KIT]['$data'][2:]
                 if k in CW.LOOKS[pid]['cache']:
@@ -244,8 +249,10 @@ class Write(unittest.TestCase):
     def test_face_only(self):
         b = save()
         out, log = go(b, preset='vicki', parts=['face'])
-        self.assertEqual(kits(out, WORN), ['%08x' % OWNGARMENT, '49b92d9f', 'e76ee9cc', 'd8e95667', '4d156356'])
-        self.assertEqual(cache_ids(out)[L.CACHE_A:L.CACHE_A + 5], ['e76ee9cc', 'd8e95667', '4d156356', '%08x' % HAT, '00000000'])
+        face = ['c05b9e31', '85de0416', '9349b1d7', '56c8472f', 'e76ee9cc', 'd8e95667', '4d156356']   # overlays worn too
+        self.assertEqual(kits(out, WORN), ['%08x' % OWNGARMENT, '49b92d9f'] + face)
+        self.assertEqual(cache_ids(out)[L.CACHE_A:L.CACHE_A + 9],
+                         ['e76ee9cc', 'd8e95667', '4d156356', '%08x' % HAT] + face[:4] + ['00000000'])
         self.assertEqual(len(cache_ids(out)), L.CACHE_N)
         new = kits(out, LOOK)
         self.assertIn('c3705dc9', new)                         # her hair and body stay

@@ -35,8 +35,8 @@ WHY IT MIGHT WORK, AND WHY IT MIGHT NOT
   Experimental, with her own look kept for one-click restore.
 
 WHAT A WORKING SAVE HOLDS (10 Dec 2026, dev_scratch/research/npcreskin/02-mandy-saves.md)
-  Community "play as" story saves that players report working on PS5 and Xbox (Mandy, Vicki; a third, Sexy Red, is
-  made the same way) change Lucia's entry in PlayerAppearance and nothing else that says who she is: PlayerPed and
+  Community "play as" story saves that players report working on PS5 and Xbox (Mandy, Vicki; Sexy Red and Valentina
+  are made the same way) change Lucia's entry in PlayerAppearance and nothing else that says who she is: PlayerPed and
   ScriptInitialSpawn still say player_lucia or player_jason, no ped model is written anywhere, and the profile file
   holds no look. In Lucia's entry:
   * the look records that hold her face (3db5f65a, 2750d0b2, 13cbed55) hold the other character's head, eyes, lashes,
@@ -49,9 +49,13 @@ WHAT A WORKING SAVE HOLDS (10 Dec 2026, dev_scratch/research/npcreskin/02-mandy-
   * the entry's render cache $0xcabbe057 (23 entries in every game-written save: 12, 10 and 1) holds the game's
     resolved entry for each of those kits that isn't Lucia's own: they fill entries 12-21, what was there and the body
     decals follow entry 22 (27 entries). An entry is the same bytes for the same kit in every save (CW.LOOKS 'cache').
-  The Vicki save is the Mandy save with the drawn pieces and the clothes swapped: Mandy's brows, make-up, complexion,
-  body shape and one body decal (d7ecebfc) stay in it, and so they do in the Vicki look here.
-  The 'mandy' and 'vicki' looks (CW, tools/gen_charlooksworn.py) write exactly those kits ('confirmed': True; the
+  The Vicki look comes from the full-body Vicki save: her face, hair (bun 49ac91c5), skin overlays, complexion, body
+  shape controls and tattoo on Mandy's brows, make-up, build and one body decal (d7ecebfc). (An earlier Vicki save,
+  Vicki's face on Mandy's whole body, works too.) The Sexyy Red and Valentina saves are made the same way: their
+  face, hair and skin (Valentina's dress, piercing, rings, necklace, watch and shoes are her outfit) on Mandy's hands,
+  feet, lashes, brows and make-up. In saves the game filled further, some of a look's entries sit in entries 0-11;
+  they are written after entry 22 here (the place differs between working saves of the same look).
+  The confirmed looks (CW, tools/gen_charlooksworn.py) write exactly those kits ('confirmed': True; the
   community-file picks of charlooksdata are not used for them), keep what the working saves keep, and also write the
   worn record (the drawn pieces of the parts picked; with the part 'outfit', the clothes there become the look's), the
   cache and the two pointers. Restore puts all of it back: the kept copy has the worn record and the pointers, and the
@@ -390,8 +394,13 @@ def cache_for(entries, worn):
     if len(entries) < CACHE_N:
         raise fl.FeatureError('looks_layout', 'cache')
     ours = [k for k in dict.fromkeys(k for k, _ in worn) if k in CW_CACHE]
-    zone = sorted((k for k in ours if k in _ZRANK), key=lambda k: _ZRANK[k])
-    after = sorted((k for k in ours if k not in _ZRANK), key=lambda k: _ARANK.get(k, 99))
+    # the places of the working save these kits come from (looks share kits: Valentina wears Mandy's hands and lashes)
+    d = max(CW.LOOKS.values(), key=lambda d: len(set(d['zone'] + d['after']) & set(ours)), default=None)
+    zr = {k: i for i, k in enumerate(d['zone'])} if d else {}
+    ar = {k: i for i, k in enumerate(d['after'])} if d else {}
+    inzone = lambda k: k in zr if k in zr or k in ar else k in _ZRANK  # noqa: E731
+    zone = sorted((k for k in ours if inzone(k)), key=lambda k: (zr.get(k, 99), _ZRANK.get(k, 99)))
+    after = sorted((k for k in ours if not inzone(k)), key=lambda k: (ar.get(k, 99), _ARANK.get(k, 99)))
     rest = entries[CACHE_A:CACHE_A + CACHE_B] + entries[CACHE_A + CACHE_B + 1:]
     user = [e for e in rest if _kitid(e) != '00000000' and _kitid(e) not in CW_CACHE]
     seq = [CW_CACHE[k] for k in zone] + user + [CW_CACHE[k] for k in after]
