@@ -8366,5 +8366,7 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Rozmiar szacunkowy: pliki gry nie podają rozmiaru bagażnika tego modelu, więc Save Garage daje mu najmniejszy bagażnik, jakiego używa gra (liczba miejsc: {0}). Wybierz powyżej inny rozmiar, jeśli gra pokazuje inny.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Szacunek Save Garage dla tego modelu: bagażnik, liczba miejsc: {0}. Pliki gry nie podają jego rozmiaru.",
 "The game gives this model a {0}-slot trunk.": "W grze ten model ma bagażnik, liczba miejsc: {0}.",
-"Add a {0}-slot trunk": "Dodaj bagażnik (liczba miejsc: {0})"
+"Add a {0}-slot trunk": "Dodaj bagażnik (liczba miejsc: {0})",
+"Tomás Pendant": "Wisiorek Tomása",
+"Tomás necklace": "Naszyjnik Tomása"
 }

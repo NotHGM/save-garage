@@ -252,10 +252,13 @@ def catalog():
     catalogue has no game text for carries the game's name as its 't' (SHOWN_ITEMS). 'families' (1.53.0) groups the
     garments by model and style, their colours as variants (garmentfamilies.for_page), for display only. 'tryOn' (1.53.1):
     TRY_ON, the other characters' pieces the Outfit editor's picker lists (experimental, display only). 'onlyIn' (1.54.0):
-    ONLY_IN, the families' pieces no wardrobe item exists for, and the game outfits they come with (display only)."""
+    ONLY_IN, the families' pieces no wardrobe item exists for, and the game outfits they come with (display only).
+    'also' (1.57.0): garmentnames.ALSO, other names the game gives an item, which the wardrobe searches find it by
+    (display only: "Tomás Pendant", Lucia's Boxing Glove Pendant)."""
     return {'tags': itemcatalog.TAGS, 'types': itemcatalog.TYPES, 'guns': itemcatalog.GUNS, 'items': SHOWN_ITEMS,
             'labels': garmentnames.LABELS, 'families': FAMILIES_PAGE, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX,
-            'itemSeen': money.ITEM_SEEN, 'itemHeadroom': ITEM_HEADROOM, 'tryOn': TRY_ON, 'onlyIn': ONLY_IN}
+            'itemSeen': money.ITEM_SEEN, 'itemHeadroom': ITEM_HEADROOM, 'tryOn': TRY_ON, 'also': garmentnames.ALSO,
+            'onlyIn': ONLY_IN}
 
 
 def clothing_ids(who, story=True, watches=True):

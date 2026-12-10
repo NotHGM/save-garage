@@ -8366,5 +8366,7 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Tamaño estimado: los archivos del juego no indican el tamaño del maletero de este modelo, así que Save Garage le da {0} huecos, el maletero más pequeño que usa el juego. Elige arriba otro tamaño si el juego muestra uno distinto.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage estima para este modelo un maletero de {0} huecos: los archivos del juego no indican su tamaño.",
 "The game gives this model a {0}-slot trunk.": "El juego da a este modelo un maletero de {0} huecos.",
-"Add a {0}-slot trunk": "Añadir un maletero de {0} huecos"
+"Add a {0}-slot trunk": "Añadir un maletero de {0} huecos",
+"Tomás Pendant": "Colgante de Tomás",
+"Tomás necklace": "Collar de Tomás"
 }

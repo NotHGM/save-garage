@@ -8366,5 +8366,7 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Tamanho estimado: os arquivos do jogo não informam o tamanho do porta-malas deste modelo, então o Save Garage dá a ele {0} espaços, o menor porta-malas que o jogo usa. Escolha outro tamanho acima se o jogo mostrar um diferente.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "A estimativa do Save Garage para este modelo é um porta-malas de {0} espaços: os arquivos do jogo não informam o tamanho.",
 "The game gives this model a {0}-slot trunk.": "O jogo dá a este modelo um porta-malas de {0} espaços.",
-"Add a {0}-slot trunk": "Adicionar um porta-malas de {0} espaços"
+"Add a {0}-slot trunk": "Adicionar um porta-malas de {0} espaços",
+"Tomás Pendant": "Pingente de Tomás",
+"Tomás necklace": "Colar de Tomás"
 }
