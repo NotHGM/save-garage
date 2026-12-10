@@ -134,6 +134,12 @@ export function create(ctx = {}) {
   let ro = null, roomWatch = 0, lastUrl = '', lastBlob = null, disposed = false;
   const offs = [], override = {noRoom: false};
 
+  // a text with its numbers in, then in the page's language (the page's words are keyed with {0} for the numbers, so the
+  // numbers go in first): for <option> text, which the page does not translate as it appears
+  const words = (s, ...a) => {
+    const f = String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] ?? m));
+    try { return (typeof ctx.host?.T === 'function' && ctx.host.T(f)) || f; } catch { return f; }
+  };
   const three = () => { try { return ctx.viewer?.three?.() || null; } catch { return null; } };
   const viewerObj = () => rig?.viewer || three()?.viewer || null;
   // the viewer draws on demand: ask it to (light:change is the contract's way; the Viewer's render() when we hold it)
@@ -506,13 +512,13 @@ export function create(ctx = {}) {
       panel.className = 'wdx-lt-photo';
       panel.setAttribute('role', 'dialog');
       panel.setAttribute('aria-labelledby', 'wdx-lt-photo-h');
-      panel.innerHTML = M.panelHtml(P, {ASPECTS, PHOTO_SIZES, transparent: cur().backdrop === 'transparent', T: ctx.t});
+      panel.innerHTML = M.panelHtml(P, {ASPECTS, PHOTO_SIZES, transparent: cur().backdrop === 'transparent', T: words});
       overlay.append(panel);
       panel.addEventListener('click', onPanelClick);
       panel.addEventListener('change', onPanelChange);
       panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closePhoto(); } });
       if (lastUrl) showLast(lastUrl);
-      panel.querySelector('[data-wdx-lt-shoot]')?.focus();
+      (panel.querySelector('input[name="wdx-lt-aspect"]:checked') || panel.querySelector('[data-wdx-lt-shoot]'))?.focus();
     }
     if (el) {
       frame = document.createElement('div');

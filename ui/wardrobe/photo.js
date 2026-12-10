@@ -78,10 +78,10 @@ export function panelHtml(P, {ASPECTS, PHOTO_SIZES, transparent = false, T = nul
       <button type="button" class="wdx-lt-x" data-wdx-lt-close aria-label="Close Photo mode" title="Close Photo mode">${icon('x')}</button></div>
     <fieldset class="wdx-lt-aspects"><legend>Shape</legend>${aspects}</fieldset>
     <label class="wdx-lt-row"><span>Size</span><select class="wdx-lt-select" data-wdx-lt-size>${sizes}</select></label>
-    ${check('data-wdx-lt-grid', P.grid, 'Framing grid')}
+    <div class="wdx-lt-checks">${check('data-wdx-lt-grid', P.grid, 'Framing grid')}
     ${check('data-wdx-lt-alpha', P.transparent || transparent, 'Transparent background')}
-    ${check('data-wdx-lt-hq', P.hq, 'Extra quality')}
-    <p class="wdx-lt-muted">Extra quality adds soft shadows, shading in the creases and smoother edges. It takes a few seconds longer.</p>
+    ${check('data-wdx-lt-hq', P.hq, 'Extra quality')}</div>
+    <p class="wdx-lt-muted wdx-lt-hq-note">Extra quality adds soft shadows, shading in the creases and smoother edges. It takes a few seconds longer.</p>
     <button type="button" class="btn primary wdx-lt-shoot" data-wdx-lt-shoot>${icon('download')}<span>Take photo</span></button>
     <p class="wdx-lt-status" data-wdx-lt-status role="status" aria-live="polite"></p>
     <figure class="wdx-lt-last" data-wdx-lt-last hidden><img alt="Your last photo" decoding="async">

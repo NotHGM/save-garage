@@ -84,7 +84,10 @@
 .wdx .wdx-lt-last figcaption { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); justify-content: center; }
 
 @media (max-width: 1023px) {
-  .wdx .wdx-lt-photo { inset-inline: 0; inset-block-end: 0; inline-size: auto; max-block-size: 44vh; border-end-start-radius: 0; border-end-end-radius: 0; padding: var(--sg-space-3) var(--sg-space-4) var(--sg-space-4); }
-  .wdx .wdx-lt-aspect { min-block-size: 70px; }
+  .wdx .wdx-lt-photo { inset-inline: 0; inset-block-end: 0; inline-size: auto; max-block-size: 44vh; gap: var(--sg-space-2); border-end-start-radius: 0; border-end-end-radius: 0; padding: var(--sg-space-2) var(--sg-space-4) var(--sg-space-3); }
+  .wdx .wdx-lt-aspect { min-block-size: 56px; grid-template-columns: auto; }
+  .wdx .wdx-lt-shape { block-size: 20px; }
+  .wdx .wdx-lt-checks { display: flex; flex-wrap: wrap; column-gap: var(--sg-space-4); }
+  .wdx .wdx-lt-hq-note, .wdx .wdx-lt-ratio { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .wdx .wdx-lt-bd { transition: none; } }
