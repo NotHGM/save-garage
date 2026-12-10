@@ -26,7 +26,6 @@ export const AUTO_FRAME = Object.freeze({shoes: 'feet', hats: 'face', glasses: '
 const CAM_LABEL = {full: 'Full body', upper: 'Upper body', face: 'Face', hands: 'Hands', feet: 'Feet', back: 'Back', 'three-quarter': 'Three-quarter'};
 const HEX8 = /^[0-9a-f]{8}$/;
 const FADE_MS = 380;
-const PREVIEW_DELAY = 120;
 const ACCENT = [0.22, 0.42, 1];                 // the selected piece's rim (the page's accent, as viewer3d.js HIGHLIGHT)
 const PREVIEW_RIM = [0.55, 0.5, 0.25];          // a previewed piece's rim, warmer, so it never reads as worn
 // the big pieces first, so the outfit's shape is there before the small things
@@ -70,12 +69,13 @@ export function create(ctx = {}) {
   }
   const chars = () => host.models3d?.()?.manifest || null;
   const charOf = w => (chars()?.web3d !== false && chars()?.chars?.[w]) || null;
-  const hdplus = () => !!(M?.S.hdplusOk(chars()) && ctx.prefs?.get?.('hdplus', true) !== false);
+  // HD+ is High with the shell's 'hdplus' choice (CONTRACT.md 15), read only when the manifest's tier format is known
+  let hdPlus = ctx.prefs?.get?.('hdplus', false) === true;
+  const hdplus = () => !!(hdPlus && M?.S.hdplusOk(chars()));
   // an Item's 3D entry (data.js), else the page's parsed manifest entry
   function itemOf(id) {
-    const it = ctx.data?.item?.(id, who);
-    if (it?.m3d) return {id, part: it.part || '', slot: it.slot || null, m3d: it.m3d, name: it.name};
-    const g = chars()?.items?.[who]?.[id];
+    const it = ctx.data?.item?.(id, who), g = chars()?.items?.[who]?.[id];
+    if (it?.m3d) return {id, part: it.part || g?.slot || '', slot: it.slot || null, m3d: {...it.m3d, hdp: it.m3d.hdp || g?.src?.hdp || null}, name: it.name};
     return g ? {id, part: g.slot || '', slot: null, m3d: {web: g.src?.web || null, hd: g.src?.hd || null, hdp: g.src?.hdp || null, tint: g.tint ?? null,
       layer: g.layer || '', hides: g.hides || [], hair: !!g.hair}, name: null} : null;
   }
@@ -132,10 +132,10 @@ export function create(ctx = {}) {
     on(dom.canvas, 'dblclick', e => pickAt(e.clientX, e.clientY, true));
     if (bus) {
       offs.push(bus.on('outfit:change', d => { if (d?.who === who) dress(d.outfit?.pieces || []); }));
-      offs.push(bus.on('item:preview', d => { if (!d?.who || d.who === who) preview(d.id, {delay: 0}); }));
+      offs.push(bus.on('item:preview', d => { if (!d?.who || d.who === who) preview(d.id); }));
       offs.push(bus.on('item:preview-end', () => endPreview()));
       offs.push(bus.on('item:select', d => highlight(d?.id || null)));
-      offs.push(bus.on('quality:change', d => setQuality(d?.quality)));
+      offs.push(bus.on('quality:change', d => setQuality(d?.quality, {hdplus: d?.hdplus})));
       offs.push(bus.on('light:change', () => view?.render()));
       offs.push(bus.on('host:update', onHostUpdate));
     }
@@ -365,6 +365,7 @@ export function create(ctx = {}) {
     for (const s of slots.values()) unpin(s.key);
     for (const h of baseHair) unpin(h.key);
     if (base) unpin(base.key);
+    lookCtl?.abort(); lk = null;
     slots.clear(); baseHair = []; base = null; lit = null;
     view?.clear();
     perf.bytesDirty = true;
@@ -408,7 +409,10 @@ export function create(ctx = {}) {
       view.slots.get(k)?.root.traverse(o => { if (o.userData?.sgHair) covered.add(o.userData.sgHair); });
     }
     if (pv?.key && view.slots.get(pv.key)) view.slots.get(pv.key).root.traverse(o => { if (o.userData?.sgHair) covered.add(o.userData.sgHair); });
-    for (const h of baseHair) view.slots.get(h.slotKey)?.root.traverse(o => { if (o.userData?.sgHair) o.visible = !covered.has(o.userData.sgHair); });
+    const scalp = baseHair.some(h => h.scalp && !h.fading);
+    for (const h of baseHair) view.slots.get(h.slotKey)?.root.traverse(o => {
+      if (o.userData?.sgHair) o.visible = !covered.has(o.userData.sgHair) && !(scalp && !h.scalp && o.userData.sgHair === 'hair');
+    });
   }
 
   // ---- dressing
@@ -418,6 +422,7 @@ export function create(ctx = {}) {
     const seen = new Set();
     want = (Array.isArray(pieces) ? pieces : []).filter(p => p && HEX8.test(p.id || '') && !seen.has(p.id) && seen.add(p.id)).map(p => ({id: p.id, hidden: !!p.hidden}));
     if (!base || !view?.renderer) return;
+    lookCtl?.abort(); hideLook();
     const job = ++dressJob;
     return dressNow(want, job);
   }
@@ -499,31 +504,38 @@ export function create(ctx = {}) {
     hdJobs.clear(); hdRunning = 0;
     hd.done = hd.total = 0;
   }
+  // the default hair's tier: the HD+ scalp's when it is added over the web hair, else the hair file's
+  const hairTier = () => (baseHair.find(h => h.scalp) || baseHair[0])?.tier || 'web';
+  const phone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 720px), (pointer: coarse)').matches;
   function startHd() {
     if (!view?.renderer || !base) return;
     if (!hdWanted()) { cancelHd(); emitProgress(); return; }
-    const {S} = M, plus = hdplus(), q2 = quality, want2 = new Map();
-    const bt = S.tiersFor(C.base, q2, {hdplus: plus})[1];
-    if (bt && base.tier === 'web') want2.set('base', {kind: 'base', tier: bt.tier, src: bt.src, size: bt.src.size});
+    const {S} = M, plus = hdplus();
+    const best = (src, o = {}) => { const t = S.tiersFor(src, quality, {hdplus: plus, ...o}); return t[t.length - 1] || null; };
+    const plan = new Map(), target = new Map();     // jobs to run (where a piece isn't at its best tier yet); key -> tier
+    const ask = (k, now, job) => { if (!job) return; target.set(k, job.tier); if (job.tier !== now) plan.set(`${k}@${job.tier}`, {...job, of: k}); };
+    const bt = best(C.base);
+    ask('base', base.tier, bt && {kind: 'base', tier: bt.tier, src: bt.src, size: bt.src.size});
     for (const [k, s] of slots) {
-      if (s.tier !== 'web' || s.hidden) continue;
-      const tt = S.tiersFor(srcOf(s.item.m3d), q2, {hdplus: plus})[1];
+      if (s.hidden) continue;
+      const tt = best(srcOf(s.item.m3d));
       // worn strand hair comes with the default hair, after the garments (brows and lashes before a hairstyle)
       const kind = s.item.m3d.hair ? (s.part === 'hair' ? 'hair' : 'face') : 'garment';
-      if (tt) want2.set(k, {kind, id: s.id, piece: true, tier: tt.tier, src: tt.src, size: tt.src.size, area: kind === 'garment' ? areaOf(k) : 0});
+      ask(k, s.tier, tt && {kind, id: s.id, piece: true, tier: tt.tier, src: tt.src, size: tt.src.size, area: kind === 'garment' ? areaOf(k) : 0});
     }
-    // the default hair: HD+ as scalp and face files, hd as one file (never HD+ hair on a phone)
-    if (C.hair && baseHair.every(h => h.tier === 'web')) {
-      const ht = S.tiersFor(C.hair, q2, {hdplus: plus})[1];
+    // the default hair: HD+ as scalp and face files (scalp alone over the web hair's brows and lashes when the page
+    // has no face file), hd as one file. Never HD+ strand hair on a phone: the heaviest part of the tier
+    if (C.hair) {
+      const ht = best(C.hair, phone() ? {hdplus: false} : {});
       const face = C.hair.hdpFace || C.hair.hdp?.face || null;
-      const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 720px), (pointer: coarse)').matches;
-      if (ht && !(ht.tier === 'hdp' && phone)) want2.set('hair', {kind: ht.tier === 'hdp' && face?.url ? 'face' : 'hair', tier: ht.tier, src: ht.src, face: ht.tier === 'hdp' && face?.url ? face : null, size: ht.src.size});
+      ask('hair', hairTier(), ht && {kind: ht.tier === 'hdp' ? 'face' : 'hair', hair: true, tier: ht.tier, src: ht.src, face: ht.tier === 'hdp' && face?.url ? face : null, size: ht.src.size});
     }
     for (const [k, j] of [...hdJobs]) {
-      const keep = want2.has(k) || (j.state === 'done' && (k === 'base' || k === 'hair' || slots.has(k)));
+      const still = j.of === 'base' || j.of === 'hair' || slots.has(j.of);
+      const keep = plan.has(k) || (j.state === 'done' && still && target.get(j.of) === j.tier);
       if (!keep) { j.ctl.abort(); hdJobs.delete(k); }
     }
-    for (const [k, j] of want2) if (!hdJobs.has(k)) hdJobs.set(k, {...j, key: k, ctl: new AbortController(), state: 'queued'});
+    for (const [k, j] of plan) if (!hdJobs.has(k)) hdJobs.set(k, {...j, key: k, ctl: new AbortController(), state: 'queued'});
     pumpHd();
   }
   function pumpHd() {
@@ -595,13 +607,30 @@ export function create(ctx = {}) {
       afterChange();
       return;
     }
-    // the default hair: past the strand guard the web hair stays (04-hdplus-contract.md 2.7)
+    // the default hair: past the strand guard the hair shown stays (04-hdplus-contract.md 2.7)
     const e = await template(j.src, 'hd', {signal, priority: 3});
-    if (e.segs > M.S.HAIR_MAX_SEGMENTS) { unpin(e.key); return; }
+    if (e.segs > M.S.HAIR_MAX_SEGMENTS) return;
     let f = null;
     if (j.face) { f = await template(j.face, 'hd', {signal, priority: 2}); if (f.segs > M.S.HAIR_MAX_SEGMENTS) f = null; }
     if (signal.aborted || v !== view) throw abortErr();
+    if (j.tier === 'hdp' && !f) { await addScalp(e, j.tier); return; }
     await putBaseHair([{slot: 'base-hair', entry: e, tier: j.tier}, ...(f ? [{slot: 'base-face', entry: f, tier: j.tier}] : [])]);
+  }
+  // an HD+ scalp over the hair shown, whose own scalp strands are then hidden (its brows, lashes and beard stay)
+  async function addScalp(entry, tier) {
+    const {THREE, L} = M, U = L.pieceUniforms(THREE);
+    const old = baseHair.find(h => h.scalp);
+    U.sgFade.value = 0;
+    const slotKey = old ? 'base-scalp#n' : 'base-scalp';
+    view.putSlot(slotKey, instance(entry, U), {defer: true});
+    const h = {slot: 'base-scalp', key: entry.key, slotKey, tier, uniforms: U, scalp: true, fading: true};
+    baseHair.push(h);
+    hairCover();
+    await crossFade([U], old ? [old.uniforms] : []);
+    if (old) { view?.removeSlot(old.slotKey, false); unpin(old.key); baseHair = baseHair.filter(x => x !== old); view?.renameSlot(slotKey, 'base-scalp'); h.slotKey = 'base-scalp'; }
+    h.fading = false;
+    hairCover();
+    view?.render();
   }
   // one set of uniforms dissolving in while the other dissolves out, over FADE_MS
   function crossFade(ins, outs) {
@@ -623,6 +652,63 @@ export function create(ctx = {}) {
     dom.hd.title = t('High detail: {0} of {1} pieces loaded', hd.done, hd.total);
   }
 
+  // ---- a whole story look (lane F's request, CONTRACT.md 6): the manifest's file of the game's outfit, body and
+  // clothes in one (HD only on this explicit call), in place of the pieces until showLook(null) or the next dress()
+  let lk = null, lookCtl = null;                 // {slots: [keys], base: [[mesh, sgHidden]]}
+  function lookOf(look) {
+    const all = chars()?.looks?.[look?.who || who] || {};
+    const ids = [look?.gameOutfit, look?.outfitId, look?.outfit_id, String(look?.id || '').replace(/^story:/, '')].filter(x => HEX8.test(x || ''));
+    for (const i of ids) if (all[i]?.src) return all[i];
+    return null;
+  }
+  async function showLook(look, {hd: wantHd = true} = {}) {
+    lookCtl?.abort(); lookCtl = null;
+    if (!look) { hideLook(); return true; }
+    if ((look.who && look.who !== who) || !view?.renderer || !base) return false;
+    const L = lookOf(look);
+    if (!L) return false;
+    const pick = x => (x ? (wantHd && x.hd) || x.web || x.hd : null);
+    const src = pick(L.src), hairSrc = pick(L.hair);
+    if (!src) return false;
+    const ctl = lookCtl = new AbortController(), v = view;
+    let done = () => {};
+    try { done = (await host.guard?.('wardrobe')) || done; } catch { /* never in the way */ }
+    try {
+      const [e, h] = await Promise.all([template(src, wantHd ? 'hd' : 'web', {signal: ctl.signal, kind: 'base'}),
+        hairSrc ? template(hairSrc, wantHd ? 'hd' : 'web', {signal: ctl.signal}).catch(x => { if (isAbort(x)) throw x; return null; }) : null]);
+      if (ctl.signal.aborted || v !== view || !base) return false;
+      hideLook();
+      const {THREE, L: Lk} = M, U = Lk.pieceUniforms(THREE);
+      U.sgFade.value = 0;
+      const keys = ['look'];
+      v.putSlot('look', instance(e, U), {defer: true});
+      if (h) { v.putSlot('look-hair', instance(h, U), {defer: true}); keys.push('look-hair'); }
+      const hiddenBase = [];
+      v.base.root.traverse(o => { if (o.isMesh && !v.isSlotMesh(o)) { hiddenBase.push([o, o.userData.sgHidden]); o.userData.sgHidden = true; } });
+      for (const k of [...slots.keys(), ...baseHair.map(x => x.slotKey)]) v.setHidden(k, true, false);
+      endPreview(true);
+      lk = {slots: keys, base: hiddenBase, cacheKeys: [e.key, h?.key].filter(Boolean)};
+      afterChange();
+      await crossFade([U], []);
+      return true;
+    } catch (x) {
+      if (!isAbort(x)) emit('error', {module: NAME, code: x?.code || 'look', detail: String(x?.message || x)});
+      return false;
+    } finally { done(); if (lookCtl === ctl) lookCtl = null; }
+  }
+  function hideLook() {
+    const l = lk;
+    if (!l) return;
+    lk = null;
+    if (!view) return;
+    for (const k of l.slots) view.removeSlot(k, false);
+    for (const k of l.cacheKeys) unpin(k);
+    for (const [o, was] of l.base) o.userData.sgHidden = was;
+    for (const [k, s] of slots) view.setHidden(k, !!s.hidden, false);
+    for (const x of baseHair) view.setHidden(x.slotKey, false, false);
+    afterChange();
+  }
+
   // ---- previews (web tier only): what the piece would replace is hidden from view meanwhile
   async function previewNow(id, ctl) {
     const it = itemOf(id), v = view;
@@ -642,7 +728,8 @@ export function create(ctx = {}) {
     afterChange();
     crossFade([U], []);
   }
-  function preview(id, {delay = PREVIEW_DELAY} = {}) {
+  // Browse has waited its hover or long-press delay already (CONTRACT.md 6): the preview starts at once
+  function preview(id, {delay = 0} = {}) {
     if (!HEX8.test(id || '')) return Promise.resolve();
     if (pv?.id === id) return Promise.resolve();
     endPreview(true);
@@ -680,7 +767,7 @@ export function create(ctx = {}) {
   }
   function setHidden(id, hidden) {
     const s = slots.get(id);
-    if (s) { s.hidden = !!hidden; view?.setHidden(id, s.hidden, false); afterChange(); }
+    if (s) { s.hidden = !!hidden; if (!lk) view?.setHidden(id, s.hidden, false); afterChange(); }
     const p = want.find(x => x.id === id);
     if (p) p.hidden = !!hidden;
   }
@@ -804,9 +891,12 @@ export function create(ctx = {}) {
   }
 
   // ---- quality
-  async function setQuality(qq) {
-    const next = normQ(qq || host.quality?.());
-    if (next === quality) return;
+  async function setQuality(qq, {hdplus: plus} = {}) {
+    let next = normQ(qq || host.quality?.());
+    if (next === 'hdp') { next = 'hd'; plus = true; }
+    const plusChanged = typeof plus === 'boolean' && plus !== hdPlus;
+    if (typeof plus === 'boolean') hdPlus = plus;
+    if (next === quality) { if (plusChanged && hdWanted()) startHd(); return; }
     const before = quality;
     quality = next;
     cancelHd();
@@ -846,7 +936,7 @@ export function create(ctx = {}) {
       if (s.hidden) v.setHidden(s.id, true, false);
       afterChange();
     }
-    if (baseHair.some(h => h.tier !== 'web') && C.hair) {
+    if (hairTier() !== 'web' && C.hair) {
       const e = await template(S.tiersFor(C.hair, 'web')[0].src, 'web').catch(() => null);
       if (e && v === view) await putBaseHair([{slot: 'base-hair', entry: e, tier: 'web'}]);
     }
@@ -864,6 +954,7 @@ export function create(ctx = {}) {
     queue?.cancel();
     fades.clear(); cam.tween = null;
     if (view) { try { view.dispose(); } catch { /* gone already */ } }
+    lookCtl?.abort(); lk = null;
     view = null; base = null; baseHair = []; slots.clear(); lit = null;
     cache?.clear(); cache = null;
     perf.bytesDirty = true;
@@ -955,5 +1046,5 @@ export function create(ctx = {}) {
     el?.querySelector?.('[data-wdx-view]')?.remove?.();
     el = null; dom = {}; stage = null;
   }
-  return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, setQuality, setStage, renderTo, stats, three, on, wear, dispose};
+  return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, setQuality, setStage, renderTo, stats, three, showLook, on, wear, dispose};
 }

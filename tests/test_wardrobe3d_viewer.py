@@ -445,8 +445,9 @@ v.setStage({apply() {}, dispose() { disposed++; }}); v.setStage({apply() {}, dis
 const off = v.on('pick', () => {});
 await v.preview('0263cef9', {delay: 0}); v.endPreview(); await v.dress([{id: '0263cef9'}]); v.highlight('0263cef9'); v.setHidden('0263cef9', true);
 const pic = await v.renderTo(100, 100);
+const look = [await v.showLook(null), await v.showLook({id: 'story:12345678', who: 'lucia'})];
 console.log(JSON.stringify({cams: V.CAMERAS, auto: V.AUTO_FRAME, seen, preset: store.get().camera.preset, st: Object.keys(st).sort(), three: v.three(), disposed, pic,
-  offFn: typeof off, keys: Object.keys(v).sort()}));
+  offFn: typeof off, look, keys: Object.keys(v).sort()}));
 v.dispose();''' % (url('viewer.js'), url('bus.js'), url('store.js')))
         self.assertEqual(out['cams'], ['full', 'upper', 'face', 'hands', 'feet', 'back', 'three-quarter'])
         self.assertEqual(out['auto']['shoes'], 'feet')
@@ -458,8 +459,9 @@ v.dispose();''' % (url('viewer.js'), url('bus.js'), url('store.js')))
         self.assertEqual(out['disposed'], 1, "a replaced stage is given back")
         self.assertIsNone(out['pic'])
         self.assertEqual(out['offFn'], 'function')
+        self.assertEqual(out['look'], [True, False], 'showLook(null) clears; no model, no look')
         for k in ('mount', 'setCharacter', 'dress', 'preview', 'endPreview', 'camera', 'highlight', 'setHidden', 'setQuality', 'setStage',
-                  'renderTo', 'stats', 'three', 'dispose', 'on', 'wear'):
+                  'renderTo', 'stats', 'three', 'dispose', 'showLook', 'on', 'wear'):
             self.assertIn(k, out['keys'])
 
 
