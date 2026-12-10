@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 WD = ROOT / 'ui' / 'wardrobe'
@@ -69,7 +70,7 @@ const out = {};
 def run(body):
     uris = {k: json.dumps((WD / f'{k}.js').as_uri()) for k in ('bus', 'store', 'builder', 'share')}
     script = PRELUDE % {'osh': json.dumps(str(ROOT / 'ui' / 'outfitshare.js')), **uris} + body + '\nconsole.log(JSON.stringify(out));'
-    r = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60, cwd=str(ROOT))
+    r = nodescript.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60, cwd=str(ROOT))
     if r.returncode != 0:
         raise AssertionError(r.stderr)
     return json.loads(r.stdout.strip().splitlines()[-1])
@@ -250,7 +251,7 @@ out.code = c;
 class Words(unittest.TestCase):
     @unittest.skipUnless(NODE, 'Node.js is not installed')
     def test_all_languages(self):
-        r = subprocess.run([NODE, '--input-type=module', '-e', 'const m = await import(%s); console.log(JSON.stringify(m.WORDS));'
+        r = nodescript.run([NODE, '--input-type=module', '-e', 'const m = await import(%s); console.log(JSON.stringify(m.WORDS));'
                             % json.dumps((WD / 'share.js').as_uri())], capture_output=True, text=True, timeout=60)
         words = json.loads(r.stdout)
         self.assertGreater(len(words), 30)

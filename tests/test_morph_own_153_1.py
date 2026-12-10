@@ -8,6 +8,7 @@ import pathlib
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 APP = (pathlib.Path(__file__).resolve().parent.parent / 'ui' / 'app.js').read_text(encoding='utf-8')
 NO3D = 'The 3D view isn’t available here. The list shows what is worn.'
@@ -61,7 +62,7 @@ console.log(JSON.stringify(out));
 class MorphOwn(unittest.TestCase):
     def test_placeholder_never_stays_in_the_3d_slot(self):
         script = 'const NO3D = %r;\n' % NO3D + DOM + morph_source() + TEST
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         import json
         out = json.loads(r.stdout)

@@ -39,6 +39,7 @@ import money
 import test_garage_plates as gp
 import test_garage_upgrades as tu
 import vehstats as vs
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
@@ -350,7 +351,7 @@ console.log('ok');
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class PageBehaviour(unittest.TestCase):
     def test_in_node(self):
-        r = subprocess.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-3000:])
         self.assertIn('ok', r.stdout)
 

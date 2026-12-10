@@ -10,6 +10,7 @@ import pathlib
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
@@ -55,7 +56,7 @@ class Switches(unittest.TestCase):
     def test_kept_when_the_page_loads_again(self):
         ga = cut(self.js, "  const GA_EXP_KEY = ", "\n  function gaNeedsExp(")
         comp = cut(self.js, "  const COMP_EXP_KEY = ", "\n  // counter-only parts")
-        out = json.loads(subprocess.run(['node', '-e', NODE % (ga, comp)], capture_output=True, text=True,
+        out = json.loads(nodescript.run(['node', '-e', NODE % (ga, comp)], capture_output=True, text=True,
                                         check=True).stdout)
         self.assertEqual(out, {'gaDefault': False, 'gaAfterLoad': True, 'gaOff': False, 'compDefault': False,
                                'compAfterLoad': [True, False], 'compOff': False, 'compDraft': True})

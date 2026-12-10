@@ -26,6 +26,7 @@ import garagepolicevariants as gpv
 import garagevariants as gvar
 import standout
 from money import joaat as J
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 M32 = 0xffffffff
 REAL = tr.REAL
@@ -335,7 +336,7 @@ class Page(unittest.TestCase):
     def test_round_trip(self):
         import subprocess
         root = pathlib.Path(__file__).resolve().parents[1]
-        r = subprocess.run(['node', '-e', UI_SCRIPT, str(root / 'ui' / 'app.js')], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', UI_SCRIPT, str(root / 'ui' / 'app.js')], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_the_page_has_them(self):

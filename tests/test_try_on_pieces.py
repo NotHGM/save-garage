@@ -21,6 +21,7 @@ import items
 import outfiteditor as X
 import savedit
 import test_outfits as T
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SUIT = 'c98f25b5'
@@ -76,7 +77,7 @@ class Search(unittest.TestCase):
         script = (f"const S = require({json.dumps(str(ROOT / 'ui' / 'garmentsearch.js'))});\n"
                   f"const h = S.prep({json.dumps(texts)});\n"
                   f"console.log(JSON.stringify({json.dumps(queries + ['wedding dress'])}.map(q => S.compile(q, {{partial: true}}).full(S.compile(q, {{partial: true}}).test(h)))));")
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         got = json.loads(r.stdout)
         self.assertEqual(got, [True] * len(queries) + [False])

@@ -157,7 +157,9 @@ def revocation_error(e):
 # What Show details may say about curl's own words: no address, host name (but GarlicSaves'), user name or token.
 _IPV4 = re.compile(r'(?<![\w.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![\w.])')
 _IPV6 = re.compile(r'(?<![\w:])(?=[0-9A-Fa-f:]*[0-9A-Fa-f])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?:%[\w.-]+)?(?![\w:])')
-_HOST = re.compile(r'(?<![\w./-])((?:[A-Za-z0-9-]+\.)+[A-Za-z][A-Za-z0-9-]*[A-Za-z])(?![\w-])')
+# A host name is never part of a path: not after '/' nor after a single backslash (C:\Windows\System32\curl.exe
+# stays, GitHub #280), but still after two or after \UNC\, where a Windows path names its server (\\server.lan\share).
+_HOST = re.compile(r'(?<![\w./-])(?:(?<!\\)|(?<=\\\\)|(?<=\\UNC\\)|(?<=\\unc\\))((?:[A-Za-z0-9-]+\.)+[A-Za-z][A-Za-z0-9-]*[A-Za-z])(?![\w-])')
 _USERINFO = re.compile(r'(://)[^/\s@]*@')
 
 

@@ -38,6 +38,7 @@ import garagepolicevariants as gpv
 import garagestock as gs
 import garagetracker as gt
 import money
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 M32 = 0xffffffff
@@ -517,7 +518,7 @@ const out = {
   add: gaAddNote(true), plain: gaAddNote(false)};
 console.log(JSON.stringify(out));
 """
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         out = json.loads(r.stdout)
         self.assertIn('advanced tracker', out['adv'])

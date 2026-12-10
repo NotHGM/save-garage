@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 UI = Path(__file__).resolve().parents[1] / 'ui' / 'app.js'
 SCRIPT = r"""
@@ -44,5 +45,5 @@ async function recover(server, browser) {
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class DraftRecovery(unittest.TestCase):
     def test_prefers_the_newest_copy_for_the_same_save(self):
-        proc = subprocess.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=30)
+        proc = nodescript.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=30)
         self.assertEqual(proc.returncode, 0, proc.stderr)

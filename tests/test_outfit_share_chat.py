@@ -159,7 +159,7 @@ class PxrpCodesInGameWrittenSaves(unittest.TestCase):
 class PageReadsTheSame(unittest.TestCase):
     def js(self, body):
         script = f"const S = require({json.dumps(str(JS))});\nconst out = (() => {{ {body} }})();\nconsole.log(JSON.stringify(out));"
-        r = subprocess.run(['node', '-'], input=script, capture_output=True, text=True, timeout=60)
+        r = subprocess.run(['node', '-'], input=script, capture_output=True, text=True, encoding='utf-8', timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 

@@ -33,6 +33,7 @@ import synth  # noqa: F401  (adds engine/ to sys.path)
 import copyedits
 import featurelib as fl
 import garage
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPESTA = '1044926f'
@@ -211,7 +212,7 @@ eval(take('  const GA_TRACKER_STATE = ', '  // the note on a police car picked t
 @unittest.skipUnless(shutil.which('node'), 'node is not installed')
 class ThePage(unittest.TestCase):
     def test_ui(self):
-        r = subprocess.run(['node', '-e', UI_SCRIPT, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', UI_SCRIPT, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_wiring(self):

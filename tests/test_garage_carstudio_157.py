@@ -23,6 +23,7 @@ import re
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
@@ -161,12 +162,12 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class StudioBehaviour(unittest.TestCase):
     def test_studio_in_node(self):
-        r = subprocess.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         self.assertIn('ok', r.stdout)
 
     def test_syntax(self):
-        r = subprocess.run(['node', '--check', str(UI)], capture_output=True, text=True)
+        r = subprocess.run(['node', '--check', str(UI)], capture_output=True, text=True, encoding='utf-8', errors='replace')
         self.assertEqual(r.returncode, 0, r.stderr)
 
 

@@ -29,6 +29,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'engine'))
 import featurelib as fl  # noqa: E402
 import outfitshare as osh  # noqa: E402
 import vehicleshare as vs  # noqa: E402
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
@@ -331,7 +332,7 @@ class StudioData(unittest.TestCase):
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class StudioListsBehaviour(unittest.TestCase):
     def test_in_node(self):
-        r = subprocess.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         out = json.loads(r.stdout.strip().splitlines()[-1])
         type(self).code = out['code']
@@ -353,7 +354,7 @@ class StudioListsBehaviour(unittest.TestCase):
         self.assertEqual(len(body), 9 + n + 4 * k)
 
     def test_old_readers_refuse_the_preset_code(self):
-        r = subprocess.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         code = json.loads(r.stdout.strip().splitlines()[-1])['code']
         for decode in (vs.decode, osh.decode):
@@ -372,7 +373,7 @@ class OldVersionsReject(unittest.TestCase):
         if not shutil.which('git') or not (ROOT / '.git').exists():
             self.skipTest('no git history here')
         for path, fn in (('engine/vehicleshare.py', 'decode'), ('engine/outfitshare.py', '_decode')):
-            r = subprocess.run(['git', 'show', 'v1.56.0:' + path], cwd=ROOT, capture_output=True, text=True)
+            r = subprocess.run(['git', 'show', 'v1.56.0:' + path], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
             if r.returncode:
                 self.skipTest('no v1.56.0 tag here')
             old = r.stdout

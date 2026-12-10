@@ -24,6 +24,14 @@ NO_PROXY_ENV = {n: '' for n in ('http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTP
                                 'no_proxy', 'NO_PROXY')}
 
 
+def proxy_env(**env):
+    """NO_PROXY_ENV with env set, env's names last: on Windows https_proxy and HTTPS_PROXY are the same variable, and
+    NO_PROXY_ENV's '' set after env's value would undo it (GitHub #280)."""
+    out = {k: v for k, v in NO_PROXY_ENV.items() if k not in env}
+    out.update(env)
+    return out
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(('127.0.0.1', 0))
@@ -97,7 +105,7 @@ class RealCurl(unittest.TestCase):
         d = e.detail
         self.assertIn('curl exit code: 7', d)               # couldn't connect
         self.assertIn('curl said: curl: (7)', d)
-        self.assertRegex(d, r'(?m)^curl: \S*curl \(curl \d+\.\d+')
+        self.assertRegex(d, r'(?m)^curl: \S*curl(?:\.exe)? \(curl \d+\.\d+')  # Windows: ...\System32\curl.exe
         self.assertIn('proxy: yes, http, from config.json', d)
         for leak in ('127.0.0.1', 'secret', 'user:'):
             self.assertNotIn(leak, d)
@@ -115,13 +123,16 @@ class RealCurl(unittest.TestCase):
         with self.assertRaises(garlic.SignInError) as c:
             first_code(g)
         d = c.exception.detail
-        self.assertIn('curl exit code: none (curl could not be started: No such file or directory)', d)
+        # the reason is the system's words, in its language on Windows (GitHub #280): only Save Garage's part is fixed
+        self.assertRegex(d, r'(?m)^curl exit code: none \(curl could not be started: [^\n]+\)$')
+        if os.name != 'nt':
+            self.assertIn('curl exit code: none (curl could not be started: No such file or directory)', d)
         self.assertIn('curl: /nonexistent/curl (curl --version gave nothing)', d)
 
 
 class Proxy(unittest.TestCase):
     def detect(self, server='https://garlicsaves.com', **env):
-        with patch.dict(os.environ, dict(NO_PROXY_ENV, **env)):
+        with patch.dict(os.environ, proxy_env(**env)):
             for k in [k for k, v in os.environ.items() if k.lower().endswith('_proxy') and not v]:
                 del os.environ[k]
             return garlic.Garlic.detect_proxy(server, with_source=True)
@@ -140,7 +151,7 @@ class Proxy(unittest.TestCase):
                          ('http://10.0.0.1:3128', 'http_proxy'))
 
     def test_the_garlic_keeps_where_its_proxy_came_from(self):
-        with patch.dict(os.environ, dict(NO_PROXY_ENV, https_proxy='http://10.0.0.1:3128')):
+        with patch.dict(os.environ, proxy_env(https_proxy='http://10.0.0.1:3128')):
             g = garlic.Garlic()
         self.assertEqual((g.proxy, g.proxy_from), ('http://10.0.0.1:3128', 'https_proxy'))
         self.assertEqual(garlic.Garlic(proxy='http://10.0.0.2:8080').proxy_from, 'config.json')
@@ -166,6 +177,22 @@ class Scrub(unittest.TestCase):
                      'curl: (77) error setting certificate file: /etc/ssl/certs/ca-certificates.crt',
                      'curl 7.88.1 (x86_64-pc-linux-gnu) libcurl/7.88.1 OpenSSL/3.0.20 zlib/1.2.13 nghttp2/1.52.0'):
             self.assertEqual(garlic.scrub_net(keep), keep)
+
+    def test_windows_file_names_stay(self):
+        # GitHub #280: a name after a backslash is a file, not a host; before 1.57.0 curl.exe became <host>
+        for keep in (r'curl: C:\windows\System32\curl.exe (curl 8.9.1 (Windows) libcurl/8.9.1 Schannel zlib/1.3 WinIDN)',
+                     r'curl: C:\Program Files\Git\mingw64\bin\curl.exe (curl 8.11.0)',
+                     r'curl: \\?\C:\Tools\curl-8.11.0_1-win64-mingw\bin\curl.exe (curl 8.11.0)',
+                     r'curl: (77) schannel: failed to open CA file C:\certs\ca-bundle.crt'):
+            self.assertEqual(garlic.scrub_net(keep), keep)
+
+    def test_a_windows_server_name_still_goes(self):
+        for path in (r'\\fileserver.corp.lan\tools\curl.exe', r'\\?\UNC\fileserver.corp.lan\tools\curl.exe'):
+            s = garlic.scrub_net('curl: %s (curl 8.11.0)' % path)
+            self.assertNotIn('fileserver', s)
+            self.assertIn('<host>', s)
+            self.assertIn('tools\\curl.exe (curl 8.11.0)', s)
+        self.assertEqual(garlic.scrub_net('via proxy.example.lan'), 'via <host>')
 
     def test_home_folder(self):
         home = os.path.expanduser('~')

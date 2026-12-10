@@ -23,6 +23,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
@@ -81,7 +82,7 @@ def manifest():
 
 
 def node(script, timeout=120):
-    r = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=timeout)
+    r = nodescript.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=timeout)
     if r.returncode != 0:
         raise AssertionError(r.stderr[-3000:])
     return json.loads(r.stdout.strip().splitlines()[-1])

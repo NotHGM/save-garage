@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import unittest
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTE = ('On an Xbox a player confirmed this works: a P-996 LAZER called this way arrived, and its weapons worked when '
@@ -83,7 +84,7 @@ class Text(unittest.TestCase):
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class Page(unittest.TestCase):
     def test_ps5_only_note(self):
-        result = subprocess.run(['node', '-e', UI_SCRIPT, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True,
+        result = nodescript.run(['node', '-e', UI_SCRIPT, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True,
                                 timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
 

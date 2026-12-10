@@ -24,6 +24,7 @@ import garage as g
 import garagearmed as garm
 import money
 from test_garage_aircraft_call import Synthetic, _record_model_of
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 VEHICLES = '/home/helm/sandbox/gamefiles/out/vehicles/vehicles/vehicles.json'
@@ -193,7 +194,7 @@ class Page(unittest.TestCase):
           'Vehicle weapons are picked on the weapon wheel: hold the weapon wheel button while in the vehicle.']
 
     def test_armed_option(self):
-        r = subprocess.run(['node', '-e', UI_SCRIPT, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', UI_SCRIPT, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_change_review_and_tidy(self):

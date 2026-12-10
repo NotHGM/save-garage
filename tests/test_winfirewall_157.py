@@ -21,6 +21,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
@@ -207,7 +208,7 @@ class Card(unittest.TestCase):
     JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 
     def node(self, src):
-        out = subprocess.run(['node', '-e', src], capture_output=True, text=True, timeout=60)
+        out = nodescript.run(['node', '-e', src], capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
         return json.loads(out.stdout)
 

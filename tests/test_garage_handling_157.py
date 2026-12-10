@@ -32,6 +32,7 @@ import test_garage_studiolists_157 as SL  # noqa: E402
 import synth  # noqa: E402,F401  (adds engine/ to sys.path)
 import featurelib as fl  # noqa: E402
 import garage  # noqa: E402
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
@@ -195,7 +196,7 @@ class SaveWrite(unittest.TestCase):
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class Behaviour(unittest.TestCase):
     def test_in_node(self):
-        r = subprocess.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', SCRIPT, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-3000:] + r.stdout[-2000:])
         self.assertEqual(r.stdout.strip().splitlines()[-1], 'ok')
 

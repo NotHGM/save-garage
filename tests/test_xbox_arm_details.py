@@ -49,11 +49,14 @@ class Arm(unittest.TestCase):
         self.assertNotIn('xbox_account_changed', native_bridge.ARM_SUSPECT)
 
     def test_machine_from_the_environment(self):
-        # off Windows (no IsWow64Process2) it falls back to the environment; the real processor comes first
-        with patch.object(native_bridge, 'os', SimpleNamespace(environ={'PROCESSOR_ARCHITECTURE': 'x86', 'PROCESSOR_ARCHITEW6432': 'ARM64'})):
-            self.assertEqual(native_bridge.native_machine(), 'ARM64')
-        with patch.object(native_bridge, 'os', SimpleNamespace(environ={'PROCESSOR_ARCHITECTURE': 'amd64'})):
-            self.assertEqual(native_bridge.native_machine(), 'AMD64')
+        # off Windows (no IsWow64Process2) it falls back to the environment; the real processor comes first. Windows'
+        # own IsWow64Process2 and registry are taken away, so this runs the same there (GitHub #280)
+        with patch('ctypes.WinDLL', create=True, side_effect=OSError('no kernel32 in this test')), \
+                patch.dict(sys.modules, {'winreg': None}):
+            with patch.object(native_bridge, 'os', SimpleNamespace(environ={'PROCESSOR_ARCHITECTURE': 'x86', 'PROCESSOR_ARCHITEW6432': 'ARM64'})):
+                self.assertEqual(native_bridge.native_machine(), 'ARM64')
+            with patch.object(native_bridge, 'os', SimpleNamespace(environ={'PROCESSOR_ARCHITECTURE': 'amd64'})):
+                self.assertEqual(native_bridge.native_machine(), 'AMD64')
 
     def test_powershell_is_the_machines_own(self):
         with tempfile.TemporaryDirectory() as root:

@@ -211,7 +211,7 @@ class ThePage(unittest.TestCase):
         self.assertIn('keep a backup of your save', app)
         for f in ('app.js', 'garage3d.js', 'viewer3d.js'):
             if shutil.which('node'):
-                r = subprocess.run(['node', '--check', str(ROOT / 'ui' / f)], capture_output=True, text=True)
+                r = subprocess.run(['node', '--check', str(ROOT / 'ui' / f)], capture_output=True, text=True, encoding='utf-8', errors='replace')
                 self.assertEqual(r.returncode, 0, r.stderr)
 
 

@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui'
@@ -66,7 +67,7 @@ def run_node(body):
     src = (UI / 'guns3d.js').as_uri()
     script = ("const G = await import(%s);\nconst M = %s;\nconst base = 'https://a.example/w/';\nconst W = G.readWeapons(M, base);\n"
               "const urls = a => a.files.map(f => f.src.url.replace(base, ''));\n%s") % (json.dumps(src), json.dumps(SAMPLE), body)
-    r = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
+    r = nodescript.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
     if r.returncode:
         raise AssertionError(r.stderr)
     return json.loads(r.stdout.strip().splitlines()[-1])
@@ -207,7 +208,7 @@ class ViewerSwap(unittest.TestCase):
             test = VIEWER_TEST.replace('GPATH', json.dumps((UI / 'guns3d.js').as_uri()))
             head = 'const M = %s, GUN = %s, SUP = %s;\n' % (json.dumps(SAMPLE), json.dumps(GUN), json.dumps(SUP1))
             (p / 'test.mjs').write_text(head + test, 'utf-8')
-            r = subprocess.run([NODE, str(p / 'test.mjs')], capture_output=True, text=True, timeout=60, cwd=d)
+            r = subprocess.run([NODE, str(p / 'test.mjs')], capture_output=True, text=True, encoding='utf-8', timeout=60, cwd=d)
             if r.returncode:
                 raise AssertionError(r.stderr or r.stdout)
             cls.out = json.loads(r.stdout.strip().splitlines()[-1])
@@ -231,7 +232,7 @@ class ViewerSwap(unittest.TestCase):
 
 
 def git_show(path):
-    r = subprocess.run(['git', 'show', 'v1.56.0:' + path], cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run(['git', 'show', 'v1.56.0:' + path], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
     return r.stdout if r.returncode == 0 else None
 
 
@@ -267,7 +268,7 @@ class OlderPage(unittest.TestCase):
             b = dict(SAMPLE, vehicles=veh)
             script = ("const G = await import(%s);\nconst base = 'https://a.example/w/';\n"
                       "console.log(JSON.stringify([G.readGarage(%s, base), G.readGarage(%s, base)]));") % (json.dumps(p.as_uri()), json.dumps(a), json.dumps(b))
-            r = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
+            r = nodescript.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stderr)
             x, y = json.loads(r.stdout)
             self.assertEqual(x, y)
@@ -300,7 +301,7 @@ class Wiring(unittest.TestCase):
         if not NODE:
             self.skipTest('Node.js is not installed')
         for f in ('app.js', 'guns3d.js', 'viewer3d.js'):
-            r = subprocess.run([NODE, '--check', str(UI / f)], capture_output=True, text=True)
+            r = subprocess.run([NODE, '--check', str(UI / f)], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(r.returncode, 0, (f, r.stderr))
 
     def test_strings_in_all_twelve_languages(self):

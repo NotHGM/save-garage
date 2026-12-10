@@ -70,7 +70,7 @@ def folder(root, savedata, system, blocks, name='sdimg_SAVEDATASARC0003', **kw):
 
 
 def snapshot(top):
-    return {str(p.relative_to(top)): p.read_bytes() for p in sorted(pathlib.Path(top).rglob('*')) if p.is_file()}
+    return {p.relative_to(top).as_posix(): p.read_bytes() for p in sorted(pathlib.Path(top).rglob('*')) if p.is_file()}
 
 
 class Counts(unittest.TestCase):

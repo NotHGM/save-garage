@@ -17,6 +17,7 @@ import synth
 import featurelib as fl
 import garage
 import garagedata as gd
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 M32 = 0xffffffff
 
@@ -458,7 +459,7 @@ console.log(JSON.stringify({texts: texts.map(t => lay(gaParsePlate(t))), boxes: 
             self.skipTest('node is not installed')
         ui = pathlib.Path(__file__).resolve().parents[1] / 'ui' / 'app.js'
         shown = ('2F    2F', 'PARTYGRL', ' PARTYGR', 'AB   CDE', 'EN4  76T', 'ABC  DE', 'J26 4B7', 'RHINO 01')
-        out = json.loads(subprocess.run(['node', '-e', self.NODE, str(ui), json.dumps([self.TEXTS, self.BOXES, shown])],
+        out = json.loads(nodescript.run(['node', '-e', self.NODE, str(ui), json.dumps([self.TEXTS, self.BOXES, shown])],
                                         capture_output=True, text=True, check=True).stdout)
 
         def engine(t):

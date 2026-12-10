@@ -25,6 +25,7 @@ import featurelib as fl
 import garage as g
 import test_garage_standout as ts
 import test_garage_tracker as tt
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
@@ -82,7 +83,7 @@ console.log(JSON.stringify(out));
 class Page(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        r = subprocess.run(['node', '-e', NODE, str(UI)], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', NODE, str(UI)], capture_output=True, text=True, timeout=60)
         if r.returncode:
             raise AssertionError(r.stderr)
         cls.out = json.loads(r.stdout)

@@ -27,6 +27,7 @@ import savedit
 from money import joaat as J
 from test_garage_upgrades import _make_garage_save
 from test_vehicles_all_discovered import veh_save
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
@@ -195,7 +196,7 @@ class ThePage(unittest.TestCase):
                                                           'slotModel': fl.hexid(BANSHEE)}]})
         except fl.FeatureError as e:
             detail = e.detail
-        p = subprocess.run(['node', '-e', PAGE, str(UI)], input=json.dumps({'cat': cat, 'detail': detail}),
+        p = nodescript.run(['node', '-e', PAGE, str(UI)], input=json.dumps({'cat': cat, 'detail': detail}),
                            capture_output=True, text=True, timeout=120)
         if p.returncode:
             raise AssertionError(p.stderr)

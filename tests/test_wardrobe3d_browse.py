@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import unittest
 from pathlib import Path
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = Path(__file__).resolve().parents[1]
 WD = ROOT / 'ui' / 'wardrobe'
@@ -45,7 +46,7 @@ const doc = JSON.parse(readFileSync(%s, 'utf8'));
 ''' % tuple(json.dumps(x) for x in (str(ROOT / 'tests') + '/', str(ROOT / 'ui' / 'garmentsearch.js'), (WD / 'browse.js').as_uri(),
                                     (WD / 'viewer.js').as_uri(), (ROOT / 'tests' / 'wardrobe3d_browse_fixture.mjs').as_uri(),
                                     str(ROOT / 'tests' / 'fixtures' / 'wardrobe3d_browse.json')))
-    r = subprocess.run([NODE, '--input-type=module', '-e', pre + body], capture_output=True, text=True, timeout=120)
+    r = nodescript.run([NODE, '--input-type=module', '-e', pre + body], capture_output=True, text=True, timeout=120)
     if r.returncode != 0:
         raise AssertionError(r.stderr)
     return json.loads(r.stdout)

@@ -20,6 +20,7 @@ import featurelib as fl
 import garage
 import garagepolicevariants as gpv
 import models3d
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TESTED = {"Police '19 Buffalo", 'Police Tempesta', 'Police Lowline', 'Enforcer Coquette', 'Valiant Tempesta', "Police '19 Buffalo slicktop (config 7)",
@@ -190,7 +191,7 @@ class TheEditor(unittest.TestCase):
     def node(self, body):
         src = (ROOT / 'ui' / 'garage3d.js').as_uri()
         script = "const G = await import(%s);\nconst M = %s;\n%s" % (json.dumps(src), json.dumps(SAMPLE), body)
-        r = subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
@@ -291,7 +292,7 @@ freeSpots = 5;
 const r2 = gpAddAll('F', 'all');
 console.log(JSON.stringify({mPol, mAll, mSlick, r1, mAfter, r2, picked: Object.keys(g.add).length}));
 """
-        r = subprocess.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         out = json.loads(r.stdout)
         # owned Police Tempesta is skipped; only Lowline + slicktop are missing for 'police', plus Ambulance for 'all'

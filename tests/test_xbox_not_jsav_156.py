@@ -306,7 +306,7 @@ class TheCard(unittest.TestCase):
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
         self.assertIn('xbox_not_jsav: PLAT_UNREADABLE', js)
         self.assertIn("if (raw === 'xbox_not_jsav' && ctx.kind === 'xbox')", js)
-        r = subprocess.run(['node', '--check', str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True)
+        r = subprocess.run(['node', '--check', str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, encoding='utf-8', errors='replace')
         self.assertEqual(r.returncode, 0, r.stderr)
 
 

@@ -26,6 +26,7 @@ import garage
 import garagemods as gm
 import garagepartswap as gps
 import money
+import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 J = garage.J
@@ -322,7 +323,7 @@ class ThreeD(unittest.TestCase):
         script = ("const G = await import(%s);\nconst R = G.readGarage(%s, 'https://a.example/w/');\n"
                   "const urls = a => a.map(f => [f.src.url.replace('https://a.example/w/', ''), f.role, !!f.foreign, !!f.ref]);\n%s"
                   % (json.dumps(src), json.dumps(sample), body))
-        r = subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
+        r = nodescript.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
@@ -364,7 +365,7 @@ class ThePage(unittest.TestCase):
         self.assertIn('export function fitForeign(car)', viewer)
         self.assertIn('fitForeign(car);', viewer)
         for f in ('app.js', 'garage3d.js', 'viewer3d.js'):
-            r = subprocess.run(['node', '--check', str(ROOT / 'ui' / f)], capture_output=True, text=True) if shutil.which('node') else None
+            r = subprocess.run(['node', '--check', str(ROOT / 'ui' / f)], capture_output=True, text=True, encoding='utf-8', errors='replace') if shutil.which('node') else None
             if r:
                 self.assertEqual(r.returncode, 0, r.stderr)
 

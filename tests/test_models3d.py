@@ -204,12 +204,12 @@ class Endpoints(unittest.TestCase):
 class Vendored(unittest.TestCase):
     def test_three_is_the_npm_release_unmodified(self):
         base = ROOT / 'ui' / 'vendor' / 'three'
-        got = {str(p.relative_to(base)): hashlib.sha256(p.read_bytes()).hexdigest() for p in base.rglob('*') if p.is_file()}
+        got = {p.relative_to(base).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in base.rglob('*') if p.is_file()}
         self.assertEqual(got, THREE)
 
     def test_meshopt_decoder_is_the_npm_release_unmodified(self):
         base = ROOT / 'ui' / 'vendor' / 'meshoptimizer'
-        got = {str(p.relative_to(base)): hashlib.sha256(p.read_bytes()).hexdigest() for p in base.rglob('*') if p.is_file()}
+        got = {p.relative_to(base).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in base.rglob('*') if p.is_file()}
         self.assertEqual(got, MESHOPT)
         self.assertIn('MIT License', (base / 'LICENSE.md').read_text('utf-8'))
 
