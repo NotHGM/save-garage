@@ -305,6 +305,11 @@ function bdPref() { try { return localStorage.getItem(BD_PREF) || ''; } catch { 
 function bdSetPref(v) { try { localStorage.setItem(BD_PREF, v); } catch { /* private mode: this page only */ } }
 const saveData = () => !!(typeof navigator !== 'undefined' && navigator.connection?.saveData);
 export function simpleBackground() { const p = bdPref(); return p === '1' || p === 'auto' || (!p && saveData()); }
+// a car view's room (1.57.0): 'room' the game's mod shop (the default) or 'hall', the studio hall built in code (from
+// expcodes' fork); remembered in localStorage for every car view. Simple background still wins over both
+const BD_KIND = 'sg.backdrop.kind';
+export function backdropStyle() { try { return localStorage.getItem(BD_KIND) === 'hall' ? 'hall' : 'room'; } catch { return 'room'; } }
+export function setBackdropStyle(v) { try { localStorage.setItem(BD_KIND, v === 'hall' ? 'hall' : 'room'); } catch { /* private mode: this page only */ } }
 // per room: the clear colour around it, image-based light, the studio lights' colour and strength, the room's lamps
 // (point lights from the file's own, hd only) and how much the room's materials are toned down, so the subject (lit by
 // the key and a rim light) stays the brightest thing in view
@@ -312,6 +317,9 @@ const BD_LOOK = {
   wardrobe: {bg: 0x0c0806, env: 0.38, key: [0xffe6cc, 2.3], fill: [0xffd9b0, 0.5], rim: [0xffcf9a, 1.9], lamps: 3, lamp: 2.2, tone: 0.78},
   garage: {bg: 0x0a0b0d, env: 0.62, key: [0xffffff, 1.25], fill: [0xe4ecff, 0.35], rim: [0xd2deff, 0.8], lamps: 2, lamp: 6, tone: 0.82},
 };
+// the studio hall's own light (1.57.0, expcodes' fork's values for his hall): brighter image-based light from the hall
+// itself, a warm key and a fuller fill, and its materials as built (no toning down)
+const HALL_LOOK = {bg: 0x08090a, env: 1.7, key: [0xfff8ee, 1.5], fill: [0xffffff, 0.55], rim: [0xf2f5ff, 0.8], lamps: 0, lamp: 0, tone: 1};
 // where a lone garment's body would stand: the floor under the skeleton's root, in the files' body space
 const BODY_FLOOR = -1.03;
 
@@ -981,6 +989,8 @@ export class Viewer {
     this.bd = {kind: BD_LOOK[kind] ? kind : null, root: null, chunks: [], lamps: [], on: false, state: 'idle', job: 0, btn: null,
       saved: null, colours: [this.key.color.clone(), this.fill.color.clone(), this.rim.color.clone()], timer: 0};
   }
+  // the room's look (BD_LOOK); the Showroom's studio hall has its own
+  get bdL() { return BD_LOOK[this.bd?.kind] || BD_LOOK.garage; }
   get bdSrc() {
     if (!this.bd?.kind) return null;
     let all = null;
@@ -1076,7 +1086,7 @@ export class Viewer {
   // the file's chunks: floor and ceiling always drawn (the ceiling not from above it), the slices cut away towards the
   // camera; nothing in the room casts a shadow or takes the studio's shadow map (the floor shadow is the Viewer's own)
   bdAdopt(obj) {
-    const L = BD_LOOK[this.bd.kind], root = new THREE.Group();
+    const L = this.bdL, root = new THREE.Group();
     root.name = 'backdrop';
     root.add(obj);
     obj.updateMatrixWorld(true);
@@ -1136,7 +1146,7 @@ export class Viewer {
   }
   // the room's light over the viewer's: base: the light settings just changed (setLights), take them as the new base
   bdLook(on, base = false) {
-    const B = this.bd, L = BD_LOOK[B.kind], c = this.controls;
+    const B = this.bd, L = this.bdL, c = this.controls;
     if (on) {
       if (!B.saved || base) B.saved = {bg: B.saved?.bg ?? this.scene.background, env: this.scene.environmentIntensity,
         key: this.key.intensity, fill: this.fill.intensity, rim: this.rim.intensity, fillOn: this.fill.visible, rimOn: this.rim.visible,
@@ -1351,6 +1361,114 @@ export function fitForeign(car) {
   return lost;
 }
 
+// ---- THE STUDIO HALL (1.57.0, garagefeel): a workshop hall built in code, from expcodes' fork "Save Garage: My Mods
+// edition" (https://github.com/expcodes/save-garage, ui/viewer3d.js garageRoom, GPL-3.0, credited in CREDITS.md), kept
+// as he wrote it. Nothing is fetched: a concrete floor, panelled walls with roller doors, steel columns, a dark ceiling
+// with rows of strip lights and a few props, its pictures drawn on canvases. It is the "Studio hall" choice of a car
+// view's background (backdropStyle below); the game's own mod shop room stays the default. The hall is also what the
+// paint reflects while it shows (Showroom.bdLoad). Its groups are named like the room file's chunks (bd_floor,
+// bd_ceil, bd_wall), so the cut-away towards the camera works the same.
+const HALL_SRC = {url: 'built:hall', lights: []};
+function garageRoom(aniso = 1, texSize = 1024) {
+  let seed = 20261209;
+  const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const tex = (w, h, draw, rx = 1, ry = 1) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
+    return t;
+  };
+  const X = 11, Z = 13, H = 6.2, TILE = 5.5, FLOOR = 70;
+  // poured concrete: one slab per tile, its joint on two edges; mottled, fine-grained, a few old stains
+  const concrete = tex(texSize, texSize, (g, w, h) => {
+    g.fillStyle = '#6f7275'; g.fillRect(0, 0, w, h);
+    const blot = (x, y, r, col) => { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
+      const q = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = q; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } };
+    for (let i = 0; i < 180; i++) blot(rnd() * w, rnd() * h, w * (0.04 + rnd() * 0.2), rnd() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)');
+    for (let i = 0; i < 9; i++) blot(rnd() * w, rnd() * h, w * (0.015 + rnd() * 0.05), 'rgba(20,18,15,0.22)');
+    const im = g.getImageData(0, 0, w, h), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 18; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    g.putImageData(im, 0, 0);
+    const j = Math.max(2, Math.round(w / 340));
+    g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, 0, w, j); g.fillRect(0, 0, j, h);
+    g.fillStyle = 'rgba(255,255,255,0.1)'; g.fillRect(0, j, w, 1); g.fillRect(j, 0, 1, h);
+  }, FLOOR / TILE, FLOOR / TILE);
+  // ribbed wall cladding: eight ribs a tile, each a soft light-to-shade roll
+  const ribs = tex(512, 64, (g, w, h) => {
+    for (let k = 0; k < 8; k++) { const x = k * w / 8, q = g.createLinearGradient(x, 0, x + w / 8, 0);
+      q.addColorStop(0, '#7f8388'); q.addColorStop(0.45, '#a3a7ac'); q.addColorStop(0.8, '#8a8e93'); q.addColorStop(1, '#5d6064');
+      g.fillStyle = q; g.fillRect(x, 0, w / 8 + 1, h); }
+  });
+  // a roller door's slats
+  const slats = tex(64, 64, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h);
+    q.addColorStop(0, '#3b3e42'); q.addColorStop(0.12, '#8d9196'); q.addColorStop(0.7, '#74787d'); q.addColorStop(1, '#2c2e31');
+    g.fillStyle = q; g.fillRect(0, 0, w, h); });
+  const hazard = tex(256, 256, (g, w, h) => { g.fillStyle = '#d9a514'; g.fillRect(0, 0, w, h); g.fillStyle = '#17181a';
+    for (let k = -2; k < 4; k++) { g.beginPath(); g.moveTo(k * w / 2, h); g.lineTo(k * w / 2 + w / 4, h); g.lineTo(k * w / 2 + w / 4 + w, 0); g.lineTo(k * w / 2 + w, 0); g.fill(); } });
+  const std = o => new THREE.MeshStandardMaterial(o);
+  const M = {
+    floor: std({map: concrete, roughness: 0.42, metalness: 0}),
+    clad: std({map: ribs, roughness: 0.55, metalness: 0.35}),
+    band: std({color: 0x3b3f45, roughness: 0.7, metalness: 0}),
+    stripe: std({color: 0x9c1f1f, roughness: 0.5, metalness: 0}),
+    steel: std({color: 0x1d2024, roughness: 0.5, metalness: 0.6}),
+    ceil: std({color: 0x1b1e22, roughness: 0.9, metalness: 0}),
+    door: std({map: slats, roughness: 0.45, metalness: 0.6}),
+    hazard: std({map: hazard, roughness: 0.6, metalness: 0}),
+    lamp: std({color: 0x000000, emissive: 0xfff6e8, emissiveIntensity: 16, roughness: 1, metalness: 0}),
+    red: std({color: 0xa11d1d, roughness: 0.38, metalness: 0.4}),
+    rubber: std({color: 0x0e0e0f, roughness: 0.92, metalness: 0}),
+    blue: std({color: 0x1d477c, roughness: 0.45, metalness: 0.5}),
+    bench: std({color: 0x34373b, roughness: 0.6, metalness: 0.3}),
+  };
+  const root = new THREE.Group(); root.name = 'garage_room';
+  const grp = (n, to = root) => { const g = new THREE.Group(); g.name = n; to.add(g); return g; };
+  const put = (to, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); to.add(m); return m; };
+  const box = (to, mat, w, h, d, x, y, z) => put(to, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  // the floor runs on past the walls: with a wall cut away the hall still ends in floor, not in nothing
+  const fl = put(grp('bd_floor'), new THREE.PlaneGeometry(FLOOR, FLOOR), M.floor, 0, 0, 0); fl.rotation.x = -Math.PI / 2;
+  const cg = grp('bd_ceil');
+  const ce = put(cg, new THREE.PlaneGeometry(X * 2, Z * 2), M.ceil, 0, H, 0); ce.rotation.x = Math.PI / 2;
+  for (let z = -Z + 1.6; z < Z; z += 3.25) box(cg, M.steel, X * 2, 0.26, 0.14, 0, H - 0.3, z);
+  for (const z of [-9.6, -4.8, 0, 4.8, 9.6]) for (const x of [-6.4, 0, 6.4]) {
+    box(cg, M.lamp, 2.7, 0.05, 0.3, x, H - 0.95, z);
+    box(cg, M.steel, 2.8, 0.1, 0.4, x, H - 0.87, z);
+  }
+  // a wall, looked at from inside: x along it, the hall on its +z side
+  const wall = (len, x, z, ry, doors) => {
+    const g = grp('bd_wall'); g.position.set(x, 0, z); g.rotation.y = ry;
+    const clad = M.clad.clone(); clad.map = ribs.clone(); clad.map.repeat.set(len / 1.6, 1); clad.map.needsUpdate = true;
+    put(g, new THREE.PlaneGeometry(len, H - 1.2), clad, 0, 1.2 + (H - 1.2) / 2, 0);
+    put(g, new THREE.PlaneGeometry(len, 1.2), M.band, 0, 0.6, 0);
+    put(g, new THREE.PlaneGeometry(len, 0.16), M.stripe, 0, 1.3, 0.004);
+    for (let c = -len / 2 + TILE / 2; c < len / 2; c += TILE) {
+      if (doors && Math.abs(Math.abs(c) - 2.75) < 0.1) continue;
+      box(g, M.steel, 0.3, H, 0.3, c, H / 2, 0.15);
+      box(g, M.hazard, 0.32, 0.9, 0.32, c, 0.45, 0.15);
+    }
+    if (doors) for (const dx of [-5.5, 5.5]) {
+      const dm = M.door.clone(); dm.map = slats.clone(); dm.map.repeat.set(1, 38); dm.map.needsUpdate = true;
+      put(g, new THREE.PlaneGeometry(4.4, 3.8), dm, dx, 1.9, 0.02);
+      box(g, M.steel, 0.16, 3.96, 0.2, dx - 2.28, 1.98, 0.08); box(g, M.steel, 0.16, 3.96, 0.2, dx + 2.28, 1.98, 0.08);
+      box(g, M.steel, 4.72, 0.4, 0.34, dx, 4.0, 0.15);
+      box(g, M.hazard, 4.4, 0.12, 0.04, dx, 0.06, 0.04);
+    }
+    return g;
+  };
+  wall(X * 2, 0, -Z, 0, true); wall(X * 2, 0, Z, Math.PI, true);
+  wall(Z * 2, -X, 0, Math.PI / 2, false); wall(Z * 2, X, 0, -Math.PI / 2, false);
+  // along the side walls: tool chests and a bench, drums, stacked tyres
+  const pg = grp('props');
+  for (const z of [-7.2, -5.8, 6.4]) { box(pg, M.red, 0.62, 0.98, 1.25, -X + 0.55, 0.49, z); box(pg, M.steel, 0.66, 0.05, 1.29, -X + 0.55, 1.0, z); }
+  box(pg, M.bench, 0.85, 0.06, 3.2, -X + 0.6, 0.92, 1.4); for (const z of [-0.1, 2.9]) box(pg, M.steel, 0.75, 0.9, 0.08, -X + 0.6, 0.45, z);
+  const drum = new THREE.CylinderGeometry(0.29, 0.29, 0.88, 28), tyre = new THREE.CylinderGeometry(0.34, 0.34, 0.23, 32);
+  for (const z of [1.2, 1.9, 2.6]) put(pg, drum, z === 1.9 ? M.red : M.blue, X - 0.6, 0.44, z);
+  for (const [z, n] of [[-6.6, 5], [-5.8, 4], [-5.0, 5], [7.4, 3]]) for (let k = 0; k < n; k++) put(pg, tyre, M.rubber, X - 0.7, 0.115 + k * 0.235, z);
+  return root;
+}
+
 export class Showroom extends Viewer {
   constructor(host, {quality = 'web', spin, ...o} = {}) {
     // the Viewer's own floor stays off: the showroom has its own (stage()); quality is set below, by setQuality
@@ -1388,6 +1506,55 @@ export class Showroom extends Viewer {
     this.setQuality(this.quality);
   }
 
+  // THE STUDIO HALL (1.57.0): with "Studio hall" picked, the room is the hall built in code (garageRoom above, from
+  // expcodes' fork), not the game's mod shop file; the hall then becomes what the paint reflects, seen from a car's
+  // height in the hall's own light, as in his fork
+  get bdSrc() { return this.bd?.kind === 'garage' && backdropStyle() === 'hall' ? HALL_SRC : super.bdSrc; }
+  get bdL() { return this.bdSrc === HALL_SRC ? HALL_LOOK : super.bdL; }
+  async bdLoad(job) {
+    if (this.bdSrc !== HALL_SRC) return super.bdLoad(job);
+    try {
+      if (job !== this.bd.job || !this.renderer) return;
+      const hd = this.quality === 'hd', room = garageRoom(hd ? this.anisotropy : Math.min(this.anisotropy, 4), hd && !this.phone ? 2048 : 1024);
+      const sc = new THREE.Scene(), pm = new THREE.PMREMGenerator(this.renderer);
+      room.position.y = -1.1; sc.add(room, new THREE.AmbientLight(0xffffff, 2.4));
+      this.bd.env = pm.fromScene(sc, 0.02, 0.1, 120).texture;
+      pm.dispose(); sc.remove(room); room.position.y = 0;
+      if (job !== this.bd.job || !this.renderer) { disposeTree(room); return; }
+      this.bdAdopt(room);
+      this.bd.state = 'ready';
+      if (simpleBackground()) { this.bdButton(); return; }
+      this.bdPlace(); this.bdShow(true); this.render(); this.bdButton(); this.bdCheckSpeed();
+    } catch { if (job === this.bd.job) { this.bd.state = 'failed'; this.bdButton(); } }
+  }
+  bdLook(on, base) {
+    super.bdLook(on, base);
+    this.scene.environment = on && this.bd.env ? this.bd.env : this.envMap;
+  }
+  // a vehicle too long for the hall (an airliner, a train): the hall grows with it
+  bdPlace() {
+    super.bdPlace();
+    const r = this.bd.root, car = this.vehicle?.root;
+    if (!r || !car || this.bdSrc !== HALL_SRC) return;
+    const size = new THREE.Box3().setFromObject(car, true).getSize(new THREE.Vector3());
+    r.scale.setScalar(Math.max(1, Math.max(size.x, size.z) / 13, size.y / 4.6));
+    r.updateMatrixWorld(true);
+  }
+  bdDispose() { this.bd?.env?.dispose(); if (this.bd) this.bd.env = null; super.bdDispose(); }
+  // the background picked again (the game's room or the studio hall): the room in view now goes, the new one loads
+  setBackdropStyle(v) {
+    setBackdropStyle(v);
+    const B = this.bd;
+    if (!B?.kind || !this.renderer) return;
+    if (B.on) this.bdShow(false);
+    B.job++;
+    if (B.root) { this.scene.remove(B.root); disposeTree(B.root); B.lamps.forEach(l => l.dispose?.()); }
+    B.env?.dispose(); B.env = null;
+    B.root = null; B.chunks = []; B.lamps = []; B.state = 'idle';
+    this.scene.environment = this.envMap;
+    this.bdSync();
+    this.render();
+  }
   get phone() { return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; }
   // 'simple' keeps a view made on Simple as it is (its smoothing is set when it is made: the page makes a new one)
   setQuality(q) {

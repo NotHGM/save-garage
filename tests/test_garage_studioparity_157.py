@@ -49,7 +49,7 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   assert.match(h, /data-act="st-mg-from" data-m="11223344"[\\s\\S]*?1 shared parts/);
   stAct({dataset: {act: 'st-mg-from', m: '11223344'}});
   h = stEditor(s, {});
-  assert.match(h, /data-act="st-mg-cat" data-slot="bumper_f"/); assert.match(h, /data-slot="wheel_width"><span class="st-row-n">Wheel width<span class="st-only">Experimental/);
+  assert.match(h, /data-act="st-mg-cat" data-slot="bumper_f"/); assert.match(h, /data-slot="wheel_width"><span class="st-row-n"><span class="st-row-t">Wheel width<\\/span><span class="st-row-tags">Experimental/);
   // a part our 3D data has: the Workbench's merge (its slot's key, pmWords), drawn; again: off; each one Undo step
   stAct({dataset: {act: 'st-mg-cat', slot: 'bumper_f'}});
   h = stEditor(s, {}); assert.match(h, /data-act="st-mg-pick" data-m="11223344" data-slot="bumper_f" data-w="0000000e"><span class="st-opt-n" data-no-i18n>Elegy bumper<\\/span><span class="st-tag">Its factory part/);
