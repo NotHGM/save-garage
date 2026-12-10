@@ -693,8 +693,8 @@ export function create(ctx = {}) {
       offs.push(bus.on('char:change', () => { S.stale = true; if (dlg?.open) { draw(); if (tab === 'share' && code()) remake(); } }));
       offs.push(bus.on('host:update', () => { if (engine()) loadOe().then(() => { if (dlg?.open) draw(); }); else oe = null; }));
     }
-    if (typeof window !== 'undefined') {
-      const onHash = () => { if (String(location.hash).startsWith(LINK_PREFIX)) linkRun = fromAddress(); };
+    if (typeof window !== 'undefined' && typeof location !== 'undefined') {     // a page (not Node, not a stand-in DOM)
+      const onHash = () => { if (!ctx.signal?.aborted && String(location.hash).startsWith(LINK_PREFIX)) linkRun = fromAddress(); };
       window.addEventListener('hashchange', onHash, ctx.signal ? {signal: ctx.signal} : undefined);
       if (!ctx.signal) offs.push(() => window.removeEventListener('hashchange', onHash));
       setTimeout(onHash, 0);                                   // after the shell has wired its own buttons
@@ -705,7 +705,7 @@ export function create(ctx = {}) {
     clearTimeout(S.timer);
     S.making = 0;
     try { if (dlg?.open) dlg.close(); } catch { /* gone */ }
-    dlg?.remove(); dlg = null; el = null;
+    dlg?.remove?.(); dlg = null; el = null;
     if (S.url) { try { URL.revokeObjectURL(S.url); } catch { /* gone */ } }
     S.url = ''; S.blob = null; S.res = null;
     void linkRun;
