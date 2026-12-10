@@ -21,6 +21,7 @@ import json
 import re
 import uuid
 from urllib.parse import urlencode
+from .errors import native_parts
 from .common import (GTA6_NAME, GTA6_PFN, GTA6_SCID, GTA6_SCID_SUFFIX, GTA6_TITLE_ID, ToolError, require_gta6,
                      target_metadata)
 
@@ -149,6 +150,11 @@ def discover(broker, report=None):
                 report['inHistory'] = report['inHistory'] or played(found)
         except Unanswered as e:
             report['lookup'] = str(e)
+        except ToolError as e:
+            # the history answered, so a lookup the broker couldn't make (refused, signing or sending failed) doesn't end
+            # the sign-in: GTA VI's own ids are used, and the details say the lookup failed and where
+            parts = native_parts(str(e))
+            report['lookup'] = 'failed (%s)' % ('%s %s' % (parts['stage'], parts['hresult']) if parts else type(e).__name__)
     target, filled = gta6_target(entry or {}, xuid)
     report['filled'] = filled
     if entry is None:

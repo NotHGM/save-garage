@@ -142,6 +142,19 @@ class Discovery(unittest.TestCase):
         self.assertEqual(report['history'], 'HTTP 403')
         self.assertEqual(g['source'], 'lookup')
 
+    def test_a_lookup_the_broker_refuses_isnt_the_end(self):
+        class Refusing(TitleHub):
+            def exchange(self, payload):
+                if 'titleid(' in payload['url']:
+                    self.sent.append(payload)
+                    raise ToolError('Native request failed: 0x80131501 / Validate / System.Management.Automation.RuntimeException / '
+                                    'Broker target outside confirmed account/title')
+                return super().exchange(payload)
+        report = {}
+        g = discovery.discover(Refusing([others(2)]), report)[0]
+        self.assertEqual((g['source'], report['lookup']), ('known', 'failed (Validate 0x80131501)'))
+        self.assertIn('direct lookup: failed (Validate 0x80131501)', discovery.summary(report))
+
     def test_pages_are_followed(self):
         report = {}
         hub = TitleHub([others(100), others(100, 101), [GTA]])
