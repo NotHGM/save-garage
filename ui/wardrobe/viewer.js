@@ -97,7 +97,7 @@ export function create(ctx = {}) {
       <pre class="wdx-perf" data-wdx-perf data-no-i18n hidden></pre>
       <div class="wdx-cams" role="toolbar" aria-label="3D view controls">
         <div class="wdx-cams-row">${CAMERAS.map(camBtn).join('')}</div>
-        <div class="wdx-cams-row wdx-cams-tools" dir="ltr">${ico('dpad-left', 'Turn left', 'data-wdx-turn="-1"')}${ico('dpad-right', 'Turn right', 'data-wdx-turn="1"')}${ico('minus', 'Zoom out', 'data-wdx-zoom="1"')}${ico('plus', 'Zoom in', 'data-wdx-zoom="-1"')}${ico('refresh', 'Turntable', 'data-wdx-spin aria-pressed="false"')}${ico('restore', 'Reset view', 'data-wdx-reset')}</div>
+        <div class="wdx-cams-row wdx-cams-tools">${ico('dpad-left', 'Turn left', 'data-wdx-turn="-1"')}${ico('dpad-right', 'Turn right', 'data-wdx-turn="1"')}${ico('minus', 'Zoom out', 'data-wdx-zoom="1"')}${ico('plus', 'Zoom in', 'data-wdx-zoom="-1"')}${ico('refresh', 'Turntable', 'data-wdx-spin aria-pressed="false"')}${ico('restore', 'Reset view', 'data-wdx-reset')}</div>
       </div>
     </div>`);
     const $ = s => el.querySelector(s);

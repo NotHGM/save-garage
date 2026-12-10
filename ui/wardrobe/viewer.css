@@ -1,7 +1,7 @@
 /* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
    The new Wardrobe's 3D stage (lane A; ui/wardrobe/CONTRACT.md, "viewer.js"): the canvas, the camera bar, the HD
    indicator, the Preview mark, the loading silhouette and the messages. Logical properties only, so Arabic mirrors the
-   bar; the 3D picture is never mirrored, and the turn buttons keep left and right as they are on the model. */
+   bar and the tools column; the 3D picture is never mirrored. */
 .wdx-view { position: absolute; inset: 0; overflow: hidden; container-type: size; container-name: wdx-stage; }
 .wdx-canvas { position: absolute; inset: 0; outline: none; touch-action: none; cursor: grab; }
 .wdx-canvas:active { cursor: grabbing; }
@@ -56,8 +56,8 @@
   background: linear-gradient(0deg, color-mix(in srgb, var(--sg-night-950) 70%, transparent), transparent);
 }
 .wdx-cams-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; max-inline-size: 100%; pointer-events: auto; padding-block: 2px; }
-/* turn, zoom, turntable and reset: a column at the stage's side, above the presets (physical right: the turn arrows
-   keep left and right as on the model, so the column is left to right in Arabic too) */
+/* turn, zoom, turntable and reset: a column at the stage's inline-end side, above the presets (lighting's controls
+   sit at the inline-start side); it mirrors in Arabic as the contract asks */
 .wdx-cams-tools { position: absolute; inset-block-end: 100%; inset-inline-end: var(--sg-space-2, .5rem); flex-direction: column; flex-wrap: nowrap;
   padding: .25rem; border-radius: var(--sg-radius-pill); background: color-mix(in srgb, var(--sg-night-950) 55%, transparent); }
 .wdx-cams-row::-webkit-scrollbar { display: none; }
