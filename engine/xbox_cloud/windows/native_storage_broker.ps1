@@ -1,6 +1,6 @@
 # Own-user protected IPC. Native credentials stay inside the Xbox package process.
-# Signs and sends only: GETs of this account's Title Hub history, and requests under GTA VI's Connected Storage for this
-# account. Exits when Save Garage closes the pipe, or after a minute if nothing connects.
+# Signs and sends only: GETs of this account's Title Hub history and of GTA VI's own Title Hub entry, and requests under
+# GTA VI's Connected Storage for this account. Exits when Save Garage closes the pipe, or after a minute if nothing connects.
 param([Parameter(Mandatory=$true)][ValidatePattern('^[^"\r\n]+$')][string]$Metadata,
       [Parameter(Mandatory=$true)][ValidatePattern('^XboxSaveTransfer-[0-9a-f]{32}$')][string]$PipeName,
       [Parameter(Mandatory=$true)][ValidatePattern('^[^"\r\n]+$')][string]$ReadyFile)
@@ -192,6 +192,8 @@ try {
     $state.stage = 'Pipe'
     $storagePrefix = 'https://titlestorage.xboxlive.com/connectedstorage/users/xuid(' + $target.xuid + ')/scids/' + $target.scid
     $titlePrefix = 'https://titlehub.xboxlive.com/users/xuid(' + $target.xuid + ')/titles/titlehistory/'
+    # 1.57.0: GTA VI's own Title Hub entry (title ID 2035456122 = 0x7952987A), for an account whose history doesn't list it
+    $titleLookup = 'https://titlehub.xboxlive.com/users/xuid(' + $target.xuid + ')/titles/titleid(2035456122)/'
     $security = [System.IO.Pipes.PipeSecurity]::new()
     $ownerSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
     $security.SetAccessRuleProtection($true, $false)
@@ -218,7 +220,7 @@ try {
             $url = [string]$command.url
             $method = ([string]$command.method).ToUpperInvariant()
             if (-not (Test-BrokerUrl $url)) { throw 'Broker target outside confirmed account/title' }
-            $isDiscovery = $method -eq 'GET' -and $url.StartsWith($titlePrefix, [StringComparison]::Ordinal)
+            $isDiscovery = $method -eq 'GET' -and ($url.StartsWith($titlePrefix, [StringComparison]::Ordinal) -or $url.StartsWith($titleLookup, [StringComparison]::Ordinal))
             $isStorage = $scid -ne $zeroScid -and ($url -eq $storagePrefix -or $url.StartsWith($storagePrefix + '/', [StringComparison]::Ordinal) -or $url.StartsWith($storagePrefix + '?', [StringComparison]::Ordinal))
             if (-not ($isDiscovery -or $isStorage)) { throw 'Broker target outside confirmed account/title' }
             if ($method -notin @('GET', 'POST', 'PUT', 'DELETE')) { throw 'Unsupported broker HTTP method' }

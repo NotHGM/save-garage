@@ -623,6 +623,8 @@
   const PB_UNKNOWN_STEPS = ['Try again.', 'If it happens again, close Save Garage and start it again.',
     'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
   const PB_SAFE = 'Your save is safe: nothing was changed.';
+  // Xbox (1.57.0, fxtment: "How can I keep any downloaded copies when the tool doesn't even recognise my profile?")
+  const PB_KEPT = ['Downloads you already made stay on this PC.', 'Save Garage never deletes them. Sign in with the account they came from, and Download shows its last one.'];
   const PB_UNTOUCHED = 'Nothing was sent, and no save was changed.';
   const PB_STORY = 'Check that it is a story save: the Autosave or a save you made in the game.';
   const PB_SETTING = 'Save Garage couldn’t change this setting';
@@ -849,8 +851,19 @@
     xbox_cloud_timeout: {title: 'Xbox cloud storage didn’t answer in time', why: 'Save Garage asked Xbox cloud storage, and no answer came back in time. The connection is slow or dropping, or Xbox cloud storage is slow right now.',
       steps: ['Wait a minute.', 'Use a cable, or move closer to the router, and pause big downloads or streams on this network.', 'Try again.'], fix: {retry: true}},
     xbox_service_busy: {title: 'Xbox cloud storage is busy', why: 'Xbox cloud storage is busy or down right now.', steps: PB_WAIT_TRY},
-    xbox_cloud_not_found: {tone: 'warn', title: 'No GTA VI saves in this Xbox account’s cloud', why: 'Xbox cloud storage has no GTA VI saves for this account.',
-      steps: ['Play GTA VI on the Xbox while online, and save once.', 'Wait a minute for it to sync.', 'Try again.']},
+    // 1.57.0 (fxtment, 1gorixxx, Discord, 10 Dec 2026): the account checked is named under Why (problemOf: e.account),
+    // with what to do, and that downloads already made stay on this PC. GTA VI in the account's game history but no saves
+    // in its cloud is xbox_cloud_not_found; neither is xbox_game_not_played, most often another account in the Xbox app
+    xbox_cloud_not_found: {tone: 'warn', title: 'No GTA VI saves in this Xbox account’s cloud', why: 'Xbox cloud storage has no GTA VI saves for this account yet. The Xbox puts a save in the cloud only when the game saves while the Xbox is online.',
+      steps: ['On your Xbox, start GTA VI while online, load your story and save once.', ['Press the Xbox button, go to Home and wait a minute.', 'That gives the Xbox time to put the save in the cloud.'],
+        'Here, choose Check Xbox account, then Use this account.', PB_KEPT], fix: {xbox: 'signin', label: 'Go to Sign in'}},
+    xbox_game_not_played: {tone: 'warn', title: 'GTA VI isn’t on this Xbox account', why: 'Save Garage checked the account signed in to the Xbox app on this PC. GTA VI isn’t in its Xbox game history, and Xbox cloud storage has no GTA VI saves for it. Usually the Xbox app is signed in to a different account from the one you play GTA VI on.',
+      steps: [['Check the account below. It must be the one you play GTA VI on, on your Xbox.', 'Two accounts can have nearly the same gamertag: check every letter and number.'],
+        ['If it isn’t, open the Xbox app, sign out, then sign in with the account you play GTA VI on.', 'Sign out is in the menu of your profile picture in the Xbox app.'],
+        'If it is the right account, start GTA VI on your Xbox while online, save once, then go to Home and wait a minute.',
+        'Then choose Check Xbox account again.', PB_KEPT], fix: {xboxAct: 'app', label: 'Open Xbox app'}},
+    xbox_game_missing: {tone: 'warn', title: 'Check your Xbox account first', why: 'Save Garage hasn’t checked an Xbox account for GTA VI yet.',
+      steps: ['Choose Check Xbox account.', 'Then choose Use this account.'], fix: {xbox: 'signin', label: 'Go to Sign in'}},
     xbox_app_missing: {title: 'The Xbox app is missing', why: 'Save Garage couldn’t start inside the Xbox app.', steps: ['Install or update the Xbox app from the Microsoft Store.', 'Open it once.', 'Try again.']},
     xbox_gaming_services: {title: 'The Xbox app needs an update', why: 'Parts of the Xbox app’s sign-in are missing or out of date.', steps: ['Update the Xbox app and Gaming Services in the Microsoft Store.', 'Restart the PC.', 'Try again.']},
     // Windows on ARM (1.55.0, #187): the sign-in starts as an ARM64 program; when Windows refused that, it needs updating
@@ -996,6 +1009,8 @@
     if (p.fix?.here && !pbDataFolder) p.fix = null;
     // a zip (or folder) with no story save: how many files it has and their names (1.57.0, minijar)
     if (e.found && typeof e.found === 'object' && Number.isFinite(e.found.files)) p.found = e.found;
+    // the Xbox account a card is about (its gamertag, never translated), from the Xbox flow (1.57.0)
+    if (typeof e.account === 'string' && e.account) p.account = e.account.slice(0, 40);
     p.help ||= HELP_ERR[raw] || null;
     p.guide ||= GUIDE_ERR[raw] || GUIDE_ERR[code] || null;      // the matching savegarage.dev page, by code
     // Show details: the code, then what the engine said, then its log (technical, in English, for a report)
@@ -1011,7 +1026,8 @@
   const pbWhere = p => (p.folder ? `<p class="pb-where"><span>Save Garage’s data folder:</span> <code dir="ltr" data-no-i18n>${esc(p.folder)}</code></p>` : '')
     + (p.missing ? `<p class="pb-where"><span>The folder that wasn’t there:</span> <code dir="ltr" data-no-i18n>${esc(p.missing)}</code></p>` : '')
     + (p.pathLength ? `<p class="pb-where"><span>Length of that path: ${nf.format(p.pathLength)} characters</span></p>` : '')
-    + (p.free ? `<p class="pb-where"><span>Free space on that drive: ${esc(p.free)}</span></p>` : '') + pbFound(p.found);
+    + (p.free ? `<p class="pb-where"><span>Free space on that drive: ${esc(p.free)}</span></p>` : '') + pbFound(p.found)
+    + (p.account ? `<p class="pb-where"><span>Xbox account checked:</span> <code dir="ltr" data-no-i18n>${esc(p.account)}</code></p>` : '');
   // what a zip or folder with no story save holds, and what a story save is called (1.57.0: "no story save" alone left a
   // player guessing whether the zip was read at all)
   function pbFound(f) {
