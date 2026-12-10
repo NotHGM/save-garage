@@ -118,6 +118,7 @@ export function create(ctx = {}) {
   let alive = true, ownedFile = null;
 
   const lang = () => { try { return String(host.lang?.() || 'en'); } catch { return 'en'; } };
+  const tr = s => { try { return s && typeof host.T === 'function' ? String(host.T(s)) : s; } catch { return s; } };
   const m3d = () => { try { return host.models3d?.() || null; } catch { return null; } };
   // a file of the assets as the page's Src ({url, size, meshopt}), only inside the assets address (as app.js src())
   function srcOf(base, f, size, re = FILE) {
@@ -327,8 +328,11 @@ export function create(ctx = {}) {
   function hay(C, x) {
     let h = C.prep.get(x.id);
     if (h) return h;
-    const words = [local.names?.[x.id], x.n, x.cn, x.lb, x.k, SUB_LABEL.get(`${x.c}:${x.s}`), CATEGORIES.find(c => c[0] === x.c)?.[1],
-      ...x.fs, x.id];
+    // its names, colour, words, category, subcategory and colour families, in English and in the page's language
+    const cat = CATEGORIES.find(c => c[0] === x.c)?.[1], sub = SUB_LABEL.get(`${x.c}:${x.s}`);
+    const fams = x.fs.map(f => f[0].toUpperCase() + f.slice(1));
+    const words = [local.names?.[x.id], x.n, x.cn, x.lb, x.k, sub, cat, ...x.fs, x.id];
+    if (lang() !== 'en') for (const w of [cat, sub, ...fams]) { const t = tr(w); if (t && t !== w) words.push(t); }
     const s = S();
     h = s ? s.prep(words) : words.filter(Boolean).join(' ').toLowerCase();
     C.prep.set(x.id, h);
@@ -358,7 +362,7 @@ export function create(ctx = {}) {
     if (!C) return {ids: [], total: 0, counts};
     const fc = asSet(facets?.colour, FAMILY_KEYS), ff = asSet(facets?.fits, FIT_KEYS);
     const fo = asBool(facets?.owned), fh = asBool(facets?.hd), fn = asBool(facets?.isNew);
-    const ct = CAT_KEYS.includes(cat) ? cat : null, sb = ct && sub ? String(sub) : '';
+    const ct = CAT_KEYS.includes(cat) ? cat : null, sb = ct && sub && sub !== 'all' ? String(sub) : '';   // 'all': every subcategory
     const test = scorer(q), own = owned[who];
     const rows = [];
     for (const x of C.items.values()) {

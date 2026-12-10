@@ -221,7 +221,7 @@ const outfitEditor = {characters: [{key: 'lucia', owned: [%(own)s], shown: {%(ow
   slots: [{slot: '563e915a', label: '00000000', labelName: null, flag: 0, kits: [], empty: true},
           {slot: '6d89bedc', label: '97628e9f', labelName: 'Coming Home', flag: 3, kits: [{id: %(own)s, state: '9ed83011'}]}]}]};
 const host = {
-  models3d: () => page, file: () => 'SAVE1', lang: () => mem.lang, demo: false,
+  models3d: () => page, file: () => 'SAVE1', lang: () => mem.lang, demo: false, T: s => (mem.lang === 'de' ? ({Bottoms: 'Hosen und Röcke', Leggings: 'Leggings', Black: 'Schwarz'}[s] || s) : s),
   loadModels3d: async () => { loads++; page.manifest = await m3dManifest(BASE); },
   outfitEditor: async () => outfitEditor,
   api: async p => { apiCalls.push(p); if (p.startsWith('/api/garment-names')) return {lang: 'de', names: {%(shorts0)s: 'Eris Basics Kurzhose'}}; throw new Error('no'); }};
@@ -240,6 +240,8 @@ console.log(JSON.stringify(out));''' % {'search': json.dumps(SEARCH), 'root': js
 out.load = await data.load('lucia'); out.ready = data.ready('lucia');
 out.all = data.query({who: 'lucia'});
 out.bottoms = data.query({who: 'lucia', cat: 'bottoms'});
+out.bottomsAll = data.query({who: 'lucia', cat: 'bottoms', sub: 'all'}).ids;
+out.leggings = data.query({who: 'lucia', cat: 'bottoms', sub: 'leggings'}).ids;
 out.blue = data.query({who: 'lucia', facets: {colour: ['blue']}});
 out.multi = data.query({who: 'lucia', cat: 'bottoms', facets: {colour: 'multi'}});
 out.owned = data.query({who: 'lucia', facets: {owned: true}});
@@ -270,6 +272,8 @@ out.jason = await data.load('jason'); out.kitJ = data.query({who: 'jason', facet
         self.assertEqual(out['all']['counts']['cat'], {'bottoms': 2, 'hats': 1, 'hair': 1})
         self.assertEqual(out['bottoms']['ids'], [SHORTS[0], STANDIN])
         self.assertEqual(out['bottoms']['counts']['sub'], {'leggings': 1, 'misc': 1})
+        self.assertEqual(out['bottomsAll'], out['bottoms']['ids'], "sub 'all' is every subcategory")
+        self.assertEqual(out['leggings'], [SHORTS[0]])
         self.assertEqual(out['bottoms']['counts']['cat']['hats'], 1, 'the category count ignores the category picked')
         self.assertIn(SHORTS[2], out['blue']['ids'], 'a picked colour lists each matching colourway')
         self.assertEqual(out['multi']['ids'], SHORTS, 'every colourway in the picked family')
@@ -327,10 +331,14 @@ mem.lang = 'de';
 await data.load('lucia');
 out.de = data.query({who: 'lucia', q: 'kurzhose'}).ids;
 out.en = data.query({who: 'lucia', q: 'eris shorts'}).ids;
+out.cat = data.query({who: 'lucia', q: 'hosen'}).total;
+out.fam = data.query({who: 'lucia', q: 'schwarz'}).ids.length;
 """)
         self.assertEqual(out['de'], [SHORTS[0]])
         self.assertEqual(out['en'], [SHORTS[0]], 'English still finds it')
         self.assertIn('/api/garment-names?lang=de', out['apiCalls'])
+        self.assertEqual(out['cat'], 2, 'the category in the page language finds its pieces')
+        self.assertGreater(out['fam'], 0, 'a colour family in the page language')
 
     def test_same_3d_files_either_way(self):
         """the split's 3D files and the page's reading of the full manifest are the same for every garment; with both,
