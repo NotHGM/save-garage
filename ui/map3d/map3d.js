@@ -21,7 +21,7 @@
 //   storage   a prefix for this browser's saved settings ('sg-map3d')
 // The controller: {el, mode, view(kind), zoom(f), centre(x, y, d), keepInView(x, y), where(), step(), setMarker(m),
 //   setNow(p), setSpots(list), setFound(Set), found, select(id), resize(), redraw(), dispose(), project(x, y), places}
-import {loadBase, loadGround, loadGameMap, loadVehicles, createTiles, readArt, checkGlb, importAgain} from './data.js';
+import {loadBase, loadGround, loadGameMap, loadFootprints, loadVehicles, createTiles, readArt, checkGlb, importAgain} from './data.js';
 import {buildPlaces, placeText, floorLabel, INTERIOR_KIND, onLevel, counts, groupState, nextUnfound, exportFound, importFound,
   buildIndex, search, parseCoords, formatHash, parseHash, cluster, clampCam, flyAt, flyMs, ease, scaleBar, TILT, TIER,
   TELEPORT_LEVEL, LEVELS, FOUND_MODES} from './model.js';
@@ -184,6 +184,7 @@ export async function createMap3d(host, opts = {}) {
   // shown at first: the things people collect (every other category is a click away)
   const FIRST = new Set(['collectibles', 'cards', 'stunts', 'waink']);
   let on = new Set((opts.on ? [...opts.on] : store.get('on', null)) || META_CATS.filter(c => FIRST.has(c.group)).map(c => c.id));
+  for (const id of store.get('extras', ['_spots', '_now'])) on.add(id);
   let found = new Set(store.get('found', []));
   let foundMode = FOUND_MODES.includes(store.get('foundMode', 'show')) ? store.get('foundMode', 'show') : 'show';
   const saved = store.get('view', {});
@@ -214,7 +215,7 @@ export async function createMap3d(host, opts = {}) {
   states = new Float32Array(4 * PL.n);
   // two renderers over one camera, one set of places and one look: the 3D scene (scene.js, where WebGL works) and the
   // 2D map (flat.js); only the one in use draws
-  const common = {onFrame, onRest, onLost, tiles, nearArt: opts.nearArt, loadGameMap: () => loadGameMap(B), size: () => SIZES[sizeKey], checkGlb, log: m => console.info(m)};
+  const common = {onFrame, onRest, onLost, tiles, nearArt: opts.nearArt, loadGameMap: () => loadGameMap(B), loadFootprints: () => loadFootprints(B), size: () => SIZES[sizeKey], checkGlb, log: m => console.info(m)};
   const gl = webglOK();
   async function get3d() {
     if (scene3 || !gl) return scene3;
@@ -244,7 +245,7 @@ export async function createMap3d(host, opts = {}) {
   el.classList.toggle('is-flat-only', !gl);
   if (!gl) for (const b of $$('[data-dim="3d"], [data-dim2="3d"]')) b.title = t('This browser can’t show 3D maps, so only the 2D map is offered.');
   $('.lm3-wait').hidden = true;
-  artP.then(a => { art = a; for (const e of [scene3, flat2]) e?.setArt(a); el.classList.toggle('has-art', !!a); });
+  artP.then(a => { art = a; for (const e of [scene3, flat2]) e?.setArt(a); el.classList.toggle('has-art', !!a); applyCam({...cam}); });
   async function onLost() {
     say(t('3D stopped working in this browser, so the 2D map is shown.'));
     scene3?.dispose(); scene3 = null;
@@ -295,9 +296,10 @@ export async function createMap3d(host, opts = {}) {
     const r = stage.getBoundingClientRect();
     layoutLabels(r.width, r.height);
     pinEl.hidden = !pin; if (pin) { placeMark(pinEl, pin.x, pin.y, pin.z); pinEl.classList.toggle('is-bad', !!pin.bad); }
-    nowEl.hidden = !nowP; if (nowP) placeMark(nowEl, nowP.x, nowP.y, nowP.z);
+    nowEl.hidden = !nowP || !on.has('_now'); if (!nowEl.hidden) placeMark(nowEl, nowP.x, nowP.y, nowP.z);
     pointEl.hidden = !point; if (point) placeMark(pointEl, point.x, point.y, point.z);
-    spotEls.forEach((e, i) => placeMark(e, spots[i].x, spots[i].y, spots[i].z));
+    const spotsOn = on.has('_spots');
+    spotEls.forEach((e, i) => { if (spotsOn) placeMark(e, spots[i].x, spots[i].y, spots[i].z); else e.hidden = true; });
     clusterEls.forEach((e, i) => {                     // a count never sits on a place name
       const c = clusters[i];
       if (!c) return;
@@ -386,8 +388,17 @@ export async function createMap3d(host, opts = {}) {
 
   // ------------------------------------------------------------------------------------------------------ the camera
   let anim = 0;
+  // the closest the camera may come: where the map art's picture is still sharp (2D: about 0.8 m a screen pixel) and,
+  // in 3D, where the game's low-detail models still look right
+  function minDist() {
+    if (look.style !== 'sat' || !art) return 0;
+    if (!is3d || engine.kind === '2d') return art.sat ? 0.8 * stage.clientHeight / (2 * Math.tan(20 * Math.PI / 180)) : 0;
+    return 1600;
+  }
   function applyCam(c) {
     if (!is3d || engine.kind === '2d') { c.tilt = 0; c.bearing = 0; }
+    c.dist = Math.max(c.dist, minDist());
+    if (is3d && look.style === 'sat' && art) c.tilt = Math.min(c.tilt, 58);
     cam = engine.setCam(clampCam(c, box, c.tilt > TILT.max && c.dist < 2500));
   }
   function fly(to, ms) {
@@ -627,10 +638,24 @@ export async function createMap3d(host, opts = {}) {
   }
 
   // ------------------------------------------------------------------------------------------------- filters (tree)
+  // the host's own marks are categories too (app: the named spots, and where the save loads in now), so every mark
+  // on the map is in the list and obeys Show all and Hide all; only the teleport marker itself always shows
+  const EXTRA = {spots: '_spots', now: '_now'};
+  function extraCats() {
+    const out = [];
+    if (spots.length) out.push({id: EXTRA.spots, name: t('Named spots'), n: spots.length, color: '#f6c945', icon: 'pin', own: true});
+    if (nowP) out.push({id: EXTRA.now, name: t('Where the save loads in now'), n: 1, color: '#10c8b8', icon: 'pin', own: true});
+    return out;
+  }
+  const metaCat = id => META_CATS.find(c => c.id === id) || extraCats().find(c => c.id === id);
+  function allGroups() {
+    const ex = extraCats();
+    return ex.length ? [...B.places.groups, {id: '_tp', name: 'Teleport', cats: ex.map(c => c.id)}] : B.places.groups;
+  }
   function tree() {
-    const C = counts(PL, found), metaCat = id => META_CATS.find(c => c.id === id);
+    const C = counts(PL, found);
     const open = store.get('open', {});
-    $('.lm3-tree').innerHTML = B.places.groups.map(gr => {
+    $('.lm3-tree').innerHTML = allGroups().map(gr => {
       const st = groupState(gr, on), gc = C.group.get(gr.id) || {n: 0, found: 0};
       const n = gr.cats.reduce((a, id) => a + (metaCat(id)?.n || 0), 0);
       const rows = gr.cats.map(id => {
@@ -638,7 +663,7 @@ export async function createMap3d(host, opts = {}) {
         if (!c) return '';
         const k = C.byId.get(id), fd = k?.found || 0;
         return `<div class="lm3-cat" role="treeitem" aria-selected="false" data-cat="${esc(id)}">
-          <label><input type="checkbox" data-cat-on="${esc(id)}" ${on.has(id) ? 'checked' : ''}>${iconSvg(c, 20)}<span class="lm3-cname" data-no-i18n>${esc(c.name)}</span></label>
+          <label><input type="checkbox" data-cat-on="${esc(id)}" ${on.has(id) ? 'checked' : ''}>${iconSvg(c, 20)}<span class="lm3-cname"${c.own ? '' : ' data-no-i18n'}>${esc(c.name)}</span></label>
           <span class="lm3-count" data-no-i18n>${fd ? `${nf.format(fd)}/${nf.format(c.n)}` : nf.format(c.n)}</span>
           <button type="button" class="lm3-only" data-only="${esc(id)}" aria-label="${esc(t('Only {0}', c.name))}" title="${esc(t('Only this'))}">${SVG.only}</button></div>`;
       }).join('');
@@ -648,14 +673,15 @@ export async function createMap3d(host, opts = {}) {
           <span class="lm3-count" data-no-i18n>${gc.found ? `${nf.format(gc.found)}/${nf.format(n)}` : nf.format(n)}</span></div>
         <div class="lm3-cats" role="group">${rows}</div></div>`;
     }).join('');
-    for (const gr of B.places.groups) { const i = el.querySelector(`[data-group-on="${CSS.escape(gr.id)}"]`); if (i) i.indeterminate = groupState(gr, on) === 'mixed'; }
+    for (const gr of allGroups()) { const i = el.querySelector(`[data-group-on="${CSS.escape(gr.id)}"]`); if (i) i.indeterminate = groupState(gr, on) === 'mixed'; }
     const shown = [...on].reduce((a, id) => a + (metaCat(id)?.n || 0), 0);
     $('.lm3-shown').textContent = t('{0} shown', nf.format(shown));
   }
   async function setOn(next, why) {
     on = new Set(next);
     store.set('on', [...on]);
-    opts.onFilters?.(new Set(on));
+    opts.onFilters?.(new Set([...on].filter(id => !id.startsWith('_'))));
+    store.set('extras', Object.values(EXTRA).filter(id => on.has(id)));
     if ([...on].some(id => id.startsWith('v-')) && !B.vehicles) {
       say(t('Loading the vehicle spawns…'));
       try { await loadVehicles(B); rebuildPlaces(); } catch (e) { console.warn('Map: vehicle spawns', e); }
@@ -903,7 +929,7 @@ export async function createMap3d(host, opts = {}) {
     if (a === 'zin' || a === 'zout') { stop(); zoomAt(a === 'zin' ? 1.6 : 1 / 1.6); return; }
     if (a === 'home') { fly(home()); return; }
     if (a === 'floors') { const fl = $('.lm3-floors'); fl.hidden = !fl.hidden; b.setAttribute('aria-expanded', String(!fl.hidden)); return; }
-    if (a === 'all-on') { setOn(allCats.filter(id => !id.startsWith('v-')), t('Showing every category.')); return; }
+    if (a === 'all-on') { setOn([...allCats.filter(id => !id.startsWith('v-')), ...Object.values(EXTRA)], t('Showing every category.')); return; }
     if (a === 'all-off') { setOn([], t('Every category hidden.')); return; }
     if (a === 'group') {
       const gid = b.closest('[data-group]').dataset.group, open = store.get('open', {});
@@ -955,7 +981,7 @@ export async function createMap3d(host, opts = {}) {
     const i = e.target;
     if (i.dataset.catOn) { const n = new Set(on); if (i.checked) n.add(i.dataset.catOn); else n.delete(i.dataset.catOn); setOn(n); return; }
     if (i.dataset.groupOn) {
-      const gr = B.places.groups.find(x => x.id === i.dataset.groupOn), n = new Set(on);
+      const gr = allGroups().find(x => x.id === i.dataset.groupOn), n = new Set(on);
       for (const id of gr.cats) if (i.checked) n.add(id); else n.delete(id);
       setOn(n); return;
     }
@@ -1001,6 +1027,7 @@ export async function createMap3d(host, opts = {}) {
   function setLook(l) {
     look = l;
     for (const e of [scene3, flat2]) e?.setLook(look);
+    applyCam({...cam});
     syncUI(); onRest();
   }
   // 2D and 3D: the 3D camera eases to straight down, north up, before the 2D map takes over; the 3D one starts from
@@ -1086,12 +1113,12 @@ export async function createMap3d(host, opts = {}) {
       return b;
     });
     index = buildIndex(PL, B.meta, spots.map(s => ({kind: 'spot', key: 's:' + s.id, label: s.label || s.id, sub: s.sub, x: s.x, y: s.y, id: s.id})));
-    onFrame();
+    tree(); onFrame();
   }
   const ctl = {
     el, get mode() { return is3d ? '3d' : '2d'; }, surface: stage, get places() { return B.places; },
     setMarker(m) { pin = m ? {...m, z: m.z ?? engine.heightAt(m.x, m.y)} : null; onFrame(); },
-    setNow(p) { nowP = p ? {...p, z: (p.z ?? 1) - 1.5} : null; onFrame(); },
+    setNow(p) { const had = !!nowP; nowP = p ? {...p, z: (p.z ?? 1) - 1.5} : null; if (had !== !!nowP) tree(); onFrame(); },
     setSpots,
     setFound(set) { found = new Set(set); saveFound(); updateStates(); tree(); },
     get found() { return new Set(found); },

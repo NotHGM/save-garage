@@ -10,22 +10,22 @@ import {GM_KIND} from './data.js';
 
 export const PAL = {
   deep: '#2a7b9c', depth: ['#2e84a4', '#338dac', '#3897b4', '#3fa2bd', '#47acc6', '#51b6ce', '#5fc0d5'], land: '#d3d7dc', sand: '#dedbcf', wild: '#c8d4c5',
-  park: '#68ad85', block: '#a5b6cc', blockEdge: '#8a9db8',
+  park: '#8cc6a2', block: '#c2c8d1', blockEdge: '#a3adba',
 };
 export const PAL_NIGHT = {
   deep: '#0a1322', depth: ['#0c1728', '#0e1b2e', '#101f34', '#12233a', '#142740', '#172c47', '#1a324f'], land: '#1c212d', sand: '#252a33', wild: '#1a2723',
-  park: '#1d3529', block: '#272e3d', blockEdge: '#323a4c',
-  roads: {track: {fill: '#343a46'}, rail: {fill: '#4a5060'}, minor: {fill: '#2e3442', edge: null}, street: {fill: '#46506a', edge: null},
-    main: {fill: '#8a7a54', edge: '#151923'}, motorway: {fill: '#f0b54a', edge: '#3a2c12'}},
+  park: '#1d3529', block: '#2b3343', blockEdge: '#394357',
+  roads: {track: {fill: '#343a46'}, rail: {fill: '#3f4555'}, minor: {fill: '#323949', edge: null}, street: {fill: '#414a60', edge: null},
+    main: {fill: '#525c76', edge: null}, motorway: {fill: '#7d6b4c', edge: null}},
 };
 // roads: metres wide, the fewest CSS pixels, the fill, the outline, shown up to this many metres a pixel, dashed
 const RS = {
   track: {w: 3, px: 0.8, fill: '#e6e0cf', far: 5, dash: [6, 5]},
   rail: {w: 2.5, px: 1, fill: '#a7aeb8', far: 24, dash: [9, 5]},
-  minor: {w: 5, px: 0.9, fill: '#eef0f2', edge: '#b9c0c8', far: 4},
-  street: {w: 7, px: 1.2, fill: '#f4f5f7', edge: '#b0b8c1', far: 10},
-  main: {w: 10, px: 1.5, fill: '#f7f8f9', edge: '#a4adb8', far: 30},
-  motorway: {w: 12, px: 2.2, fill: '#efe3a8', edge: '#b8a868', far: Infinity},
+  minor: {w: 4, px: 0.7, fill: '#f6f7f8', edge: null, far: 3},
+  street: {w: 6, px: 1.0, fill: '#ffffff', edge: '#c3c9d1', far: 8},
+  main: {w: 9, px: 1.4, fill: '#ffffff', edge: '#b4bcc6', far: 26},
+  motorway: {w: 10, px: 1.7, fill: '#f6efd2', edge: '#cfc39a', far: Infinity},
 };
 // the Terrain style's roads: thinner, over the picture
 const RS_TERRAIN = {
@@ -101,9 +101,13 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
   if (look.style === 'terrain' && P.sat) {                // the map art's picture: the roads are in it
     ctx.fillStyle = look.night ? '#08101c' : P.sat.S.sea;
     ctx.fillRect(0, 0, w, h);
-    P.sat.draw(ctx, x0, y1, mpp, w, h);
+    if (P.land) {                                       // our relief under it, so land never shows as sea while tiles come
+      const L = P.land, k = L.img.width / (L.xMax - L.xMin);
+      try { ctx.drawImage(L.img, (x0 - L.xMin) * k, (L.yMax - y1) * k, w * mpp * k, h * mpp * k, 0, 0, w, h); } catch { /* off the picture */ }
+    }
+    const done = P.sat.draw(ctx, x0, y1, mpp, w, h, look.satBias ?? 0.4);
     if (look.night) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#3a4a6e'; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over'; }
-    return;
+    return done;
   }
   if (terrain) {
     const L = P.land, img = L.img, k = img.width / (L.xMax - L.xMin);
@@ -117,6 +121,7 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (!terrain && P.game) for (const L of P.game.layers) {
     if (L.kind >= GM_KIND.building) {
+      if (P.fp !== undefined) continue;                  // the footprints below draw the buildings (crisp, not blobs)
       if (L.kind !== GM_KIND.building || look.blocks === false || one > 30) continue;
       ctx.fillStyle = pal.block; ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = Math.min(one * 0.8, 1.2);
       for (const c of L.chunks) if (hits(c.box, q, 2)) { const p = areaPath(c); ctx.fill(p, 'evenodd'); if (one < 3) ctx.stroke(p); }
@@ -125,6 +130,19 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
     ctx.fillStyle = L.kind < GM_KIND.land ? pal.depth[L.kind - GM_KIND.depth] || pal.deep
       : {[GM_KIND.land]: pal.land, [GM_KIND.sand]: pal.sand, [GM_KIND.wild]: pal.wild, [GM_KIND.park]: pal.park}[L.kind] || pal.land;
     for (const c of L.chunks) if (hits(c.box, q, PAD)) ctx.fill(areaPath(c), 'evenodd');
+  }
+  // the buildings' footprints (Map look): flat, light, a hairline edge close in; none far out
+  if (!terrain && P.fp && look.blocks !== false && one < 12) {
+    ctx.fillStyle = pal.block; ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = Math.min(one * 0.9, 1);
+    for (const c of P.fp.chunks.values()) {
+      if (!hits(c.box, q, 2)) continue;
+      if (!c.path) {
+        const p = new Path2D(), a = c.xy;
+        for (let k = 0; k < a.length; k += 8) { p.moveTo(a[k], a[k + 1]); p.lineTo(a[k + 2], a[k + 3]); p.lineTo(a[k + 4], a[k + 5]); p.lineTo(a[k + 6], a[k + 7]); p.closePath(); }
+        c.path = p;
+      }
+      ctx.fill(c.path);                                   // no outline: overlapping footprints read as one clean block
+    }
   }
   // the roads: every outline, then every fill, the minor ones first, so crossings join
   if (P.roads) {
@@ -162,7 +180,7 @@ export function createSat(S, onLoad, keep = 320) {
   function want(z, x, y, pri) {
     const key = z + '/' + x + '/' + y;
     let t = cache.get(key);
-    if (t) { t.used = performance.now(); return t.st === 2 ? t : null; }
+    if (t) { t.used = performance.now(); return t.st === 2 && t.img?.width ? t : null; }
     cache.set(key, t = {st: 0, img: null, used: performance.now(), z, x, y, pri});
     queue.push(t);
     return null;
@@ -175,21 +193,31 @@ export function createSat(S, onLoad, keep = 320) {
       t.st = 1; flight++;
       const yi = S.southFirst ? 2 ** t.z - 1 - t.y : t.y;
       fetch(S.path.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', yi), {credentials: 'omit', mode: 'cors', cache: 'force-cache'})
-        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => createImageBitmap(b))
-        .then(img => { t.img = img; t.st = 2; }, () => { t.st = 3; })
-        .finally(() => { flight--; pump(); onLoad?.(); });
+        .then(r => { if (r.status === 404) { t.sea = true; throw new Error('none'); } if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+        .then(b => createImageBitmap(b))
+        .then(img => { t.img = img; t.st = 2; }, () => {
+          // no tile there is the open sea; a download cut short is tried again a little later
+          if (t.sea || (t.tries = (t.tries || 0) + 1) > 4) { t.st = 3; return; }
+          t.st = 4;
+          setTimeout(() => { if (cache.get(t.z + '/' + t.x + '/' + t.y) === t) { t.st = 0; queue.push(t); pump(); } }, 1500 * t.tries);
+        })
+        .finally(() => { flight--; if (t.st === 2 || t.st === 3) onLoad?.(t); pump(); });
     }
     if (cache.size > keep) {
-      const old = [...cache.values()].filter(t => t.st >= 2).sort((a, b) => a.used - b.used).slice(0, cache.size - keep);
-      for (const t of old) { t.img?.close?.(); cache.delete(t.z + '/' + t.x + '/' + t.y); }
+      const now = performance.now();
+      const old = [...cache.values()].filter(t => t.st >= 2 && now - t.used > 3000).sort((a, b) => a.used - b.used).slice(0, cache.size - keep);
+      for (const t of old) { cache.delete(t.z + '/' + t.x + '/' + t.y); t.st = 5; t.img?.close?.(); t.img = null; }
     }
   }
-  return {
-    S,
-    draw(ctx, x0, y1, mpp, w, h) {
+  // where tile t goes on a canvas drawn by draw() with x0, y1, mpp: [dx, dy, size] in its pixels
+  const place = (t, x0, y1, mpp) => { const ts = (S.box[2] - S.box[0]) / 2 ** t.z; return [(S.box[0] + t.x * ts - x0) / mpp, (y1 - (S.box[3] - t.y * ts)) / mpp, ts / mpp + 0.6]; };
+  const api = {
+    S, z: null, place,
+    draw(ctx, x0, y1, mpp, w, h, bias = 0.4) {
       const side = S.box[2] - S.box[0];
-      const z = Math.max(S.zmin, Math.min(S.zmax, Math.ceil(Math.log2(side / (S.tile * mpp)) - 0.2)));
+      const z = Math.max(S.zmin, Math.min(S.zmax, Math.ceil(Math.log2(side / (S.tile * mpp)) + bias)));   // never coarser than the screen
       const n = 2 ** z, ts = side / n, px = ts / mpp;
+      api.z = z;
       const c0 = Math.max(0, Math.floor((x0 - S.box[0]) / ts)), c1 = Math.min(n - 1, Math.floor((x0 + w * mpp - S.box[0]) / ts));
       const r0 = Math.max(0, Math.floor((S.box[3] - y1) / ts)), r1 = Math.min(n - 1, Math.floor((S.box[3] - (y1 - h * mpp)) / ts));
       const cx = (c0 + c1) / 2, cy = (r0 + r1) / 2;
@@ -200,11 +228,11 @@ export function createSat(S, onLoad, keep = 320) {
         const dx = (S.box[0] + c * ts - x0) / mpp, dy = (y1 - (S.box[3] - r * ts)) / mpp;
         const t = want(z, c, r, Math.hypot(c - cx, r - cy));
         if (t) { ctx.drawImage(t.img, dx, dy, px + 0.6, px + 0.6); continue; }
-        if (cache.get(z + '/' + c + '/' + r)?.st === 3) continue;          // none there: the sea
+        if (cache.get(z + '/' + c + '/' + r)?.st === 3) { ctx.fillStyle = S.sea; ctx.fillRect(dx, dy, px + 0.6, px + 0.6); continue; }   // none there: the sea
         done = false;
         for (let up = 1; up <= 6 && z - up >= S.zmin; up++) {
           const f = 2 ** up, pc = Math.floor(c / f), pr = Math.floor(r / f), p = cache.get((z - up) + '/' + pc + '/' + pr);
-          if (!p || p.st !== 2) continue;
+          if (!p || p.st !== 2 || !p.img?.width) continue;
           const m = p.img.width / f;
           ctx.drawImage(p.img, (c - pc * f) * m, (r - pr * f) * m, m, m, dx, dy, px + 0.6, px + 0.6);
           break;
@@ -215,4 +243,5 @@ export function createSat(S, onLoad, keep = 320) {
     },
     dispose() { for (const t of cache.values()) t.img?.close?.(); cache.clear(); queue.length = 0; },
   };
+  return api;
 }

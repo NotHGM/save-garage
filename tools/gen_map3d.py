@@ -30,6 +30,11 @@ How a place gets its level (worked out here once, so the page never guesses):
          building box, a road deck or a walkable upper surface near that height: 'a';
        * else 's'. A place at exactly z 0 on land has no real height in the data: 's'.
 
+ui/map/footprints.bin.gz (with --derived; kept as it is otherwise): the building footprints the Map look draws, flat
+  and crisp: gzip of 'SGFP', u16 version 1, i32 x0, i32 y0 (the south-west origin), u32 count n, then per footprint
+  u16 x, u16 y of its first corner (0.5 m from the origin) and i16 dx, dy of the other three (0.1 m from the first):
+  the four-cornered outlines of derived/map/buildings.jsonl (the game's occluders), 1.5 m^2 and up.
+
 The tiles (--derived and --tiles-out; for savegarage.dev/assets3d/map/m3d/, never bundled in the app):
   manifest.json  {format: 'sg-map3d-tiles/1', grid, lod0: {n, cell, path}, tiles: {'<col>_<row>': hash}, bytes}
   l0/<col>_<row>.<hash>.bin.gz, one per square with land or buildings (TILE below)
@@ -337,6 +342,33 @@ def unpack_tile(b):
             'buildings': cols}
 
 
+def footprints(derived, out):
+    polys = []
+    for line in open(derived / 'map' / 'buildings.jsonl', encoding='utf-8'):
+        d = json.loads(line)
+        p = d.get('poly') or []
+        if len(p) != 4:
+            continue
+        a = 0.5 * abs(sum(p[i][0] * p[(i + 1) % 4][1] - p[(i + 1) % 4][0] * p[i][1] for i in range(4)))
+        if a >= 1.5:
+            polys.append(p)
+    xs = [q[0] for p in polys for q in p]
+    ys = [q[1] for p in polys for q in p]
+    x0, y0 = int(math.floor(min(xs))) - 1, int(math.floor(min(ys))) - 1
+    head = b'SGFP' + struct.pack('<HiiI', 1, x0, y0, len(polys))
+    body = bytearray()
+    for p in polys:
+        fx, fy = round((p[0][0] - x0) * 2), round((p[0][1] - y0) * 2)
+        assert 0 <= fx < 65536 and 0 <= fy < 65536
+        body += struct.pack('<HH', fx, fy)
+        bx, by = x0 + fx / 2, y0 + fy / 2
+        for q in p[1:]:
+            body += struct.pack('<hh', round((q[0] - bx) * 10), round((q[1] - by) * 10))
+    raw = gzip.compress(head + bytes(body), 9, mtime=0)
+    Path(out).write_bytes(raw)
+    return len(polys), len(raw)
+
+
 def grid_of(G):
     """The tile grid: 1024 m squares on whole multiples of 1024 from the world's origin (the same squares as the game
     model tiles' cells), covering the ground grid."""
@@ -429,6 +461,9 @@ def main():
            'counts': dict(sorted(counts.items())), 'levels': lv, 'inside': ins, 'interiors': interiors}
     Path(a.out).write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False), 'utf-8')
     print('map3d.json: %d bytes, %d interiors, levels %s' % (Path(a.out).stat().st_size, len(interiors), out['counts']))
+    if a.derived:
+        n, size = footprints(Path(a.derived), MAP / 'footprints.bin.gz')
+        print('footprints.bin.gz: %d footprints, %d bytes' % (n, size))
     if a.tiles_out:
         if not a.derived:
             sys.exit('--tiles-out needs --derived')

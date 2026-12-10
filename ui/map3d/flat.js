@@ -50,7 +50,13 @@ export function createFlat(stage, B, opts = {}) {
     const sx = x => Math.round(((x - cam.x) / k + w / 2) * dpr), sy = y => Math.round(((cam.y - y) / k + h / 2) * dpr);
     const queue = [];
     const sat = look.style === 'sat' && P.sat;
-    if (sat) P.sat.draw(ctx, cam.x - w / 2 * k, cam.y + h / 2 * k, k / dpr, canvas.width, canvas.height);   // the map art's picture
+    if (sat) {                                            // the map art's picture, over our relief while its tiles come
+      if (P.land) {
+        const L = P.land, kk = L.img.width / (L.xMax - L.xMin), x0 = cam.x - w / 2 * k, y1 = cam.y + h / 2 * k;
+        try { ctx.drawImage(L.img, (x0 - L.xMin) * kk, (L.yMax - y1) * kk, w * k * kk, h * k * kk, 0, 0, canvas.width, canvas.height); } catch { /* off it */ }
+      }
+      P.sat.draw(ctx, cam.x - w / 2 * k, cam.y + h / 2 * k, k / dpr, canvas.width, canvas.height);
+    }
     else for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
       const x0 = tx * size, y1 = -ty * size, dx = sx(x0), dy = sy(y1), dw = sx(x0 + size) - dx, dh = sy(y1 - size) - dy;
       const t = tile(z, tx, ty);
@@ -110,13 +116,14 @@ export function createFlat(stage, B, opts = {}) {
   ro.observe(stage);
   async function setLook(l) {
     look = {style: l.style === 'map' ? 'map' : 'sat', night: !!l.night};
-    if (plook().style === 'terrain' && !P.land && !P.sat) {
+    if (plook().style === 'terrain' && !P.land) {
       const img = await loadImage(B.base + 'land.webp');
       const L = B.meta.land;
       P.land = {img, xMin: L.xMin, xMax: L.xMax, yMin: L.yMin, yMax: L.yMax};
     }
     if (plook().style === 'map' && !P.game && opts.loadGameMap) P.game = await opts.loadGameMap();
-    if (plook().style === 'terrain' ? !P.land && !P.sat : !P.game) return;   // a later call (another look) finishes the job
+    if (plook().style === 'map' && P.fp === undefined) P.fp = (await opts.loadFootprints?.()) || null;
+    if (plook().style === 'terrain' ? !P.land : !P.game) return;   // a later call (another look) finishes the job
     key = look.style + (look.night ? 'n' : 'd') + ':';
     request();
   }

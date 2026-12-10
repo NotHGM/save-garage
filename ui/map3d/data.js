@@ -251,7 +251,7 @@ export function localTile(B, col, row) {
     const tz = terrainZ(T, x, y);
     if (s === 1) { water[k] = 0; ground[k] = Math.min(tz ?? -20, -1.5); }
     else if (s === 0) { ground[k] = tz ?? 0; if (tz === null || terrainWet(T, x, y) && tz < 0.5) { water[k] = 0; ground[k] = Math.min(tz ?? -20, -1.5); } }
-    else ground[k] = zOf(s);
+    else { const z = zOf(s); ground[k] = tz !== null && z > tz + 2.5 ? tz : z; }   // a walkable roof is not the ground
   }
   const W = B.world.buildings, list = [];
   const bx0 = x0, bx1 = x0 + g.size, by0 = y1 - g.size, by1 = y1;
@@ -423,4 +423,39 @@ export function checkGlb(buf, max = 48 << 20) {
   const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
   for (const e of j.extensionsRequired || []) if (!GLB_EXT_OK.has(e)) throw new Error('glb: needs ' + e);
   return j;
+}
+
+// footprints.bin (tools/gen_map3d.py): 'SGFP', u16 version 1, i32 x0, y0, u32 n, then per footprint u16 x, y (0.5 m) of its
+// first corner and i16 dx, dy (0.1 m) of the other three. Returns {n, chunks: Map '<cx>_<cy>' (1024 m squares) -> {box,
+// xy: Float32Array of 8 numbers a footprint}}, for drawing a square at a time
+export function parseFootprints(buf) {
+  if (!magic(buf, 'SGFP')) throw new Error('footprints: not SGFP');
+  const dv = new DataView(buf);
+  if (dv.getUint16(4, true) !== 1) throw new Error('footprints: not version 1');
+  const x0 = dv.getInt32(6, true), y0 = dv.getInt32(10, true), n = dv.getUint32(14, true);
+  if (buf.byteLength !== 18 + 16 * n) throw new Error('footprints: bad size');
+  const lists = new Map();
+  let o = 18;
+  for (let i = 0; i < n; i++, o += 16) {
+    const ax = x0 + dv.getUint16(o, true) / 2, ay = y0 + dv.getUint16(o + 2, true) / 2;
+    const p = [ax, ay];
+    for (let k = 0; k < 3; k++) p.push(ax + dv.getInt16(o + 4 + 4 * k, true) / 10, ay + dv.getInt16(o + 6 + 4 * k, true) / 10);
+    const key = Math.floor(ax / 1024) + '_' + Math.floor(ay / 1024);
+    let a = lists.get(key);
+    if (!a) lists.set(key, a = []);
+    a.push(...p);
+  }
+  const chunks = new Map();
+  for (const [key, a] of lists) {
+    const xy = new Float32Array(a), box = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < xy.length; k += 2) { box[0] = Math.min(box[0], xy[k]); box[2] = Math.max(box[2], xy[k]); box[1] = Math.min(box[1], xy[k + 1]); box[3] = Math.max(box[3], xy[k + 1]); }
+    chunks.set(key, {box, xy, path: null});
+  }
+  return {n, chunks};
+}
+export async function loadFootprints(B) {
+  if (B.fp === undefined) {
+    try { B.fp = parseFootprints(await gunzip(await get(B.base + 'footprints.bin.gz', 'arrayBuffer'))); } catch (e) { B.fp = null; }
+  }
+  return B.fp;
 }

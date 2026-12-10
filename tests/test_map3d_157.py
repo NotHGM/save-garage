@@ -382,6 +382,21 @@ class Rules(unittest.TestCase):
         first += len(gzip.compress((ROOT / 'ui' / 'vendor' / 'three' / 'build' / 'three.module.min.js').read_bytes(), 9))
         self.assertLess(first + js, 3 * 1024 * 1024, first + js)           # the first usable view: at most 3 MB
 
+    def test_footprints(self):
+        """footprints.bin.gz (tools/gen_map3d.py): the building outlines of the Map look, read as data.js reads it."""
+        import struct
+        b = gzip.decompress((MAP / 'footprints.bin.gz').read_bytes())
+        self.assertEqual(b[:4], b'SGFP')
+        ver, x0, y0, n = struct.unpack_from('<HiiI', b, 4)
+        self.assertEqual((ver, len(b)), (1, 18 + 16 * n))
+        self.assertGreater(n, 20000)
+        self.assertLess(len((MAP / 'footprints.bin.gz').read_bytes()), 500 * 1024)
+        g = J['grid']
+        for k in range(0, n, 997):
+            fx, fy = struct.unpack_from('<HH', b, 18 + 16 * k)
+            x, y = x0 + fx / 2, y0 + fy / 2
+            self.assertTrue(g['x0'] - 3000 < x < g['x0'] + g['cols'] * 1024 + 3000 and g['y1'] - g['rows'] * 1024 - 3000 < y < g['y1'] + 3000, (x, y))
+
     def test_no_drawn_boxes(self):
         """1.57.0 (owner): our 8 m boxes are data only (levels, picking), never drawn; the city is the game's own models
         and its picture draped on the terrain; no storey lines; the models' own ground gives way to the picture."""
@@ -510,7 +525,8 @@ class Page(unittest.TestCase):
 import {createMap3d} from './ui/map3d/map3d.js';
 window.got = [];
 window.ctl = await createMap3d(document.getElementById('h'), {dataBase: 'ui/map/', mode: 'app', on: new Set(['flamingos', 'hoops', 'cards', 'meteorites']),
-  onFilters: s => window.got.push([...s])});
+  onFilters: s => window.got.push([...s]), spots: [{id: 's1', label: 'Save spot 1', sub: 'Vice City', x: -1000, y: -300, z: 5}]});
+window.ctl.setNow({x: -1100, y: -350, z: 5});
 window.ready = true;
 </script>""")
             handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=tmp, **k)
@@ -524,8 +540,11 @@ window.ready = true;
                     pg.wait_for_function('window.ready === true', timeout=90000)
                     checked = "[...document.querySelectorAll('.lm3-tree input:checked')].length"
                     self.assertGreater(pg.evaluate(checked), 0)
+                    self.assertIn('_spots', pg.evaluate("[...document.querySelectorAll('.lm3-tree [data-cat-on]')].map(i => i.dataset.catOn)"))
                     pg.click('[data-act=all-off]')
                     pg.wait_for_timeout(300)
+                    # the host's own marks are in the list and go too
+                    self.assertEqual(pg.evaluate("[...document.querySelectorAll('.lm3-tspot, .lm3-tnow')].filter(e => !e.hidden).length"), 0)
                     self.assertEqual(pg.evaluate(checked), 0)
                     self.assertEqual(pg.evaluate("[...document.querySelectorAll('.lm3-tree input')].filter(i => i.indeterminate).length"), 0)
                     self.assertEqual(pg.evaluate("document.querySelector('.lm3-shown').textContent"), '0 shown')
@@ -535,6 +554,7 @@ window.ready = true;
                     groups = pg.evaluate("[...document.querySelectorAll('.lm3-tree [data-group-on]')].map(i => [i.dataset.groupOn, i.checked])")
                     self.assertTrue(all(c for g, c in groups if g != 'spawns'), groups)
                     self.assertNotIn('0 shown', pg.evaluate("document.querySelector('.lm3-shown').textContent"))
+                    self.assertTrue(pg.evaluate("document.querySelector('[data-cat-on=_spots]').checked && document.querySelector('[data-cat-on=_now]').checked"))
                     b.close()
             finally:
                 srv.shutdown()

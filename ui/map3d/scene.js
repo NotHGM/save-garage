@@ -51,15 +51,17 @@ export async function createScene(stage, B, opts = {}) {
   const listeners = {frame: opts.onFrame, lost: opts.onLost, rest: opts.onRest};
 
   // ----------------------------------------------------------------------------------------------------- the ground
-  const maxTex = Math.min(renderer.capabilities.maxTextureSize, small ? 2048 : 4096);
+  const maxTex = Math.min(renderer.capabilities.maxTextureSize, small ? 2048 : 3072);
   const P = {game: null, land: null, roads: prepareRoads(B.world, g.x0, g.y1)};
   const lw = L.xMax - L.xMin, lh = L.yMax - L.yMin, bm = Math.max(lw, lh) / maxTex;
   const baseC = document.createElement('canvas');
   baseC.width = Math.round(lw / bm); baseC.height = Math.round(lh / bm);
+  baseC.getContext('2d', {willReadFrequently: true});     // kept in memory: it goes to a texture, never to the screen
   const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
   const baseTex = tex(baseC);
   const detC = document.createElement('canvas');
-  detC.width = detC.height = small ? 2048 : 3072;
+  detC.width = detC.height = small ? 2048 : 2560;
+  detC.getContext('2d', {willReadFrequently: true});
   const detTex = tex(detC);
   const groundU = {
     baseTex: {value: baseTex}, detTex: {value: detTex}, landBox: {value: new THREE.Vector4(L.xMin, L.yMin, lw, lh)},
@@ -74,13 +76,16 @@ export async function createScene(stage, B, opts = {}) {
     const key = look.style + (look.night ? 'n' : 'd');
     const pl = plook();
     if (painted === key) return;
-    if (pl.style === 'terrain' && !P.land && !P.sat) {
+    if (pl.style === 'terrain' && !P.land) {
       const img = await loadImage(B.base + 'land.webp');
       P.land = {img, xMin: L.xMin, xMax: L.xMax, yMin: L.yMin, yMax: L.yMax};
     }
     if (pl.style === 'map' && !P.game && opts.loadGameMap) P.game = await opts.loadGameMap();
+    if (pl.style === 'map' && P.fp === undefined) P.fp = (await opts.loadFootprints?.()) || null;
     if (key !== look.style + (look.night ? 'n' : 'd') || disposed) return;     // the look changed meanwhile: its own call paints
-    paint(baseC.getContext('2d'), P, L.xMin, L.yMax, bm, baseC.width, baseC.height, 1.3, {...pl, blocks: true});
+    paint(baseC.getContext('2d'), P.satBase ? {...P, sat: P.satBase} : P, L.xMin, L.yMax, bm, baseC.width, baseC.height, 1.3, {...pl, blocks: true, satBias: -0.2});
+    baseAt = P.satBase ? {x0: L.xMin, y1: L.yMax, mpp: bm, z: P.satBase.z, sat: P.satBase} : null;
+    seaPx = null;
     baseTex.needsUpdate = true;
     painted = key; detAt = null;
     paintDetail(true);
@@ -89,7 +94,7 @@ export async function createScene(stage, B, opts = {}) {
   // the part round the camera, at the screen's sharpness, when the camera rests somewhere new
   function paintDetail(force) {
     if (!painted || painted !== look.style + (look.night ? 'n' : 'd')) return;
-    const c = cam, side = Math.min(16000, Math.max(700, c.dist * (flat ? 2.2 : 2.8)));
+    const c = cam, side = Math.min(16000, Math.max(700, c.dist * (flat ? 2.2 : 2.3)));
     if (!force && detAt && detAt.key === painted && Math.hypot(c.x - detAt.x, c.y - detAt.y) < detAt.side * 0.2 && side / detAt.side < 1.45 && detAt.side / side < 1.45) return;
     if (side > 14000) { groundU.detOn.value = 0; detAt = null; request(); return; }
     const mpp = side / detC.width, x0 = c.x - side / 2, y1 = c.y + side / 2;
@@ -97,7 +102,7 @@ export async function createScene(stage, B, opts = {}) {
     detTex.needsUpdate = true;
     groundU.detBox.value.set(x0, y1 - side, side, side);
     groundU.detOn.value = 1;
-    detAt = {x: c.x, y: c.y, side, key: painted};
+    detAt = {x: c.x, y: c.y, side, key: painted, x0, y1, mpp};
     request();
   }
 
@@ -219,7 +224,8 @@ export async function createScene(stage, B, opts = {}) {
       varying vec2 vWorld; varying vec3 vNormal; varying float vDist; varying float vWet; uniform vec2 origin;
       void main() { vWet = 1.0; vec4 wp = modelMatrix * vec4(position, 1.0); vWorld = vec2(wp.x + origin.x, -wp.z + origin.y); vNormal = vec3(0.0, 1.0, 0.0);
         vec4 mv = viewMatrix * wp; vDist = -mv.z; gl_Position = projectionMatrix * mv; }`, fragmentShader: groundFrag, transparent: false});
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh).rotateX(-Math.PI / 2), seaMat);
+  // the picture's edge runs on out to sea (the texture clamps), so the open sea is one colour with no seam
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(lw + 300000, lh + 300000).rotateX(-Math.PI / 2), seaMat);
   sea.position.copy(S((L.xMin + L.xMax) / 2, (L.yMin + L.yMax) / 2, -0.6));
   sea.renderOrder = 0;
   scene.add(sea);
@@ -594,7 +600,7 @@ export async function createScene(stage, B, opts = {}) {
   }
   // the models' own ground goes: a near-level triangle within GROUND_M of our terrain is ground (our picture is drawn
   // there); roofs, bridges and raised roads stay
-  const GROUND_M = 6, pa = new THREE.Vector3(), pb = new THREE.Vector3(), pc = new THREE.Vector3(), nrm = new THREE.Vector3();
+  const GROUND_M = 6, LOW_M = 5, pa = new THREE.Vector3(), pb = new THREE.Vector3(), pc = new THREE.Vector3(), nrm = new THREE.Vector3();
   function dropGround(m) {
     const g2 = m.geometry, P2 = g2.getAttribute('position');
     if (!P2) return;
@@ -604,8 +610,9 @@ export async function createScene(stage, B, opts = {}) {
       at(k, pa); at(k + 1, pb); at(k + 2, pc);
       nrm.subVectors(pb, pa).cross(pc.clone().sub(pa));
       const len = nrm.length() || 1, flatTri = Math.abs(nrm.y / len) > 0.92;
-      const cx = (pa.x + pb.x + pc.x) / 3, cy = -(pa.z + pb.z + pc.z) / 3, ch = (pa.y + pb.y + pc.y) / 3;
-      if (flatTri && ch < Math.max(0, heightAt(cx, cy)) + GROUND_M) continue;
+      const cx = (pa.x + pb.x + pc.x) / 3, cy = -(pa.z + pb.z + pc.z) / 3, ch = (pa.y + pb.y + pc.y) / 3, top = Math.max(pa.y, pb.y, pc.y);
+      const gz = Math.max(0, heightAt(cx, cy));
+      if (flatTri && ch < gz + GROUND_M || top < gz + LOW_M) continue;     // ground, banks, kerbs and low clutter
       keep.push(idx ? idx[k] : k, idx ? idx[k + 1] : k + 1, idx ? idx[k + 2] : k + 2);
     }
     if (keep.length === n) return;
@@ -646,28 +653,31 @@ export async function createScene(stage, B, opts = {}) {
       m.opacity = want; m.transparent = want < 1; m.depthWrite = !below; m.needsUpdate = true;
     }
   }
-  // the map art: its models (artChoose) and its picture, painted on our terrain as it comes in (the part round the camera
-  // at once, the whole map now and then)
-  let satTimer = 0, satBaseAt = 0, satBaseTimer = 0;
-  // the whole map's picture again: at most every 1.5 s while tiles come in, and once more after the last
-  function baseSoon() {
-    clearTimeout(satBaseTimer);
-    const wait = Math.max(0, 1500 - (performance.now() - satBaseAt));
-    satBaseTimer = setTimeout(() => {
-      if (disposed || look.style !== 'sat') return;
-      satBaseAt = performance.now();
-      paint(baseC.getContext('2d'), P, L.xMin, L.yMax, bm, baseC.width, baseC.height, 1.3, plook());
-      baseTex.needsUpdate = true; redraw();
-    }, wait);
+  // the map art: its models (artChoose) and its picture, painted on our terrain: each tile, as it comes, drawn straight
+  // onto the picture of the part round the camera and onto the whole map's (each with its own tile cache); the textures
+  // go to the GPU at most every half second (the whole map's every 2.5 s) while tiles come
+  let upTimer = 0, baseTimer = 0, baseAt = null, seaPx = null;
+  // the open sea round the map takes the picture's own sea colour (a corner of the whole map's picture), so no edge shows
+  function seaSample() { try { seaPx = baseC.getContext('2d').getImageData(4, 4, 1, 1).data; } catch { seaPx = null; } }
+  function texSoon(base) {
+    if (base) { if (!baseTimer) baseTimer = setTimeout(() => { baseTimer = 0; baseTex.needsUpdate = true; seaSample(); redraw(); }, 2500); return; }
+    if (upTimer) return;
+    upTimer = setTimeout(() => { upTimer = 0; detTex.needsUpdate = true; redraw(); }, 500);
+  }
+  function tileIn(t, canvas, at) {
+    if (!at || at.z !== t.z || look.style !== 'sat' || disposed || (t.st === 2 && !t.img?.width)) return;
+    const [dx, dy, px] = (at.sat || P.sat).place(t, at.x0, at.y1, at.mpp);
+    if (dx > canvas.width || dy > canvas.height || dx + px < 0 || dy + px < 0) return;
+    const ctx = canvas.getContext('2d');
+    if (t.st === 3) { ctx.fillStyle = (at.sat || P.sat).S.sea; ctx.fillRect(dx, dy, px, px); }   // no tile: the open sea
+    else ctx.drawImage(t.img, dx, dy, px, px);
+    texSoon(canvas === baseC);
   }
   function setArt(a) {
     art = a; artOn = !!art && look.style === 'sat' && !look.night;
     if (art?.sat && !P.sat) {
-      P.sat = createSat(art.sat, () => {
-        if (look.style !== 'sat' || disposed) return;
-        clearTimeout(satTimer);
-        satTimer = setTimeout(() => { paintDetail(true); baseSoon(); }, 250);
-      }, small ? 160 : 320);
+      P.sat = createSat(art.sat, t => tileIn(t, detC, detAt && {...detAt, z: P.sat.z}), small ? 200 : 360);
+      P.satBase = createSat(art.sat, t => tileIn(t, baseC, baseAt), small ? 120 : 420);
       if (look.style === 'sat') { painted = ''; paintBase(); }
     }
     request();
@@ -739,14 +749,15 @@ export async function createScene(stage, B, opts = {}) {
     groundU.fogColor.value.set(day ? (look.style === 'sat' ? '#c9dbe8' : '#c4e2ea') : '#0b1528');
     groundU.waterCut.value = 0;                          // the water is in the picture; the shader water only under Below
     water.visible = level === 'below';
-    sea.visible = true;
+    sea.visible = true; farSea.visible = !(look.style === 'sat' && art?.sat);
     waterU.shallow.value.set(day ? '#3a9aa6' : '#0f2a38'); waterU.deep.value.set(day ? '#0c3d63' : '#040b16');
     waterU.skyCol.value.set(day ? '#bcd6ea' : '#0d1830'); waterU.sunCol.value.set(day ? '#fff3dd' : '#40506a');
     if (artNight !== look.night) { artNight = look.night; for (const m of artMats) m.color.copy(m.userData.day).multiplyScalar(look.night ? 0.3 : 1); }
     hemi.intensity = day ? 2.1 : 0.35; sunLight.intensity = day ? 0.95 : 0.15;   // soft: the models' pictures carry their own light
     groundU.fogNear.value = cam.dist * 2.6 + 4000; groundU.fogFar.value = groundU.fogNear.value + Math.max(30000, cam.dist * 5);
     scene.fog.color.copy(groundU.fogColor.value); scene.fog.near = groundU.fogNear.value; scene.fog.far = groundU.fogFar.value;
-    farMat.color.set(look.style === 'sat' && !look.night && art?.sat ? art.sat.sea : bd.sea);
+    if (look.style === 'sat' && !look.night && art?.sat) { if (seaPx) farMat.color.setRGB(seaPx[0] / 255, seaPx[1] / 255, seaPx[2] / 255, THREE.SRGBColorSpace); else farMat.color.set(art.sat.sea); }
+    else farMat.color.set(bd.sea);
     chooseTiles();
     renderer.render(scene, camera);
     stats = {calls: renderer.info.render.calls, tris: renderer.info.render.triangles, art: artShown.size};
@@ -839,7 +850,7 @@ export async function createScene(stage, B, opts = {}) {
     frame() { render(); return renderer.domElement; },
     dispose() {
       disposed = true;
-      cancelAnimationFrame(frame); clearTimeout(restTimer); clearTimeout(satTimer); clearTimeout(satBaseTimer); ro.disconnect(); P.sat?.dispose();
+      cancelAnimationFrame(frame); clearTimeout(restTimer); clearTimeout(upTimer); clearTimeout(baseTimer); ro.disconnect(); P.sat?.dispose(); P.satBase?.dispose();
       scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); });
       for (const t of lodTex) t.dispose();
       depthTex.dispose();
