@@ -8369,5 +8369,10 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "估计大小：游戏文件没有给出此车型的后备箱大小，因此 Save Garage 给它 {0} 个槽位，即游戏使用的最小后备箱。如果游戏显示的大小不同，请在上方选择其他大小。",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage 估计此车型的后备箱为 {0} 个槽位：游戏文件没有给出它的大小。",
 "The game gives this model a {0}-slot trunk.": "游戏给此车型的后备箱有 {0} 个槽位。",
-"Add a {0}-slot trunk": "添加 {0} 个槽位的后备箱"
+"Add a {0}-slot trunk": "添加 {0} 个槽位的后备箱",
+"In your browser, open the GitHub page below and download gta6_save_tool.py.": "在浏览器中打开下面的 GitHub 页面，并下载 gta6_save_tool.py。",
+"Choose Load the file myself, then choose gta6_save_tool.py.": "选择“自己载入文件”，然后选择 gta6_save_tool.py。",
+"The window to choose the file can open behind Save Garage. If nothing happens, look for it on the taskbar.": "选择文件的窗口可能会在 Save Garage 后面打开。如果没有任何反应，请在任务栏中查找它。",
+"The window to choose the file can open behind Save Garage.": "选择文件的窗口可能会在 Save Garage 后面打开。",
+"If nothing happens, look for it on the taskbar.": "如果没有任何反应，请在任务栏中查找它。"
 }

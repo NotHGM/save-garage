@@ -8366,5 +8366,10 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Geschatte grootte: de spelbestanden geven geen kofferbakgrootte voor dit model, dus Save Garage geeft het {0} plekken, de kleinste kofferbak die het spel gebruikt. Kies hierboven een andere grootte als het spel een andere laat zien.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage schat voor dit model een kofferbak van {0} plekken: de spelbestanden geven er geen grootte voor.",
 "The game gives this model a {0}-slot trunk.": "Het spel geeft dit model een kofferbak van {0} plekken.",
-"Add a {0}-slot trunk": "Kofferbak van {0} plekken toevoegen"
+"Add a {0}-slot trunk": "Kofferbak van {0} plekken toevoegen",
+"In your browser, open the GitHub page below and download gta6_save_tool.py.": "Open in je browser de GitHub-pagina hieronder en download gta6_save_tool.py.",
+"Choose Load the file myself, then choose gta6_save_tool.py.": "Kies “Het bestand zelf laden” en kies dan gta6_save_tool.py.",
+"The window to choose the file can open behind Save Garage. If nothing happens, look for it on the taskbar.": "Het venster om het bestand te kiezen kan achter Save Garage openen. Gebeurt er niets, kijk dan in de taakbalk.",
+"The window to choose the file can open behind Save Garage.": "Het venster om het bestand te kiezen kan achter Save Garage openen.",
+"If nothing happens, look for it on the taskbar.": "Gebeurt er niets, kijk dan in de taakbalk."
 }

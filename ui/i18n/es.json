@@ -8366,5 +8366,10 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Tamaño estimado: los archivos del juego no indican el tamaño del maletero de este modelo, así que Save Garage le da {0} huecos, el maletero más pequeño que usa el juego. Elige arriba otro tamaño si el juego muestra uno distinto.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage estima para este modelo un maletero de {0} huecos: los archivos del juego no indican su tamaño.",
 "The game gives this model a {0}-slot trunk.": "El juego da a este modelo un maletero de {0} huecos.",
-"Add a {0}-slot trunk": "Añadir un maletero de {0} huecos"
+"Add a {0}-slot trunk": "Añadir un maletero de {0} huecos",
+"In your browser, open the GitHub page below and download gta6_save_tool.py.": "En tu navegador, abre la página de GitHub de abajo y descarga gta6_save_tool.py.",
+"Choose Load the file myself, then choose gta6_save_tool.py.": "Elige “Cargar el archivo yo mismo” y luego elige gta6_save_tool.py.",
+"The window to choose the file can open behind Save Garage. If nothing happens, look for it on the taskbar.": "La ventana para elegir el archivo puede abrirse detrás de Save Garage. Si no pasa nada, búscala en la barra de tareas.",
+"The window to choose the file can open behind Save Garage.": "La ventana para elegir el archivo puede abrirse detrás de Save Garage.",
+"If nothing happens, look for it on the taskbar.": "Si no pasa nada, búscala en la barra de tareas."
 }

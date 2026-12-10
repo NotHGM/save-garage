@@ -1898,6 +1898,11 @@
     // flow's Open a save file, and the platform and file errors read as they do there
     zipFolder: files => folderZip(files),
     errText: code => code ? platErr(code) : '',
+    // the key file on the Xbox steps (GitHub #209, #285): Load the file myself next to the key file download, and the way
+    // round a failed download, drawn and sent as the fold-out below the file picker does (keysPicker, keysManual, keysSend)
+    keysPicker: off => keysPicker(off, 'data-xbox-keys-file', ''),
+    keysManual: off => keysManual(off, 'data-xbox-keys-file', ''),
+    loadKeys: file => keysSend('file', file).finally(platRedraw),
     // edits not saved yet in the Xbox editor: Send to Xbox saves them first (save below), so there is something to send
     hasDrafts: () => !!S.state && dirtySlots(S.state).length > 0,
     save: async () => {
@@ -2354,6 +2359,23 @@
 
   // the key file: what it is and where it comes from, then the two ways to give it (download it, or load a copy)
   const keysPill = () => keysReady() ? '<span class="pill"><span class="dot ok"></span>Key file ready</span>' : '';
+  // where the key file comes from: alfizari's repository on GitHub
+  const keysLink = () => `<p class="note"><a href="${KEYS_REPO}" target="_blank" rel="noopener noreferrer" data-no-i18n>alfizari/GTA-6-Save-decrypt${ic('external', 1)}</a></p>`;
+  // Load the file myself: the key file saved in the browser, chosen here and sent to /api/xbox/keys (keysSend). The
+  // fold-out (keysBody) and the Xbox cloud steps (ui/xbox-download.js, through the bridge) draw this one picker; the
+  // Xbox steps give their own attribute, so their change handler takes the file (GitHub #209, #285)
+  const keysPicker = (off, attr = 'data-keys-file', size = ' small') =>
+    `<label class="btn${size} file-btn">${ic('upload')}<span>Load the file myself</span><input type="file" ${attr} ${off ? 'disabled' : ''}></label>`;
+  // the way round a key file download that fails on this network (a blocked revocation check, a proxy; GitHub #209,
+  // #285): the file from the browser, then Load the file myself. The Xbox cloud steps show it under a failed download
+  const keysManual = (off, attr, size) => `<div class="keys-manual" data-keys-manual>
+        <h3>Load the file myself</h3>
+        <ol class="keys-manual-steps"><li>In your browser, open the GitHub page below and download gta6_save_tool.py.</li>
+          <li>Choose Load the file myself, then choose gta6_save_tool.py.</li>
+          <li>The window to choose the file can open behind Save Garage. If nothing happens, look for it on the taskbar.</li></ol>
+        ${keysLink()}
+        <p class="note">Nothing in the file is run, and only the values are kept.</p>
+        <div class="row">${keysPicker(off, attr, size)}</div></div>`;
   function keysBody() {
     const s = platStatus, busy = S.keysBusy;
     if (!s) return '<p class="loading">Reading…</p>';
@@ -2365,16 +2387,22 @@
     return `<div class="keys-body">
         <p>Saves from an Xbox, VIctory or Whiplash are encrypted by the game. To open them, and to write saves for those platforms, Save Garage needs the values that unlock them. It doesn’t include them.</p>
         <p>Save Garage reads them from gta6_save_tool.py, a file that alfizari publishes on GitHub, and checks them against a fingerprint it knows. Nothing in the file is run, and only the values are kept.</p>
-        <p class="note"><a href="${KEYS_REPO}" target="_blank" rel="noopener noreferrer" data-no-i18n>alfizari/GTA-6-Save-decrypt${ic('external', 1)}</a></p>
+        ${keysLink()}
         <div class="row"><button class="btn primary small" type="button" data-act="keys-fetch" ${busy ? 'disabled' : ''}${busy === 'fetch' ? ' aria-busy="true"' : ''}>${ic(busy === 'fetch' ? 'spinner' : 'download')}${busy === 'fetch' ? 'Downloading…' : 'Download the key file'}</button>
-          <label class="btn small file-btn">${ic('upload')}<span>Load the file myself</span><input type="file" data-keys-file ${busy ? 'disabled' : ''}></label></div>
+          ${keysPicker(!!busy)}</div>
         <p class="note">Download the key file gets that one file from GitHub, at the version Save Garage checks for. Nothing about you or your saves is sent, and nothing is downloaded until you click it.</p>
         ${err}</div>`;
+  }
+  // the key file to /api/xbox/keys: a file the player chose (Load the file myself), downloaded (fetch) or forgotten. The
+  // fold-out (keysAction) and the Xbox cloud steps (bridge.loadKeys) both send it here; an error is thrown to the caller
+  async function keysSend(how, file) {
+    platStatus = await api('/api/xbox/keys', how === 'file' ? file : how === 'fetch' ? {fetch: true} : {forget: true});
+    return platStatus;
   }
   async function keysAction(how, file) {
     S.keysBusy = how; S.keysError = null; platRedraw();
     try {
-      platStatus = await api('/api/xbox/keys', how === 'file' ? file : how === 'fetch' ? {fetch: true} : {forget: true});
+      await keysSend(how, file);
     } catch (e) { S.keysError = {code: e.code || 'request_failed', detail: e.detail || ''}; }
     S.keysBusy = null; platRedraw();
     // what comes next gets the focus: the first save to open, else the key file's line, or what went wrong

@@ -2981,6 +2981,10 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 .file-btn input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .file-btn:focus-within { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
 .file-btn:has(input:disabled) { opacity: .42; cursor: not-allowed; }
+/* the way round a failed key file download (app.js keysManual), under the Xbox steps' problem card (GitHub #209, #285) */
+.keys-manual { margin-top: var(--sg-space-4, 1rem); max-width: var(--sg-measure); }
+.keys-manual h3 { margin: 0 0 .4rem; }
+.keys-manual-steps { margin: .4rem 0 .6rem; padding-inline-start: 1.3rem; display: grid; gap: .35rem; }
 /* "Open another save", under the saves: a quiet line that opens the picker */
 .other-save { margin: calc(-1 * var(--sg-space-3)) 0 var(--sg-space-5); }
 .other-save > summary {
