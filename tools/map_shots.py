@@ -8,6 +8,12 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/mapv4/after'
 BASE = sys.argv[2] if len(sys.argv) > 2 else 'http://192.168.1.177:7303/'
 ONLY = os.environ.get('ONLY', '')            # e.g. "map" or "map_2d" to take a subset
 VIEWS = {'over': None, 'vice': {'x': -1050, 'y': -250, 'dist': 2600}, 'coast': {'x': -7150, 'y': 950, 'dist': 3200}}
+# VIEWSET=zoom: street-level spots (the same four the research overlays use) for checking roads against buildings
+if os.environ.get('VIEWSET') == 'zoom':
+    VIEWS = {'over': None, 'downtown': {'x': -900, 'y': -420, 'dist': 650}, 'beach': {'x': 1250, 'y': 1350, 'dist': 650},
+             'ambrosia': {'x': -2796, 'y': 3685, 'dist': 650}, 'gellhorn': {'x': -6560, 'y': 4000, 'dist': 650},
+             'vice': {'x': -1050, 'y': -250, 'dist': 2600}}
+STYLES = os.environ.get('STYLES', 'sat,map,night').split(',')
 
 
 async def main():
@@ -36,7 +42,7 @@ async def main():
         # the map's own toolbar just under the page's sticky bar (the app does this itself since v4; harmless again)
         await pg.evaluate('() => { const m = document.querySelector(".lm3"), n = document.querySelector("[data-edit-nav]"); window.scrollBy(0, m.getBoundingClientRect().top - (n ? n.getBoundingClientRect().bottom : 0) - 8); }')
         await pg.wait_for_timeout(500)
-        for style in ['sat', 'map', 'night']:
+        for style in STYLES:
             for dim in ['2d', '3d']:
                 if ONLY and not f'{style}_{dim}'.startswith(ONLY):
                     continue
@@ -47,6 +53,8 @@ async def main():
                         await pg.click('.lm3 [data-act="home"]', timeout=120000)
                     else:
                         c = dict(v, tilt=0 if dim == '2d' else 50, bearing=0 if dim == '2d' else 20)
+                        await pg.evaluate('c => document.querySelector(".lm3").lm3.jump(c)', c)
+                        await pg.wait_for_timeout(800)   # a look's own first view can still be settling: jump again
                         await pg.evaluate('c => document.querySelector(".lm3").lm3.jump(c)', c)
                     await pg.wait_for_timeout(int(os.environ.get('WAIT', '7000')))
                     box = await pg.evaluate('() => { const r = document.querySelector(".lm3").getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }')

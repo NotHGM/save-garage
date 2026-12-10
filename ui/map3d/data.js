@@ -177,6 +177,63 @@ export function parseGameMap(buf) {
   return {xMin, yMax, chunkM: cm, layers};
 }
 
+// ---------------------------------------------------------------------------------------------------- minimap.bin
+// minimap.bin (tools/gen_minimap.py): the game's own pause-map shapes. 'SGMM', u16 version 1, u32 square count, per square
+// i16 col, row (x0 = col * 1024, y0 = row * 1024), u16 layer count, per layer u8 kind (MM_KIND), u32 polygon count, per
+// polygon u8 ring count, per ring u16 point count and i16 dx, dy per point (0.25 m; the first from the square's south-west
+// corner); a building polygon then has u16 height (0.1 m) and i16 base z (0.1 m). Returns {n, squares: Map '<col>_<row>'
+// -> {box, kinds: Map kind -> {polys: [[Float32Array ring, ...]], box, path}, bld: {polys, h: Float32Array, base, box,
+// path}}} (the same 1024 m keys as the 3D tiles: floor(x / 1024) + '_' + floor(y / 1024))
+export const MM_KIND = {shallow1: 1, shallow2: 2, water: 3, rural: 4, farm: 5, wetland: 6, town: 7, sand: 8, park: 9, river: 10,
+  runway: 11, minor: 20, street: 21, main: 22, motorway: 23, rail: 24, building: 30};
+export function parseMinimap(buf) {
+  if (!magic(buf, 'SGMM')) throw new Error('minimap: not SGMM');
+  const dv = new DataView(buf);
+  if (dv.getUint16(4, true) !== 1) throw new Error('minimap: not version 1');
+  const ns = dv.getUint32(6, true), squares = new Map();
+  let o = 10, total = 0;
+  for (let s = 0; s < ns; s++) {
+    const col = dv.getInt16(o, true), row = dv.getInt16(o + 2, true), nl = dv.getUint16(o + 4, true);
+    o += 6;
+    const ox = col * 1024, oy = row * 1024, sq = {box: [ox, oy, ox + 1024, oy + 1024], kinds: new Map(), bld: null};
+    for (let l = 0; l < nl; l++) {
+      const kind = dv.getUint8(o), np = dv.getUint32(o + 1, true), isB = kind === MM_KIND.building;
+      o += 5;
+      const polys = [], box = [Infinity, Infinity, -Infinity, -Infinity], h = isB ? new Float32Array(np) : null, base = isB ? new Float32Array(np) : null;
+      for (let p = 0; p < np; p++) {
+        const nr = dv.getUint8(o++), rings = [];
+        for (let r = 0; r < nr; r++) {
+          const m = dv.getUint16(o, true), a = new Float32Array(2 * m);
+          o += 2;
+          let x = ox * 4, y = oy * 4;
+          for (let j = 0; j < m; j++, o += 4) {
+            x += dv.getInt16(o, true); y += dv.getInt16(o + 2, true);
+            const wx = x / 4, wy = y / 4;
+            a[2 * j] = wx; a[2 * j + 1] = wy;
+            if (wx < box[0]) box[0] = wx; if (wx > box[2]) box[2] = wx;
+            if (wy < box[1]) box[1] = wy; if (wy > box[3]) box[3] = wy;
+          }
+          rings.push(a);
+        }
+        polys.push(rings);
+        if (isB) { h[p] = dv.getUint16(o, true) / 10; base[p] = dv.getInt16(o + 2, true) / 10; o += 4; }
+      }
+      total += np;
+      const layer = {polys, box, path: null};
+      if (isB) sq.bld = Object.assign(layer, {h, base}); else sq.kinds.set(kind, layer);
+    }
+    squares.set(col + '_' + row, sq);
+  }
+  if (o !== buf.byteLength) throw new Error('minimap: trailing bytes');
+  return {n: total, squares};
+}
+export async function loadMinimap(B) {
+  if (B.mm === undefined) {
+    try { B.mm = parseMinimap(await gunzip(await get(B.base + 'minimap.bin.gz', 'arrayBuffer'))); } catch (e) { console.warn('map: minimap.bin', e?.message || e); B.mm = null; }
+  }
+  return B.mm;
+}
+
 // ------------------------------------------------------------------------------------------------------- loading
 async function get(url, kind, opt = {}) {
   const r = await fetch(url, {cache: opt.cache || 'no-cache', credentials: 'same-origin', signal: opt.signal});
@@ -426,39 +483,3 @@ export function checkGlb(buf, max = 48 << 20) {
   return j;
 }
 
-// footprints.bin (tools/gen_map3d.py): 'SGFP', u16 version 1 or 2, i32 x0, y0, u32 n, then per footprint u16 x, y (0.5 m)
-// of its first corner and i16 dx, dy (0.1 m) of the other three; version 2 then n u8 heights (0.5 m). Returns {n, chunks:
-// Map '<cx>_<cy>' (1024 m squares) -> {box, xy: Float32Array of 8 numbers a footprint, h: Float32Array of heights (m)}},
-// for drawing a square at a time
-export function parseFootprints(buf) {
-  if (!magic(buf, 'SGFP')) throw new Error('footprints: not SGFP');
-  const dv = new DataView(buf), ver = dv.getUint16(4, true);
-  if (ver !== 1 && ver !== 2) throw new Error('footprints: not version 1 or 2');
-  const x0 = dv.getInt32(6, true), y0 = dv.getInt32(10, true), n = dv.getUint32(14, true);
-  if (buf.byteLength !== 18 + (ver === 2 ? 17 : 16) * n) throw new Error('footprints: bad size');
-  const lists = new Map(), hs = 18 + 16 * n;
-  let o = 18;
-  for (let i = 0; i < n; i++, o += 16) {
-    const ax = x0 + dv.getUint16(o, true) / 2, ay = y0 + dv.getUint16(o + 2, true) / 2;
-    const p = [ax, ay];
-    for (let k = 0; k < 3; k++) p.push(ax + dv.getInt16(o + 4 + 4 * k, true) / 10, ay + dv.getInt16(o + 6 + 4 * k, true) / 10);
-    const key = Math.floor(ax / 1024) + '_' + Math.floor(ay / 1024);
-    let a = lists.get(key);
-    if (!a) lists.set(key, a = {xy: [], h: []});
-    a.xy.push(...p);
-    a.h.push(ver === 2 ? dv.getUint8(hs + i) / 2 : 0);
-  }
-  const chunks = new Map();
-  for (const [key, a] of lists) {
-    const xy = new Float32Array(a.xy), box = [Infinity, Infinity, -Infinity, -Infinity];
-    for (let k = 0; k < xy.length; k += 2) { box[0] = Math.min(box[0], xy[k]); box[2] = Math.max(box[2], xy[k]); box[1] = Math.min(box[1], xy[k + 1]); box[3] = Math.max(box[3], xy[k + 1]); }
-    chunks.set(key, {box, xy, h: new Float32Array(a.h), path: null});
-  }
-  return {n, chunks};
-}
-export async function loadFootprints(B) {
-  if (B.fp === undefined) {
-    try { B.fp = parseFootprints(await gunzip(await get(B.base + 'footprints.bin.gz', 'arrayBuffer'))); } catch (e) { B.fp = null; }
-  }
-  return B.fp;
-}

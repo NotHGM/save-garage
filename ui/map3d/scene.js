@@ -9,8 +9,8 @@
 //              near the camera, at most a few at a time, the least used dropped.
 //   ground     the picture painted by paint.js: the whole map once, and the part round the camera again, sharper,
 //              when the camera rests
-//   buildings  one instanced box per building (oriented, with its own base and height), from the squares round the
-//              camera; walls show a faint line every 4 m so the storeys read; laid flat in 2D
+//   buildings  the Map and Night looks in 3D: the game's own map buildings (minimap.bin) raised to their heights, a
+//              mesh per 1024 m square round the camera
 //   places     one instanced sprite per place (atlas from icons.js), the same size on the screen at any distance,
 //              drawn twice: normally, then faintly where a hill or a building hides them
 //   levels     Below makes the terrain and the buildings see-through ghosts and the water clear, and draws the roads
@@ -19,7 +19,7 @@
 // moves the camera, and reports a lost WebGL context to the page (which falls back to the flat map).
 import * as THREE from 'three';
 import {terrainZ, terrainWet, cellAt, importAgain, loadImage, GM_KIND} from './data.js';
-import {paint, prepareRoads, backdrop, createSat, PAL, PAL_NIGHT} from './paint.js';
+import {paint, prepareRoads, backdrop, createSat, MM_PAL, MM_PAL_NIGHT} from './paint.js';
 
 export const VEX = 1.2;                    // heights drawn this many times taller (the relief reads better)
 const FOV = 40;
@@ -83,7 +83,7 @@ export async function createScene(stage, B, opts = {}) {
       P.land = {img, xMin: L.xMin, xMax: L.xMax, yMin: L.yMin, yMax: L.yMax};
     }
     if (pl.style === 'map' && !P.game && opts.loadGameMap) P.game = await opts.loadGameMap();
-    if (pl.style === 'map' && P.fp === undefined) P.fp = (await opts.loadFootprints?.()) || null;
+    if (pl.style === 'map' && P.mm === undefined) P.mm = (await opts.loadMinimap?.()) || null;   // the game's own map shapes
     if (key !== look.style + (look.night ? 'n' : 'd') || disposed) return;     // the look changed meanwhile: its own call paints
     paint(baseC.getContext('2d'), P.satBase ? {...P, sat: P.satBase} : P, L.xMin, L.yMax, bm, baseC.width, baseC.height, 1.3, {...pl, blocks: true, satBias: -0.2});
     baseAt = P.satBase ? {x0: L.xMin, y1: L.yMax, mpp: bm, z: P.satBase.z, sat: P.satBase} : null;
@@ -277,9 +277,9 @@ export async function createScene(stage, B, opts = {}) {
   const tileDist = t => { const [x, y] = tileCentre(t); return Math.hypot(x - cam.x, y - cam.y); };
 
   // ---------------------------------------------------------------------------------- the Map look's buildings (3D)
-  // The building footprints (footprints.bin, the same ones painted flat on the ground) raised to their own heights, one
-  // mesh per 1024 m square near the camera, in the Map and Night looks in 3D only: flat roofs a shade lighter than the
-  // walls, the walls lit by their side to the sun, faded into the distance like the ground
+  // The game's own map buildings (minimap.bin, the same outlines painted flat on the ground) raised to their own heights,
+  // one mesh per 1024 m square near the camera, in the Map and Night looks in 3D only: flat roofs a shade lighter than
+  // the walls, the walls lit by their side to the sun, faded into the distance like the ground
   const bU = {roof: {value: new THREE.Color()}, wall: {value: new THREE.Color()}, alpha: {value: 1},
     fogColor: groundU.fogColor, fogNear: groundU.fogNear, fogFar: groundU.fogFar};
   const bMat = new THREE.ShaderMaterial({uniforms: bU, side: THREE.DoubleSide, vertexShader: `
@@ -296,35 +296,48 @@ export async function createScene(stage, B, opts = {}) {
   const bGroup = new THREE.Group();
   bGroup.renderOrder = 2;
   scene.add(bGroup);
-  const bCells = new Map();                            // fp chunk key -> mesh (null: nothing there)
+  const bCells = new Map();                            // square key -> mesh (null: nothing there)
   const SUN2 = [-0.55, 0.83];                          // the light's direction on the ground (from the north-west)
-  function buildingsFor(key) {
-    if (bCells.has(key)) return bCells.get(key);
-    const c = P.fp?.chunks.get(key);
-    if (!c) { bCells.set(key, null); return null; }
-    const n = c.xy.length / 8, pos = new Float32Array(n * 20 * 3), sh = new Float32Array(n * 20), idx = new Uint32Array(n * 30);
-    let v = 0, ii = 0;
-    const put = (x, y, z, s2) => { pos[3 * v] = x - ox; pos[3 * v + 1] = z * VEX; pos[3 * v + 2] = -(y - oy); sh[v] = s2; return v++; };
-    for (let f = 0; f < n; f++) {
-      const a = c.xy.subarray(8 * f, 8 * f + 8), cx = (a[0] + a[2] + a[4] + a[6]) / 4, cy = (a[1] + a[3] + a[5] + a[7]) / 4;
-      const gz = Math.max(0, heightAt(cx, cy)) * MAP_ZK, hgt = Math.min(140, c.h[f] > 0.5 ? c.h[f] : 6), z0 = gz - 1.5, z1 = gz + Math.max(2.5, hgt);
-      let area = 0;
-      for (let k = 0; k < 4; k++) { const k2 = (k + 1) % 4; area += a[2 * k] * a[2 * k2 + 1] - a[2 * k2] * a[2 * k + 1]; }
-      const sgn = area >= 0 ? 1 : -1;
-      const t0 = put(a[0], a[1], z1, 2), t1 = put(a[2], a[3], z1, 2), t2 = put(a[4], a[5], z1, 2), t3 = put(a[6], a[7], z1, 2);
-      idx.set([t0, t1, t2, t0, t2, t3], ii); ii += 6;
-      for (let k = 0; k < 4; k++) {
-        const k2 = (k + 1) % 4, ax = a[2 * k], ay = a[2 * k + 1], bx = a[2 * k2], by = a[2 * k2 + 1];
-        const len = Math.hypot(bx - ax, by - ay) || 1, nx = sgn * (by - ay) / len, ny = -sgn * (bx - ax) / len;
-        const lit = 0.74 + 0.2 * Math.max(-1, Math.min(1, -(nx * SUN2[0] + ny * SUN2[1])));
-        const w0 = put(ax, ay, z0, lit), w1 = put(bx, by, z0, lit), w2 = put(bx, by, z1, lit), w3 = put(ax, ay, z1, lit);
-        idx.set([w0, w1, w2, w0, w2, w3], ii); ii += 6;
+  // the game's own map buildings (minimap.bin): each outline (a stepped tower is one outline per roof height) raised from
+  // the calm ground by its own height, the roof cut into triangles (holes kept), a wall along every edge
+  function mmBuildingsFor(key) {
+    const L = P.mm.squares.get(key)?.bld;
+    if (!L || !L.polys.length) { bCells.set(key, null); return null; }
+    const pos = [], sh = [], idx = [];
+    let v = 0;
+    const put = (x, y, z, s2) => { pos.push(x - ox, z * VEX, -(y - oy)); sh.push(s2); return v++; };
+    for (let f = 0; f < L.polys.length; f++) {
+      const rings = L.polys[f], outer = rings[0];
+      if (!outer || outer.length < 6) continue;
+      let cx = 0, cy = 0;
+      for (let k = 0; k < outer.length; k += 2) { cx += outer[k]; cy += outer[k + 1]; }
+      cx /= outer.length / 2; cy /= outer.length / 2;
+      const gz = Math.max(0, heightAt(cx, cy)) * MAP_ZK, z0 = gz - 1.5, z1 = gz + Math.max(2, Math.min(320, L.h[f]));
+      const vec = r => { const a = []; for (let k = 0; k < r.length; k += 2) a.push(new THREE.Vector2(r[k], r[k + 1])); return a; };
+      const contour = vec(outer), holes = rings.slice(1).filter(r => r.length >= 6).map(vec);
+      let tris;
+      try { tris = THREE.ShapeUtils.triangulateShape(contour, holes); } catch { continue; }
+      const all = contour.concat(...holes), r0 = v;
+      for (const p2 of all) put(p2.x, p2.y, z1, 2);
+      for (const t of tris) idx.push(r0 + t[0], r0 + t[1], r0 + t[2]);
+      for (const r of [outer, ...rings.slice(1)]) {
+        const n = r.length / 2;
+        let area = 0;
+        for (let k = 0; k < n; k++) { const k2 = (k + 1) % n; area += r[2 * k] * r[2 * k2 + 1] - r[2 * k2] * r[2 * k + 1]; }
+        const sgn = area >= 0 ? 1 : -1;
+        for (let k = 0; k < n; k++) {
+          const k2 = (k + 1) % n, ax = r[2 * k], ay = r[2 * k + 1], bx = r[2 * k2], by = r[2 * k2 + 1];
+          const len = Math.hypot(bx - ax, by - ay) || 1, nx = sgn * (by - ay) / len, ny = -sgn * (bx - ax) / len;
+          const lit = 0.74 + 0.2 * Math.max(-1, Math.min(1, -(nx * SUN2[0] + ny * SUN2[1])));
+          const w0 = put(ax, ay, z0, lit), w1 = put(bx, by, z0, lit), w2 = put(bx, by, z1, lit), w3 = put(ax, ay, z1, lit);
+          idx.push(w0, w1, w2, w0, w2, w3);
+        }
       }
     }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('shade', new THREE.BufferAttribute(sh, 1));
-    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('shade', new THREE.Float32BufferAttribute(sh, 1));
+    geo.setIndex(v > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
     geo.computeBoundingSphere();
     const m = new THREE.Mesh(geo, bMat);
     m.renderOrder = 2; m.visible = false;
@@ -332,14 +345,20 @@ export async function createScene(stage, B, opts = {}) {
     bCells.set(key, m);
     return m;
   }
+  function buildingsFor(key) {
+    if (bCells.has(key)) return bCells.get(key);
+    if (P.mm) return mmBuildingsFor(key);
+    bCells.set(key, null);
+    return null;
+  }
   function buildingsChoose(visible) {
     for (const m of bCells.values()) if (m) m.visible = false;
-    const on = look.style === 'map' && zk() === MAP_ZK && P.fp && cam.dist < 7000;
+    const on = look.style === 'map' && zk() === MAP_ZK && P.mm && cam.dist < 7000;
     bGroup.visible = !!on;
     if (!on) return;
-    const day = !look.night;
-    bU.roof.value.set(day ? PAL.block : PAL_NIGHT.block);
-    bU.wall.value.set(day ? PAL.blockSide : PAL_NIGHT.blockSide);
+    const mp = look.night ? MM_PAL_NIGHT : MM_PAL;
+    bU.roof.value.set(mp.bld);
+    bU.wall.value.set(mp.bldSide);
     let made = 0;
     for (const [t, d] of visible) {
       if (d > Math.max(2500, cam.dist * 1.4)) continue;

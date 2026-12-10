@@ -2,11 +2,13 @@
 // Leonida 3D map: the ground's picture, painted on a 2D canvas for any part of the map, in either style and by day
 // or night. The 3D map lays it on its terrain (the whole map once, and the part round the camera again, sharper); the
 // flat map (no WebGL) draws it in tiles.
-//   Map      the pause-menu style: the water's depth bands, the land, sand, woods, parks and the building blocks
-//            (gamemap.bin), then the roads (world.bin), white with outlines and pale yellow highways
+//   Map      the game's own pause-map shapes (minimap.bin, the Map and Night looks): the land by kind, the shallow sea,
+//            rivers and canals, the buildings and every road at its real width, white with outlines and warm motorways;
+//            the same shapes the game draws its map from, so nothing overlaps. Without minimap.bin, our older shapes
+//            (gamemap.bin) and the road graph's lines (world.bin)
 //   Terrain  our own relief picture (land.webp: water by depth, sand, grass, tree tops, roofs), with the roads on it
-// Nothing here is a game picture: it is all drawn from shapes and heights made from the game's data.
-import {GM_KIND} from './data.js';
+// Nothing here is a game picture: it is all drawn here from shapes and heights read from the game's data.
+import {GM_KIND, MM_KIND} from './data.js';
 
 // The Map look's palette: warm light land, water a soft blue that deepens offshore, woods and parks two greens, the
 // buildings a shade darker than the land, the roads white with pale casings and the big roads warm (main, then
@@ -22,6 +24,78 @@ export const PAL_NIGHT = {
   roads: {track: {fill: '#2b303b'}, rail: {fill: '#3a4050'}, minor: {fill: '#2a3040', edge: null}, street: {fill: '#353d51', edge: '#171b25'},
     main: {fill: '#4d5670', edge: '#161a24'}, motorway: {fill: '#a37a45', edge: '#3a2a14'}},
 };
+// The Map and Night looks from the game's own pause-map shapes (minimap.bin, MM_KIND): the land by kind, the shallow sea,
+// rivers and canals, runways, the buildings and every road at its real width, a road never thinner than px CSS pixels and
+// each class shown up to far metres a pixel
+export const MM_PAL = {
+  sea: '#7db6d6', area: {shallow1: '#8fc3df', shallow2: '#a0cde6', water: '#93c6e1', rural: '#e8ecdd', farm: '#ecebd9', wetland: '#dce8d3',
+    town: '#f2f0ea', sand: '#f3e9cf', park: '#cfe6c3', river: '#9ccbe5', runway: '#dcd8cd'},
+  bld: '#dcd5c8', bldEdge: '#c7beae', bldSide: '#cbc2b2', rail: '#aaa49a',
+  road: {minor: {w: 4, fill: '#ffffff', px: 0.6, far: 4}, street: {w: 6, fill: '#ffffff', edge: '#d8d1c3', px: 0.8, far: 9},
+    main: {w: 9, fill: '#fff6d8', edge: '#e2cc95', px: 1.2, far: 30}, motorway: {w: 10, fill: '#fccf86', edge: '#d8a052', px: 1.8, far: Infinity}},
+};
+export const MM_PAL_NIGHT = {
+  sea: '#0a1220', area: {shallow1: '#0d1829', shallow2: '#101d31', water: '#0e1a2d', rural: '#191e27', farm: '#1b1f28', wetland: '#172120',
+    town: '#1d222e', sand: '#232631', park: '#182a24', river: '#12223a', runway: '#272c38'},
+  bld: '#2e3546', bldEdge: '#3b4458', bldSide: '#242a37', rail: '#4a5063',
+  road: {minor: {w: 4, fill: '#2c3343', px: 0.6, far: 4}, street: {w: 6, fill: '#38415a', edge: '#141821', px: 0.8, far: 9},
+    main: {w: 9, fill: '#4f5a77', edge: '#141821', px: 1.2, far: 30}, motorway: {w: 10, fill: '#a8793f', edge: '#38270f', px: 1.8, far: Infinity}},
+};
+const MM_AREAS = ['shallow1', 'shallow2', 'water', 'rural', 'farm', 'wetland', 'town', 'sand', 'park', 'river', 'runway'];
+const MM_ROADS = ['minor', 'street', 'main', 'motorway'];
+function polysPath(layer) {
+  if (layer.path) return layer.path;
+  const p = new Path2D();
+  for (const rings of layer.polys) for (const r of rings) {
+    p.moveTo(r[0], r[1]);
+    for (let j = 2; j < r.length; j += 2) p.lineTo(r[j], r[j + 1]);
+    p.closePath();
+  }
+  return (layer.path = p);
+}
+// the game's map shapes in the box q, the transform already world metres; one: metres a CSS pixel
+function paintMinimap(ctx, mm, q, one, night, blocks) {
+  const pal = night ? MM_PAL_NIGHT : MM_PAL, sq = [];
+  for (const s of mm.squares.values()) if (hits(s.box, q, 8)) sq.push(s);
+  for (const name of MM_AREAS) {
+    ctx.fillStyle = pal.area[name];
+    for (const s of sq) { const L = s.kinds.get(MM_KIND[name]); if (L && hits(L.box, q, 2)) ctx.fill(polysPath(L), 'evenodd'); }
+  }
+  // the buildings: flat, a hairline edge close in; a faint texture far out; none at the overview
+  if (blocks !== false && one < 12) {
+    ctx.fillStyle = pal.bld; ctx.strokeStyle = pal.bldEdge; ctx.lineWidth = Math.min(one * 0.9, 0.8);
+    ctx.globalAlpha = one > 6 ? 0.55 : 1;
+    for (const s of sq) {
+      const L = s.bld;
+      if (!L || !hits(L.box, q, 2)) continue;
+      const p = polysPath(L);
+      ctx.fill(p, 'nonzero');
+      if (one < 1.2) ctx.stroke(p);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // the roads at their real width: every casing, then every fill, the small roads first (crossings join); far out, an
+  // outline of the fill colour keeps a road px CSS pixels wide
+  const shown = MM_ROADS.filter(k => one <= pal.road[k].far);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (const pass of ['edge', 'fill']) for (const k of shown) {
+    const st = pal.road[k], code = MM_KIND[k];
+    if (pass === 'edge' && (!st.edge || one > 3)) continue;
+    const grow = Math.max(0, st.px * one - st.w);                 // how much wider than its own width it must be drawn
+    for (const s of sq) {
+      const L = s.kinds.get(code);
+      if (!L || !hits(L.box, q, 12)) continue;
+      const p = polysPath(L);
+      if (pass === 'edge') { ctx.strokeStyle = st.edge; ctx.lineWidth = Math.max(one * 1.1, 0.5) + grow; ctx.stroke(p); continue; }
+      ctx.fillStyle = st.fill; ctx.fill(p, 'nonzero');
+      if (grow > 0) { ctx.strokeStyle = st.fill; ctx.lineWidth = grow; ctx.stroke(p); }
+    }
+  }
+  if (one <= 20) {
+    ctx.fillStyle = pal.rail;
+    for (const s of sq) { const L = s.kinds.get(MM_KIND.rail); if (L && hits(L.box, q, 2)) { const p = polysPath(L); ctx.fill(p, 'nonzero'); if (one > 1.5) { ctx.strokeStyle = pal.rail; ctx.lineWidth = Math.min(one * 0.8, 3); ctx.stroke(p); } } }
+  }
+}
 // roads: metres wide, the fewest CSS pixels, the fill, the outline, shown up to this many metres a pixel, dashed
 const RS = {
   track: {w: 3, px: 0.7, fill: '#e4dbc6', far: 4, dash: [5, 4]},
@@ -166,9 +240,15 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
   }
   ctx.setTransform(1 / mpp, 0, 0, -1 / mpp, -x0 / mpp, y1 / mpp);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (!terrain && P.mm) {                                // the game's own map shapes (the Map and Night looks)
+    ctx.fillStyle = (night ? MM_PAL_NIGHT : MM_PAL).sea;
+    ctx.fillRect(x0, y1 - h * mpp, w * mpp, h * mpp);
+    paintMinimap(ctx, P.mm, q, one, night, look.blocks);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    return;
+  }
   if (!terrain && P.game) for (const L of P.game.layers) {
     if (L.kind >= GM_KIND.building) {
-      if (P.fp !== undefined) continue;                  // the footprints below draw the buildings (crisp, not blobs)
       if (L.kind !== GM_KIND.building || look.blocks === false || one > 30) continue;
       ctx.fillStyle = pal.block; ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = Math.min(one * 0.8, 1.2);
       for (const c of L.chunks) if (hits(c.box, q, 2)) { const p = areaPath(c); ctx.fill(p, 'evenodd'); if (one < 3) ctx.stroke(p); }
@@ -177,22 +257,6 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
     ctx.fillStyle = L.kind < GM_KIND.land ? pal.depth[L.kind - GM_KIND.depth] || pal.deep
       : {[GM_KIND.land]: pal.land, [GM_KIND.sand]: pal.sand, [GM_KIND.wild]: pal.wild, [GM_KIND.park]: pal.park}[L.kind] || pal.land;
     for (const c of L.chunks) if (hits(c.box, q, PAD)) ctx.fill(areaPath(c), 'evenodd');
-  }
-  // the buildings' footprints (Map look): flat, light, a hairline edge close in; none far out
-  if (!terrain && P.fp && look.blocks !== false && one < 12) {
-    ctx.fillStyle = pal.block; ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = Math.min(one * 0.9, 1);
-    ctx.globalAlpha = one > 6 ? 0.6 : 1;                 // far out the buildings are a faint texture, not a pattern
-    for (const c of P.fp.chunks.values()) {
-      if (!hits(c.box, q, 2)) continue;
-      if (!c.path) {
-        const p = new Path2D(), a = c.xy;
-        for (let k = 0; k < a.length; k += 8) { p.moveTo(a[k], a[k + 1]); p.lineTo(a[k + 2], a[k + 3]); p.lineTo(a[k + 4], a[k + 5]); p.lineTo(a[k + 6], a[k + 7]); p.closePath(); }
-        c.path = p;
-      }
-      ctx.fill(c.path);                                   // overlapping footprints read as one clean block
-      if (one < 1.6) ctx.stroke(c.path);                   // close in, a hairline edge
-    }
-    ctx.globalAlpha = 1;
   }
   // the roads: every outline, then every fill, the minor ones first, so crossings join
   if (P.roads) {

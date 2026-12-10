@@ -131,7 +131,7 @@ export function createFlat(stage, B, opts = {}) {
       P.land = {img, xMin: L.xMin, xMax: L.xMax, yMin: L.yMin, yMax: L.yMax};
     }
     if (plook().style === 'map' && !P.game && opts.loadGameMap) P.game = await opts.loadGameMap();
-    if (plook().style === 'map' && P.fp === undefined) P.fp = (await opts.loadFootprints?.()) || null;
+    if (plook().style === 'map' && P.mm === undefined) P.mm = (await opts.loadMinimap?.()) || null;   // the game's own map shapes
     if (plook().style === 'terrain' ? !P.land : !P.game) return;   // a later call (another look) finishes the job
     key = look.style + (look.night ? 'n' : 'd') + ':';
     request();

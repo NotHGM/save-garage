@@ -405,10 +405,11 @@ class MapFiles(unittest.TestCase):
         d = pathlib.Path(__file__).resolve().parent.parent / 'ui' / 'map'
         files = sorted(f.name for f in d.iterdir())
         # 1.53.0: the places from GTAVIMap (tools/gen_places.py, test_map_153.py) sit beside the map's own files
-        # 1.57.0: map3d.json, the 3D map's levels and interiors, and footprints.bin.gz, the building outlines its Map look
-        # draws (tools/gen_map3d.py, test_map3d_157.py)
-        self.assertEqual(files, ['footprints.bin.gz', 'gamemap.bin.gz', 'ground.bin.gz', 'land.webp', 'leonida.json', 'map3d.json', 'places-vehicles.json', 'places.json', 'world.bin.gz'])
-        self.assertLess(sum((d / f).stat().st_size for f in files), 5 * 1024 * 1024)
+        # 1.57.0: map3d.json, the 3D map's levels and interiors (tools/gen_map3d.py, test_map3d_157.py), and
+        # minimap.bin.gz, the game's own pause-map shapes the Map and Night looks draw (tools/gen_minimap.py,
+        # test_map5_157.py; about 1.9 MB, so the folder's budget grew from 5 to 6.5 MB)
+        self.assertEqual(files, ['gamemap.bin.gz', 'ground.bin.gz', 'land.webp', 'leonida.json', 'map3d.json', 'minimap.bin.gz', 'places-vehicles.json', 'places.json', 'world.bin.gz'])
+        self.assertLess(sum((d / f).stat().st_size for f in files), 6.5 * 1024 * 1024)
         meta = json.loads((d / 'leonida.json').read_text('utf-8'))
         for f, n in meta['files'].items():
             self.assertEqual((d / f).stat().st_size, n, f)

@@ -22,7 +22,7 @@
 //   storage   a prefix for this browser's saved settings ('sg-map3d')
 // The controller: {el, mode, view(kind), zoom(f), centre(x, y, d), keepInView(x, y), where(), step(), setMarker(m),
 //   setNow(p), setSpots(list), setFound(Set), found, select(id), resize(), redraw(), dispose(), project(x, y), places}
-import {loadBase, loadGround, loadGameMap, loadFootprints, loadVehicles, createTiles, readArt, checkGlb, importAgain} from './data.js';
+import {loadBase, loadGround, loadGameMap, loadMinimap, loadVehicles, createTiles, readArt, checkGlb, importAgain} from './data.js';
 import {buildPlaces, placeText, floorLabel, INTERIOR_KIND, onLevel, counts, groupState, nextUnfound, exportFound, importFound,
   buildIndex, search, parseCoords, formatHash, parseHash, cluster, clampCam, flyAt, flyMs, ease, scaleBar, TILT, TIER,
   TELEPORT_LEVEL, LEVELS, FOUND_MODES} from './model.js';
@@ -220,7 +220,7 @@ export async function createMap3d(host, opts = {}) {
   states = new Float32Array(4 * PL.n);
   // two renderers over one camera, one set of places and one look: the 3D scene (scene.js, where WebGL works) and the
   // 2D map (flat.js); only the one in use draws
-  const common = {onFrame, onRest, onLost, tiles, nearArt: opts.nearArt, loadGameMap: () => loadGameMap(B), loadFootprints: () => loadFootprints(B), size: () => SIZES[sizeKey], checkGlb, log: m => console.info(m)};
+  const common = {onFrame, onRest, onLost, tiles, nearArt: opts.nearArt, loadGameMap: () => loadGameMap(B), loadMinimap: () => loadMinimap(B), size: () => SIZES[sizeKey], checkGlb, log: m => console.info(m)};
   const gl = webglOK();
   async function get3d() {
     if (scene3 || !gl) return scene3;
