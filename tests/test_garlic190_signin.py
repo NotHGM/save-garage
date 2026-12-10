@@ -97,7 +97,7 @@ class RealCurl(unittest.TestCase):
         d = e.detail
         self.assertIn('curl exit code: 7', d)               # couldn't connect
         self.assertIn('curl said: curl: (7)', d)
-        self.assertRegex(d, r'(?m)^curl: \S*curl \(curl \d+\.\d+')
+        self.assertRegex(d, r'(?m)^curl: \S*curl(?:\.exe)? \(curl \d+\.\d+')  # Windows: ...\System32\curl.exe
         self.assertIn('proxy: yes, http, from config.json', d)
         for leak in ('127.0.0.1', 'secret', 'user:'):
             self.assertNotIn(leak, d)
@@ -166,6 +166,22 @@ class Scrub(unittest.TestCase):
                      'curl: (77) error setting certificate file: /etc/ssl/certs/ca-certificates.crt',
                      'curl 7.88.1 (x86_64-pc-linux-gnu) libcurl/7.88.1 OpenSSL/3.0.20 zlib/1.2.13 nghttp2/1.52.0'):
             self.assertEqual(garlic.scrub_net(keep), keep)
+
+    def test_windows_file_names_stay(self):
+        # GitHub #280: a name after a backslash is a file, not a host; before 1.57.0 curl.exe became <host>
+        for keep in (r'curl: C:\windows\System32\curl.exe (curl 8.9.1 (Windows) libcurl/8.9.1 Schannel zlib/1.3 WinIDN)',
+                     r'curl: C:\Program Files\Git\mingw64\bin\curl.exe (curl 8.11.0)',
+                     r'curl: \\?\C:\Tools\curl-8.11.0_1-win64-mingw\bin\curl.exe (curl 8.11.0)',
+                     r'curl: (77) schannel: failed to open CA file C:\certs\ca-bundle.crt'):
+            self.assertEqual(garlic.scrub_net(keep), keep)
+
+    def test_a_windows_server_name_still_goes(self):
+        for path in (r'\\fileserver.corp.lan\tools\curl.exe', r'\\?\UNC\fileserver.corp.lan\tools\curl.exe'):
+            s = garlic.scrub_net('curl: %s (curl 8.11.0)' % path)
+            self.assertNotIn('fileserver', s)
+            self.assertIn('<host>', s)
+            self.assertIn('tools\\curl.exe (curl 8.11.0)', s)
+        self.assertEqual(garlic.scrub_net('via proxy.example.lan'), 'via <host>')
 
     def test_home_folder(self):
         home = os.path.expanduser('~')
