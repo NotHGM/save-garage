@@ -15,8 +15,10 @@ export const CONTRACT_VERSION = 1;
 export const PREFIX = 'wdx-';
 // in creation order: what a module's create(ctx) may use is created before it
 export const MODULES = Object.freeze(['bus', 'store', 'data', 'viewer', 'lighting', 'builder', 'browse', 'looks', 'share']);
-// the shell's regions and the module that draws into each (lane H draws 'bar', 'footer' and 'live')
-export const REGIONS = Object.freeze({bar: 'index', looks: 'looks', stage: 'viewer', browse: 'browse', wearing: 'builder', footer: 'index', overlay: 'share', live: 'index'});
+// the shell's regions and the module(s) mounted into each, in this order (lane H draws 'bar', 'footer' and 'live'). The
+// stage is shared: the viewer's canvas first, then lighting's controls and backdrop (CONTRACT.md 8). The overlay is
+// shared too, but only the Share sheet is mounted there; lighting opens its Photo panel in it on demand.
+export const REGIONS = Object.freeze({bar: 'index', looks: 'looks', stage: Object.freeze(['viewer', 'lighting']), browse: 'browse', wearing: 'builder', footer: 'index', overlay: 'share', live: 'index'});
 // the performance budgets (01-ux-spec.md 3.7); lane I measures against these
 export const BUDGETS = Object.freeze({
   frameMs: {desktop: 16.7, phone: 33},          // while interacting; nothing is drawn while idle
@@ -96,7 +98,7 @@ function shellHtml(who) {
     <section class="wdx-stage" data-wdx-region="stage" aria-label="3D view"></section>
     <button type="button" class="wdx-grip" data-wdx-grip aria-label="Resize the panel" aria-expanded="true"><span aria-hidden="true"></span></button>
     ${panel('browse', 'Browse', 'grid').replace('<section ', '<section id="wdx-p-browse" ')}
-    <section class="wdx-wearbox" aria-label="Wearing"><div class="wdx-wearing" data-wdx-region="wearing"></div></section>
+    <section class="wdx-wearbox" id="wdx-p-wearing" data-wdx-panel-of="wearing" aria-label="Wearing"><div class="wdx-wearing" data-wdx-region="wearing"></div></section>
     <footer class="wdx-foot" data-wdx-region="footer">
       <div class="wdx-sum" data-wdx-sum aria-live="off"><p class="wdx-status" data-wdx-status>Try things on. Nothing changes in your save until you write it.</p><ul class="wdx-counts" data-wdx-counts></ul></div>
       <p class="wdx-load" data-wdx-load hidden><span class="wdx-load-t" data-wdx-load-t></span><span class="wdx-load-bar" aria-hidden="true"><span data-wdx-load-fill></span></span></p>
@@ -108,6 +110,7 @@ function shellHtml(who) {
       <nav class="wdx-tabs" aria-label="Wardrobe panels">
         <button type="button" class="wdx-tab" data-wdx-tab="looks" aria-pressed="false">${icon('sparkles')}<span>Looks</span></button>
         <button type="button" class="wdx-tab" data-wdx-tab="browse" aria-pressed="true">${icon('grid')}<span>Browse</span></button>
+        <button type="button" class="wdx-tab" data-wdx-tab="wearing" aria-pressed="false">${icon('hanger')}<span>Wearing</span><span class="wdx-tab-n" data-wdx-tab-n data-no-i18n aria-hidden="true"></span></button>
         <button type="button" class="wdx-tab" data-wdx-share>${icon('share')}<span>Share</span></button>
         <button type="button" class="wdx-tab wdx-tab-write" data-wdx-write aria-haspopup="dialog">${icon('save')}<span>Write</span></button>
       </nav>
@@ -199,6 +202,8 @@ function drawFooter(ctx) {
   const st = ctx.store.get(), o = ctx.store.outfit(st.who), n = o.pieces.length;
   const status = q(ctx, '[data-wdx-status]'), list = q(ctx, '[data-wdx-counts]');
   const check = me.ui.check[st.who];
+  const tabN = q(ctx, '[data-wdx-tab-n]');
+  if (tabN) tabN.textContent = n ? String(n) : '';
   if (status) status.textContent = !n ? (me.ui.touched ? 'Nothing on yet. Pick something in Browse or start from a look.' : 'Try things on. Nothing changes in your save until you write it.')
     : n === 1 ? '1 piece on.' : `${n} pieces on.`;
   if (list) {
@@ -257,7 +262,8 @@ function applyUi(ctx) {
   const rail = L === 'phone' ? 'closed' : railPref || (L === 'desktop' ? 'open' : 'icons');
   sh.dataset.wdxRail = rail;
   sh.dataset.wdxSheet = SHEETS.includes(ui.sheet) ? ui.sheet : 'half';
-  sh.dataset.wdxPanel = ui.panel === 'looks' ? 'looks' : 'browse';
+  // the phone's sheet holds Looks, Browse or the Wearing list (elsewhere Wearing is the strip under the stage)
+  sh.dataset.wdxPanel = ui.panel === 'looks' || ui.panel === 'wearing' ? ui.panel : 'browse';
   sh.dataset.wdxPhoto = String(!!ui.photo);
   sh.dataset.wdxCompare = ui.compare || '';
   sh.dataset.wdxDrawer = String(L === 'tablet' && me.ui.drawer);
@@ -273,7 +279,8 @@ function applyUi(ctx) {
   if (grip) grip.setAttribute('aria-expanded', String(sh.dataset.wdxSheet !== 'peek'));
   if (ui.rail !== rail) ctx.store.set({ui: {...ui, rail}});            // the Looks module draws itself as the rail is
   // a panel out of sight is out of the tab order too (the phone's other panel, a closed drawer)
-  const hide = {looks: L === 'phone' && sh.dataset.wdxPanel !== 'looks', browse: (L === 'phone' && sh.dataset.wdxPanel !== 'browse') || (L === 'tablet' && !me.ui.drawer)};
+  const hide = {looks: L === 'phone' && sh.dataset.wdxPanel !== 'looks', browse: (L === 'phone' && sh.dataset.wdxPanel !== 'browse') || (L === 'tablet' && !me.ui.drawer),
+    wearing: L === 'phone' && me.ui.full && sh.dataset.wdxPanel !== 'wearing'};
   for (const [k, off] of Object.entries(hide)) { const p = q(ctx, `[data-wdx-panel-of="${k}"]`); if (p) p.inert = off || !!ui.photo; }
 }
 
@@ -476,7 +483,12 @@ export async function mount(root, host = {}) {
   ctx.store.restore();
   // a phone opens on Browse at half height; a desktop with the rail as the person left it
   applyUi(ctx);
-  for (const [region, mod] of Object.entries(REGIONS)) if (mod !== 'index') { try { ctx[mod].mount?.(ctx.region(region)); } catch (e) { ctx.bus.emit('error', {module: mod, code: 'mount', detail: String(e?.message || e)}); } }
+  for (const [region, mods] of Object.entries(REGIONS)) {
+    for (const mod of [mods].flat()) {
+      if (mod === 'index') continue;
+      try { ctx[mod].mount?.(ctx.region(region)); } catch (e) { ctx.bus.emit('error', {module: mod, code: 'mount', detail: String(e?.message || e)}); }
+    }
+  }
   drawQuality(ctx);
   const B = ctx.bus;
   me.offs.push(
