@@ -4831,11 +4831,14 @@
       const hdp = j?.hdplus?.format === 'save-garage-hdplus/1';
       out.hdplus = hdp ? {format: j.hdplus.format, totals: j.hdplus.totals && typeof j.hdplus.totals === 'object' ? j.hdplus.totals : null} : null;
       // a file in both tiers: {web, hd} (and hdp, the HD+ file or null, with that tier); hd as {hd: {file}}, {file_hd},
-      // or {tiers: {hd: {file}}}
+      // or {tiers: {hd: {file}}}. A character's HD+ hair is two files (04-hdplus-contract.md: hair.hdp is the scalp and
+      // hair.hdp.face the brows and lashes): the face one is kept as hdpFace, so the HD+ scalp never sits over the web
+      // tier's brows and lashes
       const tiers = x => {
         if (!x || typeof x !== 'object') return null;
         const web = src(x.tiers?.web) || src(x), hd = src(x.tiers?.hd) || src(x.hd) || src(x.file_hd ? {file: x.file_hd, bytes: x.bytes_hd} : null);
-        return web || hd ? {web: web || hd, hd: hd || null, ...(hdp ? {hdp: src(x.hdp)} : {})} : null;
+        const face = hdp ? src(x.hdp?.face) : null;
+        return web || hd ? {web: web || hd, hd: hd || null, ...(hdp ? {hdp: src(x.hdp)} : {}), ...(face ? {hdpFace: face} : {})} : null;
       };
       const rgb = t => (typeof t === 'string' && /^#[0-9a-fA-F]{6}$/.test(t)) ? t
         : Array.isArray(t) && t.length === 3 && t.every(n => Number.isInteger(n) && n >= 0 && n < 256) ? t : null;
