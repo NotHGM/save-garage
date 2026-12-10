@@ -1254,7 +1254,9 @@ def status_md(out_root, status_file):
         f = out_root / lane / 'results.json'
         if not f.is_file():
             src = resolve(lane=lane)
-            rows.append('| %s | %s | not run | | | | | |' % (lane, 'no branch yet' if not src else src['commit']))
+            merged = lane in 'abcdefgh' and git('merge-base', '--is-ancestor', 'wdx-%s-157' % lane, 'main', check=False).returncode == 0
+            rows.append('| %s | %s | %s | | | | | |' % (lane, 'no branch yet' if not src else src['commit'],
+                                                       'merged into main, tested there' if merged else 'not run'))
             continue
         s = json.loads(f.read_text('utf-8'))
         c = tally(s['items'])
@@ -1269,7 +1271,7 @@ def status_md(out_root, status_file):
             lane, s['commit'], ' +%d' % s['dirty'] if s['dirty'] else '', s['when'][5:],
             ' '.join('%s %d' % (k, v) for k, v in c.items()),
             ' '.join('%s:%s' % (k, per.get(k, '-')) for k in CHECKS if k in per),
-            next((('%s %s' % (i['value'], i['detail'][:40])) for i in s['items'] if i['name'].startswith('draw calls')), '-'),
+            next((i['detail'][:40] for i in s['items'] if i['name'].startswith('draw calls')), '-'),
             next((('%s ms' % i['value']) for i in s['items'] if i['name'].startswith('first lit frame (cold)')), '-'),
             top or 'none'))
     text = ['# Wardrobe 3D: QA status (05)', '',
