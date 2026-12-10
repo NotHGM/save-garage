@@ -667,9 +667,11 @@ export function create(ctx = {}) {
     const pieces = [...v.slots.values()].filter(x => !x.hidden && x.layer).map(x => ({layer: x.layer, hides: (x.hides || []).filter(h => Array.isArray(h) && /[1-9a-f]/i.test(h[1] || '')).map(h => h[0]), meshes: meshesUnder(x.root, roots)}));
     const inner = [...pieces.flatMap(pc => pc.meshes.map(m => ({m, layer: pc.layer, self: pc}))), ...meshesUnder(v.base.root, roots).map(m => ({m, layer: m.userData.sgLayer, self: null, body: true}))];
     const p = new THREE.Vector3(), mm = new THREE.Matrix4();
+    let changed = false;
+    const put = (m, c) => { if (m.userData.sgCover !== c) { m.userData.sgCover = c; changed = true; } };
     for (const it of inner) {
       const outers = it.layer ? pieces.filter(pc => pc !== it.self && pc.hides.includes(it.layer)).flatMap(pc => pc.meshes).filter(m => m.visible !== false && !seeThrough(m)) : [];
-      if (!outers.length) { it.m.userData.sgCover = null; continue; }
+      if (!outers.length) { put(it.m, null); continue; }
       const g = it.m.geometry, key = `${aid(g.getAttribute('position'))}|${it.body ? 'b' : ''}|${outers.map(m => aid(m.geometry.getAttribute('position'))).sort().join(',')}`;
       let cov = coverCache.get(key);
       if (!cov) {
@@ -677,7 +679,7 @@ export function create(ctx = {}) {
         for (const m of outers) { shells.push(shellOf(m, Rinv)); await slicer.yield(); if (run !== coverRun || v !== view) return; }
         const pos = g.getAttribute('position'), nor = g.getAttribute('normal'), ins = it.body ? g.getAttribute('sginset') : null;
         cov = new Uint8Array(pos.count);
-        if (!nor) { it.m.userData.sgCover = null; continue; }
+        if (!nor) { put(it.m, null); continue; }
         mm.multiplyMatrices(Rinv, it.m.matrixWorld);
         const nm = new THREE.Matrix3().getNormalMatrix(mm), nv = new THREE.Vector3();
         for (let i = 0; i < pos.count; i++) {
@@ -690,12 +692,12 @@ export function create(ctx = {}) {
         if (coverCache.size > 64) coverCache.delete(coverCache.keys().next().value);
         coverCache.set(key, cov);
       }
-      it.m.userData.sgCover = cov;
+      put(it.m, cov);
     }
     if (run !== coverRun || v !== view) return;
     coverBusy = false;
-    v.cull(false);
-    v.render();
+    // drawn again only when what is covered changed (nothing moves otherwise)
+    if (changed) { v.cull(false); v.render(); }
   }
   // clothes over clothes: each piece drawn shown is inset (drawn a little further from the camera, its depth only) by
   // INSET for every layer of clothing over it, as the game's layer masks say (a piece covers another when it gives a
