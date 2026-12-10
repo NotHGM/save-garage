@@ -7413,5 +7413,18 @@
 "Looking up this car’s handling…": "Buscando el manejo de este coche…",
 "As it is": "Tal como está",
 "Repaired": "Reparado",
-"Fuel full": "Depósito lleno"
+"Fuel full": "Depósito lleno",
+"A car to add is on Police spec together with a choice that can’t go with it: an edition car, a standout, a ScooterBrothers call or no car record.": "Un coche que añadir tiene la especificación policial junto con una opción que no va con ella: un coche de edición, un vehículo destacado, pedirlo con ScooterBrothers o sin registro del coche.",
+"A car to add can’t have Police spec with that choice": "Un coche que añadir no puede tener la especificación policial con esa opción",
+"Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.": "Abre el Garaje. Save Garage le quita la especificación policial a ese coche por sí solo y lo indica debajo.",
+"Police spec was taken off this car: an edition car can’t be put on police spec.": "Se le quitó la especificación policial a este coche: un coche de edición no puede llevar especificación policial.",
+"Police spec was taken off this car: a standout vehicle can’t be put on police spec.": "Se le quitó la especificación policial a este coche: un vehículo destacado no puede llevar especificación policial.",
+"Police spec was taken off this car: a vehicle called with ScooterBrothers can’t also be on police spec, so it comes as the plain model.": "Se le quitó la especificación policial a este coche: un vehículo pedido con ScooterBrothers no puede llevar también especificación policial, así que llega como el modelo normal.",
+"This car now comes with its car record: police spec is written in the record, so it needs one.": "Este coche ahora llega con su registro del coche: la especificación policial se escribe en el registro, así que lo necesita.",
+"It is on Police spec, and an edition car can’t be put on Police spec.": "Tiene la especificación policial, y un coche de edición no puede llevar especificación policial.",
+"It is on Police spec, and a standout vehicle can’t be put on Police spec.": "Tiene la especificación policial, y un vehículo destacado no puede llevar especificación policial.",
+"It is on Police spec and also called with ScooterBrothers, and those two can’t go together.": "Tiene la especificación policial y además se pide con ScooterBrothers, y esas dos cosas no pueden ir juntas.",
+"It is on Police spec without a car record, and Police spec is written in the car record.": "Tiene la especificación policial sin registro del coche, y la especificación policial se escribe en el registro del coche.",
+"On police spec this vehicle is parked in its spot, so it can’t also be called with ScooterBrothers under another car’s name. To call it that way, add it from Add a car without police spec.": "Con la especificación policial este vehículo queda aparcado en su plaza, así que no se puede pedir también con ScooterBrothers con el nombre de otro coche. Para pedirlo así, añádelo desde Añadir un coche sin la especificación policial.",
+"Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.": "Tus cambios han vuelto. Se le quitó la especificación policial a un coche que añadir con el que no puede ir: mira la nota debajo de ese coche en el Garaje."
 }

@@ -7416,5 +7416,18 @@
 "Looking up this car’s handling…": "正在查找这辆车的操控数据…",
 "As it is": "保持原样",
 "Repaired": "已修理",
-"Fuel full": "油已加满"
+"Fuel full": "油已加满",
+"A car to add is on Police spec together with a choice that can’t go with it: an edition car, a standout, a ScooterBrothers call or no car record.": "一辆要添加的车设为警用规格，同时带有与之冲突的选择：版本专属车、特色车辆、用 ScooterBrothers 呼叫，或不带车辆记录。",
+"A car to add can’t have Police spec with that choice": "要添加的车在这个选择下不能设为警用规格",
+"Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.": "打开车库。Save Garage 会自动去掉那辆车的警用规格，并在车下方注明。",
+"Police spec was taken off this car: an edition car can’t be put on police spec.": "已去掉这辆车的警用规格：版本专属车不能设为警用规格。",
+"Police spec was taken off this car: a standout vehicle can’t be put on police spec.": "已去掉这辆车的警用规格：特色车辆不能设为警用规格。",
+"Police spec was taken off this car: a vehicle called with ScooterBrothers can’t also be on police spec, so it comes as the plain model.": "已去掉这辆车的警用规格：用 ScooterBrothers 呼叫的载具不能同时设为警用规格，所以它会以普通型号送达。",
+"This car now comes with its car record: police spec is written in the record, so it needs one.": "这辆车现在会带上车辆记录：警用规格写在记录里，所以它需要记录。",
+"It is on Police spec, and an edition car can’t be put on Police spec.": "它设为警用规格，而版本专属车不能设为警用规格。",
+"It is on Police spec, and a standout vehicle can’t be put on Police spec.": "它设为警用规格，而特色车辆不能设为警用规格。",
+"It is on Police spec and also called with ScooterBrothers, and those two can’t go together.": "它设为警用规格，同时又用 ScooterBrothers 呼叫，这两者不能同时使用。",
+"It is on Police spec without a car record, and Police spec is written in the car record.": "它设为警用规格却不带车辆记录，而警用规格写在车辆记录里。",
+"On police spec this vehicle is parked in its spot, so it can’t also be called with ScooterBrothers under another car’s name. To call it that way, add it from Add a car without police spec.": "设为警用规格时，这辆载具停在自己的车位上，所以不能同时以另一辆车的名义用 ScooterBrothers 呼叫。要这样呼叫它，请在“添加车辆”中不带警用规格添加。",
+"Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.": "你的更改已恢复。已去掉一辆要添加的车上与之冲突的警用规格：请在车库中查看那辆车下方的说明。"
 }

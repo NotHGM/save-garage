@@ -401,6 +401,7 @@
     save_no_police_build: 'Save Garage has no police parts list for that car. Only the Tempesta, the ’19 Buffalo and the Lowline can have the police look.',
     save_no_police_variant: 'That police car isn’t one Save Garage can add for this model.',
     save_no_police_spec: 'That car’s model has no police spec in the game, so it can’t be put on one.',
+    save_police_spec_conflict: 'A car to add is on Police spec together with a choice that can’t go with it: an edition car, a standout, a ScooterBrothers call or no car record.',
     save_no_armed_build: 'Save Garage has no armed build of that vehicle: its game data has no weapon parts to add.',
     save_police_kit_none: 'That livery, light pattern or siren sound isn’t one the game gives this car’s model, so nothing was written.',
     save_tracker_too_early: 'Not available yet: this save is from before Randy’s showroom contact.',
@@ -723,6 +724,9 @@
     tool_failed: {title: 'Save Garage couldn’t finish with the save', why: 'Something went wrong while working on the save.', steps: PB_UNKNOWN_STEPS},
     save_autosave_too_big: {tone: 'warn', title: 'Too much for the Autosave', why: ERR.save_autosave_too_big, steps: ['Make these edits on a manual save instead.', 'Or pick fewer items or cars.']},
     save_bad_request: {tone: 'warn', title: 'This edit doesn’t fit this save any more', why: null, steps: ['Reload the page.', 'Make the edit again.']},
+    // garage.py police_spec_conflict (1.57.0): Why names the car and what it clashes with (gaPspecWhy)
+    save_police_spec_conflict: {tone: 'warn', title: 'A car to add can’t have Police spec with that choice', why: null,
+      steps: ['Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.', 'Save again.'], fix: {go: {tab: 'garage'}, label: 'Open the Garage'}},
     save_unowned_garment: {tone: 'warn', title: 'An outfit can’t be saved yet', why: 'This outfit has a costume piece the character doesn’t own. The game only gives it with its own outfit.', steps: ['Open that outfit in the Outfit editor.', 'Take the piece off, or put back the rest of the game outfit it comes with.', 'Save again.'],
       fix: {go: {tab: 'wardrobe', wd: 'editor'}, label: 'Open the Outfit editor'}},
     save_no_base_kit: {tone: 'warn', title: 'A gun part needs the gun’s standard kit', why: 'A gun part only fits on the gun’s standard kit, and that kit isn’t picked.', steps: ['Open Weapons & gear.', 'Pick the gun’s standard kit too, or take the part out.', 'Save again.'],
@@ -859,6 +863,18 @@
   let pbDataFolder = null;
   const DATA_CODES = ['disk_full', 'data_folder_denied'];
   const pbSize = b => b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : `${Math.floor(b / 1048576)} MB`;
+  // police spec with what it can't go with (gaPspecWith), in the problem card of a refused save
+  // (save_police_spec_conflict): its detail is garage.py's
+  // "<model> <what>: <label>: police spec can't go with ...", one sentence a clash so the page translates it
+  const GA_PSPEC_CLASH_WHY = {
+    edition: 'It is on Police spec, and an edition car can’t be put on Police spec.',
+    standout: 'It is on Police spec, and a standout vehicle can’t be put on Police spec.',
+    call: 'It is on Police spec and also called with ScooterBrothers, and those two can’t go together.',
+    norecord: 'It is on Police spec without a car record, and Police spec is written in the car record.'};
+  function gaPspecWhy(detail) {
+    const m = /^([0-9a-f]{8}) (edition|standout|call|norecord): (.+?): police spec /.exec(String(detail || ''));
+    return m ? `${m[3]}: ${GA_PSPEC_CLASH_WHY[m[2]]}` : '';
+  }
   function problemOf(err, ctx = {}) {
     const e = typeof err === 'string' ? {code: err} : err || {};
     // a PermissionError is the Linux port card, unless the engine named it (data_folder_denied: a file in the data folder)
@@ -879,6 +895,7 @@
       if (left > 1) { p.why = `GarlicSaves is limiting requests from your sign-in for about ${left} minutes. Try again after that. Nothing is wrong with your PS5 or Save Garage.`; p.steps = ['Wait until then.', 'Try again.']; }
     }
     if (raw === 'save_bad_request' && e.part) p.why = badRequestMessage(e.part, e.field);
+    if (raw === 'save_police_spec_conflict') p.why = gaPspecWhy(e.detail) || p.why;
     // item_limit: who has how many, what the edit adds and the most Save Garage writes (engine money.item_detail)
     const il = raw === 'save_item_limit' && itemLimitDetail(e.detail);
     if (il) p.why = itemFullText(il.who, il.have, il.add, il.cap, true);
@@ -3615,6 +3632,7 @@
     for (const k of DRAFT_PARTS) if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {};
     if (out.fixInventory != null && !Array.isArray(out.fixInventory)) delete out.fixInventory;
     for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'removeClothes', 'gunGear']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
+    if (out.garage?.add && typeof out.garage.add === 'object') gaPspecClean(out.garage);   // a 1.56.0 police spec pick also called (1.57.0)
     try { norm(draftList(out)); editCount(out, ''); } catch { return null; }
     return out;
   }
@@ -9654,6 +9672,18 @@
   const gaClassSpecial = m => !!m && m.special && m.class === 'Bikes';
   // a pick the edit sends with "record": "none" (gaEdit: a police look, police spec, call or standout goes with its record)
   const gaSendsNone = a => a.record === 'none' && !a.police && !a.policeSpec && !a.slotModel && !a.standout;
+  // POLICE SPEC on a car to add (garage.py POLICE SPEC, #155) goes with a car record, and never on an edition car, a
+  // standout or a car called with ScooterBrothers: garage.py refuses those (police_spec_conflict). 1.57.0
+  // (skeletonpelican, Discord, 1.56.0, PS5): a '92 Patriot added on police spec still had Call it with ScooterBrothers
+  // under it (gaCallOk), and gaTidy called the APC's police spec pick by default (gaCallWanted), so every save of such a
+  // draft failed with "This edit doesn't fit this save any more", and kept failing from the kept draft. gaPspecWith
+  // (after gaDraft): what a pick's police spec clashes with, '' for nothing. gaPspecClean (every way a pick comes in:
+  // gaTidy, gaMerge for saved, copied and shared edits, draftFix for a kept draft) takes Police spec off a pick that
+  // clashes, as gaEdit never sends it, or gives it its record (a pick "Without a car record"); a.pspecFixed says which,
+  // for the note under the pick. Returns the picks it changed. gaPspecWhy (before problemOf): a refused save's words.
+  // a police spec pick of a callable vehicle (the '92 Patriot, the Rhino, the APC): no call box, and why (with the
+  // parked-in-a-garage warning, GA_CALL_OFF, for the APC, which is no Special vehicle)
+  const GA_PSPEC_NO_CALL = 'On police spec this vehicle is parked in its spot, so it can’t also be called with ScooterBrothers under another car’s name. To call it that way, add it from Add a car without police spec.';
   // the catalogue's classes: the road classes seen in game garages first
   const GA_CLASSES = ['Sports', 'Supercars', 'Muscle Cars', 'Coupes', 'Sedans', 'SUVs', 'Pickups', 'Vans', 'Bikes', 'Off-Road Vehicles', 'Trucks', 'Utility',
     'Industrial', 'Transport Vehicles', 'Emergency', 'Military', 'Other land vehicles', 'Aircraft', 'Watercraft', 'Trains', 'Trailers', 'Unclassified'];
@@ -9667,6 +9697,25 @@
   const GA_UP_LABELS = {turbo: 'Turbo', transmission: 'Transmission', nitrous: 'Nitrous'};
   const GA_UP_DETAIL = {turbo: 'Forced induction for stronger acceleration', transmission: 'Upgraded gearbox for quicker shifts', nitrous: 'Nitrous oxide boost system'};
   const gaDraft = file => { const d = draftOf(file), g = d.garage || (d.garage = {add: {}, give: {}, plates: {}, upgrades: {}, remove: {}, replace: {}, untag: {}, untrack: {}, trunks: {}, moves: [], specs: {}, exp: false, seq: 0}); g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.trunks ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.condition ||= {}; return g; };
+  // police spec on a car to add (see the notes at gaSendsNone): what it clashes with, and the clean-up
+  const gaPspecWith = a => !a?.policeSpec ? '' : a.edition ? 'edition' : a.standout ? 'standout' : a.slotModel ? 'call' : a.record === 'none' ? 'norecord' : '';
+  const gaPspecSends = a => !!a.policeSpec && !gaPspecWith(a).replace('norecord', '');
+  function gaPspecClean(g) {
+    const out = [];
+    for (const a of Object.values(g?.add || {})) {
+      const w = a && typeof a === 'object' ? gaPspecWith(a) : '';
+      if (!w) continue;
+      if (w === 'norecord') a.record = 'donor'; else delete a.policeSpec;
+      a.pspecFixed = w;
+      out.push(a);
+    }
+    return out;
+  }
+  const GA_PSPEC_FIXED = {
+    edition: 'Police spec was taken off this car: an edition car can’t be put on police spec.',
+    standout: 'Police spec was taken off this car: a standout vehicle can’t be put on police spec.',
+    call: 'Police spec was taken off this car: a vehicle called with ScooterBrothers can’t also be on police spec, so it comes as the plain model.',
+    norecord: 'This car now comes with its car record: police spec is written in the record, so it needs one.'};
   const gaUpCount = u => Object.values(u || {}).reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0);
   // a roof light bar pick (garage.py LIGHTS AND SIREN): {bar: 8 hex digits, or null for none}; a character (OWNERS)
   // a LIGHTS AND SIREN choice (garage.py): any of bar (hex or null), livery and lights (hex), sound (true)
@@ -9713,7 +9762,7 @@
       for (const x of [...(e.mmSwaps || []), ...(e.partSwaps || []).filter(x => x && (x.put || x.drop))]) if (/^[0-9a-f]{8}$/.test(String(x?.key))) g.mm[x.key] = {saved: {clean: true, saved: true, from: '', put: [...(x.put || [])], drop: [...(x.drop || [])], ...(x.rows?.length ? {rows: x.rows} : {})}};
     }
     // picks without a spot counted by model and look (1.56.0: a plain Tempesta pick hid a police Tempesta coming in)
-    const lookKey = a => `${String(a.model || '').toLowerCase()}:${a.police === true ? 'p' + String(a.variant || '') : ''}`;
+    const lookKey = a => `${String(a.model || '').toLowerCase()}:${a.police === true ? 'p' + String(a.variant || '') : a.policeSpec === true ? 's' : ''}`;
     for (const a of Object.values(g.add)) if (!a.edition && !a.spot) had[lookKey(a)] = (had[lookKey(a)] || 0) + 1;
     for (const a of e.add || []) {
       const m = String(a.model || '').toLowerCase(), lk = lookKey(a);
@@ -9772,6 +9821,7 @@
     }
     if (e.experimental) g.exp = true;
     if (e.tracker === true) g.tracker = true;           // the tracker removal: gaTidy drops it where the save can't take it
+    gaPspecClean(g);                                    // police spec with what it can't go with (1.56.0 drafts, copies)
   }
   const gaCanAdd = (file, plan) => !gaAddBlock(file, plan);
   // the garage edit as garage.py takes it: edition cars first, then cars with a spot, then cars without one (which take
@@ -9783,11 +9833,12 @@
       .map(a => ({model: a.model, ...(a.edition ? {edition: true} : {}), ...(a.spot ? {spot: a.spot} : {}), ...(a.record ? {record: a.record} : {}),
                   ...(a.plate && a.record === 'donor' ? {plate: a.plate} : {}), ...(a.police ? {police: true} : {}), ...(a.police && a.variant ? {variant: a.variant} : {}),
                   ...(a.standout ? {standout: a.standout} : {}),
-                  ...(a.mods && Object.keys(a.mods).length && a.record === 'donor' && !a.edition && !a.standout && !(a.armed && a.slotModel) ? {mods: {...a.mods}} : {}),
+                  ...(a.mods && Object.keys(a.mods).length && a.record === 'donor' && !a.edition && !a.standout && !(a.armed && a.slotModel && !gaPspecSends(a)) ? {mods: {...a.mods}} : {}),
                   ...(gaSirenOk(a.siren) && a.police && a.record === 'donor' && !a.edition && !a.standout ? {siren: gaSirenOk(a.siren)} : {}),
                   ...(gaOwnerOk(a.owner) && !a.edition ? {owner: gaOwnerOk(a.owner)} : {}),
-                  ...(a.policeSpec && !a.edition && !a.standout ? {policeSpec: true, record: 'donor'} : {}),
-                  ...(a.slotModel && !a.edition && !a.police ? {slotModel: a.slotModel, record: 'donor', ...(a.armed && !a.standout ? {armed: true} : {})} : {}),
+                  // police spec only where garage.py takes it (gaPspecWith): a pick that clashes goes without it
+                  ...(gaPspecSends(a) ? {policeSpec: true, record: 'donor'} : {}),
+                  ...(a.slotModel && !a.edition && !a.police && !gaPspecSends(a) ? {slotModel: a.slotModel, record: 'donor', ...(a.armed && !a.standout ? {armed: true} : {})} : {}),
                   ...(a.trunkEdit && !a.edition ? {trunkEdit: gaTrunkOut(a.trunkEdit)} : {})}));
     const give = Object.keys(g.give || {}), plates = Object.values(g.plates || {}).map(p => ({key: p.key, from: p.from, to: p.to}));
     const upgrades = Object.entries(g.upgrades || {}).filter(([, a]) => Array.isArray(a) && a.length).map(([key, add]) => ({key, add}));
@@ -10072,6 +10123,7 @@
         if (!a.edition && a.record === 'none' && !a.recordChosen && m?.edition && gaAutoRecord(m) === 'donor') a.record = 'donor';
       }
     }
+    gaPspecClean(g);                                                                             // police spec only where it can go
     for (const a of Object.values(g.add)) if (a.armed && !a.slotModel) delete a.armed;          // armed only on a call
     for (let i = 0; i < 3; i++) {
       const plan = gaPlan(file);
@@ -12034,7 +12086,7 @@
   // PS5 by a community tester, 1.53.0): it takes a road car's inventory slot, so the app lists and delivers it under that
   // car's name and the aircraft comes. Offered on a pick read() marks callable, with Experimental on: since 1.53.1 every
   // helicopter, plane, military vehicle, tank and other vehicle the garage refuses as not garageable, with a record
-  const gaCallOk = (expOn, a, m, so) => expOn && m?.callable && !a.edition && !a.police && !so;
+  const gaCallOk = (expOn, a, m, so) => expOn && m?.callable && !a.edition && !a.police && !a.policeSpec && !so;   // police spec: parked (gaPspecWith)
   const gaSlotDefault = G => { const X = gaIndex(G); return X.byId.get(G.slotDefault)?.slotCar ? G.slotDefault : X.models.find(m => m.slotCar)?.model; };
   // 1.56.0 (ScooterBrothers reports): the road car a new call takes, one the save doesn't own and no other call picked,
   // so the app lists one car under that name (whether it lists two of one name is untested); the old default otherwise
@@ -12046,7 +12098,7 @@
   }
   // a callable vehicle the game would park under its own item (not a Special vehicle, which lists as itself): the
   // garage.py note under SPECIAL_VEHICLES, aircraft parked so "never list in ScooterBrothers" and clip in the garage
-  const gaCallWanted = (X, a) => { const m = X.byId.get(a.model); return !!(m?.callable && !m.special && !a.edition && !a.police && !a.standout); };
+  const gaCallWanted = (X, a) => { const m = X.byId.get(a.model); return !!(m?.callable && !m.special && !a.edition && !a.police && !a.policeSpec && !a.standout); };
   const GA_CALL_OFF = 'Without Call it with ScooterBrothers, a plane, helicopter or military vehicle parked in a garage doesn’t show in ScooterBrothers, and it can clip and explode inside the garage.';
   const GA_CALL_DUP = 'You already have this road car, or another vehicle is called as it, so ScooterBrothers may show two cars with this name. Pick a road car you don’t own.';
   const GA_SPECIAL_CALL = 'Call these from a wide open area, such as a field or an empty car park, away from traffic: they are very large. If the game crashes when one is delivered, remove it under Your garages and tell us your console and where you called it.';
@@ -12117,7 +12169,7 @@
       const call = so?.called ? gaCallSlotOnly(X, key, a) : gaCallOk(expOn, a, m, so) ? gaCallSelect(X, key, a) : '';
       return `<li>${gaPic(gaPickModel(m, a), 'ga-thumb', so?.look || so?.game || so?.called || so?.mission ? null : so)}<span class="ga-pick-nm"><span class="nm" data-no-i18n>${esc((so ? so.name : pv ? pv.label : a.police && m ? `Police ${m.label || m.name}` : m?.label || a.model) + (a.policeSpec ? ' (police spec)' : ''))}</span>${so && m ? `<span class="sub" data-no-i18n>${esc(m.label || m.name)}</span>` : m ? `<span class="sub">${esc(gaClass(m.class))}</span>` : ''}</span>
         <span class="ga-pick-ctl">${gaSpotSelect(s.file, plan, key, a)}${pickOwner}${so || a.policeSpec ? '' : gaLookSelect(s.file, key, a, m)}${a.police || so || a.slotModel || a.policeSpec ? '' : gaRecordSelect(s.file, key, a, m)}${call}${gaPickPlate(key, a, so?.plate || GA_DONOR)}
-        <button class="btn small quiet" data-act="ga-remove" data-key="${esc(key)}">Remove</button></span>${a.record === 'donor' ? gaPlateErr('ga-pplate-err-' + a.uid) : ''}${so?.called ? gaStandoutNotes(X, a) : call && a.slotModel ? gaCallNotes(X, a) : ''}${call ? gaCallWarn(s.file, X, a) : ''}${a.policeSpec ? `<p class="note ga-pspec-note">${esc(GA_PSPEC_NOTE)}</p>` : ''}${gaCrashWarn(s.file, a, m, so)}${m?.editionMissing && !a.edition ? `<p class="note ga-edmiss-note">${esc(GA_ED_MISSING_NOTE)}</p>` : ''}</li>`;
+        <button class="btn small quiet" data-act="ga-remove" data-key="${esc(key)}">Remove</button></span>${a.record === 'donor' ? gaPlateErr('ga-pplate-err-' + a.uid) : ''}${so?.called ? gaStandoutNotes(X, a) : call && a.slotModel ? gaCallNotes(X, a) : ''}${call ? gaCallWarn(s.file, X, a) : ''}${a.policeSpec ? `<p class="note ga-pspec-note">${esc(GA_PSPEC_NOTE)}</p>` : ''}${a.policeSpec && m?.callable ? `<p class="note warn ga-pspec-nocall">${esc(GA_PSPEC_NO_CALL)}</p>${m.special ? '' : `<p class="note warn ga-call-note ga-call-off">${esc(T(GA_CALL_OFF))}</p>`}` : ''}${GA_PSPEC_FIXED[a.pspecFixed] ? `<p class="note warn ga-pspec-fixed">${esc(GA_PSPEC_FIXED[a.pspecFixed])}</p>` : ''}${gaCrashWarn(s.file, a, m, so)}${m?.editionMissing && !a.edition ? `<p class="note ga-edmiss-note">${esc(GA_ED_MISSING_NOTE)}</p>` : ''}</li>`;
     }).join('')}</ul>${gaAddNote(picks.some(([, a]) => a.police))}`;
   }
   // Add a car: the cars picked so far with their spot and record, then the models by class with a search
@@ -15362,7 +15414,7 @@
       if (el.checked === !!v.policeSpec) delete g.specs[k]; else g.specs[k] = el.checked;
     } else if (d.gaCall !== undefined) {             // a callable vehicle called with ScooterBrothers (experimental): the Banshee's slot first
       const a = g.add[d.gaCall], slot = a && gaSlotFor(s.file, a);
-      if (a) { if (el.checked && gaExpOn(s.file) && slot) { a.slotModel = slot; a.record = 'donor'; delete a.noCall; } else { delete a.slotModel; a.noCall = true; } }
+      if (a) { if (el.checked && gaExpOn(s.file) && slot && !a.policeSpec) { a.slotModel = slot; a.record = 'donor'; delete a.noCall; } else { delete a.slotModel; a.noCall = true; } }
     } else if (d.gaCallSlot !== undefined) {         // the road car whose slot it takes
       const a = g.add[d.gaCallSlot];
       if (a?.slotModel && gaIndex(G).byId.get(el.value)?.slotCar) a.slotModel = el.value;
@@ -21642,10 +21694,13 @@
       S.drafts[o.file] = o.draft; S.stuntKeys[o.file] = new Set(o.stunts);
       DK.sent[key] = undefined;                // kept again, with the time of this choice
       const G = S.garage[o.file];
+      // draftFix put a car to add right already (police spec with what it can't go with): say so, it changed the edit
+      const pspecFixed = Object.values(o.draft.garage?.add || {}).some(x => x?.pspecFixed && x.pspecFixed !== 'norecord');
       if (o.draft.garage && G && !G.failed && !G.problem) safely('garage', () => gaTidy(o.file));
       S.slot = o.file; S.saveAsk = null; S.localError = null; S.mainKey = '';
       renderKeep(); safely('main', renderMain); renderPending(); safely('counts', renderCounts); dkSchedule();
-      toast('Your changes are back. Save them when you’re ready.', 'ok');
+      toast(pspecFixed ? 'Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.'
+        : 'Your changes are back. Save them when you’re ready.', 'ok');
       return;
     }
     if (a === 'sv3-ask-yes' || a === 'sv3-ask-no') {   // the bar's question before saving (S.saveAsk)

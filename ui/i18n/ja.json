@@ -7413,5 +7413,18 @@
 "Looking up this car’s handling…": "この車のハンドリングを調べています…",
 "As it is": "現状のまま",
 "Repaired": "修理済み",
-"Fuel full": "燃料満タン"
+"Fuel full": "燃料満タン",
+"A car to add is on Police spec together with a choice that can’t go with it: an edition car, a standout, a ScooterBrothers call or no car record.": "追加する車が、警察スペックと一緒にできない選択と組み合わされています：エディション車、スタンドアウト、ScooterBrothersでの呼び出し、または車両データなし。",
+"A car to add can’t have Police spec with that choice": "追加する車は、その選択と一緒に警察スペックにできません",
+"Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.": "ガレージを開いてください。Save Garageがその車の警察スペックを自動で外し、車の下にそのことを表示します。",
+"Police spec was taken off this car: an edition car can’t be put on police spec.": "この車の警察スペックを外しました：エディション車は警察スペックにできません。",
+"Police spec was taken off this car: a standout vehicle can’t be put on police spec.": "この車の警察スペックを外しました：スタンドアウト車両は警察スペックにできません。",
+"Police spec was taken off this car: a vehicle called with ScooterBrothers can’t also be on police spec, so it comes as the plain model.": "この車の警察スペックを外しました：ScooterBrothersで呼び出す車両は警察スペックにもできないため、通常のモデルとして届きます。",
+"This car now comes with its car record: police spec is written in the record, so it needs one.": "この車は車両データ付きになりました：警察スペックは車両データに書き込まれるため、車両データが必要です。",
+"It is on Police spec, and an edition car can’t be put on Police spec.": "警察スペックになっていますが、エディション車は警察スペックにできません。",
+"It is on Police spec, and a standout vehicle can’t be put on Police spec.": "警察スペックになっていますが、スタンドアウト車両は警察スペックにできません。",
+"It is on Police spec and also called with ScooterBrothers, and those two can’t go together.": "警察スペックになっていてScooterBrothersでの呼び出しもオンですが、この二つは一緒にできません。",
+"It is on Police spec without a car record, and Police spec is written in the car record.": "車両データなしで警察スペックになっていますが、警察スペックは車両データに書き込まれます。",
+"On police spec this vehicle is parked in its spot, so it can’t also be called with ScooterBrothers under another car’s name. To call it that way, add it from Add a car without police spec.": "警察スペックではこの車両はその場所に駐車されるため、ほかの車の名前でScooterBrothersから呼び出すことはできません。そのように呼び出したい場合は、警察スペックなしで「車を追加」から追加してください。",
+"Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.": "変更が戻りました。追加する車から、一緒にできない警察スペックを外しました：ガレージでその車の下の注記を確認してください。"
 }
