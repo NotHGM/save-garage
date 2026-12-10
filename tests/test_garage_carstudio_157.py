@@ -66,7 +66,7 @@ const GE_PS = {names: {}};
 const geOptions = (file, sl) => sl.options.map((p, i) => ({p, i, name: 'Part ' + p.slice(-1)}));
 const geSource = () => ({gv: null});
 const GE = {viewer: null, key: '', busy: false, msg: '', err: false, solo: false};
-const gaPicImg = () => '<img>', gaPickModel = m => m, m3dQualitySel = () => '<select></select>';
+const gaPicImg = () => '<img>', gaPickModel = m => m, m3dQualitySel = () => '<select></select>', m3dBackdropSel = () => '<select data-m3bd></select>';
 const GE_TINTS = ['Stock'];
 const geSlotLabel = sl => sl.label;
 const geName = () => null, GE_SLOT = {};
