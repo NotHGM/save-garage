@@ -76,9 +76,21 @@ def origin_of(base):
     return '%s://%s' % (u.scheme, u.netloc)
 
 
+# 1.57 (the new Wardrobe, ui/wardrobe/data.js): each character's wardrobe manifest (tools/split_wardrobe_manifest.py,
+# format save-garage-wardrobe/1), a small file beside manifest.json, by its path under the assets address. A hint
+# only: the page reads the file itself and falls back to manifest.json when it isn't there (an older copy of the
+# assets), and the engine never fetches it.
+WARDROBE = {'lucia': 'wardrobe/lucia.json', 'jason': 'wardrobe/jason.json'}
+
+
 def index(cfg):
-    """GET /api/models3d: where the Save Garage 3D models are ('' when off)."""
-    return {'feature': FEATURE, 'assets': {'base': settings(cfg)['assetsBase'], 'default': DEFAULT_ASSETS},
+    """GET /api/models3d: where the Save Garage 3D models are ('' when off), and (when on) where each character's
+    wardrobe manifest is under that address."""
+    base = settings(cfg)['assetsBase']
+    assets = {'base': base, 'default': DEFAULT_ASSETS}
+    if base:
+        assets['wardrobe'] = dict(WARDROBE)
+    return {'feature': FEATURE, 'assets': assets,
             'source': 'Save Garage 3D models, exported from the game files, hosted at savegarage.dev'}
 
 
