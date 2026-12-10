@@ -8325,5 +8325,17 @@
 "Clear gang operations already found, with Experimental on, can clear this hideout: its watch is marked as picked up.": "Concluir operações de gangue já encontradas, com Experimental ligado, pode concluir este esconderijo: o relógio dele é marcado como pego.",
 "Take everything else you’ve seen there in the game first, then download the save again. Clear gang operations already found, with Experimental on, can then clear it, the watch included.": "Primeiro pegue no jogo todo o resto que você viu lá e depois baixe o save de novo. Aí Concluir operações de gangue já encontradas, com Experimental ligado, pode concluí-lo, com o relógio.",
 "Still to take there:": "Ainda falta pegar lá:",
-"This is taking much longer than usual.": "Isso está demorando muito mais do que o normal."
+"This is taking much longer than usual.": "Isso está demorando muito mais do que o normal.",
+"Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.": "O Save Garage não encontrou uma pasta que estava usando neste computador. Algo a moveu ou apagou enquanto o Save Garage trabalhava, ou o caminho dela é longo demais para o Windows. O GarlicSaves e o seu PS5 estão bem.",
+"A folder Save Garage uses wasn’t there": "Uma pasta que o Save Garage usa não estava lá",
+"Don’t move, rename or delete files in Save Garage’s data folder while it is working.": "Não mova, renomeie nem apague arquivos na pasta de dados do Save Garage enquanto ele estiver trabalhando.",
+"If an antivirus or a cleanup tool removed files from it, allow Save Garage there.": "Se um antivírus ou uma ferramenta de limpeza tirou arquivos dela, permita o Save Garage lá.",
+"Add Save Garage’s data folder as an exception in that program.": "Adicione a pasta de dados do Save Garage como exceção nesse programa.",
+"The path of a file Save Garage was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.": "O caminho de um arquivo que o Save Garage estava usando é longo demais para o Windows. O Windows para em {0} caracteres, a menos que os caminhos longos estejam ativados.",
+"Choose a shorter data folder.": "Escolha uma pasta de dados mais curta.",
+"Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.": "Defina a variável de ambiente SAVEGARAGE_DATA como uma pasta curta, como C:\\SaveGarage, e abra o Save Garage de novo.",
+"Or turn on long paths in Windows.": "Ou ative os caminhos longos no Windows.",
+"Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Defina LongPathsEnabled como {0} no registro, em HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, e reinicie o computador.",
+"The folder that wasn’t there:": "A pasta que não estava lá:",
+"Length of that path: {0} characters": "Tamanho desse caminho: {0} caracteres"
 }

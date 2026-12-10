@@ -8328,5 +8328,17 @@
 "Clear gang operations already found, with Experimental on, can clear this hideout: its watch is marked as picked up.": "开启“实验性”后，可以用“清除已发现的帮派据点”清除这个据点：它的手表会被记为已拾取。",
 "Take everything else you’ve seen there in the game first, then download the save again. Clear gang operations already found, with Experimental on, can then clear it, the watch included.": "请先在游戏中拿走你在那里看到的其他所有东西，然后重新下载存档。之后开启“实验性”，就能用“清除已发现的帮派据点”清除它，手表也包括在内。",
 "Still to take there:": "那里还要拿的：",
-"This is taking much longer than usual.": "这比平时花的时间长得多。"
+"This is taking much longer than usual.": "这比平时花的时间长得多。",
+"Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.": "Save Garage 在这台电脑上找不到它正在使用的一个文件夹。可能是有程序在 Save Garage 工作时移动或删除了它，或者它的路径对 Windows 来说太长。GarlicSaves 和你的 PS5 都没有问题。",
+"A folder Save Garage uses wasn’t there": "Save Garage 使用的一个文件夹不见了",
+"Don’t move, rename or delete files in Save Garage’s data folder while it is working.": "Save Garage 工作时，不要移动、重命名或删除它的数据文件夹里的文件。",
+"If an antivirus or a cleanup tool removed files from it, allow Save Garage there.": "如果杀毒软件或清理工具删除了里面的文件，请在那里允许 Save Garage。",
+"Add Save Garage’s data folder as an exception in that program.": "在那个程序里把 Save Garage 的数据文件夹添加为例外。",
+"The path of a file Save Garage was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.": "Save Garage 正在使用的一个文件的路径对 Windows 来说太长。除非开启了长路径，Windows 最多只支持 {0} 个字符。",
+"Choose a shorter data folder.": "选择一个更短的数据文件夹。",
+"Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.": "把环境变量 SAVEGARAGE_DATA 设为一个短的文件夹，例如 C:\\SaveGarage，然后重新启动 Save Garage。",
+"Or turn on long paths in Windows.": "或者在 Windows 中开启长路径。",
+"Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "在注册表的 HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem 下把 LongPathsEnabled 设为 {0}，然后重启电脑。",
+"The folder that wasn’t there:": "不见了的文件夹：",
+"Length of that path: {0} characters": "这个路径的长度：{0} 个字符"
 }

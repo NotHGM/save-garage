@@ -8325,5 +8325,17 @@
 "Clear gang operations already found, with Experimental on, can clear this hideout: its watch is marked as picked up.": "Completa le operazioni delle gang già trovate, con Sperimentale attivo, può completare questo covo: il suo orologio viene segnato come raccolto.",
 "Take everything else you’ve seen there in the game first, then download the save again. Clear gang operations already found, with Experimental on, can then clear it, the watch included.": "Prima prendi nel gioco tutto il resto che hai visto lì, poi scarica di nuovo il salvataggio. Allora Completa le operazioni delle gang già trovate, con Sperimentale attivo, potrà completarlo, orologio compreso.",
 "Still to take there:": "Ancora da prendere lì:",
-"This is taking much longer than usual.": "Ci sta mettendo molto più del solito."
+"This is taking much longer than usual.": "Ci sta mettendo molto più del solito.",
+"Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.": "Save Garage non ha trovato una cartella che stava usando su questo computer. Qualcosa l’ha spostata o eliminata mentre Save Garage lavorava, oppure il suo percorso è troppo lungo per Windows. GarlicSaves e la tua PS5 sono a posto.",
+"A folder Save Garage uses wasn’t there": "Una cartella che Save Garage usa non c’era",
+"Don’t move, rename or delete files in Save Garage’s data folder while it is working.": "Non spostare, rinominare o eliminare file nella cartella dei dati di Save Garage mentre sta lavorando.",
+"If an antivirus or a cleanup tool removed files from it, allow Save Garage there.": "Se un antivirus o un programma di pulizia ha tolto dei file da lì, consenti Save Garage in quel punto.",
+"Add Save Garage’s data folder as an exception in that program.": "Aggiungi la cartella dei dati di Save Garage come eccezione in quel programma.",
+"The path of a file Save Garage was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.": "Il percorso di un file che Save Garage stava usando è troppo lungo per Windows. Windows si ferma a {0} caratteri, a meno che i percorsi lunghi non siano attivi.",
+"Choose a shorter data folder.": "Scegli una cartella dei dati più corta.",
+"Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.": "Imposta la variabile d’ambiente SAVEGARAGE_DATA su una cartella corta, come C:\\SaveGarage, poi riavvia Save Garage.",
+"Or turn on long paths in Windows.": "Oppure attiva i percorsi lunghi in Windows.",
+"Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Imposta LongPathsEnabled a {0} nel registro, in HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, poi riavvia il computer.",
+"The folder that wasn’t there:": "La cartella che non c’era:",
+"Length of that path: {0} characters": "Lunghezza di quel percorso: {0} caratteri"
 }

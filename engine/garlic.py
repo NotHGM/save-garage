@@ -2,9 +2,10 @@
 # the additional terms in NOTICE. See LICENSE.
 """GarlicSaves client: decrypt, encrypt and transfer-key derivation, and the sign-in that gets this installation its
 worker key. Uses curl because Cloudflare blocks Python's own HTTP fingerprint."""
-import json, math, select, subprocess, sys, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
+import errno, json, math, select, subprocess, sys, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
 from pathlib import Path
 import curlshim
+import winpath
 # With SAVEGARAGE_HTTP=python (Save Garage for Android and for iPhone, which have no curl to run) curl's command lines
 # below are answered in this process by engine/curlshim.py, with the same output and exit codes; anywhere else this is
 # the subprocess module itself.
@@ -341,6 +342,46 @@ class NetworkError(GarlicError):
     def __init__(self, text, exit=None, stderr=''):
         super().__init__(text)
         self.exit, self.stderr = exit, stderr
+
+
+class LocalFileError(FileNotFoundError):
+    """curl couldn't read the save it was to send (exit 26) or write the answer it got (exit 23): a file or folder on this
+    computer, not GarlicSaves or the connection (1.57.0: these were NetworkErrors, so a missing folder or a path Windows
+    couldn't open ended as "can't reach GarlicSaves", and was taken for an outage). Not a GarlicError: nothing retries it
+    or sends it to the backup, which would only meet the same file. An OSError with the file's name (filename), so
+    engine/app.py's path_fail names the folder; exit: curl's exit code; writing: whether curl was writing it (exit 23, which
+    a full drive gives too)."""
+
+    def __init__(self, exit, path, stderr=''):
+        what = 'write' if exit == 23 else 'read'
+        super().__init__(errno.ENOENT, "curl couldn't %s a file on this computer (curl exit %d)" % (what, exit), path)
+        self.exit, self.stderr, self.writing = exit, stderr, exit == 23
+
+
+LOCAL_FILE_EXITS = (23, 26)    # curl: write error (-o), read error (-F, --data-binary @): the local file it was given
+# Windows' curl may be built without Unicode file names, and a folder past MAX_PATH can't be opened by it either: on
+# Windows the file curl reads or writes is given by its name only, with its folder as curl's current folder (curl_file).
+CURL_RELATIVE = os.name == 'nt' and not curlshim.wanted()
+CWD_MAX = 258                  # the longest current folder Windows sets for a program (MAX_PATH less the closing \ and NUL)
+
+
+def curl_file(path, cwd=None):
+    """(the name to give curl for path, the current folder to run it in, or None): on Windows (CURL_RELATIVE) the file's
+    path from its folder (or from cwd, curl's current folder already), when that is plain ASCII with nothing curl's -F
+    reads as a separator, and the folder short enough; else path as it is, and None."""
+    path = os.fspath(path)
+    if not CURL_RELATIVE:
+        return path, None
+    full = os.path.abspath(winpath.strip(path))
+    folder = cwd or os.path.dirname(full)
+    try:
+        name = os.path.relpath(full, folder)
+    except ValueError:                          # another drive
+        return path, None
+    if not folder or name in ('', '.') or len(folder) > CWD_MAX or not all(32 < ord(c) < 127 for c in name) \
+            or any(c in name for c in ';,"'):
+        return path, None
+    return name, folder
 
 
 DOWN_TRIES = 4      # tries in a row of a job's request (_submit), status check (_wait) or result download (_result) that may
@@ -782,7 +823,7 @@ class Garlic:
 
     HEAD = re.compile(rb'HTTP/[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*\r?\n')    # a response's status line and headers
 
-    def _curl(self, args, timeout=320, key=True, data=None, stall=None):
+    def _curl(self, args, timeout=320, key=True, data=None, stall=None, cwd=None):
         """Run curl. Returns (HTTP status, headers, body), the headers a dict with lower-case names. curl prints each
         response's headers (-D -; a proxy's CONNECT answer or a 100 Continue comes before the real one), then the body
         unless -o sends it to a file, then the status (-w). Without -f an HTTP error comes back like any other answer.
@@ -790,7 +831,7 @@ class Garlic:
         standard input (-K -), never on its command line, which other users of the computer can read; -q keeps a
         ~/.curlrc out. Without a key NotSignedIn is raised before anything is sent. A curl failure raises
         NetworkError('network: ...'). stall: seconds with no byte moving before curl gives up (save jobs), with a
-        CONNECT_TIMEOUT to connect."""
+        CONNECT_TIMEOUT to connect. cwd: the folder curl runs in (curl_file), given only when there is one."""
         conf, k = [], None
         if key:
             k = self.key
@@ -810,7 +851,7 @@ class Garlic:
         cmd += args
         try:
             r = subprocess.run(cmd, input=''.join(c + '\n' for c in conf).encode('utf-8'), capture_output=True,
-                               timeout=timeout + 5, env=curl_env(), creationflags=NOWIN)
+                               timeout=timeout + 5, env=curl_env(), creationflags=NOWIN, **({'cwd': cwd} if cwd else {}))
         except subprocess.TimeoutExpired:
             raise NetworkError('network: no answer in %g s' % timeout, stderr='no answer in %g s' % timeout) from None
         if r.returncode != 0:
@@ -1097,7 +1138,9 @@ class Garlic:
         args = ['-X', 'POST', self.server + '/api/v1/jobs']
         for k, v in fields.items():
             args += ['--form-string', '%s=%s' % (k, v)]
-        args += ['-F', 'files=@%s;filename=%s;type=application/octet-stream' % (Path(file_path).as_posix(), filename)]
+        given, cwd = curl_file(file_path)
+        given = given if cwd else Path(file_path).as_posix()
+        args += ['-F', 'files=@%s;filename=%s;type=application/octet-stream' % (given, filename)]
         last = None
         # Cloudflare sometimes answers 5xx: retry. Not a refusal, which would only be refused again and count against the
         # key's limit. A 5xx to the last try too ends it with Unavailable. A 429 makes no job: while holding (GitHub #253)
@@ -1106,10 +1149,14 @@ class Garlic:
         while True:
             self._stopped(stop)
             try:
-                j = self._json(args, timeout=self.SEND_TIMEOUT, stall=self.STALL_TIME)
+                j = self._json(args, timeout=self.SEND_TIMEOUT, stall=self.STALL_TIME, **({'cwd': cwd} if cwd else {}))
                 if j.get('job_id'):
                     return j['job_id']
                 last = GarlicError(j.get('error') or 'no job id')
+            except NetworkError as e:
+                if e.exit == 26:                # curl couldn't read the save: this computer's file, never sent again
+                    raise LocalFileError(26, os.fspath(file_path), e.stderr) from None
+                last = e
             except RateLimited:
                 if not self.holds():
                     raise
@@ -1144,15 +1191,21 @@ class Garlic:
                 self._pause(self.DOWN_WAITS[min(attempt, len(self.DOWN_WAITS)) - 1], stop)
 
     def _fetch_result(self, job_id, path):
-        """One try of _result."""
+        """One try of _result. The folder it goes in is made first: curl -o doesn't make one (1.57.0)."""
+        folder = os.path.dirname(os.path.abspath(path))
+        if folder:
+            os.makedirs(winpath.long_path(folder), exist_ok=True)
+        given, cwd = curl_file(path)
         try:
-            status, headers, _ = self._curl([self.server + '/api/v1/jobs/%s/result' % job_id, '-o', path],
-                                            timeout=self.SEND_TIMEOUT, stall=self.STALL_TIME)
-        except NetworkError:
+            status, headers, _ = self._curl([self.server + '/api/v1/jobs/%s/result' % job_id, '-o', given],
+                                            timeout=self.SEND_TIMEOUT, stall=self.STALL_TIME, **({'cwd': cwd} if cwd else {}))
+        except NetworkError as e:
             try:
                 os.remove(path)                 # a part of the file curl had written
             except OSError:
                 pass
+            if e.exit == 23:                    # curl couldn't write it: this computer's folder, not GarlicSaves
+                raise LocalFileError(23, os.fspath(path), e.stderr) from None
             raise
         if 200 <= status < 300:
             self.refused_key = None
@@ -1275,10 +1328,10 @@ class Garlic:
         jid = self._job({'operation': 'decrypt', 'include_sce_sys': 'true', 'platform': 'ps5'}, image_path,
                         os.path.basename(image_path), on_status, stop, on_progress, on_trouble)
         z = os.path.join(out_dir, os.path.basename(image_path) + '.zip')
-        os.makedirs(out_dir, exist_ok=True)
+        os.makedirs(winpath.long_path(out_dir), exist_ok=True)
         self._result(jid, z, stop)
         try:
-            with zipfile.ZipFile(z) as zf:
+            with zipfile.ZipFile(winpath.long_path(z)) as zf:
                 infos = zf.infolist()
                 if not infos:
                     raise BadResult('decrypt result is empty')
@@ -1286,13 +1339,13 @@ class Garlic:
                     n = i.filename.replace('\\', '/')
                     if n.startswith('/') or '..' in n.split('/') or ':' in n:
                         raise GarlicError('unsafe archive')
-                zf.extractall(out_dir)
+                zf.extractall(winpath.long_path(out_dir))   # however long the folder's path (winpath, 1.57.0)
                 top = infos[0].filename.split('/')[0]
         except zipfile.BadZipFile:
             raise BadResult('decrypt result is not a ZIP') from None
         finally:
             try:
-                os.remove(z)
+                os.remove(winpath.long_path(z))
             except OSError:
                 pass
         return os.path.join(out_dir, top)

@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, parse_qs, quote, unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import money, garlic, savedit, updater, slotreuse, savetimes, gtatitles, drafts
 import poolrouting
+import winpath
 import saveline
 import winfirewall
 import models3d
@@ -1250,12 +1251,13 @@ def disk_free(path=None):
         return None
 
 
-def _in_data(name):
-    """Whether a file name an OSError gives is in the data folder."""
+def _in_data(name, root=None):
+    """Whether a file name an OSError gives is in the data folder (or in root). A name in Windows' extended form
+    (\\\\?\\C:\\..., winpath) counts as the path it stands for."""
     if not name:
         return False
     try:
-        path, data = Path(os.path.abspath(os.fsdecode(name))), Path(os.path.abspath(str(DATA)))
+        path, data = Path(os.path.abspath(winpath.strip(os.fsdecode(name)))), Path(os.path.abspath(str(root or DATA)))
     except (TypeError, ValueError):
         return False
     return path == data or data in path.parents
@@ -1292,6 +1294,68 @@ def os_fail(e):
     if kind == 'data_folder_denied':
         return Fail('data_folder_denied', '%r (%s)' % (e, DATA))
     return None
+
+
+# ---------------- a folder that isn't there, or a path too long for Windows (1.57.0) ----------------
+# wilmer789. (Discord, Windows in Portuguese, version unknown): decrypting ended with "Error code: internal" and
+# FileNotFoundError(2, 'O sistema não pode encontrar o caminho especificado'), Windows' "The system cannot find the path
+# specified" (ERROR_PATH_NOT_FOUND, 3, which Python gives as errno 2), and was taken for the GarlicSaves outage. Windows
+# says that for a folder that isn't there (removed by a cleaner or an antivirus while Save Garage used it, or never made)
+# and for a path past MAX_PATH when long paths aren't on. The paths Save Garage builds that long now use the extended
+# form (winpath; slotreuse's caches, the decrypted folders) and curl gets its files by name from their folder
+# (garlic.curl_file). What is left ends with data_path_missing, not internal: path_fail names the folder (as scrub
+# shows it: no user name) and how long the path was, and the page's card says what to do (a shorter data folder for a
+# long one). It is never a GarlicSaves code: no service took part. In a download, a decrypt in the background or an
+# encrypted save opened (PATH_JOBS) any such error in the data folder or the temp folder counts; in any other job only
+# curl's own (garlic.LocalFileError: it couldn't read the save it was to send or write the answer it got), which
+# before ended as garlic_unreachable.
+PATH_ERRNO = {errno.ENOENT, errno.ENAMETOOLONG}
+PATH_WINERROR = {3, 206}                        # ERROR_PATH_NOT_FOUND, ERROR_FILENAME_EXCED_RANGE
+PATH_JOBS = ('download', 'enc-open')
+
+
+def path_error(e, broad=True):
+    """The OSError e is, or was raised from or during, that is a path this computer couldn't find (path_fail), else
+    None. broad: any such error on a file in the data folder or the temp folder (or with no file named, when Windows
+    said path not found); else only curl's (garlic.LocalFileError)."""
+    seen = set()
+    while e is not None and id(e) not in seen:
+        seen.add(id(e))
+        if isinstance(e, garlic.LocalFileError):
+            return e
+        if broad and isinstance(e, OSError):
+            win = getattr(e, 'winerror', None)
+            if e.errno in PATH_ERRNO or win in PATH_WINERROR:
+                names = [n for n in (e.filename, getattr(e, 'filename2', None)) if n]
+                if any(_in_data(n) or _in_data(n, tempfile.gettempdir()) for n in names) or (not names and win in PATH_WINERROR):
+                    return e
+        e = e.__cause__ or e.__context__
+    return None
+
+
+def path_fail(e, broad=True):
+    """Fail('data_path_missing') for an error path_error finds, else None. info: the folder (scrubbed: <data> for the
+    data folder, ~ for the home folder), the path's length, and long: whether it is at or past what Windows takes
+    (winpath.LONG_AT, ERROR_FILENAME_EXCED_RANGE, ENAMETOOLONG). curl that couldn't write its answer on a drive with less
+    than DISK_MIN_FREE left is disk_full."""
+    err = path_error(e, broad)
+    if err is None:
+        return None
+    name = err.filename or getattr(err, 'filename2', None) or ''
+    name = winpath.strip(os.fsdecode(name)) if name else ''
+    if isinstance(err, garlic.LocalFileError) and err.writing:
+        free = disk_free()
+        if free is not None and free < DISK_MIN_FREE:
+            return disk_full_fail(repr(err), free)
+    long = (getattr(err, 'winerror', None) == 206 or err.errno == errno.ENAMETOOLONG
+            or bool(name) and winpath.WINDOWS and winpath.too_long(name))
+    folder = scrub(os.path.dirname(name)) if name else ''
+    detail = '%r: %s' % (err, scrub(name) if name else 'no file named')
+    return Fail('data_path_missing', detail, info={'folder': folder[:240], 'length': len(name) if name else None,
+                                                   'long': bool(long)})
+
+
+PATH_INFO = ('folder', 'length', 'long')       # what a data_path_missing error carries for the page
 
 
 def need_room(what, need=DISK_MIN_FREE):
@@ -1542,7 +1606,8 @@ def job_failed_code(error):
 # A job's endings that stay as they are when a relay refused a request of the job for this computer's clock (start_job's
 # clock_first): a Cancel, and the player's own steps or the save, which no service caused.
 CLOCK_KEEPS = ('cancelled', 'backup_clock', 'busy', 'not_signed_in', 'not_paired', 'no_console', 'no_session', 'no_change',
-               'nothing_to_upload', 'no_gta_save', 'no_story_slot', 'no_pending_download', 'disk_full', 'data_folder_denied')
+               'nothing_to_upload', 'no_gta_save', 'no_story_slot', 'no_pending_download', 'disk_full', 'data_folder_denied',
+               'data_path_missing')
 
 
 def start_job(kind, fn):
@@ -1581,6 +1646,8 @@ def start_job(kind, fn):
         error = {'code': code, 'detail': scrub(detail)[:300]}
         if code == 'disk_full' and info:        # the bytes free on the data folder's drive, and what Save Garage asks for
             error.update({k: info[k] for k in ('free', 'need') if k in info})
+        if code == 'data_path_missing' and info:  # the folder that wasn't there and how long its path was (path_fail)
+            error.update({k: info[k] for k in PATH_INFO if k in info})
         if slot:                                # the save the refusal is about (Fail.slot)
             error['slot'] = str(slot)[:80]
         if part:                                # the part of the edit a save_bad_request was about, and what in it (savedit.named)
@@ -1643,6 +1710,8 @@ def start_job(kind, fn):
                 failed(code, str(e))
         except Exception as e:
             coded = os_fail(e)                  # a full drive, a data folder Windows won't let it write in: said plainly
+            if coded is None:                   # a folder that isn't there, a path too long for Windows (path_fail)
+                coded = path_fail(e, broad=kind in PATH_JOBS)
             if coded is None:
                 internal(e)
             else:
@@ -3537,6 +3606,8 @@ def decrypt_error(e, t0=None):
     info = {}
     if not isinstance(e, Fail) and os_fail(e) is not None:     # a full drive, the data folder refused (os_fail)
         e = os_fail(e)
+    elif not isinstance(e, (Fail, garlic.GarlicError, garlic.Cancelled)) and path_fail(e) is not None:
+        e = path_fail(e)                                        # a folder that isn't there, a path too long (path_fail)
     if isinstance(e, Fail):
         code, detail, info = e.code, e.detail, e.info
     elif isinstance(e, garlic.NotSignedIn):
@@ -3560,6 +3631,8 @@ def decrypt_error(e, t0=None):
     out = {'code': code, 'detail': scrub(str(detail))[:300]}
     if code == 'disk_full':
         out.update({k: info[k] for k in ('free', 'need') if k in info})
+    if code == 'data_path_missing':
+        out.update({k: info[k] for k in PATH_INFO if k in info})
     if code in LIMIT_CODES and G.limited():
         out['until'] = round(time.time() + G.limit_left())
     return out

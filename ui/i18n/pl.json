@@ -8325,5 +8325,17 @@
 "Clear gang operations already found, with Experimental on, can clear this hideout: its watch is marked as picked up.": "Zalicz znalezione już operacje gangów, przy włączonym Eksperymentalne, może zaliczyć tę kryjówkę: jej zegarek zostaje oznaczony jako podniesiony.",
 "Take everything else you’ve seen there in the game first, then download the save again. Clear gang operations already found, with Experimental on, can then clear it, the watch included.": "Najpierw zabierz w grze wszystko inne, co tam widziałeś, a potem pobierz zapis ponownie. Wtedy Zalicz znalezione już operacje gangów, przy włączonym Eksperymentalne, może ją zaliczyć, razem z zegarkiem.",
 "Still to take there:": "Jeszcze do zabrania tam:",
-"This is taking much longer than usual.": "To trwa znacznie dłużej niż zwykle."
+"This is taking much longer than usual.": "To trwa znacznie dłużej niż zwykle.",
+"Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.": "Save Garage nie znalazł na tym komputerze folderu, którego używał. Coś go przeniosło lub usunęło, gdy Save Garage pracował, albo jego ścieżka jest za długa dla Windows. Z GarlicSaves i twoją PS5 wszystko w porządku.",
+"A folder Save Garage uses wasn’t there": "Folderu, którego używa Save Garage, nie było",
+"Don’t move, rename or delete files in Save Garage’s data folder while it is working.": "Nie przenoś, nie zmieniaj nazw ani nie usuwaj plików w folderze danych Save Garage, gdy on pracuje.",
+"If an antivirus or a cleanup tool removed files from it, allow Save Garage there.": "Jeśli antywirus albo program czyszczący usunął z niego pliki, zezwól tam na Save Garage.",
+"Add Save Garage’s data folder as an exception in that program.": "Dodaj folder danych Save Garage jako wyjątek w tym programie.",
+"The path of a file Save Garage was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.": "Ścieżka pliku, którego używał Save Garage, jest za długa dla Windows. Windows kończy na {0} znakach, chyba że długie ścieżki są włączone.",
+"Choose a shorter data folder.": "Wybierz krótszy folder danych.",
+"Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.": "Ustaw zmienną środowiskową SAVEGARAGE_DATA na krótki folder, na przykład C:\\SaveGarage, a potem uruchom Save Garage ponownie.",
+"Or turn on long paths in Windows.": "Albo włącz długie ścieżki w Windows.",
+"Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Ustaw LongPathsEnabled na {0} w rejestrze, w HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, a potem uruchom komputer ponownie.",
+"The folder that wasn’t there:": "Folder, którego nie było:",
+"Length of that path: {0} characters": "Długość tej ścieżki: {0} znaków"
 }

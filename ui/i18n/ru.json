@@ -8325,5 +8325,17 @@
 "Clear gang operations already found, with Experimental on, can clear this hideout: its watch is marked as picked up.": "«Зачистить уже найденные операции банд» при включённом «Экспериментально» может зачистить это укрытие: его часы отмечаются как подобранные.",
 "Take everything else you’ve seen there in the game first, then download the save again. Clear gang operations already found, with Experimental on, can then clear it, the watch included.": "Сначала забери в игре всё остальное, что ты там видел, затем скачай сохранение снова. Тогда «Зачистить уже найденные операции банд» при включённом «Экспериментально» сможет зачистить его вместе с часами.",
 "Still to take there:": "Там ещё нужно забрать:",
-"This is taking much longer than usual.": "Это занимает гораздо больше времени, чем обычно."
+"This is taking much longer than usual.": "Это занимает гораздо больше времени, чем обычно.",
+"Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.": "Save Garage не нашёл на этом компьютере папку, которой пользовался. Что-то переместило или удалило её, пока Save Garage работал, или её путь слишком длинный для Windows. С GarlicSaves и вашей PS5 всё в порядке.",
+"A folder Save Garage uses wasn’t there": "Папки, которой пользуется Save Garage, не оказалось на месте",
+"Don’t move, rename or delete files in Save Garage’s data folder while it is working.": "Не перемещайте, не переименовывайте и не удаляйте файлы в папке данных Save Garage, пока он работает.",
+"If an antivirus or a cleanup tool removed files from it, allow Save Garage there.": "Если антивирус или программа очистки удалили из неё файлы, разрешите там Save Garage.",
+"Add Save Garage’s data folder as an exception in that program.": "Добавьте папку данных Save Garage в исключения этой программы.",
+"The path of a file Save Garage was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.": "Путь к файлу, которым пользовался Save Garage, слишком длинный для Windows. Windows останавливается на {0} символах, если не включены длинные пути.",
+"Choose a shorter data folder.": "Выберите более короткую папку данных.",
+"Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.": "Задайте переменной среды SAVEGARAGE_DATA короткую папку, например C:\\SaveGarage, затем снова запустите Save Garage.",
+"Or turn on long paths in Windows.": "Или включите длинные пути в Windows.",
+"Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Задайте LongPathsEnabled значение {0} в реестре, в разделе HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, затем перезагрузите компьютер.",
+"The folder that wasn’t there:": "Папка, которой не оказалось:",
+"Length of that path: {0} characters": "Длина этого пути: {0} символов"
 }

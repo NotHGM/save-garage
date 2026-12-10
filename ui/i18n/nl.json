@@ -8325,5 +8325,17 @@
 "Clear gang operations already found, with Experimental on, can clear this hideout: its watch is marked as picked up.": "Al gevonden bendeoperaties afronden kan deze schuilplaats afronden, met Experimenteel aan: het horloge wordt als opgepakt gemarkeerd.",
 "Take everything else you’ve seen there in the game first, then download the save again. Clear gang operations already found, with Experimental on, can then clear it, the watch included.": "Neem in de game eerst al het andere mee dat je daar gezien hebt en download daarna de savegame opnieuw. Dan kan Al gevonden bendeoperaties afronden, met Experimenteel aan, hem afronden, het horloge inbegrepen.",
 "Still to take there:": "Daar nog mee te nemen:",
-"This is taking much longer than usual.": "Dit duurt veel langer dan normaal."
+"This is taking much longer than usual.": "Dit duurt veel langer dan normaal.",
+"Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.": "Save Garage kon een map die het aan het gebruiken was niet vinden op deze computer. Iets heeft hem verplaatst of verwijderd terwijl Save Garage bezig was, of het pad ervan is te lang voor Windows. GarlicSaves en je PS5 zijn in orde.",
+"A folder Save Garage uses wasn’t there": "Een map die Save Garage gebruikt was er niet",
+"Don’t move, rename or delete files in Save Garage’s data folder while it is working.": "Verplaats, hernoem of verwijder geen bestanden in de gegevensmap van Save Garage terwijl het bezig is.",
+"If an antivirus or a cleanup tool removed files from it, allow Save Garage there.": "Als een antivirusprogramma of een opruimprogramma er bestanden uit heeft verwijderd, sta Save Garage daar toe.",
+"Add Save Garage’s data folder as an exception in that program.": "Voeg de gegevensmap van Save Garage in dat programma toe als uitzondering.",
+"The path of a file Save Garage was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.": "Het pad van een bestand dat Save Garage gebruikte is te lang voor Windows. Windows stopt bij {0} tekens, tenzij lange paden zijn ingeschakeld.",
+"Choose a shorter data folder.": "Kies een kortere gegevensmap.",
+"Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.": "Zet de omgevingsvariabele SAVEGARAGE_DATA op een korte map, zoals C:\\SaveGarage, en start Save Garage daarna opnieuw.",
+"Or turn on long paths in Windows.": "Of schakel lange paden in Windows in.",
+"Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.": "Zet LongPathsEnabled op {0} in het register, onder HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, en start de computer daarna opnieuw op.",
+"The folder that wasn’t there:": "De map die er niet was:",
+"Length of that path: {0} characters": "Lengte van dat pad: {0} tekens"
 }
