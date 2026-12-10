@@ -8231,5 +8231,14 @@
 "On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.": "Auf einem Mac: Systemeinstellungen, dann Netzwerk, dann Firewall. Erlaube ihm auch Lokales Netzwerk.",
 "The task stopped": "Die Aufgabe hat aufgehört",
 "On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.": "Für diese PS5 an: Save Garage hat von selbst auf IPv4 umgestellt, als ein Senden über IPv6 keine Datenverbindung bekam. Schalte es aus, um IPv6 erneut zu versuchen.",
-"To change this now, choose Cancel on the send first.": "Um das jetzt zu ändern, wähle zuerst Abbrechen beim Senden."
+"To change this now, choose Cancel on the send first.": "Um das jetzt zu ändern, wähle zuerst Abbrechen beim Senden.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves liefert die Übertragungsschlüssel gerade langsam. Save Garage startet deinen Zug, sobald es wieder schnell antwortet, damit die PS5 nicht aufgibt.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "Die Save-Garage-Schlange antwortet nicht, daher gehst du gleich direkt zu GarlicSaves.",
+"Under a minute": "Unter einer Minute",
+"Over an hour": "Über eine Stunde",
+"About {0} minutes": "Etwa {0} Minuten",
+"About {0} to {1} minutes": "Etwa {0} bis {1} Minuten",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "Das ist länger als die Wartezeit, die für Save Garage eingestellt ist ({0} Minuten). Du kannst es im Schritt Anmelden unter Erweiterte Optionen länger warten lassen oder später wiederkommen.",
+"The wait went up because GarlicSaves slowed down.": "Die Wartezeit ist gestiegen, weil GarlicSaves langsamer geworden ist.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves liefert die Übertragungsschlüssel gerade langsam, daher fragt Save Garage zuerst seine anderen Schlüsselquellen."
 }

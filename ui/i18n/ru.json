@@ -8231,5 +8231,14 @@
 "On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.": "На Mac: Системные настройки, затем Сеть, затем Брандмауэр. Также разреши ему Локальную сеть.",
 "The task stopped": "Задача остановилась",
 "On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.": "Включено для этой PS5: Save Garage сам переключился на IPv4, когда отправка по IPv6 не получила подключения для данных. Выключи, чтобы снова попробовать IPv6.",
-"To change this now, choose Cancel on the send first.": "Чтобы изменить это сейчас, сначала выбери Отмена у отправки."
+"To change this now, choose Cancel on the send first.": "Чтобы изменить это сейчас, сначала выбери Отмена у отправки.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves сейчас медленно выдаёт ключи для передачи. Save Garage начнёт твою очередь, как только он снова будет отвечать быстро, чтобы PS5 не перестала ждать.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "Очередь Save Garage не отвечает, поэтому сейчас ты перейдёшь напрямую к GarlicSaves.",
+"Under a minute": "Меньше минуты",
+"Over an hour": "Больше часа",
+"About {0} minutes": "Примерно {0} мин.",
+"About {0} to {1} minutes": "Примерно от {0} до {1} мин.",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "Это дольше, чем Save Garage настроен ждать ({0} мин.). Можно разрешить ему ждать дольше на шаге «Вход», в разделе «Дополнительные параметры», или вернуться позже.",
+"The wait went up because GarlicSaves slowed down.": "Ожидание выросло, потому что GarlicSaves замедлился.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves сейчас медленно выдаёт ключи для передачи, поэтому Save Garage сначала обращается к другим своим источникам ключей."
 }

@@ -8231,5 +8231,14 @@
 "On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.": "Na Macu: Ustawienia systemowe, potem Sieć, potem Zapora. Zezwól mu też na Sieć lokalną.",
 "The task stopped": "Zadanie się zatrzymało",
 "On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.": "Włączone dla tej PS5: Save Garage sam przełączył się na IPv4, gdy wysyłanie przez IPv6 nie dostało połączenia danych. Wyłącz, aby ponownie spróbować IPv6.",
-"To change this now, choose Cancel on the send first.": "Aby zmienić to teraz, najpierw wybierz Anuluj przy wysyłaniu."
+"To change this now, choose Cancel on the send first.": "Aby zmienić to teraz, najpierw wybierz Anuluj przy wysyłaniu.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves wydaje teraz klucze transferu powoli. Save Garage zacznie twoją kolej, gdy znowu będzie odpowiadać szybko, żeby PS5 się nie poddała.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "Kolejka Save Garage nie odpowiada, więc za chwilę przejdziesz od razu do GarlicSaves.",
+"Under a minute": "Mniej niż minuta",
+"Over an hour": "Ponad godzina",
+"About {0} minutes": "Około {0} min",
+"About {0} to {1} minutes": "Od {0} do {1} min",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "To dłużej niż czas oczekiwania ustawiony w Save Garage ({0} min). Możesz pozwolić mu czekać dłużej w kroku Logowanie, w Opcjach zaawansowanych, albo wrócić później.",
+"The wait went up because GarlicSaves slowed down.": "Czas oczekiwania wzrósł, bo GarlicSaves zwolnił.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves wydaje teraz klucze transferu powoli, więc Save Garage najpierw pyta swoje inne źródła kluczy."
 }

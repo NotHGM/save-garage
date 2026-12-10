@@ -8234,5 +8234,14 @@
 "On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.": "在 Mac 上：系统设置 → 网络 → 防火墙。另外也允许它使用本地网络。",
 "The task stopped": "任务已停止",
 "On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.": "已为这台 PS5 打开：通过 IPv6 发送没有得到数据连接时，Save Garage 自动改用了 IPv4。关闭它可以再试 IPv6。",
-"To change this now, choose Cancel on the send first.": "要现在更改，请先在发送中选择取消。"
+"To change this now, choose Cancel on the send first.": "要现在更改，请先在发送中选择取消。",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves 的传输密钥目前响应很慢。等它恢复快速响应后，Save Garage 再开始你的轮次，以免 PS5 放弃等待。",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "Save Garage 队列没有响应，你马上会直接连接 GarlicSaves。",
+"Under a minute": "不到一分钟",
+"Over an hour": "超过一小时",
+"About {0} minutes": "大约 {0} 分钟",
+"About {0} to {1} minutes": "大约 {0} 到 {1} 分钟",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "这超过了 Save Garage 设置的等待时间（{0} 分钟）。你可以在“登录”步骤的高级选项中让它等待更久，或者稍后再来。",
+"The wait went up because GarlicSaves slowed down.": "由于 GarlicSaves 变慢，等待时间增加了。",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves 的传输密钥目前响应很慢，因此 Save Garage 会先向它的其他密钥来源请求。"
 }

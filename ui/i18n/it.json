@@ -8231,5 +8231,14 @@
 "On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.": "Su un Mac: Impostazioni di Sistema, poi Rete, poi Firewall. Consentigli anche Rete locale.",
 "The task stopped": "L’attività si è fermata",
 "On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.": "Attivo per questa PS5: Save Garage è passato a IPv4 da solo quando un invio tramite IPv6 non ha ottenuto alcuna connessione dati. Disattivalo per riprovare IPv6.",
-"To change this now, choose Cancel on the send first.": "Per cambiarlo ora, scegli prima Annulla sull’invio."
+"To change this now, choose Cancel on the send first.": "Per cambiarlo ora, scegli prima Annulla sull’invio.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves sta dando le chiavi di trasferimento lentamente in questo momento. Save Garage avvia il tuo turno appena torna a rispondere in fretta, così la PS5 non si arrende.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "La fila di Save Garage non risponde, quindi tra un attimo andrai direttamente a GarlicSaves.",
+"Under a minute": "Meno di un minuto",
+"Over an hour": "Più di un’ora",
+"About {0} minutes": "Circa {0} minuti",
+"About {0} to {1} minutes": "Circa da {0} a {1} minuti",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "È più dell’attesa impostata in Save Garage ({0} minuti). Puoi farlo aspettare di più nel passaggio Accedi, in Opzioni avanzate, oppure tornare più tardi.",
+"The wait went up because GarlicSaves slowed down.": "L’attesa è aumentata perché GarlicSaves ha rallentato.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves sta dando le chiavi di trasferimento lentamente in questo momento, quindi Save Garage chiede prima alle sue altre fonti di chiavi."
 }

@@ -1187,18 +1187,30 @@ class Garlic:
             if on_progress:
                 on_progress({'job': None, 'status': 'sending', 'waited': time.monotonic() - t0, 'running': None,
                              'position': None, 'eta': None, 'line': view})
+        limit = self.hold_limit()
         while True:
-            left = self.hold_limit() - (time.monotonic() - t0)
+            left = limit - (time.monotonic() - t0)
+            if left <= 0:                       # the wait the player allows is used up: say so, never a fresh hold
+                raise QueueWaitOver(limit)
             turn = gate.wait_turn(self.line_lane if self.line_lane in ('quick', 'normal', 'low') else 'normal',
                                   fields.get('operation') or 'decrypt', stop=stop, on_wait=waiting,
                                   limit=None if math.isinf(left) else max(0.0, left))
+            left = limit - (time.monotonic() - t0)
+            if left <= 0:                       # the line used up the wait (02-research 2.7.1): end with "still busy",
+                turn.done('unused')             # don't go to GarlicSaves for another full hold
+                raise QueueWaitOver(limit)
 
             def progress(info, turn=turn):
                 turn.progress(info)
                 if on_progress:
                     on_progress(info)
             try:
-                jid = self._job_direct(fields, src, filename, on_status, stop, progress, on_trouble)
+                try:
+                    # only what is LEFT of the player's wait goes to GarlicSaves' queue, also after an `again`
+                    jid = self._job_direct(fields, src, filename, on_status, stop, progress, on_trouble,
+                                           hold_left=None if math.isinf(left) else left)
+                except QueueWaitOver:
+                    raise QueueWaitOver(limit) from None
             except BaseException as e:
                 outcome = gate.outcome_of(e)
                 again = (turn.real and outcome in ('down', 'busy') and not isinstance(e, JobTimedOut)
@@ -1218,14 +1230,44 @@ class Garlic:
     def _stopped_now(self, stop):
         return (stop is not None and stop.is_set()) or (self.stop is not None and self.stop.is_set())
 
-    def _job_direct(self, fields, src, filename, on_status, stop, on_progress, on_trouble):
-        """One save job straight to GarlicSaves (_job without the line)."""
+    def _job_direct(self, fields, src, filename, on_status, stop, on_progress, on_trouble, hold_left=None):
+        """One save job straight to GarlicSaves (_job without the line). hold_left: the seconds left of the player's
+        wait (the line's own wait counts towards it), instead of a fresh hold_limit(). A job given up on (Cancel, the
+        backup finished first, the wait ran out) is cancelled at GarlicSaves where its API allows (cancel_job), so it
+        doesn't take a worker for nobody."""
         if on_progress:
             on_progress({'job': None, 'status': 'sending', 'waited': 0.0, 'running': None, 'position': None, 'eta': None})
         jid = self._submit(fields, src, filename, stop=stop, on_trouble=on_trouble, on_progress=on_progress)
-        self._wait(jid, on_status=on_status, stop=stop, on_progress=on_progress, on_trouble=on_trouble)
-        self._stopped(stop)                     # called off meanwhile: its result is never downloaded
+        try:
+            self._wait(jid, timeout=hold_left if (hold_left is not None and self.holds()) else None, on_status=on_status,
+                       stop=stop, on_progress=on_progress, on_trouble=on_trouble)
+            self._stopped(stop)                 # called off meanwhile: its result is never downloaded
+        except (Cancelled, JobTimedOut):
+            self.cancel_job(jid)
+            raise
         return jid
+
+    # ---- orphaned jobs (02-research 2.7.2): a job nobody waits for any more still takes a GarlicSaves worker when it
+    # reaches the front of the queue. GarlicSaves' API documents no cancel call (as of 1.57.x), so this tries the REST
+    # form (DELETE /api/v1/jobs/<id>) in the background, once per job, and stops trying for good after an answer that
+    # says there is no such call (404, 405, 501). SAVEGARAGE_GARLIC_CANCEL=0 turns it off. Never raises, never waits.
+    cancel_supported = os.environ.get('SAVEGARAGE_GARLIC_CANCEL', '1') != '0'
+    CANCEL_UNSUPPORTED = (404, 405, 501)
+
+    def cancel_job(self, job_id):
+        if not job_id or not self.key or not Garlic.cancel_supported:
+            return
+
+        def run():
+            try:
+                status, _, _ = self._curl(['-X', 'DELETE', self.server + '/api/v1/jobs/%s' % job_id], timeout=15)
+            except Exception:
+                return
+            if status in self.CANCEL_UNSUPPORTED:
+                Garlic.cancel_supported = False  # no such call: never asked again this run
+            elif 200 <= status < 300:
+                self.cancelled_jobs = getattr(self, 'cancelled_jobs', 0) + 1
+        threading.Thread(target=run, daemon=True).start()
 
     def decrypt(self, image_path, out_dir, on_status=None, *, stop=None, on_progress=None, on_trouble=None):
         """Encrypted image -> extracted into out_dir; returns the top-level folder. stop, on_progress and on_trouble: see

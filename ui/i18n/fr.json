@@ -8231,5 +8231,14 @@
 "On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.": "Sur un Mac : Réglages Système, puis Réseau, puis Coupe-feu. Autorise-lui aussi Réseau local.",
 "The task stopped": "La tâche s’est arrêtée",
 "On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.": "Activé pour cette PS5 : Save Garage est passé en IPv4 de lui-même quand un envoi en IPv6 n’a obtenu aucune connexion de données. Désactive-le pour réessayer l’IPv6.",
-"To change this now, choose Cancel on the send first.": "Pour changer cela maintenant, choisis d’abord Annuler sur l’envoi."
+"To change this now, choose Cancel on the send first.": "Pour changer cela maintenant, choisis d’abord Annuler sur l’envoi.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves fournit lentement les clés de transfert en ce moment. Save Garage lance ton tour dès qu’il répond de nouveau rapidement, pour que la PS5 n’abandonne pas.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "La file Save Garage ne répond pas, tu vas donc aller directement à GarlicSaves dans un instant.",
+"Under a minute": "Moins d’une minute",
+"Over an hour": "Plus d’une heure",
+"About {0} minutes": "Environ {0} minutes",
+"About {0} to {1} minutes": "Environ {0} à {1} minutes",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "C’est plus long que l’attente réglée dans Save Garage ({0} minutes). Tu peux le laisser attendre plus longtemps à l’étape Connexion, dans Options avancées, ou revenir plus tard.",
+"The wait went up because GarlicSaves slowed down.": "L’attente a augmenté parce que GarlicSaves a ralenti.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves fournit lentement les clés de transfert en ce moment, donc Save Garage demande d’abord à ses autres sources de clés."
 }

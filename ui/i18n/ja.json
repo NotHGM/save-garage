@@ -8231,5 +8231,14 @@
 "On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.": "Macでは: システム設定 → ネットワーク → ファイアウォール。ローカルネットワークも許可してください。",
 "The task stopped": "タスクが止まりました",
 "On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.": "このPS5ではオン: IPv6での送信でデータ接続が来なかったため、Save Garageが自動でIPv4に切り替えました。IPv6をもう一度試すにはオフにしてください。",
-"To change this now, choose Cancel on the send first.": "今これを変更するには、先に送信のキャンセルを選んでください。"
+"To change this now, choose Cancel on the send first.": "今これを変更するには、先に送信のキャンセルを選んでください。",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves の転送用のキーの応答が今遅くなっています。PS5 が待つのをやめないよう、応答が速くなり次第 Save Garage があなたの番を開始します。",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "Save Garage の順番待ちが応答しないため、まもなく GarlicSaves に直接つなぎます。",
+"Under a minute": "1分未満",
+"Over an hour": "1時間以上",
+"About {0} minutes": "約{0}分",
+"About {0} to {1} minutes": "約{0}～{1}分",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "これは Save Garage に設定された待ち時間（{0} 分）より長くなります。「サインイン」のステップの詳細オプションで待ち時間を長くするか、時間をおいてからもう一度お試しください。",
+"The wait went up because GarlicSaves slowed down.": "GarlicSaves が遅くなったため、待ち時間が長くなりました。",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves の転送用のキーの応答が今遅いため、Save Garage はまず他のキーの入手先に問い合わせます。"
 }

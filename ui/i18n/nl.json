@@ -8231,5 +8231,14 @@
 "On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.": "Op een Mac: Systeeminstellingen, dan Netwerk, dan Firewall. Sta het ook Lokaal netwerk toe.",
 "The task stopped": "De taak is gestopt",
 "On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.": "Aan voor deze PS5: Save Garage stapte zelf over op IPv4 toen versturen via IPv6 geen dataverbinding kreeg. Zet het uit om IPv6 opnieuw te proberen.",
-"To change this now, choose Cancel on the send first.": "Kies eerst Annuleren bij het versturen om dit nu te wijzigen."
+"To change this now, choose Cancel on the send first.": "Kies eerst Annuleren bij het versturen om dit nu te wijzigen.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves geeft de overdrachtssleutels nu traag. Save Garage start je beurt zodra het weer snel antwoordt, zodat de PS5 niet opgeeft.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "De Save Garage-rij antwoordt niet, dus je gaat zo meteen rechtstreeks naar GarlicSaves.",
+"Under a minute": "Minder dan een minuut",
+"Over an hour": "Meer dan een uur",
+"About {0} minutes": "Ongeveer {0} minuten",
+"About {0} to {1} minutes": "Ongeveer {0} tot {1} minuten",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "Dat is langer dan Save Garage is ingesteld om te wachten ({0} minuten). Je kunt het langer laten wachten bij de stap Aanmelden, onder Geavanceerde opties, of later terugkomen.",
+"The wait went up because GarlicSaves slowed down.": "De wachttijd is opgelopen omdat GarlicSaves trager is geworden.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves geeft de overdrachtssleutels nu traag, dus Save Garage vraagt het eerst aan zijn andere sleutelbronnen."
 }
