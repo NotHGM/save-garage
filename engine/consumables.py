@@ -15,12 +15,31 @@ THE MOST A CHARACTER CARRIES (CONSUMABLES below)
   like ammo's full load, and the same for both characters from the first story save on (Jason carries 40 cigarettes and
   3 cigars in the earliest one). Each figure is the highest the game wrote on any game-made row, never exceeded, in the
   owner's game-written saves and on two more consoles (the "100%" save, and the mega save shared by slaysohard on
-  Discord): Adrenaline 3, Zombix 5, Cigarettes 40 (two packs of 20), Macizo Cigar 3, the Driip Vape 2, the Joint 1 and
-  the two Manifesticks 5 (the last three asked for in Discord). Each is filled only to the most the game itself has been
-  seen to write, so no row goes past a game-made value.
-  Not offered, as no confirmed game-made row is known: the Coke Baggie (1 on game rows; its item id isn't in the names
-  yet), the higher editor-only figures (Vape 3, Joint 3, Coke Baggie 5), and the kits, packs and snacks only the mega
-  save holds (1 each, on editor-made or copied rows).
+  Discord): Adrenaline 3, Zombix 5, Cigarettes 40 (two packs of 20), Macizo Cigar 3, the Driip Vape 2, the Joint 1, the
+  two Manifesticks 5 (the last three asked for in Discord) and the Coke Baggie 1 (1.57.0: Jason's game-written row in
+  the owner's PS5 saves of 27 and 30 Nov 2026, and both characters' in the mega save; its item is 86c4f67d, the game's
+  text for that id is "Coke Baggie", its internal name isn't known). Each is filled only to the most the game itself
+  has been seen to write, so no row goes past a game-made value. The item database (catalog_sp, the pocket slot's stack
+  limit) allows more of some (Vape 3, Joint 3, Coke Baggie 5, Manifesticks 10): those higher figures are only on
+  editor-made rows, and are not used.
+
+EXPERIMENTAL (1.57.0, EXPERIMENTAL below; Discord thread "Molly", dihhzillaa)
+  Five more pocket consumables of the item database: the Trauma Kit, First Aid Kit, Energy Bar
+  (consumable_pocket_health_bar_001), Veterinary Pills and Pet Snacks x10. Each is a consumable the database lets a
+  character hold at slotid_pocket, with that slot's stack limit (10, 10, 10, 2 and 10), the most they are filled to.
+  No game-written save holds a row of any of them (only the mega save, 1 each, on editor-made or copied rows), so they
+  are written the same way as the rest but are never part of 'all' (Fill all), only picked one at a time, behind the
+  page's Experimental switch, as never seen in a save. Left out: the Explosives Pack and Ammo Pack (the database gives
+  them no pocket slot, so their pocket rows in edited saves aren't the game's), and the Acid Baggie (a commodity with a
+  pocket slot but no use, in no save).
+
+MOLLY (not offered, 1.57.0)
+  The molly of Adventures in Babysitting (mny_escrt) is commodity_molly, f7e34c21, "Molly" in the game's commodity
+  text: drug loot of the same class as Ecstasy (commodity_ecstasy), Pills, Cocaine and Crystal, which the database
+  holds only in a stash bag (0xe2f17c38) or the shared slot, up to 99, never at slotid_pocket, and which has no use
+  (none of the effects a consumable lists). No save of 150 checked holds a row of it. As a pocket item the game
+  couldn't use it, so it isn't offered here; a stash bag in a car's trunk (garage.py, TRUNKS) is where the game would
+  keep it.
   Food and drinks are kept at the safehouse (slotid_safehouse_storage), not carried, and are left alone.
 
 WHAT IT CHANGES (the inventory section only: no stat, no money, no other row)
@@ -29,6 +48,7 @@ WHAT IT CHANGES (the inventory section only: no stat, no money, no other row)
   slotid_pocket, holding the most, not equipped, registered in Items as (row << 4) | 1, with a GUID of the console's
   (items.py's way: the console's high 32 bits, counting up from the highest GUID of that console). A consumable at the
   most, or above it (no game-written save holds more), is left as it is, so the same edit applied again changes nothing.
+  'all' is every one of CONSUMABLES; an EXPERIMENTAL one is changed only when its id is picked.
   The quantities are changed in the section's text and the new rows appended column by column, never re-serialised.
 
 CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
@@ -38,7 +58,7 @@ CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
   inventory isn't the old one with exactly those quantities and rows).
 
 RISK: experimental. On a PS5 after title update 930.087.001 (30 Nov 2026) Lucia carried Adrenaline 3 and Zombix 5.
-Jason's consumables, and Lucia's Cigarettes and Macizo Cigars, aren't tested yet.
+Jason's consumables, Lucia's Cigarettes and Macizo Cigars, the Coke Baggie and the EXPERIMENTAL five aren't tested yet.
 """
 import featurelib as fl
 import guns
@@ -54,18 +74,41 @@ Q = money.K_QTY
 POCKET = J('slotid_pocket')
 CHARACTERS, NTH, NAME = guns.CHARACTERS, guns.NTH, guns.NAME
 ITEM_LIMIT, ITEM_MAX, ITEM_HEADROOM = money.ITEM_LIMIT, money.ITEM_MAX, money.ITEM_HEADROOM
+NAMES = {}                                                       # item -> its internal name, where known
+
+
+def _c(key, item, most):
+    """One consumable: (key, item hash, the most), from its internal name, or its hash where the name isn't known."""
+    h = item if isinstance(item, int) else J(item)
+    if not isinstance(item, int):
+        NAMES[h] = item
+    return key, h, most
+
+
 # (key, item, the most a character carries: the highest the game wrote on a game-made row, see above)
-CONSUMABLES = (('adrenaline', 'consumable_pocket_bullshark_001', 3),
-               ('zombix', 'consumable_pocket_pills_001', 5),
-               ('cigarettes', 'consumable_pocket_cigarettes_001', 40),
-               ('cigar', 'consumable_pocket_cigars_001', 3),
-               ('vape', 'consumable_pocket_vape_001', 2),
-               ('joint', 'consumable_pocket_weed_420', 1),
-               ('manifestick', 'consumable_pocket_manifestick_001', 5),
-               ('manifestick_pure', 'consumable_pocket_manifestick_002', 5))
-ORDER = [J(name) for _, name, _ in CONSUMABLES]
-MOST = {J(name): most for _, name, most in CONSUMABLES}
-LABEL = {J(name): itemnames.ITEM_LABELS.get(J(name), name) for _, name, _ in CONSUMABLES}   # the game's names
+CONSUMABLES = (_c('adrenaline', 'consumable_pocket_bullshark_001', 3),
+               _c('zombix', 'consumable_pocket_pills_001', 5),
+               _c('cigarettes', 'consumable_pocket_cigarettes_001', 40),
+               _c('cigar', 'consumable_pocket_cigars_001', 3),
+               _c('vape', 'consumable_pocket_vape_001', 2),
+               _c('joint', 'consumable_pocket_weed_420', 1),
+               _c('manifestick', 'consumable_pocket_manifestick_001', 5),
+               _c('manifestick_pure', 'consumable_pocket_manifestick_002', 5),
+               _c('coke', 0x86c4f67d, 1))                         # the Coke Baggie: its internal name isn't known
+# (key, item, the most: the pocket slot's stack limit in the item database) never seen in a save, see EXPERIMENTAL above
+EXPERIMENTAL = (_c('trauma_kit', 'consumable_pocket_trauma_kit_001', 10),
+                _c('first_aid_kit', 'consumable_pocket_first_aid_kit_001', 10),
+                _c('energy_bar', 'consumable_pocket_health_bar_001', 10),
+                _c('vet_pills', 'consumable_pocket_vet_pills_001', 2),
+                _c('pet_snacks', 'consumable_pocket_petsnack_001', 10))
+ALL = CONSUMABLES + EXPERIMENTAL
+ORDER = [h for _, h, _ in CONSUMABLES]                           # 'all'
+EXP = frozenset(h for _, h, _ in EXPERIMENTAL)
+MOST = {h: most for _, h, most in ALL}
+# the game's names: its text keyed by the item id (itemnames.ITEM_LABELS, and idb_consumable's for those it lacks)
+GAME_TEXT = {0x86c4f67d: 'Coke Baggie', 0x5d2bdb2e: 'Trauma Kit', 0xd2801c3f: 'First Aid Kit', 0x71368dcf: 'Energy Bar',
+             0xa6d437af: 'Veterinary Pills', 0x98c9086d: 'Pet Snacks x10'}
+LABEL = {h: itemnames.ITEM_LABELS.get(h) or GAME_TEXT[h] for _, h, _ in ALL}
 
 
 class _State:
@@ -94,7 +137,8 @@ class _State:
 def read(b):
     """Each character's consumables for the page (GET /api/slot's 'consumables'): how many it carries ('value', 0 without
     a row), the most ('max'), and what Max does ('state': 'add' without a row, 'raise' below the most, 'full' at it,
-    'over' above it, left alone). 'items' and 'itemsFree': the inventory's Items entries, and those left under money.item_cap."""
+    'over' above it, left alone), and 'experimental' for the EXPERIMENTAL ones (never seen in a save). 'items' and
+    'itemsFree': the inventory's Items entries, and those left under money.item_cap."""
     t = fl.Save(b).text(SEC)
     try:
         _, invs = guns._inventories(t)
@@ -113,12 +157,11 @@ def read(b):
             continue
         c['items'] = len(st.view['items'])
         c['itemsFree'] = money.item_cap(c['items'], ITEM_MAX, ITEM_HEADROOM) - c['items']
-        for key, nm, most in CONSUMABLES:
-            h = J(nm)
+        for key, h, most in ALL:
             v = st.value(h)
             state = 'add' if h not in st.rows else 'raise' if v < most else 'full' if v == most else 'over'
-            c['consumables'].append({'id': fl.hexid(h), 'key': key, 'name': nm, 'label': LABEL[h], 'value': v, 'max': most,
-                                     'state': state})
+            c['consumables'].append({'id': fl.hexid(h), 'key': key, 'name': NAMES.get(h), 'label': LABEL[h], 'value': v, 'max': most,
+                                     'state': state, 'experimental': h in EXP})
         chars.append(c)
     return {'feature': FEATURE, 'characters': chars, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX, 'itemSeen': money.ITEM_SEEN,
             'itemHeadroom': ITEM_HEADROOM, 'risk': 'experimental'}
@@ -126,7 +169,8 @@ def read(b):
 
 # ---------------------------------------------------------------- apply
 def _choice(choice):
-    """{who: [items, in CONSUMABLES' order]} from {'lucia': [ids (8 hex digits)] | 'all', 'jason': ...}."""
+    """{who: [items, in ALL's order]} from {'lucia': [ids (8 hex digits)] | 'all', 'jason': ...}: 'all' is CONSUMABLES,
+    never an EXPERIMENTAL one."""
     if not isinstance(choice, dict) or set(choice) - set(NTH):
         raise fl.FeatureError('bad_request')
     out = {}
@@ -142,7 +186,7 @@ def _choice(choice):
         ids = {items._hex(x) for x in want}                     # bad_request for anything but 8 hex digits
         if ids - set(MOST):
             raise fl.FeatureError('not_offered')
-        out[who] = [h for h in ORDER if h in ids]
+        out[who] = [h for _, h, _ in ALL if h in ids]
     return out
 
 
@@ -278,6 +322,6 @@ def apply(b, choice):
             if st.value(h) < MOST[h]:
                 log.append({'what': 'consumables', 'label': '%s (%s)' % (LABEL[h], NAME[who]), 'from': st.value(h),
                             'to': MOST[h], 'character': who, 'item': fl.hexid(h), 'added': h in add,
-                            'items': [n_items, n_items + len(add)]})
+                            'items': [n_items, n_items + len(add)], 'experimental': h in EXP})
     s.set_text(SEC, t2)
     return s.build(), log

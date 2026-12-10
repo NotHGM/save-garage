@@ -1031,7 +1031,7 @@
     state: null, failures: 0, offline: false, manualView: null, consoles: null, searching: false, mainKey: '',
     slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, world: {}, sd: {}, stuntSel: {}, stuntKeys: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
     preview: {}, compExp: {}, keep: (() => { try { return JSON.parse(localStorage.getItem(KEEP_KEY)) || {}; } catch { return {}; } })(), items: {}, catalog: null, garments: null, outfitArt: null,
-    gunsExp: null,
+    gunsExp: null, consExp: null,
     wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120},
     garage: {}, ga: {q: '', cls: '', seen: false, view: 'grid', limit: 60, exp: null, target: null, replaceFor: null, moveFor: '', open: {},
                      sub: 'mine', mineQ: '', garageKey: '', looseFilter: '', propFilter: 'all',
@@ -4004,6 +4004,19 @@
   // (consumables.py). Picks are {lucia: [ids], jason: [ids]}, each id one change; the names are the game's, never translated
   const consCount = c => Object.values(c || {}).reduce((n, v) => n + (Array.isArray(v) ? v.length : 0), 0);
   const consOpen = x => x.state === 'add' || x.state === 'raise';           // what Max still changes: a row to add, or one to raise
+  // 1.57.0 (Discord "Molly"): pocket items of the game's item list that no game-written save holds (consumables.py,
+  // EXPERIMENTAL) show only with this switch on (kept in this browser), or while the draft picks one; never in Fill all
+  const CONS_EXP_KEY = 'sg-consumables-experimental';
+  function consExpSaved() {
+    if (S.consExp == null) { try { S.consExp = localStorage.getItem(CONS_EXP_KEY) === '1'; } catch { S.consExp = false; } }
+    return S.consExp;
+  }
+  function consExpSet(on) {
+    S.consExp = on;
+    try { localStorage.setItem(CONS_EXP_KEY, on ? '1' : '0'); } catch { /* this page only */ }
+  }
+  const consExpPicked = (file, C) => (C?.characters || []).some(c => !c.problem && c.consumables.some(x => x.experimental && (draftOf(file).consumables?.[c.key] || []).includes(x.id)));
+  const consExpOn = (file, C) => consExpSaved() || consExpPicked(file, C);
   // a character's picks that add a row, and whether one more may: each takes an inventory slot, up to the free ones
   const consAdds = (c, ids) => c.consumables.filter(x => x.state === 'add' && ids.has(x.id)).length;
   // the rows a character's picks add (once the Ammo tab has read the save), for the size and slot figures of the
@@ -4014,8 +4027,8 @@
     return c && !c.problem ? consAdds(c, new Set(draftOf(file).consumables?.[who] || [])) : 0;
   };
   function consumablesSection(s, d) {
-    const C = d.consumables, picks = draftOf(s.file).consumables || {};
-    const open = (C?.characters || []).filter(c => !c.problem).flatMap(c => c.consumables.filter(consOpen).map(x => [c.key, x.id]));
+    const C = d.consumables, picks = draftOf(s.file).consumables || {}, expOn = consExpOn(s.file, C);
+    const open = (C?.characters || []).filter(c => !c.problem).flatMap(c => c.consumables.filter(x => consOpen(x) && !x.experimental).map(x => [c.key, x.id]));
     const left = open.filter(([who, id]) => !(picks[who] || []).includes(id)).length;
     // 1.53.0 (rd3): one line on what it does, Fill all consumables as the one big action, then a plain list per
     // character (name, a bar, how many of the most, Max or Undo); the longer explanation folds under How it works
@@ -4023,27 +4036,30 @@
         <p class="mg3-lead">Fill up the pocket items Lucia and Jason carry, such as Adrenaline, Zombix and Cigarettes.</p></div>
         <details class="mg3-about" data-keep="mg3AboutCons" ${S.keep.mg3AboutCons ? 'open' : ''}><summary>${ic('chevron-down')}<span>How filling consumables works</span></summary><div class="mg3-about-body">
         <p>Fills Lucia’s and Jason’s consumables to the most a character can carry. The save keeps no limit for them, so the most is the highest amount the game has been seen to save, on three different consoles.</p>
-        <p>If a character has none of one, it is added, which takes one inventory slot. The Driip Vape, the Joint and the two Manifesticks are included alongside Adrenaline, Zombix, Cigarettes and the Macizo Cigar. The Coke Baggie isn’t offered yet (its item isn’t in the names). Tested on a PS5 for Lucia’s Adrenaline and Zombix; the rest take the same route but haven’t been checked yet.</p></div></details>`;
+        <p>If a character has none of one, it is added, which takes one inventory slot. The Driip Vape, the Joint, the two Manifesticks and the Coke Baggie are included alongside Adrenaline, Zombix, Cigarettes and the Macizo Cigar. Tested on a PS5 for Lucia’s Adrenaline and Zombix; the rest take the same route but haven’t been checked yet.</p>
+        <p>Molly, from Adventures in Babysitting, isn’t a pocket item in the game. It’s drug loot that goes in stash bags to be sold, and it can’t be used, so it can’t be added here.</p></div></details>`;
     if (!C) return head + '<div class="callout">This part of the save can’t be read yet.</div></div>';
     const status = c => {
       if (c.problem) return 'Can’t be read.';
-      const mine = new Set(picks[c.key] || []), n = c.consumables.filter(x => consOpen(x) && !mine.has(x.id)).length;
+      const mine = new Set(picks[c.key] || []), n = c.consumables.filter(x => consOpen(x) && !x.experimental && !mine.has(x.id)).length;
       return !n ? 'Nothing left to fill.' : n === 1 ? '1 item can be filled.' : `${nf.format(n)} items can be filled.`;
     };
     const acts = `<div class="mg3-hero"><div class="mg3-hero-row"><button class="btn primary mg3-big" data-act="cons-all" ${left ? '' : 'disabled'}>${ic('health')}<span>Fill all consumables</span></button>
         <button class="btn quiet" data-act="cons-none" ${consCount(picks) ? '' : 'disabled'}>Clear</button></div>
         <ul class="mg3-status">${C.characters.map(c => `<li>${person(c.key, c.name)}<span>${status(c)}</span></li>`).join('')}</ul></div>`;
+    const expBar = `<div class="ga-exp-top cons-exp-top${expOn ? ' is-on' : ''}"><label class="toggle"><input type="checkbox" role="switch" id="cons-exp" data-cons-exp aria-describedby="cons-exp-help" ${expOn ? 'checked' : ''}><span class="track" aria-hidden="true"></span> <strong>Experimental</strong></label>
+      <p class="note${expOn ? ' warn' : ''}" id="cons-exp-help">Shows more pocket items from the game’s own item list that no save the game wrote has held. They are filled to the most that list allows, one at a time, and left out of Fill all. Never seen in a save and not tested on a PS5: keep a backup of your save.</p></div>`;
     const rows = C.characters.map(c => {
       const who = `<span id="cons-who-${c.key}">${person(c.key, c.name)}</span>`;
       // TODO(pb-): the character's problem and the no-room refusal use mg3Problem until the shared pb- problem card lands
       if (c.problem) return `<section class="mg3-who consfield"><h3>${who}</h3>${mg3Problem('cons-read', esc(ERR['save_' + c.problem] || ERR.save_layout_changed), '')}</section>`;
       const mine = new Set(picks[c.key] || []), room = (c.itemsFree ?? 0) - consAdds(c, mine) - missingAmmoRows(s.file, c.key);
-      const blocked = room < 1 && c.consumables.some(x => x.state === 'add' && !mine.has(x.id));
-      const items = c.consumables.map(x => {
+      const blocked = room < 1 && c.consumables.some(x => x.state === 'add' && (!x.experimental || expOn) && !mine.has(x.id));
+      const items = c.consumables.filter(x => !x.experimental || expOn || mine.has(x.id)).map(x => {
         const on = mine.has(x.id), id = `cons-${c.key}-${x.id}`, now = on ? x.max : x.value;
         const btn = (act, text, cls, off) => `<button class="btn small${cls}" id="${id}-b" data-act="${act}" data-who="${c.key}" data-id="${x.id}" aria-labelledby="${id}-b ${id}-n cons-who-${c.key}" ${off ? 'disabled' : ''}>${text}</button>`;
         const ctl = on ? btn('cons-undo', 'Undo', ' quiet') : consOpen(x) ? btn('cons-max', 'Max', '', x.state === 'add' && room < 1) : '<span class="cons-done">Maxed out</span>';
-        return `<li class="${on ? 'on' : ''}"><span class="nm" id="${id}-n" data-no-i18n>${esc(x.label)}</span>
+        return `<li class="${on ? 'on' : ''}"><span class="nm" id="${id}-n"><span data-no-i18n>${esc(x.label)}</span>${x.experimental ? ` <span class="wd-tag mammo-new">${esc(T('Never seen in a save'))}</span>` : ''}</span>
           <span class="mg3-bar" aria-hidden="true"><i style="--f: ${x.max ? Math.min(1, now / x.max).toFixed(3) : 0}"></i></span>
           <span class="n">${nf.format(now)} of ${nf.format(x.max)}</span><span class="was">${on ? `was ${nf.format(x.value)}` : ''}</span>${ctl}</li>`;
       }).join('');
@@ -4051,7 +4067,7 @@
         'Undo another pick here or under Missing ammo on the Guns and ammo page.') : '';
       return `<section class="mg3-who consfield" aria-labelledby="cons-who-${c.key}"><h3>${who}</h3>${pb}<ul class="cons" aria-labelledby="cons-who-${c.key}">${items}</ul></section>`;
     }).join('');
-    return head + acts + `<div class="mg3-cons-list">${rows}</div></div>`;
+    return head + acts + expBar + `<div class="mg3-cons-list">${rows}</div></div>`;
   }
   // Max on one consumable, its Undo, Fill all consumables (every one both characters can take, adds as far as the free
   // inventory slots go) and Clear
@@ -4062,7 +4078,7 @@
       for (const c of C?.characters || []) {
         if (c.problem) continue;
         let room = Math.max(0, (c.itemsFree ?? 0) - missingAmmoRows(s.file, c.key));
-        const ids = c.consumables.filter(x => x.state === 'raise' || (x.state === 'add' && room-- > 0)).map(x => x.id);
+        const ids = c.consumables.filter(x => !x.experimental && (x.state === 'raise' || (x.state === 'add' && room-- > 0))).map(x => x.id);
         if (ids.length) d.consumables[c.key] = ids; else delete d.consumables[c.key];
       }
     } else if (a === 'cons-none') d.consumables = {};
@@ -18785,7 +18801,7 @@
     ['Finishes, extra parts and discovery', [W_EDIT, 'Guns and ammo'], 'camo finish skin attachment parts variants gold silver', {tab: 'ammo', find: 'Finishes, extra parts and discovery'}],
     // 1.53.1: each section's Experimental switch, a bar at the top of the section (Guns: at the top of Add guns)
     ['Experimental', [W_EDIT, 'Guns and ammo'], 'experimental switch add guns trunk untested', {tab: 'ammo', find: 'Experimental'}],
-    ['Consumables', [W_EDIT], 'adrenaline zombox zombix cigarettes snacks drinks vape items fill all max', {tab: 'consumables'}],
+    ['Consumables', [W_EDIT], 'adrenaline zombox zombix cigarettes snacks drinks vape joint coke baggie trauma first aid kit energy bar pills pet molly items fill all max', {tab: 'consumables'}],
     ['Wardrobe and gear', [W_EDIT], 'clothes clothing outfits wardrobe gear', {tab: 'wardrobe'}],
     ['Clothing & style', [W_EDIT, W_WD], 'clothes unlock all clothing tops shoes hats jewellery watches', {tab: 'wardrobe', wd: 'clothing'}],
     ['Unlock all clothing for both', [W_EDIT, W_WD, 'Clothing & style'], 'unlock everything all clothes add all', {tab: 'wardrobe', wd: 'clothing', find: 'Unlock all clothing for both'}],
@@ -21692,6 +21708,12 @@
     }
     if (el.dataset.bb !== undefined && el.type === 'radio') onBarber(el);   // the Barber
     if (el.dataset.nl !== undefined && el.type === 'radio') onNails('nl-pick', el);   // the nail salon
+    if (el.dataset.consExp !== undefined) {        // the Consumables tab's Experimental switch (this browser): never-seen pocket items
+      consExpSet(el.checked);
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      $('[data-cons-exp]')?.focus();
+      return;
+    }
     if (el.dataset.gunsExp !== undefined) {        // the Guns tab's Experimental switch (this browser): adding guns
       gunsExpSet(el.checked);
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();

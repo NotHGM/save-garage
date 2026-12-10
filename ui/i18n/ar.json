@@ -5340,7 +5340,6 @@
 "Can’t be read.": "تتعذر قراءته.",
 "This character has no free inventory slots left, so items they have none of can’t be added.": "لم يعد لدى هذه الشخصية خانات مخزون فارغة، لذا لا يمكن إضافة أغراض لا تملك منها شيئًا.",
 "Undo another pick here or under Missing ammo on the Guns and ammo page.": "تراجع عن اختيار آخر هنا أو في الذخيرة الناقصة في صفحة الأسلحة والذخيرة.",
-"If a character has none of one, it is added, which takes one inventory slot. The Driip Vape, the Joint and the two Manifesticks are included alongside Adrenaline, Zombix, Cigarettes and the Macizo Cigar. The Coke Baggie isn’t offered yet (its item isn’t in the names). Tested on a PS5 for Lucia’s Adrenaline and Zombix; the rest take the same route but haven’t been checked yet.": "إذا لم يكن لدى الشخصية أي منها، فإنه يُضاف، ويشغل خانة واحدة في المخزون. يشمل ذلك Driip Vape وJoint ونوعي Manifestick إلى جانب Adrenaline وZombix وCigarettes وMacizo Cigar. لا يُعرض Coke Baggie بعد (غرضه ليس في الأسماء). اختُبر على PS5 مع Adrenaline وZombix الخاصين بـLucia؛ البقية تسلك الطريق نفسه لكنها لم تُفحص بعد.",
 "You are here:": "أنت هنا:",
 "Before you start, check that:": "قبل أن تبدأ، تأكد من أن:",
 "On the PS5, open": "على جهاز PS5، افتح",
@@ -7360,5 +7359,8 @@
 "Range rewards in this save: {0} of {1}": "مكافآت ميادين الرماية في هذا الحفظ: {0} من {1}",
 "Shooting range rewards given (experimental)": "مُنحت مكافآت ميادين الرماية (تجريبي)",
 "{0} of {1} range rewards in this save.": "{0} من {1} من مكافآت ميادين الرماية في هذا الحفظ.",
-"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "للحصول على الباقي، ابدأ تحديًا في كل ميدان في اللعبة، ولو فشلت فيه، أو امنحها من التجارب، مكافآت ميادين الرماية."
+"To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.": "للحصول على الباقي، ابدأ تحديًا في كل ميدان في اللعبة، ولو فشلت فيه، أو امنحها من التجارب، مكافآت ميادين الرماية.",
+"If a character has none of one, it is added, which takes one inventory slot. The Driip Vape, the Joint, the two Manifesticks and the Coke Baggie are included alongside Adrenaline, Zombix, Cigarettes and the Macizo Cigar. Tested on a PS5 for Lucia’s Adrenaline and Zombix; the rest take the same route but haven’t been checked yet.": "إذا لم يكن لدى الشخصية أي منها، فإنه يُضاف، ويشغل خانة واحدة في المخزون. يشمل ذلك Driip Vape وJoint ونوعي Manifestick وCoke Baggie إلى جانب Adrenaline وZombix وCigarettes وMacizo Cigar. اختُبر على PS5 مع Adrenaline وZombix الخاصين بـLucia؛ البقية تسلك الطريق نفسه لكنها لم تُفحص بعد.",
+"Molly, from Adventures in Babysitting, isn’t a pocket item in the game. It’s drug loot that goes in stash bags to be sold, and it can’t be used, so it can’t be added here.": "الـMolly من مهمة Adventures in Babysitting ليست غرضًا يُحمل في الجيب في اللعبة. إنها غنيمة مخدرات توضع في حقائب المخبأ لتُباع، ولا يمكن استخدامها، لذلك لا يمكن إضافتها هنا.",
+"Shows more pocket items from the game’s own item list that no save the game wrote has held. They are filled to the most that list allows, one at a time, and left out of Fill all. Never seen in a save and not tested on a PS5: keep a backup of your save.": "يعرض أغراض جيب إضافية من قائمة أغراض اللعبة نفسها لم يحملها أي حفظ كتبته اللعبة. تُملأ إلى أقصى ما تسمح به تلك القائمة، واحدًا تلو الآخر، وتُستثنى من «املأ كل المواد الاستهلاكية». لم تُرَ في أي حفظ ولم تُختبر على PS5: احتفظ بنسخة احتياطية من حفظك."
 }
