@@ -642,7 +642,7 @@ STRINGS = ['Waiting in the GarlicSaves queue', 'Select Save Garage Pairing on th
            'place and carries on by itself.',
            'Save Garage waited in the GarlicSaves queue for as long as you let it, and GarlicSaves still didn’t get to it. '
            'GarlicSaves is overloaded. Nothing is wrong with your PS5 or your network.']
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 
 
 class Words(unittest.TestCase):

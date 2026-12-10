@@ -5,7 +5,7 @@ Jason, Undo and Redo, 3D quality with HD+ only when the assets have it, Share, W
 phone's tab bar and sheet grip), the Write sheet going through the Outfit editor's path only (builder slot action,
 write:request, host.stageSlot), keyboard shortcuts that never fire while typing, the live region, the logical-only CSS
 (Arabic mirrors), the app.js side (host.outfitSlots, the reveal on switching on, the HD+ tier read by m3dManifest only
-in its known format), the new icons, and the shell's words in all 12 languages. Runs the shell in Node with a small
+in its known format), the new icons, and the shell's words in all 13 languages. Runs the shell in Node with a small
 stand-in DOM (no browser)."""
 import json
 import re
@@ -397,7 +397,7 @@ class Words(unittest.TestCase):
             self.assertTrue(w in INDEX or all(p in INDEX for p in probe.split()) , w)
 
     def test_all_languages(self):
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         for code, d in LANGS.items():
             for w in WORDS + OLD_WORDS:
                 with self.subTest(code=code, text=w[:40]):

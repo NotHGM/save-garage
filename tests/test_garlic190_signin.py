@@ -264,9 +264,9 @@ class Page(unittest.TestCase):
         self.assertIn("s.detail || ''", js)
         self.assertIn('steps: signinSteps(s)', js)
 
-    def test_twelve_languages(self):
+    def test_thirteen_languages(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 12)
+        self.assertEqual(len(files), 13)
         for f in files:
             d = json.loads(f.read_text('utf-8'))
             for s in self.STEPS:

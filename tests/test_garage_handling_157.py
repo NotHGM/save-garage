@@ -18,7 +18,7 @@ Checked here:
   the car's own finish of a list it has no Mod shop slot for; tight turning as a handling option); the lists with no
   name folded under one row; the row notes on their own line;
 - the studio hall: built in code, credited, a background choice beside the 3D quality, the game's room the default;
-- the credit and the new strings in all 12 languages, with no em dash."""
+- the credit and the new strings in all 13 languages, with no em dash."""
 import json
 import os
 import pathlib
@@ -233,7 +233,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('Handling from other cars', credits)
         self.assertIn("expcodes' fork", self.app[self.app.index('HANDLING FROM OTHER CARS, from'):][:300])
 
-    def test_strings_in_all_twelve_languages(self):
+    def test_strings_in_all_thirteen_languages(self):
         new = {'Background', 'Game garage', 'Studio hall', 'Plain', 'Lists with no name', 'Handling from other cars', 'Ready-made',
                'Steering angle', 'Grip and drag', 'Tyre grip type', 'Engine upgrade', 'Air intake', 'Turbo and supercharger',
                'Ride height, whole car', 'Ride height, front', 'Ride height, rear', 'Tight turning', 'Carbon like the game’s special Elegy',

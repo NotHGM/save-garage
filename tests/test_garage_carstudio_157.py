@@ -16,7 +16,7 @@ Node.js on the page's own code (stEditor, stAct and their helpers, with the rest
 - the static wiring: every st-* action rendered has a branch in stAct, both editors open the studio, the wheel zooms its
   view, the page class, its stylesheet is linked, and the two Merge Cars fixes taken from the fork (Undo keeps what is
   already saved; a word the car already had is not recorded as put on by My Mods);
-- the credit to expcodes in the app, CREDITS.md and the stylesheet's header, and the new strings in all 12 languages."""
+- the credit to expcodes in the app, CREDITS.md and the stylesheet's header, and the new strings in all 13 languages."""
 import json
 import pathlib
 import re
@@ -27,7 +27,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 
 SCRIPT = r"""
 const assert = require('node:assert/strict');
@@ -239,7 +239,7 @@ class StudioWiring(unittest.TestCase):
         self.assertEqual(credits.count('Car Editor Studio'), 2)
         self.assertIn('`ui/mm-studio.css`', credits)
 
-    def test_strings_in_all_twelve_languages(self):
+    def test_strings_in_all_thirteen_languages(self):
         block = self.app[self.app.index('  // ---- MY MODS: CAR EDITOR STUDIO'):self.app.index('  function geEditor(s, plan) {')]
         consts = dict(re.findall(r"const (ST_MINE|ST_NO_WRITE) = '((?:[^'\\]|\\.)*)'", block))
         new = [consts['ST_MINE'], consts['ST_NO_WRITE'], 'Open Car Editor Studio', 'Car Editor Studio', 'Close the studio',

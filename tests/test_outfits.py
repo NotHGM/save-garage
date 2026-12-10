@@ -173,7 +173,7 @@ class Data(unittest.TestCase):
         self.assertEqual(noted['l-cooties-ps5'], ['Fishnet leggings'])
         self.assertEqual(noted['l-ca6379ea-ps5'], ['Permanent gloves', 'Combat belt', 'Utility trousers (black)'])
         self.assertEqual(noted['l-e251a9c6-ps5'], ['Skull bandana', 'Permanent gloves', 'Wear it from a car trunk to keep the bandana'])
-        for code in ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN'):   # every note translated
+        for code in ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr'):   # every note translated
             tr = json.loads((pathlib.Path(__file__).resolve().parent.parent / 'ui' / 'i18n' / (code + '.json')).read_text(encoding='utf-8'))
             for oid, notes in noted.items():
                 for n in notes:

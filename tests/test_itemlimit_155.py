@@ -132,7 +132,7 @@ class NothingAddedNeverRefused(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
-    """The page's words for it: who has how many, the most, and how to make room; in 12 languages."""
+    """The page's words for it: who has how many, the most, and how to make room; in 13 languages."""
 
     @classmethod
     def setUpClass(cls):
@@ -165,7 +165,7 @@ class Page(unittest.TestCase):
         self.assertEqual((out['title'], out['fix']['go']), ('There isn’t room in the inventory', {'tab': 'wardrobe', 'wd': 'tools'}))
 
     def test_translated(self):
-        langs = ['de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN']
+        langs = ['de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN', 'tr']
         keys = ['Lucia has {0} items.', 'Jason has {0} items.',
                 'This edit adds {0}, and Save Garage writes at most {1} for her.',
                 'These picks add {0}, and Save Garage writes at most {1} for her.',

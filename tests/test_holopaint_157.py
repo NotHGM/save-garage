@@ -8,7 +8,7 @@ order); the shape the write rests on, read from game-written saves (a paint type
 record holds); a round trip on a copy of a real save (a finish set, read back, applied again a no-op, an unnamed one
 written without a row, the car's own finish put back); the Experimental gate and the refusals (paint_unknown,
 paint_layout, paint_pns, bad shapes); read()'s view for the page; the page's picker, its Find entry and the new strings
-in all 12 languages."""
+in all 13 languages."""
 import json
 import os
 import pathlib
@@ -30,7 +30,7 @@ import money
 J = garage.J
 M32 = 0xffffffff
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
 GAME = SAVES + 'A6a'                     # game-written, end of story: a parked Chavos XS, '72 Tulip, '80 Impaler, Comet S2
 VIC = ('/home/helm/projects/gta-6-save/research_scratch/megasave/vic100/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/'

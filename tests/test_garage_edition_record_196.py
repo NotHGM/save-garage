@@ -40,7 +40,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
 # the edition's cars the catalogue lists (garagedata MODELS tag 'edition'); the Kit Car has no record anywhere
 EDITION_ROWS = {'deviant': 'Ultimate Edition', 'riataclassic': 'Ultimate Edition', 'transgressor': 'Ultimate Edition',
                 'stanier55': 'Vintage Vice City Pack'}
@@ -244,7 +244,7 @@ class Page(unittest.TestCase):
         exp_fam = next(l for l in self.js.splitlines() if l.lstrip().startswith('[/^save_(experimental_only|'))
         self.assertNotIn('no_record_asked', exp_fam)
 
-    def test_twelve_languages(self):
+    def test_thirteen_languages(self):
         for lang in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % lang)).read_text(encoding='utf-8'))
             for k in (NO_RECORD_ASKED, ED_MISSING, 'Add-on not seen in this save'):

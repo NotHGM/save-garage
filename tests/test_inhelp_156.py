@@ -3,7 +3,7 @@
 The error cards and the key steps (Sign in, Pair, Download, Edit, Send back) each carry a short link out to the exact
 savegarage.dev guide or FAQ section, mirroring the Discord helper's anchors. These tests check the topic -> URL map
 resolves to the right page for the recurring error cases and the steps, that the error card renders the guide link, and
-that both new link strings exist in all 12 language files with no em dash."""
+that both new link strings exist in all 13 language files with no em dash."""
 import json
 import pathlib
 import re
@@ -15,7 +15,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 I18N = ROOT / 'ui' / 'i18n'
-LANGS = ['de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN']
+LANGS = ['de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN', 'tr']
 NEW_STRINGS = ['Read more on savegarage.dev', 'See this step on savegarage.dev']
 
 # the recurring errors the branch set out to cover: error code -> the exact page its card must link to
@@ -95,8 +95,8 @@ class GuideLinks(unittest.TestCase):
 
 
 class Strings(unittest.TestCase):
-    def test_new_strings_in_all_twelve_languages(self):
-        self.assertEqual(len(sorted(I18N.glob('*.json'))), 12)
+    def test_new_strings_in_all_thirteen_languages(self):
+        self.assertEqual(len(sorted(I18N.glob('*.json'))), 13)
         for code in LANGS:
             d = json.loads((I18N / (code + '.json')).read_text(encoding='utf-8'))
             for s in NEW_STRINGS:

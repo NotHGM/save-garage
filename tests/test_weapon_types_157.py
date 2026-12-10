@@ -12,8 +12,8 @@ Checked here:
   and its unlock state 0 -> 15 (items.apply and weaponunlocks, as before), after which it is no longer offered;
 - the page: the same type table as the engine, a type tag beside every weapon's name, one search over the Guns tab's
   lists (ui/garmentsearch.js) that finds Donnie's H&L .38 by "revolver", "Donnie", "story" or the localized word for
-  revolver in each of the 12 languages, with English always working; the Wardrobe's search through the same words;
-- every new text translated in all 12 languages, with no em dash."""
+  revolver in each of the 13 languages, with English always working; the Wardrobe's search through the same words;
+- every new text translated in all 13 languages, with no em dash."""
 import json
 import pathlib
 import re
@@ -34,7 +34,7 @@ from test_guns_standout import REVOLVER, pickup_save, unlock_states
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 DONNIE, DWNPLY = 0xd6587a06, 0x520e3438
 GAMEFILES = pathlib.Path('/home/helm/sandbox/gamefiles')
 CATALOG = GAMEFILES / 'work/itemdb/catalog_sp.zmt'

@@ -17,7 +17,7 @@ without 'experimental': True, and the page offers it only with the Wardrobe's Ex
   controls but keeps staged picks visible and removable, and refuses new picks; on, the controls, the warning and the
   credit show, picks land in the draft and the edit carries experimental: true;
 - the wiring into the draft machinery, the credit to expcodes (CREDITS.md, the engine header, the stylesheet, the
-  page) and the new strings in all 12 languages."""
+  page) and the new strings in all 13 languages."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -37,7 +37,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 SAVES = '/home/helm/projects/gta-6-save/saves/'
 JASON_SAVE = SAVES + 'SARC0000 (2)'      # loads in as Jason; Lucia 20 look records, Jason 20
 LUCIA_SAVE = SAVES + 'SARC0002'          # loads in as Lucia
@@ -409,7 +409,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('.mc-ntile', css)
         self.assertNotIn('mm-refresh', css)
 
-    def test_strings_in_all_twelve_languages(self):
+    def test_strings_in_all_thirteen_languages(self):
         consts = dict(re.findall(r"const (MC_MINE|MC_WARN|MC_OFF) = '((?:[^'\\]|\\.)*)'", self.block))
         new = [consts['MC_MINE'], consts['MC_WARN'], consts['MC_OFF'], 'Character glitches', 'Player model swap', 'Player model swap:',
                'Undo the model swap', 'Random glitch', 'More random', 'Nothing added yet', 'Add as typed', 'Use typed', 'Hairstyles',

@@ -6,7 +6,7 @@ Pulsebike, and the aircraft / APC / helicopters called with ScooterBrothers (Buz
 keeps every feature on and the default ScooterBrothers call stays ticked; Save Garage writes exactly what it wrote
 before. The only change is one calm in-app warning (CRASH_WARN_TEXT) on those cards, with a keep-a-backup line. These
 tests check the warning is carried for each listed crash-prone vehicle / call and NOT for an unaffected one, and that the
-string is wired into the page and present in all 12 languages with no em dash."""
+string is wired into the page and present in all 13 languages with no em dash."""
 import json
 import pathlib
 import sys
@@ -24,7 +24,7 @@ from test_vehicles_all_discovered import veh_save
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 I18N = ROOT / 'ui' / 'i18n'
-LANGS = ['de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN']
+LANGS = ['de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN', 'tr']
 
 MARSHALL = 0x49863e9c
 PULSEBIKE = 0x0535315e
@@ -111,8 +111,8 @@ class Wiring(unittest.TestCase):
 
 
 class Strings(unittest.TestCase):
-    def test_new_string_in_all_twelve_languages(self):
-        self.assertEqual(len(sorted(I18N.glob('*.json'))), 12)
+    def test_new_string_in_all_thirteen_languages(self):
+        self.assertEqual(len(sorted(I18N.glob('*.json'))), 13)
         for code in LANGS:
             d = json.loads((I18N / (code + '.json')).read_text(encoding='utf-8'))
             self.assertIn(g.CRASH_WARN_TEXT, d, code)

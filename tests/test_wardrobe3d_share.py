@@ -3,7 +3,7 @@
 .sgoutfit.json file and a web demo link that read back to the same look; Import of a code, file or link checked before
 anything is worn (another character's code refused with its reason, pieces for the other body or unknown to Save
 Garage left out and listed, the engine's reading and check counting when there is one); wearing it as one undo step;
-ui/outfitshare.js only extended (fromLink, toLink), its API kept; every word in all 12 languages. Runs the module in
+ui/outfitshare.js only extended (fromLink, toLink), its API kept; every word in all 13 languages. Runs the module in
 Node with the real bus, store and builder and a stand-in catalogue and engine (no DOM)."""
 import json
 import re

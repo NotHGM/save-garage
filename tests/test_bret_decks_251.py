@@ -21,7 +21,7 @@ import reapply
 import savedit
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
 BOTH = '{0} of {1} in the progress menu, {2} of {3} on Bret’s contact page.'
 ST = 'story000'
 TP = 'totalprogressmade'
