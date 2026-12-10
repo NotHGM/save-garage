@@ -83,6 +83,11 @@ BOOTS PLAYERS ASKED FOR (1.56.0, experimental, not tested on a PS5)
     npcgarments.SWAPPED_LOOKS already has b9871841 in Vicki's beach look as a piece no shop sells. A PC player's mod
     test put Vicki's pieces on Lucia, and the game swapped them for her defaults after a save and reload
     (dev_notes/npc_clothing.md), so they may not stay on.
+    1.57.0: NO LONGER OFFERED. larcoix on an Xbox (GitHub #263) wore both pairs on Lucia and the game left her barefoot,
+    worn directly and from the car trunk alike: the game drops them. They stay in PIECES with offered=False, so a save
+    that holds them still reads (names, notes, families), but items.TRY_ON and the picker leave them out, an item code
+    lookup says they aren't offered (itemcode), and the Outfit editor notes an outfit of Lucia's that holds one
+    (NOT_SHOWN). npcgarments.SWAPPED_LOOKS keeps b9871841 in Vicki's beach look, as the game's data has it.
   * Billy's white racing boots for Jason (gtanonsense on Discord). Billy (cs_billy, mr1) wears
     bootsmotorcross_mr1_000_calf_fh_full, item 87eaf5ef, white, in 7 of his 9 outfits: the model of Jason's own
     Motocross Boots (the catalogue family J:bootsmotorcross_mr1_000, black, blue and navy, and the Dirt Bike outfit's
@@ -133,13 +138,13 @@ _TANK = ['air tank', 'scuba tank', 'oxygen tank', 'tank', 'scuba', 'diving', 'di
 
 
 def _p(id, who, cat, name, model, drawable, what, words, internal=None, colour=None, rgb=None, fam=None, worn=(),
-       trunk=False, state=BASE, sub=None, dropped=False):
+       trunk=False, state=BASE, sub=None, dropped=False, offered=True):
     if sub is None and cat == 'hats' and model.startswith('masks'):
         sub = 'masks'                                   # 1.55.0: Hats & masks > Masks, with the catalogue's masks
     return {'id': id, 'who': who, 'cat': cat, 'name': name, 'model': model, 'drawable': drawable, 'internal': internal,
             'colour': colour, 'rgb': rgb, 'fam': fam or '%s:%s' % ('J' if who == 'jason' else 'L', model),
             'worn': list(worn), 'trunk': trunk, 'state': state, 'what': what, 'words': list(words), 'sub': sub,
-            'dropped': dropped}
+            'dropped': dropped, 'offered': offered}
 
 
 def _bag(id, who, kind, colour, rgb=None, worn=(), internal=None):
@@ -544,15 +549,19 @@ PIECES = [
        'shortspajama_mr1_000_regular_mw_mid_full', 'Pyjama shorts with piping', ['pyjamas', 'pajamas', 'pjs', 'sleepwear',
        'shorts', 'costume', 'navy'], internal='garment_shortspajama_mr1_000_002_001', colour='navy', rgb='#000042'),
     # ---------------------------------------------------------------- Lucia (fr1)
-    # Vicki's dancer boots (BOOTS above, GitHub #184)
+    # Vicki's dancer boots (BOOTS above, GitHub #184). NO LONGER OFFERED (1.57.0, offered=False): larcoix on an Xbox
+    # (GitHub #263) put both pairs on Lucia and the game left her barefoot, worn directly and from the car trunk alike;
+    # the game drops them. Do not re-add them to the picker without a console test that shows them on her. They stay
+    # here so a save that already holds them still reads with their names and notes (BY_ID, labels, evidence, the
+    # families), and the Outfit editor says the game doesn't show them on her (NOT_SHOWN).
     _p('b9871841', 'lucia', 'shoes', 'High-heeled combat boots (Vicki’s dancer outfit)', 'bootscombat_fr1_003',
        'bootscombat_fr1_003_calf_sh_full', 'Black lace-up calf boots on a high heel, from Vicki’s dancer outfit with the '
        'fishnets', ['boots', 'heels', 'high heels', 'heeled boots', 'platform', 'combat boots', 'dancer', 'stripper',
-       'vicki', 'black'], colour='black', rgb='#1c1c1c', worn=['Vicki', 'Monalisa']),
+       'vicki', 'black'], colour='black', rgb='#1c1c1c', worn=['Vicki', 'Monalisa'], offered=False),
     _p('fb74931b', 'lucia', 'shoes', 'High-heeled combat boots, model 2 (Vicki’s dancer outfit)', 'bootscombat_fr1_002',
        'bootscombat_fr1_002_calf_sh_full', 'Black high-heeled calf boots from Vicki’s bikini dancer look',
        ['boots', 'heels', 'high heels', 'heeled boots', 'platform', 'combat boots', 'dancer', 'stripper', 'vicki',
-        'black'], colour='black', worn=['Vicki']),
+        'black'], colour='black', worn=['Vicki'], offered=False),
     _p('7f442986', 'lucia', 'hats', 'Bunny masquerade mask (red)', 'masksmasquerade_fr1_011',
        'masksmasquerade_fr1_011_fc_un_full', 'A masquerade eye mask with bunny ears', ['bunny', 'rabbit', 'masquerade',
        'animal', 'furry', 'ears'] + _MASK, colour='red', worn=['Camila Fuentes'], trunk=True),
@@ -891,6 +900,11 @@ PIECES = [
 BY_ID = {p['id']: p for p in PIECES}
 TRUNK = frozenset(int(p['id'], 16) for p in PIECES if p['trunk'])
 DROPPED_OK = frozenset(int(p['id'], 16) for p in PIECES if p['dropped'])   # MASKS: the PS5's dropped masks
+# 1.57.0: the pieces no longer offered (offered=False: Vicki's dancer boots, GitHub #263), by character: the game doesn't
+# show them on that character, so the Outfit editor notes an outfit that holds one (outfiteditor 'notShown')
+NOT_SHOWN = {w: sorted(p['id'] for p in PIECES if not p['offered'] and p['who'] == w) for w in ('jason', 'lucia')}
+NOT_SHOWN_NOTE = ('Not offered any more: the game doesn’t show it on Lucia. On an Xbox (GitHub #263) she was left barefoot '
+                  'with it on, worn directly and from the car trunk alike. Pick one of her own shoes instead.')
 _WHO = {'jason': 'Jason', 'lucia': 'Lucia'}
 
 # ---------------------------------------------------------------- NO MASCOT COSTUME FOR LUCIA (1.57.0)
@@ -923,9 +937,9 @@ NO_LUCIA_MASCOT = ('The game has no Lucia version of the Mascot costume: the ani
 
 def try_on():
     """{id: {who, cat, words}}, and 'sub' for a piece with one (the bags): the Outfit editor's try-on entries
-    (items.TRY_ON's shape)."""
+    (items.TRY_ON's shape). Only the offered pieces (not Vicki's dancer boots, NOT_SHOWN)."""
     return {p['id']: dict({'who': p['who'], 'cat': p['cat'], 'words': p['words']}, **({'sub': p['sub']} if p['sub'] else {}))
-            for p in PIECES}
+            for p in PIECES if p['offered']}
 
 
 def labels():
@@ -954,7 +968,9 @@ def note(p):
     if p['worn']:
         out.append('Worn in the game by %s.' % ' and '.join([', '.join(p['worn'][:-1]), p['worn'][-1]] if len(p['worn']) > 1
                                                              else p['worn']))
-    if p['dropped']:
+    if not p['offered']:
+        out.append(NOT_SHOWN_NOTE)                      # Vicki's dancer boots (NOT_SHOWN)
+    elif p['dropped']:
         out.append('Item id found by its internal name, a colour no shop sells; a PS5 dropped it from %s’s wardrobe after '
                    'loading a save that gave it, so it may not stay on. Not tested in an outfit on a PS5.' % who)
     else:
