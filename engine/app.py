@@ -2717,7 +2717,7 @@ def summarize(plog):
         elif w == 'ammo':
             out.append({'kind': 'ammo', 'label': '%s (%s)' % (x.get('label') or x['type'] + ' ammo', 'Lucia' if x['inv'] == 0 else 'Jason'),
                         'from': x['from'], 'to': x['to']})
-        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber'):
+        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber', 'mmchar'):
             label = str(x.get('label') or _completion_label(x))
             if w == 'completion' and x.get('step') == 'stat' and label in ('100% completion (overall figure)', '100% completion'):
                 # The feature modules and the final checklist refresh use different labels for the same figure.
@@ -3694,6 +3694,10 @@ def patch_edits(body):
         if not isinstance(body['nails'], dict):
             raise ValueError('nails must be an object')
         edits['nails'] = body['nails']
+    if body.get('mmChar'):                      # Character glitches (mmchar.py, My Mods by expcodes, experimental)
+        if not isinstance(body['mmChar'], dict):
+            raise ValueError('mmChar must be an object')
+        edits['mmChar'] = body['mmChar']
     if body.get('garage'):                      # the Garage section's cars and properties (garage.py)
         if not isinstance(body['garage'], dict):
             raise ValueError('garage must be an object')
@@ -6926,6 +6930,20 @@ class H(BaseHTTPRequestHandler):
                 if path == '/api/outfit-editor':          # read once a save (the page asks again after each save and undo)
                     return self._send(200, cached(('outfitEditor', slot['file']), lambda: outfiteditor.read(slot_bytes(slot))))
                 return self._send(200, outfiteditor.export(slot_bytes(slot), (q.get('who') or [''])[0], (q.get('slot') or [''])[0]))
+            except Exception as e:
+                code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
+                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
+        if path == '/api/mymods/char':                # MY MODS: Character glitches, the kits and model now, with ?cat=1 what can be put on (mmchar.py)
+            q = parse_qs(url.query)
+            slot = slot_by_file((q.get('file') or [''])[0]) if STATE['session'] else None
+            if not slot:
+                return self._send(404, {'error': 'no_slot'})
+            try:
+                import mmchar
+                out = mmchar.read(slot_bytes(slot))
+                if (q.get('cat') or [''])[0]:
+                    out['catalogue'] = mmchar.catalogue()
+                return self._send(200, out)
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
                 return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
