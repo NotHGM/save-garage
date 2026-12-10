@@ -71,6 +71,7 @@ def ans(state='waiting', position=3, eta=40, poll=0.01, mode='on', ticket='q1.t.
 
 def make_line(fake, on=True, data=None, token=TOKEN, **kw):
     saveline.POLL_MIN = 0.01
+    kw.setdefault('fetch', lambda url: (404, b''))           # the public status: none unless a test gives one
     ln = saveline.Line(lambda: installtoken.Signer(token) if token else None, lambda: IID, data_dir=data,
                        enabled=lambda: on, version='1.57.0', transport=fake, **kw)
     return ln
@@ -134,7 +135,7 @@ class Waiting(unittest.TestCase):
             p.progress({'status': 'running', 'waited': 12.5})
             p.done('ok')
             time.sleep(0.06)
-            self.assertLessEqual(len(fake.said('beat')), beats + 1)     # and stops once it reported
+            self.assertLessEqual(len(fake.said('beat')), beats + 2)     # and stops once it reported (+ the running beat)
         finally:
             saveline.BEAT_ADMITTED = old
         self.assertEqual(fake.said('done')[-1], {'ticket': ans()['ticket'], 'outcome': 'ok', 'queued': 12.5})
@@ -224,6 +225,195 @@ class Waiting(unittest.TestCase):
         self.assertEqual([b.get('started') for b in fake.said('beat')], [True])
         p.done('ok')
         self.assertIsNone(ln.current('transfer'))
+
+
+class SlowLine(FakeLine):
+    """A FakeLine whose every answer takes `delay` seconds (a slow network to savegarage.dev)."""
+
+    def __init__(self, script=(), then=None, delay=0.4):
+        super().__init__(script, then)
+        self.delay = delay
+
+    def __call__(self, url, body, headers):
+        time.sleep(self.delay)
+        return super().__call__(url, body, headers)
+
+
+class Green(unittest.TestCase):
+    """03-smart-line.md: no added wait while GarlicSaves is healthy."""
+
+    def green_line(self, fake, **kw):
+        ln = make_line(fake, **kw)
+        ln._note_light({'light': {'open': True, 'garlic': 'ok'}})
+        return ln
+
+    def test_a_green_light_goes_at_once_and_joins_in_parallel(self):
+        fake = SlowLine([ans(state='admitted', light={'open': True, 'garlic': 'ok'})])
+        ln = self.green_line(fake)
+        t0 = time.monotonic()
+        p = ln.wait_turn('normal', 'decrypt')
+        self.assertLess(time.monotonic() - t0, 0.3)             # no round trip (0.4 s here) on the happy path
+        self.assertTrue(p.express)
+        self.assertTrue(p.real)                                 # waits for the parallel join's ticket
+        self.assertEqual(fake.said('join')[0]['express'], True)
+        p.done('ok')
+
+    def test_a_red_or_stale_light_joins_the_ordinary_way(self):
+        fake = FakeLine([ans(state='admitted')])
+        ln = make_line(fake)
+        ln._note_light({'light': {'open': False, 'garlic': 'busy'}})
+        p = ln.wait_turn('normal', 'decrypt')
+        self.assertFalse(p.express)
+        self.assertNotIn('express', fake.said('join')[0])
+        clock = [1000.0]
+        ln2 = make_line(FakeLine([ans(state='admitted')]), clock=lambda: clock[0])
+        ln2._note_light({'light': {'open': True, 'garlic': 'ok'}})
+        clock[0] += saveline.LIGHT_FRESH + 1
+        self.assertFalse(ln2.green('normal'))
+
+    def test_quick_and_transfer_go_unless_garlicsaves_is_down_or_holding(self):
+        ln = make_line(FakeLine())
+        ln._note_light({'light': {'open': False, 'garlic': 'busy'}})
+        self.assertTrue(ln.green('quick'))                      # reserve slots: never behind big jobs
+        self.assertTrue(ln.green('transfer'))
+        self.assertFalse(ln.green('normal'))
+        ln._note_light({'light': {'open': False, 'garlic': 'down'}})
+        self.assertFalse(ln.green('quick'))
+        ln._note_light({'open': False, 'garlic': {'state': 'ok'}, 'holding': 30})     # the public status's shape
+        self.assertFalse(ln.green('transfer'))
+
+    def test_warm_reads_the_public_status_in_the_background(self):
+        fetched = []
+
+        def fetch(url):
+            fetched.append(url)
+            return 200, json.dumps({'v': 1, 'mode': 'on', 'open': True, 'garlic': {'state': 'ok'}, 'holding': 0}).encode()
+        ln = make_line(FakeLine(), fetch=fetch)
+        ln.warm()
+        for _ in range(50):
+            if ln.light:
+                break
+            time.sleep(0.01)
+        self.assertEqual(fetched, [saveline.URL + '/status'])
+        self.assertTrue(ln.green('normal'))
+        ln.warm()                                               # fresh: not asked again
+        time.sleep(0.05)
+        self.assertEqual(len(fetched), 1)
+        off = make_line(FakeLine(), fetch=lambda url: (200, b'{"mode":"off"}'))
+        off.warm()
+        time.sleep(0.05)
+        self.assertFalse(off.usable())                          # a line that is off: go direct
+        nothing = make_line(FakeLine(), on=False, fetch=lambda url: fetched.append(url))
+        nothing.warm()
+        time.sleep(0.05)
+        self.assertEqual(len(fetched), 1)                       # the line off in the app: nothing is asked
+
+    def test_reports_never_wait_for_a_slow_express_join(self):
+        fake = SlowLine([ans(state='admitted')], delay=0.5)
+        ln = self.green_line(fake)
+        p = ln.wait_turn('transfer', 'keys')
+        t0 = time.monotonic()
+        p.mark_started()                                        # inside a key request: must not block
+        p.done('ok')                                            # right before the result download: must not block
+        self.assertLess(time.monotonic() - t0, 0.3)             # far less than the 0.5 s join it would otherwise wait for
+        for _ in range(60):                                     # the join (0.5 s), then the report (0.5 s)
+            if fake.said('done'):
+                break
+            time.sleep(0.05)
+        self.assertEqual([d['outcome'] for d in fake.said('done')], ['ok'])     # reported once the join answered
+        self.assertFalse((Path(ln.data_dir or '.') / saveline.TICKET_FILE).exists() if ln.data_dir else False)
+
+    def test_running_and_garlicsaves_eta_are_told_to_the_line(self):
+        fake = FakeLine([ans(state='admitted')])
+        ln = make_line(fake)
+        saveline.BEAT_ADMITTED, old = 0.05, saveline.BEAT_ADMITTED
+        try:
+            p = ln.wait_turn('normal', 'decrypt')
+            p.progress({'status': 'queued', 'eta': 240, 'waited': 3})
+            time.sleep(0.12)
+            self.assertTrue(any(b.get('garlicEta') == 240 for b in fake.said('beat')))
+            p.progress({'status': 'running', 'waited': 12.5})
+            time.sleep(0.05)
+            self.assertTrue(any(b.get('running') is True and b.get('queued') == 12.5 for b in fake.said('beat')))
+            p.done('ok')
+        finally:
+            saveline.BEAT_ADMITTED = old
+
+    def test_a_job_on_a_green_light_reaches_garlicsaves_before_the_line_answers(self):
+        gs = FakeGarlicSaves()
+        slow = SlowLine([ans(state='admitted')], delay=0.3)
+
+        def line(url, body, headers):
+            r = slow(url, body, headers)
+            gs.order.append('line:' + url.rsplit('/', 1)[1])
+            return r
+        g = fast_garlic(gs)
+        g.line = self.green_line(line)
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder) / 'w.zip'
+            src.write_bytes(b'PK')
+            g.encrypt(str(src), 'aa' * 8, str(Path(folder) / 'o.img'))
+        self.assertEqual(gs.order[0], 'garlic')                 # GarlicSaves first: the join ran in parallel
+        for _ in range(60):
+            if 'line:join' in gs.order:
+                break
+            time.sleep(0.05)
+        self.assertIn('line:join', gs.order)
+
+    def test_a_short_check_goes_in_the_quick_lane(self):
+        gs = FakeGarlicSaves()
+        fake = FakeLine([ans(state='admitted')])
+        g = fast_garlic(gs)
+        g.line = make_line(fake)
+        g.line_lane = 'quick'
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder) / 'w.zip'
+            src.write_bytes(b'PK')
+            g.encrypt(str(src), 'aa' * 8, str(Path(folder) / 'o.img'))
+        self.assertEqual(fake.said('join')[0]['lane'], 'quick')
+
+
+class OwnerSwitch(unittest.TestCase):
+    """The owner's kill switch: apps see 'off' within about 10 s and go straight to GarlicSaves, and see 'on' again."""
+
+    def test_a_waiting_app_leaves_when_the_line_is_switched_off(self):
+        fake = FakeLine(then=ans(poll=60))                    # a long poll: the next beat would be a minute away
+        status = {'mode': 'on'}
+        ln = make_line(fake, fetch=lambda url: (200, json.dumps(status).encode()))
+        saveline.STATUS_EVERY, old = 0.05, saveline.STATUS_EVERY
+        try:
+            threading.Timer(0.1, lambda: status.update(mode='off')).start()
+            t0 = time.monotonic()
+            p = ln.wait_turn('normal', 'decrypt')
+        finally:
+            saveline.STATUS_EVERY = old
+        self.assertFalse(p.real)                              # straight in, as without the line
+        self.assertLess(time.monotonic() - t0, 2)
+        self.assertEqual(len(fake.said('leave')), 1)
+        self.assertFalse(ln.usable())
+
+    def test_off_is_asked_again_after_ten_seconds(self):
+        clock = [1000.0]
+        fake = FakeLine([{'mode': 'off', 'state': 'admitted', 'recheck': 10}], then=ans(state='admitted'))
+        ln = make_line(fake, clock=lambda: clock[0])
+        self.assertFalse(ln.wait_turn('normal', 'decrypt').real)
+        self.assertFalse(ln.usable())
+        clock[0] += 11
+        self.assertTrue(ln.usable())                          # switched on again: seen at the next job
+        self.assertTrue(ln.wait_turn('normal', 'decrypt').real)
+
+    def test_garlicsaves_position_goes_to_the_line(self):
+        fake = FakeLine([ans(state='admitted')])
+        ln = make_line(fake)
+        saveline.BEAT_ADMITTED, old = 0.05, saveline.BEAT_ADMITTED
+        try:
+            p = ln.wait_turn('normal', 'decrypt')
+            p.progress({'status': 'queued', 'position': 37, 'waited': 2})
+            time.sleep(0.12)
+            p.done('ok')
+        finally:
+            saveline.BEAT_ADMITTED = old
+        self.assertTrue(any(b.get('garlicPos') == 37 for b in fake.said('beat')))
 
 
 class Outcomes(unittest.TestCase):
@@ -436,11 +626,21 @@ KEYS = ['Waiting in the Save Garage line', 'Wait in the Save Garage line when Ga
         'Don’t wait, start now', 'Use the backup service now']
 
 
+# 03-smart-line.md: four v1 texts were reworded (still translated, see KEYS); the page now says these
+REWORDED = {'Save Garage holds your turn for {0} more minutes.',
+            'Turn it on and open Data Transfer, but wait for Save Garage before you start it.',
+            'GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.',
+            'Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.',
+            'When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.'}
+SMART = json.loads((Path('/home/helm/projects/gta-6-save/dev_scratch/i18n/smartline_157/keys.json')).read_text('utf-8')) \
+    if Path('/home/helm/projects/gta-6-save/dev_scratch/i18n/smartline_157/keys.json').exists() else []
+
+
 class Page(unittest.TestCase):
     def test_the_page_says_each_line(self):
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-        for k in KEYS:
-            if k.startswith('Keep this page open'):
+        for k in [k for k in KEYS if k not in REWORDED] + SMART:
+            if k.startswith(('Keep this page open', 'Your place is kept')):
                 k = k.replace('{0}', '5')
             for part in k.split('{0}'):
                 self.assertIn(part, js, k)
@@ -449,9 +649,10 @@ class Page(unittest.TestCase):
             self.assertIn(s, js)
 
     def test_translated_in_every_language(self):
+        self.assertEqual(len(SMART), 36)
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / (code + '.json')).read_text(encoding='utf-8'))
-            for k in KEYS:
+            for k in KEYS + SMART:
                 self.assertIn(k, d, code)
                 self.assertNotIn(EM, d[k], code)
                 self.assertEqual(d[k].count('{0}'), k.count('{0}'), (code, k))

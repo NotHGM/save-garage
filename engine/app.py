@@ -811,7 +811,7 @@ def line_reserve(kind):
     except saveline.LineSkipped:
         log('Not waiting in the Save Garage line: going ahead now.')
         return None
-    if turn.real:
+    if turn.express or turn.ticket is not None:     # an express turn's ticket comes from a join made in parallel
         TURN['p'] = turn
         log('Your turn in the Save Garage line: %s.'
             % ('start Data Transfer on the PS5 now' if kind == 'upload' else 'connecting to the PS5'))
@@ -1364,6 +1364,7 @@ def start_job(kind, fn):
                    started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None)
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
         CANCEL.clear()
+    LINE.warm()                                 # the Save Garage line's light, read now so no GarlicSaves job waits for it
     t0 = time.monotonic()
 
     def clock_first(code, detail):
@@ -2246,7 +2247,7 @@ def copy_to_user(sess, lib, entry_id, target):
                 if attempt == RESIGN_TRIES:
                     raise
                 wait = min(e.retry_after or 60, 75)
-                log('resign %s: GarlicSaves is limiting requests, trying again in %d s' % (src.name, wait))
+                log('resign %s: GarlicSaves is limiting this sign-in (its own per-sign-in limit), trying again in %d s' % (src.name, wait))
                 if pause(wait):
                     raise Fail('cancelled')
             except (garlic.GarlicRefused, garlic.Unavailable, garlic.NetworkError, garlic.JobTimedOut):
@@ -2273,10 +2274,12 @@ def copy_to_user(sess, lib, entry_id, target):
             if problem:
                 raise DamagedCopy(problem, path)
         try:
+            G.line_lane = 'quick'               # the Save Garage line: a short check never waits behind big jobs
             try:
                 top = Path(W.decrypt(str(probe), str(work / 'check'), on_status=lambda s: log('check %s: %s' % (probe.name, s)),
                                      **crypto_kw(probe.name, 'decrypt', check=readable)))
             finally:
+                G.line_lane = 'normal'
                 crypto_end(probe.name)
         except DamagedCopy as e:
             log('check %s: the decrypted copy is damaged (%s)' % (probe.name, e))
@@ -3627,7 +3630,7 @@ def queue_retry(tries, held, code, refused, detail):
         log('Stopped waiting in GarlicSaves\' queue after %d min (the queue-wait setting)' % max(1, round(waited / 60)))
         raise Fail('key_queue_cap', "%s; waited %d min in GarlicSaves' queue, the most Save Garage is set to wait"
                    % (detail, max(1, round(limit / 60))))
-    log('GarlicSaves is overloaded: still waiting in its queue (%d min %d s so far), trying again in %d s'
+    log('GarlicSaves is very busy: still waiting in its queue (%d min %d s so far), trying again in %d s'
         % (waited // 60, waited % 60, math.ceil(wait)))
     with LOCK:
         JOB['queueWait'] = {'since': held, 'tries': tries}
@@ -3766,7 +3769,7 @@ def job_download(reuse=False):
         elif again and code == 'key_rate_limited' and (refused.limit_left(KEY_LIMIT_WAIT) or 0) <= KEY_LIMIT_MAX:
             left = refused.limit_left(KEY_LIMIT_WAIT)      # a longer limit (GarlicSaves can ask for an hour) ends the job at once
             wait = min(KEY_LIMIT_WAIT if left is None else left, KEY_LIMIT_MAX)
-            log('GarlicSaves is limiting requests, trying again in %d s' % math.ceil(wait))
+            log('GarlicSaves is limiting this sign-in (its own per-sign-in limit), trying again in %d s' % math.ceil(wait))
             stage('key_rate_wait')
         else:
             raise Fail(code, detail)
