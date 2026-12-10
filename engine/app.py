@@ -14,6 +14,7 @@ import winpath
 import saveline
 import winfirewall
 import models3d
+import assetgrant
 
 MAX_RECOVERY = 32 * 1024 * 1024
 
@@ -44,6 +45,8 @@ elif os.name == 'nt':
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
 VERSION = '1.56.0'
+# the 3D models' grant (engine/assetgrant.py, 1.57.0): asked of savegarage.dev's relay when the page first wants them
+ASSET_GRANTS = assetgrant.Grants(version=VERSION)
 # The ports the PS5's Data Transfer is offered when it pairs and when a save is sent back: TCP 1004 (control), TCP 1005
 # (data) and UDP 1006 (its search), unless SAVEGARAGE_DT_PORT, SAVEGARAGE_DT_DATA_PORT and SAVEGARAGE_DT_DISCOVERY_PORT
 # say otherwise. Save Garage for Android can't listen below 1024 and names ports above it (the iPhone app can, and keeps
@@ -8137,8 +8140,9 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, raw=garment_names(lang if re.fullmatch(r'[a-zA-Z]{2}(?:-[A-Za-z]{2})?', lang) else 'en'))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
-        if path == '/api/models3d':                    # 3D: where the Save Garage 3D models are (static)
-            return self._send(200, models3d.index(CFG))
+        if path == '/api/models3d':                    # 3D: where the Save Garage 3D models are, under the grant (1.57.0)
+            grant = ASSET_GRANTS.get(force=parse_qs(url.query).get('renew') == ['1']) if models3d.needs_grant(CFG) else None
+            return self._send(200, models3d.index(CFG, grant))
         if path == '/api/outfit-art':                  # local user-supplied outfit screenshots (read only, never cached)
             try:
                 return self._send(200, outfit_art_manifest())
