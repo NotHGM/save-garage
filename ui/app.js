@@ -1417,6 +1417,7 @@
     const signin = st.garlic?.signin?.status;
     if (S.lastSignin && S.lastSignin !== 'done' && signin === 'done') signedIn();
     S.lastSignin = signin || null;
+    trackRefusal(job);
     trackStall(job);
     // edits being saved make any export made before them out of date: its download goes (the destination picked stays).
     // Cleared while the save runs, not when it ends, so an export made after it is never cleared.
@@ -1492,7 +1493,7 @@
   // an upload that sits at "PS5 connected" and doesn't move on: since when, by this page's clock (from the first poll
   // that saw it), so renderStall can show the network checklist after about a minute (issue #31)
   function trackStall(job) {
-    if (job.kind !== 'upload' || job.status !== 'running' || job.stage !== 'console_connected') S.stall = null;
+    if (job.kind !== 'upload' || job.status !== 'running' || job.stage !== 'console_connected' || S.noFiles?.id === job.id) S.stall = null;   // a refusal is the problem then
     else if (S.stall?.id !== job.id) S.stall = {id: job.id, since: Date.now()};
   }
 
@@ -20393,7 +20394,7 @@
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
-        ${uploading && keyBlock(st) ? keyBusyCard(keyBlock(st), true) : ''}
+        ${uploading && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true) : ''}
         ${uploading ? '' : prepCard(st, job, target)}
         ${uploading ? '' : keyBlock(st) ? keyBusyCard(keyBlock(st)) : !S.keyCheck?.done ? '<p class="note" role="status">Checking GarlicSaves…</p>' : ''}
         ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()}
@@ -21695,8 +21696,9 @@
   // PS5; upload_save_on_ps5 is the close after the PS5 read the save list, upload_overwrite_rejected the same with the
   // experimental replace option on
   const NO_FILES = ['upload_no_files_yet', 'upload_no_files_unsupported', 'upload_save_on_ps5', 'upload_overwrite_rejected'];
-  function uploadNoFilesHelp(hint) {
+  function uploadNoFilesHelp(hint, seen) {
     if (!NO_FILES.includes(hint)) return '';
+    const again = !!seen?.again, ended = !!seen?.ended;
     const lead = hint === 'upload_overwrite_rejected'
       ? 'The PS5 read the save list and stopped without taking the save, likely because the existing GTA VI save is still on the PS5.'
       : hint === 'upload_save_on_ps5'
@@ -21707,10 +21709,82 @@
       ['Start Data Transfer on the PS5 again and pick Save Garage.', `${PS5_TRANSFER}, then pick “Save Garage” and choose Start Transfer.`]];
     return `<div class="callout danger no-files" role="alert"><strong class="no-files-title">The PS5 didn’t take the save</strong>
       <div>${esc(lead)}</div>
+      ${again ? '<div class="no-files-again">The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.</div>' : ''}
       <ol class="how">${steps.map(x => Array.isArray(x) ? `<li><strong>${esc(x[0])}</strong>${x[1] ? `<span class="path">${esc(x[1])}</span>` : ''}</li>` : `<li><strong>${esc(x)}</strong></li>`).join('')}</ol>
-      <div>${hint === 'upload_no_files_yet' ? 'If the PS5 is still transferring, wait. ' : ''}Keep this page open: it waits for the PS5.</div>
+      ${ended ? '' : `<div>${hint === 'upload_no_files_yet' ? 'If the PS5 is still transferring, wait. ' : ''}Keep this page open: it waits for the PS5.</div>`}
       ${hint === 'upload_no_files_unsupported' ? '<div>The PS5 requested information this version could not supply. Show details lists the request.</div>' : ''}
       <div class="row">${helpLink('send', 'nothing', 'More help')}${guideLink('ce-120064')}</div></div>`;
+  }
+
+  // ---- a send-back's status after its keys and after a refusal (1.57.0, GitHub #295 and #290, lilhooka on a Mac with
+  // 1.56.0). The page kept saying "GarlicSaves' key service is slow or busy" while Show details said Save Garage's backup
+  // key service had answered in 1.2 s, and the PS5 then stopped at File 0 of 8 because a GTA VI save was still on it
+  // (CE-120064-3); its card had gone again when the PS5 connected once more, so the player and support read it all as a
+  // GarlicSaves outage. job.keyBusy marks any key line that isn't GarlicSaves' own answer in time (app.key_line), the
+  // backup's or the pool's answer too, and only a file that moves clears it. Now the page reads where the keys came from
+  // in the relay's lines (garlic.Derivation._summary, the newest key line of this send wins): once they are in, the busy
+  // note goes, a backup or pool source says so, and none of it shows after the PS5 has connected and moved on.
+  // GarlicSaves' late answer ("answered too late") is no answer here.
+  const KEY_FROM = [[/^Key service: answered in ([\d.]+) s/, 'garlic'],
+    [/^Key service: Save Garage's backup key service answered in ([\d.]+) s/, 'backup'],
+    [/^Key service: a community console in the Save Garage pool answered in ([\d.]+) s/, 'pool'],
+    [/^Key service: your PS5 answered in ([\d.]+) s/, 'own']];
+  function sendKeys(job) {
+    const log = job?.log || [];
+    for (let i = log.length - 1; i >= 0; i--) {
+      const m = String(log[i]?.m || '');
+      if (!m.startsWith('Key service:')) continue;
+      for (const [re, by] of KEY_FROM) { const x = re.exec(m); if (x) return {by, secs: +x[1]}; }
+      return {by: null};                        // the newest key line isn't an answer: no keys for this try yet
+    }
+    return null;                                // no keys asked for yet
+  }
+  const KEY_WAIT_STAGES = ['waiting_console', 'console_connected'];
+  // where the keys came from, said plainly: a note while the send waits for the PS5 (backup or pool only: GarlicSaves is
+  // the usual source and the user's own PS5 has workerNote), and a line in Show details for every source
+  const KEY_SOURCE_NOTE = {backup: 'Keys came from Save Garage’s backup service, so GarlicSaves being busy doesn’t hold up this send.',
+    pool: 'Keys came from a community console in the Save Garage pool, so GarlicSaves being busy doesn’t hold up this send.'};
+  const KEY_SOURCE_LINE = {garlic: 'Transfer keys came from GarlicSaves in {0} s.', backup: 'Transfer keys came from Save Garage’s backup service in {0} s.',
+    pool: 'Transfer keys came from a community console in the Save Garage pool in {0} s.', own: 'Transfer keys came from your own PS5 in {0} s.'};
+  function sendKeyNotes(job, refusal) {
+    const sources = job.keyNote === 'sources' ? '<div class="callout">GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.</div>' : '';
+    if (job.kind !== 'upload') return sources;            // a download's, as before
+    if (refusal || !KEY_WAIT_STAGES.includes(job.stage)) return '';
+    const k = sendKeys(job);
+    if (k?.by) return KEY_SOURCE_NOTE[k.by] ? `<p class="note key-from" role="status">${ic('check-circle')}<span>${esc(KEY_SOURCE_NOTE[k.by])}</span></p>` : '';
+    return `${sources}
+      ${job.keyBusy ? `<div class="callout key-slow"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
+        <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}`;
+  }
+  function keySourceLine(job) {
+    const k = job.kind === 'upload' ? sendKeys(job) : null;
+    if (!k) return '';
+    const t = k.by ? KEY_SOURCE_LINE[k.by].replace('{0}', k.secs.toFixed(1)) : 'No transfer keys yet for this try.';
+    return `<p class="log-keys">${esc(t)}</p>`;
+  }
+  // the PS5's refusal after it read the save list (NO_FILES_KEEP: a GTA VI save still on it, CE-120064-3) stays the
+  // send's current problem once it has happened: the engine clears job.hint when the PS5 connects again, which took
+  // the card away. Kept per job (S.noFiles) until a file moves (the save was deleted and the transfer goes), a newer
+  // hint (a network one) takes over, or another job starts; when the send then ends waiting (upload_stalled,
+  // upload_no_ps5, upload_failed), the card stays above that error, without "it waits for the PS5". A close before the
+  // save list (upload_no_files_yet, _unsupported) says less, so it goes with its hint as before.
+  const NO_FILES_KEEP = ['upload_save_on_ps5', 'upload_overwrite_rejected'];
+  const NO_FILES_ENDS = ['upload_stalled', 'upload_no_ps5', 'upload_failed'];
+  function trackRefusal(job) {
+    const r = S.noFiles;
+    if (job.kind !== 'upload' || (r && r.id !== job.id)) S.noFiles = null;
+    if (job.kind !== 'upload') return;
+    const moved = (job.progress?.files || 0) > 0 || ['transferring', 'waiting_receipts', 'uploaded'].includes(job.stage);
+    if (job.status === 'running' && NO_FILES_KEEP.includes(job.hint)) S.noFiles = {id: job.id, hint: job.hint};
+    else if (moved || (job.status === 'running' && job.hint)) S.noFiles = null;
+  }
+  function sendRefusal(job) {
+    if (job.kind !== 'upload') return null;
+    if (job.status === 'running' && NO_FILES.includes(job.hint)) return {hint: job.hint};
+    const r = S.noFiles;
+    if (!r || r.id !== job.id) return null;
+    if (job.status === 'running') return {hint: r.hint, again: true};
+    return job.status === 'error' && NO_FILES_ENDS.includes(job.error?.code) ? {hint: r.hint, again: true, ended: true} : null;
   }
 
   // the upload has sat at "PS5 connected" for about a minute (trackStall): the PS5 has most likely shown NW-102248-7 or
@@ -21766,10 +21840,11 @@
           // has got, never all the way; past the usual time it says so instead
           const pct = p && p.total ? Math.round(100 * p.files / p.total)
             : est && !est.late && job.elapsed != null ? Math.min(95, Math.round(100 * job.elapsed / Math.max(1, job.elapsed + est.seconds))) : null;
-          // the PS5 closed before any file (NO_FILES): what it means and what to do come first, before the steps
-          const noFiles = job.kind === 'upload' && NO_FILES.includes(job.hint);
+          // the PS5 closed before any file (NO_FILES): what it means and what to do come first, before the steps; it stays
+          // when the PS5 connects again (sendRefusal), until a file moves
+          const refusal = sendRefusal(job), noFiles = !!refusal;
           html = `<div class="job"><div class="stage">${esc(stage)}</div>
-            ${noFiles ? uploadNoFilesHelp(job.hint) : ''}
+            ${noFiles ? uploadNoFilesHelp(refusal.hint, refusal) : ''}
             ${JOB_TIME[job.kind] && !noFiles ? st3Time(JOB_TIME[job.kind]) : ''}
             ${p ? `<div class="detail">${p.total ? `File ${p.files} of ${p.total}` : `${p.files} files so far`}</div>` : ''}
             ${est ? `<div class="detail eta">${est.late ? '<span>Taking longer than usual</span>' : `<span>About ${ago(est.seconds)} to go</span> <small>Estimated from your recent saves</small>`}</div>` : ''}
@@ -21788,13 +21863,13 @@
             ${uploadNetworkHelp(job.hint)}
             ${uploadWaitHelp(job)}
             ${backupNote(job)}${workerNote(job)}
-            ${job.keyNote === 'sources' ? '<div class="callout">GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.</div>' : ''}
-            ${job.kind === 'upload' && job.keyBusy && !noFiles ? `<div class="callout"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
-              <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}
+            ${sendKeyNotes(job, refusal)}
             ${job.queue || ['waiting_receipts', 'waiting_console', 'console_connected', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account', 'line_wait'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
             ${logBlock(job)}</div>`;
         } else if (job.status === 'error') {
+          const refusal = kinds.includes('upload') ? sendRefusal(job) : null;     // the PS5's refusal earlier in this send
           html = (kinds.includes('upload') ? sendFailedSafe(st, job) : '')
+            + (refusal ? `<div class="job">${uploadNoFilesHelp(refusal.hint, refusal)}</div>` : '')
             + jobProblem({...job.error, slot: job.error?.slot || job.slotFile, log: job.log || []}, job.kind, 'job|' + (job.id ?? '') + '|' + (job.error?.code || ''));
         } else if (job.status === 'done') {
           html = `<div class="job ok"><div class="stage">${esc(stage)}</div>${backupNote(job)}${workerNote(job)}</div>`;
@@ -21966,7 +22041,8 @@
   // tabindex: a long log scrolls inside its box, so the keyboard can scroll it too
   // Show details: what a job wrote, behind a summary drawn as a small button (styles.css details.log), so it is found
   // under an error without hunting for it (Discord, 1.51.0)
-  const logBlock = job => (job.log || []).length ? `<details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary><pre tabindex="0">${esc(job.log.map(l => l.m).join('\n'))}</pre></details>` : '';
+  // a send-back's Show details says first where its transfer keys came from (keySourceLine, GitHub #295)
+  const logBlock = job => (job.log || []).length ? `<details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<pre tabindex="0">${esc(job.log.map(l => l.m).join('\n'))}</pre></details>` : '';
 
   // ------------------------------------------------------------ pending bar
   // ---- copying one save's edits to others (issue #27): the server matches each edit to the same thing in each save
