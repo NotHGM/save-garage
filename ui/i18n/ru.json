@@ -8394,5 +8394,15 @@
 "This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "Покраска этой машины устроена не так, как её записывает игра, поэтому она не меняется.",
 "This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "Тип покраски этой машины здесь изменить нельзя. Выберите машину, стоящую на месте в гараже.",
 "A finish the game doesn’t name": "Тип покраски без названия в игре",
-"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "Этот тип покраски не из игры, поэтому ничего не записано. Обновите страницу и выберите его снова."
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "Этот тип покраски не из игры, поэтому ничего не записано. Обновите страницу и выберите его снова.",
+"Your save is ready to send": "Ваше сохранение готово к отправке",
+"Save Garage packed it on this computer before you change anything on your PS5.": "Save Garage подготовил его на этом компьютере до того, как вы что-либо измените на PS5.",
+"Getting your save ready to send": "Подготовка сохранения к отправке",
+"Save Garage packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.": "Save Garage сначала подготавливает изменённое сохранение, до того как вы что-либо измените на PS5. Пока оставьте сохранение на PS5.",
+"Don’t delete the save on your PS5 yet.": "Пока не удаляйте сохранение на PS5.",
+"GarlicSaves (and the backup) couldn’t prepare your save right now; nothing is lost. Try again later.": "GarlicSaves (и резервный сервис) сейчас не смогли подготовить ваше сохранение; ничего не потеряно. Попробуйте позже.",
+"Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage не смог подготовить сохранение к отправке; ничего не потеряно. Карточка ниже объясняет почему.",
+"First, Save Garage gets your save ready to send.": "Сначала Save Garage подготовит ваше сохранение к отправке.",
+"Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "Пока оставьте сохранение на PS5. Шаг с удалением появится, когда сохранение будет готово.",
+"Get it ready": "Подготовить"
 }

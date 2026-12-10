@@ -8394,5 +8394,15 @@
 "This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "Der Lack dieses Autos ist nicht so angelegt, wie das Spiel ihn schreibt, daher bleibt er unverändert.",
 "This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "Die Lackart dieses Autos kann hier nicht geändert werden. Wähle ein Auto, das auf einem Garagenplatz steht.",
 "A finish the game doesn’t name": "Eine Lackart ohne Namen im Spiel",
-"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "Diese Lackart gehört nicht zum Spiel, daher wurde nichts geschrieben. Lade die Seite neu und wähle sie erneut."
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "Diese Lackart gehört nicht zum Spiel, daher wurde nichts geschrieben. Lade die Seite neu und wähle sie erneut.",
+"Your save is ready to send": "Dein Spielstand ist bereit zum Senden",
+"Save Garage packed it on this computer before you change anything on your PS5.": "Save Garage hat ihn auf diesem Computer verpackt, bevor du etwas an deiner PS5 änderst.",
+"Getting your save ready to send": "Dein Spielstand wird zum Senden vorbereitet",
+"Save Garage packs your edited save first, before you change anything on your PS5. Keep the save on your PS5 for now.": "Save Garage verpackt zuerst deinen bearbeiteten Spielstand, bevor du etwas an deiner PS5 änderst. Lass den Spielstand vorerst auf deiner PS5.",
+"Don’t delete the save on your PS5 yet.": "Lösche den Spielstand auf deiner PS5 noch nicht.",
+"GarlicSaves (and the backup) couldn’t prepare your save right now; nothing is lost. Try again later.": "GarlicSaves (und der Ersatzdienst) konnten deinen Spielstand gerade nicht vorbereiten; nichts ist verloren. Versuche es später erneut.",
+"Save Garage couldn’t get your save ready to send; nothing is lost. The card below says why.": "Save Garage konnte deinen Spielstand nicht zum Senden vorbereiten; nichts ist verloren. Die Karte unten sagt, warum.",
+"First, Save Garage gets your save ready to send.": "Zuerst bereitet Save Garage deinen Spielstand zum Senden vor.",
+"Keep the save on your PS5 for now. The step to delete it comes once your save is ready.": "Lass den Spielstand vorerst auf deiner PS5. Der Schritt zum Löschen kommt, sobald dein Spielstand bereit ist.",
+"Get it ready": "Vorbereiten"
 }

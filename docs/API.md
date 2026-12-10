@@ -1017,6 +1017,7 @@ World tab sets the levels in it).
 | `/api/open-history` | `{"session": "…"}` | Opens an earlier download of the PS5 chosen, or a recovery copy of one |
 | `/api/open-backup-slot` | `{"backup": "…", "name": "…"}` | Opens a save of a download on its own, before a PS5 is chosen |
 | `/api/recover-slot?file=…&source=…&selectionId=…` | The decrypted file | Starts a `recover` job: the file into that save of the open download |
+| `/api/send-prep` | none, or `{"to": "<8-hex user ID>"}` | 1.57.0: gets the save ready to send before the Send back step shows its delete step: a `send-prep` job that encrypts and imports every save edited since it was last encrypted (stages `encrypting`, `preparing`, then `send_ready`; `job.encrypts` as for `/api/upload`) and, with `to`, signs the copy for that account. Checked as `/api/upload` is (`nothing_to_upload`, `bad_request`, `not_signed_in`). GarlicSaves busy or down ends it with that service's code, and the PS5 save stays where it is |
 | `/api/upload` | none | Starts sending the save back to the PS5 (1.56.0: refused at once with `key_service_busy` while `state.keyService` isn't ready) |
 | `/api/cancel` | none | Stops the current task |
 | `/api/quit` | none | Closes Save Garage (refused while a transfer is running) |
@@ -1049,7 +1050,7 @@ by as much. The stats are found by these names in the save's stats; a save that 
 `idx` is always the row as the save was downloaded: the ammo edits and the cash edits go in before the bank and Family
 Savings edits, since the BuckMe limit fix takes rows out of the inventory and the rows after them move. Errors
 come back as HTTP 409 `{"error": "<code>", "detail": "…"}`. `/api/pair`, `/api/download`, `/api/retry-decrypt`, `/api/patch`,
-`/api/patch-many`, `/api/upload` and `/api/decrypt-slot` go through GarlicSaves and are refused with `not_signed_in`
+`/api/patch-many`, `/api/upload`, `/api/send-prep` and `/api/decrypt-slot` go through GarlicSaves and are refused with `not_signed_in`
 until Save Garage is signed in.
 
 Encrypt once, at send time (1.56.0). `/api/patch`, `/api/patch-many`, `/api/cloud-fix` and a recovery keep the edited
@@ -1060,6 +1061,14 @@ it was last encrypted, once, as it starts: its first stages are `encrypting` and
 starts at `preparing`). An encrypt that fails ends the send-back there, naming the save, before anything goes to the
 PS5; a save encrypted and imported isn't encrypted again when the send-back is tried again. `slots[].cloudRisk` is
 known once the save is encrypted.
+
+The save ready before the delete step (1.57.0). The encrypt needs nothing from the PS5, so the Send back step runs
+`/api/send-prep` first, by itself, and shows its notice, the delete step and Send only once `state.sendPrep` says nothing
+is left: `{"pending": <saves still to encrypt>, "copies": [<user IDs of this PS5 whose copy is ready>]}` (`null` while a
+job runs or without a PS5 download open). A copy is ready when its `copy.json` was made from the library entry as it is
+now (the manifest's hashes) for that user's account. A prep that failed keeps the delete step hidden and says not to
+delete the PS5 save yet, with Try again. `/api/upload` after it finds nothing to encrypt (it starts at `preparing`) and
+uses the copy made; it still encrypts any save edited since, as before.
 
 ### GarlicSaves' rate limit across a restart (1.56.0)
 
