@@ -787,6 +787,30 @@ go back to (0, 0, 0, 0) and their card items out of the pocket; `numcollected.co
 refused with `card_set_not_offered`; asking for it together with the `cards` category is a `bad_request`. The log line
 is `card_sets_back` (`sets`, `reset`, `counterLowered`, `itemsTakenOut`).
 
+1.57.0 (magazine styles in the stores; engine/magstyleunlocks.py): a real WAiNK scan of a style magazine also unlocks
+the style's item in the unlock lists (state 0 to 15), and 1.56.0's `magazinestyles` pick wrote only the collectible
+entry, so the salon never sold the styles. The `magazinestyles` category reads `storeUnlocks`: per written group
+(`hairstylemale`: Jason's 7 hairstyles, `hairstylefemale`: Lucia's 7, `makeup`: her 8 make-up looks) its `character`,
+`items`, `unlocked`, `locked` (ids) and `complete` (every magazine of the group found), plus `unlockable`, `toUnlock`,
+`notWritten` (`["tattoo"]`: which tattoos a magazine unlocks isn't known), `swept` (per group, the magazines found
+with a bulk edit's shared timestamp) and `problem`. `repairs.magazineStyles` repeats `unlockable`, `toUnlock`, `swept`
+and `problem`. The `magazinestyles` pick now unlocks each group whose magazines are all found after it (log
+`magazine_styles_unlocked`; `magazine_styles_unlock_waiting` names a group still incomplete;
+`tattoo_unlocks_not_written` when tattoo magazines were marked). Two experimental repairs:
+
+```json
+"completion": {"collectibles": {"categories": [], "repair": ["magazine_styles_unlock"], "experimental": ["magstyleunlock"]}}
+"completion": {"collectibles": {"categories": [], "repair": ["magazine_styles_back"], "magstyle_groups": ["tattoo"],
+                                "experimental": ["magstylesback"]}}
+```
+
+The first unlocks the items of every complete group (only unlock-list states change; applying it again changes
+nothing). The second puts the magazines of the named groups (`"all"` or a list; default `["tattoo"]`;
+`bad_request` otherwise) that carry a bulk edit's timestamp back to not scanned, and lowers
+`numcollected.collectibles` and `totalprogressmade.styles` by as many (log `magazine_styles_back` with `reset` and
+`kept`), so they can be scanned again in the game. It is a `bad_request` together with the `magazinestyles` category or
+the unlock repair. Neither is tested on a PS5.
+
 The `flamingos` category also exposes read-only `items`, one for each of the 125 known keys: `suffix`, `name`,
 `hash` (eight lowercase hexadecimal digits), `state`, and `records` (every matching table row, with zero-based
 `index`, `timestamp` and `flags`). `state` is `recorded_found` for flags 5 or 7, `zero` only for timestamp 0 and flag 0,

@@ -15890,17 +15890,32 @@
     const cur = [...new Set(cats)], sets = (more && 'sets' in more ? more.sets : old.cards === 'sets_but_one') && cur.includes('cards');
     const repair = [...new Set(more && 'repair' in more ? more.repair : old.repair || [])];
     const exp = cur.filter(k => EXP_PICK.includes(k)).concat(sets ? ['cardsets'] : [], repair.includes('wyman_shells') ? ['wymanshells'] : [],
-      repair.includes('hideout_watches') ? ['hideoutwatches'] : [], repair.includes('cards_back') ? ['cardsback'] : []);
+      repair.includes('hideout_watches') ? ['hideoutwatches'] : [], repair.includes('cards_back') ? ['cardsback'] : [],
+      repair.includes('magazine_styles_unlock') ? ['magstyleunlock'] : [], repair.includes('magazine_styles_back') ? ['magstylesback'] : []);
     const give = sets || (o.give && cur.includes('cards')) || repair.includes('card_items');
     if (!cur.length && !repair.length) { delete d.collectibles; return; }
     d.collectibles = {categories: cur, card_items: sets || o.give ? 'give' : 'skip', watch_items: 'skip', ...(give ? {card_character: o.who} : {}),
                       ...(sets ? {cards: 'sets_but_one'} : {}), ...(repair.length ? {repair} : {}), ...(exp.length ? {experimental: exp} : {}),
-                      ...(repair.includes('cards_back') ? {card_sets: [...cardBack(file)]} : {})};
+                      ...(repair.includes('cards_back') ? {card_sets: [...cardBack(file)]} : {}),
+                      ...(repair.includes('magazine_styles_back') ? {magstyle_groups: [...magBack(file)]} : {})};
+  }
+  // 1.57.0 (collectibles2 MAGAZINE STYLES): the magazine groups whose bulk-marked scans go back, ticked one by one; kept
+  // per save in this page and sent as magstyle_groups while the repair is picked. The tattoos start ticked: only the
+  // game's own scan unlocks them
+  function magBack(file) {
+    if (!S.magBack) S.magBack = {};
+    if (!S.magBack[file]) {
+      const swept = S.comp[file]?.collectibles?.repairs?.magazineStyles?.swept || {};
+      S.magBack[file] = new Set(swept.tattoo?.length ? ['tattoo'] : []);
+    }
+    return S.magBack[file];
   }
   function pickColl(file, key, on) {
     const cur = new Set(draftOf(file).completion.collectibles?.categories || []);
     if (on) cur.add(key); else cur.delete(key);
-    setColl(file, [...cur], key === 'cards' ? {sets: false} : undefined);
+    // marking the magazine styles and putting their scans back are opposite edits (collectibles2 MAGAZINE STYLES)
+    const rep = (draftOf(file).completion.collectibles?.repair || []).filter(r => !(on && key === 'magazinestyles' && r === 'magazine_styles_back'));
+    setColl(file, [...cur], key === 'cards' ? {sets: false, repair: rep} : {repair: rep});
   }
   function pickRepair(file, key, on) {
     const d = draftOf(file).completion, cur = new Set(d.collectibles?.repair || []);
@@ -15958,7 +15973,7 @@
     if (!(file in S.compExp)) S.compExp[file] = !!compExpKept()[file];
     const c = S.drafts[file]?.completion;
     return S.compExp[file] || !!(c?.sidemissions?.experimental || c?.gangs?.experimental
-      || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback'].includes(x)));
+      || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback', 'magstyleunlock', 'magstylesback'].includes(x)));
   }
   function compExpSet(file, on) {
     S.compExp[file] = on;
@@ -16651,6 +16666,8 @@
     const hwPick = !!(d.hideoutWatches?.locations?.length || Object.values(d.hideoutWatches?.watches || {}).some(x => x?.length)) || rep.includes('hideout_watches');
     const ceOk = !!(C.collectibles?.repairs?.wymanShells?.swept || []).length, cePick = d.collectibles?.cards === 'sets_but_one' || rep.includes('wyman_shells') || rep.includes('cards_back');
     const cbOk = !!(C.collectibles?.repairs?.cardsBack?.ready || []).length;
+    const ms = C.collectibles?.repairs?.magazineStyles, msPick = rep.includes('magazine_styles_unlock') || rep.includes('magazine_styles_back');
+    const msOk = !!(ms?.toUnlock || Object.keys(ms?.swept || {}).length);
     const hp = C.heistPrep, hpOk = !!hp?.towers?.canRaise, hpIntel = !!hp?.intel?.canAdd;
     const si = C.shopIntros, siPick = !!d.shopIntros?.mark;
     const rr = C.rangeRewards, rrPick = !!d.rangeRewards?.give;
@@ -16664,6 +16681,7 @@
         ${g ? cp3Fold('compGangs', S.keep.compGangs || d.gangs?.clear_found, 'Clear gang operations already found', exp ? (gOk === 1 ? '1 can be cleared' : `${nf.format(gOk)} can be cleared`) : 'Only with Experimental on', gangClear(s), !!d.gangs?.clear_found?.length) : ''}
         ${cp3Fold('compFixes', S.keep.compFixes ?? sfOk, 'Story fixes', !sf || sf.problem ? '' : sfOk ? 'A fix is offered for this save' : 'No fix needed for this save', storyFixes(s), sfPick)}
         ${cp3Fold('compWatches', S.keep.compWatches ?? (hw?.offered || hwKeys), 'Gang hideout watches', !hw || hw.problem ? '' : hw.offered || hwKeys ? 'A repair is offered for this save' : 'No repair needed for this save', `${hideoutWatches(s)}`, hwPick)}
+        ${C.collectibles ? cp3Fold('compMagStyles', S.keep.compMagStyles ?? (msPick || !!ms?.toUnlock), 'Magazine styles', ms?.toUnlock ? 'Styles can be unlocked in the stores in this save' : msOk ? 'Scans can be put back in this save' : 'No repair needed for this save', magStyleExperiments(s), msPick) : ''}
         ${C.collectibles ? cp3Fold('compCollExp', S.keep.compCollExp ?? cePick, 'Card sets and Wyman’s shells', cbOk ? 'Cards can be put back on the map in this save' : ceOk ? 'An undo is offered for this save' : '', collectibleExperiments(s), cePick) : ''}
         ${cp3Fold('compHeists', S.keep.compHeists ?? (hpOk || hpIntel), 'Heist prep', !hp || hp.problem ? '' : hpOk && hpIntel ? 'Cell towers and Monty’s intel can be added in this save' : hpOk ? 'Cell towers can be added in this save' : hpIntel ? 'Monty’s intel can be added in this save' : 'Read only for this save', heistPrep(s), !!(d.heistPrep?.towers || d.heistPrep?.intel))}
         ${si ? cp3Fold('compShopIntros', S.keep.compShopIntros ?? siPick, 'Mod shop intros', si.problem ? '' : !si.missing ? 'All recorded as seen' : exp ? `${nf.format(si.missing)} not seen yet` : 'Only with Experimental on', shopIntros(s), siPick) : ''}
@@ -16785,7 +16803,7 @@
     magazines: ['Magazines, books and comics', c => `The ${c.entries} identified so far; ${c.found} found. They count toward MAGAZINES, BOOKS & COMICS (${c.line?.value ?? '?'} of ${c.line?.of ?? 30}).`],
     watches: ['Luxury watches', c => `All ${c.entries} watches, which count as discovered styles (${c.line?.value ?? '?'} of ${c.line?.of ?? 70}); ${c.found} found. The watches themselves aren’t added to the wardrobe.${c.hideoutHeld === 1 ? ' 1 watch is left out: it is loot in a gang hideout you haven’t cleared, and a hideout only counts when you pick its watch up there.' : c.hideoutHeld ? ` ${nf.format(c.hideoutHeld)} watches are left out: they are loot in gang hideouts you haven’t cleared, and a hideout only counts when you pick its watch up there.` : ''}`],
     bookswaps: ['Book swaps (experimental)', c => `${c.entries} library book swaps that count toward magazines, books and comics. No save has one yet, so how the game records it is a best guess. Tested on a PS5: the game counts them.`],
-    magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. No save has one yet, and the store unlock they give may be stored elsewhere. Tested on a PS5: the game counts them.`],
+    magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. Tested on a PS5: the game counts them. Once all the hairstyle or make-up magazines are marked, their styles are unlocked in the salon and barbers too. The magazine tattoos aren’t unlocked: which tattoos each magazine gives isn’t known yet. To get them, put the tattoo scans back under Experiments and scan them in the game.`],
     flamingos: ['Cocaine flamingos (experimental)', c => `All ${c.entries} are identified, but no save has had one destroyed, so how the game records it is a best guess. Tested on a PS5: the game counts them.`]};
   // Inspection has its own view state: searching these stored records never selects an edit or changes a draft.
   // The texts are written in English and translated by the page's translator like the rest of the tab (1.52.0).
@@ -16872,6 +16890,36 @@
         : '<button class="btn small" data-act="coll-repair" data-value="wyman_shells">Undo the shells</button>'}</div></div>`;
     return `<div class="group"><div class="fields">${cardsBackField(s, cards, exp, off)}${setsField}${shellField}</div></div>`;
   }
+  // 1.57.0 (collectibles2 MAGAZINE STYLES, magstyleunlocks.py; Discord, kzrentv): the magazine styles' store unlocks a
+  // 1.56.0 pick never wrote (Apply again), and the bulk-marked magazine scans back to not scanned, ticked per group
+  const MAG_GROUPS = [['tattoo', 'Magazine tattoos'], ['makeup', 'Lucia’s make-up looks'], ['hairstylefemale', 'Lucia’s hairstyles'], ['hairstylemale', 'Jason’s hairstyles']];
+  function magStyleExperiments(s) {
+    const C = S.comp[s.file]?.collectibles, exp = compExpOn(s.file), rep = draftOf(s.file).completion.collectibles?.repair || [];
+    if (!C) return '<p class="note">This part of the save can’t be read yet.</p>';
+    const ms = C.repairs?.magazineStyles || {}, swept = ms.swept || {}, ticked = magBack(s.file);
+    const off = cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn();
+    const onU = rep.includes('magazine_styles_unlock'), onB = rep.includes('magazine_styles_back');
+    const unlockField = `<div class="field"><div class="name">Unlock magazine styles in the stores ${riskTag('experimental')}
+        <span class="help">When you scan a style magazine with WAiNK, the game marks it found and unlocks its style in the stores. Older versions of Save Garage marked the magazines found but didn’t unlock the styles, so DISCOVERED STYLES reads full, the salon doesn’t sell them, and scanning the magazine again does nothing.</span>
+        <span class="help">This unlocks Jason’s 7 magazine hairstyles, Lucia’s 7 and her 8 make-up looks, for each group whose magazines are all found. The magazine tattoos aren’t unlocked, because which tattoos each magazine gives isn’t known yet: put their scans back below and scan them in the game.</span>
+        <span class="help">${ms.problem ? 'This part of the save can’t be read yet.' : ms.toUnlock === 1 ? '1 style can be unlocked in this save.' : ms.toUnlock ? `${nf.format(ms.toUnlock)} styles can be unlocked in this save.` : 'Nothing to unlock in this save: every group with all its magazines found is unlocked already.'}</span>
+        <span class="help">Experimental and not tested on a PS5: whether the salon and the barbers then sell them. Keep a copy of your save.</span></div>
+      <div class="inputs">${!ms.toUnlock && !onU ? '' : !exp ? off : onU ? '<span class="note">Will be unlocked. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="magazine_styles_unlock">Undo</button>'
+        : onB ? '<span class="note">Not together with putting the scans back.</span>'
+        : '<button class="btn small" data-act="coll-repair" data-value="magazine_styles_unlock">Unlock the styles</button>'}</div></div>`;
+    const groups = MAG_GROUPS.filter(([g]) => (swept[g] || []).length);
+    const rows = groups.map(([g, name]) => `<label class="opt-row"><input type="checkbox" data-mag-back="${g}" ${ticked.has(g) ? 'checked' : ''} ${onB || !exp ? 'disabled' : ''}><span class="opt-text"><span>${esc(name)}</span> <span class="note">${swept[g].length === 1 ? '1 magazine' : `${nf.format(swept[g].length)} magazines`}</span></span></label>`).join('');
+    const n = groups.filter(([g]) => ticked.has(g)).length;
+    const backField = `<div class="field"><div class="name">Put magazine scans back ${riskTag('experimental')}
+        <span class="help">Marks the magazines of each group you tick as not scanned, if a bulk edit marked them found, and lowers the collectibles count and DISCOVERED STYLES by as many. Then scan them again with WAiNK in the game, and the game unlocks their styles itself. That is the way to get the magazine tattoos. Magazines you scanned yourself keep their own time and stay as they are.</span>
+        <span class="help">Experimental and not tested on a PS5: whether the magazines come back on the map to be scanned again. Keep a copy of your save.</span>
+        ${rows ? `<div class="inputs card-back">${rows}</div>` : ''}</div>
+      <div class="inputs">${!groups.length ? '<span class="note">No magazine in this save carries a bulk edit’s timestamp.</span>' : !exp ? off
+        : onB ? '<span class="note">Will be put back. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="magazine_styles_back">Undo</button>'
+        : onU || (draftOf(s.file).completion.collectibles?.categories || []).includes('magazinestyles') ? '<span class="note">Not together with marking or unlocking the magazine styles.</span>'
+        : `<button class="btn small" data-act="coll-repair" data-value="magazine_styles_back" ${n ? '' : 'disabled'}>${n ? 'Put these scans back' : 'Tick a group first'}</button>`}</div></div>`;
+    return `<div class="group"><div class="fields">${unlockField}${backField}</div></div>`;
+  }
   // 1.56.0 (collectibles2 CARDS BACK, GitHub #121): on a save where a bulk edit marked the cards found, one player's card
   // per ticked set goes back to never found (and out of the pocket), so the player's own pickup completes the set
   function cardsBackField(s, cards, exp, off) {
@@ -16917,7 +16965,9 @@
       rep.includes('card_items') && {label: `Cards found but not in a pocket, put in a pocket (${who})`, value: '', newValue: 'given'},
       rep.includes('wyman_shells') && {label: 'Wyman’s shells marked found by a bulk edit (experimental)', value: '', newValue: 'not found'},
       rep.includes('hideout_watches') && {label: 'Hideout watches marked found by a bulk edit (experimental)', value: '', newValue: 'not found'},
-      rep.includes('cards_back') && {label: `Collectible cards put back on the map: ${(c.card_sets || []).length} ${(c.card_sets || []).length === 1 ? 'set' : 'sets'} (experimental)`, value: '', newValue: 'not found'}].filter(Boolean);
+      rep.includes('cards_back') && {label: `Collectible cards put back on the map: ${(c.card_sets || []).length} ${(c.card_sets || []).length === 1 ? 'set' : 'sets'} (experimental)`, value: '', newValue: 'not found'},
+      rep.includes('magazine_styles_unlock') && {label: 'Magazine styles unlocked in the stores (experimental)', value: '', newValue: 'unlocked'},
+      rep.includes('magazine_styles_back') && {label: 'Magazine scans marked by a bulk edit (experimental)', value: '', newValue: 'not scanned'}].filter(Boolean);
   }
   function collectibleParts(s) {
     const C = S.comp[s.file], d = draftOf(s.file).completion;
@@ -22026,6 +22076,13 @@
       if (el.checked) set.add(el.dataset.cardBack); else set.delete(el.dataset.cardBack);
       S.mainKey = ''; renderMain();
       $(`[data-card-back="${el.dataset.cardBack}"]`)?.focus();
+      return;
+    }
+    if (el.dataset.magBack !== undefined) {          // a group ticked for Put magazine scans back (MAGAZINE STYLES)
+      const s = slotOf(S.slot), set = magBack(s.file);
+      if (el.checked) set.add(el.dataset.magBack); else set.delete(el.dataset.magBack);
+      S.mainKey = ''; renderMain();
+      $(`[data-mag-back="${el.dataset.magBack}"]`)?.focus();
       return;
     }
     if (el.dataset.cardGive !== undefined || el.dataset.cardWho !== undefined) {   // the cards' pocket option and whose (collectibles2)
