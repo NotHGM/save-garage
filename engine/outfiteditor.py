@@ -143,6 +143,12 @@ TRY ON: OTHER CHARACTERS' PIECES (1.53.1, experimental, not tested on a PS5)
   as 'unwritten_garment', as any piece added by code; nothing else about them is relaxed. On the other character they are
   'not_compatible' (never written): the model is made for the other body. 1.54.0: 76 more, Jason's and Lucia's
   (tryonpieces.py: the Mascot costume's other colours and heads, animal masks, a mermaid tail, uniforms), the same way.
+  1.57.0 (OTHER BODY): a costume piece that is in no catalogue and no try-on list and that only the other character's
+  game outfits hold (outfitdata: the Mascot outfit's suit 6df7e091 and head b6f2da7a are only in Jason's, as their
+  models are made for his body) is 'not_compatible' on the other character too, the outfit's allowUnwritten or not, unless this save
+  shows the game writing it for that character (a piece a PS5 showed hiding an outfit stays 'hides_outfit'). Before, allowUnwritten let Jason's Mascot suit into Lucia's outfit
+  (Discord asked for the suit on Lucia: the game has no Lucia model of it, tryonpieces NO MASCOT COSTUME FOR LUCIA). No
+  game outfit, ready-made or costume look holds a piece of the other body.
   1.55.0: masks (tryonpieces.py MASKS): other characters' ski masks, neck gaiters, diving masks and tactical masks, and
   the 27 masks the owner's PS5 dropped from the wardrobe after a load (tryonpieces.DROPPED_OK, garmentdrops.DROPPED).
   That test wore them as owned wardrobe rows, where masks come off anyway; the owner has since found masks stay on
@@ -285,6 +291,24 @@ def _family(g):
     return _FAMILY.get(g, ())
 
 
+def _one_body():
+    """{garment int: 'lucia' | 'jason'}: the pieces outside the catalogue that only one character's game outfits hold
+    (outfitdata, bundled and story looks alike), so made for that body (1.57.0, OTHER BODY in the module docstring)."""
+    by = {}
+    for o in D.OUTFITS:
+        for g, _ in o['kits']:
+            by.setdefault(int(g, 16), set()).add(o['who'])
+    return {g: next(iter(w)) for g, w in by.items() if len(w) == 1 and g not in items.ITEMS}
+
+
+ONE_BODY = _one_body()
+
+
+def _body(g):
+    """Whose body a costume piece is made for (ONE_BODY), else None."""
+    return ONE_BODY.get(g)
+
+
 def _hex(v):
     return '%08x' % v
 
@@ -403,6 +427,8 @@ class _Evidence:
             return ['not_compatible']
         if items.TRY_ON.get(_hex(g), {}).get('who', self.who) != self.who and not seen and not story:
             return ['not_compatible']                   # TRY ON: another character's piece made for the other body
+        if cat is None and _body(g) not in (None, self.who) and g not in HIDES_ANY and not seen and not story:
+            return ['not_compatible']                   # 1.57.0: a costume piece only the other body's game outfits hold
         out = []
         if cat is None and not seen and not story:
             if not allow:

@@ -174,7 +174,27 @@ LASHES = (('5305781b', 'Her own lashes', 'player_story000_00_lashesnatural_fr1_0
           ('dc8c5595', 'Natural lashes', 'lashesnatural_fr1_000', False),
           ('da4d2c04', 'Cat-eye lashes', 'lashescat_fr1_000', False),
           ('6fc9c623', 'Open lashes', 'lashesopen_fr1_002', False))
-STORY_STYLE_IDS = STYLE_IDS | {int(i, 16) for i, _, _, _ in JASON_STYLES}
+# 1.57.0 (Discord, thread 1580334021597069403: "is there a hash code for the long straight NPC hair to use on Lucia?"):
+# long straight hair that other characters on Lucia's body (fr1) wear, read and written by barber.py as kits only,
+# exactly as her story styles (the Barber's "Other characters" styles, experimental). The kit ids are the ones the
+# game's ped data gives each character's hair (gamefiles/work/npc152/<character>/parts.json, kind 'hair', slot 'hair'):
+# the same kind of kit as her story styles, several of which other characters wear too (b8ac9d96 is Briana's hair and
+# her own Straight lob; f7d5f3de and 8833040c are Mandy's). Each is a hair model for Lucia's body (fr1), straight,
+# length L08 or L09 (the longest), worn loose; none is sold by a barber, in her story looks, or seen in a player's save.
+# The parting is the drawable's word after the fringe, as the barber's own styles show it: sm a centre part (Straight
+# Classic, Long High-Volume Center Part), sl or sr a side part, sb swept back (Short Slick Back), sf with bangs (High
+# Top Knot & Bangs). Left out: hairlob_fr1_044_straight_l08 (Cellerica Jenna's 5facfc93), the model of the barber's
+# Straight Middle Part Clipped 59a05b59, which Lucia can buy; and the shorter ones (L07 and below).
+# (id, name, model: the drawable without its _full, who wears it in the game)
+NPC_STYLES = (('d0ca3df5', 'Very long straight, centre part', 'hairlob_fr1_040_straight_l09_non_sm_n',
+               ('Camila Fuentes', 'Gator Trainer')),
+              ('9e2dd625', 'Very long straight, centre part, second style', 'hairlob_fr1_041_straight_l09_non_sm_n', ('Gator Trainer',)),
+              ('f8a00219', 'Very long straight, swept back', 'hairlob_fr1_023_straight_l09_non_sb_m', ('Blair',)),
+              ('9b3c1601', 'Very long straight, like Jojo’s', 'cs_jojo_hairbob_fr1_000_straight_l09_non_sm_m', ('Jojo',)),
+              ('274607d2', 'Long straight, side part', 'hairlob_fr1_013_straight_l08_non_sl_n', ('Andrea',)),
+              ('1e21faa6', 'Long straight with bangs, like Vicki’s', 'cs_vicki_hairlob_fr1_000_straight_l08_non_sf_n', ('Vicki',)))
+NPC_STYLE_IDS = {int(i, 16) for i, _, _, _ in NPC_STYLES}
+STORY_STYLE_IDS = STYLE_IDS | {int(i, 16) for i, _, _, _ in JASON_STYLES} | NPC_STYLE_IDS
 STORY_COLOUR = 0xb9691420
 BARBER_COLOUR = 0xafa8b4c2                                   # "Brown Dark 001", the barber's nearest to the story colour
 COLOUR_NAMES = {STORY_COLOUR: 'Story dark', BARBER_COLOUR: 'Brown Dark 001'}
@@ -201,8 +221,9 @@ def _never_hair(h, slot):
 
 
 def is_style(h):
-    """Whether a KitName is a hair style: a catalogue hair item at the style slot, one of the story styles, or one of
-    the game's hair styles (hairdata.STYLES); never a kit _never_hair rules out."""
+    """Whether a KitName is a hair style: a catalogue hair item at the style slot, one of the story styles (1.57.0: and
+    the other characters' hair, NPC_STYLES), or one of the game's hair styles (hairdata.STYLES); never a kit _never_hair
+    rules out."""
     return (h in STORY_STYLE_IDS or h in hairdata.STYLES or _catalogue_slot(h) == STYLE_SLOT) and not _never_hair(h, STYLE_SLOT)
 
 
@@ -217,7 +238,7 @@ def name(h):
     the barber's "Intense Dark Brown", "Long Straight Ponytail"), the story or barber colour's, else hairdata.NAMES
     (the hair model's name, made readable), else None. Display only: nothing that finds or writes a kit reads it."""
     hair = '%08x' % h in hairdata.NAMES or _catalogue_slot(h) is not None or h in COLOUR_NAMES
-    return (next((n for i, n, _, _ in STYLES + JASON_STYLES + BEARDS + BROWS + LASHES if int(i, 16) == h), None)
+    return (next((n for i, n, _, _ in STYLES + JASON_STYLES + BEARDS + BROWS + LASHES + NPC_STYLES if int(i, 16) == h), None)
             or (gamenames.text(h) if hair else None)
             or COLOUR_NAMES.get(h) or hairdata.NAMES.get('%08x' % h))
 
