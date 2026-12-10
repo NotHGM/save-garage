@@ -8590,5 +8590,11 @@
 "{0} of them takes no garage spot: it is in parking outside, impounded or in storage.": "Bunlardan {0} tanesi garaj yeri kullanmıyor: dışarıdaki parkta, çekilmiş ya da depoda.",
 "{0} of them take no garage spot: they are in parking outside, impounded or in storage.": "Bunlardan {0} tanesi garaj yeri kullanmıyor: dışarıdaki parkta, çekilmiş ya da depoda.",
 "This character has no free inventory slots left, so ammo types they don’t carry can’t be added.": "Bu karakterin boş envanter yuvası kalmadı, bu yüzden taşımadığı cephane türleri eklenemez.",
-"Undo another pick here or under Consumables.": "Buradaki başka bir seçimi veya Tüketilebilirler altındakini geri alın."
+"Undo another pick here or under Consumables.": "Buradaki başka bir seçimi veya Tüketilebilirler altındakini geri alın.",
+"If it keeps failing, close Save Garage and start it once with Run as administrator.": "Hata sürerse Save Garage’ı kapatın ve bir kez Yönetici olarak çalıştır ile başlatın.",
+"Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.": "Masaüstünde veya Başlat menüsünde Save Garage’a sağ tıklayın, ardından Yönetici olarak çalıştır’ı seçin. Başlat menüsünde bu seçenek Diğer altında olabilir.",
+"Windows couldn’t find the Xbox app": "Windows Xbox uygulamasını bulamadı",
+"Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "Save Garage, Windows’tan Xbox uygulamasını açmasını istedi ve Windows, Windows hesabınız için uygulamayı bulamadı. Uygulama yüklü değil veya kurulumu bozuk. Save Garage’ın Xbox bulut kayıtlarınıza ulaşması için Xbox uygulaması gerekir.",
+"Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "Xbox uygulamasını Başlat menüsünden açın ve GTA VI oynadığınız hesapla oturum açın.",
+"Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "Windows, Windows hesabınız için Xbox uygulamasını bulamadı. Microsoft Store’dan Xbox uygulamasını ve Gaming Services’i yükleyin veya güncelleyin, bilgisayarı yeniden başlatın, Xbox uygulamasını bir kez açıp oturum açın, ardından tekrar deneyin."
 }
