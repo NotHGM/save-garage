@@ -508,7 +508,9 @@ export function create(ctx = {}) {
     for (const [k, s] of slots) {
       if (s.tier !== 'web' || s.hidden) continue;
       const tt = S.tiersFor(srcOf(s.item.m3d), q2, {hdplus: plus})[1];
-      if (tt) want2.set(k, {kind: 'garment', id: s.id, tier: tt.tier, src: tt.src, size: tt.src.size, area: areaOf(k)});
+      // worn strand hair comes with the default hair, after the garments (brows and lashes before a hairstyle)
+      const kind = s.item.m3d.hair ? (s.part === 'hair' ? 'hair' : 'face') : 'garment';
+      if (tt) want2.set(k, {kind, id: s.id, piece: true, tier: tt.tier, src: tt.src, size: tt.src.size, area: kind === 'garment' ? areaOf(k) : 0});
     }
     // the default hair: HD+ as scalp and face files, hd as one file (never HD+ hair on a phone)
     if (C.hair && baseHair.every(h => h.tier === 'web')) {
@@ -571,7 +573,7 @@ export function create(ctx = {}) {
       unpin(old.key);
       return;
     }
-    if (j.kind === 'garment') {
+    if (j.piece) {
       const s = [...slots.values()].find(x => x.id === j.id);
       if (!s) return;
       const e = await template(j.src, 'hd', {signal, priority: 1});
@@ -938,7 +940,7 @@ export function create(ctx = {}) {
     const tiers = new Set([base?.tier, ...[...slots.values()].map(s => s.tier)].filter(Boolean));
     return {fps: perf.draws.filter(x => performance.now() - x < 1000).length, frameMs: f.ms || 0, drawCalls: f.calls || 0, triangles: f.triangles || 0,
       gpuBytes: view ? perf.bytes : 0, hd: {...hd}, tier: tiers.size > 1 ? 'mixed' : [...tiers][0] || 'web', quality, cache: cache ? {bytes: cache.bytes, entries: cache.size} : null,
-      queue: queue?.stats() || null, slicer: slicer?.stats() || null};
+      queue: queue?.stats() || null, slicer: slicer?.stats() || null, hdJobs: [...hdJobs.values()].map(j => `${j.key}:${j.tier}:${j.state}`)};
   }
 
   // ---- extras around the contract: view events by name, and one piece shown (view only, the outfit untouched)
