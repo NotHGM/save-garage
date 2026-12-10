@@ -37,13 +37,21 @@ HOW IT DECIDES
   sends ({'experimental': True, 'give': 'all'}). It is not a checklist line (the rewards count for none), so it is
   checked once after the lines. A save the game completed itself already holds them and is not offered.
 
+  The stunt challenges (1.57.0, GitHub #231, an experiment on the page): a stunt type every stunt of which is done,
+  where some were marked done by an editor (no best run in the stats, savedit.STUNT_RUN_BASES) without the tick the
+  map's card shows (completionstate 3: a stunt jump's challenge, a base jump's par time), is offered under the key
+  'stuntTicks', part 'stunts', with the pick {'groups': [ids], 'options': {option: True}} the page sends to
+  /api/stunt-edits. Save Garage 1.56.0's Mark all done wrote 1, so a save it completed is offered it; a save whose
+  jumps were all done in the game is not (the jumps the player landed without the challenge stay the player's).
+  Like the range rewards, it is checked once after the lines.
+
   Left out: lines with no pick on the page (the story, the other experiments: the scan targets, Kenton's sets, the
   flamingos and playlists, optional tasks and gang operations) and a medal line below gold, which the page already
   offers as "Raise to gold".
 
 WHAT IT RETURNS
   check(b) -> {line key: {'part': the Completion part (or 'stunts'), 'choice': the pick, 'changes': n}} for each line
-  that applying again would change. Applying a pick and checking again offers it no more: every part's apply is
+  that applying again would change (and 'rangeRewards', 'stuntTicks', which are no line). Applying a pick and checking again offers it no more: every part's apply is
   idempotent (tests/test_reapply.py).
 """
 import compendium
@@ -152,6 +160,18 @@ def stunts_choice(b, stunts=None):
     return ids, n
 
 
+def stunt_ticks_choice(b, stunts=None):
+    """The stunt challenges Apply again offers (#231, see the module docstring): (pick, changes), (None, 0) when there
+    is nothing to offer. stunts: savedit.stunts() of this save, if read already."""
+    sec = savedit.section(b, money.SEC_STAT)
+    groups = (stunts or savedit.stunts(sec))['groups']
+    ids = [g['id'] for g in groups if g.get('extraOption') and g['count'] and g['done'] >= g['count'] and g.get('markedUnticked')]
+    if not ids:
+        return None, 0
+    pick = {'groups': ids, 'options': {savedit.STUNT_EXTRA_OPTION[i]: True for i in ids}}
+    return pick, len(savedit.stunt_edits(sec, ids, pick['options']))
+
+
 def check(b, parts=None):
     """{line key: {'part', 'choice', 'changes'}}: the done checklist lines a pick would still change (see the module
     docstring). parts: what /api/completion read for this save ('checklist', 'activities2', 'stunts'), if at hand."""
@@ -179,6 +199,12 @@ def check(b, parts=None):
         n = _changes(b, *c)
         if n:
             out[key] = {'part': c[0], 'choice': c[1], 'changes': n}
+    try:
+        pick, n = stunt_ticks_choice(b, parts.get('stunts'))
+    except (money.SaveError, KeyError, ValueError, TypeError, IndexError):   # stats the page can't read either
+        pick, n = None, 0
+    if n:
+        out['stuntTicks'] = {'part': 'stunts', 'choice': pick, 'changes': n}
     rr = parts.get('rangeRewards')
     if rr is None:
         try:

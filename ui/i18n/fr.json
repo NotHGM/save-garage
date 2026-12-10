@@ -7673,5 +7673,21 @@
 "Very long straight, swept back": "Très longs et lisses, plaqués en arrière",
 "Very long straight, like Jojo’s": "Très longs et lisses, comme Jojo",
 "Long straight, side part": "Longs et lisses, raie sur le côté",
-"Long straight with bangs, like Vicki’s": "Longs et lisses avec frange, comme Vicki"
+"Long straight with bangs, like Vicki’s": "Longs et lisses avec frange, comme Vicki",
+"Stunt challenges on the map": "Défis de cascade sur la carte",
+"All ticked": "Tout est coché",
+"{0} not ticked yet": "{0} pas encore cochés",
+"On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.": "Sur la carte du jeu, chaque saut acrobatique affiche son défi avec une case à cocher, et chaque saut BASE indique si le temps de référence est battu.",
+"The game ticks it when you land the jump with its challenge, or beat the par time.": "Le jeu la coche quand tu réussis le saut avec son défi, ou que tu bats le temps de référence.",
+"Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.": "« Tout marquer comme fait » compte une cascade comme faite, comme quand tu la réussis, donc la progression des cascades du jeu l’indique comme faite alors que la case sur la carte reste vide.",
+"This ticks the box the way the game records it, and marks the stunt done too.": "Ceci coche la case comme le jeu l’enregistre, et marque aussi la cascade comme faite.",
+"Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.": "La vitesse maximale, la distance et le meilleur temps restent à 0, car Save Garage n’invente pas une tentative que tu n’as pas faite.",
+"Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.": "Les passages sous les ponts et les vols sur la tranche restent tels quels, car aucune sauvegarde ne montre comment le jeu enregistre leurs défis.",
+"Stunt jump challenges done: {0} of {1}": "Défis de sauts acrobatiques réussis : {0} sur {1}",
+"Base jump par times beaten: {0} of {1}": "Temps de référence des sauts BASE battus : {0} sur {1}",
+"Tick the {0} left": "Cocher les {0} restants",
+"Will be ticked. Save edits to apply it.": "Sera coché. Enregistre les modifications pour l’appliquer.",
+"Save Garage marked some of these done without the tick on the map.": "Save Garage en a marqué certains comme faits sans la coche sur la carte.",
+"On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "Sur la carte du jeu, un saut acrobatique marqué comme fait ici garde la case de son défi vide, et un saut BASE celle du temps de référence.",
+"To tick them too, see Stunt challenges on the map under Experiments.": "Pour les cocher aussi, va dans Défis de cascade sur la carte, sous Expériences."
 }

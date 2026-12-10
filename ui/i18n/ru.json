@@ -7673,5 +7673,21 @@
 "Very long straight, swept back": "Очень длинные прямые, зачёсанные назад",
 "Very long straight, like Jojo’s": "Очень длинные прямые, как у Джоджо",
 "Long straight, side part": "Длинные прямые, боковой пробор",
-"Long straight with bangs, like Vicki’s": "Длинные прямые с чёлкой, как у Вики"
+"Long straight with bangs, like Vicki’s": "Длинные прямые с чёлкой, как у Вики",
+"Stunt challenges on the map": "Испытания трюков на карте",
+"All ticked": "Все отмечены",
+"{0} not ticked yet": "Ещё не отмечено: {0}",
+"On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.": "На карте игры у каждого трюкового прыжка показано его испытание с флажком, а у каждого прыжка BASE отметка о побитом контрольном времени.",
+"The game ticks it when you land the jump with its challenge, or beat the par time.": "Игра ставит флажок, когда ты приземляешь прыжок с выполненным испытанием или побиваешь контрольное время.",
+"Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.": "«Отметить все выполненными» засчитывает трюк так же, как удачное приземление, поэтому прогресс трюков в игре показывает его выполненным, а флажок на карте остаётся пустым.",
+"This ticks the box the way the game records it, and marks the stunt done too.": "Это ставит флажок так, как его записывает игра, и тоже отмечает трюк выполненным.",
+"Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.": "Максимальная скорость, дистанция и лучшее время остаются на 0, потому что Save Garage не выдумывает попытку, которой не было.",
+"Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.": "Пролёты под мостами и полёты боком остаются как есть, потому что ни одно сохранение не показывает, как игра записывает их испытания.",
+"Stunt jump challenges done: {0} of {1}": "Испытания трюковых прыжков выполнены: {0} из {1}",
+"Base jump par times beaten: {0} of {1}": "Контрольное время прыжков BASE побито: {0} из {1}",
+"Tick the {0} left": "Отметить оставшиеся ({0})",
+"Will be ticked. Save edits to apply it.": "Будет отмечено. Сохрани изменения, чтобы применить.",
+"Save Garage marked some of these done without the tick on the map.": "Save Garage отметил некоторые из них выполненными без флажка на карте.",
+"On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "На карте игры у трюкового прыжка, отмеченного здесь выполненным, флажок испытания остаётся пустым, а у прыжка BASE флажок контрольного времени.",
+"To tick them too, see Stunt challenges on the map under Experiments.": "Чтобы отметить и их, см. «Испытания трюков на карте» в разделе «Эксперименты»."
 }

@@ -7673,5 +7673,21 @@
 "Very long straight, swept back": "とても長いストレート、オールバック",
 "Very long straight, like Jojo’s": "とても長いストレート、ジョジョ風",
 "Long straight, side part": "ロングストレート、サイドパート",
-"Long straight with bangs, like Vicki’s": "ロングストレート、前髪あり、ヴィッキー風"
+"Long straight with bangs, like Vicki’s": "ロングストレート、前髪あり、ヴィッキー風",
+"Stunt challenges on the map": "マップ上のスタントチャレンジ",
+"All ticked": "すべてチェック済み",
+"{0} not ticked yet": "未チェック {0}",
+"On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.": "ゲームのマップでは、各スタントジャンプにチャレンジがチェックボックス付きで表示され、各ベースジャンプには基準タイム突破が表示されます。",
+"The game ticks it when you land the jump with its challenge, or beat the par time.": "ジャンプをチャレンジ付きで着地するか、基準タイムを破ると、ゲームがチェックを付けます。",
+"Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.": "「すべて完了済みにする」はスタントを着地したときと同じように完了として数えるため、ゲームのスタント進行状況では完了と表示されますが、マップのボックスは空のままです。",
+"This ticks the box the way the game records it, and marks the stunt done too.": "これはゲームが記録するのと同じ形でボックスにチェックを付け、スタントも完了にします。",
+"Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.": "最高速度、距離、ベストタイムは 0 のままです。Save Garage はプレイしていない記録を作りません。",
+"Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.": "橋くぐりとナイフフライトはそのままです。ゲームがそのチャレンジをどう記録するかを示すセーブデータがないためです。",
+"Stunt jump challenges done: {0} of {1}": "スタントジャンプのチャレンジ達成: {0} / {1}",
+"Base jump par times beaten: {0} of {1}": "ベースジャンプの基準タイム突破: {0} / {1}",
+"Tick the {0} left": "残り {0} 件にチェックを付ける",
+"Will be ticked. Save edits to apply it.": "チェックが付きます。編集を保存すると反映されます。",
+"Save Garage marked some of these done without the tick on the map.": "Save Garage がマップのチェックなしで完了にしたものがあります。",
+"On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "ゲームのマップでは、ここで完了にしたスタントジャンプはチャレンジのボックスが空のままで、ベースジャンプは基準タイム突破のボックスが空のままです。",
+"To tick them too, see Stunt challenges on the map under Experiments.": "これにもチェックを付けるには、実験的な項目の「マップ上のスタントチャレンジ」を見てください。"
 }

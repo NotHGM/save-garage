@@ -7673,5 +7673,21 @@
 "Very long straight, swept back": "Bardzo długie proste, zaczesane do tyłu",
 "Very long straight, like Jojo’s": "Bardzo długie proste, jak u Jojo",
 "Long straight, side part": "Długie proste, przedziałek z boku",
-"Long straight with bangs, like Vicki’s": "Długie proste z grzywką, jak u Vicki"
+"Long straight with bangs, like Vicki’s": "Długie proste z grzywką, jak u Vicki",
+"Stunt challenges on the map": "Wyzwania wyczynów na mapie",
+"All ticked": "Wszystkie zaznaczone",
+"{0} not ticked yet": "{0} jeszcze niezaznaczonych",
+"On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.": "Na mapie gry każdy skok kaskaderski pokazuje swoje wyzwanie z polem wyboru, a każdy skok BASE, czy czas referencyjny został pobity.",
+"The game ticks it when you land the jump with its challenge, or beat the par time.": "Gra zaznacza je, gdy wylądujesz skok z jego wyzwaniem albo pobijesz czas referencyjny.",
+"Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.": "„Oznacz wszystkie jako zrobione” liczy wyczyn jako zrobiony tak jak wylądowanie skoku, więc postęp wyczynów w grze pokazuje go jako zrobiony, a pole na mapie zostaje puste.",
+"This ticks the box the way the game records it, and marks the stunt done too.": "To zaznacza pole tak, jak zapisuje je gra, i oznacza też wyczyn jako zrobiony.",
+"Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.": "Prędkość maksymalna, dystans i najlepszy czas zostają na 0, bo Save Garage nie wymyśla próby, której nie było.",
+"Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.": "Przeloty pod mostami i loty bokiem zostają bez zmian, bo żaden zapis nie pokazuje, jak gra zapisuje ich wyzwania.",
+"Stunt jump challenges done: {0} of {1}": "Wyzwania skoków kaskaderskich wykonane: {0} z {1}",
+"Base jump par times beaten: {0} of {1}": "Czasy referencyjne skoków BASE pobite: {0} z {1}",
+"Tick the {0} left": "Zaznacz pozostałe ({0})",
+"Will be ticked. Save edits to apply it.": "Zostanie zaznaczone. Zapisz zmiany, aby je zastosować.",
+"Save Garage marked some of these done without the tick on the map.": "Save Garage oznaczył niektóre z nich jako zrobione bez zaznaczenia na mapie.",
+"On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "Na mapie gry skok kaskaderski oznaczony tutaj jako zrobiony ma puste pole wyzwania, a skok BASE puste pole czasu referencyjnego.",
+"To tick them too, see Stunt challenges on the map under Experiments.": "Aby je też zaznaczyć, zobacz Wyzwania wyczynów na mapie w sekcji Eksperymenty."
 }

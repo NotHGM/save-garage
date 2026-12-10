@@ -7676,5 +7676,21 @@
 "Very long straight, swept back": "超长直发，背头",
 "Very long straight, like Jojo’s": "超长直发，像乔乔那样",
 "Long straight, side part": "长直发，侧分",
-"Long straight with bangs, like Vicki’s": "带刘海的长直发，像维琪那样"
+"Long straight with bangs, like Vicki’s": "带刘海的长直发，像维琪那样",
+"Stunt challenges on the map": "地图上的特技挑战",
+"All ticked": "已全部勾选",
+"{0} not ticked yet": "{0} 项尚未勾选",
+"On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.": "在游戏地图上，每个特技跳跃会显示其挑战和一个勾选框，每个低空跳伞会显示是否打破标准时间。",
+"The game ticks it when you land the jump with its challenge, or beat the par time.": "当你完成挑战并成功落地，或打破标准时间时，游戏会勾选它。",
+"Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.": "“全部标为完成”像成功落地一样把特技算作完成，所以游戏的特技进度显示为完成，而地图上的勾选框仍是空的。",
+"This ticks the box the way the game records it, and marks the stunt done too.": "这会按游戏记录的方式勾选该框，并同时把特技标为完成。",
+"Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.": "最高速度、距离和最佳时间保持为 0，因为 Save Garage 不会编造你没做过的成绩。",
+"Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.": "穿桥与刀锋飞行保持原样，因为没有存档显示游戏如何记录它们的挑战。",
+"Stunt jump challenges done: {0} of {1}": "已完成的特技跳跃挑战：{0} / {1}",
+"Base jump par times beaten: {0} of {1}": "已打破的低空跳伞标准时间：{0} / {1}",
+"Tick the {0} left": "勾选剩下的 {0} 项",
+"Will be ticked. Save edits to apply it.": "将会勾选。保存修改后生效。",
+"Save Garage marked some of these done without the tick on the map.": "Save Garage 把其中一些标为完成，但没有勾选地图上的框。",
+"On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "在游戏地图上，在这里标为完成的特技跳跃，其挑战框仍是空的；低空跳伞的标准时间框也一样。",
+"To tick them too, see Stunt challenges on the map under Experiments.": "若也要勾选，请看实验性项目中的“地图上的特技挑战”。"
 }

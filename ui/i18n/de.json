@@ -7673,5 +7673,21 @@
 "Very long straight, swept back": "Sehr lang und glatt, nach hinten gekämmt",
 "Very long straight, like Jojo’s": "Sehr lang und glatt, wie bei Jojo",
 "Long straight, side part": "Lang und glatt, Seitenscheitel",
-"Long straight with bangs, like Vicki’s": "Lang und glatt mit Pony, wie bei Vicki"
+"Long straight with bangs, like Vicki’s": "Lang und glatt mit Pony, wie bei Vicki",
+"Stunt challenges on the map": "Stunt-Herausforderungen auf der Karte",
+"All ticked": "Alle abgehakt",
+"{0} not ticked yet": "{0} noch nicht abgehakt",
+"On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.": "Auf der Karte des Spiels zeigt jeder Stuntsprung seine Herausforderung mit einem Kästchen zum Abhaken, und jeder Base-Jump, ob die Richtzeit unterboten ist.",
+"The game ticks it when you land the jump with its challenge, or beat the par time.": "Das Spiel hakt es ab, wenn du den Sprung mit seiner Herausforderung landest oder die Richtzeit unterbietest.",
+"Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.": "„Alle als erledigt markieren“ zählt einen Stunt als erledigt, so wie das Landen des Sprungs, deshalb zeigt der Stunt-Fortschritt des Spiels ihn als erledigt, während das Kästchen auf der Karte leer bleibt.",
+"This ticks the box the way the game records it, and marks the stunt done too.": "Dies hakt das Kästchen so ab, wie das Spiel es speichert, und markiert den Stunt auch als erledigt.",
+"Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.": "Höchstgeschwindigkeit, Distanz und Bestzeit bleiben bei 0, weil Save Garage keinen Lauf erfindet, den du nicht gemacht hast.",
+"Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.": "Flüge unter Brücken und Messerflüge bleiben, wie sie sind, weil kein Spielstand zeigt, wie das Spiel ihre Herausforderungen speichert.",
+"Stunt jump challenges done: {0} of {1}": "Stuntsprung-Herausforderungen erledigt: {0} von {1}",
+"Base jump par times beaten: {0} of {1}": "Base-Jump-Richtzeiten unterboten: {0} von {1}",
+"Tick the {0} left": "Die restlichen {0} abhaken",
+"Will be ticked. Save edits to apply it.": "Wird abgehakt. Speichere die Änderungen, damit sie wirksam werden.",
+"Save Garage marked some of these done without the tick on the map.": "Save Garage hat einige davon ohne das Häkchen auf der Karte als erledigt markiert.",
+"On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "Auf der Karte des Spiels bleibt bei einem hier als erledigt markierten Stuntsprung das Kästchen der Herausforderung leer, bei einem Base-Jump das der Richtzeit.",
+"To tick them too, see Stunt challenges on the map under Experiments.": "Um sie auch abzuhaken, siehe „Stunt-Herausforderungen auf der Karte“ unter Experimente."
 }

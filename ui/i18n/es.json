@@ -7673,5 +7673,21 @@
 "Very long straight, swept back": "Muy largo y liso, peinado hacia atrás",
 "Very long straight, like Jojo’s": "Muy largo y liso, como el de Jojo",
 "Long straight, side part": "Largo y liso, raya al lado",
-"Long straight with bangs, like Vicki’s": "Largo y liso con flequillo, como el de Vicki"
+"Long straight with bangs, like Vicki’s": "Largo y liso con flequillo, como el de Vicki",
+"Stunt challenges on the map": "Desafíos de acrobacias en el mapa",
+"All ticked": "Todo marcado",
+"{0} not ticked yet": "{0} sin marcar aún",
+"On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.": "En el mapa del juego, cada salto acrobático muestra su desafío con una casilla, y cada salto BASE si se ha superado el tiempo de referencia.",
+"The game ticks it when you land the jump with its challenge, or beat the par time.": "El juego la marca cuando aterrizas el salto con su desafío, o superas el tiempo de referencia.",
+"Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.": "«Marcar todo como hecho» cuenta una acrobacia como hecha igual que al aterrizarla, así que el progreso de acrobacias del juego la muestra hecha mientras la casilla del mapa sigue vacía.",
+"This ticks the box the way the game records it, and marks the stunt done too.": "Esto marca la casilla como la guarda el juego, y también marca la acrobacia como hecha.",
+"Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.": "La velocidad máxima, la distancia y el mejor tiempo se quedan en 0, porque Save Garage no se inventa un intento que no hiciste.",
+"Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.": "Los vuelos bajo puentes y los vuelos a cuchillo se quedan como están, porque ninguna partida muestra cómo guarda el juego sus desafíos.",
+"Stunt jump challenges done: {0} of {1}": "Desafíos de saltos acrobáticos hechos: {0} de {1}",
+"Base jump par times beaten: {0} of {1}": "Tiempos de referencia de saltos BASE superados: {0} de {1}",
+"Tick the {0} left": "Marcar los {0} que faltan",
+"Will be ticked. Save edits to apply it.": "Se marcará. Guarda los cambios para aplicarlo.",
+"Save Garage marked some of these done without the tick on the map.": "Save Garage marcó algunos como hechos sin la casilla del mapa.",
+"On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box.": "En el mapa del juego, un salto acrobático marcado como hecho aquí deja vacía la casilla de su desafío, y un salto BASE la del tiempo de referencia.",
+"To tick them too, see Stunt challenges on the map under Experiments.": "Para marcarlas también, ve a Desafíos de acrobacias en el mapa, en Experimentos."
 }
