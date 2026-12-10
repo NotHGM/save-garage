@@ -18,7 +18,11 @@ MODEL SWAP
   PlayerPed section e528fe31 holds the ped model the save was made as ($0x4e97df33, joaat 'player_lucia' or
   'player_jason', written unsigned as the game writes it). 'model' replaces that one number, nothing else
   (ScriptInitialSpawn's LastPlayerCharacter and every other table stay as they are). Whether the game spawns that
-  model, ignores it or refuses the save is untested.
+  model, ignores it or refuses the save is untested. The community "play as" Mandy and Vicki saves players report
+  working (10 Dec 2026, dev_scratch/research/npcreskin/02-mandy-saves.md) do NOT do this: their PlayerPed stays
+  player_lucia or player_jason. They change Lucia's looks, the outfit she wears and its render cache, which is what
+  Character looks (charlooks.py) writes for its Mandy and Vicki looks; read() says so on the models those saves show
+  ('working': the Character looks id).
 
 EXPERIMENTAL
   No save the game wrote has these shapes, so the edit must carry 'experimental': True (the Wardrobe's Experimental
@@ -48,6 +52,11 @@ MAX_KITS = 4000                                    # one edit's adds or drops pe
 MODELS = (('player_lucia', 'Lucia'), ('player_jason', 'Jason'), ('player_story000_00', 'player_story000_00 (guess)'),
           ('player_story000_01', 'player_story000_01 (guess)'), ('cs_andy', 'Andy'), ('cs_valentina', 'Valentina'),
           ('cs_vicki', 'Vicki'), ('cs_bret_vogel', 'Bret Vogel'))
+
+
+# The models a working community save shows without a model swap: the Character looks look that writes that save's
+# records instead (charlooks CW). Display only.
+WORKING = {'cs_vicki': 'vicki', 'cs_mandy': 'mandy'}
 
 
 def _hex(x):
@@ -142,7 +151,8 @@ def read(b):
     sv = fl.Save(b)
     t = sv.text(LOOKS)
     out = {'feature': FEATURE, 'risk': 'experimental', 'characters': {},
-           'models': [{'id': '%08x' % fl.joaat(n), 'name': lbl, 'model': n} for n, lbl in MODELS]}
+           'models': [{'id': '%08x' % fl.joaat(n), 'name': lbl, 'model': n, 'working': WORKING.get(n)}
+                      for n, lbl in MODELS]}
     for who in WHO:
         try:
             recs = _records(t, who)
