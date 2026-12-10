@@ -8366,5 +8366,11 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "推定サイズ：ゲームのファイルにはこのモデルのトランクサイズがないため、Save Garage はゲームで最も小さいトランクの{0}スロットにしています。ゲームで違うサイズが表示される場合は、上で別のサイズを選んでください。",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage はこのモデルのトランクを{0}スロットと推定しています。ゲームのファイルにはサイズがありません。",
 "The game gives this model a {0}-slot trunk.": "ゲームではこのモデルのトランクは{0}スロットです。",
-"Add a {0}-slot trunk": "{0}スロットのトランクを追加"
+"Add a {0}-slot trunk": "{0}スロットのトランクを追加",
+"Whole outfits": "衣装一式",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "衣装一式、全パーツをまとめて: 保存すると空いている衣装スロットに入ります。",
+"For Jason": "Jason用",
+"For Lucia": "Lucia用",
+"1 more whole outfit matches.": "ほかに衣装一式が1件一致します。",
+"{0} more whole outfits match.": "ほかに衣装一式が{0}件一致します。"
 }

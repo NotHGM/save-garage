@@ -8366,5 +8366,11 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "추정 크기: 게임 파일에 이 모델의 트렁크 크기가 없어서 Save Garage가 게임에서 가장 작은 트렁크인 {0}칸을 줘요. 게임에서 다른 크기가 보이면 위에서 다른 크기를 고르세요.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage는 이 모델의 트렁크를 {0}칸으로 추정해요. 게임 파일에 크기가 없어요.",
 "The game gives this model a {0}-slot trunk.": "게임에서 이 모델의 트렁크는 {0}칸이에요.",
-"Add a {0}-slot trunk": "{0}칸 트렁크 추가"
+"Add a {0}-slot trunk": "{0}칸 트렁크 추가",
+"Whole outfits": "의상 한 벌",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "의상 한 벌, 모든 조각을 한 번에: 저장할 때 빈 의상 슬롯에 들어갑니다.",
+"For Jason": "Jason용",
+"For Lucia": "Lucia용",
+"1 more whole outfit matches.": "의상 한 벌 1개가 더 일치합니다.",
+"{0} more whole outfits match.": "의상 한 벌 {0}개가 더 일치합니다."
 }

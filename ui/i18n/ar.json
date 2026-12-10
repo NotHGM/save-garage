@@ -8366,5 +8366,11 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "حجم تقديري: ملفات اللعبة لا تحدد حجم صندوق لهذا الطراز، لذلك يعطيه Save Garage عدد {0} خانات، وهو أصغر صندوق تستخدمه اللعبة. اختر حجمًا آخر في الأعلى إذا أظهرت اللعبة حجمًا مختلفًا.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "تقدير Save Garage لهذا الطراز هو صندوق من {0} خانات: ملفات اللعبة لا تحدد له حجمًا.",
 "The game gives this model a {0}-slot trunk.": "تعطي اللعبة هذا الطراز صندوقًا من {0} خانات.",
-"Add a {0}-slot trunk": "أضف صندوقًا من {0} خانات"
+"Add a {0}-slot trunk": "أضف صندوقًا من {0} خانات",
+"Whole outfits": "أزياء كاملة",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "الزي كاملًا، كل القطع دفعة واحدة: يُوضع في خانة أزياء فارغة عند الحفظ.",
+"For Jason": "لـ Jason",
+"For Lucia": "لـ Lucia",
+"1 more whole outfit matches.": "يطابق زي كامل آخر.",
+"{0} more whole outfits match.": "تطابق {0} أزياء كاملة أخرى."
 }

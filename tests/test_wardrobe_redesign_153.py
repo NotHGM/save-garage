@@ -58,7 +58,7 @@ class WardrobeRedesign(unittest.TestCase):
             self.assertIn(f"ofv: '{v}'", find)
 
     def test_story_outfits_use_the_one_experimental_style(self):
-        row = between('  function ofStoryRow(c, o, room) {', '  // the groups\' list')
+        row = between('  function ofStoryRow(c, o, room, opts = {}) {', '  // the groups\' list')
         self.assertIn('expMark()', row)
         self.assertNotIn('of-tag-exp', row)
 

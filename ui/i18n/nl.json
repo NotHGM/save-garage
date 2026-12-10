@@ -8366,5 +8366,11 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Geschatte grootte: de spelbestanden geven geen kofferbakgrootte voor dit model, dus Save Garage geeft het {0} plekken, de kleinste kofferbak die het spel gebruikt. Kies hierboven een andere grootte als het spel een andere laat zien.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage schat voor dit model een kofferbak van {0} plekken: de spelbestanden geven er geen grootte voor.",
 "The game gives this model a {0}-slot trunk.": "Het spel geeft dit model een kofferbak van {0} plekken.",
-"Add a {0}-slot trunk": "Kofferbak van {0} plekken toevoegen"
+"Add a {0}-slot trunk": "Kofferbak van {0} plekken toevoegen",
+"Whole outfits": "Hele outfits",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "De hele outfit, alle stukken tegelijk: hij gaat bij het opslaan in een vrije outfitplek.",
+"For Jason": "Voor Jason",
+"For Lucia": "Voor Lucia",
+"1 more whole outfit matches.": "Nog 1 hele outfit komt overeen.",
+"{0} more whole outfits match.": "Nog {0} hele outfits komen overeen."
 }

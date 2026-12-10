@@ -8366,5 +8366,11 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Примерный размер: в файлах игры нет размера багажника для этой модели, поэтому Save Garage даёт ей самый маленький багажник в игре (слотов: {0}). Выбери выше другой размер, если игра показывает иной.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Оценка Save Garage для этой модели: багажник, слотов: {0}. В файлах игры нет его размера.",
 "The game gives this model a {0}-slot trunk.": "В игре у этой модели багажник, слотов: {0}.",
-"Add a {0}-slot trunk": "Добавить багажник (слотов: {0})"
+"Add a {0}-slot trunk": "Добавить багажник (слотов: {0})",
+"Whole outfits": "Целые наряды",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "Весь наряд, все вещи сразу: при сохранении попадёт в свободный слот нарядов.",
+"For Jason": "Для Jason",
+"For Lucia": "Для Lucia",
+"1 more whole outfit matches.": "Подходит ещё 1 целый наряд.",
+"{0} more whole outfits match.": "Подходит ещё целых нарядов: {0}."
 }

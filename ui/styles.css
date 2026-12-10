@@ -696,6 +696,13 @@ img[src$="jason-portrait-1200.webp"] { --eyes-x: .525; --eyes-y: .275; }
 .wd-elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: 0 0 var(--sg-space-3); }
 .wd-elsewhere .note { margin: 0; }
 .wd-elsewhere .n { color: var(--sg-text-3); font-variant-numeric: tabular-nums; }
+/* 1.57.0: a clothes search's whole outfits (app.js wlHtml), above its pieces: Saved outfits' own rows, and whose they are */
+.wl { display: grid; gap: .45rem; margin: 0 0 var(--sg-space-3); padding: var(--sg-space-3); border-radius: var(--sg-radius-lg); border: 1px solid rgb(253 93 98 / .45); background: rgb(253 93 98 / .06); }
+.wl[hidden] { display: none; }
+.wl-h { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: var(--sg-text-label); color: var(--sg-text-1); }
+.wl-sub, .wl-more { margin: 0; color: var(--sg-text-3); font-size: var(--sg-text-label); }
+.wl-more { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
+.wl-who { margin-inline-end: .4rem; min-height: 1.3rem; font-size: .75rem; color: var(--sg-text-1); }
 /* the Ammo tab's consumables (issue #44): a card each, how many of the most, then Max (Undo once picked) */
 .cons-acts { margin-bottom: var(--sg-space-4); }
 .field.consfield { align-items: start; }
@@ -4820,6 +4827,10 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
 }
 @media (prefers-reduced-motion: reduce) { .wd3-fold > summary .icon, .wd3-menu > summary .icon { transition: none; } }
 /* ==== end of the 1.53.0 Wardrobe and gear redesign (rd3-wardrobe) ==== */
+/* 1.57.0: a clothes search's whole outfits (app.js wlHtml) in the Outfit editor's narrow picker: the row's actions under it */
+.w3e-picker .wl .of-srow.wd3-has-pics { grid-template-columns: 5rem minmax(0, 1fr); }
+.w3e-picker .wl .of-srow.wd3-has-pics > .of-slot-acts { grid-column: 1 / -1; }
+.w3e-picker .wl .wd3-srow-pics { width: 5rem; height: 4rem; }
 
 /* ================================================================ sv3-: Save edits always answers, unsaved edits kept (1.53.0)
    The bar's own messages (sv3-msg: a refusal, a question, a wait) and the banner that offers back edits kept from before

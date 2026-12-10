@@ -8369,5 +8369,11 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "估计大小：游戏文件没有给出此车型的后备箱大小，因此 Save Garage 给它 {0} 个槽位，即游戏使用的最小后备箱。如果游戏显示的大小不同，请在上方选择其他大小。",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage 估计此车型的后备箱为 {0} 个槽位：游戏文件没有给出它的大小。",
 "The game gives this model a {0}-slot trunk.": "游戏给此车型的后备箱有 {0} 个槽位。",
-"Add a {0}-slot trunk": "添加 {0} 个槽位的后备箱"
+"Add a {0}-slot trunk": "添加 {0} 个槽位的后备箱",
+"Whole outfits": "整套服装",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "整套服装，所有部件一次穿上：保存时放入一个空的服装槽位。",
+"For Jason": "适用于 Jason",
+"For Lucia": "适用于 Lucia",
+"1 more whole outfit matches.": "另有 1 套整套服装匹配。",
+"{0} more whole outfits match.": "另有 {0} 套整套服装匹配。"
 }

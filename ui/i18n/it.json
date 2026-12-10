@@ -8366,5 +8366,11 @@
 "Estimated size: the game’s files give no trunk size for this model, so Save Garage gives it {0} slots, the smallest trunk the game uses. Pick another size above if the game shows a different one.": "Dimensione stimata: i file del gioco non indicano la dimensione del bagagliaio di questo modello, quindi Save Garage gli dà {0} slot, il bagagliaio più piccolo usato dal gioco. Scegli sopra un'altra dimensione se il gioco ne mostra una diversa.",
 "Save Garage’s estimate for this model is a {0}-slot trunk: the game’s files give no size for it.": "Save Garage stima per questo modello un bagagliaio da {0} slot: i file del gioco non ne indicano la dimensione.",
 "The game gives this model a {0}-slot trunk.": "Il gioco dà a questo modello un bagagliaio da {0} slot.",
-"Add a {0}-slot trunk": "Aggiungi un bagagliaio da {0} slot"
+"Add a {0}-slot trunk": "Aggiungi un bagagliaio da {0} slot",
+"Whole outfits": "Outfit completi",
+"The whole outfit, every piece at once: it goes into a free outfit slot when you save.": "L’outfit completo, tutti i pezzi insieme: va in uno slot outfit libero quando salvi.",
+"For Jason": "Per Jason",
+"For Lucia": "Per Lucia",
+"1 more whole outfit matches.": "Corrisponde 1 altro outfit completo.",
+"{0} more whole outfits match.": "Corrispondono altri {0} outfit completi."
 }

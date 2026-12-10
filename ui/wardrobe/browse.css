@@ -113,6 +113,29 @@
 .wdx .wdx-br-dot { inline-size: 1.4rem; block-size: 1.4rem; border-radius: 50%; background: var(--wdx-paint); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), 0 1px 3px rgb(0 0 0 / .4); }
 .wdx .wdx-br-fend { display: flex; justify-content: space-between; gap: .5rem; position: sticky; inset-block-end: calc(-1 * var(--sg-space-3)); margin: 0 calc(-1 * var(--sg-space-3)) calc(-1 * var(--sg-space-3)); padding: .5rem var(--sg-space-3); background: var(--sg-surface-2); border-block-start: 1px solid var(--sg-line-1); }
 
+/* whole looks a search names (1.57.0, browse.js lookHits): above the pieces, each with whose it is and Wear this look */
+.wdx .wdx-br-looks { display: flex; flex-direction: column; gap: .35rem; flex: none; }
+.wdx .wdx-br-looks[hidden] { display: none; }
+.wdx .wdx-br-looks-h { display: flex; align-items: center; gap: .35rem; margin: 0; font-size: var(--sg-text-label); color: var(--sg-text-2); }
+.wdx .wdx-br-looks-h .icon { inline-size: .95rem; block-size: .95rem; }
+.wdx .wdx-br-looks-list { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.wdx .wdx-br-look {
+  display: flex; align-items: center; gap: .6rem; inline-size: 100%; min-block-size: 3.5rem; box-sizing: border-box;
+  padding: .3rem; padding-inline-end: .6rem; border: 1px solid rgb(253 93 98 / .45); border-radius: var(--sg-radius-md);
+  background: rgb(253 93 98 / .07); color: inherit; font: inherit; text-align: start; cursor: pointer;
+  transition: border-color var(--sg-dur-fast) var(--sg-ease-out), background var(--sg-dur-fast) var(--sg-ease-out);
+}
+.wdx .wdx-br-look:hover { border-color: rgb(253 93 98 / .8); background: rgb(253 93 98 / .13); }
+.wdx .wdx-br-look:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.wdx .wdx-br-look .wdx-tile-pic { inline-size: 2.9rem; flex: none; border-radius: var(--sg-radius-sm); }
+.wdx .wdx-br-look-txt { display: grid; gap: .1rem; flex: 1 1 auto; min-inline-size: 0; }
+.wdx .wdx-br-look-name { color: var(--sg-text-1); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wdx .wdx-br-look-meta { display: flex; flex-wrap: wrap; gap: .2rem .6rem; font-size: var(--sg-text-label); color: var(--sg-text-3); }
+.wdx .wdx-br-look-who { color: var(--sg-text-2); }
+.wdx .wdx-br-look-go { display: inline-flex; align-items: center; gap: .3rem; flex: none; font-size: var(--sg-text-small); color: var(--sg-text-1); }
+.wdx .wdx-br-look-go .icon { inline-size: .95rem; block-size: .95rem; }
+.wdx .wdx-br-looks-more { margin: 0; font-size: var(--sg-text-label); color: var(--sg-text-3); }
+
 /* the scroller and its virtual rows */
 .wdx .wdx-br-scroll {
   position: relative; flex: 1 1 auto; min-block-size: 12rem; overflow-y: auto; overflow-x: hidden;
