@@ -4,8 +4,8 @@
 Windows only. windows/launch_xbox_app_broker.ps1 starts windows/native_storage_broker.ps1 inside the Xbox app's package
 (Invoke-CommandInDesktopPackage), where the Xbox app's own sign-in can sign requests. The broker:
 - runs as the signed-in Windows user, never elevated, and installs or downloads nothing;
-- signs and sends only GETs of this account's Title Hub history (to find GTA VI) and requests under GTA VI's own
-  Connected Storage for this account (titlestorage.xboxlive.com/connectedstorage/users/xuid(<you>)/scids/<GTA VI>);
+- signs and sends only GETs of this account's Title Hub history and of GTA VI's own Title Hub entry (to find GTA VI),
+  and requests under GTA VI's own Connected Storage for this account (titlestorage.xboxlive.com/connectedstorage/users/xuid(<you>)/scids/<GTA VI>);
 - talks to this process over a named pipe only this Windows user can open, and exits when the pipe closes, or after a
   minute if nothing connects. No token, cookie or password is written anywhere or passed to this process."""
 import io

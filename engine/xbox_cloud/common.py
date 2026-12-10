@@ -29,6 +29,12 @@ class LinkLost(ToolError):
 # this one title: nothing here can read or write another game's cloud saves.
 GTA6_TITLE_ID = '2035456122'                     # 0x7952987A
 GTA6_SCID_SUFFIX = '7952987a'
+GTA6_NAME = 'Grand Theft Auto VI'
+# What Title Hub gives for GTA VI, from GTA VI's own (1.57.0, discovery.py): for an account whose Title Hub entry leaves
+# them out. The PFN is the Microsoft Store catalog's (bigId 9NL3WWNZLZZN); the SCID is the one the game itself uses (its
+# Connected Storage folder 7952987A/saves/<user>/<SCID>, engine/platforms.py), in the GDK's form for this title ID.
+GTA6_PFN = 'RockstarGamesInc.28872443D20A7_k2ss7vbb13xte'
+GTA6_SCID = '00000000-0000-0000-0000-00007952987a'
 
 
 def require_gta6(target):

@@ -24,6 +24,8 @@ CODES = ['xbox_app_missing', 'xbox_gaming_services', 'xbox_signed_out', 'xbox_ac
          'xbox_broker_failed', 'xbox_broker_closed', 'xbox_signin_expired', 'xbox_cloud_denied', 'xbox_cloud_not_found',
          'xbox_cloud_changed', 'xbox_service_busy', 'xbox_network', 'xbox_windows_arm', 'xbox_profile_check_failed',
          'xbox_cloud_locked', 'xbox_cloud_timeout', 'xbox_connection_dropped']
+# the controller's own (1.57.0, xboxmeta-157): an account with no GTA VI, a confirm with no account checked
+CONTROLLER_CODES = ['xbox_game_not_played', 'xbox_game_missing']
 
 
 def ui_errors():
@@ -128,7 +130,7 @@ class Messages(unittest.TestCase):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
         self.assertEqual(len(files), 12)
         langs = [json.loads(f.read_text('utf-8')) for f in files]
-        for code in CODES:
+        for code in CODES + CONTROLLER_CODES:
             self.assertIn(code, table)
             text = table[code]
             self.assertNotIn('—', text)
