@@ -655,6 +655,7 @@ class DataAddress(unittest.TestCase):
         dt_source.POWER_REQUESTS.clear()
         dt_source.DATA_SEEN.clear()
         dt_source.DATA_REACHED.update(ipv6=None, answered=None, connections=0)
+        dt_source.V4_FALLBACK.update(on=False, since=None, address=None)
 
     def power_request(self, extended):
         body = bytearray(88)

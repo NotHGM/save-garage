@@ -618,6 +618,7 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
         recv_sequence += 1
         cmd, sub, version, flags, size = struct.unpack("<BBHIQ", header)
         COMMAND_STATE["sub"] = sub
+        v6_answer = None
         print(f"[cmd] {cmd:#x} sub={sub} version={version:#x} body={size}", flush=True)
         body = b""
         if size and not (cmd == 0x92 and size == 4000000):
@@ -637,7 +638,9 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
             # A pinned IPv4 data address (a helper or relay in front of a phone, nopc/04) can't go in the newer console
             # info, whose data comes over IPv6: such a PS5 gets the legacy one instead, as Send over IPv4 gives it
             pinned_ipv4 = extended and not forced and ADDRESS_PINNED and address_kind(DATA_ADDRESS) == "IPv4"
-            if forced or pinned_ipv4:
+            # the automatic IPv4 fallback (V4_FALLBACK): an IPv6 answer of this send-back got no data connection
+            fallback = extended and not forced and not pinned_ipv4 and V4_FALLBACK["on"]
+            if forced or pinned_ipv4 or fallback:
                 extended = False
             if extended:
                 peer_ip = sock.getpeername()[0]
@@ -673,14 +676,20 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
                 print("[compat] the PS5 asked for the newer console info: IPv6 data, oracle keys", flush=True)
                 watch_data_connection(address)
             else:
-                address = legacy_data_address(sock)
+                if fallback:            # the address this PS5 reached over IPv4, not one learnt from a search
+                    address = control_ipv4(sock) or V4_FALLBACK["address"] or legacy_data_address(sock)
+                    print("[compat] IPv4 fallback: the PS5 asked for the newer console info and gets the legacy one, so "
+                          "its data comes over IPv4", flush=True)
+                else:
+                    address = legacy_data_address(sock)
                 if pinned_ipv4:
                     print("[compat] pinned IPv4 data address: the PS5 asked for the newer console info and gets the "
                           "legacy one, so its data comes over IPv4 (as Send over IPv4)", flush=True)
-                else:
+                elif not fallback:
                     print("[compat] IPv4 send-back: the PS5 asked for the newer console info and gets the legacy one"
                           if forced else "[compat] legacy console info and data listener", flush=True)
             response_body = console_info(hardware, product_code, body[56:73], version_a, version_b, address, extended)
+            v6_answer = address if extended else None
             print(f"[compat] console info advertises data address {format_data_address(address)} port {DATA_PORT}", flush=True)
             if os.environ.get("DT_LOG_CONSOLE_INFO") == "1":
                 print(f"[compat] console info bytes (72, echoes the console's own ids; no account or save data): "
@@ -728,6 +737,8 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
             send_command_record(sock, send_key, send_nonce, send_sequence, struct.pack("<I", 1000))
             send_sequence += 1
         print(f"[cmd] response complete cmd={cmd:#x}", flush=True)
+        if v6_answer is not None:
+            arm_v4_fallback(sock, v6_answer)     # the PS5 now fetches the save over IPv6: if it doesn't, IPv4
         if cmd == 0x92:
             break
         if cmd not in (0x91, 0x93, 0xA1, 0xB3):
@@ -761,6 +772,69 @@ def note_data_reached(local):
 
 
 DATA_WATCH_SECONDS = 30
+# The automatic IPv4 fallback (1.57.0; Discord, a Mac on 1.56.0): a PS5 told to fetch the save from an IPv6 address
+# (link-local or global) that opens no data connection within V4_FALLBACK_SECONDS of that answer is stuck there, as no
+# data connection ever comes after that long on a send-back that works (the PS5 opens it right after the answer, before
+# its Start Transfer screen). This try is then ended (the control connection closed, as a PS5 that can't reach the data
+# address does itself), and every later answer of this send-back is the legacy one with this PC's IPv4 data address,
+# provided the PS5 reached this PC over IPv4 (its control connection), so the two share an IPv4 network. "since": when
+# the first IPv6 answer with no data connection after it went out; a data connection clears it. DT_NO_V4_FALLBACK=1
+# turns it off; a pinned data address (a helper or relay) is never replaced.
+V4_FALLBACK_SECONDS = float(os.environ.get("DT_V4_FALLBACK_SECONDS") or 20)
+V4_FALLBACK = {"on": False, "since": None, "address": None}
+
+
+def control_ipv4(sock):
+    """This PC's IPv4 address on the control connection `sock` (16-byte IPv4-mapped form), when the PS5 reached it over
+    IPv4: the data address the IPv4 fallback gives. None when the connection is IPv6, or its addresses can't be read."""
+    try:
+        peer = ipaddress.ip_address(str(sock.getpeername()[0]).split("%")[0])
+        own = ipaddress.ip_address(str(sock.getsockname()[0]).split("%")[0])
+    except (OSError, ValueError, IndexError, TypeError):
+        return None
+    peer = getattr(peer, "ipv4_mapped", None) or peer
+    own = getattr(own, "ipv4_mapped", None) or own
+    if peer.version != 4 or own.version != 4 or own.is_unspecified or own.is_loopback and not peer.is_loopback:
+        return None
+    return ipv4_mapped(str(own))
+
+
+def arm_v4_fallback(sock, address, seconds=None):
+    """After an IPv6 answer went out on `sock`: unless a data connection comes first, end this try and switch the
+    send-back to IPv4 V4_FALLBACK_SECONDS after the first such answer (see V4_FALLBACK). Returns the timer, or None."""
+    if V4_FALLBACK["on"] or ADDRESS_PINNED or os.environ.get("DT_NO_V4_FALLBACK") == "1":
+        return None
+    now = time.monotonic()
+    if V4_FALLBACK["since"] is None:
+        V4_FALLBACK["since"] = now
+    stamp = V4_FALLBACK["since"]
+    wait = seconds if seconds is not None else V4_FALLBACK_SECONDS
+    timer = threading.Timer(max(0.0, stamp + wait - now), v4_fallback_due, args=(sock, address, stamp, wait))
+    timer.daemon = True
+    timer.start()
+    return timer
+
+
+def v4_fallback_due(sock, address, stamp, seconds):
+    if V4_FALLBACK["on"] or V4_FALLBACK["since"] != stamp:
+        return                          # a data connection came, or the switch was already made
+    ipv4 = control_ipv4(sock)
+    event = {"issue": "ipv6_stall", "advertised": address_kind(address), "seconds": int(seconds),
+             "to": "ipv4" if ipv4 else None}
+    if ipv4 is None:
+        V4_FALLBACK["since"] = None     # nothing to switch to: say it once per stall, keep waiting
+        print("[fallback] " + json.dumps(event), flush=True)
+        print(f"[compat] no data connection {int(seconds)} s after the IPv6 answer, and the PS5 did not reach this PC "
+              "over IPv4, so there is no IPv4 data address to switch to", flush=True)
+        return
+    V4_FALLBACK.update(on=True, address=ipv4, since=None)
+    print("[fallback] " + json.dumps(event), flush=True)
+    print(f"[compat] no data connection {int(seconds)} s after the IPv6 answer: this try ends, and the next answer "
+          "gives this PC's IPv4 data address", flush=True)
+    try:
+        sock.shutdown(socket.SHUT_RDWR)  # the try ends: the PS5 asks again (or the player picks Save Garage again)
+    except OSError:
+        pass
 
 
 def watch_data_connection(address, seconds=None):
@@ -800,6 +874,7 @@ def data_server(listener, oracle_host, oracle_port):
             raise
         DATA_SEEN.add(address[0])        # a data connection opened: this console works, leave it on link-local (#56)
         DATA_REACHED["connections"] += 1
+        V4_FALLBACK["since"] = None      # and the IPv4 fallback's wait is over
         try:
             reached = note_data_reached(client.getsockname()[0])
         except OSError:

@@ -1294,6 +1294,20 @@ once a file is under way; its `detail` says after what (`the speed check (echo d
 any file (the hints above, which wait for the player). The page's card suggests Send over IPv4 (its button sends
 again with it on) and the phone hotspot test.
 
+Since 1.57.0 the send-back also falls back to IPv4 by itself: when the PS5 was told to fetch the save from an IPv6
+address (link-local or global) and no data connection came within 20 seconds of that answer, that try ends (the
+command connection is closed) and every later answer of the send gives this computer's IPv4 address, provided the PS5
+reached this computer over IPv4. `job.log` says so, and `job.hint` is `{"code": "ipv4_fallback"}` until the PS5 connects
+again (or `ipv6_data_unreached` when there was no IPv4 path to switch to). The PS5 is remembered in `config.json`
+(`sendIpv4`, by its host ID), so its next send-back gives the IPv4 answer from the start; `state.console.sendIpv4` is
+`{"worked": bool}` then (`worked`: a data connection came over IPv4 since), else `null`. `POST /api/upload/ipv4`
+`{"on": false}` forgets it (the page's Send over IPv4 switch turned off), and a remembered send that never worked and
+got no data connection forgets it too. A send-back that hears nothing from the PS5 for 20 minutes while it waits for it
+(`waiting_console`, or `console_connected` before the data connection starts) ends with `upload_no_ps5`, whose `detail`
+says how far the PS5 got (`job.ps5`: `null`, `search`, `control` or `data`). Cancel ends a send-back with `cancelled`.
+A job that reads as running while its worker thread is gone (or a send-back waiting for the PS5 that did nothing for 30
+minutes) is ended by the next `/api/state` with `job_lost` (or `upload_no_ps5`), so the page never waits on it for ever.
+
 `/api/upload` takes `{"to": "<user ID>"}` (one of `state.users`) to send the session's saves to another account on the same
 PS5. Every file of the save is re-signed for that account's PSN account ID (from the PS5's transfer data) with
 GarlicSaves' `resign` job, one job a file (stage `resigning`, with `progress`), and one copy is decrypted again to
