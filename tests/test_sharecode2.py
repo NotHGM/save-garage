@@ -2,8 +2,8 @@
 "a cleaner share code instead of it being so long but still support the old ones"): SG2-L-/SG2-J- outfit codes, SGV2-
 vehicle codes, SGP3- Studio preset codes.
 
-  * the tables are append-only: set 1 is pinned by CRC, the page's copy has the same values, the generator rebuilds the
-    same files from Save Garage's data, and when the data gains entries it appends them with a new set, keeping every
+  * the tables are append-only: set 1 is pinned by CRC, the page's copy has the same values, the files are the
+    generator's rendering of their tables, and when the data gains entries it appends them with a new set, keeping every
     old index (an old code reads the same) and writing codes with the oldest set that is as short;
   * the text: Crockford's base32 (any case, I and L as 1, O as 0, dashes and spaces anywhere) and base62, the checksum
     over the head, the bits and their number;
@@ -47,6 +47,9 @@ M32 = 0xffffffff
 # set 1 as written on 10 Dec 2026: these never change (a changed table would read old codes wrongly)
 SET1 = {'garments': 12056, 'states': 84, 'labels': 70, 'models': 334, 'presets': 282, 'words': 1736, 'items': 1737,
         'suffixes': 7, 'rowitems': 7550, 'pslots': 58, 'parts': 9931}
+SET1_CRC = {'garments': 0xd28220c7, 'states': 0xffe9078d, 'labels': 0x54de4ba1, 'models': 0x12774e0a, 'presets': 0x957dbd50,
+            'words': 0x0dafdc21, 'items': 0x45ec207b, 'suffixes': 0x4bbe755f, 'rowitems': 0x5be8080b, 'pslots': 0x1e2b4431,
+            'parts': 0x7a4ae2d7}
 
 
 def code_of(fn):
@@ -165,6 +168,7 @@ class Tables(unittest.TestCase):
         for t in SET1:
             v = D.TABLES[t][:SET1[t]]
             c = gen.crc(v) if t != 'suffixes' else zlib.crc32('\n'.join(v).encode()) & M32
+            self.assertEqual(c, SET1_CRC[t], t)
             self.assertEqual(c, D.SET1_CRC[t], t)
 
     def test_every_set_only_grows(self):
@@ -187,10 +191,17 @@ class Tables(unittest.TestCase):
             self.assertIn("    %s: '%s'" % (t, ''.join('%08x' % v for v in D.TABLES[t])), js, t)
         self.assertIn(json.dumps([{t: v[t] for t in ('garments', 'states', 'labels', 'models', 'pslots', 'parts')} for v in D.VERSIONS]), js)
 
-    def test_the_generator_rebuilds_the_same_files(self):
-        r = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'gen_sharecode2_data.py'), '--check'],
-                           capture_output=True, text=True, timeout=600)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+    def test_the_generator_wrote_these_files(self):
+        # the two files are the generator's rendering of the tables they hold (the page's copy has the same values). Not
+        # whether Save Garage's data has gained entries since: those go into a code whole until the generator is run
+        # again and appends them as a new set (tools/gen_sharecode2_data.py --check says whether it would)
+        gen = _gen()
+        tables, versions = gen.current()
+        self.assertEqual(gen.render_py(tables, versions), (ROOT / 'engine' / 'sharecode2_data.py').read_text('utf-8'))
+        self.assertEqual(gen.render_js(tables, versions), (ROOT / 'ui' / 'sharecode2-data.js').read_text('utf-8'))
+        merged, _ = gen.merged()
+        for t in tables:
+            self.assertEqual(merged[t][:len(tables[t])], list(tables[t]), t)          # a rebuild only appends
 
     def test_new_data_is_appended_as_a_new_set(self):
         gen = _gen()
