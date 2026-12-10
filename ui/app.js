@@ -16441,7 +16441,7 @@
           const {createMap3d} = await import('./map3d/map3d.js');
           S.tpMap = await createMap3d(host, {
             dataBase: 'map/', mode: 'app', ground: S.tpData.d.ground,
-            art: assets ? assets + 'map/' : null, tiles: assets ? assets + 'map/m3d/' : null,
+            art: S.models3d?.mapArt || (assets ? assets + 'map/' : null), tiles: assets ? assets + 'map/m3d/' : null,
             on: mp().on, onFilters: on => { mp().on = new Set(on); mpSave(); },
             credit: {panel: `<p class="mp3-credit"><span>Map data:</span> <a href="${MP_SOURCE}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTAVIMap by jeanropke${ic('external', 1)}</a></p>`,
               card: `<p class="mp3-credit"><span>Map data:</span> <span data-no-i18n>GTAVIMap by jeanropke</span></p>`},

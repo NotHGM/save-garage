@@ -32,8 +32,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const CLUSTER_DIST = 6500;                 // camera metres beyond which dense categories gather into counts
 const DENSE = 120;                         // a category with this many places is dense
 const CLUSTER_ALL = 14000;                 // further out than this, every category gathers
+const CLUSTER_MIN = 350;                   // ... and only when more places than this are on the screen
 const LABEL_RANGE = {county: [4500, Infinity], town: [900, 32000], area: [500, 14000]};
-const SIZES = {s: 26, m: 34, l: 42};
+const SIZES = {s: 24, m: 30, l: 38};
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const fmt = v => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
 
@@ -110,16 +111,19 @@ export async function createMap3d(host, opts = {}) {
       <aside class="lm3-panel" aria-label="${esc(t('Filters'))}" data-stop="peek">
         <button type="button" class="lm3-handle" data-act="sheet" aria-label="${esc(t('Show more or less of the list'))}"><span></span></button>
         <div class="lm3-pbody">
-          <div class="lm3-prow">
-            <span class="lm3-plabel">${esc(t('Found'))}</span>
-            ${seg('found', FOUND_MODES.map(m => [m, {show: t('Show'), fade: t('Fade'), hide: t('Hide')}[m]]), t('Places you found'))}
+          <div class="lm3-prow lm3-phead">
+            <span class="lm3-plabel">${esc(t('Show on the map'))}</span>
+            <span class="lm3-shown" aria-live="polite"></span>
           </div>
-          <div class="lm3-prow">
+          <div class="lm3-prow lm3-allrow">
             <button type="button" class="lm3-btn" data-act="all-on">${esc(t('Show all'))}</button>
             <button type="button" class="lm3-btn" data-act="all-off">${esc(t('Hide all'))}</button>
-            <span class="lm3-shown"></span>
           </div>
           <div class="lm3-tree" role="tree" aria-label="${esc(t('Categories'))}"></div>
+          <div class="lm3-prow lm3-foundrow">
+            <span class="lm3-plabel">${esc(t('Places you found'))}</span>
+            ${seg('found', FOUND_MODES.map(m => [m, {show: t('Show'), fade: t('Fade'), hide: t('Hide')}[m]]), t('Places you found'))}
+          </div>
           <div class="lm3-pfoot">
             ${app ? `<button type="button" class="lm3-btn lm3-primary" data-act="read-found">${esc(t('Read found from my save'))}</button>` : ''}
             <div class="lm3-prow lm3-small">
@@ -144,12 +148,12 @@ export async function createMap3d(host, opts = {}) {
         <button type="button" class="lm3-compass" data-act="north" aria-label="${esc(t('Face north and look straight down'))}" title="${esc(t('Face north and look straight down'))} (N)">
           <svg viewBox="0 0 40 40" aria-hidden="true"><g class="lm3-needle"><path d="M20 5l5 15h-10z" class="n"/><path d="M20 35l-5-15h10z" class="s"/></g><text x="20" y="13.5">N</text></svg></button>
         ${seg('dim2', [['2d', '2D'], ['3d', '3D']], t('2D or 3D'))}
-        <div class="lm3-tilts" role="group" aria-label="${esc(t('Tilt'))}">
+        <div class="lm3-tilts" role="group" aria-label="${esc(t('Tilt'))}"><span class="lm3-rcap" aria-hidden="true">${esc(t('Tilt'))}</span>
           <button type="button" data-tilt="top" title="${esc(t('Straight down'))} (T)">${esc(t('Top'))}</button>
           <button type="button" data-tilt="map" title="${esc(t('Tilted'))} (T)">45°</button>
           <button type="button" data-tilt="low" title="${esc(t('Low'))} (T)">70°</button>
         </div>
-        <div class="lm3-levels" role="group" aria-label="${esc(t('Level'))}">
+        <div class="lm3-levels" role="group" aria-label="${esc(t('Level'))}"><span class="lm3-rcap" aria-hidden="true">${esc(t('Level'))}</span>
           ${LEVELS.map((l, i) => `<button type="button" data-level="${l}" aria-pressed="${l === 'all'}" title="${esc(levelName(l))} (${i + 1})">${esc(levelName(l))}</button>`).join('')}
           <button type="button" class="lm3-floorbtn" data-act="floors" aria-expanded="false" hidden>${esc(t('Floors'))}</button>
           <div class="lm3-floors" role="group" hidden></div>
@@ -188,7 +192,7 @@ export async function createMap3d(host, opts = {}) {
   let level = 'all', sel = null, point = null, sizeKey = SIZES[saved.size] ? saved.size : 'm', names = saved.names !== false;
   let pin = null, nowP = null, spots = [], clusters = [], flash = null, floorsNear = null;
   const box = [B.grid.x0 - 2000, B.grid.y1 - B.grid.rows * B.grid.size - 2000, B.grid.x0 + B.grid.cols * B.grid.size + 2000, B.grid.y1 + 2000];
-  const home = () => ({x: B.grid.x0 + B.grid.cols * B.grid.size / 2 + 400, y: B.grid.y1 - B.grid.rows * B.grid.size / 2 - 300, dist: 26000, tilt: is3d ? 38 : 0, bearing: 0});
+  const home = () => ({x: B.grid.x0 + B.grid.cols * B.grid.size / 2 + 400, y: B.grid.y1 - B.grid.rows * B.grid.size / 2 - 300, dist: 21000, tilt: is3d ? 38 : 0, bearing: 0});
   let cam = saved.cam && Number.isFinite(saved.cam.x) ? {...saved.cam} : home();
   if (!is3d) { cam.tilt = 0; cam.bearing = 0; }
 
@@ -210,7 +214,7 @@ export async function createMap3d(host, opts = {}) {
   states = new Float32Array(4 * PL.n);
   // two renderers over one camera, one set of places and one look: the 3D scene (scene.js, where WebGL works) and the
   // 2D map (flat.js); only the one in use draws
-  const common = {onFrame, onRest, onLost, tiles, loadGameMap: () => loadGameMap(B), size: () => SIZES[sizeKey], checkGlb, log: m => console.info(m)};
+  const common = {onFrame, onRest, onLost, tiles, nearArt: opts.nearArt, loadGameMap: () => loadGameMap(B), size: () => SIZES[sizeKey], checkGlb, log: m => console.info(m)};
   const gl = webglOK();
   async function get3d() {
     if (scene3 || !gl) return scene3;
@@ -238,6 +242,7 @@ export async function createMap3d(host, opts = {}) {
   if (!scene3) is3d = false;
   use(is3d ? scene3 : await get2d());
   el.classList.toggle('is-flat-only', !gl);
+  if (!gl) for (const b of $$('[data-dim="3d"], [data-dim2="3d"]')) b.title = t('This browser can’t show 3D maps, so only the 2D map is offered.');
   $('.lm3-wait').hidden = true;
   artP.then(a => { art = a; for (const e of [scene3, flat2]) e?.setArt(a); el.classList.toggle('has-art', !!a); });
   async function onLost() {
@@ -251,6 +256,7 @@ export async function createMap3d(host, opts = {}) {
 
   // ------------------------------------------------------------------------------------------------- the place labels
   const rank = {town: 0, county: 1, area: 2};
+  let labelBoxes = [];
   const labels = [...(B.meta.places || [])].sort((a, b) => (rank[a.kind] ?? 3) - (rank[b.kind] ?? 3)).map(a => {
     const s = document.createElement('span');
     s.className = 'lm3-place k-' + a.kind;
@@ -261,6 +267,7 @@ export async function createMap3d(host, opts = {}) {
   });
   function layoutLabels(w, h) {
     const taken = [];
+    labelBoxes = taken;
     for (const L of labels) {
       const [lo, hi] = LABEL_RANGE[L.a.kind] || [0, Infinity];
       let on2 = names && cam.dist >= lo && cam.dist <= hi, x = 0, y = 0, vis = false;
@@ -291,7 +298,14 @@ export async function createMap3d(host, opts = {}) {
     nowEl.hidden = !nowP; if (nowP) placeMark(nowEl, nowP.x, nowP.y, nowP.z);
     pointEl.hidden = !point; if (point) placeMark(pointEl, point.x, point.y, point.z);
     spotEls.forEach((e, i) => placeMark(e, spots[i].x, spots[i].y, spots[i].z));
-    clusterEls.forEach((e, i) => { const c = clusters[i]; if (c) placeMark(e, c.x, c.y, c.z); });
+    clusterEls.forEach((e, i) => {                     // a count never sits on a place name
+      const c = clusters[i];
+      if (!c) return;
+      placeMark(e, c.x, c.y, c.z);
+      if (e.hidden) return;
+      const [sx, sy] = engine.project(c.x, c.y, c.z);
+      if (labelBoxes.some(b => sx + 16 > b[0] && sx - 16 < b[2] && sy + 16 > b[1] && sy - 16 < b[3])) e.hidden = true;
+    });
     compass();
     scaleLine();
   }
@@ -308,7 +322,7 @@ export async function createMap3d(host, opts = {}) {
   let hidden = new Uint8Array(PL.n);                    // gathered into a cluster
   function updateStates() {
     if (hidden.length !== PL.n) hidden = new Uint8Array(PL.n);
-    const far = cam.dist > 12000 ? 0.72 : cam.dist > 5000 ? 0.86 : 1;
+    const far = cam.dist > 12000 ? 0.62 : cam.dist > 5000 ? 0.72 : cam.dist > 1800 ? 0.84 : 1;
     const relTier = g => {                              // the place's tier against the active level, for its chevron
       if (typeof level === 'object') return PL.inner[g] === level.inner ? (PL.floor[g] > level.floor ? 2 : 3) : PL.tier[g] === TIER.above ? 2 : 3;
       const order = {above: 2, street: 1, below: 0}, mine = PL.tier[g] === TIER.above ? 2 : PL.tier[g] === TIER.below ? 0 : 1;
@@ -337,6 +351,7 @@ export async function createMap3d(host, opts = {}) {
     for (const e of clusterEls) e.remove();
     clusterEls = []; clusters = [];
     if (cam.dist > CLUSTER_DIST) {
+      // only when there are many: far out every category, nearer only the dense ones, and only past CLUSTER_MIN on screen
       const pts = [];
       for (let g = 0; g < PL.n; g++) {
         const c = PL.cats[PL.cat[g]];
@@ -344,8 +359,8 @@ export async function createMap3d(host, opts = {}) {
         const [sx, sy, vis] = engine.project(PL.x[g], PL.y[g], PL.z[g]);
         if (vis) pts.push({sx, sy, g});
       }
-      for (const c of cluster(pts, cam.dist > CLUSTER_ALL ? 78 : 64)) {
-        if (c.n < 3) continue;
+      for (const c of pts.length < CLUSTER_MIN ? [] : cluster(pts, 96)) {
+        if (c.n < 6) continue;
         for (const g of c.members) hidden[g] = 1;
         let x = 0, y = 0, z = 0;
         for (const g of c.members) { x += PL.x[g]; y += PL.y[g]; z += PL.z[g]; }
@@ -645,7 +660,9 @@ export async function createMap3d(host, opts = {}) {
       say(t('Loading the vehicle spawns…'));
       try { await loadVehicles(B); rebuildPlaces(); } catch (e) { console.warn('Map: vehicle spawns', e); }
     }
-    recluster(); updateStates(); tree(); writeHash();
+    tree();                                            // the boxes and the count first, whatever happens next
+    try { recluster(); updateStates(); } catch (e) { console.error('Map: drawing the places', e); }
+    writeHash();
     if (why) say(why);
   }
 

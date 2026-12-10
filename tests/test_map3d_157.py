@@ -382,12 +382,162 @@ class Rules(unittest.TestCase):
         first += len(gzip.compress((ROOT / 'ui' / 'vendor' / 'three' / 'build' / 'three.module.min.js').read_bytes(), 9))
         self.assertLess(first + js, 3 * 1024 * 1024, first + js)           # the first usable view: at most 3 MB
 
+    def test_no_drawn_boxes(self):
+        """1.57.0 (owner): our 8 m boxes are data only (levels, picking), never drawn; the city is the game's own models
+        and its picture draped on the terrain; no storey lines; the models' own ground gives way to the picture."""
+        src = (M3 / 'scene.js').read_text('utf-8')
+        self.assertNotIn('rebuildBuildings', src)
+        self.assertNotIn('vH / 4.0', src)
+        self.assertNotIn('BoxGeometry(1, 1, 1).translate', src)
+        self.assertIn('function dropGround(m)', src)
+        self.assertIn("opts.nearArt === true", src)                       # the close game tier only when asked
+
     def test_tile_manifest_paths(self):
         src = (M3 / 'data.js').read_text('utf-8')
         self.assertIn("export const TILE_FORMAT = 'sg-map3d-tiles/1';", src)
         self.assertIn(r"/^l0\/\{c\}_\{r\}\.\{h\}\.bin\.gz$/", src)
         tool = (ROOT / 'tools' / 'gen_map3d.py').read_text('utf-8')
         self.assertIn("'lod0': {'n': n, 'cell': 8, 'path': 'l0/{c}_{r}.{h}.bin.gz'}", tool)
+
+
+@unittest.skipUnless(shutil.which('node'), 'node is not installed')
+class ArtFormats(unittest.TestCase):
+    """The map art as it is staged and hosted: tiles/manifest.json (sg-slod-tiles/1, cells in map metres) and
+    sat/meta.json (sg-sat/1)."""
+    def test_slod_tiles_and_sat(self):
+        js = """
+const m = await import(%s);
+const grid = {x0: -10240, y1: 10240, size: 1024, cols: 13, rows: 18};
+const t = m.parseArt({format: 'sg-slod-tiles/1', tiles: [
+  {key: '-1_0', tier: 'slod4', ix: -1, iy: 0, file: 'slod4/c_-1_0.glb', cell: [-1024, 0, 0, 1024]},
+  {key: '-1_0', tier: 'slod3', ix: -1, iy: 0, file: 'slod3/c_-1_0.glb', cell: [-1024, 0, 0, 1024]}]}, 'https://x.test/assets3d/map/tiles/manifest.json', grid);
+const sat = m.parseSat({format: 'sg-sat/1', x0: -20480, y1: 16384, side: 32768, tile: 256, minZoom: 0, maxZoom: 7, url: '{z}/{x}/{y}.webp', sea: '#265c78'},
+  'https://x.test/assets3d/map/sat/meta.json');
+const bad = [m.parseSat({format: 'sg-sat/1', x0: 0, y1: 0, side: 1, tile: 256, minZoom: 0, maxZoom: 7, url: '../{z}.webp'}, 'https://x.test/a/'), m.parseSat({format: 'x'}, 'https://x.test/a/')];
+console.log(JSON.stringify({ov: [...t.overview.values()].map(x => [x.key, x.file]), near: [...t.near.values()].map(x => [x.key, x.file]), sat, bad}));
+""" % mod('data.js')
+        r = node(js)
+        self.assertEqual(r['ov'], [['9_9', 'https://x.test/assets3d/map/tiles/slod4/c_-1_0.glb']])     # x -1024..0, y 0..1024
+        self.assertEqual(r['near'], [['9_9', 'https://x.test/assets3d/map/tiles/slod3/c_-1_0.glb']])
+        self.assertEqual(r['sat']['path'], 'https://x.test/assets3d/map/sat/{z}/{x}/{y}.webp')
+        self.assertEqual(r['sat']['box'], [-20480, -16384, 12288, 16384])
+        self.assertEqual((r['sat']['zmin'], r['sat']['zmax'], r['sat']['sea'], r['sat']['southFirst']), (0, 7, '#265c78', False))
+        self.assertEqual(r['bad'], [None, None])
+
+    def test_the_staged_art_reads(self):
+        d = pathlib.Path('/home/helm/sandbox/gamefiles/web3d/state/mapart157')
+        if not (d / 'tiles' / 'manifest.json').is_file():
+            self.skipTest('no staged map art here')
+        js = """
+import fs from 'node:fs';
+const m = await import(%s);
+const grid = JSON.parse(fs.readFileSync(%s, 'utf8')).grid;
+const a = m.parseArt(JSON.parse(fs.readFileSync(%s, 'utf8')), 'https://x.test/map/tiles/manifest.json', grid);
+console.log(JSON.stringify({ov: a.overview.size, near: a.near.size}));
+""" % (mod('data.js'), json.dumps(str(MAP / 'map3d.json')), json.dumps(str(d / 'tiles' / 'manifest.json')))
+        r = node(js)
+        self.assertGreater(r['ov'], 150)
+        self.assertGreater(r['near'], 150)
+
+
+class DevArt(unittest.TestCase):
+    """SAVEGARAGE_MAP_ART_DIR (development only): a staged map art folder served at /mapart/ from the app's own address;
+    without it /mapart/ is not there."""
+    def get(self, path):
+        import email.message
+        import io
+        import app
+        h = app.H.__new__(app.H)
+        h.client_address, h.path, h.command, h.request_version = ('127.0.0.1', 50000), path, 'GET', 'HTTP/1.1'
+        h.requestline = 'GET %s HTTP/1.1' % path
+        h.headers = email.message.Message()
+        h.headers['Host'] = 'localhost'
+        h.rfile, h.wfile = io.BytesIO(b''), io.BytesIO()
+        h.do_GET()
+        head, _, body = h.wfile.getvalue().partition(b'\r\n\r\n')
+        return int(head.split()[1]), head, body
+
+    def test_off_by_default(self):
+        import app
+        from unittest.mock import patch
+        with patch.object(app, 'MAP_ART_DIR', None):
+            self.assertEqual(self.get('/mapart/tiles/manifest.json')[0], 404)
+            self.assertNotIn(b'mapArt', self.get('/api/models3d')[2])
+
+    def test_served_when_set(self):
+        import tempfile
+        import app
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp) / 'art'
+            (d / 'tiles').mkdir(parents=True)
+            (d / 'tiles' / 'manifest.json').write_text('{"format": "sg-slod-tiles/1"}')
+            (d / 'secret.txt').write_text('no')
+            (pathlib.Path(tmp) / 'outside.json').write_text('{}')
+            with patch.object(app, 'MAP_ART_DIR', d.resolve()):
+                code, head, body = self.get('/mapart/tiles/manifest.json')
+                self.assertEqual((code, json.loads(body)['format']), (200, 'sg-slod-tiles/1'))
+                self.assertIn(b'application/json', head)
+                self.assertEqual(self.get('/mapart/secret.txt')[0], 404)              # only the art's file types
+                self.assertEqual(self.get('/mapart/../outside.json')[0], 404)         # nothing outside the folder
+                self.assertEqual(self.get('/mapart/%2e%2e/outside.json')[0], 404)
+                self.assertIn(b'"mapArt": "/mapart/"', self.get('/api/models3d')[2])
+
+
+def _playwright():
+    try:
+        import playwright.sync_api                                     # noqa: F401
+        return pathlib.Path('/usr/bin/chromium').is_file()
+    except ImportError:
+        return False
+
+
+@unittest.skipUnless(_playwright() and shutil.which('node'), 'playwright and chromium are not installed')
+class Page(unittest.TestCase):
+    """The map in a browser (headless Chromium): Hide all unticks every category and leaves nothing shown, whatever the
+    host carried over; Show all ticks them again."""
+    def test_hide_all_and_show_all(self):
+        import http.server
+        import tempfile
+        import threading
+        from playwright.sync_api import sync_playwright
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / 'ui').symlink_to(ROOT / 'ui')
+            (pathlib.Path(tmp) / 'page.html').write_text("""<!doctype html><meta charset="utf-8">
+<script type="importmap">{"imports": {"three": "./ui/vendor/three/build/three.module.min.js", "three/addons/": "./ui/vendor/three/examples/jsm/"}}</script>
+<div id="h" style="position:absolute;inset:0"></div>
+<script type="module">
+import {createMap3d} from './ui/map3d/map3d.js';
+window.got = [];
+window.ctl = await createMap3d(document.getElementById('h'), {dataBase: 'ui/map/', mode: 'app', on: new Set(['flamingos', 'hoops', 'cards', 'meteorites']),
+  onFilters: s => window.got.push([...s])});
+window.ready = true;
+</script>""")
+            handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=tmp, **k)
+            srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                with sync_playwright() as p:
+                    b = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+                    pg = b.new_page(viewport={'width': 1280, 'height': 800})
+                    pg.goto('http://127.0.0.1:%d/page.html' % srv.server_address[1])
+                    pg.wait_for_function('window.ready === true', timeout=90000)
+                    checked = "[...document.querySelectorAll('.lm3-tree input:checked')].length"
+                    self.assertGreater(pg.evaluate(checked), 0)
+                    pg.click('[data-act=all-off]')
+                    pg.wait_for_timeout(300)
+                    self.assertEqual(pg.evaluate(checked), 0)
+                    self.assertEqual(pg.evaluate("[...document.querySelectorAll('.lm3-tree input')].filter(i => i.indeterminate).length"), 0)
+                    self.assertEqual(pg.evaluate("document.querySelector('.lm3-shown').textContent"), '0 shown')
+                    self.assertEqual(pg.evaluate('window.got.at(-1)'), [])
+                    pg.click('[data-act=all-on]')
+                    pg.wait_for_timeout(300)
+                    groups = pg.evaluate("[...document.querySelectorAll('.lm3-tree [data-group-on]')].map(i => [i.dataset.groupOn, i.checked])")
+                    self.assertTrue(all(c for g, c in groups if g != 'spawns'), groups)
+                    self.assertNotIn('0 shown', pg.evaluate("document.querySelector('.lm3-shown').textContent"))
+                    b.close()
+            finally:
+                srv.shutdown()
 
 
 if __name__ == '__main__':

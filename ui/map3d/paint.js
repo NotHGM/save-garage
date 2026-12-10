@@ -98,6 +98,13 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
   ctx.fillStyle = terrain ? (night ? '#08101c' : '#174a7c') : pal.deep;
   ctx.fillRect(0, 0, w, h);
   const q = [x0, y1 - h * mpp, x0 + w * mpp, y1], one = mpp / px;
+  if (look.style === 'terrain' && P.sat) {                // the map art's picture: the roads are in it
+    ctx.fillStyle = look.night ? '#08101c' : P.sat.S.sea;
+    ctx.fillRect(0, 0, w, h);
+    P.sat.draw(ctx, x0, y1, mpp, w, h);
+    if (look.night) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#3a4a6e'; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over'; }
+    return;
+  }
   if (terrain) {
     const L = P.land, img = L.img, k = img.width / (L.xMax - L.xMin);
     const sx = (x0 - L.xMin) * k, sy = (L.yMax - y1) * k, sw = w * mpp * k, sh = h * mpp * k;
@@ -141,4 +148,71 @@ export function paint(ctx, P, x0, y1, mpp, w, h, px = 1, look = {}) {
 export function backdrop(look) {
   if (look.style === 'terrain') return look.night ? {sky: '#070b14', sea: '#08101c', haze: '#0b1424'} : {sky: '#a9c9e2', sea: '#174a7c', haze: '#b9d3e6'};
   return look.night ? {sky: '#070b14', sea: PAL_NIGHT.deep, haze: '#0c1422'} : {sky: '#9fd0e0', sea: PAL.deep, haze: '#a9d4e2'};
+}
+
+// The map art's top-down picture (data.js parseSat): createSat(S, onLoad) -> {draw(ctx, x0, y1, mpp, w, h): true when
+// every tile it wanted was there}. Draws on ctx in its own pixels (no transform) the box from x0 (west), y1 (north) at mpp
+// metres a pixel: the pyramid level whose pixels are as fine as the canvas's, each tile drawn when it has come, the
+// nearest coarser one standing in meanwhile; a tile that isn't there (open sea) leaves the sea colour. Tiles load a few
+// at a time, nearest the middle first, and the least used are let go; onLoad() runs as each one comes.
+export function createSat(S, onLoad, keep = 320) {
+  const cache = new Map();
+  let flight = 0;
+  const queue = [];
+  function want(z, x, y, pri) {
+    const key = z + '/' + x + '/' + y;
+    let t = cache.get(key);
+    if (t) { t.used = performance.now(); return t.st === 2 ? t : null; }
+    cache.set(key, t = {st: 0, img: null, used: performance.now(), z, x, y, pri});
+    queue.push(t);
+    return null;
+  }
+  function pump() {
+    queue.sort((a, b) => a.z - b.z || a.pri - b.pri);
+    while (flight < 8 && queue.length) {
+      const t = queue.shift();
+      if (t.st !== 0) continue;
+      t.st = 1; flight++;
+      const yi = S.southFirst ? 2 ** t.z - 1 - t.y : t.y;
+      fetch(S.path.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', yi), {credentials: 'omit', mode: 'cors', cache: 'force-cache'})
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => createImageBitmap(b))
+        .then(img => { t.img = img; t.st = 2; }, () => { t.st = 3; })
+        .finally(() => { flight--; pump(); onLoad?.(); });
+    }
+    if (cache.size > keep) {
+      const old = [...cache.values()].filter(t => t.st >= 2).sort((a, b) => a.used - b.used).slice(0, cache.size - keep);
+      for (const t of old) { t.img?.close?.(); cache.delete(t.z + '/' + t.x + '/' + t.y); }
+    }
+  }
+  return {
+    S,
+    draw(ctx, x0, y1, mpp, w, h) {
+      const side = S.box[2] - S.box[0];
+      const z = Math.max(S.zmin, Math.min(S.zmax, Math.ceil(Math.log2(side / (S.tile * mpp)) - 0.2)));
+      const n = 2 ** z, ts = side / n, px = ts / mpp;
+      const c0 = Math.max(0, Math.floor((x0 - S.box[0]) / ts)), c1 = Math.min(n - 1, Math.floor((x0 + w * mpp - S.box[0]) / ts));
+      const r0 = Math.max(0, Math.floor((S.box[3] - y1) / ts)), r1 = Math.min(n - 1, Math.floor((S.box[3] - (y1 - h * mpp)) / ts));
+      const cx = (c0 + c1) / 2, cy = (r0 + r1) / 2;
+      let done = true;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const dx = (S.box[0] + c * ts - x0) / mpp, dy = (y1 - (S.box[3] - r * ts)) / mpp;
+        const t = want(z, c, r, Math.hypot(c - cx, r - cy));
+        if (t) { ctx.drawImage(t.img, dx, dy, px + 0.6, px + 0.6); continue; }
+        if (cache.get(z + '/' + c + '/' + r)?.st === 3) continue;          // none there: the sea
+        done = false;
+        for (let up = 1; up <= 6 && z - up >= S.zmin; up++) {
+          const f = 2 ** up, pc = Math.floor(c / f), pr = Math.floor(r / f), p = cache.get((z - up) + '/' + pc + '/' + pr);
+          if (!p || p.st !== 2) continue;
+          const m = p.img.width / f;
+          ctx.drawImage(p.img, (c - pc * f) * m, (r - pr * f) * m, m, m, dx, dy, px + 0.6, px + 0.6);
+          break;
+        }
+      }
+      pump();
+      return done;
+    },
+    dispose() { for (const t of cache.values()) t.img?.close?.(); cache.clear(); queue.length = 0; },
+  };
 }

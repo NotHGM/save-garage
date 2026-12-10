@@ -67,6 +67,14 @@ STATIC_TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
                 '.gz': 'application/octet-stream'}
 
 
+# DEVELOPMENT ONLY, off unless set: SAVEGARAGE_MAP_ART_DIR=<folder> serves a staged copy of the Leonida map art (the
+# folder holding tiles/manifest.json and sat/meta.json, as the Save Garage assets site has them under map/) at /mapart/
+# from this server, and /api/models3d names it (mapArt), so the Teleport tab's map uses it in place of the assets
+# address; the page's policy stays 'self'. Without the variable, /mapart/ is a 404 like any unknown path.
+MAP_ART_DIR = Path(os.environ['SAVEGARAGE_MAP_ART_DIR']).resolve() if os.environ.get('SAVEGARAGE_MAP_ART_DIR') else None
+MAP_ART_TYPES = {'.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg',
+                 '.jpeg': 'image/jpeg', '.png': 'image/png', '.bin': 'application/octet-stream', '.gz': 'application/octet-stream'}
+
 GTA_TITLES = list(gtatitles.KNOWN)      # GTA VI title IDs (regions); PPSA29660: GarlicSaves treats it as GTA VI too
 # the World tab's edits: world.py (time, health, armour), player.py (each character and the relationship), levels.py
 # (strength, cardio and focus), growth.py (the four capacity bars), fog.py (the map), and teleport.py (where the player
@@ -6890,7 +6898,10 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
         if path == '/api/models3d':                    # 3D: where the Save Garage 3D models are (static)
-            return self._send(200, models3d.index(CFG))
+            out = models3d.index(CFG)
+            if MAP_ART_DIR:                            # dev only: the map art served from this computer (see MAP_ART_DIR)
+                out = dict(out, mapArt='/mapart/')
+            return self._send(200, out)
         if path == '/api/outfit-art':                  # local user-supplied outfit screenshots (read only, never cached)
             try:
                 return self._send(200, outfit_art_manifest())
@@ -7027,6 +7038,11 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, raw=slot_stats(slot))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+        if MAP_ART_DIR and path.startswith('/mapart/'):   # dev only (MAP_ART_DIR): a staged map art folder, read only
+            f = (MAP_ART_DIR / path[len('/mapart/'):]).resolve()
+            if MAP_ART_DIR not in f.parents or not f.is_file() or f.suffix.lower() not in MAP_ART_TYPES:
+                return self._send(404, {'error': 'not_found'})
+            return self._send(200, raw=f.read_bytes(), ctype=MAP_ART_TYPES[f.suffix.lower()], headers={'X-Content-Type-Options': 'nosniff'})
         base, rel = UI, path.lstrip('/')
         f = (base / (rel or 'index.html')).resolve()
         if base.resolve() not in f.parents or not f.is_file():
