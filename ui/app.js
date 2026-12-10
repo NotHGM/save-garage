@@ -8158,7 +8158,7 @@
   function clKeep(file, who, own) {
     if (!own?.records || !Object.keys(own.records).length) return;
     const all = clAll();
-    all[`${file}|${who}`] = {records: own.records, size: own.size, at: Date.now()};
+    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), at: Date.now()};
     try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
   }
   const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
@@ -8171,7 +8171,9 @@
         const recs = Object.fromEntries(Object.entries(v.restore.records).filter(([k, l]) => clHex(k) && Array.isArray(l)
           && l.every(p => Array.isArray(p) && p.length === 2 && clHex(p[0]) && clHex(p[1]))));
         const size = Number.isInteger(v.restore.size) && v.restore.size > 0 ? {size: v.restore.size} : {};
-        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size}};
+        const worn = v.restore.worn && clHex(v.restore.worn.active) && clHex(v.restore.worn.last)   // the outfit pointers (a confirmed look moves them)
+          ? {worn: {active: v.restore.worn.active, last: v.restore.worn.last}} : {};
+        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn}};
       } else if (typeof v.preset === 'string' && v.preset) {
         const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
         if (parts.length) out[who] = {preset: v.preset, parts};
@@ -8191,6 +8193,7 @@
     const outfit = p.outfit ? `<button type="button" class="btn small quiet" data-act="cl-outfit" data-who="${who}" data-id="${esc(p.id)}" ${on && room ? '' : 'disabled'} title="${esc(T(room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('hanger')}<span>${esc('Add the outfit to a free slot')}</span></button>` : '';
     const notes = [];
     if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
+    if (p.confirmed) notes.push(`<li>${esc('Matches a save confirmed working on PS5 and Xbox.')}</li>`);   // charlooks CW: the look of a working save
     if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
     if (p.left?.length) notes.push(`<li>${esc(p.left.length === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(p.left.length)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
     return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span></span>
@@ -8257,7 +8260,7 @@
     } else if (a === 'cl-restore') {
       const kept = clKept(s.file, who);
       if (!kept) return;
-      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {})}});
+      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {})}});
     } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_PARTS]});
     else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
       if (!wdExp()) return;

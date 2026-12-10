@@ -23,6 +23,7 @@ import featurelib as fl
 import player as P
 import savedit
 import test_outfits as T
+import test_mandysave_157 as MS
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -128,7 +129,7 @@ def save(extra=None):
     rec = {LOOK: (look, 0, 0), LOOK2: (look[:12], 0, 0), OUTFIT: ([(0x239be3cc, BASE)], T.OUTFIT, 0)}
     rec.update(extra or {})
     jl = [(int(k, 16), BASE) for g in ('face', 'hair', 'body') for k in L.OWN_LOOK['jason'][g]] + [(0x6f26d753, BASE)]
-    return T.save(app=T.appearance(lucia=rec, jason={LOOK: (jl, 0, 0)}))
+    return T.save(app=MS.appearance(rec, {LOOK: (jl, 0, 0)}))          # with the game's 23-entry render cache
 
 
 def kits(b, who, slot):
@@ -154,10 +155,12 @@ class Decode(unittest.TestCase):
         self.assertEqual(struct.unpack('<f', struct.pack('<I', 0x3F800000))[0], 1.0)
 
     def test_files_are_the_presets(self):
-        """Every game item of each file is in its preset (look group or outfit) in the file's state, in order; the three
-        menu entries aren't; and each look piece has the role 01-decode.md gives it."""
+        """Every game item of each file is in its pick in the generated data (look group or outfit) in the file's state,
+        in order; the three menu entries aren't; and each look piece has the role 01-decode.md gives it. (The write uses
+        the working saves' looks for these two instead: test_mandysave_157.)"""
         for pid, text in (('vicki', VICKI), ('mandy', MANDY)):
-            p = L.PRESETS[('lucia', pid)]
+            p = next(x for x in C.PRESETS if x['id'] == pid)
+            self.assertTrue(L.PRESETS[('lucia', pid)]['confirmed'])
             self.assertEqual(p['src'], 'pick')
             items = [(h, s) for h, s in pairs(text) if not h.startswith('f0f1')]
             self.assertEqual(len(pairs(text)) - len(items), 3)
@@ -209,10 +212,11 @@ class Decode(unittest.TestCase):
 
 class Write(unittest.TestCase):
     def test_vicki_on_lucia(self):
+        """A look from the game's data (Andrea; Vicki and Mandy are the working saves' looks, test_mandysave_157)."""
         b = save()
-        out, log = go(b, preset='vicki')
+        out, log = go(b, preset='andrea')
         new = kits(out, 'lucia', LOOK)
-        p = L.PRESETS[('lucia', 'vicki')]
+        p = L.PRESETS[('lucia', 'andrea')]
         want = [tuple(k) for k in p['face']]
         self.assertEqual(new[:len(want)], want)                       # her face's place: the start of the record
         for g in ('face', 'hair', 'body'):
@@ -232,23 +236,23 @@ class Write(unittest.TestCase):
         for i, (x, y) in enumerate(zip(s0.secs, s1.secs)):
             if i != s0.index(P.LOOKS):
                 self.assertEqual(x, y)
-        self.assertEqual(L.read(out)['characters']['lucia']['now'], 'vicki')
-        self.assertEqual(go(out, preset='vicki'), (out, []))                            # the same edit again: nothing
+        self.assertEqual(L.read(out)['characters']['lucia']['now'], 'andrea')
+        self.assertEqual(go(out, preset='andrea'), (out, []))                           # the same edit again: nothing
 
     def test_parts(self):
         """Only the groups picked change: hair alone leaves her face and body as they were."""
         b = save()
-        out, _ = go(b, preset='mandy', parts=['hair'])
+        out, _ = go(b, preset='andrea', parts=['hair'])
         new, old = kits(out, 'lucia', LOOK), kits(b, 'lucia', LOOK)
         self.assertEqual([k for k in new if L.group_of('lucia', k[0]) != 'hair'], [k for k in old if L.group_of('lucia', k[0]) != 'hair'])
-        self.assertEqual([k for k in new if L.group_of('lucia', k[0]) == 'hair'], [tuple(k) for k in L.PRESETS[('lucia', 'mandy')]['hair']])
+        self.assertEqual([k for k in new if L.group_of('lucia', k[0]) == 'hair'], [tuple(k) for k in L.PRESETS[('lucia', 'andrea')]['hair']])
         self.assertEqual(L.read(out)['characters']['lucia']['now'], 'own')               # her own face is still on
 
     def test_round_trip_byte_exact(self):
         """Apply a look (and another over it), then put the kept copy back: the save is the original, byte for byte."""
         b = save()
         own = L.read(b)['characters']['lucia']['own']
-        self.assertEqual(set(own['records']), {'%08x' % LOOK, '%08x' % LOOK2})
+        self.assertEqual(set(own['records']), {'%08x' % LOOK, '%08x' % LOOK2, '9d26590d'})    # and the worn record
         self.assertEqual(own['size'], len(b))
         out, _ = go(b, preset='vicki')
         out, _ = go(out, preset='mandy', parts=['face', 'body'])
@@ -348,9 +352,10 @@ class Write(unittest.TestCase):
         v = next(p for p in r['presets']['lucia'] if p['id'] == 'vicki')
         self.assertEqual(v['outfit']['allowUnwritten'], True)
         self.assertEqual(v['outfit']['label'], 'cbe62f7c')
-        self.assertEqual(sorted(map(tuple, v['left'])), [('222a479c', '9dbbfb97'), ('25a82663', '3b8f741e')])
-        m = next(p for p in r['presets']['lucia'] if p['id'] == 'mandy')
-        self.assertIn(['f7b47268', '0ca9532a'], m['outfit']['kits'])           # no_belt: a state the game writes
+        self.assertEqual(v['left'], [])                                   # the working save's outfit: all in 'base'
+        a = next(p for p in r['presets']['lucia'] if p['id'] == 'andrea')
+        self.assertTrue(all(k[1] in L.OUTFIT_STATES for k in a['outfit']['kits']))
+        self.assertTrue(all(k[1] not in L.OUTFIT_STATES for k in a['left']))
         self.assertFalse(any(p['id'] == 'own' and p['outfit'] for p in r['presets']['lucia']))
 
 
