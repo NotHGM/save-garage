@@ -1375,7 +1375,8 @@ CALLABLE = frozenset(mh for mh, m in MODELS.items()
 # industrial, emergency, utility, transport, off-road, other land vehicles and bikes. Trains, trailers and Unclassified
 # stay out (the wheelchair that crashed the game is Unclassified), as do HELD_BACK and the edition cars. A call needs
 # "experimental": true already; read() marks these 'callableExp' (not 'callable', which stays the PS5-tested set) and the
-# page shows CRASH_WARN_TEXT on each of them. CALL_ANY is what an add may call and what is read as called.
+# page shows CRASH_WARN_TEXT on each of them. CALL_ANY is what an add may call; reading a record stays as before (CALLABLE),
+# so a police look of the same class parked in a garage is read exactly as it was.
 CALL_CLASSES_EXP = ('Off-Road Vehicles', 'Trucks', 'Industrial', 'Emergency', 'Utility', 'Transport Vehicles',
                     'Other land vehicles', 'Watercraft', 'SUVs', 'Bikes')
 CALLABLE_EXP = frozenset(mh for mh, m in MODELS.items()
@@ -2870,7 +2871,7 @@ def _move_why(v, r, main_garage, recs, rec_by_id):
     if r['cols'][V_BITS] & MOVE_OUT_BITS:
         return 'car_out'
     mh, modded, _slot = _display_model(r, recs, rec_by_id)
-    if modded or mh in CALL_ANY or mh in AIRCRAFT:
+    if modded or mh in CALLABLE or mh in AIRCRAFT:   # a widened call (CALLABLE_EXP) is modded already: the record names another model
         return 'called_car'
     par = v['by_guid'].get(r['parent_guid'])
     if GARAGES.get(par['item'] if par else None, 0) < 2:
@@ -4818,7 +4819,7 @@ def _car_trackers(v, recs):
         raw = _record_raw(recs[hits[0]]) if len(hits) == 1 else None
         words = record_words(raw) if raw is not None else None
         rmodel = _record_model(raw) if raw is not None else None
-        called = rmodel in CALL_ANY                      # an aircraft or military vehicle: its own tracker words too
+        called = rmodel in CALLABLE                      # an aircraft or military vehicle: its own tracker words too
         tw = [w for w in words or () if w in TRACKER_WORDS or (called and w in CALLED_TRACKER_WORDS)]
         trows = [k for k in v['kids'].get(r['guid'], ()) if k['item'] in TRACKER_ITEMS]
         if not tw and not trows:
