@@ -7458,5 +7458,9 @@
 "Character looks are experimental: turn on Experimental options in Wardrobe and gear first.": "キャラクターの外観は実験的な機能です：まず「ワードローブと装備」で実験的なオプションをオンにしてください。",
 "The game’s own disguise for Jason in a story look, made only of his own pieces.": "ストーリーの外観でゲーム自体が Jason に用意した変装です。本人のアイテムだけでできています。",
 "The game’s own disguise for Lucia in a story look, made only of her own pieces.": "ストーリーの外観でゲーム自体が Lucia に用意した変装です。本人のアイテムだけでできています。",
-"While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.": "別のキャラクターの外観を適用している間は、理髪店とストーリーの髪型で髪を変更できません。先に本人の外観に戻してください。"
+"While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.": "別のキャラクターの外観を適用している間は、理髪店とストーリーの髪型で髪を変更できません。先に本人の外観に戻してください。",
+"This save’s image has a size the encrypt service can’t rebuild, so Save Garage didn’t send it. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. In the game, make a new manual save in an empty slot, download it, and make your edits on that one. If it happens again, report it with what Show details lists.": "このセーブデータのイメージは、暗号化サービスが作り直せないサイズのため、Save Garage は送信しませんでした。原因はあなたの編集ではなく、元のセーブデータはそのまま残っており、PS5 上でも何も変わっていません。ゲーム内で空のスロットに新しく手動セーブをして、それをダウンロードし、そのセーブデータに編集を加えてください。また起きた場合は、「詳細を表示」の内容を添えて報告してください。",
+"This save’s image has a size the service can’t rebuild. Your edit isn’t the cause, and nothing on your PS5 changed.": "このセーブデータのイメージは、サービスが作り直せないサイズです。編集が原因ではなく、PS5上のものは何も変わっていません。",
+"In the game, make a new manual save in an empty slot.": "ゲーム内で空のスロットに新しく手動セーブをしてください。",
+"Download it, then make your edits on that one.": "それをダウンロードして、そのセーブデータに編集を加えてください。"
 }

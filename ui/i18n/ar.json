@@ -7458,5 +7458,9 @@
 "Character looks are experimental: turn on Experimental options in Wardrobe and gear first.": "مظاهر الشخصيات ميزة تجريبية: فعّل أولًا الخيارات التجريبية في خزانة الملابس والعتاد.",
 "The game’s own disguise for Jason in a story look, made only of his own pieces.": "تنكّر اللعبة الخاص بـ Jason في مظهر من القصة، مصنوع من قطعه الخاصة فقط.",
 "The game’s own disguise for Lucia in a story look, made only of her own pieces.": "تنكّر اللعبة الخاص بـ Lucia في مظهر من القصة، مصنوع من قطعها الخاصة فقط.",
-"While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.": "ما دام مظهر شخصية أخرى مطبقًا، لا يمكن للحلاق ولا لتسريحات القصة تغيير الشعر: أعِد المظهر الأصلي أولًا."
+"While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.": "ما دام مظهر شخصية أخرى مطبقًا، لا يمكن للحلاق ولا لتسريحات القصة تغيير الشعر: أعِد المظهر الأصلي أولًا.",
+"This save’s image has a size the encrypt service can’t rebuild, so Save Garage didn’t send it. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. In the game, make a new manual save in an empty slot, download it, and make your edits on that one. If it happens again, report it with what Show details lists.": "صورة ملف الحفظ هذا لها حجم لا تستطيع خدمة التشفير إعادة بنائه، لذلك لم يرسلها Save Garage. تعديلك ليس السبب، وحفظك الأصلي باقٍ كما كان ولم يتغير شيء على PS5. في اللعبة، أنشئ حفظًا يدويًا جديدًا في خانة فارغة، ونزّله، ثم أجرِ تعديلاتك عليه. إذا تكرر ذلك، فأبلغ عنه مع ما يعرضه \"إظهار التفاصيل\".",
+"This save’s image has a size the service can’t rebuild. Your edit isn’t the cause, and nothing on your PS5 changed.": "صورة ملف الحفظ هذا لها حجم لا تستطيع الخدمة إعادة بنائه. تعديلك ليس السبب، ولم يتغير شيء على جهاز PS5.",
+"In the game, make a new manual save in an empty slot.": "في اللعبة، أنشئ حفظًا يدويًا جديدًا في خانة فارغة.",
+"Download it, then make your edits on that one.": "نزّله، ثم أجرِ تعديلاتك عليه."
 }

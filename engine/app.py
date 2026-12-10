@@ -1171,7 +1171,9 @@ GARLIC_REFUSED = {'rate_limited': 'garlic_rate_limited', 'key_disabled': 'garlic
 # message is known gets its own code; any other stays 'internal' with its traceback. 'Cannot finalize the populated CoW
 # image' is the encrypt worker's last step (GarlicTransfer worker.c, chives_ppr_convert_cow): the filled image could not
 # be grown to its size and given its system region on the worker's console. What Save Garage sends is checked for that
-# step before it goes (encsave.check_cow, enc_cow_layout), so this one is the worker's; nothing was made or changed.
+# step before it goes (encsave.check_cow: enc_cow_layout, and from 1.57.0 enc_cow_size for a data region the worker
+# can't finish, which normalize_allocation fixes on a geometry it knows), so this one is the worker's; nothing was made
+# or changed.
 JOB_FAILED_CODES = (('populated CoW image', 'enc_cow_failed'),)
 
 
@@ -3896,7 +3898,8 @@ def prepare_encrypt(mod, slot):
     """The checks and fixes an edited save's folder gets on this computer before it is encrypted, run as the edits are
     saved (1.56.0), so a folder the encrypt would refuse is said then and not at the send-back: room for the save packed
     (make_room) and its param.sfo declaring the image (normalize_allocation, which also checks the encrypt worker can
-    rebuild it: encsave.check_cow, enc_cow_layout). encrypt_slot does both again; a second time changes nothing."""
+    rebuild it: encsave.check_cow, enc_cow_layout and enc_cow_size). This is before the Send back step says to delete
+    the PS5 save. encrypt_slot does both again; a second time changes nothing."""
     make_room(mod, slot['inner'])
     normalize_allocation(mod, slot['file'])
 
@@ -6496,8 +6499,12 @@ def job_enc_export(selection, account, backend):
         out = work / ('out-' + name)
         backend.encrypt(z, made['account'], str(out), on_status=lambda s: log('encrypt: ' + s))
         stage('enc_checking')
+        # the size of the image it came from, or the one normalize_allocation made it so the encrypt worker can finish
+        # it (1.57.0, encsave.cow_unaligned: 163 -> 160 blocks)
+        blocks = made['allocation'].get('newImageBlocks')
+        size = blocks * encsave.PFS_BLOCK if blocks and blocks != made['allocation'].get('imageBlocks') else info['size']
         try:
-            encsave.check_result(str(out), info['size'])
+            encsave.check_result(str(out), size)
         except encsave.EncSaveError as e:
             raise Fail(e.code, e.detail)
         risk = bool(allocation_warning(out, made['allocation'], name))
@@ -6505,7 +6512,7 @@ def job_enc_export(selection, account, backend):
         shutil.rmtree(exp, ignore_errors=True)
         exp.mkdir()
         os.replace(out, exp / name)
-        meta = {'name': name, 'size': info['size'], 'account': made['account'], 'accountChanged': made['accountChanged'],
+        meta = {'name': name, 'size': size, 'account': made['account'], 'accountChanged': made['accountChanged'],
                 'time': made['time'], 'created': int(time.time()), 'jsavSha256': hashlib.sha256(jsav).hexdigest(),
                 'cloudRisk': risk}
         (exp / 'export.json').write_text(json.dumps(meta), 'utf-8')

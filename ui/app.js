@@ -503,6 +503,9 @@
     enc_bad_layout: 'The decrypted copy describes its image in a way that doesn’t add up, so Save Garage won’t encrypt it. The save on your PS5 is unchanged. Try again later.',
     // the encrypt worker's CoW rebuild (engine/encsave.py check_cow; JobFailed 'Cannot finalize the populated CoW image')
     enc_cow_layout: 'The decrypted copy describes an image the encrypt worker can’t rebuild, so Save Garage didn’t send it. Your original save is kept as it was and nothing on your PS5 changed. Decrypt the save again, then try once more. If it happens again, keep using your original save and report it with what Show details lists.',
+    // 1.57.0: a data region the worker takes but can't finish (engine/encsave.py cow_unaligned), on a geometry
+    // normalize_allocation doesn't know well enough to make the size it can; checked as the edits are saved
+    enc_cow_size: 'This save’s image has a size the encrypt service can’t rebuild, so Save Garage didn’t send it. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. In the game, make a new manual save in an empty slot, download it, and make your edits on that one. If it happens again, report it with what Show details lists.',
     enc_cow_failed: 'The encrypt worker couldn’t finish the PS5 save image (its last step failed on the worker’s own console), so nothing was made. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. Try again in a few minutes. Save Garage hands this job to its backup service, or to your own PS5 helper, when that is on in Settings: turn it on if it is off, then try again. If it keeps failing, keep using your original save and report it with what Show details lists.',
     enc_bad_result: 'The encrypted save that came back isn’t a whole PS5 save image, so it wasn’t kept. Try again.',
     enc_not_open: 'No encrypted save is open. Open one first.',
@@ -776,6 +779,8 @@
     enc_decrypt_failed: {title: 'Your save couldn’t be unlocked this time', why: ERR.enc_decrypt_failed, steps: PB_WAIT_TRY},
     enc_cow_failed: {title: 'Your save couldn’t be locked again', why: 'The service that locks the save for your PS5 failed on its last step. Your edit isn’t the cause, and nothing on your PS5 changed.',
       steps: ['Wait a few minutes, then try again.', 'If it keeps failing, keep using your original save.', PB_SUPPORT]},
+    enc_cow_size: {title: 'Your save couldn’t be locked again', why: 'This save’s image has a size the service can’t rebuild. Your edit isn’t the cause, and nothing on your PS5 changed.',
+      steps: ['In the game, make a new manual save in an empty slot.', 'Download it, then make your edits on that one.', PB_SUPPORT]},
     enc_cow_layout: {title: 'Your save couldn’t be locked again', why: 'The unlocked copy describes its save in a way the service can’t rebuild. Nothing on your PS5 changed.',
       steps: ['Open the encrypted save again, so it is unlocked again.', 'Try once more.', 'If it happens again, keep using your original save. ' + PB_SEND]},
     // Xbox (ui/xbox-download.js)

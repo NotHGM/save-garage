@@ -1020,7 +1020,7 @@ until Save Garage is signed in.
 
 Encrypt once, at send time (1.56.0). `/api/patch`, `/api/patch-many`, `/api/cloud-fix` and a recovery keep the edited
 save on this computer (stages `patching` or `repacking`, then `ready_to_upload`), with the checks the encrypt needs run
-then (`enc_bad_layout`, `enc_cow_layout`); nothing goes to GarlicSaves. `/api/upload` encrypts every save edited since
+then (`enc_bad_layout`, `enc_cow_layout`, `enc_cow_size`); nothing goes to GarlicSaves. `/api/upload` encrypts every save edited since
 it was last encrypted, once, as it starts: its first stages are `encrypting` and `importing` (with `job.slotFile`, and
 `job.slotIndex` and `job.slotCount` for several saves), and `job.encrypts` says how many saves it encrypts (0: it
 starts at `preparing`). An encrypt that fails ends the send-back there, naming the save, before anything goes to the
@@ -2427,6 +2427,15 @@ What a PS5 needs from the image (seen on a jailbroken PS5, 2 December 2026):
   `Cannot finalize the populated CoW image` (its last step failed on its console) is `enc_cow_failed`, not `internal`;
   from GarlicSaves it is tried once on the fallback (the backup service or the PS5 helper, when allowed), and when that
   fails too GarlicSaves' error is the one shown.
+- The data region (1.57.0). The worker takes a data region (`block_count - fs_ext`) that isn't a whole number of 16
+  blocks, fills its PFS at the 16 below, and its last step then fails on every console, every try (`enc_cow_failed`):
+  each one reported was an image an older GarlicSaves packed at about 10.2 MiB and the repair above made declare it
+  (162, 163 and 173 blocks: 98, 99 and 109 + 64). Every image the game writes has a whole number. So
+  `encsave.check_allocation` gives such an image, on the PS5 geometry it knows, status `align` (or a `repair` that
+  needs it too) and `normalize_allocation` makes it the image the worker fills: data region rounded down to 16 blocks,
+  `pfs.block_count`, `original_image_size_bytes` and SAVEDATA_BLOCKS with it (163 to 160 blocks, 96 + 64), all written
+  or none. Any other such folder is refused as the edits are saved, before the Send back step says to delete the PS5
+  save (`enc_cow_size`; `encsave.check_cow`). The export checks the image back against the new size.
 
 Endpoints:
 
@@ -2457,7 +2466,7 @@ Errors, HTTP 409 or a job's `error.code`: `enc_not_image`, `enc_bad_name` (renam
 `enc_no_upload`, `enc_decrypt_bad`, `enc_decrypt_bad_backup` (1.52.0: the backup service's copy was damaged too),
 `save_layout_changed`, `enc_no_keystone`, `enc_no_sfo`, `enc_no_template`,
 `enc_no_layout`, `enc_bad_template`, `enc_bad_sfo`, `enc_no_account`, `enc_bad_account`, `enc_bad_checksum`,
-`enc_size_changed`, `enc_bad_layout`, `enc_cow_layout`, `enc_cow_failed`, `enc_bad_result`, `save_autosave_too_big`, `enc_not_open`, `enc_no_export`, `not_signed_in`, `selection_changed`,
+`enc_size_changed`, `enc_bad_layout`, `enc_cow_layout`, `enc_cow_size`, `enc_cow_failed`, `enc_bad_result`, `save_autosave_too_big`, `enc_not_open`, `enc_no_export`, `not_signed_in`, `selection_changed`,
 `bad_slot`, `busy`, and the GarlicSaves codes of a download's decrypt.
 
 ## Signing in to GarlicSaves

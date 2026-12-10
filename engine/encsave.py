@@ -441,9 +441,24 @@ def image_geometry(layout):
 # fs_ext < block_count, data blocks (block_count - fs_ext) at least 2, backup_header_count 1, and the image size is
 # block_count blocks. The rest of what makes the last step fail (the filled image's header changed, the grow, the ioctl)
 # is on the worker's console, not in what is sent: cow_problem checks what is, and app.py names the worker's message
-# (enc_cow_failed) for the rest. normalize_allocation changes SAVEDATA_BLOCKS only, never chives.json's "pfs".
+# (enc_cow_failed) for the rest. normalize_allocation changes SAVEDATA_BLOCKS only, never chives.json's "pfs", except
+# for the one geometry below.
+#
+# 1.57.0, the data region (enc_cow_failed, lepix66 on 8 Dec, __chanhyun and others on 9-10 Dec): the worker accepts a
+# data region (block_count - fs_ext) that isn't a whole number of 16 blocks, fills its PFS at the 16 below it, and its
+# last step fails on every console, GarlicSaves' and the backup service's alike, every try. Each enc_cow_failed whose
+# Show details gave the counts was such an image: 162, 163 and 173 blocks (98, 99 and 109 + 64), saves edited with an
+# older Save Garage, which GarlicSaves had once packed into ~10.2 MiB images (pull request #87) and the 1.50.0 repair
+# had made declare it (35 + 2 x 64 -> 99 + 64). Every geometry the game writes (64 + 64, 160 + 160, 48 + 48) has a
+# whole number and goes through, as does 96 + 64, the image someasshole's repair was tested with on a PS5. So an image
+# like that, on a PS5 geometry we know, is made the image the worker fills anyway: data region (block_count - fs_ext)
+# & ~0xF, and block_count, original_image_size_bytes and SAVEDATA_BLOCKS (param.sfo and chives.json's "sfo" copy) with
+# it, 163 -> 160 blocks (96 + 64). Nothing the save holds gets less room than the worker gave it before, and the image
+# still declares its own size (CE-100028-1). Any other such image is refused as the edits are saved (enc_cow_size),
+# never left to fail at the worker after the Send back step's delete step.
 COW_BLOCK = 0x10000                              # CMP_PFS_NATIVE_BLOCK_BYTES
 COW_MAX_BLOCKS = 0xFFFFFFFF                      # the ioctl's counts are 32-bit
+COW_ALIGN = 16                                   # the filled PFS is data_blocks & ~0xF blocks (pfs_rebuild.c)
 
 
 def cow_geometry(top):
@@ -498,20 +513,40 @@ def cow_problem(geo):
     return None
 
 
-def check_cow(top):
+def cow_unaligned(geo):
+    """Why the encrypt worker's last step fails on geometry geo though it takes it (cow_problem None), as text, or None:
+    a data region (block_count - fs_ext) of COW_ALIGN blocks or more that isn't a whole number of them, so the PFS it
+    fills (the COW_ALIGN below) isn't the data region it then asks the kernel for (1.57.0, enc_cow_failed)."""
+    if not geo or not _count(geo.get('fsExt')) or not _count(geo.get('blocks')):
+        return None
+    data = geo['blocks'] - geo['fsExt']
+    if data < COW_ALIGN or not data % COW_ALIGN:
+        return None
+    return '%s: %d data blocks (%d - %d), not a whole number of %d: the worker fills %d and its last step fails' % (
+        geo.get('source', 'chives.json'), data, geo['blocks'], geo['fsExt'], COW_ALIGN, data - data % COW_ALIGN)
+
+
+def check_cow(top, size=True):
     """EncSaveError('enc_cow_layout') when the encrypt worker would refuse to rebuild the folder top's image (cow_problem),
-    so it is never sent; else None."""
-    problem = cow_problem(cow_geometry(top))
+    and with size EncSaveError('enc_cow_size') when it would take it and fail at its last step (cow_unaligned), so it
+    is never sent; else None."""
+    geo = cow_geometry(top)
+    problem = cow_problem(geo)
     if problem:
         raise EncSaveError('enc_cow_layout', problem)
+    odd = cow_unaligned(geo) if size else None
+    if odd:
+        raise EncSaveError('enc_cow_size', odd)
 
 
 def check_allocation(top):
     """What normalize_allocation would do with the decrypted folder top, without changing it: a dict with 'status' ('ok',
-    'repair', 'mismatch' or 'unchecked'), and for a checked folder 'imageBlocks', 'imageBytes', 'savedata', 'system' and
-    'newSavedata'; 'mismatch' (an image the counts don't explain, which is sent as it is, with a warning) and 'unchecked'
-    also give 'why'. EncSaveError('enc_bad_layout') for a geometry that contradicts itself, enc_bad_sfo for a param.sfo
-    that can't be read."""
+    'repair', 'align', 'mismatch' or 'unchecked'), and for a checked folder 'imageBlocks', 'imageBytes', 'savedata',
+    'system', 'newSavedata' and 'newImageBlocks'; 'mismatch' (an image the counts don't explain, which is sent as it is,
+    with a warning) and 'unchecked' also give 'why'. 'align' (1.57.0): an image as declared whose data region the encrypt
+    worker can't finish (cow_unaligned), made the image it fills (_aligned); a 'repair' can need that as well, and then
+    gives a 'newImageBlocks' other than 'imageBlocks' too. EncSaveError('enc_bad_layout') for a geometry that contradicts
+    itself, enc_bad_sfo for a param.sfo that can't be read."""
     try:
         with open(os.path.join(top, 'sce_sys', 'param.sfo'), 'rb') as f:
             sfo = f.read()
@@ -525,14 +560,14 @@ def check_allocation(top):
         return {'status': 'unchecked', 'why': 'chives.json gives no PS5 image geometry'}
     savedata, system = counts
     out = {'imageBlocks': geo['blocks'], 'imageBytes': geo['bytes'], 'savedata': savedata, 'system': system,
-           'newSavedata': savedata}
+           'newSavedata': savedata, 'newImageBlocks': geo['blocks']}
     detail = 'image %d blocks, param.sfo %d savedata + %d system' % (geo['blocks'], savedata, system)
     if geo['blockSize'] != PFS_BLOCK:
         raise EncSaveError('enc_bad_layout', detail + ', blocks of %d bytes' % geo['blockSize'])
     if geo['sfo'] is not None and geo['sfo'] != (savedata, system):
         return dict(out, status='mismatch', why=detail + ', chives.json says %r + %r' % geo['sfo'])
     if geo['blocks'] == savedata + system:
-        return dict(out, status='ok')
+        return _aligned(top, geo, dict(out, status='ok'))
     if geo['blocks'] == savedata + 2 * system:
         trusted = (geo['version'] == PS5_PFS_VERSION and geo['mode'] == PS5_PFS_MODE and geo['fsExt'] == system)
         if not trusted:
@@ -540,8 +575,27 @@ def check_allocation(top):
         cow = cow_problem(cow_geometry(top))          # only repaired when the encrypt worker can rebuild it as it is
         if cow:
             return dict(out, status='mismatch', why=detail + ', not repaired: the encrypt worker would refuse it (%s)' % cow)
-        return dict(out, status='repair', newSavedata=geo['blocks'] - system)
+        return _aligned(top, geo, dict(out, status='repair', newSavedata=geo['blocks'] - system))
     return dict(out, status='mismatch', why=detail)
+
+
+def _aligned(top, geo, out):
+    """check_allocation's 'ok' or 'repair' report out, for the image geo (image_geometry) of the folder top, with the image
+    made the one the encrypt worker fills (1.57.0, the notes at COW_ALIGN): when its data region isn't a whole number of
+    COW_ALIGN blocks (cow_unaligned) on a PS5 geometry we know (PFS version 2, mode 13, fs_ext SYSTEM_BLOCKS, and one the
+    worker takes, cow_problem), 'newSavedata' becomes the data region rounded down to COW_ALIGN and 'newImageBlocks' that
+    plus the system region, an 'ok' becoming 'align'. Any other such folder is left as it is: check_cow refuses it."""
+    system = out['system']
+    cow = cow_geometry(top)
+    if not cow_unaligned(cow) or cow.get('source') != 'chives.json' or cow_problem(cow):
+        return out
+    if not (geo['version'] == PS5_PFS_VERSION and geo['mode'] == PS5_PFS_MODE and geo['fsExt'] == system
+            and cow['fsExt'] == system and cow['blocks'] == geo['blocks']):
+        return out
+    data = geo['blocks'] - system
+    data -= data % COW_ALIGN
+    return dict(out, status='align' if out['status'] == 'ok' else out['status'], newSavedata=data,
+                newImageBlocks=data + system)
 
 
 def _replace(path, data):
@@ -553,15 +607,19 @@ def _replace(path, data):
 
 def normalize_allocation(top):
     """Make the decrypted folder top (a copy about to be encrypted, never the source kept for Undo) declare the image it
-    will become: check_allocation, and for 'repair' SAVEDATA_BLOCKS set to image - system in sce_sys/param.sfo and in
-    chives.json's "sfo" copy, both written or neither, then read back. Idempotent: a repaired folder checks 'ok'.
-    Returns check_allocation's dict, with 'status' 'repaired' when it changed something. EncSaveError('enc_cow_layout'),
-    with nothing changed, for a folder the encrypt worker would refuse to rebuild (check_cow), repaired or not; a geometry
-    that contradicts itself is check_allocation's enc_bad_layout first."""
+    will become: check_allocation, and for 'repair' or 'align' SAVEDATA_BLOCKS set to newSavedata in sce_sys/param.sfo
+    and in chives.json's "sfo" copy, and when the image changes size ('newImageBlocks', 1.57.0) chives.json's
+    pfs.block_count and original_image_size_bytes with it, all written or none, then read back. Idempotent: a repaired
+    folder checks 'ok'. Returns check_allocation's dict, with 'status' 'repaired' when it changed something.
+    EncSaveError('enc_cow_layout'), with nothing changed, for a folder the encrypt worker would refuse to rebuild, and
+    enc_cow_size for one whose last step it would fail (check_cow), repaired or not; a geometry that contradicts itself
+    is check_allocation's enc_bad_layout first."""
     report = check_allocation(top)
-    check_cow(top)
-    if report['status'] != 'repair':
+    check_cow(top, size=False)
+    if report['status'] not in ('repair', 'align'):
+        check_cow(top)
         return report
+    resize = report['newImageBlocks'] != report['imageBlocks']
     sfo_path, layout_path = os.path.join(top, 'sce_sys', 'param.sfo'), os.path.join(top, 'chives.json')
     with open(sfo_path, 'rb') as f:
         old_sfo = f.read()
@@ -569,16 +627,20 @@ def normalize_allocation(top):
     with open(layout_path, 'rb') as f:
         old_layout = f.read()
     layout = json.loads(old_layout.decode('utf-8'))
-    new_layout = None
-    if isinstance(layout.get('sfo'), dict) and 'savedata_blocks' in layout['sfo']:
+    copy = isinstance(layout.get('sfo'), dict) and 'savedata_blocks' in layout['sfo']
+    if copy:
         layout['sfo']['savedata_blocks'] = report['newSavedata']
-        new_layout = (json.dumps(layout, indent=2) + '\n').encode('utf-8')
+    if resize:
+        layout['pfs']['block_count'] = report['newImageBlocks']
+        layout['original_image_size_bytes'] = report['newImageBlocks'] * PFS_BLOCK
+    new_layout = (json.dumps(layout, indent=2) + '\n').encode('utf-8') if copy or resize else None
     _replace(sfo_path, new_sfo)
     try:
         if new_layout is not None:
             _replace(layout_path, new_layout)
         back = check_allocation(top)
-        if back['status'] != 'ok' or back['savedata'] != report['newSavedata']:
+        if (back['status'] != 'ok' or back['savedata'] != report['newSavedata']
+                or back['imageBlocks'] != report['newImageBlocks']):
             raise EncSaveError('enc_bad_layout', 'the repaired counts do not read back')
         check_cow(top)
     except BaseException:
@@ -594,10 +656,12 @@ def allocation_line(name, report):
         return 'Image allocation of %s: unchecked (%s).' % (name, report.get('why', ''))
     line = 'Image allocation of %s: %d blocks, param.sfo %d savedata + %d system' % (
         name, report['imageBlocks'], report['savedata'], report['system'])
+    old, new = report.get('imageBlocks'), report.get('newImageBlocks', report.get('imageBlocks'))
+    image = (', image %d -> %d blocks, a data region the encrypt worker can finish' % (old, new)) if new != old else ''
     if report['status'] == 'repaired':
-        return line + '; SAVEDATA_BLOCKS %d -> %d.' % (report['savedata'], report['newSavedata'])
-    if report['status'] == 'repair':
-        return line + '; SAVEDATA_BLOCKS goes to %d when it is encrypted.' % report['newSavedata']
+        return line + '; SAVEDATA_BLOCKS %d -> %d%s.' % (report['savedata'], report['newSavedata'], image)
+    if report['status'] in ('repair', 'align'):
+        return line + '; SAVEDATA_BLOCKS goes to %d%s when it is encrypted.' % (report['newSavedata'], image)
     if report['status'] == 'mismatch':
         return line + '; not the declared size and not a known pattern, so left as it is (a PS Plus cloud copy may not ' \
             'download back, CE-100028-1).'

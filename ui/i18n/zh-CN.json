@@ -7461,5 +7461,9 @@
 "Character looks are experimental: turn on Experimental options in Wardrobe and gear first.": "角色外观是实验性功能：请先在衣橱和装备中开启实验性选项。",
 "The game’s own disguise for Jason in a story look, made only of his own pieces.": "游戏在剧情造型中为 Jason 准备的伪装，只由他自己的物品组成。",
 "The game’s own disguise for Lucia in a story look, made only of her own pieces.": "游戏在剧情造型中为 Lucia 准备的伪装，只由她自己的物品组成。",
-"While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.": "套用其他角色的外观时，理发店和剧情发型无法更改头发：请先恢复原本的外观。"
+"While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.": "套用其他角色的外观时，理发店和剧情发型无法更改头发：请先恢复原本的外观。",
+"This save’s image has a size the encrypt service can’t rebuild, so Save Garage didn’t send it. Your edit isn’t the cause, your original save is kept as it was, and nothing on your PS5 changed. In the game, make a new manual save in an empty slot, download it, and make your edits on that one. If it happens again, report it with what Show details lists.": "这个存档的映像大小是加密服务无法重建的，因此 Save Garage 没有发送它。这不是你的修改造成的，你的原始存档保持原样，PS5 上也没有任何改动。请在游戏中的空栏位新建一个手动存档，下载它，然后在那个存档上进行修改。如果再次发生，请附上“显示详情”列出的内容进行反馈。",
+"This save’s image has a size the service can’t rebuild. Your edit isn’t the cause, and nothing on your PS5 changed.": "这个存档的映像大小是服务无法重建的。这不是你的修改造成的，PS5 上也没有任何变化。",
+"In the game, make a new manual save in an empty slot.": "请在游戏中的空栏位新建一个手动存档。",
+"Download it, then make your edits on that one.": "下载它，然后在那个存档上进行修改。"
 }

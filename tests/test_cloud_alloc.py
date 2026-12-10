@@ -138,7 +138,9 @@ class Normalize(unittest.TestCase):
         self.assertNotIn('sfo', json.loads((top / 'chives.json').read_text()))
 
     def test_anything_else_is_left_as_it_is(self):
-        cases = {'other size': dict(savedata=64, system=64, blocks=163),            # ~10.2 MiB, as in pull request #87
+        # 'other size': 176 blocks, a whole data region (163, ~10.2 MiB as in pull request #87, has one of 99, which the
+        # encrypt worker can't finish: refused, test_cow_geometry.DataRegion)
+        cases = {'other size': dict(savedata=64, system=64, blocks=176),
                  'smaller': dict(savedata=64, system=64, blocks=96),
                  'mode': dict(savedata=32, system=64, blocks=160, mode=12),
                  'system region': dict(savedata=32, system=64, blocks=160, fs_ext=32)}
@@ -302,7 +304,9 @@ class ExportApi(unittest.TestCase):
         self.assertTrue(any('SAVEDATA_BLOCKS 32 -> 96' in l['m'] for l in job['log']), job['log'])
 
     def test_unexplained_size_exported_with_a_warning(self):
-        job = self.opened(data=self.use(64, 64, 163))
+        # 176 blocks: a data region of 112, a whole number of 16 (one of 99, as 163 blocks gives, is enc_cow_size:
+        # test_cow_geometry.DataRegion)
+        job = self.opened(data=self.use(64, 64, 176))
         self.assertEqual(job['status'], 'done', job.get('error'))
         self.assertTrue(any('not a known pattern' in l['m'] for l in job['log']), job['log'])
         code, job = self.export()
@@ -310,7 +314,7 @@ class ExportApi(unittest.TestCase):
         sent = self.backend.encrypts[-1]['files'][self.NAME + '/sce_sys/param.sfo']
         self.assertEqual(E.sfo_blocks(sent), (64, 64))                     # never guessed at
         self.assertTrue(app.STATE['encrypted']['export']['cloudRisk'])
-        self.assertTrue(any('163 blocks' in l['m'] and 'CE-100028-1' in l['m'] for l in job['log']), job['log'])
+        self.assertTrue(any('176 blocks' in l['m'] and 'CE-100028-1' in l['m'] for l in job['log']), job['log'])
 
     def test_as_declared_no_warning(self):
         self.opened(data=self.use(64, 64, 128))
@@ -375,7 +379,7 @@ class SendBack(unittest.TestCase):
 
     def test_unexplained_source_is_sent_as_it_is(self):
         with TemporaryDirectory() as d:
-            sent, err, tool, lines, slot = self.run_send(pathlib.Path(d), 64, 64, 163, 163, keep=True)
+            sent, err, tool, lines, slot = self.run_send(pathlib.Path(d), 64, 64, 176, 176, keep=True)
             self.assertIsNone(err)
             self.assertEqual(E.sfo_blocks(sent['sdimg_SAVEDATASARC0003/sce_sys/param.sfo']), (64, 64))
             self.assertTrue(slot['cloudRisk'] and tool.called)

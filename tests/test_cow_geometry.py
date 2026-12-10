@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import json
+import re
 import time
 import unittest
 from tempfile import TemporaryDirectory
@@ -20,7 +21,8 @@ import encsave as E
 import garlic
 import localworker
 import relayworker
-from test_cloud_alloc import BLOCK, ExportApi, GeometryBackend, counts_sfo, folder, layout, snapshot
+import test_cloud_alloc
+from test_cloud_alloc import BLOCK, ExportApi, GeometryBackend, counts_sfo, folder, layout, pfs_image, snapshot
 from test_platforms import money_jsav
 
 COW_TEXT = 'Cannot finalize the populated CoW image'
@@ -196,9 +198,13 @@ class Named(unittest.TestCase):
     def test_every_language_has_the_messages(self):
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
         texts = []
-        for code in ('enc_cow_layout', 'enc_cow_failed'):
+        for code in ('enc_cow_layout', 'enc_cow_size', 'enc_cow_failed'):
             at = js.index('    %s: \'' % code) + len('    %s: \'' % code)
             texts.append(js[at:js.index("',\n", at)])
+        card = js[js.index('    enc_cow_size: {'):]
+        card = card[:card.index(']},') + 1]
+        texts += [t for t in re.findall(r"'([^']+)'", card) if t not in ('title', 'why', 'steps')]
+        self.assertEqual(len(texts), 7, texts)                          # the card: its title, why and two steps
         for text in texts:
             self.assertNotIn('—', text)
         for path in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
@@ -291,6 +297,162 @@ class Export(unittest.TestCase):
         self.assertEqual((job['status'], job['error']['code']), ('error', 'enc_cow_failed'))
         code, out = self.call('GET', '/api/local-enc/download?selectionId=' + app.STATE['selectionId'])
         self.assertEqual((code, out['error']), (409, 'enc_no_export'))
+
+
+class DataRegion(unittest.TestCase):
+    """1.57.0 (enc_cow_failed, __chanhyun's "sending save back", lepix66 and others): a data region (block_count - fs_ext)
+    that isn't a whole number of 16 blocks passes the worker's checks, is filled at the 16 below and fails at the last
+    step on every console. Every one reported: 162, 163 and 173 blocks of 98, 99 and 109 + 64, as declared. On a
+    geometry Save Garage knows it is made the image the worker fills (160 blocks, 96 + 64); any other is refused as the
+    edits are saved, before the Send back step says to delete the PS5 save."""
+    REPORTED = ((98, 162), (99, 163), (109, 173))
+
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = pathlib.Path(tmp.name)
+
+    def test_which_regions_the_worker_cannot_finish(self):
+        for blocks, system in ((128, 64), (320, 160), (96, 48), (160, 64), (66, 64), (79, 64)):
+            with self.subTest(blocks=blocks):                           # whole, or under 16 (filled as it is)
+                self.assertIsNone(E.cow_unaligned(geo(blocks=blocks, fsExt=system)))
+        self.assertIsNone(E.cow_unaligned(geo(fsExt=0, backups=0)))       # no system region: not a CoW rebuild
+        self.assertIsNone(E.cow_unaligned(None))
+        for (data, blocks), fills in zip(self.REPORTED + ((86, 150),), (96, 96, 96, 80)):
+            with self.subTest(blocks=blocks):
+                g = geo(blocks=blocks, fsExt=64)
+                self.assertIsNone(E.cow_problem(g))                     # the worker takes it ...
+                self.assertTrue(worker_accepts(g))
+                why = E.cow_unaligned(g)                                # ... and fails at its last step
+                self.assertIn('%d data blocks (%d - 64), not a whole number of 16: the worker fills %d' % (data, blocks, fills),
+                              why)
+
+    def test_the_reported_images_are_made_the_image_the_worker_fills(self):
+        for savedata, blocks in self.REPORTED:
+            with self.subTest(blocks=blocks):
+                top = folder(self.root / str(blocks), savedata, 64, blocks)
+                before = snapshot(top)
+                r = E.check_allocation(str(top))
+                self.assertEqual((r['status'], r['newSavedata'], r['newImageBlocks']), ('align', 96, 160))
+                self.assertEqual(snapshot(top), before)                 # the check alone changes nothing
+                r = E.normalize_allocation(str(top))
+                self.assertEqual((r['status'], r['savedata'], r['imageBlocks'], r['newSavedata'], r['newImageBlocks']),
+                                 ('repaired', savedata, blocks, 96, 160))
+                after = snapshot(top)
+                self.assertEqual({k for k in before if before[k] != after[k]}, {'sce_sys/param.sfo', 'chives.json'})
+                self.assertEqual(after['sce_sys/param.sfo'], E.with_savedata_blocks(before['sce_sys/param.sfo'], 96))
+                self.assertEqual(E.account_of(after['sce_sys/param.sfo']), E.account_of(before['sce_sys/param.sfo']))
+                lay, old = json.loads(after['chives.json']), json.loads(before['chives.json'])
+                self.assertEqual((lay['pfs']['block_count'], lay['original_image_size_bytes'], lay['sfo']),
+                                 (160, 160 * BLOCK, {'savedata_blocks': 96, 'system_blocks': 64}))
+                for k in ('pfs', 'original_image_size_bytes', 'sfo'):
+                    lay.pop(k), old.pop(k)
+                self.assertEqual(lay, old)                              # nothing else in chives.json
+                g = E.cow_geometry(str(top))
+                self.assertEqual((g['blocks'], g['fsExt'], g['bytes']), (160, 64, 160 * BLOCK))
+                self.assertTrue(worker_accepts(g))
+                self.assertIsNone(E.cow_problem(g))
+                self.assertIsNone(E.cow_unaligned(g))
+                self.assertIn('%d blocks, param.sfo %d savedata + 64 system; SAVEDATA_BLOCKS %d -> 96, image %d -> 160 '
+                              'blocks' % (blocks, savedata, savedata, blocks),
+                              E.allocation_line('sdimg_SAVEDATASARC0003', r))
+                self.assertEqual(E.normalize_allocation(str(top))['status'], 'ok')    # idempotent
+                self.assertEqual(snapshot(top), after)
+
+    def test_the_150_repair_and_the_region_together(self):
+        top = folder(self.root, 35, 64, 163)                            # 35 + 2 x 64: the 1.50.0 repair gives 99
+        r = E.check_allocation(str(top))
+        self.assertEqual((r['status'], r['newSavedata'], r['newImageBlocks']), ('repair', 96, 160))
+        r = E.normalize_allocation(str(top))
+        self.assertEqual((r['status'], r['newSavedata'], r['newImageBlocks']), ('repaired', 96, 160))
+        self.assertEqual(E.sfo_blocks((top / 'sce_sys' / 'param.sfo').read_bytes()), (96, 64))
+        self.assertEqual(E.check_allocation(str(top))['status'], 'ok')
+
+    def test_any_other_is_refused_with_nothing_changed(self):
+        cases = {'another PFS mode': (folder(self.root / 'mode', 99, 64, 163, mode=12), 'ok'),
+                 'not as declared': (folder(self.root / 'mismatch', 64, 64, 163), 'mismatch'),
+                 'the sfo copy disagrees': (folder(self.root / 'copy', 99, 64, 163), 'mismatch')}
+        lay = json.loads((cases['the sfo copy disagrees'][0] / 'chives.json').read_text())
+        lay['sfo']['savedata_blocks'] = 98
+        (cases['the sfo copy disagrees'][0] / 'chives.json').write_text(json.dumps(lay, indent=2))
+        for why, (top, status) in cases.items():
+            with self.subTest(why):
+                self.assertEqual(E.check_allocation(str(top))['status'], status)
+                before = snapshot(top)
+                with self.assertRaises(E.EncSaveError) as c:
+                    E.normalize_allocation(str(top))
+                self.assertEqual(c.exception.code, 'enc_cow_size')
+                self.assertIn('99 data blocks (163 - 64)', c.exception.detail)
+                self.assertEqual(snapshot(top), before)
+
+    def test_all_or_nothing(self):
+        top = folder(self.root, 99, 64, 163)
+        before = snapshot(top)
+        real, calls = E._replace, []
+
+        def flaky(path, data):
+            calls.append(path)
+            if path.endswith('chives.json') and len(calls) == 2:
+                raise OSError('disk full')
+            return real(path, data)
+        with patch.object(E, '_replace', flaky), self.assertRaises(OSError):
+            E.normalize_allocation(str(top))
+        self.assertEqual(snapshot(top), before)
+
+    def test_checked_as_the_edits_are_saved(self):
+        """prepare_encrypt runs at Save edits (and a re-pack or recovery), before the Send back step and its delete
+        step: the known geometry is made right there, any other refused there."""
+        slot = {'file': 'sdimg_SAVEDATASARC0003', 'inner': 'SARC0003'}
+        good = folder(self.root / 'good', 99, 64, 163)
+        bad = folder(self.root / 'bad', 99, 64, 163, mode=12)
+        counts = ('sce_sys/param.sfo', 'chives.json')                   # make_room gives chives.dat its room first
+        before = {k: v for k, v in snapshot(bad).items() if k in counts}
+        with patch.object(app, 'log') as log:
+            app.prepare_encrypt(good, slot)
+            with self.assertRaises(app.Fail) as c:
+                app.prepare_encrypt(bad, slot)
+        self.assertEqual(E.cow_geometry(str(good))['blocks'], 160)
+        self.assertEqual(c.exception.code, 'enc_cow_size')
+        self.assertEqual({k: v for k, v in snapshot(bad).items() if k in counts}, before)
+        lines = [a[0][0] for a in log.call_args_list]
+        self.assertTrue(any('image 163 -> 160 blocks' in l for l in lines), lines)
+        self.assertTrue(any('refused' in l and '99 data blocks' in l for l in lines), lines)
+
+    def test_a_send_back(self):
+        with TemporaryDirectory() as d:
+            sent, err, tool, lines, slot = test_cloud_alloc.SendBack.run_send(None, pathlib.Path(d), 99, 64, 163, 160, keep=True)
+        self.assertIsNone(err)
+        self.assertTrue(tool.called)
+        self.assertFalse(slot['cloudRisk'])                             # the image back declares its own size
+        lay = json.loads(sent['sdimg_SAVEDATASARC0003/chives.json'])
+        self.assertEqual((lay['pfs']['block_count'], lay['original_image_size_bytes']), (160, 160 * BLOCK))
+        self.assertEqual(E.sfo_blocks(sent['sdimg_SAVEDATASARC0003/sce_sys/param.sfo']), (96, 64))
+
+
+class DataRegionExport(unittest.TestCase):
+    """The encrypted-file export of such an image: the copy sent is made 160 blocks, and the image back is checked
+    against that, not the 163 it came as."""
+    NAME, setUp, call, wait, opened, export = ExportApi.NAME, ExportApi.setUp, ExportApi.call, ExportApi.wait, \
+        ExportApi.opened, ExportApi.export
+
+    def test_made_and_checked_at_its_new_size(self):
+        self.backend = GeometryBackend(money_jsav(), 99, 64, 160)
+        job = self.opened(data=pfs_image(163))
+        self.assertEqual(job['status'], 'done', job.get('error'))
+        self.assertTrue(any('image 163 -> 160 blocks' in l['m'] for l in job['log']), job['log'])
+        code, job = self.export()
+        self.assertEqual((code, job['status']), (200, 'done'), job.get('error'))
+        files = self.backend.encrypts[-1]['files']
+        self.assertEqual(json.loads(files[self.NAME + '/chives.json'])['pfs']['block_count'], 160)
+        self.assertEqual(E.sfo_blocks(files[self.NAME + '/sce_sys/param.sfo']), (96, 64))
+        self.assertEqual(app.STATE['encrypted']['export']['size'], 160 * BLOCK)
+        self.assertFalse(app.STATE['encrypted']['export']['cloudRisk'])
+
+    def test_the_old_size_back_is_refused(self):
+        self.backend = GeometryBackend(money_jsav(), 99, 64, 163)
+        self.opened(data=pfs_image(163))
+        _, job = self.export()
+        self.assertEqual((job['status'], job['error']['code']), ('error', 'enc_size_changed'))
 
 
 if __name__ == '__main__':
