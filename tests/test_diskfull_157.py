@@ -276,10 +276,14 @@ class NeverHalfWritten(Data):
         self.assertEqual((mod / 'SARC0001').read_bytes(), b'EARLIER EDITS')
         self.assertEqual(sorted(p.name for p in (sess / 'mod').iterdir()), [SLOT])     # no .part left over
         with patch.dict(app.STATE, {'session': str(sess), 'localEdit': False}), patch.object(app, 'slot_by_file', return_value=slot), \
-                patch.object(app.savedit, 'apply', return_value=(b'NEW EDITS', [{'label': 'x'}])):
+                patch.object(app.savedit, 'apply', return_value=(b'NEW EDITS', [{'label': 'x'}])), \
+                patch.object(app, 'prepare_encrypt'), patch.object(app, 'summarize', side_effect=lambda p: p):
             ready = app.patch_prepare(SLOT, {})
+            self.assertEqual((ready['mod'] / 'SARC0001').read_bytes(), b'EARLIER EDITS')    # until patch_finish (#276)
+            app.patch_finish(ready)
         self.assertEqual((ready['mod'] / 'SARC0001').read_bytes(), b'NEW EDITS')
-        self.assertEqual(sorted(p.name for p in (sess / 'mod').iterdir()), [SLOT])
+        self.assertEqual(sorted(p.name for p in (sess / 'mod').iterdir()),
+                         [SLOT, SLOT + '.changes.json', SLOT + '.edits.json', SLOT + app.ENCRYPT_PENDING])
 
     def test_a_folder_swap_cut_short_gets_its_earlier_folder_back(self):
         src, dest = self.data / 'src', self.data / 'mod' / SLOT
@@ -290,12 +294,13 @@ class NeverHalfWritten(Data):
         (old / 'a').write_bytes(b'earlier')                  # a power cut between the two renames
         with patch.object(app.shutil, 'copytree', side_effect=enospc()):
             with self.assertRaises(OSError):
-                app.replace_folder(src, dest)
+                app.stage_folder(src, dest)
         self.assertEqual((dest / 'a').read_bytes(), b'earlier')
         self.assertFalse(old.exists())
-        app.replace_folder(src, dest)
+        app.stage_folder(src, dest)
+        app.swap_in(dest, {}, dest.with_name(SLOT + app.ENCRYPT_PENDING))
         self.assertEqual((dest / 'a').read_bytes(), b'new')
-        self.assertEqual(sorted(p.name for p in dest.parent.iterdir()), [SLOT])
+        self.assertEqual(sorted(p.name for p in dest.parent.iterdir()), [SLOT, SLOT + app.ENCRYPT_PENDING])
 
 
 

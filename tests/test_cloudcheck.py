@@ -227,8 +227,10 @@ class Repack(unittest.TestCase):
             _, calls, state, sess = self.run_app(d, lambda: app.job_repack(todo, 'sel'))
             self.assertEqual([c[0] for c in calls], todo)
             for name, mod, data in calls:
-                self.assertEqual(mod, sess / 'mod' / name)
+                # checked on the copy made beside its place, before it takes it (1.57.0, issue #276)
+                self.assertEqual(mod, sess / 'mod' / ('.%s.part' % name))
                 self.assertEqual(data, money_jsav())                      # the save file as it was downloaded
+                self.assertEqual((sess / 'mod' / name / E.inner_name(name)).read_bytes(), money_jsav())
             self.assertTrue(state['ready'])
             by = {s['file']: s for s in state['slots']}
             self.assertTrue(by['sdimg_SAVEDATASARC0002']['modified'])

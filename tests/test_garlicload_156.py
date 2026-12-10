@@ -355,7 +355,8 @@ class SendTime(unittest.TestCase):
                 patch.object(app, 'encrypt_slot', side_effect=AssertionError('no encrypt at Save edits')):
             for _ in range(3):
                 app.job_patch(self.slot['file'], {'items': {}})
-        self.assertEqual(checked, [self.slot['file']] * 3)          # the local checks run each time
+        # the local checks run each time, on the copy made beside the folder before it takes its place (1.57.0, #276)
+        self.assertEqual(checked, ['.%s.part' % self.slot['file']] * 3)
         self.assertTrue(app.encrypt_pending_path(self.sess, self.slot['file']).is_file())
         self.assertTrue(self.slot['modified'] and app.STATE['readyToUpload'])
         self.assertIs(self.slot['cloudRisk'], False)

@@ -1353,36 +1353,152 @@ def write_whole(path, data):
         raise
 
 
-def replace_folder(src, dest, fill=None):
-    """dest made a copy of the folder src, then changed by fill(copy) when given (its answer is returned), whole or not
-    at all: built next to it (.<name>.part), then put in dest's place. A failure on the way (a full drive) leaves the
-    earlier dest as it was and no half-made copy."""
+def _beside(path, tag):
+    """.<name>.<tag> next to path: what a swap stages (part) or keeps until it is done (old)."""
+    return path.with_name('.%s.%s' % (path.name, tag))
+
+
+def _remove(path):
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path)
+    elif path.exists() or path.is_symlink():
+        path.unlink()
+
+
+def stage_folder(src, dest, fill=None):
+    """A copy of the folder src made next to dest (.<name>.part) and changed by fill(copy) when given (its answer is
+    returned), for swap_in to put in dest's place. Anything that can fail (a full drive, a check the encrypt needs) runs
+    here, on the copy: a failure leaves dest, and all that goes with it, as it was, and no half-made copy. What an earlier
+    swap cut short left in dest's folder is settled first (settle_swaps)."""
     dest = Path(dest)
-    work, old = dest.with_name('.%s.part' % dest.name), dest.with_name('.%s.old' % dest.name)
-    if old.exists() and not dest.exists():      # a run stopped between its two renames (a power cut): the earlier dest
-        old.rename(dest)
-    for left in (work, old):                    # left over from a run that stopped
-        if left.exists():
-            shutil.rmtree(left)
+    dest.parent.mkdir(exist_ok=True)
+    settle_swaps(dest.parent)
+    work = _beside(dest, 'part')
     try:
         shutil.copytree(src, work)
-        out = fill(work) if fill else None
+        return fill(work) if fill else None
     except BaseException:
         shutil.rmtree(work, ignore_errors=True)
         raise
-    had = dest.exists()
-    if had:
-        dest.rename(old)
+
+
+def swap_in(folder, files, mark):
+    """1.57.0 (issue #276): an edited save's folder staged by stage_folder, what its edits were (files: {path: text, or
+    None for a file to remove}) and its mark (made last), put in place together or not at all. Each new file is written
+    whole beside its place first and a plan (.<folder>.swap.json) says what goes where; then only renames are left, the
+    mark's last. A failure before the plan is written changes nothing; one after it is undone here (undo_swap), and a
+    power cut is finished as Save Garage starts (settle_swaps), the new folder being whole by then. Until 1.57.0 the
+    folder was swapped first and the checks ran after it, so a failed second edit left its folder marked to be sent with
+    the first edit's changes on the page."""
+    folder = Path(folder)
+    parts = [folder] + list(files) + [mark]
+    plan = _beside(folder, 'swap.json')
     try:
-        work.rename(dest)
+        for path, text in files.items():
+            if text is not None:
+                write_whole(_beside(path, 'part'), text)
+        write_whole(_beside(mark, 'part'), '1')
+        write_whole(plan, json.dumps({'parts': [p.name for p in parts],
+                                      'put': [p.name for p in parts if files.get(p, '') is not None],
+                                      'had': [p.name for p in parts if p.exists() or p.is_symlink()]}))
     except BaseException:
-        if had:
-            old.rename(dest)
-        shutil.rmtree(work, ignore_errors=True)
+        for path in parts:
+            try:
+                _remove(_beside(path, 'part'))
+            except OSError:
+                pass
         raise
-    if had:
-        shutil.rmtree(old, ignore_errors=True)
-    return out
+    try:
+        finish_swap(plan)
+    except BaseException:
+        try:
+            undo_swap(plan)
+        except OSError as e:                    # left for settle_swaps, as after a power cut
+            log('Could not undo an unfinished save of %s: %s' % (folder.name, e))
+        raise
+
+
+def _swap_plan(plan):
+    p = json.loads(plan.read_text('utf-8'))
+    return [plan.parent / n for n in p['parts']], set(p['put']), set(p['had'])
+
+
+def finish_swap(plan):
+    """Put in place what swap_in staged (its plan): the earlier mark set aside first, then the folder, the files and the
+    new mark last, each renamed over what was there (kept as .<name>.old until all are in). Done again after a power
+    cut, it goes on from where it stopped."""
+    parts, put, _ = _swap_plan(plan)
+
+    def retire(path):
+        if path.exists() or path.is_symlink():
+            old = _beside(path, 'old')
+            _remove(old)
+            path.rename(old)
+    mark = parts[-1]
+    if _beside(mark, 'part').exists():          # nothing waits to be sent while the parts change
+        retire(mark)
+    for path in parts:
+        new = _beside(path, 'part')
+        if path.name not in put:
+            retire(path)
+        elif new.exists():
+            retire(path)
+            new.rename(path)
+    plan.unlink()
+    for path in parts:
+        try:
+            _remove(_beside(path, 'old'))
+        except OSError:
+            pass
+
+
+def undo_swap(plan):
+    """Put back what was there before swap_in's plan began (finish_swap failed half way)."""
+    parts, _, had = _swap_plan(plan)
+    for path in reversed(parts):
+        old = _beside(path, 'old')
+        if old.exists() or old.is_symlink():
+            _remove(path)
+            old.rename(path)
+        elif path.name not in had:
+            _remove(path)
+        _remove(_beside(path, 'part'))
+    plan.unlink()
+
+
+def settle_swaps(mod):
+    """What a swap cut short (a power cut, Save Garage closed) left in a download's mod/ folder, settled: one whose plan
+    was written has its new parts whole, so it is finished (finish_swap); otherwise each part set aside (.<name>.old)
+    comes back where its place is empty, and what was staged (.<name>.part) goes. Returns what was done, as log lines."""
+    done = []
+    mod = Path(mod)
+    if not mod.is_dir() or mod.is_symlink():
+        return done
+    for plan in sorted(mod.glob('.*.swap.json')):
+        finish_swap(plan)
+        done.append('finished saving the edits of %s' % plan.name[1:-len('.swap.json')])
+    for old in sorted(mod.glob('.*.old')):
+        path = old.with_name(old.name[1:-len('.old')])
+        if path.exists() or path.is_symlink():
+            _remove(old)
+        else:
+            old.rename(path)
+            done.append('put back %s as it was before' % path.name)
+    for left in sorted(mod.glob('.*.part')):
+        _remove(left)
+    return done
+
+
+def settle_all_swaps():
+    """settle_swaps for every download and recovery copy on this computer, as Save Garage starts (main): a save whose
+    edits were being saved when it was closed is then either as it was or saved whole, never a mix. Says in the log
+    what it did."""
+    for mod in sorted([*DATA.glob('consoles/*/sessions/*/mod'), *DATA.glob('consoles/*/sessions/*/recoveries/*/mod')]):
+        try:
+            for line in settle_swaps(mod):
+                log('Save cut short in %s: %s.' % (mod.parent.name, line))
+        except (OSError, ValueError, KeyError) as e:
+            log('Could not settle a save cut short in %s: %s' % (mod.parent.name, e))
 
 
 def copy_whole(src, dst):
@@ -4177,12 +4293,15 @@ def patch_prepare(slot_file, edits):
         return None
     mod = sess / 'mod' / Path(slot['dir']).name
 
-    def fill(work):                              # the edited save in the copy, dated now
+    def fill(work):                              # the edited save in the copy, dated now, with the encrypt's checks
         (work / slot['inner']).write_bytes(data)
-        return date_edited(work, slot['file'])
-    # 1.57.0: made whole beside it, then put in place (replace_folder): until then the earlier edits' folder was removed
-    # first and a full drive could leave a half-written edited save, still marked as waiting to be sent back
-    dated = replace_folder(slot['dir'], mod, fill)
+        when = date_edited(work, slot['file'])
+        prepare_encrypt(work, slot)
+        return when
+    # 1.57.0: made whole beside it (stage_folder), checks and all, and put in place with what the edits were only by
+    # patch_finish (swap_in): a full drive or a check that fails leaves the earlier edits, their mark and the page's
+    # list of changes as they were (issue #276)
+    dated = stage_folder(slot['dir'], mod, fill)
     if slot['file'] == savedit.AUTOSAVE_FILE:            # 1.52.0: the one edit players lost; the page says it too
         log('This is the Autosave: start the game with Continue and load nothing else first, or the game autosaves over '
             'these edits. A manual save keeps them for sure.')
@@ -4223,35 +4342,36 @@ def prepare_encrypt(mod, slot):
     saved (1.56.0), so a folder the encrypt would refuse is said then and not at the send-back: room for the save packed
     (make_room) and its param.sfo declaring the image (normalize_allocation, which also checks the encrypt worker can
     rebuild it: encsave.check_cow, enc_cow_layout and enc_cow_size). This is before the Send back step says to delete
-    the PS5 save. encrypt_slot does both again; a second time changes nothing."""
-    make_room(mod, slot['inner'])
+    the PS5 save. encrypt_slot does both again; a second time changes nothing. 1.57.0: run on the copy stage_folder
+    makes, before it takes the earlier folder's place (issue #276)."""
+    make_room(mod, slot['inner'], slot['file'])
     normalize_allocation(mod, slot['file'])
+
+
+def saved_edit_files(sess, slot, edits, changes, edited_at):
+    """What swap_in writes next to an edited save's folder: {path: text, or None for one to remove}."""
+    mod = sess / 'mod'
+    return {mod / (slot['file'] + SAVED_EDITS[0]): json.dumps(edits), mod / (slot['file'] + SAVED_EDITS[1]): json.dumps(changes),
+            mod / (slot['file'] + SAVED_EDIT_DATE): edited_at or None}
 
 
 def mark_encrypt(sess, slot):
     """Mark the save's edited folder as waiting to be encrypted at the send-back."""
     path = encrypt_pending_path(sess, slot['file'])
     path.parent.mkdir(exist_ok=True)
-    path.write_text('1', 'ascii')
+    write_whole(path, '1')
 
 
 def patch_finish(ready):
     """Keep an edited save's edits and mark the save saved, its folder waiting to be encrypted when it is sent back
     (1.56.0: encrypt once, at send time; until then every Save edits encrypted the save there and then, a GarlicSaves job
-    each time, however often the player saved while trying things out). The checks the encrypt needs run now
-    (prepare_encrypt)."""
+    each time, however often the player saved while trying things out). The checks the encrypt needs ran on the folder
+    patch_prepare staged (prepare_encrypt); 1.57.0: the folder, what the edits were and the mark go in together or not
+    at all (swap_in, issue #276), and the page's list of changes follows only once they have."""
     sess, slot, edits = Path(STATE['session']), ready['slot'], ready['edits']
-    prepare_encrypt(ready['mod'], slot)
-    mark_encrypt(sess, slot)
     changes = summarize(ready['plog'])
-    for suffix, kept in zip(SAVED_EDITS, (edits, changes)):
-        (sess / 'mod' / (slot['file'] + suffix)).write_text(json.dumps(kept), 'utf-8')
     edited_at = savetimes.iso(ready.get('dated'))
-    date_path = sess / 'mod' / (slot['file'] + SAVED_EDIT_DATE)
-    if edited_at:
-        date_path.write_text(edited_at, 'ascii')
-    else:
-        date_path.unlink(missing_ok=True)
+    swap_in(ready['mod'], saved_edit_files(sess, slot, edits, changes, edited_at), encrypt_pending_path(sess, slot['file']))
     with LOCK:
         slot['modified'] = True; slot['applied'] = edits; slot['changes'] = changes
         # the time the edited save now carries (date_edited), as the game's Load Game lists it: the Done screen names it
@@ -4647,7 +4767,7 @@ def local_result(slot):
     return output if output.exists() else Path(slot['dir']) / slot['inner']
 
 
-def make_room(mod, inner):
+def make_room(mod, inner, name=None):
     """mod/chives.dat with room for the edited save mod/<inner> packed (encsave.roomy_chives), so GarlicSaves packs it
     compressed, as the game does, rather than three times as big (an edited save then won't come back from PS Plus cloud
     storage, CE-100028-1). Done before the slot cache is asked, so its key covers the room. Anything unreadable leaves
@@ -4660,7 +4780,7 @@ def make_room(mod, inner):
         return
     if out != chives:
         write_whole(path, out)
-        log('Re-pack room: the save file of %s goes from %d to %d bytes.' % (mod.name, before, after))
+        log('Re-pack room: the save file of %s goes from %d to %d bytes.' % (name or mod.name, before, after))
 
 
 def image_size_note(sess, name, out):
@@ -5021,13 +5141,11 @@ def job_repack(files, selection):
         slot = slot_by_file(name)
         mod = sess / 'mod' / Path(slot['dir']).name
         log('Re-pack for PS Plus cloud: %s (%s).' % (name, ', '.join(rows[name]['problems'])))
-        replace_folder(slot['dir'], mod)        # made whole beside it, then put in place (1.57.0)
-        prepare_encrypt(mod, slot)              # encrypted at the send-back, as an edit is (1.56.0); its writes are whole
-        mark_encrypt(sess, slot)
+        # encrypted at the send-back, as an edit is (1.56.0); 1.57.0: checked on a copy made beside it, then put in place
+        # with what it changed and its mark together or not at all, as Save edits does (patch_finish, issue #276)
+        stage_folder(slot['dir'], mod, lambda work: prepare_encrypt(work, slot))
         changes = [{'kind': 'stat', 'label': REPACK_LABEL, 'from': '', 'to': 'done'}]
-        for suffix, kept in zip(SAVED_EDITS, ({}, changes)):
-            (sess / 'mod' / (slot['file'] + suffix)).write_text(json.dumps(kept), 'utf-8')
-        (sess / 'mod' / (slot['file'] + SAVED_EDIT_DATE)).unlink(missing_ok=True)
+        swap_in(mod, saved_edit_files(sess, slot, {}, changes, None), encrypt_pending_path(sess, slot['file']))
         with LOCK:
             slot['modified'] = True; slot['applied'] = {}; slot['changes'] = changes
             slot['editedAt'] = None; slot['cloudRisk'] = False
@@ -8123,6 +8241,7 @@ def main():
         return
     DATA.mkdir(parents=True, exist_ok=True)
     load_signin()                               # and a config.json holding a sign-in that others could read is made private
+    settle_all_swaps()                          # saves whose edits were being saved when Save Garage was closed (1.57.0)
     keep_limits()                               # GarlicSaves' rate limit and pauses from before a restart (1.56.0)
     srv = ThreadingHTTPServer((BIND, PORT), H)
     SRV['s'] = srv
