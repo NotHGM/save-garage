@@ -1300,6 +1300,42 @@ def need_room(what, need=DISK_MIN_FREE):
         raise disk_full_fail('not enough room for ' + what, free, need)
 
 
+# 1.57.0 (fishman3757, Discord, 1.56.0, Windows, PS5): Send back stopped at "preparing" with tool_failed and dt_metadata's
+# traceback, "OSError: [Errno 28] No space left on device": a PS5 tool (a process of its own, or a thread in process-free
+# mode) ends with its error as text, never as an exception here, so os_fail never saw it. tool_os_fail reads that text
+# for the same errors: a full drive ([Errno 28], ENOSPC, EDQUOT, [WinError 112] or [WinError 39], their messages, or
+# SQLite's "database or disk is full") is disk_full, and a write refused ([Errno 13], [Errno 1], [WinError 5]) on a file
+# in the data folder is data_folder_denied (a tool's relative names are in the data folder: it runs there). Anything else
+# stays the tool's own error. run_tool and the download worker's error go through it.
+TOOL_FULL = re.compile(r'\[Errno (?:%s)\]|\[WinError (?:%s)\]|OSError\((?:%s),|\bENOSPC\b|\bEDQUOT\b|No space left on device'
+                       r'|Disk quota exceeded|not enough space on the disk|The disk is full|database or disk is full'
+                       % ('|'.join(map(str, sorted(DISK_FULL_ERRNO))), '|'.join(map(str, sorted(DISK_FULL_WINERROR))),
+                          '|'.join(map(str, sorted(DISK_FULL_ERRNO)))), re.I)
+TOOL_DENIED = re.compile(r'\[Errno (?:%s)\]|\[WinError 5\]' % '|'.join(map(str, sorted(DENIED_ERRNO))))
+TOOL_NAME = re.compile(r"""'((?:[^'\\\n]|\\.)+)'|"((?:[^"\\\n]|\\.)+)\"""")
+
+
+def _tool_names(line):
+    """The file names a tool's error line gives (as Python prints them: quoted, backslashes doubled), as absolute paths."""
+    names = []
+    for m in TOOL_NAME.finditer(line):
+        name = m.group(1) if m.group(1) is not None else m.group(2)
+        names.append(os.path.join(str(DATA), name.replace('\\\\', '\\')))
+    return names
+
+
+def tool_os_fail(text):
+    """The Fail a PS5 tool's output says it ended with (disk_full, data_folder_denied; tool_os_fail above), or None."""
+    lines = [s.strip() for s in (text or '').splitlines() if s.strip()]
+    full = [s for s in lines if TOOL_FULL.search(s)]
+    if full:
+        return disk_full_fail(full[-1][-200:])
+    for s in reversed(lines):
+        if TOOL_DENIED.search(s) and any(_in_data(n) for n in _tool_names(s)):
+            return Fail('data_folder_denied', '%s (%s)' % (s[-200:], DATA))
+    return None
+
+
 def write_whole(path, data):
     """Write a file so it is either whole or not there: a temporary file next to it, then renamed over it. A write that
     fails (a full drive) leaves the earlier file, or none, never half of one."""
@@ -1637,8 +1673,8 @@ def spawn(args, env=None, stdin_text=None):
 
 def run_tool(args, timeout=120):
     r = subprocess.run(py_cmd(*args), cwd=str(DATA), env=vendor_env(), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, creationflags=NOWIN)
-    if r.returncode != 0:
-        raise Fail('tool_failed', (r.stdout + r.stderr)[-300:])
+    if r.returncode != 0:                       # a full drive, the data folder refused: said plainly (tool_os_fail)
+        raise tool_os_fail(r.stdout + r.stderr) or Fail('tool_failed', (r.stdout + r.stderr)[-300:])
     return r.stdout
 
 
@@ -3828,6 +3864,9 @@ def job_download(reuse=False):
         r = download_try(opts)
         if not r['err']:
             break
+        coded = tool_os_fail(r['err'])          # the worker's drive filled up, or the data folder refused it (1.57.0)
+        if coded is not None:
+            raise coded
         tried = keys.derivations.since(t0)
         late = [d for d in tried if d.late(key_wait())]
         for d in late:                          # the worker stopped waiting for these: say so in the details
@@ -5650,6 +5689,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     keys = key_service_state()                  # 1.56.0: no send-back while the PS5 can't get its keys
     if not keys['ready']:
         raise Fail('key_service_busy', keys['why'] + (' %d s' % keys['seconds'] if keys['seconds'] else ''))
+    # 1.57.0 (fishman3757): a nearly full drive is refused here, before the saves are encrypted and the upload's files
+    # written, and before the page asks for anything on the PS5 (deleting its save first), not half way through
+    need_room('sending the saves back', EDIT_MIN_FREE)
     todo = pending_encrypts(sess)               # 1.56.0: the edited saves are encrypted now, once (encrypt_pending)
     stage('encrypting' if todo else 'preparing', encrypts=len(todo))
     if todo:
