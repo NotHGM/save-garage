@@ -374,7 +374,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('+ fiCount(d.fixInventory) + mcCount(d.mmChar)', a)
         self.assertIn("+ (e?.mmChar ? '|mc' + stable(e.mmChar) : '')", a)      # an edit without it keeps its old key
         self.assertIn("'removeClothes', 'gunGear', 'mmChar']", a)
-        self.assertIn('+ bbCount(d.barber) + mcCount(d.mmChar);', a)
+        self.assertIn('+ bbCount(d.barber) + mcCount(d.mmChar)', a)
         self.assertIn('.concat(mcReview(d.mmChar, s.file))', a)
         self.assertIn("mmChar: 'Wardrobe and gear'", a)
         self.assertIn('!bbCount(d.barber) && !d.mmChar;', a)

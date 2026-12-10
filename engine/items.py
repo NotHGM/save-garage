@@ -67,6 +67,16 @@ ONE FITTED PER SLOT (1.56.0, GitHub #199: louieuser's game crashed after everyth
   fitted in one slot (_verify checks it). The page's Add all for one gun leaves out the 122 any-gun camos, as Add
   everything does; gungear.py lists what a gun holds, with a Remove per item and Reset to the standard kit.
 
+WHAT ONE GUN HOLDS (1.57.0; zymdog on Discord, 10 Dec 2026: the game crashed after Add all in this category for
+  several guns, and the page said "Not as the game writes it")
+  ONE FITTED PER SLOT fixed the fitted flags, but Add all for one gun still wrote more rows than the game ever keeps
+  for a gun (gungear.py WHAT THE GAME WRITES: at most 3 kits on a gun, 34 rows under a kit and 5 in one slot): the
+  Fairview Kalinga .50 got its standard kit and all three of its variants (Gil's, Convict, Black Eagle Import: 4 kits,
+  where no game-written save has more than 2 variants on a gun), and guns with many parts got 6 to 13 rows in one
+  slot. Now a kit past the gun's 3rd, or a part past the kit's 34th row or a slot's 5th, is left out (never written,
+  'gun_full'), and the log names the guns, as NO STANDARD KIT does. The page's Add all for one gun picks within the
+  same bounds, with at most one camo and no character or story variant (wdGearBulk).
+
 SIZE
   Items may go up to money.item_cap: money.ITEM_HEADROOM (300) past money.ITEM_MAX (5,492, the most the game itself
   has written for one character, so the most known to load on a PS5; see money.py), or what the character has now
@@ -124,6 +134,9 @@ def item_over(n, add):
 def item_limit(who, n, add):
     """FeatureError('item_limit') saying who has how many, how many the edit adds and the most it may leave."""
     return fl.FeatureError('item_limit', money.item_detail(who, n, add, ITEM_MAX, ITEM_HEADROOM))
+
+# what the game itself writes for one gun (WHAT ONE GUN HOLDS; gungear.py WHAT THE GAME WRITES): adds stop there
+GAME_MAX_KITS, GAME_MAX_PARTS, GAME_MAX_PER_SLOT = 3, 34, 5
 
 ITEMS = {int(e['id'], 16): e for e in itemcatalog.ITEMS}
 GUNS = {int(w, 16): g for w, g in itemcatalog.GUNS.items()}
@@ -344,7 +357,9 @@ class _State:
                 if base is not None:
                     break
             r, ks, base = best
-            self.guns[w] = {'row': ('old', r['guid']), 'kits': {k['item'] for k in ks},
+            under = self.kids[base['guid']] if base else []
+            self.guns[w] = {'row': ('old', r['guid']), 'kits': {k['item'] for k in ks}, 'kitRows': len(ks),
+                            'baseRows': len(under), 'slotRows': Counter(c['slot'] for c in under),
                             'base': ('old', base['guid']) if base else None,
                             'parts': {c['item'] for c in self.kids[base['guid']]} if base else set(),
                             'fitted': {c['slot'] for c in self.kids[base['guid']] if self.eq.get(c['guid']) is True} if base else set(),
@@ -408,6 +423,7 @@ class _Plan:
         self.done = Counter()                                    # kind -> entries added
         self.skipped = Counter()                                 # why -> entries skipped
         self.left_out = []                                       # (part, gun): no standard kit to fit it on, not written
+        self.full = []                                           # (item, gun): past what the game keeps for a gun (WHAT ONE GUN HOLDS)
 
     def add(self, li, item, slot, parent, qty=1, eq=False, extra=None):
         self.rows.append({'list': li, 'item': item, 'slot': slot, 'parent': parent, 'qty': qty, 'eq': eq, 'extra': extra or {}})
@@ -429,16 +445,20 @@ class _Plan:
         row = self.add(3, w, UNOWNED if thrown else OWNED, ('old', st.view['container']), extra={
             guns.DAMAGE: 0, guns.ATTACH: M32, guns.X73: 0, guns.LOCATIONS: inv_id if thrown else 0,
             guns.SOURCES: 0 if thrown else inv_id, guns.FAVOURITE: True, guns.X08: True, guns.X59: False})
-        info = {'row': row, 'kits': set(), 'base': None, 'parts': set(), 'fitted': set(), 'kitInUse': False}
+        info = {'row': row, 'kits': set(), 'base': None, 'parts': set(), 'fitted': set(), 'kitInUse': False,
+                'kitRows': 0, 'baseRows': 0, 'slotRows': Counter()}
         if g.get('kit'):
             kit = _h(g['kit'])
             info['base'] = self.add(1, kit, _h(g['ks']), row, eq=bool(g['keq']))
             info['kits'].add(kit)
+            info['kitRows'] += 1
             info['kitInUse'] = bool(g['keq'])
             for part, slot in g['p']:
                 self.add(1, _h(part), _h(slot), info['base'], eq=True)
                 info['parts'].add(_h(part))
                 info['fitted'].add(_h(slot))
+                info['baseRows'] += 1
+                info['slotRows'][_h(slot)] += 1
         if thrown and g.get('ammo'):
             self.add(1, _h(g['ammo'][0]), AMMO_SLOT, ('old', st.view['root']), qty=int(g['ammo'][1]))
         self.new_guns[w] = info
@@ -453,15 +473,22 @@ class _Plan:
             raise fl.FeatureError('gun_not_owned')
         if k in info['kits'] or (c.get('b') and info['base'] is not None):
             return 'has'
+        if info['kitRows'] >= GAME_MAX_KITS:                     # WHAT ONE GUN HOLDS: left out, not refused
+            self.full.append((k, w))
+            return 'gun_full'
         slot = _h((c.get('gs') or {}).get('%08x' % w) or c['s'])
+        info['kitRows'] += 1
         if c.get('b'):                                           # the gun's base kit, with its factory parts
             eq = not info['kitInUse']
             info['base'] = self.add(1, k, slot, info['row'], eq=eq)
             info['kitInUse'] = info['kitInUse'] or eq
+            info['baseRows'], info['slotRows'] = 0, Counter()
             for part, pslot in (GUNS.get(w) or {}).get('p', []):
                 self.add(1, _h(part), _h(pslot), info['base'], eq=True)
                 info['parts'].add(_h(part))
                 info['fitted'].add(_h(pslot))
+                info['baseRows'] += 1
+                info['slotRows'][_h(pslot)] += 1
         else:                                                    # an edition: owned, not in use
             self.add(1, k, slot, info['row'])
             self.compendium.append(k)
@@ -478,6 +505,11 @@ class _Plan:
         if x in info['parts']:
             return 'has'
         slot = _h((c.get('gs') or {}).get('%08x' % w) or c['s'])
+        if info['baseRows'] >= GAME_MAX_PARTS or info['slotRows'][slot] >= GAME_MAX_PER_SLOT:
+            self.full.append((x, w))                             # WHAT ONE GUN HOLDS: left out, not refused
+            return 'gun_full'
+        info['baseRows'] += 1
+        info['slotRows'][slot] += 1
         fit = slot not in info['fitted']                         # ONE FITTED PER SLOT: the first part in a slot with
         self.add(1, x, slot, info['base'], eq=fit)               # nothing fitted is fitted, as the game fits a part you buy
         info['parts'].add(x)
@@ -945,6 +977,16 @@ def _left_out_log(plans):
                     'from': '', 'to': len(lo), 'character': who, 'step': 'no_base_kit', 'leftOut': len(lo),
                     'guns': ['%08x' % w for w in sorted(per_gun)],
                     'parts': [{'item': '%08x' % x, 'gun': '%08x' % w} for x, w in lo]})
+    for who in sorted(plans, key=NTH.get):                       # WHAT ONE GUN HOLDS
+        full = plans[who].full
+        if not full:
+            continue
+        per_gun = Counter(w for _, w in full)
+        names = sorted({_gun_name(w) for w in per_gun}, key=str.lower)
+        out.append({'what': 'items', 'label': 'Gun items left out (%s), past what the game keeps for one gun: %s' % (NAME[who], ', '.join(names)),
+                    'from': '', 'to': len(full), 'character': who, 'step': 'gun_full', 'leftOut': len(full),
+                    'guns': ['%08x' % w for w in sorted(per_gun)],
+                    'parts': [{'item': '%08x' % x, 'gun': '%08x' % w} for x, w in full]})
     return out
 
 

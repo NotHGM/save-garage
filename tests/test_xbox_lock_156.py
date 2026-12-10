@@ -143,6 +143,12 @@ class LockedCloud(TX.MemoryStorage):
 class ASendWhileTheGameRuns(S.Base):
     storage = LockedCloud
 
+    def setUp(self):
+        super().setUp()
+        # 1.57.0: a send waits for the lock between tries (uploads.take_lock); no real waiting here
+        self.patches.append(patch.object(app, 'pause', lambda seconds: False))
+        self.patches[-1].start()
+
     def test_locked_then_sent_without_a_new_download(self):
         slot, save = self.open()
         app.job_patch(slot['file'], self.cash_edit(slot, 100))
@@ -196,7 +202,8 @@ class Cards(unittest.TestCase):
         self.assertEqual(locked['tone'], 'warn')
         self.assertEqual(locked['steps'][0], 'Nothing was sent, and no save was changed.')   # met at AcquireLock
         self.assertIn('Close GTA VI on your Xbox (and any PC running it).', json.dumps(locked['steps']))
-        self.assertIn('Wait a minute.', locked['steps'])
+        # 1.57.0: the ways out of a lock that stays (start the game once, another slot, wait)
+        self.assertIn('Or wait 10 minutes, then send again.', locked['steps'])
         self.assertEqual(locked['fix'], {'xboxAct': 'upload', 'label': 'Try again'})
         self.assertNotIn('Download', json.dumps(locked['steps']))       # nothing to download again
         self.assertIn('breakLock', locked['raw'])                        # the service's words, under Show details
@@ -220,7 +227,8 @@ class Cards(unittest.TestCase):
         self.assertIn('[data-xbox-action]', xb)
         table = dict(PC.re.findall(r"\n\s*(xbox_[a-z_]+):'([^']*)'", xb[xb.index('const errors={'):]))
         self.assertEqual(table['xbox_cloud_locked'], 'Another device is using this save right now. Close GTA VI on your '
-                         'Xbox (and any PC running it), wait a minute, then send again.')
+                         'Xbox (and any PC running it). If it stays locked, start GTA VI once on the Xbox and quit it '
+                         'properly, send to another slot, or wait 10 minutes, then send again.')
 
 
 if __name__ == '__main__':

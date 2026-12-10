@@ -952,7 +952,7 @@ export function create(ctx = {}) {
     for (const f of offs.splice(0)) { try { f(); } catch { /* gone */ } }
     teardown();
     queue?.dispose(); queue = null;
-    el?.querySelector('[data-wdx-view]')?.remove();
+    el?.querySelector?.('[data-wdx-view]')?.remove?.();
     el = null; dom = {}; stage = null;
   }
   return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, setQuality, setStage, renderTo, stats, three, on, wear, dispose};
