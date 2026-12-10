@@ -320,6 +320,18 @@ out.jason = await data.load('jason'); out.kitJ = data.query({who: 'jason', facet
         self.assertEqual(out['kitJ'], [KIT])
         self.assertEqual(out['errors'], [])
 
+    def test_search_in_the_page_language_from_the_start(self):
+        """load() reads the garment names in the page's language, so a search in it works without names() first"""
+        out = self.run_data("""
+mem.lang = 'de';
+await data.load('lucia');
+out.de = data.query({who: 'lucia', q: 'kurzhose'}).ids;
+out.en = data.query({who: 'lucia', q: 'eris shorts'}).ids;
+""")
+        self.assertEqual(out['de'], [SHORTS[0]])
+        self.assertEqual(out['en'], [SHORTS[0]], 'English still finds it')
+        self.assertIn('/api/garment-names?lang=de', out['apiCalls'])
+
     def test_same_3d_files_either_way(self):
         """the split's 3D files and the page's reading of the full manifest are the same for every garment; with both,
         the page's win"""

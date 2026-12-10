@@ -245,7 +245,8 @@ export function create(ctx = {}) {
         if (!alive) return null;
         L[who] = C || {source: 'none', base: '', items: new Map(), models: [], sheets: [], hides: [], looks: null, built: new Map(), prep: new Map()};
         // what this save owns (the Owned facet) and the wear states the game writes, when a save is open
-        await Promise.race([readSave(), new Promise(r => setTimeout(r, 4000))]);
+        // and the garment names in the page's language, so search finds them in it as in English
+        await Promise.race([Promise.all([readSave(), names([], who)]), new Promise(r => setTimeout(r, 4000))]);
         return L[who];
       })().finally(() => { loading[who] = null; });
     }
@@ -518,7 +519,7 @@ export function create(ctx = {}) {
       let f = '';
       try { f = host.file?.() || ''; } catch { /* no save */ }
       if (f !== ownedFile) { for (const w of Object.keys(L)) L[w]?.built.clear(); readSave(true); }
-      if (lang() !== local.lang) { local.names = null; for (const w of Object.keys(L)) L[w]?.prep.clear(); }
+      if (lang() !== local.lang) { local.names = null; for (const w of Object.keys(L)) L[w]?.prep.clear(); names([]); }
     }));
   } catch { /* no bus */ }
 
