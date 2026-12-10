@@ -4787,11 +4787,16 @@
         const url = new URL(x.file, base).href, n = Number(x.size ?? x.bytes);
         return url.startsWith(base) ? {url, size: Number.isFinite(n) && n > 0 ? n : 0, meshopt: true} : null;
       };
-      // a file in both tiers: {web, hd}; hd as {hd: {file}}, {file_hd}, or {tiers: {hd: {file}}}
+      // the HD+ tier (1.57, dev_scratch/research/wardrobe3d/04-hdplus-contract.md): read only in its known format; then
+      // each entry with an HD+ file has tiers().hdp, and out.hdplus says the tier is there (the new Wardrobe offers it)
+      const hdp = j?.hdplus?.format === 'save-garage-hdplus/1';
+      out.hdplus = hdp ? {format: j.hdplus.format, totals: j.hdplus.totals && typeof j.hdplus.totals === 'object' ? j.hdplus.totals : null} : null;
+      // a file in both tiers: {web, hd} (and hdp, the HD+ file or null, with that tier); hd as {hd: {file}}, {file_hd},
+      // or {tiers: {hd: {file}}}
       const tiers = x => {
         if (!x || typeof x !== 'object') return null;
         const web = src(x.tiers?.web) || src(x), hd = src(x.tiers?.hd) || src(x.hd) || src(x.file_hd ? {file: x.file_hd, bytes: x.bytes_hd} : null);
-        return web || hd ? {web: web || hd, hd: hd || null} : null;
+        return web || hd ? {web: web || hd, hd: hd || null, ...(hdp ? {hdp: src(x.hdp)} : {})} : null;
       };
       const rgb = t => (typeof t === 'string' && /^#[0-9a-fA-F]{6}$/.test(t)) ? t
         : Array.isArray(t) && t.length === 3 && t.every(n => Number.isInteger(n) && n >= 0 && n < 256) ? t : null;
@@ -5166,7 +5171,7 @@
   // element is made once and moved into each drawing (as the 3D outfit view's is), and let go when the part isn't
   // shown. nw3Host is the one bridge it has to the page; everything else about it lives in ui/wardrobe/.
   const NW3_KEY = 'sg-wdx-preview';
-  const NW3 = {on: null, root: null, run: null, inst: null, failed: ''};
+  const NW3 = {on: null, root: null, run: null, inst: null, failed: '', reveal: false};
   function nw3On() {
     if (NW3.on == null) { try { NW3.on = localStorage.getItem(NW3_KEY) === '1'; } catch { NW3.on = false; } }
     return NW3.on;
@@ -5187,8 +5192,22 @@
       quality: () => m3dQuality(), setQuality: q => m3dPick(q), guard: kind => m3dGuard(kind), toast: (msg, kind) => toast(msg, kind),
       outfitEditor: async (force = false) => { const f = file(); if (!f) return null; await oeLoad(f, force); return OE.data[f] || null; },
       editorDraft: who => { const f = file(); return f ? JSON.parse(JSON.stringify(draftOf(f).outfitEditor?.[who] || {slots: {}})) : {slots: {}}; },
-      stageSlot: (who, slot, target) => { const f = file(); if (f) { oeSet(f, who, slot, target); wdRender(false); } },
+      // opts: the character's two switches as the Outfit editor has them (outfiteditor.py allowUntested, acknowledgeUnverified),
+      // set in the draft before the slot, so the check and Save edits see them; left as they are when not given
+      stageSlot: (who, slot, target, opts) => { const f = file(); if (!f) return;
+        if (opts && typeof opts === 'object') { const d = oeDraft(f, who);
+          if ('allowUntested' in opts) { if (opts.allowUntested) d.allowUntested = true; else delete d.allowUntested; }
+          if ('acknowledgeUnverified' in opts) d.acknowledgeUnverified = !!opts.acknowledgeUnverified; }
+        oeSet(f, who, slot, target); wdRender(false); },
       lastCheck: () => OE.check[file()] || null,
+      // the save's outfit slots for Write to save (after outfitEditor()): number as the Outfit editor counts them, the
+      // name the game shows, whether it holds an outfit, is free for a new one, is changed in the edits, or Saved outfits
+      // stages something there ('add', 'replace', 'clear'); [] without a save or before the outfits are read
+      outfitSlots: who => { const f = file(), c = f && OE.data[f] && !OE.data[f].loading ? oeChar(f, who) : null;
+        if (!c || c.problem) return [];
+        return c.slots.map((sl, i) => { const x = oeSlotLabel(c, sl, f, who);
+          return {slot: sl.slot, number: i + 1, listed: sl.listed !== false, name: x.name && x.name !== 'Outfit' ? x.name : '', empty: !x.t, pieces: x.t ? x.t.kits.length : 0,
+            free: oeFree(f, who, c, sl), edited: x.edited, staged: oeStaged(f, who, sl.slot)?.by || null}; }); },
       close: () => { nw3Set(false); wdRender(true); }};
   }
   // after every drawing: the editor into its place, or closed when the place isn't drawn
@@ -5201,9 +5220,16 @@
     if (NW3.run) return;
     const root = NW3.root;
     NW3.run = import('./wardrobe/index.js' + m3dVer()).then(m => m.mount(root, nw3Host()))
-      .then(inst => { if (NW3.root === root) NW3.inst = inst; else inst?.unmount?.(); })
+      .then(inst => { if (NW3.root === root) { NW3.inst = inst; nw3Reveal(); } else inst?.unmount?.(); })
       .catch(e => { console.error('New Wardrobe:', e); if (NW3.root === root) { nw3Close(); NW3.failed = String(e?.message || 'module'); S.mainKey = ''; renderMain(); } })
       .finally(() => { NW3.run = null; if (NW3.root && !NW3.inst && !NW3.failed) nw3Mount(); });
+  }
+  // just switched on: the editor's card to the top of the window, so the 3D stage fills it (the page's head stays above)
+  function nw3Reveal() {
+    if (!NW3.reveal) return;
+    NW3.reveal = false;
+    const card = NW3.root?.closest('.wd-stage-card');
+    card?.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
   function nw3Close() {
     try { NW3.inst?.unmount?.(); } catch (e) { console.error('New Wardrobe:', e); }
@@ -23210,6 +23236,7 @@
     }
     if (el.dataset.wdxPreview !== undefined) {     // Try the new Wardrobe (preview), this browser: ui/wardrobe/ in the Outfit editor's place
       nw3Set(el.checked);
+      NW3.reveal = el.checked;
       wdRender(true);
       $('[data-wdx-preview]')?.focus();
       return;
@@ -23342,7 +23369,16 @@
   });
 
   // ------------------------------------------------------------ start
-  const openHash = () => { if (location.hash === '#usage') { S.manualView = 'usage'; S.mainKey = ''; renderMain(); renderStatus?.(); } };
+  const openHash = () => {
+    if (location.hash === '#usage') { S.manualView = 'usage'; S.mainKey = ''; renderMain(); renderStatus?.(); return; }
+    // a shared look's link (#wdx=SG1-L-... or SG1-J-..., ui/wardrobe/share.js LINK_PREFIX): the new Wardrobe, on for this
+    // visit (the switch isn't stored), on the code's character; its Share module reads the link and puts the look on
+    const m = /^#wdx=(?:SG1-([LJ])-)?/i.exec(location.hash);
+    if (!m) return;
+    NW3.on = true; NW3.failed = ''; NW3.reveal = true;
+    if (m[1]) S.wd.who = m[1].toUpperCase() === 'J' ? 'jason' : 'lucia';
+    S.wd.sub = 'editor'; S.tab = 'wardrobe'; S.mainKey = ''; renderMain();
+  };
   window.addEventListener('hashchange', openHash);
   takeCarry();                                   // after a reload for a new version: the edits, save, tab and PS5 it had
   api('/api/network', {}).catch(() => {});
