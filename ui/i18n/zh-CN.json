@@ -8043,5 +8043,21 @@
 "Fix it with Fix weapon variants taken out of guns, under Tools & hair.": "在“工具和发型”中使用“修复从枪上移除的武器变体”来修复。",
 "Fix them with Fix weapon variants taken out of guns, under Tools & hair.": "在“工具和发型”中使用“修复从枪上移除的武器变体”来全部修复。",
 "Gun items left out (Lucia), past what the game keeps for one gun: {0}": "略过的枪械物品（Lucia），超出游戏在一把枪上保留的数量：{0}",
-"Gun items left out (Jason), past what the game keeps for one gun: {0}": "略过的枪械物品（Jason），超出游戏在一把枪上保留的数量：{0}"
+"Gun items left out (Jason), past what the game keeps for one gun: {0}": "略过的枪械物品（Jason），超出游戏在一把枪上保留的数量：{0}",
+"Waiting in the Save Garage line": "正在 Save Garage 队列中等待",
+"Wait in the Save Garage line when GarlicSaves is busy": "GarlicSaves 繁忙时在 Save Garage 队列中等待",
+"When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "当 GarlicSaves 过载或刚从故障中恢复时，Save Garage 玩家会轮流进行，而不是同时发出请求，这样它不会被挤垮，大家也能更快完成。发送到 savegarage.dev 的只有一张排队票：没有存档、没有密钥请求、没有账号，也没有登录信息。如果无法连接队列，Save Garage 会像以前一样直接连接 GarlicSaves。",
+"This works together with waiting in the GarlicSaves queue, so that needs to be on too.": "此功能需要与在 GarlicSaves 队列中等待一起使用，因此也需要开启该选项。",
+"It’s your turn. Start Data Transfer on your PS5 now.": "轮到你了。现在在 PS5 上开始数据传输。",
+"It’s your turn. Save Garage is connecting to your PS5.": "轮到你了。Save Garage 正在连接你的 PS5。",
+"Save Garage holds your turn for {0} more minutes.": "Save Garage 会再为你保留 {0} 分钟。",
+"You’re number {0} in line": "你排在第 {0} 位",
+"Get your PS5 ready, you’re next.": "请准备好 PS5，下一个就是你。",
+"Turn it on and open Data Transfer, but wait for Save Garage before you start it.": "打开 PS5 并进入数据传输，但请等 Save Garage 提示后再开始。",
+"Make sure it is on.": "请确认 PS5 已开机。",
+"GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.": "GarlicSaves 目前没有响应。它一恢复，Save Garage 就会按你原来的位置开始。",
+"The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "队列让 Save Garage 玩家不会同时向 GarlicSaves 发出请求，这样它不会被挤垮，大家也能更快完成。",
+"Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "请保持此页面打开。即使在 {0} 分钟内重启 Save Garage，你的位置也会保留。",
+"Don’t wait, start now": "不等了，现在开始",
+"Use the backup service now": "现在使用备用服务"
 }

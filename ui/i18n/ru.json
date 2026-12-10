@@ -8040,5 +8040,21 @@
 "Fix it with Fix weapon variants taken out of guns, under Tools & hair.": "Исправь это кнопкой Исправить варианты оружия, снятые с оружия, в разделе Инструменты и волосы.",
 "Fix them with Fix weapon variants taken out of guns, under Tools & hair.": "Исправь их кнопкой Исправить варианты оружия, снятые с оружия, в разделе Инструменты и волосы.",
 "Gun items left out (Lucia), past what the game keeps for one gun: {0}": "Предметы оружия пропущены (Lucia), сверх того, что игра хранит на одном оружии: {0}",
-"Gun items left out (Jason), past what the game keeps for one gun: {0}": "Предметы оружия пропущены (Jason), сверх того, что игра хранит на одном оружии: {0}"
+"Gun items left out (Jason), past what the game keeps for one gun: {0}": "Предметы оружия пропущены (Jason), сверх того, что игра хранит на одном оружии: {0}",
+"Waiting in the Save Garage line": "Ожидание в очереди Save Garage",
+"Wait in the Save Garage line when GarlicSaves is busy": "Ждать в очереди Save Garage, когда GarlicSaves перегружен",
+"When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "Когда GarlicSaves перегружен или восстанавливается после сбоя, игроки Save Garage проходят по очереди, а не обращаются все сразу. Так его не заваливает запросами, и все справляются быстрее. На savegarage.dev уходит только талон: ни сохранения, ни запроса ключей, ни аккаунта, ни входа. Если очередь недоступна, Save Garage обращается к GarlicSaves напрямую, как раньше.",
+"This works together with waiting in the GarlicSaves queue, so that needs to be on too.": "Это работает вместе с ожиданием в очереди GarlicSaves, поэтому его тоже нужно включить.",
+"It’s your turn. Start Data Transfer on your PS5 now.": "Твоя очередь. Запусти сейчас Перенос данных на PS5.",
+"It’s your turn. Save Garage is connecting to your PS5.": "Твоя очередь. Save Garage подключается к твоей PS5.",
+"Save Garage holds your turn for {0} more minutes.": "Save Garage держит твою очередь ещё {0} мин.",
+"You’re number {0} in line": "Ты {0}-й в очереди",
+"Get your PS5 ready, you’re next.": "Подготовь PS5, ты следующий.",
+"Turn it on and open Data Transfer, but wait for Save Garage before you start it.": "Включи её и открой Перенос данных, но не запускай, пока Save Garage не скажет.",
+"Make sure it is on.": "Убедись, что она включена.",
+"GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.": "GarlicSaves сейчас не отвечает. Save Garage запустит тебя, как только он вернётся, на твоём месте.",
+"The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "Очередь не даёт игрокам Save Garage обращаться к GarlicSaves всем сразу, чтобы его не заваливало запросами и все справлялись быстрее.",
+"Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "Не закрывай эту страницу. Твоё место сохранится, даже если перезапустить Save Garage в течение {0} мин.",
+"Don’t wait, start now": "Не ждать, начать сейчас",
+"Use the backup service now": "Использовать резервный сервис сейчас"
 }

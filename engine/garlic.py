@@ -728,6 +728,10 @@ class Garlic:
         self.refused_key = None                 # the key GarlicSaves turned down in its latest answer (KeyDisabled)
         self.health = Health()                  # how it has been answering lately, from these requests' timings
         self.limits = None                      # a LimitStore once keep_limits() is called (engine/app.py: the data folder)
+        # The Save Garage line (engine/saveline.py, off by default): when set and on, a save job waits for its turn there
+        # before it is sent here, and says how it went. line_lane: 'normal', or 'low' for a bulk task. None: as before.
+        self.line = None
+        self.line_lane = 'normal'
 
     def keep_limits(self, store):
         """Keep the rate limit and the backup-first span in store (a LimitStore) from now on, and take up the ones it
@@ -1165,7 +1169,56 @@ class Garlic:
         raise GarlicError('result: HTTP %d' % status)
 
     def _job(self, fields, src, filename, on_status, stop, on_progress, on_trouble):
-        """Send one save job and wait for it to finish; its job ID."""
+        """Send one save job and wait for it to finish; its job ID. With the Save Garage line on (self.line, and only
+        while requests wait in GarlicSaves' queue, holds()), the job first waits for its turn in the line; once
+        admitted it goes to GarlicSaves exactly as below. A job that an outage or a busy GarlicSaves ends (5xx, no
+        answer) goes back into the line at its place and waits again, within hold_limit(), instead of failing: the
+        player sees "waiting", not an error, and GarlicSaves isn't asked again until the line says so. on_progress
+        hears {'status': 'sending', 'line': {...}} while it waits in the line, so FailoverGarlic's hedge to an idle
+        backup (SEND_HEDGE) works as before."""
+        gate = self.line
+        if gate is None or not self.holds() or not gate.usable():
+            return self._job_direct(fields, src, filename, on_status, stop, on_progress, on_trouble)
+        t0 = time.monotonic()
+        stop = stop if stop is not None else self.stop
+
+        def waiting(view):
+            if on_progress:
+                on_progress({'job': None, 'status': 'sending', 'waited': time.monotonic() - t0, 'running': None,
+                             'position': None, 'eta': None, 'line': view})
+        while True:
+            left = self.hold_limit() - (time.monotonic() - t0)
+            turn = gate.wait_turn(self.line_lane if self.line_lane in ('normal', 'low') else 'normal',
+                                  fields.get('operation') or 'decrypt', stop=stop, on_wait=waiting,
+                                  limit=None if math.isinf(left) else max(0.0, left))
+
+            def progress(info, turn=turn):
+                turn.progress(info)
+                if on_progress:
+                    on_progress(info)
+            try:
+                jid = self._job_direct(fields, src, filename, on_status, stop, progress, on_trouble)
+            except BaseException as e:
+                outcome = gate.outcome_of(e)
+                again = (turn.real and outcome in ('down', 'busy') and not isinstance(e, JobTimedOut)
+                         and time.monotonic() - t0 < self.hold_limit() and not self._stopped_now(stop))
+                turn.done(outcome, retry_after=getattr(e, 'retry_after', None), again=again)
+                if not again:
+                    raise
+                if on_trouble:
+                    on_trouble(e)               # FailoverGarlic hears it as before (a hedge to an idle backup)
+                if on_status:
+                    on_status('GarlicSaves did not take the job (%s): back in the Save Garage line, keeping its place'
+                              % outcome)
+                continue
+            turn.done('ok')
+            return jid
+
+    def _stopped_now(self, stop):
+        return (stop is not None and stop.is_set()) or (self.stop is not None and self.stop.is_set())
+
+    def _job_direct(self, fields, src, filename, on_status, stop, on_progress, on_trouble):
+        """One save job straight to GarlicSaves (_job without the line)."""
         if on_progress:
             on_progress({'job': None, 'status': 'sending', 'waited': 0.0, 'running': None, 'position': None, 'eta': None})
         jid = self._submit(fields, src, filename, stop=stop, on_trouble=on_trouble, on_progress=on_progress)
@@ -1418,6 +1471,9 @@ class Garlic:
         given, and on_queue(n, position, eta), when given, hears where a queued job stands when GarlicSaves says."""
         if not self.key:
             raise NotSignedIn()
+        turn = self.line.current('transfer') if self.line is not None else None
+        if turn is not None:                    # a transfer turn reserved in the Save Garage line: Data Transfer began
+            turn.mark_started()
         hold = self.holds()
         hedges = self.HEDGES if hedges is None else max(1, int(hedges))
         if self.limited():                      # a rate limit GarlicSaves announced is still on: nothing goes out (issue #49)

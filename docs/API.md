@@ -78,7 +78,8 @@ The whole app state, polled about once a second by the UI.
   "ownPs5": {"on": true, "host": "192.168.1.50", "keyPort": 9022, "jobPort": 9023, "use": "first", "crypto": true,
              "alone": true, "last": {"ok": true, "jobs": true, "keys": true, "jobsWhy": null, "keysWhy": null, "ago": 12} | null},
   "pool": {"available": true, "keys": false, "crypt": false},
-  "queueWait": {"on": true, "minutes": 30, "default": 30}
+  "queueWait": {"on": true, "minutes": 30, "default": 30},
+  "saveLine": {"on": false, "available": true, "forced": false, "needsQueueWait": false}
 }
 ```
 
@@ -992,6 +993,8 @@ World tab sets the levels in it).
 | `/api/console/last` | none | Selects the PS5 used last (`last_console.json`) when it answers, as `/api/console` does: `{"found": true, "state": …}`, else `{"found": false}` |
 | `/api/pair` | none | Starts pairing (once per console and firmware) |
 | `/api/pair/settings` | `{"remember": true \| false}` | Saves `rememberPairing` in `config.json` (default `true`; `false` stores pairings in a private temp folder deleted on exit) and returns the updated state |
+| `/api/line/settings` | `{"on": true \| false}` | The Save Garage line (see "The Save Garage line"): on is kept as `"saveLine": true` in `config.json`, off (the default) by leaving it out; returns `saveLine`. `SAVEGARAGE_QUEUE=1`/`0` overrides it (`forced`) |
+| `/api/line/skip` | `{}` | Leave the Save Garage line now ("Don't wait"): a send-back or download goes ahead at once, a save job goes to the fallback the player allows (`saveline.LineSkipped`). Offered only when `job.line.canSkip` |
 | `/api/queue/settings` | `{"minutes": 0 \| 1-1440 \| null}` | Waiting in GarlicSaves' queue (GitHub #253, see "Waiting in GarlicSaves' queue"): the most minutes to wait (`30`, the default, is kept by leaving `"queueWait"` out of `config.json`), `0` for off (the waits before 1.57.0), `null` for no limit; returns `queueWait` |
 | `/api/backup/settings` | `{"on": true \| false}` | Lets Save Garage's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |
 | `/api/pool/settings` | `{"keys"?: bool, "crypt"?: bool}` | The two volunteer-pool consents, both off by default and separate from the backup switch (see `pool` above): `keys` routes transfer keys through a community console (no save sent), `crypt` routes the save crypto through one (the save and its PSN account ID). Saved under `"pool"` in `config.json` (only the `true` ones are kept); returns `pool` |
@@ -1197,6 +1200,24 @@ there (a key request waiting 5 s or more, or a download between tries); `status`
 `limit`: the setting in minutes (`null`: no limit). `/api/cancel` stops it at once: the wait between tries, the transfer
 code, and a save job's checks (`garlic.Cancelled`). A save job's own wait shows in `job.crypto` as before, with status
 `limited` while a rate limit is waited out.
+
+### The Save Garage line (experimental, off by default)
+
+Save Garage's own waiting line for GarlicSaves (`engine/saveline.py`; the service is `sgqueue/` in the site repo, at
+`savegarage.dev/queue/v1`; design: `dev_scratch/research/queue/01-design.md`). With it on (`state.saveLine.on`, and
+waiting in GarlicSaves' queue on too) an official build takes a ticket before a GarlicSaves job, beats while it waits,
+and goes to GarlicSaves itself once it is its turn, then says how the job went. Only an install id, a lane, an operation
+name and times go to the line: never a save, a key request, an account or the sign-in. Anything wrong with the line (off,
+old, full, refusing, no answer) and the app goes to GarlicSaves directly, as before, for 5 minutes.
+
+* A decrypt, encrypt or re-sign waits in the normal lane (`job.crypto` status `sending` meanwhile, so the backup hedge is
+  unchanged). One that a 5xx or no answer ends goes back into the line at its place and waits again, within the
+  queue-wait limit, instead of failing.
+* A download and a send-back take a transfer turn before the PS5 step (stage `line_wait`): "Get your PS5 ready" when it
+  is next, then "It's your turn" with a start window (`startIn`). The keys are then asked for as without the line.
+* `state.job.line` (`null` otherwise): `{"lane", "state", "position", "eta", "startIn", "garlic", "waited", "canSkip"}`.
+  `state` is `waiting`, `next` or `admitted` (a transfer turn not yet started); `eta` is `null` while GarlicSaves isn't
+  answering; `garlic` is its health as the line sees it (`ok`, `slow`, `busy`, `down`, `unknown`).
 
 `tls_revocation_check` (1.57.0): on Windows, curl (System32, Schannel) checks the certificate's revocation and fails the
 connection when the revocation server (CRL or OCSP) can't be reached: curl exit 35 with `CRYPT_E_NO_REVOCATION_CHECK`

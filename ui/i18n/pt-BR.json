@@ -8040,5 +8040,21 @@
 "Fix it with Fix weapon variants taken out of guns, under Tools & hair.": "Corrija com Corrigir variantes de arma tiradas das armas, em Ferramentas e cabelo.",
 "Fix them with Fix weapon variants taken out of guns, under Tools & hair.": "Corrija-as com Corrigir variantes de arma tiradas das armas, em Ferramentas e cabelo.",
 "Gun items left out (Lucia), past what the game keeps for one gun: {0}": "Itens de arma deixados de fora (Lucia), além do que o jogo mantém em uma arma: {0}",
-"Gun items left out (Jason), past what the game keeps for one gun: {0}": "Itens de arma deixados de fora (Jason), além do que o jogo mantém em uma arma: {0}"
+"Gun items left out (Jason), past what the game keeps for one gun: {0}": "Itens de arma deixados de fora (Jason), além do que o jogo mantém em uma arma: {0}",
+"Waiting in the Save Garage line": "Aguardando na fila do Save Garage",
+"Wait in the Save Garage line when GarlicSaves is busy": "Aguardar na fila do Save Garage quando o GarlicSaves estiver sobrecarregado",
+"When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.": "Quando o GarlicSaves está sobrecarregado ou voltando de uma queda, os jogadores do Save Garage esperam a vez em vez de pedir todos ao mesmo tempo, assim ele não fica sobrecarregado e todos terminam mais cedo. Só um ticket vai para savegarage.dev: nenhum save, nenhum pedido de chaves, nenhuma conta e nenhum login. Se a fila não puder ser alcançada, o Save Garage vai direto ao GarlicSaves, como antes.",
+"This works together with waiting in the GarlicSaves queue, so that needs to be on too.": "Isso funciona junto com a espera na fila do GarlicSaves, então ela também precisa estar ativada.",
+"It’s your turn. Start Data Transfer on your PS5 now.": "É a sua vez. Inicie agora a Transferência de dados no seu PS5.",
+"It’s your turn. Save Garage is connecting to your PS5.": "É a sua vez. O Save Garage está se conectando ao seu PS5.",
+"Save Garage holds your turn for {0} more minutes.": "O Save Garage guarda a sua vez por mais {0} minutos.",
+"You’re number {0} in line": "Você é o número {0} na fila",
+"Get your PS5 ready, you’re next.": "Prepare o seu PS5, você é o próximo.",
+"Turn it on and open Data Transfer, but wait for Save Garage before you start it.": "Ligue-o e abra a Transferência de dados, mas espere o Save Garage antes de iniciá-la.",
+"Make sure it is on.": "Verifique se ele está ligado.",
+"GarlicSaves isn’t answering right now. Save Garage starts you as soon as it’s back, in your place.": "O GarlicSaves não está respondendo agora. O Save Garage começa assim que ele voltar, no seu lugar.",
+"The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.": "A fila evita que os jogadores do Save Garage peçam ao GarlicSaves todos ao mesmo tempo, para que ele não fique sobrecarregado e todos terminem mais cedo.",
+"Keep this page open. Your place is kept, even if you restart Save Garage within {0} minutes.": "Mantenha esta página aberta. Seu lugar é guardado, mesmo se você reiniciar o Save Garage em até {0} minutos.",
+"Don’t wait, start now": "Não esperar, começar agora",
+"Use the backup service now": "Usar o serviço reserva agora"
 }
