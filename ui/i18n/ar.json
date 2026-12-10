@@ -8040,5 +8040,18 @@
 "Fix it with Fix weapon variants taken out of guns, under Tools & hair.": "أصلحها عبر إصلاح نسخ الأسلحة المُزالة من الأسلحة، ضمن الأدوات والشعر.",
 "Fix them with Fix weapon variants taken out of guns, under Tools & hair.": "أصلحها كلها عبر إصلاح نسخ الأسلحة المُزالة من الأسلحة، ضمن الأدوات والشعر.",
 "Gun items left out (Lucia), past what the game keeps for one gun: {0}": "عناصر سلاح تُركت (Lucia)، أكثر مما تحتفظ به اللعبة على سلاح واحد: {0}",
-"Gun items left out (Jason), past what the game keeps for one gun: {0}": "عناصر سلاح تُركت (Jason)، أكثر مما تحتفظ به اللعبة على سلاح واحد: {0}"
+"Gun items left out (Jason), past what the game keeps for one gun: {0}": "عناصر سلاح تُركت (Jason)، أكثر مما تحتفظ به اللعبة على سلاح واحد: {0}",
+"A car to add is on Police spec together with a choice that can’t go with it: an edition car, a standout, a ScooterBrothers call or no car record.": "سيارة مراد إضافتها على مواصفات الشرطة مع اختيار لا يتوافق معها: سيارة إصدار، أو مركبة مميزة، أو استدعاء عبر ScooterBrothers، أو بلا سجل للسيارة.",
+"A car to add can’t have Police spec with that choice": "لا يمكن أن تكون لسيارة مراد إضافتها مواصفات الشرطة مع هذا الاختيار",
+"Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.": "افتح المرآب. يزيل Save Garage مواصفات الشرطة عن تلك السيارة من تلقاء نفسه ويذكر ذلك تحتها.",
+"Police spec was taken off this car: an edition car can’t be put on police spec.": "أُزيلت مواصفات الشرطة عن هذه السيارة: لا يمكن وضع سيارة إصدار على مواصفات الشرطة.",
+"Police spec was taken off this car: a standout vehicle can’t be put on police spec.": "أُزيلت مواصفات الشرطة عن هذه السيارة: لا يمكن وضع مركبة مميزة على مواصفات الشرطة.",
+"Police spec was taken off this car: a vehicle called with ScooterBrothers can’t also be on police spec, so it comes as the plain model.": "أُزيلت مواصفات الشرطة عن هذه السيارة: المركبة التي تُستدعى عبر ScooterBrothers لا يمكن أن تكون أيضًا على مواصفات الشرطة، لذا تأتي بالطراز العادي.",
+"This car now comes with its car record: police spec is written in the record, so it needs one.": "تأتي هذه السيارة الآن مع سجلها: مواصفات الشرطة تُكتب في السجل، لذا تحتاج إليه.",
+"It is on Police spec, and an edition car can’t be put on Police spec.": "إنها على مواصفات الشرطة، ولا يمكن وضع سيارة إصدار على مواصفات الشرطة.",
+"It is on Police spec, and a standout vehicle can’t be put on Police spec.": "إنها على مواصفات الشرطة، ولا يمكن وضع مركبة مميزة على مواصفات الشرطة.",
+"It is on Police spec and also called with ScooterBrothers, and those two can’t go together.": "إنها على مواصفات الشرطة وتُستدعى أيضًا عبر ScooterBrothers، ولا يجتمع الأمران.",
+"It is on Police spec without a car record, and Police spec is written in the car record.": "إنها على مواصفات الشرطة بلا سجل للسيارة، ومواصفات الشرطة تُكتب في سجل السيارة.",
+"On police spec this vehicle is parked in its spot, so it can’t also be called with ScooterBrothers under another car’s name. To call it that way, add it from Add a car without police spec.": "على مواصفات الشرطة تبقى هذه المركبة مركونة في مكانها، لذا لا يمكن أيضًا استدعاؤها عبر ScooterBrothers باسم سيارة أخرى. لاستدعائها بهذه الطريقة، أضفها من إضافة سيارة بلا مواصفات الشرطة.",
+"Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.": "عادت تغييراتك. أُزيلت مواصفات الشرطة عن سيارة مراد إضافتها لا تتوافق معها: اطّلع على الملاحظة تحت تلك السيارة في المرآب."
 }

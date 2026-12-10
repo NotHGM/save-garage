@@ -8040,5 +8040,18 @@
 "Fix it with Fix weapon variants taken out of guns, under Tools & hair.": "Répare-la avec Réparer les variantes d’arme retirées des armes, dans Outils et coiffure.",
 "Fix them with Fix weapon variants taken out of guns, under Tools & hair.": "Répare-les avec Réparer les variantes d’arme retirées des armes, dans Outils et coiffure.",
 "Gun items left out (Lucia), past what the game keeps for one gun: {0}": "Objets d’arme laissés de côté (Lucia), au-delà de ce que le jeu garde sur une arme : {0}",
-"Gun items left out (Jason), past what the game keeps for one gun: {0}": "Objets d’arme laissés de côté (Jason), au-delà de ce que le jeu garde sur une arme : {0}"
+"Gun items left out (Jason), past what the game keeps for one gun: {0}": "Objets d’arme laissés de côté (Jason), au-delà de ce que le jeu garde sur une arme : {0}",
+"A car to add is on Police spec together with a choice that can’t go with it: an edition car, a standout, a ScooterBrothers call or no car record.": "Une voiture à ajouter est en spec police avec un choix qui ne va pas avec : une voiture d’édition, un standout, un appel avec ScooterBrothers ou pas de fiche de véhicule.",
+"A car to add can’t have Police spec with that choice": "Une voiture à ajouter ne peut pas avoir la spec police avec ce choix",
+"Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.": "Ouvre le Garage. Save Garage retire la spec police de cette voiture tout seul et l’indique en dessous.",
+"Police spec was taken off this car: an edition car can’t be put on police spec.": "La spec police a été retirée de cette voiture : une voiture d’édition ne peut pas passer en spec police.",
+"Police spec was taken off this car: a standout vehicle can’t be put on police spec.": "La spec police a été retirée de cette voiture : un véhicule standout ne peut pas passer en spec police.",
+"Police spec was taken off this car: a vehicle called with ScooterBrothers can’t also be on police spec, so it comes as the plain model.": "La spec police a été retirée de cette voiture : un véhicule appelé avec ScooterBrothers ne peut pas aussi être en spec police, il arrive donc comme le modèle normal.",
+"This car now comes with its car record: police spec is written in the record, so it needs one.": "Cette voiture arrive maintenant avec sa fiche de véhicule : la spec police est écrite dans la fiche, il lui en faut donc une.",
+"It is on Police spec, and an edition car can’t be put on Police spec.": "Elle est en spec police, et une voiture d’édition ne peut pas passer en spec police.",
+"It is on Police spec, and a standout vehicle can’t be put on Police spec.": "Elle est en spec police, et un véhicule standout ne peut pas passer en spec police.",
+"It is on Police spec and also called with ScooterBrothers, and those two can’t go together.": "Elle est en spec police et aussi appelée avec ScooterBrothers, et les deux ne vont pas ensemble.",
+"It is on Police spec without a car record, and Police spec is written in the car record.": "Elle est en spec police sans fiche de véhicule, et la spec police est écrite dans la fiche de véhicule.",
+"On police spec this vehicle is parked in its spot, so it can’t also be called with ScooterBrothers under another car’s name. To call it that way, add it from Add a car without police spec.": "En spec police, ce véhicule est garé à sa place, il ne peut donc pas aussi être appelé avec ScooterBrothers sous le nom d’une autre voiture. Pour l’appeler ainsi, ajoute-le depuis Ajouter une voiture sans la spec police.",
+"Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.": "Tes modifications sont revenues. La spec police a été retirée d’une voiture à ajouter avec laquelle elle ne va pas : regarde la note sous cette voiture dans le Garage."
 }

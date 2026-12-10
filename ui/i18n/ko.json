@@ -8040,5 +8040,18 @@
 "Fix it with Fix weapon variants taken out of guns, under Tools & hair.": "도구 및 헤어의 무기에서 뺀 무기 변형 고치기로 고치세요.",
 "Fix them with Fix weapon variants taken out of guns, under Tools & hair.": "도구 및 헤어의 무기에서 뺀 무기 변형 고치기로 모두 고치세요.",
 "Gun items left out (Lucia), past what the game keeps for one gun: {0}": "뺀 무기 아이템 (Lucia), 게임이 무기 하나에 두는 것보다 많음: {0}",
-"Gun items left out (Jason), past what the game keeps for one gun: {0}": "뺀 무기 아이템 (Jason), 게임이 무기 하나에 두는 것보다 많음: {0}"
+"Gun items left out (Jason), past what the game keeps for one gun: {0}": "뺀 무기 아이템 (Jason), 게임이 무기 하나에 두는 것보다 많음: {0}",
+"A car to add is on Police spec together with a choice that can’t go with it: an edition car, a standout, a ScooterBrothers call or no car record.": "추가할 차가 경찰 사양과 함께 쓸 수 없는 선택과 같이 있어요: 에디션 차, 스탠드아웃, ScooterBrothers로 호출, 또는 차량 기록 없음.",
+"A car to add can’t have Police spec with that choice": "추가할 차는 그 선택과 함께 경찰 사양을 가질 수 없어요",
+"Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.": "차고를 여세요. Save Garage가 그 차의 경찰 사양을 알아서 빼고 차 아래에 알려 줘요.",
+"Police spec was taken off this car: an edition car can’t be put on police spec.": "이 차에서 경찰 사양을 뺐어요: 에디션 차는 경찰 사양으로 바꿀 수 없어요.",
+"Police spec was taken off this car: a standout vehicle can’t be put on police spec.": "이 차에서 경찰 사양을 뺐어요: 스탠드아웃 차량은 경찰 사양으로 바꿀 수 없어요.",
+"Police spec was taken off this car: a vehicle called with ScooterBrothers can’t also be on police spec, so it comes as the plain model.": "이 차에서 경찰 사양을 뺐어요: ScooterBrothers로 호출하는 차량은 경찰 사양일 수 없어서, 일반 모델로 와요.",
+"This car now comes with its car record: police spec is written in the record, so it needs one.": "이제 이 차는 차량 기록과 함께 와요: 경찰 사양은 기록에 쓰이므로 기록이 필요해요.",
+"It is on Police spec, and an edition car can’t be put on Police spec.": "경찰 사양인데, 에디션 차는 경찰 사양으로 바꿀 수 없어요.",
+"It is on Police spec, and a standout vehicle can’t be put on Police spec.": "경찰 사양인데, 스탠드아웃 차량은 경찰 사양으로 바꿀 수 없어요.",
+"It is on Police spec and also called with ScooterBrothers, and those two can’t go together.": "경찰 사양이면서 ScooterBrothers로 호출도 되어 있는데, 이 둘은 함께 쓸 수 없어요.",
+"It is on Police spec without a car record, and Police spec is written in the car record.": "차량 기록 없이 경찰 사양인데, 경찰 사양은 차량 기록에 쓰여요.",
+"On police spec this vehicle is parked in its spot, so it can’t also be called with ScooterBrothers under another car’s name. To call it that way, add it from Add a car without police spec.": "경찰 사양이면 이 차량은 자기 자리에 주차되므로, 다른 차의 이름으로 ScooterBrothers에서 호출할 수 없어요. 그렇게 호출하려면 경찰 사양 없이 차 추가에서 추가하세요.",
+"Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.": "변경 사항이 돌아왔어요. 추가할 차에서 함께 쓸 수 없는 경찰 사양을 뺐어요: 차고에서 그 차 아래의 안내를 확인하세요."
 }

@@ -227,7 +227,7 @@ class OnARealSave(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<I', raw2, 16)[0], J('stanierg2_police_spec'))
         with self.assertRaisesRegex(fl.FeatureError, '^no_police_spec$'):
             g.apply(self.base, {'add': [{'model': fl.hexid(COMET7), 'spot': self.spot, 'policeSpec': True}], 'experimental': True})
-        with self.assertRaisesRegex(fl.FeatureError, '^bad_request$'):
+        with self.assertRaisesRegex(fl.FeatureError, '^police_spec_conflict$'):   # 1.57.0: named, not a bare bad_request
             g.apply(self.base, {'add': [{'model': fl.hexid(BISON), 'spot': self.spot, 'policeSpec': True, 'record': 'none'}]})
 
     def test_police_spec_on_a_parked_car_and_back(self):

@@ -8040,5 +8040,18 @@
 "Fix it with Fix weapon variants taken out of guns, under Tools & hair.": "Herstel dit met Uit wapens gehaalde wapenvarianten herstellen, onder Gereedschap en haar.",
 "Fix them with Fix weapon variants taken out of guns, under Tools & hair.": "Herstel ze met Uit wapens gehaalde wapenvarianten herstellen, onder Gereedschap en haar.",
 "Gun items left out (Lucia), past what the game keeps for one gun: {0}": "Wapenitems weggelaten (Lucia), meer dan het spel op één wapen houdt: {0}",
-"Gun items left out (Jason), past what the game keeps for one gun: {0}": "Wapenitems weggelaten (Jason), meer dan het spel op één wapen houdt: {0}"
+"Gun items left out (Jason), past what the game keeps for one gun: {0}": "Wapenitems weggelaten (Jason), meer dan het spel op één wapen houdt: {0}",
+"A car to add is on Police spec together with a choice that can’t go with it: an edition car, a standout, a ScooterBrothers call or no car record.": "Een toe te voegen auto staat op politiespec samen met een keuze die daar niet bij kan: een editie-auto, een standout, oproepen met ScooterBrothers of geen autogegevens.",
+"A car to add can’t have Police spec with that choice": "Een toe te voegen auto kan met die keuze geen politiespec hebben",
+"Open the Garage. Save Garage takes Police spec off that car by itself and says so under it.": "Open de Garage. Save Garage haalt de politiespec vanzelf van die auto af en zet dat eronder.",
+"Police spec was taken off this car: an edition car can’t be put on police spec.": "De politiespec is van deze auto gehaald: een editie-auto kan niet op politiespec.",
+"Police spec was taken off this car: a standout vehicle can’t be put on police spec.": "De politiespec is van deze auto gehaald: een standout-voertuig kan niet op politiespec.",
+"Police spec was taken off this car: a vehicle called with ScooterBrothers can’t also be on police spec, so it comes as the plain model.": "De politiespec is van deze auto gehaald: een voertuig dat met ScooterBrothers wordt opgeroepen kan niet ook op politiespec staan, dus het komt als het gewone model.",
+"This car now comes with its car record: police spec is written in the record, so it needs one.": "Deze auto komt nu met zijn autogegevens: de politiespec staat in de gegevens, dus hij heeft ze nodig.",
+"It is on Police spec, and an edition car can’t be put on Police spec.": "Hij staat op politiespec, en een editie-auto kan niet op politiespec.",
+"It is on Police spec, and a standout vehicle can’t be put on Police spec.": "Hij staat op politiespec, en een standout-voertuig kan niet op politiespec.",
+"It is on Police spec and also called with ScooterBrothers, and those two can’t go together.": "Hij staat op politiespec en wordt ook opgeroepen met ScooterBrothers, en die twee kunnen niet samen.",
+"It is on Police spec without a car record, and Police spec is written in the car record.": "Hij staat op politiespec zonder autogegevens, en de politiespec staat in de autogegevens.",
+"On police spec this vehicle is parked in its spot, so it can’t also be called with ScooterBrothers under another car’s name. To call it that way, add it from Add a car without police spec.": "Op politiespec staat dit voertuig op zijn plek, dus het kan niet ook onder de naam van een andere auto met ScooterBrothers worden opgeroepen. Om het zo op te roepen, voeg je het toe via Een auto toevoegen zonder politiespec.",
+"Your changes are back. Police spec was taken off a car to add that it can’t go with: see the note under that car in the Garage.": "Je wijzigingen zijn terug. De politiespec is van een toe te voegen auto gehaald waar hij niet bij kan: zie de opmerking onder die auto in de Garage."
 }

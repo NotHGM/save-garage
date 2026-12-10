@@ -720,8 +720,13 @@ POLICE SPEC (GitHub #155, ALT-F4-sudo; 1.54.0)
   (POLICE_SPEC_PS5) and needs no "experimental"; every other model's police spec does (switching back to the base spec
   never does). On the police spec a record is layout to the plate, upgrade, mod and siren edits, which all expect the
   base spec, so the switch goes last in an edit (apply), after those on the same car (1.54.0 switched first and refused
-  a plate or an upgrade with it as read_only, Discord, 7 Dec 2026). Refused: no_police_spec (a model without one), bad_request (an edition car, a standout, a car called as
-  another, "record": "none"), experimental_only.
+  a plate or an upgrade with it as read_only, Discord, 7 Dec 2026). Refused: no_police_spec (a model without one),
+  police_spec_conflict (an edition car, a standout, a car called as another, "record": "none"), experimental_only.
+  1.57.0 (skeletonpelican, Discord, 1.56.0, PS5): a '92 Patriot added on police spec with Experimental on was also
+  called with ScooterBrothers by the page, and every save of that edit failed as a bare bad_request ("the edit for
+  garage didn't match this save (garage.py line 3640)"). The refusal is police_spec_conflict now, its detail
+  "<model hex> <what>: <label>: police spec can't go with <what in words>" (what: edition, standout, call, norecord,
+  PSPEC_CLASH), so the page names the car and the choice; the page no longer builds such an add.
 
 HELD BACK (model_held_back; HELD_BACK)
   Models Save Garage no longer adds, with experimental or without, because a PS5 showed them breaking the game: the
@@ -3313,6 +3318,9 @@ def _apply_sirens(b, req):
 # Neon Tide's PS5 test of the same "police build" spec): such a car takes no fuel at a gas station and no mods in a mod
 # shop while on the police config.
 POLICE_SPEC = gvar.POLICE_SPEC
+# what police spec on an added car can't go with (police_spec_conflict), in the words its detail uses
+PSPEC_CLASH = {'edition': 'an edition car', 'standout': 'a standout', 'call': 'a ScooterBrothers call',
+               'norecord': 'no car record'}
 POLICE_SPEC_PS5 = frozenset({J('bison1800')})          # tested on a PS5 (#155); every other model only with experimental
 
 
@@ -3908,8 +3916,11 @@ def _choice(choice):
             # a standout or a car called as another; EXPERIMENTAL except on a PS5-tested model
             if mh not in POLICE_SPEC:
                 raise fl.FeatureError('no_police_spec')
-            if edition or record == 'none' or 'standout' in a or a.get('slotModel') is not None:
-                raise fl.FeatureError('bad_request')
+            clash = 'edition' if edition else 'standout' if 'standout' in a else 'call' if a.get('slotModel') is not None \
+                else 'norecord' if record == 'none' else None
+            if clash:
+                raise fl.FeatureError('police_spec_conflict', "%s %s: %s: police spec can't go with %s" % (
+                    fl.hexid(mh), clash, MODELS[mh].get('label') or MODELS[mh].get('name') or fl.hexid(mh), PSPEC_CLASH[clash]))
             if mh not in POLICE_SPEC_PS5 and not exp:
                 raise fl.FeatureError('experimental_only')
             pick['police_spec'] = True
