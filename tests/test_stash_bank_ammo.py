@@ -359,7 +359,8 @@ class MissingAmmo(unittest.TestCase):
         self.assertEqual(after_ammo[(0, 'sporting')], 200)
         self.assertEqual(after_ammo[(1, 'sniper')], 50)
         self.assertEqual(after_ammo[(1, 'rifle')], 300)
-        self.assertEqual(A.read(out)['characters'][1]['missing'], [])
+        # 1.57.0: 'all' leaves the non-lethal types out (ammo.NONLETHAL), so only they are still missing
+        self.assertEqual([x['type'] for x in A.read(out)['characters'][1]['missing']], list(A.NONLETHAL))
         # Console-prefixed GUID, EquippedFlags False, under character root
         inv0 = fl.payload(fl.Save(out).text(M.SEC_INV), M.SEC_INV)[guns.K_INVS][0]
         m = inv0[M.K_MAIN]

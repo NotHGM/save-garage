@@ -8283,5 +8283,10 @@
 "That is a vehicle code. Preset codes start with SGP.": "これは車両コードです。プリセットコードは SGP で始まります。",
 "That is an outfit code. Preset codes start with SGP.": "これは服装コードです。プリセットコードは SGP で始まります。",
 "That isn’t a preset code. Preset codes start with SGP.": "プリセットコードではありません。プリセットコードは SGP で始まります。",
-"Save this car’s parts under a name, put them on another car in one click, or pass them on as a code (it starts with SGP). A part the other car’s list doesn’t have is left out. Applying goes through the Mod shop, so a parked car needs Experimental on.": "この車のパーツを名前を付けて保存し、ワンクリックで別の車に付けたり、コード（SGP で始まる）として渡したりできます。相手の車のリストにないパーツは省かれます。適用はカスタムショップを通るので、駐車中の車には実験的機能をオンにする必要があります。"
+"Save this car’s parts under a name, put them on another car in one click, or pass them on as a code (it starts with SGP). A part the other car’s list doesn’t have is left out. Applying goes through the Mod shop, so a parked car needs Experimental on.": "この車のパーツを名前を付けて保存し、ワンクリックで別の車に付けたり、コード（SGP で始まる）として渡したりできます。相手の車のリストにないパーツは省かれます。適用はカスタムショップを通るので、駐車中の車には実験的機能をオンにする必要があります。",
+"Rubber pistol ammo": "ゴム製ピストル弾",
+"Rubber assault rifle ammo": "ゴム製アサルトライフル弾",
+"Sniper rifle non-lethal ammo": "非致死性スナイパーライフル弾",
+"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "こちらも新機能で、まだPS5では検証していません：チャプター{0}の一部のミッションで渡される非致死性の弾薬（ゴム製のピストル弾とアサルトライフル弾、非致死性のスナイパーライフル弾）。これを持っているのは別のコンソールのセーブデータだけで、そのミッション以外で銃に装填できるかは分かっていないため、ほかの弾薬とまとめては追加されません。1種類ずつ追加してください。",
+"New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "このバージョンの新機能：屋根に豚の耳とライトバー、前部にプラウを付けた警察の ’{0} Impaler SZ（ゲームの構成 {1}）。"
 }

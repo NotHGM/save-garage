@@ -8286,5 +8286,10 @@
 "That is a vehicle code. Preset codes start with SGP.": "这是车辆代码。预设代码以 SGP 开头。",
 "That is an outfit code. Preset codes start with SGP.": "这是服装代码。预设代码以 SGP 开头。",
 "That isn’t a preset code. Preset codes start with SGP.": "这不是预设代码。预设代码以 SGP 开头。",
-"Save this car’s parts under a name, put them on another car in one click, or pass them on as a code (it starts with SGP). A part the other car’s list doesn’t have is left out. Applying goes through the Mod shop, so a parked car needs Experimental on.": "把这辆车的部件以一个名称保存，一键装到另一辆车上，或以代码（以 SGP 开头）分享。另一辆车列表中没有的部件会被跳过。应用会经过改装店，所以停放的车辆需要开启实验性功能。"
+"Save this car’s parts under a name, put them on another car in one click, or pass them on as a code (it starts with SGP). A part the other car’s list doesn’t have is left out. Applying goes through the Mod shop, so a parked car needs Experimental on.": "把这辆车的部件以一个名称保存，一键装到另一辆车上，或以代码（以 SGP 开头）分享。另一辆车列表中没有的部件会被跳过。应用会经过改装店，所以停放的车辆需要开启实验性功能。",
+"Rubber pistol ammo": "橡胶手枪弹药",
+"Rubber assault rifle ammo": "橡胶突击步枪弹药",
+"Sniper rifle non-lethal ammo": "非致命狙击步枪弹药",
+"Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "同样是新功能，尚未在 PS5 上测试：第 {0} 章部分任务发放的非致命弹药（橡胶手枪弹药、橡胶突击步枪弹药和非致命狙击步枪弹药）。只有其他主机的存档里有这些弹药，也不知道在这些任务之外你的枪能否装填，所以不会和其他弹药一起添加。请逐种添加。",
+"New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "本版本新增：车顶装有猪耳朵和警灯条、车头装有推铲的警用 ’{0} Impaler SZ（游戏内配置 {1}）。"
 }

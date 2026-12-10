@@ -19,6 +19,13 @@ WHAT IS OFFERED (STANDARD and SPECIAL below)
   a Coil Shocker charge, and other consoles' saves hold up to 12 of each (20 and 18 rows at 12). Every such row in every
   save on this machine is one main-list row under the character's root at slotid_ammo, not equipped, as the ordinary
   types are. Experimental, not tested on a PS5.
+  1.57.0 (Discord request): the non-lethal ammo chapter 5 missions hand out, NONLETHAL (savedit.AMMO_NONLETHAL): Rubber
+  Pistol Ammo 100, Rubber Assault Rifle Ammo 300, Sniper Rifle Non-Lethal Ammo 80, each the most the item catalogue
+  lets slotid_ammo hold of it. No save of the owner's holds one; the only save on this machine that does is another
+  console's (the mega save, read only), with each for both characters at exactly those amounts, one main-list row under
+  the character's root at slotid_ammo, not equipped: the shape of every ammo row, so they are written the same way.
+  Whether the game lets a gun load them outside those missions isn't known, so they are only added when picked one by
+  one: 'all' (Add all missing) leaves them out. Experimental, not tested on a PS5.
 
 WHAT IT CHANGES (the inventory section only: no stat, no money, no existing row)
   For each chosen ammo type the character doesn't carry yet, appends one main-list row under the character's
@@ -54,8 +61,11 @@ ITEM_LIMIT, ITEM_MAX, ITEM_HEADROOM = money.ITEM_LIMIT, money.ITEM_MAX, money.IT
 STANDARD = tuple(t for t in savedit.AMMO_TYPES if t in savedit.AMMO_FULL)
 # 1.55.0: special types and the rounds each is added with (WHAT IS OFFERED); their full loads aren't known
 SPECIAL = {'launched_grenade': 12, 'special_flare': 5, 'special_stun': 12, 'launched_rpg': 5, 'speargun': 10}
-AMOUNT = dict({t: savedit.AMMO_FULL[t] for t in STANDARD}, **SPECIAL)
-ORDER = [savedit.AMMO_HASH[t] for t in STANDARD + tuple(SPECIAL)]
+# 1.57.0: non-lethal ammo at its full load (WHAT IS OFFERED); never part of 'all'
+NONLETHAL = dict(savedit.AMMO_NONLETHAL)
+AMOUNT = dict({t: savedit.AMMO_FULL[t] for t in STANDARD}, **SPECIAL, **NONLETHAL)
+ORDER = [savedit.AMMO_HASH[t] for t in STANDARD + tuple(SPECIAL) + tuple(NONLETHAL)]
+ALL = [h for h in ORDER if savedit.AMMO_ITEMS[h] not in NONLETHAL]      # what 'all' adds
 BY_HASH = {savedit.AMMO_HASH[t]: t for t in AMOUNT}
 FULL = {h: AMOUNT[t] for h, t in BY_HASH.items()}             # what a type is added with
 LABEL = {h: savedit.AMMO_LABELS[t] for h, t in BY_HASH.items()}
@@ -83,8 +93,9 @@ class _State:
 # ---------------------------------------------------------------- read
 def read(b):
     """Ordinary and special ammo types each character doesn't carry yet (GET /api/slot's 'missingAmmo'), with what each is
-    added with ('full': the full load, or for a special type the most a save holds; 'special' true for those), and the
-    inventory's Items count and free slots under money.item_cap."""
+    added with ('full': the full load, or for a special type the most a save holds; 'special' true for those;
+    'nonLethal' true for the non-lethal types, which 'all' leaves out), and the inventory's Items count and free slots
+    under money.item_cap."""
     t = fl.Save(b).text(SEC)
     try:
         _, invs = guns._inventories(t)
@@ -107,7 +118,8 @@ def read(b):
             kind = BY_HASH[h]
             if h not in st.rows:
                 c['missing'].append({'id': fl.hexid(h), 'type': kind, 'name': ITEM_NAME[h],
-                                     'label': LABEL[h], 'full': FULL[h], 'special': kind in SPECIAL})
+                                     'label': LABEL[h], 'full': FULL[h], 'special': kind in SPECIAL,
+                                     'nonLethal': kind in NONLETHAL})
         chars.append(c)
     return {'feature': FEATURE, 'characters': chars, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX, 'itemSeen': money.ITEM_SEEN,
             'itemHeadroom': ITEM_HEADROOM, 'risk': 'experimental'}
@@ -115,7 +127,8 @@ def read(b):
 
 # ---------------------------------------------------------------- apply
 def _choice(choice):
-    """{who: [items, in ORDER]} from {'lucia': [ids (8 hex digits)] | 'all', 'jason': ...}."""
+    """{who: [items, in ORDER]} from {'lucia': [ids (8 hex digits)] | 'all', 'jason': ...}. 'all' is every type but the
+    non-lethal ones (NONLETHAL), which are added only when picked by id."""
     if not isinstance(choice, dict) or set(choice) - set(NTH):
         raise fl.FeatureError('bad_request')
     out = {}
@@ -124,7 +137,7 @@ def _choice(choice):
         if want is None:
             continue
         if want == 'all':
-            out[who] = list(ORDER)
+            out[who] = list(ALL)
             continue
         if not isinstance(want, list):
             raise fl.FeatureError('bad_request')

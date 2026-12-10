@@ -25,6 +25,10 @@ WHAT COMES OUT (each checked as below)
     Comet S2 hardtop (GitHub #137, nichtlegacy: configuration 4, which the game's row keeps as OriginalPresets
     25fd8a86, so that preset is its key and the value written) and two more body kit (widebody) configurations, the
     '90 Elegy's 18 and the Dubsta's 6 (the Dubsta's 5 is Dre'Quan's Widebody Dubsta, a standout already).
+    1.57.0: the pig police '95 Impaler SZ (impaler5 configuration 8, a Discord request): the only configuration with
+    the pig ears and light bar roof part (c8351e9e), the front plow (impaler5_scoop), cyan headlights and pink exhaust
+    flames. It is no standout of the game (none of someasshole's 269 recipes is an impaler5) and no emergency
+    configuration (no siren pattern), so it is a look like the others, keyed joaat('impaler5_config_8').
   STANDOUTS: the game's standouts no table offered yet (someasshole's 269 recipes less the ones standoutdata,
     garagelooks and garagepolicevariants have), keyed (model, preset) and written with that preset (the game keeps a
     standout's preset in its row, OriginalPresets). Only land vehicles a garage holds whose recipe is on the model's
@@ -91,7 +95,12 @@ LOOKS = (
      'the hard roof; the game keeps it as OriginalPresets 25fd8a86 (GitHub #137, nichtlegacy)'),
     ('elegy', 18, None, "'90 Elegy widebody (configuration 18)", 'the body kit with the wide arches'),
     ('dubsta', 6, None, 'Dubsta widebody (configuration 6)', 'the body kit with the wide arches'),
+    ('impaler5', 8, None, "Pig Police '95 Impaler SZ (configuration 8)",
+     'the pig ears and light bar on the roof (impaler5 roof c8351e9e), the front plow (impaler5_scoop), cyan headlights '
+     'and pink exhaust flames: the car of the heist on the track (Discord request, 1.57.0)'),
 )
+# looks that are not a body kit (no body_kit part to check): the Comet S2 hardtop's roof, the pig Impaler's roof and plow
+NOT_KIT = ('comet7', 'impaler5')
 BODY_KIT = J('body_kit')
 # MISSION (1.55.0): the game's mission versions offered as looks of their base model: (variant hash, base model, what it
 # is or None). The variant's display name (the '70 Reclaimer Tow) or a standout recipe of the same parts (the Speedy
@@ -185,7 +194,7 @@ def build_looks(V):
         if len(set(raw)) != len(raw) or any('_dmg_' in p for p in names):
             raise SystemExit('%s %d: repeated or damaged parts' % (name, n))
         kit = {int(x['name'], 16) for x in V[name]['mods'] if int(x['slot'], 16) == BODY_KIT}
-        if name != 'comet7' and not kit.intersection(raw):
+        if name not in NOT_KIT and not kit.intersection(raw):
             raise SystemExit('%s %d: no body_kit part' % (name, n))
         key = preset if preset is not None else J('%s_config_%d' % (name, n))
         parts = words_of(names)
