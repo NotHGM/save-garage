@@ -1798,7 +1798,7 @@
     const job = st.job || {};
     const s = slotOf(S.slot);
     const key = view === 'help' ? 'help' : [view, view === 'credits' ? flowView(st) : '', st.console?.host, st.paired, st.pairingStatus, st.rememberPairing, st.hasSession, S.sig, st.readyToUpload,   // Help never changes, so its open answers stay open
-      view === 'edit' ? [S.slot, S.tab, job.kind === 'recover' && job.status === 'done', st.reuseSummary?.localGroup && st.reuseSummary.sourceDate, S.detail[S.slot] ? 1 : 0, S.stats[S.slot] ? 1 : 0, S.items[S.slot] ? 1 : 0, S.catalog ? 1 : 0, S.garage[S.slot] ? 1 : 0, s?.modified, JSON.stringify(s?.applied || null), s?.decrypt || '', s?.decryptError?.code || '',
+      view === 'edit' ? [S.slot, S.tab, job.kind === 'recover' && job.status === 'done', st.reuseSummary?.localGroup && st.reuseSummary.sourceDate, S.detail[S.slot] ? 1 : 0, S.stats[S.slot] ? 1 : 0, S.items[S.slot] ? 1 : 0, S.catalog ? 1 : 0, S.garage[S.slot] ? 1 : 0, s?.modified, JSON.stringify(s?.applied || null), s?.decrypt || '', s?.decryptError?.code || '', s?.decryptStale ? 1 : 0,
         (st.slots || []).map(x => x.decrypt || '').join('')].join(',') : '',
       view === 'connect' ? [S.searching, JSON.stringify(S.consoles)].join(',') : '',
       ['connect', 'download'].includes(view) ? [st.savesHere, st.savesFolder].join(',') : '',
@@ -3339,14 +3339,19 @@
       return problemCard({code: e.code, detail: e.detail || '', until: e.until}, {level: 2, ctx: {kind: 'download'},
         fixHtml: `<button class="btn small primary" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button>`});
     }
+    // 1.57.0 (GitHub #279): no progress for a long time (decryptStale): it can be asked for again
+    if (s.decryptStale) return `${loading('Decrypting this save…')}<p class="dec-stale">This is taking much longer than usual.
+      <button class="btn small" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button></p>`;
     return loading('Decrypting this save…');
   }
-  // ask for a save to be decrypted (it was opened, or picked to copy edits to); the state that comes back shows it
+  // ask for a save to be decrypted (it was opened, or picked to copy edits to); the state that comes back shows it.
+  // A save stuck for a long time (decryptStale) is asked for again (retry)
   function decryptSlot(file) {
     const x = slotOf(file);
-    if (!x || !['waiting', 'failed'].includes(x.decrypt) || !S.state?.selectionId) return;
-    x.decrypt = 'queued';                        // at once, until the answer: no second request for it
-    api('/api/decrypt-slot', {file, selectionId: S.state.selectionId}).then(st => { if (st) onState(st); })
+    if (!x || !(['waiting', 'failed'].includes(x.decrypt) || x.decryptStale) || !S.state?.selectionId) return;
+    const retry = !!x.decryptStale;
+    x.decrypt = 'queued'; x.decryptStale = false;    // at once, until the answer: no second request for it
+    api('/api/decrypt-slot', {file, selectionId: S.state.selectionId, retry}).then(st => { if (st) onState(st); })
       .catch(e => { x.decrypt = 'failed'; x.decryptError = {code: e.code || 'request_failed', detail: e.detail || ''}; S.mainKey = ''; renderMain(); renderPending(); });
   }
 
@@ -21815,7 +21820,7 @@
     // 1.56.0: a save not decrypted yet is decrypted once it is picked here; Copy edits waits for it
     const waitFor = others.filter(x => S.copyTo[x.file] && pendingDec(x));
     const rows = others.map(x => `<label class="copy-to"><input type="checkbox" data-copy-to="${esc(x.file)}" ${S.copyTo[x.file] ? 'checked' : ''}>
-        <span class="copy-name">${slotTag(x)} <span data-no-i18n>${esc(missionName(x))}</span>${x.modified ? ' <span class="m">Edited</span>' : ''}${saved(x.savedAt, newest)}${S.copyTo[x.file] && decrypting(x) ? ' <span class="m dec-state">Decrypting this save…</span>' : ''}</span></label>${S.copyTo[x.file] && x.decrypt === 'failed' ? `<button type="button" class="btn small quiet" data-act="decrypt-slot" data-file="${esc(x.file)}">${ic('refresh')}Try again</button>` : ''}`).join('');
+        <span class="copy-name">${slotTag(x)} <span data-no-i18n>${esc(missionName(x))}</span>${x.modified ? ' <span class="m">Edited</span>' : ''}${saved(x.savedAt, newest)}${S.copyTo[x.file] && decrypting(x) ? ' <span class="m dec-state">Decrypting this save…</span>' : ''}</span></label>${S.copyTo[x.file] && (x.decrypt === 'failed' || x.decryptStale) ? `<button type="button" class="btn small quiet" data-act="decrypt-slot" data-file="${esc(x.file)}">${ic('refresh')}Try again</button>` : ''}`).join('');
     return `<div class="copy-panel"><p><strong>Copy this save’s edits to:</strong> Each edit goes to the same thing in the other save: the bank, an ammo type, a stat or a World setting. Anything a save doesn’t have is left out. Garage cars go to the first free spot of each save. Plate changes stay with this save, and so do Equip item by hash and Outfit editor changes (they depend on what each save holds; the Outfit editor’s “Copy to another save” does that one slot at a time).</p>
       <div class="copy-list">${rows}</div>
       <div class="row"><button class="btn small" data-act="copy-all">Pick all</button><button class="btn small quiet" data-act="copy-cancel">Cancel</button>

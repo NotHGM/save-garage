@@ -8324,5 +8324,6 @@
 "Pick it up in the game. If it still doesn’t register, Clear gang operations already found, with Experimental on, can clear this hideout: the watch is marked as picked up and added to the wardrobe.": "ゲーム内で拾ってください。それでも記録されない場合は、「実験的」をオンにして「発見済みのギャング拠点を制圧済みにする」でこの拠点を制圧できます。腕時計は拾ったものとして記録され、ワードローブに追加されます。",
 "Clear gang operations already found, with Experimental on, can clear this hideout: its watch is marked as picked up.": "「実験的」をオンにして「発見済みのギャング拠点を制圧済みにする」でこの拠点を制圧できます。腕時計は拾ったものとして記録されます。",
 "Take everything else you’ve seen there in the game first, then download the save again. Clear gang operations already found, with Experimental on, can then clear it, the watch included.": "まずゲーム内で、そこで見たほかのものをすべて取ってから、もう一度セーブデータをダウンロードしてください。そのあと「実験的」をオンにして「発見済みのギャング拠点を制圧済みにする」で、腕時計も含めて制圧できます。",
-"Still to take there:": "そこでまだ取るもの："
+"Still to take there:": "そこでまだ取るもの：",
+"This is taking much longer than usual.": "いつもよりかなり時間がかかっています。"
 }

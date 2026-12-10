@@ -2305,11 +2305,33 @@ def empty_copy(name, top):
     return True
 
 
+def extract_marker(top):
+    """The file that says a slot's decrypted folder (dec/<slot>) is being written (1.57.0, GitHub #279): made before its
+    old copy goes and the decrypt starts (decrypt_now), removed once the folder is whole. Beside the folder, not in it,
+    so the decrypt's own extract never sees it."""
+    return top.parent / ('.%s.extracting' % top.name)
+
+
+def extracting(top):
+    """A slot's decrypted folder that isn't whole: being written now, or cut short by a crash or a failed decrypt."""
+    return extract_marker(top).exists()
+
+
 def damaged(name, top):
+    """Why a slot's decrypted folder (dec/<slot>) isn't a readable save copy, or None: half written (extracting(), 1.57.0,
+    GitHub #279: a folder caught mid-extract has a save file and its JSAV header, but not every file the encrypt needs),
+    else copy_problem()."""
+    if extracting(top):
+        return 'it is being written, or its decrypt was cut short'
+    return copy_problem(name, top)
+
+
+def copy_problem(name, top):
     """Why a decrypted slot folder isn't a readable save copy, or None. GarlicSaves has sent back a damaged copy now and
     then (issue #11: the slot's save file replaced by a 450 KB file starting with ASAV and its chives.dat missing), while
     the same image decrypted fine before and after. A good copy of an empty slot (empty_copy()) isn't damaged: None, and
-    the caller leaves it out as 'empty' instead of asking for it again (1.53.0)."""
+    the caller leaves it out as 'empty' instead of asking for it again (1.53.0). damaged() is this and whether the folder
+    is whole; a decrypt's own check of the copy it just made (load_slot) is this alone."""
     f = top / inner_name(name)
     if not f.is_file():
         return 'no %s in it' % inner_name(name)
@@ -2343,7 +2365,7 @@ def load_slot(sess, name, enc_path, backend=None, progress=True):
         refused = []
 
         def check(path, refused=refused):
-            problem = damaged(name, Path(path))
+            problem = copy_problem(name, Path(path))       # its extract_marker is there until decrypt_now is done
             if problem:
                 refused.append(problem)
                 raise DamagedCopy(problem, path)
@@ -2360,7 +2382,7 @@ def load_slot(sess, name, enc_path, backend=None, progress=True):
             log('decrypt %s: the decrypt job failed (%s)' % (name, scrub(str(e))[:200]))
             raise Unreadable(name, 'decrypt', scrub(str(e))[:200])
         else:
-            problem = damaged(name, top)
+            problem = copy_problem(name, top)
             if not problem and empty_copy(name, top):
                 log('decrypt %s: the slot is empty, the game hasn\'t saved anything in it' % name)
                 raise Unreadable(name, 'empty')
@@ -3375,9 +3397,21 @@ def reuse_slot(sess, f, cache):
 def decrypt_now(sess, f, cache, progress=True):
     """Decrypt one story slot of a download (load_slot) and keep the copy in the slot cache. Unreadable as load_slot."""
     dest = sess / 'dec' / f.name
-    if dest.exists():
-        shutil.rmtree(dest)
-    slot = load_slot(sess, f.name, f, progress=progress)
+    mark = extract_marker(dest)                 # 1.57.0 (GitHub #279): the folder isn't whole until this is gone
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    mark.touch()
+    try:
+        if dest.exists():
+            shutil.rmtree(dest)
+        slot = load_slot(sess, f.name, f, progress=progress)
+    except Unreadable:
+        mark.unlink(missing_ok=True)            # whole (an empty slot's copy, one the reader can't lay out) or gone
+        raise
+    except BaseException:
+        if not dest.exists():
+            mark.unlink(missing_ok=True)
+        raise                                   # a folder left behind may be half written: damaged() says so
+    mark.unlink(missing_ok=True)
     try:
         slotreuse.remember_pair(cache, f, Path(slot['dir']), slot['account'])
     except (OSError, ValueError):
@@ -3491,7 +3525,10 @@ def _decrypt_download(sess, lib, entry_id, owner, uname, title, imgs, reuse_sour
 # DECRYPT_AT_ONCE at a time, so a player clicking through the list never has more than that waiting at GarlicSaves; a
 # save the player opened goes before a prefetch.
 DECRYPT_AT_ONCE = 2
-DECRYPTS = {'queue': [], 'workers': 0}
+# queue: decrypt items waiting, running: those at work. moved: {download: the recovery copy made of it} (job_recover,
+# 1.57.0, GitHub #279), so a decrypt asked for the download ends in the copy.
+DECRYPTS = {'queue': [], 'workers': 0, 'running': [], 'moved': {}}
+DECRYPT_STALE = 25 * 60                 # seconds a save may wait or run before Try again (past a save job's 20 minutes)
 
 
 def decrypt_error(e, t0=None):
@@ -3528,40 +3565,99 @@ def decrypt_error(e, t0=None):
     return out
 
 
-def request_decrypt(name, prefetch=False):
+def _moved_to(session):
+    """The session a decrypt asked for `session` now belongs to: the recovery copy job_recover made of it (DECRYPTS'
+    'moved', 1.57.0, GitHub #279), and so on, else the session itself. Under LOCK."""
+    seen = set()
+    while session in DECRYPTS['moved'] and session not in seen:
+        seen.add(session)
+        session = DECRYPTS['moved'][session]
+    return session
+
+
+def _item_slot(item):
+    """The save of the open download that the decrypt item is for, or None: another download is open now, or the save
+    was asked for again since (its decryptRun is another item's). Under LOCK."""
+    if not STATE.get('session') or STATE.get('localEdit') or _moved_to(item['session']) != STATE['session']:
+        return None
+    slot = any_slot(item['file'])
+    return slot if slot is not None and slot.get('decryptRun') == item['id'] else None
+
+
+def _decrypt_live(slot):
+    """A queued or running save has a decrypt item waiting or at work for it (1.57.0, GitHub #279). Under LOCK."""
+    run = slot.get('decryptRun')
+    return any(it['id'] == run and _moved_to(it['session']) == STATE.get('session')
+               for it in DECRYPTS['queue'] + DECRYPTS['running'])
+
+
+def decrypt_stale(slot):
+    """A save shown as being decrypted that has made no progress for a long time (1.57.0, GitHub #279): nothing is
+    waiting or at work for it, or it has waited or run for DECRYPT_STALE. The page offers Try again for it. Under LOCK."""
+    if slot.get('decrypt') not in ('queued', 'running'):
+        return False
+    return not _decrypt_live(slot) or time.monotonic() - slot.get('decryptSince', time.monotonic()) > DECRYPT_STALE
+
+
+def _queue_decrypt(slot, prefetch, front=None):
+    """Put a decrypt item for the save `slot` of the open download in the queue and mark the save queued. Under LOCK."""
+    user = STATE.get('user') or {}
+    item = {'id': secrets.token_hex(8), 'session': STATE['session'], 'file': slot['file'], 'owner': user.get('id'),
+            'title': STATE.get('title'), 'console': str(console_dir()), 'entry': STATE.get('entryId'), 'prefetch': prefetch}
+    slot.update(decrypt='queued', decryptRun=item['id'], decryptSince=time.monotonic())
+    slot.pop('decryptError', None)
+    if prefetch and not front:
+        DECRYPTS['queue'].append(item)
+    else:
+        DECRYPTS['queue'].insert(0, item)
+    return item
+
+
+def request_decrypt(name, prefetch=False, retry=False):
     """Decrypt the waiting save `name` of the open download in the background: the player opened it, or prefetch, they
     are likely to. It reads decrypt 'queued', then 'running', and becomes a save like any other once it is decrypted;
     one that can't be read moves to state.skipped like any save left out of a download; any other problem (GarlicSaves
     down or limiting, the sign-in) leaves it 'failed' with decryptError, to be asked for again. A save already queued
     that the player opens goes to the front. True when it is queued (or was already), False when there is nothing to
-    decrypt (no such save waiting in the open download)."""
+    decrypt (no such save waiting in the open download).
+    1.57.0 (GitHub #279): a save shown as queued or running that nothing is waiting or at work for any more is queued
+    again; retry (the page's Try again) also queues again one stuck for DECRYPT_STALE (decrypt_stale), beside the
+    decrypt that hangs, whose outcome is then dropped."""
     with LOCK:
         slot = any_slot(name) if STATE.get('session') and not STATE.get('localEdit') else None
         state = slot.get('decrypt') if slot else None
-        if state in ('queued', 'running'):
-            if state == 'queued' and not prefetch:
-                q = DECRYPTS['queue']
-                i = next((k for k, it in enumerate(q) if it['file'] == name and it['session'] == STATE['session']), None)
-                if i:
-                    q.insert(0, q.pop(i))
-            return True
-        if state not in ('waiting', 'failed'):
+        extra = False
+        if state in ('queued', 'running') and _decrypt_live(slot):
+            if not (retry and decrypt_stale(slot)):
+                if state == 'queued' and not prefetch:
+                    q = DECRYPTS['queue']
+                    i = next((k for k, it in enumerate(q) if it['id'] == slot.get('decryptRun')), None)
+                    if i:
+                        q.insert(0, q.pop(i))
+                return True
+            extra = True                        # the workers may all hang: one more for this save
+        elif state not in ('waiting', 'failed', 'queued', 'running'):
             return False
-        user = STATE.get('user') or {}
-        item = {'session': STATE['session'], 'file': name, 'owner': user.get('id'), 'title': STATE.get('title'),
-                'console': str(console_dir()), 'entry': STATE.get('entryId'), 'prefetch': prefetch}
-        slot['decrypt'] = 'queued'
-        slot.pop('decryptError', None)
-        if prefetch:
-            DECRYPTS['queue'].append(item)
-        else:
-            DECRYPTS['queue'].insert(0, item)
-        start = DECRYPTS['workers'] < DECRYPT_AT_ONCE
+        _queue_decrypt(slot, prefetch, front=extra)
+        start = extra or DECRYPTS['workers'] < DECRYPT_AT_ONCE
         if start:
             DECRYPTS['workers'] += 1
     if start:
         threading.Thread(target=_decrypt_worker, daemon=True).start()
     return True
+
+
+def requeue_lost_decrypts():
+    """Queue again each save of the open download shown as queued or running that nothing is waiting or at work for
+    (1.57.0, GitHub #279: it read 'Decrypting this save…' for good). public_state calls it, so it takes a second."""
+    with LOCK:
+        if not STATE.get('session') or STATE.get('localEdit'):
+            return
+        lost = [s['file'] for s in STATE.get('slots') or []
+                if s.get('decrypt') in ('queued', 'running') and not _decrypt_live(s)]
+    for name in lost:
+        log('%s: shown as being decrypted with nothing at work for it; asking for it again' % name)
+        request_decrypt(name)
 
 
 def decrypts_idle(timeout=None):
@@ -3583,24 +3679,37 @@ def _decrypt_worker():
             if not DECRYPTS['queue']:
                 DECRYPTS['workers'] -= 1
                 return
-            item = DECRYPTS['queue'].pop(0)
-            slot = any_slot(item['file']) if STATE.get('session') == item['session'] else None
-            if not slot or slot.get('decrypt') != 'queued':
-                continue                        # another download is open now, or it is decrypted already
-            slot['decrypt'] = 'running'
-            if JOB['status'] != 'running':
-                CANCEL.clear()                  # a Cancel is for a running job: one left set by an earlier job would stop this at once
+            # 1.57.0 (GitHub #279): none starts while a recovery copies the download (job_recover); they go on after
+            hold = JOB.get('kind') == 'recover' and JOB.get('status') == 'running'
+            if not hold:
+                item = DECRYPTS['queue'].pop(0)
+                slot = _item_slot(item)
+                if not slot or slot.get('decrypt') != 'queued':
+                    continue                    # another download is open now, it is decrypted already, or asked again
+                item['session'] = STATE['session']      # the recovery copy made of its download since it was queued
+                slot.update(decrypt='running', decryptSince=time.monotonic())
+                DECRYPTS['running'].append(item)
+                if JOB['status'] != 'running':
+                    CANCEL.clear()              # a Cancel is for a running job: one left set by an earlier job would stop this at once
+        if hold:
+            time.sleep(0.1)
+            continue
         try:
             _decrypt_item(item)
         except Exception as e:                  # never a worker gone with saves left in the queue, nor a save left running
             with LOCK:
-                slot = any_slot(item['file']) if STATE.get('session') == item['session'] else None
+                slot = _item_slot(item)
                 if slot is not None and slot.get('decrypt') == 'running':
                     slot.update(decrypt='failed', decryptError=decrypt_error(e))
+        finally:
+            with LOCK:
+                DECRYPTS['running'] = [it for it in DECRYPTS['running'] if it is not item]
 
 
 def _decrypt_item(item):
-    """Decrypt one save for request_decrypt and put the outcome in STATE, while the same download is still open."""
+    """Decrypt one save for request_decrypt and put the outcome in STATE, while the same download is still open, or the
+    recovery copy job_recover made of it meanwhile (1.57.0, GitHub #279). A save decrypted into the download the
+    recovery was made from is queued again for the copy, with the folder it got (copyFrom): read there at no cost."""
     sess, name = Path(item['session']), item['file']
     f = sess / 'lib' / 'Saves' / str(item['owner']) / str(item['title']) / name
     log('Decrypting %s (%s)' % (name, 'likely to be opened next' if item['prefetch'] else 'opened on the page'))
@@ -3608,6 +3717,8 @@ def _decrypt_item(item):
     got = why = error = None
     try:
         cache = slotreuse.scope(Path(item['console']), item['owner'], item['title'], name)
+        if item.get('copyFrom'):
+            take_decrypted(Path(item['copyFrom']), sess / 'dec' / name)
         got = reuse_slot(sess, f, cache)
         if got is None:
             got = decrypt_now(sess, f, cache, progress=False)
@@ -3620,8 +3731,15 @@ def _decrypt_item(item):
             log_traceback(e)
         log('Decrypting %s failed: %s %s' % (name, error['code'], error['detail']))
     with LOCK:
-        slot = any_slot(name) if STATE.get('session') == item['session'] else None
+        slot = _item_slot(item)
         if not slot or slot.get('decrypt') != 'running':
+            return
+        if STATE['session'] != item['session'] and why is None:
+            # the download was copied for a recovery while this ran: again for the copy, not dropped (GitHub #279)
+            again = _queue_decrypt(slot, item['prefetch'])
+            if got is not None:
+                again['copyFrom'] = str(sess / 'dec' / name)
+            log('%s: a recovery was made meanwhile; again for the recovery copy' % name)
             return
         if got is not None:
             if got.get('savedAt') is None:
@@ -3637,6 +3755,21 @@ def _decrypt_item(item):
             slot.update(decrypt='failed', decryptError=error)
     if got is not None:
         log('%s is decrypted' % name)
+
+
+def take_decrypted(src, dest):
+    """A whole decrypted folder (src, not damaged()) copied to dest when dest has none: staged beside it, then renamed in,
+    so dest is never half there. Nothing when it can't be (src gone, a full drive): the caller decrypts again."""
+    try:
+        if dest.exists() or not src.is_dir() or damaged(dest.name, src):
+            return
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=dest.parent, prefix='.take-') as tmp:
+            staged = Path(tmp) / 'dec'
+            shutil.copytree(src, staged)
+            staged.rename(dest)
+    except (OSError, shutil.Error) as e:
+        log('Could not take the decrypted copy over: %s' % e)
 
 
 def job_retry_decrypt():
@@ -3722,8 +3855,8 @@ def restore_session(selected_session=None):
     slots, skipped = [], []
     for f in sorted((lib / 'Saves' / owner / title).glob('sdimg_*')):
         top = sess / 'dec' / f.name
-        if SLOT_RE.fullmatch(f.name) and not top.is_dir():
-            slots.append(waiting_slot(f.name))  # not decrypted yet: when it is opened (1.56.0)
+        if SLOT_RE.fullmatch(f.name) and (not top.is_dir() or extracting(top)):
+            slots.append(waiting_slot(f.name))  # not decrypted yet (or cut short, 1.57.0): when it is opened (1.56.0)
             continue
         if SLOT_RE.fullmatch(f.name) and top.is_dir():
             why = 'damaged' if damaged(f.name, top) else 'empty' if empty_copy(f.name, top) else None
@@ -5352,6 +5485,29 @@ def sweep_recoveries(sessions):
                 log('Could not remove what a recovery cut short left: %s' % e)
 
 
+def copy_whole_dec(src, dst):
+    """A download's decrypted folders (dec/) copied for a recovery (job_recover), while a decrypt may write in it: one
+    being written (extracting()), the markers, and the staging folders of a copy being taken in (slotreuse.cached_dec,
+    take_decrypted) are left out, and so is one that changes under the copy (an error copying it). job_recover then
+    makes sure each save's folder in the copy is whole (1.57.0, GitHub #279)."""
+    dst.mkdir()
+    for child in src.iterdir():
+        if child.name.startswith(('.', 'tmp')) or (child.is_dir() and extracting(child)):
+            continue
+        target = dst / child.name
+        try:
+            if child.is_dir():
+                shutil.copytree(child, target)
+            else:
+                shutil.copyfile(child, target)
+        except (OSError, shutil.Error) as e:
+            log('%s changed while it was copied for the recovery; left out (%s)' % (child.name, e))
+            if target.is_dir():
+                shutil.rmtree(target, ignore_errors=True)
+            else:
+                target.unlink(missing_ok=True)
+
+
 def job_recover(name, selection_id, data):
     with LOCK:
         slot = slot_by_file(name)
@@ -5384,12 +5540,16 @@ def job_recover(name, selection_id, data):
         stage('ready_to_upload')
         return
     sweep_recoveries(source_snapshot(sess).parent)
+    with LOCK:                                  # the saves not decrypted yet as the copy starts (1.57.0, GitHub #279)
+        pending = {s['file'] for s in STATE['slots'] if s.get('decrypt')}
     with tempfile.TemporaryDirectory(prefix='.recovery-', dir=source_snapshot(sess).parent) as scratch:
         dest = Path(scratch) / 'session'
         dest.mkdir()
-        for folder in ('lib', 'dec', 'orig', 'before-recovery'):
+        for folder in ('lib', 'orig', 'before-recovery'):
             if (sess / folder).exists():
                 shutil.copytree(sess / folder, dest / folder)
+        if (sess / 'dec').exists():
+            copy_whole_dec(sess / 'dec', dest / 'dec')
         for meta in ('download-entry.txt',):
             if (sess / meta).exists():
                 shutil.copyfile(sess / meta, dest / meta)
@@ -5426,6 +5586,21 @@ def job_recover(name, selection_id, data):
             final = recovery_root / secrets.token_hex(12)
             slots = [dict(recovered, modified=True, recovered=True, cloudRisk=False) if s['file'] == name else dict(s)
                      for s in STATE['slots']]
+            # 1.57.0 (GitHub #279): the decrypts of the other saves go on, into this copy. A save not decrypted yet keeps
+            # no folder here (one being written as it was copied would be half there); one decrypted while the job ran
+            # is copied again, whole now. A decrypt queued or running for the download ends in the copy (DECRYPTS'
+            # moved; _decrypt_item queues one that ran into the download again for the copy).
+            for s in slots:
+                there = dest / 'dec' / s['file']
+                if s['file'] == name:
+                    continue
+                if s.get('decrypt'):
+                    if there.exists():
+                        shutil.rmtree(there)
+                elif (s['file'] in pending or not there.is_dir()) and s.get('dir') and Path(s['dir']).is_dir():
+                    if there.exists():
+                        shutil.rmtree(there)
+                    shutil.copytree(s['dir'], there)
             for s in slots:
                 if not s.get('decrypt'):        # a save not decrypted yet has no folder (1.56.0)
                     s['dir'] = str(final / 'dec' / s['file'])
@@ -5433,6 +5608,7 @@ def job_recover(name, selection_id, data):
                 'from': hashlib.sha256(str(sess).encode()).hexdigest()[:24], 'slot': name, 'created': round(time.time(), 3)}),
                 encoding='utf-8')
             dest.rename(final)
+            DECRYPTS['moved'][str(sess)] = str(final)
             remember_recovery(final)
             CACHE.clear()
             STATE.update(session=str(final), slots=slots, selectionId=secrets.token_hex(12), readyToUpload=True)
@@ -6195,10 +6371,14 @@ def xbox_sync():
 
 def public_state(polling=False):
     reap_stale_job()
+    requeue_lost_decrypts()
     with LOCK:
         s = json.loads(json.dumps({k: v for k, v in STATE.items()}))
+        stale = {sl['file'] for sl in STATE['slots'] if decrypt_stale(sl)}
         for sl in s['slots']:
-            sl.pop('dir', None); sl.pop('account', None)
+            sl.pop('dir', None); sl.pop('account', None); sl.pop('decryptRun', None); sl.pop('decryptSince', None)
+            if sl['file'] in stale:
+                sl['decryptStale'] = True       # no progress for a long time: the page offers Try again (GitHub #279)
             for it in sl['items']:
                 it.pop('type', None)
         verify = (Path(s['session']), s['user']['id'], s['title'], s['entryId']) if s.get('session') and s.get('user') else None
@@ -8012,7 +8192,7 @@ class H(BaseHTTPRequestHandler):
                 name = body.get('file')
                 if not isinstance(name, str) or not any_slot(name):
                     raise Fail('bad_slot')
-                request_decrypt(name)
+                request_decrypt(name, retry=body.get('retry') is True)
                 return self._send(200, public_state())
             if path == '/api/stunt-edits':             # stat edits that mark whole stunt types done
                 slot = slot_by_file(body.get('file') or '') if STATE['session'] else None
