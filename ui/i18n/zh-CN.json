@@ -8291,5 +8291,7 @@
 "Rubber assault rifle ammo": "橡胶突击步枪弹药",
 "Sniper rifle non-lethal ammo": "非致命狙击步枪弹药",
 "Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "同样是新功能，尚未在 PS5 上测试：第 {0} 章部分任务发放的非致命弹药（橡胶手枪弹药、橡胶突击步枪弹药和非致命狙击步枪弹药）。只有其他主机的存档里有这些弹药，也不知道在这些任务之外你的枪能否装填，所以不会和其他弹药一起添加。请逐种添加。",
-"New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "本版本新增：车顶装有猪耳朵和警灯条、车头装有推铲的警用 ’{0} Impaler SZ（游戏内配置 {1}）。"
+"New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "本版本新增：车顶装有猪耳朵和警灯条、车头装有推铲的警用 ’{0} Impaler SZ（游戏内配置 {1}）。",
+"Arms out, to check the fit": "张开手臂，查看合身程度",
+"Standing pose": "站立姿势"
 }

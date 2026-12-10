@@ -56,15 +56,19 @@ export function create(ctx = {}) {
   const fades = new Set();
   const perf = {draws: [], bytes: 0, bytesDirty: true};
   let waitModels = null, lostNote = '', progress = {loaded: 0, total: 0};
+  // the pose: the game's own idle (STANCES, heels when a heeled shoe is worn) or, picked, the bind pose (arms out, to
+  // see sleeves and sides); the feet stand on the floor after every change of pose or shoes
+  let armsOut = ctx.prefs?.get?.('armsOut', false) === true;
+  const stance = {key: null, feet: '', floor: null};
 
   // ---- the parts
   async function parts() {
     if (M) return M;
     const v = q();
-    const [V, S, H, L, Cm] = await Promise.all([host.viewerModule(), import(`./avatar-stream.js${v}`), import(`./viewer-hair.js${v}`),
-      import(`./viewer-look.js${v}`), import(`./viewer-camera.js${v}`)]);
+    const [V, S, H, L, Cm, St, Sl] = await Promise.all([host.viewerModule(), import(`./avatar-stream.js${v}`), import(`./viewer-hair.js${v}`),
+      import(`./viewer-look.js${v}`), import(`./viewer-camera.js${v}`), import(`./viewer-stances.js${v}`), import(`./viewer-still.js${v}`)]);
     const THREE = await import('three');
-    M = {V, THREE, S, H, L, C: Cm};
+    M = {V, THREE, S, H, L, C: Cm, St, Sl};
     return M;
   }
   const chars = () => host.models3d?.()?.manifest || null;
@@ -97,7 +101,7 @@ export function create(ctx = {}) {
       <pre class="wdx-perf" data-wdx-perf data-no-i18n hidden></pre>
       <div class="wdx-cams" role="toolbar" aria-label="3D view controls">
         <div class="wdx-cams-row">${CAMERAS.map(camBtn).join('')}</div>
-        <div class="wdx-cams-row wdx-cams-tools">${ico('dpad-left', 'Turn left', 'data-wdx-turn="-1"')}${ico('dpad-right', 'Turn right', 'data-wdx-turn="1"')}${ico('minus', 'Zoom out', 'data-wdx-zoom="1"')}${ico('plus', 'Zoom in', 'data-wdx-zoom="-1"')}${ico('refresh', 'Turntable', 'data-wdx-spin aria-pressed="false"')}${ico('restore', 'Reset view', 'data-wdx-reset')}</div>
+        <div class="wdx-cams-row wdx-cams-tools">${ico('dpad-left', 'Turn left', 'data-wdx-turn="-1"')}${ico('dpad-right', 'Turn right', 'data-wdx-turn="1"')}${ico('minus', 'Zoom out', 'data-wdx-zoom="1"')}${ico('plus', 'Zoom in', 'data-wdx-zoom="-1"')}${ico('refresh', 'Turntable', 'data-wdx-spin aria-pressed="false"')}${ico('user', 'Arms out, to check the fit', `data-wdx-arms aria-pressed="${armsOut}"`)}${ico('restore', 'Reset view', 'data-wdx-reset')}</div>
       </div>
     </div>`);
     const $ = s => el.querySelector(s);
@@ -115,6 +119,7 @@ export function create(ctx = {}) {
       else if (b.dataset.wdxTurn) turn(Number(b.dataset.wdxTurn) * 0.4);
       else if (b.dataset.wdxZoom) zoomBy(Number(b.dataset.wdxZoom) > 0 ? 1 / 0.82 : 0.82);
       else if ('wdxSpin' in b.dataset) setTurntable(!cam.turntable);
+      else if ('wdxArms' in b.dataset) setArmsOut(!armsOut);
       else if ('wdxReset' in b.dataset) camera('reset');
       else if ('wdxRetry' in b.dataset) { lostNote = ''; note(''); rebuild(); }
     });
@@ -158,6 +163,7 @@ export function create(ctx = {}) {
     if (!dom.view) return;
     for (const b of dom.view.querySelectorAll('[data-wdx-cam]')) b.setAttribute('aria-pressed', String(b.dataset.wdxCam === cam.preset));
     dom.view.querySelector('[data-wdx-spin]')?.setAttribute('aria-pressed', String(cam.turntable));
+    dom.view.querySelector('[data-wdx-arms]')?.setAttribute('aria-pressed', String(armsOut));
   }
   function note(text, retry = false) {
     if (!dom.msg) return;
@@ -200,8 +206,81 @@ export function create(ctx = {}) {
     c.addEventListener('start', () => { cam.active = true; cam.moved = true; cam.tween = null; view.wake?.(); });
     c.addEventListener('end', () => { cam.active = false; view.wake?.(); });
     view.scene.background = null;
+    view.drawHook = stillDraw;
+    makeContact();
     try { stage?.apply?.(three()); } catch (e) { emit('error', {module: NAME, code: 'stage', detail: String(e?.message || e)}); }
     return view;
+  }
+  // ---- the still picture (viewer-still.js): once nothing has moved for a moment, the view is drawn again PASSES
+  // times, jittered and averaged (smooth edges, soft shadows, soft hair, ambient occlusion), then stops (0 frames a
+  // second). Not on Simple (a software driver) unless the 'still' preference asks for it
+  const still = {obj: null, go: false, since: 0};
+  function stillWanted() {
+    if (!view?.renderer || !base) return false;
+    const pref = ctx.prefs?.get?.('still', null);
+    if (pref === false) return false;
+    return pref === true || (view.quality !== 'simple' && !view.software);
+  }
+  function stillPasses() { return phone() ? 12 : M.Sl.PASSES[view.quality === 'hd' ? 'hd' : 'web']; }
+  function stillDraw(r, sc, c) {
+    if (!still.go) { still.obj?.reset(); return null; }
+    still.go = false;
+    if (!still.obj) still.obj = M.Sl.createStill(M.THREE, r, {passes: stillPasses(), ao: !phone()});
+    still.obj.max = stillPasses();
+    return still.obj.step(sc, c, {key: stage?.key || null, exposure: r.toneMappingExposure, mode: M.Sl.toneMode(M.THREE, r)});
+  }
+  function stillTick(now, moving) {
+    if (!stillWanted()) return false;
+    if (moving) { still.obj?.reset(); return false; }
+    const quiet = now - Math.max(view.changedAt || 0, still.since);
+    if (quiet < M.Sl.DELAY_MS) return true;                 // keep ticking until the view has been still long enough
+    if (still.obj?.done) return false;
+    still.go = true; view.dirty = true;
+    return true;
+  }
+  // ---- soft contact shadows under the feet and the body (the floor's own shadow is the key light's)
+  let contact = null;
+  function makeContact() {
+    const {THREE} = M;
+    if (typeof document === 'undefined' || !view?.ground) return;
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(0,0,0,1)'); grad.addColorStop(0.45, 'rgba(0,0,0,0.55)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+    const tex = new THREE.CanvasTexture(c);
+    const mk = o => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: tex, color: 0x000000, transparent: true, depthWrite: false, opacity: o, toneMapped: false}));
+      m.rotation.x = -Math.PI / 2; m.renderOrder = -1; m.userData.sgBase = o; return m; };
+    contact = {group: new THREE.Group(), feet: [mk(0.5), mk(0.5)], body: mk(0.22), tex};
+    contact.group.name = 'wdx-contact';
+    contact.group.add(contact.body, ...contact.feet);
+    contact.group.visible = false;
+    view.scene.add(contact.group);
+  }
+  function placeContact() {
+    if (!contact || !view?.base) return;
+    const {THREE} = M, b = n => view.base.bones.get(n), y = (view.ground?.position.y ?? 0) + 0.0015;
+    const at = o => o.getWorldPosition(new THREE.Vector3());
+    let ok = false;
+    ['L', 'R'].forEach((side, i) => {
+      const foot = b(`SKEL_${side}_Foot`), toe = b(`SKEL_${side}_Toe0`), m = contact.feet[i];
+      if (!foot || !toe) { m.visible = false; return; }
+      const f = at(foot), t = at(toe), d = t.clone().sub(f); d.y = 0;
+      const len = Math.max(0.12, d.length() * 1.9);
+      m.position.set((f.x + t.x) / 2 + d.x * 0.15, y, (f.z + t.z) / 2 + d.z * 0.15);
+      m.rotation.set(-Math.PI / 2, 0, Math.atan2(d.x, d.z) + Math.PI / 2);
+      m.scale.set(len, 0.11, 1);
+      m.visible = true; ok = true;
+    });
+    const pel = b('SKEL_Pelvis') || b('SKEL_ROOT');
+    if (pel) { const p = at(pel); contact.body.position.set(p.x, y - 0.0005, p.z); contact.body.scale.set(0.62, 0.42, 1); }
+    contact.group.visible = ok && !!view.ground?.visible;
+  }
+  function syncContact() {
+    if (!contact || !view?.ground) return;
+    const k = Math.min(1.6, (view.ground.material?.opacity ?? 0.32) / 0.32);
+    for (const m of [contact.body, ...contact.feet]) m.material.opacity = m.userData.sgBase * k;
+    contact.group.visible = contact.group.visible && !!view.ground.visible;
   }
   const normQ = x => (['simple', 'web', 'hd', 'hdp'].includes(x) ? x : 'web');
   // the frame hook: eased camera, damping, turntable, fades; true while anything still moves
@@ -226,6 +305,9 @@ export function create(ctx = {}) {
     }
     keepAboveFloor();
     syncShared();
+    syncContact();
+    const moving = more || inflight.size > 0 || loading.size > 0 || coverBusy;
+    if (stillTick(now, moving)) more = true;
     return more;
   }
   function syncShared() {
@@ -269,7 +351,7 @@ export function create(ctx = {}) {
         L.fixNormals(obj, S.greenUp(src.url));
         const segs = H.countSegments(obj);
         if (segs) await H.buildAll(THREE, obj, {shared: hairShared, msaa: v.quality !== 'simple', tier, phone: phone(), yieldFn: () => slicer.yield()});
-        if (kind === 'base') { await slicer.yield(); L.weldSeams(THREE, obj); }
+        if (kind === 'base') { await slicer.yield(); L.weldSeams(THREE, obj); await slicer.yield(); L.markInset(THREE, obj); }
         V.shareTree(obj);
         await L.uploadTextures(v.renderer, obj, slicer);
         try { if (v.renderer && v === view) await Promise.race([v.renderer.compileAsync(obj, v.camera, v.scene), new Promise(r => setTimeout(r, 1500))]); } catch { /* compiled when drawn */ }
@@ -311,6 +393,7 @@ export function create(ctx = {}) {
       for (const m of [].concat(o.material)) if (m.color) m.userData.sgBase = m.color.clone();
     });
     L.patchTree(THREE, c, U, {base: isBase, shared: hairShared, raycast: H.hairRaycast(THREE)});
+    c.userData.sgU = U;
     cache.pin(entry.key);
     perf.bytesDirty = true;
     return c;
@@ -356,6 +439,8 @@ export function create(ctx = {}) {
       base = {key: eb.key, tier: 'web', uniforms: U, src: C.base};
       if (eh) putBaseHair([{slot: 'base-hair', entry: eh, tier: 'web'}], {fade: false});
       if (sh) await applyShape(sh);
+      stance.key = null; stance.feet = ''; stance.floor = v.ground ? v.ground.position.y : null; stance.y0 = v.base.root.position.y;
+      pose(true);
       v.cull(false);
       framed = true;
       camera(cam.preset, {instant: true});
@@ -422,9 +507,13 @@ export function create(ctx = {}) {
     }
     if (pv?.key && view.slots.get(pv.key)) view.slots.get(pv.key).root.traverse(o => { if (o.userData?.sgHair) covered.add(o.userData.sgHair); });
     const scalp = baseHair.some(h => h.scalp && !h.fading);
+    // sgHidden as well as visible: the layer culling sets every mesh's visible from sgHidden
     for (const h of baseHair) view.slots.get(h.slotKey)?.root.traverse(o => {
-      if (o.userData?.sgHair) o.visible = !covered.has(o.userData.sgHair) && !(scalp && !h.scalp && o.userData.sgHair === 'hair');
+      if (!o.userData?.sgHair) return;
+      const show = !covered.has(o.userData.sgHair) && !(scalp && !h.scalp && o.userData.sgHair === 'hair');
+      o.visible = show; o.userData.sgHidden = !show;
     });
+    attachLoose();
   }
 
   // ---- dressing
@@ -498,10 +587,334 @@ export function create(ctx = {}) {
   let culling = false;
   function afterChange() {
     hairCover();
+    pose();
     perf.bytesDirty = true;
     if (culling || !view) return;
     culling = true;
-    queueMicrotask(() => { culling = false; if (view?.base) view.cull(false); view?.render(); });
+    queueMicrotask(() => { culling = false; if (view?.base) { view.cull(false); layering(); coverSoon(); } view?.render(); });
+  }
+  // ---- clothes over clothes where the masks stop: the vertices of a piece (or of the body, not its hands and face)
+  // that lie under the surface of a piece covering it (as the layer masks say who covers whom) are found in the files'
+  // shared bind space: the nearest vertex of the outer piece within 3 cm, the inner one at most 2 cm under its surface
+  // or anywhere above it, both surfaces facing the same way (not a lining facing the body), and not at the outer
+  // piece's edge (a hem, a cuff, an open front). A triangle with all three
+  // covered isn't drawn (Viewer.cull, sgCover). Once per pair of files, in slices; see-through outer pieces never hide.
+  const COVER = Object.freeze({cell: 0.02, near: 0.03, side: 0.012, under: 0.02, facing: 0.5});
+  const coverCache = new Map();
+  let coverRun = 0, coverBusy = false, coverTimer = 0;
+  function coverSoon() { clearTimeout(coverTimer); coverTimer = setTimeout(() => { coverAll().catch(e => { coverBusy = false; if (!isAbort(e)) emit('error', {module: NAME, code: 'cover', detail: String(e?.message || e)}); }); }, 30); }
+  const attrIds = new WeakMap();
+  let attrNext = 0;
+  const aid = a => { let x = attrIds.get(a); if (!x) attrIds.set(a, x = ++attrNext); return x; };
+  const hk = (x, y, z) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) | 0;
+  const seeThrough = m => [].concat(m.material || []).some(x => x && (x.transparent || x.alphaTest > 0 || x.opacity < 1));
+  function meshesUnder(root, skip) {
+    const out = [];
+    const walk = o => { if (o !== root && skip.has(o)) return; if (o.isMesh && o.geometry?.index && !o.userData.sgHair && !o.geometry.isInstancedBufferGeometry) out.push(o); for (const c of o.children) walk(c); };
+    walk(root);
+    return out;
+  }
+  // an outer mesh's vertices in model space, with their normals and whether they lie on an open edge, in cells
+  function shellOf(m, Rinv) {
+    const {THREE} = M, g = m.geometry, mm = new THREE.Matrix4().multiplyMatrices(Rinv, m.matrixWorld), key = mm.elements.map(x => x.toFixed(5)).join(',');
+    const pa = g.getAttribute('position');
+    if (pa.sgShell?.key === key) return pa.sgShell;
+    const pos = g.getAttribute('position'), nor = g.getAttribute('normal'), n = pos.count, P = new Float32Array(n * 3), N = new Float32Array(n * 3);
+    const p = new THREE.Vector3(), q = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(mm);
+    const weld = new Map(), id = new Int32Array(n);
+    for (let i = 0; i < n; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(mm); P.set([p.x, p.y, p.z], i * 3);
+      if (nor) { q.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(); N.set([q.x, q.y, q.z], i * 3); }
+      const k = `${Math.round(p.x * 1e4)},${Math.round(p.y * 1e4)},${Math.round(p.z * 1e4)}`;
+      let w = weld.get(k); if (w == null) weld.set(k, w = weld.size); id[i] = w;
+    }
+    const all = g.userData.sgAll || g.index.array, edges = new Map();
+    for (let t = 0; t < all.length; t += 3) for (let e = 0; e < 3; e++) {
+      const a = id[all[t + e]], b = id[all[t + (e + 1) % 3]], k = a < b ? a * 4194304 + b : b * 4194304 + a;
+      edges.set(k, (edges.get(k) || 0) + 1);
+    }
+    const open = new Uint8Array(weld.size);
+    for (const [k, c] of edges) if (c === 1) { open[Math.floor(k / 4194304)] = 1; open[k % 4194304] = 1; }
+    const cells = new Map(), C = COVER.cell;
+    for (let i = 0; i < n; i++) {
+      const h = hk(Math.floor(P[i * 3] / C), Math.floor(P[i * 3 + 1] / C), Math.floor(P[i * 3 + 2] / C));
+      let l = cells.get(h); if (!l) cells.set(h, l = []); l.push(i);
+    }
+    const edge = new Uint8Array(n);
+    for (let i = 0; i < n; i++) edge[i] = open[id[i]];
+    return (pa.sgShell = {key, P, N, edge, cells, normals: !!nor});
+  }
+  function covered(S, x, y, z, nx, ny, nz) {
+    const C = COVER.cell, cx = Math.floor(x / C), cy = Math.floor(y / C), cz = Math.floor(z / C);
+    let best = -1, d2 = COVER.near * COVER.near;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+      const l = S.cells.get(hk(cx + i, cy + j, cz + k));
+      if (l) for (const v of l) { const e = (S.P[v * 3] - x) ** 2 + (S.P[v * 3 + 1] - y) ** 2 + (S.P[v * 3 + 2] - z) ** 2; if (e < d2) { d2 = e; best = v; } }
+    }
+    if (best < 0 || S.edge[best] || !S.normals) return false;
+    const dx = x - S.P[best * 3], dy = y - S.P[best * 3 + 1], dz = z - S.P[best * 3 + 2];
+    const d = dx * S.N[best * 3] + dy * S.N[best * 3 + 1] + dz * S.N[best * 3 + 2];
+    if (nx * S.N[best * 3] + ny * S.N[best * 3 + 1] + nz * S.N[best * 3 + 2] < COVER.facing) return false;
+    return d > -COVER.under && d2 - d * d < COVER.side * COVER.side;
+  }
+  async function coverAll() {
+    const v = view, run = ++coverRun;
+    if (!v?.base || !M) return;
+    coverBusy = true;
+    const {THREE} = M, roots = new Set([...v.slots.values()].map(x => x.root));
+    v.base.root.updateMatrixWorld(true);
+    const Rinv = v.base.root.matrixWorld.clone().invert();
+    const pieces = [...v.slots.values()].filter(x => !x.hidden && x.layer).map(x => ({layer: x.layer, hides: (x.hides || []).filter(h => Array.isArray(h) && /[1-9a-f]/i.test(h[1] || '')).map(h => h[0]), meshes: meshesUnder(x.root, roots)}));
+    const inner = [...pieces.flatMap(pc => pc.meshes.map(m => ({m, layer: pc.layer, self: pc}))), ...meshesUnder(v.base.root, roots).map(m => ({m, layer: m.userData.sgLayer, self: null, body: true}))];
+    const p = new THREE.Vector3(), mm = new THREE.Matrix4();
+    for (const it of inner) {
+      const outers = it.layer ? pieces.filter(pc => pc !== it.self && pc.hides.includes(it.layer)).flatMap(pc => pc.meshes).filter(m => m.visible !== false && !seeThrough(m)) : [];
+      if (!outers.length) { it.m.userData.sgCover = null; continue; }
+      const g = it.m.geometry, key = `${aid(g.getAttribute('position'))}|${it.body ? 'b' : ''}|${outers.map(m => aid(m.geometry.getAttribute('position'))).sort().join(',')}`;
+      let cov = coverCache.get(key);
+      if (!cov) {
+        const shells = [];
+        for (const m of outers) { shells.push(shellOf(m, Rinv)); await slicer.yield(); if (run !== coverRun || v !== view) return; }
+        const pos = g.getAttribute('position'), nor = g.getAttribute('normal'), ins = it.body ? g.getAttribute('sginset') : null;
+        cov = new Uint8Array(pos.count);
+        if (!nor) { it.m.userData.sgCover = null; continue; }
+        mm.multiplyMatrices(Rinv, it.m.matrixWorld);
+        const nm = new THREE.Matrix3().getNormalMatrix(mm), nv = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i++) {
+          if (ins && ins.getX(i) < 0.5) continue;
+          p.fromBufferAttribute(pos, i).applyMatrix4(mm);
+          nv.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize();
+          for (const S of shells) if (covered(S, p.x, p.y, p.z, nv.x, nv.y, nv.z)) { cov[i] = 1; break; }
+          if ((i & 2047) === 2047) { await slicer.yield(); if (run !== coverRun || v !== view) return; }
+        }
+        if (coverCache.size > 64) coverCache.delete(coverCache.keys().next().value);
+        coverCache.set(key, cov);
+      }
+      it.m.userData.sgCover = cov;
+    }
+    if (run !== coverRun || v !== view) return;
+    coverBusy = false;
+    v.cull(false);
+    v.render();
+  }
+  // clothes over clothes: each piece drawn shown is inset (drawn a little further from the camera, its depth only) by
+  // INSET for every layer of clothing over it, as the game's layer masks say (a piece covers another when it gives a
+  // mask for that one's layer); the body by one more step where a piece covers its layer (not its hands and face)
+  const INSET = 0.006, INSET_MAX = 0.015;
+  function layering() {
+    const v = view;
+    if (!v?.base) return;
+    const list = [];
+    for (const s of v.slots.values()) if (!s.hidden && s.layer && s.root.userData.sgU) list.push({layer: s.layer, hides: (s.hides || []).filter(h => Array.isArray(h) && /[1-9a-f]/i.test(h[1] || '')).map(h => h[0]), U: s.root.userData.sgU, up: 0});
+    const covers = (a, layer) => a.hides.includes(layer);
+    for (let n = 0; n < list.length; n++) {
+      let moved = false;
+      for (const a of list) for (const b of list) if (a !== b && covers(a, b.layer) && b.up < a.up + 1) { b.up = Math.min(a.up + 1, 3); moved = true; }
+      if (!moved) break;
+    }
+    for (const x of list) x.U.sgInset.value = Math.min(INSET_MAX, x.up * INSET);
+    // the body: per mesh, one step under the deepest piece that covers its layer
+    v.base.root.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const layer = o.userData.sgLayer;
+      let up = -1;
+      if (layer) for (const x of list) if (covers(x, layer)) up = Math.max(up, x.up);
+      for (const m of [].concat(o.material)) { const u = m.userData?.sgInset; if (u && !v.isSlotMesh(o)) u.value = up < 0 ? 0 : Math.min(INSET_MAX, (up + 1) * INSET); }
+    });
+  }
+  // ---- the pose. The game's idle for the character (its heels idle while a mid or high heeled shoe is on, which the
+  // flat idle would push the foot through), or the bind pose when "Arms out" is picked. Then the lowest point of the
+  // feet (the body's or the shoes') goes onto the floor, and what isn't skinned (strand hair, brows and lashes, a few
+  // accessories) follows the head
+  const guidOf = url => (/_([0-9a-f]{8,16})\.[a-z0-9.]*glb(?:$|\?)/.exec(url || '') || [])[1] || '';
+  function feetWorn() {
+    const out = [];
+    for (const [k, s] of view?.slots || []) {
+      if (s.hidden) continue;
+      const it = k === 'preview' ? (pv?.id ? itemOf(pv.id) : null) : slots.get(k.replace(/#hd$/, ''))?.item;
+      if (it?.part === 'feet') out.push(guidOf(it.m3d?.web?.url || it.m3d?.hd?.url || ''));
+    }
+    return out.sort();
+  }
+  function stanceFor(feet) {
+    if (armsOut || !M?.St) return null;
+    const H = M.St.HEELS || {}, all = new Set([...(H.mid || []), ...(H.high || [])]), mine = M.St.STANCES?.[who] || {};
+    return feet.some(g => all.has(g)) && mine.heels ? 'heels' : mine.idle ? 'idle' : null;
+  }
+  function pose(force = false) {
+    const v = view;
+    if (!v?.base || !M) return;
+    const feet = feetWorn(), key = stanceFor(feet), sig = feet.join(',');
+    if (force || key !== stance.key || sig !== stance.feet) {
+      const {THREE} = M, r = v.base.root, head = v.base.bones.get('SKEL_Head');
+      stance.key = key; stance.feet = sig;
+      v.setStance(null, false);
+      r.position.y = stance.y0 ?? r.position.y;
+      r.updateMatrixWorld(true);
+      const bind = head ? head.matrixWorld.clone() : null, R0 = r.matrixWorld.clone().invert();
+      stance.rel = new Map();
+      for (const [n, b] of v.base.bones) stance.rel.set(n, R0.clone().multiply(b.matrixWorld));
+      v.setStance(key ? M.St.STANCES[who][key] : null, false);
+      standOnFloor();
+      r.updateMatrixWorld(true);
+      stance.follow = bind ? head.matrixWorld.clone().multiply(bind.invert()) : new THREE.Matrix4();
+      stance.ver = (stance.ver || 0) + 1;
+      placeContact();
+      if (lk || framed) v.render();
+    }
+    attachLoose();
+  }
+  // what isn't skinned. Strand hair (scalp hair, brows, lashes, beards, body hair) is posed strand by strand with the
+  // body bone under its root, found once per file from the body's nearest vertex: a ponytail moves with the head, chest
+  // hair with the chest, arm hair with the arm. Any other loose piece follows the head
+  function attachLoose() {
+    const v = view;
+    if (!v?.base || !stance.rel || !M) return;
+    for (const s of v.slots.values()) {
+      if (s.bound) continue;
+      const r = s.root, home = r.userData.sgHome || (r.userData.sgHome = r.matrix.clone());
+      let strands = false;
+      r.traverse(o => { if (o.userData?.sgHair && o.geometry?.getAttribute?.('iA')) strands = true; });
+      r.matrix.copy(home);
+      if (!strands && stance.follow) r.matrix.premultiply(stance.follow);
+      r.matrix.decompose(r.position, r.quaternion, r.scale);
+      r.updateMatrixWorld(true);
+      if (strands) r.traverse(o => { if (o.userData?.sgHair && o.geometry?.getAttribute?.('iA')) { try { poseStrands(o); } catch (e) { emit('error', {module: NAME, code: 'hair-pose', detail: String(e?.message || e)}); } } });
+    }
+  }
+  // the body's vertices in the base's own space with their main bone, in 3 cm cells (made once per body)
+  function bodyGrid() {
+    const v = view, {THREE} = M;
+    if (stance.grid?.base === v.base) return stance.grid;
+    const roots = new Set([...v.slots.values()].map(x => x.root)), Rinv = v.base.root.matrixWorld.clone().invert();
+    const names = [], ix = new Map(), cells = new Map(), C = 0.03, p = new THREE.Vector3(), m = new THREE.Matrix4();
+    const walk = o => {
+      if (roots.has(o)) return;
+      if (o.isSkinnedMesh && o.geometry?.getAttribute('skinIndex')) {
+        const g = o.geometry, pos = g.getAttribute('position'), si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight');
+        m.multiplyMatrices(Rinv, o.matrixWorld);
+        for (let i = 0; i < pos.count; i += 2) {
+          let best = 0, w = -1;
+          for (let k = 0; k < 4; k++) { const x = sw.getComponent(i, k); if (x > w) { w = x; best = si.getComponent(i, k); } }
+          const name = o.skeleton.bones[best]?.name;
+          if (!name) continue;
+          let id = ix.get(name);
+          if (id == null) { id = names.length; names.push(name); ix.set(name, id); }
+          p.fromBufferAttribute(pos, i).applyMatrix4(m);
+          const key = `${Math.floor(p.x / C)},${Math.floor(p.y / C)},${Math.floor(p.z / C)}`;
+          let list = cells.get(key);
+          if (!list) cells.set(key, list = []);
+          list.push(p.x, p.y, p.z, id);
+        }
+      }
+      for (const c of o.children) walk(c);
+    };
+    walk(v.base.root);
+    stance.grid = {base: v.base, names, cells, C};
+    return stance.grid;
+  }
+  function nearestBone(G, x, y, z) {
+    const cx = Math.floor(x / G.C), cy = Math.floor(y / G.C), cz = Math.floor(z / G.C);
+    for (let r = 1; r <= 3; r++) {
+      let best = -1, d = Infinity;
+      for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) {
+        const list = G.cells.get(`${cx + i},${cy + j},${cz + k}`);
+        if (!list) continue;
+        for (let n = 0; n < list.length; n += 4) { const e = (list[n] - x) ** 2 + (list[n + 1] - y) ** 2 + (list[n + 2] - z) ** 2; if (e < d) { d = e; best = list[n + 3]; } }
+      }
+      if (best >= 0) return G.names[best];
+    }
+    return 'SKEL_Head';
+  }
+  function poseStrands(o) {
+    const g = o.geometry, U = g.userData, {THREE} = M, v = view;
+    if (U.sgPosed === stance.ver && U.sgPosedBase === v.base) return;
+    const ia = g.getAttribute('iA'), buf = ia.data, P = buf.array, W = g.getAttribute('iW')?.array;
+    if (!W) return;
+    const segs = Math.floor(P.length / 6);
+    if (!U.sgBindP) U.sgBindP = P.slice();
+    const B = U.sgBindP;
+    // the mesh in its slot root's space (the slot root sits at the model's origin, as the files are made)
+    const roots = new Set([...v.slots.values()].map(x => x.root));
+    const rel = new THREE.Matrix4();
+    let top = o;
+    for (let x = o; x && !roots.has(x); x = x.parent) { rel.premultiply(x.matrix); top = x.parent; }
+    const relInv = rel.clone().invert();
+    if (!U.sgSegBone || U.sgSegBase !== v.base) {
+      const G = bodyGrid(), names = [], ix = new Map(), seg = new Uint16Array(segs), q = new THREE.Vector3();
+      let cur = 0;
+      for (let s = 0; s < segs; s++) {
+        if (s === 0 || W[s * 4 + 2] === 0) {
+          q.set(B[s * 6], B[s * 6 + 1], B[s * 6 + 2]).applyMatrix4(rel);
+          const n = nearestBone(G, q.x, q.y, q.z);
+          let id = ix.get(n);
+          if (id == null) { id = names.length; names.push(n); ix.set(n, id); }
+          cur = id;
+        }
+        seg[s] = cur;
+      }
+      U.sgSegBone = seg; U.sgBoneNames = names; U.sgSegBase = v.base;
+    }
+    // per bone: mesh space -> model space -> the bone's own space at bind -> the world as posed now -> back into the
+    // mesh's space under its slot root: rel^-1 x S^-1 x bone now x bone at bind^-1 x rel
+    const Sinv = (top?.matrixWorld || new THREE.Matrix4()).clone().invert();
+    const T = U.sgBoneNames.map(n => {
+      const b = v.base.bones.get(n), b0 = stance.rel.get(n);
+      if (!b || !b0) return new THREE.Matrix4();
+      return relInv.clone().multiply(Sinv).multiply(b.matrixWorld).multiply(b0.clone().invert()).multiply(rel);
+    });
+    for (let s = 0; s < segs; s++) {
+      const e = T[U.sgSegBone[s]].elements, k = s * 6;
+      for (let h = 0; h < 6; h += 3) {
+        const x = B[k + h], y = B[k + h + 1], z = B[k + h + 2];
+        P[k + h] = e[0] * x + e[4] * y + e[8] * z + e[12];
+        P[k + h + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+        P[k + h + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      }
+    }
+    buf.needsUpdate = true;
+    o.frustumCulled = false;
+    U.sgPosed = stance.ver; U.sgPosedBase = v.base;
+  }
+  // the lowest point of the body and the worn shoes on the floor (only the feet's height changes)
+  function standOnFloor() {
+    const v = view, r = v.base.root, {THREE} = M;
+    if (stance.floor == null) return;
+    r.updateMatrixWorld(true);
+    const feetRoots = [], other = new Set();
+    for (const [k, s] of v.slots) {
+      const it = k === 'preview' ? (pv?.id ? itemOf(pv.id) : null) : slots.get(k.replace(/#hd$/, ''))?.item;
+      if (it?.part === 'feet' && !s.hidden && s.bound) feetRoots.push(s.root); else other.add(s.root);
+    }
+    const p = new THREE.Vector3();
+    let low = Infinity;
+    const scan = o => {
+      if (!o.isMesh || o.visible === false || o.userData.sgHidden || !o.geometry?.getAttribute?.('position') || o.geometry.isInstancedBufferGeometry) return;
+      // only the lowest 25 cm of each mesh as modelled (its feet) can touch the floor in a standing pose
+      const g = o.geometry, pos = g.getAttribute('position');
+      let idx = g.userData.sgLow;
+      if (!idx || idx.n !== pos.count) {
+        let m = Infinity;
+        for (let i = 0; i < pos.count; i++) m = Math.min(m, pos.getY(i));
+        const list = [];
+        for (let i = 0; i < pos.count; i++) if (pos.getY(i) < m + 0.25) list.push(i);
+        idx = g.userData.sgLow = {n: pos.count, list: Uint32Array.from(list)};
+      }
+      for (const i of idx.list) { o.getVertexPosition(i, p); p.applyMatrix4(o.matrixWorld); if (p.y < low) low = p.y; }
+    };
+    const walk = o => { if (other.has(o)) return; scan(o); for (const c of o.children) walk(c); };
+    walk(r);
+    for (const f of feetRoots) f.traverse(scan);
+    if (Number.isFinite(low)) { r.position.y += stance.floor + 0.002 - low; r.updateMatrixWorld(true); }
+  }
+  function setArmsOut(on) {
+    armsOut = !!on;
+    ctx.prefs?.set?.('armsOut', armsOut);
+    syncBar();
+    pose(true);
+    afterChange();
+    if (!cam.moved && base) camera(cam.preset, {instant: true});
+    emit('announce', {text: armsOut ? 'Arms out, to check the fit' : 'Standing pose'});
   }
   function emitProgress() { emit('viewer:progress', {loaded: progress.loaded, total: progress.total, hd: {...hd}}); hdBadge(); }
 
@@ -528,9 +941,12 @@ export function create(ctx = {}) {
     const ask = (k, now, job) => { if (!job) return; target.set(k, job.tier); if (job.tier !== now) plan.set(`${k}@${job.tier}`, {...job, of: k}); };
     const bt = best(C.base);
     ask('base', base.tier, bt && {kind: 'base', tier: bt.tier, src: bt.src, size: bt.src.size});
+    // a garment's HD+ file at High as well, where it is no bigger than its hd file (25 % more at most) and not on a
+    // phone: the HD+ tier's bakes have the stitch repair (no orange bands along jeans' seams, no ticks across leather)
+    const fmt = M.S.hdplusOk(chars()), repaired = m => !plus && fmt && !phone() && !m.hair && m.hdp?.size > 0 && m.hd?.size > 0 && m.hdp.size <= m.hd.size * 1.25;
     for (const [k, s] of slots) {
       if (s.hidden) continue;
-      const tt = best(srcOf(s.item.m3d));
+      const tt = best(srcOf(s.item.m3d), repaired(s.item.m3d) ? {hdplus: true} : {});
       // worn strand hair comes with the default hair, after the garments (brows and lashes before a hairstyle)
       const kind = s.item.m3d.hair ? (s.part === 'hair' ? 'hair' : 'face') : 'garment';
       ask(k, s.tier, tt && {kind, id: s.id, piece: true, tier: tt.tier, src: tt.src, size: tt.src.size, area: kind === 'garment' ? areaOf(k) : 0});
@@ -969,6 +1385,9 @@ export function create(ctx = {}) {
     endPreview(true);
     queue?.cancel();
     fades.clear(); cam.tween = null;
+    still.obj?.dispose(); still.obj = null; still.go = false;
+    coverRun++; coverBusy = false; clearTimeout(coverTimer); coverCache.clear();
+    if (contact) { for (const m of [contact.body, ...contact.feet]) { m.geometry.dispose(); m.material.dispose(); } contact.tex.dispose(); contact = null; }
     if (view) { try { view.dispose(); } catch { /* gone already */ } }
     lookCtl?.abort(); lk = null;
     view = null; base = null; baseHair = []; slots.clear(); lit = null;
@@ -1045,7 +1464,7 @@ export function create(ctx = {}) {
       v.scene.background = bg0; r.setClearAlpha(clear0);
       r.setPixelRatio(pr0); r.setSize(size0.x, size0.y, false);
       hairShared.sgRes.value.copy(res0);
-      v.draw?.();
+      v.render?.();
     }
   }
   function stats() {
@@ -1054,7 +1473,8 @@ export function create(ctx = {}) {
     const tiers = new Set([base?.tier, ...[...slots.values()].map(s => s.tier)].filter(Boolean));
     return {fps: perf.draws.filter(x => performance.now() - x < 1000).length, frameMs: f.ms || 0, drawCalls: f.calls || 0, triangles: f.triangles || 0,
       gpuBytes: view ? perf.bytes : 0, hd: {...hd}, tier: tiers.size > 1 ? 'mixed' : [...tiers][0] || 'web', quality, cache: cache ? {bytes: cache.bytes, entries: cache.size} : null,
-      queue: queue?.stats() || null, slicer: slicer?.stats() || null, hdJobs: [...hdJobs.values()].map(j => `${j.key}:${j.tier}:${j.state}`)};
+      queue: queue?.stats() || null, slicer: slicer?.stats() || null, hdJobs: [...hdJobs.values()].map(j => `${j.key}:${j.tier}:${j.state}`),
+      still: still.obj ? {passes: still.obj.count, of: still.obj.max} : null, pose: armsOut ? 'bind' : stance.key || 'bind'};
   }
 
   // ---- extras around the contract: view events by name, and one piece shown (view only, the outfit untouched)

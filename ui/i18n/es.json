@@ -8288,5 +8288,7 @@
 "Rubber assault rifle ammo": "Munición de goma de fusil de asalto",
 "Sniper rifle non-lethal ammo": "Munición no letal de rifle de francotirador",
 "Also new and not tested on a PS5 yet: the non-lethal ammo some chapter {0} missions hand out (rubber pistol and assault rifle ammo, and non-lethal sniper rifle ammo). Only a save from another console holds it, and whether your guns can load it outside those missions isn’t known, so it isn’t added with all the others. Add it one type at a time.": "También nuevo y aún sin probar en una PS5: la munición no letal que dan algunas misiones del capítulo {0} (munición de goma de pistola y de fusil de asalto, y munición no letal de rifle de francotirador). Solo la tiene una partida de otra consola, y no se sabe si tus armas pueden cargarla fuera de esas misiones, así que no se añade junto con las demás. Añádela tipo por tipo.",
-"New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "Nuevo en esta versión: el ’{0} Impaler SZ de policía con orejas de cerdo y barra de luces en el techo y la pala delantera (configuración del juego {1})."
+"New in this version: the pig police ’{0} Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration {1}).": "Nuevo en esta versión: el ’{0} Impaler SZ de policía con orejas de cerdo y barra de luces en el techo y la pala delantera (configuración del juego {1}).",
+"Arms out, to check the fit": "Brazos abiertos, para ver el ajuste",
+"Standing pose": "Pose de pie"
 }

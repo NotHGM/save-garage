@@ -25,6 +25,8 @@
 //   cull()                          hide the triangles other worn pieces cover (the game's layer masks)
 //   setTint(slot, rgb | null)       a garment's colour, multiplied into its material (the preset's RGB)
 //   setPose(pose | null)            a body shape: {bones: {name: {t, r, s}}} over the base skeleton's rest pose
+//   setStance(stance | null)        a standing pose over the body shape: {bones: {name: {r, t}}}, r a rotation from rest
+//                                   (posed = shaped x r), t a move of the bone in its parent's space (the new Wardrobe)
 //   highlight(slot | null)          make one piece stand out
 //   setHidden(slot, hidden)         hide a piece from view only (its layer masks stop applying too)
 //   preset(name)                    a camera preset on a character: front, back, left, right, face, torso, legs, feet,
@@ -558,7 +560,7 @@ export class Viewer {
       if (k) o.userData.sgLayer = meshLayers[k];
     }
     this.root.add(obj);
-    this.base = {root: obj, bones, rest, pose: null};
+    this.base = {root: obj, bones, rest, pose: null, stance: null};
     this.frame();
     return obj;
   }
@@ -604,21 +606,25 @@ export class Viewer {
       o.bind(new THREE.Skeleton(bones, o.skeleton.boneInverses.map(m => m.clone())), o.bindMatrix);
     }
     obj.userData.sgGrafted = grafted;
-    if (this.base.pose) this.poseGrafted(grafted, this.base.pose.bones || {});
+    if (this.base.pose || this.base.stance) this.poseGrafted(grafted, this.base.pose?.bones || {});
     return true;
   }
-  // a piece's own copies of body bones (same name, another rest pose) take the body shape's change of that bone
+  // a piece's own copies of body bones (same name, another rest pose) take the body shape's change of that bone, and
+  // the standing pose's turn of it
   poseGrafted(list, pose) {
-    const rest = this.base.rest, q = new THREE.Quaternion();
+    const rest = this.base.rest, q = new THREE.Quaternion(), st = this.base.stance?.bones || {};
     for (const b of list) {
       const [p0, q0, s0] = b.userData.sgRest || [];
       if (!p0) continue;
       b.position.copy(p0); b.quaternion.copy(q0); b.scale.copy(s0);
       const x = pose[b.name], r = rest.get(b.name);
-      if (!x || !r) continue;
-      if (Array.isArray(x.t) && x.t.length === 3) b.position.add(new THREE.Vector3().fromArray(x.t).sub(r[0]));
-      if (Array.isArray(x.r) && x.r.length === 4) b.quaternion.premultiply(q.fromArray(x.r).normalize().multiply(r[1].clone().invert()));
-      if (Array.isArray(x.s) && x.s.length === 3) b.scale.multiply(new THREE.Vector3().fromArray(x.s).divide(r[2]));
+      if (x && r) {
+        if (Array.isArray(x.t) && x.t.length === 3) b.position.add(new THREE.Vector3().fromArray(x.t).sub(r[0]));
+        if (Array.isArray(x.r) && x.r.length === 4) b.quaternion.premultiply(q.fromArray(x.r).normalize().multiply(r[1].clone().invert()));
+        if (Array.isArray(x.s) && x.s.length === 3) b.scale.multiply(new THREE.Vector3().fromArray(x.s).divide(r[2]));
+      }
+      const y = st[b.name];
+      if (y && Array.isArray(y.r) && y.r.length === 4) b.quaternion.multiply(q.fromArray(y.r).normalize());
     }
   }
   async setSlot(slot, src, {tint = null, layer = '', hides = [], defer = false, ...opts} = {}) {
@@ -718,24 +724,28 @@ export class Viewer {
         if (!U.sgAll) U.sgAll = g.index.array.slice();
         const all = U.sgAll, keep = g.index.array, reg = g.getAttribute('color_1');
         const masks = layer && reg ? owners.filter(x => x !== own).flatMap(x => (x.hides || []).filter(h => Array.isArray(h) && h[0] === layer).map(h => h[1])) : [];
+        // sgCover (the new Wardrobe): per vertex, 1 where another worn piece's surface lies over it; a triangle with all
+        // three covered goes too (where the masks stop short), but doesn't count towards hiding the whole piece
+        const cov = o.userData.sgCover instanceof Uint8Array && o.userData.sgCover.length === (g.getAttribute('position')?.count ?? -1) ? o.userData.sgCover : null;
         o.visible = o.userData.sgHidden !== true;
-        if (!masks.length) {
+        if (!masks.length && !cov) {
           if (U.sgCount != null) { keep.set(all); g.index.needsUpdate = true; g.setDrawRange(0, Infinity); U.sgCount = null; }
           continue;
         }
         const hide = new Uint8Array(256);
         for (const m of masks) { const b = maskBits(m); for (let n = 1; n < 256; n++) hide[n] |= b[n]; }
-        const r = i => Math.round(reg.getX(i) * 255);
-        let k = 0;
+        const r = reg ? i => Math.round(reg.getX(i) * 255) : () => 0;
+        let k = 0, byMask = 0;
         for (let t = 0; t < all.length; t += 3) {
           const a = all[t], b = all[t + 1], c = all[t + 2];
-          if (hide[r(a)] && hide[r(b)] && hide[r(c)]) continue;
+          if (masks.length && hide[r(a)] && hide[r(b)] && hide[r(c)]) { byMask++; continue; }
+          if (cov && cov[a] && cov[b] && cov[c]) continue;
           keep[k++] = a; keep[k++] = b; keep[k++] = c;
         }
         g.index.needsUpdate = true;
         g.setDrawRange(0, k);
         U.sgCount = k;
-        if (!own.base && k < all.length * 0.5) o.visible = false;
+        if (!own.base && (all.length / 3 - byMask) * 3 < all.length * 0.5) o.visible = false;
       }
     }
     if (draw) this.render();
@@ -751,7 +761,22 @@ export class Viewer {
   // a body shape: per bone glTF TRS (absolute) over the rest pose; null goes back to the base's own shape
   setPose(pose, draw = true) {
     if (!this.base) return false;
-    const {bones, rest} = this.base, list = pose && typeof pose.bones === 'object' ? pose.bones : {};
+    this.base.pose = pose || null;
+    this.posed();
+    if (draw) this.render();
+    return true;
+  }
+  // a standing pose over the body shape (the new Wardrobe's idle): per bone a rotation from rest, r (posed = shaped x r),
+  // and a move, t, in the parent's space; null: the bind pose (arms out)
+  setStance(stance, draw = true) {
+    if (!this.base) return false;
+    this.base.stance = stance && typeof stance.bones === 'object' ? stance : null;
+    this.posed();
+    if (draw) this.render();
+    return true;
+  }
+  posed() {
+    const {bones, rest, pose, stance} = this.base, list = pose && typeof pose.bones === 'object' ? pose.bones : {};
     for (const [name, b] of bones) { const r = rest.get(name); b.position.copy(r[0]); b.quaternion.copy(r[1]); b.scale.copy(r[2]); }
     const num = v => Array.isArray(v) && v.every(Number.isFinite);
     for (const [name, x] of Object.entries(list)) {
@@ -761,10 +786,14 @@ export class Viewer {
       if (num(x.r) && x.r.length === 4) b.quaternion.fromArray(x.r).normalize();
       if (num(x.s) && x.s.length === 3) b.scale.fromArray(x.s);
     }
-    this.base.pose = pose || null;
+    const q = new THREE.Quaternion();
+    for (const [name, x] of Object.entries(stance?.bones || {})) {
+      const b = bones.get(name);
+      if (!b || !x) continue;
+      if (num(x.r) && x.r.length === 4) b.quaternion.multiply(q.fromArray(x.r).normalize());
+      if (num(x.t) && x.t.length === 3) b.position.add(new THREE.Vector3().fromArray(x.t));
+    }
     for (const sl of this.slots.values()) this.poseGrafted(sl.root.userData.sgGrafted || [], list);
-    if (draw) this.render();
-    return true;
   }
   // a piece hidden from view (a preview only: the outfit keeps it); the body under it shows again
   setHidden(slot, hidden, draw = true) {
@@ -1211,6 +1240,7 @@ export class Viewer {
   }
   render() {
     if (!this.renderer || this.lost) return;
+    this.changedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
     if (this.onDemand) { this.dirty = true; this.wake(); return; }
     this.draw();
   }
@@ -1230,17 +1260,33 @@ export class Viewer {
     if (!this.renderer || this.lost) return;
     if (this.bd?.on) this.bdCull();
     const t0 = performance.now();
-    this.renderer.render(this.scene, this.camera);
-    const f = this.frameInfo, info = this.renderer.info?.render;
+    // drawHook (the new Wardrobe's still picture): draws the frame its own way and answers the scene pass's
+    // {calls, triangles}, or nothing to have it drawn as usual
+    let hooked = null;
+    try { hooked = this.drawHook?.(this.renderer, this.scene, this.camera) || null; } catch (e) { console.error('3D view:', e); hooked = null; }
+    if (!hooked) this.renderer.render(this.scene, this.camera);
+    const f = this.frameInfo, info = hooked || this.renderer.info?.render;
     f.ms = performance.now() - t0; f.at = t0; f.frames++;
     if (info) { f.calls = info.calls; f.triangles = info.triangles; }
     this.onChange();
   }
   // what the last frame cost: {ms (CPU time to submit it), calls, triangles, at, frames}
   stats() { return {...this.frameInfo}; }
+  // the studio's image-based light (the new Wardrobe's neutral mood), made here on first use and kept: a dark room with
+  // a large warm softbox at the front left, a wide fill at the right, two rim strips behind and a soft top light, the
+  // same places as its lights, so leather, eyes and skin reflect the lamps that light them
+  studioEnv() {
+    if (this.studioMap || !this.renderer) return this.studioMap || null;
+    const pmrem = new THREE.PMREMGenerator(this.renderer), room = studioRoom();
+    this.studioMap = pmrem.fromScene(room, 0.02).texture;
+    room.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); });
+    pmrem.dispose();
+    return this.studioMap;
+  }
   dispose() {
     cancelAnimationFrame(this.raf);
     if (this.drawRaf) { cancelAnimationFrame(this.drawRaf); this.drawRaf = 0; }
+    this.studioMap?.dispose(); this.studioMap = null;
     this.bdDispose();
     this.ro?.disconnect();
     this.controls?.dispose();
@@ -1257,6 +1303,33 @@ export class Viewer {
     }
     this.renderer = null;
   }
+}
+
+// the studio room behind studioEnv(): emissive panels (brighter than white: the environment is drawn in linear light)
+// in a dark grey room. Directions as the new Wardrobe's lights give them: az degrees around the character from its
+// front (+z), positive to the camera's right, el degrees up
+export const STUDIO_PANELS = Object.freeze([
+  {az: -42, el: 28, w: 1.7, h: 2.1, c: [1, 0.95, 0.89], i: 7},       // key, front left
+  {az: 55, el: 8, w: 2.6, h: 2.2, c: [0.86, 0.92, 1], i: 1.7},        // fill, right
+  {az: -135, el: 18, w: 0.55, h: 2.4, c: [0.7, 0.82, 1], i: 4.5},     // rim, behind left (cool)
+  {az: 138, el: 16, w: 0.55, h: 2.4, c: [1, 0.8, 0.68], i: 3.8},      // rim, behind right (warm)
+  {az: 0, el: 78, w: 1.6, h: 1.6, c: [1, 0.98, 0.95], i: 1.6},        // top
+]);
+function studioRoom() {
+  const scene = new THREE.Scene();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), new THREE.MeshBasicMaterial({color: new THREE.Color(0.03, 0.032, 0.038), side: THREE.BackSide}));
+  box.position.y = 2.5;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({color: new THREE.Color(0.05, 0.05, 0.055)}));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.4;
+  scene.add(box, floor);
+  for (const p of STUDIO_PANELS) {
+    const a = THREE.MathUtils.degToRad(p.az), e = THREE.MathUtils.degToRad(p.el), d = 4.2;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), new THREE.MeshBasicMaterial({color: new THREE.Color(...p.c).multiplyScalar(p.i), side: THREE.DoubleSide}));
+    m.position.set(Math.sin(a) * Math.cos(e) * d, Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d);
+    m.lookAt(0, 0, 0);
+    scene.add(m);
+  }
+  return scene;
 }
 
 // ---- the showroom (1.51.0): the Garage's 3D editor, and View in 3D for a vehicle. A Viewer with a studio look: a

@@ -259,6 +259,16 @@ such model. Emits viewer:ready, viewer:progress, viewer:pick, viewer:lost, camer
 `sg-3d-lost` recovery through `host.lost()` (Simple, redraw, never reload) and calls `host.guard` before loads.
 Keyboard on the stage: arrows turn, +/- zoom, 1 to 7 presets, R resets; drag, wheel, pinch. Strand hair keeps under
 the triangle budget per file (viewer-hair.js `HAIR_TRIS`: fewer child strands first, phones less).
+Studio pass (wdx-studio-157): the character stands in one still frame of the game's own idle clip (viewer-stances.js,
+made by tools/gen_wardrobe_stances.py; Lucia's heels idle while a mid or high heeled shoe is on), with the feet on the
+floor and what isn't skinned (strand hair) carried by the head; the camera bar's "Arms out" switch (`ctx.prefs`
+'armsOut') shows the bind pose to check the fit. Pieces under other pieces (the game's layer masks) and the body under
+clothes (not its hands and face) are drawn a few millimetres deeper (depth only), so they can't poke through. Once
+nothing has moved for a moment the view draws a still picture (viewer-still.js): 48 jittered passes at High, 20 at
+Normal, averaged, with soft key-light shadows, stochastic hair coverage and ambient occlusion, then stops (0 frames a
+second); not on Simple or a software driver unless `ctx.prefs` 'still' is true. At High a garment uses its HD+ file
+where it is at most 25 % bigger than its hd file (the stitch repair). Viewer gains `setStance(stance)` and `studioEnv()`
+(ui/viewer3d.js) and a `drawHook`.
 
 ### lighting.js (lane B)
 Exports `MOODS` (neutral, daylight, sunset, neon, spotlight, mono, overcast, pastel, storm, poolside, with labels
@@ -269,7 +279,9 @@ in the stage region, which the shell mounts it into after the viewer, index.REGI
 them on the first viewer:ready, and a second mount does nothing; hands the viewer its stage), `apply(mood)`, `backdrop(kind, {colour})`, `addLight(Light)` ->
 index | -1, `updateLight(i, patch)`, `removeLight(i)`, `openPhoto()`, `closePhoto()`, `capture({aspect, long,
 transparent})` -> Promise<Blob|null>. Light = `{colour: '#rrggbb', intensity: 0..10, angle: degrees, height: -1..1}`.
-Real three.js lights only. SSAO and accumulated anti-aliasing only in Photo mode.
+Real three.js lights only. Photo mode's own SSAO and accumulated anti-aliasing stay; the live view's still picture
+(viewer.js, studio pass) is the viewer's. The neutral mood is the studio (wdx-studio-157): five lights placed as the
+viewer's studio environment's lamps (`studio: true`, Viewer.studioEnv) and Neutral tone mapping (`tone: 'neutral'`).
 
 ### browse.js (lane D)
 Exports `PREVIEW_DELAY` 120, `MAX_TILES` 60, `LONG_PRESS` 380 (ms of touch before a preview). Instance: `mount(el)`, `refresh()`, `setCategory(cat, sub)`,
@@ -609,6 +621,11 @@ breaks a caller.
   - index: `DEBUG_KEY` and the QA hook `window.__wdxDebug`; the phone's Wearing tab and sheet panel; the stage keeps
     30% of the phone's height.
   - words: dev_scratch/i18n/delta_158_wdx_polish.py.
+
+- Contract 1, wdx-studio-157 (the studio pass, additions only): viewer.js's standing pose, "Arms out" switch, clothes
+  inset, still picture and contact shadows; private files viewer-stances.js and viewer-still.js; lighting.js's neutral
+  mood as the studio (RIGS `studio`, `tone`); ui/viewer3d.js's Viewer `setStance`, `studioEnv`, `drawHook`, and
+  `changedAt` (set by `render()`). Words: dev_scratch/i18n/delta_158_wdx_studio.py.
 
 ## 16. Switch-over plan (later; not done in the preview)
 
