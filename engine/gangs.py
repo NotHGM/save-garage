@@ -114,6 +114,24 @@ THE SAFE SUBSET (1.51.0, 'Clear gang operations already found'; experimental)
   Not tested: what the map icons show afterwards, whether a custom weapon or vehicle a cleared location would have given
   is still given, the Pest Control trophy and the partner filter.
 
+PALMER (1.57.0, Discord 'crowex octane elite', PS5, Save Garage 1.56.0): a player's Palmer Fishing Warehouse Crowex Octane
+'Elite' never registered after picking it up, the hideout watch page said the watch wasn't in the wardrobe, and the clear
+didn't offer the hideout. The tables were right: the owner compoundlapolillanegrafishwarehouse (11, Palmer Fishing
+Warehouse), its watch slot 28c1baf5 ('Crowex Watch', 0368ccbe), the garment Lucia's garment_s01_watchcrowex_fr1_002_001
+(147077f4, Crowex Octane 'Elite' (Gold & Black)) and its key crowex009 hold in all 51 distinct saves checked that have
+the slot taken, and A4 -> A5 shows the pickup: the slot taken, uniqueitemsfound +1, the garment and the key found together.
+(The ten Crowex try-on colours of 1.57.0 are other items, never in a hideout: no save holds them.) What kept it out:
+  * neither old basis fits a mapped hideout whose garment isn't owned and whose key isn't found, so nothing offered it;
+  * Palmer also holds a Safe that 43 of those saves leave untaken, and with any other item left the clear refuses it
+    (items_left), while the page gave the brand advice, which is only for an unmapped hideout.
+So: a basis 'give' (_watch_basis): a mapped hideout, its one watch the only item left, the garment not owned and the key
+held not found. The clear then also writes what the pickup writes besides the slot: the garment (items.apply) and the key
+(collectibles2 'watches', with its counters). It is never part of 'all': only picked on its own, since the save can't
+tell a pickup that didn't register from one not tried yet. Every hideout whose watch the clear takes also gets its key
+marked when the save holds it not found (the pairing above; 115 game-written saves). A location with a watch and other
+items left gets watchAfter, the basis it will have once the others are taken, and watchMapped, so the page says which.
+Not tested on a PS5: the garment and key written by the clear.
+
 WHICH 39 COUNT (settled in round 16)
   PowerPyx lists the 39 by gang in the game's menu order, with their map names: Kingfishers 3, Kolt & Associates 5,
   M7 2, La Polilla Negra 2, Final Chapter 4, San4San 5, PTT Youngin$ 2, Guardia Brothers 3, Other criminals 13 (TOTALS).
@@ -378,30 +396,55 @@ def _clear_why(counted, cleared, discovered, rec, e, f, sync, slots):
     return None
 
 
-def _watch_keys_found(b):
-    """The hideouts (stats owner names) whose luxury-watch collectible key (collectibles2 HIDEOUT_WATCHES) is marked
-    found, or an empty set when that section can't be read."""
+def _watch_keys(b):
+    """{hideout stats owner: its luxury-watch collectible key (collectibles2 HIDEOUT_WATCHES) marked found (bool)} for the
+    hideouts whose key the save holds, or an empty dict when that section can't be read."""
     import collectibles2 as c2                        # here: collectibles2 imports this module
     import money
     try:
         tabs = c2._tables(fl.Save(b).text(c2.SEC))
-        out = set()
+        out = {}
         for owner, w in c2.HIDEOUT_WATCHES:
             ps = tabs['U']['pos'].get(c2.WATCHES[w] & fl.M32)
-            if ps and c2._entry(tabs, 'U', ps[0])[1] in (c2.DONE, c2.RETURNED):
-                out.add(owner)
+            if ps:
+                out[owner] = c2._entry(tabs, 'U', ps[0])[1] in (c2.DONE, c2.RETURNED)
         return out
     except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, TypeError):
-        return set()
+        return {}
+
+
+def _watch_keys_found(b):
+    """The hideouts (stats owner names) whose luxury-watch collectible key (collectibles2 HIDEOUT_WATCHES) is marked
+    found, or an empty set when that section can't be read."""
+    return {o for o, found in _watch_keys(b).items() if found}
+
+
+def _watch_basis(hw, owner, left, owned, keys):
+    """How the clear can take this hideout's watches left (left: the slots not taken, every one a luxury watch), or None:
+    'known' (its mapped garment owned), 'brand' (unmapped, both own every game-written watch of its brand), 'key' (its one
+    watch's collectible key already found) or, 1.57.0 (PALMER, gangs.py), 'give' (mapped, the garment not owned and the
+    key not found: the clear gives the garment and marks the key, as the game's pickup records them)."""
+    if owned is not None and owner in hw.LOCATION_GARMENT:
+        who, name = hw.LOCATION_GARMENT[owner]
+        if hw.J(name) in owned.get(who, ()):
+            return 'known'
+    brands = {hw.BRANDS.get(sl['item']) for sl in left}
+    if owned is not None and owner not in hw.LOCATION_GARMENT and None not in brands \
+            and all(hw.brand_owned(owned, br) for br in brands):
+        return 'brand'
+    if len(left) == 1 and keys.get(owner) is True:
+        return 'key'
+    if owned is not None and owner in hw.LOCATION_GARMENT and len(left) == 1 and keys.get(owner) is False:
+        return 'give'
+    return None
 
 
 def _watch116(b, locations):
-    """Locations held back only by a luxury watch seen and not taken whose garment the character already owns (issue
-    #116, hideoutwatches.py; 1.52.1 also an unmapped one whose brand both characters own: UNMAPPED HIDEOUTS; 1.55.0 also
-    one whose watch is already marked found as a collectible: KEY MARKED): offered, and the clear takes the watch the
-    way the pickup records it. {owner: ([slot], basis 'known' | 'brand' | 'key')}."""
+    """Locations held back only by a luxury watch seen and not taken (issue #116, hideoutwatches.py; see _watch_basis):
+    offered, and the clear takes the watch the way the pickup records it. {owner: ([slot], basis)}. A location whose
+    other items left are also still there gets x['watchAfter'] = the basis it would have once they are taken (PALMER)."""
     stuck = [x for x in locations if x['clearWhy'] == 'items_left'
-             and all(sl['taken'] or sl['item'] in WATCH_LABELS for sl in x['items'] if sl['item'])]
+             and any(sl['item'] in WATCH_LABELS and not sl['taken'] for sl in x['items'] if sl['item'])]
     if not stuck:
         return {}
     import hideoutwatches as hw                       # here: hideoutwatches imports this module
@@ -409,27 +452,17 @@ def _watch116(b, locations):
         owned, _ = hw._owned(b)
     except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError):
         owned = None
-    keys = _watch_keys_found(b)
+    keys = _watch_keys(b)
     out = {}
     for x in stuck:
         left = [sl for sl in x['items'] if sl['item'] and not sl['taken']]
-        slots = [sl['slot'] for sl in left]
-        if not left:
-            continue
-        if owned is not None and x['owner'] in hw.LOCATION_GARMENT:
-            who, name = hw.LOCATION_GARMENT[x['owner']]
-            if hw.J(name) in owned.get(who, ()):
-                out[x['owner']] = (slots, 'known')
-                continue
-        # 1.52.1 (hideoutwatches.py UNMAPPED HIDEOUTS): a hideout whose watch garment isn't known, Watson Bay
-        # Safehouse, when both characters own every game-written watch of its brand
-        brands = {hw.BRANDS.get(sl['item']) for sl in left}
-        if owned is not None and x['owner'] not in hw.LOCATION_GARMENT and None not in brands \
-                and all(hw.brand_owned(owned, br) for br in brands):
-            out[x['owner']] = (slots, 'brand')
-        # 1.55.0 (KEY MARKED): its one watch already marked found as a collectible, which the pickup never registers on
-        elif len(left) == 1 and x['owner'] in keys:
-            out[x['owner']] = (slots, 'key')
+        watches = [sl for sl in left if sl['item'] in WATCH_LABELS]
+        basis = _watch_basis(hw, x['owner'], watches, owned, keys)
+        x['watchMapped'] = x['owner'] in hw.LOCATION_GARMENT        # which watch its pickup gives is known
+        if len(watches) < len(left):                  # something else seen there is left too (Palmer's safe)
+            x['watchAfter'] = basis
+        elif basis is not None:
+            out[x['owner']] = ([sl['slot'] for sl in left], basis)
     return out
 
 
@@ -575,8 +608,8 @@ def _clear_found(b, want):
     import checklist
     r = read(b)
     offered = {x['id']: x for x in r['locations'] if x['canClear']}
-    if want == 'all':
-        ids = sorted(offered)
+    if want == 'all':                                   # a 'give' hideout only when picked by itself (PALMER)
+        ids = sorted(i for i, x in offered.items() if x.get('watch116Basis') != 'give')
     else:
         if not isinstance(want, list) or not all(isinstance(x, str) for x in want):
             raise fl.FeatureError('bad_request')
@@ -699,9 +732,38 @@ def _clear_found(b, want):
                 and x['enterprise']['tasks']['resolved'] == x['enterprise']['tasks']['of']
                 and not any(sl['item'] and not sl['taken'] for sl in x['items'])):
             raise fl.FeatureError('verify_failed')
+    # PALMER: what the game's pickup also records with the watch slot (A4 -> A5): the watch garment for a 'give' hideout,
+    # and for every hideout whose watch this took, its luxury-watch collectible key when the save holds it not found
+    import collectibles2 as c2
+    import hideoutwatches as hw
+    keys = _watch_keys(b)
+    given, marked, extra = {}, {}, []
+    for o, x in todo.items():
+        if x.get('watch116Basis') == 'give':
+            who, name = hw.LOCATION_GARMENT[x['owner']]
+            given[o] = (who, name)
+        if x.get('watch116') and keys.get(x['owner']) is False:
+            marked[o] = dict(c2.HIDEOUT_WATCHES)[x['owner']]
+    if given:
+        import items
+        out, ilog = items.apply(out, {'add': [{'owner': w, 'item': '%08x' % hw.J(n)} for w, n in given.values()]})
+        extra += ilog
+    if marked:
+        out, clog = c2.apply(out, {'categories': ['watches'], 'watches': sorted(set(marked.values())), 'watch_items': 'skip'})
+        extra += [e for e in clog if e.get('what') != 'watch_items_not_added']     # the garment is owned or given here
+    if given or marked:
+        after = {x['id']: x for x in read(out)['locations']}
+        owned, _ = hw._owned(out)
+        found = _watch_keys(out)
+        if any(not after[fl.hexid(o)]['cleared'] for o in todo) \
+                or any(hw.J(n) not in owned[w] for w, n in given.values()) \
+                or any(found.get(todo[o]['owner']) is not True for o in marked):
+            raise fl.FeatureError('verify_failed')
     log = [{'what': 'gang_clear', 'label': 'Gang operation cleared: ' + todo[int(i, 16)]['label'], 'from': '', 'to': 'cleared',
-            'id': i, 'watch116': bool(todo[int(i, 16)].get('watch116')), 'confidence': 'experimental'} for i in ids]
-    return out, log + slog
+            'id': i, 'watch116': bool(todo[int(i, 16)].get('watch116')), 'confidence': 'experimental',
+            **({'watchGiven': given[int(i, 16)]} if int(i, 16) in given else {}),
+            **({'watchKeyMarked': marked[int(i, 16)]} if int(i, 16) in marked else {})} for i in ids]
+    return out, log + slog + extra
 
 
 def apply(b, choice=None):

@@ -69,6 +69,11 @@ so whichever of the two stopped the pickup was still there. The gang clear refus
 had dropped its hit bit while it recovers from the robbery, gangs.py ROBBED AND RECOVERING). It now offers it: before
 the watches go on the brand rule, after on the marked key (gangs.py KEY MARKED), and the clear needs no garment.
 
+PALMER (1.57.0, gangs.py PALMER): a hideout whose mapped watch isn't owned has nothing to remove here ('not_owned'), and
+owning it isn't what stops its pickup. read() now names that watch ('expected'), says whether its collectible key is
+found ('keyFound') and lists the other things seen there and not taken ('othersLeft'), so the page can point to the
+gang clear, which takes such a hideout (bases 'key' and 'give') once the watch is the only item left.
+
 OFFERED only when the signature matches: a hideout watch slot not taken and the watch to remove owned (worn watches
 can't be removed: take it off at a wardrobe first, 'worn').
 
@@ -156,6 +161,7 @@ def read(b):
     except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, TypeError):
         return {'feature': FEATURE, 'locations': [], 'problem': 'layout_changed', 'risk': 'experimental', 'offered': False}
     found = _collectibles_found(b)
+    keys = gangs._watch_keys(b)
     keep = {(w, J(n)) for w, n in STORY_WATCHES}
     keep |= {(w, J(n)) for c, (w, n) in COLLECTIBLE_GARMENT.items() if c in found}
     taken_watch = []
@@ -192,8 +198,16 @@ def read(b):
         is_worn = sorted(items.ITEMS[h]['n'] for w, h in targets if h in worn[w])
         why = ('no_garment' if basis == 'no_garment' else 'worn' if is_worn
                else 'not_owned' if not targets else None)
+        exp = LOCATION_GARMENT.get(loc['owner'])
         out.append({'owner': loc['owner'], 'label': loc['label'], 'gang': loc['gang'], 'item': sl['item'], 'brand': brand,
                     'slot': sl['slot'], 'basis': basis, 'canRepair': why is None, 'why': why, 'worn': is_worn,
+                    # PALMER: the watch the pickup gives (mapped hideouts), whether its collectible key is found already
+                    # (None: no key, or the section unreadable), and the other things seen there and not taken
+                    'expected': {'who': exp[0], 'name': exp[1], 'id': '%08x' % J(exp[1]),
+                                 'label': (garmentnames.parts(J(exp[1])) or [None])[0],
+                                 'owned': J(exp[1]) in owned.get(exp[0], ())} if exp else None,
+                    'keyFound': keys.get(loc['owner']),
+                    'othersLeft': [x['item'] for x in loc['items'] if x['item'] and not x['taken'] and x['item'] not in BRANDS],
                     'garments': [{'who': w, 'name': items.ITEMS[h]['n'], 'id': '%08x' % h, 'label': (garmentnames.parts(h) or [None])[0]}
                                  for w, h in sorted(targets, key=lambda x: (x[0] != 'lucia', items.ITEMS[x[1]]['n']))]})
     return {'feature': FEATURE, 'locations': out, 'risk': 'experimental', 'offered': any(x['canRepair'] for x in out),
