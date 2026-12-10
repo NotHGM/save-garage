@@ -8208,5 +8208,14 @@
 "Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "Xbox 앱을 열고 GTA VI를 플레이하는 계정으로 로그인되어 있는지 확인하세요.",
 "The Xbox app’s sign-in ran out": "Xbox 앱의 로그인이 만료되었어요",
 "The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "이 PC의 Xbox 앱이 Save Garage가 새 로그인을 요청했는데도 Xbox 클라우드 저장소용 로그인을 주지 않았어요.",
-"Sign out, then sign back in with the account that plays GTA VI.": "로그아웃한 다음 GTA VI를 플레이하는 계정으로 다시 로그인하세요."
+"Sign out, then sign back in with the account that plays GTA VI.": "로그아웃한 다음 GTA VI를 플레이하는 계정으로 다시 로그인하세요.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "지금 GarlicSaves의 전송 키 응답이 느립니다. PS5가 기다리다 포기하지 않도록, 다시 빠르게 응답하면 Save Garage가 차례를 시작합니다.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "Save Garage 대기열이 응답하지 않아 잠시 후 GarlicSaves에 바로 연결합니다.",
+"Under a minute": "1분 미만",
+"Over an hour": "1시간 이상",
+"About {0} minutes": "약 {0}분",
+"About {0} to {1} minutes": "약 {0}~{1}분",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "Save Garage에 설정된 대기 시간({0}분)보다 깁니다. ‘로그인’ 단계의 고급 옵션에서 더 오래 기다리게 하거나 나중에 다시 오세요.",
+"The wait went up because GarlicSaves slowed down.": "GarlicSaves가 느려져서 대기 시간이 늘었습니다.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "지금 GarlicSaves의 전송 키 응답이 느려서 Save Garage가 다른 키 출처에 먼저 요청합니다."
 }

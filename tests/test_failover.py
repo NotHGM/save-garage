@@ -299,6 +299,8 @@ class SaveQueueFailover(unittest.TestCase):
         g._submit = Mock(return_value='j1')
         g._json = Mock(side_effect=lambda *a, **k: {'status': self.status()})
         g._result = Mock(side_effect=self.write_result)
+        g.cancel_job = Mock()       # 02-research 2.7.2: a job the backup won is cancelled at GarlicSaves; stubbed like the
+                                    # other requests here (a real curl would skew these 100x-scaled timings)
         self.backup = FakeBackup(delay=7 / K)
         self.notes = []
         self.router = self.make(self.backup)

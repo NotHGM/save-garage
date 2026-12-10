@@ -8211,5 +8211,14 @@
 "Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "打开 Xbox 应用，确认它已登录你玩 GTA VI 的账户。",
 "The Xbox app’s sign-in ran out": "Xbox 应用的登录已过期",
 "The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "此电脑上的 Xbox 应用没有给 Save Garage 提供 Xbox 云存储的登录，即使 Save Garage 请求了新的登录也没有。",
-"Sign out, then sign back in with the account that plays GTA VI.": "退出登录，然后用你玩 GTA VI 的账户重新登录。"
+"Sign out, then sign back in with the account that plays GTA VI.": "退出登录，然后用你玩 GTA VI 的账户重新登录。",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves 的传输密钥目前响应很慢。等它恢复快速响应后，Save Garage 再开始你的轮次，以免 PS5 放弃等待。",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "Save Garage 队列没有响应，你马上会直接连接 GarlicSaves。",
+"Under a minute": "不到一分钟",
+"Over an hour": "超过一小时",
+"About {0} minutes": "大约 {0} 分钟",
+"About {0} to {1} minutes": "大约 {0} 到 {1} 分钟",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "这超过了 Save Garage 设置的等待时间（{0} 分钟）。你可以在“登录”步骤的高级选项中让它等待更久，或者稍后再来。",
+"The wait went up because GarlicSaves slowed down.": "由于 GarlicSaves 变慢，等待时间增加了。",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves 的传输密钥目前响应很慢，因此 Save Garage 会先向它的其他密钥来源请求。"
 }

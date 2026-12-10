@@ -759,10 +759,31 @@ def _line_install_signer():
     return TOKEN_PROVIDER.signer()
 
 
+def _garlic_fine():
+    """Whether GarlicSaves answered this app fine lately (its own timings): a waiting app whose line fails then goes
+    direct at once instead of after a random spread (02-research 4.2)."""
+    st = G.health.state()
+    return bool(st and st.get('state') == 'ok')
+
+
+def _key_seconds():
+    """The newest transfer-key timing this app saw (seconds), for the line's key gate, or None."""
+    k = G.health.recent('keys')
+    return k['seconds'] if k else None
+
+
+def keys_slow():
+    """Whether transfer keys are too slow for a PS5 Data Transfer right now: this app's newest key timing was 10 s or
+    more (Health.KEYS_SLOW), or the line says so from everyone's."""
+    k = G.health.recent('keys')
+    return bool(k and (k['seconds'] >= garlic.Health.KEYS_SLOW or k['state'] != 'ok')) or LINE.keys_slow()
+
+
 LINE = saveline.Line(_line_signer, lambda: TOKEN_PROVIDER.install_id() if TOKEN_PROVIDER is not None else None,
-                     data_dir=DATA, enabled=line_on, version=VERSION, per_install=_line_install_signer)
+                     data_dir=DATA, enabled=line_on, version=VERSION, per_install=_line_install_signer,
+                     healthy=_garlic_fine, key_seconds=_key_seconds)
 G.line = LINE
-TURN = {'p': None}                  # the transfer turn this job holds (line_reserve), reported when the job ends
+TURN = {'p': None, 'since': None}   # the transfer turn this job holds (line_reserve) and when its wait began
 
 
 def line_state():
@@ -804,13 +825,26 @@ def line_reserve(kind):
     off or can't be reached (fail-open), or when the player's own PS5 gives the keys first."""
     if not (LINE.usable() and G.holds()) or own_first_now():
         return None
+    if keys_slow() and line_can_skip('transfer'):
+        # 02-research 3.2: keys that take 10 s or more can't make a PS5 transfer, so a turn would be wasted. Another key
+        # source can do it (the player's own PS5, the backup relay or the pool, with their consent): the relay asks
+        # it first while GarlicSaves' keys are slow (OracleRelay._degraded), so go ahead without a turn.
+        log('GarlicSaves\' transfer keys are slow right now, so Save Garage asks its other key sources first.')
+        with LOCK:
+            JOB['keyNote'] = 'sources'
+        return None
     stage('line_wait')
     limit = G.hold_limit()
+    TURN['since'] = time.monotonic()
     try:
         turn = LINE.wait_turn('transfer', 'keys', stop=CANCEL, limit=None if math.isinf(limit) else limit)
     except saveline.LineSkipped:
         log('Not waiting in the Save Garage line: going ahead now.')
         return None
+    if not turn.real and not math.isinf(limit) and time.monotonic() - TURN['since'] >= limit:
+        # the line used up the wait the player allows (02-research 2.7.1): say so, never start a fresh wait
+        raise Fail('key_queue_cap', "waited %d min in the Save Garage line, the most Save Garage is set to wait"
+                   % max(1, round(limit / 60)))
     if turn.express or turn.ticket is not None:     # an express turn's ticket comes from a join made in parallel
         TURN['p'] = turn
         log('Your turn in the Save Garage line: %s.'
@@ -827,7 +861,7 @@ TURN_OUTCOMES = {'key_timeout': 'timeout', 'key_queue_cap': 'timeout', 'key_rate
 
 def line_turn_end():
     """Report the transfer turn this job held, if any, when the job ends (start_job). Never raises."""
-    turn, TURN['p'] = TURN['p'], None
+    turn, TURN['p'], TURN['since'] = TURN['p'], None, None
     if turn is None:
         return
     try:
@@ -835,7 +869,7 @@ def line_turn_end():
         outcome = 'ok' if JOB.get('status') == 'done' else TURN_OUTCOMES.get(err.get('code'), 'unused')
         if outcome == 'ok' and not turn.started:
             outcome = 'unused'                  # no key was asked for: nothing to learn about GarlicSaves
-        turn.done(outcome)
+        turn.done(outcome, key_seconds=_key_seconds())
     except Exception:
         pass
 
@@ -1363,6 +1397,7 @@ def start_job(kind, fn):
                    wait=None, log=[], slotFile=None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
                    started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None)
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
+        JOB.pop('keyNote', None)                # a send-back that skipped the line for the other key sources
         CANCEL.clear()
     LINE.warm()                                 # the Save Garage line's light, read now so no GarlicSaves job waits for it
     t0 = time.monotonic()
@@ -3733,8 +3768,8 @@ def job_download(reuse=False):
             'hostId': c['hostId'], 'systemVersion': c['firmware'], 'hardware': 0, 'approvalPrefixPath': str(prefix_path()),
             'waitForSelection': True, 'reuseDownloads': reuse, 'titles': GTA_TITLES}
     tries = 0
-    held = None                                 # GitHub #253: when this download first waited in GarlicSaves' queue
-    while True:
+    held = TURN.get('since') if TURN.get('p') is not None else None   # GitHub #253: when this download first waited in
+    while True:                                 # GarlicSaves' queue, or in the Save Garage line (the line's wait counts)
         first = tries == 0
         tries += 1
         t0 = time.monotonic()
@@ -5930,6 +5965,7 @@ def line_view(job):
     if v['state'] == 'admitted' and not (v['lane'] == 'transfer' and v.get('startIn') is not None):
         return None                             # its turn: the job goes on as usual
     v['canSkip'] = v['state'] != 'admitted' and line_can_skip(v['lane'])
+    v['limit'] = queue_wait_minutes()          # the player's wait limit: the page says so when the ETA is past it
     return v
 
 

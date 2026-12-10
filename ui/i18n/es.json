@@ -8208,5 +8208,14 @@
 "Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "Abre la aplicación Xbox y comprueba que tiene iniciada la sesión con la cuenta que juega a GTA VI.",
 "The Xbox app’s sign-in ran out": "El inicio de sesión de la aplicación Xbox caducó",
 "The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "La aplicación Xbox de este PC no le dio a Save Garage un inicio de sesión para el almacenamiento en la nube de Xbox, ni siquiera cuando Save Garage le pidió uno nuevo.",
-"Sign out, then sign back in with the account that plays GTA VI.": "Cierra sesión y vuelve a iniciarla con la cuenta que juega a GTA VI."
+"Sign out, then sign back in with the account that plays GTA VI.": "Cierra sesión y vuelve a iniciarla con la cuenta que juega a GTA VI.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves está dando las claves de transferencia despacio ahora mismo. Save Garage empieza tu turno en cuanto vuelva a responder rápido, para que la PS5 no se rinda.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "La fila de Save Garage no responde, así que en un momento irás directamente a GarlicSaves.",
+"Under a minute": "Menos de un minuto",
+"Over an hour": "Más de una hora",
+"About {0} minutes": "Unos {0} minutos",
+"About {0} to {1} minutes": "Entre {0} y {1} minutos",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "Es más de lo que Save Garage tiene configurado para esperar ({0} minutos). Puedes dejar que espere más en el paso Iniciar sesión, en Opciones avanzadas, o volver más tarde.",
+"The wait went up because GarlicSaves slowed down.": "La espera aumentó porque GarlicSaves se volvió más lento.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves está dando las claves de transferencia despacio ahora mismo, así que Save Garage pregunta primero a sus otras fuentes de claves."
 }

@@ -21325,6 +21325,7 @@
               <div>${NO_POWER_WHY}</div><div class="row">${helpLink('send', 'no-power', 'More help')}</div></div>` : ''}
             ${uploadNetworkHelp(job.hint)}
             ${backupNote(job)}${workerNote(job)}
+            ${job.keyNote === 'sources' ? '<div class="callout">GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.</div>' : ''}
             ${job.kind === 'upload' && job.keyBusy && !noFiles ? `<div class="callout"><div>GarlicSaves’ key service is slow or busy right now, so the PS5 may give up and show NW-102254-4. Nothing is wrong with your PS5 or Save Garage.</div>
               <div>Keep this page open, wait a few minutes, then pick Save Garage on the PS5 again. Show details lists each try.</div></div>` : ''}
             ${job.queue || ['waiting_receipts', 'waiting_console', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account', 'line_wait'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
@@ -21386,7 +21387,19 @@
     slow: 'GarlicSaves’ queue is long right now. Save Garage players take turns, so it doesn’t get any longer and everyone gets through sooner.',
     share: 'GarlicSaves is busy, and Save Garage keeps only so many jobs in its queue at once, so its other users get through too. You go as soon as a place frees up.',
     hold: 'GarlicSaves asked everyone to wait a moment. Save Garage starts you as soon as it says go.',
-    turns: 'The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.'};
+    turns: 'The line keeps Save Garage players from all asking GarlicSaves at once, so it doesn’t get swamped and everyone gets through sooner.',
+    keys: 'GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.',
+    line_down: 'Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.'};
+  // 02-research 4.4: a padded range in steps, never seconds; the line pads it and the app only lets it rise slowly
+  const ETA_STEPS = [2, 5, 10, 15, 20, 30, 45, 60];
+  const etaStep = sec => ETA_STEPS.find(m => m >= Math.ceil(sec / 60)) ?? Infinity;
+  function etaText(low, high) {
+    if (high == null) return '';
+    if (high < 60) return 'Under a minute';
+    if (high > 75 * 60) return 'Over an hour';
+    const b = etaStep(high), a = low == null || low < 60 ? 1 : Math.min(etaStep(low), b);
+    return a === b ? `About ${b} minutes` : `About ${a} to ${b} minutes`;
+  }
   const lineBox = job => {
     const l = job.line;
     if (!l) return '';
@@ -21400,7 +21413,11 @@
     // an honest ETA: none while GarlicSaves is down, "working out" until the line has measured a few turns
     const where = l.position != null ? `You’re number ${l.position} in line` : '';
     const when = l.eta == null ? (l.garlic === 'down' ? 'Waiting for GarlicSaves to come back' : '')
-      : l.etaRough ? 'Working out how long' : `About ${ago(l.eta)} to go`;
+      : l.etaRough ? 'Working out how long' : etaText(l.etaLow, l.eta);
+    // say it up front when the wait looks longer than the player lets Save Garage wait (02-research 4.5)
+    const past = l.eta != null && !l.etaRough && l.limit && l.eta > l.limit * 60
+      ? `<div>That is longer than Save Garage is set to wait (${l.limit} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.</div>` : '';
+    const rose = l.etaRose ? '<div class="detail">The wait went up because GarlicSaves slowed down.</div>' : '';
     const keep = l.lane === 'transfer' ? `<div>${send ? 'Save Garage is keeping a turn for your send-back, so the transfer keys come in time.' : 'Save Garage is keeping a turn for your download, so the transfer keys come in time.'}</div>` : '';
     const next = l.state === 'next' && l.lane === 'transfer'
       ? `<div class="line-next" role="status"><strong>Get your PS5 ready, you’re next.</strong> ${send ? 'Turn it on and open Data Transfer, but don’t start it until Save Garage says so.' : 'Make sure it is on.'}</div>` : '';
@@ -21408,7 +21425,7 @@
     const skip = l.canSkip ? `<div class="row"><button class="link" data-act="line-skip">${l.lane === 'transfer' ? 'Don’t wait, start now' : 'Use the backup service now'}</button></div>` : '';
     return `<div class="callout queue-wait line-wait"><strong>Waiting in the Save Garage line</strong>
       <div class="detail"><span class="m">Waited ${esc(ago(l.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}${when ? ` · <span>${esc(when)}</span>` : ''}</div>
-      ${next}${keep}<div>${esc(why)}</div>
+      ${next}${keep}<div>${esc(why)}</div>${past}${rose}
       ${l.eta != null && !l.etaRough ? '<div class="detail">This updates as the line moves.</div>' : ''}
       <div>${esc(SAFE_HERE)} You can leave this open and do something else. Your place is kept, even if you restart Save Garage within 5 minutes.</div>${skip}</div>`;
   };

@@ -72,6 +72,7 @@ def ans(state='waiting', position=3, eta=40, poll=0.01, mode='on', ticket='q1.t.
 def make_line(fake, on=True, data=None, token=TOKEN, **kw):
     saveline.POLL_MIN = 0.01
     kw.setdefault('fetch', lambda url: (404, b''))           # the public status: none unless a test gives one
+    kw.setdefault('healthy', lambda: True)                   # GarlicSaves fine by the app's timings (no spread wait)
     ln = saveline.Line(lambda: installtoken.Signer(token) if token else None, lambda: IID, data_dir=data,
                        enabled=lambda: on, version='1.57.0', transport=fake, **kw)
     return ln
@@ -416,6 +417,164 @@ class OwnerSwitch(unittest.TestCase):
         self.assertTrue(any(b.get('garlicPos') == 37 for b in fake.said('beat')))
 
 
+class FakeClock:
+    """A clock the line's spread sleep advances (no real waiting in the tests)."""
+
+    def __init__(self, t=1000.0):
+        self.t = t
+
+    def __call__(self):
+        return self.t
+
+    def sleep(self, sec):
+        self.t += max(sec, 0.01)
+
+
+class Research(unittest.TestCase):
+    """02-research.md: one wait in all, orphaned jobs cancelled, a spread fallback, drain, a steady ETA."""
+
+    def test_the_line_wait_counts_towards_the_limit_never_a_fresh_hold(self):
+        gs = FakeGarlicSaves(checks=['queued'] * 100000)          # GarlicSaves never gets to it
+        t_admit = time.monotonic() + 0.3
+
+        def line(url, body, headers):
+            what = url.rsplit('/', 1)[1]
+            if what in ('done', 'leave'):
+                return 200, b'{"ok":true}'
+            st = 'admitted' if time.monotonic() >= t_admit else 'waiting'
+            return 200, json.dumps(ans(state=st, poll=0.01)).encode()
+        g = fast_garlic(gs, wait=0.6)
+        g.line = make_line(line)
+        t0 = time.monotonic()
+        with self.assertRaises(garlic.QueueWaitOver):
+            self.encrypt(g)
+        self.assertLess(time.monotonic() - t0, 0.95)              # 0.6 s in all: the line's 0.3 s counted
+        self.assertEqual(gs.made, 1)
+
+    def test_a_wait_used_up_in_the_line_ends_with_still_busy_and_sends_nothing(self):
+        gs = FakeGarlicSaves()
+        g = fast_garlic(gs, wait=0.2)
+        g.line = make_line(FakeLine(then=ans(poll=0.01)))        # never our turn
+        with self.assertRaises(garlic.QueueWaitOver) as got:
+            self.encrypt(g)
+        self.assertEqual(gs.sent, 0)                              # nothing went to GarlicSaves after the wait ran out
+        self.assertIsInstance(got.exception, garlic.JobTimedOut)
+
+    def encrypt(self, g):
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder) / 'w.zip'
+            src.write_bytes(b'PK')
+            g.encrypt(str(src), 'aa' * 8, str(Path(folder) / 'o.img'))
+
+    def test_an_abandoned_job_is_cancelled_where_garlicsaves_allows_it(self):
+        deletes = []
+        gs = FakeGarlicSaves(checks=['queued'] * 100000)
+
+        def curl(args, timeout=320, key=True, data=None, stall=None):
+            if args[:2] == ['-X', 'DELETE']:
+                deletes.append(args[2])
+                return 404, {}, b''
+            return gs(args, timeout, key, data, stall)
+        old = garlic.Garlic.cancel_supported
+        garlic.Garlic.cancel_supported = True
+        try:
+            for _ in range(2):
+                g = fast_garlic(gs, wait=0.15)
+                g._curl = curl
+                with self.assertRaises(garlic.QueueWaitOver):
+                    self.encrypt(g)
+                time.sleep(0.1)
+            self.assertEqual(len(deletes), 1)                    # tried once; a 404 says there is no such call
+            self.assertTrue(deletes[0].endswith('/api/v1/jobs/job1'))
+            self.assertFalse(garlic.Garlic.cancel_supported)
+        finally:
+            garlic.Garlic.cancel_supported = old
+
+    def test_a_cancelled_job_is_cancelled_at_garlicsaves_too(self):
+        deletes = []
+        gs = FakeGarlicSaves(checks=['queued'] * 100000)
+
+        def curl(args, timeout=320, key=True, data=None, stall=None):
+            if args[:2] == ['-X', 'DELETE']:
+                deletes.append(args[2])
+                return 204, {}, b''
+            return gs(args, timeout, key, data, stall)
+        old = garlic.Garlic.cancel_supported
+        garlic.Garlic.cancel_supported = True
+        try:
+            g = fast_garlic(gs)
+            g._curl = curl
+            threading.Timer(0.1, g.stop.set).start()
+            with self.assertRaises(garlic.Cancelled):
+                self.encrypt(g)
+            time.sleep(0.1)
+            self.assertEqual(len(deletes), 1)
+            self.assertTrue(garlic.Garlic.cancel_supported)
+        finally:
+            garlic.Garlic.cancel_supported = old
+
+    def spread_line(self, fake, healthy=False, **kw):
+        clock = FakeClock()
+        return make_line(fake, clock=clock, sleep=clock.sleep, healthy=lambda: healthy, **kw), clock
+
+    def test_a_failing_line_spreads_the_fallback_over_two_minutes(self):
+        ln, clock = self.spread_line(FakeLine([ans(poll=0.01)], then='down'))
+        with unittest.mock.patch.object(saveline.random, 'uniform', lambda a, b: 50.0):
+            t0 = clock.t
+            p = ln.wait_turn('normal', 'decrypt')
+        self.assertFalse(p.real)
+        self.assertGreaterEqual(clock.t - t0, 50)                 # not all at once
+        ln2, clock2 = self.spread_line(FakeLine([ans(poll=0.01)], then='down'), healthy=True)
+        t0 = clock2.t
+        ln2.wait_turn('normal', 'decrypt')
+        self.assertLess(clock2.t - t0, 5)                         # GarlicSaves fine by our own timings: go at once
+
+    def test_switched_off_while_waiting_also_spreads(self):
+        ln, clock = self.spread_line(FakeLine([ans(poll=0.01), {'mode': 'off', 'state': 'admitted', 'recheck': 10,
+                                                                 'spread': 120}]))
+        with unittest.mock.patch.object(saveline.random, 'uniform', lambda a, b: b):
+            t0 = clock.t
+            self.assertFalse(ln.wait_turn('normal', 'decrypt').real)
+        self.assertGreaterEqual(clock.t - t0, 120)
+
+    def test_drain_sends_new_jobs_direct_for_a_while(self):
+        clock = FakeClock()
+        ln = make_line(FakeLine([{'mode': 'drain', 'state': 'admitted', 'recheck': 600}]), clock=clock)
+        self.assertFalse(ln.wait_turn('normal', 'decrypt').real)
+        self.assertFalse(ln.usable())
+        clock.t += 601
+        self.assertTrue(ln.usable())
+        st = make_line(FakeLine(), clock=clock, fetch=lambda url: (200, b'{"mode":"drain"}'))
+        st.warm()
+        for _ in range(50):
+            if not st.usable():
+                break
+            time.sleep(0.01)
+        self.assertFalse(st.usable())
+
+    def test_those_already_waiting_keep_waiting_through_a_drain(self):
+        fake = FakeLine([ans(poll=0.01), ans(poll=0.01, mode='drain'), ans(state='admitted', mode='drain')])
+        self.assertTrue(make_line(fake).wait_turn('normal', 'decrypt').real)
+
+    def test_the_shown_eta_rises_only_slowly_and_says_why(self):
+        ln = make_line(FakeLine())
+        steps = [(600, 600, False), (500, 500, False), (700, 500, False), (700, 700, True), (650, 650, True)]
+        for raw, want, rose in steps:
+            shown, r = ln._steady_eta(1.0, raw)
+            self.assertEqual((shown, r), (want, rose), raw)
+        self.assertEqual(ln._steady_eta(1.0, None), (None, False))   # paused: no number
+
+    def test_send_back_turns_carry_key_timings(self):
+        fake = FakeLine([ans(state='admitted')])
+        ln = make_line(fake, key_seconds=lambda: 23.4)
+        p = ln.wait_turn('transfer', 'keys')
+        self.assertEqual(fake.said('join')[0]['keySeconds'], 23.4)
+        p.done('timeout', key_seconds=31.0)
+        self.assertEqual(fake.said('done')[-1]['keySeconds'], 31.0)
+        ln.wait_turn('normal', 'decrypt')
+        self.assertNotIn('keySeconds', fake.said('join')[-1])
+
+
 class Outcomes(unittest.TestCase):
     def test_what_each_ending_means(self):
         o = saveline.outcome_of
@@ -588,7 +747,7 @@ class App(unittest.TestCase):
         class Turn:
             started = True
 
-            def done(self, outcome):
+            def done(self, outcome, key_seconds=None):
                 reports.append(outcome)
         for status, code, want in (('done', None, 'ok'), ('error', 'key_timeout', 'timeout'),
                                    ('error', 'key_rate_limited', 'rate_limited'), ('error', 'console_rejected', 'unused')):
@@ -598,12 +757,46 @@ class App(unittest.TestCase):
             self.assertEqual(reports[-1], want)
             self.assertIsNone(app.TURN['p'])
 
+    def test_slow_keys_skip_the_turn_when_another_key_source_can_serve(self):
+        app = self.app
+        with unittest.mock.patch.object(app.LINE, 'usable', lambda: True), \
+                unittest.mock.patch.object(app.G, 'holds', lambda: True), \
+                unittest.mock.patch.object(app, 'own_first_now', lambda: False), \
+                unittest.mock.patch.object(app, 'keys_slow', lambda: True), \
+                unittest.mock.patch.object(app, 'line_can_skip', lambda lane: True), \
+                unittest.mock.patch.object(app.LINE, 'wait_turn', lambda *a, **k: self.fail('no turn while keys are slow')), \
+                unittest.mock.patch.dict(app.JOB, {}):
+            self.assertIsNone(app.line_reserve('upload'))
+            self.assertEqual(app.JOB['keyNote'], 'sources')
+
+    def test_a_reservation_that_used_up_the_wait_ends_still_busy(self):
+        app = self.app
+        clock = [1000.0]
+        direct = saveline.Pass(app.LINE, 'transfer')
+
+        def wait_turn(*a, **k):
+            clock[0] += 31 * 60
+            return direct
+        with unittest.mock.patch.object(app.LINE, 'usable', lambda: True), \
+                unittest.mock.patch.object(app.G, 'holds', lambda: True), \
+                unittest.mock.patch.object(app.G, 'hold_limit', lambda: 30 * 60), \
+                unittest.mock.patch.object(app, 'own_first_now', lambda: False), \
+                unittest.mock.patch.object(app, 'keys_slow', lambda: False), \
+                unittest.mock.patch.object(app, 'stage', lambda *a, **k: None), \
+                unittest.mock.patch.object(app.time, 'monotonic', lambda: clock[0]), \
+                unittest.mock.patch.object(app.LINE, 'wait_turn', wait_turn):
+            with self.assertRaises(app.Fail) as got:
+                app.line_reserve('download')
+        self.assertEqual(got.exception.code, 'key_queue_cap')
+        app.TURN.update(p=None, since=None)
+
     def test_line_view_only_while_waiting(self):
         app = self.app
         with unittest.mock.patch.object(app.LINE, 'public', lambda: {'lane': 'normal', 'state': 'waiting', 'position': 4,
                                                                      'eta': 60, 'startIn': None, 'garlic': 'busy', 'waited': 3}):
             v = app.line_view({'status': 'running'})
             self.assertEqual(v['position'], 4)
+            self.assertEqual(v['limit'], app.queue_wait_minutes())   # the page warns when the ETA is past it
             self.assertIn('canSkip', v)
             self.assertIsNone(app.line_view({'status': 'done'}))
         with unittest.mock.patch.object(app.LINE, 'public', lambda: {'lane': 'normal', 'state': 'admitted', 'position': 0,
@@ -636,10 +829,15 @@ SMART = json.loads((Path('/home/helm/projects/gta-6-save/dev_scratch/i18n/smartl
     if Path('/home/helm/projects/gta-6-save/dev_scratch/i18n/smartline_157/keys.json').exists() else []
 
 
+# 02-research.md: the ETA range, the limit warning, slow keys and the line-not-answering note
+RESEARCH = json.loads(Path('/home/helm/projects/gta-6-save/dev_scratch/i18n/research_157/keys.json').read_text('utf-8')) \
+    if Path('/home/helm/projects/gta-6-save/dev_scratch/i18n/research_157/keys.json').exists() else []
+
+
 class Page(unittest.TestCase):
     def test_the_page_says_each_line(self):
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-        for k in [k for k in KEYS if k not in REWORDED] + SMART:
+        for k in [k for k in KEYS if k not in REWORDED] + SMART + [r.replace('{1}', '{0}') for r in RESEARCH]:
             if k.startswith(('Keep this page open', 'Your place is kept')):
                 k = k.replace('{0}', '5')
             for part in k.split('{0}'):
@@ -649,13 +847,13 @@ class Page(unittest.TestCase):
             self.assertIn(s, js)
 
     def test_translated_in_every_language(self):
-        self.assertEqual(len(SMART), 36)
+        self.assertEqual((len(SMART), len(RESEARCH)), (36, 9))
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / (code + '.json')).read_text(encoding='utf-8'))
-            for k in KEYS + SMART:
+            for k in KEYS + SMART + RESEARCH:
                 self.assertIn(k, d, code)
                 self.assertNotIn(EM, d[k], code)
-                self.assertEqual(d[k].count('{0}'), k.count('{0}'), (code, k))
+                self.assertEqual((d[k].count('{0}'), d[k].count('{1}')), (k.count('{0}'), k.count('{1}')), (code, k))
 
     def test_no_em_dash(self):
         for p in ('engine/saveline.py', 'tests/test_saveline.py'):

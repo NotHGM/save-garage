@@ -25,6 +25,7 @@ Off by default: config.json "saveLine": true, or SAVEGARAGE_QUEUE=1 (SAVEGARAGE_
 import hashlib
 import json
 import os
+import random
 import shutil
 import subprocess
 import threading
@@ -43,6 +44,10 @@ WARM_EVERY = 30             # seconds between two status reads that warm the lig
 EXPRESS_WAIT = 5            # seconds a report waits for its express join's answer
 OFF_RECHECK = 10            # the owner's switch: a line that is off is asked again after this, so 'on' is seen in ~10 s
 STATUS_EVERY = 10           # while waiting, the public status (CDN-cached) is read this often: an 'off' frees us in ~10 s
+SPREAD = 120                # 02-research 4.2: when the line fails or is switched off, a WAITING app goes direct after a
+                            # random 0 to SPREAD seconds (at once only when its own health says GarlicSaves is fine), so
+                            # a thousand waiting apps don't reach GarlicSaves in the same second
+DRAIN_RECHECK = (300, 900)  # drain: a new job goes direct and asks again after a random time in this range
 OPEN_FOR = 300              # seconds the app goes direct after the line failed to answer (no retry storm on our side)
 BEAT_ADMITTED = 30          # seconds between heartbeats while admitted (the line gives the slot back after 120 s quiet)
 POLL_MIN, POLL_MAX = 2, 60
@@ -222,7 +227,7 @@ class Pass:
         except LineDown:
             pass
 
-    def done(self, outcome, retry_after=None, again=False):
+    def done(self, outcome, retry_after=None, again=False, key_seconds=None):
         """Report how the GarlicSaves job went and give the slot back (again: keep the place and wait once more; the
         next wait_turn takes the same ticket back). Never raises; a lost report only means the line frees the slot a
         little later."""
@@ -230,18 +235,20 @@ class Pass:
         if self.express and not self.joined.is_set() and not again:
             # its join hasn't answered yet: report from the background, so the job never waits on the line
             self.line._end(self)
-            threading.Thread(target=self._report, args=(outcome, retry_after, False), daemon=True).start()
+            threading.Thread(target=self._report, args=(outcome, retry_after, False, key_seconds), daemon=True).start()
             return None
         real = self.real
         self.line._end(self, keep=again)
         if not real:
             return None
-        return self._report(outcome, retry_after, again)
+        return self._report(outcome, retry_after, again, key_seconds)
 
-    def _report(self, outcome, retry_after, again):
+    def _report(self, outcome, retry_after, again, key_seconds=None):
         if not self.real:
             return None
         body = {'ticket': self.ticket, 'outcome': outcome}
+        if isinstance(key_seconds, (int, float)) and not isinstance(key_seconds, bool) and 0 <= key_seconds < 3600:
+            body['keySeconds'] = round(float(key_seconds), 1)
         if self.queued is not None:
             body['queued'] = round(self.queued, 1)
         if retry_after:
@@ -260,13 +267,17 @@ class Line:
     curl_transport unless a test gives its own. Thread-safe: the page reads public() while a job waits."""
 
     def __init__(self, signer, install_id, data_dir=None, enabled=lambda: False, version='', transport=None,
-                 per_install=None, url=None, clock=time.monotonic, wall=time.time, fetch=None):
+                 per_install=None, url=None, clock=time.monotonic, wall=time.time, fetch=None, healthy=None,
+                 key_seconds=None, sleep=time.sleep):
         self.signer, self.install_id, self.enabled = signer, install_id, enabled
         self.per_install = per_install         # a per-install Signer once the line says it verifies them, else None
         self.data_dir = Path(data_dir) if data_dir else None
         self.version = version
         self.transport = transport or curl_transport
         self.fetch = fetch or curl_fetch
+        self.healthy = healthy or (lambda: False)   # GarlicSaves answered fine lately, by this app's own timings
+        self.key_seconds = key_seconds or (lambda: None)   # its newest transfer-key timing, for the line's key gate
+        self.sleep = sleep
         self.light = None                       # {'open', 'garlic', 'holding', 'at'}: the latest light, from any answer
         self._warming = False
         self.url = (url or URL).rstrip('/')
@@ -289,9 +300,16 @@ class Line:
         g = lt.get('garlic')
         if isinstance(g, dict):                 # the public status nests it
             g = g.get('state')
+        keys = ans.get('keys') if ans.get('keys') in ('ok', 'slow') else (self.light or {}).get('keys')
         with self.lock:
             self.light = {'open': lt['open'], 'garlic': g if isinstance(g, str) else None,
-                          'holding': bool(ans.get('holding')), 'at': self.clock()}
+                          'holding': bool(ans.get('holding')), 'keys': keys, 'at': self.clock()}
+
+    def keys_slow(self):
+        """Whether the line says send-back keys are slow (over 10 s) lately."""
+        with self.lock:
+            lt = dict(self.light) if self.light else None
+        return bool(lt and lt.get('keys') == 'slow' and self.clock() - lt['at'] <= LIGHT_FRESH)
 
     def green(self, lane):
         """Whether a job in `lane` may go to GarlicSaves at once (express), by a fresh light. Reserved lanes go unless
@@ -323,6 +341,8 @@ class Line:
                     if isinstance(ans, dict):
                         if ans.get('mode') == 'off':
                             self._go_direct(OFF_RECHECK)     # the owner switched it off: as without the line
+                        elif ans.get('mode') == 'drain':     # no new joins for a while: new jobs go direct
+                            self._go_direct(random.randint(*DRAIN_RECHECK))
                         else:
                             self._note_light(ans)
             except Exception:
@@ -331,10 +351,47 @@ class Line:
                 self._warming = False
         threading.Thread(target=run, daemon=True).start()
 
+    def _add_key_seconds(self, body, lane):
+        if lane != 'transfer':
+            return
+        try:
+            sec = self.key_seconds()
+        except Exception:
+            sec = None
+        if isinstance(sec, (int, float)) and not isinstance(sec, bool) and 0 <= sec < 3600:
+            body['keySeconds'] = round(float(sec), 1)
+
+    def _spread_then_direct(self, lane, ticket, stop=None, seconds=None):
+        """The line failed or was switched off while this app waited: go to GarlicSaves after a random 0 to SPREAD
+        seconds, at once when this app's own timings say GarlicSaves is fine. The page says so meanwhile. Cancel and
+        "don't wait" still work."""
+        wait = 0.0 if self._healthy() else random.uniform(0, SPREAD if seconds is None else seconds)
+        with self.lock:
+            if self.view is not None:
+                self.view = dict(self.view, why='line_down', eta=None, etaLow=None)
+        end = self.clock() + wait
+        while self.clock() < end:
+            if stop is not None and stop.is_set():
+                raise garlic.Cancelled()
+            if self.skip.is_set():
+                self.skip.clear()
+                raise LineSkipped()
+            self.sleep(min(0.25, max(0.0, end - self.clock())))
+        if ticket is None:                      # switched off: the place is gone. A failure keeps it (5 min, a restart)
+            self._store(lane, None)
+        return Pass(self, lane)
+
+    def _healthy(self):
+        try:
+            return bool(self.healthy())
+        except Exception:
+            return False
+
     def _express(self, lane, op):
         """Go now, tell the line in parallel: a Pass at once, its ticket filled in by a background join."""
         p = Pass(self, lane, express=True)
         body = {'install': self.install_id(), 'lane': lane, 'op': op, 'express': True}
+        self._add_key_seconds(body, lane)
 
         def run():
             try:
@@ -446,6 +503,7 @@ class Line:
         if self.green(lane) and not self._stored(lane):
             return self._express(lane, op)      # GarlicSaves is healthy: no wait at all
         body = {'install': self.install_id(), 'lane': lane, 'op': op}
+        self._add_key_seconds(body, lane)
         resume = self._stored(lane)
         if resume:
             body['ticket'] = resume
@@ -460,9 +518,15 @@ class Line:
         checked = self.clock()
         while True:
             mode, state, ticket = ans.get('mode'), ans.get('state'), ans.get('ticket')
-            if mode not in ('on', 'shadow') or not isinstance(ticket, str):
+            if mode not in ('on', 'shadow', 'drain') or not isinstance(ticket, str):
+                recheck = ans.get('recheck') if isinstance(ans.get('recheck'), int) else OPEN_FOR
+                if self.view is not None and mode == 'off':  # switched off while we waited: spread, don't stampede
+                    spread = ans.get('spread') if isinstance(ans.get('spread'), int) else SPREAD
+                    p = self._spread_then_direct(lane, None, stop, min(SPREAD, max(0, spread)))
+                    self._go_direct(recheck)
+                    return p
+                self._go_direct(recheck)
                 self._store(lane, None)
-                self._go_direct(ans.get('recheck') if isinstance(ans.get('recheck'), int) else OPEN_FOR)
                 return Pass(self, lane)
             self._store(lane, ticket)
             self._show(lane, ans, t0)
@@ -490,11 +554,12 @@ class Line:
                     raise LineSkipped()
                 if self.clock() - checked >= STATUS_EVERY:
                     checked = self.clock()
-                    if self._switched_off():    # the owner turned the line off: go now, don't wait for the next beat
+                    if self._switched_off():    # the owner turned the line off: go soon, don't wait for the next beat
                         self._leave(ticket, lane)
+                        p = self._spread_then_direct(lane, None, stop)
                         self._go_direct(OFF_RECHECK)
-                        return Pass(self, lane)
-                time.sleep(0.25)
+                        return p
+                self.sleep(0.25)
             if limit is not None and self.clock() - t0 >= limit:
                 self._leave(ticket, lane)       # waited as long as the player lets Save Garage wait: as without the line
                 self._go_direct(0)
@@ -504,9 +569,10 @@ class Line:
                 misses = 0
             except LineDown:
                 misses += 1
-                if misses >= MISSES:
-                    self._go_direct()           # the place stays on the line for 5 min; this app goes direct now
-                    return Pass(self, lane)
+                if misses >= MISSES:            # the place stays on the line for 5 min; this app goes direct soon
+                    p = self._spread_then_direct(lane, ticket, stop)
+                    self._go_direct()
+                    return p
 
     def _switched_off(self):
         """Whether the line's public status (cached by the CDN, so cheap) says it is off. False when it can't say."""
@@ -540,12 +606,38 @@ class Line:
             return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 else None
         g = ans.get('garlic')
         why = ans.get('why')
+        high, low = num('eta'), num('etaLow')
+        shown, rose = self._steady_eta(t0, high)
+        if low is not None and shown is not None:
+            low = min(low, shown)
         with self.lock:
             self.view = {'lane': lane, 'state': ans.get('state') if ans.get('state') in ('waiting', 'next', 'admitted') else 'waiting',
-                         'position': num('position'), 'eta': num('eta'), 'startIn': num('startIn'),
+                         'position': num('position'), 'eta': shown, 'etaLow': low if shown is not None else None,
+                         'etaRose': rose, 'startIn': num('startIn'),
                          'garlic': g if g in ('ok', 'slow', 'busy', 'down', 'unknown') else None,
-                         'why': why if why in ('down', 'busy', 'slow', 'share', 'hold', 'turns') else None,
+                         'why': why if why in ('down', 'busy', 'slow', 'share', 'hold', 'turns', 'keys') else None,
+                         'paused': ans.get('paused') is True,
                          'etaRough': ans.get('etaRough') is True, 'since': t0}
+
+    def _steady_eta(self, t0, high):
+        """02-research 4.4: the shown ETA (the padded top of the range) goes down freely, but up only when the line's
+        estimate is at least 25% above it at two answers in a row, and then the page says why once. While paused (None)
+        the shown value is kept for afterwards. Returns (shown, rose)."""
+        st = getattr(self, '_eta', None)
+        if st is None or st['t0'] != t0:
+            st = self._eta = {'t0': t0, 'shown': None, 'up': 0, 'rose_at': None}
+        if high is None:
+            return None, False
+        if st['shown'] is None or high <= st['shown']:
+            st['shown'], st['up'] = high, 0
+        elif high >= 1.25 * st['shown']:
+            st['up'] += 1
+            if st['up'] >= 2:
+                st['shown'], st['up'], st['rose_at'] = high, 0, self.clock()
+        else:
+            st['up'] = 0
+        rose = st['rose_at'] is not None and self.clock() - st['rose_at'] < 120
+        return st['shown'], rose
 
     def public(self):
         """state.job.line for the page: {lane, state ('waiting', 'next', 'admitted'), position, eta (seconds, None when

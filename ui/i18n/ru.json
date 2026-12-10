@@ -8208,5 +8208,14 @@
 "Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "Открой приложение Xbox и проверь, что в нём выполнен вход в аккаунт, на котором ты играешь в GTA VI.",
 "The Xbox app’s sign-in ran out": "Вход в приложении Xbox истёк",
 "The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "Приложение Xbox на этом ПК не дало Save Garage вход для облачного хранилища Xbox, даже когда Save Garage попросил новый.",
-"Sign out, then sign back in with the account that plays GTA VI.": "Выйди, затем снова войди в аккаунт, на котором ты играешь в GTA VI."
+"Sign out, then sign back in with the account that plays GTA VI.": "Выйди, затем снова войди в аккаунт, на котором ты играешь в GTA VI.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves сейчас медленно выдаёт ключи для передачи. Save Garage начнёт твою очередь, как только он снова будет отвечать быстро, чтобы PS5 не перестала ждать.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "Очередь Save Garage не отвечает, поэтому сейчас ты перейдёшь напрямую к GarlicSaves.",
+"Under a minute": "Меньше минуты",
+"Over an hour": "Больше часа",
+"About {0} minutes": "Примерно {0} мин.",
+"About {0} to {1} minutes": "Примерно от {0} до {1} мин.",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "Это дольше, чем Save Garage настроен ждать ({0} мин.). Можно разрешить ему ждать дольше на шаге «Вход», в разделе «Дополнительные параметры», или вернуться позже.",
+"The wait went up because GarlicSaves slowed down.": "Ожидание выросло, потому что GarlicSaves замедлился.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves сейчас медленно выдаёт ключи для передачи, поэтому Save Garage сначала обращается к другим своим источникам ключей."
 }

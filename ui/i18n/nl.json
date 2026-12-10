@@ -8208,5 +8208,14 @@
 "Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "Open de Xbox-app en controleer of die is aangemeld met het account waarmee je GTA VI speelt.",
 "The Xbox app’s sign-in ran out": "De aanmelding van de Xbox-app is verlopen",
 "The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "De Xbox-app op deze pc gaf Save Garage geen aanmelding voor Xbox-cloudopslag, ook niet toen Save Garage om een nieuwe vroeg.",
-"Sign out, then sign back in with the account that plays GTA VI.": "Meld je af en meld je daarna weer aan met het account waarmee je GTA VI speelt."
+"Sign out, then sign back in with the account that plays GTA VI.": "Meld je af en meld je daarna weer aan met het account waarmee je GTA VI speelt.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves geeft de overdrachtssleutels nu traag. Save Garage start je beurt zodra het weer snel antwoordt, zodat de PS5 niet opgeeft.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "De Save Garage-rij antwoordt niet, dus je gaat zo meteen rechtstreeks naar GarlicSaves.",
+"Under a minute": "Minder dan een minuut",
+"Over an hour": "Meer dan een uur",
+"About {0} minutes": "Ongeveer {0} minuten",
+"About {0} to {1} minutes": "Ongeveer {0} tot {1} minuten",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "Dat is langer dan Save Garage is ingesteld om te wachten ({0} minuten). Je kunt het langer laten wachten bij de stap Aanmelden, onder Geavanceerde opties, of later terugkomen.",
+"The wait went up because GarlicSaves slowed down.": "De wachttijd is opgelopen omdat GarlicSaves trager is geworden.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves geeft de overdrachtssleutels nu traag, dus Save Garage vraagt het eerst aan zijn andere sleutelbronnen."
 }

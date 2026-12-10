@@ -8208,5 +8208,14 @@
 "Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "Apri l’app Xbox e controlla che abbia effettuato l’accesso con l’account con cui giochi a GTA VI.",
 "The Xbox app’s sign-in ran out": "L’accesso dell’app Xbox è scaduto",
 "The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "L’app Xbox di questo PC non ha dato a Save Garage un accesso per l’archivio cloud Xbox, nemmeno quando Save Garage gliene ha chiesto uno nuovo.",
-"Sign out, then sign back in with the account that plays GTA VI.": "Esci, poi accedi di nuovo con l’account con cui giochi a GTA VI."
+"Sign out, then sign back in with the account that plays GTA VI.": "Esci, poi accedi di nuovo con l’account con cui giochi a GTA VI.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves sta dando le chiavi di trasferimento lentamente in questo momento. Save Garage avvia il tuo turno appena torna a rispondere in fretta, così la PS5 non si arrende.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "La fila di Save Garage non risponde, quindi tra un attimo andrai direttamente a GarlicSaves.",
+"Under a minute": "Meno di un minuto",
+"Over an hour": "Più di un’ora",
+"About {0} minutes": "Circa {0} minuti",
+"About {0} to {1} minutes": "Circa da {0} a {1} minuti",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "È più dell’attesa impostata in Save Garage ({0} minuti). Puoi farlo aspettare di più nel passaggio Accedi, in Opzioni avanzate, oppure tornare più tardi.",
+"The wait went up because GarlicSaves slowed down.": "L’attesa è aumentata perché GarlicSaves ha rallentato.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves sta dando le chiavi di trasferimento lentamente in questo momento, quindi Save Garage chiede prima alle sue altre fonti di chiavi."
 }

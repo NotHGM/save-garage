@@ -8208,5 +8208,14 @@
 "Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "Otwórz aplikację Xbox i sprawdź, czy jest zalogowana na konto, na którym grasz w GTA VI.",
 "The Xbox app’s sign-in ran out": "Logowanie aplikacji Xbox wygasło",
 "The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "Aplikacja Xbox na tym komputerze nie dała Save Garage logowania do chmury Xbox, nawet gdy Save Garage poprosił o nowe.",
-"Sign out, then sign back in with the account that plays GTA VI.": "Wyloguj się, a potem zaloguj ponownie na konto, na którym grasz w GTA VI."
+"Sign out, then sign back in with the account that plays GTA VI.": "Wyloguj się, a potem zaloguj ponownie na konto, na którym grasz w GTA VI.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "GarlicSaves wydaje teraz klucze transferu powoli. Save Garage zacznie twoją kolej, gdy znowu będzie odpowiadać szybko, żeby PS5 się nie poddała.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "Kolejka Save Garage nie odpowiada, więc za chwilę przejdziesz od razu do GarlicSaves.",
+"Under a minute": "Mniej niż minuta",
+"Over an hour": "Ponad godzina",
+"About {0} minutes": "Około {0} min",
+"About {0} to {1} minutes": "Od {0} do {1} min",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "To dłużej niż czas oczekiwania ustawiony w Save Garage ({0} min). Możesz pozwolić mu czekać dłużej w kroku Logowanie, w Opcjach zaawansowanych, albo wrócić później.",
+"The wait went up because GarlicSaves slowed down.": "Czas oczekiwania wzrósł, bo GarlicSaves zwolnił.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "GarlicSaves wydaje teraz klucze transferu powoli, więc Save Garage najpierw pyta swoje inne źródła kluczy."
 }

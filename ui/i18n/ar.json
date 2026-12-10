@@ -8208,5 +8208,14 @@
 "Open the Xbox app and check that it’s signed in to the account that plays GTA VI.": "افتح تطبيق Xbox وتأكد من أنه مسجّل الدخول بالحساب الذي تلعب به GTA VI.",
 "The Xbox app’s sign-in ran out": "انتهت صلاحية تسجيل الدخول في تطبيق Xbox",
 "The Xbox app on this PC didn’t give Save Garage a sign-in for Xbox cloud storage, even when Save Garage asked it for a new one.": "لم يعطِ تطبيق Xbox على هذا الكمبيوتر Save Garage تسجيل دخول لتخزين Xbox السحابي، حتى عندما طلب منه Save Garage تسجيلًا جديدًا.",
-"Sign out, then sign back in with the account that plays GTA VI.": "سجّل الخروج، ثم سجّل الدخول مجددًا بالحساب الذي تلعب به GTA VI."
+"Sign out, then sign back in with the account that plays GTA VI.": "سجّل الخروج، ثم سجّل الدخول مجددًا بالحساب الذي تلعب به GTA VI.",
+"GarlicSaves’ transfer keys are slow right now. Save Garage starts your turn once they answer quickly again, so the PS5 doesn’t give up.": "يقدّم GarlicSaves مفاتيح النقل ببطء الآن. سيبدأ Save Garage دورك عندما يعود إلى الاستجابة بسرعة، حتى لا يتوقف PS5 عن الانتظار.",
+"Save Garage’s line isn’t answering, so you’ll go straight to GarlicSaves in a moment.": "طابور Save Garage لا يستجيب، لذا ستنتقل مباشرة إلى GarlicSaves بعد لحظات.",
+"Under a minute": "أقل من دقيقة",
+"Over an hour": "أكثر من ساعة",
+"About {0} minutes": "نحو {0} دقيقة",
+"About {0} to {1} minutes": "نحو {0} إلى {1} دقيقة",
+"That is longer than Save Garage is set to wait ({0} minutes). You can let it wait longer on the Sign in step, under Advanced options, or come back later.": "هذا أطول من مدة الانتظار المضبوطة في Save Garage ({0} دقيقة). يمكنك السماح له بالانتظار مدة أطول في خطوة «تسجيل الدخول»، ضمن «خيارات متقدمة»، أو العودة لاحقًا.",
+"The wait went up because GarlicSaves slowed down.": "زادت مدة الانتظار لأن GarlicSaves أصبح أبطأ.",
+"GarlicSaves’ transfer keys are slow right now, so Save Garage asks its other key sources first.": "يقدّم GarlicSaves مفاتيح النقل ببطء الآن، لذا يسأل Save Garage مصادر المفاتيح الأخرى لديه أولًا."
 }
