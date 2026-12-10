@@ -32,7 +32,7 @@ from test_recovery import make_session, post, OWNER, TITLE, SLOT
 
 UI = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 I18N = ROOT / 'ui' / 'i18n'
-LANGS = ['de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN']
+LANGS = ['de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN', 'tr']
 
 PS5_A = {'hostId': 'C0151B94DE35', 'host': '192.0.2.10', 'name': 'Living room PS5', 'firmware': '14230000'}
 PS5_B = {'hostId': '0A1B2C3D4E5F', 'host': '192.0.2.11', 'name': 'Bedroom PS5', 'firmware': '14230000'}
@@ -310,8 +310,8 @@ class SendBackNotice(unittest.TestCase):
         self.assertIn('ps5Tag(id)', UI)
         self.assertIn("if (st.console && !offlineId(id)) {", UI)            # another PS5's download opens as files
 
-    def test_new_strings_in_all_twelve_languages_without_em_dash(self):
-        self.assertEqual(len(sorted(I18N.glob('*.json'))), 12)
+    def test_new_strings_in_all_thirteen_languages_without_em_dash(self):
+        self.assertEqual(len(sorted(I18N.glob('*.json'))), 13)
         for code in LANGS:
             d = json.loads((I18N / (code + '.json')).read_text(encoding='utf-8'))
             for text in self.NOTICE + self.AFTER_FAIL + self.OTHER:

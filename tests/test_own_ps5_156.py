@@ -29,7 +29,7 @@ from test_key_backup import LOCAL, REMOTE, FakeRelayKeys, ask, slow_garlic  # no
 
 TOKEN = 'ab' * 32
 OWN = b'O' * 40
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
 
 
 def snapshot():

@@ -1,7 +1,7 @@
 """1.53.0 (rd3): the inside of Money, Guns and ammo, and Consumables. Each opens with one line and one big action, the
 money limits are said in plain words, every balance, ammo type and consumable is a card of one size with what the save
 holds now, a problem sits next to its thing with what is wrong and how to fix it (a TODO hook for the shared pb- problem
-card), and every new text is in all 12 languages. Static checks on ui/app.js, ui/styles.css and ui/i18n; no browser."""
+card), and every new text is in all 13 languages. Static checks on ui/app.js, ui/styles.css and ui/i18n; no browser."""
 import json
 from pathlib import Path
 import re
@@ -57,7 +57,7 @@ class InsideTheSections(unittest.TestCase):
         self.assertIn('.mg3-card:has(.cell.changed) .mg3-wait { display: flex; }', CSS)
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         for text in NEW:
             for code, d in LANGS.items():
                 self.assertTrue(d.get(text), f'{code}: {text}')

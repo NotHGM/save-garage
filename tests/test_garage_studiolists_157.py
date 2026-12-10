@@ -14,7 +14,7 @@ Checked here:
   full carbon and back to factory through geSelect, as one Undo step each, and nothing written with Experimental off;
 - the share code: SGP1 is refused by the vehicle (SGV1) and outfit readers as "not a code", the same readers 1.56.0
   shipped, and an SGV1 code is refused by the preset reader; the code's checksum is zlib's CRC-32;
-- the credit and the new strings in all 12 languages, with no em dash."""
+- the credit and the new strings in all 13 languages, with no em dash."""
 import json
 import pathlib
 import re
@@ -35,7 +35,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
 DATA = ROOT / 'ui' / 'studio' / 'studio-cars.json'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 HEX8 = re.compile(r'[0-9a-f]{8}')
 
 SCRIPT = r"""
@@ -440,7 +440,7 @@ class StudioListsWiring(unittest.TestCase):
         css = (ROOT / 'ui' / 'mm-studio.css').read_text('utf-8')
         self.assertIn('second 1.57.0 port', css.split('*/')[0])
 
-    def test_strings_in_all_twelve_languages(self):
+    def test_strings_in_all_thirteen_languages(self):
         consts = re.findall(r"const (?:ST_EXTRA_NOTE|ST_EXTRA_TRY|ST_HAND_NOTE|ST_FIT_NOTE|ST_PRE_NOTE) = '((?:[^'\\]|\\.)*)'", self.block)
         self.assertEqual(len(consts), 5)
         err = dict(re.findall(r"(\w+): '((?:[^'\\]|\\.)*)'", self.block[self.block.index('const ST_PRE_ERR'):self.block.index('// a code ->')]))

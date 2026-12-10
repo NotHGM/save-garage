@@ -9,7 +9,7 @@ and leaves the rows, and Remove left every piercing row (engine/lookrepair.py SH
   and the game's own (wardrobe-list) piercings stay, and the inventory is the one from before the rows were added;
 - where a record holding one isn't written the game's way, the piercings stay, rows and kits, and the rest goes;
 - take_out alone: only those kits, never a story earring, never Jason's records, nothing to do leaves the bytes;
-- the page: Add everything leaves the main-list piercings out, the notes and labels are in all 12 languages.
+- the page: Add everything leaves the main-list piercings out, the notes and labels are in all 13 languages.
 On test_outfits' small synthetic save; nothing here comes from a real save."""
 import pathlib
 import sys
@@ -28,7 +28,7 @@ import savedit
 import test_outfits as T
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 BASE, HEAD = 0x44e21c90, 0x9b098d4e
 STYLE, COLOUR = 0xae3555cf, 0x42a9a6b5                  # a barber style and colour of hers
 LOOK, LOOK2 = 0x3db5f65a, 0x2750d0b2                    # her base look and another look with her hair

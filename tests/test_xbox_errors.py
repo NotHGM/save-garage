@@ -128,7 +128,7 @@ class Messages(unittest.TestCase):
     def test_every_code_has_a_message_in_every_language(self):
         table = ui_errors()
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 12)
+        self.assertEqual(len(files), 13)
         langs = [json.loads(f.read_text('utf-8')) for f in files]
         for code in CODES + CONTROLLER_CODES:
             self.assertIn(code, table)

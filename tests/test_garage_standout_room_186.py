@@ -153,10 +153,10 @@ class Words(unittest.TestCase):
           'No free spot in a standard garage you own. A standout goes only inside a standard garage, not in a safehouse, an edition garage or parking.',
           'Moved a picked car to another free spot. Its old spot is free for a standout now.']
 
-    def test_twelve_languages(self):
+    def test_thirteen_languages(self):
         app = UI.read_text('utf-8')
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 12)
+        self.assertEqual(len(langs), 13)
         for s in self.EN:
             self.assertIn(s, app)
             self.assertNotIn('—', s)

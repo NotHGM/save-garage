@@ -1,7 +1,7 @@
 """1.52.0: the Completion tab's shooting ranges line says how the range rewards unlock (the exclusive guns like the
 Pocketblast DSG and the silver and gold finishes come once a challenge is started at each range, even a failed one) and
 that a range never opened gets no medals until it is opened and the line applied again; .88888 is credited for the map
-medal icons on a PS5 next to sauronshotdogs (#117). Static checks on ui/app.js, the 12 translations, the README and
+medal icons on a PS5 next to sauronshotdogs (#117). Static checks on ui/app.js, the 13 translations, the README and
 engine/activities2.py."""
 import json
 from pathlib import Path

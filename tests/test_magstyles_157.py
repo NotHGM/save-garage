@@ -22,7 +22,7 @@ import weaponunlocks as W
 import test_collectibles2_kenton as base
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
 B0, B1 = 0x6df5d2cf, 0x7f587594
 SWEEP = 1795833171                                      # one stamp on many entries: a bulk edit's
 OWN = 1795700000                                        # a scan's own time

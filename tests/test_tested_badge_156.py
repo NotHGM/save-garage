@@ -2,7 +2,7 @@
 ui/tested-status.js (not scattered through ui/app.js) drives a small .risk badge in the top-level edit-section
 headers. The map is derived from dev_scratch/research/tested-matrix.md and the README's tested/untested wording.
 These checks: the badge renders the right status for a confirmed, an untested and a crashing feature; the map matches
-the matrix for a sample; the six headers read the map through testedBadge(); and every new label is in all 12
+the matrix for a sample; the six headers read the map through testedBadge(); and every new label is in all 13
 languages. The render check runs the real module in node; it is skipped if node is not installed."""
 import json
 import shutil
@@ -117,7 +117,7 @@ class Wiring(unittest.TestCase):
 
 class Languages(unittest.TestCase):
     def test_every_new_label_in_every_language(self):
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         for label in NEW_LABELS:
             self.assertIn(label, MODULE)                 # the English label lives in the module
             self.assertNotIn('—', label)

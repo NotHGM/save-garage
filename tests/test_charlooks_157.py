@@ -28,7 +28,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
 BASE = 0x44e21c90
 LOOK, LOOK2 = 0x3db5f65a, 0x2750d0b2                       # her base look and another look the game keeps with her face
 OUTFIT = 0x9dc7a0b3                                         # a saved-outfit slot: never written

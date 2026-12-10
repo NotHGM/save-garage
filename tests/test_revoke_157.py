@@ -37,7 +37,7 @@ SAID = ('curl: (35) schannel: next InitializeSecurityContext failed: CRYPT_E_NO_
         'De intrekkingsfunctie kan de intrekking niet controleren omdat de intrekkingsserver offline is.')
 SAID_OFFLINE = ('curl: (35) schannel: next InitializeSecurityContext failed: Unknown error (0x80092013) - '
                 'The revocation function was unable to check revocation because the revocation server was offline.')
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 
 
 class Curl:

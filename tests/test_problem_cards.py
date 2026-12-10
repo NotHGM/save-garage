@@ -2,7 +2,7 @@
 fix it as numbered steps, a fix button where one exists, and the raw text under Show details with Copy details. These
 tests run the page's own mapping under Node: the PS5's answers named from the details (0x8002000d, 0x11, 0x17), every
 code the page knows and every code the save path refuses with get a card with steps, unknown codes get a helpful
-generic one, the fix is the action that failed, and every text of the cards is in all 12 languages."""
+generic one, the fix is the action that failed, and every text of the cards is in all 13 languages."""
 import json
 from pathlib import Path
 import re
@@ -255,7 +255,7 @@ class EveryTextInEveryLanguage(unittest.TestCase):
     def test_every_card_text_in_every_language(self):
         texts = card_texts()
         self.assertGreater(len(texts), 150)
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         missing = {code: [t for t in texts if not d.get(t)] for code, d in LANGS.items()}
         self.assertEqual({c: m for c, m in missing.items() if m}, {})
         for code, d in LANGS.items():

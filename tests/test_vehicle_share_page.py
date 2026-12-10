@@ -1,4 +1,4 @@
-"""The Share & import tab's "Where it goes" (ui/app.js, run here under Node), and its strings in the twelve languages.
+"""The Share & import tab's "Where it goes" (ui/app.js, run here under Node), and its strings in the thirteen languages.
 
 On a PS5 (6 Dec 2026) no car added to a parking spot showed in the phone's vehicle app, while the two shared cars put
 in garage spots did. So a shared car read from a code or file goes to the first free garage spot, in the order Add a
@@ -16,7 +16,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
 
 NODE = r"""
 const fs = require('fs');
@@ -146,7 +146,7 @@ class Languages(unittest.TestCase):
             'Code copied ({0} characters). Paste it in a chat, or in Import a shared car.',
             'A shared car’s file is too big (more than {0} cars, or over {1} MB).']
 
-    def test_twelve_languages(self):
+    def test_thirteen_languages(self):
         for lang in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % lang)).read_text(encoding='utf-8'))
             for k in self.KEYS:

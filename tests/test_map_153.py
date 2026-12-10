@@ -1,7 +1,7 @@
 """1.53.0, the Teleport tab's places (map data: GTAVIMap by jeanropke): ui/map/places.json and places-vehicles.json are
 sg-places/1 as tools/gen_places.py documents, every place the save can tick carries a key the engine knows, the engine
 lists what is done (savedit.stunts doneKeys, collectibles2 goldDoubloons foundNumbers), the new CSS is one marked mp3
-block at the end of styles.css, the new texts are in all 12 languages, and the credit is shown."""
+block at the end of styles.css, the new texts are in all 13 languages, and the credit is shown."""
 import json
 import pathlib
 import re
@@ -100,7 +100,7 @@ class Page(unittest.TestCase):
             self.assertTrue(cls.startswith('mp3') or cls in known, cls)
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         texts = ['Dark map', 'Places on the map', 'Collectibles, stunts, shops and more. Pick one, then Teleport here.', 'Search places',
                  'Search results', 'Show on the map', '{0} shown', 'Show all', 'Hide all', 'Loading the places…', 'The places couldn’t be loaded.',
                  'Map data:', 'No place matches.', 'Done in this save', 'Not done yet in this save', 'Teleport here', 'Door code:',

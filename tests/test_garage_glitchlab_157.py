@@ -12,7 +12,7 @@ catalogue. Checked in Node.js on the page's own code with the rest of the page s
 - taking things off every car drops the words saved earlier, but never a word of the car's own model;
 - the roulette gives each writable car a different test; the wheel glitches are offered only where the data has their
   words;
-- the static wiring: the Workbench tabs, every new pm-* action has a branch, the credit, the 12 languages."""
+- the static wiring: the Workbench tabs, every new pm-* action has a branch, the credit, the 13 languages."""
 import json
 import pathlib
 import re
@@ -23,7 +23,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 
 SCRIPT = r"""
 const assert = require('node:assert/strict');
@@ -168,7 +168,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('Glitch lab', credits)
         self.assertIn('STICKERS, STACKED LIVERIES, AIRCRAFT AND BOAT LIVERIES, EVERY CAR AND THE GLITCH LAB. From', self.app)
 
-    def test_strings_in_all_twelve_languages(self):
+    def test_strings_in_all_thirteen_languages(self):
         block = self.app[self.app.index('  // ---- MY MODS 1.57.0: STICKERS, STACKED LIVERIES'):self.app.index('  // MY MODS: what this car has from My Mods')]
         keys = set(re.findall(r"T\('((?:[^'\\]|\\.)*)'\)", block))
         keys |= set(re.findall(r"\['(?:big|w|wh|wh2|combo)', '((?:[^'\\]|\\.)*)'\]", block))

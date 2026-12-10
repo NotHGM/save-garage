@@ -2,7 +2,7 @@
 story's motel days, and a search for "Tomas" found nothing). The game's scripts call Lucia's Boxing Glove Pendant
 (c3a087dc) the Tomás Pendant (engine garmentnames.ALSO says how that was found); Save Garage already offers it, so the fix
 is its search words: garmentnames.ALSO through the catalogue ('also') into ui/app.js gnAlso, which every wardrobe search
-reads (gg3Hay), in English and in the page's language (ui/i18n, all 12)."""
+reads (gg3Hay), in English and in the page's language (ui/i18n, all 13)."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -69,7 +69,7 @@ class Page(unittest.TestCase):
 
     def test_translated_in_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 12)
+        self.assertEqual(len(files), 13)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for k in NAMES:

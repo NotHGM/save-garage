@@ -187,7 +187,7 @@ console.log(JSON.stringify({studio: R.studio, tone: R.tone, n: R.lights.length, 
             self.assertIn(k, src)
 
     def test_words_are_translated(self):
-        for code in ('de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN'):
+        for code in ('de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN', 'tr'):
             d = json.loads((UI / 'i18n' / ('%s.json' % code)).read_text('utf-8'))
             for k in ('Arms out, to check the fit', 'Standing pose'):
                 self.assertIn(k, d, code)

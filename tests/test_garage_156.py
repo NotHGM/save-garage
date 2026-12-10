@@ -227,7 +227,7 @@ class ThePage(unittest.TestCase):
             self.assertIn(s, app)
 
 
-# the page's new English strings (dev_scratch/i18n/delta_156_garage.py writes their 12 translations)
+# the page's new English strings (dev_scratch/i18n/delta_156_garage.py writes their 13 translations)
 EN = [
     'This car is in an impound lot, and Save Garage takes a tracker out only of a car parked in one of your garages.',
     'This car is in a safehouse’s parking. Save Garage takes its tracker out there only with Experimental on.',
@@ -258,7 +258,7 @@ EN = [
 class Translations(unittest.TestCase):
     def test_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 12)
+        self.assertEqual(len(files), 13)
         self.assertTrue(EN)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))

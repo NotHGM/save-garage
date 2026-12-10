@@ -9,7 +9,7 @@ bag or the shared slot, never in a pocket, with no use, and in no save, so it is
   * the Trunk Editor's Consumables group takes the Coke Baggie, not the experimental five;
   * on the development machine's saves, when present: Jason's game-written Coke Baggie reads as full, and every
     consumable applies to a game-written save and again changes nothing;
-  * the page (the Experimental switch, Fill all leaving the five out) and all 12 languages."""
+  * the page (the Experimental switch, Fill all leaving the five out) and all 13 languages."""
 import json
 import os
 import pathlib
@@ -37,7 +37,7 @@ KITS = {'trauma_kit': ('consumable_pocket_trauma_kit_001', 0x5d2bdb2e, 10),
 GAME = pathlib.Path('/home/helm/projects/gta-6-save')
 COKE_SAVE = GAME / 'research_scratch/timestamps/data/20261130-125040/dec/sdimg_SAVEDATASARC0007/SARC0007'
 STORY_SAVE = GAME / 'backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0000/SARC0000'
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
 
 
 def code(fn):

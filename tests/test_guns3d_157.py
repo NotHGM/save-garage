@@ -9,7 +9,7 @@ none shows its default piece; a mod with no model is listed as missing; the high
 out an attachment swap (only the changed piece loads); viewer3d.js setPieces (three.js stubbed) keeps the pieces that
 stay, loads only the new ones and leaves the gun as it was when a load fails; the 1.56.0 page (git tag v1.56.0) reads a
 manifest with a weapons section exactly as it reads one without (its garage3d.js readGarage, and its app.js never
-names the section), so only this version shows the button; and the page's wiring and its strings in all 12 languages."""
+names the section), so only this version shows the button; and the page's wiring and its strings in all 13 languages."""
 import json
 import re
 import shutil
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_viewer3d_quality_172 import ADDONS, NAMES, THREE_STUB  # noqa: E402  (the three.js stub)
 
 NODE = shutil.which('node')
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 GUN, GUN2 = '63701876', '12345678'            # Duke 1922 (weaponspec_pistol_service_default), a second gun on one model
 MH = '64ba7c70'                               # w_pi_duke_01
 SL_MAG, SL_MUZ, SL_FOL, SL_GRIP, SL_SF, SL_SR = 'da748070', '3af92b85', 'eb920a0a', '6fad1258', '3174ea58', 'e3b008eb'
@@ -304,7 +304,7 @@ class Wiring(unittest.TestCase):
             r = subprocess.run([NODE, '--check', str(UI / f)], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(r.returncode, 0, (f, r.stderr))
 
-    def test_strings_in_all_twelve_languages(self):
+    def test_strings_in_all_thirteen_languages(self):
         new = ['Close the 3D view',
                'Shown with the parts fitted in this save and the parts picked here, one per slot as the game fits them. Camos and finishes aren’t shown.',
                '{0} part has no 3D model yet, so the gun is shown without it.',

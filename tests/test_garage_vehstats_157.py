@@ -18,7 +18,7 @@ fuel, dirt and damage. Checked here:
 - the page (in Node.js, on the page's own code): the bars rank the car among the game's land vehicles, upgrades move
   speed and acceleration but never braking, the Mod shop's picks and the quick upgrades change the levels, the panel says
   it is an estimate and that traction isn't estimated, the condition controls are off without Experimental, the edit
-  sends Experimental with a condition, and every new string is in all 12 languages without an em dash.
+  sends Experimental with a condition, and every new string is in all 13 languages without an em dash.
 Synthetic saves only."""
 import json
 import pathlib
@@ -44,7 +44,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
 DATA = ROOT / 'ui' / 'studio' / 'studio-cars.json'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
 M32 = 0xffffffff
 J = money.joaat
 

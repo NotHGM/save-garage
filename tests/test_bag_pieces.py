@@ -224,7 +224,7 @@ class Page(unittest.TestCase):
         self.assertNotIn('—', BAG_LINE)
 
     def test_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 12)
+        self.assertEqual(len(LANGS), 13)
         for lang, d in LANGS.items():
             with self.subTest(lang):
                 self.assertTrue(d.get(BAG_LINE), 'missing')

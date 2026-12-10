@@ -108,6 +108,13 @@ and issues.
 | **[Zhiuannnn](https://github.com/Zhiuannnn)** | Handing a GarlicSaves save job that stays queued or times out to the backup service, instead of ending with an internal error. | [#122](https://github.com/NotHGM/save-garage/pull/122) |
 | **slaysohard** (on Discord) | The fully unlocked save used to research garages, clothing, properties, the bank tier and the full map. | |
 
+## Translations
+
+The page's languages that came from people outside the project.
+
+- Turkish translation: ultrasliver259-ux (GitHub). The Turkish page and garment names of 1.56.0, the start of Türkçe
+  in 1.57.0 ([#293](https://github.com/NotHGM/save-garage/issues/293)).
+
 ## Research and saves
 
 | Who | Source | What it gave Save Garage |

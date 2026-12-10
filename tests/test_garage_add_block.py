@@ -28,7 +28,7 @@ P = '/home/helm/projects/gta-6-save/research_scratch/'
 REAL = P + 'local_save_structure/data/decrypted-original/sdimg_sce_sdmemory/memory.dat'
 PARKING = P + 'local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC0004/SARC0004'   # garages full, parking free
 MEGA = P + 'megasave/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/memory.dat'                      # 40 vehicles, 2 spots free
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
 
 
 def model(b):
@@ -133,7 +133,7 @@ class Page(unittest.TestCase):
         self.assertIn("save_parking_only:", js)
         self.assertIn('Only with Experimental on', js)
 
-    def test_twelve_languages(self):
+    def test_thirteen_languages(self):
         keys = ['The phone lists at most {0} vehicles, and this edit would go past that.',
                 'Impounded cars, cars in storage and edition cars waiting for delivery count too.',
                 'Remove a car under Your garages to add another.',
