@@ -28,7 +28,7 @@ EM = '\u2014'
 # the shell's words (dev_scratch/i18n/delta_158_wdx_h.py adds them in every language)
 WORDS = (
     'Back to the page', 'Open the editor full screen', 'Keyboard shortcuts', 'Resize the panel', 'Wardrobe panels',
-    'Try things on. Nothing changes in your save until you write it.', 'Nothing on yet. Pick something in Browse or start from a look.',
+    'Try things on. Nothing changes in your save until you write it.', 'Nothing on yet. Pick clothes in Browse, or start from a look.',
     '1 piece on.', '{0} pieces on.', '{0} safe', '{0} will be added', '{0} experimental', '{0} refused', '{0} not checked yet',
     'Loading {0} of {1}', 'HD {0} of {1}', 'Write to save', 'Write to a save (in the app)', 'Write', 'Highest (HD+)',
     'Writing needs the Save Garage app',

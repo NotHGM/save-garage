@@ -327,6 +327,27 @@ out.res = res;
         self.assertEqual(r['keptHair'], 10)
         self.assertFalse(out['nothing'])
 
+    def test_randomise_never_rolls_a_refused_piece(self):
+        """a piece the save would refuse (the builder's status: an untested way of wearing, say) is never rolled; one only
+        experimental is rolled when nothing calmer is left"""
+        out = self.run_js('''
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const a = make();
+const tops = F.items.lucia.filter(x => x.cat === 'tops').map(x => x.id);
+const bad = new Set(tops.filter((_, i) => i % 2 === 0)), real = a.builder.status;
+a.builder.status = (id, w) => (bad.has(id) ? 'refused' : real(id, w));
+let refused = 0, rolled = 0;
+for (let i = 0; i < 40; i++) {
+  a.builder.apply({type: 'clear'});
+  a.looks.randomise({random: rnd, slots: ['tops']});
+  const ps = a.store.outfit('lucia').pieces;
+  rolled += ps.length; refused += ps.filter(p => bad.has(p.id)).length;
+}
+out.res = {refused, rolled};
+''')
+        self.assertEqual(out['res']['refused'], 0)
+        self.assertGreater(out['res']['rolled'], 20)
+
     def test_experimental_pool(self):
         """a group with no own piece rolls from story pieces, and from try-on pieces only with Experimental on"""
         out = self.run_js('''

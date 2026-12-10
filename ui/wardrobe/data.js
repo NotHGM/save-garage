@@ -484,7 +484,9 @@ export function create(ctx = {}) {
       outfit: outfitOf(who, kitsOf(c.current.kits), {slot: c.current.slot}), hd: null, thumb: null, current: true});
     (Array.isArray(c.slots) ? c.slots : []).forEach((s, i) => {
       if (!s || !HEX8.test(s.slot || '')) return;
-      out.push({id: `save:${s.slot}`, who, source: 'save', name: s.labelName ? String(s.labelName) : `Outfit ${i + 1}`, game: !!s.labelName,
+      // the game's own name for the slot, unless it is the generic "Outfit" (then its number, as the Outfit editor says)
+      const own = s.labelName && String(s.labelName).trim().toLowerCase() !== 'outfit' ? String(s.labelName) : '';
+      out.push({id: `save:${s.slot}`, who, source: 'save', name: own || `Outfit ${i + 1}`, game: !!own,
         tags: [], outfit: outfitOf(who, kitsOf(s.kits), {slot: s.slot, label: s.label, flag: s.flag}), hd: null, thumb: null, empty: !!s.empty});
     });
     return out;

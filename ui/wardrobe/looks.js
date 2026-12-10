@@ -358,8 +358,12 @@ export function create(ctx = {}) {
     const taken = new Set(kept.map(p => item(p.id)?.slot).filter(Boolean));
     // the candidates of a group: the character's own first, then story pieces, then (Experimental) others'; with a 3D
     // model when any has one; in the colour family when asked
+    // never a piece the save would refuse (the builder's estimate: a way of wearing nobody has tested, a piece the game
+    // never gave this character); experimental ones only when asked, else when nothing calmer is left
+    const st = id => { try { return ctx.builder?.status?.(id, w) || 'unknown'; } catch { return 'unknown'; } };
     const choose = (g, family) => {
-      let c = groups[g].filter(it => (!owned || it.owned === true) && (exp || tierOf(it) < 2) && !(it.slot && taken.has(it.slot)));
+      let c = groups[g].filter(it => (!owned || it.owned === true) && (exp || tierOf(it) < 2) && !(it.slot && taken.has(it.slot)) && st(it.id) !== 'refused');
+      if (!exp) { const calm = c.filter(it => st(it.id) !== 'experimental'); if (calm.length) c = calm; }
       for (const tier of [0, 1, 2]) { const x = c.filter(it => tierOf(it) === tier); if (x.length) { c = x; break; } }
       const with3d = c.filter(it => it.m3d);
       if (with3d.length) c = with3d;
