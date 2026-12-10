@@ -1029,6 +1029,12 @@ export function create(ctx = {}) {
       out.width = w; out.height = h;
       const g = out.getContext('2d');
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      // not transparent: the backdrop's colour under the picture (a plain backdrop is drawn behind the canvas, not in it)
+      if (!transparent) {
+        const c = v.scene.background?.isColor ? '#' + v.scene.background.getHexString() : store?.get?.().lighting?.colour;
+        g.fillStyle = /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#16152b';
+        g.fillRect(0, 0, w, h);
+      }
       g.drawImage(r.domElement, 0, 0, W, H, 0, 0, w, h);
       return await new Promise(res => out.toBlob(b => res(b), 'image/png'));
     } catch (e) {
