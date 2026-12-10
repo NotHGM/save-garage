@@ -38,7 +38,7 @@ body.st-open { overflow: hidden; }
 .st-icon:hover:not(:disabled) { background: rgb(255 255 255 / .07); color: var(--sg-text-1); }
 .st-brand { font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.375rem)/1 var(--sg-font-display); font-stretch: var(--sg-display-stretch);
   letter-spacing: var(--sg-tracking-display); white-space: nowrap; }
-.st-top .risk { white-space: nowrap; }
+.st-top .risk, .st-top .pm-badge { white-space: nowrap; flex: none; }
 .st-title { display: flex; align-items: baseline; gap: var(--sg-space-2); min-width: 0; margin-inline-start: var(--sg-space-2); padding-inline-start: var(--sg-space-3);
   border-inline-start: 1px solid var(--sg-line-2); overflow: hidden; }
 .st-title b { font: 700 var(--sg-text-body)/1.2 var(--sg-font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -275,7 +275,8 @@ body.st-open { overflow: hidden; }
   .st-allb { justify-content: center; padding: .35rem; font-size: 0; }
   .st-allb .icon { width: 1.1rem; height: 1.1rem; }
 }
-@media (max-width: 1100px) { .st-count { display: none; } .st-rail-ic { display: none; } }
+@media (max-width: 1500px) { .st-rail-ic { display: none; } }   /* the section names whole before their icons */
+@media (max-width: 1100px) { .st-count { display: none; } }
 @media (max-width: 900px) { .st { --st-side: 46vw; } .st-title { display: none; } }
 /* a phone: the top bar, the cars as a row, the 3D view, then the parts, one under the other */
 @media (max-width: 700px) {
