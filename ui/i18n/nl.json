@@ -8384,5 +8384,15 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "Is het het juiste account, start GTA VI dan op je Xbox terwijl die online is, sla één keer op, ga naar Start, wacht een minuut en kies daarna opnieuw Xbox-account controleren.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage vond GTA VI niet in de Xbox-spelgeschiedenis van dit account. Als je Xbox-privacyinstellingen je spelgeschiedenis of prestaties verbergen, is het daar niet te zien. Als je Dit account gebruiken kiest, zoekt Save Garage toch naar de savegames van GTA VI in de cloud.",
 "Tomás Pendant": "Tomás-hanger",
-"Tomás necklace": "Tomás-ketting"
+"Tomás necklace": "Tomás-ketting",
+"Paint finish": "Lakafwerking",
+"Colour shift": "Kleurverschuiving",
+"Other finishes": "Andere afwerkingen",
+"As on": "Zoals op",
+"The game’s own paint types, the mod shop’s Paint Type. Colour shift finishes (holographic, chameleon) change colour with the light and the angle, between the car’s colour and its partner colour, so how one looks depends on the car and its colour. New and not tested on a PS5 yet: keep a backup.": "De eigen laktypes van de game, het Laktype van de modshop. Afwerkingen met kleurverschuiving (holografisch, kameleon) veranderen van kleur met het licht en de hoek, tussen de kleur van de auto en zijn partnerkleur, dus hoe ze eruitzien hangt af van de auto en zijn kleur. Nieuw en nog niet getest op een PS5: bewaar een back-up.",
+"This car has a Pay ’n’ Spray respray, so its paint finish is left alone.": "Deze auto is bij Pay ’n’ Spray overgespoten, dus zijn lakafwerking blijft zoals hij is.",
+"This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "De lak van deze auto is niet opgebouwd zoals de game hem schrijft, dus hij blijft zoals hij is.",
+"This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "De lakafwerking van deze auto kan hier niet worden veranderd. Kies een auto die op een garageplek staat.",
+"A finish the game doesn’t name": "Een afwerking zonder naam in de game",
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "Die lakafwerking hoort niet bij de game, dus er is niets geschreven. Laad de pagina opnieuw en kies hem nog eens."
 }

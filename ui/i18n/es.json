@@ -8384,5 +8384,15 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "Si es la cuenta correcta, abre GTA VI en tu Xbox con conexión a internet, guarda una vez, ve a Inicio, espera un minuto y luego elige de nuevo Comprobar cuenta de Xbox.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage no encontró GTA VI en el historial de juegos de Xbox de esta cuenta. Si tu configuración de privacidad de Xbox oculta tu historial de juegos o tus logros, no se ve ahí. Cuando elijas Usar esta cuenta, Save Garage buscará igualmente sus partidas de GTA VI en la nube.",
 "Tomás Pendant": "Colgante de Tomás",
-"Tomás necklace": "Collar de Tomás"
+"Tomás necklace": "Collar de Tomás",
+"Paint finish": "Acabado de pintura",
+"Colour shift": "Cambio de color",
+"Other finishes": "Otros acabados",
+"As on": "Como en",
+"The game’s own paint types, the mod shop’s Paint Type. Colour shift finishes (holographic, chameleon) change colour with the light and the angle, between the car’s colour and its partner colour, so how one looks depends on the car and its colour. New and not tested on a PS5 yet: keep a backup.": "Los tipos de pintura del propio juego, el Tipo de pintura del taller. Los acabados con cambio de color (holográfico, camaleón) cambian de color con la luz y el ángulo, entre el color del coche y su color pareja, así que su aspecto depende del coche y de su color. Nuevo y aún sin probar en una PS5: guarda una copia de seguridad.",
+"This car has a Pay ’n’ Spray respray, so its paint finish is left alone.": "Este coche tiene una pintura de Pay ’n’ Spray, así que su acabado se deja como está.",
+"This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "La pintura de este coche no está organizada como la escribe el juego, así que se deja como está.",
+"This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "El acabado de pintura de este coche no se puede cambiar aquí. Elige un coche aparcado en una plaza de garaje.",
+"A finish the game doesn’t name": "Un acabado que el juego no nombra",
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "Ese acabado de pintura no es del juego, así que no se escribió nada. Recarga la página y elígelo otra vez."
 }

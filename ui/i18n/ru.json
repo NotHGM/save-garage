@@ -8384,5 +8384,15 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "Если это нужный аккаунт, запусти GTA VI на Xbox, пока консоль в сети, сохранись один раз, перейди на главную, подожди минуту, затем снова выбери «Проверить учётную запись Xbox».",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "Save Garage не нашёл GTA VI в истории игр Xbox этого аккаунта. Если настройки конфиденциальности Xbox скрывают твою историю игр или достижения, там её не видно. Когда ты выберешь «Использовать эту запись», Save Garage всё равно поищет его сохранения GTA VI в облаке.",
 "Tomás Pendant": "Кулон Томаса (Tomás)",
-"Tomás necklace": "Ожерелье Томаса (Tomás)"
+"Tomás necklace": "Ожерелье Томаса (Tomás)",
+"Paint finish": "Тип покраски",
+"Colour shift": "Смена цвета",
+"Other finishes": "Другие типы",
+"As on": "Как у",
+"The game’s own paint types, the mod shop’s Paint Type. Colour shift finishes (holographic, chameleon) change colour with the light and the angle, between the car’s colour and its partner colour, so how one looks depends on the car and its colour. New and not tested on a PS5 yet: keep a backup.": "Собственные типы краски игры, тип краски из мастерской. Покраски со сменой цвета (голографическая, хамелеон) меняют цвет от света и угла, между цветом машины и её парным цветом, поэтому вид зависит от машины и её цвета. Новое и ещё не проверено на PS5: сохраните резервную копию.",
+"This car has a Pay ’n’ Spray respray, so its paint finish is left alone.": "Эта машина перекрашена в Pay ’n’ Spray, поэтому её тип покраски не меняется.",
+"This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "Покраска этой машины устроена не так, как её записывает игра, поэтому она не меняется.",
+"This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "Тип покраски этой машины здесь изменить нельзя. Выберите машину, стоящую на месте в гараже.",
+"A finish the game doesn’t name": "Тип покраски без названия в игре",
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "Этот тип покраски не из игры, поэтому ничего не записано. Обновите страницу и выберите его снова."
 }

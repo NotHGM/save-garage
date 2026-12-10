@@ -8384,5 +8384,15 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "맞는 계정이라면 Xbox가 온라인인 상태에서 GTA VI를 실행해 한 번 저장하고, 홈으로 가서 1분 기다린 다음, Xbox 계정 확인을 다시 누르세요.",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "이 계정의 Xbox 게임 기록에서 GTA VI를 찾지 못했어요. Xbox 개인 정보 설정에서 게임 기록이나 도전 과제를 숨겨 두었다면 그곳에 보이지 않아요. 이 계정 사용을 누르면 Save Garage가 그래도 클라우드에서 GTA VI 세이브를 찾아봐요.",
 "Tomás Pendant": "토마스 펜던트",
-"Tomás necklace": "토마스 목걸이"
+"Tomás necklace": "토마스 목걸이",
+"Paint finish": "도장 마감",
+"Colour shift": "컬러 시프트",
+"Other finishes": "기타 마감",
+"As on": "사용 차량",
+"The game’s own paint types, the mod shop’s Paint Type. Colour shift finishes (holographic, chameleon) change colour with the light and the angle, between the car’s colour and its partner colour, so how one looks depends on the car and its colour. New and not tested on a PS5 yet: keep a backup.": "게임 자체의 도장 종류, 정비소의 도장 종류입니다. 컬러 시프트 마감(홀로그램, 카멜레온)은 빛과 각도에 따라 차량 색상과 그 짝 색상 사이에서 색이 바뀌므로, 보이는 모습은 차량과 색상에 따라 다릅니다. 새 기능이며 아직 PS5에서 테스트하지 않았습니다. 백업을 보관하세요.",
+"This car has a Pay ’n’ Spray respray, so its paint finish is left alone.": "이 차량은 Pay ’n’ Spray에서 다시 도장되어 도장 마감을 그대로 둡니다.",
+"This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "이 차량의 도장이 게임이 기록하는 방식으로 되어 있지 않아 그대로 둡니다.",
+"This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "이 차량의 도장 마감은 여기서 바꿀 수 없습니다. 차고 자리에 주차된 차량을 고르세요.",
+"A finish the game doesn’t name": "게임에 이름이 없는 마감",
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "그 도장 마감은 게임의 것이 아니어서 아무것도 기록하지 않았습니다. 페이지를 새로 고치고 다시 고르세요."
 }

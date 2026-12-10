@@ -8384,5 +8384,15 @@
 "If it is the right account, start GTA VI on your Xbox while online, save once, go to Home and wait a minute, then choose Check Xbox account again.": "正しいアカウントなら、Xbox をオンラインにした状態で GTA VI を起動して一度セーブし、ホームに戻って1分待ってから、もう一度「Xbox アカウントを確認」を選んでください。",
 "Save Garage didn’t find GTA VI in this account’s Xbox game history. If your Xbox privacy settings hide your game history or achievements, it can’t be seen there. When you choose Use this account, Save Garage looks for its GTA VI cloud saves anyway.": "このアカウントの Xbox のゲーム履歴に GTA VI が見つかりませんでした。Xbox のプライバシー設定でゲーム履歴や実績を非公開にしていると、そこには表示されません。「このアカウントを使う」を選ぶと、Save Garage はそれでもクラウドの GTA VI のセーブデータを探します。",
 "Tomás Pendant": "トマスのペンダント",
-"Tomás necklace": "トマスのネックレス"
+"Tomás necklace": "トマスのネックレス",
+"Paint finish": "塗装の仕上げ",
+"Colour shift": "カラーシフト",
+"Other finishes": "その他の仕上げ",
+"As on": "使用例",
+"The game’s own paint types, the mod shop’s Paint Type. Colour shift finishes (holographic, chameleon) change colour with the light and the angle, between the car’s colour and its partner colour, so how one looks depends on the car and its colour. New and not tested on a PS5 yet: keep a backup.": "ゲーム本来の塗装タイプ（改造ショップの塗装タイプ）です。カラーシフト仕上げ（ホログラム、カメレオン）は光と角度で、車の色とその対になる色の間で色が変わります。見え方は車と色によって異なります。新機能で、まだPS5でテストしていません。バックアップを取っておいてください。",
+"This car has a Pay ’n’ Spray respray, so its paint finish is left alone.": "この車はPay ’n’ Sprayで塗り直されているため、塗装の仕上げはそのままにします。",
+"This car’s paint isn’t laid out the way the game writes it, so it’s left alone.": "この車の塗装はゲームが書き込む形になっていないため、そのままにします。",
+"This car’s paint finish can’t be changed here. Pick a car parked in a garage spot.": "この車の塗装の仕上げはここでは変更できません。ガレージのスペースに停めてある車を選んでください。",
+"A finish the game doesn’t name": "ゲームで名前のない仕上げ",
+"That paint finish isn’t one of the game’s, so nothing was written. Reload the page and pick it again.": "その塗装の仕上げはゲームのものではないため、何も書き込まれませんでした。ページを再読み込みして、もう一度選んでください。"
 }
