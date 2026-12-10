@@ -629,6 +629,11 @@ def trial(cmd, version, timeout=HEALTH_TIMEOUT, cwd=None):
 
 def wait_and_exit(p):
     """After the new version started: pass signals on, wait for it and end with its exit code."""
+    try:
+        import faulthandler                     # the new version answers: this one's start-up stack dump isn't needed
+        faulthandler.cancel_dump_traceback_later()
+    except Exception:
+        pass
     if os.name != 'nt':
         def forward(sig, frame):
             try:

@@ -20,6 +20,8 @@ const BOOT = readFileSync(join(ui, 'boot-check.js'), 'utf8');
 const I18N = readFileSync(join(ui, 'i18n.js'), 'utf8');
 const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) SaveGarage/1.56.0';
 const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+// the Windows app's WebView2 (desktop/windows WebHost.cs adds SaveGarage/<shell version>, 1.57.0)
+const WIN_APP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 SaveGarage/0.1.0';
 
 // ------------------------------------------------------------ a small stand-in for the page's DOM
 class El {
@@ -147,6 +149,27 @@ test('a script that did not load is a reason too; a picture that did not is not'
   assert.match(card.textContent, /another browser, such as Chrome, Firefox or Edge/);
   card.all().find(e => e.tagName === 'BUTTON').listeners.click[0]();
   assert.equal(ctx.reloaded, true);
+});
+
+test('the Windows app: Open in browser too, and the hint names its icon by the clock (winstart-157)', () => {
+  const { boot, main } = page({ ua: WIN_APP_UA });
+  boot.start();
+  boot.problem(new Error('late'));
+  assert.equal(boot.check(boot.readyAt + 5000), 'error');
+  const card = main.querySelector('[data-boot-card]');
+  const open = card.all().find(e => e.tagName === 'A');
+  assert.ok(open, 'Open in browser in the Windows app');
+  assert.equal(open.href, 'sg-app://browser', 'the link the Windows app catches (WebHost.BrowserAsked)');
+  assert.equal(open.className, 'btn primary');
+  assert.equal(card.all().find(e => e.tagName === 'BUTTON').className, 'btn', 'Reload is the second choice there');
+  assert.match(card.textContent, /right-click the Save Garage icon by the clock and choose Open in your browser/);
+  assert.doesNotMatch(card.textContent, /Shift-Command-O|older than Save Garage needs/, 'no Mac words, no old-browser words');
+  // Edge or Chrome on Windows without the app's marker: no link (nothing there would catch it)
+  const plain = page();
+  plain.boot.start();
+  plain.boot.problem(new Error('late'));
+  plain.boot.check(plain.boot.readyAt + 5000);
+  assert.equal(plain.main.querySelector('[data-boot-card]').all().filter(e => e.tagName === 'A').length, 0);
 });
 
 test('app.js started but stopped with an error: the card after a few seconds', () => {

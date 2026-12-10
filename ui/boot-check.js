@@ -4,8 +4,9 @@
 //    (WebKit), lack before 15.4 and 16 (macOS 11 and 12 without the Safari updates): Array and String .at(),
 //    Object.hasOwn, AbortSignal.timeout and structuredClone. Each is added only where the browser has none.
 // 2. A watchdog for the middle of the page. When app.js doesn't start (a script the browser can't read, a file that
-//    didn't load) or the page stays empty, it shows a card with the reason, Open in browser (the Mac app) and Reload,
-//    instead of an empty window (1.56.0 Mac app, Discord, 10 Dec 2026: the middle was empty, no Connect step).
+//    didn't load) or the page stays empty, it shows a card with the reason, Open in browser (the Mac and Windows
+//    apps) and Reload, instead of an empty window (1.56.0 Mac app, Discord, 10 Dec 2026: the middle was empty, no
+//    Connect step).
 // Written in old JavaScript (var, function, no arrows or ?.) on purpose: it has to run where the others can't.
 (function () {
   'use strict';
@@ -96,6 +97,13 @@
     var ua = W.navigator && W.navigator.userAgent || '';
     return /\bSaveGarage\//.test(ua) && /Macintosh/.test(ua) && !/Chrome|Edg\//.test(ua);
   }
+  // the Windows app's window: WebView2 with "SaveGarage/<version>" at the end of its user agent (from 1.57.0); it
+  // catches the same sg-app://browser link and opens the page in the default browser, signed in (desktop/windows
+  // WebHost.cs, BrowserAsked)
+  function inWinApp() {
+    var ua = W.navigator && W.navigator.userAgent || '';
+    return /\bSaveGarage\//.test(ua) && /Windows/.test(ua);
+  }
   function mainEl() { return document.getElementById('main'); }
   // whether app.js has put something in the middle of the page (anything but <noscript> and this card)
   function hasContent(m) {
@@ -130,7 +138,7 @@
     if (!m) return null;
     var old = m.querySelector('[data-boot-card]');
     if (old) old.parentNode.removeChild(old);
-    var mac = inMacApp(), why = reason(), c = el('section', 'panel boot-card');
+    var mac = inMacApp(), win = !mac && inWinApp(), why = reason(), c = el('section', 'panel boot-card');
     c.setAttribute('data-boot-card', kind);
     c.setAttribute('role', 'alert');
     c.appendChild(el('h2', '', kind === 'slow' ? 'Save Garage is taking longer than usual to start' : 'Save Garage’s page didn’t start'));
@@ -152,19 +160,21 @@
       c.appendChild(p);
     }
     var row = el('div', 'boot-actions');
-    if (mac) {
+    if (mac || win) {
       var open = el('a', 'btn primary', 'Open in browser');
       open.href = 'sg-app://browser';
       row.appendChild(open);
     }
-    var again = el('button', mac ? 'btn' : 'btn primary', 'Reload');
+    var again = el('button', mac || win ? 'btn' : 'btn primary', 'Reload');
     again.type = 'button';
     again.addEventListener('click', function () { W.location.reload(); });
     row.appendChild(again);
     c.appendChild(row);
     c.appendChild(el('p', 'boot-hint', mac
       ? 'You can also choose View, then Open in Browser (Shift-Command-O). Keep this window open while you use it.'
-      : 'If it stays like this, open Save Garage in another browser, such as Chrome, Firefox or Edge.'));
+      : win
+        ? 'You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.'
+        : 'If it stays like this, open Save Garage in another browser, such as Chrome, Firefox or Edge.'));
     m.appendChild(c);
     boot.shown = kind;
     return c;

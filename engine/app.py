@@ -7984,6 +7984,13 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == '/api/state' or not path.startswith('/api/'):
+            with watch_slow('GET ' + path):        # these answer at once: a slow one says where it waits
+                return self._get()
+        return self._get()
+
+    def _get(self):
         url = urlsplit(self.path)
         path = url.path
         if TOKEN and path == '/' and 'sg_token' in parse_qs(url.query):
@@ -8820,6 +8827,81 @@ class H(BaseHTTPRequestHandler):
                 self._send(500, {'error': 'internal', 'detail': repr(e)})
 
 
+# ---------------- slow answers (1.57.0) ----------------
+# GET /api/state and the page's own files answer in milliseconds. One that takes SLOW_REQUEST seconds prints where it is
+# waiting, and the stack of the thread that holds LOCK when another one does, once per request, to the engine's output
+# (engine.log in the desktop apps; never the page's job log). The Windows app waited four minutes for an engine that
+# never answered, with nothing in its log to say why (Discord, 10 Dec 2026).
+SLOW_REQUEST = 10                               # seconds
+_SLOW = {}                                      # thread id -> [what, started (monotonic), reported]
+_SLOW_GATE = threading.Lock()
+_SLOW_WATCH = {'thread': None}
+
+
+def lock_owner(lock=None):
+    """The id of the thread holding an RLock (CPython's repr says owner=<id>; 0 when free), or None."""
+    m = re.search(r'\bowner=(\d+)', repr(LOCK if lock is None else lock))
+    return (int(m.group(1)) or None) if m else None
+
+
+def _thread_name(tid):
+    t = next((t for t in threading.enumerate() if t.ident == tid), None)
+    return '%s (%d)' % (t.name, tid) if t is not None else 'thread %d' % tid
+
+
+def _stack(frame, depth=14):
+    return ['    ' + line for entry in traceback.format_stack(frame)[-depth:] for line in entry.rstrip().splitlines()]
+
+
+def slow_report(now=None, limit=None):
+    """The lines for every watched request that has run `limit` seconds and wasn't reported yet: where it is, and who
+    holds LOCK when another thread does. Each request is reported once."""
+    now = time.monotonic() if now is None else now
+    limit = SLOW_REQUEST if limit is None else limit
+    with _SLOW_GATE:
+        late = [(tid, e[0], e[1]) for tid, e in _SLOW.items() if not e[2] and now - e[1] >= limit]
+        for tid, _, _ in late:
+            _SLOW[tid][2] = True
+    if not late:
+        return []
+    frames, owner, out = sys._current_frames(), lock_owner(), []
+    for tid, what, started in late:
+        out.append('slow answer: %s has taken %d s so far. Where it is:' % (what, now - started))
+        if tid in frames:
+            out += _stack(frames[tid])
+        if owner is not None and owner != tid and owner in frames:
+            out.append('  it waits for LOCK, held by %s:' % _thread_name(owner))
+            out += _stack(frames[owner])
+    return out
+
+
+def _slow_watch():
+    while True:
+        time.sleep(2)
+        for line in slow_report():
+            print(line, flush=True)
+
+
+class watch_slow:
+    """with watch_slow('GET /api/state'): the request's thread is watched until it answers (slow_report)."""
+
+    def __init__(self, what):
+        self.what = what
+
+    def __enter__(self):
+        with _SLOW_GATE:
+            _SLOW[threading.get_ident()] = [self.what, time.monotonic(), False]
+            if _SLOW_WATCH['thread'] is None:
+                _SLOW_WATCH['thread'] = threading.Thread(target=_slow_watch, name='slow-answers', daemon=True)
+                _SLOW_WATCH['thread'].start()
+        return self
+
+    def __exit__(self, *exc):
+        with _SLOW_GATE:
+            _SLOW.pop(threading.get_ident(), None)
+        return False
+
+
 def already_running():
     import urllib.request
     try:
@@ -8895,6 +8977,11 @@ def main():
     keep_limits()                               # GarlicSaves' rate limit and pauses from before a restart (1.56.0)
     srv = ThreadingHTTPServer((BIND, PORT), H)
     SRV['s'] = srv
+    try:
+        import faulthandler                     # main.py's start-up stack dump: the address is open, it isn't needed
+        faulthandler.cancel_dump_traceback_later()
+    except Exception:
+        pass
     print('Save Garage running: ' + url, flush=True)
     if DEV_KEY:
         print('Using the worker key in %s (development and tests only).' % garlic.DEV_KEY_ENV, flush=True)
