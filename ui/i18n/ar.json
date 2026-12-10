@@ -8306,5 +8306,10 @@
 "You can delete the old rules in wf.msc, under Inbound Rules.": "يمكنك حذف القواعد القديمة في wf.msc، ضمن قواعد الوارد.",
 "Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "بحث Save Garage عن قواعد وارد تسمح بمنفذي TCP {0} و{1} ومنفذ UDP {2} على الشبكات الخاصة لهذا البرنامج:",
 "Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "لدى Windows قاعدة لـ Save Garage أو Python لمسار برنامج آخر، ولا تُحتسب:",
-"Windows has Save Garage or Python rules for other program paths, which don’t count:": "لدى Windows قواعد لـ Save Garage أو Python لمسارات برامج أخرى، ولا تُحتسب:"
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "لدى Windows قواعد لـ Save Garage أو Python لمسارات برامج أخرى، ولا تُحتسب:",
+"Save Garage found no files in it.": "لم يجد Save Garage فيه أي ملفات.",
+"Save Garage found {0} file, and it doesn’t look like a GTA VI story save:": "وجد Save Garage ملفًا واحدًا ({0})، ولا يبدو ملف حفظ لقصة GTA VI:",
+"Save Garage found {0} files, and none looks like a GTA VI story save:": "وجد Save Garage {0} ملفات، ولا يبدو أي منها ملف حفظ لقصة GTA VI:",
+"A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "ملف حفظ قصة GTA VI هو ملف باسم مثل SARC0001 أو memory.dat (مفكوك التشفير)، أو sdimg_SAVEDATASARC0001 أو sdimg_sce_sdmemory (مشفّر).",
+"These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "هذه صور ملفات حفظ PS5 مشفّرة (sdimg_…). افتحها من «افتح ملف حفظ مشفّرًا» في الأسفل."
 }

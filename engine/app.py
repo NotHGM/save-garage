@@ -6783,7 +6783,7 @@ def enc_store(name, data):
     try:
         saves = encsave.read_upload(name, data)
     except encsave.EncSaveError as e:
-        raise Fail(e.code, e.detail)
+        raise Fail(e.code, e.detail, info={'found': e.found} if e.found else None)
     root = enc_root() / 'uploads'
     uid = secrets.token_hex(12)
     d = root / uid
@@ -7181,6 +7181,8 @@ class H(BaseHTTPRequestHandler):
             body.update({k: e.info[k] for k in ('free', 'need') if k in e.info})
         elif e.code == 'data_folder_denied':
             body['detail'] = scrub(body['detail'])
+        if isinstance(e.info.get('found'), dict):   # a zip with no story save: how many files and their names (1.57.0)
+            body['found'] = e.info['found']
         return self._send(409, body)
 
     def _local_only(self, token=True):

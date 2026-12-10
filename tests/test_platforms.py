@@ -167,11 +167,14 @@ class Zips(unittest.TestCase):
         for name in ('saves/../escape', 'storage/CON', 'saves/a:b', 'saves/trailing.', '/abs/path'):
             with self.subTest(name=name):
                 self.assert_bad_zip(zip_of(good, extra=[(name, b'bad')]))
-        for name in ('saves/x\\y', 'saves/a\0.txt'):
+        for name in ('saves\\..\\escape', 'saves/a\0.txt', 'saves\\CON'):
             with self.subTest(name=name):
                 zb = raw_zip(name)
                 self.assertEqual(zipfile.ZipFile(io.BytesIO(zb)).infolist()[0].orig_filename, name)   # the fixture kept it
                 self.assert_bad_zip(zb)
+        # 1.57.0: a backslash is a folder separator (a zip made on Windows), so the name is checked part by part
+        z, members = P.zip_members(raw_zip('saves\\x\\y'))
+        self.assertEqual(members[0][0], ['saves', 'x', 'y'])
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, 'w') as z:
             z.writestr('saves/a', b'1')

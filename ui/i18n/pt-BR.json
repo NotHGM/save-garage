@@ -8306,5 +8306,10 @@
 "You can delete the old rules in wf.msc, under Inbound Rules.": "Você pode excluir as regras antigas no wf.msc, em Regras de Entrada.",
 "Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "O Save Garage procurou regras de entrada que permitam as portas TCP {0} e {1} e a porta UDP {2} em redes privadas para este programa:",
 "Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "O Windows tem uma regra do Save Garage ou do Python para outro caminho de programa, que não conta:",
-"Windows has Save Garage or Python rules for other program paths, which don’t count:": "O Windows tem regras do Save Garage ou do Python para outros caminhos de programa, que não contam:"
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "O Windows tem regras do Save Garage ou do Python para outros caminhos de programa, que não contam:",
+"Save Garage found no files in it.": "O Save Garage não encontrou nenhum arquivo aí.",
+"Save Garage found {0} file, and it doesn’t look like a GTA VI story save:": "O Save Garage encontrou {0} arquivo, e ele não parece um save do modo história de GTA VI:",
+"Save Garage found {0} files, and none looks like a GTA VI story save:": "O Save Garage encontrou {0} arquivos, e nenhum parece um save do modo história de GTA VI:",
+"A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "Um save do modo história de GTA VI é um arquivo com um nome como SARC0001 ou memory.dat (descriptografado), ou sdimg_SAVEDATASARC0001 ou sdimg_sce_sdmemory (criptografado).",
+"These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "Estas são imagens de save de PS5 criptografadas (sdimg_…). Abra-as em Abra um save criptografado, mais abaixo."
 }

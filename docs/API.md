@@ -2310,6 +2310,11 @@ UTF-8 names), with only the files a save is made of: a slot's blobs and manifest
 | `backup` | a title-folder backup: the game's `7952987A/` folder with `saves/` and `storage/`, as a PC port of the Xbox build keeps it | `whiplash` |
 | `ps5-zip` | a PS5 save folder zipped (`sdimg_SAVEDATASARCnnnn/SARCnnnn`, `sdimg_sce_sdmemory/memory.dat`, with `chives.dat` and `param.sfo`) | `ps5` |
 | `files` | a zip of loose save files of the kinds above | from their versions |
+| `enc-zip` | (1.57.0) no save of the kinds above, but encrypted PS5 images (`sdimg_SAVEDATASARCnnnn`, `sdimg_sce_sdmemory`, in any case): `why` is `platform_encrypted`, `images` their names; the page hands the zip to `POST /api/local-enc/inspect` | `ps5` |
+
+In a zip (1.57.0) a backslash is a folder separator, as zips made on Windows write them, a Mac's `__MACOSX/`, `._` files
+and `.DS_Store` are left out, and PS5 names are matched in any case (`SDIMG_SAVEDATASARC0001/sarc0001`). A zip with no
+story save says what it holds: `"found": {"files": 3, "names": ["a.txt", "b.png", "c.json"]}` (at most 12 names).
 
 The answer is kept (the newest 12 uploads, in the data folder's `platform/uploads/`) for open and export:
 
@@ -2528,7 +2533,8 @@ saved again after the export; otherwise null. `GET /api/local-library` gives eac
 opened this way.
 
 Errors, HTTP 409 or a job's `error.code`: `enc_not_image`, `enc_bad_name` (renamed, so the save can't be told),
-`enc_decrypted` (a decrypted save: Open a save file takes it), `enc_none`, `enc_too_big`, `enc_two_copies`,
+`enc_decrypted` (a decrypted save: Open a save file takes it), `enc_none` (1.57.0: with `"found": {"files", "names"}`
+for a zip, what it holds), `enc_too_big`, `enc_two_copies`,
 `enc_no_upload`, `enc_decrypt_bad`, `enc_decrypt_bad_backup` (1.52.0: the backup service's copy was damaged too),
 `save_layout_changed`, `enc_no_keystone`, `enc_no_sfo`, `enc_no_template`,
 `enc_no_layout`, `enc_bad_template`, `enc_bad_sfo`, `enc_no_account`, `enc_bad_account`, `enc_bad_checksum`,

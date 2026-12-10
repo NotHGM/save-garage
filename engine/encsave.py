@@ -51,11 +51,22 @@ SFO_UTF8 = 0x204                                 # param.sfo's text format; ACCO
 
 
 class EncSaveError(Exception):
-    """A refusal, with the code the page shows (ERR in ui/app.js) and a detail for the job log."""
+    """A refusal, with the code the page shows (ERR in ui/app.js) and a detail for the job log. found: for a zip with no
+    story save image, what it holds ({'files', 'names'}), for the page to say."""
 
-    def __init__(self, code, detail=''):
+    def __init__(self, code, detail='', found=None):
         super().__init__('%s %s' % (code, detail))
-        self.code, self.detail = code, detail
+        self.code, self.detail, self.found = code, detail, found
+
+
+def canon_image(name):
+    """A story save image's name as the PS5 writes it (sdimg_SAVEDATASARC0001, sdimg_sce_sdmemory), from its own name in
+    any case (an FTP client or an unzip tool that changed it: SDIMG_SAVEDATASARC0001), or None (1.57.0)."""
+    n = base_name(name)
+    m = re.fullmatch(r'sdimg_(savedatasarc([0-9]{4})|sce_sdmemory)', n, re.I)
+    if not m:
+        return None
+    return 'sdimg_SAVEDATASARC' + m.group(2) if m.group(2) else AUTOSAVE_IMAGE
 
 
 def inner_name(image):
@@ -96,9 +107,27 @@ def read_upload(name, data):
     _refuse_decrypted(name, data)
     if not is_image(data):
         raise EncSaveError('enc_not_image', name)
-    if not IMAGE_RE.fullmatch(name):
+    if not canon_image(name):
         raise EncSaveError('enc_bad_name', name)
-    return {name: bytes(data)}
+    return {canon_image(name): bytes(data)}
+
+
+def _mac_junk(path):
+    """A Mac's __MACOSX/ folder, an AppleDouble ._ file or .DS_Store: never part of a save."""
+    parts = str(path).replace('\\', '/').split('/')
+    return any(p.lower() == '__macosx' for p in parts) or parts[-1].startswith('._') or parts[-1] == '.DS_Store'
+
+
+def zip_found(infos):
+    """What a zip holds, for a refusal that says so: {'files', 'names' (the first 12 of their own names)}."""
+    files = [i.filename.replace('\\', '/') for i in infos if not i.is_dir() and not i.filename.endswith('\\')
+             and not _mac_junk(i.filename)]
+    names = []
+    for f in sorted(files, key=str.casefold):
+        n = base_name(f)
+        if n not in names:
+            names.append(n)
+    return {'files': len(files), 'names': names[:12]}
 
 
 def _read_zip(data):
@@ -111,12 +140,13 @@ def _read_zip(data):
         raise EncSaveError('enc_not_image', 'too many entries')
     found, decrypted = {}, False
     for i in infos:
-        if i.is_dir():
+        if i.is_dir() or i.filename.endswith('\\') or _mac_junk(i.filename):
             continue
         n = base_name(i.filename)
-        if n in ('memory.dat',) or re.fullmatch(r'SARC[0-9]{4}', n):
+        if n.lower() == 'memory.dat' or re.fullmatch(r'SARC[0-9]{4}', n, re.I):
             decrypted = True                     # a decrypted save's folder: Open a save file is the way for it
-        if not IMAGE_RE.fullmatch(n):
+        n = canon_image(n)
+        if not n:
             continue
         if n in found:
             raise EncSaveError('enc_two_copies', n)
@@ -131,7 +161,8 @@ def _read_zip(data):
             raise EncSaveError('enc_not_image', n)
         found[n] = b
     if not found:
-        raise EncSaveError('enc_decrypted' if decrypted else 'enc_none', 'no story save image in the zip')
+        raise EncSaveError('enc_decrypted' if decrypted else 'enc_none', 'no story save image in the zip',
+                           None if decrypted else zip_found(infos))
     return dict(sorted(found.items(), key=lambda kv: (kv[0] == AUTOSAVE_IMAGE, kv[0])))
 
 

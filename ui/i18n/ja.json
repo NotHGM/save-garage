@@ -8306,5 +8306,10 @@
 "You can delete the old rules in wf.msc, under Inbound Rules.": "古いルールは wf.msc の受信の規則で削除できます。",
 "Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private networks for this program:": "Save Garageは、このプログラムに対してプライベートネットワークでTCPポート{0}と{1}、UDPポート{2}を許可する受信の規則を探しました：",
 "Windows has a Save Garage or Python rule for another program path, which doesn’t count:": "Windowsには、別のプログラムパスに対するSave GarageまたはPythonのルールがあり、これは数えられません：",
-"Windows has Save Garage or Python rules for other program paths, which don’t count:": "Windowsには、別のプログラムパスに対するSave GarageまたはPythonのルールがあり、これらは数えられません："
+"Windows has Save Garage or Python rules for other program paths, which don’t count:": "Windowsには、別のプログラムパスに対するSave GarageまたはPythonのルールがあり、これらは数えられません：",
+"Save Garage found no files in it.": "Save Garageはそこにファイルを見つけられませんでした。",
+"Save Garage found {0} file, and it doesn’t look like a GTA VI story save:": "Save Garageは{0}個のファイルを見つけましたが、GTA VIのストーリーセーブデータには見えません：",
+"Save Garage found {0} files, and none looks like a GTA VI story save:": "Save Garageは{0}個のファイルを見つけましたが、どれもGTA VIのストーリーセーブデータには見えません：",
+"A GTA VI story save is a file named like SARC0001 or memory.dat (decrypted), or sdimg_SAVEDATASARC0001 or sdimg_sce_sdmemory (encrypted).": "GTA VIのストーリーセーブデータは、SARC0001やmemory.dat（復号済み）、またはsdimg_SAVEDATASARC0001やsdimg_sce_sdmemory（暗号化）のような名前のファイルです。",
+"These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.": "これは暗号化されたPS5のセーブデータイメージ（sdimg_…）です。下の「暗号化されたセーブデータを開く」で開いてください。"
 }
