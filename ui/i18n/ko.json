@@ -9273,5 +9273,22 @@
 "Will be lined up at {0}.": "{0}(으)로 맞춰져요.",
 "Line them up at": "맞출 값",
 "Line them up": "값 맞추기",
-"Will be lined up at {0}. Save edits to apply it.": "{0}(으)로 맞춰져요. 적용하려면 수정 사항을 저장하세요."
+"Will be lined up at {0}. Save edits to apply it.": "{0}(으)로 맞춰져요. 적용하려면 수정 사항을 저장하세요.",
+"GarlicSaves right now:": "지금 GarlicSaves 상태:",
+"free queue closed": "무료 대기열 닫힘",
+"free queue paused": "무료 대기열 일시 중지",
+"free queue open": "무료 대기열 열림",
+"{0} waiting": "{0}건 대기 중",
+"{0} workers online": "온라인 워커 {0}대",
+"{0} worker online": "온라인 워커 {0}대",
+"no workers online": "온라인 워커 없음",
+"reopens in under a minute": "1분 안에 다시 열림",
+"reopens in about {0} min": "약 {0}분 후 다시 열림",
+"GarlicSaves is up, but its free queue is closed": "GarlicSaves는 작동 중이지만 무료 대기열이 닫혀 있어요",
+"GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves는 작동 중이지만 지금은 무료 대기열이 새 작업을 받지 않아서 이 요청이 처리되지 않았어요. GarlicSaves 쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮아요. 세이브는 이 컴퓨터에 안전하게 있어요.",
+"Wait a few minutes, until the free queue opens again.": "무료 대기열이 다시 열릴 때까지 몇 분 기다리세요.",
+"GarlicSaves is up, but this request got no answer": "GarlicSaves는 작동 중이지만 이 요청에 응답이 없었어요",
+"Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.": "Save Garage가 방금 GarlicSaves에 연결됐으니 이 컴퓨터는 온라인이고 GarlicSaves도 작동 중이에요. 이 요청은 제시간에 응답을 받지 못했어요. GarlicSaves가 아주 바쁠 수 있어요. 세이브는 이 컴퓨터에 안전하게 있어요.",
+"GarlicSaves is up, but this request failed": "GarlicSaves는 작동 중이지만 이 요청은 실패했어요",
+"GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves가 이 요청에 서버 오류로 응답했지만, 작동 중이고 워커도 온라인이라 GarlicSaves 쪽의 잠깐 문제였을 가능성이 커요. PS5, 네트워크, Save Garage는 괜찮아요. 세이브는 이 컴퓨터에 안전하게 있어요."
 }

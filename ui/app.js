@@ -1009,6 +1009,69 @@
     const m = /^([0-9a-f]{8}) (edition|standout|call|norecord): (.+?): police spec /.exec(String(detail || ''));
     return m ? `${m[3]}: ${GA_PSPEC_CLASH_WHY[m[2]]}` : '';
   }
+  // ---- GarlicSaves right now (1.59.0): its public stats (GET /api/garlic/stats, engine/garlicstats.py), asked for only
+  // while a GarlicSaves job waits or is slow (the queue lines below) or while a GarlicSaves problem card is up (GS_CODES),
+  // never on a timer when nothing waits: about a thousand people run Save Garage at once. The engine keeps an answer 30 s
+  // and backs off after a failure; the page asks at most every GS_EVERY, and for an error card left open no longer than
+  // GS_ERROR_FOR. With no answer (offline, an older engine, the stats failing) every card and line is exactly as before.
+  // GarlicSaves' paid queue is never named or counted here, and nothing here links anywhere.
+  const GS = {data: null, at: 0, busy: false, since: 0, seen: 0};
+  const GS_EVERY = 30000, GS_ERROR_FOR = 600000, GS_FRESH = 120;     // ms, ms, s: an answer older than GS_FRESH isn't "right now"
+  // the cards GarlicSaves' state explains: no answer, a server error, busy, its queue, a sign-in's limit
+  const GS_CODES = ['garlic_unreachable', 'garlic_unavailable', 'signin_unreachable', 'signin_unavailable', 'key_timeout', 'key_service_busy',
+    'key_queue_cap', 'garlic_queue_cap', 'key_rate_limited', 'garlic_rate_limited', 'signin_rate_limited'];
+  function gsWant(error) {
+    const now = Date.now();
+    if (now - GS.seen > 5000) GS.since = now;          // nothing wanted it for 5 s: a new wait or a new card
+    GS.seen = now;
+    // never in the savegarage.dev demo (window.SG_DEMO): its fixtures have no GarlicSaves to ask
+    if (window.SG_DEMO || GS.busy || now - GS.at < GS_EVERY || (error && GS.at && now - GS.since > GS_ERROR_FOR) || typeof api !== 'function') return;
+    GS.busy = true; GS.at = now;
+    api('/api/garlic/stats').then(d => { GS.data = d && d.ok === true ? {...d, got: Date.now()} : null; }, () => { GS.data = null; })
+      .finally(() => { GS.busy = false; });
+  }
+  // the latest answer while it is fresh, else null
+  const gsAge = d => (d.age || 0) + (d.got ? (Date.now() - d.got) / 1000 : 0);
+  const gsNow = () => GS.data && gsAge(GS.data) <= GS_FRESH ? GS.data : null;
+  // the line's parts: its head, then what GarlicSaves says ([] when it says nothing the page can use)
+  function gsParts(d) {
+    if (!d || d.ok === false) return [];
+    if (d.workers === 0) return ['GarlicSaves right now:', 'no workers online'];
+    const shut = d.closed || d.cooldown;
+    const items = [d.closed ? 'free queue closed' : d.cooldown ? 'free queue paused' : d.closed === false ? 'free queue open' : '',
+      Number.isFinite(d.freeQueued) ? `${d.freeQueued} waiting` : '',
+      d.workers === 1 ? '1 worker online' : Number.isFinite(d.workers) ? `${d.workers} workers online` : ''];
+    // free_queue_reopen_in is seconds (engine/garlicstats.py says why), counted from when GarlicSaves gave it
+    const left = shut && Number.isFinite(d.reopenIn) && d.reopenIn > 0 ? d.reopenIn - gsAge(d) : 0;
+    if (left > 0) items.push(left < 60 ? 'reopens in under a minute' : `reopens in about ${Math.ceil(left / 60)} min`);
+    const got = items.filter(Boolean);
+    return got.length ? ['GarlicSaves right now:', ...got] : [];
+  }
+  const gsSpans = parts => `<span>${esc(parts[0])}</span> ${parts.slice(1).map(t => `<span>${esc(t)}</span>`).join(' · ')}`;
+  // in a waiting line: ask for it, and show it once it is there
+  function gsLine(cls = 'detail gs-live') {
+    gsWant(false);
+    const parts = gsParts(gsNow());
+    return parts.length ? `<div class="${cls}">${gsSpans(parts)}</div>` : '';
+  }
+  // a "down" card, when GarlicSaves' workers are online: up, with its free queue closed, or up and this request failed.
+  // Down stays down when no worker is online, or when there are no stats.
+  const GS_CLOSED = {title: 'GarlicSaves is up, but its free queue is closed',
+    why: 'GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+    steps: ['Wait a few minutes, until the free queue opens again.', 'Try again.']};
+  const GS_UP_SILENT = {title: 'GarlicSaves is up, but this request got no answer',
+    why: 'Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.',
+    steps: ['Wait a minute.', 'Try again.']};
+  const GS_UP = {
+    garlic_unavailable: {title: 'GarlicSaves is up, but this request failed',
+      why: 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+      steps: PB_WAIT_TRY},
+    garlic_unreachable: GS_UP_SILENT, signin_unreachable: GS_UP_SILENT};
+  function gsCard(p, code, gs) {
+    p.live = gsParts(gs);
+    const w = GS_UP[code] && gs.workers > 0 ? (gs.closed || gs.cooldown ? GS_CLOSED : GS_UP[code]) : null;
+    if (w) { p.title = w.title; p.why = w.why; p.steps = [...w.steps]; }
+  }
   function problemOf(err, ctx = {}) {
     const e = typeof err === 'string' ? {code: err} : err || {};
     // a PermissionError is the Linux port card, unless the engine named it (data_folder_denied: a file in the data folder)
@@ -1024,6 +1087,10 @@
     const errText = ctx.errText || (c => ERR[c]);
     if (fam) p.why = errText(raw) || '';
     else if (!base || p.why == null) p.why = errText(raw) || PB.internal.why;          // a code with no card of its own: its words
+    // GarlicSaves right now under Why, and a "down" card that says up while its workers are online (gsCard). ctx.garlicStats:
+    // the stats to use (tests), else the page's latest
+    const gs = GS_CODES.includes(raw) ? (ctx.garlicStats !== undefined ? ctx.garlicStats : gsNow()) : null;
+    if (gs && gs.ok !== false) gsCard(p, code, gs);
     if (LIMIT_CODES_PB.includes(raw) && e.until) {
       const left = Math.ceil((e.until * 1000 - Date.now()) / 60000);
       if (left > 1) { p.why = `GarlicSaves is limiting your sign-in for about ${left} minutes. It affects only your sign-in and lifts by itself. Try again after that. Your saves are safe on this computer.`; p.steps = ['Wait until then.', 'Try again.']; }
@@ -1107,7 +1174,8 @@
     + (p.missing ? `<p class="pb-where"><span>The folder that wasn’t there:</span> <code dir="ltr" data-no-i18n>${esc(p.missing)}</code></p>` : '')
     + (p.pathLength ? `<p class="pb-where"><span>Length of that path: ${nf.format(p.pathLength)} characters</span></p>` : '')
     + (p.free ? `<p class="pb-where"><span>Free space on that drive: ${esc(p.free)}</span></p>` : '') + pbFound(p.found)
-    + (p.account ? `<p class="pb-where"><span>Xbox account checked:</span> <code dir="ltr" data-no-i18n>${esc(p.account)}</code></p>` : '');
+    + (p.account ? `<p class="pb-where"><span>Xbox account checked:</span> <code dir="ltr" data-no-i18n>${esc(p.account)}</code></p>` : '')
+    + (p.live?.length ? `<p class="pb-where gs-live">${gsSpans(p.live)}</p>` : '');
   // what a zip or folder with no story save holds, and what a story save is called (1.57.0: "no story save" alone left a
   // player guessing whether the zip was read at all)
   function pbFound(f) {
@@ -1122,6 +1190,7 @@
   const pbHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
   function problemCard(err, opts = {}) {
     const p = err?.pb ? err : problemOf(err, opts.ctx);
+    if (GS_CODES.includes(p.code)) gsWant(true);         // GarlicSaves right now, for this card (gsWant: at most every 30 s)
     const lvl = opts.level || 2, title = opts.title || p.title;
     const id = 'pb-' + pbHash(p.code + '|' + title + '|' + (opts.compact ? 'c' : '') + (opts.ctx?.kind || ''));   // the same card draws the same (no redraw)
     const why = opts.whyHtml || (p.why ? `<span>${esc(p.why)}</span>` : '');
@@ -2119,7 +2188,9 @@
         (st.users || []).map(u => u.id).join(' '), S.sendTo || '', prepState(st, job, sendTarget(st)), JSON.stringify(st.sendPrep || null)].join(',') : '',
       ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
       ['pair', 'download', 'send'].includes(view) ? job.status === 'running' : '',
-      ['edit', 'send'].includes(view) ? noteSig(st) : ''].join('|');      // 1.58.0 (#306): a save's own name and note   // st3: the time hint moves into the job box while it runs
+      ['edit', 'send'].includes(view) ? noteSig(st) : '',      // 1.58.0 (#306): a save's own name and note   // st3: the time hint moves into the job box while it runs
+      // 1.59.0: GarlicSaves right now, once it comes, on a sign-in card or the Send back step's keys card (gsLine)
+      ['signin', 'pair', 'download', 'send'].includes(view) ? gsParts(gsNow()).join('/') : ''].join('|');
     if (key === S.mainKey) return;
     const codeShown = !!main.querySelector('[data-signin-code]');
     const newView = view !== S.shownView;
@@ -24647,7 +24718,7 @@
       : k.why === 'paused' ? 'GarlicSaves was too slow for the last few key requests, so Save Garage holds off for a moment instead of adding to its queue.' : '';
     return `<div class="callout key-busy" role="status"><div><strong>${title}</strong>
       ${k.why === 'worker' ? '<p>Check GarlicTransfer’s helper is still running on your PS5, or sign in to GarlicSaves so it can step in.</p>' : ''}${what ? `<p>${what}</p>` : ''}
-      ${during ? '' : '<p>Don’t delete your PS5 save yet. Try again in a few minutes.</p>'}${wait}<p>Your edits are safe in Save Garage.</p>
+      ${during ? '' : '<p>Don’t delete your PS5 save yet. Try again in a few minutes.</p>'}${wait}${k.why === 'worker' ? '' : gsLine('gs-live')}<p>Your edits are safe in Save Garage.</p>
       ${during ? '' : `<div class="row"><button class="btn small" type="button" data-act="key-check" ${S.keyCheck?.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>${guideLink(k.why === 'unreachable' ? 'signin' : 'garlicsaves')}</div>`}</div></div>`;
   }
 
@@ -26338,7 +26409,7 @@
     const skip = l.canSkip ? `<div class="row"><button class="link" data-act="line-skip">${l.lane === 'transfer' ? 'Don’t wait, start now' : 'Use the backup service now'}</button></div>` : '';
     return `<div class="callout queue-wait line-wait"><strong>Waiting in the Save Garage line</strong>
       <div class="detail"><span class="m">Waited ${esc(ago(l.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}${when ? ` · <span>${esc(when)}</span>` : ''}</div>
-      ${next}${keep}<div>${esc(why)}</div>${past}${rose}
+      ${next}${keep}<div>${esc(why)}</div>${gsLine()}${past}${rose}
       ${l.eta != null && !l.etaRough ? '<div class="detail">This updates as the line moves.</div>' : ''}
       <div>${esc(SAFE_HERE)} You can leave this open and do something else. Your place is kept, even if you restart Save Garage within 5 minutes.</div>${skip}</div>`;
   };
@@ -26360,7 +26431,7 @@
     const who = job.stage === 'pair_key_retry' ? '' : queueWho[q.status] || '';
     return `<div class="callout queue-wait">${job.stage === 'key_queue_wait' ? '' : '<strong>Waiting in the GarlicSaves queue</strong>'}
       <div class="detail"><span class="m">Waited ${esc(ago(q.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}</div>
-      ${who ? `<div>${esc(who)}</div>` : ''}${again ? `<div>${esc(again)}</div>` : ''}
+      ${who ? `<div>${esc(who)}</div>` : ''}${again ? `<div>${esc(again)}</div>` : ''}${gsLine()}
       <div>GarlicSaves is very busy right now. That is on its side: your PS5 and your network are fine, and your saves are safe on this computer.</div>
       <div>You can leave this open and do something else. Save Garage keeps your place and carries on by itself.</div>
       <div class="detail">${q.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div></div>`;
@@ -26393,7 +26464,7 @@
     // GitHub #253: a save that has waited a while in GarlicSaves' queue: whose wait it is, and that it keeps its place
     const long = list.some(([, c]) => ['queued', 'pending', 'limited'].includes(c.status) && c.service !== 'backup' && c.service !== 'worker'
       && (c.elapsed || 0) >= CRYPTO_QUEUE_NOTE);
-    const note = long ? `<div class="detail queue-note">GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.</div>` : '';
+    const note = long ? `<div class="detail queue-note">GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.</div>${gsLine()}` : '';
     return `${rows}${note}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;
   }
   const CRYPTO_QUEUE_NOTE = 20;     // seconds a save waits in GarlicSaves' queue before the page says whose wait it is

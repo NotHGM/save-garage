@@ -9273,5 +9273,22 @@
 "Will be lined up at {0}.": "Будут выровнены до {0}.",
 "Line them up at": "Выровнять до",
 "Line them up": "Выровнять",
-"Will be lined up at {0}. Save edits to apply it.": "Будут выровнены до {0}. Сохрани изменения, чтобы это применить."
+"Will be lined up at {0}. Save edits to apply it.": "Будут выровнены до {0}. Сохрани изменения, чтобы это применить.",
+"GarlicSaves right now:": "GarlicSaves сейчас:",
+"free queue closed": "бесплатная очередь закрыта",
+"free queue paused": "бесплатная очередь на паузе",
+"free queue open": "бесплатная очередь открыта",
+"{0} waiting": "в очереди: {0}",
+"{0} workers online": "воркеров онлайн: {0}",
+"{0} worker online": "воркеров онлайн: {0}",
+"no workers online": "нет воркеров онлайн",
+"reopens in under a minute": "откроется меньше чем через минуту",
+"reopens in about {0} min": "откроется примерно через {0} мин",
+"GarlicSaves is up, but its free queue is closed": "GarlicSaves работает, но его бесплатная очередь закрыта",
+"GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves работает, но его бесплатная очередь сейчас не принимает новые задания, поэтому этот запрос не прошёл. Проблема на его стороне: с твоей PS5, сетью и Save Garage всё в порядке. Твои сохранения в безопасности на этом компьютере.",
+"Wait a few minutes, until the free queue opens again.": "Подожди несколько минут, пока бесплатная очередь снова не откроется.",
+"GarlicSaves is up, but this request got no answer": "GarlicSaves работает, но на этот запрос не пришёл ответ",
+"Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.": "Save Garage только что связался с GarlicSaves, значит, этот компьютер в сети и GarlicSaves работает. На этот запрос ответ вовремя не пришёл: возможно, GarlicSaves сильно перегружен. Твои сохранения в безопасности на этом компьютере.",
+"GarlicSaves is up, but this request failed": "GarlicSaves работает, но этот запрос не удался",
+"GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves ответил на этот запрос ошибкой сервера, но он работает и его воркеры онлайн, так что, скорее всего, это была кратковременная проблема на его стороне. С твоей PS5, сетью и Save Garage всё в порядке. Твои сохранения в безопасности на этом компьютере."
 }

@@ -9273,5 +9273,22 @@
 "Will be lined up at {0}.": "{0}にそろえます。",
 "Line them up at": "そろえる値",
 "Line them up": "そろえる",
-"Will be lined up at {0}. Save edits to apply it.": "{0}にそろえます。編集を保存すると反映されます。"
+"Will be lined up at {0}. Save edits to apply it.": "{0}にそろえます。編集を保存すると反映されます。",
+"GarlicSaves right now:": "GarlicSavesの現在の状況：",
+"free queue closed": "無料キューは受付停止中",
+"free queue paused": "無料キューは一時停止中",
+"free queue open": "無料キューは受付中",
+"{0} waiting": "{0}件待機中",
+"{0} workers online": "オンラインのワーカー{0}台",
+"{0} worker online": "オンラインのワーカー{0}台",
+"no workers online": "オンラインのワーカーなし",
+"reopens in under a minute": "1分未満で再開",
+"reopens in about {0} min": "約{0}分で再開",
+"GarlicSaves is up, but its free queue is closed": "GarlicSavesは稼働中ですが、無料キューは受付を停止しています",
+"GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSavesは稼働していますが、無料キューが現在新しいジョブを受け付けていないため、このリクエストは通りませんでした。これはGarlicSaves側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。",
+"Wait a few minutes, until the free queue opens again.": "無料キューの受付が再開するまで、数分待ってください。",
+"GarlicSaves is up, but this request got no answer": "GarlicSavesは稼働中ですが、このリクエストに応答がありませんでした",
+"Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.": "Save Garageはつい先ほどGarlicSavesに接続できたので、このコンピューターはオンラインで、GarlicSavesも稼働しています。このリクエストには時間内に応答がありませんでした。GarlicSavesがとても混雑している可能性があります。セーブデータはこのコンピューターに安全に残っています。",
+"GarlicSaves is up, but this request failed": "GarlicSavesは稼働中ですが、このリクエストは失敗しました",
+"GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSavesはこのリクエストにサーバーエラーを返しましたが、稼働中でワーカーもオンラインなので、GarlicSaves側の一時的な問題だった可能性が高いです。PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。"
 }

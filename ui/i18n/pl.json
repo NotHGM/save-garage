@@ -9273,5 +9273,22 @@
 "Will be lined up at {0}.": "Zostaną wyrównane do {0}.",
 "Line them up at": "Wyrównaj do",
 "Line them up": "Wyrównaj",
-"Will be lined up at {0}. Save edits to apply it.": "Zostaną wyrównane do {0}. Zapisz zmiany, aby to zastosować."
+"Will be lined up at {0}. Save edits to apply it.": "Zostaną wyrównane do {0}. Zapisz zmiany, aby to zastosować.",
+"GarlicSaves right now:": "GarlicSaves w tej chwili:",
+"free queue closed": "darmowa kolejka zamknięta",
+"free queue paused": "darmowa kolejka wstrzymana",
+"free queue open": "darmowa kolejka otwarta",
+"{0} waiting": "oczekujące: {0}",
+"{0} workers online": "workery online: {0}",
+"{0} worker online": "workery online: {0}",
+"no workers online": "brak workerów online",
+"reopens in under a minute": "otwiera się za mniej niż minutę",
+"reopens in about {0} min": "otwiera się za około {0} min",
+"GarlicSaves is up, but its free queue is closed": "GarlicSaves działa, ale jego darmowa kolejka jest zamknięta",
+"GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves działa, ale jego darmowa kolejka nie przyjmuje teraz nowych zadań, więc to żądanie nie przeszło. To problem po jego stronie: twoja PS5, twoja sieć i Save Garage są w porządku. Twoje zapisy są bezpieczne na tym komputerze.",
+"Wait a few minutes, until the free queue opens again.": "Poczekaj kilka minut, aż darmowa kolejka znów się otworzy.",
+"GarlicSaves is up, but this request got no answer": "GarlicSaves działa, ale to żądanie nie dostało odpowiedzi",
+"Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.": "Save Garage połączył się z GarlicSaves przed chwilą, więc ten komputer jest online, a GarlicSaves działa. To żądanie nie dostało odpowiedzi na czas: GarlicSaves może być bardzo obciążony. Twoje zapisy są bezpieczne na tym komputerze.",
+"GarlicSaves is up, but this request failed": "GarlicSaves działa, ale to żądanie się nie powiodło",
+"GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves odpowiedział na to żądanie błędem serwera, ale działa, a jego workery są online, więc to najpewniej był krótki problem po jego stronie. Twoja PS5, twoja sieć i Save Garage są w porządku. Twoje zapisy są bezpieczne na tym komputerze."
 }

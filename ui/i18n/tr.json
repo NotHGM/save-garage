@@ -9273,5 +9273,22 @@
 "Will be lined up at {0}.": "{0} değerine eşitlenecek.",
 "Line them up at": "Eşitlenecek değer",
 "Line them up": "Eşitle",
-"Will be lined up at {0}. Save edits to apply it.": "{0} değerine eşitlenecek. Uygulamak için düzenlemeleri kaydedin."
+"Will be lined up at {0}. Save edits to apply it.": "{0} değerine eşitlenecek. Uygulamak için düzenlemeleri kaydedin.",
+"GarlicSaves right now:": "GarlicSaves şu anda:",
+"free queue closed": "ücretsiz kuyruk kapalı",
+"free queue paused": "ücretsiz kuyruk duraklatıldı",
+"free queue open": "ücretsiz kuyruk açık",
+"{0} waiting": "{0} bekleyen",
+"{0} workers online": "{0} çalışan çevrimiçi",
+"{0} worker online": "{0} çalışan çevrimiçi",
+"no workers online": "çevrimiçi çalışan yok",
+"reopens in under a minute": "bir dakikadan kısa sürede yeniden açılıyor",
+"reopens in about {0} min": "yaklaşık {0} dk içinde yeniden açılıyor",
+"GarlicSaves is up, but its free queue is closed": "GarlicSaves çalışıyor, ancak ücretsiz kuyruğu kapalı",
+"GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves çalışıyor, ancak ücretsiz kuyruğu şu anda yeni iş almıyor, bu yüzden bu istek geçmedi. Sorun GarlicSaves tarafında: PS5’iniz, ağınız ve Save Garage sorunsuz. Kayıtlarınız bu bilgisayarda güvende.",
+"Wait a few minutes, until the free queue opens again.": "Ücretsiz kuyruk yeniden açılana kadar birkaç dakika bekleyin.",
+"GarlicSaves is up, but this request got no answer": "GarlicSaves çalışıyor, ancak bu isteğe yanıt gelmedi",
+"Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.": "Save Garage az önce GarlicSaves’e ulaştı, yani bu bilgisayar çevrimiçi ve GarlicSaves çalışıyor. Bu isteğe zamanında yanıt gelmedi: GarlicSaves çok yoğun olabilir. Kayıtlarınız bu bilgisayarda güvende.",
+"GarlicSaves is up, but this request failed": "GarlicSaves çalışıyor, ancak bu istek başarısız oldu",
+"GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves bu isteğe bir sunucu hatasıyla yanıt verdi, ancak çalışıyor ve çalışanları çevrimiçi, bu yüzden büyük olasılıkla kendi tarafında kısa bir sorundu. PS5’iniz, ağınız ve Save Garage sorunsuz. Kayıtlarınız bu bilgisayarda güvende."
 }
