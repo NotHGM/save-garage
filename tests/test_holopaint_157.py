@@ -239,7 +239,7 @@ class Write(unittest.TestCase):
         off = next(c for c in garage.read(b)['vehicles'] if c['where'] != 'garage' and c['key'])
         with self.assertRaises(fl.FeatureError) as e:
             garage.apply(b, finish(int(off['key'], 16), FLIP))
-        self.assertEqual(str(e.exception), 'read_only')
+        self.assertIn(str(e.exception), ('read_only', 'paint_pns'))   # PR #329: a personal car gets past read_only, its record has no paint
 
     def test_pns_and_layout_states(self):
         """A Pay 'n' Spray row, or a record without one type word per layer, leaves the finish alone."""

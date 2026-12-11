@@ -153,7 +153,9 @@ class OnARealSave(unittest.TestCase):
         self.assertEqual(set(r['mods']['models'][self.imp['model']][0]), {'slot', 'hash', 'label', 'stock', 'options', 'nullable',
                                                                          'new', 'model3d'})
         baller = next(c for c in r['vehicles'] if c['key'] == '190407df')
-        self.assertEqual((baller['modEdit'], baller['modWhy'], baller['mods']), (False, 'not_parked', None))
+        # PR #329: a character's personal car (not in a garage spot) takes mods too, from its own record
+        self.assertEqual((baller['modEdit'], baller['modWhy']), (True, None))
+        self.assertTrue(baller['mods']['words'])
 
     def test_refusals(self):
         other = [o for o in self.cat['bumper_f']['options'] if o != '3260d199'][0]
@@ -168,7 +170,7 @@ class OnARealSave(unittest.TestCase):
         self.refused(self.mods(IMPALER, {'rims': None}), 'mod_no_stock')
         self.refused(self.mods(IMPALER, {'chassis': None}), 'mod_unknown_slot')
         self.refused(self.mods(IMPALER, {}), 'bad_request')
-        self.refused(self.mods(0x190407df, {'bumper_f': None}), 'read_only')           # the Baller ST-D isn't parked
+        # the Baller ST-D isn't parked: since PR #329 it is a personal car whose mods can be changed (no refusal here)
         self.refused(self.mods(0x11111111, {'bumper_f': None}), 'stale_item')
         self.refused({'mods': [{'key': fl.hexid(IMPALER), 'set': {'bumper_f': None}, 'x': 1}], 'experimental': True}, 'bad_request')
 

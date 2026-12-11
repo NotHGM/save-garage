@@ -119,7 +119,7 @@ body.st-open { overflow: hidden; }
 
 /* the parts panel on the right: the sections as the Garage's segmented tabs, then the list */
 .st-panel { grid-column: 3; grid-row: 2; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.st-rail { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr)); gap: .25rem; margin: var(--sg-space-2); padding: .25rem;
+.st-rail { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; margin: var(--sg-space-2); padding: .25rem;
   border-radius: var(--sg-radius-md); background: var(--sg-surface-sunken); border: 1px solid var(--sg-line-1); }
 .st-rail-b { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 0; min-height: 2.25rem; padding: .3rem .35rem;
   border: 1px solid transparent; border-radius: calc(var(--sg-radius-md) - 3px); background: transparent; color: var(--sg-text-2); white-space: nowrap;

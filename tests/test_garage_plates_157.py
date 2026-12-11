@@ -186,7 +186,7 @@ class OnARealSave(unittest.TestCase):
             w = next(x for x in (design[3], design[4]) if x in opts)        # the design's word for this model's kind
             mods.append({'key': c['key'], 'set': {'plate_front_rear': fl.hexid(w)}})
         self.assertGreaterEqual(len(plates), 4)
-        self.assertEqual(len(mods), 4)
+        self.assertEqual(len(mods), 5)                               # PR #329: + the personal car
         out, log = garage.apply(self.b, {'plates': plates, 'mods': mods, 'experimental': True})
         by = {c['key']: c for c in garage.read(out)['vehicles']}
         for p in plates:
