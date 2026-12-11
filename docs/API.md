@@ -2460,7 +2460,9 @@ HTTP 409 `{"error": "<code>", "detail": "…"}`: `platform_no_saves` (nothing Sa
 slot folder), `platform_not_xbox` and `platform_not_ps5` (a save of the other format among its files),
 `platform_jsav_name` (a decrypted save whose name doesn't say which save it is; 1.57.1: what a browser or a copy adds
 to a name is let through, so `SARC0000.download`, `SARC0000 1`, `SARC0000_1_1` and `memory (1).dat` still say it),
-`platform_json_only` (save data as text),
+`platform_json_only` (save data as text), `xbox_download_part` (1.58.0: a part of an Xbox download or backup Save
+Garage made, such as a Save Game Header, `manifest.raw.json` or a settings container from `containers/0001`, which
+would otherwise be one of the codes before; `whyBefore` keeps that code),
 `platform_not_a_profile` (a base that isn't a profile or backup), `platform_need_profile` (a VIctory profile import or a
 Whiplash backup without the player's zip), `platform_bad_slot`, `platform_no_upload`, `platform_no_such_save`,
 `platform_no_export`, `selection_changed`, `no_slot`, `busy`, `bad_request`, and the `xbox_*` codes of "Xbox saves" above
@@ -2905,6 +2907,8 @@ file editing. All jobs share the existing single-job lock; moving between screen
 | `/api/xbox-cloud/place` | `{"upload":"<id>","save":0,"container":"SARC0006,savedGame"}` | Job (1.52.0): put one save of an upload kept by `/api/platform/inspect` (a file, a folder sent as a zip, or a zip, as the PS5 flow's Open a save file takes them) into that existing slot of this account, in place of the save there, preserving other saved edits. Nothing is sent until `upload`. Errors: `xbox_no_download`, `xbox_no_such_slot`, `xbox_no_such_save`, `xbox_keys_missing`, `platform_no_upload`, and the `platform_` and `xbox_` codes of reading the save. |
 | `/api/xbox-cloud/upload` | `{"confirmed":true}` | Job: validate story pairs, back up again, require matching account/game and cloud revisions, replace changed existing containers, read back to verify. |
 | `/api/xbox-cloud/restore` | `{"confirmed":true}` | Job: restore all containers selected in the last send from its independent pre-write backup. |
+| `/api/xbox-cloud/backups` | `{}` | 1.58.0, Restore an older save: answered at once (no job, read only, any system). `{"backups": [...], "others": n}`: every complete download of the account signed in (before a sign-in: of the download open) kept in `xbox-cloud/downloads/<time>`, and the backup of the cloud each send or restore made before it wrote (`xbox-cloud/transfers/<id>/before-upload`), newest first, at most 200; `others` counts other accounts' (kept, not listed). Each: `id` (`d-<time>` or `t-<id>`), `kind` (`download`, `before-send`, `before-restore`), `createdAt`, `newest`, `open` (the download open now), `sent` and `restore` (a download read back after a send or restore), `folder`, `saves`: its story saves as the game wrote them, newest first, `{container, slot, title, percent, savedAt, cloudAt, note}` (`note`: the save's own `{name, note}`, slotnotes, or null). Only each save's header is read here. |
+| `/api/xbox-cloud/putback` | `{"confirmed":true,"backup":"d-...","containers":["SARC0003,savedGame"]}` | Job (1.58.0): put those story saves of a listed backup back in the cloud, in place of the saves of those slots there: the backup is checked again in full (`backup.verify`), then the send runs as `restore` does (a fresh backup of the cloud first, which joins the list, only those containers written, every one read back). `transfer.putBack` is the backup's id; Restore backup undoes it. Errors: `xbox_no_such_backup`, `xbox_no_such_slot` (not a story save of that backup), `xbox_backup_other_account`, `xbox_confirm_needed`, and a send's codes. |
 | `/api/xbox-cloud/leave` | `{}` | Job: keep the Xbox editing session and restore the previous PlayStation editor context. |
 
 **Someone else's save in one of your slots** (`place`, 1.52.0, EXPERIMENTAL, not tested on an Xbox). A story save is

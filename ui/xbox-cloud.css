@@ -26,3 +26,16 @@
 .sgxb-place label[for] { display: block; font-weight: 600; margin-top: 1rem; }
 .sgxb-replace p { margin: .3rem 0; }
 .sgxb-replace .sgxb-fact { display: block; color: inherit; font-weight: 600; }
+/* Restore an older save (1.58.0): the backups kept on this PC, newest first, each with its saves to tick */
+.sgxb-kept { margin-top: var(--sg-space-5, 1.5rem); }
+.sgxb-kept-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; }
+.sgxb-kept-item { border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); padding: .9rem 1rem; }
+.sgxb-kept-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; }
+.sgxb-kept-when { font-variant-numeric: tabular-nums; }
+.sgxb-kept-saves { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .6rem; }
+.sgxb-kept-save { display: flex; align-items: flex-start; gap: .6rem; cursor: pointer; }
+.sgxb-kept-save input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--sg-accent-solid); }
+.sgxb-kept-text { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.sgxb-kept-text .t { font-weight: 600; overflow-wrap: anywhere; }
+.sgxb-kept-item .row { margin-block: .8rem .4rem; }
+.sgxb-kept-item details pre { white-space: pre-wrap; overflow-wrap: anywhere; }

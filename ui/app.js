@@ -552,6 +552,9 @@
     platform_bad_zip: 'Save Garage won’t open this zip: it holds a link, an encrypted file or a name that could leave its folder.',
     platform_jsav_name: 'The name of this decrypted save doesn’t say which save it is. Rename it memory.dat or a SARC name, such as SARC0001, then open it again.',
     platform_json_only: 'This is save data as text. Open the decrypted save file instead.',
+    // 1.58.0 (Discord thread 1580834813580021770): a file of an Xbox download's folder (containers/0001, atoms/0000.bin,
+    // manifest.raw.json): the numbers are the cloud's containers, one per save slot, not backups (engine platforms.xbox_kept_part)
+    xbox_download_part: 'This file is part of an Xbox download Save Garage made. Its numbered folders, such as 0001 and 0015, are your cloud’s save slots, not backups of different times, and their files don’t open one by one.',
     platform_not_a_profile: 'That holds no saves of VIctory or Whiplash. Choose the zip that F1, then EXPORT SAVE makes, or the game’s 7952987A folder or a zip of it.',
     platform_need_profile: 'VIctory’s import replaces all your saves, so it needs the zip of them. Choose your zip, or choose This save only.',
     platform_bad_slot: 'Choose the slot of a story save.',
@@ -812,6 +815,12 @@
     invalid_recovery_file: {tone: 'warn', title: 'That file can’t be opened here', why: ERR.invalid_recovery_file, steps: PB_FILE_STEPS},
     // 1.57.1: what a file that holds no save is instead (ERR file_*), and that a file's name never matters, only what is in it
     xbox_not_a_save: {tone: 'warn', title: 'That file can’t be opened here', why: null, steps: [...PB_FILE_STEPS, PB_NAME_FREE]},
+    // 1.58.0: a part of an Xbox download, not a save: where an older Xbox save is (Restore an older save, problemOf's fix)
+    xbox_download_part: {tone: 'warn', title: 'This is part of an Xbox download', why: null,
+      steps: [['To put an older save back on your Xbox, use Restore an older save.', 'It lists every Xbox download on this PC with its date and time, and each save’s slot, mission and completion, newest first.'],
+        'Choose your console, then Xbox Series X|S. It is on the Download step.',
+        'To edit an Xbox save, use the Xbox steps: Download, then Edit.'],
+      fix: {act: 'xbox-restore', label: 'Restore an older save'}},
     file_empty: {tone: 'warn', title: 'The download didn’t finish', why: null, steps: PB_DOWNLOAD_AGAIN},
     file_partial: {tone: 'warn', title: 'The download didn’t finish', why: null, steps: PB_DOWNLOAD_AGAIN},
     file_web_page: {tone: 'warn', title: 'This is a web page, not the save', why: null,
@@ -1026,6 +1035,12 @@
     // the PS5's system software: 14.40 sends back slowly and some PS5s on it stop part way (GitHub #126)
     if (/^upload_(failed|incomplete)$/.test(raw) && /^14\.(4|5|6|7|8|9)/.test(ctx.firmware || ''))
       p.steps.splice(p.steps.length - 1, 0, ['Your PS5 has system software 14.40 or later. On it, sending can stop part way.', 'A second try right away often goes through. A cable instead of Wi-Fi makes it much faster.']);
+    // a part of an Xbox download (1.58.0): in the Xbox steps, the fix opens Restore an older save there; elsewhere it
+    // chooses the Xbox steps first, only where they work (Windows), and the step that says how is left out in the Xbox steps
+    if (code === 'xbox_download_part') {
+      if (ctx.kind === 'xbox') { p.fix = {xboxAct: 'kept-open', label: 'Restore an older save'}; p.steps = p.steps.filter(s => !/^Choose your console/.test(s)); }
+      else if (window.SGPlatformChoice?.isSupported?.() !== true) p.fix = null;
+    }
     // an Xbox cloud save Save Garage can't read: download it again (the card's other steps are for a file from this computer)
     if (raw === 'xbox_not_jsav' && ctx.kind === 'xbox') {
       p.steps = [PB_UNTOUCHED, 'Download your saves again from the Xbox cloud, then open the editor.', PB_STORY, PB_SUPPORT];
@@ -23386,6 +23401,14 @@
       const select = () => { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
         try { if (document.execCommand('copy')) done(); } catch { /* left selected */ } };
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, select); else select();
+      return;
+    }
+    // 1.58.0: a part of an Xbox download opened as a file (xbox_download_part): the Xbox steps, at Restore an older save
+    if (a === 'xbox-restore') {
+      if (window.SGPlatformChoice?.isSupported?.() !== true) return;
+      if (toastEl.contains(b)) toastEl.classList.remove('show');
+      window.SGXboxFlow.openKept();
+      window.SGPlatformChoice.selectPlatform('xbox');
       return;
     }
     if (a === 'pb-go') {                        // a problem card's fix that opens a place: a step, a section, a Help answer
