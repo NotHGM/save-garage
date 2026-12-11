@@ -204,6 +204,18 @@ and the same request asks again. At most two saves are decrypted at a time; one 
 not decrypted yet is `bad_slot` to every request that reads or edits a save. Before 1.56.0 every story save was
 decrypted at each download: up to 16 decrypt jobs.
 
+While a save is `queued` or `running`, `decryptInfo` (1.59.0) says what its decrypt is at, so the page can say more than
+"Decrypting this save…": `{"stage", "position", "pool", "try", "tries", "garlic", "waited"}`. `stage` is `turn` (queued
+behind the saves being decrypted, two at a time), `hold` (queued while a recovery copies the download), `sending` (to
+GarlicSaves), `queue` (in GarlicSaves' queue; `position` when its job status gives one), `limited` (the sign-in's rate
+limit), `working` (a GarlicSaves worker has it), `both` (the backup service tries too, alongside GarlicSaves),
+`fallback` (the backup service, after GarlicSaves had it and couldn't do it), `backup` (the backup service alone),
+`worker` / `bothWorker` (the user's own PS5, alone or alongside GarlicSaves), `opening` (the copy is back and is being
+read), or `null` before the decrypt has said anything. `pool`: a community console in the Save Garage pool is the
+backup. `try` of `tries`: a damaged copy is asked for again, up to three tries. `garlic`: GarlicSaves itself had the
+save. `waited`: whole seconds since the save was first shown decrypting (a Try again or a recovery keeps it). It comes
+with the state the page already polls; there is no route of its own.
+
 `savedAt` is when the PS5 last wrote the save, the time its own list of saved data shows: ISO 8601 in UTC, to the
 second (the page shows it in the computer's time zone), or `null` when it isn't known (engine/savetimes.py).
 

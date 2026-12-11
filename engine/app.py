@@ -2697,7 +2697,7 @@ def copy_problem(name, top):
     return None
 
 
-def load_slot(sess, name, enc_path, backend=None, progress=True):
+def load_slot(sess, name, enc_path, backend=None, progress=True, report=None):
     """Decrypt one save slot and read its balances. A damaged copy is asked for again, up to DECRYPT_TRIES decrypts in all;
     raises Unreadable when the slot still can't be read. A decrypt job that fails (garlic.JobFailed) is about this file
     only and isn't asked for again: Unreadable 'decrypt' at once, so the download goes on with the other slots. Refusals,
@@ -2709,11 +2709,20 @@ def load_slot(sess, name, enc_path, backend=None, progress=True):
     without asking again (Unreadable 'damaged', backup=True when it was Save Garage's backup service). A good copy of
     an empty slot (empty_copy()) is Unreadable 'empty' at once, without asking anyone again (1.53.0).
     progress: say in the running job's state which service has it (crypto_kw); False for a decrypt in the background
-    (request_decrypt), which isn't part of whatever job runs meanwhile."""
+    (request_decrypt), which isn't part of whatever job runs meanwhile. report (1.59.0, with progress False): hears
+    the same news for the page, and {'try': n, 'tries': DECRYPT_TRIES} as each try starts and {'stage': 'opening'}
+    once a copy is back and is being read (decrypt_note)."""
     dec_root = sess / 'dec'
     via = backend or W
+    def say(news):
+        if report is not None:
+            try:
+                report(news)
+            except Exception:                   # what the page hears must never change the decrypt's outcome
+                pass
     for n in range(1, DECRYPT_TRIES + 1):
         refused = []
+        say({'try': n, 'tries': DECRYPT_TRIES})
 
         def check(path, refused=refused):
             problem = copy_problem(name, Path(path))       # its extract_marker is there until decrypt_now is done
@@ -2723,7 +2732,8 @@ def load_slot(sess, name, enc_path, backend=None, progress=True):
         try:
             try:
                 top = Path(via.decrypt(str(enc_path), str(dec_root), on_status=lambda s: log('decrypt %s: %s' % (name, s)),
-                                       **(crypto_kw(name, 'decrypt', check=check, progress=progress) if via is W else {})))
+                                       **(crypto_kw(name, 'decrypt', check=check, progress=progress, report=report)
+                                          if via is W else {})))
             finally:
                 if progress:
                     crypto_end(name)
@@ -2733,6 +2743,7 @@ def load_slot(sess, name, enc_path, backend=None, progress=True):
             log('decrypt %s: the decrypt job failed (%s)' % (name, scrub(str(e))[:200]))
             raise Unreadable(name, 'decrypt', scrub(str(e))[:200])
         else:
+            say({'stage': 'opening'})
             problem = copy_problem(name, top)
             if not problem and empty_copy(name, top):
                 log('decrypt %s: the slot is empty, the game hasn\'t saved anything in it' % name)
@@ -3859,8 +3870,9 @@ def reuse_slot(sess, f, cache):
     return None
 
 
-def decrypt_now(sess, f, cache, progress=True):
-    """Decrypt one story slot of a download (load_slot) and keep the copy in the slot cache. Unreadable as load_slot."""
+def decrypt_now(sess, f, cache, progress=True, report=None):
+    """Decrypt one story slot of a download (load_slot) and keep the copy in the slot cache. Unreadable as load_slot.
+    report: load_slot's, for a decrypt in the background."""
     dest = sess / 'dec' / f.name
     mark = extract_marker(dest)                 # 1.57.0 (GitHub #279): the folder isn't whole until this is gone
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -3868,7 +3880,7 @@ def decrypt_now(sess, f, cache, progress=True):
     try:
         if dest.exists():
             shutil.rmtree(dest)
-        slot = load_slot(sess, f.name, f, progress=progress)
+        slot = load_slot(sess, f.name, f, progress=progress, report=report)
     except Unreadable:
         mark.unlink(missing_ok=True)            # whole (an empty slot's copy, one the reader can't lay out) or gone
         raise
@@ -4068,12 +4080,78 @@ def decrypt_stale(slot):
     return not _decrypt_live(slot) or time.monotonic() - slot.get('decryptSince', time.monotonic()) > DECRYPT_STALE
 
 
+# 1.59.0: what a save shown as being decrypted is at, in plain words on the page (state.slots[].decryptInfo, docs/API.md),
+# instead of "Decrypting this save…" alone. slot['decryptInfo'] (internal) is what the decrypt last said (decrypt_note),
+# slot['decryptAsked'] since when the page has shown it decrypting; decrypt_info makes the page's view of both.
+def decrypt_note(info, news):
+    """Fold one piece of news from a decrypt in the background into its slot's decryptInfo (under LOCK): a try starting
+    ({'try', 'tries'}: load_slot, a damaged copy asked for again), the copy being read ({'stage': 'opening'}), or which
+    service has it and how far it got (crypto_kw's entry: service, by, status, position). Its stage is one of
+    'sending' (to GarlicSaves), 'queue' (in GarlicSaves' queue, position when it gives one), 'limited' (the sign-in's
+    rate limit), 'working' (a GarlicSaves worker has it), 'both' (the backup service tries too, alongside GarlicSaves),
+    'fallback' (the backup service, after GarlicSaves had it and couldn't), 'backup' (the backup service alone,
+    GarlicSaves never had it), 'worker' / 'bothWorker' (the user's own PS5, alone or alongside GarlicSaves) and
+    'opening'. 'garlic' is True once GarlicSaves itself had the save (the first 'sending' is Save Garage's own)."""
+    if 'try' in news:
+        info.update(attempt=news['try'], tries=news.get('tries'), stage=None, position=None, pool=False,
+                    garlic=False if news['try'] == 1 else info.get('garlic', False), said=False)
+        return
+    if news.get('stage') == 'opening':
+        info.update(stage='opening', position=None)
+        return
+    service, status = news.get('service') or 'garlic', news.get('status')
+    if service in ('both', 'bothWorker') or (service == 'garlic' and info.get('said')):
+        info['garlic'] = True
+    info['said'] = True                         # crypto_kw's first word ('sending') is Save Garage's, not GarlicSaves'
+    if service == 'garlic' and status is None:  # no word from GarlicSaves yet (the race's first look): as it was
+        stage = info.get('stage') if info.get('stage') in ('sending', 'queue', 'limited', 'working') else 'sending'
+    elif service == 'garlic':
+        stage = ('sending' if status == 'sending' else 'limited' if status == 'limited'
+                 else 'queue' if status in ('queued', 'pending') else 'working')
+    elif service == 'backup':
+        stage = 'fallback' if info.get('garlic') else 'backup'
+    else:
+        stage = service if service in ('both', 'worker', 'bothWorker') else 'working'
+    pos = info.get('position') if service == 'garlic' and status is None else news.get('position')
+    info.update(stage=stage, position=pos if stage == 'queue' and isinstance(pos, int) and pos > 0 else None,
+                pool=bool(news.get('by')) and 'pool' in str(news.get('by')))
+
+
+def decrypt_info(slot, now=None):
+    """The page's view of a save being decrypted in the background (state.slots[].decryptInfo, 1.59.0), or None when it
+    isn't: {stage, position, pool, try, tries, waited, garlic}. stage: 'turn' (queued behind the saves being decrypted,
+    at most DECRYPT_AT_ONCE at a time), 'hold' (queued while a recovery copies the download), else decrypt_note's, or
+    None when the decrypt hasn't said yet. waited: whole seconds since the page has shown it decrypting. Under LOCK."""
+    state = slot.get('decrypt')
+    if state not in ('queued', 'running'):
+        return None
+    info = slot.get('decryptInfo') or {}
+    now = time.monotonic() if now is None else now
+    asked = slot.get('decryptAsked')
+    if state == 'queued':
+        hold = JOB.get('kind') == 'recover' and JOB.get('status') == 'running'
+        stage, pos, pool = ('hold' if hold else 'turn'), None, False
+    else:
+        stage, pos, pool = info.get('stage'), info.get('position'), bool(info.get('pool'))
+    return {'stage': stage, 'position': pos, 'pool': pool, 'try': info.get('attempt') or 1,
+            'tries': info.get('tries') or DECRYPT_TRIES, 'garlic': bool(info.get('garlic')),
+            'waited': max(0, int(now - asked)) if asked is not None else None}
+
+
+def _decrypt_done(slot):
+    """A save no longer being decrypted (failed): its decrypt's news goes. Under LOCK."""
+    slot.pop('decryptInfo', None)
+    slot.pop('decryptAsked', None)
+
+
 def _queue_decrypt(slot, prefetch, front=None):
     """Put a decrypt item for the save `slot` of the open download in the queue and mark the save queued. Under LOCK."""
     user = STATE.get('user') or {}
     item = {'id': secrets.token_hex(8), 'session': STATE['session'], 'file': slot['file'], 'owner': user.get('id'),
             'title': STATE.get('title'), 'console': str(console_dir()), 'entry': STATE.get('entryId'), 'prefetch': prefetch}
-    slot.update(decrypt='queued', decryptRun=item['id'], decryptSince=time.monotonic())
+    if slot.get('decrypt') not in ('queued', 'running') or 'decryptAsked' not in slot:
+        slot['decryptAsked'] = time.monotonic()     # since when the page has shown it decrypting (decrypt_info)
+    slot.update(decrypt='queued', decryptRun=item['id'], decryptSince=time.monotonic(), decryptInfo={})
     slot.pop('decryptError', None)
     if prefetch and not front:
         DECRYPTS['queue'].append(item)
@@ -4170,6 +4248,7 @@ def _decrypt_worker():
                 slot = _item_slot(item)
                 if slot is not None and slot.get('decrypt') == 'running':
                     slot.update(decrypt='failed', decryptError=decrypt_error(e))
+                    _decrypt_done(slot)
         finally:
             with LOCK:
                 DECRYPTS['running'] = [it for it in DECRYPTS['running'] if it is not item]
@@ -4184,13 +4263,19 @@ def _decrypt_item(item):
     log('Decrypting %s (%s)' % (name, 'likely to be opened next' if item['prefetch'] else 'opened on the page'))
     t0 = time.monotonic()
     got = why = error = None
+
+    def report(news):                           # what the decrypt is at, for the page (decrypt_note, 1.59.0)
+        with LOCK:
+            slot = _item_slot(item)
+            if slot is not None and slot.get('decrypt') == 'running':
+                decrypt_note(slot.setdefault('decryptInfo', {}), news)
     try:
         cache = slotreuse.scope(Path(item['console']), item['owner'], item['title'], name)
         if item.get('copyFrom'):
             take_decrypted(Path(item['copyFrom']), sess / 'dec' / name)
         got = reuse_slot(sess, f, cache)
         if got is None:
-            got = decrypt_now(sess, f, cache, progress=False)
+            got = decrypt_now(sess, f, cache, progress=False, report=report)
     except Unreadable as u:
         _left_out(name, u)
         why = u.why
@@ -4222,6 +4307,7 @@ def _decrypt_item(item):
             STATE['skipped'] = sorted((STATE.get('skipped') or []) + [left], key=lambda x: x['file'])
         else:
             slot.update(decrypt='failed', decryptError=error)
+            _decrypt_done(slot)
     if got is not None:
         log('%s is decrypted' % name)
 
@@ -5512,13 +5598,14 @@ def encrypt_and_import(sess, slot, mod):
     return import_slot(sess, slot, encrypt_slot(sess, slot, mod))
 
 
-def crypto_kw(key, op, check=None, progress=True):
+def crypto_kw(key, op, check=None, progress=True, report=None):
     """What a save job on W takes for the page (state.job.crypto[key]: which service is working on it, its place in
     GarlicSaves' queue or its ETA when GarlicSaves gives them, and since when) and, with GarlicSaves' backup, the check
-    each service's result must pass before it is used (garlic.FailoverGarlic). progress False: the check only, nothing
-    in the job's state (a decrypt in the background, request_decrypt)."""
+    each service's result must pass before it is used (garlic.FailoverGarlic). progress False: nothing in the job's
+    state (a decrypt in the background, request_decrypt); report, when given then, hears the same news instead
+    (1.59.0: report(entry), entry as state.job.crypto[key] has it, without since), else only the check is passed."""
     since = time.time()
-    if not progress:
+    if not progress and report is None:
         fn = getattr(getattr(W, op, None), '__func__', None)
         own = isinstance(W, garlic.FailoverGarlic) and fn is getattr(garlic.FailoverGarlic, op)
         return {'check': check} if own and check is not None else {}
@@ -5528,16 +5615,22 @@ def crypto_kw(key, op, check=None, progress=True):
         fb = getattr(_garlic_side(), 'fallback', None)   # the save-crypto fallback (own console, backup, or the chain)
         if OWN is not None and service in ('backup', 'both') and fb is OWN:
             service = {'backup': 'worker', 'both': 'bothWorker'}[service]     # the user's own PS5 is GarlicSaves' fallback
+        # when a fallback worked (service 'backup' or 'both'), name which off-device one, so the page can say it was
+        # a community console in the pool and not the maintainer backup (state.job.crypto[key].by). The chain's
+        # SERVICE is the member that worked; the own console isn't off-device (it was remapped to 'worker' above).
+        by = getattr(fb, 'SERVICE', None) if service in ('backup', 'both') else None
+        entry = {'op': op, 'service': service, 'by': by, 'status': info.get('status'),
+                 'position': info.get('position'), 'eta': info.get('eta')}
+        if not progress:
+            try:
+                report(entry)
+            except Exception:                   # what the page hears must never change the decrypt's outcome
+                pass
+            return
         with LOCK:
             if JOB.get('status') != 'running':
                 return
-            # when a fallback worked (service 'backup' or 'both'), name which off-device one, so the page can say it was
-            # a community console in the pool and not the maintainer backup (state.job.crypto[key].by). The chain's
-            # SERVICE is the member that worked; the own console isn't off-device (it was remapped to 'worker' above).
-            by = getattr(fb, 'SERVICE', None) if service in ('backup', 'both') else None
-            JOB.setdefault('crypto', {})[key] = {
-                'op': op, 'service': service, 'by': by, 'status': info.get('status'),
-                'position': info.get('position'), 'eta': info.get('eta'), 'since': since}
+            JOB.setdefault('crypto', {})[key] = dict(entry, since=since)
     kw = {}
     fn = getattr(getattr(W, op, None), '__func__', None)     # only W's own job methods take these (not a stand-in)
     if isinstance(W, garlic.FailoverGarlic) and fn is getattr(garlic.FailoverGarlic, op):
@@ -5546,7 +5639,8 @@ def crypto_kw(key, op, check=None, progress=True):
             kw['check'] = check
     elif isinstance(W, garlic.Garlic) and fn is getattr(garlic.Garlic, op):
         kw['on_progress'] = lambda info: tell(dict(info, service='garlic'))
-    tell({'service': 'garlic', 'status': 'sending'})
+    if progress or 'on_progress' in kw:         # a stand-in for W (tests, an older worker) says nothing in the background
+        tell({'service': 'garlic', 'status': 'sending'})
     return kw
 
 
@@ -7164,9 +7258,14 @@ def public_state(polling=False):
     with LOCK:
         s = json.loads(json.dumps({k: v for k, v in STATE.items()}))
         stale = {sl['file'] for sl in STATE['slots'] if decrypt_stale(sl)}
+        mono = time.monotonic()
+        dec_info = {sl['file']: decrypt_info(sl, mono) for sl in STATE['slots']}
         notes = note_store()
         for sl in s['slots']:
             sl.pop('dir', None); sl.pop('account', None); sl.pop('decryptRun', None); sl.pop('decryptSince', None)
+            sl.pop('decryptInfo', None); sl.pop('decryptAsked', None)
+            if dec_info.get(sl['file']) is not None:
+                sl['decryptInfo'] = dec_info[sl['file']]    # 1.59.0: what its decrypt is at, for the page (decrypt_info)
             # 1.58.0 (#306): the save's own name and note, kept on this computer only (slotnotes.py)
             try:
                 sl['noteKey'] = slot_note_key(sl)

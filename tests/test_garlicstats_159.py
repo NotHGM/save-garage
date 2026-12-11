@@ -323,14 +323,15 @@ class Load(unittest.TestCase):
         # a GarlicSaves problem card (problemCard, for GS_CODES only) ...
         self.assertEqual(JS.count('gsWant(true)'), 1)
         self.assertIn("if (GS_CODES.includes(p.code)) gsWant(true);", JS)
-        # ... and the four waiting lines: GarlicSaves' queue, a save job queued 20 s or more, the Save Garage line, the
-        # keys card of the Send back step (not for the user's own PS5)
+        # ... and the five waiting lines: GarlicSaves' queue, a save job queued 20 s or more, the Save Garage line, the
+        # keys card of the Send back step (not for the user's own PS5), and a save decrypting in the background (decinfo-159)
         uses = [m.start() for m in re.finditer(r'gsLine\((?:\)|\'gs-live\'\))', JS)]
-        self.assertEqual(len(uses), 4)
+        self.assertEqual(len(uses), 5)
         where = [max(n for n in (JS.rfind(a, 0, u) for a in ('const queueBox = job =>', 'function cryptoLines(job)',
-                                                              'const lineBox = job =>', 'function keyBusyCard(')))
+                                                              'const lineBox = job =>', 'function keyBusyCard(',
+                                                              'function decDetails(s)')))
                  for u in uses]
-        self.assertEqual(len(set(where)), 4)
+        self.assertEqual(len(set(where)), 5)
         self.assertIn("const note = long ? `<div class=\"detail queue-note\">", JS)
         self.assertIn("${k.why === 'worker' ? '' : gsLine('gs-live')}", JS)
         # a view drawn once (the Sign in step's card, the Send back step's keys card) is drawn again when the line changes
