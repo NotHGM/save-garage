@@ -1847,6 +1847,7 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
   "mods": [{"key": "958e300a", "set": {"bumper_f": "1d7ea12e", "livery": null}}],  // experimental: visible mods and liveries
   "untag": "all",                                       // experimental: clear the red tag flag on cars an editor added (or a list of record ids)
   "untrack": ["958e300a"],                              // experimental: take the tracker out of parked cars, by record id
+  "renumber": "all",                                    // experimental: a record number of its own for added cars that share one (or a list of record ids)
   "tracker": true,                                      // experimental: unlock tracker removal before Randy's Mamba mission
   "shared": [{"code": "SGV2-...", "spot": "3ce76600:1"},  // experimental: a car someone shared, into a free spot
              {"car": {...}, "replace": "958e300a", "plate": "NEW 123", "name": ["18da80ad", "f476ce8c"]}],  // or in a car's place
@@ -1854,6 +1855,20 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
   "autosave": true                                      // optional: this file is the Autosave, so keep it within the size limit
 }
 ```
+
+**Record numbers** (1.58.0, experimental, not tested on a PS5). A vehicle record's bytes 24-25 hold a 16-bit number
+the game keeps with the car (in its street records of cars out in the world too) and never writes twice in one save.
+Up to 1.57.0 an `add` copied a donor record's number unchanged (39 models: every added car of one of them carried the
+number of the car the donor came from) and gave a built record its record id's number unchecked, so an added car could
+share the number of a car the player already had; a player reported that ScooterBrothers then delivered the other car,
+whose plate was gone. Since 1.58.0 every record an `add`, `replace` or `shared` writes gets a nonzero number no record of
+the save has (an edition car's donor keeps the edition's fixed number, the Rhino Tank's donor its 0). `read()` gives
+`numberClashes`: `{groups: [{number, members: [{key, model, label, plate, kind, renumber, guid}]}], count, experimental,
+tested}`, kind `car` (a garage-form record one non-edition row names), `street`, `unnamed` (no row names it), `edition`
+or `shared`. `"renumber": "all"` (or record ids) with `"experimental": true` gives each member marked `renumber` a free
+number: bytes 24-25 and the CRC-32 of its record, nothing else (`experimental_only` without it, `stale_item` for a record
+id the save lacks, `read_only` for a member that keeps its number). Of a clash where every member could change, the
+first in the save keeps its number, one without Save Garage's plate first. It runs after `untrack`, before the adds.
 
 **Removing a garage** (1.58.0, GitHub #313, experimental, not tested on a PS5). `"properties": {"remove": ["ba1ca319"]}`
 with `"experimental": true` takes a Vice City Real Estate garage the save owns back out, the inverse of `give`: its

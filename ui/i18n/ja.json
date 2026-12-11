@@ -8891,5 +8891,19 @@
 "Facial hair left out (Jason), he has one already, pick it in the Barber: {0}": "追加しなかったひげ（Jason）、すでに1つあります。理髪店で選んでください: {0}",
 "Beard reset (Jason)": "ひげをリセット（Jason）",
 "Worn clothes taken out of the wardrobe list (Lucia)": "着用中の服をワードローブの一覧から外しました（Lucia）",
-"Worn clothes taken out of the wardrobe list (Jason)": "着用中の服をワードローブの一覧から外しました（Jason）"
+"Worn clothes taken out of the wardrobe list (Jason)": "着用中の服をワードローブの一覧から外しました（Jason）",
+"Cars that share a record number": "レコード番号が重複している車",
+"Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.": "セーブデータ内の車両には、それぞれ固有のレコード番号があります。これらの追加した車は、以前のSave Garageや他のエディターが一部の車を追加したときと同じく、別の車両と同じ番号を持っています。そのときScooterBrothersが代わりにもう一方の車を届け、その車のナンバープレートが消えた、と報告したプレイヤーがいます。",
+"Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.": "「それぞれに固有の番号を付ける」は、追加した車のレコードにあるその番号だけを変更します。もう一方の車両は番号をそのまま保ちます。PS5ではまだテストされていません。バックアップを取ってから、これらの車のどれかを一度呼び出して確認してください。",
+"Each added car listed here gets a number of its own when you save.": "ここに表示されている追加した車は、保存するとそれぞれ固有の番号になります。",
+"Turn on Experimental at the top to use this.": "使うには、上の実験的をオンにしてください。",
+"Gets its own number": "固有の番号になる",
+"Keeps its number": "番号をそのまま保つ",
+"A car out in the world": "ワールドに出ている車",
+"Shares its record with another car": "レコードを別の車と共有している",
+"1 added car shares its record number with another vehicle.": "追加した車1台が、別の車両とレコード番号を共有しています。",
+"{0} added cars share their record number with another vehicle.": "追加した車{0}台が、別の車両とレコード番号を共有しています。",
+"Number {0}": "番号 {0}",
+"Leave the numbers": "番号をそのままにする",
+"Give each its own number": "それぞれに固有の番号を付ける"
 }

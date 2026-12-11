@@ -105,7 +105,7 @@ class PlateWords(unittest.TestCase):
             gives, adds = g._plan(req, v, g._context(s, v))
             _rows, records, _objects = g._build(v, g._context(s, v), gives, adds)
             self.assertEqual(len(records), 1)
-            key, d, pb = records[0]
+            key, d, pb, _number = records[0]
             t = g._write_records(s.text(g.SEC_VEH), records)
             new = fl.payload(t, g.SEC_VEH)[g.K_RECORDS][-1]
             raw = g._record_raw(new)                                                # None unless the CRC-32 is right

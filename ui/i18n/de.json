@@ -8891,5 +8891,19 @@
 "Facial hair left out (Jason), he has one already, pick it in the Barber: {0}": "Gesichtsbehaarung ausgelassen (Jason), er hat schon eine, wähle sie beim Friseur: {0}",
 "Beard reset (Jason)": "Bart zurückgesetzt (Jason)",
 "Worn clothes taken out of the wardrobe list (Lucia)": "Getragene Kleidung aus der Kleiderschrank-Liste genommen (Lucia)",
-"Worn clothes taken out of the wardrobe list (Jason)": "Getragene Kleidung aus der Kleiderschrank-Liste genommen (Jason)"
+"Worn clothes taken out of the wardrobe list (Jason)": "Getragene Kleidung aus der Kleiderschrank-Liste genommen (Jason)",
+"Cars that share a record number": "Autos mit derselben Datensatznummer",
+"Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.": "Jedes Fahrzeug in einem Spielstand hat eine eigene Datensatznummer. Diese hinzugefügten Autos haben dieselbe Nummer wie ein anderes Fahrzeug, so wie frühere Save Garage-Versionen und andere Editoren manche Autos hinzugefügt haben. Ein Spieler berichtet, dass ScooterBrothers dann stattdessen das andere Auto geliefert hat und dieses Auto sein Kennzeichen verloren hat.",
+"Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.": "Jedem eine eigene Nummer geben ändert nur diese Nummer im Datensatz des hinzugefügten Autos. Das andere Fahrzeug behält seine Nummer. Noch nicht auf einer PS5 getestet: Mach ein Backup und ruf danach eines dieser Autos einmal, um es zu prüfen.",
+"Each added car listed here gets a number of its own when you save.": "Jedes hier aufgeführte hinzugefügte Auto bekommt beim Speichern eine eigene Nummer.",
+"Turn on Experimental at the top to use this.": "Schalte oben Experimentell ein, um das zu nutzen.",
+"Gets its own number": "Bekommt eine eigene Nummer",
+"Keeps its number": "Behält seine Nummer",
+"A car out in the world": "Ein Auto draußen in der Spielwelt",
+"Shares its record with another car": "Teilt seinen Datensatz mit einem anderen Auto",
+"1 added car shares its record number with another vehicle.": "1 hinzugefügtes Auto teilt seine Datensatznummer mit einem anderen Fahrzeug.",
+"{0} added cars share their record number with another vehicle.": "{0} hinzugefügte Autos teilen ihre Datensatznummer mit einem anderen Fahrzeug.",
+"Number {0}": "Nummer {0}",
+"Leave the numbers": "Nummern lassen",
+"Give each its own number": "Jedem eine eigene Nummer geben"
 }

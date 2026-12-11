@@ -130,7 +130,7 @@ class Edits(unittest.TestCase):
                                        'siren': {'livery': '%08x' % LHP, 'lights': '%08x' % LIGHTS_LHP}}], 'experimental': True})
         gives, adds = garage._plan(req, v, ctx)
         _rows, recs, _objects = garage._build(v, ctx, gives, adds)
-        (key, d, _plate), = recs
+        (key, d, _plate, _number), = recs
         words = garage.record_words(garage._record_raw_bytes(d, key=key)[0])
         look = gp.police_parts(BUFFALO6)
         self.assertEqual(len(words), len(look) - 1)              # the look less its tracker word, nothing more

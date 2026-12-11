@@ -8891,5 +8891,19 @@
 "Facial hair left out (Jason), he has one already, pick it in the Barber: {0}": "Растительность на лице пропущена (Jason), у него уже есть, выберите её в Барбершопе: {0}",
 "Beard reset (Jason)": "Борода сброшена (Jason)",
 "Worn clothes taken out of the wardrobe list (Lucia)": "Надетая одежда убрана из списка гардероба (Lucia)",
-"Worn clothes taken out of the wardrobe list (Jason)": "Надетая одежда убрана из списка гардероба (Jason)"
+"Worn clothes taken out of the wardrobe list (Jason)": "Надетая одежда убрана из списка гардероба (Jason)",
+"Cars that share a record number": "Машины с общим номером записи",
+"Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.": "У каждого транспортного средства в сохранении свой номер записи. У этих добавленных машин тот же номер, что и у другого транспортного средства: так некоторые машины добавляли прежние версии Save Garage и другие редакторы. Игрок сообщает, что ScooterBrothers тогда доставили вместо них другую машину, и у той машины пропал номерной знак.",
+"Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.": "Кнопка «Дать каждой свой номер» меняет только этот номер в записи добавленной машины. Другое транспортное средство сохраняет свой номер. На PS5 ещё не проверено: сделайте резервную копию, затем один раз вызовите одну из этих машин, чтобы проверить.",
+"Each added car listed here gets a number of its own when you save.": "Каждая добавленная машина из этого списка получит свой номер при сохранении.",
+"Turn on Experimental at the top to use this.": "Чтобы этим воспользоваться, включите вверху «Экспериментально».",
+"Gets its own number": "Получит свой номер",
+"Keeps its number": "Сохраняет свой номер",
+"A car out in the world": "Машина снаружи, в игровом мире",
+"Shares its record with another car": "Делит свою запись с другой машиной",
+"1 added car shares its record number with another vehicle.": "1 добавленная машина делит номер записи с другим транспортным средством.",
+"{0} added cars share their record number with another vehicle.": "Добавленных машин с общим номером записи: {0}.",
+"Number {0}": "Номер {0}",
+"Leave the numbers": "Оставить номера",
+"Give each its own number": "Дать каждой свой номер"
 }

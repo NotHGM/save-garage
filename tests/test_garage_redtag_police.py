@@ -190,7 +190,7 @@ class Police(unittest.TestCase):
         # a game-made Tempesta's rows, less its tracker row (TRACKERS, 1.50.0)
         self.assertEqual(kids, [r for r in gp.mod_rows(TEMPESTA) if r[0] not in garage.TRACKER_ITEMS])
         self.assertEqual(len(kids), len(gp.mod_rows(TEMPESTA)) - 1)
-        (key, d, _plate), = recs
+        (key, d, _plate, _number), = recs
         raw, _crc = garage._record_raw_bytes(d, key=key)
         self.assertEqual(struct.unpack_from('<II', raw, 16), (garage.J('tempesta_base_spec'), TEMPESTA))
         words = garage.record_words(raw)
@@ -203,7 +203,7 @@ class Police(unittest.TestCase):
         rows, recs = self.add(BUFFALO6)
         kids = [(r[garage.I], r[garage.S], r[garage.F]) for r in rows if r['list'] == 1]
         self.assertEqual(kids, garage._vehicle_child_rows(BUFFALO6, True))           # a police look: no 1.57.0 trunk
-        (key, d, _plate), = recs
+        (key, d, _plate, _number), = recs
         words = garage.record_words(garage._record_raw_bytes(d, key=key)[0])
         self.assertEqual(len(words), 156)                                           # the patrol car's 157 less its
         self.assertNotIn(garage.INTEGRATED_TRACKER, words)                         # integrated tracker (TRACKERS)
@@ -216,7 +216,7 @@ class Police(unittest.TestCase):
         self.assertEqual(veh[0][garage.I], garage.MODELS[LOWLINE]['item'])          # vehiclespec_lowline_base_spec_item
         kids = [(r[garage.I], r[garage.S], r[garage.F]) for r in rows if r['list'] == 1]
         self.assertEqual(kids, garage._vehicle_child_rows(LOWLINE, True))
-        (key, d, _plate), = recs
+        (key, d, _plate, _number), = recs
         raw, _crc = garage._record_raw_bytes(d, key=key)
         self.assertEqual(struct.unpack_from('<II', raw, 16), (garage.J('lowline_base_spec'), LOWLINE))
         words = garage.record_words(raw)

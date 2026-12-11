@@ -100,7 +100,7 @@ class SirenEdits(unittest.TestCase):
                               'experimental': True})
         gives, adds = garage._plan(req, v, ctx)
         _rows, recs, _objects = garage._build(v, ctx, gives, adds)
-        (key, d, _plate), = recs
+        (key, d, _plate, _number), = recs
         raw, _crc = garage._record_raw_bytes(d, key=key)
         words = garage.record_words(raw)
         self.assertIn(BAR_01, words)
