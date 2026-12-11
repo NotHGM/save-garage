@@ -2084,6 +2084,8 @@ def _plates(v, recs):
             car['why'] = 'not_parked'
             # Read-only display plate for cars outside a garage (e.g. phone/personal cars), without enabling edits
             if refs[key] == 1 and len(by_id.get(key, [])) == 1:
+                if par is not None and par['item'] == VEHICLE_STORAGE_PERSONAL and not r['cols'][V_IMPOUND]:
+                    car['mmIndex'] = by_id[key][0]          # MY MODS: a character's personal car, mods only
                 raw = _record_raw(recs[by_id[key][0]])
                 p = record_plate(raw) if raw is not None else None
                 if p is not None:
@@ -2313,12 +2315,15 @@ def _car_mods(v, recs, cars=None):
         car = cars.get(r['guid']) or {'key': None, 'index': None, 'why': 'layout'}
         m = by_item.get(r['item'])
         why = None if car['why'] in (None, 'no_plate', 'street_record') else car['why']   # MY MODS: street_record forced editable
-        st = {'key': car['key'], 'index': car['index'], 'model': m['hash'] if m else None, 'why': why, 'words': None,
+        idx = car['index']
+        if car['why'] == 'not_parked' and car.get('mmIndex') is not None:   # MY MODS: a character's personal car
+            why, idx = None, car['mmIndex']
+        st = {'key': car['key'], 'index': idx, 'model': m['hash'] if m else None, 'why': why, 'words': None,
               'slots': {}}
         out[r['guid']] = st
         if why is not None:
             continue
-        raw = _record_raw(recs[car['index']])
+        raw = _record_raw(recs[idx])
         words = record_words(raw) if raw is not None else None
         if words is None or m is None or not m['name'] or _record_model(raw) != m['hash']:
             st['why'] = 'layout'
@@ -2380,10 +2385,11 @@ def _mod_changes(st, want):
 # tracker word or the marker. Rows go only with a word they stand for; no row is written for a foreign part (the game
 # writes a configuration's parts the same way, as words alone). EXPERIMENTAL, NOT TESTED ON A PS5.
 SWAP_MAX = 400
+SWAP_MAX_ADD = 40000                                 # MY MODS: an added car's studio edits name every other option of each list they pick in
 SWAP_ROW_SLOTS = ('engine', 'brakediscs')       # MY MODS: performance rows a swap may replace
 
 
-def _swap_spec(raw):
+def _swap_spec(raw, cap=None):
     if not isinstance(raw, dict) or set(raw) - {'put', 'drop', 'rows'}:
         raise fl.FeatureError('bad_request')
     put = raw.get('put') or []
@@ -2395,7 +2401,7 @@ def _swap_spec(raw):
     rows = [{'item': _hexid(x['item'], 'mod_unknown_part'), 'slot': x['slot']} for x in rows]
     if any(not x['item'] or x['item'] in TRACKER_ITEMS for x in rows) or len({x['slot'] for x in rows}) != len(rows):
         raise fl.FeatureError('mod_unknown_part')
-    if not isinstance(put, list) or not isinstance(drop, list) or not (put or drop or rows) or len(put) + len(drop) > SWAP_MAX:
+    if not isinstance(put, list) or not isinstance(drop, list) or not (put or drop or rows) or len(put) + len(drop) > (cap or SWAP_MAX):
         raise fl.FeatureError('bad_request')
     put = [_hexid(w, 'mod_unknown_part') for w in put]
     drop = [_hexid(w, 'mod_unknown_part') for w in drop]
@@ -2419,8 +2425,8 @@ def _swap_changes(st, sw):
     put, taken = [], set()
     for w in sw['put']:                                  # a shop part of one of the model's slots: that slot's old word out
         slots = [slot for slot, o in opts.items() if w in o or g154.LOOSE_SLOT.get(w) == slot]
-        if any(sl in taken for sl in slots):             # one part per slot: the first put for a slot wins
-            continue
+        if any(sl in taken for sl in slots):             # one part per slot: the first put for a slot wins (the game takes
+            continue                                     # one part of a slot: two spoilers don't show, 2026-12-11)
         taken |= set(slots)
         put.append(w)
         for slot in slots:
@@ -2711,7 +2717,11 @@ def _apply_mods(b, req):
     log = []
     for p in plan:
         r = p['row']
-        cont = v0['by_guid'][v0['by_guid'][r['parent_guid']]['parent_guid']]
+        par0 = v0['by_guid'].get(r['parent_guid'])
+        cont = v0['by_guid'].get(par0['parent_guid']) if par0 is not None else None
+        prop0 = v0['by_guid'].get(cont['parent_guid']) if cont is not None else None
+        place = '%s, spot %d' % (property_label(prop0['item']), SPOT_INDEX[r['slot']] + 1) \
+            if prop0 is not None and r['slot'] in SPOT_INDEX else 'personal vehicle'   # MY MODS
         mh = p['state']['model']
         if 'finish' in p:                                # PAINT FINISH (1.57.0)
             f = gpaint.FINISHES[p['finish']]
@@ -2727,17 +2737,15 @@ def _apply_mods(b, req):
             continue
         if 'mmswap' in p:                                # MY MODS: PART SWAP (Merge Cars)
             log.append({'what': 'garage', 'step': 'mods', 'model': fl.hexid(mh), 'key': p['state']['key'],
-                        'label': 'Parts from other cars (experimental): %s (%s, spot %d)' % (
-                            model_label(mh), property_label(v0['by_guid'][cont['parent_guid']]['item']), SPOT_INDEX[r['slot']] + 1),
+                        'label': 'Parts from other cars (experimental): %s (%s)' % (model_label(mh), place),
                         'from': '%d parts out' % len(set(p['state']['words']) - set(p['words'])),
                         'to': '%d parts in' % len(set(p['words']) - set(p['state']['words'])),
                         'rows': {'added': 0, 'removed': len(p['remove'])}, 'experimental': True, 'tested': False})
             continue
         swapped = [sl for sl, _, _ in p['changes'] if sl in p['swap']]
         log.append({'what': 'garage', 'step': 'mods', 'model': fl.hexid(mh), 'key': p['state']['key'],
-                    'label': '%s (experimental): %s (%s, spot %d)' % (
-                        'Mods and parts from other cars' if swapped else 'Mods', model_label(mh),
-                        property_label(v0['by_guid'][cont['parent_guid']]['item']), SPOT_INDEX[r['slot']] + 1),
+                    'label': '%s (experimental): %s (%s)' % (
+                        'Mods and parts from other cars' if swapped else 'Mods', model_label(mh), place),
                     'from': ', '.join('%s %s' % (gmods.LABELS[sl], fl.hexid(o) if o is not None else 'stock') for sl, o, _ in p['changes']),
                     'to': ', '.join('%s %s' % (gmods.LABELS[sl], fl.hexid(n) if n is not None else 'stock') for sl, _, n in p['changes']),
                     'mods': {sl: fl.hexid(n) if n is not None else None for sl, _, n in p['changes']},
@@ -2852,6 +2860,23 @@ def _mods_for_build(mh, d, pairs):
         raw, crc = record_set_words(bytes.fromhex(d['hex']), new)
         d2 = dict(d, hex=raw.hex(), crc=crc, words=len(new), bytes=len(raw))
     return d2, [(item, slot, False) for item, slot in add]
+
+
+def _swap_for_build(mh, d, sw):
+    """MY MODS: a build (a donor record, a garagestock entry or a police look) with the car studio's put/drop swap
+    (_swap_spec), worked out as for a parked car (_swap_changes), and the performance rows [(item, slot id)] it names."""
+    words = _build_words(d)
+    st = {'words': words, 'model': mh, 'slots': {sl: {'words': ws, 'rows': []} for sl, ws in _slot_words(mh, words).items()}}
+    new, _remove = _swap_changes(st, sw)
+    if d.get('kind') == 'stock':
+        d2 = dict(d, parts_hex=struct.pack('<%dI' % len(new), *new).hex(), words=len(new),
+                  bytes=d['bytes'] + 4 * (len(new) - len(words)))
+        d2.pop('parts', None)
+    else:
+        raw, crc = record_set_words(bytes.fromhex(d['hex']), new)
+        d2 = dict(d, hex=raw.hex(), crc=crc, words=len(new), bytes=len(raw))
+    name = MODELS[mh]['name']
+    return d2, [(x['item'], J('slotid_vmod_%s_base_%s' % (name, x['slot']))) for x in sw.get('rows') or []]
 
 
 # ---------------------------------------------------------------- parts from other cars (PARTS FROM OTHER CARS; EXPERIMENTAL)
@@ -4020,7 +4045,7 @@ def _choice(choice):
             raise fl.FeatureError('bad_request')
         if set(a) & UPGRADE_KEYS_ADD:
             raise fl.FeatureError('not_supported_yet')
-        if 'model' not in a or set(a) - {'model', 'spot', 'record', 'edition', 'trunk', 'plate', 'police', 'variant', 'standout', 'mods', 'siren', 'owner', 'slotModel', 'policeSpec', 'armed', 'trunkEdit'}:
+        if 'model' not in a or set(a) - {'model', 'spot', 'record', 'edition', 'trunk', 'plate', 'police', 'variant', 'standout', 'mods', 'siren', 'owner', 'slotModel', 'policeSpec', 'armed', 'trunkEdit', 'mmswap'}:
             raise fl.FeatureError('bad_request')
         mh = _hexid(a['model'], 'bad_request')
         if mh not in MODELS:
@@ -4085,6 +4110,11 @@ def _choice(choice):
             if edition or record == 'none' or 'standout' in a:
                 raise fl.FeatureError('bad_request')
             _check_mods(mh, amods)
+        # MY MODS: THE STUDIO'S EDITS ON AN ADDED CAR. The car studio's picks and parts of other cars, as one put/drop swap
+        # (as mmSwaps for a parked car), written into the record the car is added with: only on a car that gets one
+        amm = _swap_spec(a['mmswap'], cap=SWAP_MAX_ADD) if a.get('mmswap') is not None else None
+        if amm and (edition or record == 'none' or 'standout' in a or a.get('armed')):
+            raise fl.FeatureError('bad_request')
         asiren = _siren_spec(a['siren']) if a.get('siren') is not None else None
         if asiren:
             # LIGHTS AND SIREN on an added car: EXPERIMENTAL, and only on a police look or variant (its build's words)
@@ -4093,7 +4123,7 @@ def _choice(choice):
             if not police or edition or record == 'none' or 'standout' in a:
                 raise fl.FeatureError('bad_request')
         pick = {'model': mh, 'edition': edition, 'record': record, 'spot': spot, 'plate': plate, 'police': police,
-                'variant': variant, 'mods': amods, 'siren': asiren, 'owner': aowner}
+                'variant': variant, 'mods': amods, 'siren': asiren, 'owner': aowner, 'mmswap': amm}
         if a.get('trunkEdit') is not None:
             # TRUNKS OF ADDED CARS: the Trunks tab's edit of the car this add puts in, written once the car is there (an
             # edition car's trunk is the game's equipped row, never edited); the experimental rule is the trunks' below
@@ -5267,6 +5297,18 @@ def _build(v, ctx, gives, adds, upgrades=()):
             if rec_src is None:
                 raise fl.FeatureError('mod_no_record')
             rec_src, mod_rows = _mods_for_build(mh, rec_src, a['mods'])
+        mm_check = None
+        if a.get('mmswap'):                             # MY MODS: the studio's edits on an added car
+            if rec_src is None:
+                raise fl.FeatureError('mod_no_record')
+            before = set(_build_words(rec_src))
+            rec_src, sw_rows = _swap_for_build(mh, rec_src, a['mmswap'])
+            after = set(_build_words(rec_src))
+            mm_check = (after - before, before - after)
+            for item, slot_h in sw_rows:                # a performance row (engine, brake discs) in place of the build's own
+                eq = next((c[2] for c in child_specs + mod_rows if c[1] == slot_h), False)
+                child_specs = [c for c in child_specs if c[1] != slot_h]
+                mod_rows = [c for c in mod_rows if c[1] != slot_h] + [(item, slot_h, eq)]
         if a.get('siren'):                              # LIGHTS AND SIREN on an added police car (EXPERIMENTAL)
             if rec_src is None:
                 raise fl.FeatureError('mod_no_record')
@@ -5275,6 +5317,9 @@ def _build(v, ctx, gives, adds, upgrades=()):
             if rec_src is None:
                 raise fl.FeatureError('no_donor')
             rec_src = _with_spec(rec_src, POLICE_SPEC[mh])
+        if mm_check:                                    # MY MODS: checked against the record as it is written (a siren or
+            final = set(_build_words(rec_src))          # police spec after the swap may set a word of the same list)
+            mm_check = (mm_check[0] & final, mm_check[1] - final)
         block = guids.block(1 + len(sh['rows']) if sh else 1 + len(child_specs) + len(mod_rows))
         gguid = g['row']['guid'] if g['row'] is not None else garage_guid[(g['pid'], g['ambient'])]
         # a serial of its own, never the build's configuration hash: no row of the owner's game-written saves has a
@@ -5303,7 +5348,8 @@ def _build(v, ctx, gives, adds, upgrades=()):
             rows.append(_main_row(block[idx], block[0], item, slot_h, eq=eq))
         for idx, (item, slot_h, eq) in enumerate(mod_rows, 1 + len(child_specs)):
             rows.append(_main_row(block[idx], block[0], item, slot_h, eq=eq))
-        objects.append({'what': 'vehicle', 'add': a, 'rows': rows[first:], 'key': key, 'spot': _spot_id(g['pid'], g['ambient'], k)})
+        objects.append({'what': 'vehicle', 'add': a, 'rows': rows[first:], 'key': key, 'spot': _spot_id(g['pid'], g['ambient'], k),
+                        **({'mm_check': mm_check} if mm_check else {})})
     for u in upgrades:
         if not u['rows_spec']:
             continue
@@ -6423,6 +6469,11 @@ def _apply_main(b, req):
             raise fl.FeatureError('verify_failed')
         # an added car's mods (MODS): each slot asked holds exactly the part asked (or none for the stock), no tracker
         by_key = {r[K_REC_ID] & M32: r for r in new[len(old):]}
+        for o in objects:                                # MY MODS: the studio's edits on an added car are in its record
+            if o.get('mm_check') and o['key']:
+                got = set(record_words(bytes(by_key[o['key']][K_REC_BYTES]['$data'])) or ())
+                if not o['mm_check'][0] <= got or o['mm_check'][1] & got or got & set(TRACKER_WORDS):
+                    raise fl.FeatureError('verify_failed')
         for o in objects:
             a = o.get('add')
             if not a or not a.get('mods') or not o['key']:

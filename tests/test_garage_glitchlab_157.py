@@ -159,7 +159,9 @@ class Wiring(unittest.TestCase):
         self.assertEqual(sorted(rendered - handled), [])
 
     def test_no_pack_data(self):
-        self.assertNotIn('mm-hq', self.app)
+        # the high-quality car files (ui/mm-hq) are imported on each PC (engine/mmhq.py), never in the repo or a package
+        self.assertIn('/ui/mm-hq/', (ROOT / '.gitignore').read_text('utf-8'))
+        self.assertIn('rm -rf "$1/ui/mm-hq"', (ROOT / 'scripts' / 'package_release.sh').read_text('utf-8'))
         self.assertNotIn('cloudhexer', self.app.lower())
         self.assertNotIn('MM_LIV_COL', self.app)          # the fork's colour list, measured from files we don't use
 

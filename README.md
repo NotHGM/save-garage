@@ -500,6 +500,13 @@ with a phone layout, for every car parked in your garages, every car you are add
 - **From the fork too** (experimental): wheel and window glitch presets, glitch roulette, a Stickers tab, stacked
   liveries, aircraft and boat liveries, snorkels, smoke stacks, police spotlight looks and calling more kinds of
   vehicle.
+- **High-quality 3D models and the My Mods look** (from expcodes' fork, experimental): **Import 3D models** brings
+  high-quality car files from a folder or a zip on the PC that runs Save Garage into the studio. They stay on that PC
+  (`ui/mm-hq`) and are not part of Save Garage's download. A car with those files is drawn from them, and **Use
+  high-quality models** switches back to Save Garage's model. With them come his search over every part of every
+  vehicle, Discover, favourites, a randomizer, hover preview, and adding a car together with its studio edits.
+  **Studio look**, in the studio's first section 3D viewer, switches the studio between Save Garage's look (the default) and the look of his
+  fork; the My Mods look shows the Studio hall unless you picked a Background.
 - **Undo** and Redo for every change. Picks go through the Mod shop's own writes: each part goes into the car's record
   the way the game writes a mod-shop purchase, and is read back. You can look at everything with Experimental off;
   writing needs the Experimental switch at the top of the Garage tab. Not tested on a PS5 yet: keep a backup.
