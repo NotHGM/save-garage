@@ -9359,5 +9359,22 @@
 "System Settings, then Privacy & Security, then Files and Folders: allow Save Garage (or Terminal, if you start it from the zip).": "Sistem Ayarları, sonra Gizlilik ve Güvenlik, sonra Dosyalar ve Klasörler: Save Garage’a izin verin (zip’ten başlatıyorsanız Terminal’e).",
 "Check that you own Save Garage’s data folder.": "Save Garage’ın veri klasörünün sahibinin siz olduğunu kontrol edin.",
 "This happens after Save Garage was started once with sudo: its files then belong to root.": "Bu, Save Garage bir kez sudo ile başlatıldıktan sonra olur: dosyaları o zaman root’a ait olur.",
-"The file it was refused:": "Erişimi reddedilen dosya:"
+"The file it was refused:": "Erişimi reddedilen dosya:",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves ağınızdan gelen oturum açmaları sınırlıyor",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves şu anda ağınızdan gelen oturum açma isteklerini sınırlıyor. VPN ya da ortak bir Wi-Fi kullanıyorsanız, aynı ağdaki diğer kişiler de sayılır.",
+"Wait a few minutes, then press Sign in once.": "Birkaç dakika bekleyin, sonra Oturum aç’a bir kez basın.",
+"Pressing it again resets the wait.": "Tekrar basmak bekleme süresini baştan başlatır.",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves ağınızdan gelen oturum açmalarla meşgul",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves yeni bir kod istemeden önce {0} sn beklememizi istedi.",
+"You can press Sign in again in {0} s.": "{0} sn sonra Oturum aç’a yeniden basabilirsiniz.",
+"You can press Sign in again in about {0} min.": "Yaklaşık {0} dk sonra Oturum aç’a yeniden basabilirsiniz.",
+"Your GarlicSaves account": "GarlicSaves hesabınız",
+"Priority": "Öncelik",
+"Sign out of GarlicSaves": "GarlicSaves oturumunu kapat",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "Save Garage, görev biter bitmez GarlicSaves oturumunu kapatır.",
+"Stay signed in": "Oturum açık kalsın",
+"You can sign out on the computer Save Garage runs on.": "Oturumu, Save Garage’ın çalıştığı bilgisayarda kapatabilirsiniz.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "Oturumu kapatmak bu bilgisayardaki anahtarı unutturur, böylece başka bir GarlicSaves hesabıyla oturum açabilirsiniz. GarlicSaves uygulamalara bir anahtarı iptal etme yolu sunmuyor, bu yüzden Save Garage onu yalnızca unutur.",
+"Priority comes with the GarlicSaves account you sign in with.": "Öncelik, oturum açtığınız GarlicSaves hesabıyla gelir.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Çalışan bir görev var ve hâlâ GarlicSaves oturumunuza ihtiyaç duyuyor, bu yüzden Save Garage oturumu ortasında kapatmaz. Görev biter bitmez oturum kapatılsın mı?"
 }

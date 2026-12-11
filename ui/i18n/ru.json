@@ -9359,5 +9359,22 @@
 "System Settings, then Privacy & Security, then Files and Folders: allow Save Garage (or Terminal, if you start it from the zip).": "Системные настройки, затем Конфиденциальность и безопасность, затем Файлы и папки: разреши Save Garage (или Терминал, если запускаешь его из zip-архива).",
 "Check that you own Save Garage’s data folder.": "Проверь, что папка данных Save Garage принадлежит тебе.",
 "This happens after Save Garage was started once with sudo: its files then belong to root.": "Так бывает, если Save Garage однажды запустили через sudo: тогда его файлы принадлежат root.",
-"The file it was refused:": "Файл, в доступе к которому отказано:"
+"The file it was refused:": "Файл, в доступе к которому отказано:",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves ограничивает входы из твоей сети",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves сейчас ограничивает запросы на вход из твоей сети. Если ты пользуешься VPN или общим Wi-Fi, запросы других людей в этой сети тоже считаются.",
+"Wait a few minutes, then press Sign in once.": "Подожди несколько минут, затем нажми «Войти» один раз.",
+"Pressing it again resets the wait.": "Повторное нажатие запускает ожидание заново.",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves занят входами из твоей сети",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves попросил нас подождать {0} с, прежде чем просить новый код.",
+"You can press Sign in again in {0} s.": "Снова нажать «Войти» можно через {0} с.",
+"You can press Sign in again in about {0} min.": "Снова нажать «Войти» можно примерно через {0} мин.",
+"Your GarlicSaves account": "Твой аккаунт GarlicSaves",
+"Priority": "Приоритет",
+"Sign out of GarlicSaves": "Выйти из GarlicSaves",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "Save Garage выйдет из GarlicSaves, как только задача завершится.",
+"Stay signed in": "Остаться в системе",
+"You can sign out on the computer Save Garage runs on.": "Выйти можно на компьютере, на котором работает Save Garage.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "При выходе ключ забывается на этом компьютере, и ты можешь войти с другим аккаунтом GarlicSaves. GarlicSaves не даёт приложениям способа отозвать ключ, поэтому Save Garage просто забывает его.",
+"Priority comes with the GarlicSaves account you sign in with.": "Приоритет прилагается к аккаунту GarlicSaves, с которым ты входишь.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Идёт задача, которой ещё нужен твой вход в GarlicSaves, поэтому Save Garage не выйдет посреди неё. Выйти, как только она завершится?"
 }

@@ -9359,5 +9359,22 @@
 "System Settings, then Privacy & Security, then Files and Folders: allow Save Garage (or Terminal, if you start it from the zip).": "「システム設定」、「プライバシーとセキュリティ」、「ファイルとフォルダ」：Save Garage（zipから起動する場合はターミナル）を許可します。",
 "Check that you own Save Garage’s data folder.": "Save Garageのデータフォルダーの所有者が自分になっているか確認してください。",
 "This happens after Save Garage was started once with sudo: its files then belong to root.": "Save Garageを一度sudoで起動すると、こうなります。そのファイルの所有者がrootになるためです。",
-"The file it was refused:": "アクセスを拒否されたファイル："
+"The file it was refused:": "アクセスを拒否されたファイル：",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSavesがあなたのネットワークからのサインインを制限しています",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSavesは現在、あなたのネットワークからのサインイン要求を制限しています。VPNや共有Wi-Fiを使っている場合は、同じネットワークの他の人の分も数えられます。",
+"Wait a few minutes, then press Sign in once.": "数分待ってから、サインインを一度だけ押してください。",
+"Pressing it again resets the wait.": "もう一度押すと待ち時間が最初からになります。",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSavesはあなたのネットワークからのサインインで混み合っています",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSavesから、新しいコードを求める前に{0}秒待つよう求められました。",
+"You can press Sign in again in {0} s.": "{0}秒後にもう一度サインインを押せます。",
+"You can press Sign in again in about {0} min.": "約{0}分後にもう一度サインインを押せます。",
+"Your GarlicSaves account": "あなたのGarlicSavesアカウント",
+"Priority": "Priority",
+"Sign out of GarlicSaves": "GarlicSavesからサインアウト",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "タスクが終わりしだい、Save GarageはGarlicSavesからサインアウトします。",
+"Stay signed in": "サインインしたままにする",
+"You can sign out on the computer Save Garage runs on.": "サインアウトは、Save Garageが動いているコンピューターで行えます。",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "サインアウトすると、このコンピューターのキーが消えるので、別のGarlicSavesアカウントでサインインできます。GarlicSavesにはアプリがキーを取り消す方法がないため、Save Garageはキーを消すだけです。",
+"Priority comes with the GarlicSaves account you sign in with.": "Priorityは、サインインに使うGarlicSavesアカウントに付いています。",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "タスクの実行中で、まだGarlicSavesのサインインが必要なため、Save Garageは途中でサインアウトしません。終わりしだいサインアウトしますか？"
 }

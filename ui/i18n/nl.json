@@ -9359,5 +9359,22 @@
 "System Settings, then Privacy & Security, then Files and Folders: allow Save Garage (or Terminal, if you start it from the zip).": "Systeeminstellingen, dan Privacy en beveiliging, dan Bestanden en mappen: sta Save Garage toe (of Terminal, als je het vanuit de zip start).",
 "Check that you own Save Garage’s data folder.": "Controleer of de gegevensmap van Save Garage van jou is.",
 "This happens after Save Garage was started once with sudo: its files then belong to root.": "Dit gebeurt als Save Garage één keer met sudo is gestart: de bestanden zijn dan van root.",
-"The file it was refused:": "Het bestand dat geweigerd werd:"
+"The file it was refused:": "Het bestand dat geweigerd werd:",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves beperkt aanmeldingen vanaf je netwerk",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves beperkt op dit moment aanmeldverzoeken vanaf je netwerk. Gebruik je een VPN of gedeelde wifi, dan tellen de anderen daarop ook mee.",
+"Wait a few minutes, then press Sign in once.": "Wacht een paar minuten en druk dan één keer op Aanmelden.",
+"Pressing it again resets the wait.": "Nog eens drukken zet de wachttijd opnieuw in gang.",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves heeft het druk met aanmeldingen vanaf je netwerk",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves vroeg ons {0} s te wachten voordat we een nieuwe code vragen.",
+"You can press Sign in again in {0} s.": "Je kunt over {0} s weer op Aanmelden drukken.",
+"You can press Sign in again in about {0} min.": "Je kunt over ongeveer {0} min weer op Aanmelden drukken.",
+"Your GarlicSaves account": "Je GarlicSaves-account",
+"Priority": "Prioriteit",
+"Sign out of GarlicSaves": "Afmelden bij GarlicSaves",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "Save Garage meldt zich af bij GarlicSaves zodra de taak klaar is.",
+"Stay signed in": "Aangemeld blijven",
+"You can sign out on the computer Save Garage runs on.": "Je kunt je afmelden op de computer waarop Save Garage draait.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "Afmelden vergeet de sleutel op deze computer, zodat je je met een ander GarlicSaves-account kunt aanmelden. GarlicSaves geeft apps geen manier om een sleutel in te trekken, dus Save Garage vergeet hem alleen.",
+"Priority comes with the GarlicSaves account you sign in with.": "Prioriteit hoort bij het GarlicSaves-account waarmee je je aanmeldt.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Er loopt een taak die je GarlicSaves-aanmelding nog nodig heeft, dus Save Garage meldt zich niet halverwege af. Afmelden zodra hij klaar is?"
 }

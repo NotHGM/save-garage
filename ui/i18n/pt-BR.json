@@ -9359,5 +9359,22 @@
 "System Settings, then Privacy & Security, then Files and Folders: allow Save Garage (or Terminal, if you start it from the zip).": "Ajustes do Sistema, depois Privacidade e Segurança, depois Arquivos e Pastas: permita o Save Garage (ou o Terminal, se você o inicia pelo zip).",
 "Check that you own Save Garage’s data folder.": "Verifique se a pasta de dados do Save Garage é sua.",
 "This happens after Save Garage was started once with sudo: its files then belong to root.": "Isso acontece depois que o Save Garage foi iniciado uma vez com sudo: os arquivos dele passam a ser do root.",
-"The file it was refused:": "O arquivo que foi negado:"
+"The file it was refused:": "O arquivo que foi negado:",
+"GarlicSaves is limiting sign-ins from your network": "O GarlicSaves está limitando as entradas da sua rede",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "O GarlicSaves está limitando agora os pedidos de entrada vindos da sua rede. Se você usa uma VPN ou um Wi-Fi compartilhado, os outros que estão nele também contam.",
+"Wait a few minutes, then press Sign in once.": "Espere alguns minutos e depois aperte Entrar uma vez só.",
+"Pressing it again resets the wait.": "Apertar de novo reinicia a espera.",
+"GarlicSaves is busy with sign-ins from your network": "O GarlicSaves está ocupado com entradas da sua rede",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "O GarlicSaves pediu para esperarmos {0} s antes de pedir um código novo.",
+"You can press Sign in again in {0} s.": "Você pode apertar Entrar de novo em {0} s.",
+"You can press Sign in again in about {0} min.": "Você pode apertar Entrar de novo em cerca de {0} min.",
+"Your GarlicSaves account": "Sua conta do GarlicSaves",
+"Priority": "Prioridade",
+"Sign out of GarlicSaves": "Sair do GarlicSaves",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "O Save Garage sai do GarlicSaves assim que a tarefa terminar.",
+"Stay signed in": "Continuar conectado",
+"You can sign out on the computer Save Garage runs on.": "Você pode sair no computador em que o Save Garage está rodando.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "Sair esquece a chave neste computador, para você poder entrar com outra conta do GarlicSaves. O GarlicSaves não dá aos apps nenhum jeito de cancelar uma chave, então o Save Garage só a esquece.",
+"Priority comes with the GarlicSaves account you sign in with.": "A Prioridade vem com a conta do GarlicSaves com que você entra.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Uma tarefa está em andamento e ainda precisa da sua entrada no GarlicSaves, então o Save Garage não vai sair no meio dela. Sair assim que ela terminar?"
 }
