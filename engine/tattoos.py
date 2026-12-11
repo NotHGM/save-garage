@@ -589,7 +589,7 @@ def _add(b, adds):
                             'looks': ['%08x' % k for k in add_to], 'way': o['way'], 'experimental': True})
         if new_rows:
             n_items = len(items._column(invs[guns.NTH[who]][money.K_ITEMS]))
-            if items.item_over(n_items, len(new_rows)):
+            if items.item_over(n_items, len(new_rows), who):
                 raise items.item_limit(who, n_items, len(new_rows))
             new[who] = [(h, h == new_rows[-1]) for h in new_rows]   # the last new row takes the flag
             flags[who] = _flag_plan(st, rows, None)                  # from the row that had it

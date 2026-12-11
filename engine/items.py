@@ -126,9 +126,10 @@ PHONE, PHONE_SLOT = J('phone_mod_container'), J('slotid_phone_mods')
 ITEM_LIMIT, ITEM_MAX, ITEM_HEADROOM = money.ITEM_LIMIT, money.ITEM_MAX, money.ITEM_HEADROOM
 
 
-def item_over(n, add):
-    """money.item_over with this module's ITEM_MAX and ITEM_HEADROOM (barber.py and tattoos.py use these too)."""
-    return money.item_over(n, add, ITEM_MAX, ITEM_HEADROOM)
+def item_over(n, add, who=None):
+    """money.item_over with this module's ITEM_MAX and ITEM_HEADROOM (barber.py and tattoos.py use these too); who: the
+    character, for what it had when the edit began (money.edit_start)."""
+    return money.item_over(n, add, ITEM_MAX, ITEM_HEADROOM, who)
 
 
 def item_limit(who, n, add):
@@ -760,7 +761,7 @@ def apply(b, choice):
     for who, nth in sorted(((w, NTH[w]) for w in plans), key=lambda x: x[1]):      # Lucia's GUIDs first, then Jason's
         p = plans[who]
         n_items = len(_column(invs[nth][money.K_ITEMS]))
-        if item_over(n_items, len(p.rows)):
+        if item_over(n_items, len(p.rows), who):
             raise item_limit(who, n_items, len(p.rows))
         laid[who] = _layout(p, invs[nth], next_guid)
     t2 = t
@@ -861,7 +862,7 @@ def add_pocket_rows(b, who, ids, qty=1):
         view = guns._view(invs[nth], who)
     except fl.FeatureError as e:
         raise fl.FeatureError('items_layout' if str(e) == 'guns_layout' else str(e)) from e
-    if item_over(len(view['items']), len(ids)):
+    if item_over(len(view['items']), len(ids), who):
         raise item_limit(who, len(view['items']), len(ids))
     high, used, low = _console(invs)
     at = [low]

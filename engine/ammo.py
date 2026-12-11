@@ -188,7 +188,7 @@ def apply(b, choice):
         st = _State(invs[NTH[who]], who)                         # a damaged inventory or another layout: refused, nothing written
         add = [h for h in wanted if h not in st.rows]
         if add:
-            if money.item_over(len(st.view['items']), len(add), ITEM_MAX, ITEM_HEADROOM):
+            if money.item_over(len(st.view['items']), len(add), ITEM_MAX, ITEM_HEADROOM, who):
                 raise fl.FeatureError('item_limit', money.item_detail(who, len(st.view['items']), len(add), ITEM_MAX, ITEM_HEADROOM))
             plans[who] = (st, add)
     if not plans:

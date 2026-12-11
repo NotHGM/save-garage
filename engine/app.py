@@ -3021,6 +3021,9 @@ def completion_preview(slot, body):
     for part in ('guns', 'items', 'garage'):
         if body.get(part):
             edits[part] = body[part]
+    for part in ('removeItems', 'removeClothing', 'slotsCleanup'):    # 1.57.1: the room they make counts for the adds
+        if isinstance(body.get(part), dict) and body[part]:
+            edits[part] = body[part]
     b = slot_bytes(slot)
     try:
         nb, _ = savedit.apply(b, edits)
@@ -3031,10 +3034,11 @@ def completion_preview(slot, body):
                 savedit.apply(b, {'completion': {k: v}})
             except Exception:
                 failed.append(k)
+        rooms = {k: edits[k] for k in ('removeItems', 'removeClothing', 'slotsCleanup') if k in edits}
         for part in ('guns', 'items', 'garage'):
             if edits.get(part):
                 try:
-                    savedit.apply(b, {part: edits[part]})
+                    savedit.apply(b, dict(rooms, **{part: edits[part]}))
                 except Exception:
                     failed.append(part)
         if edits['stats']:
@@ -3125,6 +3129,11 @@ def slot_items(slot):
             out['removableClothing'] = removeclothes.status(b)
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['removableClothing'] = {'lucia': {'problem': 'items_layout'}, 'jason': {'problem': 'items_layout'}}
+        try:                                    # 1.57.1: what takes each character's inventory slots, and the bank rows
+            import invslots                     # the game never uses that Tools & hair can take out (invslots.py)
+            out['slots'] = invslots.status(b)
+        except Exception:                       # a save this can't read leaves the rest of the section working
+            out['slots'] = {'lucia': {'problem': 'items_layout'}, 'jason': {'problem': 'items_layout'}}
         try:                                    # what each gun holds, for its Remove buttons and Reset (gungear.py, GitHub #199)
             import gungear
             out['gunGear'] = gungear.read(b)
@@ -4441,6 +4450,10 @@ def patch_edits(body):
         if not isinstance(body['removeClothing'], dict):
             raise ValueError('removeClothing must be an object')
         edits['removeClothing'] = body['removeClothing']
+    if body.get('slotsCleanup'):                # bank rows the game never uses, taken out (invslots.py, 1.57.1, experimental)
+        if not isinstance(body['slotsCleanup'], dict):
+            raise ValueError('slotsCleanup must be an object')
+        edits['slotsCleanup'] = body['slotsCleanup']
     if body.get('fixVariants') is not None:     # owned weapon variants made equippable (weaponunlocks.py)
         if body['fixVariants'] is not True and body['fixVariants'] is not False:
             raise ValueError('fixVariants must be true or false')

@@ -423,9 +423,18 @@ def apply(b, edits):
     and armour, player.py's 'lucia', 'jason' and 'relationship', levels.py's 'levels', growth.py's 'growth', fog.py's
     'fog', radio.py's 'radio', phonecontacts.py's 'contacts', newsapp.py's 'news' and, while TELEPORT is on, teleport.py's 'teleport' (refused
     as bad_request otherwise). A bad_request names
-    the part and the field it was about (named)."""
+    the part and the field it was about (named).
+    An edit may leave a character's inventory with as many Items entries as it had when the edit began, when that is
+    more than money.item_cap's cap (money.edit_start), and the parts that take rows out (removeItems, removeClothing,
+    slotsCleanup) run before the parts that add them, so what they free counts for the adds (1.57.1, sviviid)."""
+    items0 = money.item_counts(b)                    # each inventory's Items entries before: item_note, the cap's floor
+    with money.edit_start({w: items0[n] for n, w in enumerate(('lucia', 'jason')) if n in items0}):
+        return _apply(b, edits, items0)
+
+
+def _apply(b, edits, items0):
+    """apply's parts, in order, under its money.edit_start."""
     fix_log = []
-    items0 = money.item_counts(b)                    # each inventory's Items entries before: item_note
     if edits.get('fixInventory'):                    # first: a character's inventory repaired (invrepair.py, experimental), so the
         import invrepair                             # parts below that refuse a damaged inventory can work on the repaired one
         b, fix_log = _step('fixInventory', invrepair.apply, b, edits['fixInventory'])
@@ -448,6 +457,22 @@ def apply(b, edits):
         except Exception as e:                       # a path that no longer exists, for example
             raise SaveError('stale_item') from e
         log += rlog
+    # 1.57.1: the parts that only take rows out go before every part that adds some (the Garage, guns, Wardrobe items,
+    # consumables, ammo, outfits), so the room they make counts there (sviviid: removals and a car in one edit were
+    # refused, the Garage checking the count from before the removals). They come after the ammo, money and Save data
+    # edits, which name rows by their index as the save was read.
+    if edits.get('removeItems'):                      # take out the shop cosmetics (hair, make-up, tattoos) that break the shops
+        import items
+        b, rlog = _step('removeItems', items.remove, b, edits['removeItems'])
+        log += rlog
+    if edits.get('removeClothing'):                   # take owned garments back out of the wardrobe (removeclothes.py, #129, experimental)
+        import removeclothes                          # (before the Wardrobe's adds: "all" no longer takes out a garment added now)
+        b, rlog = _step('removeClothing', removeclothes.apply, b, edits['removeClothing'])
+        log += rlog
+    if edits.get('slotsCleanup'):                     # rows the game never uses (invslots.py, 1.57.1, experimental)
+        import invslots
+        b, rlog = _step('slotsCleanup', invslots.apply, b, edits['slotsCleanup'])
+        log += rlog
     if edits.get('garage'):                          # vehicles and properties, garage.py's choice ({'add': [...], 'properties':
         import garage                                # {'give': [...]}, 'remove': [...], 'replace': [...], 'experimental': bool}); before Completion
         b, glog = _step('garage', garage.apply, b, edits['garage'])
@@ -460,18 +485,10 @@ def apply(b, edits):
         import items
         b, ilog = _step('items', items.apply, b, edits['items'])
         log += ilog
-    if edits.get('removeItems'):                      # take out the shop cosmetics (hair, make-up, tattoos) that break the shops
-        import items
-        b, rlog = _step('removeItems', items.remove, b, edits['removeItems'])
-        log += rlog
     if edits.get('nails'):                            # the nail salon (nails.py, experimental): keep one manicure/pedicure
         import nails                                  # row (taking the others out) or take them all out, through items.remove
         b, nlog = _step('nails', nails.apply, b, edits['nails'])
         log += nlog
-    if edits.get('removeClothing'):                   # take owned garments back out of the wardrobe (removeclothes.py, #129, experimental)
-        import removeclothes
-        b, rlog = _step('removeClothing', removeclothes.apply, b, edits['removeClothing'])
-        log += rlog
     if edits.get('fixVariants'):                     # weapon variants owned but locked (added by 1.44.0 or earlier):
         import weaponunlocks                         # their unlock state to the owned one, 15 (PS5-confirmed by Necrul)
         b, vlog = _step('fixVariants', weaponunlocks.apply, b, edits['fixVariants'])

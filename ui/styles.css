@@ -1018,6 +1018,12 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .wd-tool-sec { padding: var(--sg-space-4); border-radius: var(--sg-radius-lg, var(--sg-radius-md)); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); box-shadow: var(--sg-elev-1); min-width: 0; }
 .wd-fixes-wrap { display: grid; gap: var(--sg-space-4); }
 .wd-fixes-wrap .wd-foot { margin: 0; padding: var(--sg-space-4); border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); }
+/* 1.57.1: Tools & hair's Inventory slots (wdSlotsPanel): what takes a character's slots, the most first */
+.wd-slots-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-width: 34rem; }
+.wd-slots-list li { display: flex; justify-content: space-between; gap: var(--sg-space-3); padding: 4px 0; border-bottom: 1px solid var(--sg-line-1); }
+.wd-slots-list li:last-child { border-bottom: 0; }
+.wd-slots-list b { font-variant-numeric: tabular-nums; }
+.wd-slots-bank { display: grid; gap: var(--sg-space-2); margin-top: var(--sg-space-2); }
 .oe-kit-row { display: flex; align-items: center; gap: .65rem; min-width: 0; }
 
 /* Story hairstyles visual card grid: equal-height cards that wrap at every width. Each card holds its picture (when
