@@ -3076,7 +3076,7 @@ def is_ps5_session():
 def completion_readers(b, parts=None):
     """(key, reader) for every part of the Completion tab. The checklist comes last: run in order with parts = the dict
     the results go into, it checks each line against the other parts' items (itemsAgree) without reading them again."""
-    import compendium, discovery, challenges, gyms, activities, checklist, tasks, gangs, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards, storyblock
+    import compendium, discovery, challenges, gyms, activities, checklist, tasks, gangs, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards, storyblock, encounters
     import collectibles2 as collectibles
     readers = [('stunts', lambda: savedit.stunts(savedit.section(b, money.SEC_STAT))), ('compendium', lambda: compendium.read(b)),
                ('discovery', lambda: discovery.read(b)), ('challenges', lambda: challenges.read(b)), ('gyms', lambda: gyms.read(b)),
@@ -3087,6 +3087,7 @@ def completion_readers(b, parts=None):
                ('hideoutWatches', lambda: hideoutwatches.read(b)), ('heistPrep', lambda: heistprep.read(b)),
                ('shopIntros', lambda: shopintros.read(b)),
                ('rangeRewards', lambda: rangerewards.read(b)), ('storyBlock', lambda: storyblock.read(b)),
+               ('encounters', lambda: encounters.read(b)),
                ('cheats', lambda: challenges.read_cheats(b))]
     if is_ps5_session():
         readers.append(('sidemissions', lambda: sidemissions.read(b)))

@@ -8830,5 +8830,21 @@
 "Imported {0} favourites.": "تم استيراد {0} من المفضلة.",
 "Nothing new to import: you have these favourites already.": "لا شيء جديد للاستيراد: لديك هذه المفضلة بالفعل.",
 "That isn’t a Save Garage favourites file.": "هذا ليس ملف مفضلة من Save Garage.",
-"This browser has no room left for more favourites.": "لم يعد في هذا المتصفح مكان لمزيد من المفضلة."
+"This browser has no room left for more favourites.": "لم يعد في هذا المتصفح مكان لمزيد من المفضلة.",
+"Experimental: tested on a PS5 by a player": "تجريبي: اختبره لاعب على PS5",
+"Experimental: tested on an Xbox by a player": "تجريبي: اختبره لاعب على Xbox",
+"Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.": "اختبره obossip-pixel على PS5: ظهرت مربعات التحديات والوقت المرجعي محددة على خريطة اللعبة.",
+"No records of it in this save yet: it hasn’t come up, so there is nothing to reset.": "لا توجد سجلات له في هذا الحفظ بعد: لم يظهر بعد، فلا شيء لإعادة ضبطه.",
+"Records in this save: {0}. Never ending: {1}. Running out on their own: {2}. Free: {3}.": "السجلات في هذا الحفظ: {0}. لا تنتهي أبدًا: {1}. تنتهي من تلقاء نفسها: {2}. متاحة: {3}.",
+"Nothing to reset: it can come back on its own.": "لا شيء لإعادة ضبطه: يمكن أن يعود من تلقاء نفسه.",
+"Reset the cooldowns that never end": "إعادة ضبط فترات الانتظار التي لا تنتهي",
+"Street encounters": "مواجهات الشارع",
+"Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.": "بعض مواجهات الشارع، مثل Dumpster Lawyer، تتوقف عن الظهور بعد أن تلعبها: تعطي اللعبة كل سجل منها فترة انتظار لا تنتهي أبدًا.",
+"This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "هذا يمسح فترات الانتظار تلك، فتستطيع اللعبة بدء المواجهة من جديد. لا يُحذف أي سجل، وتبقى فترة الانتظار التي تنتهي من تلقاء نفسها كما هي، ويبقى عدد مرات لقائك بالمواجهة كما هو.",
+"Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "اختبره لاعب على Xbox مع Dumpster Lawyer: ظهر من جديد عند حاوية قمامة، وعاد الاختباء في حاويته يعمل.",
+"Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "غير معروف بعد: هل يعود سلاحه Dumpster K17 MCD من جديد. لم يُختبر على PS5 بعد.",
+"Nothing to reset in this save": "لا شيء لإعادة ضبطه في هذا الحفظ",
+"1 can be reset": "يمكن إعادة ضبط واحدة",
+"Street encounter reset: {0} (experimental)": "إعادة ضبط مواجهة شارع: {0} (تجريبي)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "عائلات المواجهات الأخرى في هذا الحفظ: {0}. سجلاتها: {1}، التي لا تنتهي أبدًا: {2}. لا تُعرض، لأن أيًا منها لم يُختبر بعد."
 }

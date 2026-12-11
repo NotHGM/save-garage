@@ -8830,5 +8830,21 @@
 "Imported {0} favourites.": "お気に入りを{0}件読み込みました。",
 "Nothing new to import: you have these favourites already.": "新しく読み込むものはありません。これらのお気に入りはすでにあります。",
 "That isn’t a Save Garage favourites file.": "これは Save Garage のお気に入りファイルではありません。",
-"This browser has no room left for more favourites.": "このブラウザにはもうお気に入りを保存する空きがありません。"
+"This browser has no room left for more favourites.": "このブラウザにはもうお気に入りを保存する空きがありません。",
+"Experimental: tested on a PS5 by a player": "実験的：プレイヤーがPS5でテスト済み",
+"Experimental: tested on an Xbox by a player": "実験的：プレイヤーがXboxでテスト済み",
+"Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.": "obossip-pixelがPS5でテスト：ゲームのマップでチャレンジのチェックボックスと基準タイム突破にチェックが付いていました。",
+"No records of it in this save yet: it hasn’t come up, so there is nothing to reset.": "このセーブにはまだ記録がありません：まだ発生していないので、リセットするものはありません。",
+"Records in this save: {0}. Never ending: {1}. Running out on their own: {2}. Free: {3}.": "このセーブの記録：{0}。終わらない：{1}。自然に終わる：{2}。空き：{3}。",
+"Nothing to reset: it can come back on its own.": "リセットするものはありません：自然に再び発生します。",
+"Reset the cooldowns that never end": "終わらないクールダウンをリセット",
+"Street encounters": "ストリートイベント",
+"Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.": "Dumpster Lawyerのように、一度プレイすると発生しなくなるストリートイベントがあります：ゲームがその各記録に終わらないクールダウンを付けるためです。",
+"This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "これらのクールダウンを消して、ゲームがイベントを再び開始できるようにします。記録は削除されず、自然に終わるクールダウンはそのまま残り、イベントに遭遇した回数も変わりません。",
+"Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "プレイヤーがXboxでDumpster Lawyerをテスト：ゴミ箱のそばで再び現れ、彼のゴミ箱に隠れることも再びできました。",
+"Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "まだ不明：彼のDumpster K17 MCDが再びもらえるかどうか。まだPS5で検証していません。",
+"Nothing to reset in this save": "このセーブにはリセットするものがありません",
+"1 can be reset": "1件をリセットできます",
+"Street encounter reset: {0} (experimental)": "ストリートイベントをリセット：{0}（実験的）",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "このセーブのほかのイベント系統：{0}。その記録：{1}、終わらないもの：{2}。まだどれもテストされていないため、表示していません。"
 }

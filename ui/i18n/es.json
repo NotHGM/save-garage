@@ -8830,5 +8830,21 @@
 "Imported {0} favourites.": "{0} favoritos importados.",
 "Nothing new to import: you have these favourites already.": "Nada nuevo que importar: ya tienes estos favoritos.",
 "That isn’t a Save Garage favourites file.": "Eso no es un archivo de favoritos de Save Garage.",
-"This browser has no room left for more favourites.": "Este navegador no tiene más espacio para favoritos."
+"This browser has no room left for more favourites.": "Este navegador no tiene más espacio para favoritos.",
+"Experimental: tested on a PS5 by a player": "Experimental: probado en una PS5 por un jugador",
+"Experimental: tested on an Xbox by a player": "Experimental: probado en una Xbox por un jugador",
+"Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.": "Probado en una PS5 por obossip-pixel: las casillas de los desafíos y el tiempo de referencia superado aparecieron marcados en el mapa del juego.",
+"No records of it in this save yet: it hasn’t come up, so there is nothing to reset.": "Todavía no hay registros de él en esta partida: aún no ha aparecido, así que no hay nada que restablecer.",
+"Records in this save: {0}. Never ending: {1}. Running out on their own: {2}. Free: {3}.": "Registros en esta partida: {0}. Sin fin: {1}. Se acaban solos: {2}. Libres: {3}.",
+"Nothing to reset: it can come back on its own.": "Nada que restablecer: puede volver por sí solo.",
+"Reset the cooldowns that never end": "Restablecer los tiempos de espera que no terminan",
+"Street encounters": "Encuentros callejeros",
+"Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.": "Algunos encuentros callejeros, como el Dumpster Lawyer, dejan de aparecer una vez que los has jugado: el juego da a cada uno de sus registros un tiempo de espera que no termina nunca.",
+"This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "Esto borra esos tiempos de espera, para que el juego pueda iniciar el encuentro de nuevo. No se elimina ningún registro, un tiempo de espera que se acaba solo se deja como está, y las veces que te has cruzado con el encuentro siguen igual.",
+"Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "Probado en una Xbox por un jugador con el Dumpster Lawyer: volvió a aparecer en un contenedor, y esconderse en su contenedor volvió a funcionar.",
+"Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "Aún no se sabe: si su Dumpster K17 MCD vuelve a darse. Aún no probado en una PS5.",
+"Nothing to reset in this save": "Nada que restablecer en esta partida",
+"1 can be reset": "1 se puede restablecer",
+"Street encounter reset: {0} (experimental)": "Encuentro callejero restablecido: {0} (experimental)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "Otras familias de encuentros en esta partida: {0}. Sus registros: {1}, sin fin: {2}. No se ofrecen, porque ninguna está probada todavía."
 }

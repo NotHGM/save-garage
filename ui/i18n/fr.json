@@ -8830,5 +8830,21 @@
 "Imported {0} favourites.": "{0} favoris importés.",
 "Nothing new to import: you have these favourites already.": "Rien de nouveau à importer : tu as déjà ces favoris.",
 "That isn’t a Save Garage favourites file.": "Ce n’est pas un fichier de favoris de Save Garage.",
-"This browser has no room left for more favourites.": "Ce navigateur n’a plus de place pour d’autres favoris."
+"This browser has no room left for more favourites.": "Ce navigateur n’a plus de place pour d’autres favoris.",
+"Experimental: tested on a PS5 by a player": "Expérimental : testé sur PS5 par un joueur",
+"Experimental: tested on an Xbox by a player": "Expérimental : testé sur Xbox par un joueur",
+"Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.": "Testé sur PS5 par obossip-pixel : les cases des défis et le temps de référence battu apparaissaient cochés sur la carte du jeu.",
+"No records of it in this save yet: it hasn’t come up, so there is nothing to reset.": "Pas encore d’enregistrement dans cette sauvegarde : la rencontre n’a pas encore eu lieu, il n’y a donc rien à réinitialiser.",
+"Records in this save: {0}. Never ending: {1}. Running out on their own: {2}. Free: {3}.": "Enregistrements dans cette sauvegarde : {0}. Sans fin : {1}. Se terminent d’eux-mêmes : {2}. Libres : {3}.",
+"Nothing to reset: it can come back on its own.": "Rien à réinitialiser : elle peut revenir d’elle-même.",
+"Reset the cooldowns that never end": "Réinitialiser les délais qui ne finissent jamais",
+"Street encounters": "Rencontres de rue",
+"Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.": "Certaines rencontres de rue, comme le Dumpster Lawyer, ne reviennent plus une fois jouées : le jeu donne à chacun de leurs enregistrements un délai qui ne finit jamais.",
+"This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "Cette option efface ces délais, pour que le jeu puisse relancer la rencontre. Aucun enregistrement n’est supprimé, un délai qui se termine de lui-même reste tel quel, et le nombre de fois où tu as croisé la rencontre ne change pas.",
+"Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "Testé sur Xbox par un joueur avec le Dumpster Lawyer : il est réapparu près d’une benne, et se cacher dans sa benne fonctionnait de nouveau.",
+"Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "Pas encore connu : si son Dumpster K17 MCD est de nouveau donné. Pas encore testé sur PS5.",
+"Nothing to reset in this save": "Rien à réinitialiser dans cette sauvegarde",
+"1 can be reset": "1 peut être réinitialisée",
+"Street encounter reset: {0} (experimental)": "Rencontre de rue réinitialisée : {0} (expérimental)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "Autres familles de rencontres dans cette sauvegarde : {0}. Leurs enregistrements : {1}, sans fin : {2}. Elles ne sont pas proposées, car aucune n’est encore testée."
 }

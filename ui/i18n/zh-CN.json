@@ -8833,5 +8833,21 @@
 "Imported {0} favourites.": "已导入 {0} 个收藏。",
 "Nothing new to import: you have these favourites already.": "没有新的内容可导入：这些收藏你已经有了。",
 "That isn’t a Save Garage favourites file.": "这不是 Save Garage 的收藏文件。",
-"This browser has no room left for more favourites.": "此浏览器已没有空间保存更多收藏。"
+"This browser has no room left for more favourites.": "此浏览器已没有空间保存更多收藏。",
+"Experimental: tested on a PS5 by a player": "实验性：已由玩家在 PS5 上测试",
+"Experimental: tested on an Xbox by a player": "实验性：已由玩家在 Xbox 上测试",
+"Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.": "已由 obossip-pixel 在 PS5 上测试：游戏地图上的挑战勾选框和打破标准时间都显示为已勾选。",
+"No records of it in this save yet: it hasn’t come up, so there is nothing to reset.": "此存档中还没有它的记录：它还没出现过，所以没有可重置的内容。",
+"Records in this save: {0}. Never ending: {1}. Running out on their own: {2}. Free: {3}.": "此存档中的记录：{0}。永不结束：{1}。会自行结束：{2}。空闲：{3}。",
+"Nothing to reset: it can come back on its own.": "没有可重置的内容：它会自行再次出现。",
+"Reset the cooldowns that never end": "重置永不结束的冷却",
+"Street encounters": "街头遭遇",
+"Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.": "有些街头遭遇（例如 Dumpster Lawyer）在你玩过之后就不再出现：游戏会给它们的每条记录一个永不结束的冷却。",
+"This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "此选项会清除这些冷却，让游戏可以再次开始这个遭遇。不会删除任何记录，会自行结束的冷却保持不变，你遇到这个遭遇的次数也保持不变。",
+"Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "已由玩家在 Xbox 上用 Dumpster Lawyer 测试：他在垃圾箱旁再次出现，躲进他的垃圾箱也再次可行。",
+"Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "尚不清楚：他的 Dumpster K17 MCD 是否会再次给出。尚未在 PS5 上测试。",
+"Nothing to reset in this save": "此存档中没有可重置的内容",
+"1 can be reset": "可重置 1 个",
+"Street encounter reset: {0} (experimental)": "已重置街头遭遇：{0}（实验性）",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "此存档中的其他遭遇类别：{0}。它们的记录：{1}，永不结束的：{2}。由于均未经过测试，因此不提供。"
 }

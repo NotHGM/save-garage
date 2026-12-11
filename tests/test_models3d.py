@@ -16,11 +16,13 @@ import email.message
 import hashlib
 import io
 import json
+import os
 import re
 import struct
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
@@ -137,6 +139,11 @@ class Checks(unittest.TestCase):
 
 class Endpoints(unittest.TestCase):
     def setUp(self):
+        # no grant asked (engine/assetgrant.py): tests/conftest.py sets this for pytest only, so a run under unittest
+        # asked Grants.get, got {'state': 'no_token'} (no relay.token in a checkout) and test_index saw a 'gate'
+        env = mock.patch.dict(os.environ, {'SAVEGARAGE_ASSET_GRANT_URL': 'off'})
+        env.start()
+        self.addCleanup(env.stop)
         self.cfg = dict(app.CFG)
         self.saved = []
         self._save = app.save_config
