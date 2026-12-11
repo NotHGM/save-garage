@@ -1275,7 +1275,7 @@ export class Viewer {
   // what the last frame cost: {ms (CPU time to submit it), calls, triangles, at, frames}
   stats() { return {...this.frameInfo}; }
   // the studio's image-based light (the new Wardrobe's neutral mood), made here on first use and kept: a dark room with
-  // a large warm softbox at the front left, a wide fill at the right, two rim strips behind and a soft top light, the
+  // a large softbox (a touch warm) at the front left, a wide fill at the right, two rim strips behind and a soft top light, the
   // same places as its lights, so leather, eyes and skin reflect the lamps that light them
   studioEnv() {
     if (this.studioMap || !this.renderer) return this.studioMap || null;
@@ -1308,14 +1308,15 @@ export class Viewer {
 }
 
 // the studio room behind studioEnv(): emissive panels (brighter than white: the environment is drawn in linear light)
+// (1.58: the key and top panels near white, so a gray garment stays gray in the reflections and the soft light)
 // in a dark grey room. Directions as the new Wardrobe's lights give them: az degrees around the character from its
 // front (+z), positive to the camera's right, el degrees up
 export const STUDIO_PANELS = Object.freeze([
-  {az: -42, el: 28, w: 1.7, h: 2.1, c: [1, 0.95, 0.89], i: 7},       // key, front left
+  {az: -42, el: 28, w: 1.7, h: 2.1, c: [1, 0.98, 0.95], i: 7},       // key, front left
   {az: 55, el: 8, w: 2.6, h: 2.2, c: [0.86, 0.92, 1], i: 1.7},        // fill, right
   {az: -135, el: 18, w: 0.55, h: 2.4, c: [0.7, 0.82, 1], i: 4.5},     // rim, behind left (cool)
   {az: 138, el: 16, w: 0.55, h: 2.4, c: [1, 0.8, 0.68], i: 3.8},      // rim, behind right (warm)
-  {az: 0, el: 78, w: 1.6, h: 1.6, c: [1, 0.98, 0.95], i: 1.6},        // top
+  {az: 0, el: 78, w: 1.6, h: 1.6, c: [1, 1, 1], i: 1.6},              // top
 ]);
 function studioRoom() {
   const scene = new THREE.Scene();

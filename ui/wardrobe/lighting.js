@@ -41,11 +41,13 @@ export const DEFAULTS = Object.freeze({mood: 'neutral', backdrop: 'gradient', co
 // shadow's darkness, tint: the backdrop colour it suggests, mono: grey picture, studio: the viewer's studio environment
 // (Viewer.studioEnv) instead of its room's, tone: 'neutral' for Neutral tone mapping (else the view's ACES).
 export const RIGS = Object.freeze({
-  // the studio (1.57 studio pass): a large warm key at the front left, a soft fill at the right, a cool and a warm rim
+  // the studio (1.57 studio pass): a large key (a touch warm) at the front left, a soft fill at the right, a cool and a warm rim
   // behind, a little top light; the viewer's studio environment (the same lamps as reflections) and Neutral tone mapping
-  neutral: {lights: [{c: '#fff1e2', i: 2.7, az: -42, el: 28}, {c: '#dbe6ff', i: 0.5, az: 55, el: 8}, {c: '#b8d2ff', i: 1.6, az: -135, el: 18},
-    {c: '#ffcfb3', i: 1.25, az: 138, el: 16}, {c: '#fffaf2', i: 0.4, az: 0, el: 78}],
-    hemi: null, env: 0.9, exposure: 1.6, ground: 0.42, tint: '#1b222b', studio: true, tone: 'neutral'},
+  // (1.58: white balanced on the front and exposed so a front-lit fabric shows its own colour: a light gray T-shirt of
+  // swatch 186 reads about 186 on the chest, not 229 and orange as with exposure 1.6 under a warm key; research/wardrobeprints-158)
+  neutral: {lights: [{c: '#fff8f2', i: 2.7, az: -42, el: 28}, {c: '#e6edff', i: 0.8, az: 55, el: 8}, {c: '#b8d2ff', i: 1.6, az: -135, el: 18},
+    {c: '#ffcfb3', i: 1.25, az: 138, el: 16}, {c: '#ffffff', i: 0.4, az: 0, el: 78}],
+    hemi: null, env: 0.9, exposure: 1, ground: 0.42, tint: '#1b222b', studio: true, tone: 'neutral'},
   daylight: {lights: [{c: '#fff6e6', i: 3, az: 25, el: 62}, {c: '#cfe2ff', i: 0.5, az: -90, el: 20}, {c: '#ffffff', i: 1, az: 180, el: 30}],
     hemi: ['#bcd9ff', '#c9b48f', 0.6], env: 0.9, exposure: 1, ground: 0.38, tint: '#8fb8d8'},
   sunset: {lights: [{c: '#ff9a4d', i: 3, az: 70, el: 12}, {c: '#6a6cff', i: 0.45, az: -70, el: 20}, {c: '#ff5f7a', i: 2.2, az: -150, el: 15}],
