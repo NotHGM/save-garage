@@ -8690,5 +8690,10 @@
 "The tabs above hold its parts: Paint (paint, livery, finishes), Wheels, Body (bumpers, spoiler, hood, roof), Lights (lights and window tint), Interior, Plate (plate text, design and frame), Trunk, Merge (parts from other cars) and More (engine and other parts).": "위쪽 탭에 부품이 있습니다: 도색(색상, 리버리, 마감), 휠, 차체(범퍼, 스포일러, 보닛, 지붕), 조명(조명과 윈도 틴트), 실내, 번호판(문구, 디자인, 프레임), 트렁크, 합치기(다른 차량의 부품), 더 보기(엔진과 기타 부품).",
 "Car has the Experimental switch, Force any part, Undo changes to this car and the 3D view’s look.": "차량 탭에는 실험적 스위치, 아무 부품이나 강제 적용, 이 차량의 변경 취소, 3D 보기의 모습이 있습니다.",
 "Click a row to open its list, then a part to fit it. Undo and Redo are at the top, Done closes the studio.": "행을 클릭해 목록을 열고, 부품을 클릭해 장착합니다. 되돌리기와 다시 실행은 위쪽에 있고, 완료를 누르면 스튜디오가 닫힙니다.",
-"Nothing is written until you select Save edits at the bottom of the page.": "페이지 아래의 편집 저장을 선택하기 전에는 아무것도 기록되지 않습니다."
+"Nothing is written until you select Save edits at the bottom of the page.": "페이지 아래의 편집 저장을 선택하기 전에는 아무것도 기록되지 않습니다.",
+"This computer needs a main IPv6 address, one that starts with {0} or {1}. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.": "이 컴퓨터에는 {0} 또는 {1}(으)로 시작하는 기본 IPv6 주소가 필요해요. 네트워크의 IPv6를 자동으로 설정하거나, 공유기에서 IPv6를 켜거나, 이 컴퓨터를 인터넷 제공업체의 공유기에 연결하거나, 휴대폰 핫스팟을 사용하세요.",
+"Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "IPv4로 보내기가 이미 켜져 있지만, 이 PS5는 세이브를 IPv6로 받으려 하고 IPv4 응답을 받지 않아요. 이 PS5에는 IPv4가 맞지 않는 설정이에요.",
+"This computer has no main IPv6 address on the network it uses for the PS5.": "이 컴퓨터는 PS5에 쓰는 네트워크에 기본 IPv6 주소가 없어요.",
+"Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "그런 다음 여기서 취소를 선택하고, 보내기가 실패할 때에서 IPv4로 보내기를 끄고 기본 IPv6 주소로 보내기를 켠 다음 다시 보내세요.",
+"Send over your main IPv6 address": "기본 IPv6 주소로 보내기"
 }

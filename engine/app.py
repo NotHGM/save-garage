@@ -1754,7 +1754,7 @@ def start_job(kind, fn, slots=None):
                    wait=None, log=[], slotFile=None, slotFiles=list(slots) if slots else None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
                    skipped=None, saved=None,
                    started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None,
-                   ps5=None, activeMono=time.monotonic())
+                   ps5=None, ps5Answer=None, activeMono=time.monotonic())
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
         JOB.pop('keyNote', None)                # a send-back that skipped the line for the other key sources
         CANCEL.clear()
@@ -5949,6 +5949,23 @@ def transfer_path_note(line):
     return None
 
 
+def ps5_answer(low):
+    """1.58.0 (GitHub #305): the answer the PS5 got to its console-info request, from the transfer tool's line (lower
+    case), for the page's "PS5 connected" checklist (state.job.ps5Answer): 'newer' (it asked for the newer answer and got
+    it, its data over IPv6), 'older' (it asked for the newer answer and got the older one: Send over IPv4, the automatic
+    IPv4 fallback or a pinned IPv4 address), 'legacy' (it asked for the older answer). None for any other line. Only what
+    the page says changes with it."""
+    if not low.startswith('[compat] '):
+        return None
+    if low.startswith('[compat] the ps5 asked for the newer console info'):
+        return 'newer'
+    if low.startswith(('[compat] ipv4 fallback', '[compat] ipv4 send-back', '[compat] pinned ipv4 data address')):
+        return 'older'
+    if low.startswith('[compat] legacy console info'):
+        return 'legacy'
+    return None
+
+
 def data_address_note(line):
     """The transfer tool's lines for the data address a console-info answer gives the PS5, and for its data connections,
     as Show details lines (issue #158): which kind of address (IPv4, link-local or global IPv6, never the address
@@ -6543,8 +6560,11 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             seen = 'control'
         if '[data] connection from' in low:
             seen = 'data'
+        answer = ps5_answer(low)
         with LOCK:
             JOB['ps5'] = seen
+            if answer:
+                JOB['ps5Answer'] = answer
         # anything the PS5 sends or asks for on the data connection is progress; its close isn't (after a close before
         # any file the watchdog stays off, below)
         if (low.startswith('[data] ') and not low.startswith(('[data] session ended', '[data] connection ended'))
@@ -6886,6 +6906,11 @@ def public_state(polling=False):
             s['console']['sendIpv4'] = {'worked': bool(rec.get('worked'))} if rec else None
             # 1.57.0 (#286): this PS5 stalled on the link-local address and this computer has no global IPv6 for it
             s['console']['ipv6Path'] = ipv6_path(STATE['console'])
+            # 1.58.0 (#305): while a send-back runs, whether this computer has a global IPv6 address on the network it uses
+            # for the PS5 (True, False, None when it can't tell), for the "PS5 connected" checklist's advice
+            if JOB.get('kind') == 'upload' and JOB.get('status') == 'running' and STATE['console'].get('host'):
+                net = computer_ipv6(STATE['console']['host'])
+                s['console']['globalIpv6'] = net['global'] if net else None
         s['job'] = json.loads(json.dumps(JOB)); s['job']['log'] = s['job']['log'][-40:]
         now = time.time()
         for c in (s['job'].get('crypto') or {}).values():      # seconds since the save job started, for the page

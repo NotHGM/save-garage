@@ -22266,13 +22266,44 @@
   // NW-102264-5, which the network on this computer or at home nearly always causes. The checklist goes once the
   // transfer moves on.
   const STALL_MS = 60000;
+  // 1.58.0 (GitHub #305, Linux, 1.57.0): the checklist ended with "turn on Send over IPv4" even with it on and the PS5
+  // turning that answer down. Its advice now comes from what this send shows: the answer the PS5 got (state.job.ps5Answer,
+  // engine ps5_answer: 'older' is the IPv4 answer to a PS5 that asked for the newer one), whether a data connection came
+  // (job.ps5 'data'), this PS5's earlier stall on link-local (state.console.ipv6Path) and whether this computer has a
+  // main IPv6 address (state.console.globalIpv6: true, false, null when it can't tell). 'ipv4': turn Send over IPv4 on,
+  // as before; 'on': it is on already and nothing says the PS5 turns it down; 'refused': it is on and the PS5 asked for
+  // IPv6 and opened no data connection, so IPv4 is the wrong switch; 'v6': it is off and this PS5 is known to need IPv6.
+  function stallIpv4(st) {
+    const job = st?.job || {}, con = st?.console || {};
+    const on = !!S.ipv4 || (!!con.sendIpv4 && !S.globalIpv6);
+    if (job.ps5Answer === 'older' && job.ps5 !== 'data') return 'refused';
+    if (on) return 'on';
+    return con.ipv6Path && job.ps5 !== 'data' ? 'v6' : 'ipv4';
+  }
+  const V6_GET = 'This computer needs a main IPv6 address, one that starts with 2 or 3. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.';
+  // the steps for a PS5 that needs IPv6: a main IPv6 address (unless this computer has one), the PS5 fully off and on,
+  // then the switches, last, because Cancel takes this card away
+  function stallV6(st, why) {
+    const con = st?.console || {}, none = con.globalIpv6 === false || !!con.ipv6Path;
+    return `<div>${why === 'refused' ? 'Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.'
+        : 'This PS5 needs IPv6 on your network to take the save back.'}</div>
+        ${none ? '<div>This computer has no main IPv6 address on the network it uses for the PS5.</div>' : ''}
+        <ol>${con.globalIpv6 === true ? '' : `<li>${V6_GET}</li>`}
+          <li>Back out of Data Transfer on the PS5, then turn the PS5 off fully and on again. <span class="path">Power, then Turn Off PS5. Not rest mode.</span></li>
+          <li>${why === 'refused' ? 'Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.'
+            : 'After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.'}</li></ol>
+        <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div>`;
+  }
   function renderStall() {
     const on = !!S.stall && Date.now() - S.stall.since >= STALL_MS;
-    const html = on ? `<div class="callout stall"><strong>The PS5 connected, but the transfer hasn’t started.</strong>
+    const why = on ? stallIpv4(S.state) : '';
+    const last = NW_CHECKS.length - 1;
+    const html = !on ? '' : why === 'refused' || why === 'v6' ? `<div class="callout stall stall-v6"><strong>The PS5 connected, but the transfer hasn’t started.</strong>
+        ${stallV6(S.state, why)}</div>` : `<div class="callout stall"><strong>The PS5 connected, but the transfer hasn’t started.</strong>
         <div>If the PS5 shows NW-102248-7 or NW-102264-5, check these, in this order:</div>
-        <ol>${NW_CHECKS.map(([lead]) => `<li>${lead}</li>`).join('')}</ol>
+        <ol>${NW_CHECKS.map(([lead], i) => `<li>${i === last && why === 'on' ? 'Send over IPv4 is already on for this send-back.' : lead}</li>`).join('')}</ol>
         <div>${AGAIN}</div>
-        <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('nw')}</div></div>` : '';
+        <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('nw')}</div></div>`;
     for (const box of $$('[data-stall]')) if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
   }
 
