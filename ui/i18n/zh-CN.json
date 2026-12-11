@@ -9488,6 +9488,13 @@
 "Weight: shoulder": "体重: 肩部",
 "Weight: thigh": "体重: 大腿",
 "Weight: upper arm": "体重: 上臂",
+"GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).": "GarlicSaves 已完成，但结果没有传回来。按“重试”即可取回（不需要新任务）。",
+"GarlicSaves finished, but the result didn’t come through": "GarlicSaves 已完成，但结果没有传回来",
+"GarlicSaves did the job, but downloading its result failed: the connection dropped, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves 完成了任务，但下载结果失败：连接中断了，或者 GarlicSaves 返回了服务器错误。你的存档安全地保存在这台电脑上。",
+"Press Try again to fetch it (no new job needed).": "按“重试”即可取回（不需要新任务）。",
+"GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSaves 可能仍会完成这个任务。按“重试”：Save Garage 会先检查那个任务，而不是发送新任务。",
+"The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "备用服务正忙，所以 Save Garage 回到了 GarlicSaves，它又开始接受任务了",
+"back at GarlicSaves": "已回到 GarlicSaves",
 "From a community save": "来自社区的存档",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "按社区存档里的样子写入，连同衣服。还没有人在游戏中确认过。",
 "His clothes, in the outfit he wears": "他的衣服（放进他身穿的服装）"

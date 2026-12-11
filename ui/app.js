@@ -233,6 +233,8 @@
     key_service_busy: 'GarlicSaves is too busy to give transfer keys right now, so Save Garage didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in Save Garage.',
     // GitHub #253: Save Garage waited in GarlicSaves' queue as long as the queue-wait setting lets it (keys, or a save job)
     key_queue_cap: 'Save Garage waited in GarlicSaves’ queue for as long as your setting allows, and GarlicSaves still didn’t get to it. GarlicSaves is very busy right now. That is on its side, and your saves are safe on this computer.',
+    // 1.59.1: GarlicSaves did the job, but its result didn't download (garlic.ResultPending); the job is kept for Try again
+    garlic_result_pending: 'GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).',
     garlic_queue_cap: 'Save Garage waited in GarlicSaves’ queue for as long as your setting allows, and GarlicSaves still didn’t get to it. GarlicSaves is very busy right now. That is on its side, and your saves are safe on this computer.',
     key_rate_limited: RATE_LIMITED,
     // GarlicSaves turned down the key of this computer's sign-in (HTTP 401, or 403 from its API): the job box offers Sign in again
@@ -665,6 +667,7 @@
     upload: ['upload', 'Send again'], connect: ['discover', 'Find my PS5 again'], signin: ['signin', 'Sign in again'], repack: ['cloud-check', 'Check my saves again']};
   const PB_HOME = 'Go to the PS5 home screen.';
   const PB_WAIT_TRY = ['Wait a few minutes.', 'Try again.'];
+  const PB_KEPT_STEP = 'GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.';
   const PB_QUEUE_CAP = ['Try again later, when GarlicSaves is less busy.', 'Or let Save Garage wait longer: Sign in step, Advanced options.'];
   const PB_SUPPORT = 'If it happens again, choose Copy details below and send them to us on Discord or GitHub.';
   const PB_SEND = 'Choose Copy details below and send them to us on Discord or GitHub.';
@@ -730,6 +733,9 @@
     // GitHub #253: the queue-wait limit ran out (Sign in step, Advanced options)
     key_queue_cap: {tone: 'warn', title: 'GarlicSaves didn’t get to you in time', why: null, steps: PB_QUEUE_CAP, fix: {retry: true}},
     garlic_queue_cap: {tone: 'warn', title: 'GarlicSaves didn’t get to you in time', why: null, steps: PB_QUEUE_CAP, fix: {retry: true}},
+    garlic_result_pending: {tone: 'warn', title: 'GarlicSaves finished, but the result didn’t come through',
+      why: 'GarlicSaves did the job, but downloading its result failed: the connection dropped, or GarlicSaves answered with a server error. Your saves are safe on this computer.',
+      steps: ['Press Try again to fetch it (no new job needed).'], fix: {retry: true}},
     key_disabled: {title: 'Your GarlicSaves sign-in stopped working', why: 'GarlicSaves turned down your sign-in. It may have expired, or it may have been turned off.',
       steps: ['Sign in to GarlicSaves again.', 'Try once more.'], fix: {act: 'signin', label: 'Sign in again', back: true}},
     // Save Garage's backup service (relayworker.RelayCrypto): 401 is the request's time, outside the relay's window, so this
@@ -1157,6 +1163,11 @@
     if (LIMIT_CODES_PB.includes(raw) && e.until) {
       const left = Math.ceil((e.until * 1000 - Date.now()) / 60000);
       if (left > 1) { p.why = `GarlicSaves is limiting your sign-in for about ${left} minutes. It affects only your sign-in and lifts by itself. Try again after that. Your saves are safe on this computer.`; p.steps = ['Wait until then.', 'Try again.']; }
+    }
+    // 1.59.1: GarlicSaves still has this job (error.kept): Try again checks it first, so it says so in place of "Try again."
+    if (e.kept && raw !== 'garlic_result_pending') {
+      p.steps = p.steps.filter(s => s !== 'Try again.');
+      p.steps.push(PB_KEPT_STEP);
     }
     if (raw === 'save_bad_request' && e.part) p.why = badRequestMessage(e.part, e.field);
     if (raw === 'send_permission') sendPermCard(p, e.refused, ctx.os);
@@ -3881,6 +3892,8 @@
     both: ['Save Garage’s backup service is trying too, alongside GarlicSaves', 'backup service trying too'],
     fallback: ['GarlicSaves couldn’t do it, so Save Garage’s backup service is trying', 'backup service trying'],
     backup: ['Save Garage’s backup service is working on it', 'backup service has it'],
+    // 1.59.1: the backup service had it alone and was busy, so Save Garage went back to GarlicSaves (the backup still tries)
+    back: ['The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again', 'back at GarlicSaves'],
     worker: ['Your PS5 is working on it', 'your PS5 has it'],
     bothWorker: ['Your PS5 is trying too, alongside GarlicSaves', 'your PS5 trying too'],
     opening: ['Downloaded, opening it', 'opening it']};
@@ -3889,7 +3902,7 @@
     fallback: ['GarlicSaves couldn’t do it, so a community console in the Save Garage pool is trying', 'pool console trying'],
     backup: ['A community console in the Save Garage pool is working on it', 'pool console has it']};
   // the stages GarlicSaves has a hand in: only these get GarlicSaves right now, and its words when it is slow
-  const DEC_GARLIC = ['turn', 'hold', 'sending', 'queue', 'limited', 'working', 'both', 'bothWorker'];
+  const DEC_GARLIC = ['turn', 'hold', 'sending', 'queue', 'limited', 'working', 'both', 'bothWorker', 'back'];
   const decWords = i => i && ((i.pool && DEC_POOL[i.stage]) || DEC_STAGE[i.stage]) || null;
   const decInfo = x => (x.decrypt === 'queued' || x.decrypt === 'running') && x.decryptInfo && typeof x.decryptInfo === 'object' ? x.decryptInfo : null;
   // whole minutes, never a time to come: '' under a minute in the row
@@ -25587,7 +25600,7 @@
     decrypt_bad: 'garlicsaves', decrypt_failed: 'garlicsaves', decrypt_bad_backup: 'garlicsaves', resign_failed: 'garlicsaves',
     enc_decrypt_failed: 'garlicsaves', enc_cow_failed: 'garlicsaves', enc_cow_layout: 'garlicsaves',
     key_rate_limited: 'garlicsaves', garlic_rate_limited: 'garlicsaves', key_timeout: 'garlicsaves',
-    key_queue_cap: 'garlicsaves', garlic_queue_cap: 'garlicsaves',
+    key_queue_cap: 'garlicsaves', garlic_queue_cap: 'garlicsaves', garlic_result_pending: 'garlicsaves',
     garlic_unreachable: 'signin', garlic_unavailable: 'signin', signin_unreachable: 'signin', signin_unavailable: 'signin',
     save_item_limit: 'item-limit', permission: 'linux',
     xbox_cloud_locked: 'xbox', xbox_cloud_changed: 'xbox-changed', xbox_not_jsav: 'not-jsav'};

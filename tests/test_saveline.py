@@ -466,7 +466,8 @@ class Research(unittest.TestCase):
             src.write_bytes(b'PK')
             g.encrypt(str(src), 'aa' * 8, str(Path(folder) / 'o.img'))
 
-    def test_an_abandoned_job_is_cancelled_where_garlicsaves_allows_it(self):
+    def test_a_job_whose_wait_ran_out_is_kept_not_cancelled(self):
+        # 1.59.1: GarlicSaves may still finish it ("done" on its site): kept for Try again, never DELETEd
         deletes = []
         gs = FakeGarlicSaves(checks=['queued'] * 100000)
 
@@ -478,21 +479,24 @@ class Research(unittest.TestCase):
         old = garlic.Garlic.cancel_supported
         garlic.Garlic.cancel_supported = True
         try:
-            for _ in range(2):
-                g = fast_garlic(gs, wait=0.15)
-                g._curl = curl
+            g = fast_garlic(gs, wait=0.15)
+            g._curl = curl
+            with tempfile.TemporaryDirectory() as folder:
+                src = Path(folder) / 'w.zip'
+                src.write_bytes(b'PK')
                 with self.assertRaises(garlic.QueueWaitOver):
-                    self.encrypt(g)
+                    g.encrypt(str(src), 'aa' * 8, str(Path(folder) / 'o.img'))
                 time.sleep(0.1)
-            self.assertEqual(len(deletes), 1)                    # tried once; a 404 says there is no such call
-            self.assertTrue(deletes[0].endswith('/api/v1/jobs/job1'))
-            self.assertFalse(garlic.Garlic.cancel_supported)
+                self.assertEqual(deletes, [])
+                self.assertEqual(g.kept_for('encrypt', (str(src), 'aa' * 8))['job'], 'job1')
+            self.assertTrue(garlic.Garlic.cancel_supported)
         finally:
             garlic.Garlic.cancel_supported = old
 
-    def test_a_cancelled_job_is_cancelled_at_garlicsaves_too(self):
+    def test_a_cancelled_job_is_kept_for_try_again_not_cancelled_at_garlicsaves(self):
+        # 1.59.1: Cancel, then Try again, picks up the same job (no DELETE, no second job)
         deletes = []
-        gs = FakeGarlicSaves(checks=['queued'] * 100000)
+        gs = FakeGarlicSaves(checks=['queued'] * 30)
 
         def curl(args, timeout=320, key=True, data=None, stall=None):
             if args[:2] == ['-X', 'DELETE']:
@@ -504,12 +508,18 @@ class Research(unittest.TestCase):
         try:
             g = fast_garlic(gs)
             g._curl = curl
-            threading.Timer(0.1, g.stop.set).start()
-            with self.assertRaises(garlic.Cancelled):
-                self.encrypt(g)
-            time.sleep(0.1)
-            self.assertEqual(len(deletes), 1)
-            self.assertTrue(garlic.Garlic.cancel_supported)
+            with tempfile.TemporaryDirectory() as folder:
+                src = Path(folder) / 'w.zip'
+                src.write_bytes(b'PK')
+                threading.Timer(0.1, g.stop.set).start()
+                with self.assertRaises(garlic.Cancelled):
+                    g.encrypt(str(src), 'aa' * 8, str(Path(folder) / 'o.img'))
+                time.sleep(0.1)
+                self.assertEqual(deletes, [])
+                g.stop.clear()
+                g.encrypt(str(src), 'aa' * 8, str(Path(folder) / 'o.img'))     # Try again: the same job
+                self.assertEqual(gs.made, 1)
+                self.assertEqual(deletes, [])
         finally:
             garlic.Garlic.cancel_supported = old
 
