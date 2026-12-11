@@ -20814,17 +20814,42 @@
     if (!G || G.problem) return worldField(name, 'experimental', G ? ERR['save_' + G.problem] || ERR.save_layout_changed : 'This part of the save can’t be read yet.', '');
     const c = G.characters.find(x => x.key === key);
     if (!c) return '';
-    // a bar whose copies disagree (common in game saves) still counts as a change at its shown value, which repairs it
+    // a bar whose copies disagree (common in game saves) still counts as a change at its shown value, which repairs it;
+    // a bar out of step (a copy outside 0 to the max, or a stats copy missing) is shown on its own below, left out of Max all
     const full = x => x && x.value === G.max && x.consistent !== false;
-    const atMax = CAPACITIES.every(q => !c.capacities[q] || (full(c.capacities[q]) && dg[q] == null));
-    const cells = CAPACITIES.filter(q => c.capacities[q]).map(q => {
+    const atMax = CAPACITIES.every(q => !c.capacities[q] || c.capacities[q].outOfStep || (full(c.capacities[q]) && dg[q] == null));
+    const steps = CAPACITIES.filter(q => c.capacities[q]?.outOfStep).map(q => capacityStep(G, key, q, c.capacities[q], dg[q])).join('');
+    const cells = CAPACITIES.filter(q => c.capacities[q] && !c.capacities[q].outOfStep).map(q => {
       const x = c.capacities[q], now = x?.value;
       return worldCell({what: q, who: key, label: CAPACITY_LABEL[q], min: 0, max: G.max, step: 1, value: dg[q] ?? now,
         init: now, was: String(now), changed: dg[q] != null, bar: barPct(dg[q] ?? now, G.max)});
     }).join('');
     return worldField(name, 'tested', `The game keeps a capacity in four places, and all four are set together. ${G.max} is the highest value the game writes; the bars are separate from the levels above and from the special meter.`,
-      `<div class="caps-bars">${cells}</div><div class="world-acts"><button class="btn small" data-act="world-fill" data-what="capacities" data-who="${key}" ${atMax ? 'disabled' : ''}>Max all</button></div>`,
+      `<div class="caps-bars">${cells}</div><div class="world-acts"><button class="btn small" data-act="world-fill" data-what="capacities" data-who="${key}" ${atMax ? 'disabled' : ''}>Max all</button></div>${steps}`,
       `How long each bar is. ${G.max} is the longest the game gives.`);
+  }
+
+  // a bar whose four copies are out of step (growth.py OUT OF STEP: Lucia's health 110 and 110 in the attributes, 100 and
+  // 100 in the stats): its copies and why it isn't with the others, and, when all four are whole numbers, Line them up,
+  // which sets all four to the value picked from 0 to the max. Up to 1.57.0 such a bar was left out without a word.
+  function capacityStep(G, key, q, x, pick) {
+    const [a, m, p, r] = x.copies || [], n = v => v == null ? '' : nf.format(v);
+    const statsOk = [p, r].every(Number.isInteger);
+    const held = statsOk
+      ? `The save holds different values for this: ${n(a)} and ${n(m)} in the character’s attributes, ${n(p)} and ${n(r)} in the stats.`
+      : `The save holds different values for this: ${n(a)} and ${n(m)} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.`;
+    const hi = Math.max(...[a, m, p, r].filter(Number.isInteger));
+    const why = x.canLineUp
+      ? `Save Garage edits a bar from 0 to ${G.max}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.`
+      : 'Save Garage can’t line them up in this save, so it is left as it is.';
+    const shorter = x.canLineUp && hi > G.max ? `<p class="note">${esc(`A value below ${n(hi)} makes the longer copies shorter.`)}</p>` : '';
+    const id = `w-${q}-${key}`, init = Math.min(G.max, Math.max(0, Number.isInteger(a) ? a : 0));
+    const ctl = !x.canLineUp ? '' : pick != null
+      ? `<span class="note">Will be lined up at ${nf.format(pick)}. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="capLine" data-q="${q}" data-who="${key}">Undo</button>`
+      : `<label for="${id}">Line them up at</label> <input id="${id}" type="number" min="0" max="${G.max}" step="1" value="${init}">`
+        + ` <button class="btn small" data-act="world-fill" data-what="capLine" data-q="${q}" data-who="${key}">Line them up</button>`;
+    return `<div class="caps-step" data-cap-step="${q}"><div class="caps-step-head"><strong>${esc(CAPACITY_LABEL[q])}</strong> ${riskTag('experimental')}</div>
+      <p class="note">${esc(held)}</p><p class="note">${esc(why)}</p>${shorter}${ctl ? `<div class="world-acts">${ctl}</div>` : ''}</div>`;
   }
 
   function characterGroup(P, c, dc, L, dl, G, dg) {
@@ -24985,7 +25010,15 @@
         if (Object.keys(all).length) d.levels = all; else delete d.levels;
       } else if (what === 'capacities') {         // one character's four bars, each to the maximum the game writes
         const c = w.growth?.characters?.find(x => x.key === who), all = d.growth || {}, ch = {};
-        if (a === 'world-fill') for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
+        if (all[who]) for (const q of CAPACITIES) if (c?.capacities?.[q]?.outOfStep && all[who][q] != null) ch[q] = all[who][q];   // a line-up stays
+        if (a === 'world-fill') for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && !x.outOfStep && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
+        if (Object.keys(ch).length) all[who] = ch; else delete all[who];
+        if (Object.keys(all).length) d.growth = all; else delete d.growth;
+      } else if (what === 'capLine') {            // a bar out of step: all four copies to the value picked (growth.py OUT OF STEP)
+        const q = b.dataset.q, x = w.growth?.characters?.find(c => c.key === who)?.capacities?.[q], all = d.growth || {}, ch = all[who] || {};
+        const inp = b.closest('.caps-step')?.querySelector('input[type="number"]'), raw = (inp?.value || '').trim(), v = raw ? Number(raw) : NaN;
+        if (a === 'world-fill' && !(Number.isInteger(v) && v >= 0 && v <= w.growth.max)) { inp?.setAttribute('aria-invalid', 'true'); inp?.focus(); return; }
+        if (x?.outOfStep && x.canLineUp && a === 'world-fill') ch[q] = v; else if (x?.outOfStep) delete ch[q];   // another bar's pick is left
         if (Object.keys(ch).length) all[who] = ch; else delete all[who];
         if (Object.keys(all).length) d.growth = all; else delete d.growth;
       } else if (who) {                           // one character's special meter, skills or vest
@@ -25016,7 +25049,8 @@
       else delete d.armour;
       if (what === 'everything') {                // also fill the four bars and the special meter for that character
         const c = w.growth?.characters?.find(x => x.key === who), all = d.growth || {}, ch = {};
-        for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
+        if (all[who]) for (const q of CAPACITIES) if (c?.capacities?.[q]?.outOfStep && all[who][q] != null) ch[q] = all[who][q];   // a line-up stays
+        for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && !x.outOfStep && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
         if (Object.keys(ch).length) all[who] = ch; else delete all[who];
         if (Object.keys(all).length) d.growth = all; else delete d.growth;
         const cur = w.player?.characters?.find(x => x.key === who);

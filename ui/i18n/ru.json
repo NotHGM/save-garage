@@ -8917,5 +8917,14 @@
 "Nothing else in the inventory changes.": "Больше ничего в инвентаре не меняется.",
 "Lowering a count or removing an item hasn’t been tested on a PS5 yet.": "Уменьшение количества и удаление предмета ещё не проверены на PS5.",
 "Or set an exact count for each one. Remove takes an item out of the character’s pockets.": "Или задайте точное количество для каждого. Убрать вынимает предмет из карманов персонажа.",
-"A count can be anything from none up to the most. Remove sets it to none: the item is taken out of the character’s pockets, the way the game leaves it once the last one is used, and its inventory slot is free again. Nothing else in the inventory changes. Lowering a count or removing an item hasn’t been tested on a PS5 yet.": "Количество может быть любым: от ни одного до максимума. Убрать делает его равным нулю: предмет вынимается из карманов персонажа так же, как его оставляет игра, когда использован последний, и его место в инвентаре снова свободно. Больше ничего в инвентаре не меняется. Уменьшение количества и удаление предмета ещё не проверены на PS5."
+"A count can be anything from none up to the most. Remove sets it to none: the item is taken out of the character’s pockets, the way the game leaves it once the last one is used, and its inventory slot is free again. Nothing else in the inventory changes. Lowering a count or removing an item hasn’t been tested on a PS5 yet.": "Количество может быть любым: от ни одного до максимума. Убрать делает его равным нулю: предмет вынимается из карманов персонажа так же, как его оставляет игра, когда использован последний, и его место в инвентаре снова свободно. Больше ничего в инвентаре не меняется. Уменьшение количества и удаление предмета ещё не проверены на PS5.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "В сохранении для этого разные значения: {0} и {1} в атрибутах персонажа, {2} и {3} в статистике.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "В сохранении для этого разные значения: {0} и {1} в атрибутах персонажа, а статистика хранит его не так, как ожидает Save Garage.",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "Save Garage меняет шкалу в пределах от {0} до {1}, поэтому эту в нынешнем виде изменить не может. Save Garage может их выровнять: всем четырём задаётся выбранное тобой значение.",
+"A value below {0} makes the longer copies shorter.": "Значение меньше {0} укоротит более длинные копии.",
+"Save Garage can’t line them up in this save, so it is left as it is.": "Save Garage не может выровнять их в этом сохранении, поэтому шкала остаётся как есть.",
+"Will be lined up at {0}.": "Будут выровнены до {0}.",
+"Line them up at": "Выровнять до",
+"Line them up": "Выровнять",
+"Will be lined up at {0}. Save edits to apply it.": "Будут выровнены до {0}. Сохрани изменения, чтобы это применить."
 }
