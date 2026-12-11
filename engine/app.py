@@ -3076,7 +3076,7 @@ def is_ps5_session():
 def completion_readers(b, parts=None):
     """(key, reader) for every part of the Completion tab. The checklist comes last: run in order with parts = the dict
     the results go into, it checks each line against the other parts' items (itemsAgree) without reading them again."""
-    import compendium, discovery, challenges, gyms, activities, checklist, tasks, gangs, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards
+    import compendium, discovery, challenges, gyms, activities, checklist, tasks, gangs, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards, storyblock
     import collectibles2 as collectibles
     readers = [('stunts', lambda: savedit.stunts(savedit.section(b, money.SEC_STAT))), ('compendium', lambda: compendium.read(b)),
                ('discovery', lambda: discovery.read(b)), ('challenges', lambda: challenges.read(b)), ('gyms', lambda: gyms.read(b)),
@@ -3086,7 +3086,8 @@ def completion_readers(b, parts=None):
                ('collectibles', lambda: collectibles.read(b)), ('missedEvents', lambda: socialposts.read(b)), ('storyFixes', lambda: storyfixes.read(b)),
                ('hideoutWatches', lambda: hideoutwatches.read(b)), ('heistPrep', lambda: heistprep.read(b)),
                ('shopIntros', lambda: shopintros.read(b)),
-               ('rangeRewards', lambda: rangerewards.read(b)), ('cheats', lambda: challenges.read_cheats(b))]
+               ('rangeRewards', lambda: rangerewards.read(b)), ('storyBlock', lambda: storyblock.read(b)),
+               ('cheats', lambda: challenges.read_cheats(b))]
     if is_ps5_session():
         readers.append(('sidemissions', lambda: sidemissions.read(b)))
     readers.append(('checklist', lambda: checklist.read(b, parts=parts)))
@@ -3225,6 +3226,11 @@ def slot_items(slot):
             out['gunGear'] = gungear.read(b)
         except Exception:                       # a save this can't read leaves the rest of the section working
             out['gunGear'] = {'lucia': {'problem': 'items_layout'}, 'jason': {'problem': 'items_layout'}}
+        try:                                    # 1.58.0: what the story missions not finished yet still give or sell (storyblock.py)
+            import storyblock
+            out['storyBlock'] = storyblock.read(b)
+        except Exception:                       # a save this can't read leaves the rest of the section working
+            out['storyBlock'] = None
         import weaponunlocks
         out['variantStates'] = weaponunlocks.status(b)     # owned weapon variants the locker won't equip yet (fixVariants)
         try:
@@ -3441,12 +3447,24 @@ def outfit_art_file(name):
     return data, ctype
 
 
+def slot_storyblock(slot):
+    """What the story missions this save hasn't finished still give or sell (storyblock.py), for the Guns tab's bulk
+    picks; None when the save can't show it."""
+    def build():
+        import storyblock
+        try:
+            return storyblock.read(slot_bytes(slot))
+        except Exception:                       # a save this can't read leaves the rest of the Ammo tab working
+            return None
+    return cached(('storyBlock', slot['file']), build)
+
+
 def slot_detail(slot):
     guns, err = slot_guns(slot)
     cons, cerr = slot_consumables(slot)
     mammo, merr = slot_missing_ammo(slot)
     errors = {k: v for k, v in (('guns', err), ('consumables', cerr), ('missingAmmo', merr)) if v}
-    return {'file': slot['file'], 'featured': slot_featured(slot), 'ammo': slot.get('ammo') or [], 'weapons': slot_weapons(slot),
+    return {'file': slot['file'], 'storyBlock': slot_storyblock(slot), 'featured': slot_featured(slot), 'ammo': slot.get('ammo') or [], 'weapons': slot_weapons(slot),
             'guns': guns, 'consumables': cons, 'missingAmmo': mammo, 'errors': errors, 'applied': slot.get('applied'), 'modified': slot['modified']}
 
 
