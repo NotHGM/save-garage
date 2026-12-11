@@ -8690,5 +8690,6 @@
 "The tabs above hold its parts: Paint (paint, livery, finishes), Wheels, Body (bumpers, spoiler, hood, roof), Lights (lights and window tint), Interior, Plate (plate text, design and frame), Trunk, Merge (parts from other cars) and More (engine and other parts).": "위쪽 탭에 부품이 있습니다: 도색(색상, 리버리, 마감), 휠, 차체(범퍼, 스포일러, 보닛, 지붕), 조명(조명과 윈도 틴트), 실내, 번호판(문구, 디자인, 프레임), 트렁크, 합치기(다른 차량의 부품), 더 보기(엔진과 기타 부품).",
 "Car has the Experimental switch, Force any part, Undo changes to this car and the 3D view’s look.": "차량 탭에는 실험적 스위치, 아무 부품이나 강제 적용, 이 차량의 변경 취소, 3D 보기의 모습이 있습니다.",
 "Click a row to open its list, then a part to fit it. Undo and Redo are at the top, Done closes the studio.": "행을 클릭해 목록을 열고, 부품을 클릭해 장착합니다. 되돌리기와 다시 실행은 위쪽에 있고, 완료를 누르면 스튜디오가 닫힙니다.",
-"Nothing is written until you select Save edits at the bottom of the page.": "페이지 아래의 편집 저장을 선택하기 전에는 아무것도 기록되지 않습니다."
+"Nothing is written until you select Save edits at the bottom of the page.": "페이지 아래의 편집 저장을 선택하기 전에는 아무것도 기록되지 않습니다.",
+"Some of the looks in this save hold two hair colours or two hairstyles, which only an edited save has. A hair colour or hairstyle picked here leaves one in each look: the one picked.": "이 저장 파일의 일부 외형에는 머리 색이나 헤어스타일이 두 개 들어 있습니다. 편집된 저장 파일에만 있는 경우입니다. 여기서 고른 머리 색이나 헤어스타일은 각 외형에 고른 것 하나만 남깁니다."
 }

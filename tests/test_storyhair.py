@@ -282,12 +282,13 @@ class LateStory(unittest.TestCase):
         for s in GAME_RECORDS:
             self.assertEqual(kits_of(out, 'lucia')[s][-2:], [STORY_COLOUR, WAVES], '%08x' % s)
 
-    def test_jason_shaped_colours_in_one_record_are_skipped(self):
+    def test_jason_shaped_colours_in_one_record_keep_their_colours(self):
         # beard and brow colours share the hair colours' names; two in one of her records is not a layout to guess at:
-        # that look is left as it was (1.51.0: the others are still changed)
+        # 1.51.0 left that look as it was; 1.58.0 changes its style and leaves its two colours as they are (the others
+        # are changed as before)
         b = save(lucia_records(extra={0: [SHIRT, COLOUR, LATE_COLOUR, STYLE]}))
         out, _ = H.apply(b, {'lucia': {'style': 'a187dec1', 'colour': 'story'}})
-        self.assertEqual(kits_of(out, 'lucia')[GAME_RECORDS[0]], [SHIRT, COLOUR, LATE_COLOUR, STYLE])
+        self.assertEqual(kits_of(out, 'lucia')[GAME_RECORDS[0]], [SHIRT, COLOUR, LATE_COLOUR, WAVES])
         self.assertEqual(kits_of(out, 'lucia')[GAME_RECORDS[1]], [SHIRT, STORY_COLOUR, WAVES])
 
     @unittest.skipUnless(os.path.exists(LATE_SAVE), "the late-story save is not on this machine")
@@ -374,7 +375,8 @@ class Variants(unittest.TestCase):
         two = save(lucia_records(extra={0: [SHIRT, COLOUR, STYLE, OTHER_STYLE]}))
         self.assertEqual(H.read(two)['characters'][0]['skipped'], [{'record': '%08x' % GAME_RECORDS[0], 'reason': 'two_styles'}])
         cols = save(lucia_records(extra={0: [SHIRT, COLOUR, LATE_COLOUR, STYLE]}))
-        self.assertEqual(H.read(cols)['characters'][0]['skipped'], [{'record': '%08x' % GAME_RECORDS[0], 'reason': 'two_colours'}])
+        c = H.read(cols)['characters'][0]                                    # 1.58.0: not skipped, its colours named
+        self.assertEqual((c['skipped'], c['twoColours']), ([], [{'record': '%08x' % GAME_RECORDS[0], 'kits': ['%08x' % COLOUR, '%08x' % LATE_COLOUR]}]))
         rec = lucia_records()
         del rec[1][P.K_KITS]                                                 # a look without its kits list
         c, = H.read(save(rec))['characters']

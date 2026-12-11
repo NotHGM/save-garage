@@ -7543,7 +7543,8 @@
   function shDetails(c) {
     const lines = [...(c.problem ? [`${c.problem}${c.problemReason ? ': ' + c.problemReason : ''}${c.problemRecord ? ' (record ' + c.problemRecord + ')' : ''}`] : []),
       ...(c.skipped || []).map(x => `skipped: ${x.reason} (record ${x.record || '?'})`),
-      ...(c.otherState || []).map(x => `other state: record ${x.record}, kit ${x.kit}, state ${x.state}`)];
+      ...(c.otherState || []).map(x => `other state: record ${x.record}, kit ${x.kit}, state ${x.state}`),
+      ...(c.twoColours || []).map(x => `two hair colours: record ${x.record}, kits ${(x.kits || []).join(', ')} (the style is changed, the colours are left as they are)`)];
     return lines.length ? `<details class="sh-details"><summary>Show details</summary><pre data-no-i18n>${esc(lines.join('\n'))}</pre></details>` : '';
   }
   // a pick is a story style, the look repair ("Fix Lucia's look after a story hairstyle", engine lookrepair.py), or both
@@ -7922,8 +7923,12 @@
     const rows = Object.entries(c.rows || {}).filter(([, v]) => v.length > 1);
     const several = rows.length ? `<div class="callout danger">${esc(who === 'jason' ? 'Jason has more than one row for a hair item, which only an edited save has. A barber pick there is refused: use “Remove Jason’s hair, make-up and tattoos” under Tools & hair first.' : 'Lucia has more than one row for a hair item, which only an edited save has. A barber pick there is refused: use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair first.')}</div>` : '';
     const skipped = c.skipped?.length ? `<p class="note">${esc(c.skipped.length === 1 ? 'One look isn’t stored the way the game writes it, so it is left as it is. The others are changed.' : `${nf.format(c.skipped.length)} looks aren’t stored the way the game writes them, so they are left as they are. The others are changed.`)}</p>` : '';
+    // 1.58.0: looks holding two hair colours or two hairstyles (My Mods' Character glitches adds a kit beside the one there)
+    const dbl = c.doubled || [];
+    const doubled = dbl.length ? `<p class="note">${esc('Some of the looks in this save hold two hair colours or two hairstyles, which only an edited save has. A hair colour or hairstyle picked here leaves one in each look: the one picked.')}</p>`
+      + `<details class="sh-details"><summary>Show details</summary><pre data-no-i18n>${esc(dbl.map(x => `two ${x.kind === 'colour' ? 'hair colours' : 'hairstyles'}: record ${x.record}, kits ${(x.kits || []).join(', ')}`).join('\n'))}</pre></details>` : '';
     const story = who === 'lucia' && draftOf(s.file).storyHair?.lucia?.style ? `<p class="note">${esc('A story hairstyle is picked under Tools & hair. Picking a hairstyle or hair colour here replaces that pick.')}</p>` : '';
-    return intro + how + head + several + skipped + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('')
+    return intro + how + head + several + skipped + doubled + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('')
       + `<p class="note">${esc('After loading the save, check the hair, save in the game, load again, and visit a barber once to check it still works.')}</p>`
       + `<div class="nl-stage">${wdNailsStage(s, who)}</div>`;
   }

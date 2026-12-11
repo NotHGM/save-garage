@@ -8690,5 +8690,6 @@
 "The tabs above hold its parts: Paint (paint, livery, finishes), Wheels, Body (bumpers, spoiler, hood, roof), Lights (lights and window tint), Interior, Plate (plate text, design and frame), Trunk, Merge (parts from other cars) and More (engine and other parts).": "上のタブにパーツがまとまっています：塗装（色、ラッピング、仕上げ）、ホイール、ボディ（バンパー、スポイラー、ボンネット、ルーフ）、ライト（ライトとウインドウスモーク）、内装、ナンバープレート（文字、デザイン、フレーム）、トランク、マージ（他の車のパーツ）、その他（エンジンとその他のパーツ）。",
 "Car has the Experimental switch, Force any part, Undo changes to this car and the 3D view’s look.": "車タブには、実験的のスイッチ、どんなパーツも強制する、この車の変更を元に戻す、3D表示の見た目があります。",
 "Click a row to open its list, then a part to fit it. Undo and Redo are at the top, Done closes the studio.": "行をクリックしてリストを開き、パーツをクリックして取り付けます。元に戻す・やり直すは上部にあり、完了でスタジオを閉じます。",
-"Nothing is written until you select Save edits at the bottom of the page.": "ページ下部の「編集を保存」を選ぶまで、何も書き込まれません。"
+"Nothing is written until you select Save edits at the bottom of the page.": "ページ下部の「編集を保存」を選ぶまで、何も書き込まれません。",
+"Some of the looks in this save hold two hair colours or two hairstyles, which only an edited save has. A hair colour or hairstyle picked here leaves one in each look: the one picked.": "このセーブの一部の見た目には髪色または髪型が2つ入っています。これは編集されたセーブにしかありません。ここで選んだ髪色や髪型は、各見た目に選んだもの1つだけを残します。"
 }

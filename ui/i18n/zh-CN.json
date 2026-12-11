@@ -8693,5 +8693,6 @@
 "The tabs above hold its parts: Paint (paint, livery, finishes), Wheels, Body (bumpers, spoiler, hood, roof), Lights (lights and window tint), Interior, Plate (plate text, design and frame), Trunk, Merge (parts from other cars) and More (engine and other parts).": "上方的选项卡包含它的零件：车漆（颜色、涂装、饰面）、车轮、车身（保险杠、扰流板、引擎盖、车顶）、灯光（灯和车窗膜）、内饰、车牌（文字、图案和车牌框）、后备箱、合并（其他车的零件）和更多（引擎和其他零件）。",
 "Car has the Experimental switch, Force any part, Undo changes to this car and the 3D view’s look.": "车辆中有实验性开关、强制安装任意部件、撤销对这辆车的更改以及 3D 视图的外观。",
 "Click a row to open its list, then a part to fit it. Undo and Redo are at the top, Done closes the studio.": "点击一行打开它的列表，再点击一个零件来安装。撤销和重做在顶部，完成会关闭工作室。",
-"Nothing is written until you select Save edits at the bottom of the page.": "在你选择页面底部的“保存编辑”之前，不会写入任何内容。"
+"Nothing is written until you select Save edits at the bottom of the page.": "在你选择页面底部的“保存编辑”之前，不会写入任何内容。",
+"Some of the looks in this save hold two hair colours or two hairstyles, which only an edited save has. A hair colour or hairstyle picked here leaves one in each look: the one picked.": "此存档中的部分造型含有两种发色或两种发型，只有编辑过的存档才会这样。在这里选择的发色或发型会在每个造型中只保留一个：你选的那个。"
 }
