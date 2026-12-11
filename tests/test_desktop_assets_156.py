@@ -173,7 +173,7 @@ console.log(JSON.stringify({
 class Wiring(unittest.TestCase):
     def test_load_keeps_the_failure_and_the_views_show_it(self):
         load = cut(APP, '  async function m3dLoad(', '  // ---- fetching the Save Garage assets')
-        self.assertIn('S.models3d.error = m3dErrInfo(e, base)', load)
+        self.assertIn('S.models3d.error = {...m3dErrInfo(e, base), at: Date.now()}', load)   # 1.58.0: when, for the re-ask
         man = cut(APP, '  async function m3dManifest(base)', '  // the 3D quality (ui/quality3d.js')
         self.assertIn("await m3dFetchJson(new URL('manifest.json', base).href)", man)
         self.assertNotIn('AbortSignal.timeout', man)                 # the 15 s limit for the whole download is gone

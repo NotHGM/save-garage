@@ -320,7 +320,7 @@ class Page(unittest.TestCase):
         self.assertIn("r = await api('/api/models3d' + renew);", JS)
         self.assertIn("u.pathname.replace(/\\/g\\/[^/]+\\//, '/')", JS)    # the grant isn't shown in a failure's detail
         self.assertIn('async function m3dRenew()', JS)
-        self.assertIn("if (S.models3d && !force) { m3dRenew(); return; }", JS)
+        self.assertIn("if (!m3dRefused(S.models3d) || Date.now() - (S.models3d.error.at || 0) < M3D_REASK) { m3dRenew(); return; }", JS)   # 1.58.0
         self.assertIn("models3d: () => { m3dRenew(); return S.models3d || null; }", JS)
         self.assertNotIn('setInterval', JS)                    # no timer: checked when the page reaches for 3D
         self.assertIn("if (S.models3d === M) { S.models3d = {...r, manifest}; M3X = null; }", JS)
