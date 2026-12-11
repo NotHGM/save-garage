@@ -146,7 +146,7 @@ class Page(unittest.TestCase):
           'To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.',
           # reused from Character looks and the new Wardrobe
           'Play as another character', 'Use this look', 'Remove pick', 'Picked', 'Look now:', 'Experimental options',
-          'Open NPC swap', 'NPC swap', 'Player model swap', 'Player model swap (My Mods)', 'Reading this save…']
+          'Open NPC swap', 'NPC swap', 'Player model swap', 'Reading this save…']
     NAMES = ('Lucia', 'Jason', 'Mandy', 'Vicki', 'Sexyy Red', 'Valentina', 'PS5', 'Xbox')
 
     def test_in_every_language(self):
@@ -198,7 +198,7 @@ class Page(unittest.TestCase):
         self.assertIn("'Play as another character',", APP[APP.index('const FIND_START'):APP.index('\n', APP.index('const FIND_START'))])
 
     def test_model_swap_credit_kept(self):
-        self.assertIn('a feature by expcodes ported into Save Garage', APP)   # in Tools & hair's Character glitches
+        self.assertIn("['save-garage (fork)', 'https://github.com/expcodes/save-garage', 'expcodes',", APP)   # 11 Dec: Credits only
 
 
 if __name__ == '__main__':

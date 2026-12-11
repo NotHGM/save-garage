@@ -45,7 +45,7 @@ globalThis.SGShareCode = require(require('node:path').join(require('node:path').
 const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b));
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
-const PM_BADGE = '<span class="pm-badge">My Mods</span>';
+const PM_BADGE = '';
 // 1.57.0 (studiomerge): the Mod shop's parts the studio shows now (the page's own, stubbed here)
 const ga3Problem = (w, f = '', act = '') => `<div class="ga3-problem"><p>${w}</p>${f ? `<p>How to fix it: ${f}</p>` : ''}${act}</div>`, sign = k => `<svg data-sign="${k}"></svg>`;
 const geForceCtl = (file, c, live) => c.kind === 'car' ? `<section class="ge-force"><input type="checkbox" data-act="ge-force"${live ? '' : ' disabled'}></section>` : '';

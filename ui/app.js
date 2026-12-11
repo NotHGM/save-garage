@@ -8693,8 +8693,8 @@
   // (mcEdit) {experimental: true, lucia: {add: [hex], drop: [hex]}, jason: {...}, model: hex}.
   const MC = {data: {}, busy: {}, ref: {}, q: '', fresh: new Set(), t: 0, nowOpen: false};
   const MC_WHO = ['lucia', 'jason'];
-  const MC_BADGE = '<span class="pm-badge" title="Character glitches (My Mods), a feature by expcodes ported into Save Garage">My Mods</span>';
-  const MC_MINE = 'Character glitches (My Mods) is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage. It writes look pieces and a player model that no save the game wrote has, so it is experimental.';
+  const MC_BADGE = '';
+  const MC_MINE = 'Character glitches writes look pieces and a player model that no save the game wrote has, so it is experimental.';
   const MC_WARN = 'The game can drop pieces when the save loads, the look can glitch, and the model swap can make the game refuse the save or crash. Not tested on a PS5. Keep a backup of your save.';
   const MC_OFF = 'Character glitches are an experimental option.';
   const mcObj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -8743,7 +8743,7 @@
       for (const [h, n] of Object.entries(x.add || {})) out.push({label: MC_LINE[w][0], value: '', newValue: mcLabel(file, h, n)});
       for (const [h, n] of Object.entries(x.drop || {})) out.push({label: MC_LINE[w][1], value: mcLabel(file, h, n), newValue: '-'});
     }
-    if (m?.model) out.push({label: 'Player model swap (My Mods)', value: MC.data[file]?.modelName || MC.data[file]?.model || '', newValue: mcLabel(file, m.model.id, m.model.name)});
+    if (m?.model) out.push({label: 'Player model swap', value: MC.data[file]?.modelName || MC.data[file]?.model || '', newValue: mcLabel(file, m.model.id, m.model.name)});
     return out;
   }
   async function mcLoad(s) {
@@ -9300,7 +9300,7 @@
         <li><span>Keep one nail polish and take the rest off, or go natural:</span> ${go('barber', 'Barber & salon')}</li>
         <li><span>Play as Mandy, Vicki, Sexyy Red or Valentina: Lucia takes on their face, hair, body and clothes:</span> <button type="button" class="link" data-act="pa-open">Play as another character</button></li>
         <li><span>Put another character’s face, hair and body on Lucia or Jason, or swap the player model:</span> <button type="button" class="link" data-act="ns-open">NPC swap</button></li>
-        <li><span>Put any look piece on a character, or swap the player model:</span> ${go('tools', 'Tools & hair')} <span>(Character glitches, My Mods)</span></li>
+        <li><span>Put any look piece on a character, or swap the player model:</span> ${go('tools', 'Tools & hair')} <span>(Character glitches)</span></li>
         <li><span>Add guns a character doesn’t have (they go to the car’s trunk):</span> ${go('weapons', 'Weapons & gear')}</li></ul>` : ''}
     </div>`;
   }
@@ -13480,7 +13480,7 @@
   const GA3_SAVE = 'Select Save edits at the bottom of the page';
   const GA3_LEAD = {
     mine: ['Change the cars you have, or fill an empty spot with a new one.', ['Pick a garage', 'Pick a car, or a free spot', 'Change it', GA3_SAVE]],
-    merge: ['My Mods: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
+    merge: ['Merge Cars: put parts from any GTA VI vehicle on your car, in 3D.', ['Pick a car', 'Pick parts in the Workbench', GA3_SAVE]],
     trunks: ['Edit vehicle trunk capacity (2/4/6/10 slots), stash bags, commodity quantities, or test raw items in any trunk.', ['Pick a vehicle', 'Resize trunk or edit slots & quantities', GA3_SAVE]],
     add: ['Put a new car in one of your free spots.', ['Find a car', 'Select Add', 'Check its spot under Cars to add', GA3_SAVE]],
     police: ['Add police cars, fire trucks and ambulances.', ['Pick a look', 'Select Add', GA3_SAVE]],
@@ -14383,7 +14383,7 @@
   // read() marks callableExp can be called too, never ticked by default (gaCallWanted keeps to the tested set), each
   // with the crash warning on its card (gaCrashProne) and GA_CALL_WIDE under the box
   const gaCallOk = (expOn, a, m, so) => expOn && (m?.callable || m?.callableExp) && !a.edition && !a.police && !a.policeSpec && !so;   // police spec: parked (gaPspecWith)
-  const GA_CALL_WIDE = 'Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) comes from the My Mods fork by expcodes and is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.';
+  const GA_CALL_WIDE = 'Calling this kind of vehicle (trucks, boats, SUVs, work and emergency vehicles) is not tested on a PS5. It can crash the game when it is delivered. Keep a backup of your save.';
   const gaSlotDefault = G => { const X = gaIndex(G); return X.byId.get(G.slotDefault)?.slotCar ? G.slotDefault : X.models.find(m => m.slotCar)?.model; };
   // 1.56.0 (ScooterBrothers reports): the road car a new call takes, one the save doesn't own and no other call picked,
   // so the app lists one car under that name (whether it lists two of one name is untested); the old default otherwise
@@ -15634,7 +15634,7 @@
   function mmEditor(s, plan) {
     if (ST.on) return stEditor(s, plan);   // MY MODS: CAR EDITOR STUDIO, over Merge Cars
     const G = S.garage[s.file], E = S.ga.ge, cars = geCars(s, plan), expOn = gaExpOn(s.file), X = gaIndex(G);
-    const head = `<div class="section-head"><h3>Workbench <span class="ga-flag">My Mods</span></h3>${riskTag('experimental')}<button type="button" class="btn small primary st-enter-b" data-act="st-enter">${ic('sparkles')}Open Car Editor Studio</button>
+    const head = `<div class="section-head"><h3>Workbench</h3>${riskTag('experimental')}<button type="button" class="btn small primary st-enter-b" data-act="st-enter">${ic('sparkles')}Open Car Editor Studio</button>
       <p>Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.</p>
       <p class="callout warn ge-exp" id="ge-exp">${esc(T(GE_EXP))}</p></div>`;
     if (!cars.length) return geEditor(s, plan);   // 1.57.0 (studiomerge): the studio's own empty state, with Add a car
@@ -15742,7 +15742,7 @@
       <div class="ge-grid">
         <section class="ge-main gp-editor ge-editor" id="ge-editor" aria-labelledby="ge-ed-h">
           <div class="gp-ed-head"><h4 class="ga-sub vh" id="ge-ed-h">3D view</h4>${cars.length > 1 ? (() => { const i = cars.findIndex(c => c.id === car.id), at = k => cars[(i + k + cars.length) % cars.length].id;
-            return `<div class="mm-carsw"><button type="button" class="btn small quiet" data-act="ge-car" data-car="${esc(at(-1))}" aria-label="Previous car" title="Previous car"><span class="mm-left">${ic('arrow-right')}</span></button><select data-mm-carsel aria-label="Car to edit (My Mods)" data-no-i18n>${cars.map(c => `<option value="${esc(c.id)}"${c.id === car.id ? ' selected' : ''}>${esc(c.label)} · ${esc(c.where)}</option>`).join('')}</select><button type="button" class="btn small quiet" data-act="ge-car" data-car="${esc(at(1))}" aria-label="Next car" title="Next car">${ic('arrow-right', true)}</button><span class="mm-carsw-n">${i + 1}/${cars.length}</span></div>${mmOnCar(s, car)}`; })() : `<span class="gp-ed-name" data-no-i18n>${esc(car.label)}</span>`}</div>
+            return `<div class="mm-carsw"><button type="button" class="btn small quiet" data-act="ge-car" data-car="${esc(at(-1))}" aria-label="Previous car" title="Previous car"><span class="mm-left">${ic('arrow-right')}</span></button><select data-mm-carsel aria-label="Car to edit" data-no-i18n>${cars.map(c => `<option value="${esc(c.id)}"${c.id === car.id ? ' selected' : ''}>${esc(c.label)} · ${esc(c.where)}</option>`).join('')}</select><button type="button" class="btn small quiet" data-act="ge-car" data-car="${esc(at(1))}" aria-label="Next car" title="Next car">${ic('arrow-right', true)}</button><span class="mm-carsw-n">${i + 1}/${cars.length}</span></div>${mmOnCar(s, car)}`; })() : `<span class="gp-ed-name" data-no-i18n>${esc(car.label)}</span>`}</div>
           <div class="gp-stage-wrap ge-view">
             <div class="gp-stage m3d-stage" data-ge3d-host data-no-i18n tabindex="0" role="img" aria-roledescription="${esc(T('3D model'))}" aria-label="${esc(`${T('3D model')}: ${car.label}`)}" aria-describedby="ge-keys"></div>
             ${loaded || E.want ? '' : `<div class="gp-poster">${src.gv || src.one ? `<button type="button" class="btn primary" data-act="ge-load">${ic('eye')}Load the 3D view</button>
@@ -15806,7 +15806,7 @@
   // high-quality car files, the fork's SGT share codes and its Import 3D models.
   const ST = {on: false, from: '', cat: 'body', slot: '', q: '', y: 0, back: 0, all: false, hist: [], fut: [], toast: null,
     ch: 0, light: '', g: false, gq: '', gOpen: '', gAll: false, gOwn: false, gNo3d: false, find: null};   // MY MODS: the high-quality studio's own (stEditorHq)
-  const ST_MINE = 'Car Editor Studio (My Mods) is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage. A pick here is the Mod shop’s own edit and is written the same way. Keep a backup of your save.';
+  const ST_MINE = 'A pick here is the Mod shop’s own edit and is written the same way. Keep a backup of your save.';
   const ST_CATS = [['car', 'Car', 'car'], ['presets', 'Presets', 'sparkles'], ['paint', 'Paint', 'palette'], ['wheels', 'Wheels', 'gauge'], ['body', 'Body', 'car'],
     ['lights', 'Lights', 'sparkles'], ['interior', 'Interior', 'user'], ['plate', 'Plate', 'tag'], ['trunk', 'Trunk', 'trunk'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']];
   // 1.57.1: the Trunk section (Discord: "the trunk editor doesn't appear in the new car editor"): the car's trunk at a
@@ -16318,7 +16318,7 @@
     [/^(doors|boot|bodyshell|heli_body|wing|sidestep|mudflaps|arch_covers|curbfeelers|windows|badges|sticker|flag|kits|body_kit|chassis|bumper|splitter|skirt|diffuser|grill|bullbars|skidplate|spoiler|main_trim)/, 'sides']];
   const ST_EXTRA_NOTE = 'The Mod shop has no list for this part, so Save Garage can’t write it. Every option the game lists for this car is here to see; try them on a car from All vehicles.';
   const ST_EXTRA_TRY = 'The Mod shop has no list for this part: try its options on here. They are never written.';
-  const ST_EXTRA_SAVE = 'The Mod shop has no list for this part. A pick is saved as the car’s part words, as expcodes’ fork does.';
+  const ST_EXTRA_SAVE = 'The Mod shop has no list for this part. A pick is saved as the car’s part words.';
   function stExtraSlots(s, car) {
     const c = stCarData(car.model);
     if (!c) return [];
@@ -19832,8 +19832,8 @@
   // "partSwaps": [{key, put, drop}]). A merge: {from: donor model, slot, part, put, drop} or {from, kit: config, put}.
   const PM = {donor: {}, pick: {}};
   // everything here is the owner's own add-on, never Save Garage's: tagged so it can't be taken for the app's own
-  const PM_BADGE = '<span class="pm-badge" title="Merge Cars (My Mods), a feature by expcodes ported into Save Garage">My Mods</span>';
-  const PM_MINE = 'Merge Cars (My Mods) is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage. These part merges are experimental and largely untested on console, so keep a backup of your save.';
+  const PM_BADGE = '';
+  const PM_MINE = 'These part merges are experimental and largely untested on console, so keep a backup of your save.';
   const pmGarage = () => S.models3d?.manifest?.garage || {};
   // MY MODS: a car being added that gets a record takes the studio's edits too (garage.py add 'mmswap'), in the same Save
   const stAddWrites = a => !!a && a.record === 'donor' && !a.edition && !a.standout && !a.armed && !a.shared;
@@ -19958,7 +19958,7 @@
     const file = s.file, cars = (S.garage[file]?.vehicles || []);
     let orig;
     try { orig = (await api('/api/mymods/origwords?file=' + encodeURIComponent(file)))?.words || {}; }
-    catch { alert('My Mods: start fresh needs Save Garage restarted once (new engine route). Close and reopen it, then try again.'); return; }
+    catch { alert('Start fresh needs Save Garage restarted once (new engine route). Close and reopen it, then try again.'); return; }
     const g = gaDraft(file); g.mm = {}; if (S.ga.ge) S.ga.ge.pm = {}; PM.donor = {}; PM.pick = {};
     let n = 0, parts = 0; const names = [];
     for (const v of cars) {
@@ -19975,14 +19975,14 @@
       n++; parts += drop.length; names.push(`${gaIndex(S.garage[file]).byId.get(v.model)?.name || v.model}: ${drop.length} off${put.length ? `, ${put.length} own back` : ''}`);
     }
     gaTidy(file); renderPending(); geRefresh();
-    alert(n ? `My Mods: start fresh\n\nEvery part from other cars comes off (this session's and those saved before):\n${names.join('\n')}\n\nClick "Save edits" to write it.`
-            : 'My Mods: start fresh\n\nNo car holds parts from other cars. Every pick waiting to be saved was cleared.');
+    alert(n ? `Start fresh\n\nEvery part from other cars comes off (this session's and those saved before):\n${names.join('\n')}\n\nClick "Save edits" to write it.`
+            : 'Start fresh\n\nNo car holds parts from other cars. Every pick waiting to be saved was cleared.');
   }
 
   async function pmLeftoversAll(s) {
     const file = s.file;
     let r;
-    try { r = await api('/api/mymods/origwords?file=' + encodeURIComponent(file)); } catch { alert('My Mods: could not read the earlier downloads.'); return; }
+    try { r = await api('/api/mymods/origwords?file=' + encodeURIComponent(file)); } catch { alert('Remove leftovers could not read the earlier downloads.'); return; }
     MM_BASE[file] = r?.base || {};
     const g = gaDraft(file), names = [];
     let n = 0;
@@ -19997,7 +19997,7 @@
       n += drop.length; names.push(`${gaIndex(S.garage[file]).byId.get(v.model)?.name || v.model}: ${drop.length}`);
     }
     gaTidy(file); renderPending(); geRefresh();
-    alert(n ? `My Mods: leftovers\n\n${n} parts from other cars come off:\n${names.join('\n')}\n\nYour liveries and picks stay. Click "Save edits" to write it.` : 'My Mods: no leftovers found. Every part from another car is one you put on, or one the car had before My Mods.');
+    alert(n ? `Remove leftovers\n\n${n} parts from other cars come off:\n${names.join('\n')}\n\nYour liveries and picks stay. Click "Save edits" to write it.` : 'No leftovers found. Every part from another car is one you put on, or one the car had before any merge.');
   }
   function pmRequest(g) {
     return Object.entries(g.mm || {}).map(([key, set]) => {
@@ -20139,7 +20139,7 @@
     'headlight', 'headlights', 'mirrors', 'livery', 'engine', 'doorcard', 'speakers', 'dial']);
   function mmRandom(s, car, fresh) {
     const src = geSource(car), G = pmGarage();
-    if (!src.gv) { GE.msg = 'This car has no 3D model, so My Mods can’t randomize it.'; geRefresh(); return; }
+    if (!src.gv) { GE.msg = 'This car has no 3D model, so it can’t be randomized.'; geRefresh(); return; }
     const set = pmStore(s.file, car, true), pick = a => a[Math.floor(Math.random() * a.length)];
     if (fresh) for (const [k, m] of Object.entries(set)) if (!m.clean) delete set[k];
     const before = new Set(Object.keys(set)), ids = Object.keys(G).filter(h => G3D_MOD_SYNC && Object.keys(G[h].mods || {}).length);
@@ -20482,7 +20482,7 @@
     const cars = mmAllCars(s), x = mmStkCars().find(c => c.h === MMT.stkCar);
     const ws = (what === 'stk' ? x?.ws || [] : mmGlPresets().map(p => Object.values(p.slots)[0])).slice(0, MM_CAP);
     if (on && !mmX()) { GE.msg = T(MM_X_OFF); return; }
-    if (on && (!ws.length || !confirm(`${T('My Mods: put these on every car you can save?')} (${nf.format(ws.length)} × ${nf.format(cars.length)})\n\n${T(MM_X_NOTE)}`))) return;
+    if (on && (!ws.length || !confirm(`${T('Put these on every car you can save?')} (${nf.format(ws.length)} × ${nf.format(cars.length)})\n\n${T(MM_X_NOTE)}`))) return;
     for (const c of cars) {
       const set = pmStore(s.file, c, true), k = what === 'stk' ? 'stk-all' : 'lst-all';
       if (on) set[k] = {test: true, x: true, name: what === 'stk' ? `${T('Stickers')}: ${pmGarage()[x.h]?.name || x.h}` : T('Aircraft and boat liveries, stacked'), from: '', put: ws, drop: []};
@@ -20530,7 +20530,7 @@
   function mmGxAct(s, on, round) {
     if (on && !mmX()) { GE.msg = T(MM_X_OFF); return; }
     const cars = mmGxCars(s), tests = on ? mmGxRound(round) : [];
-    if (on && (!tests.length || !confirm(`${T('My Mods: put a different glitch test on each car you can save?')} (${nf.format(Math.min(cars.length, tests.length))})\n\n${T(MM_X_NOTE)}`))) return;
+    if (on && (!tests.length || !confirm(`${T('Put a different glitch test on each car you can save?')} (${nf.format(Math.min(cars.length, tests.length))})\n\n${T(MM_X_NOTE)}`))) return;
     const W = on ? null : new Set(MM_GX_ROUNDS.flatMap(([r]) => mmGxRound(r).flatMap(g => g.ws)));
     cars.forEach((c, i) => {
       const set = pmStore(s.file, c, true), g = tests[i];
@@ -20543,14 +20543,14 @@
   function mmWheelEvery(s, id, on) {
     const p = pmPresetById(id), cars = mmAllCars(s);
     if (!p || !p.perf || (on && !mmX())) return;
-    if (on && !confirm(`${T('My Mods: put this on every car you can save?')} ${p.name} (${nf.format(cars.length)})\n\n${T(MM_X_NOTE)}`)) return;
+    if (on && !confirm(`${T('Put this on every car you can save?')} ${p.name} (${nf.format(cars.length)})\n\n${T(MM_X_NOTE)}`)) return;
     for (const c of cars) { const set = pmStore(s.file, c, true), k = `perf:${p.id}`; if (on) set[k] = {perf: true, x: true, from: p.from, name: p.name, put: [...p.perf.put], drop: [], rows: []}; else delete set[k]; pmDropEmpty(s.file, c); }
     gaTidy(s.file); renderPending(); renderCounts(); geRefresh();
   }
   // every livery word of other vehicles off every writable car, saved ones too (the white striped tyres test needs it)
   function mmLivOffAll(s) {
     const cars = mmAllCars(s), G = pmGarage();
-    if (!confirm(T('My Mods: take every livery from another vehicle off every car you can save, saved ones too?'))) return;
+    if (!confirm(T('Take every livery from another vehicle off every car you can save, saved ones too?'))) return;
     const W = new Set(Object.values(G).flatMap(d => { const sl = mmLivSlot(d); return sl ? [...Object.entries(d.mods || {}).filter(([, m]) => m.slot === sl).map(([w]) => w), ...Object.entries(d.decals || {}).filter(([, x]) => x.slot === sl).map(([w]) => w)] : []; }));
     for (const c of cars) {
       const set = pmStore(s.file, c, true);
@@ -20568,7 +20568,7 @@
         <button type="button" class="btn small quiet" data-act="pm-wheelevery" data-id="${p.id}" data-on="1"${dis}>${esc(T('Every car'))}</button>
         ${n ? `<button type="button" class="btn small quiet" data-act="pm-wheelevery" data-id="${p.id}">${ic('trash')}${esc(T('Off every car'))} (${nf.format(n)})</button>` : ''}</div></li>`; }).join('');
     return `<section class="mm-card"><h5 class="ga3-pgroup-h">${ic('sparkles')}<span>${esc(T('Wheel and window glitches'))}</span> ${PM_BADGE} ${riskTag('experimental')}</h5>
-      <p class="ge-fine">${esc(T('Found by expcodes by testing on a PS5: one part of another vehicle each, next to the car’s own.'))}</p>
+      <p class="ge-fine">${esc(T('Found by testing on a PS5: one part of another vehicle each, next to the car’s own.'))}</p>
       <ul class="mm-try-list">${rows}</ul>
       <div class="mm-pe-foot"><button type="button" class="btn small quiet" data-act="pm-livoffall">${ic('trash')}${esc(T('Take every livery from another vehicle off every car, saved ones too'))}</button></div></section>`;
   }
@@ -20596,7 +20596,7 @@
       const label = m.test ? `Test: ${m.name}` : m.kit != null ? `${d?.name || 'Car'} kit` : `${d?.name || 'Car'} ${sn === 'livery' ? 'livery' : sn.replace(/_/g, ' ')}`;
       chips.push(chip(label, 'pm-del', `data-k="${esc(k)}"`, nw.has(k)));
     }
-    return `<div class="mm-oncar">${PM_BADGE}<button type="button" class="btn small" data-act="pm-rand" title="Take My Mods parts off this car and put 3 random ones on (parts, presets or a livery from another car)">🎲 Randomize</button><button type="button" class="btn small quiet" data-act="pm-randmore" title="Keep what is on and add 2 more random parts">+ More random</button>
+    return `<div class="mm-oncar">${PM_BADGE}<button type="button" class="btn small" data-act="pm-rand" title="Take the parts from other cars off this car and put 3 random ones on (parts, presets or a livery from another car)">🎲 Randomize</button><button type="button" class="btn small quiet" data-act="pm-randmore" title="Keep what is on and add 2 more random parts">+ More random</button>
       ${chips.length ? `<ul class="mm-chips">${chips.join('')}</ul>` : '<span class="ge-fine">No parts from other cars on this car yet</span>'}</div>`;
   }
   // MY MODS: WORKBENCH. The right column is one panel with tabs (Quick looks, Other cars, This car's parts, Liveries,
@@ -20626,7 +20626,7 @@
     // MY MODS 1.57.0 (expcodes' fork): Stickers and the Glitch lab, both experimental
     const tabs = [['quick', '🎲', 'Quick looks', presets], ['donor', '🚗', 'Other cars', merges], ['car', '🔧', 'Own parts', nPicked],
       ['liv', '🎨', 'Liveries', livs], ['stk', '🏷', 'Stickers', stks], ['lab', '⚡', 'Glitch lab', 0], ['paint', '🖌', 'Paint, plate', 0], ['more', '🧪', 'More', more]];
-    return `<div class="mm-tabs" role="tablist" aria-label="My Mods workbench">${tabs.map(([k, i, l, n]) => `<button type="button" role="tab" class="mm-tab${MMT.tab === k ? ' is-on' : ''}" aria-selected="${MMT.tab === k}" data-act="pm-tab" data-tab="${k}"><span aria-hidden="true">${i}</span><span>${l}</span>${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>`;
+    return `<div class="mm-tabs" role="tablist" aria-label="Workbench">${tabs.map(([k, i, l, n]) => `<button type="button" role="tab" class="mm-tab${MMT.tab === k ? ' is-on' : ''}" aria-selected="${MMT.tab === k}" data-act="pm-tab" data-tab="${k}"><span aria-hidden="true">${i}</span><span>${l}</span>${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>`;
   }
   // MY MODS: the Workbench picks parts from Save Garage's 3D parts catalogue (the assets manifest, fetched when the
   // Garage opens, not the heavy 3D view). Without it a pick does nothing, so say which of the three reasons it is rather
@@ -20659,7 +20659,7 @@
         : m.test ? `<li>Test: <code>${esc(m.name)}</code></li>`
         : `<li><span data-no-i18n>${esc(nm(m.from))}</span>: ${esc(m.kit != null ? `lights, siren and extras ${m.kit}` : G3D_MOD_SYNC.slotLabel(G[m.from], m.slot))} <button type="button" class="btn small quiet" data-act="pm-del" data-k="${esc(k)}">${ic('trash')}Take off</button></li>`).join('');
       return `
-        <section class="mm-card"><h5 class="ga3-pgroup-h">${ic('check')}<span>Everything from My Mods on this car</span></h5>
+        <section class="mm-card"><h5 class="ga3-pgroup-h">${ic('check')}<span>Everything from other cars on this car</span></h5>
           ${list ? `<ul class="pm-list">${list}</ul><button type="button" class="btn small quiet" data-act="pm-clear">${ic('restore')}Take them all off this car</button>` : '<p class="ge-fine">Nothing yet.</p>'}
           ${(() => { const sv = pmList(s.file, car).filter(m => m.saved && !Object.values(pmStore(s.file, car)).some(e => (e.put || []).includes(m.part))); return sv.length ? `<p class="ge-fine">Already in the save from before (shown in 3D):</p><ul class="pm-list">${sv.map(m => `<li><span data-no-i18n>${esc(pmGarage()[m.from]?.name || m.from)}</span>: ${esc(G3D_MOD_SYNC.slotLabel(pmGarage()[m.from], m.slot))} <button type="button" class="btn small quiet" data-act="pm-offsaved" data-w="${m.part}">${ic('trash')}Take off</button></li>`).join('')}</ul><button type="button" class="btn small quiet" data-act="pm-offsaved" data-w="${sv.map(m => m.part).join(',')}">${ic('restore')}Take all ${sv.length} off this car</button>` : ''; })()}</section>
         <section class="mm-card"><h5 class="ga3-pgroup-h">${ic('restore')}<span>Start fresh</span></h5><p class="ge-fine">Takes every part from other cars off every car in the save (compared with the save as downloaded).</p>
@@ -20762,7 +20762,7 @@
       pmAfter(s, car); return;
     }
     if (b.dataset.act === 'pm-leftovers') { pmLeftoversAll(s); return; }
-    if (b.dataset.act === 'pm-cleanall') { if (confirm('My Mods: take every part from other cars off ALL your cars, and clear every pick waiting to be saved?')) pmCleanAll(s); return; }
+    if (b.dataset.act === 'pm-cleanall') { if (confirm('Take every part from other cars off ALL your cars, and clear every pick waiting to be saved?')) pmCleanAll(s); return; }
     if (b.dataset.act === 'pm-try') {
       const v = (main.querySelector('[data-mm-try]')?.value || '').trim();
       if (!v) return;
@@ -21682,7 +21682,7 @@
     ...Object.entries(g.swaps || {}).filter(([, m]) => m && Object.keys(m).length).map(([k, m]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Parts from other cars (experimental): ${v ? name(v.model) : k}`, value: '', newValue: `${Object.keys(m).length} slot${Object.keys(m).length === 1 ? '' : 's'}`}; }),
     // 1.57.0 PAINT FINISH (experimental)
     ...Object.entries(g.finish || {}).map(([k, it]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Paint finish (experimental): ${v ? name(v.model) : k}`, value: v?.paintFinish?.item ? geFinishName(file, v.paintFinish.item) : '', newValue: geFinishName(file, it)}; }),
-    ...Object.entries(g.mm || {}).filter(([, m]) => m && Object.keys(m).length).map(([k, m]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Car Editor Studio (My Mods): ${v ? name(v.model) : k}`, value: '', newValue: `${Object.keys(m).length} merge${Object.keys(m).length === 1 ? '' : 's'}`}; }),   // MY MODS
+    ...Object.entries(g.mm || {}).filter(([, m]) => m && Object.keys(m).length).map(([k, m]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Car Editor Studio: ${v ? name(v.model) : k}`, value: '', newValue: `${Object.keys(m).length} merge${Object.keys(m).length === 1 ? '' : 's'}`}; }),   // MY MODS
     ...Object.entries(g.owners || {}).map(([k, ow]) => { const v = (G.vehicles || []).find(x => x.key === k || gaLooseId(x) === k); return {label: `Registered to: ${v ? name(v.model) : k}`, value: gaOwnerLabel(v?.owner), newValue: gaOwnerLabel(ow)}; }),
     ...[...gaMoveSim(file).final].map(([from, to]) => { const v = (G.vehicles || []).find(x => x.spotId === from);
       return {label: `Vehicle moved (experimental): ${v ? name(v.model) : from}`, value: gaSpotWords(file, from), newValue: gaSpotWords(file, to)}; }),
@@ -24992,7 +24992,10 @@
     ['gta6-hash-database', 'https://github.com/NotHGM/gta6-hash-database', 'NotHGM',
       'The clothing data names garments by hashing over the game’s model file names it lists, and links each garment to its model.', 'MIT'],
     ['GTAVIMap', 'https://jeanropke.github.io/GTAVIMap/', 'jeanropke',
-      'Map data: the places on the Teleport map, with their categories, names and notes, come from its data, which its author lets anyone reuse.', 'GTAVIMap terms']];
+      'Map data: the places on the Teleport map, with their categories, names and notes, come from its data, which its author lets anyone reuse.', 'GTAVIMap terms'],
+    // expcodes' fork: the one place in the app that names it and links to it (owner, 11 Dec 2026)
+    ['save-garage (fork)', 'https://github.com/expcodes/save-garage', 'expcodes',
+      'The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.', 'GNU GPL v3']];
   // [name, where to find them when it isn't GitHub, what they did]
   const PEOPLE = [
     ['bacedgod', '', 'the export for Garlic Manager on a jailbroken PS5, and the first Xbox save loaded on a PS5.'],
@@ -25407,7 +25410,7 @@
     // 1.57.0 (playas): the sheet on the Edit step's main view, under the words players use for it
     ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia jason', {tab: 'npcswap'}],
     ['NPC swap', [W_EDIT], 'npc swap play as character swap change character look like another character mandy vicki sexyy red valentina cal jason lucia face hair body skin reskin model swap proven confirmed', {tab: 'npcswap'}],
-    ['Player model swap', [W_EDIT, 'NPC swap', 'Advanced'], 'model swap player model change model npc character swap expcodes', {tab: 'npcswap', find: 'Advanced: Player model swap'}],
+    ['Player model swap', [W_EDIT, 'NPC swap', 'Advanced'], 'model swap player model change model npc character swap', {tab: 'npcswap', find: 'Advanced: Player model swap'}],
     ['Story hairstyles', [W_EDIT, W_WD, 'Tools & hair'], 'hair hairstyle chapter 2 braid ponytail lucia', {tab: 'wardrobe', wd: 'tools', find: 'Story hairstyles'}],
     ['Fix Lucia’s look after a story hairstyle', [W_EDIT, W_WD, 'Tools & hair'], 'piercings look fix', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
     ['Add by item code', [W_EDIT, W_WD, 'Tools & hair'], 'add item code hash id ids 0x internal name paste outfit ids npc hair lookup', {tab: 'wardrobe', wd: 'tools', find: 'Add by item code'}],
@@ -25421,7 +25424,7 @@
     ['Tracker removal', [W_EDIT, W_GA, 'Your garages'], 'tracker red tag mamba randy', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['Change a car: plate, upgrades, remove or replace', [W_EDIT, W_GA, 'Your garages'], 'customize customise plate licence license turbo nitrous transmission upgrade remove replace delete car', {tab: 'garage', ga: 'mine', find: 'Change this car'}],
     ['Add a car to a free spot', [W_EDIT, W_GA, 'Your garages'], 'empty spot free spot park add car here', {tab: 'garage', ga: 'mine', find: 'Add a car here'}],
-    ['Car Editor Studio', [W_EDIT, W_GA], 'mod shop mods livery underglow neon wheels rims spoiler bumper tint paint plate tuning my mods', {tab: 'garage', ga: 'studio'}],
+    ['Car Editor Studio', [W_EDIT, W_GA], 'mod shop mods livery underglow neon wheels rims spoiler bumper tint paint plate tuning', {tab: 'garage', ga: 'studio'}],
     ['Paint finish', [W_EDIT, W_GA, 'Car Editor Studio'], 'paint finish type holographic hologram rainbow chameleon colour color shift flip flop pearlescent iridescent glitter giorgio zorrusso', {tab: 'garage', ga: 'studio', stcat: 'paint', find: 'Paint finish'}],
     ['Add a car', [W_EDIT, W_GA], 'add car vehicle new spawn bike pulsebike rocket bike', {tab: 'garage', ga: 'add'}],
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
