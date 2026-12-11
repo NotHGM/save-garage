@@ -86,17 +86,17 @@ const src = fs.readFileSync(process.argv[1], 'utf8');
 const grab = name => { const i = src.indexOf('  function ' + name + '('); const j = src.indexOf('\n  }\n', i); return src.slice(i, j + 4); };
 const S = {garage: {}, ga: {exp: false, target: null}};
 let EXP = false, VEH = 0, MAIN = null, PARK = null;
+const line = a => { const i = src.indexOf(a); return src.slice(i, src.indexOf('\n', i) + 1); };
 const gaVehicles = () => VEH, gaTarget = () => null, gaExpOn = () => EXP;
-const gaSpotFor = (file, plan) => plan.firstFree(false) || (gaExpOn(file) ? plan.firstFree(true) : null);
 const esc = s => String(s), nf = {format: n => String(n)};
 const gaDraft = () => ({add: {}, remove: {}}), gaLooseId = v => v?.guid ? `guid:${v.guid}` : (v?.key || '');   // garagelimit-157: gaOffSpot
-eval(grab('gaAddBlock') + grab('gaOffSpot') + grab('gaBlockNote'));
+eval(line('  const gaSpotFor =') + grab('gaAddBlock') + grab('gaOffSpot') + grab('gaBlockNote'));
 const plan = {firstFree: withParking => MAIN || (withParking ? PARK : null)};
 S.garage.f = {maxVehicles: 40};
 const out = {};
 VEH = 40; MAIN = {id: 'a:0'}; out.limit = [gaAddBlock('f', plan), gaBlockNote('f', plan)];
 VEH = 10; MAIN = null; PARK = {id: 'b:ambient:0'}; out.parking = [gaAddBlock('f', plan), gaBlockNote('f', plan)];
-EXP = true; out.parkingExp = [gaAddBlock('f', plan)];
+EXP = true; out.parkingExp = [gaAddBlock('f', plan), gaBlockNote('f', plan)];   // GitHub #343: Add fills no parking by itself
 EXP = false; PARK = null; out.nospot = [gaAddBlock('f', plan), gaBlockNote('f', plan)];
 MAIN = {id: 'a:0'}; out.ok = [gaAddBlock('f', plan), gaBlockNote('f', plan)];
 console.log(JSON.stringify(out));
@@ -117,7 +117,9 @@ class Page(unittest.TestCase):
         self.assertNotIn('No free spot', out['limit'][1])
         self.assertEqual(out['parking'][0], 'parking')
         self.assertIn('story safehouse’s parking', out['parking'][1])
-        self.assertEqual(out['parkingExp'], [None])
+        self.assertEqual(out['parkingExp'][0], 'parkpick')
+        self.assertIn('The only free spots left are outside parking.', out['parkingExp'][1])
+        self.assertIn('Add a car here', out['parkingExp'][1])
         self.assertEqual(out['nospot'][0], 'nospot')
         self.assertIn('No free spot.', out['nospot'][1])
         self.assertEqual(out['ok'], [None, ''])

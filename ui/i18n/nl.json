@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "terug bij GarlicSaves",
 "From a community save": "Uit een save van de community",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Geschreven zoals een save van de community hem bevat, met de kleding. Niemand heeft hem al in het spel bevestigd.",
-"His clothes, in the outfit he wears": "Zijn kleding, in de outfit die hij draagt"
+"His clothes, in the outfit he wears": "Zijn kleding, in de outfit die hij draagt",
+"This car goes to the outside parking of {0}.": "Deze auto gaat naar de buitenparkeerplaats van {0}.",
+"This car goes to the outside parking of a story safehouse (property {0}).": "Deze auto gaat naar de buitenparkeerplaats van een verhaal-schuilplaats (pand {0}).",
+"ScooterBrothers can’t deliver cars from there, and they may not show up.": "ScooterBrothers kan vanaf daar geen auto’s bezorgen, en ze komen misschien niet.",
+"Free a spot inside a garage (or use Replace) to keep it callable.": "Maak een plek in een garage vrij (of gebruik Vervangen) om hem oproepbaar te houden.",
+"The only free spots left are outside parking.": "De enige vrije plekken die over zijn, liggen op buitenparkeerplaatsen.",
+"Save Garage doesn’t put a car there by itself.": "Save Garage zet daar uit zichzelf geen auto neer.",
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Maak een plek in een garage vrij, of geef een garage onder Garages en vastgoed. Wil je toch een auto op de parkeerplaats zetten, kies dan zijn plek met Hier een auto toevoegen onder Je garages."
 }

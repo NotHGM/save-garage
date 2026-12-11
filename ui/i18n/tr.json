@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "GarlicSaves’e geri dönüldü",
 "From a community save": "Topluluğun bir kayıt dosyasından",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Topluluğun bir kayıt dosyasında olduğu gibi, kıyafetleriyle birlikte yazılır. Henüz kimse oyunda doğrulamadı.",
-"His clothes, in the outfit he wears": "Onun kıyafetleri, giydiği kıyafette"
+"His clothes, in the outfit he wears": "Onun kıyafetleri, giydiği kıyafette",
+"This car goes to the outside parking of {0}.": "Bu araç dış park alanına gider: {0}.",
+"This car goes to the outside parking of a story safehouse (property {0}).": "Bu araç bir hikâye sığınağının dış park alanına gider (mülk {0}).",
+"ScooterBrothers can’t deliver cars from there, and they may not show up.": "ScooterBrothers oradan araç teslim edemez ve araçlar görünmeyebilir.",
+"Free a spot inside a garage (or use Replace) to keep it callable.": "Çağrılabilir kalması için bir garajın içinde yer açın (veya Değiştir’i kullanın).",
+"The only free spots left are outside parking.": "Kalan tek boş yerler dış park alanlarında.",
+"Save Garage doesn’t put a car there by itself.": "Save Garage oraya kendiliğinden araç koymaz.",
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Bir garajın içinde yer açın veya Garajlar ve mülkler bölümünden bir garaj verin. Yine de park alanına araç koymak için Garajlarınız altında Buraya araç ekle ile yerini seçin."
 }
