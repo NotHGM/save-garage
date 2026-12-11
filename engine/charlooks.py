@@ -64,6 +64,16 @@ WHAT A WORKING SAVE HOLDS (10 Dec 2026, dev_scratch/research/npcreskin/02-mandy-
   player's Lucia, so their own kits (a tattoo, unknown kits 4f23a9d1, dd500b66, 1da907af) and their hats and glasses in
   the cache are not copied.
 
+THE GAME'S OTHER PEOPLE (1.58.0, npcall; tools/gen_charlooksnpc.py, engine/charlooksnpc.py)
+  Every ped model of a PS5 mod menu's ped list (1,664) resolved to the game's ped data; those on Lucia's body (fr1) or
+  Jason's (mr1) with a whole look are offered beside the hand-made looks above ('gen': generated, never tried on a
+  console; the page says "Not tested yet"). 'cast' looks (one face: the story cast and cameos) are whole looks like
+  Andrea's; 'people' looks (a model of many people: the game's ambient peds) are one face of it, face and hair only
+  (nothing in the data says which of its skin sets goes with which face, so the player's own body stays). A brow or
+  lash kit a character's data lacks is the player's own, so a face write never leaves them without. They are written
+  exactly like the 'game' looks (the look records only: no worn record, no cache), so what holds for those holds for
+  them: working saves also change the worn record and the render cache (see above), which these don't.
+
 WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhair and lookrepair)
   Every record of the character that holds a head (a kit with the role 'head' or 'eyes' in OWN or ROLES): her base look
   3db5f65a and the other looks the game keeps with her face (2750d0b2, 13cbed55, a714bf1a in 16 of 27 game-written
@@ -103,6 +113,7 @@ import re
 import barber as BB
 import barberdata as BD
 import charlooksdata as C
+import charlooksnpc as NPC
 import charlooksworn as CW
 import featurelib as fl
 import hairdata
@@ -161,6 +172,22 @@ CW_CACHE = {k: v.encode() for d in CW.LOOKS.values() for k, v in d['cache'].item
 CW_LOOK = {k for d in CW.LOOKS.values() for g in GROUPS for k, _ in d[g]}
 CW_OUTFIT = {k for d in CW.LOOKS.values() for k, _ in d['outfit']}
 CW_NOTE = 'Matches a save confirmed working on PS5 and Xbox.'
+# 1.58.0 (npcall): the game's other people on the players' bodies, generated from the game's ped data for every ped
+# model of a PS5 mod menu's ped list (tools/gen_charlooksnpc.py, engine/charlooksnpc.py; the hand-made looks of
+# charlooksdata stay as they are and come first). Never tried on a console: 'gen' tells the page so. A 'people' look is
+# one face of a model of many people (the game's ambient peds), face and hair only: the player's own body stays.
+ROLES = {**{k: r for r, ks in NPC.ROLES.items() for k in ks.split()}, **C.ROLES}
+
+
+def _unpack(s):
+    return [[x[:8], x[9:] if len(x) > 8 else BASE] for x in s.split()]
+
+
+def _npc():
+    for pid, model, who, kind, name, n, face, hair, body, outfit in NPC.LOOKS:
+        yield {'id': pid, 'model': model, 'who': who, 'fit': 'fr1' if who == 'lucia' else 'mr1', 'name': name, 'about': '',
+               'src': 'gen', 'gen': True, 'kind': kind, 'outfits': n, 'face': _unpack(face), 'hair': _unpack(hair),
+               'body': _unpack(body), 'outfit': _unpack(outfit)}
 
 
 def _presets():
@@ -171,6 +198,8 @@ def _presets():
             p = {**p, 'src': 'save', 'confirmed': True, 'note': CW_NOTE,
                  **{g: [list(x) for x in w[g]] for g in GROUPS + ('worn', 'outfit')}}
         out[(p['who'], p['id'])] = p
+    for p in _npc():                                       # generated looks: never over a hand-made one
+        out.setdefault((p['who'], p['id']), p)
     for who in WHO:
         out[(who, 'own')] = {'id': 'own', 'who': who, 'name': P.NAME[who], 'model': ('player_story000_00' if who == 'lucia'
                                                                                      else 'player_story000_01'),
@@ -198,7 +227,7 @@ _BEARD = BB.BEARD_KITS | set(BB.BC_ITEMS) | set(BB.BC_SUBS) | {int(x, 16) for x 
 
 def group_of(who, kit):
     """The group a kit of this character's look records is in ('face', 'hair', 'body'), or None (kept as it is)."""
-    r = C.OWN[who].get(kit) or C.ROLES.get(kit)
+    r = C.OWN[who].get(kit) or ROLES.get(kit)
     if r:
         return GROUP[r]
     if kit in _PRESET_KITS:
@@ -223,7 +252,7 @@ def look_group(who, kit, preset):
 
 
 def is_head(who, kit):
-    return (C.OWN[who].get(kit) or C.ROLES.get(kit)) in HEAD_ROLES
+    return (C.OWN[who].get(kit) or ROLES.get(kit)) in HEAD_ROLES
 
 
 def _entry(t, who):
@@ -300,7 +329,7 @@ def now(who, recs):
         return None
     found = set()
     for (w, pid), p in PRESETS.items():
-        if w == who and any(k in heads for k, _ in p['face'] if (C.OWN[who].get(k) or C.ROLES.get(k)) == 'head'):
+        if w == who and any(k in heads for k, _ in p['face'] if (C.OWN[who].get(k) or ROLES.get(k)) == 'head'):
             found.add(pid)
     if len(found) == 1:
         return found.pop()
@@ -509,13 +538,44 @@ def plan(t, who, choice):
     return out
 
 
-def read(b):
+def _short(p):
+    """read()'s entry for a generated look (1.58.0), short (a thousand of them): its outfit's kits as one string ('item'
+    or 'item.state', space-separated: the page expands it), the outfit pieces left out as a count."""
+    kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
+    return {'id': p['id'], 'name': p['name'], 'model': p['model'], 'src': 'gen', 'gen': True, 'kind': p['kind'],
+            'kits': {g: len(p[g]) for g in GROUPS}, 'parts': [g for g in GROUPS if p.get(g)],
+            'outfit': {'kits': ' '.join(k if s == BASE else '%s.%s' % (k, s) for k, s in kits), 'label': 'cbe62f7c',
+                       'flag': 0, 'allowUnwritten': True} if kits else None,
+            'left': sum(1 for k in p['outfit'] if k[1] not in OUTFIT_STATES)}
+
+
+_GEN = None
+
+
+def generated():
+    """{who: [read()'s entry of each generated look]}: the same for every save (GET /api/charlooks/presets)."""
+    global _GEN
+    if _GEN is None:
+        _GEN = {w: [_short(p) for (x, _), p in PRESETS.items() if x == w and p.get('gen')] for w in WHO}
+    return _GEN
+
+
+def read(b, lazy=False):
     """{'presets': {who: [{'id', 'name', 'about', 'model', 'src', 'outfits', 'kits': {group: n}, 'outfit': {'kits',
-    'label', 'flag', 'allowUnwritten'} | None, 'left': [[kit, state]] (outfit pieces left out)}]}, 'characters': {who:
+    'label', 'flag', 'allowUnwritten'} | None, 'left': [[kit, state]] (outfit pieces left out), 'gen': generated (1.58.0),
+    'kind': 'cast' | 'people'}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
-    (the records as they are, when 'own': the copy the page keeps for a restore)}}}"""
+    (the records as they are, when 'own': the copy the page keeps for a restore)}}}
+    A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
+    {who: how many} says to ask generated() for them (they are the same for every save)."""
     out = {'presets': {w: [] for w in WHO}, 'characters': {}}
+    if lazy:                              # the generated looks come from generated() (GET /api/charlooks/presets), once
+        out['more'] = {w: len(g) for w, g in generated().items()}
     for (who, pid), p in PRESETS.items():
+        if p.get('gen'):
+            if not lazy:
+                out['presets'][who].append(_short(p))
+            continue
         kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
         out['presets'][who].append({'id': pid, 'name': p['name'], 'about': p.get('about', ''), 'model': p['model'],
                                     'src': p['src'], 'outfits': p.get('outfits', 0),
@@ -523,7 +583,8 @@ def read(b):
                                     'outfit': {'kits': kits, 'label': 'cbe62f7c', 'flag': 0, 'allowUnwritten': True} if kits else None,
                                     'left': [k for k in p['outfit'] if k[1] not in OUTFIT_STATES],
                                     'confirmed': bool(p.get('confirmed')), 'note': p.get('note'),
-                                    'parts': [g for g in PARTS if p.get(g)]})
+                                    'parts': [g for g in PARTS if p.get(g)],
+                                    'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast'})
     try:
         t = fl.Save(b).text(LOOKS)
     except Exception:

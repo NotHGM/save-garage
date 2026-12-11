@@ -457,13 +457,32 @@ function drawChars(ctx) {
       : CHAR_NOW[w][c.now] ? `<p class="wdx-ch-now">${CHAR_NOW[w][c.now]}</p>` : '';
     const tile = (p, i) => {
       const picked = c.picked?.preset === p.id, id = `wdx-ch-${w}-${i}`;
-      return `<li class="wdx-ch-card${picked ? ' wdx-is-on' : ''}">${mono(p.name)}<span class="wdx-ch-txt"><span class="wdx-ch-name" id="${id}" data-no-i18n>${E(p.name)}</span><span class="wdx-ch-sub">${Number(p.pieces) | 0} look pieces from the game’s data</span>${p.confirmed ? `<span class="wdx-ch-ok">${icon('check')}<span>Matches a save confirmed working on PS5 and Xbox.</span></span>` : ''}</span>
+      const gen = p.gen ? `<span class="wdx-ch-sub wdx-ch-gen">${icon('sign-caution')}<span>Not tested yet</span></span>` : '';
+      const people = p.kind === 'people' ? `<span class="wdx-ch-sub">${w === 'jason' ? 'Face and hair only: Jason’s own body stays.' : 'Face and hair only: Lucia’s own body stays.'}</span>` : '';
+      return `<li class="wdx-ch-card${picked ? ' wdx-is-on' : ''}">${mono(p.name)}<span class="wdx-ch-txt"><span class="wdx-ch-name" id="${id}" data-no-i18n>${E(p.name)}</span><span class="wdx-ch-sub">${Number(p.pieces) | 0} look pieces from the game’s data</span>${p.confirmed ? `<span class="wdx-ch-ok">${icon('check')}<span>Matches a save confirmed working on PS5 and Xbox.</span></span>` : ''}${people}${gen}</span>
         ${picked ? `<span class="wdx-ch-state">${icon('check')}<span>Picked</span></span><button type="button" class="btn small quiet" data-wdx-chars-unpick="${w}" aria-describedby="${id}">Remove pick</button>`
           : `<button type="button" class="btn small" data-wdx-chars-use="${w}" data-wdx-chars-id="${E(p.id)}" aria-describedby="${id}"${exp ? '' : ' disabled'}>Use this look</button>`}</li>`;
     };
     // a look confirmed by working saves (Mandy, Vicki): what players do to see it in the game
     const tips = c.presets?.some(p => p.confirmed) ? `<ul class="wdx-ch-tips">${CHAR_TIPS.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
-    return `<section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-${w}">${h}${nowLine}${c.presets?.length ? `<ul class="wdx-ch-grid">${c.presets.map(tile).join('')}</ul>` : '<p class="wdx-fine">No character looks for this body yet.</p>'}${tips}</section>`;
+    // 1.58.0 (npcall): hundreds of looks, in the host's order (confirmed, story characters, other people, A to Z),
+    // narrowed by the sheet's search and shown a page at a time; a picked look always shows
+    const all = c.presets || [], found = charsFind(all, me.ui.charsQ), lim = me.ui.charsMore?.[w] || CHARS_PAGE;
+    let page = found.slice(0, lim);
+    const pk = c.picked?.preset && found.find(p => p.id === c.picked.preset);
+    if (pk && !page.includes(pk)) page = [pk, ...page];
+    let grp = '';
+    const rows = page.map((p, i) => {
+      const g = p.confirmed ? 'confirmed' : p.kind === 'people' ? 'people' : 'story';
+      const sep = !String(me.ui.charsQ || '').trim() && all.length > CHARS_PAGE && g !== grp
+        ? `<li class="wdx-ch-gh" role="presentation"><h4>${g === 'confirmed' ? 'Confirmed by working saves' : g === 'people' ? 'Other people' : 'Story characters'}</h4></li>` : '';
+      grp = g;
+      return sep + tile(p, all.indexOf(p));
+    }).join('');
+    const more = found.length > page.length ? `<button type="button" class="btn small quiet wdx-ch-next" data-wdx-chars-more="${w}">Show more (${found.length - page.length} left)</button>` : '';
+    const list = !all.length ? '<p class="wdx-fine">No character looks for this body yet.</p>'
+      : page.length ? `<ul class="wdx-ch-grid">${rows}</ul>${more}` : '<p class="wdx-fine">No character matches that search.</p>';
+    return `<section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-${w}">${h}${nowLine}${list}${tips}</section>`;
   };
   const warn = `<div class="wdx-ch-warn" role="note">${icon('sign-caution')}<p><strong>Experimental, not tested on a PS5.</strong> <span>The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.</span></p></div>`;
   const off = exp ? '' : `<div class="wdx-ch-off"><p>Turn on Experimental options at the top of Wardrobe and gear to use it.</p><button type="button" class="btn small" data-wdx-chars-go="experimental">${icon('flask')}<span>Experimental options</span></button></div>`;
@@ -471,8 +490,10 @@ function drawChars(ctx) {
       <p class="wdx-fine">${icon('user')}<span>Which parts change, and putting the own look back, are in Character looks. The player model swap is in Tools &amp; hair.</span></p>
       <div class="wdx-ch-links"><button type="button" class="btn small quiet" data-wdx-chars-go="charlooks">${icon('user')}<span>Open Character looks</span></button><button type="button" class="btn small quiet" data-wdx-chars-go="modelswap">${icon('wrench')}<span>Player model swap</span></button></div></div>`;
   const order = now === 'jason' ? ['jason', 'lucia'] : ['lucia', 'jason'];
+  const many = order.reduce((n, w) => n + (R?.who?.[w]?.presets?.length || 0), 0) > CHARS_PAGE;
+  const search = many ? `<div class="wdx-ch-find"><label class="vh" for="wdx-ch-q">Search characters</label><input type="search" id="wdx-ch-q" data-wdx-chars-q value="${E(me.ui.charsQ || '')}" placeholder="Search characters, like “Nicole” or “police”" autocomplete="off" spellcheck="false"></div>` : '';
   const body = host.demo ? '<p>Character looks need the Save Garage app.</p>' : !host.file?.() ? '<p class="wdx-ch-now">Open a save first</p>'
-    : !R ? '<p>Character looks can’t read this save.</p>' : warn + off + order.map(section).join('') + more;
+    : !R ? '<p>Character looks can’t read this save.</p>' : warn + off + search + order.map(section).join('') + more;
   // what had focus is found again after the redraw (a pick redraws the page, and this sheet with it)
   const a = typeof document !== 'undefined' ? document.activeElement : null;
   const was = me.ui.charsFocus || (a && dlg.contains(a) ? (a.getAttribute('aria-describedby') || (a.dataset.wdxCharsWho ? `who:${a.dataset.wdxCharsWho}` : a.dataset.wdxCharsGo ? `go:${a.dataset.wdxCharsGo}` : '')) : '');
@@ -484,9 +505,41 @@ function drawChars(ctx) {
     <div class="wdx-dlg-acts"><button type="button" class="btn" data-wdx-dlg-close>Close</button></div></div>`;
   charsCard(ctx);
   if (!was) return;
+  if (was === 'q' || was.startsWith('more:')) {       // the search keeps its caret; Show more keeps focus in its section
+    const el = was === 'q' ? dlg.querySelector('[data-wdx-chars-q]') : dlg.querySelector(`[data-wdx-chars-more="${was.slice(5)}"]`) || dlg.querySelector('h2');
+    el?.focus();
+    if (was === 'q' && el) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch { /* search inputs */ } }
+    return;
+  }
   const back = was.startsWith('who:') ? dlg.querySelector(`[data-wdx-chars-who="${was.slice(4)}"]`) : was.startsWith('go:') ? dlg.querySelector(`[data-wdx-chars-go="${was.slice(3)}"]`)
     : /^wdx-ch-(lucia|jason)-\d+$/.test(was) ? dlg.querySelector(`[aria-describedby="${was}"]`) : null;
   (back && !back.disabled ? back : dlg.querySelector('h2'))?.focus();
+}
+// the sheet's search (1.58.0, npcall): every word in the name (accents ignored), or in the model name
+const CHARS_PAGE = 24;
+const fold = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function charsFind(list, q) {
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  return words.length ? list.filter(p => words.every(x => fold(`${p.name} ${p.model || ''}`).includes(x))) : list;
+}
+let charsTimer = 0;
+function charsSearch(ctx, el) {
+  clearTimeout(charsTimer);
+  charsTimer = setTimeout(() => {
+    if (!current) return;
+    current.ui.charsQ = el.value;
+    current.ui.charsMore = {};
+    current.ui.charsFocus = 'q';
+    drawChars(ctx);
+    current.ui.charsFocus = '';
+  }, 200);
+}
+function charsMore(ctx, w) {
+  if (!current || !['lucia', 'jason'].includes(w)) return;
+  current.ui.charsMore = {...current.ui.charsMore, [w]: (current.ui.charsMore?.[w] || CHARS_PAGE) + CHARS_PAGE};
+  current.ui.charsFocus = `more:${w}`;
+  drawChars(ctx);
+  current.ui.charsFocus = '';
 }
 function openChars(ctx) {
   const dlg = q(ctx, '[data-wdx-chars-dlg]');
@@ -659,6 +712,8 @@ export async function mount(root, host = {}) {
     if (cu) { useChar(ctx, cu.dataset.wdxCharsUse, cu.dataset.wdxCharsId, cu); return; }
     const cx = t.closest?.('[data-wdx-chars-unpick]');
     if (cx) { useChar(ctx, cx.dataset.wdxCharsUnpick, null, cx); return; }
+    const cm = t.closest?.('[data-wdx-chars-more]');
+    if (cm) { charsMore(ctx, cm.dataset.wdxCharsMore); return; }
     const cg = t.closest?.('[data-wdx-chars-go]');
     if (cg) { q(ctx, '[data-wdx-chars-dlg]')?.close(); ctx.host.goTo?.(cg.dataset.wdxCharsGo, ctx.store.get().who); return; }
     if (t.closest?.('[data-wdx-rail-toggle]')) { ctx.prefs.set('rail', sh.dataset.wdxRail === 'open' ? 'icons' : 'open'); applyUi(ctx); return; }
@@ -712,10 +767,13 @@ export async function mount(root, host = {}) {
       ctx.browse.focusSearch();
     } else if (e.key === '?') { e.preventDefault(); openKeys(ctx); }
   };
+  const onInput = e => { if (e.target.matches?.('[data-wdx-chars-q]')) charsSearch(ctx, e.target); };   // the sheet's search (1.58.0)
   root.addEventListener('click', onClick);
   root.addEventListener('change', onChange);
   root.addEventListener('keydown', onKey);
-  me.offs.push(() => root.removeEventListener('click', onClick), () => root.removeEventListener('change', onChange), () => root.removeEventListener('keydown', onKey));
+  root.addEventListener('input', onInput);
+  me.offs.push(() => root.removeEventListener('click', onClick), () => root.removeEventListener('change', onChange), () => root.removeEventListener('keydown', onKey),
+    () => root.removeEventListener('input', onInput));
   const grip = q(ctx, '[data-wdx-grip]');
   if (grip) me.offs.push(gripHandlers(ctx, grip));
   const split = q(ctx, '[data-wdx-split]');

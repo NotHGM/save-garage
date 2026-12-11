@@ -8690,5 +8690,17 @@
 "The tabs above hold its parts: Paint (paint, livery, finishes), Wheels, Body (bumpers, spoiler, hood, roof), Lights (lights and window tint), Interior, Plate (plate text, design and frame), Trunk, Merge (parts from other cars) and More (engine and other parts).": "上のタブにパーツがまとまっています：塗装（色、ラッピング、仕上げ）、ホイール、ボディ（バンパー、スポイラー、ボンネット、ルーフ）、ライト（ライトとウインドウスモーク）、内装、ナンバープレート（文字、デザイン、フレーム）、トランク、マージ（他の車のパーツ）、その他（エンジンとその他のパーツ）。",
 "Car has the Experimental switch, Force any part, Undo changes to this car and the 3D view’s look.": "車タブには、実験的のスイッチ、どんなパーツも強制する、この車の変更を元に戻す、3D表示の見た目があります。",
 "Click a row to open its list, then a part to fit it. Undo and Redo are at the top, Done closes the studio.": "行をクリックしてリストを開き、パーツをクリックして取り付けます。元に戻す・やり直すは上部にあり、完了でスタジオを閉じます。",
-"Nothing is written until you select Save edits at the bottom of the page.": "ページ下部の「編集を保存」を選ぶまで、何も書き込まれません。"
+"Nothing is written until you select Save edits at the bottom of the page.": "ページ下部の「編集を保存」を選ぶまで、何も書き込まれません。",
+"Made from the game’s data for this character. Nobody has tried this look in the game yet.": "このキャラクターのゲームデータから作成しました。まだ誰もこの外観をゲームで試していません。",
+"One face of this kind of person, face and hair only: Jason’s own body and skin stay.": "このタイプの人物の顔のひとつ。顔と髪のみで、Jason自身の体と肌はそのままです。",
+"One face of this kind of person, face and hair only: Lucia’s own body and skin stay.": "このタイプの人物の顔のひとつ。顔と髪のみで、Lucia自身の体と肌はそのままです。",
+"Which characters": "表示するキャラクター",
+"Search characters, like “Nicole” or “police”": "キャラクターを検索（例：「Nicole」「police」）",
+"Search characters": "キャラクターを検索",
+"Story characters": "ストーリーのキャラクター",
+"Other people": "その他の人物",
+"Confirmed by working saves": "動作するセーブで確認済み",
+"No character matches that search.": "検索に一致するキャラクターはいません。",
+"Face and hair only: Jason’s own body stays.": "顔と髪のみ：Jason自身の体はそのままです。",
+"Face and hair only: Lucia’s own body stays.": "顔と髪のみ：Lucia自身の体はそのままです。"
 }

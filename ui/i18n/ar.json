@@ -8690,5 +8690,17 @@
 "The tabs above hold its parts: Paint (paint, livery, finishes), Wheels, Body (bumpers, spoiler, hood, roof), Lights (lights and window tint), Interior, Plate (plate text, design and frame), Trunk, Merge (parts from other cars) and More (engine and other parts).": "التبويبات في الأعلى تضم أجزاءها: الطلاء (اللون والطلاء والتشطيبات)، العجلات، الهيكل (المصدات والجناح الخلفي والغطاء والسقف)، الأضواء (الأضواء وتظليل النوافذ)، المقصورة، اللوحة (نص اللوحة وتصميمها وإطارها)، صندوق الأمتعة، دمج (قطع من سيارات أخرى) والمزيد (المحرك وقطع أخرى).",
 "Car has the Experimental switch, Force any part, Undo changes to this car and the 3D view’s look.": "في قسم السيارة مفتاح الوضع التجريبي وفرض أي قطعة والتراجع عن تغييرات هذه السيارة ومظهر العرض الثلاثي الأبعاد.",
 "Click a row to open its list, then a part to fit it. Undo and Redo are at the top, Done closes the studio.": "انقر صفًا لتفتح قائمته، ثم قطعة لتركّبها. التراجع والإعادة في الأعلى، وزر تم يغلق الاستوديو.",
-"Nothing is written until you select Save edits at the bottom of the page.": "لا يُكتب شيء حتى تختار حفظ التعديلات أسفل الصفحة."
+"Nothing is written until you select Save edits at the bottom of the page.": "لا يُكتب شيء حتى تختار حفظ التعديلات أسفل الصفحة.",
+"Made from the game’s data for this character. Nobody has tried this look in the game yet.": "صُنع من بيانات اللعبة لهذه الشخصية. لم يجرّب أحد هذا المظهر في اللعبة بعد.",
+"One face of this kind of person, face and hair only: Jason’s own body and skin stay.": "وجه واحد لهذا النوع من الأشخاص، الوجه والشعر فقط: يبقى جسم Jason وبشرته كما هما.",
+"One face of this kind of person, face and hair only: Lucia’s own body and skin stay.": "وجه واحد لهذا النوع من الأشخاص، الوجه والشعر فقط: يبقى جسم Lucia وبشرتها كما هما.",
+"Which characters": "أي الشخصيات",
+"Search characters, like “Nicole” or “police”": "ابحث عن شخصية، مثل “Nicole” أو “police”",
+"Search characters": "ابحث عن شخصية",
+"Story characters": "شخصيات القصة",
+"Other people": "أشخاص آخرون",
+"Confirmed by working saves": "مؤكَّدة بحفظات تعمل",
+"No character matches that search.": "لا توجد شخصية تطابق هذا البحث.",
+"Face and hair only: Jason’s own body stays.": "الوجه والشعر فقط: يبقى جسم Jason كما هو.",
+"Face and hair only: Lucia’s own body stays.": "الوجه والشعر فقط: يبقى جسم Lucia كما هو."
 }

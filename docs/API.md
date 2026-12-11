@@ -630,6 +630,19 @@ slots. `leftovers` counts the ones holding a name but no garments, which the gam
 count as empty (each `outfitSlots` entry has `leftover`), so an add may write over one (1.50.0, not tested on a PS5 yet).
 A name with no garments that is the game's "Outfit" (`cbe62f7c`) is a naked outfit the player saved and stays in use.
 
+`charLooks` (Character looks, engine/charlooks.py, experimental) lists the hand-made looks on offer and what each
+character's look records hold now; since 1.58.0 its `more` (`{lucia: n, jason: n}`) says how many generated looks of
+the game's other people there are, which come from the request below.
+
+## GET /api/charlooks/presets
+
+No save needed, nothing written; the same for every save (1.58.0). The generated Character looks
+(engine/charlooksnpc.py, made by tools/gen_charlooksnpc.py from the game's ped data), `{lucia: [...], jason: [...]}`,
+each `{id, name, model, src: 'gen', gen: true, kind: 'cast' | 'people', kits: {face, hair, body}, parts, outfit:
+{kits, label, flag, allowUnwritten} | null, left}`: `outfit.kits` is one string of space-separated kits (`item` or
+`item.state`, the state 44e21c90 when left out), `left` the number of outfit pieces left out. A 'people' look is one
+face of a model of many people, face and hair only. Never tried on a console: the page says "Not tested yet".
+
 ## GET /api/wardrobe-check
 
 Whether the clothes an earlier clothing edit gave Lucia or Jason are in the saves of the open PS5 download

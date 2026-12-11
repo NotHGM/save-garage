@@ -8690,5 +8690,17 @@
 "The tabs above hold its parts: Paint (paint, livery, finishes), Wheels, Body (bumpers, spoiler, hood, roof), Lights (lights and window tint), Interior, Plate (plate text, design and frame), Trunk, Merge (parts from other cars) and More (engine and other parts).": "Les onglets du haut regroupent ses pièces : Peinture (couleur, livrée, finitions), Roues, Carrosserie (pare-chocs, aileron, capot, toit), Feux (feux et teinte des vitres), Intérieur, Plaque (texte, motif et cadre), Coffre, Fusion (pièces d’autres voitures) et Plus (moteur et autres pièces).",
 "Car has the Experimental switch, Force any part, Undo changes to this car and the 3D view’s look.": "Voiture contient l’interrupteur Expérimental, Forcer n’importe quelle pièce, Annuler les changements de cette voiture et l’aspect de la vue 3D.",
 "Click a row to open its list, then a part to fit it. Undo and Redo are at the top, Done closes the studio.": "Clique sur une ligne pour ouvrir sa liste, puis sur une pièce pour la monter. Annuler et Rétablir sont en haut, Terminé ferme le studio.",
-"Nothing is written until you select Save edits at the bottom of the page.": "Rien n’est écrit tant que tu n’as pas choisi Enregistrer les modifications en bas de la page."
+"Nothing is written until you select Save edits at the bottom of the page.": "Rien n’est écrit tant que tu n’as pas choisi Enregistrer les modifications en bas de la page.",
+"Made from the game’s data for this character. Nobody has tried this look in the game yet.": "Créé à partir des données du jeu pour ce personnage. Personne n’a encore essayé ce look en jeu.",
+"One face of this kind of person, face and hair only: Jason’s own body and skin stay.": "Un visage de ce type de personne, visage et cheveux seulement : le corps et la peau de Jason restent.",
+"One face of this kind of person, face and hair only: Lucia’s own body and skin stay.": "Un visage de ce type de personne, visage et cheveux seulement : le corps et la peau de Lucia restent.",
+"Which characters": "Quels personnages",
+"Search characters, like “Nicole” or “police”": "Chercher un personnage, comme « Nicole » ou « police »",
+"Search characters": "Chercher un personnage",
+"Story characters": "Personnages de l’histoire",
+"Other people": "Autres personnes",
+"Confirmed by working saves": "Confirmés par des sauvegardes qui fonctionnent",
+"No character matches that search.": "Aucun personnage ne correspond à cette recherche.",
+"Face and hair only: Jason’s own body stays.": "Visage et cheveux seulement : le corps de Jason reste.",
+"Face and hair only: Lucia’s own body stays.": "Visage et cheveux seulement : le corps de Lucia reste."
 }

@@ -8690,5 +8690,17 @@
 "The tabs above hold its parts: Paint (paint, livery, finishes), Wheels, Body (bumpers, spoiler, hood, roof), Lights (lights and window tint), Interior, Plate (plate text, design and frame), Trunk, Merge (parts from other cars) and More (engine and other parts).": "Во вкладках сверху её детали: Краска (цвет, ливрея, отделка), Колёса, Кузов (бамперы, спойлер, капот, крыша), Свет (фары и тонировка), Салон, Номер (текст, дизайн и рамка), Багажник, Слияние (детали других машин) и Ещё (двигатель и другие детали).",
 "Car has the Experimental switch, Force any part, Undo changes to this car and the 3D view’s look.": "Во вкладке Машина есть переключатель Экспериментально, Поставить любую деталь принудительно, Отменить изменения этой машины и вид 3D-просмотра.",
 "Click a row to open its list, then a part to fit it. Undo and Redo are at the top, Done closes the studio.": "Нажми на строку, чтобы открыть её список, затем на деталь, чтобы поставить её. Отменить и Повторить вверху, Готово закрывает студию.",
-"Nothing is written until you select Save edits at the bottom of the page.": "Ничего не записывается, пока ты не выберешь «Сохранить изменения» внизу страницы."
+"Nothing is written until you select Save edits at the bottom of the page.": "Ничего не записывается, пока ты не выберешь «Сохранить изменения» внизу страницы.",
+"Made from the game’s data for this character. Nobody has tried this look in the game yet.": "Создано из данных игры для этого персонажа. Никто ещё не пробовал этот облик в игре.",
+"One face of this kind of person, face and hair only: Jason’s own body and skin stay.": "Одно лицо такого типа людей, только лицо и волосы: тело и кожа Jason остаются.",
+"One face of this kind of person, face and hair only: Lucia’s own body and skin stay.": "Одно лицо такого типа людей, только лицо и волосы: тело и кожа Lucia остаются.",
+"Which characters": "Какие персонажи",
+"Search characters, like “Nicole” or “police”": "Поиск персонажей, например «Nicole» или «police»",
+"Search characters": "Поиск персонажей",
+"Story characters": "Сюжетные персонажи",
+"Other people": "Другие люди",
+"Confirmed by working saves": "Подтверждено рабочими сохранениями",
+"No character matches that search.": "Ни один персонаж не подходит под этот поиск.",
+"Face and hair only: Jason’s own body stays.": "Только лицо и волосы: тело Jason остаётся.",
+"Face and hair only: Lucia’s own body stays.": "Только лицо и волосы: тело Lucia остаётся."
 }

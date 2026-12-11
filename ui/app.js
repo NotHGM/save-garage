@@ -5508,8 +5508,9 @@
       const c = R.characters[who] || {}, list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
       const named = list.find(p => p.id === c.now);
       out.who[who] = {now: named ? 'preset' : c.now || null, nowName: named ? named.name : null, problem: c.problem || null, picked: pick[who] || null,
-        presets: list.map(p => ({id: p.id, name: p.name, about: p.about || '', src: p.src || '', pieces: (p.kits?.face || 0) + (p.kits?.hair || 0) + (p.kits?.body || 0),
-          outfit: p.outfit ? p.outfit.kits.length : 0, confirmed: !!p.confirmed}))};
+        // in Character looks' order (1.58.0, npcall: confirmed, story characters, other people, each A to Z)
+        presets: clSort(list).map(p => ({id: p.id, name: p.name, about: p.about || '', src: p.src || '', pieces: (p.kits?.face || 0) + (p.kits?.hair || 0) + (p.kits?.body || 0),
+          outfit: clOutfitN(p), confirmed: !!p.confirmed, gen: !!p.gen, kind: p.kind || 'cast', model: p.model || ''}))};
     }
     return out;
   }
@@ -8305,6 +8306,21 @@
   // this browser (CL_KEY), so "Put back <name>'s own look" writes them back kit for kit. The outfit goes into a free
   // saved-outfit slot through the Outfit editor, as the costume looks do (of-mdadd), with all its checks.
   const CL_KEY = 'sg-charlooks-own';
+  // GET /api/items, with Character looks' generated looks (1.58.0, npcall: the game's other people, charlooksnpc.py).
+  // The save's read says how many there are ('more'); the list is the same for every save, so it is asked for once
+  // (GET /api/charlooks/presets) and put after the hand-made looks. Without it the hand-made looks stay on offer.
+  let CL_MORE = null;
+  async function itemsGet(file) {
+    const r = await api('/api/items?file=' + encodeURIComponent(file)), R = r?.charLooks;
+    if (R?.more && R.presets) {
+      try {
+        CL_MORE ||= api('/api/charlooks/presets');
+        const g = await CL_MORE;
+        for (const w of ['lucia', 'jason']) if (Array.isArray(g?.[w])) R.presets[w] = [...(R.presets[w] || []).filter(p => !p.gen), ...g[w]];
+      } catch { CL_MORE = null; }
+    }
+    return r;
+  }
   // 'outfit' (1.57.0, mandysave/wardrobeux): a look confirmed by working saves (Mandy, Vicki; charlooks.py CW) can also
   // put her clothes into the outfit she wears; the engine takes that part for those looks only (clPartsFor)
   const CL_PARTS = ['face', 'hair', 'body', 'outfit'];
@@ -8356,11 +8372,58 @@
     if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
     if (p.confirmed) notes.push(`<li>${esc('Matches a save confirmed working on PS5 and Xbox.')}</li>`, ...CL_TIPS.map(t => `<li>${esc(t)}</li>`));   // charlooks CW: the look of a working save, and what players do to see it
     if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
-    if (p.left?.length) notes.push(`<li>${esc(p.left.length === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(p.left.length)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
-    return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span></span>
-        <span class="of-slot-kits">${esc(`${nf.format(n)} look pieces from the game’s data`)}${p.outfit ? ` <span aria-hidden="true">·</span> ${esc(`outfit of ${nf.format(p.outfit.kits.length)} pieces`)}` : ''}</span>
+    // 1.58.0 (npcall): looks generated from the game's ped data for the game's other people, never tried in the game
+    if (p.gen) notes.push(`<li>${esc('Made from the game’s data for this character. Nobody has tried this look in the game yet.')}</li>`);
+    if (p.kind === 'people') notes.push(`<li>${esc(who === 'jason' ? 'One face of this kind of person, face and hair only: Jason’s own body and skin stay.' : 'One face of this kind of person, face and hair only: Lucia’s own body and skin stay.')}</li>`);
+    const nLeft = clLeftN(p);
+    if (nLeft) notes.push(`<li>${esc(nLeft === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(nLeft)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
+    return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span>${p.gen ? ` ${riskTag('caution')}` : ''}</span>
+        <span class="of-slot-kits">${esc(`${nf.format(n)} look pieces from the game’s data`)}${p.outfit ? ` <span aria-hidden="true">·</span> ${esc(`outfit of ${nf.format(clOutfitN(p))} pieces`)}` : ''}</span>
         ${notes.length ? `<ul class="of-tips">${notes.join('')}</ul>` : ''}</span>
       <span class="of-slot-acts">${outfit}${use}</span></li>`;
+  }
+  // 1.58.0 (npcall): hundreds of looks (the game's other people, charlooksnpc.py), so the list is grouped as the Barber's
+  // hairstyles are: confirmed looks first, then the story characters, then the game's other people, each A to Z; pills
+  // for the group, a search on the name, and a page at a time. A picked look always shows, at the top.
+  const CL_PAGE = 30;
+  // a generated look's outfit comes as one string of kits ('item' or 'item.state'; charlooks.read): as the Outfit
+  // editor takes it, [[item, state]]; the number of outfit pieces left out comes as a count
+  const clOutfit = p => (p?.outfit && typeof p.outfit.kits === 'string'
+    ? {...p.outfit, kits: p.outfit.kits.split(' ').filter(Boolean).map(x => [x.slice(0, 8), x.length > 8 ? x.slice(9) : '44e21c90'])} : p?.outfit || null);
+  const clOutfitN = p => (!p?.outfit ? 0 : typeof p.outfit.kits === 'string' ? p.outfit.kits.split(' ').filter(Boolean).length : p.outfit.kits.length);
+  const clLeftN = p => (Array.isArray(p?.left) ? p.left.length : Number(p?.left) | 0);
+  const CL_GROUPS = [['story', 'Story characters'], ['people', 'Other people']];
+  const clGroup = p => (p.kind === 'people' ? 'people' : 'story');
+  const clSort = list => [...list].sort((a, b) => (!!b.confirmed - !!a.confirmed) || (clGroup(a) === clGroup(b) ? 0 : clGroup(a) === 'story' ? -1 : 1)
+    || String(a.name).localeCompare(String(b.name), 'en', {sensitivity: 'base'}));
+  const clFold = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function clShown(list, src, q, pick) {
+    const words = clFold(q).split(/\s+/).filter(Boolean);
+    let shown = clSort(list).filter(p => (src === 'all' || clGroup(p) === src) && words.every(w => clFold(`${p.name} ${p.model || ''}`).includes(w)));
+    const p = pick && list.find(x => x.id === pick);
+    if (p && !shown.includes(p)) shown = [p, ...shown];
+    return shown;
+  }
+  function clList(s, who, list, pick, on, room) {
+    const W = S.wd, src = CL_GROUPS.some(([k]) => k === W.clSrc) ? W.clSrc : 'all', lim = W.clLimit || CL_PAGE;
+    const shown = clShown(list, src, W.clQ || '', pick?.preset), total = shown.length;
+    let page = shown.slice(0, lim);
+    if (pick?.preset && !page.some(p => p.id === pick.preset)) { const p = shown.find(x => x.id === pick.preset); if (p) page = [p, ...page]; }
+    const n = k => list.filter(p => clGroup(p) === k).length;
+    const pill = (k, label, c) => `<button type="button" class="ga-pill${src === k ? ' is-on' : ''}" data-act="cl-src" data-src="${k}" data-who="${who}" aria-pressed="${src === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(c)}</span></button>`;
+    const groups = CL_GROUPS.filter(([k]) => n(k));
+    const pills = groups.length > 1 ? `<div class="wd-mode-bar" role="group" aria-label="${esc(T('Which characters'))}">${pill('all', 'All', list.length)}${groups.map(([k, l]) => pill(k, l, n(k))).join('')}</div>` : '';
+    const tools = list.length > 8 ? `<div class="bb-tools cl-tools">${pills}
+        <div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${esc(T('Search characters, like “Nicole” or “police”'))}" aria-label="${esc(T('Search characters'))}" value="${esc(W.clQ || '')}" data-cl-q data-who="${who}" autocomplete="off" spellcheck="false"></span></div></div>` : '';
+    let head = '';
+    const rows = page.map(p => {
+      const g = p.confirmed ? 'confirmed' : clGroup(p), h = g === 'confirmed' ? 'Confirmed by working saves' : g === 'people' ? 'Other people' : 'Story characters';
+      const sep = src === 'all' && !(W.clQ || '').trim() && g !== head ? `<li class="cl-group-h" role="presentation"><h4>${esc(h)}</h4></li>` : '';
+      head = g;
+      return sep + clRow(s, who, p, pick, on, room);
+    }).join('');
+    const more = total > page.length ? `<div class="row"><button type="button" class="btn small quiet" data-act="cl-more" data-who="${who}">${esc(`Show more (${nf.format(total - page.length)} left)`)}</button></div>` : '';
+    return tools + (page.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${rows}</ul>` : `<p class="note">${esc('No character matches that search.')}</p>`) + more;
   }
   function wdCharLooksStage(s, who) {
     const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
@@ -8395,7 +8458,7 @@
       : `<button type="button" class="btn small" data-act="cl-own" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`}</div>`;
     const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
     return body + intro + warn + how + gate + now + partsHtml + back
-      + (list.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${list.map(p => clRow(s, who, p, pick, on, room)).join('')}</ul>` : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
+      + (list.length ? clList(s, who, list, pick, on, room) : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
       + `<p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
   }
   // 1.57.0 (wardrobeux): "Play as another character", a card at the top of Clothing & style and the Barber that leads to
@@ -8436,6 +8499,13 @@
   async function onCharLooks(a, b) {
     const s = slotOf(S.slot), who = b.dataset.who;
     if (!s || !['lucia', 'jason'].includes(who)) return;
+    if (a === 'cl-src' || a === 'cl-more') {      // the list's group pills and its next page (1.58.0, npcall)
+      if (a === 'cl-src') { S.wd.clSrc = CL_GROUPS.some(([k]) => k === b.dataset.src) ? b.dataset.src : 'all'; S.wd.clLimit = CL_PAGE; }
+      else S.wd.clLimit = (S.wd.clLimit || CL_PAGE) + CL_PAGE;
+      wdRender(true);
+      $(a === 'cl-src' ? `[data-act="cl-src"][data-src="${CSS.escape(S.wd.clSrc)}"]` : '[data-act="cl-more"]')?.focus({preventScroll: true});
+      return;
+    }
     const R = S.items[s.file]?.charLooks, c = R?.characters?.[who], d = draftOf(s.file);
     if (!c || c.problem) return;
     const set = v => { d.charLooks = clEdit(d.charLooks); if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
@@ -8459,7 +8529,7 @@
       const oc = oeChar(s.file, who), slot = mdFreeSlot(s.file, who);
       if (!oc || oc.problem) { toast(oeErr[oc?.problem] || 'The Outfit editor can’t read this save’s outfits.', 'error'); return; }
       if (!slot || !ofLeft(s.file, who)) { toast('No free outfit slots: empty or replace one in Your outfit slots.'); return; }
-      oeSet(s.file, who, slot, JSON.parse(JSON.stringify(p.outfit)));
+      oeSet(s.file, who, slot, JSON.parse(JSON.stringify(clOutfit(p))));
       (OE.sel[s.file] ||= {})[who] = slot;
       const n = oc.slots.findIndex(x => x.slot === slot) + 1;
       toast(T(`Added to Outfit ${n} in the Outfit editor. Check it, then press Save edits to this save.`), 'ok', {act: 'oe-undo', label: T('Undo')});
@@ -8586,7 +8656,7 @@
     d.showModal();
     $('#pa-h', d)?.focus({preventScroll: true});
     if (!S.items[file]) {                          // what this save has, as the Wardrobe reads it (afterEdit)
-      try { S.items[file] = await api('/api/items?file=' + encodeURIComponent(file)); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
+      try { S.items[file] = await itemsGet(file); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
       if (!S.items[file].failed) ofPrune(file);
       if (S.slot === file && S.tab === 'overview') { S.mainKey = ''; renderMain(); }
       if (PA.dlg === d) { paDraw(); $('#pa-h', d)?.focus({preventScroll: true}); }
@@ -20521,7 +20591,7 @@
       m3dLoad();
       if (!S.catalog || !S.items[file]) {      // the catalogue once, then what this save has
         if (!S.catalog) { try { S.catalog = await api('/api/items/catalog'); } catch (e) { S.catalog = {failed: e.code || 'request_failed'}; } }
-        if (!S.items[file]) { try { S.items[file] = await api('/api/items?file=' + encodeURIComponent(file)); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
+        if (!S.items[file]) { try { S.items[file] = await itemsGet(file); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
           if (!S.items[file].failed) ofPrune(file); }
         S.mainKey = ''; renderMain(); return;
       }
@@ -24323,6 +24393,12 @@
       clearTimeout(oeTimer);
       oeTimer = setTimeout(() => { EQ.q = el.value; const pos = el.selectionStart; wdRender(true);
         const n = $('[data-eq-q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
+      return;
+    }
+    if (el.dataset?.clQ !== undefined) {             // Character looks' search on the name (1.58.0, npcall)
+      clearTimeout(oeTimer);
+      oeTimer = setTimeout(() => { S.wd.clQ = el.value; S.wd.clLimit = CL_PAGE; const pos = el.selectionStart; wdRender(true);
+        const n = $('[data-cl-q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
       return;
     }
     if (el.dataset?.bbQ !== undefined) {             // the Barber's hairstyle search
