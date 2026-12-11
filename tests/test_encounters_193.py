@@ -207,14 +207,14 @@ class Page(unittest.TestCase):
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in self.EN:
                 with self.subTest(lang=f.stem, s=s[:40]):
-                    self.assertTrue(d.get(s) and d[s] != s and '—' not in d[s])
+                    self.assertTrue(d.get(s) and d[s] != s and '\u2014' not in d[s])
                     self.assertEqual(sorted(re.findall(r'\{\d+\}', s)), sorted(re.findall(r'\{\d+\}', d[s])))
             for s in self.GONE:
                 self.assertNotIn(s, d, f.stem)
 
     def test_no_em_dash(self):
-        self.assertFalse(any('—' in s for s in self.EN))
-        self.assertNotIn('—', (ROOT / 'engine' / 'encounters.py').read_text(encoding='utf-8'))
+        self.assertFalse(any('\u2014' in s for s in self.EN))
+        self.assertNotIn('\u2014', (ROOT / 'engine' / 'encounters.py').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

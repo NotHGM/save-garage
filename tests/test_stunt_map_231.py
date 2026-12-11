@@ -214,7 +214,7 @@ class Page(unittest.TestCase):
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / (code + '.json')).read_text(encoding='utf-8'))
             for s in (tested, 'Experimental: tested on a PS5 by a player'):
-                self.assertTrue(d.get(s) and d[s] != s and '—' not in d[s], (code, s))
+                self.assertTrue(d.get(s) and d[s] != s and '\u2014' not in d[s], (code, s))
 
     def test_no_em_dash(self):
         self.assertFalse(any('—' in s for s in self.EN))
