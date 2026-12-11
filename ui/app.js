@@ -531,6 +531,13 @@
     download_failed: 'The download failed. Go back to the PS5 home screen and try again.',
     // saves from other platforms, and the key file the Xbox format needs (docs/API.md, "Saves from other platforms")
     platform_encrypted: 'These are encrypted PS5 save images (sdimg_…). Open them with Open an encrypted save, below.',
+    // 1.57.1: a file that holds no save, by what it holds instead (xboxsave.not_a_save; threads 1580759420177227867 and
+    // 1580725620189565128: community saves from Discord, renamed by the browser, some a saved page or link)
+    file_empty: 'This file is empty: it has 0 bytes. The download didn’t finish, or saved nothing.',
+    file_partial: 'This file stops part way, as a download that didn’t finish does, so only part of the save is in it.',
+    file_web_page: 'This file is a web page, a link or other text, not the save itself. A browser saves one when it downloads the page a file is shared on instead of the file.',
+    file_archive: 'This file is a RAR, 7z or other archive. Save Garage opens zip files itself, but not these.',
+    file_ps5_image: 'This is an encrypted PS5 save image, as it comes off a PS5. Save Garage opens those with Open an encrypted save, below.',
     platform_no_saves: PLAT_NONE, xbox_not_a_save: PLAT_NONE, platform_too_big: PLAT_BIG, xbox_too_big: PLAT_BIG, xbox_bad_upload: PLAT_BIG,
     xbox_bad_header: PLAT_DAMAGED, xbox_bad_checksum: PLAT_DAMAGED, xbox_truncated: PLAT_DAMAGED, xbox_bad_tag: PLAT_DAMAGED,
     xbox_bad_padding: PLAT_DAMAGED, xbox_bad_lz4: PLAT_DAMAGED, xbox_bad_header_blob: PLAT_DAMAGED, xbox_size_mismatch: PLAT_DAMAGED, xbox_not_jsav: PLAT_UNREADABLE,
@@ -650,6 +657,9 @@
   const PB_SEND = 'Choose Copy details below and send them to us on Discord or GitHub.';
   const PB_NETWORK = 'Connect the PS5 and this computer to the same home network. Not a guest Wi-Fi.';
   const PB_FILE_STEPS = ['Choose the file again.', 'Pick a GTA VI save file, the folder it is in, or a zip of that folder.'];
+  // 1.57.1: a browser renames a download (SARC0000.download, "SARC0000 1", SARC0000_1_1); Save Garage reads the contents
+  const PB_NAME_FREE = 'Its name doesn’t matter: Save Garage reads what is in a file, so a save a download renamed, such as SARC0000.download, still opens.';
+  const PB_DOWNLOAD_AGAIN = ['Download the save again, and wait until the download is complete.', ['Then open the file it saved.', PB_NAME_FREE]];
   // the problems by code: tone (bad, the default, or warn), title, why (null: the code's ERR text), steps, fix, help
   // a failed pairing's firewall step, by this computer's system (problemOf: ctx.os; '' when the page can't tell)
   const PAIR_FIREWALL = {
@@ -798,6 +808,19 @@
     cloud_not_fixable: {tone: 'warn', title: 'These saves changed since the check', why: ERR.cloud_not_fixable, steps: ['Check your saves again.'], fix: {act: 'cloud-check', label: 'Check my saves again'}},
     // a file from this computer, and the open selection
     invalid_recovery_file: {tone: 'warn', title: 'That file can’t be opened here', why: ERR.invalid_recovery_file, steps: PB_FILE_STEPS},
+    // 1.57.1: what a file that holds no save is instead (ERR file_*), and that a file's name never matters, only what is in it
+    xbox_not_a_save: {tone: 'warn', title: 'That file can’t be opened here', why: null, steps: [...PB_FILE_STEPS, PB_NAME_FREE]},
+    file_empty: {tone: 'warn', title: 'The download didn’t finish', why: null, steps: PB_DOWNLOAD_AGAIN},
+    file_partial: {tone: 'warn', title: 'The download didn’t finish', why: null, steps: PB_DOWNLOAD_AGAIN},
+    file_web_page: {tone: 'warn', title: 'This is a web page, not the save', why: null,
+      steps: [['Go back to where the save was shared, such as Discord.', 'Open the post with the file in it.'],
+        ['Download the file itself.', 'On Discord, click the file’s name or its download button. Don’t use Save page as, and don’t save the link.'],
+        ['Open the file that download saved.', PB_NAME_FREE]]},
+    file_archive: {tone: 'warn', title: 'This is an archive, not the save', why: null,
+      steps: [['Extract it first.', 'On Windows with 7-Zip or WinRAR, on a Mac by opening it.'], 'Open the save file, or the folder, that comes out of it.']},
+    file_ps5_image: {tone: 'warn', title: 'This is an encrypted PS5 save', why: null,
+      steps: [['Give it back its name from the PS5, if it lost it.', 'sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for a manual save, sdimg_sce_sdmemory for the Autosave. The name says which save it is.'],
+        'Choose it in Open an encrypted save, below.']},
     recovery_import_failed: {title: 'Your file couldn’t be put into the save', why: ERR.recovery_import_failed, steps: ['Try again.']},
     recovery_interrupted: {tone: 'warn', title: 'Putting your file into the save was stopped', why: ERR.recovery_interrupted, steps: ['Try again.']},
     bad_slot: {tone: 'warn', title: 'That save isn’t there any more', why: ERR.bad_slot, steps: ['Reload the page.', 'Choose the save again.']},
@@ -2297,12 +2320,14 @@
     if (!fromEnc && ENC_IMAGE.test(String(name || '').split('/').pop())) { S.sendIntent = false; encFile(blob, name, true); return; }
     // a zip too big for a decrypted save can only be the encrypted images of a title folder (up to 192 MB): that way too
     if (!fromEnc && blob?.size > platMax() && blob.size <= ENC_MAX && /\.zip$/i.test(String(name || ''))) { S.sendIntent = false; S.found = null; platRedraw(); encFile(blob, name, true); return; }
-    if (!blob || !blob.size || blob.size > platMax()) { S.found = {error: blob?.size ? 'platform_too_big' : 'platform_no_saves'}; platRedraw(); platFocus('[data-found] .pb-card'); return; }
+    if (!blob || !blob.size || blob.size > platMax()) { S.found = {error: blob?.size ? 'platform_too_big' : blob ? 'file_empty' : 'platform_no_saves'}; platRedraw(); platFocus('[data-found] .pb-card'); return; }
     S.found = {busy: 'read'}; platRedraw(); platSay('Reading the file…');
     try {
       const info = await api('/api/platform/inspect?' + new URLSearchParams({name}), blob);
       // 1.57.0: a zip of encrypted images (sdimg_SAVEDATASARC0001...) goes to Open an encrypted save, which decrypts them
       if (info.kind === 'enc-zip' && !fromEnc) { S.sendIntent = false; S.found = null; platSay(''); platRedraw(); encFile(blob, name, true); return; }
+      // 1.57.1: an encrypted image a download renamed ("sdimg_SAVEDATASARC0001 (1)"): there too, under the name it had
+      if (info.kind === 'enc-image' && info.images?.length && !fromEnc) { S.sendIntent = false; S.found = null; platSay(''); platRedraw(); encFile(blob, info.images[0], true); return; }
       const ok = (info.saves || []).filter(x => x.supported);
       S.found = Object.assign(info, {from: info.platform});
       if (!info.supported) info.error = info.why || 'platform_no_saves';

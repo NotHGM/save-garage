@@ -618,6 +618,86 @@ def unwrap_slayer(b):
     return None
 
 
+# What a file that holds no save is (1.57.1, threads 1580759420177227867 and 1580725620189565128: community saves taken
+# from Discord in a browser came as SARC0000.download, "SARC0000 1" or SARC0000_1_1, and some were the page or a link,
+# not the file). The contents say it; a name only adds that a browser was still downloading it.
+PFS_MAGIC = struct.pack('<I', 20130315)          # 0x01332A0B at 0x08 of an encrypted PS5 save image (encsave.is_image)
+PFS_BLOCK = 0x10000
+# what a browser or a copy adds to a file's name: "SARC0001 (1)", "SARC0001 1", "SARC0001_1_1", "SARC0001-2"
+COPY_SUFFIX = r'(?:[ _-]?\([0-9]{1,3}\)|[ _-][0-9]{1,3})*'
+# the name a browser gives a download it hasn't finished (Chrome and Edge, Firefox, Opera, Safari, others)
+PARTIAL_NAME_RE = re.compile(r'.*\.(crdownload|part|partial|opdownload|download|tmp)', re.I | re.S)
+# the start of a file of each kind a save is not; a zip (PK) Save Garage opens itself
+ARCHIVE_MAGIC = (b'Rar!\x1a\x07', b"7z\xbc\xaf'\x1c", b'\x1f\x8b', b'\xfd7zXZ\x00', b'\x28\xb5\x2f\xfd', b'MSCF')
+SAVE_MAGIC = (b'ASAV', b'JSAV', b'SLAYER1\0', b'PK\x03\x04')
+WEB_START = ('<!doctype', '<html', '<head', '<body', '<?xml', '<!--', '<meta', '<script', '<title', '<div', '<a ',
+             '[internetshortcut]', 'mime-version:')
+
+
+def _as_text(sample):
+    """sample (the start of a file) as text, when it is text: UTF-8 (a BOM or not) or UTF-16 with its BOM, with no
+    control characters but tabs and line ends. None for anything else."""
+    if sample[:2] in (b'\xff\xfe', b'\xfe\xff'):
+        try:
+            t = sample[2:len(sample) & ~1].decode('utf-16-le' if sample[:2] == b'\xff\xfe' else 'utf-16-be')
+        except UnicodeDecodeError:
+            return None
+    else:
+        s = sample[3:] if sample[:3] == b'\xef\xbb\xbf' else sample
+        try:
+            t = s.decode('utf-8')
+        except UnicodeDecodeError as e:
+            if e.start < len(s) - 3:                 # only a character cut at the end of the sample is let through
+                return None
+            t = s[:e.start].decode('utf-8')
+    if any(ord(c) < 32 and c not in '\t\r\n\f' for c in t):
+        return None
+    return t
+
+
+def not_a_save(b, name=''):
+    """Why b can't be opened as a save, when it holds none Save Garage knows, as a code the page explains: file_empty
+    (0 bytes), file_partial (it starts as a save, a zip or a PS5 save image does and ends early, or it is a browser's
+    unfinished download), file_web_page (a web page, a link or other text, not the file), platform_json_only (save data
+    as text), file_archive (RAR, 7z, gzip, xz, zstd, cab, bzip2 or tar: not opened here), file_ps5_image (an encrypted
+    PS5 save image, for Open an encrypted save), or xbox_not_a_save. Never raises."""
+    size, b = len(b), bytes(b[:4096])
+    if not size:
+        return 'file_empty'
+    if any(size < len(m) and m.startswith(b) for m in SAVE_MAGIC) or (b[:4] == b'ASAV' and size < HDR) \
+            or (b[:4] == b'JSAV' and size < 16):
+        return 'file_partial'
+    if b[8:12] == PFS_MAGIC:
+        return 'file_partial' if image_cut_short(size) else 'file_ps5_image'
+    if any(b.startswith(m) for m in ARCHIVE_MAGIC) or b[257:262] == b'ustar' or (b[:3] == b'BZh' and b[3:4].isdigit()):
+        return 'file_archive'
+    if b.lstrip(b'\xef\xbb\xbf \t\r\n').lower().startswith(tuple(w.encode() for w in WEB_START)):
+        return 'file_web_page'
+    t = _as_text(b)
+    if t is not None and t.strip():
+        return 'platform_json_only' if t.lstrip().startswith('{') else 'file_web_page'
+    if PARTIAL_NAME_RE.fullmatch(str(name or '').replace('\\', '/').rsplit('/', 1)[-1]):
+        return 'file_partial'
+    return 'xbox_not_a_save'
+
+
+def jsav_cut_short(b):
+    """Whether a JSAV ends before its own index says it does (a download that didn't finish), from the index alone."""
+    if len(b) < 16:
+        return True
+    n = struct.unpack_from('<I', b, 8)[0] + struct.unpack_from('<I', b, 12)[0]
+    if not 0 < n <= 4096:
+        return False
+    if 16 + 20 * n > len(b):
+        return True
+    return any(sum(struct.unpack_from('<II', b, 16 + 20 * k + 12)) > len(b) for k in range(n))
+
+
+def image_cut_short(size):
+    """Whether an encrypted PS5 save image of size bytes ends early: an image is a whole number of 64 KiB blocks."""
+    return size < PFS_BLOCK or size % PFS_BLOCK != 0
+
+
 def describe(h, raw_len=None):
     """A header as the page shows it (docs/API.md)."""
     out = {'platform': PLATFORMS.get(h.version), 'version': h.version, 'kind': h.kind, 'slot': h.slot,
@@ -639,6 +719,8 @@ def detect(b):
     'asav' (and 'slayer', a GarlicSaves chives.dat holding one) carry describe()'s fields; never raises."""
     b = bytes(b[:MAX_FILE + PS5_AUTOSAVE_SIZE + 1])
     try:
+        if b[:4] == b'ASAV' and len(b) < HDR:
+            return {'format': 'unknown', 'supported': False, 'why': 'file_partial'}
         if b[:4] == b'ASAV':
             return dict(describe(parse_header(b), len(b)), format='asav', fileSize=len(b))
         if b.startswith(b'SLAYER1\0'):
@@ -648,11 +730,13 @@ def detect(b):
             return dict(describe(parse_header(inner), len(inner)), format='slayer', fileSize=len(b))
     except XboxSaveError as e:
         return {'format': 'unknown', 'supported': False, 'why': e.code}
+    if b[:4] == b'JSAV' and jsav_cut_short(b):
+        return {'format': 'unknown', 'supported': False, 'why': 'file_partial'}
     if b[:4] == b'JSAV':
         return {'format': 'jsav', 'platform': None, 'supported': True, 'why': None, 'fileSize': len(b)}
     if len(b) == SGH_SIZE and struct.unpack_from('<I', b, 0)[0] == SGH_VERSION:
         return dict(read_save_game_header(b), format='save-game-header', supported=False, why='xbox_header_blob_only')
-    return {'format': 'unknown', 'supported': False, 'why': 'xbox_not_a_save'}
+    return {'format': 'unknown', 'supported': False, 'why': not_a_save(b)}
 
 
 def ps5_menu_fields(h):
