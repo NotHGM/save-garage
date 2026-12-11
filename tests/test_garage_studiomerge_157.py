@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.57.0 (studiomerge): the Mod shop merged into the Car Editor Studio (My Mods, by expcodes), the Garage's one car
+"""1.57.0 (studiomerge): the Mod shop merged into the Car Editor Studio (from expcodes' fork), the Garage's one car
 editor. Every Mod shop feature is reached in the studio and goes through the Mod shop's own code, so it writes the
 same draft edits as before (and so the same save writes: garage.py takes the same request). Checked here, in Node.js
 on the page's own code (stEditor and stAct with the real geAct and geSelect, the rest of the page stubbed):
@@ -87,9 +87,9 @@ const gaPlatePic = p => p, GA_PLATE_WHY = {layout: 'Read only.'}, gaNoPlate = ()
 const geDonorOf = () => '';
 const geFinishUi = (file, c, st) => c.kind === 'car' ? `<h4 class="st-gh">Paint finish</h4><button type="button" class="st-chip" data-act="ge-finish" data-item="0000f001">Flip</button>` : '';
 // the Mod shop's own sections: Force any part and Parts from other cars, as the page has them
-eval(take('  function geForceCtl(file, car, live) {', '  // MY MODS: Merge Cars, the Garage tab beside'));
+eval(take('  function geForceCtl(file, car, live) {', "  // EXPCODES' FORK: Merge Cars, the Garage tab beside"));
 const gePsSection = (s, c) => `<section class="ge-sec ge-ps"><button type="button" class="btn small" data-act="ge-ps-open">Show parts from other cars</button></section>`;
-eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) {') + take('  function geAct(b) {', '  function geKey(e) {') + `
+eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s, plan) {') + take('  function geAct(b) {', '  function geKey(e) {') + `
   const s = {file: 'f'};
   // the way in: a car's Car Editor Studio button (the Mod shop's of before) opens the studio on that car, from Your garages
   geAct({dataset: {act: 'ge-open', car: 'v:00000001'}});
@@ -238,7 +238,7 @@ class StudioMergeWiring(unittest.TestCase):
         self.assertNotIn('gePsSection', ed)
 
     def test_same_write_paths(self):
-        studio = self.app[self.app.index('  // ---- MY MODS: CAR EDITOR STUDIO'):self.app.index('  function geEditor(s, plan) {')]
+        studio = self.app[self.app.index("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO"):self.app.index('  function geEditor(s, plan) {')]
         # the Mod shop's own controls, by the code they always used
         for needle in ('geForceCtl(s.file, car, canWrite && expOn)', 'gePsSection(s, car, geSlots(s.file, car.model))',
                        "gaPlateCtl(s.file, pv, 'st-car')", 'data-act="ga-plate-reset"', 'gaSirenCtl(s.file, null, car.key, car.a)',

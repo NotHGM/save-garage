@@ -1517,7 +1517,7 @@ AIRCRAFT = frozenset(mh for mh, m in MODELS.items()
 CALLABLE = frozenset(mh for mh, m in MODELS.items()
                      if (mh in AIRCRAFT or (m['tag'] == 'garage_unseen' and m['class'] == 'Military'))
                      and mh not in HELD_BACK and mh not in EDITIONS)
-# WIDER CALLS (1.57.0, EXPERIMENTAL, NOT TESTED ON A PS5; from expcodes' My Mods fork, github.com/expcodes/save-garage,
+# WIDER CALLS (1.57.0, EXPERIMENTAL, NOT TESTED ON A PS5; from expcodes' fork, github.com/expcodes/save-garage,
 # credited in CREDITS.md): the other garage_unseen classes his fork lets ScooterBrothers call: trucks, boats, SUVs,
 # industrial, emergency, utility, transport, off-road, other land vehicles and bikes. Trains, trailers and Unclassified
 # stay out (the wheelchair that crashed the game is Unclassified), as do HELD_BACK and the edition cars. A call needs
@@ -2167,7 +2167,7 @@ def _plates(v, recs):
             # Read-only display plate for cars outside a garage (e.g. phone/personal cars), without enabling edits
             if refs[key] == 1 and len(by_id.get(key, [])) == 1:
                 if par is not None and par['item'] == VEHICLE_STORAGE_PERSONAL and not r['cols'][V_IMPOUND]:
-                    car['mmIndex'] = by_id[key][0]          # MY MODS: a character's personal car, mods only
+                    car['mmIndex'] = by_id[key][0]          # EXPCODES' FORK: a character's personal car, mods only
                 raw = _record_raw(recs[by_id[key][0]])
                 p = record_plate(raw) if raw is not None else None
                 if p is not None:
@@ -2396,9 +2396,9 @@ def _car_mods(v, recs, cars=None):
     for r in v['vehicles']:
         car = cars.get(r['guid']) or {'key': None, 'index': None, 'why': 'layout'}
         m = by_item.get(r['item'])
-        why = None if car['why'] in (None, 'no_plate', 'street_record') else car['why']   # MY MODS: street_record forced editable
+        why = None if car['why'] in (None, 'no_plate', 'street_record') else car['why']   # EXPCODES' FORK: street_record forced editable
         idx = car['index']
-        if car['why'] == 'not_parked' and car.get('mmIndex') is not None:   # MY MODS: a character's personal car
+        if car['why'] == 'not_parked' and car.get('mmIndex') is not None:   # EXPCODES' FORK: a character's personal car
             why, idx = None, car['mmIndex']
         st = {'key': car['key'], 'index': idx, 'model': m['hash'] if m else None, 'why': why, 'words': None,
               'slots': {}}
@@ -2461,14 +2461,14 @@ def _mod_changes(st, want):
     return words, remove, add, changes
 
 
-# MY MODS: PART SWAP. Parts of any car put on a parked car: each "put" word goes in the place of the first "drop" word
+# EXPCODES' FORK: PART SWAP. Parts of any car put on a parked car: each "put" word goes in the place of the first "drop" word
 # (else at the end), every "drop" word comes out, and a put word that is a shop part of one of this model's editor
 # slots takes that slot's old word (and the row the game keeps for it) out too, so a slot never holds two. Never a
 # tracker word or the marker. Rows go only with a word they stand for; no row is written for a foreign part (the game
 # writes a configuration's parts the same way, as words alone). EXPERIMENTAL, NOT TESTED ON A PS5.
 SWAP_MAX = 400
-SWAP_MAX_ADD = 40000                                 # MY MODS: an added car's studio edits name every other option of each list they pick in
-SWAP_ROW_SLOTS = ('engine', 'brakediscs')       # MY MODS: performance rows a swap may replace
+SWAP_MAX_ADD = 40000                                 # EXPCODES' FORK: an added car's studio edits name every other option of each list they pick in
+SWAP_ROW_SLOTS = ('engine', 'brakediscs')       # EXPCODES' FORK: performance rows a swap may replace
 
 
 def _swap_spec(raw, cap=None):
@@ -2476,7 +2476,7 @@ def _swap_spec(raw, cap=None):
         raise fl.FeatureError('bad_request')
     put = raw.get('put') or []
     drop = raw.get('drop') or []
-    rows = raw.get('rows') or []                         # MY MODS: performance rows [{'item': hex, 'slot': 'engine'|'brakediscs'}]
+    rows = raw.get('rows') or []                         # EXPCODES' FORK: performance rows [{'item': hex, 'slot': 'engine'|'brakediscs'}]
     if not isinstance(rows, list) or len(rows) > 4 or any(not isinstance(x, dict) or set(x) != {'item', 'slot'} or
                                                           x['slot'] not in SWAP_ROW_SLOTS for x in rows):
         raise fl.FeatureError('bad_request')
@@ -2501,7 +2501,7 @@ def _swap_changes(st, sw):
     for slot, ss in st['slots'].items():
         for w in ss['words']:
             slot_of[w] = slot
-    import mm_gmods154 as g154                         # MY MODS: 1.54's slot data, so stacked parts stay as on 1.54
+    import mm_gmods154 as g154                         # EXPCODES' FORK: 1.54's slot data, so stacked parts stay as on 1.54
     opts = {slot: set(d['options']) for slot, d in g154.slots(st['model']).items()}
     drop = set(sw['drop'])
     put, taken = [], set()
@@ -2518,7 +2518,7 @@ def _swap_changes(st, sw):
     remove, gone_slots = [], set()
     for w in drop:
         sl = slot_of.get(w)
-        if sl and sl in opts and sl not in gone_slots:  # MY MODS: only slots 1.54 knew (1.55's new shop slots keep their rows)
+        if sl and sl in opts and sl not in gone_slots:  # EXPCODES' FORK: only slots 1.54 knew (1.55's new shop slots keep their rows)
             ss = st['slots'][sl]
             if any(k['list'] != 1 for k in ss['rows']):
                 raise fl.FeatureError('mod_slot_locked')
@@ -2557,11 +2557,11 @@ def _plan_mods(req, v, state):
             continue
         if st['why'] is not None:
             raise fl.FeatureError('read_only')
-        if 'mmswap' in e:                               # MY MODS: PART SWAP (Merge Cars)
+        if 'mmswap' in e:                               # EXPCODES' FORK: PART SWAP (Merge Cars)
             words, remove = _swap_changes(st, e['mmswap'])
             add = []
             name = MODELS.get(st['model'], {}).get('name')
-            for x in e['mmswap'].get('rows') or []:        # MY MODS: a performance row (engine, brake discs) put in place
+            for x in e['mmswap'].get('rows') or []:        # EXPCODES' FORK: a performance row (engine, brake discs) put in place
                 if not name:
                     raise fl.FeatureError('read_only')
                 sh = J('slotid_vmod_%s_base_%s' % (name, x['slot']))
@@ -2803,7 +2803,7 @@ def _apply_mods(b, req):
         cont = v0['by_guid'].get(par0['parent_guid']) if par0 is not None else None
         prop0 = v0['by_guid'].get(cont['parent_guid']) if cont is not None else None
         place = '%s, spot %d' % (property_label(prop0['item']), SPOT_INDEX[r['slot']] + 1) \
-            if prop0 is not None and r['slot'] in SPOT_INDEX else 'personal vehicle'   # MY MODS
+            if prop0 is not None and r['slot'] in SPOT_INDEX else 'personal vehicle'   # EXPCODES' FORK
         mh = p['state']['model']
         if 'finish' in p:                                # PAINT FINISH (1.57.0)
             f = gpaint.FINISHES[p['finish']]
@@ -2817,7 +2817,7 @@ def _apply_mods(b, req):
                         'finish': fl.hexid(p['finish']), 'shift': f['shift'],
                         'rows': {'added': len(p['add']), 'removed': len(p['remove'])}, 'experimental': True, 'tested': False})
             continue
-        if 'mmswap' in p:                                # MY MODS: PART SWAP (Merge Cars)
+        if 'mmswap' in p:                                # EXPCODES' FORK: PART SWAP (Merge Cars)
             log.append({'what': 'garage', 'step': 'mods', 'model': fl.hexid(mh), 'key': p['state']['key'],
                         'label': 'Parts from other cars (experimental): %s (%s)' % (model_label(mh), place),
                         'from': '%d parts out' % len(set(p['state']['words']) - set(p['words'])),
@@ -2945,7 +2945,7 @@ def _mods_for_build(mh, d, pairs):
 
 
 def _swap_for_build(mh, d, sw):
-    """MY MODS: a build (a donor record, a garagestock entry or a police look) with the car studio's put/drop swap
+    """EXPCODES' FORK: a build (a donor record, a garagestock entry or a police look) with the car studio's put/drop swap
     (_swap_spec), worked out as for a parked car (_swap_changes), and the performance rows [(item, slot id)] it names."""
     words = _build_words(d)
     st = {'words': words, 'model': mh, 'slots': {sl: {'words': ws, 'rows': []} for sl, ws in _slot_words(mh, words).items()}}
@@ -4007,7 +4007,7 @@ def _choice(choice):
     sw_raw = [] if sw_raw is None else sw_raw
     if not isinstance(sw_raw, list):
         raise fl.FeatureError('bad_request')
-    mm_legacy = [x for x in sw_raw if isinstance(x, dict) and ('put' in x or 'drop' in x)]   # MY MODS: older My Mods edits
+    mm_legacy = [x for x in sw_raw if isinstance(x, dict) and ('put' in x or 'drop' in x)]   # EXPCODES' FORK: older edits from expcodes' fork
     for x in sw_raw:
         if any(x is y for y in mm_legacy):
             continue
@@ -4028,8 +4028,8 @@ def _choice(choice):
         e['swap'] = pairs
     if mods and not exp:
         raise fl.FeatureError('experimental_only')
-    # MY MODS: PART SWAP (Merge Cars), "mmSwaps": [{'key', 'put': [part hex], 'drop': [part hex]}]; saved edits of
-    # older My Mods builds carry the same entries in "partSwaps" (told apart from 1.55's own by put/drop)
+    # EXPCODES' FORK: PART SWAP (Merge Cars), "mmSwaps": [{'key', 'put': [part hex], 'drop': [part hex]}]; saved edits of
+    # older builds of expcodes' fork carry the same entries in "partSwaps" (told apart from 1.55's own by put/drop)
     sw_raw = choice.get('mmSwaps')
     sw_raw = [] if sw_raw is None else sw_raw
     if not isinstance(sw_raw, list):
@@ -4043,7 +4043,7 @@ def _choice(choice):
         if not key or any(e['key'] == key for e in swaps):
             raise fl.FeatureError('bad_request')
         swaps.append({'key': key, 'mmswap': _swap_spec({k: x[k] for k in ('put', 'drop', 'rows') if k in x})})
-    # MY MODS: forced, part swaps no longer need Experimental
+    # EXPCODES' FORK: forced, part swaps no longer need Experimental
     # finishes: the paint finish of parked cars (PAINT FINISH in the module notes; 1.57.0), EXPERIMENTAL only
     fin_raw = choice.get('finishes')
     fin_raw = [] if fin_raw is None else fin_raw
@@ -4227,7 +4227,7 @@ def _choice(choice):
             if edition or record == 'none' or 'standout' in a:
                 raise fl.FeatureError('bad_request')
             _check_mods(mh, amods)
-        # MY MODS: THE STUDIO'S EDITS ON AN ADDED CAR. The car studio's picks and parts of other cars, as one put/drop swap
+        # EXPCODES' FORK: THE STUDIO'S EDITS ON AN ADDED CAR. The car studio's picks and parts of other cars, as one put/drop swap
         # (as mmSwaps for a parked car), written into the record the car is added with: only on a car that gets one
         amm = _swap_spec(a['mmswap'], cap=SWAP_MAX_ADD) if a.get('mmswap') is not None else None
         if amm and (edition or record == 'none' or 'standout' in a or a.get('armed')):
@@ -5541,7 +5541,7 @@ def _build(v, ctx, gives, adds, upgrades=()):
                 raise fl.FeatureError('mod_no_record')
             rec_src, mod_rows = _mods_for_build(mh, rec_src, a['mods'])
         mm_check = None
-        if a.get('mmswap'):                             # MY MODS: the studio's edits on an added car
+        if a.get('mmswap'):                             # EXPCODES' FORK: the studio's edits on an added car
             if rec_src is None:
                 raise fl.FeatureError('mod_no_record')
             before = set(_build_words(rec_src))
@@ -5560,7 +5560,7 @@ def _build(v, ctx, gives, adds, upgrades=()):
             if rec_src is None:
                 raise fl.FeatureError('no_donor')
             rec_src = _with_spec(rec_src, POLICE_SPEC[mh])
-        if mm_check:                                    # MY MODS: checked against the record as it is written (a siren or
+        if mm_check:                                    # EXPCODES' FORK: checked against the record as it is written (a siren or
             final = set(_build_words(rec_src))          # police spec after the swap may set a word of the same list)
             mm_check = (mm_check[0] & final, mm_check[1] - final)
         block = guids.block(1 + len(sh['rows']) if sh else 1 + len(child_specs) + len(mod_rows))
@@ -6933,7 +6933,7 @@ def _apply_main(b, req):
     if req['mods']:                                     # the mods of parked cars (MODS; EXPERIMENTAL), in place
         b, mlog = _apply_mods(b, req)
         log += mlog
-    if req.get('mmSwaps'):                              # MY MODS: Merge Cars, parts of other cars on parked cars
+    if req.get('mmSwaps'):                              # EXPCODES' FORK: Merge Cars, parts of other cars on parked cars
         b, wlog = _apply_mods(b, {'mods': req['mmSwaps']})
         log += wlog
     if req.get('finishes'):                             # PAINT FINISH (1.57.0; EXPERIMENTAL), after the mods
@@ -7054,7 +7054,7 @@ def _apply_main(b, req):
             raise fl.FeatureError('verify_failed')
         # an added car's mods (MODS): each slot asked holds exactly the part asked (or none for the stock), no tracker
         by_key = {r[K_REC_ID] & M32: r for r in new[len(old):]}
-        for o in objects:                                # MY MODS: the studio's edits on an added car are in its record
+        for o in objects:                                # EXPCODES' FORK: the studio's edits on an added car are in its record
             if o.get('mm_check') and o['key']:
                 got = set(record_words(bytes(by_key[o['key']][K_REC_BYTES]['$data'])) or ())
                 if not o['mm_check'][0] <= got or o['mm_check'][1] & got or got & set(TRACKER_WORDS):

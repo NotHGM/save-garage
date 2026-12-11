@@ -1,13 +1,13 @@
 /* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-   Car Editor Studio (My Mods), ported in 1.57.0 from expcodes' "Save Garage: My Mods edition"
+   Car Editor Studio, ported in 1.57.0 from expcodes' fork
    (https://github.com/expcodes/save-garage, ui/mm-studio.css, GPL-3.0) with permission of the licence; credited in
    CREDITS.md. The 1.57.0 port kept only the rules of the parts Save Garage took (no high-quality files, no Import 3D
-   models); this build also styles the rest of the fork's studio features in Save Garage's look (the MY MODS block below).
+   models); this build also styles the rest of the fork's studio features in Save Garage's look (the EXPCODES' FORK block below).
    Also from his fork, in the second 1.57.0 port: the rules of the presets (.st-mg-on, .st-pre-*), with the handling
    bars, the fitment mark and the error line added for Save Garage's own data.
    STUDIO LOOK: SAVE GARAGE (the default). One of two studio stylesheets, only one on at a time: this file, or
-   ui/mm-studio-mymods.css for the My Mods look (the fork's original workbench look). */
-/* MY MODS: CAR EDITOR STUDIO (app.js stEditor), the Garage's one car editor since 1.57.0 (studiomerge: the Mod shop is
+   ui/mm-studio-mymods.css for the Workshop look (the fork's original workbench look). */
+/* EXPCODES' FORK: CAR EDITOR STUDIO (app.js stEditor), the Garage's one car editor since 1.57.0 (studiomerge: the Mod shop is
    in it). Its layout is expcodes' (the cars on the left, the 3D view in the middle, the parts on the right, Undo, Redo
    and Done on top); its look is Save Garage's own (ui/tokens.css): the night-indigo surfaces as rounded cards on the
    page's canvas, Archivo for headings and Onest for text, the sunset for "act" (Done) and the selected section,
@@ -229,7 +229,7 @@ body.st-open { overflow: hidden; }
 /* the way in, beside the studio's name */
 .st-enter-b { margin-inline-start: var(--sg-space-3); vertical-align: middle; }
 
-/* MY MODS (STUDIO LISTS, 1.57.0 second port): presets, from the fork; handling bars, fitment mark and error line, ours */
+/* EXPCODES' FORK (STUDIO LISTS, 1.57.0 second port): presets, from the fork; handling bars, fitment mark and error line, ours */
 .st-mg-on { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--sg-space-2); padding: .45rem .75rem;
   border-radius: var(--sg-radius-sm); border: 1px solid var(--sg-line-1); background: rgb(255 255 255 / .025); }
 .st-mg-on .st-row-n { flex-direction: column; align-items: flex-start; gap: .05rem; white-space: normal; }
@@ -250,7 +250,7 @@ body.st-open { overflow: hidden; }
 .st-hand-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sg-sunset); }
 .st-hand-v { font-weight: 650; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
 
-/* MY MODS 1.57.0 (STUDIO PARITY, from the fork): a numbered list in Merge (tyre width, rim size) runs down the first
+/* EXPCODES' FORK 1.57.0 (STUDIO PARITY, from the fork): a numbered list in Merge (tyre width, rim size) runs down the first
    column, then the second, as his does */
 .st-list.st-down { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--n, 1), auto); grid-auto-flow: column; align-content: start; }
 
@@ -269,7 +269,7 @@ body.st-open { overflow: hidden; }
 /* a note between a list's header and its options (outside the scrolling list): the panel's own side margins */
 .st-panel > .st-note { margin: .15rem var(--sg-space-3) .4rem; flex: none; }
 
-/* MY MODS (the fork's studio features, in Save Garage's look): Import 3D models, Save and Add to my garage in the top
+/* EXPCODES' FORK (the fork's studio features, in Save Garage's look): Import 3D models, Save and Add to my garage in the top
    bar, Parts only beside the view, search every vehicle, the explanations toggle, favourites, the randomizer's small
    3D view, colours as a grid, body paint per layer, the part the pointer tries on, fitment, handling lists. Only
    Save Garage's tokens; the same cards, pills, radii and accents as the rules above */
@@ -366,7 +366,7 @@ body.st-open #toast { z-index: 960; }
 .st-list.st-wide { grid-template-columns: minmax(0, 1fr); }
 .st-list > .st-row.st-row-wide { grid-column: 1 / -1; }
 .st-list.st-wide .st-opt-n { white-space: normal; overflow: visible; text-overflow: clip; }
-/* MY MODS: HANDLING LISTS BY EFFECT. An option on two lines: what it does, then its other values, what it does to this
+/* EXPCODES' FORK: HANDLING LISTS BY EFFECT. An option on two lines: what it does, then its other values, what it does to this
    car, an estimate of the performance bars and how many parts do the same; the line on what is on now; the folded
    sections at the bottom of a list */
 .st-opt.st-hopt { flex-wrap: wrap; row-gap: .15rem; padding-block: .35rem; }
@@ -499,6 +499,6 @@ body.st-open #toast { z-index: 960; }
 .st-opt-t { display: grid; min-width: 0; text-align: start; line-height: 1.25; }
 .st-opt-sub { font-size: .72rem; font-weight: 500; color: var(--sg-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* MY MODS: 3D viewer settings, the studio's first section: one menu a line */
+/* EXPCODES' FORK: 3D viewer settings, the studio's first section: one menu a line */
 .st-view-card { display: grid; gap: var(--sg-space-2); }
 .st-view-card .m3d-opt { display: flex; justify-content: space-between; gap: var(--sg-space-3); }

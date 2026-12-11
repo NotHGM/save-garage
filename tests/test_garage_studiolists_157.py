@@ -113,7 +113,7 @@ const geSelect = el => {
   if (part === rec) delete set[slot]; else set[slot] = part;
   if (Object.keys(set).length) draft.mods[c.v.key] = set; else delete draft.mods[c.v.key];
 };
-eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) {') + `
+eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s, plan) {') + `
   const s = {file: 'f'}, X = gaIndex();
   SD.state = 'ok';
   SD.d = {format: 'save-garage-studio-cars/1', slots: {}, names: {'0000000d': 'Gloss Carbon Door', '000000d2': 'Large Forged Dry Carbon', '0000000f': 'Stripe 2', '00000010': 'Stripe 10', '00000011': 'Stripe 1'},
@@ -408,7 +408,7 @@ class StudioListsWiring(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = UI.read_text('utf-8')
-        cls.block = cls.app[cls.app.index('  // ---- MY MODS: STUDIO LISTS'):cls.app.index('  // a snapshot of what the studio can change')]
+        cls.block = cls.app[cls.app.index("  // ---- EXPCODES' FORK: STUDIO LISTS"):cls.app.index('  // a snapshot of what the studio can change')]
         i = cls.app.index('  function stAct(b) {')
         cls.act = cls.app[i:cls.app.index('\n  }\n', i)]
 
@@ -418,7 +418,7 @@ class StudioListsWiring(unittest.TestCase):
         # written as mmSwaps); a list pick and a fitment merge carry x (EXPERIMENTAL). Nothing else is written.
         self.assertNotIn('api(', self.block)
         self.assertNotIn('g.mm', self.block.replace('gaDraft(file).mm?.', ''))
-        par = self.block[self.block.index('  // ---- MY MODS 1.57.0, STUDIO PARITY'):self.block.index('  // BACK TO FACTORY')]
+        par = self.block[self.block.index("  // ---- EXPCODES' FORK 1.57.0, STUDIO PARITY"):self.block.index('  // BACK TO FACTORY')]
         self.assertIn("store[k] = {clean: true, x: true, from: '', ch: sl.slot", par)
         self.assertIn('if (fit) { e.x = true; e.fit = slot; }', par)
         # stChPut, stFitClash, stMgPick; 1.57.0 garagefeel: stHmvPick (handling from other cars) and a ready-made

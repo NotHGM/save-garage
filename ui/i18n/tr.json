@@ -9374,5 +9374,7 @@
 "You can sign out on the computer Save Garage runs on.": "Oturumu, Save Garage’ın çalıştığı bilgisayarda kapatabilirsiniz.",
 "Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "Oturumu kapatmak bu bilgisayardaki anahtarı unutturur, böylece başka bir GarlicSaves hesabıyla oturum açabilirsiniz. GarlicSaves uygulamalara bir anahtarı iptal etme yolu sunmuyor, bu yüzden Save Garage onu yalnızca unutur.",
 "Priority comes with the GarlicSaves account you sign in with.": "Öncelik, oturum açtığınız GarlicSaves hesabıyla gelir.",
-"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Çalışan bir görev var ve hâlâ GarlicSaves oturumunuza ihtiyaç duyuyor, bu yüzden Save Garage oturumu ortasında kapatmaz. Görev biter bitmez oturum kapatılsın mı?"
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Çalışan bir görev var ve hâlâ GarlicSaves oturumunuza ihtiyaç duyuyor, bu yüzden Save Garage oturumu ortasında kapatmaz. Görev biter bitmez oturum kapatılsın mı?",
+"Merge Cars: put parts from any GTA VI vehicle on your car, in 3D.": "Merge Cars: herhangi bir GTA VI aracının parçalarını arabanıza 3D olarak takın.",
+"Pick parts in the Workbench": "Çalışma tezgâhında parçaları seçin"
 }

@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Merge Cars / My Mods (engine/garage.py PART SWAP; EXPERIMENTAL, largely not tested on a PS5). The feature, by
+"""Merge Cars (engine/garage.py PART SWAP; EXPERIMENTAL, largely not tested on a PS5). The feature, by
 expcodes (github.com/expcodes/save-garage), was ported in with permission of the GPL-3.0 licence.
 
 Checked here: the part-swap spec (_swap_spec: hex words only, put/drop deduped, a word in both kept only as put, a
@@ -33,7 +33,7 @@ M32 = 0xffffffff
 SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
 GAME = SAVES + 'A6a'                     # game-written, end of story: a parked Comet S2 among others
 COMET = 0xf01edcde                       # its record id in A6a
-MARKER = '41c9fac3'                      # the My Mods / editor marker word, never written
+MARKER = '41c9fac3'                      # the Merge Cars / editor marker word, never written
 ADV_TRACKER = 'bcd8a25f'                 # the advanced tracker word, never written
 HAVE = os.path.exists(GAME)
 
@@ -217,13 +217,13 @@ class ThePage(unittest.TestCase):
 
 class ButtonsAreWired(unittest.TestCase):
     """Two users reported on 1.56.0 that the Garage "Merge Cars" controls "do nothing when clicked". The feature is the
-    My Mods port (its Garage sub-tab mmEditor, plus pmAct/geAct/pmSelect). This is the same class of bug as GitHub #221
+    port from expcodes' fork (its Garage sub-tab mmEditor, plus pmAct/geAct/pmSelect). This is the same class of bug as GitHub #221
     (the Share & import tab that "did nothing" because its render threw): a control that looks live but silently no-ops.
 
     Guard here: the Merge Cars sub-tab routes to mmEditor and has a GA3_LEAD entry (so opening it cannot destructure
     undefined and throw, the #221 failure), and every data-act button the Merge Cars UI renders resolves to a real
     branch in its click handlers (pmAct for pm-*, geAct for ge-*). A rendered action with no handler branch is a dead
-    button, which is exactly how "the button does nothing" looks to a user. The actions are pure My Mods (pm-*) plus the
+    button, which is exactly how "the button does nothing" looks to a user. The actions are pure Merge Cars ones (pm-*) plus the
     shared 3D-editor ones (ge-*); both handlers live in ui/app.js."""
     @classmethod
     def setUpClass(cls):
@@ -276,7 +276,7 @@ class UxClarity(unittest.TestCase):
     """The "Merge Cars button does nothing" follow-up (branch mergefix-156). Two message changes so a control that
     silently no-ops is explained:
 
-    1) When Save Garage's 3D parts catalogue (the assets manifest) has not loaded, the My Mods Workbench is inert: a
+    1) When Save Garage's 3D parts catalogue (the assets manifest) has not loaded, the Workbench is inert: a
        pick stages nothing because src.gv is falsy. The empty state used to be a bare "Load the 3D view"; it now routes
        through mmNoParts, which names the real reason (the catalogue failed, with a Try again; it is still loading; or
        this car has no 3D model) and, for a failure, that an offline or blocked connection to the 3D assets is why.

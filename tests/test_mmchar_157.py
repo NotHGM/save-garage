@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Character glitches (My Mods, 1.57.0, engine/mmchar.py). The feature, by expcodes (github.com/expcodes/save-garage,
-"Save Garage: My Mods edition"), was ported in with permission of the GPL-3.0 licence, like Merge Cars and the Car
+"""Character glitches (1.57.0, engine/mmchar.py). The feature, from expcodes' fork (github.com/expcodes/save-garage),
+was ported in with permission of the GPL-3.0 licence, like Merge Cars and the Car
 Editor Studio before it.
 
 It puts any look kit into every one of a character's look records (never a saved-outfit slot), takes kits off, and
@@ -273,7 +273,7 @@ const api = async () => { throw new Error('no request in this test'); };
 let typed = '';
 const main = {querySelector: q => q === '[data-mc-q]' || q === '[data-mc-modeltxt]' ? {value: typed} : null};
 const mmJoaat = t => 'j0' + String(t).length.toString(16).padStart(6, '0');
-eval(take('  // ---- MY MODS: CHARACTER GLITCHES', "  // ---- Experimental options: one switch") + `
+eval(take("  // ---- EXPCODES' FORK: CHARACTER GLITCHES", "  // ---- Experimental options: one switch") + `
   const s = slot, d = drafts.f;
   const btn = (act, ds = {}) => ({dataset: {act, who: 'lucia', ...ds}});
   // Experimental off, nothing staged: one line, no controls, nothing asked of the engine
@@ -356,7 +356,7 @@ class Wiring(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = UI.read_text('utf-8')
-        cls.block = cls.app[cls.app.index('  // ---- MY MODS: CHARACTER GLITCHES'):cls.app.index('  // ---- Experimental options: one switch')]
+        cls.block = cls.app[cls.app.index("  // ---- EXPCODES' FORK: CHARACTER GLITCHES"):cls.app.index('  // ---- Experimental options: one switch')]
 
     def _fn_body(self, name):
         i = self.app.index('function %s(' % name)
@@ -406,7 +406,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('expcodes', head)
         self.assertIn('GPL-3.0', head)
         css = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
-        i = css.index('/* MY MODS: Character glitches')
+        i = css.index("/* EXPCODES' FORK: Character glitches")
         self.assertIn('expcodes', css[i:css.index('*/', i)])
         self.assertIn('.mc-ntile', css)
         self.assertNotIn('mm-refresh', css)

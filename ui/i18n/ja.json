@@ -9374,5 +9374,7 @@
 "You can sign out on the computer Save Garage runs on.": "サインアウトは、Save Garageが動いているコンピューターで行えます。",
 "Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "サインアウトすると、このコンピューターのキーが消えるので、別のGarlicSavesアカウントでサインインできます。GarlicSavesにはアプリがキーを取り消す方法がないため、Save Garageはキーを消すだけです。",
 "Priority comes with the GarlicSaves account you sign in with.": "Priorityは、サインインに使うGarlicSavesアカウントに付いています。",
-"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "タスクの実行中で、まだGarlicSavesのサインインが必要なため、Save Garageは途中でサインアウトしません。終わりしだいサインアウトしますか？"
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "タスクの実行中で、まだGarlicSavesのサインインが必要なため、Save Garageは途中でサインアウトしません。終わりしだいサインアウトしますか？",
+"Merge Cars: put parts from any GTA VI vehicle on your car, in 3D.": "Merge Cars: GTA VI のどの車両のパーツでも、3Dで自分の車に付けられます。",
+"Pick parts in the Workbench": "作業台でパーツを選ぶ"
 }

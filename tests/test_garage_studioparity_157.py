@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Car Editor Studio, 1.57.0 STUDIO PARITY with expcodes' My Mods fork (github.com/expcodes/save-garage, my-mods branch:
+"""Car Editor Studio, 1.57.0 STUDIO PARITY with expcodes' fork (github.com/expcodes/save-garage, my-mods branch:
 stMerge, stMgPick, stFitUi, stFitClash, stChPut), fitted to Save Garage's own data (ui/studio/studio-cars.json and the
 3D assets manifest; nothing from the fork's separately downloaded car pack). Checked in Node.js on the page's own code,
 with the stubs of tests/test_garage_studiolists_157.py:
@@ -27,14 +27,14 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
 
-PREFIX = SL.SCRIPT[:SL.SCRIPT.index("eval(take('  // ---- MY MODS: CAR EDITOR STUDIO'")]
+PREFIX = SL.SCRIPT[:SL.SCRIPT.index('eval(take("  // ---- EXPCODES\' FORK: CAR EDITOR STUDIO"')]
 PREFIX = PREFIX.replace("const pmGarage = () => ({aabbccdd: {}, '11223344': {}, '55667788': {}});",
                         "const pmGarage = () => ({aabbccdd: {mods: {}, configs: {}}, '11223344': {mods: {'0000000e': {slot: 'f00dbeef'}}, configs: {0: {parts: ['0000000e']}}}, '55667788': {mods: {}}});")
 PREFIX = PREFIX.replace("const geSource = () => ({gv: null});", "const geSource = c => (c.model === 'aabbccdd' ? {gv: {mods: {}, configs: {}}} : {gv: null});\nconst pmWords = (car, src, m) => ({put: [m.part], drop: ['0000000a']});")
 assert 'pmWords' in PREFIX and "f00dbeef" in PREFIX
 
 SCRIPT = PREFIX + r"""
-eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) {') + take('  function geView(file, car, slots) {', '  function geSource(car) {') + `
+eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s, plan) {') + take('  function geView(file, car, slots) {', '  function geSource(car) {') + `
   const s = {file: 'f'}, X = gaIndex();
   SD.state = 'ok';
   SD.d = {format: 'save-garage-studio-cars/1', slots: {}, names: {'0000000e': 'Elegy bumper', '000000w1': 'Tyre width +0.1', '000000w2': 'Tyre width +0.2', '000000w3': 'Front tyre width +0.1'},

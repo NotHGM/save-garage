@@ -292,7 +292,7 @@ const S = {garage: {f: {perfWords: {'2d588206': ['engine', 4], '1046941c': ['eng
 let EXP = false;
 const draft = {mods: {}, upgrades: {}, condition: {}};
 const gaDraft = () => draft, gaExpOn = () => EXP, gePicks = () => ({});
-eval(take('  const VS_ADD =', '  // ---- MY MODS: STUDIO LISTS').replace(/^  const /gm, '  var '));
+eval(take('  const VS_ADD =', "  // ---- EXPCODES' FORK: STUDIO LISTS").replace(/^  const /gm, '  var '));
 
 // levels: the record's, the Mod shop's picks over them (a blower or Stock back to stock), the quick upgrades last
 const base = {engine: 2, transmission: 0, induction: null, boost: 'nitrous'};

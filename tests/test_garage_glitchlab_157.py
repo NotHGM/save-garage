@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Merge Cars' Workbench, 1.57.0: Stickers, stacked liveries, aircraft and boat liveries, "every car" and the Glitch lab
-(wheel and window glitches, glitch roulette). From expcodes' My Mods fork (github.com/expcodes/save-garage, my-mods
+(wheel and window glitches, glitch roulette). From expcodes' fork (github.com/expcodes/save-garage, my-mods
 branch, 1.56.0 updates 1 to 3), ported with credit; every list is built from Save Garage's own 3D data and the save's
 catalogue. Checked in Node.js on the page's own code with the rest of the page stubbed:
 
@@ -66,9 +66,9 @@ const pmAfter = (s, car) => { afters++; pmDropEmpty(s.file, car); }, mmKeep = ()
 const geSource = () => ({gv: {mods: {}, configs: {}}});
 const pmWords = (car, src, m) => ({put: [m.part], drop: []});
 const gaArt = () => false, gaPicImg = () => '<img>';
-eval(take('  // MY MODS 1.57.0: the wheel and window glitch presets (PM_PRESETS above)', '  // MY MODS: PRESET EDITOR') +
-  take('  const PM_PRESETS = [', '  // MY MODS: RANDOMIZE') +
-  take('  // ---- MY MODS 1.57.0: STICKERS, STACKED LIVERIES', '  // MY MODS: what this car has from My Mods') + `
+eval(take("  // EXPCODES' FORK 1.57.0: the wheel and window glitch presets (PM_PRESETS above)", "  // EXPCODES' FORK: PRESET EDITOR") +
+  take('  const PM_PRESETS = [', "  // EXPCODES' FORK: RANDOMIZE") +
+  take("  // ---- EXPCODES' FORK 1.57.0: STICKERS, STACKED LIVERIES", "  // EXPCODES' FORK: what this car has from expcodes' fork") + `
   const s = {file: 'f'}, car = {kind: 'car', v: S.garage.f.vehicles[0], model: 'c1e908d2', id: 'v:00000001'};
   // the aircraft and boat liveries: from the data's classes and livery slots, aircraft first; never a road car's
   const gl = mmGlPresets();
@@ -153,7 +153,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("stk: () => pmPanel(s, car, src, 'stk')", mm)
         self.assertIn("lab: () => pmPanel(s, car, src, 'lab')", mm)
         handled = set(re.findall(r"'(pm-[a-z0-9-]+)'", self._fn_body('pmAct')))
-        block = self.app[self.app.index('  // ---- MY MODS 1.57.0: STICKERS, STACKED LIVERIES'):self.app.index('  // MY MODS: what this car has from My Mods')]
+        block = self.app[self.app.index("  // ---- EXPCODES' FORK 1.57.0: STICKERS, STACKED LIVERIES"):self.app.index("  // EXPCODES' FORK: what this car has from expcodes' fork")]
         rendered = set(re.findall(r'data-act="(pm-[a-z0-9-]+)"', block))
         self.assertTrue(rendered)
         self.assertEqual(sorted(rendered - handled), [])
@@ -171,7 +171,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('STICKERS, STACKED LIVERIES, AIRCRAFT AND BOAT LIVERIES, EVERY CAR AND THE GLITCH LAB. From', self.app)
 
     def test_strings_in_all_thirteen_languages(self):
-        block = self.app[self.app.index('  // ---- MY MODS 1.57.0: STICKERS, STACKED LIVERIES'):self.app.index('  // MY MODS: what this car has from My Mods')]
+        block = self.app[self.app.index("  // ---- EXPCODES' FORK 1.57.0: STICKERS, STACKED LIVERIES"):self.app.index("  // EXPCODES' FORK: what this car has from expcodes' fork")]
         keys = set(re.findall(r"T\('((?:[^'\\]|\\.)*)'\)", block))
         keys |= set(re.findall(r"\['(?:big|w|wh|wh2|combo)', '((?:[^'\\]|\\.)*)'\]", block))
         keys |= set(re.findall(r"const (?:MM_X_OFF|MM_X_NOTE) = '((?:[^'\\]|\\.)*)'", block))

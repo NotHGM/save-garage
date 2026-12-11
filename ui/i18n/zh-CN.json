@@ -9377,5 +9377,7 @@
 "You can sign out on the computer Save Garage runs on.": "你可以在运行 Save Garage 的电脑上退出登录。",
 "Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "退出登录会让这台电脑忘记密钥，这样你就可以用另一个 GarlicSaves 账号登录。GarlicSaves 没有给应用提供作废密钥的方法，所以 Save Garage 只是忘记它。",
 "Priority comes with the GarlicSaves account you sign in with.": "优先资格跟随你登录所用的 GarlicSaves 账号。",
-"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "有任务正在运行，仍然需要你的 GarlicSaves 登录，所以 Save Garage 不会在中途退出登录。要在任务完成后立即退出登录吗？"
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "有任务正在运行，仍然需要你的 GarlicSaves 登录，所以 Save Garage 不会在中途退出登录。要在任务完成后立即退出登录吗？",
+"Merge Cars: put parts from any GTA VI vehicle on your car, in 3D.": "Merge Cars：把 GTA VI 任意载具的零件装到你的车上，以 3D 显示。",
+"Pick parts in the Workbench": "在工作台中挑选零件"
 }

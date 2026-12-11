@@ -3135,7 +3135,7 @@ MM_BASE = {}
 
 
 def mm_base_words(slot):
-    """MY MODS: every car's part words in the downloads made before My Mods first wrote a part swap on this console
+    """EXPCODES' FORK: every car's part words in the downloads made before expcodes' fork first wrote a part swap on this console
     (all saves of those sessions, joined): what a car had before any merge. {car key: [words]}; {} when none is left."""
     import glob as _gl
     import json as _js
@@ -4751,7 +4751,7 @@ def patch_edits(body):
         if not isinstance(body['nails'], dict):
             raise ValueError('nails must be an object')
         edits['nails'] = body['nails']
-    if body.get('mmChar'):                      # Character glitches (mmchar.py, My Mods by expcodes, experimental)
+    if body.get('mmChar'):                      # Character glitches (mmchar.py, expcodes' fork, experimental)
         if not isinstance(body['mmChar'], dict):
             raise ValueError('mmChar must be an object')
         edits['mmChar'] = body['mmChar']
@@ -8567,10 +8567,10 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
                 return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
-        if path == '/api/mymods/hq':                   # MY MODS: Import 3D models (mmhq.py): the import now, and what ui/mm-hq holds
+        if path == '/api/mymods/hq':                   # EXPCODES' FORK: Import 3D models (mmhq.py): the import now, and what ui/mm-hq holds
             import mmhq
             return self._send(200, mmhq.status(UI))
-        if path == '/api/mymods/char':                # MY MODS: Character glitches, the kits and model now, with ?cat=1 what can be put on (mmchar.py)
+        if path == '/api/mymods/char':                # EXPCODES' FORK: Character glitches, the kits and model now, with ?cat=1 what can be put on (mmchar.py)
             q = parse_qs(url.query)
             slot = slot_by_file((q.get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
@@ -8662,7 +8662,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, cloud_check())
             except Fail as e:
                 return self._send(404, {'error': e.code})
-        if path == '/api/mymods/origwords':            # MY MODS: every car's part words in the save as downloaded (Start fresh)
+        if path == '/api/mymods/origwords':            # EXPCODES' FORK: every car's part words in the save as downloaded (Start fresh)
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
                 return self._send(404, {'error': 'no_slot'})
@@ -8782,7 +8782,7 @@ class H(BaseHTTPRequestHandler):
                 raise Fail('draft_too_big')
             body = json.loads(self.rfile.read(n) or b'{}') if n else {}
             path = self.path.split('?')[0]
-            if path in ('/api/mymods/hq/ls', '/api/mymods/hq/import'):   # MY MODS: Import 3D models (mmhq.py): one step of its folder picker; bring a folder into ui/mm-hq
+            if path in ('/api/mymods/hq/ls', '/api/mymods/hq/import'):   # EXPCODES' FORK: Import 3D models (mmhq.py): one step of its folder picker; bring a folder into ui/mm-hq
                 import mmhq
                 if not ipaddress.ip_address(self.client_address[0]).is_loopback:      # this computer's folders: only from this computer
                     raise Fail('forbidden')

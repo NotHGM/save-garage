@@ -5360,7 +5360,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 }
 /* ==== end tb3 ==== */
 
-/* MY MODS: the Mod shop's 3D view stays in sight while the parts list scrolls (--pm-top: the section's sticky bar,
+/* EXPCODES' FORK: the Mod shop's 3D view stays in sight while the parts list scrolls (--pm-top: the section's sticky bar,
    measured in app.js pmPin); square corners on everything added here */
 .ge-grid > .ge-main { position: sticky; top: var(--pm-top2, var(--pm-top, 6rem)); z-index: 3; }
 .ge-grid > .ge-main .ge-view .gp-stage { max-height: calc(100vh - var(--pm-top2, var(--pm-top, 6rem)) - 11rem); }
@@ -5408,10 +5408,10 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .pm-preset-list .pm-car b { font-size: .85rem; }
 .pm-preset-list .pm-car .ge-fine { font-size: .72rem; line-height: 1.25; }
 
-/* MY MODS: a car whose parts can't be saved */
+/* EXPCODES' FORK: a car whose parts can't be saved */
 .pm-warn{margin:8px 0;padding:10px 12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,80,80,.14);font-weight:600;border-radius:0}
 
-/* MY MODS: car switcher in the 3D view header */
+/* EXPCODES' FORK: car switcher in the 3D view header */
 .mm-carsw { display: flex; align-items: center; gap: .35rem; width: 100%; }
 .mm-carsw select { flex: 1; min-width: 0; border-radius: 0; font-weight: 650; }
 .mm-carsw .btn { border-radius: 0; }
@@ -5419,7 +5419,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .mm-left { display: inline-flex; transform: scaleX(-1); }
 .mm-oncar { width: 100%; margin: .25rem 0 0; font-size: .85rem; line-height: 1.35; }
 
-/* MY MODS: Your cars stays at the top while the Mod shop scrolls */
+/* EXPCODES' FORK: Your cars stays at the top while the Mod shop scrolls */
 .ge > .ge-pick { position: sticky; top: var(--pm-top, 6rem); z-index: 4; margin: 0 0 var(--sg-space-3); padding: .35rem 0 .15rem; background: var(--sg-surface-1, #14122e); border-bottom: 1px solid var(--sg-line-1); }
 .ge > .ge-pick .ge-sec-h { margin: 0; font-size: .95rem; }
 .ge > .ge-pick .ge-cars { padding-bottom: .35rem; }
@@ -5436,8 +5436,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 
 .mm-chip.is-off { opacity: .55; }
 
-/* MY MODS: Character glitches (Wardrobe and gear > Tools), ported in 1.57.0 from expcodes' "Save Garage: My Mods
-   edition" (https://github.com/expcodes/save-garage, ui/styles.css, GPL-3.0) with permission of the licence; credited
+/* EXPCODES' FORK: Character glitches (Wardrobe and gear > Tools), ported in 1.57.0 from expcodes' fork (https://github.com/expcodes/save-garage, ui/styles.css, GPL-3.0) with permission of the licence; credited
    in CREDITS.md. With its NPC looks: hair tiles, colour swatches and the unique tattoos */
 .mc .mm-oncar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .5rem 0; }
 .mc .mc-warn { margin: .5rem 0; }
@@ -5464,7 +5463,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .mc-ntats .mm-chips { max-height: 300px; overflow: auto; }
 .mc-ntat { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 .3rem 0 0 !important; font-size: .82rem !important; opacity: 1 !important; }
 
-/* MY MODS: WORKBENCH. The Mod shop's right column as one panel with tabs: it stays on screen beside the 3D view and
+/* EXPCODES' FORK: WORKBENCH. The Mod shop's right column as one panel with tabs: it stays on screen beside the 3D view and
    only the open tab scrolls (no more scrolling the whole page) */
 .ge-shop.mm-shop { position: sticky; top: var(--pm-top2, var(--pm-top, 6rem)); max-height: calc(100vh - var(--pm-top2, var(--pm-top, 6rem)) - 12px);
   display: flex; flex-direction: column; gap: .5rem; overflow: hidden; border-radius: 0; padding: .6rem .75rem; }
@@ -5503,7 +5502,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .mm-pane .mm-try { border: 1px solid var(--sg-line-1); padding: .4rem .6rem; }
 @media (max-width: 960px) { .ge-shop.mm-shop { position: static; max-height: none; overflow: visible; } .mm-pane { overflow: visible; } }
 
-/* MY MODS: preset editor, click-a-part box, parts-only switch */
+/* EXPCODES' FORK: preset editor, click-a-part box, parts-only switch */
 .mm-edit { display: grid; gap: .35rem; }
 .mm-pe { border: 1px solid var(--sg-line-1); }
 .mm-pe > summary { display: flex; align-items: baseline; gap: .5rem; padding: .4rem .6rem; cursor: pointer; }
@@ -5526,7 +5525,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .ge-cams .mm-solo[aria-pressed="true"] { background: rgb(255 255 255 / .22); font-weight: 650; }
 .mm-pick-hint { margin: .3rem 0 0; }
 
-/* MY MODS: a part from another car can be clicked */
+/* EXPCODES' FORK: a part from another car can be clicked */
 [data-ge3d-host] canvas { cursor: crosshair; }
 
 /* ==== gtr: Garage Trunk Editor (Save Garage native blue-hour styling) ==== */
@@ -5633,7 +5632,7 @@ input.gtr-val[type="number"] { width: 92px; min-width: 0; max-width: 92px; flex:
 .ga-bulk-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .ga-bulk-skip { margin: 0; padding-left: 1.1rem; font-size: var(--sg-text-label); color: var(--sg-text-3); }
 
-/* MY MODS 1.57.0 (from expcodes' fork): the experimental note over Stickers, stacked liveries and the Glitch lab */
+/* EXPCODES' FORK 1.57.0 (from expcodes' fork): the experimental note over Stickers, stacked liveries and the Glitch lab */
 .mm-xnote { margin: .4rem 0; display: block; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 .mm-xoff { margin: .2rem 0 .5rem; font-weight: 600; }
 .mm-stackbar { flex-wrap: wrap; }

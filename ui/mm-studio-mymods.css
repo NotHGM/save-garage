@@ -1,7 +1,7 @@
-/* STUDIO LOOK: MY MODS (the workbench look of expcodes' "Save Garage: My Mods edition", github.com/expcodes/save-garage,
+/* STUDIO LOOK: WORKSHOP (the workbench look of expcodes' fork, github.com/expcodes/save-garage,
    ui/mm-studio.css, GPL-3.0). One of two studio stylesheets, only one on at a time: this file, or ui/mm-studio.css for
    the Save Garage look (the default). Same markup and features as the Save Garage look; only the look differs.
-   MY MODS: CAR STUDIO (app.js stEditor), the workbench look (2026-12-09): a slim bar on top, the cars in a column on
+   EXPCODES' FORK: CAR STUDIO (app.js stEditor), the workbench look (2026-12-09): a slim bar on top, the cars in a column on
    the left, the 3D view framed in the middle, a dense parts panel on the right. Square corners, neutral hairlines, one
    warm accent; rows kept short so a whole category fits without scrolling. The rules for Save Garage 1.57.0's own
    studio features in this look, and its phone layout, are at the end. */
@@ -122,7 +122,7 @@ body.st-open { overflow: hidden; }
 .st-list > :not(.st-row):not(.st-opt) { grid-column: 1 / -1; }
 /* a numbered list (rim scale, tyre width): down the first column, then the second */
 .st-list.st-down { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--n, 1), auto); grid-auto-flow: column; align-content: start; }
-/* MY MODS: a handling list with long names: one column, the names in full */
+/* EXPCODES' FORK: a handling list with long names: one column, the names in full */
 .st-list.st-wide { grid-template-columns: 1fr; }
 .st-list > .st-row.st-row-wide { grid-column: 1 / -1; }      /* a handling row: the full width, its name and value in full */
 .st-list.st-wide .st-opt-n { white-space: normal; overflow: visible; text-overflow: clip; }
@@ -187,7 +187,7 @@ body.st-open { overflow: hidden; }
 }
 @media (max-width: 900px) { .st { --st-side: 46vw; } .st-count { display: none; } }
 @media (prefers-reduced-motion: reduce) { .st-toast { animation: none; } }
-/* MY MODS: All vehicles (the strip's button) and Merge (what is on the car from other cars) */
+/* EXPCODES' FORK: All vehicles (the strip's button) and Merge (what is on the car from other cars) */
 .st-allb { display: flex; align-items: center; gap: 7px; width: calc(100% - 16px); margin: 0 8px 6px; height: 30px; padding: 0 10px; border: 1px solid var(--st-line-hi);
   background: rgba(255, 255, 255, .03); color: var(--st-text); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; border-radius: 0; }
 .st-allb span { margin-left: auto; color: var(--st-faint); font-weight: 500; font-size: 11px; }
@@ -197,7 +197,7 @@ body.st-open { overflow: hidden; }
 .st-mg-on .st-row-n { flex-direction: column; align-items: flex-start; gap: 1px; white-space: normal; }
 .st-mg-on small { font-weight: 500; font-size: 11px; color: var(--st-faint); }
 
-/* MY MODS: PRESETS tab */
+/* EXPCODES' FORK: PRESETS tab */
 .st-pre-f { grid-column: 1 / -1; display: flex; gap: 6px; padding: 4px 0 8px; }
 .st-pre-f input { flex: 1; min-width: 0; height: 26px; padding: 0 8px; border: 1px solid var(--st-line-hi); border-radius: 0; background: rgba(255, 255, 255, .03); color: var(--st-text); font: inherit; font-size: 12.5px; outline: none; }
 .st-pre-f input:focus { border-color: rgba(255, 255, 255, .45); }
@@ -206,7 +206,7 @@ body.st-open { overflow: hidden; }
 
 .st-no3d { display: block; font-size: 10px; font-weight: 500; color: var(--st-faint); letter-spacing: 0; text-transform: none; }
 
-/* MY MODS: Parts only / Show car on its own, at the middle of the 3D view's right edge */
+/* EXPCODES' FORK: Parts only / Show car on its own, at the middle of the 3D view's right edge */
 .st-view > .st-solo { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 2; height: 34px; padding: 0 14px; font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
   color: var(--st-text); background: rgba(14, 15, 20, .86); border: 1px solid var(--st-line); border-radius: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .st-view > .st-solo:hover:not(:disabled) { background: rgba(44, 46, 56, .92); }
@@ -216,7 +216,7 @@ body.st-open { overflow: hidden; }
 
 .st-basic { position: absolute; right: 10px; bottom: 10px; margin: 0; padding: 6px 10px; font-size: 11px; color: var(--st-dim); background: rgba(14, 15, 20, .86); border: 1px solid var(--st-line); z-index: 2; }
 
-/* MY MODS: IMPORT 3D MODELS (the top bar's button, and its folder picker over the studio) */
+/* EXPCODES' FORK: IMPORT 3D MODELS (the top bar's button, and its folder picker over the studio) */
 .st-impb { height: 30px; padding: 0 12px; border: 1px solid var(--st-line-hi); background: rgba(255, 255, 255, .03); font-size: 12.5px; font-weight: 650;
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; }
 .st-impb:hover { background: rgba(255, 255, 255, .08); }
@@ -245,7 +245,7 @@ body.st-open { overflow: hidden; }
 .st-imp-ask .st-imp-st { margin: 10px 0 2px; }
 .st-imp-ask .st-imp-f { margin-top: 10px; }
 
-/* MY MODS: SEARCH EVERY VEHICLE. The box under the section tabs, the panel's full width; its results: a part, its list
+/* EXPCODES' FORK: SEARCH EVERY VEHICLE. The box under the section tabs, the panel's full width; its results: a part, its list
    and its vehicle on two lines, a click puts it on, the count opens the vehicles that have it, the arrow opens its list */
 .st-search.st-gsearch { margin: 0; height: 36px; padding: 0 12px; border-width: 0 0 1px; background: rgba(0, 0, 0, .28); color: var(--st-dim); }
 .st-search.st-gsearch:focus-within, .st-search.st-gsearch.is-on { border-color: var(--st-line-hi); background: rgba(0, 0, 0, .42); }
@@ -267,7 +267,7 @@ body.st-open { overflow: hidden; }
 .st-g-f .st-g-no3d .icon { width: 12px; height: 12px; }
 .st-note.st-g-note3d { margin-top: -2px; }
 
-/* MY MODS: favourites (the star in a part's row) and the randomizer's own small 3D view */
+/* EXPCODES' FORK: favourites (the star in a part's row) and the randomizer's own small 3D view */
 .st-fav { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: auto; color: var(--st-dim); font-size: 15px; line-height: 1; cursor: pointer; }
 .st-fav + .st-check { margin-left: 2px; }
 .st-fav:hover, .st-fav.is-on { color: #f5c542; }
@@ -277,12 +277,12 @@ body.st-open { overflow: hidden; }
 .st-rz-host .m3d-canvas, .st-rz-host canvas { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; }
 .st-rz-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 8px; font-size: 12px; font-weight: 700; background: rgba(7, 8, 11, .72); color: var(--st-text); pointer-events: none; }
 
-/* MY MODS: two rows of tabs, each with room for its name and count; the small view has no controls of its own */
+/* EXPCODES' FORK: two rows of tabs, each with room for its name and count; the small view has no controls of its own */
 .st-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .st-rail-b { height: 30px; }
 .st-rz-host button { display: none !important; }
 
-/* MY MODS: STUDIO TIDY (2026-12-11). A section's lists one per line under headings that stay in view; an explanation
+/* EXPCODES' FORK: STUDIO TIDY (2026-12-11). A section's lists one per line under headings that stay in view; an explanation
    one line until it is clicked (the ? shows them all in full); colours as a grid of swatches; the body paint one line
    per layer; a search hit one line; the part the pointer tries on (hover preview) marked in the list and named in the
    3D view */
@@ -329,7 +329,7 @@ body.st-open { overflow: hidden; }
 /* what Save says shows over the studio */
 body.st-open #toast { z-index: 960; }
 
-/* MY MODS: FITMENT under Wheels (2026-12-11): each value a row of chips, picked in one click */
+/* EXPCODES' FORK: FITMENT under Wheels (2026-12-11): each value a row of chips, picked in one click */
 .st-fit:not(.st-tag) { grid-column: 1 / -1; padding: 6px 0 8px; border-bottom: 1px solid var(--st-line); }
 .st-fit-h { display: flex; align-items: baseline; gap: 8px; min-height: 22px; }
 .st-fit-n { font-size: 13px; font-weight: 700; color: var(--st-text); }
@@ -345,7 +345,7 @@ body.st-open #toast { z-index: 960; }
 .st-fitc .st-opt-n { pointer-events: none; }
 .st-gh.st-gh2 { margin-top: 14px; }
 
-/* MY MODS: ONE ROW LOOK (2026-12-11). Every list row of every tab the same: the list's name on top, what is on the car
+/* EXPCODES' FORK: ONE ROW LOOK (2026-12-11). Every list row of every tab the same: the list's name on top, what is on the car
    under it (never cut into by the name), the arrow on the right. Changed: the value in orange with a dot; modded in the
    save: the value bright. No coloured bars */
 .st-row:not(.st-layc) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; row-gap: 1px;
@@ -360,7 +360,7 @@ body.st-open #toast { z-index: 960; }
 .st-row .st-no3d { display: inline; margin-left: 6px; font-weight: 500; }
 .st-list > .st-row + .st-gh { margin-top: 14px; }
 
-/* MY MODS: HANDLING LISTS MADE CLEAR (2026-12-11). A handling option on two lines: what it does, then its other values,
+/* EXPCODES' FORK: HANDLING LISTS MADE CLEAR (2026-12-11). A handling option on two lines: what it does, then its other values,
    what it does to this car, an estimate of the bars and how many parts do the same; the line on what is on now; the
    folded sections at the bottom of a list */
 .st-opt.st-hopt { flex-wrap: wrap; row-gap: 2px; min-height: 32px; padding-top: 5px; padding-bottom: 5px; }

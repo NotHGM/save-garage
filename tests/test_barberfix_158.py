@@ -1,6 +1,6 @@
 """1.58.0 (Discord #support, 1.57.0 Windows): "save_barber_layout / two_colours (record 3db5f65a) / stage: patching".
 A look holding two hair colours made the Barber's hair colour skip it, and with every look like that the whole save
-failed. My Mods' Character glitches put the second colour there ('add' put a kit into every look beside the one it had);
+failed. Character glitches (from expcodes' fork) put the second colour there ('add' put a kit into every look beside the one it had);
 Character looks never did. Now:
   * the Barber's hair colour (or hairstyle) leaves one in such a look, the one picked, and says which looks in 'merged'
     (read(): 'doubled');

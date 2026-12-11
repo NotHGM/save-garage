@@ -121,7 +121,7 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   first one. A group the record has no kit of isn't added. A hairstyle or hair colour the preset puts in replaces the
   record's own, whatever group either is in (1.58.0, reskin): a look written here never holds two hair colours, which
   made the Barber's hair colour fail the whole save in 1.57.0 ("save_barber_layout / two_colours (record 3db5f65a)";
-  Character looks itself never left two; the one edit that did is My Mods' Character glitches, mmchar.py, which now
+  Character looks itself never left two; the one edit that did is Character glitches (from expcodes' fork), mmchar.py, which now
   replaces a colour too). Everything else in the record stays where it was, byte for
   byte (garments, piercings, tattoos and make-up she bought, nails, first-person hands, body hair). The outfit part is
   not written here: the page puts the character's outfit into a free saved-outfit slot through the Outfit editor (with

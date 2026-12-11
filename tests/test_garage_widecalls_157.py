@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""WIDER CALLS (garage.py CALLABLE_EXP, 1.57.0, EXPERIMENTAL, not tested on a PS5). From expcodes' My Mods fork
+"""WIDER CALLS (garage.py CALLABLE_EXP, 1.57.0, EXPERIMENTAL, not tested on a PS5). From expcodes' fork
 (github.com/expcodes/save-garage, my-mods branch, engine/garage.py CALL_CLASSES), ported with credit in CREDITS.md:
 trucks, boats, SUVs, industrial, emergency, utility, transport, off-road, other land vehicles and bikes can be called
 with ScooterBrothers from a road car's slot like an aircraft. Trains, trailers and Unclassified (the wheelchair that
@@ -81,7 +81,7 @@ class Page(unittest.TestCase):
 
     def test_credit(self):
         self.assertIn('Wider ScooterBrothers calls', (ROOT / 'CREDITS.md').read_text('utf-8'))
-        self.assertIn("from expcodes' My Mods fork", (ROOT / 'engine' / 'garage.py').read_text('utf-8'))
+        self.assertIn("from expcodes' fork, github.com/expcodes/save-garage", (ROOT / 'engine' / 'garage.py').read_text('utf-8'))
 
 
 if __name__ == '__main__':

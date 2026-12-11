@@ -351,13 +351,13 @@ export function defaultTier() {
   return 'web';
 }
 
-// ---- MY MODS: PART MERGE. Parts of ANY car shown on the car in the Mod shop. A donor's piece is modelled in the
+// ---- EXPCODES' FORK: PART MERGE. Parts of ANY car shown on the car in the Mod shop. A donor's piece is modelled in the
 // donor's own space, so the Showroom fits it (viewer3d.js fitForeign): wheels go onto this car's own wheel spots
 // (by corner, wheel_lf ...), other parts keep their size and move to the same place relative to the body (a roof bar
 // stays on the roof), liveries stretch to the body. merges: [{from: donor model, slot, part} | {from, kit: config}]
 // the marker and the tracker parts: never written (garage.py TRACKERS refuses them)
 const NEVER = new Set(['41c9fac3', '3a402c7e', 'bcd8a25f', '499debec', '6cfddd3e', '24532939', '2650b00f']);
-// MY MODS: names for the slots Save Garage leaves unnamed, from rendering each slot's parts (12-07)
+// EXPCODES' FORK: names for the slots Save Garage leaves unnamed, from rendering each slot's parts (12-07)
 export const MM_SLOT_NAMES = {"626a2997": "cargo cage", "be7e6e4d": "boat motors", "ae14c0c5": "side gun mounts", "9a9019bc": "weapon mount", "c057654a": "side mounts", "9233ba5e": "roof rails", "075ae741": "wood side trim", "086fab61": "frame and rams", "86795afc": "hood scoop", "707a6c65": "roof beacons", "d628c6ad": "cargo shelves", "f6d94904": "ambulance box", "f301bb67": "bed rails", "428c78d4": "front push bar", "41842dc9": "seats", "2012e970": "chassis frame", "6c83dbdb": "loader crane", "f28477ce": "exhaust", "f1ea1f74": "light strip", "18729f39": "roof rack", "59635323": "helicopter rotor", "983ba8fd": "saddlebags", "75705483": "roll cage", "6e5e9918": "roof rack frame", "06def7cd": "windscreen", "3b15e7e2": "light bar", "6aa21b5a": "deck", "2c78798f": "front fairing", "e8ea14fc": "stake sides", "4e618bce": "racks", "a90bda68": "whip antennas", "795a553b": "digger claw", "7bd41e6f": "backrest", "70e9b2a7": "digger bucket", "5405652c": "roof box", "11e06ead": "gear lever", "3dafd9ee": "hidden lights", "5b2d3e8a": "bike lights", "a8c0c98e": "sleeper cab", "efb569f5": "handlebars", "3f347673": "cab roof", "487b1907": "tank fairing", "ac70878e": "warning lights", "00c20479": "digger boom", "54376a3c": "fenders", "f8b27977": "headlight fairing", "11480fe5": "seat frame", "b99a4692": "machine body", "4d2e23ea": "ladder", "3932473b": "small lights", "c8027e7e": "emergency lights", "7029e21b": "tube bar", "8d0cf489": "window louvres", "752c1a7b": "antenna", "74ad8e42": "mud flaps", "d57f5359": "hydraulic lines", "b32aea33": "mirrors", "232d2b5f": "ladder rack", "e91087d1": "nose pod", "5dcf79c3": "digger stick", "ac89920d": "antennas", "08c08bc7": "spotlight", "6da00764": "winch", "a239ac32": "badges", "c56221ac": "roof strip", "55d7632d": "antenna", "8a28644c": "spotlight arm", "050257b2": "tow hitch", "05b54c9b": "small part"};
 export const slotLabel = (v, sl) => v?.slotNames?.[sl] ? v.slotNames[sl].replace(/_/g, ' ') : MM_SLOT_NAMES[sl] ? `${MM_SLOT_NAMES[sl]} (Save Garage name)` : `other parts ${sl}`;
 // the donor's parts with something to show, by slot: [{slot, name, parts: [part]}], wheels first
@@ -434,10 +434,10 @@ export function mergeAssembly(asm, v, n, mods, merges, garage, tier = 'web') {
   out.changed = true;
   return out;
 }
-// MY MODS: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR. The files mergeAssembly adds for merges, on their own: the car itself
+// EXPCODES' FORK: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR. The files mergeAssembly adds for merges, on their own: the car itself
 // is drawn from the high-quality files (app.js mmHqSpec), these go on top of it (viewer3d.js mmAddLooks)
 export const lookFiles = (merges, garage, tier = 'web') => (mergeAssembly({files: []}, {}, '', {}, merges, garage, tier)?.files || []).filter(f => f.fit);
-// MY MODS: the files a part's (or a kit's) thumbnail is drawn from: its pieces, else its stickers
+// EXPCODES' FORK: the files a part's (or a kit's) thumbnail is drawn from: its pieces, else its stickers
 export function partFiles(v, part) {
   const out = piecesOf(v, part).map(k => v.tiers.web.pieces[k]?.src).filter(Boolean);
   return out.length ? out : [v.decals?.[part]?.src].filter(Boolean);

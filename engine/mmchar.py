@@ -1,8 +1,8 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-# Character glitches (My Mods), ported in 1.57.0 from expcodes' fork "Save Garage: My Mods edition"
+# Character glitches, ported in 1.57.0 from expcodes' fork
 # (https://github.com/expcodes/save-garage, engine/mmchar.py, GPL-3.0) with permission of the licence; credited in
 # CREDITS.md. Changed for Save Garage: the edit must say experimental (EXPERIMENTAL below), and the write is read back.
-"""Character glitches (My Mods, EXPERIMENTAL, not tested on a PS5): put any look kit on Lucia or Jason, take kits off,
+"""Character glitches (expcodes' fork, EXPERIMENTAL, not tested on a PS5): put any look kit on Lucia or Jason, take kits off,
 and swap the model the player loads in as.
 
 LOOK KITS

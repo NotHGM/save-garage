@@ -43,9 +43,9 @@ GAME = SAVES + 'A6a'                     # game-written, end of story: a parked 
 COMET = 0xf01edcde
 STEER = 'ae9699a7'
 
-PREFIX = SL.SCRIPT[:SL.SCRIPT.index("eval(take('  // ---- MY MODS: CAR EDITOR STUDIO'")]
+PREFIX = SL.SCRIPT[:SL.SCRIPT.index('eval(take("  // ---- EXPCODES\' FORK: CAR EDITOR STUDIO"')]
 SCRIPT = PREFIX + r"""
-eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) {') + `
+eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s, plan) {') + `
   const s = {file: 'f'}, X = gaIndex();
   SD.state = 'ok';
   SD.d = {format: 'save-garage-studio-cars/1', slots: {}, names: {}, fit: {},

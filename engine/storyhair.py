@@ -64,7 +64,7 @@ THE SAVE SHAPES (1.51.0, presidentsdaughter: "Lucia's hair in this save doesn't 
     kit that can't be read in the game's form; two_styles: two hairstyles in one look, so which one the game wears isn't
     known) is skipped and left byte for byte as it was; the other looks are changed. read() lists each under 'skipped'
     with its record and reason, and the page shows them under Show details;
-  * (1.58.0) a look with one hairstyle and two hair colours (My Mods' Character glitches adds a kit beside the one a
+  * (1.58.0) a look with one hairstyle and two hair colours (Character glitches (from expcodes' fork) adds a kit beside the one a
     look has; no game-written save holds two) gets the new style, and its colours are left as they are, whichever
     colour was asked for (which one the game wears isn't known): read() lists it under 'twoColours' with its colour
     kits, and the page shows it under Show details. Until 1.58.0 such a look was skipped (two_colours), so a save with

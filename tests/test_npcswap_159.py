@@ -98,7 +98,7 @@ const fs = require('node:fs'), vm = require('node:vm');
 const js = fs.readFileSync(process.argv[1], 'utf8');
 const R = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 // Character glitches (the model swap), Character looks, Experimental options and NPC swap, as the page has them
-const src = js.slice(js.indexOf('  // ---- MY MODS: CHARACTER GLITCHES'), js.indexOf('  // ---- salon safety'));
+const src = js.slice(js.indexOf("  // ---- EXPCODES' FORK: CHARACTER GLITCHES"), js.indexOf('  // ---- salon safety'));
 const store = {}, calls = [];
 const ctx = {
   S: {items: {f: {charLooks: R}}, wd: {who: 'lucia', exp: false}, slot: 'f', tab: 'npcswap'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),

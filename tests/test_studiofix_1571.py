@@ -96,7 +96,7 @@ const geDonorOf = () => '', geFinishUi = () => '', geForceCtl = () => '', gePsSe
 let picked = null;
 const geSelect = el => { if (el.dataset.geSel === 'plg') S.ga.ge.plg = el.value; else picked = [el.dataset.geSlot, el.value]; };
 eval(take('  function gaTrunkNew(file) {', '  function gaTrunkEnsure(file, v) {'));
-eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) {') + `
+eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s, plan) {') + `
   const s = {file: 'f'};
   SD.state = 'ok'; SD.d = {format: 'save-garage-studio-cars/1', slots: {}, names: {}, fit: {}, cars: {aabbccdd: {o: {}, n: []}}};
   stOpen('mine', 'v:00000001');

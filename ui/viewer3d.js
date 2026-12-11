@@ -197,7 +197,7 @@ export function shareGeometry(root) {
   });
   return root;
 }
-// MY MODS: FAST 3D. A car part file is read once: the ready model is kept and each new load gets a copy that shares
+// EXPCODES' FORK: FAST 3D. A car part file is read once: the ready model is kept and each new load gets a copy that shares
 // its shapes and pictures (own materials), so putting a part on or off no longer re-reads every file of the car
 const sceneCache = new Map(), SCENE_MAX = 160;
 const boxCache = new Map();
@@ -218,7 +218,7 @@ export function copyScene(obj) {
   c.traverse(o => { if (o.material) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });
   // a skinned mesh's copy kept the kept file's own bones, so moving the copy's bones (a ride height, a tilted car) left
   // the skin behind: each copy's skin goes on the copy's own bones (the two trees walked side by side). From expcodes'
-  // fork (My Mods, GPL-3.0), see CREDITS.md
+  // fork (GPL-3.0), see CREDITS.md
   const map = new Map(), a = [], b = [];
   obj.traverse(o => a.push(o));
   c.traverse(o => b.push(o));
@@ -311,7 +311,7 @@ export function simpleBackground() { const p = bdPref(); return p === '1' || p =
 // expcodes' fork); remembered in localStorage for every car view. Simple background still wins over both
 const BD_KIND = 'sg.backdrop.kind';
 // what a car view shows while the player hasn't picked a background: the game's room, unless the page set the hall as
-// the default (setBackdropDefault, the My Mods studio look). A pick in the Background menu is stored and always wins
+// the default (setBackdropDefault, the Workshop studio look). A pick in the Background menu is stored and always wins
 let bdKindDefault = 'room';
 export function backdropPicked() { try { const k = localStorage.getItem(BD_KIND); return k === 'hall' || k === 'room'; } catch { return false; } }
 export function backdropStyle() { try { if (!backdropPicked()) return bdKindDefault; return localStorage.getItem(BD_KIND) === 'hall' ? 'hall' : 'room'; } catch { return bdKindDefault; } }
@@ -949,7 +949,7 @@ export class Viewer {
   frame() {
     this.root.updateMatrixWorld(true);
     // only what is on show: a hidden piece (a replaced stock part, a reference wheel kept hidden) doesn't widen the
-    // frame (from expcodes' fork, My Mods); with nothing visible, the whole tree as before
+    // frame (from expcodes' fork); with nothing visible, the whole tree as before
     const box = new THREE.Box3(), one = new THREE.Box3(), from = this.base?.root || this.root;
     from.traverseVisible(o => { if (o.isMesh && o.geometry && !o.userData.sgRef) { one.makeEmpty(); one.expandByObject(o, true); box.union(one); } });
     if (box.isEmpty()) box.setFromObject(from, true);
@@ -1284,7 +1284,7 @@ export class Viewer {
     this.onChange();
     this.aaKick(!hooked && !this.onDemand);
   }
-  // MY MODS: SMOOTH EDGES. The picture drawn once has stepped edges along every panel gap, spoke and thin line (the
+  // EXPCODES' FORK: SMOOTH EDGES. The picture drawn once has stepped edges along every panel gap, spoke and thin line (the
   // screen's own smoothing takes four samples a pixel). So once the view stands still it is drawn again 16 times (8 on
   // Normal), each time moved by a part of a pixel, and the average is shown: every edge comes out soft, as on a
   // rendered picture. Two of them a frame, so it sharpens within a blink and costs nothing while the car turns: any
@@ -1451,7 +1451,7 @@ const REDUCED = () => typeof matchMedia === 'function' && matchMedia('(prefers-r
 const GLASS = /glass|window|windscreen|screen_[fr]/i;
 const SIREN = /siren|lightbar|light_bar|beacon|#siren|#light|emissive/i;
 const LAMP = /#lamp|#siren/;
-// MY MODS: what a mesh of a high-quality car is to the game's tints, by the name after its '@' (mmTints): lf lr the
+// EXPCODES' FORK: what a mesh of a high-quality car is to the game's tints, by the name after its '@' (mmTints): lf lr the
 // front and rear lamps, if ir the front and rear indicators (the side repeaters with the front), ws fs rs rw the
 // windscreen, the front side windows, the rear side windows and the rear window
 const mmTintKind = name => {
@@ -1512,7 +1512,7 @@ function isForeign(o) {
 }
 // PARTS FROM OTHER CARS (1.55.0, experimental): the game fits a part on the car's own bones of the names the part is
 // modelled around, so each bone of another car's part that this car has by name is put where this car's is (top down,
-// so a bone's children follow it). MY MODS: a part's own mount point (the topmost bone its shape hangs on) that this
+// so a bone's children follow it). EXPCODES' FORK: a part's own mount point (the topmost bone its shape hangs on) that this
 // car hasn't got goes on the car's origin: the game knows the place only by that name, and a part's shape is kept
 // around its mount point, so without one it is drawn around the middle of the car (a helicopter's rocket pods on a
 // car). Before, such a part stayed where it sat on its own model. Answers how many foreign files found none of
@@ -1560,15 +1560,14 @@ export function fitForeign(car) {
   return lost;
 }
 
-// ---- THE STUDIO HALL (1.57.0, garagefeel): a workshop hall built in code, from expcodes' fork "Save Garage: My Mods
-// edition" (https://github.com/expcodes/save-garage, ui/viewer3d.js garageRoom, GPL-3.0, credited in CREDITS.md), kept
+// ---- THE STUDIO HALL (1.57.0, garagefeel): a workshop hall built in code, from expcodes' fork (https://github.com/expcodes/save-garage, ui/viewer3d.js garageRoom, GPL-3.0, credited in CREDITS.md), kept
 // as he wrote it. Nothing is fetched: a concrete floor, panelled walls with roller doors, steel columns, a dark ceiling
 // with rows of strip lights and a few props, its pictures drawn on canvases. It is the "Studio hall" choice of a car
 // view's background (backdropStyle below); the game's own mod shop room stays the default. The hall is also what the
 // paint reflects while it shows (Showroom.bdLoad). Its groups are named like the room file's chunks (bd_floor,
 // bd_ceil, bd_wall), so the cut-away towards the camera works the same.
 const HALL_SRC = {url: 'built:hall', lights: []};
-// MY MODS: CARBON. The weave drawn in the shader where a vertex's finish says carbon (mmFin.z: 1 twill, 2 plain, 3 forged,
+// EXPCODES' FORK: CARBON. The weave drawn in the shader where a vertex's finish says carbon (mmFin.z: 1 twill, 2 plain, 3 forged,
 // +0.5 for the large weaves): tows 7 mm wide (14 mm large; large plain 2.5 times plain, the ratio of the game's own
 // tiling numbers) laid over the surface by its facing, near black, the tows
 // one way glossier than the other so the weave shows in the reflections as it does on the cars; it fades to an even
@@ -1576,7 +1575,7 @@ const HALL_SRC = {url: 'built:hall', lights: []};
 // point with its own fibre direction and its own shine (some near black, some bright), darker along the chip edges.
 // The game draws its weaves from pictures in a texture array this code cannot address yet, so the patterns are
 // drawn here; their sizes follow the game's numbers
-// MY MODS: PAINT FINISHES AS THE GAME HAS THEM (app.js mmHqPaint, from the record's paint words). vMmFx: the clear
+// EXPCODES' FORK: PAINT FINISHES AS THE GAME HAS THEM (app.js mmHqPaint, from the record's paint words). vMmFx: the clear
 // coat (1 gloss, less for satin, 0 matte; -1: as the material is), the coat's roughness, the flake size (0 none, 1 to
 // 3) and the pearl strength. vMmSpec: the paint's highlight colour (-1: none).
 // Flakes: metal flakes lie under the lacquer at slightly different angles, so the base coat's normal is turned a
@@ -1638,7 +1637,7 @@ const MM_CARBON = `if (vMmFin.z > 0.5) {
   mmCarb = mix(0.4, mmV, mmVis);
   diffuseColor.rgb = mix(vec3(0.004), vec3(mmT > 2.5 ? 0.11 : 0.055), mmCarb);
 }`;
-// MY MODS: PRINTS (Showroom mmPrints). A print is a picture laid on a mesh through one of its UV sets: its square is
+// EXPCODES' FORK: PRINTS (Showroom mmPrints). A print is a picture laid on a mesh through one of its UV sets: its square is
 // scaled by sx, sy around the centre (0.5 - ox, 0.5 - oy) and turned by rot degrees. These two are plain functions so
 // they can be checked without a browser. The two rows of the matrix that takes a UV (u, v, 1) into the picture (0..1 inside it):
 export function mmPrintXf(sx, sy, ox, oy, rot) {
@@ -1783,7 +1782,7 @@ export class Showroom extends Viewer {
     super(host, {view: [-0.62, 0.28, -1], backdrop: 'garage', ...o, quality, floor: false});
     const r = this.renderer;
     // a car's paint keeps its colour in the light (the filmic curve turned a dark red salmon): the neutral curve where
-    // this three.js has it (from expcodes' fork, My Mods), else THREE.ACESFilmicToneMapping as before
+    // this three.js has it (from expcodes' fork), else THREE.ACESFilmicToneMapping as before
     r.toneMapping = THREE.NeutralToneMapping || THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.0;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1868,7 +1867,7 @@ export class Showroom extends Viewer {
     this.render();
   }
   get phone() { return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; }
-  // MY MODS: SMOOTH EDGES WHILE THE CAR TURNS. High draws the picture one and a half times finer than the screen and
+  // EXPCODES' FORK: SMOOTH EDGES WHILE THE CAR TURNS. High draws the picture one and a half times finer than the screen and
   // the browser scales it down: an edge that moves has no time to be averaged over many pictures (aaStep), so it is
   // drawn finer instead. Not above nine million points (a big window on a fine screen), not on a phone or a weak
   // graphics chip, and never coarser than before
@@ -1935,7 +1934,7 @@ export class Showroom extends Viewer {
     for (const o of car.children) if (o.userData.sgRef) o.visible = false;
     const view = keepView && this.vehicle ? {t: this.controls.target.clone(), p: this.camera.position.clone(), home: this.home} : null;
     this.setSirens(false);
-    // MY MODS: FAST 3D. The old car is let go only after the new one is drawn, so its shaders are reused, not built again
+    // EXPCODES' FORK: FAST 3D. The old car is let go only after the new one is drawn, so its shaders are reused, not built again
     const oldKids = [...this.root.children];
     for (const c of oldKids) this.root.remove(c);
     this.clear();
@@ -1953,7 +1952,7 @@ export class Showroom extends Viewer {
     for (const c of oldKids) disposeTree(c);
     return car;
   }
-  // MY MODS: HIGH-QUALITY CARS. A car from the high-quality files on this PC (ui/mm-hq): the body, then each part's
+  // EXPCODES' FORK: HIGH-QUALITY CARS. A car from the high-quality files on this PC (ui/mm-hq): the body, then each part's
   // pieces put on the body's own mount points (its bones, by name), and the body nodes those parts replace hidden.
   // spec: {body: src, pieces: [{src, mount}], hidden: [node names], paint: '#rrggbb' | null}. The old car stays on show
   // until the new one is ready; keepView keeps the camera (a part changed on the same car).
@@ -1973,9 +1972,9 @@ export class Showroom extends Viewer {
     };
     try { await Promise.all(Array.from({length: Math.min(6, srcs.length)}, worker)); }
     catch (e) { for (const o of objs) if (o) disposeTree(o); throw e; }
-    // MY MODS: each file's root keeps its file name (mm-hq/<file>): the tyre zones are listed per file (mmPrints)
+    // EXPCODES' FORK: each file's root keeps its file name (mm-hq/<file>): the tyre zones are listed per file (mmPrints)
     objs.forEach((o, i) => { const m = o && /^mm-hq\/([^/?#]+\.glb)$/.exec(String(srcs[i]?.url || '')); if (m) o.userData.mmFile = m[1]; });
-    // MY MODS: PLATES IN BOTH SIZES. A piece made from two files (app.js mmHqPlateAlt): the model of p.src with the
+    // EXPCODES' FORK: PLATES IN BOTH SIZES. A piece made from two files (app.js mmHqPlateAlt): the model of p.src with the
     // pictures of p.skin, material by material of the same name (plate_art). Without its pictures it is left off: no
     // plate rather than another design's
     for (let i = 0; i < pieces.length; i++) {
@@ -1998,9 +1997,9 @@ export class Showroom extends Viewer {
     car.add(b);
     const nodes = new Map();
     b.traverse(o => { if (o.name && !nodes.has(o.name)) nodes.set(o.name, o); });
-    // MY MODS: a piece that hangs on another part's mount (luggage on a roof rack) goes on after the parts it hangs on
+    // EXPCODES' FORK: a piece that hangs on another part's mount (luggage on a roof rack) goes on after the parts it hangs on
     const order = pieces.map((p, i) => i).sort((x, y) => (pieces[x].parentMount ? 1 : 0) - (pieces[y].parentMount ? 1 : 0));
-    // MY MODS: PLACEMENT AS THE GAME DOES IT (read from the game's part records, 2026-12-11). A part names its bone by
+    // EXPCODES' FORK: PLACEMENT AS THE GAME DOES IT (read from the game's part records, 2026-12-11). A part names its bone by
     // the hash of its name and nothing else (no offset, no parent, no default): the game looks for it on the car and on
     // the parts already fitted (a tow hook on the tow bar's own bone), and draws the part's model in its own space there.
     // One model listed on several bones (a plate on plate_r or plate_f) is drawn only where the bone exists. A bone
@@ -2018,7 +2017,7 @@ export class Showroom extends Viewer {
       o.userData.sgRole = 'part';
       if (p.asset) o.userData.mmAsset = p.asset;          // its own paint zones (partZoneMaps)
       if (p.rim) o.userData.mmRim = p.rim;                // a rim from the save: sized to the wheel below
-      if (p.rimWord != null) o.userData.mmRimWord = p.rimWord;   // MY MODS: which rim (the front and rear lists differ)
+      if (p.rimWord != null) o.userData.mmRimWord = p.rimWord;   // EXPCODES' FORK: which rim (the front and rear lists differ)
       if (p.from) o.userData.mmHq = {from: p.from, grp: p.grp || ''};   // a merged part: Parts only keeps it, a click picks it
       let at = nodes.get(THREE.PropertyBinding.sanitizeNodeName(String(p.mount || '')));
       if (p.parentMount?.assets?.length) {
@@ -2032,7 +2031,7 @@ export class Showroom extends Viewer {
       }
       // the piece's own place on its mount (tyres: scaled to the wheel, mirrored on the right side)
       if (Array.isArray(p.matrix) && p.matrix.length === 16) new THREE.Matrix4().fromArray(p.matrix).decompose(o.position, o.quaternion, o.scale);
-      // MY MODS: MERGE AS THE GAME DOES IT. A part of another car hangs on THIS car's mount point of the same name,
+      // EXPCODES' FORK: MERGE AS THE GAME DOES IT. A part of another car hangs on THIS car's mount point of the same name,
       // with its own offset from it: the game knows a part's place only by that name, so a part made for another
       // car lands wherever this car has it (a skull from a pick-up's bed stands over a sports car's rear). With no
       // mount point of that name on this car or its fitted parts it hangs on the car's root, as the game does (mmNoMount)
@@ -2045,14 +2044,14 @@ export class Showroom extends Viewer {
     // hidden: a mesh (name@bone) or a whole node (wheel_lf_stock_tyre)
     const hide = new Set(hidden.map(n => THREE.PropertyBinding.sanitizeNodeName(String(n))));
     if (hide.size) b.traverse(o => { if (hide.has(o.name) && (o.userData.sgRole || '') !== 'part') o.visible = false; });
-    // MY MODS: a part of another car hides this car's panels of the same names (app.js mmHqSpec, look.hideAt)
+    // EXPCODES' FORK: a part of another car hides this car's panels of the same names (app.js mmHqSpec, look.hideAt)
     if (look?.hideAt?.length) { const at = new Set(look.hideAt); b.traverse(o => { if (o.isMesh && at.has(o.name.split('@')[1]) && (o.userData.sgRole || '') !== 'part') o.visible = false; }); }
-    // MY MODS: DOORS OFF (app.js mmHqDoors, look.off). The game takes the named pieces off the car: a door goes with
+    // EXPCODES' FORK: DOORS OFF (app.js mmHqDoors, look.off). The game takes the named pieces off the car: a door goes with
     // all that hangs on it (its door card, mirror and glass), a window it names by itself
     if (look?.off?.length) { const off = new Set(look.off); b.traverse(o => { if (off.has(o.isMesh ? o.name.split('@')[1] : o.name)) o.visible = false; }); }
-    // MY MODS: the rims' paint zones (valve cap, bolts, barrel...): a zone per vertex from the rim's own zone file
+    // EXPCODES' FORK: the rims' paint zones (valve cap, bolts, barrel...): a zone per vertex from the rim's own zone file
     if (look?.rimZones) await this.mmLoadRimZones(b, look, signal);
-    // MY MODS: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR (mmAddLooks)
+    // EXPCODES' FORK: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR (mmAddLooks)
     if (extras.length) {
       try { await this.mmAddLooks(car, b, extras, extrasRef, signal); }
       catch (e) { if (e?.name === 'AbortError' || signal?.aborted) { disposeTree(car); throw e; } }
@@ -2083,7 +2082,7 @@ export class Showroom extends Viewer {
       // the files' pieces are skinned: their bone matrices exist only after a render, so the box came out wrong
       // (the camera ended straight over the roof). Pose them now, then frame
       this.mmFrameHQ(car, wide);
-      // MY MODS: the posed size is only right after the first drawing (it came out 2.5 times too close): framed again
+      // EXPCODES' FORK: the posed size is only right after the first drawing (it came out 2.5 times too close): framed again
       // then, unless the camera was zoomed or moved meanwhile (the spin only turns it around)
       const t0 = this.controls.target.clone(), d0 = this.camera.position.distanceTo(t0);
       requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -2097,7 +2096,7 @@ export class Showroom extends Viewer {
     for (const c of oldKids) disposeTree(c);
     return car;
   }
-  // MY MODS: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR. A look's parts (a helicopter's rocket pods, a police kit) come from
+  // EXPCODES' FORK: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR. A look's parts (a helicopter's rocket pods, a police kit) come from
   // Save Garage's own models, not from the high-quality files. The car used to be redrawn on its basic model while a
   // look was on, which showed none of the car's own high-quality parts. Now the look's files go on top of the
   // high-quality car: placed exactly as on the basic model (fitForeign, against this car's own basic body, loaded only
@@ -2233,7 +2232,7 @@ export class Showroom extends Viewer {
     this.controls.maxDistance = far;
     if (this.bd?.saved) this.bd.saved.far = far;
   }
-  // MY MODS: THE SAVE'S LOOK ON A HIGH-QUALITY CAR. Every vertex of these files names its paint zone (the alpha of its
+  // EXPCODES' FORK: THE SAVE'S LOOK ON A HIGH-QUALITY CAR. Every vertex of these files names its paint zone (the alpha of its
   // _color_24 colour, 0-255). The car's data maps zones to regions (each part file may have its own map), and the
   // record's picks point each region at a colour key: a body paint layer (P S T Q V), a textile or rim colour, or a
   // colour of its own, with a finish (roughness, metalness) where it has one. Drawn as vertex colours, with the finish
@@ -2262,7 +2261,7 @@ export class Showroom extends Viewer {
       o.userData.mmRimRegions = (d.regions || [])[pick] || (d.regions || [])[0] || {};
     }
   }
-  // MY MODS: RECOLOUR WITHOUT A REBUILD (app.js mmHqSpec lsig). Another look for the car that is loaded: its paint,
+  // EXPCODES' FORK: RECOLOUR WITHOUT A REBUILD (app.js mmHqSpec lsig). Another look for the car that is loaded: its paint,
   // finishes, tints, bulbs and tyre pictures, on the same pieces
   mmRelook(look) {
     if (!this.vehicle?.root || !look) return;
@@ -2279,7 +2278,7 @@ export class Showroom extends Viewer {
       if (!(k in lin)) { const h = look.colours[k]; lin[k] = /^[0-9a-f]{6}$/i.test(h || '') ? new THREE.Color('#' + h) : null; }
       return lin[k];
     };
-    const slin = {}, specOf = k => {               // MY MODS: a colour key's highlight colour (look.specs)
+    const slin = {}, specOf = k => {               // EXPCODES' FORK: a colour key's highlight colour (look.specs)
       if (!k || !look.specs) return null;
       if (!(k in slin)) { const h = look.specs[k]; slin[k] = /^[0-9a-f]{6}$/i.test(h || '') ? new THREE.Color('#' + h) : null; }
       return slin[k];
@@ -2354,7 +2353,7 @@ export class Showroom extends Viewer {
         fin[i * 3] = Array.isArray(f) && Number.isFinite(f[0]) ? f[0] : -1;
         fin[i * 3 + 1] = Array.isArray(f) && Number.isFinite(f[1]) ? f[1] : -1;
         fin[i * 3 + 2] = Array.isArray(f) && Number.isFinite(f[2]) ? f[2] : 0;      // a carbon weave: 1 twill, 2 plain, 3 forged (+0.5: large)
-        // MY MODS: the paint's clear coat, its roughness, flake size and pearl (look.coats) and its highlight colour
+        // EXPCODES' FORK: the paint's clear coat, its roughness, flake size and pearl (look.coats) and its highlight colour
         // (look.specs); a coat of -1 and a highlight of -1: as the material is
         const cf = look.coats?.[key], sp = specOf(key);
         fxs[i * 4] = Array.isArray(cf) ? cf[0] : -1; fxs[i * 4 + 1] = Array.isArray(cf) ? cf[1] : 0; fxs[i * 4 + 2] = Array.isArray(cf) ? cf[2] : 0; fxs[i * 4 + 3] = Array.isArray(cf) ? cf[3] : 0;
@@ -2400,7 +2399,7 @@ export class Showroom extends Viewer {
     this.mmPrints();
     if (draw) this.render();
   }
-  // MY MODS: TYRE WALL AND TREAD PICTURES (look.surf: {sidewall, tread, rear_sidewall, rear_tread: file}; app.js
+  // EXPCODES' FORK: TYRE WALL AND TREAD PICTURES (look.surf: {sidewall, tread, rear_sidewall, rear_tread: file}; app.js
   // mmHqSurf). A Tyre wall or Tyre tread option is a relief picture (a normal map, surface_<id>_<code>.webp) that
   // takes the place of the tyre's own on its sidewall or tread mesh (material tyre, mesh ...@sidewall / ...@tread);
   // the rear_ ones are for the rear tyres alone. Without one a tyre keeps the relief its file came with
@@ -2433,7 +2432,7 @@ export class Showroom extends Viewer {
       }
     });
   }
-  // MY MODS: PRINTS ON THE TYRES AND THE BODY (look.prints, app.js mmHqPrints): the tyre decals (Decal list of the
+  // EXPCODES' FORK: PRINTS ON THE TYRES AND THE BODY (look.prints, app.js mmHqPrints): the tyre decals (Decal list of the
   // tyres) and the liveries of planes, helicopters and boats. Each print is a layer over each mesh it touches: a mesh
   // of its own (same corners, so skinned pieces move with it) with only the triangles the print can reach, drawn just
   // above the surface (polygon offset) in a lit material that shows the picture and nothing outside it.
@@ -2442,7 +2441,7 @@ export class Showroom extends Viewer {
   // tyre meshes whose name says the zone; a body print (on 'b') on the triangles whose three corners are in its print
   // zones (the alpha of _color_25; glass: the red of _color_24), never on the wheels. The UV set is uv, uv1, uv2 or uv3 (p.uv 0-3).
   // The layers are made again only when the list changes (a recolour of the paint keeps them)
-  // MY MODS: HOW MUCH OF A LIVERY SHOWS ON THIS CAR. A livery of another vehicle is a picture laid on this car's own
+  // EXPCODES' FORK: HOW MUCH OF A LIVERY SHOWS ON THIS CAR. A livery of another vehicle is a picture laid on this car's own
   // layout, so how much of it lands on the body differs from car to car: one covers the whole car, another leaves a
   // few scraps or nothing. This measures it on the car in view, the way the 3D view draws it, without drawing it:
   // the picture is read small (64 x 64) and looked up at the body's own corners (every nth, a few thousand).
@@ -2549,12 +2548,12 @@ export class Showroom extends Viewer {
     car.userData.mmPrKey = key;
     car.userData.mmPrMeshes = [];
     if (!list.length) return;
-    // MY MODS: an aircraft livery's callsign letter (zones 216-227, the first UV set, the whole square once) is
+    // EXPCODES' FORK: an aircraft livery's callsign letter (zones 216-227, the first UV set, the whole square once) is
     // printed by the game on every tyre's sidewall too: the Mammatus's "N" makes the ring of white blocks seen in
     // game (photo, 2026-12-11)
     const isSign = p => p.on === 'b' && !p.uv && (p.z || []).length > 0 && p.z.every(z => z >= 216 && z <= 227)
       && p.m[0] === 1 && p.m[1] === 1 && !p.m[2] && !p.m[3] && !p.m[4];
-    // MY MODS: TYRE ZONES PER VERTEX. A tyre file's meshes are cut by bone, not by print zone: the muscle tyres have
+    // EXPCODES' FORK: TYRE ZONES PER VERTEX. A tyre file's meshes are cut by bone, not by print zone: the muscle tyres have
     // no sidewall mesh, their sidewall is in the ...@rubber mesh. The game's zone of each vertex (mm-hq/tyrezones.json,
     // app.js look.tyreZones) is read once, the first time a look with tyre or callsign prints needs it; the prints
     // wait for it and are drawn when it is here (the car isn't loaded again). Without it: by the mesh names
@@ -2626,7 +2625,7 @@ export class Showroom extends Viewer {
         const tris = mmPrintTris(g0.index ? g0.index.array : null, g0.getAttribute('position').count, zone ? (i => zone[i]) : null, uv, zs, ...p.m);
         if (!tris.length) continue;
         const g = new THREE.BufferGeometry();
-        // MY MODS: the layer shares the mesh's own corner lists. three frees every list a geometry holds when it is
+        // EXPCODES' FORK: the layer shares the mesh's own corner lists. three frees every list a geometry holds when it is
         // disposed, which would take them from the tyre or the body (and the cached copy of its file) as well, so
         // they are let go first and only the layer's own triangle list is freed
         const d0 = g.dispose.bind(g);
@@ -2638,7 +2637,7 @@ export class Showroom extends Viewer {
         const mat = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: Number.isFinite(m0?.roughness) ? m0.roughness : 0.5, metalness: Number.isFinite(m0?.metalness) ? m0.metalness : 0,
           side: m0?.side ?? THREE.FrontSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
           blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor});
-        // MY MODS: blended, but drawn with the solid meshes right after the one it lies on (renderOrder): in the
+        // EXPCODES' FORK: blended, but drawn with the solid meshes right after the one it lies on (renderOrder): in the
         // see-through pass the body hid every print (tested in the Studio, 2026-12-11)
         mat.name = 'mm_print';
         const U = {mmPrTex: {value: tex}, mmPrXf: {value: new THREE.Matrix3().set(...xf, 0, 0, 1)}, mmPrKind: {value: p.k ? 1 : 0}, mmPrT: {value: tint}};
@@ -2662,7 +2661,7 @@ export class Showroom extends Viewer {
       }
     });
   }
-  // MY MODS: the game's print zone of each vertex of a tyre mesh (mm-hq/tyrezones.json: per file, per mesh name, a
+  // EXPCODES' FORK: the game's print zone of each vertex of a tyre mesh (mm-hq/tyrezones.json: per file, per mesh name, a
   // base64 byte per vertex in the file's order), or null. The file is the nearest loaded root's (loadHQ mmFile: a
   // tyre piece's own file, or the car's for its stock tyres); the mesh by the name in the file (the loader numbers a
   // repeated name: name_1). Read once per geometry; a list of another length than the mesh's corners isn't used
@@ -2703,7 +2702,7 @@ export class Showroom extends Viewer {
     }
     return cache.get(k);
   }
-  // MY MODS: LAMP AND WINDOW TINTS (look.tints, app.js mmHqTints: what each tint lets through, 'rrggbb' as fractions
+  // EXPCODES' FORK: LAMP AND WINDOW TINTS (look.tints, app.js mmHqTints: what each tint lets through, 'rrggbb' as fractions
   // of 255). The files mark neither the lamps nor the windows with a zone of their own (their vertices are all zone
   // 254), so a tint goes by the mesh's name (mmTintKind). A tint is a film: what is behind the glass is filtered
   // channel by channel (a constant blend colour, so a yellow film takes the blue out instead of only darkening) and
@@ -2744,7 +2743,7 @@ export class Showroom extends Viewer {
         m.needsUpdate = true;
       }
     });
-    // MY MODS: HEADLIGHT BULBS (look.tints.bulb 'rrggbb', the record's bulb option): the headlights' lit surface (the
+    // EXPCODES' FORK: HEADLIGHT BULBS (look.tints.bulb 'rrggbb', the record's bulb option): the headlights' lit surface (the
     // material light_head on a headlight mesh) glows in the bulb's colour and its lens (lamp_lens, a material only
     // the headlight's own glass has) takes a weak glow of it, both through the tint film where there is one.
     // Without a bulb option the lamps stay as the file has them (unlit)
@@ -2762,7 +2761,7 @@ export class Showroom extends Viewer {
       }
     });
   }
-  // MY MODS: NEON. The record's neon colours (look.tints.neon: front, side, back) as lamps on the car's own neon mount
+  // EXPCODES' FORK: NEON. The record's neon colours (look.tints.neon: front, side, back) as lamps on the car's own neon mount
   // points (neon_f, neon_b, neon_l, neon_r: the bones the game hangs its neon lamps on). The game draws no tube, only
   // the light: a lamp at each point lights the underside and the wheels, and the glow on the floor is drawn with the
   // stage (mmNeonPool). A car without the mount points has no neon. How long each lamp is is not in the parts file:
@@ -2811,7 +2810,7 @@ export class Showroom extends Viewer {
     m.rotation.x = -Math.PI / 2; m.position.set(c.x, y, c.z); m.renderOrder = 2;
     return m;
   }
-  // MY MODS: RIMS AS THE GAME FITS THEM. A rim from the save (rim_<option>.glb): in the stock rim's place at the stock
+  // EXPCODES' FORK: RIMS AS THE GAME FITS THEM. A rim from the save (rim_<option>.glb): in the stock rim's place at the stock
   // rim's own size. The game sizes a rim to its wheel with its width and its diameter apart (one size for both made a
   // wide wheel's rim stick out of its tyre), and each rim file says how it is turned on each corner (rim_mounts).
   // The stock rim is hidden. It faces out: mirrored when its own x points to the middle of the car. The size the save
@@ -2864,7 +2863,7 @@ export class Showroom extends Viewer {
       if (ax.x * Math.sign(a - b) < 0) { r.scale.x *= -1; r.updateMatrixWorld(true); }
     }
   }
-  // MY MODS: WHEELS AS THE GAME SIZES THEM. look.fx: what the save's options do to the wheels (app.js mmHqWheelFx, from
+  // EXPCODES' FORK: WHEELS AS THE GAME SIZES THEM. look.fx: what the save's options do to the wheels (app.js mmHqWheelFx, from
   // the game's own fitment records), each {axle, property, value, factory, abs}: tyre width and radius in metres
   // (added to the car's own, or with abs the size itself: Tyre width 1 is a tyre one metre wide), spacing and rim
   // offset out along the axle, camber (its top to the middle of the car), the rim's size as a share of the tyre's
@@ -2990,7 +2989,7 @@ export class Showroom extends Viewer {
       if (width !== w0 || radius !== r0 || spacing || camber) {
         put(w, T(side * spacing, 0, 0).multiply(T(pos.x, pos.y, pos.z)).multiply(M().makeRotationZ(side * camber))
           .multiply(M().makeScale(width / w0, radius / r0, radius / r0)).multiply(T(-pos.x, -pos.y, -pos.z)));
-        // MY MODS: the wheel spacer beside the wheel (spacer_wheel_<corner>) goes out with it, as long as the spacing, so
+        // EXPCODES' FORK: the wheel spacer beside the wheel (spacer_wheel_<corner>) goes out with it, as long as the spacing, so
         // the wheel doesn't float off the hub (a wide body kit's +8 cm)
         const sp = spacing ? car.getObjectByName(`spacer_wheel_${c}`) : null;
         if (sp) { let under = false; for (let q = sp.parent; q; q = q.parent) if (q === w) { under = true; break; } if (!under) put(sp, T(side * spacing, 0, 0)); }
@@ -3012,7 +3011,7 @@ export class Showroom extends Viewer {
     car.position.y += ground - now;
     car.updateMatrixWorld(true);
   }
-  // MY MODS: PART MERGE (garage3d.js mergeAssembly). Files marked fit come from another car's model, in that car's
+  // EXPCODES' FORK: PART MERGE (garage3d.js mergeAssembly). Files marked fit come from another car's model, in that car's
   // space: wheels onto this car's wheel spots by corner (read from its own wheel files, kept hidden as 'ref'), other
   // parts moved, at their own size, to the same place relative to the body, liveries stretched to the body
   async fitForeign(files, objs, signal) {
@@ -3061,7 +3060,7 @@ export class Showroom extends Viewer {
         o.scale.multiply(k); o.position.copy(tb.min.clone().sub(db.min.clone().multiply(k)));
         return;
       }
-      // MY MODS: a part with bones is placed by them, as the game does it (fitForeign above): no moving by the two
+      // EXPCODES' FORK: a part with bones is placed by them, as the game does it (fitForeign above): no moving by the two
       // bodies' sizes, which put it where the game doesn't. Only a piece without any bone is still moved that way
       let boned = false;
       o.traverse(x => { if (x.isBone) boned = true; });
@@ -3118,7 +3117,7 @@ export class Showroom extends Viewer {
           const p = new THREE.MeshPhysicalMaterial();
           THREE.MeshStandardMaterial.prototype.copy.call(p, m);
           // the colour coat keeps its depth under the lacquer: its own white sheen turned down (a dark red came out salmon),
-          // the sharp reflections are the clear coat's (from expcodes' fork, My Mods)
+          // the sharp reflections are the clear coat's (from expcodes' fork)
           Object.assign(p, {metalness: 0.35, roughness: 0.42, specularIntensity: 0.3, clearcoat: 1, clearcoatRoughness: 0.035, envMapIntensity: 1, side: THREE.FrontSide});
           // a paint material's picture that is a colour strip (16 x 256: the game's trim palette, which the export
           // also binds to the paint) made a car's paint near-black on the panels whose UVs fall in its dark rows
@@ -3140,7 +3139,7 @@ export class Showroom extends Viewer {
           if (!c.map) c.color.set(0x20262c);
           c.userData.sgGlass = {opacity: c.opacity, colour: c.color.clone()};
           // see-through glass lost its reflections with its opacity (the windscreen looked like a hole): what it reflects
-          // stays as bright as it would on solid glass, as on the cars in the game (from expcodes' fork, My Mods)
+          // stays as bright as it would on solid glass, as on the cars in the game (from expcodes' fork)
           const before = c.onBeforeCompile, key0 = c.customProgramCacheKey?.bind(c);
           c.onBeforeCompile = (sh, r) => {
             before?.call(c, sh, r);
@@ -3181,7 +3180,7 @@ export class Showroom extends Viewer {
       new THREE.MeshBasicMaterial({map: this.shadowTex, transparent: true, depthWrite: false, toneMapped: false}));
     blob.rotation.x = -Math.PI / 2; blob.position.set(c.x, y + 0.004, c.z); blob.renderOrder = 1;
     this.floor.add(blob);
-    if (car.userData.mmNeon?.length) this.floor.add(this.mmNeonPool(car, car.userData.mmNeon, y + 0.003, c, size));   // MY MODS: neon
+    if (car.userData.mmNeon?.length) this.floor.add(this.mmNeonPool(car, car.userData.mmNeon, y + 0.003, c, size));   // EXPCODES' FORK: neon
     if (this.key) {
       // the key light high and to the front left, wide enough not to throw hard edges
       this.key.position.set(c.x + size.z * 0.5, y + size.z * 1.8, c.z + size.z * 0.8);
@@ -3332,7 +3331,7 @@ export class Showroom extends Viewer {
     this.raf = requestAnimationFrame(step);
   }
   // window tint, shown only (the game's five: stock, light smoke, dark smoke, limo, pure black): the glass dress() marked
-  // MY MODS: only the parts from other cars on show (the car's own body, wheels and parts hidden), and the part under
+  // EXPCODES' FORK: only the parts from other cars on show (the car's own body, wheels and parts hidden), and the part under
   // a click: {mm: {from, kit|slot, w}} for a part from another car, {own: true} for the car's own, else null
   mmSolo(on) {
     const car = this.vehicle?.root;
@@ -3366,7 +3365,7 @@ export class Showroom extends Viewer {
     if (o.userData.sgForeign) return {mm: o.userData.mm};
     return {own: true};
   }
-  // MY MODS: HOVER. The part from another car under the pointer glows yellow; the car's own parts do not
+  // EXPCODES' FORK: HOVER. The part from another car under the pointer glows yellow; the car's own parts do not
   mmHover(x, y) {
     const raw = x == null ? null : this.mmTop(x, y, true), piece = raw && this.mmHqOf(raw);
     let o = piece || (x == null ? null : this.mmTop(x, y));
@@ -3385,7 +3384,7 @@ export class Showroom extends Viewer {
     if (!r.width || !r.height) return null;
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), this.camera);
-    // MY MODS: FAST PICK. Only shown meshes, nearest box first, and stop once a box lies behind the best hit (a whole
+    // EXPCODES' FORK: FAST PICK. Only shown meshes, nearest box first, and stop once a box lies behind the best hit (a whole
     // car of triangles was tested before, which took seconds)
     const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
     car.updateMatrixWorld(true);
@@ -3418,7 +3417,7 @@ export class Showroom extends Viewer {
       if (!o.isMesh) return;
       for (const m of [].concat(o.material)) {
         const g = m.userData.sgGlass;
-        if (!g || m.userData.mmTinted) continue;         // MY MODS: a tint of the save (mmTints) stays
+        if (!g || m.userData.mmTinted) continue;         // EXPCODES' FORK: a tint of the save (mmTints) stays
         m.opacity = g.opacity + (0.97 - g.opacity) * k;
         m.color.copy(g.colour).lerp(new THREE.Color(0x050608), k);
       }
@@ -3428,7 +3427,7 @@ export class Showroom extends Viewer {
   // the body paint: the materials dress() marked as the primary paint ('#rrggbb' sRGB, null for the file's own)
   setPaint(rgb, draw = true) {
     if (!this.vehicle) return false;
-    if (this.mmLookState && this.mmLookRoot === this.vehicle.root) {   // MY MODS: an HQ car's paint is part of its look (mmApplyLook)
+    if (this.mmLookState && this.mmLookRoot === this.vehicle.root) {   // EXPCODES' FORK: an HQ car's paint is part of its look (mmApplyLook)
       const L = this.mmLookState, c0 = colourOf(rgb);
       L.colours['7ed76b9f'] = c0 ? c0.getHexString(THREE.SRGBColorSpace) : L.factoryP || L.colours['7ed76b9f'];
       this.mmApplyLook(L, draw);
@@ -3461,12 +3460,12 @@ export class Showroom extends Viewer {
     this.clear();
     for (const c of [...this.floor.children]) { this.floor.remove(c); c.geometry?.dispose(); c.material?.dispose(); }
     this.shadowTex?.dispose(); this.fadeTex?.dispose();
-    for (const t of this.mmPrTex?.values() || []) t?.dispose();   // MY MODS: the print pictures (mmPrTexOf)
+    for (const t of this.mmPrTex?.values() || []) t?.dispose();   // EXPCODES' FORK: the print pictures (mmPrTexOf)
     super.dispose();
   }
 }
 
-// MY MODS: PART THUMBNAILS. One small hidden renderer draws a still picture of a part (its pieces, from the same
+// EXPCODES' FORK: PART THUMBNAILS. One small hidden renderer draws a still picture of a part (its pieces, from the same
 // cached files the Showroom loads) for the Mod shop's part tiles, one at a time; a wheel file shows its front left wheel
 export class Thumbs {
   constructor(size = 96) {

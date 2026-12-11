@@ -1,5 +1,5 @@
-# MY MODS: not part of Save Garage by NotHGM. Import 3D models (the optional high-quality car files in ui/mm-hq).
-"""Import 3D models (My Mods): bring a folder or a zip of high-quality car files into <ui>/mm-hq and build its index.
+# EXPCODES' FORK: not part of Save Garage by NotHGM. Import 3D models (the optional high-quality car files in ui/mm-hq).
+"""Import 3D models (expcodes' fork): bring a folder or a zip of high-quality car files into <ui>/mm-hq and build its index.
 
 THE FOLDER OR ZIP
   The player picks a folder or a .zip on this computer that holds the car files. Three layouts are read:
@@ -367,7 +367,7 @@ def build_index(dst, table=None, seed=None, tick=None):
     return {'cars': len(cars), 'files': len(files), 'colours': len(colours)}
 
 
-# MY MODS: SEARCH EVERY VEHICLE. mm-hq/search.json: every option of every list of every car, for the studio's search
+# EXPCODES' FORK: SEARCH EVERY VEHICLE. mm-hq/search.json: every option of every list of every car, for the studio's search
 # box that looks through all vehicles at once ("skull" -> the one car that has it). Kept small by sharing: a word (an
 # option) is stored once however many cars list it, and a list (a category's options on one car) once however many
 # cars have the very same one.

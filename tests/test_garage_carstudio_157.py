@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Car Editor Studio (My Mods, 1.57.0). The feature, by expcodes (github.com/expcodes/save-garage, "Save Garage: My Mods
-edition"), was ported in with permission of the GPL-3.0 licence, like Merge Cars before it.
+"""Car Editor Studio (1.57.0). The feature, from expcodes' fork (github.com/expcodes/save-garage), was ported in with
+permission of the GPL-3.0 licence, like Merge Cars before it.
 
 The studio is a full-screen editor over the Mod shop and Merge Cars: the cars on the left, the 3D view in the middle,
 the sections of the car's mod slots on the right, Undo and Redo on top. It writes nothing new: a slot pick is the Mod
@@ -15,7 +15,7 @@ Node.js on the page's own code (stEditor, stAct and their helpers, with the rest
 - every vehicle to try on (All vehicles) and its pick; the way in and out (st-enter / st-exit) keeps the tab you came from;
 - the static wiring: every st-* action rendered has a branch in stAct, both editors open the studio, the wheel zooms its
   view, the page class, its stylesheet is linked, and the two Merge Cars fixes taken from the fork (Undo keeps what is
-  already saved; a word the car already had is not recorded as put on by My Mods);
+  already saved; a word the car already had is not recorded as put on by the studio);
 - the credit to expcodes in the app, CREDITS.md and the stylesheet's header, and the new strings in all 13 languages."""
 import json
 import pathlib
@@ -90,7 +90,7 @@ const mmKeep = () => {}, pmDropEmpty = () => {}, pmWrites = () => true, pmPreset
 const GE_GROUPS = [['wheels', 'Wheels', ['rims']], ['front', 'Front and back', ['bumper_f']]];
 // geSelect, the Mod shop's own: here it records the call and writes the pick the way it does (Experimental only)
 const geSelect = el => { selects.push([el.dataset.geSlot, el.value]); if (!EXP) return; const set = {...(draft.mods['00000001'] || {})}; set[el.dataset.geSlot] = el.value || null; draft.mods['00000001'] = set; gaRender(); };
-eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) {') + `
+eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s, plan) {') + `
   const s = {file: 'f'};
   // sections: each slot under its group's section
   assert.equal(stSlotGroup(SLOTS[0]), 'front'); assert.equal(stCatOf('front'), 'body');
@@ -217,7 +217,7 @@ class StudioWiring(unittest.TestCase):
         self.assertIn('expcodes', css.split('*/')[0])
         self.assertIn('.st {', css)
         self.assertNotIn('mm-refresh', css)            # the fork's developer refresh button stays out
-        self.assertIn('.st-imp', css)                  # Import 3D models (My Mods) is styled in the Save Garage look too
+        self.assertIn('.st-imp', css)                  # Import 3D models (expcodes' fork) is styled in the Save Garage look too
         self.assertIn('<link rel="stylesheet" href="mm-studio-mymods.css" disabled>', (ROOT / 'ui' / 'index.html').read_text('utf-8'))
         self.assertIn('expcodes', (ROOT / 'ui' / 'mm-studio-mymods.css').read_text('utf-8').split('*/')[0])
 
@@ -229,7 +229,7 @@ class StudioWiring(unittest.TestCase):
 
     def test_nothing_new_is_written(self):
         # a pick is geSelect's (Mod shop, Experimental only), a look is pmPreset's (Merge Cars): no new request key
-        block = self.app[self.app.index('  // ---- MY MODS: CAR EDITOR STUDIO'):self.app.index('  function geEditor(s, plan) {')]
+        block = self.app[self.app.index("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO"):self.app.index('  function geEditor(s, plan) {')]
         self.assertIn("geSelect({dataset: {geSlot: b.dataset.slot}, value: b.dataset.p || ''})", block)
         self.assertIn('pmPreset(s, car, b.dataset.id, true)', block)
         self.assertFalse('api(' in block, 'the studio makes no request of its own')
@@ -242,7 +242,7 @@ class StudioWiring(unittest.TestCase):
         self.assertIn('`ui/mm-studio.css`', credits)
 
     def test_strings_in_all_thirteen_languages(self):
-        block = self.app[self.app.index('  // ---- MY MODS: CAR EDITOR STUDIO'):self.app.index('  function geEditor(s, plan) {')]
+        block = self.app[self.app.index("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO"):self.app.index('  function geEditor(s, plan) {')]
         consts = dict(re.findall(r"const (ST_MINE|ST_NO_WRITE) = '((?:[^'\\]|\\.)*)'", block))
         new = [consts['ST_MINE'], consts['ST_NO_WRITE'], 'Open Car Editor Studio', 'Car Editor Studio', 'Close the studio',
                'Changes', 'Redo', 'Presets', 'Body', 'Lights', 'Interior', 'Performance', 'Search parts…', 'In your save',

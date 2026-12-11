@@ -57,7 +57,7 @@ TWO HAIR COLOURS OR TWO HAIRSTYLES IN ONE LOOK (1.58.0, Discord #support, 1.57.0
 two_colours (record 3db5f65a)")
   No save on the development machine holds them (114 read on 11 Dec 2026, the community play-as saves among them),
   and Character looks doesn't put them there (the record's own hair kits come out before the character's go in;
-  charlooks.reskin). My Mods' Character glitches did (mmchar.py, which now replaces a colour): its 'add' put a kit
+  charlooks.reskin). Character glitches (from expcodes' fork) did (mmchar.py, which now replaces a colour): its 'add' put a kit
   into every look beside what was there, so a hair colour added that way gave every look two. Until 1.58.0 a hair colour picked here skipped each such look
   ("two_colours"), and with every look skipped the whole save failed (barber_layout). Now a hairstyle or hair colour
   picked for such a look leaves one: the first of them takes the new kit and the others come out (DOUBLED; the log's
@@ -264,7 +264,7 @@ def swatch(h):
 KIT = SH.KIT
 TOKEN_AT = SH.TOKEN_AT
 # 1.58.0 (Discord #support, 1.57.0 Windows: "save_barber_layout / two_colours (record 3db5f65a)"): the kinds a look may
-# hold twice after another edit (My Mods' Character glitches adds a kit to every look beside the one there; a play-as
+# hold twice after another edit (Character glitches (from expcodes' fork) adds a kit to every look beside the one there; a play-as
 # save made by hand may too). The game wears one, and which one isn't known; a pick of that kind leaves one, the new one.
 DOUBLED = ('style', 'colour', 'beard')            # 1.58.0: a beard too (ONE BEARD AGAIN in the docstring)
 

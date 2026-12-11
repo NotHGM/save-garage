@@ -12,7 +12,7 @@ off the switches and pieces_with it already has (partKeys). Checked here, in Nod
 - assemble: none on a configuration where nothing gives a key; one per switch where a fitted part (own, or from another
   car: words) gives one; off again when the part with the brackets or the part giving the key is swapped out; the
   switch options that are not brackets stay as they were (not shown);
-- foreignFiles and mergeAssembly (parts from other cars, My Mods merges) pick brackets the same way, and a merge that
+- foreignFiles and mergeAssembly (parts from other cars, Merge Cars merges) pick brackets the same way, and a merge that
   takes off the part giving a key takes its bracket off too;
 - a configuration piece a later export pass added (origin, the '90 Elegy's race seats) shows in high detail on top of
   the configuration's whole-car file, which was made before it;
