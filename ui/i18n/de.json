@@ -8909,5 +8909,14 @@
 "Its livery is another model’s:": "Seine Lackierung gehört zu einem anderen Modell:",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Es kommt genau so hinein, wie es geteilt wurde, aber das Spiel zeigt die Lackierung eines anderen Modells auf diesem Auto vielleicht nicht. Falls nicht, wähle in der Tuningwerkstatt eine seiner eigenen Lackierungen.",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Es wurde auf seiner Polizei-Spec geteilt und kommt so hinein: Das Spiel behandelt es als Polizeiauto, und auf der Polizei-Spec tankt es nicht und nimmt keine Mods.",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "Die Polizei-Spec ist auf diesem Modell noch nicht auf einer PS5 getestet."
+"Police spec on this model hasn’t been tested on a PS5 yet.": "Die Polizei-Spec ist auf diesem Modell noch nicht auf einer PS5 getestet.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "Der Spielstand enthält dafür unterschiedliche Werte: {0} und {1} in den Attributen der Figur, {2} und {3} in den Statistiken.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "Der Spielstand enthält dafür unterschiedliche Werte: {0} und {1} in den Attributen der Figur, und die Statistiken enthalten ihn nicht so, wie Save Garage es erwartet.",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "Save Garage bearbeitet eine Leiste von {0} bis {1}, deshalb kann es diese so nicht bearbeiten. Save Garage kann die Werte angleichen: Alle vier werden auf den Wert gesetzt, den du wählst.",
+"A value below {0} makes the longer copies shorter.": "Ein Wert unter {0} macht die längeren Kopien kürzer.",
+"Save Garage can’t line them up in this save, so it is left as it is.": "Save Garage kann die Werte in diesem Spielstand nicht angleichen, deshalb bleibt die Leiste unverändert.",
+"Will be lined up at {0}.": "Wird auf {0} angeglichen.",
+"Line them up at": "Angleichen auf",
+"Line them up": "Angleichen",
+"Will be lined up at {0}. Save edits to apply it.": "Wird auf {0} angeglichen. Speichere die Änderungen, damit sie wirksam werden."
 }

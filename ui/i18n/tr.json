@@ -8909,5 +8909,14 @@
 "Its livery is another model’s:": "Kaplaması başka bir modele ait:",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Paylaşıldığı gibi aynen eklenir, ancak oyun başka bir modelin kaplamasını bu arabada göstermeyebilir. Görünmezse Mod dükkânı’ndan arabanın kendi kaplamalarından birini seçin.",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Polis özelliğiyle paylaşıldı ve öyle eklenir: oyun onu polis arabası sayar, polis özelliğindeyken yakıt almaz ve mod kabul etmez.",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "Bu modelde polis özelliği henüz bir PS5’te denenmedi."
+"Police spec on this model hasn’t been tested on a PS5 yet.": "Bu modelde polis özelliği henüz bir PS5’te denenmedi.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "Kayıt bunun için farklı değerler tutuyor: karakterin özelliklerinde {0} ve {1}, istatistiklerde {2} ve {3}.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "Kayıt bunun için farklı değerler tutuyor: karakterin özelliklerinde {0} ve {1}; istatistikler ise bunu Save Garage’ın beklediği gibi tutmuyor.",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "Save Garage bir çubuğu {0} ile {1} arasında düzenler, bu yüzden bunu olduğu gibi düzenleyemez. Save Garage bunları eşitleyebilir: dördü de seçtiğiniz değere ayarlanır.",
+"A value below {0} makes the longer copies shorter.": "{0} altındaki bir değer, daha uzun kopyaları kısaltır.",
+"Save Garage can’t line them up in this save, so it is left as it is.": "Save Garage bu kayıtta bunları eşitleyemez, bu yüzden çubuk olduğu gibi bırakılır.",
+"Will be lined up at {0}.": "{0} değerine eşitlenecek.",
+"Line them up at": "Eşitlenecek değer",
+"Line them up": "Eşitle",
+"Will be lined up at {0}. Save edits to apply it.": "{0} değerine eşitlenecek. Uygulamak için düzenlemeleri kaydedin."
 }

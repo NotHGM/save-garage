@@ -8909,5 +8909,14 @@
 "Its livery is another model’s:": "このラッピングは別のモデルのものです:",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "共有されたとおりに追加されますが、ゲームはこの車に別のモデルのラッピングを表示しないことがあります。表示されない場合は、カスタムショップでこの車自身のラッピングを選んでください。",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "警察スペックのまま共有されたため、警察スペックで追加されます: ゲームはパトカーとして扱い、警察スペックでは給油もカスタムもできません。",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "このモデルの警察スペックはまだPS5でテストされていません。"
+"Police spec on this model hasn’t been tested on a PS5 yet.": "このモデルの警察スペックはまだPS5でテストされていません。",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "このセーブデータには、これについて異なる値が入っています。キャラクターの属性に{0}と{1}、統計に{2}と{3}です。",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "このセーブデータには、これについて異なる値が入っています。キャラクターの属性に{0}と{1}があり、統計はSave Garageの想定どおりに保存されていません。",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "Save Garageはバーを{0}から{1}の範囲で編集するため、このままでは編集できません。Save Garageでそろえることができます。4か所すべてを選んだ値に設定します。",
+"A value below {0} makes the longer copies shorter.": "{0}より小さい値にすると、長いほうのコピーは短くなります。",
+"Save Garage can’t line them up in this save, so it is left as it is.": "このセーブデータではSave Garageでそろえられないため、そのままにします。",
+"Will be lined up at {0}.": "{0}にそろえます。",
+"Line them up at": "そろえる値",
+"Line them up": "そろえる",
+"Will be lined up at {0}. Save edits to apply it.": "{0}にそろえます。編集を保存すると反映されます。"
 }

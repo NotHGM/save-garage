@@ -8912,5 +8912,14 @@
 "Its livery is another model’s:": "它的涂装属于另一个型号：",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "它会按分享时的样子原样加入，但游戏可能不会在这辆车上显示其他型号的涂装。如果没有显示，请在改装店里给它选一个自己的涂装。",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "它是以警用规格分享的，也会以警用规格加入：游戏会把它当作警车，警用规格下它不能加油，也不能改装。",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "这个型号的警用规格还没有在 PS5 上测试过。"
+"Police spec on this model hasn’t been tested on a PS5 yet.": "这个型号的警用规格还没有在 PS5 上测试过。",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "存档里这一项的值不一致：角色属性中为 {0} 和 {1}，统计中为 {2} 和 {3}。",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "存档里这一项的值不一致：角色属性中为 {0} 和 {1}，而统计中的记录与 Save Garage 预期的不符。",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "Save Garage 只在 {0} 到 {1} 之间编辑条，所以无法按原样编辑这一项。Save Garage 可以把它们统一：四处都设为你选的值。",
+"A value below {0} makes the longer copies shorter.": "低于 {0} 的值会让较长的副本变短。",
+"Save Garage can’t line them up in this save, so it is left as it is.": "Save Garage 无法在此存档中统一它们，因此保持不变。",
+"Will be lined up at {0}.": "将统一为 {0}。",
+"Line them up at": "统一为",
+"Line them up": "统一",
+"Will be lined up at {0}. Save edits to apply it.": "将统一为 {0}。保存修改后生效。"
 }

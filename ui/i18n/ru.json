@@ -8909,5 +8909,14 @@
 "Its livery is another model’s:": "Её ливрея от другой модели:",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Она попадёт в сохранение ровно такой, какой её поделились, но игра может не показать на этой машине ливрею другой модели. Если её не видно, выберите одну из собственных ливрей машины в Тюнинг-мастерской.",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Ею поделились на полицейской спецификации, и она попадёт в сохранение на ней: игра считает её полицейской машиной, а на полицейской спецификации её нельзя заправить и тюнинговать.",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "Полицейская спецификация этой модели ещё не проверена на PS5."
+"Police spec on this model hasn’t been tested on a PS5 yet.": "Полицейская спецификация этой модели ещё не проверена на PS5.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "В сохранении для этого разные значения: {0} и {1} в атрибутах персонажа, {2} и {3} в статистике.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "В сохранении для этого разные значения: {0} и {1} в атрибутах персонажа, а статистика хранит его не так, как ожидает Save Garage.",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "Save Garage меняет шкалу в пределах от {0} до {1}, поэтому эту в нынешнем виде изменить не может. Save Garage может их выровнять: всем четырём задаётся выбранное тобой значение.",
+"A value below {0} makes the longer copies shorter.": "Значение меньше {0} укоротит более длинные копии.",
+"Save Garage can’t line them up in this save, so it is left as it is.": "Save Garage не может выровнять их в этом сохранении, поэтому шкала остаётся как есть.",
+"Will be lined up at {0}.": "Будут выровнены до {0}.",
+"Line them up at": "Выровнять до",
+"Line them up": "Выровнять",
+"Will be lined up at {0}. Save edits to apply it.": "Будут выровнены до {0}. Сохрани изменения, чтобы это применить."
 }

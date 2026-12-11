@@ -8909,5 +8909,14 @@
 "Its livery is another model’s:": "La sua livrea è di un altro modello:",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Entra esattamente come è stata condivisa, ma il gioco potrebbe non mostrare la livrea di un altro modello su quest’auto. Se non si vede, scegli una delle sue livree nell’Officina modifiche.",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "È stata condivisa sulla sua specifica della polizia ed entra così: il gioco la tratta come un’auto della polizia e, con la specifica della polizia, non fa rifornimento e non accetta modifiche.",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "La specifica della polizia di questo modello non è ancora stata provata su una PS5."
+"Police spec on this model hasn’t been tested on a PS5 yet.": "La specifica della polizia di questo modello non è ancora stata provata su una PS5.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "Il salvataggio contiene valori diversi per questo: {0} e {1} negli attributi del personaggio, {2} e {3} nelle statistiche.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "Il salvataggio contiene valori diversi per questo: {0} e {1} negli attributi del personaggio, e le statistiche non lo contengono come Save Garage si aspetta.",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "Save Garage modifica una barra da {0} a {1}, quindi non può modificare questa così com’è. Save Garage può allinearli: tutti e quattro vengono impostati al valore che scegli.",
+"A value below {0} makes the longer copies shorter.": "Un valore sotto {0} accorcia le copie più lunghe.",
+"Save Garage can’t line them up in this save, so it is left as it is.": "Save Garage non può allinearli in questo salvataggio, quindi la barra resta com’è.",
+"Will be lined up at {0}.": "Verranno allineati a {0}.",
+"Line them up at": "Allinea a",
+"Line them up": "Allinea",
+"Will be lined up at {0}. Save edits to apply it.": "Verranno allineati a {0}. Salva le modifiche per applicarla."
 }

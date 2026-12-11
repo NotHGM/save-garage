@@ -8909,5 +8909,14 @@
 "Its livery is another model’s:": "A pintura dele é de outro modelo:",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Ele entra exatamente como foi compartilhado, mas o jogo pode não mostrar a pintura de outro modelo neste carro. Se não aparecer, escolha uma das pinturas dele na Oficina de modificações.",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Ele foi compartilhado na especificação policial e entra nela: o jogo o trata como carro de polícia e, na especificação policial, ele não abastece nem aceita modificações.",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "A especificação policial deste modelo ainda não foi testada num PS5."
+"Police spec on this model hasn’t been tested on a PS5 yet.": "A especificação policial deste modelo ainda não foi testada num PS5.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "O save guarda valores diferentes para isto: {0} e {1} nos atributos do personagem, {2} e {3} nas estatísticas.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "O save guarda valores diferentes para isto: {0} e {1} nos atributos do personagem, e as estatísticas não o guardam do jeito que o Save Garage espera.",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "O Save Garage edita uma barra de {0} a {1}, então não pode editar esta do jeito que está. O Save Garage pode igualá-los: os quatro são definidos com o valor que você escolher.",
+"A value below {0} makes the longer copies shorter.": "Um valor abaixo de {0} encurta as cópias mais longas.",
+"Save Garage can’t line them up in this save, so it is left as it is.": "O Save Garage não consegue igualá-los neste save, então a barra fica como está.",
+"Will be lined up at {0}.": "Serão igualados em {0}.",
+"Line them up at": "Igualar em",
+"Line them up": "Igualar",
+"Will be lined up at {0}. Save edits to apply it.": "Serão igualados em {0}. Salve as alterações para aplicar."
 }

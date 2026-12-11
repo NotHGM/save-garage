@@ -8909,5 +8909,14 @@
 "Its livery is another model’s:": "이 리버리는 다른 모델의 것입니다:",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "공유된 그대로 들어가지만, 게임이 이 차에 다른 모델의 리버리를 표시하지 않을 수 있습니다. 표시되지 않으면 튜닝 숍에서 이 차의 리버리 중 하나를 고르세요.",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "경찰 사양으로 공유되어 경찰 사양으로 들어갑니다: 게임은 이 차를 경찰차로 다루며, 경찰 사양에서는 주유도 튜닝도 할 수 없습니다.",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "이 모델의 경찰 사양은 아직 PS5에서 테스트되지 않았습니다."
+"Police spec on this model hasn’t been tested on a PS5 yet.": "이 모델의 경찰 사양은 아직 PS5에서 테스트되지 않았습니다.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "이 세이브에는 이 항목의 값이 서로 달라요. 캐릭터 속성에는 {0}, {1}, 통계에는 {2}, {3}이(가) 들어 있어요.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "이 세이브에는 이 항목의 값이 서로 달라요. 캐릭터 속성에는 {0}, {1}이(가) 들어 있고, 통계는 Save Garage가 예상하는 방식으로 저장되어 있지 않아요.",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "Save Garage는 바를 {0}부터 {1}까지 수정하므로 이 바는 지금 상태로는 수정할 수 없어요. Save Garage가 값을 맞출 수 있어요. 네 곳 모두 고른 값으로 설정돼요.",
+"A value below {0} makes the longer copies shorter.": "{0}보다 낮은 값을 고르면 더 긴 사본이 짧아져요.",
+"Save Garage can’t line them up in this save, so it is left as it is.": "이 세이브에서는 Save Garage가 값을 맞출 수 없어서 그대로 둬요.",
+"Will be lined up at {0}.": "{0}(으)로 맞춰져요.",
+"Line them up at": "맞출 값",
+"Line them up": "값 맞추기",
+"Will be lined up at {0}. Save edits to apply it.": "{0}(으)로 맞춰져요. 적용하려면 수정 사항을 저장하세요."
 }

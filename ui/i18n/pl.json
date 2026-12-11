@@ -8909,5 +8909,14 @@
 "Its livery is another model’s:": "Jego malowanie pochodzi z innego modelu:",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Trafia do zapisu dokładnie tak, jak je udostępniono, ale gra może nie pokazać na tym aucie malowania innego modelu. Jeśli się nie pojawi, wybierz jedno z jego własnych malowań w Warsztacie tuningu.",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Udostępniono je na specyfikacji policyjnej i tak trafia do zapisu: gra traktuje je jak radiowóz, a na specyfikacji policyjnej nie da się go zatankować ani tuningować.",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "Specyfikacja policyjna tego modelu nie była jeszcze testowana na PS5."
+"Police spec on this model hasn’t been tested on a PS5 yet.": "Specyfikacja policyjna tego modelu nie była jeszcze testowana na PS5.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "Zapis zawiera dla tego różne wartości: {0} i {1} w atrybutach postaci, {2} i {3} w statystykach.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "Zapis zawiera dla tego różne wartości: {0} i {1} w atrybutach postaci, a statystyki nie przechowują tego tak, jak oczekuje Save Garage.",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "Save Garage edytuje pasek w zakresie od {0} do {1}, więc nie może edytować tego w obecnej postaci. Save Garage może je wyrównać: wszystkie cztery zostaną ustawione na wybraną wartość.",
+"A value below {0} makes the longer copies shorter.": "Wartość poniżej {0} skraca dłuższe kopie.",
+"Save Garage can’t line them up in this save, so it is left as it is.": "Save Garage nie może ich wyrównać w tym zapisie, więc pasek zostaje bez zmian.",
+"Will be lined up at {0}.": "Zostaną wyrównane do {0}.",
+"Line them up at": "Wyrównaj do",
+"Line them up": "Wyrównaj",
+"Will be lined up at {0}. Save edits to apply it.": "Zostaną wyrównane do {0}. Zapisz zmiany, aby to zastosować."
 }

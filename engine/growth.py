@@ -13,7 +13,14 @@ EVIDENCE (decrypted PS5 saves, checked after the game had written the edited sav
     by the game when it saves.
   * The four copies are not always equal in game saves: Jason's health was 65 in the attributes but 95 in the stats
     in one of them. Setting all four alike kept the edited save working on a PS5. A capacity is offered whenever all
-    four are known ints in range; a save with a different layout is left alone.
+    four are known ints in range.
+  * OUT OF STEP (1.58.0, red.john666 on Xbox: Lucia's health bar gone from the World tab while Jason's showed): one
+    of the 110 distinct saves checked holds Lucia's health at 110 in both attribute copies and 100 in the stats points
+    and rank (the same player's other saves 65, 80 or 90 there), likely written by the game or another editor: no
+    Save Garage version wrote above 100, and every one writes both attribute copies and both stats rows. Up to 1.57.0 such a capacity was left out of read() without a word. Now it is read with
+    outOfStep, its four copies (a missing stats row as None) and canLineUp (all four whole numbers), and apply() lines
+    the four up at the value chosen, in 0..MAX, as for any capacity; with canLineUp false it is refused. Lining them
+    up below a copy's value shortens that copy. Not tested on a console yet.
 
 The names are the game's stat names. Attribute slots 0-3 and 30-33 are read-only in the Save data browser; this
 module writes only those four pairs, after checking the old values and the two stats rows.
@@ -82,12 +89,19 @@ def _inspect(b):
                 rank = st.value('rank', qual, OWNER[who])
                 # Game saves don't always keep the four copies equal: Jason's health was 65 in the attributes but 95
                 # in the stats in one save. All four are still known ints, and setting them alike was kept by the PS5.
-                if not all(type(x) is int and 0 <= x <= MAX for x in (value, mirror, points, rank)):
-                    continue                              # an unfamiliar save: leave those values alone
-                caps[qual] = {'value': value, 'label': LABEL[qual], 'max': MAX,
-                              'spans': (spans[index], spans[index + 30]),
-                              'mirror': mirror, 'points': points, 'rank': rank,
-                              'consistent': value == mirror == points == rank}
+                c = {'value': value, 'label': LABEL[qual], 'max': MAX,
+                     'spans': (spans[index], spans[index + 30]),
+                     'mirror': mirror, 'points': points, 'rank': rank,
+                     'consistent': value == mirror == points == rank}
+                four = (value, mirror, points, rank)
+                if not all(type(x) is int and 0 <= x <= MAX for x in four):
+                    # OUT OF STEP: a copy outside 0..MAX (Lucia's health 110, 110 in the attributes and 100, 100 in
+                    # the stats in one save) or a stats row missing or not a whole number. Shown with its copies, not
+                    # edited as it is; when all four are whole numbers, lining them up writes all four to a value in
+                    # 0..MAX (canLineUp), the same write as any capacity edit.
+                    c.update(consistent=False, outOfStep=True, copies=list(four),
+                             canLineUp=all(type(x) is int for x in four))
+                caps[qual] = c
             chars[who] = {'capacities': caps}
         if set(chars) != set(NAMES):
             raise fl.FeatureError('growth_layout')
@@ -105,7 +119,8 @@ def read(b):
     except fl.FeatureError as e:
         chars, problem = {}, str(e)
     return {'max': MAX, 'characters': [{'key': who, 'name': NAMES[who],
-                                        'capacities': {q: {k: v for k, v in c.items() if k not in ('spans', 'mirror', 'points', 'rank')}
+                                        'capacities': {q: {k: (list(v) if k == 'copies' else v) for k, v in c.items()
+                                                           if k not in ('spans', 'mirror', 'points', 'rank')}
                                                        for q, c in chars[who]['capacities'].items()}}
                                        for who in NAMES if who in chars], 'problem': problem}
 
@@ -132,7 +147,7 @@ def apply(b, choice):
     for who, caps in want.items():
         for qual, v in caps.items():
             c = chars[who]['capacities'].get(qual)
-            if c is None:
+            if c is None or (c.get('outOfStep') and not c['canLineUp']):
                 raise fl.FeatureError('growth_layout')
             old = c['value']
             label = '%s (%s)' % (LABEL[qual], NAMES[who])
