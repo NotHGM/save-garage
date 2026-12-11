@@ -490,6 +490,8 @@
     upload_stalled: 'The PS5 stopped asking for the save, so Save Garage stopped waiting. The PS5 didn’t take the save, and your edits are still on this computer.',
     // 1.57.0: nothing from the PS5 for 20 minutes while the send waited for it, and a task whose worker stopped
     upload_no_ps5: 'Nothing came from the PS5 for 20 minutes, so Save Garage stopped waiting. Your edits are still on this computer.',
+    // 1.59.0 (GitHub #333): this computer refused the send tool a port or a file before anything was sent (engine send_denied)
+    send_permission: 'Save Garage’s send tool on this computer was refused a network port or a file it needs, so nothing was sent. Your save is safe.',
     job_lost: 'This task stopped without finishing, so Save Garage ended it. Nothing was lost. Try again.',
     // a file from this computer, or putting it into a save of a download (pull request #34)
     invalid_recovery_file: 'That file isn’t a decrypted GTA VI story save Save Garage can open. Choose memory.dat or a SARC file, such as SARC0001, of up to 32 MB.',
@@ -664,6 +666,26 @@
   const PB_SUPPORT = 'If it happens again, choose Copy details below and send them to us on Discord or GitHub.';
   const PB_SEND = 'Choose Copy details below and send them to us on Discord or GitHub.';
   const PB_NETWORK = 'Connect the PS5 and this computer to the same home network. Not a guest Wi-Fi.';
+  // send_permission's texts (1.59.0, #333; sendPermCard). {0} is the port's number
+  const SP_SAFE = 'Nothing was sent, and your save is safe on this computer.';
+  const SP_NOT_NETWORK = 'This isn’t a network problem, so a cable or another Wi-Fi won’t help.';
+  const SP_WHAT = {
+    win: {port: 'Windows refused Save Garage’s send tool access to network port {0}.', file: 'Windows refused Save Garage’s send tool access to a file in its data folder.',
+      unknown: 'Windows refused Save Garage’s send tool access to a network port or a file it needs.'},
+    other: {port: 'This computer refused Save Garage’s send tool access to network port {0}.', file: 'This computer refused Save Garage’s send tool access to a file in its data folder.',
+      unknown: 'This computer refused Save Garage’s send tool access to a network port or a file it needs.'}};
+  const SP_CLOSE = {win: 'Close every other copy of Save Garage, then restart the PC.', other: 'Close every other copy of Save Garage, then restart the computer.'};
+  const SP_CLOSE_ALL = {port: 'Another copy of Save Garage, or another app, may be using port {0}. Close every Save Garage window and browser tab, the desktop app and the zip alike.',
+    unknown: 'Another copy of Save Garage, or another app, may be using a port it needs. Close every Save Garage window and browser tab, the desktop app and the zip alike.'};
+  const SP_OTHER_APP = {port: 'Another copy of Save Garage, or another app, may be using port {0}.', unknown: 'Another copy of Save Garage, or another app, may be using a port it needs.'};
+  const SP_ONCE = 'Start Save Garage once, then send again.';
+  const SP_RESERVED = ['If it keeps happening, Windows has most likely reserved the port.',
+    'Hyper-V, WSL and Docker can reserve ranges of ports for themselves. Restarting the PC, or the Windows NAT service, usually frees it.'];
+  const SP_AV = ['Check your antivirus or security app.', 'If it has a blocked or quarantine list, allow Save Garage there.'];
+  const SP_MAC_FILES = ['Let Save Garage use its data folder.', 'System Settings, then Privacy & Security, then Files and Folders: allow Save Garage (or Terminal, if you start it from the zip).'];
+  const SP_LINUX_OWNER = ['Check that you own Save Garage’s data folder.', 'This happens after Save Garage was started once with sudo: its files then belong to root.'];
+  // Linux: ports below 1024 need permission (the permission card's steps, and send_permission's on Linux)
+  const LINUX_PORT_STEPS = ['Open a terminal.', ['Run this command:', 'sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004']];
   const PB_FILE_STEPS = ['Choose the file again.', 'Pick a GTA VI save file, the folder it is in, or a zip of that folder.'];
   // 1.57.1: a browser renames a download (SARC0000.download, "SARC0000 1", SARC0000_1_1); Save Garage reads the contents
   const PB_NAME_FREE = 'Its name doesn’t matter: Save Garage reads what is in a file, so a save a download renamed, such as SARC0000.download, still opens.';
@@ -811,6 +833,9 @@
         ['Allow Save Garage through the firewall on this computer.', 'On a Mac: System Settings, then Network, then Firewall. Allow Local Network for it too.'],
         ['Turn on Send over IPv4 and send again.', 'Some PS5s ask to get the save over IPv6, which some home networks block. The button below does both.']],
       fix: {act: 'upload-ipv4', label: 'Send again over IPv4'}, help: ['send', 'nw']},
+    // 1.59.0 (#333): Why and the steps are by what was refused and this computer's system (sendPermCard)
+    send_permission: {title: 'This computer blocked Save Garage’s send tool', why: null,
+      steps: [[SP_CLOSE.other, SP_OTHER_APP.unknown], SP_AV, 'Send again.'], fix: {retry: true}},
     job_lost: {tone: 'warn', title: 'The task stopped', why: ERR.job_lost, steps: ['Try again.'], fix: {retry: true}},
     nothing_to_upload: {tone: 'warn', title: 'Nothing to send yet', why: ERR.nothing_to_upload, steps: ['Make your edits on the Edit step.', 'Choose Save edits to this save.', 'Come back and send.'], fix: {go: {view: 'edit'}, label: 'Go to Edit'}},
     resign_failed: {title: 'Couldn’t get the save ready for the other account', why: 'GarlicSaves couldn’t sign the saves for the other account, so nothing was sent.', steps: ['Wait a minute.', 'Send again.'], fix: {retry: true}},
@@ -991,6 +1016,38 @@
   // data_folder_denied cards; set as each state arrives
   let pbDataFolder = null;
   const DATA_CODES = ['disk_full', 'data_folder_denied', 'data_path_missing'];
+  // the codes the engine named from a PermissionError itself: never the Linux port card (problemOf's perm)
+  const PERM_NAMED = [...DATA_CODES, 'send_permission'];
+  // 1.59.0 (GitHub #333, Windows): the send tool was refused a port (bind, listen: a port Windows reserved for Hyper-V,
+  // WSL or Docker, a port another program holds) or a file (an antivirus, the folder's permissions) before anything was
+  // sent, and the card blamed the network. error.refused (engine send_denied) says what: kind 'port' (port, the number),
+  // 'file' (path, scrubbed) or 'unknown'. Why says nothing was sent and what was refused; the steps are for that, on
+  // this computer's system. No command to paste on Windows or a Mac.
+  function sendPermCard(p, refused, os) {
+    const r = refused && typeof refused === 'object' ? refused : {};
+    const port = Number.isInteger(r.port) && r.port > 0 ? r.port : null;
+    const kind = r.kind === 'file' ? 'file' : r.kind === 'port' && port ? 'port' : 'unknown';
+    const win = os === 'win';
+    p.title = win ? 'Windows blocked Save Garage’s send tool' : 'This computer blocked Save Garage’s send tool';
+    p.why = [SP_SAFE, SP_WHAT[win ? 'win' : 'other'][kind].replace('{0}', port), SP_NOT_NETWORK].join(' ');
+    const other = kind === 'port' ? SP_OTHER_APP.port.replace('{0}', port) : SP_OTHER_APP.unknown;
+    const linuxPorts = kind !== 'file' && (!port || port < 1024);
+    if (win) p.steps = kind === 'port' ? [[SP_CLOSE.win, SP_CLOSE_ALL.port.replace('{0}', port)], SP_ONCE, SP_RESERVED]
+      : kind === 'file' ? [...PB.data_folder_denied.steps.slice(0, 3), 'Send again.']
+      : [[SP_CLOSE.win, SP_CLOSE_ALL.unknown], SP_AV, SP_ONCE];
+    else if (os === 'mac') p.steps = kind === 'file' ? [PB.data_folder_denied.steps[0], SP_MAC_FILES, 'Send again.']
+      : [[SP_CLOSE.other, other], PAIR_FIREWALL.mac, ...(kind === 'unknown' ? [SP_AV] : []), 'Send again.'];
+    else if (os === 'linux') {
+      p.steps = kind === 'file' ? [SP_LINUX_OWNER, 'Send again.']
+        : [...(linuxPorts ? LINUX_PORT_STEPS : []), [SP_CLOSE.other, other], 'Send again.'];
+      p.cmd = linuxPorts;
+    } else p.steps = [[SP_CLOSE.other, other], SP_AV, 'Send again.'];
+    // the file it was refused (scrubbed: <data> is the data folder), and the data folder, under Why
+    if (kind === 'file') {
+      p.refusedPath = typeof r.path === 'string' && r.path ? r.path.slice(0, 200) : null;
+      p.folder = pbDataFolder || null;
+    }
+  }
   // a path too long for Windows (data_path_missing with error.long): Windows takes 260 characters unless long paths are on
   const PB_PATH_LONG = {why: 'The path of a file Save Garage was using is too long for Windows. Windows stops at 260 characters unless long paths are turned on.',
     steps: [['Choose a shorter data folder.', 'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.'],
@@ -1075,11 +1132,11 @@
   function problemOf(err, ctx = {}) {
     const e = typeof err === 'string' ? {code: err} : err || {};
     // a PermissionError is the Linux port card, unless the engine named it (data_folder_denied: a file in the data folder)
-    const raw = e.code || 'internal', perm = ctx.perm ?? (!DATA_CODES.includes(raw) && /PermissionError/.test(e.detail || ''));
+    const raw = e.code || 'internal', perm = !PERM_NAMED.includes(raw) && (ctx.perm ?? /PermissionError/.test(e.detail || ''));
     const code = perm ? 'permission' : pbCode(raw, e.detail);
     let base = PB[code], fam = null;
     if (!base && code === 'permission') base = {title: 'This computer blocked the PS5 connection', why: 'Linux lets programs use the connection Save Garage needs only when you allow it.',
-      steps: ['Open a terminal.', ['Run this command:', 'sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004'], 'Try again.'], help: ['connect', 'permission'], cmd: true};
+      steps: [...LINUX_PORT_STEPS.slice(0, 2), 'Try again.'], help: ['connect', 'permission'], cmd: true};
     if (!base) fam = (PB_FAMILY.find(([re]) => re.test(code)) || [])[1];
     const p = {pb: true, code: raw, key: code, tone: 'bad', ...(fam || base || PB.internal)};
     p.steps = [...(p.steps || [])];
@@ -1096,6 +1153,7 @@
       if (left > 1) { p.why = `GarlicSaves is limiting your sign-in for about ${left} minutes. It affects only your sign-in and lifts by itself. Try again after that. Your saves are safe on this computer.`; p.steps = ['Wait until then.', 'Try again.']; }
     }
     if (raw === 'save_bad_request' && e.part) p.why = badRequestMessage(e.part, e.field);
+    if (raw === 'send_permission') sendPermCard(p, e.refused, ctx.os);
     if (raw === 'save_police_spec_conflict') p.why = gaPspecWhy(e.detail) || p.why;
     // item_limit: who has how many, what the edit adds and the most Save Garage writes (engine money.item_detail)
     const il = raw === 'save_item_limit' && itemLimitDetail(e.detail);
@@ -1172,6 +1230,7 @@
   // the data folder's path (never translated) and the drive's free space, under Why, for disk_full and data_folder_denied
   const pbWhere = p => (p.folder ? `<p class="pb-where"><span>Save Garage’s data folder:</span> <code dir="ltr" data-no-i18n>${esc(p.folder)}</code></p>` : '')
     + (p.missing ? `<p class="pb-where"><span>The folder that wasn’t there:</span> <code dir="ltr" data-no-i18n>${esc(p.missing)}</code></p>` : '')
+    + (p.refusedPath ? `<p class="pb-where"><span>The file it was refused:</span> <code dir="ltr" data-no-i18n>${esc(p.refusedPath)}</code></p>` : '')
     + (p.pathLength ? `<p class="pb-where"><span>Length of that path: ${nf.format(p.pathLength)} characters</span></p>` : '')
     + (p.free ? `<p class="pb-where"><span>Free space on that drive: ${esc(p.free)}</span></p>` : '') + pbFound(p.found)
     + (p.account ? `<p class="pb-where"><span>Xbox account checked:</span> <code dir="ltr" data-no-i18n>${esc(p.account)}</code></p>` : '')
