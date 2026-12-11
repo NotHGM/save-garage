@@ -8641,5 +8641,9 @@
 "Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Xbox에서 보이지 않음(플레이어 테스트): 게임이 이 아이템을 캐릭터에게 한 번도 보여 주지 않아서 저장할 수 없어요.",
 "One piece doesn’t show on Xbox (player test). Take it off to save.": "Xbox에서 보이지 않는 아이템이 하나 있어요(플레이어 테스트). 저장하려면 벗기세요.",
 "It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "Xbox에서 보이지 않는 아이템이 들어 있어요(플레이어 테스트): 게임이 캐릭터에게 한 번도 보여 주지 않았어요. 이 의상에서도 계속 거부돼요. 빼 주세요.",
-"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "편집에 있는 아이템이 Xbox에서 보이지 않아요(플레이어 테스트): 게임이 캐릭터에게 한 번도 보여 주지 않아서 아무것도 쓰지 않았어요. 빼 주세요."
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "편집에 있는 아이템이 Xbox에서 보이지 않아요(플레이어 테스트): 게임이 캐릭터에게 한 번도 보여 주지 않아서 아무것도 쓰지 않았어요. 빼 주세요.",
+"Players report the game can crash when ScooterBrothers delivers this car after it was added. Get it from its garage instead of calling it, and keep a backup of your save before you load it.": "추가한 이 차를 ScooterBrothers가 배달할 때 게임이 충돌할 수 있다고 보고한 플레이어들이 있습니다. 불러내는 대신 차고에서 꺼내 쓰고, 불러오기 전에 세이브 파일의 백업을 보관하세요.",
+"In a garage": "차고 안",
+"A car in a garage shows here when another car holds its spot, or when its spot isn’t one this page lists, so it can still be removed.": "다른 차가 자리를 차지하고 있거나 그 자리가 이 페이지 목록에 없는 경우, 차고 안의 차가 여기에 표시되어 여기서도 제거할 수 있어요.",
+"A player reports that at 40, with every spot full, ScooterBrothers couldn’t deliver cars and the game froze. If you call cars, keep a place or two free.": "40대에 모든 자리가 찼을 때 ScooterBrothers가 차를 배달하지 못하고 게임이 멈췄다고 보고한 플레이어가 있어요. 차를 불러낸다면 한두 자리는 비워 두세요."
 }

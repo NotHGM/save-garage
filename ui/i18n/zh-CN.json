@@ -8644,5 +8644,9 @@
 "Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "在 Xbox 上不显示（玩家测试）：游戏从未在角色身上显示这件单品，因此无法保存。",
 "One piece doesn’t show on Xbox (player test). Take it off to save.": "有一件单品在 Xbox 上不显示（玩家测试）。请脱下它再保存。",
 "It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "其中有一件在 Xbox 上不显示的衣物（玩家测试）：游戏从未在角色身上显示它。即使对这套服装也仍会被拒绝。请移除它。",
-"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "这次编辑中有一件衣物在 Xbox 上不显示（玩家测试）：游戏从未在角色身上显示它，因此没有写入任何内容。请移除它。"
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "这次编辑中有一件衣物在 Xbox 上不显示（玩家测试）：游戏从未在角色身上显示它，因此没有写入任何内容。请移除它。",
+"Players report the game can crash when ScooterBrothers delivers this car after it was added. Get it from its garage instead of calling it, and keep a backup of your save before you load it.": "有玩家报告，这辆添加的车由 ScooterBrothers 交付时游戏可能会崩溃。请从车库取车而不是叫车，并在加载前保留一份存档备份。",
+"In a garage": "在车库中",
+"A car in a garage shows here when another car holds its spot, or when its spot isn’t one this page lists, so it can still be removed.": "当另一辆车占用了它的车位，或它的车位不在此页列出的车位中时，车库中的车会显示在这里，这样仍然可以移除它。",
+"A player reports that at 40, with every spot full, ScooterBrothers couldn’t deliver cars and the game froze. If you call cars, keep a place or two free.": "有玩家报告，在 40 辆且所有车位都满时，ScooterBrothers 无法交付车辆，游戏卡死。如果你要叫车，请留出一两个空位。"
 }

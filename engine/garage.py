@@ -231,7 +231,14 @@ PLATES (how the game lays one out, and what a plate written here may be)
 
 CHOOSING A SPOT
   A garage_0N has N spots (slotid_vehicle_0 .. N-1). A spot is taken when a vehicle row under that garage uses it, or
-  a vehicle row outside the garages (an edition car) names the property and that spot. Without "spot" the first free
+  a vehicle row outside the garages (an edition car) names the property and that spot. 1.57.0 (Discord, kevin3606_:
+  at 40 with the experimental garages, added cars landed "in spot 1 when there is already a car there"): any other
+  vehicle row that names a property and spot (its Properties and ParkingSpots columns) holds that spot too, in both
+  lists, whatever its parent: a phone-list, personal or impounded car, and a car standing in one garage whose columns
+  name another property's spot (the owner's saves hold one: a car in Port Gellhorn Station Garage naming Shore Court
+  Garage spot 1). Only a car standing in the property its columns name is left to its own spot (the columns don't
+  say indoor or parking). A spot held that way shows Taken and is never given to an added car; when every spot is
+  held, the add is refused (no_free_spot, parking_only, spot_taken). Without "spot" the first free
   spot of the properties the save owns (or gets in the same edit) is used: garages before story safehouses before
   edition garages, a garage_02 from spot 1 (where the game parks), the rest from spot 0. A safehouse's ambient
   parking (story cars parked by the game) and impound lots are never chosen without "experimental".
@@ -1463,6 +1470,27 @@ CRASH_WARN_TEXT = ('Some players report this can crash the game when it is spawn
                    'your save before you load it.')
 CRASH_WARN_MODELS = frozenset({J('marshall'), J('pulsebike'), J('riot')})
 CRASH_WARN_POLICE_SPEC = frozenset({J('sovereign107'), J('riot')})
+# CRASH-PRONE CALLS OF ADDED ROAD CARS (1.57.0, branch addcar-157; dev_scratch/research/addcar-157.md). Ordinary cars
+# added in a garage spot that players report crash the game when ScooterBrothers delivers them, while the same models
+# bought in the game are reported to work. {model: why it is listed}. The records these models get were compared field
+# by field with game-written cars (row columns, child rows, record header, words, plate, footer): the Sandking XL's,
+# '07 Buffalo's and Akane's are the game's own configurations part for part, the Coquette's and '19 Buffalo's are
+# community builds whose parts are in the same range as game-written records, and no field was found that the game
+# never writes, so the cause is not known (PS5 tests wanted). The page shows CRASH_WARN_CALL_TEXT on their Add cards.
+# A warning only: what is written doesn't change.
+CRASH_WARN_CALL = {
+    J('sandking_4dr'): 'beeb.o (Discord, 10 Dec 2026): crashed on the ScooterBrothers white transition screen, at 30/40',
+    J('ganado'): 'beeb.o (Discord, 10 Dec 2026), as the Sandking XL. Also the only record Save Garage has for it is '
+                 "Jason's story Ganado's, and every Ganado in the 165 saves read (the story car, 17 distinct rows) has its "
+                 'story kit row (b4afce1f at slotid_vmod_ganado_base_kits, equipped), which an added one lacks: a likely '
+                 'cause, not proven',
+    J('coquette'): 'beeb.o (Discord, 10 Dec 2026), as the Sandking XL',
+    J('buffalo6'): "hearts4icecoffee (Discord): the '19 Buffalo crashed when called",
+    J('buffalo'): "vzfg (Discord): the police '07 Buffalo crashed when ordered from ScooterBrothers",
+    J('akane'): 'vzfg (Discord): crashed when ordered from ScooterBrothers',
+}
+CRASH_WARN_CALL_TEXT = ('Players report the game can crash when ScooterBrothers delivers this car after it was added. Get '
+                        'it from its garage instead of calling it, and keep a backup of your save before you load it.')
 PROPERTIES = {p[0]: dict(zip(('id', 'kind', 'name', 'label', 'storage', 'containers', 'layout', 'section', 'state', 'counted',
                               'sold', 'storyGiven'), p)) for p in gd.PROPERTIES}
 UPGRADES_NOTE = ('Turbo, transmission and nitrous work on parked garage cars, confirmed on a PS5. Engine stages, '
@@ -1755,21 +1783,26 @@ def _garages(v, planned=()):
 
 
 def _taken(v):
-    """{(property, ambient, spot)} taken now: a vehicle under that garage on that spot, or a vehicle outside the garages
-    (an edition car) naming the property and spot, which counts for each garage of the property."""
+    """{(property, ambient, spot)} taken now: a vehicle under that garage on that spot, or a vehicle naming a property
+    and spot in its columns (an edition car, a phone-list, personal or impounded car, or a car standing in another
+    property's garage), which counts for each garage of the property (CHOOSING A SPOT, 1.57.0)."""
     taken = set()
     for r in v['vehicles']:
         par = v['by_guid'].get(r['parent_guid'])
         c = r['cols']
+        here = None                                     # the property the car stands in, if it stands in a garage
         if par is not None and par['slot'] == S_GARAGE:
             cont = v['by_guid'].get(par['parent_guid'])
             prop = v['by_guid'].get(cont['parent_guid']) if cont else None
-            if prop is not None and r['slot'] in SPOT_INDEX:
-                taken.add((prop['item'], cont['slot'] == S_AMBIENT, SPOT_INDEX[r['slot']]))
-        elif c[V_PROP] and (c[V_PARK] & M32) in SPOT_INDEX:
+            if prop is not None:
+                here = prop['item']
+                if r['slot'] in SPOT_INDEX:
+                    taken.add((here, cont['slot'] == S_AMBIENT, SPOT_INDEX[r['slot']]))
+        pid = c[V_PROP] & M32
+        if pid and (c[V_PARK] & M32) in SPOT_INDEX and pid != here:
             k = SPOT_INDEX[c[V_PARK] & M32]
-            taken.add((c[V_PROP] & M32, False, k))
-            taken.add((c[V_PROP] & M32, True, k))
+            taken.add((pid, False, k))
+            taken.add((pid, True, k))
     return taken
 
 
@@ -6641,6 +6674,8 @@ def read(b):
            # the warning the page puts on a crash-prone card (CRASH_WARN_MODELS / CRASH_WARN_POLICE_SPEC and the
            # ScooterBrothers calls): calm, with a keep-a-backup line (dev_scratch/research/tested-matrix.md)
            'crashWarnText': CRASH_WARN_TEXT,
+           # 1.57.0: the warning on an added road car players report crashes when ScooterBrothers delivers it
+           'crashWarnCallText': CRASH_WARN_CALL_TEXT,
            # VEHICLE STATS (vehstats.py): the performance part words by slot and level, for the page's estimated stat
            # bars, and the condition edit (CONDITION: repair, refuel and clean a car out in the world)
            'perfWords': vst.perf_words(),
@@ -6916,6 +6951,9 @@ def read(b):
                     # ScooterBrothers call warning rides the "callable" flag above (the whole call category is reported
                     # crash-prone), so it is not repeated here. A warning only; nothing about what is written changes.
                     'crashWarn': mh in CRASH_WARN_MODELS, 'crashWarnSpec': mh in CRASH_WARN_POLICE_SPEC,
+                    # 1.57.0: an added road car players report crashes when ScooterBrothers delivers it (CRASH_WARN_CALL);
+                    # the Add card shows crashWarnCallText
+                    'crashWarnCall': mh in CRASH_WARN_CALL,
                     # ARMED BUILDS: the configuration "armed": true writes on a call, with its weapon-mount parts
                     'armed': {'config': garm.ARMED[mh]['configNumber'],
                               'weapons': [fl.hexid(w) for w in garm.ARMED[mh]['weapons']]}

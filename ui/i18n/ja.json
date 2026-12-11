@@ -8641,5 +8641,9 @@
 "Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Xboxでは表示されません（プレイヤーの検証）：ゲームがこのアイテムをキャラクターに一度も表示しなかったため、保存できません。",
 "One piece doesn’t show on Xbox (player test). Take it off to save.": "Xboxで表示されないアイテムがあります（プレイヤーの検証）。保存するには脱いでください。",
 "It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "Xboxで表示されないアイテムが含まれています（プレイヤーの検証）：ゲームがキャラクターに一度も表示しませんでした。この衣装でも拒否されたままです。外してください。",
-"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "編集内のアイテムがXboxで表示されません（プレイヤーの検証）：ゲームがキャラクターに一度も表示しなかったため、何も書き込まれませんでした。外してください。"
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "編集内のアイテムがXboxで表示されません（プレイヤーの検証）：ゲームがキャラクターに一度も表示しなかったため、何も書き込まれませんでした。外してください。",
+"Players report the game can crash when ScooterBrothers delivers this car after it was added. Get it from its garage instead of calling it, and keep a backup of your save before you load it.": "追加したこの車をScooterBrothersが届けるとゲームがクラッシュすることがある、と報告しているプレイヤーがいます。呼び出す代わりにガレージから出してください。読み込む前にセーブデータのバックアップを取ってください。",
+"In a garage": "ガレージ内",
+"A car in a garage shows here when another car holds its spot, or when its spot isn’t one this page lists, so it can still be removed.": "ほかの車がスペースを使っている場合や、そのスペースがこのページの一覧にない場合、ガレージ内の車はここに表示されるので、ここから削除できます。",
+"A player reports that at 40, with every spot full, ScooterBrothers couldn’t deliver cars and the game froze. If you call cars, keep a place or two free.": "40台ですべてのスペースが埋まっているとScooterBrothersが車を届けられず、ゲームがフリーズした、と報告したプレイヤーがいます。車を呼び出すなら、1、2台分の空きを残してください。"
 }
