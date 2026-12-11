@@ -378,7 +378,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('+ bbCount(d.barber) + mcCount(d.mmChar)', a)
         self.assertIn('.concat(mcReview(d.mmChar, s.file))', a)
         self.assertIn("mmChar: 'Wardrobe and gear'", a)
-        self.assertIn('!bbCount(d.barber) && !d.mmChar;', a)
+        self.assertIn('!bbCount(d.barber) && !d.mmChar\n      && !d.charLooks', a)   # (1.58.0: the look, nails and bank cleanup follow)
         self.assertIn('${mcBlock(s, who)}', self._fn_body('wdToolsStage'))
         self.assertIn('d.mmChar?.model', self._fn_body('wdToolsCount'))
         self.assertIn("save_wardrobe_experimental_off: 'Character glitches are experimental", a)
