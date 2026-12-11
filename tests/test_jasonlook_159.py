@@ -151,7 +151,7 @@ class Brows(unittest.TestCase):
         looks don't (her working saves wear none); the player's own brows never."""
         n = 0
         for (who, pid), p in L.PRESETS.items():
-            if pid == 'own' or p.get('confirmed') or p['src'] == 'story':
+            if pid == 'own' or p.get('cw') or p['src'] == 'story':      # (1.59.1: a community save's look wears its save's)
                 continue
             worn = [k for k, _ in p['worn']]
             brows = [k for g in L.GROUPS for k, _ in p[g] if L.ROLES.get(k) == 'brows' and k not in C.OWN[who]]

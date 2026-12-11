@@ -139,11 +139,13 @@ class Data(unittest.TestCase):
                 self.assertEqual(p['body'], [], p['id'])
 
     def test_one_face_per_look(self):
-        """No two looks of one body share a head, and none is the player's own: the page can tell which look is on."""
+        """No two looks of one body share a head, and none is the player's own: the page can tell which look is on.
+        (1.59.1: a community save's look can hold another look's head kit, Niko Bellic's save Kodak's; read() tells
+        them apart by the share of each look's kits the records hold, test_nikonicole_1591.)"""
         for who in L.WHO:
             seen = {}
             for (w, pid), p in L.PRESETS.items():
-                if w != who or pid == 'own' or p.get('src') == 'story':
+                if w != who or pid == 'own' or p.get('src') == 'story' or p.get('community'):
                     continue
                 for k, _ in p['face']:
                     if role(who, k) == 'head' and k not in C.OWN[who]:
@@ -219,12 +221,12 @@ class Write(unittest.TestCase):
     def test_own_back_and_over_another(self):
         """A generated look over a hand-made one, then the game's own look ('own') without a copy: hers again."""
         b = CL.save()
-        nicole = next(p for p in GEN if p['id'] == 'nicole')
+        ali = next(p for p in GEN if p['id'] == 'ali')           # (Nicole until 1.59.1, now a community save's look)
         out, _ = L.apply(b, {'experimental': True, 'lucia': {'preset': 'vicki'}})
-        out, _ = L.apply(out, {'experimental': True, 'lucia': {'preset': 'nicole'}})
-        self.assertEqual(L.read(out)['characters']['lucia']['now'], 'nicole')
+        out, _ = L.apply(out, {'experimental': True, 'lucia': {'preset': 'ali'}})
+        self.assertEqual(L.read(out)['characters']['lucia']['now'], 'ali')
         new = {k for k, _ in CL.kits(out, 'lucia', CL.LOOK)}
-        self.assertTrue({k for k, _ in nicole['face']} <= new)
+        self.assertTrue({k for k, _ in ali['face']} <= new)
         back, _ = L.apply(out, {'experimental': True, 'lucia': {'preset': 'own'}})
         self.assertEqual(L.read(back)['characters']['lucia']['now'], 'own')
 
@@ -269,10 +271,10 @@ class Api(unittest.TestCase):
         g = L.generated()
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
-        x = next(p for p in g['lucia'] if p['id'] == 'nicole')
+        x = next(p for p in g['lucia'] if p['id'] == 'ali')     # (Nicole until 1.59.1, now a community save's look)
         self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left'})
-        nicole = L.PRESETS[('lucia', 'nicole')]
-        kits = [k if s == L.BASE else '%s.%s' % (k, s) for k, s in nicole['outfit'] if s in L.OUTFIT_STATES]
+        ali = L.PRESETS[('lucia', 'ali')]
+        kits = [k if s == L.BASE else '%s.%s' % (k, s) for k, s in ali['outfit'] if s in L.OUTFIT_STATES]
         self.assertEqual(x['outfit']['kits'], ' '.join(kits))
         self.assertLess(len(json.dumps(g)), 500_000)
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
