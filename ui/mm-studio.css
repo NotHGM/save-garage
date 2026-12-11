@@ -116,7 +116,7 @@ body.st-open { overflow: hidden; }
 
 /* the parts panel on the right: the sections as the Garage's segmented tabs, then the list */
 .st-panel { grid-column: 3; grid-row: 2; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.st-rail { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; margin: var(--sg-space-2); padding: .25rem;
+.st-rail { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; margin: var(--sg-space-2); padding: .25rem;
   border-radius: var(--sg-radius-md); background: var(--sg-surface-sunken); border: 1px solid var(--sg-line-1); }
 .st-rail-b { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 0; min-height: 2.25rem; padding: .3rem .35rem;
   border: 1px solid transparent; border-radius: calc(var(--sg-radius-md) - 3px); background: transparent; color: var(--sg-text-2); white-space: nowrap;
@@ -305,3 +305,20 @@ body.st-open { overflow: hidden; }
   .st-fold .icon, .st-car, .st-row, .st-opt, .st-rail-b, .st-chip, .st-icon { transition: none; }
   .st-done:active { transform: none; }
 }
+
+/* 1.57.1: the first-open card on how the studio works, the Experimental nudge, the trunk, the 3D preview tags */
+.st-tips { flex: none; margin: 0 var(--sg-space-2) var(--sg-space-2); padding: .65rem .9rem .75rem; max-height: 42vh; overflow-y: auto; border-radius: var(--sg-radius-md);
+  border: 1px solid rgb(253 93 98 / .4); background: linear-gradient(180deg, rgb(250 40 137 / .08), transparent), var(--sg-surface-1); }
+.st-tips .st-gh { margin-top: 0; }
+.st-tips .st-gh .icon { width: 1rem; height: 1rem; color: var(--sg-flamingo); }
+.st-tips #st-tips-h { display: inline-flex; align-items: center; gap: .4rem; }
+.st-tips ul { margin: .15rem 0 .2rem; padding-inline-start: 1.1rem; display: grid; gap: .3rem; color: var(--sg-text-2); font-size: var(--sg-text-label); line-height: 1.45; max-width: var(--sg-measure); }
+.st-help[aria-pressed="true"] { border-color: var(--sg-text-accent); color: var(--sg-text-1); }
+.st-nudge { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin: 0 var(--sg-space-3) .4rem; padding: .45rem .7rem; border-radius: var(--sg-radius-sm);
+  border: 1px solid rgb(246 215 50 / .32); background: rgb(246 215 50 / .06); color: var(--sg-text-2); font-size: var(--sg-text-label); line-height: 1.4; }
+.st-gh .icon { width: 1rem; height: 1rem; color: var(--sg-text-3); }
+.st-trunk-go { border-color: var(--sg-line-2); }
+.st-list > .st-trunk-go { grid-column: 1 / -1; }
+.st-list.st-list-1 { grid-template-columns: minmax(0, 1fr); }
+.st-opt-t { display: grid; min-width: 0; text-align: start; line-height: 1.25; }
+.st-opt-sub { font-size: .72rem; font-weight: 500; color: var(--sg-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

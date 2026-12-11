@@ -113,7 +113,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("['merge', 'Car Editor Studio', 'wrench'", self.app)
         self.assertIn("if ((sub === 'merge' || sub === 'studio') && !ST.on) { stOpen(S.ga.sub); gaRender(); return; }", self.app)
         self.assertIn("if (!ST.on) ST.from = ST_BACK.includes(sub) ? sub : 'mine';", self.app)
-        self.assertIn("['plate', 'Plate', 'tag'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']]", self.app)
+        self.assertIn("['plate', 'Plate', 'tag'], ['trunk', 'Trunk', 'trunk'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']]", self.app)   # 1.57.1: Trunk
 
     def test_not_drawn_merges_stay_out_of_the_3d_assembly(self):
         self.assertIn('!m.hidden && !m.gone && !m.nodraw', self.app)

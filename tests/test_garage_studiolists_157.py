@@ -164,7 +164,7 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   assert.match(h, /data-slot="bumper_f" data-p="0000000b" >/);
   assert.match(h, /More options of this car/);
   // the data's third option is saved as words (1.57.0, Experimental, which is on here)
-  assert.match(h, /data-act="st-chpick" data-slot="bumper_f" data-p="0000000c" >\\s*<span class="st-opt-n" data-no-i18n>Option 3<\\/span><span class="st-tag">Not shown in 3D<\\/span>/);
+  assert.match(h, /data-act="st-chpick" data-slot="bumper_f" data-p="0000000c" >\\s*<span class="st-opt-t"><span class="st-opt-n" data-no-i18n>Option 3<\\/span><span class="st-opt-sub">No 3D preview for this one<\\/span><\\/span>/);   // 1.57.1: the note under the name
   assert.match(h, /data-p="0000000b" >[\\s\\S]*?Also on: Elegy/);
   // the unnamed list, number-sorted by the data's names
   ST.slot = 'c0ffee00'; h = stEditor(s, {});

@@ -1799,8 +1799,11 @@
     }
   }
   function foldWarnings() {
-    // key-busy: the Send back step's "don't delete your PS5 save yet" is never folded (1.56.0)
-    const list = $$('.callout', main).filter(el => !el.matches('.info, .ok, [role="alert"], .key-busy') && !el.closest('details, .wdx-root, [data-job], [data-stall], [data-fw-check], [data-pick-msg], .job, .help-groups, .pending, dialog') && el.getClientRects().length);
+    // key-busy: the Send back step's "don't delete your PS5 save yet" is never folded (1.56.0). 1.57.1 (Discord,
+    // .pedro22.: "where is the box"): nor is a callout with a tick box in it (the Send back step's "I understand", which
+    // the Send button waits for, was folded under a one-line summary whenever another warning was on the page) or the
+    // "Your save is ready to send" card (a good news status, not a warning)
+    const list = $$('.callout', main).filter(el => !el.matches('.info, .ok, [role="alert"], .key-busy, [data-send-safe], [data-send-prep]') && !el.querySelector('input[type="checkbox"], input[type="radio"]') && !el.closest('details, .wdx-root, [data-job], [data-stall], [data-fw-check], [data-pick-msg], .job, .help-groups, .pending, dialog') && el.getClientRects().length);
     if (list.length < 2) return;
     const rank = el => el.matches('.danger, .signin-first') ? 0 : 1;
     const keep = list.reduce((a, b) => rank(b) < rank(a) ? b : a);
@@ -14811,7 +14814,10 @@
   const ST = {on: false, from: '', cat: 'body', slot: '', q: '', y: 0, back: 0, all: false, hist: [], fut: [], toast: null};
   const ST_MINE = 'Car Editor Studio (My Mods) is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage. A pick here is the Mod shop’s own edit and is written the same way. Keep a backup of your save.';
   const ST_CATS = [['car', 'Car', 'car'], ['presets', 'Presets', 'sparkles'], ['paint', 'Paint', 'palette'], ['wheels', 'Wheels', 'gauge'], ['body', 'Body', 'car'],
-    ['lights', 'Lights', 'sparkles'], ['interior', 'Interior', 'user'], ['plate', 'Plate', 'tag'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']];
+    ['lights', 'Lights', 'sparkles'], ['interior', 'Interior', 'user'], ['plate', 'Plate', 'tag'], ['trunk', 'Trunk', 'trunk'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']];
+  // 1.57.1: the Trunk section (Discord: "the trunk editor doesn't appear in the new car editor"): the car's trunk at a
+  // glance and the way to the Trunks tab on this car, for every car, where 1.57.0 had a row under Car for a car whose
+  // trunk the save holds only
   // the Mod shop's groups (GE_GROUPS, with their own headings) in the studio's sections; the livery and the interior
   // finishes have sections of their own, any slot no group lists goes under More
   const ST_GROUPS = {paint: [['livery', 'Livery'], ['finish', 'Part finishes']], wheels: [['wheels', 'Wheels']],
@@ -14903,28 +14909,45 @@
       // choice (E.wt) through the same menu (geSelect 'wt'); the part fitted and the factory part always stay listed
       const types = own.some(o => o.type) ? GE_WHEEL_TYPES.filter(([t]) => own.some(o => o.type === t)) : [];
       const wt = types.length > 1 ? (E.wt || {})[car.id + ':' + sl.slot] || '' : '';
-      const ownShown = wt ? own.filter(o => o.type === wt || o.p === cur || (sl.stock || []).includes(o.p)) : own;
+      // 1.57.1: the plate designs' group filter (1.57.0 PLATES, the Mod shop's E.plg through geSelect 'plg'), lost when
+      // the Mod shop's plate pictures became the studio's list
+      const plGroups = sl.slot === 'plate_front_rear' ? gePlateGroups(s.file).filter(g => own.some(o => gePlate(s.file, o.p)?.group === g.key)) : [];
+      const plg = plGroups.length > 1 && plGroups.some(g => g.key === E.plg) ? E.plg : '';
+      const ownShown = own.filter(o => (!wt || o.type === wt) && (!plg || gePlate(s.file, o.p)?.group === plg) || o.p === cur || (sl.stock || []).includes(o.p));
       const locked = lockedSl(sl);
       const rest = (cd?.o?.[sl.slot] || []).filter(p => !ownSet.has(p)).map((p, i) => ({p, i: own.length + i, label: stName(s.file, p) || T(`Option ${own.length + i + 1}`)}));
       const sortL = l => { const by = new Map(l.map(o => [o.p, o])); return stNumSort(l.map(o => o.p), p => by.get(p).label).map(p => by.get(p)); };
       const hit = o => !q || o.label.toLowerCase().includes(q);
       const tryOn = sl.extra && car.kind === 'model';
-      const list = [...(((sl.nullable !== false || forceOn) && !sl.extra) || tryOn ? [{p: '', label: T('Factory'), i: -1}] : []), ...sortL(sl.extra ? rest : ownShown)].filter(hit);
+      // 1.57.1: the part on the car when neither list has it (a part another editor or the game put there), ticked and
+      // named as the row names it, as the Mod shop's list showed it ("A part not in the list")
+      const known = new Set([...own, ...rest].map(o => o.p)), odd = cur != null && cur !== '' && !known.has(cur) ? [{p: cur, label: info.name(sl, cur), i: -2, odd: true}] : [];
+      const list = [...(((sl.nullable !== false || forceOn) && !sl.extra) || tryOn ? [{p: '', label: T('Factory'), i: -1}] : []), ...odd, ...sortL(sl.extra ? rest : ownShown)].filter(o => o.odd || hit(o));
+      // 1.57.1 (Discord: plate frames, wheels and liveries "don't spawn when clicked"): an option the 3D view can't draw on
+      // this car says so, as the Mod shop's list did (G3D hasModel on the car's own 3D model; the Mod shop's shared lists
+      // of rims, plate frames and liveries are mostly other cars' parts), besides the studio data's own. A list most of
+      // whose options lack one says it once, as the Mod shop did; a list the 3D view can't draw at all says that instead
+      const lacks = p => !!p && (!!cd?.n3d || no3d.has(p) || (sl.model3d !== false && !!src.gv && !!G3D_MOD_SYNC && !G3D_MOD_SYNC.hasModel(src.gv, p)));
+      const every3 = [...own, ...rest].map(o => o.p), noList3d = unseen(sl) || sl.slot === 'plate_front_rear';   // plate designs are never drawn
+      const mostLack = !noList3d && every3.length > 8 && every3.filter(lacks).length * 2 > every3.length;
+      const tagLack = p => !noList3d && !mostLack && lacks(p);
       const more = sl.extra ? [] : sortL(rest).filter(hit);
       const stock = sl.stock || [];
       const opt = (o, ok, act = 'st-pick') => opt1(o, ok).replace('data-act="st-pick"', act === 'st-chpick' ? 'data-act="st-chpick"' : 'data-act="st-pick"');
       const opt1 = (o, ok) => {
-        const on = (o.p || null) === (cur ?? null), n = (fit[o.p] || []).filter(m => m !== car.model);
+        const on = (o.p || null) === (cur ?? null), n = o.odd ? [] : (fit[o.p] || []).filter(m => m !== car.model);
         return `<button type="button" class="st-opt${on ? ' is-on' : ''}" role="option" aria-selected="${on}" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(o.p)}" ${ok ? '' : 'disabled'}>
-            ${sl.slot === 'plate_front_rear' && gePlate(s.file, o.p) ? `<img class="st-opt-pl" src="${esc(gePlate(s.file, o.p).img)}" alt="" width="64" height="32" loading="lazy" decoding="async">` : ''}<span class="st-opt-n" data-no-i18n>${esc(o.label)}</span>${o.p && stock.includes(o.p) ? `<span class="st-tag">${esc(T('Factory'))}</span>` : ''}${sl.slot === 'plate_front_rear' && gePlate(s.file, o.p) && !gePlate(s.file, o.p).seen ? `<span class="st-tag">${esc(T('Never seen in a save'))}</span>` : ''}${o.p && (cd?.n3d || no3d.has(o.p)) ? `<span class="st-tag">${esc(T('Not shown in 3D'))}</span>` : ''}${n.length ? `<span class="st-tag st-fit" title="${esc(`${T('Also on')}: ${n.slice(0, 8).map(m => stCarName(X, m)).join(', ')}${n.length > 8 ? ' …' : ''}`)}">${ic('car')}${nf.format(n.length)}</span>` : ''}${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`;
+            ${sl.slot === 'plate_front_rear' && gePlate(s.file, o.p) ? `<img class="st-opt-pl" src="${esc(gePlate(s.file, o.p).img)}" alt="" width="64" height="32" loading="lazy" decoding="async">` : ''}${stOptName(o.label, [sl.slot === 'plate_front_rear' && gePlate(s.file, o.p) && !gePlate(s.file, o.p).seen ? T('Never seen in a save') : '', tagLack(o.p) ? T(ST_NO3D) : mostLack && o.p && !lacks(o.p) ? T('Shown in 3D') : ''])}${o.p && stock.includes(o.p) ? `<span class="st-tag">${esc(T('Factory'))}</span>` : ''}${n.length ? `<span class="st-tag st-fit" title="${esc(`${T('Also on')}: ${n.slice(0, 8).map(m => stCarName(X, m)).join(', ')}${n.length > 8 ? ' …' : ''}`)}">${ic('car')}${nf.format(n.length)}</span>` : ''}${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`;
       };
       panel = `<div class="st-ph"><button type="button" class="st-back" data-act="st-close-list" aria-label="${esc(T('Back'))}">${ic('chevron-right')}</button><h3>${esc(stSlotText(sl))}</h3><span class="st-ph-n">${nf.format(own.length + rest.length)}</span></div>
         <label class="st-search">${ic('search')}<input type="search" data-st-q value="${esc(ST.q)}" placeholder="${esc(T('Search parts…'))}" autocomplete="off"></label>
+        ${plGroups.length > 1 ? `<label class="st-wt"><span>${esc(T('Plate group'))}</span><select data-ge-sel="plg"><option value="">${esc(T('All plates'))} (${nf.format(own.length)})</option>${plGroups.map(g => `<option value="${esc(g.key)}"${g.key === plg ? ' selected' : ''}>${esc(T(g.label))}</option>`).join('')}</select></label>` : ''}
         ${types.length > 1 ? `<label class="st-wt"><span>${esc(T('Wheel type'))}</span><select data-ge-sel="wt" data-ge-wt-slot="${esc(sl.slot)}"><option value="">${esc(T('All wheel types'))}</option>${types.map(([t, name]) => `<option value="${esc(t)}"${t === wt ? ' selected' : ''}>${esc(T(name))}</option>`).join('')}</select></label>` : ''}
         ${car.kind === 'car' ? `<div class="st-was"><span>${esc(T('In your save'))}: <b data-no-i18n>${esc(info.name(sl, info.now(sl)))}</b></span>${info.changed(sl) ? `<button type="button" class="st-chip" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(info.now(sl) ?? '')}" ${(live && !locked) || stCh(s, car, sl.slot) ? '' : 'disabled'}>${ic('restore')}${esc(T('Reset'))}</button>` : ''}</div>` : ''}
         ${sl.extra && chOk ? `<p class="st-note">${esc(T(ST_EXTRA_SAVE))} ${esc(T(ST_X_NOTE))}</p>${mmX() ? '' : `<p class="st-note">${esc(T(MM_X_OFF))}</p>`}` : sl.extra ? `<p class="st-note">${esc(T(tryOn ? ST_EXTRA_TRY : ST_EXTRA_NOTE))}</p>` : live ? '' : `<p class="st-note">${esc(T(ST_NO_WRITE))}</p>`}
-        ${unseen(sl) ? `<p class="st-note">${esc(T('The 3D view can’t draw this list, so a pick doesn’t change the car on screen.'))}</p>` : ''}
-        <div class="st-list" role="listbox" aria-label="${esc(stSlotText(sl))}">${list.map(o => sl.extra && chOk ? opt(o, mmX() || (o.p || null) === (cur ?? null), 'st-chpick') : opt(o, sl.extra ? tryOn : live && !locked)).join('') || (more.length ? '' : `<p class="st-note">${esc(T('No part matches.'))}</p>`)}
+        ${noList3d ? `<p class="st-note">${esc(T(sl.slot === 'plate_front_rear' ? 'Plate designs aren’t drawn in 3D: the picture next to each one shows it.' : 'The 3D view can’t draw this list, so a pick doesn’t change the car on screen.'))}</p>`
+          : mostLack ? `<p class="st-note">${esc(T(live && car.kind !== 'model' && !sl.extra ? 'Most of these have no 3D model yet, so the car is shown without them. They are still fitted when you save.' : 'Most of these have no 3D model yet, so the car is shown without them.'))}</p>` : ''}
+        <div class="st-list${sl.slot === 'plate_front_rear' ? ' st-list-1' : ''}" role="listbox" aria-label="${esc(stSlotText(sl))}">${list.map(o => sl.extra && chOk ? opt(o, mmX() || (o.p || null) === (cur ?? null), 'st-chpick') : opt(o, sl.extra ? tryOn : live && !locked)).join('') || (more.length ? '' : `<p class="st-note">${esc(T('No part matches.'))}</p>`)}
         ${more.length ? `<h4 class="st-gh">${esc(T('More options of this car'))} <span class="st-only">${esc(T(chOk ? 'Experimental' : 'Shown only, not written'))}</span></h4>${chOk ? `<p class="st-note">${esc(T('The Mod shop doesn’t sell these for this car. A pick is saved as the car’s part words.'))} ${esc(T(ST_X_NOTE))}</p>` : ''}${more.map(o => chOk ? opt(o, mmX(), 'st-chpick') : opt(o, false)).join('')}` : ''}</div>`;
     } else {
       const k = ST.cat;
@@ -14959,7 +14982,7 @@
             <p class="st-card-s m3d-src">${src.gv || src.one ? `<span>${esc(T('Model from Save Garage 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.` : src.wait ? '<span>Looking for a 3D model…</span>' : '<span>No 3D model yet.</span>'}</p></div>
           ${stStatsUi(s, car)}
           ${car.kind === 'car' ? gaCondCtl(s.file, car.v) : ''}
-          ${trunk ? `<button type="button" class="st-row" data-act="st-exit" data-to="trunks"><span class="st-row-n">${ic('trunk')}${esc(T('Trunk'))}</span><span class="st-row-v">${esc(T('Opens the Trunks tab'))}</span>${ic('chevron-right')}</button>` : ''}
+          ${trunk ? `<button type="button" class="st-row" data-act="st-exit" data-to="trunks" data-guid="${esc(car.v.guid || '')}"><span class="st-row-n">${ic('trunk')}${esc(T('Trunk'))}</span><span class="st-row-v">${esc(T('Opens the Trunks tab'))}</span>${ic('chevron-right')}</button>` : ''}
           ${stHandUi(car)}
           ${stHmvUi(s, car, X)}
           <p class="st-note">${esc(T(GE_EXP))} ${esc(T('Save edits, at the bottom of the page, writes them.'))}</p>
@@ -14968,6 +14991,7 @@
         presets: stPreUi(s, car, live, X) + stPresetUi(s, car),
         lights: `${car.kind === 'add' && canWrite ? `<div class="st-siren">${gaSirenCtl(s.file, null, car.key, car.a)}</div>` : ''}<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`,
         plate: stPlateUi(s, car),
+        trunk: k === 'trunk' ? stTrunkUi(s, car) : '',
         more: `${stStatsUi(s, car)}<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>${stDetails(s, car)}`,
       }[k] || '');
       const empty = !groups && !extra ? `<p class="st-note">${esc(T(info.slots.length || geSlots(s.file, car.model) ? 'Nothing to change here on this car.' : 'Looking up this car’s parts…'))}</p>` : '';
@@ -14980,6 +15004,9 @@
         <span class="st-car-t"><span class="st-car-n" data-no-i18n>${esc(c.label)}</span><span class="st-car-s">${esc(c.where)}</span></span>${n ? '<span class="st-car-dot"></span>' : ''}</button>`; }).join('');
     const cam = (a, label, icon) => `<button type="button" data-act="ge-3d" data-do="${a}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T(label))}" title="${esc(T(label))}">${icon}</button>`;
     const toast = ST.toast && Date.now() - ST.toast.at < 5000 ? `<div class="st-toast" role="status"><span data-no-i18n>${esc(ST.toast.text)}</span>${ST.toast.plain ? '' : `<button type="button" data-act="st-undo">${esc(T('Undo'))}</button>`}</div>` : '';
+    // 1.57.1: with Experimental off a car's own parts are greyed out in every section, while the switch is under Car
+    // only: each other section of a car that could be written says so once, with the way to the switch
+    const expNudge = car.kind !== 'model' && canWrite && !expOn && ST.cat !== 'car' && !ST.all ? `<div class="st-nudge" role="note"><span>${esc(T('Experimental is off, so this car’s own parts can only be tried on in 3D.'))}</span><button type="button" class="st-chip" data-act="st-cat" data-cat="car">${esc(T('Turn it on under Car'))}</button></div>` : '';
     const pills = `${stCount(s, car) && car.kind !== 'model' ? `<span class="st-pill is-ed">${esc(T('Edited'))}</span>` : ''}${car.kind === 'model' ? `<span class="st-pill">${esc(T('Try it on'))}</span>` : ''}`;
     return `<div class="group ge st" data-st>
       <header class="st-top">
@@ -14988,6 +15015,7 @@
         <span class="st-title"><b data-no-i18n>${esc(car.label)}</b><span class="st-kicker">${esc(car.where)}</span>${pills}</span>
         <span class="st-sp"></span>
         <span class="st-count">${esc(T('Changes'))} <b>${nf.format(total)}</b> · ${esc(T('Cars'))} <b>${nf.format(edited)}</b></span>
+        <button type="button" class="st-icon st-help" data-act="st-tips" aria-pressed="${stTipsOn()}" aria-label="${esc(T(ST_TIPS_H))}" title="${esc(T(ST_TIPS_H))}">${ic('info')}</button>
         <span class="st-ur"><button type="button" class="st-icon" data-act="st-undo" ${ST.hist.length ? '' : 'disabled'} aria-label="${esc(T('Undo'))}" title="${esc(T('Undo'))}">${ic('restore')}</button><button type="button" class="st-icon st-redo" data-act="st-redo" ${ST.fut.length ? '' : 'disabled'} aria-label="${esc(T('Redo'))}" title="${esc(T('Redo'))}">${ic('restore')}</button></span>
         <button type="button" class="st-done" data-act="st-exit">${ic('check')}${esc(T('Done'))}</button>
       </header>
@@ -14998,9 +15026,26 @@
         <p class="st-msg${GE.err ? ' is-err' : ''}" role="status" aria-live="polite">${esc(GE.msg)}</p>
         ${toast}
       </section>
-      <aside class="st-panel"><nav class="st-rail" aria-label="${esc(T('Sections'))}">${rail}</nav>${panel}</aside>
+      <aside class="st-panel"><nav class="st-rail" aria-label="${esc(T('Sections'))}">${rail}</nav>${stTipsOn() ? stTips() : ''}${expNudge}${panel}</aside>
     </div>`;
   }
+  // 1.57.1 FIRST OPEN (Discord: "idk how to use in new ui"): a short card on how the studio works, on top of its sections
+  // until Got it (kept in localStorage, so once per computer), and again from the (i) button in the top bar
+  const ST_TIPS_KEY = 'save-garage-studio-tips', ST_TIPS_H = 'How the Car Editor Studio works';
+  const stTipsOn = () => { if (ST.tips == null) { try { ST.tips = localStorage.getItem(ST_TIPS_KEY) !== '1'; } catch { ST.tips = true; } } return ST.tips; };
+  const stTips = () => `<section class="st-tips" aria-labelledby="st-tips-h"><h4 class="st-gh"><span id="st-tips-h">${ic('info')}${esc(T(ST_TIPS_H))}</span>
+      <button type="button" class="st-chip st-gh-act st-tips-ok" data-act="st-tips-ok">${ic('check')}${esc(T('Got it'))}</button></h4>
+      <ul>${['Pick a car on the left. It is shown in 3D in the middle.',
+        'The tabs above hold its parts: Paint (paint, livery, finishes), Wheels, Body (bumpers, spoiler, hood, roof), Lights (lights and window tint), Interior, Plate (plate text, design and frame), Trunk, Merge (parts from other cars) and More (engine and other parts).',
+        'Car has the Experimental switch, Force any part, Undo changes to this car and the 3D view’s look.',
+        'Click a row to open its list, then a part to fit it. Undo and Redo are at the top, Done closes the studio.',
+        'Nothing is written until you select Save edits at the bottom of the page.'].map(t => `<li>${esc(T(t))}</li>`).join('')}</ul></section>`;
+  // 1.57.1: an option of a part list the 3D view can't draw on this car (it is still fitted when you save)
+  const ST_NO3D = 'No 3D preview for this one';
+  // an option's name, with its notes (Never seen in a save, No 3D preview for this one) on a small second line under it,
+  // as a row's are, so neither they nor the name are cut off
+  const stOptName = (label, notes) => { const tg = notes.filter(Boolean);
+    return tg.length ? `<span class="st-opt-t"><span class="st-opt-n" data-no-i18n>${esc(label)}</span><span class="st-opt-sub">${esc(tg.join(' · '))}</span></span>` : `<span class="st-opt-n" data-no-i18n>${esc(label)}</span>`; };
   const ST_NO_WRITE = 'This car’s parts can’t be written here. Turn on Experimental at the top of the Garage tab, or pick a car parked in a garage spot.';
   const ST_EXP_FIX = 'Turn on Experimental here to change this car’s own parts too. You can try them on in 3D without it.';
   // 1.57.0 (studiomerge): the Mod shop's reasons a car's parts can't be written, and how to fix it: [why, fix] or ['', '']
@@ -15017,6 +15062,10 @@
   }
   // the plate: the Garage's own plate editor (gaPlateCtl, the one Customize under Your garages shows), so a plate changed
   // here or there is the same edit; read-only with the reason where the save can't take one (the Mod shop's, 1.53.0)
+  // 1.57.1 (Discord, raphhh_: "my custom name get spaced out"): why a short plate has a gap. The game lays a plate out in
+  // 8 places with its state emblem over the 4th and 5th (garage.py PLATES, PS5-tested), and so does Save Garage: a word
+  // of 4 to 6 is split either side of the emblem, a short half padded toward it; nothing is added or trimmed besides
+  const ST_PLATE_GAP = 'A GTA VI plate has 8 places with the state emblem in the middle. Up to 3 letters or numbers go on each side of it, so a shorter word keeps a gap, as the game’s own plates do. 8 in a row (like PARTYGRL) fill the whole plate.';
   function stPlateUi(s, car) {
     const pv = car.kind === 'car' ? car.v : null;
     if (!pv) return '';
@@ -15024,9 +15073,23 @@
     return `<h4 class="st-gh">${esc(T('Plate text'))}${pv.plateEdit && pv.plateTested === false ? ` ${riskTag('experimental')}` : ''}
         ${pv.plateEdit && pv.key ? `<button type="button" class="st-chip st-gh-act" id="ga-plate-reset-${esc(pv.key)}" data-act="ga-plate-reset" data-key="${esc(pv.key)}"${pedited ? '' : ' hidden'}>${ic('restore')}${esc(T('Reset'))}</button>` : ''}</h4>
       <span class="vh" id="st-car-n" data-no-i18n>${esc(car.label)}</span>
-      <div class="st-plate">${pv.plateEdit && pv.key ? gaPlateCtl(s.file, pv, 'st-car')
+      <div class="st-plate">${pv.plateEdit && pv.key ? gaPlateCtl(s.file, pv, 'st-car') + `<p class="st-note">${esc(T(ST_PLATE_GAP))}</p>`
         : pv.record && pv.plate ? `<span class="ga-plate-pv ga-plate-ro" data-no-i18n dir="ltr" title="${esc(T('As the game shows it'))}">${gaPlatePic(pv.plate)}</span><p class="st-note">${esc(T(GA_PLATE_WHY[pv.plateWhy] || GA_PLATE_WHY.layout))}</p>`
         : `<p class="st-note">${gaNoPlate(pv)} ${esc(T(GA_NO_PLATE_HELP[gaNoPlateKind(pv)]))}</p>`}</div>`;
+  }
+  // 1.57.1 TRUNK: the car's trunk (garage.py TRUNKS, the Trunks tab's own state: its size and the slots used, edits
+  // waiting to be saved counted in) and the button to the Trunks tab on this car. The trunk is edited there, as in 1.57.0
+  function stTrunkUi(s, car) {
+    const head = `<h4 class="st-gh">${ic('trunk')}${esc(T('Trunk'))}</h4>`;
+    if (car.kind === 'model') return `${head}<p class="st-note">${esc(T('Add this car to give it a trunk. The Trunks tab edits the trunks of the cars in your save and of the ones being added.'))}</p>`;
+    const v = car.kind === 'car' ? car.v : gaTrunkNew(s.file).find(x => x.pick === car.a);
+    if (!v?.guid) return `${head}<p class="st-note">${esc(T('This car has no trunk Save Garage can edit.'))}</p>`;
+    const st = gaTrunkState(s.file, v);
+    return `${head}<div class="st-card"><div class="st-card-k">${esc(T(st.size ? 'Trunk slots used' : 'No trunk yet'))}</div>
+        ${st.size ? `<div class="st-card-v" data-no-i18n>${nf.format(st.slots.length)} / ${nf.format(st.size)}</div>` : ''}
+        ${st.dirty ? `<div class="st-card-s">${esc(T('Trunk changes wait for Save edits.'))}</div>` : ''}</div>
+      <button type="button" class="st-row st-trunk-go" data-act="st-exit" data-to="trunks" data-guid="${esc(v.guid)}"><span class="st-row-n">${ic('trunk')}${esc(T(st.size ? 'Edit this car’s trunk' : 'Give this car a trunk'))}</span><span class="st-row-v">${esc(T('Opens the Trunks tab'))}</span>${ic('chevron-right')}</button>
+      <p class="st-note">${esc(T('The trunk’s size, its bags and what is in them are changed in the Trunks tab. Car Editor Studio, next to it, brings you back here.'))}</p>`;
   }
   // Show details: each slot's game name and the part hashes, for a bug report (never translated; the Mod shop's)
   function stDetails(s, car) {
@@ -15395,7 +15458,7 @@
       return `${back('st-mg-cat', `${nameOf(sl)} · ${stCarName(X, from)}`)}
         ${fit ? `<p class="st-note">${esc(T(ST_X_NOTE))}</p>${mmX() ? '' : `<p class="st-note">${esc(T(MM_X_OFF))}</p>`}` : ''}
         <div class="st-list${ws !== dc.o[sl] ? ' st-down' : ''}" style="--n:${Math.ceil(ws.length / 2)}" role="listbox" aria-label="${esc(nameOf(sl))}">${ws.map((w, i) => { const on = onW.has(w);
-          return `<button type="button" class="st-opt${on ? ' is-on' : ''}" role="option" aria-selected="${on}" data-act="st-mg-pick" data-m="${from}" data-slot="${esc(sl)}" data-w="${w}"${on || live ? '' : ' disabled'}><span class="st-opt-n" data-no-i18n>${esc(stName(s.file, w) || `${T('Option')} ${i + 1}`)}</span>${fac.has(w) ? `<span class="st-tag">${esc(T('Its factory part'))}</span>` : ''}${dc.n3d || no3d.has(w) ? `<span class="st-tag">${esc(T('Not shown in 3D'))}</span>` : ''}${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`; }).join('')}</div>`;
+          return `<button type="button" class="st-opt${on ? ' is-on' : ''}" role="option" aria-selected="${on}" data-act="st-mg-pick" data-m="${from}" data-slot="${esc(sl)}" data-w="${w}"${on || live ? '' : ' disabled'}>${stOptName(stName(s.file, w) || `${T('Option')} ${i + 1}`, [dc.n3d || no3d.has(w) ? T(ST_NO3D) : ''])}${fac.has(w) ? `<span class="st-tag">${esc(T('Its factory part'))}</span>` : ''}${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`; }).join('')}</div>`;
     }
     const by = new Map();
     for (const sl of Object.keys(dc.o).filter(k => dc.o[k].length)) { const g = ST_EXTRA_GROUP.find(([re]) => re.test(sl))?.[1] || 'other'; if (!by.has(g)) by.set(g, []); by.get(g).push(sl); }
@@ -15756,9 +15819,12 @@
       ST.on = false; ST.slot = ''; ST.all = false; document.body.classList.remove('st-open');
       // to: 'merge' the Merge Cars Workbench, 'trunks' the car's trunk (the Trunks tab); else the tab it came from
       S.ga.sub = b.dataset.to === 'merge' ? 'merge' : b.dataset.to === 'trunks' ? 'trunks' : ST_BACK.includes(ST.from) ? ST.from : 'mine';
+      if (b.dataset.to === 'trunks' && b.dataset.guid) S.ga.trunkGuid = b.dataset.guid;   // 1.57.1: the Trunks tab on this car
       if (b.dataset.to === 'merge') MMT.tab = 'donor';
       gaRender(); $(`#ga-tab-${S.ga.sub}`)?.focus({preventScroll: true}); return;
     }
+    if (a === 'st-tips') { ST.tips = !stTipsOn(); geRefresh(); return; }
+    if (a === 'st-tips-ok') { ST.tips = false; try { localStorage.setItem(ST_TIPS_KEY, '1'); } catch { /* full or private */ } geRefresh(); main.querySelector('.st .st-help')?.focus({preventScroll: true}); return; }
     if (a === 'st-cat') { ST.all = false; ST.hmv = ''; ST.cat = b.dataset.cat; ST.slot = ''; ST.q = ''; ST.y = 0; geRefresh(); return; }
     if (a === 'st-all') { ST.all = !ST.all; ST.y = 0; geRefresh(); if (ST.all) main.querySelector('.st-panel .st-opt.is-on')?.scrollIntoView({block: 'center'}); return; }
     if (a === 'st-pickcar') { S.ga.ge.sel = 'm:' + b.dataset.m; ST.all = false; ST.slot = ''; ST.q = ''; ST.y = 0; geRefresh(); return; }
