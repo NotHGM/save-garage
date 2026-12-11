@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Body sliders (charlooks.py BODY SLIDERS, My Mods by expcodes): the table, the pick's checks, and what a pick does to
+"""Body sliders (charlooks.py BODY SLIDERS, from expcodes' fork): the table, the pick's checks, and what a pick does to
 a look record's kits."""
 import os
 import sys

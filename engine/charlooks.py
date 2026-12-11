@@ -614,14 +614,16 @@ def reskin(who, kits, preset, parts):
     return out
 
 
-# BODY SLIDERS (My Mods by expcodes, experimental): the game's body-shape table gives every body control (chest volume,
+# BODY SLIDERS (from expcodes' fork, PR #332, experimental, not tested on a console yet): the game's body-shape table gives every body control (chest volume,
 # weight of the butt, muscle of the biceps ...) one kit per amount, on a control layer of its own (bodysliders.json:
 # 'sliders' [{id: the layer, name, opts: [[amount, kit]]}], 'layers' {kit: layer} for every body-shape kit of the kit
 # catalogue). A slider pick is {layer: kit, or '' to take that control's kit out}: in every look record the kits of
 # the picked layers go and the picked kits go in after the record's last body-shape kit, in layer order. The rest of
 # the body stays (the build, the other controls, skin, hands and feet), so the amounts add to the build's own.
 # A pick can come with a look (written onto that look's body) or alone. Putting the own look back takes them out with
-# the rest of the body.
+# the rest of the body. A pick alone may carry 'size' (the length of the file the own look's copy was kept from): taking
+# the sliders out then gives that file back byte for byte, as a restore does (only the zero padding at the end moves).
+# Every kit on a picked layer goes, a body-shape kit the sliders don't offer too: one kit per control.
 try:
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bodysliders.json'), encoding='utf-8') as _f:
         _BS = json.load(_f)
@@ -650,7 +652,7 @@ def body_shape(who, kits, pick):
     if not pick:
         return kits
     new = [(k, BASE) for _layer, k in sorted(pick.items()) if k]
-    rest = [(i, x) for i, x in enumerate(kits) if SLIDER_KITS.get(x[0]) not in pick]
+    rest = [(i, x) for i, x in enumerate(kits) if SHAPE_LAYER.get(x[0]) not in pick]
     shaped = [i for i, (k, _) in enumerate(kits) if k in SHAPE_LAYER]
     if shaped:
         at = shaped[-1] + 1
@@ -695,13 +697,18 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size'} or ('preset' in c and 'restore' in c):
         raise fl.FeatureError('bad_request', who)
     shape = _sliders(who, c['shape']) if 'shape' in c else None          # BODY SLIDERS: with a look, or alone
     if 'preset' not in c and 'restore' not in c:
         if shape is None or 'parts' in c:
             raise fl.FeatureError('bad_request', who)
-        return ('shape', None, None, None, shape)
+        size = c.get('size')                       # the kept copy's file length (a take-out gives that file back)
+        if size is not None and (not isinstance(size, int) or isinstance(size, bool) or not 0 < size < 1 << 31):
+            raise fl.FeatureError('bad_request', who)
+        return ('shape', None, size, None, shape)
+    if 'size' in c:
+        raise fl.FeatureError('bad_request', who)
     if 'restore' in c and shape is not None:
         raise fl.FeatureError('bad_request', who)
     if 'restore' in c:
@@ -1274,7 +1281,7 @@ def apply(b, choice):
         t = t2
         kind, arg, sz = ch[:3]
         size = sz or size
-        pick = ch[4] if len(ch) > 4 else None
+        pick = ch[4] if kind in ('preset', 'shape') else None      # a restore's ch[4] is Jason's barber row
         if kind == 'restore':
             label, what = 'Own look put back (%s)' % P.NAME[who], 'restore'
         elif kind == 'shape':

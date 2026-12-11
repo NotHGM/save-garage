@@ -1081,7 +1081,8 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .cl-parts { border: 0; padding: 0; margin: .75rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
 .cl-parts legend { float: left; font-weight: 600; margin-right: .5rem; color: var(--sg-text-1); }
 .cl-back { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0 .75rem; }
-/* Character looks: body sliders (My Mods by expcodes) */
+/* Character looks: body sliders (from expcodes' fork, PR #332); in NPC swap too (1.59.1) */
+.ns-sliders > .cl-sliders { margin: 0; border: 0; padding: 0; background: none; }
 .cl-sliders { margin: 1rem 0; padding: .75rem 1rem; border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); background: var(--sg-surface-1); }
 .cl-sl-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
 .cl-sl-head h4 { margin: 0; }
