@@ -87,6 +87,48 @@ WHAT IT CHANGES (Lucia's inventory 0 in section d3f59a5e holds every vehicle and
   add's standout checks (experimental, the preset built and verified before anything is written, a standard-garage spot:
   the freed spot must not be a safehouse's parking); no police/variant word goes with a standout.
 
+REMOVING A GARAGE (properties.remove; GitHub #313, LauraWalker07; 1.58.0, EXPERIMENTAL, not tested on a PS5)
+  "properties": {"remove": [property ids]} takes a Vice City Real Estate garage (kind garage, sold, not storyGiven: the
+  twelve garages the website sells) back out of the save, so it is unowned and can be bought in the game. It is the
+  inverse of properties.give, record by record (_apply_unown):
+  * the main list loses the property row and, under it, exactly its containers and garage_0N rows (the layout
+    PROPERTIES names, nothing else under them); Items and ParentGuids are re-numbered and compacted the way removing a
+    car does it (_remove_layout, _remove_inventory, the same _verify_inventory against the expected post-state);
+  * stats: propertiesowned - 1 (every Real Estate garage is counted);
+  * the checking ledger: with "ledger" (default true) one $0 Vice City Real Estate entry Save Garage wrote (exactly the
+    entry _ledger_entry builds, owner Lucia) goes for each garage removed, the newest first. A purchase entry carries
+    no property id (BusinessLabel, owner, amount and balance only), so the entry taken is "a $0 one", not "this
+    garage's". An entry a give dropped from a full list (100) can't come back;
+  * the unlock lists are left as they are. The state is 15 for every Real Estate garage the website has on sale, owned
+    or not (52 corpus saves: 15 for unowned garages in every mid-game save; 0 only for a garage not on sale yet), so 15
+    is what an unowned garage that can be bought reads. A give that raised a garage from 0 to 15 is not undone: the
+    save keeps no record of the old value, and 15 is the state that lets the player buy it.
+  Corpus check (1.58.0): in game-written saves with real Vice City Real Estate purchases in the ledger, a bought
+  garage's id is found only in the inventory (its rows, a parked car's Properties column) and the unlock list, the same
+  places a give writes; no other section names it. Give then remove gives the save back byte for byte when the give
+  did not change the unlock state or drop a ledger entry (tests/test_garage_unown_158.py).
+  Refused, nothing written: not_removable (the story safehouses, Shore Court, the first garage 72254fb4, the stockyard,
+  Del Rio Boulevard, Southside Storage, the edition garages, the impound lots, the story property and the two garages
+  never on sale: the story or an edition gives them); garage_has_cars (a car stands in it, or a car anywhere names it
+  in its Properties column, a phone-list, personal or impounded car whose garage it is: the cars are listed in the
+  detail; move them in the game first, as moving a car to another garage is not offered (other_garage); a car is
+  never deleted); not_given_by_save_garage (_garage_origins can't show Save Garage, or another editor, gave it);
+  garage_layout (its rows are not the game's layout); bad_spot (an add or move names a spot in it in the same edit);
+  bad_request (the same garage given and removed). A garage the save doesn't own is a clean no-op.
+  WHO GAVE IT (_garage_origins): the ledger doesn't say which garage an entry was for, so the origin is shown when the
+  save proves it, else "can't tell":
+  * 'given', 'guids': its rows sit in a block of GUIDs Save Garage allocates (_Guids: the first property of a give
+    exactly GUID_GAP above the GUID below it, the properties of one give back to back); the game's own allocation never
+    leaves that exact gap in the corpus;
+  * 'given', 'zero_entries': the ledger holds at least as many $0 Real Estate entries (Save Garage's) as the save owns
+    Real Estate garages, so none was bought;
+  * 'given', 'full_history': the checking list never dropped an entry (fewer than 100) and holds no paid Real Estate
+    entry: nothing was bought;
+  * 'bought', 'paid_entries': the full history holds as many paid Real Estate entries as the garages left;
+  * 'unknown' otherwise.
+  Only a 'given' garage is removed: for a bought one the price isn't refunded and no PS5 has shown the website sells
+  it again, so it stays (not_given_by_save_garage), as does one the save can't tell.
+
 SHARED CARS (experimental; two cars tested on one PS5, 6 Dec 2026; vehicleshare.py, docs/vehicle-share.md)
   "shared": [{"code": "SGV2-..." (or SGV1-...)} or {"car": {...}}, with "spot" or "replace" and optionally "plate" and "name"] puts a
   car someone shared into a free spot (an add) or a car's spot (a replace: the removal above, then the add in the freed
@@ -1043,6 +1085,7 @@ its own record and plate, then change that plate with the parked-car plate edit 
 the game spawns a car without a record (it makes one for an undelivered edition car), keeps a donor record after it
 saves, shows a given garage on the map, and what a story safehouse out of order does.
 """
+import bisect
 import copy
 import functools
 import json
@@ -4006,7 +4049,7 @@ def _choice(choice):
     props = choice.get('properties')
     adds = [] if adds is None else adds
     props = {} if props is None else props
-    if not isinstance(adds, list) or not isinstance(props, dict) or set(props) - {'give', 'ledger'}:
+    if not isinstance(adds, list) or not isinstance(props, dict) or set(props) - {'give', 'ledger', 'remove'}:
         raise fl.FeatureError('bad_request')
     give = props.get('give')
     give = [] if give is None else give
@@ -4022,6 +4065,25 @@ def _choice(choice):
             raise fl.FeatureError('experimental_only')
         if pid not in gives:
             gives.append(pid)
+    # REMOVING A GARAGE (GitHub #313; EXPERIMENTAL): Vice City Real Estate garages only
+    unown_raw = props.get('remove')
+    unown_raw = [] if unown_raw is None else unown_raw
+    if not isinstance(unown_raw, list):
+        raise fl.FeatureError('bad_request')
+    unown = []
+    for x in unown_raw:
+        pid = _hexid(x, 'bad_request')
+        if pid not in PROPERTIES:
+            raise fl.FeatureError('unknown_property')
+        why = _unown_refusal(pid)
+        if why is not None:
+            raise fl.FeatureError('not_removable', '%s: %s' % (property_label(pid), UNOWN_WHY[why]))
+        if pid in gives:
+            raise fl.FeatureError('bad_request')        # given and removed in one edit
+        if pid not in unown:
+            unown.append(pid)
+    if unown and not exp:
+        raise fl.FeatureError('experimental_only')
     out = []
     for a in adds:
         if not isinstance(a, dict):
@@ -4340,7 +4402,15 @@ def _choice(choice):
         condition.append(dict(want, key=key))
     if condition and not exp:
         raise fl.FeatureError('experimental_only')
-    return {'add': out, 'give': gives, 'ledger': ledger, 'experimental': exp, 'autosave': autosave, 'plates': edits,
+    if unown:                                           # no car goes into, or moves within, a garage that goes
+        gone = set(unown)
+        for a in out:
+            sp = a.get('spot')
+            if isinstance(sp, tuple) and sp and sp[0] in gone:
+                raise fl.FeatureError('bad_spot', 'that garage is removed in this same edit')
+        if any(mv['to'][0] in gone for mv in moves):
+            raise fl.FeatureError('bad_spot', 'that garage is removed in this same edit')
+    return {'add': out, 'give': gives, 'ledger': ledger, 'unown': unown, 'experimental': exp, 'autosave': autosave, 'plates': edits,
             'upgrades': upgrades, 'remove': remove, 'replace': replace, 'untag': untag, 'untrack': untrack, 'tracker': tracker,
             'mods': mods, 'mmSwaps': swaps, 'finishes': finishes, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'trunks': trunks,
             'condition': condition}
@@ -5929,6 +5999,308 @@ def _apply_removes(b, req):
     return s.build(), log, freed
 
 
+# ---------------------------------------------------------------- removing a garage (REMOVING A GARAGE; GitHub #313)
+UNOWN_WHY = {
+    'safehouse': 'a story safehouse: the story gives it',
+    'story': 'a story property: the story gives it',
+    'story_given': 'the story gives this garage, Vice City Real Estate doesn’t sell it',
+    'edition': 'an edition garage: it comes with the edition',
+    'impound': 'an impound lot: every save has it',
+    'unavailable': 'a garage the game never puts on sale',
+    'not_sold': 'Vice City Real Estate doesn’t sell it',
+}
+UNOWN_ORIGIN_WHY = {
+    'bought': 'bought in the game: the price isn’t refunded and it isn’t tested that the website sells it again',
+    'unknown': 'the save doesn’t show who gave it, so it may have been bought in the game',
+}
+
+
+def _unown_refusal(pid):
+    """Why a property can't be removed (a key of UNOWN_WHY), or None for a Vice City Real Estate garage."""
+    p = PROPERTIES[pid]
+    if p['kind'] in ('safehouse', 'story', 'edition', 'impound', 'unavailable'):
+        return p['kind']
+    if p['storyGiven']:
+        return 'story_given'
+    if not p['sold'] or p['kind'] != 'garage':
+        return 'not_sold'
+    return None
+
+
+def _sg_entry(entry):
+    """True for a $0 Vice City Real Estate entry exactly as properties.give writes it (_ledger_entry)."""
+    if not isinstance(entry, dict) or not isinstance(entry.get(money.K_ENTRY), int) or \
+            not isinstance(entry.get(money.K_BALANCE), int):
+        return False
+    return entry == json.loads(_ledger_entry(entry[money.K_ENTRY], entry[money.K_BALANCE]))
+
+
+def _real_estate_entry(entry):
+    return isinstance(entry, dict) and (entry.get('$0xd876c338') or {}).get('$data') == '0x%08x' % REAL_ESTATE
+
+
+def _ledger_or_none(s):
+    """(the ledger section's text, its book) or (None, None) when the save has no ledger the way the game writes it."""
+    try:
+        lt = s.text(SEC_LEDGER)
+        book = _ledger(lt)
+    except (money.SaveError, KeyError, ValueError, TypeError):
+        return None, None
+    return (lt, book) if isinstance(book, dict) and isinstance(book.get(money.LEDGER_CHECKING), list) else (None, None)
+
+
+def _ledger_evidence(book):
+    """The checking list's Vice City Real Estate entries: {'zero': [Save Garage's $0 entries], 'paid': [entries with a
+    price], 'complete': the list never dropped an entry (it holds fewer than LEDGER_CAP)}. No ledger: nothing known."""
+    if book is None:
+        return {'zero': [], 'paid': [], 'complete': False, 'entries': None}
+    checking = [e for e in book.get(money.LEDGER_CHECKING) or () if isinstance(e, dict)]
+    zero = [e for e in checking if _sg_entry(e)]
+    paid = [e for e in checking if _real_estate_entry(e) and isinstance(e.get(money.K_DELTA), int) and e[money.K_DELTA] < 0]
+    return {'zero': zero, 'paid': paid, 'complete': len(checking) < LEDGER_CAP, 'entries': len(checking)}
+
+
+def _property_block(o, p):
+    """(first low GUID, size) when the property's rows sit at the GUID offsets of its layout, else None."""
+    g = o['row']['guid'] & M64
+    for c, (_cont, _cslot, coff, gitem, goff) in zip(o['containers'], p['containers']):
+        if c['row']['guid'] & M64 != g + coff:
+            return None
+        if gitem is not None and (c['garage'] is None or c['garage']['guid'] & M64 != g + goff):
+            return None
+    size = 1 + max([c[2] for c in p['containers']] + [c[4] for c in p['containers'] if c[4] is not None] + [0])
+    return g & M32, size
+
+
+def _sg_given(v, ctx):
+    """The owned properties whose rows sit in a block of GUIDs Save Garage allocated (_Guids): the first property of a
+    give exactly GUID_GAP above the highest GUID in use then (or GUID_GAP + 1 above a gap's edge, _Guids' fallback), the
+    others of that give back to back after it."""
+    hi = v['own_hi']
+    used = sorted({g & M32 for g in ctx['guids'] if (g & M64) >> 32 == hi})
+    blocks = {}
+    for pid, o in v['owned'].items():
+        p = PROPERTIES.get(pid)
+        if p is None or not o['shape_ok'] or (o['row']['guid'] & M64) >> 32 != hi:
+            continue
+        blk = _property_block(o, p)
+        if blk is not None:
+            blocks[blk[0]] = (pid, blk[1])
+    ends = {lo + size: lo for lo, (_pid, size) in blocks.items()}
+    out = set()
+    for lo, (pid, _size) in blocks.items():
+        s, seen = lo, set()
+        while s in ends and s not in seen:
+            seen.add(s)
+            s = ends[s]
+        i = bisect.bisect_left(used, s)
+        if i and s - used[i - 1] in (GUID_GAP, GUID_GAP + 1):
+            out.add(pid)
+    return out
+
+
+def _garage_origins(v, ctx, ev):
+    """{property: (origin, evidence)} for every owned Vice City Real Estate garage (WHO GAVE IT in the module notes):
+    origin 'given' (Save Garage or another editor gave it; nothing was paid), 'bought' or 'unknown'."""
+    owned = [pid for pid in v['owned'] if pid in PROPERTIES and _unown_refusal(pid) is None]
+    sig = _sg_given(v, ctx)
+    rest = [pid for pid in owned if pid not in sig]
+    out = {}
+    for pid in owned:
+        if pid in sig:
+            out[pid] = ('given', 'guids')
+        elif ev['zero'] and len(ev['zero']) >= len(owned):
+            out[pid] = ('given', 'zero_entries')
+        elif ev['complete'] and not ev['paid']:
+            out[pid] = ('given', 'full_history')
+        elif ev['complete'] and not ev['zero'] and len(ev['paid']) >= len(rest):
+            out[pid] = ('bought', 'paid_entries')
+        else:
+            out[pid] = ('unknown', None)
+    return out
+
+
+def _cars_naming(v, pid, sub, recs, rec_by_id):
+    """The vehicle rows that stand in the property's garages (under its rows) or name it in their Properties column,
+    each as {'model', 'label', 'key', 'guid', 'where', 'spot'} for the refusal and the page."""
+    main_garage = {(g['pid'], g['ambient']) for g in _garages(v)}
+    out = []
+    for r in v['vehicles']:
+        if r['parent_guid'] not in sub and (r['cols'][V_PROP] & M32) != pid:
+            continue
+        where, spot = _locate_vehicle(v, r, main_garage)
+        mh, _m, _sm = _display_model(r, recs, rec_by_id)
+        par = v['by_guid'].get(r['parent_guid'])
+        place = ('spot %d' % (spot[2] + 1)) if spot and spot[0] == pid else \
+            ('%s, spot %d' % (property_label(spot[0]), spot[2] + 1)) if spot else \
+            'phone list' if where == 'storage' and par is not None and par['item'] == VEHICLE_STORAGE_POOL else \
+            'personal vehicle' if where == 'storage' else 'impounded' if where == 'impound' else \
+            'edition car' if where == 'exclusive' else where
+        key = r['cols'][V_KEY] & M32
+        out.append({'model': fl.hexid(mh) if mh is not None else None,
+                    'label': model_label(mh) if mh is not None else fl.hexid(r['item']),
+                    'key': fl.hexid(key) if key else None, 'guid': '%016x' % (r['guid'] & M64),
+                    'where': where, 'place': place, 'spot': _spot_id(*spot) if spot else None})
+    return out
+
+
+def _unown_plan(v, recs, pid, origins=None):
+    """What removing one owned property would do, or why it can't: {'removable', 'why' (a refusal code or None),
+    'detail', 'origin', 'evidence', 'cars', 'rows' (the inventory rows that go)}."""
+    p = PROPERTIES[pid]
+    o = v['owned'][pid]
+    why = _unown_refusal(pid)
+    origin, evidence = (origins or {}).get(pid, (None, None))
+    rec_by_id = {}
+    for i, rec in enumerate(recs):
+        if isinstance(rec, dict) and isinstance(rec.get(K_REC_ID), int):
+            rec_by_id.setdefault(rec[K_REC_ID] & M32, []).append(i)
+    rows = _subtree(v, o['row']['guid'])
+    sub = {r['guid'] for r in rows}
+    cars = _cars_naming(v, pid, sub, recs, rec_by_id)
+    layout = 1 + len(p['containers']) + sum(1 for c in p['containers'] if c[3] is not None)
+    # the rows that go: the property's own (never a car's, nor a part under a car: a garage with a car is refused)
+    car_rows = {r['guid'] for c in v['vehicles'] if c['parent_guid'] in sub for r in _subtree(v, c['guid'])}
+    own = [r for r in rows if r['guid'] not in car_rows]
+    plan = {'removable': False, 'why': None, 'detail': None, 'origin': origin, 'evidence': evidence, 'cars': cars,
+            'rows': own}
+    label = property_label(pid)
+    if why is not None:
+        plan.update(why='not_removable', detail='%s: %s' % (label, UNOWN_WHY[why]))
+    elif not o['shape_ok'] or len(own) != layout or any(r['list'] != 1 for r in own):
+        plan.update(why='garage_layout', detail='%s: its rows are not the game’s layout' % label)
+    elif origin != 'given':
+        plan.update(why='not_given_by_save_garage', detail='%s: %s' % (label, UNOWN_ORIGIN_WHY.get(origin, UNOWN_ORIGIN_WHY['unknown'])))
+    elif cars:
+        plan.update(why='garage_has_cars', detail='%s: %s' % (label, ', '.join('%s (%s)' % (c['label'], c['place']) for c in cars)))
+    else:
+        plan['removable'] = True
+    return plan
+
+
+def _write_ledger_drop(t, drop_ids):
+    """The ledger section with the checking entries whose EntryId is in drop_ids spliced out; the others stay the exact
+    bytes they were."""
+    a, z = fl.walk(t, SCRIPT, fl.key(SEC_LEDGER), '$0x45a134ec', money.LEDGER_CHECKING)
+    els = fl.elements(t, a)
+    book = _ledger(t)
+    checking = book[money.LEDGER_CHECKING]
+    if len(els) != len(checking):
+        raise fl.FeatureError('verify_failed')
+    keep = [t[x:y] for (x, y), e in zip(els, checking) if not (isinstance(e, dict) and e.get(money.K_ENTRY) in drop_ids)]
+    return t[:a + 1] + b','.join(keep) + t[z - 1:]
+
+
+def _apply_unown(b, req):
+    """REMOVING A GARAGE: each property of req['unown'] the save owns taken back out (the inverse of properties.give):
+    its rows, its Items and ParentGuids entries, propertiesowned - 1 and, with req['ledger'], one $0 Real Estate entry.
+    The unlock state stays. Refuses, nothing written, with what _unown_plan says; a property the save doesn't own is
+    skipped. Returns (new bytes, log)."""
+    s = fl.Save(b)
+    t = s.text(SEC_INV)
+    v = _view(t)
+    targets = [pid for pid in req['unown'] if pid in v['owned']]
+    log = [{'what': 'garage', 'step': 'property_remove', 'property': fl.hexid(pid), 'skipped': 'not_owned',
+            'label': 'Garage removal skipped: %s is not owned' % property_label(pid), 'from': '', 'to': 'not owned'}
+           for pid in req['unown'] if pid not in v['owned']]
+    if not targets:
+        return b, log
+    ctx = _context(s, v)
+    try:
+        recs = fl.payload(s.text(SEC_VEH), SEC_VEH)[K_RECORDS]
+        if not isinstance(recs, list):
+            raise ValueError
+    except (KeyError, ValueError, TypeError, money.SaveError):
+        raise fl.FeatureError('garage_layout')
+    lt, book = _ledger_or_none(s)
+    ev = _ledger_evidence(book)
+    origins = _garage_origins(v, ctx, ev)
+    plans = {}
+    for pid in targets:
+        plan = _unown_plan(v, recs, pid, origins)
+        if not plan['removable']:
+            raise fl.FeatureError(plan['why'], plan['detail'])
+        plans[pid] = plan
+    removed = [r for pid in targets for r in plans[pid]['rows']]
+    lay = _remove_layout(v, removed)
+    t2 = _remove_inventory(t, v, lay)
+    _verify_inventory(t2, v, _expected_after_remove(v, lay))
+    s.set_text(SEC_INV, t2)
+    freed_parents = [g for g in v['parents'] if g not in set(lay['new_parents'])]
+    entries = {}
+    for pid in targets:
+        p = PROPERTIES[pid]
+        rows = plans[pid]['rows']
+        origin, evidence = origins[pid]
+        hits = ctx['unlock'].get(pid) or []
+        entries[pid] = {
+            'what': 'garage', 'step': 'property_remove', 'property': fl.hexid(pid), 'kind': p['kind'],
+            'label': 'Garage removed (experimental): ' + property_label(pid), 'from': 'owned', 'to': 'not owned',
+            'experimental': True, 'tested': False, 'origin': origin, 'evidence': evidence,
+            'rows': [{'guid': '%016x' % (r['guid'] & M64), 'item': fl.hexid(r['item']), 'slot': fl.hexid(r['slot']),
+                      'what': 'property' if r is rows[0] else 'garage' if r['slot'] == S_GARAGE else 'container'} for r in rows],
+            'parents': ['%016x' % (g & M64) for g in freed_parents if g in {r['guid'] for r in rows}],
+            'catalog': {'section': fl.hexid(hits[0][1]), 'state': hits[0][3], 'kept': True} if len(hits) == 1 else None,
+            'counted': p['counted'], 'ledger': None}
+    # stats: propertiesowned - 1 a counted garage
+    st = fl.Stats(s.text(fl.STATS))
+    counted = sum(1 for pid in targets if PROPERTIES[pid]['counted'])
+    if counted:
+        old = st.value('propertiesowned')
+        if isinstance(old, int) and not isinstance(old, bool) and old >= counted:
+            st.set('propertiesowned', 0, old - counted, 'Properties owned')
+    # the ledger: one $0 Real Estate entry each, the newest first
+    if req['ledger'] and ev['zero'] and lt is not None:
+        zero = sorted(ev['zero'], key=lambda e: -e[money.K_ENTRY])[:len(targets)]
+        drop = {e[money.K_ENTRY] for e in zero}
+        lt2 = _write_ledger_drop(lt, drop)
+        book2 = _ledger(lt2)
+        want = [e for e in book[money.LEDGER_CHECKING] if not (isinstance(e, dict) and e.get(money.K_ENTRY) in drop)]
+        if book2[money.LEDGER_CHECKING] != want or {k: x for k, x in book2.items() if k != money.LEDGER_CHECKING} != \
+                {k: x for k, x in book.items() if k != money.LEDGER_CHECKING}:
+            raise fl.FeatureError('verify_failed')
+        s.set_text(SEC_LEDGER, lt2)
+        for pid, e in zip(targets, zero):
+            entries[pid]['ledger'] = {'entry': e[money.K_ENTRY], 'amount': 0, 'balance': e[money.K_BALANCE]}
+    for pid in targets:
+        x = entries[pid]
+        log.append(x)
+        for r in x['rows']:
+            log.append({'what': 'garage', 'step': 'property_row', 'property': x['property'], 'guid': r['guid'],
+                        'label': 'Inventory row removed: %s %s (GUID %s)' % (property_label(pid), r['what'], r['guid']),
+                        'from': 'item %s, slot %s' % (r['item'], r['slot']), 'to': 'removed'})
+        if x['parents']:
+            log.append({'what': 'garage', 'step': 'property_parents', 'property': x['property'],
+                        'label': 'ParentGuids entries removed: %s' % property_label(pid),
+                        'from': ', '.join(x['parents']), 'to': 'removed'})
+        log.append({'what': 'garage', 'step': 'property_items', 'property': x['property'],
+                    'label': 'Items entries removed: %s' % property_label(pid), 'from': '%d entries' % len(x['rows']),
+                    'to': 'removed, the rest re-numbered'})
+        if x['catalog']:
+            log.append({'what': 'garage', 'step': 'property_unlock', 'property': x['property'],
+                        'label': 'Unlock state kept: %s%s' % (property_label(pid), ' (on sale)' if x['catalog']['state'] == 15 else ''),
+                        'from': x['catalog']['state'], 'to': x['catalog']['state']})
+        if x['ledger']:
+            log.append({'what': 'garage', 'step': 'property_ledger', 'property': x['property'],
+                        'label': 'Bank history: $0 Vice City Real Estate entry %d removed' % x['ledger']['entry'],
+                        'from': '$0', 'to': 'removed'})
+    txt, slog = st.apply()
+    if slog:
+        s.set_text(fl.STATS, txt)
+    log += slog
+    return s.build(), log
+
+
+def unown_preview(b, pids):
+    """REMOVING A GARAGE, read only: what removing these properties would change, or why it can't. Runs the edit on a
+    copy of the bytes (nothing is kept) and returns {'ok', 'refused', 'detail', 'log'}."""
+    try:
+        _out, log = apply(b, {'properties': {'remove': list(pids)}, 'experimental': True})
+    except fl.FeatureError as e:
+        return {'ok': False, 'refused': str(e), 'detail': getattr(e, 'detail', None), 'log': []}
+    return {'ok': True, 'refused': None, 'detail': None, 'log': log}
+
+
 def _replace_add(rep, spot, experimental):
     """The add the chosen replacement model becomes, in the freed spot, in the internal shape _plan takes."""
     if rep.get('standout'):                             # STANDOUT VEHICLES / GAME CONFIGURATION LOOKS in the freed spot
@@ -5952,7 +6324,8 @@ def apply(b, choice):
     'variant': a police variant's key (optional, with 'police': true and 'experimental': true: POLICE VARIANTS)}],
     'tracker': bool (optional, TRACKER REMOVAL), 'untag': 'all' | [record id ...] (optional, RED TAG), 'untrack': [record id
     ...] (optional, REMOVE TRACKER: runs after remove and replace, before the rest), 'properties': {'give': [property ids], 'ledger':
-    bool}, 'plates': [{'key': record id, 'from': the plate read() gave, 'to': text}], 'upgrades': [{'key': record id,
+    bool, 'remove': [property ids] (optional, experimental only: REMOVING A GARAGE, after the cars remove takes out)},
+    'plates': [{'key': record id, 'from': the plate read() gave, 'to': text}], 'upgrades': [{'key': record id,
     'add': ['turbo' | 'transmission' | 'nitrous']}], 'mods': [{'key': record id, 'set': {slot: part hex | None}}]
     (optional, experimental only: MODS; an add takes 'mods': {slot: part hex | None} too), 'sirens': [{'key': record id,
     'bar': roof light bar hex | None, 'livery', 'lights': hex, 'sound': true; any of them}] (optional, experimental only:
@@ -6297,7 +6670,12 @@ def _apply_main(b, req):
         for rep in req['replace']:
             status, spot = freed.get(rep['tid'], ('absent', None))
             if status == 'ok':                          # the car was there and in a garage spot; fill the freed spot
+                if spot is not None and spot[0] in (req.get('unown') or ()):
+                    raise fl.FeatureError('bad_spot', 'that garage is removed in this same edit')
                 req['add'].append(_replace_add(rep, spot, req['experimental']))
+    if req.get('unown'):                                # REMOVING A GARAGE (#313), after the cars the edit takes out
+        b, ulog = _apply_unown(b, req)
+        log += ulog
     if req['untrack']:                                  # trackers out of parked cars (REMOVE TRACKER), in place
         b, ulog = _apply_untrack(b, req)
         log += ulog
@@ -6893,6 +7271,20 @@ def read(b):
         po = st.value('propertiesowned')
         rule = sum(1 for pid in v['owned'] if pid in PROPERTIES and PROPERTIES[pid]['counted'])
         out['propertiesOwned'] = {'value': po, 'rule': rule, 'consistent': po == rule}
+    # REMOVING A GARAGE (#313): for each owned property, whether it can be removed, who gave it, the cars in the way
+    removal, out['garageRemoval'] = {}, {'experimental': True, 'tested': False, 'ledger': None}
+    if v is not None:
+        _lt, book = _ledger_or_none(s)
+        ev = _ledger_evidence(book)
+        origins = _garage_origins(v, ctx, ev)
+        for pid in v['owned']:
+            if pid in PROPERTIES:
+                pl = _unown_plan(v, recs_list, pid, origins)
+                removal[pid] = {'removable': pl['removable'], 'why': pl['why'], 'detail': pl['detail'],
+                                'reason': _unown_refusal(pid), 'origin': pl['origin'], 'evidence': pl['evidence'],
+                                'cars': pl['cars'], 'rows': len(pl['rows'])}
+        out['garageRemoval']['ledger'] = {'zero': len(ev['zero']), 'paid': [-e[money.K_DELTA] for e in ev['paid']],
+                                          'complete': ev['complete'], 'entries': ev['entries']}
     props = []
     for pid, p in PROPERTIES.items():
         o = v['owned'].get(pid) if v else None
@@ -6903,7 +7295,7 @@ def read(b):
                       'garages': [{'garage': 'garage_0%d' % GARAGES[c[3]], 'ambient': c[1] == S_AMBIENT}
                                   for c in p['containers'] if c[3] in GARAGES],
                       'catalog': st_[3] if st_ else None, 'counted': p['counted'], 'sold': p['sold'],
-                      'storyGiven': p['storyGiven']})
+                      'storyGiven': p['storyGiven'], 'removal': removal.get(pid)})
     out['properties'] = props
     cat = []
     police = set(police_models())

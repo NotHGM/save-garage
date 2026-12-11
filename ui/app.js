@@ -336,6 +336,10 @@
     save_slot_in_use: 'That part of the car is taken by another upgrade. Reload the page and try again.',
     save_spot_taken: 'That garage spot is taken. Pick another spot.',
     save_other_garage: 'For now a car moves only within its own garage. Pick another spot in the same garage.',
+    // REMOVING A GARAGE (garage.py, #313)
+    save_not_removable: 'That garage can’t be removed: the story or an edition gives it.',
+    save_garage_has_cars: 'A car belongs to that garage. Move it to another garage in the game first, then download the save again.',
+    save_not_given_by_save_garage: 'That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.',
     save_unknown_model: 'A vehicle in the edit isn’t one Save Garage knows. Reload the page and try again.',
     save_unknown_property: 'A property in the edit isn’t one Save Garage knows. Reload the page and try again.',
     save_award_condition: 'An award in this save has a condition Save Garage doesn’t know yet, so the awards are left as they are.',
@@ -953,7 +957,7 @@
       {tone: 'warn', title: 'This needs Experimental turned on', steps: ['Turn on Experimental in that section.', 'Save again.']}],
     [/^save_(unverified_garment|garment_dropped|unknown_label|bad_label|unverified_flag|slot_clash|unnamed_outfit|too_many_kits|hides_outfit|not_shown|unknown_state|bad_state|slot_worn|outfit_slot_twice|bad_export|unverified_slot|not_owned|no_wardrobe_row|unknown_item|not_compatible|bad_hash|kept_elsewhere|same_slot)$/,
       {tone: 'warn', title: 'An outfit can’t be saved yet', steps: ['Open that outfit in the Outfit editor and change it.', 'Save again.'], fix: {go: {tab: 'wardrobe', wd: 'editor'}, label: 'Open the Outfit editor'}}],
-    [/^save_(vehicle_limit|no_free_spot|spot_taken|other_garage|bad_spot|vehicle_active|record_shared|remove_unsupported|no_donor|no_record_asked|no_edition_car|slot_in_use|unknown_model|unknown_property|unknown_standout|invalid_standout|standout_call_only|model_held_back|no_police_build|no_police_variant|no_police_spec|no_armed_build|tracker_too_early|mod_.*)$/,
+    [/^save_(vehicle_limit|no_free_spot|spot_taken|other_garage|not_removable|garage_has_cars|not_given_by_save_garage|bad_spot|vehicle_active|record_shared|remove_unsupported|no_donor|no_record_asked|no_edition_car|slot_in_use|unknown_model|unknown_property|unknown_standout|invalid_standout|standout_call_only|model_held_back|no_police_build|no_police_variant|no_police_spec|no_armed_build|tracker_too_early|mod_.*)$/,
       {tone: 'warn', title: 'This garage change can’t be made', steps: ['Change or undo it in the Garage.', 'Save again.'], fix: {go: {tab: 'garage'}, label: 'Open the Garage'}}],
     [/^save_(bad_plate|plate_.*)$/, {tone: 'warn', title: 'That plate can’t be used', steps: ['Change the plate in the Garage.', 'Save again.'], fix: {go: {tab: 'garage', ga: 'mine'}, label: 'Open Your garages'}}],
     [/^save_(bad_value|out_of_range|bad_time|protected_stat|read_only|not_editable)$/, {tone: 'warn', title: 'A value can’t be used', steps: ['Change the value.', 'Save again.']}],
@@ -11528,7 +11532,7 @@
   // the picks: cars to add (add), properties to give (give), plate and upgrade edits on parked cars by record id
   const GA_UP_LABELS = {turbo: 'Turbo', transmission: 'Transmission', nitrous: 'Nitrous'};
   const GA_UP_DETAIL = {turbo: 'Forced induction for stronger acceleration', transmission: 'Upgraded gearbox for quicker shifts', nitrous: 'Nitrous oxide boost system'};
-  const gaDraft = file => { const d = draftOf(file), g = d.garage || (d.garage = {add: {}, give: {}, plates: {}, upgrades: {}, remove: {}, replace: {}, untag: {}, untrack: {}, trunks: {}, moves: [], specs: {}, exp: false, seq: 0}); g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.trunks ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.finish ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.condition ||= {}; return g; };
+  const gaDraft = file => { const d = draftOf(file), g = d.garage || (d.garage = {add: {}, give: {}, plates: {}, upgrades: {}, remove: {}, replace: {}, untag: {}, untrack: {}, trunks: {}, moves: [], specs: {}, exp: false, seq: 0}); g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.trunks ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.finish ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.condition ||= {}; g.unown ||= {}; return g; };
   // police spec on a car to add (see the notes at gaSendsNone): what it clashes with, and the clean-up
   const gaPspecWith = a => !a?.policeSpec ? '' : a.edition ? 'edition' : a.standout ? 'standout' : a.slotModel ? 'call' : a.record === 'none' ? 'norecord' : '';
   const gaPspecSends = a => !!a.policeSpec && !gaPspecWith(a).replace('norecord', '');
@@ -11561,7 +11565,7 @@
   };
   const gaOwnerOk = x => x === 'jason' || x === 'lucia' ? x : '';
   const gaOwnerLabel = x => x === 'jason' ? 'Jason' : x === 'lucia' ? 'Lucia' : 'Shared';
-  const gaCount = g => Object.keys(g?.add || {}).length + Object.keys(g?.give || {}).length + Object.keys(g?.plates || {}).length + gaUpCount(g?.upgrades) + Object.keys(g?.remove || {}).length + Object.keys(g?.replace || {}).length + Object.keys(g?.untag || {}).length + Object.keys(g?.untrack || {}).length + (g?.tracker ? 1 : 0) + Object.keys(g?.mods || {}).length + Object.keys(g?.swaps || {}).length + Object.keys(g?.mm || {}).length + Object.keys(g?.sirens || {}).length + Object.keys(g?.owners || {}).length + Object.keys(g?.shared || {}).length + (g?.moves || []).length + Object.keys(g?.specs || {}).length + Object.keys(g?.trunks || {}).length + Object.keys(g?.condition || {}).length;
+  const gaCount = g => Object.keys(g?.add || {}).length + Object.keys(g?.give || {}).length + Object.keys(g?.plates || {}).length + gaUpCount(g?.upgrades) + Object.keys(g?.remove || {}).length + Object.keys(g?.replace || {}).length + Object.keys(g?.untag || {}).length + Object.keys(g?.untrack || {}).length + (g?.tracker ? 1 : 0) + Object.keys(g?.mods || {}).length + Object.keys(g?.swaps || {}).length + Object.keys(g?.mm || {}).length + Object.keys(g?.sirens || {}).length + Object.keys(g?.owners || {}).length + Object.keys(g?.shared || {}).length + (g?.moves || []).length + Object.keys(g?.specs || {}).length + Object.keys(g?.trunks || {}).length + Object.keys(g?.condition || {}).length + Object.keys(g?.unown || {}).length;
   // a pick's key: its spot (one car a spot), its edition car, or a car copied without a spot; uid keeps a pick's place and
   // its controls' ids while its spot changes
   const gaKey = a => a.edition ? 'e:' + a.model : a.spot ? 's:' + a.spot : 'a:' + a.model + ':' + a.uid;
@@ -11570,7 +11574,7 @@
   // the first free spot, and copying the same edit again adds no more of them
   function gaMerge(d, e, sameSave = false) {
     const g = d.garage || (d.garage = {add: {}, give: {}, plates: {}, upgrades: {}, remove: {}, replace: {}, untag: {}, untrack: {}, trunks: {}, moves: [], specs: {}, exp: false, seq: 0}), had = {}, got = {};
-    g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.trunks ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.finish ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.specs ||= {}; g.condition ||= {};
+    g.plates ||= {}; g.upgrades ||= {}; g.remove ||= {}; g.replace ||= {}; g.untag ||= {}; g.untrack ||= {}; g.trunks ||= {}; g.mods ||= {}; g.modsForce ||= {}; g.swaps ||= {}; g.mm ||= {}; g.finish ||= {}; g.sirens ||= {}; g.owners ||= {}; g.shared ||= {}; g.moves ||= []; g.specs ||= {}; g.condition ||= {}; g.unown ||= {};
     // These targets belong to the original save. Restore them when reopening that save only.
     if (sameSave) {
       // shared cars (vehicleshare.py): their spot or the car they replace is this save's; the engine checks the car again
@@ -11582,6 +11586,8 @@
           label: x.label || c.model, replaceLabel: x.replaceLabel || '', appName: x.appName || ''};
       }
       for (const ident of e.remove || []) g.remove[ident] = {ident};
+      // a garage taken back out (garage.py REMOVING A GARAGE, #313): this save's own, never copied to another
+      for (const pid of e.properties?.remove || []) if (/^[0-9a-f]{8}$/i.test(String(pid))) g.unown[String(pid).toLowerCase()] = true;
       for (const {key: ident, ...r} of e.replace || []) g.replace[ident] = {...r, ident};
       for (const key of e.untag || []) g.untag[key] = true;
       for (const key of e.untrack || []) g.untrack[key] = true;
@@ -11677,6 +11683,7 @@
                   ...(a.slotModel && !a.edition && !a.police && !gaPspecSends(a) ? {slotModel: a.slotModel, record: 'donor', ...(a.armed && !a.standout ? {armed: true} : {})} : {}),
                   ...(a.trunkEdit && !a.edition ? {trunkEdit: gaTrunkOut(a.trunkEdit)} : {})}));
     const give = Object.keys(g.give || {}), plates = Object.values(g.plates || {}).map(p => ({key: p.key, from: p.from, to: p.to}));
+    const unown = Object.keys(g.unown || {});           // garages taken back out (REMOVING A GARAGE; experimental)
     const upgrades = Object.entries(g.upgrades || {}).filter(([, a]) => Array.isArray(a) && a.length).map(([key, add]) => ({key, add}));
     const remove = Object.values(g.remove || {}).map(r => r.ident);
     const replace = Object.values(g.replace || {}).map(r => ({key: r.ident, model: r.model,
@@ -11707,9 +11714,9 @@
     // shared cars (vehicleshare.py): experimental, so the edit says so; a car to replace that another pick takes out is left
     const shared = Object.values(g.shared || {}).filter(x => x.spot || (x.replace && !g.remove?.[x.replace] && !g.replace?.[x.replace]))
       .map(x => ({car: x.car, ...(x.spot ? {spot: x.spot} : {replace: x.replace}), ...(x.plate ? {plate: x.plate} : {}), ...(x.name ? {name: [...x.name]} : {})}));
-    return {...(shared.length ? {shared, experimental: true} : {}), ...(condition.length ? {condition, experimental: true} : {}), ...(specs.length ? {specs} : {}), ...(trunks.length ? {trunks} : {}), ...(mods.length ? {mods} : {}), ...(partSwaps.length ? {partSwaps} : {}), ...(mmSwaps.length ? {mmSwaps} : {}), ...(finishes.length ? {finishes, experimental: true} : {}), ...(sirens.length ? {sirens} : {}), ...(owners.length ? {owners} : {}), ...(moves.length ? {moves} : {}), ...(add.length ? {add} : {}), ...(give.length ? {properties: {give}} : {}), ...(plates.length ? {plates} : {}),
+    return {...(shared.length ? {shared, experimental: true} : {}), ...(condition.length ? {condition, experimental: true} : {}), ...(specs.length ? {specs} : {}), ...(trunks.length ? {trunks} : {}), ...(mods.length ? {mods} : {}), ...(partSwaps.length ? {partSwaps} : {}), ...(mmSwaps.length ? {mmSwaps} : {}), ...(finishes.length ? {finishes, experimental: true} : {}), ...(sirens.length ? {sirens} : {}), ...(owners.length ? {owners} : {}), ...(moves.length ? {moves} : {}), ...(add.length ? {add} : {}), ...(give.length || unown.length ? {properties: {...(give.length ? {give} : {}), ...(unown.length ? {remove: unown} : {})}} : {}), ...(plates.length ? {plates} : {}),
             ...(upgrades.length ? {upgrades} : {}), ...(remove.length ? {remove} : {}), ...(replace.length ? {replace} : {}),
-            ...(untag.length ? {untag} : {}), ...(untrack.length ? {untrack} : {}), ...(g.tracker ? {tracker: true} : {}), ...(g.exp ? {experimental: true} : {})};
+            ...(untag.length ? {untag} : {}), ...(untrack.length ? {untrack} : {}), ...(g.tracker ? {tracker: true} : {}), ...(g.exp || unown.length ? {experimental: true} : {})};
   }
   // a plate as read() will show it, however it was written ("NZT EST", "NZTEST"), so the same plate is the same edit
   const gaPlateNorm = t => { if (!t) return ''; const p = gaParsePlate(t); return p.error ? String(t) : gaPlateText(p.l, p.r); };
@@ -11722,7 +11729,7 @@
     (e.add || []).map(a => [Object.entries(a.mods || {}).sort(), a.siren?.bar ?? '', a.siren?.livery ?? '', a.siren?.lights ?? '', !!a.siren?.sound, a.owner ?? '', a.slotModel ?? '', !!a.policeSpec, !!a.armed, JSON.stringify(a.trunkEdit ?? null)]),
     (e.specs || []).map(x => [x.key, !!x.police]).sort(),
     (e.trunks || []).map(t => [t.guid, t.size ?? -1, (t.slots || []).map(sl => [sl.slotIndex, sl.item, sl.qty || 1, (sl.contents || []).map(c => [c.item, c.qty || 1])])]).sort(),
-    (e.condition || []).map(c => [c.key, !!c.repair, !!c.refuel, !!c.clean]).sort()]) : '';
+    (e.condition || []).map(c => [c.key, !!c.repair, !!c.refuel, !!c.clean]).sort(), [...(e.properties?.remove || [])].sort()]) : '';
   // the save's data, indexed once: the properties by id, the models by id with their search text, in list order
   function gaIndex(G) {
     if (G._ix) return G._ix;
@@ -11783,6 +11790,7 @@
     if (Object.values(g.add).some(a => a.standout || a.slotModel || /:ambient:/.test(a.spot || ''))) return true;
     if (Object.values(g.replace || {}).some(r => r.standout)) return true;   // a configuration look as a replacement is experimental
     if (Object.keys(g.shared || {}).length) return true;          // a shared car (vehicleshare.py) is experimental
+    if (Object.keys(g.unown || {}).length) return true;           // a garage taken back out (REMOVING A GARAGE) is experimental
     if (!G || G.problem) return !!g.exp;
     const X = gaIndex(G);
     // a per-car add of an ungaragerable (garage_unseen) model needs the engine's experimental opt-in (model_not_garageable
@@ -11910,6 +11918,8 @@
       return [[spot, {...r, spot, label}]];
     }));
     for (const [uid, sh] of Object.entries(g.shared || {})) if (sh.replace && !spotIds.has(sh.replace)) delete g.shared[uid];   // its car's spot is gone
+    // a garage taken back out (REMOVING A GARAGE, #313) only while read() says it can be, with Experimental on
+    if (S.garage[file]?.properties) for (const pid of Object.keys(g.unown || {})) if (!(gaExpSaved() || g.exp) || !S.garage[file].properties.find(p => p.id === pid)?.removal?.removable) delete g.unown[pid];
     // every id (ident, record key, spotId, looseId) of a car being removed or replaced, including by a shared car
     const going = new Set();
     for (const ident of [...Object.values(g.remove || {}).map(r => r.ident), ...Object.values(g.replace || {}).map(r => r.ident), ...Object.values(g.shared || {}).map(sh => sh.replace).filter(Boolean)]) {
@@ -17878,6 +17888,48 @@
     return true;
   }
 
+  // REMOVING A GARAGE (garage.py, GitHub #313; experimental, not tested on a PS5): the Vice City Real Estate garages
+  // the save owns, each with who gave it as far as the save shows (removal.origin, evidence) and the cars that keep it
+  // (removal.cars). A tick takes it back out in this edit; Preview tries the removal on a copy
+  // (POST /api/garage/remove-preview) and lists every record it changes, nothing written. The story's garages, the
+  // safehouses and the edition garages are never listed: the story or an edition gives them
+  const GA_ORIGIN = {given: 'Given by Save Garage', bought: 'Bought in the game', unknown: 'Who gave it isn’t clear'};
+  const GA_ORIGIN_WHY = {
+    guids: 'Its rows carry the numbers Save Garage gives a garage it adds.',
+    zero_entries: 'The bank history has a $0 Vice City Real Estate entry for every garage you own, so none was bought.',
+    full_history: 'The bank history goes back to the start and has no Vice City Real Estate purchase, so none was bought.',
+    paid_entries: 'The bank history has a Vice City Real Estate purchase for each of these garages.'};
+  function gaUnownHTML(s) {
+    const G = S.garage[s.file], g = gaDraft(s.file), exp = gaExpOn(s.file);
+    const list = (G.properties || []).filter(p => p.owned && p.removal && p.removal.reason == null);
+    if (!list.length) return '';
+    const picked = Object.keys(g.unown || {}), pv = S.ga.unownPreview?.file === s.file ? S.ga.unownPreview : null;
+    const card = p => {
+      const r = p.removal, on = !!g.unown?.[p.id];
+      const stays = r.why === 'not_given_by_save_garage'
+        ? (r.origin === 'bought' ? 'It stays: it was bought in the game, the price isn’t paid back, and it isn’t tested that Vice City Real Estate sells it again.'
+          : 'It stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.')
+        : r.why === 'garage_layout' ? 'It stays: its records aren’t the way the game writes this garage.' : '';
+      const cars = r.why === 'garage_has_cars' && r.cars?.length ? `<p class="note">${r.cars.length === 1 ? 'A car belongs to this garage. Move it to another garage in the game first, then download the save again:' : 'Cars belong to this garage. Move them to another garage in the game first, then download the save again:'}
+          <span data-no-i18n>${esc(r.cars.map(c => `${c.label} (${c.place})`).join(', '))}</span></p>` : '';
+      return `<li class="ga-prop-card${on ? ' on' : ''}"><label><input type="checkbox" id="ga-unown-${esc(p.id)}" data-ga-unown="${esc(p.id)}" ${on ? 'checked' : ''} ${r.removable && exp ? '' : 'disabled'}>
+        <span class="txt">${gaPropTitle(p)}<span class="sub"><span>${GA_ORIGIN[r.origin] || GA_ORIGIN.unknown}</span></span></span>
+        <span class="tags">${on ? '<span class="wd-tag ga-tag--picked">Will be removed</span>' : r.removable ? '<span class="wd-tag">Can be removed</span>' : ''}</span></label>
+        ${r.evidence && GA_ORIGIN_WHY[r.evidence] ? `<p class="note">${GA_ORIGIN_WHY[r.evidence]}</p>` : ''}${stays ? `<p class="note">${stays}</p>` : ''}${cars}</li>`;
+    };
+    const res = pv?.result;
+    const preview = !pv ? '' : pv.busy ? '<p class="note" role="status">Checking what would change…</p>'
+      : res?.ok ? `<div class="callout"><p>Nothing is written until you save. Saving would change these records:</p>
+          <pre class="ga-unown-log" tabindex="0" data-no-i18n>${esc((res.log || []).map(x => `${x.label}${x.from !== undefined && x.from !== '' ? `: ${x.from} -> ${x.to}` : ''}`).join('\n'))}</pre></div>`
+      : `<div class="callout danger"><p>${esc(ERR['save_' + (res?.refused || '')] || 'Save Garage couldn’t check this removal.')}</p>${res?.detail ? `<p class="note" data-no-i18n>${esc(res.detail)}</p>` : ''}</div>`;
+    return `<div class="ga-unown" id="ga-unown"><div class="section-head"><h4>Remove a garage</h4>${riskTag('experimental')}
+        <p>Takes back a Vice City Real Estate garage that Save Garage gave, so it isn’t yours any more and you can buy it in the game. It removes exactly what giving it wrote: the garage’s records, one off the Properties owned count, and a $0 Vice City Real Estate entry in the bank history. Garages the story or an edition gives can’t be removed. Not tested on a PS5 yet.</p></div>
+      ${exp ? '' : '<p class="note">Turn on Experimental at the top of the Garage tab to remove a garage.</p>'}
+      <ul class="ga-prop-grid">${list.map(card).join('')}</ul>
+      <p class="note">A garage you bought in the game stays, as does one the save can’t show Save Garage gave: the bank history doesn’t say which garage a purchase was for. No car is ever deleted: a garage with a car in it, or one a car belongs to, stays until you move the car out in the game.</p>
+      <div class="row"><button type="button" class="btn small" data-act="ga-unown-preview" ${picked.length ? '' : 'disabled'}>${ic('search')}Preview what changes</button></div>
+      <div aria-live="polite">${preview}</div></div>`;
+  }
   // the garages and properties to give: the 17 garages and 3 edition garages; behind Experimental the story safehouses,
   // the property with no garage, the impound lots and the two garages never on sale
   function gaProperties(s) {
@@ -17889,7 +17941,7 @@
       return [main ? `<span>${main === 1 ? '1 spot' : `${main} spots`}</span>` : '', park ? `<span>${esc(`Parking for ${park}`)}</span>` : ''].filter(Boolean).join('<span aria-hidden="true"> · </span>');
     };
     const item = p => {
-      const on = !!g.give[p.id], chips = [p.owned ? '<span class="wd-tag ga-tag--owned">Owned</span>' : on ? '<span class="wd-tag ga-tag--picked">Will be given</span>' : '',
+      const on = !!g.give[p.id], chips = [p.owned ? (g.unown?.[p.id] ? '<span class="wd-tag ga-tag--picked">Will be removed</span>' : '<span class="wd-tag ga-tag--owned">Owned</span>') : on ? '<span class="wd-tag ga-tag--picked">Will be given</span>' : '',
         p.kind !== 'garage' ? `<span class="wd-tag${GA_EXP.has(p.kind) ? ' ga-tag--exp' : ''}">${GA_KIND[p.kind]}</span>` : '',
         X.editionOf[p.id] ? `<span class="wd-tag wd-tag--edition" data-no-i18n>${esc(X.editionOf[p.id])}</span>` : '',
         p.storyGiven ? '<span class="wd-tag">Given by the story</span>' : '', p.layout === 'mega' ? '<span class="wd-tag wd-tag--edited">Edited saves only</span>' : ''].filter(Boolean).join('');
@@ -17908,6 +17960,7 @@
         <p>Gives a garage the way the game records one you own, with its spots empty. A garage Vice City Real Estate sells also gets a $0 purchase in the bank’s history, as buying it would add; nothing is paid.</p></div>
       ${pfBar}
       ${shownNormal.length ? `<ul class="ga-prop-grid">${shownNormal.map(item).join('')}</ul>` : '<p class="note">No properties match this filter.</p>'}
+      ${gaUnownHTML(s)}
       <div class="ga-exp">
         <div class="row ga-exp-here"><span class="ga-exp-lbl">Experimental: story safehouses, impound lots and garages never on sale</span>
           <button type="button" class="btn small quiet" data-act="ga-exp-goto">The Experimental switch is at the top of the Garage tab</button></div>
@@ -17958,6 +18011,11 @@
       const a = g.add[d.gaPolice];
       if (a) { if (el.value === 'police') { a.police = true; a.record = 'donor'; } else delete a.police; }   // a police look is its record
     } else if (d.gaGive !== undefined) gaGive(s.file, d.gaGive, el.checked);
+    else if (d.gaUnown !== undefined) {           // a garage taken back out (REMOVING A GARAGE, #313; experimental)
+      const p = (G.properties || []).find(x => x.id === d.gaUnown);
+      if (el.checked && gaExpOn(s.file) && p?.removal?.removable) g.unown[p.id] = true; else delete g.unown[d.gaUnown];
+      if (S.ga.unownPreview?.file === s.file) S.ga.unownPreview = null;   // the preview was of the picks before
+    }
     else if (d.gaExp !== undefined) { if (el.checked) gaExpSet(true); else gaExpOff(s.file); }
     else if (d.gaTracker !== undefined) { if (el.checked) g.tracker = true; else delete g.tracker; }   // garage.py TRACKER REMOVAL
     else if (d.gaCond !== undefined) {          // CONDITION: Repair, refuel and clean one car (experimental)
@@ -18263,7 +18321,7 @@
       else if (a.edition && (G.editionCars || []).find(e => e.model === a.model)?.experimental) delete g.add[k];
     }
     for (const [spot, r] of Object.entries(g.replace || {})) { const m = X.byId.get(r.model); if (gaBare(m) || m?.editionMissing || gaPickExp(X, r) || (m && m.tag === 'garage_unseen' && !m.special && !r.police)) delete g.replace[spot]; }
-    g.mods = {}; g.swaps = {}; g.mm = {}; g.sirens = {}; g.owners = {}; g.moves = [];
+    g.mods = {}; g.swaps = {}; g.mm = {}; g.sirens = {}; g.owners = {}; g.moves = []; g.unown = {};
     for (const [k, on] of Object.entries(g.specs || {})) if (on && !(G.vehicles || []).find(v => v.key === k)?.specTested) delete g.specs[k];
     // a tracker taken out of a car in a safehouse's parking (garage.py REMOVE TRACKER 1.56.0: experimental there)
     for (const k of Object.keys(g.untrack || {})) if ((G.vehicles || []).find(v => v.key === k)?.trackerExp) delete g.untrack[k];
@@ -18292,6 +18350,7 @@
       return {label: `Shared car added: ${x.label}${where}`, value: x.replace ? carAt(x.replace) : '', newValue: [x.plate || '', x.appName || ''].filter(Boolean).join(', ') || 'added'};
     }),
     ...gives.map(pid => ({label: `Property given: ${prop(pid)}`, value: '', newValue: 'owned'})),
+    ...Object.keys(g.unown || {}).map(pid => ({label: `Garage removed (experimental): ${prop(pid)}`, value: 'owned', newValue: 'not owned'})),
     ...Object.values(g.plates || {}).map(p => { const v = (G.vehicles || []).find(x => x.key === p.key); return {label: `Plate: ${v ? name(v.model) : p.key}`, value: p.from, newValue: p.to}; }),
     ...Object.entries(g.upgrades || {}).filter(([, a]) => a?.length).map(([k, a]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Upgrades: ${v ? name(v.model) : k}`, value: '', newValue: a.map(id => GA_UP_LABELS[id] || id).join(', ')}; }),
     ...Object.entries(g.sirens || {}).filter(([, sp]) => sp && 'bar' in sp).map(([k, sp]) => { const v = (G.vehicles || []).find(x => x.key === k), bar = h => h ? ((G.sirens?.options || []).find(o => o.hash === h)?.name || h) : 'none'; return {label: `Roof light bar: ${v ? name(v.model) : k}`, value: bar(v?.siren?.bar), newValue: bar(sp.bar)}; }),
@@ -24490,6 +24549,15 @@
       if (a === 'ga-gfilter') { S.ga.garageKey = b.dataset.key || ''; gaRender(); return; }
       if (a === 'ga-lfilter') { S.ga.looseFilter = b.dataset.filter || ''; gaRender(); return; }
       if (a === 'ga-pfilter') { S.ga.propFilter = b.dataset.filter || 'all'; gaRender(); return; }
+      if (a === 'ga-unown-preview') {          // REMOVING A GARAGE: what saving would change, tried on a copy (nothing written)
+        const pids = Object.keys(g.unown || {}), file = s.file;
+        if (!pids.length) return;
+        S.ga.unownPreview = {file, busy: true}; gaRender();
+        api('/api/garage/remove-preview', {file, properties: pids})
+          .then(r => ({...r}), e => ({ok: false, refused: e.code || 'request_failed', detail: e.detail || ''}))
+          .then(r => { if (S.ga.unownPreview?.file === file) { S.ga.unownPreview = {file, result: r}; gaRender(); } });
+        return;
+      }
       if (a === 'ga-standout-room') {          // #186: a car picked in a standard garage's spot moves, so a standout fits
         if (!gaStandoutMakeRoom(s.file)) return;
         S.ga.standoutGarage = ''; S.ga.standoutSpot = '';
