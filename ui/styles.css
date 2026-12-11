@@ -2574,6 +2574,80 @@ button.w3e-wpic { cursor: pointer; }
 .field.vfield .vlist { grid-column: 1 / -1; min-width: 0; }
 
 /* ================================================================ tables: All stats, Save data, the 100% checklist */
+/* 1.59.0 (npcswap): the NPC swap section (app.js panelNpcSwap): who is changing as two cards with the look on now, the
+   search and the filters, the looks as cards in groups (a round initial like the hub card's, the name, where the look
+   comes from, its status and Select), and the player model swap as a separate Advanced part with its own red edge */
+.pa-card-k { display: flex; align-items: center; gap: .35rem; margin: 0; font-size: var(--sg-text-label); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sg-tube-lucia); }
+.pa-card-k .icon { inline-size: .95rem; block-size: .95rem; }
+.pa-card-k .tag:empty { display: none; }
+.ns-head > p { grid-column: 1 / -1; }
+.ns-exp { margin-block: var(--sg-space-3); }
+.ns-step { margin-block: var(--sg-space-5) var(--sg-space-4); }
+.ns-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sg-space-3); }
+.ns-who-card {
+  position: relative; display: flex; align-items: center; gap: var(--sg-space-3); inline-size: 100%; min-block-size: 5rem; padding: var(--sg-space-3) var(--sg-space-4);
+  border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2); background: var(--sg-surface-1); color: var(--sg-text-2);
+  font: inherit; text-align: start; cursor: pointer; box-shadow: var(--sg-elev-1);
+  transition: border-color var(--sg-dur-fast) var(--sg-ease-out), box-shadow var(--sg-dur-base) var(--sg-ease-out);
+}
+.ns-who-card.is-lucia { --ns-c: var(--sg-tube-lucia); }
+.ns-who-card.is-jason { --ns-c: var(--sg-tube-jason); }
+.ns-who-card.is-on { border-color: var(--ns-c); box-shadow: 0 0 0 1px var(--ns-c), var(--sg-elev-2);
+  background: linear-gradient(110deg, color-mix(in oklab, var(--ns-c) 18%, var(--sg-surface-1)), var(--sg-surface-1) 75%); }
+.ns-who-av { flex: none; inline-size: 3.5rem; block-size: 3.5rem; border-radius: 50%; object-fit: cover; border: 2px solid color-mix(in oklab, var(--ns-c) 60%, var(--sg-line-2)); }
+.ns-who-txt { display: grid; gap: .2rem; min-width: 0; }
+.ns-who-nm { font: var(--sg-display-weight) 1.15rem/1.15 var(--sg-font-display); color: var(--sg-text-1); }
+.ns-who-now { font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.ns-who-now b { color: var(--sg-text-1); }
+.ns-who-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: var(--sg-text-label); font-weight: 600; color: var(--sg-sign-green-text); }
+.ns-who-pick .icon { inline-size: .95rem; block-size: .95rem; }
+.ns-who-on { margin-inline-start: auto; color: var(--ns-c); }
+@media (hover: hover) and (pointer: fine) { .ns-who-card:not(.is-on):hover { border-color: rgb(255 255 255 / .3); } }
+.ns-pick { display: grid; gap: var(--sg-space-3); margin-block-start: var(--sg-space-5); }
+.ns-pick-head { display: grid; gap: .25rem; }
+.ns-pick-head h3 { margin: 0; }
+.ns-pick .cl-back, .ns-pick .cl-parts { margin: 0; }
+.ns-tools { display: grid; gap: var(--sg-space-3); }
+.ns-tools .finder { margin: 0; }
+.ns-count { margin: 0; }
+.ns-cards { display: grid; gap: var(--sg-space-2); }
+.ns-group-h { margin: var(--sg-space-3) 0 0; font-size: var(--sg-text-small); font-weight: 700; color: var(--sg-text-2); }
+.ns-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--sg-space-3); margin: 0; padding: 0; list-style: none; }
+.ns-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "av txt" "av act"; align-items: start; gap: .35rem var(--sg-space-3);
+  padding: var(--sg-space-3); border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2); background: var(--sg-surface-2);
+}
+.ns-card .pa-av { grid-area: av; inline-size: 2.75rem; block-size: 2.75rem; font-size: 1.15rem; }
+.ns-card.is-untested .pa-av { --pa-c: color-mix(in oklab, var(--sg-tube-lucia) 45%, var(--sg-surface-3)); }
+.ns-card.is-proven { border-color: color-mix(in oklab, var(--sg-sign-green-text) 45%, var(--sg-line-2)); }
+.ns-card.is-players { border-color: color-mix(in oklab, var(--sg-sign-green-text) 30%, var(--sg-line-2)); }
+.ns-card.is-picked { border-color: var(--sg-accent-solid); box-shadow: 0 0 0 1px var(--sg-accent-solid); background: var(--sg-surface-3); }
+.ns-card-txt { grid-area: txt; display: grid; gap: .2rem; min-width: 0; }
+.ns-card-n { font-size: 1.02rem; color: var(--sg-text-1); overflow-wrap: anywhere; }
+.ns-card-now { justify-self: start; font-size: var(--sg-text-label); font-weight: 600; color: var(--sg-text-accent); }
+.ns-card-from { font-size: var(--sg-text-label); color: var(--sg-text-3); }
+.ns-card-pc { font-size: var(--sg-text-label); color: var(--sg-text-2); }
+.ns-card-act { grid-area: act; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2); }
+.ns-card-act .pa-tile-s { margin-inline-start: 0; }
+.ns-adv { margin-block-start: var(--sg-space-6); padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2);
+  border-inline-start: 3px solid var(--sg-sign-red-text); background: var(--sg-surface-1); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sg-space-2); }
+.ns-adv > *, .ns-pick > * { min-width: 0; }
+.ns-adv-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
+.ns-adv-head h3 { margin: 0; }
+.ns-adv .note { margin: 0; }
+.ns-adv .mc-find { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
+.ns-adv .mc-find select, .ns-adv .mc-find input { flex: 1 1 14rem; min-width: 0; }
+.ns-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
+@media (max-width: 600px) {
+  .ns-who { grid-template-columns: minmax(0, 1fr); }
+  .ns-who-card { min-block-size: 4.25rem; }
+  .ns-who-av { inline-size: 2.75rem; block-size: 2.75rem; }
+  .ns-filters { flex-wrap: nowrap; overflow-x: auto; padding-block-end: .25rem; scrollbar-width: thin; }
+  .ns-filters .ga-pill { flex: none; }
+  .ns-card-act .btn { flex: 1 1 auto; justify-content: center; }
+  .ns-adv { padding: var(--sg-space-3) var(--sg-space-4); }
+}
+
 .finder { display: flex; flex-wrap: wrap; gap: var(--sg-space-2) var(--sg-space-5); align-items: center; margin-bottom: var(--sg-space-4); }
 .search { position: relative; display: flex; align-items: center; flex: 1 1 20rem; }
 .search .icon { position: absolute; inset-inline-start: .9rem; color: var(--sg-text-3); width: 1.15rem; height: 1.15rem; pointer-events: none; }

@@ -143,9 +143,13 @@ class Page(unittest.TestCase):
 class Wiring(unittest.TestCase):
     def test_one_rule_everywhere(self):
         self.assertIn('const clProven = p => p?.tested === true;', APP)
-        self.assertIn("${clProven(p) ? '' : ` ${riskTag('caution')}`}", APP)           # Character looks' cards
-        self.assertIn('confirmed: !!p.confirmed, tested: clProven(p), gen: !!p.gen,', APP)   # the new Wardrobe's sheet
-        self.assertIn("const gen = p.tested !== true ? `<span class=\"wdx-ch-sub wdx-ch-gen\">", INDEX)
+        # Character looks' cards: "Not tested yet", or (1.59.0, npcswap) "Confirmed by players" for a look players reported
+        self.assertIn("${clProven(p) ? '' : ` ${CL_TAG[clStatus(p)](p)}`}", APP)
+        self.assertIn("const clStatus = p => (clProven(p) ? 'proven' : clPlayers(p) ? 'players' : 'untested');", APP)
+        self.assertIn("untested: () => riskTag('caution')", APP)
+        self.assertIn('confirmed: !!p.confirmed, tested: clProven(p), players: clPlayers(p), gen: !!p.gen,', APP)   # the new Wardrobe's sheet
+        self.assertIn("const gen = p.tested === true ? '' : p.players ? ", INDEX)
+        self.assertIn(": `<span class=\"wdx-ch-sub wdx-ch-gen\">${icon('sign-caution')}<span>Not tested yet</span></span>`;", INDEX)
         self.assertNotIn("p.gen ? ` ${riskTag('caution')}`", APP)
         self.assertNotRegex(INDEX, r'const gen = p\.gen \?')
 

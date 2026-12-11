@@ -1,4 +1,5 @@
-"""Play as another character on the Edit step's main view (ui/app.js paCard and its sheet, 1.57.0 playas): the card is
+"""Play as another character on the Edit step's main view (ui/app.js paCard, 1.57.0 playas; 1.59.0: NPC swap's task
+card, its sheet replaced by the NPC swap section, tests/test_npcswap_159.py): the card is
 in the task hub without the new Wardrobe's preview switch and names the looks confirmed by working saves (Mandy, Vicki,
 Sexyy Red, Valentina); the sheet stages a look through Character looks' own handler (onCharLooks), with or without her
 clothes, behind the Experimental gate, says how to see it in the game, and puts Lucia back; the edit lists say "Lucia
@@ -32,54 +33,29 @@ const src = js.slice(js.indexOf('  // ---- Character looks'), js.indexOf('  // -
 const store = {}, calls = [];
 const ctx = {
   S: {items: {}, wd: {}, slot: 'f', tab: 'overview'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
-  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, expMark: () => '<exp>', sign: k => `<sign:${k}>`, EXP: false,
+  ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, expMark: () => '<exp>', sign: k => `<sign:${k}>`, EXP: true,
   WD_EXP: 'sg-wardrobe-experimental', WD_EXP_GO: 'Turn on Experimental options', wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`,
   ERR: {}, D: {}, draftOf: f => ctx.D, mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f'}), toast: m => { ctx.last = m; },
   wdRender() { calls.push('wdRender'); }, $: () => null, $$: () => [], CSS: {escape: s => s}, localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }},
-  loading: t => `<loading ${t}>`, MC_BADGE: '<span class="pm-badge" title="by expcodes">My Mods</span>', whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'),
-  nw3GoTo: (p, w) => calls.push('goTo:' + p + ':' + w), findGo: g => calls.push('findGo:' + JSON.stringify(g)), viewFor: () => 'edit', S_state: null,
+  loading: t => `<loading ${t}>`, whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'),
+  nsOpen: (w, adv) => calls.push('ns:' + w + ':' + !!adv), findGo: g => calls.push('findGo:' + JSON.stringify(g)), viewFor: () => 'edit',
   document: {activeElement: null, body: {}}, main: {querySelector: () => null}, JSON, Object, Array, Number, String, console, Promise,
 };
 ctx.wdExp = () => ctx.EXP;
-vm.runInNewContext(src + '\nthis.api = {paCard, paBody, onPlayAs, onPlayAsInput, onCharLooks, clSent, clReview, clEdit, clKept, PA, PA_LOOKS};', ctx);
+vm.runInNewContext(src + '\nthis.api = {paCard, onPlayAs, onCharLooks, clSent, clReview, clEdit, PA_LOOKS};', ctx);
 const A = ctx.api, out = {};
-// the PA state the sheet would have open, without a DOM: paDraw draws nothing (no dialog), so paBody is read directly
-A.PA.file = 'f';
 (async () => {
   out.cardStatic = A.paCard({file: 'f'});                                  // before the save's looks are read
   ctx.S.items.f = {charLooks: R};
   out.card = A.paCard({file: 'f'});
-  out.sheetOff = A.paBody();
-  await A.onPlayAs('pa-use', {dataset: {}});                               // nothing picked: nothing staged
-  out.stagedNone = JSON.stringify(ctx.D.charLooks || null);
-  A.onPlayAsInput({dataset: {paWho: ''}, value: 'vicki'});
-  await A.onPlayAs('pa-use', {dataset: {}});                               // Experimental options off: the gate holds
-  out.gated = JSON.stringify(ctx.D.charLooks || null);
-  A.onPlayAsInput({dataset: {paExp: ''}, checked: true});                  // the sheet's own switch
-  out.expStored = store['sg-wardrobe-experimental'];
-  ctx.EXP = true;
-  out.sheetOn = A.paBody();
-  await A.onPlayAs('pa-use', {dataset: {}});
-  out.staged = ctx.D.charLooks;
-  out.kept = !!A.clKept('f', 'lucia');
-  out.toast = ctx.last;
-  out.sheetPicked = A.paBody();
+  await A.onCharLooks('cl-use', {dataset: {who: 'lucia', id: 'vicki'}});   // a pick made in NPC swap (Character looks' handler)
   out.cardPicked = A.paCard({file: 'f'});
   out.review = A.clReview(ctx.D.charLooks, 'f');
-  A.onPlayAsInput({dataset: {paClothes: ''}, checked: false});             // without her clothes: picked again
-  out.noClothes = ctx.D.charLooks;
-  await A.onPlayAs('pa-unpick', {dataset: {}});
-  out.unpicked = JSON.stringify(ctx.D.charLooks || null);
-  R.characters.lucia.now = 'mandy';                                       // a save that has Mandy's look already
-  out.sheetMandy = A.paBody();
-  await A.onPlayAs('pa-back', {dataset: {}});                             // a kept copy of her own look: put back exactly
-  out.back = ctx.D.charLooks;
-  ctx.localStorage.setItem('sg-charlooks-own', '{}');
-  ctx.D = {};
-  await A.onPlayAs('pa-back', {dataset: {}});                             // no copy: the look the game gives her
-  out.backOwn = ctx.D.charLooks;
-  out.sheetBack = A.paBody();
-  await A.onPlayAs('pa-go', {dataset: {place: 'modelswap'}});
+  await A.onCharLooks('cl-use', {dataset: {who: 'jason', id: 'cal'}});
+  out.cardBoth = A.paCard({file: 'f'});
+  A.onPlayAs('pa-open', {dataset: {}});                                    // Find a feature, Help, the Experimental options list
+  A.onPlayAs('pa-go', {dataset: {place: 'modelswap'}});
+  A.onPlayAs('pa-go', {dataset: {place: 'charlooks'}});
   out.sent = [A.clSent({feature: 'charlooks', character: 'lucia', label: 'Mandy look (Lucia)', look: 'mandy', parts: ['face', 'hair', 'body', 'outfit']}),
               A.clSent({feature: 'charlooks', character: 'lucia', label: 'Own look put back (Lucia)', look: 'restore', parts: []}),
               A.clSent({kind: 'bank', label: 'Bank account'})];
@@ -107,67 +83,26 @@ class Sheet(unittest.TestCase):
         cls.r = run_page()
 
     def test_card(self):
-        """The card names the confirmed looks before and after the save's looks are read, and opens the sheet."""
+        """The card names the confirmed looks before and after the save's looks are read, and is NPC swap's task card
+        (1.59.0, npcswap): its button opens that section."""
         for html in (self.r['cardStatic'], self.r['card']):
             names = re.findall(r'class="pa-face-n" data-no-i18n>([^<]+)<', html)
             self.assertEqual(names, ['Mandy', 'Vicki', 'Sexyy Red', 'Valentina'])
-            self.assertIn('data-act="pa-open"', html)
+            self.assertIn('id="task-npcswap" data-act="tab" data-tab="npcswap"', html)
+            self.assertIn('<span>NPC swap</span><span class="tag" data-count="npcswap"></span>', html)
             self.assertIn('Play as Mandy, Vicki and more', html)
             self.assertIn('Keep a backup of your save.', html)
+            self.assertNotIn('pa-open', html)
         self.assertIn('Lucia will look like Vicki when you save your edits.', self.r['cardPicked'])
+        self.assertIn('Change or undo', self.r['cardPicked'])
+        self.assertIn('Lucia will look like Vicki when you save your edits. Jason will look like Cal when you save your edits.', self.r['cardBoth'])
 
-    def test_gate(self):
-        """With Experimental options off the sheet offers its switch, the tiles and Use this look are disabled, and a
-        click stages nothing; the switch is Wardrobe and gear's own (the same key in this browser)."""
-        off = self.r['sheetOff']
-        self.assertIn('data-pa-exp', off)
-        self.assertRegex(off, r'data-act="pa-use" disabled')
-        self.assertEqual(len(re.findall(r'data-pa-who="[^"]+"[^>]*disabled', off)), 4)
-        self.assertEqual(self.r['stagedNone'], 'null')
-        self.assertEqual(self.r['gated'], 'null')
-        self.assertEqual(self.r['expStored'], '1')
-        on = self.r['sheetOn']
-        self.assertNotIn('data-pa-exp', on)
-        self.assertNotRegex(on, r'data-act="pa-use" disabled')
-        for s in ('Experimental', 'Keep a backup of your save.', 'With her clothes', 'Use this look', 'Pick a character'):
-            self.assertIn(s, on)
-
-    def test_use_goes_through_character_looks(self):
-        """Use this look stages the pick through onCharLooks: her clothes by default, her own look kept first, its toast;
-        without her clothes it is picked again with the face, hair and body only."""
-        self.assertEqual(self.r['staged'], {'lucia': {'preset': 'vicki', 'parts': ['face', 'hair', 'body', 'outfit']}})
-        self.assertTrue(self.r['kept'])
-        self.assertEqual(self.r['toast'], 'Look picked. It is written when you save.')
-        self.assertEqual(self.r['noClothes'], {'lucia': {'preset': 'vicki', 'parts': ['face', 'hair', 'body']}})
-        self.assertEqual(self.r['unpicked'], 'null')
-        self.assertIn('wdRender', self.r['calls'])
-
-    def test_after_applying(self):
-        """Once picked: what is picked, Remove pick, and How to see it in the game with the three tips."""
-        p = self.r['sheetPicked']
-        self.assertIn('Lucia will look like Vicki when you save your edits.', p)
-        self.assertIn('data-act="pa-unpick"', p)
-        self.assertIn('How to see it in the game', p)
-        for t in ['Save your edits, then send the save back.', 'Load the save as Jason, then switch to Lucia.',
-                  'If the look doesn’t show, load the save a second time.', 'Another save slot may keep the look until you load that slot again.']:
-            self.assertIn(t, p)
-        self.assertNotIn('How to see it in the game', self.r['sheetOn'])
-
-    def test_put_lucia_back(self):
-        """A save with another look on offers Put Lucia back: the kept copy when there is one, else the game's look."""
-        self.assertIn('data-act="pa-back"', self.r['sheetMandy'])
-        self.assertIn('Mandy', self.r['sheetMandy'])
-        self.assertIn('restore', self.r['back']['lucia'])
-        self.assertEqual(self.r['backOwn'], {'lucia': {'preset': 'own', 'parts': ['face', 'hair', 'body']}})
-        self.assertIn('Lucia’s own look goes back when you save.', self.r['sheetBack'])
-
-    def test_more_and_model_swap(self):
-        """The sheet leads on to Character looks and the player model swap, with My Mods' credit."""
-        p = self.r['sheetOn']
-        self.assertIn('data-place="charlooks"', p)
-        self.assertIn('data-place="modelswap"', p)
-        self.assertIn('expcodes', p)
-        self.assertIn('goTo:modelswap:lucia', self.r['calls'])
+    def test_old_ways_in_open_npc_swap(self):
+        """'pa-open' (Find a feature, Help, the Experimental options list) and 'pa-go' open NPC swap, the model swap at
+        its Advanced part; the sheet of four looks is gone."""
+        self.assertEqual([c for c in self.r['calls'] if c.startswith('ns:')], ['ns:lucia:false', 'ns:lucia:true', 'ns:lucia:false'])
+        self.assertNotIn('function paBody(', APP)
+        self.assertNotIn('pa-dlg', APP)
 
     def test_edit_lists(self):
         """The Review list and What's being sent say who Lucia will look like."""
@@ -195,27 +130,23 @@ class Engine(unittest.TestCase):
 
 class Page(unittest.TestCase):
     EN = ['Characters you can play as', 'Play as Mandy, Vicki and more',
-          'Give Lucia another character’s face, hair, body and clothes, from saves players confirmed working on PS5 and Xbox. Keep a backup of your save.',
-          'Lucia will look like {0} when you save your edits.', 'Change or undo', 'Choose a character',
+          'Give Lucia or Jason another character’s face, hair and body: Mandy, Vicki and the game’s other people. Keep a backup of your save.',
+          'Lucia will look like {0} when you save your edits.', 'Jason will look like {0} when you save your edits.', 'Change or undo', 'Choose a character',
           'Turn on Experimental options to pick a character. The same switch is at the top of Wardrobe and gear.',
-          'Look now', 'Pick a character', 'With her clothes',
-          'Her outfit goes into the outfit Lucia wears. Turn this off to keep Lucia’s own clothes.', 'Put Lucia back',
-          'How to see it in the game', 'Save your edits, then send the save back.',
-          'More looks, for Lucia and Jason, and which parts change are in Character looks.',
-          'Lucia takes the face, hair, body and clothes of the character you pick. Each look matches a save that players confirmed working on PS5 and Xbox.',
+          'Look now', 'Save your edits, then send the save back.',
           'Jason’s own look goes back', 'Lucia’s own look goes back', 'Lucia will look like {0}', 'Jason will look like {0}',
           'Play as Mandy, Vicki, Sexyy Red or Valentina: Lucia takes on their face, hair, body and clothes:',
-          'Playing as Mandy, Vicki, Sexyy Red or Valentina is one of them. Its sheet has the same switch, so you can turn it on there.',
+          'NPC swap, playing as Mandy, Vicki or another character, is one of them. It has the same switch, so you can turn it on there.',
           'How do I play as Mandy, Vicki or another character?',
           'Lucia can take the face, hair, body and clothes of Mandy, Vicki, Sexyy Red or Valentina. Each look matches a save that players confirmed working on PS5 and Xbox. It is experimental: keep a backup of your save.',
           'Open your save, then click Choose a character under Play as Mandy, Vicki and more.',
           'It is at the top of the Edit step, under What do you want to change?',
-          'Turn on Experimental options if the sheet asks, pick a character, and click Use this look.',
-          'Leave With her clothes on to wear her outfit too.',
-          'To undo it, open the sheet again and click Put Lucia back, then save and send the save back.',
+          'In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.',
+          'Leave Her clothes, in the outfit she wears ticked to wear her outfit too.',
+          'To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.',
           # reused from Character looks and the new Wardrobe
           'Play as another character', 'Use this look', 'Remove pick', 'Picked', 'Look now:', 'Experimental options',
-          'Open Character looks', 'Player model swap', 'Player model swap (My Mods)', 'Reading this save…']
+          'Open NPC swap', 'NPC swap', 'Player model swap', 'Player model swap (My Mods)', 'Reading this save…']
     NAMES = ('Lucia', 'Jason', 'Mandy', 'Vicki', 'Sexyy Red', 'Valentina', 'PS5', 'Xbox')
 
     def test_in_every_language(self):
@@ -234,6 +165,8 @@ class Page(unittest.TestCase):
             probe = s.split('{0}')[0] if '{0}' in s else s
             if s in ('Lucia will look like {0}', 'Jason will look like {0}'):   # ${whoName(who)} will look like ${name}
                 probe = '} will look like ${'
+            if s in ('Lucia will look like {0} when you save your edits.', 'Jason will look like {0} when you save your edits.'):
+                probe = '} will look like ${name} when you save your edits.'   # paPicked, for either character
             self.assertTrue(probe[:60] in APP, s)
         self.assertFalse(any('—' in s for s in self.EN))
 
@@ -244,12 +177,12 @@ class Page(unittest.TestCase):
         self.assertIn('${paCard(s)}', hub)
         self.assertLess(hub.index('id="hub-h"'), hub.index('${paCard(s)}'))
         self.assertLess(hub.index('${paCard(s)}'), hub.index('class="hub-grid"'))
-        self.assertNotIn('nw3On', APP[APP.index('function paCard('):APP.index('function paBody(')])
+        self.assertNotIn('nw3On', APP[APP.index('function paCard('):APP.index('function onPlayAs(')])
 
     def test_wired(self):
         self.assertIn("if (a.startsWith('pa-')) { onPlayAs(a, b); return; }", APP)
-        self.assertIn('onPlayAsInput(el); return; }', APP)
-        self.assertIn("if (go.playas) { paOpen(null, true); return; }", APP)
+        self.assertNotIn('onPlayAsInput', APP)                  # 1.59.0: the sheet is NPC swap now
+        self.assertNotIn('go.playas', APP)
         self.assertIn('.concat(clReview(d.charLooks, s.file))', APP)
         self.assertIn('const cl = clSent(c);', APP)
         self.assertIn('data-act="pa-open">Play as another character</button>', APP)   # the Experimental options list
@@ -257,7 +190,7 @@ class Page(unittest.TestCase):
 
     def test_find_words(self):
         """Find a feature finds the sheet under the words players use."""
-        m = re.search(r"\['Play as another character', \[W_EDIT\], '([^']+)', \{tab: 'overview', playas: true\}\]", APP)
+        m = re.search(r"\['Play as another character', \[W_EDIT\], '([^']+)', \{tab: 'npcswap'\}\]", APP)
         self.assertTrue(m)
         words = m.group(1)
         for w in ('play as', 'mandy', 'vicki', 'npc', 'character swap', 'model swap', 'sexy red', 'sexyy', 'valentina'):
@@ -265,8 +198,7 @@ class Page(unittest.TestCase):
         self.assertIn("'Play as another character',", APP[APP.index('const FIND_START'):APP.index('\n', APP.index('const FIND_START'))])
 
     def test_model_swap_credit_kept(self):
-        self.assertIn('a feature by expcodes ported into Save Garage', APP)
-        self.assertIn('${MC_BADGE}', APP[APP.index('function paBody('):APP.index('function paDraw(')])
+        self.assertIn('a feature by expcodes ported into Save Garage', APP)   # in Tools & hair's Character glitches
 
 
 if __name__ == '__main__':

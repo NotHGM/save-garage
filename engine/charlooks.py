@@ -232,6 +232,29 @@ def proven(p):
     return (p.get('who'), p.get('id')) in PROVEN
 
 
+# 1.59.0 (npcswap): looks players have reported working in the game (Discord, GitHub) that no console of ours has shown:
+# {look id: {'platform': 'PS5' | 'Xbox' | 'PS5 and Xbox', 'note': what they saw, 'source': where it was reported}}, and
+# 'who' ('lucia' or 'jason') where the id is on both. read() and generated() carry an entry as 'playerConfirmed'; the
+# page's NPC swap tags the look "Confirmed by players" and lists it under the filter of that name, and the change log
+# says 'players'. A look on PROVEN stays "Proven on PS5/Xbox". Empty until the reports are checked; what a look writes
+# doesn't depend on it.
+PLAYER_CONFIRMED = {}
+
+
+def player_confirmed(p):
+    """The players' report of a look (PLAYER_CONFIRMED) as read() gives it, or None."""
+    e = PLAYER_CONFIRMED.get(p.get('id'))
+    if not isinstance(e, dict) or p.get('id') == 'own' or (e.get('who') and e['who'] != p.get('who')):
+        return None
+    return {k: str(e.get(k) or '') for k in ('platform', 'note', 'source')}
+
+
+def _players(entry, p):
+    """read()'s entry of a look, with 'playerConfirmed' when players have reported it working."""
+    pc = player_confirmed(p)
+    return {**entry, 'playerConfirmed': pc} if pc else entry
+
+
 # 1.58.0 (npcall): the game's other people on the players' bodies, generated from the game's ped data for every ped
 # model of a PS5 mod menu's ped list (tools/gen_charlooksnpc.py, engine/charlooksnpc.py; the hand-made looks of
 # charlooksdata stay as they are and come first). Never tried on a console: 'gen' tells the page so. A 'people' look is
@@ -746,13 +769,16 @@ def generated():
     global _GEN
     if _GEN is None:
         _GEN = {w: [_short(p) for (x, _), p in PRESETS.items() if x == w and p.get('gen')] for w in WHO}
-    return _GEN
+    if not PLAYER_CONFIRMED:
+        return _GEN
+    return {w: [_players(e, PRESETS[(w, e['id'])]) for e in g] for w, g in _GEN.items()}   # the reports as they are now
 
 
 def read(b, lazy=False):
     """{'presets': {who: [{'id', 'name', 'about', 'model', 'src', 'outfits', 'kits': {group: n}, 'outfit': {'kits',
     'label', 'flag', 'allowUnwritten'} | None, 'left': [[kit, state]] (outfit pieces left out), 'gen': generated (1.58.0),
-    'kind': 'cast' | 'people', 'tested': proven on a console (PROVEN, 1.59.0)}]}, 'characters': {who:
+    'kind': 'cast' | 'people', 'tested': proven on a console (PROVEN, 1.59.0), 'playerConfirmed': {'platform', 'note',
+    'source'} when players reported it working (PLAYER_CONFIRMED, 1.59.0; absent otherwise)}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
     (the records as they are, when 'own': the copy the page keeps for a restore)}}}
     A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
@@ -763,10 +789,10 @@ def read(b, lazy=False):
     for (who, pid), p in PRESETS.items():
         if p.get('gen'):
             if not lazy:
-                out['presets'][who].append(_short(p))
+                out['presets'][who].append(_players(_short(p), p))
             continue
         kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
-        out['presets'][who].append({'id': pid, 'name': p['name'], 'about': p.get('about', ''), 'model': p['model'],
+        out['presets'][who].append(_players({'id': pid, 'name': p['name'], 'about': p.get('about', ''), 'model': p['model'],
                                     'src': p['src'], 'outfits': p.get('outfits', 0),
                                     'kits': {g: len(p[g]) for g in GROUPS},
                                     'outfit': {'kits': kits, 'label': 'cbe62f7c', 'flag': 0, 'allowUnwritten': True} if kits else None,
@@ -774,7 +800,7 @@ def read(b, lazy=False):
                                     'confirmed': bool(p.get('confirmed')), 'tested': proven(p), 'note': p.get('note'),
                                     'parts': [g for g in PARTS if p.get(g)],
                                     'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast',
-                                    'faceOnly': bool(p.get('faceOnly'))})
+                                    'faceOnly': bool(p.get('faceOnly'))}, p))
     try:
         t = fl.Save(b).text(LOOKS)
     except Exception:
@@ -861,7 +887,8 @@ def apply(b, choice):
                     'from': sum(len(o) for _, _, o, _ in found), 'to': sum(len(n) for _, _, _, n in found),
                     'worn': 'worn' in info, 'cache': 'cache' in info, 'pointers': sorted(info.get('ptr', {})),
                     'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')),
-                    'tested': bool(kind == 'preset' and proven(arg[0])), 'experimental': True})
+                    'tested': bool(kind == 'preset' and proven(arg[0])),
+                    'players': bool(kind == 'preset' and player_confirmed(arg[0])), 'experimental': True})
         if info.get('cacheSkipped'):                  # the cache left as the game wrote it: the reason, for Show details
             log[-1]['cacheSkipped'] = info['cacheSkipped']
             log[-1]['note'] = ('%s: the look was written without its render-cache entries, because %s. The game may not '
