@@ -279,6 +279,26 @@ class Words(unittest.TestCase):
         for f in ('engine/charlooks.py', 'engine/charlookscache.py', 'tools/gen_charlookscache.py', 'tests/test_playaswrite_158.py'):
             self.assertNotIn(chr(0x2014), (ROOT / f).read_text(encoding='utf-8'), f)
 
+    def test_a_look_alone_is_an_edit(self):
+        """Save edits with only a Character look picked (Discord 1580835771663908890, Xbox, 1.57.0: 'Error code:
+        no_change' on an untouched manual save): the page's nothing-to-save check counts every part the edit can send,
+        so a look, nails or a bank cleanup alone go to the engine."""
+        i = APP.index('const draftList = d => (')
+        sent = set(re.findall(r'\{([a-zA-Z]+): ', APP[i:APP.index('\n  // the Completion parts', i)]))
+        sent -= {'items', 'removeItems', 'add', 'remove', 'bankRows', 'characters', 'experimental'}
+        j = APP.index('const none = !d.money.length', APP.index('function saveSlot('))
+        none = APP[j:APP.index(';', APP.index('!d.mmChar', j))]
+        for k in sorted(sent | {'items', 'removeItems'}):
+            self.assertRegex(none, r'\bd\.%s\b' % k, k)
+        for k in ('charLooks', 'nails', 'slotsCleanup'):
+            self.assertIn(k, sent)
+        # and the engine takes such an edit as a change (an untouched save, every part ticked)
+        b = MS.save()
+        import savedit
+        out, log = savedit.apply(b, {'charLooks': {'experimental': True, 'lucia': {'preset': 'andy', 'parts': ['face', 'hair', 'body']}}})
+        self.assertNotEqual(out, b)
+        self.assertTrue(any(x.get('what') == 'charlooks' for x in log))
+
     def test_same_keys_everywhere(self):
         keys = {code: set(json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % code)).read_text(encoding='utf-8'))) for code in LANGS}
         for code in LANGS:                                      # zh-CN has a few Windows network keys of its own
