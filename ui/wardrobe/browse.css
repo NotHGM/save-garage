@@ -349,3 +349,7 @@
   .wdx .wdx-br-chip, .wdx .wdx-br-subs .wdx-br-chip, .wdx .wdx-br-sort select { min-block-size: 44px; }
   .wdx .wdx-br-view { inline-size: 44px; block-size: 44px; }
 }
+
+/* Favourites (1.58.0): only the favourite pieces */
+.wdx .wdx-br-chip.wdx-br-favb.wdx-is-on .icon { fill: currentColor; }
+.wdx .wdx-br-chip.wdx-br-favb .wdx-br-n:empty { display: none; }

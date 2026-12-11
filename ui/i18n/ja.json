@@ -8813,5 +8813,22 @@
 "To put an older save back on your Xbox, use Restore an older save.": "以前のセーブを Xbox に戻すには、「以前のセーブを復元」を使ってください。",
 "It lists every Xbox download on this PC with its date and time, and each save’s slot, mission and completion, newest first.": "この PC にある Xbox のダウンロードを日時つきで一覧にし、各セーブのスロット、ミッション、進行度を新しい順に表示します。",
 "Choose your console, then Xbox Series X|S. It is on the Download step.": "本体を選択で Xbox Series X|S を選んでください。ダウンロードのステップにあります。",
-"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Xbox のセーブを編集するには、Xbox のステップを使ってください：ダウンロード、次に編集。"
+"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Xbox のセーブを編集するには、Xbox のステップを使ってください：ダウンロード、次に編集。",
+"No favourites here yet. Press the heart on a piece to keep it here.": "まだお気に入りはありません。アイテムのハートを押すと、ここに残せます。",
+"Show only your favourites": "お気に入りだけを表示",
+"Back up or move favourites": "お気に入りのバックアップと移行",
+"Favourites stay in this browser. Keep a copy, or move them to another computer or browser.": "お気に入りはこのブラウザに保存されます。コピーを残すか、別のパソコンやブラウザに移せます。",
+"Download favourites": "お気に入りをダウンロード",
+"Copy favourites": "お気に入りをコピー",
+"Open a favourites file": "お気に入りファイルを開く",
+"Paste favourites here": "ここにお気に入りを貼り付け",
+"Import favourites": "お気に入りを読み込む",
+"Favourites file saved to your downloads.": "お気に入りファイルをダウンロードに保存しました。",
+"Favourites copied. Paste them into Save Garage on another computer or browser.": "お気に入りをコピーしました。別のパソコンやブラウザの Save Garage に貼り付けてください。",
+"Couldn’t copy the favourites. Use Download favourites instead.": "お気に入りをコピーできませんでした。代わりに「お気に入りをダウンロード」を使ってください。",
+"Imported 1 favourite.": "お気に入りを1件読み込みました。",
+"Imported {0} favourites.": "お気に入りを{0}件読み込みました。",
+"Nothing new to import: you have these favourites already.": "新しく読み込むものはありません。これらのお気に入りはすでにあります。",
+"That isn’t a Save Garage favourites file.": "これは Save Garage のお気に入りファイルではありません。",
+"This browser has no room left for more favourites.": "このブラウザにはもうお気に入りを保存する空きがありません。"
 }

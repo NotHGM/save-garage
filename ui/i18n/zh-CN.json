@@ -8816,5 +8816,22 @@
 "To put an older save back on your Xbox, use Restore an older save.": "要把较早的存档放回 Xbox，请使用“恢复较早的存档”。",
 "It lists every Xbox download on this PC with its date and time, and each save’s slot, mission and completion, newest first.": "它列出这台电脑上的每次 Xbox 下载及其日期和时间，以及每个存档的存档位、任务和完成度，最新的在前。",
 "Choose your console, then Xbox Series X|S. It is on the Download step.": "选择你的主机，然后选 Xbox Series X|S。它在下载步骤里。",
-"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "要编辑 Xbox 存档，请使用 Xbox 步骤：下载，然后修改。"
+"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "要编辑 Xbox 存档，请使用 Xbox 步骤：下载，然后修改。",
+"No favourites here yet. Press the heart on a piece to keep it here.": "这里还没有收藏。点击单品上的爱心即可收藏到这里。",
+"Show only your favourites": "只显示你的收藏",
+"Back up or move favourites": "备份或迁移收藏",
+"Favourites stay in this browser. Keep a copy, or move them to another computer or browser.": "收藏保存在此浏览器中。可以保留一份副本，或迁移到另一台电脑或浏览器。",
+"Download favourites": "下载收藏",
+"Copy favourites": "复制收藏",
+"Open a favourites file": "打开收藏文件",
+"Paste favourites here": "在此粘贴收藏",
+"Import favourites": "导入收藏",
+"Favourites file saved to your downloads.": "收藏文件已保存到你的下载文件夹。",
+"Favourites copied. Paste them into Save Garage on another computer or browser.": "收藏已复制。在另一台电脑或浏览器的 Save Garage 中粘贴即可。",
+"Couldn’t copy the favourites. Use Download favourites instead.": "无法复制收藏。请改用“下载收藏”。",
+"Imported 1 favourite.": "已导入 1 个收藏。",
+"Imported {0} favourites.": "已导入 {0} 个收藏。",
+"Nothing new to import: you have these favourites already.": "没有新的内容可导入：这些收藏你已经有了。",
+"That isn’t a Save Garage favourites file.": "这不是 Save Garage 的收藏文件。",
+"This browser has no room left for more favourites.": "此浏览器已没有空间保存更多收藏。"
 }

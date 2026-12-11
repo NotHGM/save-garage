@@ -8813,5 +8813,22 @@
 "To put an older save back on your Xbox, use Restore an older save.": "لإرجاع ملف حفظ أقدم إلى Xbox، استخدم «استعادة ملف حفظ أقدم».",
 "It lists every Xbox download on this PC with its date and time, and each save’s slot, mission and completion, newest first.": "تعرض كل تنزيل من Xbox على هذا الكمبيوتر بتاريخه ووقته، ولكل ملف حفظ خانته ومهمته ونسبة إكماله، الأحدث أولًا.",
 "Choose your console, then Xbox Series X|S. It is on the Download step.": "اختر جهازك، ثم Xbox Series X|S. ستجدها في خطوة التنزيل.",
-"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "لتعديل ملف حفظ Xbox، استخدم خطوات Xbox: التنزيل، ثم التعديل."
+"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "لتعديل ملف حفظ Xbox، استخدم خطوات Xbox: التنزيل، ثم التعديل.",
+"No favourites here yet. Press the heart on a piece to keep it here.": "لا توجد مفضلة هنا بعد. اضغط على القلب في قطعة لتحتفظ بها هنا.",
+"Show only your favourites": "عرض المفضلة فقط",
+"Back up or move favourites": "نسخ المفضلة احتياطيًا أو نقلها",
+"Favourites stay in this browser. Keep a copy, or move them to another computer or browser.": "تبقى المفضلة في هذا المتصفح. احتفظ بنسخة منها، أو انقلها إلى كمبيوتر أو متصفح آخر.",
+"Download favourites": "تنزيل المفضلة",
+"Copy favourites": "نسخ المفضلة",
+"Open a favourites file": "فتح ملف مفضلة",
+"Paste favourites here": "الصق المفضلة هنا",
+"Import favourites": "استيراد المفضلة",
+"Favourites file saved to your downloads.": "تم حفظ ملف المفضلة في التنزيلات.",
+"Favourites copied. Paste them into Save Garage on another computer or browser.": "تم نسخ المفضلة. الصقها في Save Garage على كمبيوتر أو متصفح آخر.",
+"Couldn’t copy the favourites. Use Download favourites instead.": "تعذّر نسخ المفضلة. استخدم «تنزيل المفضلة» بدلًا من ذلك.",
+"Imported 1 favourite.": "تم استيراد عنصر مفضل واحد.",
+"Imported {0} favourites.": "تم استيراد {0} من المفضلة.",
+"Nothing new to import: you have these favourites already.": "لا شيء جديد للاستيراد: لديك هذه المفضلة بالفعل.",
+"That isn’t a Save Garage favourites file.": "هذا ليس ملف مفضلة من Save Garage.",
+"This browser has no room left for more favourites.": "لم يعد في هذا المتصفح مكان لمزيد من المفضلة."
 }

@@ -8813,5 +8813,22 @@
 "To put an older save back on your Xbox, use Restore an older save.": "Чтобы вернуть более старое сохранение на Xbox, используй Восстановить более старое сохранение.",
 "It lists every Xbox download on this PC with its date and time, and each save’s slot, mission and completion, newest first.": "Там каждая загрузка с Xbox на этом ПК с датой и временем, а у каждого сохранения слот, миссия и прогресс, сначала самые новые.",
 "Choose your console, then Xbox Series X|S. It is on the Download step.": "Выбери консоль, затем Xbox Series X|S. Это на шаге Скачать.",
-"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Чтобы изменить сохранение Xbox, используй шаги Xbox: Скачать, затем Изменить."
+"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Чтобы изменить сохранение Xbox, используй шаги Xbox: Скачать, затем Изменить.",
+"No favourites here yet. Press the heart on a piece to keep it here.": "Здесь пока нет избранного. Нажми на сердечко у вещи, чтобы сохранить её здесь.",
+"Show only your favourites": "Показать только избранное",
+"Back up or move favourites": "Сохранить или перенести избранное",
+"Favourites stay in this browser. Keep a copy, or move them to another computer or browser.": "Избранное хранится в этом браузере. Сохрани копию или перенеси его на другой компьютер или в другой браузер.",
+"Download favourites": "Скачать избранное",
+"Copy favourites": "Скопировать избранное",
+"Open a favourites file": "Открыть файл избранного",
+"Paste favourites here": "Вставь избранное сюда",
+"Import favourites": "Импортировать избранное",
+"Favourites file saved to your downloads.": "Файл избранного сохранён в загрузки.",
+"Favourites copied. Paste them into Save Garage on another computer or browser.": "Избранное скопировано. Вставь его в Save Garage на другом компьютере или в другом браузере.",
+"Couldn’t copy the favourites. Use Download favourites instead.": "Не удалось скопировать избранное. Используй «Скачать избранное».",
+"Imported 1 favourite.": "Импортирован 1 элемент избранного.",
+"Imported {0} favourites.": "Импортировано элементов избранного: {0}.",
+"Nothing new to import: you have these favourites already.": "Нечего импортировать: это избранное у тебя уже есть.",
+"That isn’t a Save Garage favourites file.": "Это не файл избранного Save Garage.",
+"This browser has no room left for more favourites.": "В этом браузере больше нет места для избранного."
 }

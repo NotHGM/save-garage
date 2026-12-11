@@ -19,6 +19,12 @@
 // (looks.wear, one undo step through the builder; the other character's is put on that character). Found by name only
 // (lookHits); the character's own looks first, the other character's added when they come (its catalogue is read once,
 // the first time a search needs it).
+//
+// Favourites (1.58.0, Discord feature thread 1580873289234911302): the heart on a tile (or F, or a double tap) keeps
+// that colour of the piece as a favourite of the character (looks.js stores it, ui/favpieces.js has the record). The
+// Favourites chip beside Filters shows only them, in any category (one part of the body) or in Everything, the newest
+// first, each in the colour it was favoured in; anywhere else a piece's tile shows its favourite colour unless another
+// is worn or picked. The choice is the browse slice's `fav` (true or absent).
 export const NAME = 'browse';
 export const LANE = 'D';
 export const PREVIEW_DELAY = 120;                      // ms of hover (or long-press) before a preview starts
@@ -64,7 +70,9 @@ function hueOf(rgb) {
 // The query over Items in memory, with the shape and meaning of data.query (CONTRACT.md): {who, cat, sub, q, facets,
 // sort, offset, limit} -> {ids, total, counts: {cat, sub, colour, fits, owned, hd, isNew}}. One id per model (the first
 // colour that passes the filters), or one per colour when facets.colour picks a colour. Counts count tiles, each facet
-// with every other filter applied. opts: {search (window.SGSearch), texts(item) -> [texts searched], collator}.
+// with every other filter applied. opts: {search (window.SGSearch), texts(item) -> [texts searched], collator, only (a
+// Set of the ids to keep: the Favourites chip; a model's tile is then its lowest-ranked kept colour), rank (a Map id ->
+// order, lower first: the favourites' newest first, for 'relevance' without a search)}.
 // Pure: Node runs it in the tests, and the fixture catalogue there uses it as a stand-in for lane C's data.
 export function localQuery(items, p = {}, opts = {}) {
   const f = p.facets || {}, cat = p.cat || 'all', sub = p.sub || 'all', q = String(p.q || '').trim();
@@ -84,11 +92,13 @@ export function localQuery(items, p = {}, opts = {}) {
   }
   const fam = it => it.colour?.family || null;
   // which filters an item fails, as bits, each filter checked once: a facet's count wants every other bit clear
-  const Q = 1, CAT = 2, SUB = 4, COL = 8, FITS = 16, OWN = 32, HD = 64, NEW = 128;
+  const Q = 1, CAT = 2, SUB = 4, COL = 8, FITS = 16, OWN = 32, HD = 64, NEW = 128, FAV = 256;
+  const only = opts.only instanceof Set ? opts.only : null, rank = opts.rank instanceof Map ? opts.rank : null;
+  const rk = it => (rank && rank.has(it.id) ? rank.get(it.id) : Infinity);
   const BIT = {colour: COL, fits: FITS, owned: OWN, hd: HD, isNew: NEW};
   const fails = it => (score && !score.has(it.id) ? Q : 0) | (cat !== 'all' && it.cat !== cat ? CAT : 0)
     | (sub !== 'all' && it.sub !== sub ? SUB : 0) | (many('colour', fam(it)) ? 0 : COL) | (many('fits', it.fits) ? 0 : FITS)
-    | (flag('owned', it) ? 0 : OWN) | (flag('hd', it) ? 0 : HD) | (flag('isNew', it) ? 0 : NEW);
+    | (flag('owned', it) ? 0 : OWN) | (flag('hd', it) ? 0 : HD) | (flag('isNew', it) ? 0 : NEW) | (only && !only.has(it.id) ? FAV : 0);
   const tileKey = it => (famOn ? it.id : (it.model || it.id));
   const counts = {cat: {}, sub: {}, colour: {}, fits: {}, owned: {}, hd: {}, isNew: {}};
   const seen = {cat: new Map(), sub: new Map(), colour: new Map(), fits: new Map(), owned: new Map(), hd: new Map(), isNew: new Map()};
@@ -111,7 +121,7 @@ export function localQuery(items, p = {}, opts = {}) {
     for (const k of ['owned', 'hd', 'isNew']) if (!(m & ~BIT[k]) && has(k, it)) bump(k, 'true', it);
     if (!m) {
       const k = tileKey(it), was = tiles.get(k);
-      if (!was || (score && score.get(it.id) > score.get(was.id))) tiles.set(k, it);
+      if (!was || (score && score.get(it.id) > score.get(was.id)) || (!score && rk(it) < rk(was))) tiles.set(k, it);
     }
   }
   let list = [...tiles.values()];
@@ -122,7 +132,8 @@ export function localQuery(items, p = {}, opts = {}) {
   if (sort === 'name') list.sort(byName);
   else if (sort === 'colour') list.sort((a, b) => hueOf(a.colour?.rgb) - hueOf(b.colour?.rgb) || byName(a, b));
   else if (sort === 'recent') list.sort((a, b) => (!!b.isNew - !!a.isNew) || order.get(a.id) - order.get(b.id));
-  else if (score) list.sort((a, b) => score.get(b.id) - score.get(a.id) || order.get(a.id) - order.get(b.id));
+  else if (score) list.sort((a, b) => score.get(b.id) - score.get(a.id) || rk(a) - rk(b) || order.get(a.id) - order.get(b.id));
+  else if (rank) list.sort((a, b) => rk(a) - rk(b) || order.get(a.id) - order.get(b.id));
   const total = list.length, off = Math.max(0, p.offset | 0), lim = p.limit == null ? Infinity : p.limit;
   return {ids: list.slice(off, off + lim).map(it => it.id), total, counts};
 }
@@ -278,7 +289,12 @@ export function create(ctx = {}) {
     if (data()?.ready && !data().ready(w)) { res = {ids: [], total: 0, counts: {}, loading: true}; return; }
     const bkey = `${w}|${facets().fits || ''}`;
     if (base?.key !== bkey) base = {key: bkey, ...ask({who: w, cat: 'all', sub: 'all', q: '', facets: {fits: facets().fits}, sort: 'relevance', offset: 0, limit: 0})};
-    res = ask({who: w, cat: b.cat, sub: b.sub, q: b.q, facets: facets(), sort: b.sort, offset: 0, limit: Infinity});
+    const params = {who: w, cat: b.cat, sub: b.sub, q: b.q, facets: facets(), sort: b.sort, offset: 0, limit: Infinity};
+    if (b.fav) {
+      // only the favourites: data.query knows nothing of them, so the same query runs here over the character's Items
+      const ids = favIds(), coll = typeof Intl !== 'undefined' ? new Intl.Collator(lang(), {sensitivity: 'base', numeric: true}) : null;
+      res = localQuery(localItems(w), params, {search: search(), texts, collator: coll, only: new Set(ids), rank: new Map(ids.map((id, i) => [id, i]))});
+    } else res = ask(params);
     // a search just typed that finds nothing in the open category goes to Everything (as the Outfit editor's picker)
     if (typed && b.q && b.cat !== 'all' && !res.total && Object.values(res.counts?.cat || {}).some(n => n > 0)) {
       typed = false;
@@ -364,21 +380,43 @@ export function create(ctx = {}) {
   function isFav(id) {
     if (favs.has(id)) {
       let agreed = null;
-      try { agreed = ctx.looks?.isFavourite?.('item', id); } catch { agreed = null; }
+      try { agreed = ctx.looks?.isFavourite?.('item', id, who()); } catch { agreed = null; }
       if (agreed === favs.get(id)) favs.delete(id);
       else return favs.get(id);
     }
-    try { return !!ctx.looks?.isFavourite?.('item', id); } catch { return false; }
+    const f = favRead();
+    if (f.api) return f.set.has(id);
+    try { return !!ctx.looks?.isFavourite?.('item', id, who()); } catch { return false; }
+  }
+  // the character's favourite pieces, newest first (garment ids: each the colour it was favoured in), read once per
+  // change (favChanged forgets them), not once per tile
+  let favMemo = null;
+  function favRead() {
+    const w = who();
+    if (favMemo?.who === w) return favMemo;
+    let ids = null;
+    try { ids = ctx.looks?.favourites?.('item', w); } catch { ids = null; }
+    ids = Array.isArray(ids) ? ids.filter(id => HEX8.test(id)) : [];
+    return (favMemo = {who: w, ids, set: new Set(ids), api: typeof ctx.looks?.favourites === 'function'});
+  }
+  const favIds = () => favRead().ids;
+  // a model's favourite colour, the newest (null when none is)
+  function favColour(it) {
+    const cs = new Set(it?.colours || []);
+    return cs.size ? favIds().find(id => cs.has(id)) || null : null;
   }
   const status = id => { try { return ctx.builder?.status?.(id, who()) || 'unknown'; } catch { return 'unknown'; } };
-  // the colour a tile shows: the one picked on it, else a worn one, else the query's
+  // the colour a tile shows: the one picked on it, else a worn one, else (1.58.0) the favourite one (in Favourites the
+  // tile's own), else the query's
   function shown(id) {
     const it = item(id);
     if (!it) return id;
     const k = it.model || id, c = chosen.get(k);
     if (c && (it.colours || []).includes(c)) return c;
     const w = worn(), on = (it.colours || []).find(x => w.has(x));
-    return on || id;
+    if (on) return on;
+    if (B().fav) return id;
+    return favColour(it) || id;
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------------
@@ -460,6 +498,10 @@ export function create(ctx = {}) {
     fp.hidden = !filtersOpen;
     if (filtersOpen) fp.innerHTML = filtersHtml();
     box.querySelector('[data-wdx-count]').textContent = countText();
+    const fv = box.querySelector('[data-wdx-favonly]'), nf = favIds().length;
+    fv.setAttribute('aria-pressed', String(!!b.fav));
+    fv.classList.toggle('wdx-is-on', !!b.fav);
+    fv.querySelector('[data-wdx-favn]').textContent = nf ? n(nf) : '';
     const sel = box.querySelector('[data-wdx-sort]');
     sel.setAttribute('aria-label', tr('Sort'));            // the page's translator leaves a <select> alone
     sel.innerHTML = SORT_LABELS.map(([v, l]) => `<option value="${v}"${b.sort === v ? ' selected' : ''}>${esc(tr(l))}</option>`).join('');
@@ -576,8 +618,10 @@ export function create(ctx = {}) {
       const i = +e.closest('[data-wdx-i]').dataset.wdxI;
       e.tabIndex = i === focusIdx ? 0 : -1;
     }
-    const empty = box.querySelector('[data-wdx-empty]');
-    empty.hidden = res.ids.length > 0 || !!res.loading;
+    const empty = box.querySelector('[data-wdx-empty]'), favEmpty = box.querySelector('[data-wdx-favempty]');
+    const none = !res.ids.length && !res.loading, favNone = none && !!b.fav && !b.q && !activeCount();
+    empty.hidden = !none || favNone;
+    favEmpty.hidden = !favNone;
     box.querySelector('[data-wdx-loading]').hidden = !res.loading;
     redrawing = false;
     if (focusWasTile && (all || reflow)) focusTile(focusIdx, {scroll: false});
@@ -683,9 +727,18 @@ export function create(ctx = {}) {
     if (!HEX8.test(id || '')) return;
     const on = !isFav(id);
     favs.set(id, on);
-    emit('item:fav', {id, on});
+    favMemo = null;
+    emit('item:fav', {id, on, who: who(), from: NAME});
     emit('announce', {text: on ? 'Added to favourites.' : 'Removed from favourites.'});
-    draw(true);
+    favChanged();
+  }
+  // favourites changed (here, on the Wearing strip, the Looks rail, an import or another tab): in Favourites the list
+  // again (a piece taken out goes, focus stays at its place), else the tiles' hearts and the chip's count
+  function favChanged() {
+    favMemo = null;
+    if (!box) return;
+    if (B().fav) { const had = scroller?.contains(document.activeElement) && document.activeElement?.matches?.('[data-wdx-try], [data-wdx-fav]'); query(); drawHead(); draw(true); if (had && res.ids.length) focusTile(Math.min(focusIdx, res.ids.length - 1), {scroll: false}); else if (had) box.querySelector('[data-wdx-favonly]')?.focus(); }
+    else { drawHead(); draw(true); }
   }
   // [ and ] (or a swatch): the tile shows another of its colours (and the preview follows when one is on)
   function stepColour(i, d) {
@@ -730,6 +783,7 @@ export function create(ctx = {}) {
   }
   function focusSearch() { box?.querySelector('[data-wdx-q]')?.focus(); }
   function refresh() {
+    favMemo = null;
     local = null;
     meta = null;
     base = null;
@@ -748,6 +802,8 @@ export function create(ctx = {}) {
     const sub = t.closest('[data-wdx-sub]');
     if (sub) { focusIdx = 0; scroller.scrollTop = 0; setB({sub: sub.dataset.wdxSub}); return; }
     if (t.closest('[data-wdx-filters-b]')) { filtersOpen = !filtersOpen; drawHead(); return; }
+    if (t.closest('[data-wdx-favonly]')) { focusIdx = 0; if (scroller) scroller.scrollTop = 0; setB({fav: !B().fav}); return; }
+    if (t.closest('[data-wdx-favoff]')) { setB({fav: false}); box.querySelector('[data-wdx-favonly]')?.focus(); return; }
     if (t.closest('[data-wdx-fdone]')) { closeFilters(true); return; }
     const fam = t.closest('[data-wdx-fam]'), fits = t.closest('[data-wdx-fits]'), flag = t.closest('[data-wdx-flag]');
     if (fam || fits) {
@@ -763,7 +819,7 @@ export function create(ctx = {}) {
     if (t.closest('[data-wdx-qclear]')) { const q = box.querySelector('[data-wdx-q]'); q.value = ''; setB({q: ''}); q.focus(); return; }
     const v = t.closest('[data-wdx-view]');
     if (v) { const view = v.dataset.wdxView; ctx.prefs?.set('browseView', view); setB({view}); return; }
-    if (t.closest('[data-wdx-reset]')) { box.querySelector('[data-wdx-q]').value = ''; setB({q: '', facets: {}, cat: 'all', sub: 'all'}); return; }
+    if (t.closest('[data-wdx-reset]')) { box.querySelector('[data-wdx-q]').value = ''; setB({q: '', facets: {}, cat: 'all', sub: 'all', fav: false}); return; }
     const look = t.closest('[data-wdx-br-look]');
     if (look) { wearLook(+look.dataset.wdxBrLook); return; }
     const cell = tileOf(e);
@@ -904,6 +960,7 @@ export function create(ctx = {}) {
         <div class="wdx-br-subs" data-wdx-subs role="group" aria-label="Kinds" hidden></div>
         <div class="wdx-br-tools">
           <button type="button" class="wdx-br-chip wdx-br-fbtn" data-wdx-filters-b aria-expanded="false" aria-controls="wdx-br-filters">${icon('sliders')}<span>Filters</span><span class="wdx-br-n" data-wdx-fcount></span></button>
+          <button type="button" class="wdx-br-chip wdx-br-favb" data-wdx-favonly aria-pressed="false" title="Show only your favourites">${icon('heart')}<span>Favourites</span><span class="wdx-br-n" data-wdx-favn></span></button>
           <p class="wdx-br-count" data-wdx-count aria-live="polite"></p>
           <label class="wdx-br-sort"><select data-wdx-sort aria-label="Sort"></select>${icon('chevron-down', 'wdx-br-caret')}</label>
           <div class="wdx-br-views" role="group" aria-label="Show as">
@@ -917,6 +974,7 @@ export function create(ctx = {}) {
       <div class="wdx-br-scroll" data-wdx-scroll tabindex="0">
         <div class="wdx-br-space" data-wdx-space role="grid" aria-label="Pieces" aria-rowcount="0" aria-colcount="1"></div>
         <div class="wdx-br-empty" data-wdx-empty hidden>${icon('search', 'wdx-br-eicon')}<p>Nothing matches. Try fewer words, another category or fewer filters.</p><button type="button" class="btn small" data-wdx-reset>Show everything</button></div>
+        <div class="wdx-br-empty" data-wdx-favempty hidden>${icon('heart', 'wdx-br-eicon')}<p>No favourites here yet. Press the heart on a piece to keep it here.</p><button type="button" class="btn small" data-wdx-favoff>Show everything</button></div>
         <div class="wdx-br-loading" data-wdx-loading hidden aria-hidden="true">${'<span class="wdx-br-ghost"></span>'.repeat(12)}</div>
       </div>
       <p class="wdx-br-hint">Hover or hold a piece to preview it. Enter or a tap puts it on, F keeps it as a favourite, [ and ] change its colour.</p>
@@ -953,11 +1011,12 @@ export function create(ctx = {}) {
     on(space, 'focusin', e => { const c = tileOf(e); if (c && e.target.matches('[data-wdx-try]')) focusIdx = +c.dataset.wdxI; });
     on(scroller, 'scroll', schedule, {passive: true});
     if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => { pad = null; schedule(); }); ro.observe(scroller); }
+    if (typeof window !== 'undefined') on(window, 'storage', e => { if (e.key === 'sg-wdx-favs') favChanged(); });   // another tab's hearts
     if (store) {
       offs.push(store.subscribe((s, prev, keys) => {
         if (keys.includes('browse')) {
           const a = s.browse || {}, b = prev.browse || {};
-          if (a.view !== b.view && !['cat', 'sub', 'q', 'sort', 'facets'].some(k => a[k] !== b[k])) {
+          if (a.view !== b.view && !['cat', 'sub', 'q', 'sort', 'facets', 'fav'].some(k => a[k] !== b[k])) {
             drawHead();
             lay = null;
             draw(true);
@@ -972,9 +1031,11 @@ export function create(ctx = {}) {
       }, ['browse', 'outfits', 'status']));
     }
     if (bus) {
-      offs.push(bus.on('char:change', () => { endPreview(); chosen.clear(); focusIdx = 0; if (scroller) scroller.scrollTop = 0; local = null; meta = null; base = null; }));
+      offs.push(bus.on('char:change', () => { favMemo = null; endPreview(); chosen.clear(); focusIdx = 0; if (scroller) scroller.scrollTop = 0; local = null; meta = null; base = null; }));
       offs.push(bus.on('host:update', () => refresh()));
       offs.push(bus.on('check:result', () => draw(true)));
+      // after looks.js has kept it (the handlers run in turn; this one may run first)
+      offs.push(bus.on('item:fav', d => { if (d?.from !== NAME) Promise.resolve().then(favChanged); }));
       offs.push(bus.on('item:select', d => { if (d?.id) reveal(d.id, {quiet: true}); }));
       offs.push(bus.on('camera:change', d => { if (!framing && autoFrom != null && d?.preset) autoFrom = null; }));   // the person moved the camera: stay there
     }
