@@ -39,7 +39,10 @@ class TaskFirstEdit(unittest.TestCase):
         sections = set(ids(between('const SECTIONS = [', '  // 1.53.0: the Edit step opens')))
         tasks = re.findall(r"\['[a-z]+', '[^']+', '[^']+', '[a-z-]+', '([a-z]+)'", between('const TASKS = [', 'const MORE_TOOLS'))
         more = set(re.findall(r"'([a-z]+)'", between('const MORE_TOOLS = [', '];')))
-        self.assertEqual(sections - {'overview'}, set(tasks) | more)
+        # 1.59.0 (npcswap): NPC swap's task card is the hub's Play as card (paCard), drawn above the task grid
+        cards = set(re.findall(r'data-act="tab" data-tab="([a-z]+)"', between('  function paCard(s) {', '\n  }\n')))
+        self.assertIn('${paCard(s)}', between('  function taskHub(s) {', '\n  }\n'))
+        self.assertEqual(sections - {'overview'}, set(tasks) | more | cards)
         self.assertIn('fix', sections)
 
     def test_save_header_and_section_bar(self):
