@@ -137,8 +137,9 @@ SHARED CARS (experimental; two cars tested on one PS5, 6 Dec 2026; vehicleshare.
   without that edition. It is written the add path's way with the share's own build: _vehicle_row with fresh GUIDs, serial
   and SaveKey, PARKED_BITS, owner 0, the share's OriginalPresets and NameOptions1/2 (V_B3, V_A5: the phone app's name,
   vehiclenames.py); the share's rows directly under it, in their order (item, slot, equipped, quantity); and a garage-form
-  record built from the share's words and plate (_stock_record_raw: the spec joaat(<model>_base_spec), the record id's
-  number, the save's footer). A plate written by the player drops the plate_text words as for any plate; a share whose
+  record built from the share's words and plate (_stock_record_raw: the spec joaat(<model>_base_spec), or since 1.58.0
+  the model's police spec for a car shared on it (vehicleshare LIVERIES AND THE POLICE SPEC), the record id's number,
+  the save's footer). A plate written by the player drops the plate_text words as for any plate; a share whose
   plate is the placeholder keeps its plate_text word, which is its plate. The model is owned and listed in the compendium
   as for an add. _verify_shared reads every shared car back from the written save (row, columns, rows, record words and
   plate); with _verify_inventory and the record check, nothing else may change. The same import with the spot it took
@@ -7204,7 +7205,8 @@ def _same_shared(v, ctx, row, sh):
     entry = ctx['records'].get(c[V_KEY] & M32)
     raw = _record_raw(entry) if entry else None
     p = record_plate(raw) if raw else None
-    return bool(p) and p[2] == sh['plate'] and tuple(record_words(raw) or ()) == tuple(sh['build']['parts'])
+    return bool(p) and p[2] == sh['plate'] and tuple(record_words(raw) or ()) == tuple(sh['build']['parts']) and \
+        struct.unpack_from('<I', raw, 16)[0] == sh['build']['spec']
 
 
 def _verify_shared(out, objects):

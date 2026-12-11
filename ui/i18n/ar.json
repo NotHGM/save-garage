@@ -8905,5 +8905,9 @@
 "{0} added cars share their record number with another vehicle.": "{0} سيارات مضافة تتشارك رقم سجلها مع مركبة أخرى.",
 "Number {0}": "الرقم {0}",
 "Leave the numbers": "اترك الأرقام كما هي",
-"Give each its own number": "امنح كل سيارة رقمًا خاصًا بها"
+"Give each its own number": "امنح كل سيارة رقمًا خاصًا بها",
+"Its livery is another model’s:": "طلاؤها من طراز آخر:",
+"It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "تدخل كما شوركت تمامًا، لكن قد لا تعرض اللعبة طلاء طراز آخر على هذه السيارة. إن لم يظهر، فاختر أحد طلاءاتها الخاصة في ورشة التعديل.",
+"It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "شوركت على مواصفات الشرطة وتدخل عليها: تعاملها اللعبة كسيارة شرطة، وعلى مواصفات الشرطة لا تقبل الوقود ولا التعديلات.",
+"Police spec on this model hasn’t been tested on a PS5 yet.": "لم تُختبر مواصفات الشرطة لهذا الطراز على PS5 بعد."
 }

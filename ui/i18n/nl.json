@@ -8905,5 +8905,9 @@
 "{0} added cars share their record number with another vehicle.": "{0} toegevoegde auto’s delen hun recordnummer met een ander voertuig.",
 "Number {0}": "Nummer {0}",
 "Leave the numbers": "Nummers laten",
-"Give each its own number": "Elk een eigen nummer geven"
+"Give each its own number": "Elk een eigen nummer geven",
+"Its livery is another model’s:": "De livery hoort bij een ander model:",
+"It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Hij gaat erin precies zoals hij gedeeld is, maar de game toont de livery van een ander model misschien niet op deze auto. Zie je hem niet, kies dan in de Modshop een van zijn eigen livery’s.",
+"It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Hij is gedeeld op zijn politiespec en gaat er zo in: de game ziet hem als politieauto, en op de politiespec tankt hij niet en neemt hij geen mods.",
+"Police spec on this model hasn’t been tested on a PS5 yet.": "De politiespec op dit model is nog niet op een PS5 getest."
 }

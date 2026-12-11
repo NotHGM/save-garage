@@ -12316,6 +12316,21 @@
     VSH.target = vshDefaultTarget(t);
     vshTrial(file);
   }
+  // what the engine says about a shared car before it goes in (vehicleshare.notes, sharelivery-158): a livery that is
+  // another model's (a police department's livery on a Sultan: written as shared, but the game may not show it on this
+  // model) and a car shared on its police spec (it goes in on it; 1.57.0 codes didn't carry the spec)
+  function vshNotes(G, x) {
+    return (x.notes || []).map(n => {
+      if (n.kind === 'livery_other') {
+        const what = `${n.name || n.word}${n.from?.length ? ` (${n.from.join(', ')})` : ''}`;
+        return `<div class="w3e-note is-warn vsh-park vsh-livery">${ic('sign-caution')}<div><p><span>${esc(T('Its livery is another model’s:'))}</span> <span data-no-i18n>${esc(what)}</span></p>
+          <p>${esc(T('It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.'))}</p></div></div>`;
+      }
+      if (n.kind === 'police_spec') return `<div class="w3e-note is-warn vsh-park vsh-pspec">${ic('sign-caution')}<div><p>${esc(T('It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.'))}</p>
+          ${n.tested ? '' : `<p>${esc(T('Police spec on this model hasn’t been tested on a PS5 yet.'))}</p>`}${n.crash && G.crashWarnText ? `<p>${esc(T(G.crashWarnText))}</p>` : ''}</div></div>`;
+      return '';
+    }).join('');
+  }
   function vshCard(s, plan, x) {
     const G = S.garage[s.file], X = gaIndex(G), m = X.byId.get(x.car.model), sm = x.summary || {}, chk = x.check || {};
     const title = m?.label || chk.label || x.car.model, t = vshTargets(s.file, plan);
@@ -12353,10 +12368,11 @@
       : tr.refused ? `<p class="w3e-save-bad">${ic('sign-caution')}<span>${esc(vshSays(tr.refused))}</span></p>`
       : `<p>${ic('check-circle')}<span>${esc(T('It goes in: Save Garage tried the whole change on this save and read the car back exactly.'))}</span></p>`;
     const ok = !!(VSH.target && tr && !tr.refused && !VSH.checking && !pl?.error);
+    const notes = vshNotes(G, x);
     const park = vshParking(VSH.target) ? `<div class="w3e-note is-warn vsh-park">${ic('sign-caution')}<p>${esc(T('On a PS5, cars put in a parking spot never showed in the phone’s vehicle app, so you may not be able to call this one. A garage spot, or a car to replace, avoids that.'))}</p></div>` : '';
     return `<div class="vsh-card">${head}
       <div class="vsh-opts">${target}${plateIn}<div class="ga-sel vsh-name" role="group" aria-label="${esc(T('Name in the phone app'))}"><span>Name in the phone app</span><span class="vsh-name-row">${nameSel(0)}${nameSel(1)}</span></div></div>
-      ${park}<div class="w3e-save${tr?.refused || pl?.error ? ' is-bad' : ''}"><div class="w3e-save-txt" role="status" aria-live="polite">${verdict}</div></div>
+      ${notes}${park}<div class="w3e-save${tr?.refused || pl?.error ? ' is-bad' : ''}"><div class="w3e-save-txt" role="status" aria-live="polite">${verdict}</div></div>
       <div class="row"><button type="button" class="btn primary" data-act="vsh-add" ${ok ? '' : 'disabled'}>${ic('plus')}<span>Add to my changes</span></button></div>
       <p class="w3e-fine">Nothing is saved yet: it joins your other changes, and Save writes it with them. Experimental: two shared cars have loaded on a PS5 so far. Back up your save first.</p></div>`;
   }

@@ -419,7 +419,8 @@ class ExportImport(unittest.TestCase):
         self.assertEqual(x['appName'], 'Dream Car')
         self.assertEqual(car['preset'], '25fd8a86')
         self.assertEqual(car['plate'], 'GT3  RSS')
-        self.assertEqual(x['dropped'], {'trackerWords': 0, 'marker': 0, 'plateWords': 0, 'trackerRows': 1, 'cargoRows': 1})
+        self.assertEqual(x['dropped'], {'trackerWords': 0, 'marker': 0, 'plateWords': 0, 'trackerRows': 1, 'cargoRows': 1,
+                                        'spec': 0})
         self.assertEqual([r[1] for r in car['rows']], ['%08x' % s for s, _ in (TRUNK, TURBO_ROW, WEAR, PAINT, ODD)])
         self.assertEqual(car['rows'][2][2:], [True, 1])
         self.assertEqual(car['rows'][3][2:], [False, 3])

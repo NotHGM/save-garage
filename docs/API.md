@@ -2888,11 +2888,13 @@ Nothing is written; the page stages the change through the route's own edit and 
   .sgvehicle.json holding them all>", "fileExt", "experimental": true, "tested": true}` or `{refused, detail}` (`stale_item`,
   `share_not_parked`, `read_only`, `vehicle_active`, `share_no_record`, `record_shared`, `model_held_back`,
   `share_edition_car`, `share_unsupported`, `bad_request`). `dropped` counts what was left out (`trackerWords`,
-  `trackerRows`, `marker`, `plateWords`, `cargoRows`). `code` is SGV2 (1.57.0); `length` is its length, `tablesLength`
+  `trackerRows`, `marker`, `plateWords`, `cargoRows`, and since 1.58.0 `spec`: 1 for a record on a spec that is neither the
+  model's base nor its police spec, which goes in on the base spec). A car whose record is on its model's police spec
+  carries `"spec": "police"` (1.58.0). `code` is SGV2 (1.57.0); `length` is its length, `tablesLength`
   the SGV2 code without a build to start from, `plainLength` every hash whole. Nothing is written.
 - `POST /api/garage/import {"file", "code": "SGV2-..."}` (or an older `"SGV1-..."`), `{"file", "text": "<the text of a .sgvehicle.json>"}` or
   `{"file", "car": {...}}` reads a shared car or file and holds each car against that save (`file` names the save, as
-  everywhere). It returns `{"cars": [{car, code, summary, check, refused, detail, trial, sent, experimental, tested}]}`
+  everywhere). It returns `{"cars": [{car, code, summary, check, notes, refused, detail, trial, sent, experimental, tested}]}`
   or `{refused, detail}` for what can't be read (`share_empty`, `share_too_long`, `share_not_code`,
   `share_outfit_code`, `share_version`, `share_checksum`, `share_bad_code`, `share_bad_file`, `share_too_big`,
   `share_base_changed`, `share_unknown_model`). Per car, `summary` is what the page shows (`plate`, `placeholder`,
@@ -2900,7 +2902,10 @@ Nothing is written; the page stages the change through the route's own edit and 
   catalogue's view (`label`, `class`, `tag`, `variant` (a standout or look the preset names), `edition`) and `refused`
   what Save Garage refuses it with against this save (`share_edition_missing`, `share_tracker`, `share_wrong_part`,
   `share_foreign_row`,
-  `model_held_back`, `share_edition_car`, ...). With `"target": {"spot": "<spot id>"}` or `{"replace": "<car>"}` (and
+  `model_held_back`, `share_edition_car`, ...). `notes` (1.58.0) is what the import card says before the car goes in:
+  `{"kind": "livery_other", "word", "name", "from"}` for a livery that is another model's (such as a police department's
+  livery on a Sultan; it goes in exactly as shared, but the game may not show it on this model) and
+  `{"kind": "police_spec", "tested", "crash"}` for a car shared on its police spec (it goes in on it). With `"target": {"spot": "<spot id>"}` or `{"replace": "<car>"}` (and
   optionally `"plate"` and `"name"`) and one car, `trial` is the whole Garage edit tried on the save, `{log}` or
   `{refused, detail}`; nothing is kept. The page then sends the car as a `shared` Garage edit (below).
 - `POST /api/outfit-editor/import {"code": "SG2-L-..."}` (or an older `"SG1-L-..."`) or `{"file": "<the text of a .sgoutfit.json>"}` reads a share code or an outfit file (engine/outfitshare.py; the format is in [outfit-share.md](outfit-share.md)) and returns `{"outfits": [{character, label, flag, kits, name?, pieces?}]}` or `{refused, detail}` (`share_empty`, `share_too_long`, `share_not_code`, `share_version`, `share_checksum`, `share_bad_code`, `share_bad_file`, `share_too_big`). Nothing is checked against a save there: the page puts the outfit into a slot of the Outfit editor's draft, and `check` and the save job check it as any outfit. The older `{"data": <export>}` returns `{character, slot, target}` or `{refused}`. `POST /api/outfit-editor/check {"file", "edit"}` returns `{problems, preview, pieces}` or `{refused, detail, pieces}` (`detail`: the garment, for a garment's refusal; `pieces`: each garment's own codes, `{who: {slot: {garment: [codes]}}}`, for the page's status of each piece). Neither writes anything.

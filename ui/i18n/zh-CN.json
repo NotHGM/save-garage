@@ -8908,5 +8908,9 @@
 "{0} added cars share their record number with another vehicle.": "有 {0} 辆添加的车辆与另一辆载具共用记录编号。",
 "Number {0}": "编号 {0}",
 "Leave the numbers": "保留这些编号",
-"Give each its own number": "给每辆车一个自己的编号"
+"Give each its own number": "给每辆车一个自己的编号",
+"Its livery is another model’s:": "它的涂装属于另一个型号：",
+"It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "它会按分享时的样子原样加入，但游戏可能不会在这辆车上显示其他型号的涂装。如果没有显示，请在改装店里给它选一个自己的涂装。",
+"It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "它是以警用规格分享的，也会以警用规格加入：游戏会把它当作警车，警用规格下它不能加油，也不能改装。",
+"Police spec on this model hasn’t been tested on a PS5 yet.": "这个型号的警用规格还没有在 PS5 上测试过。"
 }
