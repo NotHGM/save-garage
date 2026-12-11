@@ -9501,5 +9501,20 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "Maak een plek in een garage vrij (of gebruik Vervangen) om hem oproepbaar te houden.",
 "The only free spots left are outside parking.": "De enige vrije plekken die over zijn, liggen op buitenparkeerplaatsen.",
 "Save Garage doesn’t put a car there by itself.": "Save Garage zet daar uit zichzelf geen auto neer.",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Maak een plek in een garage vrij, of geef een garage onder Garages en vastgoed. Wil je toch een auto op de parkeerplaats zetten, kies dan zijn plek met Hier een auto toevoegen onder Je garages."
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Maak een plek in een garage vrij, of geef een garage onder Garages en vastgoed. Wil je toch een auto op de parkeerplaats zetten, kies dan zijn plek met Hier een auto toevoegen onder Je garages.",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "Kies de kleuren die het best bij je ogen passen. Dit verandert alleen de eigen schermen van Save Garage: spelkleuren zoals lak, liveries en kleding zien er altijd uit zoals in het spel. Je keuze wordt op deze computer bewaard.",
+"Colour vision": "Kleurenzien",
+"Default": "Standaard",
+"Protanopia": "Protanopie",
+"Deuteranopia": "Deuteranopie",
+"Tritanopia": "Tritanopie",
+"High contrast": "Hoog contrast",
+"The standard Save Garage colours.": "De gewone kleuren van Save Garage.",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "Bij roodblindheid of roodzwakte: blauw, geel en fel oranje, met vormen.",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "Bij groenblindheid of groenzwakte: lichtblauw, lichtgeel en donkeroranje, met vormen.",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "Bij blauwblindheid of blauwzwakte: cyaan, lichtgeel en rozerood, met vormen.",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Donkerdere achtergronden, lichtere tekst, sterkere randen en een gele focusrand, met vormen.",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Je systeem vraagt om meer contrast, daarom staat Hoog contrast aan. Kies een andere set om dat te veranderen.",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "Statuslampjes tonen in elke set behalve Standaard ook een vinkje, een ruit of een kruis, zodat ze niet alleen op kleur steunen.",
+"Reset to default": "Terugzetten naar standaard"
 }

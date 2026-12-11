@@ -9501,5 +9501,20 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "Zwolnij miejsce w garażu (albo użyj Zastąp), żeby dało się go wezwać.",
 "The only free spots left are outside parking.": "Jedyne wolne miejsca, jakie zostały, są na parkingach zewnętrznych.",
 "Save Garage doesn’t put a car there by itself.": "Save Garage sam nie stawia tam samochodu.",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Zwolnij miejsce w garażu albo daj garaż w Garaże i nieruchomości. Aby mimo to postawić samochód na parkingu, wybierz jego miejsce przyciskiem Dodaj tu samochód w Twoje garaże."
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Zwolnij miejsce w garażu albo daj garaż w Garaże i nieruchomości. Aby mimo to postawić samochód na parkingu, wybierz jego miejsce przyciskiem Dodaj tu samochód w Twoje garaże.",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "Wybierz kolory, które najlepiej pasują do twoich oczu. Zmieniają się tylko ekrany samego Save Garage: kolory z gry, takie jak lakier, malowania i ubrania, zawsze wyglądają tak jak w grze. Twój wybór zostaje zapisany na tym komputerze.",
+"Colour vision": "Widzenie barw",
+"Default": "Domyślne",
+"Protanopia": "Protanopia",
+"Deuteranopia": "Deuteranopia",
+"Tritanopia": "Tritanopia",
+"High contrast": "Wysoki kontrast",
+"The standard Save Garage colours.": "Zwykłe kolory Save Garage.",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "Przy ślepocie lub słabym widzeniu czerwieni: niebieski, żółty i jasny pomarańczowy, z kształtami.",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "Przy ślepocie lub słabym widzeniu zieleni: jasnoniebieski, bladożółty i ciemnopomarańczowy, z kształtami.",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "Przy ślepocie lub słabym widzeniu błękitu: cyjan, jasnożółty i różowoczerwony, z kształtami.",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Ciemniejsze tła, jaśniejszy tekst, wyraźniejsze obramowania i żółta ramka fokusu, z kształtami.",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Twój system prosi o większy kontrast, więc Wysoki kontrast jest włączony. Wybierz inny zestaw, aby to zmienić.",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "W każdym zestawie oprócz Domyślnego kontrolki stanu pokazują też ptaszek, romb lub krzyżyk, aby nie zależały tylko od koloru.",
+"Reset to default": "Przywróć domyślne"
 }

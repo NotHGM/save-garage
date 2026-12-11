@@ -9501,5 +9501,20 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "Libère une place dans un garage (ou utilise Remplacer) pour qu’elle reste appelable.",
 "The only free spots left are outside parking.": "Les seules places libres restantes sont sur des parkings extérieurs.",
 "Save Garage doesn’t put a car there by itself.": "Save Garage n’y met pas de voiture de lui-même.",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Libère une place dans un garage, ou donne un garage dans Garages et propriétés. Pour mettre quand même une voiture sur le parking, choisis sa place avec Ajouter une voiture ici dans Tes garages."
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Libère une place dans un garage, ou donne un garage dans Garages et propriétés. Pour mettre quand même une voiture sur le parking, choisis sa place avec Ajouter une voiture ici dans Tes garages.",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "Choisis les couleurs qui conviennent le mieux à tes yeux. Cela ne change que les écrans de Save Garage : les couleurs du jeu, comme la peinture, les livrées et les vêtements, restent toujours telles qu’elles sont dans le jeu. Ton choix est conservé sur cet ordinateur.",
+"Colour vision": "Vision des couleurs",
+"Default": "Par défaut",
+"Protanopia": "Protanopie",
+"Deuteranopia": "Deutéranopie",
+"Tritanopia": "Tritanopie",
+"High contrast": "Contraste élevé",
+"The standard Save Garage colours.": "Les couleurs habituelles de Save Garage.",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "Pour une vision sans rouge ou faible en rouge : bleu, jaune et orange vif, avec des formes.",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "Pour une vision sans vert ou faible en vert : bleu clair, jaune pâle et orange foncé, avec des formes.",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "Pour une vision sans bleu ou faible en bleu : cyan, jaune clair et rouge rosé, avec des formes.",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Fonds plus sombres, texte plus clair, contours plus marqués et contour de focus jaune, avec des formes.",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Ton système demande plus de contraste, donc Contraste élevé est activé. Choisis un autre jeu de couleurs pour le changer.",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "Dans chaque jeu sauf Par défaut, les voyants d’état affichent aussi une coche, un losange ou une croix, pour ne pas dépendre de la seule couleur.",
+"Reset to default": "Rétablir par défaut"
 }
