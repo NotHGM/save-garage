@@ -22,6 +22,9 @@ WHAT IS TAKEN (per save)
          lashes, hair, hands, feet, body decals) and the outfit (the kits with a cache entry that aren't look kits)
   zone   the order of those kits in the cache's second zone (entries 12-21), and 'after' the rest in cache order
          (past entry 22; a save the game filled further has some in 0-11)
+  looked (1.58.0) the look's kits the save has a cache entry for that aren't worn (the full-body Vicki save: Vicki's
+         own body shape controls, complexion, hair colour and tattoo; Valentina's hair colours, complexion and a
+         shape control), in cache order
   cache  {kit: the entry's text}
 --check   build and compare with engine/charlooksworn.py; exit 1 when they differ
 """
@@ -98,11 +101,12 @@ def take(path):
     after = [k for k in ck[:12] + ck[23:] if k in ours]    # past 22; a save the game filled further has some in 0-11
     if set(zone) | set(after) != {k for k in ours if k in entries}:
         raise SystemExit('%s: a worn kit has no cache entry' % path)
+    looked = [k for k in ck if k in lk and k not in ours]
     return {'face': [list(x) for x in look if group(x[0]) == 'face'],
             'hair': [list(x) for x in look if group(x[0]) == 'hair'],
             'body': [list(x) for x in look if group(x[0]) == 'body'],
             'worn': [list(x) for x in worn], 'outfit': [list(x) for x in outfit],
-            'zone': zone, 'after': after, 'cache': {k: entries[k] for k in zone + after}}
+            'zone': zone, 'after': after, 'looked': looked, 'cache': {k: entries[k] for k in zone + after + looked}}
 
 
 def build(saves):
@@ -113,8 +117,8 @@ def build(saves):
            '',
            'LOOKS: {id: {name, model, face, hair, body ([kit, state] in the base look record), worn ([kit, state] of the',
            '  outfit she wears, 9d26590d: the look\'s drawn pieces and the outfit, in the record\'s order), outfit (the worn',
-           '  kits that are clothes), zone and after (the cache order of the worn kits: entries 12-21, then past 22), cache',
-           '  ({kit: entry text})}}',
+           '  kits that are clothes), zone and after (the cache order of the worn kits: entries 12-21, then past 22), looked',
+           '  (look kits the save has a cache entry for that aren\'t worn), cache ({kit: entry text})}}',
            '"""',
            'LOOKS = {']
     for pid in sorted(saves):
@@ -125,8 +129,9 @@ def build(saves):
         for g in ('face', 'hair', 'body', 'worn', 'outfit'):
             out.append('        "%s": %s,' % (g, json.dumps(d[g])))
         out.append('        "zone": %s, "after": %s,' % (json.dumps(d['zone']), json.dumps(d['after'])))
+        out.append('        "looked": %s,' % json.dumps(d['looked']))
         out.append('        "cache": {')
-        for k in d['zone'] + d['after']:
+        for k in d['zone'] + d['after'] + d['looked']:
             out.append('            "%s": %s,' % (k, json.dumps(d['cache'][k])))
         out.append('        },')
         out.append('    },')

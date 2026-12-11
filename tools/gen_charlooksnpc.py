@@ -54,6 +54,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'engine' / 'charlooksnpc.py'
 sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(ROOT / 'engine'))
+import barber as BB  # noqa: E402
 import gen_charlooks as G  # noqa: E402
 
 BASE = G.BASE
@@ -259,6 +260,11 @@ def _finish(vs, kinds, who, look, many, shop):
     kinds) or (None, 'incomplete', what is missing)."""
     for g in look:                                       # bought pieces stay hers (module docstring)
         look[g] = [k for k in look[g] if k[0] not in shop]
+    # one hair colour: an outfit of a few models wears two of the Barber's colours (Bank Teller Mid (F), Yoga Sport (F),
+    # Gym Staff High YH (F)); a look writes its hair group into every look record, and two colours there make the
+    # Barber's colour refuse the record (save_barber_layout two_colours). The first stays.
+    cols = [k for k, _ in look['hair'] if BB._kind(who, int(k, 16)) == 'colour']
+    look['hair'] = [k for k in look['hair'] if k[0] not in cols[1:]]
     have = {kinds[i][0] for i, _ in look['face']}
     for r, ks in FILL[who].items():
         if r not in have:

@@ -5510,7 +5510,7 @@
       out.who[who] = {now: named ? 'preset' : c.now || null, nowName: named ? named.name : null, problem: c.problem || null, picked: pick[who] || null,
         // in Character looks' order (1.58.0, npcall: confirmed, story characters, other people, each A to Z)
         presets: clSort(list).map(p => ({id: p.id, name: p.name, about: p.about || '', src: p.src || '', pieces: (p.kits?.face || 0) + (p.kits?.hair || 0) + (p.kits?.body || 0),
-          outfit: clOutfitN(p), confirmed: !!p.confirmed, gen: !!p.gen, kind: p.kind || 'cast', model: p.model || ''}))};
+          outfit: clOutfitN(p), confirmed: !!p.confirmed, gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, model: p.model || ''}))};
     }
     return out;
   }
@@ -8374,6 +8374,8 @@
     if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
     // 1.58.0 (npcall): looks generated from the game's ped data for the game's other people, never tried in the game
     if (p.gen) notes.push(`<li>${esc('Made from the game’s data for this character. Nobody has tried this look in the game yet.')}</li>`);
+    // 1.58.0 (playaswrite): a story character whose skin in the game's data is the player's own: head, face and hair only
+    if (p.faceOnly && p.kind !== 'people') notes.push(`<li>${esc(who === 'jason' ? 'Face and hair only: Jason’s own body stays.' : 'Face and hair only: Lucia’s own body stays.')}</li>`);
     if (p.kind === 'people') notes.push(`<li>${esc(who === 'jason' ? 'One face of this kind of person, face and hair only: Jason’s own body and skin stay.' : 'One face of this kind of person, face and hair only: Lucia’s own body and skin stay.')}</li>`);
     const nLeft = clLeftN(p);
     if (nLeft) notes.push(`<li>${esc(nLeft === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(nLeft)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
@@ -8432,6 +8434,7 @@
     const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
     const how = wd3Fold('wd3-cl-how', 'How it works', `<p>${esc('The look goes into the character’s own look records, the place the game keeps their face, hair and body, written the way the game writes them. Clothes, tattoos and make-up bought in the game, nails and the first-person hands stay as they are. The outfit is a separate button: it goes into a free saved-outfit slot through the Outfit editor.')}</p>
         <p>${esc('Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.')}</p>
+        <p>${esc('Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.')}</p>
         ${who === 'lucia' && (R?.presets?.lucia || []).some(p => p.confirmed) ? `<p>${esc('A look that matches a save confirmed working on PS5 and Xbox is written the way that save holds it: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.')}</p>
         <ul>${CL_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         <p>${esc('While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.')}</p>

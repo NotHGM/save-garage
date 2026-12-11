@@ -25,7 +25,9 @@ import charlooks as L
 import charlooksdata as C
 import charlooksnpc as NPC
 import items
+import player as P
 import test_charlooks_157 as CL
+import test_mandysave_157 as MS
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -179,7 +181,17 @@ class Write(unittest.TestCase):
             self.assertEqual(L.read(out)['characters'][who]['now'], p['id'], p['id'])
             self.assertEqual(log[0]['look'], p['id'])
             self.assertFalse(log[0]['confirmed'])
-            self.assertFalse(log[0]['worn'] or log[0]['cache'] or log[0]['pointers'], p['id'])   # look records only
+            # 1.58.0 (playaswrite): as the working saves hold a look, the drawn pieces are worn too, each with its
+            # render-cache entry built from the game's data, both outfit pointers on the worn record
+            self.assertTrue(log[0]['worn'] and log[0]['cache'], p['id'])
+            worn = [k for k, _ in p['worn']]
+            self.assertTrue(worn, p['id'])
+            self.assertEqual(MS.kits(out, MS.WORN, who)[-len(worn):], worn, p['id'])
+            ents = {x[P.K_KIT]['$data'][2:]: x for x in MS.ent(out, who)[L.K_CACHE]}
+            for k in worn:
+                self.assertEqual(ents[k], json.loads(L.ALL_CACHE[k]), (p['id'], k))
+            e = MS.ent(out, who)
+            self.assertEqual((e[L.K_ACTIVE]['$data'], e[L.K_LAST]['$data']), ('0x9d26590d', '0x9d26590d'))
             self.assertEqual(log[0]['parts'], [g for g in ('face', 'hair', 'body') if p[g]])
             back, _ = L.apply(out, {'experimental': True, who: {'restore': r['characters'][who]['own']}})
             self.assertEqual(back, b, p['id'])
@@ -241,7 +253,7 @@ class Api(unittest.TestCase):
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
         x = next(p for p in g['lucia'] if p['id'] == 'nicole')
-        self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'kits', 'parts', 'outfit', 'left'})
+        self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'kits', 'parts', 'outfit', 'left'})
         nicole = L.PRESETS[('lucia', 'nicole')]
         kits = [k if s == L.BASE else '%s.%s' % (k, s) for k, s in nicole['outfit'] if s in L.OUTFIT_STATES]
         self.assertEqual(x['outfit']['kits'], ' '.join(kits))
@@ -386,7 +398,7 @@ class Picker(unittest.TestCase):
         self.assertIn('data-wdx-chars-more', INDEX)
         self.assertIn("root.addEventListener('input', onInput)", INDEX)
         self.assertIn('presets: clSort(list).map(p => ({', APP)
-        self.assertIn("gen: !!p.gen, kind: p.kind || 'cast', model: p.model || ''", APP)
+        self.assertIn("gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, model: p.model || ''", APP)
 
 
 class Words(unittest.TestCase):

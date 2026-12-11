@@ -8702,5 +8702,6 @@
 "Confirmed by working saves": "Confirmados por partidas que funcionan",
 "No character matches that search.": "Ningún personaje coincide con esa búsqueda.",
 "Face and hair only: Jason’s own body stays.": "Solo cara y pelo: el cuerpo de Jason se queda.",
-"Face and hair only: Lucia’s own body stays.": "Solo cara y pelo: el cuerpo de Lucia se queda."
+"Face and hair only: Lucia’s own body stays.": "Solo cara y pelo: el cuerpo de Lucia se queda.",
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Cada look también pone la cara, el pelo y las piezas de piel del otro personaje en el conjunto que lleva el personaje, con los datos del juego para dibujarlas, como guardan un look las partidas que funcionan en PS5 y Xbox. Solo los looks confirmados por partidas que funcionan se han visto en el juego."
 }

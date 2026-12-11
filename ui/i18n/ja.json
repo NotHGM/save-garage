@@ -8702,5 +8702,6 @@
 "Confirmed by working saves": "動作するセーブで確認済み",
 "No character matches that search.": "検索に一致するキャラクターはいません。",
 "Face and hair only: Jason’s own body stays.": "顔と髪のみ：Jason自身の体はそのままです。",
-"Face and hair only: Lucia’s own body stays.": "顔と髪のみ：Lucia自身の体はそのままです。"
+"Face and hair only: Lucia’s own body stays.": "顔と髪のみ：Lucia自身の体はそのままです。",
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "どのルックも、相手キャラクターの顔・髪・肌のパーツを、そのキャラクターが今着ている衣装にも入れ、描画用のゲームデータも書き込みます。PS5 と Xbox で動作するセーブデータがルックを保持しているのと同じ方法です。ゲーム内で確認されているのは、動作するセーブデータで確認済みのルックだけです。"
 }

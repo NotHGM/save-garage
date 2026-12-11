@@ -8705,5 +8705,6 @@
 "Confirmed by working saves": "已由可用存档确认",
 "No character matches that search.": "没有符合该搜索的角色。",
 "Face and hair only: Jason’s own body stays.": "仅脸和头发：Jason 自己的身体保持不变。",
-"Face and hair only: Lucia’s own body stays.": "仅脸和头发：Lucia 自己的身体保持不变。"
+"Face and hair only: Lucia’s own body stays.": "仅脸和头发：Lucia 自己的身体保持不变。",
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "每个造型还会把另一个角色的脸、头发和皮肤部件放进角色正穿着的服装里，并附上游戏用来绘制它们的数据，与在 PS5 和 Xbox 上可用的存档保存造型的方式相同。只有经可用存档确认的造型在游戏中见过。"
 }
