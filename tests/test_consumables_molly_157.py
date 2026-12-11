@@ -166,8 +166,8 @@ class Page(unittest.TestCase):
     def test_wired_in(self):
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
         for s in ("const CONS_EXP_KEY = 'sg-consumables-experimental';", 'data-cons-exp', 'if (el.dataset.consExp !== undefined)',
-                  "c.consumables.filter(x => !x.experimental || expOn || mine.has(x.id))",
-                  "c.consumables.filter(x => !x.experimental && (x.state === 'raise' || (x.state === 'add' && room-- > 0)))",
+                  "c.consumables.filter(x => !x.experimental || expOn || x.id in mine)",
+                  "c.consumables.filter(x => !x.experimental && !(x.id in cur) && (x.state === 'raise' || (x.state === 'add' && room-- > 0)))",
                   "${x.experimental ? ` <span class=\"wd-tag mammo-new\">${esc(T('Never seen in a save'))}</span>` : ''}",
                   'return head + acts + expBar + '):
             self.assertIn(s, js)

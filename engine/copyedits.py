@@ -205,7 +205,9 @@ def _items(dst, choice, skipped):
 
 def _consumables(dst, choice, skipped):
     """A consumables choice as that save can take it: per character, the consumables it has fewer of than the most there
-    ('all' as those ids); the ones it carries in full are dropped, as consumables.py would leave them."""
+    ('all' as those ids); the ones it carries in full are dropped, as consumables.py would leave them. An exact count
+    ({id: count | 'max'}, 1.58.x) is kept where that save holds another count of it, and dropped where it holds that
+    many already."""
     if not choice:
         return {}
     import consumables
@@ -219,6 +221,18 @@ def _consumables(dst, choice, skipped):
             continue
         if c['problem']:
             skipped.append({'part': 'consumables', 'label': 'Consumables (%s)' % c['name'], 'why': c['problem']})
+            continue
+        if isinstance(want, dict):
+            wish = {str(k).lower().replace('0x', ''): v for k, v in want.items()}
+            keep = {}
+            for x in c['consumables']:
+                v = wish.get(x['id'])
+                if v == 'max' and x['state'] in ('add', 'raise'):
+                    keep[x['id']] = 'max'
+                elif isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= x['max'] and v != x['value']:
+                    keep[x['id']] = v
+            if keep:
+                out[c['key']] = keep
             continue
         ids = None if want == 'all' else {str(x).lower().replace('0x', '') for x in want} if isinstance(want, list) else set()
         keep = [x['id'] for x in c['consumables'] if x['state'] in ('add', 'raise') and (ids is None or x['id'] in ids)]
@@ -462,7 +476,7 @@ def count(edits):
         n += sum(len(v) for v in (g.get(sub) or {}).values() if isinstance(v, list))
     n += len(g.get('standout')) if isinstance(g.get('standout'), list) else 0
     n += len((edits.get('items') or {}).get('add') or [])
-    n += sum(len(v) for v in (edits.get('consumables') or {}).values() if isinstance(v, list))
+    n += sum(len(v) for v in (edits.get('consumables') or {}).values() if isinstance(v, (list, dict)))   # [ids], or {id: count | 'max'}
     n += sum(len(v) for v in (edits.get('missingAmmo') or {}).values() if isinstance(v, list))
     n += sum(len(v) if isinstance(v, list) else                                                         # [ids] | 'all', or
              (len(v.get('add')) if isinstance(v.get('add'), list) else 0) + len(v.get('clear') or [])   # {'add': [ids] | 'all', 'clear': [...]}
