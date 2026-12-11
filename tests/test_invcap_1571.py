@@ -264,7 +264,7 @@ class Page(unittest.TestCase):
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
         for s in ("...(scCount(d.slotsCleanup) ? {slotsCleanup: {bankRows: [...d.slotsCleanup.bankRows]}} : {}),",
                   "if (a === 'sc-bank' || a === 'slots-go') { onSlots(a, b); return; }",
-                  "const fixes = [wdSlotsPanel(s, who),", "${slotsGoBtn('lucia')}", "scReview(d.slotsCleanup, s.file)",
+                  "const fixes = [wdWornFix(s, who), wdSlotsPanel(s, who),", "${slotsGoBtn('lucia')}", "scReview(d.slotsCleanup, s.file)",
                   "+ '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|'"):
             self.assertIn(s, js)
         self.assertNotIn('—', js[js.index('  const SLOT_GROUPS ='):js.index('  // "Remove owned clothing" (1.52.0')])
