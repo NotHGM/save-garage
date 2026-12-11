@@ -1417,6 +1417,71 @@ def tool_os_fail(text):
     return None
 
 
+# 1.59.0 (GitHub #333, jamjam915, 1.58.0, Windows, PS5): Send back ended with upload_failed, "process ended", and the card
+# blamed the network (a cable, not a guest Wi-Fi), but the log said the send tool itself had stopped while it waited for
+# the PS5: "[dt] Traceback ... PermissionError: [Errno 13] Permission denied". Nothing had been sent. The tool hadn't
+# printed anything since its prompt, so it ended in its setup: a listener on TCP 1005 or 1004 (bind or listen), before
+# "[tcp] source listening". The traceback's frames, which would have said which, were left out of the log. Now:
+# - dt_source says what a setup step that failed was refused (SETUP_TAG: the operation, the port or the file, the errno and
+#   the Windows error), and a whole traceback of the tool goes into the job's log, frames too;
+# - a refusal (EACCES, EPERM, WinError 5 or 10013, Winsock's WSAEACCES: a port Windows reserved for Hyper-V, WSL or
+#   Docker, a port another program holds for itself, an antivirus) ends the send with send_permission, not
+#   upload_failed: its card says nothing was sent, what was refused, and the steps for that.
+DT_SETUP = '[setup] '                           # dt_source.SETUP_TAG
+DENIED_WINERROR = {5, 10013}                     # ERROR_ACCESS_DENIED, WSAEACCES
+SEND_DENIED = re.compile(r'\bPermissionError\b|\[Errno (?:%s)\]|\[WinError (?:5|10013)\]'
+                         % '|'.join(map(str, sorted(DENIED_ERRNO))))
+DT_PROMPT = re.compile(r'^(?:\[dt\] )+')
+DT_ROLES = {'command': 'the command port', 'data': 'the data port', 'discovery': 'the search port', 'log': 'its log file'}
+
+
+def send_denied(line):
+    """What a line of the send tool (dt_source) says it was refused, as {'kind': 'port', 'file' or 'unknown', 'op', 'port',
+    'proto', 'role', 'path' (scrubbed), 'errno', 'winerror', 'message'} (the keys it knows), or None for any other line:
+    its SETUP_TAG line for a setup step a refusal ended, or an error line with a refusal in it (a traceback's last line,
+    a session that ended on a file it couldn't open). Its prompt ("[dt] ", from its console thread, on a pipe) can come
+    first on the line: it is no part of it."""
+    line = DT_PROMPT.sub('', line.strip())
+    if line.startswith(DT_SETUP):
+        try:
+            got = json.loads(line[len(DT_SETUP):])
+        except ValueError:
+            return None
+        if not isinstance(got, dict):
+            return None
+        refused = got.get('errno') in DENIED_ERRNO or got.get('winerror') in DENIED_WINERROR or got.get('type') == 'PermissionError'
+        if not refused:
+            return None
+        out = {k: got[k] for k in ('op', 'role', 'proto', 'errno', 'winerror') if isinstance(got.get(k), (str, int))}
+        if isinstance(got.get('port'), int):
+            out['port'] = got['port']
+        if isinstance(got.get('path'), str) and got['path']:
+            out['path'] = scrub(got['path'])[:200]
+        if isinstance(got.get('message'), str):
+            out['message'] = scrub(got['message'])[:160]
+        out['kind'] = 'file' if 'path' in out else 'port' if 'port' in out else 'unknown'
+        return out
+    if not SEND_DENIED.search(line):
+        return None
+    names = _tool_names(line)
+    m = re.search(r'\[(Errno|WinError) (\d+)\]', line)
+    out = {'kind': 'file', 'op': 'open', 'path': scrub(names[-1])[:200]} if names else {'kind': 'unknown'}
+    if m:
+        out['errno' if m[1] == 'Errno' else 'winerror'] = int(m[2])
+    return out
+
+
+def denied_words(d):
+    """A send_denied record in words, for the job's log and the error's detail."""
+    what = ('port %s %d (%s)' % (d.get('proto', 'tcp').upper(), d['port'], DT_ROLES.get(d.get('role'), d.get('role') or 'a port'))
+            if d['kind'] == 'port' else 'file %s' % d['path'] if d['kind'] == 'file' else 'something it needed (the error did not say what)')
+    op = d.get('op')
+    code = ', '.join(x for x in ('[Errno %d]' % d['errno'] if 'errno' in d else '',
+                                 '[WinError %d]' % d['winerror'] if 'winerror' in d else '') if x)
+    return '%s%s%s%s' % ('%s refused on ' % op if op else 'refused: ', what, (': ' + code) if code else '',
+                         (' ' + d['message']) if d.get('message') else '')
+
+
 def write_whole(path, data, sync=False):
     """Write a file so it is either whole or not there: a temporary file next to it, then renamed over it. A write that
     fails (a full drive) leaves the earlier file, or none, never half of one. sync: on the disk itself before it is renamed
@@ -1742,7 +1807,7 @@ def job_failed_code(error):
 # clock_first): a Cancel, and the player's own steps or the save, which no service caused.
 CLOCK_KEEPS = ('cancelled', 'backup_clock', 'busy', 'not_signed_in', 'not_paired', 'no_console', 'no_session', 'no_change',
                'nothing_to_upload', 'no_gta_save', 'no_story_slot', 'no_pending_download', 'disk_full', 'data_folder_denied',
-               'data_path_missing')
+               'data_path_missing', 'send_permission')
 
 
 def start_job(kind, fn, slots=None):
@@ -1790,6 +1855,8 @@ def start_job(kind, fn, slots=None):
             error.update({k: info[k] for k in ('size', 'limit') if isinstance(info.get(k), int)})
         if code == 'data_path_missing' and info:  # the folder that wasn't there and how long its path was (path_fail)
             error.update({k: info[k] for k in PATH_INFO if k in info})
+        if code == 'send_permission' and info and isinstance(info.get('refused'), dict):   # what the send tool was refused (#333)
+            error['refused'] = {k: v for k, v in info['refused'].items() if k in ('kind', 'op', 'port', 'proto', 'role', 'path', 'errno', 'winerror')}
         if slot:                                # the save the refusal is about (Fail.slot)
             error['slot'] = str(slot)[:80]
         if part:                                # the part of the edit a save_bad_request was about, and what in it (savedit.named)
@@ -6683,10 +6750,22 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     catalogue_sent = False
     stat_seen = False
     transfer_logged = False
+    denied = None                   # what the send tool said it was refused (send_denied, #333), the most specific
+    in_traceback = False            # in a traceback of the tool: its frames go into the log too (#333)
     for line in upload_lines(p.stdout, deadline):
         line = line.rstrip(); low = line.lower()
         if line and not low.startswith('[ddp]'):     # its searches and the announcements don't count (UPLOAD_IDLE)
             idle_at = time.monotonic()
+        if in_traceback and line[:1].isspace():
+            log(line.strip())           # a frame, and its code line when there is one: where the tool stopped
+            continue
+        in_traceback = 'traceback (most recent call last)' in low
+        refused = send_denied(line)
+        if refused and (denied is None or denied['kind'] == 'unknown' != refused['kind']):
+            denied = refused
+            log('The send tool on this computer was refused: %s' % denied_words(refused))
+        if refused and DT_PROMPT.sub('', low).startswith(DT_SETUP):
+            continue
         if seen is None and SEARCH_LINE.match(low):
             seen = 'search'
         if '[tcp] connection from' in low and seen in (None, 'search'):
@@ -6931,6 +7010,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             'The next send tries IPv6 again.')
     if CANCEL.is_set() and files != total:
         raise Fail('cancelled', 'send-back cancelled (%d of %d files)' % (files, total))
+    if denied and not files:
+        # #333: the send tool was refused a port or a file before any file went: that, not the network, ended the send
+        raise Fail('send_permission', denied_words(denied), info={'refused': denied})
     due = idle_due()
     if due is not None and time.monotonic() >= due and files != total:
         # 1.57.0: nothing from the PS5 for UPLOAD_IDLE while waiting for it: the send ends, so it can be started again

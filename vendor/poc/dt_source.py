@@ -45,6 +45,50 @@ class Tee:
         self.stream.flush()
 
 
+SETUP_TAG = "[setup] "
+
+
+def setup_failed(op, exc, role, proto=None, port=None, address=None, path=None):
+    """GitHub #333 (1.58.0, Windows, PS5): the send tool ended with "PermissionError: [Errno 13] Permission denied" while
+    the app waited for the PS5, and the job's details said nothing of what was refused. Before an error ends the setup
+    (opening the log, a listener's socket, bind or listen), one line says what failed: the operation, the port or the
+    file, and the errno and Windows error, as JSON after SETUP_TAG. The app reads it (engine/app.py send_denied). The
+    error itself is raised as before."""
+    info = {"op": op, "role": role, "proto": proto, "port": port, "address": address, "path": path,
+            "type": type(exc).__name__, "errno": getattr(exc, "errno", None), "winerror": getattr(exc, "winerror", None),
+            "message": getattr(exc, "strerror", None) or str(exc)}
+    try:
+        print(SETUP_TAG + json.dumps({k: v for k, v in info.items() if v is not None}), flush=True)
+    except Exception:
+        pass                                    # the line is a note: it never hides the error it is about
+
+
+def listen_socket(family, kind, address, port, role, ipv6_only=False, reuse=True):
+    """A socket bound to (address, port), listening when it is TCP. A step that fails is said first (setup_failed), then
+    raised; the socket is closed then."""
+    proto = "tcp" if kind == socket.SOCK_STREAM else "udp"
+    op = "socket"
+    sock = None
+    try:
+        sock = socket.socket(family, kind)
+        op = "setsockopt"
+        if reuse:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if ipv6_only:
+            sock.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+        op = "bind"
+        sock.bind((address, port))
+        if kind == socket.SOCK_STREAM:
+            op = "listen"
+            sock.listen(1)
+    except OSError as exc:
+        if sock is not None:
+            sock.close()
+        setup_failed(op, exc, role, proto, port, address)
+        raise
+    return sock
+
+
 COMMAND_STATE = {"lock": threading.Lock(), "active": False, "sequence": 0}
 POWER_EVENT = threading.Event()
 
@@ -251,10 +295,9 @@ def advertise(sock, console_ip):
 def discovery_server(port, ipv6=False):
     global DATA_ADDRESS
     family = socket.AF_INET6 if ipv6 else socket.AF_INET
-    sock = socket.socket(family, socket.SOCK_DGRAM)
-    if sys.platform != "darwin":   # macOS: plain bind, the state every Mac send-back was verified in
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind(("::" if ipv6 else "0.0.0.0", port))
+    # macOS: plain bind, the state every Mac send-back was verified in
+    sock = listen_socket(family, socket.SOCK_DGRAM, "::" if ipv6 else "0.0.0.0", port, "discovery",
+                         reuse=sys.platform != "darwin")
     print(f"[ddp] listening on UDP {port}", flush=True)
     console_ip = os.environ.get("DT_CONSOLE_IP", "")
     if console_ip and not ipv6:
@@ -1054,16 +1097,8 @@ def serve_data(client, oracle_host, oracle_port):
 
 
 def open_data_listener(family, bind_address, args):
-    listener = socket.socket(family, socket.SOCK_STREAM)
-    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    try:
-        if family == socket.AF_INET6:
-            listener.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
-        listener.bind((bind_address, DATA_PORT))
-    except OSError:
-        listener.close()
-        raise
-    listener.listen(1)
+    listener = listen_socket(family, socket.SOCK_STREAM, bind_address, DATA_PORT, "data",
+                             ipv6_only=family == socket.AF_INET6)
     threading.Thread(target=data_server, args=(listener, args.oracle_host, args.oracle_port), daemon=True).start()
     return listener
 
@@ -1109,7 +1144,12 @@ def main():
     print(f"[oracle] deriving command and data keys via {args.oracle_host}:{args.oracle_port}", flush=True)
     family = socket.AF_INET6 if args.ipv6 else socket.AF_INET
     bind_address = "::" if args.ipv6 else "0.0.0.0"
-    sys.stdout = Tee(os.environ.get("DT_LOG", "dt.txt"))
+    log_path = os.environ.get("DT_LOG", "dt.txt")
+    try:
+        sys.stdout = Tee(log_path)
+    except OSError as exc:
+        setup_failed("open", exc, "log", path=os.path.abspath(log_path))
+        raise
     sys.stderr = sys.stdout
     threading.Thread(target=interactive_console, daemon=True).start()
 
@@ -1125,10 +1165,7 @@ def main():
             print("[compat] IPv6 data listener ready", flush=True)
         DATA_REACHED["listener"] = ipv6_listener
 
-    listener = socket.socket(family, socket.SOCK_STREAM)
-    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    listener.bind((bind_address, args.port))
-    listener.listen(1)
+    listener = listen_socket(family, socket.SOCK_STREAM, bind_address, args.port, "command")
     threading.Thread(target=discovery_server, args=(args.discovery_port, args.ipv6), daemon=True).start()
     print(f"[tcp] source listening on {args.port}; select {HOST_NAME.decode()} on the PS5", flush=True)
     address_attempts = {}
