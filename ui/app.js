@@ -858,6 +858,13 @@
     // 1.56.0: only a real change is this card; the cloud's lock (GTA VI still running somewhere) is xbox_cloud_locked
     xbox_cloud_changed: {tone: 'warn', title: 'Your Xbox save changed since you downloaded it', why: 'The cloud has a newer copy of this save than your download: the game saved after you downloaded it. Sending now would lose that newer progress.',
       steps: ['Close GTA VI on your Xbox first, so it stops saving.', 'Download the saves again.', 'Make your edits again.', 'Send to Xbox.'], fix: {xbox: 'download', label: 'Go to Download'}},
+    // 1.58.0 (drewsilverhand, Discord, 1.57.0: xbox_cloud_failed "Select one exact container fileName from the backup
+    // index" at xbox_uploading): a send reads the cloud's list again first, and the save it writes has to be in it, once
+    // (engine/xbox_cloud/backup.py select_container). Show details names the save's fileName and how many matched
+    xbox_save_not_in_cloud: {tone: 'warn', title: 'This save isn’t in your Xbox cloud any more', why: 'Just before sending, Save Garage reads your Xbox cloud saves again, and the save you edited wasn’t there under its name. It may have been deleted on the Xbox, or the download you edited is older than the saves there now. Nothing was sent, and no save was changed.',
+      steps: ['Download the saves again.', ['Make your edits again.', 'Or open your save file again and put it in a slot of the new download.'], 'Send to Xbox.'], fix: {xbox: 'download', label: 'Go to Download'}},
+    xbox_save_ambiguous: {tone: 'warn', title: 'Your Xbox cloud lists this save more than once', why: 'Xbox cloud storage lists more than one save under this save’s name, so Save Garage can’t tell which one your Xbox uses. It sends nothing rather than risk writing the wrong one. Nothing was sent, and no save was changed.',
+      steps: ['Close GTA VI on your Xbox first, so it stops saving.', 'Wait a few minutes.', 'Download the saves again.', 'Make your edits again.', 'Send to Xbox.'], fix: {xbox: 'download', label: 'Go to Download'}},
     // 1.56.0 (jayeng12, denis_2_, Discord, 8 Dec 2026): "AcquireLock: HTTP 409, service code=2019 ... locked by another
     // client". The save is in use, not changed: nothing to download again. No "Send anyway": breaking the lock would take
     // the save from a game that is still running (engine/xbox_cloud/errors.py)
