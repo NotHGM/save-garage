@@ -108,7 +108,9 @@ THE PLAYER'S OWN FACIAL HAIR (1.58.0, beardfix; GitHub #312: a Jason look got st
   look without them uses hers). A look never wears brows, beards or the player's own kits there, so nothing of the look
   goes. The kept copy holds the worn record as it was, so the way back is byte for byte. The render cache has no entry
   for them to take out. Jason's beard colour kits are in the face group with his beard (1.57.0 put the shade kits and
-  two of the colour items in the hair group, so a face-only look left them).
+  two of the colour items in the hair group, so a face-only look left them). The generated looks no longer get his own
+  'Short stubble' 1f9f4954 put in with his brows where a character's data has none (tools/gen_charlooksnpc.py FILL:
+  three looks, Cmp Chop guard, Police Dispatch WS, Tal Sk, wore it on top of a face without a beard).
 
 WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhair and lookrepair)
   Every record of the character that holds a head (a kit with the role 'head' or 'eyes' in OWN or ROLES): her base look

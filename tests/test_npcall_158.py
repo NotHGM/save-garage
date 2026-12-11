@@ -67,6 +67,21 @@ def sample():
 
 
 class Data(unittest.TestCase):
+    def test_no_fill_in_of_his_facial_hair(self):
+        """The player's own kits put in where a character's data has none are brows and lashes, never Jason's facial
+        hair (1.58.0, beardfix; GitHub #312: his 'Short stubble' 1f9f4954 went onto three looks whose characters have
+        no beard). A generated look holds a beard or stubble of his only when its own data does (GameData)."""
+        sys.path.insert(0, str(ROOT / 'tools'))
+        import gen_charlooksnpc as N
+        fill = [k for w in N.FILL.values() for ks in w.values() for k in ks]
+        self.assertEqual([k for k in fill if int(k, 16) in L._BEARD], [])
+        self.assertEqual(N.FILL['jason'], {'brows': ['025f155a']})
+        for pid in ('ped_e084e771', 's_m_x_ws_policedispatch_00', 'tal_sk'):
+            p = L.PRESETS[('jason', pid)]
+            self.assertEqual([k for k, _ in p['face'] if int(k, 16) in L._BEARD], [], pid)
+            self.assertEqual([k for k, _ in p['face'] if L.ROLES.get(k) == 'brows' or C.OWN['jason'].get(k) == 'brows'][-1:],
+                             ['025f155a'], pid)
+
     def test_counts_and_ids(self):
         """Hundreds of looks on each body; ids unique and never a hand-made look's; one look per model."""
         n = collections.Counter(p['who'] for p in GEN)
@@ -463,6 +478,8 @@ class GameData(unittest.TestCase):
             have = {it['item'] for v in vs for it in v['items']}
             for g in ('face', 'hair', 'body', 'outfit'):
                 self.assertFalse([k for k, _ in p[g] if k not in have and k not in fill], (p['id'], g))
+            # no beard or stubble of Jason's that isn't the character's own (GitHub #312)
+            self.assertFalse([k for k, _ in p['face'] if int(k, 16) in L._BEARD and k not in have], p['id'])
             kinds = G.classify(vs, {})
             fits = {f for _, i, _, f in N.heads(vs, kinds) if i in {k for k, _ in p['face']}}
             self.assertEqual(fits, {'fr1' if p['who'] == 'lucia' else 'mr1'}, p['id'])

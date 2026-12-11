@@ -64,8 +64,10 @@ HEADFIT = re.compile(r'(?:^|_)head_([a-z]{2}\d)_')
 ANIMAL = re.compile(r'^(cr[a-z]|cri)_')
 ONE_FACE = re.compile(r'^(cs|hc|u|ie|css)_')
 # Brows or lashes a character's data lacks (cs_ali, cs_arnica and most of the game's ambient women have no lashes kit):
-# the player's own (their own ped data, charlooks.OWN_LOOK), so a face write never leaves the player without them
-FILL = {'lucia': {'brows': ['2e50b2e8'], 'lashes': ['5305781b']}, 'jason': {'brows': ['025f155a', '1f9f4954']}}
+# the player's own (their own ped data, charlooks.OWN_LOOK), so a face write never leaves the player without them.
+# Jason's are his brows only: never his facial hair (1.58.0, beardfix; GitHub #312: his 'Short stubble' 1f9f4954, a
+# 'brows' kit of his own look, went onto three looks whose characters have no beard, stubble on top of the face)
+FILL = {'lucia': {'brows': ['2e50b2e8'], 'lashes': ['5305781b']}, 'jason': {'brows': ['025f155a']}}
 
 
 def joaat(s):
