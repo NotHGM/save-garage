@@ -9510,11 +9510,11 @@
 "Tritanopia": "Tritanopia",
 "High contrast": "Alto contraste",
 "The standard Save Garage colours.": "As cores normais do Save Garage.",
-"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "Para quem não enxerga o vermelho ou o enxerga fraco: azul, amarelo e laranja vivo, com formas.",
-"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "Para quem não enxerga o verde ou o enxerga fraco: azul-claro, amarelo-pálido e laranja-escuro, com formas.",
-"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "Para quem não enxerga o azul ou o enxerga fraco: ciano, amarelo-claro e vermelho-rosado, com formas.",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "Para quem não enxerga o vermelho ou o enxerga mal: azul, amarelo e laranja vivo, com formas.",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "Para quem não enxerga o verde ou o enxerga mal: azul-claro, amarelo-pálido e laranja-escuro, com formas.",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "Para quem não enxerga o azul ou o enxerga mal: ciano, amarelo-claro e vermelho-rosado, com formas.",
 "Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Fundos mais escuros, texto mais claro, contornos mais fortes e um contorno de foco amarelo, com formas.",
 "Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Seu sistema pede mais contraste, por isso Alto contraste está ativado. Escolha outro conjunto para mudar.",
 "Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "Em todos os conjuntos, menos no Padrão, as luzes de status também mostram um visto, um losango ou um X, para não depender só da cor.",
-"Reset to default": "Voltar ao padrão"
+"Reset to default": "Redefinir para o padrão"
 }

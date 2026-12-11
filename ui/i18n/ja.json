@@ -9516,5 +9516,5 @@
 "Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "より暗い背景、より明るい文字、はっきりした輪郭、黄色のフォーカス枠に形の目印付き。",
 "Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "システムでコントラストを上げる設定になっているため、ハイコントラストがオンです。変更するには別の配色を選んでください。",
 "Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "標準以外のすべての配色で、状態ランプにはチェック、ひし形、バツ印も表示されるので、色だけに頼りません。",
-"Reset to default": "標準に戻す"
+"Reset to default": "標準にリセット"
 }

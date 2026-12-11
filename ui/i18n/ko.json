@@ -9516,5 +9516,5 @@
 "Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "더 어두운 배경, 더 밝은 글자, 더 뚜렷한 테두리, 노란색 포커스 테두리에 모양 표시를 더합니다.",
 "Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "시스템에서 더 높은 대비를 요청해서 고대비가 켜져 있습니다. 바꾸려면 다른 설정을 고르세요.",
 "Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "기본을 제외한 모든 설정에서 상태 표시등에 체크, 마름모, X 표시도 나타나서 색상에만 의존하지 않습니다.",
-"Reset to default": "기본값으로 재설정"
+"Reset to default": "기본값으로 초기화"
 }
