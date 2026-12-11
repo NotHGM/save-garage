@@ -310,7 +310,14 @@ export function simpleBackground() { const p = bdPref(); return p === '1' || p =
 // a car view's room (1.57.0): 'room' the game's mod shop (the default) or 'hall', the studio hall built in code (from
 // expcodes' fork); remembered in localStorage for every car view. Simple background still wins over both
 const BD_KIND = 'sg.backdrop.kind';
-export function backdropStyle() { try { return localStorage.getItem(BD_KIND) === 'hall' ? 'hall' : 'room'; } catch { return 'room'; } }
+// what a car view shows while the player hasn't picked a background: the game's room, unless the page set the hall as
+// the default (setBackdropDefault, the My Mods studio look). A pick in the Background menu is stored and always wins
+let bdKindDefault = 'room';
+export function backdropPicked() { try { const k = localStorage.getItem(BD_KIND); return k === 'hall' || k === 'room'; } catch { return false; } }
+export function backdropStyle() { try { if (!backdropPicked()) return bdKindDefault; return localStorage.getItem(BD_KIND) === 'hall' ? 'hall' : 'room'; } catch { return bdKindDefault; } }
+// app.js: the default background for car views ('room' or 'hall'); answers true when what the views show changes, so
+// the page can reload their rooms (Showroom.bdReload)
+export function setBackdropDefault(v) { const was = backdropStyle(); bdKindDefault = v === 'hall' ? 'hall' : 'room'; return backdropStyle() !== was; }
 export function setBackdropStyle(v) { try { localStorage.setItem(BD_KIND, v === 'hall' ? 'hall' : 'room'); } catch { /* private mode: this page only */ } }
 // per room: the clear colour around it, image-based light, the studio lights' colour and strength, the room's lamps
 // (point lights from the file's own, hd only) and how much the room's materials are toned down, so the subject (lit by
@@ -380,7 +387,7 @@ export class Viewer {
       try { host.dispatchEvent(new CustomEvent('sg-3d-lost', {bubbles: true, detail: {quality: this.quality}})); } catch { /* no DOM events */ }
     };
     renderer.domElement.addEventListener('webglcontextlost', this.onLost);
-    renderer.setPixelRatio(this.quality === 'simple' ? 1 : Math.min(window.devicePixelRatio || 1, this.quality === 'hd' && !lowEnd() ? 2 : 1.5));
+    renderer.setPixelRatio(this.mmRatio());
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -700,7 +707,7 @@ export class Viewer {
   setTier(q) {
     if (!this.renderer || (q !== 'web' && q !== 'hd') || this.quality === 'simple' || this.quality === q) return false;
     this.quality = q;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q === 'hd' && !lowEnd() ? 2 : 1.5));
+    this.renderer.setPixelRatio(this.mmRatio());
     this.anisotropy = Math.min(this.renderer.capabilities.getMaxAnisotropy?.() || 1, q === 'hd' ? 8 : 4);
     const sm = q === 'hd' ? 2048 : 1024;
     this.key.shadow.mapSize.set(sm, sm);
@@ -1003,9 +1010,13 @@ export class Viewer {
     this.camera.position.copy(this.controls.target).add(off.setLength(d));
     this.controls.update();
   }
+  // the drawing's pixel ratio: 1 on Simple, else the screen's, up to 1.5 (Normal) or 2 (High, not on a weak graphics
+  // chip). The car views draw finer on High (Showroom.mmRatio)
+  mmRatio() { return this.quality === 'simple' ? 1 : Math.min(window.devicePixelRatio || 1, this.quality === 'hd' && !lowEnd() ? 2 : 1.5); }
   resize() {
     if (!this.renderer) return;
     const w = Math.max(1, this.host.clientWidth), h = Math.max(1, this.host.clientHeight);
+    this.renderer.setPixelRatio(this.mmRatio());
     this.renderer.setSize(w, h, false);
     this.root.traverse(o => { if (o.isLineSegments2) o.material.resolution.set(w, h); });
     this.camera.aspect = w / h;
@@ -1271,6 +1282,82 @@ export class Viewer {
     f.ms = performance.now() - t0; f.at = t0; f.frames++;
     if (info) { f.calls = info.calls; f.triangles = info.triangles; }
     this.onChange();
+    this.aaKick(!hooked && !this.onDemand);
+  }
+  // MY MODS: SMOOTH EDGES. The picture drawn once has stepped edges along every panel gap, spoke and thin line (the
+  // screen's own smoothing takes four samples a pixel). So once the view stands still it is drawn again 16 times (8 on
+  // Normal), each time moved by a part of a pixel, and the average is shown: every edge comes out soft, as on a
+  // rendered picture. Two of them a frame, so it sharpens within a blink and costs nothing while the car turns: any
+  // change draws the plain picture first and starts over. Off on Simple, and for good after any error.
+  // The moved pictures go to a target the renderer treats as the screen (tone mapping and screen colours, the
+  // isXRRenderTarget mark), so their average is the same picture, only smoother
+  // (go false: a frame drawn by drawHook or for an on-demand view, which only stops a smoothing under way)
+  aaKick(go = true) {
+    const A = this.aa ||= {n: 0, timer: 0, raf: 0, off: false};
+    clearTimeout(A.timer); A.timer = 0;
+    if (A.raf) cancelAnimationFrame(A.raf);
+    A.raf = 0; A.n = 0;
+    if (!go || A.off || this.quality === 'simple' || this.raf || typeof requestAnimationFrame !== 'function') return;
+    A.timer = setTimeout(() => { A.timer = 0; A.raf = requestAnimationFrame(() => this.aaStep()); }, 90);
+  }
+  aaStep() {
+    const A = this.aa, r = this.renderer;
+    if (!A) return;
+    A.raf = 0;
+    if (!r || this.lost || A.off || this.disposing || document.visibilityState === 'hidden') return;
+    const N = this.quality === 'hd' ? 16 : 8;
+    const halton = (i, b) => { let f = 1, x = 0; while (i > 0) { f /= b; x += f * (i % b); i = Math.floor(i / b); } return x; };
+    const cam = this.camera, shadowAuto = r.shadowMap.autoUpdate, autoClear = r.autoClear;
+    try {
+      const size = r.getDrawingBufferSize(new THREE.Vector2()), W = size.x, H = size.y;
+      if (!A.rt || A.rt.width !== W || A.rt.height !== H) {
+        A.rt?.dispose(); A.acc?.dispose();
+        A.rt = new THREE.WebGLRenderTarget(W, H, {type: THREE.HalfFloatType, samples: this.quality === 'hd' && r.getPixelRatio() <= (window.devicePixelRatio || 1) * 1.2 ? 4 : 0, depthBuffer: true});
+        A.rt.isXRRenderTarget = true;
+        A.rt.texture.colorSpace = THREE.SRGBColorSpace;
+        A.acc = new THREE.WebGLRenderTarget(W, H, {type: THREE.HalfFloatType, depthBuffer: false});
+        A.n = 0;
+      }
+      if (!A.mat) {
+        A.mat = new THREE.ShaderMaterial({uniforms: {t: {value: null}, k: {value: 1}}, depthTest: false, depthWrite: false, toneMapped: false, premultipliedAlpha: true,
+          vertexShader: ['varying vec2 vUv;', 'void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }'].join(' '),
+          fragmentShader: ['uniform sampler2D t;', 'uniform float k;', 'varying vec2 vUv;', 'void main() { gl_FragColor = texture2D(t, vUv) * k; }'].join(' ')});
+        A.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), A.mat);
+        A.quad.frustumCulled = false;
+        A.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      }
+      const colour = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha();
+      for (let k = 0; k < 2 && A.n < N; k++, A.n++) {
+        cam.setViewOffset(W, H, halton(A.n + 1, 2) - 0.5, halton(A.n + 1, 3) - 0.5, W, H);
+        r.shadowMap.autoUpdate = false;
+        r.setRenderTarget(A.rt);
+        r.render(this.scene, cam);
+        r.setRenderTarget(A.acc);
+        if (A.n === 0) { r.setClearColor(0x000000, 0); r.clear(); r.setClearColor(colour, alpha); }
+        r.autoClear = false;
+        A.mat.uniforms.t.value = A.rt.texture; A.mat.uniforms.k.value = 1 / N; A.mat.blending = THREE.AdditiveBlending;
+        r.render(A.quad, A.quadCam);
+        r.autoClear = autoClear;
+      }
+      cam.clearViewOffset();
+      r.shadowMap.autoUpdate = shadowAuto;
+      A.mat.uniforms.t.value = A.acc.texture; A.mat.uniforms.k.value = N / A.n; A.mat.blending = THREE.NoBlending;
+      r.setRenderTarget(null);
+      r.render(A.quad, A.quadCam);
+    } catch (e) {
+      A.off = true;
+      try { cam.clearViewOffset(); r.shadowMap.autoUpdate = shadowAuto; r.autoClear = autoClear; r.setRenderTarget(null); r.render(this.scene, cam); } catch { /* the view is going away */ }
+      return;
+    }
+    if (A.n < N) A.raf = requestAnimationFrame(() => this.aaStep());
+  }
+  aaDispose() {
+    const A = this.aa;
+    if (!A) return;
+    clearTimeout(A.timer);
+    if (A.raf) cancelAnimationFrame(A.raf);
+    A.rt?.dispose(); A.acc?.dispose(); A.mat?.dispose(); A.quad?.geometry.dispose();
+    this.aa = null;
   }
   // what the last frame cost: {ms (CPU time to submit it), calls, triangles, at, frames}
   stats() { return {...this.frameInfo}; }
@@ -1289,6 +1376,7 @@ export class Viewer {
     cancelAnimationFrame(this.raf);
     if (this.drawRaf) { cancelAnimationFrame(this.drawRaf); this.drawRaf = 0; }
     this.studioMap?.dispose(); this.studioMap = null;
+    this.aaDispose();
     this.bdDispose();
     this.ro?.disconnect();
     this.controls?.dispose();
@@ -1363,6 +1451,22 @@ const REDUCED = () => typeof matchMedia === 'function' && matchMedia('(prefers-r
 const GLASS = /glass|window|windscreen|screen_[fr]/i;
 const SIREN = /siren|lightbar|light_bar|beacon|#siren|#light|emissive/i;
 const LAMP = /#lamp|#siren/;
+// MY MODS: what a mesh of a high-quality car is to the game's tints, by the name after its '@' (mmTints): lf lr the
+// front and rear lamps, if ir the front and rear indicators (the side repeaters with the front), ws fs rs rw the
+// windscreen, the front side windows, the rear side windows and the rear window
+const mmTintKind = name => {
+  const n = String(name || '').split('@')[1] || '';
+  if (!n || /^headlightcase/.test(n)) return null;
+  if (/^windscreen_r/.test(n)) return 'rw';
+  if (/^windscreen/.test(n)) return 'ws';
+  if (/^window(_quarter)?_[lr]f/.test(n)) return 'fs';
+  if (/^window/.test(n)) return 'rs';
+  if (/^(headlight|foglight|extralight|drlight(_glass)?_[lrm]f)/.test(n)) return 'lf';
+  if (/^(taillight|brakelight|reversinglight|drlight(_glass)?_[lrm]r)/.test(n)) return 'lr';
+  if (/^indicator(_glass)?_[lr][fm]/.test(n)) return 'if';
+  if (/^indicator(_glass)?_[lr]r/.test(n)) return 'ir';
+  return null;
+};
 const shaderOf = n => (/shader\d+_([0-9a-f]{8})/.exec(n) || [])[1] || '';
 
 // a soft round shadow, and the floor's fade at its edge, each drawn once on a canvas
@@ -1408,28 +1512,47 @@ function isForeign(o) {
 }
 // PARTS FROM OTHER CARS (1.55.0, experimental): the game fits a part on the car's own bones of the names the part is
 // modelled around, so each bone of another car's part that this car has by name is put where this car's is (top down,
-// so a bone's children follow it); a part whose bones this car hasn't got stays where it sits on its own model. Answers
-// how many foreign files found none of their bones here
+// so a bone's children follow it). MY MODS: a part's own mount point (the topmost bone its shape hangs on) that this
+// car hasn't got goes on the car's origin: the game knows the place only by that name, and a part's shape is kept
+// around its mount point, so without one it is drawn around the middle of the car (a helicopter's rocket pods on a
+// car). Before, such a part stayed where it sat on its own model. Answers how many foreign files found none of
+// their bones here
 export function fitForeign(car) {
   car.updateMatrixWorld(true);
   const own = new Map();
   for (const c of car.children) if (!c.userData.sgForeign) c.traverse(o => { if (o.isBone && o.name && !own.has(o.name)) own.set(o.name, o); });
   const inv = new THREE.Matrix4(), m = new THREE.Matrix4();
+  const origin = own.get('chassis')?.matrixWorld || car.matrixWorld;
   let lost = 0;
-  const walk = (o, hit) => {
-    const t = o.isBone ? own.get(o.name) : null;
+  // the bones a piece's shape hangs on: those its skinned meshes are weighted to, and the bone a plain mesh is under
+  const mounts = root => {
+    const used = new Set();
+    root.traverse(o => {
+      if (o.isSkinnedMesh && o.skeleton && o.geometry?.attributes?.skinIndex) {
+        const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+        const seen = new Set();
+        for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) if (!sw || sw.getComponent(i, k) > 0.01) seen.add(si.getComponent(i, k));
+        for (const k of seen) if (o.skeleton.bones[k]) used.add(o.skeleton.bones[k]);
+      } else if (o.isMesh) { for (let q = o.parent; q && q !== root.parent; q = q.parent) if (q.isBone) { used.add(q); break; } }
+    });
+    const top = new Set();
+    for (const b of used) { let under = false; for (let q = b.parent; q && q !== root.parent; q = q.parent) if (used.has(q)) { under = true; break; } if (!under) top.add(b); }
+    return top;
+  };
+  const walk = (o, hit, top) => {
+    const t = o.isBone ? own.get(o.name) || (top.has(o) ? origin : null) : null;
     if (t) {
-      m.copy(inv.copy(o.parent.matrixWorld).invert()).multiply(t.matrixWorld);
+      m.copy(inv.copy(o.parent.matrixWorld).invert()).multiply(t.isObject3D ? t.matrixWorld : t);
       m.decompose(o.position, o.quaternion, o.scale);
       o.updateMatrixWorld(true);
       hit.n++;
     }
-    for (const c of o.children) walk(c, hit);
+    for (const c of o.children) walk(c, hit, top);
   };
   for (const c of car.children) {
     if (!c.userData.sgForeign) continue;
     const hit = {n: 0};
-    walk(c, hit);
+    walk(c, hit, mounts(c));
     if (!hit.n) lost++;
     // a skinned piece's bounds follow its bones, so it isn't culled where it used to be
     else c.traverse(o => { if (o.isSkinnedMesh) { o.computeBoundingBox(); o.computeBoundingSphere(); } });
@@ -1445,6 +1568,115 @@ export function fitForeign(car) {
 // paint reflects while it shows (Showroom.bdLoad). Its groups are named like the room file's chunks (bd_floor,
 // bd_ceil, bd_wall), so the cut-away towards the camera works the same.
 const HALL_SRC = {url: 'built:hall', lights: []};
+// MY MODS: CARBON. The weave drawn in the shader where a vertex's finish says carbon (mmFin.z: 1 twill, 2 plain, 3 forged,
+// +0.5 for the large weaves): tows 7 mm wide (14 mm large; large plain 2.5 times plain, the ratio of the game's own
+// tiling numbers) laid over the surface by its facing, near black, the tows
+// one way glossier than the other so the weave shows in the reflections as it does on the cars; it fades to an even
+// dark grey before it gets finer than the screen can draw. Forged: chopped chips, each a long cell around a random
+// point with its own fibre direction and its own shine (some near black, some bright), darker along the chip edges.
+// The game draws its weaves from pictures in a texture array this code cannot address yet, so the patterns are
+// drawn here; their sizes follow the game's numbers
+// MY MODS: PAINT FINISHES AS THE GAME HAS THEM (app.js mmHqPaint, from the record's paint words). vMmFx: the clear
+// coat (1 gloss, less for satin, 0 matte; -1: as the material is), the coat's roughness, the flake size (0 none, 1 to
+// 3) and the pearl strength. vMmSpec: the paint's highlight colour (-1: none).
+// Flakes: metal flakes lie under the lacquer at slightly different angles, so the base coat's normal is turned a
+// little per flake (the lacquer on top stays smooth); they fade into an even sheen where a flake is smaller than a
+// pixel, which keeps a turning car from flickering
+const MM_FLAKE = `if (vMmFx.z > 0.5) {
+  float mmCell = 0.0011 * vMmFx.z;
+  vec3 mmQf = floor(vMmPos / mmCell);
+  vec3 mmRf = fract(sin(vec3(dot(mmQf, vec3(127.1, 311.7, 74.7)), dot(mmQf, vec3(269.5, 183.3, 246.1)), dot(mmQf, vec3(113.5, 271.9, 124.6)))) * 43758.5453) - 0.5;
+  float mmPx = max(length(dFdx(vMmPos)), length(dFdy(vMmPos)));
+  float mmSee = clamp(mmCell / max(mmPx, 0.000001), 0.25, 1.0);
+  normal = normalize(normal + mmRf * (0.16 + 0.07 * vMmFx.z) * mmSee);
+}
+`;
+// The coat and the highlight colour: a metallic paint's reflections lean towards its highlight colour, and a pearl
+// turns to it where the surface is seen at a glancing angle (head-on it stays its own colour). The falloff 2.3 is
+// the game's own number for its pearl finishes
+const MM_COAT = `#ifdef USE_CLEARCOAT
+if (vMmFx.x >= 0.0) {
+  material.clearcoat = clamp(vMmFx.x, 0.0, 1.0);
+  material.clearcoatRoughness = clamp(vMmFx.y, 0.0525, 1.0);
+}
+#endif
+if (vMmSpec.x >= 0.0) {
+  float mmEdge = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.3);
+  float mmPearl = clamp(vMmFx.w * 0.26 * mmEdge, 0.0, 0.8);
+  material.specularColor = mix(material.specularColor, vMmSpec, clamp(metalnessFactor * 0.3 + mmPearl, 0.0, 1.0));
+  material.diffuseColor = mix(material.diffuseColor, vMmSpec * (1.0 - metalnessFactor * 0.5), mmPearl);
+}
+`;
+const MM_CARBON = `if (vMmFin.z > 0.5) {
+  vec3 mmA = abs(vMmNrm);
+  vec2 mmC = (mmA.x > mmA.y && mmA.x > mmA.z) ? vMmPos.zy : (mmA.y > mmA.z ? vMmPos.xz : vMmPos.xy);
+  float mmT = floor(vMmFin.z + 0.01);
+  vec2 mmQ = mmC * (fract(vMmFin.z) > 0.25 ? (mmT > 1.5 && mmT < 2.5 ? 56.0 : 70.0) : 140.0);
+  float mmW = max(length(dFdx(mmQ)), length(dFdy(mmQ)));
+  float mmVis = 1.0 - smoothstep(0.1, 0.28, mmW);
+  float mmV;
+  if (mmT > 2.5) {
+    vec2 mmG = mmQ * 0.3, mmI = floor(mmG), mmFr = fract(mmG), mmId = vec2(0.0);
+    float mmBest = 9.0, mmNext = 9.0;
+    for (int mmJ = -1; mmJ <= 1; mmJ++) for (int mmK = -1; mmK <= 1; mmK++) {
+      vec2 mmO = vec2(float(mmK), float(mmJ)), mmCid = mmI + mmO;
+      vec2 mmP = fract(sin(vec2(dot(mmCid, vec2(127.1, 311.7)), dot(mmCid, vec2(269.5, 183.3)))) * 43758.5453);
+      float mmAn = fract(sin(dot(mmCid, vec2(74.7, 173.3))) * 43758.5453) * 3.14159;
+      vec2 mmDv = mmO + mmP - mmFr, mmR = vec2(cos(mmAn) * mmDv.x + sin(mmAn) * mmDv.y, cos(mmAn) * mmDv.y - sin(mmAn) * mmDv.x);
+      float mmDs = length(mmR * vec2(0.8, 1.9));
+      if (mmDs < mmBest) { mmNext = mmBest; mmBest = mmDs; mmId = mmCid; } else if (mmDs < mmNext) mmNext = mmDs;
+    }
+    float mmH = fract(sin(dot(mmId, vec2(74.7, 173.3))) * 43758.5453) * 3.14159, mmH2 = fract(sin(dot(mmId, vec2(41.3, 289.1))) * 43758.5453);
+    float mmFib = 0.8 + 0.2 * sin(dot(mmG, vec2(cos(mmH), sin(mmH))) * 55.0);
+    mmV = (0.06 + 0.94 * mmH2 * mmH2) * mmFib * (0.35 + 0.65 * smoothstep(0.0, 0.07, mmNext - mmBest));
+  } else {
+    vec2 mmI = floor(mmQ), mmF = fract(mmQ);
+    float mmM = mmT > 1.5 ? mod(mmI.x + mmI.y, 2.0) : step(2.0, mod(mmI.x + mmI.y, 4.0));
+    float mmTow = sin((mmM > 0.5 ? mmF.x : mmF.y) * 3.14159);
+    mmV = mmM > 0.5 ? 0.35 + 0.65 * mmTow : 0.05 + 0.25 * mmTow;
+  }
+  mmCarb = mix(0.4, mmV, mmVis);
+  diffuseColor.rgb = mix(vec3(0.004), vec3(mmT > 2.5 ? 0.11 : 0.055), mmCarb);
+}`;
+// MY MODS: PRINTS (Showroom mmPrints). A print is a picture laid on a mesh through one of its UV sets: its square is
+// scaled by sx, sy around the centre (0.5 - ox, 0.5 - oy) and turned by rot degrees. These two are plain functions so
+// they can be checked without a browser. The two rows of the matrix that takes a UV (u, v, 1) into the picture (0..1 inside it):
+export function mmPrintXf(sx, sy, ox, oy, rot) {
+  const a = rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = 0.5 - ox, cy = 0.5 - oy;
+  return [sx * c, sx * s, 0.5 - sx * (c * cx + s * cy), -sy * s, sy * c, 0.5 - sy * (-s * cx + c * cy)];
+}
+// the triangles a print can touch, as a corner list: all three corners in its zones (zone(i) is a vertex's zone; with
+// no zone function every triangle counts) and the triangle's UV box over the picture's square (for a turned square
+// the box around it). Triangles without UV area are left out. uv has getX/getY (a BufferAttribute)
+export function mmPrintTris(index, count, zone, uv, zones, sx, sy, ox, oy, rot) {
+  if (!sx || !sy) return [];
+  const a = rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = 0.5 - ox, cy = 0.5 - oy;
+  const ex = (Math.abs(c / sx) + Math.abs(s / sy)) / 2, ey = (Math.abs(s / sx) + Math.abs(c / sy)) / 2;
+  const Z = new Set(zones || []), out = [], n = index ? index.length : count;
+  for (let t = 0; t + 2 < n; t += 3) {
+    const i = index ? index[t] : t, j = index ? index[t + 1] : t + 1, k = index ? index[t + 2] : t + 2;
+    if (zone && !(Z.has(zone(i)) && Z.has(zone(j)) && Z.has(zone(k)))) continue;
+    const u0 = uv.getX(i), u1 = uv.getX(j), u2 = uv.getX(k), v0 = uv.getY(i), v1 = uv.getY(j), v2 = uv.getY(k);
+    if (Math.max(u0, u1, u2) < cx - ex || Math.min(u0, u1, u2) > cx + ex || Math.max(v0, v1, v2) < cy - ey || Math.min(v0, v1, v2) > cy + ey) continue;
+    if (Math.abs((u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0)) < 1e-12) continue;
+    out.push(i, j, k);
+  }
+  return out;
+}
+// the print's colour in place of the material's: outside the picture's square nothing (no repeat). A mask's R, G and B
+// are each laid on in their tint with its opacity, one after the other (mmPrT[0..2]: linear colour, opacity); a
+// picture in its own colours is drawn as it is, through its alpha
+const MM_PRINT_FRAG = `vec2 mmQ = (mmPrXf * vec3(vMmPrUv, 1.0)).xy;
+if (mmQ.x < 0.0 || mmQ.x >= 1.0 || mmQ.y < 0.0 || mmQ.y >= 1.0) discard;
+vec4 mmPx = texture2D(mmPrTex, mmQ);
+if (mmPrKind > 0.5) diffuseColor = mmPx;
+else {
+  float mmM1 = mmPx.r * mmPrT[0].a, mmM2 = mmPx.g * mmPrT[1].a, mmM3 = mmPx.b * mmPrT[2].a;
+  float mmAl = 1.0 - (1.0 - mmM1) * (1.0 - mmM2) * (1.0 - mmM3);
+  vec3 mmCo = mmPrT[0].rgb * mmM1 * (1.0 - mmM2) * (1.0 - mmM3) + mmPrT[1].rgb * mmM2 * (1.0 - mmM3) + mmPrT[2].rgb * mmM3;
+  diffuseColor = vec4(mmAl > 0.0 ? mmCo / mmAl : vec3(0.0), mmAl);
+}
+if (diffuseColor.a < 0.004) discard;`;
 function garageRoom(aniso = 1, texSize = 1024) {
   let seed = 20261209;
   const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -1620,6 +1852,10 @@ export class Showroom extends Viewer {
   // the background picked again (the game's room or the studio hall): the room in view now goes, the new one loads
   setBackdropStyle(v) {
     setBackdropStyle(v);
+    this.bdReload();
+  }
+  // the room in view goes and the one backdropStyle() answers now loads (a pick, or a changed default)
+  bdReload() {
     const B = this.bd;
     if (!B?.kind || !this.renderer) return;
     if (B.on) this.bdShow(false);
@@ -1632,11 +1868,22 @@ export class Showroom extends Viewer {
     this.render();
   }
   get phone() { return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; }
+  // MY MODS: SMOOTH EDGES WHILE THE CAR TURNS. High draws the picture one and a half times finer than the screen and
+  // the browser scales it down: an edge that moves has no time to be averaged over many pictures (aaStep), so it is
+  // drawn finer instead. Not above nine million points (a big window on a fine screen), not on a phone or a weak
+  // graphics chip, and never coarser than before
+  mmRatio() {
+    const dpr = window.devicePixelRatio || 1;
+    if (this.quality === 'simple') return 1;
+    if (this.quality !== 'hd' || this.phone || lowEnd()) return Math.min(dpr, this.quality === 'hd' && !this.phone && !lowEnd() ? 2 : 1.5);
+    const w = Math.max(1, this.host?.clientWidth || 1), h = Math.max(1, this.host?.clientHeight || 1);
+    return Math.max(Math.min(dpr, 2), Math.min(dpr * 1.5, 3, Math.sqrt(9e6 / (w * h))));
+  }
   // 'simple' keeps a view made on Simple as it is (its smoothing is set when it is made: the page makes a new one)
   setQuality(q) {
     this.quality = q === 'hd' ? 'hd' : q === 'simple' || (this.software && !Q3()?.picked()) ? 'simple' : 'web';
     if (this.lost) return;
-    this.renderer.setPixelRatio(this.quality === 'simple' ? 1 : Math.min(window.devicePixelRatio || 1, this.quality === 'hd' && !this.phone ? 2 : 1.5));
+    this.renderer.setPixelRatio(this.mmRatio());
     this.renderer.shadowMap.enabled = this.quality === 'hd';
     if (this.key) {
       this.key.castShadow = this.quality === 'hd';
@@ -1706,6 +1953,1065 @@ export class Showroom extends Viewer {
     for (const c of oldKids) disposeTree(c);
     return car;
   }
+  // MY MODS: HIGH-QUALITY CARS. A car from the high-quality files on this PC (ui/mm-hq): the body, then each part's
+  // pieces put on the body's own mount points (its bones, by name), and the body nodes those parts replace hidden.
+  // spec: {body: src, pieces: [{src, mount}], hidden: [node names], paint: '#rrggbb' | null}. The old car stays on show
+  // until the new one is ready; keepView keeps the camera (a part changed on the same car).
+  async loadHQ({body, pieces = [], hidden = [], paint = null, look = null, extras = [], extrasRef = []} = {}, {onProgress, signal, keepView = false, wide = false} = {}) {
+    if (!body) throw new ModelError('none');
+    const srcs = [body, ...pieces.map(p => p.src)];
+    const got = new Array(srcs.length).fill(0), total = srcs.reduce((a, s) => a + (s.size || 0), 0);
+    const objs = new Array(srcs.length);
+    let next = 0;
+    const worker = async () => {
+      while (next < srcs.length) {
+        const i = next++;
+        try { objs[i] = await this.openKept(srcs[i], {signal, onProgress: g => { got[i] = g; onProgress?.(got.reduce((a, b) => a + b, 0), total); }}); }
+        catch (e) { if (!i || e?.name === 'AbortError') throw e; objs[i] = null; }   // a missing piece: the car without it
+        if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      }
+    };
+    try { await Promise.all(Array.from({length: Math.min(6, srcs.length)}, worker)); }
+    catch (e) { for (const o of objs) if (o) disposeTree(o); throw e; }
+    // MY MODS: each file's root keeps its file name (mm-hq/<file>): the tyre zones are listed per file (mmPrints)
+    objs.forEach((o, i) => { const m = o && /^mm-hq\/([^/?#]+\.glb)$/.exec(String(srcs[i]?.url || '')); if (m) o.userData.mmFile = m[1]; });
+    // MY MODS: PLATES IN BOTH SIZES. A piece made from two files (app.js mmHqPlateAlt): the model of p.src with the
+    // pictures of p.skin, material by material of the same name (plate_art). Without its pictures it is left off: no
+    // plate rather than another design's
+    for (let i = 0; i < pieces.length; i++) {
+      const p = pieces[i], o = objs[i + 1];
+      if (!p.skin || !o) continue;
+      let sk = null;
+      try { sk = await this.openKept(p.skin, {signal}); }
+      catch (e) { if (e?.name === 'AbortError') { for (const x of objs) if (x) disposeTree(x); throw e; } }
+      const from = new Map();
+      sk?.traverse(x => { if (x.isMesh) for (const m of [].concat(x.material)) if (m?.name && !from.has(m.name) && Object.values(m).some(v => v && v.isTexture)) from.set(m.name, m); });
+      let put = 0;
+      o.traverse(x => { if (x.isMesh) for (const m of [].concat(x.material)) { const s = from.get(m?.name); if (!s) continue; for (const [k, v] of Object.entries(s)) if (v && v.isTexture) m[k] = v; m.needsUpdate = true; put++; } });
+      if (sk) disposeTree(sk);
+      if (!put) { disposeTree(o); objs[i + 1] = null; }
+      if (signal?.aborted) { for (const x of objs) if (x) disposeTree(x); throw new DOMException('aborted', 'AbortError'); }
+    }
+    const car = new THREE.Group(), b = objs[0];
+    car.name = 'vehicle';
+    b.userData.sgRole = 'body';
+    car.add(b);
+    const nodes = new Map();
+    b.traverse(o => { if (o.name && !nodes.has(o.name)) nodes.set(o.name, o); });
+    // MY MODS: a piece that hangs on another part's mount (luggage on a roof rack) goes on after the parts it hangs on
+    const order = pieces.map((p, i) => i).sort((x, y) => (pieces[x].parentMount ? 1 : 0) - (pieces[y].parentMount ? 1 : 0));
+    // MY MODS: PLACEMENT AS THE GAME DOES IT (read from the game's part records, 2026-12-11). A part names its bone by
+    // the hash of its name and nothing else (no offset, no parent, no default): the game looks for it on the car and on
+    // the parts already fitted (a tow hook on the tow bar's own bone), and draws the part's model in its own space there.
+    // One model listed on several bones (a plate on plate_r or plate_f) is drawn only where the bone exists. A bone
+    // found nowhere: the car's root (chassis, the origin), which an in-game photo shows (rocket pods beside the sills)
+    const sane = n => THREE.PropertyBinding.sanitizeNodeName(String(n || ''));
+    const onBody = i => !!nodes.get(sane(pieces[i].mount));
+    const altKey = p => `${p.asset || ''}|${p.from || ''}|${p.grp || ''}`;
+    const placed = new Set(pieces.map((p, i) => (onBody(i) ? altKey(p) : null)).filter(Boolean));
+    const fitted = [];
+    const inParts = (name, self) => { for (const f of fitted) if (f !== self) { const n = f.getObjectByName(name); if (n && n !== f) return n; } return null; };
+    order.sort((x, y) => (onBody(x) ? 0 : 1) - (onBody(y) ? 0 : 1) || (pieces[x].parentMount ? 1 : 0) - (pieces[y].parentMount ? 1 : 0));
+    order.forEach(i => {
+      const p = pieces[i], o = objs[i + 1];
+      if (!o) return;
+      o.userData.sgRole = 'part';
+      if (p.asset) o.userData.mmAsset = p.asset;          // its own paint zones (partZoneMaps)
+      if (p.rim) o.userData.mmRim = p.rim;                // a rim from the save: sized to the wheel below
+      if (p.rimWord != null) o.userData.mmRimWord = p.rimWord;   // MY MODS: which rim (the front and rear lists differ)
+      if (p.from) o.userData.mmHq = {from: p.from, grp: p.grp || ''};   // a merged part: Parts only keeps it, a click picks it
+      let at = nodes.get(THREE.PropertyBinding.sanitizeNodeName(String(p.mount || '')));
+      if (p.parentMount?.assets?.length) {
+        const bone = THREE.PropertyBinding.sanitizeNodeName(String(p.parentMount.bone || p.mount || ''));
+        pieces.forEach((h, k) => {
+          const ho = objs[k + 1];
+          if (at?.userData?.mmHost || !ho || k === i || !p.parentMount.assets.some(a => h.asset === a || String(h.asset || '').startsWith(a + '_'))) return;
+          const n = ho.getObjectByName(bone);
+          if (n) { at = n; at.userData.mmHost = true; o.userData.mmOnHost = true; }
+        });
+      }
+      // the piece's own place on its mount (tyres: scaled to the wheel, mirrored on the right side)
+      if (Array.isArray(p.matrix) && p.matrix.length === 16) new THREE.Matrix4().fromArray(p.matrix).decompose(o.position, o.quaternion, o.scale);
+      // MY MODS: MERGE AS THE GAME DOES IT. A part of another car hangs on THIS car's mount point of the same name,
+      // with its own offset from it: the game knows a part's place only by that name, so a part made for another
+      // car lands wherever this car has it (a skull from a pick-up's bed stands over a sports car's rear). With no
+      // mount point of that name on this car or its fitted parts it hangs on the car's root, as the game does (mmNoMount)
+      if (!at && (p.donor || p.origin)) at = inParts(sane(p.mount), o);
+      if (!at && (p.donor || p.origin) && placed.has(altKey(p))) { disposeTree(o); objs[i + 1] = null; return; }   // another copy of it found its bone
+      if (at) { at.add(o); fitted.push(o); if (p.donor || p.origin) placed.add(altKey(p)); }
+      else if (p.donor || p.origin) { (nodes.get('chassis') || b).add(o); fitted.push(o); o.userData.mmNoMount = String(p.mount || ''); }
+      else { b.add(o); o.visible = false; }
+    });
+    // hidden: a mesh (name@bone) or a whole node (wheel_lf_stock_tyre)
+    const hide = new Set(hidden.map(n => THREE.PropertyBinding.sanitizeNodeName(String(n))));
+    if (hide.size) b.traverse(o => { if (hide.has(o.name) && (o.userData.sgRole || '') !== 'part') o.visible = false; });
+    // MY MODS: a part of another car hides this car's panels of the same names (app.js mmHqSpec, look.hideAt)
+    if (look?.hideAt?.length) { const at = new Set(look.hideAt); b.traverse(o => { if (o.isMesh && at.has(o.name.split('@')[1]) && (o.userData.sgRole || '') !== 'part') o.visible = false; }); }
+    // MY MODS: DOORS OFF (app.js mmHqDoors, look.off). The game takes the named pieces off the car: a door goes with
+    // all that hangs on it (its door card, mirror and glass), a window it names by itself
+    if (look?.off?.length) { const off = new Set(look.off); b.traverse(o => { if (off.has(o.isMesh ? o.name.split('@')[1] : o.name)) o.visible = false; }); }
+    // MY MODS: the rims' paint zones (valve cap, bolts, barrel...): a zone per vertex from the rim's own zone file
+    if (look?.rimZones) await this.mmLoadRimZones(b, look, signal);
+    // MY MODS: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR (mmAddLooks)
+    if (extras.length) {
+      try { await this.mmAddLooks(car, b, extras, extrasRef, signal); }
+      catch (e) { if (e?.name === 'AbortError' || signal?.aborted) { disposeTree(car); throw e; } }
+    }
+    // the body paint: the files name it paint_P (dress() takes a material ending in #paint for the paint)
+    car.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^paint_P/.test(m.name || '') && !m.name.endsWith('#paint')) m.name += '#paint'; });
+    const view = keepView && this.vehicle ? {t: this.controls.target.clone(), p: this.camera.position.clone(), home: this.home} : null;
+    this.setSirens(false);
+    const oldKids = [...this.root.children];
+    for (const c of oldKids) this.root.remove(c);
+    this.clear();
+    // these files point the other way from Save Garage's own models: turned to face the camera like them (the view
+    // opened on the car's back)
+    car.rotation.y = Math.PI;
+    this.root.add(car);
+    this.vehicle = {root: car, paint: ['#paint'], colour: null};
+    this.dress(car);
+    this.filter(car);
+    this.mmLookState = null;
+    this.mmFitRims(car);
+    this.mmFitWheels(car, look);
+    this.mmNeon(car, look);
+    if (look) this.mmApplyLook(look, false);
+    else if (paint != null) this.setPaint(paint, false);
+    if (view) { this.controls.target.copy(view.t); this.camera.position.copy(view.p); this.home = view.home; this.controls.update(); }
+    else {
+      this.resize();                    // the canvas may have just moved into a bigger host: frame on its real size
+      // the files' pieces are skinned: their bone matrices exist only after a render, so the box came out wrong
+      // (the camera ended straight over the roof). Pose them now, then frame
+      this.mmFrameHQ(car, wide);
+      // MY MODS: the posed size is only right after the first drawing (it came out 2.5 times too close): framed again
+      // then, unless the camera was zoomed or moved meanwhile (the spin only turns it around)
+      const t0 = this.controls.target.clone(), d0 = this.camera.position.distanceTo(t0);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (this.vehicle?.root !== car || this.controls.target.distanceTo(t0) > 1e-4 || Math.abs(this.camera.position.distanceTo(t0) - d0) > 1e-3) return;
+        this.mmFrameHQ(car, wide); this.stage(); this.render();
+      }));
+    }
+    this.stage();
+    this.findSirens();
+    this.tick();
+    for (const c of oldKids) disposeTree(c);
+    return car;
+  }
+  // MY MODS: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR. A look's parts (a helicopter's rocket pods, a police kit) come from
+  // Save Garage's own models, not from the high-quality files. The car used to be redrawn on its basic model while a
+  // look was on, which showed none of the car's own high-quality parts. Now the look's files go on top of the
+  // high-quality car: placed exactly as on the basic model (fitForeign, against this car's own basic body, loaded only
+  // to measure and never shown), then hung on a holder turned half around (those models point the other way).
+  // extras: [{src, fit, mm, siren}] (garage3d.js lookFiles), ref: the car's own basic body files
+  async mmAddLooks(car, body, extras, ref, signal) {
+    const files = [...ref.map(src => ({src, role: 'body'})), ...extras.filter(x => x.fit?.kind === 'part')];
+    if (files.length === ref.length) return;
+    const objs = [];
+    try {
+      for (const f of files) {
+        let o = null;
+        try { o = await this.openKept(f.src, {signal}); } catch (e) { if (e?.name === 'AbortError') throw e; }
+        if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+        objs.push(o);
+      }
+      const got = files.map((f, i) => i).filter(i => objs[i]);
+      await this.fitForeign(got.map(i => files[i]), got.map(i => objs[i]), signal);
+    } catch (e) { for (const o of objs) if (o) disposeTree(o); throw e; }
+    const holder = new THREE.Group();
+    holder.name = 'mm_looks';
+    objs.forEach((o, i) => {
+      if (!o) return;
+      const x = files[i];
+      o.userData.sgRole = x.fit ? 'part' : 'body'; o.userData.sgForeign = !!x.fit; o.userData.sgSiren = !!x.siren;
+      // a click on it and Parts only treat it as a part from another car (mmPick, mmSolo)
+      if (x.fit) o.userData.mmHq = {from: x.mm?.from || '', grp: `${x.mm?.from || ''}:${parseInt(x.mm?.w || '0', 16) >>> 0}:look`};
+      holder.add(o);
+    });
+    // a part's bones this car has by name go where this car's are (the basic body's: the same skeleton)
+    fitForeign(holder);
+    // the basic body was only the measure: out. Where it and the high-quality body differ (another origin), the looks move
+    // with the difference of the two bodies' middles on the ground
+    const inPart = o => { for (let q = o; q && q !== body; q = q.parent) if (q.userData.sgRole === 'part') return true; return false; };
+    body.updateMatrixWorld(true);
+    body.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
+    const hb = new THREE.Box3(), rb = new THREE.Box3(), one = new THREE.Box3();
+    body.traverse(o => { if (o.isMesh && o.geometry && this.mmShown(o, body) && !inPart(o)) { one.makeEmpty(); one.expandByObject(o, true); hb.union(one); } });
+    objs.forEach((o, i) => { if (o && !files[i].fit) { rb.union(new THREE.Box3().setFromObject(o, true)); holder.remove(o); disposeTree(o); } });
+    if (!hb.isEmpty() && !rb.isEmpty()) {
+      const hc = hb.getCenter(new THREE.Vector3()), rc = rb.getCenter(new THREE.Vector3());
+      const d = new THREE.Vector3(-hc.x - rc.x, hb.min.y - rb.min.y, -hc.z - rc.z);
+      this.mmLooksOff = d.clone();
+      if (d.length() > 0.25) holder.children.forEach(o => o.position.add(d));
+    }
+    holder.traverse(m => { if (m.isSkinnedMesh) { m.computeBoundingBox(); m.computeBoundingSphere(); } });
+    holder.rotation.y = Math.PI;
+    car.add(holder);
+  }
+  async mmFitDonor(body, pieces, objs, nodes, signal) {
+    const inPart = (o, root) => { for (let q = o; q && q !== root; q = q.parent) if (q.userData.sgRole === 'part') return true; return false; };
+    const boxOf = root => {
+      root.updateMatrixWorld(true);
+      root.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
+      const box = new THREE.Box3(), one = new THREE.Box3();
+      root.traverse(o => { if (o.isMesh && o.geometry && !inPart(o, root)) { one.makeEmpty(); one.expandByObject(o, true); box.union(one); } });
+      return box;
+    };
+    // the pieces of one part move together: grouped by the part they belong to
+    const groups = new Map();
+    pieces.forEach((p, i) => { if (p.donor && objs[i]) { const k = p.grp || String(i); if (!groups.has(k)) groups.set(k, {p, os: []}); groups.get(k).os.push(objs[i]); } });
+    const mine = boxOf(body), donors = new Map();
+    for (const {p, os} of groups.values()) {
+      if (!donors.has(p.donor.url)) {
+        let d = null;
+        try { d = await this.openKept(p.donor, {signal}); } catch (e) { if (e?.name === 'AbortError') throw e; }
+        const dn = new Map();
+        d?.traverse(x => { if (x.name && !dn.has(x.name)) dn.set(x.name, x); });
+        donors.set(p.donor.url, d ? {box: boxOf(d), nodes: dn, root: d} : null);
+      }
+      const D = donors.get(p.donor.url);
+      if (!D || D.box.isEmpty() || mine.isEmpty()) continue;
+      const key = THREE.PropertyBinding.sanitizeNodeName(String(p.mount || ''));
+      const tm = nodes.get(key), dm = D.nodes.get(key);
+      body.updateMatrixWorld(true);
+      // the part's box as it sat on the donor: its box here, moved by the difference between the two mounts
+      const now = new THREE.Box3();
+      for (const o of os) now.union(new THREE.Box3().setFromObject(o, true));
+      if (now.isEmpty()) continue;
+      const tw = tm ? tm.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(), dw = dm ? dm.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
+      const c = now.getCenter(new THREE.Vector3()).add(dw).sub(tw), want = new THREE.Vector3();
+      for (const k of ['x', 'y', 'z']) {
+        const dMin = D.box.min[k], dMax = D.box.max[k], dMid = (dMin + dMax) / 2, size = dMax - dMin || 1;
+        const tMin = mine.min[k], tMax = mine.max[k];
+        // near the middle: the same share of the body; else the same distance from the nearer edge
+        if (Math.abs(c[k] - dMid) < size * 0.2) want[k] = tMin + (c[k] - dMin) / size * (tMax - tMin);
+        else if (c[k] > dMid) want[k] = tMax - (dMax - c[k]);
+        else want[k] = tMin + (c[k] - dMin);
+      }
+      // a part above the body's middle (a roof rack, luggage): its gap to the surface under it kept, from this car's own
+      // roof, found by a ray down
+      const dMidY = (D.box.min.y + D.box.max.y) / 2;
+      if (c.y > dMidY) {
+        const gapD = this.mmDown(D.root, c.x, c.z, D.box.max.y + 1, null);
+        const hitT = this.mmDown(body, want.x, want.z, mine.max.y + 1, o => this.mmShown(o, body));
+        if (gapD != null && hitT != null) {
+          const bottom = now.min.y + dw.y - tw.y, half = c.y - bottom;
+          want.y = hitT + (bottom - gapD) + half;
+        }
+      }
+      const shift = want.sub(now.getCenter(new THREE.Vector3()));
+      for (const o of os) {
+        const at = o.getWorldPosition(new THREE.Vector3());
+        o.position.copy(o.parent.worldToLocal(at.add(shift)));
+        o.visible = true;
+        o.userData.mmFitted = true;
+      }
+    }
+    for (const D of donors.values()) if (D?.root) disposeTree(D.root);
+  }
+  // the height of the first surface straight down from (x, top, z) on a model's own meshes (no parts), or null
+  mmDown(root, x, z, top, keep) {
+    const meshes = [];
+    root.traverse(o => { if (o.isMesh && (!keep || keep(o))) { for (let q = o; q && q !== root; q = q.parent) if (q.userData.sgRole === 'part') return; meshes.push(o); } });
+    const ray = new THREE.Raycaster(new THREE.Vector3(x, top, z), new THREE.Vector3(0, -1, 0));
+    const hit = ray.intersectObjects(meshes, false)[0];
+    return hit ? hit.point.y : null;
+  }
+  mmShown(o, root) { for (let q = o; q && q !== root; q = q.parent) if (!q.visible) return false; return true; }
+  mmFrameHQ(car, wide) {
+    car.updateMatrixWorld(true);
+    car.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
+    this.frame();
+    if (wide) {                       // the studio: a little air around the car (it stood at under half the view's width at 1.4)
+      const off = this.camera.position.clone().sub(this.controls.target).multiplyScalar(1.02);
+      this.camera.position.copy(this.controls.target).add(off);
+      this.controls.update();
+      this.home = {target: this.controls.target.clone(), position: this.camera.position.clone()};
+    }
+    // the garage room keeps the zoom limit it found first (4 before any car): this car's own limit from now on, or
+    // the room pulls the camera in until it ends straight over the roof
+    const far = Math.max(this.controls.maxDistance, this.home.position.distanceTo(this.home.target) * 1.6);
+    this.controls.maxDistance = far;
+    if (this.bd?.saved) this.bd.saved.far = far;
+  }
+  // MY MODS: THE SAVE'S LOOK ON A HIGH-QUALITY CAR. Every vertex of these files names its paint zone (the alpha of its
+  // _color_24 colour, 0-255). The car's data maps zones to regions (each part file may have its own map), and the
+  // record's picks point each region at a colour key: a body paint layer (P S T Q V), a textile or rim colour, or a
+  // colour of its own, with a finish (roughness, metalness) where it has one. Drawn as vertex colours, with the finish
+  // per vertex (mmFin). look: {zones: {zone: region}, partZones: {asset: {region: [zones]}}, regions: {region: key},
+  // colours: {key: 'rrggbb'}, finishes: {key: [roughness, metalness]}, meshPaint: {mesh name: 'P'|'S'|...}}
+  async mmLoadRimZones(root, look, signal) {
+    const want = [];
+    // the same rim on the other three wheels: the loader numbers the repeated name (name_1, name_2), the file's own name is kept
+    const zn = o => look.rimZones[o.name] ? o.name : look.rimZones[o.userData?.name] ? o.userData.name : o.name.replace(/_\d+$/, '');
+    root.traverse(o => { if (o.isMesh && look.rimZones[zn(o)]) want.push(o); });
+    this.mmRimFiles ||= new Map();
+    for (const o of want) {
+      const f = look.rimZones[zn(o)];
+      if (!this.mmRimFiles.has(f)) this.mmRimFiles.set(f, fetch('mm-hq/' + f, {signal}).then(r => r.ok ? r.json() : null).catch(() => null));
+      const d = await this.mmRimFiles.get(f);
+      if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+      const b64 = d?.meshes?.[zn(o)];
+      if (!b64) continue;
+      const bin = atob(b64), z = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i);
+      if (z.length !== o.geometry.getAttribute('position').count) continue;
+      let rw = look.rim;
+      for (let q = o; q; q = q.parent) if (q.userData?.mmRimWord != null) { rw = q.userData.mmRimWord; break; }
+      const pick = d.byComponent?.[String(rw)] ?? 0;
+      o.userData.mmRimZ = z;
+      o.userData.mmRimRegions = (d.regions || [])[pick] || (d.regions || [])[0] || {};
+    }
+  }
+  // MY MODS: RECOLOUR WITHOUT A REBUILD (app.js mmHqSpec lsig). Another look for the car that is loaded: its paint,
+  // finishes, tints, bulbs and tyre pictures, on the same pieces
+  mmRelook(look) {
+    if (!this.vehicle?.root || !look) return;
+    this.mmApplyLook(look, true);
+  }
+  mmApplyLook(look, draw = true) {
+    const car = this.vehicle?.root;
+    if (!car || !look) return;
+    this.mmLookState = look;
+    this.mmLookRoot = car;
+    const LAYER = {P: '7ed76b9f', S: '4c440679', T: 'a16130b6', Q: '70decfae', V: '13c5157c'};
+    const lin = {}, colOf = k => {
+      if (!k) return null;
+      if (!(k in lin)) { const h = look.colours[k]; lin[k] = /^[0-9a-f]{6}$/i.test(h || '') ? new THREE.Color('#' + h) : null; }
+      return lin[k];
+    };
+    const slin = {}, specOf = k => {               // MY MODS: a colour key's highlight colour (look.specs)
+      if (!k || !look.specs) return null;
+      if (!(k in slin)) { const h = look.specs[k]; slin[k] = /^[0-9a-f]{6}$/i.test(h || '') ? new THREE.Color('#' + h) : null; }
+      return slin[k];
+    };
+    const inv = {};
+    const zonesOf = asset => {
+      if (!asset || !look.partZones?.[asset]) return look.zones;
+      if (!inv[asset]) { inv[asset] = {...look.zones}; for (const [r, zs] of Object.entries(look.partZones[asset])) for (const z of zs) inv[asset][z] = r; }
+      return inv[asset];
+    };
+    // the livery (the first decal of the record's livery picks): its texture over the paint of the zones it lists
+    const dec = (look.decals || []).find(x => x?.asset && Array.isArray(x.layout));
+    const decZones = new Set(dec ? dec.layout[6] || [] : []);
+    if (dec && this.mmDecUrl !== dec.asset) {
+      this.mmDecUrl = dec.asset;
+      this.mmDecTex?.dispose();
+      this.mmDecTex = new THREE.TextureLoader().load('mm-hq/' + dec.asset, () => this.render());
+      this.mmDecTex.flipY = false;
+      this.mmDecTex.colorSpace = THREE.SRGBColorSpace;
+    }
+    const decXf = dec ? [Number(dec.layout[1]) || 1, Number(dec.layout[2]) || 1, Number(dec.layout[3]) || 0, Number(dec.layout[4]) || 0] : [1, 1, 0, 0];
+    car.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      let asset = null, role = '';
+      for (let p = o; p; p = p.parent) { asset ||= p.userData.mmAsset || null; role ||= p.userData.sgRole || ''; }
+      const mats = [].concat(o.material);
+      const layerOf = m => { const x = /^paint_([pstqv])/i.exec(matName(m)); return x ? LAYER[x[1].toUpperCase()] : null; };
+      const meshLayer = LAYER[look.meshPaint?.[o.name]] || null;
+      const meshKey = (role === 'body' && look.meshKeys?.[o.name.split('@')[1] || '']) || null;   // a panel coloured as a whole (the roof's material)
+      const z = o.geometry.getAttribute('_color_24'), zw = z?.itemSize === 4;   // the zone: the colour's fourth number (alpha)
+      // a rim with its zone file: each zone's colour from the most specific of its regions the record colours
+      // (the valve cap over the whole rim), else rim colour 1
+      const rz = o.userData.mmRimZ, rimKey = rz ? new Array(256).fill('1') : null;
+      if (rz) {
+        const best = new Array(256).fill(Infinity);
+        for (const [r, zs] of Object.entries(o.userData.mmRimRegions || {})) {
+          const k = look.regions[r];
+          if (k == null) continue;
+          for (const zi of zs) if (zs.length < best[zi]) { best[zi] = zs.length; rimKey[zi] = k; }
+        }
+      }
+      // a rim file without zones: the whole rim in the save's rim colour 1, gloss
+      if (!z && !rz && mats.some(m => /^rim/.test(matName(m))) && colOf('1')) {
+        for (const m of mats) if (m?.isMeshStandardMaterial && /^rim/.test(matName(m))) { m.color.copy(colOf('1')); m.metalness = 0.35; m.roughness = 0.28; m.needsUpdate = true; }
+        return;
+      }
+      if (!z && !rz && !mats.some(layerOf) && !meshLayer) return;
+      if (!o.userData.mmOwnGeo) { o.geometry = o.geometry.clone(); o.userData.mmOwnGeo = true; }   // the kept file's geometry stays as it is
+      const g = o.geometry, n = g.getAttribute('position').count;
+      const groups = g.groups.length ? g.groups : [{start: 0, count: g.index ? g.index.count : n, materialIndex: 0}];
+      // each vertex's material (for its base colour and paint layer)
+      const vm = new Int16Array(n).fill(0);
+      if (g.groups.length) for (const gr of groups) for (let i = gr.start; i < gr.start + gr.count; i++) vm[g.index ? g.index.getX(i) : i] = gr.materialIndex || 0;
+      const zones = zonesOf(asset);
+      const cols = new Float32Array(n * 3), fin = new Float32Array(n * 3), decw = new Float32Array(n), fxs = new Float32Array(n * 4), spc = new Float32Array(n * 3);
+      for (const m of mats) if (m && !m.userData.mmBase) m.userData.mmBase = m.color ? m.color.clone() : new THREE.Color(1, 1, 1);
+      for (let i = 0; i < n; i++) {
+        const m = mats[vm[i]] || mats[0];
+        let key = null;
+        if (rz) key = rimKey[rz[i]];
+        else if (z) {
+          const zi = Math.round((zw ? z.getW(i) : z.getZ(i)) * 255), region = zones[zi];
+          key = region ? look.regions[region] ?? null : meshKey;
+          if (role === 'body' && decZones.has(zi)) decw[i] = 1;
+        }
+        if (key == null) key = layerOf(m) || meshLayer;
+        let c = colOf(key) || colOf(look.regions[key]);
+        if (!c) c = layerOf(m) ? colOf(layerOf(m)) : null;
+        c ||= m?.userData.mmBase || new THREE.Color(1, 1, 1);
+        cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b;
+        const f = look.finishes?.[key];
+        fin[i * 3] = Array.isArray(f) && Number.isFinite(f[0]) ? f[0] : -1;
+        fin[i * 3 + 1] = Array.isArray(f) && Number.isFinite(f[1]) ? f[1] : -1;
+        fin[i * 3 + 2] = Array.isArray(f) && Number.isFinite(f[2]) ? f[2] : 0;      // a carbon weave: 1 twill, 2 plain, 3 forged (+0.5: large)
+        // MY MODS: the paint's clear coat, its roughness, flake size and pearl (look.coats) and its highlight colour
+        // (look.specs); a coat of -1 and a highlight of -1: as the material is
+        const cf = look.coats?.[key], sp = specOf(key);
+        fxs[i * 4] = Array.isArray(cf) ? cf[0] : -1; fxs[i * 4 + 1] = Array.isArray(cf) ? cf[1] : 0; fxs[i * 4 + 2] = Array.isArray(cf) ? cf[2] : 0; fxs[i * 4 + 3] = Array.isArray(cf) ? cf[3] : 0;
+        spc[i * 3] = sp ? sp.r : -1; spc[i * 3 + 1] = sp ? sp.g : 0; spc[i * 3 + 2] = sp ? sp.b : 0;
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      g.setAttribute('mmFin', new THREE.BufferAttribute(fin, 3));
+      g.setAttribute('mmFx', new THREE.BufferAttribute(fxs, 4));
+      g.setAttribute('mmSpec', new THREE.BufferAttribute(spc, 3));
+      g.setAttribute('mmDec', new THREE.BufferAttribute(decw, 1));
+      const uvd = g.getAttribute('uv2') || g.getAttribute('uv1') || g.getAttribute('uv');   // liveries are laid out on the files' third UV set
+      g.setAttribute('mmUv', uvd || new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+      for (const m of mats) {
+        if (!m || !m.isMeshStandardMaterial) continue;
+        m.vertexColors = true;
+        m.color?.setRGB(1, 1, 1);
+        const U = m.userData.mmU ||= {mmDecTex: {value: null}, mmDecOn: {value: 0}, mmDecXf: {value: new THREE.Vector4(1, 1, 0, 0)}};
+        U.mmDecTex.value = dec ? this.mmDecTex : null;
+        U.mmDecOn.value = dec && uvd ? 1 : 0;
+        U.mmDecXf.value.set(...decXf);
+        if (!m.userData.mmFinPatched) {
+          const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.bind(m);
+          m.onBeforeCompile = (sh, r) => {
+            prev?.call(m, sh, r);
+            Object.assign(sh.uniforms, U);
+            sh.vertexShader = 'attribute vec3 mmFin;\nattribute vec4 mmFx;\nattribute vec3 mmSpec;\nattribute float mmDec;\nattribute vec2 mmUv;\nvarying vec4 vMmFx;\nvarying vec3 vMmSpec;\nvarying vec3 vMmFin;\nvarying float vMmDec;\nvarying vec2 vMmUv;\nvarying vec3 vMmPos;\nvarying vec3 vMmNrm;\n'
+              + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMmFin = mmFin; vMmFx = mmFx; vMmSpec = mmSpec; vMmDec = mmDec; vMmUv = mmUv; vMmPos = position; vMmNrm = normal;');
+            sh.fragmentShader = 'varying vec3 vMmFin;\nvarying vec4 vMmFx;\nvarying vec3 vMmSpec;\nvarying float vMmDec;\nvarying vec2 vMmUv;\nvarying vec3 vMmPos;\nvarying vec3 vMmNrm;\nuniform sampler2D mmDecTex;\nuniform float mmDecOn;\nuniform vec4 mmDecXf;\nfloat mmCarb = -1.0;\n' + sh.fragmentShader
+              .replace('#include <color_fragment>', '#include <color_fragment>\nif (mmDecOn > 0.5 && vMmDec > 0.5) { vec4 dl = texture2D(mmDecTex, vMmUv * mmDecXf.xy + mmDecXf.zw); diffuseColor.rgb = mix(diffuseColor.rgb, dl.rgb, dl.a); }\n' + MM_CARBON)
+              .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vMmFin.x >= 0.0) roughnessFactor = vMmFin.x;\nif (mmCarb >= 0.0) roughnessFactor = clamp(roughnessFactor + (0.4 - mmCarb) * 0.14, 0.05, 1.0);')
+              .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (vMmFin.y >= 0.0) metalnessFactor = vMmFin.y;')
+              .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + MM_FLAKE)
+              .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + MM_COAT);
+          };
+          m.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|mm-fin6';
+          m.userData.mmFinPatched = true;
+        }
+        m.needsUpdate = true;
+      }
+    });
+    this.mmTints();
+    this.mmSurf();
+    this.mmPrints();
+    if (draw) this.render();
+  }
+  // MY MODS: TYRE WALL AND TREAD PICTURES (look.surf: {sidewall, tread, rear_sidewall, rear_tread: file}; app.js
+  // mmHqSurf). A Tyre wall or Tyre tread option is a relief picture (a normal map, surface_<id>_<code>.webp) that
+  // takes the place of the tyre's own on its sidewall or tread mesh (material tyre, mesh ...@sidewall / ...@tread);
+  // the rear_ ones are for the rear tyres alone. Without one a tyre keeps the relief its file came with
+  mmSurf() {
+    const car = this.vehicle?.root;
+    if (!car) return;
+    const s = (this.mmLookRoot === car && this.mmLookState?.surf) || null, cache = (this.mmSurfTex ||= new Map());
+    const tex = (file, like) => {
+      if (!/^surface_[0-9a-f]{16}_[0-9a-f]{8}\.webp$/.test(file || '')) return null;
+      if (!cache.has(file)) {
+        const t = new THREE.TextureLoader().load('mm-hq/' + file, () => this.render(), undefined, () => { cache.set(file, null); this.mmSurf(); this.render(); });
+        t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8;
+        if (like) { t.repeat.copy(like.repeat); t.offset.copy(like.offset); t.channel = like.channel; }
+        cache.set(file, t);
+      }
+      return cache.get(file);
+    };
+    car.traverse(o => {
+      if (!o.isMesh) return;
+      const kind = /^(sidewall|tread)/.exec(o.name.split('@')[1] || '')?.[1];
+      if (!kind) return;
+      let p = o, rear = false;
+      while (p && p !== car) { const m = /^wheel_[lr]([frm])/.exec(p.name || ''); if (m) { rear = m[1] !== 'f'; break; } p = p.parent; }
+      const file = (rear && s?.['rear_' + kind]) || s?.[kind] || null;
+      for (const m of [].concat(o.material)) {
+        if (!m || matName(m) !== 'tyre' || (!m.normalMap && !m.userData.mmSurf0)) continue;
+        if (m.userData.mmSurf0 === undefined) m.userData.mmSurf0 = m.normalMap;
+        const want = (file && tex(file, m.userData.mmSurf0)) || m.userData.mmSurf0;
+        if (m.normalMap !== want) { m.normalMap = want; m.needsUpdate = true; }
+      }
+    });
+  }
+  // MY MODS: PRINTS ON THE TYRES AND THE BODY (look.prints, app.js mmHqPrints): the tyre decals (Decal list of the
+  // tyres) and the liveries of planes, helicopters and boats. Each print is a layer over each mesh it touches: a mesh
+  // of its own (same corners, so skinned pieces move with it) with only the triangles the print can reach, drawn just
+  // above the surface (polygon offset) in a lit material that shows the picture and nothing outside it.
+  // Where it goes: a tyre print (on 't') on the tyre triangles whose three corners are in its zones (227 sidewall,
+  // 226 tread, 63 rubber), each corner's zone the game's own (mmTyreZonesOf); where a file has no zone list, on the
+  // tyre meshes whose name says the zone; a body print (on 'b') on the triangles whose three corners are in its print
+  // zones (the alpha of _color_25; glass: the red of _color_24), never on the wheels. The UV set is uv, uv1, uv2 or uv3 (p.uv 0-3).
+  // The layers are made again only when the list changes (a recolour of the paint keeps them)
+  // MY MODS: HOW MUCH OF A LIVERY SHOWS ON THIS CAR. A livery of another vehicle is a picture laid on this car's own
+  // layout, so how much of it lands on the body differs from car to car: one covers the whole car, another leaves a
+  // few scraps or nothing. This measures it on the car in view, the way the 3D view draws it, without drawing it:
+  // the picture is read small (64 x 64) and looked up at the body's own corners (every nth, a few thousand).
+  // items: [{id, d: {asset, xf: [sx, sy, ox, oy], z: [zones]}}] a car livery (as mmApplyLook lays it: the third UV
+  // set, the paint zones it lists, the picture's alpha), or [{id, p: [look.prints entries]}] an aircraft or boat
+  // livery (as mmPrints lays it). Returns {id: [share of the body it colours 0..1, 1 when it prints on the tyres]};
+  // null when no car is in view. The share is of the body's corners, not of its area: a guide, not a measure
+  async mmLiveryCover(items) {
+    const car = this.vehicle?.root;
+    if (!car || !Array.isArray(items)) return null;
+    const meshes = [];
+    let tyres = false, total = 0;
+    car.traverse(o => {
+      if (!o.isMesh || !o.geometry || o.userData.mmPrint) return;
+      let role = '', wheel = false;
+      for (let q = o; q && q !== car; q = q.parent) { role ||= q.userData.sgRole || ''; if (/^wheel_[lr][frm]/.test(q.name || '')) wheel = true; }
+      if (role === 'decal') return;
+      const mats = [].concat(o.material);
+      if (mats.some(m => matName(m) === 'tyre')) { tyres = true; return; }
+      if (wheel) return;
+      const g = o.geometry, n = g.getAttribute('position')?.count || 0;
+      if (!n) return;
+      meshes.push({g, n, body: role === 'body', glass: mats.some(m => matName(m) === 'glass')});
+      total += n;
+    });
+    if (!total) return null;
+    const step = Math.max(1, Math.floor(total / 6000));
+    const zoneOf = (a, ch) => {                            // a zone attribute's channel as whole numbers, or null
+      if (!a) return null;
+      const f = a.normalized ? 255 : 1, get = ch === 'w' ? (a.itemSize === 4 ? i => a.getW(i) : i => a.getZ(i)) : i => a.getX(i);
+      const z = new Uint8Array(a.count);
+      for (let i = 0; i < a.count; i++) z[i] = Math.round(get(i) * f);
+      return z;
+    };
+    for (const m of meshes) {
+      const c24 = m.g.getAttribute('_color_24'), c25 = m.g.getAttribute('_color_25');
+      m.zd = m.body ? zoneOf(c24, 'w') : null;             // the paint zone a car livery goes by
+      m.zp = m.glass ? (c24?.itemSize === 4 ? zoneOf(c24, 'x') : null) : (c25?.itemSize === 4 ? zoneOf(c25, 'w') : null);   // the print zone
+      m.uv = [m.g.getAttribute('uv'), m.g.getAttribute('uv1'), m.g.getAttribute('uv2'), m.g.getAttribute('uv3')];
+    }
+    const N = meshes.reduce((n, m) => n + Math.ceil(m.n / step), 0);
+    const pics = this.mmCoverPics ||= new Map();
+    const pic = file => {                                  // a picture's 64 x 64 pixels (RGBA), or null
+      if (!/^[a-z0-9_]+\.(webp|png)$/.test(file || '')) return Promise.resolve(null);
+      if (!pics.has(file)) pics.set(file, new Promise(done => {
+        const im = new Image();
+        im.onload = () => {
+          try {
+            const c = document.createElement('canvas'); c.width = c.height = 64;
+            const x = c.getContext('2d', {willReadFrequently: true});
+            x.drawImage(im, 0, 0, 64, 64);
+            done(x.getImageData(0, 0, 64, 64).data);
+          } catch { done(null); }
+        };
+        im.onerror = () => done(null);
+        im.src = 'mm-hq/' + file;
+      }));
+      return pics.get(file);
+    };
+    const at = (px, u, v) => (Math.min(63, Math.max(0, Math.floor(v * 64))) * 64 + Math.min(63, Math.max(0, Math.floor(u * 64)))) * 4;
+    const out = {};
+    for (const it of items) {
+      if (car !== this.vehicle?.root) return null;         // another car came in meanwhile
+      let hit = 0, tyre = 0;
+      if (it.d) {
+        const px = await pic(it.d.asset), Z = new Set(it.d.z || []), [sx, sy, ox, oy] = it.d.xf || [1, 1, 0, 0];
+        if (px) for (const m of meshes) {
+          const uv = m.uv[2] || m.uv[1] || m.uv[0];
+          if (!m.zd || !uv) continue;
+          for (let i = 0; i < m.n; i += step) if (Z.has(m.zd[i]) && px[at(px, uv.getX(i) * sx + ox, uv.getY(i) * sy + oy) + 3] > 40) hit++;
+        }
+      } else {
+        const seen = new Map();                            // a corner counts once however many prints reach it
+        for (const p of it.p || []) {
+          if (!Array.isArray(p.m) || p.m.length !== 5 || p.on !== 'b') continue;
+          const sign = !p.uv && (p.z || []).length > 0 && p.z.every(z => z >= 216 && z <= 227) && p.m[0] === 1 && p.m[1] === 1 && !p.m[2] && !p.m[3] && !p.m[4];
+          if (sign && tyres) tyre = 1;
+          const px = await pic(p.img);
+          if (!px) continue;
+          const xf = mmPrintXf(...p.m), Z = new Set(p.z || []), on = p.k ? (j => px[j + 3] > 40) : (j => Math.max(p.t?.[0] ? px[j] * p.t[0][1] : 0, p.t?.[1] ? px[j + 1] * p.t[1][1] : 0, p.t?.[2] ? px[j + 2] * p.t[2][1] : 0) > 40);
+          meshes.forEach((m, mi) => {
+            const uv = m.uv[p.uv || 0];
+            if (!m.zp || !uv || uv.itemSize !== 2) return;
+            for (let i = 0; i < m.n; i += step) {
+              if (!Z.has(m.zp[i])) continue;
+              const u = uv.getX(i), v = uv.getY(i), qx = xf[0] * u + xf[1] * v + xf[2], qy = xf[3] * u + xf[4] * v + xf[5];
+              if (qx < 0 || qx >= 1 || qy < 0 || qy >= 1 || !on(at(px, qx, qy))) continue;
+              const k = mi * 1e7 + i;
+              if (!seen.has(k)) { seen.set(k, 1); hit++; }
+            }
+          });
+        }
+      }
+      out[it.id] = [N ? hit / N : 0, tyre];
+    }
+    return out;
+  }
+  mmPrints() {
+    const car = this.vehicle?.root;
+    if (!car) return;
+    const list = (this.mmLookRoot === car && this.mmLookState?.prints) || [], key = JSON.stringify(list);
+    if (car.userData.mmPrKey === key) return;
+    for (const o of car.userData.mmPrMeshes || []) { o.parent?.remove(o); o.geometry.dispose(); o.material.dispose(); }
+    car.userData.mmPrKey = key;
+    car.userData.mmPrMeshes = [];
+    if (!list.length) return;
+    // MY MODS: an aircraft livery's callsign letter (zones 216-227, the first UV set, the whole square once) is
+    // printed by the game on every tyre's sidewall too: the Mammatus's "N" makes the ring of white blocks seen in
+    // game (photo, 2026-12-11)
+    const isSign = p => p.on === 'b' && !p.uv && (p.z || []).length > 0 && p.z.every(z => z >= 216 && z <= 227)
+      && p.m[0] === 1 && p.m[1] === 1 && !p.m[2] && !p.m[3] && !p.m[4];
+    // MY MODS: TYRE ZONES PER VERTEX. A tyre file's meshes are cut by bone, not by print zone: the muscle tyres have
+    // no sidewall mesh, their sidewall is in the ...@rubber mesh. The game's zone of each vertex (mm-hq/tyrezones.json,
+    // app.js look.tyreZones) is read once, the first time a look with tyre or callsign prints needs it; the prints
+    // wait for it and are drawn when it is here (the car isn't loaded again). Without it: by the mesh names
+    const tzWant = !!this.mmLookState?.tyreZones && list.some(p => p.on === 't' || (Array.isArray(p.m) && p.m.length === 5 && isSign(p)));
+    if (tzWant && this.mmTzFiles === undefined) {
+      if (!this.mmTzLoad) {
+        this.mmTzLoad = fetch('mm-hq/tyrezones.json', {cache: 'no-store'}).then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => {
+          this.mmTzFiles = j && j.v === 1 && j.files && typeof j.files === 'object' ? j.files : null;
+          const c = this.vehicle?.root;
+          if (c) { c.userData.mmPrKey = null; this.mmPrints(); this.render(); }
+        });
+      }
+      car.userData.mmPrKey = key + '|tz';
+      return;
+    }
+    const tzFiles = tzWant ? this.mmTzFiles : null;
+    const TZ = {sidewall: 227, tread: 226, rubber: 63}, meshes = [];
+    car.traverse(o => {
+      if (!o.isMesh || !o.geometry || o.userData.mmPrint) return;
+      let role = '', wheel = false;
+      for (let q = o; q && q !== car; q = q.parent) { role ||= q.userData.sgRole || ''; if (/^wheel_[lr][frm]/.test(q.name || '')) wheel = true; }
+      if (role === 'decal') return;
+      const mats = [].concat(o.material);
+      const tyre = mats.some(m => matName(m) === 'tyre');
+      meshes.push({o, wheel, tyre, glass: mats.some(m => matName(m) === 'glass'), kind: /^(sidewall|tread|rubber)/.exec(o.name.split('@')[1] || '')?.[1] || null, m0: mats[0],
+        tz: tyre && tzFiles ? this.mmTyreZonesOf(o, car, tzFiles) : null});
+    });
+    // each vertex's print zone, once per geometry
+    const zc = this.mmPrZones ||= new WeakMap();
+    const zonesOf = (g, glass) => {
+      let e = zc.get(g);
+      if (!e) zc.set(g, e = {});
+      const k = glass ? 'g' : 'b';
+      if (!(k in e)) {
+        const a = g.getAttribute(glass ? '_color_24' : '_color_25');
+        if (!a || a.itemSize !== 4) e[k] = null;
+        else {
+          const z = new Uint8Array(a.count), f = a.normalized ? 255 : 1;
+          for (let i = 0; i < a.count; i++) z[i] = Math.round((glass ? a.getX(i) : a.getW(i)) * f);
+          e[k] = z;
+        }
+      }
+      return e[k];
+    };
+    list.forEach((p, pi) => {
+      const tex = this.mmPrTexOf(p.img, p.k);
+      if (!tex || !Array.isArray(p.m) || p.m.length !== 5) return;
+      const xf = mmPrintXf(...p.m);
+      const tint = [0, 1, 2].map(i => {
+        const x = p.t?.[i], c = x && /^[0-9a-f]{6}$/i.test(x[0] || '') ? new THREE.Color('#' + x[0]) : null;
+        return new THREE.Vector4(c ? c.r : 0, c ? c.g : 0, c ? c.b : 0, c ? Math.min(1, Math.max(0, +x[1] || 0)) : 0);
+      });
+      const sign = isSign(p);
+      for (const {o, wheel, tyre, glass, kind, m0, tz} of meshes) {
+        let zone = null, zs = p.z;
+        // a tyre print: on the triangles of its zones by the game's zone of each corner, or on the mesh its name says.
+        // A callsign: its zones aren't the tyre's, so on the sidewall (zone 227) of every tyre
+        if (p.on === 't' && tyre && tz) zone = tz;
+        else if (p.on === 't') { if (!tyre || !kind || !(p.z || []).includes(TZ[kind])) continue; }
+        else if (sign && tyre && tz) { zone = tz; zs = [227]; }
+        else if (sign && tyre) { if (kind !== 'sidewall') continue; }
+        else {
+          if (wheel || tyre) continue;
+          zone = zonesOf(o.geometry, glass);
+          if (!zone) continue;
+        }
+        const g0 = o.geometry, uv = g0.getAttribute(p.uv ? 'uv' + p.uv : 'uv');
+        if (!uv || uv.itemSize !== 2) continue;
+        const tris = mmPrintTris(g0.index ? g0.index.array : null, g0.getAttribute('position').count, zone ? (i => zone[i]) : null, uv, zs, ...p.m);
+        if (!tris.length) continue;
+        const g = new THREE.BufferGeometry();
+        // MY MODS: the layer shares the mesh's own corner lists. three frees every list a geometry holds when it is
+        // disposed, which would take them from the tyre or the body (and the cached copy of its file) as well, so
+        // they are let go first and only the layer's own triangle list is freed
+        const d0 = g.dispose.bind(g);
+        g.dispose = () => { for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); d0(); };
+        for (const a of ['position', 'normal', 'skinIndex', 'skinWeight']) { const x = g0.getAttribute(a); if (x) g.setAttribute(a, x); }
+        g.setAttribute('mmPrUv', uv);
+        g.setIndex(tris);
+        if (g0.boundingSphere) g.boundingSphere = g0.boundingSphere.clone();
+        const mat = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: Number.isFinite(m0?.roughness) ? m0.roughness : 0.5, metalness: Number.isFinite(m0?.metalness) ? m0.metalness : 0,
+          side: m0?.side ?? THREE.FrontSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+          blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor});
+        // MY MODS: blended, but drawn with the solid meshes right after the one it lies on (renderOrder): in the
+        // see-through pass the body hid every print (tested in the Studio, 2026-12-11)
+        mat.name = 'mm_print';
+        const U = {mmPrTex: {value: tex}, mmPrXf: {value: new THREE.Matrix3().set(...xf, 0, 0, 1)}, mmPrKind: {value: p.k ? 1 : 0}, mmPrT: {value: tint}};
+        mat.onBeforeCompile = sh => {
+          Object.assign(sh.uniforms, U);
+          sh.vertexShader = 'attribute vec2 mmPrUv;\nvarying vec2 vMmPrUv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMmPrUv = mmPrUv;');
+          sh.fragmentShader = 'uniform sampler2D mmPrTex;\nuniform mat3 mmPrXf;\nuniform float mmPrKind;\nuniform vec4 mmPrT[3];\nvarying vec2 vMmPrUv;\n'
+            + sh.fragmentShader.replace('#include <map_fragment>', MM_PRINT_FRAG);
+        };
+        mat.customProgramCacheKey = () => 'mm-print-1';
+        const x = o.isSkinnedMesh ? new THREE.SkinnedMesh(g, mat) : new THREE.Mesh(g, mat);
+        if (o.isSkinnedMesh) { x.bind(o.skeleton, o.bindMatrix); x.bindMode = o.bindMode; }
+        x.name = 'mm_print';
+        x.userData.mmPrint = true;
+        x.renderOrder = (glass ? 30 : 8) + 0.01 * pi;
+        x.frustumCulled = o.frustumCulled;
+        x.receiveShadow = o.receiveShadow;
+        x.castShadow = false;
+        o.add(x);
+        car.userData.mmPrMeshes.push(x);
+      }
+    });
+  }
+  // MY MODS: the game's print zone of each vertex of a tyre mesh (mm-hq/tyrezones.json: per file, per mesh name, a
+  // base64 byte per vertex in the file's order), or null. The file is the nearest loaded root's (loadHQ mmFile: a
+  // tyre piece's own file, or the car's for its stock tyres); the mesh by the name in the file (the loader numbers a
+  // repeated name: name_1). Read once per geometry; a list of another length than the mesh's corners isn't used
+  mmTyreZonesOf(o, car, files) {
+    let file = null;
+    for (let q = o; q && !file; q = q === car ? null : q.parent) file = q.userData.mmFile || null;
+    const per = file && files[file];
+    if (!per) return null;
+    const g = o.geometry, zc = this.mmPrZones ||= new WeakMap();
+    let e = zc.get(g);
+    if (!e) zc.set(g, e = {});
+    if (!('t' in e)) {
+      const nm = [o.userData.name, o.name, o.name.replace(/_\d+$/, '')].find(n => n && typeof per[n] === 'string');
+      let z = null;
+      if (nm) {
+        try {
+          const bin = atob(per[nm]);
+          z = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i);
+        } catch { z = null; }
+      }
+      e.t = z && z.length === g.getAttribute('position')?.count ? z : null;
+    }
+    return e.t;
+  }
+  // a print's picture (mm-hq/<file>, kept for the next car): a mask holds weights (no colour space), a picture in its
+  // own colours is sRGB. Not on the PC: null, and the print is left out
+  mmPrTexOf(file, kind) {
+    if (!/^(tyremask|airprint)_[0-9a-f]{16}\.png$/.test(file || '')) return null;
+    const cache = this.mmPrTex ||= new Map(), k = file + (kind ? '|c' : '|m');
+    if (!cache.has(k)) {
+      const t = new THREE.TextureLoader().load('mm-hq/' + file, () => this.render(), undefined, () => { cache.set(k, null); });
+      t.flipY = false;
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      t.colorSpace = kind ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = 8;
+      cache.set(k, t);
+    }
+    return cache.get(k);
+  }
+  // MY MODS: LAMP AND WINDOW TINTS (look.tints, app.js mmHqTints: what each tint lets through, 'rrggbb' as fractions
+  // of 255). The files mark neither the lamps nor the windows with a zone of their own (their vertices are all zone
+  // 254), so a tint goes by the mesh's name (mmTintKind). A tint is a film: what is behind the glass is filtered
+  // channel by channel (a constant blend colour, so a yellow film takes the blue out instead of only darkening) and
+  // the glass's own shine stays on top; a lamp's lit surface behind it takes the colour too
+  mmTints() {
+    const car = this.vehicle?.root;
+    if (!car) return;
+    const t = (this.mmLookRoot === car && this.mmLookState?.tints) || null;
+    const frac = h => (/^[0-9a-f]{6}$/i.test(h || '') ? [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255) : null);
+    car.traverse(o => {
+      if (!o.isMesh) return;
+      const kind = mmTintKind(o.name) || mmTintKind(o.parent?.name);
+      if (!kind) return;
+      const T = frac(t?.[kind]);
+      for (const m of [].concat(o.material)) {
+        if (!m?.color) continue;
+        const g = m.userData.sgGlass, lamp = !g && kind.length === 2 && 'li'.includes(kind[0]) && /^light_/.test(matName(m));
+        if (!g && !lamp) continue;
+        const b0 = m.userData.mmTint0;
+        if (!T) {
+          if (!b0) continue;                       // never tinted: left as it is (the Mod shop's shown-only tint stays)
+          m.color.copy(b0.color); m.opacity = b0.opacity; if (b0.emissive) m.emissive.copy(b0.emissive);
+          m.blending = THREE.NormalBlending; m.userData.mmTinted = false; m.needsUpdate = true;
+          continue;
+        }
+        const b = b0 || (m.userData.mmTint0 = {color: m.color.clone(), opacity: g ? g.opacity : m.opacity, emissive: m.emissive ? (m.userData.mmBulb0?.e || m.emissive).clone() : null});
+        if (g) {
+          const clear = 1 - b.opacity;             // what the untinted glass lets through
+          Object.assign(m, {blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.ConstantColorFactor,
+            blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor});
+          m.blendColor.setRGB(clear * T[0], clear * T[1], clear * T[2]);
+          m.opacity = 1 - clear * (T[0] + T[1] + T[2]) / 3;
+        } else {
+          m.color.copy(b.color); m.color.r *= T[0]; m.color.g *= T[1]; m.color.b *= T[2];
+          if (b.emissive) { m.emissive.copy(b.emissive); m.emissive.r *= T[0]; m.emissive.g *= T[1]; m.emissive.b *= T[2]; }
+        }
+        m.userData.mmTinted = true;
+        m.needsUpdate = true;
+      }
+    });
+    // MY MODS: HEADLIGHT BULBS (look.tints.bulb 'rrggbb', the record's bulb option): the headlights' lit surface (the
+    // material light_head on a headlight mesh) glows in the bulb's colour and its lens (lamp_lens, a material only
+    // the headlight's own glass has) takes a weak glow of it, both through the tint film where there is one.
+    // Without a bulb option the lamps stay as the file has them (unlit)
+    const bulb = /^[0-9a-f]{6}$/i.test(t?.bulb || '') ? t.bulb : null, film = frac(t?.lf) || [1, 1, 1];
+    car.traverse(o => {
+      if (!o.isMesh || !/^headlight(?!case)/.test(o.name.split('@')[1] || '')) return;
+      for (const m of [].concat(o.material)) {
+        const lens = matName(m) === 'lamp_lens';
+        if (!m?.emissive || (!lens && matName(m) !== 'light_head')) continue;
+        const b0 = m.userData.mmBulb0 || (bulb ? (m.userData.mmBulb0 = {e: m.emissive.clone(), i: m.emissiveIntensity}) : null);
+        if (!b0) continue;
+        if (bulb) { m.emissive.setHex(parseInt(bulb, 16)); m.emissive.r *= film[0]; m.emissive.g *= film[1]; m.emissive.b *= film[2]; m.emissiveIntensity = lens ? 0.5 : 6; }
+        else { m.emissive.copy(b0.e); m.emissiveIntensity = b0.i; delete m.userData.mmBulb0; }
+        m.needsUpdate = true;
+      }
+    });
+  }
+  // MY MODS: NEON. The record's neon colours (look.tints.neon: front, side, back) as lamps on the car's own neon mount
+  // points (neon_f, neon_b, neon_l, neon_r: the bones the game hangs its neon lamps on). The game draws no tube, only
+  // the light: a lamp at each point lights the underside and the wheels, and the glow on the floor is drawn with the
+  // stage (mmNeonPool). A car without the mount points has no neon. How long each lamp is is not in the parts file:
+  // half the distance between the front and back points along the sides, three quarters of the width at the ends
+  mmNeon(car, look) {
+    const n = look?.tints?.neon;
+    car.userData.mmNeon = null;
+    if (!n) return;
+    car.updateMatrixWorld(true);
+    const at = name => { let b = null; car.traverse(o => { if (!b && o.name === name) b = o; }); return b ? car.worldToLocal(b.getWorldPosition(new THREE.Vector3())) : null; };
+    const pl = at('neon_l'), pr = at('neon_r'), pf = at('neon_f'), pb = at('neon_b');
+    const len = pf && pb ? Math.abs(pf.z - pb.z) : 3.8, wid = pl && pr ? Math.abs(pl.x - pr.x) : 1.3;
+    const lamps = [];
+    for (const [p, col, along, L] of [[pl, n.side, 'z', len * 0.5], [pr, n.side, 'z', len * 0.5], [pf, n.front, 'x', wid * 0.75], [pb, n.back, 'x', wid * 0.75]]) {
+      if (p && /^[0-9a-f]{6}$/i.test(col || '')) lamps.push({p, col, along, L});
+    }
+    if (!lamps.length) return;
+    const g = new THREE.Group();
+    g.name = 'mm_neon';
+    for (const t of lamps) {
+      const li = new THREE.PointLight(new THREE.Color('#' + t.col), 0.35, 2.2, 2);
+      li.position.copy(t.p);
+      g.add(li);
+    }
+    car.add(g);
+    car.userData.mmNeon = lamps;
+  }
+  // the neon's glow on the floor: each lamp a line of light, strongest under it, gone about a metre out
+  mmNeonPool(car, lamps, y, c, size) {
+    const seg = [], col = [];
+    for (const t of lamps.slice(0, 4)) {
+      const h = t.L / 2, a = t.p.clone(), b = t.p.clone();
+      if (t.along === 'z') { a.z -= h; b.z += h; } else { a.x -= h; b.x += h; }
+      car.localToWorld(a); car.localToWorld(b);
+      seg.push(new THREE.Vector4(a.x, a.z, b.x, b.z)); col.push(new THREE.Color('#' + t.col));
+    }
+    while (seg.length < 4) { seg.push(new THREE.Vector4(0, 0, 0, 0)); col.push(new THREE.Color(0, 0, 0)); }
+    const mat = new THREE.ShaderMaterial({uniforms: {uSeg: {value: seg}, uCol: {value: col}}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: ['varying vec2 vW;', 'void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }'].join('\n'),
+      fragmentShader: ['uniform vec4 uSeg[4];', 'uniform vec3 uCol[4];', 'varying vec2 vW;',
+        'float dseg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.000001), 0.0, 1.0); return length(pa - ba * h); }',
+        'void main() {', '  vec3 c = vec3(0.0);',
+        '  for (int i = 0; i < 4; i++) { float d = dseg(vW, uSeg[i].xy, uSeg[i].zw); float k = 0.07 / (0.07 + d * d); c += uCol[i] * (k * k * 0.9 + k * 0.25); }',
+        '  gl_FragColor = vec4(c, 1.0);', '  #include <tonemapping_fragment>', '  #include <colorspace_fragment>', '}'].join('\n')});
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(size.x + 5, size.z + 5), mat);
+    m.rotation.x = -Math.PI / 2; m.position.set(c.x, y, c.z); m.renderOrder = 2;
+    return m;
+  }
+  // MY MODS: RIMS AS THE GAME FITS THEM. A rim from the save (rim_<option>.glb): in the stock rim's place at the stock
+  // rim's own size. The game sizes a rim to its wheel with its width and its diameter apart (one size for both made a
+  // wide wheel's rim stick out of its tyre), and each rim file says how it is turned on each corner (rim_mounts).
+  // The stock rim is hidden. It faces out: mirrored when its own x points to the middle of the car. The size the save
+  // gives the rim (rim ratio, rim scale) is set with the wheels (mmFitWheels)
+  // a car's own rim that its file turns face-in on one side (the '90 Elegy's right wheels: the brake disc stood in
+  // front of the spokes): turned half round so its face points out, like the tyre beside it
+  mmFaceStockRims(car, body) {
+    car.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(body.matrixWorld).invert();
+    const xOf = o => o ? new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv).x : null;
+    for (const corner of ['lf', 'rf', 'lr', 'rr', 'lm', 'rm']) {
+      const r = car.getObjectByName(`wheel_${corner}_stock_rim`), other = (corner[0] === 'l' ? 'r' : 'l') + corner.slice(1);
+      if (!r || r.userData.mmFaced) continue;
+      const a = xOf(car.getObjectByName(`wheel_${corner}`)), b = xOf(car.getObjectByName(`wheel_${other}`));
+      if (a == null || b == null || Math.abs(a - b) < 0.3) continue;
+      let link = null;
+      r.traverse(o => { if (!link && o.userData?.hash === '92d5b7f1' && o.userData?.bone_index === 0) link = o; });
+      if (!link) continue;
+      const ax = new THREE.Vector3().setFromMatrixColumn(link.matrixWorld, 0).transformDirection(inv);
+      r.userData.mmFaced = true;
+      if (ax.x * Math.sign(a - b) < 0) { r.rotateY(Math.PI); r.updateMatrixWorld(true); }
+    }
+  }
+  mmFitRims(car) {
+    const rims = [];
+    car.traverse(o => { if (o.userData.mmRim) rims.push(o); });
+    const body = car.children[0];
+    if (!body) return;
+    this.mmFaceStockRims(car, body);
+    if (!rims.length) return;
+    for (const r of rims) {
+      const corner = r.userData.mmRim, stock = car.getObjectByName(`wheel_${corner}_stock_rim`);
+      let mounts = null;
+      r.traverse(o => { mounts ||= o.userData?.rim_mounts || null; });
+      const q = mounts?.[`wheel_${corner}`];
+      if (stock) { r.position.copy(stock.position); r.quaternion.copy(stock.quaternion); r.scale.copy(stock.scale); stock.visible = false; }
+      if (Array.isArray(q) && q.length === 4 && q.every(Number.isFinite)) r.quaternion.fromArray(q).normalize();
+      r.userData.mmSwapRim = true;
+    }
+    car.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(body.matrixWorld).invert();
+    const xOf = o => o ? new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv).x : null;
+    for (const r of rims) {
+      const corner = r.userData.mmRim, other = (corner[0] === 'l' ? 'r' : 'l') + corner.slice(1);
+      const a = xOf(car.getObjectByName(`wheel_${corner}`)), b = xOf(car.getObjectByName(`wheel_${other}`));
+      if (a == null || b == null || Math.abs(a - b) < 0.3) continue;       // a bike: one wheel on the axle
+      let link = null;
+      r.traverse(o => { if (!link && o.userData?.hash === '92d5b7f1' && o.userData?.bone_index === 0) link = o; });
+      const ax = new THREE.Vector3().setFromMatrixColumn((link || r).matrixWorld, 0).transformDirection(inv);
+      if (ax.x * Math.sign(a - b) < 0) { r.scale.x *= -1; r.updateMatrixWorld(true); }
+    }
+  }
+  // MY MODS: WHEELS AS THE GAME SIZES THEM. look.fx: what the save's options do to the wheels (app.js mmHqWheelFx, from
+  // the game's own fitment records), each {axle, property, value, factory, abs}: tyre width and radius in metres
+  // (added to the car's own, or with abs the size itself: Tyre width 1 is a tyre one metre wide), spacing and rim
+  // offset out along the axle, camber (its top to the middle of the car), the rim's size as a share of the tyre's
+  // (rimRatio over the factory's, rimRatioDelta added, rimScale times the stock rim). Like the game the whole wheel is
+  // stretched about its own centre, rim and tyre together; a rim of another size keeps the tyre's tread where it is
+  // and moves the tyre's inner edge with it. look.fit: the ride height per axle moves each axle's suspension (its
+  // top node under the chassis). Then the car is set back on the ground with both axles touching it (a raked or
+  // slammed stance tilts the body)
+  mmFitWheels(car, look) {
+    const fit = look?.fit || {}, fx = Array.isArray(look?.fx) ? look.fx : [];
+    if (!fx.length && !fit.f?.rideHeight && !fit.r?.rideHeight) return;
+    const body = car.children[0];
+    if (!body) return;
+    car.updateMatrixWorld(true);
+    const V = () => new THREE.Vector3(), M = () => new THREE.Matrix4();
+    const wheels = ['lf', 'rf', 'lm', 'rm', 'lr', 'rr'].map(c => ({c, w: car.getObjectByName(`wheel_${c}`)})).filter(x => x.w);
+    if (!wheels.length) return;
+    const inCar = p => car.worldToLocal(p.clone());
+    const shown = (o, top) => { for (let p = o; p && p !== top; p = p.parent) if (!p.visible) return false; return true; };
+    const isTyre = o => /tyre|tire|rubber|tread|sidewall/i.test(o.name);
+    // the ground test in the stage's space (the car itself is tilted and lifted in it: some of its skinned meshes
+    // hang on bones outside the body node, so tilting the body alone split them)
+    const inStage = p => car.parent.worldToLocal(p.clone());
+    const bottoms = () => wheels.map(({c, w}) => {
+      w.updateMatrixWorld(true);
+      const b = new THREE.Box3();
+      w.traverse(o => { if (o.isMesh && shown(o, w) && isTyre(o)) b.expandByObject(o, true); });
+      if (b.isEmpty()) b.setFromObject(w, true);
+      const lo = inStage(b.min), hi = inStage(b.max);
+      return {c, y: Math.min(lo.y, hi.y), z: (lo.z + hi.z) / 2};
+    });
+    const ground = Math.min(...bottoms().map(x => x.y));
+    // move a node by an offset given in the car's space
+    const shift = (o, off) => { const wp = o.getWorldPosition(V()); const tp = car.localToWorld(inCar(wp).add(off)); o.position.copy(o.parent.worldToLocal(tp)); o.updateMatrixWorld(true); };
+    // ride height: each axle's suspension root once (front wheels may share one), wheels up = body down
+    const moved = new Set();
+    for (const {c, w} of wheels) {
+      const f = fit[c[1] === 'f' ? 'f' : 'r'] || {};
+      if (!f.rideHeight) continue;
+      let top = w;
+      while (top.parent && top.parent !== body && !/^chassis$/.test(top.parent.name)) top = top.parent;
+      if (top === w || moved.has(top)) { if (top === w) shift(w, new THREE.Vector3(0, -f.rideHeight, 0)); continue; }
+      moved.add(top);
+      shift(top, new THREE.Vector3(0, -f.rideHeight, 0));
+    }
+    car.updateMatrixWorld(true);
+    const inv = M().copy(body.matrixWorld).invert();              // the stage -> the model's own space
+    // a change given in the model's space put on a node (its children follow)
+    const put = (node, m) => {
+      if (node.matrixAutoUpdate) node.updateMatrix();
+      const P = M().multiplyMatrices(inv, node.parent.matrixWorld);
+      node.matrix.premultiply(M().copy(P).invert().multiply(m).multiply(P));
+      node.matrixAutoUpdate = false;
+      node.updateMatrixWorld(true);
+    };
+    // the box of some meshes in a node's own frame (a wheel's x is its axle)
+    const boxIn = (frame, roots, test) => {
+      const fi = M().copy(frame.matrixWorld).invert(), b = new THREE.Box3(), t = new THREE.Box3();
+      for (const root of roots) root.traverse(o => {
+        if (!o.isMesh || !o.geometry || !shown(o, frame) || (test && !test(o))) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        b.union(t.copy(o.geometry.boundingBox).applyMatrix4(M().multiplyMatrices(fi, o.matrixWorld)));
+      });
+      return b;
+    };
+    for (const {c, w} of wheels) {
+      const axle = c[1] === 'f' ? 'front' : 'rear', mine = fx.filter(x => x && (x.axle === 'both' || x.axle === axle) && Number.isFinite(+x.value));
+      if (!mine.length) continue;
+      const ws = w.getWorldScale(V());
+      let tb = boxIn(w, [w], isTyre);
+      if (tb.isEmpty()) tb = boxIn(w, [w]);
+      if (tb.isEmpty()) continue;
+      const ts = tb.getSize(V()), w0 = ts.x * Math.abs(ws.x), r0 = Math.max(ts.y, ts.z) / 2 * Math.abs(ws.y);
+      if (!(w0 > 0.01 && r0 > 0.02)) continue;
+      const rims = w.children.filter(o => o.visible && (o.name === `wheel_${c}_stock_rim` || o.userData.mmSwapRim));
+      const rb = rims.length ? boxIn(w, rims) : new THREE.Box3();
+      const rim0 = rb.isEmpty() ? 0 : Math.max(rb.max.y - rb.min.y, rb.max.z - rb.min.z) / 2 * Math.abs(ws.y);
+      let width = w0, radius = r0, spacing = 0, camber = 0, rimOffset = 0, rs = 1, ratioD = 0;
+      for (const x of mine) if (x.abs) { if (x.property === 'width') width = +x.value; else if (x.property === 'radius') radius = +x.value; }
+      for (const x of mine) {
+        const v = +x.value, d = v - (+x.factory || 0);
+        switch (x.property) {
+          case 'width': if (!x.abs) width += d; break;
+          case 'radius': if (!x.abs) radius += d; break;
+          case 'spacing': spacing += d; break;
+          case 'camber': camber += d; break;
+          case 'rimOffset': rimOffset += d; break;
+          case 'rimRatioDelta': ratioD += d; break;
+          case 'rimRatio': if (rim0) rs *= v / (+x.factory || rim0 / r0); break;
+          case 'rimScale': rs *= v; break;
+        }
+      }
+      width = Math.max(0.01, width); radius = Math.max(0.02, radius);
+      if (!rim0) rs = 1;
+      else { rs += ratioD * r0 / rim0; if (rs !== 1) rs = Math.max(0.01, Math.min(rs, 0.98 * r0 / rim0)); }
+      const pos = V().setFromMatrixPosition(w.matrixWorld).applyMatrix4(inv), side = Math.abs(pos.x) < 0.02 ? 0 : Math.sign(pos.x);
+      const T = (x, y, z) => M().makeTranslation(x, y, z);
+      if (rs !== 1 || rimOffset) {
+        const m = T(side * rimOffset, 0, 0).multiply(T(pos.x, pos.y, pos.z)).multiply(M().makeScale(1, rs, rs)).multiply(T(-pos.x, -pos.y, -pos.z));
+        for (const r of rims) put(r, m);
+      }
+      // the tyre follows a rim of another size: its inner edge with the rim, its tread where it was
+      if (rs !== 1 && rim0 > 0 && rim0 < r0) {
+        const edge = Math.max(rim0 + 0.85 * (r0 - rim0), Math.min(r0, rim0 * rs) + 0.0001), p = V();
+        w.traverse(o => {
+          if (!o.isMesh || o.isSkinnedMesh || !isTyre(o) || !shown(o, w) || !o.geometry?.attributes?.position) return;
+          const g = o.geometry = o.geometry.clone(), at = g.attributes.position;
+          const to = M().multiplyMatrices(inv, o.matrixWorld), from = M().copy(to).invert();
+          for (let i = 0; i < at.count; i++) {
+            p.fromBufferAttribute(at, i).applyMatrix4(to);
+            const y = p.y - pos.y, z = p.z - pos.z, r = Math.hypot(y, z);
+            const t = Math.min(1, Math.max(0, (edge - r) / (edge - rim0)));
+            const k = r <= rim0 ? rs : 1 + rim0 * (rs - 1) * t / Math.max(r, 1e-8);
+            if (k === 1) continue;
+            p.y = pos.y + y * k; p.z = pos.z + z * k;
+            p.applyMatrix4(from);
+            at.setXYZ(i, p.x, p.y, p.z);
+          }
+          at.needsUpdate = true;
+          g.computeBoundingBox(); g.computeBoundingSphere();
+        });
+      }
+      if (width !== w0 || radius !== r0 || spacing || camber) {
+        put(w, T(side * spacing, 0, 0).multiply(T(pos.x, pos.y, pos.z)).multiply(M().makeRotationZ(side * camber))
+          .multiply(M().makeScale(width / w0, radius / r0, radius / r0)).multiply(T(-pos.x, -pos.y, -pos.z)));
+        // MY MODS: the wheel spacer beside the wheel (spacer_wheel_<corner>) goes out with it, as long as the spacing, so
+        // the wheel doesn't float off the hub (a wide body kit's +8 cm)
+        const sp = spacing ? car.getObjectByName(`spacer_wheel_${c}`) : null;
+        if (sp) { let under = false; for (let q = sp.parent; q; q = q.parent) if (q === w) { under = true; break; } if (!under) put(sp, T(side * spacing, 0, 0)); }
+      }
+      w.updateMatrixWorld(true);
+    }
+    // back on the ground: both axles touching it
+    const bt = bottoms(), fr = bt.filter(x => x.c[1] === 'f'), rr = bt.filter(x => x.c[1] !== 'f');
+    if (fr.length && rr.length) {
+      const yf = Math.min(...fr.map(x => x.y)), yr = Math.min(...rr.map(x => x.y));
+      const zf = fr.reduce((a, x) => a + x.z, 0) / fr.length, zr = rr.reduce((a, x) => a + x.z, 0) / rr.length;
+      if (Math.abs(zf - zr) > 0.1) {
+        const slope = (yf - yr) / (zf - zr);            // the tilt that makes both bottoms level
+        car.rotation.x += Math.atan(slope);
+        car.updateMatrixWorld(true);
+      }
+    }
+    const now = Math.min(...bottoms().map(x => x.y));
+    car.position.y += ground - now;
+    car.updateMatrixWorld(true);
+  }
   // MY MODS: PART MERGE (garage3d.js mergeAssembly). Files marked fit come from another car's model, in that car's
   // space: wheels onto this car's wheel spots by corner (read from its own wheel files, kept hidden as 'ref'), other
   // parts moved, at their own size, to the same place relative to the body, liveries stretched to the body
@@ -1755,6 +3061,11 @@ export class Showroom extends Viewer {
         o.scale.multiply(k); o.position.copy(tb.min.clone().sub(db.min.clone().multiply(k)));
         return;
       }
+      // MY MODS: a part with bones is placed by them, as the game does it (fitForeign above): no moving by the two
+      // bodies' sizes, which put it where the game doesn't. Only a piece without any bone is still moved that way
+      let boned = false;
+      o.traverse(x => { if (x.isBone) boned = true; });
+      if (boned) return;
       // the pieces of one merge (a light bar of several pieces) move together: one shift from their joint box
       let sh = shift.get(f.fit.group);
       if (!sh) {
@@ -1870,6 +3181,7 @@ export class Showroom extends Viewer {
       new THREE.MeshBasicMaterial({map: this.shadowTex, transparent: true, depthWrite: false, toneMapped: false}));
     blob.rotation.x = -Math.PI / 2; blob.position.set(c.x, y + 0.004, c.z); blob.renderOrder = 1;
     this.floor.add(blob);
+    if (car.userData.mmNeon?.length) this.floor.add(this.mmNeonPool(car, car.userData.mmNeon, y + 0.003, c, size));   // MY MODS: neon
     if (this.key) {
       // the key light high and to the front left, wide enough not to throw hard edges
       this.key.position.set(c.x + size.z * 0.5, y + size.z * 1.8, c.z + size.z * 0.8);
@@ -2026,6 +3338,18 @@ export class Showroom extends Viewer {
     const car = this.vehicle?.root;
     this.mmSoloOn = !!on;
     if (!car) return;
+    // the high-quality car: merged parts hang inside the body, so its own meshes are hidden one by one
+    let hq = false;
+    car.traverse(o => { if (o.userData.mmHq) hq = true; });
+    if (hq || car.children.some(o => o.userData.mmSoloHq)) {
+      car.traverse(o => {
+        if (!o.isMesh || this.mmHqOf(o)) return;
+        if (on && o.userData.mmVis === undefined) { o.userData.mmVis = o.visible; o.userData.mmSoloHq = true; }
+        if (o.userData.mmVis !== undefined) { o.visible = on ? false : o.userData.mmVis; if (!on) delete o.userData.mmVis; }
+      });
+      this.render();
+      return;
+    }
     for (const o of car.children) {
       if (o.userData.sgForeign) continue;
       if (o.userData.mmVis === undefined) o.userData.mmVis = o.visible;
@@ -2033,7 +3357,10 @@ export class Showroom extends Viewer {
     }
     this.render();
   }
+  mmHqOf(o) { for (let p = o; p; p = p.parent) if (p.userData?.mmHq) return p; return null; }
   mmPick(x, y) {
+    const raw = this.mmTop(x, y, true), piece = raw && this.mmHqOf(raw);
+    if (piece) return {hq: piece.userData.mmHq};
     const o = this.mmTop(x, y);
     if (!o) return null;
     if (o.userData.sgForeign) return {mm: o.userData.mm};
@@ -2041,8 +3368,9 @@ export class Showroom extends Viewer {
   }
   // MY MODS: HOVER. The part from another car under the pointer glows yellow; the car's own parts do not
   mmHover(x, y) {
-    let o = x == null ? null : this.mmTop(x, y);
-    if (o && !o.userData.sgForeign) o = null;
+    const raw = x == null ? null : this.mmTop(x, y, true), piece = raw && this.mmHqOf(raw);
+    let o = piece || (x == null ? null : this.mmTop(x, y));
+    if (o && !piece && !o.userData.sgForeign) o = null;
     if (o === this.mmHov) return;
     const off = this.mmHov;
     if (off) off.traverse(m => { for (const mt of [].concat(m.material || [])) if (mt.userData.mmE) { mt.emissive.copy(mt.userData.mmE); mt.emissiveIntensity = mt.userData.mmI; delete mt.userData.mmE; } });
@@ -2050,7 +3378,7 @@ export class Showroom extends Viewer {
     if (o) o.traverse(m => { if (!m.isMesh) return; for (const mt of [].concat(m.material || [])) if (mt.emissive && !mt.userData.mmE) { mt.userData.mmE = mt.emissive.clone(); mt.userData.mmI = mt.emissiveIntensity; mt.emissive.set(0xffc400); mt.emissiveIntensity = 0.85; } });
     this.render();
   }
-  mmTop(x, y) {
+  mmTop(x, y, raw) {
     const car = this.vehicle?.root;
     if (!car) return null;
     const r = this.renderer.domElement.getBoundingClientRect();
@@ -2079,6 +3407,7 @@ export class Showroom extends Viewer {
     }
     if (!best) return null;
     let o = best.object;
+    if (raw) return o;
     while (o && o.parent !== car) o = o.parent;
     return o || null;
   }
@@ -2089,7 +3418,7 @@ export class Showroom extends Viewer {
       if (!o.isMesh) return;
       for (const m of [].concat(o.material)) {
         const g = m.userData.sgGlass;
-        if (!g) continue;
+        if (!g || m.userData.mmTinted) continue;         // MY MODS: a tint of the save (mmTints) stays
         m.opacity = g.opacity + (0.97 - g.opacity) * k;
         m.color.copy(g.colour).lerp(new THREE.Color(0x050608), k);
       }
@@ -2099,6 +3428,13 @@ export class Showroom extends Viewer {
   // the body paint: the materials dress() marked as the primary paint ('#rrggbb' sRGB, null for the file's own)
   setPaint(rgb, draw = true) {
     if (!this.vehicle) return false;
+    if (this.mmLookState && this.mmLookRoot === this.vehicle.root) {   // MY MODS: an HQ car's paint is part of its look (mmApplyLook)
+      const L = this.mmLookState, c0 = colourOf(rgb);
+      L.colours['7ed76b9f'] = c0 ? c0.getHexString(THREE.SRGBColorSpace) : L.factoryP || L.colours['7ed76b9f'];
+      this.mmApplyLook(L, draw);
+      this.vehicle.colour = rgb ?? null;
+      return true;
+    }
     const c = colourOf(rgb);
     let n = 0;
     this.vehicle.root.traverse(o => {
@@ -2125,6 +3461,7 @@ export class Showroom extends Viewer {
     this.clear();
     for (const c of [...this.floor.children]) { this.floor.remove(c); c.geometry?.dispose(); c.material?.dispose(); }
     this.shadowTex?.dispose(); this.fadeTex?.dispose();
+    for (const t of this.mmPrTex?.values() || []) t?.dispose();   // MY MODS: the print pictures (mmPrTexOf)
     super.dispose();
   }
 }

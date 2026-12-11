@@ -217,7 +217,9 @@ class StudioWiring(unittest.TestCase):
         self.assertIn('expcodes', css.split('*/')[0])
         self.assertIn('.st {', css)
         self.assertNotIn('mm-refresh', css)            # the fork's developer refresh button stays out
-        self.assertNotIn('.st-imp', css)               # Import 3D models is not ported
+        self.assertIn('.st-imp', css)                  # Import 3D models (My Mods) is styled in the Save Garage look too
+        self.assertIn('<link rel="stylesheet" href="mm-studio-mymods.css" disabled>', (ROOT / 'ui' / 'index.html').read_text('utf-8'))
+        self.assertIn('expcodes', (ROOT / 'ui' / 'mm-studio-mymods.css').read_text('utf-8').split('*/')[0])
 
     def test_merge_cars_fixes_from_the_fork(self):
         reset = self._fn_body('geAct')

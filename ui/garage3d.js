@@ -434,6 +434,9 @@ export function mergeAssembly(asm, v, n, mods, merges, garage, tier = 'web') {
   out.changed = true;
   return out;
 }
+// MY MODS: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR. The files mergeAssembly adds for merges, on their own: the car itself
+// is drawn from the high-quality files (app.js mmHqSpec), these go on top of it (viewer3d.js mmAddLooks)
+export const lookFiles = (merges, garage, tier = 'web') => (mergeAssembly({files: []}, {}, '', {}, merges, garage, tier)?.files || []).filter(f => f.fit);
 // MY MODS: the files a part's (or a kit's) thumbnail is drawn from: its pieces, else its stickers
 export function partFiles(v, part) {
   const out = piecesOf(v, part).map(k => v.tiers.web.pieces[k]?.src).filter(Boolean);
