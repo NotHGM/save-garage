@@ -483,7 +483,7 @@ def _apply(b, edits, items0):
         log += glog
     if edits.get('items'):                           # after the guns (a gun both add is the guns' one) and before Completion, for the compendium
         import items
-        b, ilog = _step('items', items.apply, b, edits['items'])
+        b, ilog = _step('items', items.apply, b, edits['items'], worn_guard=True)   # 1.58.0: never a worn piece (items.py WORN NOW)
         log += ilog
     if edits.get('nails'):                            # the nail salon (nails.py, experimental): keep one manicure/pedicure
         import nails                                  # row (taking the others out) or take them all out, through items.remove
