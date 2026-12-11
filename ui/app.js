@@ -8884,6 +8884,19 @@
   // holds; the pick is d.charLooks[who].shape = {layer: kit, or '' to take the save's kit out}, with a look or alone.
   // A slider nobody touched leaves that control as it is.
   const clAmt = a => (a > 0 ? '+' : '') + a.toFixed(1);
+  // A body code: 'SGBODY1-' and the kit of every set slider (8 hex digits each, joined by '.'), in the table's order.
+  // The same sliders for Lucia and Jason, so a code works on either; a kit the table doesn't know makes the code invalid.
+  function clShapeCode(R, shape) {
+    const kits = (R.sliders || []).map(x => shape[x.id]).filter(Boolean);
+    return kits.length ? 'SGBODY1-' + kits.join('.') : '';
+  }
+  function clShapeRead(R, text) {
+    const m = /^SGBODY1-([0-9a-f]{8}(?:\.[0-9a-f]{8})*)$/i.exec(String(text || '').trim());
+    if (!m) return null;
+    const layer = new Map((R.sliders || []).flatMap(x => x.opts.map(o => [o[1], x.id]))), out = {};
+    for (const k of m[1].toLowerCase().split('.')) { const l = layer.get(k); if (!l || out[l]) return null; out[l] = k; }
+    return out;
+  }
   function clSliders(s, who, R, c, pick, on) {
     const SL = R.sliders || [];
     if (!SL.length) return '';
@@ -8905,6 +8918,8 @@
       <p class="note">${esc(who === 'jason' ? 'The game’s own body controls for Jason: weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body he has, his own or a look’s. A slider you don’t touch leaves that part as it is.'
         : 'The game’s own body controls for Lucia: chest, butt, hips, and weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body she has, her own or a look’s. A slider you don’t touch leaves that part as it is.')}</p>
       <div class="row cl-back">${open ? '' : `<button type="button" class="btn small" data-act="cl-sl-open" data-who="${who}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Show the sliders')}</span></button>`}${state}${wipe}</div>
+      ${open ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" ${on ? '' : 'disabled'}>
+        <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>` : ''}
       ${open ? `<div class="cl-sl-list">${rows}</div><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
   }
   function onCharLooksSlider(el, done) {
@@ -8982,6 +8997,29 @@
       d.charLooks = clEdit(d.charLooks);
       if (Object.keys(sh).length && !pk.restore) d.charLooks[who] = {...(rest || {}), shape: sh}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
       if (!clCount(d.charLooks)) delete d.charLooks;
+    }
+    else if (a === 'cl-sl-copy') {                           // the body as it would be saved, as a code to share
+      const code = clShapeCode(R, {...(c.shape || {}), ...(shapeNow || {})}), box = $(`#cl-sl-code-${CSS.escape(who)}`);
+      if (!code) { toast(T('No sliders are set, so there is no code to copy.')); return; }
+      if (box) { box.value = code; box.select(); }
+      const ok = () => toast(T('Body code copied. Anyone can paste it under Body sliders.'), 'ok'), no = () => toast(T('The code is in the box: copy it from there.'));
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(ok, no); else no();
+      return;
+    }
+    else if (a === 'cl-sl-paste') {                          // a shared code: the sliders become exactly the code's
+      if (!wdExp()) return;
+      const got = clShapeRead(R, $(`#cl-sl-code-${CSS.escape(who)}`)?.value), pk = clEdit(d.charLooks)[who] || {};
+      if (!got) { toast(T('That isn’t a body code. A code starts with SGBODY1.'), 'error'); return; }
+      if (pk.restore) { toast(T('Sliders can’t go with putting the own look back. Undo that first.')); return; }
+      const sh = {};
+      for (const x of R.sliders || []) { const k = got[x.id] || '', has = c.shape?.[x.id] || ''; if (k !== has) sh[x.id] = k; }
+      if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length && Object.keys(sh).length) clKeep(s.file, who, c.own);
+      const rest = pk.preset ? {preset: pk.preset, parts: pk.parts} : null;
+      d.charLooks = clEdit(d.charLooks);
+      if (Object.keys(sh).length) d.charLooks[who] = {...(rest || {}), shape: sh}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
+      if (!clCount(d.charLooks)) delete d.charLooks;
+      (S.wd.clSl ||= {})[who] = true;
+      toast(T(`Body code used: ${nf.format(Object.keys(got).length)} sliders. They are written when you save.`), 'ok');
     }
     else if (!wdExp() && a !== 'cl-outfit') return;
     else if (a === 'cl-use') {
