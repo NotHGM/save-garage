@@ -8635,5 +8635,11 @@
 "It is at the top of the Edit step, under What do you want to change?": "Het staat bovenaan de stap Bewerken, onder Wat wil je veranderen?",
 "Turn on Experimental options if the sheet asks, pick a character, and click Use this look.": "Zet Experimentele opties aan als het venster daarom vraagt, kies een personage en klik op Deze look gebruiken.",
 "Leave With her clothes on to wear her outfit too.": "Laat Met haar kleding aan staan om ook haar outfit te dragen.",
-"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Om het ongedaan te maken open je het venster opnieuw en klik je op Lucia terugzetten, daarna sla je op en stuur je de savegame terug."
+"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Om het ongedaan te maken open je het venster opnieuw en klik je op Lucia terugzetten, daarna sla je op en stuur je de savegame terug.",
+"Mascot with the orange head": "Mascotte met het oranje hoofd",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "Jasons Mascotte-outfit met het oranje hoofd. Het hoofd verscheen op een Xbox; deze combinatie is nog niet getest.",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Verschijnt niet op Xbox (test van een speler): de game liet dit kledingstuk nooit op het personage zien, dus het kan niet worden opgeslagen.",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "Eén kledingstuk verschijnt niet op Xbox (test van een speler). Trek het uit om op te slaan.",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "Er zit een kledingstuk in dat niet verschijnt op Xbox (test van een speler): de game liet het nooit op het personage zien. Het blijft geweigerd, ook voor deze outfit. Haal het weg.",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "Een kledingstuk in de wijziging verschijnt niet op Xbox (test van een speler): de game liet het nooit op het personage zien, dus er is niets geschreven. Haal het weg."
 }

@@ -8635,5 +8635,11 @@
 "It is at the top of the Edit step, under What do you want to change?": "تجده أعلى خطوة تعديل، تحت ماذا تريد أن تغيّر؟",
 "Turn on Experimental options if the sheet asks, pick a character, and click Use this look.": "شغّل الخيارات التجريبية إذا طلبت النافذة ذلك، واختر شخصية، وانقر استخدم هذا المظهر.",
 "Leave With her clothes on to wear her outfit too.": "اترك مع ملابسها مفعّلًا لترتدي زيّها أيضًا.",
-"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "للتراجع، افتح النافذة مرة أخرى وانقر أعِد Lucia، ثم احفظ وأرسل ملف الحفظ."
+"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "للتراجع، افتح النافذة مرة أخرى وانقر أعِد Lucia، ثم احفظ وأرسل ملف الحفظ.",
+"Mascot with the orange head": "تميمة بالرأس البرتقالي",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "زي التميمة الخاص بجيسون مع الرأس البرتقالي. ظهر الرأس على Xbox؛ هذا المزيج لم يُختبَر بعد.",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "لا تظهر على Xbox (اختبار لاعب): لم تُظهر اللعبة هذه القطعة على الشخصية أبدًا، لذلك لا يمكن حفظها.",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "قطعة واحدة لا تظهر على Xbox (اختبار لاعب). اخلعها للحفظ.",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "يحتوي على قطعة لا تظهر على Xbox (اختبار لاعب): لم تُظهرها اللعبة على الشخصية أبدًا. تبقى مرفوضة حتى لهذا الزي. أزلها.",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "قطعة في التعديل لا تظهر على Xbox (اختبار لاعب): لم تُظهرها اللعبة على الشخصية أبدًا، لذلك لم يُكتب شيء. أزلها."
 }

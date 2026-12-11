@@ -24,6 +24,16 @@ WHERE THE FACTS COME FROM
   from a car trunk (Discord, 6 Dec 2026): the mascot heads get no trunk tip ('trunk' False); the other masks get the
   tip any mask gets (outfits.trunk_piece).
 
+NOT SHOWN ON XBOX (1.57.0, GitHub #297, xlukesmashx-dot on an Xbox, the Costume look "Orange mascot" worn as it was)
+  The orange animal suit 408405aa never showed on Jason, with the orange head on or off; with the head on, the colour 7
+  tail 7fe398da showed black; with the head off the paws (31e1a092) and the tail were gone too. The orange head
+  c69879c5 showed. The suit and the tail stay in PIECES and the picker ('noshow': 'xbox', NO_SHOW), so a save that
+  holds them reads with their names, but the Outfit editor refuses them in every outfit ('not_shown', even with
+  allowUnwritten) and the pickers say "Won't show in the game" with NO_SHOW_NOTE. The paws are mixed (they showed
+  with the head on), so they stay offered. The pink suit 6515cecd is the same model in another colour and isn't
+  tested; it stays as it was. The Costume look now wears the orange head on the Mascot outfit's own suit, paws, shoes
+  and tail (moddedlooks 'j-co-mascot-orange').
+
 BAGS (after 1.54.0; the waist bags were removed after the owner's PS5 test, 8 Dec 2026; docs/outfit-notes.md "Bags" has
 the whole survey)
   The waist bags (beltattachmentfannypack) are no longer offered: the owner's PS5 (8 Dec 2026) found a waist bag added
@@ -157,13 +167,13 @@ _TANK = ['air tank', 'scuba tank', 'oxygen tank', 'tank', 'scuba', 'diving', 'di
 
 
 def _p(id, who, cat, name, model, drawable, what, words, internal=None, colour=None, rgb=None, fam=None, worn=(),
-       trunk=False, state=BASE, sub=None, dropped=False, offered=True):
+       trunk=False, state=BASE, sub=None, dropped=False, offered=True, noshow=None):
     if sub is None and cat == 'hats' and model.startswith('masks'):
         sub = 'masks'                                   # 1.55.0: Hats & masks > Masks, with the catalogue's masks
     return {'id': id, 'who': who, 'cat': cat, 'name': name, 'model': model, 'drawable': drawable, 'internal': internal,
             'colour': colour, 'rgb': rgb, 'fam': fam or '%s:%s' % ('J' if who == 'jason' else 'L', model),
             'worn': list(worn), 'trunk': trunk, 'state': state, 'what': what, 'words': list(words), 'sub': sub,
-            'dropped': dropped, 'offered': offered}
+            'dropped': dropped, 'offered': offered, 'noshow': noshow}
 
 
 def _bag(id, who, kind, colour, rgb=None, worn=(), internal=None):
@@ -440,7 +450,7 @@ PIECES = [
     _p('408405aa', 'jason', 'full', 'Animal suit (Mascot costume, orange)', 'costumeanimal_mr1_004',
        'costumeanimal_mr1_004_regular_ws00_full', 'The Mascot outfit’s one-piece animal suit, in orange',
        _FURRY + ['animal suit', 'onesie', 'full body', 'orange'], internal='garment_costumeanimal_mr1_004_003_007',
-       colour='orange'),
+       colour='orange', noshow='xbox'),                 # NOT SHOWN ON XBOX (GitHub #297): never on Jason, head or not
     _p('6515cecd', 'jason', 'full', 'Animal suit (Mascot costume, pink)', 'costumeanimal_mr1_004',
        'costumeanimal_mr1_004_regular_ws00_full', 'The Mascot outfit’s one-piece animal suit, in pink',
        _FURRY + ['animal suit', 'onesie', 'full body', 'pink'], internal='garment_costumeanimal_mr1_004_003_005',
@@ -470,7 +480,8 @@ PIECES = [
     _p('7fe398da', 'jason', 'other', 'Tail (Mascot costume, colour 7)', 'beltattachmentnovelty_mr1_000',
        'beltattachmentnovelty_mr1_000_large_ws00_full',
        'A fluffy tail worn at the belt, the model of the Mascot outfit’s belt piece, colour 7 (the orange suit’s number)',
-       _FURRY + ['tail', 'fluffy tail', 'fox tail', 'belt'], internal='garment_beltattachmentnovelty_mr1_000_003_007'),
+       _FURRY + ['tail', 'fluffy tail', 'fox tail', 'belt'], internal='garment_beltattachmentnovelty_mr1_000_003_007',
+       noshow='xbox'),                                  # NOT SHOWN ON XBOX (GitHub #297): black, or gone
     _p('5424b945', 'jason', 'other', 'Tail (costume, tan)', 'beltattachmentnovelty_mr1_001',
        'beltattachmentnovelty_mr1_001_large_ws00_full', 'A tan tail worn at the belt',
        _ANIMAL + ['tail', 'dog tail', 'cat tail', 'belt', 'tan'], internal='garment_beltattachmentnovelty_mr1_001_002_001',
@@ -971,6 +982,15 @@ NOT_SHOWN = {w: sorted(p['id'] for p in PIECES if not p['offered'] and p['who'] 
 NOT_SHOWN_NOTE = ('Not offered any more: the game doesn’t show it on Lucia. On an Xbox (GitHub #263) she was left barefoot '
                   'with it on, worn directly and from the car trunk alike. Pick one of her own shoes instead.')
 _WHO = {'jason': 'Jason', 'lucia': 'Lucia'}
+# 1.57.0 (GitHub #297, NOT SHOWN ON XBOX in the module docstring): pieces still offered that a player's console test
+# showed the game doesn't show on the character. {id: the console}. The Outfit editor refuses them in every outfit, even
+# one that allows pieces the game hasn't given ('not_shown', a hard refusal like hides_outfit), and the pickers flag
+# them "Won't show in the game" with NO_SHOW_NOTE's reason (outfiteditor read() 'noShow')
+NO_SHOW = {p['id']: p['noshow'] for p in PIECES if p['noshow']}
+NO_SHOW_IDS = {w: sorted(p['id'] for p in PIECES if p['noshow'] and p['who'] == w) for w in ('jason', 'lucia')}
+NO_SHOW_INT = frozenset(int(g, 16) for g in NO_SHOW)
+NO_SHOW_NOTE = ('Doesn’t show on Xbox (player test): on an Xbox (GitHub #297) the game never showed it on Jason, so the '
+                'Outfit editor refuses it. Wear the Mascot outfit’s own piece instead.')
 
 # ---------------------------------------------------------------- NO MASCOT COSTUME FOR LUCIA (1.57.0)
 # Discord (thread 1580400308134351018): "can we get the furry suit for lucia too, I don't want it for just jason". The
@@ -1035,6 +1055,8 @@ def note(p):
                                                              else p['worn']))
     if not p['offered']:
         out.append(NOT_SHOWN_NOTE)                      # Vicki's dancer boots (NOT_SHOWN)
+    elif p['noshow']:
+        out.append(NO_SHOW_NOTE)                        # the orange Mascot suit and tail (NO_SHOW, GitHub #297)
     elif p['dropped']:
         out.append('Item id found by its internal name, a colour no shop sells; a PS5 dropped it from %s’s wardrobe after '
                    'loading a save that gave it, so it may not stay on. Not tested in an outfit on a PS5.' % who)

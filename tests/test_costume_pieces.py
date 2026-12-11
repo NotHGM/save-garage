@@ -109,6 +109,9 @@ class Pieces(unittest.TestCase):
                 self.assertEqual((g['label'], g['who'], g['inCatalogue']), (p['name'], [p['who']], False))
                 if not p['offered']:                                            # 1.57.0: no longer offered (#263)
                     self.assertIn(P.NOT_SHOWN_NOTE, g['note'])
+                elif p['noshow']:                                               # 1.57.0: refused, not shown (#297)
+                    self.assertIn(P.NO_SHOW_NOTE, g['note'])
+                    self.assertIn('Doesn’t show on Xbox (player test)', g['note'])
                 else:
                     self.assertIn('may not stay on', g['note'])
                     self.assertIn('a PS5 dropped it' if p['dropped'] else 'other characters only', g['note'])   # 1.55.0 masks
@@ -136,6 +139,11 @@ class Edit(unittest.TestCase):
             kits = [[p['id'], p['state']]]
             with self.subTest(p['id']):
                 pieces = lambda who, allow: X.check_pieces(self.b, edit(who, kits, allow)['outfitEditor'])[who][EMPTY][p['id']]  # noqa: E731
+                if p['noshow']:                                                 # 1.57.0 (#297): refused, the allow or not
+                    self.assertEqual(pieces(p['who'], None), ['not_shown'])
+                    self.assertEqual(pieces(p['who'], True), ['not_shown'])
+                    self.assertEqual(pieces(OTHER[p['who']], True), ['not_compatible'])
+                    continue
                 self.assertEqual(pieces(p['who'], None), ['unverified_garment'])
                 self.assertEqual(pieces(p['who'], True), ['unwritten_garment'])
                 self.assertEqual(pieces(OTHER[p['who']], True), ['not_compatible'])

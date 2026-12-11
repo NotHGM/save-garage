@@ -8635,5 +8635,11 @@
 "It is at the top of the Edit step, under What do you want to change?": "Fica no topo da etapa Editar, abaixo de O que você quer mudar?",
 "Turn on Experimental options if the sheet asks, pick a character, and click Use this look.": "Ative as Opções experimentais se a janela pedir, escolha um personagem e clique em Usar este visual.",
 "Leave With her clothes on to wear her outfit too.": "Deixe Com as roupas dela marcado para ela usar o visual dela também.",
-"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Para desfazer, abra a janela de novo e clique em Devolver a Lucia, depois salve e envie o save de volta."
+"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Para desfazer, abra a janela de novo e clique em Devolver a Lucia, depois salve e envie o save de volta.",
+"Mascot with the orange head": "Mascote com a cabeça laranja",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "O traje Mascote do Jason com a cabeça laranja. A cabeça apareceu em um Xbox; esta combinação ainda não foi testada.",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Não aparece no Xbox (teste de um jogador): o jogo nunca mostrou esta peça no personagem, então ela não pode ser salva.",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "Uma peça não aparece no Xbox (teste de um jogador). Tire-a para salvar.",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "Tem uma peça que não aparece no Xbox (teste de um jogador): o jogo nunca a mostrou no personagem. Ela continua recusada mesmo para este traje. Remova-a.",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "Uma peça da edição não aparece no Xbox (teste de um jogador): o jogo nunca a mostrou no personagem, então nada foi gravado. Remova-a."
 }

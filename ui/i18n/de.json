@@ -8635,5 +8635,11 @@
 "It is at the top of the Edit step, under What do you want to change?": "Das steht oben im Schritt Bearbeiten, unter Was möchtest du ändern?",
 "Turn on Experimental options if the sheet asks, pick a character, and click Use this look.": "Schalte die experimentellen Optionen ein, wenn das Fenster danach fragt, wähle eine Figur und klicke auf Diesen Look verwenden.",
 "Leave With her clothes on to wear her outfit too.": "Lass Mit ihrer Kleidung eingeschaltet, damit sie auch ihr Outfit trägt.",
-"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Zum Rückgängigmachen öffne das Fenster erneut und klicke auf Lucia zurücksetzen, speichere dann und schick den Spielstand zurück."
+"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Zum Rückgängigmachen öffne das Fenster erneut und klicke auf Lucia zurücksetzen, speichere dann und schick den Spielstand zurück.",
+"Mascot with the orange head": "Maskottchen mit dem orangefarbenen Kopf",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "Jasons Maskottchen-Outfit mit dem orangefarbenen Kopf. Der Kopf wurde auf einer Xbox angezeigt; diese Kombination ist noch nicht getestet.",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Wird auf der Xbox nicht angezeigt (Spielertest): Das Spiel hat dieses Teil nie an der Figur gezeigt, daher kann es nicht gespeichert werden.",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "Ein Teil wird auf der Xbox nicht angezeigt (Spielertest). Zieh es aus, um zu speichern.",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "Es enthält ein Kleidungsstück, das auf der Xbox nicht angezeigt wird (Spielertest): Das Spiel hat es nie an der Figur gezeigt. Es bleibt auch für dieses Outfit abgelehnt. Entferne es.",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "Ein Kleidungsstück in der Änderung wird auf der Xbox nicht angezeigt (Spielertest): Das Spiel hat es nie an der Figur gezeigt, daher wurde nichts geschrieben. Entferne es."
 }

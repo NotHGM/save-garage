@@ -8635,5 +8635,11 @@
 "It is at the top of the Edit step, under What do you want to change?": "편집 단계 맨 위, 무엇을 바꾸고 싶나요? 아래에 있어요.",
 "Turn on Experimental options if the sheet asks, pick a character, and click Use this look.": "창에서 요청하면 실험적 옵션을 켜고, 캐릭터를 고른 다음 이 외형 사용을 클릭하세요.",
 "Leave With her clothes on to wear her outfit too.": "의상도 입히려면 그녀의 옷까지를 켜 두세요.",
-"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "되돌리려면 창을 다시 열고 Lucia로 되돌리기를 클릭한 다음, 저장하고 세이브를 다시 보내세요."
+"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "되돌리려면 창을 다시 열고 Lucia로 되돌리기를 클릭한 다음, 저장하고 세이브를 다시 보내세요.",
+"Mascot with the orange head": "주황색 머리 마스코트",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "제이슨의 마스코트 의상에 주황색 머리를 더한 것. 머리는 Xbox에서 보였지만, 이 조합은 아직 테스트되지 않았어요.",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Xbox에서 보이지 않음(플레이어 테스트): 게임이 이 아이템을 캐릭터에게 한 번도 보여 주지 않아서 저장할 수 없어요.",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "Xbox에서 보이지 않는 아이템이 하나 있어요(플레이어 테스트). 저장하려면 벗기세요.",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "Xbox에서 보이지 않는 아이템이 들어 있어요(플레이어 테스트): 게임이 캐릭터에게 한 번도 보여 주지 않았어요. 이 의상에서도 계속 거부돼요. 빼 주세요.",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "편집에 있는 아이템이 Xbox에서 보이지 않아요(플레이어 테스트): 게임이 캐릭터에게 한 번도 보여 주지 않아서 아무것도 쓰지 않았어요. 빼 주세요."
 }

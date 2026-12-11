@@ -243,6 +243,14 @@ or for pieces outside them, the one it was tested with. The gloves `d63d6549` ar
   `costume`): an orange, a pink cat and an eagle mascot, a bunny and a reindeer onesie, a werewolf, a merman, a
   firefighter, a pilot, a doctor and a demon for Jason; a bunny onesie, a party animal, a onesie with fun shades, a
   masquerade bunny, a little devil, a maid, a firefighter and a doctor for Lucia.
+- **Tested on an Xbox (1.57.0, GitHub #297, xlukesmashx-dot):** the Costume look "Orange mascot" worn as it was (orange
+  suit `408405aa`, colour 7 paws `31e1a092` and tail `7fe398da`, the Mascot's shoes, orange head `c69879c5`). The orange
+  suit never showed on Jason, with or without the head. With the head on, the tail showed black; with the head off, the
+  paws and the tail were gone too. The orange head showed. **The suit and the tail don't show on Xbox (player test):**
+  the Outfit editor now refuses them in every outfit (`not_shown`, `tryonpieces.NO_SHOW`), allowed or not, and the
+  pickers say "Won't show in the game". The paws stay offered (they showed with the head on). The look is now "Mascot
+  with the orange head": Jason's own Mascot outfit (suit `6df7e091`, paws `ecd49679`, shoes `37d14207`, tail
+  `918a3c27`) with the orange head. That mix is not tested on a console yet.
 
 ## Bags (after 1.54.0, experimental)
 

@@ -8635,5 +8635,11 @@
 "It is at the top of the Edit step, under What do you want to change?": "Это вверху шага «Изменить», под «Что ты хочешь изменить?»",
 "Turn on Experimental options if the sheet asks, pick a character, and click Use this look.": "Включи экспериментальные параметры, если окно попросит, выбери персонажа и нажми «Использовать эту внешность».",
 "Leave With her clothes on to wear her outfit too.": "Оставь «С её одеждой» включённым, чтобы она носила и свой наряд.",
-"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Чтобы отменить, снова открой окно и нажми «Вернуть Lucia», затем сохрани и отправь сохранение обратно."
+"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Чтобы отменить, снова открой окно и нажми «Вернуть Lucia», затем сохрани и отправь сохранение обратно.",
+"Mascot with the orange head": "Талисман с оранжевой головой",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "Наряд «Талисман» Джейсона с оранжевой головой. Голова отображалась на Xbox; это сочетание ещё не проверено.",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Не отображается на Xbox (проверка игрока): игра ни разу не показала эту вещь на персонаже, поэтому её нельзя сохранить.",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "Одна вещь не отображается на Xbox (проверка игрока). Сними её, чтобы сохранить.",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "В нём есть вещь, которая не отображается на Xbox (проверка игрока): игра ни разу не показала её на персонаже. Она остаётся запрещённой даже для этого наряда. Убери её.",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "Вещь в правке не отображается на Xbox (проверка игрока): игра ни разу не показала её на персонаже, поэтому ничего не записано. Убери её."
 }

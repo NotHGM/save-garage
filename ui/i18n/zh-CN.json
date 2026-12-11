@@ -8638,5 +8638,11 @@
 "It is at the top of the Edit step, under What do you want to change?": "在修改步骤顶部，“你想修改什么？”下方。",
 "Turn on Experimental options if the sheet asks, pick a character, and click Use this look.": "如果窗口要求，请打开实验性选项，选择一个角色，然后点击“使用此外观”。",
 "Leave With her clothes on to wear her outfit too.": "保持“连同她的衣服”打开，让她也穿上自己的服装。",
-"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "要撤销，请再次打开窗口并点击“恢复 Lucia”，然后保存并把存档传回。"
+"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "要撤销，请再次打开窗口并点击“恢复 Lucia”，然后保存并把存档传回。",
+"Mascot with the orange head": "橙色头套吉祥物",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "杰森的吉祥物服装配上橙色头套。头套在 Xbox 上显示了；这个搭配还没有测试过。",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "在 Xbox 上不显示（玩家测试）：游戏从未在角色身上显示这件单品，因此无法保存。",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "有一件单品在 Xbox 上不显示（玩家测试）。请脱下它再保存。",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "其中有一件在 Xbox 上不显示的衣物（玩家测试）：游戏从未在角色身上显示它。即使对这套服装也仍会被拒绝。请移除它。",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "这次编辑中有一件衣物在 Xbox 上不显示（玩家测试）：游戏从未在角色身上显示它，因此没有写入任何内容。请移除它。"
 }

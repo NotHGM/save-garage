@@ -8635,5 +8635,11 @@
 "It is at the top of the Edit step, under What do you want to change?": "Düzenle adımının en üstünde, Ne değiştirmek istiyorsunuz? altında.",
 "Turn on Experimental options if the sheet asks, pick a character, and click Use this look.": "Pencere isterse Deneysel seçenekleri açın, bir karakter seçin ve Bu görünümü kullan’a tıklayın.",
 "Leave With her clothes on to wear her outfit too.": "Onun kıyafetini de giymesi için Kıyafetleriyle birlikte açık kalsın.",
-"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Geri almak için pencereyi yeniden açıp Lucia’yı geri getir’e tıklayın, sonra kaydedip kaydı geri gönderin."
+"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Geri almak için pencereyi yeniden açıp Lucia’yı geri getir’e tıklayın, sonra kaydedip kaydı geri gönderin.",
+"Mascot with the orange head": "Turuncu kafalı maskot",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "Jason’ın Maskot kıyafeti, turuncu kafayla. Kafa bir Xbox’ta göründü; bu karışım henüz denenmedi.",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Xbox’ta görünmüyor (oyuncu testi): oyun bu parçayı karakterin üzerinde hiç göstermedi, bu yüzden kaydedilemez.",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "Bir parça Xbox’ta görünmüyor (oyuncu testi). Kaydetmek için çıkarın.",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "Xbox’ta görünmeyen bir giysi içeriyor (oyuncu testi): oyun onu karakterin üzerinde hiç göstermedi. Bu kıyafet için bile reddedilmeye devam eder. Kaldırın.",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "Düzenlemedeki bir giysi Xbox’ta görünmüyor (oyuncu testi): oyun onu karakterin üzerinde hiç göstermedi, bu yüzden hiçbir şey yazılmadı. Kaldırın."
 }

@@ -8635,5 +8635,11 @@
 "It is at the top of the Edit step, under What do you want to change?": "C’est en haut de l’étape Modifier, sous Que veux-tu modifier ?",
 "Turn on Experimental options if the sheet asks, pick a character, and click Use this look.": "Active les Options expérimentales si la fenêtre le demande, choisis un personnage et clique sur Utiliser ce look.",
 "Leave With her clothes on to wear her outfit too.": "Laisse Avec ses vêtements coché pour qu’elle porte aussi sa tenue.",
-"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Pour annuler, rouvre la fenêtre et clique sur Remettre Lucia, puis enregistre et renvoie la sauvegarde."
+"To undo it, open the sheet again and click Put Lucia back, then save and send the save back.": "Pour annuler, rouvre la fenêtre et clique sur Remettre Lucia, puis enregistre et renvoie la sauvegarde.",
+"Mascot with the orange head": "Mascotte à tête orange",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "La tenue Mascotte de Jason avec la tête orange. La tête s’est affichée sur une Xbox. Ce mélange n’est pas encore testé.",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Ne s’affiche pas sur Xbox (test d’un joueur) : le jeu n’a jamais montré cette pièce sur le personnage, donc elle ne peut pas être enregistrée.",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "Une pièce ne s’affiche pas sur Xbox (test d’un joueur). Enlève-la pour enregistrer.",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "Elle contient une pièce qui ne s’affiche pas sur Xbox (test d’un joueur) : le jeu ne l’a jamais montrée sur le personnage. Elle reste refusée même pour cette tenue. Retire-la.",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "Une pièce de la modification ne s’affiche pas sur Xbox (test d’un joueur) : le jeu ne l’a jamais montrée sur le personnage, donc rien n’a été écrit. Retire-la."
 }
