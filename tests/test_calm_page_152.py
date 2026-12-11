@@ -68,7 +68,10 @@ class CalmPage(unittest.TestCase):
         skip = between('const CLAMP_SKIP', ';\n')
         for part in ('.callout', '[data-job]', '.send-musts'):
             self.assertIn(part, skip)                           # safety callouts and job boxes are never shortened
-        self.assertIn("'.info, .ok, [role=\"alert\"], .key-busy'", JS)      # errors stay in view, and (1.56.0) don't delete yet
+        # errors stay in view, and (1.56.0) don't delete yet; 1.57.1: the Send back step's I understand tick box (and any
+        # callout with a tick box) and the save-ready card are never folded
+        self.assertIn("'.info, .ok, [role=\"alert\"], .key-busy, [data-send-safe], [data-send-prep]'", JS)
+        self.assertIn("!el.querySelector('input[type=\"checkbox\"], input[type=\"radio\"]')", JS)
         self.assertIn('.is-clamped {', CSS)
 
     def test_errors_put_details_under_show_details(self):
