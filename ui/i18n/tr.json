@@ -9425,5 +9425,8 @@
 "Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Otomatik kaydı değil, bu manuel kaydı yükleyin. Görünüm ilk seferde çıkmazsa aynı manuel kaydı yeniden yükleyin.",
 "Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucia’nın görünümü yazıldı, ancak oyunun onun için çizim verileri olmadan, çünkü bu kaydın verileri Save Garage’ın daha önce görmediği bir şekilde düzenlenmiş. Oyun onu göstermeyebilir. Bir yedek saklayın.",
 "Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jason’ın görünümü yazıldı, ancak oyunun onun için çizim verileri olmadan, çünkü bu kaydın verileri Save Garage’ın daha önce görmediği bir şekilde düzenlenmiş. Oyun onu göstermeyebilir. Bir yedek saklayın.",
-"Written without the game’s drawing data": "Oyunun çizim verileri olmadan yazıldı"
+"Written without the game’s drawing data": "Oyunun çizim verileri olmadan yazıldı",
+"From a community save": "Topluluğun bir kayıt dosyasından",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Topluluğun bir kayıt dosyasında olduğu gibi, kıyafetleriyle birlikte yazılır. Henüz kimse oyunda doğrulamadı.",
+"His clothes, in the outfit he wears": "Onun kıyafetleri, giydiği kıyafette"
 }

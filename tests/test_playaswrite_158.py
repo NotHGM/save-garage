@@ -52,7 +52,7 @@ LOOKS = [p for (w, pid), p in L.PRESETS.items() if pid != 'own']
 
 
 def worn_looks():
-    return [p for p in LOOKS if not p.get('confirmed') and p['src'] != 'story']
+    return [p for p in LOOKS if not p.get('cw') and p['src'] != 'story']    # (1.59.1: and a community save's, written as the save holds it)
 
 
 def sample():
@@ -60,7 +60,7 @@ def sample():
     for p in worn_looks():
         by[(p['who'], p['src'], p.get('kind'))].append(p)
     return [x for v in by.values() for x in (v[0], v[-1])] + [L.PRESETS[k] for k in (
-        ('lucia', 'andy'), ('jason', 'drequan'), ('jason', 'tal_kb'), ('lucia', 'andrea'), ('lucia', 'nicole'))]
+        ('lucia', 'andy'), ('jason', 'drequan'), ('jason', 'tal_kb'), ('lucia', 'andrea'), ('lucia', 'ali'))]   # (Nicole until 1.59.1)
 
 
 class Data(unittest.TestCase):

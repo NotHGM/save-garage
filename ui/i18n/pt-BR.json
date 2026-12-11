@@ -9425,5 +9425,8 @@
 "Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Carregue este save manual, não o save automático. Se o visual não aparecer de primeira, carregue o mesmo save manual de novo.",
 "Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "O visual da Lucia foi gravado, mas sem os dados de desenho do jogo para ele, porque os dados deste save estão organizados de um jeito que o Save Garage ainda não viu. O jogo pode não mostrá-lo. Guarde um backup.",
 "Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "O visual do Jason foi gravado, mas sem os dados de desenho do jogo para ele, porque os dados deste save estão organizados de um jeito que o Save Garage ainda não viu. O jogo pode não mostrá-lo. Guarde um backup.",
-"Written without the game’s drawing data": "Gravado sem os dados de desenho do jogo"
+"Written without the game’s drawing data": "Gravado sem os dados de desenho do jogo",
+"From a community save": "De um save da comunidade",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Gravado do jeito que um save da comunidade o guarda, com as roupas. Ninguém confirmou no jogo ainda.",
+"His clothes, in the outfit he wears": "As roupas dele, no visual que ele veste"
 }

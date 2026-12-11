@@ -9425,5 +9425,8 @@
 "Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "オートセーブではなく、この手動セーブを読み込んでください。最初に外観が表示されない場合は、同じ手動セーブをもう一度読み込んでください。",
 "Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Luciaの外観は書き込まれましたが、ゲームの描画データは含まれていません。このセーブのデータが Save Garage の見たことのない形で並んでいるためです。ゲームに表示されない可能性があります。バックアップを残しておいてください。",
 "Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jasonの外観は書き込まれましたが、ゲームの描画データは含まれていません。このセーブのデータが Save Garage の見たことのない形で並んでいるためです。ゲームに表示されない可能性があります。バックアップを残しておいてください。",
-"Written without the game’s drawing data": "ゲームの描画データなしで書き込み"
+"Written without the game’s drawing data": "ゲームの描画データなしで書き込み",
+"From a community save": "コミュニティのセーブデータから",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "コミュニティのセーブデータにあるとおりに、服も含めて書き込みます。まだ誰もゲームで動作を確認していません。",
+"His clothes, in the outfit he wears": "彼の服（着ている衣装に）"
 }

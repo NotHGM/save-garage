@@ -9425,5 +9425,8 @@
 "Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "자동 저장이 아니라 이 수동 세이브를 불러오세요. 처음에 외형이 보이지 않으면 같은 수동 세이브를 다시 불러오세요.",
 "Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucia의 외형은 기록됐지만, 그에 대한 게임의 그리기 데이터 없이 기록됐어요. 이 세이브의 데이터가 Save Garage가 본 적 없는 방식으로 배치되어 있기 때문이에요. 게임에서 보이지 않을 수 있어요. 백업을 남겨 두세요.",
 "Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jason의 외형은 기록됐지만, 그에 대한 게임의 그리기 데이터 없이 기록됐어요. 이 세이브의 데이터가 Save Garage가 본 적 없는 방식으로 배치되어 있기 때문이에요. 게임에서 보이지 않을 수 있어요. 백업을 남겨 두세요.",
-"Written without the game’s drawing data": "게임의 그리기 데이터 없이 기록됨"
+"Written without the game’s drawing data": "게임의 그리기 데이터 없이 기록됨",
+"From a community save": "커뮤니티 세이브 파일에서",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "커뮤니티 세이브 파일에 담긴 그대로, 옷까지 함께 씁니다. 아직 아무도 게임에서 확인하지 않았습니다.",
+"His clothes, in the outfit he wears": "그의 옷, 입고 있는 의상에"
 }

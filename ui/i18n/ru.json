@@ -9425,5 +9425,8 @@
 "Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Загрузи это ручное сохранение, а не автосохранение. Если внешность не появилась сразу, загрузи то же ручное сохранение ещё раз.",
 "Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Внешность Lucia записана, но без игровых данных для её отрисовки, потому что данные этого сохранения устроены так, как Save Garage ещё не встречал. Игра может её не показать. Сохрани резервную копию.",
 "Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Внешность Jason записана, но без игровых данных для её отрисовки, потому что данные этого сохранения устроены так, как Save Garage ещё не встречал. Игра может её не показать. Сохрани резервную копию.",
-"Written without the game’s drawing data": "Записано без игровых данных отрисовки"
+"Written without the game’s drawing data": "Записано без игровых данных отрисовки",
+"From a community save": "Из сохранения от сообщества",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Записан так, как его хранит сохранение от сообщества, вместе с одеждой. Никто ещё не подтвердил его в игре.",
+"His clothes, in the outfit he wears": "Его одежда, в наряде, который на нём"
 }

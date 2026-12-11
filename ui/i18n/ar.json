@@ -9425,5 +9425,8 @@
 "Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "حمّل ملف الحفظ اليدوي هذا، لا الحفظ التلقائي. إذا لم يظهر المظهر في البداية، فحمّل ملف الحفظ اليدوي نفسه مرة أخرى.",
 "Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "كُتب مظهر Lucia، لكن من دون بيانات الرسم الخاصة باللعبة له، لأن بيانات ملف الحفظ هذا مرتبة بطريقة لم يرها Save Garage من قبل. قد لا تعرضه اللعبة. احتفظ بنسخة احتياطية.",
 "Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "كُتب مظهر Jason، لكن من دون بيانات الرسم الخاصة باللعبة له، لأن بيانات ملف الحفظ هذا مرتبة بطريقة لم يرها Save Garage من قبل. قد لا تعرضه اللعبة. احتفظ بنسخة احتياطية.",
-"Written without the game’s drawing data": "كُتب من دون بيانات الرسم الخاصة باللعبة"
+"Written without the game’s drawing data": "كُتب من دون بيانات الرسم الخاصة باللعبة",
+"From a community save": "من ملف حفظ من المجتمع",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "مكتوب كما يحمله ملف حفظ من المجتمع، مع ملابسه. لم يؤكد أحد بعد أنه يعمل في اللعبة.",
+"His clothes, in the outfit he wears": "ملابسه، في الزي الذي يرتديه"
 }

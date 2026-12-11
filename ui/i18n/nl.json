@@ -9425,5 +9425,8 @@
 "Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Laad deze handmatige save, niet de automatisch opgeslagen savegame. Verschijnt de look niet meteen, laad dan dezelfde handmatige save nog een keer.",
 "Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucia’s look is geschreven, maar zonder de tekengegevens van het spel ervoor, omdat de gegevens van deze save geordend zijn op een manier die Save Garage nog niet heeft gezien. Het spel toont hem misschien niet. Houd een back-up.",
 "Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jasons look is geschreven, maar zonder de tekengegevens van het spel ervoor, omdat de gegevens van deze save geordend zijn op een manier die Save Garage nog niet heeft gezien. Het spel toont hem misschien niet. Houd een back-up.",
-"Written without the game’s drawing data": "Geschreven zonder de tekengegevens van het spel"
+"Written without the game’s drawing data": "Geschreven zonder de tekengegevens van het spel",
+"From a community save": "Uit een save van de community",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Geschreven zoals een save van de community hem bevat, met de kleding. Niemand heeft hem al in het spel bevestigd.",
+"His clothes, in the outfit he wears": "Zijn kleding, in de outfit die hij draagt"
 }
