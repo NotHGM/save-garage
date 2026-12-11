@@ -435,7 +435,49 @@ def _xbox_picks(default):
     return [default] + [p for p in XBOX_FORMAT if p != default] + [PCPORT]
 
 
+# 1.58.0 (Discord thread 1580834813580021770, Xbox): a player looking for an older save opened files of an Xbox download's
+# folder (xbox-cloud/downloads/<time>, or a send's backup): numbered folders and files (containers/0001,
+# containers/0015, atoms/0000.bin), and got "That file can't be opened here". What isn't a save there (a Save Game
+# Header, a manifest.raw.json, a settings container, backup.json) now says what it is: xbox_download_part, whose card
+# says the numbers are the cloud's containers, one per save slot, not backups of different times, and points to Restore
+# an older save. Only a file (or zip) that would have been refused anyway, and only by the names Save Garage gives.
+XBOX_KEPT_FILES = {'backup.json', 'container-index.json', 'title_metadata.json', 'workspace.json', 'manifest.raw.json',
+                   'placed.json', 'sent.json', 'plan.json', 'journal.json'}
+XBOX_KEPT_DIRS = {'containers', 'atoms', 'editable', 'before-upload', 'after-upload', 'xbox-cloud'}
+_XBOX_KEPT_PART = re.compile(r'[0-9]{4}\.bin|[0-9]{4}-save game (data|header)|[0-9]{4}-sarc[0-9]{4},savedgame'
+                             r'|[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}_[0-9]{6}')
+XBOX_KEPT_WHY = {'xbox_header_blob_only', 'platform_json_only', 'xbox_not_a_save', 'platform_no_saves', 'xbox_not_story',
+                 'file_web_page', 'xbox_unknown_version', 'xbox_unknown_flags'}
+
+
+def xbox_kept_part(name, data=b''):
+    """Whether name (a file's name, or a folder's path), or a zip's members, are what Save Garage writes in an Xbox
+    download or backup folder."""
+    paths = [str(name or '')]
+    if data[:4] in (b'PK\x03\x04', b'PK\x05\x06'):
+        try:
+            paths += ['/'.join(p) for p, _ in zip_members(data)[1]]
+        except (X.XboxSaveError, ValueError, OSError):
+            pass
+    for path in paths:
+        parts = [p for p in path.replace('\\', '/').split('/') if p]
+        if any(p.lower() in XBOX_KEPT_DIRS or _XBOX_KEPT_PART.fullmatch(p.lower()) for p in parts[:-1]):
+            return True
+        if parts and (parts[-1].lower() in XBOX_KEPT_FILES or _XBOX_KEPT_PART.fullmatch(parts[-1].lower())):
+            return True
+    return False
+
+
 def inspect(name, data):
+    """inspect_upload(name, data), and when what it says can't be opened is a part of an Xbox download or backup Save
+    Garage made (xbox_kept_part, 1.58.0): why xbox_download_part, and 'whyBefore' the code it had."""
+    out = inspect_upload(name, data)
+    if not out['supported'] and out.get('why') in XBOX_KEPT_WHY and xbox_kept_part(name, bytes(data)):
+        out['whyBefore'], out['why'] = out['why'], 'xbox_download_part'
+    return out
+
+
+def inspect_upload(name, data):
     """What an upload is, without the key values: {'kind', 'platform', 'platforms', 'saves': [...], ...}. kind: jsav
     (a decrypted PS5 save), asav (a container: PS5, or Xbox format), slayer (a GarlicSaves chives.dat), xbox-zip (Save
     Game Data and Save Game Header blobs), profile (a VIctory profile zip), backup (a title-folder backup), ps5-zip (a
