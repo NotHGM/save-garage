@@ -8905,5 +8905,9 @@
 "{0} added cars share their record number with another vehicle.": "Добавленных машин с общим номером записи: {0}.",
 "Number {0}": "Номер {0}",
 "Leave the numbers": "Оставить номера",
-"Give each its own number": "Дать каждой свой номер"
+"Give each its own number": "Дать каждой свой номер",
+"Its livery is another model’s:": "Её ливрея от другой модели:",
+"It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Она попадёт в сохранение ровно такой, какой её поделились, но игра может не показать на этой машине ливрею другой модели. Если её не видно, выберите одну из собственных ливрей машины в Тюнинг-мастерской.",
+"It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Ею поделились на полицейской спецификации, и она попадёт в сохранение на ней: игра считает её полицейской машиной, а на полицейской спецификации её нельзя заправить и тюнинговать.",
+"Police spec on this model hasn’t been tested on a PS5 yet.": "Полицейская спецификация этой модели ещё не проверена на PS5."
 }

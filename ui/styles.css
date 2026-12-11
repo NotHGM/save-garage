@@ -5123,6 +5123,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .w3e-note.is-warn { border-color: color-mix(in srgb, var(--sg-sign-yellow-text) 55%, transparent); }
 .w3e-note.is-warn > .icon { color: var(--sg-sign-yellow-text); }
 .vsh-park p { margin: 0; }
+.vsh-livery > div, .vsh-pspec > div { display: grid; gap: .3rem; }
 /* the Garage with Share & import has seven tabs: one row cuts "Garages and properties" mid-word, so two even rows (4 + 3) */
 @media (min-width: 781px) {
   .ga-tabs:not(.wd-tabs):has(> .ga-tab:nth-child(7):last-child) { grid-template-columns: repeat(12, minmax(0, 1fr)); }

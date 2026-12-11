@@ -8905,5 +8905,9 @@
 "{0} added cars share their record number with another vehicle.": "Eklenen {0} araç kayıt numarasını başka bir araçla paylaşıyor.",
 "Number {0}": "Numara {0}",
 "Leave the numbers": "Numaraları bırak",
-"Give each its own number": "Her birine kendi numarasını ver"
+"Give each its own number": "Her birine kendi numarasını ver",
+"Its livery is another model’s:": "Kaplaması başka bir modele ait:",
+"It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Paylaşıldığı gibi aynen eklenir, ancak oyun başka bir modelin kaplamasını bu arabada göstermeyebilir. Görünmezse Mod dükkânı’ndan arabanın kendi kaplamalarından birini seçin.",
+"It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Polis özelliğiyle paylaşıldı ve öyle eklenir: oyun onu polis arabası sayar, polis özelliğindeyken yakıt almaz ve mod kabul etmez.",
+"Police spec on this model hasn’t been tested on a PS5 yet.": "Bu modelde polis özelliği henüz bir PS5’te denenmedi."
 }

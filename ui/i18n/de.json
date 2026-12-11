@@ -8905,5 +8905,9 @@
 "{0} added cars share their record number with another vehicle.": "{0} hinzugefügte Autos teilen ihre Datensatznummer mit einem anderen Fahrzeug.",
 "Number {0}": "Nummer {0}",
 "Leave the numbers": "Nummern lassen",
-"Give each its own number": "Jedem eine eigene Nummer geben"
+"Give each its own number": "Jedem eine eigene Nummer geben",
+"Its livery is another model’s:": "Seine Lackierung gehört zu einem anderen Modell:",
+"It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Es kommt genau so hinein, wie es geteilt wurde, aber das Spiel zeigt die Lackierung eines anderen Modells auf diesem Auto vielleicht nicht. Falls nicht, wähle in der Tuningwerkstatt eine seiner eigenen Lackierungen.",
+"It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Es wurde auf seiner Polizei-Spec geteilt und kommt so hinein: Das Spiel behandelt es als Polizeiauto, und auf der Polizei-Spec tankt es nicht und nimmt keine Mods.",
+"Police spec on this model hasn’t been tested on a PS5 yet.": "Die Polizei-Spec ist auf diesem Modell noch nicht auf einer PS5 getestet."
 }

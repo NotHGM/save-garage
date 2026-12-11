@@ -8905,5 +8905,9 @@
 "{0} added cars share their record number with another vehicle.": "追加した車{0}台が、別の車両とレコード番号を共有しています。",
 "Number {0}": "番号 {0}",
 "Leave the numbers": "番号をそのままにする",
-"Give each its own number": "それぞれに固有の番号を付ける"
+"Give each its own number": "それぞれに固有の番号を付ける",
+"Its livery is another model’s:": "このラッピングは別のモデルのものです:",
+"It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "共有されたとおりに追加されますが、ゲームはこの車に別のモデルのラッピングを表示しないことがあります。表示されない場合は、カスタムショップでこの車自身のラッピングを選んでください。",
+"It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "警察スペックのまま共有されたため、警察スペックで追加されます: ゲームはパトカーとして扱い、警察スペックでは給油もカスタムもできません。",
+"Police spec on this model hasn’t been tested on a PS5 yet.": "このモデルの警察スペックはまだPS5でテストされていません。"
 }

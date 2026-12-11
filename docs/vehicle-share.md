@@ -18,7 +18,8 @@ car is the part of those that makes it *that* car:
 
 | Field  | Meaning |
 |--------|---------|
-| model  | The record's model, 8 hex digits (`16186345` is the Chavos XS). The spec is always `joaat(<model>_base_spec)`. |
+| model  | The record's model, 8 hex digits (`16186345` is the Chavos XS). The spec is `joaat(<model>_base_spec)`, unless `spec` says otherwise. |
+| spec   | Optional (1.58.0): `"police"` when the record is on the model's police spec (`<model>_police_spec`, one of the 24 models Save Garage has one for). Left out for the base spec, so every older code and file is a base-spec car. |
 | preset | `OriginalPresets`, the configuration preset the car was built from; `00000000` for none. |
 | name   | The phone app's name (Scooter Bros, Rename): `NameOptions1` and `NameOptions2`, a word each from the game's 56 + 63 words (`VEH_NAME_n`, `VEH_LAST_NAME_n`; [vehiclenames.py](../engine/vehiclenames.py)), as the word's label hash, `00000000` for none. Either column can hold a word of either list ("Dragway Turbo" is two first words). |
 | plate  | The record's plate, 8 characters as they are laid out (`A-Z`, `0-9`, spaces; `"GT3  RSS"`), or the game's placeholder `"BOB  RU "` / `"BOB  RU\u0000"`: the record holds no plate and the game picks one. |
@@ -57,6 +58,7 @@ digits only, nothing a chat's markdown changes, and its length exact (no padding
 | | item: where the car has part words whose mod-shop item goes at this slot (`ROWITEMS`, the Mod shop's item of a part word in a slot), `0` and its place among them (one bit when there is one); else where it is the item of any of the car's part words, `10` (or `0` when the first choice had nothing) and its place among those; else `11` and a ref against SGV1's `ITEMS` followed by the set's. A choice with nothing in it isn't written |
 | 1 | equipped |
 | 1 (+γ) | 0 for a quantity of 1, or 1 and γ(quantity − 2) |
+| (1) | since 1.58.0, only for a car on its police spec: one `1` bit after the rows. A code without it (every code before 1.58.0) is a base-spec car; nothing else may follow. Save Garage 1.57.0 refuses a code with it (`share_bad_code`, bits left over) |
 
 A **ref** is the value's place in the table, as far as the code's table set goes (`n` entries), in as many bits as `n`
 has; the place `n` itself is the escape, followed by the value's 32 bits. The tables are in
@@ -178,7 +180,8 @@ A UTF-8 JSON file, named `<something>.sgvehicle.json`, of at most 1 MB:
 }
 ```
 
-- `vehicles`: 1 to 40 cars (a whole garage). Each has every field of the table above, read as strictly as a code.
+- `vehicles`: 1 to 40 cars (a whole garage). Each has every field of the table above (`spec` only when it is
+  `"police"`), read as strictly as a code.
 - `label` (the model as the sender saw it) and `note` are optional, only for people reading the file: plain text, at
   most 100 characters, no control characters or angle brackets.
 - Any other field is `share_bad_file`; another `version` is `share_version`; more than 40 cars or 1 MB is
@@ -237,6 +240,28 @@ A code or a file comes from someone else, so it never goes into a save directly:
    `verify_failed` and nothing is written.
 
 Applying the same import again with the spot it took changes nothing (the spot holds that car already).
+
+## Liveries and the police spec (1.58.0)
+
+Discord, 1.57.0 ("Police sultan"): a shared Police Sultan with a police livery imported, but the car didn't keep the
+livery. What Save Garage carries and writes, checked on every shareable car of three players' and the owner's saves
+(44 cars shared and read back, 19 imported into another save and shared again, identical):
+
+- A livery is one part word of the record (the Livery slot), and a code carries every part word in its order; the
+  import writes exactly those words, the rows under the car (a bought livery's row too) and the preset. A Sultan's
+  record goes in byte for byte as it was shared, but for its plate, number and footer.
+- The Sultan has no police spec and none of the game's police liveries: its own are six rally and paint-job liveries.
+  A police department's livery on a Sultan (the Vice City Police livery of the '19 Buffalo, say) can only be another
+  model's part, put there with Parts from other cars or the Mod shop's Force (both experimental, untested on a PS5),
+  and whether the game draws another model's livery is not known. The import card says so now (`notes`,
+  `livery_other`: the livery's name and the models it belongs to) instead of saying nothing: it goes in as shared, and
+  if it doesn't show, one of the car's own liveries can be picked in the Mod shop. Nothing is dropped or changed.
+- What a code did NOT carry up to 1.57.0 is the record's **spec**: a car on its model's police spec (the game's police
+  build, POLICE SPEC in `engine/garage.py`, which gives a police car its siren) went in on the base spec. Since 1.58.0
+  it carries `"spec": "police"` and goes in on the police spec, checked when it is read back; the card says so
+  (`police_spec`, with the crash warning for the two models a PS5 reported crashing on it). A code made by 1.57.0 or
+  earlier has no spec, so such a car still goes in on the base spec; share it again from 1.58.0. A record on a spec
+  that is neither (`dropped.spec`) goes in on the base spec, as before.
 
 ## PS5 test
 
