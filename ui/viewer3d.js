@@ -1248,10 +1248,12 @@ export class Viewer {
   wake() {
     if (this.drawRaf || !this.renderer || this.lost || typeof requestAnimationFrame !== 'function') return;
     this.drawRaf = requestAnimationFrame(now => {
-      this.drawRaf = 0;
-      if (!this.renderer || this.lost) return;
+      if (!this.renderer || this.lost) { this.drawRaf = 0; return; }
       let more = false;
+      // a render() asked for by onTick (a camera move's 'change') is drawn below, in this frame: drawRaf stays set
+      // until then, so it doesn't ask for another frame as well
       try { more = !!this.onTick?.(now); } catch (e) { console.error('3D view:', e); }
+      this.drawRaf = 0;
       if (this.dirty) { this.dirty = false; this.draw(); }
       if (more) this.wake();
     });
@@ -2007,8 +2009,11 @@ export class Showroom extends Viewer {
       if (!this.renderer) return;
       // each side lit for 320 ms, then the other: about 1.6 flashes a second a side, under WCAG 2.3.1's three
       if (this.sirens.on && !REDUCED()) this.lightUp(Math.floor((performance.now() - this.sirens.t0) / 160) % 4 < 2 ? 0 : 1);
+      // one draw a frame (GitHub #299): a turn of the turntable draws through the controls' 'change' listener, so the
+      // frame is drawn here only when it didn't (the light bars flashing on a car standing still)
+      const drawn = this.frameInfo.frames;
       this.controls.update();
-      this.render();
+      if (this.frameInfo.frames === drawn) this.render();
       if ((this.spin || (this.sirens.on && !REDUCED() && this.sirens.pattern !== 'steady')) && document.visibilityState !== 'hidden') this.raf = requestAnimationFrame(step);
     };
     this.raf = requestAnimationFrame(step);
