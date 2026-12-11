@@ -2,7 +2,8 @@
 # the additional terms in NOTICE. See LICENSE.
 """GarlicSaves client: decrypt, encrypt and transfer-key derivation, and the sign-in that gets this installation its
 worker key. Uses curl because Cloudflare blocks Python's own HTTP fingerprint."""
-import errno, json, math, select, subprocess, sys, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
+import email.utils, errno, json, math, select, subprocess, sys, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 import curlshim
 import winpath
@@ -39,6 +40,16 @@ SIGNIN_LIMIT = 600              # seconds a sign-in waits for the user at most (
 SIGNIN_EVERY = 3                # the fewest seconds between two checks, whatever interval GarlicSaves asks for
 SIGNIN_SLOWER = 5               # seconds added to the interval each time GarlicSaves asks to slow down (HTTP 429)
 SIGNIN_MISSES = 3               # checks in a row that may get no answer, or a 5xx, before the sign-in gives up
+# 1.59.0: a 429 to the code request (POST /api/v1/device/code: GarlicSaves allows 20 an hour per network, docs) with a
+# Retry-After of at most this many seconds is waited out, with a countdown, and the code asked for once more; a longer
+# wait, or none given, ends the sign-in (rate_limited) at once. Never more than one request again: each press of Sign in
+# that GarlicSaves turns away counts against the network's allowance, and can keep the limit on.
+SIGNIN_RETRY_MAX = 60
+CODE_PATH = '/api/v1/device/code'
+# 1.59.0: the signed-in account (GET /api/v1/account with the worker key, garlicsaves.com/api/docs, read as GarlicSaves'
+# own GarlicTransfer reads it: electron/priority_queue.cjs, parseAccount). Only its username and whether it has Priority
+# now are kept (account()); billing dates, the plan's kind and renewal are never kept or shown.
+ACCOUNT_PATH = '/api/v1/account'
 # What the sign-in accepts from GarlicSaves. A worker key or device code is printable ASCII without spaces, quotes or
 # backslashes (it goes in a header, and to curl on its standard input); the code the user types is letters, digits,
 # hyphens and spaces; an installation ID letters, digits and ._:-
@@ -390,10 +401,10 @@ class SignInError(GarlicError):
     doesn't understand) or cancelled. status: the HTTP status of the answer it stopped at, if any. Its text is these two
     only, never GarlicSaves' words, which could quote a key. detail: for unreachable and tls_revocation_check, what
     curl did (Garlic.diagnose: its exit code and scrubbed words, which curl, whether a proxy was used), for Show
-    details; never in the text."""
+    details; never in the text. wait: for rate_limited, the seconds GarlicSaves' Retry-After asked for, when it gave one."""
 
-    def __init__(self, code, status=None, detail=None):
-        self.code, self.status, self.detail = code, status, detail
+    def __init__(self, code, status=None, detail=None, wait=None):
+        self.code, self.status, self.detail, self.wait = code, status, detail, wait
         super().__init__('GarlicSaves sign-in: %s%s' % (code, ' (HTTP %d)' % status if status is not None else ''))
 
 
@@ -536,10 +547,23 @@ DOWN_TRIES = 4      # tries in a row of a job's request (_submit), status check 
                     # get a 5xx, or no answer at all, before Unavailable or NetworkError ends it
 
 
-def retry_after(value):
-    """The seconds a Retry-After header asks for (its number-of-seconds form), or None."""
+def retry_after(value, dates=False, now=None):
+    """The seconds a Retry-After header asks for (its number-of-seconds form), or None. dates: its HTTP-date form too
+    (seconds from now, `now` a time.time(), 0 for a date already past), as the sign-in reads it (1.59.0)."""
     v = (value or '').strip()
-    return int(v) if re.fullmatch(r'[0-9]{1,7}', v) else None
+    if re.fullmatch(r'[0-9]{1,7}', v):
+        return int(v)
+    if not dates or not v or len(v) > 64:
+        return None
+    try:
+        t = email.utils.parsedate_to_datetime(v)
+    except (TypeError, ValueError, IndexError, OverflowError):
+        return None
+    if t is None:
+        return None
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return max(0, math.ceil(t.timestamp() - (time.time() if now is None else now)))
 
 
 def _json_object(body):
@@ -578,6 +602,34 @@ def _credentials(ans, status):
     if not valid_key(key) or not isinstance(inst, str) or not INSTALL_RE.fullmatch(inst):
         raise SignInError('bad_answer', status)
     return {'worker_key': key, 'installation_id': inst, 'username': clean_username(ans.get('username'))}
+
+
+def _iso_time(v):
+    """An ISO 8601 date and time from GarlicSaves as a time.time() value; None for null; False when it isn't one."""
+    if v is None:
+        return None
+    if not isinstance(v, str) or not 0 < len(v) <= 64:
+        return False
+    try:
+        t = datetime.fromisoformat(v.strip().replace('Z', '+00:00').replace('z', '+00:00'))
+    except ValueError:
+        return False
+    return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).timestamp()
+
+
+def parse_account(ans, now=None):
+    """GET /api/v1/account's answer, read as GarlicTransfer reads it (electron/priority_queue.cjs, parseAccount and
+    membership): {'username', 'priority'}, priority True only while the account has GarlicSaves Priority (its "supporter"
+    true, and its "supporter_until" null or still to come). None when the answer isn't one Save Garage understands (no
+    username, "supporter" not true or false, a "supporter_until" that isn't a date): then nothing is said, never guessed."""
+    if not isinstance(ans, dict):
+        return None
+    name = clean_username(ans.get('username'))
+    until = _iso_time(ans.get('supporter_until'))
+    if not name or not isinstance(ans.get('supporter'), bool) or until is False:
+        return None
+    now = time.time() if now is None else now
+    return {'username': name, 'priority': ans['supporter'] and (until is None or until > now)}
 
 
 class Derivation:
@@ -1636,17 +1688,32 @@ class Garlic:
             ans = None
         return status, headers, ans if isinstance(ans, dict) else None
 
-    def sign_in(self, on_code, stop, name=DEVICE_NAME, limit=None, clock=time.monotonic):
+    def sign_in(self, on_code, stop, name=DEVICE_NAME, limit=None, clock=time.monotonic, on_wait=None):
         """Sign this installation in to GarlicSaves, as GarlicTransfer 0.4.0 does (electron/device_auth.cjs): ask for a
         code (POST /api/v1/device/code with the installation's name), hand it to on_code(user_code, verification_uri,
         seconds left) for the user to enter on GarlicSaves, then check (POST /api/v1/device/token) every
         max(SIGNIN_EVERY, interval) seconds until they approve it: authorization_pending (HTTP 202) waits on, HTTP 429
         slows down. Gives up after `limit` seconds (SIGNIN_LIMIT) or when the code expires, whichever is sooner.
         stop: a threading.Event that cancels it. Returns {'worker_key', 'installation_id', 'username'}, every field
-        checked; anything else raises SignInError. Of GarlicSaves' answers nothing but those fields is kept or shown."""
+        checked; anything else raises SignInError. Of GarlicSaves' answers nothing but those fields is kept or shown.
+        A 429 to the code request (1.59.0): a Retry-After of at most SIGNIN_RETRY_MAX seconds is waited out (on_wait(seconds)
+        is told first, for the countdown; stop cancels the wait) and the code asked for ONCE more; a longer one, none, or
+        a second 429 raises SignInError('rate_limited', 429, wait=its Retry-After or None)."""
         limit = SIGNIN_LIMIT if limit is None else limit
+        body = {'name': str(name)[:64]}
+        status, headers, ans = self._device(CODE_PATH, body)
+        if status == 429:
+            wait = retry_after(headers.get('retry-after'), dates=True)
+            if wait is None or wait > SIGNIN_RETRY_MAX:
+                raise SignInError('rate_limited', status, wait=wait)
+            if on_wait is not None:
+                on_wait(wait)
+            if stop.wait(wait):
+                raise SignInError('cancelled')
+            status, headers, ans = self._device(CODE_PATH, body)          # the one try again, never more
+            if status == 429:
+                raise SignInError('rate_limited', status, wait=retry_after(headers.get('retry-after'), dates=True))
         start = clock()
-        status, headers, ans = self._device('/api/v1/device/code', {'name': str(name)[:64]})
         if not 200 <= status < 300:
             raise SignInError('rate_limited' if status == 429 else 'unavailable' if status >= 500 else 'bad_answer', status)
         a = ans or {}
@@ -1693,6 +1760,25 @@ class Garlic:
             if word in DENIED or status == 403 and ans is not None:
                 raise SignInError('refused', status)
             raise SignInError('bad_answer', status)
+
+    def account(self, now=None):
+        """The signed-in account (1.59.0): GET /api/v1/account with the worker key and the installation ID, as
+        GarlicSaves' own GarlicTransfer asks for it. Returns parse_account()'s {'username', 'priority'}, or None for any
+        answer but a 200 Save Garage understands, or none at all. Read only: it changes nothing at GarlicSaves, and its
+        answer never marks the key refused (refused()), never starts a rate limit and never counts in health: a check of
+        the account isn't a job. NotSignedIn without a key."""
+        try:
+            status, _headers, body = self._curl(['-H', 'Accept: application/json', self.server + ACCOUNT_PATH], timeout=30)
+        except NotSignedIn:
+            raise
+        except (GarlicError, subprocess.SubprocessError, OSError):
+            return None
+        if status != 200 or len(body) > 65536:
+            return None
+        try:
+            return parse_account(json.loads(body), now)
+        except ValueError:
+            return None
 
     # ---- transfer key derivation ----
     # GarlicSaves hands its queued jobs to worker consoles oldest first, and has no way to call a job off. So a second

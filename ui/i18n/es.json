@@ -9332,5 +9332,22 @@
 "In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.": "En Cambio de NPC, elige a Lucia o Jason, activa las Opciones experimentales si te lo pide y luego haz clic en Elegir en un personaje.",
 "Leave Her clothes, in the outfit she wears ticked to wear her outfit too.": "Deja marcado Su ropa, en el conjunto que lleva para que también lleve su conjunto.",
 "To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.": "Para deshacerlo, vuelve a abrir Cambio de NPC y haz clic en Devolver a Lucia su propio aspecto, luego guarda y envía la partida de vuelta.",
-"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "Qué partes cambian, devolver el aspecto propio y el cambio del modelo del jugador están en Cambio de NPC, junto con todos los cambios de aspecto."
+"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "Qué partes cambian, devolver el aspecto propio y el cambio del modelo del jugador están en Cambio de NPC, junto con todos los cambios de aspecto.",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves está limitando los inicios de sesión desde tu red",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves está limitando ahora mismo las solicitudes de inicio de sesión desde tu red. Si usas una VPN o una red Wi-Fi compartida, también cuentan los demás que están en ella.",
+"Wait a few minutes, then press Sign in once.": "Espera unos minutos y luego pulsa Iniciar sesión una sola vez.",
+"Pressing it again resets the wait.": "Pulsarlo de nuevo reinicia la espera.",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves está ocupado con inicios de sesión desde tu red",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves nos pidió esperar {0} s antes de pedir un código nuevo.",
+"You can press Sign in again in {0} s.": "Puedes volver a pulsar Iniciar sesión dentro de {0} s.",
+"You can press Sign in again in about {0} min.": "Puedes volver a pulsar Iniciar sesión dentro de unos {0} min.",
+"Your GarlicSaves account": "Tu cuenta de GarlicSaves",
+"Priority": "Prioridad",
+"Sign out of GarlicSaves": "Cerrar sesión en GarlicSaves",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "Save Garage cerrará la sesión en GarlicSaves en cuanto termine la tarea.",
+"Stay signed in": "Mantener la sesión",
+"You can sign out on the computer Save Garage runs on.": "Puedes cerrar sesión en el equipo donde se ejecuta Save Garage.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "Cerrar sesión olvida la clave en este equipo, así que puedes iniciar sesión con otra cuenta de GarlicSaves. GarlicSaves no ofrece a las apps ninguna forma de anular una clave, así que Save Garage solo la olvida.",
+"Priority comes with the GarlicSaves account you sign in with.": "La Prioridad va con la cuenta de GarlicSaves con la que inicias sesión.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Hay una tarea en curso que todavía necesita tu sesión de GarlicSaves, así que Save Garage no cerrará la sesión a mitad de ella. ¿Cerrar sesión en cuanto termine?"
 }

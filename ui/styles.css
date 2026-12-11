@@ -73,6 +73,11 @@ button { -webkit-tap-highlight-color: transparent; }
   background: rgb(16 15 39 / .72); border: 1px solid var(--sg-line-2); color: var(--sg-text-2); font-size: var(--sg-text-label); white-space: nowrap;
 }
 .pill b { color: var(--sg-text-1); font-weight: 600; }
+/* 1.59.0: the GarlicSaves pill opens the Sign in step, where the account and Sign out of GarlicSaves are */
+.pill-btn { font: inherit; font-size: var(--sg-text-label); cursor: pointer; }
+.pill-btn:hover { border-color: var(--sg-text-3); color: var(--sg-text-1); }
+.gs-account .gs-priority { margin-left: .4rem; vertical-align: middle; }
+.signout-after { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2); justify-content: space-between; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sg-text-3); flex: none; display: inline-block; }
 .dot.ok { background: var(--sg-ok); box-shadow: 0 0 6px rgb(53 194 109 / .8); }
 .dot.wait { background: var(--sg-wait); box-shadow: 0 0 6px rgb(246 215 50 / .7); }

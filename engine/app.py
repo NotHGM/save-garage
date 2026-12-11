@@ -2013,30 +2013,40 @@ def run_tool(args, timeout=120):
 # user approves it on GarlicSaves), done or error (with the reason and HTTP status). Each run has a number, so a run that
 # was cancelled or replaced changes nothing when it ends.
 # detail: for an unreachable GarlicSaves, what curl did (garlic.Garlic.diagnose, scrubbed), for Show details (GitHub #190).
+# 1.59.0: status cooling while a 429 to the code request is waited out (garlic.Garlic.sign_in: once, a Retry-After of at
+# most garlic.SIGNIN_RETRY_MAX s), until: then when that wait ends. retryAt: after a sign-in GarlicSaves rate-limited,
+# the time.monotonic() before which Sign in asks GarlicSaves for nothing (its Retry-After, else SIGNIN_RATE_GUARD): a
+# press GarlicSaves turns away counts against this network's allowance, and can keep the limit on.
 SIGNIN = {'run': 0, 'status': 'idle', 'code': None, 'link': None, 'until': None, 'error': None, 'http': None, 'detail': None,
-          'stop': None}
+          'stop': None, 'retryAt': None}
+SIGNIN_RATE_GUARD = 60
 # the jobs that go through GarlicSaves (the key relay, decrypt, encrypt): refused with not_signed_in without a key
 NEEDS_SIGNIN = ('/api/pair', '/api/download', '/api/retry-decrypt', '/api/patch', '/api/patch-many', '/api/upload', '/api/cloud-fix',
                 '/api/decrypt-slot', '/api/send-prep')
 
 
 def signin_start():
-    """Start signing in to GarlicSaves, unless a sign-in is already under way."""
+    """Start signing in to GarlicSaves, unless a sign-in is already under way, or GarlicSaves rate-limited the last one
+    and its wait isn't over (retryAt): then nothing is asked of GarlicSaves, and the page keeps its card and countdown.
+    Only the user's own press of Sign in comes here (POST /api/signin): no timer, retry or page load asks for a code."""
     with LOCK:
-        if SIGNIN['status'] in ('starting', 'waiting'):
+        if SIGNIN['status'] in ('starting', 'waiting', 'cooling'):
+            return
+        if SIGNIN['status'] == 'error' and SIGNIN['retryAt'] and time.monotonic() < SIGNIN['retryAt']:
             return
         stop = threading.Event()
         SIGNIN.update(run=SIGNIN['run'] + 1, status='starting', code=None, link=None, until=None, error=None, http=None, detail=None,
-                      stop=stop)
+                      stop=stop, retryAt=None)
         run = SIGNIN['run']
     threading.Thread(target=signin_run, args=(run, stop), daemon=True).start()
 
 
-def signin_end(run, status, error=None, http=None, detail=None):
+def signin_end(run, status, error=None, http=None, detail=None, wait=None):
     with LOCK:
         if SIGNIN['run'] == run:
             SIGNIN.update(status=status, code=None, link=None, until=None, error=error, http=http,
-                          detail=scrub(detail)[:1200] if detail else None)
+                          detail=scrub(detail)[:1200] if detail else None,
+                          retryAt=time.monotonic() + (SIGNIN_RATE_GUARD if wait is None else wait) if error == 'rate_limited' else None)
 
 
 def signin_run(run, stop):
@@ -2047,13 +2057,18 @@ def signin_run(run, stop):
         with LOCK:
             if mine():
                 SIGNIN.update(status='waiting', code=code, link=link, until=time.monotonic() + seconds)
+
+    def on_wait(seconds):                       # a 429 to the code request, waited out once (garlic.SIGNIN_RETRY_MAX)
+        with LOCK:
+            if mine():
+                SIGNIN.update(status='cooling', code=None, link=None, until=time.monotonic() + seconds)
     try:
-        got = G.sign_in(on_code, stop)
+        got = G.sign_in(on_code, stop, on_wait=on_wait)
     except garlic.SignInError as e:             # the reason and the HTTP status only, never GarlicSaves' words
         if e.code == 'cancelled':
             signin_end(run, 'idle')
         else:
-            signin_end(run, 'error', e.code, e.status, e.detail)
+            signin_end(run, 'error', e.code, e.status, e.detail, e.wait)
             if e.detail:                        # in the terminal too: before 1.56.0 nothing showed there (GitHub #190)
                 print('GarlicSaves sign-in: %s\n%s' % (e.code, scrub(e.detail)), file=sys.stderr, flush=True)
         return
@@ -2069,6 +2084,7 @@ def signin_run(run, stop):
             signin_end(run, 'error', 'not_saved')
             return
         SIGNIN.update(status='done', code=None, link=None, until=None, error=None, http=None, detail=None)
+    account_check()                             # the account's name and Priority, for the Sign in step
 
 
 def keep_signin(got):
@@ -2082,34 +2098,91 @@ def keep_signin(got):
 
 def signin_cancel():
     with LOCK:
-        if SIGNIN['status'] in ('starting', 'waiting'):
+        if SIGNIN['status'] in ('starting', 'waiting', 'cooling'):
             SIGNIN['stop'].set()
             SIGNIN.update(run=SIGNIN['run'] + 1, status='idle', code=None, link=None, until=None, error=None, http=None, detail=None)
 
 
+def key_in_use():
+    """Whether something running needs the GarlicSaves sign-in right now: a task, or a save decrypting in the background."""
+    return JOB['status'] == 'running' or bool(DECRYPTS['workers'] or DECRYPTS['queue'])
+
+
 def sign_out():
-    """Forget the GarlicSaves sign-in on this computer: its entry in config.json and its key. Refused while a job runs,
-    which may still need the key."""
+    """Sign out of GarlicSaves on this computer (POST /api/signout, this computer only): forget the sign-in's entry in
+    config.json (the worker key, the installation ID GarlicSaves gave with it, the username) and what Save Garage knows
+    of that account (ACCOUNT_INFO), so the next sign-in can be another account. GarlicSaves documents no way to end an
+    installation's key from the app (garlicsaves.com/api/docs, 11 Dec 2026), so nothing is sent: the key is only
+    forgotten here. Save Garage's own install ID (installtoken.py, install-token.json) is not the account's and stays.
+    Refused with busy while a task or a background decrypt runs (key_in_use), which may still need the key."""
     with LOCK:
-        if JOB['status'] == 'running':
+        if key_in_use():
             raise Fail('busy')
         signin_cancel()
         save_config(remove=(SIGNED_IN,))
         ACCOUNT['signin'] = None
         G.set_signin(DEV_KEY, None)
         SIGNIN.update(status='idle', error=None, http=None, detail=None)
+        ACCOUNT_INFO.update(run=ACCOUNT_INFO['run'] + 1, info=None, at=None, busy=False)
+
+
+# 1.59.0: the signed-in account as GarlicSaves gives it (garlic.Garlic.account, GET /api/v1/account): its username and
+# whether it has Priority now, for the Sign in step. Asked by the engine, never by the page (no route of its own: the
+# demo answers the page from fixtures): at start-up (main, which sets live), after a sign-in, and when state.garlic is
+# read once what is known is ACCOUNT_EVERY old (ACCOUNT_RETRY after a check that got nothing). One check at a time; a
+# sign-out drops it.
+ACCOUNT_INFO = {'run': 0, 'info': None, 'at': None, 'busy': False, 'live': False}
+ACCOUNT_EVERY, ACCOUNT_RETRY = 6 * 3600, 15 * 60
+
+
+def account_check(force=True):
+    """Ask GarlicSaves about the signed-in account in the background, unless a check runs, there is no stored sign-in
+    (or a development key stands in), or (force False) the last one is recent."""
+    with LOCK:
+        a = ACCOUNT['signin']
+        if ACCOUNT_INFO['busy'] or not a or DEV_KEY or not G.key:
+            return
+        at = ACCOUNT_INFO['at']
+        if not force and at is not None and time.monotonic() - at < (ACCOUNT_EVERY if ACCOUNT_INFO['info'] else ACCOUNT_RETRY):
+            return
+        ACCOUNT_INFO.update(busy=True, at=time.monotonic())
+        run, key = ACCOUNT_INFO['run'], G.key
+
+    def go():
+        try:
+            info = G.account()
+        except Exception:
+            info = None
+        with LOCK:
+            if ACCOUNT_INFO['run'] != run:
+                return                          # signed out meanwhile: nothing of that account is kept
+            ACCOUNT_INFO['busy'] = False
+            if G.key == key:                    # still the key it asked with
+                ACCOUNT_INFO.update(info=info, at=time.monotonic())
+    threading.Thread(target=go, daemon=True).start()
 
 
 def garlic_state():
     """state.garlic for the page (docs/API.md): whether Save Garage is signed in to GarlicSaves, and how a sign-in is
     going. Never the key."""
     with LOCK:
-        a, s = ACCOUNT['signin'], dict(SIGNIN)
-    waiting = s['status'] == 'waiting'
-    return {'signedIn': bool(G.key), 'username': (a['username'] or None) if a and not DEV_KEY else None, 'stored': bool(a),
-            'devKey': bool(DEV_KEY), 'refused': G.refused(),
+        a, s, info = ACCOUNT['signin'], dict(SIGNIN), ACCOUNT_INFO['info']
+        in_use = key_in_use()
+    if ACCOUNT_INFO['live'] and a:
+        account_check(force=False)              # at most every ACCOUNT_EVERY (ACCOUNT_RETRY after a miss), in the background
+    waiting, cooling, now = s['status'] == 'waiting', s['status'] == 'cooling', time.monotonic()
+    mine = a and not DEV_KEY and not G.refused()
+    return {'signedIn': bool(G.key), 'username': (a['username'] or (info or {}).get('username') or None) if a and not DEV_KEY else None,
+            'stored': bool(a), 'devKey': bool(DEV_KEY), 'refused': G.refused(),
+            # 1.59.0: True only when GarlicSaves says the account has Priority now; None when it hasn't said (never guessed)
+            'priority': (info or {}).get('priority') if mine and info else None,
+            'inUse': in_use,                    # a task or a background decrypt needs the sign-in: Sign out waits for it
+            'here': bool(getattr(REQUEST, 'loopback', False)),   # Sign out works from this computer only
             'signin': {'status': s['status'], 'code': s['code'] if waiting else None, 'link': s['link'] if waiting else None,
-                       'expiresIn': max(0, math.ceil(s['until'] - time.monotonic())) if waiting and s['until'] else None,
+                       'expiresIn': max(0, math.ceil(s['until'] - now)) if waiting and s['until'] else None,
+                       'waitLeft': max(0, math.ceil(s['until'] - now)) if cooling and s['until'] else None,
+                       'retryIn': max(0, math.ceil(s['retryAt'] - now)) or None
+                       if s['status'] == 'error' and s['error'] == 'rate_limited' and s['retryAt'] else None,
                        'error': s['error'], 'http': s['http'], 'detail': s['detail'] if s['status'] == 'error' else None}}
 
 
@@ -8142,7 +8215,7 @@ class H(BaseHTTPRequestHandler):
         REQUEST.loopback = client.is_loopback
         path = urlsplit(self.path).path
         if not client.is_loopback and (path.startswith(('/api/local-', '/api/xbox-cloud/', '/api/worker/', '/api/mymods/hq')) or path in
-                ('/api/open-history', '/api/recover-slot', '/api/offline-backups', '/api/open-backup-slot')
+                ('/api/open-history', '/api/recover-slot', '/api/offline-backups', '/api/open-backup-slot', '/api/signout')
                 or (getattr(self, 'command', '') == 'POST' and path.startswith('/api/outfit-art'))   # writes to the data folder
                 or (STATE.get('localEdit') and path.startswith('/api/'))):
             return False
@@ -8858,7 +8931,7 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/signin/cancel':
                 signin_cancel()
                 return self._send(200, garlic_state())
-            if path == '/api/signout':                 # forget the GarlicSaves sign-in on this computer
+            if path == '/api/signout':                 # forget the GarlicSaves sign-in on this computer (this computer only)
                 sign_out()
                 return self._send(200, garlic_state())
             if not STATE.get('localEdit') and not STATE['console']:
@@ -9234,6 +9307,8 @@ def main():
     if open_ui:
         open_browser(url)
     UPDATER.start()
+    ACCOUNT_INFO['live'] = True
+    account_check()                             # the signed-in account's name and Priority (1.59.0), in the background
     srv.serve_forever()
     if RESTART.is_set():                           # Restart now: free the port, then start again (installs the update)
         srv.server_close()

@@ -9332,5 +9332,22 @@
 "In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.": "В «Замене на NPC» выбери Lucia или Jason, включи экспериментальные параметры, если попросят, затем нажми «Выбрать» у персонажа.",
 "Leave Her clothes, in the outfit she wears ticked to wear her outfit too.": "Оставь отмеченным пункт «Её одежда, в наряде, который на ней», чтобы она носила и свой наряд.",
 "To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.": "Чтобы отменить, снова открой «Замену на NPC» и нажми «Вернуть Lucia её собственную внешность», затем сохрани и отправь сохранение обратно.",
-"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "Какие части меняются, возврат собственной внешности и замена модели игрока находятся в «Замене на NPC», вместе со всеми заменами внешности."
+"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "Какие части меняются, возврат собственной внешности и замена модели игрока находятся в «Замене на NPC», вместе со всеми заменами внешности.",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves ограничивает входы из твоей сети",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves сейчас ограничивает запросы на вход из твоей сети. Если ты пользуешься VPN или общим Wi-Fi, запросы других людей в этой сети тоже считаются.",
+"Wait a few minutes, then press Sign in once.": "Подожди несколько минут, затем нажми «Войти» один раз.",
+"Pressing it again resets the wait.": "Повторное нажатие запускает ожидание заново.",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves занят входами из твоей сети",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves попросил нас подождать {0} с, прежде чем просить новый код.",
+"You can press Sign in again in {0} s.": "Снова нажать «Войти» можно через {0} с.",
+"You can press Sign in again in about {0} min.": "Снова нажать «Войти» можно примерно через {0} мин.",
+"Your GarlicSaves account": "Твой аккаунт GarlicSaves",
+"Priority": "Приоритет",
+"Sign out of GarlicSaves": "Выйти из GarlicSaves",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "Save Garage выйдет из GarlicSaves, как только задача завершится.",
+"Stay signed in": "Остаться в системе",
+"You can sign out on the computer Save Garage runs on.": "Выйти можно на компьютере, на котором работает Save Garage.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "При выходе ключ забывается на этом компьютере, и ты можешь войти с другим аккаунтом GarlicSaves. GarlicSaves не даёт приложениям способа отозвать ключ, поэтому Save Garage просто забывает его.",
+"Priority comes with the GarlicSaves account you sign in with.": "Приоритет прилагается к аккаунту GarlicSaves, с которым ты входишь.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Идёт задача, которой ещё нужен твой вход в GarlicSaves, поэтому Save Garage не выйдет посреди неё. Выйти, как только она завершится?"
 }

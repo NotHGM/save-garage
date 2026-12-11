@@ -9332,5 +9332,22 @@
 "In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.": "NPCスワップで Lucia か Jason を選び、求められたら実験的なオプションをオンにして、キャラクターの「選択」をクリックします。",
 "Leave Her clothes, in the outfit she wears ticked to wear her outfit too.": "彼女の衣装も着せるには、「彼女の服（着ている衣装に）」をチェックしたままにします。",
 "To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.": "元に戻すには、NPCスワップをもう一度開いて「Lucia本人の外観に戻す」をクリックし、保存してセーブデータを送り返します。",
-"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "変更する部分の選択、本人の外観に戻す操作、プレイヤーモデルの入れ替えは、すべての外観の入れ替えと一緒に NPCスワップ にあります。"
+"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "変更する部分の選択、本人の外観に戻す操作、プレイヤーモデルの入れ替えは、すべての外観の入れ替えと一緒に NPCスワップ にあります。",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSavesがあなたのネットワークからのサインインを制限しています",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSavesは現在、あなたのネットワークからのサインイン要求を制限しています。VPNや共有Wi-Fiを使っている場合は、同じネットワークの他の人の分も数えられます。",
+"Wait a few minutes, then press Sign in once.": "数分待ってから、サインインを一度だけ押してください。",
+"Pressing it again resets the wait.": "もう一度押すと待ち時間が最初からになります。",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSavesはあなたのネットワークからのサインインで混み合っています",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSavesから、新しいコードを求める前に{0}秒待つよう求められました。",
+"You can press Sign in again in {0} s.": "{0}秒後にもう一度サインインを押せます。",
+"You can press Sign in again in about {0} min.": "約{0}分後にもう一度サインインを押せます。",
+"Your GarlicSaves account": "あなたのGarlicSavesアカウント",
+"Priority": "Priority",
+"Sign out of GarlicSaves": "GarlicSavesからサインアウト",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "タスクが終わりしだい、Save GarageはGarlicSavesからサインアウトします。",
+"Stay signed in": "サインインしたままにする",
+"You can sign out on the computer Save Garage runs on.": "サインアウトは、Save Garageが動いているコンピューターで行えます。",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "サインアウトすると、このコンピューターのキーが消えるので、別のGarlicSavesアカウントでサインインできます。GarlicSavesにはアプリがキーを取り消す方法がないため、Save Garageはキーを消すだけです。",
+"Priority comes with the GarlicSaves account you sign in with.": "Priorityは、サインインに使うGarlicSavesアカウントに付いています。",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "タスクの実行中で、まだGarlicSavesのサインインが必要なため、Save Garageは途中でサインアウトしません。終わりしだいサインアウトしますか？"
 }

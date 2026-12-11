@@ -9335,5 +9335,22 @@
 "In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.": "在 NPC 换装中选择 Lucia 或 Jason，如有提示就开启实验性选项，然后点击某个角色的“选择”。",
 "Leave Her clothes, in the outfit she wears ticked to wear her outfit too.": "保持勾选“她的衣服（放进她身穿的服装）”，让她也穿上自己的服装。",
 "To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.": "要撤销，请再次打开 NPC 换装并点击“恢复 Lucia 自己的外观”，然后保存并把存档发回。",
-"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "要改变哪些部分、恢复自己的外观以及玩家模型替换，都和所有外观替换一起在 NPC 换装里。"
+"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "要改变哪些部分、恢复自己的外观以及玩家模型替换，都和所有外观替换一起在 NPC 换装里。",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves 正在限制来自你网络的登录",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves 现在正在限制来自你网络的登录请求。如果你在用 VPN 或共享 Wi-Fi，同一网络上其他人的请求也会算进去。",
+"Wait a few minutes, then press Sign in once.": "等几分钟，然后只按一次登录。",
+"Pressing it again resets the wait.": "再按一次会让等待重新开始。",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves 正忙于处理来自你网络的登录",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves 要求我们等待 {0} 秒后再申请新的代码。",
+"You can press Sign in again in {0} s.": "{0} 秒后可以再次按登录。",
+"You can press Sign in again in about {0} min.": "大约 {0} 分钟后可以再次按登录。",
+"Your GarlicSaves account": "你的 GarlicSaves 账号",
+"Priority": "优先",
+"Sign out of GarlicSaves": "退出 GarlicSaves 登录",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "任务一完成，Save Garage 就会退出 GarlicSaves 登录。",
+"Stay signed in": "保持登录",
+"You can sign out on the computer Save Garage runs on.": "你可以在运行 Save Garage 的电脑上退出登录。",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "退出登录会让这台电脑忘记密钥，这样你就可以用另一个 GarlicSaves 账号登录。GarlicSaves 没有给应用提供作废密钥的方法，所以 Save Garage 只是忘记它。",
+"Priority comes with the GarlicSaves account you sign in with.": "优先资格跟随你登录所用的 GarlicSaves 账号。",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "有任务正在运行，仍然需要你的 GarlicSaves 登录，所以 Save Garage 不会在中途退出登录。要在任务完成后立即退出登录吗？"
 }

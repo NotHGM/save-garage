@@ -601,9 +601,12 @@
     start_failed: 'the new version didn’t start', internal: 'something went wrong',
     tls_revocation_check: 'Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)'};
   const RELEASES = 'https://github.com/NotHGM/save-garage/releases';
+  // 1.59.0: GarlicSaves allows so many sign-in codes an hour per network (garlicsaves.com/api/docs: 20 per IP), so a
+  // 429 to the code request is about the network, not the sign-in's own jobs (RATE_LIMITED is about those)
+  const SIGNIN_LIMITED = 'GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.';
   // why a GarlicSaves sign-in stopped (state.garlic.signin.error; {0} is the HTTP status of GarlicSaves' answer)
   const SIGNIN_ERR = {
-    unreachable: ERR.garlic_unreachable, rate_limited: RATE_LIMITED, tls_revocation_check: ERR.tls_revocation_check,
+    unreachable: ERR.garlic_unreachable, rate_limited: SIGNIN_LIMITED, tls_revocation_check: ERR.tls_revocation_check,
     expired: 'The code expired before the sign-in was approved. Start again for a new code.',
     refused: 'GarlicSaves refused the sign-in. If you didn’t mean to turn it down, start again.',
     unavailable: 'GarlicSaves couldn’t handle the sign-in just now (HTTP {0}). Try again in a few minutes.',
@@ -719,6 +722,9 @@
       steps: ['Start the sign-in again for a new code.', 'Approve it on GarlicSaves within a few minutes.'], fix: {act: 'signin', label: 'Get a new code'}},
     signin_refused: {tone: 'warn', title: 'The sign-in was turned down', why: 'GarlicSaves says the sign-in was turned down.', steps: ['If you didn’t mean to, start the sign-in again.'], fix: {act: 'signin', label: 'Sign in again'}},
     signin_unavailable: {title: 'GarlicSaves couldn’t sign you in just now', why: null, steps: PB_WAIT_TRY, fix: {act: 'signin', label: 'Sign in again'}},
+    // 1.59.0: no button on the card: the Sign in button below it stays off until GarlicSaves' wait is over (retryIn)
+    signin_rate_limited: {tone: 'warn', title: 'GarlicSaves is limiting sign-ins from your network', why: null,
+      steps: ['Wait a few minutes, then press Sign in once.', 'Pressing it again resets the wait.']},
     signin_bad_answer: {title: 'GarlicSaves sent an answer Save Garage doesn’t understand', why: null, steps: ['Try again later.', 'If it keeps happening, update Save Garage.'], fix: {act: 'signin', label: 'Sign in again'}},
     signin_bad_link: {title: 'GarlicSaves sent a broken sign-in link', why: null, steps: ['Try again later.', 'If it keeps happening, update Save Garage.'], fix: {act: 'signin', label: 'Sign in again'}},
     signin_not_saved: {title: 'Save Garage couldn’t keep your sign-in', why: null, steps: ['Check that Save Garage’s folder can be written to. Don’t run it from inside a zip.', 'Sign in again.'], fix: {act: 'signin', label: 'Sign in again'}},
@@ -947,7 +953,7 @@
   // codes that say the same as another
   Object.assign(PB, {garlic_rate_limited: PB.key_rate_limited, garlic_key_disabled: PB.key_disabled, decrypt_bad_backup: PB.decrypt_bad, signin_unreachable: PB.garlic_unreachable,
     signin_tls_revocation_check: PB.tls_revocation_check,
-    signin_rate_limited: PB.key_rate_limited, enc_decrypt_bad: PB.enc_decrypt_failed, enc_decrypt_bad_backup: PB.enc_decrypt_failed,
+    enc_decrypt_bad: PB.enc_decrypt_failed, enc_decrypt_bad_backup: PB.enc_decrypt_failed,
     xbox_broker_timeout: PB.xbox_signed_out, xbox_broker_failed: PB.xbox_signed_out});
   // families: a code with no entry of its own gets its family's card, with the code's own ERR text as Why
   const PB_FAMILY = [
@@ -1667,6 +1673,9 @@
     const signin = st.garlic?.signin?.status;
     if (S.lastSignin && S.lastSignin !== 'done' && signin === 'done') signedIn();
     S.lastSignin = signin || null;
+    if (S.signoutAfter && (!st.garlic?.stored || (!running() && !st.garlic.inUse))) {   // the task it waited for is done
+      if (st.garlic?.stored) signOut(); else S.signoutAfter = false;
+    }
     trackRefusal(job);
     trackStall(job);
     // edits being saved make any export made before them out of date: its download goes (the destination picked stays).
@@ -1697,6 +1706,12 @@
     S.manualView = S.signinFor || null;
     S.signinFor = null; S.localError = null; S.mainKey = '';
     if (returnFile) setTimeout(() => autoPackReturn(S.state), 0);
+  }
+
+  // 1.59.0: sign out of GarlicSaves (POST /api/signout), then the Sign in step, ready for another account
+  function signOut() {
+    S.signoutAfter = false;
+    return act('/api/signout', {}, g => { if (S.state) S.state.garlic = g; S.signinFor = null; S.manualView = 'signin'; S.mainKey = ''; renderStatus(); renderRoute(); renderMain(); });
   }
 
   // show the sign-in step; back: the step that needed the sign-in, to return to once signed in; start: begin at once
@@ -1848,7 +1863,7 @@
       S.offline && !S.restarting ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>' : '',
       c ? `<span class="pill"><span class="dot ${st.paired ? 'ok' : 'wait'}"></span><b>${esc(c.name)}</b>${st.paired ? 'paired' : 'not paired'}</span>` : '<span class="pill"><span class="dot"></span>No PS5 selected</span>',
       net?.ok ? '' : `<span class="pill"><span class="dot ${net ? 'bad' : 'wait'}"></span>${net ? 'Decryption service offline' : 'Checking the decryption service'}</span>`,   // said only when it isn't online: a calmer top bar
-      sign ? `<span class="pill"><span class="dot ${sign[0]}"></span>${sign[1]}</span>` : ''
+      sign ? `<button type="button" class="pill pill-btn" data-act="go" data-view="signin" title="Your GarlicSaves account"><span class="dot ${sign[0]}"></span>${sign[1]}</button>` : ''
     ].join('');
     if (statusEl.dataset.html !== html) { statusEl.innerHTML = html; statusEl.dataset.html = html; }   // a live region: only real changes
   }
@@ -2279,7 +2294,7 @@
   // what the sign-in step (and the callouts on Pair and Download) show; the countdown is renderSigninLeft's
   const signinKey = st => {
     const g = st.garlic || {}, s = g.signin || {};
-    return [g.signedIn, g.username, g.stored, g.devKey, g.refused, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
+    return [g.signedIn, g.username, g.stored, g.devKey, g.refused, g.priority, g.inUse, g.here, S.signoutAfter, !!s.retryIn, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
       st.backupService?.available, st.backupService?.on, ownKey(st),
       st.pool?.available, st.pool?.keys, st.pool?.crypt, st.queueWait?.on, st.queueWait?.minutes, st.saveLine?.on, st.saveLine?.available].join(',');
   };
@@ -3399,21 +3414,21 @@
   function viewSignin() {
     const st = S.state, g = st.garlic || {}, s = g.signin || {};
     const chip = `${stepChip('signin', st)}`;
-    const busy = s.status === 'starting' || s.status === 'waiting';
+    const busy = s.status === 'starting' || s.status === 'waiting' || s.status === 'cooling';
     const err = s.status === 'error' ? `<div class="pb-host" data-pb-key="${esc('signin|' + s.error + '|' + (s.at || s.code || ''))}">${problemCard({code: 'signin_' + (s.error || 'internal'),
         detail: [Number.isInteger(s.http) ? 'HTTP ' + s.http : '', s.detail || ''].filter(Boolean).join('\n')},
       {ctx: {kind: 'signin', errText: () => signinError(s)}, steps: signinSteps(s)})}</div>` : '';
     if (g.signedIn && !busy) {
       return `
       <section class="title-card st3-head">${chip}<h1>Signed in to GarlicSaves</h1>
-        ${g.username ? `<p>GarlicSaves account: <strong data-no-i18n>${esc(g.username)}</strong></p>` : ''}
+        ${g.username ? `<p class="gs-account">GarlicSaves account: <strong data-no-i18n>${esc(g.username)}</strong>${g.priority === true ? ' <span class="chip gs-priority">Priority</span>' : ''}</p>` : ''}
         <p>Save Garage needs your sign-in to pair, download, save edits and send saves back.</p></section>
       <div class="stack st3-body">
         ${g.refused ? `<div class="pb-host" data-pb-key="signin-refused">${problemCard('key_disabled', {ctx: {kind: 'signin'}, noFix: true})}</div>` : `<p class="st3-done">${ic('check-circle')}<span>You’re signed in. Nothing more to do here.</span></p>`}
         ${err}
         <div class="row st3-go">${g.refused ? `<button class="btn primary" data-act="signin">${ic('sign-in', 1)}Sign in again</button>` : `<button class="btn primary" data-act="signin-done">Continue${ic('arrow-right', 1)}</button>`}
-          ${g.stored ? `<button class="btn" data-act="signout" ${running() ? 'disabled' : ''}>Sign out</button>` : ''}</div>
-        ${g.stored ? '<p class="note">Signing out only forgets the key on this computer.</p>' : ''}
+          ${g.stored ? `<button class="btn" data-act="signout" ${g.here === false || S.signoutAfter ? 'disabled' : ''}>Sign out of GarlicSaves</button>` : ''}</div>
+        ${g.stored ? signoutNotes(g) : ''}
         ${advanced('signinAdvanced', false, queueWaitSetting(st) + lineToggle(st) + backupToggle(st) + poolToggle(st))}
         ${ownFold(st)}
         ${jobBox('signin')}
@@ -3438,8 +3453,8 @@
         ${err}
         ${busy ? '' : st3Ready(['This computer is connected to the internet.', 'You can open a web page on this computer or on your phone.'])}
         ${busy ? `${waiting}
-        <div class="job" role="status"><div class="stage">${s.status === 'waiting' ? 'Waiting for you to approve the sign-in on GarlicSaves' : 'Asking GarlicSaves for a sign-in code…'}</div>
-          ${s.status === 'waiting' ? '<div class="detail" data-signin-left></div>' : ''}
+        <div class="job" role="status"><div class="stage">${s.status === 'waiting' ? 'Waiting for you to approve the sign-in on GarlicSaves' : s.status === 'cooling' ? 'GarlicSaves is busy with sign-ins from your network' : 'Asking GarlicSaves for a sign-in code…'}</div>
+          ${s.status === 'waiting' || s.status === 'cooling' ? '<div class="detail" data-signin-left></div>' : ''}
           <div class="bar"><span></span></div>
           <div class="row"><button class="link" data-act="signin-cancel">Cancel</button></div></div>` : `
         <div class="st3-steps"><ol class="how">
@@ -3448,7 +3463,8 @@
           <li><strong>Come back here.</strong><span class="path">Save Garage carries on by itself once you have approved the sign-in.</span></li>
         </ol></div>
         ${st3Trap('Keep this page open while you sign in.')}
-        <div class="row st3-go"><button class="btn primary" data-act="signin">${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>`}
+        <div class="row st3-go"><button class="btn primary" data-act="signin" ${s.retryIn ? 'disabled' : ''}>${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>
+        ${s.retryIn ? '<p class="note" data-signin-retry></p>' : ''}`}
         ${jobBox('signin')}
         ${busy ? '' : ownFold(st)}
         <details class="other-save adv st3-fold" data-keep="signinKey" ${S.keep.signinKey ? 'open' : ''}><summary>${ic('chevron-down')}Where your sign-in is kept</summary>
@@ -3456,12 +3472,25 @@
       </div>`;
   }
 
-  // the minutes left to enter the code, updated in place (the page polls every second)
+  // 1.59.0: under Sign out of GarlicSaves: what it does, a sign-out waiting for a task, and where Priority comes from.
+  // Only for people who already have Priority: nothing here offers or links to it (the owner's rule).
+  const signoutNotes = g => [
+    S.signoutAfter ? `<div class="callout signout-after" role="status"><span>Save Garage signs out of GarlicSaves as soon as the task is done.</span>
+      <button type="button" class="btn small" data-act="signout-keep">Stay signed in</button></div>` : '',
+    g.here === false ? '<p class="note">You can sign out on the computer Save Garage runs on.</p>' : '',
+    '<p class="note">Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.</p>',
+    '<p class="note">Priority comes with the GarlicSaves account you sign in with.</p>'].join('');
+
+  // the minutes left to enter the code, and the seconds GarlicSaves asked Save Garage to wait, updated in place (the
+  // page polls every second)
+  const waitText = n => n >= 120 ? `You can press Sign in again in about ${Math.ceil(n / 60)} min.` : `You can press Sign in again in ${Math.max(1, n)} s.`;
   function renderSigninLeft() {
-    const el = $('[data-signin-left]'), s = S.state?.garlic?.signin;
-    if (!el || !s) return;
-    const t = s.expiresIn != null ? `The code expires in ${Math.max(1, Math.ceil(s.expiresIn / 60))} min.` : '';
-    if (el.dataset.en !== t) { el.textContent = t; el.dataset.en = t; }
+    const s = S.state?.garlic?.signin;
+    if (!s) return;
+    const put = (el, t) => { if (el && el.dataset.en !== t) { el.textContent = t; el.dataset.en = t; } };
+    put($('[data-signin-left]'), s.status === 'cooling' ? (s.waitLeft ? `GarlicSaves asked us to wait ${s.waitLeft} s before asking for a new code.` : 'Asking GarlicSaves for a sign-in code…')
+      : s.expiresIn != null ? `The code expires in ${Math.max(1, Math.ceil(s.expiresIn / 60))} min.` : '');
+    put($('[data-signin-retry]'), s.retryIn ? waitText(s.retryIn) : '');
   }
 
   // on a step whose task goes through GarlicSaves, while not signed in: why, and the way to sign in
@@ -27202,11 +27231,17 @@
       return;
     }
     if (a === 'signin-done') { S.manualView = null; S.signinFor = null; S.mainKey = ''; renderRoute(); renderMain(); renderJob(); renderPending(); main.focus(); return; }
-    if (a === 'signout') {                      // forgets the key on this computer (config.json); refused while a task runs
+    if (a === 'signout') {                      // forgets the key on this computer (config.json); never in the middle of a task
+      if (running() || S.state?.garlic?.inUse) {  // 1.59.0: says why, and offers to sign out once the task is done
+        if (!confirm(T('A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?'))) return;
+        S.signoutAfter = true; S.mainKey = ''; renderMain();
+        return;
+      }
       if (!confirm(T('Sign out of GarlicSaves? Save Garage forgets its key on this computer, and you’ll need to sign in again to pair, download, save edits or send saves back.'))) return;
-      act('/api/signout', {}, g => { if (S.state) S.state.garlic = g; S.signinFor = null; S.mainKey = ''; renderStatus(); renderRoute(); renderMain(); });
+      signOut();
       return;
     }
+    if (a === 'signout-keep') { S.signoutAfter = false; S.mainKey = ''; renderMain(); return; }
     // pairing, downloading, saving edits and sending need the GarlicSaves sign-in: without it, the sign-in step comes first
     if (['pair', 'download', 'retry-decrypt', 'upload', 'send-prep'].includes(a) && mustSignIn(S.state)) { goSignIn(SIGNIN_BACK[a]); return; }
     if (a === 'pair') { act('/api/pair'); return; }
