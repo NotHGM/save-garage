@@ -3929,7 +3929,8 @@
       use: Object.fromEntries((a.gunGear.use || []).map(p => [ggRmKey(p), p])),
       reset: Object.fromEntries((a.gunGear.reset || []).map(p => [`${p.owner}|${p.gun}`, p]))};   // saved with items taken out from under a gun
     if (Array.isArray(a.slotsCleanup?.bankRows) && a.slotsCleanup.bankRows.length) d.slotsCleanup = {bankRows: [...a.slotsCleanup.bankRows]};   // saved with the unused bank rows out
-    if (a.removeClothing) d.removeClothes = {all: [...(a.removeClothing.all || [])], pick: Object.fromEntries((a.removeClothing.remove || []).map(p => [`${p.owner}:${p.item}`, p]))};
+    if (a.removeClothing) d.removeClothes = {all: [...(a.removeClothing.all || [])], pick: Object.fromEntries((a.removeClothing.remove || []).map(p => [`${p.owner}:${p.item}`, p])),
+      ...(Array.isArray(a.removeClothing.wornFix) && a.removeClothing.wornFix.length ? {wornFix: [...a.removeClothing.wornFix]} : {})};
     if (a.fixVariants === true) d.fixVariants = true;              // saved with the weapon variants made equippable
     if (Array.isArray(a.fixInventory?.characters)) d.fixInventory = [...a.fixInventory.characters];   // saved with an inventory repaired
     if (a.storyHair && typeof a.storyHair === 'object') d.storyHair = JSON.parse(JSON.stringify(a.storyHair));   // saved with a story hairstyle
@@ -4101,7 +4102,7 @@
   // the shop cosmetics staged for removal ({remove: [{owner, item}]}): part of what a save's edits are, so staging them
   // alone makes the save dirty and shows Save edits (they were left out here, and the bar said "Edits saved" instead)
   const rmKey = r => (r?.remove || []).map(p => `${p.owner}:${p.item}`).sort().join(',');
-  const rcKey = r => [...(r?.all || [])].sort().join(',') + '/' + rmKey(r);    // Remove owned clothing ({all, remove}), the same way
+  const rcKey = r => [...(r?.all || [])].sort().join(',') + '/' + rmKey(r) + (r?.wornFix?.length ? '/wf:' + [...r.wornFix].sort().join(',') : '');    // Remove owned clothing ({all, remove, wornFix}), the same way
   const scKey = c => scCount(c) ? '/sc:' + [...c.bankRows].sort().join(',') : '';   // the unused bank rows out (1.57.1)
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
@@ -7198,10 +7199,11 @@
       n('remove') && {label: `Gun items removed (${whoName(k)})`, value: '', newValue: n('remove')}].filter(Boolean);
   });
   // Remove owned clothing (1.52.0, issue #129): {all: [who], pick: {'who:id': {owner, item}}} -> the removeClothing edit
-  const rcCount = r => (r?.all?.length || 0) + Object.values(r?.pick || {}).filter(p => !r.all?.includes(p.owner)).length;
+  // 1.58.0: {wornFix: [who]} too, clothes the outfit being worn holds but whose rows aren't marked worn (removeclothes.py)
+  const rcCount = r => (r?.all?.length || 0) + Object.values(r?.pick || {}).filter(p => !r.all?.includes(p.owner)).length + (r?.wornFix?.length || 0);
   const rcEdit = r => {
-    const all = [...(r?.all || [])], remove = Object.values(r?.pick || {}).filter(p => !all.includes(p.owner));
-    return {...(all.length ? {all} : {}), ...(remove.length ? {remove} : {})};
+    const all = [...(r?.all || [])], remove = Object.values(r?.pick || {}).filter(p => !all.includes(p.owner)), wornFix = [...(r?.wornFix || [])];
+    return {...(all.length ? {all} : {}), ...(remove.length ? {remove} : {}), ...(wornFix.length ? {wornFix} : {})};
   };
   // Inventory slots' cleanup (1.57.1, invslots.py, staged as a slotsCleanup edit; experimental): {bankRows: [who]}
   const scCount = c => (Array.isArray(c?.bankRows) ? c.bankRows.length : 0);
@@ -7212,7 +7214,9 @@
     .map(([k, n]) => ({label: `Items removed (${whoName(k)})`, value: '', newValue: n}));
   const rcReview = (r, file) => ['lucia', 'jason'].map(k => [k, r?.all?.includes(k) ? S.items[file]?.removableClothing?.[k]?.count || 'all'
     : Object.values(r?.pick || {}).filter(p => p.owner === k).length]).filter(([, n]) => n)
-    .map(([k, n]) => ({label: `Clothing removed (${whoName(k)})`, value: '', newValue: n}));
+    .map(([k, n]) => ({label: `Clothing removed (${whoName(k)})`, value: '', newValue: n}))
+    .concat((r?.wornFix || []).map(k => ({label: `Worn clothes taken out of the wardrobe list (${whoName(k)})`, value: '',
+      newValue: S.items[file]?.removableClothing?.[k]?.wornUnmarked?.length || 'all'})));
   const fiCount = f => (Array.isArray(f) ? f.length : 0);           // characters whose inventory is staged for repair (fixInventory draft)
   // guns that will be there after the edit: owned, picked here as weapons, or picked on the Ammo tab
   function wdGuns(file, who) {
@@ -7457,7 +7461,7 @@
   // what the labels on the items mean, folded (1.53.0: it was always open under the list)
   const wdLegend = () => wd3Fold('wd3-legend', 'What the labels mean', `<dl class="wd-legend">${Object.keys(WD_TAG).map(t => `<div><dt>${wdTag(t)}</dt><dd>${WD_LEGEND[t]}</dd></div>`).join('')}</dl>`);
   function wdToolsStage(s, who) {
-    const fixes = [wdSlotsPanel(s, who), wdRemoveShops(s, who), wdRemoveClothes(s, who), wdFixVariants(s), wdFixInventory(s, who)].filter(Boolean).join('');
+    const fixes = [wdWornFix(s, who), wdSlotsPanel(s, who), wdRemoveShops(s, who), wdRemoveClothes(s, who), wdFixVariants(s), wdFixInventory(s, who)].filter(Boolean).join('');
     return wd3Intro('wrench', 'Add an item by its code, change hairstyles, and fix the shops and the wardrobe.', '', `<button type="button" class="link" data-act="wd-tattoos">Tattoos are under Clothing &amp; style</button>`) + `<div class="wd-tools-grid">
       <section class="group wd-tool-sec">${icMain(s, who)}</section>
       <section class="group wd-tool-sec">${shBlock(s, true)}</section>
@@ -7638,6 +7642,22 @@
         ${rows}
         <p class="note">${keptN ? `${keptN === 1 ? '1 garment stays' : `${nf.format(keptN)} garments stay`}: ` : ''}Save Garage never removes clothing the story gives you, because the game won’t give it again and a later mission may need it. It also keeps garments being worn and garments in a saved outfit. Not tested on a PS5 yet.</p></div>`;
   }
+  // 1.58.0 (olireed, PS5: after "add all clothes" the game's wardrobe ticked a T-shirt as worn under a Hawaiian shirt, and
+  // picking it left Jason shirtless): garments the outfit the character has on holds whose wardrobe rows aren't marked
+  // worn, a pair the game never writes (engine items.py WORN NOW). The fix takes those rows out (removeclothes.py
+  // 'wornFix', staged in the removeClothes draft as wornFix: [who]); the garment stays on, as the game had it.
+  function wdWornFix(s, who) {
+    const ids = S.items[s.file]?.removableClothing?.[who]?.wornUnmarked || [];
+    if (!ids.length) return '';
+    const on = !!draftOf(s.file).removeClothes?.wornFix?.includes(who), X = WDX;
+    const names = ids.map(id => X?.byId.get(id)?.name || id);
+    return `<div class="wd-foot wd-wornfix"><h3 class="h4">${esc(who === 'jason' ? 'Clothes Jason has on that the wardrobe gets wrong' : 'Clothes Lucia has on that the wardrobe gets wrong')} ${riskTag('experimental')}</h3>
+        <p class="note">${esc(ids.length === 1 ? 'The outfit being worn holds this garment, but its wardrobe row isn’t marked worn, which only an edited save has (usually after adding all clothes). The game’s wardrobe then ticks it as worn, and picking it takes it off.'
+          : 'The outfit being worn holds these garments, but their wardrobe rows aren’t marked worn, which only an edited save has (usually after adding all clothes). The game’s wardrobe then ticks them as worn, and picking one takes it off.')}</p>
+        <ul class="rc-list" data-no-i18n>${names.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+        <p class="note">${esc('Fix it takes them out of the wardrobe list, as the game had it before: the character keeps wearing them. Unlock all clothing gives them again once the character wears something else in the game.')}</p>
+        <div class="row"><button class="btn${on ? ' quiet' : ''}" type="button" data-act="rc-wornfix" data-who="${who}" aria-pressed="${on}">${ic(on ? 'restore' : 'wrench')}${esc(on ? 'Keep them as they are' : 'Fix it')}</button></div></div>`;
+  }
   // the rc- actions (Remove owned clothing): all of a character's, one garment ticked, the Mud Club merch, Show more
   function onRemoveClothes(a, b) {
     const s = slotOf(S.slot);
@@ -7648,6 +7668,7 @@
     const r = d.removeClothes ||= {all: [], pick: {}};
     r.all ||= []; r.pick ||= {};
     if (a === 'rc-all') r.all = r.all.includes(who) ? r.all.filter(w => w !== who) : [...r.all, who];
+    else if (a === 'rc-wornfix') { const w = r.wornFix || []; r.wornFix = w.includes(who) ? w.filter(x => x !== who) : [...w, who]; if (!r.wornFix.length) delete r.wornFix; }
     else if (a === 'rc-pick') { const k = `${who}:${b.dataset.item}`; if (r.pick[k]) delete r.pick[k]; else r.pick[k] = {owner: who, item: b.dataset.item}; }
     else if (a === 'rc-mudstall') {
       const ids = S.items[s.file]?.removableClothing?.[who]?.shop?.mudstall || [], on = ids.length && ids.every(id => r.pick[`${who}:${id}`]);
@@ -8207,9 +8228,11 @@
   const BB_LINE = {lucia: {style: 'Hairstyle (Lucia)', colour: 'Hair colour (Lucia)', brows: 'Brows (Lucia)', lashes: 'Lashes (Lucia)'},
                    jason: {style: 'Hairstyle (Jason)', colour: 'Hair colour (Jason)', beard: 'Beard (Jason)', beardColour: 'Beard colour (Jason)'}};
   const BB_PAGE = 36;
+  // 1.58.0: {jason: {beardReset: true}} too (engine barber.py BEARD RESET: one beard kit per look, one row per facial hair slot)
   function bbEdit(x) {
     return Object.fromEntries(Object.entries(x || {}).filter(([w]) => BB_KINDS[w])
-      .map(([w, v]) => [w, Object.fromEntries(Object.entries(v || {}).filter(([k, id]) => BB_KINDS[w].includes(k) && typeof id === 'string' && /^[0-9a-f]{8}$/.test(id)))])
+      .map(([w, v]) => [w, Object.fromEntries(Object.entries(v || {}).filter(([k, id]) => (BB_KINDS[w].includes(k) && typeof id === 'string' && /^[0-9a-f]{8}$/.test(id))
+        || (w === 'jason' && k === 'beardReset' && id === true)))])
       .filter(([, v]) => Object.keys(v).length));
   }
   function bbCount(x) { return Object.values(bbEdit(x)).reduce((a, v) => a + Object.keys(v).length, 0); }
@@ -8217,6 +8240,7 @@
   function bbReview(x, file) {
     const R = S.items[file]?.barber;
     return Object.entries(bbEdit(x)).flatMap(([w, v]) => Object.entries(v).map(([k, id]) => {
+      if (k === 'beardReset') return {label: 'Beard reset (Jason)', value: '', newValue: T('Yes')};
       const cur = R?.characters?.find(c => c.key === w)?.current?.[k];
       return {label: BB_LINE[w][k], value: cur?.name || (cur ? '0x' + cur.id.toUpperCase() : ''), newValue: bbOffer(R, w, k, id)?.name || id};
     }));
@@ -8298,11 +8322,21 @@
     const several = rows.length ? `<div class="callout danger">${esc(who === 'jason' ? 'Jason has more than one row for a hair item, which only an edited save has. A barber pick there is refused: use “Remove Jason’s hair, make-up and tattoos” under Tools & hair first.' : 'Lucia has more than one row for a hair item, which only an edited save has. A barber pick there is refused: use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair first.')}</div>` : '';
     const skipped = c.skipped?.length ? `<p class="note">${esc(c.skipped.length === 1 ? 'One look isn’t stored the way the game writes it, so it is left as it is. The others are changed.' : `${nf.format(c.skipped.length)} looks aren’t stored the way the game writes them, so they are left as they are. The others are changed.`)}</p>` : '';
     // 1.58.0: looks holding two hair colours or two hairstyles (My Mods' Character glitches adds a kit beside the one there)
-    const dbl = c.doubled || [];
+    const dbl = (c.doubled || []).filter(x => x.kind !== 'beard');     // two beards: the beard reset below says it (1.58.0)
     const doubled = dbl.length ? `<p class="note">${esc('Some of the looks in this save hold two hair colours or two hairstyles, which only an edited save has. A hair colour or hairstyle picked here leaves one in each look: the one picked.')}</p>`
       + `<details class="sh-details"><summary>Show details</summary><pre data-no-i18n>${esc(dbl.map(x => `two ${x.kind === 'colour' ? 'hair colours' : 'hairstyles'}: record ${x.record}, kits ${(x.kits || []).join(', ')}`).join('\n'))}</pre></details>` : '';
+    // 1.58.0 (olireed, PS5: after a beard was added Jason's beard couldn't be changed in the game): two beards in his looks
+    // or two rows at a facial hair slot, which only an edited save has; the reset (barber.py BEARD RESET) leaves one of each
+    const bs = who === 'jason' ? c.beardStuck : null, resetOn = !!d.barber?.jason?.beardReset;
+    const beardFix = !bs ? '' : `<div class="callout warn bb-reset"><div><strong>${esc('Jason’s beard may be stuck in the game')}</strong> ${riskTag('experimental')}</div>
+        <p>${esc(bs.looks?.length && Object.keys(bs.rows || {}).length ? 'His looks hold two beards, and he has more than one beard row, which only an edited save has. The barber in the game then can’t change his beard.'
+          : bs.looks?.length ? 'His looks hold two beards, which only an edited save has. The barber in the game changes one, and the other stays on.'
+          : 'He has more than one beard row, which only an edited save has. The barber in the game then can’t change his beard.')}</p>
+        <p class="note">${esc('Reset his beard keeps the first beard in each look and one row each for his beard, beard colour and chest hair. Then visit a barber in the game, or pick a beard below.')}</p>
+        <div class="row"><button type="button" class="btn${resetOn ? ' quiet' : ''}" data-act="bb-reset" aria-pressed="${resetOn}" ${on ? '' : 'disabled'}>${ic(resetOn ? 'restore' : 'wrench')}${esc(resetOn ? 'Keep his beard as it is' : 'Reset his beard')}</button></div>
+        <details class="sh-details"><summary>Show details</summary><pre data-no-i18n>${esc([...(bs.looks || []).map(r => `two beards: record ${r}`), ...Object.entries(bs.rows || {}).map(([k, n]) => `${n} rows: ${k}`)].join('\n'))}</pre></details></div>`;
     const story = who === 'lucia' && draftOf(s.file).storyHair?.lucia?.style ? `<p class="note">${esc('A story hairstyle is picked under Tools & hair. Picking a hairstyle or hair colour here replaces that pick.')}</p>` : '';
-    return intro + how + head + several + skipped + doubled + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('')
+    return intro + how + head + beardFix + several + skipped + doubled + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('')
       + `<p class="note">${esc('After loading the save, check the hair, save in the game, load again, and visit a barber once to check it still works.')}</p>`
       + `<div class="nl-stage">${wdNailsStage(s, who)}</div>`;
   }
@@ -9147,7 +9181,7 @@
     return `<div class="callout danger wd-salon"><div><strong>Picking more than one can stop the salon working.</strong></div>
         <div>A save with several hairstyles, make-up looks or tattoos added at once can stop the game’s barber, salon and tattoo shops working.</div>
         <div>For Lucia’s story hairstyles, use Story hairstyles (Lucia) under Tools &amp; hair.</div>
-        ${cat !== 'hair' ? '' : who === 'jason' ? '<div>A hairstyle added here only goes into Jason’s inventory: he doesn’t wear it yet. Pick it at a barber in the game to wear it.</div>'
+        ${cat !== 'hair' ? '' : who === 'jason' ? '<div>A hairstyle added here only goes into Jason’s inventory: he doesn’t wear it yet. Pick it at a barber in the game to wear it.</div><div>Beards and beard colours aren’t added here: Jason always has one, and a second one stops the barber changing his beard. Use the Barber.</div>'
           : '<div>A hairstyle added here only goes into Lucia’s inventory: she doesn’t wear it yet. Pick it at a salon in the game to wear it, or use Story hairstyles (Lucia) for a story style.</div>'}
         <div>${who === 'jason' ? 'If a shop has stopped working, use “Remove Jason’s hair, make-up and tattoos” under Tools &amp; hair.' : 'If a shop has stopped working, use “Remove Lucia’s hair, make-up and tattoos” under Tools &amp; hair.'}</div>
         ${cat === 'hair' ? '<div>To change the hair a character wears, use the Barber.</div>' : ''}
@@ -13010,6 +13044,7 @@
   function rmSlotRows(file, who) {
     const d = draftOf(file), R = S.items[file], rc = d.removeClothes;
     let n = rc?.all?.includes(who) ? R?.removableClothing?.[who]?.count || 0 : Object.values(rc?.pick || {}).filter(p => p.owner === who).length;
+    if (rc?.wornFix?.includes(who)) n += R?.removableClothing?.[who]?.wornUnmarked?.length || 0;   // 1.58.0
     n += Object.values(d.removeItems || {}).filter(p => p.owner === who).length;
     if (d.slotsCleanup?.bankRows?.includes(who)) n += R?.slots?.[who]?.bankRows || 0;
     return n;
@@ -24437,6 +24472,16 @@
       gvPrune(s.file);
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       if (held) toast(sbLeftOut(held, 0, s.file));
+      return;
+    }
+    if (a === 'bb-reset') {                       // the Barber: reset Jason's beard (1.58.0, barber.py BEARD RESET)
+      const s = slotOf(S.slot);
+      if (!s) return;
+      const d = draftOf(s.file);
+      if (d.barber?.jason?.beardReset) { delete d.barber.jason.beardReset; if (!Object.keys(d.barber.jason).length) delete d.barber.jason; if (!bbCount(d.barber)) delete d.barber; }
+      else ((d.barber ||= {}).jason ||= {}).beardReset = true;
+      wdRender(true);
+      $('[data-act="bb-reset"]')?.focus({preventScroll: true});
       return;
     }
     if (a === 'bb-src' || a === 'bb-more') {     // the Barber: where the hairstyles come from, and the next page of them

@@ -77,6 +77,31 @@ WHAT ONE GUN HOLDS (1.57.0; zymdog on Discord, 10 Dec 2026: the game crashed aft
   'gun_full'), and the log names the guns, as NO STANDARD KIT does. The page's Add all for one gun picks within the
   same bounds, with at most one camo and no character or story variant (wdGearBulk).
 
+WORN NOW (1.58.0; olireed on Discord, PS5, 1.57.0: after "add all clothes" the game's wardrobe ticked a T-shirt as worn
+  while Jason wore a Hawaiian shirt, and picking the T-shirt left him shirtless, "because the game thinks it's already on")
+  The game marks a worn garment twice (equip.py): EquippedFlags true on its wardrobe row (with its StateName in
+  WearStatusHashes) and its kit among the IncludedKits of the outfit the character has on. Over the distinct saves on
+  the development machine (98, read only, 11 Dec 2026) 604 of the 630 kits of an outfit being worn that the character
+  owns have both marks; the others are in saves another tool edited, plus one pair of earrings. But the outfit being worn
+  can also hold a garment the character doesn't own yet: the story dresses Jason in an undershirt it gives him later
+  (saves/SARC0002: 'Regular Ringer Tank (White)' 31747345, a story garment, under an open 'Short Sleeve Shirt' at state
+  d0e9dcbf); 15 of the 98 saves hold such a garment for one character or both (shoes, a bracelet, a pendant, a
+  flight helmet, a diving mask, swimwear and underwear). A bulk add then gave that garment a row with EquippedFlags
+  false: the outfit says it is on, the row says it isn't, a pair the game never writes. The game's wardrobe ticks it
+  (its kit is worn), and picking it takes it off, which is what olireed saw. Likely, not proven on a PS5: in the
+  game-written saves a Hawaiian shirt is worn open (state d0e9dcbf, slot f3c4b861) over a T-shirt or tank (slot
+  025dd593), saves/SARC0009 among them, so a Hawaiian shirt outfit holds a T-shirt kit the player may never have owned.
+  So the Wardrobe's own adds (worn_guard, from savedit) leave out such a garment: no row is written, the log says which
+  ('worn_piece', 'leftOut'), and the save keeps the shape the game wrote. Once the character wears something else in
+  the game, the same add gives it. removeclothes.py's 'wornFix' takes out such a row an earlier add wrote.
+
+ONE BEARD ROW (1.58.0; olireed again: after adding a beard to Jason, the beard couldn't be changed in the game)
+  Every game-written save holds exactly one row at each barber slot (SHOP_SLOTS below); more than one is the state that
+  sticks the barber (players' PS5 reports, fixed by the Remove button). A beard or beard colour picked in the Hair
+  category or by item code went in beside the one Jason has, so the next barber visit found two. Now a facial hair item
+  (BEARD_SLOTS: facial hair, its colour, chest hair) is left out when Jason already holds a row at that slot or the same
+  edit adds one ('barber_slot', 'leftOut'); the Barber (barber.py) replaces his row and the beard in his looks instead.
+
 SIZE
   Items may go up to money.item_cap: money.ITEM_HEADROOM (300) past money.ITEM_MAX (5,492, the most the game itself
   has written for one character, so the most known to load on a PS5; see money.py), or what the character has now
@@ -145,6 +170,8 @@ PART_KINDS = ('attachment', 'camo', 'finish')
 PHONE_KINDS = ('phone_case', 'phone_tint', 'phone_wallpaper', 'phone_ringtone')
 # the order entries are worked through: a gun before its kits, a base kit before the parts that go under it
 ORDER = {'weapon': 0, 'weapon_kit': 1, 'attachment': 2, 'camo': 2, 'finish': 2}
+# Jason's facial hair, its colour and his chest hair: the barber's slots where he holds one row each (ONE BEARD ROW)
+BEARD_SLOTS = frozenset({0x1eeeb258, 0x104ddb0a, 0xda736954})
 
 
 def _h(x):
@@ -428,6 +455,9 @@ class _Plan:
         self.skipped = Counter()                                 # why -> entries skipped
         self.left_out = []                                       # (part, gun): no standard kit to fit it on, not written
         self.full = []                                           # (item, gun): past what the game keeps for a gun (WHAT ONE GUN HOLDS)
+        self.worn = frozenset()                                  # garments the outfit the character has on holds (WORN NOW)
+        self.worn_left = []                                      # garments left out for that (WORN NOW)
+        self.beard_left = []                                     # facial hair items left out (ONE BEARD ROW)
 
     def add(self, li, item, slot, parent, qty=1, eq=False, extra=None):
         self.rows.append({'list': li, 'item': item, 'slot': slot, 'parent': parent, 'qty': qty, 'eq': eq, 'extra': extra or {}})
@@ -521,10 +551,23 @@ class _Plan:
             info['fitted'].add(slot)
         return 'add'
 
+    def held_slots(self):
+        """The slots of the character's main-list rows under the wardrobe container (the barber's slots among them)."""
+        st = self.st
+        return {r['slot'] for r in st.view['rows'] if r['list'] == 1 and r['parent_guid'] == st.wardrobe}
+
     def wear(self, x):
         c, st = ITEMS[x], self.st
         if x in st.have or x in self.new_items:
             return 'has'
+        if c['k'] == 'clothing' and x in self.worn:              # WORN NOW: a row the game would tick as worn, not marked worn
+            self.worn_left.append(x)
+            return 'worn_piece'
+        slot = _h(c['s'])
+        if self.who == 'jason' and c['l'] == 1 and slot in BEARD_SLOTS and (
+                slot in self.held_slots() or any(r['list'] == 1 and r['slot'] == slot for r in self.rows)):
+            self.beard_left.append(x)                            # ONE BEARD ROW: never a second row at a barber slot of his
+            return 'barber_slot'
         parent = st.phone if c['k'] in PHONE_KINDS else st.wardrobe
         if parent is None:
             raise fl.FeatureError('items_layout')
@@ -543,8 +586,24 @@ class _Plan:
         return self.wear(item)
 
 
-def _plans(t, entries, strict=True):
-    """{who: _Plan} and, per entry, what happens to it: 'add', 'has' or a refusal code (raised when strict)."""
+def worn_kits(b):
+    """{who: frozenset of the KitNames of the outfit the character has on} (the SavedOutfits record whose $key is its
+    ActiveOutfitSlot, player._active_outfit_kits); a character whose outfit can't be read gets an empty set. Read only."""
+    import player
+    try:
+        lt = fl.Save(b).text(player.LOOKS)
+    except (KeyError, ValueError, money.SaveError):
+        return {w: frozenset() for w, _, _ in CHARACTERS}
+    out = {}
+    for who, _, _ in CHARACTERS:
+        r = player._active_outfit_kits(lt, who)
+        out[who] = frozenset(h for h in (r[2] if r else ()) if h is not None)
+    return out
+
+
+def _plans(t, entries, strict=True, worn=None):
+    """{who: _Plan} and, per entry, what happens to it: 'add', 'has' or a refusal code (raised when strict). worn: {who:
+    the kits of the outfit the character has on} (WORN NOW), or None to add those garments too."""
     _, invs = guns._inventories(t)
     order = sorted(range(len(entries)), key=lambda i: (ORDER.get(ITEMS[entries[i][1]]['k'], 3), i))
     plans, results = {}, {}
@@ -552,6 +611,8 @@ def _plans(t, entries, strict=True):
         who, item, gun = entries[i]
         if who not in plans:
             plans[who] = _Plan(who, _State(invs[NTH[who]], who))
+            if worn:
+                plans[who].worn = worn.get(who) or frozenset()
         p = plans[who]
         try:
             r = p.entry(item, gun)
@@ -731,16 +792,17 @@ def _verify(old_inv, new_inv, who, values, new_parents, new_items, history, plan
                 raise fl.FeatureError('verify_failed')
 
 
-def apply(b, choice):
+def apply(b, choice, worn_guard=False):
     """choice: {'add': [{'owner': 'lucia' | 'jason', 'item': '<8 hex>', 'gun': '<8 hex>'}]} ('gun' for parts, camos,
-    finishes and kits that fit several guns) -> (new bytes, log). What a character has already is skipped."""
+    finishes and kits that fit several guns) -> (new bytes, log). What a character has already is skipped. worn_guard
+    (the Wardrobe's own adds, savedit.py): a garment the outfit the character has on holds is left out (WORN NOW)."""
     entries = _choice(choice)
     if not entries:
         return b, []
     s = fl.Save(b)
     t = s.text(SEC)
     top, invs = guns._inventories(t)
-    plans, _ = _plans(t, entries)
+    plans, _ = _plans(t, entries, worn=worn_kits(b) if worn_guard else None)
     left_log = _left_out_log(plans)                              # parts with no standard kit to go under: noted, not written
     plans = {w: p for w, p in plans.items() if p.rows}
     if not plans:
@@ -962,6 +1024,11 @@ def drop_pocket_rows(b, ids):
     return s.build(), {w: p[1] for w, p in plans.items()}
 
 
+def _item_name(x):
+    e = ITEMS.get(x) or {}
+    return e.get('t') or gamenames.text('%08x' % x) or e.get('n') or '0x%08X' % x
+
+
 def _gun_name(w):
     e = ITEMS.get(w) or {}
     return e.get('t') or gamenames.text('%08x' % w) or e.get('n') or '0x%08X' % w
@@ -969,8 +1036,21 @@ def _gun_name(w):
 
 def _left_out_log(plans):
     """One log line per character whose plan left parts out for want of a standard kit (NO STANDARD KIT): the guns by
-    name and how many parts, so the page's list of changes says what wasn't added and why."""
+    name and how many parts, so the page's list of changes says what wasn't added and why. The same for the garments
+    the outfit the character has on holds (WORN NOW) and Jason's facial hair (ONE BEARD ROW)."""
     out = []
+    for who in sorted(plans, key=NTH.get):
+        p = plans[who]
+        if p.worn_left:
+            out.append({'what': 'items', 'label': 'Clothes left out (%s), part of the outfit %s has on: %s'
+                        % (NAME[who], 'she' if who == 'lucia' else 'he', ', '.join(_item_name(x) for x in p.worn_left)),
+                        'from': '', 'to': len(p.worn_left), 'character': who, 'step': 'worn_piece',
+                        'leftOut': len(p.worn_left), 'items': ['%08x' % x for x in p.worn_left]})
+        if p.beard_left:
+            out.append({'what': 'items', 'label': 'Facial hair left out (%s), he has one already, pick it in the Barber: %s'
+                        % (NAME[who], ', '.join(_item_name(x) for x in p.beard_left)),
+                        'from': '', 'to': len(p.beard_left), 'character': who, 'step': 'barber_slot',
+                        'leftOut': len(p.beard_left), 'items': ['%08x' % x for x in p.beard_left]})
     for who in sorted(plans, key=NTH.get):
         lo = plans[who].left_out
         if not lo:

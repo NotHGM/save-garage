@@ -16,6 +16,10 @@ LOOK KITS
   'colour'), as the barber does, rather than going in beside it. Two hair colours in every look made the Barber's
   hair colour fail the whole save until 1.58.0 (Discord #support: "save_barber_layout / two_colours (record
   3db5f65a)"), and which of two colours the game wears isn't known. The log's 'replaced' counts the colours taken out.
+  ONE BEARD (1.58.0, olireed on Discord, PS5: after adding a beard to Jason it couldn't be changed in the game): a beard
+  of Jason's (barber._kind 'beard') added takes the place of the beard a look has, the same way. Added beside it, both
+  stayed in every look: the game's barber changes one beard kit and the other stays on (likely, not tested on a PS5),
+  and the Barber here skipped such a look (two_beard) until 1.58.0, when a beard picked there leaves one.
   Saved-outfit slots (storyhair.OUTFIT_SLOTS) are never read or written.
 
 MODEL SWAP
@@ -52,6 +56,7 @@ PED, K_MODEL = 0xe528fe31, '$0x4e97df33'
 WHO = ('lucia', 'jason')
 HEX = re.compile(r'(?:0x)?([0-9a-fA-F]{8})')
 KIT_TXT = '{"$0x65121749":{"$data":"0x%08x"},"$0x3eaddcd7":{"$data":"0x%08x"}}'
+REPLACES = ('colour', 'beard')                    # kinds a kit added replaces in a look rather than going in beside (barber._kind)
 MAX_KITS = 4000                                    # one edit's adds or drops per character: more than every kit offered
 MODELS = (('player_lucia', 'Lucia'), ('player_jason', 'Jason'), ('player_story000_00', 'player_story000_00 (guess)'),
           ('player_story000_01', 'player_story000_01 (guess)'), ('cs_andy', 'Andy'), ('cs_valentina', 'Valentina'),
@@ -277,9 +282,11 @@ def apply(b, edit):
             if not recs:
                 raise fl.FeatureError('glitch_no_looks', who)
             added = dropped = replaced = 0
-            colours = {h for h in add if _kind(who, h) == 'colour'}     # a hair colour added replaces the one there
+            # a hair colour added replaces the one there; (1.58.0) so does a beard of Jason's (ONE BEARD below)
+            swap = {k: {h for h in add if _kind(who, h) == k} for k in REPLACES}
             for slot, a, z, names, texts in sorted(recs, key=lambda r: -r[1]):     # from the end: offsets stay right
-                out = {n for n in names if colours and n is not None and n not in colours and _kind(who, n) == 'colour'}
+                out = {n for n in names if n is not None and any(swap[k] and n not in swap[k] and _kind(who, n) == k
+                                                                 for k in REPLACES)}
                 keep = [x for n, x in zip(names, texts) if n not in drop and n not in out]
                 have = {n for n in names if n is not None and n not in drop}
                 new = [(KIT_TXT % (h, BASE)).encode() for h in dict.fromkeys(add) if h not in have]

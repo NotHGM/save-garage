@@ -64,6 +64,32 @@ two_colours (record 3db5f65a)")
   'merged' and read()'s 'doubled' name the looks and the kits, for Show details). A pick of another kind leaves them
   as they are.
 
+A BEARD JASON CAN'T CHANGE IN THE GAME (1.58.0, olireed on Discord, PS5, 1.57.0: after adding a beard to Jason, the beard
+  couldn't be changed in the game any more)
+  What this module writes for a beard is the game's shape: one row at the facial hair slot (a barber beard: the row
+  replaced in place) and one beard kit per look (a story beard: the kit only, the row as it was; the game's own saves
+  have a barber row next to a story kit too, the default 'Shaped Stubble' row with the story stubble 1f9f4954 or
+  8580b9d6). All of the beard kits offered are Hair & Face kits like the ones the game's barber writes (the wardrobe
+  research package's kit table), and nothing found in the game data on this machine marks a story beard as one the barber can't replace, so
+  a story beard isn't known to be a game rule that locks it. Two other ways to add a beard left a shape the game never
+  writes, the likely cause (neither tested on a PS5):
+   * a second row: a beard or beard colour added in Wardrobe and gear's Hair category or by item code went in beside his
+     own row (two rows at a barber slot: the state players found sticks the barber, PS5-tested fix the Remove button).
+     items.py now leaves such an add out (ONE BEARD ROW);
+   * a second beard kit: Character glitches' 'add' put the beard beside the one each look holds, so the barber changes
+     one and the other stays on. mmchar.py now replaces it (ONE BEARD), and a beard picked here leaves one in each look
+     (DOUBLED has 'beard'; read()'s 'doubled' lists such looks; until 1.58.0 they were skipped, two_beard).
+  read() names what is left of either in a save ('beardStuck': {'rows': {kind: rows}, 'looks': [records]}), and
+  BEARD RESET puts it right.
+
+BEARD RESET ({'jason': {'beardReset': true}}, with or without picks; experimental, not tested on a PS5)
+  Each of Jason's looks that holds two or more beard kits keeps the first (the one it had before the other went in
+  beside it) and the others come out, as DOUBLED takes them out; the facial hair, facial hair colour and chest hair
+  slots keep one row each: the one his base look wears (a bought beard's worn kit, a beard colour's item kit), else the
+  first in the inventory (the game's own: added rows are appended), and the others come out through items.remove (the
+  Remove button's write, tested on a PS5 by players). Then a beard picked in the same edit goes on as above. Nothing
+  else changes; a save with neither problem is left as it is.
+
 OTHER CHARACTERS' HAIR (1.57.0, Discord: "is there a hash code for the long straight NPC hair to use on Lucia?")
   Lucia's hairstyles also list storyhair.NPC_STYLES, long straight hair other characters on her body wear (source
   'npc'), written as a story style is: the kit only, in each look with hair, her inventory left as it is. No player's
@@ -93,6 +119,9 @@ KINDS = {'lucia': ('style', 'colour', 'brows', 'lashes'), 'jason': ('style', 'co
 SLOT = {'style': 0x68146fbf, 'colour': 0xc428c925, 'beard': 0x1eeeb258, 'beardColour': 0x104ddb0a}
 LABEL = {'style': 'Hairstyle', 'colour': 'Hair colour', 'beard': 'Beard', 'beardColour': 'Beard colour',
          'brows': 'Brows', 'lashes': 'Lashes'}
+PLURAL = {'style': 'hairstyles', 'colour': 'hair colours', 'beard': 'beards'}
+CHEST_SLOT = 0xda736954                                         # Jason's chest hair row (no look kit, never changed here)
+RESET_SLOTS = (('beard', SLOT['beard']), ('beardColour', SLOT['beardColour']), ('chest', CHEST_SLOT))
 STORY_COLOUR = SH.STORY_COLOUR
 
 # A bought beard -> the kit the game wears for it (game-written saves: b5a160bd in saves/SARC0000 and robinguy-fixed;
@@ -237,7 +266,7 @@ TOKEN_AT = SH.TOKEN_AT
 # 1.58.0 (Discord #support, 1.57.0 Windows: "save_barber_layout / two_colours (record 3db5f65a)"): the kinds a look may
 # hold twice after another edit (My Mods' Character glitches adds a kit to every look beside the one there; a play-as
 # save made by hand may too). The game wears one, and which one isn't known; a pick of that kind leaves one, the new one.
-DOUBLED = ('style', 'colour')
+DOUBLED = ('style', 'colour', 'beard')            # 1.58.0: a beard too (ONE BEARD AGAIN in the docstring)
 
 
 def _bad(reason):
@@ -407,8 +436,14 @@ def read(b):
                 for kind in KINDS[who]:
                     if kind in SLOT:
                         c['rows'][kind] = ['%08x' % r['item'] for r in _rows(st, SLOT[kind])]
+                if who == 'jason':
+                    c['rows']['chest'] = ['%08x' % r['item'] for r in _rows(st, CHEST_SLOT)]
             except fl.FeatureError as e:
                 c['rowsProblem'] = str(e)
+        if who == 'jason':                             # 1.58.0: what keeps the game's barber from changing his beard
+            rows = {k: len(c['rows'].get(k) or []) for k, _ in RESET_SLOTS if len(c['rows'].get(k) or []) > 1}
+            looks = [x['record'] for x in c['doubled'] if x['kind'] == 'beard']
+            c['beardStuck'] = {'rows': rows, 'looks': looks} if rows or looks else None
     return out
 
 
@@ -726,17 +761,107 @@ def preview(b, edit):
     """What apply would change, nothing written: {who: {kind: {'from', 'to', 'row'}}}."""
     r = read(b)
     out = {}
-    for who, kind, o in _norm(edit):
+    for who, kind, o in _norm(_reset_of(edit)[1]):
         c = next(x for x in r['characters'] if x['key'] == who)
         out.setdefault(who, {})[kind] = {'from': (c['current'].get(kind) or {}).get('name'), 'to': o['name'], 'row': o['row']}
     return out
 
 
-def apply(b, edit):
-    """{'lucia': {'style': hex, ...}, 'jason': {...}} -> (bytes, log). See the docstring."""
-    picks = _norm(edit)
-    if not picks:
+def _reset_of(edit):
+    """(whether Jason's beard is reset, the edit without 'beardReset'); bad_request for anything but true or false, or
+    for Lucia."""
+    if not isinstance(edit, dict):
+        raise fl.FeatureError('bad_request')
+    out, reset = {}, False
+    for who, v in edit.items():
+        if isinstance(v, dict) and 'beardReset' in v:
+            if who != 'jason' or v['beardReset'] not in (True, False, None):
+                raise fl.FeatureError('bad_request')
+            reset = reset or v['beardReset'] is True
+            v = {k: x for k, x in v.items() if k != 'beardReset'}
+        out[who] = v
+    return reset, out
+
+
+def _reset(b):
+    """BEARD RESET: Jason's looks keep their first beard kit only, and his facial hair, its colour and his chest hair one
+    row each (the one his looks wear, else the first). -> (bytes, log); b itself when there is nothing to do."""
+    who = 'jason'
+    s = fl.Save(b)
+    lt0 = s.text(LOOKS)
+    recs = _records(lt0, who)
+    plan = {'swaps': [], 'inserts': [], 'drops': [], 'expected': {}, 'changed': [], 'skipped': []}
+    for r in recs:
+        ix = r['by'].get('beard') or []
+        if r['odd'] or len(ix) < 2:
+            continue
+        plan['drops'] += [(r['kits'][i - 1][2][1], r['kits'][i][2][1]) for i in ix[1:]]
+        plan['expected'][r['slot']] = [(k[0], k[1]) for j, k in enumerate(r['kits']) if j not in ix[1:]]
+        plan['changed'].append(r['slot'])
+    lt = lt0
+    if plan['changed']:
+        lt = _write_looks(lt0, {who: plan})
+        _verify_looks(lt0, lt, {who: plan})
+        s.set_text(LOOKS, lt)
+        b1 = s.build()
+    else:
+        b1 = b
+    # the rows: one per slot, the one the base look wears where a row says it (a bought beard, a beard colour)
+    hair = [r for r in _records(lt, who) if _has_hair(r) and not r['odd']]
+    worn_beard = _current(hair, 'beard')
+    wears = {'beard': {_i(i) for i, k in BEARD_WORN.items() if worn_beard is not None and _i(k) == worn_beard},
+             'beardColour': {h for h in (_current(hair, 'beardColour'),) if h is not None}, 'chest': set()}
+    _, invs = guns._inventories(fl.Save(b1).text(money.SEC_INV))
+    st = _state(invs, who)
+    drop, kept = set(), {}
+    for kind, slot in RESET_SLOTS:
+        rows = _rows(st, slot)
+        if len(rows) < 2:
+            continue
+        keep = next((r for r in rows if r['item'] in wears[kind]), rows[0])
+        if any(r is not keep and r['item'] == keep['item'] for r in rows):
+            raise fl.FeatureError('items_layout', 'two rows of one %s item' % items.SLOT_NAMES.get(slot, 'hair'))
+        drop |= {r['item'] for r in rows if r is not keep}
+        kept[kind] = '%08x' % keep['item']
+    out, rlog = b1, []
+    if drop:
+        out, rlog = items.remove(b1, {'remove': [{'owner': who, 'item': '%08x' % h} for h in sorted(drop)]})
+        for x in rlog:
+            x.pop('bytes', None)
+        after = _state(guns._inventories(fl.Save(out).text(money.SEC_INV))[1], who)
+        if any(len(_rows(after, slot)) > 1 for _, slot in RESET_SLOTS):
+            raise fl.FeatureError('verify_failed')
+    if out == b:
         return b, []
+    log = [{'what': FEATURE, 'feature': FEATURE, 'character': who, 'kind': 'beardReset', 'label': 'Beard reset (Jason)',
+            'from': '', 'to': len(plan['changed']) + len(drop), 'looks': ['%08x' % sl for sl in plan['changed']],
+            'rowsRemoved': sorted('%08x' % h for h in drop), 'kept': kept, 'experimental': True}] + rlog
+    log[0]['bytes'] = len(out) - len(b)
+    return out, log
+
+
+def apply(b, edit):
+    """{'lucia': {'style': hex, ...}, 'jason': {..., 'beardReset': true}} -> (bytes, log). See the docstring."""
+    reset, edit = _reset_of(edit)
+    picks = _norm(edit)
+    if not picks and not reset:
+        return b, []
+    b0, rlog = b, []
+    if reset:                                         # first: a beard picked in the same edit then finds one row
+        b, rlog = _reset(b)
+    if not picks:
+        return b, rlog
+    out, log = _apply_picks(b, picks)
+    log = rlog + log
+    if log:
+        for x in log:
+            x.pop('bytes', None)
+        log[0]['bytes'] = len(out) - len(b0)
+    return out, log
+
+
+def _apply_picks(b, picks):
+    """apply() for the picks (_norm), on the save after a beard reset."""
     s = fl.Save(b)
     lt0 = s.text(LOOKS)
     it0 = s.text(money.SEC_INV)
@@ -792,7 +917,7 @@ def apply(b, edit):
                         'label': '%s (%s)' % (LABEL[kind], P.NAME[who]), 'from': frm, 'to': o['name'], 'item': o['id'],
                         'source': o['source'], 'row': o['row'], 'records': len(p['changed']),
                         'skipped': ['%s %s' % ('%08x' % sl if sl is not None else '?', why) for sl, why in p['skipped']],
-                        'merged': ['%08x: two %s (%s), now one' % (sl, 'hair colours' if k == 'colour' else 'hairstyles',
+                        'merged': ['%08x: two %s (%s), now one' % (sl, PLURAL[k],
                                                                   ', '.join(name(h) or '%08x' % h for h in hs))
                                    for sl, k, hs in p.get('merged', []) if k == kind],
                         'experimental': True})

@@ -33,8 +33,19 @@ NEVER REMOVED (status leaves them out; a pick of one is refused, not_offered, an
     clothing for that character (body rows, saved-outfit slots, hair, cosmetics);
   * a row not laid out as the game writes a bought garment (another list, another parent, rows under it).
 
+WORN BUT NOT MARKED WORN (1.58.0, 'wornFix'; items.py WORN NOW: olireed's T-shirt ticked as worn under a Hawaiian shirt
+  after "add all clothes", and picking it left Jason shirtless)
+  status lists under 'wornUnmarked' the garments the outfit the character has on holds (its IncludedKits) whose
+  wardrobe rows are all not worn (EquippedFlags false): a pair the game never writes for clothing, left by a bulk add of
+  1.57.0 or earlier when the story had dressed the character in a garment it hadn't given yet. {'wornFix': [who]} takes
+  those rows out (items.remove_garments, as above), so the wardrobe is as the game wrote it before the add: the garment
+  stays on, no longer listed. Story garments too (the story hadn't given it yet: had it, the game would have marked the
+  row worn), but never one a saved outfit holds (that outfit would lose a piece) and never one with a row marked worn.
+  Unlock all clothing gives it again once the character wears something else. Experimental, not tested on a PS5.
+
 choice: {'remove': [{'owner': 'lucia' | 'jason', 'item': '<8 hex>'}, ...]} or {'all': ['lucia', 'jason']} (every
-garment status offers for those characters, the Mud Club merch among them), or both.
+garment status offers for those characters, the Mud Club merch among them), or both; 'wornFix': ['lucia', 'jason']
+too.
 REFUSED (FeatureError, nothing written): bad_request, not_offered, items_layout, garment_worn, inventory_damaged,
 verify_failed.
 RISK: experimental (not tested on a PS5).
@@ -105,10 +116,36 @@ def _plan(inv, who, in_outfits):
     return offered - kept_ids, kept, kept_ids
 
 
+def _unmarked(inv, who, kits, in_outfits):
+    """The garments (item hashes) of WORN BUT NOT MARKED WORN in one character's inventory: clothing whose kit is among
+    `kits` (the outfit the character has on), each row of it in the wardrobe list under the wardrobe container with
+    nothing under it and EquippedFlags false, and not in a saved outfit."""
+    if not kits:
+        return set()
+    v = guns._view(inv, who)
+    wl = inv[items.K_WARDROBE]
+    if not isinstance(wl, dict) or tuple(wl) != items.WARDROBE_COLUMNS:
+        raise fl.FeatureError('items_layout')
+    flags = items._column(wl[items.F])
+    parents_in_use = {r['parent_guid'] for r in v['rows'] if r['parent_guid'] != r['guid']}
+    good, bad = set(), set()
+    for r in v['rows']:
+        if r['item'] not in kits:
+            continue
+        parent = v['by_guid'].get(r['parent_guid'])
+        if (r['list'] == 4 and _clothing(r['item'], who) and r['item'] not in in_outfits and r['pos'] < len(flags)
+                and flags[r['pos']] is False and r['guid'] not in parents_in_use and parent is not None
+                and parent['item'] == items.WARDROBE):
+            good.add(r['item'])
+        else:
+            bad.add(r['item'])
+    return good - bad
+
+
 def status(b):
-    """{who: {'items': [<8 hex>], 'count', 'kept': {story, worn, outfit, other}, 'shop': {group: [<8 hex>]}} |
-    {'problem': code}}. Read only. 'shop': the offered story garments a mission's shop sells, by group ('mudstall'),
-    only the groups with some."""
+    """{who: {'items': [<8 hex>], 'count', 'kept': {story, worn, outfit, other}, 'shop': {group: [<8 hex>]},
+    'wornUnmarked': [<8 hex>]} | {'problem': code}}. Read only. 'shop': the offered story garments a mission's shop
+    sells, by group ('mudstall'), only the groups with some. 'wornUnmarked': WORN BUT NOT MARKED WORN."""
     return {w: {k: v for k, v in p.items() if k != 'keptItems'} for w, p in _status(b).items()}
 
 
@@ -119,6 +156,7 @@ def _status(b):
     except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
         return {w: {'problem': 'items_layout'} for w, _, _ in items.CHARACTERS}
     worn_in = _outfit_garments(b)
+    on = items.worn_kits(b)
     out = {}
     for who, _, nth in items.CHARACTERS:
         if who not in worn_in:
@@ -126,6 +164,7 @@ def _status(b):
             continue
         try:
             offered, kept, kept_ids = _plan(invs[nth], who, worn_in[who])
+            unmarked = _unmarked(invs[nth], who, on.get(who), worn_in[who])
         except fl.FeatureError as e:
             out[who] = {'problem': str(e)}
             continue
@@ -138,27 +177,29 @@ def _status(b):
             if g and 'story' in items.ITEMS[h]['tg']:
                 shop.setdefault(g, []).append('%08x' % h)
         out[who] = {'items': sorted('%08x' % h for h in offered), 'count': len(offered), 'kept': kept,
-                    'shop': {g: sorted(v) for g, v in shop.items()}, 'keptItems': kept_ids}
+                    'shop': {g: sorted(v) for g, v in shop.items()}, 'keptItems': kept_ids,
+                    'wornUnmarked': sorted('%08x' % h for h in unmarked)}
     return out
 
 
 def apply(b, choice):
     """Take the picked garments out (see the module docstring) -> (new bytes, log)."""
-    if not isinstance(choice, dict) or not choice or set(choice) - {'remove', 'all'}:
+    if not isinstance(choice, dict) or not choice or set(choice) - {'remove', 'all', 'wornFix'}:
         raise fl.FeatureError('bad_request')
-    picks, every = choice.get('remove', []), choice.get('all', [])
-    if not isinstance(picks, list) or not isinstance(every, list) or any(w not in items.NTH for w in every):
+    picks, every, fix = choice.get('remove', []), choice.get('all', []), choice.get('wornFix', [])
+    if (not isinstance(picks, list) or not isinstance(every, list) or not isinstance(fix, list)
+            or any(w not in items.NTH for w in every + fix)):
         raise fl.FeatureError('bad_request')
     want = {}
     for e in picks:
         if not isinstance(e, dict) or set(e) != {'owner', 'item'} or e['owner'] not in items.NTH:
             raise fl.FeatureError('bad_request')
         want.setdefault(e['owner'], set()).add(items._hex(e['item']))
-    if not want and not every:
+    if not want and not every and not fix:
         return b, []
     st = _status(b)
     targets = {}
-    for who in set(want) | set(every):
+    for who in set(want) | set(every) | set(fix):
         info = st.get(who) or {}
         if 'problem' in info:
             raise fl.FeatureError('items_layout' if info['problem'] == 'outfits_layout' else info['problem'])
@@ -176,7 +217,8 @@ def apply(b, choice):
                 raise fl.FeatureError('not_offered', '%s is kept: it is being worn, in a saved outfit, or not stored the '
                                       'way the game stores a bought garment' % items._what(h))
             # else: not owned (gone already, or never had it): nothing to do
-        targets[who] = (offered if who in every else set()) | (want.get(who, set()) & offered)
+        unmarked = {int(h, 16) for h in info.get('wornUnmarked', ())} if who in fix else set()
+        targets[who] = (offered if who in every else set()) | (want.get(who, set()) & offered) | unmarked
     targets = {w: hs for w, hs in targets.items() if hs}
     if not targets:
         return b, []
@@ -186,7 +228,11 @@ def apply(b, choice):
         return b, []
     s.set_text(money.SEC_INV, t2)
     out = s.build()
+    fixed = {w: sorted('%08x' % h for h in set(hs) if '%08x' % h in st[w].get('wornUnmarked', ()) and w in fix)
+             for w, hs in removed.items()}
     log = [{'what': 'items', 'label': 'Clothing removed (%s)' % items.NAME[w], 'from': '', 'to': len(set(hs)),
-            'character': w, 'removed': {'clothing': len(set(hs))}, 'rows': len(hs)} for w, hs in sorted(removed.items())]
+            'character': w, 'removed': {'clothing': len(set(hs))}, 'rows': len(hs),
+            **({'step': 'wornFix', 'wornFix': fixed[w], 'experimental': True} if fixed[w] else {})}
+           for w, hs in sorted(removed.items())]
     log[0]['bytes'] = len(out) - len(b)
     return out, log
