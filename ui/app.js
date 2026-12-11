@@ -1848,6 +1848,80 @@
       for (const [q, n, top, left] of out) { const el = main.querySelectorAll(q)[n]; if (el) { el.scrollTop = top; el.scrollLeft = left; } }
     };
   }
+  // GitHub #311 (1.57.0, Windows): while a job ran, scrolling its Show details log jumped back to the top. The job box
+  // (renderJob), the stall callout (renderStall) and the bar (renderPending) are drawn new whenever what they show
+  // changes, every second or so while a job runs, and a log scrolls in its own box (details.log pre). keepLogs(box)
+  // notes, before such a drawing, which <details> under box are open, where each scrolled box is and whether it was at
+  // its end, the text selected in it and what has focus; the function it returns puts them back on the new drawing: the
+  // same <details> open or closed, each box where it was or, one that was at its end, at its new end as the log grows,
+  // the same text selected while the text up to it is unchanged, the focus on the same log. A <details> is matched by
+  // its place among the box's <details>, any other element by its tag and classes and its place among those; a
+  // <details> whose summary is a button of the page's (data-act) follows the drawing.
+  function keepLogs(box) {
+    const sel = el => el.tagName.toLowerCase() + (el.tagName === 'DETAILS' ? '' : [...el.classList].map(c => '.' + CSS.escape(c)).join(''));
+    const where = el => { const q = sel(el); return [q, [...box.querySelectorAll(q)].indexOf(el)]; };
+    const find = ([q, n]) => box.querySelectorAll(q)[n] || null;
+    const own = d => !d.querySelector(':scope > summary[data-act]');
+    const opens = [...box.querySelectorAll('details')].filter(own).map(d => [where(d), d.open]);
+    const scrolls = [];
+    for (const el of box.querySelectorAll('*')) {
+      if (!el.clientHeight) continue;                                   // not shown (inside a closed <details>)
+      const end = el.tagName === 'PRE' && el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
+      if (el.scrollTop || el.scrollLeft || end) scrolls.push([where(el), el.scrollTop, el.scrollLeft, end]);
+    }
+    const textOf = n => n.nodeType === 3 ? n.nodeValue : [...n.childNodes].map(textOf).join('');
+    const offsetIn = (root, node, off) => {         // the place (node, off) as a count of characters into root's text
+      let n = 0, found = false;
+      const walk = x => {
+        if (found) return;
+        if (x === node) { n += x.nodeType === 3 ? off : [...x.childNodes].slice(0, off).map(textOf).join('').length; found = true; return; }
+        if (x.nodeType === 3) n += x.nodeValue.length; else for (const c of x.childNodes) walk(c);
+      };
+      walk(root);
+      return found ? n : -1;
+    };
+    const nodeAt = (root, n) => {                    // the other way: a count of characters into root's text, as (node, off)
+      let last = null;
+      const walk = x => {
+        if (x.nodeType === 3) { last = x; if (n <= x.nodeValue.length) return [x, n]; n -= x.nodeValue.length; return null; }
+        for (const c of x.childNodes) { const r = walk(c); if (r) return r; }
+        return null;
+      };
+      return walk(root) || (last ? [last, last.nodeValue.length] : [root, 0]);
+    };
+    let picked = null;
+    const s = typeof getSelection === 'function' ? getSelection() : null;
+    if (s && s.rangeCount && !s.isCollapsed && s.anchorNode && s.focusNode) {
+      const r = s.getRangeAt(0);
+      let el = r.commonAncestorContainer;
+      if (el.nodeType !== 1) el = el.parentElement || el.parentNode;
+      if (el && el !== box && box.contains(el)) {
+        const a = offsetIn(el, s.anchorNode, s.anchorOffset), f = offsetIn(el, s.focusNode, s.focusOffset);
+        if (a >= 0 && f >= 0) picked = [where(el), a, f, textOf(el).slice(0, Math.max(a, f))];
+      }
+    }
+    const active = document.activeElement;
+    // focus comes back to a log or a Show details only: a button's place may hold another button in the new drawing
+    const focused = active && (active.tagName === 'PRE' || active.tagName === 'SUMMARY') && box.contains(active) ? where(active) : null;
+    return () => {
+      for (const [w, open] of opens) { const d = find(w); if (d && d.tagName === 'DETAILS' && own(d) && d.open !== open) d.open = open; }
+      const follow = [];
+      for (const [w, top, left, end] of scrolls) {
+        const el = find(w);
+        if (!el) continue;
+        el.scrollLeft = left;
+        if (end) { el.scrollTop = el.scrollHeight; follow.push(el); } else el.scrollTop = top;
+      }
+      if (follow.length && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { for (const el of follow) el.scrollTop = el.scrollHeight; });
+      if (focused && (!document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected)) find(focused)?.focus?.({preventScroll: true});
+      if (picked) {
+        const [w, a, f, before] = picked, el = find(w);
+        if (el && textOf(el).startsWith(before)) {
+          try { s.setBaseAndExtent(...nodeAt(el, a), ...nodeAt(el, f)); } catch { /* the page's selection can't be set */ }
+        }
+      }
+    };
+  }
   // The wheel over a 3D view on the page (the wardrobe editor's character, the Garage's and the Mod shop's car) scrolls the page; it zooms
   // only with Ctrl (a trackpad's pinch sends that too) or once the view has keyboard focus. The view filled most of
   // the screen, so its zoom took every turn of the wheel and the page stopped scrolling (1.51.0). The View in 3D
@@ -22849,7 +22923,7 @@
         <ol>${NW_CHECKS.map(([lead], i) => `<li>${i === last && why === 'on' ? 'Send over IPv4 is already on for this send-back.' : lead}</li>`).join('')}</ol>
         <div>${AGAIN}</div>
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('nw')}</div></div>`;
-    for (const box of $$('[data-stall]')) if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+    for (const box of $$('[data-stall]')) if (box.dataset.html !== html) { const back = keepLogs(box); box.innerHTML = html; box.dataset.html = html; back(); }
   }
 
   // a job's error, or one a request ended with (S.localError), as a problem card in the step's job box. The keys make the
@@ -22927,9 +23001,9 @@
         }
       }
       if (box.dataset.html !== html) {           // only real changes: the page translates what it shows, and keeps focus
-        const open = box.querySelector('details')?.open;
+        const back = keepLogs(box);             // its Show details open, its log where it was scrolled (GitHub #311)
         box.innerHTML = html; box.dataset.html = html;
-        if (open && box.querySelector('details')) box.querySelector('details').open = true;
+        back();
         const k = box.querySelector('[data-pb-key]')?.dataset.pbKey; if (k) pbReveal(box, k);
       }
     }
@@ -23277,7 +23351,7 @@
     const full = `<div class="sum"><span id="pending-title">Changes not saved yet</span>${slotLine(s)}</div>
       <div class="row"><button class="btn quiet" data-act="discard">Discard</button><button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}>${ic(busy ? 'spinner' : 'save')}${busy ? 'Saving…' : 'Save edits to this save'}</button></div>`
       + localErrLine(S.localError, s) + `<div class="job-line pb-line sv3-msg" data-pb-key="bar|${esc(pbHash(err.detail))}">${problemCard(err, {compact: true})}</div>`;
-    if (pendingEl.dataset.html !== full) { pendingEl.innerHTML = full; pendingEl.dataset.html = full; }
+    if (pendingEl.dataset.html !== full) { const back = keepLogs(pendingEl); pendingEl.innerHTML = full; pendingEl.dataset.html = full; back(); }
     pendingEl.hidden = false; pendingEl.classList.remove('is-leaving');
     barHeight();
   }
@@ -23440,8 +23514,9 @@
     const trunk = oeDraftMask(s.file) ? `<div class="job-line pb-trunk">${ic('car')}<span>${esc(MASK_TIP)}</span></div>` : '';   // 1.55.0: an edited outfit holds a mask
     const full = html + localLine + jobLine + big + auto + trunk + (S.copyOpen ? copyPanel(st, s) : '') + review;
     if (pendingEl.dataset.html !== full) {
-      const had = pendingEl.querySelector('.sv3-msg')?.outerHTML || '';
+      const had = pendingEl.querySelector('.sv3-msg')?.outerHTML || '', back = keepLogs(pendingEl);
       pendingEl.innerHTML = full; pendingEl.dataset.html = full;
+      back();
       const k = pendingEl.querySelector('[data-pb-key]')?.dataset.pbKey; if (k) requestAnimationFrame(() => pbReveal(pendingEl, k));
       // a new message: on a phone it is drawn at the top of the bar (styles.css, sv3-), which scrolls back up to it
       const msg = pendingEl.querySelector('.sv3-msg');
