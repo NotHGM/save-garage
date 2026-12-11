@@ -12598,7 +12598,8 @@
         if (qWords.length) return '';
         return `<li id="${sid}" tabindex="-1" class="ga-vcard ga3-free is-free is-taken-slot"><div class="ga3-free-btn"><span class="ga-spot-badge" id="${sid}-n">${esc(`Spot ${o.index + 1}`)}</span><span class="ga3-free-t">Taken</span></div></li>`;
       }
-      const searchStr = `${m?.label || ''} ${m?.name || ''} ${c.v?.plate || ''} ${repM?.label || ''} ${gaPropText(x.prop)} spot ${o.index + 1}`.toLowerCase();
+      // 1.57.0 (addcar-157): a called car is found by the name ScooterBrothers lists it under too (slotModel)
+      const searchStr = `${m?.label || ''} ${m?.name || ''} ${c.v?.plate || ''} ${c.v?.slotModel || ''} ${repM?.label || ''} ${gaPropText(x.prop)} spot ${o.index + 1}`.toLowerCase();
       if (!matchesQ(searchStr)) return '';
       // one badge on the picture: the most important state of the car
       const badge = c?.pick?.shared || rep?.shared ? '<span class="ga-flag new">Shared car</span>' : c?.pick ? '<span class="ga-flag new">Will be added</span>' : rm ? '<span class="ga-flag warn">Will be removed</span>'
@@ -12673,6 +12674,7 @@
         personal: loose.filter(v => v.where === 'storage' && v.storage !== 'pool').length,
         impound: loose.filter(v => v.where === 'impound').length,
         exclusive: loose.filter(v => v.where === 'exclusive').length + edLoose.length,
+        garage: loose.filter(v => v.where === 'garage').length,
         jason: loose.filter(v => v.owner === 'jason').length,
         lucia: loose.filter(v => v.owner === 'lucia').length,
         modded: loose.filter(v => v.modded).length,
@@ -12685,7 +12687,7 @@
         : v.where === lf);
       const lfDefs = [
         ['', 'All', ''], ['pool', 'Phone list', ''], ['personal', 'Personal vehicle', ''],
-        ['impound', 'Impounded', ''], ['exclusive', 'Edition car', ''],
+        ['impound', 'Impounded', ''], ['exclusive', 'Edition car', ''], ['garage', 'In a garage', ''],
         ['jason', 'Jason', ' is-jason'], ['lucia', 'Lucia', ' is-lucia'], ['modded', 'Modded', ' is-modded'],
       ];
       const shownDefs = lfDefs.filter(([k]) => k === '' || lfCounts[k] > 0);
@@ -12696,7 +12698,7 @@
       const looseCards = loose.map((v, idx) => {
         if (!matchLf(v)) return '';
         const m = X.byId.get(v.model) || {label: v.label};
-        const searchStr = `${m.label || ''} ${m.name || ''} ${v.plate || ''} ${v.owner || ''} ${v.modded ? 'modded' : ''} ${gaLooseWhere(v)}`.toLowerCase();
+        const searchStr = `${m.label || ''} ${m.name || ''} ${v.plate || ''} ${v.slotModel || ''} ${v.owner || ''} ${v.modded ? 'modded' : ''} ${gaLooseWhere(v)}`.toLowerCase();
         if (!matchesQ(searchStr)) return '';
         const rid = gaLooseId(v), rm = !!(rid && g.remove[rid]);
         const lid = 'ga-l-' + (rid ? String(rid).replace(/[^0-9a-z]/gi, '-') : idx);
@@ -12738,6 +12740,7 @@
             ${lfBar}
           </div>
           <p class="note ga-loose-note">Vehicles on your phone list, personal cars outside a garage, impounded cars, and edition cars waiting for delivery. Removing one frees its place among the 40 vehicles the phone lists, and leaves your completion as it is. Tested on a PS5 by NexusRisen for phone-list and modded cars; removing the car a character is driving is experimental.</p>
+          ${lfCounts.garage ? `<p class="note ga-loose-note ga-loose-garage">${esc(T('A car in a garage shows here when another car holds its spot, or when its spot isn’t one this page lists, so it can still be removed.'))}</p>` : ''}
           ${looseCards ? `<ul class="ga-spot-grid">${looseCards}</ul>` : '<p class="note">No vehicles match this filter.</p>'}</section>`;
       }
     }
@@ -13240,8 +13243,12 @@
   // ScooterBrothers. These features stay on; this is a calm warning with a keep-a-backup line (crashWarnText). A called
   // standout (so.called) and any road car's slot pick (a.slotModel) are in the call category.
   const gaCrashProne = (a, m, so) => !!(m?.crashWarn || (a.policeSpec && m?.crashWarnSpec) || a.slotModel || so?.called || m?.callableExp);
-  const gaCrashWarn = (file, a, m, so) => gaCrashProne(a, m, so)
-    ? `<p class="note warn ga-crash-note">${esc(T(S.garage[file]?.crashWarnText || ''))}</p>` : '';
+  // 1.57.0 (addcar-157; Discord: beeb.o, hearts4icecoffee, vzfg): an added road car players report crashes when
+  // ScooterBrothers delivers it (garage.py CRASH_WARN_CALL, catalogue crashWarnCall) carries its own line, which says
+  // to get it from its garage instead
+  const gaCrashWarn = (file, a, m, so) => (gaCrashProne(a, m, so)
+    ? `<p class="note warn ga-crash-note">${esc(T(S.garage[file]?.crashWarnText || ''))}</p>` : '')
+    + (m?.crashWarnCall && !a.slotModel && !a.edition ? `<p class="note warn ga-crash-note ga-crash-call">${esc(T(S.garage[file]?.crashWarnCallText || ''))}</p>` : '');
   // armed (garage.py ARMED BUILDS, 1.54.0; experimental): the game's configuration with its weapon mounts (the Buzzard's
   // gun and rocket pods), offered on a call of a model read() gives one (catalogue 'armed'). 1.56.0 (GitHub #195,
   // bruhmometum, Xbox): the first player confirmation that the Armed Valkyrie's and Buzzard's weapons fire, picked on
@@ -17236,7 +17243,10 @@
       const off = gaOffSpot(file, plan);
       const offTxt = off ? ` <span>${esc(off === 1 ? `${nf.format(off)} of them takes no garage spot: it is in parking outside, impounded or in storage.`
         : `${nf.format(off)} of them take no garage spot: they are in parking outside, impounded or in storage.`)}</span>` : '';
-      return card(`<span>${esc(`The phone lists at most ${nf.format(max)} vehicles, and this save has ${nf.format(n)} with your picks.`)}</span> <span>${esc('Impounded cars, cars in storage and edition cars waiting for delivery count too, so no car can be added even with spots free.')}</span>${offTxt}`,
+      // 1.57.0 (addcar-157; Discord, kevin3606_): at 40 with every spot full, ScooterBrothers said it couldn't deliver
+      // and the game froze on the call. One report, so a word of advice rather than a lower limit
+      const callTxt = ` <span>${esc('A player reports that at 40, with every spot full, ScooterBrothers couldn’t deliver cars and the game froze. If you call cars, keep a place or two free.')}</span>`;
+      return card(`<span>${esc(`The phone lists at most ${nf.format(max)} vehicles, and this save has ${nf.format(n)} with your picks.`)}</span> <span>${esc('Impounded cars, cars in storage and edition cars waiting for delivery count too, so no car can be added even with spots free.')}</span>${offTxt}${callTxt}`,
         esc('Remove a car under Your garages to add another.'), here ? '' : '<button type="button" class="btn small" data-act="ga-sub" data-sub="mine">Your garages</button>', id);
     }
     if (why === 'parking') {
@@ -17305,10 +17315,12 @@
   // goes with it, so removing one frees nothing useful. The page asks first (1.48.0)
   const GA_ONLY_CAR = 'This garage only holds this car; removing the car removes the garage too.';
   const gaOnlyCar = (file, v) => !!v && v.where === 'exclusive' && (S.garage[file]?.editionCars || []).some(e => e.model === v.model && e.garageOnly);
-  function gaLooseWhere(v) { return v.where === 'impound' ? 'Impounded' : v.where === 'exclusive' ? (v.record ? 'Edition car' : 'Waiting for delivery') : v.storage === 'pool' ? 'Phone list' : 'Personal vehicle'; }
+  // 1.57.0 (addcar-157): a car standing in a garage shows with the loose cars when another car holds its spot, or its
+  // spot isn't one the page lists; it said "Personal vehicle" and hid from that filter. It says In a garage now
+  function gaLooseWhere(v) { return v.where === 'impound' ? 'Impounded' : v.where === 'exclusive' ? (v.record ? 'Edition car' : 'Waiting for delivery') : v.where === 'garage' ? 'In a garage' : v.storage === 'pool' ? 'Phone list' : 'Personal vehicle'; }
   function gaLooseCar(file, rid) {
     const X = gaIndex(S.garage[file]), v = (S.garage[file].vehicles || []).find(x => gaLooseId(x) === rid);
-    const from = !v ? 'phone list' : v.where === 'impound' ? 'impounded' : v.where === 'exclusive' ? 'edition car' : v.storage === 'pool' ? 'phone list' : 'personal vehicle';
+    const from = !v ? 'phone list' : v.where === 'impound' ? 'impounded' : v.where === 'exclusive' ? 'edition car' : v.where === 'garage' ? 'in a garage' : v.storage === 'pool' ? 'phone list' : 'personal vehicle';
     return {v, label: v ? (X.byId.get(v.model)?.label || v.label || v.model) : rid, from};
   }
   // a plate typed into its halves: capitals, as the game writes them; a space, or the third character typed at the end
@@ -23514,7 +23526,10 @@
         if (!g.remove[rid] && gaOnlyCar(s.file, gaLooseCar(s.file, rid).v) && !confirm(T(GA_ONLY_CAR))) return;
         if (g.remove[rid]) delete g.remove[rid];
         else { const car = gaLooseCar(s.file, rid); g.remove[rid] = {rid, ident: b.dataset.ident || rid, model: car.v?.model, label: car.label, from: car.from};
-          if (car.v?.spotId) delete g.remove[car.v.spotId]; }
+          // the spot entry is this car's only when it names this car (1.57.0: a second car naming a spot another car
+          // holds shows with the loose cars, and taking it out dropped the other car's removal)
+          const sr = car.v?.spotId && g.remove[car.v.spotId];
+          if (sr && (sr.ident === gaLooseId(car.v) || (car.v.key && sr.ident === car.v.key))) delete g.remove[car.v.spotId]; }
         gaTidy(s.file); gaRender();
         ($(`[data-act="ga-rmloose"][data-rid="${CSS.escape(rid)}"]`) || $('#ga-mine-q') || $('[data-ga-q]'))?.focus({preventScroll: true});
         return;

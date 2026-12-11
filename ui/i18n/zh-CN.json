@@ -8600,5 +8600,9 @@
 "Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "Save Garage 请 Windows 打开 Xbox 应用，但 Windows 在你的 Windows 账户下找不到它。它没有安装，或者安装已损坏。Save Garage 需要 Xbox 应用才能访问你的 Xbox 云存档。",
 "Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "从开始菜单打开 Xbox 应用，并用你玩 GTA VI 的账户登录。",
 "Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "Windows 在你的 Windows 账户下找不到 Xbox 应用。请从 Microsoft Store 安装或更新 Xbox 应用和 Gaming Services，重启电脑，打开一次 Xbox 应用并登录，然后再试一次。",
-"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "你也可以右键点击时钟旁边的 Save Garage 图标，然后选择“Open in your browser”。使用期间请保持这个窗口打开。"
+"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "你也可以右键点击时钟旁边的 Save Garage 图标，然后选择“Open in your browser”。使用期间请保持这个窗口打开。",
+"Players report the game can crash when ScooterBrothers delivers this car after it was added. Get it from its garage instead of calling it, and keep a backup of your save before you load it.": "有玩家报告，这辆添加的车由 ScooterBrothers 交付时游戏可能会崩溃。请从车库取车而不是叫车，并在加载前保留一份存档备份。",
+"In a garage": "在车库中",
+"A car in a garage shows here when another car holds its spot, or when its spot isn’t one this page lists, so it can still be removed.": "当另一辆车占用了它的车位，或它的车位不在此页列出的车位中时，车库中的车会显示在这里，这样仍然可以移除它。",
+"A player reports that at 40, with every spot full, ScooterBrothers couldn’t deliver cars and the game froze. If you call cars, keep a place or two free.": "有玩家报告，在 40 辆且所有车位都满时，ScooterBrothers 无法交付车辆，游戏卡死。如果你要叫车，请留出一两个空位。"
 }
