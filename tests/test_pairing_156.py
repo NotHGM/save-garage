@@ -258,7 +258,7 @@ class FirewallReasons(unittest.TestCase):
     def test_each_reason(self):
         cases = [(win(code=2), 'elevation'),                                   # Start-Process -Verb RunAs itself failed
                  (win(code=1), 'refused'),
-                 (win(code=1, third=['McAfee Firewall']), 'third_party'),          # 0enj had McAfee
+                 (win(code=1, third=['McAfee Firewall']), 'refused'),              # 0enj had McAfee; 1.58.0: a failed add is Windows refusing
                  (win(code=0, add=False, third=['McAfee Firewall']), 'third_party'),
                  (win(code=0, add=False), 'missing'),
                  (win(code=0, local_allow='False'), 'policy'),                     # rules added, but Windows ignores them
@@ -375,7 +375,7 @@ class Cards(unittest.TestCase):
         for reason, (why, steps) in out.items():
             self.assertTrue(why and steps, reason)
         fw = between(JS, '  function firewallHTML()', '  function showFirewall(')
-        self.assertIn('FW_FAIL[FW.reason]', fw)
+        self.assertIn('FW_FAIL[reason]', fw)     # 1.58.0: FW.reason, less a third-party firewall the player said isn't there
         self.assertIn('fwManualHTML(f)', fw)
         self.assertIn("FW.reason = r.reason || null; FW.manual = r.manual || ''", JS)
 

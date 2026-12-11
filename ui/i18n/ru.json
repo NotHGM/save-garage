@@ -8769,5 +8769,13 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "Перечислены только миссии, которые это сохранение не прошло, у каждой её предметы, которые уже есть в сохранении. Включи ту, на которой застрял. Экспериментально: не проверено на PS5. Больше в сохранении ничего не меняется. Сохрани копию этого сохранения.",
 "No story mission this save hasn’t finished has its items owned already.": "Ни у одной не пройденной сюжетной миссии её предметы ещё не получены заранее.",
 "Story progress can’t be read": "Прогресс сюжета не читается",
-"Turn off Stuck story missions on the Completion tab.": "Отключи Застрявшие сюжетные миссии на вкладке Прохождение."
+"Turn off Stuck story missions on the Completion tab.": "Отключи Застрявшие сюжетные миссии на вкладке Прохождение.",
+"Windows Security Center reports this firewall as on:": "Центр безопасности Windows сообщает, что этот брандмауэр включён:",
+"Windows Security Center reports these firewalls as on:": "Центр безопасности Windows сообщает, что эти брандмауэры включены:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "У тебя нет этого брандмауэра или есть только «Безопасность Windows» (Microsoft Defender)? Выбери «Это не так», и Save Garage продолжит с шагами для брандмауэра Windows.",
+"This isn’t right": "Это не так",
+"Going on with Windows Firewall only": "Продолжаем только с брандмауэром Windows",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "По твоим словам, другого брандмауэра на этом компьютере нет, поэтому показаны только шаги для брандмауэра Windows.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "По твоим словам, другого брандмауэра на этом компьютере нет. Брандмауэр Windows уже пропускает Save Garage в частных сетях, так что начни сопряжение заново.",
+"Show the other firewall again": "Снова показать другой брандмауэр"
 }

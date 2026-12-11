@@ -8772,5 +8772,13 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "只列出此存档尚未完成的任务，并附上存档已拥有的该任务物品。打开你卡住的那个任务。实验性：未在 PS5 上测试。存档中的其他内容不会改变。请保留此存档的副本。",
 "No story mission this save hasn’t finished has its items owned already.": "没有哪个尚未完成的剧情任务已经提前拥有它的物品。",
 "Story progress can’t be read": "无法读取剧情进度",
-"Turn off Stuck story missions on the Completion tab.": "在完成度标签页中关闭卡住的剧情任务。"
+"Turn off Stuck story missions on the Completion tab.": "在完成度标签页中关闭卡住的剧情任务。",
+"Windows Security Center reports this firewall as on:": "Windows 安全中心报告此防火墙已开启：",
+"Windows Security Center reports these firewalls as on:": "Windows 安全中心报告这些防火墙已开启：",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "没有这个防火墙，或者只有 Windows 安全中心（Microsoft Defender）？请选择“这不对”，Save Garage 会继续显示 Windows 防火墙的步骤。",
+"This isn’t right": "这不对",
+"Going on with Windows Firewall only": "仅使用 Windows 防火墙继续",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "你说其他防火墙不在这台电脑上，所以只显示 Windows 防火墙的步骤。",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "你说其他防火墙不在这台电脑上。Windows 防火墙已经在专用网络上允许 Save Garage，请重新开始配对。",
+"Show the other firewall again": "再次显示其他防火墙"
 }

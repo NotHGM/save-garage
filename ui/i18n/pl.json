@@ -8769,5 +8769,13 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "Wymienione są tylko misje, których ten zapis nie ukończył, każda z jej przedmiotami, które zapis już ma. Włącz tę, w której utknąłeś. Eksperymentalne: nie testowane na PS5. Nic więcej w zapisie się nie zmienia. Zachowaj kopię tego zapisu.",
 "No story mission this save hasn’t finished has its items owned already.": "Żadna nieukończona misja fabularna nie ma już swoich przedmiotów w posiadaniu.",
 "Story progress can’t be read": "Nie da się odczytać postępu fabuły",
-"Turn off Stuck story missions on the Completion tab.": "Wyłącz Zablokowane misje fabularne na karcie Ukończenie."
+"Turn off Stuck story missions on the Completion tab.": "Wyłącz Zablokowane misje fabularne na karcie Ukończenie.",
+"Windows Security Center reports this firewall as on:": "Centrum zabezpieczeń Windows zgłasza, że ta zapora jest włączona:",
+"Windows Security Center reports these firewalls as on:": "Centrum zabezpieczeń Windows zgłasza, że te zapory są włączone:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "Nie masz tej zapory albo masz tylko „Zabezpieczenia Windows” (Microsoft Defender)? Wybierz „To się nie zgadza”, a Save Garage przejdzie do kroków dla Zapory Windows.",
+"This isn’t right": "To się nie zgadza",
+"Going on with Windows Firewall only": "Dalej tylko z Zaporą Windows",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Według ciebie innej zapory nie ma na tym komputerze, więc widać tylko kroki dla Zapory Windows.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Według ciebie innej zapory nie ma na tym komputerze. Zapora Windows już przepuszcza Save Garage w sieciach prywatnych, więc rozpocznij parowanie ponownie.",
+"Show the other firewall again": "Pokaż znowu drugą zaporę"
 }

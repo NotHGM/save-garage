@@ -8769,5 +8769,13 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "تُعرض فقط المهام التي لم يُكملها هذا الحفظ، كل منها مع عناصرها التي يملكها الحفظ بالفعل. فعّل المهمة التي علقت فيها. تجريبي: لم يُختبر على PS5. لا يتغير شيء آخر في الحفظ. احتفظ بنسخة من هذا الحفظ.",
 "No story mission this save hasn’t finished has its items owned already.": "لا توجد مهمة قصة غير مكتملة عناصرها مملوكة بالفعل.",
 "Story progress can’t be read": "لا يمكن قراءة تقدم القصة",
-"Turn off Stuck story missions on the Completion tab.": "أوقف مهام القصة العالقة في تبويب الإكمال."
+"Turn off Stuck story missions on the Completion tab.": "أوقف مهام القصة العالقة في تبويب الإكمال.",
+"Windows Security Center reports this firewall as on:": "يُبلغ «مركز أمان Windows» أن جدار الحماية هذا قيد التشغيل:",
+"Windows Security Center reports these firewalls as on:": "يُبلغ «مركز أمان Windows» أن جدران الحماية هذه قيد التشغيل:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "ليس لديك جدار الحماية هذا، أو لديك «أمن Windows» فقط (Microsoft Defender)؟ اختر «هذا غير صحيح»، وسيتابع Save Garage بخطوات جدار حماية Windows.",
+"This isn’t right": "هذا غير صحيح",
+"Going on with Windows Firewall only": "المتابعة بجدار حماية Windows فقط",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "قلت إن جدار الحماية الآخر غير موجود على هذا الكمبيوتر، لذلك تظهر خطوات جدار حماية Windows فقط.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "قلت إن جدار الحماية الآخر غير موجود على هذا الكمبيوتر. جدار حماية Windows يسمح بالفعل لـ Save Garage على الشبكات الخاصة، فابدأ الإقران من جديد.",
+"Show the other firewall again": "إظهار جدار الحماية الآخر مرة أخرى"
 }

@@ -8769,5 +8769,13 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "이 세이브가 아직 끝내지 않은 미션만, 세이브가 이미 가진 그 미션의 아이템과 함께 표시됩니다. 막힌 미션을 켜세요. 실험적: PS5에서 테스트하지 않았습니다. 세이브의 다른 부분은 바뀌지 않습니다. 이 저장 파일의 사본을 보관하세요.",
 "No story mission this save hasn’t finished has its items owned already.": "아직 끝나지 않은 스토리 미션 중 아이템을 이미 가진 미션은 없습니다.",
 "Story progress can’t be read": "스토리 진행 상황을 읽을 수 없습니다",
-"Turn off Stuck story missions on the Completion tab.": "달성도 탭에서 진행이 막힌 스토리 미션을 끄세요."
+"Turn off Stuck story missions on the Completion tab.": "달성도 탭에서 진행이 막힌 스토리 미션을 끄세요.",
+"Windows Security Center reports this firewall as on:": "Windows 보안 센터가 이 방화벽이 켜져 있다고 보고합니다:",
+"Windows Security Center reports these firewalls as on:": "Windows 보안 센터가 이 방화벽들이 켜져 있다고 보고합니다:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "이 방화벽이 없거나 Windows 보안(Microsoft Defender)만 있나요? ‘맞지 않음’을 선택하면 Save Garage가 Windows 방화벽 단계로 넘어갑니다.",
+"This isn’t right": "맞지 않음",
+"Going on with Windows Firewall only": "Windows 방화벽만으로 계속합니다",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "다른 방화벽이 이 컴퓨터에 없다고 하셨으므로 Windows 방화벽 단계만 표시됩니다.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "다른 방화벽이 이 컴퓨터에 없다고 하셨습니다. Windows 방화벽은 이미 개인 네트워크에서 Save Garage를 허용하고 있으니 페어링을 다시 시작하세요.",
+"Show the other firewall again": "다른 방화벽 다시 표시"
 }

@@ -8769,5 +8769,13 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "Alleen missies die deze save niet heeft voltooid staan erbij, elk met de items ervan die de save al heeft. Zet die aan waar je op vastzit. Experimenteel: niet getest op een PS5. Verder verandert er niets in de save. Bewaar een kopie van deze save.",
 "No story mission this save hasn’t finished has its items owned already.": "Bij geen enkele niet voltooide verhaalmissie zijn de items al in bezit.",
 "Story progress can’t be read": "Verhaalvoortgang kan niet worden gelezen",
-"Turn off Stuck story missions on the Completion tab.": "Zet Vastgelopen verhaalmissies uit op het tabblad Voltooiing."
+"Turn off Stuck story missions on the Completion tab.": "Zet Vastgelopen verhaalmissies uit op het tabblad Voltooiing.",
+"Windows Security Center reports this firewall as on:": "Het Windows-beveiligingscentrum meldt deze firewall als ingeschakeld:",
+"Windows Security Center reports these firewalls as on:": "Het Windows-beveiligingscentrum meldt deze firewalls als ingeschakeld:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "Heb je deze firewall niet, of alleen Windows-beveiliging (Microsoft Defender)? Kies Dit klopt niet, dan gaat Save Garage verder met de stappen voor Windows Firewall.",
+"This isn’t right": "Dit klopt niet",
+"Going on with Windows Firewall only": "Verder met alleen Windows Firewall",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Je zei dat de andere firewall niet op deze computer staat, dus alleen de stappen voor Windows Firewall worden getoond.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Je zei dat de andere firewall niet op deze computer staat. Windows Firewall laat Save Garage op privénetwerken al door, dus start het koppelen opnieuw.",
+"Show the other firewall again": "De andere firewall weer tonen"
 }

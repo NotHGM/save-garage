@@ -8769,5 +8769,13 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "このセーブがまだ終えていないミッションだけを、セーブがすでに持っているそのアイテムとともに表示します。詰まっているミッションをオンにしてください。実験的: PS5 ではテストしていません。セーブのほかの部分は変わりません。このセーブのコピーを残しておいてください。",
 "No story mission this save hasn’t finished has its items owned already.": "まだ終わっていないストーリーミッションのアイテムを先に持っているものはありません。",
 "Story progress can’t be read": "ストーリー進行を読み取れません",
-"Turn off Stuck story missions on the Completion tab.": "達成率タブで進まないストーリーミッションをオフにしてください。"
+"Turn off Stuck story missions on the Completion tab.": "達成率タブで進まないストーリーミッションをオフにしてください。",
+"Windows Security Center reports this firewall as on:": "Windows セキュリティ センターは、このファイアウォールがオンだと報告しています:",
+"Windows Security Center reports these firewalls as on:": "Windows セキュリティ センターは、これらのファイアウォールがオンだと報告しています:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "このファイアウォールはない、または Windows セキュリティ（Microsoft Defender）だけですか？「これは正しくない」を選ぶと、Save Garage は Windows ファイアウォールの手順に進みます。",
+"This isn’t right": "これは正しくない",
+"Going on with Windows Firewall only": "Windows ファイアウォールだけで進めます",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "ほかのファイアウォールはこのコンピューターにないとのことなので、Windows ファイアウォールの手順だけを表示しています。",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "ほかのファイアウォールはこのコンピューターにないとのことです。Windows ファイアウォールはプライベート ネットワークで Save Garage をすでに許可しているので、もう一度ペアリングを開始してください。",
+"Show the other firewall again": "ほかのファイアウォールをもう一度表示"
 }

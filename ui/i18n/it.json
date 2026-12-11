@@ -8769,5 +8769,13 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "Sono elencate solo le missioni che questo salvataggio non ha finito, ognuna con i suoi oggetti che il salvataggio ha già. Attiva quella in cui sei bloccato. Sperimentale: non provato su una PS5. Nient’altro cambia nel salvataggio. Tieni una copia di questo salvataggio.",
 "No story mission this save hasn’t finished has its items owned already.": "Nessuna missione della storia non finita ha già i suoi oggetti nell’inventario.",
 "Story progress can’t be read": "Il progresso nella storia non si può leggere",
-"Turn off Stuck story missions on the Completion tab.": "Disattiva Missioni della storia bloccate nella scheda Completamento."
+"Turn off Stuck story missions on the Completion tab.": "Disattiva Missioni della storia bloccate nella scheda Completamento.",
+"Windows Security Center reports this firewall as on:": "Il Centro sicurezza di Windows indica che questo firewall è attivo:",
+"Windows Security Center reports these firewalls as on:": "Il Centro sicurezza di Windows indica che questi firewall sono attivi:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "Non hai questo firewall, o hai solo Sicurezza di Windows (Microsoft Defender)? Scegli «Non è corretto» e Save Garage prosegue con i passaggi di Windows Firewall.",
+"This isn’t right": "Non è corretto",
+"Going on with Windows Firewall only": "Si prosegue solo con Windows Firewall",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Hai detto che l’altro firewall non è su questo computer, quindi vengono mostrati solo i passaggi di Windows Firewall.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Hai detto che l’altro firewall non è su questo computer. Windows Firewall lascia già passare Save Garage sulle reti private, quindi avvia di nuovo l’associazione.",
+"Show the other firewall again": "Mostra di nuovo l’altro firewall"
 }
