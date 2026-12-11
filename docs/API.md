@@ -1824,7 +1824,7 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
     {"model": "36f2d2cf", "police": true, "variant": "28a11052"},  // the '19 Buffalo slicktop, the game's configuration 7
     {"model": "c1e908d2", "record": "donor", "mods": {"spoiler": "0ec11c84", "rims": "f94bc986"}}  // a Banshee with mods (experimental)
   ],
-  "properties": {"give": ["3ce76600", "1d285cdb"], "ledger": true},
+  "properties": {"give": ["3ce76600", "1d285cdb"], "ledger": true},  // or "remove": [...] (experimental, below)
   "plates": [{"key": "958e300a", "from": "EN4  76T", "to": "JAS ON2"}],  // a parked car's plate, by its record id: JAS  ON2
   "upgrades": [{"key": "958e300a", "add": ["turbo", "transmission", "nitrous"]}],  // experimental parked-car upgrades
   "mods": [{"key": "958e300a", "set": {"bumper_f": "1d7ea12e", "livery": null}}],  // experimental: visible mods and liveries
@@ -1837,6 +1837,18 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
   "autosave": true                                      // optional: this file is the Autosave, so keep it within the size limit
 }
 ```
+
+**Removing a garage** (1.58.0, GitHub #313, experimental, not tested on a PS5). `"properties": {"remove": ["ba1ca319"]}`
+with `"experimental": true` takes a Vice City Real Estate garage the save owns back out, the inverse of `give`: its
+property, container and garage rows (Items and ParentGuids re-numbered), `propertiesowned` - 1 and, with `"ledger"`
+(default true), one $0 Vice City Real Estate entry Save Garage wrote. The unlock state stays (15 is the state of a
+garage the website has on sale). Only a garage the save shows was given (its rows in a Save Garage GUID block, or the
+bank history proves nothing was bought) is removed; refused with `not_removable` (story, safehouse, edition, impound
+and never-on-sale properties), `not_given_by_save_garage`, `garage_has_cars` (the detail lists the cars), `garage_layout`
+or `bad_spot` (an add, move or replace into that garage in the same edit). `GET /api/garage` gives each owned property a
+`removal` (`removable`, `why`, `detail`, `reason`, `origin` given/bought/unknown, `evidence`, `cars`, `rows`) and
+`garageRemoval.ledger` (`zero`, `paid`, `complete`, `entries`). `POST /api/garage/remove-preview {"file", "properties":
+[ids]}` tries it on a copy and returns `{ok, refused, detail, log}`; nothing is written.
 
 **Models.** `model` is the 8-digit model hash (joaat of the model name) of one of the 334 models in
 `garagedata.MODELS` (the research catalogue). Each has a tag: `garage_seen` (172: its class, cars, SUVs, pickups, vans,

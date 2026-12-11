@@ -314,7 +314,8 @@ def _garage(dst, choice, skipped):
     if adds:
         out['add'] = adds
     if give:
-        out['properties'] = dict(choice.get('properties') or {}, give=give)
+        # a garage removal (garage.py REMOVING A GARAGE) is one save's own: it is never copied
+        out['properties'] = dict({k: x for k, x in (choice.get('properties') or {}).items() if k != 'remove'}, give=give)
     # the tracker removal (garage.py TRACKER REMOVAL) goes to a save it can still be written to: not one with Randy's
     # mission done, the values in already, or no showroom contact yet. The red-tag repair (untag) and the tracker
     # removal of one car (untrack) and the mods of a parked car (mods) name one save's own cars by record id, so like
