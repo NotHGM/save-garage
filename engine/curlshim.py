@@ -4,9 +4,11 @@ in this process with Python's urllib. For Save Garage for Android and for iPhone
 with SAVEGARAGE_HTTP=python (and for the tools of the process-free mode, engine/inproc.py).
 
 garlic.py and updater.py keep building exactly the curl command lines they build today and keep reading curl's
-output (the -D - headers, the body, the -w status) and exit codes. They only get their `subprocess` from
-subprocess_for_curl(): the real module unless SAVEGARAGE_HTTP=python, else Subprocess, whose run() and Popen() answer a
-curl command line here and hand anything else to the real subprocess module.
+output (the -D - headers, whose status line gives the HTTP status, then the body) and exit codes. Since 1.58.0 (GitHub
+#309) no caller passes -w, which a Windows curl refused with exit 43; -w is still answered here, after the body, as
+curl would. They only get their `subprocess` from subprocess_for_curl(): the real module unless SAVEGARAGE_HTTP=python,
+else Subprocess, whose run() and Popen() answer a curl command line here and hand anything else to the real subprocess
+module.
 
 What it does as curl does: TLS certificates and host names are always checked (no -k, ever); a proxy given with -x is
 used, else the environment's (http_proxy, https_proxy, no_proxy), as curl does; the worker key and a request body come

@@ -206,6 +206,100 @@ def revocation_error(e):
     return isinstance(e, NetworkError) and revocation_failure(e.exit, e.stderr)
 
 
+# How every curl Save Garage runs for an answer tells its HTTP status (1.58.0, GitHub #309): from the response headers
+# curl prints with ANSWER_ARGS (-D -, before the body when the body comes to standard output too), read by
+# parse_response(). Never -w: a Windows curl 8.8.0 (Schannel) in mainland China refused any -w at all with exit 43
+# ("-w hello" as much as "-w %{http_code}"), so every sign-in failed with signin_unreachable while the same request
+# without -w was answered 201.
+ANSWER_ARGS = ('-D', '-')
+HEAD = re.compile(rb'HTTP/[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*\r?\n')    # a response's status line and headers
+_STATUS = re.compile(rb'HTTP/[0-9.]+[ \t]+([1-5][0-9][0-9])(?![0-9])')
+
+
+def parse_response(out):
+    """curl's standard output from a run with ANSWER_ARGS -> (HTTP status, headers, body). curl prints each response's
+    header block in turn: a proxy's answer to CONNECT ("HTTP/1.1 200 Connection established") or a 100 Continue comes
+    before the real one, so the LAST block's status line and headers count; HTTP/2's status line ("HTTP/2 201") reads
+    as HTTP/1.1's. headers: a dict with lower-case names. body: what follows the blocks (b'' when -o sent the body to a
+    file). Status 0 when there is no status line to read."""
+    status, headers, m = 0, {}, HEAD.match(out)
+    while m:
+        lines = m.group(0).splitlines()
+        s = _STATUS.match(lines[0])
+        status, headers = (int(s.group(1)) if s else 0), {}
+        for line in lines[1:]:
+            name, colon, value = line.partition(b':')
+            if colon:
+                headers[name.strip().lower().decode('latin-1')] = value.strip().decode('latin-1')
+        out = out[m.end():]
+        m = HEAD.match(out)
+    return status, headers, out
+
+
+# 1.58.0 (GitHub #309, more from the reporter): their exit 43 came only through a VPN in TUN mode, and only after the
+# transfer was done: curl had printed the whole answer (and the -w text) and then failed, on closing the connection. So
+# an exit 43 whose output holds a whole answer is that answer (curl_exit), and Show details says so (http_notes).
+EXIT43_USED = 'curl exit 43 after a complete response, used'
+_NOTES, _NOTES_LOCK = [], threading.Lock()
+
+
+def note_http(what):
+    """Remember something about how this run's HTTP went, for Show details (http_notes). Each said once."""
+    with _NOTES_LOCK:
+        if what not in _NOTES:
+            _NOTES.append(what)
+
+
+def http_notes():
+    with _NOTES_LOCK:
+        return list(_NOTES)
+
+
+def complete_response(out, body_file=None):
+    """Whether curl's output from a run with ANSWER_ARGS holds a whole answer: a final status line and its headers to
+    their blank line, and all of the body. The body is what follows the headers on standard output, or body_file's
+    contents when -o sent it to a file (os.devnull: the body was not wanted, the headers are enough). All of it: as
+    long as its Content-Length says; without one, a body that parses as JSON (a chunked answer, decoded by curl), or
+    none at all for a 204 or 304."""
+    status, headers, body = parse_response(out)
+    if not 200 <= status <= 599 or not HEAD.search(out):
+        return False
+    if body_file is not None:
+        if os.path.normcase(str(body_file)) == os.path.normcase(os.devnull):
+            return True
+        try:
+            with open(body_file, 'rb') as f:
+                body = f.read()
+        except OSError:
+            return False
+    length = headers.get('content-length', '').strip()
+    if length:
+        return length.isdigit() and int(length) == len(body)
+    if not body:
+        return status in (204, 304)
+    try:
+        json.loads(body)
+    except ValueError:
+        return False
+    return True
+
+
+def curl_exit(returncode, out, cmd=(), cwd=None):
+    """curl's exit code as the callers go by: 0 for an exit 43 after a complete response (complete_response), which is
+    used as it is and noted for Show details (EXIT43_USED); any other code as it is. cmd: curl's command line, whose
+    -o names the body's file (none, or -o -: standard output); cwd: the folder curl ran in, for a relative -o."""
+    if returncode != 43:
+        return returncode
+    cmd = [str(a) for a in cmd]
+    where = [i for i, a in enumerate(cmd[:-1]) if a in ('-o', '--output')]
+    body_file = cmd[where[-1] + 1] if where else '-'
+    body_file = None if body_file == '-' else os.path.join(cwd, body_file) if cwd else body_file
+    if complete_response(out, body_file):
+        note_http(EXIT43_USED)
+        return 0
+    return returncode
+
+
 # What Show details may say about curl's own words: no address, host name (but GarlicSaves'), user name or token.
 _IPV4 = re.compile(r'(?<![\w.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![\w.])')
 _IPV6 = re.compile(r'(?<![\w:])(?=[0-9A-Fa-f:]*[0-9A-Fa-f])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?:%[\w.-]+)?(?![\w:])')
@@ -875,12 +969,11 @@ class Garlic:
         src = next((n for n in (scheme + '_proxy', scheme.upper() + '_PROXY') if os.environ.get(n)), scheme + '_proxy') if v else None
         return (v, src) if with_source else v
 
-    HEAD = re.compile(rb'HTTP/[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*\r?\n')    # a response's status line and headers
-
     def _curl(self, args, timeout=320, key=True, data=None, stall=None, cwd=None):
         """Run curl. Returns (HTTP status, headers, body), the headers a dict with lower-case names. curl prints each
         response's headers (-D -; a proxy's CONNECT answer or a 100 Continue comes before the real one), then the body
-        unless -o sends it to a file, then the status (-w). Without -f an HTTP error comes back like any other answer.
+        unless -o sends it to a file; the status is the last header block's (parse_response; never -w, GitHub #309).
+        Without -f an HTTP error comes back like any other answer.
         The worker key (sent unless key is False: the sign-in's own requests) and a request body (data) go to curl on its
         standard input (-K -), never on its command line, which other users of the computer can read; -q keeps a
         ~/.curlrc out. Without a key NotSignedIn is raised before anything is sent. A curl failure raises
@@ -896,8 +989,8 @@ class Garlic:
                 conf.append('header = "%s: %s"' % (INSTALL_HEADER, self.install_id))
         if data is not None:
             conf.append('data-raw = "%s"' % data.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n'))
-        cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', str(timeout if stall else timeout - 10), '-D', '-',
-               '-w', r'\n%{http_code}', '-K', '-', '-A', self.user_agent]
+        cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', str(timeout if stall else timeout - 10)] + list(
+               ANSWER_ARGS) + ['-K', '-', '-A', self.user_agent]
         if stall:
             cmd += ['--connect-timeout', str(min(self.CONNECT_TIMEOUT, timeout)), '--speed-limit', '1', '--speed-time', str(int(stall))]
         if self.proxy:
@@ -908,27 +1001,12 @@ class Garlic:
                                timeout=timeout + 5, env=curl_env(), creationflags=NOWIN, **({'cwd': cwd} if cwd else {}))
         except subprocess.TimeoutExpired:
             raise NetworkError('network: no answer in %g s' % timeout, stderr='no answer in %g s' % timeout) from None
-        if r.returncode != 0:
+        rc = curl_exit(r.returncode, r.stdout, cmd, cwd)
+        if rc != 0:
             err = r.stderr.decode('utf-8', 'replace').strip()
             err = (err.replace(k, '<worker key>') if k else err)[:400]
-            raise NetworkError('network: ' + err[:200], r.returncode, err)
-        out, _, code = r.stdout.rpartition(b'\n')
-        headers, out = self._parse_headers(out)
-        return (int(code) if code.strip().isdigit() else 0), headers, out
-
-    @classmethod
-    def _parse_headers(cls, out):
-        """The last response's headers as a dict with lower-case names, and the body after them. out is curl's -D -
-        output: one or more header blocks (a proxy CONNECT answer or a 100 Continue may come first) then the body."""
-        headers, m = {}, cls.HEAD.match(out)
-        while m:                                # the last response's headers count
-            headers = {}
-            for line in m.group(0).splitlines()[1:]:
-                name, colon, value = line.partition(b':')
-                if colon:
-                    headers[name.strip().lower().decode('latin-1')] = value.strip().decode('latin-1')
-            out = out[m.end():]; m = cls.HEAD.match(out)
-        return headers, out
+            raise NetworkError('network: ' + err[:200], rc, err)
+        return parse_response(r.stdout)
 
     def _refusal(self, status, headers, body):
         """Raise the GarlicRefused an answer stands for: RateLimited (429, which also starts limited()), KeyDisabled (401,
@@ -980,20 +1058,19 @@ class Garlic:
         Windows couldn't check the certificate's revocation (revocation_failure), so the page can say tls_revocation_check."""
         self.tls_revocation = False
         try:
-            cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', '10', '-o', os.devnull, '-D', '-', '-w', r'\n%{http_code}',
-                                                                      '-A', self.user_agent]
+            cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', '10', '-o', os.devnull] + list(
+                   ANSWER_ARGS) + ['-A', self.user_agent]
             if self.proxy:
                 cmd += ['-x', self.proxy]
-            r = subprocess.run(cmd + [self.server + '/'], capture_output=True, timeout=15, env=curl_env(), creationflags=NOWIN)
+            cmd += [self.server + '/']
+            r = subprocess.run(cmd, capture_output=True, timeout=15, env=curl_env(), creationflags=NOWIN)
         except Exception:
             return False
-        if r.returncode != 0:
+        if curl_exit(r.returncode, r.stdout, cmd) != 0:
             self.tls_revocation = revocation_failure(r.returncode, (r.stderr or b'').decode('utf-8', 'replace'))
             return False
-        out, _, code = r.stdout.rpartition(b'\n')
-        status = int(code.strip()) if code.strip().isdigit() else 0
+        status, headers, _body = parse_response(r.stdout)
         if status == 429:
-            headers, _body = self._parse_headers(out)
             self._note_limit(retry_after(headers.get('retry-after')))
             return True
         return status == 200
@@ -1480,6 +1557,7 @@ class Garlic:
             lines.append('curl refused: ' + self.rejected_argument())
         ver = self.curl_version()
         lines.append('curl: %s (%s)' % (self.curl, ver or 'curl --version gave nothing'))
+        lines += ['http: ' + n for n in http_notes()]     # 1.58.0: how earlier requests went (EXIT43_USED)
         said = scrub_net('\n'.join(x[:300] for x in lines), (self.key,) + tuple(secrets))
         if self.proxy:                          # never the proxy's address, which can hold a user name and password
             scheme = self.proxy.split('://', 1)[0].lower() if '://' in self.proxy else 'http'
@@ -1507,7 +1585,7 @@ class Garlic:
                   ('the User-Agent (-A)', ['-A', self.user_agent], None)]
         if self.proxy:
             stages.append(('the proxy (-x; where it is set: the proxy line below)', ['-x', self.proxy], None))
-        stages += [('the output options (-D, -w)', ['-D', '-', '-w', r'\n%{http_code}'], None),
+        stages += [('the output options (-D)', list(ANSWER_ARGS), None),
                    ('the request headers (-X, -H)', ['-X', 'POST', '-H', 'Content-Type: application/json', '-H', 'Accept: application/json'], None),
                    ('the request body (-K)', ['-K', '-'], 'data-raw = "%s"\n' % json.dumps({'name': DEVICE_NAME}).replace('"', '\\"'))]
         args, conf, said = [], None, None

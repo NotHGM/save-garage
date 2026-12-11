@@ -108,15 +108,15 @@ def curl_fetch(url, timeout=TIMEOUT):
     curl = (os.path.join(os.environ.get('SystemRoot') or r'C:\Windows', 'System32', 'curl.exe') if os.name == 'nt'
             else shutil.which('curl') or 'curl')
     cmd = [curl, '-q', '-sS'] + garlic.revoke_args(curl) + ['-m', str(timeout), '--connect-timeout', str(CONNECT_TIMEOUT),
-                                                            '-o', '-', '-w', r'\n%{http_code}', url]
+                                                            '-o', '-'] + list(garlic.ANSWER_ARGS) + [url]
     try:
         r = subprocess.run(cmd, capture_output=True, timeout=timeout + 5, creationflags=NOWIN)
     except (subprocess.SubprocessError, OSError) as e:
         raise LineDown(type(e).__name__)
-    if r.returncode != 0:
+    if garlic.curl_exit(r.returncode, r.stdout, cmd) != 0:       # an exit 43 after a whole answer is that answer
         raise LineDown('curl %d' % r.returncode)
-    out, _, code = r.stdout.rpartition(b'\n')
-    return (int(code) if code.strip().isdigit() else 0), out
+    status, _headers, out = garlic.parse_response(r.stdout)     # the status from -D -, never -w (GitHub #309)
+    return status, out
 
 
 def curl_transport(url, body, headers, timeout=TIMEOUT):
@@ -128,15 +128,15 @@ def curl_transport(url, body, headers, timeout=TIMEOUT):
                                                             '-X', 'POST', '-H', 'Content-Type: application/json']
     for k, v in headers.items():
         cmd += ['-H', '%s: %s' % (k, v)]
-    cmd += ['--data-binary', '@-', '-o', '-', '-w', r'\n%{http_code}', url]
+    cmd += ['--data-binary', '@-', '-o', '-'] + list(garlic.ANSWER_ARGS) + [url]
     try:
         r = subprocess.run(cmd, input=body, capture_output=True, timeout=timeout + 5, creationflags=NOWIN)
     except (subprocess.SubprocessError, OSError) as e:
         raise LineDown(type(e).__name__)
-    if r.returncode != 0:
+    if garlic.curl_exit(r.returncode, r.stdout, cmd) != 0:       # an exit 43 after a whole answer is that answer
         raise LineDown('curl %d' % r.returncode)
-    out, _, code = r.stdout.rpartition(b'\n')
-    return (int(code) if code.strip().isdigit() else 0), out
+    status, _headers, out = garlic.parse_response(r.stdout)     # the status from -D -, never -w (GitHub #309)
+    return status, out
 
 
 class Pass:
