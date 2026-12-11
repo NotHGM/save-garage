@@ -8843,11 +8843,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "Esto borra esos tiempos de espera, para que el juego pueda iniciar el encuentro de nuevo. No se elimina ningún registro, un tiempo de espera que se acaba solo se deja como está, y las veces que te has cruzado con el encuentro siguen igual.",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "Probado en una Xbox por un jugador con el Dumpster Lawyer: volvió a aparecer en un contenedor, y esconderse en su contenedor volvió a funcionar.",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "Aún no se sabe: si su Dumpster K17 MCD vuelve a darse. Aún no probado en una PS5.",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "Los demás encuentros aparecen con sus nombres en los scripts del juego, y ninguno está probado.",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "1 tipo más de encuentro en esta partida no tiene un nombre conocido, así que no se ofrece.",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "{0} tipos más de encuentro en esta partida no tienen un nombre conocido, así que no se ofrecen.",
 "Nothing to reset in this save": "Nada que restablecer en esta partida",
 "1 can be reset": "1 se puede restablecer",
-"{0} can be reset": "{0} se pueden restablecer",
-"Street encounter reset: {0} (experimental)": "Encuentro callejero restablecido: {0} (experimental)"
+"Street encounter reset: {0} (experimental)": "Encuentro callejero restablecido: {0} (experimental)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "Otras familias de encuentros en esta partida: {0}. Sus registros: {1}, sin fin: {2}. No se ofrecen, porque ninguna está probada todavía."
 }

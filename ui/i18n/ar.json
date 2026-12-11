@@ -8843,11 +8843,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "هذا يمسح فترات الانتظار تلك، فتستطيع اللعبة بدء المواجهة من جديد. لا يُحذف أي سجل، وتبقى فترة الانتظار التي تنتهي من تلقاء نفسها كما هي، ويبقى عدد مرات لقائك بالمواجهة كما هو.",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "اختبره لاعب على Xbox مع Dumpster Lawyer: ظهر من جديد عند حاوية قمامة، وعاد الاختباء في حاويته يعمل.",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "غير معروف بعد: هل يعود سلاحه Dumpster K17 MCD من جديد. لم يُختبر على PS5 بعد.",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "المواجهات الأخرى مدرجة بأسمائها في نصوص اللعبة البرمجية، ولم يُختبر أي منها.",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "نوع واحد آخر من المواجهات في هذا الحفظ ليس له اسم معروف، لذا لا يُعرض.",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "أنواع أخرى من المواجهات في هذا الحفظ ليس لها اسم معروف، لذا لا تُعرض: {0}.",
 "Nothing to reset in this save": "لا شيء لإعادة ضبطه في هذا الحفظ",
 "1 can be reset": "يمكن إعادة ضبط واحدة",
-"{0} can be reset": "ما يمكن إعادة ضبطه: {0}",
-"Street encounter reset: {0} (experimental)": "إعادة ضبط مواجهة شارع: {0} (تجريبي)"
+"Street encounter reset: {0} (experimental)": "إعادة ضبط مواجهة شارع: {0} (تجريبي)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "عائلات المواجهات الأخرى في هذا الحفظ: {0}. سجلاتها: {1}، التي لا تنتهي أبدًا: {2}. لا تُعرض، لأن أيًا منها لم يُختبر بعد."
 }

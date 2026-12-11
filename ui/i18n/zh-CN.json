@@ -8846,11 +8846,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "此选项会清除这些冷却，让游戏可以再次开始这个遭遇。不会删除任何记录，会自行结束的冷却保持不变，你遇到这个遭遇的次数也保持不变。",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "已由玩家在 Xbox 上用 Dumpster Lawyer 测试：他在垃圾箱旁再次出现，躲进他的垃圾箱也再次可行。",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "尚不清楚：他的 Dumpster K17 MCD 是否会再次给出。尚未在 PS5 上测试。",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "其他遭遇以游戏脚本中的名称列出，均未经过测试。",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "此存档中还有 1 种遭遇没有已知名称，因此不提供。",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "此存档中还有 {0} 种遭遇没有已知名称，因此不提供。",
 "Nothing to reset in this save": "此存档中没有可重置的内容",
 "1 can be reset": "可重置 1 个",
-"{0} can be reset": "可重置 {0} 个",
-"Street encounter reset: {0} (experimental)": "已重置街头遭遇：{0}（实验性）"
+"Street encounter reset: {0} (experimental)": "已重置街头遭遇：{0}（实验性）",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "此存档中的其他遭遇类别：{0}。它们的记录：{1}，永不结束的：{2}。由于均未经过测试，因此不提供。"
 }

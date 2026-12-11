@@ -8843,11 +8843,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "Bu, o bekleme sürelerini temizler, böylece oyun karşılaşmayı yeniden başlatabilir. Hiçbir kayıt silinmez, kendiliğinden biten bir bekleme süresi olduğu gibi kalır ve karşılaşmayla kaç kez karşılaştığınız aynı kalır.",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "Bir oyuncu tarafından bir Xbox’ta Dumpster Lawyer ile denendi: bir çöp konteynerinin yanında yeniden çıktı ve onun konteynerine saklanmak yeniden çalıştı.",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "Henüz bilinmiyor: Dumpster K17 MCD’nin yeniden verilip verilmediği. Henüz bir PS5’te denenmedi.",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "Diğer karşılaşmalar oyunun betiklerindeki adlarıyla listelenir ve hiçbiri denenmedi.",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "Bu kayıttaki 1 karşılaşma türünün daha bilinen bir adı yok, bu yüzden sunulmuyor.",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "Bu kayıttaki {0} karşılaşma türünün daha bilinen bir adı yok, bu yüzden sunulmuyor.",
 "Nothing to reset in this save": "Bu kayıtta sıfırlanacak bir şey yok",
 "1 can be reset": "1 tanesi sıfırlanabilir",
-"{0} can be reset": "{0} tanesi sıfırlanabilir",
-"Street encounter reset: {0} (experimental)": "Sokak karşılaşması sıfırlandı: {0} (deneysel)"
+"Street encounter reset: {0} (experimental)": "Sokak karşılaşması sıfırlandı: {0} (deneysel)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "Bu kayıttaki diğer karşılaşma aileleri: {0}. Kayıtları: {1}, hiç bitmeyen: {2}. Hiçbiri henüz denenmediği için sunulmuyor."
 }

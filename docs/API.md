@@ -1721,14 +1721,14 @@ the game doesn't write with `layout_changed`. Experimental, not tested on a PS5.
 ```
 
 `encounters` in GET /api/completion reads Cooldowns' FamilyCooldowns (FamilyNames, ExpireTimes, VariationIndices,
-Categories): `families` (the Dumpster Lawyer `3a4319f1` always, the other families with a known script name when the
-save has records of them), each with `id`, `script`, `name`, `tested` (`"xbox"` or `null`), `records`, `never`
-(ExpireTimes 4294967295, never ends), `timed`, `free`, `canReset`, `rows` (`index`, `variation`, `category`,
-`expires`, `state`) and `engagement` (FamilyEngagement's `attract`, `engage`, `exhaust`, read only); `records`,
-`unnamed` (`families`, `records` with no known name, never offered) and `problem`. The edit sets ExpireTimes to 0 on
+Categories): `families`, in 1.58.0 only the Dumpster Lawyer `3a4319f1` (the one tested, listed even with no records
+yet), with `id`, `script`, `name`, `tested` (`"xbox"`), `records`, `never` (ExpireTimes 4294967295, never ends),
+`timed`, `free`, `canReset`, `rows` (`index`, `variation`, `category`, `expires`, `state`) and `engagement`
+(FamilyEngagement's `attract`, `engage`, `exhaust`, read only); `records`; `others` (`families`, `records`, `never`:
+every other encounter family, counted only, never named or offered) and `problem`. The edit sets ExpireTimes to 0 on
 every record of each family picked that holds 4294967295. No record is added or removed, a running cooldown keeps its
 time, FamilyEngagement and everything else stay as they are. The log lists each record changed. Without
-`"experimental": true` it is refused with `experimental_off`, a family not offered with `not_offered`. Experimental:
+`"experimental": true` it is refused with `experimental_off`, any other family with `not_offered`. Experimental:
 the Dumpster Lawyer was tested on an Xbox by a player (he came back), nothing on a PS5.
 
 ### Robberies (Completion tab)

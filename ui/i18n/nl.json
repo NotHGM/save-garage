@@ -8843,11 +8843,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "Dit wist die wachttijden, zodat de game de gebeurtenis opnieuw kan starten. Er wordt geen record verwijderd, een wachttijd die vanzelf afloopt blijft zoals hij is, en hoe vaak je de gebeurtenis hebt meegemaakt blijft hetzelfde.",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "Getest op een Xbox door een speler met de Dumpster Lawyer: hij dook weer op bij een container, en je in zijn container verstoppen werkte weer.",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "Nog niet bekend: of zijn Dumpster K17 MCD opnieuw komt. Nog niet getest op een PS5.",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "De andere gebeurtenissen staan erbij onder hun namen in de scripts van de game, en geen ervan is getest.",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "Nog 1 soort gebeurtenis in deze save heeft geen bekende naam, dus die wordt niet aangeboden.",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "Nog {0} soorten gebeurtenissen in deze save hebben geen bekende naam, dus die worden niet aangeboden.",
 "Nothing to reset in this save": "Niets terug te zetten in deze save",
 "1 can be reset": "1 kan worden teruggezet",
-"{0} can be reset": "{0} kunnen worden teruggezet",
-"Street encounter reset: {0} (experimental)": "Straatgebeurtenis teruggezet: {0} (experimenteel)"
+"Street encounter reset: {0} (experimental)": "Straatgebeurtenis teruggezet: {0} (experimenteel)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "Andere families van gebeurtenissen in deze save: {0}. Hun records: {1}, zonder einde: {2}. Ze worden niet aangeboden, omdat er nog geen een getest is."
 }

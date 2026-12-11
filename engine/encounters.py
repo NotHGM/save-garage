@@ -25,10 +25,12 @@ WHERE IT LIVES (section Cooldowns 749dffa7, CodeSaveBlock wrapper)
   the same length (26 to 301 records), every family has one to four records, and 0xFFFFFFFF holds for whole families
   (the Dumpster Lawyer's two records from A5 on, nervousclerk, mistakenvalet, ...), while others hold running times.
 
-THE FAMILIES OFFERED (FAMILIES)
-  Only families whose script name is known: joaat(name) equals the save's hash (each one checked), the names from the
-  community GTA 6 hash database. The Dumpster Lawyer is the tested one; the others are listed under their script names
-  and are not tested anywhere. Families with no known name are counted on the page and never offered.
+THE FAMILY OFFERED (FAMILIES, 1.58.0: the Dumpster Lawyer only)
+  Only a family someone has tested is offered: the Dumpster Lawyer. Every other family in the save is counted on the
+  page as 'other encounter families' (how many, their records, how many never end), read only, with no names and
+  nothing to pick. 18 of them have script names in the community GTA 6 hash database whose joaat matches the save's
+  hash (nervousclerk 0xdea69078, mistakenvalet 0xab4596f9, armoredcarrobbery 0x6a20753b, ...); they stay out until one
+  is tested.
 
 WHAT IT WRITES ({'experimental': True, 'families': ['3a4319f1', ...]})
   For each family picked, every FamilyCooldowns record of it whose ExpireTimes is 0xFFFFFFFF gets ExpireTimes 0. That is
@@ -36,7 +38,7 @@ WHAT IT WRITES ({'experimental': True, 'families': ['3a4319f1', ...]})
   FamilyNames, VariationIndices, Categories, FamilyEngagement, CooldownGroups and every other section stay byte for byte.
   The read-back checks that the parsed section is the old one with exactly those ExpireTimes changed, every other
   section is unchanged, and a second run changes nothing. A family with nothing blocked changes nothing.
-  Refused (FeatureError, nothing written): bad_request, experimental_off, not_offered (a family not in FAMILIES),
+  Refused (FeatureError, nothing written): bad_request, experimental_off, not_offered (any family but those in FAMILIES),
   layout_changed (the arrays aren't the shape above), verify_failed.
 """
 import json
@@ -54,24 +56,6 @@ NEVER = 0xffffffff                                 # ExpireTimes that never ends
 # family hash -> (script name, name on the page, tested). The page shows the names as they are (data-no-i18n).
 FAMILIES = {
     0x3a4319f1: ('dumpsterped', 'Dumpster Lawyer', 'xbox'),        # GitHub #193, AnthonyDB90 on an Xbox
-    0xdea69078: ('nervousclerk', 'nervousclerk', None),
-    0xab4596f9: ('mistakenvalet', 'mistakenvalet', None),
-    0x6a20753b: ('armoredcarrobbery', 'armoredcarrobbery', None),
-    0xe94f3148: ('muggingmobilityscooter', 'muggingmobilityscooter', None),
-    0x79996b4f: ('saharadelivery', 'saharadelivery', None),
-    0x822fd795: ('stuntinfluencer', 'stuntinfluencer', None),
-    0x7e32d3bd: ('vehicleinfluencer', 'vehicleinfluencer', None),
-    0x4688e4a2: ('gasfillup', 'gasfillup', None),
-    0x80b1dd74: ('swatraidgarage', 'swatraidgarage', None),
-    0x1bd90394: ('flashrobbery', 'flashrobbery', None),
-    0x2daa3de8: ('nighttimeunloading', 'nighttimeunloading', None),
-    0xf37467e0: ('separatedcouple', 'separatedcouple', None),
-    0xd5258221: ('backseatholdup', 'backseatholdup', None),
-    0xbb9599e4: ('yardsalekeys', 'yardsalekeys', None),
-    0x84386a09: ('atmrobbery', 'atmrobbery', None),
-    0x9055121a: ('atmmugging', 'atmmugging', None),
-    0x2687e54e: ('freewaychase', 'freewaychase', None),
-    0x2af71dd2: ('drivebyai', 'drivebyai', None),
 }
 DUMPSTER = 0x3a4319f1
 
@@ -127,18 +111,18 @@ def _family(h, names, expires, var, cat, eng):
 
 
 def read(b):
-    """The street encounter families of this save (GET /api/completion's 'encounters'): the Dumpster Lawyer always, the
-    other named families when the save has records of them, each with its records and how many never end ('never'),
-    are on a running cooldown ('timed') or are free; and how many families have no known name ('unnamed')."""
+    """The street encounters of this save (GET /api/completion's 'encounters'): the family offered (the Dumpster Lawyer,
+    listed even with no records yet) with its records and how many never end ('never'), are on a running cooldown
+    ('timed') or are free; and the other encounter families, counted only ('others': families, records, never)."""
     try:
         _, names, expires, var, cat, eng = _table(fl.Save(b).text(SEC))
     except (fl.money.SaveError, ValueError, KeyError, IndexError):
         return {'feature': FEATURE, 'families': [], 'problem': 'layout_changed', 'risk': 'experimental'}
-    present = set(names)
-    fams = [_family(h, names, expires, var, cat, eng) for h in FAMILIES if h == DUMPSTER or h in present]
-    unnamed = present - set(FAMILIES)
+    fams = [_family(h, names, expires, var, cat, eng) for h in FAMILIES]
+    other = [i for i, n in enumerate(names) if n not in FAMILIES]
     return {'feature': FEATURE, 'families': fams, 'records': len(names),
-            'unnamed': {'families': len(unnamed), 'records': sum(1 for n in names if n in unnamed)},
+            'others': {'families': len({names[i] for i in other}), 'records': len(other),
+                       'never': sum(1 for i in other if expires[i] == NEVER)},
             'risk': 'experimental'}
 
 

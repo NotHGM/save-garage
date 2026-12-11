@@ -8843,11 +8843,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "Cette option efface ces délais, pour que le jeu puisse relancer la rencontre. Aucun enregistrement n’est supprimé, un délai qui se termine de lui-même reste tel quel, et le nombre de fois où tu as croisé la rencontre ne change pas.",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "Testé sur Xbox par un joueur avec le Dumpster Lawyer : il est réapparu près d’une benne, et se cacher dans sa benne fonctionnait de nouveau.",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "Pas encore connu : si son Dumpster K17 MCD est de nouveau donné. Pas encore testé sur PS5.",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "Les autres rencontres sont listées sous leurs noms dans les scripts du jeu, et aucune n’est testée.",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "1 autre type de rencontre dans cette sauvegarde n’a pas de nom connu, il n’est donc pas proposé.",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "{0} autres types de rencontre dans cette sauvegarde n’ont pas de nom connu, ils ne sont donc pas proposés.",
 "Nothing to reset in this save": "Rien à réinitialiser dans cette sauvegarde",
 "1 can be reset": "1 peut être réinitialisée",
-"{0} can be reset": "À réinitialiser ici : {0}",
-"Street encounter reset: {0} (experimental)": "Rencontre de rue réinitialisée : {0} (expérimental)"
+"Street encounter reset: {0} (experimental)": "Rencontre de rue réinitialisée : {0} (expérimental)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "Autres familles de rencontres dans cette sauvegarde : {0}. Leurs enregistrements : {1}, sans fin : {2}. Elles ne sont pas proposées, car aucune n’est encore testée."
 }

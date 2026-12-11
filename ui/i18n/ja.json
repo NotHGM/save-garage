@@ -8843,11 +8843,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "これらのクールダウンを消して、ゲームがイベントを再び開始できるようにします。記録は削除されず、自然に終わるクールダウンはそのまま残り、イベントに遭遇した回数も変わりません。",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "プレイヤーがXboxでDumpster Lawyerをテスト：ゴミ箱のそばで再び現れ、彼のゴミ箱に隠れることも再びできました。",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "まだ不明：彼のDumpster K17 MCDが再びもらえるかどうか。まだPS5で検証していません。",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "ほかのイベントはゲームのスクリプト上の名前で表示されており、どれもテストされていません。",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "このセーブには名前の分からないイベントがあと1種類あるため、表示していません。",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "このセーブには名前の分からないイベントがあと{0}種類あるため、表示していません。",
 "Nothing to reset in this save": "このセーブにはリセットするものがありません",
 "1 can be reset": "1件をリセットできます",
-"{0} can be reset": "{0}件をリセットできます",
-"Street encounter reset: {0} (experimental)": "ストリートイベントをリセット：{0}（実験的）"
+"Street encounter reset: {0} (experimental)": "ストリートイベントをリセット：{0}（実験的）",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "このセーブのほかのイベント系統：{0}。その記録：{1}、終わらないもの：{2}。まだどれもテストされていないため、表示していません。"
 }

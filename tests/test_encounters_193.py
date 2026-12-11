@@ -27,7 +27,8 @@ CLERK = 0xdea69078                     # nervousclerk
 VEHINF = 0x7e32d3bd                    # vehicleinfluencer
 UNNAMED = 0x12345678
 # (family, ExpireTimes, VariationIndices, Categories): the reporter's six Dumpster Lawyer records (variations 0 to 2 by
-# categories 1 and 2) among others: a named family blocked for good, one on a running cooldown, one with no known name
+# categories 1 and 2) among other families: one with a known script name blocked for good, one on a running cooldown
+# and one with no known name (1.58.0 offers none of them, only counts them)
 RECORDS = [(CLERK, NEVER, 0, 1), (DUMP, NEVER, 0, 1), (DUMP, NEVER, 0, 2), (VEHINF, 95214, 0, 1), (DUMP, NEVER, 1, 1),
            (UNNAMED, NEVER, 0, 2), (DUMP, NEVER, 1, 2), (DUMP, NEVER, 2, 1), (CLERK, NEVER, 0, 2), (DUMP, NEVER, 2, 2),
            (VEHINF, 0, 0, 2)]
@@ -71,17 +72,17 @@ class Read(unittest.TestCase):
         self.assertEqual([(x['index'], x['variation'], x['category'], x['state']) for x in d['rows']],
                          [(1, 0, 1, 'never'), (2, 0, 2, 'never'), (4, 1, 1, 'never'), (6, 1, 2, 'never'), (7, 2, 1, 'never'), (9, 2, 2, 'never')])
         self.assertEqual(d['engagement'], {'attract': 8, 'engage': 4, 'exhaust': 4})
-        v = fam(r, 'vehicleinfluencer')
-        self.assertEqual((v['records'], v['never'], v['timed'], v['free'], v['canReset'], v['tested']), (2, 0, 1, 1, False, None))
-        self.assertTrue(fam(r, 'nervousclerk')['canReset'])
-        self.assertEqual(r['unnamed'], {'families': 1, 'records': 1})
-        self.assertNotIn('12345678', [f['id'] for f in r['families']])      # no known name: never offered
+        self.assertEqual([f['id'] for f in r['families']], ['3a4319f1'])   # 1.58.0: the tested one only
+        self.assertEqual(r['others'], {'families': 3, 'records': 5, 'never': 3})   # counted, never named or offered
+        self.assertNotIn('nervousclerk', json.dumps(r))
+        self.assertNotIn('unnamed', r)
 
     def test_dumpster_lawyer_listed_before_he_comes(self):
         r = E.read(save([(CLERK, NEVER, 0, 1)], engagement=False))
         d = fam(r, 'Dumpster Lawyer')
         self.assertEqual((d['records'], d['canReset'], d['engagement']), (0, False, None))
-        self.assertEqual([f['name'] for f in r['families']], ['Dumpster Lawyer', 'nervousclerk'])
+        self.assertEqual([f['name'] for f in r['families']], ['Dumpster Lawyer'])
+        self.assertEqual(r['others'], {'families': 1, 'records': 1, 'never': 1})
 
     def test_layout_changed(self):
         bad = synth.container([(E.SEC, synth.code_section(E.SEC, {E.K_FC: {E.K_NAMES: arr('int_array', [DUMP]),
@@ -91,11 +92,9 @@ class Read(unittest.TestCase):
             E.apply(bad, PICK)
         self.assertEqual(str(e.exception), 'layout_changed')
 
-    def test_names_are_the_hashes(self):
-        for h, (script, name, tested) in E.FAMILIES.items():
-            self.assertEqual(money.joaat(script), h, script)
-        self.assertEqual(E.FAMILIES[DUMP][1:], ('Dumpster Lawyer', 'xbox'))
-        self.assertEqual([h for h, f in E.FAMILIES.items() if f[2]], [DUMP])   # the one tested
+    def test_only_the_dumpster_lawyer_is_offered(self):
+        self.assertEqual(E.FAMILIES, {DUMP: ('dumpsterped', 'Dumpster Lawyer', 'xbox')})
+        self.assertEqual(money.joaat('dumpsterped'), DUMP)
 
 
 class Apply(unittest.TestCase):
@@ -125,12 +124,11 @@ class Apply(unittest.TestCase):
         self.assertEqual(t1, t0.replace(b'"$0x3fe7456c":{"$content":"int_array","$data":[4294967295,4294967295,4294967295,95214,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,0]}',
                                         b'"$0x3fe7456c":{"$content":"int_array","$data":[4294967295,0,0,95214,0,4294967295,0,0,4294967295,0,0]}'))
 
-    def test_two_families_and_a_running_cooldown(self):
-        out, log = E.apply(save(), {'experimental': True, 'families': ['3a4319f1', 'dea69078', '7e32d3bd']})
-        self.assertEqual([(x['family'], x['from']) for x in log], [('3a4319f1', 6), ('dea69078', 2)])   # vehicleinfluencer: nothing blocked
+    def test_other_families_untouched(self):
+        out, _ = E.apply(save(), PICK)
         ex = json.loads(fl.Save(out).text(E.SEC))[fl.CODE][fl.key(E.SEC)][E.K_FC][E.K_EXPIRE]['$data']
-        self.assertEqual(ex[3], 95214)                                     # a running cooldown keeps its time
-        self.assertEqual(ex[5], NEVER)                                     # the unnamed family is never touched
+        self.assertEqual([ex[i] for i in (0, 3, 5, 8, 10)], [NEVER, 95214, NEVER, NEVER, 0])   # blocked or running, as they were
+        self.assertEqual(E.read(out)['others'], {'families': 3, 'records': 5, 'never': 3})
 
     def test_through_savedit(self):
         b = save()
@@ -144,7 +142,9 @@ class Apply(unittest.TestCase):
         b = save()
         for c, code in (({'families': ['3a4319f1']}, 'experimental_off'), ({'experimental': True, 'families': '3a4319f1'}, 'bad_request'),
                         ({'experimental': True, 'families': ['zz']}, 'bad_request'), ({'experimental': True, 'other': 1}, 'bad_request'),
-                        ({'experimental': True, 'families': ['12345678']}, 'not_offered'), ('all', 'bad_request')):
+                        ({'experimental': True, 'families': ['12345678']}, 'not_offered'),
+                        ({'experimental': True, 'families': ['dea69078']}, 'not_offered'),       # named but untested
+                        ({'experimental': True, 'families': ['3a4319f1', '7e32d3bd']}, 'not_offered'), ('all', 'bad_request')):
             with self.subTest(c=c), self.assertRaises(fl.FeatureError) as e:
                 E.apply(b, c)
             self.assertEqual(str(e.exception), code)
@@ -176,10 +176,11 @@ class Page(unittest.TestCase):
           'This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.',
           'Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.',
           'Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.',
-          'The other encounters are listed by their names in the game’s scripts, and none of them is tested.',
-          '1 more kind of encounter in this save has no known name, so it isn’t offered.',
-          '{0} more kinds of encounter in this save have no known name, so they aren’t offered.',
-          'Nothing to reset in this save', '1 can be reset', '{0} can be reset', 'Street encounter reset: {0} (experimental)']
+          'Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.',
+          'Nothing to reset in this save', '1 can be reset', 'Street encounter reset: {0} (experimental)']
+    GONE = ['The other encounters are listed by their names in the game’s scripts, and none of them is tested.',
+            '1 more kind of encounter in this save has no known name, so it isn’t offered.',
+            '{0} more kinds of encounter in this save have no known name, so they aren’t offered.', '{0} can be reset']
 
     def test_wired_in(self):
         js = self.JS
@@ -189,6 +190,13 @@ class Page(unittest.TestCase):
             self.assertIn(s, js)
         exp = js[js.index('function cp3Exp('):js.index('function panelCompletion(')]
         self.assertIn("'Street encounters'", exp)                        # under Completion > Experiments
+        body = js[js.index('function encounterReset('):js.index('const cp3Fold =')]
+        self.assertIn('Other encounter families in this save: ${nf.format(o.families)}.', body)   # counted, no names
+        self.assertNotIn("riskTag('caution')", body)
+        for s in self.GONE[:2]:
+            self.assertNotIn(s, js)
+        self.assertNotIn('more kinds of encounter', js)
+        self.assertNotIn('can be reset`', js)                            # only the one family: '1 can be reset'
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertIn("('encounters', lambda: encounters.read(b))", app)
 
@@ -201,6 +209,8 @@ class Page(unittest.TestCase):
                 with self.subTest(lang=f.stem, s=s[:40]):
                     self.assertTrue(d.get(s) and d[s] != s and '—' not in d[s])
                     self.assertEqual(sorted(re.findall(r'\{\d+\}', s)), sorted(re.findall(r'\{\d+\}', d[s])))
+            for s in self.GONE:
+                self.assertNotIn(s, d, f.stem)
 
     def test_no_em_dash(self):
         self.assertFalse(any('—' in s for s in self.EN))

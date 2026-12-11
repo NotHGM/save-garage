@@ -8843,11 +8843,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "이 대기 시간을 지워 게임이 이벤트를 다시 시작할 수 있게 합니다. 기록은 삭제되지 않고, 저절로 끝나는 대기 시간은 그대로 두며, 이벤트를 만난 횟수도 그대로입니다.",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "플레이어가 Xbox에서 Dumpster Lawyer로 테스트함: 쓰레기통 근처에서 다시 나타났고, 그의 쓰레기통에 숨는 것도 다시 됐습니다.",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "아직 모름: 그의 Dumpster K17 MCD를 다시 받을 수 있는지. 아직 PS5에서 테스트하지 않았습니다.",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "다른 이벤트는 게임 스크립트의 이름으로 표시되며, 어느 것도 테스트되지 않았습니다.",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "이 세이브에는 이름을 모르는 이벤트가 1종류 더 있어 제공하지 않습니다.",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "이 세이브에는 이름을 모르는 이벤트가 {0}종류 더 있어 제공하지 않습니다.",
 "Nothing to reset in this save": "이 세이브에는 초기화할 것이 없습니다",
 "1 can be reset": "1개 초기화 가능",
-"{0} can be reset": "{0}개 초기화 가능",
-"Street encounter reset: {0} (experimental)": "길거리 이벤트 초기화: {0} (실험적)"
+"Street encounter reset: {0} (experimental)": "길거리 이벤트 초기화: {0} (실험적)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "이 세이브의 다른 이벤트 계열: {0}. 기록: {1}, 끝나지 않음: {2}. 아직 어느 것도 테스트되지 않아 제공하지 않습니다."
 }

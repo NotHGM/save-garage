@@ -8843,11 +8843,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "Это снимает такие перезарядки, чтобы игра могла снова запустить событие. Ни одна запись не удаляется, перезарядка, которая истекает сама, остаётся как есть, а число твоих встреч с событием не меняется.",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "Проверено игроком на Xbox с Dumpster Lawyer: он снова появился у мусорного контейнера, и прятаться в его контейнере снова можно.",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "Пока неизвестно: выдаётся ли снова его Dumpster K17 MCD. Ещё не проверено на PS5.",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "Остальные события указаны под их именами из скриптов игры, и ни одно из них не проверено.",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "Ещё 1 вид событий в этом сохранении не имеет известного имени, поэтому не предлагается.",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "Ещё видов событий в этом сохранении без известного имени, поэтому они не предлагаются: {0}.",
 "Nothing to reset in this save": "В этом сохранении нечего сбрасывать",
 "1 can be reset": "Можно сбросить: 1",
-"{0} can be reset": "Можно сбросить: {0}",
-"Street encounter reset: {0} (experimental)": "Уличное событие сброшено: {0} (экспериментально)"
+"Street encounter reset: {0} (experimental)": "Уличное событие сброшено: {0} (экспериментально)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "Других семейств событий в этом сохранении: {0}. Их записей: {1}, бессрочных: {2}. Они не предлагаются, потому что ни одно ещё не проверено."
 }

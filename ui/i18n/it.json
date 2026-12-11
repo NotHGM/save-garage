@@ -8843,11 +8843,8 @@
 "This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.": "Questo cancella quei tempi di attesa, così il gioco può avviare di nuovo l’incontro. Nessun record viene eliminato, un tempo di attesa che scade da solo resta com’è, e quante volte hai incontrato l’evento resta uguale.",
 "Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.": "Provato su una Xbox da un giocatore con il Dumpster Lawyer: è ricomparso vicino a un cassonetto, e nascondersi nel suo cassonetto funzionava di nuovo.",
 "Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.": "Non ancora noto: se la sua Dumpster K17 MCD viene data di nuovo. Non ancora testato su PS5.",
-"The other encounters are listed by their names in the game’s scripts, and none of them is tested.": "Gli altri incontri sono elencati con i loro nomi negli script del gioco, e nessuno di loro è testato.",
-"1 more kind of encounter in this save has no known name, so it isn’t offered.": "1 altro tipo di incontro in questo salvataggio non ha un nome noto, quindi non è proposto.",
-"{0} more kinds of encounter in this save have no known name, so they aren’t offered.": "{0} altri tipi di incontro in questo salvataggio non hanno un nome noto, quindi non sono proposti.",
 "Nothing to reset in this save": "Niente da azzerare in questo salvataggio",
 "1 can be reset": "1 si può azzerare",
-"{0} can be reset": "{0} si possono azzerare",
-"Street encounter reset: {0} (experimental)": "Incontro di strada azzerato: {0} (sperimentale)"
+"Street encounter reset: {0} (experimental)": "Incontro di strada azzerato: {0} (sperimentale)",
+"Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.": "Altre famiglie di incontri in questo salvataggio: {0}. I loro record: {1}, senza fine: {2}. Non sono proposte, perché nessuna è ancora testata."
 }
