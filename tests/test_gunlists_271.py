@@ -10,7 +10,7 @@ weapons (1.57.0) listed them a third time. Now:
   same as before this change (digests made with the engine of main before it, 157ff8f3, and of v1.56.0, which
   agree);
 - saves edited with 1.56.0 either way read as having the weapon, so it isn't offered again;
-- the page: one section, the Who gets it menu, the strings in all 13 languages, no em dash."""
+- the page: one section, the Who gets it menu, the strings in all 14 languages, no em dash."""
 import json
 import pathlib
 import re
@@ -33,7 +33,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 GIL, KALINGA, KALINGA_KS = 0x64572c77, 0x29eb8ae0, 0xe21f83c8
 LITTLE_FRIEND, CURSED = 0x555e2464, 0xb8c92e0f
 DONNIE, DWNPLY = 0xd6587a06, 0x520e3438
@@ -268,7 +268,7 @@ console.log(JSON.stringify(out));
                 self.assertTrue(d.get(s), (f, s))
                 self.assertNotIn('—', d[s])
                 self.assertEqual(re.findall(r'\{\d\}', s), re.findall(r'\{\d\}', d[s]), (f, s))
-        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 13)
+        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 14)
 
 
 if __name__ == '__main__':

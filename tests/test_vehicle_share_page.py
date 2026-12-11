@@ -16,7 +16,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
 
 NODE = r"""
 const fs = require('fs');

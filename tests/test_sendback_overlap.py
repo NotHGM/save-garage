@@ -158,7 +158,7 @@ class Overlap(unittest.TestCase):
         words = set(re.findall(r"'([A-Z][^'$]*)'", block)) | set(re.findall(r'>([A-Z][^<>$]+)<', block))
         words |= {'Number {0} in the queue', 'About {0} min {1} s to go', 'About {0} s to go', '{0} min {1} s', '{0} s'}
         self.assertIn('Trying the backup service', words)
-        for lang in ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr'):
+        for lang in ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr'):
             table = json.loads((ROOT / 'ui' / 'i18n' / (lang + '.json')).read_text('utf-8'))
             for w in words:
                 self.assertIn(w, table, (lang, w))

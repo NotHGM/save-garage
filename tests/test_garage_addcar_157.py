@@ -14,7 +14,7 @@ out in the same edit frees its spot, and with no free spot the add is refused.
 beeb.o, hearts4icecoffee, vzfg: added Sandking XL, '70 Ganado, Coquette, '19 Buffalo, '07 Buffalo and Akane crash
 when ScooterBrothers delivers them. Nothing written differs from a game-written car of the shape the game writes, so
 the cause is not known (dev_scratch/research/addcar-157.md); these cars carry a warning on their Add card
-(CRASH_WARN_CALL, crashWarnCallText), in all 13 languages. A car standing in a garage that the page lists with the
+(CRASH_WARN_CALL, crashWarnCallText), in all 14 languages. A car standing in a garage that the page lists with the
 loose cars (another car holds its spot) says "In a garage" and can be removed there."""
 import json
 import pathlib
@@ -37,7 +37,7 @@ M32 = 0xffffffff
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
 I18N = ROOT / 'ui' / 'i18n'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW']
 TULIP, ALLANDER, COMET = '%08x' % g.J('tulip'), '%08x' % g.J('allander'), '%08x' % g.J('comet7')
 
 

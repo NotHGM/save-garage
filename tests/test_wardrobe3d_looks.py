@@ -5,7 +5,7 @@ outfits of engine/outfitdata.py): story looks and the save's outfit slots (from 
 endpoints), My looks in this browser's storage (save, rename, delete and undo, duplicate, reorder, the 200 cap), favourites
 and recents (the bus's item:fav and item:try), Randomise (one undo step, pinned and locked parts kept, one piece per
 part, a one-piece never with a top or bottoms, the character's own pieces first, try-on pieces only with Experimental
-on, same colour family, only owned), Compare (the store's ui.compare, the diff), and the rail's words in 13 languages."""
+on, same colour family, only owned), Compare (the store's ui.compare, the diff), and the rail's words in 14 languages."""
 import json
 import re
 import shutil
@@ -24,7 +24,7 @@ FAMILIES = {'black', 'white', 'grey', 'red', 'orange', 'yellow', 'green', 'blue'
 CAT = {'tops': 'tops', 'bottoms': 'bottoms', 'shoes': 'shoes', 'hats': 'hats', 'glasses': 'glasses', 'jewellery': 'jewellery',
        'piercings': 'jewellery', 'underwear': 'under'}
 
-# the rail's English words (the delta dev_scratch/i18n/delta_158_wdx_f.py adds them in all 13 languages)
+# the rail's English words (the delta dev_scratch/i18n/delta_158_wdx_f.py adds them in all 14 languages)
 STRINGS = (
     'Story looks', 'In this save', 'My looks', 'Favourites', 'Recent', 'Save this look', 'Randomise', 'Randomise options', 'Compare',
     'Everyday', 'Street', 'Smart', 'Night out', 'Beach', 'Sport', 'Work', 'Heist', 'Biker', 'Retro', 'Dark', 'Bright', 'Story',
@@ -399,7 +399,7 @@ out.diff = a.looks.diffOf({pieces: [{id: 'aaaaaaaa', state: null}, {id: 'bbbbbbb
 
     def test_words_in_every_language(self):
         langs = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
-        self.assertEqual(len(langs), 13)
+        self.assertEqual(len(langs), 14)
         for code, d in langs.items():
             for s in STRINGS:
                 with self.subTest(code=code, text=s[:30]):

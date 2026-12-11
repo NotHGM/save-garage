@@ -115,6 +115,8 @@ The page's languages that came from people outside the project.
 
 - Turkish translation: ultrasliver259-ux (GitHub). The Turkish page and garment names of 1.56.0, the start of Türkçe
   in 1.57.0 ([#293](https://github.com/NotHGM/save-garage/issues/293)).
+- Traditional Chinese translation: [agpple](https://github.com/agpple) (GitHub). The Traditional Chinese (Taiwan) page
+  of 1.53.1 to 1.55.0, the start of 繁體中文 in 1.59.1 ([#135](https://github.com/NotHGM/save-garage/pull/135)).
 
 ## Research and saves
 

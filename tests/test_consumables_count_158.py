@@ -11,7 +11,7 @@ of each consumable a character carries, 0 included, to "remove their coke baggie
   * on the development machine's game-written saves (skipped elsewhere): each consumable a character carries taken
     out and put back, and a lowered count, read back with no problem; no game-written save holds a row of 0;
   * the page under Node: the count box, Max, Remove and Undo, the slot a removal frees, the draft's shape (old drafts
-    of [ids] read as 'max'), the edit count and the saved-edit comparison; the new text in all 13 languages."""
+    of [ids] read as 'max'), the edit count and the saved-edit comparison; the new text in all 14 languages."""
 import json
 import os
 import pathlib
@@ -43,7 +43,7 @@ U64 = (1 << 64) - 1
 GAME = pathlib.Path('/home/helm/projects/gta-6-save')
 STORY_SAVE = GAME / 'backups/20261124-052755_session-20261124-052644/decrypted-original/sdimg_SAVEDATASARC0000/SARC0000'
 COKE_SAVE = GAME / 'research_scratch/timestamps/data/20261130-125040/dec/sdimg_SAVEDATASARC0007/SARC0007'
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 
 
 def code(fn):
@@ -412,7 +412,7 @@ class Wiring(unittest.TestCase):
         self.assertIn(whole, js)
         keys.append(whole)
         files = {c: json.loads((ROOT / 'ui' / 'i18n' / (c + '.json')).read_text(encoding='utf-8')) for c in LANGS}
-        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 13)
+        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 14)
         for c, d in files.items():
             for k in keys + ['How many', 'Remove', 'Max', 'Undo', 'Maxed out']:
                 self.assertTrue(d.get(k) and (d[k] != k or k == 'Max'), (c, k))

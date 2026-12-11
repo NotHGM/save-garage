@@ -7,7 +7,7 @@ of its log, read its output the way job_upload does, and check:
   error and in the job's log, and the traceback's frames in the log too;
 - the issue's own 1.58.0 output (no setup line) is send_permission too, and a port in use stays port_in_use;
 - the card (ui/app.js sendPermCard) says nothing was sent and what was refused, has steps for the cause on each system,
-  no network steps and no command to paste on Windows or a Mac, and every text of it is in all 13 languages."""
+  no network steps and no command to paste on Windows or a Mac, and every text of it is in all 14 languages."""
 import json
 import os
 import subprocess
@@ -253,7 +253,7 @@ class Card(unittest.TestCase):
         texts.add('The file it was refused:')
         texts.add(cards.node('console.log(JSON.stringify(ERR.send_permission))'))
         units = cards.node(tpl + 'console.log(JSON.stringify(%s.map(units)));' % json.dumps(sorted(texts)))
-        self.assertEqual(len(cards.LANGS), 13)
+        self.assertEqual(len(cards.LANGS), 14)
         for text, keys in zip(sorted(texts), units):
             whole = keys[0]
             for code, d in cards.LANGS.items():

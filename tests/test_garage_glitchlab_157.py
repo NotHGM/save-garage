@@ -12,7 +12,7 @@ catalogue. Checked in Node.js on the page's own code with the rest of the page s
 - taking things off every car drops the words saved earlier, but never a word of the car's own model;
 - the roulette gives each writable car a different test; the wheel glitches are offered only where the data has their
   words;
-- the static wiring: the Workbench tabs, every new pm-* action has a branch, the credit, the 13 languages."""
+- the static wiring: the Workbench tabs, every new pm-* action has a branch, the credit, the 14 languages."""
 import json
 import pathlib
 import re
@@ -23,7 +23,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 
 SCRIPT = r"""
 const assert = require('node:assert/strict');

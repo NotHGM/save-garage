@@ -27,7 +27,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 INDEX = (ROOT / 'ui' / 'wardrobe' / 'index.js').read_text(encoding='utf-8')
 CSS = (ROOT / 'ui' / 'styles.css').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 PROVEN = {'mandy', 'vicki', 'tal_sr', 'valentina'}
 # the fixture: a hand-made Lucia look, a generated Lucia look and Jason's Cal, as players might report them
 FIXTURE = {'andrea': {'platform': 'PS5', 'note': 'Face and hair showed after two loads', 'source': 'Discord #looks'},

@@ -34,7 +34,7 @@ BUFFALO6, COMET7 = J('buffalo6'), J('comet7')
 # a game-written save of the owner's with a game-made Tempesta (trunk 2) and a free garage spot
 GAME = '/home/helm/projects/gta-6-save/research_scratch/player-model/saves-1737/dec/sdimg_SAVEDATASARC0001/SARC0001'
 BAG, BILLS, COKE = '0f8b3aa4', 'faef2a6a', 'e60d02f5'
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
 
 
 def base_save(cars=()):

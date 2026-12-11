@@ -35,7 +35,7 @@ P = '/home/helm/projects/gta-6-save/research_scratch/'
 REAL = P + 'local_save_structure/data/decrypted-original/sdimg_sce_sdmemory/memory.dat'      # 50 garments to offer
 VIC100 = P + 'megasave/vic100/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/memory.dat'        # 665 unused bank rows
 SVIVIID = 5891
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 
 
 def fill(b, n=SVIVIID):

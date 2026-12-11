@@ -270,7 +270,7 @@ class NpcHair(unittest.TestCase):
                 self.assertEqual(worn[i], {('fr1', model + '_full')})
 
     def test_names_in_every_language(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         keys = [n for _, n, _, _ in SH.NPC_STYLES] + ['Other characters', 'Add by item code', TP.NO_LUCIA_MASCOT,
                                                       'Save Garage doesn’t know this code', 'How do I add an item by its code?']
         for k in keys:
@@ -283,7 +283,7 @@ class NpcHair(unittest.TestCase):
 
 class Words(unittest.TestCase):
     def test_new_page_text_in_every_language(self):
-        """Every sentence the new parts show (IC_SEEN and the plain strings next to them) is in all 13 languages."""
+        """Every sentence the new parts show (IC_SEEN and the plain strings next to them) is in all 14 languages."""
         block = APP[APP.index('// ---- Add by item code'):APP.index('// ---- Equip item by hash')]
         found = {x for x in re.findall(r"'([A-Z(][^'`$]*?[.:?)A-Za-z])'", block) if ' ' in x}
         tpl = lambda s: re.sub(r'(?<![A-Za-z0-9.])\d+(?![A-Za-z0-9])', '{0}', s)

@@ -436,7 +436,7 @@ class Page(unittest.TestCase):
 
 class Page_(unittest.TestCase):
     """Static checks on the page: the module is loaded, the Share buttons are where the brief puts them, and the new
-    texts are in all 13 languages."""
+    texts are in all 14 languages."""
     NEW = ['Share', 'Copy code', 'Download file', 'Import a shared outfit', 'Open outfit file', 'Read the code', 'Outfit code',
            'Put it in', 'Put it in this outfit', 'Outfits in this file', 'Name in the game:', 'replaced', 'Outfit {0} (empty)',
            'Paste a code first, or open an outfit file.',
@@ -465,7 +465,7 @@ class Page_(unittest.TestCase):
         self.assertIn("api('/api/outfit-editor/check', {file, edit})", APP)
 
     def test_translated(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for lang, d in LANGS.items():
             for k in self.NEW:
                 with self.subTest(lang=lang, key=k):

@@ -3,7 +3,7 @@
 Engine: garage.police_looks() (read()'s policeLooks) lists every look the Garage adds with "police": true, in groups,
 and the add each card sends is exactly the one Add a car's rows sent: the engine's rules and refusals don't change.
 Page: the cards (ui/app.js gaPolice), the 3D editor's manifest reading and assembly (ui/garage3d.js, run under Node),
-the showroom and the meshopt decoder (ui/viewer3d.js, ui/vendor/meshoptimizer), the page policy, the 13 languages."""
+the showroom and the meshopt decoder (ui/viewer3d.js, ui/vendor/meshoptimizer), the page policy, the 14 languages."""
 import hashlib
 import json
 import pathlib
@@ -317,7 +317,7 @@ console.log(JSON.stringify({mPol, mAll, mSlick, r1, mAfter, r2, picked: Object.k
             self.assertIn(s.split('{')[0], app)
             self.assertNotIn('—', s)
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 13)
+        self.assertEqual(len(files), 14)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in en:

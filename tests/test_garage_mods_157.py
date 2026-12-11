@@ -9,7 +9,7 @@ its name the game's); the shape the write rests on, read from game-written saves
 the record holds); that each new slot is written in exactly the shape of a slot already written (the bumper's, and for
 induction the turbo row UPGRADES writes); the Experimental gate and the refusals; a round trip on copies of real saves
 (set, read back word by word and row by row, applied again a no-op, back to the stock); the new slots on an added car;
-read()'s names for the page; the page's groups and the new labels in all 13 languages."""
+read()'s names for the page; the page's groups and the new labels in all 14 languages."""
 import json
 import os
 import pathlib
@@ -32,7 +32,7 @@ import vehicleshare
 J = garage.J
 M32 = 0xffffffff
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
 GAME = SAVES + 'A6a'                     # game-written, end of story: a parked '80 Impaler with an interior bought
 VIC = ('/home/helm/projects/gta-6-save/research_scratch/megasave/vic100/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/'

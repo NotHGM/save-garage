@@ -12,7 +12,7 @@ types (130 stunt jumps, 25 base jumps, 242 under-the-bridge and knife flights) a
   link in the data, so the picker numbers them.
 * challenges.apply takes whole categories and single challenges together.
 * The page: a fold under each stunt type and challenge category with a box for each one (rendered here under Node),
-  the request to /api/stunt-edits, and every new text in all 13 languages."""
+  the request to /api/stunt-edits, and every new text in all 14 languages."""
 import json
 import pathlib
 import re
@@ -312,7 +312,7 @@ class Page(unittest.TestCase):
               'To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.',
               'To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.']
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 13)
+        self.assertEqual(len(files), 14)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in en:

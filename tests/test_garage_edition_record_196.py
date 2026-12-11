@@ -40,7 +40,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
 # the edition's cars the catalogue lists (garagedata MODELS tag 'edition'); the Kit Car has no record anywhere
 EDITION_ROWS = {'deviant': 'Ultimate Edition', 'riataclassic': 'Ultimate Edition', 'transgressor': 'Ultimate Edition',
                 'stanier55': 'Vintage Vice City Pack'}

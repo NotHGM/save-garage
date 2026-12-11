@@ -13,7 +13,7 @@ on the page's own code (stEditor and stAct with the real geAct and geSelect, the
   plate (gaPlateCtl and its Reset), paint and window tint, the turntable and light bar, the game configuration
   look, the lights and siren of a police car being added, Show details, the Experimental switch when it is off;
 - the way in: the Mod shop's tab is gone, its search entry and a car's button open the studio, Done goes back;
-- the studio's look is Save Garage's (its tokens, no colours of its own) and the new strings are in all 13 languages."""
+- the studio's look is Save Garage's (its tokens, no colours of its own) and the new strings are in all 14 languages."""
 import json
 import pathlib
 import re
@@ -25,7 +25,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 
 SCRIPT = r"""
 const assert = require('node:assert/strict');

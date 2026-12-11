@@ -2,7 +2,7 @@
 one bar (.ga-exp-top), lit while on. Wardrobe and gear's Experimental options moved there from the end of the section
 ("Space in this save and options"), Completion's "Include experiments" from its Experiments part; the ids, data-act and
 the keys they are kept under in this browser stay as they were, the texts that pointed to the old places point to the
-top, Find a feature reaches each switch, and every new text is in all 13 languages. Static checks; no browser."""
+top, Find a feature reaches each switch, and every new text is in all 14 languages. Static checks; no browser."""
 import json
 from pathlib import Path
 import unittest
@@ -92,7 +92,7 @@ class Find(unittest.TestCase):
 
 class Languages(unittest.TestCase):
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for text in NEW:
             self.assertIn(text, JS)
         for text in NEW + KEPT:

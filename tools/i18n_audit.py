@@ -69,8 +69,9 @@ COMMON = {'the', 'a', 'an', 'and', 'or', 'to', 'of', 'in', 'on', 'for', 'with', 
 ENGLISH = {'the', 'and', 'your', 'with', 'this', 'that', 'you', 'are', 'not', 'from', 'will', 'have', 'when', 'they',
            'their', 'but'}
 SCRIPT = {'ar': ((0x0600, 0x06FF),), 'ru': ((0x0400, 0x04FF),), 'ko': ((0xAC00, 0xD7AF),),
-          'ja': ((0x3040, 0x30FF), (0x4E00, 0x9FFF)), 'zh-CN': ((0x4E00, 0x9FFF),)}
-NO_STEM = {'ar', 'ja', 'ko', 'zh-CN'}        # languages whose words are not cut to a stem for terminology checks
+          'ja': ((0x3040, 0x30FF), (0x4E00, 0x9FFF)), 'zh-CN': ((0x4E00, 0x9FFF),),
+          'zh-TW': ((0x4E00, 0x9FFF),)}
+NO_STEM = {'ar', 'ja', 'ko', 'zh-CN', 'zh-TW'}  # languages whose words are not cut to a stem for terminology checks
 
 PH = re.compile(r'\{(\d+)\}')
 BRACES = re.compile(r'\{[^{}]*\}')

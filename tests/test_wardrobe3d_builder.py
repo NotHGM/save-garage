@@ -5,7 +5,7 @@ the save shows the character wearing (no undo step), putting a piece on takes of
 of the body and keeps the pairs the game wears together (the engine's layers and pieceLayers, underwear, a record's two
 tops), a one-piece takes off tops and bottoms, wear styles come only from the game's own states, the diff compares with
 the save, the engine's codes become a status per piece, the right experimental switch is offered for each problem
-(GitHub #263), writing hands the target and the character's options to the page, and every word has 13 languages."""
+(GitHub #263), writing hands the target and the character's options to the page, and every word has 14 languages."""
 import json
 import re
 import shutil
@@ -269,7 +269,7 @@ class Words(unittest.TestCase):
         return {s for s in out if s and not code.search(s) and not s.startswith(('Arrow', 'Save Garage - Copyright'))}
 
     def test_every_word_has_all_languages(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         words = self.strings()
         self.assertGreater(len(words), 60)
         for s in sorted(words):

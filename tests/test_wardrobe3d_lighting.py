@@ -4,7 +4,7 @@ The moods are real three.js lights (checked against the vendored three.js in Nod
 scene, keeps the mood in force before every frame, and leaves the scene as it found it), the contract's names are all
 there, extra lights stay in range and at most MAX_LIGHTS, Photo mode opens and closes through the bus, a photo falls
 back to viewer.renderTo without a scene, the framing guide and photo sizes add up, the stylesheet keeps to wdx- and
-logical properties, and every word shown has all 13 languages."""
+logical properties, and every word shown has all 14 languages."""
 import json
 import re
 import shutil
@@ -275,7 +275,7 @@ class Files(unittest.TestCase):
         for s in STRINGS:
             probe = s.split('{0}')[0].rstrip(', ') or s
             self.assertIn(probe[:20], src, s)
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for code, d in LANGS.items():
             if code == 'en':
                 continue

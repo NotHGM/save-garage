@@ -10,7 +10,7 @@ importText), read strictly and added to what is there.
 Run in Node: the record (round trip, per character, newest first, the cap, a full browser, another version), the file
 (export, import, merge, refusals), the new Wardrobe's modules wired as the shell wires them (bus, store, builder, looks;
 browse.localQuery over the real catalogue fixture), the classic picker's own code with stand-ins, and the words in all
-13 languages."""
+14 languages."""
 import json
 import re
 import shutil
@@ -376,7 +376,7 @@ class Files(unittest.TestCase):
 
     def test_words_in_every_language(self):
         srcs = APP + (WD / 'browse.js').read_text('utf-8') + (WD / 'looks.js').read_text('utf-8') + (WD / 'builder.js').read_text('utf-8')
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for w in WORDS + REUSED:
             self.assertIn(w, srcs, w)
             for code, d in LANGS.items():

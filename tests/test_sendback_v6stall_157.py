@@ -7,7 +7,7 @@ greyed out, as the send was still counted as running.
   gives every later answer the IPv4 address the PS5 reached; the engine says so, and remembers IPv4 for that PS5.
 - A send that hears nothing from the PS5 for UPLOAD_IDLE ends (upload_no_ps5); Cancel ends it as cancelled; a job whose
   worker is gone, or that sits far too long, is ended by the stale-job check (reap_stale_job).
-- The waiting page names the likely causes and offers Send over IPv4, in all 13 languages.
+- The waiting page names the likely causes and offers Send over IPv4, in all 14 languages.
 
 The network cases run the real dt_source against tests/sendback_sim.py's simulated PS5 over loopback sockets; their
 lines then go through the real job_upload. Nothing goes to a network."""
@@ -449,7 +449,7 @@ class Page(unittest.TestCase):
     ]
 
     def test_every_new_text_is_on_the_page_and_in_every_language(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         transfer = re.search(r"const PS5_TRANSFER = '([^']*)'", JS)[1]
         for text in self.NEW:
             self.assertIn(text.replace(transfer, '${esc(PS5_TRANSFER)}'), JS)

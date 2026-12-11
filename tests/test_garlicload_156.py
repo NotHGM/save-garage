@@ -639,7 +639,7 @@ class Page(unittest.TestCase):
                                       '${nf.format(r.waiting)} saves aren’t decrypted yet, so they weren’t checked.',
                                       'Open a save to decrypt it.')):
             self.assertIn(js, self.JS)                              # the page's words (the numbers are {0} in the tables)
-        for lang in ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr'):
+        for lang in ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr'):
             table = json.loads((ROOT / 'ui' / 'i18n' / (lang + '.json')).read_text('utf-8'))
             for w in self.WORDS:
                 self.assertIn(w, table, (lang, w))
@@ -751,7 +751,7 @@ class KeyPage(unittest.TestCase):
         self.assertIn('keyBusyCard(keyBlock(st), true)', view)                # the pause during a send-back, with its time
 
     def test_words_in_every_language(self):
-        for lang in ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr'):
+        for lang in ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr'):
             table = json.loads((ROOT / 'ui' / 'i18n' / (lang + '.json')).read_text('utf-8'))
             for w in self.WORDS:
                 self.assertIn(w, table, (lang, w))

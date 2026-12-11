@@ -11,7 +11,7 @@ saves), and a built record took its record id's number unchecked. Since 1.58.0 e
 number no record of the save has, and "renumber" (experimental) gives each added car of an existing clash its own.
 These tests check that on synthetic saves (two cars of one donor model, a game car and a street record already holding
 the donor's number, a replace in the same edit) and on corpus saves when present, the repair and its refusals, the
-Your garages card and its 14 strings in 13 languages."""
+Your garages card and its 14 strings in 14 languages."""
 import json
 import pathlib
 import shutil
@@ -35,7 +35,7 @@ M32 = 0xffffffff
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
 I18N = ROOT / 'ui' / 'i18n'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW']
 COMET, TOROS, TULIP = '%08x' % g.J('comet7'), '%08x' % g.J('toros'), '%08x' % g.J('tulip')
 SYNTH_NUMBER = 0x1234                                   # the number test_garage_plates.record writes in every record
 

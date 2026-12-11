@@ -9,7 +9,7 @@ a write in the data folder refused (EACCES, EPERM: an antivirus, Controlled Fold
 download, or saving edits, is refused at once (need_room) when the drive is nearly full, and the download's backup
 (orig/), the edited save's folder (mod/<save>) and the files they hold are made whole or not at all, so a failed write
 never leaves half a save that could be taken for a good one. The page's cards show the data folder and the free space,
-with Open the folder, in all 13 languages. None of this needs a PS5 or GarlicSaves."""
+with Open the folder, in all 14 languages. None of this needs a PS5 or GarlicSaves."""
 import errno
 import json
 import os
@@ -378,7 +378,7 @@ class Translations(unittest.TestCase):
              'Free space on that drive: {0} MB', 'Free space on that drive: {0} GB']
 
     def test_every_text_in_all_12_languages(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for t in self.TEXTS:
             self.assertIn(t.split(' {0}')[0], JS)             # each is the page's own text
         for code, d in LANGS.items():

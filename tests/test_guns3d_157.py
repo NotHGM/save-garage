@@ -9,7 +9,7 @@ none shows its default piece; a mod with no model is listed as missing; the high
 out an attachment swap (only the changed piece loads); viewer3d.js setPieces (three.js stubbed) keeps the pieces that
 stay, loads only the new ones and leaves the gun as it was when a load fails; the 1.56.0 page (git tag v1.56.0) reads a
 manifest with a weapons section exactly as it reads one without (its garage3d.js readGarage, and its app.js never
-names the section), so only this version shows the button; and the page's wiring and its strings in all 13 languages."""
+names the section), so only this version shows the button; and the page's wiring and its strings in all 14 languages."""
 import json
 import re
 import shutil
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_viewer3d_quality_172 import ADDONS, NAMES, THREE_STUB  # noqa: E402  (the three.js stub)
 
 NODE = shutil.which('node')
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 GUN, GUN2 = '63701876', '12345678'            # Duke 1922 (weaponspec_pistol_service_default), a second gun on one model
 MH = '64ba7c70'                               # w_pi_duke_01
 SL_MAG, SL_MUZ, SL_FOL, SL_GRIP, SL_SF, SL_SR = 'da748070', '3af92b85', 'eb920a0a', '6fad1258', '3174ea58', 'e3b008eb'

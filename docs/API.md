@@ -417,8 +417,8 @@ item by hash refuse it for them (`hides_outfit`).
 
 The wardrobe's garment names in one of the page's languages (engine/garmentnames_i18n.py, read only, the same for every
 save), for display and search only: nothing that checks or writes a save reads them. From 1.52.0. `lang` is one of the
-page's language codes (`de`, `nl`, `fr`, `es`, `pt-BR`, `it`, `pl`, `ru`, `ar`, `ja`, `ko`, `zh-CN`, `tr`); English, or a
-code it doesn't know, answers empty maps.
+page's language codes (`de`, `nl`, `fr`, `es`, `pt-BR`, `it`, `pl`, `ru`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, `tr`); English,
+or a code it doesn't know, answers empty maps.
 
 ```jsonc
 {"lang": "de", "gameText": true,

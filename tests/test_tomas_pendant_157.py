@@ -2,7 +2,7 @@
 story's motel days, and a search for "Tomas" found nothing). The game's scripts call Lucia's Boxing Glove Pendant
 (c3a087dc) the Tomás Pendant (engine garmentnames.ALSO says how that was found); Save Garage already offers it, so the fix
 is its search words: garmentnames.ALSO through the catalogue ('also') into ui/app.js gnAlso, which every wardrobe search
-reads (gg3Hay), in English and in the page's language (ui/i18n, all 13)."""
+reads (gg3Hay), in English and in the page's language (ui/i18n, all 14)."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -69,7 +69,7 @@ class Page(unittest.TestCase):
 
     def test_translated_in_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 13)
+        self.assertEqual(len(files), 14)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for k in NAMES:
@@ -110,7 +110,8 @@ class Search(unittest.TestCase):
         cases = {'de': ['Tomas', 'Tomás-Anhänger', 'tomas halskette'], 'fr': ['pendentif tomas', 'collier de tomas'],
                  'es': ['colgante tomas', 'collar tomas'], 'pt-BR': ['pingente tomas'], 'it': ['ciondolo tomas'],
                  'pl': ['wisiorek tomasa', 'naszyjnik tomas'], 'ru': ['кулон томаса', 'Tomas'], 'ja': ['トマス', 'トマスのペンダント'],
-                 'ko': ['토마스 펜던트'], 'zh-CN': ['托马斯吊坠', '托马斯'], 'nl': ['tomas hanger'], 'ar': ['توماس', 'Tomas']}
+                 'ko': ['토마스 펜던트'], 'zh-CN': ['托马斯吊坠', '托马斯'],
+                 'zh-TW': ['托馬斯吊墜', '托馬斯'], 'nl': ['tomas hanger'], 'ar': ['توماس', 'Tomas']}
         for lang, q in cases.items():
             with self.subTest(lang):
                 self.assertEqual(self.run_search(lang, q), [True] * len(q))

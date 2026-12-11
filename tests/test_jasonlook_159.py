@@ -38,7 +38,7 @@ import test_mandysave_157 as MS
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 DEV = pathlib.Path('/home/helm/projects/gta-6-save/saves')
 PS5_ZIP = DEV / 'Grand_Theft_Auto_VI_PPSA01547_dec_MANDY.zip'
 HULK = DEV / '0000-Save Game Data'                       # the game-written Hulk & Vicki Xbox save (owner's copy)

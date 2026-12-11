@@ -18,7 +18,7 @@ Checked here:
   the car's own finish of a list it has no Mod shop slot for; tight turning as a handling option); the lists with no
   name folded under one row; the row notes on their own line;
 - the studio hall: built in code, credited, a background choice beside the 3D quality, the game's room the default;
-- the credit and the new strings in all 13 languages, with no em dash."""
+- the credit and the new strings in all 14 languages, with no em dash."""
 import json
 import os
 import pathlib

@@ -4,7 +4,7 @@ the query over the catalogue (one tile per model, the colour facet per colour, f
 search through ui/garmentsearch.js in English and the page's language, sorts), the virtual layout (never more than
 MAX_TILES tiles in the DOM at any size or scroll), the tile marks (worn, status, Experimental, no 3D, owned, new,
 favourite), auto-framing (the viewer's AUTO_FRAME, back to where the camera was), the events it may emit, and its words
-in all 13 languages. The fixture is every garment Lucia and Jason can browse from the live assets manifest and the
+in all 14 languages. The fixture is every garment Lucia and Jason can browse from the live assets manifest and the
 engine's catalogue (tests/fixtures/wardrobe3d_browse.json, tests/wardrobe3d_browse_fixture.mjs)."""
 import json
 import re
