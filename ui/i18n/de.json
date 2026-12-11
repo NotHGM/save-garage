@@ -8717,5 +8717,12 @@
 "Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "Über IPv4 senden ist schon an, aber diese PS5 möchte den Spielstand über IPv6 und nimmt die IPv4-Antwort nicht an. Für diese PS5 ist IPv4 der falsche Schalter.",
 "This computer has no main IPv6 address on the network it uses for the PS5.": "Dieser Computer hat keine Haupt-IPv6-Adresse in dem Netzwerk, das er für die PS5 nutzt.",
 "Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "Wähle dann hier Abbrechen, schalte unter „Wenn das Senden fehlschlägt“ „Über IPv4 senden“ aus und „Über deine Haupt-IPv6-Adresse senden“ ein und sende erneut.",
-"Send over your main IPv6 address": "Über deine Haupt-IPv6-Adresse senden"
+"Send over your main IPv6 address": "Über deine Haupt-IPv6-Adresse senden",
+"Name and note for this save": "Name und Notiz für diesen Spielstand",
+"Note": "Notiz",
+"Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.": "Wird nur in Save Garage auf diesem Computer gespeichert, nie im Spielstand. Das Lademenü des Spiels zeigt weiter den Missionsnamen. Lass beide Felder leer, um sie zu entfernen.",
+"Edit name and note": "Name und Notiz bearbeiten",
+"Name this save": "Spielstand benennen",
+"Name and note saved.": "Name und Notiz gespeichert.",
+"Name and note removed.": "Name und Notiz entfernt."
 }

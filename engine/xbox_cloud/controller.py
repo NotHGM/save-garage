@@ -334,6 +334,7 @@ class Controller:
         if len({s['slot'] for s, _ in decoded}) != len(decoded):
             raise ToolError('xbox_slot_mismatch')
         first, jsav = decoded[0]
+        xuid = self.note_owner()
         self.app.open_decrypted(first['slot'], jsav, first['title'], saved_at=first['savedAt'], in_job=True)
         session = Path(self.app.STATE['session'])
         slots = []
@@ -344,7 +345,10 @@ class Controller:
             (folder / save['slot']).write_bytes(jsav)
             slot = self.app.read_slot(name, folder, standalone=True)
             slot.update(subtitle=save['title'], savedAt=save['savedAt'], percent=save['percent'],
-                        xboxContainer=save['container'])
+                        xboxContainer=save['container'],
+                        # 1.58.0 (#306): its own name and note follow the Xbox account's slot (slotnotes.py)
+                        noteKey=self.app.slotnotes.key_for('xbox', xuid, save['slot']) if xuid else
+                        self.app.slotnotes.key_for('file', 'xbox/' + self.batch.name, save['slot']))
             slots.append(slot)
             base = session / BASE_DIR
             base.mkdir(exist_ok=True)
@@ -352,6 +356,15 @@ class Controller:
         self.app.STATE.update(slots=slots, fileCount=len(slots), xboxCloudSession=self.batch.name)
         self.editor = {k: self.app.STATE.get(k) for k in self.app.SESSION_FIELDS}
         self.app.stage('xbox_editor_ready')
+
+    def note_owner(self):
+        """The Xbox account (xuid) the open download is of, for its saves' own names and notes; None when unknown."""
+        try:
+            _, b = workspaces.load(self.batch)
+            xuid = b['target'].get('xuid')
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, ToolError):
+            xuid = (self.identity or {}).get('xuid')
+        return str(xuid) if xuid not in (None, '') else None
 
     def prepare_edits(self):
         """The editor's saved edits written into the download's editable files (each edited save encoded again, its

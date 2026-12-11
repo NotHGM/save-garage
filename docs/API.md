@@ -2634,6 +2634,33 @@ in a draft that names a credential (token, password, secret, cookie, auth) is le
 localStorage (`save-garage-drafts`, at most 12) and offers a kept draft back with Keep them or Discard; it drops one
 once nothing in it is left unsaved, since the save holds what was saved.
 
+## A save's own name and note (1.58.0, GitHub #306)
+
+A short name (at most 40 characters) and a note (at most 200) for a save, kept only in Save Garage on this computer, in
+`<data>/slot-notes.json` (engine/slotnotes.py), never written into the save: the game's load menu keeps showing the
+mission name. Plain text: control characters become spaces and runs of white space one space; the page escapes it
+wherever it shows it.
+
+Each slot in `GET /api/state` carries `noteKey` (32 hex characters, or null) and `note` (`{"name", "note"}` or null).
+The key is a hash of the save's identity, so the file holds no account or console ID:
+
+- a save of a PS5 download: the PS5 (the download's `consoles/<hostId>` folder), the PS5 user the saves belong to (its
+  `lib/Saves/<user>` folder, or the one `download-entry.txt` names when there are several) and the slot (SARC0000 to
+  SARC0014, memory.dat). So a slot keeps its name in every later download of that account, as it keeps its place in the
+  game's load menu, and the same slot of another account or PS5 never shows it. A recovered copy is its download's. A
+  download whose user can't be told keys its notes to that download alone;
+- a save of the Xbox cloud transfer: the Xbox account (xuid) and the slot;
+- a file opened on its own: that file (its `decrypted-edits/<id>` folder) and the slot. A save of a download opened as a
+  file (`POST /api/open-backup-slot`) keeps its download's key in `slot-note.txt`, also when `POST /api/local-reopen`
+  opens it again.
+
+`GET /api/offline-backups?backup=…` also returns `"notes": {name: {"key", "name", "note"}}` for the download's saves, and
+each file of `GET /api/local-library` its `noteKey` and `note`.
+
+- `POST /api/slot-note` with `{"key", "name", "note"}` keeps them; a name and a note both empty remove them. Returns
+  `{"ok": true, "key", "note": {"name", "note"} | null}`. Only a save open now (a `noteKey` of `state.slots`) can be
+  written: any other key is refused with `selection_changed`; text that isn't a string with `bad_request`.
+
 ## Saves on this computer
 
 Every download stays on this computer, so it can be opened again, and a decrypted save file can be edited without the PS5

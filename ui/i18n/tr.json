@@ -8717,5 +8717,12 @@
 "Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "IPv4 üzerinden gönder zaten açık, ama bu PS5 kaydı IPv6 üzerinden istiyor ve IPv4 yanıtını kabul etmiyor. Bu PS5 için IPv4 yanlış ayar.",
 "This computer has no main IPv6 address on the network it uses for the PS5.": "Bu bilgisayarın PS5 için kullandığı ağda ana IPv6 adresi yok.",
 "Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "Sonra burada İptal’i seçin, Gönderme başarısız olursa altında IPv4 üzerinden gönder’i kapatıp Ana IPv6 adresiniz üzerinden gönder’i açın ve yeniden gönderin.",
-"Send over your main IPv6 address": "Ana IPv6 adresiniz üzerinden gönder"
+"Send over your main IPv6 address": "Ana IPv6 adresiniz üzerinden gönder",
+"Name and note for this save": "Bu kaydın adı ve notu",
+"Note": "Not",
+"Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.": "Yalnızca bu bilgisayardaki Save Garage içinde tutulur, asla kayda yazılmaz. Oyunun yükleme menüsü görev adını göstermeye devam eder. Kaldırmak için ikisini de boş bırakın.",
+"Edit name and note": "Adı ve notu düzenle",
+"Name this save": "Bu kayda ad ver",
+"Name and note saved.": "Ad ve not kaydedildi.",
+"Name and note removed.": "Ad ve not kaldırıldı."
 }

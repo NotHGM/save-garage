@@ -8717,5 +8717,12 @@
 "Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "Via IPv4 sturen staat al aan, maar deze PS5 wil de save via IPv6 en neemt het IPv4-antwoord niet aan. IPv4 is de verkeerde schakelaar voor deze PS5.",
 "This computer has no main IPv6 address on the network it uses for the PS5.": "Deze computer heeft geen hoofd-IPv6-adres op het netwerk dat hij voor de PS5 gebruikt.",
 "Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "Kies dan hier Annuleren, zet onder Als versturen mislukt Via IPv4 sturen uit en Versturen via je hoofd-IPv6-adres aan, en verstuur opnieuw.",
-"Send over your main IPv6 address": "Versturen via je hoofd-IPv6-adres"
+"Send over your main IPv6 address": "Versturen via je hoofd-IPv6-adres",
+"Name and note for this save": "Naam en notitie voor deze savegame",
+"Note": "Notitie",
+"Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.": "Alleen bewaard in Save Garage op deze computer, nooit in de savegame. Het laadmenu van de game toont nog steeds de missienaam. Laat beide leeg om ze te verwijderen.",
+"Edit name and note": "Naam en notitie bewerken",
+"Name this save": "Geef deze savegame een naam",
+"Name and note saved.": "Naam en notitie bewaard.",
+"Name and note removed.": "Naam en notitie verwijderd."
 }

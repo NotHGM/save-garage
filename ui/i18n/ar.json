@@ -8717,5 +8717,12 @@
 "Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "الإرسال عبر IPv4 مفعّل بالفعل، لكن PS5 هذه تطلب الحفظ عبر IPv6 ولا تقبل رد IPv4. IPv4 ليس الخيار الصحيح لهذه PS5.",
 "This computer has no main IPv6 address on the network it uses for the PS5.": "هذا الكمبيوتر ليس لديه عنوان IPv6 رئيسي على الشبكة التي يستخدمها مع PS5.",
 "Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "ثم اختر إلغاء هنا، وأوقف الإرسال عبر IPv4 وشغّل الإرسال عبر عنوان IPv6 الرئيسي ضمن إذا فشل الإرسال، ثم أرسل مرة أخرى.",
-"Send over your main IPv6 address": "الإرسال عبر عنوان IPv6 الرئيسي"
+"Send over your main IPv6 address": "الإرسال عبر عنوان IPv6 الرئيسي",
+"Name and note for this save": "اسم وملاحظة لهذا الحفظ",
+"Note": "ملاحظة",
+"Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.": "يُحفظان في Save Garage على هذا الحاسوب فقط، ولا يُكتبان أبدًا في ملف الحفظ. تبقى قائمة التحميل في اللعبة تعرض اسم المهمة. اترك الحقلين فارغين لإزالتهما.",
+"Edit name and note": "تعديل الاسم والملاحظة",
+"Name this save": "سمِّ هذا الحفظ",
+"Name and note saved.": "تم حفظ الاسم والملاحظة.",
+"Name and note removed.": "تمت إزالة الاسم والملاحظة."
 }

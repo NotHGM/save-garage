@@ -8720,5 +8720,12 @@
 "Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "通过 IPv4 发送已经打开，但这台 PS5 要通过 IPv6 接收存档，不接受 IPv4 应答。对这台 PS5 来说，IPv4 是错误的开关。",
 "This computer has no main IPv6 address on the network it uses for the PS5.": "这台电脑在它用于 PS5 的网络上没有主 IPv6 地址。",
 "Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "然后在这里选择取消，在“如果发送失败”下关闭“通过 IPv4 发送”并打开“通过你的主 IPv6 地址发送”，然后重新发送。",
-"Send over your main IPv6 address": "通过你的主 IPv6 地址发送"
+"Send over your main IPv6 address": "通过你的主 IPv6 地址发送",
+"Name and note for this save": "此存档的名称和备注",
+"Note": "备注",
+"Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.": "只保存在这台电脑的 Save Garage 中，绝不会写入存档。游戏的读取菜单仍会显示任务名称。两项都留空即可移除。",
+"Edit name and note": "编辑名称和备注",
+"Name this save": "为此存档命名",
+"Name and note saved.": "名称和备注已保存。",
+"Name and note removed.": "名称和备注已移除。"
 }

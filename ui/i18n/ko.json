@@ -8717,5 +8717,12 @@
 "Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "IPv4로 보내기가 이미 켜져 있지만, 이 PS5는 세이브를 IPv6로 받으려 하고 IPv4 응답을 받지 않아요. 이 PS5에는 IPv4가 맞지 않는 설정이에요.",
 "This computer has no main IPv6 address on the network it uses for the PS5.": "이 컴퓨터는 PS5에 쓰는 네트워크에 기본 IPv6 주소가 없어요.",
 "Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "그런 다음 여기서 취소를 선택하고, 보내기가 실패할 때에서 IPv4로 보내기를 끄고 기본 IPv6 주소로 보내기를 켠 다음 다시 보내세요.",
-"Send over your main IPv6 address": "기본 IPv6 주소로 보내기"
+"Send over your main IPv6 address": "기본 IPv6 주소로 보내기",
+"Name and note for this save": "이 세이브의 이름과 메모",
+"Note": "메모",
+"Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.": "이 컴퓨터의 Save Garage에만 저장되고 세이브에는 절대 기록되지 않아요. 게임의 불러오기 메뉴에는 계속 미션 이름이 표시돼요. 둘 다 비워 두면 삭제돼요.",
+"Edit name and note": "이름과 메모 편집",
+"Name this save": "이 세이브에 이름 붙이기",
+"Name and note saved.": "이름과 메모를 저장했어요.",
+"Name and note removed.": "이름과 메모를 삭제했어요."
 }
