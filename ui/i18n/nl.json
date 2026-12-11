@@ -8712,5 +8712,10 @@
 "This is an encrypted PS5 save": "Dit is een versleutelde PS5-savegame",
 "Give it back its name from the PS5, if it lost it.": "Geef het zijn naam van de PS5 terug, als het die kwijt is.",
 "sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for a manual save, sdimg_sce_sdmemory for the Autosave. The name says which save it is.": "sdimg_SAVEDATASARC0000 tot sdimg_SAVEDATASARC0014 voor een handmatige savegame, sdimg_sce_sdmemory voor de automatische savegame. De naam zegt welke savegame het is.",
-"Choose it in Open an encrypted save, below.": "Kies het hieronder bij Open een versleutelde savegame."
+"Choose it in Open an encrypted save, below.": "Kies het hieronder bij Open een versleutelde savegame.",
+"This computer needs a main IPv6 address, one that starts with {0} or {1}. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.": "Deze computer heeft een hoofd-IPv6-adres nodig, een dat begint met {0} of {1}. Zo krijg je er een: zet IPv6 van het netwerk op Automatisch, zet IPv6 aan in de router, sluit deze computer aan op de router van je internetprovider of gebruik een telefoonhotspot.",
+"Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "Via IPv4 sturen staat al aan, maar deze PS5 wil de save via IPv6 en neemt het IPv4-antwoord niet aan. IPv4 is de verkeerde schakelaar voor deze PS5.",
+"This computer has no main IPv6 address on the network it uses for the PS5.": "Deze computer heeft geen hoofd-IPv6-adres op het netwerk dat hij voor de PS5 gebruikt.",
+"Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "Kies dan hier Annuleren, zet onder Als versturen mislukt Via IPv4 sturen uit en Versturen via je hoofd-IPv6-adres aan, en verstuur opnieuw.",
+"Send over your main IPv6 address": "Versturen via je hoofd-IPv6-adres"
 }

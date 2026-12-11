@@ -8712,5 +8712,10 @@
 "This is an encrypted PS5 save": "Das ist ein verschlüsselter PS5-Spielstand",
 "Give it back its name from the PS5, if it lost it.": "Gib ihm seinen Namen von der PS5 zurück, falls er ihn verloren hat.",
 "sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for a manual save, sdimg_sce_sdmemory for the Autosave. The name says which save it is.": "sdimg_SAVEDATASARC0000 bis sdimg_SAVEDATASARC0014 für einen manuellen Spielstand, sdimg_sce_sdmemory für die automatische Speicherung. Der Name sagt, welcher Spielstand es ist.",
-"Choose it in Open an encrypted save, below.": "Wähle ihn unten unter „Einen verschlüsselten Spielstand öffnen“."
+"Choose it in Open an encrypted save, below.": "Wähle ihn unten unter „Einen verschlüsselten Spielstand öffnen“.",
+"This computer needs a main IPv6 address, one that starts with {0} or {1}. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.": "Dieser Computer braucht eine Haupt-IPv6-Adresse, eine, die mit {0} oder {1} beginnt. So bekommst du eine: Stell IPv6 für das Netzwerk auf Automatisch, schalte IPv6 im Router ein, schließ diesen Computer an den Router deines Internetanbieters an oder nutze einen Handy-Hotspot.",
+"Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "Über IPv4 senden ist schon an, aber diese PS5 möchte den Spielstand über IPv6 und nimmt die IPv4-Antwort nicht an. Für diese PS5 ist IPv4 der falsche Schalter.",
+"This computer has no main IPv6 address on the network it uses for the PS5.": "Dieser Computer hat keine Haupt-IPv6-Adresse in dem Netzwerk, das er für die PS5 nutzt.",
+"Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "Wähle dann hier Abbrechen, schalte unter „Wenn das Senden fehlschlägt“ „Über IPv4 senden“ aus und „Über deine Haupt-IPv6-Adresse senden“ ein und sende erneut.",
+"Send over your main IPv6 address": "Über deine Haupt-IPv6-Adresse senden"
 }

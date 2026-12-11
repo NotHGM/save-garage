@@ -8712,5 +8712,10 @@
 "This is an encrypted PS5 save": "C’est une sauvegarde PS5 chiffrée",
 "Give it back its name from the PS5, if it lost it.": "Redonne-lui son nom de la PS5, s’il l’a perdu.",
 "sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for a manual save, sdimg_sce_sdmemory for the Autosave. The name says which save it is.": "sdimg_SAVEDATASARC0000 à sdimg_SAVEDATASARC0014 pour une sauvegarde manuelle, sdimg_sce_sdmemory pour la sauvegarde automatique. Le nom indique de quelle sauvegarde il s’agit.",
-"Choose it in Open an encrypted save, below.": "Choisis-le dans Ouvrir une sauvegarde chiffrée, plus bas."
+"Choose it in Open an encrypted save, below.": "Choisis-le dans Ouvrir une sauvegarde chiffrée, plus bas.",
+"This computer needs a main IPv6 address, one that starts with {0} or {1}. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.": "Cet ordinateur a besoin d’une adresse IPv6 principale, qui commence par {0} ou {1}. Pour en avoir une, règle l’IPv6 du réseau sur Automatique, active l’IPv6 dans le routeur, branche cet ordinateur sur la box de ton fournisseur d’accès ou utilise le partage de connexion d’un téléphone.",
+"Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "L’envoi en IPv4 est déjà activé, mais cette PS5 demande la sauvegarde en IPv6 et refuse la réponse IPv4. Pour cette PS5, IPv4 n’est pas le bon réglage.",
+"This computer has no main IPv6 address on the network it uses for the PS5.": "Cet ordinateur n’a pas d’adresse IPv6 principale sur le réseau qu’il utilise pour la PS5.",
+"Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "Ensuite, choisis Annuler ici, désactive Envoyer en IPv4 et active Envoyer via ton adresse IPv6 principale sous Si l’envoi échoue, puis renvoie.",
+"Send over your main IPv6 address": "Envoyer via ton adresse IPv6 principale"
 }

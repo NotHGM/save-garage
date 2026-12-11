@@ -8712,5 +8712,10 @@
 "This is an encrypted PS5 save": "これは暗号化されたPS5のセーブデータです",
 "Give it back its name from the PS5, if it lost it.": "名前が変わっている場合は、PS5での名前に戻してください。",
 "sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for a manual save, sdimg_sce_sdmemory for the Autosave. The name says which save it is.": "手動セーブはsdimg_SAVEDATASARC0000〜sdimg_SAVEDATASARC0014、オートセーブはsdimg_sce_sdmemoryです。名前でどのセーブデータかが分かります。",
-"Choose it in Open an encrypted save, below.": "下の「暗号化されたセーブデータを開く」で選んでください。"
+"Choose it in Open an encrypted save, below.": "下の「暗号化されたセーブデータを開く」で選んでください。",
+"This computer needs a main IPv6 address, one that starts with {0} or {1}. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.": "このコンピューターには、{0} か {1} で始まるメインの IPv6 アドレスが必要です。ネットワークの IPv6 を自動にする、ルーターで IPv6 をオンにする、このコンピューターをプロバイダーのルーターにつなぐ、またはスマートフォンのテザリングを使うと手に入ります。",
+"Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "IPv4で送る設定はすでにオンですが、この PS5 はセーブデータを IPv6 で受け取ろうとしていて、IPv4 の応答を受け付けません。この PS5 には IPv4 は合わない設定です。",
+"This computer has no main IPv6 address on the network it uses for the PS5.": "このコンピューターには、PS5 に使っているネットワークでメインの IPv6 アドレスがありません。",
+"Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "そのあと、ここでキャンセルを選び、「送信に失敗する場合」の「IPv4で送る」をオフにして「メインの IPv6 アドレスで送信」をオンにし、もう一度送信してください。",
+"Send over your main IPv6 address": "メインの IPv6 アドレスで送信"
 }

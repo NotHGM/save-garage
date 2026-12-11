@@ -8712,5 +8712,10 @@
 "This is an encrypted PS5 save": "Это зашифрованное сохранение PS5",
 "Give it back its name from the PS5, if it lost it.": "Верни ему имя с PS5, если оно его потеряло.",
 "sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for a manual save, sdimg_sce_sdmemory for the Autosave. The name says which save it is.": "sdimg_SAVEDATASARC0000 до sdimg_SAVEDATASARC0014 для ручного сохранения, sdimg_sce_sdmemory для автосохранения. По имени видно, какое это сохранение.",
-"Choose it in Open an encrypted save, below.": "Выбери его ниже в «Открой зашифрованное сохранение»."
+"Choose it in Open an encrypted save, below.": "Выбери его ниже в «Открой зашифрованное сохранение».",
+"This computer needs a main IPv6 address, one that starts with {0} or {1}. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.": "Этому компьютеру нужен основной адрес IPv6, который начинается с {0} или {1}. Чтобы его получить, включите для сети автоматический IPv6, включите IPv6 в роутере, подключите компьютер к роутеру провайдера или используйте точку доступа телефона.",
+"Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "Отправка по IPv4 уже включена, но эта PS5 просит сохранение по IPv6 и не принимает ответ IPv4. Для этой PS5 IPv4 не тот переключатель.",
+"This computer has no main IPv6 address on the network it uses for the PS5.": "У этого компьютера нет основного адреса IPv6 в сети, через которую он работает с PS5.",
+"Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "Затем нажмите здесь Отмена, в разделе «Если отправка не удаётся» выключите «Отправлять по IPv4» и включите «Отправить через основной адрес IPv6», и отправьте снова.",
+"Send over your main IPv6 address": "Отправить через основной адрес IPv6"
 }

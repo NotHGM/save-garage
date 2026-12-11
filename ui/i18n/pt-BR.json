@@ -8712,5 +8712,10 @@
 "This is an encrypted PS5 save": "Isto é um save de PS5 criptografado",
 "Give it back its name from the PS5, if it lost it.": "Devolva o nome que ele tinha no PS5, se ele perdeu.",
 "sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for a manual save, sdimg_sce_sdmemory for the Autosave. The name says which save it is.": "sdimg_SAVEDATASARC0000 a sdimg_SAVEDATASARC0014 para um save manual, sdimg_sce_sdmemory para o save automático. O nome diz qual save é.",
-"Choose it in Open an encrypted save, below.": "Escolha em Abra um save criptografado, mais abaixo."
+"Choose it in Open an encrypted save, below.": "Escolha em Abra um save criptografado, mais abaixo.",
+"This computer needs a main IPv6 address, one that starts with {0} or {1}. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.": "Este computador precisa de um endereço IPv6 principal, um que comece com {0} ou {1}. Para ter um, deixe o IPv6 da rede em Automático, ative o IPv6 no roteador, ligue este computador no roteador do seu provedor de internet ou use um hotspot do celular.",
+"Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "Enviar por IPv4 já está ativado, mas este PS5 pede o save por IPv6 e não aceita a resposta IPv4. IPv4 é a opção errada para este PS5.",
+"This computer has no main IPv6 address on the network it uses for the PS5.": "Este computador não tem um endereço IPv6 principal na rede que usa para o PS5.",
+"Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "Depois escolha Cancelar aqui, desative Enviar por IPv4 e ative Enviar pelo seu endereço IPv6 principal em Se o envio falhar, e envie de novo.",
+"Send over your main IPv6 address": "Enviar pelo seu endereço IPv6 principal"
 }

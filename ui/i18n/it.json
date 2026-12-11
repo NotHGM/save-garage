@@ -8712,5 +8712,10 @@
 "This is an encrypted PS5 save": "Questo è un salvataggio PS5 cifrato",
 "Give it back its name from the PS5, if it lost it.": "Ridagli il nome che aveva sulla PS5, se l’ha perso.",
 "sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for a manual save, sdimg_sce_sdmemory for the Autosave. The name says which save it is.": "Da sdimg_SAVEDATASARC0000 a sdimg_SAVEDATASARC0014 per un salvataggio manuale, sdimg_sce_sdmemory per il salvataggio automatico. Il nome dice di quale salvataggio si tratta.",
-"Choose it in Open an encrypted save, below.": "Sceglilo in Apri un salvataggio cifrato, qui sotto."
+"Choose it in Open an encrypted save, below.": "Sceglilo in Apri un salvataggio cifrato, qui sotto.",
+"This computer needs a main IPv6 address, one that starts with {0} or {1}. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.": "Questo computer ha bisogno di un indirizzo IPv6 principale, che inizi con {0} o {1}. Per averne uno, imposta l’IPv6 della rete su Automatico, attiva IPv6 nel router, collega questo computer al router del tuo provider o usa l’hotspot di un telefono.",
+"Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "Invia tramite IPv4 è già attivo, ma questa PS5 chiede il salvataggio via IPv6 e non accetta la risposta IPv4. Per questa PS5 IPv4 è l’interruttore sbagliato.",
+"This computer has no main IPv6 address on the network it uses for the PS5.": "Questo computer non ha un indirizzo IPv6 principale sulla rete che usa per la PS5.",
+"Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "Poi scegli Annulla qui, disattiva Invia tramite IPv4 e attiva Invia tramite il tuo indirizzo IPv6 principale in Se l’invio non riesce, e invia di nuovo.",
+"Send over your main IPv6 address": "Invia tramite il tuo indirizzo IPv6 principale"
 }

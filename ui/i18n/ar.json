@@ -8712,5 +8712,10 @@
 "This is an encrypted PS5 save": "هذا ملف حفظ PS5 مشفّر",
 "Give it back its name from the PS5, if it lost it.": "أعد إليه اسمه الذي كان على PS5، إن كان قد فقده.",
 "sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for a manual save, sdimg_sce_sdmemory for the Autosave. The name says which save it is.": "من sdimg_SAVEDATASARC0000 إلى sdimg_SAVEDATASARC0014 لملف حفظ يدوي، وsdimg_sce_sdmemory للحفظ التلقائي. الاسم يحدد أي ملف حفظ هو.",
-"Choose it in Open an encrypted save, below.": "اختره من «افتح ملف حفظ مشفّرًا» في الأسفل."
+"Choose it in Open an encrypted save, below.": "اختره من «افتح ملف حفظ مشفّرًا» في الأسفل.",
+"This computer needs a main IPv6 address, one that starts with {0} or {1}. To get one, set the network’s IPv6 to Automatic, turn IPv6 on in the router, plug this computer into your internet provider’s router, or use a phone hotspot.": "يحتاج هذا الكمبيوتر إلى عنوان IPv6 رئيسي يبدأ بـ {0} أو {1}. للحصول عليه، اضبط IPv6 للشبكة على تلقائي، أو شغّل IPv6 في الراوتر، أو وصّل هذا الكمبيوتر براوتر مزوّد الإنترنت، أو استخدم نقطة اتصال الهاتف.",
+"Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "الإرسال عبر IPv4 مفعّل بالفعل، لكن PS5 هذه تطلب الحفظ عبر IPv6 ولا تقبل رد IPv4. IPv4 ليس الخيار الصحيح لهذه PS5.",
+"This computer has no main IPv6 address on the network it uses for the PS5.": "هذا الكمبيوتر ليس لديه عنوان IPv6 رئيسي على الشبكة التي يستخدمها مع PS5.",
+"Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "ثم اختر إلغاء هنا، وأوقف الإرسال عبر IPv4 وشغّل الإرسال عبر عنوان IPv6 الرئيسي ضمن إذا فشل الإرسال، ثم أرسل مرة أخرى.",
+"Send over your main IPv6 address": "الإرسال عبر عنوان IPv6 الرئيسي"
 }
