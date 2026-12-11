@@ -31,7 +31,7 @@ const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
 const take = (a, b) => { const i = js.indexOf(a), j = js.indexOf(b, i); if (i < 0 || j < 0) throw new Error('no ' + a); return js.slice(i, j); };
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
-const PM_BADGE = '<span class="pm-badge">My Mods</span>';
+const PM_BADGE = '';
 const document = {addEventListener() {}};
 let EXP = false, confirms = 0;
 const confirm = () => { confirms++; return true; };

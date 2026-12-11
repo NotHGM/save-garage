@@ -295,7 +295,7 @@ def apply(b, edit):
             if not (added or dropped):
                 continue
             log.append({'what': FEATURE, 'feature': FEATURE, 'character': who,
-                        'label': 'My Mods character glitch (%s)' % P.NAME[who],
+                        'label': 'Character glitch (%s)' % P.NAME[who],
                         'from': '%d kits taken off' % dropped if dropped else '-',
                         'to': '; '.join(name(h) or '%08x' % h for h in add) or '-', 'records': len(recs),
                         'added': added, 'dropped': dropped, 'replaced': replaced, 'experimental': True})
@@ -306,7 +306,7 @@ def apply(b, edit):
         vs, ve, old = _model(pt)
         if old & 0xffffffff != model:
             sv.set_text(PED, pt[:vs] + b'%d' % model + pt[ve:])
-            log.append({'what': FEATURE, 'feature': FEATURE, 'label': 'My Mods player model swap',
+            log.append({'what': FEATURE, 'feature': FEATURE, 'label': 'Player model swap',
                         'from': _model_name(old & 0xffffffff) or '%08x' % (old & 0xffffffff),
                         'to': _model_name(model) or '%08x' % model, 'experimental': True})
         else:

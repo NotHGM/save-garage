@@ -33,7 +33,7 @@ const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
 const take = (a, b) => { const i = js.indexOf(a), j = js.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return js.slice(i, j); };
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
-const PM_BADGE = '<span class="pm-badge">My Mods</span>';
+const PM_BADGE = '';
 const document = {addEventListener() {}, body: {classList: {remove() {}, toggle() {}}}};
 const $ = () => null, CSS = {escape: x => x}, motionOK = () => false, gpAuto = () => false, geMount = () => {};
 const main = {querySelector: () => null};
@@ -294,7 +294,7 @@ class StudioMergeWiring(unittest.TestCase):
                 self.assertIn('Car Editor Studio', d[s]) if 'Car Editor Studio' in s else None
 
     def test_credit_kept(self):
-        self.assertIn('Car Editor Studio (My Mods) is a feature by expcodes (github.com/expcodes/save-garage)', self.app)
+        self.assertIn("['save-garage (fork)', 'https://github.com/expcodes/save-garage', 'expcodes',", self.app)   # 11 Dec: the in-app Credits entry is the one place
         self.assertIn('expcodes', (ROOT / 'CREDITS.md').read_text('utf-8'))
 
 

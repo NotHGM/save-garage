@@ -36,7 +36,7 @@ const ctx = {
   WD_EXP: 'sg-wardrobe-experimental', WD_EXP_GO: 'Turn on Experimental options', wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`,
   ERR: {}, D: {}, draftOf: f => ctx.D, mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f'}), toast: m => { ctx.last = m; },
   wdRender() { calls.push('wdRender'); }, $: () => null, $$: () => [], CSS: {escape: s => s}, localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }},
-  loading: t => `<loading ${t}>`, MC_BADGE: '<span class="pm-badge" title="by expcodes">My Mods</span>', whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'),
+  loading: t => `<loading ${t}>`, MC_BADGE: '', whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'),
   nw3GoTo: (p, w) => calls.push('goTo:' + p + ':' + w), findGo: g => calls.push('findGo:' + JSON.stringify(g)), viewFor: () => 'edit', S_state: null,
   document: {activeElement: null, body: {}}, main: {querySelector: () => null}, JSON, Object, Array, Number, String, console, Promise,
 };
@@ -162,11 +162,12 @@ class Sheet(unittest.TestCase):
         self.assertIn('Lucia’s own look goes back when you save.', self.r['sheetBack'])
 
     def test_more_and_model_swap(self):
-        """The sheet leads on to Character looks and the player model swap, with My Mods' credit."""
+        """The sheet leads on to Character looks and the player model swap (the fork is named in Credits only)."""
         p = self.r['sheetOn']
         self.assertIn('data-place="charlooks"', p)
         self.assertIn('data-place="modelswap"', p)
-        self.assertIn('expcodes', p)
+        self.assertNotIn('expcodes', p)
+        self.assertNotIn('My Mods', p)
         self.assertIn('goTo:modelswap:lucia', self.r['calls'])
 
     def test_edit_lists(self):
@@ -215,7 +216,7 @@ class Page(unittest.TestCase):
           'To undo it, open the sheet again and click Put Lucia back, then save and send the save back.',
           # reused from Character looks and the new Wardrobe
           'Play as another character', 'Use this look', 'Remove pick', 'Picked', 'Look now:', 'Experimental options',
-          'Open Character looks', 'Player model swap', 'Player model swap (My Mods)', 'Reading this save…']
+          'Open Character looks', 'Player model swap', 'Reading this save…']
     NAMES = ('Lucia', 'Jason', 'Mandy', 'Vicki', 'Sexyy Red', 'Valentina', 'PS5', 'Xbox')
 
     def test_in_every_language(self):
@@ -265,7 +266,7 @@ class Page(unittest.TestCase):
         self.assertIn("'Play as another character',", APP[APP.index('const FIND_START'):APP.index('\n', APP.index('const FIND_START'))])
 
     def test_model_swap_credit_kept(self):
-        self.assertIn('a feature by expcodes ported into Save Garage', APP)
+        self.assertIn("['save-garage (fork)', 'https://github.com/expcodes/save-garage', 'expcodes',", APP)   # 11 Dec: Credits only
         self.assertIn('${MC_BADGE}', APP[APP.index('function paBody('):APP.index('function paDraw(')])
 
 

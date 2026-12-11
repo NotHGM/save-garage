@@ -35,7 +35,7 @@ const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
 const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b));
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
-const PM_BADGE = '<span class="pm-badge">My Mods</span>';
+const PM_BADGE = '';
 // 1.57.0 (studiomerge): the Mod shop's parts the studio shows now (the page's own, stubbed here)
 const ga3Problem = (w, f = '', act = '') => `<div class="ga3-problem"><p>${w}</p>${f ? `<p>How to fix it: ${f}</p>` : ''}${act}</div>`, sign = k => `<svg data-sign="${k}"></svg>`;
 const geForceCtl = (file, c, live) => c.kind === 'car' ? `<section class="ge-force"><input type="checkbox" data-act="ge-force"${live ? '' : ' disabled'}></section>` : '';
@@ -147,8 +147,8 @@ eval(take('  // ---- MY MODS: CAR EDITOR STUDIO', '  function geEditor(s, plan) 
   ST.slot = 'engine'; h = stEditor(s, {}); assert.doesNotMatch(h, /data-slot="engine" data-p=""/);
   ST.slot = ''; ST.cat = 'more'; h = stEditor(s, {});
   assert.match(h, /data-act="st-exit" data-to="merge"/); assert.match(h, /Performance/);
-  // the Car section credits expcodes
-  ST.cat = 'car'; h = stEditor(s, {}); assert.match(h, /expcodes/); assert.match(h, /Keep a backup of your save/);
+  // the Car section's note (the fork is named in Credits only, 11 Dec)
+  ST.cat = 'car'; h = stEditor(s, {}); assert.doesNotMatch(h, /expcodes|My Mods/); assert.match(h, /Keep a backup of your save/);
   // All vehicles: every model of the 3D data, by class; a pick opens it to try on
   stAct({dataset: {act: 'st-all'}});
   h = stEditor(s, {});
@@ -234,7 +234,7 @@ class StudioWiring(unittest.TestCase):
         self.assertFalse(re.search(r"'SGT\d", block), 'the fork\'s preset share codes are not ported')
 
     def test_credit(self):
-        self.assertIn('Car Editor Studio (My Mods) is a feature by expcodes (github.com/expcodes/save-garage)', self.app)
+        self.assertIn("['save-garage (fork)', 'https://github.com/expcodes/save-garage', 'expcodes',", self.app)   # 11 Dec: the in-app Credits entry is the one place
         credits = (ROOT / 'CREDITS.md').read_text('utf-8')
         self.assertEqual(credits.count('Car Editor Studio'), 2)
         self.assertIn('`ui/mm-studio.css`', credits)

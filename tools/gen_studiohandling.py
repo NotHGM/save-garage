@@ -318,7 +318,7 @@ def build(lib_path, packs_dir, pso_path, vehicles_path, catalogue_path, text_dir
     stats = {'kinds': len(kinds), 'words': len(words), 'elegyFinishes': len(fin)}
     return {'format': FORMAT,
             'about': "Built by tools/gen_studiohandling.py from Save Garage's own game extraction (the vehicle parts "
-                     "library, the vehicle packs and the handling records). The idea is expcodes' (My Mods fork). "
+                     "library, the vehicle packs and the handling records). The idea is expcodes' (see CREDITS.md). "
                      "Field names are Save Garage's own.",
             'stats': stats, 'kinds': kinds, 'words': dict(sorted(words.items())), 'presets': presets}
 
