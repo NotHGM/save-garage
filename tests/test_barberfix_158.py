@@ -8,8 +8,9 @@ Character looks never did. Now:
     skipping it;
   * Character glitches' 'add' of a hair colour replaces the look's colour;
   * Character looks never leaves two (a preset's hair colour replaces the record's, whatever group lists it).
-The writes run on test_storyhair's synthetic save (nothing from a real save) and, where it is on this machine, on a
-game-written save end to end."""
+The writes run on test_storyhair's synthetic save (Character looks on test_mandysave_157's, which has the outfit she
+wears and the render cache; nothing from a real save) and, where it is on this machine, on a game-written save end to
+end."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -24,9 +25,12 @@ import charlooks as CL
 import charlooksdata as C
 import featurelib as fl
 import mmchar
+import money
 import player as P
 import savedit
 import storyhair as SH
+import test_mandysave_157 as MS
+import test_outfits as TO
 import test_storyhair as TS
 
 LATE = '/home/helm/projects/gta-6-save/saves/SARC0009'      # game-written: Lucia with barber hair (test_barber's)
@@ -36,16 +40,23 @@ NOTE = ('Some of the looks in this save hold two hair colours or two hairstyles,
         'A hair colour or hairstyle picked here leaves one in each look: the one picked.')
 
 
-def doubled_save(head=False):
-    """test_storyhair's four looks of hers, each with a second hair colour after its own (as Character glitches left it);
-    head: with her head kit first, so Character looks writes them."""
+def doubled_save():
+    """test_storyhair's four looks of hers, each with a second hair colour after its own (as Character glitches left it)."""
     recs = TS.lucia_records()
     for r in recs:
         if r['$key'] in ['0x%08x' % s for s in TS.GAME_RECORDS]:
             r[P.K_KITS].append({P.K_KIT: {'$data': '0x%08x' % LIGHT_BLONDE}, P.K_KIT_STATE: {'$data': '0x%08x' % TS.BASE}})
-            if head:
-                r[P.K_KITS].insert(0, {P.K_KIT: {'$data': '0x144e6ee3'}, P.K_KIT_STATE: {'$data': '0x%08x' % TS.BASE}})
     return TS.save(recs)
+
+
+def doubled_worn_save():
+    """test_mandysave_157's save (her looks, the outfit she wears and the game's render cache), both her looks with a
+    second hair colour after her own (as Character glitches left it)."""
+    look = MS.her_look() + [(LIGHT_BLONDE, MS.BASE)]
+    rec = {MS.LOOK: (look, 0, 0), MS.LOOK2: (look, 0, 0), MS.WORN: ([(MS.OWNGARMENT, MS.BASE), (0x49b92d9f, MS.BASE)], 0, 0),
+           MS.SAVED: ([(MS.OWNGARMENT, MS.BASE)], TO.OUTFIT, 0)}
+    jl = [(int(k, 16), MS.BASE) for g in ('face', 'hair', 'body') for k in CL.OWN_LOOK['jason'][g]]
+    return money.repad(TO.save(app=MS.appearance(rec, {MS.LOOK: (jl, 0, 0)})))
 
 
 def colours_of(kits):
@@ -183,17 +194,21 @@ class CharacterLooksNeverLeavesTwo(unittest.TestCase):
         self.assertEqual([k for k, _ in out if B._kind('lucia', int(k, 16)) == 'colour'], ['18661102'])
 
     def test_whole_look_on_the_synthetic_save(self):
-        b = doubled_save(head=True)
-        self.assertEqual(len(CL.records(fl.Save(b).text(P.LOOKS), 'lucia')), 4)
+        # 1.58.0 (playaswrite): a look also wears its pieces in the outfit she has on, so the save needs that record
+        # and the game's render cache (a save without them is refused, test_playaswrite_158): test_mandysave_157's
+        # synthetic save, both her looks holding a second hair colour after her own
+        b = doubled_worn_save()
+        for sl in (MS.LOOK, MS.LOOK2):
+            self.assertEqual(len([k for k in MS.kits(b, sl) if B._kind('lucia', int(k, 16)) == 'colour']), 2)
         written = 0
         for (who, pid), p in CL.PRESETS.items():
-            if who != 'lucia' or not p['hair'] or p.get('confirmed'):    # (a confirmed look also needs the worn record)
+            if who != 'lucia' or not p['hair']:
                 continue
             out, _ = CL.apply(b, {'experimental': True, 'lucia': {'preset': pid, 'parts': ['hair']}})
             written += 1
-            for sl in TS.GAME_RECORDS:
-                kits = TS.kits_of(out, 'lucia')[sl]
-                self.assertLessEqual(len([k for k in kits if B._kind('lucia', k) == 'colour']), 1, pid)
+            for sl in (MS.LOOK, MS.LOOK2, MS.WORN):
+                kits = MS.kits(out, sl)
+                self.assertLessEqual(len([k for k in kits if B._kind('lucia', int(k, 16)) == 'colour']), 1, (pid, sl))
         self.assertGreater(written, 5)
 
 
