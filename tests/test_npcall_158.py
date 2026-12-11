@@ -268,7 +268,7 @@ class Api(unittest.TestCase):
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
         x = next(p for p in g['lucia'] if p['id'] == 'nicole')
-        self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'kits', 'parts', 'outfit', 'left'})
+        self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left'})
         nicole = L.PRESETS[('lucia', 'nicole')]
         kits = [k if s == L.BASE else '%s.%s' % (k, s) for k, s in nicole['outfit'] if s in L.OUTFIT_STATES]
         self.assertEqual(x['outfit']['kits'], ' '.join(kits))

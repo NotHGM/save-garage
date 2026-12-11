@@ -220,6 +220,18 @@ CW_CACHE = {k: v.encode() for d in CW.LOOKS.values() for k, v in d['cache'].item
 CW_LOOK = {k for d in CW.LOOKS.values() for g in GROUPS for k, _ in d[g]}
 CW_OUTFIT = {k for d in CW.LOOKS.values() for k, _ in d['outfit']}
 CW_NOTE = 'Matches a save confirmed working on PS5 and Xbox.'
+# 1.59.0 (testedbadge, GitHub #331): the looks proven on a console, the one list the page's "Not tested yet" goes by
+# (read()'s 'tested', the change log's 'tested'). Only the four working saves' looks on Lucia; nobody has a working Jason
+# save yet, so every Jason look is untested, and so is every other look, hand-made ('game', 'pick', 'story') or
+# generated. A look joins this list only when a console has shown it; what a look writes doesn't depend on it.
+PROVEN = frozenset({('lucia', 'mandy'), ('lucia', 'vicki'), ('lucia', 'tal_sr'), ('lucia', 'valentina')})
+
+
+def proven(p):
+    """A look proven on a console (PROVEN): the page shows every other look as "Not tested yet"."""
+    return (p.get('who'), p.get('id')) in PROVEN
+
+
 # 1.58.0 (npcall): the game's other people on the players' bodies, generated from the game's ped data for every ped
 # model of a PS5 mod menu's ped list (tools/gen_charlooksnpc.py, engine/charlooksnpc.py; the hand-made looks of
 # charlooksdata stay as they are and come first). Never tried on a console: 'gen' tells the page so. A 'people' look is
@@ -719,7 +731,7 @@ def _short(p):
     or 'item.state', space-separated: the page expands it), the outfit pieces left out as a count."""
     kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
     return {'id': p['id'], 'name': p['name'], 'model': p['model'], 'src': 'gen', 'gen': True, 'kind': p['kind'],
-            'faceOnly': bool(p.get('faceOnly')),
+            'faceOnly': bool(p.get('faceOnly')), 'tested': proven(p),
             'kits': {g: len(p[g]) for g in GROUPS}, 'parts': [g for g in GROUPS if p.get(g)],
             'outfit': {'kits': ' '.join(k if s == BASE else '%s.%s' % (k, s) for k, s in kits), 'label': 'cbe62f7c',
                        'flag': 0, 'allowUnwritten': True} if kits else None,
@@ -740,7 +752,7 @@ def generated():
 def read(b, lazy=False):
     """{'presets': {who: [{'id', 'name', 'about', 'model', 'src', 'outfits', 'kits': {group: n}, 'outfit': {'kits',
     'label', 'flag', 'allowUnwritten'} | None, 'left': [[kit, state]] (outfit pieces left out), 'gen': generated (1.58.0),
-    'kind': 'cast' | 'people'}]}, 'characters': {who:
+    'kind': 'cast' | 'people', 'tested': proven on a console (PROVEN, 1.59.0)}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
     (the records as they are, when 'own': the copy the page keeps for a restore)}}}
     A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
@@ -759,7 +771,7 @@ def read(b, lazy=False):
                                     'kits': {g: len(p[g]) for g in GROUPS},
                                     'outfit': {'kits': kits, 'label': 'cbe62f7c', 'flag': 0, 'allowUnwritten': True} if kits else None,
                                     'left': [k for k in p['outfit'] if k[1] not in OUTFIT_STATES],
-                                    'confirmed': bool(p.get('confirmed')), 'note': p.get('note'),
+                                    'confirmed': bool(p.get('confirmed')), 'tested': proven(p), 'note': p.get('note'),
                                     'parts': [g for g in PARTS if p.get(g)],
                                     'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast',
                                     'faceOnly': bool(p.get('faceOnly'))})
@@ -848,7 +860,8 @@ def apply(b, choice):
                     'parts': [] if kind == 'restore' else arg[1], 'records': sorted('%08x' % sl for sl, _, _, _ in found),
                     'from': sum(len(o) for _, _, o, _ in found), 'to': sum(len(n) for _, _, _, n in found),
                     'worn': 'worn' in info, 'cache': 'cache' in info, 'pointers': sorted(info.get('ptr', {})),
-                    'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')), 'experimental': True})
+                    'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')),
+                    'tested': bool(kind == 'preset' and proven(arg[0])), 'experimental': True})
         if info.get('cacheSkipped'):                  # the cache left as the game wrote it: the reason, for Show details
             log[-1]['cacheSkipped'] = info['cacheSkipped']
             log[-1]['note'] = ('%s: the look was written without its render-cache entries, because %s. The game may not '

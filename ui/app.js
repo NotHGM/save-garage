@@ -5864,7 +5864,7 @@
       out.who[who] = {now: named ? 'preset' : c.now || null, nowName: named ? named.name : null, problem: c.problem || null, picked: pick[who] || null,
         // in Character looks' order (1.58.0, npcall: confirmed, story characters, other people, each A to Z)
         presets: clSort(list).map(p => ({id: p.id, name: p.name, about: p.about || '', src: p.src || '', pieces: (p.kits?.face || 0) + (p.kits?.hair || 0) + (p.kits?.body || 0),
-          outfit: clOutfitN(p), confirmed: !!p.confirmed, gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, model: p.model || ''}))};
+          outfit: clOutfitN(p), confirmed: !!p.confirmed, tested: clProven(p), gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, model: p.model || ''}))};
     }
     return out;
   }
@@ -8806,6 +8806,10 @@
   const CL_PARTS = ['face', 'hair', 'body', 'outfit'];
   const CL_LOOK = ['face', 'hair', 'body'];
   const CL_PART_NAME = {face: 'Face and make-up', hair: 'Hair', body: 'Body and skin', outfit: 'Her clothes, in the outfit she wears'};
+  // 1.59.0 (testedbadge, GitHub #331): a look proven on a console (the engine's 'tested': charlooks.PROVEN, Mandy, Vicki,
+  // Sexyy Red and Valentina on Lucia). Every other look, every Jason look among them, says "Not tested yet" wherever it
+  // shows: the cards, a search, the groups, the new Wardrobe's sheet and the lists of edits. Without the field: untested.
+  const clProven = p => p?.tested === true;
   // the parts a pick sends: 'outfit' only for a confirmed look; null when nothing would be left to change
   const clPartsFor = (p, parts) => { const x = CL_PARTS.filter(g => parts.includes(g) && (g !== 'outfit' || p?.confirmed)); return x.length ? x : null; };
   const CL_TIPS = ['Load the save as Jason, then switch to Lucia.', 'If the look doesn’t show, load the save a second time.',
@@ -8859,7 +8863,7 @@
     if (p.kind === 'people') notes.push(`<li>${esc(who === 'jason' ? 'One face of this kind of person, face and hair only: Jason’s own body and skin stay.' : 'One face of this kind of person, face and hair only: Lucia’s own body and skin stay.')}</li>`);
     const nLeft = clLeftN(p);
     if (nLeft) notes.push(`<li>${esc(nLeft === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(nLeft)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
-    return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span>${p.gen ? ` ${riskTag('caution')}` : ''}</span>
+    return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span>${clProven(p) ? '' : ` ${riskTag('caution')}`}</span>
         <span class="of-slot-kits">${esc(`${nf.format(n)} look pieces from the game’s data`)}${p.outfit ? ` <span aria-hidden="true">·</span> ${esc(`outfit of ${nf.format(clOutfitN(p))} pieces`)}` : ''}</span>
         ${notes.length ? `<ul class="of-tips">${notes.join('')}</ul>` : ''}</span>
       <span class="of-slot-acts">${outfit}${use}</span></li>`;
@@ -9183,15 +9187,18 @@
   // a Character look in the lists of edits (the Review list, and What's being sent on the Send back step, where the
   // engine's line is "Mandy look (Lucia)"): "Lucia will look like Mandy". The lists aren't translated as a whole
   // (.review holds the game's names), so the words are translated here.
+  // A look not proven on a console says so there too (clProven).
   function clReview(x, file) {
-    return Object.entries(clEdit(x)).map(([who, v]) => ({label: v.restore || v.preset === 'own' ? T(who === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back')
-      : T(`${whoName(who)} will look like ${who === 'lucia' ? paName(file, v.preset) : (S.items[file]?.charLooks?.presets?.jason || []).find(p => p.id === v.preset)?.name || v.preset}`), plain: T('Experimental')}));
+    return Object.entries(clEdit(x)).map(([who, v]) => { const own = v.restore || v.preset === 'own';
+      const p = own ? null : (S.items[file]?.charLooks?.presets?.[who] || []).find(q => q.id === v.preset);
+      return {label: own ? T(who === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back')
+        : T(`${whoName(who)} will look like ${p?.name || (who === 'lucia' ? paName(file, v.preset) : v.preset)}`), plain: T(own || clProven(p) ? 'Experimental' : 'Experimental, not tested yet')}; });
   }
   function clSent(c) {
     if (c?.feature !== 'charlooks' || !['lucia', 'jason'].includes(c.character)) return null;
     const m = /^(.+) look \((?:Lucia|Jason)\)$/.exec(String(c.label || ''));
     return {label: c.look === 'restore' || !m ? T(c.character === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back') : T(`${whoName(c.character)} will look like ${m[1]}`),
-      value: T(c.look !== 'restore' && (c.parts || []).includes('outfit') ? 'With her clothes' : 'Experimental')};
+      value: T(c.look === 'restore' ? 'Experimental' : (c.parts || []).includes('outfit') ? 'With her clothes' : c.tested === true ? 'Experimental' : 'Experimental, not tested yet')};
   }
 
   // ---- Experimental options: one switch at the top of Wardrobe and gear (kept in this browser) shows the wardrobe's
