@@ -224,13 +224,13 @@ def enroll(shared, iid, url, version='', curl=None, timeout=15):
            '-m', str(timeout), '--connect-timeout', str(min(8, timeout)),
            '-X', 'POST', '-H', 'Content-Type: application/json', '-H', 'Accept: application/json',
            '-H', 'X-SG-Time: %d' % when, '-H', 'X-SG-Auth: ' + auth, '-H', 'X-SG-Enroll: ' + iid,
-           '--data-binary', '@-', '-o', '-', '-w', r'\n%{http_code}', url.rstrip('/')]
+           '--data-binary', '@-', '-o', '-'] + list(garlic.ANSWER_ARGS) + [url.rstrip('/')]
     r = subprocess.run(cmd, input=body, capture_output=True, timeout=timeout + 10, creationflags=NOWIN)
-    if r.returncode != 0:
+    if garlic.curl_exit(r.returncode, r.stdout, cmd) != 0:       # an exit 43 after a whole answer is that answer
         raise OSError('enroll: curl %d' % r.returncode)
-    out, _, code = r.stdout.rpartition(b'\n')
-    if code.strip() != b'200':
-        raise OSError('enroll: HTTP %s' % code.strip().decode('ascii', 'replace'))
+    status, _headers, out = garlic.parse_response(r.stdout)     # the status from -D -, never -w (GitHub #309)
+    if status != 200:
+        raise OSError('enroll: HTTP %d' % status)
     ans = json.loads(out[:4096])
     token = ans.get('token') if isinstance(ans, dict) else None
     if not (isinstance(token, str) and TOKEN_RE.match(token)):

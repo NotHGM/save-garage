@@ -266,7 +266,7 @@ class FakeCurl:
         self.calls += 1
         self.cwds.append(cwd)
         res = type('R', (), {})()
-        res.stderr, res.returncode = b'', 0
+        res.stdout, res.stderr, res.returncode = b'', b'', 0      # as subprocess.run: stdout always there
         where = lambda n: os.path.join(cwd, n) if cwd and not os.path.isabs(n) else n
         for i, a in enumerate(cmd):
             if a == '-F' and cmd[i + 1].startswith('files=@'):
@@ -283,9 +283,9 @@ class FakeCurl:
                 except OSError:
                     res.returncode, res.stderr = 23, b'curl: (23) Failure writing output to destination'
                     return res
-                res.stdout = b'HTTP/1.1 200 OK\r\nContent-Type: application/zip\r\n\r\n\n200'
+                res.stdout = b'HTTP/1.1 200 OK\r\nContent-Type: application/zip\r\n\r\n'     # -D -, no -w (GitHub #309)
                 return res
-        res.stdout = b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n' + self.body + b'\n200'
+        res.stdout = b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n' + self.body
         return res
 
 

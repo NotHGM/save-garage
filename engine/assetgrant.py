@@ -57,15 +57,15 @@ def ask(token, version='', url=None, curl=None):
     cmd = [curl, '-q', '-sS'] + garlic.revoke_args(curl) + [
            '-m', str(TIMEOUT), '--connect-timeout', str(CONNECT_TIMEOUT), '-X', 'POST',
            '-H', 'Content-Type: application/octet-stream', '-H', 'X-SG-Time: %d' % when, '-H', 'X-SG-Auth: ' + auth,
-           '-H', 'X-SG-Ver: ' + ver, '--data-binary', '@-', '-o', '-', '-w', r'\n%{http_code}', url or URL]
+           '-H', 'X-SG-Ver: ' + ver, '--data-binary', '@-', '-o', '-'] + list(garlic.ANSWER_ARGS) + [url or URL]
     try:
         r = subprocess.run(cmd, input=b'', capture_output=True, timeout=TIMEOUT + 10, creationflags=NOWIN)
     except (subprocess.SubprocessError, OSError):
         raise GrantError('network')
-    if r.returncode != 0:
+    if garlic.curl_exit(r.returncode, r.stdout, cmd) != 0:       # an exit 43 after a whole answer is that answer
         raise GrantError('network')
-    out, _, code = r.stdout.rpartition(b'\n')
-    return answer(int(code) if code.strip().isdigit() else 0, out)
+    status, _headers, out = garlic.parse_response(r.stdout)     # the status from -D -, never -w (GitHub #309)
+    return answer(status, out)
 
 
 def answer(status, body):
