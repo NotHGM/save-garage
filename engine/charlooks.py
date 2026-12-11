@@ -94,6 +94,22 @@ EVERY LOOK THE WORKING SAVES' WAY (1.58.0, playaswrite; dev_scratch/research/pla
   'faceOnly': a story character whose skin in the game's data is the player's own (Andrea and 8 generated looks on
   Lucia): only the head, face and hair change, as the page says.
 
+THE PLAYER'S OWN FACIAL HAIR (1.58.0, beardfix; GitHub #312: a Jason look got stubble on top of the beard he had on)
+  A look's face replaces the player's in the look records (every kit of the face group comes out, his beard among
+  them), but the worn record kept whatever of his own it held: only another look's pieces came out of it. No
+  game-written save on hand (55 read on 11 Dec 2026) holds Jason's beard or any of his facial hair in the worn record or
+  the render cache (the barber writes the look records; the game writes no cache entry for the player's own kits), but
+  Character glitches puts a kit into every record but the saved outfits, the worn record among them, and the Barber
+  writes a beard into every record with a hairstyle, so a worn record can hold one, and then it stayed under the new
+  face and its skin overlays. So a look that changes the face (hand-made, generated or a story disguise; not 'own')
+  also takes the player's own facial hair out of the worn record (GROOMING), as the look records lose it: Jason's
+  beards, moustaches and stubble (his own 'brows' kits, the barber's beards, the beard colour's item and shade kits)
+  and his own skin overlays; Lucia's own brows or lashes when the look brings brows or lashes of its own (a generated
+  look without them uses hers). A look never wears brows, beards or the player's own kits there, so nothing of the look
+  goes. The kept copy holds the worn record as it was, so the way back is byte for byte. The render cache has no entry
+  for them to take out. Jason's beard colour kits are in the face group with his beard (1.57.0 put the shade kits and
+  two of the colour items in the hair group, so a face-only look left them).
+
 WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhair and lookrepair)
   Every record of the character that holds a head (a kit with the role 'head' or 'eyes' in OWN or ROLES): her base look
   3db5f65a and the other looks the game keeps with her face (2750d0b2, 13cbed55, a714bf1a in 16 of 27 game-written
@@ -303,6 +319,8 @@ def group_of(who, kit):
     if kit in _PRESET_KITS:
         return _PRESET_KITS[kit]
     h = int(kit, 16)
+    if who == 'jason' and h in _BEARD:            # a beard colour's kits go with his beard (some are hair colours too)
+        return 'face'
     e = items.ITEMS.get(h)
     if e and e['k'] == 'hair':
         return 'face' if who == 'jason' and int(e['s'], 16) in (BB.SLOT['beard'], BB.SLOT['beardColour']) else 'hair'
@@ -311,6 +329,29 @@ def group_of(who, kit):
     if h in _FACE or (who == 'jason' and h in _BEARD):
         return 'face'
     return None
+
+
+GROOMING = {'jason': ('brows', 'overlay'), 'lucia': ('brows', 'lashes')}   # his 'brows' kits are his beards too
+
+
+def grooming(who, kit):
+    """The player's own facial hair or grooming kit's role ('brows', 'lashes', 'overlay'), or None (module docstring,
+    THE PLAYER'S OWN FACIAL HAIR): Jason's own brows, beards, stubble and skin overlays and the barber's beards and
+    beard colours; Lucia's own and the barber's brows and lashes."""
+    r = C.OWN[who].get(kit)
+    if r in GROOMING[who]:
+        return r
+    if who == 'jason':
+        return 'brows' if HEX.match(kit or '') and int(kit, 16) in _BEARD else None
+    k = _bkind(who, kit)
+    return k if k in ('brows', 'lashes') else None
+
+
+def own_grooming_out(who, kits, p):
+    """The worn record's kits less the player's own facial hair a face look replaces (GROOMING): every one of Jason's,
+    Lucia's brows or lashes only when the look brings its own."""
+    brings = {ROLES.get(k) for k, _ in p.get('face') or [] if k not in C.OWN[who]}
+    return [(k, s) for k, s in kits if not (grooming(who, k) and (who == 'jason' or grooming(who, k) in brings))]
 
 
 def look_group(who, kit, preset):
@@ -548,6 +589,8 @@ def worn_for(who, kits, choice):
         ks = {k for k, _ in worn}
         new = [(k, s) for k, s in kits if not ((k in WORN_KITS or (k in _PRESET_KITS and k not in C.OWN[who]))
                                               and _PRESET_KITS.get(k) in groups and (k in ks or k not in mine))]
+        if 'face' in groups and p['id'] != 'own':   # the player's own facial hair goes with the face (GitHub #312)
+            new = own_grooming_out(who, new, p)
         have = {k for k, _ in new}
         return new + [x for x in worn if x[0] not in have]
     drop = {k for k, _ in kits if look_group(who, k, p) in groups}
