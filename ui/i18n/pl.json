@@ -8745,5 +8745,13 @@
 "No character matches that search.": "Żadna postać nie pasuje do tego wyszukiwania.",
 "Face and hair only: Jason’s own body stays.": "Tylko twarz i włosy: ciało Jasona zostaje.",
 "Face and hair only: Lucia’s own body stays.": "Tylko twarz i włosy: ciało Lucii zostaje.",
-"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Każdy wygląd wkłada też twarz, włosy i elementy skóry innej postaci do stroju, który postać ma na sobie, razem z danymi gry do ich rysowania, tak jak działające na PS5 i Xbox zapisy przechowują wygląd. W grze widziano tylko wyglądy potwierdzone działającymi zapisami."
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Każdy wygląd wkłada też twarz, włosy i elementy skóry innej postaci do stroju, który postać ma na sobie, razem z danymi gry do ich rysowania, tak jak działające na PS5 i Xbox zapisy przechowują wygląd. W grze widziano tylko wyglądy potwierdzone działającymi zapisami.",
+"Windows Security Center reports this firewall as on:": "Centrum zabezpieczeń Windows zgłasza, że ta zapora jest włączona:",
+"Windows Security Center reports these firewalls as on:": "Centrum zabezpieczeń Windows zgłasza, że te zapory są włączone:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "Nie masz tej zapory albo masz tylko „Zabezpieczenia Windows” (Microsoft Defender)? Wybierz „To się nie zgadza”, a Save Garage przejdzie do kroków dla Zapory Windows.",
+"This isn’t right": "To się nie zgadza",
+"Going on with Windows Firewall only": "Dalej tylko z Zaporą Windows",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Według ciebie innej zapory nie ma na tym komputerze, więc widać tylko kroki dla Zapory Windows.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Według ciebie innej zapory nie ma na tym komputerze. Zapora Windows już przepuszcza Save Garage w sieciach prywatnych, więc rozpocznij parowanie ponownie.",
+"Show the other firewall again": "Pokaż znowu drugą zaporę"
 }

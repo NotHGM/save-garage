@@ -8745,5 +8745,13 @@
 "No character matches that search.": "Nessun personaggio corrisponde a questa ricerca.",
 "Face and hair only: Jason’s own body stays.": "Solo volto e capelli: il corpo di Jason resta.",
 "Face and hair only: Lucia’s own body stays.": "Solo volto e capelli: il corpo di Lucia resta.",
-"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Ogni look mette anche il viso, i capelli e i pezzi di pelle dell’altro personaggio nell’outfit che il personaggio indossa, con i dati del gioco per disegnarli, come i salvataggi che funzionano su PS5 e Xbox contengono un look. Solo i look confermati da salvataggi funzionanti sono stati visti nel gioco."
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Ogni look mette anche il viso, i capelli e i pezzi di pelle dell’altro personaggio nell’outfit che il personaggio indossa, con i dati del gioco per disegnarli, come i salvataggi che funzionano su PS5 e Xbox contengono un look. Solo i look confermati da salvataggi funzionanti sono stati visti nel gioco.",
+"Windows Security Center reports this firewall as on:": "Il Centro sicurezza di Windows indica che questo firewall è attivo:",
+"Windows Security Center reports these firewalls as on:": "Il Centro sicurezza di Windows indica che questi firewall sono attivi:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "Non hai questo firewall, o hai solo Sicurezza di Windows (Microsoft Defender)? Scegli «Non è corretto» e Save Garage prosegue con i passaggi di Windows Firewall.",
+"This isn’t right": "Non è corretto",
+"Going on with Windows Firewall only": "Si prosegue solo con Windows Firewall",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Hai detto che l’altro firewall non è su questo computer, quindi vengono mostrati solo i passaggi di Windows Firewall.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Hai detto che l’altro firewall non è su questo computer. Windows Firewall lascia già passare Save Garage sulle reti private, quindi avvia di nuovo l’associazione.",
+"Show the other firewall again": "Mostra di nuovo l’altro firewall"
 }

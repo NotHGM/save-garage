@@ -8745,5 +8745,13 @@
 "No character matches that search.": "Aucun personnage ne correspond à cette recherche.",
 "Face and hair only: Jason’s own body stays.": "Visage et cheveux seulement : le corps de Jason reste.",
 "Face and hair only: Lucia’s own body stays.": "Visage et cheveux seulement : le corps de Lucia reste.",
-"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Chaque look met aussi le visage, les cheveux et les pièces de peau de l’autre personnage dans la tenue que le personnage porte, avec les données du jeu pour les dessiner, comme les sauvegardes qui fonctionnent sur PS5 et Xbox contiennent un look. Seuls les looks confirmés par des sauvegardes qui fonctionnent ont été vus dans le jeu."
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Chaque look met aussi le visage, les cheveux et les pièces de peau de l’autre personnage dans la tenue que le personnage porte, avec les données du jeu pour les dessiner, comme les sauvegardes qui fonctionnent sur PS5 et Xbox contiennent un look. Seuls les looks confirmés par des sauvegardes qui fonctionnent ont été vus dans le jeu.",
+"Windows Security Center reports this firewall as on:": "Le Centre de sécurité Windows indique que ce pare-feu est activé :",
+"Windows Security Center reports these firewalls as on:": "Le Centre de sécurité Windows indique que ces pare-feu sont activés :",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "Tu n’as pas ce pare-feu, ou seulement Sécurité Windows (Microsoft Defender) ? Choisis « Ce n’est pas juste », et Save Garage continue avec les étapes du pare-feu Windows.",
+"This isn’t right": "Ce n’est pas juste",
+"Going on with Windows Firewall only": "On continue avec le pare-feu Windows seul",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Tu as dit que l’autre pare-feu n’est pas sur cet ordinateur, donc seules les étapes du pare-feu Windows sont affichées.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Tu as dit que l’autre pare-feu n’est pas sur cet ordinateur. Le pare-feu Windows laisse déjà passer Save Garage sur les réseaux privés, alors relance l’association.",
+"Show the other firewall again": "Afficher à nouveau l’autre pare-feu"
 }

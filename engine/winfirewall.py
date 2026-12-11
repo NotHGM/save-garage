@@ -31,6 +31,12 @@ And the program the rules name is now this process's own image (GetModuleFileNam
 Microsoft Store Python, sys.executable is a launcher and the program that listens is another one. evaluate() also names
 the Save Garage rules that are there for another program path (a moved or older copy), so the page can say so.
 
+1.58.0 (lowgraphiics, a PC with only Windows Security, told another firewall was installed): productState is decoded
+as Windows defines it (the state bits are exactly on, so an expired product no longer counts; the owner bits say
+Microsoft for Windows' own firewall whatever its name), a product whose program is gone from disk is a leftover
+registration, a name with Windows or Microsoft in it is Windows' own, and a failed add is 'refused', never blamed on
+another firewall. The products left out are in thirdPartyIgnored, with why.
+
 All take run= (a function like subprocess.run) so the tests can mock Windows."""
 import base64
 import json
@@ -65,7 +71,10 @@ $o.rules = @(Get-NetFirewallRule -Direction Inbound -Enabled True | ForEach-Obje
              protocol = [string]$p.Protocol; port = (@($p.LocalPort) -join ','); program = [string]$a.Program;
              id = [string]$_.Name; group = [string]$_.DisplayGroup; source = [string]$_.PolicyStoreSource;
              sourceType = [string]$_.PolicyStoreSourceType} })
-$o.thirdParty = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object { [ordered]@{name = [string]$_.displayName; state = [string]$_.productState} })
+$o.thirdParty = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object {
+  $x = [Environment]::ExpandEnvironmentVariables([string]$_.pathToSignedProductExe)
+  [ordered]@{name = [string]$_.displayName; state = [string]$_.productState; exe = [string]$_.pathToSignedProductExe;
+             found = $(if ($x -match '^[A-Za-z]:\\') { [string](Test-Path -LiteralPath $x) } else { '' })} })
 $o.localRules = @(Get-NetFirewallProfile -PolicyStore ActiveStore | ForEach-Object { [ordered]@{name = [string]$_.Name; allow = [string]$_.AllowLocalFirewallRules} })
 $o.service = [string](Get-Service -Name mpssvc).Status
 $j = ConvertTo-Json -InputObject $o -Depth 4 -Compress
@@ -197,32 +206,65 @@ def vendor_of(name):
     return ''
 
 
-def _state_enabled(state):
-    """Whether a Security Center product's firewall is actually on, from its productState. productState is a bitfield
-    whose middle byte is the on/off state; the 0x1000 bit is set only while the firewall is enabled. Windows keeps the
-    registration of a product that is switched off, snoozed, expired or improperly removed (an OEM McAfee trial, a
-    half-removed Kaspersky), and that stale entry still carries a displayName: naming it as an active firewall is the
-    1.56.0 false positive (a Malwarebytes-only PC told it had McAfee, a PC with no third-party AV told Kaspersky). A
-    blank or unreadable state counts as on, so detection isn't lost where Windows doesn't give a usable value."""
-    s = str(state or '').strip()
-    if not s:
-        return True
-    try:
-        v = int(s)
-    except ValueError:
+# productState, as Windows Security Center gives it (wscapi's WSC_SECURITY_PRODUCT_STATE and friends): bits 12-15 are the
+# product's state, bits 8-11 who owns it, bits 4-7 whether its definitions are up to date
+STATE_MASK, STATE_ON = 0xF000, 0x1000             # 0x0000 off, 0x1000 on, 0x2000 snoozed, 0x3000 expired
+OWNER_MASK, OWNER_MS = 0x0F00, 0x0100             # 0x0000 another vendor, 0x0100 Microsoft (Windows itself)
+# a firewall Windows itself provides, by a word in its name (as Windows writes it in any language: "Microsoft Defender
+# Firewall", "Pare-feu Windows Defender", "Брандмауэр Защитника Windows", "Microsoft Defender ファイアウォール")
+MS_WORDS = ('windows', 'microsoft')
+
+
+def _state_int(state):
+    """productState as a number (PowerShell gives it in decimal; hex is read too), or None when there is none."""
+    s = str(state if state is not None else '').strip()
+    for base in (10, 16):
         try:
-            v = int(s, 16)
+            return int(s, base)
         except ValueError:
-            return True
-    return bool(v & 0x1000)
+            pass
+    return None
+
+
+def _state_enabled(state):
+    """Whether a Security Center product is actually on, from its productState: its state bits are exactly ON. Windows
+    keeps the registration of a product that is switched off, snoozed, expired or improperly removed (an OEM McAfee
+    trial, a half-removed Kaspersky), and that entry still carries a displayName: naming it as an active firewall is the
+    1.56.0 false positive. Until 1.58.0 only the 0x1000 bit was tested, so an expired product (0x3000) read as on. A
+    blank or unreadable state can't show it is on, so it doesn't count (1.58.0)."""
+    v = _state_int(state)
+    return v is not None and v & STATE_MASK == STATE_ON
+
+
+def _is_microsoft(name, state=None, exe=''):
+    """Whether a Security Center product is Windows' own (Microsoft Defender Firewall, Defender for Endpoint): its
+    productState says Microsoft owns it, its name has Windows or Microsoft in it, or its program is Defender's."""
+    v = _state_int(state)
+    if v is not None and v & OWNER_MASK == OWNER_MS:
+        return True
+    if any(w in MS_WORDS for w in re.findall(r'[^\W_]+', str(name).lower())):
+        return True
+    e = str(exe or '').strip().strip('"').lower().replace('/', '\\')
+    return e.startswith('windowsdefender:') or '\\windows defender' in e     # Defender, Defender for Endpoint (Advanced Threat Protection)
 
 
 def _fw_product(entry):
-    """A Security Center FirewallProduct as (name, enabled). New shape: {'name', 'state'}. Old shape (and the tests'
-    plain strings, and any cached status from before 1.56.0): a bare name, taken as enabled since no state is known."""
+    """A Security Center FirewallProduct as {'name', 'state': 'on'|'off'|'microsoft'|'missing'}: 'on' only for another
+    vendor's firewall that Security Center reports as on and whose program is still on disk. New shape: {'name', 'state',
+    'exe', 'found'} from PS_STATUS ('found' is 'False' when the product's program is gone: a registration an uninstall
+    left behind). Old shape (the tests' plain strings, and any cached status from before 1.56.0): a bare name, taken as
+    on unless the name is Windows' own, since no state is known."""
     if isinstance(entry, dict):
-        return str(entry.get('name', '')), _state_enabled(entry.get('state'))
-    return str(entry), True
+        name, state, exe = str(entry.get('name') or '').strip(), entry.get('state'), entry.get('exe') or ''
+        if _is_microsoft(name, state, exe):
+            return {'name': name, 'state': 'microsoft'}
+        if not _state_enabled(state):
+            return {'name': name, 'state': 'off'}
+        if str(entry.get('found') or '').strip().lower() == 'false':
+            return {'name': name, 'state': 'missing'}
+        return {'name': name, 'state': 'on'}
+    name = str(entry).strip()
+    return {'name': name, 'state': 'microsoft' if _is_microsoft(name) else 'on'}
 
 
 def _source(rule):
@@ -290,8 +332,12 @@ def evaluate(raw, program):
                        'ports': entry['ports']})
     # only firewalls Security Center reports as actually on: a switched-off, expired or half-removed product is still
     # listed but isn't in charge, so naming it would be the 1.56.0 false positive (McAfee/Kaspersky claimed when absent)
+    # 1.58.0 (lowgraphiics, a PC with only Windows Security): Windows' own firewall listed under a name without
+    # "Windows" in it (Microsoft Defender Firewall), an expired product and a registration whose program is gone are
+    # not another firewall either. The ones left out are kept, with why, for the card's details.
     products = [_fw_product(n) for n in _as_list(raw.get('thirdParty')) if n]
-    third = sorted({name for name, enabled in products if name and enabled and 'windows' not in name.lower()})
+    third = sorted({x['name'] for x in products if x['name'] and x['state'] == 'on'})
+    ignored = sorted({(x['name'], x['state']) for x in products if x['name'] and x['state'] != 'on'})
     # 1.56.0: an administrator's policy (group policy, Intune, Defender for Business) can say that only its own rules count:
     # AllowLocalFirewallRules False on the Private profile in the active store. Rules added here are then ignored.
     local = {str(x.get('name', '')).lower(): str(x.get('allow', '')) for x in _as_list(raw.get('localRules')) if isinstance(x, dict)}
@@ -305,7 +351,8 @@ def evaluate(raw, program):
             'missing': missing, 'blocked': blocked, 'blockRules': listed,
             'needsRules': bool(missing or blocked),
             'public': public, 'publicMissing': public_missing,
-            'thirdParty': third, 'thirdPartyInfo': [{'name': n, 'vendor': vendor_of(n)} for n in third]}
+            'thirdParty': third, 'thirdPartyInfo': [{'name': n, 'vendor': vendor_of(n)} for n in third],
+            'thirdPartyIgnored': [{'name': n, 'why': w} for n, w in ignored]}
 
 
 def status(program=None, run=subprocess.run):
@@ -421,7 +468,7 @@ def manual_command(program, public=False):
 #   policy      an administrator's policy says only its own firewall rules count, so rules added here are ignored
 #   service     the Windows Defender Firewall service isn't running, so Windows can't add rules
 #   refused     the elevated add ran and Windows refused the rules (New-NetFirewallRule failed)
-#   third_party another firewall is in charge and Windows Firewall didn't take the rules
+#   third_party Windows said yes, but the rules aren't there, and another vendor's firewall is on (Security Center)
 #   blocked     the rules were added, but a block rule still wins (the page lists it)
 #   unchecked   the rules may be there, but Windows didn't say (its status couldn't be read)
 #   program     Windows said yes, but the Save Garage rules it lists name another program path (a moved or older
@@ -460,7 +507,7 @@ def allow(data_dir, program=None, run=subprocess.run, public=False, private=True
           and not now.get('localRulesOff'))
     if code == 0 and ok:
         return {'result': 'added', 'status': now, 'manual': manual}
-    return {'result': 'failed', 'reason': fail_reason(reason, code, now), 'status': now, 'manual': manual}
+    return {'result': 'failed', 'reason': fail_reason(reason, code, now), 'code': code, 'status': now, 'manual': manual}
 
 
 def fail_reason(reason, code, now):
@@ -477,7 +524,9 @@ def fail_reason(reason, code, now):
     if not now.get('checked'):
         return 'unchecked'
     if code != 0:
-        return 'third_party' if now.get('thirdParty') else 'refused'
+        # the elevated add itself failed: that is Windows refusing the rules, whatever else is installed. Until 1.58.0
+        # this said another firewall was in charge whenever one was listed, which named one on a PC that has none
+        return 'refused'
     if now.get('blocked'):
         return 'blocked'
     if now.get('thirdParty'):

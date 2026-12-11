@@ -311,11 +311,12 @@ class BlockRules(unittest.TestCase):
         for field in ('DisplayName', 'DisplayGroup', 'PolicyStoreSource', 'PolicyStoreSourceType', '$_.Name', 'productState'):
             self.assertIn(field, W.PS_STATUS)
 
-    # productState: byte layout is pp ss dd; the 0x1000 bit of the status byte is set only while the firewall is on.
-    ON = str(0x41000)                                  # enabled, definitions up to date
-    ON_STALE_DEFS = str(0x61100)                       # enabled, definitions out of date (still on)
+    # productState (wscapi): state bits 0xF000 (0x1000 on, 0 off, 0x2000 snoozed, 0x3000 expired), owner bits 0x0F00
+    # (0x100 Microsoft), definitions 0x00F0 (0x10 out of date). 1.58.0: 0x61100 is Microsoft's own, not stale definitions.
+    ON = str(0x41000)                                  # another vendor's, on, definitions up to date
+    ON_STALE_DEFS = str(0x41010)                       # on, definitions out of date (still on)
     OFF = str(0x40000)                                 # listed but switched off
-    SNOOZED = str(0x40100)                             # snoozed/expired: status byte 0x01, on bit clear
+    SNOOZED = str(0x42000)                             # snoozed
 
     def test_only_firewalls_reported_on_are_named(self):
         # the 1.56.0 false positive: a product that is listed but switched off, expired or half-removed (a leftover OEM
@@ -338,11 +339,12 @@ class BlockRules(unittest.TestCase):
         self.assertEqual(r['thirdParty'], ['McAfee Firewall', 'Norton 360'])
         self.assertEqual({x['name']: x['vendor'] for x in r['thirdPartyInfo']}, {'McAfee Firewall': 'mcafee', 'Norton 360': 'norton'})
 
-    def test_unreadable_or_absent_state_is_treated_as_on(self):
-        # plain strings (old cached status, the other tests) and a blank/garbage state keep the product named: no state,
-        # no reason to drop it.
+    def test_unreadable_or_absent_state(self):
+        # plain strings (old cached status, the other tests) keep the product named: no state, no reason to drop it. 1.58.0:
+        # a product PS_STATUS read with a blank or garbage state can't show it is on, so it isn't named.
         r = W.evaluate(raw(third=['Norton 360', {'name': 'ESET Security', 'state': ''}, {'name': 'Comodo', 'state': 'x'}]), PROG)
-        self.assertEqual(r['thirdParty'], ['Comodo', 'ESET Security', 'Norton 360'])
+        self.assertEqual(r['thirdParty'], ['Norton 360'])
+        self.assertEqual(r['thirdPartyIgnored'], [{'name': 'Comodo', 'why': 'off'}, {'name': 'ESET Security', 'why': 'off'}])
 
     def test_failed_add_doesnt_blame_a_switched_off_firewall(self):
         # with only a switched-off McAfee listed, a refused add must not be reported as a third-party firewall in charge
@@ -350,7 +352,9 @@ class BlockRules(unittest.TestCase):
         off = {'checked': True, 'thirdParty': []}
         self.assertEqual(W.fail_reason(None, 1, off), 'refused')
         on = {'checked': True, 'thirdParty': ['McAfee Firewall']}
-        self.assertEqual(W.fail_reason(None, 1, on), 'third_party')
+        # 1.58.0: nor by one that is on: the elevated add failing is Windows refusing the rules (lowgraphiics)
+        self.assertEqual(W.fail_reason(None, 1, on), 'refused')
+        self.assertEqual(W.fail_reason(None, 0, dict(on, missing=['TCP 1004'])), 'third_party')
 
 
 class DisableBlocks(unittest.TestCase):

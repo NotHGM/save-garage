@@ -8745,5 +8745,13 @@
 "No character matches that search.": "لا توجد شخصية تطابق هذا البحث.",
 "Face and hair only: Jason’s own body stays.": "الوجه والشعر فقط: يبقى جسم Jason كما هو.",
 "Face and hair only: Lucia’s own body stays.": "الوجه والشعر فقط: يبقى جسم Lucia كما هو.",
-"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "كل مظهر يضع أيضًا وجه الشخصية الأخرى وشعرها وقطع بشرتها في الزي الذي ترتديه الشخصية، مع بيانات اللعبة لرسمها، كما تحفظ ملفات الحفظ التي تعمل على PS5 وXbox المظهر. لم تُشاهد في اللعبة إلا المظاهر المؤكدة بملفات حفظ تعمل."
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "كل مظهر يضع أيضًا وجه الشخصية الأخرى وشعرها وقطع بشرتها في الزي الذي ترتديه الشخصية، مع بيانات اللعبة لرسمها، كما تحفظ ملفات الحفظ التي تعمل على PS5 وXbox المظهر. لم تُشاهد في اللعبة إلا المظاهر المؤكدة بملفات حفظ تعمل.",
+"Windows Security Center reports this firewall as on:": "يُبلغ «مركز أمان Windows» أن جدار الحماية هذا قيد التشغيل:",
+"Windows Security Center reports these firewalls as on:": "يُبلغ «مركز أمان Windows» أن جدران الحماية هذه قيد التشغيل:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "ليس لديك جدار الحماية هذا، أو لديك «أمن Windows» فقط (Microsoft Defender)؟ اختر «هذا غير صحيح»، وسيتابع Save Garage بخطوات جدار حماية Windows.",
+"This isn’t right": "هذا غير صحيح",
+"Going on with Windows Firewall only": "المتابعة بجدار حماية Windows فقط",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "قلت إن جدار الحماية الآخر غير موجود على هذا الكمبيوتر، لذلك تظهر خطوات جدار حماية Windows فقط.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "قلت إن جدار الحماية الآخر غير موجود على هذا الكمبيوتر. جدار حماية Windows يسمح بالفعل لـ Save Garage على الشبكات الخاصة، فابدأ الإقران من جديد.",
+"Show the other firewall again": "إظهار جدار الحماية الآخر مرة أخرى"
 }

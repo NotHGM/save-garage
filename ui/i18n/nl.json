@@ -8745,5 +8745,13 @@
 "No character matches that search.": "Geen personage past bij die zoekopdracht.",
 "Face and hair only: Jason’s own body stays.": "Alleen gezicht en haar: Jasons eigen lichaam blijft.",
 "Face and hair only: Lucia’s own body stays.": "Alleen gezicht en haar: Lucia’s eigen lichaam blijft.",
-"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Elke look zet het gezicht, het haar en de huidstukken van het andere personage ook in de outfit die het personage aan heeft, met de gegevens van de game om ze te tekenen, zoals savegames die op PS5 en Xbox werken een look bevatten. Alleen de looks die door werkende savegames zijn bevestigd, zijn in de game gezien."
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Elke look zet het gezicht, het haar en de huidstukken van het andere personage ook in de outfit die het personage aan heeft, met de gegevens van de game om ze te tekenen, zoals savegames die op PS5 en Xbox werken een look bevatten. Alleen de looks die door werkende savegames zijn bevestigd, zijn in de game gezien.",
+"Windows Security Center reports this firewall as on:": "Het Windows-beveiligingscentrum meldt deze firewall als ingeschakeld:",
+"Windows Security Center reports these firewalls as on:": "Het Windows-beveiligingscentrum meldt deze firewalls als ingeschakeld:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "Heb je deze firewall niet, of alleen Windows-beveiliging (Microsoft Defender)? Kies Dit klopt niet, dan gaat Save Garage verder met de stappen voor Windows Firewall.",
+"This isn’t right": "Dit klopt niet",
+"Going on with Windows Firewall only": "Verder met alleen Windows Firewall",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Je zei dat de andere firewall niet op deze computer staat, dus alleen de stappen voor Windows Firewall worden getoond.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Je zei dat de andere firewall niet op deze computer staat. Windows Firewall laat Save Garage op privénetwerken al door, dus start het koppelen opnieuw.",
+"Show the other firewall again": "De andere firewall weer tonen"
 }

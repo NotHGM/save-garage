@@ -8745,5 +8745,13 @@
 "No character matches that search.": "検索に一致するキャラクターはいません。",
 "Face and hair only: Jason’s own body stays.": "顔と髪のみ：Jason自身の体はそのままです。",
 "Face and hair only: Lucia’s own body stays.": "顔と髪のみ：Lucia自身の体はそのままです。",
-"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "どのルックも、相手キャラクターの顔・髪・肌のパーツを、そのキャラクターが今着ている衣装にも入れ、描画用のゲームデータも書き込みます。PS5 と Xbox で動作するセーブデータがルックを保持しているのと同じ方法です。ゲーム内で確認されているのは、動作するセーブデータで確認済みのルックだけです。"
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "どのルックも、相手キャラクターの顔・髪・肌のパーツを、そのキャラクターが今着ている衣装にも入れ、描画用のゲームデータも書き込みます。PS5 と Xbox で動作するセーブデータがルックを保持しているのと同じ方法です。ゲーム内で確認されているのは、動作するセーブデータで確認済みのルックだけです。",
+"Windows Security Center reports this firewall as on:": "Windows セキュリティ センターは、このファイアウォールがオンだと報告しています:",
+"Windows Security Center reports these firewalls as on:": "Windows セキュリティ センターは、これらのファイアウォールがオンだと報告しています:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "このファイアウォールはない、または Windows セキュリティ（Microsoft Defender）だけですか？「これは正しくない」を選ぶと、Save Garage は Windows ファイアウォールの手順に進みます。",
+"This isn’t right": "これは正しくない",
+"Going on with Windows Firewall only": "Windows ファイアウォールだけで進めます",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "ほかのファイアウォールはこのコンピューターにないとのことなので、Windows ファイアウォールの手順だけを表示しています。",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "ほかのファイアウォールはこのコンピューターにないとのことです。Windows ファイアウォールはプライベート ネットワークで Save Garage をすでに許可しているので、もう一度ペアリングを開始してください。",
+"Show the other firewall again": "ほかのファイアウォールをもう一度表示"
 }

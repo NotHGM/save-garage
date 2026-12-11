@@ -8745,5 +8745,13 @@
 "No character matches that search.": "Ни один персонаж не подходит под этот поиск.",
 "Face and hair only: Jason’s own body stays.": "Только лицо и волосы: тело Jason остаётся.",
 "Face and hair only: Lucia’s own body stays.": "Только лицо и волосы: тело Lucia остаётся.",
-"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Каждый образ также помещает лицо, волосы и части кожи другого персонажа в наряд, который сейчас на персонаже, вместе с данными игры для их отрисовки, так, как образ хранят сохранения, работающие на PS5 и Xbox. В игре видели только образы, подтверждённые рабочими сохранениями."
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Каждый образ также помещает лицо, волосы и части кожи другого персонажа в наряд, который сейчас на персонаже, вместе с данными игры для их отрисовки, так, как образ хранят сохранения, работающие на PS5 и Xbox. В игре видели только образы, подтверждённые рабочими сохранениями.",
+"Windows Security Center reports this firewall as on:": "Центр безопасности Windows сообщает, что этот брандмауэр включён:",
+"Windows Security Center reports these firewalls as on:": "Центр безопасности Windows сообщает, что эти брандмауэры включены:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "У тебя нет этого брандмауэра или есть только «Безопасность Windows» (Microsoft Defender)? Выбери «Это не так», и Save Garage продолжит с шагами для брандмауэра Windows.",
+"This isn’t right": "Это не так",
+"Going on with Windows Firewall only": "Продолжаем только с брандмауэром Windows",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "По твоим словам, другого брандмауэра на этом компьютере нет, поэтому показаны только шаги для брандмауэра Windows.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "По твоим словам, другого брандмауэра на этом компьютере нет. Брандмауэр Windows уже пропускает Save Garage в частных сетях, так что начни сопряжение заново.",
+"Show the other firewall again": "Снова показать другой брандмауэр"
 }

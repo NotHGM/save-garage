@@ -8745,5 +8745,13 @@
 "No character matches that search.": "Bu aramaya uyan karakter yok.",
 "Face and hair only: Jason’s own body stays.": "Yalnızca yüz ve saç: Jason’ın kendi vücudu kalır.",
 "Face and hair only: Lucia’s own body stays.": "Yalnızca yüz ve saç: Lucia’nın kendi vücudu kalır.",
-"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Her görünüm, diğer karakterin yüzünü, saçını ve ten parçalarını da karakterin giydiği kıyafete, oyunun bunları çizmek için kullandığı verilerle birlikte koyar; PS5 ve Xbox’ta çalışan kayıtlar bir görünümü böyle tutar. Oyunda yalnızca çalışan kayıtlarla doğrulanan görünümler görüldü."
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "Her görünüm, diğer karakterin yüzünü, saçını ve ten parçalarını da karakterin giydiği kıyafete, oyunun bunları çizmek için kullandığı verilerle birlikte koyar; PS5 ve Xbox’ta çalışan kayıtlar bir görünümü böyle tutar. Oyunda yalnızca çalışan kayıtlarla doğrulanan görünümler görüldü.",
+"Windows Security Center reports this firewall as on:": "Windows Güvenlik Merkezi bu güvenlik duvarının açık olduğunu bildiriyor:",
+"Windows Security Center reports these firewalls as on:": "Windows Güvenlik Merkezi bu güvenlik duvarlarının açık olduğunu bildiriyor:",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "Bu güvenlik duvarı sizde yok mu, ya da yalnızca Windows Güvenliği (Microsoft Defender) mi var? Bu doğru değil’i seçin, Save Garage Windows Güvenlik Duvarı adımlarıyla devam etsin.",
+"This isn’t right": "Bu doğru değil",
+"Going on with Windows Firewall only": "Yalnızca Windows Güvenlik Duvarı ile devam ediliyor",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Diğer güvenlik duvarının bu bilgisayarda olmadığını söylediniz, bu yüzden yalnızca Windows Güvenlik Duvarı adımları gösteriliyor.",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Diğer güvenlik duvarının bu bilgisayarda olmadığını söylediniz. Windows Güvenlik Duvarı Save Garage’a özel ağlarda zaten izin veriyor, eşleştirmeyi yeniden başlatın.",
+"Show the other firewall again": "Diğer güvenlik duvarını yeniden göster"
 }

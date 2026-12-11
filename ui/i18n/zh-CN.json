@@ -8748,5 +8748,13 @@
 "No character matches that search.": "没有符合该搜索的角色。",
 "Face and hair only: Jason’s own body stays.": "仅脸和头发：Jason 自己的身体保持不变。",
 "Face and hair only: Lucia’s own body stays.": "仅脸和头发：Lucia 自己的身体保持不变。",
-"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "每个造型还会把另一个角色的脸、头发和皮肤部件放进角色正穿着的服装里，并附上游戏用来绘制它们的数据，与在 PS5 和 Xbox 上可用的存档保存造型的方式相同。只有经可用存档确认的造型在游戏中见过。"
+"Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.": "每个造型还会把另一个角色的脸、头发和皮肤部件放进角色正穿着的服装里，并附上游戏用来绘制它们的数据，与在 PS5 和 Xbox 上可用的存档保存造型的方式相同。只有经可用存档确认的造型在游戏中见过。",
+"Windows Security Center reports this firewall as on:": "Windows 安全中心报告此防火墙已开启：",
+"Windows Security Center reports these firewalls as on:": "Windows 安全中心报告这些防火墙已开启：",
+"Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.": "没有这个防火墙，或者只有 Windows 安全中心（Microsoft Defender）？请选择“这不对”，Save Garage 会继续显示 Windows 防火墙的步骤。",
+"This isn’t right": "这不对",
+"Going on with Windows Firewall only": "仅使用 Windows 防火墙继续",
+"You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "你说其他防火墙不在这台电脑上，所以只显示 Windows 防火墙的步骤。",
+"You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "你说其他防火墙不在这台电脑上。Windows 防火墙已经在专用网络上允许 Save Garage，请重新开始配对。",
+"Show the other firewall again": "再次显示其他防火墙"
 }

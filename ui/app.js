@@ -3343,7 +3343,17 @@
   // under Python), with the steps to turn it off by hand and a button that turns off exactly those rules, elevated, never
   // deleting them; group-policy rules are left to the administrator. On a Public network the player can choose to have the
   // rules cover Public networks too (off by default). A known third-party firewall gets one line on where to allow it.
-  const FW = {data: null, asked: false, busy: false, result: null, reason: null, manual: '', publicToo: false};
+  const FW = {data: null, asked: false, busy: false, result: null, reason: null, manual: '', publicToo: false, code: null};
+  // 1.58.0 (lowgraphiics, a PC with only Windows Security, told another firewall was installed): the firewalls the player
+  // said aren't there ("This isn’t right"), by name, kept in this browser. The card then goes on with Windows Firewall.
+  const FW_NOT_THIRD_KEY = 'save-garage-fw-not-third-party';
+  const fwNotThird = () => { try { const v = JSON.parse(localStorage.getItem(FW_NOT_THIRD_KEY) || '[]'); return Array.isArray(v) ? v.map(String) : []; } catch { return []; } };
+  function fwSetNotThird(names) {
+    try { names.length ? localStorage.setItem(FW_NOT_THIRD_KEY, JSON.stringify(names)) : localStorage.removeItem(FW_NOT_THIRD_KEY); } catch { /* this page only */ }
+  }
+  // the third-party firewalls the card still names: those Security Center reports as on, less the ones the player said
+  // aren't there
+  const fwThird = f => { const no = new Set(fwNotThird()); return (f?.thirdParty || []).filter(n => !no.has(n)); };
   // 1.56.0 (0enj: "the firewall rules couldn't be added", with McAfee): why the button couldn't add the rules
   // (winfirewall.allow's reason), as [Why, steps]. The card then shows how to add them by hand (fwManualHTML).
   const FW_MANUAL = 'Add the rules by hand, as shown below.';
@@ -3427,17 +3437,26 @@
           <p class="help" id="fw-public-help">Off unless you turn it on. Only for a network you trust, such as your home network when Windows calls it Public. Setting the network to Private is the better fix.</p></div>
         ${FW.publicToo && !f.missing?.length && !f.blocked?.length ? `<div class="row"><button class="btn small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Add the rules for Public networks</button></div>` : ''}`;
   }
-  // a known third-party firewall: where in it to allow Save Garage
+  // a known third-party firewall: where in it to allow Save Garage. 1.58.0: and a way out when the player has no such
+  // firewall ("This isn’t right"), which goes on with the Windows Firewall steps
   function fwThirdPartyHTML(f) {
-    const known = (f.thirdPartyInfo || []).filter(x => FW_VENDOR[x.vendor]);
-    if (!known.length) return '';
-    return `<ul class="fw-rules">${known.map(x => `<li><strong data-no-i18n>${esc(x.name)}</strong> <span>${FW_VENDOR[x.vendor]}</span></li>`).join('')}</ul>
-        <p class="note">Menu names can differ between versions. Save Garage’s python.exe is here:</p><p class="note"><code data-no-i18n>${esc(f.program || '')}</code></p>`;
+    const names = new Set(fwThird(f));
+    const known = (f.thirdPartyInfo || []).filter(x => names.has(x.name) && FW_VENDOR[x.vendor]);
+    return (known.length ? `<ul class="fw-rules">${known.map(x => `<li><strong data-no-i18n>${esc(x.name)}</strong> <span>${FW_VENDOR[x.vendor]}</span></li>`).join('')}</ul>
+        <p class="note">Menu names can differ between versions. Save Garage’s python.exe is here:</p><p class="note"><code data-no-i18n>${esc(f.program || '')}</code></p>` : '')
+      + `<p class="note">Don’t have this firewall, or only Windows Security (Microsoft Defender)? Choose This isn’t right, and Save Garage goes on with the Windows Firewall steps.</p>
+        <div class="row"><button class="btn small" type="button" data-act="fw-not-third">This isn’t right</button></div>`;
+  }
+  // the card's why: the firewalls Security Center reports as on, by the name it gives, so the player can check them
+  function fwThirdWhyHTML(names) {
+    return `<span>${names.length === 1 ? 'Windows Security Center reports this firewall as on:' : 'Windows Security Center reports these firewalls as on:'}</span>
+        ${names.map(n => `<strong data-no-i18n>${esc(n)}</strong>`).join(', ')}
+        <span>Security suites such as Avast or Norton have their own firewall, which Windows Firewall rules don’t change.</span>`;
   }
   function firewallHTML() {
     const f = FW.data;
     if (!f?.supported || !f.checked) return '';
-    const out = [];
+    const out = [], third = fwThird(f);
     if (f.blocked?.length) out.push(problemCard({pb: true, code: 'firewall_blocked', tone: 'bad', title: 'Windows Firewall blocks Save Garage',
         why: 'A rule in Windows Firewall blocks the PS5’s connections to Save Garage, so pairing and sending back can fail with CE-112025-1.',
         steps: ['Open Windows Security, then Firewall & network protection.', 'Choose Allow an app through firewall.', 'Allow Python or Save Garage on private networks.', 'Come back and choose Check again.'],
@@ -3454,22 +3473,32 @@
     else if (FW.result === 'disabled') out.push('<div class="callout info" role="status">The block rules were turned off. Start pairing again.</div>');
     else if (FW.result === 'cancelled') out.push('<div class="callout" role="status">Nothing was changed, because Windows’ permission prompt was declined. To add the rules, choose the button again and answer Yes.</div>');
     else if (FW.result === 'failed') {
-      const [why, steps] = FW_FAIL[FW.reason] || ['Windows didn’t let Save Garage add its two rules.', [FW_MANUAL]];
+      // a firewall the player said isn't there explains nothing: the rules just aren't there
+      const reason = FW.reason === 'third_party' && !third.length ? 'missing' : FW.reason;
+      const [why, steps] = FW_FAIL[reason] || ['Windows didn’t let Save Garage add its two rules.', [FW_MANUAL]];
       out.push(problemCard({pb: true, code: 'firewall_failed', tone: FW.reason === 'policy' ? 'warn' : 'bad', title: 'The firewall rules couldn’t be added',
         why, steps: [...steps, 'Start pairing again.'], help: ['connect', 'ce-112025'], guide: 'firewall',
-        raw: 'Reason: ' + (FW.reason || 'unknown') + (f.missing?.length ? '. Missing: ' + f.missing.join(', ') : '') + (f.elsewhere?.length ? '. Rules for: ' + f.elsewhere.join('; ') : '')},
+        raw: 'Reason: ' + (FW.reason || 'unknown') + (FW.code != null ? '. Exit code: ' + FW.code : '') + (f.missing?.length ? '. Missing: ' + f.missing.join(', ') : '') + (f.elsewhere?.length ? '. Rules for: ' + f.elsewhere.join('; ') : '')},
         {level: 3, whyHtml: `<span>${esc(why)}</span>${fwCheckedHTML(f)}`, fixHtml: `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`})
-        + (['blocked', 'third_party', 'timeout', 'service'].includes(FW.reason) ? '' : fwManualHTML(f)));
+        + (['blocked', 'third_party', 'timeout', 'service'].includes(reason) ? '' : fwManualHTML(f)));
     }
     else if (FW.result === 'disable_failed') out.push('<div class="callout danger" role="alert">Save Garage couldn’t turn off the block rules. Turn them off by hand in wf.msc, as shown above, then check again.</div>');
     if (f.public?.length) out.push(problemCard({pb: true, code: 'firewall_public', tone: 'warn', title: 'This computer’s network is set to Public',
         why: 'Windows Firewall treats a Public network as untrusted, so rules for private networks don’t apply to it.',
         steps: ['If this is your home network, open Settings, then Network & internet.', 'Choose Wi-Fi or Ethernet, then pick your network.', 'Set Network profile type to Private.', 'Start pairing again.'],
         raw: 'Public networks: ' + f.public.join(', ')}, {level: 3, fixHtml: fwPublicHTML(f)}));
-    if (f.thirdParty?.length) out.push(problemCard({pb: true, code: 'firewall_third_party', tone: 'warn', title: 'Another firewall is installed',
+    const left = (f.thirdPartyIgnored || []).map(x => `${x.name} (${x.why})`);
+    if (third.length) out.push(problemCard({pb: true, code: 'firewall_third_party', tone: 'warn', title: 'Another firewall is installed',
         why: 'Security suites such as Avast or Norton have their own firewall, which Windows Firewall rules don’t change.',
         steps: ['Open your security suite’s settings.', 'Allow Save Garage on your home network.', ['Or allow these from the PS5:', 'TCP ports 1004 and 1005, and UDP port 1006.']],
-        raw: 'Firewalls: ' + f.thirdParty.join(', ')}, {level: 3, fixHtml: fwThirdPartyHTML(f)}));
+        raw: 'Firewalls: ' + third.join(', ') + (left.length ? '. Left out: ' + left.join(', ') : '')},
+      {level: 3, whyHtml: fwThirdWhyHTML(third), fixHtml: fwThirdPartyHTML(f)}));
+    // "This isn’t right": Windows Firewall is the one in charge, so its steps are what's left (the callout above when
+    // a rule is missing, the failed card's manual steps), and the player can bring the other firewall's card back
+    else if (f.thirdParty?.length) out.push(`<div class="callout info" role="status"><div><strong>Going on with Windows Firewall only</strong>
+        <p>${f.missing?.length || f.blocked?.length ? 'You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.'
+          : 'You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.'}</p>
+        <div class="row"><button class="btn small quiet" type="button" data-act="fw-yes-third">Show the other firewall again</button></div></div></div>`);
     return out.join('');
   }
   function showFirewall(box, again) {
@@ -3486,8 +3515,8 @@
     const f = FW.data || {};
     const pub = FW.publicToo && !!f.publicMissing?.length;
     FW.busy = true; FW.result = null; showFirewall($('[data-fw-check]'), false);
-    try { const r = await api('/api/firewall/allow', pub ? {public: true, private: !!f.missing?.length} : {}); FW.data = r.status || FW.data; FW.result = r.result; FW.reason = r.reason || null; FW.manual = r.manual || ''; }
-    catch { FW.result = 'failed'; FW.reason = null; }
+    try { const r = await api('/api/firewall/allow', pub ? {public: true, private: !!f.missing?.length} : {}); FW.data = r.status || FW.data; FW.result = r.result; FW.reason = r.reason || null; FW.manual = r.manual || ''; FW.code = r.code ?? null; }
+    catch { FW.result = 'failed'; FW.reason = null; FW.code = null; }
     FW.busy = false;
     const el = $('[data-fw-check]'); if (el) el.innerHTML = firewallHTML();
   }
@@ -23411,6 +23440,12 @@
     if (a === 'fw-allow') { firewallAllow(); return; }
     if (a === 'fw-disable') { firewallDisable(); return; }
     if (a === 'fw-recheck') { FW.result = null; showFirewall($('[data-fw-check]'), true); return; }
+    if (a === 'fw-not-third' || a === 'fw-yes-third') {
+      const names = FW.data?.thirdParty || [];
+      fwSetNotThird(a === 'fw-not-third' ? [...new Set([...fwNotThird(), ...names])] : fwNotThird().filter(n => !names.includes(n)));
+      const el = $('[data-fw-check]'); if (el) el.innerHTML = firewallHTML();
+      return;
+    }
     if (a === 'pair-forget') {
       if (running()) return;
       act('/api/pair/forget', {}, st => { onState(st); toast('Pairing removed.', 'ok'); });
