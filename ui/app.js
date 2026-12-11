@@ -4997,8 +4997,21 @@
   const gn3Module = () => (GN3_MOD ||= import('./guns3d.js' + m3dVer()).catch(e => { GN3_MOD = null; throw Object.assign(e, {code: 'module'}); }));
   const M3D_FILE = /^(?!.*\.\.)[A-Za-z0-9_-][A-Za-z0-9_./-]{0,200}\.glb$/;
   const M3D_HEX = /^[0-9a-f]{8}$/;
-  async function m3dLoad(force = false) {
-    if (S.models3d && !force) { m3dRenew(); return; }
+  // 1.58.0: a list savegarage.dev refused (its gate: no grant, or a grant it didn't take) is asked for again by the page
+  // itself. A grant that was refused (a new key on the site, or one that ran out while the page was open) is renewed
+  // at once, one time; any other refusal is asked again when the page next reaches for the 3D state a minute or more
+  // later (the site switched its gate back, or the engine has a grant by then), so nobody has to find Try again or
+  // reload. Never in a loop: one immediate renewal, then at most once a minute, and only while the player moves around.
+  const M3D_REASK = 60000;
+  const m3dRefused = M => {
+    const E = M?.error, G = M?.assets?.gate?.state;
+    return !!(E && G && !E.offline && ((E.kind === 'http' && [401, 403].includes(E.status)) || (G !== 'ok' && E.kind === 'cors')));
+  };
+  async function m3dLoad(force = false, again = false) {
+    if (S.models3d && !force) {
+      if (!m3dRefused(S.models3d) || Date.now() - (S.models3d.error.at || 0) < M3D_REASK) { m3dRenew(); return; }
+      force = true;
+    }
     // 1.57.0: Try again after savegarage.dev refused the files asks the engine for a new grant (engine/assetgrant.py)
     const renew = force && [401, 403].includes(S.models3d?.error?.status) ? '?renew=1' : '';
     S.models3d = {loading: true};
@@ -5018,11 +5031,12 @@
         try { S.models3d.manifest = await m3dManifest(base); } catch (e) {
           // 1.56.0: what failed is kept, and the Outfit editor, Story hairstyles and Help say it, with Try again
           S.models3d.manifest = null;
-          S.models3d.error = m3dErrInfo(e, base);
+          S.models3d.error = {...m3dErrInfo(e, base), at: Date.now()};
           console.info('3D: the Save Garage assets list did not load', S.models3d.error);
         }
       }
     }
+    if (!again && S.models3d.assets?.gate?.state === 'ok' && m3dRefused(S.models3d)) return m3dLoad(true, true);
     M3X = null;
     if (S.manualView === 'help' || (['wardrobe', 'garage'].includes(S.tab) && viewFor(S.state) === 'edit')) { S.mainKey = ''; renderMain(); }
   }
