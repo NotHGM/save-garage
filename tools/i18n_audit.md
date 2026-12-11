@@ -70,7 +70,7 @@ demonstrably uses those texts, so every language must have them even if only one
 
 | Code | Meaning |
 |---|---|
-| `untranslated-suspect` | Identical to the English, or no letter of the language's own script (ar, ru, ja, ko, zh-CN) in a text of three words or more. |
+| `untranslated-suspect` | Identical to the English, or no letter of the language's own script (ar, ru, ja, ko, zh-CN, zh-TW) in a text of three words or more. |
 | `mixed-language` | Two or more English words (the, and, your, with, ...) left in a translation. Names written with capitals ("The Cartel Heist") are the game's and are ignored. |
 | `terminology` | A single-word term that a language translates one way in 93 % or more of the 15+ texts that use it, with a few texts that don't use it: one finding per term, up to 20 per language, listing examples. Words with several meanings (Save, Back, Open) never reach 93 %, so they are quiet. |
 | `extra-key` | A key no other file has: obsolete here, or not added to the others yet. |

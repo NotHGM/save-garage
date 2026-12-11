@@ -30,7 +30,7 @@ import nodescript  # noqa: E402
 from test_retry_decrypt import CONSOLE, request  # noqa: E402
 
 UI = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 OWNER = {'id': '22222222', 'name': 'P'}
 OTHER = {'id': '33333333', 'name': 'Q'}
 TITLE = 'PPSA01547'

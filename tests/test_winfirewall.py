@@ -416,7 +416,7 @@ class DisableBlocks(unittest.TestCase):
 
 
 class PageText(unittest.TestCase):
-    """The new firewall card text (1.53.0) is on the page and in all 13 languages, with no em dash."""
+    """The new firewall card text (1.53.0) is on the page and in all 14 languages, with no em dash."""
     ROOT = Path(__file__).resolve().parents[1]
     NEW = ['A rule in Windows Firewall blocks the PS5’s connections to Save Garage, so pairing and sending back can fail with CE-{0}-{1}.',
            'Open Windows Security, then Firewall & network protection, then Allow an app through firewall, and allow Python or Save Garage on private networks. Then check again.',
@@ -444,7 +444,7 @@ class PageText(unittest.TestCase):
             for part in re.split(r'\{\d\}', k):
                 self.assertIn(part, block, k)
         files = sorted((self.ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 13)
+        self.assertEqual(len(files), 14)
         for f in files:
             d = json.loads(f.read_text('utf-8'))
             for k in self.NEW + vendors:

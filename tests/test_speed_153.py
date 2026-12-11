@@ -19,7 +19,7 @@ sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'vendor'), str(pathlib.Path(__f
 import featurelib as fl  # noqa: E402
 import money as M  # noqa: E402
 
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
 
 
 def col(kind, vals):

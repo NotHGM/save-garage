@@ -21,7 +21,7 @@ import garmentnames_i18n as N  # noqa: E402
 
 LANGS_JS = JS.split('const LANGS = ', 1)[1].split(';', 1)[0]
 PAGE_LANGS = re.findall(r"\['([a-zA-Z-]+)', '([^']+)'\]", LANGS_JS)
-OTHERS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN']
+OTHERS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW']
 
 
 def load(code):
@@ -40,7 +40,7 @@ KEYS = set.intersection(*(set(load(c)) for c in OTHERS))
 class Registered(unittest.TestCase):
     def test_in_the_picker(self):
         self.assertIn(('tr', 'Türkçe'), PAGE_LANGS)
-        self.assertEqual(len(PAGE_LANGS), 14)                     # English and 13 translations
+        self.assertEqual(len(PAGE_LANGS), 15)                     # English and 14 translations
         self.assertEqual(sorted(p.stem for p in I18N.glob('*.json')), sorted(OTHERS + ['tr']))
 
     def test_left_to_right_with_spaces(self):

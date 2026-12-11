@@ -11,7 +11,7 @@
 - Allow Save Garage through Windows Firewall says why it couldn't add the rules (winfirewall.allow reason) and how to
   add them by hand (manual), not just "the firewall rules couldn't be added" (0enj).
 - The power step: clearer words, and after 90 s without progress, what to check (kingdesta, factory-reset PS5).
-- Every new text in all 13 languages."""
+- Every new text in all 14 languages."""
 import io
 import json
 import re
@@ -449,7 +449,7 @@ class EveryNewTextInEveryLanguage(unittest.TestCase):
             + between((ROOT / 'ui' / 'i18n.js').read_text('utf-8'), '  // placeholders numbered', '\n  let lang')
         keys = node(tpl + 'console.log(JSON.stringify(%s.map(t => renumber(templateOf(t)))));' % json.dumps(new_texts()))
         keys = sorted(set(keys) | set(card_texts()))
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         missing = {code: [k for k in keys if not d.get(k)] for code, d in LANGS.items()}
         self.assertEqual({c: m for c, m in missing.items() if m}, {})
         for code, d in LANGS.items():

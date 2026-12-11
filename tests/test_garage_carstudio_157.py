@@ -16,7 +16,7 @@ Node.js on the page's own code (stEditor, stAct and their helpers, with the rest
 - the static wiring: every st-* action rendered has a branch in stAct, both editors open the studio, the wheel zooms its
   view, the page class, its stylesheet is linked, and the two Merge Cars fixes taken from the fork (Undo keeps what is
   already saved; a word the car already had is not recorded as put on by the studio);
-- the credit to expcodes in the app, CREDITS.md and the stylesheet's header, and the new strings in all 13 languages."""
+- the credit to expcodes in the app, CREDITS.md and the stylesheet's header, and the new strings in all 14 languages."""
 import json
 import pathlib
 import re
@@ -27,7 +27,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 
 SCRIPT = r"""
 const assert = require('node:assert/strict');

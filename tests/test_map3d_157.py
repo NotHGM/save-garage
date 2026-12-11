@@ -1,7 +1,7 @@
 """1.57.0, the Leonida 3D map (ui/map3d/, the Teleport tab; savegarage.dev/map will load the same folder): the data
 tools/gen_map3d.py writes (ui/map/map3d.json: each place's level, the interiors and their floors), the map's own rules
 (ui/map3d/model.js) and data readers (ui/map3d/data.js) run under Node, the higher-detail tile format both ways, the map
-art manifests it reads, its texts in all 13 languages, and the rules it keeps: one folder with no outside imports, no
+art manifests it reads, its texts in all 14 languages, and the rules it keeps: one folder with no outside imports, no
 WebAssembly, workers or eval, no inline styles, no outside map site named, and the size budgets."""
 import gzip
 import json
@@ -314,7 +314,7 @@ console.log(JSON.stringify({old: [...old.overview.values()].map(t => [t.key, t.f
 
 
 class Texts(unittest.TestCase):
-    """Every text the map shows, in all 13 languages, with no em dash."""
+    """Every text the map shows, in all 14 languages, with no em dash."""
     def texts(self):
         src = (M3 / 'map3d.js').read_text('utf-8') + (M3 / 'model.js').read_text('utf-8')
         out = set(re.findall(r"\bt\('((?:[^'\\]|\\.)*)'", src))
@@ -328,7 +328,7 @@ class Texts(unittest.TestCase):
     def test_every_text_in_every_language(self):
         texts = self.texts()
         self.assertGreater(len(texts), 120)
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for code, d in LANGS.items():
             for t in texts:
                 self.assertTrue(d.get(t), (code, t))

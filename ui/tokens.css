@@ -372,6 +372,10 @@
   --sg-font-text: "Onest SG", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
   --sg-font-display: "Archivo SG", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
 }
+:root:lang(zh-TW) {
+  --sg-font-text: "Onest SG", "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", "Source Han Sans TC", sans-serif;
+  --sg-font-display: "Archivo SG", "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
+}
 [dir="rtl"] {
   --sg-sunset-angle: 260deg;
   --sg-start-x: 100%;

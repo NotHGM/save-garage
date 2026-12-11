@@ -14,7 +14,7 @@ aren't on. These tests:
     folder curl writes its answer in is made first, and that curl's local file errors (exit 23, 26) are LocalFileError,
     never "can't reach GarlicSaves" and never retried;
   * check the job and a background decrypt end with data_path_missing (the folder, scrubbed, and the path's length), not
-    internal and never a GarlicSaves code, and that the page's card and its strings are there in all 13 languages.
+    internal and never a GarlicSaves code, and that the page's card and its strings are there in all 14 languages.
 Windows itself is mocked: what needs a real Windows PC is listed in dev_scratch/HANDOFF_LOG.md."""
 import builtins
 import errno
@@ -532,7 +532,7 @@ class Page(unittest.TestCase):
         self.assertIn('GarlicSaves and your PS5 are fine.', JS)
 
     def test_every_text_in_all_12_languages(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         js = JS.replace('\\\\', '\\')
         for t in self.TEXTS:
             self.assertIn(re.split(r' \{0\}| to \{0\}', t)[0], js)

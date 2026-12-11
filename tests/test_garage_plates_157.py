@@ -9,7 +9,7 @@ model is offered every design of its own plate kind, a record's design word is r
 on a copy of a real save (a shop design with its shop row, a design the shop doesn't sell as its word alone, as the
 game's own configurations hold theirs); the Experimental gate; the bulk path (text and design on every car that can
 take them, in one edit, as the per-car edits write them; a car whose plate can't be changed is refused, which is why
-the page skips it); the page (the picture picker and the bulk tool) and its texts in all 13 languages."""
+the page skips it); the page (the picture picker and the bulk tool) and its texts in all 14 languages."""
 import json
 import os
 import pathlib
@@ -33,7 +33,7 @@ SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
 GAME = SAVES + 'A6a'                     # game-written, end of story: four cars parked in garage spots
 COMET = 0xf01edcde                       # the Comet S2, parked, plate BN8  21X, Leonida Oranges
 HAVE = os.path.exists(GAME)
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 DESIGN = {d[2]: d for d in gpd.DESIGNS}
 
 
@@ -211,7 +211,7 @@ class OnARealSave(unittest.TestCase):
         self.assertTrue(all(c['plate'] == text for c in garage.read(out2)['vehicles'] if c['key'] in {p['key'] for p in plates}))
 
 
-# the page's new texts (T() and the literal ones the page translator reads), each in all 13 languages
+# the page's new texts (T() and the literal ones the page translator reads), each in all 14 languages
 TEXTS = (
     'Never seen in a save', 'Plate designs', 'Search plates', 'Plate group', 'All plates', 'No plate matches.',
     'Every plate design the game has, not only the ones its shop sells. Plates marked “Never seen in a save” are ones no save was seen holding: they are written the way the game holds its own plates, but may not show. Experimental: keep a backup of your save.',

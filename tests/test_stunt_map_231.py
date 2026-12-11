@@ -24,7 +24,7 @@ import savedit
 import test_stunt_counties as stunts
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
 ST = 'story000'
 SAVES = '/home/helm/projects/gta-6-save/research_scratch/features/saves'
 PLAYER = '/home/helm/projects/gta-6-save/saves'

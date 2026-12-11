@@ -28,7 +28,7 @@ P = '/home/helm/projects/gta-6-save/research_scratch/'
 REAL = P + 'local_save_structure/data/decrypted-original/sdimg_sce_sdmemory/memory.dat'
 PARKING = P + 'local_save_structure/data/decrypted-original/sdimg_SAVEDATASARC0004/SARC0004'   # garages full, parking free
 MEGA = P + 'megasave/dec/sdimg_sce_sdmemory/sdimg_sce_sdmemory/memory.dat'                      # 40 vehicles, 2 spots free
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
 
 
 def model(b):

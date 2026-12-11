@@ -27,7 +27,7 @@ from test_vehicle_share import car_save, with_compendium, err
 
 M32 = 0xffffffff
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW']
 SULTAN, BISON, BUFFALO = g.J('sultan'), g.J('bison1800'), g.J('buffalo6')
 VCPD = 0x888559ca                                        # the '19 Buffalo's Vice City Police livery (garagepolicekit)
 STRINGS = ('Its livery is another model’s:',

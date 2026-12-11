@@ -7,7 +7,7 @@ Open editor read each listed save's editable file straight off disk:
 When that file was gone (removed by the player, antivirus, or a cleanup tool between the download and opening the
 editor) the read threw an unhandled FileNotFoundError, which the job turned into a generic failure: the clicked Edit
 step appeared to do nothing, with no said reason. open_editor now catches the missing file and fails with a handled
-xbox_save_file_missing, naming which save of the download it was, writing nothing anywhere, in all 13 languages."""
+xbox_save_file_missing, naming which save of the download it was, writing nothing anywhere, in all 14 languages."""
 import copy
 import hashlib
 import json
@@ -181,7 +181,7 @@ class TheMessage(unittest.TestCase):
 
     def test_in_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 13)
+        self.assertEqual(len(files), 14)
         for p in files:
             d = json.loads(p.read_text('utf-8'))
             with self.subTest(lang=p.stem):

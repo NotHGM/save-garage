@@ -1,6 +1,6 @@
 """1.53.0 redesign of the Completion and Trophies tabs (rd3-completion): one figure and one main action, the checklist as
 five category cards, the experiments in one marked part, every refusal saying what is wrong and how to fix it (ready
-for the shared problem card), and every new text in all 13 languages. Static checks on ui/app.js, ui/styles.css and
+for the shared problem card), and every new text in all 14 languages. Static checks on ui/app.js, ui/styles.css and
 ui/i18n; no browser."""
 import json
 from pathlib import Path
@@ -83,7 +83,7 @@ class Completion(unittest.TestCase):
         self.assertNotIn('.cp3-', CSS[:start])
 
     def test_translated(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for code, d in LANGS.items():
             for t in NEW:
                 self.assertTrue(d.get(t), (code, t))

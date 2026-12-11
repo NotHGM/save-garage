@@ -1,7 +1,7 @@
 """1.53.0 (rd3-people): Lucia and Jason (World), Stats, All stats, Save data and the At a glance cards, calmer. Two
 columns (a switch on a phone), a plain line per field with the rest under Show details, the range a field takes, problems
 said beside what they are about (marked for the shared problem card), Advanced said once on the expert sections, searches,
-and every new text in all 13 languages. Static checks on ui/app.js, ui/styles.css and ui/i18n; no browser."""
+and every new text in all 14 languages. Static checks on ui/app.js, ui/styles.css and ui/i18n; no browser."""
 import json
 from pathlib import Path
 import re
@@ -98,7 +98,7 @@ class PeopleSections(unittest.TestCase):
             self.assertTrue(cls.startswith('pp3') or cls in known, cls)
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for text in NEW:
             self.assertIn(text.split('{')[0][:20], JS + ' '.join(LANGS['de']), text)
             for code, d in LANGS.items():

@@ -4,7 +4,7 @@ the API the contract's machine-readable block names (checked by importing them i
 shared bus and store work (undo and redo per character, the session draft), the modules keep to the page's rules (no
 imports between them, no workers, no WebAssembly, no eval, wdx- classes, no em dashes), and ui/app.js has the one hook:
 "Try the new Wardrobe (preview)", off by default, which mounts ui/wardrobe/index.js in the Outfit editor's place, with
-its words in all 13 languages."""
+its words in all 14 languages."""
 import json
 import re
 import shutil
@@ -192,7 +192,7 @@ console.log(JSON.stringify({fresh, stored, later, off: c.nw3On(), junk: d.nw3On(
 
 class Translations(unittest.TestCase):
     def test_all_languages(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for text in CONTRACT['strings']:
             self.assertTrue(text in APP or any(text in f.read_text('utf-8') for f in WD.glob('*.js')), text)
             for code, d in LANGS.items():

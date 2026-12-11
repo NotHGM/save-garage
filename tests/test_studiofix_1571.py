@@ -13,7 +13,7 @@
   (i) button; with Experimental off, each other section says where the switch is;
 - .pedro22.: "where is the box": the Send back step's "I understand" tick box was folded away under a one-line summary
   whenever another warning was on the page (foldWarnings): a callout with a tick box, and the save-ready card, never fold;
-- the new strings in all 13 languages, with no em dash."""
+- the new strings in all 14 languages, with no em dash."""
 import json
 import pathlib
 import re
@@ -24,7 +24,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 
 STUDIO = r"""
 const assert = require('node:assert/strict');

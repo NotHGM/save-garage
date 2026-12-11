@@ -1,7 +1,7 @@
 """1.51.0 small fixes from the Discord digest: the Hair category says a hairstyle added there only goes into the
 inventory (pick it at a barber or salon to wear it; Lucia's story styles have their own picker), and the Edition cars
 section says the game hands an edition car only to a copy with that edition (a Standard Edition save got the garage
-and no car). Static checks on ui/app.js and the 13 translations."""
+and no car). Static checks on ui/app.js and the 14 translations."""
 import json
 from pathlib import Path
 import unittest

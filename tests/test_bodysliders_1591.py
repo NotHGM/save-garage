@@ -7,7 +7,7 @@ test_bodysliders_158 (the table, the pick's checks, what a pick does to a record
 - a request is checked strictly (the pick, the size, what may go with what) and the Experimental gate holds;
 - the page's body code reader takes a real code only (length, prefix, known kits, one per control) and never throws;
 - the page shows the sliders in Character looks and in NPC swap, behind the Experimental gate, says "Not tested yet",
-  names no fork, stages a pick and a take-out with the kept size, and every new string is in all 13 languages."""
+  names no fork, stages a pick and a take-out with the kept size, and every new string is in all 14 languages."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -28,7 +28,7 @@ import nodescript  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 BY = {s['name']: s for s in L.SLIDERS}
 
 

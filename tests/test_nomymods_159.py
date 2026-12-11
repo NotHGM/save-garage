@@ -4,7 +4,7 @@ test_nomymods_158 for what came after it (the high-quality studio, its Workshop 
 - no "My Mods" in any page file, in its code or its comments (the comments say "expcodes' fork"), in the engine, the
   tools, the README, docs/ or CREDITS.md; the names left are identifiers no one reads (the /api/mymods/* routes, the
   ui/mm-studio-mymods.css file, the 'mymods' value of the studio look kept in the browser, the fork's my-mods branch);
-- no translation carries it, in English or in a translated or transliterated form, and all 13 files have the same keys;
+- no translation carries it, in English or in a translated or transliterated form, and all 14 files have the same keys;
 - the Credits view's entry still names expcodes and links his fork, and CREDITS.md and the ported files' headers keep
   his credit and the GPL-3.0."""
 import json
@@ -15,7 +15,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FORK = 'github.com/expcodes/save-garage'
 CREDIT = "['save-garage (fork)', 'https://github.com/expcodes/save-garage', 'expcodes',"
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 # the name as text: "My Mods", "My-Mods" (1.57.0's German), "MY MODS"; not the mymods identifiers or the my-mods branch
 NAME = re.compile(r'(?i:\bmy mods\b)|My-Mods')
 NAME_I18N = re.compile(r'(?i)my[ -]?mods|meine mods|mis mods|mes mods|miei mod|mijn mods|moje mody|meus mods|'

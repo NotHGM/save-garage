@@ -427,7 +427,7 @@ class TheWords(unittest.TestCase):
         self.assertIn("exp ? 'experimental'", app)                  # the row's tag: Experimental, not tested on a PS5 yet
         self.assertIn("(b.dataset.kind === 'post' ? 'read' : true)", app)   # the pick the engine takes
         files = sorted((self.REPO / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 13)
+        self.assertEqual(len(files), 14)
         for s in self.EN:
             self.assertIn(s, app)
             self.assertNotIn('—', s)

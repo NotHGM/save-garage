@@ -30,7 +30,7 @@ import savedit
 import test_outfits as T
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
 BASE = 0x44e21c90
 LOOK, LOOK2, WORN, SAVED = 0x3db5f65a, 0x2750d0b2, 0x9d26590d, 0xe251a9c6
 PROP, HAT, OWNGARMENT = 0x11111111, 0x22222222, 0x239be3cc     # made-up cache kits; a catalogue garment of hers

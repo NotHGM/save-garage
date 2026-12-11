@@ -3288,7 +3288,7 @@
 
   // the page's language for dates, in this computer's own variant of it when the browser has one (en-GB, en-NZ, de-CH):
   // 30 Nov 2026 rather than Nov 30, 2026 on an English page in Britain. A language the page names with its region
-  // (pt-BR, zh-CN) stays as it is.
+  // (pt-BR, zh-CN, zh-TW) stays as it is.
   function dateLang() {
     const page = document.documentElement.lang || 'en';
     if (page.includes('-')) return page;

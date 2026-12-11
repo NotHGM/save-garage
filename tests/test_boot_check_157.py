@@ -7,7 +7,7 @@ time, so neither file ran and only index.html's header and footer showed. Now:
 - no script the page loads at start has lookbehind, nor the other syntax WebKit 14 lacks;
 - ui/boot-check.js runs first: stand-ins for .at(), Object.hasOwn, AbortSignal.timeout and structuredClone, and a
   watchdog that fills an empty page with the reason, Open in browser (the Mac app) and Reload;
-- its words are translated in all 13 languages.
+- its words are translated in all 14 languages.
 
 The stand-ins and the watchdog themselves are checked under Node (tests/boot_check.test.mjs, run from here)."""
 import json
@@ -93,7 +93,7 @@ class CardWords(unittest.TestCase):
         card = re.sub(r'//[^\n]*', '', card)            # its comments
         texts = [t for t in re.findall(r"'([^'\n]*)'", card) if re.search(r'[A-Z][a-z]', t) and not t.startswith(('sg-app:', 'data-'))]
         self.assertGreaterEqual(len(texts), 11, texts)
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for code, d in LANGS.items():
             for t in texts:
                 self.assertTrue(d.get(t), (code, t))

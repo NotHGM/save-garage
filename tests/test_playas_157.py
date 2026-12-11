@@ -3,7 +3,7 @@ card, its sheet replaced by the NPC swap section, tests/test_npcswap_159.py): th
 in the task hub without the new Wardrobe's preview switch and names the looks confirmed by working saves (Mandy, Vicki,
 Sexyy Red, Valentina); the sheet stages a look through Character looks' own handler (onCharLooks), with or without her
 clothes, behind the Experimental gate, says how to see it in the game, and puts Lucia back; the edit lists say "Lucia
-will look like Mandy"; Find a feature, the Experimental options list and Help lead to it; every word is in all 13
+will look like Mandy"; Find a feature, the Experimental options list and Help lead to it; every word is in all 14
 languages. On test_charlooks_157's small synthetic save (nothing here comes from a real save)."""
 import pathlib
 import sys
@@ -23,7 +23,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 
 PAGE_JS = r"""
 const fs = require('node:fs'), vm = require('node:vm');

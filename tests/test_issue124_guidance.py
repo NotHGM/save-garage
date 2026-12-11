@@ -2,7 +2,7 @@
 size path or in Copy to other saves; what the page now says: close GTA VI before deleting the save and sending (a game
 left open or in rest mode can save the old one over the edits), and, on the races, drones and shooting ranges lines, how
 many of the line's record lists the game hasn't made yet (Save Garage only writes into pools the game made, so the
-game's Activities screen can stay behind the counter). Static checks on ui/app.js and the 13 translations."""
+game's Activities screen can stay behind the counter). Static checks on ui/app.js and the 14 translations."""
 import json
 from pathlib import Path
 import unittest
@@ -30,7 +30,7 @@ class Guidance(unittest.TestCase):
             self.assertIn(t, row)
 
     def test_translated(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for code, d in LANGS.items():
             for t in TEXTS + ['{0} of {1} of its record lists isn’t in this save yet.', '{0} of {1} of its record lists aren’t in this save yet.']:
                 self.assertTrue(d.get(t), (code, t))

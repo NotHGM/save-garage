@@ -47,7 +47,7 @@ TABLES = ('idb_clothing', 'idb_cosmetic', 'idb_phone_mod')
 # the page's languages (ui/i18n.js) -> the game's text tables; None: the game has no text in that language
 LANGS = {'de': 'german', 'nl': None, 'fr': 'french', 'es': 'spanish', 'pt-BR': 'brazilian', 'it': 'italian',
          'pl': 'polish', 'ru': 'russian', 'ar': None, 'ja': 'japanese', 'ko': 'korean', 'zh-CN': 'chinesesimp',
-         'tr': None}
+         'zh-TW': 'chinesetrad', 'tr': None}
 
 
 def read_tables(folder):

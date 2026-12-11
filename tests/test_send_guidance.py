@@ -1,7 +1,7 @@
 """1.51.0: the Send back step says up front what most failed send-backs came down to (the PS5 power button, a GTA VI save
 still on the PS5 when it stops at "0 of N files", sending more than User data), and once the save is back it says which
 save to load, warns when the Autosave was edited and warns about PS Plus auto-sync. Static checks on ui/app.js and the
-13 translations; no browser."""
+14 translations; no browser."""
 import json
 from pathlib import Path
 import re
@@ -59,7 +59,7 @@ class SendGuidance(unittest.TestCase):
         self.assertIn('saved(x.editedAt || x.savedAt)', guide)     # its save time, as Load Game lists it: dated now (1.52.0)
 
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         units = MUSTS + LOAD + ['Your GTA VI saves are still on the PS5.', 'Delete them on the PS5 first, then send again.',
                                 'Load it with Continue before you load anything else.',
                                 'If you load another save first, the game autosaves over it and your edits are gone.']
@@ -78,7 +78,7 @@ if __name__ == '__main__':
 class AutosaveEdits(unittest.TestCase):
     """1.52.0 (presidentsdaughter, 6 Dec 2026): "Fix Lucia's look" on the Autosave of Credit Check changed nothing on her
     PS5, the same fix on a manual save of it took the piercings away. An edited Autosave is said at Save (the pending
-    bar) and at Send (before the steps), with a manual save as the way to edits that stick, in all 13 languages."""
+    bar) and at Send (before the steps), with a manual save as the way to edits that stick, in all 14 languages."""
     NEW = ['You are sending an edited Autosave.', 'This is the Autosave.',
            'Start GTA VI with Continue and load nothing else first. Loading any other save makes the game autosave over your edits.',
            'The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose.',
@@ -104,7 +104,7 @@ class AutosaveEdits(unittest.TestCase):
         self.assertNotIn('Not tested on a PS5 yet.', block)
 
     def test_translated(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for d in LANGS:
             for text in self.NEW:
                 self.assertTrue(d.get(text), text)

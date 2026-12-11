@@ -49,7 +49,7 @@ strict. They are short, and every one of them is checked.
 - **Never ask users to run scripts or commands.** Not in the code, the page, the docs, the description or a comment. If
   a change only works when someone runs something by hand, it isn't ready.
 - **No save files, backups, account names or IDs** in the code, tests, screenshots or the description.
-- **Text in the page:** English is enough. The 13 translations can be left to the maintainer.
+- **Text in the page:** English is enough. The 14 translations can be left to the maintainer.
 - **Code from other projects:** say where it comes from and under which licence, so its notice can be kept.
 
 ### Testing is required

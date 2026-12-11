@@ -258,7 +258,7 @@ class ButtonsAreWired(unittest.TestCase):
         self.assertEqual(missing, [], 'Merge Cars / 3D-editor buttons with no handler branch (they would do nothing): %r' % missing)
 
 
-LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'tr']
+LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr']
 # the five new UX-clarity strings, verbatim as ui/app.js uses them (curly apostrophe U+2019)
 MM_NO_CATALOGUE = ('Merge Cars fits parts from Save Garage’s 3D parts catalogue, and that catalogue hasn’t '
                    'loaded. Until it does, picking a part here does nothing, because the parts come from it. An offline '

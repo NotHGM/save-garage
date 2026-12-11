@@ -804,8 +804,8 @@ class App(unittest.TestCase):
             self.assertIsNone(app.line_view({'status': 'running'}))      # its turn: the job goes on as usual
 
 
-# ---------------------------------------------------------------- the page and its 13 languages
-LANGS = ('de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN', 'tr')
+# ---------------------------------------------------------------- the page and its 14 languages
+LANGS = ('de', 'nl', 'fr', 'es', 'pt-BR', 'it', 'pl', 'ru', 'ar', 'ja', 'ko', 'zh-CN', 'zh-TW', 'tr')
 EM = '\u2014'
 KEYS = ['Waiting in the Save Garage line', 'Wait in the Save Garage line when GarlicSaves is busy',
         'When GarlicSaves is overloaded or coming back from an outage, Save Garage players take turns instead of all asking at once, so it doesn’t get swamped and everyone gets through sooner. Only a ticket goes to savegarage.dev: no save, no key request, no account and no sign-in. If the line can’t be reached, Save Garage goes to GarlicSaves directly, as before.',

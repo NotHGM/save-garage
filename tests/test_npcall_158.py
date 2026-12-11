@@ -4,7 +4,7 @@ the game's ped data, and those on Lucia's (fr1) or Jason's (mr1) body with a who
 fits, no bought piece, the hand-made looks untouched), the write and the put-back on test_charlooks_157's synthetic save
 and on game-written saves when they are on this machine, GET /api/items' short form and the one-off list, the page's
 picker (groups, search, pages, a picked look) in the classic page and the new Wardrobe's sheet, and every new word in
-all 13 languages. Where the game data is on this machine: every kit is in that model's own ped data, the fits match,
+all 14 languages. Where the game data is on this machine: every kit is in that model's own ped data, the fits match,
 and the generated module is what the generator makes."""
 import pathlib
 import sys
@@ -33,7 +33,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 INDEX = (ROOT / 'ui' / 'wardrobe' / 'index.js').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 HEX = re.compile(r'^[0-9a-f]{8}$')
 GEN = [p for p in L.PRESETS.values() if p.get('gen')]
 # the hand-made looks of 1.57.0 (charlooksdata.PRESETS): never regenerated, renamed or replaced by a generated one

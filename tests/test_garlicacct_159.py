@@ -11,7 +11,7 @@
   * a 429 to the code request (POST /api/v1/device/code): a Retry-After of at most 60 s (seconds or an HTTP date) is
     waited out with a countdown and the code asked for once more, never more; a longer one or none ends it with the
     sign-in's own card, and Sign in asks GarlicSaves nothing until the wait is over; only the user's press asks for a code;
-  * every new text is in all 13 languages.
+  * every new text is in all 14 languages.
 
 Nothing goes to the network: curl is faked."""
 import email.message
@@ -360,7 +360,7 @@ class Page(unittest.TestCase):
         self.assertIn('data-act="signin" ${s.retryIn ? \'disabled\' : \'\'}', SIGNIN_VIEW)
 
     def test_new_texts_in_every_language(self):
-        self.assertEqual(len(LANGS), 13)
+        self.assertEqual(len(LANGS), 14)
         for t in NEW_TEXTS:
             self.assertIn(t.replace('{0}', '${') if '{0}' in t else t, JS.replace('${s.waitLeft}', '${').replace('${Math.max(1, n)}', '${')
                           .replace('${Math.ceil(n / 60)}', '${'), t)
