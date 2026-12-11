@@ -32,6 +32,7 @@ import re
 import shutil
 import struct
 import time
+import uuid
 import zipfile
 
 import xboxsave
@@ -731,14 +732,131 @@ def check_allocation_result(path, report):
         got // PFS_BLOCK, report['newSavedata'], report['system'], declared)
 
 
+# ---------------------------------------------------------------- the save's revision (PS Plus cloud, CE-107174-0)
+# 1.58.0 research (dev_scratch/research/cloudsize-158, GitHub #218 and #319). Every time the game writes a save, the PS5
+# gives its param.sfo a new SAVEDATA_REVISION (a version-1 UUID, little-endian fields as a Microsoft GUID: the commit
+# time in 100 ns, a random clock sequence, the console's ID as its node), PARAMS 0x68 the commit time in seconds (the
+# revision's time less 0.1 to 0.9 s), and PARAMS 0x4C one more (the save's commit count: 1 for a new save, the Autosave
+# 8, 9, 10 ... on the owner's PS5, a manual slot 2 -> 3 -> 4 as it is saved over). A send-back keeps the param.sfo of the
+# save it was made from, so the edited save carries the revision, time and count of the save the game wrote before it,
+# with other contents (seen on 10 downloads, 24-30 Nov: SARC0006 and SARC0005 kept theirs after their send-backs). The
+# image's size, block counts, sce_sys files and the rest of PARAMS are the game's own. A PS Plus cloud copy made after
+# a send-back fails to download back (CE-107174-0) and a re-save in the game (a new revision) fixes it for two players,
+# so a cloud service that knows a save by its revision is the likeliest reason, but not proven. fresh_revision gives
+# an edited save what a game write gives it; it is off unless SAVEGARAGE_FRESH_REVISION=1 (Experimental, for the PS5
+# test in the research notes), and anything not laid out as above is left as it is.
+FRESH_REVISION_ENV = 'SAVEGARAGE_FRESH_REVISION'
+PARAMS_COMMITS = 0x4C                            # u32, one more at every write of the save
+PARAMS_MTIME = 0x68                              # u64 Unix seconds, the time the PS5 lists (savetimes.PARAMS_MTIME)
+UUID_EPOCH = 0x01B21DD213814000                  # 1582-10-15 to 1970-01-01, in 100 ns
+REVISION_LAG = 1000000                           # 0.1 s: the revision's time is 0.1 to 0.9 s after PARAMS' on the PS5
+REVISION_SLACK = 5                               # seconds a revision's time may be from PARAMS' and still be read
+
+
+def fresh_revision_on():
+    return os.environ.get(FRESH_REVISION_ENV) == '1'
+
+
+def _sfo_value(sfo, name, length):
+    for key, fmt, ln, at in _sfo_entries(sfo):
+        if key == name:
+            return at if fmt == SFO_BINARY and ln == length and at + length <= len(sfo) else None
+    return None
+
+
+def revision_of(sfo):
+    """param.sfo's revision as the PS5 writes it: {'revision': 32 hex digits, 'time': the revision's Unix time (float),
+    'mtime': PARAMS' time, 'commits': PARAMS' count}, or None when it isn't laid out that way (no 16-byte
+    SAVEDATA_REVISION that is a version-1 UUID, no 1024-byte PARAMS, or their two times more than REVISION_SLACK apart,
+    as a revision of zeros is in a param.sfo made by a tool). EncSaveError('enc_bad_sfo') when param.sfo can't be read."""
+    rev_at, par_at = _sfo_value(sfo, 'SAVEDATA_REVISION', 16), _sfo_value(sfo, 'PARAMS', 1024)
+    if rev_at is None or par_at is None:
+        return None
+    raw = bytes(sfo[rev_at:rev_at + 16])
+    u = uuid_le(raw)
+    if u is None:
+        return None
+    when = (u.time - UUID_EPOCH) / 1e7
+    mtime = struct.unpack_from('<Q', sfo, par_at + PARAMS_MTIME)[0]
+    if abs(when - mtime) > REVISION_SLACK:
+        return None
+    return {'revision': raw.hex(), 'time': when, 'mtime': mtime,
+            'commits': struct.unpack_from('<I', sfo, par_at + PARAMS_COMMITS)[0]}
+
+
+def uuid_le(raw):
+    """raw (16 bytes, a GUID's byte order) as a version-1 RFC 4122 UUID, or None when it isn't one."""
+    u = uuid.UUID(bytes_le=bytes(raw))
+    if u.version != 1 or u.variant != uuid.RFC_4122:
+        return None
+    return u
+
+
+def fresh_revision(sfo, now=None, rand=os.urandom):
+    """param.sfo as a game write would leave it at time now (Unix seconds, default the clock): SAVEDATA_REVISION a new
+    version-1 UUID (time now + REVISION_LAG, a random clock sequence, the node of the one it had: the console that wrote
+    the save), PARAMS' time now and its count one more; every other byte as it was. A time not after the save's own is
+    made one second after it, so the edited save is always the newer revision. Returns (param.sfo, {'old', 'new':
+    revision_of's dicts}), or (param.sfo unchanged, None) when revision_of can't read it."""
+    old = revision_of(sfo)
+    if old is None:
+        return sfo, None
+    now = int(time.time() if now is None else now)
+    if now <= old['mtime']:
+        now = old['mtime'] + 1
+    node = uuid_le(bytes.fromhex(old['revision'])).node
+    stamp = now * 10000000 + REVISION_LAG + UUID_EPOCH
+    seq = struct.unpack('<H', rand(2))[0] & 0x3FFF
+    new = uuid.UUID(fields=(stamp & 0xFFFFFFFF, (stamp >> 32) & 0xFFFF, ((stamp >> 48) & 0x0FFF) | 0x1000,
+                            0x80 | (seq >> 8), seq & 0xFF, node))
+    out = bytearray(sfo)
+    rev_at, par_at = _sfo_value(sfo, 'SAVEDATA_REVISION', 16), _sfo_value(sfo, 'PARAMS', 1024)
+    out[rev_at:rev_at + 16] = new.bytes_le
+    struct.pack_into('<Q', out, par_at + PARAMS_MTIME, now)
+    struct.pack_into('<I', out, par_at + PARAMS_COMMITS, min(old['commits'] + 1, 0xFFFFFFFF))
+    return bytes(out), {'old': old, 'new': revision_of(bytes(out))}
+
+
+def refresh_revision(top, now=None):
+    """fresh_revision on the folder top's sce_sys/param.sfo (a copy about to be encrypted, never a source kept for Undo),
+    written whole, when SAVEGARAGE_FRESH_REVISION=1. Returns fresh_revision's info, or None when it is off, the folder
+    has no param.sfo or its revision isn't laid out as the PS5 writes it (left as it is)."""
+    if not fresh_revision_on():
+        return None
+    path = os.path.join(top, 'sce_sys', 'param.sfo')
+    try:
+        with open(path, 'rb') as f:
+            sfo = f.read()
+    except OSError:
+        return None
+    out, info = fresh_revision(sfo, now)
+    if info:
+        _replace(path, out)
+    return info
+
+
+def revision_line(name, info):
+    """The job log's line for refresh_revision: times and counts only, never the revision (its node is the console's ID)."""
+    if not info:
+        return 'Save revision of %s: kept as it was (%s=1 is off, or param.sfo has no revision the PS5 wrote).' % (
+            name, FRESH_REVISION_ENV)
+    return 'Save revision of %s: a new one, as a game save makes (Experimental): saved %s -> %s, commit %d -> %d.' % (
+        name, _utc(info['old']['mtime']), _utc(info['new']['mtime']), info['old']['commits'], info['new']['commits'])
+
+
+def _utc(t):
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t))
+
+
 def build_workspace(source, image, jsav, account, work, now=None):
     """The encrypt input for an edited save: the source image's whole decrypted folder (source: its sce_sys with param.sfo,
     keystone and icon0.png, chives.json, chives.dat), copied into work/ws/<image>, with the save file replaced by jsav,
     chives.dat's header made the newest (newer_chives) and its file given room for jsav packed (roomy_chives), its
     param.sfo made to declare the image's own size (normalize_allocation), and, when account isn't the one param.sfo
-    names, param.sfo's ACCOUNT_ID set to it. Zipped as app.encrypt_and_import zips a send-back: entries under "<image>/".
+    names, param.sfo's ACCOUNT_ID set to it; with SAVEGARAGE_FRESH_REVISION=1 (Experimental) a new revision dated as the
+    header (refresh_revision). Zipped as app.encrypt_and_import zips a send-back: entries under "<image>/".
     Returns (zip path, {'time': the new header time, 'account', 'accountChanged', 'allocation': normalize_allocation's
-    report, for check_allocation_result})."""
+    report, for check_allocation_result, and 'revision', refresh_revision's info, when it gave one})."""
     problem = sce_sys_problem(source)
     if problem:
         raise EncSaveError(problem, 'in the decrypted copy')
@@ -756,6 +874,7 @@ def build_workspace(source, image, jsav, account, work, now=None):
     with open(os.path.join(ws, 'chives.dat'), 'wb') as f:
         f.write(chives)
     alloc = normalize_allocation(ws)
+    revision = refresh_revision(ws, when)
     sfo_path = os.path.join(ws, 'sce_sys', 'param.sfo')
     with open(sfo_path, 'rb') as f:
         sfo = f.read()
@@ -770,7 +889,10 @@ def build_workspace(source, image, jsav, account, work, now=None):
             for f in sorted(fs):
                 fp = os.path.join(root, f)
                 zf.write(fp, os.path.relpath(fp, ws_root).replace(os.sep, '/'))
-    return z, {'time': when, 'account': account, 'accountChanged': changed, 'allocation': alloc}
+    made = {'time': when, 'account': account, 'accountChanged': changed, 'allocation': alloc}
+    if revision:
+        made['revision'] = revision
+    return z, made
 
 
 def check_result(path, size):
