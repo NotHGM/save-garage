@@ -50,8 +50,19 @@ REFUSED (FeatureError, nothing written)
   barber_layout (the character's look entry can't be read, or every look with hair had to be skipped; detail as
   storyhair's REASONS); barber_no_hair (no look record of theirs holds hair, so there is nothing to put it on); several_rows (more than one inventory row at that slot, which
   only an edited save has: Tools & hair's Remove button clears them); items_layout, item_limit, guid_overflow;
-  verify_failed. A single look that can't be read safely (two styles, an odd kit, a beard colour this version doesn't
-  know) is skipped and listed, the others are changed.
+  verify_failed. A single look that can't be read safely (an odd kit, two brows or lashes, a beard colour this version
+  doesn't know) is skipped and listed, the others are changed.
+
+TWO HAIR COLOURS OR TWO HAIRSTYLES IN ONE LOOK (1.58.0, Discord #support, 1.57.0 Windows: "save_barber_layout /
+two_colours (record 3db5f65a)")
+  No save on the development machine holds them (114 read on 11 Dec 2026, the community play-as saves among them),
+  and Character looks doesn't put them there (the record's own hair kits come out before the character's go in;
+  charlooks.reskin). My Mods' Character glitches did (mmchar.py, which now replaces a colour): its 'add' put a kit
+  into every look beside what was there, so a hair colour added that way gave every look two. Until 1.58.0 a hair colour picked here skipped each such look
+  ("two_colours"), and with every look skipped the whole save failed (barber_layout). Now a hairstyle or hair colour
+  picked for such a look leaves one: the first of them takes the new kit and the others come out (DOUBLED; the log's
+  'merged' and read()'s 'doubled' name the looks and the kits, for Show details). A pick of another kind leaves them
+  as they are.
 
 OTHER CHARACTERS' HAIR (1.57.0, Discord: "is there a hash code for the long straight NPC hair to use on Lucia?")
   Lucia's hairstyles also list storyhair.NPC_STYLES, long straight hair other characters on her body wear (source
@@ -223,6 +234,10 @@ def swatch(h):
 # ---------------------------------------------------------------- the looks
 KIT = SH.KIT
 TOKEN_AT = SH.TOKEN_AT
+# 1.58.0 (Discord #support, 1.57.0 Windows: "save_barber_layout / two_colours (record 3db5f65a)"): the kinds a look may
+# hold twice after another edit (My Mods' Character glitches adds a kit to every look beside the one there; a play-as
+# save made by hand may too). The game wears one, and which one isn't known; a pick of that kind leaves one, the new one.
+DOUBLED = ('style', 'colour')
 
 
 def _bad(reason):
@@ -360,7 +375,8 @@ def read(b):
     except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
         invs = None
     for who in WHO:
-        c = {'key': who, 'name': P.NAME[who], 'current': {}, 'rows': {}, 'records': 0, 'skipped': [], 'problem': None, 'detail': None}
+        c = {'key': who, 'name': P.NAME[who], 'current': {}, 'rows': {}, 'records': 0, 'skipped': [], 'doubled': [],
+             'problem': None, 'detail': None}
         out['characters'].append(c)
         if lt is None:
             c['problem'], c['detail'] = 'barber_layout', repr(err)[:120]
@@ -373,6 +389,9 @@ def read(b):
         hair = [r for r in recs if _has_hair(r) and not r['odd']]
         c['records'] = len(hair)
         c['skipped'] = [{'record': '%08x' % r['slot'] if r['slot'] is not None else None, 'reason': r['odd']} for r in recs if r['odd']]
+        # 1.58.0: looks holding two hairstyles or two hair colours (DOUBLED): a pick of that kind leaves one
+        c['doubled'] = [{'record': '%08x' % r['slot'], 'kind': k, 'kits': ['%08x' % r['kits'][i][0] for i in r['by'][k]]}
+                        for r in hair for k in DOUBLED if len(r['by'].get(k) or []) > 1]
         for kind in KINDS[who]:
             h = _current(hair, 'beardColour' if kind == 'beardColour' else kind)
             if kind == 'beardColour' and h is None:
@@ -432,10 +451,12 @@ def _kit_token(h, state=BASE):
 
 
 def _plan_record(who, r, picks):
-    """(swaps [(digits offset, old, new)], inserts [(after kit index, [kits])], expected kit list [(kit, state)]) for
-    one record, or raises a reason string (the record is skipped) via ValueError."""
+    """(swaps [(digits offset, old, new)], inserts [(after kit index, [kits])], drops [kit index], expected kit list
+    [(kit, state)]) for one record, or raises a reason string (the record is skipped) via ValueError. A hairstyle or hair
+    colour picked for a record that holds two of that kind (DOUBLED) becomes one: the first of them takes the new kit,
+    the others come out."""
     kits = [(k[0], k[1]) for k in r['kits']]
-    swaps, inserts = [], []
+    swaps, inserts, drops = [], [], []
     by = r['by']
     exp = list(kits)
     after_hair = max((by.get(k) or [-1])[-1] for k in ('style', 'colour'))
@@ -466,21 +487,28 @@ def _plan_record(who, r, picks):
                 inserts.append((anchor, [new] + list(shades)))
             continue
         ix = by.get(kind) or []
-        if len(ix) > 1:
+        if len(ix) > 1 and kind not in DOUBLED:
             raise ValueError('two_' + kind)
         if ix:
             i = ix[0]
             if kits[i][0] != new:
                 swaps.append((r['kits'][i][3], kits[i][0], new))
                 exp[i] = (new, kits[i][1])
+            drops += ix[1:]                                # 1.58.0: two colours (or styles) in one look: one is left
         elif kind in ('colour', 'beard'):
             anchor = (by.get('style') or [-1])[-1] if kind == 'colour' else after_hair
             inserts.append((anchor, [new]))
         # a record without brows or lashes, or (for a style) without hair, is left as it is
-    # the expected list with the inserts, from the last anchor back
-    for anchor, new in sorted(inserts, key=lambda x: -x[0]):
-        exp[anchor + 1:anchor + 1] = [(h, BASE) for h in new]
-    return swaps, inserts, exp
+    # the expected list: each kit, the kits inserted after it, less the kits dropped
+    after = {}
+    for anchor, new in inserts:
+        after.setdefault(anchor, []).extend((h, BASE) for h in new)
+    out = list(after.get(-1, []))
+    for i, k in enumerate(exp):
+        if i not in drops:
+            out.append(k)
+        out += after.get(i, [])
+    return swaps, inserts, sorted(drops), out
 
 
 def _plan_looks(t, who, picks):
@@ -490,7 +518,8 @@ def _plan_looks(t, who, picks):
     if not hair:
         odd = next((r for r in recs if r['odd']), None)
         raise fl.FeatureError('barber_no_hair', '%s (record %s)' % (odd['odd'], '%08x' % odd['slot'] if odd['slot'] is not None else '?') if odd else None)
-    plan = {'swaps': [], 'inserts': [], 'expected': {}, 'skipped': [], 'changed': [], 'records': len(hair)}
+    plan = {'swaps': [], 'inserts': [], 'drops': [], 'expected': {}, 'skipped': [], 'changed': [], 'merged': [],
+            'records': len(hair)}
     for r in recs:
         if r['odd']:
             if _has_hair(r):
@@ -501,18 +530,24 @@ def _plan_looks(t, who, picks):
         mine = [(k, o) for k, o in picks if k in ('style', 'colour', 'beard', 'beardColour') or r['by'].get(k)]
         try:
             for kind in ('style', 'colour', 'beard', 'brows', 'lashes'):
-                if len(r['by'].get(kind) or []) > 1 and any(k == kind for k, _ in mine):
+                if len(r['by'].get(kind) or []) > 1 and any(k == kind for k, _ in mine) and kind not in DOUBLED:
                     raise ValueError('two_' + kind + ('s' if not kind.endswith('s') else ''))
-            swaps, inserts, exp = _plan_record(who, r, mine)
+            swaps, inserts, drops, exp = _plan_record(who, r, mine)
         except ValueError as e:
             plan['skipped'].append((r['slot'], str(e)))
             continue
-        if swaps or inserts:
-            plan['swaps'] += swaps
+        if swaps or inserts or drops:
             if any(a < 0 for a, _ in inserts):              # a hair look always has a kit to go after; never expected
                 plan['skipped'].append((r['slot'], 'record_layout'))
                 continue
+            plan['swaps'] += swaps
             plan['inserts'] += [(r['kits'][a][2][1], new) for a, new in inserts]
+            # a kit taken out goes with the comma before it (never the first kit: the first of a kind stays)
+            plan['drops'] += [(r['kits'][i - 1][2][1], r['kits'][i][2][1]) for i in drops]
+            for kind in DOUBLED:
+                ix = r['by'].get(kind) or []
+                if len(ix) > 1 and any(i in drops for i in ix):
+                    plan['merged'].append((r['slot'], kind, [r['kits'][i][0] for i in ix]))
             plan['expected'][r['slot']] = exp
             plan['changed'].append(r['slot'])
     if not plan['changed'] and plan['skipped'] and len(plan['skipped']) == len(hair):
@@ -530,9 +565,14 @@ def _write_looks(t, plans):
             ops.append((at, 'swap', old, new))
         for at, new in p['inserts']:
             ops.append((at, 'insert', new, None))
+        for at, end in p.get('drops', []):
+            ops.append((at, 'drop', end, None))
     t = bytearray(t)
-    for at, op, a, z in sorted(ops, key=lambda x: -x[0]):
-        if op == 'swap':
+    # from the end back; at the same offset a drop (which starts there) goes before an insert (which goes there)
+    for at, op, a, z in sorted(ops, key=lambda x: (-x[0], x[1] != 'drop')):
+        if op == 'drop':
+            del t[at:a]
+        elif op == 'swap':
             if bytes(t[at:at + 8]) != b'%08x' % a:
                 raise fl.FeatureError('verify_failed')
             t[at:at + 8] = b'%08x' % z
@@ -752,6 +792,9 @@ def apply(b, edit):
                         'label': '%s (%s)' % (LABEL[kind], P.NAME[who]), 'from': frm, 'to': o['name'], 'item': o['id'],
                         'source': o['source'], 'row': o['row'], 'records': len(p['changed']),
                         'skipped': ['%s %s' % ('%08x' % sl if sl is not None else '?', why) for sl, why in p['skipped']],
+                        'merged': ['%08x: two %s (%s), now one' % (sl, 'hair colours' if k == 'colour' else 'hairstyles',
+                                                                  ', '.join(name(h) or '%08x' % h for h in hs))
+                                   for sl, k, hs in p.get('merged', []) if k == kind],
                         'experimental': True})
     if log:
         log[0]['bytes'] = len(out) - len(b)

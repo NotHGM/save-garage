@@ -484,7 +484,10 @@ class Fetcher:
             cmd += ['-x', self.proxy]
         cmd.append(url)
         try:
-            p = self._run.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NOWIN)
+            # curl's environment as the sign-in's (garlic.curl_env, 1.58.0): a broken proxy variable curl would read
+            # itself is cleaned or left out, as the -x above is
+            p = self._run.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NOWIN,
+                                env=self._garlic.curl_env())
         except OSError as e:
             raise UpdateError('network', 'curl: %s' % e)
         watchdog = threading.Timer(timeout + 15, p.kill)

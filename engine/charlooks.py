@@ -70,7 +70,11 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   saves; an outfit she has on that holds her face, 9d26590d, in one). The 11 saved-outfit slots never.
   In each, by group (face, hair, body; the page picks which): every kit of that group (her own, from her ped data, or
   her barber and story hair, or a preset's) comes out, and the preset's kits of that group go in at the place of the
-  first one. A group the record has no kit of isn't added. Everything else in the record stays where it was, byte for
+  first one. A group the record has no kit of isn't added. A hairstyle or hair colour the preset puts in replaces the
+  record's own, whatever group either is in (1.58.0, reskin): a look written here never holds two hair colours, which
+  made the Barber's hair colour fail the whole save in 1.57.0 ("save_barber_layout / two_colours (record 3db5f65a)";
+  Character looks itself never left two; the one edit that did is My Mods' Character glitches, mmchar.py, which now
+  replaces a colour too). Everything else in the record stays where it was, byte for
   byte (garments, piercings, tattoos and make-up she bought, nails, first-person hands, body hair). The outfit part is
   not written here: the page puts the character's outfit into a free saved-outfit slot through the Outfit editor (with
   "Allow pieces the game hasn't written", as the costume looks), so all its checks apply.
@@ -280,17 +284,28 @@ def kept(who, kits):
 
 
 def reskin(who, kits, preset, parts):
-    """The record's kits with the preset's groups in `parts` put in (module docstring)."""
-    out, done = [], set()
+    """The record's kits with the preset's groups in `parts` put in (module docstring). A hairstyle or hair colour the
+    preset puts in replaces the record's own (1.58.0, barber.DOUBLED): every look ends with at most the one, whatever
+    group a preset lists it in, so the Barber never finds two in a look written here."""
+    out, done, put = [], set(), set()
     for k, s in kits:
         g = look_group(who, k, preset)
         if g in parts:
             if g not in done:
                 done.add(g)
+                put.update(range(len(out), len(out) + len(preset[g])))
                 out += [(x, y) for x, y in preset[g]]
             continue
         out.append((k, s))
+    brought = {kind for kind in BB.DOUBLED if any(_bkind(who, out[i][0]) == kind for i in put)}
+    if brought:                                    # (a kit no group holds is never taken out: a restore keeps it)
+        out = [x for i, x in enumerate(out) if i in put or _bkind(who, x[0]) not in brought or group_of(who, x[0]) is None]
     return out
+
+
+def _bkind(who, kit):
+    """What a kit is to the Barber ('style', 'colour', ...), or None."""
+    return BB._kind(who, int(kit, 16)) if HEX.match(kit or '') else None
 
 
 def now(who, recs):
