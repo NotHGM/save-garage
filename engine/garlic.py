@@ -79,26 +79,78 @@ def clean_proxy(v):
     s = str(v or '').strip()
     if not s or _PROXY_BAD.search(s):
         return ''
-    host = s.split('://', 1)[1] if '://' in s else s
-    host = host.rsplit('@', 1)[-1]              # a user:pass@ is fine; the host after it must not be empty
-    if not host or host[0] in ':/':             # 'https://', 'http://:3128', 'http:///path': no host for curl to use
+    scheme, sep, rest = s.partition('://')
+    if not sep:
+        scheme, rest = '', s
+    elif scheme.lower() not in PROXY_SCHEMES:   # 1.58.0: a PAC file's address (pac+http://), ftp://, socks6://: curl
+        return ''                               # knows none of them as a proxy (exit 7 "Unsupported proxy scheme")
+    user, at, where = rest.rpartition('@')      # a user:pass@ is fine (the last @ ends it); the host after it must not be empty
+    host, slash, path = where.partition('/')
+    if not host or host[0] == ':':              # 'https://', 'http://:3128', 'http:///path': no host for curl to use
         return ''
-    return s
+    if host.startswith('['):                    # an IPv6 address: [address] or [address]:port
+        end = host.find(']')
+        if end < 2 or host[end + 1:] and not host[end + 1:].startswith(':'):
+            return ''
+        port = host[end + 2:] if host[end + 1:] else None
+    else:
+        port = host.split(':', 1)[1] if ':' in host else None
+        if '[' in host or ']' in host:
+            return ''
+    if port is not None and not (port.isdigit() and 0 < int(port) < 65536):
+        return ''                               # 1.58.0: 'host:99999', 'host:', 'host:abc': curl exit 5
+    if at:                                      # 1.58.0: a password with @, #, / or ? in it, as typed: curl would read the
+        user = _USERINFO_ESC.sub(lambda m: urllib.parse.quote(m.group(0), safe=''), user)   # rest as its host (exit 5)
+    return (scheme + '://' if sep else '') + user + at + host + slash + path
+
+
+# The proxy schemes curl takes for -x (and in http_proxy and the like); anything else is refused (curl exit 7)
+PROXY_SCHEMES = ('http', 'https', 'socks', 'socks4', 'socks4a', 'socks5', 'socks5h')
+# In a proxy's user:pass, what has to be %-encoded for curl to find the host after it: '@', '#', '/', '?', and a '%'
+# that doesn't start a %XX escape already there
+_USERINFO_ESC = re.compile(r'[@#/?\[\]]|%(?![0-9A-Fa-f]{2})')
+# The proxy variables curl reads itself when it isn't given -x (lower-case http_proxy only: curl ignores HTTP_PROXY)
+PROXY_VARS = ('http_proxy', 'https_proxy', 'HTTPS_PROXY', 'all_proxy', 'ALL_PROXY')
+
+
+def proxy_env_problems(env=None):
+    """{variable: cleaned value ('' when curl can't use it at all)} of the proxy variables curl would read itself whose
+    value isn't one it takes as it is (clean_proxy). Names only ever leave this module, never the values."""
+    env = os.environ if env is None else env
+    out = {}
+    for n in PROXY_VARS:
+        if n in env and env[n]:
+            v = clean_proxy(env[n])
+            if v != env[n]:
+                out[n] = v
+    return out
 
 
 def curl_env():
     """The environment curl runs with, or None for this process's own. The packaged Linux app (PyInstaller) runs with
     LD_LIBRARY_PATH pointing at its bundled libraries; a system curl that inherited it would load the bundled libssl
     instead of the one it was built for and fail before sending anything (as the browser opener did in 1.51.0, see
-    engine/app.py open_browser). curl gets the library path the app was started with (LD_LIBRARY_PATH_ORIG), or none."""
-    if not (sys.platform.startswith('linux') and getattr(sys, 'frozen', False)):
+    engine/app.py open_browser). curl gets the library path the app was started with (LD_LIBRARY_PATH_ORIG), or none.
+    1.58.0 (Discord #support, a 1.57.0 sign-in still failing with curl exit 43): curl reads http_proxy, https_proxy and
+    ALL_PROXY itself when Save Garage gives it no -x. 1.57.0 cleaned the proxy it hands to -x, but a variable it had
+    dropped as unusable (a blank or broken HTTPS_PROXY) still reached curl through its environment, and ALL_PROXY was
+    never looked at: the same failure. Such a variable is now cleaned the same way (clean_proxy) in curl's environment,
+    or left out when nothing in it is usable."""
+    bad = proxy_env_problems()
+    if not bad and not (sys.platform.startswith('linux') and getattr(sys, 'frozen', False)):
         return None
     e = dict(os.environ)
-    orig = e.get('LD_LIBRARY_PATH_ORIG')
-    if orig:
-        e['LD_LIBRARY_PATH'] = orig
-    else:
-        e.pop('LD_LIBRARY_PATH', None)
+    if sys.platform.startswith('linux') and getattr(sys, 'frozen', False):
+        orig = e.get('LD_LIBRARY_PATH_ORIG')
+        if orig:
+            e['LD_LIBRARY_PATH'] = orig
+        else:
+            e.pop('LD_LIBRARY_PATH', None)
+    for n, v in bad.items():
+        if v:
+            e[n] = v
+        else:
+            e.pop(n, None)
     return e
 
 
@@ -1424,6 +1476,8 @@ class Garlic:
         err = (getattr(e, 'stderr', '') or '').strip()
         if err:
             lines.append('curl said: ' + ' / '.join(x.strip() for x in err.splitlines() if x.strip()))
+        if isinstance(e, NetworkError) and e.exit == 43:    # 1.58.0: which of its arguments curl turned down
+            lines.append('curl refused: ' + self.rejected_argument())
         ver = self.curl_version()
         lines.append('curl: %s (%s)' % (self.curl, ver or 'curl --version gave nothing'))
         said = scrub_net('\n'.join(x[:300] for x in lines), (self.key,) + tuple(secrets))
@@ -1432,7 +1486,57 @@ class Garlic:
             how = 'yes, %s, from %s' % (re.sub(r'[^a-z0-9]', '', scheme)[:10] or '?', self.proxy_from or 'the environment')
         else:
             how = 'none' + (', ALL_PROXY is set (curl uses it)' if os.environ.get('ALL_PROXY') or os.environ.get('all_proxy') else '')
+        bad = proxy_env_problems()                  # 1.58.0: the variables curl would read itself, by name only
+        if bad:
+            how += '; ' + ', '.join('%s %s' % (n, 'cleaned for curl' if v else 'unusable, left out for curl') for n, v in sorted(bad.items()))
         return said + '\nproxy: ' + how
+
+    def rejected_argument(self):
+        """Which of the sign-in's arguments curl turns down with exit 43 (a libcurl function was given a bad argument),
+        found by running curl again with them added one at a time to a GET of GarlicSaves' home page (the request
+        reachable() makes; the request body goes to '/', never to a device endpoint): curl itself with its
+        environment (and the revocation option every curl here has, revoke_args), the User-Agent, the proxy (-x), the
+        output options, the request's headers and body (-K). The first that brings exit 43 back is named, never its value; asked once per curl, User-Agent and
+        proxy. 1.58.0, Discord #support: a 1.57.0 sign-in still failed with exit 43 and nothing said which argument."""
+        key = (self.curl, self.user_agent, self.proxy)
+        if getattr(self, '_rejected', (None,))[0] == key:
+            return self._rejected[1]
+        url = self.server + '/'
+        rv = ' '.join(revoke_args(self.curl))
+        stages = [('curl itself, before any option of Save Garage\'s%s' % (' but %s, which every request has' % rv if rv else ''), [], None),
+                  ('the User-Agent (-A)', ['-A', self.user_agent], None)]
+        if self.proxy:
+            stages.append(('the proxy (-x; where it is set: the proxy line below)', ['-x', self.proxy], None))
+        stages += [('the output options (-D, -w)', ['-D', '-', '-w', r'\n%{http_code}'], None),
+                   ('the request headers (-X, -H)', ['-X', 'POST', '-H', 'Content-Type: application/json', '-H', 'Accept: application/json'], None),
+                   ('the request body (-K)', ['-K', '-'], 'data-raw = "%s"\n' % json.dumps({'name': DEVICE_NAME}).replace('"', '\\"'))]
+        args, conf, said = [], None, None
+        for i, (what, more, c) in enumerate(stages):
+            if i and not more:
+                continue
+            args, conf = args + more, c or conf
+            if self._exit(args, url, conf) == 43:
+                said = what
+                if i == 0:                              # curl alone: is it a proxy variable it reads itself?
+                    names = [n for n in PROXY_VARS if os.environ.get(n)]
+                    env = dict(curl_env() or os.environ)
+                    for n in names:
+                        env.pop(n, None)
+                    if names and self._exit(args, url, conf, env) != 43:
+                        said = 'a proxy variable curl reads itself (%s)' % ', '.join(names)
+                break
+        said = said or 'none of the sign-in\'s arguments alone (exit 43 did not come back when they were tried again)'
+        self._rejected = (key, said)
+        return said
+
+    def _exit(self, args, url, conf=None, env=None):
+        """curl's exit code for one rejected_argument() try (None when it couldn't run or didn't end)."""
+        cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-o', os.devnull, '-m', '8', '--connect-timeout', '5'] + args + [url]
+        try:
+            return subprocess.run(cmd, input=(conf or '').encode('utf-8'), capture_output=True, timeout=12,
+                                  env=env if env is not None else curl_env(), creationflags=NOWIN).returncode
+        except (subprocess.SubprocessError, OSError):
+            return None
 
     def _device(self, path, obj):
         """POST obj as JSON to one of GarlicSaves' device endpoints, without the worker key. Returns (HTTP status,
