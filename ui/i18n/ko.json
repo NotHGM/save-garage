@@ -8813,5 +8813,22 @@
 "To put an older save back on your Xbox, use Restore an older save.": "이전 세이브를 Xbox로 되돌리려면 이전 세이브 복원을 사용하세요.",
 "It lists every Xbox download on this PC with its date and time, and each save’s slot, mission and completion, newest first.": "이 PC의 모든 Xbox 다운로드를 날짜와 시간과 함께, 각 세이브의 슬롯, 미션, 진행률과 함께 최신순으로 보여 줍니다.",
 "Choose your console, then Xbox Series X|S. It is on the Download step.": "콘솔 선택에서 Xbox Series X|S를 고르세요. 다운로드 단계에 있습니다.",
-"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Xbox 세이브를 편집하려면 Xbox 단계를 사용하세요: 다운로드, 그다음 편집."
+"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Xbox 세이브를 편집하려면 Xbox 단계를 사용하세요: 다운로드, 그다음 편집.",
+"No favourites here yet. Press the heart on a piece to keep it here.": "아직 즐겨찾기가 없어요. 아이템의 하트를 누르면 여기에 남겨 둘 수 있어요.",
+"Show only your favourites": "즐겨찾기만 보기",
+"Back up or move favourites": "즐겨찾기 백업 또는 옮기기",
+"Favourites stay in this browser. Keep a copy, or move them to another computer or browser.": "즐겨찾기는 이 브라우저에 저장돼요. 사본을 보관하거나 다른 컴퓨터나 브라우저로 옮길 수 있어요.",
+"Download favourites": "즐겨찾기 다운로드",
+"Copy favourites": "즐겨찾기 복사",
+"Open a favourites file": "즐겨찾기 파일 열기",
+"Paste favourites here": "여기에 즐겨찾기 붙여넣기",
+"Import favourites": "즐겨찾기 가져오기",
+"Favourites file saved to your downloads.": "즐겨찾기 파일을 다운로드 폴더에 저장했어요.",
+"Favourites copied. Paste them into Save Garage on another computer or browser.": "즐겨찾기를 복사했어요. 다른 컴퓨터나 브라우저의 Save Garage에 붙여넣으세요.",
+"Couldn’t copy the favourites. Use Download favourites instead.": "즐겨찾기를 복사하지 못했어요. 대신 즐겨찾기 다운로드를 사용하세요.",
+"Imported 1 favourite.": "즐겨찾기 1개를 가져왔어요.",
+"Imported {0} favourites.": "즐겨찾기 {0}개를 가져왔어요.",
+"Nothing new to import: you have these favourites already.": "새로 가져올 것이 없어요. 이 즐겨찾기는 이미 있어요.",
+"That isn’t a Save Garage favourites file.": "Save Garage 즐겨찾기 파일이 아니에요.",
+"This browser has no room left for more favourites.": "이 브라우저에는 즐겨찾기를 더 저장할 공간이 없어요."
 }

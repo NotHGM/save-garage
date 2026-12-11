@@ -15,7 +15,7 @@ export const EVENTS = Object.freeze({
   'item:try': 'browse',           // {id, who}: wear it (builder applies it)
   'item:preview': 'browse',       // {id, who}: show it on the model without wearing it (viewer)
   'item:preview-end': 'browse',   // {id}
-  'item:fav': 'browse',           // {id, on}
+  'item:fav': 'browse',           // {id, on, who?, from?}: also the builder's and the Looks rail's hearts (1.58.0)
   'item:select': 'builder',       // {id | null}: a Wearing chip or the model was picked
   'viewer:pick': 'viewer',        // {id, slot}: a garment clicked on the model
   'viewer:ready': 'viewer',       // {who}: the base body is drawn

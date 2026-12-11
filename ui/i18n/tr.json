@@ -8813,5 +8813,22 @@
 "To put an older save back on your Xbox, use Restore an older save.": "Daha eski bir kaydı Xbox’unuza geri koymak için Daha eski bir kaydı geri yükle’yi kullanın.",
 "It lists every Xbox download on this PC with its date and time, and each save’s slot, mission and completion, newest first.": "Bu bilgisayardaki her Xbox indirmesini tarihi ve saatiyle, her kaydın yuvası, görevi ve tamamlanma oranıyla, en yeniler önce listeler.",
 "Choose your console, then Xbox Series X|S. It is on the Download step.": "Konsolunuzu seçin, sonra Xbox Series X|S. İndirme adımındadır.",
-"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Bir Xbox kaydını düzenlemek için Xbox adımlarını kullanın: İndir, sonra Düzenle."
+"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Bir Xbox kaydını düzenlemek için Xbox adımlarını kullanın: İndir, sonra Düzenle.",
+"No favourites here yet. Press the heart on a piece to keep it here.": "Burada henüz favori yok. Burada tutmak için bir parçadaki kalbe basın.",
+"Show only your favourites": "Yalnızca favorilerinizi gösterin",
+"Back up or move favourites": "Favorileri yedekleyin veya taşıyın",
+"Favourites stay in this browser. Keep a copy, or move them to another computer or browser.": "Favoriler bu tarayıcıda kalır. Bir kopyasını saklayın ya da başka bir bilgisayara veya tarayıcıya taşıyın.",
+"Download favourites": "Favorileri indir",
+"Copy favourites": "Favorileri kopyala",
+"Open a favourites file": "Favori dosyası aç",
+"Paste favourites here": "Favorileri buraya yapıştırın",
+"Import favourites": "Favorileri içe aktar",
+"Favourites file saved to your downloads.": "Favori dosyası indirmelerinize kaydedildi.",
+"Favourites copied. Paste them into Save Garage on another computer or browser.": "Favoriler kopyalandı. Başka bir bilgisayarda veya tarayıcıda Save Garage’a yapıştırın.",
+"Couldn’t copy the favourites. Use Download favourites instead.": "Favoriler kopyalanamadı. Bunun yerine Favorileri indir’i kullanın.",
+"Imported 1 favourite.": "1 favori içe aktarıldı.",
+"Imported {0} favourites.": "{0} favori içe aktarıldı.",
+"Nothing new to import: you have these favourites already.": "İçe aktarılacak yeni bir şey yok: bu favoriler zaten sizde.",
+"That isn’t a Save Garage favourites file.": "Bu bir Save Garage favori dosyası değil.",
+"This browser has no room left for more favourites.": "Bu tarayıcıda daha fazla favori için yer kalmadı."
 }

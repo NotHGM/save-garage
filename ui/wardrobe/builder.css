@@ -152,3 +152,9 @@
   .wdx .wdx-track, .wdx .wdx-track::after { transition: none; }
   .wdx .wdx-chips { scroll-behavior: auto; }
 }
+
+/* the heart (1.58.0): a favourite piece, as Browse's tiles and the Looks rail show it */
+.wdx .wdx-ib.wdx-fav[aria-pressed="true"] { background: transparent; color: var(--sg-flamingo, #ff8fb3); border-color: currentColor; }
+.wdx .wdx-fav[aria-pressed="true"] .icon { fill: currentColor; }
+.wdx .wdx-prob-h .wdx-fav { margin-inline-start: auto; }
+.wdx .wdx-prob-h .wdx-fav[aria-pressed="true"] { color: var(--sg-flamingo, #ff8fb3); }

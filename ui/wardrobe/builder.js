@@ -598,12 +598,28 @@ export function create(ctx = {}) {
     if (n !== '0x' + id.toUpperCase()) return `<span class="${cls}" data-no-i18n${title ? ` title="${esc(n)}"` : ''}>${esc(n)}</span>`;
     return `<span class="${cls}"><span>Unknown piece</span> <span class="wdx-chip-code" data-no-i18n>${esc(n)}</span></span>`;
   }
+  // the heart (1.58.0): this colour of the piece kept as a favourite of the character (looks.js keeps it; ui/favpieces.js)
+  const canFav = () => typeof ctx.looks?.isFavourite === 'function';
+  const isFav = (id, w) => { try { return !!ctx.looks.isFavourite('item', id, w); } catch { return false; } };
+  function favBtn(id, w, k) {
+    if (!canFav()) return '';
+    const on = isFav(id, w), words = on ? 'Remove from favourites' : 'Add to favourites';
+    return k === 'fav' ? `<button type="button" class="wdx-ib wdx-fav${on ? ' wdx-is-on' : ''}" data-wdx-b="fav" data-wdx-id="${id}" aria-pressed="${on}" title="${words}">${ic('heart')}<span class="vh">Favourite</span></button>`
+      : `<button type="button" class="btn small quiet wdx-fav${on ? ' wdx-is-on' : ''}" data-wdx-b="fav-sel" data-wdx-id="${id}" aria-pressed="${on}">${ic('heart')}<span>Favourite</span></button>`;
+  }
+  function toggleFav(id) {
+    const w = store.get().who, on = !isFav(id, w);
+    bus?.emit('item:fav', {id, on, who: w, from: NAME});        // looks.js keeps it (its handler runs now)
+    bus?.emit('announce', {text: on ? 'Added to favourites.' : 'Removed from favourites.'});
+    render();
+  }
   function chip(p, w, sel) {
     const d = detailOf(p.id, w), nm = esc(nameOf(p.id, w));
     return `<li class="wdx-chip wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}${p.hidden ? ' wdx-is-hidden' : ''}" data-wdx-piece="${p.id}">
       <button type="button" class="wdx-chip-main" data-wdx-b="select" data-wdx-id="${p.id}" aria-pressed="${sel}">${pic(p.id, w)}<span class="wdx-chip-txt">${nameHtml(p.id, w, 'wdx-chip-name')}${badge(d.s)}</span></button>
       ${seg(p, w)}${shownUsual(p, w) ? `<p class="wdx-chip-note" title="The 3D view shows the usual way of wearing it.">${ic('info')}<span>Usual way in 3D</span></p>` : ''}
       <div class="wdx-chip-acts">
+        ${favBtn(p.id, w, 'fav')}
         <button type="button" class="wdx-ib" data-wdx-b="hide" data-wdx-id="${p.id}" aria-pressed="${!!p.hidden}" title="Hide in the 3D view">${ic(p.hidden ? 'eyeoff' : 'eye')}<span class="vh">Hide in the 3D view</span></button>
         <button type="button" class="wdx-ib" data-wdx-b="pin" data-wdx-id="${p.id}" aria-pressed="${!!p.pinned}" title="Keep it when you randomise or clear">${ic('pin')}<span class="vh">Keep it when you randomise or clear</span></button>
         <button type="button" class="wdx-ib wdx-off" data-wdx-b="off" data-wdx-id="${p.id}" title="Take it off">${ic('x')}<span class="vh">Take it off</span> <span class="vh" data-no-i18n>${nm}</span></button>
@@ -679,7 +695,7 @@ export function create(ctx = {}) {
     if (!sel && !x.text && !x.fix && !x.three) return '';
     const it = item(id, w), cat = sel ? (ctx.exports?.data?.CATEGORIES || []).find(c => c[0] === it?.cat)?.[1] || '' : '', col = sel ? it?.colour?.name || '' : '';
     const meta = cat || col ? `<p class="wdx-prob-meta">${cat ? `<span>${esc(cat)}</span>` : ''}${col ? `<span data-no-i18n>${esc(col)}</span>` : ''}</p>` : '';
-    return `<li class="wdx-prob wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}"><p class="wdx-prob-h">${nameHtml(id, w, 'wdx-prob-n', false)} ${badge(d.s)}</p>${meta}
+    return `<li class="wdx-prob wdx-is-${d.s}${sel ? ' wdx-is-sel' : ''}"><p class="wdx-prob-h">${nameHtml(id, w, 'wdx-prob-n', false)} ${badge(d.s)}${sel ? favBtn(id, w, 'fav-sel') : ''}</p>${meta}
       ${x.text ? `<p class="wdx-prob-t">${x.text}</p>` : ''}${x.three ? `<p class="wdx-note">${x.three}</p>` : ''}${x.fix ? `<div class="wdx-prob-fix">${x.fix}</div>` : ''}</li>`;
   }
   // the three experimental switches, each with the pieces it lets through, shown when Experimental is on, one of them
@@ -778,6 +794,7 @@ export function create(ctx = {}) {
     const k = b.dataset.wdxB, id = b.dataset.wdxId, o = now();
     if (k === 'more') { moreOpen = !b.closest('details')?.open; return; }
     if (k === 'select') select(id);
+    else if (k === 'fav' || k === 'fav-sel') toggleFav(id);
     else if (k === 'off') apply({type: 'remove', id});
     else if (k === 'hide') apply({type: 'hide', id, hidden: !o.pieces.find(p => p.id === id)?.hidden});
     else if (k === 'pin') apply({type: 'pin', id, pinned: !o.pieces.find(p => p.id === id)?.pinned});
@@ -843,6 +860,7 @@ export function create(ctx = {}) {
         if (store.get().selected && !now(w).pieces.some(p => p.id === store.get().selected)) store.set({selected: null});
         fillSaved(w); askNames(w); publish(w, null); lookups(w); schedule(w); render();
       }));
+      offs.push(bus.on('item:fav', d => { if (d?.from !== NAME) Promise.resolve().then(render); }));   // a heart elsewhere (after looks.js kept it)
       offs.push(bus.on('char:change', d => { const w = who_(d?.who); fillSaved(w); askNames(w); publish(w, ext().checks?.[w] || null); lookups(w); schedule(w); render(); }));
       offs.push(bus.on('host:update', () => {
         const exp = experimental();

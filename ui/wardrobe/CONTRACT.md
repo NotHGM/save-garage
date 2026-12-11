@@ -189,7 +189,7 @@ Names are `area:verb`. Payloads are plain objects; ids are 8-hex garment ids; `w
 | `outfit:change` | store | `{who, outfit, label, canUndo, canRedo}` | viewer (dress), builder (strip, check), browse (worn marks), index (Undo/Redo) |
 | `item:try` | browse, looks | `{id, who}` | builder (applies `wear`) |
 | `item:preview` / `item:preview-end` | browse | `{id, who}` / `{id}` | viewer |
-| `item:fav` | browse | `{id, on}` | looks |
+| `item:fav` | browse (also builder, looks: 1.58.0) | `{id, on, who?, from?}` | looks, browse, builder |
 | `item:select` | builder | `{id}` or `{id: null}` | viewer (highlight), browse (reveal) |
 | `viewer:pick` | viewer | `{id, slot}` | builder (select the chip) |
 | `viewer:ready` | viewer | `{who}` | index, lighting |
@@ -672,6 +672,16 @@ breaks a caller.
   nw3Reveal keeps the bar under the page's sticky section bar; ui/app.js clPromo, the same entry at the top of Clothing &
   style and the Barber. `SHORTCUTS` gains "[  ]" (Change its colour), the hint line's keys where it isn't drawn. Lanes D
   and E's files were edited in this pass (browse.js/css, builder.css). Words: dev_scratch/i18n/delta_157_wardrobeux.py.
+
+- Contract 1, favpieces-158 (favourite pieces, Discord feature thread 1580873289234911302; additions only): looks
+  `favourites(kind = 'item', who)` (the character's favourite pieces, newest first; 'look': the favourite looks' ids);
+  `favourite(kind, id, on, who)` and `isFavourite(kind, id, who)` take the character (the current one by default; a piece
+  both can wear is favoured per character). The stored item is `{id, who, at}` in `sg-wdx-favs` (v 1), the same record
+  the classic Outfit editor's hearts use through ui/favpieces.js (window.SGFavPieces, also the favourites file:
+  exportText, importText). `item:fav` may carry `who` and `from` (the module that already kept it; looks.js ignores
+  its own), and is emitted by builder (the heart on a Wearing chip and on the selected piece) and by looks (the rail's
+  pieces, an import with `id` ''), so every heart and Browse's Favourites chip (the browse slice's `fav`) stay in step.
+  Words: dev_scratch/i18n/delta_158_favpieces.py.
 
 ## 16. Switch-over plan (later; not done in the preview)
 

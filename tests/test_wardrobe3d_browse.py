@@ -265,7 +265,7 @@ console.log(JSON.stringify({a, cams, back, after, events: [...new Set(events)]})
         self.assertIn("emit('item:try', {id, who: who()})", SRC)
         self.assertIn("emit('item:preview', {id, who: who()})", SRC)
         self.assertIn("emit('item:preview-end', {id})", SRC)
-        self.assertIn("emit('item:fav', {id, on})", SRC)
+        self.assertIn("emit('item:fav', {id, on, who: who(), from: NAME})", SRC)
 
 
 if __name__ == '__main__':

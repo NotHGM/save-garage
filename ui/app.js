@@ -6054,12 +6054,19 @@
   // through the Outfit editor's own path (oeSet: Undo and the engine's refusals as before); the engine's check runs by
   // itself after each change, and its findings show on the pieces and above Save edits to this save. With no 3D models (or no
   // WebGL) the same layout shows the outfit's picture and the item catalogue's clothes.
-  const W3E = {cat: 'all', sub: 'all', q: '', limit: 36, sheet: false, adv: false, open: new Set(), order: null, top: null, typed: false, layer: null, code: ''};   // typed: a search was just typed (w3ePicker may go to Everything)
+  const W3E = {cat: 'all', sub: 'all', q: '', limit: 36, sheet: false, adv: false, open: new Set(), order: null, top: null, typed: false, layer: null, code: '',
+    fav: false, favBk: false, favText: ''};   // typed: a search was just typed (w3ePicker may go to Everything); fav: only the favourites
   // the picker remembers its category and search for the session (the page loads again after an update, say), and its
   // place in the list while the same list shows (W3E.top: {list, y}, kept as it scrolls)
   const W3E_KEY = 'sg-w3e-picker';
-  try { const v = JSON.parse(sessionStorage.getItem(W3E_KEY) || 'null'); if (v) for (const k of ['cat', 'sub', 'q']) if (typeof v[k] === 'string') W3E[k] = v[k].slice(0, 80); } catch { /* storage off */ }
-  const w3eRemember = () => { try { sessionStorage.setItem(W3E_KEY, JSON.stringify({cat: W3E.cat, sub: W3E.sub, q: W3E.q})); } catch { /* storage off */ } };
+  try { const v = JSON.parse(sessionStorage.getItem(W3E_KEY) || 'null'); if (v) { for (const k of ['cat', 'sub', 'q']) if (typeof v[k] === 'string') W3E[k] = v[k].slice(0, 80); W3E.fav = v.fav === true; } } catch { /* storage off */ }
+  const w3eRemember = () => { try { sessionStorage.setItem(W3E_KEY, JSON.stringify({cat: W3E.cat, sub: W3E.sub, q: W3E.q, fav: W3E.fav})); } catch { /* storage off */ } };
+  // Favourite pieces (1.58.0, Discord feature thread 1580873289234911302): a heart on each tile keeps that colour of the
+  // piece as a favourite of the character, in this browser (ui/favpieces.js: the record the new Wardrobe's hearts use
+  // too), and the Favourites chip shows only them, in any category or in Everything, the newest first, each tile in
+  // its favourite colour. Favouriting changes nothing in the save, so it works on What ... has on as well.
+  const favLocal = () => { try { return localStorage; } catch { return null; } };
+  const w3eFavIds = who => { try { return window.SGFavPieces?.list(favLocal(), who).map(x => x.id) || []; } catch { return []; } };
   document.addEventListener('scroll', e => {
     const b = e.target;
     if (b?.classList?.contains('w3e-picker-body')) W3E.top = {list: b.closest('.w3e-picker')?.dataset.list || '', y: b.scrollTop};
@@ -6535,7 +6542,12 @@
     const m = window.SGSearch?.compile(W3E.q, {partial: true}) || {words: W3E.q.trim().toLowerCase().split(/\s+/).filter(Boolean), test: () => 1, full: () => true};
     const words = m.words, score = new Map();
     for (const x of all) { const sc = words.length ? m.test(w3eHay(x) || [x.name, x.en, x.tag, x.id]) : 1; if (sc) score.set(x, sc); }
-    const hits = all.filter(x => score.has(x));
+    // the character's favourites (1.58.0): id -> its place, newest first; with the Favourites chip on, only they count
+    const favAt = new Map(w3eFavIds(who).map((id, i) => [id, i])), isFav = x => !x.other && favAt.has(x.id);
+    const favOk = !!window.SGFavPieces;
+    if (!favOk) W3E.fav = false;
+    const hits = all.filter(x => score.has(x) && (!W3E.fav || isFav(x)));
+    const favN = all.filter(x => score.has(x) && isFav(x)).length;
     // 1.52.0 preview: typing "fishnets" with Tops open showed 0 matches and a button to search everything. A search just
     // typed that finds nothing in the open category goes to Everything; a category picked after it still shows its own
     if (W3E.typed && words.length && W3E.cat !== 'all' && hits.length && !hits.some(x => w3eIn(x, W3E.cat) && (W3E.sub === 'all' || x.sub === W3E.sub))) {
@@ -6556,17 +6568,21 @@
     for (const x of all) (fam.get(x.model) || (fam.set(x.model, []), fam.get(x.model))).push(x);
     const by = new Map(), itemSet = new Set(items);
     for (const x of items) if (!by.has(x.model)) by.set(x.model, (fam.get(x.model) || [x]).filter(y => y.id === x.id || inCat(y) || y.model[0] === 'f'));
+    // a family's favourite colour, the newest (in Favourites: of those this list holds)
+    const favOf = xs => xs.filter(y => favAt.has(y.id) && !y.other && (!W3E.fav || itemSet.has(y))).sort((p, q) => favAt.get(p.id) - favAt.get(q.id))[0];
     const others = new Set(all.filter(x => x.other).map(x => x.id));
     const fine = id => !others.has(id) && ok(id) && !['no', 'untested'].includes(w3eStatus(c, who, id, [...worn], allow).k);
     const best = xs => xs.filter(y => score.has(y)).sort((p, q) => score.get(q) - score.get(p))[0];
-    const tiles = [...by.values()].map(xs => ({xs, x: xs.find(y => worn.has(y.id)) || (words.length && best(xs)) || xs.find(y => fine(y.id)) || xs[0],
-      sc: Math.max(0, ...xs.map(y => score.get(y) || 0)), hits: xs.filter(y => itemSet.has(y)).length}));
+    const tiles = [...by.values()].map(xs => ({xs, x: xs.find(y => worn.has(y.id)) || (W3E.fav && favOf(xs)) || (words.length && best(xs)) || favOf(xs) || xs.find(y => fine(y.id)) || xs[0],
+      sc: Math.max(0, ...xs.map(y => score.get(y) || 0)), hits: xs.filter(y => itemSet.has(y)).length, fav: favAt.get(favOf(xs)?.id) ?? 1e9}));
     // the order: worn first, then the pieces with a 3D model, then what saves, then the best match and the name, worked out
     // when the list changes (another character, outfit, category or search); trying clothes on keeps it, so a tile never
     // jumps from under the pointer
     const rank = k => (k.xs.some(y => worn.has(y.id)) ? 0 : 4) + (words.length && !m.full(k.sc) ? 16 : 0) + (k.x.other ? 8 : 0) + (m3 && k.x.model[0] === 'i' ? 2 : 0) + (k.xs.some(y => fine(y.id)) ? 0 : 1);
-    const byRank = (a, b) => rank(a) - rank(b) || b.sc - a.sc || a.x.name.localeCompare(b.x.name);
-    const listKey = [who, sel, W3E.cat, W3E.sub, words.join(' '), GNL.lang].join('|'), was = W3E.order?.key === listKey ? W3E.order.at : null;
+    // Favourites: the newest first (after the matches of every word, when searching)
+    const byRank = W3E.fav ? (a, b) => (words.length ? !m.full(a.sc) - !m.full(b.sc) : 0) || a.fav - b.fav || a.x.name.localeCompare(b.x.name)
+      : (a, b) => rank(a) - rank(b) || b.sc - a.sc || a.x.name.localeCompare(b.x.name);
+    const listKey = [who, sel, W3E.cat, W3E.sub, words.join(' '), GNL.lang, W3E.fav ? 'fav' : ''].join('|'), was = W3E.order?.key === listKey ? W3E.order.at : null;
     tiles.sort(was ? (a, b) => (was.get(a.x.model) ?? 1e9) - (was.get(b.x.model) ?? 1e9) || byRank(a, b) : byRank);
     W3E.order = {key: listKey, at: new Map(tiles.map((k, i) => [k.x.model, i]))};
     const wornIn = k => all.some(x => worn.has(x.id) && w3eIn(x, k));
@@ -6592,10 +6608,12 @@
         + (x.similar ? `, ${T('similar model')}` : '');
       const mesh = gf ? gg3Words(gf) : [];
       const act = w ? 'oe-remove' : 'w3d-wear', lab = `${w ? T('Wearing') + ': ' : ''}${T(w ? 'Remove' : 'Try on')} ${name}${cname(x) ? ', ' + cname(x) : ''}`;
+      // the heart: this colour as a favourite (never disabled: it changes nothing in the save)
+      const fon = favAt.has(x.id), heart = favOk ? `<button type="button" class="w3e-fav${fon ? ' is-on' : ''}" data-act="w3e-fav" data-id="${x.id}" aria-pressed="${fon}" aria-label="${esc(`${T('Favourite')}: ${name}${cname(x) ? ', ' + cname(x) : ''}`)}" title="${esc(T(fon ? 'Remove from favourites' : 'Add to favourites'))}">${ic('heart')}</button>` : '';
       return `<li class="w3e-tile gg3-tile${w ? ' is-worn' : ''}${bad ? ' is-warn' : ''}" data-key="${esc(x.model)}" data-gg3="${esc(x.model)}">
         <button type="button" class="w3e-tpic" data-act="${act}" data-id="${x.id}" aria-pressed="${w}" aria-label="${esc(lab)}" ${readOnly ? 'disabled' : ''}>
           ${w3ePic(who, x.id, 'w3e-img gg3-img')}${w ? `<span class="w3e-badge">${ic('check')}<span>Wearing</span></span><span class="w3e-over" aria-hidden="true">${ic('minus')}<span>Tap to remove</span></span>` : ''}</button>
-        <span class="w3e-tnm" data-no-i18n>${esc(name)}</span>${swx.length ? `<span class="gg3-cur" data-no-i18n>${esc(cname(x))}</span>` : ''}<span class="w3e-tsub gg3-n" data-no-i18n>${esc(sub)}</span>
+        ${heart}<span class="w3e-tnm" data-no-i18n>${esc(name)}</span>${swx.length ? `<span class="gg3-cur" data-no-i18n>${esc(cname(x))}</span>` : ''}<span class="w3e-tsub gg3-n" data-no-i18n>${esc(sub)}</span>
         ${mesh.length || tryOnOf(x.id) ? `<span class="gg3-words">${mesh.map(m => `<span class="gg3-word" data-no-i18n>${esc(m)}</span>`).join('')}${tryOnOf(x.id) ? `<span class="gg3-word" title="${esc(T(tryOnLine(x.id)))}">${esc(T('Experimental'))}</span>` : ''}</span>` : ''}${sw}
         ${bad ? w3eChip(st, who, true) : ''}</li>`;
     };
@@ -6615,9 +6633,20 @@
     const skel = !m3 && !WDX ? `<ul class="w3e-tiles is-skel" aria-hidden="true">${'<li class="w3e-tile"><span class="w3e-tpic"></span><span class="w3e-tnm"></span></li>'.repeat(6)}</ul>` : '';
     // nothing to show: say why, and the way on (the matches in other categories, or fewer words)
     const elsewhere = words.length && !tiles.length ? tilesOf(hits) : 0;
-    const empty = `<div class="w3e-empty" role="status">${ic(words.length ? 'search' : 'hanger')}<div><p>${esc(!words.length ? 'Nothing in this category.'
+    const empty = W3E.fav && !words.length ? `<div class="w3e-empty" role="status">${ic('heart')}<div><p>${esc('No favourites here yet. Press the heart on a piece to keep it here.')}</p>
+      <div class="w3e-empty-acts"><button type="button" class="btn small" data-act="w3e-favs" data-k="off">${ic('grid')}<span>Show everything</span></button></div></div></div>`
+      : `<div class="w3e-empty" role="status">${ic(words.length ? 'search' : 'hanger')}<div><p>${esc(!words.length ? 'Nothing in this category.'
         : elsewhere ? `No matches in this category. ${elsewhere === 1 ? '1 match' : `${nf.format(elsewhere)} matches`} in Everything.` : 'Nothing matches your search. Try fewer words, or another spelling.')}</p>
       <div class="w3e-empty-acts">${elsewhere ? `<button type="button" class="btn small" data-act="w3e-cat" data-k="all">${ic('grid')}<span>Search everything</span></button>` : ''}${words.length ? `<button type="button" class="btn small quiet" data-act="w3e-clear"><span>Clear the search</span></button>` : ''}</div></div></div>`;
+    // the Favourites chip, and with it on, how to keep or move them (they stay in this browser)
+    const favChip = favOk ? `<div class="w3e-favrow"><button type="button" class="w3e-chip w3e-favb${W3E.fav ? ' is-on' : ''}" data-act="w3e-favs" data-k="${W3E.fav ? 'off' : 'on'}" aria-pressed="${W3E.fav}" title="${esc(T('Show only your favourites'))}">${ic('heart')}<span>Favourites</span> ${count(favN)}</button></div>` : '';
+    const favBk = favOk && W3E.fav ? `<details class="w3e-favbk"${W3E.favBk ? ' open' : ''}><summary data-act="w3e-favbk">${ic('download')}<span>Back up or move favourites</span></summary>
+      <p class="w3e-fine">${esc('Favourites stay in this browser. Keep a copy, or move them to another computer or browser.')}</p>
+      <div class="w3e-adv-row"><button type="button" class="btn small quiet" data-act="w3e-fav-file">${ic('download')}<span>Download favourites</span></button>
+        <button type="button" class="btn small quiet" data-act="w3e-fav-copy">${ic('copy')}<span>Copy favourites</span></button>
+        <label class="btn small quiet file-btn">${ic('upload')}<span>Open a favourites file</span><input type="file" accept=".json,application/json" data-w3e="favfile" class="vh"></label></div>
+      <label class="w3e-favpaste"><span>Paste favourites here</span><textarea class="in" rows="2" spellcheck="false" data-w3e="favtext" data-no-i18n>${esc(W3E.favText)}</textarea></label>
+      <div class="w3e-adv-row"><button type="button" class="btn small" data-act="w3e-fav-import">${ic('upload')}<span>Import favourites</span></button></div></details>` : '';
     const undo = !readOnly && (OE.hist[slotOf(S.slot)?.file] || []).length;
     return `<section class="w3e-picker${W3E.sheet ? ' is-open' : ''}" id="w3e-picker" aria-labelledby="w3e-pick-h" data-keep="${esc(who)}" data-list="${esc(listKey)}">
       <button type="button" class="w3e-sheetb" data-act="w3e-sheet" aria-expanded="${W3E.sheet}" aria-controls="w3e-picker-body">${ic(W3E.sheet ? 'chevron-down' : 'plus')}<span>${esc(T(W3E.sheet ? 'Close the clothes' : 'Add clothes'))}</span></button>
@@ -6626,7 +6655,7 @@
         <button type="button" class="btn small quiet w3e-pick-undo" data-act="oe-undo" ${undo ? '' : 'disabled'} title="${esc(T('Undo the last change'))}">${ic('restore')}<span>Undo</span></button></div>
       <search class="finder w3e-search"><span class="search">${ic('search')}<input type="search" class="in" data-w3e="q" aria-label="${esc(T('Search clothes'))}" aria-describedby="w3e-search-help" placeholder="${esc(T('Search clothes, like “bunny” or “boots”'))}" value="${esc(W3E.q)}" autocomplete="off" spellcheck="false" enterkeyhint="search"></span>
         <span class="vh" id="w3e-search-help">${esc(T('Searches the names, colours and categories. Escape clears it.'))}</span></search>
-      <div class="w3e-cats" role="group" aria-label="${esc(T('Categories'))}">${catBtn('all', 'Everything', 'grid', W3E.cat === 'all')}${W3E_TOP.filter(([k]) => all.some(x => w3eIn(x, k))).map(([k, l, i]) => catBtn(k, l, i, W3E.cat === k)).join('')}</div>
+      ${favChip}<div class="w3e-cats" role="group" aria-label="${esc(T('Categories'))}">${catBtn('all', 'Everything', 'grid', W3E.cat === 'all')}${W3E_TOP.filter(([k]) => all.some(x => w3eIn(x, k))).map(([k, l, i]) => catBtn(k, l, i, W3E.cat === k)).join('')}</div>
       ${subs.length > 1 ? `<div class="w3e-subs" role="group" aria-label="${esc(T('Show only'))}">${[['all', `All ${w3eTopName(W3E.cat).toLowerCase()}`], ...subs.map(k => [k, k === 'more' ? 'Other' : W3E_SUB_NAME[k] || 'Other'])].map(([k, l]) => `<button type="button" class="w3e-chip${W3E.sub === k ? ' is-on' : ''}" data-act="w3e-sub" data-k="${k}" aria-pressed="${W3E.sub === k}"><span>${esc(l)}</span> ${count(subN(k))}</button>`).join('')}</div>` : ''}
       ${readOnly ? `<p class="w3e-ro">${ic('info')}<span>${esc(`Pick one of ${whoName(who)}’s outfits above to change clothes. What is worn now can’t be changed here.`)}</span></p>` : ''}
       ${who === 'lucia' && FUR_RE.test(W3E.q) ? `<p class="w3e-fine w3e-nolucia" role="note">${ic('info')}<span>${esc(NO_LUCIA_MASCOT)}</span></p>` : ''}
@@ -6635,6 +6664,7 @@
       ${words.length ? wlHtml(slotOf(S.slot), who, W3E.q) : ''}
       ${skel || (shown.length ? `<ul class="w3e-tiles" aria-label="${esc(T('Clothes'))}">${shown.map((k, i) => (i === firstPart ? `<li class="gg3-part" role="presentation"><span>${esc(T(firstPart ? 'Close matches: not every word matches' : 'Nothing matches every word. Close matches:'))}</span></li>` : '') + tile(k)).join('')}</ul>` : empty)}
       ${tiles.length > shown.length ? `<div class="more"><button class="btn small" data-act="w3e-more">${esc(`Show more (${nf.format(nLeft)} left)`)}</button></div>` : ''}
+      ${favBk}
       </div></section>`;
   }
   // the whole editor
@@ -6658,6 +6688,11 @@
   }
   function w3eAct(a, b) {
     const k = b.dataset.k;
+    if (a === 'w3e-fav' || a.startsWith('w3e-fav-') || a === 'w3e-favbk') { w3eFavAct(a, b); return; }
+    if (a === 'w3e-favs') {                      // the Favourites chip (or Show everything under an empty Favourites)
+      W3E.fav = k === 'on'; W3E.limit = 36; w3eRemember(); wdRender(true); w3eToList();
+      $('.w3e-picker [data-act="w3e-favs"]')?.focus({preventScroll: true}); return;
+    }
     if (a === 'w3e-cat') { W3E.cat = k; W3E.sub = 'all'; W3E.limit = 36; w3eRemember(); }
     else if (a === 'w3e-sub') { W3E.sub = k; W3E.limit = 36; w3eRemember(); }
     else if (a === 'w3e-clear') { w3eSearch(''); $('[data-w3e="q"]')?.focus({preventScroll: true}); return; }
@@ -6678,6 +6713,43 @@
     const f = $(`.w3e-picker [data-act="${a}"][data-k="${CSS.escape(k || '')}"]`) || (a === 'w3e-cat' ? $(`.w3e-picker [data-act="w3e-cat"][data-k="${CSS.escape(k || '')}"]`) : null);
     if (f && f !== document.activeElement) f.focus({preventScroll: true});
   }
+  // the hearts and the favourites file (ui/favpieces.js)
+  function w3eFavAct(a, b) {
+    const F = window.SGFavPieces, who = S.wd.who === 'jason' ? 'jason' : 'lucia', L = favLocal();
+    if (!F) return;
+    if (a === 'w3e-favbk') { W3E.favBk = !b.closest('details')?.open; return; }
+    if (a === 'w3e-fav') {
+      const id = b.dataset.id, on = F.toggle(L, id, who);
+      if (on === null) { toast(T('This browser has no room left for more favourites.'), 'error'); return; }
+      wdRender(true);
+      ($(`.w3e-picker [data-act="w3e-fav"][data-id="${CSS.escape(id)}"]`) || $('.w3e-picker [data-act="w3e-favs"]'))?.focus({preventScroll: true});
+      return;
+    }
+    if (a === 'w3e-fav-file') {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([F.exportText(L)], {type: 'application/json'}));
+      link.download = F.fileName(); document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      toast(T('Favourites file saved to your downloads.'), 'ok');
+      return;
+    }
+    if (a === 'w3e-fav-copy') {
+      const text = F.exportText(L), fail = () => toast(T('Couldn’t copy the favourites. Use Download favourites instead.'), 'error');
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast(T('Favourites copied. Paste them into Save Garage on another computer or browser.'), 'ok'), fail); else fail();
+      return;
+    }
+    if (a === 'w3e-fav-import') w3eFavImport($('[data-w3e="favtext"]')?.value ?? W3E.favText);
+  }
+  function w3eFavImport(text) {
+    const r = window.SGFavPieces?.importText(favLocal(), text);
+    if (!r) return;
+    if (!r.ok) { toast(T(r.code === 'fav_room' ? 'This browser has no room left for more favourites.' : 'That isn’t a Save Garage favourites file.'), 'error'); return; }
+    const n = r.pieces + r.looks;
+    if (!n) { toast(T('Nothing new to import: you have these favourites already.')); return; }
+    W3E.favText = '';
+    wdRender(true);
+    toast(n === 1 ? T('Imported 1 favourite.') : T('Imported {0} favourites.').replace('{0}', nf.format(n)), 'ok');
+  }
   // a new search: the list from its start (the search box stays where it is, at the top of the picker)
   function w3eSearch(q) {
     W3E.q = q; W3E.limit = 36; W3E.typed = true; w3eRemember();
@@ -6696,6 +6768,12 @@
   }
   function w3eChange(el) {
     if (el.dataset.w3e === 'q') return;
+    if (el.dataset.w3e === 'favfile' && el.files?.[0]) {        // a favourites file (1.58.0)
+      const f = el.files[0];
+      el.value = '';
+      if (f.size > 512 * 1024) { toast(T('That isn’t a Save Garage favourites file.'), 'error'); return; }
+      f.text().then(w3eFavImport, () => toast(T('That isn’t a Save Garage favourites file.'), 'error'));
+    }
   }
   // after a drawing the page made by itself (the automatic check): focus back where it was
   // (the clothes picker keeps its elements, so focus stays on the very tile; elsewhere the element in the same part of
@@ -24890,6 +24968,7 @@
         const n = $('[data-rc-q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
       return;
     }
+    if (el.dataset?.w3e === 'favtext') { W3E.favText = el.value.slice(0, 600000); return; }   // favourites pasted: kept across redraws
     if (el.dataset?.w3e === 'q') {                   // the 3D editor's catalogue search
       clearTimeout(oeTimer);
       oeTimer = setTimeout(() => { const pos = el.selectionStart; w3eSearch(el.value);    // the box itself stays (renderMain keeps the picker)

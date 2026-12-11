@@ -8813,5 +8813,22 @@
 "To put an older save back on your Xbox, use Restore an older save.": "Um einen älteren Spielstand zurück auf deine Xbox zu legen, nutze Einen älteren Spielstand wiederherstellen.",
 "It lists every Xbox download on this PC with its date and time, and each save’s slot, mission and completion, newest first.": "Dort steht jeder Xbox-Download auf diesem PC mit Datum und Uhrzeit, und bei jedem Spielstand Slot, Mission und Fortschritt, die neuesten zuerst.",
 "Choose your console, then Xbox Series X|S. It is on the Download step.": "Wähle deine Konsole, dann Xbox Series X|S. Es ist im Schritt Herunterladen.",
-"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Um einen Xbox-Spielstand zu bearbeiten, nutze die Xbox-Schritte: Herunterladen, dann Bearbeiten."
+"To edit an Xbox save, use the Xbox steps: Download, then Edit.": "Um einen Xbox-Spielstand zu bearbeiten, nutze die Xbox-Schritte: Herunterladen, dann Bearbeiten.",
+"No favourites here yet. Press the heart on a piece to keep it here.": "Hier sind noch keine Favoriten. Drück auf das Herz bei einem Teil, um es hier zu behalten.",
+"Show only your favourites": "Nur deine Favoriten anzeigen",
+"Back up or move favourites": "Favoriten sichern oder umziehen",
+"Favourites stay in this browser. Keep a copy, or move them to another computer or browser.": "Favoriten bleiben in diesem Browser. Behalte eine Kopie oder nimm sie auf einen anderen Computer oder Browser mit.",
+"Download favourites": "Favoriten herunterladen",
+"Copy favourites": "Favoriten kopieren",
+"Open a favourites file": "Favoriten-Datei öffnen",
+"Paste favourites here": "Favoriten hier einfügen",
+"Import favourites": "Favoriten importieren",
+"Favourites file saved to your downloads.": "Favoriten-Datei in deinen Downloads gespeichert.",
+"Favourites copied. Paste them into Save Garage on another computer or browser.": "Favoriten kopiert. Füge sie auf einem anderen Computer oder Browser in Save Garage ein.",
+"Couldn’t copy the favourites. Use Download favourites instead.": "Die Favoriten konnten nicht kopiert werden. Nimm stattdessen Favoriten herunterladen.",
+"Imported 1 favourite.": "1 Favorit importiert.",
+"Imported {0} favourites.": "{0} Favoriten importiert.",
+"Nothing new to import: you have these favourites already.": "Nichts Neues zu importieren: Diese Favoriten hast du schon.",
+"That isn’t a Save Garage favourites file.": "Das ist keine Favoriten-Datei von Save Garage.",
+"This browser has no room left for more favourites.": "Dieser Browser hat keinen Platz mehr für weitere Favoriten."
 }
