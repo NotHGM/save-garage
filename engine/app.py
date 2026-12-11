@@ -8,7 +8,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, quote, unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import money, garlic, savedit, updater, slotreuse, savetimes, gtatitles, drafts
+import money, garlic, savedit, updater, slotreuse, savetimes, gtatitles, drafts, slotnotes
 import poolrouting
 import winpath
 import saveline
@@ -2875,6 +2875,92 @@ def draft_store():
     return drafts.Store(DATA / 'drafts')
 
 
+_NOTE_STORES = {}
+
+
+def note_store():
+    """A save slot's own name and note (slotnotes.py, GitHub #306), kept in the data folder, never in the save."""
+    with LOCK:
+        return _NOTE_STORES.setdefault(str(DATA), slotnotes.Store(DATA))
+
+
+def download_owner(sess):
+    """The PS5 user whose saves a download holds: its lib/Saves/<user> folder with a GTA VI title in it, or the one its
+    download-entry.txt names when there are several. None when it can't tell."""
+    saves = sess / 'lib' / 'Saves'
+    try:
+        owners = sorted({p.parent.name for p in saves.glob('*/*') if p.name in GTA_TITLES and p.is_dir()})
+    except OSError:
+        return None
+    if len(owners) < 2:
+        return owners[0] if owners else None
+    try:
+        entry = int((sess / 'download-entry.txt').read_text('utf-8').strip())
+        db = sqlite3.connect((sess / 'lib' / 'Transfer-Metadata' / 'metadata.db').as_uri() + '?mode=ro', uri=True)
+        try:
+            row = db.execute('SELECT path FROM dir_entry_info_tbl WHERE id = ?', (entry,)).fetchone()
+        finally:
+            db.close()
+    except (OSError, ValueError, sqlite3.Error):
+        return None
+    parts = str(row[0]).strip('/').split('/') if row and row[0] else []
+    return parts[2] if len(parts) > 2 and parts[2] in owners else None
+
+
+def download_note_key(sess, slot, owner=None):
+    """A save of a download: its note's key (slotnotes.py) from the PS5 it came from (the download's consoles/<hostId>
+    folder), its user and the slot; a download whose user can't be told keys its notes to itself."""
+    orig = source_snapshot(Path(sess))
+    host = orig.parent.parent.name if orig.parent.name == 'sessions' else ''
+    if not re.fullmatch(r'[0-9a-fA-F]{12}', host):
+        host = (STATE.get('console') or {}).get('hostId') or ''
+    owner = owner or download_owner(orig)
+    if host and owner:
+        return slotnotes.key_for('ps5', host + '/' + owner, slot)
+    return slotnotes.key_for('ps5-download', (host + '/' if host else '') + str(orig.resolve() if not host else orig.name), slot)
+
+
+def file_note_key(folder, slot):
+    """A file opened on its own (decrypted-edits/<id>): the key it keeps (the download save it came from), else its own."""
+    return slotnotes.read_key_file(folder) or slotnotes.key_for('file', Path(folder).name, slot)
+
+
+def slot_note_key(slot):
+    """The note key of a save open now (state.slots[].noteKey). Called with LOCK held."""
+    if slot.get('noteKey'):                     # set where the save was read (the Xbox cloud transfer's)
+        return slot['noteKey']
+    sess = STATE.get('session')
+    if not sess:
+        return None
+    if STATE.get('localEdit'):
+        return file_note_key(sess, slot.get('inner') or slot.get('file'))
+    return download_note_key(sess, slot.get('inner') or slot.get('file'), (STATE.get('user') or {}).get('id'))
+
+
+def set_slot_note(body):
+    """POST /api/slot-note: keep a save's own name and note ({key, name, note}; both empty remove them), for a save open
+    now only (its state.slots[].noteKey), so a note never lands on a save the page doesn't show. Kept on this computer,
+    never written into the save. {'ok', 'key', 'note': {'name', 'note'} or None}."""
+    if not isinstance(body, dict) or not isinstance(body.get('key'), str):
+        raise Fail('bad_request')
+    with LOCK:
+        open_now = set()
+        for sl in STATE.get('slots') or []:
+            try:
+                open_now.add(slot_note_key(sl))
+            except (OSError, ValueError):
+                pass
+    if body['key'] not in open_now:
+        raise Fail('selection_changed')
+    try:
+        kept = note_store().put(body['key'], body.get('name'), body.get('note'))
+    except slotnotes.NoteError as e:
+        raise Fail('bad_request', str(e))
+    except OSError as e:
+        raise os_fail(e) or Fail('internal', repr(e))
+    return {'ok': True, 'key': body['key'], 'note': kept}
+
+
 def draft_keys():
     """The draftKeys of the saves open now: the only drafts the page may read or write."""
     with LOCK:
@@ -4764,7 +4850,7 @@ SESSION_FIELDS = ('session', 'slots', 'user', 'users', 'title', 'fileCount', 'se
                   'entryId', 'readyToUpload', 'skipped', 'reuseSummary', 'platform', 'encrypted', 'titleCopy')
 
 
-def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, encrypted=None, in_job=False):
+def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, encrypted=None, in_job=False, note_key=None):
     """Open a decrypted save on its own (localEdit). platform, for a save that came from another platform or with its
     container (docs/API.md, "Saves from other platforms"): {'info': what state.platform shows, 'container': the ASAV it
     came in or None, 'base': the profile zip it came from or None}; kept in the session's platform/ folder, so the
@@ -4773,7 +4859,8 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
     encrypted: for a save opened from an encrypted PS5 image (docs/API.md, "Encrypted PS5 saves"), the folder that keeps
     what its export needs (enc_keep lays it out: the image, its whole decrypted folder and info.json); copied into the
     session's encrypted/ folder, and state.encrypted says what it is. in_job: called from the job that decrypted it, which
-    is the job running then."""
+    is the job running then. note_key: the key of the save's own name and note (slotnotes.py) when the file is a save of
+    a download, or a file edited here opened again, so its note follows it; else the file has a key of its own."""
     if not re.fullmatch(r'SARC[0-9]{4}|memory\.dat', filename):
         raise Fail('invalid_recovery_file')
     validate_recovery(data)
@@ -4790,6 +4877,7 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
         folder = dest / 'dec' / name
         folder.mkdir(parents=True)
         (folder / filename).write_bytes(data)
+        slotnotes.write_key_file(dest, note_key)
         slot = read_slot(name, folder, standalone=True)
         if subtitle:
             slot['subtitle'] = subtitle
@@ -4997,7 +5085,8 @@ def local_edit_files():
     """The files edited on their own: {'id', 'name', 'modified', 'platform', 'savedAt', 'encrypted'}, platform being where
     a save opened from another platform came from (its platform/info.json), else None, savedAt when the PS5 wrote the
     save it was opened from (its saved-at.txt), else None, and encrypted whether it was opened from an encrypted PS5
-    image, so it can be exported encrypted again (its encrypted/info.json)."""
+    image, so it can be exported encrypted again (its encrypted/info.json). noteKey and note: the save's own name and
+    note (slotnotes.py, 1.58.0)."""
     entries = []
     for f in (DATA / 'decrypted-edits').glob('*/edited/*'):
         if re.fullmatch(r'SARC[0-9]{4}|memory\.dat', f.name) and re.fullmatch('[0-9a-f]{24}', f.parents[1].name):
@@ -5009,9 +5098,11 @@ def local_edit_files():
                 saved = savetimes.checked((f.parents[1] / SAVED_AT).read_text('ascii').strip())
             except (OSError, ValueError):
                 saved = None
+            key = file_note_key(f.parents[1], f.name)
             entries.append({'id': f.parents[1].name, 'name': f.name, 'modified': int(f.stat().st_mtime),
                             'platform': source if source in ('ps5', 'xbox', 'victory', 'whiplash', 'pcport') else None, 'savedAt': saved,
-                            'encrypted': (f.parents[1] / ENC_DIR / 'info.json').is_file()})
+                            'encrypted': (f.parents[1] / ENC_DIR / 'info.json').is_file(),
+                            'noteKey': key, 'note': note_store().get(key)})      # 1.58.0 (#306): its own name and note
     return sorted(entries, key=lambda e: e['modified'], reverse=True)
 
 
@@ -6876,8 +6967,15 @@ def public_state(polling=False):
     with LOCK:
         s = json.loads(json.dumps({k: v for k, v in STATE.items()}))
         stale = {sl['file'] for sl in STATE['slots'] if decrypt_stale(sl)}
+        notes = note_store()
         for sl in s['slots']:
             sl.pop('dir', None); sl.pop('account', None); sl.pop('decryptRun', None); sl.pop('decryptSince', None)
+            # 1.58.0 (#306): the save's own name and note, kept on this computer only (slotnotes.py)
+            try:
+                sl['noteKey'] = slot_note_key(sl)
+            except (OSError, ValueError):
+                sl['noteKey'] = None
+            sl['note'] = notes.get(sl['noteKey'])
             if sl['file'] in stale:
                 sl['decryptStale'] = True       # no progress for a long time: the page offers Try again (GitHub #279)
             for it in sl['items']:
@@ -8074,8 +8172,12 @@ class H(BaseHTTPRequestHandler):
                 if session is None:
                     return self._send(404, {'error': 'bad_slot'})
                 saves = backup_saves(session)
+                notes, owner = note_store(), download_owner(source_snapshot(session))
+                keys = {name: download_note_key(session, name, owner) for name in saves}
                 return self._send(200, {'slots': {name: s['title'] for name, s in saves.items()},
-                                        'savedAt': {name: s['savedAt'] for name, s in saves.items()}})
+                                        'savedAt': {name: s['savedAt'] for name, s in saves.items()},
+                                        # 1.58.0 (#306): each save's own name and note, kept on this computer only
+                                        'notes': {name: dict(notes.get(k) or {}, key=k) for name, k in keys.items() if k}})
             return self._send(200, dict(downloads_listing(), folder=str(saves_folder())))
         if path == '/api/drafts':                  # the unsaved edits kept for the saves open now (drafts.py)
             keys = [k for k in parse_qs(url.query).get('keys', [''])[0].split(',') if k][:64]
@@ -8485,6 +8587,8 @@ class H(BaseHTTPRequestHandler):
                 except OSError as e:             # the data folder can't be written: the page keeps its own copy
                     raise Fail('draft_not_kept', repr(e))
                 return self._send(200, {'ok': True})
+            if path == '/api/slot-note':              # 1.58.0 (#306): {key, name, note}, a save's own name and note (slotnotes.py)
+                return self._send(200, set_slot_note(body))
             if path == '/api/outfit-art/remove':
                 if not isinstance(body, dict):
                     raise Fail('bad_request')
@@ -8501,7 +8605,7 @@ class H(BaseHTTPRequestHandler):
                     data = source.read(MAX_RECOVERY + 1)
                 title = saves[name]['title']
                 open_decrypted(name, data, title, platform_from_backup(session / 'dec' / folder, name, data, title),
-                               saved_at=saves[name]['savedAt'])
+                               saved_at=saves[name]['savedAt'], note_key=download_note_key(session, name))
                 return self._send(200, public_state())
             if path == '/api/local-reopen':
                 entry = next((e for e in local_edit_files() if e['id'] == body.get('id')), None)
@@ -8513,7 +8617,8 @@ class H(BaseHTTPRequestHandler):
                 kept = platform_reload(DATA / 'decrypted-edits' / entry['id'])
                 enc = DATA / 'decrypted-edits' / entry['id'] / ENC_DIR       # opened from an encrypted image: still exportable
                 open_decrypted(entry['name'], saved.read_bytes(), (kept or {}).get('info', {}).get('title') or enc_title(enc) or '',
-                               kept, saved_at=entry['savedAt'], encrypted=enc if entry['encrypted'] else None)
+                               kept, saved_at=entry['savedAt'], encrypted=enc if entry['encrypted'] else None,
+                               note_key=file_note_key(DATA / 'decrypted-edits' / entry['id'], entry['name']))
                 return self._send(200, public_state())
             if path == '/api/open-history':
                 name = body.get('session')

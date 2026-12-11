@@ -8725,5 +8725,12 @@
 "Xbox cloud storage lists more than one save under this save’s name, so Save Garage can’t tell which one your Xbox uses. It sends nothing rather than risk writing the wrong one. Nothing was sent, and no save was changed.": "يعرض تخزين Xbox السحابي أكثر من ملف حفظ باسم ملف الحفظ هذا، لذا لا يستطيع Save Garage معرفة أيها يستخدمه جهاز Xbox. فهو لا يرسل شيئًا بدل أن يخاطر بالكتابة فوق الملف الخطأ. لم يُرسل شيء، ولم يتغير أي ملف حفظ.",
 "This save isn’t in your Xbox cloud any more: it may have been deleted on the Xbox, or this download is older than your saves there. Nothing was sent, and no save was changed. Download your Xbox saves again, make your edits on the new download, then send.": "لم يعد ملف الحفظ هذا في سحابة Xbox الخاصة بك: ربما حُذف على Xbox، أو أن هذا التنزيل أقدم من ملفات حفظك هناك. لم يُرسل شيء، ولم يتغير أي ملف حفظ. نزّل ملفات حفظ Xbox مرة أخرى، وأجرِ تعديلاتك على التنزيل الجديد، ثم أرسل.",
 "Xbox cloud storage lists this save more than once, so Save Garage can’t tell which one your Xbox uses. Nothing was sent, and no save was changed. Close GTA VI on your Xbox, wait a few minutes, download your Xbox saves again, then send.": "يعرض تخزين Xbox السحابي ملف الحفظ هذا أكثر من مرة، لذا لا يستطيع Save Garage معرفة أيها يستخدمه جهاز Xbox. لم يُرسل شيء، ولم يتغير أي ملف حفظ. أغلق GTA VI على Xbox، وانتظر بضع دقائق، ونزّل ملفات حفظ Xbox مرة أخرى، ثم أرسل.",
-"Some of the looks in this save hold two hair colours or two hairstyles, which only an edited save has. A hair colour or hairstyle picked here leaves one in each look: the one picked.": "بعض المظاهر في هذا الحفظ تحمل لونَي شعر أو تسريحتين، وهذا لا يحدث إلا في حفظ معدَّل. لون الشعر أو التسريحة التي تختارها هنا تُبقي واحدًا فقط في كل مظهر: الذي اخترته."
+"Some of the looks in this save hold two hair colours or two hairstyles, which only an edited save has. A hair colour or hairstyle picked here leaves one in each look: the one picked.": "بعض المظاهر في هذا الحفظ تحمل لونَي شعر أو تسريحتين، وهذا لا يحدث إلا في حفظ معدَّل. لون الشعر أو التسريحة التي تختارها هنا تُبقي واحدًا فقط في كل مظهر: الذي اخترته.",
+"Name and note for this save": "اسم وملاحظة لهذا الحفظ",
+"Note": "ملاحظة",
+"Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.": "يُحفظان في Save Garage على هذا الحاسوب فقط، ولا يُكتبان أبدًا في ملف الحفظ. تبقى قائمة التحميل في اللعبة تعرض اسم المهمة. اترك الحقلين فارغين لإزالتهما.",
+"Edit name and note": "تعديل الاسم والملاحظة",
+"Name this save": "سمِّ هذا الحفظ",
+"Name and note saved.": "تم حفظ الاسم والملاحظة.",
+"Name and note removed.": "تمت إزالة الاسم والملاحظة."
 }

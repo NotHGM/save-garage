@@ -8728,5 +8728,12 @@
 "Xbox cloud storage lists more than one save under this save’s name, so Save Garage can’t tell which one your Xbox uses. It sends nothing rather than risk writing the wrong one. Nothing was sent, and no save was changed.": "Xbox 云存储在这个存档的名称下列出了不止一个存档，所以 Save Garage 无法判断你的 Xbox 用的是哪一个。为了不冒写错存档的风险，它什么都不发送。没有发送任何内容，也没有更改任何存档。",
 "This save isn’t in your Xbox cloud any more: it may have been deleted on the Xbox, or this download is older than your saves there. Nothing was sent, and no save was changed. Download your Xbox saves again, make your edits on the new download, then send.": "这个存档已不在你的 Xbox 云端：它可能已在 Xbox 上被删除，或者这次下载比云端的存档更旧。没有发送任何内容，也没有更改任何存档。请重新下载 Xbox 存档，在新的下载上编辑，然后发送。",
 "Xbox cloud storage lists this save more than once, so Save Garage can’t tell which one your Xbox uses. Nothing was sent, and no save was changed. Close GTA VI on your Xbox, wait a few minutes, download your Xbox saves again, then send.": "Xbox 云存储列出了不止一个这个存档，所以 Save Garage 无法判断你的 Xbox 用的是哪一个。没有发送任何内容，也没有更改任何存档。请在 Xbox 上关闭 GTA VI，等几分钟，重新下载 Xbox 存档，然后发送。",
-"Some of the looks in this save hold two hair colours or two hairstyles, which only an edited save has. A hair colour or hairstyle picked here leaves one in each look: the one picked.": "此存档中的部分造型含有两种发色或两种发型，只有编辑过的存档才会这样。在这里选择的发色或发型会在每个造型中只保留一个：你选的那个。"
+"Some of the looks in this save hold two hair colours or two hairstyles, which only an edited save has. A hair colour or hairstyle picked here leaves one in each look: the one picked.": "此存档中的部分造型含有两种发色或两种发型，只有编辑过的存档才会这样。在这里选择的发色或发型会在每个造型中只保留一个：你选的那个。",
+"Name and note for this save": "此存档的名称和备注",
+"Note": "备注",
+"Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.": "只保存在这台电脑的 Save Garage 中，绝不会写入存档。游戏的读取菜单仍会显示任务名称。两项都留空即可移除。",
+"Edit name and note": "编辑名称和备注",
+"Name this save": "为此存档命名",
+"Name and note saved.": "名称和备注已保存。",
+"Name and note removed.": "名称和备注已移除。"
 }

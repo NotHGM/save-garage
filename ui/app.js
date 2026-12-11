@@ -1314,6 +1314,110 @@
   const missionName = s => String(s.subtitle || (s.decrypt ? '' : s.file)).replace(/^\(Autosave\)\s*/, '');
   // a slot left out of the download because it couldn't be read (state.skipped): its title, else its file's number
   const skippedName = s => s.subtitle ? missionName(s) : s.file.replace(/^sdimg_(SAVEDATA)?/, '');
+  // ---- a save's own name and note (1.58.0, GitHub #306, FloyyMP: every manual save shows the game's mission title, so two
+  // saves of the same mission look alike). Kept only in Save Garage on this computer (POST /api/slot-note, engine/
+  // slotnotes.py), never written into the save: the game's load menu keeps showing the mission name. state.slots[].noteKey
+  // says which save it is (a PS5 account's slot in every download of it, an Xbox account's slot, or a file opened on its
+  // own) and .note what is kept, {name, note} or null; GET /api/offline-backups?backup= and /api/local-library have them
+  // too. The save picker, Open a save on this computer and the Send back step show the name (and the note where there is
+  // room) next to the mission title; the save's own card on the Edit step edits it (the pencil). Everything typed is
+  // plain text, escaped wherever it shows. In the website demo nothing is written: the note stays in the page (SN.local).
+  const SN_NAME = 40, SN_NOTE = 200;
+  const SN = {edit: null, local: {}, busy: false};        // edit: {key, where, name, note} while the form is open
+  // as the engine keeps it: one line of plain text, cut to its length
+  const snClean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ')
+    .split(/\s+/).filter(Boolean).join(' ').slice(0, max).trim();
+  const noteOf = x => {
+    if (!x) return null;
+    const n = window.SG_DEMO && x.noteKey && x.noteKey in SN.local ? SN.local[x.noteKey] : x.note;
+    return n && (n.name || n.note) ? {name: snClean(n.name, SN_NAME), note: snClean(n.note, SN_NOTE)} : null;
+  };
+  // the name beside a mission title; with note, the note under it too (where there is room for it)
+  function noteTag(x, note = false) {
+    const n = noteOf(x);
+    if (!n) return '';
+    return (n.name ? `<span class="sn-name" data-no-i18n>${esc(n.name)}</span>` : '') + (note && n.note ? `<span class="sn-note" data-no-i18n>${esc(n.note)}</span>` : '');
+  }
+  // the save's name and note on its card, with the pencil; while it is edited, the form
+  function noteBlock(x, where) {
+    if (!x?.noteKey) return '';
+    const n = noteOf(x), e = SN.edit && SN.edit.key === x.noteKey && SN.edit.where === where ? SN.edit : null;
+    if (e) return `<form class="sn-form" data-sn-form data-key="${esc(x.noteKey)}" data-where="${esc(where)}" aria-label="${esc(T('Name and note for this save'))}">
+        <label class="sn-field"><span>Name</span><input type="text" data-sn-name maxlength="${SN_NAME}" value="${esc(e.name)}" autocomplete="off" dir="auto"></label>
+        <label class="sn-field"><span>Note</span><textarea data-sn-note maxlength="${SN_NOTE}" rows="2" dir="auto">${esc(e.note)}</textarea></label>
+        <p class="note">Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.</p>
+        <div class="row"><button class="btn small primary" type="submit" data-act="sn-save" ${SN.busy ? 'disabled' : ''}>${ic('check')}Save</button>
+          <button class="btn small quiet" type="button" data-act="sn-cancel">Cancel</button></div></form>`;
+    return `<div class="sn-show">${n ? `<p class="sn-line">${noteTag(x, true)}</p>` : ''}
+        <button type="button" class="btn small quiet sn-edit" data-act="sn-edit" data-key="${esc(x.noteKey)}" data-where="${esc(where)}">${ic('pencil')}${n ? 'Edit name and note' : 'Name this save'}</button></div>`;
+  }
+  // what the render key needs: the names and notes shown, and which form is open (not what is typed in it)
+  const noteSig = st => (st?.slots || []).map(x => { const n = noteOf(x); return n ? n.name + '\u0001' + n.note : ''; }).join('\u0002')
+    + '|' + (SN.edit ? SN.edit.key + SN.edit.where : '') + (SN.busy ? '|busy' : '');
+  function snRedraw(focusSel) {
+    S.mainKey = ''; renderMain(); renderPending();
+    if (focusSel) requestAnimationFrame(() => main.querySelector(focusSel)?.focus({preventScroll: true}));
+  }
+  function snOpen(b) {
+    const x = (S.state?.slots || []).find(y => y.noteKey === b.dataset.key), n = noteOf(x);
+    if (!x) return;
+    SN.edit = {key: x.noteKey, where: b.dataset.where, name: n?.name || '', note: n?.note || ''};
+    snRedraw('[data-sn-form] [data-sn-name]');
+  }
+  function snClose() {
+    const e = SN.edit;
+    SN.edit = null;
+    snRedraw(e ? `[data-act="sn-edit"][data-key="${e.key}"][data-where="${CSS.escape(e.where)}"]` : null);
+  }
+  // the note kept: every save of what is open with that key shows it at once (the next state says the same)
+  function snApply(key, note) {
+    if (window.SG_DEMO) SN.local[key] = note;
+    for (const x of S.state?.slots || []) if (x.noteKey === key) x.note = note;
+  }
+  async function snSave(form) {
+    const e = SN.edit;
+    if (!e || SN.busy || form.dataset.key !== e.key) return;
+    const name = snClean(form.querySelector('[data-sn-name]')?.value, SN_NAME), note = snClean(form.querySelector('[data-sn-note]')?.value, SN_NOTE);
+    const kept = name || note ? {name, note} : null;
+    if (window.SG_DEMO) { snApply(e.key, kept); snClose(); return; }        // the demo writes nothing: kept in this page
+    SN.busy = true;
+    const btn = form.querySelector('[data-act="sn-save"]');
+    if (btn) btn.disabled = true;
+    try {
+      const r = await api('/api/slot-note', {key: e.key, name, note});
+      snApply(e.key, r?.note || null);
+      SN.busy = false;
+      toast(r?.note ? 'Name and note saved.' : 'Name and note removed.', 'ok');
+      snClose();
+    } catch (err) {
+      SN.busy = false;
+      if (btn) btn.disabled = false;
+      problemNear(btn || form, {code: err.code || 'internal', detail: err.detail || ''});
+    }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('[data-act^="sn-"]');
+    if (!b || b.disabled) return;
+    if (b.dataset.act === 'sn-edit') snOpen(b);
+    else if (b.dataset.act === 'sn-cancel') snClose();
+    // the page's click handler stops every data-act button's default, so Save (and Enter in the name, which clicks it)
+    // saves from here; submit below is the same for a form sent another way
+    else if (b.dataset.act === 'sn-save' && b.closest('[data-sn-form]')) snSave(b.closest('[data-sn-form]'));
+  });
+  document.addEventListener('submit', e => {
+    const f = e.target;
+    if (!f.matches?.('[data-sn-form]')) return;
+    e.preventDefault();
+    snSave(f);
+  });
+  document.addEventListener('input', e => {            // what is typed survives a redraw while the form is open
+    if (!SN.edit || !e.target.closest?.('[data-sn-form]')) return;
+    if (e.target.matches('[data-sn-name]')) SN.edit.name = e.target.value;
+    if (e.target.matches('[data-sn-note]')) SN.edit.note = e.target.value;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && SN.edit && e.target.closest?.('[data-sn-form]')) { e.preventDefault(); snClose(); }
+  });
   // the steps: a Save Garage from before 1.30.0 has no GarlicSaves sign-in (no state.garlic), so no Sign in step either
   const stepsOf = st => xboxUI() ? window.SGXboxFlow.steps : st?.garlic ? STEPS : STEPS.filter(([id]) => id !== 'signin');
   // a step's chip: where you are, out of how many, and what comes next (the steps on the masthead show only numbers on a phone)
@@ -1437,6 +1541,7 @@
       // A question kept from it (S.saveAsk names a save by its file, and the next download has the same files) would
       // have asked about the new download's save of the same slot
       S.saveAsk = null; S.localError = null; S.reviewOpen = false;
+      SN.edit = null;                          // 1.58.0 (#306): a name form open for the old download's save
       eqForget(); oeForget();                  // Equip by hash and Outfit editor caches: an old save's slots must never seed a new one
       dkForget();                              // the kept drafts: asked for again for what is open now, never dropped for it unasked
       const slots = sortedSlots(st);
@@ -1917,7 +2022,8 @@
         Math.ceil((keyBlock(st)?.seconds || 0) / 5), S.keyCheck?.done ? 1 : 0, S.keyCheck?.busy ? 1 : 0,
         (st.users || []).map(u => u.id).join(' '), S.sendTo || '', prepState(st, job, sendTarget(st)), JSON.stringify(st.sendPrep || null)].join(',') : '',
       ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
-      ['pair', 'download', 'send'].includes(view) ? job.status === 'running' : ''].join('|');   // st3: the time hint moves into the job box while it runs
+      ['pair', 'download', 'send'].includes(view) ? job.status === 'running' : '',
+      ['edit', 'send'].includes(view) ? noteSig(st) : ''].join('|');      // 1.58.0 (#306): a save's own name and note   // st3: the time hint moves into the job box while it runs
     if (key === S.mainKey) return;
     const codeShown = !!main.querySelector('[data-signin-code]');
     const newView = view !== S.shownView;
@@ -2145,7 +2251,7 @@
         sub: `<span class="dl-sub">Download date: ${when(r.date)}</span>`, data: ` data-latest="${r.date === latestDate}" data-sent="${sent.has(r.date)}"`});
     };
     const edited = f => card({act: 'saved-edit', id: f.id, icon: 'pc', title: slotLabel(f.name), date: '@' + f.modified,
-      delKind: 'edited', delLabel: `${T(slotLabel(f.name))}, ${dateOf('@' + f.modified)}`,
+      sub: noteOf(f) ? `<span class="dl-sub sn-sub">${noteTag(f, true)}</span>` : '', delKind: 'edited', delLabel: `${T(slotLabel(f.name))}, ${dateOf('@' + f.modified)}`,
       tags: otherPlatform(f.platform) ? [platTag(f.platform)] : []});
     const more = (key, summary, list, open) => `<details class="dl-more" data-keep="${key}" ${S.keep[key] ?? open ? 'open' : ''}><summary>${summary}${n(list.length)}</summary>
         <ul class="dl-list">${list.join('')}</ul></details>`;
@@ -2883,7 +2989,7 @@
       <p class="detail">Choose the save it replaces above. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.</p>
       ${from ? `<p class="detail">Sending a save from an Xbox, VIctory or Whiplash with Data Transfer hasn’t been tested yet.</p>${journey('pick', from, true)}` : ''}
       <dl class="from-to"><div><dt>Your file</dt><dd><span>${slotLabel(returnFile.name)}</span> <span data-no-i18n>(${esc(returnFile.name)})</span></dd></div>
-        <div><dt>Replaces</dt><dd>${target ? `<span>${slotLabel(target.inner)}</span>: <span data-no-i18n>${esc(missionName(target))}</span>` : '<span>Choose a save above.</span>'}</dd></div></dl>
+        <div><dt>Replaces</dt><dd>${target ? `<span>${slotLabel(target.inner)}</span>: <span data-no-i18n>${esc(missionName(target))}</span>${noteTag(target)}` : '<span>Choose a save above.</span>'}</dd></div></dl>
       ${cross ? '<div class="callout">This moves progress between the Autosave and a manual save. Continue in the game loads the Autosave.</div>' : ''}
       <div class="row"><button class="btn${first ? ' primary' : ''}" data-act="attach-local" ${!target || running() ? 'disabled' : ''}>${ic('send', 1)}Use your file in this save</button>
         <button class="btn quiet" data-act="return-cancel">Cancel</button></div>
@@ -3510,6 +3616,7 @@
     const head = `<section class="title-card save-head" aria-labelledby="save-h">
         <div class="sh-meta">${slotTag(s)}${saved(s.savedAt, newest)}${s.modified && !st.localEdit ? '<span class="m">Edited</span>' : ''}</div>
         ${pendingDec(s) ? `<h1 id="save-h">${esc(label(s))}</h1>` : `<h1 id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}
+        ${noteBlock(s, 'head')}
         ${home ? `${st.user?.name ? `<p>PS5 account: <strong>${esc(st.user.name)}</strong></p>` : ''}
         ${st.titleCopy?.several ? `<p>Game copy: <strong>${gtaCopy(st.titleCopy.title, st.titleCopy.region)}</strong></p>` : ''}
         ${pendingDec(s) ? '' : `<p>${moneySummary(s) || 'No money balances in this save'}.${overallOf(s) != null ? ` 100% completion: <strong>${nf2.format(overallOf(s))}%</strong>${afterOf(s) != null ? `, <strong class="gold">${nf2.format(afterOf(s))}%</strong> after your edits` : ''}.` : ''}${isAuto(s) ? ' Continue in the game loads this save.' : ''}${s.modified && !st.localEdit ? ' This save has edits waiting to be sent.' : ''}</p>`}` : ''}</section>`;
@@ -3521,7 +3628,7 @@
     const multi = (st.slots || []).length > 1;     // a file opened on its own is the only save: no row to choose from
     const row = `<div class="saves" role="group" aria-label="Choose a save">${sortedSlots(st).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
-          <span class="k">${slotTag(x)}</span><span class="t" data-no-i18n>${esc(missionName(x))}</span>${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
+          <span class="k">${slotTag(x)}</span><span class="t" data-no-i18n>${esc(missionName(x))}</span>${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
     if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? row : ''}
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
@@ -3567,7 +3674,7 @@
     const s = slotOf(S.slot);
     return `<div class="edit-nav" data-edit-nav>
         <div class="en-row"><button type="button" class="btn small quiet en-back" data-act="tab" data-tab="overview">${ic('chevron-right')}All tasks</button>
-          <span class="en-save">${slotTag(s)}${pendingDec(s) ? `<h1 class="en-t" id="save-h">${esc(label(s))}</h1>` : `<h1 class="en-t" id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}${saved(s.savedAt)}</span></div>
+          <span class="en-save">${slotTag(s)}${pendingDec(s) ? `<h1 class="en-t" id="save-h">${esc(label(s))}</h1>` : `<h1 class="en-t" id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}${noteTag(s)}${saved(s.savedAt)}</span></div>
         <div class="sections" role="tablist" aria-label="What to edit">${SECTIONS.filter(([id]) => id !== 'overview').map(([id, name, icon]) => `
           <button class="round" role="tab" id="tab-${id}" aria-selected="${sel === id}" aria-controls="panel" tabindex="${sel === id ? 0 : -1}" data-act="tab" data-tab="${id}"><span class="disc">${ic(icon)}<span class="tag" data-count="${id}"></span></span><span class="lbl">${name}</span></button>`).join('')}</div></div>`;
   }
@@ -20853,7 +20960,7 @@
     const allList = all.length ? `<div class="panel"><h2 class="h3">All ${total} saves are sent back</h2>
       <p class="detail">Everything the PS5 had for ${esc(st.user?.name || 'this account')} in GTA VI goes back, not only the save you edited. Edited saves carry your changes. The others are sent exactly as downloaded.</p>
       <details class="other-save" data-keep="sendList" ${S.keep.sendList ? 'open' : ''}><summary>${ic('chevron-down')}Show the saves</summary>
-      <ul class="review" style="max-height:none">${all.map(x => `<li><span>${esc(label(x))}${missionName(x) ? `: ${esc(missionName(x))}` : ''}${saved(x.savedAt)}</span><span>${x.modified ? 'edited' : 'unchanged'}</span></li>`).join('')}${total > all.length ? `<li><span>${total - all.length} other file${total - all.length > 1 ? 's' : ''}</span><span>unchanged</span></li>` : ''}</ul></details></div>` : '';
+      <ul class="review" style="max-height:none">${all.map(x => `<li><span>${esc(label(x))}${missionName(x) ? `: ${esc(missionName(x))}` : ''}${noteTag(x)}${saved(x.savedAt)}</span><span>${x.modified ? 'edited' : 'unchanged'}</span></li>`).join('')}${total > all.length ? `<li><span>${total - all.length} other file${total - all.length > 1 ? 's' : ''}</span><span>unchanged</span></li>` : ''}</ul></details></div>` : '';
     if (job.kind === 'restore' && job.status === 'running')
       return `<section class="title-card"><h1>${job.slotFile || Array.isArray(job.slotFiles) ? 'Undo this save’s edits' : 'Undo all edits'}</h1></section>${jobBox('restore')}`;
     if (st.backupReady === false)             // the originals or the edited library don't match their hashes (pull request #34)
@@ -22605,7 +22712,7 @@
     // 1.56.0: a save not decrypted yet is decrypted once it is picked here; Copy edits waits for it
     const waitFor = others.filter(x => S.copyTo[x.file] && pendingDec(x));
     const rows = others.map(x => `<label class="copy-to"><input type="checkbox" data-copy-to="${esc(x.file)}" ${S.copyTo[x.file] ? 'checked' : ''}>
-        <span class="copy-name">${slotTag(x)} <span data-no-i18n>${esc(missionName(x))}</span>${x.modified ? ' <span class="m">Edited</span>' : ''}${saved(x.savedAt, newest)}${S.copyTo[x.file] && decrypting(x) ? ' <span class="m dec-state">Decrypting this save…</span>' : ''}</span></label>${S.copyTo[x.file] && (x.decrypt === 'failed' || x.decryptStale) ? `<button type="button" class="btn small quiet" data-act="decrypt-slot" data-file="${esc(x.file)}">${ic('refresh')}Try again</button>` : ''}`).join('');
+        <span class="copy-name">${slotTag(x)} <span data-no-i18n>${esc(missionName(x))}</span>${noteTag(x)}${x.modified ? ' <span class="m">Edited</span>' : ''}${saved(x.savedAt, newest)}${S.copyTo[x.file] && decrypting(x) ? ' <span class="m dec-state">Decrypting this save…</span>' : ''}</span></label>${S.copyTo[x.file] && (x.decrypt === 'failed' || x.decryptStale) ? `<button type="button" class="btn small quiet" data-act="decrypt-slot" data-file="${esc(x.file)}">${ic('refresh')}Try again</button>` : ''}`).join('');
     return `<div class="copy-panel"><p><strong>Copy this save’s edits to:</strong> Each edit goes to the same thing in the other save: the bank, an ammo type, a stat or a World setting. Anything a save doesn’t have is left out. Garage cars go to the first free spot of each save. Plate changes stay with this save, and so do Equip item by hash and Outfit editor changes (they depend on what each save holds; the Outfit editor’s “Copy to another save” does that one slot at a time).</p>
       <div class="copy-list">${rows}</div>
       <div class="row"><button class="btn small" data-act="copy-all">Pick all</button><button class="btn small quiet" data-act="copy-cancel">Cancel</button>
@@ -22662,10 +22769,10 @@
   }
 
   // the save the bar is about: its slot badge and its title
-  const slotLine = s => `<span class="slot-line">${slotTag(s)} <span data-no-i18n>${esc(missionName(s))}</span></span>`;
+  const slotLine = s => `<span class="slot-line">${slotTag(s)} <span data-no-i18n>${esc(missionName(s))}</span>${noteTag(s)}</span>`;
   // 1.57.0 (pendslot-157, pow4764: "Save edits and the send both stayed on the Autosave" after Manual save 4 was picked):
   // the save Save edits saves to, said next to the button in so many words, and the saves a send-back carries edits for
-  const saveToLine = s => `<span class="slot-line"><span class="slot-to">Saves to:</span> ${slotTag(s)} <span data-no-i18n>${esc(missionName(s))}</span></span>`;
+  const saveToLine = s => `<span class="slot-line"><span class="slot-to">Saves to:</span> ${slotTag(s)} <span data-no-i18n>${esc(missionName(s))}</span>${noteTag(s)}</span>`;
   // edits saved to a save (state.slots[].modified) go back with it until its original is put back (/api/restore with its
   // slot): asked in the bar (S.saveAsk 'undo') or, on the Send back step, for each save sent with edits
   const UNDO_SAVED_ASK = 'The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.';
@@ -23242,12 +23349,12 @@
       if (!box) return;
       for (const other of $$('[data-backup-slots]')) if (other !== box) other.innerHTML = '';
       box.innerHTML = '<p class="loading" role="status">Reading the saves on this computer…</p>';
-      api('/api/offline-backups?' + new URLSearchParams({backup: id})).then(({slots}) => {
+      api('/api/offline-backups?' + new URLSearchParams({backup: id})).then(({slots, notes}) => {
         if (!box.isConnected) return;
         const names = Object.keys(slots || {});
         box.innerHTML = names.length ? `<p class="note">Choose the save to edit.</p><div class="saves wrap">${names.map(name => `
             <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}"><span class="k">${slotLabel(name)}</span>
-              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span></button>`).join('')}</div>`
+              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span>${noteTag({note: notes?.[name]}, true)}</button>`).join('')}</div>`
           : `<p class="note">This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.</p><div class="row">${folderButton(id)}</div>`;
       }).catch(e => { if (box.isConnected) box.innerHTML = problemCard(e, {level: 3}); });
       return;
