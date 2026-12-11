@@ -4781,6 +4781,7 @@ def patch_prepare(slot_file, edits):
     def fill(work):                              # the edited save in the copy, dated now, with the encrypt's checks
         (work / slot['inner']).write_bytes(data)
         when = date_edited(work, slot['file'])
+        fresh_revision(work, slot['file'], when)
         prepare_encrypt(work, slot)
         return when
     # 1.57.0: made whole beside it (stage_folder), checks and all, and put in place with what the edits were only by
@@ -4812,6 +4813,23 @@ def date_edited(mod, name):
     write_whole(path, out)
     log('Edited save %s dated %s, so the game lists it as the newest save.' % (name, savetimes.iso(when) or when))
     return when
+
+
+def fresh_revision(mod, name, when):
+    """1.58.0, Experimental, off unless SAVEGARAGE_FRESH_REVISION=1 (research cloudsize-158, GitHub #218 and #319): the
+    edited save's param.sfo given a new SAVEDATA_REVISION, its PARAMS time when (date_edited's, else now) and its commit
+    count one more, as a game save gives it (encsave.refresh_revision). Without it a send-back keeps the revision of the
+    save it was made from with other contents, which may be why a PS Plus cloud copy made after it won't download back
+    (CE-107174-0). Logged while it is on; nothing else changes. Returns refresh_revision's info, or None."""
+    if not encsave.fresh_revision_on():
+        return None
+    try:
+        info = encsave.refresh_revision(str(mod), when)
+    except (OSError, encsave.EncSaveError) as e:
+        log('Save revision of %s: kept as it was (%s).' % (name, getattr(e, 'detail', None) or type(e).__name__))
+        return None
+    log(encsave.revision_line(name, info))
+    return info
 
 
 ENCRYPT_PENDING = '.encrypt-pending'           # in a download's mod/: that save's edits wait to be encrypted (1.56.0)
