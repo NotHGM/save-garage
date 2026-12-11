@@ -83,12 +83,18 @@ class Engine(unittest.TestCase):
         self.assertFalse(modified[AUTO])
 
     def test_all_saves_saves_the_manual_save_and_names_the_autosave(self):
-        # the Autosave first, as the page lists it: the manual save after it is still saved
+        # the Autosave first, as the page lists it: the manual save after it is still saved. 1.57.0 (autosavebig-157):
+        # the job ends done, the Autosave named in job.skipped (test_autosavebig_157 has the rest)
         job, modified = self.run_with(lambda: app.job_patch_many([(AUTO, {'items': {}}), (MANUAL, {'items': {}})]))
-        self.assertEqual((job['status'], job['error']['code'], job['error']['slot']), ('error', 'save_autosave_too_big', AUTO))
-        self.assertIn('(save 1 of 2: %s)' % AUTO, job['error']['detail'])
-        self.assertEqual(job['slotCount'], 2)                  # the page says the Autosave's copy didn't fit
+        self.assertEqual((job['status'], job['error'], job['stage']), ('done', None, 'ready_to_upload'))
+        self.assertEqual([(x['file'], x['code']) for x in job['skipped']], [(AUTO, 'save_autosave_too_big')])
+        self.assertIn('(save 1 of 2: %s)' % AUTO, job['skipped'][0]['detail'])
         self.assertEqual(modified, {AUTO: False, MANUAL: True})
+
+    def test_the_autosave_alone_in_all_saves_still_fails(self):
+        job, modified = self.run_with(lambda: app.job_patch_many([(AUTO, {'items': {}})]))
+        self.assertEqual((job['status'], job['error']['code'], job['error']['slot']), ('error', 'save_autosave_too_big', AUTO))
+        self.assertEqual(modified, {AUTO: False, MANUAL: False})
 
     def test_another_refusal_still_stops_the_job(self):
         def apply(data, edits):
@@ -126,9 +132,9 @@ class RealSaves(unittest.TestCase):
             self.assertEqual([s['sizeLimit'] for s in slots], [savedit.AUTOSAVE_MAX, None])
             with patch.dict(app.STATE, {'session': str(sess), 'slots': slots, 'localEdit': False}), patch.dict(app.JOB), \
                     patch.object(app, 'encrypt_and_import'), patch.object(app, 'stage'):
-                with self.assertRaises(app.Fail) as e:
-                    app.job_patch_many([(AUTO, {'items': choice}), (MANUAL, {'items': choice})])
-                self.assertEqual((e.exception.code, e.exception.slot), ('save_autosave_too_big', AUTO))
+                app.job_patch_many([(AUTO, {'items': choice}), (MANUAL, {'items': choice})])   # done: the Autosave skipped (1.57.0)
+                self.assertEqual([(x['file'], x['code']) for x in app.JOB['skipped']], [(AUTO, 'save_autosave_too_big')])
+                self.assertGreater(app.JOB['skipped'][0]['size'], savedit.AUTOSAVE_MAX)
                 self.assertEqual([s['modified'] for s in slots], [False, True])
                 slots[1]['modified'] = False
                 app.job_patch(MANUAL, {'items': choice})            # Save edits to this save, on the manual save alone
@@ -175,7 +181,7 @@ class Page(unittest.TestCase):
         self.assertIn("a === 'save-all-but-auto'", JS)
         self.assertIn("if (a === 'drop-auto')", JS)
         # with the Autosave open, its note offers the copy to a manual save; with a manual save open it doesn't show
-        self.assertIn("tooBig(job.error?.code) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')", JS)
+        self.assertIn("(job.status === 'error' && tooBig(job.error?.code) || skip) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')", JS)
 
     def test_translated_without_em_dashes(self):
         texts = ['The Autosave (memory.dat) would get too big to send back: at most {0} bytes fit. Make these edits on a manual save instead, or add fewer items.',

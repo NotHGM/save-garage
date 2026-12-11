@@ -1752,6 +1752,7 @@ def start_job(kind, fn, slots=None):
             raise Fail('busy')
         JOB.update(id=JOB['id'] + 1, kind=kind, status='running', stage='starting', needPower=False, progress=None, error=None, hint=None, accounts=None,
                    wait=None, log=[], slotFile=None, slotFiles=list(slots) if slots else None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
+                   skipped=None, saved=None,
                    started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None,
                    ps5=None, activeMono=time.monotonic())
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
@@ -1782,6 +1783,8 @@ def start_job(kind, fn, slots=None):
         error = {'code': code, 'detail': scrub(detail)[:300]}
         if code == 'disk_full' and info:        # the bytes free on the data folder's drive, and what Save Garage asks for
             error.update({k: info[k] for k in ('free', 'need') if k in info})
+        if code == 'save_autosave_too_big' and info:  # how big the Autosave would get, and its limit (patch_prepare)
+            error.update({k: info[k] for k in ('size', 'limit') if isinstance(info.get(k), int)})
         if code == 'data_path_missing' and info:  # the folder that wasn't there and how long its path was (path_fail)
             error.update({k: info[k] for k in PATH_INFO if k in info})
         if slot:                                # the save the refusal is about (Fail.slot)
@@ -4515,11 +4518,18 @@ ENCRYPT_AT_ONCE = 2
 
 def job_patch_many(items):
     """Several saves' edits in one job (issue #27). A save whose edits change nothing is passed over. An Autosave that
-    would get too big (save_autosave_too_big) is passed over too: the other saves are still saved, and the job ends with
-    that refusal, naming the Autosave (1.51.0: a manual save's edits copied to the Autosave by Copy to other saves stopped
-    "Save edits to all saves" before the manual save was saved). Any other refusal stops the job there, and the saves
-    before it stay saved. 1.56.0: the edits are applied and kept, and each save's checks run (patch_finish); the saves
-    are encrypted once, when they are sent back (encrypt_pending)."""
+    would get too big (save_autosave_too_big) is passed over too: the other saves are still saved (1.51.0: a manual
+    save's edits copied to the Autosave by Copy to other saves stopped "Save edits to all saves" before the manual save
+    was saved). Any other refusal stops the job there, and the saves before it stay saved. 1.56.0: the edits are applied
+    and kept, and each save's checks run (patch_finish); the saves are encrypted once, when they are sent back
+    (encrypt_pending).
+
+    1.57.0 (autosavebig-157; rkebk23, Discord, 1.56.0 on PS5: "2382144 bytes, at most 2080000 (save 2 of 2)"): when
+    another save was saved, an Autosave passed over for its size no longer fails the job. It ends done, ready to send,
+    with the Autosave in JOB['skipped'] ({'file', 'code', 'detail', 'size', 'limit'}) and the saves saved in
+    JOB['saved']: nothing was written for the Autosave, its edits stay a draft on the page, and it is sent as it was
+    (unedited, or with the edits saved to it before). The job's log says which saves were saved, which were passed over
+    and why (the page's Show details). With no other save saved, the job still ends with the Autosave's refusal."""
     if len(items) == 1:                          # one save: as Save edits does it
         return _patch_one_of_many(items)
     done, local, too_big, failure = [], False, None, None
@@ -4550,11 +4560,20 @@ def job_patch_many(items):
         xbox_sync()                              # Xbox cloud saves: the ones saved go into the download, once (1.53.0)
     if failure is not None:
         raise failure
-    if too_big:                                  # slotCount stays: the page says the Autosave's part of several saves didn't fit
-        stage('ready_to_upload' if done else 'patching', slotFile=None, slotIndex=None)
+    if too_big and not done:                     # slotCount stays: the page says the Autosave's part of several saves didn't fit
+        stage('patching', slotFile=None, slotIndex=None)
         raise too_big
     if not done:
         raise Fail('no_change')
+    if too_big:                                  # the others saved: done, the Autosave passed over (1.57.0)
+        skipped = {'file': too_big.slot, 'code': too_big.code, 'detail': scrub(too_big.detail)[:300],
+                   'size': too_big.info.get('size'), 'limit': too_big.info.get('limit', savedit.AUTOSAVE_MAX)}
+        for f in done:
+            log('Saved: %s' % f)
+        log('Not saved: %s, %s (%s); its edits stay unsaved on the page, and it is sent without them'
+            % (too_big.slot, too_big.code, too_big.detail))
+        with LOCK:
+            JOB.update(skipped=[skipped], saved=list(done))
     stage('ready_to_upload', slotFile=None, slotIndex=None, slotCount=None)
 
 
@@ -4615,7 +4634,8 @@ def patch_prepare(slot_file, edits):
         raise Fail('no_change')
     if slot['file'] == savedit.AUTOSAVE_FILE and len(data) > savedit.AUTOSAVE_MAX:
         # the Autosave goes back into a fixed 2 MiB chives.dat; past this it may not fit a re-pack without compression
-        raise Fail('save_autosave_too_big', '%d bytes, at most %d' % (len(data), savedit.AUTOSAVE_MAX), slot=slot['file'])
+        raise Fail('save_autosave_too_big', '%d bytes, at most %d' % (len(data), savedit.AUTOSAVE_MAX), slot=slot['file'],
+                   info={'size': len(data), 'limit': savedit.AUTOSAVE_MAX})
     if STATE.get('localEdit'):
         folder = sess / 'edited'
         folder.mkdir(exist_ok=True)

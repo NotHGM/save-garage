@@ -8600,5 +8600,14 @@
 "Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "Save Garage 请 Windows 打开 Xbox 应用，但 Windows 在你的 Windows 账户下找不到它。它没有安装，或者安装已损坏。Save Garage 需要 Xbox 应用才能访问你的 Xbox 云存档。",
 "Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "从开始菜单打开 Xbox 应用，并用你玩 GTA VI 的账户登录。",
 "Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "Windows 在你的 Windows 账户下找不到 Xbox 应用。请从 Microsoft Store 安装或更新 Xbox 应用和 Gaming Services，重启电脑，打开一次 Xbox 应用并登录，然后再试一次。",
-"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "你也可以右键点击时钟旁边的 Save Garage 图标，然后选择“Open in your browser”。使用期间请保持这个窗口打开。"
+"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "你也可以右键点击时钟旁边的 Save Garage 图标，然后选择“Open in your browser”。使用期间请保持这个窗口打开。",
+"Saved, except the Autosave": "已保存，自动存档除外",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5 ({0} of at most {1} bytes). Your other saves are saved and ready to send.": "你对自动存档的修改没有保存：保存后它对 PS5 来说会太大（{0} 字节，最多 {1} 字节）。你的其他存档已保存，可以传回。",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5 ({0} of at most {1} bytes).": "你对自动存档的修改没有保存：保存后它对 PS5 来说会太大（{0} 字节，最多 {1} 字节）。",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5. Your other saves are saved and ready to send.": "你对自动存档的修改没有保存：保存后它对 PS5 来说会太大。你的其他存档已保存，可以传回。",
+"Your edits to the Autosave weren’t saved: they would make it too big for the PS5.": "你对自动存档的修改没有保存：保存后它对 PS5 来说会太大。",
+"Your other saves are saved and ready to send.": "你的其他存档已保存，可以传回。",
+"Send without the Autosave": "不带自动存档传回",
+"Undo some Autosave edits": "撤销部分自动存档修改",
+"Make a manual save in the game and edit that instead: manual saves have more room.": "在游戏中手动存档，改为编辑那个存档：手动存档的空间更大。"
 }
