@@ -703,8 +703,8 @@ the Money tab keeps in step (`protected`, their base indexes, found by name as t
 Everything the Completion tab shows, one key per part: `stunts`, `compendium`, `discovery`, `challenges`, `gyms`,
 `activities`, `checklist` (the game's 100% checklist: `lines` with `key`, `label`, `section`, `value`, `of`, `percent`,
 `weight`, `grade`, `module`, `done`, plus `overall`), `tasks`, `gangs`, `robberies`, `fencing`, `activities2`, `hoops`,
-`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros` and, on a PS5 save,
-`sidemissions`. A part a save can't show yet (an early save lacks some records) is `null`, and
+`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros`, `encounters` and, on a PS5
+save, `sidemissions`. A part a save can't show yet (an early save lacks some records) is `null`, and
 `errors` says why, so the other parts still work.
 
 Each checklist line also says whether the item data behind it agrees with it, so a line set on its own (by a
@@ -1713,6 +1713,23 @@ with `id`, `name` and `seen`), `seen`, `missing` and `problem`. The edit adds a 
 the game writes one, for each shop the list lacks, after the rows already there or in place of the game's empty row.
 No row is removed or changed. Without `"experimental": true` it is refused with `experimental_off`; a list in a shape
 the game doesn't write with `layout_changed`. Experimental, not tested on a PS5.
+
+### Street encounters (Completion tab, experimental, 1.58.0, GitHub #193)
+
+```jsonc
+"completion": {"encounters": {"experimental": true, "families": ["3a4319f1"]}}
+```
+
+`encounters` in GET /api/completion reads Cooldowns' FamilyCooldowns (FamilyNames, ExpireTimes, VariationIndices,
+Categories): `families` (the Dumpster Lawyer `3a4319f1` always, the other families with a known script name when the
+save has records of them), each with `id`, `script`, `name`, `tested` (`"xbox"` or `null`), `records`, `never`
+(ExpireTimes 4294967295, never ends), `timed`, `free`, `canReset`, `rows` (`index`, `variation`, `category`,
+`expires`, `state`) and `engagement` (FamilyEngagement's `attract`, `engage`, `exhaust`, read only); `records`,
+`unnamed` (`families`, `records` with no known name, never offered) and `problem`. The edit sets ExpireTimes to 0 on
+every record of each family picked that holds 4294967295. No record is added or removed, a running cooldown keeps its
+time, FamilyEngagement and everything else stay as they are. The log lists each record changed. Without
+`"experimental": true` it is refused with `experimental_off`, a family not offered with `not_offered`. Experimental:
+the Dumpster Lawyer was tested on an Xbox by a player (he came back), nothing on a PS5.
 
 ### Robberies (Completion tab)
 

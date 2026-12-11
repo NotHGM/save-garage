@@ -3822,6 +3822,8 @@
                          fogLeave: `<span class="risk caution">${sign('caution')}Trophy tested on a PS5, the fog fix not yet</span>`,   // fog.py leave one region (1.50.0)
                          reported: `<span class="risk caution">${sign('caution')}Experimental: reported working on PS5 by players</span>`,
                          nexus: `<span class="risk caution">${sign('caution')}Experimental: the save loads on a PS5 (tested by NexusRisen)</span>`,   // sidemissions.py
+                         ps5Player: `<span class="risk caution">${sign('caution')}Experimental: tested on a PS5 by a player</span>`,   // stunt challenges on the map (#231)
+                         xboxPlayer: `<span class="risk caution">${sign('caution')}Experimental: tested on an Xbox by a player</span>`,   // encounters.py (#193)
                          tpOnce: `<span class="risk caution">${sign('caution')}Experimental, doesn’t fully work yet</span>`,   // Teleport (teleport.py PS5 TEST, ROAD DECKS)
                          platform: `<span class="risk caution">${sign('caution')}Experimental, not tested yet</span>`,   // saves from other platforms
                          stacks: `<span class="risk caution">${sign('caution')}May not be spendable</span>`,
@@ -3963,9 +3965,11 @@
   const rrCount = c => c?.rangeRewards?.give ? 1 : 0;
   // the stuck story mission fix (storyblock.py, 1.58.0): one change per mission
   const sbCount = c => (c?.storyBlock?.missions || []).length;
-  const compCount = (c, file) => partCount(c) + meCount(c) + sfCount(c) + hwCount(c) + hpCount(c) + siCount(c) + rrCount(c) + sbCount(c) + (c?.awards ? 1 : 0) + cheatPick(c?.cheats, S.comp[file]?.cheats).filter(Boolean).length;
+  // the street encounter resets (encounters.py, 1.58.0, #193): one change per encounter
+  const ecCount = c => (c?.encounters?.families || []).length;
+  const compCount = (c, file) => partCount(c) + meCount(c) + sfCount(c) + hwCount(c) + hpCount(c) + siCount(c) + rrCount(c) + sbCount(c) + ecCount(c) + (c?.awards ? 1 : 0) + cheatPick(c?.cheats, S.comp[file]?.cheats).filter(Boolean).length;
   // what the checklist preview works with: the cheats, the missed events and the story fixes change no 100% line, so they're left out of it
-  const checklistPicks = c => Object.fromEntries(Object.entries(c || {}).filter(([k]) => k !== 'cheats' && k !== 'missedEvents' && k !== 'storyFixes' && k !== 'hideoutWatches' && k !== 'heistPrep' && k !== 'shopIntros' && k !== 'rangeRewards' && k !== 'storyBlock' && k !== 'awards'));
+  const checklistPicks = c => Object.fromEntries(Object.entries(c || {}).filter(([k]) => k !== 'cheats' && k !== 'missedEvents' && k !== 'storyFixes' && k !== 'hideoutWatches' && k !== 'heistPrep' && k !== 'shopIntros' && k !== 'rangeRewards' && k !== 'storyBlock' && k !== 'encounters' && k !== 'awards'));
   // World edits: each key is one change, except a character's object ({meter, skills, profile, vest}), where each counts,
   // and the levels and capacities ({lucia: {muscle, cardio, focus}, jason: {...}}), where each value counts
   // (1.55.0: phone contacts count one per contact put back or added)
@@ -18550,7 +18554,7 @@
   function compExpOn(file) {
     if (!(file in S.compExp)) S.compExp[file] = !!compExpKept()[file];
     const c = S.drafts[file]?.completion;
-    return S.compExp[file] || !!S.stuntTick?.[file]?.size || !!(c?.sidemissions?.experimental || c?.gangs?.experimental
+    return S.compExp[file] || !!S.stuntTick?.[file]?.size || !!(c?.sidemissions?.experimental || c?.gangs?.experimental || c?.encounters?.experimental
       || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback', 'magstyleunlock', 'magstylesback'].includes(x)));
   }
   function compExpSet(file, on) {
@@ -19364,7 +19368,8 @@
         <div class="inputs">${ctl}<ul class="hp-steps">${(C.rewards || []).map(row).join('')}</ul></div></div></div></div>`;
   }
 
-  // ---- stunt challenges on the map (1.57.0, GitHub #231, experimental): the map's card for a stunt jump is its challenge
+  // ---- stunt challenges on the map (1.57.0, GitHub #231, experimental; 1.58.0: tested on a PS5 by obossip-pixel, the
+  // boxes and Par Time Beaten showed ticked on the game's map, so riskTag('ps5Player')): the map's card for a stunt jump is its challenge
   // with a tick box, for a base jump Par Time Beaten. The game ticks it with completionstate 3 (savedit.STUNT_OPTIONS),
   // which Mark all done (1) leaves empty. GET /api/completion's stunts.groups[] carry doneExtra (ticked), extraOption
   // and markedUnticked; the picks are S.stuntTick[file] (type ids), sent to /api/stunt-edits as its options by
@@ -19387,10 +19392,45 @@
     };
     const repair = again && exp && !(again.choice.groups || []).every(g => tick.has(g))
       ? `<div class="row"><span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="stunt-tick-again">Apply again</button><small class="tested">Save Garage marked some of these done without the tick on the map.</small></div>` : '';
-    return `<div class="group"><div class="section-head"><h3>Stunt challenges on the map</h3>${riskTag('experimental')}
-        <p><span>On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.</span> <span>The game ticks it when you land the jump with its challenge, or beat the par time.</span> <span>Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.</span> <span>This ticks the box the way the game records it, and marks the stunt done too.</span> <span>Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.</span> <span>Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.</span> <span>Experimental: not tested on a PS5 yet.</span> <span>Keep a copy of your save.</span></p></div>
+    return `<div class="group"><div class="section-head"><h3>Stunt challenges on the map</h3>${riskTag('ps5Player')}
+        <p><span>On the game’s map, each stunt jump shows its challenge with a tick box, and each base jump shows Par Time Beaten.</span> <span>The game ticks it when you land the jump with its challenge, or beat the par time.</span> <span>Mark all done counts a stunt as done the way landing it does, so the game’s Stunts progress reads it done while the box on the map stays empty.</span> <span>This ticks the box the way the game records it, and marks the stunt done too.</span> <span>Top speed, distance and best time stay at 0, because Save Garage doesn’t make up a run you didn’t do.</span> <span>Under-the-bridge and knife flights are left as they are, because no save shows how the game records their challenges.</span> <span>Tested on a PS5 by obossip-pixel: the challenge boxes and Par Time Beaten showed ticked on the game’s map.</span> <span>Keep a copy of your save.</span></p></div>
         ${exp ? '' : cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}${repair}
         <div class="fields">${c.groups.filter(g => STUNT_TICK[g.id] && g.count).map(row).join('')}</div></div>`;
+  }
+
+  // ---- street encounters that won't come back (engine/encounters.py, 1.58.0, GitHub #193, experimental): the game
+  // gives every record of an encounter family a cooldown that never ends (ExpireTimes 4294967295) once it's done, and
+  // AnthonyDB90 brought the Dumpster Lawyer back on an Xbox by setting his six to 0. GET /api/completion carries
+  // 'encounters' (the Dumpster Lawyer always, the other named families when the save has them); picks go in
+  // draftOf(file).completion.encounters as {experimental: true, families: [ids]}, only with Experimental on, and change
+  // no 100% line. The families' names are the game's script names, never translated; the Dumpster Lawyer is the name players know him by
+  const ecResettable = C => (C && !C.problem ? C.families || [] : []).filter(f => f.canReset);
+  function encounterReset(s) {
+    const C = S.comp[s.file].encounters;
+    if (!C) return '<p class="note">This part of the save can’t be read yet.</p>';
+    if (C.problem) return `<div class="callout">${esc(ERR['save_' + C.problem] || ERR.save_layout_changed)}</div>`;
+    const exp = compExpOn(s.file), picked = new Set(draftOf(s.file).completion.encounters?.families || []);
+    const row = f => {
+      const on = picked.has(f.id);
+      const now = !f.records ? 'No records of it in this save yet: it hasn’t come up, so there is nothing to reset.'
+        : `Records in this save: ${nf.format(f.records)}. Never ending: ${nf.format(f.never)}. Running out on their own: ${nf.format(f.timed)}. Free: ${nf.format(f.free)}.`;
+      const ctl = !f.canReset ? (f.records ? `<span class="note">${esc('Nothing to reset: it can come back on its own.')}</span>` : '')
+        : !exp ? ''
+        : `<label class="toggle"><input type="checkbox" role="switch" data-act="enc-pick" data-family="${esc(f.id)}" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${esc('Reset the cooldowns that never end')}</label>`
+          + (on ? `<span class="note">${esc('Will be reset. Save edits to apply it.')}</span>` : '');
+      const lines = [`FamilyNames ${parseInt(f.id, 16)} (0x${f.id}, ${f.script})`,
+        ...f.rows.map(r => `record ${r.index}: VariationIndices ${r.variation}, Categories ${r.category}, ExpireTimes ${r.expires}${r.state === 'never' ? ' -> 0' : ' (stays)'}`),
+        ...(f.engagement ? [`FamilyEngagement: AttractCounts ${f.engagement.attract}, EngageCounts ${f.engagement.engage}, ExhaustCounts ${f.engagement.exhaust} (stay)`] : [])];
+      const details = f.records ? `<details class="cp3-details"><summary>Show details</summary><pre data-no-i18n>${esc(lines.join('\n'))}</pre></details>` : '';
+      return `<div class="field"><div class="name"><span data-no-i18n>${esc(f.name)}</span> ${f.tested === 'xbox' ? riskTag('xboxPlayer') : riskTag('caution')}<span class="help">${esc(now)}</span>${details}</div>
+        <div class="inputs">${ctl}</div></div>`;
+    };
+    const un = C.unnamed?.families || 0;
+    return `<div class="group"><div class="section-head"><h3>Street encounters</h3>${riskTag('xboxPlayer')}
+        <p><span>Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.</span> <span>This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.</span> <span>Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.</span> <span>Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.</span> <span>The other encounters are listed by their names in the game’s scripts, and none of them is tested.</span> <span>Keep a copy of your save.</span></p></div>
+        ${exp ? '' : cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}
+        <div class="fields">${C.families.map(row).join('')}</div>
+        ${un ? `<p class="note">${esc(un === 1 ? '1 more kind of encounter in this save has no known name, so it isn’t offered.' : `${nf.format(un)} more kinds of encounter in this save have no known name, so they aren’t offered.`)}</p>` : ''}</div>`;
   }
 
   // a fold of the tab, drawn as a card: its title, and its state in plain words so it needn't be opened to know
@@ -19422,6 +19462,7 @@
     const rr = C.rangeRewards, rrPick = !!d.rangeRewards?.give;
     const sbC = C.storyBlock, sbOk = sbStuck(sbC).some(m => m.canFix), sbPick = !!d.storyBlock?.missions?.length;
     const stLeft = C.stunts ? stuntTicksLeft(s.file) : 0, stPick = !!S.stuntTick[s.file]?.size, stAgain = !!C.again?.stuntTicks;
+    const ec = C.encounters, ecOk = ecResettable(ec).length, ecPick = !!d.encounters?.families?.length;
     return `<section class="cp3-exp" aria-labelledby="cp3-exp-h">
         <div class="cp3-exp-head"><h3 id="cp3-exp-h">Experiments</h3>${expMark()}</div>
         <p class="cp3-risk">${sign('caution')}<span>Not fully tested on a PS5 yet. They may do nothing in the game, or need a fix later. Keep a copy of your save.</span></p>
@@ -19439,6 +19480,7 @@
         ${si ? cp3Fold('compShopIntros', S.keep.compShopIntros ?? siPick, 'Mod shop intros', si.problem ? '' : !si.missing ? 'All recorded as seen' : exp ? `${nf.format(si.missing)} not seen yet` : 'Only with Experimental on', shopIntros(s), siPick) : ''}
         ${rr ? cp3Fold('compRangeRewards', S.keep.compRangeRewards ?? (rrPick || !!rr.canGive), 'Shooting range rewards', rr.problem ? '' : !rr.missing ? 'All given' : exp ? `${nf.format(rr.missing)} not given yet` : 'Only with Experimental on', rangeRewards(s), rrPick) : ''}
         ${C.stunts ? cp3Fold('compStuntTicks', S.keep.compStuntTicks ?? (stPick || stAgain), 'Stunt challenges on the map', !stLeft ? 'All ticked' : stAgain ? 'A repair is offered for this save' : exp ? `${nf.format(stLeft)} not ticked yet` : 'Only with Experimental on', stuntTicks(s), stPick) : ''}
+        ${ec ? cp3Fold('compEncounters', S.keep.compEncounters ?? ecPick, 'Street encounters', ec.problem ? '' : !ecOk ? 'Nothing to reset in this save' : !exp ? 'Only with Experimental on' : ecOk === 1 ? '1 can be reset' : `${nf.format(ecOk)} can be reset`, encounterReset(s), ecPick) : ''}
         </div></section>`;
   }
 
@@ -21750,7 +21792,7 @@
     fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events',
-    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
+    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badRequestMessage(part, field) {
     const p = String(part);
@@ -23354,6 +23396,7 @@
       ...(cp.heistPrep?.intel ? [{label: 'Story fix: Monty’s intel (The Cartel Heist)', value: '', newValue: 'added'}] : []),
       ...(cp.shopIntros?.mark ? [{label: 'Mod shop intros seen (experimental)', value: S.comp[s.file]?.shopIntros?.seen ?? '', newValue: S.comp[s.file]?.shopIntros?.shops?.length ?? 'all'}] : []),
       ...(cp.rangeRewards?.give ? [{label: 'Shooting range rewards given (experimental)', value: S.comp[s.file]?.rangeRewards?.given ?? '', newValue: S.comp[s.file]?.rangeRewards?.total ?? 'all'}] : []),
+      ...(cp.encounters?.families || []).map(id => { const f = S.comp[s.file]?.encounters?.families?.find(x => x.id === id); return {label: 'Street encounter reset: ' + (f?.name || id) + ' (experimental)', value: f ? f.never : '', newValue: 0}; }),
       ...(cp.storyBlock?.missions || []).map(id => ({label: 'Stuck mission fix: ' + (S.comp[s.file]?.storyBlock?.missions?.find(m => m.id === id)?.title || id), value: '', newValue: 'its items removed'})),
       ...(cp.hideoutWatches?.locations || []).map(o => ({label: 'Hideout watch repair: ' + (S.comp[s.file]?.hideoutWatches?.locations?.find(x => x.owner === o)?.label || o), value: '', newValue: 'watch removed'})),
       ...Object.entries(cp.hideoutWatches?.watches || {}).filter(([, v]) => v.length).map(([o, v]) => ({label: 'Hideout watch repair: ' + (S.comp[s.file]?.hideoutWatches?.locations?.find(x => x.owner === o)?.label || o), value: '', newValue: v.length + ' watches removed'})),
@@ -23590,6 +23633,7 @@
       compExpSet(S.slot, b.checked);
       if (!b.checked && draftOf(S.slot).completion.sidemissions) { delete draftOf(S.slot).completion.sidemissions; renderPending(); renderCounts(); }
       if (!b.checked && draftOf(S.slot).completion.shopIntros) { delete draftOf(S.slot).completion.shopIntros; renderPending(); renderCounts(); }   // shopintros.py
+      if (!b.checked && draftOf(S.slot).completion.encounters) { delete draftOf(S.slot).completion.encounters; renderPending(); renderCounts(); }   // encounters.py
       if (!b.checked && draftOf(S.slot).completion.rangeRewards) { delete draftOf(S.slot).completion.rangeRewards; renderPending(); renderCounts(); }   // rangerewards.py
       if (!b.checked && S.stuntTick[S.slot]?.size) { const f = S.slot; S.stuntTick[f] = new Set(); setStunts(f, [...(S.stuntSel[f] || [])], []); }   // #231
       if (!b.checked && draftOf(S.slot).completion.gangs?.clear_found) { setGangClear(S.slot, [], true); }
@@ -24165,6 +24209,13 @@
     if (a === 'si-mark') {                      // mod shop intros recorded as seen, or the pick taken back (shopintros.py)
       const d = draftOf(S.slot).completion;
       if (b.checked && compExpOn(S.slot)) d.shopIntros = {experimental: true, mark: 'all'}; else delete d.shopIntros;
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
+    if (a === 'enc-pick') {                     // a street encounter's never-ending cooldowns reset, or not (encounters.py, #193)
+      const d = draftOf(S.slot).completion, id = b.dataset.family;
+      const fams = (d.encounters?.families || []).filter(x => x !== id).concat(b.checked && compExpOn(S.slot) ? [id] : []);
+      if (fams.length) d.encounters = {experimental: true, families: fams}; else delete d.encounters;
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
