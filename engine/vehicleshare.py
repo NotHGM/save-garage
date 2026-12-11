@@ -1307,6 +1307,11 @@ def prepare(entry):
         target = ('spot', entry['spot'])
     else:
         target = ('auto', None)
+    rows = [(int(a, 16), int(s, 16), eq, q) for a, s, eq, q in car['rows']]
+    if m['trunk'] and not any(sl == g.S_TRUNK & M32 for _a, sl, _e, _q in rows):
+        # POLICE TRUNKS (garage.py, 1.59.1): a code with no trunk row (a car added before 1.57.0, a police look before
+        # 1.59.1) goes in with the trunk row an add of the model gets, so a bag can be stowed in it
+        rows.append((g.TRUNK_ITEM[m['trunk']] & M32, g.S_TRUNK & M32, False, 1))
     return {'car': car, 'model': mh, 'build': build, 'plate': p8, 'keep_plate_words': keep,
-            'rows': [(int(a, 16), int(s, 16), eq, q) for a, s, eq, q in car['rows']],
+            'rows': rows,
             'n1': int(car['name'][0], 16), 'n2': int(car['name'][1], 16), 'target': target}

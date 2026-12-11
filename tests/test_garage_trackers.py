@@ -247,11 +247,20 @@ class ThePS5TestedPoliceCars(unittest.TestCase):
     def test_new_add_is_the_tested_save_with_the_tracker_taken_out(self):
         s2, s3, s4 = (open(PS5TEST + 'step%d.jsav' % i, 'rb').read() for i in (2, 3, 4))
         for base, tested, mh, spot, kind in ((s2, s3, TEMPESTA, '01c675fb:0', 'advanced'), (s3, s4, BUFFALO6, '01c675fb:1', 'integrated')):
-            new, _ = garage.apply(base, {'add': [{'model': '%08x' % mh, 'spot': spot, 'record': 'donor', 'police': True}]})
+            add = {'add': [{'model': '%08x' % mh, 'spot': spot, 'record': 'donor', 'police': True}]}
+            # POLICE TRUNKS (1.59.1): the tested police '19 Buffalo had no trunk row; with the model's trunk left out the
+            # add is still the tested car less its tracker, and the real add is that car plus exactly the trunk row
+            with mock.patch.dict(garage.MODELS[mh], {'trunk': None if mh == BUFFALO6 else garage.MODELS[mh]['trunk']}):
+                new, _ = garage.apply(base, add)
             hit = [v for v in cars(tested) if v['model'] == '%08x' % mh and v['trackerKind']]
             self.assertEqual([(v['trackerKind'], v['trackerEdit']) for v in hit], [(kind, True)])
             fixed, log = garage.apply(tested, {'untrack': [hit[0]['key']]})
             self.assertTrue(same_save(fixed, new), '%08x' % mh)
+            now, _ = garage.apply(base, add)
+            (_r0, k0), (_r1, k1) = new_row(base, new), new_row(base, now)
+            extra = [(garage.TRUNK_ITEM[4], garage.S_TRUNK, False)] if mh == BUFFALO6 else []
+            self.assertEqual(k1, sorted(k0 + extra), '%08x' % mh)
+            self.assertEqual(changed_sections(new, now), {money.SEC_INV} if extra else set(), '%08x' % mh)
             self.assertEqual((log[0]['words'], log[0]['rows']), (0, 1) if mh == TEMPESTA else (1, 0))
 
 
@@ -469,8 +478,9 @@ class PoliceLookIsThePlainCarButTheParts(unittest.TestCase):
         drop = (garage.G, garage.V_SERIAL, garage.V_KEY)
         self.assertEqual({k: x for k, x in rp['cols'].items() if k not in drop},
                          {k: x for k, x in rn['cols'].items() if k not in drop})
-        # 1.57.0: the plain car has its model's trunk (TRUNKS OF ADDED CARS); the police look keeps the PS5-tested rows
-        self.assertEqual(kp, [k for k in kn if k[1] != garage.S_TRUNK])
+        # 1.59.1 (POLICE TRUNKS): the police look has the plain car's rows, its model's trunk among them
+        self.assertEqual(kp, kn)
+        self.assertIn((garage.TRUNK_ITEM[4], garage.S_TRUNK, False), kp)
         self.assertEqual(changed_sections(base, pol), changed_sections(base, plain))
         self.assertNotIn(garage.SEC_TRACK, changed_sections(base, pol))
         self.assertFalse({gt.SEC_UNLOCK, gt.SEC_AO, gt.SEC_SCP} & changed_sections(base, pol))

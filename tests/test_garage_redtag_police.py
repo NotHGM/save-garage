@@ -202,7 +202,7 @@ class Police(unittest.TestCase):
     def test_buffalo_gets_the_usual_rows(self):
         rows, recs = self.add(BUFFALO6)
         kids = [(r[garage.I], r[garage.S], r[garage.F]) for r in rows if r['list'] == 1]
-        self.assertEqual(kids, garage._vehicle_child_rows(BUFFALO6, True))           # a police look: no 1.57.0 trunk
+        self.assertEqual(kids, garage._vehicle_child_rows(BUFFALO6))                 # POLICE TRUNKS: the plain car's rows
         (key, d, _plate, _number), = recs
         words = garage.record_words(garage._record_raw_bytes(d, key=key)[0])
         self.assertEqual(len(words), 156)                                           # the patrol car's 157 less its
