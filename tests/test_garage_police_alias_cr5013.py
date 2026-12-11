@@ -85,9 +85,10 @@ class PoliceRowIsTheTestedAdd(unittest.TestCase):
     def test_the_row_rebuilds_the_ps5_tested_saves_byte_for_byte(self):
         # with the trackers written (WRITE_TRACKERS, what 1.45.0 to 1.49.0 wrote) the row rebuilds the tested saves byte
         # for byte; since 1.50.0 it writes that tested car less exactly its tracker (TRACKERS; test_garage_trackers.py
-        # checks it is the tested save with "untrack" applied)
+        # checks it is the tested save with "untrack" applied). Since 1.59.1 a police look has its model's trunk row
+        # (POLICE TRUNKS), which the tested '19 Buffalo had not: with that size left out it is the tested save
         s2, s3, s4 = (open(PS5TEST + 'step%d.jsav' % i, 'rb').read() for i in (2, 3, 4))
-        with mock.patch.object(garage, 'WRITE_TRACKERS', True):
+        with mock.patch.object(garage, 'WRITE_TRACKERS', True), mock.patch.dict(garage.MODELS[BUFFALO6], {'trunk': None}):
             for base, want, mh, spot in ((s2, s3, TEMPESTA, '01c675fb:0'), (s3, s4, BUFFALO6, '01c675fb:1')):
                 out, _ = garage.apply(base, {'add': [{'model': '%08x' % mh, 'spot': spot, 'record': 'donor', 'police': True}]})
                 self.assertEqual(out, want, '%08x' % mh)
