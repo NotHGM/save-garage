@@ -130,6 +130,11 @@ REFUSED (FeatureError, nothing written)
   for the other body: "that look is Jason's"), looks_layout (the character's entry or looks can't be read, or a record to
   change holds a kit not written the game's way; the record as the detail), no_look (no record of theirs holds a head),
   restore_mismatch, verify_failed.
+  Never because of the render cache (1.58.0, looksfix): a cache that is missing, shorter than the game's 23 entries,
+  holds an entry not written the game's way, or is laid out so that taking the look off couldn't give it back byte for
+  byte is left as it is; the look, the worn record and the pointers are still written, and the log says why
+  ('cacheSkipped', 'note': CACHE_SKIP; the job's log, Show details). 1.57.0 refused the whole edit (looks_layout
+  'cache').
 """
 import json
 import re
@@ -530,11 +535,21 @@ def worn_for(who, kits, choice):
     p, parts = arg
     groups = [g for g in parts if g in GROUPS]
     if not p.get('confirmed'):
+        mine = {k: g for g in GROUPS for k, _ in p[g]}
+        worn = [tuple(x) for x in p.get('worn') or [] if mine.get(x[0]) in groups]
         if any(is_head(who, k) and k not in WORN_KITS for k, _ in kits):
-            return reskin(who, kits, p, groups)                # her own face worn there (one game save): as a look record
-        new = [(k, s) for k, s in kits if not (k in WORN_KITS and _PRESET_KITS.get(k) in groups)]
-        have, mine = {k for k, _ in new}, {k: g for g in GROUPS for k, _ in p[g]}
-        return new + [tuple(x) for x in p.get('worn') or [] if x[0] not in have and mine.get(x[0]) in groups]
+            # her own face worn there (6 of the 137 game-written saves on hand): as a look record, with the drawn pieces
+            # moved to the end in the worn order, so that the same edit again (the path below) changes nothing
+            # (1.58.0, looksfix: playaswrite left them in place and the read-back refused it, verify_failed)
+            ks = {k for k, _ in worn}
+            return [x for x in reskin(who, kits, p, groups) if x[0] not in ks] + worn
+        # another look's pieces of these groups come out (its drawn pieces, and what a look record held of it there);
+        # this look's own pieces held that way stay where they are, its drawn pieces go to the end in the worn order
+        ks = {k for k, _ in worn}
+        new = [(k, s) for k, s in kits if not ((k in WORN_KITS or (k in _PRESET_KITS and k not in C.OWN[who]))
+                                              and _PRESET_KITS.get(k) in groups and (k in ks or k not in mine))]
+        have = {k for k, _ in new}
+        return new + [x for x in worn if x[0] not in have]
     drop = {k for k, _ in kits if look_group(who, k, p) in groups}
     if 'outfit' in parts:
         drop |= {k for k, _ in kits if look_group(who, k, p) is None}    # her clothes there: the look's outfit instead
@@ -544,6 +559,15 @@ def worn_for(who, kits, choice):
     new += [tuple(x) for x in p['worn'] if x[0] not in have
             and (('outfit' in parts) if x[0] in out else _PRESET_KITS.get(x[0]) in groups)]
     return new
+
+
+# Why a look's render-cache entries were left out (extras 'cacheSkipped'), as the job's log says it (1.58.0, looksfix)
+CACHE_SKIP = {
+    'missing': "the character's entry has no render cache",
+    'short': "the render cache has fewer entries than the 23 every game-written save on hand has",
+    'entry': 'an entry of the render cache is written in a way the game writes none on hand',
+    'layout': "the render cache is laid out differently from every game-written save on hand, so taking the look off "
+              "again couldn't give it back byte for byte"}
 
 
 def extras(t, who, choice):
@@ -566,18 +590,36 @@ def extras(t, who, choice):
     if kind == 'preset' and arg[0].get('confirmed'):
         mine = {k: g for g in GROUPS for k, _ in arg[0][g]}
         looked = [(k, BASE) for k in arg[0].get('looked') or [] if mine.get(k) in arg[1]]
+    # 1.58.0 (looksfix): a render cache this can't change safely never fails the save (1.57.0 refused the whole edit,
+    # looks_layout 'cache': scooter50kubov, PS5, Mandy and Valentina, on a fresh download too). The look, the worn
+    # record and the pointers are written, the cache is left exactly as the game wrote it, and why goes into the log
+    # ('cacheSkipped', the job's Show details): CACHE_SKIP.
     if st['cache'] is not None:
         cspan, entries = st['cache']
-        if any(k in ALL_CACHE for k, _ in new) or any(_kitid(e) in ALL_CACHE for e in entries):
-            got = cache_for(entries, new + looked)
-            if not any(_kitid(e) in ALL_CACHE for e in entries):        # first write: the way back must be exact
-                if cache_for(got, [x for x in new if x[0] not in ALL_CACHE]) != entries:
-                    raise fl.FeatureError('looks_layout', 'cache')
-            if got != entries:
+        try:
+            ours = [_kitid(e) for e in entries]
+        except fl.FeatureError:
+            ours = None
+        if ours is None:
+            if any(k in ALL_CACHE for k, _ in new):
+                info['cacheSkipped'] = 'entry'
+        elif any(k in ALL_CACHE for k, _ in new) or any(k in ALL_CACHE for k in ours):
+            why = None
+            if len(entries) < CACHE_N:
+                why = 'short'
+            else:
+                got = cache_for(entries, new + looked)
+                if not any(k in ALL_CACHE for k in ours):                # first write: the way back must be exact
+                    if cache_for(got, [x for x in new if x[0] not in ALL_CACHE]) != entries:
+                        why = 'layout'
+            if why:
+                if any(k in ALL_CACHE for k, _ in new):
+                    info['cacheSkipped'] = why
+            elif got != entries:
                 out.append((cspan[0], cspan[1], b'[' + b','.join(got) + b']'))
                 info['cache'] = got
     elif any(k in ALL_CACHE for k, _ in new):
-        raise fl.FeatureError('looks_layout', 'cache')
+        info['cacheSkipped'] = 'missing'
     want = None
     if kind == 'preset' and (arg[0].get('confirmed') or any(k in ALL_CACHE for k, _ in new)):
         want = {K_ACTIVE: '%08x' % WORN, K_LAST: '%08x' % WORN}      # she wears the record the look's pieces are in
@@ -762,6 +804,10 @@ def apply(b, choice):
                     'from': sum(len(o) for _, _, o, _ in found), 'to': sum(len(n) for _, _, _, n in found),
                     'worn': 'worn' in info, 'cache': 'cache' in info, 'pointers': sorted(info.get('ptr', {})),
                     'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')), 'experimental': True})
+        if info.get('cacheSkipped'):                  # the cache left as the game wrote it: the reason, for Show details
+            log[-1]['cacheSkipped'] = info['cacheSkipped']
+            log[-1]['note'] = ('%s: the look was written without its render-cache entries, because %s. The game may not '
+                               'draw it until it adds them itself.' % (label, CACHE_SKIP[info['cacheSkipped']]))
     if not log:
         return b, []
     s.set_text(LOOKS, t2)
