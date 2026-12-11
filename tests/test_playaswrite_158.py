@@ -75,7 +75,8 @@ class Data(unittest.TestCase):
             self.assertIn('head', roles, p['id'])
             if any(L.ROLES.get(k) == 'hair' and k not in C.OWN[who] for k, _ in p['hair']):   # 80 wear her own style
                 self.assertIn('hair', roles, p['id'])
-            self.assertEqual(roles, sorted(roles, key=L.WORN_ROLES.index), p['id'])        # the worn record's order
+            # the worn record's order (1.59.0: Jason's in the Hulk save's order, brows among them: L.worn_roles)
+            self.assertEqual(roles, sorted(roles, key=L.worn_roles(who).index), p['id'])
             look = {k for g in L.GROUPS for k, _ in p[g]}
             for k in worn:
                 self.assertIn(k, look)
@@ -148,8 +149,9 @@ class Write(unittest.TestCase):
             self.assertEqual((e[L.K_ACTIVE]['$data'], e[L.K_LAST]['$data']), ('0x9d26590d', '0x9d26590d'))
             ids = [x[P.K_KIT]['$data'][2:] for x in e[L.K_CACHE]]
             self.assertEqual(ids[:L.CACHE_A], [x[P.K_KIT]['$data'][2:] for x in MS.ent(b, who)[L.K_CACHE]][:L.CACHE_A])
-            zone = [k for k in worn if L.ROLES[k] in L.ZONE_ROLES]
-            self.assertEqual(ids[L.CACHE_A:L.CACHE_A + len(zone)], sorted(zone, key=lambda k: L.ZONE_ROLES.index(L.ROLES[k])))
+            zr = L.zone_roles(who)                              # 1.59.0: Jason's in the Hulk save's order
+            zone = sorted((k for k in worn if L.ROLES[k] in zr), key=lambda k: zr.index(L.ROLES[k]))[:L.CACHE_B]
+            self.assertEqual(ids[L.CACHE_A:L.CACHE_A + len(zone)], zone)   # what doesn't fit follows entry 22
             for x in e[L.K_CACHE]:
                 k = x[P.K_KIT]['$data'][2:]
                 if k in worn:

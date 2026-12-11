@@ -127,6 +127,8 @@ class Data(unittest.TestCase):
                     self.assertEqual(L.GROUP[role(who, k)], g, (p['id'], k, role(who, k)))
             roles = collections.Counter(role(who, k) for g in ('face', 'hair', 'body') for k, _ in p[g])
             need = ['head', 'eyes', 'eyecaps', 'teeth', 'brows', 'hair', 'haircolour'] + (['lashes'] if who == 'lucia' else [])
+            if p.get('save'):            # 1.59.0: as its working save holds it (charlooks.SAVE_LOOKS): the player's own colours
+                need.remove('haircolour')
             self.assertFalse([r for r in need if not roles[r]], p['id'])
             self.assertLessEqual(roles['head'], 2, p['id'])
             self.assertTrue(p['outfit'], p['id'])

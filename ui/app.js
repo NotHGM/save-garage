@@ -8933,6 +8933,15 @@
   const clStatus = p => (clProven(p) ? 'proven' : clPlayers(p) ? 'players' : 'untested');
   // the parts a pick sends: 'outfit' only for a confirmed look; null when nothing would be left to change
   const clPartsFor = (p, parts) => { const x = CL_PARTS.filter(g => parts.includes(g) && (g !== 'outfit' || p?.confirmed)); return x.length ? x : null; };
+  // 1.59.0 (jasonlook): every creator of a working swap save says to load the manual save again (2 to 8 times), and that
+  // the Autosave can switch the characters back
+  const CL_LOAD = 'Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.';
+  // 1.59.0 (jasonlook, GitHub #328): a look written without its render-cache entries (charlooks 'cacheSkipped' in the
+  // change list, read()'s 'cacheMissing'): said where the result shows, not only under Show details
+  const CL_SKIP = {lucia: 'Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.',
+    jason: 'Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.'};
+  const clSkipNote = changes => [...new Set((changes || []).filter(c => c?.feature === 'charlooks' && c.cacheSkipped && CL_SKIP[c.character]).map(c => c.character))]
+    .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('');
   const CL_TIPS = ['Load the save as Jason, then switch to Lucia.', 'If the look doesn’t show, load the save a second time.',
     'Another save slot may keep the look until you load that slot again.'];
   const clAll = () => { try { const v = JSON.parse(localStorage.getItem(CL_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
@@ -8940,10 +8949,16 @@
   function clKeep(file, who, own) {
     if (!own?.records || !Object.keys(own.records).length) return;
     const all = clAll();
-    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), at: Date.now()};
+    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), ...(own.barber ? {barber: own.barber} : {}), at: Date.now()};
     try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
   }
   const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
+  // 1.59.0 (jasonlook): Jason's barber hairstyle row as the kept copy holds it (charlooks.style_row): a look with hair of
+  // its own takes the row out, and "Put back" puts it back exactly
+  const clTok = v => typeof v === 'string' && /^(-?\d+|true|false)$/.test(v);
+  const clRowOk = r => !!r && typeof r === 'object' && ['pos', 'at', 'n', 'items'].every(k => Number.isInteger(r[k]) && r[k] >= 0)
+    && Array.isArray(r.row) && r.row.length > 0 && r.row.length < 64 && r.row.every(clTok) && clTok(r.entry) && clHex(r.item)
+    && typeof r.guid === 'string' && /^-?\d{1,20}$/.test(r.guid);
   function clEdit(x) {
     const out = {};
     for (const who of ['lucia', 'jason']) {
@@ -8955,7 +8970,8 @@
         const size = Number.isInteger(v.restore.size) && v.restore.size > 0 ? {size: v.restore.size} : {};
         const worn = v.restore.worn && clHex(v.restore.worn.active) && clHex(v.restore.worn.last)   // the outfit pointers (a confirmed look moves them)
           ? {worn: {active: v.restore.worn.active, last: v.restore.worn.last}} : {};
-        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn}};
+        const barber = who === 'jason' && clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {};
+        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn, ...barber}};
       } else if (typeof v.preset === 'string' && v.preset) {
         const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
         if (parts.length) out[who] = {preset: v.preset, parts};
@@ -9037,6 +9053,7 @@
         <p>${esc('Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.')}</p>
         ${who === 'lucia' && (R?.presets?.lucia || []).some(p => p.confirmed) ? `<p>${esc('A look that matches a save confirmed working on PS5 and Xbox is written the way that save holds it: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.')}</p>
         <ul>${CL_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        <p>${esc(CL_LOAD)}</p>
         <p>${esc('While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.')}</p>
         <p>${esc('Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.')}</p>`);
   // which parts a pick changes (face, hair, body, and her clothes where a confirmed look is offered), in Character looks
@@ -9139,7 +9156,7 @@
     } else if (a === 'cl-restore') {
       const kept = clKept(s.file, who);
       if (!kept) return;
-      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {})}});
+      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {}), ...(kept.barber ? {barber: kept.barber} : {})}});
     } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_LOOK]});
     else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
       if (!wdExp()) return;
@@ -9286,7 +9303,8 @@
     const c = R?.characters?.[who];
     if (!c || c.problem) return esc(who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save');
     const named = (R.presets?.[who] || []).find(p => p.id === c.now && p.id !== 'own');
-    if (named) return `<span>${esc(`${whoName(who)} now:`)}</span> <b data-no-i18n>${esc(named.name)}</b>`;
+    if (named) return `<span>${esc(`${whoName(who)} now:`)}</span> <b data-no-i18n>${esc(named.name)}</b>`
+      + (c.cacheMissing ? ` <span class="ns-who-warn">${sign('caution')}<span>${esc('Written without the game’s drawing data')}</span></span>` : '');   // 1.59.0: CL_SKIP below the cards
     if (c.now === 'own') return esc(who === 'jason' ? 'Jason now: his own look' : 'Lucia now: her own look');
     if (c.now === 'mixed') return esc(who === 'jason' ? 'Jason now: a mix of looks' : 'Lucia now: a mix of looks');
     return '';
@@ -9368,7 +9386,7 @@
     const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
     const top = head + gate + warn + clHowFold(R, who);
     if (!R?.characters) return top + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`;
-    const whoHtml = nsWho(s, R, who);
+    const whoHtml = nsWho(s, R, who) + (c?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
     if (!c || c.problem) return top + whoHtml + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
       what: esc(ERR['save_' + (c?.problem || 'looks_layout')] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
       + (c?.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '') + nsAdvanced(s, who);
@@ -24823,7 +24841,7 @@
     // matters then (the power button while it waits, the delete steps when the PS5 stops before any file), so it goes
     const uploading = job.kind === 'upload' && job.status === 'running';
     const edited = (st.slots || []).filter(x => x.modified);
-    const summary = edited.length ? `<div class="panel"><h2 class="h3">What’s being sent</h2><ul class="review" style="max-height:none">${edited.map(x => { const ch = sentChanges(x.changes);
+    const summary = edited.length ? `<div class="panel"><h2 class="h3">What’s being sent</h2>${clSkipNote(edited.flatMap(x => x.changes || []))}<ul class="review" style="max-height:none">${edited.map(x => { const ch = sentChanges(x.changes);
       if (x.recovered && !ch.length) return `<li><span>${esc(missionName(x))}</span><span>your file from this computer</span></li>`;
       return ch.slice(0, 60).map(c => { const cl = clSent(c);   // a Character look: "Lucia will look like Mandy" (playas)
         return cl ? `<li class="is-look"><span>${esc(missionName(x))}: ${esc(cl.label)}</span><span>${esc(cl.value)}</span></li>`
@@ -26397,7 +26415,8 @@
             + (refusal ? `<div class="job">${uploadNoFilesHelp(refusal.hint, refusal)}</div>` : '')
             + jobProblem({...job.error, slot: job.error?.slot || job.slotFile, log: job.log || []}, job.kind, 'job|' + (job.id ?? '') + '|' + (job.error?.code || ''));
         } else if (job.status === 'done') {
-          html = `<div class="job ok"><div class="stage">${esc(stage)}</div>${backupNote(job)}${workerNote(job)}</div>`;
+          html = `<div class="job ok"><div class="stage">${esc(stage)}</div>${backupNote(job)}${workerNote(job)}</div>`
+            + (job.kind === 'patch' ? clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes) : '');
         }
       }
       if (box.dataset.html !== html) {           // only real changes: the page translates what it shows, and keeps focus

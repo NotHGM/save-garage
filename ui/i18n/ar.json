@@ -9332,5 +9332,9 @@
 "In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.": "في تبديل NPC، اختر Lucia أو Jason، وفعّل الخيارات التجريبية إن طُلب منك، ثم انقر على اختر عند شخصية.",
 "Leave Her clothes, in the outfit she wears ticked to wear her outfit too.": "اترك خيار ملابسها، في الزي الذي ترتديه محددًا لترتدي زيها أيضًا.",
 "To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.": "للتراجع، افتح تبديل NPC مرة أخرى وانقر على أعِد مظهر Lucia الأصلي، ثم احفظ وأرسل الحفظ.",
-"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "الأجزاء التي تتغير، وإعادة المظهر الأصلي، وتبديل نموذج اللاعب كلها في تبديل NPC، مع كل تبديل للمظهر."
+"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "الأجزاء التي تتغير، وإعادة المظهر الأصلي، وتبديل نموذج اللاعب كلها في تبديل NPC، مع كل تبديل للمظهر.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "حمّل ملف الحفظ اليدوي هذا، لا الحفظ التلقائي. إذا لم يظهر المظهر في البداية، فحمّل ملف الحفظ اليدوي نفسه مرة أخرى.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "كُتب مظهر Lucia، لكن من دون بيانات الرسم الخاصة باللعبة له، لأن بيانات ملف الحفظ هذا مرتبة بطريقة لم يرها Save Garage من قبل. قد لا تعرضه اللعبة. احتفظ بنسخة احتياطية.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "كُتب مظهر Jason، لكن من دون بيانات الرسم الخاصة باللعبة له، لأن بيانات ملف الحفظ هذا مرتبة بطريقة لم يرها Save Garage من قبل. قد لا تعرضه اللعبة. احتفظ بنسخة احتياطية.",
+"Written without the game’s drawing data": "كُتب من دون بيانات الرسم الخاصة باللعبة"
 }

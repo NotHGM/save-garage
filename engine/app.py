@@ -3523,6 +3523,9 @@ def summarize(plog):
             else:
                 to = x.get('to', ('%s added' % x['added']) if 'added' in x else 'done')
                 out.append({'kind': 'stat', 'label': label, 'from': x.get('from', ''), 'to': to})
+                if w == 'charlooks':                   # the page's look lines and its warning (1.59.0, jasonlook)
+                    out[-1].update({k: x[k] for k in ('feature', 'character', 'look', 'parts', 'tested', 'players',
+                                                      'cacheSkipped', 'styleRow') if x.get(k) is not None})
         elif w == 'stat':
             label = x.get('label') or 'Stat'
             same = next((c for c in out if c.get('kind') == 'stat' and c['label'] == label), None)

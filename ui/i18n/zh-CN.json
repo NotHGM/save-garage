@@ -9335,5 +9335,9 @@
 "In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.": "在 NPC 换装中选择 Lucia 或 Jason，如有提示就开启实验性选项，然后点击某个角色的“选择”。",
 "Leave Her clothes, in the outfit she wears ticked to wear her outfit too.": "保持勾选“她的衣服（放进她身穿的服装）”，让她也穿上自己的服装。",
 "To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.": "要撤销，请再次打开 NPC 换装并点击“恢复 Lucia 自己的外观”，然后保存并把存档发回。",
-"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "要改变哪些部分、恢复自己的外观以及玩家模型替换，都和所有外观替换一起在 NPC 换装里。"
+"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "要改变哪些部分、恢复自己的外观以及玩家模型替换，都和所有外观替换一起在 NPC 换装里。",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "请载入这个手动存档，而不是自动存档。如果外观一开始没有显示，请再载入一次同一个手动存档。",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucia 的外观已写入，但没有游戏为它准备的绘制数据，因为这个存档的数据排列方式是 Save Garage 没见过的。游戏可能不会显示它。请保留备份。",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jason 的外观已写入，但没有游戏为它准备的绘制数据，因为这个存档的数据排列方式是 Save Garage 没见过的。游戏可能不会显示它。请保留备份。",
+"Written without the game’s drawing data": "写入时没有游戏的绘制数据"
 }

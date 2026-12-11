@@ -9332,5 +9332,9 @@
 "In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.": "NPC 교체에서 Lucia나 Jason을 고르고, 요청하면 실험적 옵션을 켠 다음 캐릭터의 선택을 클릭하세요.",
 "Leave Her clothes, in the outfit she wears ticked to wear her outfit too.": "그녀의 의상도 입히려면 그녀의 옷, 입고 있는 의상에를 체크한 채로 두세요.",
 "To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.": "되돌리려면 NPC 교체를 다시 열고 Lucia 본인의 외형으로 되돌리기를 클릭한 뒤, 저장하고 세이브를 다시 보내세요.",
-"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "바뀌는 부분 선택, 본인 외형 되돌리기, 플레이어 모델 교체는 모든 외형 교체와 함께 NPC 교체에 있습니다."
+"Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.": "바뀌는 부분 선택, 본인 외형 되돌리기, 플레이어 모델 교체는 모든 외형 교체와 함께 NPC 교체에 있습니다.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "자동 저장이 아니라 이 수동 세이브를 불러오세요. 처음에 외형이 보이지 않으면 같은 수동 세이브를 다시 불러오세요.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucia의 외형은 기록됐지만, 그에 대한 게임의 그리기 데이터 없이 기록됐어요. 이 세이브의 데이터가 Save Garage가 본 적 없는 방식으로 배치되어 있기 때문이에요. 게임에서 보이지 않을 수 있어요. 백업을 남겨 두세요.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jason의 외형은 기록됐지만, 그에 대한 게임의 그리기 데이터 없이 기록됐어요. 이 세이브의 데이터가 Save Garage가 본 적 없는 방식으로 배치되어 있기 때문이에요. 게임에서 보이지 않을 수 있어요. 백업을 남겨 두세요.",
+"Written without the game’s drawing data": "게임의 그리기 데이터 없이 기록됨"
 }
