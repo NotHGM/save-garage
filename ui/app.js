@@ -1748,6 +1748,7 @@
     safely('foot', renderFoot);
     safely('route', renderRoute);
     safely('main', renderMain);
+    safely('decrypting', decPatch);             // 1.59.0: what each save being decrypted is at, in place
     if (downloadFailed) safely('decrypt', () => showPendingDecrypt(main.querySelector('[data-pending-decrypt]')));
     for (const btn of $$('[data-act="retry-decrypt"]')) btn.disabled = running();
     safely('signin', renderSigninLeft);
@@ -3863,17 +3864,106 @@
     return parts.join(', ');
   }
 
-  // a save not decrypted yet (1.56.0): its state in the save list, and in place of the Edit sections while it is open
-  const decState = x => x.decrypt === 'queued' || x.decrypt === 'running' ? '<span class="m dec-state">Decrypting this save…</span>' : '';
+  // a save not decrypted yet (1.56.0): its state in the save list, and in place of the Edit sections while it is open.
+  // 1.59.0: what its decrypt is at (state.slots[].decryptInfo, app.py decrypt_info), in plain words, and only what the
+  // engine knows: the stage, how long the page has shown it decrypting, GarlicSaves right now (gsLine: asked for only
+  // while the open save decrypts, at most every 30 s) and what the player can do. A save row gets the short form
+  // ("Decrypting · in GarlicSaves’ queue · 4 min"), the open save's panel the whole of it. Without decryptInfo (an older
+  // engine, the savegarage.dev demo) both read "Decrypting this save…" as before. Never a time promised.
+  // [panel line, short form in the row]; DEC_POOL: the same when a community console in the Save Garage pool has it
+  const DEC_STAGE = {
+    turn: ['Waiting its turn: Save Garage decrypts 2 saves at a time', 'waiting its turn'],     // app.py DECRYPT_AT_ONCE
+    hold: ['Waiting until Save Garage finishes copying the download', 'waiting its turn'],
+    sending: ['Sending it to GarlicSaves', 'sending to GarlicSaves'],
+    queue: ['Waiting in GarlicSaves’ queue', 'in GarlicSaves’ queue'],
+    limited: ['Your sign-in reached GarlicSaves’ limit for now, so Save Garage waits, then carries on', 'waiting for GarlicSaves’ limit'],
+    working: ['A GarlicSaves worker is decrypting it', 'a GarlicSaves worker has it'],
+    both: ['Save Garage’s backup service is trying too, alongside GarlicSaves', 'backup service trying too'],
+    fallback: ['GarlicSaves couldn’t do it, so Save Garage’s backup service is trying', 'backup service trying'],
+    backup: ['Save Garage’s backup service is working on it', 'backup service has it'],
+    worker: ['Your PS5 is working on it', 'your PS5 has it'],
+    bothWorker: ['Your PS5 is trying too, alongside GarlicSaves', 'your PS5 trying too'],
+    opening: ['Downloaded, opening it', 'opening it']};
+  const DEC_POOL = {
+    both: ['A community console in the Save Garage pool is trying too, alongside GarlicSaves', 'pool console trying too'],
+    fallback: ['GarlicSaves couldn’t do it, so a community console in the Save Garage pool is trying', 'pool console trying'],
+    backup: ['A community console in the Save Garage pool is working on it', 'pool console has it']};
+  // the stages GarlicSaves has a hand in: only these get GarlicSaves right now, and its words when it is slow
+  const DEC_GARLIC = ['turn', 'hold', 'sending', 'queue', 'limited', 'working', 'both', 'bothWorker'];
+  const decWords = i => i && ((i.pool && DEC_POOL[i.stage]) || DEC_STAGE[i.stage]) || null;
+  const decInfo = x => (x.decrypt === 'queued' || x.decrypt === 'running') && x.decryptInfo && typeof x.decryptInfo === 'object' ? x.decryptInfo : null;
+  // whole minutes, never a time to come: '' under a minute in the row
+  const decMin = n => n >= 3600 ? `${Math.floor(n / 3600)} h ${Math.floor(n % 3600 / 60)} min` : `${Math.floor(n / 60)} min`;
+  const decFor = n => n >= 3600 ? `for ${Math.floor(n / 3600)} h ${Math.floor(n % 3600 / 60)} min` : n >= 60 ? `for ${Math.floor(n / 60)} min` : 'for under a minute';
+  // the row's short form: "Decrypting · in GarlicSaves’ queue · 4 min"
+  function decRow(x) {
+    const i = decInfo(x);
+    if (!i) return 'Decrypting this save…';
+    const what = x.decryptStale ? 'taking longer than usual' : i.try > 1 ? `try ${i.try} of ${i.tries}` : decWords(i)?.[1] || '';
+    return [`<span>Decrypting</span>`, what ? `<span>${esc(what)}</span>` : '', i.waited >= 60 ? `<span>${esc(decMin(i.waited))}</span>` : '']
+      .filter(Boolean).join(' · ');
+  }
+  const decState = x => x.decrypt === 'queued' || x.decrypt === 'running' ? `<span class="m dec-state" data-dec-row="${esc(x.file)}">${decRow(x)}</span>` : '';
+  // GarlicSaves as the latest stats say: 'none' (no worker online), 'failed' (no stats came), 'closed' (its free queue is
+  // closed or paused), 'up', or null while there is no answer yet. Down is said only for 'none' and 'failed'.
+  function decGarlic() {
+    const d = gsNow();
+    if (d) return d.workers === 0 ? 'none' : d.closed || d.cooldown ? 'closed' : Number.isFinite(d.workers) ? 'up' : null;
+    return GS.at && !GS.busy && !GS.data ? 'failed' : null;
+  }
+  // why a save decrypts much longer than usual (decryptStale), and what to do: GarlicSaves' part only where it has one
+  const DEC_SLOW = {
+    none: 'GarlicSaves looks down right now: it has no workers online. The save is decrypted once it is back.',
+    failed: 'GarlicSaves looks down right now: Save Garage couldn’t get its status. The save is decrypted once it is back.',
+    closed: 'GarlicSaves is up, but its free queue is closed right now, so saves wait longer for a worker. That is on its side: your PS5 and your network are fine.',
+    up: 'GarlicSaves is up, but very busy right now, so this save is still waiting for it. That is on its side: your PS5 and your network are fine.',
+    unknown: 'GarlicSaves may be very busy, or not answering.'};
+  // the open save's details: patched in place as each state comes (decPatch), so nothing else on the page moves
+  function decDetails(s) {
+    const i = decInfo(s), w = decWords(i), st = S.state || {};
+    const where = i.stage === 'queue' && i.position > 0 ? `Number ${i.position} in the queue` : '';
+    const when = i.waited != null ? decFor(i.waited) : '';
+    // #334: a save the game just wrote has its mission name inside the encrypted file, so none shows until it is decrypted
+    const name = `<p class="dec-name"><span>${esc(label(s))}</span> · <span>mission name shows once it’s decrypted</span></p>`;
+    const now = `<p class="dec-now">${w ? `<strong>${esc(w[0])}</strong>` : '<strong>Decrypting it</strong>'}${where ? ` · <span>${esc(where)}</span>` : ''}${when ? ` · <span class="dec-for">${esc(when)}</span>` : ''}</p>`;
+    const again = i.try > 1 ? `<p class="detail">${esc(`Retrying (try ${i.try} of ${i.tries}): the copy that came back was damaged, so Save Garage asked again.`)}</p>` : '';
+    const garlic = !i.stage || DEC_GARLIC.includes(i.stage);
+    const live = garlic ? gsLine() : '';
+    const slow = s.decryptStale ? `<p class="dec-slow"><strong>This is taking much longer than usual.</strong>${garlic ? ` <span>${esc(DEC_SLOW[decGarlic() || 'unknown'])}</span>` : ''}
+      <span>Press Try again below to ask for it again from the start, or leave it waiting.</span></p>` : '';
+    const others = !st.localEdit && (st.slots || []).some(x => x.file !== s.file && !pendingDec(x));
+    const can = [others ? 'You can keep editing other saves meanwhile.' : '', 'Nothing is lost: the download is on this computer.',
+      'Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
+      'Keep the save on your PS5 until right before you send it back.'].filter(Boolean);
+    return `${name}${now}${again}${live}${slow}<ul class="dec-can">${can.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  }
+  // each state (onState): the rows and the open save's details say what the decrypt is at now, without drawing the page
+  // again (a save being edited meanwhile keeps its fields, focus and scroll). Only what changed is written.
+  function decPatch() {
+    for (const el of $$('[data-dec-row]')) {
+      const x = slotOf(el.dataset.decRow);
+      const html = x ? decRow(x) : '';
+      if (x && el.decSrc !== html) { el.decSrc = html; el.innerHTML = html; }
+    }
+    for (const el of $$('[data-dec-info]')) {
+      const x = slotOf(el.dataset.decInfo);
+      if (!decInfo(x || {})) continue;
+      const html = decDetails(x);
+      if (el.decSrc !== html) { el.decSrc = html; el.innerHTML = html; }
+    }
+  }
   function decPanel(s) {
     if (s.decrypt === 'failed') {
       const e = s.decryptError || {code: 'internal'};
       return problemCard({...e, code: e.code, detail: e.detail || ''}, {level: 2, ctx: {kind: 'download'},
         fixHtml: `<button class="btn small primary" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button>`});
     }
+    const retry = `<button class="btn small" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button>`;
+    // 1.59.0: what the engine says about it (decDetails); the time it shows changes every minute, so it isn't read out
+    if (decInfo(s)) return `<div class="loading" role="status">${esc('Decrypting this save…')}</div><div class="dec-info" data-dec-info="${esc(s.file)}" aria-live="off">${decDetails(s)}</div>${s.decryptStale ? `<div class="row">${retry}</div>` : ''}`;
     // 1.57.0 (GitHub #279): no progress for a long time (decryptStale): it can be asked for again
     if (s.decryptStale) return `${loading('Decrypting this save…')}<p class="dec-stale">This is taking much longer than usual.
-      <button class="btn small" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button></p>`;
+      ${retry}</p>`;
     return loading('Decrypting this save…');
   }
   // ask for a save to be decrypted (it was opened, or picked to copy edits to); the state that comes back shows it.
@@ -3912,7 +4002,7 @@
     const multi = (st.slots || []).length > 1;     // a file opened on its own is the only save: no row to choose from
     const row = `<div class="saves" role="group" aria-label="Choose a save">${sortedSlots(st).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
-          <span class="k">${slotTag(x)}</span><span class="t" data-no-i18n>${esc(missionName(x))}</span>${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
+          <span class="k">${slotTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
     if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? row : ''}
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
@@ -26675,7 +26765,7 @@
     // 1.56.0: a save not decrypted yet is decrypted once it is picked here; Copy edits waits for it
     const waitFor = others.filter(x => S.copyTo[x.file] && pendingDec(x));
     const rows = others.map(x => `<label class="copy-to"><input type="checkbox" data-copy-to="${esc(x.file)}" ${S.copyTo[x.file] ? 'checked' : ''}>
-        <span class="copy-name">${slotTag(x)} <span data-no-i18n>${esc(missionName(x))}</span>${noteTag(x)}${x.modified ? ' <span class="m">Edited</span>' : ''}${saved(x.savedAt, newest)}${S.copyTo[x.file] && decrypting(x) ? ' <span class="m dec-state">Decrypting this save…</span>' : ''}</span></label>${S.copyTo[x.file] && (x.decrypt === 'failed' || x.decryptStale) ? `<button type="button" class="btn small quiet" data-act="decrypt-slot" data-file="${esc(x.file)}">${ic('refresh')}Try again</button>` : ''}`).join('');
+        <span class="copy-name">${slotTag(x)} <span data-no-i18n>${esc(missionName(x))}</span>${noteTag(x)}${x.modified ? ' <span class="m">Edited</span>' : ''}${saved(x.savedAt, newest)}${S.copyTo[x.file] && decrypting(x) ? ` ${decState(x) || '<span class="m dec-state">Decrypting this save…</span>'}` : ''}</span></label>${S.copyTo[x.file] && (x.decrypt === 'failed' || x.decryptStale) ? `<button type="button" class="btn small quiet" data-act="decrypt-slot" data-file="${esc(x.file)}">${ic('refresh')}Try again</button>` : ''}`).join('');
     return `<div class="copy-panel"><p><strong>Copy this save’s edits to:</strong> Each edit goes to the same thing in the other save: the bank, an ammo type, a stat or a World setting. Anything a save doesn’t have is left out. Garage cars go to the first free spot of each save. Plate changes stay with this save, and so do Equip item by hash and Outfit editor changes (they depend on what each save holds; the Outfit editor’s “Copy to another save” does that one slot at a time).</p>
       <div class="copy-list">${rows}</div>
       <div class="row"><button class="btn small" data-act="copy-all">Pick all</button><button class="btn small quiet" data-act="copy-cancel">Cancel</button>
