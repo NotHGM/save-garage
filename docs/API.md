@@ -120,7 +120,10 @@ maintainer backup or a community console in the pool), and `job.backupBy` names 
 `backup` or `both` (so a community console in the pool reads as such, not as the maintainer backup), `position` and
 `eta` (seconds) only when GarlicSaves gives them, `elapsed` the seconds since the job started (`worker`: the user's own
 PS5 has it, asked first or stepping in for GarlicSaves; `bothWorker`: GarlicSaves and the user's own PS5 at once,
-1.56.0). "Save edits to all saves" encrypts two saves at a time and imports them in order.
+1.56.0). `"back": true` (1.59.1): the backup service had the job alone and was busy, and GarlicSaves looked usable again
+(the job it had from before still kept, or its stats saying workers online and the free queue open), so GarlicSaves has
+the job again while the backup keeps trying; the first good result is used. At most twice a job, never one try per
+service more than one at a time, and GarlicSaves not again within 30 s of its last try ending. "Save edits to all saves" encrypts two saves at a time and imports them in order.
 
 `ownPs5` (1.56.0, GitHub #200) is the user's own jailbroken PS5 running GarlicTransfer's save helper
 (engine/localworker.py), the Sign in step's "Use my own jailbroken PS5 (GarlicTransfer helper)". `on`: it is set;
@@ -210,6 +213,7 @@ behind the saves being decrypted, two at a time), `hold` (queued while a recover
 GarlicSaves), `queue` (in GarlicSaves' queue; `position` when its job status gives one), `limited` (the sign-in's rate
 limit), `working` (a GarlicSaves worker has it), `both` (the backup service tries too, alongside GarlicSaves),
 `fallback` (the backup service, after GarlicSaves had it and couldn't do it), `backup` (the backup service alone),
+`back` (1.59.1: the backup service was busy, so Save Garage went back to GarlicSaves, the backup still trying),
 `worker` / `bothWorker` (the user's own PS5, alone or alongside GarlicSaves), `opening` (the copy is back and is being
 read), or `null` before the decrypt has said anything. `pool`: a community console in the Save Garage pool is the
 backup. `try` of `tries`: a damaged copy is asked for again, up to three tries. `garlic`: GarlicSaves itself had the
@@ -1191,6 +1195,16 @@ GarlicSaves (or Cloudflare in front of it) answers with an HTTP 5xx, down or ove
 and a `detail` such as `GarlicSaves is unavailable (HTTP 503)`: a job is sent up to 4 times, and a running job's status
 asked for up to 4 times in a row, 3, 6 and 9 s apart, before it ends; so does a re-sign for another account. The primary
 save job has a 20-minute polling budget. A timeout that reaches the application is reported as `garlic_unavailable`.
+
+1.59.1, jobs kept for the next try: a job GarlicSaves took is remembered (in memory, by the operation, its fields, the
+file's contents and the sign-in) until its result is downloaded or it fails. A try that ends without the result (no
+answer to the status checks, a 5xx, the wait ran out, Cancel) leaves it kept, never cancelled at GarlicSaves, and the
+error carries `"kept": true` for `garlic_unavailable`, `garlic_unreachable`, `garlic_queue_cap` and
+`garlic_result_pending`; the next try of the same save (Try again) checks that job first and downloads its result,
+sending no new job (a job GarlicSaves no longer has, or that failed, is forgotten and the save is sent again). A job is
+cancelled at GarlicSaves only when the backup service's result was used instead. A finished job's download is tried 6
+times, about a minute in all; when none comes through the job ends with `garlic_result_pending` ("GarlicSaves finished,
+but the result didn't come through"), and Try again fetches it. The job log names each job ID and its last status.
 The other codes are `not_paired`, `not_signed_in`, `garlic_unreachable`, `console_rejected`, `download_failed`, `no_gta_save` and
 `no_story_slot`.
 
@@ -1259,7 +1273,8 @@ The request goes as every other GarlicSaves request does (`Garlic._curl`: curl, 
 no worker key and a 5 s limit. An answer is kept 30 s; while a request is out, another waits for its answer instead of
 sending a second; after a failure GarlicSaves isn't asked again for 30 s, then 60, 120 and 300 s after more failures in
 a row. A 429 there is only a failed stats request: it never starts the sign-in's rate limit, and it never counts in
-`state.garlicHealth`. No job asks for the stats, and no job waits for them.
+`state.garlicHealth`. No job waits for the stats. From 1.59.1 a save job that waits on a busy backup service asks for
+them in the background (the same cache, at most every 30 s) to tell whether GarlicSaves takes jobs again.
 
 The page asks only while a GarlicSaves wait is on screen (`job.queue`, a save job queued for 20 s or more in
 `job.crypto`, the Save Garage line, the Send back step's keys card) or a GarlicSaves problem card is up

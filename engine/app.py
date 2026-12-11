@@ -173,6 +173,14 @@ G.user_agent = garlic.user_agent(VERSION)                   # GitHub #190: Save 
 # asked through G's curl, cached and backed off (engine/garlicstats.py); never asked by a job
 GARLIC_STATS = garlicstats.Stats(lambda: G)
 
+
+def garlic_usable():
+    """1.59.1: whether GarlicSaves clearly takes jobs now by its public stats (GARLIC_STATS, cached 30 s): workers
+    online and its free queue open. FailoverGarlic asks it, in the background, only while a save job waits on a busy
+    backup service, to give GarlicSaves the job again; the key relay before asking a busy relay console as a hedge."""
+    d = GARLIC_STATS.get()
+    return bool(d.get('ok')) and (d.get('workers') or 0) > 0 and d.get('closed') is False and not d.get('cooldown')
+
 # GitHub #253, waiting in GarlicSaves' queue: when GarlicSaves is overloaded, a key request, a decrypt or an encrypt keeps
 # its place in GarlicSaves' queue (the same job, checked until it is done) instead of failing after a few seconds, and a
 # download whose PS5 gave up on slow keys tries again by itself. config.json "queueWait": the most minutes to wait,
@@ -440,6 +448,8 @@ def crypto_failover(op, phase, error):
             own_did(op)                          # the user's own console (bare, or the chain member that worked)
     elif phase == 'resume':
         log('Waiting for GarlicSaves to %s it instead' % op)
+    elif phase == 'back':                       # 1.59.1: the backup was busy and GarlicSaves looked usable again
+        log('%s (%s)' % (error, op))
     elif phase == 'superseded':
         log("GarlicSaves finished the %s first, so %s's try was stopped and not used" % (op, service))
     elif isinstance(refused, DamagedCopy):
@@ -572,10 +582,11 @@ def build_backends():
     fallback = crypto if crypto is not None and not first else backup
     crypt_fb = _crypt_fallback(fallback, backup)        # the own console / backup, with the pool folded in when on
     if isinstance(crypt_fb, poolrouting.CryptChain):
-        wg = garlic.FailoverGarlic(G, crypt_fb, allowed=crypt_fb.any_allowed, notify=crypto_failover)
+        wg = garlic.FailoverGarlic(G, crypt_fb, allowed=crypt_fb.any_allowed, notify=crypto_failover,
+                                   garlic_up=garlic_usable)
     elif crypt_fb is not None:
         wg = garlic.FailoverGarlic(G, crypt_fb, allowed=(backup_on if crypt_fb is backup else None),
-                                   notify=crypto_failover)
+                                   notify=crypto_failover, garlic_up=garlic_usable)
     else:
         wg = G
     # the user's worker in front of GarlicSaves' side: asked first with "first", or without a sign-in
@@ -874,7 +885,8 @@ def line_reserve(kind):
 
 # what a download's or a send-back's ending means for the line: its keys came in time, or not (sgqueue line.SIGNALS)
 TURN_OUTCOMES = {'key_timeout': 'timeout', 'key_queue_cap': 'timeout', 'key_rate_limited': 'rate_limited',
-                 'garlic_unreachable': 'down', 'garlic_unavailable': 'down', 'cancelled': 'cancelled'}
+                 'garlic_unreachable': 'down', 'garlic_unavailable': 'down', 'garlic_result_pending': 'down',
+                 'cancelled': 'cancelled'}
 
 
 def line_turn_end():
@@ -1043,6 +1055,7 @@ def relay():
             G, key_line, wait=key_wait, local=key_fb,
             local_allowed=(key_fb.any_allowed if isinstance(key_fb, poolrouting.KeyChain) else key_backup_allowed),
             first=OWN, first_allowed=own_first_now)
+        RELAY['r'].garlic_up = garlic_usable
     return RELAY['r']
 
 
@@ -1795,6 +1808,23 @@ GARLIC_REFUSED = {'rate_limited': 'garlic_rate_limited', 'key_disabled': 'garlic
 # can't finish, which normalize_allocation fixes on a geometry it knows), so this one is the worker's; nothing was made
 # or changed.
 JOB_FAILED_CODES = (('populated CoW image', 'enc_cow_failed'),)
+# 1.59.1: the endings after which GarlicSaves may still have the job (garlic.Garlic.kept_job): the error says so (kept),
+# and the next try of the same save checks that job first instead of sending a new one.
+KEPT_CODES = ('garlic_result_pending', 'garlic_queue_cap', 'garlic_unavailable', 'garlic_unreachable')
+
+
+def kept_info(e):
+    """{'kept': GarlicSaves' job ID} when error e leaves a GarlicSaves job kept for the next try, else None."""
+    jid = getattr(e, 'garlic_job', None)
+    if not jid:
+        return None
+    holds = getattr(G, 'holds_job', None)
+    try:
+        if holds is None or not holds(jid):
+            return None
+    except Exception:
+        return None
+    return {'kept': garlic.job_text(jid)}
 
 
 def job_failed_code(error):
@@ -1859,6 +1889,9 @@ def start_job(kind, fn, slots=None):
             error['refused'] = {k: v for k, v in info['refused'].items() if k in ('kind', 'op', 'port', 'proto', 'role', 'path', 'errno', 'winerror')}
         if slot:                                # the save the refusal is about (Fail.slot)
             error['slot'] = str(slot)[:80]
+        if info and info.get('kept'):           # 1.59.1: GarlicSaves still has the job; Try again checks it first
+            error['kept'] = True
+            log('GarlicSaves job %s is kept: Try again checks it first and sends no new job' % info['kept'])
         if part:                                # the part of the edit a save_bad_request was about, and what in it (savedit.named)
             error['part'] = str(part)[:80]
             if field:
@@ -1905,12 +1938,14 @@ def start_job(kind, fn, slots=None):
             failed('cancelled', '')
         except garlic.GarlicRefused as e:       # its text is the HTTP status and the wait, never GarlicSaves' words
             failed(GARLIC_REFUSED.get(e.reason, 'internal'), e)
+        except garlic.ResultPending as e:       # 1.59.1: GarlicSaves finished; its result didn't come through (kept)
+            failed('garlic_result_pending', e, info=kept_info(e))
         except garlic.QueueWaitOver as e:      # GitHub #253: waited in GarlicSaves' queue as long as the setting allows
-            failed('garlic_queue_cap', e)
+            failed('garlic_queue_cap', e, info=kept_info(e))
         except (garlic.Unavailable, garlic.JobTimedOut) as e:
-            failed('garlic_unavailable', e)
+            failed('garlic_unavailable', e, info=kept_info(e))
         except garlic.NetworkError as e:        # no answer at all, after the tries garlic.py makes: the connection or GarlicSaves
-            failed('tls_revocation_check' if garlic.revocation_error(e) else 'garlic_unreachable', e)
+            failed('tls_revocation_check' if garlic.revocation_error(e) else 'garlic_unreachable', e, info=kept_info(e))
         except garlic.JobFailed as e:           # the worker's own message, when it is a known one (job_failed_code)
             code = job_failed_code(e)
             if code is None:
@@ -4027,6 +4062,8 @@ def decrypt_error(e, t0=None):
         code, detail = 'cancelled', ''
     elif isinstance(e, garlic.GarlicRefused):
         code, detail = GARLIC_REFUSED.get(e.reason, 'internal'), str(e)
+    elif isinstance(e, garlic.ResultPending):
+        code, detail = 'garlic_result_pending', str(e)
     elif isinstance(e, garlic.QueueWaitOver):
         code, detail = 'garlic_queue_cap', str(e)
     elif isinstance(e, (garlic.Unavailable, garlic.JobTimedOut)):
@@ -4040,6 +4077,8 @@ def decrypt_error(e, t0=None):
     if t0 is not None and code not in CLOCK_KEEPS and garlic.clock_refused_since(t0) is not None:
         code, detail = 'backup_clock', str(garlic.clock_refused_since(t0))
     out = {'code': code, 'detail': scrub(str(detail))[:300]}
+    if code in KEPT_CODES and kept_info(e):     # 1.59.1: GarlicSaves still has the job; Try again checks it first
+        out['kept'] = True
     if code == 'disk_full':
         out.update({k: info[k] for k in ('free', 'need') if k in info})
     if code == 'data_path_missing':
@@ -4093,8 +4132,8 @@ def decrypt_note(info, news):
     'sending' (to GarlicSaves), 'queue' (in GarlicSaves' queue, position when it gives one), 'limited' (the sign-in's
     rate limit), 'working' (a GarlicSaves worker has it), 'both' (the backup service tries too, alongside GarlicSaves),
     'fallback' (the backup service, after GarlicSaves had it and couldn't), 'backup' (the backup service alone,
-    GarlicSaves never had it), 'worker' / 'bothWorker' (the user's own PS5, alone or alongside GarlicSaves) and
-    'opening'. 'garlic' is True once GarlicSaves itself had the save (the first 'sending' is Save Garage's own)."""
+    GarlicSaves never had it), 'back' (1.59.1: the backup service was busy, so GarlicSaves has it again, the backup
+    still trying), 'worker' / 'bothWorker' (the user's own PS5, alone or alongside GarlicSaves) and 'opening'. 'garlic' is True once GarlicSaves itself had the save (the first 'sending' is Save Garage's own)."""
     if 'try' in news:
         info.update(attempt=news['try'], tries=news.get('tries'), stage=None, position=None, pool=False,
                     garlic=False if news['try'] == 1 else info.get('garlic', False), said=False)
@@ -4115,6 +4154,8 @@ def decrypt_note(info, news):
         stage = 'fallback' if info.get('garlic') else 'backup'
     else:
         stage = service if service in ('both', 'worker', 'bothWorker') else 'working'
+    if news.get('back') and service in ('garlic', 'both'):
+        stage = 'back'
     pos = info.get('position') if service == 'garlic' and status is None else news.get('position')
     info.update(stage=stage, position=pos if stage == 'queue' and isinstance(pos, int) and pos > 0 else None,
                 pool=bool(news.get('by')) and 'pool' in str(news.get('by')))
@@ -5624,6 +5665,8 @@ def crypto_kw(key, op, check=None, progress=True, report=None):
         by = getattr(fb, 'SERVICE', None) if service in ('backup', 'both') else None
         entry = {'op': op, 'service': service, 'by': by, 'status': info.get('status'),
                  'position': info.get('position'), 'eta': info.get('eta')}
+        if info.get('back') and service in ('garlic', 'both'):
+            entry['back'] = True                # 1.59.1: back at GarlicSaves, the backup service being busy
         if not progress:
             try:
                 report(entry)

@@ -488,6 +488,71 @@ class QueueBusy(GarlicError):
     stepped in early."""
 
 
+class ResultPending(GarlicError):
+    """1.59.1: GarlicSaves finished the job (status done), but its result didn't come through: every try of the download
+    got no answer or a 5xx (curl 18, 28, 92; HTTP 502, 503). The job is kept (Garlic.kept_job), so the next try of the
+    same save (Try again) fetches that job's result and sends no new job. job_id: the job; cause: the last download
+    error. engine/app.py ends a job with garlic_result_pending for it."""
+
+    def __init__(self, job_id, cause):
+        super().__init__("GarlicSaves finished job %s, but its result didn't come through (%s)" % (job_text(job_id), cause))
+        self.job_id, self.cause, self.garlic_job = job_id, cause, job_id
+
+
+class JobGone(GarlicError):
+    """A job kept from an earlier try is no longer at GarlicSaves (HTTP 404 or 410 to its status, or a status saying it
+    was called off or expired): the save is sent as a new job. Never leaves Garlic."""
+
+
+def job_text(job_id):
+    """A job ID as the log shows it: letters, digits and . _ - only, 64 at most."""
+    return re.sub(r'[^A-Za-z0-9._-]', '', str(job_id or ''))[:64] or '?'
+
+
+def _short_error(e):
+    """A few words for the log about a request that failed: its HTTP status, or curl's error (the key is never in it)."""
+    if isinstance(e, Unavailable):
+        return 'HTTP %d' % e.status
+    if isinstance(e, NetworkError) and e.exit is not None:
+        return 'curl %d' % e.exit
+    return str(e)[:80]
+
+
+def _fingerprint(path, members=False):
+    """What a save job's file holds, for telling the same request apart from another (Garlic.job_key): SHA-256 of the
+    file, or with members (an encrypt's workspace ZIP, written again for each try) of its members' names, sizes and
+    CRCs, so a ZIP rebuilt from the same folder has the same fingerprint. None when the file can't be read."""
+    import hashlib
+    h = hashlib.sha256()
+    try:
+        p = winpath.long_path(os.fspath(path))
+        st = os.stat(p)
+        seen = (os.path.abspath(p), st.st_size, st.st_mtime_ns, members)
+        with _FP_LOCK:
+            if seen in _FP_SEEN:
+                return _FP_SEEN[seen]
+        if members and zipfile.is_zipfile(p):
+            with zipfile.ZipFile(p) as zf:
+                for i in sorted(zf.infolist(), key=lambda i: i.filename):
+                    h.update(('%s\0%d\0%08x\n' % (i.filename, i.file_size, i.CRC)).encode('utf-8', 'replace'))
+        else:
+            with open(p, 'rb') as f:
+                for part in iter(lambda: f.read(1 << 20), b''):
+                    h.update(part)
+    except (OSError, ValueError, zipfile.BadZipFile, TypeError):
+        return None
+    with _FP_LOCK:
+        if len(_FP_SEEN) >= 64:
+            _FP_SEEN.clear()
+        _FP_SEEN[seen] = h.hexdigest()
+    return h.hexdigest()
+
+
+_RESULT_NOTES = threading.local()   # on_status of the result being downloaded in this thread (Garlic._fetch)
+_FP_SEEN = {}                   # (path, size, mtime, members) -> fingerprint: a file is read once per try, not twice
+_FP_LOCK = threading.Lock()
+
+
 class Cancelled(Exception):
     """The user cancelled the job (Garlic.stop was set) while a save job was being waited for. Not a GarlicError, so
     nothing that handles GarlicSaves' own errors turns it into one; engine/app.py ends the job as cancelled."""
@@ -974,6 +1039,83 @@ class Garlic:
         # jobs), or 'low' for a bulk task. None: as before.
         self.line = None
         self.line_lane = 'normal'
+        self._kept = {}                         # job_key -> the GarlicSaves job of an earlier try of it (kept_job)
+        self._kept_lock = threading.Lock()
+
+    # ---- jobs kept for the next try (1.59.1, "done on GarlicSaves, failed in Save Garage"): a save job GarlicSaves took
+    # is remembered by what it is for (job_key: the operation, its fields, the file's fingerprint, this sign-in) until its
+    # result is downloaded or it fails. A try that ends without the result (the status checks or the download got no
+    # answer, the wait ran out, Cancel) leaves it kept, and the next try of the same save (Try again, the line's next
+    # turn, FailoverGarlic going back to GarlicSaves) checks that job first and downloads its result, sending no new job.
+    # A job GarlicSaves no longer has, or that failed, is forgotten and the save is sent again. Kept in memory only.
+    KEEP_FOR = 6 * 3600         # seconds a kept job is checked again at most
+    KEEP_MAX = 64               # jobs kept at most (the oldest go first)
+
+    def job_key(self, fields, src):
+        """What identifies one request (a str), or None when its file can't be read (nothing is kept then)."""
+        fp = _fingerprint(src, members=fields.get('operation') == 'encrypt')
+        if fp is None or not self.key:
+            return None
+        import hashlib
+        who = hashlib.sha256(str(self.key).encode('utf-8', 'replace')).hexdigest()[:16]   # never the key itself
+        return '%s|%s|%s|%s' % (who, fields.get('operation'), ','.join('%s=%s' % kv for kv in sorted(fields.items())), fp)
+
+    def kept_job(self, key):
+        """{'job', 'state' ('sent', 'waiting' or 'done'), 'status' (GarlicSaves' last), 'at'} for key, or None."""
+        if key is None:
+            return None
+        with self._kept_lock:
+            k = self._kept.get(key)
+            if k is not None and time.monotonic() - k['at'] > self.KEEP_FOR:
+                self._kept.pop(key, None)
+                k = None
+            return dict(k) if k else None
+
+    def _keep_job(self, key, job_id, state, status=None):
+        if key is None:
+            return
+        with self._kept_lock:
+            old = self._kept.get(key)
+            at = old['at'] if old and old['job'] == job_id else time.monotonic()
+            self._kept[key] = {'job': job_id, 'state': state, 'status': status or (old or {}).get('status'), 'at': at}
+            while len(self._kept) > self.KEEP_MAX:
+                self._kept.pop(min(self._kept, key=lambda k: self._kept[k]['at']), None)
+
+    def _forget_job(self, key, job_id=None):
+        if key is None:
+            return
+        with self._kept_lock:
+            k = self._kept.get(key)
+            if k is not None and (job_id is None or k['job'] == job_id):
+                self._kept.pop(key, None)
+
+    def holds_job(self, job_id):
+        """Whether job_id is kept for the next try (engine/app.py: the error card says Try again picks it up)."""
+        now = time.monotonic()
+        with self._kept_lock:
+            return any(k['job'] == job_id and now - k['at'] <= self.KEEP_FOR for k in self._kept.values())
+
+    def _request(self, op, args):
+        """(fields, file) of a decrypt, encrypt or resign with these positional arguments (as FailoverGarlic has them)."""
+        if op == 'decrypt':
+            return {'operation': 'decrypt', 'include_sce_sys': 'true', 'platform': 'ps5'}, args[0]
+        return {'operation': op, 'account_id': args[1], 'platform': 'ps5'}, args[0]
+
+    def kept_for(self, op, args):
+        """The kept job of a decrypt, encrypt or resign with these positional arguments, or None (FailoverGarlic)."""
+        try:
+            fields, src = self._request(op, args)
+            return self.kept_job(self.job_key(fields, src))
+        except Exception:
+            return None
+
+    def drop_kept(self, op, args):
+        """Forget the kept job of this request (another service's result was used). Its job is left alone."""
+        try:
+            fields, src = self._request(op, args)
+            self._forget_job(self.job_key(fields, src))
+        except Exception:
+            pass
 
     def keep_limits(self, store):
         """Keep the rate limit and the backup-first span in store (a LimitStore) from now on, and take up the ones it
@@ -1090,8 +1232,11 @@ class Garlic:
         to a request that carried it: the sign-in was turned off or has expired, or that job is turned off for it."""
         return self.key is not None and self.refused_key == self.key
 
-    def _json(self, args, **kw):
+    def _json(self, args, gone=False, **kw):
+        """An answer's JSON. gone: a 404 or 410 raises JobGone (the status of a job kept from an earlier try)."""
         status, headers, body = self._curl(args, **kw)
+        if gone and status in (404, 410):
+            raise JobGone('HTTP %d' % status)
         self._refusal(status, headers, body)
         if 500 <= status <= 599:
             raise Unavailable(status)
@@ -1203,13 +1348,27 @@ class Garlic:
         return (num('queue_position', 'position', 'queuePosition', high=100000),
                 num('eta_seconds', 'eta', 'etaSeconds', 'estimated_wait', high=86400))
 
-    def _wait(self, job_id, timeout=None, on_status=None, stop=None, on_progress=None, on_trouble=None):
-        """Return the completed job. stop: this job is called off (Cancelled). on_progress(info), when given, hears each
+    GONE_STATUSES = ('cancelled', 'canceled', 'expired', 'deleted')
+
+    def _wait(self, job_id, timeout=None, on_status=None, stop=None, on_progress=None, on_trouble=None, known=False):
+        """Return the completed job. known: the job is one kept from an earlier try (kept_job), which GarlicSaves may no
+        longer have: a 404 or 410, or a status in GONE_STATUSES, raises JobGone. A GarlicError it raises carries the job
+        (garlic_job) and its last status (garlic_status, None when none came), for the log. stop: this job is called off (Cancelled). on_progress(info), when given, hears each
         answer: {'job', 'status', 'waited' (seconds since it was sent), 'running' (seconds on a worker, or None),
         'position', 'eta'}. on_trouble(error) hears each 5xx or missing answer before it is asked again.
         While requests wait in the queue (holds(), GitHub #253) the wait is hold_limit() (QueueWaitOver when it runs out),
         a 429 to a status check is waited out (its Retry-After) and a 503 is GarlicSaves being busy: the same job is
         checked again, less often, for as long as the wait allows."""
+        seen = {'last': None}
+        try:
+            return self._wait_on(job_id, timeout, on_status, stop, on_progress, on_trouble, known, seen)
+        except GarlicError as e:
+            if getattr(e, 'garlic_job', None) is None:
+                e.garlic_job = job_id
+            e.garlic_status = seen['last']
+            raise
+
+    def _wait_on(self, job_id, timeout, on_status, stop, on_progress, on_trouble, known, seen):
         hold = self.holds()
         if timeout is None:
             timeout = self.hold_limit() if hold else self.SAVE_JOB_TIMEOUT
@@ -1230,7 +1389,7 @@ class Garlic:
             self._stopped(stop)
             try:
                 j = self._json([self.server + '/api/v1/jobs/' + job_id], timeout=min(self.POLL_TIMEOUT, max(1, remaining)),
-                               stall=self.STALL_TIME)
+                               stall=self.STALL_TIME, **({'gone': True} if known else {}))
                 # an answer about another job (a cache or proxy mixing answers up) is no answer about this one
                 other = j.get('job_id') if isinstance(j, dict) else None
                 if not isinstance(j, dict) or isinstance(other, str) and other and other != job_id:
@@ -1278,7 +1437,9 @@ class Garlic:
             down = busy = 0
             if j.get('status') != last and on_status:
                 on_status(j.get('status'))
-            last = j.get('status')
+            last = seen['last'] = j.get('status')
+            if known and last in self.GONE_STATUSES:
+                raise JobGone('status %s' % job_text(last))
             now = time.monotonic()
             waited = now - t0
             if queued and last not in (None, 'queued', 'pending'):
@@ -1360,18 +1521,29 @@ class Garlic:
             self._pause(self.DOWN_WAITS[min(attempt - 1, len(self.DOWN_WAITS) - 1)], stop)
         raise last
 
-    def _result(self, job_id, path, stop=None):
-        """Download a finished job's result to path. A 5xx or no answer at all is tried again, up to DOWN_TRIES tries in
-        all, as a status check is; then, or at any other HTTP error, it raises (a refusal as its GarlicRefused, a 5xx as
-        Unavailable, no answer as NetworkError) and leaves no file."""
-        for attempt in range(1, DOWN_TRIES + 1):
+    # 1.59.1: a finished job's download is tried more often, and waited for longer, than a status check: GarlicSaves has
+    # done the job, so giving up on the download throws away a result that is there (players saw "done" on GarlicSaves'
+    # site while Save Garage said the job failed, after curl 18, 28 or 92 or a 502 on the download).
+    RESULT_TRIES = 6
+    RESULT_WAITS = (3, 6, 10, 15, 20)   # seconds between those tries, about a minute in all
+
+    def _result(self, job_id, path, stop=None, on_status=None):
+        """Download a finished job's result to path. A 5xx or no answer at all is tried again, up to RESULT_TRIES tries in
+        all; then, or at any other HTTP error, it raises (a refusal as its GarlicRefused, a 5xx as Unavailable, no answer
+        as NetworkError) and leaves no file. on_status (or _fetch's) hears each try again."""
+        on_status = on_status or getattr(_RESULT_NOTES, 'on_status', None)
+        for attempt in range(1, self.RESULT_TRIES + 1):
             self._stopped(stop)
             try:
                 return self._fetch_result(job_id, path)
-            except (Unavailable, NetworkError):
-                if attempt == DOWN_TRIES:
+            except (Unavailable, NetworkError) as e:
+                if attempt == self.RESULT_TRIES:
                     raise
-                self._pause(self.DOWN_WAITS[min(attempt, len(self.DOWN_WAITS)) - 1], stop)
+                wait = self.RESULT_WAITS[min(attempt, len(self.RESULT_WAITS)) - 1]
+                if on_status:
+                    on_status("GarlicSaves finished job %s, but its result didn't come through (%s), downloading it again "
+                              "in %g s (try %d of %d)" % (job_text(job_id), _short_error(e), wait, attempt + 1, self.RESULT_TRIES))
+                self._pause(wait, stop)
 
     def _fetch_result(self, job_id, path):
         """One try of _result. The folder it goes in is made first: curl -o doesn't make one (1.57.0)."""
@@ -1413,9 +1585,15 @@ class Garlic:
         player sees "waiting", not an error, and GarlicSaves isn't asked again until the line says so. on_progress
         hears {'status': 'sending', 'line': {...}} while it waits in the line, so FailoverGarlic's hedge to an idle
         backup (SEND_HEDGE) works as before."""
+        key = self.job_key(fields, src)
+        kept = self.kept_job(key)
+        if kept is not None:                    # an earlier try's job: checked first, outside the line (it sends nothing)
+            jid = self._resume(key, kept, None, on_status, stop, on_progress, on_trouble)
+            if jid is not None:
+                return jid
         gate = self.line
         if gate is None or not self.holds() or not gate.usable():
-            return self._job_direct(fields, src, filename, on_status, stop, on_progress, on_trouble)
+            return self._job_direct(fields, src, filename, on_status, stop, on_progress, on_trouble, key=key)
         t0 = time.monotonic()
         stop = stop if stop is not None else self.stop
 
@@ -1444,7 +1622,7 @@ class Garlic:
                 try:
                     # only what is LEFT of the player's wait goes to GarlicSaves' queue, also after an `again`
                     jid = self._job_direct(fields, src, filename, on_status, stop, progress, on_trouble,
-                                           hold_left=None if math.isinf(left) else left)
+                                           hold_left=None if math.isinf(left) else left, key=key)
                 except QueueWaitOver:
                     raise QueueWaitOver(limit) from None
             except BaseException as e:
@@ -1466,22 +1644,114 @@ class Garlic:
     def _stopped_now(self, stop):
         return (stop is not None and stop.is_set()) or (self.stop is not None and self.stop.is_set())
 
-    def _job_direct(self, fields, src, filename, on_status, stop, on_progress, on_trouble, hold_left=None):
+    def _job_direct(self, fields, src, filename, on_status, stop, on_progress, on_trouble, hold_left=None, key=None):
         """One save job straight to GarlicSaves (_job without the line). hold_left: the seconds left of the player's
-        wait (the line's own wait counts towards it), instead of a fresh hold_limit(). A job given up on (Cancel, the
-        backup finished first, the wait ran out) is cancelled at GarlicSaves where its API allows (cancel_job), so it
-        doesn't take a worker for nobody."""
+        wait (the line's own wait counts towards it), instead of a fresh hold_limit(). key: job_key's, so a job kept
+        from an earlier try (the line's next turn after an outage) is checked again instead of sending a new one, and
+        the job sent is kept until its result is downloaded (see KEEP_FOR above)."""
+        timeout = hold_left if (hold_left is not None and self.holds()) else None
+        kept = self.kept_job(key)
+        if kept is not None:
+            jid = self._resume(key, kept, timeout, on_status, stop, on_progress, on_trouble)
+            if jid is not None:
+                return jid
         if on_progress:
             on_progress({'job': None, 'status': 'sending', 'waited': 0.0, 'running': None, 'position': None, 'eta': None})
         jid = self._submit(fields, src, filename, stop=stop, on_trouble=on_trouble, on_progress=on_progress)
-        try:
-            self._wait(jid, timeout=hold_left if (hold_left is not None and self.holds()) else None, on_status=on_status,
-                       stop=stop, on_progress=on_progress, on_trouble=on_trouble)
-            self._stopped(stop)                 # called off meanwhile: its result is never downloaded
-        except (Cancelled, JobTimedOut):
-            self.cancel_job(jid)
-            raise
+        self._keep_job(key, jid, 'sent')
+        if on_status:
+            on_status('sent to GarlicSaves as job %s' % job_text(jid))
+        self._watch(key, jid, timeout, on_status, stop, on_progress, on_trouble)
         return jid
+
+    def _watch(self, key, jid, timeout, on_status, stop, on_progress, on_trouble, known=False):
+        """Wait for job jid (_wait) and keep or forget it as it ends: done, it stays kept until its result is downloaded;
+        failed (or gone, for a kept one), it is forgotten; any other end (no answer, a 5xx, the wait ran out, Cancel)
+        leaves it kept for the next try, never cancelled at GarlicSaves (it may still give the result wanted), except
+        when another service's result was used (_abandon)."""
+        try:
+            self._wait(jid, timeout=timeout, on_status=on_status, stop=stop, on_progress=on_progress,
+                       on_trouble=on_trouble, **({'known': True} if known else {}))
+        except Cancelled:
+            self._abandon(key, jid, on_status)
+            raise
+        except (JobFailed, JobGone):
+            self._forget_job(key, jid)
+            raise
+        except BaseException as e:
+            status = getattr(e, 'garlic_status', None)
+            self._keep_job(key, jid, 'waiting', status)
+            if key is not None and on_status:
+                on_status('GarlicSaves job %s kept (last status: %s): the next try checks it first, no new job'
+                          % (job_text(jid), job_text(status) if status else 'none yet'))
+            raise
+        self._keep_job(key, jid, 'done', 'done')
+        try:
+            self._stopped(stop)                 # called off meanwhile: its result is never downloaded
+        except Cancelled:
+            self._abandon(key, jid, on_status)
+            raise
+
+    def _resume(self, key, kept, timeout, on_status, stop, on_progress, on_trouble):
+        """Check the job kept from an earlier try of this request and wait for it (_watch): its ID once it is done, or
+        None when GarlicSaves no longer has it or it failed (then forgotten: the save is sent as a new job)."""
+        jid = kept['job']
+        if on_status:
+            on_status('GarlicSaves job %s from an earlier try (last status: %s): checking it first, no new job'
+                      % (job_text(jid), job_text(kept.get('status')) if kept.get('status') else 'none yet'))
+        try:
+            self._watch(key, jid, timeout, on_status, stop, on_progress, on_trouble, known=True)
+        except JobGone:
+            if on_status:
+                on_status('GarlicSaves no longer has job %s, so the save is sent again' % job_text(jid))
+            return None
+        except JobFailed as e:
+            if on_status:
+                on_status('GarlicSaves job %s had failed (%s), so the save is sent again' % (job_text(jid), str(e)[:120]))
+            return None
+        return jid
+
+    def _abandon(self, key, jid, on_status=None):
+        """A job's wait was called off. Cancel (the user's, self.stop): the job stays kept, so Try again picks it up;
+        nothing is cancelled at GarlicSaves. Called off by FailoverGarlic because the backup's result was used: it is
+        forgotten and, unless it is done already, cancelled at GarlicSaves (cancel_job), so it doesn't hold a worker
+        and one of the sign-in's active jobs for a result nobody takes."""
+        if self.stop is not None and self.stop.is_set():
+            if key is not None and on_status:
+                on_status('GarlicSaves job %s kept after Cancel: Try again checks it first, no new job' % job_text(jid))
+            return
+        kept = self.kept_job(key)
+        self._forget_job(key, jid)
+        if not (kept and kept['state'] == 'done'):
+            self.cancel_job(jid)
+
+    def _fetch(self, key, jid, path, stop, on_status):
+        """Download job jid's result to path (_result) and forget the job once it is here. When it doesn't come through
+        (no answer, a 5xx, every try), the job stays kept as done and ResultPending is raised: the next try fetches it."""
+        try:
+            _RESULT_NOTES.on_status = on_status  # _result's notes, without a new argument (a stand-in _result needn't take it)
+            try:
+                self._result(jid, path, stop)
+            finally:
+                _RESULT_NOTES.on_status = None
+        except Cancelled:
+            self._abandon(key, jid, on_status)
+            raise
+        except (Unavailable, NetworkError) as e:
+            self._keep_job(key, jid, 'done', 'done')
+            if on_status:
+                on_status("GarlicSaves finished job %s, but its result didn't come through (%s): kept, so Try again fetches "
+                          "it with no new job" % (job_text(jid), _short_error(e)))
+            raise ResultPending(jid, e) from None
+        except RateLimited:
+            self._keep_job(key, jid, 'done', 'done')
+            raise
+        except BaseException:
+            self._forget_job(key, jid)
+            raise
+        self._forget_job(key, jid)
+        if on_status:
+            on_status('result of GarlicSaves job %s downloaded' % job_text(jid))
 
     # ---- orphaned jobs (02-research 2.7.2): a job nobody waits for any more still takes a GarlicSaves worker when it
     # reaches the front of the queue. GarlicSaves' API documents no cancel call (as of 1.57.x), so this tries the REST
@@ -1508,11 +1778,11 @@ class Garlic:
     def decrypt(self, image_path, out_dir, on_status=None, *, stop=None, on_progress=None, on_trouble=None):
         """Encrypted image -> extracted into out_dir; returns the top-level folder. stop, on_progress and on_trouble: see
         _wait (FailoverGarlic's race passes them)."""
-        jid = self._job({'operation': 'decrypt', 'include_sce_sys': 'true', 'platform': 'ps5'}, image_path,
-                        os.path.basename(image_path), on_status, stop, on_progress, on_trouble)
+        fields, _src = self._request('decrypt', (image_path,))
+        jid = self._job(fields, image_path, os.path.basename(image_path), on_status, stop, on_progress, on_trouble)
         z = os.path.join(out_dir, os.path.basename(image_path) + '.zip')
         os.makedirs(winpath.long_path(out_dir), exist_ok=True)
-        self._result(jid, z, stop)
+        self._fetch(self.job_key(fields, image_path), jid, z, stop, on_status)
         try:
             with zipfile.ZipFile(winpath.long_path(z)) as zf:
                 infos = zf.infolist()
@@ -1557,19 +1827,19 @@ class Garlic:
 
     def encrypt(self, workspace_zip, account_id_hex, out_path, on_status=None, *, stop=None, on_progress=None,
                 on_trouble=None):
-        jid = self._job({'operation': 'encrypt', 'account_id': account_id_hex, 'platform': 'ps5'}, workspace_zip,
-                        'workspace.zip', on_status, stop, on_progress, on_trouble)
+        fields, _src = self._request('encrypt', (workspace_zip, account_id_hex))
+        jid = self._job(fields, workspace_zip, 'workspace.zip', on_status, stop, on_progress, on_trouble)
         z = out_path + '.zip'
-        self._result(jid, z, stop)
+        self._fetch(self.job_key(fields, workspace_zip), jid, z, stop, on_status)
         return self._image_result('encrypt', z, out_path)
 
     def resign(self, image_path, account_id_hex, out_path, on_status=None, *, stop=None, on_progress=None, on_trouble=None):
         """An encrypted save image -> the same save signed for another PSN account (GarlicSaves' resign job), written to
         out_path. account_id_hex is in the order param.sfo stores it, the same as encrypt takes."""
-        jid = self._job({'operation': 'resign', 'account_id': account_id_hex, 'platform': 'ps5'}, image_path,
-                        os.path.basename(image_path), on_status, stop, on_progress, on_trouble)
+        fields, _src = self._request('resign', (image_path, account_id_hex))
+        jid = self._job(fields, image_path, os.path.basename(image_path), on_status, stop, on_progress, on_trouble)
         z = out_path + '.zip'
-        self._result(jid, z, stop)
+        self._fetch(self.job_key(fields, image_path), jid, z, stop, on_status)
         return self._image_result('resign', z, out_path)
 
     # ---- the sign-in: GarlicSaves' device authorisation ----
@@ -2074,6 +2344,12 @@ class OracleRelay:
     # Without a fallback (or while the user keeps it off) Garlic.HEDGES, as before.
     HEDGES_WITH_FALLBACK = 1
     TICK = 0.05
+    # 1.59.1: the fallback (Save Garage's relay, one console) is not asked merely because GarlicSaves is slow (the
+    # KEY_HEDGE_AFTER hedge) while it was busy on a request in the last LOCAL_BUSY_FOR seconds and GarlicSaves clearly
+    # works (garlic_up: its stats say workers online, free queue open). GarlicSaves' request failing, or GarlicSaves
+    # giving up, still asks it at once, so the PS5's key window is kept as before.
+    LOCAL_BUSY_FOR = 60
+    garlic_up = None                            # engine/app.py sets it (FailoverGarlic's, from GarlicSaves' stats)
 
     def __init__(self, garlic, log=lambda m: None, wait=None, local=None, local_allowed=None, first=None,
                  first_allowed=None):
@@ -2087,6 +2363,7 @@ class OracleRelay:
         self.first_keys = 0                     # key requests the user's own worker served when asked first
         self.derivations = Derivations()
         self._lock = threading.Lock(); self._busy = 0; self._paused_until = 0.0
+        self._local_busy_until = 0.0            # the fallback said it was busy (5xx, 429) until then (LOCAL_BUSY_FOR)
         self.local_keys = 0                     # key requests the local worker served (for the usage view)
         self.limits = getattr(garlic, 'limits', None)     # where the pause is kept across a restart (LimitStore, 1.56.0)
         if self.limits is not None:
@@ -2286,8 +2563,22 @@ class OracleRelay:
     def _local_failed(self, error):
         """The fallback gave no keys. Its failures are left out of the details (their text could quote a server), except
         a refusal for this computer's clock, which is fixed words and the one the player can fix (ClockRefused)."""
+        if isinstance(error, (Unavailable, RateLimited)):
+            with self._lock:
+                self._local_busy_until = time.monotonic() + self.LOCAL_BUSY_FOR
         if isinstance(error, ClockRefused):
             self.log('Key service: %s' % error)
+
+    def _skip_busy_local(self):
+        """Whether the slow-GarlicSaves hedge leaves the fallback out (see LOCAL_BUSY_FOR). Never raises."""
+        with self._lock:
+            busy = time.monotonic() < self._local_busy_until
+        if not busy or self.garlic_up is None:
+            return False
+        try:
+            return bool(self.garlic_up())
+        except Exception:
+            return False
 
     def _race(self, c, d, rec):
         """GarlicSaves first; the fallback too, in parallel, as soon as GarlicSaves' first request fails or is refused,
@@ -2330,7 +2621,7 @@ class OracleRelay:
             d[:16].hex(), d[16:].hex(), timeout=None if hold else self.FAILOVER_PRIMARY_WAIT, on_request=rec.sent,
             on_status=saw, wanted=wanted, hedges=self.HEDGES_WITH_FALLBACK,
             **self._queue_kw(rec)))).start()
-        local_started = False
+        local_started = skipped = False
         while True:
             with lock:
                 got, gdone, ldone = 'key' in box, box.get('gdone'), box.get('ldone')
@@ -2338,8 +2629,15 @@ class OracleRelay:
                 break
             if not still_waiting(c):
                 break
+            slow_only = not gdone and not hedge.is_set()
             if (not local_started and (gdone or hedge.is_set() or time.monotonic() - start >= self.KEY_HEDGE_AFTER)
-                    and self._local_ok()):
+                    and slow_only and not skipped and self._local_ok() and self._skip_busy_local()):
+                skipped = True
+                self.log('Key service: no keys from GarlicSaves after %d s, but %s was busy a moment ago and GarlicSaves '
+                         'is taking jobs, so only GarlicSaves is asked unless it fails'
+                         % (self.KEY_HEDGE_AFTER, getattr(self.local, 'SERVICE', 'the fallback')))
+            if (not local_started and (gdone or hedge.is_set() or time.monotonic() - start >= self.KEY_HEDGE_AFTER)
+                    and not (slow_only and skipped) and self._local_ok()):
                 local_started = True
                 why = ('GarlicSaves gave no keys' if gdone else "GarlicSaves' request failed" if hedge.is_set()
                        else 'no keys from GarlicSaves after %d s' % self.KEY_HEDGE_AFTER)
@@ -2452,7 +2750,7 @@ class FailoverGarlic:
     to the fallback ('start', then 'done' or 'failed'). progress hears {'service': 'worker'} while the worker has it.
     Cancel (the fallback's stop) ends the wait at once; whatever the worker still sends is thrown away. Every other
     attribute is the fallback's."""
-    RETRYABLE = (RateLimited, Unavailable, NetworkError, JobTimedOut, BadResult)
+    RETRYABLE = (RateLimited, Unavailable, NetworkError, JobTimedOut, BadResult, ResultPending)
     # a job GarlicSaves' worker ran and failed in a way that is about its own console, not the save: tried once on the
     # fallback (another console) too. 'Cannot finalize the populated CoW image' is the encrypt worker's last step (the
     # kernel's CoW conversion of the filled image); what Save Garage sends is checked for it first (encsave.check_cow,
@@ -2471,11 +2769,24 @@ class FailoverGarlic:
     TICK = 0.1              # seconds between two looks at the race
     BACKUP_TRIES = 2        # tries of the backup per job at most: a hedge, then one after GarlicSaves failed
     NOT_FREE = ('busy', 'queued', 'down', 'off')
+    # 1.59.1, back to GarlicSaves: the backup service is one console, so a job that went to it after GarlicSaves failed
+    # could wait there a long time ("busy, trying again in 30 s") while GarlicSaves was fine again. While the backup has
+    # the job alone, looks busy (it said so, or its status does) and has had it SWITCH_AFTER seconds, GarlicSaves gets it
+    # again too when it looks usable: this request's job from before is still kept there (it is checked, no new job), or
+    # GarlicSaves' public stats (garlic_up) say its workers are online and its free queue is open. The backup carries on
+    # meanwhile and the first good result is used, as in every race. Never more than one try per service at a time, at
+    # most BACKS times per job, and GarlicSaves not again within MIN_SIDE seconds of its last try ending (no flapping).
+    SWITCH_AFTER = 45
+    MIN_SIDE = 30
+    BACKS = 2
+    UP_EVERY = 30           # seconds garlic_up's answer is used for before it is asked again
 
-    def __init__(self, primary, fallback, allowed=None, notify=None, first=None):
+    def __init__(self, primary, fallback, allowed=None, notify=None, first=None, garlic_up=None):
         self.primary, self.fallback = primary, fallback
         self.allowed, self.notify = allowed, notify
         self.first = first                      # the user's own worker first (see above), None: GarlicSaves first
+        self.garlic_up = garlic_up              # True when GarlicSaves looks usable now (engine/app.py: its stats), or None
+        self._up = {'value': False, 'at': None, 'busy': False}
         self.failovers = {'decrypt': 0, 'encrypt': 0, 'resign': 0}
         self.early_hold_until = 0.0
         self._lock = threading.Lock()
@@ -2526,6 +2837,37 @@ class FailoverGarlic:
                                     at=time.monotonic(), busy=False)
         threading.Thread(target=ask, daemon=True).start()
         return st['value']
+
+    def _garlic_looks_up(self):
+        """Whether garlic_up said GarlicSaves looks usable, as last heard (False until it has). Asked again in the
+        background once UP_EVERY seconds have passed, so the race never waits for it."""
+        fn = self.garlic_up
+        if fn is None:
+            return False
+        now = time.monotonic()
+        with self._lock:
+            st = self._up
+            if st['busy'] or (st['at'] is not None and now - st['at'] < self.UP_EVERY):
+                return st['value']
+            st['busy'] = True
+
+        def ask():
+            try:
+                v = bool(fn())
+            except Exception:
+                v = False
+            with self._lock:
+                self._up.update(value=v, at=time.monotonic(), busy=False)
+        threading.Thread(target=ask, daemon=True).start()
+        return st['value']
+
+    def _kept(self, op, args):
+        """GarlicSaves' job kept from an earlier try of this request (Garlic.kept_for), or None."""
+        fn = getattr(self.primary, 'kept_for', None) if isinstance(self.primary, Garlic) else None
+        try:
+            return fn(op, args) if fn is not None else None
+        except Exception:
+            return None
 
     def _prefer_backup(self, outage):
         """The next jobs go to the backup first for a while (Garlic.set_queue_busy): QUEUE_BACKOFF after a long queue,
@@ -2708,10 +3050,11 @@ class FailoverGarlic:
         return final
 
     @staticmethod
-    def _report(progress, service, info, backup=False):
+    def _report(progress, service, info, backup=False, back=False):
         try:
-            progress({'service': service, 'status': (info or {}).get('status'), 'position': (info or {}).get('position'),
-                      'eta': (info or {}).get('eta'), 'waited': (info or {}).get('waited'), 'backup': backup})
+            progress(dict({'service': service, 'status': (info or {}).get('status'), 'position': (info or {}).get('position'),
+                           'eta': (info or {}).get('eta'), 'waited': (info or {}).get('waited'), 'backup': backup},
+                          **({'back': True} if back else {})))
         except Exception:
             pass
 
@@ -2731,10 +3074,19 @@ class FailoverGarlic:
             return os.path.join(folder, '.%s.sg-%s-%s' % (base, who, tag))
 
         lock, changed = threading.Lock(), threading.Event()
-        race = {'closed': False, 'winner': None, 'progress': {}, 'trouble': None, 'order': [], 'tries': 0, 'all': []}
+        race = {'closed': False, 'winner': None, 'progress': {}, 'trouble': None, 'order': [], 'tries': 0, 'all': [],
+                'backs': 0, 'primary_end': None, 'backup_busy': False}
         runners = {}
         user_stop = getattr(self.primary, 'stop', None)
         backup_kw = {k: v for k, v in kw.items() if k == 'on_status'}
+        say = kw.get('on_status')
+
+        def backup_status(text):                # the backup's own words: "busy, trying again in 30 s" marks it busy
+            if 'busy' in str(text):
+                race['backup_busy'] = True
+            if say is not None:
+                say(text)
+        backup_kw['on_status'] = backup_status
         stoppable = getattr(self.fallback, 'STOPPABLE', False)
 
         def finish(r, outcome):
@@ -2742,6 +3094,8 @@ class FailoverGarlic:
                 r.outcome = outcome
                 race['order'].append(r)
                 closed = race['closed']
+                if r.name == 'garlic':
+                    race['primary_end'] = time.monotonic()
             if closed:
                 _discard(r.private)             # the race is over: this try's output is never used
             changed.set()
@@ -2827,8 +3181,12 @@ class FailoverGarlic:
             if r.name == 'backup':
                 self._tell(op, 'done', None)
                 primary = runners.get('primary')
+                if primary is None or primary.outcome is not None:
+                    drop = getattr(self.primary, 'drop_kept', None)     # GarlicSaves' job from before isn't wanted now
+                    if drop is not None and isinstance(self.primary, Garlic):
+                        drop(op, args)
                 down = race['trouble'] is not None or (primary is not None and primary.outcome is not None and
-                                                        isinstance(primary.outcome[1], (Unavailable, NetworkError)))
+                                                        isinstance(primary.outcome[1], (Unavailable, NetworkError, ResultPending)))
                 if r.early and primary is not None and race['progress'].get('status') in ('queued', 'pending', 'sending', None):
                     # from when the backup finished; longer when GarlicSaves wasn't answering or never took the save
                     self._prefer_backup(down or race['progress'].get('status') in ('sending', None))
@@ -2875,9 +3233,39 @@ class FailoverGarlic:
             e = r.outcome[1]
             return r.checked if r.checked is not None else e
 
+        def lost(e):
+            """GarlicSaves lost touch with its job (no answer, a 5xx, the result didn't come through): it may still be
+            there, kept for the next try."""
+            return isinstance(e, (NetworkError, Unavailable, ResultPending)) and not isinstance(e, RateLimited)
+
+        def back_reason(now):
+            """Why GarlicSaves should get the job again now while the backup has it (see SWITCH_AFTER), or None."""
+            backup, primary = runners.get('backup'), runners.get('primary')
+            if backup is None or backup.outcome is not None or backup.early or race['backs'] >= self.BACKS:
+                return None
+            if primary is not None and primary.outcome is None:
+                return None                     # GarlicSaves has it already
+            if now - backup.started < self.SWITCH_AFTER:
+                return None
+            if primary is not None and race['primary_end'] is not None and now - race['primary_end'] < self.MIN_SIDE:
+                return None
+            if not (race['backup_busy'] or self.backup_state() in ('busy', 'queued', 'down')):
+                return None
+            if self._kept(op, args) is not None:
+                return 'kept'
+            return 'up' if self._garlic_looks_up() else None
+
+        def go_back(why):
+            race['backs'] += 1
+            text = ("Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, " +
+                    ('to check its job from before (no new job)' if why == 'kept' else 'which is taking jobs again'))
+            self._tell(op, 'back', QueueBusy(text))
+            start_primary()
+
         t0 = time.monotonic()
         last_emit = (None, 0.0)
-        if self.primary.queue_busy() and self._early_ok() and self.backup_state() not in self.NOT_FREE and gate(False):
+        if self._kept(op, args) is None and self.primary.queue_busy() and self._early_ok() \
+                and self.backup_state() not in self.NOT_FREE and gate(False):
             # backup first, right after it did a job because GarlicSaves' queue was long (its state, when not yet known,
             # doesn't hold it up)
             start_backup(QueueBusy('its queue was backed up a moment ago'), early=True)
@@ -2930,6 +3318,11 @@ class FailoverGarlic:
                         return win(primary)
                     else:                           # both failed
                         pe = failure(primary)
+                        if lost(primary.outcome[1]) and race['backs'] < self.BACKS and self._kept(op, args) is not None:
+                            go_back('kept')         # GarlicSaves' job may have finished meanwhile: checked, no new job
+                            continue
+                        if isinstance(primary.outcome[1], ResultPending):
+                            raise pe                # GarlicSaves finished it: Try again fetches it
                         if r.early and isinstance(e, self.RETRYABLE) and r.checked is None \
                                 and self._failover_error(primary.outcome[1]) and race['tries'] < self.BACKUP_TRIES and self._can_failover():
                             gate(True)
@@ -2941,7 +3334,11 @@ class FailoverGarlic:
                         raise failure(r)
                 now = time.monotonic()
                 backup, primary = runners.get('backup'), runners.get('primary')
-                if primary is None and now - t0 >= self.PRIMARY_DELAY:
+                why = back_reason(now) if primary is None or primary.outcome is not None else None
+                if why is not None:
+                    go_back(why)                # the backup is busy and GarlicSaves looks usable: it gets the job again
+                    backup, primary = runners.get('backup'), runners.get('primary')
+                elif primary is None and now - t0 >= self.PRIMARY_DELAY:
                     start_primary()             # the backup is slow too: GarlicSaves gets the job as well
                 elif backup is None and primary is not None and primary.outcome is None and self._early_ok():
                     reason = hedge_reason(now, t0)
@@ -2956,9 +3353,17 @@ class FailoverGarlic:
                     key = (service, info.get('status'), info.get('position'), info.get('eta'))
                     if key != last_emit[0] or now - last_emit[1] >= 1:
                         last_emit = (key, now)
-                        self._report(progress, service, info, b_on)
+                        self._report(progress, service, info, b_on, back=p_on and race['backs'] > 0)
                 changed.wait(self.TICK)
                 changed.clear()
+        except GarlicError as e:
+            kept = self._kept(op, args)         # GarlicSaves still has this request's job: the page says Try again picks it up
+            if kept is not None and getattr(e, 'garlic_job', None) is None:
+                try:
+                    e.garlic_job = kept['job']
+                except Exception:
+                    pass
+            raise
         finally:
             with lock:
                 race['closed'] = True

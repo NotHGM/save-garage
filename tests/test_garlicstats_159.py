@@ -342,7 +342,13 @@ class Load(unittest.TestCase):
 
     def test_engine_never_asks_from_a_job(self):
         src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
-        self.assertEqual(src.count('GARLIC_STATS.get()'), 1)
+        # 1.59.1: the page's route, and garlic_usable, asked only in the background while a save job waits on a busy
+        # backup service (FailoverGarlic.garlic_up) or before a busy relay console is asked for keys: no job waits for it
+        self.assertEqual(src.count('GARLIC_STATS.get()'), 2)
+        self.assertEqual(src.count('garlic_usable'), 4)          # its definition, the relay's and two FailoverGarlics'
+        import garlic as g
+        self.assertIn('threading.Thread(target=ask, daemon=True).start()',
+                      Path(g.__file__).read_text('utf-8').split('def _garlic_looks_up(self):')[1].split('def _kept(')[0])
         self.assertEqual(garlicstats.CACHE_FOR, 30)
         self.assertEqual(garlicstats.TIMEOUT, 5)
 

@@ -282,6 +282,8 @@ STAGES = {
     'worker': ('Your PS5 is working on it', 'your PS5 has it'),
     'bothWorker': ('Your PS5 is trying too, alongside GarlicSaves', 'your PS5 trying too'),
     'opening': ('Downloaded, opening it', 'opening it'),
+    'back': ('The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again',
+             'back at GarlicSaves'),
 }
 
 

@@ -143,7 +143,7 @@ class Outage(unittest.TestCase):
             out.unlink()
             curl = self.answers(SILENT)
             self.assertRaises(garlic.NetworkError, self.g._result, 'j1', str(out))
-            self.assertEqual(curl.asked, garlic.DOWN_TRIES)
+            self.assertEqual(curl.asked, garlic.Garlic.RESULT_TRIES)         # 1.59.1: more tries than a status check
             self.assertFalse(out.exists())
             curl = self.answers((404, b'{"error": "no such job"}'))           # not a 5xx: no second try
             self.assertRaises(garlic.GarlicError, self.g._result, 'j1', str(out))
