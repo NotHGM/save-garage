@@ -8717,5 +8717,12 @@
 "Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "IPv4로 보내기가 이미 켜져 있지만, 이 PS5는 세이브를 IPv6로 받으려 하고 IPv4 응답을 받지 않아요. 이 PS5에는 IPv4가 맞지 않는 설정이에요.",
 "This computer has no main IPv6 address on the network it uses for the PS5.": "이 컴퓨터는 PS5에 쓰는 네트워크에 기본 IPv6 주소가 없어요.",
 "Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "그런 다음 여기서 취소를 선택하고, 보내기가 실패할 때에서 IPv4로 보내기를 끄고 기본 IPv6 주소로 보내기를 켠 다음 다시 보내세요.",
-"Send over your main IPv6 address": "기본 IPv6 주소로 보내기"
+"Send over your main IPv6 address": "기본 IPv6 주소로 보내기",
+"This save isn’t in your Xbox cloud any more": "이 세이브가 더 이상 Xbox 클라우드에 없어요",
+"Just before sending, Save Garage reads your Xbox cloud saves again, and the save you edited wasn’t there under its name. It may have been deleted on the Xbox, or the download you edited is older than the saves there now. Nothing was sent, and no save was changed.": "보내기 직전에 Save Garage는 Xbox 클라우드의 세이브를 다시 읽는데, 편집한 세이브가 그 이름으로 없었어요. Xbox에서 삭제되었거나, 편집한 다운로드가 지금 그곳에 있는 세이브보다 오래된 것일 수 있어요. 아무것도 보내지 않았고, 어떤 세이브도 바뀌지 않았어요.",
+"Or open your save file again and put it in a slot of the new download.": "또는 세이브 파일을 다시 열어 새 다운로드의 슬롯에 넣으세요.",
+"Your Xbox cloud lists this save more than once": "Xbox 클라우드에 이 세이브가 여러 번 나와요",
+"Xbox cloud storage lists more than one save under this save’s name, so Save Garage can’t tell which one your Xbox uses. It sends nothing rather than risk writing the wrong one. Nothing was sent, and no save was changed.": "Xbox 클라우드 저장소에 이 세이브의 이름으로 된 세이브가 둘 이상 있어서, Save Garage는 Xbox가 어느 것을 쓰는지 알 수 없어요. 잘못된 세이브에 쓰는 위험을 피하려고 아무것도 보내지 않아요. 아무것도 보내지 않았고, 어떤 세이브도 바뀌지 않았어요.",
+"This save isn’t in your Xbox cloud any more: it may have been deleted on the Xbox, or this download is older than your saves there. Nothing was sent, and no save was changed. Download your Xbox saves again, make your edits on the new download, then send.": "이 세이브가 더 이상 Xbox 클라우드에 없어요. Xbox에서 삭제되었거나, 이 다운로드가 그곳의 세이브보다 오래된 것일 수 있어요. 아무것도 보내지 않았고, 어떤 세이브도 바뀌지 않았어요. Xbox 세이브를 다시 다운로드하고, 새 다운로드에서 편집한 다음 보내세요.",
+"Xbox cloud storage lists this save more than once, so Save Garage can’t tell which one your Xbox uses. Nothing was sent, and no save was changed. Close GTA VI on your Xbox, wait a few minutes, download your Xbox saves again, then send.": "Xbox 클라우드 저장소에 이 세이브가 여러 번 나와서, Save Garage는 Xbox가 어느 것을 쓰는지 알 수 없어요. 아무것도 보내지 않았고, 어떤 세이브도 바뀌지 않았어요. Xbox에서 GTA VI를 닫고, 몇 분 기다린 다음, Xbox 세이브를 다시 다운로드하고 보내세요."
 }

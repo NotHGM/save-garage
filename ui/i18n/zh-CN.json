@@ -8720,5 +8720,12 @@
 "Send over IPv4 is already on, but this PS5 asks for the save over IPv6 and doesn’t take the IPv4 answer. IPv4 is the wrong switch for this PS5.": "通过 IPv4 发送已经打开，但这台 PS5 要通过 IPv6 接收存档，不接受 IPv4 应答。对这台 PS5 来说，IPv4 是错误的开关。",
 "This computer has no main IPv6 address on the network it uses for the PS5.": "这台电脑在它用于 PS5 的网络上没有主 IPv6 地址。",
 "Then choose Cancel here, turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, and send again.": "然后在这里选择取消，在“如果发送失败”下关闭“通过 IPv4 发送”并打开“通过你的主 IPv6 地址发送”，然后重新发送。",
-"Send over your main IPv6 address": "通过你的主 IPv6 地址发送"
+"Send over your main IPv6 address": "通过你的主 IPv6 地址发送",
+"This save isn’t in your Xbox cloud any more": "这个存档已不在你的 Xbox 云端",
+"Just before sending, Save Garage reads your Xbox cloud saves again, and the save you edited wasn’t there under its name. It may have been deleted on the Xbox, or the download you edited is older than the saves there now. Nothing was sent, and no save was changed.": "发送之前，Save Garage 会重新读取你的 Xbox 云存档，而你编辑的存档已不在那里（按它的名称找不到）。它可能已在 Xbox 上被删除，或者你编辑的下载比现在云端的存档更旧。没有发送任何内容，也没有更改任何存档。",
+"Or open your save file again and put it in a slot of the new download.": "或者重新打开你的存档文件，把它放进新下载的一个存档位。",
+"Your Xbox cloud lists this save more than once": "你的 Xbox 云端列出了不止一个这个存档",
+"Xbox cloud storage lists more than one save under this save’s name, so Save Garage can’t tell which one your Xbox uses. It sends nothing rather than risk writing the wrong one. Nothing was sent, and no save was changed.": "Xbox 云存储在这个存档的名称下列出了不止一个存档，所以 Save Garage 无法判断你的 Xbox 用的是哪一个。为了不冒写错存档的风险，它什么都不发送。没有发送任何内容，也没有更改任何存档。",
+"This save isn’t in your Xbox cloud any more: it may have been deleted on the Xbox, or this download is older than your saves there. Nothing was sent, and no save was changed. Download your Xbox saves again, make your edits on the new download, then send.": "这个存档已不在你的 Xbox 云端：它可能已在 Xbox 上被删除，或者这次下载比云端的存档更旧。没有发送任何内容，也没有更改任何存档。请重新下载 Xbox 存档，在新的下载上编辑，然后发送。",
+"Xbox cloud storage lists this save more than once, so Save Garage can’t tell which one your Xbox uses. Nothing was sent, and no save was changed. Close GTA VI on your Xbox, wait a few minutes, download your Xbox saves again, then send.": "Xbox 云存储列出了不止一个这个存档，所以 Save Garage 无法判断你的 Xbox 用的是哪一个。没有发送任何内容，也没有更改任何存档。请在 Xbox 上关闭 GTA VI，等几分钟，重新下载 Xbox 存档，然后发送。"
 }

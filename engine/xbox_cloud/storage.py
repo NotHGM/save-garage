@@ -129,7 +129,10 @@ class Storage:
         return base64.b64encode(uuid.uuid4().bytes).decode().rstrip("=") + ".0"
 
     def list_containers(self):
-        pages, containers, seen = [], [], set()
+        """Every container of the cloud's list, page by page. The same record twice (a page repeated while paging) is one
+        container, listed once (1.58.0); two different records of one fileName are refused (xbox_save_ambiguous): which
+        of them the cloud's save is can't be told from the list, and nothing is guessed."""
+        pages, containers, seen, by_name = [], [], set(), {}
         token = None
         for _ in range(1000):
             query = {"maxItems": "100"}
@@ -142,10 +145,16 @@ class Storage:
             if not isinstance(batch, list):
                 raise ToolError("Container index lacks blobs array")
             for c in batch:
-                name = c.get("fileName")
-                if not name or name in seen:
-                    raise ToolError("Missing/duplicate container filename")
-                seen.add(name)
+                name = c.get("fileName") if isinstance(c, dict) else None
+                if not name or not isinstance(name, str):
+                    raise ToolError("Missing container filename")
+                if name in by_name:
+                    if canonical(c) == canonical(by_name[name]):
+                        continue
+                    from .errors import CodedError
+                    raise CodedError("xbox_save_ambiguous", "%s: the Xbox cloud's container list has 2 different entries "
+                                     "with this fileName (ListContainers)" % name)
+                by_name[name] = c
                 containers.append(c)
             token = (p.get("pagingInfo") or {}).get("continuationToken")
             if not token:
