@@ -8777,5 +8777,15 @@
 "Going on with Windows Firewall only": "Weiter nur mit der Windows-Firewall",
 "You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Du hast gesagt, dass die andere Firewall nicht auf diesem Computer ist, daher werden nur die Schritte für die Windows-Firewall gezeigt.",
 "You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Du hast gesagt, dass die andere Firewall nicht auf diesem Computer ist. Die Windows-Firewall lässt Save Garage in privaten Netzwerken bereits durch, starte die Kopplung also erneut.",
-"Show the other firewall again": "Die andere Firewall wieder zeigen"
+"Show the other firewall again": "Die andere Firewall wieder zeigen",
+"Pick one by one": "Einzeln auswählen",
+"Search these stunts": "Diese Stunts durchsuchen",
+"Stunt jump {0}": "Stuntsprung {0}",
+"Base jump {0}": "Base-Jump {0}",
+"Under the bridge {0}": "Unter der Brücke {0}",
+"Knife flight {0}": "Messerflug {0}",
+"Challenge {0}": "Herausforderung {0}",
+"The game’s data doesn’t link each base jump to its place on the map, so they’re numbered.": "Die Spieldaten verknüpfen die Base-Jumps nicht mit ihrem Ort auf der Karte, daher sind sie nummeriert.",
+"To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.": "Um einzelne Stunts als erledigt zu markieren, öffne „Einzeln auswählen“ unter einer Art. Das markiert Stunts nur als erledigt: Ein Stunt, den der Spielstand schon erledigt hat, bleibt erledigt.",
+"To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.": "Um einzelne Herausforderungen abzuschließen, öffne „Einzeln auswählen“ unter einer Kategorie. Das schließt Herausforderungen nur ab: Eine, die der Spielstand schon abgeschlossen hat, bleibt abgeschlossen."
 }

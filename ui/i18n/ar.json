@@ -8777,5 +8777,15 @@
 "Going on with Windows Firewall only": "المتابعة بجدار حماية Windows فقط",
 "You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "قلت إن جدار الحماية الآخر غير موجود على هذا الكمبيوتر، لذلك تظهر خطوات جدار حماية Windows فقط.",
 "You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "قلت إن جدار الحماية الآخر غير موجود على هذا الكمبيوتر. جدار حماية Windows يسمح بالفعل لـ Save Garage على الشبكات الخاصة، فابدأ الإقران من جديد.",
-"Show the other firewall again": "إظهار جدار الحماية الآخر مرة أخرى"
+"Show the other firewall again": "إظهار جدار الحماية الآخر مرة أخرى",
+"Pick one by one": "اختيار واحدًا تلو الآخر",
+"Search these stunts": "البحث في هذه الحركات الاستعراضية",
+"Stunt jump {0}": "القفزة الاستعراضية {0}",
+"Base jump {0}": "القفزة القاعدية {0}",
+"Under the bridge {0}": "تحت الجسر {0}",
+"Knife flight {0}": "رحلة حدّ السكين {0}",
+"Challenge {0}": "التحدي {0}",
+"The game’s data doesn’t link each base jump to its place on the map, so they’re numbered.": "لا تربط بيانات اللعبة كل قفزة قاعدية بمكانها على الخريطة، لذا فهي مرقّمة.",
+"To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.": "لتعليم حركات استعراضية مفردة كمنجزة، افتح «اختيار واحدًا تلو الآخر» تحت نوعها. هذا يعلّم الحركات كمنجزة فقط: الحركة المنجزة في الحفظ تبقى منجزة.",
+"To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.": "لإكمال تحديات مفردة، افتح «اختيار واحدًا تلو الآخر» تحت الفئة. هذا يُكمل التحديات فقط: التحدي المكتمل في الحفظ يبقى مكتملًا."
 }

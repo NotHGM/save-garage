@@ -58,13 +58,15 @@ class Places(unittest.TestCase):
     def test_tracked_keys_are_the_engines(self):
         P, tracked = self.D['pts'], {c['id']: c.get('track') for c in self.D['cats']}
         self.assertEqual({k: v for k, v in tracked.items() if v},
-                         {'doubloons': 'doubloons', 'under-bridges': 'stunts', 'knife-flights': 'stunts', 'hoops': 'hoops'})
+                         {'doubloons': 'doubloons', 'stunt-jumps': 'stunts', 'under-bridges': 'stunts', 'knife-flights': 'stunts', 'hoops': 'hoops'})
         self.assertTrue(all(0 <= k <= 99 for k in P['hoops']['k'].values()))
         self.assertEqual(sorted(P['doubloons']['k'].values()), list(range(1, 100)))
         stunts = {'%08x' % h for h in cd.BRIDGES_AND_KNIFE_FLIGHTS}
         keys = list(P['under-bridges']['k'].values()) + list(P['knife-flights']['k'].values())
         self.assertEqual(len(keys), 242)
         self.assertEqual(set(keys), stunts)
+        # 1.58.0 (#308): a stunt jump by its challenge's key, 130 of 130 (tools/gen_places.py track_of)
+        self.assertEqual(sorted(P['stunt-jumps']['k'].values()), sorted('%08x' % h for h in cd.STUNT_JUMPS))
         # each key is the hash in the place's own GTAVIMap-derived name: hoops are joaat('basketballhoop<n>')
         self.assertTrue(all(fl.joaat('basketballhoop%d' % n) for n in P['hoops']['k'].values()))
         for c in self.D['cats']:

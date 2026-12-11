@@ -1207,7 +1207,7 @@
   const KEEP_KEY = 'save-garage-open';
   const S = {
     state: null, failures: 0, offline: false, manualView: null, consoles: null, searching: false, mainKey: '',
-    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, world: {}, sd: {}, stuntSel: {}, stuntTick: {}, stuntKeys: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
+    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, world: {}, sd: {}, stuntSel: {}, stuntTick: {}, stuntKeys: {}, stuntPick: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
     preview: {}, compExp: {}, keep: (() => { try { return JSON.parse(localStorage.getItem(KEEP_KEY)) || {}; } catch { return {}; } })(), items: {}, catalog: null, garments: null, outfitArt: null,
     gunsExp: null, consExp: null,
     wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120},
@@ -1538,7 +1538,7 @@
       S.copyOpen = false; S.copyTo = {}; S.deleted = false;
       const recovered = st.recoveredFrom && st.recoveredFrom === S.state?.draftSession;   // a recovery made from what was open
       const keepDrafts = recovered ? Object.fromEntries(Object.entries(S.drafts).filter(([file]) => file !== st.recoveredSlot)) : {};
-      S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.world = {}; S.sd = {}; S.stuntSel = {}; S.stuntTick = {}; S.stuntKeys = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
+      S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.world = {}; S.sd = {}; S.stuntSel = {}; S.stuntTick = {}; S.stuntKeys = {}; S.stuntPick = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
       // 1.57.0 (pendslot-157): the bar's question and its last refusal were the old download's.
       // A question kept from it (S.saveAsk names a save by its file, and the next download has the same files) would
       // have asked about the new download's save of the same slot
@@ -3865,7 +3865,7 @@
 
   // a save's drafts and its picks on the Completion tab, gone: the next state seeds the draft again from what is saved
   function dropDrafts(files) {
-    for (const f of files) { delete S.drafts[f]; delete S.stuntSel[f]; delete S.stuntTick[f]; delete S.stuntKeys[f]; delete S.preview[f]; }
+    for (const f of files) { delete S.drafts[f]; delete S.stuntSel[f]; delete S.stuntTick[f]; delete S.stuntKeys[f]; delete S.stuntPick[f]; delete S.preview[f]; }
   }
 
   const rawKey = (sec, path) => sec + ':' + JSON.stringify(path);
@@ -18543,7 +18543,7 @@
   async function clearPicks(file) {
     const d = draftOf(file), cheats = d.completion?.cheats, awards = d.completion?.awards;
     d.completion = {...(cheats ? {cheats} : {}), ...(awards ? {awards} : {})};
-    await setStunts(file, []);
+    await setStunts(file, [], undefined, []);
   }
 
   // the checklist as it would be after the picks so far, worked out by the app (nothing is written)
@@ -18662,7 +18662,7 @@
   function compSummary(s) {
     const C = S.comp[s.file], ck = C.checklist, P = S.preview[s.file] || {}, d = draftOf(s.file);
     const now = ck?.overall ? (ck.overall.stored ?? ck.overall.computed) : null;
-    const picks = partCount(d.completion) + ((S.stuntSel[s.file]?.size) ? 1 : 0);      // the cheats change no 100% line
+    const picks = partCount(d.completion) + ((S.stuntSel[s.file]?.size || S.stuntPick[s.file]?.size) ? 1 : 0);      // the cheats change no 100% line
     const ready = P.data?.ok && !P.busy;
     const after = picks && ready ? P.data.overall.computed : null;
     const pct = v => v == null ? '–' : `${nf2.format(v)}%`;
@@ -18673,7 +18673,7 @@
     const c = d.completion || {}, lines = (ck?.lines || []).filter(l => linePicked(s.file, l.key)).length;
     const lineColl = ['cards', 'magazines', 'watches', 'scantargets', 'kenton', 'flamingoplaylists'];
     const other = compCount(c, s.file) - partCount(c) - (c.awards ? 1 : 0) > 0 || !!(c.discovery || c.gyms || c.sidemissions || c.gangs?.clear_found?.length
-      || (c.challenges && c.challenges.categories !== 'all') || c.robberies?.lines?.includes('convenience') || (c.collectibles?.categories || []).some(k => !lineColl.includes(k)));
+      || (c.challenges && c.challenges.categories !== 'all') || !!S.stuntPick[s.file]?.size || c.robberies?.lines?.includes('convenience') || (c.collectibles?.categories || []).some(k => !lineColl.includes(k)));
     const wait = lines || other ? `${lines ? `<span>Lines picked: ${nf.format(lines)}.</span> ` : ''}${other ? '<span>Other changes are picked further down this page.</span> ' : ''}<span>Save edits to apply them.</span>`
       : '<span>Nothing picked yet.</span>';
     // the notes under it: one short note with one More help (1.52.0), what a pick does first; the notes on the
@@ -18799,6 +18799,81 @@
     return set + `<div class="cp3-cards">${cards}</div>`;
   }
 
+  // ---- pick single stunts and challenges (1.58.0, GitHub #308, RiggySix): a fold under each stunt type and each
+  // challenge category, with a box for each stunt or challenge. A stunt's name is GTAVIMap's for its place
+  // (ui/map/places.json: a stunt jump by its challenge's key, a flight by its own; tools/gen_places.py), loaded when a
+  // stunt fold is first open; base jumps have no such link in the data, so they are numbered (as is any stunt before the
+  // names arrive). The flights are listed by kind (savedit.STUNT_KINDS: GTAVIMap's 202 under-the-bridge flights and 40
+  // knife flights). Marking done only: a stunt or challenge the save has done shows ticked and can't be unticked (no
+  // game-written save ever takes one back, and nothing shows that undoing one is safe). The picks: S.stuntPick[file]
+  // (stunt keys, sent to /api/stunt-edits as 'stunts' by setStunts) and draftOf(file).completion.challenges.challenges
+  // (challenge ids, next to its whole categories; challenges.apply takes the two together).
+  const SP_NUM = {stuntjumps: n => `Stunt jump ${n}`, basejumps: n => `Base jump ${n}`, underthebridge: n => `Under the bridge ${n}`, knifeflights: n => `Knife flight ${n}`};
+  const SP_KIND = {jumps: 'stuntjumps', base: 'basejumps'};
+  const SP_KIND_NAME = {underthebridge: 'Under the bridge', knifeflights: 'Knife flights'};
+  const SP_VIEWS = new Map();
+  const spView = (file, g) => { const k = file + '|' + g; if (!SP_VIEWS.has(k)) SP_VIEWS.set(k, {q: ''}); return SP_VIEWS.get(k); };
+  // {stunt key: GTAVIMap's place name} from places.json
+  function stuntNameMap(D) {
+    const m = {};
+    for (const c of ['stunt-jumps', 'under-bridges', 'knife-flights']) {
+      const P = D?.pts?.[c];
+      for (const [i, k] of Object.entries(P?.k || {})) if (P.t?.[i]) m[k] = P.t[i];
+    }
+    return m;
+  }
+  // the names, or null until they arrive (asked for once; a page that can't load them keeps the numbers)
+  function stuntNames() {
+    if (S.stuntNames || S.stuntNamesAsked) return S.stuntNames || null;
+    S.stuntNamesAsked = true;
+    fetch('map/places.json').then(r => r.ok ? r.json() : null)
+      .then(D => { if (D) { S.stuntNames = stuntNameMap(D); S.mainKey = ''; renderMain(); } }).catch(() => { /* numbered */ });
+    return null;
+  }
+  // a box of the picker: ticked and locked when done (or covered by a whole pick), the name the game's own words
+  const spBox = (act, key, text, own, done, on, locked, sub = '', q = '') => `<li class="sp-item${on && !done ? ' is-picked' : ''}" data-sp-name="${esc(text.toLowerCase())}"${q && !text.toLowerCase().includes(q) ? ' hidden' : ''}>
+      <label><input type="checkbox" data-act="${act}" data-key="${esc(key)}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+        <span class="sp-text"><span class="sp-name"${own ? ' data-no-i18n' : ''}>${esc(text)}</span>${sub}</span>${done ? '<small class="sp-done">Done</small>' : ''}</label></li>`;
+  const spFold = (keep, picked, body) => `<details class="cp3-lines sp-fold" data-keep="${keep}" data-sp-fold ${S.keep[keep] ? 'open' : ''}><summary>${ic('chevron-down')}<span>Pick one by one</span>${picked ? `<span class="cp3-picked">${nf.format(picked)} picked. Save edits to apply them.</span>` : ''}</summary>
+      <div class="cp3-lines-body sp-body">${body}</div></details>`;
+  function stuntPicker(s, g) {
+    if (!g.items?.length) return '';
+    const file = s.file, keep = 'sp-' + g.id, whole = (S.stuntSel[file] || new Set()).has(g.id), pick = S.stuntPick[file] || new Set();
+    const names = g.id === 'base' ? null : S.keep[keep] ? stuntNames() : S.stuntNames || null;
+    const v = spView(file, g.id), q = v.q.trim().toLowerCase();
+    const picked = whole ? 0 : g.items.filter(it => !it.state && pick.has(it.key)).length;
+    const kinds = g.id === 'bridges' ? (g.kinds || []).map(k => k.id) : [SP_KIND[g.id]];
+    const lists = kinds.map(kind => {
+      const rows = g.items.filter(it => (it.kind || SP_KIND[g.id]) === kind).map((it, i) => {
+        const name = names?.[it.key];
+        return spBox('stunt-pick', it.key, name || SP_NUM[kind](i + 1), !!name, !!it.state, !!it.state || whole || pick.has(it.key), !!it.state || whole, '', q);
+      }).join('');
+      return (kinds.length > 1 ? `<h4 class="sp-kind">${SP_KIND_NAME[kind]}</h4>` : '') + `<ul class="sp-list">${rows}</ul>`;
+    }).join('');
+    const credit = g.id === 'base' ? '<p class="note">The game’s data doesn’t link each base jump to its place on the map, so they’re numbered.</p>'
+      : `<p class="note mp3-credit"><span>Map data:</span> <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener noreferrer" data-no-i18n>GTAVIMap by jeanropke${ic('external', 1)}</a></p>`;
+    const top = whole ? '<p class="note">Marked done. Save edits to apply it.</p>' : g.done >= g.count ? '<p class="note">All done.</p>' : '';
+    return spFold(keep, picked, `${top}<div class="finder cp3-finder" data-sp-file="${esc(file)}" data-sp-group="${g.id}"><span class="search">${ic('search')}<input type="search" data-sp-q placeholder="Search these stunts" aria-label="Search these stunts" value="${esc(v.q)}" autocomplete="off" spellcheck="false"></span>${picked ? `<button class="btn small" data-act="stunt-pick-none" data-group="${g.id}">Clear</button>` : ''}</div>
+      ${lists}${credit}`);
+  }
+  // a challenge category's boxes: the game's name and goal where Save Garage knows them (challenges.KNOWN), else its
+  // place in the category's menu
+  function chalPicker(s, x, whole, pick) {
+    if (!x.challenges?.length) return '';
+    const picked = whole ? 0 : x.challenges.filter(c => !c.done && pick.has(c.id)).length;
+    const rows = x.challenges.map(c => spBox('chal-pick', c.id, c.description ? c.title : `Challenge ${c.n}`, !!c.description, !!c.done, !!c.done || whole || pick.has(c.id), !!c.done || whole,
+      c.description ? `<small data-no-i18n>${esc(c.description)}</small>` : '')).join('');
+    return spFold('chal-' + x.key, picked, `${whole ? '<p class="note">Will be completed.</p>' : ''}<ul class="sp-list">${rows}</ul>`);
+  }
+  // the challenges pick: whole categories ('all' or keys) and single challenges, either left out when empty
+  function chalPut(d, cats, ids) {
+    const c = {};
+    if (cats === 'all' || cats.length) c.categories = cats;
+    if (cats !== 'all' && ids.length) c.challenges = [...new Set(ids)];
+    if (Object.keys(c).length) d.challenges = c; else delete d.challenges;
+  }
+  // ---- end of the stunt and challenge pickers (#308)
+
   function stuntGroups(s) {
     const c = S.comp[s.file].stunts;
     if (!c) return '';
@@ -18807,11 +18882,13 @@
       const marked = sel.has(g.id), all = g.done >= g.count;
       return `<div class="field"><div class="name">${esc(g.label)}<span class="help">${nf.format(g.done)} of ${nf.format(g.count)} done in this save${g.gameTotal !== g.count ? ` (the game has ${nf.format(g.gameTotal)})` : ''}.</span></div>
         <div class="inputs">${marked ? `<span class="note">Marked done. Save edits to apply it.</span> <button class="btn small" data-act="stunts-undo" data-group="${g.id}">Undo</button>`
-          : `<button class="btn small" data-act="stunts" data-group="${g.id}" ${all ? 'disabled' : ''}>${all ? 'All done' : 'Mark all done'}</button>`}</div></div>`;
+          : `<button class="btn small" data-act="stunts" data-group="${g.id}" ${all ? 'disabled' : ''}>${all ? 'All done' : 'Mark all done'}</button>`}</div></div>
+        ${stuntPicker(s, g)}`;
     };
     const left = c.groups.filter(g => g.done < g.count && !sel.has(g.id)).length;
     return `<div class="group"><div class="section-head"><h3>Stunts</h3>${left > 1 ? '<button class="btn small" data-act="stunts" data-group="all">Mark every stunt done</button>' : ''}
-        <p>The 100% checklist needs any ${nf.format(c.for100)} of the game’s 397 stunts. Unique stunts done in this save: ${c.uniqueTotal == null ? 'unknown' : nf.format(c.uniqueTotal)}. Under-the-bridge flights and knife flights can’t be told apart in the save, so they’re marked together.</p>
+        <p>The 100% checklist needs any ${nf.format(c.for100)} of the game’s 397 stunts. Unique stunts done in this save: ${c.uniqueTotal == null ? 'unknown' : nf.format(c.uniqueTotal)}.</p>
+        <p class="note">To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.</p>
         <p class="note">On the game’s map, a stunt jump marked done here keeps its challenge box empty, and a base jump its Par Time Beaten box. To tick them too, see Stunt challenges on the map under Experiments.</p></div>
         <div class="fields">${c.groups.map(row).join('')}</div></div>`;
   }
@@ -19292,7 +19369,7 @@
         ${cp3Fold('compCheats', S.keep.compCheats, 'Cheats', ch ? `${nf.format(ch.unlocked)} of ${nf.format(ch.cheats.length)} unlocked` : '', cheatParts(s), chPick)}
         ${cp3Fold('compMore', S.keep.compMore, 'Every option, part by part', 'The same edits in finer steps, and extras',
           `<p class="note">The same edits in finer steps, plus extras the checklist doesn’t count: map discoveries, gym memberships, convenience-store robberies, single challenge categories, and the experiments.</p>${stuntGroups(s)}${compParts(s)}`,
-          !!(d.discovery || d.gyms || d.robberies?.lines?.includes('convenience') || (d.challenges && d.challenges.categories !== 'all')))}
+          !!(d.discovery || d.gyms || d.robberies?.lines?.includes('convenience') || (d.challenges && d.challenges.categories !== 'all') || S.stuntPick[s.file]?.size))}
         ${cp3Fold('compLeft', S.keep.compLeft, 'What’s left to play in the game', '', leftToPlay(s) || '<p class="note">Not available for this save.</p>')}
         </div></section>`;
   }
@@ -19363,9 +19440,11 @@
     const cats = C.challenges?.categories || [];
     const chosen = d.challenges ? (d.challenges.categories === 'all' ? new Set(cats.map(x => x.key)) : new Set(d.challenges.categories)) : new Set();
     const chal = !C.challenges ? '' : `<div class="group"><div class="section-head"><h3>Challenges</h3>${cats.some(x => x.done < x.of && !chosen.has(x.key)) ? '<button class="btn small" data-act="comp-add" data-feature="challenges" data-value="all">Complete every challenge</button>' : ''}
-        <p>The 100% checklist needs 70 of the game’s 80 challenges. Completed in this save: ${nf.format(C.challenges?.done ?? 0)}. Completing one sets it done and moves its counters; rewards the game hands out itself, such as vehicles, may not unlock.</p></div>
+        <p>The 100% checklist needs 70 of the game’s 80 challenges. Completed in this save: ${nf.format(C.challenges?.done ?? 0)}. Completing one sets it done and moves its counters; rewards the game hands out itself, such as vehicles, may not unlock.</p>
+        <p class="note">To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.</p></div>
       <div class="fields">${cats.map(x => `<div class="field"><div class="name">${esc(x.label)}<span class="help">${x.done} of ${x.of} completed.</span></div>
-        <div class="inputs">${chosen.has(x.key) ? pending('challenges:' + x.key, 'Will be completed.') : `<button class="btn small" data-act="comp-add" data-feature="challenges" data-value="${x.key}" ${x.done >= x.of ? 'disabled' : ''}>${x.done >= x.of ? 'All done' : 'Complete'}</button>`}</div></div>`).join('')}</div></div>`;
+        <div class="inputs">${chosen.has(x.key) ? pending('challenges:' + x.key, 'Will be completed.') : `<button class="btn small" data-act="comp-add" data-feature="challenges" data-value="${x.key}" ${x.done >= x.of ? 'disabled' : ''}>${x.done >= x.of ? 'All done' : 'Complete'}</button>`}</div></div>
+        ${chalPicker(s, x, chosen.has(x.key), new Set(d.challenges?.challenges || []))}`).join('')}</div></div>`;
     // gym memberships
     const gyms = C.gyms?.gyms || [];
     const owned = gyms.filter(g => g.owned).length;
@@ -20159,7 +20238,7 @@
     if (!C || C.failed || !D) return out;
     const hoops = new Set((C.hoops?.hoops || []).filter(h => h.scored).map(h => h.n));
     const dbl = new Set(C.collectibles?.other?.goldDoubloons?.foundNumbers || []);
-    const stunts = new Set(C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys || []);
+    const stunts = new Set((C.stunts?.groups || []).flatMap(g => g.doneKeys || []));   // the flights and (1.58.0) the stunt jumps
     const known = {hoops: !!C.hoops?.hoops, doubloons: !!C.collectibles?.other?.goldDoubloons?.foundNumbers, stunts: !!C.stunts?.groups?.find(g => g.id === 'bridges')?.doneKeys};
     for (const cat of D.cats) {
       if (!cat.track || !known[cat.track]) continue;
@@ -20679,7 +20758,11 @@
   // ids: the stunt types marked done. ticks (1.57.0, #231, experimental): the types whose map tick box is ticked too
   // (a stunt jump's challenge, a base jump's par time: completionstate 3, savedit.STUNT_OPTIONS); left out, the ticks
   // picked so far stay. A ticked type is written done as well, so it goes in the marked ones when it isn't all done.
-  async function setStunts(file, ids, ticks) {
+  // picks (1.58.0, #308): single stunts marked done (their keys, savedit.stunts items), sent as 'stunts'; left out, the
+  // picks so far stay. A pick in a type marked done whole is left out (the type covers it). A type its picks finish
+  // gets its map Discovery category too, as a type marked whole does (which bit is which stunt isn't known, so a type
+  // only part done keeps its category as it is).
+  async function setStunts(file, ids, ticks, picks) {
     const d = draftOf(file);
     for (const k of S.stuntKeys[file] || []) delete d.stats[k];
     S.stuntKeys[file] = new Set();
@@ -20688,13 +20771,18 @@
     const open = new Set(openStunts(file));
     S.stuntSel[file] = new Set([...ids, ...[...tick].filter(g => open.has(g))]);
     const groups = [...new Set([...S.stuntSel[file], ...tick])];
+    const all = S.comp[file]?.stunts?.groups || [];
+    const pick = new Set([...(picks ?? S.stuntPick[file] ?? [])].filter(k => all.some(g => !groups.includes(g.id) && g.items?.some(it => it.key === k && !it.state))));
+    S.stuntPick[file] = pick;
+    const finished = all.filter(g => !groups.includes(g.id) && g.count && g.items?.every(it => it.state || pick.has(it.key)) && g.items.some(it => pick.has(it.key))).map(g => g.id);
     const options = Object.fromEntries([...tick].map(g => [STUNT_TICK[g], true]).filter(([o]) => o));
-    if (groups.length) d.completion.stuntDiscovery = groups; else delete d.completion.stuntDiscovery;
-    if (groups.length) {
+    const disc = [...groups, ...finished];
+    if (disc.length) d.completion.stuntDiscovery = disc; else delete d.completion.stuntDiscovery;
+    if (groups.length || pick.size) {
       try {
-        const r = await api('/api/stunt-edits', {file, groups, ...(Object.keys(options).length ? {options} : {})});
+        const r = await api('/api/stunt-edits', {file, groups, ...(Object.keys(options).length ? {options} : {}), ...(pick.size ? {stunts: [...pick]} : {})});
         for (const e of r.edits) { const k = `${e.group}:${e.row}`; d.stats[k] = e; S.stuntKeys[file].add(k); }
-      } catch (e) { S.stuntSel[file] = new Set(); S.stuntTick[file] = new Set(); problemToast(e); }
+      } catch (e) { S.stuntSel[file] = new Set(); S.stuntTick[file] = new Set(); S.stuntPick[file] = new Set(); delete d.completion.stuntDiscovery; problemToast(e); }
     }
     S.mainKey = ''; renderMain(); renderPending(); renderCounts();
   }
@@ -23156,7 +23244,7 @@
     const cp = d.completion || {};
     const compList = [cp.compendium && {label: 'Compendium: ' + cp.compendium.groups.join(' and '), value: '', newValue: 'discovered'},
       cp.discovery && {label: 'Map: every shop and place', value: '', newValue: 'discovered'},
-      cp.challenges && {label: 'Challenges: ' + (cp.challenges.categories === 'all' ? 'every category' : cp.challenges.categories.join(', ')), value: '', newValue: 'completed'},
+      cp.challenges && {label: 'Challenges: ' + (cp.challenges.categories === 'all' ? 'every category' : [...(cp.challenges.categories || []), ...(cp.challenges.challenges?.length ? [`${cp.challenges.challenges.length} one by one`] : [])].join(', ')), value: '', newValue: 'completed'},
       cp.gyms && {label: 'Gym memberships: ' + (cp.gyms.gyms === 'all' ? 'all' : cp.gyms.gyms.length), value: '', newValue: 'owned'},
       cp.activities && {label: 'Meditation spots: all, as ' + (cp.activities.character === 'jason' ? 'Jason' : 'Lucia'), value: '', newValue: 'completed'},
       cp.robberies && {label: 'Robberies: ' + cp.robberies.lines.join(', '), value: '', newValue: 'fully hit'},
@@ -23355,6 +23443,7 @@
 
   // ------------------------------------------------------------ events
   document.addEventListener('toggle', e => {
+    if (e.target?.open && e.target.hasAttribute?.('data-sp-fold') && e.target.dataset.keep !== 'sp-base' && !e.target.dataset.keep.startsWith('chal-')) stuntNames();   // #308
     const k = e.target?.dataset?.keep;
     if (k && S.keep[k] !== e.target.open) { S.keep[k] = e.target.open; try { localStorage.setItem(KEEP_KEY, JSON.stringify(S.keep)); } catch { /* private window */ } }
     const recent = e.target.open && e.target.querySelector?.(':scope > section [data-local-recent]');
@@ -23894,15 +23983,14 @@
         if (feat === 'vehicles') d.vehicles = {count: v === 'all' ? 'all' : 'min'};
         if (feat === 'challenges') {
           if (v === 'all') d.challenges = {categories: 'all'};
-          else { const cur = d.challenges ? (d.challenges.categories === 'all' ? C.challenges.categories.map(x => x.key) : d.challenges.categories) : [];
-                 d.challenges = {categories: [...new Set([...cur, v])]}; }
+          else { const cur = d.challenges ? (d.challenges.categories === 'all' ? C.challenges.categories.map(x => x.key) : d.challenges.categories || []) : [];
+                 chalPut(d, [...new Set([...cur, v])], d.challenges?.challenges || []); }
         }
       } else {
         if (feat === 'compendium') { const g = (d.compendium?.groups || []).filter(x => x !== sub); if (g.length) d.compendium = {groups: g}; else delete d.compendium; }
         else if (feat === 'challenges') {
-          const cur = d.challenges ? (d.challenges.categories === 'all' ? C.challenges.categories.map(x => x.key) : d.challenges.categories) : [];
-          const left = cur.filter(x => x !== sub);
-          if (left.length) d.challenges = {categories: left}; else delete d.challenges;
+          const cur = d.challenges ? (d.challenges.categories === 'all' ? C.challenges.categories.map(x => x.key) : d.challenges.categories || []) : [];
+          chalPut(d, cur.filter(x => x !== sub), d.challenges?.challenges || []);
         } else delete d[feat];
       }
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
@@ -24483,6 +24571,20 @@
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
+    if (a === 'stunt-pick' || a === 'stunt-pick-none') {   // single stunts (#308): a box, or Clear for a type's picks
+      const file = S.slot, pick = new Set(S.stuntPick[file] || []);
+      if (a === 'stunt-pick') { if (b.checked) pick.add(b.dataset.key); else pick.delete(b.dataset.key); }
+      else for (const it of S.comp[file]?.stunts?.groups?.find(g => g.id === b.dataset.group)?.items || []) pick.delete(it.key);
+      setStunts(file, [...(S.stuntSel[file] || [])], undefined, [...pick]);
+      return;
+    }
+    if (a === 'chal-pick') {                      // a single challenge (#308), next to the whole categories picked
+      const d = draftOf(S.slot).completion, ids = new Set(d.challenges?.challenges || []);
+      if (b.checked) ids.add(b.dataset.key); else ids.delete(b.dataset.key);
+      chalPut(d, d.challenges?.categories || [], [...ids]);
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
     if (a === 'stunts' || a === 'stunts-undo') {
       const file = S.slot, sel = new Set(S.stuntSel[file] || []);
       const g = b.dataset.group;
@@ -24512,7 +24614,7 @@
     if (a === 'discard') {
       const s = slotOf(S.slot);
       if (!s) return;
-      delete S.drafts[s.file]; delete S.stuntSel[s.file]; delete S.stuntTick[s.file]; delete S.stuntKeys[s.file]; seedDraft(s); S.localError = null;
+      delete S.drafts[s.file]; delete S.stuntSel[s.file]; delete S.stuntTick[s.file]; delete S.stuntKeys[s.file]; delete S.stuntPick[s.file]; seedDraft(s); S.localError = null;
       // 1.57.0 (pendslot-157, pow4764): Discard is this save's whole draft. The copy kept for a restart goes now (not
       // 800 ms later, when the page may be gone), and so does an offer of edits kept from before ("You have N unsaved
       // changes") for this same save, which Keep them would otherwise bring back. Edits saved to it earlier aren't a
@@ -24582,7 +24684,7 @@
     }
     if (a === 'drop-auto') {                  // the Autosave's edits not saved yet (the ones copied to it) dropped; its saved edits stay
       const auto = slotOf(AUTOSAVE);
-      if (auto) { delete S.drafts[AUTOSAVE]; delete S.stuntSel[AUTOSAVE]; delete S.stuntTick[AUTOSAVE]; delete S.stuntKeys[AUTOSAVE]; seedDraft(auto); }
+      if (auto) { delete S.drafts[AUTOSAVE]; delete S.stuntSel[AUTOSAVE]; delete S.stuntTick[AUTOSAVE]; delete S.stuntKeys[AUTOSAVE]; delete S.stuntPick[AUTOSAVE]; seedDraft(auto); }
       renderPending(); renderCounts(); return;
     }
     if (a === 'save') { saveGuard(() => saveSlot(S.slot)); return; }
@@ -24828,6 +24930,14 @@
     const el = e.target;
     if (el.dataset?.own && S.own) { S.own[el.dataset.own] = el.value; S.own.err = null; return; }   // the own PS5 form (ownPanel)
     if (el.hasAttribute('data-flamingo-q')) { filterFlamingos(el); return; }
+    if (el.hasAttribute('data-sp-q')) {         // a stunt picker's search (#308): its boxes filtered in place
+      const host = el.closest('[data-sp-group]'), body = el.closest('.sp-body');
+      if (host && body) {
+        const q = (spView(host.dataset.spFile, host.dataset.spGroup).q = el.value).trim().toLowerCase();
+        for (const li of $$('.sp-item', body)) li.hidden = !!q && !(li.dataset.spName + ' ' + li.textContent).toLowerCase().includes(q);
+      }
+      return;
+    }
     if (el.hasAttribute('data-cp3-q')) { const host = el.closest('[data-cp3-cat]'); if (host) { cp3View(host.dataset.cp3File, host.dataset.cp3Cat).q = el.value; cp3Filter(host); } return; }
     if (el.dataset.osh === 'code') OSH.text = el.value;         // Import a shared outfit: kept across redraws, read by Read the code
     if (el.dataset.pp3For) {                    // a slider moves its number field, whose handler does the rest (1.53.0)

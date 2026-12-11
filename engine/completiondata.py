@@ -2,7 +2,15 @@
 """The game's stunt list, by type, for the Completion tab. Each stunt is a stats qualifier with its own rows (found,
 completionstate, numtimescompleted, best-run records). Types come from the stats each stunt uses: stunt jumps also record
 flips, rolls and height; base jumps record a par time; under-the-bridge flights and knife flights share the same set, so
-they are listed together (202 + 40 in the game)."""
+they are listed together (202 + 40 in the game).
+
+KNIFE_FLIGHTS (1.58.0, GitHub #308) tells the two apart one by one: the 40 of BRIDGES_AND_KNIFE_FLIGHTS that GTAVIMap
+lists as knife flights, by the very hash its marker key carries (ui/map/places.json, pts knife-flights k; the other 202
+are its under-the-bridge markers, none shared, none left over). The save itself has nothing that tells them apart, but
+its counters agree with the split in every game-written save here: each one's done and found flights of each kind are
+exactly uniquestuntscompleted and numfound of underthebridge and knifeflights (research saves A0..B7b, 1 to 3 flights
+under a bridge and a knife flight found but not flown in A5 on; a player's SARC0001 the same); only a third-party save
+whose counters were set without the flights behind them (VIC) differs."""
 
 STUNT_JUMPS = (
     0x011ee08f,
@@ -409,3 +417,48 @@ BRIDGES_AND_KNIFE_FLIGHTS = (
     0xfeef3372,
     0xffa456e0,
 )
+
+# the knife flights among BRIDGES_AND_KNIFE_FLIGHTS (see the docstring); the rest are the 202 under-the-bridge flights
+KNIFE_FLIGHTS = (
+    0x00f581fb,
+    0x0344bfeb,
+    0x0357a8e5,
+    0x08d436c0,
+    0x0a47b971,
+    0x2665216d,
+    0x2bd33b2f,
+    0x39221922,
+    0x41e70b9b,
+    0x4b9c7fd5,
+    0x4f1173e1,
+    0x5116b582,
+    0x551d3097,
+    0x59d4ddb1,
+    0x5f9821b1,
+    0x69cfd0d0,
+    0x7320d769,
+    0x7495d600,
+    0x7ac3dff0,
+    0x7aef4d19,
+    0x7b0242d6,
+    0x7bdc57ca,
+    0x7e808a37,
+    0x81e91db5,
+    0x82ba768a,
+    0x83f4ec0b,
+    0x8d977ebb,
+    0x973cc978,
+    0xa90176a3,
+    0xaefb8ba2,
+    0xb0bf6723,
+    0xb4636c65,
+    0xbce8b8d8,
+    0xbec111cb,
+    0xcd300831,
+    0xcd74a2d4,
+    0xd70a17ed,
+    0xe7b926b1,
+    0xfccf9242,
+    0xfe2bd295,
+)
+UNDER_BRIDGES = tuple(h for h in BRIDGES_AND_KNIFE_FLIGHTS if h not in set(KNIFE_FLIGHTS))

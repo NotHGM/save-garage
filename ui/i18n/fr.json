@@ -8777,5 +8777,15 @@
 "Going on with Windows Firewall only": "On continue avec le pare-feu Windows seul",
 "You said the other firewall isn’t on this computer, so only Windows Firewall’s steps are shown.": "Tu as dit que l’autre pare-feu n’est pas sur cet ordinateur, donc seules les étapes du pare-feu Windows sont affichées.",
 "You said the other firewall isn’t on this computer. Windows Firewall already lets Save Garage in on private networks, so start pairing again.": "Tu as dit que l’autre pare-feu n’est pas sur cet ordinateur. Le pare-feu Windows laisse déjà passer Save Garage sur les réseaux privés, alors relance l’association.",
-"Show the other firewall again": "Afficher à nouveau l’autre pare-feu"
+"Show the other firewall again": "Afficher à nouveau l’autre pare-feu",
+"Pick one by one": "Choisir un par un",
+"Search these stunts": "Rechercher dans ces cascades",
+"Stunt jump {0}": "Saut acrobatique {0}",
+"Base jump {0}": "Saut BASE {0}",
+"Under the bridge {0}": "Sous le pont {0}",
+"Knife flight {0}": "Vol sur la tranche {0}",
+"Challenge {0}": "Défi {0}",
+"The game’s data doesn’t link each base jump to its place on the map, so they’re numbered.": "Les données du jeu ne relient pas chaque saut BASE à son emplacement sur la carte, ils sont donc numérotés.",
+"To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.": "Pour marquer des cascades une par une comme faites, ouvre Choisir un par un sous un type. Cela marque seulement des cascades comme faites : une cascade déjà faite dans la sauvegarde le reste.",
+"To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.": "Pour terminer des défis un par un, ouvre Choisir un par un sous une catégorie. Cela termine seulement des défis : un défi déjà terminé dans la sauvegarde le reste."
 }

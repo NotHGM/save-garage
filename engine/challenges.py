@@ -313,27 +313,32 @@ def read(b):
 
 
 def apply(b, choice):
-    """choice: {'challenges': [hex ids]} or {'categories': ['combat', ...] | 'all'} -> (new bytes, log)."""
+    """choice: {'challenges': [hex ids]} or {'categories': ['combat', ...] | 'all'}, or both (1.58.0, GitHub #308: the
+    page's whole categories plus single challenges ticked one by one; the two together, each challenge once)
+    -> (new bytes, log). Completing only: a challenge already done is left as it is."""
     choice = choice or {}
     s = fl.Save(b)
     t = s.text(SEC)
     recs = _records(t)
     menu = [r for r in recs if r['set'] in CATEGORY_OF]
+    picked = set()
     if 'challenges' in choice:
+        if not isinstance(choice['challenges'], (list, tuple)):
+            raise fl.FeatureError('unknown_challenge')
         want = {fl.h(x if isinstance(x, int) else ('0x' + x if not x.startswith('0x') else x)) for x in choice['challenges']}
         known_ids = {r['id'] for r in recs}
         if want - known_ids:
             raise fl.FeatureError('unknown_challenge')
         if any(r['id'] in want and r['set'] not in CATEGORY_OF for r in recs):
             raise fl.FeatureError('not_editable')
-        targets = [r for r in menu if r['id'] in want]
-    else:
+        picked = want
+    if 'categories' in choice or 'challenges' not in choice:
         cats = choice.get('categories', 'all')
         keys = {k for _, k, _ in CATEGORIES} if cats == 'all' else set(cats)
         if keys - {k for _, k, _ in CATEGORIES}:
             raise fl.FeatureError('unknown_category')
-        targets = [r for r in menu if CATEGORY_OF[r['set']][0] in keys]
-    targets = [r for r in targets if not r['done']]
+        picked |= {r['id'] for r in menu if CATEGORY_OF[r['set']][0] in keys}
+    targets = [r for r in menu if r['id'] in picked and not r['done']]
     if not targets:
         return b, []
     st = fl.Stats(s.text(fl.STATS))

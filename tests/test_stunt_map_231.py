@@ -185,7 +185,7 @@ class Page(unittest.TestCase):
     def test_wired_in(self):
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
         for s in ('data-act="stunt-tick"', 'data-act="stunt-tick-again"', "cp3Fold('compStuntTicks'",
-                  "const STUNT_TICK = {jumps: 'challenges', base: 'basePar'};", "api('/api/stunt-edits', {file, groups, ...(Object.keys(options).length ? {options} : {})})",
+                  "const STUNT_TICK = {jumps: 'challenges', base: 'basePar'};", "api('/api/stunt-edits', {file, groups, ...(Object.keys(options).length ? {options} : {})",
                   'again?.stuntTicks', "if (!b.checked && S.stuntTick[S.slot]?.size)", '!!S.stuntTick?.[file]?.size'):
             self.assertIn(s, js)
         for s in self.EN:
