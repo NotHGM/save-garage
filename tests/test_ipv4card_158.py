@@ -186,7 +186,7 @@ const helpLink = (g, e, t) => `<a data-help="${g}" data-entry="${e}">${t}</a>`; 
 const AGAIN = 'Keep this page open. Search again on the PS5 and select Save Garage.';
 const NW_CHECKS = [['Update Save Garage.'], ['Turn IPv6 on for the network adapter this computer uses.'],
   ['If it still fails, turn on Send over IPv4 on the Send back step and try again.']];
-const box = {dataset: {}, innerHTML: ''}; const $$ = () => [box];
+const box = {dataset: {}, innerHTML: ''}; const $$ = () => [box]; const keepLogs = () => () => {};   // its logs kept: test_logscroll_158
 ''' + block('  const STALL_MS = 60000;', '  // a job\'s error, or one a request ended with') + r'''
 const card = (state, extra = {}) => {
   S = {stall: {id: 1, since: Date.now() - 61000}, state, ...extra};
