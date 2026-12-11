@@ -339,20 +339,20 @@ class Write(unittest.TestCase):
         self.assertEqual(ent(out)[L.K_CACHE], ent(direct)[L.K_CACHE])
 
     def test_refused(self):
-        short = save(cache_entries=[])                                  # no game-shaped cache: nothing written
-        with self.assertRaises(fl.FeatureError) as e:
-            go(short, preset='mandy')
-        self.assertEqual((str(e.exception), e.exception.detail), ('looks_layout', 'cache'))
-        with self.assertRaises(fl.FeatureError) as e:                   # 1.58.0: every look writes the cache
-            go(short, preset='andrea')
-        self.assertEqual(e.exception.detail, 'cache')
+        # 1.58.0 (looksfix): a cache that can't be changed safely no longer refuses the edit: the look goes in without
+        # its entries and the log says why (tests/test_looksfix_158.py)
+        short = save(cache_entries=[])
+        for pid in ('mandy', 'andrea'):
+            out, log = go(short, preset=pid)
+            self.assertEqual((log[0]['cache'], log[0]['cacheSkipped']), (False, 'short'))
+            self.assertEqual(ent(out)[L.K_CACHE], [])
         story = 'story_d5a7889f'                                        # her own pieces: no cache needed
-        self.assertEqual(go(short, preset=story)[1][0]['look'], story)
+        self.assertNotIn('cacheSkipped', go(short, preset=story)[1][0])
         gap = cache()                                                   # a cache the way back couldn't rebuild exactly
         gap[L.CACHE_A + 3] = entry_json(0x33333333)
-        with self.assertRaises(fl.FeatureError) as e:
-            go(save(cache_entries=gap), preset='vicki')
-        self.assertEqual(e.exception.detail, 'cache')
+        out, log = go(save(cache_entries=gap), preset='vicki')
+        self.assertEqual(log[0]['cacheSkipped'], 'layout')
+        self.assertEqual(ent(out)[L.K_CACHE], gap)
         with self.assertRaises(fl.FeatureError):
             go(save(), restore={'records': {'3db5f65a': []}, 'worn': {'active': 'zz'}})
         with self.assertRaises(fl.FeatureError) as e:

@@ -185,10 +185,9 @@ class Write(unittest.TestCase):
         self.assertEqual(back, b)
 
     def test_no_worn_record_or_cache(self):
-        """A save whose entry has no game-shaped cache: nothing is written for a look that wears pieces."""
-        with self.assertRaises(fl.FeatureError) as e:
-            L.apply(MS.save(cache_entries=[]), {'experimental': True, 'lucia': {'preset': 'nicole'}})
-        self.assertEqual((str(e.exception), e.exception.detail), ('looks_layout', 'cache'))
+        """A save whose entry has no game-shaped cache: the look goes in without its entries (looksfix-158)."""
+        out, log = L.apply(MS.save(cache_entries=[]), {'experimental': True, 'lucia': {'preset': 'nicole'}})
+        self.assertEqual((log[0]['worn'], log[0]['cache'], log[0]['cacheSkipped']), (True, False, 'short'))
 
     @unittest.skipUnless(all(os.path.exists(p) for p in CL.REAL[:1]), 'game-written saves not on this machine')
     def test_real_saves(self):
