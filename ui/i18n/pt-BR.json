@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "de volta ao GarlicSaves",
 "From a community save": "De um save da comunidade",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Gravado do jeito que um save da comunidade o guarda, com as roupas. Ninguém confirmou no jogo ainda.",
-"His clothes, in the outfit he wears": "As roupas dele, no visual que ele veste"
+"His clothes, in the outfit he wears": "As roupas dele, no visual que ele veste",
+"This car goes to the outside parking of {0}.": "Este carro vai para o estacionamento externo de {0}.",
+"This car goes to the outside parking of a story safehouse (property {0}).": "Este carro vai para o estacionamento externo de um esconderijo da história (propriedade {0}).",
+"ScooterBrothers can’t deliver cars from there, and they may not show up.": "A ScooterBrothers não consegue entregar carros de lá, e eles podem não aparecer.",
+"Free a spot inside a garage (or use Replace) to keep it callable.": "Libere uma vaga dentro de uma garagem (ou use Substituir) para continuar podendo chamá-lo.",
+"The only free spots left are outside parking.": "As únicas vagas livres que restam ficam em estacionamentos externos.",
+"Save Garage doesn’t put a car there by itself.": "O Save Garage não coloca um carro lá por conta própria.",
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Libere uma vaga dentro de uma garagem, ou dê uma garagem em Garagens e propriedades. Para colocar um carro no estacionamento mesmo assim, escolha a vaga dele com Adicionar um carro aqui em Suas garagens."
 }

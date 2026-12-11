@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "снова в GarlicSaves",
 "From a community save": "Из сохранения от сообщества",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Записан так, как его хранит сохранение от сообщества, вместе с одеждой. Никто ещё не подтвердил его в игре.",
-"His clothes, in the outfit he wears": "Его одежда, в наряде, который на нём"
+"His clothes, in the outfit he wears": "Его одежда, в наряде, который на нём",
+"This car goes to the outside parking of {0}.": "Эта машина встанет на наружную парковку: {0}.",
+"This car goes to the outside parking of a story safehouse (property {0}).": "Эта машина встанет на наружную парковку сюжетного убежища (недвижимость {0}).",
+"ScooterBrothers can’t deliver cars from there, and they may not show up.": "ScooterBrothers не может доставлять машины оттуда, и они могут не появиться.",
+"Free a spot inside a garage (or use Replace) to keep it callable.": "Освободи место в гараже (или используй «Заменить»), чтобы её можно было вызвать.",
+"The only free spots left are outside parking.": "Свободные места остались только на наружных парковках.",
+"Save Garage doesn’t put a car there by itself.": "Save Garage сам туда машину не ставит.",
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Освободи место в гараже или добавь гараж в разделе «Гаражи и недвижимость». Чтобы всё равно поставить машину на парковку, выбери её место кнопкой «Добавить сюда машину» в разделе «Твои гаражи»."
 }

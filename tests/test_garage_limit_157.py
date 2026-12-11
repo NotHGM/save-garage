@@ -33,14 +33,13 @@ const gaPickList = () => '', gaStandoutCards = (s, p, q, can) => `<cards can="${
 const gaCalledStandouts = () => '', gaMissionLooks = () => '', gaPropText = p => p.id, gaMoveSim = () => ({final: []}), gaTidy = () => {};
 let DRAFT, VEH = 40;
 const gaExpOn = () => true, gaDraft = () => DRAFT, gaVehicles = () => VEH, gaTarget = () => null;
-const gaSpotFor = (file, plan) => plan.firstFree(false) || (gaExpOn(file) ? plan.firstFree(true) : null);
 const PROPS = new Map([['72254fb4', {id: '72254fb4', kind: 'garage', owned: true}], ['01c675fb', {id: '01c675fb', kind: 'safehouse', owned: true}]]);
 const gaIndex = () => ({props: PROPS, standouts: new Map([['m:p', {model: 'm', preset: 'p'}]])});
 const S = {garage: {}, ga: {}};
 eval(line('  const GA_PRIO =') + line('  const gaCap =') + line('  const gaSpotOrder =') + line('  const gaStandoutGarage =')
   + line('  const gaKey =') + line('  const gaPut =') + take('  const ga3Problem =', '  const ga3ExpBtn') + line('  const ga3ExpBtn =')
   + grab('gaPlan') + grab('gaStandoutRoom') + grab('gaStandoutMakeRoom') + take('  const GA_SO_WHY =', '  function gaStandoutWhy(')
-  + grab('gaStandoutWhy') + grab('gaStandouts') + grab('gaAddBlock') + grab('gaOffSpot') + grab('gaBlockNote') + line('  function gaLooseId(') + `
+  + grab('gaStandoutWhy') + grab('gaStandouts') + line('  const gaSpotFor =') + grab('gaAddBlock') + grab('gaOffSpot') + grab('gaBlockNote') + line('  function gaLooseId(') + `
 const spot = (id, garage, free) => { const [property, a, b] = id.split(':'); return {id, property, garage, ambient: a === 'ambient', index: Number(b ?? a), free}; };
 // a standard garage with two free spots (the report's "2 free spots"), a safehouse full, its parking holding cars
 const SPOTS = [spot('72254fb4:0', 'garage_02', true), spot('72254fb4:1', 'garage_02', true),

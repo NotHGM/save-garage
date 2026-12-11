@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "GarlicSavesに戻りました",
 "From a community save": "コミュニティのセーブデータから",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "コミュニティのセーブデータにあるとおりに、服も含めて書き込みます。まだ誰もゲームで動作を確認していません。",
-"His clothes, in the outfit he wears": "彼の服（着ている衣装に）"
+"His clothes, in the outfit he wears": "彼の服（着ている衣装に）",
+"This car goes to the outside parking of {0}.": "この車は {0} の屋外駐車場に入ります。",
+"This car goes to the outside parking of a story safehouse (property {0}).": "この車はストーリーのセーフハウス（物件 {0}）の屋外駐車場に入ります。",
+"ScooterBrothers can’t deliver cars from there, and they may not show up.": "ScooterBrothers はそこから車を届けられず、車が現れないことがあります。",
+"Free a spot inside a garage (or use Replace) to keep it callable.": "呼び出せるようにしておくには、ガレージ内のスペースを空けてください（または「入れ替え」を使ってください）。",
+"The only free spots left are outside parking.": "残っている空きスペースは屋外駐車場だけです。",
+"Save Garage doesn’t put a car there by itself.": "Save Garage が自動でそこに車を置くことはありません。",
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "ガレージ内のスペースを空けるか、「ガレージと物件」でガレージを追加してください。それでも駐車場に車を置くには、「あなたのガレージ」の「ここに車を追加」でスペースを選んでください。"
 }

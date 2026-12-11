@@ -9497,5 +9497,12 @@
 "back at GarlicSaves": "已回到 GarlicSaves",
 "From a community save": "来自社区的存档",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "按社区存档里的样子写入，连同衣服。还没有人在游戏中确认过。",
-"His clothes, in the outfit he wears": "他的衣服（放进他身穿的服装）"
+"His clothes, in the outfit he wears": "他的衣服（放进他身穿的服装）",
+"This car goes to the outside parking of {0}.": "这辆车会停到 {0} 的室外停车场。",
+"This car goes to the outside parking of a story safehouse (property {0}).": "这辆车会停到一处剧情安全屋（房产 {0}）的室外停车场。",
+"ScooterBrothers can’t deliver cars from there, and they may not show up.": "ScooterBrothers 无法从那里送车，车辆也可能不会出现。",
+"Free a spot inside a garage (or use Replace) to keep it callable.": "要让它能被叫出，请在车库里空出一个车位（或使用“替换”）。",
+"The only free spots left are outside parking.": "剩下的空车位都在室外停车场。",
+"Save Garage doesn’t put a car there by itself.": "Save Garage 不会自己把车放到那里。",
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "在车库里空出一个车位，或在“车库和房产”中给一个车库。如果仍要把车放到停车场，请在“你的车库”中用“在此添加车辆”选好车位。"
 }

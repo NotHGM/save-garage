@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "عاد إلى GarlicSaves",
 "From a community save": "من ملف حفظ من المجتمع",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "مكتوب كما يحمله ملف حفظ من المجتمع، مع ملابسه. لم يؤكد أحد بعد أنه يعمل في اللعبة.",
-"His clothes, in the outfit he wears": "ملابسه، في الزي الذي يرتديه"
+"His clothes, in the outfit he wears": "ملابسه، في الزي الذي يرتديه",
+"This car goes to the outside parking of {0}.": "تذهب هذه السيارة إلى الموقف الخارجي في {0}.",
+"This car goes to the outside parking of a story safehouse (property {0}).": "تذهب هذه السيارة إلى الموقف الخارجي لمخبأ من القصة (العقار {0}).",
+"ScooterBrothers can’t deliver cars from there, and they may not show up.": "لا يستطيع ScooterBrothers توصيل السيارات من هناك، وقد لا تظهر.",
+"Free a spot inside a garage (or use Replace) to keep it callable.": "أفرغ مكانًا داخل مرآب (أو استخدم استبدال) لتبقى قابلة للاستدعاء.",
+"The only free spots left are outside parking.": "الأماكن الفارغة الوحيدة المتبقية في الموقف الخارجي.",
+"Save Garage doesn’t put a car there by itself.": "لا يضع Save Garage سيارة هناك من تلقاء نفسه.",
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "أفرغ مكانًا داخل مرآب، أو امنح مرآبًا من المرائب والعقارات. لوضع سيارة في الموقف على أي حال، اختر مكانها بزر إضافة سيارة هنا في مرائبك."
 }
