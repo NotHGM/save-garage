@@ -1223,6 +1223,42 @@ there (a key request waiting 5 s or more, or a download between tries); `status`
 code, and a save job's checks (`garlic.Cancelled`). A save job's own wait shows in `job.crypto` as before, with status
 `limited` while a rate limit is waited out.
 
+### GET /api/garlic/stats
+
+1.59.0. GarlicSaves right now, from its public stats (`GET <server>/api/v1/stats`, no sign-in; `engine/garlicstats.py`),
+for the page's waiting lines and its GarlicSaves problem cards. The answer is always HTTP 200:
+
+```json
+{"ok": true, "closed": true, "cooldown": false, "reopenIn": 0, "freeQueued": 12, "workers": 21, "queued": 16,
+ "decryptRate": 92, "encryptRate": 93, "age": 4}
+```
+
+`closed` and `cooldown`: GarlicSaves' `free_queue_closed` and `free_queue_cooldown`. `reopenIn`: `free_queue_reopen_in`,
+taken as seconds (GarlicSaves doesn't give its unit; a value over a day is dropped). `freeQueued`: jobs waiting in its
+free queue. `workers`: `workers_online`. `queued`: all jobs waiting. `decryptRate`, `encryptRate`: `op_stats`' success
+rate of each, in whole percent (its `rate`, else `done` / `total`). `age`: seconds since GarlicSaves gave the answer.
+Every field is `null` when GarlicSaves left it out or sent something that isn't one (its counts come as strings, such
+as `"488356"`, and are read as numbers). With no stats (no answer in 5 s, not HTTP 200, not the JSON expected, or
+neither `free_queue_closed` nor `workers_online` in it) `ok` is `false` and every other field `null`. Nothing about
+GarlicSaves' paid Priority queue is passed on.
+
+The request goes as every other GarlicSaves request does (`Garlic._curl`: curl, the app's User-Agent, the proxy), with
+no worker key and a 5 s limit. An answer is kept 30 s; while a request is out, another waits for its answer instead of
+sending a second; after a failure GarlicSaves isn't asked again for 30 s, then 60, 120 and 300 s after more failures in
+a row. A 429 there is only a failed stats request: it never starts the sign-in's rate limit, and it never counts in
+`state.garlicHealth`. No job asks for the stats, and no job waits for them.
+
+The page asks only while a GarlicSaves wait is on screen (`job.queue`, a save job queued for 20 s or more in
+`job.crypto`, the Save Garage line, the Send back step's keys card) or a GarlicSaves problem card is up
+(`garlic_unreachable`, `garlic_unavailable`, `signin_unreachable`, `signin_unavailable`, `key_timeout`,
+`key_service_busy`, `key_queue_cap`, `garlic_queue_cap`, `key_rate_limited`, `garlic_rate_limited`,
+`signin_rate_limited`), at most every 30 s, and for a card left open at most 10 minutes. It shows "GarlicSaves right
+now: free queue closed · 12 waiting · 21 workers online" (and "reopens in about N min" while the queue is closed and
+`reopenIn` is given), and a `garlic_unavailable`, `garlic_unreachable` or `signin_unreachable` card says GarlicSaves is
+up while `workers` is above 0: "GarlicSaves is up, but its free queue is closed" while `closed` or `cooldown`, else that
+this request failed or got no answer. It says GarlicSaves is down only with `workers` 0 or with no stats. With `ok`
+false, or an answer older than 2 minutes, the page shows what it showed before 1.59.0. The savegarage.dev demo never asks.
+
 ### The Save Garage line (experimental, off by default)
 
 Save Garage's own waiting line for GarlicSaves (`engine/saveline.py`; the service is `sgqueue/` in the site repo, at

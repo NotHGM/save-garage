@@ -8926,5 +8926,22 @@
 "Will be lined up at {0}.": "Verranno allineati a {0}.",
 "Line them up at": "Allinea a",
 "Line them up": "Allinea",
-"Will be lined up at {0}. Save edits to apply it.": "Verranno allineati a {0}. Salva le modifiche per applicarla."
+"Will be lined up at {0}. Save edits to apply it.": "Verranno allineati a {0}. Salva le modifiche per applicarla.",
+"GarlicSaves right now:": "GarlicSaves in questo momento:",
+"free queue closed": "coda gratuita chiusa",
+"free queue paused": "coda gratuita in pausa",
+"free queue open": "coda gratuita aperta",
+"{0} waiting": "{0} in attesa",
+"{0} workers online": "{0} worker online",
+"{0} worker online": "{0} worker online",
+"no workers online": "nessun worker online",
+"reopens in under a minute": "riapre tra meno di un minuto",
+"reopens in about {0} min": "riapre tra circa {0} min",
+"GarlicSaves is up, but its free queue is closed": "GarlicSaves funziona, ma la sua coda gratuita è chiusa",
+"GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves funziona, ma la sua coda gratuita al momento non accetta nuovi lavori, quindi questa richiesta non è passata. Il problema è dalla sua parte: la tua PS5, la tua rete e Save Garage sono a posto. I tuoi salvataggi sono al sicuro su questo computer.",
+"Wait a few minutes, until the free queue opens again.": "Aspetta qualche minuto, finché la coda gratuita non riapre.",
+"GarlicSaves is up, but this request got no answer": "GarlicSaves funziona, ma questa richiesta non ha ricevuto risposta",
+"Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.": "Save Garage ha raggiunto GarlicSaves poco fa, quindi questo computer è online e GarlicSaves funziona. Questa richiesta non ha ricevuto risposta in tempo: GarlicSaves potrebbe essere molto occupato. I tuoi salvataggi sono al sicuro su questo computer.",
+"GarlicSaves is up, but this request failed": "GarlicSaves funziona, ma questa richiesta non è riuscita",
+"GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves ha risposto a questa richiesta con un errore del server, ma funziona e i suoi worker sono online, quindi molto probabilmente si è trattato di un breve problema dalla sua parte. La tua PS5, la tua rete e Save Garage sono a posto. I tuoi salvataggi sono al sicuro su questo computer."
 }

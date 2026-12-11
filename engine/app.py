@@ -8,7 +8,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, quote, unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import money, garlic, savedit, updater, slotreuse, savetimes, gtatitles, drafts, slotnotes
+import money, garlic, garlicstats, savedit, updater, slotreuse, savetimes, gtatitles, drafts, slotnotes
 import poolrouting
 import winpath
 import saveline
@@ -169,6 +169,9 @@ ACCOUNT = {'signin': stored_signin(CFG)}                     # the stored sign-i
 G = garlic.Garlic(CFG.get('serverUrl'), DEV_KEY or (ACCOUNT['signin'] or {}).get('key'), CFG.get('proxy'),
                   install_id=None if DEV_KEY else (ACCOUNT['signin'] or {}).get('installation'))
 G.user_agent = garlic.user_agent(VERSION)                   # GitHub #190: Save Garage's own, not curl's
+# 1.59.0: GarlicSaves' public stats for the page's waiting lines and GarlicSaves problem cards (GET /api/garlic/stats),
+# asked through G's curl, cached and backed off (engine/garlicstats.py); never asked by a job
+GARLIC_STATS = garlicstats.Stats(lambda: G)
 
 # GitHub #253, waiting in GarlicSaves' queue: when GarlicSaves is overloaded, a key request, a decrypt or an encrypt keeps
 # its place in GarlicSaves' queue (the same job, checked until it is done) instead of failing after a few seconds, and a
@@ -8242,6 +8245,8 @@ class H(BaseHTTPRequestHandler):
                                             'folder': str(saves_folder())})
         if path == '/api/pending-decrypt':
             return self._send(200, {'pending': pending_decrypt_public()})
+        if path == '/api/garlic/stats':                # GarlicSaves right now, for a waiting line or a GarlicSaves problem card (1.59.0)
+            return self._send(200, GARLIC_STATS.get())
         if path == '/api/key-check':                   # the Send back step, before it says to delete the PS5 save (1.56.0)
             return self._send(200, key_service_check())
         if path == '/api/firewall':                    # Windows only: the inbound rules pairing needs, the network profile, third-party firewalls (read only)
