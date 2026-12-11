@@ -8849,7 +8849,7 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('bad_slot')
                 request_decrypt(name, retry=body.get('retry') is True)
                 return self._send(200, public_state())
-            if path == '/api/stunt-edits':             # stat edits that mark whole stunt types done
+            if path == '/api/stunt-edits':             # stat edits that mark whole stunt types (or single stunts) done
                 slot = slot_by_file(body.get('file') or '') if STATE['session'] else None
                 if not slot:
                     raise Fail('no_slot')
@@ -8857,7 +8857,14 @@ class H(BaseHTTPRequestHandler):
                 # options (pull request #101): only the known keys with a boolean value; anything else is dropped
                 opts = body.get('options') if isinstance(body.get('options'), dict) else {}
                 opts = {k: v for k, v in opts.items() if k in savedit.STUNT_OPTIONS and isinstance(v, bool)}
-                return self._send(200, {'edits': savedit.stunt_edits(savedit.section(slot_bytes(slot), money.SEC_STAT), ids, opts)})
+                # stunts (1.58.0, GitHub #308): single stunts by key, as savedit.stunts lists them; a key that isn't a
+                # stunt is bad_request (savedit.stunt_keys)
+                picks = body.get('stunts') or None
+                try:
+                    savedit.stunt_keys(picks)
+                except savedit.SaveError:
+                    raise Fail('bad_request')
+                return self._send(200, {'edits': savedit.stunt_edits(savedit.section(slot_bytes(slot), money.SEC_STAT), ids, opts, picks)})
             if path == '/api/preview':                 # the 100% checklist after the edits picked so far (nothing is written)
                 slot = slot_by_file(body.get('file') or '')
                 if not slot:

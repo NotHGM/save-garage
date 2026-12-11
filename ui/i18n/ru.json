@@ -8769,5 +8769,15 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "Перечислены только миссии, которые это сохранение не прошло, у каждой её предметы, которые уже есть в сохранении. Включи ту, на которой застрял. Экспериментально: не проверено на PS5. Больше в сохранении ничего не меняется. Сохрани копию этого сохранения.",
 "No story mission this save hasn’t finished has its items owned already.": "Ни у одной не пройденной сюжетной миссии её предметы ещё не получены заранее.",
 "Story progress can’t be read": "Прогресс сюжета не читается",
-"Turn off Stuck story missions on the Completion tab.": "Отключи Застрявшие сюжетные миссии на вкладке Прохождение."
+"Turn off Stuck story missions on the Completion tab.": "Отключи Застрявшие сюжетные миссии на вкладке Прохождение.",
+"Pick one by one": "Выбрать по одному",
+"Search these stunts": "Поиск по этим трюкам",
+"Stunt jump {0}": "Трюковой прыжок {0}",
+"Base jump {0}": "Прыжок BASE {0}",
+"Under the bridge {0}": "Под мостом {0}",
+"Knife flight {0}": "Полёт боком {0}",
+"Challenge {0}": "Испытание {0}",
+"The game’s data doesn’t link each base jump to its place on the map, so they’re numbered.": "Данные игры не связывают прыжки BASE с местами на карте, поэтому они пронумерованы.",
+"To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.": "Чтобы отметить отдельные трюки выполненными, открой «Выбрать по одному» под нужным видом. Здесь можно только отмечать трюки выполненными: трюк, выполненный в сохранении, остаётся выполненным.",
+"To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.": "Чтобы выполнить отдельные испытания, открой «Выбрать по одному» под категорией. Здесь можно только выполнять испытания: испытание, выполненное в сохранении, остаётся выполненным."
 }

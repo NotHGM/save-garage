@@ -21,7 +21,8 @@ THE FORMAT ('sg-places/1', JSON):
   A place id is base 36 of FNV-1a 32 of GTAVIMap's marker key: stable while GTAVIMap keeps the key, used in links.
   track: 'hoops' (k: hoop number 0..99, engine/hoops.py), 'doubloons' (k: 1..99, golddoubloonlocation%03d),
   'stunts' (k: the stunt's hash, hex, engine/completiondata.py). Only markers whose GTAVIMap key carries the very hash
-  the save uses get a k: nothing is matched by number or by position.
+  the save uses get a k: nothing is matched by number or by position. A stunt jump's marker key has no hash, but its
+  challenge's key does (checklist item stunt_challenge_<the jump's hash>, 1.58.0, GitHub #308); base jumps have none.
 """
 import argparse
 import glob
@@ -148,7 +149,14 @@ def tidy(t):
     return re.sub(r'\s+,', ',', t)
 
 
-def track_of(cat, key):
+def track_of(cat, key, m=None):
+    if cat == 'stunt-jumps':
+        # a stunt jump's marker key carries no save hash, but its challenge does: checklist item
+        # stunt_challenge_<the jump's hash> (130 of 130, each a different jump of completiondata.STUNT_JUMPS)
+        hs = {int(i['key'][len('stunt_challenge_'):], 16) for c in (m or {}).get('checklist', []) for i in c.get('items', [])
+              if re.fullmatch(r'stunt_challenge_[0-9a-f]{8}', i.get('key', ''))}
+        hs &= JUMPS
+        return '%08x' % hs.pop() if len(hs) == 1 else None
     tail = key.rsplit('_', 1)[-1]
     h = int(tail, 16) if re.fullmatch(r'[0-9a-f]{8}', tail) else None
     if h is None:
@@ -166,7 +174,8 @@ def track_of(cat, key):
 HOOPS = {fl.joaat('basketballhoop%d' % n): n for n in range(100)}
 DOUBLOONS = {fl.joaat('golddoubloonlocation%03d' % n): n for n in range(1, 100)}
 STUNTS = set(cd.BRIDGES_AND_KNIFE_FLIGHTS)
-TRACK = {'hoops': 'hoops', 'doubloons': 'doubloons', 'under-bridges': 'stunts', 'knife-flights': 'stunts'}
+JUMPS = set(cd.STUNT_JUMPS)
+TRACK = {'hoops': 'hoops', 'doubloons': 'doubloons', 'under-bridges': 'stunts', 'knife-flights': 'stunts', 'stunt-jumps': 'stunts'}
 
 
 def main():
@@ -243,7 +252,7 @@ def main():
                 if m.get('doorCode'):
                     P['c'][i] = str(m['doorCode'])
                 if not veh:
-                    k = track_of(cid, m['key'])
+                    k = track_of(cid, m['key'], m)
                     if k is not None:
                         P['k'][i] = k
                 cat['n'] += 1

@@ -8769,5 +8769,15 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "تُعرض فقط المهام التي لم يُكملها هذا الحفظ، كل منها مع عناصرها التي يملكها الحفظ بالفعل. فعّل المهمة التي علقت فيها. تجريبي: لم يُختبر على PS5. لا يتغير شيء آخر في الحفظ. احتفظ بنسخة من هذا الحفظ.",
 "No story mission this save hasn’t finished has its items owned already.": "لا توجد مهمة قصة غير مكتملة عناصرها مملوكة بالفعل.",
 "Story progress can’t be read": "لا يمكن قراءة تقدم القصة",
-"Turn off Stuck story missions on the Completion tab.": "أوقف مهام القصة العالقة في تبويب الإكمال."
+"Turn off Stuck story missions on the Completion tab.": "أوقف مهام القصة العالقة في تبويب الإكمال.",
+"Pick one by one": "اختيار واحدًا تلو الآخر",
+"Search these stunts": "البحث في هذه الحركات الاستعراضية",
+"Stunt jump {0}": "القفزة الاستعراضية {0}",
+"Base jump {0}": "القفزة القاعدية {0}",
+"Under the bridge {0}": "تحت الجسر {0}",
+"Knife flight {0}": "رحلة حدّ السكين {0}",
+"Challenge {0}": "التحدي {0}",
+"The game’s data doesn’t link each base jump to its place on the map, so they’re numbered.": "لا تربط بيانات اللعبة كل قفزة قاعدية بمكانها على الخريطة، لذا فهي مرقّمة.",
+"To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.": "لتعليم حركات استعراضية مفردة كمنجزة، افتح «اختيار واحدًا تلو الآخر» تحت نوعها. هذا يعلّم الحركات كمنجزة فقط: الحركة المنجزة في الحفظ تبقى منجزة.",
+"To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.": "لإكمال تحديات مفردة، افتح «اختيار واحدًا تلو الآخر» تحت الفئة. هذا يُكمل التحديات فقط: التحدي المكتمل في الحفظ يبقى مكتملًا."
 }

@@ -5563,3 +5563,24 @@ input.gtr-val[type="number"] { width: 92px; min-width: 0; max-width: 92px; flex:
 .sn-field input:focus-visible, .sn-field textarea:focus-visible { outline: none; border-color: var(--sg-input-border-focus); box-shadow: 0 0 0 3px rgb(255 104 155 / .3); }
 .sn-form .note { margin: 0; }
 .sn-form .row { margin: 0; }
+
+/* 1.58.0 (GitHub #308): pick single stunts and challenges, a fold under each stunt type and challenge category in
+   Completion > Every option, part by part. A box per stunt (its place's name, or its number) in a few columns; done
+   ones ticked, locked and quiet. */
+details.sp-fold { margin: 0 0 var(--sg-space-3); }
+details.sp-fold > summary { flex-wrap: wrap; }
+details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
+.sp-kind { margin: var(--sg-space-3) 0 var(--sg-space-1); font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.sp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 2px var(--sg-space-3); max-height: 26rem; overflow-y: auto; }
+.sp-item[hidden] { display: none; }
+.sp-item label { display: flex; align-items: flex-start; gap: .5rem; min-height: 2.75rem; padding: .45rem .5rem; border-radius: var(--sg-radius-sm); cursor: pointer; }
+.sp-item label:hover { background: var(--sg-surface-1); }
+.sp-item input { width: 1.1rem; height: 1.1rem; margin: .15rem 0 0; flex: none; accent-color: var(--sg-coral); cursor: pointer; }
+.sp-item input:disabled { cursor: default; }
+.sp-item.is-picked label { background: rgb(251 210 107 / .07); }
+.sp-text { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.sp-name { color: var(--sg-text-1); overflow-wrap: anywhere; }
+.sp-text small { color: var(--sg-text-3); font-size: var(--sg-text-label); }
+.sp-done { margin-inline-start: auto; color: var(--sg-sign-green-text); font-size: var(--sg-text-label); font-weight: 600; white-space: nowrap; }
+.sp-item:has(input:disabled) .sp-name { color: var(--sg-text-2); }
+.sp-body .note { margin: var(--sg-space-2) 0 0; }

@@ -8772,5 +8772,15 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "只列出此存档尚未完成的任务，并附上存档已拥有的该任务物品。打开你卡住的那个任务。实验性：未在 PS5 上测试。存档中的其他内容不会改变。请保留此存档的副本。",
 "No story mission this save hasn’t finished has its items owned already.": "没有哪个尚未完成的剧情任务已经提前拥有它的物品。",
 "Story progress can’t be read": "无法读取剧情进度",
-"Turn off Stuck story missions on the Completion tab.": "在完成度标签页中关闭卡住的剧情任务。"
+"Turn off Stuck story missions on the Completion tab.": "在完成度标签页中关闭卡住的剧情任务。",
+"Pick one by one": "逐个选择",
+"Search these stunts": "搜索这些特技",
+"Stunt jump {0}": "特技跳跃 {0}",
+"Base jump {0}": "低空跳伞 {0}",
+"Under the bridge {0}": "穿桥 {0}",
+"Knife flight {0}": "刀锋飞行 {0}",
+"Challenge {0}": "挑战 {0}",
+"The game’s data doesn’t link each base jump to its place on the map, so they’re numbered.": "游戏数据没有把每个低空跳伞和地图上的位置对应起来，所以按编号列出。",
+"To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.": "要把单个特技标为完成，请展开某一类别下的“逐个选择”。这里只能标为完成：存档中已完成的特技仍保持完成。",
+"To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.": "要逐个完成挑战，请展开某一类别下的“逐个选择”。这里只能完成挑战：存档中已完成的挑战仍保持完成。"
 }

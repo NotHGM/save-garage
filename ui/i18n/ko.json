@@ -8769,5 +8769,15 @@
 "Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.": "이 세이브가 아직 끝내지 않은 미션만, 세이브가 이미 가진 그 미션의 아이템과 함께 표시됩니다. 막힌 미션을 켜세요. 실험적: PS5에서 테스트하지 않았습니다. 세이브의 다른 부분은 바뀌지 않습니다. 이 저장 파일의 사본을 보관하세요.",
 "No story mission this save hasn’t finished has its items owned already.": "아직 끝나지 않은 스토리 미션 중 아이템을 이미 가진 미션은 없습니다.",
 "Story progress can’t be read": "스토리 진행 상황을 읽을 수 없습니다",
-"Turn off Stuck story missions on the Completion tab.": "달성도 탭에서 진행이 막힌 스토리 미션을 끄세요."
+"Turn off Stuck story missions on the Completion tab.": "달성도 탭에서 진행이 막힌 스토리 미션을 끄세요.",
+"Pick one by one": "하나씩 선택",
+"Search these stunts": "이 스턴트 검색",
+"Stunt jump {0}": "스턴트 점프 {0}",
+"Base jump {0}": "베이스 점프 {0}",
+"Under the bridge {0}": "다리 밑 {0}",
+"Knife flight {0}": "칼날 비행 {0}",
+"Challenge {0}": "도전 과제 {0}",
+"The game’s data doesn’t link each base jump to its place on the map, so they’re numbered.": "게임 데이터가 각 베이스 점프를 지도 위 위치와 연결하지 않아서 번호로 표시해요.",
+"To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.": "스턴트를 하나씩 완료로 표시하려면 종류 아래의 ‘하나씩 선택’을 여세요. 이 기능은 완료로 표시만 해요. 세이브에서 이미 완료한 스턴트는 그대로 완료 상태예요.",
+"To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.": "도전 과제를 하나씩 완료하려면 카테고리 아래의 ‘하나씩 선택’을 여세요. 이 기능은 완료만 해요. 세이브에서 이미 완료한 도전 과제는 그대로 완료 상태예요."
 }
