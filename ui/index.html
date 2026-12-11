@@ -12,12 +12,16 @@
   <link rel="preload" href="fonts/archivo-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
+  <!-- colour-vision.css: optional interface colours for colour vision and high contrast (Colours in the top bar) -->
+  <link rel="stylesheet" href="colour-vision.css">
   <!-- three.js (ui/vendor/three, MIT) for View in 3D (viewer3d.js) and the Teleport
        tab's map (teleport-map.js), each loaded only when it opens; the server's
        Content-Security-Policy allows this import map by its hash -->
   <script type="importmap">{"imports": {"three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/"}}</script>
   <!-- boot-check.js first, not deferred: stand-ins for older Safari, and the card that says why the page stayed empty -->
   <script src="boot-check.js"></script>
+  <!-- colour-vision.js next, not deferred: a chosen set of colours is on <html> before the page is drawn -->
+  <script src="colour-vision.js"></script>
   <script defer src="android-shell.js"></script>
   <script defer src="i18n.js"></script>
   <script defer src="discord-invite.js"></script>
@@ -154,6 +158,7 @@
       <div class="mast-side">
         <div class="status" id="status" aria-live="polite"></div>
         <button class="mast-pill" id="update-pill" type="button" data-act="update-open" aria-haspopup="dialog" hidden></button>
+        <button class="mast-pill cv-pill" id="cv-pill" type="button" aria-haspopup="dialog" title="Colours"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="mast-pill-label">Colours</span></button>
         <button class="mast-pill find-pill" id="find-pill" type="button" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="mast-pill-label">Find a feature</span><kbd class="find-kbd" aria-hidden="true" data-no-i18n>/</kbd></button>
         <button class="mast-pill" id="help-pill" type="button" data-act="go" data-view="help"><svg class="icon icon--flip" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
         <button class="mast-pill" id="support-pill" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="mast-pill-label">Support</span></button>

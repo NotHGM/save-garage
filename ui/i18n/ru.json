@@ -9494,5 +9494,20 @@
 "back at GarlicSaves": "снова в GarlicSaves",
 "From a community save": "Из сохранения от сообщества",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Записан так, как его хранит сохранение от сообщества, вместе с одеждой. Никто ещё не подтвердил его в игре.",
-"His clothes, in the outfit he wears": "Его одежда, в наряде, который на нём"
+"His clothes, in the outfit he wears": "Его одежда, в наряде, который на нём",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "Выбери цвета, которые лучше всего подходят твоим глазам. Меняются только экраны самого Save Garage: цвета из игры, например краска, ливреи и одежда, всегда выглядят как в игре. Выбор сохраняется на этом компьютере.",
+"Colour vision": "Цветовое зрение",
+"Default": "По умолчанию",
+"Protanopia": "Протанопия",
+"Deuteranopia": "Дейтеранопия",
+"Tritanopia": "Тританопия",
+"High contrast": "Высокий контраст",
+"The standard Save Garage colours.": "Обычные цвета Save Garage.",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "Если не различаешь красный или видишь его слабо: синий, жёлтый и яркий оранжевый, с фигурами.",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "Если не различаешь зелёный или видишь его слабо: голубой, бледно-жёлтый и тёмно-оранжевый, с фигурами.",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "Если не различаешь синий или видишь его слабо: бирюзовый, светло-жёлтый и розово-красный, с фигурами.",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Более тёмный фон, более светлый текст, чёткие контуры и жёлтая рамка фокуса, с фигурами.",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Твоя система просит больше контраста, поэтому включён «Высокий контраст». Выбери другой набор, чтобы это изменить.",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "Во всех наборах, кроме «По умолчанию», индикаторы состояния также показывают галочку, ромб или крестик, чтобы не зависеть только от цвета.",
+"Reset to default": "Сбросить по умолчанию"
 }

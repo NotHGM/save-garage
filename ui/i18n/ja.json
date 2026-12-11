@@ -9494,5 +9494,20 @@
 "back at GarlicSaves": "GarlicSavesに戻りました",
 "From a community save": "コミュニティのセーブデータから",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "コミュニティのセーブデータにあるとおりに、服も含めて書き込みます。まだ誰もゲームで動作を確認していません。",
-"His clothes, in the outfit he wears": "彼の服（着ている衣装に）"
+"His clothes, in the outfit he wears": "彼の服（着ている衣装に）",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "目に合った配色を選んでください。変わるのは Save Garage 自体の画面だけです。塗装、ラッピング、服などのゲーム内の色は、常にゲームと同じに表示されます。選んだ配色はこのコンピューターに保存されます。",
+"Colour vision": "色覚",
+"Default": "標準",
+"Protanopia": "1型色覚（P型）",
+"Deuteranopia": "2型色覚（D型）",
+"Tritanopia": "3型色覚（T型）",
+"High contrast": "ハイコントラスト",
+"The standard Save Garage colours.": "Save Garage の通常の配色です。",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "赤が見えにくい方向け：青、黄、明るいオレンジに形の目印付き。",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "緑が見えにくい方向け：水色、淡い黄、濃いオレンジに形の目印付き。",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "青が見えにくい方向け：シアン、薄い黄、ローズレッドに形の目印付き。",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "より暗い背景、より明るい文字、はっきりした輪郭、黄色のフォーカス枠に形の目印付き。",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "システムでコントラストを上げる設定になっているため、ハイコントラストがオンです。変更するには別の配色を選んでください。",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "標準以外のすべての配色で、状態ランプにはチェック、ひし形、バツ印も表示されるので、色だけに頼りません。",
+"Reset to default": "標準に戻す"
 }

@@ -9494,5 +9494,20 @@
 "back at GarlicSaves": "عاد إلى GarlicSaves",
 "From a community save": "من ملف حفظ من المجتمع",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "مكتوب كما يحمله ملف حفظ من المجتمع، مع ملابسه. لم يؤكد أحد بعد أنه يعمل في اللعبة.",
-"His clothes, in the outfit he wears": "ملابسه، في الزي الذي يرتديه"
+"His clothes, in the outfit he wears": "ملابسه، في الزي الذي يرتديه",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "اختر الألوان الأنسب لعينيك. هذا يغيّر شاشات Save Garage نفسها فقط: ألوان اللعبة مثل الطلاء والرسومات والملابس تظهر دائمًا كما هي في اللعبة. يُحفظ اختيارك على هذا الكمبيوتر.",
+"Colour vision": "رؤية الألوان",
+"Default": "الافتراضي",
+"Protanopia": "عمى الأحمر (بروتانوبيا)",
+"Deuteranopia": "عمى الأخضر (ديوترانوبيا)",
+"Tritanopia": "عمى الأزرق (تريتانوبيا)",
+"High contrast": "تباين عالٍ",
+"The standard Save Garage colours.": "ألوان Save Garage العادية.",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "لمن لا يرى الأحمر أو يراه ضعيفًا: أزرق وأصفر وبرتقالي زاهٍ، مع أشكال.",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "لمن لا يرى الأخضر أو يراه ضعيفًا: أزرق فاتح وأصفر باهت وبرتقالي داكن، مع أشكال.",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "لمن لا يرى الأزرق أو يراه ضعيفًا: سماوي وأصفر فاتح وأحمر وردي، مع أشكال.",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "خلفيات أغمق ونص أفتح وحدود أوضح وإطار تركيز أصفر، مع أشكال.",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "يطلب نظامك تباينًا أعلى، لذلك التباين العالي مفعّل. اختر مجموعة أخرى لتغييره.",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "في كل مجموعة ما عدا الافتراضي، تعرض مؤشرات الحالة أيضًا علامة صح أو معيّنًا أو علامة خطأ، حتى لا تعتمد على اللون وحده.",
+"Reset to default": "إعادة إلى الافتراضي"
 }

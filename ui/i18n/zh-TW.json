@@ -9494,5 +9494,20 @@
 "back at GarlicSaves": "已回到 GarlicSaves",
 "From a community save": "來自社群的存檔",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "按社群存檔裡的樣子寫入，連同衣服。還沒有人在遊戲中確認過。",
-"His clothes, in the outfit he wears": "他的衣服（放進他身上穿的服裝）"
+"His clothes, in the outfit he wears": "他的衣服（放進他身上穿的服裝）",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "選擇最適合你眼睛的顏色。這只會改變 Save Garage 自己的介面：車漆、塗裝和服裝等遊戲中的顏色永遠和遊戲裡一樣。你的選擇會儲存在這臺電腦上。",
+"Colour vision": "色覺",
+"Default": "預設",
+"Protanopia": "紅色盲",
+"Deuteranopia": "綠色盲",
+"Tritanopia": "藍色盲",
+"High contrast": "高對比",
+"The standard Save Garage colours.": "Save Garage 的標準顏色。",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "適合看不到或看不清紅色的人：藍、黃和亮橘，並附有形狀標示。",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "適合看不到或看不清綠色的人：淺藍、淡黃和深橘，並附有形狀標示。",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "適合看不到或看不清藍色的人：青、淺黃和玫瑰紅，並附有形狀標示。",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "更暗的背景、更亮的文字、更明顯的輪廓和黃色焦點框，並附有形狀標示。",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "你的系統要求更高的對比，所以已開啟高對比。選擇其他配色即可變更。",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "除了預設以外，每套配色中的狀態燈還會顯示勾號、菱形或叉號，因此不只靠顏色辨識。",
+"Reset to default": "恢復預設"
 }

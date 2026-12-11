@@ -9494,5 +9494,20 @@
 "back at GarlicSaves": "zurück bei GarlicSaves",
 "From a community save": "Aus einem Spielstand der Community",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "So geschrieben, wie ein Spielstand der Community ihn enthält, mit seiner Kleidung. Niemand hat ihn bisher im Spiel bestätigt.",
-"His clothes, in the outfit he wears": "Seine Kleidung, im Outfit, das er trägt"
+"His clothes, in the outfit he wears": "Seine Kleidung, im Outfit, das er trägt",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "Wähle die Farben, die für deine Augen am besten passen. Das ändert nur die eigenen Ansichten von Save Garage: Spielfarben wie Lack, Lackierungen und Kleidung sehen immer so aus wie im Spiel. Deine Wahl wird auf diesem Computer gespeichert.",
+"Colour vision": "Farbsehen",
+"Default": "Standard",
+"Protanopia": "Protanopie",
+"Deuteranopia": "Deuteranopie",
+"Tritanopia": "Tritanopie",
+"High contrast": "Hoher Kontrast",
+"The standard Save Garage colours.": "Die normalen Farben von Save Garage.",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "Bei Rotblindheit oder Rotschwäche: Blau, Gelb und helles Orange, mit Formen.",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "Bei Grünblindheit oder Grünschwäche: Hellblau, blasses Gelb und dunkles Orange, mit Formen.",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "Bei Blaublindheit oder Blauschwäche: Cyan, helles Gelb und Rosenrot, mit Formen.",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Dunklere Hintergründe, hellere Schrift, kräftigere Umrisse und ein gelber Fokusrahmen, mit Formen.",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Dein System wünscht mehr Kontrast, deshalb ist „Hoher Kontrast“ an. Wähle ein anderes Set, um das zu ändern.",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "Statuslichter zeigen außer bei „Standard“ in jedem Set auch einen Haken, eine Raute oder ein Kreuz, damit sie nicht nur von der Farbe abhängen.",
+"Reset to default": "Auf Standard zurücksetzen"
 }
