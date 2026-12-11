@@ -2259,7 +2259,9 @@ An export is `application/zip`, named `SARC0003-xbox.zip`: `SARC0003/Save Game D
 a `README.txt` saying what they are and that they are not tested on an Xbox. Every container written is decoded again
 and must give back the JSAV it was made from; a container converted 1 to 1 keeps the game's own encrypted bytes.
 
-Error codes: `xbox_bad_upload` (not octet-stream, empty or too big), `xbox_not_a_save`, `xbox_already_decoded` (a
+Error codes: `xbox_bad_upload` (not octet-stream, empty or too big), `xbox_not_a_save` (1.57.1: or what the file is
+instead, as for "Saves from other platforms": `file_empty`, `file_partial`, `file_web_page`, `file_archive`,
+`file_ps5_image`, `platform_json_only`), `xbox_already_decoded` (a
 JSAV: open it as a local file), `xbox_header_blob_only` (the Save Game Header blob, not the save), `xbox_not_story` (a
 Player or settings file), `xbox_unknown_version`, `xbox_unknown_flags` (a container the game doesn't write for a story
 save), `xbox_bad_header`, `xbox_bad_checksum`, `xbox_truncated`, `xbox_bad_tag` (the integrity trailer doesn't match:
@@ -2443,11 +2445,22 @@ HTTP 409 `{"error": "<code>", "detail": "…"}`: `platform_no_saves` (nothing Sa
 `platform_bad_zip` (a link, an encrypted entry, a name that could leave its folder, a device name, a duplicate),
 `platform_bad_manifest`, `platform_missing_blob`, `platform_slot_mismatch` and `platform_header_mismatch` (a damaged
 slot folder), `platform_not_xbox` and `platform_not_ps5` (a save of the other format among its files),
-`platform_jsav_name` (a decrypted save whose name doesn't say which save it is), `platform_json_only` (save data as text),
+`platform_jsav_name` (a decrypted save whose name doesn't say which save it is; 1.57.1: what a browser or a copy adds
+to a name is let through, so `SARC0000.download`, `SARC0000 1`, `SARC0000_1_1` and `memory (1).dat` still say it),
+`platform_json_only` (save data as text),
 `platform_not_a_profile` (a base that isn't a profile or backup), `platform_need_profile` (a VIctory profile import or a
 Whiplash backup without the player's zip), `platform_bad_slot`, `platform_no_upload`, `platform_no_such_save`,
 `platform_no_export`, `selection_changed`, `no_slot`, `busy`, `bad_request`, and the `xbox_*` codes of "Xbox saves" above
 (`xbox_keys_missing` when an encrypted save needs the key file).
+
+1.57.1: a single file that holds no save says what it holds instead, by its contents (`xboxsave.not_a_save`; a name
+never decides it): `file_empty` (0 bytes), `file_partial` (it starts as an ASAV, a JSAV, a zip or a PS5 save image does
+and ends before it, the header or index says more than the file has, or it is a browser's unfinished download such as
+`.crdownload` or `.part` holding nothing Save Garage knows), `file_web_page` (a web page, a saved link or other text),
+`file_archive` (RAR, 7z, gzip, xz, zstd, cab, bzip2 or tar; zips are read whatever their name), and `file_ps5_image`
+(an encrypted PS5 save image): `kind` `enc-image`, with `images` the image's own name when its name still gives it
+(`sdimg_SAVEDATASARC0001 (1)` is `sdimg_SAVEDATASARC0001`), and the page hands it to Open an encrypted save. Anything
+else stays `xbox_not_a_save`.
 
 ## Encrypted PS5 saves (experimental: jailbroken PS5, or no Data Transfer)
 
@@ -2541,7 +2554,9 @@ or a local worker that does the save crypto). While a save opened this way is op
 saved again after the export; otherwise null. `GET /api/local-library` gives each file `"encrypted": true` when it was
 opened this way.
 
-Errors, HTTP 409 or a job's `error.code`: `enc_not_image`, `enc_bad_name` (renamed, so the save can't be told),
+Errors, HTTP 409 or a job's `error.code`: `enc_not_image` (1.57.1: or `file_partial`, `file_web_page` or
+`file_archive` when that is what the file is), `enc_bad_name` (renamed, so the save can't be told; 1.57.1: what a
+browser or a copy adds, `sdimg_SAVEDATASARC0001 (1)` or `sdimg_sce_sdmemory.download`, is let through),
 `enc_decrypted` (a decrypted save: Open a save file takes it), `enc_none` (1.57.0: with `"found": {"files", "names"}`
 for a zip, what it holds), `enc_too_big`, `enc_two_copies`,
 `enc_no_upload`, `enc_decrypt_bad`, `enc_decrypt_bad_backup` (1.52.0: the backup service's copy was damaged too),

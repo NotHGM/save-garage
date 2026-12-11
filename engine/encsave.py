@@ -40,8 +40,8 @@ import xboxsave
 # sdimg_SAVEDATA00 and sdimg_SAVEDATASettingsProfileSettings, are profile and settings data and are left alone)
 IMAGE_RE = re.compile(r'sdimg_(SAVEDATASARC[0-9]{4}|sce_sdmemory)')
 AUTOSAVE_IMAGE = 'sdimg_sce_sdmemory'
-PFS_MAGIC = struct.pack('<I', 20130315)          # 0x01332A0B at 0x08 of every PFS image (the PS4's too); PS5's version is 2
-PFS_BLOCK = 0x10000                              # an image is a whole number of 64 KiB blocks
+PFS_MAGIC = xboxsave.PFS_MAGIC                   # 0x01332A0B at 0x08 of every PFS image (the PS4's too); PS5's version is 2
+PFS_BLOCK = xboxsave.PFS_BLOCK                   # an image is a whole number of 64 KiB blocks
 MAX_IMAGE = 32 * 1024 * 1024                     # an Autosave image is 20 MiB; nothing of a save is bigger
 MAX_UPLOAD = 192 * 1024 * 1024                   # a zip of a whole title folder: 15 manual saves, the Autosave and more
 MAX_ZIP_ENTRIES = 4096
@@ -67,6 +67,14 @@ def canon_image(name):
     if not m:
         return None
     return 'sdimg_SAVEDATASARC' + m.group(2) if m.group(2) else AUTOSAVE_IMAGE
+
+
+def loose_image(name):
+    """canon_image of a name a browser or a copy added to (1.57.1): "sdimg_SAVEDATASARC0001 (1)",
+    sdimg_SAVEDATASARC0001_1, sdimg_sce_sdmemory.download, or None."""
+    m = re.fullmatch(r'(sdimg_(?:savedatasarc[0-9]{4}|sce_sdmemory))%s(?:\.[A-Za-z0-9]{1,12})?' % xboxsave.COPY_SUFFIX,
+                     base_name(name), re.I)
+    return canon_image(m.group(1)) if m else None
 
 
 def inner_name(image):
@@ -106,10 +114,13 @@ def read_upload(name, data):
         return _read_zip(data)
     _refuse_decrypted(name, data)
     if not is_image(data):
-        raise EncSaveError('enc_not_image', name)
-    if not canon_image(name):
+        # 1.57.1: what it is instead, when that says what to do (a web page, a download that didn't finish, an archive)
+        why = xboxsave.not_a_save(data, name)
+        raise EncSaveError(why if why in ('file_partial', 'file_web_page', 'file_archive') else 'enc_not_image', name)
+    image = canon_image(name) or loose_image(name)
+    if not image:
         raise EncSaveError('enc_bad_name', name)
-    return {canon_image(name): bytes(data)}
+    return {image: bytes(data)}
 
 
 def _mac_junk(path):

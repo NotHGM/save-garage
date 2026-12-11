@@ -189,8 +189,10 @@ class Upload(unittest.TestCase):
         self.assertEqual(list(got), ['sdimg_SAVEDATASARC0003'])
 
     def test_refusals(self):
-        for name, data, code in (('save.bin', image(), 'enc_bad_name'), ('sdimg_SAVEDATASARC0003', b'x' * SMALL, 'enc_not_image'),
-                                 ('sdimg_SAVEDATASARC0003', image()[:SMALL - 1], 'enc_not_image'),
+        # 1.57.1: text and an image cut short say what they are (file_web_page, file_partial; test_filecard_157)
+        for name, data, code in (('save.bin', image(), 'enc_bad_name'), ('sdimg_SAVEDATASARC0003', b'\x01' * SMALL, 'enc_not_image'),
+                                 ('sdimg_SAVEDATASARC0003', b'x' * SMALL, 'file_web_page'),
+                                 ('sdimg_SAVEDATASARC0003', image()[:SMALL - 1], 'file_partial'),
                                  ('SARC0003', money_jsav(), 'enc_decrypted'),
                                  ('memory.dat', asav_of('sdimg_sce_sdmemory', money_jsav()), 'enc_decrypted'),
                                  ('sdimg_SAVEDATASARC0003', b'', 'enc_too_big')):

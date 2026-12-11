@@ -133,7 +133,8 @@ class XboxApi(unittest.TestCase):
     def test_what_it_refuses(self):
         self.with_keys()
         self.assertEqual(self.call('POST', '/api/xbox/import', self.jsav)[1]['error'], 'xbox_already_decoded')
-        self.assertEqual(self.call('POST', '/api/xbox/import', b'hello')[1]['error'], 'xbox_not_a_save')
+        self.assertEqual(self.call('POST', '/api/xbox/import', bytes(range(256)))[1]['error'], 'xbox_not_a_save')
+        self.assertEqual(self.call('POST', '/api/xbox/import', b'hello')[1]['error'], 'file_web_page')     # 1.57.1: text
         self.assertEqual(self.call('POST', '/api/xbox/import', X.save_game_header(self.xbox))[1]['error'],
                          'xbox_header_blob_only')
         flipped = bytearray(self.xbox)
