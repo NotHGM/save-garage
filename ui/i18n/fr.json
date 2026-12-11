@@ -8870,5 +8870,19 @@
 "Preview what changes": "Aperçu des changements",
 "That garage can’t be removed: the story or an edition gives it.": "Ce garage ne peut pas être retiré : l’histoire ou une édition le donne.",
 "A car belongs to that garage. Move it to another garage in the game first, then download the save again.": "Une voiture appartient à ce garage. Déplace-la d’abord dans un autre garage dans le jeu, puis télécharge à nouveau la sauvegarde.",
-"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "Ce garage reste : la sauvegarde ne montre pas que Save Garage l’a donné, il a donc peut-être été acheté dans le jeu."
+"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "Ce garage reste : la sauvegarde ne montre pas que Save Garage l’a donné, il a donc peut-être été acheté dans le jeu.",
+"Cars that share a record number": "Voitures qui partagent un numéro d’enregistrement",
+"Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.": "Chaque véhicule d’une sauvegarde a son propre numéro d’enregistrement. Ces voitures ajoutées ont le même numéro qu’un autre véhicule, comme les versions précédentes de Save Garage et d’autres éditeurs ajoutaient certaines voitures. Un joueur signale que ScooterBrothers a alors livré l’autre voiture à la place, et que cette voiture a perdu sa plaque.",
+"Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.": "Donner à chacune son propre numéro ne change que ce numéro dans l’enregistrement de la voiture ajoutée. L’autre véhicule garde son numéro. Pas encore testé sur une PS5 : gardez une sauvegarde, puis appelez une de ces voitures une fois pour vérifier.",
+"Each added car listed here gets a number of its own when you save.": "Chaque voiture ajoutée listée ici reçoit son propre numéro quand vous enregistrez.",
+"Turn on Experimental at the top to use this.": "Activez Expérimental en haut pour utiliser ceci.",
+"Gets its own number": "Reçoit son propre numéro",
+"Keeps its number": "Garde son numéro",
+"A car out in the world": "Une voiture dehors, dans le monde",
+"Shares its record with another car": "Partage son enregistrement avec une autre voiture",
+"1 added car shares its record number with another vehicle.": "1 voiture ajoutée partage son numéro d’enregistrement avec un autre véhicule.",
+"{0} added cars share their record number with another vehicle.": "{0} voitures ajoutées partagent leur numéro d’enregistrement avec un autre véhicule.",
+"Number {0}": "Numéro {0}",
+"Leave the numbers": "Laisser les numéros",
+"Give each its own number": "Donner à chacune son propre numéro"
 }

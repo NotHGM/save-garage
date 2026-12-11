@@ -8870,5 +8870,19 @@
 "Preview what changes": "Bekijk wat er verandert",
 "That garage can’t be removed: the story or an edition gives it.": "Die garage kan niet worden verwijderd: het verhaal of een editie geeft hem.",
 "A car belongs to that garage. Move it to another garage in the game first, then download the save again.": "Er hoort een auto bij die garage. Zet hem eerst in het spel in een andere garage en download de savegame dan opnieuw.",
-"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "Die garage blijft: de savegame laat niet zien dat Save Garage hem gaf, dus hij is misschien in het spel gekocht."
+"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "Die garage blijft: de savegame laat niet zien dat Save Garage hem gaf, dus hij is misschien in het spel gekocht.",
+"Cars that share a record number": "Auto’s die een recordnummer delen",
+"Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.": "Elk voertuig in een save heeft een eigen recordnummer. Deze toegevoegde auto’s hebben hetzelfde nummer als een ander voertuig, zoals eerdere versies van Save Garage en andere editors sommige auto’s toevoegden. Een speler meldt dat ScooterBrothers toen in plaats daarvan de andere auto afleverde, en dat die auto zijn kenteken kwijt was.",
+"Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.": "Elk een eigen nummer geven verandert alleen dat nummer in het record van de toegevoegde auto. Het andere voertuig houdt zijn nummer. Nog niet getest op een PS5: maak een back-up en roep daarna een van deze auto’s één keer op om het te controleren.",
+"Each added car listed here gets a number of its own when you save.": "Elke toegevoegde auto in deze lijst krijgt een eigen nummer als je opslaat.",
+"Turn on Experimental at the top to use this.": "Zet bovenaan Experimenteel aan om dit te gebruiken.",
+"Gets its own number": "Krijgt een eigen nummer",
+"Keeps its number": "Houdt zijn nummer",
+"A car out in the world": "Een auto buiten in de wereld",
+"Shares its record with another car": "Deelt zijn record met een andere auto",
+"1 added car shares its record number with another vehicle.": "1 toegevoegde auto deelt zijn recordnummer met een ander voertuig.",
+"{0} added cars share their record number with another vehicle.": "{0} toegevoegde auto’s delen hun recordnummer met een ander voertuig.",
+"Number {0}": "Nummer {0}",
+"Leave the numbers": "Nummers laten",
+"Give each its own number": "Elk een eigen nummer geven"
 }

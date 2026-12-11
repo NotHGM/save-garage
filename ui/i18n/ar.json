@@ -8870,5 +8870,19 @@
 "Preview what changes": "معاينة ما سيتغير",
 "That garage can’t be removed: the story or an edition gives it.": "لا يمكن إزالة هذا المرأب: تمنحه القصة أو أحد الإصدارات.",
 "A car belongs to that garage. Move it to another garage in the game first, then download the save again.": "هناك سيارة تتبع هذا المرأب. انقلها أولًا إلى مرأب آخر في اللعبة، ثم نزّل ملف الحفظ مرة أخرى.",
-"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "هذا المرأب يبقى: لا يُظهر ملف الحفظ أن Save Garage منحه، لذا ربما اشتُري في اللعبة."
+"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "هذا المرأب يبقى: لا يُظهر ملف الحفظ أن Save Garage منحه، لذا ربما اشتُري في اللعبة.",
+"Cars that share a record number": "سيارات تتشارك رقم السجل",
+"Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.": "لكل مركبة في ملف الحفظ رقم سجل خاص بها. هذه السيارات المضافة تحمل الرقم نفسه الذي تحمله مركبة أخرى، بالطريقة التي أضافت بها إصدارات Save Garage السابقة ومحررات أخرى بعض السيارات. يبلغ أحد اللاعبين أن ScooterBrothers سلّمت حينها السيارة الأخرى بدلًا منها، وفقدت تلك السيارة لوحتها.",
+"Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.": "يغيّر خيار منح كل سيارة رقمًا خاصًا بها هذا الرقم فقط في سجل السيارة المضافة. وتحتفظ المركبة الأخرى برقمها. لم يُختبر على PS5 بعد: احتفظ بنسخة احتياطية، ثم استدعِ إحدى هذه السيارات مرة واحدة للتحقق.",
+"Each added car listed here gets a number of its own when you save.": "تحصل كل سيارة مضافة مدرجة هنا على رقم خاص بها عند الحفظ.",
+"Turn on Experimental at the top to use this.": "فعّل تجريبي في الأعلى لاستخدام هذا.",
+"Gets its own number": "تحصل على رقم خاص بها",
+"Keeps its number": "تحتفظ برقمها",
+"A car out in the world": "سيارة خارج المرآب في العالم",
+"Shares its record with another car": "تتشارك سجلها مع سيارة أخرى",
+"1 added car shares its record number with another vehicle.": "سيارة مضافة واحدة تتشارك رقم سجلها مع مركبة أخرى.",
+"{0} added cars share their record number with another vehicle.": "{0} سيارات مضافة تتشارك رقم سجلها مع مركبة أخرى.",
+"Number {0}": "الرقم {0}",
+"Leave the numbers": "اترك الأرقام كما هي",
+"Give each its own number": "امنح كل سيارة رقمًا خاصًا بها"
 }

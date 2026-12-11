@@ -8873,5 +8873,19 @@
 "Preview what changes": "预览会有哪些变化",
 "That garage can’t be removed: the story or an edition gives it.": "这个车库无法移除：它由剧情或版本赠送。",
 "A car belongs to that garage. Move it to another garage in the game first, then download the save again.": "有一辆车属于这个车库。请先在游戏中把它移到另一个车库，然后重新下载存档。",
-"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "这个车库会保留：存档没有显示它是 Save Garage 赠送的，所以它可能是在游戏中购买的。"
+"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "这个车库会保留：存档没有显示它是 Save Garage 赠送的，所以它可能是在游戏中购买的。",
+"Cars that share a record number": "记录编号重复的车辆",
+"Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.": "存档中的每辆载具都有自己的记录编号。这些添加的车辆与另一辆载具的编号相同，这是早期 Save Garage 版本和其他编辑器添加某些车辆的方式造成的。有玩家报告，ScooterBrothers 随后交付的是另一辆车，而那辆车的车牌不见了。",
+"Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.": "“给每辆车一个自己的编号”只会改动所添加车辆记录中的这个编号。另一辆载具保留它的编号。尚未在 PS5 上测试：请先备份，然后叫一次其中一辆车来确认。",
+"Each added car listed here gets a number of its own when you save.": "这里列出的每辆添加的车辆会在保存时获得自己的编号。",
+"Turn on Experimental at the top to use this.": "要使用此功能，请先打开顶部的实验性。",
+"Gets its own number": "获得自己的编号",
+"Keeps its number": "保留它的编号",
+"A car out in the world": "在游戏世界中的车辆",
+"Shares its record with another car": "与另一辆车共用记录",
+"1 added car shares its record number with another vehicle.": "有 1 辆添加的车辆与另一辆载具共用记录编号。",
+"{0} added cars share their record number with another vehicle.": "有 {0} 辆添加的车辆与另一辆载具共用记录编号。",
+"Number {0}": "编号 {0}",
+"Leave the numbers": "保留这些编号",
+"Give each its own number": "给每辆车一个自己的编号"
 }

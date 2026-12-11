@@ -8870,5 +8870,19 @@
 "Preview what changes": "Anteprima delle modifiche",
 "That garage can’t be removed: the story or an edition gives it.": "Quel garage non si può rimuovere: lo dà la storia o un’edizione.",
 "A car belongs to that garage. Move it to another garage in the game first, then download the save again.": "Un’auto appartiene a quel garage. Prima spostala in un altro garage nel gioco, poi scarica di nuovo il salvataggio.",
-"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "Quel garage resta: il salvataggio non mostra che Save Garage l’ha dato, quindi potrebbe essere stato comprato nel gioco."
+"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "Quel garage resta: il salvataggio non mostra che Save Garage l’ha dato, quindi potrebbe essere stato comprato nel gioco.",
+"Cars that share a record number": "Auto che condividono un numero di record",
+"Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.": "Ogni veicolo di un salvataggio ha un proprio numero di record. Queste auto aggiunte hanno lo stesso numero di un altro veicolo, nel modo in cui le versioni precedenti di Save Garage e altri editor aggiungevano alcune auto. Un giocatore segnala che ScooterBrothers ha poi consegnato l’altra auto al suo posto, e quell’auto ha perso la targa.",
+"Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.": "Dai a ognuna il suo numero cambia solo quel numero nel record dell’auto aggiunta. L’altro veicolo mantiene il suo numero. Non ancora testato su una PS5: tieni un backup, poi chiama una volta una di queste auto per verificare.",
+"Each added car listed here gets a number of its own when you save.": "Ogni auto aggiunta elencata qui riceve un numero tutto suo quando salvi.",
+"Turn on Experimental at the top to use this.": "Attiva Sperimentale in alto per usarlo.",
+"Gets its own number": "Riceve un numero suo",
+"Keeps its number": "Mantiene il suo numero",
+"A car out in the world": "Un’auto fuori, nel mondo di gioco",
+"Shares its record with another car": "Condivide il suo record con un’altra auto",
+"1 added car shares its record number with another vehicle.": "1 auto aggiunta condivide il suo numero di record con un altro veicolo.",
+"{0} added cars share their record number with another vehicle.": "{0} auto aggiunte condividono il loro numero di record con un altro veicolo.",
+"Number {0}": "Numero {0}",
+"Leave the numbers": "Lascia i numeri",
+"Give each its own number": "Dai a ognuna il suo numero"
 }

@@ -8870,5 +8870,19 @@
 "Preview what changes": "Neyin değişeceğini önizle",
 "That garage can’t be removed: the story or an edition gives it.": "Bu garaj kaldırılamaz: onu hikâye veya bir sürüm veriyor.",
 "A car belongs to that garage. Move it to another garage in the game first, then download the save again.": "Bu garaja ait bir araç var. Önce oyunda onu başka bir garaja taşıyın, sonra kaydı yeniden indirin.",
-"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "Bu garaj kalıyor: kayıt, Save Garage’ın onu verdiğini göstermiyor, yani oyunda satın alınmış olabilir."
+"That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.": "Bu garaj kalıyor: kayıt, Save Garage’ın onu verdiğini göstermiyor, yani oyunda satın alınmış olabilir.",
+"Cars that share a record number": "Kayıt numarasını paylaşan araçlar",
+"Every vehicle in a save has a record number of its own. These added cars have the same number as another vehicle, the way earlier Save Garage versions and other editors added some cars. A player reports that ScooterBrothers then delivered the other car instead, and that car lost its plate.": "Bir kayıttaki her aracın kendine ait bir kayıt numarası vardır. Eklenen bu araçlar, önceki Save Garage sürümlerinin ve başka düzenleyicilerin bazı araçları eklediği şekilde, başka bir araçla aynı numaraya sahip. Bir oyuncu, ScooterBrothers’ın bunun yerine diğer aracı teslim ettiğini ve o aracın plakasının kaybolduğunu bildiriyor.",
+"Give each its own number changes only that number in the added car’s record. The other vehicle keeps its number. Not tested on a PS5 yet: keep a backup, then call one of these cars once to check.": "Her birine kendi numarasını ver, eklenen aracın kaydında yalnızca bu numarayı değiştirir. Diğer araç numarasını korur. Henüz PS5’te test edilmedi: bir yedek alın, ardından kontrol etmek için bu araçlardan birini bir kez çağırın.",
+"Each added car listed here gets a number of its own when you save.": "Burada listelenen her eklenmiş araç, kaydettiğinizde kendi numarasını alır.",
+"Turn on Experimental at the top to use this.": "Bunu kullanmak için üstte Deneysel’i açın.",
+"Gets its own number": "Kendi numarasını alır",
+"Keeps its number": "Numarasını korur",
+"A car out in the world": "Dünyada, dışarıdaki bir araç",
+"Shares its record with another car": "Kaydını başka bir araçla paylaşıyor",
+"1 added car shares its record number with another vehicle.": "Eklenen 1 araç kayıt numarasını başka bir araçla paylaşıyor.",
+"{0} added cars share their record number with another vehicle.": "Eklenen {0} araç kayıt numarasını başka bir araçla paylaşıyor.",
+"Number {0}": "Numara {0}",
+"Leave the numbers": "Numaraları bırak",
+"Give each its own number": "Her birine kendi numarasını ver"
 }
