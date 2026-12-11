@@ -48,6 +48,15 @@ COSTUME LOOKS (1.54.0, group 'costume', experimental, not tested on a PS5)
   as his Police outfit wears it; Lucia's model of it, to try on) and the shop's tactical boots (no other character's
   shoes: the game dropped them from Lucia, GitHub #263).
 
+ORANGE MASCOT (1.57.0, GitHub #297, xlukesmashx-dot on an Xbox)
+  The Costume look "Orange mascot" was the orange animal suit 408405aa, colour 7 paws 31e1a092 and tail 7fe398da, the
+  Mascot's shoes and the orange head c69879c5. Worn on an Xbox, the suit never showed on Jason, head on or off; with the
+  head on the tail showed black, with the head off the paws and tail were gone too. Only the orange head showed. The
+  suit and the tail are now refused (tryonpieces NOT SHOWN ON XBOX, outfiteditor 'not_shown'), and the look, now "Mascot
+  with the orange head", is Jason's own Mascot outfit (outfitdata j-9dc7a0b3: suit 6df7e091, paws ecd49679, shoes
+  37d14207, tail 918a3c27, as the game wears them) with the orange head, another colour of the outfit's own head model
+  (garmentfamilies). The same shape as the Eagle mascot. This mix is not tested on a console (combo 'orange_head').
+
 IDEAS NOT USED
   Two pieces at one wardrobe slot (a second pair of trousers, a mask over a ski mask): 'slot_clash', which hid a whole
   outfit on a PS5. Jason's sports gloves d63d6549, Lucia's military vest 39fc8baa and work boots e54125f5 (equip.HIDES).
@@ -89,6 +98,9 @@ COMBOS = {
                'note': 'Pieces only other characters wear in the game, tried on. The game may drop them or hide the outfit.'},
     'mascot_head': {'evidence': 'ps5', 'blocked': True,
                     'note': 'A mascot head came off for a player even when the outfit was worn from a car trunk.'},
+    # 1.57.0 (GitHub #297): the rebuilt orange look (ORANGE MASCOT in the module docstring)
+    'orange_head': {'evidence': 'untested', 'blocked': True,
+                    'note': 'Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.'},
 }
 
 
@@ -230,12 +242,14 @@ _TRY = {'combos': ['try_on'], 'allowUnwritten': True, 'base': None, 'group': 'co
 _MASCOT = {'combos': ['try_on', 'mascot_head'], 'allowUnwritten': True, 'base': None, 'group': 'costume'}
 COSTUME_LOOKS = [
     # ---- Jason: furry, mascot and animal
-    dict(_MASCOT, id='j-co-mascot-orange', who='jason', title='Orange mascot',
-         kits=[['408405aa', BASE],                                      # Animal suit, orange (try on)
-               ['31e1a092', BASE],                                      # Novelty gloves, colour 7 (try on)
-               ['37d14207', LACED],                                     # Novelty shoes, colour 7 (costume, the Mascot's)
-               ['7fe398da', BASE],                                      # Tail, colour 7 (try on)
-               ['c69879c5', BASE]]),                                    # Mascot head, orange (try on)
+    # 1.57.0 (GitHub #297, ORANGE MASCOT above): the Mascot outfit with the orange head, not the orange suit and tail
+    dict(_MASCOT, id='j-co-mascot-orange', who='jason', title='Mascot with the orange head',
+         combos=['try_on', 'mascot_head', 'orange_head'],
+         kits=[['6df7e091', BASE],                                      # the Mascot's animal suit (costume)
+               ['ecd49679', BASE],                                      # the Mascot's gloves (costume)
+               ['37d14207', LACED],                                     # the Mascot's shoes (costume)
+               ['918a3c27', BASE],                                      # the Mascot's tail (costume)
+               ['c69879c5', BASE]]),                                    # Mascot head, orange (try on): showed on an Xbox
     dict(_MASCOT, id='j-co-mascot-cat', who='jason', title='Pink cat mascot',
          kits=[['6515cecd', BASE],                                      # Animal suit, pink (try on)
                ['23a0040f', BASE],                                      # Novelty gloves, colour 6 (try on)

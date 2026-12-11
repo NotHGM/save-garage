@@ -48,7 +48,7 @@ const UNDER = new Set(['75eb6957', '3edc3c10']);
 const ONE_PIECE = new Set(['top', 'bottom', 'full']);   // the 3D parts a one-piece ('full') takes off, and that take it off
 // the engine's codes for one garment that are never written (outfiteditor.HARD_CODES), and the two of them the outfit's
 // allowUnwritten lets through as 'unwritten_garment'
-const HARD = ['hides_outfit', 'garment_dropped', 'not_compatible', 'bad_state', 'unverified_garment', 'unowned_garment'];
+const HARD = ['hides_outfit', 'garment_dropped', 'not_shown', 'not_compatible', 'bad_state', 'unverified_garment', 'unowned_garment'];
 const ALLOWABLE = new Set(['unverified_garment', 'unowned_garment']);
 // the codes of a whole outfit that stop a write (outfiteditor.check raises them for the slot, not for a garment)
 const OUTFIT_CODES = new Set(['slot_clash', 'too_many_kits', 'slot_worn', 'slot_unknown', 'unnamed_outfit', 'bad_label', 'unverified_flag', 'not_offered', 'bad_request', 'outfits_layout']);
@@ -115,6 +115,7 @@ export function create(ctx = {}) {
       }
       chars[c.key] = {raw: c, problem: c.problem || (c.current ? '' : 'outfits_layout'), wslot, seen, pairs, recs,
         owned: Array.isArray(c.owned) ? new Set(c.owned) : null, shown: c.shown || {}, untested: new Set(c.untested || []),
+        noShow: new Set(Array.isArray(c.noShow) ? c.noShow : []),      // 1.57.0 (GitHub #297): refused as not_shown
         model: c.modelStates || {}, guess: c.guessStates || {}, whole: Array.isArray(c.wholeOutfits) ? c.wholeOutfits : [],
         stateNames: new Map((c.states || []).filter(s => HEX8.test(s?.hash || '')).map(s => [s.hash, s.name || ''])),
         labels: Array.isArray(c.labels) ? c.labels : []};
@@ -309,6 +310,7 @@ export function create(ctx = {}) {
   function estimate(id, w, o = now(w)) {
     const C = char(w), it = item(id, w), kit = it?.fits === 'kit' || it?.fits === 'npc';
     if (!C) return kit ? {s: 'experimental', code: 'try_on'} : {s: 'unknown', code: ''};
+    if (C.noShow.has(id)) return {s: 'refused', code: 'not_shown'};     // a player's Xbox never showed it: allowed or not
     // seen: the game wrote it for this character (its states in the evidence, or a piece of one of its whole outfits,
     // bundled and story looks included)
     const seen = !!C.shown[id] || C.whole.some(x => x.includes(id)), my = mine(id, w), owned = C.owned ? C.owned.has(id) : true;
@@ -636,6 +638,7 @@ export function create(ctx = {}) {
       case 'not_compatible': text = 'Made for the other character’s body, so it can’t be saved in this outfit.'; break;
       case 'hides_outfit': text = 'A PS5 showed this piece hiding a whole outfit, so it can’t be saved.'; break;
       case 'garment_dropped': text = 'A PS5 dropped this piece from the wardrobe after a load, so it can’t be saved.'; break;
+      case 'not_shown': text = 'Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.'; break;
       case 'bad_state': text = 'This way of wearing it is a value the game never writes.'; break;
       case 'slot_clash': text = 'It sits at the same place on the body as another piece, which hides the outfit in the game. Keep one of them.'; break;
       case 'unverified_garment': text = jason ? 'The game hasn’t given this piece to Jason in any save Save Garage knows.' : 'The game hasn’t given this piece to Lucia in any save Save Garage knows.'; break;

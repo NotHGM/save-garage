@@ -412,7 +412,8 @@ CheckResult = {problems: {who: {slotHex: [code]}}, pieces: {who: {slotHex: {id: 
 ```
 
 Status from codes (builder): no code -> 'safe'; not owned but will be added -> 'added'; `unwritten_garment`,
-`untested_state`, try-on kits -> 'experimental'; `not_compatible`, `hides_outfit`, `garment_dropped`,
+`untested_state`, try-on kits -> 'experimental'; `not_compatible`, `hides_outfit`, `garment_dropped`, `not_shown`
+(1.57.0: a piece a player's Xbox never showed, the character's `noShow`, refused before the check too),
 `unverified_garment`, `unowned_garment` (until allowed), `slot_clash`, `bad_state` -> 'refused' (with the page's
 words for the reason, app.js oeSay/oeErr); no check yet -> 'unknown'.
 

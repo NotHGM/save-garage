@@ -8597,5 +8597,11 @@
 "Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.": "Save Garage が Windows に Xbox アプリを開くよう求めましたが、Windows はお使いの Windows アカウントで Xbox アプリを見つけられませんでした。インストールされていないか、インストールが壊れています。Save Garage が Xbox のクラウドセーブにアクセスするには Xbox アプリが必要です。",
 "Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.": "スタートメニューから Xbox アプリを開き、GTA VI をプレイしているアカウントでサインインしてください。",
 "Windows couldn’t find the Xbox app for your Windows account. Install or update the Xbox app and Gaming Services from the Microsoft Store, restart the PC, open the Xbox app once and sign in, then try again.": "Windows で、お使いの Windows アカウントの Xbox アプリが見つかりませんでした。Microsoft Store で Xbox アプリと Gaming Services をインストールまたは更新し、PC を再起動して、Xbox アプリを一度開いてサインインしてから、もう一度お試しください。",
-"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "時計の近くにある Save Garage のアイコンを右クリックして「Open in your browser」を選んでも開けます。使っている間はこのウインドウを開いたままにしてください。"
+"You can also right-click the Save Garage icon by the clock and choose Open in your browser. Keep this window open while you use it.": "時計の近くにある Save Garage のアイコンを右クリックして「Open in your browser」を選んでも開けます。使っている間はこのウインドウを開いたままにしてください。",
+"Mascot with the orange head": "オレンジの頭のマスコット",
+"Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.": "ジェイソンのマスコット衣装にオレンジの頭を合わせたもの。頭はXboxで表示されましたが、この組み合わせはまだ検証されていません。",
+"Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.": "Xboxでは表示されません（プレイヤーの検証）：ゲームがこのアイテムをキャラクターに一度も表示しなかったため、保存できません。",
+"One piece doesn’t show on Xbox (player test). Take it off to save.": "Xboxで表示されないアイテムがあります（プレイヤーの検証）。保存するには脱いでください。",
+"It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.": "Xboxで表示されないアイテムが含まれています（プレイヤーの検証）：ゲームがキャラクターに一度も表示しませんでした。この衣装でも拒否されたままです。外してください。",
+"A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.": "編集内のアイテムがXboxで表示されません（プレイヤーの検証）：ゲームがキャラクターに一度も表示しなかったため、何も書き込まれませんでした。外してください。"
 }

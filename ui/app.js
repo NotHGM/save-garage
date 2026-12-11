@@ -366,6 +366,7 @@
     save_bad_label: 'An edited outfit has a name the game has no text for. Pick another name in the Outfit editor.',
     save_bad_state: 'How a garment is worn (StateName) is a value the game never writes, so nothing was written.',
     save_hides_outfit: 'A garment in the edit made the game hide a whole outfit on a PS5, so nothing was written. Remove it.',
+    save_not_shown: 'A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.',
     save_slot_clash: 'An edited outfit has two garments for the same part of the body, which hides it in the game. Keep one of them.',
     save_unnamed_outfit: 'An edited outfit with garments has no name. Pick a name in the Outfit editor.',
     save_too_many_kits: 'An edited outfit has too many garments.',
@@ -909,7 +910,7 @@
       {tone: 'warn', title: 'Save Garage left this part of the save alone', steps: [PB_SAFE, 'Download the save again and try once more.', 'If it still happens, Save Garage needs an update. ' + PB_SEND]}],
     [/^save_(experimental_only|unverified|vehicles_unverified|experimental_off|gang_experimental_off|wardrobe_experimental_off|parking_only|no_parts_record|edition_not_owned|edition_not_delivered|model_not_garageable)$/,
       {tone: 'warn', title: 'This needs Experimental turned on', steps: ['Turn on Experimental in that section.', 'Save again.']}],
-    [/^save_(unverified_garment|garment_dropped|unknown_label|bad_label|unverified_flag|slot_clash|unnamed_outfit|too_many_kits|hides_outfit|unknown_state|bad_state|slot_worn|outfit_slot_twice|bad_export|unverified_slot|not_owned|no_wardrobe_row|unknown_item|not_compatible|bad_hash|kept_elsewhere|same_slot)$/,
+    [/^save_(unverified_garment|garment_dropped|unknown_label|bad_label|unverified_flag|slot_clash|unnamed_outfit|too_many_kits|hides_outfit|not_shown|unknown_state|bad_state|slot_worn|outfit_slot_twice|bad_export|unverified_slot|not_owned|no_wardrobe_row|unknown_item|not_compatible|bad_hash|kept_elsewhere|same_slot)$/,
       {tone: 'warn', title: 'An outfit can’t be saved yet', steps: ['Open that outfit in the Outfit editor and change it.', 'Save again.'], fix: {go: {tab: 'wardrobe', wd: 'editor'}, label: 'Open the Outfit editor'}}],
     [/^save_(vehicle_limit|no_free_spot|spot_taken|other_garage|bad_spot|vehicle_active|record_shared|remove_unsupported|no_donor|no_record_asked|no_edition_car|slot_in_use|unknown_model|unknown_property|unknown_standout|invalid_standout|standout_call_only|model_held_back|no_police_build|no_police_variant|no_police_spec|no_armed_build|tracker_too_early|mod_.*)$/,
       {tone: 'warn', title: 'This garage change can’t be made', steps: ['Change or undo it in the Garage.', 'Save again.'], fix: {go: {tab: 'garage'}, label: 'Open the Garage'}}],
@@ -6158,6 +6159,7 @@
   // (one of those, let through by the outfit's experimental switch); 'untested' (how the game wears it isn't known:
   // refused) or 'guess' (the same, let through by "Allow pieces with an untested way of wearing", outfiteditor UNTESTED)
   function w3eStatus(c, who, id, kitIds = [], allow = false) {
+    if (c?.noShow?.includes(id)) return {k: 'no', why: 'noshow'};    // 1.57.0 (GitHub #297): never written, allowed or not
     const e = WDX?.byId?.get(id), mine = !!(e && e.l === 4 && e.c.includes(who === 'jason' ? 'J' : 'L'));
     if (!w3dWritable(c, who, id)) return allow ? {k: 'allowed', why: 'x'} : {k: 'no', why: 'x'};
     c._owned ||= new Set(c.owned || []);
@@ -6175,6 +6177,7 @@
     const has = k => codes.includes(k);
     if (has('hides_outfit')) return {k: 'no', why: 'hides'};
     if (has('garment_dropped')) return {k: 'no', why: 'dropped'};
+    if (has('not_shown')) return {k: 'no', why: 'noshow'};
     if (has('not_compatible')) return {k: 'no', why: 'other'};
     if (has('unverified_garment')) return {k: 'no', why: 'x'};
     if (has('unowned_garment')) return {k: 'no', why: 'own'};
@@ -6202,6 +6205,7 @@
       : st.k === 'guess' ? ['is-allowed', 'sign-caution', 'Untested: may not show in the game', esc('No outfit the game wrote shows how it wears this piece, so Save Garage uses the way other colours of it are worn, or the usual one. You allowed such pieces under Advanced options. The game may hide the whole outfit, or show the piece differently.')]
       : st.why === 'hides' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('A PS5 showed this piece hiding a whole outfit, so it can’t be saved.')]
       : st.why === 'dropped' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('A PS5 dropped this piece from the wardrobe after loading a save, so it can’t be saved.')]
+      : st.why === 'noshow' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.')]
       : st.why === 'other' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('This piece is made for the other character, so it can’t be saved.')]
       : ['is-no', 'sign-caution', 'Won’t show in the game', (st.why === 'own'
         ? esc(`${whoName(who)} doesn’t own this piece and it can’t be added to the wardrobe: it only comes with one of the game’s own outfits. An outfit mixed with pieces like this was hidden in the game, so saving is refused.`)
@@ -9210,7 +9214,8 @@
     unwritten_garment: 'It holds a garment the game hasn’t written for this character. It is written because you allowed it for this outfit: the game may hide the whole outfit or drop the piece when the save loads.',
     unowned_garment: 'It holds a garment the character doesn’t own and can’t be given (a costume piece without a wardrobe item), outside the game outfit it comes with. Remove it, or allow such garments for this outfit (experimental).',
     garment_dropped: 'It holds a garment a PS5 dropped from the wardrobe after loading a save. It stays refused even for this outfit. Remove it.',
-    hides_outfit: 'It holds a garment that made the game hide a whole outfit on a PS5. Remove it.', slot_clash: 'Two of its garments are for the same part of the body, which hides the outfit in the game. Keep one of them.',
+    hides_outfit: 'It holds a garment that made the game hide a whole outfit on a PS5. Remove it.',
+    not_shown: 'It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.', slot_clash: 'Two of its garments are for the same part of the body, which hides the outfit in the game. Keep one of them.',
     bad_state: 'A garment’s StateName is a value the game never writes.', bad_label: 'The name is a value the game has no text for.',
     unknown_state: 'A garment’s StateName (how it’s worn) isn’t one the game has used for it.', unknown_label: 'The name isn’t one of the game’s outfit names this save or the bundled outfits use.',
     unverified_flag: 'The flag has a value no game-written record shows here. Set it back to 0.', unnamed_outfit: 'An outfit with garments needs a name.', too_many_kits: 'Too many garments for one outfit.',
@@ -9332,6 +9337,7 @@
     untested_state: 'You allowed pieces with an untested way of wearing. The game may hide the outfit or show a piece differently.',
     garment_dropped: 'One piece was dropped by the game on a PS5. Take it off to save.',
     hides_outfit: 'One piece made the game hide a whole outfit on a PS5. Take it off to save.',
+    not_shown: 'One piece doesn’t show on Xbox (player test). Take it off to save.',
     slot_clash: 'Two pieces cover the same part of the body, which hides the outfit in the game. Keep one of them.',
     unknown_state: 'A piece is worn in a way the game hasn’t used for it. Change it back under Advanced options, or allow it there.',
     unknown_label: 'The outfit’s name isn’t one the game uses here. Pick another name under Advanced options, or allow it there.',
@@ -9343,7 +9349,7 @@
   // 1.53.0 redesign: the save line's refusal as a problem card (wd3Problem): the piece by its name, what is wrong (the
   // friendly words above), how to fix it, and the button that does (Take it off; Open Advanced options)
   const OE_ADV = new Set(['unknown_state', 'unknown_label', 'unverified_flag', 'unnamed_outfit']);
-  const OE_PIECE = new Set(['not_compatible', 'unverified_garment', 'unowned_garment', 'garment_dropped', 'hides_outfit', 'bad_state']);
+  const OE_PIECE = new Set(['not_compatible', 'unverified_garment', 'unowned_garment', 'garment_dropped', 'hides_outfit', 'bad_state', 'not_shown']);
   // 1.54.0: a piece the outfit's own allow switch lets through (OE_ALLOW) gets the button that turns it on, as the words
   // said to "allow it under Advanced options", which shows only with Experimental on, and players turned on Experimental
   // and looked for the switch there (Discord, 7 Dec 2026)

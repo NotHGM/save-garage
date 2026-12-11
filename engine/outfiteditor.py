@@ -155,6 +155,9 @@ TRY ON: OTHER CHARACTERS' PIECES (1.53.1, experimental, not tested on a PS5)
   when the outfit is worn from the car trunk. So these 27, and only these, are written with the slot's allowUnwritten
   as 'unwritten_garment' instead of refused as 'garment_dropped'; every other dropped garment stays refused. Not
   tested inside an outfit on a PS5. The page says how to wear any outfit with a mask (outfits.mask_ids, MASK TIP).
+  NOT SHOWN (1.57.0, GitHub #297): a try-on piece a player's console never showed on the character (tryonpieces.NO_SHOW:
+  the orange Mascot suit 408405aa and its colour 7 tail 7fe398da, on an Xbox) is 'not_shown', a hard refusal like
+  hides_outfit: never written, the slot's allowUnwritten or not. read() lists them per character ('noShow').
 
 STORY OUTFITS (1.53.0, experimental, not tested on a PS5)
   The story outfits (outfitdata rows with 'story', built by tools/gen_gamewardrobe.py from the game's own looks) count
@@ -176,7 +179,8 @@ REFUSED (FeatureError, nothing written)
   it is allowed, experimental), slot_worn (the slot is the
   character's ActiveOutfitSlot: the game usually wears a copy in its own slot, but can wear a saved outfit directly, as
   Lucia's "Crime Wave" in game-written saves; the outfit being worn is never rewritten), not_compatible, too_many_kits,
-  unnamed_outfit, unverified_garment and unowned_garment (unless the slot allows them; with .detail, the garment), garment_dropped, unverified_flag, unknown_state, unknown_label (the last two unless acknowledged;
+  unnamed_outfit, unverified_garment and unowned_garment (unless the slot allows them; with .detail, the garment), garment_dropped,
+  not_shown (1.57.0, NOT SHOWN below), unverified_flag, unknown_state, unknown_label (the last two unless acknowledged;
   each of these refusals of one slot has .part 'outfitEditor' and .field '<who>:<slot hex>', _where),
   bad_export (an import that isn't this editor's export), items.apply's refusals, verify_failed.
 """
@@ -262,7 +266,8 @@ UNDIES = frozenset((
 ACK_CODES = ('unknown_state', 'unknown_label')
 ALLOWED_CODES = ('unwritten_garment', 'untested_state')  # written because the slot allows it (allowUnwritten) or the
                                                           # character's allowUntested (UNTESTED, module docstring)
-HARD_CODES = ('not_compatible', 'hides_outfit', 'bad_state', 'unverified_garment', 'garment_dropped', 'unowned_garment')   # one garment's, never written
+HARD_CODES = ('not_compatible', 'hides_outfit', 'bad_state', 'unverified_garment', 'garment_dropped', 'unowned_garment',
+              'not_shown')                                # one garment's, never written
 HIDES_ANY = frozenset(g for v in equip.HIDES.values() for g in v)
 
 
@@ -432,6 +437,8 @@ class _Evidence:
             return ['not_compatible']
         if cat is None and _body(g) not in (None, self.who) and g not in HIDES_ANY and not seen and not story:
             return ['not_compatible']                   # 1.57.0: a costume piece only the other body's game outfits hold
+        if g in tryonpieces.NO_SHOW_INT:                # never written: a player's console never showed it (NOT SHOWN)
+            return ['not_shown']
         out = []
         if cat is None and not seen and not story:
             if not allow:
@@ -602,7 +609,9 @@ def read(b):
     'barePieces' (1.56.0): every garment the game's Nudist (bare) outfits use (BARE_PIECES, see its note), so the page
     can warn on "Remove all clothing" and on any outfit holding one that a recent game update may stop showing.
     'notShown' (1.57.0): tryonpieces.NOT_SHOWN, {character: [garments]} the game doesn't show on that character (Vicki's
-    dancer boots on Lucia, GitHub #263), no longer offered, so the page notes an outfit that holds one."""
+    dancer boots on Lucia, GitHub #263), no longer offered, so the page notes an outfit that holds one. 'noShow' per
+    character (1.57.0): tryonpieces.NO_SHOW_IDS, the offered pieces a player's console never showed (NOT SHOWN), which
+    check() refuses as 'not_shown', so the pickers flag them before the check runs."""
     s = fl.Save(b)
     try:
         t = s.text(SEC)
@@ -656,6 +665,7 @@ def read(b):
         c['modelStates'] = ev.model_states()
         c['guessStates'] = ev.guesses()
         c['barePreset'] = BARE.get(who)             # "Remove all clothing": the game's Nudist look for this character (BARE)
+        c['noShow'] = tryonpieces.NO_SHOW_IDS[who]  # 1.57.0: refused as not_shown (NOT SHOWN, GitHub #297)
         chars.append(c)
     # the pieces Saved Outfits takes off and a car trunk keeps (outfits.trunk_piece, 1.53.0): the page's trunk tip
     return {'feature': FEATURE, 'characters': chars, 'maxKits': MAX_KITS, 'generic': _hex(GENERIC), 'trunkPieces': O.trunk_ids(), 'maskPieces': O.mask_ids(),
