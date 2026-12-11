@@ -51,14 +51,31 @@ WHAT IT CHANGES (the inventory section only: no stat, no money, no other row)
   'all' is every one of CONSUMABLES; an EXPERIMENTAL one is changed only when its id is picked.
   The quantities are changed in the section's text and the new rows appended column by column, never re-serialised.
 
+EXACT COUNTS (1.58.x, Discord feature thread 1580979793636237472, red.john666: "remove their coke baggies")
+  A character's choice may also be {id: count | 'max'}: 'max' is the fill above, a count (0 up to the most) is what the
+  character carries after the edit, exactly. A count above the current one raises the row in place (or adds a row
+  holding it, as above); one below lowers it in place. 0 takes the row out, as the game does when the last one is used:
+  in 71 distinct saves of the owner's and players' consoles no consumable row ever holds 0, and a consumable the
+  character carried in an earlier save of the same console and has none of in a later one has no row there, its GUID
+  nowhere in the later save (no ParentGuids entry, no other section). The row comes out with items._drop_edit (each
+  column of the main list loses that position, Items loses its entry and the main list's later entries close up by one,
+  every kept token byte for byte, ParentGuids untouched: a consumable row is never a parent) and the inventory is
+  checked with items._drop_verify. A count equal to the current one changes nothing, also for a row above the most; a
+  count above the most is refused (bad_request), so no row goes past a game-made value. A removal frees an Items entry:
+  the cap (money.item_cap, with savedit's edit_start floor) is checked on what the character has after the edit, adds
+  less removals. Removing never touches another item, another slot's row of the same item (the safehouse's) or a stat.
+  New rows' GUIDs count up from the highest of the console before the removal, so a GUID taken out is never reused.
+
 CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
   inventory_damaged (guns._view's rules), consumables_layout (the inventory isn't shaped as guns._view needs, or a
-  consumable's pocket row isn't one main-list row under the character's row holding at least 1), item_limit (Items
-  would pass money.item_cap), not_offered (not one of CONSUMABLES), bad_request, guid_overflow, verify_failed (the
-  inventory isn't the old one with exactly those quantities and rows).
+  consumable's pocket row isn't one main-list row under the character's row holding at least 1, or a row to take out is
+  a parent), item_limit (Items would pass money.item_cap), not_offered (not one of CONSUMABLES), bad_request (also a
+  count that isn't a whole number from 0 to the most), guid_overflow, verify_failed (the inventory isn't the old one with
+  exactly those quantities and rows).
 
 RISK: experimental. On a PS5 after title update 930.087.001 (30 Nov 2026) Lucia carried Adrenaline 3 and Zombix 5.
 Jason's consumables, Lucia's Cigarettes and Macizo Cigars, the Coke Baggie and the EXPERIMENTAL five aren't tested yet.
+Exact counts (a row lowered in place, a row taken out at 0) aren't tested on a PS5 yet.
 """
 import featurelib as fl
 import guns
@@ -120,6 +137,7 @@ class _State:
         except fl.FeatureError as e:
             raise fl.FeatureError('consumables_layout' if str(e) == 'guns_layout' else str(e)) from e
         qty = guns._column(inv[money.K_MAIN][Q], False)
+        self.parents = {g & items.U64 for g in guns._column(inv[money.K_PARENTS], False)}   # ParentGuids: rows with rows under them
         self.rows = {}                                           # item -> {'pos', 'guid', 'qty'}
         for r in self.view['rows']:
             if r['item'] not in MOST or r['slot'] != POCKET:
@@ -168,9 +186,18 @@ def read(b):
 
 
 # ---------------------------------------------------------------- apply
+def _target(v):
+    """One consumable's wish: 'max', or a whole number of 0 or more (a bool isn't one). -> 'max' | int, or bad_request."""
+    if v == 'max':
+        return v
+    if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+        raise fl.FeatureError('bad_request')
+    return v
+
+
 def _choice(choice):
-    """{who: [items, in ALL's order]} from {'lucia': [ids (8 hex digits)] | 'all', 'jason': ...}: 'all' is CONSUMABLES,
-    never an EXPERIMENTAL one."""
+    """{who: {item: 'max' | count}, in ALL's order} from {'lucia': [ids (8 hex digits)] | 'all' | {id: 'max' | count},
+    'jason': ...}: 'all' is CONSUMABLES, never an EXPERIMENTAL one, and a list of ids is each one to the most."""
     if not isinstance(choice, dict) or set(choice) - set(NTH):
         raise fl.FeatureError('bad_request')
     out = {}
@@ -179,23 +206,28 @@ def _choice(choice):
         if want is None:
             continue
         if want == 'all':
-            out[who] = list(ORDER)
+            out[who] = {h: 'max' for h in ORDER}
             continue
-        if not isinstance(want, list):
+        if isinstance(want, list):
+            want = {x: 'max' for x in want} if all(isinstance(x, str) for x in want) else None
+        if not isinstance(want, dict):
             raise fl.FeatureError('bad_request')
-        ids = {items._hex(x) for x in want}                     # bad_request for anything but 8 hex digits
-        if ids - set(MOST):
+        wish = {}
+        for x, v in want.items():
+            wish[items._hex(x)] = _target(v)                    # bad_request for anything but 8 hex digits
+        if set(wish) - set(MOST):
             raise fl.FeatureError('not_offered')
-        out[who] = [h for _, h, _ in ALL if h in ids]
+        out[who] = {h: wish[h] for _, h, _ in ALL if h in wish}
     return out
 
 
 class _NewRows:
-    """The rows a character gets, in the form items._layout takes: one pocket row per consumable it has none of."""
+    """The rows a character gets, in the form items._layout takes: one pocket row per consumable it has none of,
+    holding what it is set to (add: [(item, count)])."""
 
     def __init__(self, st, add):
-        self.rows = [{'list': 1, 'item': h, 'slot': POCKET, 'parent': ('old', st.view['root']), 'qty': MOST[h], 'eq': False,
-                      'extra': {}} for h in add]
+        self.rows = [{'list': 1, 'item': h, 'slot': POCKET, 'parent': ('old', st.view['root']), 'qty': n, 'eq': False,
+                      'extra': {}} for h, n in add]
 
 
 def _guids(invs):
@@ -244,9 +276,44 @@ def _only_quantities(old_inv, new_inv, changes):
         raise fl.FeatureError('verify_failed')
 
 
+def _plan(st, wish):
+    """What one character's wish changes: {item: (from, to)}, the rows set in place {row: (old, new)}, the rows to add
+    [(item, count)] and the rows to take out [row]. 'max' raises to the most (a row at it or above it is left); a count
+    equal to what it carries changes nothing; a count above the most is refused."""
+    change, set_, add, drop = {}, {}, [], []
+    for h, t in wish.items():
+        cur = st.value(h)
+        new = (MOST[h] if cur < MOST[h] else cur) if t == 'max' else t
+        if new == cur:
+            continue
+        if new > MOST[h]:
+            raise fl.FeatureError('bad_request', '%s: %d asked, at most %d' % (LABEL[h], new, MOST[h]))
+        row = st.rows.get(h)
+        if row is None:
+            add.append((h, new))
+        elif new == 0:
+            if row['guid'] & items.U64 in st.parents:
+                raise fl.FeatureError('consumables_layout')     # a row with rows under it: never seen, never taken out
+            drop.append(row['pos'])
+        else:
+            set_[row['pos']] = (cur, new)
+        change[h] = (cur, new)
+    return change, set_, add, sorted(drop)
+
+
+def _same_outside(top, invs, top2, invs2, edited):
+    """Every inventory but the edited ones (and the rest of the section) as it was."""
+    if len(invs2) != len(invs) or {k: v for k, v in top2.items() if k != guns.K_INVS} != {k: v for k, v in top.items() if k != guns.K_INVS}:
+        raise fl.FeatureError('verify_failed')
+    for i, (a, z) in enumerate(zip(invs, invs2)):
+        if i not in edited and a != z:
+            raise fl.FeatureError('verify_failed')
+
+
 def apply(b, choice):
-    """choice: {'lucia': [consumable ids] | 'all', 'jason': [...] | 'all'} -> (new bytes, log). Each chosen consumable a
-    character has fewer of than the most is set to the most (a row is added where it has none); the rest is left as it is."""
+    """choice: {'lucia': [consumable ids] | 'all' | {id: 'max' | count}, 'jason': ...} -> (new bytes, log). 'max' (and
+    each id of a list) sets a consumable a character has fewer of than the most to the most; a count sets it to exactly
+    that (0 takes its row out); what the choice doesn't name, and every other row, is left as it is."""
     want = _choice(choice)
     if not any(want.values()):
         return b, []
@@ -254,74 +321,72 @@ def apply(b, choice):
     t = s.text(SEC)
     top, invs = guns._inventories(t)
     plans = {}
-    for who, wanted in want.items():
+    for who, wish in want.items():
         st = _State(invs[NTH[who]], who)                         # a damaged inventory or another layout: refused, nothing written
-        raise_, add = {}, []
-        for h in wanted:
-            if h not in st.rows:
-                add.append(h)
-            elif st.rows[h]['qty'] < MOST[h]:
-                raise_[st.rows[h]['pos']] = (st.rows[h]['qty'], MOST[h])
-        if raise_ or add:
-            if money.item_over(len(st.view['items']), len(add), ITEM_MAX, ITEM_HEADROOM, who):
-                raise fl.FeatureError('item_limit', money.item_detail(who, len(st.view['items']), len(add), ITEM_MAX, ITEM_HEADROOM))
-            plans[who] = (st, raise_, add)
+        change, set_, add, drop = _plan(st, wish)
+        if change:
+            n = len(st.view['items'])
+            if money.item_over(n, len(add) - len(drop), ITEM_MAX, ITEM_HEADROOM, who):   # what it has after: adds less removals
+                raise fl.FeatureError('item_limit', money.item_detail(who, n - len(drop), len(add), ITEM_MAX, ITEM_HEADROOM))
+            plans[who] = (st, change, set_, add, drop)
     if not plans:
         return b, []
-    # 1. the quantities of the rows the characters have, in place
+    edited = {NTH[w] for w in plans}
+    order = sorted(plans, key=lambda w: -NTH[w])                 # Jason's inventory comes later in the text: it goes first
+    # 1. the quantities of the rows the characters keep, in place
     t1 = t
-    for who, (_, raise_, _) in plans.items():
-        if raise_:
-            t1 = _set_quantities(t1, NTH[who], raise_)
+    for who in order:
+        if plans[who][2]:
+            t1 = _set_quantities(t1, NTH[who], plans[who][2])
     top1, invs1 = guns._inventories(t1)
-    if len(invs1) != len(invs) or {k: v for k, v in top1.items() if k != guns.K_INVS} != {k: v for k, v in top.items() if k != guns.K_INVS}:
-        raise fl.FeatureError('verify_failed')
-    for i, (a, z) in enumerate(zip(invs, invs1)):
-        who = next((w for w in plans if NTH[w] == i), None)
-        if who is None:
-            if a != z:
-                raise fl.FeatureError('verify_failed')
-        else:
-            _only_quantities(a, z, plans[who][1])
-    # 2. the new rows, appended column by column as items.py appends its rows (Lucia's GUIDs first, then Jason's)
-    laid, t2 = {}, t1
+    _same_outside(top, invs, top1, invs1, edited)
+    for who in plans:
+        _only_quantities(invs[NTH[who]], invs1[NTH[who]], plans[who][2])
+    next_guid = _guids(invs1)                                    # before any row goes: a GUID taken out is never handed out again
+    # 2. the rows set to 0 taken out, as the game leaves a consumable used up (items._drop_edit: every kept token as written)
+    t2 = t1
+    for who in order:
+        if plans[who][4]:
+            t2 = items._drop_edit(t2, NTH[who], invs1[NTH[who]], {1: set(plans[who][4])})
+    top2, invs2 = guns._inventories(t2)
+    _same_outside(top, invs, top2, invs2, edited)
+    for who in plans:
+        if plans[who][4]:
+            items._drop_verify(invs1[NTH[who]], invs2[NTH[who]], who, {1: set(plans[who][4])})
+        elif invs1[NTH[who]] != invs2[NTH[who]]:
+            raise fl.FeatureError('verify_failed')
+    # 3. the new rows, appended column by column as items.py appends its rows (Lucia's GUIDs first, then Jason's)
+    laid, t3 = {}, t2
     try:
-        next_guid = _guids(invs1)
         for who in sorted(plans, key=lambda w: NTH[w]):
-            st, _, add = plans[who]
+            st, _, _, add, _ = plans[who]
             if add:
-                laid[who] = items._layout(_NewRows(st, add), invs1[NTH[who]], next_guid)
-        for who in sorted(laid, key=lambda w: -NTH[w]):          # Jason's inventory comes later in the text: it goes first
+                laid[who] = items._layout(_NewRows(st, add), invs2[NTH[who]], next_guid)
+        for who in sorted(laid, key=lambda w: -NTH[w]):
             values, new_parents, new_items, _ = laid[who]
-            t2 = items._edit(t2, NTH[who], invs1[NTH[who]], values, new_parents, new_items, [])
+            t3 = items._edit(t3, NTH[who], invs2[NTH[who]], values, new_parents, new_items, [])
     except fl.FeatureError as e:
         raise fl.FeatureError('consumables_layout' if str(e) == 'items_layout' else str(e)) from e
-    # 3. read back: every inventory but the edited ones as it was, those exactly as planned, the rest of the section too
-    top2, invs2 = guns._inventories(t2)
-    if len(invs2) != len(invs) or {k: v for k, v in top2.items() if k != guns.K_INVS} != {k: v for k, v in top.items() if k != guns.K_INVS}:
-        raise fl.FeatureError('verify_failed')
+    # 4. read back: every inventory but the edited ones as it was, those exactly as planned, the rest of the section too
+    top3, invs3 = guns._inventories(t3)
+    _same_outside(top, invs, top3, invs3, edited)
     log = []
-    for i, (a, z) in enumerate(zip(invs1, invs2)):
-        who = next((w for w in plans if NTH[w] == i), None)
-        if who is None:
-            if a != z or invs[i] != z:
-                raise fl.FeatureError('verify_failed')
-            continue
-        st, raise_, add = plans[who]
+    for who in sorted(plans, key=lambda w: NTH[w]):
+        a, z = invs2[NTH[who]], invs3[NTH[who]]
+        st, change, _, add, drop = plans[who]
         if who in laid:
             values, new_parents, new_items, _ = laid[who]
             items._verify(a, z, who, values, new_parents, new_items, [], None)
         elif a != z:
             raise fl.FeatureError('verify_failed')
         after = _State(z, who)
-        for h in want[who]:                                      # each chosen consumable at the most now, or as it was above it
-            if after.value(h) != max(st.value(h), MOST[h]):
+        for _, h, _ in ALL:                                      # each chosen consumable at what it was set to, the rest as they were
+            if after.value(h) != change.get(h, (None, st.value(h)))[1]:
                 raise fl.FeatureError('verify_failed')
         n_items = len(st.view['items'])
-        for h in want[who]:
-            if st.value(h) < MOST[h]:
-                log.append({'what': 'consumables', 'label': '%s (%s)' % (LABEL[h], NAME[who]), 'from': st.value(h),
-                            'to': MOST[h], 'character': who, 'item': fl.hexid(h), 'added': h in add,
-                            'items': [n_items, n_items + len(add)], 'experimental': h in EXP})
-    s.set_text(SEC, t2)
+        for h, (cur, new) in change.items():
+            log.append({'what': 'consumables', 'label': '%s (%s)' % (LABEL[h], NAME[who]), 'from': cur, 'to': new,
+                        'character': who, 'item': fl.hexid(h), 'added': cur == 0, 'removed': new == 0,
+                        'items': [n_items, n_items + len(add) - len(drop)], 'experimental': h in EXP})
+    s.set_text(SEC, t3)
     return s.build(), log

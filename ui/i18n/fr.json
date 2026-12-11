@@ -8909,5 +8909,13 @@
 "Its livery is another model’s:": "Sa livrée est celle d’un autre modèle :",
 "It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.": "Elle entre exactement telle qu’elle a été partagée, mais le jeu peut ne pas afficher la livrée d’un autre modèle sur cette voiture. Si elle n’apparaît pas, choisissez une de ses propres livrées dans l’Atelier de modifs.",
 "It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.": "Elle a été partagée sur sa spec police et entre ainsi : le jeu la traite comme une voiture de police, et sur la spec police elle ne prend ni carburant ni modifs.",
-"Police spec on this model hasn’t been tested on a PS5 yet.": "La spec police de ce modèle n’a pas encore été testée sur une PS5."
+"Police spec on this model hasn’t been tested on a PS5 yet.": "La spec police de ce modèle n’a pas encore été testée sur une PS5.",
+"Or set an exact count for each one.": "Ou fixe un nombre exact pour chacun.",
+"Remove takes an item out of the character’s pockets.": "Retirer enlève un objet des poches du personnage.",
+"A count can be anything from none up to the most.": "Un nombre peut aller d’aucun jusqu’au maximum.",
+"Remove sets it to none: the item is taken out of the character’s pockets, the way the game leaves it once the last one is used, and its inventory slot is free again.": "Retirer le met à aucun : l’objet est enlevé des poches du personnage, comme le jeu le laisse une fois le dernier utilisé, et son emplacement d’inventaire est de nouveau libre.",
+"Nothing else in the inventory changes.": "Rien d’autre ne change dans l’inventaire.",
+"Lowering a count or removing an item hasn’t been tested on a PS5 yet.": "Baisser un nombre ou retirer un objet n’a pas encore été testé sur une PS5.",
+"Or set an exact count for each one. Remove takes an item out of the character’s pockets.": "Ou fixe un nombre exact pour chacun. Retirer enlève un objet des poches du personnage.",
+"A count can be anything from none up to the most. Remove sets it to none: the item is taken out of the character’s pockets, the way the game leaves it once the last one is used, and its inventory slot is free again. Nothing else in the inventory changes. Lowering a count or removing an item hasn’t been tested on a PS5 yet.": "Un nombre peut aller d’aucun jusqu’au maximum. Retirer le met à aucun : l’objet est enlevé des poches du personnage, comme le jeu le laisse une fois le dernier utilisé, et son emplacement d’inventaire est de nouveau libre. Rien d’autre ne change dans l’inventaire. Baisser un nombre ou retirer un objet n’a pas encore été testé sur une PS5."
 }
