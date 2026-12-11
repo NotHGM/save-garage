@@ -3944,7 +3944,7 @@
     if (a.world) d.world = JSON.parse(JSON.stringify(a.world));
     if (a.completion) d.completion = JSON.parse(JSON.stringify(a.completion));
     if (a.guns) d.guns = JSON.parse(JSON.stringify(a.guns));
-    for (const [who, ids] of Object.entries(a.consumables || {})) if (Array.isArray(ids) && ids.length) d.consumables[who] = [...ids];
+    for (const [who, v] of Object.entries(a.consumables || {})) { const m = consWho(v); if (Object.keys(m).length) d.consumables[who] = m; }   // [ids] or {id: count | 'max'}
     for (const [who, ids] of Object.entries(a.missingAmmo || {})) if (Array.isArray(ids) && ids.length) d.missingAmmo[who] = [...ids];
     for (const [who, v] of Object.entries(a.outfits || {})) { const w = ofWho(v); if (w.add.length || w.clear.length) d.outfits[who] = ofShape(w); }
     for (const c of a.raw || []) d.raw[rawKey(c.section, c.path)] = c;
@@ -3985,6 +3985,13 @@
   const ofEdit = o => { const out = {}; for (const w of ['lucia', 'jason']) { const x = ofWho(o?.[w]); if (x.add.length || x.clear.length) out[w] = ofShape(x); } return out; };
   const ofKey = o => stable(Object.fromEntries(['lucia', 'jason'].map(w => { const x = ofWho(o?.[w]);
     return [w, {add: [...x.add].sort(), clear: [...x.clear].sort(), place: Object.entries(x.place).sort()}]; }).filter(([, v]) => v.add.length || v.clear.length)));
+  // Consumables (consumables.py) draft: d.consumables[who] = {id: 'max' | count}. 'max' is Max and Fill all (to the most,
+  // a row at it or above it left alone); a count (1.58.x, red.john666's "remove their coke baggies") is exactly what the
+  // character carries after the edit, 0 taking the item out. A draft or saved edit of an older version holds [ids], each to the most.
+  const consWho = v => Array.isArray(v) ? Object.fromEntries(v.filter(id => typeof id === 'string').map(id => [id, 'max']))
+    : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).filter(([, t]) => t === 'max' || (Number.isInteger(t) && t >= 0))) : {};
+  const ccCount = c => Object.values(c || {}).reduce((n, v) => n + Object.keys(consWho(v)).length, 0);
+  const ccEdit = c => Object.fromEntries(['lucia', 'jason'].map(w => [w, consWho(c?.[w])]).filter(([, v]) => Object.keys(v).length));
   // Equip item by hash (equip.py) draft: d.equip[who] = {equip: [hash], unequip: [hash], addIfMissing, acknowledgeUnverified}
   const eqCount = e => Object.values(e || {}).reduce((n, v) => n + (v?.equip?.length || 0) + (v?.unequip?.length || 0), 0);
   // Custom Outfit Editor (outfiteditor.py) draft: d.outfitEditor[who] = {slots: {slotHex: target | null}, acknowledgeUnverified, allowUntested}
@@ -4012,7 +4019,7 @@
                            ...(clCount(d.charLooks) ? {charLooks: {experimental: true, ...clEdit(d.charLooks)}} : {}),
                            ...(mcCount(d.mmChar) ? {mmChar: mcEdit(d.mmChar)} : {}),
                            ...(gaCount(d.garage) ? {garage: gaEdit(d.garage)} : {}),
-                           ...(consCount(d.consumables) ? {consumables: JSON.parse(JSON.stringify(d.consumables))} : {}),
+                           ...(ccCount(d.consumables) ? {consumables: ccEdit(d.consumables)} : {}),
                            ...(consCount(d.missingAmmo) ? {missingAmmo: JSON.parse(JSON.stringify(d.missingAmmo))} : {}),
                            ...(ofCount(d.outfits) ? {outfits: ofEdit(d.outfits)} : {}),
                            ...(eqCount(d.equip) ? {equip: JSON.parse(JSON.stringify(d.equip))} : {}),
@@ -4087,7 +4094,7 @@
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
                          + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gaCount(d.garage)
                          + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + fiCount(d.fixInventory) + mcCount(d.mmChar)
-                         + consCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
+                         + ccCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
   const worldKey = w => stable(w || {});
   const mapListKey = m => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => Array.isArray(v) && v.length).map(([k, v]) => [k, [...v].sort()]));
@@ -4108,7 +4115,7 @@
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
     + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
-    + '|' + gunsKey(e?.consumables) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',');          // consumables' and missing ammo's picks have the guns' shape {who: [ids]}; outfits add {who: {add, clear}}
+    + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
 
   // ---- unsaved edits kept across a restart (1.53.0, sv3; engine/drafts.py). Each save's draft goes to Save Garage's
@@ -4523,9 +4530,12 @@
   }
 
   // ---- consumables (issue #44): Adrenaline, Zombix, Cigarettes and the Macizo Cigar, each to the most a character carries
-  // (consumables.py). Picks are {lucia: [ids], jason: [ids]}, each id one change; the names are the game's, never translated
+  // (consumables.py). Picks are {lucia: {id: 'max' | count}, jason: ...} (consWho), each one change; the names are the
+  // game's, never translated
   const consCount = c => Object.values(c || {}).reduce((n, v) => n + (Array.isArray(v) ? v.length : 0), 0);
   const consOpen = x => x.state === 'add' || x.state === 'raise';           // what Max still changes: a row to add, or one to raise
+  // what a character carries of one after the edit: the most for 'max' (or what it has, above it), the count set, or as it is
+  const consTo = (x, t) => t === 'max' ? Math.max(x.value, x.max) : Number.isInteger(t) ? t : x.value;
   // 1.57.0 (Discord "Molly"): pocket items of the game's item list that no game-written save holds (consumables.py,
   // EXPERIMENTAL) show only with this switch on (kept in this browser), or while the draft picks one; never in Fill all
   const CONS_EXP_KEY = 'sg-consumables-experimental';
@@ -4537,37 +4547,42 @@
     S.consExp = on;
     try { localStorage.setItem(CONS_EXP_KEY, on ? '1' : '0'); } catch { /* this page only */ }
   }
-  const consExpPicked = (file, C) => (C?.characters || []).some(c => !c.problem && c.consumables.some(x => x.experimental && (draftOf(file).consumables?.[c.key] || []).includes(x.id)));
+  const consExpPicked = (file, C) => (C?.characters || []).some(c => !c.problem && c.consumables.some(x => x.experimental && x.id in consWho(draftOf(file).consumables?.[c.key])));
   const consExpOn = (file, C) => consExpSaved() || consExpPicked(file, C);
-  // a character's picks that add a row, and whether one more may: each takes an inventory slot, up to the free ones
-  const consAdds = (c, ids) => c.consumables.filter(x => x.state === 'add' && ids.has(x.id)).length;
-  // the rows a character's picks add (once the Ammo tab has read the save), for the size and slot figures of the
-  // Wardrobe and Garage sections: about 60 bytes each in game-written saves; a row raised in place adds none
+  // a character's picks that add a row (it has none, and gets some), and those that take one out (set to 0): a row added
+  // takes an inventory slot, up to the free ones, and one taken out frees its slot for the others here
+  const consAdds = (c, m) => c.consumables.filter(x => x.state === 'add' && x.id in m && consTo(x, m[x.id]) > 0).length;
+  const consDrops = (c, m) => c.consumables.filter(x => x.value > 0 && x.id in m && consTo(x, m[x.id]) === 0).length;
+  // the rows a character's picks add (once the Consumables tab has read the save), for the size and slot figures of the
+  // Wardrobe and Garage sections: about 60 bytes each in game-written saves; a row set in place adds none. A row taken
+  // out isn't counted off: the Garage and the Wardrobe's adds are written before the consumables are
   const CONS_ROW_BYTES = 60;
   const consRows = (file, who) => {
     const c = S.detail[file]?.consumables?.characters?.find(x => x.key === who);
-    return c && !c.problem ? consAdds(c, new Set(draftOf(file).consumables?.[who] || [])) : 0;
+    return c && !c.problem ? consAdds(c, consWho(draftOf(file).consumables?.[who])) : 0;
   };
   function consumablesSection(s, d) {
-    const C = d.consumables, picks = draftOf(s.file).consumables || {}, expOn = consExpOn(s.file, C);
+    const C = d.consumables, picks = ccEdit(draftOf(s.file).consumables), expOn = consExpOn(s.file, C);
     const open = (C?.characters || []).filter(c => !c.problem).flatMap(c => c.consumables.filter(x => consOpen(x) && !x.experimental).map(x => [c.key, x.id]));
-    const left = open.filter(([who, id]) => !(picks[who] || []).includes(id)).length;
+    const left = open.filter(([who, id]) => !(id in (picks[who] || {}))).length;
     // 1.53.0 (rd3): one line on what it does, Fill all consumables as the one big action, then a plain list per
-    // character (name, a bar, how many of the most, Max or Undo); the longer explanation folds under How it works
+    // character (name, a bar, how many of the most, the count, Max, Remove or Undo); the longer explanation folds under How it works
     const head = `<div class="group consumables mg3 mg3-cons" id="consumables"><div class="section-head"><h2>Consumables</h2>${riskTag('caution')}
-        <p class="mg3-lead">Fill up the pocket items Lucia and Jason carry, such as Adrenaline, Zombix and Cigarettes.</p></div>
+        <p class="mg3-lead">Fill up the pocket items Lucia and Jason carry, such as Adrenaline, Zombix and Cigarettes.</p>
+        <p class="mg3-lead">Or set an exact count for each one. Remove takes an item out of the character’s pockets.</p></div>
         <details class="mg3-about" data-keep="mg3AboutCons" ${S.keep.mg3AboutCons ? 'open' : ''}><summary>${ic('chevron-down')}<span>How filling consumables works</span></summary><div class="mg3-about-body">
         <p>Fills Lucia’s and Jason’s consumables to the most a character can carry. The save keeps no limit for them, so the most is the highest amount the game has been seen to save, on three different consoles.</p>
         <p>If a character has none of one, it is added, which takes one inventory slot. The Driip Vape, the Joint, the two Manifesticks and the Coke Baggie are included alongside Adrenaline, Zombix, Cigarettes and the Macizo Cigar. Tested on a PS5 for Lucia’s Adrenaline and Zombix; the rest take the same route but haven’t been checked yet.</p>
+        <p>A count can be anything from none up to the most. Remove sets it to none: the item is taken out of the character’s pockets, the way the game leaves it once the last one is used, and its inventory slot is free again. Nothing else in the inventory changes. Lowering a count or removing an item hasn’t been tested on a PS5 yet.</p>
         <p>Molly, from Adventures in Babysitting, isn’t a pocket item in the game. It’s drug loot that goes in stash bags to be sold, and it can’t be used, so it can’t be added here.</p></div></details>`;
     if (!C) return head + '<div class="callout">This part of the save can’t be read yet.</div></div>';
     const status = c => {
       if (c.problem) return 'Can’t be read.';
-      const mine = new Set(picks[c.key] || []), n = c.consumables.filter(x => consOpen(x) && !x.experimental && !mine.has(x.id)).length;
+      const mine = picks[c.key] || {}, n = c.consumables.filter(x => consOpen(x) && !x.experimental && !(x.id in mine)).length;
       return !n ? 'Nothing left to fill.' : n === 1 ? '1 item can be filled.' : `${nf.format(n)} items can be filled.`;
     };
     const acts = `<div class="mg3-hero"><div class="mg3-hero-row"><button class="btn primary mg3-big" data-act="cons-all" ${left ? '' : 'disabled'}>${ic('health')}<span>Fill all consumables</span></button>
-        <button class="btn quiet" data-act="cons-none" ${consCount(picks) ? '' : 'disabled'}>Clear</button></div>
+        <button class="btn quiet" data-act="cons-none" ${ccCount(picks) ? '' : 'disabled'}>Clear</button></div>
         <ul class="mg3-status">${C.characters.map(c => `<li>${person(c.key, c.name)}<span>${status(c)}</span></li>`).join('')}</ul></div>`;
     const expBar = `<div class="ga-exp-top cons-exp-top${expOn ? ' is-on' : ''}"><label class="toggle"><input type="checkbox" role="switch" id="cons-exp" data-cons-exp aria-describedby="cons-exp-help" ${expOn ? 'checked' : ''}><span class="track" aria-hidden="true"></span> <strong>Experimental</strong></label>
       <p class="note${expOn ? ' warn' : ''}" id="cons-exp-help">Shows more pocket items from the game’s own item list that no save the game wrote has held. They are filled to the most that list allows, one at a time, and left out of Fill all. Never seen in a save and not tested on a PS5: keep a backup of your save.</p></div>`;
@@ -4575,15 +4590,19 @@
       const who = `<span id="cons-who-${c.key}">${person(c.key, c.name)}</span>`;
       // TODO(pb-): the character's problem and the no-room refusal use mg3Problem until the shared pb- problem card lands
       if (c.problem) return `<section class="mg3-who consfield"><h3>${who}</h3>${mg3Problem('cons-read', esc(ERR['save_' + c.problem] || ERR.save_layout_changed), '')}</section>`;
-      const mine = new Set(picks[c.key] || []), room = (c.itemsFree ?? 0) - consAdds(c, mine) - missingAmmoRows(s.file, c.key);
-      const blocked = room < 1 && c.consumables.some(x => x.state === 'add' && (!x.experimental || expOn) && !mine.has(x.id));
-      const items = c.consumables.filter(x => !x.experimental || expOn || mine.has(x.id)).map(x => {
-        const on = mine.has(x.id), id = `cons-${c.key}-${x.id}`, now = on ? x.max : x.value;
-        const btn = (act, text, cls, off) => `<button class="btn small${cls}" id="${id}-b" data-act="${act}" data-who="${c.key}" data-id="${x.id}" aria-labelledby="${id}-b ${id}-n cons-who-${c.key}" ${off ? 'disabled' : ''}>${text}</button>`;
-        const ctl = on ? btn('cons-undo', 'Undo', ' quiet') : consOpen(x) ? btn('cons-max', 'Max', '', x.state === 'add' && room < 1) : '<span class="cons-done">Maxed out</span>';
-        return `<li class="${on ? 'on' : ''}"><span class="nm" id="${id}-n"><span data-no-i18n>${esc(x.label)}</span>${x.experimental ? ` <span class="wd-tag mammo-new">${esc(T('Never seen in a save'))}</span>` : ''}</span>
+      const mine = picks[c.key] || {}, room = (c.itemsFree ?? 0) - consAdds(c, mine) + consDrops(c, mine) - missingAmmoRows(s.file, c.key);
+      const blocked = room < 1 && c.consumables.some(x => x.state === 'add' && (!x.experimental || expOn) && !(x.id in mine));
+      const items = c.consumables.filter(x => !x.experimental || expOn || x.id in mine).map(x => {
+        const t = mine[x.id], on = t !== undefined, id = `cons-${c.key}-${x.id}`, now = consTo(x, t), names = `${id}-n cons-who-${c.key}`;
+        const full = x.state === 'add' && now === 0 && room < 1;          // none carried, and no free slot for a row
+        const btn = (act, bid, text, cls, off) => `<button class="btn small${cls}" id="${id}-${bid}" data-act="${act}" data-who="${c.key}" data-id="${x.id}" aria-labelledby="${id}-${bid} ${names}" ${off ? 'disabled' : ''}>${text}</button>`;
+        // the count: 0 up to the most (or what it holds, above it, left as it is); Max, Remove (to 0) and Undo beside it
+        const count = `<span class="vh" id="${id}-ql">How many</span><input type="number" class="cons-q" id="${id}-q" inputmode="numeric" min="0" max="${Math.max(x.max, x.value)}" step="1" value="${now}" data-cons-q data-who="${c.key}" data-id="${x.id}" aria-labelledby="${id}-ql ${names}" ${full ? 'disabled' : ''}>`;
+        const ctl = [count, now < x.max ? btn('cons-max', 'b', 'Max', '', full) : on ? '' : '<span class="cons-done">Maxed out</span>',
+          now > 0 ? btn('cons-zero', 'r', 'Remove', ' quiet') : '', on ? btn('cons-undo', 'u', 'Undo', ' quiet') : ''].join('');
+        return `<li class="${on ? 'on' : ''}${on && now === 0 ? ' gone' : ''}"><span class="nm" id="${id}-n"><span data-no-i18n>${esc(x.label)}</span>${x.experimental ? ` <span class="wd-tag mammo-new">${esc(T('Never seen in a save'))}</span>` : ''}</span>
           <span class="mg3-bar" aria-hidden="true"><i style="--f: ${x.max ? Math.min(1, now / x.max).toFixed(3) : 0}"></i></span>
-          <span class="n">${nf.format(now)} of ${nf.format(x.max)}</span><span class="was">${on ? `was ${nf.format(x.value)}` : ''}</span>${ctl}</li>`;
+          <span class="n">${nf.format(now)} of ${nf.format(x.max)}</span><span class="was">${on ? `was ${nf.format(x.value)}` : ''}</span><span class="cons-ctl">${ctl}</span></li>`;
       }).join('');
       const pb = blocked ? mg3Problem('cons-room', 'This character has no free inventory slots left, so items they have none of can’t be added.',
         'Undo another pick here or under Missing ammo on the Guns and ammo page.') : '';
@@ -4591,29 +4610,78 @@
     }).join('');
     return head + acts + expBar + `<div class="mg3-cons-list">${rows}</div></div>`;
   }
-  // Max on one consumable, its Undo, Fill all consumables (every one both characters can take, adds as far as the free
-  // inventory slots go) and Clear
+  // one character's consumables draft set to m: a pick that leaves the count as the save has it is no change, so it goes
+  const consSet = (d, c, m) => {
+    const out = Object.fromEntries(Object.entries(m).filter(([id, t]) => { const x = c?.consumables.find(y => y.id === id); return !x || consTo(x, t) !== x.value; }));
+    if (Object.keys(out).length) d.consumables[c.key] = out; else delete d.consumables[c.key];
+  };
+  // Max on one consumable, Remove (to 0), its Undo, Fill all consumables (every one both characters can take, adds as far
+  // as the free inventory slots go, the counts set by hand kept) and Clear
   function onCons(a, b) {
     const s = slotOf(S.slot), d = draftOf(s.file), C = S.detail[s.file]?.consumables;
     d.consumables ||= {};
     if (a === 'cons-all') {
       for (const c of C?.characters || []) {
         if (c.problem) continue;
-        let room = Math.max(0, (c.itemsFree ?? 0) - missingAmmoRows(s.file, c.key));
-        const ids = c.consumables.filter(x => !x.experimental && (x.state === 'raise' || (x.state === 'add' && room-- > 0))).map(x => x.id);
-        if (ids.length) d.consumables[c.key] = ids; else delete d.consumables[c.key];
+        const cur = consWho(d.consumables[c.key]);
+        let room = Math.max(0, (c.itemsFree ?? 0) - missingAmmoRows(s.file, c.key) - consAdds(c, cur) + consDrops(c, cur));
+        const ids = c.consumables.filter(x => !x.experimental && !(x.id in cur) && (x.state === 'raise' || (x.state === 'add' && room-- > 0))).map(x => x.id);
+        consSet(d, c, {...cur, ...Object.fromEntries(ids.map(id => [id, 'max']))});
       }
     } else if (a === 'cons-none') d.consumables = {};
     else {
-      const who = b.dataset.who, cur = new Set(d.consumables[who] || []);
-      if (a === 'cons-max') cur.add(b.dataset.id); else cur.delete(b.dataset.id);
-      if (cur.size) d.consumables[who] = [...cur]; else delete d.consumables[who];
+      const who = b.dataset.who, id = b.dataset.id, c = C?.characters?.find(x => x.key === who), cur = consWho(d.consumables[who]);
+      if (a === 'cons-max') cur[id] = 'max'; else if (a === 'cons-zero') cur[id] = 0; else delete cur[id];
+      consSet(d, c || {key: who, consumables: []}, cur);
     }
     S.mainKey = ''; renderMain(); renderPending(); renderCounts();
-    // the keyboard stays where it was: on the consumable's button (Undo after Max, Max after Undo), or on the other action
-    const next = a === 'cons-max' || a === 'cons-undo' ? $(`#cons-${b.dataset.who}-${b.dataset.id}-b`)
+    // the keyboard stays where it was: on the button pressed when it is still there, else on Undo, else on the count; or
+    // on the other big action
+    const at = `#cons-${b?.dataset.who}-${b?.dataset.id}`;
+    const next = a === 'cons-max' || a === 'cons-zero' || a === 'cons-undo' ? $(`${at}-${{'cons-max': 'b', 'cons-zero': 'r', 'cons-undo': 'u'}[a]}:not(:disabled)`) || $(`${at}-u`) || $(`${at}-q`)
       : $(`[data-act="${a === 'cons-all' ? 'cons-none' : 'cons-all'}"]:not(:disabled)`) || $(`[data-act="${a}"]`);
     next?.focus({preventScroll: true});
+  }
+  // a count typed in (input: as it is typed; commit: Enter, or leaving the box): a whole number from 0 up to the most, or
+  // what the save holds above the most. The draft follows each keystroke and the item's line ("3 of 5", the bar, "was")
+  // is set in place, so typing, Tab and a click on the next button are never lost to a redraw; Enter redraws the list
+  // (its Max, Remove and Undo) with the keyboard still on the box. Anything else is marked, and goes back on commit.
+  function onConsCount(el, commit, redraw) {
+    const s = slotOf(S.slot), who = el.dataset.who, id = el.dataset.id;
+    const c = s && S.detail[s.file]?.consumables?.characters?.find(x => x.key === who), x = c?.consumables.find(y => y.id === id);
+    if (!x) return;
+    const d = draftOf(s.file);
+    d.consumables ||= {};
+    const cur = consWho(d.consumables[who]), v = String(el.value).trim(), n = /^\d+$/.test(v) ? parseInt(v, 10) : NaN;
+    if (!(n <= x.max || n === x.value)) {                     // not a whole number of 0 or more, or past the most
+      if (commit) { el.value = String(consTo(x, cur[id])); el.removeAttribute('aria-invalid'); } else el.setAttribute('aria-invalid', 'true');
+      return;
+    }
+    const rest = {...cur};
+    delete rest[id];
+    const room = (c.itemsFree ?? 0) - consAdds(c, rest) + consDrops(c, rest) - missingAmmoRows(s.file, who);
+    if (x.state === 'add' && n > 0 && room < 1) {              // a row it has none of takes a free inventory slot, and none is left
+      if (commit) { el.value = String(consTo(x, cur[id])); el.removeAttribute('aria-invalid'); } else el.setAttribute('aria-invalid', 'true');
+      return;
+    }
+    el.removeAttribute('aria-invalid');
+    cur[id] = n;
+    consSet(d, c, cur);
+    if (commit) el.value = String(n);
+    if (redraw) {
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      $(`#cons-${who}-${id}-q`)?.focus({preventScroll: true});
+      return;
+    }
+    const li = el.closest('li'), on = id in (d.consumables[who] || {});
+    if (li) {
+      li.classList.toggle('on', on); li.classList.toggle('gone', on && n === 0);
+      const nEl = li.querySelector('.n'), bar = li.querySelector('.mg3-bar > i'), was = li.querySelector('.was');
+      if (nEl) nEl.textContent = `${nf.format(n)} of ${nf.format(x.max)}`;
+      if (bar) bar.style.setProperty('--f', x.max ? Math.min(1, n / x.max).toFixed(3) : '0');
+      if (was) was.textContent = on ? `was ${nf.format(x.value)}` : '';
+    }
+    renderPending(); renderCounts();
   }
 
   // ---- guns: add the guns a character doesn't have yet (guns.py), copy a gun between characters, and experimental recipes
@@ -23716,17 +23784,42 @@
     if (!G || G.problem) return worldField(name, 'experimental', G ? ERR['save_' + G.problem] || ERR.save_layout_changed : 'This part of the save can’t be read yet.', '');
     const c = G.characters.find(x => x.key === key);
     if (!c) return '';
-    // a bar whose copies disagree (common in game saves) still counts as a change at its shown value, which repairs it
+    // a bar whose copies disagree (common in game saves) still counts as a change at its shown value, which repairs it;
+    // a bar out of step (a copy outside 0 to the max, or a stats copy missing) is shown on its own below, left out of Max all
     const full = x => x && x.value === G.max && x.consistent !== false;
-    const atMax = CAPACITIES.every(q => !c.capacities[q] || (full(c.capacities[q]) && dg[q] == null));
-    const cells = CAPACITIES.filter(q => c.capacities[q]).map(q => {
+    const atMax = CAPACITIES.every(q => !c.capacities[q] || c.capacities[q].outOfStep || (full(c.capacities[q]) && dg[q] == null));
+    const steps = CAPACITIES.filter(q => c.capacities[q]?.outOfStep).map(q => capacityStep(G, key, q, c.capacities[q], dg[q])).join('');
+    const cells = CAPACITIES.filter(q => c.capacities[q] && !c.capacities[q].outOfStep).map(q => {
       const x = c.capacities[q], now = x?.value;
       return worldCell({what: q, who: key, label: CAPACITY_LABEL[q], min: 0, max: G.max, step: 1, value: dg[q] ?? now,
         init: now, was: String(now), changed: dg[q] != null, bar: barPct(dg[q] ?? now, G.max)});
     }).join('');
     return worldField(name, 'tested', `The game keeps a capacity in four places, and all four are set together. ${G.max} is the highest value the game writes; the bars are separate from the levels above and from the special meter.`,
-      `<div class="caps-bars">${cells}</div><div class="world-acts"><button class="btn small" data-act="world-fill" data-what="capacities" data-who="${key}" ${atMax ? 'disabled' : ''}>Max all</button></div>`,
+      `<div class="caps-bars">${cells}</div><div class="world-acts"><button class="btn small" data-act="world-fill" data-what="capacities" data-who="${key}" ${atMax ? 'disabled' : ''}>Max all</button></div>${steps}`,
       `How long each bar is. ${G.max} is the longest the game gives.`);
+  }
+
+  // a bar whose four copies are out of step (growth.py OUT OF STEP: Lucia's health 110 and 110 in the attributes, 100 and
+  // 100 in the stats): its copies and why it isn't with the others, and, when all four are whole numbers, Line them up,
+  // which sets all four to the value picked from 0 to the max. Up to 1.57.0 such a bar was left out without a word.
+  function capacityStep(G, key, q, x, pick) {
+    const [a, m, p, r] = x.copies || [], n = v => v == null ? '' : nf.format(v);
+    const statsOk = [p, r].every(Number.isInteger);
+    const held = statsOk
+      ? `The save holds different values for this: ${n(a)} and ${n(m)} in the character’s attributes, ${n(p)} and ${n(r)} in the stats.`
+      : `The save holds different values for this: ${n(a)} and ${n(m)} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.`;
+    const hi = Math.max(...[a, m, p, r].filter(Number.isInteger));
+    const why = x.canLineUp
+      ? `Save Garage edits a bar from 0 to ${G.max}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.`
+      : 'Save Garage can’t line them up in this save, so it is left as it is.';
+    const shorter = x.canLineUp && hi > G.max ? `<p class="note">${esc(`A value below ${n(hi)} makes the longer copies shorter.`)}</p>` : '';
+    const id = `w-${q}-${key}`, init = Math.min(G.max, Math.max(0, Number.isInteger(a) ? a : 0));
+    const ctl = !x.canLineUp ? '' : pick != null
+      ? `<span class="note">Will be lined up at ${nf.format(pick)}. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="capLine" data-q="${q}" data-who="${key}">Undo</button>`
+      : `<label for="${id}">Line them up at</label> <input id="${id}" type="number" min="0" max="${G.max}" step="1" value="${init}">`
+        + ` <button class="btn small" data-act="world-fill" data-what="capLine" data-q="${q}" data-who="${key}">Line them up</button>`;
+    return `<div class="caps-step" data-cap-step="${q}"><div class="caps-step-head"><strong>${esc(CAPACITY_LABEL[q])}</strong> ${riskTag('experimental')}</div>
+      <p class="note">${esc(held)}</p><p class="note">${esc(why)}</p>${shorter}${ctl ? `<div class="world-acts">${ctl}</div>` : ''}</div>`;
   }
 
   function characterGroup(P, c, dc, L, dl, G, dg) {
@@ -24347,7 +24440,7 @@
 
   function renderCounts() {
     const d = draftOf(S.slot);
-    const n = {money: Object.keys(d.money).length, ammo: Object.keys(d.ammo).length + gunCount(d.guns) + consCount(d.missingAmmo), consumables: consCount(d.consumables), stats: 0, all: 0};
+    const n = {money: Object.keys(d.money).length, ammo: Object.keys(d.ammo).length + gunCount(d.guns) + consCount(d.missingAmmo), consumables: ccCount(d.consumables), stats: 0, all: 0};
     const feat = new Set((S.detail[S.slot]?.featured || []).flatMap(f => f.entries.map(e => `${e.group}:${e.row}`)));
     const stunt = S.stuntKeys[S.slot] || new Set();
     n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage);
@@ -25081,7 +25174,7 @@
     ['Finishes, extra parts and discovery', [W_EDIT, 'Guns and ammo'], 'camo finish skin attachment parts variants gold silver', {tab: 'ammo', find: 'Finishes, extra parts and discovery'}],
     // 1.53.1: each section's Experimental switch, a bar at the top of the section (Guns: at the top of Add guns)
     ['Experimental', [W_EDIT, 'Guns and ammo'], 'experimental switch add guns trunk untested', {tab: 'ammo', find: 'Experimental'}],
-    ['Consumables', [W_EDIT], 'adrenaline zombox zombix cigarettes snacks drinks vape joint coke baggie trauma first aid kit energy bar pills pet molly items fill all max', {tab: 'consumables'}],
+    ['Consumables', [W_EDIT], 'adrenaline zombox zombix cigarettes snacks drinks vape joint coke baggie trauma first aid kit energy bar pills pet molly items fill all max remove count how many', {tab: 'consumables'}],
     ['Wardrobe and gear', [W_EDIT], 'clothes clothing outfits wardrobe gear', {tab: 'wardrobe'}],
     ['Clothing & style', [W_EDIT, W_WD], 'clothes unlock all clothing tops shoes hats jewellery watches', {tab: 'wardrobe', wd: 'clothing'}],
     ['Unlock all clothing for both', [W_EDIT, W_WD, 'Clothing & style'], 'unlock everything all clothes add all', {tab: 'wardrobe', wd: 'clothing', find: 'Unlock all clothing for both'}],
@@ -26386,7 +26479,7 @@
     d.items ||= {};
     for (const p of e.items?.add || []) d.items[wdKey(p.owner, p.item, p.gun)] = p;
     d.consumables ||= {};
-    for (const [who, ids] of Object.entries(e.consumables || {})) if (Array.isArray(ids)) d.consumables[who] = [...new Set([...(d.consumables[who] || []), ...ids])];
+    for (const [who, v] of Object.entries(e.consumables || {})) { const m = {...consWho(d.consumables[who]), ...consWho(v)}; if (Object.keys(m).length) d.consumables[who] = m; }   // the copied count wins
     d.missingAmmo ||= {};
     for (const [who, ids] of Object.entries(e.missingAmmo || {})) if (Array.isArray(ids)) d.missingAmmo[who] = [...new Set([...(d.missingAmmo[who] || []), ...ids])];
     d.outfits ||= {};
@@ -26613,10 +26706,11 @@
         return {label: k === 'lucia' ? 'Inventory fixed (Lucia)' : 'Inventory fixed (Jason)', value: '', newValue: R?.changes ? R.changes.rows + R.changes.items + (R.changes.orphans || 0) + (R.changes.reparented || 0) : 'yes'}; }))
       .concat(d.fixVariants && S.items[s.file]?.variantStates?.garments ? [{label: 'Owned garments shown in the wardrobe', value: '', newValue: S.items[s.file].variantStates.garments}] : [])
       .concat(d.fixVariants && S.items[s.file]?.variantStates?.stale ? [{label: 'Weapon variants no longer held, no longer marked owned', value: '', newValue: S.items[s.file].variantStates.stale}] : []);
-    // a consumable as the engine's log names it, "Adrenaline (Lucia)", from what it carries to the most (once the Ammo tab has read it)
-    const consList = Object.entries(d.consumables || {}).flatMap(([k, ids]) => (Array.isArray(ids) ? ids : []).map(id => {
+    // a consumable as the engine's log names it, "Adrenaline (Lucia)", from what it carries to the most or the count set
+    // (0: taken out), once the Consumables tab has read it
+    const consList = Object.entries(ccEdit(d.consumables)).flatMap(([k, m]) => Object.entries(m).map(([id, t]) => {
       const x = S.detail[s.file]?.consumables?.characters?.find(c => c.key === k)?.consumables?.find(y => y.id === id);
-      return {label: `${x?.label || id} (${whoName(k)})`, value: x ? x.value : '', newValue: x ? x.max : 'max'};
+      return {label: `${x?.label || id} (${whoName(k)})`, value: x ? x.value : '', newValue: x ? consTo(x, t) : t};
     }));
     const mammoList = Object.entries(d.missingAmmo || {}).flatMap(([k, ids]) => (Array.isArray(ids) ? ids : []).map(id => {
       const x = S.detail[s.file]?.missingAmmo?.characters?.find(c => c.key === k)?.missing?.find(y => y.id === id);
@@ -27892,7 +27986,15 @@
         if (Object.keys(all).length) d.levels = all; else delete d.levels;
       } else if (what === 'capacities') {         // one character's four bars, each to the maximum the game writes
         const c = w.growth?.characters?.find(x => x.key === who), all = d.growth || {}, ch = {};
-        if (a === 'world-fill') for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
+        if (all[who]) for (const q of CAPACITIES) if (c?.capacities?.[q]?.outOfStep && all[who][q] != null) ch[q] = all[who][q];   // a line-up stays
+        if (a === 'world-fill') for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && !x.outOfStep && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
+        if (Object.keys(ch).length) all[who] = ch; else delete all[who];
+        if (Object.keys(all).length) d.growth = all; else delete d.growth;
+      } else if (what === 'capLine') {            // a bar out of step: all four copies to the value picked (growth.py OUT OF STEP)
+        const q = b.dataset.q, x = w.growth?.characters?.find(c => c.key === who)?.capacities?.[q], all = d.growth || {}, ch = all[who] || {};
+        const inp = b.closest('.caps-step')?.querySelector('input[type="number"]'), raw = (inp?.value || '').trim(), v = raw ? Number(raw) : NaN;
+        if (a === 'world-fill' && !(Number.isInteger(v) && v >= 0 && v <= w.growth.max)) { inp?.setAttribute('aria-invalid', 'true'); inp?.focus(); return; }
+        if (x?.outOfStep && x.canLineUp && a === 'world-fill') ch[q] = v; else if (x?.outOfStep) delete ch[q];   // another bar's pick is left
         if (Object.keys(ch).length) all[who] = ch; else delete all[who];
         if (Object.keys(all).length) d.growth = all; else delete d.growth;
       } else if (who) {                           // one character's special meter, skills or vest
@@ -27923,7 +28025,8 @@
       else delete d.armour;
       if (what === 'everything') {                // also fill the four bars and the special meter for that character
         const c = w.growth?.characters?.find(x => x.key === who), all = d.growth || {}, ch = {};
-        for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
+        if (all[who]) for (const q of CAPACITIES) if (c?.capacities?.[q]?.outOfStep && all[who][q] != null) ch[q] = all[who][q];   // a line-up stays
+        for (const q of CAPACITIES) { const x = c?.capacities?.[q]; if (x && !x.outOfStep && (x.value !== x.max || x.consistent === false)) ch[q] = x.max; }
         if (Object.keys(ch).length) all[who] = ch; else delete all[who];
         if (Object.keys(all).length) d.growth = all; else delete d.growth;
         const cur = w.player?.characters?.find(x => x.key === who);
@@ -28172,6 +28275,7 @@
       }
     }
     if (e.target.dataset?.half) { gaPlateKey(e); return; }                                      // between a plate's halves
+    if (e.key === 'Enter' && e.target.dataset?.consQ !== undefined) { e.preventDefault(); onConsCount(e.target, true, true); return; }   // a consumable's count: set
     if (e.target.matches?.('[data-gp3d-host]') && gpKey(e)) return;                             // the Garage's 3D editor
     if (e.target.matches?.('.gp-sw:not(.ge-sw)') && gpSwatchKey(e)) return;
     if (e.target.matches?.('[data-ge3d-host]') && geKey(e)) return;                             // the 3D garage editor
@@ -28300,6 +28404,7 @@
 
   document.addEventListener('input', e => {
     const el = e.target;
+    if (el.dataset?.consQ !== undefined) { onConsCount(el, false); return; }   // a consumable's count as it is typed (1.58.x)
     if (el.dataset?.own && S.own) { S.own[el.dataset.own] = el.value; S.own.err = null; return; }   // the own PS5 form (ownPanel)
     if (el.hasAttribute('data-flamingo-q')) { filterFlamingos(el); return; }
     if (el.hasAttribute('data-sp-q')) {         // a stunt picker's search (#308): its boxes filtered in place
@@ -28441,6 +28546,7 @@
     if (el.dataset.bb !== undefined && el.type === 'radio') onBarber(el);   // the Barber
     if (el.dataset.nl !== undefined && el.type === 'radio') onNails('nl-pick', el);   // the nail salon
     if (el.dataset.clPart !== undefined && el.type === 'checkbox') onCharLooksPart(el);   // Character looks: which parts
+    if (el.dataset.consQ !== undefined) { onConsCount(el, true); return; }   // a consumable's count (1.58.x), left: as typed, or back
     if (el.dataset.consExp !== undefined) {        // the Consumables tab's Experimental switch (this browser): never-seen pocket items
       consExpSet(el.checked);
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();

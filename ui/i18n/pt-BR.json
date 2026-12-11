@@ -9256,5 +9256,22 @@
 "{0}: taken off": "{0}: tirado",
 "· brake force {0}": "· força de frenagem {0}",
 "· steering lock {0}{1}": "· ângulo de esterço {0}{1}",
-"· torque {0} Nm{1}": "· torque {0} Nm{1}"
+"· torque {0} Nm{1}": "· torque {0} Nm{1}",
+"Or set an exact count for each one.": "Ou defina uma quantidade exata para cada um.",
+"Remove takes an item out of the character’s pockets.": "Remover tira um item dos bolsos do personagem.",
+"A count can be anything from none up to the most.": "Uma quantidade pode ir de nenhum até o máximo.",
+"Remove sets it to none: the item is taken out of the character’s pockets, the way the game leaves it once the last one is used, and its inventory slot is free again.": "Remover a deixa em nenhum: o item sai dos bolsos do personagem, do jeito que o jogo deixa quando o último é usado, e o espaço dele no inventário fica livre de novo.",
+"Nothing else in the inventory changes.": "Nada mais muda no inventário.",
+"Lowering a count or removing an item hasn’t been tested on a PS5 yet.": "Diminuir uma quantidade ou remover um item ainda não foi testado no PS5.",
+"Or set an exact count for each one. Remove takes an item out of the character’s pockets.": "Ou defina uma quantidade exata para cada um. Remover tira um item dos bolsos do personagem.",
+"A count can be anything from none up to the most. Remove sets it to none: the item is taken out of the character’s pockets, the way the game leaves it once the last one is used, and its inventory slot is free again. Nothing else in the inventory changes. Lowering a count or removing an item hasn’t been tested on a PS5 yet.": "Uma quantidade pode ir de nenhum até o máximo. Remover a deixa em nenhum: o item sai dos bolsos do personagem, do jeito que o jogo deixa quando o último é usado, e o espaço dele no inventário fica livre de novo. Nada mais muda no inventário. Diminuir uma quantidade ou remover um item ainda não foi testado no PS5.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, {2} and {3} in the stats.": "O save guarda valores diferentes para isto: {0} e {1} nos atributos do personagem, {2} e {3} nas estatísticas.",
+"The save holds different values for this: {0} and {1} in the character’s attributes, and the stats don’t hold it the way Save Garage expects.": "O save guarda valores diferentes para isto: {0} e {1} nos atributos do personagem, e as estatísticas não o guardam do jeito que o Save Garage espera.",
+"Save Garage edits a bar from {0} to {1}, so it can’t edit this one as it is. Save Garage can line them up: all four are set to the value you pick.": "O Save Garage edita uma barra de {0} a {1}, então não pode editar esta do jeito que está. O Save Garage pode igualá-los: os quatro são definidos com o valor que você escolher.",
+"A value below {0} makes the longer copies shorter.": "Um valor abaixo de {0} encurta as cópias mais longas.",
+"Save Garage can’t line them up in this save, so it is left as it is.": "O Save Garage não consegue igualá-los neste save, então a barra fica como está.",
+"Will be lined up at {0}.": "Serão igualados em {0}.",
+"Line them up at": "Igualar em",
+"Line them up": "Igualar",
+"Will be lined up at {0}. Save edits to apply it.": "Serão igualados em {0}. Salve as alterações para aplicar."
 }
