@@ -3264,7 +3264,7 @@ def slot_items(slot):
             out['errors']['nails'] = repr(e)[:200]
         try:                                    # Character looks: the looks on offer and what each character's looks hold (charlooks.py)
             import charlooks
-            out['charLooks'] = charlooks.read(b)
+            out['charLooks'] = charlooks.read(b, lazy=True)     # the generated looks: GET /api/charlooks/presets, once
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['charLooks'] = None
             out['errors']['charLooks'] = repr(e)[:200]
@@ -8341,6 +8341,12 @@ class H(BaseHTTPRequestHandler):
                 return self._send(404, {'error': 'no_slot'})
             try:
                 return self._send(200, slot_items(slot))
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+        if path == '/api/charlooks/presets':          # Character looks of the game's other people (charlooks.generated, 1.58.0): no save read
+            try:
+                import charlooks
+                return self._send(200, charlooks.generated())
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
         if path == '/api/modded-looks':               # Saved outfits' Tryhard and modded looks (moddedlooks.py): no save read

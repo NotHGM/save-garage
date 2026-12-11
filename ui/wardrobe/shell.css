@@ -151,6 +151,13 @@
 .wdx-ch-off p { flex: 1 1 16rem; margin: 0; }
 .wdx-ch-more { display: grid; gap: .5rem; padding-block-start: var(--sg-space-3); border-block-start: 1px solid var(--sg-line-1); }
 .wdx-ch-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* 1.58.0 (npcall): the sheet's search, group headings, the next page and the untested mark of generated looks */
+.wdx-ch-find input { inline-size: 100%; min-block-size: 2.5rem; padding: .45rem .7rem; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-control); background: var(--sg-surface-2); color: var(--sg-text-1); font: inherit; }
+.wdx-ch-gh { grid-column: 1 / -1; }
+.wdx-ch-gh h4 { margin: .3rem 0 0; font-size: var(--sg-text-small); color: var(--sg-text-2); text-transform: none; }
+.wdx-ch-next { justify-self: start; }
+.wdx-ch-gen { display: inline-flex; align-items: flex-start; gap: .3rem; color: var(--sg-sign-yellow-text); }
+.wdx-ch-gen .icon { flex: none; inline-size: .95rem; block-size: .95rem; margin-block-start: .15rem; }
 
 /* the splitter between the stage and Browse: it sits in the gap, a grip shows on hover and focus */
 .wdx-split {

@@ -106,7 +106,9 @@ def appearance(lucia, jason, ptr=WORN, cache_entries=None):
             rest.update({L.K_ACTIVE: {'$data': '0x%08x' % ptr}, L.K_LAST: {'$data': '0x%08x' % ptr},
                          L.K_CACHE: cache() if cache_entries is None else cache_entries})
         return {'$key': '0x%08x' % h, '$0x05d6ce7c': recs, **rest}
-    return synth.code_section(O.SEC, {'$0x32fe6867': [entry(0x072b3ff4, jason, False), entry(0xd058819f, lucia, True)]})
+    # Jason's entry has the outfit pointers and the game's 23-entry cache too, as in every game-written save (1.58.0:
+    # every look writes the worn record and the cache, Jason's too)
+    return synth.code_section(O.SEC, {'$0x32fe6867': [entry(0x072b3ff4, jason, True), entry(0xd058819f, lucia, True)]})
 
 
 def save(ptr=WORN, cache_entries=None, worn=((OWNGARMENT, BASE), (0x49b92d9f, BASE))):
@@ -153,7 +155,11 @@ class Data(unittest.TestCase):
                 e = json.loads(text)
                 self.assertEqual(e[P.K_KIT]['$data'], '0x' + k)
                 self.assertTrue(text.startswith('{"$0x65121749":{"$data":"0x%s"}' % k))
-            self.assertEqual(set(d['cache']), set(ids(w['zone']) + ids(w['after'])))
+            self.assertEqual(set(d['cache']), set(ids(w['zone']) + ids(w['after']) + d['looked']))
+            # 1.58.0: the save's entries for look kits it doesn't wear (the full-body Vicki save's own shape controls,
+            # complexion, hair colour and tattoo) are kept too: look kits, never worn
+            look = {k for g in ('face', 'hair', 'body') for k, _ in d[g]}
+            self.assertTrue(all(k in look and k not in ids(w['worn']) for k in d['looked']), pid)
             for k in ids(w['kept']):
                 self.assertTrue(k in C.OWN['lucia'] or L.group_of('lucia', k) is None or k in L.KEEP_KITS, (pid, k))
 
@@ -217,8 +223,9 @@ class Write(unittest.TestCase):
             self.assertEqual(c[:L.CACHE_A], cache_ids(b)[:L.CACHE_A])               # the first zone: as it was
             self.assertEqual(c[L.CACHE_A:L.CACHE_A + L.CACHE_B], ids(WORKING[pid]['zone']))
             self.assertEqual(c[L.CACHE_A + L.CACHE_B], '00000000')
-            self.assertEqual(c[L.CACHE_A + L.CACHE_B + 1:], ['%08x' % HAT] + ids(WORKING[pid]['after']))
-            self.assertEqual(len(c), L.CACHE_N + 1 + len(ids(WORKING[pid]['after'])))   # the hat, then the rest after 22
+            looked = CW.LOOKS[pid]['looked']                    # look kits the working save has an entry for (1.58.0)
+            self.assertEqual(c[L.CACHE_A + L.CACHE_B + 1:], ['%08x' % HAT] + ids(WORKING[pid]['after']) + looked)
+            self.assertEqual(len(c), L.CACHE_N + 1 + len(ids(WORKING[pid]['after'])) + len(looked))   # the hat, then the rest after 22
             for x in e[L.K_CACHE]:
                 k = x[P.K_KIT]['$data'][2:]
                 if k in CW.LOOKS[pid]['cache']:
@@ -251,8 +258,8 @@ class Write(unittest.TestCase):
         out, log = go(b, preset='vicki', parts=['face'])
         face = ['c05b9e31', '85de0416', '9349b1d7', '56c8472f', 'e76ee9cc', 'd8e95667', '4d156356']   # overlays worn too
         self.assertEqual(kits(out, WORN), ['%08x' % OWNGARMENT, '49b92d9f'] + face)
-        self.assertEqual(cache_ids(out)[L.CACHE_A:L.CACHE_A + 9],
-                         ['e76ee9cc', 'd8e95667', '4d156356', '%08x' % HAT] + face[:4] + ['00000000'])
+        self.assertEqual(cache_ids(out)[L.CACHE_A:L.CACHE_A + 9],         # + her complexion's entry (CW 'looked', 1.58.0)
+                         ['e76ee9cc', 'd8e95667', '4d156356', '%08x' % HAT] + face[:4] + ['3f39c350'])
         self.assertEqual(len(cache_ids(out)), L.CACHE_N)
         new = kits(out, LOOK)
         self.assertIn('c3705dc9', new)                         # her hair and body stay
@@ -263,8 +270,9 @@ class Write(unittest.TestCase):
         b = save()
         out, log = go(b, preset='andrea', parts=['face', 'outfit'])
         self.assertEqual(log[0]['parts'], ['face'])
-        self.assertEqual(kits(out, WORN), kits(b, WORN))
-        self.assertEqual(cache_ids(out), cache_ids(b))
+        drawn = [k for k, _ in L.PRESETS[('lucia', 'andrea')]['worn'] if L.group_of('lucia', k) == 'face']
+        self.assertTrue(drawn)                                  # 1.58.0: her face's drawn pieces, not her clothes
+        self.assertEqual(kits(out, WORN), kits(b, WORN) + drawn)
         with self.assertRaises(fl.FeatureError):
             go(b, preset='mandy', parts=['shoes'])
 
@@ -321,18 +329,25 @@ class Write(unittest.TestCase):
                                                                     if k in ids(OUTFIT_ONLY['mandy'])] + ['%08x' % HAT, '00000000'])
 
     def test_another_look_takes_the_drawn_pieces_off(self):
+        """Mandy's drawn pieces and entries go; the other look's come in (1.58.0: every look wears its pieces)."""
         b = save()
         out, _ = go(b, preset='mandy', parts=['face', 'hair', 'body'])
         out, _ = go(out, preset='andrea')
-        self.assertEqual(kits(out, WORN), kits(b, WORN))
-        self.assertEqual(ent(out)[L.K_CACHE], ent(b)[L.K_CACHE])
+        self.assertEqual(kits(out, WORN), kits(b, WORN) + [k for k, _ in L.PRESETS[('lucia', 'andrea')]['worn']])
+        self.assertFalse(set(cache_ids(out)) & set(CW.LOOKS['mandy']['cache']) - set(L.GEN_CACHE))
+        direct, _ = go(b, preset='andrea')
+        self.assertEqual(ent(out)[L.K_CACHE], ent(direct)[L.K_CACHE])
 
     def test_refused(self):
         short = save(cache_entries=[])                                  # no game-shaped cache: nothing written
         with self.assertRaises(fl.FeatureError) as e:
             go(short, preset='mandy')
         self.assertEqual((str(e.exception), e.exception.detail), ('looks_layout', 'cache'))
-        self.assertEqual(go(short, preset='andrea')[1][0]['look'], 'andrea')    # other looks don't need it
+        with self.assertRaises(fl.FeatureError) as e:                   # 1.58.0: every look writes the cache
+            go(short, preset='andrea')
+        self.assertEqual(e.exception.detail, 'cache')
+        story = 'story_d5a7889f'                                        # her own pieces: no cache needed
+        self.assertEqual(go(short, preset=story)[1][0]['look'], story)
         gap = cache()                                                   # a cache the way back couldn't rebuild exactly
         gap[L.CACHE_A + 3] = entry_json(0x33333333)
         with self.assertRaises(fl.FeatureError) as e:

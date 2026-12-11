@@ -99,7 +99,7 @@ version query (`new URL(import.meta.url).search`).
 | `lastCheck()` | the page's last `/api/outfit-editor/check` result for the open save, or null |
 | `outfitSlots(who)` | the save's outfit slots, after `outfitEditor()`: `[{slot, number, listed, name, empty, pieces, free, edited, staged}]` (number as the Outfit editor counts them; name the game's outfit name or ''; free: a new outfit may go there (app.js oeFree); edited: changed in the edits; staged: 'add', 'replace', 'clear' when Saved outfits stages something there, else null); [] without a save |
 | `lost(quality)` | a 3D view's WebGL context was lost at that quality: the page's rule (ui/quality3d.js: Simple from now on, the note under the views); answers whether to make the view again (false when it was Simple already). The viewer calls this instead of `window.SGQuality3D` |
-| `charLooks()` | what Character looks (engine/charlooks.py, read with `GET /api/items`) offers: `{experimental, who: {lucia, jason: {now: 'own'\|'mixed'\|'preset'\|null, nowName, problem, picked: {preset, parts}\|{restore}\|null, presets: [{id, name, about, src, pieces, outfit, confirmed}]}}}` (confirmed: a look written as working saves hold it, charlooks.py CW), or null before the save is read (wardrobeux-157) |
+| `charLooks()` | what Character looks (engine/charlooks.py, read with `GET /api/items`) offers: `{experimental, who: {lucia, jason: {now: 'own'\|'mixed'\|'preset'\|null, nowName, problem, picked: {preset, parts}\|{restore}\|null, presets: [{id, name, about, src, pieces, outfit, confirmed, gen, kind, faceOnly, model}]}}}` (confirmed: a look written as working saves hold it, charlooks.py CW; gen: generated from the game's ped data, never tried in the game; kind: 'cast' or 'people', one face of a model of many people, face and hair only; faceOnly: a story character whose skin in the game's data is the player's own, face and hair only too (playaswrite-158); in Character looks' order: confirmed, story characters, other people, each A to Z), or null before the save is read (wardrobeux-157; gen, kind, model npcall-158) |
 | `useCharLook(who, id)` | stages that Character look for the character (`id` a preset id), or takes the pick back (`id` null), through Character looks' own handler (app.js onCharLooks: the Experimental gate, the kept copy of the own look, the toast); answers false for a bad `who` |
 | `goTo(place, who)` | the classic page for the rest, the editor closing as the page moves: 'charlooks' (Barber & salon, Character looks), 'modelswap' (Tools & hair, Character glitches) or 'experimental' (the Experimental options switch) |
 | `close()` | turns the preview off and redraws |
@@ -364,7 +364,10 @@ What the shell draws and does:
   and for each character the Character looks `host.charLooks()` lists (Vicki, Mandy...) with "Use this look" or
   "Remove pick" (`host.useCharLook`, disabled while Experimental options are off, with a button to that switch), then
   "Open Character looks" and "Player model swap" (`host.goTo`). The 3D view keeps the character's own look; the sheet
-  says so. A page redraw (a pick redraws it) shows an open dialog as a modal again (`update()`).
+  says so. A page redraw (a pick redraws it) shows an open dialog as a modal again (`update()`). With more than 24
+  looks (npcall-158: the game's other people) the sheet has a search on the name (and model name), group headings
+  (Confirmed by working saves, Story characters, Other people) and "Show more" per character, 24 at a time; a picked
+  look always shows. Generated looks say "Not tested yet"; a 'people' look says it is face and hair only.
 - The splitter between the stage and Browse (desktop, compact): drag it or use the arrow keys, Home and End on it
   (`role="separator"`); a double click goes back to the default. Kept in `ctx.prefs` 'browseW' (px), Browse never under
   300 px and the stage never under 360 px. The Wearing region is in `section.wdx-wearbox` (named

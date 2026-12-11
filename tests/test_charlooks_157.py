@@ -416,8 +416,8 @@ class PageRun(unittest.TestCase):
         disabled and a click stages nothing; on, a click stages the look and keeps her own look's copy first."""
         with tempfile.TemporaryDirectory() as d:
             f = os.path.join(d, 'read.json')
-            with open(f, 'w') as fh:
-                json.dump(L.read(save()), fh)
+            with open(f, 'w') as fh:            # as GET /api/items has it: the hand-made looks (1.58.0: the generated
+                json.dump(L.read(save(), lazy=True), fh)   # ones come once, GET /api/charlooks/presets; test_npcall_158)
             proc = nodescript.run(['node', '-e', PAGE_JS, str(ROOT / 'ui' / 'app.js'), f], capture_output=True, text=True, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         r = json.loads(proc.stdout)

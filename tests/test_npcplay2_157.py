@@ -105,7 +105,7 @@ class Valentina(unittest.TestCase):
         self.assertEqual(c[L.CACHE_A:L.CACHE_A + 9], ids(VALENTINA['zone']))       # the working save's places
         self.assertEqual(c[L.CACHE_A + 9], '%08x' % MS.HAT)                      # then what was in that zone
         self.assertEqual(c[L.CACHE_A + L.CACHE_B], '00000000')
-        self.assertEqual(sorted(c[L.CACHE_A + L.CACHE_B + 1:]), sorted(CW.LOOKS['valentina']['after']))
+        self.assertEqual(sorted(c[L.CACHE_A + L.CACHE_B + 1:]), sorted(CW.LOOKS['valentina']['after'] + CW.LOOKS['valentina']['looked']))
         for x in e[L.K_CACHE]:
             k = x['$0x65121749']['$data'][2:]
             if k in CW.LOOKS['valentina']['cache']:

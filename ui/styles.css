@@ -1060,6 +1060,10 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .cl-parts { border: 0; padding: 0; margin: .75rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
 .cl-parts legend { float: left; font-weight: 600; margin-right: .5rem; color: var(--sg-text-1); }
 .cl-back { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0 .75rem; }
+/* 1.58.0 (npcall): hundreds of looks; the group pills and search above the list, a heading per group in it */
+.cl-tools { margin: .25rem 0 .75rem; }
+.cl-group-h h4 { margin: .75rem 0 .1rem; font-size: var(--sg-text-label); font-weight: 600; color: var(--sg-text-2); }
+.cl-list > .cl-group-h:first-child h4 { margin-top: 0; }
 .bb-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
 .bb-head .note { margin: 0; }
 .bb-now { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; margin: 0; }
