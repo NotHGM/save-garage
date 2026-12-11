@@ -9357,5 +9357,22 @@
 "(Character glitches)": "(خلل الشخصيات)",
 "Character glitch (Lucia)": "خلل شخصية (Lucia)",
 "Character glitch (Jason)": "خلل شخصية (Jason)",
-"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio ودمج السيارات وخلل الشخصيات واستدعاء أنواع أكثر من المركبات منقولة من هذه النسخة المعدلة من Save Garage."
+"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio ودمج السيارات وخلل الشخصيات واستدعاء أنواع أكثر من المركبات منقولة من هذه النسخة المعدلة من Save Garage.",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves يحدّ من طلبات تسجيل الدخول من شبكتك",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "يحدّ GarlicSaves الآن من طلبات تسجيل الدخول القادمة من شبكتك. إذا كنت تستخدم VPN أو شبكة Wi-Fi مشتركة، فطلبات الآخرين عليها تُحسب أيضًا.",
+"Wait a few minutes, then press Sign in once.": "انتظر بضع دقائق، ثم اضغط تسجيل الدخول مرة واحدة.",
+"Pressing it again resets the wait.": "الضغط عليه مرة أخرى يعيد مدة الانتظار من البداية.",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves مشغول بطلبات تسجيل الدخول من شبكتك",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "طلب منا GarlicSaves الانتظار {0} ث قبل طلب رمز جديد.",
+"You can press Sign in again in {0} s.": "يمكنك الضغط على تسجيل الدخول مرة أخرى بعد {0} ث.",
+"You can press Sign in again in about {0} min.": "يمكنك الضغط على تسجيل الدخول مرة أخرى بعد {0} دقيقة تقريبًا.",
+"Your GarlicSaves account": "حسابك على GarlicSaves",
+"Priority": "الأولوية",
+"Sign out of GarlicSaves": "تسجيل الخروج من GarlicSaves",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "سيسجّل Save Garage الخروج من GarlicSaves فور انتهاء المهمة.",
+"Stay signed in": "البقاء مسجّلًا الدخول",
+"You can sign out on the computer Save Garage runs on.": "يمكنك تسجيل الخروج على الحاسوب الذي يعمل عليه Save Garage.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "تسجيل الخروج ينسى المفتاح على هذا الحاسوب، فتستطيع تسجيل الدخول بحساب GarlicSaves آخر. لا يتيح GarlicSaves للتطبيقات إلغاء المفتاح، لذلك يكتفي Save Garage بنسيانه.",
+"Priority comes with the GarlicSaves account you sign in with.": "الأولوية تأتي مع حساب GarlicSaves الذي تسجّل الدخول به.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "هناك مهمة قيد التشغيل وما زالت تحتاج إلى تسجيل دخولك في GarlicSaves، لذلك لن يسجّل Save Garage الخروج في منتصفها. هل تريد تسجيل الخروج فور انتهائها؟"
 }

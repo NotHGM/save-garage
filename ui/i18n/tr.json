@@ -9357,5 +9357,22 @@
 "(Character glitches)": "(Karakter glitch’leri)",
 "Character glitch (Lucia)": "Karakter glitch’i (Lucia)",
 "Character glitch (Jason)": "Karakter glitch’i (Jason)",
-"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio, Arabaları birleştir, Karakter glitch’leri ve daha fazla araç türünü çağırma, Save Garage’ın bu fork’undan aktarılmıştır."
+"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio, Arabaları birleştir, Karakter glitch’leri ve daha fazla araç türünü çağırma, Save Garage’ın bu fork’undan aktarılmıştır.",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves ağınızdan gelen oturum açmaları sınırlıyor",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves şu anda ağınızdan gelen oturum açma isteklerini sınırlıyor. VPN ya da ortak bir Wi-Fi kullanıyorsanız, aynı ağdaki diğer kişiler de sayılır.",
+"Wait a few minutes, then press Sign in once.": "Birkaç dakika bekleyin, sonra Oturum aç’a bir kez basın.",
+"Pressing it again resets the wait.": "Tekrar basmak bekleme süresini baştan başlatır.",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves ağınızdan gelen oturum açmalarla meşgul",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves yeni bir kod istemeden önce {0} sn beklememizi istedi.",
+"You can press Sign in again in {0} s.": "{0} sn sonra Oturum aç’a yeniden basabilirsiniz.",
+"You can press Sign in again in about {0} min.": "Yaklaşık {0} dk sonra Oturum aç’a yeniden basabilirsiniz.",
+"Your GarlicSaves account": "GarlicSaves hesabınız",
+"Priority": "Öncelik",
+"Sign out of GarlicSaves": "GarlicSaves oturumunu kapat",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "Save Garage, görev biter bitmez GarlicSaves oturumunu kapatır.",
+"Stay signed in": "Oturum açık kalsın",
+"You can sign out on the computer Save Garage runs on.": "Oturumu, Save Garage’ın çalıştığı bilgisayarda kapatabilirsiniz.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "Oturumu kapatmak bu bilgisayardaki anahtarı unutturur, böylece başka bir GarlicSaves hesabıyla oturum açabilirsiniz. GarlicSaves uygulamalara bir anahtarı iptal etme yolu sunmuyor, bu yüzden Save Garage onu yalnızca unutur.",
+"Priority comes with the GarlicSaves account you sign in with.": "Öncelik, oturum açtığınız GarlicSaves hesabıyla gelir.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Çalışan bir görev var ve hâlâ GarlicSaves oturumunuza ihtiyaç duyuyor, bu yüzden Save Garage oturumu ortasında kapatmaz. Görev biter bitmez oturum kapatılsın mı?"
 }

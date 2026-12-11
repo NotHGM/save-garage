@@ -71,8 +71,9 @@ The whole app state, polled about once a second by the UI.
              "notes": "https://github.com/NotHGM/save-garage/releases/tag/v1.30.1", "phase": null, "skip": null, "chosen": null,
              "action": "restart", "canRestart": true, "restarting": false},
   "garlic": {"signedIn": true, "username": "name", "stored": true, "devKey": false, "refused": false,
-             "signin": {"status": "idle", "code": null, "link": null, "expiresIn": null, "error": null, "http": null,
-                        "detail": null}},
+             "priority": true | false | null, "inUse": false, "here": true,
+             "signin": {"status": "idle", "code": null, "link": null, "expiresIn": null, "waitLeft": null, "retryIn": null,
+                        "error": null, "http": null, "detail": null}},
   "garlicHealth": {"state": "busy", "kind": "keys", "seconds": 35, "minutes": 2} | {"state": "limited", "minutes": 58} | null,
   "backupService": {"available": true, "on": true},
   "ownPs5": {"on": true, "host": "192.168.1.50", "keyPort": 9022, "jobPort": 9023, "use": "first", "crypto": true,
@@ -1042,7 +1043,7 @@ World tab sets the levels in it).
 | `/api/update/restart` | none | Starts Save Garage again, so the staged update installs; answers `{"ok": true}` first. Refused with `busy` while a task runs and `no_update` when nothing is staged that may install (automatic updates on, or the version chosen with `/api/update/install`) |
 | `/api/signin` | none | Starts signing in to GarlicSaves, in the background, or goes on with the sign-in under way. Answers `state.garlic` |
 | `/api/signin/cancel` | none | Stops the sign-in under way; a key GarlicSaves gives after that isn't kept. Answers `state.garlic` |
-| `/api/signout` | none | Forgets the GarlicSaves sign-in on this computer: its entry in `config.json` and its key. Refused with `busy` while a task runs. Answers `state.garlic` |
+| `/api/signout` | none | This computer only (1.59.0). Signs out of GarlicSaves on this computer: forgets the sign-in's entry in `config.json` (the worker key, the installation ID GarlicSaves gave with it, the username) and what Save Garage learnt of the account (`state.garlic.priority`), so the next sign-in can be another account. Sends nothing: GarlicSaves documents no way to cancel a key. Save Garage's own install ID (`install-token.json`) stays. Refused with `busy` while a task or a background decrypt runs (`state.garlic.inUse`). Answers `state.garlic` |
 | `/api/xbox/…` | raw bytes or JSON | Xbox-format saves, experimental and not tested on an Xbox yet: see [Xbox saves](#xbox-saves-experimental-not-tested-on-an-xbox-yet) |
 
 Each edit names the value it replaces (`value`) and the new one (`newValue`); an edit whose `value` no longer matches
@@ -2670,14 +2671,31 @@ built-in key. `state.garlic` says where things are:
   for development and tests only, it comes before a stored sign-in and is never passed on to the transfer tools).
 - `username`: the GarlicSaves account of the stored sign-in, for the page to show (`null` when GarlicSaves named none,
   or with a development key). The key itself is never in the state, the job log, a job's details or an error.
-- `stored`: a sign-in is stored (Sign out forgets it).
+- `stored`: a sign-in is stored (Sign out of GarlicSaves forgets it).
+- `priority` (1.59.0): `true` when GarlicSaves says the signed-in account has its Priority queue now, `false` when it
+  says it hasn't, `null` when it hasn't said (no check yet, no answer, an answer Save Garage doesn't understand, a
+  development key, a refused key). Never guessed. The engine asks `GET <server>/api/v1/account` with the worker key
+  and the installation ID (as GarlicSaves' own GarlicTransfer does, electron/priority_queue.cjs): at start-up, after a
+  sign-in, then at most every 6 hours (15 minutes after a check that got nothing). Of its answer only `username` and
+  `supporter` / `supporter_until` (Priority now: `supporter` true and `supporter_until` null or still to come) are
+  read; nothing else is kept or shown. Its answer never marks the key refused, starts a rate limit or counts in
+  `state.garlicHealth`. The page asks for nothing: it reads `state.garlic`. Priority is the account's: GarlicSaves
+  gives no code for an app to send, so Save Garage has no field for one.
+- `inUse` (1.59.0): a task or a background decrypt needs the sign-in now, so Sign out of GarlicSaves waits (the page
+  offers to sign out once it is done).
+- `here` (1.59.0): the request came from this computer, the only place `POST /api/signout` is taken from.
 - `refused`: GarlicSaves turned the key in use down in its latest answer (HTTP 401, or 403 from its API): the sign-in
   was turned off or has expired. Cleared by an answer that goes through, or by signing in again.
-- `signin`: the sign-in under way. `status` is `idle`, `starting` (asking GarlicSaves for a code), `waiting` (with the
+- `signin`: the sign-in under way. `status` is `idle`, `starting` (asking GarlicSaves for a code), `cooling` (1.59.0:
+  GarlicSaves answered the code request 429 with a `Retry-After` of at most 60 s, which is waited out once, `waitLeft`
+  the seconds left, before the code is asked for once more), `waiting` (with the
   `code` to enter on GarlicSaves, the `link` to open, always an `http` or `https` address, and `expiresIn`, the seconds
   left), `done`, or `error`, with `error` saying why and `http` the HTTP status of the answer it stopped at:
-  `unreachable` (no answer to the first request, or to three checks in a row), `rate_limited` (429 to the first
-  request), `unavailable` (a 5xx to the first request, or to three checks in a row), `expired` (the code ran out,
+  `unreachable` (no answer to the first request, or to three checks in a row), `rate_limited` (429 to the code
+  request with a `Retry-After` over 60 s or none, or a second 429 after the one wait; `retryIn`, 1.59.0: the seconds
+  until `POST /api/signin` asks GarlicSaves again, its `Retry-After` in seconds or as an HTTP date, else 60 s; until then
+  a press asks nothing, since a press GarlicSaves turns away counts against the network's allowance of 20 codes an
+  hour), `unavailable` (a 5xx to the first request, or to three checks in a row), `expired` (the code ran out,
   after `expires_in` or 10 minutes, or GarlicSaves said so), `refused` (GarlicSaves turned the sign-in down),
   `bad_link` (a sign-in link that isn't an http or https address), `bad_answer` (an answer Save Garage doesn't
   understand), `not_saved` (`config.json` couldn't be written), `tls_revocation_check` (1.57.0: Windows' curl couldn't
@@ -2687,7 +2705,8 @@ built-in key. `state.garlic` says where things are:
   and where it was set (`config.json`, or the variable's name). IP addresses, host names other than GarlicSaves', user
   names in addresses, the device code and the proxy's address are taken out.
 
-`POST /api/signin` runs the flow in the background: `POST <server>/api/v1/device/code` with `{"name": "Save Garage"}`
+`POST /api/signin` runs the flow in the background, and only it: no timer, retry, status check or page load asks
+GarlicSaves for a code (1.59.0). It runs: `POST <server>/api/v1/device/code` with `{"name": "Save Garage"}`
 (nothing about the computer), which must answer a `device_code`, a `user_code` (letters, digits, spaces and hyphens, at
 most 32), a `verification_uri` (an `http` or `https` address, ASCII, with a host and no user name) and, optionally, the
 numbers `expires_in` (1 to 86,400 s) and `interval` (0 to 3,600 s). Then `POST <server>/api/v1/device/token` with

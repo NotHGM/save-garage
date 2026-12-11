@@ -173,7 +173,8 @@ class EveryCallerWithoutW(unittest.TestCase):
 
     def test_sign_in_rate_limited_and_down(self):
         for status, why in ((429, 'rate_limited'), (503, 'unavailable')):
-            c = FakeCurl(self, status, b'{}', [('Retry-After', '30')], before=CONNECT)
+            # 1.59.0: a Retry-After of at most 60 s to a 429 is waited out once (test_garlicacct_159); this one is longer
+            c = FakeCurl(self, status, b'{}', [('Retry-After', '600')], before=CONNECT)
             with self.assertRaises(garlic.SignInError) as e:
                 first_code(self.garlic(c))
             self.assertEqual(e.exception.code, why)

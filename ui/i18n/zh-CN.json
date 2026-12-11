@@ -9360,5 +9360,22 @@
 "(Character glitches)": "（角色故障）",
 "Character glitch (Lucia)": "角色故障（Lucia）",
 "Character glitch (Jason)": "角色故障（Jason）",
-"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio、合并车辆、角色故障以及呼叫更多种类的载具，都移植自 Save Garage 的这个分支。"
+"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio、合并车辆、角色故障以及呼叫更多种类的载具，都移植自 Save Garage 的这个分支。",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves 正在限制来自你网络的登录",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves 现在正在限制来自你网络的登录请求。如果你在用 VPN 或共享 Wi-Fi，同一网络上其他人的请求也会算进去。",
+"Wait a few minutes, then press Sign in once.": "等几分钟，然后只按一次登录。",
+"Pressing it again resets the wait.": "再按一次会让等待重新开始。",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves 正忙于处理来自你网络的登录",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves 要求我们等待 {0} 秒后再申请新的代码。",
+"You can press Sign in again in {0} s.": "{0} 秒后可以再次按登录。",
+"You can press Sign in again in about {0} min.": "大约 {0} 分钟后可以再次按登录。",
+"Your GarlicSaves account": "你的 GarlicSaves 账号",
+"Priority": "优先",
+"Sign out of GarlicSaves": "退出 GarlicSaves 登录",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "任务一完成，Save Garage 就会退出 GarlicSaves 登录。",
+"Stay signed in": "保持登录",
+"You can sign out on the computer Save Garage runs on.": "你可以在运行 Save Garage 的电脑上退出登录。",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "退出登录会让这台电脑忘记密钥，这样你就可以用另一个 GarlicSaves 账号登录。GarlicSaves 没有给应用提供作废密钥的方法，所以 Save Garage 只是忘记它。",
+"Priority comes with the GarlicSaves account you sign in with.": "优先资格跟随你登录所用的 GarlicSaves 账号。",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "有任务正在运行，仍然需要你的 GarlicSaves 登录，所以 Save Garage 不会在中途退出登录。要在任务完成后立即退出登录吗？"
 }

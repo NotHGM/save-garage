@@ -9357,5 +9357,22 @@
 "(Character glitches)": "(Charakter-Glitches)",
 "Character glitch (Lucia)": "Charakter-Glitch (Lucia)",
 "Character glitch (Jason)": "Charakter-Glitch (Jason)",
-"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio, Autos mischen, Charakter-Glitches und das Rufen weiterer Fahrzeugarten sind aus diesem Fork von Save Garage übernommen."
+"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio, Autos mischen, Charakter-Glitches und das Rufen weiterer Fahrzeugarten sind aus diesem Fork von Save Garage übernommen.",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves begrenzt Anmeldungen aus deinem Netzwerk",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves begrenzt gerade Anmeldeanfragen aus deinem Netzwerk. Wenn du ein VPN oder ein geteiltes WLAN nutzt, zählen die anderen darin mit.",
+"Wait a few minutes, then press Sign in once.": "Warte ein paar Minuten und drücke dann einmal auf Anmelden.",
+"Pressing it again resets the wait.": "Erneutes Drücken setzt die Wartezeit zurück.",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves ist mit Anmeldungen aus deinem Netzwerk ausgelastet",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves hat uns gebeten, {0} s zu warten, bevor wir einen neuen Code anfragen.",
+"You can press Sign in again in {0} s.": "Du kannst in {0} s wieder auf Anmelden drücken.",
+"You can press Sign in again in about {0} min.": "Du kannst in etwa {0} Min. wieder auf Anmelden drücken.",
+"Your GarlicSaves account": "Dein GarlicSaves-Konto",
+"Priority": "Priorität",
+"Sign out of GarlicSaves": "Von GarlicSaves abmelden",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "Save Garage meldet sich von GarlicSaves ab, sobald die Aufgabe fertig ist.",
+"Stay signed in": "Angemeldet bleiben",
+"You can sign out on the computer Save Garage runs on.": "Abmelden kannst du auf dem Computer, auf dem Save Garage läuft.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "Beim Abmelden wird der Schlüssel auf diesem Computer vergessen, damit du dich mit einem anderen GarlicSaves-Konto anmelden kannst. GarlicSaves bietet Apps keine Möglichkeit, einen Schlüssel zu widerrufen, deshalb vergisst Save Garage ihn nur.",
+"Priority comes with the GarlicSaves account you sign in with.": "Priorität gehört zu dem GarlicSaves-Konto, mit dem du dich anmeldest.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "Eine Aufgabe läuft und braucht deine GarlicSaves-Anmeldung noch, deshalb meldet sich Save Garage nicht mittendrin ab. Abmelden, sobald sie fertig ist?"
 }

@@ -9357,5 +9357,22 @@
 "(Character glitches)": "(캐릭터 글리치)",
 "Character glitch (Lucia)": "캐릭터 글리치 (Lucia)",
 "Character glitch (Jason)": "캐릭터 글리치 (Jason)",
-"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio, 차 합치기, 캐릭터 글리치, 더 많은 종류의 차량 호출은 이 Save Garage 포크에서 옮겨 왔어요."
+"The Car Editor Studio, Merge Cars, Character glitches and calling more kinds of vehicle are ported from this fork of Save Garage.": "Car Editor Studio, 차 합치기, 캐릭터 글리치, 더 많은 종류의 차량 호출은 이 Save Garage 포크에서 옮겨 왔어요.",
+"GarlicSaves is limiting sign-ins from your network": "GarlicSaves가 내 네트워크의 로그인을 제한하고 있어요",
+"GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.": "GarlicSaves가 지금 내 네트워크에서 오는 로그인 요청을 제한하고 있어요. VPN이나 공유 Wi-Fi를 쓰고 있다면 같은 네트워크의 다른 사람 요청도 함께 계산돼요.",
+"Wait a few minutes, then press Sign in once.": "몇 분 기다린 다음 로그인을 한 번만 누르세요.",
+"Pressing it again resets the wait.": "다시 누르면 기다리는 시간이 처음부터 다시 시작돼요.",
+"GarlicSaves is busy with sign-ins from your network": "GarlicSaves가 내 네트워크의 로그인 요청으로 바빠요",
+"GarlicSaves asked us to wait {0} s before asking for a new code.": "GarlicSaves가 새 코드를 요청하기 전에 {0}초 기다려 달라고 했어요.",
+"You can press Sign in again in {0} s.": "{0}초 뒤에 로그인을 다시 누를 수 있어요.",
+"You can press Sign in again in about {0} min.": "약 {0}분 뒤에 로그인을 다시 누를 수 있어요.",
+"Your GarlicSaves account": "내 GarlicSaves 계정",
+"Priority": "Priority",
+"Sign out of GarlicSaves": "GarlicSaves에서 로그아웃",
+"Save Garage signs out of GarlicSaves as soon as the task is done.": "작업이 끝나는 대로 Save Garage가 GarlicSaves에서 로그아웃해요.",
+"Stay signed in": "로그인 유지",
+"You can sign out on the computer Save Garage runs on.": "로그아웃은 Save Garage가 실행 중인 컴퓨터에서 할 수 있어요.",
+"Signing out forgets the key on this computer, so you can sign in with another GarlicSaves account. GarlicSaves gives apps no way to cancel a key, so Save Garage only forgets it.": "로그아웃하면 이 컴퓨터에서 키를 잊으므로 다른 GarlicSaves 계정으로 로그인할 수 있어요. GarlicSaves는 앱이 키를 취소할 방법을 제공하지 않아서 Save Garage는 키를 잊기만 해요.",
+"Priority comes with the GarlicSaves account you sign in with.": "Priority는 로그인하는 GarlicSaves 계정에 딸려 있어요.",
+"A task is running and still needs your GarlicSaves sign-in, so Save Garage won’t sign out in the middle of it. Sign out as soon as it is done?": "작업이 실행 중이고 아직 GarlicSaves 로그인이 필요해서 Save Garage는 도중에 로그아웃하지 않아요. 작업이 끝나는 대로 로그아웃할까요?"
 }
