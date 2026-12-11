@@ -205,6 +205,7 @@ REFUSED (FeatureError, nothing written)
   'cache').
 """
 import json
+import os
 import re
 
 import barber as BB
@@ -613,6 +614,62 @@ def reskin(who, kits, preset, parts):
     return out
 
 
+# BODY SLIDERS (My Mods by expcodes, experimental): the game's body-shape table gives every body control (chest volume,
+# weight of the butt, muscle of the biceps ...) one kit per amount, on a control layer of its own (bodysliders.json:
+# 'sliders' [{id: the layer, name, opts: [[amount, kit]]}], 'layers' {kit: layer} for every body-shape kit of the kit
+# catalogue). A slider pick is {layer: kit, or '' to take that control's kit out}: in every look record the kits of
+# the picked layers go and the picked kits go in after the record's last body-shape kit, in layer order. The rest of
+# the body stays (the build, the other controls, skin, hands and feet), so the amounts add to the build's own.
+# A pick can come with a look (written onto that look's body) or alone. Putting the own look back takes them out with
+# the rest of the body.
+try:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bodysliders.json'), encoding='utf-8') as _f:
+        _BS = json.load(_f)
+    SLIDERS = _BS['sliders']
+    SHAPE_LAYER = dict(_BS['layers'])
+except Exception:                                  # without the table there are no sliders; the looks work as before
+    SLIDERS, SHAPE_LAYER = [], {}
+SLIDER_KITS = {k: s['id'] for s in SLIDERS for _, k in s['opts']}
+for _k in SHAPE_LAYER:                             # every body-shape kit is part of the body, whoever's it is
+    ROLES.setdefault(_k, 'shape')
+
+
+def _sliders(who, c):
+    """A request's slider pick, checked: {layer: kit or ''}."""
+    if not isinstance(c, dict) or not c or len(c) > len(SLIDERS):
+        raise fl.FeatureError('bad_request', who)
+    ids = {s['id'] for s in SLIDERS}
+    for layer, kit in c.items():
+        if layer not in ids or not isinstance(kit, str) or (kit and SLIDER_KITS.get(kit) != layer):
+            raise fl.FeatureError('bad_request', who)
+    return dict(c)
+
+
+def body_shape(who, kits, pick):
+    """A record's kits with a slider pick put in (BODY SLIDERS)."""
+    if not pick:
+        return kits
+    new = [(k, BASE) for _layer, k in sorted(pick.items()) if k]
+    rest = [(i, x) for i, x in enumerate(kits) if SLIDER_KITS.get(x[0]) not in pick]
+    shaped = [i for i, (k, _) in enumerate(kits) if k in SHAPE_LAYER]
+    if shaped:
+        at = shaped[-1] + 1
+    else:                                          # a body with no control of its own: after its last body kit
+        body = [i for i, (k, _) in enumerate(kits) if group_of(who, k) == 'body']
+        if not body:
+            return kits
+        at = body[-1] + 1
+    return [x for i, x in rest if i < at] + new + [x for i, x in rest if i >= at]
+
+
+def shape_now(who, recs):
+    """{layer: kit} of the slider kits the character's first look record holds."""
+    for _slot, _span, kits in recs:
+        if kits:
+            return {SLIDER_KITS[k]: k for k, _ in kits if k in SLIDER_KITS}
+    return {}
+
+
 def _bkind(who, kit):
     """What a kit is to the Barber ('style', 'colour', ...), or None."""
     return BB._kind(who, int(kit, 16)) if HEX.match(kit or '') else None
@@ -638,7 +695,14 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore'} or (('preset' in c) == ('restore' in c)):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape'} or ('preset' in c and 'restore' in c):
+        raise fl.FeatureError('bad_request', who)
+    shape = _sliders(who, c['shape']) if 'shape' in c else None          # BODY SLIDERS: with a look, or alone
+    if 'preset' not in c and 'restore' not in c:
+        if shape is None or 'parts' in c:
+            raise fl.FeatureError('bad_request', who)
+        return ('shape', None, None, None, shape)
+    if 'restore' in c and shape is not None:
         raise fl.FeatureError('bad_request', who)
     if 'restore' in c:
         r = c['restore']
@@ -676,7 +740,7 @@ def _choice(who, c):
     parts = [g for g in PARTS if g in parts and p.get(g) and (g != 'outfit' or p.get('confirmed'))]
     if not parts:                     # a story face has no body: her own stays; the outfit part is a confirmed look's only
         raise fl.FeatureError('bad_request', who)
-    return ('preset', (p, parts), None)
+    return ('preset', (p, parts), None, None, shape)
 
 
 def _row_copy_ok(who, c):
@@ -928,6 +992,8 @@ CACHE_SKIP = {
 def extras(t, who, choice):
     """[(start, end, new bytes)] for the worn record, the cache and the two outfit pointers, and what they become."""
     kind, arg, _size = choice[:3]
+    if kind == 'shape':                            # BODY SLIDERS alone: the look records only (no drawn piece changes)
+        return [], {}
     st = worn_state(t, who)
     out, info = [], {}
     if st['kits'] is None:
@@ -1016,13 +1082,15 @@ def plan(t, who, choice):
         return out
     if not recs:
         raise fl.FeatureError('no_look')
-    preset, parts = arg
-    parts = [g for g in parts if g in GROUPS]
+    pick = choice[4] if len(choice) > 4 else None  # BODY SLIDERS
+    if kind == 'preset':
+        preset, parts = arg
+        parts = [g for g in parts if g in GROUPS]
     out = []
     for slot, span, kits in recs:
         if kits is None:
             raise fl.FeatureError('looks_layout', '%08x' % slot)
-        new = reskin(who, kits, preset, parts)
+        new = body_shape(who, reskin(who, kits, preset, parts) if kind == 'preset' else kits, pick)
         if new != kits:
             out.append((slot, span, kits, new))
     return out
@@ -1080,7 +1148,7 @@ def read(b, lazy=False):
     (the records as they are, when 'own': the copy the page keeps for a restore)}}}
     A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
     {who: how many} says to ask generated() for them (they are the same for every save)."""
-    out = {'presets': {w: [] for w in WHO}, 'characters': {}}
+    out = {'presets': {w: [] for w in WHO}, 'characters': {}, 'sliders': SLIDERS}
     if lazy:                              # the generated looks come from generated() (GET /api/charlooks/presets), once
         out['more'] = {w: len(g) for w, g in generated().items()}
     for (who, pid), p in PRESETS.items():
@@ -1103,7 +1171,7 @@ def read(b, lazy=False):
     except Exception:
         t = None
     for who in WHO:
-        c = {'problem': None, 'detail': None, 'records': [], 'now': None, 'own': None}
+        c = {'problem': None, 'detail': None, 'records': [], 'now': None, 'own': None, 'shape': {}}
         try:
             if t is None:
                 raise fl.FeatureError('looks_layout', 'section')
@@ -1115,6 +1183,7 @@ def read(b, lazy=False):
             elif not recs:
                 c['problem'] = 'no_look'
             else:
+                c['shape'] = shape_now(who, recs)
                 c['now'] = now(who, recs) or ('own' if not any(_PRESET_KITS.get(k) and k not in C.OWN[who]
                                                                for _, _, kits in recs for k, _ in kits) else 'mixed')
                 if c['now'] not in (None, 'own'):
@@ -1205,12 +1274,15 @@ def apply(b, choice):
         t = t2
         kind, arg, sz = ch[:3]
         size = sz or size
+        pick = ch[4] if len(ch) > 4 else None
         if kind == 'restore':
             label, what = 'Own look put back (%s)' % P.NAME[who], 'restore'
+        elif kind == 'shape':
+            label, what = 'Body sliders (%s)' % P.NAME[who], 'sliders'
         else:
             label, what = '%s look (%s)' % (arg[0]['name'], P.NAME[who]), arg[0]['id']
         log.append({'what': FEATURE, 'feature': FEATURE, 'character': who, 'label': label, 'look': what,
-                    'parts': [] if kind == 'restore' else arg[1], 'records': sorted('%08x' % sl for sl, _, _, _ in found),
+                    'parts': arg[1] if kind == 'preset' else [], 'sliders': len(pick or {}), 'records': sorted('%08x' % sl for sl, _, _, _ in found),
                     'from': sum(len(o) for _, _, o, _ in found), 'to': sum(len(n) for _, _, _, n in found),
                     'worn': 'worn' in info, 'cache': 'cache' in info, 'pointers': sorted(info.get('ptr', {})),
                     'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')),

@@ -9153,6 +9153,9 @@
         const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
         if (parts.length) out[who] = {preset: v.preset, parts};
       }
+      // BODY SLIDERS (My Mods by expcodes): {layer: kit, or '' to take that control's kit out}, with a look or alone
+      const shape = v.shape && typeof v.shape === 'object' && !v.restore ? Object.fromEntries(Object.entries(v.shape).filter(([k, x]) => clHex(k) && (x === '' || clHex(x)))) : null;
+      if (shape && Object.keys(shape).length) out[who] = {...(out[who] || {}), shape};
     }
     return out;
   }
@@ -9273,9 +9276,68 @@
     const now = named ? `<p class="bb-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW[who][c.now] ? `<p class="bb-now note">${esc(CL_NOW[who][c.now])}</p>` : '';
     const partsHtml = clPartsHtml(who, list, pick, on), back = clBackHtml(s, who, c, pick, on, 'cl');
     const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
-    return body + intro + nsLink(who) + warn + how + gate + now + partsHtml + back
+    return body + intro + nsLink(who) + warn + how + gate + now + partsHtml + back + clSliders(s, who, R, c, pick, on)
       + (list.length ? clList(s, who, list, pick, on, room) : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
       + `<p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
+  }
+  // BODY SLIDERS (My Mods by expcodes, experimental; charlooks.py BODY SLIDERS): the game's own body controls as sliders.
+  // R.sliders: [{id: the control's layer, name: 'Group: part', opts: [[amount, kit]]}]; c.shape: {layer: kit} the save
+  // holds; the pick is d.charLooks[who].shape = {layer: kit, or '' to take the save's kit out}, with a look or alone.
+  // A slider nobody touched leaves that control as it is.
+  const clAmt = a => (a > 0 ? '+' : '') + a.toFixed(1);
+  // A body code: 'SGBODY1-' and the kit of every set slider (8 hex digits each, joined by '.'), in the table's order.
+  // The same sliders for Lucia and Jason, so a code works on either; a kit the table doesn't know makes the code invalid.
+  function clShapeCode(R, shape) {
+    const kits = (R.sliders || []).map(x => shape[x.id]).filter(Boolean);
+    return kits.length ? 'SGBODY1-' + kits.join('.') : '';
+  }
+  function clShapeRead(R, text) {
+    const m = /^SGBODY1-([0-9a-f]{8}(?:\.[0-9a-f]{8})*)$/i.exec(String(text || '').trim());
+    if (!m) return null;
+    const layer = new Map((R.sliders || []).flatMap(x => x.opts.map(o => [o[1], x.id]))), out = {};
+    for (const k of m[1].toLowerCase().split('.')) { const l = layer.get(k); if (!l || out[l]) return null; out[l] = k; }
+    return out;
+  }
+  function clSliders(s, who, R, c, pick, on) {
+    const SL = R.sliders || [];
+    if (!SL.length) return '';
+    const sh = pick?.shape || {}, has = c.shape || {}, n = Object.keys(sh).length, open = !!S.wd.clSl?.[who] || n > 0;
+    let grp = '';
+    const rows = !open ? '' : SL.map(x => {
+      const staged = x.id in sh, kit = staged ? sh[x.id] : has[x.id] || '', i = x.opts.findIndex(o => o[1] === kit), zero = Math.max(0, x.opts.findIndex(o => o[0] === 0));
+      const [g, part] = x.name.split(': '), head = g !== grp ? `<div class="cl-sl-g">${esc(g)}</div>` : '';
+      grp = g;
+      const val = i >= 0 ? clAmt(x.opts[i][0]) : staged ? T('taken out') : '–', note = staged ? '' : i >= 0 ? T('in the save') : '';
+      return `${head}<div class="cl-sl${staged ? ' is-on' : ''}"><label for="cl-sl-${who}-${x.id}">${esc(part || g)}</label>
+        <input type="range" id="cl-sl-${who}-${x.id}" min="0" max="${x.opts.length - 1}" step="1" value="${i >= 0 ? i : zero}" data-cl-slider="${x.id}" data-who="${who}" ${on ? '' : 'disabled'}>
+        <output class="cl-sl-v" data-no-i18n>${esc(val)}</output><span class="cl-sl-n">${esc(note)}</span>
+        <button type="button" class="btn small quiet cl-sl-x" data-act="cl-sl-x" data-who="${who}" data-layer="${x.id}" ${on && (staged || i >= 0) ? '' : 'disabled'} aria-label="${esc(T(staged ? 'Undo this slider' : 'Take this out of the save'))}" title="${esc(T(staged ? 'Undo this slider' : 'Take this out of the save'))}">${ic('x')}</button></div>`;
+    }).join('');
+    const state = n ? `<span class="of-srow-state is-on">${esc(T(`${nf.format(n)} ${n === 1 ? 'slider' : 'sliders'} set. Written when you save.`))}</span><button type="button" class="btn small quiet" data-act="cl-sl-clear" data-who="${who}">${esc('Undo all sliders')}</button>` : '';
+    const wipe = open && Object.keys(has).length ? `<button type="button" class="btn small quiet" data-act="cl-sl-clear" data-all="save" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Take every slider out of the save')}</button>` : '';
+    return `<section class="cl-sliders" aria-labelledby="cl-sl-h-${who}"><div class="cl-sl-head"><h4 id="cl-sl-h-${who}">${esc('Body sliders')}</h4>${riskTag('experimental')}<span class="note">${esc('My Mods by expcodes')}</span></div>
+      <p class="note">${esc(who === 'jason' ? 'The game’s own body controls for Jason: weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body he has, his own or a look’s. A slider you don’t touch leaves that part as it is.'
+        : 'The game’s own body controls for Lucia: chest, butt, hips, and weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body she has, her own or a look’s. A slider you don’t touch leaves that part as it is.')}</p>
+      <div class="row cl-back">${open ? '' : `<button type="button" class="btn small" data-act="cl-sl-open" data-who="${who}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Show the sliders')}</span></button>`}${state}${wipe}</div>
+      ${open ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" ${on ? '' : 'disabled'}>
+        <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>` : ''}
+      ${open ? `<div class="cl-sl-list">${rows}</div><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
+  }
+  function onCharLooksSlider(el, done) {
+    const s = slotOf(S.slot), who = el.dataset.who, R = s && S.items[s.file]?.charLooks, x = (R?.sliders || []).find(y => y.id === el.dataset.clSlider), o = x?.opts[+el.value];
+    if (!s || !['lucia', 'jason'].includes(who) || !o) return;
+    const out = el.parentElement?.querySelector('.cl-sl-v');
+    if (out) out.textContent = clAmt(o[0]);
+    if (!done || !wdExp()) return;
+    const c = R.characters?.[who], d = draftOf(s.file);
+    if (!c || c.problem) return;
+    if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);   // the own look, kept before the first slider is written
+    d.charLooks = clEdit(d.charLooks);
+    const pk = d.charLooks[who] || {};
+    if (pk.restore) return;
+    d.charLooks[who] = {...pk, shape: {...(pk.shape || {}), [x.id]: o[1]}};
+    wdRender(true);
+    $(`#cl-sl-${CSS.escape(who)}-${CSS.escape(x.id)}`)?.focus({preventScroll: true});
   }
   // 1.57.0 (wardrobeux): "Play as another character", a card at the top of Clothing & style and the Barber that leads to
   // Character looks (and the player model swap), which sat at the end of the Barber where few found them. Names the
@@ -9320,13 +9382,47 @@
       $(a === 'cl-src' ? `[data-act="cl-src"][data-src="${CSS.escape(S.wd.clSrc)}"]` : '[data-act="cl-more"]')?.focus({preventScroll: true});
       return;
     }
+    if (a === 'cl-sl-open') { (S.wd.clSl ||= {})[who] = true; wdRender(true); $(`.cl-sl-list input[data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true}); return; }
     const R = S.items[s.file]?.charLooks, c = R?.characters?.[who], d = draftOf(s.file);
     if (!c || c.problem) return;
-    const set = v => { d.charLooks = clEdit(d.charLooks); if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
-    if (a === 'cl-unpick') set(null);
+    const shapeNow = clEdit(d.charLooks)[who]?.shape;        // BODY SLIDERS stay staged when a look is picked or its pick removed
+    const set = v => { d.charLooks = clEdit(d.charLooks); if (v && !v.restore && shapeNow && !v.shape) v = {...v, shape: shapeNow}; if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
+    if (a === 'cl-unpick') set(shapeNow ? {shape: shapeNow} : null);
+    else if (a === 'cl-sl-x' || a === 'cl-sl-clear') {       // one slider, or all of them, back to what the save holds / taken out of the save
+      const sh = {...(shapeNow || {})}, pk = clEdit(d.charLooks)[who] || {};
+      if (a === 'cl-sl-x') { const l = b.dataset.layer; if (l in sh) delete sh[l]; else if (c.shape?.[l]) sh[l] = ''; }
+      else { for (const l of Object.keys(sh)) delete sh[l]; if (b.dataset.all === 'save') for (const l of Object.keys(c.shape || {})) sh[l] = ''; }
+      const rest = pk.preset ? {preset: pk.preset, parts: pk.parts} : pk.restore ? {restore: pk.restore} : null;
+      d.charLooks = clEdit(d.charLooks);
+      if (Object.keys(sh).length && !pk.restore) d.charLooks[who] = {...(rest || {}), shape: sh}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
+      if (!clCount(d.charLooks)) delete d.charLooks;
+    }
+    else if (a === 'cl-sl-copy') {                           // the body as it would be saved, as a code to share
+      const code = clShapeCode(R, {...(c.shape || {}), ...(shapeNow || {})}), box = $(`#cl-sl-code-${CSS.escape(who)}`);
+      if (!code) { toast(T('No sliders are set, so there is no code to copy.')); return; }
+      if (box) { box.value = code; box.select(); }
+      const ok = () => toast(T('Body code copied. Anyone can paste it under Body sliders.'), 'ok'), no = () => toast(T('The code is in the box: copy it from there.'));
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(ok, no); else no();
+      return;
+    }
+    else if (a === 'cl-sl-paste') {                          // a shared code: the sliders become exactly the code's
+      if (!wdExp()) return;
+      const got = clShapeRead(R, $(`#cl-sl-code-${CSS.escape(who)}`)?.value), pk = clEdit(d.charLooks)[who] || {};
+      if (!got) { toast(T('That isn’t a body code. A code starts with SGBODY1.'), 'error'); return; }
+      if (pk.restore) { toast(T('Sliders can’t go with putting the own look back. Undo that first.')); return; }
+      const sh = {};
+      for (const x of R.sliders || []) { const k = got[x.id] || '', has = c.shape?.[x.id] || ''; if (k !== has) sh[x.id] = k; }
+      if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length && Object.keys(sh).length) clKeep(s.file, who, c.own);
+      const rest = pk.preset ? {preset: pk.preset, parts: pk.parts} : null;
+      d.charLooks = clEdit(d.charLooks);
+      if (Object.keys(sh).length) d.charLooks[who] = {...(rest || {}), shape: sh}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
+      if (!clCount(d.charLooks)) delete d.charLooks;
+      (S.wd.clSl ||= {})[who] = true;
+      toast(T(`Body code used: ${nf.format(Object.keys(got).length)} sliders. They are written when you save.`), 'ok');
+    }
     else if (!wdExp() && a !== 'cl-outfit') return;
     else if (a === 'cl-use') {
-      if (c.now === 'own' && c.own) clKeep(s.file, who, c.own);          // the own look (with the worn record and its pointers), kept before the first look is written
+      if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);          // the own look (with the worn record and its pointers), kept before the first look is written
       const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
       set({preset: b.dataset.id, parts: clPartsFor(p, S.wd.clParts?.[who] || CL_PARTS) || [...CL_LOOK]});
       toast('Look picked. It is written when you save.', 'ok');
@@ -9397,13 +9493,17 @@
   // (.review holds the game's names), so the words are translated here.
   // A look not proven on a console says so there too (clProven).
   function clReview(x, file) {
-    return Object.entries(clEdit(x)).map(([who, v]) => { const own = v.restore || v.preset === 'own';
+    // BODY SLIDERS: a slider pick is a line of its own, with or without a look; never tested on a console yet
+    return Object.entries(clEdit(x)).flatMap(([who, v]) => [...(v.preset || v.restore ? [v] : []), ...(v.shape ? [{sliders: Object.keys(v.shape).length}] : [])].map(v => {
+      if (v.sliders) return {label: T(`${whoName(who)}: ${nf.format(v.sliders)} body ${v.sliders === 1 ? 'slider' : 'sliders'}`), plain: T('Experimental, not tested yet')};
+      const own = v.restore || v.preset === 'own';
       const p = own ? null : (S.items[file]?.charLooks?.presets?.[who] || []).find(q => q.id === v.preset);
       return {label: own ? T(who === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back')
-        : T(`${whoName(who)} will look like ${p?.name || (who === 'lucia' ? paName(file, v.preset) : v.preset)}`), plain: T(own || clProven(p) ? 'Experimental' : clPlayers(p) ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')}; });
+        : T(`${whoName(who)} will look like ${p?.name || (who === 'lucia' ? paName(file, v.preset) : v.preset)}`), plain: T(own || clProven(p) ? 'Experimental' : clPlayers(p) ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')}; }));
   }
   function clSent(c) {
     if (c?.feature !== 'charlooks' || !['lucia', 'jason'].includes(c.character)) return null;
+    if (c.look === 'sliders') return {label: T(`${whoName(c.character)}: ${nf.format(c.sliders || 0)} body ${c.sliders === 1 ? 'slider' : 'sliders'}`), value: T('Experimental')};
     const m = /^(.+) look \((?:Lucia|Jason)\)$/.exec(String(c.label || ''));
     return {label: c.look === 'restore' || !m ? T(c.character === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back') : T(`${whoName(c.character)} will look like ${m[1]}`),
       value: T(c.look === 'restore' ? 'Experimental' : (c.parts || []).includes('outfit') ? 'With her clothes' : c.tested === true ? 'Experimental' : c.players === true ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')};
@@ -17088,6 +17188,7 @@
   }
   // the studio's search box, and Escape out of a part list
   document.addEventListener('input', e => {             // 1.57.0 PLATES: the plate pictures' search
+    if (e.target?.dataset?.clSlider !== undefined && e.target.type === 'range') { onCharLooksSlider(e.target, false); return; }   // Character looks: a body slider's amount, while dragging (My Mods)
     const el = e.target;
     if (!el.matches?.('[data-ge-plq]')) return;
     S.ga.ge.plq = el.value;
@@ -28909,6 +29010,7 @@
     if (el.dataset.bb !== undefined && el.type === 'radio') onBarber(el);   // the Barber
     if (el.dataset.nl !== undefined && el.type === 'radio') onNails('nl-pick', el);   // the nail salon
     if (el.dataset.clPart !== undefined && el.type === 'checkbox') onCharLooksPart(el);   // Character looks: which parts
+    if (el.dataset.clSlider !== undefined && el.type === 'range') onCharLooksSlider(el, true);   // Character looks: a body slider let go
     if (el.dataset.consQ !== undefined) { onConsCount(el, true); return; }   // a consumable's count (1.58.x), left: as typed, or back
     if (el.dataset.consExp !== undefined) {        // the Consumables tab's Experimental switch (this browser): never-seen pocket items
       consExpSet(el.checked);
