@@ -55,7 +55,7 @@ ORANGE MASCOT (1.57.0, GitHub #297, xlukesmashx-dot on an Xbox)
   suit and the tail are now refused (tryonpieces NOT SHOWN ON XBOX, outfiteditor 'not_shown'), and the look, now "Mascot
   with the orange head", is Jason's own Mascot outfit (outfitdata j-9dc7a0b3: suit 6df7e091, paws ecd49679, shoes
   37d14207, tail 918a3c27, as the game wears them) with the orange head, another colour of the outfit's own head model
-  (garmentfamilies). The same shape as the Eagle mascot. This mix is not tested on a console (combo 'orange_head').
+  (its garment family). The same shape as the Eagle mascot. This mix is not tested on a console (combo 'orange_head').
 
 IDEAS NOT USED
   Two pieces at one wardrobe slot (a second pair of trousers, a mask over a ski mask): 'slot_clash', which hid a whole
