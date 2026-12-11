@@ -33,7 +33,8 @@ READERS = {'items.py': {'catalog'}, 'equip.py': {'resolve'}, 'outfiteditor.py': 
            'hideoutwatches.py': {'read'},     # 1.51.0: the watch names the hideout watch repair shows
            'itemcode.py': {'describe', 'lookup'},   # 1.57.0: Add by item code's name for a code, for the page only
            'garmentnames_i18n.py': {'names', 'coverage'},   # 1.52.0: the names in the page's other languages
-           'mmchar.py': {'name'}}   # 1.57.0: Character glitches (expcodes' fork) names a kit for the page and the log, nothing else
+           'mmchar.py': {'name'},   # 1.57.0: Character glitches (expcodes' fork) names a kit for the page and the log, nothing else
+           'storyblock.py': {'_label'}}   # 1.58.0: the names Stuck story missions shows (read only; the log uses the catalogue's)
 
 
 class Coverage(unittest.TestCase):

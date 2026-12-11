@@ -290,6 +290,7 @@
     save_weapons_lost: 'Nothing was written: the edit would have lost or changed a weapon, finish or part the save already has. Please report it.',
     save_items_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so no items are added.',
     save_garment_worn: 'A luxury watch to remove is being worn. Take it off at a wardrobe in the game, save, and try again.',
+    save_progress_unknown: 'This save’s story progress can’t be read, so Save Garage can’t tell which missions are still to come. Nothing changed.',
     save_consumables_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so its consumables are left as they are.',
     save_ammo_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so missing ammo is left as it is.',
     save_outfits_layout: 'The saved outfits in this save aren’t laid out the way the game writes them, so Save Garage leaves all of them as they are. The rest of Wardrobe and gear still works.',
@@ -785,6 +786,7 @@
       fix: {go: {tab: 'wardrobe', wd: 'tools'}, label: 'Open Tools & hair'}},
     save_weapons_lost: {title: 'Save Garage stopped to keep your guns', why: null, steps: [PB_SAFE, 'Undo the gun edits, then save again.', PB_SUPPORT]},
     save_garment_worn: {tone: 'warn', title: 'A watch to remove is being worn', why: null, steps: ['In the game, take the watch off at a wardrobe.', 'Save in the game, then download again.', 'Try again.']},
+    save_progress_unknown: {tone: 'warn', title: 'Story progress can’t be read', why: null, steps: ['Turn off Stuck story missions on the Completion tab.', 'Save in the game, then download again.', 'Try again.']},   // storyblock.py, 1.58.0
     // sending back
     upload_failed: {title: 'Sending didn’t finish', why: 'The PS5 and this computer lost touch while sending. Your backup is safe.',
       steps: ['Keep the PS5 on its home screen.', PB_NETWORK + ' A cable helps.', 'Send again.'], fix: {retry: true}, help: ['send', 'nw']},
@@ -3915,9 +3917,11 @@
   const siCount = c => c?.shopIntros?.mark ? 1 : 0;
   // the shooting range rewards pick (rangerewards.py, 1.57.0): one change
   const rrCount = c => c?.rangeRewards?.give ? 1 : 0;
-  const compCount = (c, file) => partCount(c) + meCount(c) + sfCount(c) + hwCount(c) + hpCount(c) + siCount(c) + rrCount(c) + (c?.awards ? 1 : 0) + cheatPick(c?.cheats, S.comp[file]?.cheats).filter(Boolean).length;
+  // the stuck story mission fix (storyblock.py, 1.58.0): one change per mission
+  const sbCount = c => (c?.storyBlock?.missions || []).length;
+  const compCount = (c, file) => partCount(c) + meCount(c) + sfCount(c) + hwCount(c) + hpCount(c) + siCount(c) + rrCount(c) + sbCount(c) + (c?.awards ? 1 : 0) + cheatPick(c?.cheats, S.comp[file]?.cheats).filter(Boolean).length;
   // what the checklist preview works with: the cheats, the missed events and the story fixes change no 100% line, so they're left out of it
-  const checklistPicks = c => Object.fromEntries(Object.entries(c || {}).filter(([k]) => k !== 'cheats' && k !== 'missedEvents' && k !== 'storyFixes' && k !== 'hideoutWatches' && k !== 'heistPrep' && k !== 'shopIntros' && k !== 'rangeRewards' && k !== 'awards'));
+  const checklistPicks = c => Object.fromEntries(Object.entries(c || {}).filter(([k]) => k !== 'cheats' && k !== 'missedEvents' && k !== 'storyFixes' && k !== 'hideoutWatches' && k !== 'heistPrep' && k !== 'shopIntros' && k !== 'rangeRewards' && k !== 'storyBlock' && k !== 'awards'));
   // World edits: each key is one change, except a character's object ({meter, skills, profile, vest}), where each counts,
   // and the levels and capacities ({lucia: {muscle, cardio, focus}, jason: {...}}), where each value counts
   // (1.55.0: phone contacts count one per contact put back or added)
@@ -4532,6 +4536,8 @@
         <p>Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Tested on a PS5: a Duke 1922 added this way was in the car’s trunk, and Jason took it and carried it. Only guns whose parts Save Garage has seen the game write are offered, and nothing a character already has is changed. Each gun takes a few inventory slots, up to ${nf.format((G?.itemMax ?? ITEM_SEEN) + (G?.itemHeadroom ?? ITEM_HEADROOM))} in all.</p>
         <p>Guns come without ammo: buy some in the game, or pick some up, and refill it here next time.${amounts.length === 2 ? ` Grenades and sticky bombs come with ${nf.format(amounts[0])} and ${nf.format(amounts[1])}, as many as the game gave when they were bought.` : ''} A gun the compendium doesn’t list yet is added to it too, as the game does, which can raise STANDARD ISSUE WEAPONS and the 100% figure.</p></div>`;
     if (!G) return head + '<div class="callout">This part of the save can’t be read yet.</div></div>';
+    const gearUp = sbLeft(s.file, 'jason').some(m => m.id === 'gearup')
+      ? `<div class="callout info sb-note" role="note"><p>${esc('Gear Up isn’t finished in this save. Pick all and the other bulk picks leave out the longarms the gun shop sells, so Jason has one to buy in that mission. Pick one on its own if you want it now.')}</p></div>` : '';
     // 1.53.0: on a PS5 no added gun showed up in the weapon wheel, so adding a gun row is behind this switch (kept in this browser)
     const expBar = `<div class="ga-exp-top guns-exp-top${expOn ? ' is-on' : ''}"><label class="toggle"><input type="checkbox" role="switch" id="guns-exp" data-guns-exp aria-describedby="guns-exp-help" ${expOn ? 'checked' : ''}><span class="track" aria-hidden="true"></span> <strong>Experimental</strong></label>
       <p class="note" id="guns-exp-help">${esc(GUNS_EXP_LINE)}</p></div>`;
@@ -4614,7 +4620,7 @@
         'Nothing to do here for now. To get one, buy it or pick it up in the game. A later version of Save Garage may add them.')}
       <ul class="weapons">${no.map(g => gunTile(g)).join('')}</ul></div></details>` : '';
     const adds = expOn ? `<div class="fields">${rows}</div>${copySection}${expSection}` : '';
-    return head + expBar + `${gunFind()}${finishOnly}${adds}${variantsSection(s, G)}${expOn ? standout : ''}${armory}${expOn ? left : ''}</div>`;
+    return head + expBar + `${gearUp}${gunFind()}${finishOnly}${adds}${variantsSection(s, G)}${expOn ? standout : ''}${armory}${expOn ? left : ''}</div>`;
   }
   // 1.57.0: one search for every weapon list of the Guns tab, by name, gun, type or the game's own words, in English and
   // in the page's language (gunHay, ui/garmentsearch.js): the lists stay drawn, and gunsFilter hides what doesn't match
@@ -7201,7 +7207,17 @@
       ${wd3Fold('wd3-bulk-opts', on.length ? `Options for these buttons (${on.length} on)` : 'Options for these buttons', `
         <div class="wd-bulk-switches">${WD_BULK.map(([k, label]) => `<label class="toggle"><input type="checkbox" role="switch" data-wd-${k} ${W[k] ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${label}</label>`).join('')}</div>
         <p class="note">Add everything picks every item in every category except hair, makeup and tattoos (the game’s shops manage those), plus every part for the guns the character has or gets. It leaves out the piercings the shop sells too: add the ones you want one at a time. Unlock all clothing picks every garment for Lucia and for Jason, nothing else; Saved outfits has the outfits. Both leave out story items unless you include them. A mission can get stuck when you already own its outfit: after every garment was added in Chapter 4, the first Chapter 5 mission’s wardrobe step wouldn’t open.</p>`)}
-      ${on.map(([, , warn]) => `<div class="callout danger">${warn()}</div>`).join('')}</div>`);
+      ${on.map(([, , warn]) => `<div class="callout danger">${warn()}</div>`).join('')}${sbNote(s.file)}</div>`);
+  }
+  // 1.58.0 (storyblock.py): what the bulk buttons leave out for the story, said before they are used
+  function sbNote(file) {
+    const sb = sbOf(file);
+    if (sb && sb.known && !sbLeft(file).length) return '';
+    const left = sbLeft(file);
+    return `<div class="callout info sb-note" role="note">${left.length ? `<p><span>${esc('Story missions not finished yet in this save:')}</span> <span data-no-i18n>${esc(left.map(m => m.title).join(', '))}</span></p>
+        <p>${esc('The bulk buttons leave out the clothes and guns these missions still give or sell, so a mission doesn’t get stuck on an item you already own. Pick one on its own if you want it now.')}</p>` : ''}
+        <p>${esc('Adding everything can block story missions. It is best done after finishing the story.')}</p>
+        <p class="note">${esc('Already stuck in a mission? Completion, Experiments, Stuck story missions takes its items out again.')}</p></div>`;
   }
   function wdClothingStage(s, gunsHere) {
     const W = S.wd, who = W.who, X = WDX, catNow = wdActiveCat();
@@ -9325,15 +9341,66 @@
     if (cat === 'hair' && !S.wd.hairMulti) return;      // one hairstyle per character per edit (wdSalonWarn's switch)
     // 1.56.0 (GitHub #199): Add all for one gun leaves the any-gun camos out too; with them it wrote 120 or more camos under
     // one gun, where the game keeps one. 1.57.0: and stays within what the game keeps on a gun (wdGearBulk)
+    // 1.58.0 (storyblock.py): a category's Add all too leaves out what a story mission not finished yet gives or sells
+    const pend = sbPend(file, who), added = [];
+    let held = 0;
     const add = (c, g, shown) => {
       const list = (shown ? wdFiltered : wdOffered)(file, who, c, g);
       for (const e of c === 'gear' ? wdGearBulk(file, who, g, shown ? list : list.filter(wdBulkOK)) : list)
-        if (shown ? !e.tg.includes('anycamo') : wdBulkOK(e)) wdSet(file, who, e, c === 'gear' ? g : e.k === 'weapon_kit' ? e.g?.[0] : '', true);
+        if (shown ? !e.tg.includes('anycamo') : wdBulkOK(e)) {
+          if (pend.has(e.id)) { held++; continue; }
+          const gg = c === 'gear' ? g : e.k === 'weapon_kit' ? e.g?.[0] : '', key = wdKey(who, e.id, gg);
+          if (!draftOf(file).items?.[key]) added.push([key, e, gg]);
+          wdSet(file, who, e, gg, true);
+        }
     };
-    if (cat !== 'all') { add(cat, gun, true); return; }
-    add('weapons');
-    for (const g of wdGuns(file, who)) add('gear', g);
-    for (const [c] of WD_CATS) if (!WD_ADD_ALL_SKIP.has(c)) add(c);
+    if (cat !== 'all') add(cat, gun, true);
+    else {
+      add('weapons');
+      for (const g of wdGuns(file, who)) add('gear', g);
+      for (const [c] of WD_CATS) if (!WD_ADD_ALL_SKIP.has(c)) add(c);
+    }
+    const msg = sbLeftOut(held, sbTrim(file, who, added), file);
+    if (msg) toast(msg);
+  }
+  // 1.58.0 (storyblock.py; Discord, 1.57.0: avnue.alt and 9ygm found Bird in the Hand's wardrobe showing only Exit after
+  // adding all clothes, 93cu found Gear Up's gun shop with nothing left to sell after adding all guns): every bulk add
+  // (Add everything, Unlock all clothing for both, a category's Add all, the Guns tab's Pick all and Everything) leaves
+  // out the items a story mission this save hasn't finished yet still gives or sells, whatever the switches say, and
+  // says so; a pick one by one still adds one. While such a mission is left, the bulk adds also stop ROOM (300) slots
+  // under the most the game has written for one character, so the story has room for what it gives later
+  const sbOf = file => S.items[file]?.storyBlock || S.detail?.[file]?.storyBlock || S.comp?.[file]?.storyBlock || null;
+  const sbPend = (file, who) => new Set(sbOf(file)?.pending?.[who] || []);
+  const sbLeft = (file, who) => (sbOf(file)?.missions || []).filter(m => !m.done && (!who || m.items?.[who]?.length));
+  // the picks a bulk add just made, the last first, taken out again while the character would pass the room left for the
+  // story: single-row picks first (garments, cosmetics, parts), a gun or kit (several rows) only when nothing else is left
+  function sbTrim(file, who, added) {
+    const cap = sbOf(file)?.roomCap, slots = () => (who === 'lucia' ? luciaSlots(file) : jasonSlots(file)) ?? 0;
+    if (!cap || !sbLeft(file, who).length || !added.length) return 0;
+    const d = draftOf(file);
+    let over = slots() - cap, n = 0;
+    while (over > 0 && added.length) {
+      let cut = 0;
+      for (let i = added.length - 1; i >= 0 && cut < over; i--) {
+        const [key, e] = added[i];
+        if (e.k === 'weapon' || e.k === 'weapon_kit') continue;
+        if (d.items?.[key]) { delete d.items[key]; cut++; n++; }
+        added.splice(i, 1);
+      }
+      if (!cut) {
+        const [key, e, gg] = added.pop();
+        if (d.items?.[key]) { wdSet(file, who, e, gg, false); n++; }
+      }
+      over = slots() - cap;
+    }
+    return n;
+  }
+  function sbLeftOut(held, trimmed, file) {
+    const out = [];
+    if (held) out.push(held === 1 ? '1 item was left out: a story mission this save hasn’t finished yet still gives or sells it. Pick it on its own if you want it now.'
+      : `${nf.format(held)} items were left out: story missions this save hasn’t finished yet still give or sell them. Pick them one by one if you want them now.`);
+    if (trimmed) out.push(`${nf.format(trimmed)} more were left out to keep ${nf.format(sbOf(file)?.room ?? 300)} inventory slots free for what the story gives later.`);
+    return out.join(' ');
   }
   // every garment the catalogue has for each character (the wardrobe list: clothing, accessories and the game's piercings; engine items.clothing_ids)
   // A garment is one inventory row, so the picks stop where the character's inventory would pass the slots most saves
@@ -9346,19 +9413,22 @@
     return who === 'lucia' ? luciaSlots(file) : jasonSlots(file);
   }
   function wdAddClothing(file) {
-    let left = 0;
+    let left = 0, held = 0;
     for (const who of ['lucia', 'jason']) {
       const used = wdClothingSlots(file, who);   // null: the inventory's size isn't known, so no cap (as before)
       let room = used == null ? Infinity : Math.max(0, (WDX.limit ?? 4095) - used);
-      const keys = new Set(wdPicks(file, who).map(p => p.item));
+      const keys = new Set(wdPicks(file, who).map(p => p.item)), pend = sbPend(file, who);
       for (const [c, , clothing] of WD_CATS)
         if (clothing || c === 'piercings') for (const e of wdOffered(file, who, c)) {
           if (e.l !== 4 || keys.has(e.id) || !wdBulkOK(e)) continue;
+          if (pend.has(e.id)) { held++; continue; }               // 1.58.0: a story mission not finished yet gives it
           if (room <= 0) { left++; continue; }
           wdSet(file, who, e, '', true); keys.add(e.id); room--;
         }
     }
-    if (left) toast(`${nf.format(left)} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within ${nf.format(WDX.limit ?? 4095)} slots.`);
+    const msg = [left ? `${nf.format(left)} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within ${nf.format(WDX.limit ?? 4095)} slots.` : '',
+                 sbLeftOut(held, 0, file)].filter(Boolean).join(' ');
+    if (msg) toast(msg);
   }
   // re-render the section after a change of picks; a click on a single box only touches its row and the counts
   function wdRender(full) {
@@ -18872,6 +18942,38 @@
         ${heistIntel(s, C, exp)}</div>`;
   }
 
+  // ---- stuck story missions (engine/storyblock.py, 1.58.0; Discord, 1.57.0: Bird in the Hand's wardrobe showing only
+  // Exit after all clothes were added, Gear Up's gun shop with nothing to sell after all guns were added). GET
+  // /api/completion carries 'storyBlock'; picks go in draftOf(file).completion.storyBlock as {missions: [ids]} and change
+  // no 100% line. Only a mission the save hasn't finished, whose items the save already holds, is listed
+  const sbStuck = C => (C?.known ? C.missions || [] : []).filter(m => !m.done && ['lucia', 'jason'].some(w => m.owned?.[w]?.length));
+  const SB_WHAT = {guns: n => `Takes out ${nf.format(n)} of the guns this mission sells, each with its kits and parts, so the shop has one to sell again.`,
+                   clothing: n => `Takes out ${nf.format(n)} of the clothes the story gives or sells for this mission, so the game can hand them out again.`};
+  function storyBlockFix(s) {
+    const C = S.comp[s.file].storyBlock;
+    if (!C) return '<p class="note">This part of the save can’t be read yet.</p>';
+    if (!C.known) return `<div class="callout">${esc('This save’s story progress can’t be read, so Save Garage can’t tell which missions are still to come.')}</div>`;
+    const picked = new Set(draftOf(s.file).completion.storyBlock?.missions || []);
+    const who = w => w === 'jason' ? 'Jason' : 'Lucia';
+    const card = m => {
+      const owned = ['lucia', 'jason'].flatMap(w => (m.owned[w] || []).map(o => ({...o, w})));
+      const take = owned.filter(o => !o.worn && !o.carried), keep = owned.filter(o => o.worn || o.carried);
+      const list = xs => `<ul class="note" data-no-i18n>${xs.map(o => `<li>${esc(`${who(o.w)}: ${o.name}`)}</li>`).join('')}</ul>`;
+      const body = (take.length ? `<label class="toggle"><input type="checkbox" role="switch" data-act="sb-pick" data-mission="${esc(m.id)}" ${picked.has(m.id) ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Remove them</label>
+          <span class="note">${esc(SB_WHAT[m.kind === 'guns' ? 'guns' : 'clothing'](take.length))}</span>
+          <details class="sb-details"><summary>Show details</summary>${list(take)}</details>` : '')
+        + (keep.length ? cp3Problem(esc(`${nf.format(keep.length)} of them stay: they are being worn or carried.`),
+            esc('Take them off or put them away in the game, save, then download the save again.')) + list(keep) : '')
+        + (picked.has(m.id) ? '<span class="note">Will be removed. Save edits to apply it. Then play the mission again from its start.</span>' : '');
+      return `<div class="field"><div class="name"><span data-no-i18n>${esc(m.title)}</span>${take.length ? ` ${riskTag('experimental')}` : ''}<span class="help">${esc(`Chapter ${m.chapter}, not finished in this save.`)}</span></div>
+          <div class="inputs">${body}</div></div>`;
+    };
+    const list = sbStuck(C);
+    return `<div class="group"><div class="section-head"><h3>Stuck story missions</h3>${riskTag('experimental')}
+        <p><span>For a story mission that can’t go on because the clothes or guns it gives or sells are already owned, usually after adding everything: Bird in the Hand’s wardrobe showing only Exit, or nothing left to buy in Gear Up’s gun shop.</span> <span>Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.</span></p></div>
+        <div class="fields">${list.length ? list.map(card).join('') : '<p class="note">No story mission this save hasn’t finished has its items owned already.</p>'}</div></div>`;
+  }
+
   // ---- gang hideout watches (engine/hideoutwatches.py, issue #116): a hideout that keeps saying its key items aren't all
   // collected, with only a luxury watch left, while the character already owns that watch (a bulk add). The repair takes
   // the watch out of the wardrobe so the pickup can give it again. GET /api/completion carries 'hideoutWatches'; picks
@@ -19119,6 +19221,7 @@
     const hp = C.heistPrep, hpOk = !!hp?.towers?.canRaise, hpIntel = !!hp?.intel?.canAdd;
     const si = C.shopIntros, siPick = !!d.shopIntros?.mark;
     const rr = C.rangeRewards, rrPick = !!d.rangeRewards?.give;
+    const sbC = C.storyBlock, sbOk = sbStuck(sbC).some(m => m.canFix), sbPick = !!d.storyBlock?.missions?.length;
     const stLeft = C.stunts ? stuntTicksLeft(s.file) : 0, stPick = !!S.stuntTick[s.file]?.size, stAgain = !!C.again?.stuntTicks;
     return `<section class="cp3-exp" aria-labelledby="cp3-exp-h">
         <div class="cp3-exp-head"><h3 id="cp3-exp-h">Experiments</h3>${expMark()}</div>
@@ -19129,6 +19232,7 @@
         ${sm ? cp3Fold('compTasks', S.keep.compTasks || d.sidemissions, 'Record optional tasks', exp ? `${nf.format(sm.count?.offered || 0)} on offer now` : 'Only with Experimental on', optionalTasks(s), !!d.sidemissions) : ''}
         ${g ? cp3Fold('compGangs', S.keep.compGangs || d.gangs?.clear_found, 'Clear gang operations already found', exp ? (gOk === 1 ? '1 can be cleared' : `${nf.format(gOk)} can be cleared`) : 'Only with Experimental on', gangClear(s), !!d.gangs?.clear_found?.length) : ''}
         ${cp3Fold('compFixes', S.keep.compFixes ?? sfOk, 'Story fixes', !sf || sf.problem ? '' : sfOk ? 'A fix is offered for this save' : 'No fix needed for this save', storyFixes(s), sfPick)}
+        ${cp3Fold('compStoryBlock', S.keep.compStoryBlock ?? (sbOk || sbPick), 'Stuck story missions', !sbC || !sbC.known ? '' : sbOk ? 'A fix is offered for this save' : 'No fix needed for this save', storyBlockFix(s), sbPick)}
         ${cp3Fold('compWatches', S.keep.compWatches ?? (hw?.offered || hwKeys), 'Gang hideout watches', !hw || hw.problem ? '' : hw.offered || hwKeys ? 'A repair is offered for this save' : 'No repair needed for this save', `${hideoutWatches(s)}`, hwPick)}
         ${C.collectibles ? cp3Fold('compMagStyles', S.keep.compMagStyles ?? (msPick || !!ms?.toUnlock), 'Magazine styles', ms?.toUnlock ? 'Styles can be unlocked in the stores in this save' : msOk ? 'Scans can be put back in this save' : 'No repair needed for this save', magStyleExperiments(s), msPick) : ''}
         ${C.collectibles ? cp3Fold('compCollExp', S.keep.compCollExp ?? cePick, 'Card sets and Wyman’s shells', cbOk ? 'Cards can be put back on the map in this save' : ceOk ? 'An undo is offered for this save' : '', collectibleExperiments(s), cePick) : ''}
@@ -21436,7 +21540,7 @@
     fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events',
-    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
+    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badRequestMessage(part, field) {
     const p = String(part);
@@ -23040,6 +23144,7 @@
       ...(cp.heistPrep?.intel ? [{label: 'Story fix: Monty’s intel (The Cartel Heist)', value: '', newValue: 'added'}] : []),
       ...(cp.shopIntros?.mark ? [{label: 'Mod shop intros seen (experimental)', value: S.comp[s.file]?.shopIntros?.seen ?? '', newValue: S.comp[s.file]?.shopIntros?.shops?.length ?? 'all'}] : []),
       ...(cp.rangeRewards?.give ? [{label: 'Shooting range rewards given (experimental)', value: S.comp[s.file]?.rangeRewards?.given ?? '', newValue: S.comp[s.file]?.rangeRewards?.total ?? 'all'}] : []),
+      ...(cp.storyBlock?.missions || []).map(id => ({label: 'Stuck mission fix: ' + (S.comp[s.file]?.storyBlock?.missions?.find(m => m.id === id)?.title || id), value: '', newValue: 'its items removed'})),
       ...(cp.hideoutWatches?.locations || []).map(o => ({label: 'Hideout watch repair: ' + (S.comp[s.file]?.hideoutWatches?.locations?.find(x => x.owner === o)?.label || o), value: '', newValue: 'watch removed'})),
       ...Object.entries(cp.hideoutWatches?.watches || {}).filter(([, v]) => v.length).map(([o, v]) => ({label: 'Hideout watch repair: ' + (S.comp[s.file]?.hideoutWatches?.locations?.find(x => x.owner === o)?.label || o), value: '', newValue: v.length + ' watches removed'})),
       ...cheatReview(cp.cheats, S.comp[s.file]?.cheats)].filter(Boolean);
@@ -23839,6 +23944,13 @@
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
+    if (a === 'sb-pick') {                      // a stuck story mission's items out, or not (storyblock.py, 1.58.0)
+      const d = draftOf(S.slot).completion, id = b.dataset.mission, sb = d.storyBlock || (d.storyBlock = {missions: []});
+      sb.missions = (sb.missions || []).filter(x => x !== id).concat(b.checked ? [id] : []);
+      if (!sb.missions.length) delete d.storyBlock;
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
     if (a === 'hw-pick') {                      // repair a stuck hideout's watch, or take it back (hideoutwatches.py)
       const d = draftOf(S.slot).completion, key = b.dataset.loc, hw = d.hideoutWatches || (d.hideoutWatches = {locations: []});
       hw.locations = (hw.locations || []).filter(x => x !== key).concat(b.checked ? [key] : []);
@@ -23886,22 +23998,25 @@
       const s = slotOf(S.slot), d = draftOf(s.file), chars = S.detail[s.file]?.guns?.characters || [];
       for (const k of ARMORY) setArmory(d, k, a === 'guns-complete' && k !== 'named');
       const addGuns = a === 'guns-complete-clear' || gunsExpOn(s.file);       // new gun rows only with the Experimental switch on
+      let held = 0;
       for (const c of chars) {
         if (c.problem || !addGuns) continue;
-        setGunPick(d, 'verified', c.key, a === 'guns-complete' ? (c.offered || []).map(g => g.id) : []);
-        setGunPick(d, 'experimental', c.key, a === 'guns-complete' ? (c.experimental || []).map(g => g.id) : []);
+        const pend = sbPend(s.file, c.key), ok = g => !pend.has(g.id) || (held++, false);   // 1.58.0: storyblock.py
+        setGunPick(d, 'verified', c.key, a === 'guns-complete' ? (c.offered || []).filter(ok).map(g => g.id) : []);
+        setGunPick(d, 'experimental', c.key, a === 'guns-complete' ? (c.experimental || []).filter(ok).map(g => g.id) : []);
         if (a === 'guns-complete') setGunPick(d, 'copy', c.key, []);
       }
       gvPrune(s.file);
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      if (held) toast(sbLeftOut(held, 0, s.file));
       return;
     }
     if (a === 'guns-all' || a === 'guns-none') {
       const s = slotOf(S.slot), d = draftOf(s.file), who = b.dataset.who, mode = b.dataset.gunMode || 'verified';
       const c = S.detail[s.file]?.guns?.characters?.find(x => x.key === who);
-      const list = gunModeAvail(c, mode);
+      const pend = sbPend(s.file, who), list = gunModeAvail(c, mode), held = a === 'guns-all' ? list.filter(g => pend.has(g.id)).length : 0;
       if (a === 'guns-all' && list.length) {
-        const ids = list.map(g => g.id);
+        const ids = list.filter(g => !pend.has(g.id)).map(g => g.id);   // 1.58.0: not what Gear Up still sells (storyblock.py)
         setGunPick(d, mode, who, ids);
         // Remove any overlapping IDs from the other modes for this character (a legendary kit is never a gun)
         for (const other of ['verified', 'experimental', 'copy']) {
@@ -23912,6 +24027,7 @@
       } else setGunPick(d, mode, who, []);
       gvPrune(s.file);
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      if (held) toast(sbLeftOut(held, 0, s.file));
       return;
     }
     if (a === 'bb-src' || a === 'bb-more') {     // the Barber: where the hairstyles come from, and the next page of them
