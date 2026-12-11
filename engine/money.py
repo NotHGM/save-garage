@@ -36,7 +36,7 @@ How money is stored (each part checked on a real PS5, November 2026):
   shared by both protagonists: its ledger is one running balance, so the mirror is the last entry of either of them.
   A protagonist's stats rows are found by their owner, never by their value: Lucia and Jason can hold the same amount.
 """
-import json, struct, uuid
+import contextlib, contextvars, json, struct, uuid
 
 
 def joaat(name):
@@ -122,28 +122,56 @@ ITEM_MAX = ITEM_SEEN
 ITEM_HEADROOM = 300
 
 
-def item_cap(n, most=None, headroom=None):
+# 1.57.1 (sviviid, Discord): Lucia at 5,891, over the cap, removed her unused garments and added a car for Jason in the
+# same edit, and the edit was refused: the Garage's check ran before the removal, against her 5,891, so the save never
+# went through and the count never went down. Now savedit.apply takes the removals out first, and an edit may leave an
+# inventory with as many Items entries as it had when the edit began (EDIT_START, set by savedit.apply for the whole
+# edit) when that is more than the cap: removing 100 garments makes room for 100 rows of a car in the same edit, while
+# an edit that only adds still can't take a save past the cap or past what it had.
+_EDIT_START = contextvars.ContextVar('sg_item_edit_start', default=None)
+
+
+@contextlib.contextmanager
+def edit_start(counts):
+    """For the edit inside the block: {'lucia' | 'jason': Items entries when the edit began} (item_cap's floor)."""
+    tok = _EDIT_START.set(dict(counts or {}))
+    try:
+        yield
+    finally:
+        _EDIT_START.reset(tok)
+
+
+def _start(who):
+    d = _EDIT_START.get()
+    return (d or {}).get(who, 0) if who else 0
+
+
+def item_cap(n, most=None, headroom=None, who=None):
     """The most Items entries an edit may leave a character's inventory with when it has n now: ITEM_MAX plus
-    ITEM_HEADROOM, or n when that is more, so a save is never refused for what it has already (most and headroom: a
-    module's own copies, which the tests lower)."""
+    ITEM_HEADROOM, or n when that is more, so a save is never refused for what it has already, or what `who` had when the
+    edit began (edit_start) when that is more still (most and headroom: a module's own copies, which the tests lower)."""
     most = ITEM_MAX if most is None else most
-    return max(most + (ITEM_HEADROOM if headroom is None else headroom), n)
+    return max(most + (ITEM_HEADROOM if headroom is None else headroom), n, _start(who))
 
 
-def item_over(n, add, most=None, headroom=None):
+def item_over(n, add, most=None, headroom=None, who=None):
     """True when adding `add` Items entries to an inventory of n passes item_cap. Adding none never does."""
-    return add > 0 and n + add > item_cap(n, most, headroom)
+    return add > 0 and n + add > item_cap(n, most, headroom, who)
 
 
 def item_detail(who, n, add, most=None, headroom=None):
     """item_limit's detail, for the page (app.js problemOf) and a report: 'lucia: 5492 in use, 400 to add, at most 5792'."""
-    return '%s: %d in use, %d to add, at most %d' % (who, n, add, item_cap(n, most, headroom))
+    return '%s: %d in use, %d to add, at most %d' % (who, n, add, item_cap(n, most, headroom, who))
+
+
+def _who(nth):
+    return ('lucia', 'jason')[nth] if nth in (0, 1) else None
 
 
 def _item_limit(nth, n, add):
     """SaveError('item_limit') with item_detail's detail, for the inventory nth (0 Lucia, 1 Jason)."""
     e = SaveError('item_limit')
-    e.detail = item_detail(('lucia', 'jason')[nth] if nth in (0, 1) else 'inventory %d' % nth, n, add)
+    e.detail = item_detail(_who(nth) or 'inventory %d' % nth, n, add)
     return e
 
 
@@ -788,7 +816,7 @@ def _set_account(txt, nth, kind, target):
         cur = next((x for x in boxes if x['box'] == box), None)
         if amount and (cur is None or cur['money_row'] is None):
             need += 1 if cur else 2
-    if item_over(v['items_n'], need):
+    if item_over(v['items_n'], need, who=_who(nth)):
         raise _item_limit(nth, v['items_n'], need)
     if own is not None:         # only a box's first row is spent: extra rows under an own box (not the 85,000 box's stacks) are emptied
         zero.update({r: (v['qty'][r], 0) for x in boxes if x['box'] in own and x['box'] != STACK_BOX
@@ -841,7 +869,7 @@ def _set_stash(txt, nth, target):
         amount = min(x['cap'], rem); rem -= amount
         if amount and x['money_row'] is None:
             need += 1
-    if item_over(v['items_n'], need):
+    if item_over(v['items_n'], need, who=_who(nth)):
         raise _item_limit(nth, v['items_n'], need)
     zero = {r: (v['qty'][r], 0) for x in boxes for r in x['rows'][1:] if v['qty'][r]}
     if zero:
@@ -883,7 +911,7 @@ def _set_pending(txt, nth, target):
         return txt
     if not target:
         return txt
-    if item_over(v['items_n'], 1):
+    if item_over(v['items_n'], 1, who=_who(nth)):
         raise _item_limit(nth, v['items_n'], 1)
     txt, root_idx = _parent_index(txt, nth, v['guid'][pend['root_row']])
     txt, _, _ = _add_row(txt, nth, _inventory(txt, nth), root_idx, MONEY_CAT, PENDING_SLOT, target)

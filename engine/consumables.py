@@ -263,7 +263,7 @@ def apply(b, choice):
             elif st.rows[h]['qty'] < MOST[h]:
                 raise_[st.rows[h]['pos']] = (st.rows[h]['qty'], MOST[h])
         if raise_ or add:
-            if money.item_over(len(st.view['items']), len(add), ITEM_MAX, ITEM_HEADROOM):
+            if money.item_over(len(st.view['items']), len(add), ITEM_MAX, ITEM_HEADROOM, who):
                 raise fl.FeatureError('item_limit', money.item_detail(who, len(st.view['items']), len(add), ITEM_MAX, ITEM_HEADROOM))
             plans[who] = (st, raise_, add)
     if not plans:

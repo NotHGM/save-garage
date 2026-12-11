@@ -252,7 +252,7 @@ ITEM_LIMIT, ITEM_RESERVE, ITEM_MAX, ITEM_HEADROOM = money.ITEM_LIMIT, money.ITEM
 def _item_check(who, n, add):
     """Refuses with item_limit (its detail saying who has how many) when adding `add` Items entries to n passes
     money.item_cap, with this module's ITEM_MAX and ITEM_HEADROOM."""
-    if money.item_over(n, add, ITEM_MAX, ITEM_HEADROOM):
+    if money.item_over(n, add, ITEM_MAX, ITEM_HEADROOM, who):
         raise fl.FeatureError('item_limit', money.item_detail(who, n, add, ITEM_MAX, ITEM_HEADROOM))
 _HEX = re.compile(r'(?:0x)?([0-9a-fA-F]{8})')
 _HIST = re.compile(r'0x[0-9a-f]{8}')

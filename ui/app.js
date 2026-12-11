@@ -987,7 +987,7 @@
     if (raw === 'save_police_spec_conflict') p.why = gaPspecWhy(e.detail) || p.why;
     // item_limit: who has how many, what the edit adds and the most Save Garage writes (engine money.item_detail)
     const il = raw === 'save_item_limit' && itemLimitDetail(e.detail);
-    if (il) p.why = itemFullText(il.who, il.have, il.add, il.cap, true);
+    if (il) p.why = itemFullText(il.who, il.have, il.add, il.cap, true, il.cars);
     // how far off this computer's clock is, when the backup service's answer had a Date (relayworker.describe_skew)
     const skew = code === 'backup_clock' && /clock is about (\d+) (minutes|hours|days) (ahead|behind)/.exec(e.detail || '');
     if (skew) p.why += ` This computer’s clock is about ${skew[1]} ${skew[2]} ${skew[3]}.`;
@@ -1155,16 +1155,20 @@
   const itemNum = n => Number(n).toLocaleString('en-US');
   // what a refusal or the HUD says when an edit doesn't fit: who has how many, what it adds, the most, how to make room
   // (Remove owned clothing, Wardrobe and gear > Tools & hair). save: the engine's refusal (This edit), else picks.
-  const itemFullText = (who, have, add, cap, save = false) => [
+  // cars: the adds include a vehicle's rows (1.57.1, sviviid: a car for Jason refused because "Lucia" was full read as a
+  // mistake): every vehicle is in Lucia's inventory in the save (engine garage.VEHICLES_NOTE)
+  const itemFullText = (who, have, add, cap, save = false, cars = false) => [
     who === 'jason' ? `Jason has ${itemNum(have)} items.` : `Lucia has ${itemNum(have)} items.`,
     `${save ? 'This edit adds' : 'These picks add'} ${itemNum(add)}, and Save Garage writes at most ${itemNum(cap)} for ${who === 'jason' ? 'him' : 'her'}.`,
+    ...(cars && who === 'lucia' ? [CARS_IN_LUCIA] : []),
     who === 'jason' ? 'To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.'
       : 'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.'].join(' ');
   const itemExpText = (who, slots, tested) => [
     `With these picks ${who === 'jason' ? 'Jason' : 'Lucia'} would have ${itemNum(slots)} items, more than the ${itemNum(tested)} any save is known to have loaded on a PS5.`,
     'If the game doesn’t load the save, click Put the originals back on the Send back step to undo it.'].join(' ');
   // the engine's item_limit detail (money.item_detail): 'lucia: 5492 in use, 400 to add, at most 5792'
-  const itemLimitDetail = d => { const m = /\b(lucia|jason): (\d+) in use, (\d+) to add, at most (\d+)/.exec(String(d || '')); return m ? {who: m[1], have: +m[2], add: +m[3], cap: +m[4]} : null; };
+  const itemLimitDetail = d => { const m = /\b(lucia|jason): (\d+) in use, (\d+) to add, at most (\d+)/.exec(String(d || '')); return m ? {who: m[1], have: +m[2], add: +m[3], cap: +m[4], cars: /vehicles of both characters/.test(String(d))} : null; };
+  const CARS_IN_LUCIA = 'Every vehicle, Jason’s too, is kept in Lucia’s inventory in the save, so cars count against her items.';
   const IPV4_KEY = 'save-garage-ipv4-send';     // IPv4 send-back (issue #48), on or off, kept across starts
   const GLOBAL_IPV6_KEY = 'save-garage-global-ipv6';   // global IPv6 send-back (issue #56), on or off, kept across starts
   // the panels opened or closed by hand (<details data-keep>: advanced and experimental options, More help), kept across starts
@@ -3656,6 +3660,7 @@
     if (a.gunGear && typeof a.gunGear === 'object') d.gunGear = {remove: Object.fromEntries((a.gunGear.remove || []).map(p => [ggRmKey(p), p])),
       use: Object.fromEntries((a.gunGear.use || []).map(p => [ggRmKey(p), p])),
       reset: Object.fromEntries((a.gunGear.reset || []).map(p => [`${p.owner}|${p.gun}`, p]))};   // saved with items taken out from under a gun
+    if (Array.isArray(a.slotsCleanup?.bankRows) && a.slotsCleanup.bankRows.length) d.slotsCleanup = {bankRows: [...a.slotsCleanup.bankRows]};   // saved with the unused bank rows out
     if (a.removeClothing) d.removeClothes = {all: [...(a.removeClothing.all || [])], pick: Object.fromEntries((a.removeClothing.remove || []).map(p => [`${p.owner}:${p.item}`, p]))};
     if (a.fixVariants === true) d.fixVariants = true;              // saved with the weapon variants made equippable
     if (Array.isArray(a.fixInventory?.characters)) d.fixInventory = [...a.fixInventory.characters];   // saved with an inventory repaired
@@ -3726,6 +3731,7 @@
                            raw: Object.values(d.raw || {}), completion: JSON.parse(JSON.stringify(d.completion || {})), guns: JSON.parse(JSON.stringify(d.guns || {})),
                            ...(wdCount(d.items) ? {items: {add: Object.values(d.items)}} : {}), ...(rmCount(d.removeItems) ? {removeItems: {remove: Object.values(d.removeItems)}} : {}),
                            ...(rcCount(d.removeClothes) ? {removeClothing: rcEdit(d.removeClothes)} : {}),
+                           ...(scCount(d.slotsCleanup) ? {slotsCleanup: {bankRows: [...d.slotsCleanup.bankRows]}} : {}),
                            ...(ggCount(d.gunGear) ? {gunGear: ggEdit(d.gunGear)} : {}),
                            ...(d.fixVariants ? {fixVariants: true} : {}),
                            ...(fiCount(d.fixInventory) ? {fixInventory: {characters: [...d.fixInventory]}} : {}),
@@ -3805,7 +3811,7 @@
   const gunCount = g => ['lucia', 'jason'].reduce((n, w) => n + gunPicksOf(g, w).length, 0) + armoryCount(g) + legendaryCount(g)
     + (Array.isArray(g?.standout) ? g.standout.length : 0);
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
-                         + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gaCount(d.garage)
+                         + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gaCount(d.garage)
                          + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + fiCount(d.fixInventory) + mcCount(d.mmChar)
                          + consCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
@@ -3824,8 +3830,9 @@
   // alone makes the save dirty and shows Save edits (they were left out here, and the bar said "Edits saved" instead)
   const rmKey = r => (r?.remove || []).map(p => `${p.owner}:${p.item}`).sort().join(',');
   const rcKey = r => [...(r?.all || [])].sort().join(',') + '/' + rmKey(r);    // Remove owned clothing ({all, remove}), the same way
+  const scKey = c => scCount(c) ? '/sc:' + [...c.bankRows].sort().join(',') : '';   // the unused bank rows out (1.57.1)
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
-    + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
+    + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
     + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + gunsKey(e?.consumables) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',');          // consumables' and missing ammo's picks have the guns' shape {who: [ids]}; outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
@@ -3844,7 +3851,7 @@
     const out = {...d};
     for (const k of DRAFT_PARTS) if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {};
     if (out.fixInventory != null && !Array.isArray(out.fixInventory)) delete out.fixInventory;
-    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'charLooks', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
+    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'charLooks', 'slotsCleanup', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
     if (out.garage?.add && typeof out.garage.add === 'object') gaPspecClean(out.garage);   // a 1.56.0 police spec pick also called (1.57.0)
     try { norm(draftList(out)); editCount(out, ''); } catch { return null; }
     return out;
@@ -6829,6 +6836,9 @@
     const all = [...(r?.all || [])], remove = Object.values(r?.pick || {}).filter(p => !all.includes(p.owner));
     return {...(all.length ? {all} : {}), ...(remove.length ? {remove} : {})};
   };
+  // Inventory slots' cleanup (1.57.1, invslots.py, staged as a slotsCleanup edit; experimental): {bankRows: [who]}
+  const scCount = c => (Array.isArray(c?.bankRows) ? c.bankRows.length : 0);
+  const scReview = (c, file) => (c?.bankRows || []).map(k => ({label: k === 'jason' ? 'Unused bank rows taken out (Jason)' : 'Unused bank rows taken out (Lucia)', value: '', newValue: S.items[file]?.slots?.[k]?.bankRows || 'all'}));
   // the Review panel's lines for both (1.53.0, issue #129: they were counted and saved but not listed), named as the
   // engine's log names them; a character's "remove all" counts what the engine offers for it
   const rmReview = r => ['lucia', 'jason'].map(k => [k, Object.values(r || {}).filter(p => p.owner === k).length]).filter(([, n]) => n)
@@ -6947,6 +6957,8 @@
     if (rem?.count) avail++;
     if (Object.values(d.removeItems || {}).some(x => x.owner === who)) staged++;
     if (R?.removableClothing?.[who]?.count) avail++;
+    if (R?.slots?.[who]?.bankRows) avail++;
+    if (d.slotsCleanup?.bankRows?.includes(who)) staged++;
     if (d.removeClothes?.all?.includes(who) || Object.values(d.removeClothes?.pick || {}).some(x => x.owner === who)) staged++;
     const v = R?.variantStates;
     if (v && !v.problem && (v.count || v.garments || v.stale)) avail++;
@@ -7002,7 +7014,7 @@
   function wd3Who(s, who) {
     const X = WDX, card = k => {
       const ck = wdChar(s.file, k), n = wdPickCount(s.file, k);
-      const slots = ck && !ck.problem ? (k === 'lucia' ? luciaSlots(s.file) : ck.items + wdEstimate(s.file, k).rows + consRows(s.file, 'jason') + missingAmmoRows(s.file, 'jason') + ofRows(s.file, 'jason')) : null;
+      const slots = ck && !ck.problem ? (k === 'lucia' ? luciaSlots(s.file) : jasonSlots(s.file)) : null;
       return `<button type="button" class="wd-who-card wd3-who-card${who === k ? ' is-on' : ''} is-${k}" data-act="wd-who" data-who="${k}" aria-pressed="${who === k}">
         <img class="wd-who-bg" src="art/${k}-portrait-1200.webp" alt="" aria-hidden="true" decoding="async">
         <span class="wd-who-inner">
@@ -7068,7 +7080,7 @@
   // what the labels on the items mean, folded (1.53.0: it was always open under the list)
   const wdLegend = () => wd3Fold('wd3-legend', 'What the labels mean', `<dl class="wd-legend">${Object.keys(WD_TAG).map(t => `<div><dt>${wdTag(t)}</dt><dd>${WD_LEGEND[t]}</dd></div>`).join('')}</dl>`);
   function wdToolsStage(s, who) {
-    const fixes = [wdRemoveShops(s, who), wdRemoveClothes(s, who), wdFixVariants(s), wdFixInventory(s, who)].filter(Boolean).join('');
+    const fixes = [wdSlotsPanel(s, who), wdRemoveShops(s, who), wdRemoveClothes(s, who), wdFixVariants(s), wdFixInventory(s, who)].filter(Boolean).join('');
     return wd3Intro('wrench', 'Add an item by its code, change hairstyles, and fix the shops and the wardrobe.', '', `<button type="button" class="link" data-act="wd-tattoos">Tattoos are under Clothing &amp; style</button>`) + `<div class="wd-tools-grid">
       <section class="group wd-tool-sec">${icMain(s, who)}</section>
       <section class="group wd-tool-sec">${shBlock(s, true)}</section>
@@ -7177,6 +7189,44 @@
         ${rem.byKind?.piercing ? `<p class="note">Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game. ${riskTag('experimental')}</p>` : ''}
         ${rem.wornOnly ? `<p class="note">${esc(`${nf.format(rem.wornOnly)} of these tattoos are still worn with no row left: an earlier Remove took the row and left the part the game wears.`)}</p>` : ''}
         ${salonDetails(s, who)}</div>`;
+  }
+  // Inventory slots (1.57.1, sviviid on Discord; engine invslots.py, GET /api/items 'slots'): Lucia had 5,891 items, past
+  // the most Save Garage writes, and nothing said what they were, so removing clothing looked like the only way and never
+  // seemed enough. What takes the character's slots, by group, the most first, with the count after the picks; the ways
+  // to free some; and, where the save has them, the bank rows the game never spends from (another editor's
+  // "$1,000,000,000" bank), which the cleanup takes out (staged as d.slotsCleanup, experimental)
+  const SLOT_GROUPS = {clothing: 'Clothing', looks: 'Hair, make-up, tattoos and other wardrobe items', weapons: 'Weapons, their kits and parts',
+    vehicles: 'Vehicles and properties (both characters’)', money: 'Money (bank and cash)', other: 'Other items (pockets, collectibles, phone)'};
+  const slotsGoBtn = who => `<button type="button" class="btn small" data-act="slots-go" data-who="${who}">${ic('search')}See what takes the slots</button>`;
+  function wdSlotsPanel(s, who) {
+    const c = S.items[s.file]?.slots?.[who];
+    if (!c || c.problem || !c.groups) return '';
+    const d = draftOf(s.file), on = !!d.slotsCleanup?.bankRows?.includes(who), cap = itemCap(c.items, WDX?.max, WDX?.headroom);
+    const now = who === 'lucia' ? luciaSlots(s.file) : jasonSlots(s.file);
+    const rows = Object.entries(c.groups).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
+      .map(([k, n]) => `<li><span>${esc(SLOT_GROUPS[k] || k)}</span><b class="fig" data-no-i18n>${nf.format(n)}</b></li>`).join('');
+    const bank = c.bankRows ? `<div class="wd-slots-bank"><h4 class="h5">Unused bank rows ${riskTag('experimental')}</h4>
+        <p class="note">${esc(`${nf.format(c.bankRows)} money rows sit under one of BuckMe’s boxes, left by another editor’s money. The game never spends from them.`)}
+          ${esc(`Taking them out frees about ${nf.format(c.bankRows)} slots. BuckMe then shows $${nf.format(c.bankAfter)} instead of $${nf.format(c.bankNow)}: the money the game can spend.`)}</p>
+        <div class="row"><button class="btn${on ? ' quiet' : ''}" type="button" data-act="sc-bank" data-who="${who}" aria-pressed="${on}">${ic(on ? 'restore' : 'trash')}${on
+          ? 'Keep the bank rows' : esc(`Take out the unused bank rows (${nf.format(c.bankRows)})`)}</button></div></div>` : '';
+    return `<div class="wd-foot wd-slots" id="wd-slots" data-who="${who}"><h3 class="h4">Inventory slots</h3>
+        <p class="note">${esc(who === 'jason' ? `Jason has ${nf.format(c.items)} items, and Save Garage writes at most ${nf.format(cap)}.` : `Lucia has ${nf.format(c.items)} items, and Save Garage writes at most ${nf.format(cap)}.`)}${now != null && now !== c.items ? ` ${esc(`With the picks: ${nf.format(now)}.`)}` : ''}</p>
+        <ul class="wd-slots-list">${rows}</ul>
+        ${who === 'lucia' && c.groups.vehicles ? `<p class="note">${esc(CARS_IN_LUCIA)}</p>` : ''}
+        ${`<p class="note">${esc(who === 'jason' ? 'To make room, remove owned clothing he doesn’t use (below), or take items out from under his guns (Weapon parts, What this gun has in this save).' : 'To make room, remove owned clothing she doesn’t use (below), or take items out from under her guns (Weapon parts, What this gun has in this save).')}</p>`}
+        <p class="note">Save Garage never takes out story items, items being worn or items in a saved outfit.</p>
+        ${bank}</div>`;
+  }
+  // sc-bank: the unused bank rows out, or kept; slots-go: Tools & hair's Inventory slots, from a HUD's "full" warning
+  function onSlots(a, b) {
+    const s = slotOf(S.slot), who = b.dataset.who;
+    if (!s || !['lucia', 'jason'].includes(who)) return;
+    if (a === 'slots-go') { S.wd.who = who; findGo({tab: 'wardrobe', wd: 'tools', find: 'Inventory slots'}); return; }
+    const d = draftOf(s.file), list = new Set(d.slotsCleanup?.bankRows || []);
+    if (list.has(who)) list.delete(who); else list.add(who);
+    if (list.size) d.slotsCleanup = {bankRows: [...list]}; else delete d.slotsCleanup;
+    wdRender(true);
   }
   // "Remove owned clothing" (1.52.0, issue #129; engine removeclothes.py, staged as a removeClothing edit; experimental):
   // take garments back out of a character's wardrobe, all of them or the ones ticked, for a save where every garment was
@@ -8665,7 +8715,7 @@
     if (!c || c.problem) return '';
     // the whole save's size and Lucia's slots count the Garage's picks too: they go in her inventory, and in the same file
     const e = wdEstimate(s.file, who), z = editSize(s.file), n = wdPickCount(s.file, who);
-    const slots = who === 'lucia' ? luciaSlots(s.file) : c.items + e.rows + consRows(s.file, 'jason') + missingAmmoRows(s.file, 'jason') + ofRows(s.file, 'jason');
+    const slots = who === 'lucia' ? luciaSlots(s.file) : jasonSlots(s.file);
     // the most Save Garage writes for this character, and the most known to load: never less than what it has now
     const tested = itemTested(c.items, X.max), cap = itemCap(c.items, X.max, X.headroom);
     const oc = ofChar(s.file, who), lim = ofLimit(s.file), projFree = oc && !oc.problem ? Math.max(0, Math.min(lim, ofLeft(s.file, who))) : null;
@@ -8685,7 +8735,7 @@
     ].filter(Boolean);
     const warn = [];
     if (z.limit && z.add && z.size > z.limit) warn.push(`<div class="callout danger">${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take. Pick fewer items, or add them to a manual save instead.`)}</div>${autosaveNote(s.file)}`);
-    if (slots > cap) warn.push(`<div class="callout danger">${esc(itemFullText(who, c.items, slots - c.items, cap))}</div>`);
+    if (slots > cap) warn.push(`<div class="callout danger">${esc(itemFullText(who, c.items, slots - c.items, cap, false, who === 'lucia' && gaEstimate(s.file).rows > 0))} ${slotsGoBtn(who)}</div>`);
     else if (slots > tested && slots > c.items) warn.push(`<div class="callout">${riskTag('experimental')} <span>${esc(itemExpText(who, slots, tested))}</span></div>`);
     else if (slots > X.limit) warn.push(`<div class="callout">${esc(`More than the ${nf.format(X.limit)} slots most saves stay under. The game itself has saved ${nf.format(ITEM_SEEN)} for one character in a save nobody had edited, so this many loads.`)}</div>`);
     return warnOnly ? warn.join('') : `<div class="wd-stats ga-hud">${tiles.join('')}</div>`;
@@ -9059,8 +9109,7 @@
   function wdClothingSlots(file, who) {
     const c = wdChar(file, who);
     if (!c || c.problem) return null;
-    return who === 'lucia' ? luciaSlots(file)
-      : c.items + wdEstimate(file, who).rows + consRows(file, who) + missingAmmoRows(file, who) + ofRows(file, who);
+    return who === 'lucia' ? luciaSlots(file) : jasonSlots(file);
   }
   function wdAddClothing(file) {
     let left = 0;
@@ -9092,7 +9141,7 @@
         else if (m) { if (n) m.textContent = nf.format(n); else m.remove(); }
         const sub = inner?.querySelector('.wd-who-sub'), ck = wdChar(s.file, k);
         if (sub && ck && !ck.problem && WDX) {
-          const sl = k === 'lucia' ? luciaSlots(s.file) : ck.items + wdEstimate(s.file, k).rows + consRows(s.file, 'jason') + missingAmmoRows(s.file, 'jason') + ofRows(s.file, 'jason');
+          const sl = k === 'lucia' ? luciaSlots(s.file) : jasonSlots(s.file);
           sub.textContent = `${nf.format(sl)} / ${nf.format(itemCap(ck.items, WDX.max, WDX.headroom))}`;
         }
       }
@@ -12427,13 +12476,29 @@
     const base = R?.size || G?.size || s?.size || 0;
     return {add, size: base + add + (add ? 16 : 0), limit: R?.sizeLimit ?? G?.sizeLimit ?? s?.sizeLimit ?? null};
   }
-  // Lucia's inventory slots after every pick: the Garage's rows and her Wardrobe rows go in the same inventory
+  // Lucia's inventory slots after every pick: the Garage's rows and her Wardrobe rows go in the same inventory. 1.57.1
+  // (sviviid): less the rows the staged removals take out (rmSlotRows), which the engine now takes out before the adds
   function luciaSlots(file) {
     const R = S.items[file], G = S.garage[file], c = R && !R.failed ? wdChar(file, 'lucia') : null;
     const base = c && !c.problem ? c.items : G && !G.failed && !G.problem ? G.items : null;
     if (base == null) return null;
     return base + (c && !c.problem && WDX ? wdEstimate(file, 'lucia').rows : 0) + (G && !G.failed && !G.problem ? gaEstimate(file).rows : 0) + consRows(file, 'lucia')
-      + missingAmmoRows(file, 'lucia') + ofRows(file, 'lucia');
+      + missingAmmoRows(file, 'lucia') + ofRows(file, 'lucia') - rmSlotRows(file, 'lucia');
+  }
+  // Jason's, the same way (no Garage rows: the vehicles are Lucia's); null when his inventory can't be read
+  function jasonSlots(file) {
+    const c = wdChar(file, 'jason');
+    if (!c || c.problem) return null;
+    return c.items + (WDX ? wdEstimate(file, 'jason').rows : 0) + consRows(file, 'jason') + missingAmmoRows(file, 'jason') + ofRows(file, 'jason') - rmSlotRows(file, 'jason');
+  }
+  // the rows a character's staged removals take out: Remove owned clothing (all of them: as many as the engine offers),
+  // the shop cosmetics' Remove, and the unused bank rows (Inventory slots, invslots.py)
+  function rmSlotRows(file, who) {
+    const d = draftOf(file), R = S.items[file], rc = d.removeClothes;
+    let n = rc?.all?.includes(who) ? R?.removableClothing?.[who]?.count || 0 : Object.values(rc?.pick || {}).filter(p => p.owner === who).length;
+    n += Object.values(d.removeItems || {}).filter(p => p.owner === who).length;
+    if (d.slotsCleanup?.bankRows?.includes(who)) n += R?.slots?.[who]?.bankRows || 0;
+    return n;
   }
 
   // live capacity HUD: vehicles, free spots, inventory slots, and size / picked edits with limits
@@ -12464,7 +12529,7 @@
     const warn = [];
     if (z.limit && z.add && z.size > z.limit) warn.push(`<div class="callout danger">${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take. Pick fewer cars and garages, or add them to a manual save instead.`)}</div>${autosaveNote(s.file)}`);
     if (cars > max) warn.push(`<div class="callout danger">${esc(`More than the ${nf.format(max)} vehicles the phone lists. Pick fewer cars.`)}</div>`);
-    if (slots != null && slots > itemMax) warn.push(`<div class="callout danger">${esc(itemFullText('lucia', have, slots - have, itemMax))}</div>`);
+    if (slots != null && slots > itemMax) warn.push(`<div class="callout danger">${esc(itemFullText('lucia', have, slots - have, itemMax, false, gaEstimate(s.file).rows > 0))} ${slotsGoBtn('lucia')}</div>`);
     else if (slots != null && slots > tested && slots > have) warn.push(`<div class="callout">${riskTag('experimental')} <span>${esc(itemExpText('lucia', slots, tested))}</span></div>`);
     return `<div class="wd-stats ga-hud">${tiles.join('')}</div>${warn.join('')}`;
   }
@@ -18090,7 +18155,11 @@
     const P = S.preview[file] || (S.preview[file] = {});
     const d = draftOf(file);
     const body = {file, stats: Object.values(d.stats), completion: checklistPicks(d.completion), guns: d.guns || {}, items: wdCount(d.items) ? {add: Object.values(d.items)} : {},
-                  garage: gaEdit(d.garage || {}) || {}};
+                  garage: gaEdit(d.garage || {}) || {},
+                  // 1.57.1: the room the removals make counts for the adds, as when saving
+                  ...(rmCount(d.removeItems) ? {removeItems: {remove: Object.values(d.removeItems)}} : {}),
+                  ...(rcCount(d.removeClothes) ? {removeClothing: rcEdit(d.removeClothes)} : {}),
+                  ...(scCount(d.slotsCleanup) ? {slotsCleanup: {bankRows: [...d.slotsCleanup.bankRows]}} : {})};
     const sig = JSON.stringify(body);
     if (sig === P.want) return;
     P.want = sig;
@@ -18123,7 +18192,7 @@
   // the warning's HTML, or '' when there is nothing to say (the preview request itself failed)
   function previewFailureCallout(failed, detail, d) {
     const code = previewFailureCode(detail), il = code === 'item_limit' && itemLimitDetail(detail);
-    const why = il ? itemFullText(il.who, il.have, il.add, il.cap, true) : code && ERR['save_' + code] || '';
+    const why = il ? itemFullText(il.who, il.have, il.add, il.cap, true, il.cars) : code && ERR['save_' + code] || '';
     if (!failed.length && !why) return '';
     const parts = failed.length ? `<span>Saving would fail because of the edits in:</span> ${failed.map(p => `<span>${esc(previewFailureLabel(p))}</span>`).join(', ')}.`
       : '<span>Each of these edits works on its own, but saving them all together would fail.</span>';
@@ -20441,7 +20510,7 @@
     const n = {money: Object.keys(d.money).length, ammo: Object.keys(d.ammo).length + gunCount(d.guns) + consCount(d.missingAmmo), consumables: consCount(d.consumables), stats: 0, all: 0};
     const feat = new Set((S.detail[S.slot]?.featured || []).flatMap(f => f.entries.map(e => `${e.group}:${e.row}`)));
     const stunt = S.stuntKeys[S.slot] || new Set();
-    n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage);
+    n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage);
     n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + clCount(d.charLooks);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, My Mods)
     n['world-lucia'] = worldWho(d.world, 'lucia'); n['world-jason'] = worldWho(d.world, 'jason');   // the Lucia and Jason columns (1.53.0)
     for (const k of Object.keys(d.stats)) n[stunt.has(k) ? 'completion' : feat.has(k) ? 'stats' : 'all']++;
@@ -21199,6 +21268,7 @@
     ['Add by item code', [W_EDIT, W_WD, 'Tools & hair'], 'add item code hash id ids 0x internal name paste outfit ids npc hair lookup', {tab: 'wardrobe', wd: 'tools', find: 'Add by item code'}],
     ['Equip item by hash', [W_EDIT, W_WD, 'Tools & hair'], 'hash code equip 0x', {tab: 'wardrobe', wd: 'tools', find: 'Equip item by hash'}],
     ['Remove owned clothing', [W_EDIT, W_WD, 'Tools & hair'], 'remove clothes take off mission merch', {tab: 'wardrobe', wd: 'tools', find: 'Remove owned clothing'}],
+    ['Inventory slots', [W_EDIT, W_WD, 'Tools & hair'], 'inventory slots full maxed out item limit room space count bank rows', {tab: 'wardrobe', wd: 'tools', find: 'Inventory slots'}],
     ['Why the salon may be stuck', [W_EDIT, W_WD, 'Tools & hair'], 'salon barber tattoo shop stuck make-up nails remove hair', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],
     ['Experimental options', [W_EDIT, W_WD], 'experimental switch untested advanced allow pieces not given hairstyles tattoos equip hash guns trunk', {tab: 'wardrobe', find: 'Experimental options'}],
     ['Garage', [W_EDIT], 'cars vehicles garage', {tab: 'garage'}],
@@ -22659,7 +22729,7 @@
     const itemList = ['lucia', 'jason'].map(k => [k, Object.values(d.items || {}).filter(p => p.owner === k).length]).filter(([, n]) => n)
       .map(([k, n]) => ({label: k === 'lucia' ? 'Items added (Lucia)' : 'Items added (Jason)', value: '', newValue: n}))
       .concat(d.fixVariants && S.items[s.file]?.variantStates?.count !== 0 ? [{label: 'Weapon variants made equippable', value: '', newValue: S.items[s.file]?.variantStates?.count || 'all'}] : [])
-      .concat(rmReview(d.removeItems), rcReview(d.removeClothes, s.file), ggReview(d.gunGear))
+      .concat(rmReview(d.removeItems), rcReview(d.removeClothes, s.file), scReview(d.slotsCleanup, s.file), ggReview(d.gunGear))
       .concat(shReview(d.storyHair, s.file))
       .concat(ttReview(d.tattoos, s.file))
       .concat(bbReview(d.barber, s.file))
@@ -23468,6 +23538,7 @@
     if (a.startsWith('mammo-')) { onMissingAmmo(a, b); return; }
     if (a.startsWith('of-')) { onOutfits(a, b); return; }
     if (a.startsWith('rc-')) { onRemoveClothes(a, b); return; }
+    if (a === 'sc-bank' || a === 'slots-go') { onSlots(a, b); return; }
     if (a.startsWith('gg-')) { onGunGear(a, b); return; }
     if (a.startsWith('eq-')) { onEquip(a, b); return; }
     if (a.startsWith('ic-')) { onItemCode(a, b); return; }   // Add by item code (1.57.0)

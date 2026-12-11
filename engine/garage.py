@@ -1275,14 +1275,22 @@ ITEM_HEADROOM = getattr(money, 'ITEM_HEADROOM', 0)
 
 
 def _item_cap(n):
-    """The most Items entries an edit may leave Lucia's inventory with when it has n now."""
-    return money.item_cap(n, ITEM_BUDGET, ITEM_HEADROOM) if hasattr(money, 'item_cap') else ITEM_BUDGET
+    """The most Items entries an edit may leave Lucia's inventory with when it has n now (or had when the edit began:
+    money.edit_start)."""
+    return money.item_cap(n, ITEM_BUDGET, ITEM_HEADROOM, 'lucia') if hasattr(money, 'item_cap') else ITEM_BUDGET
+
+
+# 1.57.1 (sviviid, Discord): a car added for Jason was refused because "Lucia's inventory" was full, which read as a
+# mistake. It isn't one: inventory 0 holds every vehicle and property of both characters (see WHAT IT CHANGES), so the
+# rows a car takes count against Lucia's Items. The detail says so (VEHICLES_NOTE), so the page can tell the player.
+VEHICLES_NOTE = '; vehicles of both characters are kept in lucia\'s inventory'
 
 
 def _item_check(n, add):
-    """item_limit (its detail saying how many Lucia has) when adding `add` Items entries to n passes _item_cap."""
+    """item_limit (its detail saying how many Lucia has, and that the vehicles are hers) when adding `add` Items entries
+    to n passes _item_cap."""
     if add > 0 and n + add > _item_cap(n):
-        detail = money.item_detail('lucia', n, add, ITEM_BUDGET, ITEM_HEADROOM) if hasattr(money, 'item_detail') else None
+        detail = '%s: %d in use, %d to add, at most %d%s' % ('lucia', n, add, _item_cap(n), VEHICLES_NOTE)
         raise fl.FeatureError('item_limit', detail)
 GUID_GAP = 1000                                          # new GUIDs start this far above the save's highest
 EXPERIMENTAL_KINDS = ('safehouse', 'story', 'impound', 'unavailable')
@@ -6118,8 +6126,7 @@ def _apply_trunks(b, req):
             if tslots:
                 ctx = _context(s, v)
                 needed = sum(1 + len(sl['contents']) for sl in tslots)
-                if len(v['items']) + needed > ITEM_BUDGET:
-                    raise fl.FeatureError('item_limit')
+                _item_check(len(v['items']), needed)    # 1.57.1: the cap every other add keeps, not ITEM_BUDGET (5,492)
                 guids = _Guids(ctx['guids'], v['own_hi'])
                 block = guids.block(needed)
                 bi = 0

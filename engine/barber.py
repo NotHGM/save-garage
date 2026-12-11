@@ -651,7 +651,7 @@ def _write_rows(it, invs, row_picks):
         for who in sorted(plans, key=lambda w: guns.NTH[w]):
             nth = guns.NTH[who]
             n_items = len(items._column(invs2[nth][money.K_ITEMS]))
-            if items.item_over(n_items, len(plans[who].rows)):
+            if items.item_over(n_items, len(plans[who].rows), who):
                 raise items.item_limit(who, n_items, len(plans[who].rows))
             laid[who] = items._layout(plans[who], invs2[nth], next_guid)
         t2 = t
