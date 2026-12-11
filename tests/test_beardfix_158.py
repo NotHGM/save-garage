@@ -115,8 +115,8 @@ class Write(unittest.TestCase):
         self.assertEqual(MS.kits(b, WORN, 'jason'), ['%08x' % GARMENT] + FACIAL)
         n = 0
         for p in jason_looks():
-            if 'face' not in L._choice('jason', {'preset': p['id']})[1][1]:
-                continue
+            if 'face' not in L._choice('jason', {'preset': p['id']})[1][1] or p.get('community'):
+                continue                    # (1.59.1: a community save's look wears its clothes: test_nikonicole_1591)
             out, log = go(b, 'jason', preset=p['id'])
             look = {k for g in L.GROUPS for k, _ in p[g]}
             worn = MS.kits(out, WORN, 'jason')
@@ -186,10 +186,11 @@ class Write(unittest.TestCase):
     def test_lucia_brows_and_lashes(self):
         """Lucia's own brows and lashes in the worn outfit go when the look brings its own (Annabelle: both; Nicole:
         lashes, her brows are the barber's Angled brows; Ali brings neither: the barber's brows and her lashes), each
-        kind on its own; the copy gives the save back."""
+        kind on its own; the copy gives the save back. (1.59.1: Nicole is a community save's look now, written as that
+        save holds it, her clothes in the worn outfit: test_nikonicole_1591.)"""
         b = save(lucia_worn=('2e50b2e8', '5305781b'))
         own = L.read(b)['characters']['lucia']['own']
-        for pid, left in (('annabelle', []), ('nicole', ['2e50b2e8']), ('ali', ['2e50b2e8', '5305781b']), ('andy', ['2e50b2e8', '5305781b'])):
+        for pid, left in (('annabelle', []), ('ali', ['2e50b2e8', '5305781b']), ('andy', ['2e50b2e8', '5305781b'])):
             p = L.PRESETS[('lucia', pid)]
             out, _ = go(b, 'lucia', preset=pid)
             worn = MS.kits(out, WORN)

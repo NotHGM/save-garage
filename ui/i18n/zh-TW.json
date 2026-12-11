@@ -9491,5 +9491,8 @@
 "Press Try again to fetch it (no new job needed).": "按「重試」即可取回（不需要新任務）。",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSaves 可能仍會完成這個任務。按「重試」：Save Garage 會先檢查那個任務，而不是傳送新任務。",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "備用服務正忙，所以 Save Garage 回到了 GarlicSaves，它又開始接受任務了",
-"back at GarlicSaves": "已回到 GarlicSaves"
+"back at GarlicSaves": "已回到 GarlicSaves",
+"From a community save": "來自社群的存檔",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "按社群存檔裡的樣子寫入，連同衣服。還沒有人在遊戲中確認過。",
+"His clothes, in the outfit he wears": "他的衣服（放進他身上穿的服裝）"
 }

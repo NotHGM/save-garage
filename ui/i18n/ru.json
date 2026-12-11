@@ -9491,5 +9491,8 @@
 "Press Try again to fetch it (no new job needed).": "Нажмите «Попробовать снова», чтобы получить его (новое задание не нужно).",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSaves ещё может закончить это задание. Нажмите «Попробовать снова»: Save Garage сначала проверит это задание, а не отправит новое.",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "Резервный сервис занят, поэтому Save Garage вернулся к GarlicSaves, который снова принимает задания",
-"back at GarlicSaves": "снова в GarlicSaves"
+"back at GarlicSaves": "снова в GarlicSaves",
+"From a community save": "Из сохранения от сообщества",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Записан так, как его хранит сохранение от сообщества, вместе с одеждой. Никто ещё не подтвердил его в игре.",
+"His clothes, in the outfit he wears": "Его одежда, в наряде, который на нём"
 }

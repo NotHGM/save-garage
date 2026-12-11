@@ -9491,5 +9491,8 @@
 "Press Try again to fetch it (no new job needed).": "「もう一度試す」を押すと取得します(新しいジョブは不要です)。",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSavesはこのジョブをまだ完了できる可能性があります。「もう一度試す」を押すと、Save Garageは新しいジョブを送る代わりに、まずそのジョブを確認します。",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "バックアップサービスが混み合っているため、Save Garageは受付を再開したGarlicSavesに戻りました",
-"back at GarlicSaves": "GarlicSavesに戻りました"
+"back at GarlicSaves": "GarlicSavesに戻りました",
+"From a community save": "コミュニティのセーブデータから",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "コミュニティのセーブデータにあるとおりに、服も含めて書き込みます。まだ誰もゲームで動作を確認していません。",
+"His clothes, in the outfit he wears": "彼の服（着ている衣装に）"
 }

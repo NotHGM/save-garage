@@ -9491,5 +9491,8 @@
 "Press Try again to fetch it (no new job needed).": "Naciśnij Spróbuj ponownie, aby go pobrać (nowe zadanie nie jest potrzebne).",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSaves może jeszcze skończyć to zadanie. Naciśnij Spróbuj ponownie: Save Garage najpierw sprawdzi to zadanie, zamiast wysyłać nowe.",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "Usługa zapasowa jest zajęta, więc Save Garage wrócił do GarlicSaves, który znowu przyjmuje zadania",
-"back at GarlicSaves": "z powrotem w GarlicSaves"
+"back at GarlicSaves": "z powrotem w GarlicSaves",
+"From a community save": "Z zapisu od społeczności",
+"Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Zapisany tak, jak zawiera go zapis od społeczności, razem z ubraniami. Nikt jeszcze nie potwierdził go w grze.",
+"His clothes, in the outfit he wears": "Jego ubrania, w stroju, który nosi"
 }
