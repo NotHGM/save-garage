@@ -413,7 +413,7 @@ out.after = noteTag(S.state.slots[0]); out.calls = calls.length;
 
     def test_the_page_shows_it_in_each_list(self):
         uses = {
-            'the save picker': '<span class="t" data-no-i18n>${esc(missionName(x))}</span>${noteTag(x, true)}',
+            'the save picker': '`<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}',   # 1.59.0: a decrypting save shows "name shows once decrypted" instead
             'the save on its card': "${noteBlock(s, 'head')}",
             'the section bar': '${esc(missionName(s))}</h1>`}${noteTag(s)}',
             'a download’s saves': "${noteTag({note: notes?.[name]}, true)}</button>",
