@@ -9421,5 +9421,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "아래 다시 시도를 눌러 처음부터 다시 요청하거나, 그대로 기다리세요.",
 "mission name shows once it’s decrypted": "미션 이름은 복호화되면 표시돼요",
 "name shows once decrypted": "복호화 후 이름 표시",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Save Garage가 전에 복호화한 세이브는 바로 열려요. 새 세이브나 바뀐 세이브만 GarlicSaves를 기다려요."
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Save Garage가 전에 복호화한 세이브는 바로 열려요. 새 세이브나 바뀐 세이브만 GarlicSaves를 기다려요.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "자동 저장이 아니라 이 수동 세이브를 불러오세요. 처음에 외형이 보이지 않으면 같은 수동 세이브를 다시 불러오세요.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucia의 외형은 기록됐지만, 그에 대한 게임의 그리기 데이터 없이 기록됐어요. 이 세이브의 데이터가 Save Garage가 본 적 없는 방식으로 배치되어 있기 때문이에요. 게임에서 보이지 않을 수 있어요. 백업을 남겨 두세요.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jason의 외형은 기록됐지만, 그에 대한 게임의 그리기 데이터 없이 기록됐어요. 이 세이브의 데이터가 Save Garage가 본 적 없는 방식으로 배치되어 있기 때문이에요. 게임에서 보이지 않을 수 있어요. 백업을 남겨 두세요.",
+"Written without the game’s drawing data": "게임의 그리기 데이터 없이 기록됨"
 }

@@ -9424,5 +9424,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "按下方的“重试”从头重新请求，或者继续等待。",
 "mission name shows once it’s decrypted": "解密后会显示任务名称",
 "name shows once decrypted": "解密后显示名称",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Save Garage 以前解密过的存档会立即打开。只有新的或改动过的存档需要等待 GarlicSaves。"
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Save Garage 以前解密过的存档会立即打开。只有新的或改动过的存档需要等待 GarlicSaves。",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "请载入这个手动存档，而不是自动存档。如果外观一开始没有显示，请再载入一次同一个手动存档。",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucia 的外观已写入，但没有游戏为它准备的绘制数据，因为这个存档的数据排列方式是 Save Garage 没见过的。游戏可能不会显示它。请保留备份。",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jason 的外观已写入，但没有游戏为它准备的绘制数据，因为这个存档的数据排列方式是 Save Garage 没见过的。游戏可能不会显示它。请保留备份。",
+"Written without the game’s drawing data": "写入时没有游戏的绘制数据"
 }

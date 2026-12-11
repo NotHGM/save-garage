@@ -9421,5 +9421,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "Druk hieronder op Opnieuw proberen om hem vanaf het begin opnieuw te vragen, of laat hem wachten.",
 "mission name shows once it’s decrypted": "de missienaam verschijnt zodra hij ontsleuteld is",
 "name shows once decrypted": "naam verschijnt na ontsleutelen",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Savegames die Save Garage eerder heeft ontsleuteld, gaan meteen open. Alleen nieuwe of gewijzigde savegames wachten op GarlicSaves."
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Savegames die Save Garage eerder heeft ontsleuteld, gaan meteen open. Alleen nieuwe of gewijzigde savegames wachten op GarlicSaves.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Laad deze handmatige save, niet de automatisch opgeslagen savegame. Verschijnt de look niet meteen, laad dan dezelfde handmatige save nog een keer.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucia’s look is geschreven, maar zonder de tekengegevens van het spel ervoor, omdat de gegevens van deze save geordend zijn op een manier die Save Garage nog niet heeft gezien. Het spel toont hem misschien niet. Houd een back-up.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jasons look is geschreven, maar zonder de tekengegevens van het spel ervoor, omdat de gegevens van deze save geordend zijn op een manier die Save Garage nog niet heeft gezien. Het spel toont hem misschien niet. Houd een back-up.",
+"Written without the game’s drawing data": "Geschreven zonder de tekengegevens van het spel"
 }

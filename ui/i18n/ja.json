@@ -9421,5 +9421,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "下の「もう一度試す」を押して最初から依頼し直すか、このまま待ってください。",
 "mission name shows once it’s decrypted": "ミッション名は復号後に表示されます",
 "name shows once decrypted": "名前は復号後に表示",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Save Garageが以前に復号したセーブデータはすぐに開きます。GarlicSavesを待つのは、新しいセーブデータか変更されたセーブデータだけです。"
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Save Garageが以前に復号したセーブデータはすぐに開きます。GarlicSavesを待つのは、新しいセーブデータか変更されたセーブデータだけです。",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "オートセーブではなく、この手動セーブを読み込んでください。最初に外観が表示されない場合は、同じ手動セーブをもう一度読み込んでください。",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Luciaの外観は書き込まれましたが、ゲームの描画データは含まれていません。このセーブのデータが Save Garage の見たことのない形で並んでいるためです。ゲームに表示されない可能性があります。バックアップを残しておいてください。",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jasonの外観は書き込まれましたが、ゲームの描画データは含まれていません。このセーブのデータが Save Garage の見たことのない形で並んでいるためです。ゲームに表示されない可能性があります。バックアップを残しておいてください。",
+"Written without the game’s drawing data": "ゲームの描画データなしで書き込み"
 }

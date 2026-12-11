@@ -9421,5 +9421,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "Нажми «Попробовать снова» ниже, чтобы запросить его заново с самого начала, или оставь его ждать.",
 "mission name shows once it’s decrypted": "название миссии появится после расшифровки",
 "name shows once decrypted": "название после расшифровки",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Сохранения, которые Save Garage уже расшифровывал раньше, открываются сразу. GarlicSaves ждут только новые или изменённые сохранения."
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Сохранения, которые Save Garage уже расшифровывал раньше, открываются сразу. GarlicSaves ждут только новые или изменённые сохранения.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Загрузи это ручное сохранение, а не автосохранение. Если внешность не появилась сразу, загрузи то же ручное сохранение ещё раз.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Внешность Lucia записана, но без игровых данных для её отрисовки, потому что данные этого сохранения устроены так, как Save Garage ещё не встречал. Игра может её не показать. Сохрани резервную копию.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Внешность Jason записана, но без игровых данных для её отрисовки, потому что данные этого сохранения устроены так, как Save Garage ещё не встречал. Игра может её не показать. Сохрани резервную копию.",
+"Written without the game’s drawing data": "Записано без игровых данных отрисовки"
 }

@@ -9421,5 +9421,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "Baştan yeniden istemek için aşağıdaki Yeniden dene’ye basın ya da beklemeye bırakın.",
 "mission name shows once it’s decrypted": "görev adı şifresi çözülünce görünür",
 "name shows once decrypted": "ad, şifre çözülünce görünür",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Save Garage’ın daha önce şifresini çözdüğü kayıtlar hemen açılır. Yalnızca yeni ya da değişmiş kayıtlar GarlicSaves’i bekler."
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Save Garage’ın daha önce şifresini çözdüğü kayıtlar hemen açılır. Yalnızca yeni ya da değişmiş kayıtlar GarlicSaves’i bekler.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Otomatik kaydı değil, bu manuel kaydı yükleyin. Görünüm ilk seferde çıkmazsa aynı manuel kaydı yeniden yükleyin.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucia’nın görünümü yazıldı, ancak oyunun onun için çizim verileri olmadan, çünkü bu kaydın verileri Save Garage’ın daha önce görmediği bir şekilde düzenlenmiş. Oyun onu göstermeyebilir. Bir yedek saklayın.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jason’ın görünümü yazıldı, ancak oyunun onun için çizim verileri olmadan, çünkü bu kaydın verileri Save Garage’ın daha önce görmediği bir şekilde düzenlenmiş. Oyun onu göstermeyebilir. Bir yedek saklayın.",
+"Written without the game’s drawing data": "Oyunun çizim verileri olmadan yazıldı"
 }

@@ -9421,5 +9421,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "Tippe unten auf Erneut versuchen, um ihn von vorn neu anzufragen, oder lass ihn warten.",
 "mission name shows once it’s decrypted": "der Missionsname erscheint, sobald er entschlüsselt ist",
 "name shows once decrypted": "Name erscheint nach dem Entschlüsseln",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Spielstände, die Save Garage schon einmal entschlüsselt hat, öffnen sich sofort. Nur neue oder geänderte Spielstände warten auf GarlicSaves."
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Spielstände, die Save Garage schon einmal entschlüsselt hat, öffnen sich sofort. Nur neue oder geänderte Spielstände warten auf GarlicSaves.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Lade diesen manuellen Spielstand, nicht die automatische Speicherung. Wenn der Look nicht gleich erscheint, lade denselben manuellen Spielstand noch einmal.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Lucias Look wurde geschrieben, aber ohne die Zeichendaten des Spiels dafür, weil die Daten dieses Spielstands so angeordnet sind, wie Save Garage es noch nicht gesehen hat. Das Spiel zeigt ihn vielleicht nicht. Behalte eine Sicherung.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Jasons Look wurde geschrieben, aber ohne die Zeichendaten des Spiels dafür, weil die Daten dieses Spielstands so angeordnet sind, wie Save Garage es noch nicht gesehen hat. Das Spiel zeigt ihn vielleicht nicht. Behalte eine Sicherung.",
+"Written without the game’s drawing data": "Ohne die Zeichendaten des Spiels geschrieben"
 }

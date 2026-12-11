@@ -9421,5 +9421,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "Pulsa Reintentar abajo para pedirla otra vez desde el principio, o déjala esperando.",
 "mission name shows once it’s decrypted": "el nombre de la misión aparece cuando esté descifrada",
 "name shows once decrypted": "el nombre aparece al descifrarla",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Las partidas que Save Garage ya descifró antes se abren al instante. Solo las partidas nuevas o cambiadas esperan a GarlicSaves."
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Las partidas que Save Garage ya descifró antes se abren al instante. Solo las partidas nuevas o cambiadas esperan a GarlicSaves.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Carga esta partida manual, no el guardado automático. Si el aspecto no se ve al principio, vuelve a cargar la misma partida manual.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "El aspecto de Lucia se escribió, pero sin los datos de dibujo del juego para él, porque los datos de esta partida están ordenados de una forma que Save Garage no ha visto. Puede que el juego no lo muestre. Guarda una copia de seguridad.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "El aspecto de Jason se escribió, pero sin los datos de dibujo del juego para él, porque los datos de esta partida están ordenados de una forma que Save Garage no ha visto. Puede que el juego no lo muestre. Guarda una copia de seguridad.",
+"Written without the game’s drawing data": "Escrito sin los datos de dibujo del juego"
 }

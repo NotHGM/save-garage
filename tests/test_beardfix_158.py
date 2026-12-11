@@ -91,10 +91,18 @@ class Data(unittest.TestCase):
 
 
     def test_no_look_wears_facial_hair(self):
-        """No look's drawn pieces (the worn record's) are the player's facial hair, so taking it out never takes a
-        look piece."""
+        """No look's drawn pieces (the worn record's) are the player's own facial hair. 1.59.0 (jasonlook): Jason's
+        looks wear their own brows and beards there (some are the barber's beard kits, as a2793f3a), and taking his
+        facial hair out never takes one of them (own_grooming_out keeps the look's worn pieces)."""
+        n = 0
         for (who, pid), p in L.PRESETS.items():
-            self.assertEqual([k for k, _ in p.get('worn') or [] if L.grooming(who, k)], [], (who, pid))
+            worn = [k for k, _ in p.get('worn') or []]
+            self.assertEqual([k for k in worn if L.grooming(who, k) and k in L.C.OWN[who]], [], (who, pid))
+            if who == 'lucia':
+                self.assertEqual([k for k in worn if L.grooming(who, k)], [], pid)
+            self.assertEqual(L.own_grooming_out(who, [(k, '44e21c90') for k in worn], p), [(k, '44e21c90') for k in worn])
+            n += sum(1 for k in worn if L.grooming(who, k))
+        self.assertGreater(n, 300)
 
 
 class Write(unittest.TestCase):
@@ -113,10 +121,12 @@ class Write(unittest.TestCase):
             look = {k for g in L.GROUPS for k, _ in p[g]}
             worn = MS.kits(out, WORN, 'jason')
             self.assertEqual(worn[0], '%08x' % GARMENT, p['id'])
-            self.assertEqual(facial(worn), [], p['id'])                  # a look wears no facial hair there
+            mine = [k for k, _ in p.get('worn') or []]                   # 1.59.0: but its own brows and beards
+            self.assertEqual([k for k in facial(worn) if k not in mine], [], p['id'])   # none of his facial hair there
             self.assertTrue(log[0]['worn'], p['id'])
             for slot in (LOOK, LOOK2):
-                self.assertEqual([k for k in MS.kits(out, slot, 'jason') if k in BEARD and k not in look], [], (p['id'], slot))
+                self.assertEqual([k for k in MS.kits(out, slot, 'jason') if k in BEARD and k not in look
+                                  and not L.keeps_own('jason', k, p)], [], (p['id'], slot))   # 1.59.0: his beard colour stays
             cache = [x[L.P.K_KIT]['$data'][2:] for x in MS.ent(out, 'jason')[L.K_CACHE]]
             self.assertEqual([k for k in facial(cache) if k not in look], [], p['id'])
             self.assertEqual(go(out, 'jason', preset=p['id']), (out, []), p['id'])
@@ -137,7 +147,10 @@ class Write(unittest.TestCase):
             self.assertEqual(MS.kits(out, WORN, 'jason'), ['%08x' % GARMENT] + worn, pid)
             recs = MS.kits(out, LOOK, 'jason')
             look = {k for g in L.GROUPS for k, _ in p[g]}
-            self.assertEqual([k for k in facial(recs) if k not in look], [], pid)
+            # 1.59.0 (jasonlook): his own skin overlays and beard colour stay in the look records (keeps_own), as the
+            # working Jason saves keep them; his beards and stubble go
+            self.assertEqual([k for k in facial(recs) if k not in look and not L.keeps_own('jason', k, p)], [], pid)
+            self.assertNotIn('a2793f3a' if 'a2793f3a' not in look else '1f9f4954', recs, pid)
 
     def test_hair_only_keeps_the_beard(self):
         """A look of the hair only leaves his face, beard and stubble where they are."""
@@ -147,11 +160,12 @@ class Write(unittest.TestCase):
         self.assertEqual([k for k in MS.kits(out, LOOK, 'jason') if k in BEARD], BEARD)
 
     def test_face_only_takes_the_beard_colour(self):
-        """A face-only look takes the beard colour's kits out with the beard; his hair colours stay."""
+        """A face-only look takes the beard out; his hair colours stay. 1.59.0 (jasonlook): his beard colour's kits
+        stay too, as the working Jason saves (Kodak, Raymond) keep them, unless the look brings a beard colour."""
         b = save()
         out, _ = go(b, 'jason', preset='drequan', parts=['face'])
         recs = MS.kits(out, LOOK, 'jason')
-        self.assertEqual([k for k in recs if k in BEARD], [])
+        self.assertEqual([k for k in recs if k in BEARD], BEARD[1:])
         self.assertTrue(set(L.OWN_LOOK['jason']['hair']) <= set(recs))
 
     def test_over_another_look_and_own(self):
@@ -224,8 +238,9 @@ class RealSaves(unittest.TestCase):
                 for parts in (['face', 'hair', 'body'], ['face']):
                     out, _ = go(b, 'jason', preset=pid, parts=parts)
                     for slot, _, kits in L.records(L.fl.Save(out).text(L.LOOKS), 'jason'):
-                        self.assertEqual([k for k, _ in kits if L.grooming('jason', k) and k not in look], [],
-                                         (path, pid, '%08x' % slot))
+                        # 1.59.0: his own skin overlays and beard colour stay (keeps_own)
+                        self.assertEqual([k for k, _ in kits if L.grooming('jason', k) and k not in look
+                                          and not L.keeps_own('jason', k, p)], [], (path, pid, '%08x' % slot))
                     self.assertEqual([k for k in facial(MS.kits(out, WORN, 'jason')) if k not in look], [], (path, pid))
                     cache = [x[L.P.K_KIT]['$data'][2:] for x in MS.ent(out, 'jason')[L.K_CACHE]]
                     self.assertEqual([k for k in facial(cache) if k not in look], [], (path, pid))

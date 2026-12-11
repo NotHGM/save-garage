@@ -9421,5 +9421,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "Appuie sur Réessayer ci-dessous pour la redemander depuis le début, ou laisse-la attendre.",
 "mission name shows once it’s decrypted": "le nom de la mission s’affiche une fois déchiffrée",
 "name shows once decrypted": "nom affiché après déchiffrement",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Les sauvegardes que Save Garage a déjà déchiffrées s’ouvrent tout de suite. Seules les sauvegardes nouvelles ou modifiées attendent GarlicSaves."
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "Les sauvegardes que Save Garage a déjà déchiffrées s’ouvrent tout de suite. Seules les sauvegardes nouvelles ou modifiées attendent GarlicSaves.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "Charge cette sauvegarde manuelle, pas la sauvegarde automatique. Si le look ne s’affiche pas tout de suite, recharge la même sauvegarde manuelle.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Le look de Lucia a été écrit, mais sans les données d’affichage du jeu pour lui, car les données de cette sauvegarde sont organisées d’une façon que Save Garage n’a jamais vue. Le jeu risque de ne pas l’afficher. Garde une copie de secours.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "Le look de Jason a été écrit, mais sans les données d’affichage du jeu pour lui, car les données de cette sauvegarde sont organisées d’une façon que Save Garage n’a jamais vue. Le jeu risque de ne pas l’afficher. Garde une copie de secours.",
+"Written without the game’s drawing data": "Écrit sans les données d’affichage du jeu"
 }

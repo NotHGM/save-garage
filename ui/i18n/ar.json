@@ -9421,5 +9421,9 @@
 "Press Try again below to ask for it again from the start, or leave it waiting.": "اضغط إعادة المحاولة أدناه لطلبه من جديد من البداية، أو اتركه ينتظر.",
 "mission name shows once it’s decrypted": "يظهر اسم المهمة بعد فك تشفيره",
 "name shows once decrypted": "يظهر الاسم بعد فك التشفير",
-"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "ملفات الحفظ التي فك Save Garage تشفيرها من قبل تُفتح فورًا. فقط ملفات الحفظ الجديدة أو المتغيرة تنتظر GarlicSaves."
+"Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.": "ملفات الحفظ التي فك Save Garage تشفيرها من قبل تُفتح فورًا. فقط ملفات الحفظ الجديدة أو المتغيرة تنتظر GarlicSaves.",
+"Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.": "حمّل ملف الحفظ اليدوي هذا، لا الحفظ التلقائي. إذا لم يظهر المظهر في البداية، فحمّل ملف الحفظ اليدوي نفسه مرة أخرى.",
+"Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "كُتب مظهر Lucia، لكن من دون بيانات الرسم الخاصة باللعبة له، لأن بيانات ملف الحفظ هذا مرتبة بطريقة لم يرها Save Garage من قبل. قد لا تعرضه اللعبة. احتفظ بنسخة احتياطية.",
+"Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.": "كُتب مظهر Jason، لكن من دون بيانات الرسم الخاصة باللعبة له، لأن بيانات ملف الحفظ هذا مرتبة بطريقة لم يرها Save Garage من قبل. قد لا تعرضه اللعبة. احتفظ بنسخة احتياطية.",
+"Written without the game’s drawing data": "كُتب من دون بيانات الرسم الخاصة باللعبة"
 }
