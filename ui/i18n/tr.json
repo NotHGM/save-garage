@@ -9501,5 +9501,11 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "Çağrılabilir kalması için bir garajın içinde yer açın (veya Değiştir’i kullanın).",
 "The only free spots left are outside parking.": "Kalan tek boş yerler dış park alanlarında.",
 "Save Garage doesn’t put a car there by itself.": "Save Garage oraya kendiliğinden araç koymaz.",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Bir garajın içinde yer açın veya Garajlar ve mülkler bölümünden bir garaj verin. Yine de park alanına araç koymak için Garajlarınız altında Buraya araç ekle ile yerini seçin."
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Bir garajın içinde yer açın veya Garajlar ve mülkler bölümünden bir garaj verin. Yine de park alanına araç koymak için Garajlarınız altında Buraya araç ekle ile yerini seçin.",
+"very busy, your account’s Priority still applies": "çok yoğun, hesabınızın Önceliği hâlâ geçerli",
+"GarlicSaves is very busy right now": "GarlicSaves şu anda çok yoğun",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves çalışıyor, ancak şu anda çok yoğun, bu yüzden bu istek geçmedi. Hesabınızın Önceliği hâlâ geçerli. Sorun GarlicSaves tarafında: PS5’iniz, ağınız ve Save Garage sorunsuz. Kayıtlarınız bu bilgisayarda güvende.",
+"The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies": "Yedek hizmet meşgul, bu yüzden Save Garage hesabınızın Önceliğinin hâlâ geçerli olduğu GarlicSaves’e geri döndü",
+"The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online": "Yedek hizmet meşgul, bu yüzden Save Garage çalışanları çevrimiçi olan GarlicSaves’e geri döndü",
+"GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.": "GarlicSaves şu anda çok yoğun, bu yüzden bu kayıt hâlâ onu bekliyor. Hesabınızın Önceliği hâlâ geçerli. Sorun GarlicSaves tarafında: PS5’iniz ve ağınız sorunsuz."
 }

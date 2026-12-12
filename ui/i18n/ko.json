@@ -9501,5 +9501,11 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "부를 수 있게 하려면 차고 안의 자리를 비우세요(또는 교체를 쓰세요).",
 "The only free spots left are outside parking.": "남은 빈자리는 야외 주차장뿐이에요.",
 "Save Garage doesn’t put a car there by itself.": "Save Garage는 스스로 그곳에 차를 두지 않아요.",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "차고 안의 자리를 비우거나, 차고와 부동산에서 차고를 주세요. 그래도 주차장에 차를 두려면 내 차고에서 여기에 차 추가로 자리를 고르세요."
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "차고 안의 자리를 비우거나, 차고와 부동산에서 차고를 주세요. 그래도 주차장에 차를 두려면 내 차고에서 여기에 차 추가로 자리를 고르세요.",
+"very busy, your account’s Priority still applies": "아주 바쁘지만 계정의 Priority는 그대로 적용돼요",
+"GarlicSaves is very busy right now": "GarlicSaves가 지금 아주 바빠요",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves는 작동 중이지만 지금 아주 바빠서 이 요청이 처리되지 않았어요. 계정의 Priority는 그대로 적용돼요. GarlicSaves 쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮아요. 세이브는 이 컴퓨터에 안전하게 있어요.",
+"The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies": "백업 서비스가 바빠서 Save Garage가 계정의 Priority가 그대로 적용되는 GarlicSaves로 돌아갔어요",
+"The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online": "백업 서비스가 바빠서 Save Garage가 워커가 온라인인 GarlicSaves로 돌아갔어요",
+"GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.": "GarlicSaves가 지금 아주 바빠서 이 세이브는 아직 기다리고 있어요. 계정의 Priority는 그대로 적용돼요. GarlicSaves 쪽 문제이고, PS5와 네트워크는 괜찮아요."
 }

@@ -179,9 +179,11 @@ class Account(Signed):
     def test_parse_account(self):
         now = 1_800_000_000
         later = email.utils.formatdate(now + 86400, usegmt=True)
-        self.assertIsNone(garlic.parse_account({'supporter': True}, now))                     # no username
-        self.assertIsNone(garlic.parse_account({'username': 'a', 'supporter': 'yes'}, now))
-        self.assertIsNone(garlic.parse_account({'username': 'a', 'supporter': True, 'supporter_until': later}, now))
+        # 1.60.0 (GitHub #342): read leniently; the variants are in test_prioroute_160
+        self.assertEqual(garlic.parse_account({'supporter': True}, now), {'username': '', 'priority': True})   # no username
+        self.assertIsNone(garlic.parse_account({'username': 'a', 'supporter': 'maybe'}, now)['priority'])
+        self.assertIsNone(garlic.parse_account({'supporter': 'maybe'}, now))                  # nothing it can show
+        self.assertTrue(garlic.parse_account({'username': 'a', 'supporter': True, 'supporter_until': later}, now)['priority'])
         self.assertEqual(garlic.parse_account({'username': 'a', 'supporter': True, 'supporter_until': None}, now),
                          {'username': 'a', 'priority': True})
         self.assertTrue(garlic.parse_account({'username': 'a', 'supporter': True, 'supporter_until': '2027-03-01T00:00:00Z'}, now)['priority'])
@@ -331,9 +333,11 @@ class Page(unittest.TestCase):
     def test_no_priority_upsell(self):
         self.assertNotRegex(JS, re.compile(r'donate/priority|/donate\b|gift-priority|get priority|buy priority|upgrade to priority|'
                                            r'renew priority|skip the (free )?queue', re.I))
+        # 1.60.0 (GitHub #344): the words for an account GarlicSaves says has Priority already, never an offer
+        import test_prioroute_160 as pr
         for text in re.findall(r"'([^'\n]*Priority[^'\n]*)'", JS):
             self.assertIn(text, (' <span class="chip gs-priority">Priority</span>',
-                                 '<p class="note">Priority comes with the GarlicSaves account you sign in with.</p>'), text)
+                                 '<p class="note">Priority comes with the GarlicSaves account you sign in with.</p>') + pr.NEW_TEXTS, text)
         self.assertIn("g.priority === true ? ' <span class=\"chip gs-priority\">Priority</span>'", JS)
 
     def test_sign_out_button_and_waiting_for_a_task(self):

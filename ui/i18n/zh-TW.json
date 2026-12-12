@@ -9501,5 +9501,11 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "要讓它能被叫出，請在車庫裡空出一個車位（或使用「替換」）。",
 "The only free spots left are outside parking.": "剩下的空車位都在室外停車場。",
 "Save Garage doesn’t put a car there by itself.": "Save Garage 不會自己把車放到那裡。",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "在車庫裡空出一個車位，或在「車庫和房產」中給一個車庫。如果仍要把車放到停車場，請在「你的車庫」中用「在此新增車輛」選好車位。"
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "在車庫裡空出一個車位，或在「車庫和房產」中給一個車庫。如果仍要把車放到停車場，請在「你的車庫」中用「在此新增車輛」選好車位。",
+"very busy, your account’s Priority still applies": "非常忙碌，你帳號的優先仍然有效",
+"GarlicSaves is very busy right now": "GarlicSaves 目前非常忙碌",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves 正在運作，但目前非常忙碌，所以這個請求沒有通過。你帳號的優先仍然有效。問題出在它那邊：你的 PS5、網路和 Save Garage 都沒有問題。你的存檔安全地保存在這台電腦上。",
+"The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies": "備用服務正忙，所以 Save Garage 回到了 GarlicSaves，你帳號的優先在那裡仍然有效",
+"The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online": "備用服務正忙，所以 Save Garage 回到了 GarlicSaves，它有工作主機上線中",
+"GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.": "GarlicSaves 目前非常忙碌，所以這個存檔還在等它。你帳號的優先仍然有效。問題出在它那邊：你的 PS5 和網路都沒有問題。"
 }

@@ -71,7 +71,8 @@ The whole app state, polled about once a second by the UI.
              "notes": "https://github.com/NotHGM/save-garage/releases/tag/v1.30.1", "phase": null, "skip": null, "chosen": null,
              "action": "restart", "canRestart": true, "restarting": false},
   "garlic": {"signedIn": true, "username": "name", "stored": true, "devKey": false, "refused": false,
-             "priority": true | false | null, "inUse": false, "here": true,
+             "priority": true | false | null, "accountCheck": "GarlicSaves account check: HTTP 200; ..." | null,
+             "inUse": false, "here": true,
              "signin": {"status": "idle", "code": null, "link": null, "expiresIn": null, "waitLeft": null, "retryIn": null,
                         "error": null, "http": null, "detail": null}},
   "garlicHealth": {"state": "busy", "kind": "keys", "seconds": 35, "minutes": 2} | {"state": "limited", "minutes": 58} | null,
@@ -122,7 +123,10 @@ maintainer backup or a community console in the pool), and `job.backupBy` names 
 PS5 has it, asked first or stepping in for GarlicSaves; `bothWorker`: GarlicSaves and the user's own PS5 at once,
 1.56.0). `"back": true` (1.59.1): the backup service had the job alone and was busy, and GarlicSaves looked usable again
 (the job it had from before still kept, or its stats saying workers online and the free queue open), so GarlicSaves has
-the job again while the backup keeps trying; the first good result is used. At most twice a job, never one try per
+the job again while the backup keeps trying. 1.60.0 (GitHub #344): for an account with Priority (`state.garlic.priority`)
+workers online are enough, whatever the free queue does (`"backWhy": "priority"`); when the account check got no answer,
+so Priority isn't known, workers online send the job back after 3 minutes on the busy backup (`"backWhy": "workers"`). For
+an account with Priority the backup never goes first because GarlicSaves' queue was long a moment ago; the first good result is used. At most twice a job, never one try per
 service more than one at a time, and GarlicSaves not again within 30 s of its last try ending. "Save edits to all saves" encrypts two saves at a time and imports them in order.
 
 `ownPs5` (1.56.0, GitHub #200) is the user's own jailbroken PS5 running GarlicTransfer's save helper
@@ -213,7 +217,8 @@ behind the saves being decrypted, two at a time), `hold` (queued while a recover
 GarlicSaves), `queue` (in GarlicSaves' queue; `position` when its job status gives one), `limited` (the sign-in's rate
 limit), `working` (a GarlicSaves worker has it), `both` (the backup service tries too, alongside GarlicSaves),
 `fallback` (the backup service, after GarlicSaves had it and couldn't do it), `backup` (the backup service alone),
-`back` (1.59.1: the backup service was busy, so Save Garage went back to GarlicSaves, the backup still trying),
+`back` (1.59.1: the backup service was busy, so Save Garage went back to GarlicSaves, the backup still trying;
+1.60.0: `backPrio` when that was for the account's Priority, `backWorkers` for GarlicSaves' workers being online),
 `worker` / `bothWorker` (the user's own PS5, alone or alongside GarlicSaves), `opening` (the copy is back and is being
 read), or `null` before the decrypt has said anything. `pool`: a community console in the Save Garage pool is the
 backup. `try` of `tries`: a damaged copy is asked for again, up to three tries. `garlic`: GarlicSaves itself had the
@@ -2705,9 +2710,16 @@ built-in key. `state.garlic` says where things are:
   and the installation ID (as GarlicSaves' own GarlicTransfer does, electron/priority_queue.cjs): at start-up, after a
   sign-in, then at most every 6 hours (15 minutes after a check that got nothing). Of its answer only `username` and
   `supporter` / `supporter_until` (Priority now: `supporter` true and `supporter_until` null or still to come) are
-  read; nothing else is kept or shown. Its answer never marks the key refused, starts a rate limit or counts in
+  read; nothing else is kept or shown. 1.60.0 (GitHub #342): read leniently (`supporter` as a boolean, 1/0 or the words
+  true/false, yes/no; `supporter_until` as ISO 8601, an HTTP date or Unix seconds or milliseconds; the object at the top
+  or under `account`, `user` or `data`; a `supporter_until` still to come with no `supporter` counts), and taken from the
+  sign-in's own answer too when it carries them. A check that gets nothing keeps what was known of the account. Its answer never marks the key refused, starts a rate limit or counts in
   `state.garlicHealth`. The page asks for nothing: it reads `state.garlic`. Priority is the account's: GarlicSaves
   gives no code for an app to send, so Save Garage has no field for one.
+- `accountCheck` (1.60.0): the last account check's line for the Sign in step's Show details: the HTTP status (or why
+  there was none), which of the answer's fields were there and of what kind, and whether Priority was found. Never a
+  value: no key, no username, no date. Also put in the job log when it comes, and once a job when a save job goes to
+  the backup service or back to GarlicSaves. `null` without a stored sign-in or before any check.
 - `inUse` (1.59.0): a task or a background decrypt needs the sign-in now, so Sign out of GarlicSaves waits (the page
   offers to sign out once it is done).
 - `here` (1.59.0): the request came from this computer, the only place `POST /api/signout` is taken from.

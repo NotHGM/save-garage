@@ -9501,5 +9501,11 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "Maak een plek in een garage vrij (of gebruik Vervangen) om hem oproepbaar te houden.",
 "The only free spots left are outside parking.": "De enige vrije plekken die over zijn, liggen op buitenparkeerplaatsen.",
 "Save Garage doesn’t put a car there by itself.": "Save Garage zet daar uit zichzelf geen auto neer.",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Maak een plek in een garage vrij, of geef een garage onder Garages en vastgoed. Wil je toch een auto op de parkeerplaats zetten, kies dan zijn plek met Hier een auto toevoegen onder Je garages."
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Maak een plek in een garage vrij, of geef een garage onder Garages en vastgoed. Wil je toch een auto op de parkeerplaats zetten, kies dan zijn plek met Hier een auto toevoegen onder Je garages.",
+"very busy, your account’s Priority still applies": "erg druk, de Prioriteit van je account geldt nog steeds",
+"GarlicSaves is very busy right now": "GarlicSaves is nu erg druk",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves werkt, maar is nu erg druk, dus dit verzoek ging niet door. De Prioriteit van je account geldt nog steeds. Dat ligt aan GarlicSaves: je PS5, je netwerk en Save Garage zijn in orde. Je savegames zijn veilig op deze computer.",
+"The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies": "De reservedienst is bezet, dus Save Garage is teruggegaan naar GarlicSaves, waar de Prioriteit van je account nog steeds geldt",
+"The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online": "De reservedienst is bezet, dus Save Garage is teruggegaan naar GarlicSaves, waarvan de workers online zijn",
+"GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.": "GarlicSaves is nu erg druk, dus deze savegame wacht er nog op. De Prioriteit van je account geldt nog steeds. Dat ligt aan GarlicSaves: je PS5 en je netwerk zijn in orde."
 }
