@@ -217,7 +217,7 @@ class Page(unittest.TestCase):
             for t in texts:
                 for s in split.split(t):
                     self.assertTrue(d.get(s), (code, s))
-                    self.assertNotIn('—', d[s])
+                    self.assertNotIn(chr(0x2014), d[s])
 
 
 if __name__ == '__main__':
