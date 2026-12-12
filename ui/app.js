@@ -1106,6 +1106,11 @@
   const gsNow = () => GS.data && gsAge(GS.data) <= GS_FRESH ? GS.data : null;
   // whether GarlicSaves says the signed-in account has Priority (the Sign in step's chip): only then the words below
   const gsPrio = () => typeof S !== 'undefined' && S.state?.garlic?.priority === true;
+  // 1.59.3 (GitHub #348): GarlicSaves hasn't said yet whether the signed-in account has Priority (its account check never
+  // answered, nothing remembered): then the free queue is not given as the reason either, and Priority is not claimed
+  const gsPrioUnknown = () => typeof S !== 'undefined' && S.state?.garlic?.prioritySource === 'unknown';
+  // for the cards: true (the account has Priority), false (it has none), or null (not known yet)
+  const gsPrioOf = () => gsPrio() ? true : gsPrioUnknown() ? null : false;
   const GS_PRIO_LIVE = 'very busy, your account’s Priority still applies';
   // the line's parts: its head, then what GarlicSaves says ([] when it says nothing the page can use). prio: for an
   // account with Priority the free queue's state, its count and when it reopens are left out while it is closed
@@ -1138,6 +1143,10 @@
   const GS_PRIO = {title: 'GarlicSaves is very busy right now',
     why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
+  // 1.59.3: the same while whether the account has Priority isn't known: neither the free queue nor Priority is named
+  const GS_BUSY = {title: 'GarlicSaves is very busy right now',
+    why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+    steps: ['Wait a minute.', 'Try again.']};
   const GS_UP_SILENT = {title: 'GarlicSaves is up, but this request got no answer',
     why: 'Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
@@ -1146,9 +1155,10 @@
       why: 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
       steps: PB_WAIT_TRY},
     garlic_unreachable: GS_UP_SILENT, signin_unreachable: GS_UP_SILENT};
-  function gsCard(p, code, gs, prio = gsPrio()) {
-    p.live = gsParts(gs, prio);
-    const w = GS_UP[code] && gs.workers > 0 ? (gs.closed || gs.cooldown ? (prio ? GS_PRIO : GS_CLOSED) : GS_UP[code]) : null;
+  // prio: true (Priority), false (none) or null (not known, 1.59.3)
+  function gsCard(p, code, gs, prio = gsPrioOf()) {
+    p.live = gsParts(gs, prio === true);
+    const w = GS_UP[code] && gs.workers > 0 ? (gs.closed || gs.cooldown ? (prio === true ? GS_PRIO : prio === null ? GS_BUSY : GS_CLOSED) : GS_UP[code]) : null;
     if (w) { p.title = w.title; p.why = w.why; p.steps = [...w.steps]; }
   }
   function problemOf(err, ctx = {}) {
@@ -1167,9 +1177,10 @@
     if (fam) p.why = errText(raw) || '';
     else if (!base || p.why == null) p.why = errText(raw) || PB.internal.why;          // a code with no card of its own: its words
     // GarlicSaves right now under Why, and a "down" card that says up while its workers are online (gsCard). ctx.garlicStats:
-    // the stats to use (tests), else the page's latest; ctx.priority: whether the account has Priority (tests), else from state.garlic
+    // the stats to use (tests), else the page's latest; ctx.priority: whether the account has Priority (tests: true, false,
+    // or null for not known), else from state.garlic
     const gs = GS_CODES.includes(raw) ? (ctx.garlicStats !== undefined ? ctx.garlicStats : gsNow()) : null;
-    if (gs && gs.ok !== false) gsCard(p, code, gs, ctx.priority !== undefined ? ctx.priority === true : gsPrio());
+    if (gs && gs.ok !== false) gsCard(p, code, gs, ctx.priority !== undefined ? (ctx.priority === null ? null : ctx.priority === true) : gsPrioOf());
     if (LIMIT_CODES_PB.includes(raw) && e.until) {
       const left = Math.ceil((e.until * 1000 - Date.now()) / 60000);
       if (left > 1) { p.why = `GarlicSaves is limiting your sign-in for about ${left} minutes. It affects only your sign-in and lifts by itself. Try again after that. Your saves are safe on this computer.`; p.steps = ['Wait until then.', 'Try again.']; }
@@ -2375,7 +2386,7 @@
   // what the sign-in step (and the callouts on Pair and Download) show; the countdown is renderSigninLeft's
   const signinKey = st => {
     const g = st.garlic || {}, s = g.signin || {};
-    return [g.signedIn, g.username, g.stored, g.devKey, g.refused, g.priority, g.inUse, g.here, S.signoutAfter, !!s.retryIn, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
+    return [g.signedIn, g.username, g.stored, g.devKey, g.refused, g.priority, g.prioritySource, g.priorityAt, g.inUse, g.here, S.signoutAfter, !!s.retryIn, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
       st.backupService?.available, st.backupService?.on, ownKey(st),
       st.pool?.available, st.pool?.keys, st.pool?.crypt, st.queueWait?.on, st.queueWait?.minutes, st.saveLine?.on, st.saveLine?.available].join(',');
   };
@@ -3492,6 +3503,15 @@
   const ownFold = st => advanced('ownPs5', !!st.ownPs5?.on, ownPanel(st), 'Use my own jailbroken PS5');
 
   // ---- signing in to GarlicSaves (state.garlic): the code to enter on GarlicSaves, the wait, the result
+  // 1.59.3 (GitHub #348): Show details says where what is known of the account's Priority came from: this check (or
+  // the sign-in's answer), remembered from an earlier answer (state.garlic.priorityAt), or not known yet
+  function gsPrioFrom(g) {
+    const lang = document.documentElement.lang || undefined;
+    const when = at => { try { return new Date(at * 1000).toLocaleString(lang, {dateStyle: 'medium', timeStyle: 'short'}); } catch { return new Date(at * 1000).toLocaleString(); } };
+    return g.prioritySource === 'check' ? 'Priority status: from this check'
+      : g.prioritySource === 'kept' && g.priorityAt ? `Priority status: remembered from ${when(g.priorityAt)}`
+      : g.prioritySource === 'unknown' ? 'Priority status: unknown' : '';
+  }
   function viewSignin() {
     const st = S.state, g = st.garlic || {}, s = g.signin || {};
     const chip = `${stepChip('signin', st)}`;
@@ -3503,7 +3523,7 @@
       return `
       <section class="title-card st3-head">${chip}<h1>Signed in to GarlicSaves</h1>
         ${g.username ? `<p class="gs-account">GarlicSaves account: <strong data-no-i18n>${esc(g.username)}</strong>${g.priority === true ? ' <span class="chip gs-priority">Priority</span>' : ''}</p>` : ''}
-        ${g.accountCheck ? `<details class="sh-details gs-check"><summary>Show details</summary><pre data-no-i18n>${esc(g.accountCheck)}</pre></details>` : ''}
+        ${g.accountCheck || gsPrioFrom(g) ? `<details class="sh-details gs-check"><summary>Show details</summary>${gsPrioFrom(g) ? `<p class="detail">${esc(gsPrioFrom(g))}</p>` : ''}${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : ''}</details>` : ''}
         <p>Save Garage needs your sign-in to pair, download, save edits and send saves back.</p></section>
       <div class="stack st3-body">
         ${g.refused ? `<div class="pb-host" data-pb-key="signin-refused">${problemCard('key_disabled', {ctx: {kind: 'signin'}, noFix: true})}</div>` : `<p class="st3-done">${ic('check-circle')}<span>You’re signed in. Nothing more to do here.</span></p>`}
@@ -3932,11 +3952,11 @@
   }
   const decState = x => x.decrypt === 'queued' || x.decrypt === 'running' ? `<span class="m dec-state" data-dec-row="${esc(x.file)}">${decRow(x)}</span>` : '';
   // GarlicSaves as the latest stats say: 'none' (no worker online), 'failed' (no stats came), 'closed' (its free queue is
-  // closed or paused; prio for an account with Priority, 1.60.0), 'up', or null while there is no answer yet. Down is
+  // closed or paused; prio for an account with Priority, 1.60.0; up while that isn't known, 1.59.3), 'up', or null while there is no answer yet. Down is
   // said only for 'none' and 'failed'.
   function decGarlic() {
     const d = gsNow();
-    if (d) return d.workers === 0 ? 'none' : d.closed || d.cooldown ? (gsPrio() ? 'prio' : 'closed') : Number.isFinite(d.workers) ? 'up' : null;
+    if (d) return d.workers === 0 ? 'none' : d.closed || d.cooldown ? (gsPrio() ? 'prio' : gsPrioUnknown() ? 'up' : 'closed') : Number.isFinite(d.workers) ? 'up' : null;
     return GS.at && !GS.busy && !GS.data ? 'failed' : null;
   }
   // why a save decrypts much longer than usual (decryptStale), and what to do: GarlicSaves' part only where it has one

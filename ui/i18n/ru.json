@@ -9539,5 +9539,9 @@
 "Rear mudguard": "Заднее крыло",
 "Handguards": "Защита рук",
 "Tank cap": "Крышка бака",
-"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Записывается так, как это хранит игра: одно слово в записи машины. Пока в сохранении видели только тонировку фар и задних фонарей, так что сохраните резервную копию."
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Записывается так, как это хранит игра: одно слово в записи машины. Пока в сохранении видели только тонировку фар и задних фонарей, так что сохраните резервную копию.",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves работает, но сейчас сильно перегружен, поэтому этот запрос не прошёл. Проблема на его стороне: с твоей PS5, сетью и Save Garage всё в порядке. Твои сохранения в безопасности на этом компьютере.",
+"Priority status: from this check": "Статус Приоритета: по этой проверке",
+"Priority status: remembered from {0}": "Статус Приоритета: запомнен по проверке от {0}",
+"Priority status: unknown": "Статус Приоритета: неизвестен"
 }
