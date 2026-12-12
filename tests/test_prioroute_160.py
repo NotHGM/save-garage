@@ -394,7 +394,7 @@ class Page(unittest.TestCase):
         self.assertNotRegex(JS, re.compile(r'donate/priority|gift-priority|get priority|buy priority|upgrade to priority', re.I))
         # every word about Priority on the stats, cards and decrypting panel is behind the account's own Priority
         self.assertIn("const gsPrio = () => typeof S !== 'undefined' && S.state?.garlic?.priority === true;", JS)
-        self.assertIn("(gs.closed || gs.cooldown ? (prio ? GS_PRIO : GS_CLOSED) : GS_UP[code])", JS)
+        self.assertIn("(prio ? GS_UP[code] : (gs.closed || gs.cooldown ? GS_CLOSED : GS_UP[code]))", JS)
         self.assertIn("(gsPrio() ? 'prio' : 'closed')", JS)
 
     def test_show_details_on_the_sign_in_step(self):
@@ -413,11 +413,11 @@ class Page(unittest.TestCase):
             problemOf({code: 'garlic_unavailable'}, {garlicStats: {...ST, closed: false}, priority: true}),
             gsParts(ST, true), gsParts(ST, false), gsParts({...ST, closed: false}, true)]));""" % json.dumps(stats))
         mine, free, plain, silent, open_, line, freeline, openline = out
-        self.assertEqual(mine['title'], 'GarlicSaves is very busy right now')
-        self.assertEqual(mine['why'], NEW_TEXTS[2])
-        self.assertEqual(mine['steps'], ['Wait a minute.', 'Try again.'])
+        self.assertEqual(mine['title'], 'GarlicSaves is up, but this request failed')
+        self.assertEqual(mine['why'], 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.')
+        self.assertEqual(mine['steps'], ['Wait a few minutes.', 'Try again.'])
         self.assertNotIn('free queue', json.dumps(mine))
-        self.assertEqual(silent['title'], 'GarlicSaves is very busy right now')
+        self.assertEqual(silent['title'], 'GarlicSaves is up, but this request got no answer')
         self.assertEqual(free['title'], 'GarlicSaves is up, but its free queue is closed')          # without Priority: as before
         self.assertEqual(plain['title'], 'GarlicSaves is up, but its free queue is closed')
         self.assertEqual(open_['title'], 'GarlicSaves is up, but this request failed')

@@ -44,7 +44,7 @@ elif os.name == 'nt':
     GT_DIR = Path(os.environ.get('APPDATA', '')) / 'garlic-transfer'
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
-VERSION = '1.59.3'
+VERSION = '1.59.4'
 # the 3D models' grant (engine/assetgrant.py, 1.57.0): asked of savegarage.dev's relay when the page first wants them
 ASSET_GRANTS = assetgrant.Grants(version=VERSION)
 # The ports the PS5's Data Transfer is offered when it pairs and when a save is sent back: TCP 1004 (control), TCP 1005
@@ -1053,7 +1053,8 @@ def key_service_check():
     first (own_check: its key port takes a connection, its job port greets; no keys are asked for): when it answers the
     keys can come from it, ready; when it doesn't, GarlicSaves' side decides, as without it. 'worker' then says
     whether it answered. A non-own key fallback (key_fallback_ready: the maintainer relay or the pool, each with its
-    own gate) means the keys can still come, so GarlicSaves is not asked whether it is reachable."""
+    own gate) means the keys can still come, so GarlicSaves is not asked whether it is reachable. G.reachable probes
+    the public stats API, which remains available to API clients when Cloudflare challenges the home page."""
     if OWN is not None:
         if own_check(OWN)['keys']:
             return {'ready': True, 'why': None, 'seconds': None, 'worker': True}

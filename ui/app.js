@@ -1134,10 +1134,10 @@
   const GS_CLOSED = {title: 'GarlicSaves is up, but its free queue is closed',
     why: 'GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
     steps: ['Wait a few minutes, until the free queue opens again.', 'Try again.']};
-  // the same for an account with Priority: its jobs don't wait on the free queue, so that is never the reason given
   const GS_PRIO = {title: 'GarlicSaves is very busy right now',
     why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
+  // Priority jobs do not depend on the free queue, so its state is not shown as their error.
   const GS_UP_SILENT = {title: 'GarlicSaves is up, but this request got no answer',
     why: 'Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
@@ -1148,7 +1148,7 @@
     garlic_unreachable: GS_UP_SILENT, signin_unreachable: GS_UP_SILENT};
   function gsCard(p, code, gs, prio = gsPrio()) {
     p.live = gsParts(gs, prio);
-    const w = GS_UP[code] && gs.workers > 0 ? (gs.closed || gs.cooldown ? (prio ? GS_PRIO : GS_CLOSED) : GS_UP[code]) : null;
+    const w = GS_UP[code] && gs.workers > 0 ? (prio ? GS_UP[code] : (gs.closed || gs.cooldown ? GS_CLOSED : GS_UP[code])) : null;
     if (w) { p.title = w.title; p.why = w.why; p.steps = [...w.steps]; }
   }
   function problemOf(err, ctx = {}) {
