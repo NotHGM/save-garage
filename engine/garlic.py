@@ -1491,7 +1491,13 @@ class Garlic:
             r = subprocess.run(cmd, capture_output=True, timeout=15, env=curl_env(), creationflags=NOWIN)
         except Exception:
             return False
-        if curl_exit(r.returncode, r.stdout, cmd) != 0:
+        rc = curl_exit(r.returncode, r.stdout, cmd)
+        if rc == 43 and complete_response(r.stdout, os.devnull):
+            # 1.59.5: the body is read now (stats_health), but only GarlicSaves' own words on it are wanted: a whole
+            # status and headers are enough here, as when the body went to os.devnull (a VPN's exit 43, test_curlw_158)
+            note_http(EXIT43_USED)
+            rc = 0
+        if rc != 0:
             self.tls_revocation = revocation_failure(r.returncode, (r.stderr or b'').decode('utf-8', 'replace'))
             return False
         status, headers, body = parse_response(r.stdout)

@@ -184,7 +184,7 @@ class EveryCallerWithoutW(unittest.TestCase):
         g = self.garlic(c)
         self.assertTrue(g.reachable())
         c.assert_no_w(self)
-        self.assertIn(os.devnull, c.calls()[0])
+        self.assertNotIn('-o', c.calls()[0])          # 1.59.5: the stats' body is read for its health
         c.answer(429, b'busy', [('Retry-After', '120')], before=CONNECT)
         self.assertTrue(g.reachable())
         self.assertTrue(g.limited())
@@ -380,7 +380,7 @@ class Exit43AfterTheAnswer(unittest.TestCase):
 
     def test_reachable(self):
         c = FakeCurl(self)
-        c.answer(200, b'<html>', exit=43)               # the body went to os.devnull: the whole status is enough
+        c.answer(200, b'<html>', exit=43)               # a whole status and headers are enough (the body is only its health)
         self.assertTrue(self.garlic(c).reachable())
         c.answer(200, b'', exit=43, before='')
         with open(os.path.join(c.dir, 'answer.json')) as f:
