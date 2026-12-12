@@ -9514,5 +9514,20 @@
 "Pick a barber style here or at a salon to get one back.": "Scegli un’acconciatura del barbiere qui o in un salone per riaverne una.",
 "With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "Con i capelli, la sua acconciatura del barbiere esce dal suo inventario, come nei salvataggi in cui porta capelli che il barbiere non vende.",
 "Putting her own look back returns it.": "Rimettere il suo look originale gliela restituisce.",
-"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "Non ancora testato su una console: se compaiono piercing o i capelli tornano come prima dopo un salvataggio nel gioco, scrivi di nuovo il look senza i capelli."
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "Non ancora testato su una console: se compaiono piercing o i capelli tornano come prima dopo un salvataggio nel gioco, scrivi di nuovo il look senza i capelli.",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "Scegli i colori più adatti ai tuoi occhi. Cambiano solo le schermate di Save Garage: i colori del gioco, come vernice, livree e vestiti, restano sempre come nel gioco. La tua scelta viene salvata su questo computer.",
+"Colour vision": "Visione dei colori",
+"Default": "Predefinito",
+"Protanopia": "Protanopia",
+"Deuteranopia": "Deuteranopia",
+"Tritanopia": "Tritanopia",
+"High contrast": "Contrasto elevato",
+"The standard Save Garage colours.": "I colori normali di Save Garage.",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "Per chi non vede il rosso o lo vede poco: blu, giallo e arancione acceso, con forme.",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "Per chi non vede il verde o lo vede poco: azzurro, giallo pallido e arancione scuro, con forme.",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "Per chi non vede il blu o lo vede poco: ciano, giallo chiaro e rosso rosato, con forme.",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Sfondi più scuri, testo più chiaro, contorni più marcati e un bordo di focus giallo, con forme.",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Il tuo sistema chiede più contrasto, quindi Contrasto elevato è attivo. Scegli un altro set per cambiarlo.",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "In ogni set tranne Predefinito, le spie di stato mostrano anche una spunta, un rombo o una croce, così non dipendono solo dal colore.",
+"Reset to default": "Ripristina predefinito"
 }

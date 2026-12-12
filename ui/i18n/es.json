@@ -9514,5 +9514,20 @@
 "Pick a barber style here or at a salon to get one back.": "Elige un peinado de barbería aquí o en un salón para volver a tener uno.",
 "With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "Con el pelo, su peinado de barbería sale de su inventario, como en las partidas en las que lleva un pelo que la barbería no vende.",
 "Putting her own look back returns it.": "Volver a poner su propio look lo devuelve.",
-"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "Aún no se ha probado en una consola: si aparecen piercings o el pelo vuelve a cambiar después de guardar en el juego, vuelve a escribir el look sin el pelo."
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "Aún no se ha probado en una consola: si aparecen piercings o el pelo vuelve a cambiar después de guardar en el juego, vuelve a escribir el look sin el pelo.",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "Elige los colores que mejor funcionen para tus ojos. Esto solo cambia las pantallas propias de Save Garage: los colores del juego, como la pintura, los diseños y la ropa, siempre se ven como en el juego. Tu elección se guarda en este ordenador.",
+"Colour vision": "Visión del color",
+"Default": "Predeterminado",
+"Protanopia": "Protanopía",
+"Deuteranopia": "Deuteranopía",
+"Tritanopia": "Tritanopía",
+"High contrast": "Alto contraste",
+"The standard Save Garage colours.": "Los colores normales de Save Garage.",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "Para quien no ve el rojo o lo distingue mal: azul, amarillo y naranja vivo, con formas.",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "Para quien no ve el verde o lo distingue mal: azul claro, amarillo pálido y naranja oscuro, con formas.",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "Para quien no ve el azul o lo distingue mal: cian, amarillo claro y rojo rosado, con formas.",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Fondos más oscuros, texto más claro, contornos más marcados y un borde de foco amarillo, con formas.",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Tu sistema pide más contraste, así que Alto contraste está activado. Elige otro conjunto para cambiarlo.",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "En todos los conjuntos excepto Predeterminado, las luces de estado también muestran una marca, un rombo o una cruz, para no depender solo del color.",
+"Reset to default": "Restablecer lo predeterminado"
 }

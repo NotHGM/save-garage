@@ -9517,5 +9517,20 @@
 "Pick a barber style here or at a salon to get one back.": "要重新拥有一个，请在这里或发廊选择一个理发店发型。",
 "With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "勾选发型时，她的理发店发型会从物品栏中移除，就像她留着理发店不卖的头发的存档那样。",
 "Putting her own look back returns it.": "换回她本人的造型时会把它放回去。",
-"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "尚未在主机上测试：如果出现穿孔饰品，或者在游戏里保存后头发变回原样，请不勾选发型再写入一次这个造型。"
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "尚未在主机上测试：如果出现穿孔饰品，或者在游戏里保存后头发变回原样，请不勾选发型再写入一次这个造型。",
+"Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.": "选择最适合你眼睛的颜色。这只会改变 Save Garage 自己的界面：车漆、涂装和服装等游戏中的颜色始终和游戏里一样。你的选择会保存在这台电脑上。",
+"Colour vision": "色觉",
+"Default": "默认",
+"Protanopia": "红色盲",
+"Deuteranopia": "绿色盲",
+"Tritanopia": "蓝色盲",
+"High contrast": "高对比度",
+"The standard Save Garage colours.": "Save Garage 的标准颜色。",
+"For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.": "适合看不到或看不清红色的人：蓝、黄和亮橙，并带有形状标记。",
+"For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.": "适合看不到或看不清绿色的人：浅蓝、淡黄和深橙，并带有形状标记。",
+"For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.": "适合看不到或看不清蓝色的人：青、浅黄和玫瑰红，并带有形状标记。",
+"Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "更暗的背景、更亮的文字、更明显的轮廓和黄色焦点框，并带有形状标记。",
+"Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "你的系统要求更高的对比度，所以已开启高对比度。选择其他配色即可更改。",
+"Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "除默认外，每套配色中的状态灯还会显示对勾、菱形或叉号，因此不只依靠颜色。",
+"Reset to default": "重置为默认"
 }
