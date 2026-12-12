@@ -45,9 +45,10 @@ import money  # noqa: E402
 
 J = money.joaat
 OUT = ROOT / 'engine' / 'garagepartswap.py'
-# 1.57.0: the slots garagemods added in 1.57.0 (NEW_157) are not offered here (yet): the Mod shop takes them
+# 1.57.0: the slots garagemods added in 1.57.0 (NEW_157) are not offered here (yet): the Mod shop takes them; nor,
+# since 1.60.0, those of NEW_160
 SLOTS = tuple(s for s, _ in gm.SLOTS if s not in gm.SHARED and s not in gm.NOT_3D and s != 'plate_position'
-              and s not in gm.NEW_157)
+              and s not in gm.NEW_157 and s not in gm.NEW_160)
 WHEEL = J('wheel_lf')
 
 

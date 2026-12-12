@@ -87,20 +87,21 @@ UNFIXED = ('guid_twice', 'parents_twice', 'items_missing', 'items_unknown', 'par
 # the <suffix> of a car part's slot, slotid_vmod_<model>_base_<suffix>: garagemods.MODS's slots, the wear, tracker and
 # kit slots garage.py writes, and the other slot names of the game's vehicle data (gta6-hash-database)
 VMOD_SUFFIXES = (
-    'aerial_mounts', 'aerials', 'body_kit', 'bonnet', 'bonnet_catches', 'boost', 'brakediscs', 'bullbars', 'bumper_f',
-    'bumper_f_canards', 'bumper_r', 'diffuser', 'engine', 'exhaust', 'exhaust_vfx', 'grill', 'induction', 'intakes',
-    'interior_rollcage', 'interior_shifter_head', 'kits',
-    'light_tint_front', 'lights_roof', 'livery', 'manufacturer_paint', 'manufacturer_paint_type',
-    'manufacturer_window_tints', 'paynspray_paint', 'plaques', 'plate_base', 'plate_front_rear', 'plate_position',
-    'respray_chs_frame', 'respray_eng_exh_tips', 'respray_ext_bedliner', 'respray_ext_bonnet', 'respray_ext_bumper_f',
-    'respray_ext_bumper_r',
-    'respray_ext_mirrors', 'respray_ext_roof', 'respray_ext_roof_colour', 'respray_ext_spoiler_body',
-    'respray_ext_trim1', 'respray_int_stitching', 'respray_wheel_brake_caliper', 'restoration_bumper_f',
-    'restoration_bumper_r', 'restoration_chassis', 'restoration_trim', 'rims', 'roof', 'roof_accessories',
-    'roof_attachments', 'roof_scoops', 'roof_spoiler', 'seats', 'sidesteps', 'skidplate', 'skirt_splitter', 'skirts',
-    'snorkel', 'splitter', 'spoiler', 'steering', 'towing', 'tracker', 'transmission', 'truckbed_accessories',
-    'tyre_presets', 'tyres_sidewall_sticker', 'wear_bodywork', 'wear_engine', 'wear_exhaust', 'wear_interior',
-    'wear_tires', 'wear_wheels', 'wheel_rim_size', 'wing_mirrors', 'wings',
+    'aerial_mounts', 'aerials', 'bike_fairing_front', 'bike_fairing_rear', 'bike_forks', 'bike_handguards',
+    'bike_handlebars', 'bike_mudguard_f', 'bike_mudguard_r', 'bike_windshield', 'body_kit', 'bonnet', 'bonnet_catches',
+    'boost', 'brakediscs', 'bullbars', 'bumper_f', 'bumper_f_canards', 'bumper_r', 'diffuser', 'engine', 'exhaust',
+    'exhaust_vfx', 'fuel_tank', 'grill', 'induction', 'intakes', 'interior_rollcage', 'interior_shifter_head', 'kits',
+    'light_tint_front', 'light_tint_rear', 'lights_front', 'lights_roof', 'livery', 'manufacturer_paint',
+    'manufacturer_paint_type', 'manufacturer_window_tints', 'paynspray_paint', 'plaques', 'plate_base',
+    'plate_front_rear', 'plate_position', 'respray_chs_frame', 'respray_eng_exh_tips', 'respray_ext_bedliner',
+    'respray_ext_bonnet', 'respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_mirrors', 'respray_ext_roof',
+    'respray_ext_roof_colour', 'respray_ext_spoiler_body', 'respray_ext_trim1', 'respray_int_stitching',
+    'respray_wheel_brake_caliper', 'restoration_bumper_f', 'restoration_bumper_r', 'restoration_chassis',
+    'restoration_trim', 'rims', 'roof', 'roof_accessories', 'roof_attachments', 'roof_scoops', 'roof_spoiler', 'seats',
+    'sidesteps', 'skidplate', 'skirt_splitter', 'skirts', 'snorkel', 'splitter', 'spoiler', 'sprocket', 'steering',
+    'towing', 'tracker', 'transmission', 'truckbed_accessories', 'tyre_presets', 'tyres_sidewall_sticker',
+    'wear_bodywork', 'wear_engine', 'wear_exhaust', 'wear_interior', 'wear_tires', 'wear_wheels', 'wheel_rim_size',
+    'wing_mirrors', 'wings',
 )
 _VMOD = _STORY = None
 BUSY = (None,)                                    # a container named but not free to take the rows

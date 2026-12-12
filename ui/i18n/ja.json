@@ -9494,5 +9494,15 @@
 "back at GarlicSaves": "GarlicSavesに戻りました",
 "From a community save": "コミュニティのセーブデータから",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "コミュニティのセーブデータにあるとおりに、服も含めて書き込みます。まだ誰もゲームで動作を確認していません。",
-"His clothes, in the outfit he wears": "彼の服（着ている衣装に）"
+"His clothes, in the outfit he wears": "彼の服（着ている衣装に）",
+"Tail light tint": "テールライトの色",
+"Bike parts": "バイクのパーツ",
+"Windshield": "ウインドシールド",
+"Front fairing": "フロントカウル",
+"Rear fairing": "リアカウル",
+"Front mudguard": "フロントフェンダー",
+"Rear mudguard": "リアフェンダー",
+"Handguards": "ハンドガード",
+"Tank cap": "タンクキャップ",
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "ゲームが保持する形式のまま書き込まれます：車のレコード内の1ワードです。これまでにセーブデータで確認されているのはヘッドライトとテールライトの色だけなので、バックアップを残しておいてください。"
 }
