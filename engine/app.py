@@ -155,14 +155,61 @@ SIGNED_IN = 'garlicSaves'                                   # its entry in confi
 DEV_KEY = os.environ.get(garlic.DEV_KEY_ENV) if garlic.valid_key(os.environ.get(garlic.DEV_KEY_ENV)) else None
 
 
+# 1.59.3 (GitHub #348): the last thing GarlicSaves said of the account's Priority (the account check's answer, or the
+# sign-in's) is kept with the sign-in, as its "priority" entry: {"supporter": true | false, "supporterUntil": Unix
+# seconds | null, "checkedAt": Unix seconds, "username": the stored sign-in's username}. No key and nothing else of the
+# answer. It stands for the account while GarlicSaves gives no answer (a check that hangs, a restart before the next
+# one): "supporter" true until "supporterUntil" when it has one, otherwise (and for false) for PRIORITY_KEEP_FOR after
+# "checkedAt". A fresh answer replaces it; a sign-out, a new sign-in or an answer naming another account drops it.
+PRIORITY_KEPT = 'priority'                                  # its entry within SIGNED_IN's
+PRIORITY_KEEP_FOR = 7 * 86400
+PRIORITY_SKEW = 300             # seconds a "checkedAt" may be ahead of this computer's clock (beyond: not used)
+
+
+def kept_priority(v):
+    """A "priority" entry (PRIORITY_KEPT) read back, checked: {'supporter', 'until', 'at', 'username'}, or None."""
+    if not isinstance(v, dict) or not isinstance(v.get('supporter'), bool):
+        return None
+    at, until = v.get('checkedAt'), v.get('supporterUntil')
+    num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and 1e8 < x < 1e11
+    if not num(at) or not (until is None or num(until)):
+        return None
+    return {'supporter': v['supporter'], 'until': float(until) if until is not None and v['supporter'] else None,
+            'at': float(at), 'username': garlic.clean_username(v.get('username'))}
+
+
+def priority_entry(prio, until, username, now=None):
+    """The "priority" entry to store for what GarlicSaves just said (PRIORITY_KEPT), or None when it didn't say."""
+    if not isinstance(prio, bool):
+        return None
+    until = until if prio and isinstance(until, (int, float)) and not isinstance(until, bool) else None
+    return {'supporter': prio, 'supporterUntil': int(until) if until is not None else None,
+            'checkedAt': int(time.time() if now is None else now), 'username': username or ''}
+
+
+def remembered_priority(a, now=None):
+    """The kept Priority of the stored sign-in a while it still stands (see PRIORITY_KEPT): {'supporter', 'until', 'at',
+    'username'}, or None (none kept, kept for another account, ended, too old, or from a clock ahead of this one)."""
+    k = (a or {}).get('kept')
+    if not k or k['username'] != ((a or {}).get('username') or ''):
+        return None
+    now = time.time() if now is None else now
+    if k['at'] > now + PRIORITY_SKEW:
+        return None
+    if k['supporter'] and k['until'] is not None:
+        return k if k['until'] > now else None
+    return k if now - k['at'] <= PRIORITY_KEEP_FOR else None
+
+
 def stored_signin(cfg):
-    """The sign-in config.json holds, checked: {'key', 'installation', 'username'}, or None."""
+    """The sign-in config.json holds, checked: {'key', 'installation', 'username', 'kept'} ('kept': its remembered
+    Priority, kept_priority, or None), or None."""
     a = cfg.get(SIGNED_IN) if isinstance(cfg, dict) else None
     if not isinstance(a, dict) or not garlic.valid_key(a.get('workerKey')):
         return None
     inst = a.get('installationId')
     return {'key': a['workerKey'], 'installation': inst if isinstance(inst, str) and garlic.INSTALL_RE.fullmatch(inst) else '',
-            'username': garlic.clean_username(a.get('username'))}
+            'username': garlic.clean_username(a.get('username')), 'kept': kept_priority(a.get(PRIORITY_KEPT))}
 
 
 ACCOUNT = {'signin': stored_signin(CFG)}                     # the stored sign-in, or None
@@ -2212,13 +2259,18 @@ def signin_run(run, stop):
 def keep_signin(got):
     """Store a new sign-in in config.json (mode 600) and use its key from now on. 1.60.0: what the sign-in's answer said
     of the account's Priority, when it said (garlic.account_priority), is what is known of it until the account check
-    answers; nothing of an account signed in before is kept."""
+    answers; nothing of an account signed in before is kept. 1.59.3: what it said is kept with the sign-in too
+    (PRIORITY_KEPT), and replaces whatever was kept for the sign-in before."""
     with LOCK:
-        save_config(**{SIGNED_IN: {'workerKey': got['worker_key'], 'installationId': got['installation_id'],
-                                   'username': got['username']}})
-        ACCOUNT['signin'] = {'key': got['worker_key'], 'installation': got['installation_id'], 'username': got['username']}
-        G.set_signin(DEV_KEY or got['worker_key'], None if DEV_KEY else got['installation_id'])
         prio = got.get('priority')
+        entry = {'workerKey': got['worker_key'], 'installationId': got['installation_id'], 'username': got['username']}
+        kept = priority_entry(prio, got.get('until'), got['username']) if not DEV_KEY else None
+        if kept:
+            entry[PRIORITY_KEPT] = kept
+        save_config(**{SIGNED_IN: entry})
+        ACCOUNT['signin'] = {'key': got['worker_key'], 'installation': got['installation_id'], 'username': got['username'],
+                             'kept': kept_priority(kept)}
+        G.set_signin(DEV_KEY or got['worker_key'], None if DEV_KEY else got['installation_id'])
         ACCOUNT_INFO.update(info={'username': got['username'], 'priority': prio} if isinstance(prio, bool) else None,
                             ok=False, check=('GarlicSaves sign-in: its answer says %s' % ACCOUNT_SAYS[prio])
                             if isinstance(prio, bool) else None)
@@ -2268,24 +2320,76 @@ ACCOUNT_EVERY, ACCOUNT_RETRY = 6 * 3600, 15 * 60
 ACCOUNT_SAYS = {True: 'Priority found', False: 'no Priority', None: 'Priority not known'}
 
 
-def account_priority():
-    """Whether the signed-in account has GarlicSaves Priority, as GarlicSaves last said (the account check, or the
-    sign-in's answer): True, False, or None when it hasn't said (no check answered yet, no sign-in, a development key,
-    a refused key). FailoverGarlic and garlic_route ask it (1.60.0, GitHub #344)."""
+def priority_status(now=None):
+    """What is known of the signed-in account's GarlicSaves Priority, and where from: (value, source, at). value True,
+    False or None; source 'check' (GarlicSaves said so since Save Garage started: the account check, or the sign-in's
+    answer), 'kept' (1.59.3, GitHub #348: remembered from an earlier answer, at: its Unix time, see PRIORITY_KEPT),
+    'unknown' (neither), or None with no stored sign-in, a development key or a refused key (value None)."""
     with LOCK:
         a, info = ACCOUNT['signin'], ACCOUNT_INFO['info']
-    if not a or DEV_KEY or not info or G.refused():
-        return None
-    p = info.get('priority')
-    return p if isinstance(p, bool) else None
+    if not a or DEV_KEY or G.refused():
+        return None, None, None
+    p = (info or {}).get('priority')
+    if isinstance(p, bool):
+        return p, 'check', None
+    k = remembered_priority(a, now)
+    if k:
+        return k['supporter'], 'kept', k['at']
+    return None, 'unknown', None
+
+
+def account_priority():
+    """Whether the signed-in account has GarlicSaves Priority, as GarlicSaves last said (the account check, or the
+    sign-in's answer; 1.59.3: or remembered from an earlier answer while it stands, priority_status): True, False, or
+    None when it hasn't said (no check answered yet, no sign-in, a development key, a refused key). FailoverGarlic and
+    garlic_route ask it (1.60.0, GitHub #344)."""
+    return priority_status()[0]
+
+
+def remember_priority(prio, until):
+    """Keep what GarlicSaves just said of the stored sign-in's Priority with it in config.json (PRIORITY_KEPT), in place
+    of what was kept before. Call with LOCK held. A config.json that can't be written keeps nothing (logged)."""
+    a = ACCOUNT['signin']
+    entry = CFG.get(SIGNED_IN)
+    kept = priority_entry(prio, until, (a or {}).get('username'))
+    if not a or DEV_KEY or not kept or not isinstance(entry, dict) or entry.get('workerKey') != a['key']:
+        return
+    try:
+        save_config(**{SIGNED_IN: dict(entry, **{PRIORITY_KEPT: kept})})
+    except (Fail, OSError) as e:
+        log('GarlicSaves account: what it said of Priority could not be kept in config.json (%s)' % type(e).__name__)
+        return
+    a['kept'] = kept_priority(kept)
+
+
+def forget_priority():
+    """Drop the stored sign-in's remembered Priority (PRIORITY_KEPT). Call with LOCK held."""
+    a, entry = ACCOUNT['signin'], CFG.get(SIGNED_IN)
+    if a:
+        a['kept'] = None
+    if isinstance(entry, dict) and PRIORITY_KEPT in entry:
+        try:
+            save_config(**{SIGNED_IN: {k: v for k, v in entry.items() if k != PRIORITY_KEPT}})
+        except (Fail, OSError):
+            pass
+
+
+def priority_from(source, at):
+    """Where what is known of Priority came from, for the job log: 'this check', 'remembered from <UTC time>', 'unknown'."""
+    if source == 'kept' and at:
+        return 'remembered from %s' % time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(at))
+    return 'this check' if source == 'check' else 'unknown'
 
 
 def account_line():
-    """The job log's line about the account's Priority when it decides where a save job goes: what is known now, and
-    the last account check's own line (garlic.account_report). No key, no username."""
+    """The job log's line about the account's Priority when it decides where a save job goes: what is known now (1.59.3:
+    and when it is remembered, from when), and the last account check's own line (garlic.account_report). No key, no
+    username."""
     with LOCK:
         check = ACCOUNT_INFO.get('check')
-    return 'GarlicSaves account: %s for this sign-in (%s)' % (ACCOUNT_SAYS[account_priority()], check or 'no account check yet')
+    value, source, at = priority_status()
+    said = ACCOUNT_SAYS[value] + (', ' + priority_from(source, at) if source == 'kept' else '')
+    return 'GarlicSaves account: %s for this sign-in (%s)' % (said, check or 'no account check yet')
 
 
 def account_check(force=True):
@@ -2312,8 +2416,8 @@ def account_check(force=True):
         with LOCK:
             if ACCOUNT_INFO['run'] != run:
                 return                          # signed out meanwhile: nothing of that account is kept
-            ACCOUNT_INFO['busy'] = False
             if G.key != key:
+                ACCOUNT_INFO['busy'] = False
                 return                          # another sign-in since: its own answer stands
             said = info is not None and isinstance(info.get('priority'), bool)
             if said:
@@ -2321,8 +2425,19 @@ def account_check(force=True):
             elif info is not None and ACCOUNT_INFO['info'] is None:
                 ACCOUNT_INFO['info'] = info     # its name, with nothing said of Priority
             ACCOUNT_INFO.update(ok=said, at=time.monotonic(), check=line)
-        if line:
-            log(line)                           # Show details: what GarlicSaves answered, never a value (GitHub #342)
+        try:
+            if line:
+                log(line)                       # Show details: what GarlicSaves answered, never a value (GitHub #342)
+            with LOCK:                          # 1.59.3 (GitHub #348): kept with the sign-in, while it is still this one
+                if ACCOUNT_INFO['run'] == run and G.key == key:
+                    if said:
+                        remember_priority(info['priority'], info.get('until'))   # a fresh answer replaces what was kept
+                    elif info is not None and info.get('username') and (a.get('username') or '') not in ('', info['username']):
+                        forget_priority()       # the answer names another account: what was kept isn't its
+        finally:
+            with LOCK:
+                if ACCOUNT_INFO['run'] == run:
+                    ACCOUNT_INFO['busy'] = False
     threading.Thread(target=go, daemon=True).start()
 
 
@@ -2335,11 +2450,15 @@ def garlic_state():
     if ACCOUNT_INFO['live'] and a:
         account_check(force=False)              # at most every ACCOUNT_EVERY (ACCOUNT_RETRY after a miss), in the background
     waiting, cooling, now = s['status'] == 'waiting', s['status'] == 'cooling', time.monotonic()
-    mine = a and not DEV_KEY and not G.refused()
+    prio, source, prio_at = priority_status()
     return {'signedIn': bool(G.key), 'username': (a['username'] or (info or {}).get('username') or None) if a and not DEV_KEY else None,
             'stored': bool(a), 'devKey': bool(DEV_KEY), 'refused': G.refused(),
-            # 1.59.0: True only when GarlicSaves says the account has Priority now; None when it hasn't said (never guessed)
-            'priority': (info or {}).get('priority') if mine and info else None,
+            # 1.59.0: True only when GarlicSaves says the account has Priority now; None when it hasn't said (never guessed).
+            # 1.59.3 (GitHub #348): or what it said before, remembered while it stands (priority_status)
+            'priority': prio,
+            # 1.59.3: where that came from, for Show details: 'check', 'kept' (priorityAt: when GarlicSaves said it, Unix
+            # seconds), 'unknown', or None without a stored sign-in of the user's own
+            'prioritySource': source, 'priorityAt': int(prio_at) if prio_at else None,
             # 1.60.0: the last account check's line for the Sign in step's Show details (garlic.account_report)
             'accountCheck': ACCOUNT_INFO.get('check') if a and not DEV_KEY else None,
             'inUse': in_use,                    # a task or a background decrypt needs the sign-in: Sign out waits for it

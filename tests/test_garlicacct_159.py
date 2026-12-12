@@ -335,9 +335,11 @@ class Page(unittest.TestCase):
                                            r'renew priority|skip the (free )?queue', re.I))
         # 1.60.0 (GitHub #344): the words for an account GarlicSaves says has Priority already, never an offer
         import test_prioroute_160 as pr
+        import test_priokeep_1593 as pk                                          # 1.59.3: where what is known came from
         for text in re.findall(r"'([^'\n]*Priority[^'\n]*)'", JS):
             self.assertIn(text, (' <span class="chip gs-priority">Priority</span>',
-                                 '<p class="note">Priority comes with the GarlicSaves account you sign in with.</p>') + pr.NEW_TEXTS, text)
+                                 '<p class="note">Priority comes with the GarlicSaves account you sign in with.</p>') + pr.NEW_TEXTS
+                          + pk.NEW_TEXTS, text)
         self.assertIn("g.priority === true ? ' <span class=\"chip gs-priority\">Priority</span>'", JS)
 
     def test_sign_out_button_and_waiting_for_a_task(self):

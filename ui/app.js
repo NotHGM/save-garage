@@ -1106,6 +1106,11 @@
   const gsNow = () => GS.data && gsAge(GS.data) <= GS_FRESH ? GS.data : null;
   // whether GarlicSaves says the signed-in account has Priority (the Sign in step's chip): only then the words below
   const gsPrio = () => typeof S !== 'undefined' && S.state?.garlic?.priority === true;
+  // 1.59.3 (GitHub #348): GarlicSaves hasn't said yet whether the signed-in account has Priority (its account check never
+  // answered, nothing remembered): then the free queue is not given as the reason either, and Priority is not claimed
+  const gsPrioUnknown = () => typeof S !== 'undefined' && S.state?.garlic?.prioritySource === 'unknown';
+  // for the cards: true (the account has Priority), false (it has none), or null (not known yet)
+  const gsPrioOf = () => gsPrio() ? true : gsPrioUnknown() ? null : false;
   const GS_PRIO_LIVE = 'very busy, your account’s Priority still applies';
   // the line's parts: its head, then what GarlicSaves says ([] when it says nothing the page can use). prio: for an
   // account with Priority the free queue's state, its count and when it reopens are left out while it is closed
@@ -1138,6 +1143,10 @@
   const GS_PRIO = {title: 'GarlicSaves is very busy right now',
     why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
+  // 1.59.3: the same while whether the account has Priority isn't known: neither the free queue nor Priority is named
+  const GS_BUSY = {title: 'GarlicSaves is very busy right now',
+    why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+    steps: ['Wait a minute.', 'Try again.']};
   const GS_UP_SILENT = {title: 'GarlicSaves is up, but this request got no answer',
     why: 'Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
@@ -1146,9 +1155,10 @@
       why: 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
       steps: PB_WAIT_TRY},
     garlic_unreachable: GS_UP_SILENT, signin_unreachable: GS_UP_SILENT};
-  function gsCard(p, code, gs, prio = gsPrio()) {
-    p.live = gsParts(gs, prio);
-    const w = GS_UP[code] && gs.workers > 0 ? (gs.closed || gs.cooldown ? (prio ? GS_PRIO : GS_CLOSED) : GS_UP[code]) : null;
+  // prio: true (Priority), false (none) or null (not known, 1.59.3)
+  function gsCard(p, code, gs, prio = gsPrioOf()) {
+    p.live = gsParts(gs, prio === true);
+    const w = GS_UP[code] && gs.workers > 0 ? (gs.closed || gs.cooldown ? (prio === true ? GS_PRIO : prio === null ? GS_BUSY : GS_CLOSED) : GS_UP[code]) : null;
     if (w) { p.title = w.title; p.why = w.why; p.steps = [...w.steps]; }
   }
   function problemOf(err, ctx = {}) {
@@ -1167,9 +1177,10 @@
     if (fam) p.why = errText(raw) || '';
     else if (!base || p.why == null) p.why = errText(raw) || PB.internal.why;          // a code with no card of its own: its words
     // GarlicSaves right now under Why, and a "down" card that says up while its workers are online (gsCard). ctx.garlicStats:
-    // the stats to use (tests), else the page's latest; ctx.priority: whether the account has Priority (tests), else from state.garlic
+    // the stats to use (tests), else the page's latest; ctx.priority: whether the account has Priority (tests: true, false,
+    // or null for not known), else from state.garlic
     const gs = GS_CODES.includes(raw) ? (ctx.garlicStats !== undefined ? ctx.garlicStats : gsNow()) : null;
-    if (gs && gs.ok !== false) gsCard(p, code, gs, ctx.priority !== undefined ? ctx.priority === true : gsPrio());
+    if (gs && gs.ok !== false) gsCard(p, code, gs, ctx.priority !== undefined ? (ctx.priority === null ? null : ctx.priority === true) : gsPrioOf());
     if (LIMIT_CODES_PB.includes(raw) && e.until) {
       const left = Math.ceil((e.until * 1000 - Date.now()) / 60000);
       if (left > 1) { p.why = `GarlicSaves is limiting your sign-in for about ${left} minutes. It affects only your sign-in and lifts by itself. Try again after that. Your saves are safe on this computer.`; p.steps = ['Wait until then.', 'Try again.']; }
@@ -2375,7 +2386,7 @@
   // what the sign-in step (and the callouts on Pair and Download) show; the countdown is renderSigninLeft's
   const signinKey = st => {
     const g = st.garlic || {}, s = g.signin || {};
-    return [g.signedIn, g.username, g.stored, g.devKey, g.refused, g.priority, g.inUse, g.here, S.signoutAfter, !!s.retryIn, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
+    return [g.signedIn, g.username, g.stored, g.devKey, g.refused, g.priority, g.prioritySource, g.priorityAt, g.inUse, g.here, S.signoutAfter, !!s.retryIn, s.status, s.code, s.link, s.error, s.http, S.signinFor, st.console?.host, st.paired, st.hasSession,
       st.backupService?.available, st.backupService?.on, ownKey(st),
       st.pool?.available, st.pool?.keys, st.pool?.crypt, st.queueWait?.on, st.queueWait?.minutes, st.saveLine?.on, st.saveLine?.available].join(',');
   };
@@ -3492,6 +3503,15 @@
   const ownFold = st => advanced('ownPs5', !!st.ownPs5?.on, ownPanel(st), 'Use my own jailbroken PS5');
 
   // ---- signing in to GarlicSaves (state.garlic): the code to enter on GarlicSaves, the wait, the result
+  // 1.59.3 (GitHub #348): Show details says where what is known of the account's Priority came from: this check (or
+  // the sign-in's answer), remembered from an earlier answer (state.garlic.priorityAt), or not known yet
+  function gsPrioFrom(g) {
+    const lang = document.documentElement.lang || undefined;
+    const when = at => { try { return new Date(at * 1000).toLocaleString(lang, {dateStyle: 'medium', timeStyle: 'short'}); } catch { return new Date(at * 1000).toLocaleString(); } };
+    return g.prioritySource === 'check' ? 'Priority status: from this check'
+      : g.prioritySource === 'kept' && g.priorityAt ? `Priority status: remembered from ${when(g.priorityAt)}`
+      : g.prioritySource === 'unknown' ? 'Priority status: unknown' : '';
+  }
   function viewSignin() {
     const st = S.state, g = st.garlic || {}, s = g.signin || {};
     const chip = `${stepChip('signin', st)}`;
@@ -3503,7 +3523,7 @@
       return `
       <section class="title-card st3-head">${chip}<h1>Signed in to GarlicSaves</h1>
         ${g.username ? `<p class="gs-account">GarlicSaves account: <strong data-no-i18n>${esc(g.username)}</strong>${g.priority === true ? ' <span class="chip gs-priority">Priority</span>' : ''}</p>` : ''}
-        ${g.accountCheck ? `<details class="sh-details gs-check"><summary>Show details</summary><pre data-no-i18n>${esc(g.accountCheck)}</pre></details>` : ''}
+        ${g.accountCheck || gsPrioFrom(g) ? `<details class="sh-details gs-check"><summary>Show details</summary>${gsPrioFrom(g) ? `<p class="detail">${esc(gsPrioFrom(g))}</p>` : ''}${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : ''}</details>` : ''}
         <p>Save Garage needs your sign-in to pair, download, save edits and send saves back.</p></section>
       <div class="stack st3-body">
         ${g.refused ? `<div class="pb-host" data-pb-key="signin-refused">${problemCard('key_disabled', {ctx: {kind: 'signin'}, noFix: true})}</div>` : `<p class="st3-done">${ic('check-circle')}<span>You’re signed in. Nothing more to do here.</span></p>`}
@@ -3621,7 +3641,7 @@
   // under Python), with the steps to turn it off by hand and a button that turns off exactly those rules, elevated, never
   // deleting them; group-policy rules are left to the administrator. On a Public network the player can choose to have the
   // rules cover Public networks too (off by default). A known third-party firewall gets one line on where to allow it.
-  const FW = {data: null, asked: false, busy: false, result: null, reason: null, manual: '', publicToo: false, code: null};
+  const FW = {data: null, asked: false, busy: false, result: null, reason: null, publicToo: false, code: null};
   // 1.58.0 (lowgraphiics, a PC with only Windows Security, told another firewall was installed): the firewalls the player
   // said aren't there ("This isn’t right"), by name, kept in this browser. The card then goes on with Windows Firewall.
   const FW_NOT_THIRD_KEY = 'save-garage-fw-not-third-party';
@@ -3665,14 +3685,14 @@
       + (other.length ? `<p class="pb-where"><span>${other.length === 1 ? 'Windows has a Save Garage or Python rule for another program path, which doesn’t count:' : 'Windows has Save Garage or Python rules for other program paths, which don’t count:'}</span>
         ${other.slice(0, 6).map(x => `<code class="path" data-no-i18n dir="ltr">${esc(x)}</code>`).join(' ')}</p>` : '');
   }
-  // adding the rules by hand: Windows Security (no command), or an administrator PowerShell with this computer's path
+  // adding the rules by hand: Windows Security, in clicks, with this computer's path. GitHub #345: never a
+  // command to paste into PowerShell or Terminal
   function fwManualHTML(f) {
     const prog = f?.program || '';
     return `<div class="fw-manual"><p><strong>To add the rules by hand</strong></p>
         <ol class="how"><li><strong>Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall.</strong></li>
           <li><strong>Click Change settings, then Allow another app, then Browse.</strong>${prog ? `<span class="path">Pick Save Garage’s python.exe:</span><code class="path" data-no-i18n dir="ltr">${esc(prog)}</code>` : ''}</li>
           <li><strong>Click Add, tick Private, then click OK.</strong></li></ol>
-        ${FW.manual ? `<p>Or right-click Start, choose Terminal (Admin) or Windows PowerShell (Admin), and run:</p>${codeBox('fw-manual', 'PowerShell', FW.manual)}` : ''}
         <p class="note">Then choose Check again, and start pairing again.</p></div>`;
   }
   const IS_WIN = /win/i.test(navigator.userAgentData?.platform || navigator.platform || '');
@@ -3793,7 +3813,7 @@
     const f = FW.data || {};
     const pub = FW.publicToo && !!f.publicMissing?.length;
     FW.busy = true; FW.result = null; showFirewall($('[data-fw-check]'), false);
-    try { const r = await api('/api/firewall/allow', pub ? {public: true, private: !!f.missing?.length} : {}); FW.data = r.status || FW.data; FW.result = r.result; FW.reason = r.reason || null; FW.manual = r.manual || ''; FW.code = r.code ?? null; }
+    try { const r = await api('/api/firewall/allow', pub ? {public: true, private: !!f.missing?.length} : {}); FW.data = r.status || FW.data; FW.result = r.result; FW.reason = r.reason || null; FW.code = r.code ?? null; }
     catch { FW.result = 'failed'; FW.reason = null; FW.code = null; }
     FW.busy = false;
     const el = $('[data-fw-check]'); if (el) el.innerHTML = firewallHTML();
@@ -3932,11 +3952,11 @@
   }
   const decState = x => x.decrypt === 'queued' || x.decrypt === 'running' ? `<span class="m dec-state" data-dec-row="${esc(x.file)}">${decRow(x)}</span>` : '';
   // GarlicSaves as the latest stats say: 'none' (no worker online), 'failed' (no stats came), 'closed' (its free queue is
-  // closed or paused; prio for an account with Priority, 1.60.0), 'up', or null while there is no answer yet. Down is
+  // closed or paused; prio for an account with Priority, 1.60.0; up while that isn't known, 1.59.3), 'up', or null while there is no answer yet. Down is
   // said only for 'none' and 'failed'.
   function decGarlic() {
     const d = gsNow();
-    if (d) return d.workers === 0 ? 'none' : d.closed || d.cooldown ? (gsPrio() ? 'prio' : 'closed') : Number.isFinite(d.workers) ? 'up' : null;
+    if (d) return d.workers === 0 ? 'none' : d.closed || d.cooldown ? (gsPrio() ? 'prio' : gsPrioUnknown() ? 'up' : 'closed') : Number.isFinite(d.workers) ? 'up' : null;
     return GS.at && !GS.busy && !GS.data ? 'failed' : null;
   }
   // why a save decrypts much longer than usual (decryptStale), and what to do: GarlicSaves' part only where it has one
@@ -15892,10 +15912,15 @@
     ['top', 'Hood and roof', ['bonnet', 'bonnet_catches', 'intakes', 'induction', 'roof', 'roof_scoops', 'roof_attachments', 'aerials'], 'car'],
     ['interior', 'Interior', ['steering', 'seats', 'interior_shifter_head', 'plaques', 'interior_rollcage'], 'user'],
     ['rear', 'Exhaust and truck bed', ['exhaust', 'truckbed_accessories', 'respray_ext_bedliner'], 'wrench'],
+    // 1.60.0 (garage.py MODS 1.60.0 SLOTS; experimental, not tested on a PS5): the bikes' own parts
+    ['bike', 'Bike parts', ['bike_windshield', 'bike_fairing_front', 'bike_fairing_rear', 'bike_mudguard_f', 'bike_mudguard_r',
+      'bike_handlebars', 'bike_handguards', 'bike_forks', 'fuel_tank', 'sprocket'], 'wrench'],
     // 1.55.0 (garage.py MODS 1.55.0 SLOTS; experimental, not tested on a PS5)
     ['finish', 'Part finishes', ['respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1',
       'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_eng_exh_tips', 'respray_int_stitching'], 'palette'],
-    ['lights', 'Lights and flames', ['light_tint_front', 'exhaust_vfx'], 'sparkles'],
+    // 1.60.0: the tail light tint beside the headlight tint (its words written without a row: the game has no shop item
+    // for them), and the front lights
+    ['lights', 'Lights and flames', ['light_tint_front', 'light_tint_rear', 'lights_front', 'exhaust_vfx'], 'sparkles'],
     ['plate', 'Plate parts', ['plate_front_rear', 'plate_base', 'plate_position'], 'tag'],
     ['perf', 'Engine and drivetrain', ['engine', 'transmission', 'boost'], 'gauge']];
   // 1.57.0 PAINT FINISH (garage.py PAINT FINISH, engine/garagepaint.py; EXPERIMENTAL, not tested on a PS5; Discord
@@ -16133,7 +16158,7 @@
   // the Mod shop's groups (GE_GROUPS, with their own headings) in the studio's sections; the livery and the interior
   // finishes have sections of their own, any slot no group lists goes under More
   const ST_GROUPS = {paint: [['livery', 'Livery'], ['finish', 'Part finishes']], wheels: [['wheels', 'Wheels']],
-    body: [['front', 'Front and back'], ['sides', 'Sides and body'], ['top', 'Hood and roof'], ['rear', 'Exhaust and truck bed']],
+    body: [['front', 'Front and back'], ['sides', 'Sides and body'], ['top', 'Hood and roof'], ['rear', 'Exhaust and truck bed'], ['bike', 'Bike parts']],
     lights: [['lights', 'Lights and flames']], interior: [['interior', 'Interior']], plate: [['plate', 'Plate parts']],
     more: [['perf', 'Performance'], ['other', 'Other parts']]};
   function stSlotGroup(sl) {
@@ -17885,7 +17910,7 @@
   const stNameSort = (ws, name, sw) => (ws.some(w => sw && sw(w)) ? ws : [...ws].sort((a, b) => String(name(a)).localeCompare(String(name(b)), undefined, {numeric: true, sensitivity: 'base'})));
   // the Mod shop's groups (GE_GROUPS) in the studio's sections, each with its heading
   const ST_GROUPS_HQ = {paint: [['livery', 'Livery'], ['finish', 'Part finishes']], wheels: [['wheels', 'Wheels and brakes']],
-    body: [['front', 'Front and back'], ['sides', 'Sides'], ['top', 'Hood and roof'], ['rear', 'Exhaust and truck bed']],
+    body: [['front', 'Front and back'], ['sides', 'Sides'], ['top', 'Hood and roof'], ['rear', 'Exhaust and truck bed'], ['bike', 'Bike parts']],
     lights: [['lights', 'Lights and flames']], interior: [['interior', 'Interior']], plate: [['plate', 'Plate parts']],
     more: [['perf', 'Performance'], ['other', 'Other parts']]};
   function stSlotGroupHq(sl) {
@@ -18925,6 +18950,8 @@
   const ST_NEON_ORDER = ['White', 'Blue', 'Hot Pink', 'Green', 'Cyan', 'Gold', 'Mint', 'Orange', 'Purple', 'Red', 'Yellow'];
   const ST_ZT = {C: 'Windscreen tint', B: 'Front window tint', A: 'Rear window tint'}, ST_ZDEF = {ws: 'C', fs: 'B', rs: 'A', rw: 'A'};
   const ST_LIGHT_CAT = {lf: 'Headlight tint', lr: 'Rear light tint', if: 'Front indicator tint', ir: 'Rear indicator tint'};
+  // 1.60.0: the lamp tints the Mod shop has a slot for (garagemods light_tint_front, light_tint_rear)
+  const ST_LIGHT_SLOT = {lf: 'light_tint_front', lr: 'light_tint_rear'};
   const stLightKind = w => {
     const G = MMHQ.game, k = String(w >>> 0), t = G?.tint?.[k], n = G?.neon?.[k], z = G?.zone?.[k];
     return t ? t[0] : n ? ST_NEON_K[n[0]] || null : G?.kit?.[k] ? 'gk' : z ? 'z' + z[0] : G?.bulb?.[k] ? 'hb' : stPaintKind(w) || stDoorKind(w);
@@ -18991,8 +19018,11 @@
   }
   function stLightUi(s, car, M) {
     const G = MMHQ.game, own = new Set(M.cats.map(x => x.lk).filter(Boolean));     // the car's own lists of a kind (the indicator tints) stay the one place for it
+    // 1.60.0: a tint the Mod shop has a slot for on this car (Headlight tint, Tail light tint) is picked there, in the
+    // Lights group, and written the way the Mod shop writes it; this row would write the same word another way
+    const shop = new Set((geSlots(s.file, car.model) || []).map(sl => sl.slot));
     const row = ([k, label]) => {
-      if (own.has(k) || (k === 'hb' && !stBulbFits(M))) return '';
+      if (own.has(k) || (k === 'hb' && !stBulbFits(M)) || (ST_LIGHT_SLOT[k] && shop.has(ST_LIGHT_SLOT[k]))) return '';
       const now = stLightNow(s, car, M, k), o = now && now.w != null ? stLightOpts(k).find(x => x[0] === now.w) : null;
       let val = o ? `${o[2] ? `<span class="st-swd" style="--sw:#${esc(o[2])}"></span>` : ''}${esc(T(o[1]))}` : esc(T(stLightNone(k)));
       if (!o && 'ABC'.includes(k[1]) && k[0] === 'g') {            // not set by itself: what the tint set gives it
@@ -19005,7 +19035,7 @@
     };
     return ST_LIGHT.map(([head, note, rows]) => { const body = rows.map(row).join('');
       return body ? `<h4 class="st-gh">${PM_BADGE} ${esc(T(head))} <span class="st-only">${esc(T('Experimental'))}</span></h4><p class="st-note">${esc(T(note))}</p>${body}` : ''; }).join('')
-      + `<p class="st-note">${esc(T('Written as the game keeps them: one word in the car’s record. Only the headlight tint has been seen in a save so far, so keep a backup.'))}</p>`;
+      + `<p class="st-note">${esc(T('Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.'))}</p>`;
   }
   function stLightList(s, car, M) {
     const k = ST.light, grp = [...ST_LIGHT, ST_PAINT_GRP, ST_DOOR_GRP].find(g => g[2].some(r => r[0] === k)), row = grp[2].find(r => r[0] === k);
@@ -25390,10 +25420,6 @@
   const codeBox = (id, label, text) => `<div class="codebox"><div class="codebox-head"><span data-no-i18n>${label}</span>
       <button class="btn small quiet" type="button" data-act="copy-code" data-code="${id}" aria-describedby="${id}">${ic('copy')}Copy</button></div>
     <pre id="${id}" dir="ltr" data-no-i18n>${esc(text)}</pre></div>`;
-  // the firewall rule from docs/transfer-network.md, for an administrator PowerShell in the Windows download's folder
-  const PS_RULE = "$program = (Resolve-Path -LiteralPath '.\\app\\python\\python.exe' -ErrorAction Stop).Path\n"
-    + "New-NetFirewallRule -DisplayName 'Save Garage PS5 TCP 1004-1005' -Direction Inbound -Action Allow -Program $program -Profile Private -Protocol TCP -LocalPort 1004-1005 -RemoteAddress LocalSubnet";
-  const PS_UNDO = "Remove-NetFirewallRule -DisplayName 'Save Garage PS5 TCP 1004-1005', 'Save Garage PS5 UDP 1006', 'Save Garage PS5 data TCP 1005' -ErrorAction SilentlyContinue";
   const LINUX_PORTS = 'sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004\nsudo sysctl -w net.ipv4.ip_unprivileged_port_start=1024';
   const osSteps = () => `<dl class="os-steps">${[['Windows', IPV6_HOW.win32], ['Mac', IPV6_HOW.darwin], ['Linux', IPV6_HOW.linux]]
     .map(([os, how]) => `<div><dt data-no-i18n>${os}</dt><dd>${how}</dd></div>`).join('')}</dl>`;
@@ -25406,9 +25432,17 @@
     ['Keep the PS5 and this computer on the same home network, not guest Wi-Fi.',
       para('Check for guest Wi-Fi or client isolation. Connecting both to a phone’s hotspot is a quick test: if it works there, the router is the cause.')],
     ['Turn IPv6 on for the network adapter this computer uses.', osSteps()],
-    ['On Windows, set the network to Private and allow Python through the firewall.',
-      para('When Windows Firewall asks about Python, allow it on private networks. Or add this rule: open PowerShell as administrator in the Save Garage folder, the one with Start Save Garage.bat, and run:')
-      + codeBox('ps-rule', 'PowerShell', PS_RULE) + para('To remove the rule later, run:') + codeBox('ps-undo', 'PowerShell', PS_UNDO)],
+    // GitHub #345: never a command to paste. The Pair step's button adds the rules (UAC prompt), or Windows
+    // Security does it in clicks; the network profile in Settings
+    ['On Windows, set the network to Private and let Save Garage through Windows Firewall.',
+      para('When Windows Firewall asks about Python, allow it on private networks.',
+        'Or go to the Pair step and choose Allow Save Garage through Windows Firewall. Windows asks for your permission, then Save Garage adds its rules for private networks. The button shows when the rules are missing.')
+      + `<div class="row"><button class="btn small" type="button" data-act="go" data-view="pair">${ic('pair')}Go to Pair</button></div>`
+      + para('Or allow it by hand in Windows Security:')
+      + howList([['Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall.'],
+        ['Click Change settings, then Allow another app, then Browse.', 'Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.'],
+        ['Click Add, tick Private, then click OK.']])
+      + para('To set the network to Private, open Settings, then Network &amp; internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.')],
     ['If a security suite is installed, add an exception for Save Garage instead of turning it off.'],
     ['If it still fails, turn on Send over IPv4 on the Send back step and try again.',
       para('Some PS5s ask to get the save over IPv6, which some home networks block. This gives the PS5 the answer older versions gave, so the save comes over IPv4.')]];
@@ -25505,7 +25539,7 @@
     ['send', 'Sending back', 'send', 1, [
       ['nw', 'Sending back fails with NW-102248-7, NW-102264-5 or NW-102265-6, or stops after “PS5 connected”',
         para('This is nearly always caused by the network on this computer or at home. Check these, in this order:') + howList(NW_CHECKS)
-        + para('Running Save Garage as administrator isn’t needed. Only adding the firewall rule needs an administrator PowerShell.', AGAIN)],
+        + para('Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.', AGAIN)],
       ['ipv6', quote('This transfer needs IPv6 on the local network.'),
         para('Some PS5 consoles fetch the save over IPv6, even when everything else uses IPv4. The page names the network adapter this computer uses for the PS5 and says how to turn IPv6 on for it. Nothing needs to change on the router.', AGAIN)],
       ['nothing', 'The PS5 says there’s nothing to transfer, or stops before any file arrives',
@@ -26513,7 +26547,7 @@
     if (hint?.code === 'ipv6_data_unreached') {
       return `<div class="callout ipv6" role="status"><strong>The PS5 connected, but the IPv6 data connection has not reached TCP port 1005.</strong>
         <div>Use the same home network on both devices. Check for guest Wi-Fi or client isolation.</div>
-        ${hint.platform === 'win32' ? '<div>On Windows, see app/docs/transfer-network.md for the private-network firewall repair.</div>' : ''}
+        ${hint.platform === 'win32' ? '<div>On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.</div>' : ''}
         ${hint.platform === 'darwin' ? `<div>${esc(MAC_FIREWALL)}</div>` : ''}
         <ol class="how">${ipv4Step(on)}</ol>
         <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>

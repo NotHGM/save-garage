@@ -694,7 +694,7 @@ def _credentials(ans, status):
         raise SignInError('bad_answer', status)
     # 1.60.0: the sign-in's answer may say whether the account has Priority (GarlicTransfer-iOS Credentials), None if not
     return {'worker_key': key, 'installation_id': inst, 'username': clean_username(ans.get('username')),
-            'priority': account_priority(ans)}
+            'priority': account_priority(ans), 'until': account_until(ans)}
 
 
 # 1.60.0 (GitHub #342, a Priority account with no Priority chip): GarlicSaves' docs show GET /api/v1/account only as a
@@ -812,10 +812,22 @@ def account_priority(ans, now=None):
     return until > now
 
 
+def account_until(ans, now=None):
+    """1.59.3 (GitHub #348): when an answer says the account has Priority now (account_priority True), the time it ends
+    (its "supporter_until", a time.time() value), so Save Garage can remember it until then; None when it gives none,
+    or doesn't say the account has Priority."""
+    a = _account_object(ans)
+    if a is None or account_priority(a, now) is not True:
+        return None
+    until = _account_time(a.get('supporter_until'))
+    return until if isinstance(until, float) else None
+
+
 def parse_account(ans, now=None):
     """GET /api/v1/account's answer, read as GarlicSaves' own clients read it, leniently (see ACCOUNT_FIELDS):
     {'username', 'priority'}, priority True only while the account has GarlicSaves Priority, False when GarlicSaves says
     it hasn't, None when the answer doesn't say in a way Save Garage can read (then nothing is said, never guessed).
+    With Priority and an end date ("supporter_until"), 'until' too (1.59.3, account_until): nothing else is kept.
     username '' when there is none. None when the answer isn't an object with the account's name or its Priority."""
     a = _account_object(ans)
     if a is None:
@@ -823,7 +835,8 @@ def parse_account(ans, now=None):
     name, prio = clean_username(a.get('username')), account_priority(a, now)
     if not name and prio is None:
         return None
-    return {'username': name, 'priority': prio}
+    until = account_until(a, now)              # 1.59.3: only with Priority and an end date, to remember it until then
+    return dict({'username': name, 'priority': prio}, **({'until': until} if until is not None else {}))
 
 
 def account_report(status, ans=None, error=None, now=None):
@@ -2950,7 +2963,7 @@ def _discard(path):
 BACK_WHY = {'kept': 'to check its job from before (no new job)',
             'open': 'which is taking jobs again',
             'priority': "where your account's Priority still applies (GarlicSaves' workers are online)",
-            'workers': "as its workers are online and the job may go through there even with its free queue closed"}
+            'workers': "whose workers are online (whether the account has Priority isn't known yet)"}
 
 
 class FailoverGarlic:
@@ -3026,6 +3039,10 @@ class FailoverGarlic:
     # the job back after SWITCH_AFTER; 'workers' only after SWITCH_UNKNOWN, as the job may run there all the same. True
     # and False (an older garlic_up) stand for 'open' and None. With priority (a callable: True when the account is
     # known to have Priority), the backup never goes first after a long queue at GarlicSaves: GarlicSaves gets the job.
+    # 1.59.3 (GitHub #348): nor when whether it has Priority isn't known (the callable says None: the account check never
+    # answered, nothing remembered) while GarlicSaves' workers are online (garlic_up gives any of ROUTES, asked then and
+    # there when its last answer is older than UP_EVERY): GarlicSaves keeps the job, and the backup steps in only after
+    # the usual waits (a hedge, a failure, SWITCH_UNKNOWN to go back). Known to have no Priority (False): as before.
     SWITCH_AFTER = 45
     SWITCH_UNKNOWN = 180
     MIN_SIDE = 30
@@ -3121,13 +3138,38 @@ class FailoverGarlic:
         threading.Thread(target=ask, daemon=True).start()
         return st['value']
 
-    def _has_priority(self):
-        """Whether the signed-in account is known to have Priority (the priority callable). Never raises."""
-        fn = self.priority
+    def _garlic_route_now(self):
+        """How usable garlic_up says GarlicSaves is (one of ROUTES, or None), asked now unless its last answer is younger
+        than UP_EVERY. For the one choice a job makes before it starts; never raises."""
+        fn = self.garlic_up
+        if fn is None:
+            return None
+        with self._lock:
+            st = dict(self._up)
+        if st['at'] is not None and time.monotonic() - st['at'] < self.UP_EVERY:
+            return st['value']
         try:
-            return fn is not None and fn() is True
+            v = self._route(fn())
+        except Exception:
+            v = None
+        with self._lock:
+            self._up.update(value=v, at=time.monotonic())
+        return v
+
+    def _garlic_first(self):
+        """Whether GarlicSaves gets a job first even right after the backup did one for its long queue: the account has
+        Priority, or (1.59.3, GitHub #348) whether it has isn't known and GarlicSaves' workers are online. Without a
+        priority callable, or with an account known to have none: no, as before. Never raises."""
+        fn = self.priority
+        if fn is None:
+            return False
+        try:
+            p = fn()
         except Exception:
             return False
+        if p is True:
+            return True
+        return p is None and self._garlic_route_now() is not None
 
     def _kept(self, op, args):
         """GarlicSaves' job kept from an earlier try of this request (Garlic.kept_for), or None."""
@@ -3538,7 +3580,7 @@ class FailoverGarlic:
 
         t0 = time.monotonic()
         last_emit = (None, 0.0)
-        if self._kept(op, args) is None and self.primary.queue_busy() and not self._has_priority() and self._early_ok() \
+        if self._kept(op, args) is None and self.primary.queue_busy() and self._early_ok() and not self._garlic_first() \
                 and self.backup_state() not in self.NOT_FREE and gate(False):
             # backup first, right after it did a job because GarlicSaves' queue was long (its state, when not yet known,
             # doesn't hold it up)

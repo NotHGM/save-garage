@@ -269,7 +269,7 @@ class FirewallReasons(unittest.TestCase):
         for run, want in cases:
             r = self.allow(run)
             self.assertEqual((r['result'], r.get('reason')), ('failed', want), want)
-            self.assertIn('New-NetFirewallRule', r['manual'])
+            self.assertNotIn('manual', r)       # GitHub #345: no command to paste; the page shows the steps in clicks
 
     def test_cancelled_stays_cancelled(self):
         r = self.allow(win(code=W.CANCELLED))
@@ -281,16 +281,10 @@ class FirewallReasons(unittest.TestCase):
         # 1.57.0: no script file any more, so a data folder that can't be written doesn't matter
         self.assertEqual(self.allow(win(), data=self.data / 'missing' / 'folder')['result'], 'added')
 
-    def test_the_manual_command(self):
-        cmd = W.manual_command("C:\\Users\\O'Neil\\SaveGarage\\app\\python\\python.exe")
-        lines = cmd.splitlines()
-        self.assertEqual(len(lines), 2)
-        self.assertIn("-Program 'C:\\Users\\O''Neil\\SaveGarage\\app\\python\\python.exe'", lines[0])
-        self.assertIn("-DisplayName 'Save Garage PS5 TCP 1004-1005'", lines[0])
-        self.assertIn('-Protocol TCP -LocalPort 1004-1005 -RemoteAddress LocalSubnet', lines[0])
-        self.assertIn("-DisplayName 'Save Garage PS5 UDP 1006'", lines[1])
-        self.assertIn('-Profile Private -Protocol UDP -LocalPort 1006', lines[1])
-        self.assertEqual(len(W.manual_command(PROG, public=True).splitlines()), 4)
+    def test_no_command_to_paste(self):
+        # GitHub #345: Save Garage never asks the player to paste PowerShell, so allow() hands none to the page
+        self.assertFalse(hasattr(W, 'manual_command'))
+        self.assertNotIn('manual', self.allow(win(), program='C:\\a"b\\python.exe'))
 
 
 # ---------------------------------------------------------------- the page
@@ -377,7 +371,8 @@ class Cards(unittest.TestCase):
         fw = between(JS, '  function firewallHTML()', '  function showFirewall(')
         self.assertIn('FW_FAIL[reason]', fw)     # 1.58.0: FW.reason, less a third-party firewall the player said isn't there
         self.assertIn('fwManualHTML(f)', fw)
-        self.assertIn("FW.reason = r.reason || null; FW.manual = r.manual || ''", JS)
+        self.assertIn("FW.reason = r.reason || null; FW.code", JS)
+        self.assertNotIn('FW.manual', JS)
 
     def test_help_and_the_pair_step(self):
         self.assertIn("['mac', 'On a Mac, the PS5 doesn’t find Save Garage'", JS)
@@ -393,7 +388,7 @@ def new_texts():
     firewall failures and the manual steps, the pair step and the Help answers, as the page's text nodes give them."""
     hint = between(JS, '  const POWER_STUCK_AFTER', '  function renderJob()')
     texts = node("const navigator = {platform: ''};\n"
-                 "const codeBox = (id, l, t) => '<pre data-no-i18n>' + t + '</pre>'; const FW = {manual: 'x', busy: false};\n"
+                 "const codeBox = (id, l, t) => '<pre data-no-i18n>' + t + '</pre>'; const FW = {busy: false};\n"
                  + between(JS, '  const FW_MANUAL =', '  function firewallHTML()') + hint + """
       const out = new Set();
       const html = s => s.replace(/<(pre|code)[^>]*data-no-i18n[^>]*>[\\s\\S]*?<\\/\\1>/g, '').replace(/<[^>]+>/g, '\\n').replace(/&amp;/g, '&')
