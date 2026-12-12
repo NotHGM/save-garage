@@ -449,6 +449,32 @@ class Unavailable(GarlicError):
         super().__init__('GarlicSaves is unavailable (HTTP %d)' % status)
 
 
+# 1.59.5: GarlicSaves' own verdict in its public stats (/api/v1/stats "health", added by GarlicSaves for apps to read).
+# "online" is up; these mean it is not taking jobs. Any other value, or none, goes by its workers online (none given:
+# up, as a 200 always was).
+HEALTH_DOWN = frozenset(('offline', 'down', 'maintenance', 'outage', 'unavailable'))
+
+
+def stats_health(body):
+    """Whether GarlicSaves' stats answer (body: its bytes) says it is up: its "health" when it gives one, else its
+    workers online, else True (a 200 with no stats in it, as before 1.59.5)."""
+    try:
+        d = json.loads((body or b'{}').decode('utf-8', 'replace'))
+    except ValueError:
+        return True
+    if not isinstance(d, dict):
+        return True
+    h = d.get('health')
+    if isinstance(h, str) and h.strip():
+        h = h.strip().lower()
+        if h == 'online':
+            return True
+        if h in HEALTH_DOWN:
+            return False
+    w = d.get('workers_online')
+    return w > 0 if isinstance(w, (int, float)) and not isinstance(w, bool) else True
+
+
 class Challenged(Unavailable):
     """1.59.3 (12 Dec 2026): Cloudflare in front of GarlicSaves answers with its browser check ("Just a moment...",
     HTTP 403 with cf-mitigated: challenge, an HTML page) instead of passing the request on. No app can pass that check,
@@ -1443,8 +1469,9 @@ class Garlic:
         return '%s: %s' % (CLIENT_HEADER, name if re.fullmatch(r'SaveGarage/[0-9A-Za-z.+-]{1,32}', name) else 'SaveGarage')
 
     def reachable(self):
-        """Whether GarlicSaves answers at all, for key_service_check and backend_reachable: a direct GET of its home
-        page, with no worker key, no job and no key request. True when it answers 200, and also when it answers 429: a
+        """Whether GarlicSaves answers at all, for key_service_check and backend_reachable: a direct GET of its public
+        stats (REACH_PATH; its home page before 1.59.4), with no worker key, no job and no key request. True when it
+        answers 200 and its stats don't say it is down (stats_health, 1.59.5: its "health"), and also when it answers 429: a
         429 means GarlicSaves is up but busy (it is applying backpressure to drain its queue), not down, so it must never
         read as unreachable. A 429 here is recorded as the rate limit GarlicSaves announced (_note_limit, honouring its
         Retry-After), so the key service then reads busy with the wait left, not unreachable. Any other answer, or none
@@ -1452,7 +1479,7 @@ class Garlic:
         Windows couldn't check the certificate's revocation (revocation_failure), so the page can say tls_revocation_check."""
         self.tls_revocation = False
         try:
-            cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', '10', '-o', os.devnull] + list(
+            cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', '10'] + list(
                    ANSWER_ARGS) + ['-A', self.user_agent, '-H', self.client_header()]
             if self.proxy:
                 cmd += ['-x', self.proxy]
@@ -1467,13 +1494,13 @@ class Garlic:
         if curl_exit(r.returncode, r.stdout, cmd) != 0:
             self.tls_revocation = revocation_failure(r.returncode, (r.stderr or b'').decode('utf-8', 'replace'))
             return False
-        status, headers, _body = parse_response(r.stdout)
+        status, headers, body = parse_response(r.stdout)
         if _challenge(status, headers):         # Cloudflare's browser check on the API itself: unavailable to apps
             return False
         if status == 429:
             self._note_limit(retry_after(headers.get('retry-after')))
             return True
-        return status == 200
+        return status == 200 and stats_health(body)
 
     # How often a job's status is checked: every 1.5 s at first, then less often the longer it has waited in the queue,
     # since a long wait means a long queue at GarlicSaves, where every check is one more request to answer. At most every
