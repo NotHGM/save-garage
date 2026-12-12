@@ -9545,5 +9545,16 @@
 "Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.": "选择 Save Garage 的 python.exe：在 Save Garage 的安装文件夹中，依次打开 app、python。",
 "To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.": "要把网络设为“专用”，请打开设置，然后进入“网络和 Internet”。选择“WLAN”或“以太网”，选择你的网络，然后把“网络配置文件类型”设为“专用”。",
 "Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.": "不需要以管理员身份运行 Save Garage。只有“允许 Save Garage 通过 Windows 防火墙”会请求管理员权限，而且 Windows 会先询问你。",
-"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "在 Windows 上，把家庭网络设为“专用”，然后在“配对”步骤中选择“允许 Save Garage 通过 Windows 防火墙”。"
+"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "在 Windows 上，把家庭网络设为“专用”，然后在“配对”步骤中选择“允许 Save Garage 通过 Windows 防火墙”。",
+"Display": "显示",
+"Theme": "主题",
+"Light": "浅色",
+"Text size": "文字大小",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "选择你读起来最轻松的主题和文字大小。车漆、涂装和服装等游戏中的颜色始终和游戏里一样。你的选择会保存在这台电脑上。",
+"The standard Save Garage look, with night colours.": "Save Garage 的标准外观，使用夜间配色。",
+"Off-white backgrounds and dark text, for bright rooms.": "米白色背景和深色文字，适合明亮的房间。",
+"Follows your system’s light or dark setting.": "跟随系统的浅色或深色设置。",
+"Your system is set to light right now.": "你的系统现在设置为浅色。",
+"Your system is set to dark right now.": "你的系统现在设置为深色。",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "文字变大时，按钮和输入框也会一起变大。长行会自动换行，不会被截断。"
 }

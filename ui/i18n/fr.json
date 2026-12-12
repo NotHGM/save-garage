@@ -9542,5 +9542,16 @@
 "Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.": "Choisis le python.exe de Save Garage : dans le dossier où Save Garage est installé, ouvre app, puis python.",
 "To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.": "Pour régler le réseau sur Privé, ouvre Paramètres, puis Réseau et Internet. Choisis Wi-Fi ou Ethernet, choisis ton réseau et règle Type de profil réseau sur Privé.",
 "Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.": "Lancer Save Garage en tant qu’administrateur n’est pas nécessaire. Seul « Autoriser Save Garage dans le pare-feu Windows » demande des droits d’administrateur, et Windows te le demande d’abord.",
-"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "Sous Windows, règle ton réseau domestique sur Privé et choisis « Autoriser Save Garage dans le pare-feu Windows » à l’étape Associer."
+"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "Sous Windows, règle ton réseau domestique sur Privé et choisis « Autoriser Save Garage dans le pare-feu Windows » à l’étape Associer.",
+"Display": "Affichage",
+"Theme": "Thème",
+"Light": "Clair",
+"Text size": "Taille du texte",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Choisis le thème et la taille du texte les plus faciles à lire pour toi. Les couleurs du jeu, comme la peinture, les livrées et les vêtements, restent toujours telles qu’elles sont dans le jeu. Tes choix sont conservés sur cet ordinateur.",
+"The standard Save Garage look, with night colours.": "L’apparence habituelle de Save Garage, aux couleurs de la nuit.",
+"Off-white backgrounds and dark text, for bright rooms.": "Des fonds blanc cassé et un texte foncé, pour les pièces lumineuses.",
+"Follows your system’s light or dark setting.": "Suit le réglage clair ou sombre de ton système.",
+"Your system is set to light right now.": "Ton système est en mode clair en ce moment.",
+"Your system is set to dark right now.": "Ton système est en mode sombre en ce moment.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Un texte plus grand agrandit aussi les boutons et les champs. Les longues lignes passent à la ligne au lieu d’être coupées."
 }

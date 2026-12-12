@@ -9542,5 +9542,16 @@
 "Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.": "Выбери python.exe Save Garage: в папке, куда установлен Save Garage, открой app, затем python.",
 "To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.": "Чтобы сделать сеть частной, открой «Параметры», затем «Сеть и Интернет». Выбери Wi-Fi или Ethernet, выбери свою сеть и установи «Тип сетевого профиля» на «Частная сеть».",
 "Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.": "Запускать Save Garage от имени администратора не нужно. Права администратора запрашивает только «Разрешить Save Garage в брандмауэре Windows», и Windows сначала спросит тебя.",
-"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "В Windows сделай домашнюю сеть частной и выбери «Разрешить Save Garage в брандмауэре Windows» на шаге «Сопряжение»."
+"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "В Windows сделай домашнюю сеть частной и выбери «Разрешить Save Garage в брандмауэре Windows» на шаге «Сопряжение».",
+"Display": "Вид",
+"Theme": "Тема",
+"Light": "Светлый",
+"Text size": "Размер текста",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Выбери тему и размер текста, которые тебе легче всего читать. Цвета из игры, например краска, ливреи и одежда, всегда выглядят как в игре. Выбор сохраняется на этом компьютере.",
+"The standard Save Garage look, with night colours.": "Обычный вид Save Garage, в ночных цветах.",
+"Off-white backgrounds and dark text, for bright rooms.": "Почти белый фон и тёмный текст, для светлых комнат.",
+"Follows your system’s light or dark setting.": "Следует светлой или тёмной настройке твоей системы.",
+"Your system is set to light right now.": "Сейчас в твоей системе выбрана светлая тема.",
+"Your system is set to dark right now.": "Сейчас в твоей системе выбрана тёмная тема.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Крупный текст увеличивает и кнопки, и поля. Длинные строки переносятся, а не обрезаются."
 }

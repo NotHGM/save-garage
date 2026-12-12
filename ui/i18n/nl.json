@@ -9542,5 +9542,16 @@
 "Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.": "Kies de python.exe van Save Garage: open in de map waarin Save Garage is geïnstalleerd app en dan python.",
 "To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.": "Om het netwerk op Privé te zetten, open je Instellingen en dan Netwerk en internet. Kies Wi-Fi of Ethernet, kies je netwerk en zet Type netwerkprofiel op Privé.",
 "Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.": "Save Garage als administrator uitvoeren is niet nodig. Alleen “Save Garage toestaan via Windows Firewall” vraagt om administratorrechten, en Windows vraagt het je eerst.",
-"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "Zet in Windows je thuisnetwerk op Privé en kies “Save Garage toestaan via Windows Firewall” in de stap Koppelen."
+"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "Zet in Windows je thuisnetwerk op Privé en kies “Save Garage toestaan via Windows Firewall” in de stap Koppelen.",
+"Display": "Weergave",
+"Theme": "Thema",
+"Light": "Licht",
+"Text size": "Tekstgrootte",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Kies het thema en de tekstgrootte die je het makkelijkst leest. Spelkleuren zoals lak, liveries en kleding zien er altijd uit zoals in het spel. Je keuzes worden op deze computer bewaard.",
+"The standard Save Garage look, with night colours.": "De standaardlook van Save Garage, met nachtkleuren.",
+"Off-white backgrounds and dark text, for bright rooms.": "Gebroken witte achtergronden en donkere tekst, voor lichte ruimtes.",
+"Follows your system’s light or dark setting.": "Volgt de lichte of donkere instelling van je systeem.",
+"Your system is set to light right now.": "Je systeem staat nu op licht.",
+"Your system is set to dark right now.": "Je systeem staat nu op donker.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Grotere tekst maakt ook knoppen en velden groter. Lange regels lopen door op een nieuwe regel in plaats van afgekapt te worden."
 }
