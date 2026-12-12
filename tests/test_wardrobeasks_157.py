@@ -155,7 +155,13 @@ class AddByCode(unittest.TestCase):
             b = f.read()
         out, log = B.apply(b, {'lucia': {'style': NPC_HAIR}})
         self.assertEqual((log[0]['source'], log[0]['row']), ('npc', False))
-        self.assertEqual(fl.Save(out).text(money.SEC_INV), fl.Save(b).text(money.SEC_INV))   # the inventory as it was
+        # 1.59.2 (hairfix): hair the barber doesn't sell takes Lucia's one hairstyle row out, as the game does; nothing
+        # else in the inventory changes
+        before, after = B.style_row(fl.Save(b).text(money.SEC_INV), 'lucia'), B.style_row(fl.Save(out).text(money.SEC_INV), 'lucia')
+        if before[0] is not None:
+            self.assertEqual(after, (None, 'none'))
+        else:
+            self.assertEqual(fl.Save(out).text(money.SEC_INV), fl.Save(b).text(money.SEC_INV))
         hair = [kits for kits in looks(out, 'lucia').values() if any(SH.is_style(k) for k in kits)]
         self.assertTrue(hair and all(int(NPC_HAIR, 16) in kits for kits in hair))
         self.assertEqual(looks(out, 'jason'), looks(b, 'jason'))
