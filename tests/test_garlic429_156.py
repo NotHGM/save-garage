@@ -100,6 +100,28 @@ class Reachable(unittest.TestCase):
         self.assertFalse(garlic.Garlic('http://127.0.0.1:%d' % free_port()).reachable())
 
 
+class ChunkedUpload429(unittest.TestCase):
+    """Pull request #357: a 429 to the upload API's first request (a save over CHUNK_SIZE) is GarlicSaves' rate limit,
+    as a 429 to the job's request is: recorded with its Retry-After, and nothing more is sent while not holding."""
+
+    def test_429_to_the_upload_is_the_rate_limit(self):
+        import tempfile
+        srv = FakeGarlicSaves(200, retry_after=90, statuses={'/api/upload/init': 429})
+        try:
+            g = garlic.Garlic(srv.url, key='w' * 40)
+            g.CHUNK_SIZE = 16
+            with tempfile.TemporaryDirectory() as folder:
+                save = Path(folder) / 'save.bin'
+                save.write_bytes(b'x' * 40)
+                with self.assertRaises(garlic.RateLimited) as c:
+                    g._submit({'operation': 'decrypt'}, str(save), 'save.bin')
+            self.assertEqual(c.exception.retry_after, 90)
+            self.assertTrue(g.limited())
+            self.assertEqual(srv.paths, ['/api/upload/init'])
+        finally:
+            srv.shutdown()
+
+
 class KeyServiceCheck(unittest.TestCase):
     """app.key_service_check (GET /api/key-check) classifies a GarlicSaves that answers only 429 as busy, not down."""
 

@@ -1139,6 +1139,8 @@
   const GS_CLOSED = {title: 'GarlicSaves is up, but its free queue is closed',
     why: 'GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
     steps: ['Wait a few minutes, until the free queue opens again.', 'Try again.']};
+  // 1.59.2's card for an account with Priority while the free queue was closed. Since pull request #357 such an account
+  // gets the card for what happened to its request (gsCard); kept so this text stays with its translations
   const GS_PRIO = {title: 'GarlicSaves is very busy right now',
     why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};

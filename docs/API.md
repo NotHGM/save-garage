@@ -1217,6 +1217,22 @@ but the result didn't come through"), and Try again fetches it. The job log name
 The other codes are `not_paired`, `not_signed_in`, `garlic_unreachable`, `console_rejected`, `download_failed`, `no_gta_save` and
 `no_story_slot`.
 
+### Large saves to GarlicSaves (1.60.0, pull request #357)
+
+A save job's file (the image for a decrypt, `workspace.zip` for an encrypt, the image for a re-sign) of 10 MiB or less
+goes in the job's own request (`POST <server>/api/v1/jobs`, multipart, `files`), as before. A bigger one (the Autosave's
+20 MiB image) goes first through GarlicSaves' upload API, from pull request #357 by earthonion, who runs GarlicSaves:
+`POST /api/upload/init` (JSON `filename`, `total_size`, `chunk_size`; the answer's `upload_id`), then each 10 MiB part
+in turn as `POST /api/upload/<upload_id>/chunk/<n>` (`application/octet-stream`, `n` from 0), then
+`POST /api/upload/<upload_id>/complete`; the job's request then carries `upload_ids` (a JSON list with that ID) instead
+of the file. Every one of these requests carries the worker key and the installation ID, as every job request does, and
+is tried as the job's request is: a 5xx, Cloudflare's browser check or no answer again (4 tries in all, the backup told),
+a 429 waited out while waiting in GarlicSaves' queue is on (and that same part sent again) or else `garlic_rate_limited`
+at once, any other refusal at once. An `upload_id` that isn't letters, digits, `_`, `-` and `.` (not first) ends the job
+before anything more is sent. Each part is written to a folder of its own in the system's temporary folder, given to
+curl by its plain ASCII name from that folder on Windows (as the save itself is), and that folder is removed however
+the upload ends. `job.crypto` stays at `sending` until the job has its ID.
+
 ### Waiting in GarlicSaves' queue
 
 GitHub #253 (1.57.0). When GarlicSaves is overloaded, Save Garage holds its place in GarlicSaves' queue instead of failing
@@ -1293,7 +1309,8 @@ The page asks only while a GarlicSaves wait is on screen (`job.queue`, a save jo
 now: free queue closed · 12 waiting · 21 workers online" (and "reopens in about N min" while the queue is closed and
 `reopenIn` is given), and a `garlic_unavailable`, `garlic_unreachable` or `signin_unreachable` card says GarlicSaves is
 up while `workers` is above 0: "GarlicSaves is up, but its free queue is closed" while `closed` or `cooldown`, else that
-this request failed or got no answer. It says GarlicSaves is down only with `workers` 0 or with no stats. With `ok`
+this request failed or got no answer. For an account with Priority (1.60.0, pull request #357) the free queue is never
+the reason given, as its jobs don't wait on it: the card says this request failed or got no answer. It says GarlicSaves is down only with `workers` 0 or with no stats. With `ok`
 false, or an answer older than 2 minutes, the page shows what it showed before 1.59.0. The savegarage.dev demo never asks.
 
 ### The Save Garage line (experimental, off by default)
