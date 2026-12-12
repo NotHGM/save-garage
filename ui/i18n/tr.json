@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "GarlicSaves’e geri dönüldü",
 "From a community save": "Topluluğun bir kayıt dosyasından",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Topluluğun bir kayıt dosyasında olduğu gibi, kıyafetleriyle birlikte yazılır. Henüz kimse oyunda doğrulamadı.",
-"His clothes, in the outfit he wears": "Onun kıyafetleri, giydiği kıyafette"
+"His clothes, in the outfit he wears": "Onun kıyafetleri, giydiği kıyafette",
+"It is swapped in each of her looks in this save, and her barber hairstyle comes out of her inventory, as the game does when the story gives her one.": "Bu kayıttaki her görünümünde değiştirilir ve berber saç modeli envanterinden çıkar; hikâye ona bir saç modeli verdiğinde oyun da böyle yapar.",
+"Her saved outfits stay as they are.": "Kayıtlı kıyafetleri olduğu gibi kalır.",
+"A story style for Lucia also takes her barber hairstyle out of her inventory, as the game does when the story gives her one.": "Lucia için bir hikâye saç modeli, berber saç modelini de envanterinden çıkarır; hikâye ona bir saç modeli verdiğinde oyun da böyle yapar.",
+"Pick a barber style here or at a salon to get one back.": "Yeniden bir tane olması için burada ya da bir salonda bir berber saç modeli seçin.",
+"With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "Saç seçiliyken berber saç modeli envanterinden çıkar; berberin satmadığı bir saçla olduğu kayıtlarda da böyledir.",
+"Putting her own look back returns it.": "Kendi görünümünü geri koymak onu geri getirir.",
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "Henüz bir konsolda test edilmedi: piercingler görünürse ya da oyunda kaydettikten sonra saç eski haline dönerse görünümü Saç olmadan yeniden yazın."
 }

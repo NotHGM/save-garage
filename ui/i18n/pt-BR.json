@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "de volta ao GarlicSaves",
 "From a community save": "De um save da comunidade",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Gravado do jeito que um save da comunidade o guarda, com as roupas. Ninguém confirmou no jogo ainda.",
-"His clothes, in the outfit he wears": "As roupas dele, no visual que ele veste"
+"His clothes, in the outfit he wears": "As roupas dele, no visual que ele veste",
+"It is swapped in each of her looks in this save, and her barber hairstyle comes out of her inventory, as the game does when the story gives her one.": "Ele é trocado em cada um dos visuais dela neste save, e o penteado de barbearia dela sai do inventário, como o jogo faz quando a história dá um a ela.",
+"Her saved outfits stay as they are.": "Os trajes salvos dela ficam como estão.",
+"A story style for Lucia also takes her barber hairstyle out of her inventory, as the game does when the story gives her one.": "Um penteado da história para a Lucia também tira do inventário o penteado de barbearia dela, como o jogo faz quando a história dá um a ela.",
+"Pick a barber style here or at a salon to get one back.": "Escolha um penteado de barbearia aqui ou em um salão para ter um de novo.",
+"With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "Com o cabelo, o penteado de barbearia dela sai do inventário, como nos saves em que ela usa um cabelo que a barbearia não vende.",
+"Putting her own look back returns it.": "Voltar o visual próprio dela devolve o penteado.",
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "Ainda não testado em um console: se aparecerem piercings ou o cabelo voltar ao anterior depois de salvar no jogo, grave o visual de novo sem o cabelo."
 }

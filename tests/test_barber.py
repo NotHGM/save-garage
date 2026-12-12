@@ -183,10 +183,14 @@ class RealSave(unittest.TestCase):
         self.assertEqual({w: [k for k, _ in looks(out2, w)[0x3db5f65a]] for w in B.WHO}, {w: [k for k, _ in looks(out, w)[0x3db5f65a]] for w in B.WHO})
 
     def test_a_story_style_changes_only_the_looks(self):
+        """A story style changes her looks, and (1.60.0, hairfix) takes her hairstyle row out of the inventory, as the
+        game keeps none beside a story style: nothing else in the inventory changes."""
         b = load(LATE)
         out, log = B.apply(b, {'lucia': {'style': '09ceab10'}})             # the Tourist Trap bob wig
         self.assertEqual(log[0]['source'], 'story')
-        self.assertEqual(fl.Save(out).text(money.SEC_INV), fl.Save(b).text(money.SEC_INV))
+        self.assertEqual((log[0]['styleRow'], log[0]['styleItem']), ('out', '04978c49'))
+        t0, t1 = fl.Save(b).text(money.SEC_INV), fl.Save(out).text(money.SEC_INV)
+        self.assertEqual(B.cut_style(t0, 'lucia')[0], t1)
         self.assertTrue(all(0x09ceab10 in [k for k, _ in kits] for kits in looks(out, 'lucia').values()
                             if any(SH.is_style(k) for k, _ in kits)))
         self.assertEqual(looks(out, 'jason'), looks(b, 'jason'))

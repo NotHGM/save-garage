@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "снова в GarlicSaves",
 "From a community save": "Из сохранения от сообщества",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Записан так, как его хранит сохранение от сообщества, вместе с одеждой. Никто ещё не подтвердил его в игре.",
-"His clothes, in the outfit he wears": "Его одежда, в наряде, который на нём"
+"His clothes, in the outfit he wears": "Его одежда, в наряде, который на нём",
+"It is swapped in each of her looks in this save, and her barber hairstyle comes out of her inventory, as the game does when the story gives her one.": "Она заменяется в каждом её образе в этом сохранении, а её причёска из барбершопа убирается из инвентаря, как делает игра, когда сюжет даёт ей причёску.",
+"Her saved outfits stay as they are.": "Её сохранённые наряды остаются как есть.",
+"A story style for Lucia also takes her barber hairstyle out of her inventory, as the game does when the story gives her one.": "Сюжетная причёска для Lucia также убирает из инвентаря её причёску из барбершопа, как делает игра, когда сюжет даёт ей причёску.",
+"Pick a barber style here or at a salon to get one back.": "Выбери причёску барбершопа здесь или в салоне, чтобы она снова появилась.",
+"With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "С волосами её причёска из барбершопа убирается из инвентаря, как в сохранениях, где у неё волосы, которые барбершоп не продаёт.",
+"Putting her own look back returns it.": "Если вернуть её собственный образ, причёска тоже вернётся.",
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "Ещё не проверено на консоли: если появится пирсинг или волосы вернутся к прежним после сохранения в игре, запиши образ ещё раз без волос."
 }

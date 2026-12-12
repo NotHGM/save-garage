@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "已回到 GarlicSaves",
 "From a community save": "來自社群的存檔",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "按社群存檔裡的樣子寫入，連同衣服。還沒有人在遊戲中確認過。",
-"His clothes, in the outfit he wears": "他的衣服（放進他身上穿的服裝）"
+"His clothes, in the outfit he wears": "他的衣服（放進他身上穿的服裝）",
+"It is swapped in each of her looks in this save, and her barber hairstyle comes out of her inventory, as the game does when the story gives her one.": "會在此存檔中她的每個造型裡替換，她的理髮店髮型也會從物品欄中移除，就像劇情給她一個髮型時遊戲的做法。",
+"Her saved outfits stay as they are.": "她已儲存的服裝保持不變。",
+"A story style for Lucia also takes her barber hairstyle out of her inventory, as the game does when the story gives her one.": "為 Lucia 選擇劇情髮型時，也會從物品欄中移除她的理髮店髮型，就像劇情給她一個髮型時遊戲的做法。",
+"Pick a barber style here or at a salon to get one back.": "要重新擁有一個，請在這裡或髮廊選擇一個理髮店髮型。",
+"With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "勾選髮型時，她的理髮店髮型會從物品欄中移除，就像她留著理髮店不賣的頭髮的存檔那樣。",
+"Putting her own look back returns it.": "換回她本人的造型時會把它放回去。",
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "尚未在主機上測試：如果出現穿孔飾品，或者在遊戲裡儲存後頭髮變回原樣，請不勾選髮型再寫入一次這個造型。"
 }

@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "GarlicSavesに戻りました",
 "From a community save": "コミュニティのセーブデータから",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "コミュニティのセーブデータにあるとおりに、服も含めて書き込みます。まだ誰もゲームで動作を確認していません。",
-"His clothes, in the outfit he wears": "彼の服（着ている衣装に）"
+"His clothes, in the outfit he wears": "彼の服（着ている衣装に）",
+"It is swapped in each of her looks in this save, and her barber hairstyle comes out of her inventory, as the game does when the story gives her one.": "このセーブデータにある彼女の各ルックで入れ替わり、理髪店の髪型はインベントリから外れます。ストーリーが髪型を与えるときにゲームがするのと同じです。",
+"Her saved outfits stay as they are.": "保存済みの衣装はそのままです。",
+"A story style for Lucia also takes her barber hairstyle out of her inventory, as the game does when the story gives her one.": "Luciaにストーリーの髪型を選ぶと、理髪店の髪型もインベントリから外れます。ストーリーが髪型を与えるときにゲームがするのと同じです。",
+"Pick a barber style here or at a salon to get one back.": "髪型を取り戻すには、ここかサロンで理髪店の髪型を選んでください。",
+"With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "髪型を選ぶと、理髪店の髪型がインベントリから外れます。理髪店で売っていない髪をしているセーブデータと同じです。",
+"Putting her own look back returns it.": "本人の外観に戻すと、それも戻ります。",
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "まだコンソールでテストされていません。ピアスが表示されたり、ゲーム内で保存したあとに髪が元に戻ったりした場合は、髪型なしでもう一度外観を書き込んでください。"
 }

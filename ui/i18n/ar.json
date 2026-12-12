@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "عاد إلى GarlicSaves",
 "From a community save": "من ملف حفظ من المجتمع",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "مكتوب كما يحمله ملف حفظ من المجتمع، مع ملابسه. لم يؤكد أحد بعد أنه يعمل في اللعبة.",
-"His clothes, in the outfit he wears": "ملابسه، في الزي الذي يرتديه"
+"His clothes, in the outfit he wears": "ملابسه، في الزي الذي يرتديه",
+"It is swapped in each of her looks in this save, and her barber hairstyle comes out of her inventory, as the game does when the story gives her one.": "تُستبدَل في كل إطلالة من إطلالاتها في هذا الحفظ، وتُزال تسريحتها من الحلاق من مخزونها، كما تفعل اللعبة عندما تمنحها القصة تسريحة.",
+"Her saved outfits stay as they are.": "تبقى أزياؤها المحفوظة كما هي.",
+"A story style for Lucia also takes her barber hairstyle out of her inventory, as the game does when the story gives her one.": "تسريحة من القصة لـ Lucia تُزيل أيضًا تسريحتها من الحلاق من مخزونها، كما تفعل اللعبة عندما تمنحها القصة تسريحة.",
+"Pick a barber style here or at a salon to get one back.": "اختر تسريحة من الحلاق هنا أو في صالون لتحصل على واحدة من جديد.",
+"With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "مع الشعر، تُزال تسريحتها من الحلاق من مخزونها، كما في ملفات الحفظ التي تضع فيها شعرًا لا يبيعه الحلاق.",
+"Putting her own look back returns it.": "إعادة إطلالتها الأصلية تُعيدها.",
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "لم يُختبر على جهاز ألعاب بعد: إذا ظهرت حُليّ الثقوب أو عاد الشعر كما كان بعد الحفظ في اللعبة، فاكتب الإطلالة من جديد بدون الشعر."
 }

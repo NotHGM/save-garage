@@ -153,6 +153,25 @@ THE BARBER'S HAIRSTYLE ROW (1.59.0, jasonlook)
   for byte (put_style), and is refused (restore_mismatch) when another hairstyle row is there or the inventory's main
   list changed size. Without the copy, 'own' leaves the inventory as it is: Jason gets a row again when he buys a
   style. A save with several hairstyle rows (an edited one) or a row with rows under it keeps them; the log says so.
+  1.60.0 (hairfix; a player: with Hair ticked Lucia's face shows "full of piercings" at every load and the hair doesn't
+  stick; a story hairstyle such as Chapter 2 waves goes back to a ponytail with the same piercings after a save in the
+  game): Lucia's looks take her row out too. Over the saves on the development machine (the distinct appearance
+  sections of saves/, backups/, research/, research_scratch/ and dev-data/, 11 Dec 2026, read only), each save
+  nothing edited that has a hairstyle row wears that row's style in her look records, and each one whose look records
+  hold a style the barber doesn't sell (a story style: Chapter 2 waves a187dec1, the story ponytails c3705dc9,
+  a1d959d6, 02b84ee7, 334ba74a) has no hairstyle row at all; one
+  player's three slots show the game taking the row out itself ('Welcome to Vice City': row and hair a6beb8f3 "Wavy
+  Ponytail"; 'Girls' Trip': a187dec1 and no row). The newer working look saves (Vicki full body, Sexyy Red, Valentina,
+  Nicole twice) have none either. Only Save Garage's writes left a row beside other hair: the looks (an NPC's hair, or
+  her own story style for the 76 generated looks that wear one) and the story styles of the Barber and Story
+  hairstyles (barber.py STORY STYLES AND THE HAIRSTYLE ROW). The hair that "reverts to ponytail" is that row's style
+  (a6beb8f3 in the early story), and the piercings are what came back with a hair change in 1.56.0 too (lookrepair.py
+  SHOP PIERCINGS; "face full": the 28 shop piercings an old "Add everything" left). So every Lucia look with the 'hair'
+  part (cuts_style; 'own' aside; no look's hairstyle is a barber item, and a row already naming the look's style
+  stays) takes the row out, the confirmed looks among them (three of their four working saves hold none), kept and
+  put back exactly as Jason's. Not tested on a console yet; the page says so under the parts. A save written before
+  keeps its row: writing the look (or the story style) again takes it out. A copy kept before 1.60.0 has no row in
+  it, so "Put back" with it leaves the row out.
 
 A LOOK WRITTEN WITHOUT ITS RENDER-CACHE ENTRIES (1.59.0; GitHub #328)
   1.58.0's looksfix writes the look without its cache entries where the cache can't be changed safely (CACHE_SKIP),
@@ -813,9 +832,9 @@ def _choice(who, c):
 
 
 def _row_copy_ok(who, c):
-    """A kept hairstyle row (style_row()) as the page sends it back: Jason's only."""
+    """A kept hairstyle row (style_row()) as the page sends it back (Jason's since 1.59.0, Lucia's since 1.60.0)."""
     ints = ('pos', 'at', 'n', 'items')
-    return (who == 'jason' and isinstance(c, dict) and set(c) == set(ints) | {'row', 'entry', 'item', 'guid'}
+    return (who in WHO and isinstance(c, dict) and set(c) == set(ints) | {'row', 'entry', 'item', 'guid'}
             and all(isinstance(c[k], int) and not isinstance(c[k], bool) and 0 <= c[k] < 1 << 24 for k in ints)
             and isinstance(c['row'], list) and 0 < len(c['row']) < 64
             and all(isinstance(x, str) and ROW_TOKEN.match(x) for x in c['row'] + [c['entry']])
@@ -945,124 +964,31 @@ def worn_for(who, kits, choice):
 # 1.59.0 (jasonlook, GitHub #331): Jason's barber hairstyle row (module docstring, THE BARBER'S HAIRSTYLE ROW). A look
 # with hair of its own takes the row out, as the game-written Hulk save has none; the kept copy puts it back exactly.
 STYLE_SLOT = BB.SLOT['style']
-ROW_TOKEN = re.compile(r'^(-?\d+|true|false)$')
+ROW_TOKEN = BB.ROW_TOKEN
+
+
+def look_styles(who, p):
+    """The hairstyle kits a look writes into the look records (its 'hair' group's styles)."""
+    return {k for k, _ in p.get('hair') or []
+            if (ROLES.get(k) or C.OWN[who].get(k)) == 'hair' or SH.is_style(int(k, 16))}
 
 
 def cuts_style(who, p, parts):
-    """Whether this look takes Jason's hairstyle row out: a look of another character that writes hair of its own."""
-    return (who == 'jason' and 'hair' in parts and not p.get('cw') and p.get('id') != 'own'
-            and p.get('src') not in ('own', 'story')
+    """Whether this look takes the character's hairstyle row out (module docstring, THE BARBER'S HAIRSTYLE ROW): Jason, a
+    look of another character that writes hair of its own (1.59.0); Lucia, every look with the 'hair' part but 'own'
+    (1.60.0, hairfix: no look's hairstyle is one the barber sells, and the game keeps no row beside such hair)."""
+    if 'hair' not in parts or p.get('id') == 'own':
+        return False
+    if who == 'lucia':
+        return bool(look_styles(who, p))
+    return (who == 'jason' and not p.get('cw') and p.get('src') not in ('own', 'story')
             and any(ROLES.get(k) == 'hair' and k not in C.OWN[who] for k, _ in p.get('hair') or []))
 
 
-def _inv_spans(t, who):
-    """(member spans of the character's inventory, of its main list's columns)."""
-    s, _ = fl.walk(t, fl.CODE, fl.key(items.SEC), items.K_INVS)
-    a, _ = fl.elements(t, s)[guns.NTH[who]]
-    mem = fl.members(t, a)
-    main = next(x for x in mem if x[0] == guns.LISTS[0])
-    return mem, fl.members(t, main[1])
-
-
-def style_row(t, who):
-    """The character's one hairstyle row and the copy that puts it back byte for byte ({'pos', 'row': [token of each
-    main-list column], 'at', 'entry': its Items index and token, 'n', 'items': the main list's and Items' lengths,
-    'item', 'guid'}), or (None, why) when there is no row ('none'), several ('several') or one with rows under it."""
-    top, invs = guns._inventories(t)
-    st = BB._state(invs, who)
-    rows = BB._rows(st, STYLE_SLOT)
-    if len(rows) != 1:
-        return None, 'none' if not rows else 'several'
-    r = rows[0]
-    if st.kids.get(r['guid']):
-        return None, 'kids'
-    mem, cols = _inv_spans(t, who)
-    toks = [items._array_tokens(t, cvs) for _, cvs, _ in cols]
-    n = len(toks[0])
-    if any(len(x) != n for x in toks) or not 0 <= r['pos'] < n:
-        return None, 'layout'
-    its = items._array_tokens(t, next(vs for k, vs, _ in mem if k == money.K_ITEMS))
-    want = (r['pos'] << 4) | 1
-    at = [i for i, x in enumerate(its) if int(x) == want]
-    if len(at) != 1:
-        return None, 'layout'
-    row = [x[r['pos']].decode() for x in toks]
-    if not all(ROW_TOKEN.match(x) for x in row + [its[at[0]].decode()]):
-        return None, 'layout'
-    return {'pos': r['pos'], 'row': row, 'at': at[0], 'entry': its[at[0]].decode(), 'n': n, 'items': len(its),
-            'item': '%08x' % r['item'], 'guid': str(r['guid'])}, None
-
-
-def _same_outside(t0, t1, who):
-    """Every inventory but the character's, and the section's other members, as they were."""
-    top0, invs0 = guns._inventories(t0)
-    top1, invs1 = guns._inventories(t1)
-    if {k: v for k, v in top0.items() if k != guns.K_INVS} != {k: v for k, v in top1.items() if k != guns.K_INVS}:
-        return False
-    return len(invs0) == len(invs1) and all(a == z for i, (a, z) in enumerate(zip(invs0, invs1)) if i != guns.NTH[who])
-
-
-def cut_style(t, who):
-    """(the inventory text without Jason's hairstyle row, the copy of it) or (t, None, why): items.py's Remove write,
-    checked the same way."""
-    copy, why = style_row(t, who)
-    if copy is None:
-        return t, None, why
-    top, invs = guns._inventories(t)
-    inv = invs[guns.NTH[who]]
-    t2 = items._remove_edit(t, guns.NTH[who], inv, [copy['pos']])
-    if not _same_outside(t, t2, who):
-        raise fl.FeatureError('verify_failed')
-    items._remove_verify(inv, guns._inventories(t2)[1][guns.NTH[who]], who, [copy['pos']])
-    return t2, copy, None
-
-
-def put_style(t, who, copy):
-    """The inventory text with the kept hairstyle row back in its place, every token as it was (the way back of
-    cut_style), or t when the row is there. restore_mismatch when another row is there or the inventory changed."""
-    top, invs = guns._inventories(t)
-    inv = invs[guns.NTH[who]]
-    st = BB._state(invs, who)
-    rows = BB._rows(st, STYLE_SLOT)
-    if rows:
-        if len(rows) == 1 and str(rows[0]['guid']) == copy['guid'] and '%08x' % rows[0]['item'] == copy['item']:
-            return t
-        raise fl.FeatureError('restore_mismatch', 'hairstyle row')
-    mem, cols = _inv_spans(t, who)
-    toks = [items._array_tokens(t, cvs) for _, cvs, _ in cols]
-    ivs = next(vs for k, vs, _ in mem if k == money.K_ITEMS)
-    its = items._array_tokens(t, ivs)
-    pos = copy['pos']
-    if (len(cols) != len(copy['row']) or any(len(x) != copy['n'] - 1 for x in toks) or len(its) != copy['items'] - 1
-            or not 0 <= pos < copy['n'] or not 0 <= copy['at'] < copy['items']):
-        raise fl.FeatureError('restore_mismatch', 'hairstyle row')
-    new_its = []
-    for x in its:
-        e = int(x)
-        new_its.append(b'%d' % (((e >> 4) + 1) << 4 | 1) if e & 0xf == 1 and e >> 4 >= pos else x)
-    new_its.insert(copy['at'], copy['entry'].encode())
-    t2 = t
-    for (ck, cvs, _), old, tok in reversed(list(zip(cols, toks, copy['row']))):
-        t2 = items._rewrite_array(t2, cvs, old[:pos] + [tok.encode()] + old[pos:])
-    t2 = items._rewrite_array(t2, ivs, new_its) if ivs < cols[0][1] else t2
-    if ivs > cols[0][1]:                     # Items after the main list: its span moved with the columns' new tokens
-        mem2, _ = _inv_spans(t2, who)
-        t2 = items._rewrite_array(t2, next(vs for k, vs, _ in mem2 if k == money.K_ITEMS), new_its)
-    # the check: the parsed inventory is the old one with exactly this row and Items entry back, and the game's rules hold
-    import copy as cp
-    exp = cp.deepcopy(inv)
-    for (ck, _, _), tok in zip(cols, copy['row']):
-        v = exp[guns.LISTS[0]][ck]
-        (v if isinstance(v, list) else v['$data']).insert(pos, json.loads(tok))
-    iv = exp[money.K_ITEMS]
-    (iv if isinstance(iv, list) else iv['$data'])[:] = [int(x) for x in new_its]
-    got = guns._inventories(t2)[1][guns.NTH[who]]
-    if got != exp or not _same_outside(t, t2, who):
-        raise fl.FeatureError('verify_failed')
-    back, _ = style_row(t2, who)
-    if back is None or back['guid'] != copy['guid'] or back['item'] != copy['item']:
-        raise fl.FeatureError('verify_failed')
-    return t2
+# the row functions live in barber.py since 1.60.0 (hairfix: the Barber's and Story hairstyles' story styles take the
+# row out too); the names stay here for the callers and tests that use them
+_inv_spans, style_row, cut_style, put_style, _same_outside = (BB._inv_spans, BB.style_row, BB.cut_style, BB.put_style,
+                                                              BB._same_outside)
 
 
 # Why a look's render-cache entries were left out (extras 'cacheSkipped'), as the job's log says it (1.58.0, looksfix)
@@ -1285,13 +1211,13 @@ def read(b, lazy=False):
                         c['own']['records']['%08x' % WORN] = [list(x) for x in st['kits'][1]]
                     if len(st['ptr']) == 2:
                         c['own']['worn'] = {'active': st['ptr'][K_ACTIVE][1], 'last': st['ptr'][K_LAST][1]}
-                    if who == 'jason':                       # his barber hairstyle row (a look with hair takes it out)
-                        try:
-                            row, _ = style_row(fl.Save(b).text(money.SEC_INV), who)
-                        except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, TypeError):
-                            row = None
-                        if row:
-                            c['own']['barber'] = row
+                    # the barber hairstyle row (a look with hair takes it out: Jason's since 1.59.0, Lucia's 1.60.0)
+                    try:
+                        row, _ = style_row(fl.Save(b).text(money.SEC_INV), who)
+                    except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, TypeError):
+                        row = None
+                    if row:
+                        c['own']['barber'] = row
         except fl.FeatureError as e:
             c['problem'], c['detail'] = str(e), getattr(e, 'detail', None)
         out['characters'][who] = c
@@ -1320,12 +1246,19 @@ def apply(b, choice):
         row_kept = row_why = row_done = None
         if (ch[0] == 'preset' and cuts_style(who, *ch[1])) or (ch[0] == 'restore' and len(ch) > 4 and ch[4]):
             if inv0 is None:
-                inv0 = inv2 = s.text(money.SEC_INV)
-            if ch[0] == 'preset':
-                new_inv, row_kept, row_why = cut_style(inv2, who)
+                try:
+                    inv0 = inv2 = s.text(money.SEC_INV)
+                except Exception:                        # (1.60.0) no inventory to read: a look is still written
+                    if ch[0] != 'preset':
+                        raise
+            if inv0 is None:
+                row_why = 'layout'
+            elif ch[0] == 'preset':
+                keep = look_styles(who, ch[1][0])
+                new_inv, row_kept, row_why = cut_style(inv2, who, keep)
                 if row_kept is not None:
                     row_done = 'out'
-                    if cut_style(new_inv, who)[1] is not None:            # the same edit again changes nothing
+                    if cut_style(new_inv, who, keep)[1] is not None:      # the same edit again changes nothing
                         raise fl.FeatureError('verify_failed')
             else:
                 new_inv = put_style(inv2, who, ch[4])
@@ -1333,7 +1266,8 @@ def apply(b, choice):
                     row_done = 'back'
                     if put_style(new_inv, who, ch[4]) != new_inv:
                         raise fl.FeatureError('verify_failed')
-            inv2 = new_inv
+            if inv0 is not None:
+                inv2 = new_inv
         if not found and not more and not row_done:
             continue
         cuts = [(x, y, _text(new)) for _slot, (x, y), _old, new in found] + more
@@ -1361,7 +1295,7 @@ def apply(b, choice):
         t = t2
         kind, arg, sz = ch[:3]
         size = sz or size
-        pick = ch[4] if kind in ('preset', 'shape') else None      # a restore's ch[4] is Jason's barber row
+        pick = ch[4] if kind in ('preset', 'shape') else None      # a restore's ch[4] is the kept barber row
         if kind == 'restore':
             label, what = 'Own look put back (%s)' % P.NAME[who], 'restore'
         elif kind == 'shape':
@@ -1375,14 +1309,14 @@ def apply(b, choice):
                     'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')),
                     'tested': bool(kind == 'preset' and proven(arg[0])),
                     'players': bool(kind == 'preset' and player_confirmed(arg[0])), 'experimental': True})
-        if row_done:                                  # Jason's barber hairstyle row (1.59.0)
+        if row_done:                                  # the barber hairstyle row (Jason 1.59.0, Lucia 1.60.0)
             log[-1]['styleRow'] = row_done
             log[-1]['styleItem'] = (row_kept or ch[4])['item']
         elif row_why in ('several', 'kids', 'layout'):
             log[-1]['styleRow'] = 'kept'
             log[-1]['note'] = ('%s: the barber hairstyle row was left as it is, because %s.' % (label, {
-                'several': 'Jason has more than one (Tools & hair\'s Remove button clears them)',
-                'kids': 'it has rows under it', 'layout': 'it is laid out differently from the game\'s rows'}[row_why]))
+                'several': '%s has more than one (Tools & hair\'s Remove button clears them)' % P.NAME[who],
+                'kids': 'it has rows under it', 'layout': 'it is laid out differently from the game\'s rows, or the inventory can\'t be read'}[row_why]))
         if info.get('cacheSkipped'):                  # the cache left as the game wrote it: the reason, for Show details
             log[-1]['cacheSkipped'] = info['cacheSkipped']
             log[-1]['note'] = ('%s: the look was written without its render-cache entries, because %s. The game may not '

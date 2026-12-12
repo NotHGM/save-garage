@@ -9494,5 +9494,12 @@
 "back at GarlicSaves": "z powrotem w GarlicSaves",
 "From a community save": "Z zapisu od społeczności",
 "Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.": "Zapisany tak, jak zawiera go zapis od społeczności, razem z ubraniami. Nikt jeszcze nie potwierdził go w grze.",
-"His clothes, in the outfit he wears": "Jego ubrania, w stroju, który nosi"
+"His clothes, in the outfit he wears": "Jego ubrania, w stroju, który nosi",
+"It is swapped in each of her looks in this save, and her barber hairstyle comes out of her inventory, as the game does when the story gives her one.": "Zostaje podmieniona w każdym jej wyglądzie w tym zapisie, a jej fryzura od fryzjera znika z ekwipunku, tak jak robi to gra, gdy fabuła daje jej fryzurę.",
+"Her saved outfits stay as they are.": "Jej zapisane stroje zostają bez zmian.",
+"A story style for Lucia also takes her barber hairstyle out of her inventory, as the game does when the story gives her one.": "Fryzura z fabuły dla postaci Lucia zabiera też z ekwipunku jej fryzurę od fryzjera, tak jak robi to gra, gdy fabuła daje jej fryzurę.",
+"Pick a barber style here or at a salon to get one back.": "Wybierz fryzurę od fryzjera tutaj albo w salonie, aby znów ją mieć.",
+"With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "Z włosami jej fryzura od fryzjera znika z ekwipunku, tak jak w zapisach, w których nosi włosy, których fryzjer nie sprzedaje.",
+"Putting her own look back returns it.": "Przywrócenie jej własnego wyglądu ją oddaje.",
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "Jeszcze nie przetestowano na konsoli: jeśli pojawi się piercing albo włosy wrócą do poprzednich po zapisaniu w grze, zapisz wygląd jeszcze raz bez włosów."
 }
