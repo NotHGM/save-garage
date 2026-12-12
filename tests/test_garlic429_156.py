@@ -26,21 +26,23 @@ def free_port():
 
 
 class FakeGarlicSaves(http.server.ThreadingHTTPServer):
-    """Answers every request with a chosen status (and a Retry-After for a 429), and keeps the headers each request
-    carried, so a test can see what Save Garage sent."""
+    """Answers requests with a chosen status (and a Retry-After for a 429), with optional per-path overrides, and keeps
+    the paths and headers each request carried, so a test can see what Save Garage sent."""
 
-    def __init__(self, status=200, retry_after=None):
-        self.status, self.retry_after = status, retry_after
-        self.seen = []                          # the headers of each request, in order
+    def __init__(self, status=200, retry_after=None, statuses=None):
+        self.status, self.retry_after, self.statuses = status, retry_after, statuses or {}
+        self.seen, self.paths = [], []           # the headers and path of each request, in order
         outer = self
 
         class H(http.server.BaseHTTPRequestHandler):
             def _answer(self):
                 self.rfile.read(int(self.headers.get('Content-Length') or 0))
                 outer.seen.append(dict(self.headers))
+                outer.paths.append(self.path)
                 body = b'{}'
-                self.send_response(outer.status)
-                if outer.status == 429 and outer.retry_after is not None:
+                status = outer.statuses.get(self.path, outer.status)
+                self.send_response(status)
+                if status == 429 and outer.retry_after is not None:
                     self.send_header('Retry-After', str(outer.retry_after))
                 self.send_header('Content-Type', 'application/json')
                 self.send_header('Content-Length', str(len(body)))
