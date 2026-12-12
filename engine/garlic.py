@@ -445,6 +445,25 @@ class Unavailable(GarlicError):
         super().__init__('GarlicSaves is unavailable (HTTP %d)' % status)
 
 
+class Challenged(Unavailable):
+    """1.59.3 (12 Dec 2026): Cloudflare in front of GarlicSaves answers with its browser check ("Just a moment...",
+    HTTP 403 with cf-mitigated: challenge, an HTML page) instead of passing the request on. No app can pass that check,
+    and it isn't about the key, the save or this computer: GarlicSaves is unavailable to apps until it is lifted. So it
+    is an Unavailable (RETRYABLE: the backup service gets the job), never a sign-in refusal or "internal"."""
+
+    def __init__(self, status):
+        GarlicError.__init__(self, "GarlicSaves' Cloudflare protection is blocking apps right now (HTTP %d browser check)" % status)
+        self.status = status
+
+
+def _challenge(status, headers):
+    """Whether an answer is Cloudflare's browser check rather than GarlicSaves' own answer."""
+    h = headers or {}
+    if str(h.get('cf-mitigated', '')).lower().strip() == 'challenge':
+        return True
+    return status == 403 and 'text/html' in str(h.get('content-type', '')).lower()
+
+
 class JobFailed(GarlicError):
     """The job ran and its worker ended it as failed (GarlicSaves' status 'failed', e.g. 'No saves could be decrypted' for
     one Autosave of a download whose five manual saves decrypted fine). Nothing is wrong with the request, the key or
@@ -1387,6 +1406,8 @@ class Garlic:
         status, headers, body = self._curl(args, **kw)
         if gone and status in (404, 410):
             raise JobGone('HTTP %d' % status)
+        if _challenge(status, headers):
+            raise Challenged(status)
         self._refusal(status, headers, body)
         if 500 <= status <= 599:
             raise Unavailable(status)
@@ -1722,6 +1743,8 @@ class Garlic:
             os.remove(path)
         except OSError:
             pass
+        if _challenge(status, headers):
+            raise Challenged(status)
         self._refusal(status, headers, body)
         if 500 <= status <= 599:
             raise Unavailable(status)
@@ -2162,7 +2185,8 @@ class Garlic:
                 raise SignInError('rate_limited', status, wait=retry_after(headers.get('retry-after'), dates=True))
         start = clock()
         if not 200 <= status < 300:
-            raise SignInError('rate_limited' if status == 429 else 'unavailable' if status >= 500 else 'bad_answer', status)
+            raise SignInError('rate_limited' if status == 429 else 'unavailable' if status >= 500 or _challenge(status, headers)
+                              else 'bad_answer', status)
         a = ans or {}
         dc, uc, link = a.get('device_code'), a.get('user_code'), a.get('verification_uri')
         expires, interval = _seconds(a, 'expires_in', 1, 86400, SIGNIN_LIMIT), _seconds(a, 'interval', 0, 3600, SIGNIN_EVERY)
