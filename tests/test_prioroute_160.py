@@ -273,7 +273,7 @@ class Route(ga.Signed):
 
     def test_wired(self):
         src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
-        self.assertEqual(src.count('garlic_up=garlic_route, priority=account_priority'), 2)
+        self.assertEqual(src.count('garlic_up=garlic_route, priority=lambda: account_priority())'), 2)   # lazy: build_backends() runs at import, before account_priority is defined
         self.assertIn("RELAY['r'].garlic_up = garlic_usable", src)
 
 

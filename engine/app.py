@@ -603,10 +603,10 @@ def build_backends():
     crypt_fb = _crypt_fallback(fallback, backup)        # the own console / backup, with the pool folded in when on
     if isinstance(crypt_fb, poolrouting.CryptChain):
         wg = garlic.FailoverGarlic(G, crypt_fb, allowed=crypt_fb.any_allowed, notify=crypto_failover,
-                                   garlic_up=garlic_route, priority=account_priority)
+                                   garlic_up=garlic_route, priority=lambda: account_priority())
     elif crypt_fb is not None:
         wg = garlic.FailoverGarlic(G, crypt_fb, allowed=(backup_on if crypt_fb is backup else None),
-                                   notify=crypto_failover, garlic_up=garlic_route, priority=account_priority)
+                                   notify=crypto_failover, garlic_up=garlic_route, priority=lambda: account_priority())
     else:
         wg = G
     # the user's worker in front of GarlicSaves' side: asked first with "first", or without a sign-in
