@@ -33,6 +33,10 @@ RATE_WINDOW = 60
 # for worker keys), a sign-in must be made to carry one and a request without one must be treated as needing a new
 # sign-in; today a key with no stored installation id still works exactly as before.
 INSTALL_HEADER = 'X-Installation-Id'
+# 1.59.4: names Save Garage on every request to GarlicSaves (its name and version, from the User-Agent), so GarlicSaves
+# can spot the app's traffic in its logs and stats, asked for by GarlicSaves. Not a secret and not proof of anything:
+# the app is open source. Nothing about the user or the computer.
+CLIENT_HEADER = 'X-Client'
 
 # The sign-in: GarlicSaves' device authorisation, adapted from GarlicTransfer 0.4.0 (electron/device_auth.cjs, GPL-3.0).
 DEVICE_NAME = 'Save Garage'     # what GarlicSaves calls this installation: the app's name, nothing about the computer
@@ -1356,7 +1360,7 @@ class Garlic:
         if data is not None:
             conf.append('data-raw = "%s"' % data.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n'))
         cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', str(timeout if stall else timeout - 10)] + list(
-               ANSWER_ARGS) + ['-K', '-', '-A', self.user_agent]
+               ANSWER_ARGS) + ['-K', '-', '-A', self.user_agent, '-H', self.client_header()]
         if stall:
             cmd += ['--connect-timeout', str(min(self.CONNECT_TIMEOUT, timeout)), '--speed-limit', '1', '--speed-time', str(int(stall))]
         if self.proxy:
@@ -1419,6 +1423,12 @@ class Garlic:
         except ValueError:                      # only the status and type: a page from a proxy can quote this computer's address
             raise GarlicError('bad response: HTTP %d, %s' % (status, headers.get('content-type', 'no content type')[:40]))
 
+    def client_header(self):
+        """The CLIENT_HEADER line: 'X-Client: SaveGarage/<version>', taken from the User-Agent (user_agent()), or plain
+        'SaveGarage' when the User-Agent carries no version."""
+        name = str(self.user_agent or '').split(' ', 1)[0]
+        return '%s: %s' % (CLIENT_HEADER, name if re.fullmatch(r'SaveGarage/[0-9A-Za-z.+-]{1,32}', name) else 'SaveGarage')
+
     def reachable(self):
         """Whether GarlicSaves answers at all, for key_service_check and backend_reachable: a direct GET of its home
         page, with no worker key, no job and no key request. True when it answers 200, and also when it answers 429: a
@@ -1430,7 +1440,7 @@ class Garlic:
         self.tls_revocation = False
         try:
             cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', '10', '-o', os.devnull] + list(
-                   ANSWER_ARGS) + ['-A', self.user_agent]
+                   ANSWER_ARGS) + ['-A', self.user_agent, '-H', self.client_header()]
             if self.proxy:
                 cmd += ['-x', self.proxy]
             # 1.59.4 (12 Dec 2026): the public stats, not the home page. Cloudflare kept its browser check on the home
