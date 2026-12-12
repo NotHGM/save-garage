@@ -123,7 +123,7 @@ class TheAdd(unittest.TestCase):
     def test_a_refused_add(self):
         r = W.allow(self.tmp.name, PROG, run=Windows(code=4))
         self.assertEqual((r['result'], r['reason']), ('failed', 'refused'))
-        self.assertIn("-Program '%s'" % PROG, r['manual'])
+        self.assertNotIn('manual', r)       # GitHub #345: the page shows the steps in clicks, no command
 
 
 class WhichProgram(unittest.TestCase):

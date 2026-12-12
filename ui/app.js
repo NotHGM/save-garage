@@ -3621,7 +3621,7 @@
   // under Python), with the steps to turn it off by hand and a button that turns off exactly those rules, elevated, never
   // deleting them; group-policy rules are left to the administrator. On a Public network the player can choose to have the
   // rules cover Public networks too (off by default). A known third-party firewall gets one line on where to allow it.
-  const FW = {data: null, asked: false, busy: false, result: null, reason: null, manual: '', publicToo: false, code: null};
+  const FW = {data: null, asked: false, busy: false, result: null, reason: null, publicToo: false, code: null};
   // 1.58.0 (lowgraphiics, a PC with only Windows Security, told another firewall was installed): the firewalls the player
   // said aren't there ("This isn’t right"), by name, kept in this browser. The card then goes on with Windows Firewall.
   const FW_NOT_THIRD_KEY = 'save-garage-fw-not-third-party';
@@ -3665,14 +3665,14 @@
       + (other.length ? `<p class="pb-where"><span>${other.length === 1 ? 'Windows has a Save Garage or Python rule for another program path, which doesn’t count:' : 'Windows has Save Garage or Python rules for other program paths, which don’t count:'}</span>
         ${other.slice(0, 6).map(x => `<code class="path" data-no-i18n dir="ltr">${esc(x)}</code>`).join(' ')}</p>` : '');
   }
-  // adding the rules by hand: Windows Security (no command), or an administrator PowerShell with this computer's path
+  // adding the rules by hand: Windows Security, in clicks, with this computer's path. GitHub #345: never a
+  // command to paste into PowerShell or Terminal
   function fwManualHTML(f) {
     const prog = f?.program || '';
     return `<div class="fw-manual"><p><strong>To add the rules by hand</strong></p>
         <ol class="how"><li><strong>Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall.</strong></li>
           <li><strong>Click Change settings, then Allow another app, then Browse.</strong>${prog ? `<span class="path">Pick Save Garage’s python.exe:</span><code class="path" data-no-i18n dir="ltr">${esc(prog)}</code>` : ''}</li>
           <li><strong>Click Add, tick Private, then click OK.</strong></li></ol>
-        ${FW.manual ? `<p>Or right-click Start, choose Terminal (Admin) or Windows PowerShell (Admin), and run:</p>${codeBox('fw-manual', 'PowerShell', FW.manual)}` : ''}
         <p class="note">Then choose Check again, and start pairing again.</p></div>`;
   }
   const IS_WIN = /win/i.test(navigator.userAgentData?.platform || navigator.platform || '');
@@ -3793,7 +3793,7 @@
     const f = FW.data || {};
     const pub = FW.publicToo && !!f.publicMissing?.length;
     FW.busy = true; FW.result = null; showFirewall($('[data-fw-check]'), false);
-    try { const r = await api('/api/firewall/allow', pub ? {public: true, private: !!f.missing?.length} : {}); FW.data = r.status || FW.data; FW.result = r.result; FW.reason = r.reason || null; FW.manual = r.manual || ''; FW.code = r.code ?? null; }
+    try { const r = await api('/api/firewall/allow', pub ? {public: true, private: !!f.missing?.length} : {}); FW.data = r.status || FW.data; FW.result = r.result; FW.reason = r.reason || null; FW.code = r.code ?? null; }
     catch { FW.result = 'failed'; FW.reason = null; FW.code = null; }
     FW.busy = false;
     const el = $('[data-fw-check]'); if (el) el.innerHTML = firewallHTML();
@@ -25400,10 +25400,6 @@
   const codeBox = (id, label, text) => `<div class="codebox"><div class="codebox-head"><span data-no-i18n>${label}</span>
       <button class="btn small quiet" type="button" data-act="copy-code" data-code="${id}" aria-describedby="${id}">${ic('copy')}Copy</button></div>
     <pre id="${id}" dir="ltr" data-no-i18n>${esc(text)}</pre></div>`;
-  // the firewall rule from docs/transfer-network.md, for an administrator PowerShell in the Windows download's folder
-  const PS_RULE = "$program = (Resolve-Path -LiteralPath '.\\app\\python\\python.exe' -ErrorAction Stop).Path\n"
-    + "New-NetFirewallRule -DisplayName 'Save Garage PS5 TCP 1004-1005' -Direction Inbound -Action Allow -Program $program -Profile Private -Protocol TCP -LocalPort 1004-1005 -RemoteAddress LocalSubnet";
-  const PS_UNDO = "Remove-NetFirewallRule -DisplayName 'Save Garage PS5 TCP 1004-1005', 'Save Garage PS5 UDP 1006', 'Save Garage PS5 data TCP 1005' -ErrorAction SilentlyContinue";
   const LINUX_PORTS = 'sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004\nsudo sysctl -w net.ipv4.ip_unprivileged_port_start=1024';
   const osSteps = () => `<dl class="os-steps">${[['Windows', IPV6_HOW.win32], ['Mac', IPV6_HOW.darwin], ['Linux', IPV6_HOW.linux]]
     .map(([os, how]) => `<div><dt data-no-i18n>${os}</dt><dd>${how}</dd></div>`).join('')}</dl>`;
@@ -25416,9 +25412,17 @@
     ['Keep the PS5 and this computer on the same home network, not guest Wi-Fi.',
       para('Check for guest Wi-Fi or client isolation. Connecting both to a phone’s hotspot is a quick test: if it works there, the router is the cause.')],
     ['Turn IPv6 on for the network adapter this computer uses.', osSteps()],
-    ['On Windows, set the network to Private and allow Python through the firewall.',
-      para('When Windows Firewall asks about Python, allow it on private networks. Or add this rule: open PowerShell as administrator in the Save Garage folder, the one with Start Save Garage.bat, and run:')
-      + codeBox('ps-rule', 'PowerShell', PS_RULE) + para('To remove the rule later, run:') + codeBox('ps-undo', 'PowerShell', PS_UNDO)],
+    // GitHub #345: never a command to paste. The Pair step's button adds the rules (UAC prompt), or Windows
+    // Security does it in clicks; the network profile in Settings
+    ['On Windows, set the network to Private and let Save Garage through Windows Firewall.',
+      para('When Windows Firewall asks about Python, allow it on private networks.',
+        'Or go to the Pair step and choose Allow Save Garage through Windows Firewall. Windows asks for your permission, then Save Garage adds its rules for private networks. The button shows when the rules are missing.')
+      + `<div class="row"><button class="btn small" type="button" data-act="go" data-view="pair">${ic('pair')}Go to Pair</button></div>`
+      + para('Or allow it by hand in Windows Security:')
+      + howList([['Open Windows Security, then Firewall &amp; network protection, then Allow an app through firewall.'],
+        ['Click Change settings, then Allow another app, then Browse.', 'Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.'],
+        ['Click Add, tick Private, then click OK.']])
+      + para('To set the network to Private, open Settings, then Network &amp; internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.')],
     ['If a security suite is installed, add an exception for Save Garage instead of turning it off.'],
     ['If it still fails, turn on Send over IPv4 on the Send back step and try again.',
       para('Some PS5s ask to get the save over IPv6, which some home networks block. This gives the PS5 the answer older versions gave, so the save comes over IPv4.')]];
@@ -25515,7 +25519,7 @@
     ['send', 'Sending back', 'send', 1, [
       ['nw', 'Sending back fails with NW-102248-7, NW-102264-5 or NW-102265-6, or stops after “PS5 connected”',
         para('This is nearly always caused by the network on this computer or at home. Check these, in this order:') + howList(NW_CHECKS)
-        + para('Running Save Garage as administrator isn’t needed. Only adding the firewall rule needs an administrator PowerShell.', AGAIN)],
+        + para('Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.', AGAIN)],
       ['ipv6', quote('This transfer needs IPv6 on the local network.'),
         para('Some PS5 consoles fetch the save over IPv6, even when everything else uses IPv4. The page names the network adapter this computer uses for the PS5 and says how to turn IPv6 on for it. Nothing needs to change on the router.', AGAIN)],
       ['nothing', 'The PS5 says there’s nothing to transfer, or stops before any file arrives',
@@ -26523,7 +26527,7 @@
     if (hint?.code === 'ipv6_data_unreached') {
       return `<div class="callout ipv6" role="status"><strong>The PS5 connected, but the IPv6 data connection has not reached TCP port 1005.</strong>
         <div>Use the same home network on both devices. Check for guest Wi-Fi or client isolation.</div>
-        ${hint.platform === 'win32' ? '<div>On Windows, see app/docs/transfer-network.md for the private-network firewall repair.</div>' : ''}
+        ${hint.platform === 'win32' ? '<div>On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.</div>' : ''}
         ${hint.platform === 'darwin' ? `<div>${esc(MAC_FIREWALL)}</div>` : ''}
         <ol class="how">${ipv4Step(on)}</ol>
         <div>Keep this page open. Search again on the PS5 and select Save Garage.</div>
