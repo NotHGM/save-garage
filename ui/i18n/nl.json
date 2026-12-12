@@ -9529,5 +9529,15 @@
 "Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Donkerdere achtergronden, lichtere tekst, sterkere randen en een gele focusrand, met vormen.",
 "Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Je systeem vraagt om meer contrast, daarom staat Hoog contrast aan. Kies een andere set om dat te veranderen.",
 "Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "Statuslampjes tonen in elke set behalve Standaard ook een vinkje, een ruit of een kruis, zodat ze niet alleen op kleur steunen.",
-"Reset to default": "Terugzetten naar standaard"
+"Reset to default": "Terugzetten naar standaard",
+"Tail light tint": "Achterlichtkleur",
+"Bike parts": "Motoronderdelen",
+"Windshield": "Windscherm",
+"Front fairing": "Voorkuip",
+"Rear fairing": "Achterkuip",
+"Front mudguard": "Voorspatbord",
+"Rear mudguard": "Achterspatbord",
+"Handguards": "Handkappen",
+"Tank cap": "Tankdop",
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Weggeschreven zoals het spel ze bewaart: één woord in het record van de auto. Tot nu toe zijn alleen de koplamp- en achterlichtkleur in een save gezien, dus maak een back-up."
 }

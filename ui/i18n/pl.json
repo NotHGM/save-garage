@@ -9529,5 +9529,15 @@
 "Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Ciemniejsze tła, jaśniejszy tekst, wyraźniejsze obramowania i żółta ramka fokusu, z kształtami.",
 "Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Twój system prosi o większy kontrast, więc Wysoki kontrast jest włączony. Wybierz inny zestaw, aby to zmienić.",
 "Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "W każdym zestawie oprócz Domyślnego kontrolki stanu pokazują też ptaszek, romb lub krzyżyk, aby nie zależały tylko od koloru.",
-"Reset to default": "Przywróć domyślne"
+"Reset to default": "Przywróć domyślne",
+"Tail light tint": "Przyciemnienie tylnych świateł",
+"Bike parts": "Części motocykla",
+"Windshield": "Szyba",
+"Front fairing": "Przednia owiewka",
+"Rear fairing": "Tylna owiewka",
+"Front mudguard": "Przedni błotnik",
+"Rear mudguard": "Tylny błotnik",
+"Handguards": "Osłony dłoni",
+"Tank cap": "Korek wlewu paliwa",
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Zapisywane tak, jak trzyma je gra: jedno słowo w rekordzie auta. Jak dotąd w zapisie widziano tylko przyciemnienie reflektorów i tylnych świateł, więc zachowaj kopię zapasową."
 }

@@ -9529,5 +9529,15 @@
 "Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Daha koyu arka planlar, daha açık yazı, daha belirgin kenarlar ve sarı odak çerçevesi, şekillerle.",
 "Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Sisteminiz daha fazla kontrast istiyor, bu yüzden Yüksek kontrast açık. Değiştirmek için başka bir set seçin.",
 "Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "Varsayılan dışındaki her sette durum ışıkları ayrıca bir onay işareti, eşkenar dörtgen veya çarpı gösterir, böylece yalnızca renge dayanmaz.",
-"Reset to default": "Varsayılana sıfırla"
+"Reset to default": "Varsayılana sıfırla",
+"Tail light tint": "Stop lambası rengi",
+"Bike parts": "Motosiklet parçaları",
+"Windshield": "Ön cam",
+"Front fairing": "Ön kaporta",
+"Rear fairing": "Arka kaporta",
+"Front mudguard": "Ön çamurluk",
+"Rear mudguard": "Arka çamurluk",
+"Handguards": "El koruma",
+"Tank cap": "Depo kapağı",
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Oyunun tuttuğu gibi yazılır: arabanın kaydında tek bir kelime. Şimdiye kadar bir kayıtta yalnızca far rengi ve stop lambası rengi görüldü, bu yüzden bir yedek saklayın."
 }
