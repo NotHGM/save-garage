@@ -392,13 +392,15 @@ class Page(unittest.TestCase):
 
 class Rules(unittest.TestCase):
     def test_no_priority_no_promise_no_em_dash(self):
-        self.assertNotIn('riorit', DEC_BLOCK.lower())
+        from test_garlicstats_159 import but_for_holders       # 1.60.0: only the words for an account that has it
+        self.assertNotIn('riorit', but_for_holders(DEC_BLOCK).lower())
         self.assertNotIn('http', DEC_BLOCK)
         self.assertNotIn(EM, DEC_BLOCK)
         self.assertNotRegex(DEC_BLOCK, r'About \$\{|minutes to go|left\b|ETA|eta\b')    # never a time to come
         src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
         eng = src[src.index('def decrypt_note('):src.index('def _queue_decrypt(')]
-        self.assertNotIn('riorit', eng.lower())
+        code = eng[eng.index('"""', eng.index('"""') + 3) + 3:]       # past its docstring, which names the stages
+        self.assertNotIn('riorit', but_for_holders(code).lower())
         self.assertNotIn(EM, eng)
 
     def test_no_new_route_or_timer(self):

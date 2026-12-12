@@ -666,35 +666,176 @@ def _credentials(ans, status):
         inst = str(inst)
     if not valid_key(key) or not isinstance(inst, str) or not INSTALL_RE.fullmatch(inst):
         raise SignInError('bad_answer', status)
-    return {'worker_key': key, 'installation_id': inst, 'username': clean_username(ans.get('username'))}
+    # 1.60.0: the sign-in's answer may say whether the account has Priority (GarlicTransfer-iOS Credentials), None if not
+    return {'worker_key': key, 'installation_id': inst, 'username': clean_username(ans.get('username')),
+            'priority': account_priority(ans)}
 
 
-def _iso_time(v):
-    """An ISO 8601 date and time from GarlicSaves as a time.time() value; None for null; False when it isn't one."""
+# 1.60.0 (GitHub #342, a Priority account with no Priority chip): GarlicSaves' docs show GET /api/v1/account only as a
+# request (garlicsaves.com/api/docs, the Service example) and never describe its answer. GarlicSaves' own clients read it
+# as one JSON object: GarlicTransfer (electron/priority_queue.cjs, parseAccount and membership) and its iOS port
+# (ios/Sources/GarlicCore/SupporterMembership.swift, GarlicSavesAccount: username, supporter a boolean, supporter_until,
+# subscription_type and next_renewal text or null, auto_renew a boolean or null). Priority is "supporter" true with
+# "supporter_until" null or still to come. That answer has never been seen here on a real Priority account, so it is read
+# leniently (parse_account): "supporter" as true/false, 1/0 or the words "true"/"false", "yes"/"no", "1"/"0";
+# "supporter_until" as ISO 8601 (Z, an offset or none, any fraction, a space for the T, a date alone), an HTTP date
+# (RFC 1123, which a Python web server's JSON gives for a date), or Unix seconds or milliseconds; the object at the top or
+# under "account", "user" or "data". A "supporter_until" still to come with no "supporter" at all counts as Priority too.
+# Nothing else (a plan, a tier) is documented, so nothing else is taken as Priority. The sign-in's own answer (POST
+# /api/v1/device/token) may carry "supporter" and "supporter_until" too (GarlicTransfer-iOS Worker.swift, Credentials:
+# "optional account metadata"): read the same way, with no request of its own.
+ACCOUNT_FIELDS = ('username', 'supporter', 'supporter_until', 'subscription_type', 'auto_renew', 'next_renewal')
+ACCOUNT_NESTS = ('account', 'user', 'data')
+_YES, _NO = ('true', 'yes', '1'), ('false', 'no', '0')
+_BAD = object()                                 # a value that is there but can't be read
+_ISO_RE = re.compile(r'(\d{4})-(\d{2})-(\d{2})(?:[Tt ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,9}))?)?)?\s*'
+                     r'([Zz]|[+-]\d{2}(?::?\d{2})?|UTC|GMT)?')
+
+
+def _account_flag(v):
+    """"supporter": True or False; None when it isn't there (null too); _BAD when it is there but isn't a yes or a no."""
     if v is None:
         return None
-    if not isinstance(v, str) or not 0 < len(v) <= 64:
-        return False
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, int) and v in (0, 1):
+        return bool(v)
+    if isinstance(v, str) and len(v) <= 8:
+        w = v.strip().lower()
+        if w in _YES or w in _NO:
+            return w in _YES
+    return _BAD
+
+
+def _account_time(v):
+    """A date from GarlicSaves (see ACCOUNT_FIELDS) as a time.time() value; None for null or empty text; _BAD when it
+    isn't one Save Garage can read. A date with no zone is taken as UTC. Python 3.9's own ISO reader takes less than
+    this, so the ISO form is read here."""
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return _BAD
+    if isinstance(v, str):
+        v = v.strip()
+        if not v:
+            return None
+        if len(v) > 64:
+            return _BAD
+        if re.fullmatch(r'\d{9,13}(\.\d+)?', v):
+            v = float(v)
+    if isinstance(v, (int, float)):
+        if v != v or not 1e8 < v < 1e14:        # NaN, or nowhere near a date from 1973 to the year 5138 (ms: 1973 on)
+            return _BAD
+        return v / 1000.0 if v >= 1e11 else float(v)
+    if not isinstance(v, str):
+        return _BAD
+    m = _ISO_RE.fullmatch(v)
+    if m:
+        y, mo, d, h, mi, sec, frac, zone = m.groups()
+        try:
+            t = datetime(int(y), int(mo), int(d), int(h or 0), int(mi or 0), int(sec or 0),
+                         int((frac or '0')[:6].ljust(6, '0')), tzinfo=timezone.utc)
+        except ValueError:
+            return _BAD
+        off = 0
+        if zone and zone[0] in '+-':
+            digits = zone[1:].replace(':', '')
+            off = (int(digits[:2]) * 60 + int(digits[2:4] or 0)) * (1 if zone[0] == '+' else -1)
+        return t.timestamp() - off * 60
     try:
-        t = datetime.fromisoformat(v.strip().replace('Z', '+00:00').replace('z', '+00:00'))
-    except ValueError:
-        return False
+        t = email.utils.parsedate_to_datetime(v)    # "Mon, 11 Jan 2027 00:00:00 GMT"
+    except (TypeError, ValueError, IndexError):
+        return _BAD
+    if t is None:
+        return _BAD
     return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).timestamp()
 
 
-def parse_account(ans, now=None):
-    """GET /api/v1/account's answer, read as GarlicTransfer reads it (electron/priority_queue.cjs, parseAccount and
-    membership): {'username', 'priority'}, priority True only while the account has GarlicSaves Priority (its "supporter"
-    true, and its "supporter_until" null or still to come). None when the answer isn't one Save Garage understands (no
-    username, "supporter" not true or false, a "supporter_until" that isn't a date): then nothing is said, never guessed."""
+def _account_object(ans):
+    """The object that has the account's fields: the answer itself, or the one under ACCOUNT_NESTS when the answer has
+    none of ACCOUNT_FIELDS at its top. None when there is none."""
     if not isinstance(ans, dict):
         return None
-    name = clean_username(ans.get('username'))
-    until = _iso_time(ans.get('supporter_until'))
-    if not name or not isinstance(ans.get('supporter'), bool) or until is False:
+    if any(k in ans for k in ACCOUNT_FIELDS):
+        return ans
+    for k in ACCOUNT_NESTS:
+        inner = ans.get(k)
+        if isinstance(inner, dict) and any(f in inner for f in ACCOUNT_FIELDS):
+            return inner
+    return ans
+
+
+def account_priority(ans, now=None):
+    """Whether an answer about the account (GET /api/v1/account, or the sign-in's own) says it has GarlicSaves Priority
+    now: True, False, or None when it says nothing Save Garage can read (no "supporter" and no "supporter_until", or one
+    that can't be read). Never guessed."""
+    a = _account_object(ans)
+    if a is None:
         return None
+    flag, until = _account_flag(a.get('supporter')), _account_time(a.get('supporter_until'))
     now = time.time() if now is None else now
-    return {'username': name, 'priority': ans['supporter'] and (until is None or until > now)}
+    if flag is _BAD:
+        return None
+    if flag is False:
+        return False
+    if flag is True:
+        return None if until is _BAD else until is None or until > now
+    # no "supporter": a "supporter_until" still to come is Priority; a past one is not; none says nothing
+    if until is None or until is _BAD:
+        return None
+    return until > now
+
+
+def parse_account(ans, now=None):
+    """GET /api/v1/account's answer, read as GarlicSaves' own clients read it, leniently (see ACCOUNT_FIELDS):
+    {'username', 'priority'}, priority True only while the account has GarlicSaves Priority, False when GarlicSaves says
+    it hasn't, None when the answer doesn't say in a way Save Garage can read (then nothing is said, never guessed).
+    username '' when there is none. None when the answer isn't an object with the account's name or its Priority."""
+    a = _account_object(ans)
+    if a is None:
+        return None
+    name, prio = clean_username(a.get('username')), account_priority(a, now)
+    if not name and prio is None:
+        return None
+    return {'username': name, 'priority': prio}
+
+
+def account_report(status, ans=None, error=None, now=None):
+    """One line for Show details about an account check, so a report settles whether GarlicSaves said Priority: the
+    HTTP status (or why there was none), which of the account's fields were there and of what kind, and whether
+    Priority was found. Never a value: no key, no username, no date (only whether it is still to come)."""
+    if status is None:
+        why = ''.join(c if c.isprintable() else ' ' for c in scrub_net(error or 'no reply'))
+        return 'GarlicSaves account check: no answer (%s); Priority not known' % why[:120]
+    head = 'GarlicSaves account check: HTTP %d' % status
+    if status != 200:
+        return head + ('; GarlicSaves refused the key' if status in (401, 403) else '') + '; Priority not known'
+    a = _account_object(ans)
+    if a is None:
+        return head + "; the answer isn't a JSON object; Priority not known"
+    where = next((' (under "%s")' % k for k in ACCOUNT_NESTS if a is not ans and ans.get(k) is a), '')
+    now = time.time() if now is None else now
+    parts = []
+    for k in ACCOUNT_FIELDS:
+        if k not in a:
+            continue
+        v = a[k]
+        if k == 'username':
+            parts.append('username' + ('' if clean_username(v) else ' (empty)'))
+        elif k == 'supporter':
+            f = _account_flag(v)
+            parts.append('supporter %s' % ('unreadable (%s)' % type(v).__name__ if f is _BAD else
+                                           'null' if f is None else str(f).lower()))
+        elif k in ('supporter_until', 'next_renewal'):
+            t = _account_time(v)
+            parts.append('%s %s' % (k, 'unreadable' if t is _BAD else 'null' if t is None else
+                                    'still to come' if t > now else 'past'))
+        else:
+            parts.append(k)
+    others = sorted(k for k in a if k not in ACCOUNT_FIELDS and isinstance(k, str) and re.fullmatch(r'[A-Za-z0-9_]{1,32}', k))
+    also = '; also %s%s' % (', '.join(others[:12]), ' and more' if len(others) > 12 else '') if others else ''
+    found = {True: 'Priority found', False: 'no Priority', None: 'Priority not known'}[account_priority(a, now)]
+    return '%s%s; fields: %s%s; %s' % (head, where, ', '.join(parts) or 'none', also, found)
 
 
 class Derivation:
@@ -1039,6 +1180,15 @@ class Garlic:
         # jobs), or 'low' for a bulk task. None: as before.
         self.line = None
         self.line_lane = 'normal'
+        # 1.59.2 (GitHub #344): whether the signed-in account has GarlicSaves Priority (engine/app.py account_priority:
+        # True, False or None when not known). GarlicSaves gives a job its account's Priority by the worker key alone:
+        # its own GarlicTransfer sends no priority field (electron/save_editor.cjs postMultipart: operation,
+        # include_sce_sys or account_id, platform; electron/remote_oracle.cjs: ppr_derive; only X-Worker-Key), and its
+        # docs name none. So every job here goes as GarlicTransfer's do, with this sign-in's key (and the installation
+        # ID the docs ask for); what this changes is Save Garage's own handling: a save job of a Priority account never
+        # waits in the Save Garage line (whose red light is about GarlicSaves' free queue), and Show details says how
+        # each job went out (priority_note).
+        self.priority = None
         self._kept = {}                         # job_key -> the GarlicSaves job of an earlier try of it (kept_job)
         self._kept_lock = threading.Lock()
 
@@ -1592,6 +1742,8 @@ class Garlic:
             if jid is not None:
                 return jid
         gate = self.line
+        if gate is not None and self._has_priority():
+            gate = None                         # 1.59.2: a Priority account's jobs don't wait on the free queue's line
         if gate is None or not self.holds() or not gate.usable():
             return self._job_direct(fields, src, filename, on_status, stop, on_progress, on_trouble, key=key)
         t0 = time.monotonic()
@@ -1641,6 +1793,29 @@ class Garlic:
             turn.done('ok')
             return jid
 
+    def _has_priority(self):
+        """Whether the signed-in account is known to have Priority (self.priority). Never raises."""
+        try:
+            return self.priority is not None and self.priority() is True
+        except Exception:
+            return False
+
+    def priority_note(self):
+        """Show details' line about how a job went out (1.59.2): with this sign-in's own key, and what GarlicSaves last
+        said of the account's Priority, which it applies by that key. Never the key."""
+        try:
+            said = self.priority() if self.priority is not None else None
+        except Exception:
+            said = None
+        head = ("sent with this sign-in's own GarlicSaves key" + (' and installation ID' if self.install_id else '') +
+                ', as GarlicSaves\' own app sends jobs (GarlicSaves gives no priority field)')
+        if said is True:
+            return head + ': the account has Priority, so GarlicSaves runs it as a Priority job'
+        if said is False:
+            return head + ': GarlicSaves says this account has no Priority'
+        return head + ": whether the account has Priority isn't known (no answer from the account check yet), " \
+                      "GarlicSaves still applies it by the key"
+
     def _stopped_now(self, stop):
         return (stop is not None and stop.is_set()) or (self.stop is not None and self.stop.is_set())
 
@@ -1661,6 +1836,7 @@ class Garlic:
         self._keep_job(key, jid, 'sent')
         if on_status:
             on_status('sent to GarlicSaves as job %s' % job_text(jid))
+            on_status(self.priority_note())
         self._watch(key, jid, timeout, on_status, stop, on_progress, on_trouble)
         return jid
 
@@ -1964,8 +2140,9 @@ class Garlic:
         seconds left) for the user to enter on GarlicSaves, then check (POST /api/v1/device/token) every
         max(SIGNIN_EVERY, interval) seconds until they approve it: authorization_pending (HTTP 202) waits on, HTTP 429
         slows down. Gives up after `limit` seconds (SIGNIN_LIMIT) or when the code expires, whichever is sooner.
-        stop: a threading.Event that cancels it. Returns {'worker_key', 'installation_id', 'username'}, every field
-        checked; anything else raises SignInError. Of GarlicSaves' answers nothing but those fields is kept or shown.
+        stop: a threading.Event that cancels it. Returns {'worker_key', 'installation_id', 'username', 'priority'}, every
+        field checked (priority: account_priority() of the answer, None when it doesn't say); anything else raises
+        SignInError. Of GarlicSaves' answers nothing but those fields is kept or shown.
         A 429 to the code request (1.59.0): a Retry-After of at most SIGNIN_RETRY_MAX seconds is waited out (on_wait(seconds)
         is told first, for the countdown; stop cancels the wait) and the code asked for ONCE more; a longer one, none, or
         a second 429 raises SignInError('rate_limited', 429, wait=its Retry-After or None)."""
@@ -2031,24 +2208,39 @@ class Garlic:
                 raise SignInError('refused', status)
             raise SignInError('bad_answer', status)
 
-    def account(self, now=None):
+    def account(self, now=None, report=None):
         """The signed-in account (1.59.0): GET /api/v1/account with the worker key and the installation ID, as
         GarlicSaves' own GarlicTransfer asks for it. Returns parse_account()'s {'username', 'priority'}, or None for any
         answer but a 200 Save Garage understands, or none at all. Read only: it changes nothing at GarlicSaves, and its
         answer never marks the key refused (refused()), never starts a rate limit and never counts in health: a check of
-        the account isn't a job. NotSignedIn without a key."""
+        the account isn't a job. NotSignedIn without a key. report (1.60.0), a list when given, gets account_report()'s
+        line about this check, for Show details: the status, the fields there and whether Priority was found."""
+        def tell(*a):
+            if report is not None:
+                try:
+                    report.append(account_report(*a, now=now))
+                except Exception:               # a line for Show details must never change what the check says
+                    pass
         try:
             status, _headers, body = self._curl(['-H', 'Accept: application/json', self.server + ACCOUNT_PATH], timeout=30)
         except NotSignedIn:
             raise
-        except (GarlicError, subprocess.SubprocessError, OSError):
+        except (GarlicError, subprocess.SubprocessError, OSError) as e:
+            tell(None, None, e)
             return None
-        if status != 200 or len(body) > 65536:
+        if status != 200:
+            tell(status)
+            return None
+        if len(body) > 65536:
+            tell(None, None, 'an answer of %d bytes, more than an account takes' % len(body))
             return None
         try:
-            return parse_account(json.loads(body), now)
+            ans = json.loads(body)
         except ValueError:
+            tell(status, None)
             return None
+        tell(status, ans)
+        return parse_account(ans, now)
 
     # ---- transfer key derivation ----
     # GarlicSaves hands its queued jobs to worker consoles oldest first, and has no way to call a job off. So a second
@@ -2710,6 +2902,14 @@ def _discard(path):
             pass
 
 
+# 1.60.0: why Save Garage went back to GarlicSaves while the backup service was busy (FailoverGarlic.back_reason), the end
+# of the job log's line. For a Priority account the free queue is never given as the reason (GitHub #344).
+BACK_WHY = {'kept': 'to check its job from before (no new job)',
+            'open': 'which is taking jobs again',
+            'priority': "where your account's Priority still applies (GarlicSaves' workers are online)",
+            'workers': "as its workers are online and the job may go through there even with its free queue closed"}
+
+
 class FailoverGarlic:
     """GarlicSaves with a fallback for the save crypto: a worker on the user's own console, or Save Garage's backup
     service (relayworker.RelayCrypto). Every other attribute is GarlicSaves' own. .failovers counts the backup's tries.
@@ -2776,17 +2976,27 @@ class FailoverGarlic:
     # GarlicSaves' public stats (garlic_up) say its workers are online and its free queue is open. The backup carries on
     # meanwhile and the first good result is used, as in every race. Never more than one try per service at a time, at
     # most BACKS times per job, and GarlicSaves not again within MIN_SIDE seconds of its last try ending (no flapping).
+    # 1.60.0 (GitHub #344): a Priority account's jobs don't wait on GarlicSaves' free queue, so garlic_up says how usable
+    # GarlicSaves is for this account: 'open' (workers online, free queue open), 'priority' (workers online and the
+    # signed-in account has Priority, whatever the free queue does), 'workers' (workers online, the free queue closed,
+    # and whether the account has Priority isn't known: its check got no answer), or None. 'open' and 'priority' send
+    # the job back after SWITCH_AFTER; 'workers' only after SWITCH_UNKNOWN, as the job may run there all the same. True
+    # and False (an older garlic_up) stand for 'open' and None. With priority (a callable: True when the account is
+    # known to have Priority), the backup never goes first after a long queue at GarlicSaves: GarlicSaves gets the job.
     SWITCH_AFTER = 45
+    SWITCH_UNKNOWN = 180
     MIN_SIDE = 30
     BACKS = 2
     UP_EVERY = 30           # seconds garlic_up's answer is used for before it is asked again
+    ROUTES = ('open', 'priority', 'workers')
 
-    def __init__(self, primary, fallback, allowed=None, notify=None, first=None, garlic_up=None):
+    def __init__(self, primary, fallback, allowed=None, notify=None, first=None, garlic_up=None, priority=None):
         self.primary, self.fallback = primary, fallback
         self.allowed, self.notify = allowed, notify
         self.first = first                      # the user's own worker first (see above), None: GarlicSaves first
-        self.garlic_up = garlic_up              # True when GarlicSaves looks usable now (engine/app.py: its stats), or None
-        self._up = {'value': False, 'at': None, 'busy': False}
+        self.garlic_up = garlic_up              # how usable GarlicSaves is now (ROUTES; engine/app.py: its stats), or None
+        self.priority = priority                # True when the signed-in account has Priority (engine/app.py), or None
+        self._up = {'value': None, 'at': None, 'busy': False}
         self.failovers = {'decrypt': 0, 'encrypt': 0, 'resign': 0}
         self.early_hold_until = 0.0
         self._lock = threading.Lock()
@@ -2838,12 +3048,19 @@ class FailoverGarlic:
         threading.Thread(target=ask, daemon=True).start()
         return st['value']
 
+    @classmethod
+    def _route(cls, v):
+        """garlic_up's answer as one of ROUTES, or None (True and False from an older garlic_up: 'open' and None)."""
+        if v is True:
+            return 'open'
+        return v if isinstance(v, str) and v in cls.ROUTES else None
+
     def _garlic_looks_up(self):
-        """Whether garlic_up said GarlicSaves looks usable, as last heard (False until it has). Asked again in the
-        background once UP_EVERY seconds have passed, so the race never waits for it."""
+        """How usable garlic_up said GarlicSaves is, as last heard: one of ROUTES, or None (also until it has said).
+        Asked again in the background once UP_EVERY seconds have passed, so the race never waits for it."""
         fn = self.garlic_up
         if fn is None:
-            return False
+            return None
         now = time.monotonic()
         with self._lock:
             st = self._up
@@ -2853,13 +3070,21 @@ class FailoverGarlic:
 
         def ask():
             try:
-                v = bool(fn())
+                v = self._route(fn())
             except Exception:
-                v = False
+                v = None
             with self._lock:
                 self._up.update(value=v, at=time.monotonic(), busy=False)
         threading.Thread(target=ask, daemon=True).start()
         return st['value']
+
+    def _has_priority(self):
+        """Whether the signed-in account is known to have Priority (the priority callable). Never raises."""
+        fn = self.priority
+        try:
+            return fn is not None and fn() is True
+        except Exception:
+            return False
 
     def _kept(self, op, args):
         """GarlicSaves' job kept from an earlier try of this request (Garlic.kept_for), or None."""
@@ -3054,7 +3279,8 @@ class FailoverGarlic:
         try:
             progress(dict({'service': service, 'status': (info or {}).get('status'), 'position': (info or {}).get('position'),
                            'eta': (info or {}).get('eta'), 'waited': (info or {}).get('waited'), 'backup': backup},
-                          **({'back': True} if back else {})))
+                          **({'back': True} if back else {}),
+                          **({'backWhy': back} if back in ('priority', 'workers') else {})))
         except Exception:
             pass
 
@@ -3075,7 +3301,7 @@ class FailoverGarlic:
 
         lock, changed = threading.Lock(), threading.Event()
         race = {'closed': False, 'winner': None, 'progress': {}, 'trouble': None, 'order': [], 'tries': 0, 'all': [],
-                'backs': 0, 'primary_end': None, 'backup_busy': False}
+                'backs': 0, 'primary_end': None, 'backup_busy': False, 'back_why': None}
         runners = {}
         user_stop = getattr(self.primary, 'stop', None)
         backup_kw = {k: v for k, v in kw.items() if k == 'on_status'}
@@ -3253,18 +3479,23 @@ class FailoverGarlic:
                 return None
             if self._kept(op, args) is not None:
                 return 'kept'
-            return 'up' if self._garlic_looks_up() else None
+            route = self._garlic_looks_up()
+            if route in ('open', 'priority'):
+                return route
+            if route == 'workers' and now - backup.started >= self.SWITCH_UNKNOWN:
+                return 'workers'                # Priority not known: the job may run there all the same
+            return None
 
         def go_back(why):
             race['backs'] += 1
-            text = ("Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, " +
-                    ('to check its job from before (no new job)' if why == 'kept' else 'which is taking jobs again'))
+            race['back_why'] = why
+            text = "Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, " + BACK_WHY[why]
             self._tell(op, 'back', QueueBusy(text))
             start_primary()
 
         t0 = time.monotonic()
         last_emit = (None, 0.0)
-        if self._kept(op, args) is None and self.primary.queue_busy() and self._early_ok() \
+        if self._kept(op, args) is None and self.primary.queue_busy() and not self._has_priority() and self._early_ok() \
                 and self.backup_state() not in self.NOT_FREE and gate(False):
             # backup first, right after it did a job because GarlicSaves' queue was long (its state, when not yet known,
             # doesn't hold it up)
@@ -3353,7 +3584,8 @@ class FailoverGarlic:
                     key = (service, info.get('status'), info.get('position'), info.get('eta'))
                     if key != last_emit[0] or now - last_emit[1] >= 1:
                         last_emit = (key, now)
-                        self._report(progress, service, info, b_on, back=p_on and race['backs'] > 0)
+                        self._report(progress, service, info, b_on,
+                                     back=(race['back_why'] or True) if p_on and race['backs'] > 0 else False)
                 changed.wait(self.TICK)
                 changed.clear()
         except GarlicError as e:

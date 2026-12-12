@@ -9501,5 +9501,11 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "呼び出せるようにしておくには、ガレージ内のスペースを空けてください（または「入れ替え」を使ってください）。",
 "The only free spots left are outside parking.": "残っている空きスペースは屋外駐車場だけです。",
 "Save Garage doesn’t put a car there by itself.": "Save Garage が自動でそこに車を置くことはありません。",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "ガレージ内のスペースを空けるか、「ガレージと物件」でガレージを追加してください。それでも駐車場に車を置くには、「あなたのガレージ」の「ここに車を追加」でスペースを選んでください。"
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "ガレージ内のスペースを空けるか、「ガレージと物件」でガレージを追加してください。それでも駐車場に車を置くには、「あなたのガレージ」の「ここに車を追加」でスペースを選んでください。",
+"very busy, your account’s Priority still applies": "とても混雑しています。アカウントのPriorityは引き続き有効です",
+"GarlicSaves is very busy right now": "GarlicSavesは現在とても混雑しています",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSavesは稼働していますが、現在とても混雑しているため、このリクエストは通りませんでした。アカウントのPriorityは引き続き有効です。これはGarlicSaves側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。",
+"The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies": "バックアップサービスが混み合っているため、Save GarageはアカウントのPriorityが引き続き有効なGarlicSavesに戻りました",
+"The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online": "バックアップサービスが混み合っているため、Save GarageはワーカーがオンラインのGarlicSavesに戻りました",
+"GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.": "GarlicSavesは現在とても混雑しているため、このセーブデータはまだ順番を待っています。アカウントのPriorityは引き続き有効です。これはGarlicSaves側の問題で、PS5とネットワークには問題ありません。"
 }

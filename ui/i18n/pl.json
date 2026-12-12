@@ -9501,5 +9501,11 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "Zwolnij miejsce w garażu (albo użyj Zastąp), żeby dało się go wezwać.",
 "The only free spots left are outside parking.": "Jedyne wolne miejsca, jakie zostały, są na parkingach zewnętrznych.",
 "Save Garage doesn’t put a car there by itself.": "Save Garage sam nie stawia tam samochodu.",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Zwolnij miejsce w garażu albo daj garaż w Garaże i nieruchomości. Aby mimo to postawić samochód na parkingu, wybierz jego miejsce przyciskiem Dodaj tu samochód w Twoje garaże."
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "Zwolnij miejsce w garażu albo daj garaż w Garaże i nieruchomości. Aby mimo to postawić samochód na parkingu, wybierz jego miejsce przyciskiem Dodaj tu samochód w Twoje garaże.",
+"very busy, your account’s Priority still applies": "bardzo obciążony, Priorytet twojego konta nadal obowiązuje",
+"GarlicSaves is very busy right now": "GarlicSaves jest teraz bardzo obciążony",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves działa, ale jest teraz bardzo obciążony, więc to żądanie nie przeszło. Priorytet twojego konta nadal obowiązuje. To problem po jego stronie: twoja PS5, twoja sieć i Save Garage są w porządku. Twoje zapisy są bezpieczne na tym komputerze.",
+"The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies": "Usługa zapasowa jest zajęta, więc Save Garage wrócił do GarlicSaves, gdzie Priorytet twojego konta nadal obowiązuje",
+"The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online": "Usługa zapasowa jest zajęta, więc Save Garage wrócił do GarlicSaves, którego workery są online",
+"GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.": "GarlicSaves jest teraz bardzo obciążony, więc ten zapis wciąż na niego czeka. Priorytet twojego konta nadal obowiązuje. To problem po jego stronie: twoja PS5 i twoja sieć są w porządku."
 }

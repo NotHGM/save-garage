@@ -345,7 +345,10 @@ class Load(unittest.TestCase):
         # 1.59.1: the page's route, and garlic_usable, asked only in the background while a save job waits on a busy
         # backup service (FailoverGarlic.garlic_up) or before a busy relay console is asked for keys: no job waits for it
         self.assertEqual(src.count('GARLIC_STATS.get()'), 2)
-        self.assertEqual(src.count('garlic_usable'), 4)          # its definition, the relay's and two FailoverGarlics'
+        # 1.60.0: garlic_route (its definition, garlic_usable's and two FailoverGarlics'); garlic_usable for the relay
+        self.assertEqual(src.count('garlic_route()'), 2)
+        self.assertEqual(src.count('garlic_up=garlic_route'), 2)
+        self.assertEqual(src.count('garlic_usable'), 2)          # its definition and the relay'
         import garlic as g
         self.assertIn('threading.Thread(target=ask, daemon=True).start()',
                       Path(g.__file__).read_text('utf-8').split('def _garlic_looks_up(self):')[1].split('def _kept(')[0])
@@ -353,16 +356,28 @@ class Load(unittest.TestCase):
         self.assertEqual(garlicstats.TIMEOUT, 5)
 
 
+def but_for_holders(src):
+    """src without its comments and the words for an account that has Priority already (1.60.0, test_prioroute_160)."""
+    import test_prioroute_160 as pr
+    for t in sorted(pr.NEW_TEXTS + ('S.state?.garlic?.priority', "'priority': 'backPrio'"), key=len, reverse=True):
+        # the texts, the flag they hang on, and the engine's stage for them
+        src = src.replace(t, '')
+    return '\n'.join(l for l in src.splitlines() if not l.lstrip().startswith(('//', '#')))
+
+
 class NoPriority(unittest.TestCase):
     def test_never_named(self):
-        self.assertNotIn('riorit', GS_BLOCK.lower())
+        # 1.60.0 (GitHub #344): only in the words for an account GarlicSaves says has Priority (gsPrio), never an offer
+        self.assertNotIn('riorit', but_for_holders(GS_BLOCK).lower())
         self.assertNotIn('http', GS_BLOCK)                               # no link anywhere
         eng = (ROOT / 'engine' / 'garlicstats.py').read_text('utf-8')
         code = '\n'.join(l for l in eng.splitlines() if not l.lstrip().startswith('#'))
         self.assertNotIn("'priority", code)                              # only the docstring says it is left out
+        import test_prioroute_160 as pr
         for d in LANGS.values():
             for k in TEXTS:
-                self.assertNotIn('riorit', d[k].lower())
+                if k not in pr.NEW_TEXTS:
+                    self.assertNotIn('riorit', d[k].lower())
 
 
 TEXTS = ['GarlicSaves right now:', 'free queue closed', 'free queue paused', 'free queue open', '{0} waiting',

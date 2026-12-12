@@ -9501,5 +9501,11 @@
 "Free a spot inside a garage (or use Replace) to keep it callable.": "أفرغ مكانًا داخل مرآب (أو استخدم استبدال) لتبقى قابلة للاستدعاء.",
 "The only free spots left are outside parking.": "الأماكن الفارغة الوحيدة المتبقية في الموقف الخارجي.",
 "Save Garage doesn’t put a car there by itself.": "لا يضع Save Garage سيارة هناك من تلقاء نفسه.",
-"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "أفرغ مكانًا داخل مرآب، أو امنح مرآبًا من المرائب والعقارات. لوضع سيارة في الموقف على أي حال، اختر مكانها بزر إضافة سيارة هنا في مرائبك."
+"Free a spot inside a garage, or give a garage under Garages and properties. To put a car in the parking anyway, pick its spot with Add a car here under Your garages.": "أفرغ مكانًا داخل مرآب، أو امنح مرآبًا من المرائب والعقارات. لوضع سيارة في الموقف على أي حال، اختر مكانها بزر إضافة سيارة هنا في مرائبك.",
+"very busy, your account’s Priority still applies": "مشغول جدًا، والأولوية في حسابك ما زالت سارية",
+"GarlicSaves is very busy right now": "GarlicSaves مشغول جدًا الآن",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "يعمل GarlicSaves، لكنه مشغول جدًا الآن، لذلك لم يمرّ هذا الطلب. الأولوية في حسابك ما زالت سارية. المشكلة من جهته: جهاز PS5 لديك وشبكتك وSave Garage كلها سليمة. ملفات حفظك في أمان على هذا الحاسوب.",
+"The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies": "الخدمة الاحتياطية مشغولة، لذلك عاد Save Garage إلى GarlicSaves حيث ما زالت الأولوية في حسابك سارية",
+"The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online": "الخدمة الاحتياطية مشغولة، لذلك عاد Save Garage إلى GarlicSaves الذي لديه عمّال متصلون",
+"GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.": "GarlicSaves مشغول جدًا الآن، لذا ما زال ملف الحفظ هذا ينتظره. الأولوية في حسابك ما زالت سارية. المشكلة من جهته: جهاز PS5 لديك وشبكتك سليمان."
 }
