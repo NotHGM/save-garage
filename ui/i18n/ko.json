@@ -9539,5 +9539,9 @@
 "Rear mudguard": "리어 펜더",
 "Handguards": "핸드가드",
 "Tank cap": "연료 탱크 캡",
-"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "게임이 저장하는 방식 그대로 기록됩니다: 차량 레코드의 한 단어입니다. 지금까지 세이브에서 확인된 것은 헤드라이트 틴트와 후미등 틴트뿐이니 백업을 보관하세요."
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "게임이 저장하는 방식 그대로 기록됩니다: 차량 레코드의 한 단어입니다. 지금까지 세이브에서 확인된 것은 헤드라이트 틴트와 후미등 틴트뿐이니 백업을 보관하세요.",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves는 작동 중이지만 지금 아주 바빠서 이 요청이 처리되지 않았어요. GarlicSaves 쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮아요. 세이브는 이 컴퓨터에 안전하게 있어요.",
+"Priority status: from this check": "Priority 상태: 이번 확인 결과",
+"Priority status: remembered from {0}": "Priority 상태: {0} 확인 결과를 기억함",
+"Priority status: unknown": "Priority 상태: 알 수 없음"
 }

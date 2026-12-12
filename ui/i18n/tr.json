@@ -9539,5 +9539,9 @@
 "Rear mudguard": "Arka çamurluk",
 "Handguards": "El koruma",
 "Tank cap": "Depo kapağı",
-"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Oyunun tuttuğu gibi yazılır: arabanın kaydında tek bir kelime. Şimdiye kadar bir kayıtta yalnızca far rengi ve stop lambası rengi görüldü, bu yüzden bir yedek saklayın."
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Oyunun tuttuğu gibi yazılır: arabanın kaydında tek bir kelime. Şimdiye kadar bir kayıtta yalnızca far rengi ve stop lambası rengi görüldü, bu yüzden bir yedek saklayın.",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves çalışıyor, ancak şu anda çok yoğun, bu yüzden bu istek geçmedi. Sorun GarlicSaves tarafında: PS5’iniz, ağınız ve Save Garage sorunsuz. Kayıtlarınız bu bilgisayarda güvende.",
+"Priority status: from this check": "Öncelik durumu: bu kontrolden",
+"Priority status: remembered from {0}": "Öncelik durumu: {0} tarihli kontrolden hatırlanıyor",
+"Priority status: unknown": "Öncelik durumu: bilinmiyor"
 }

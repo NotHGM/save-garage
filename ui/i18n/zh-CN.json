@@ -9542,5 +9542,9 @@
 "Rear mudguard": "后挡泥板",
 "Handguards": "护手",
 "Tank cap": "油箱盖",
-"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "按游戏保存它们的方式写入：车辆记录中的一个字。目前只在存档中见过大灯颜色和尾灯颜色，所以请保留一份备份。"
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "按游戏保存它们的方式写入：车辆记录中的一个字。目前只在存档中见过大灯颜色和尾灯颜色，所以请保留一份备份。",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves 正在运行，但现在非常繁忙，所以这个请求没有通过。问题出在它那边：你的 PS5、网络和 Save Garage 都没有问题。你的存档安全地保存在这台电脑上。",
+"Priority status: from this check": "优先状态：来自本次检查",
+"Priority status: remembered from {0}": "优先状态：记住的 {0} 检查结果",
+"Priority status: unknown": "优先状态：未知"
 }

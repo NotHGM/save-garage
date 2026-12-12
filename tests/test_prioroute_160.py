@@ -104,7 +104,8 @@ class Parsing(unittest.TestCase):
     def test_only_name_and_priority_are_kept(self):
         got = garlic.parse_account({'username': 'rv', 'supporter': True, 'supporter_until': '2099-01-01T00:00:00Z',
                                     'subscription_type': 'monthly', 'auto_renew': True, 'next_renewal': None, 'email': 'x@y'}, NOW)
-        self.assertEqual(got, {'username': 'rv', 'priority': True})
+        # 1.59.3 (GitHub #348): and when Priority ends, to remember it until then (tests/test_priokeep_1593.py)
+        self.assertEqual(got, {'username': 'rv', 'priority': True, 'until': 4070908800.0})
 
     def test_the_sign_ins_own_answer(self):
         base = {'status': 'authorized', 'worker_key': KEY, 'installation_id': 'inst-1', 'username': 'rv'}
@@ -147,7 +148,8 @@ class Report(unittest.TestCase):
             return a
         lines = []
         with patch.object(g, '_curl', side_effect=curl):
-            self.assertEqual(g.account(now=NOW - 86400 * 10, report=lines), {'username': 'rv', 'priority': True})
+            self.assertEqual(g.account(now=NOW - 86400 * 10, report=lines), {'username': 'rv', 'priority': True,
+                                                                             'until': 1799625600.0})
             self.assertIsNone(g.account(report=lines))
             self.assertIsNone(g.account(report=lines))
             self.assertIsNone(g.account())                                           # no report: as before
@@ -332,8 +334,9 @@ class Routing(gd.Folder):
         self.assertEqual(out, gd.IMAGE)
         back_at = next(t for p, t in self.at if p == 'back')
         self.assertGreaterEqual(back_at, garlic.FailoverGarlic.SWITCH_UNKNOWN / K)
-        self.assertIn(('back', "Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, as its "
-                               "workers are online and the job may go through there even with its free queue closed"), self.events)
+        self.assertIn(('back', "Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, whose "
+                               "workers are online (whether the account has Priority isn't known yet)"), self.events)   # 1.59.3
+        self.assertNotIn('free queue', ' '.join(e for p, e in self.events))
 
     def test_priority_not_known_and_the_backup_done_before_the_long_wait(self):
         out, gs, r = self.failed_first(lambda: 'workers', 120 / K)
@@ -364,7 +367,8 @@ class Routing(gd.Folder):
 
     def test_with_priority_garlicsaves_goes_first(self):
         self.assertEqual(self.backup_first(lambda: True).calls, 0)
-        self.assertEqual(self.backup_first(lambda: None).calls, 1)                  # not known: as before
+        self.assertEqual(self.backup_first(lambda: None).calls, 0)                  # 1.59.3: not known, workers online
+        self.assertEqual(self.backup_first(lambda: False).calls, 1)                 # no Priority: as before
         self.assertEqual(self.backup_first(None).calls, 1)
 
     def test_the_decrypt_stage(self):
@@ -394,13 +398,15 @@ class Page(unittest.TestCase):
         self.assertNotRegex(JS, re.compile(r'donate/priority|gift-priority|get priority|buy priority|upgrade to priority', re.I))
         # every word about Priority on the stats, cards and decrypting panel is behind the account's own Priority
         self.assertIn("const gsPrio = () => typeof S !== 'undefined' && S.state?.garlic?.priority === true;", JS)
-        self.assertIn("(gs.closed || gs.cooldown ? (prio ? GS_PRIO : GS_CLOSED) : GS_UP[code])", JS)
-        self.assertIn("(gsPrio() ? 'prio' : 'closed')", JS)
+        self.assertIn("(gs.closed || gs.cooldown ? (prio === true ? GS_PRIO : prio === null ? GS_BUSY : GS_CLOSED) : GS_UP[code])", JS)
+        self.assertIn("(gsPrio() ? 'prio' : gsPrioUnknown() ? 'up' : 'closed')", JS)          # 1.59.3: not known, 'up'
 
     def test_show_details_on_the_sign_in_step(self):
         view = JS[JS.index('  function viewSignin() {'):JS.index('    const link = webLink(s.link);')]
-        self.assertIn('${g.accountCheck ? `<details class="sh-details gs-check"><summary>Show details</summary>'
-                      '<pre data-no-i18n>${esc(g.accountCheck)}</pre></details>` : \'\'}', view)
+        # 1.59.3: with where what is known of Priority came from (tests/test_priokeep_1593.py)
+        self.assertIn('${g.accountCheck || gsPrioFrom(g) ? `<details class="sh-details gs-check"><summary>Show details</summary>'
+                      '${gsPrioFrom(g) ? `<p class="detail">${esc(gsPrioFrom(g))}</p>` : \'\'}'
+                      '${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : \'\'}</details>` : \'\'}', view)
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
     def test_the_cards_and_line(self):

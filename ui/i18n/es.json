@@ -9539,5 +9539,9 @@
 "Rear mudguard": "Guardabarros trasero",
 "Handguards": "Cubremanos",
 "Tank cap": "Tapón del depósito",
-"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Se escriben como los guarda el juego: una palabra en el registro del coche. Hasta ahora solo se han visto el tinte de faros y el de luces traseras en una partida, así que guarda una copia de seguridad."
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Se escriben como los guarda el juego: una palabra en el registro del coche. Hasta ahora solo se han visto el tinte de faros y el de luces traseras en una partida, así que guarda una copia de seguridad.",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves funciona, pero está muy ocupado ahora mismo, así que esta solicitud no pasó. El problema está de su lado: tu PS5, tu red y Save Garage están bien. Tus partidas están a salvo en este equipo.",
+"Priority status: from this check": "Estado de la Prioridad: de esta comprobación",
+"Priority status: remembered from {0}": "Estado de la Prioridad: recordado de la comprobación del {0}",
+"Priority status: unknown": "Estado de la Prioridad: desconocido"
 }

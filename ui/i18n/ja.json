@@ -9539,5 +9539,9 @@
 "Rear mudguard": "リアフェンダー",
 "Handguards": "ハンドガード",
 "Tank cap": "タンクキャップ",
-"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "ゲームが保持する形式のまま書き込まれます：車のレコード内の1ワードです。これまでにセーブデータで確認されているのはヘッドライトとテールライトの色だけなので、バックアップを残しておいてください。"
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "ゲームが保持する形式のまま書き込まれます：車のレコード内の1ワードです。これまでにセーブデータで確認されているのはヘッドライトとテールライトの色だけなので、バックアップを残しておいてください。",
+"GarlicSaves is up, but very busy right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSavesは稼働していますが、現在とても混雑しているため、このリクエストは通りませんでした。これはGarlicSaves側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。",
+"Priority status: from this check": "Priorityの状態：この確認の結果",
+"Priority status: remembered from {0}": "Priorityの状態：{0} の確認結果を記憶",
+"Priority status: unknown": "Priorityの状態：不明"
 }

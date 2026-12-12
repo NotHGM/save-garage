@@ -71,7 +71,8 @@ The whole app state, polled about once a second by the UI.
              "notes": "https://github.com/NotHGM/save-garage/releases/tag/v1.30.1", "phase": null, "skip": null, "chosen": null,
              "action": "restart", "canRestart": true, "restarting": false},
   "garlic": {"signedIn": true, "username": "name", "stored": true, "devKey": false, "refused": false,
-             "priority": true | false | null, "accountCheck": "GarlicSaves account check: HTTP 200; ..." | null,
+             "priority": true | false | null, "prioritySource": "check" | "kept" | "unknown" | null,
+             "priorityAt": 1797028680 | null, "accountCheck": "GarlicSaves account check: HTTP 200; ..." | null,
              "inUse": false, "here": true,
              "signin": {"status": "idle", "code": null, "link": null, "expiresIn": null, "waitLeft": null, "retryIn": null,
                         "error": null, "http": null, "detail": null}},
@@ -126,7 +127,10 @@ PS5 has it, asked first or stepping in for GarlicSaves; `bothWorker`: GarlicSave
 the job again while the backup keeps trying. 1.60.0 (GitHub #344): for an account with Priority (`state.garlic.priority`)
 workers online are enough, whatever the free queue does (`"backWhy": "priority"`); when the account check got no answer,
 so Priority isn't known, workers online send the job back after 3 minutes on the busy backup (`"backWhy": "workers"`). For
-an account with Priority the backup never goes first because GarlicSaves' queue was long a moment ago; the first good result is used. At most twice a job, never one try per
+an account with Priority the backup never goes first because GarlicSaves' queue was long a moment ago; 1.59.3 (GitHub
+#348): nor while Priority isn't known (`state.garlic.prioritySource` `unknown`) and GarlicSaves' workers are online, so
+GarlicSaves keeps the job and the backup steps in only after the usual waits; an account known to have no Priority is as
+before. The first good result is used. At most twice a job, never one try per
 service more than one at a time, and GarlicSaves not again within 30 s of its last try ending. "Save edits to all saves" encrypts two saves at a time and imports them in order.
 
 `ownPs5` (1.56.0, GitHub #200) is the user's own jailbroken PS5 running GarlicTransfer's save helper
@@ -2715,7 +2719,18 @@ built-in key. `state.garlic` says where things are:
   or under `account`, `user` or `data`; a `supporter_until` still to come with no `supporter` counts), and taken from the
   sign-in's own answer too when it carries them. A check that gets nothing keeps what was known of the account. Its answer never marks the key refused, starts a rate limit or counts in
   `state.garlicHealth`. The page asks for nothing: it reads `state.garlic`. Priority is the account's: GarlicSaves
-  gives no code for an app to send, so Save Garage has no field for one.
+  gives no code for an app to send, so Save Garage has no field for one. 1.59.3 (GitHub #348, a Priority account whose
+  requests to GarlicSaves hang, so the check never answers): what GarlicSaves last said is kept with the sign-in in
+  `config.json`, as `garlicSaves.priority`: `{"supporter": true | false, "supporterUntil": <Unix seconds> | null,
+  "checkedAt": <Unix seconds>, "username": "<the stored sign-in's>"}`, nothing else (no key). While nothing has been
+  heard since the start, `priority` is that, as long as it stands: `supporter` true until `supporterUntil` when there
+  is one, otherwise (and for false) for 7 days after `checkedAt`. A fresh answer replaces it; Sign out, a new sign-in,
+  or an answer naming another account drops it.
+- `prioritySource` (1.59.3): where `priority` came from, for the Sign in step's Show details: `check` (GarlicSaves said
+  so since Save Garage started: the account check or the sign-in), `kept` (remembered, `priorityAt` the Unix time it
+  was said), `unknown` (nothing said and nothing remembered: the cards then say "GarlicSaves is very busy right now",
+  not that the free queue is closed, and don't claim Priority either), or `null` without a stored sign-in, with a
+  development key or a refused key.
 - `accountCheck` (1.60.0): the last account check's line for the Sign in step's Show details: the HTTP status (or why
   there was none), which of the answer's fields were there and of what kind, and whether Priority was found. Never a
   value: no key, no username, no date. Also put in the job log when it comes, and once a job when a save job goes to
