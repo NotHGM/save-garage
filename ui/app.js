@@ -1139,7 +1139,8 @@
   const GS_CLOSED = {title: 'GarlicSaves is up, but its free queue is closed',
     why: 'GarlicSaves is working, but its free queue isn’t taking new jobs right now, so this request didn’t go through. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
     steps: ['Wait a few minutes, until the free queue opens again.', 'Try again.']};
-  // the same for an account with Priority: its jobs don't wait on the free queue, so that is never the reason given
+  // 1.59.2's card for an account with Priority while the free queue was closed. Since pull request #357 such an account
+  // gets the card for what happened to its request (gsCard); kept so this text stays with its translations
   const GS_PRIO = {title: 'GarlicSaves is very busy right now',
     why: 'GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
@@ -1155,10 +1156,11 @@
       why: 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
       steps: PB_WAIT_TRY},
     garlic_unreachable: GS_UP_SILENT, signin_unreachable: GS_UP_SILENT};
-  // prio: true (Priority), false (none) or null (not known, 1.59.3)
+  // prio: true (Priority), false (none) or null (not known, 1.59.3). Priority jobs don't wait on the free queue, so its
+  // state is never their error (pull request #357): theirs is the card for what happened to this request
   function gsCard(p, code, gs, prio = gsPrioOf()) {
     p.live = gsParts(gs, prio === true);
-    const w = GS_UP[code] && gs.workers > 0 ? (gs.closed || gs.cooldown ? (prio === true ? GS_PRIO : prio === null ? GS_BUSY : GS_CLOSED) : GS_UP[code]) : null;
+    const w = GS_UP[code] && gs.workers > 0 ? (prio === true ? GS_UP[code] : (gs.closed || gs.cooldown ? (prio === null ? GS_BUSY : GS_CLOSED) : GS_UP[code])) : null;
     if (w) { p.title = w.title; p.why = w.why; p.steps = [...w.steps]; }
   }
   function problemOf(err, ctx = {}) {

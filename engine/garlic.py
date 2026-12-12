@@ -2,7 +2,7 @@
 # the additional terms in NOTICE. See LICENSE.
 """GarlicSaves client: decrypt, encrypt and transfer-key derivation, and the sign-in that gets this installation its
 worker key. Uses curl because Cloudflare blocks Python's own HTTP fingerprint."""
-import email.utils, errno, json, math, select, subprocess, sys, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
+import email.utils, errno, json, math, select, subprocess, sys, tempfile, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 import curlshim
@@ -1705,16 +1705,126 @@ class Garlic:
                          'position': None, 'eta': None, 'limited': left})
         self._pause(left, stop)
 
+    # Pull request #357 (earthonion, GarlicSaves, 1.60.0): a save bigger than CHUNK_SIZE goes to GarlicSaves in parts
+    # through its upload API (POST /api/upload/init, then /api/upload/<id>/chunk/<n> for each part, then
+    # /api/upload/<id>/complete), and the job's request then names the upload (upload_ids, a JSON list) instead of
+    # carrying the file. A save of CHUNK_SIZE or less (every manual save) goes in the job's request as before.
+    CHUNK_SIZE = 10 * 1024 * 1024
+    # the upload's ID, as GarlicSaves gives it, before it goes into a request's path: letters, digits, '_', '-' and '.',
+    # never starting with '.' (so never '.' or '..', which curl would fold into the path)
+    UPLOAD_ID = re.compile(r'[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}')
+
+    def _upload_step(self, args, t0, stop=None, on_trouble=None, on_progress=None, data=None, cwd=None, part=None):
+        """One request of a chunked upload (_upload_chunks), tried as _submit tries the job's request: a 5xx, Cloudflare's
+        browser check, an answer that isn't a 2xx and no answer at all are tried again, DOWN_TRIES tries in all with
+        DOWN_WAITS between (on_trouble hears a 5xx or no answer, so FailoverGarlic's backup may step in); a 429 while
+        holding (holds()) is waited out and doesn't count as a try, else it raises RateLimited; any other refusal
+        (GarlicRefused) raises at once. curl exit 26 (it couldn't read the part, `part`) is a LocalFileError, never sent
+        again. Returns the answer's JSON object ({} for a 2xx with none)."""
+        attempt, last = 0, None
+        while True:
+            self._stopped(stop)
+            while self.limited():
+                self._wait_limit(t0, stop, on_trouble, on_progress)
+            try:
+                status, headers, body = self._curl(args, timeout=self.SEND_TIMEOUT, stall=self.STALL_TIME,
+                                                   **({'data': data} if data is not None else {}), **({'cwd': cwd} if cwd else {}))
+                if _challenge(status, headers):
+                    raise Challenged(status)
+                self._refusal(status, headers, body)
+                if 500 <= status <= 599:
+                    raise Unavailable(status)
+                if not 200 <= status < 300:
+                    raise GarlicError('GarlicSaves upload: HTTP %d' % status)
+                try:
+                    j = json.loads(body) if body.strip() else {}
+                except ValueError:
+                    j = {}
+                return j if isinstance(j, dict) else {}
+            except NetworkError as e:
+                if e.exit == 26 and part is not None:
+                    raise LocalFileError(26, os.fspath(part), e.stderr) from None
+                last = e
+            except RateLimited:
+                if not self.holds():
+                    raise
+                self._wait_limit(t0, stop, on_trouble, on_progress)
+                continue
+            except GarlicRefused:
+                raise
+            except GarlicError as e:
+                last = e
+            attempt += 1
+            if attempt == DOWN_TRIES:
+                raise last
+            if on_trouble and isinstance(last, (Unavailable, NetworkError)):
+                on_trouble(last)
+            self._pause(self.DOWN_WAITS[min(attempt - 1, len(self.DOWN_WAITS) - 1)], stop)
+
+    def _upload_chunks(self, file_path, filename, size, t0, stop=None, on_trouble=None, on_progress=None):
+        """Send the save at file_path (size bytes) to GarlicSaves in CHUNK_SIZE parts; returns the upload's ID for the
+        job's upload_ids. Each request is tried as _upload_step says; t0 is _submit's, so a rate limit's wait counts
+        towards the same wait the user allows. Each part is written to a folder of its own in the temporary folder and
+        given to curl as curl_file says (on Windows by its plain ASCII name, from that folder, so a user folder with
+        other letters can't stop curl reading it); the folder is removed when the upload ends, however it ends (Cancel
+        too). on_progress hears 'sending' after each part, with the bytes sent so far (sent) and the save's size."""
+        init = self._upload_step(
+            ['-X', 'POST', self.server + '/api/upload/init',
+             '-H', 'Content-Type: application/json', '-H', 'Accept: application/json'],
+            t0, stop, on_trouble, on_progress,
+            data=json.dumps({'filename': filename, 'total_size': size, 'chunk_size': self.CHUNK_SIZE}))
+        upload_id = init.get('upload_id')
+        if not isinstance(upload_id, str) or not self.UPLOAD_ID.fullmatch(upload_id):
+            raise GarlicError('GarlicSaves upload: no upload ID')
+        base = self.server + '/api/upload/' + upload_id
+        folder = tempfile.mkdtemp(prefix='sg-upload-')
+        try:
+            part = os.path.join(folder, 'part.bin')
+            sent = 0
+            with open(file_path, 'rb') as source:
+                index = 0
+                while True:
+                    self._stopped(stop)
+                    chunk = source.read(self.CHUNK_SIZE)
+                    if not chunk:
+                        break
+                    with open(part, 'wb') as out:
+                        out.write(chunk)
+                    given, cwd = curl_file(part)
+                    given = given if cwd else Path(part).as_posix()
+                    self._upload_step(['-X', 'POST', '%s/chunk/%d' % (base, index),
+                                       '-H', 'Content-Type: application/octet-stream', '--data-binary', '@' + given],
+                                      t0, stop, on_trouble, on_progress, cwd=cwd, part=part)
+                    sent += len(chunk)
+                    index += 1
+                    if on_progress:
+                        on_progress({'job': None, 'status': 'sending', 'waited': time.monotonic() - t0, 'running': None,
+                                     'position': None, 'eta': None, 'sent': sent, 'size': size})
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+        self._upload_step(['-X', 'POST', base + '/complete'], t0, stop, on_trouble, on_progress)
+        return upload_id
+
     def _submit(self, fields, file_path, filename, stop=None, on_trouble=None, on_progress=None):
         t0 = time.monotonic()
         while self.limited():                   # a rate limit GarlicSaves announced is still on: nothing goes out (issue #49)
             self._wait_limit(t0, stop, on_trouble, on_progress)
+        try:
+            size = os.path.getsize(file_path)
+        except OSError:                         # a save that isn't there goes as before: curl's exit 26, a LocalFileError
+            size = None
+        fields = dict(fields)
+        if size is not None and size > self.CHUNK_SIZE:
+            fields['upload_ids'] = json.dumps([self._upload_chunks(file_path, filename, size, t0, stop, on_trouble, on_progress)])
+            given = cwd = None
+        else:
+            given, cwd = curl_file(file_path)
+            given = given if cwd else Path(file_path).as_posix()
         args = ['-X', 'POST', self.server + '/api/v1/jobs']
         for k, v in fields.items():
             args += ['--form-string', '%s=%s' % (k, v)]
-        given, cwd = curl_file(file_path)
-        given = given if cwd else Path(file_path).as_posix()
-        args += ['-F', 'files=@%s;filename=%s;type=application/octet-stream' % (given, filename)]
+        if given is not None:
+            args += ['-F', 'files=@%s;filename=%s;type=application/octet-stream' % (given, filename)]
         last = None
         # Cloudflare sometimes answers 5xx: retry. Not a refusal, which would only be refused again and count against the
         # key's limit. A 5xx to the last try too ends it with Unavailable. A 429 makes no job: while holding (GitHub #253)

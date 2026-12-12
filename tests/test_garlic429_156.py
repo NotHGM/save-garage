@@ -26,21 +26,23 @@ def free_port():
 
 
 class FakeGarlicSaves(http.server.ThreadingHTTPServer):
-    """Answers every request with a chosen status (and a Retry-After for a 429), and keeps the headers each request
-    carried, so a test can see what Save Garage sent."""
+    """Answers requests with a chosen status (and a Retry-After for a 429), with optional per-path overrides, and keeps
+    the paths and headers each request carried, so a test can see what Save Garage sent."""
 
-    def __init__(self, status=200, retry_after=None):
-        self.status, self.retry_after = status, retry_after
-        self.seen = []                          # the headers of each request, in order
+    def __init__(self, status=200, retry_after=None, statuses=None):
+        self.status, self.retry_after, self.statuses = status, retry_after, statuses or {}
+        self.seen, self.paths = [], []           # the headers and path of each request, in order
         outer = self
 
         class H(http.server.BaseHTTPRequestHandler):
             def _answer(self):
                 self.rfile.read(int(self.headers.get('Content-Length') or 0))
                 outer.seen.append(dict(self.headers))
+                outer.paths.append(self.path)
                 body = b'{}'
-                self.send_response(outer.status)
-                if outer.status == 429 and outer.retry_after is not None:
+                status = outer.statuses.get(self.path, outer.status)
+                self.send_response(status)
+                if status == 429 and outer.retry_after is not None:
                     self.send_header('Retry-After', str(outer.retry_after))
                 self.send_header('Content-Type', 'application/json')
                 self.send_header('Content-Length', str(len(body)))
@@ -96,6 +98,28 @@ class Reachable(unittest.TestCase):
 
     def test_no_server_is_not_reachable(self):
         self.assertFalse(garlic.Garlic('http://127.0.0.1:%d' % free_port()).reachable())
+
+
+class ChunkedUpload429(unittest.TestCase):
+    """Pull request #357: a 429 to the upload API's first request (a save over CHUNK_SIZE) is GarlicSaves' rate limit,
+    as a 429 to the job's request is: recorded with its Retry-After, and nothing more is sent while not holding."""
+
+    def test_429_to_the_upload_is_the_rate_limit(self):
+        import tempfile
+        srv = FakeGarlicSaves(200, retry_after=90, statuses={'/api/upload/init': 429})
+        try:
+            g = garlic.Garlic(srv.url, key='w' * 40)
+            g.CHUNK_SIZE = 16
+            with tempfile.TemporaryDirectory() as folder:
+                save = Path(folder) / 'save.bin'
+                save.write_bytes(b'x' * 40)
+                with self.assertRaises(garlic.RateLimited) as c:
+                    g._submit({'operation': 'decrypt'}, str(save), 'save.bin')
+            self.assertEqual(c.exception.retry_after, 90)
+            self.assertTrue(g.limited())
+            self.assertEqual(srv.paths, ['/api/upload/init'])
+        finally:
+            srv.shutdown()
 
 
 class KeyServiceCheck(unittest.TestCase):

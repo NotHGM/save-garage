@@ -349,7 +349,9 @@ class Page(unittest.TestCase):
             self.assertNotIn('free queue is closed', p['title'] + p['why'])
             self.assertNotIn('Priority', p['title'] + p['why'])
         self.assertEqual(free['title'], 'GarlicSaves is up, but its free queue is closed')      # no Priority: as before
-        self.assertEqual(prio['why'], pr.NEW_TEXTS[2])                                          # Priority: as in 1.59.2
+        # Priority (pull request #357): the card for the request itself, never the free queue's state
+        self.assertEqual(prio['title'], 'GarlicSaves is up, but this request failed')
+        self.assertNotIn('free queue', prio['title'] + prio['why'])
         self.assertEqual(open_['title'], 'GarlicSaves is up, but this request failed')
         self.assertNotEqual(down['title'], 'GarlicSaves is very busy right now')
 
@@ -362,8 +364,8 @@ class Page(unittest.TestCase):
                   {'signedIn': True, 'priority': False, 'prioritySource': 'check'}):
             titles.append(pc.node("""const S = {state: {garlic: %s}};
               console.log(JSON.stringify(problemOf({code: 'garlic_unavailable'}, {garlicStats: %s}).title));""" % (json.dumps(g), json.dumps(stats))))
-        self.assertEqual(titles, ['GarlicSaves is very busy right now', 'GarlicSaves is very busy right now',
-                                  'GarlicSaves is up, but its free queue is closed'])
+        self.assertEqual(titles, ['GarlicSaves is very busy right now', 'GarlicSaves is up, but this request failed',
+                                  'GarlicSaves is up, but its free queue is closed'])     # Priority: pull request #357
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
     def test_show_details_says_where_it_came_from(self):

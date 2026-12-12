@@ -325,3 +325,54 @@ class ClockFirst(unittest.TestCase):
             with patch.dict(app.JOB), patch.object(app, 'kill_proc'):
                 job = run_job(fn, 'download')
                 self.assertEqual(job['error']['code'], code)
+
+
+class ChunkedUpload(unittest.TestCase):
+    def setUp(self):
+        self.g = garlic.Garlic('https://garlic.invalid', 'k' * 32, '')
+        self.g.CHUNK_SIZE = 16
+
+    def test_large_file_uses_chunks_and_preserves_bytes(self):
+        import tempfile
+        payload = bytes(range(32))
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'save.bin'
+            source.write_bytes(payload)
+            calls, chunks = [], []
+            def curl(args, **kwargs):
+                calls.append(args)
+                if '--data-binary' in args:
+                    chunks.append(Path(args[args.index('--data-binary') + 1].lstrip('@')).read_bytes())
+                if any(str(arg).endswith('/init') for arg in args):
+                    return 200, {'content-type': 'application/json'}, b'{"upload_id": "u1"}'
+                if any(str(arg).endswith('/complete') for arg in args):
+                    return 200, {'content-type': 'application/json'}, b'{"ok": true}'
+                if any(str(arg).endswith('/jobs') for arg in args):
+                    return 201, {'content-type': 'application/json'}, b'{"job_id": "j1"}'
+                return 200, {'content-type': 'application/json'}, b'{"ok": true}'
+            self.g._curl = curl
+            self.assertEqual(self.g._submit({'operation': 'decrypt'}, str(source), 'save.bin'), 'j1')
+        self.assertEqual(b''.join(chunks), payload)
+        self.assertEqual(len(chunks), 2)
+        self.assertTrue(any('/api/upload/init' in arg for args in calls for arg in args))
+        self.assertTrue(any('/api/upload/u1/chunk/0' in arg for args in calls for arg in args))
+        self.assertTrue(any('/api/upload/u1/chunk/1' in arg for args in calls for arg in args))
+        self.assertTrue(any('/api/upload/u1/complete' in arg for args in calls for arg in args))
+        job = next(args for args in calls if any(str(arg).endswith('/jobs') for arg in args))
+        self.assertIn('upload_ids=["u1"]', job)
+        self.assertFalse(any(arg.startswith('files=@') for arg in job))
+
+    def test_small_file_stays_multipart(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'save.bin'
+            source.write_bytes(b'x' * 16)
+            calls = []
+            def curl(args, **kwargs):
+                calls.append(args)
+                return 201, {'content-type': 'application/json'}, b'{"job_id": "j1"}'
+            self.g._curl = curl
+            self.assertEqual(self.g._submit({'operation': 'decrypt'}, str(source), 'save.bin'), 'j1')
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(any('/api/upload/init' in args for args in calls))
+        self.assertTrue(any(arg.startswith('files=@') for arg in calls[0]))
