@@ -966,6 +966,22 @@ MODS ("mods": [{"key": record id, "set": {slot: part | null}}], and "mods": {slo
   slot), window tint and paint (above), the body kit, and the brake discs (none of their items has a shop name).
   Also not known: whether tyre lettering of one tyre brand shows on another brand's tyre (the shop's lettering names a
   brand: Red Litebeam, White Zenshin).
+  1.60.0 SLOTS (EXPERIMENTAL, NOT TESTED ON A PS5; tools/gen_garagemods.py 1.60.0 ADDITIONS, the findings in
+  dev_scratch/research/modfinds-160/README.md):
+  * tail light tint (light_tint_rear), the headlight tint's twin for the rear lamps: 14 words (none, black 10 to 90 per
+    cent, blue, cyan, green, orange, pink, red, yellow, purple; names found by the community, each word joaat(name),
+    all of them parts of the game's slot joaat('light_tint_rear')). The shop has no item for any of them, and no
+    game-written car has a row for one: in 85 distinct decrypted saves read on 11 Dec 2026, 111 records hold a rear tint
+    word (on 21 models, 11 of them models whose own data has none); the 103 of them that are parked cars hold one word
+    each, never two, and none has a row at slotid_vmod_<model>_base_light_tint_rear. So it is written as a configuration's part, the word alone, the way MODS
+    writes a plate design the shop doesn't sell: swapped in place, added, or taken out for the stock, with no row
+    added or taken. Offered on the models whose own data (a configuration, a part group) or a game-written save has one
+    (45 models). Every rear tint word is read as the slot's on any model. Not known: whether a model whose lamps have no
+    tint of their own shows it, and whether the game keeps a rear tint the shop didn't fit.
+  * per model, as a bumper is (written by the same code: the word in the record and the shop's item in a row at
+    slotid_vmod_<model>_base_<suffix>, the shape every row of these slots in the saves read holds): front lights
+    (lights_front: headlight and foglight parts), and the bikes' windshield, front and rear fairing, front and rear
+    mudguard, handlebars, handguards, forks, tank cap (fuel_tank) and sprocket.
   1.57.0 PLATES (EXPERIMENTAL as every slot here): the plate design slot offers every plate design the game has
   (garageplatedesigns: 94 designs, tools/gen_garageplates.py), not only the 38 its shop sells: dealer plates (Giorgio
   Gallo and the novelty stickers), government and emergency (U.S. Government, State Trooper, city, county and state),

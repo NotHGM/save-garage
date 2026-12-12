@@ -9529,5 +9529,15 @@
 "Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "خلفيات أغمق ونص أفتح وحدود أوضح وإطار تركيز أصفر، مع أشكال.",
 "Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "يطلب نظامك تباينًا أعلى، لذلك التباين العالي مفعّل. اختر مجموعة أخرى لتغييره.",
 "Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "في كل مجموعة ما عدا الافتراضي، تعرض مؤشرات الحالة أيضًا علامة صح أو معيّنًا أو علامة خطأ، حتى لا تعتمد على اللون وحده.",
-"Reset to default": "إعادة إلى الافتراضي"
+"Reset to default": "إعادة إلى الافتراضي",
+"Tail light tint": "تظليل الأضواء الخلفية",
+"Bike parts": "قطع الدراجة النارية",
+"Windshield": "الزجاج الأمامي",
+"Front fairing": "الهيكل الانسيابي الأمامي",
+"Rear fairing": "الهيكل الانسيابي الخلفي",
+"Front mudguard": "الرفرف الأمامي",
+"Rear mudguard": "الرفرف الخلفي",
+"Handguards": "واقيات اليدين",
+"Tank cap": "غطاء خزان الوقود",
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "تُكتب كما تحتفظ بها اللعبة: كلمة واحدة في سجل السيارة. لم يُرَ في ملف حفظ حتى الآن إلا تظليل المصابيح الأمامية وتظليل الأضواء الخلفية، لذا احتفظ بنسخة احتياطية."
 }

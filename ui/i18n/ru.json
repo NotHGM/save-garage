@@ -9529,5 +9529,15 @@
 "Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "Более тёмный фон, более светлый текст, чёткие контуры и жёлтая рамка фокуса, с фигурами.",
 "Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "Твоя система просит больше контраста, поэтому включён «Высокий контраст». Выбери другой набор, чтобы это изменить.",
 "Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "Во всех наборах, кроме «По умолчанию», индикаторы состояния также показывают галочку, ромб или крестик, чтобы не зависеть только от цвета.",
-"Reset to default": "Сбросить по умолчанию"
+"Reset to default": "Сбросить по умолчанию",
+"Tail light tint": "Тонировка задних фонарей",
+"Bike parts": "Детали мотоцикла",
+"Windshield": "Ветровое стекло",
+"Front fairing": "Передний обтекатель",
+"Rear fairing": "Задний обтекатель",
+"Front mudguard": "Переднее крыло",
+"Rear mudguard": "Заднее крыло",
+"Handguards": "Защита рук",
+"Tank cap": "Крышка бака",
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "Записывается так, как это хранит игра: одно слово в записи машины. Пока в сохранении видели только тонировку фар и задних фонарей, так что сохраните резервную копию."
 }

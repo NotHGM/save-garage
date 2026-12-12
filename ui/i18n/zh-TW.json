@@ -9529,5 +9529,15 @@
 "Darker backgrounds, lighter text, stronger outlines and a yellow focus ring, with shapes.": "更暗的背景、更亮的文字、更明顯的輪廓和黃色焦點框，並附有形狀標示。",
 "Your system asks for more contrast, so High contrast is on. Choose another set to change it.": "你的系統要求更高的對比，所以已開啟高對比。選擇其他配色即可變更。",
 "Status lights also show a tick, a diamond or a cross in every set except Default, so they don’t rely on colour alone.": "除了預設以外，每套配色中的狀態燈還會顯示勾號、菱形或叉號，因此不只靠顏色辨識。",
-"Reset to default": "重置為預設"
+"Reset to default": "重置為預設",
+"Tail light tint": "尾燈顏色",
+"Bike parts": "機車零件",
+"Windshield": "擋風罩",
+"Front fairing": "前整流罩",
+"Rear fairing": "後整流罩",
+"Front mudguard": "前擋泥板",
+"Rear mudguard": "後擋泥板",
+"Handguards": "護手",
+"Tank cap": "油箱蓋",
+"Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.": "依照遊戲保存它們的方式寫入：車輛記錄中的一個字組。目前只在存檔中看過大燈顏色和尾燈顏色，所以請保留備份。"
 }

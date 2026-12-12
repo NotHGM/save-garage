@@ -15892,10 +15892,15 @@
     ['top', 'Hood and roof', ['bonnet', 'bonnet_catches', 'intakes', 'induction', 'roof', 'roof_scoops', 'roof_attachments', 'aerials'], 'car'],
     ['interior', 'Interior', ['steering', 'seats', 'interior_shifter_head', 'plaques', 'interior_rollcage'], 'user'],
     ['rear', 'Exhaust and truck bed', ['exhaust', 'truckbed_accessories', 'respray_ext_bedliner'], 'wrench'],
+    // 1.60.0 (garage.py MODS 1.60.0 SLOTS; experimental, not tested on a PS5): the bikes' own parts
+    ['bike', 'Bike parts', ['bike_windshield', 'bike_fairing_front', 'bike_fairing_rear', 'bike_mudguard_f', 'bike_mudguard_r',
+      'bike_handlebars', 'bike_handguards', 'bike_forks', 'fuel_tank', 'sprocket'], 'wrench'],
     // 1.55.0 (garage.py MODS 1.55.0 SLOTS; experimental, not tested on a PS5)
     ['finish', 'Part finishes', ['respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_bonnet', 'respray_ext_mirrors', 'respray_ext_trim1',
       'respray_ext_roof', 'respray_ext_spoiler_body', 'respray_eng_exh_tips', 'respray_int_stitching'], 'palette'],
-    ['lights', 'Lights and flames', ['light_tint_front', 'exhaust_vfx'], 'sparkles'],
+    // 1.60.0: the tail light tint beside the headlight tint (its words written without a row: the game has no shop item
+    // for them), and the front lights
+    ['lights', 'Lights and flames', ['light_tint_front', 'light_tint_rear', 'lights_front', 'exhaust_vfx'], 'sparkles'],
     ['plate', 'Plate parts', ['plate_front_rear', 'plate_base', 'plate_position'], 'tag'],
     ['perf', 'Engine and drivetrain', ['engine', 'transmission', 'boost'], 'gauge']];
   // 1.57.0 PAINT FINISH (garage.py PAINT FINISH, engine/garagepaint.py; EXPERIMENTAL, not tested on a PS5; Discord
@@ -16133,7 +16138,7 @@
   // the Mod shop's groups (GE_GROUPS, with their own headings) in the studio's sections; the livery and the interior
   // finishes have sections of their own, any slot no group lists goes under More
   const ST_GROUPS = {paint: [['livery', 'Livery'], ['finish', 'Part finishes']], wheels: [['wheels', 'Wheels']],
-    body: [['front', 'Front and back'], ['sides', 'Sides and body'], ['top', 'Hood and roof'], ['rear', 'Exhaust and truck bed']],
+    body: [['front', 'Front and back'], ['sides', 'Sides and body'], ['top', 'Hood and roof'], ['rear', 'Exhaust and truck bed'], ['bike', 'Bike parts']],
     lights: [['lights', 'Lights and flames']], interior: [['interior', 'Interior']], plate: [['plate', 'Plate parts']],
     more: [['perf', 'Performance'], ['other', 'Other parts']]};
   function stSlotGroup(sl) {
@@ -17885,7 +17890,7 @@
   const stNameSort = (ws, name, sw) => (ws.some(w => sw && sw(w)) ? ws : [...ws].sort((a, b) => String(name(a)).localeCompare(String(name(b)), undefined, {numeric: true, sensitivity: 'base'})));
   // the Mod shop's groups (GE_GROUPS) in the studio's sections, each with its heading
   const ST_GROUPS_HQ = {paint: [['livery', 'Livery'], ['finish', 'Part finishes']], wheels: [['wheels', 'Wheels and brakes']],
-    body: [['front', 'Front and back'], ['sides', 'Sides'], ['top', 'Hood and roof'], ['rear', 'Exhaust and truck bed']],
+    body: [['front', 'Front and back'], ['sides', 'Sides'], ['top', 'Hood and roof'], ['rear', 'Exhaust and truck bed'], ['bike', 'Bike parts']],
     lights: [['lights', 'Lights and flames']], interior: [['interior', 'Interior']], plate: [['plate', 'Plate parts']],
     more: [['perf', 'Performance'], ['other', 'Other parts']]};
   function stSlotGroupHq(sl) {
@@ -18925,6 +18930,8 @@
   const ST_NEON_ORDER = ['White', 'Blue', 'Hot Pink', 'Green', 'Cyan', 'Gold', 'Mint', 'Orange', 'Purple', 'Red', 'Yellow'];
   const ST_ZT = {C: 'Windscreen tint', B: 'Front window tint', A: 'Rear window tint'}, ST_ZDEF = {ws: 'C', fs: 'B', rs: 'A', rw: 'A'};
   const ST_LIGHT_CAT = {lf: 'Headlight tint', lr: 'Rear light tint', if: 'Front indicator tint', ir: 'Rear indicator tint'};
+  // 1.60.0: the lamp tints the Mod shop has a slot for (garagemods light_tint_front, light_tint_rear)
+  const ST_LIGHT_SLOT = {lf: 'light_tint_front', lr: 'light_tint_rear'};
   const stLightKind = w => {
     const G = MMHQ.game, k = String(w >>> 0), t = G?.tint?.[k], n = G?.neon?.[k], z = G?.zone?.[k];
     return t ? t[0] : n ? ST_NEON_K[n[0]] || null : G?.kit?.[k] ? 'gk' : z ? 'z' + z[0] : G?.bulb?.[k] ? 'hb' : stPaintKind(w) || stDoorKind(w);
@@ -18991,8 +18998,11 @@
   }
   function stLightUi(s, car, M) {
     const G = MMHQ.game, own = new Set(M.cats.map(x => x.lk).filter(Boolean));     // the car's own lists of a kind (the indicator tints) stay the one place for it
+    // 1.60.0: a tint the Mod shop has a slot for on this car (Headlight tint, Tail light tint) is picked there, in the
+    // Lights group, and written the way the Mod shop writes it; this row would write the same word another way
+    const shop = new Set((geSlots(s.file, car.model) || []).map(sl => sl.slot));
     const row = ([k, label]) => {
-      if (own.has(k) || (k === 'hb' && !stBulbFits(M))) return '';
+      if (own.has(k) || (k === 'hb' && !stBulbFits(M)) || (ST_LIGHT_SLOT[k] && shop.has(ST_LIGHT_SLOT[k]))) return '';
       const now = stLightNow(s, car, M, k), o = now && now.w != null ? stLightOpts(k).find(x => x[0] === now.w) : null;
       let val = o ? `${o[2] ? `<span class="st-swd" style="--sw:#${esc(o[2])}"></span>` : ''}${esc(T(o[1]))}` : esc(T(stLightNone(k)));
       if (!o && 'ABC'.includes(k[1]) && k[0] === 'g') {            // not set by itself: what the tint set gives it
@@ -19005,7 +19015,7 @@
     };
     return ST_LIGHT.map(([head, note, rows]) => { const body = rows.map(row).join('');
       return body ? `<h4 class="st-gh">${PM_BADGE} ${esc(T(head))} <span class="st-only">${esc(T('Experimental'))}</span></h4><p class="st-note">${esc(T(note))}</p>${body}` : ''; }).join('')
-      + `<p class="st-note">${esc(T('Written as the game keeps them: one word in the car’s record. Only the headlight tint has been seen in a save so far, so keep a backup.'))}</p>`;
+      + `<p class="st-note">${esc(T('Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.'))}</p>`;
   }
   function stLightList(s, car, M) {
     const k = ST.light, grp = [...ST_LIGHT, ST_PAINT_GRP, ST_DOOR_GRP].find(g => g[2].some(r => r[0] === k)), row = grp[2].find(r => r[0] === k);
