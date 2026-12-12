@@ -456,6 +456,9 @@ class Challenged(Unavailable):
         self.status = status
 
 
+REACH_PATH = '/api/v1/stats'     # what reachable() asks (1.59.4): part of the API, public, no key
+
+
 def _challenge(status, headers):
     """Whether an answer is Cloudflare's browser check rather than GarlicSaves' own answer."""
     h = headers or {}
@@ -1430,7 +1433,11 @@ class Garlic:
                    ANSWER_ARGS) + ['-A', self.user_agent]
             if self.proxy:
                 cmd += ['-x', self.proxy]
-            cmd += [self.server + '/']
+            # 1.59.4 (12 Dec 2026): the public stats, not the home page. Cloudflare kept its browser check on the home
+            # page (403, "Just a moment...") for hours after the API answered apps again, so a home-page probe said
+            # "unreachable" and blocked pairing and Try again while GarlicSaves worked. /api/v1/stats is part of the API
+            # apps use, needs no key and is cached at the edge (max-age=5).
+            cmd += [self.server + REACH_PATH]
             r = subprocess.run(cmd, capture_output=True, timeout=15, env=curl_env(), creationflags=NOWIN)
         except Exception:
             return False
@@ -1438,6 +1445,8 @@ class Garlic:
             self.tls_revocation = revocation_failure(r.returncode, (r.stderr or b'').decode('utf-8', 'replace'))
             return False
         status, headers, _body = parse_response(r.stdout)
+        if _challenge(status, headers):         # Cloudflare's browser check on the API itself: unavailable to apps
+            return False
         if status == 429:
             self._note_limit(retry_after(headers.get('retry-after')))
             return True
