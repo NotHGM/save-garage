@@ -8407,7 +8407,7 @@
     const colours = SH_COLOURS.map(([k, label]) => `<label class="sh-colour-opt"><input type="radio" class="sg-radio" name="sh-colour" data-sh-colour="${k}" ${col === k ? 'checked' : ''}><span>${label}</span></label>`).join('');
     const colourHelp = cur ? 'For the story hairstyle you picked.' : 'Pick a story hairstyle first.';
     return `<div class="${wrapCls}">${head}
-        <p class="note">Gives Lucia a hairstyle from the story, which the barber doesn’t sell. It is swapped in each of her looks in this save; her inventory and saved outfits stay as they are.</p>
+        <p class="note">Gives Lucia a hairstyle from the story, which the barber doesn’t sell. It is swapped in each of her looks in this save, and her barber hairstyle comes out of her inventory, as the game does when the story gives her one. Her saved outfits stay as they are.</p>
         <p class="sh-now"><img class="sh-av" src="art/lucia-avatar-256.webp" alt="" width="24" height="24"><span>Her hairstyle now:</span> <b>${esc(shName(c.style, R))}</b></p>
         ${S.models3d?.error ? `<p class="note m3d-fail">${m3dFailNote('m3d-fail-line')}</p>` : ''}
         <ul class="sh-grid" aria-label="Story hairstyle">${opts.join('')}</ul>
@@ -8694,6 +8694,7 @@
     const how = wd3Fold('wd3-barber-how', 'How it works', `<p>A style, colour or beard from the barber goes in the character’s inventory in place of the one they have, and is worn in each of their looks, the way the game writes one bought at a barber. A story style, the Tourist Trap wigs among them, is only worn in the looks, as Story hairstyles does it: no barber sells it.</p>
         <p>The barber’s styles and colours are each character’s own: Jason’s aren’t offered to Lucia, and the other way round.</p>
         <p>Lucia’s hairstyles also list long straight hair other characters wear in the game, under Other characters. It is worn the way a story style is, and no player’s save has held one yet.</p>
+        <p>A story style for Lucia also takes her barber hairstyle out of her inventory, as the game does when the story gives her one. Pick a barber style here or at a salon to get one back.</p>
         <p>Not tested on a PS5 yet. After loading the save, check the hair, save in the game, load again, and visit a barber once to check it still works. Keep a backup of your save.</p>`);
     if (!R || !c) return intro + `<div class="callout">${esc('The Barber can’t read this save.')}</div>`;
     if (c.problem) return intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s hair can’t be changed in this save' : 'Lucia’s hair can’t be changed in this save',
@@ -9165,7 +9166,7 @@
   }
   const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
   // 1.59.0 (jasonlook): Jason's barber hairstyle row as the kept copy holds it (charlooks.style_row): a look with hair of
-  // its own takes the row out, and "Put back" puts it back exactly
+  // its own takes the row out, and "Put back" puts it back exactly (1.60.0, hairfix: Lucia's too)
   const clTok = v => typeof v === 'string' && /^(-?\d+|true|false)$/.test(v);
   const clRowOk = r => !!r && typeof r === 'object' && ['pos', 'at', 'n', 'items'].every(k => Number.isInteger(r[k]) && r[k] >= 0)
     && Array.isArray(r.row) && r.row.length > 0 && r.row.length < 64 && r.row.every(clTok) && clTok(r.entry) && clHex(r.item)
@@ -9181,7 +9182,7 @@
         const size = Number.isInteger(v.restore.size) && v.restore.size > 0 ? {size: v.restore.size} : {};
         const worn = v.restore.worn && clHex(v.restore.worn.active) && clHex(v.restore.worn.last)   // the outfit pointers (a confirmed look moves them)
           ? {worn: {active: v.restore.worn.active, last: v.restore.worn.last}} : {};
-        const barber = who === 'jason' && clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {};
+        const barber = clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {};
         if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn, ...barber}};
       } else if (typeof v.preset === 'string' && v.preset) {
         const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
@@ -9278,8 +9279,12 @@
     const parts = S.wd.clParts?.[who] || pick?.parts || CL_PARTS;
     const offered = list.some(clCw) ? CL_PARTS : CL_LOOK;   // the clothes: only where a confirmed look (or a community save's, 1.59.1) is offered
     const plain = pick?.preset && !clCw(list.find(p => p.id === pick.preset));   // a pick that isn't one: no clothes part
-    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) ? 'checked' : ''} ${on && !(p === 'outfit' && plain) ? '' : 'disabled'}><span>${esc(clPartName(who, p))}</span></label>`).join('')}</fieldset>`;
+    // 1.60.0 (hairfix): her looks with Hair take her barber hairstyle row out (charlooks.cuts_style), as saves where
+    // she wears hair the barber doesn't sell hold none; said under the boxes while Hair is ticked
+    const hairNote = who === 'lucia' && parts.includes('hair') ? `<p class="note cl-hair-note">${esc(CL_HAIR_NOTE)}</p>` : '';
+    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) ? 'checked' : ''} ${on && !(p === 'outfit' && plain) ? '' : 'disabled'}><span>${esc(clPartName(who, p))}</span></label>`).join('')}${hairNote}</fieldset>`;
   }
+  const CL_HAIR_NOTE = 'With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell. Putting her own look back returns it. Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.';
   // "Put back the own look": the kept copy of it (cl-restore), else the look the game gives the character (cl-own), or
   // what is staged with Remove pick. pre: the actions' prefix, 'cl' (Character looks) or 'ns' (NPC swap, which hands
   // them to onCharLooks and keeps the keyboard in its own section)

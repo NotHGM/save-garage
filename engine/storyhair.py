@@ -44,9 +44,13 @@ THE STORY STYLES (STYLES; the game's names for the kits aren't known, the models
 WHAT IT CHANGES ({'lucia': {'style': '<hex>', 'colour': 'story' | 'keep'}})
   In every one of Lucia's game records that has a hair-style kit, the 8 hex digits of that kit's KitName become the
   chosen style; with colour 'story', the KitName of each of those records' hair-colour kit becomes b9691420 too. That
-  is all: the StateName stays BASE, no kit is added or taken out, no other record, character or section changes, and
-  the inventory is left alone (a story style needs no inventory row). An 8-digit token for an 8-digit token, so the
-  section keeps its length. A record already holding the chosen kits isn't rewritten, so the same edit again changes
+  is all: the StateName stays BASE, no kit is added or taken out, no other record or character changes, and no
+  inventory row is added (a story style needs none). An 8-digit token for an 8-digit token, so the section keeps its
+  length. (1.60.0, hairfix) Once every look with hair holds the style, her barber hairstyle row comes out of the
+  inventory (barber.cut_style, the Remove button's write): the game keeps no row beside a story style, and the row
+  left beside it is the ponytail players saw her hair go back to after a save in the game, with piercings
+  (barber.py STORY STYLES AND THE HAIRSTYLE ROW). The same pick again on a save that holds the style takes the row
+  out alone. A record already holding the chosen kits isn't rewritten, so the same edit again changes
   nothing. Afterwards the section is read back: every byte that differs must lie in a planned KitName token, the
   section must still parse, and each record must now hold the chosen kits, or nothing is written (verify_failed).
 
@@ -107,6 +111,7 @@ import gamenames
 import garmentdata
 import hairdata
 import items
+import money
 import outfitdata as D
 import player as P
 
@@ -563,13 +568,44 @@ def _apply_style(b, edit):
             log.append({'what': FEATURE, 'feature': FEATURE, 'character': who,
                         'label': 'Story hair colour (%s)' % P.NAME[who], 'from': _named(cols), 'to': COLOUR_NAMES[STORY_COLOUR],
                         'records': recs})
-    if bytes(t) == t0:
+    # 1.60.0 (hairfix): her barber hairstyle row comes out, as the game keeps none beside a story style (THE BARBER'S
+    # HAIRSTYLE ROW above); only when every look with hair now holds the style
+    import barber as BB                                      # (barber imports this module)
+    inv0 = inv = None
+    for who, (style, colour) in plans.items():
+        held = [r[1][0] for r in _hair(bytes(t), who) if r[1]]
+        if not held or any(k != style for k in held):
+            continue
+        if inv is None:
+            try:
+                inv0 = inv = s.text(money.SEC_INV)
+            except Exception:                                # no inventory to read: the looks are still written
+                break
+        new, kept, why = BB.cut_style(inv, who, {'%08x' % style})
+        entry = next((x for x in log if x['character'] == who and x['label'].startswith('Story hairstyle')), None)
+        if kept is not None:
+            if BB.cut_style(new, who)[1] is not None:         # the same edit again changes nothing
+                raise fl.FeatureError('verify_failed')
+            inv = new
+            if entry is None:                               # the looks held it already: the row alone (a repair)
+                entry = {'what': FEATURE, 'feature': FEATURE, 'character': who, 'label': 'Story hairstyle (%s)' % P.NAME[who],
+                         'from': name(style), 'to': name(style), 'records': 0, 'otherState': [], 'skipped': [], 'twoColours': []}
+                log.insert(0, entry)
+            entry['styleRow'], entry['styleItem'] = 'out', kept['item']
+        elif why in BB.ROW_WHY and entry is not None:
+            entry['styleRow'] = 'kept'
+            entry['note'] = BB.ROW_KEPT % (entry['label'], P.NAME[who], BB.ROW_WHY[why])
+    if bytes(t) == t0 and inv == inv0:
         return b, log
-    s.set_text(LOOKS, bytes(t))
+    if bytes(t) != t0:
+        s.set_text(LOOKS, bytes(t))
+    if inv != inv0:
+        s.set_text(money.SEC_INV, inv)
     out = s.build()
     # the rest of the file as it was: every other section byte for byte
     s2, s0 = fl.Save(out), fl.Save(b)
-    if len(s2.secs) != len(s0.secs) or any(x != y for i, (x, y) in enumerate(zip(s0.secs, s2.secs)) if i != s0.index(LOOKS)) \
-            or s2.text(LOOKS) != bytes(t):
+    edited = {s0.index(LOOKS)} | ({s0.index(money.SEC_INV)} if inv != inv0 else set())
+    if len(s2.secs) != len(s0.secs) or any(x != y for i, (x, y) in enumerate(zip(s0.secs, s2.secs)) if i not in edited) \
+            or s2.text(LOOKS) != bytes(t) or (inv != inv0 and s2.text(money.SEC_INV) != inv):
         raise fl.FeatureError('verify_failed')
     return out, log

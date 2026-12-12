@@ -9507,5 +9507,12 @@
 "GarlicSaves is up, but very busy right now, so this request didn’t go through. Your account’s Priority still applies. That is on its side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSavesは稼働していますが、現在とても混雑しているため、このリクエストは通りませんでした。アカウントのPriorityは引き続き有効です。これはGarlicSaves側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。",
 "The backup service is busy, so Save Garage went back to GarlicSaves, where your account’s Priority still applies": "バックアップサービスが混み合っているため、Save GarageはアカウントのPriorityが引き続き有効なGarlicSavesに戻りました",
 "The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online": "バックアップサービスが混み合っているため、Save GarageはワーカーがオンラインのGarlicSavesに戻りました",
-"GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.": "GarlicSavesは現在とても混雑しているため、このセーブデータはまだ順番を待っています。アカウントのPriorityは引き続き有効です。これはGarlicSaves側の問題で、PS5とネットワークには問題ありません。"
+"GarlicSaves is very busy right now, so this save is still waiting for it. Your account’s Priority still applies. That is on its side: your PS5 and your network are fine.": "GarlicSavesは現在とても混雑しているため、このセーブデータはまだ順番を待っています。アカウントのPriorityは引き続き有効です。これはGarlicSaves側の問題で、PS5とネットワークには問題ありません。",
+"It is swapped in each of her looks in this save, and her barber hairstyle comes out of her inventory, as the game does when the story gives her one.": "このセーブデータにある彼女の各ルックで入れ替わり、理髪店の髪型はインベントリから外れます。ストーリーが髪型を与えるときにゲームがするのと同じです。",
+"Her saved outfits stay as they are.": "保存済みの衣装はそのままです。",
+"A story style for Lucia also takes her barber hairstyle out of her inventory, as the game does when the story gives her one.": "Luciaにストーリーの髪型を選ぶと、理髪店の髪型もインベントリから外れます。ストーリーが髪型を与えるときにゲームがするのと同じです。",
+"Pick a barber style here or at a salon to get one back.": "髪型を取り戻すには、ここかサロンで理髪店の髪型を選んでください。",
+"With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell.": "髪型を選ぶと、理髪店の髪型がインベントリから外れます。理髪店で売っていない髪をしているセーブデータと同じです。",
+"Putting her own look back returns it.": "本人の外観に戻すと、それも戻ります。",
+"Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.": "まだコンソールでテストされていません。ピアスが表示されたり、ゲーム内で保存したあとに髪が元に戻ったりした場合は、髪型なしでもう一度外観を書き込んでください。"
 }

@@ -35,8 +35,8 @@ each an 8-hex id, any of them left out)
   kits after the hair colour). A beard colour swaps its item kit and its four shade kits (or only the four, where the
   save holds only those).
   A story kit (storyhair.STYLES, JASON_STYLES, BEARDS, BROWS, LASHES, and Lucia's story colour b9691420): the kits
-  only, as storyhair writes a story style: the inventory stays as it is (no barber sells them, so no row is the game's
-  way).
+  only, as storyhair writes a story style: no row is added (no barber sells them, so no row is the game's way), and
+  (1.60.0) a hairstyle of Lucia's takes her hairstyle row out (STORY STYLES AND THE HAIRSTYLE ROW below).
   Differences from the game, all three in the order of things: the new row keeps the old row's place among the
   wardrobe's rows (the game puts it last), a kit keeps its place in a record (the game moves it after the other hair
   kit), and every look record changes at once (the game changes the base look first). So this isn't byte for byte what
@@ -89,6 +89,18 @@ BEARD RESET ({'jason': {'beardReset': true}}, with or without picks; experimenta
   first in the inventory (the game's own: added rows are appended), and the others come out through items.remove (the
   Remove button's write, tested on a PS5 by players). Then a beard picked in the same edit goes on as above. Nothing
   else changes; a save with neither problem is left as it is.
+
+STORY STYLES AND THE HAIRSTYLE ROW (1.60.0, hairfix; charlooks.py THE BARBER'S HAIRSTYLE ROW has the evidence)
+  A player: Chapter 2 waves picked in Save Garage, then a save in the game, and Lucia's hair is back to a ponytail with
+  her face full of piercings. Until 1.60.0 a story style left her hairstyle row as it was, so the save held a bought
+  style in the inventory and another in her looks. No game-written save on hand has that: every one with a row wears
+  its style, and every one with a story style (or another character's hair) has no row; one player's slots show the
+  game taking the row out when the story gave her Chapter 2 waves. So a story or other characters' hairstyle picked
+  for Lucia (here or in Story hairstyles, storyhair.py) also takes her one hairstyle row out (cut_style: items.py's
+  Remove write and its checks), once every look with hair holds the style; the log says 'styleRow' 'out' and which
+  item. The colour row stays (the working saves keep theirs). Several rows, or one with rows under it, are left; the
+  log says so. Picking a barber style afterwards puts a row back, as buying one does. Not tested on a console yet.
+  Jason's story styles keep his row (no save on hand shows what the game does there).
 
 OTHER CHARACTERS' HAIR (1.57.0, Discord: "is there a hash code for the long straight NPC hair to use on Lucia?")
   Lucia's hairstyles also list storyhair.NPC_STYLES, long straight hair other characters on her body wear (source
@@ -885,6 +897,18 @@ def _apply_picks(b, picks):
     if rows:
         _, invs = guns._inventories(it0)
         it, notes = _write_rows(it0, invs, rows)
+    # 3. (1.60.0, hairfix) a story or other characters' hairstyle for Lucia takes her barber hairstyle row out: the game
+    # keeps none beside hair the barber doesn't sell (STORY STYLES AND THE HAIRSTYLE ROW)
+    cut = {}
+    for who, kind, o in picks:
+        if who in STORY_CUT and kind == 'style' and not o['row']:
+            it2, kept, why = cut_style(it, who, {o['wears']})
+            if kept is not None:
+                if cut_style(it2, who)[1] is not None:            # the same edit again changes nothing
+                    raise fl.FeatureError('verify_failed')
+                it, cut[who] = it2, kept['item']
+            elif why in ('several', 'kids', 'layout'):
+                cut[who] = why
     if lt == lt0 and it == it0:
         return b, []
     if lt != lt0:
@@ -907,6 +931,8 @@ def _apply_picks(b, picks):
             raise fl.FeatureError('verify_failed')
         if o['row'] and c['rows'].get(kind) != [o.get('rowItem') or o['id']]:
             raise fl.FeatureError('verify_failed')
+        if kind == 'style' and HEX8.match(cut.get(who, '')) and c['rows'].get('style'):
+            raise fl.FeatureError('verify_failed')
     log = []
     for who, ps in by_who.items():
         before = next(x for x in read(b)['characters'] if x['key'] == who)['current']
@@ -921,6 +947,141 @@ def _apply_picks(b, picks):
                                                                   ', '.join(name(h) or '%08x' % h for h in hs))
                                    for sl, k, hs in p.get('merged', []) if k == kind],
                         'experimental': True})
+            if kind == 'style' and who in cut:              # her barber hairstyle row (1.60.0)
+                if HEX8.match(cut[who]):
+                    log[-1]['styleRow'], log[-1]['styleItem'] = 'out', cut[who]
+                else:
+                    log[-1]['styleRow'] = 'kept'
+                    log[-1]['note'] = ROW_KEPT % (log[-1]['label'], P.NAME[who], ROW_WHY[cut[who]])
     if log:
         log[0]['bytes'] = len(out) - len(b)
     return out, log
+
+
+# ---------------------------------------------------------------- the hairstyle row out and back
+# (charlooks.py THE BARBER'S HAIRSTYLE ROW; 1.59.0 for Jason's looks, 1.60.0 for Lucia's looks and her story styles here
+# and in storyhair.py: the game keeps no hairstyle row beside hair the barber doesn't sell, module docstring STORY STYLES
+# AND THE HAIRSTYLE ROW)
+STYLE_SLOT = SLOT['style']
+ROW_TOKEN = re.compile(r'^(-?\d+|true|false)$')
+HEX8 = re.compile(r'^[0-9a-f]{8}$')
+STORY_CUT = ('lucia',)            # whose story styles take the hairstyle row out (Lucia's saves are the evidence)
+ROW_KEPT = '%s: the barber hairstyle row was left as it is, because %s %s.'
+ROW_WHY = {'several': "has more than one (Tools & hair's Remove button clears them)", 'kids': 'has rows under it',
+           'layout': "has one laid out differently from the game's rows, or an inventory Save Garage can't read"}
+
+
+def _inv_spans(t, who):
+    """(member spans of the character's inventory, of its main list's columns)."""
+    s, _ = fl.walk(t, fl.CODE, fl.key(items.SEC), items.K_INVS)
+    a, _ = fl.elements(t, s)[guns.NTH[who]]
+    mem = fl.members(t, a)
+    main = next(x for x in mem if x[0] == guns.LISTS[0])
+    return mem, fl.members(t, main[1])
+
+
+def style_row(t, who):
+    """The character's one hairstyle row and the copy that puts it back byte for byte ({'pos', 'row': [token of each
+    main-list column], 'at', 'entry': its Items index and token, 'n', 'items': the main list's and Items' lengths,
+    'item', 'guid'}), or (None, why) when there is no row ('none'), several ('several') or one with rows under it
+    ('kids'), or (1.60.0) the inventory can't be read ('layout': a look or a story style is still written, the row left)."""
+    try:
+        top, invs = guns._inventories(t)
+        st = _state(invs, who)
+    except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError):
+        return None, 'layout'
+    rows = _rows(st, STYLE_SLOT)
+    if len(rows) != 1:
+        return None, 'none' if not rows else 'several'
+    r = rows[0]
+    if st.kids.get(r['guid']):
+        return None, 'kids'
+    mem, cols = _inv_spans(t, who)
+    toks = [items._array_tokens(t, cvs) for _, cvs, _ in cols]
+    n = len(toks[0])
+    if any(len(x) != n for x in toks) or not 0 <= r['pos'] < n:
+        return None, 'layout'
+    its = items._array_tokens(t, next(vs for k, vs, _ in mem if k == money.K_ITEMS))
+    want = (r['pos'] << 4) | 1
+    at = [i for i, x in enumerate(its) if int(x) == want]
+    if len(at) != 1:
+        return None, 'layout'
+    row = [x[r['pos']].decode() for x in toks]
+    if not all(ROW_TOKEN.match(x) for x in row + [its[at[0]].decode()]):
+        return None, 'layout'
+    return {'pos': r['pos'], 'row': row, 'at': at[0], 'entry': its[at[0]].decode(), 'n': n, 'items': len(its),
+            'item': '%08x' % r['item'], 'guid': str(r['guid'])}, None
+
+
+def _same_outside(t0, t1, who):
+    """Every inventory but the character's, and the section's other members, as they were."""
+    top0, invs0 = guns._inventories(t0)
+    top1, invs1 = guns._inventories(t1)
+    if {k: v for k, v in top0.items() if k != guns.K_INVS} != {k: v for k, v in top1.items() if k != guns.K_INVS}:
+        return False
+    return len(invs0) == len(invs1) and all(a == z for i, (a, z) in enumerate(zip(invs0, invs1)) if i != guns.NTH[who])
+
+
+def cut_style(t, who, keep=()):
+    """(the inventory text without the character's hairstyle row, the copy of it) or (t, None, why): items.py's Remove
+    write, checked the same way. keep: hairstyles whose row stays (the row already names the hair the look writes)."""
+    copy, why = style_row(t, who)
+    if copy is None:
+        return t, None, why
+    if copy['item'] in keep:
+        return t, None, 'same'
+    top, invs = guns._inventories(t)
+    inv = invs[guns.NTH[who]]
+    t2 = items._remove_edit(t, guns.NTH[who], inv, [copy['pos']])
+    if not _same_outside(t, t2, who):
+        raise fl.FeatureError('verify_failed')
+    items._remove_verify(inv, guns._inventories(t2)[1][guns.NTH[who]], who, [copy['pos']])
+    return t2, copy, None
+
+
+def put_style(t, who, copy):
+    """The inventory text with the kept hairstyle row back in its place, every token as it was (the way back of
+    cut_style), or t when the row is there. restore_mismatch when another row is there or the inventory changed."""
+    top, invs = guns._inventories(t)
+    inv = invs[guns.NTH[who]]
+    st = _state(invs, who)
+    rows = _rows(st, STYLE_SLOT)
+    if rows:
+        if len(rows) == 1 and str(rows[0]['guid']) == copy['guid'] and '%08x' % rows[0]['item'] == copy['item']:
+            return t
+        raise fl.FeatureError('restore_mismatch', 'hairstyle row')
+    mem, cols = _inv_spans(t, who)
+    toks = [items._array_tokens(t, cvs) for _, cvs, _ in cols]
+    ivs = next(vs for k, vs, _ in mem if k == money.K_ITEMS)
+    its = items._array_tokens(t, ivs)
+    pos = copy['pos']
+    if (len(cols) != len(copy['row']) or any(len(x) != copy['n'] - 1 for x in toks) or len(its) != copy['items'] - 1
+            or not 0 <= pos < copy['n'] or not 0 <= copy['at'] < copy['items']):
+        raise fl.FeatureError('restore_mismatch', 'hairstyle row')
+    new_its = []
+    for x in its:
+        e = int(x)
+        new_its.append(b'%d' % (((e >> 4) + 1) << 4 | 1) if e & 0xf == 1 and e >> 4 >= pos else x)
+    new_its.insert(copy['at'], copy['entry'].encode())
+    t2 = t
+    for (ck, cvs, _), old, tok in reversed(list(zip(cols, toks, copy['row']))):
+        t2 = items._rewrite_array(t2, cvs, old[:pos] + [tok.encode()] + old[pos:])
+    t2 = items._rewrite_array(t2, ivs, new_its) if ivs < cols[0][1] else t2
+    if ivs > cols[0][1]:                     # Items after the main list: its span moved with the columns' new tokens
+        mem2, _ = _inv_spans(t2, who)
+        t2 = items._rewrite_array(t2, next(vs for k, vs, _ in mem2 if k == money.K_ITEMS), new_its)
+    # the check: the parsed inventory is the old one with exactly this row and Items entry back, and the game's rules hold
+    import copy as cp
+    exp = cp.deepcopy(inv)
+    for (ck, _, _), tok in zip(cols, copy['row']):
+        v = exp[guns.LISTS[0]][ck]
+        (v if isinstance(v, list) else v['$data']).insert(pos, json.loads(tok))
+    iv = exp[money.K_ITEMS]
+    (iv if isinstance(iv, list) else iv['$data'])[:] = [int(x) for x in new_its]
+    got = guns._inventories(t2)[1][guns.NTH[who]]
+    if got != exp or not _same_outside(t, t2, who):
+        raise fl.FeatureError('verify_failed')
+    back, _ = style_row(t2, who)
+    if back is None or back['guid'] != copy['guid'] or back['item'] != copy['item']:
+        raise fl.FeatureError('verify_failed')
+    return t2
