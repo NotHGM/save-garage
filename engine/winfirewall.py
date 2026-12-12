@@ -448,17 +448,6 @@ def _powershell(command, run, timeout):
     return out.returncode
 
 
-def manual_command(program, public=False):
-    """PowerShell that adds the two rules by hand, for an administrator PowerShell window (Run as administrator), with
-    Save Garage's own program path in it: what allow() does, for when it can't (1.56.0)."""
-    out = []
-    for profile, tcp, udp in (('Private', RULE_TCP, RULE_UDP),) + ((('Public', RULE_TCP_PUBLIC, RULE_UDP_PUBLIC),) if public else ()):
-        for name, proto, port in ((tcp, 'TCP', '1004-1005'), (udp, 'UDP', '1006')):
-            out.append("New-NetFirewallRule -DisplayName %s -Direction Inbound -Action Allow -Program %s -Profile %s "
-                       "-Protocol %s -LocalPort %s -RemoteAddress LocalSubnet" % (_ps_quote(name), _ps_quote(program), profile, proto, port))
-    return '\n'.join(out)
-
-
 # why allow() couldn't add the rules (1.56.0, 0enj: "the firewall rules couldn't be added" said nothing more), for the page:
 #   path        Save Garage's program path has a character the rule can't hold (a double quote or a line break)
 #   powershell  PowerShell couldn't be started (missing, or blocked by an administrator)
@@ -479,14 +468,14 @@ FAIL_ELEVATION = 2                                # _elevated's exit code when S
 
 def allow(data_dir, program=None, run=subprocess.run, public=False, private=True):
     """Add the rules, elevated, after the player clicked for it: the two for private networks, and with public=True the
-    two for Public networks too. {'result': 'added'|'cancelled'|'failed', 'status': ..., 'manual': the PowerShell to do
-    it by hand, and on 'failed' 'reason': why (see above)}"""
+    two for Public networks too. {'result': 'added'|'cancelled'|'failed', 'status': ..., and on 'failed' 'reason': why
+    (see above)}. When it can't, the page shows the steps to add them by hand in Windows Security, in clicks: never a
+    command to paste (GitHub #345)"""
     if not supported() and run is subprocess.run:
         return {'result': 'failed', 'reason': 'powershell', 'status': {'supported': False}}
     program = program or this_program()
-    manual = manual_command(program, public)
     if '"' in program or '\n' in program or '\r' in program or not (private or public):
-        return {'result': 'failed', 'reason': 'path', 'status': status(program, run), 'manual': manual}
+        return {'result': 'failed', 'reason': 'path', 'status': status(program, run)}
     reason = None
     try:
         code = _powershell(elevate_command(program, private, public), run, 300)
@@ -500,14 +489,14 @@ def allow(data_dir, program=None, run=subprocess.run, public=False, private=True
         pass
     now = status(program, run)
     if code == CANCELLED:
-        return {'result': 'cancelled', 'status': now, 'manual': manual}
+        return {'result': 'cancelled', 'status': now}
     # status() reads the rules on this computer (the persistent store), so under a policy that ignores them the new rules
     # look present while Windows doesn't use them: that is no success
     ok = (now.get('checked') and not now.get('missing') and not now.get('blocked') and not (public and now.get('publicMissing'))
           and not now.get('localRulesOff'))
     if code == 0 and ok:
-        return {'result': 'added', 'status': now, 'manual': manual}
-    return {'result': 'failed', 'reason': fail_reason(reason, code, now), 'code': code, 'status': now, 'manual': manual}
+        return {'result': 'added', 'status': now}
+    return {'result': 'failed', 'reason': fail_reason(reason, code, now), 'code': code, 'status': now}
 
 
 def fail_reason(reason, code, now):
