@@ -9542,5 +9542,16 @@
 "Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.": "Wybierz plik python.exe Save Garage: w folderze, w którym zainstalowano Save Garage, otwórz app, a potem python.",
 "To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.": "Aby ustawić sieć jako prywatną, otwórz „Ustawienia”, a potem „Sieć i Internet”. Wybierz Wi-Fi lub Ethernet, wybierz swoją sieć i ustaw „Typ profilu sieciowego” na „Sieć prywatna”.",
 "Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.": "Uruchamianie Save Garage jako administrator nie jest potrzebne. O uprawnienia administratora prosi tylko „Zezwól na Save Garage w Zaporze Windows”, a Windows najpierw pyta o zgodę.",
-"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "W systemie Windows ustaw swoją sieć domową jako prywatną i wybierz „Zezwól na Save Garage w Zaporze Windows” w kroku Sparuj."
+"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "W systemie Windows ustaw swoją sieć domową jako prywatną i wybierz „Zezwól na Save Garage w Zaporze Windows” w kroku Sparuj.",
+"Display": "Wygląd",
+"Theme": "Motyw",
+"Light": "Jasny",
+"Text size": "Rozmiar tekstu",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Wybierz motyw i rozmiar tekstu, które najłatwiej ci czytać. Kolory z gry, takie jak lakier, malowania i ubrania, zawsze wyglądają tak jak w grze. Twoje wybory zostają zapisane na tym komputerze.",
+"The standard Save Garage look, with night colours.": "Standardowy wygląd Save Garage, w nocnych kolorach.",
+"Off-white backgrounds and dark text, for bright rooms.": "Złamana biel w tle i ciemny tekst, do jasnych pomieszczeń.",
+"Follows your system’s light or dark setting.": "Podąża za jasnym lub ciemnym ustawieniem systemu.",
+"Your system is set to light right now.": "Twój system ma teraz ustawiony jasny motyw.",
+"Your system is set to dark right now.": "Twój system ma teraz ustawiony ciemny motyw.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Większy tekst powiększa też przyciski i pola. Długie wiersze są zawijane zamiast obcinane."
 }
