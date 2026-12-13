@@ -17378,6 +17378,7 @@
           ${trunk ? `<button type="button" class="st-row" data-act="st-exit" data-to="trunks" data-guid="${esc(car.v.guid || '')}"><span class="st-row-n">${ic('trunk')}${esc(T('Trunk'))}</span><span class="st-row-v">${esc(T('Opens the Trunks tab'))}</span>${ic('chevron-right')}</button>` : ''}
           ${stHandUi(car)}
           ${stHmvUi(s, car, X)}
+          ${stArmorUi(s, car)}
           <p class="st-note">${esc(T(GE_EXP))} ${esc(T('Save edits, at the bottom of the page, writes them.'))}</p>
           <p class="st-note">${PM_BADGE} ${esc(T(ST_MINE))}</p>`,
         paint: (sw.length ? `<h4 class="st-gh">${esc(T('Paint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-sw">${sw.map(c => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}"></button>`).join('')}</div>` : '') + geFinishUi(s.file, car, true),
@@ -18242,7 +18243,7 @@
     const a = b.dataset.act, s = slotOf(S.slot);
     if (!s) return;
     // EXPCODES' FORK: the high-quality studio's clicks (stActHq), and its buttons on this one
-    if (a !== 'st-enter' && a !== 'st-exit' && (ST.hqWay || ['st-addcar', 'st-carbon-at', 'st-chclose', 'st-chopen', 'st-dec', 'st-fav', 'st-gall', 'st-gcar', 'st-gclose', 'st-gno3d', 'st-gown', 'st-hand', 'st-help', 'st-hsec', 'st-hq-close', 'st-hq-go', 'st-hq-import', 'st-hq-later', 'st-hq-open', 'st-hq-path', 'st-light', 'st-liv-all', 'st-light-pick', 'st-noop', 'st-rz-all', 'st-rz-roll', 'st-swmode'].includes(a)) && typeof stActHq === 'function') { stActHq(b); return; }
+    if (a !== 'st-enter' && a !== 'st-exit' && (ST.hqWay || ['st-addcar', 'st-carbon-at', 'st-chclose', 'st-chopen', 'st-dec', 'st-fav', 'st-gall', 'st-gcar', 'st-gclose', 'st-gno3d', 'st-gown', 'st-hand', 'st-help', 'st-hsec', 'st-hq-close', 'st-hq-go', 'st-hq-import', 'st-hq-later', 'st-hq-open', 'st-hq-path', 'st-armor', 'st-light', 'st-liv-all', 'st-light-pick', 'st-noop', 'st-rz-all', 'st-rz-roll', 'st-swmode'].includes(a)) && typeof stActHq === 'function') { stActHq(b); return; }
     const keepY = () => { const l = main.querySelector('.st .st-list'); ST.y = l ? l.scrollTop : 0; };
     if (a === 'st-enter') { stOpen(S.ga.sub, b.dataset.car); gaRender(); return; }
     if (a === 'st-exit') {
@@ -18403,6 +18404,43 @@
     if (ST.slot || ST.all) { ST.slot = ''; ST.all = false; ST.q = ''; ST.y = ST.back || 0; geRefresh(); }
     else if (ST.cat === 'merge' && (ST.mgCat || ST.mgFrom)) { if (ST.mgCat) ST.mgCat = ''; else ST.mgFrom = ''; geRefresh(); }
   });
+  // BULLETPROOF (issue #370). The game's own armour parts, put on a parked car as words of its record, the way a part of
+  // another car is (g.mm, sent as mmSwaps). Their names come from their hashes (joaat): cmn_windows_statmod_bulletproof_01
+  // b8f23806 (the Devil's Rope Gauntlet, Bourbon Windsor and Emancipator Stallion have it), cmn_tyre_armour_statmod_
+  // bulletproof_01 814a5969 (the Zorrusso, Windsor, Stallion and '92 Patriot) and cmn_body_armour_statmod_bulletproof_03
+  // f9951ee2 (no build in Save Garage's data has it). Tested on an Xbox Series X on normal cars (12 Dec 2026): the glass
+  // stops bullets (a window let down can't be put up again, as on the game's own bulletproof cars); shot tires go flat
+  // but the car keeps rolling on them, and spike strips still deflate them; the body stops bullets, explosions still
+  // wreck it. Other levels (body _01, _02, _04, tire _02) were tried too: _04 didn't stop bullets, the others untested.
+  const ST_ARMOR = [
+    ['bw', 'b8f23806', 'Bulletproof windows', 'Bullets don’t break the glass. A window you let down can’t be put up again, as on the game’s own bulletproof cars.'],
+    ['bt', '814a5969', 'Run-flat tires', 'Shot tires go flat but the car keeps rolling on them. Spike strips still deflate them.'],
+    ['bb', 'f9951ee2', 'Bulletproof body', 'The body stops bullets. Explosions can still wreck the car.']];
+  const stArmorSaved = (car, w) => car.kind === 'car' && (car.v.mods?.words || []).some(h => String(h).toLowerCase() === w);
+  // on or off now: a pick not saved yet (pending), else what the record has
+  const stArmorNow = (s, car, k, w) => {
+    const e = pmStore(s.file, car, false)['mg:bp:' + k];
+    return e && !e.saved ? {on: !!e.put?.length, pending: true} : {on: stArmorSaved(car, w), pending: false};
+  };
+  // a tap turns it the other way; a tap on a pick not saved yet takes it back to what the save has
+  function stArmorPick(s, car, k) {
+    const a = ST_ARMOR.find(x => x[0] === k);
+    if (!a) return;
+    const st = pmStore(s.file, car, true), key = 'mg:bp:' + k, was = st[key];
+    if (was && !was.saved) delete st[key];
+    else st[key] = stArmorSaved(car, a[1]) ? {from: car.model, slot: 'bp', part: '', put: [], drop: [a[1]], mg: true}
+      : {from: car.model, slot: 'bp', part: a[1], put: [a[1]], drop: [], mg: true};
+    pmDropEmpty(s.file, car); gaTidy(s.file);
+  }
+  function stArmorUi(s, car) {
+    if (car.kind === 'model') return '';
+    const can = pmWrites(s.file, car);
+    const rows = ST_ARMOR.map(([k, w, label, what]) => { const n = stArmorNow(s, car, k, w);
+      return `<button type="button" class="st-row st-row-wide${n.pending ? ' is-changed' : n.on ? ' is-mod' : ''}" data-act="st-armor" data-k="${k}" title="${esc(T(what))}"${can ? '' : ' disabled'}><span class="st-row-n">${esc(T(label))}</span><span class="st-row-v">${esc(T(n.on ? 'On' : 'Off'))}${n.pending ? ` · ${esc(T('not saved yet'))}` : n.on ? ` · ${esc(T('in the save'))}` : ''}</span></button>`; }).join('');
+    return `<h4 class="st-gh">${esc(T('Bulletproof'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>
+      <p class="st-note">${esc(T('The game’s own armour parts, the ones its bulletproof cars carry, put on this car. Tested on an Xbox on normal cars; not every car is tested, so keep a backup of your save.'))}</p>${rows}
+      ${can ? '' : `<p class="st-note">${esc(T('Shown only: this car isn’t parked in a garage of this save, so its parts can’t be written.'))}</p>`}`;
+  }
   // the Mod shop (1.51.0 to 1.56.0) is the Car Editor Studio since 1.57.0 (studiomerge): every slot, Force, the plate,
   // Parts from other cars, paint, tint, the 3D view's look and light bar and Show details are in the studio (stEditor),
   // written by the same code (geSelect, geAct, gaPlateCtl) as before. Without a car to edit, the studio's tab says so
@@ -19397,7 +19435,7 @@
         lights: CH && MMHQ.game?.tint ? stLightUi(s, car, CH) : `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`,
         plate: car.kind === 'car' && car.v.plateEdit && car.v.key ? `<h4 class="st-gh">${esc(T('Plate text'))}</h4><div class="st-plate">${gaPlateCtl(s.file, car.v, 'st-car')}</div>` : '',
         more: `<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>`,
-      }[k] || '') + (k === 'car' && CH ? stHandUiHq(s, car, CH, X) : '');
+      }[k] || '') + (k === 'car' && CH ? stHandUiHq(s, car, CH, X) : '') + (k === 'car' ? stArmorUi(s, car) : '');
       panel = `<div class="st-list">${k === 'paint' || k === 'lights' || k === 'plate' || k === 'wheels' ? extra + groups : groups + extra}${!groups && !extra ? `<p class="st-note">${esc(T(info.slots.length ? 'Nothing to change here on this car.' : 'Looking up this car’s parts…'))}</p>` : ''}</div>`;
     }
     const strip = cars.map(c => { const n = c.kind === 'model' ? 0 : stCountHq(s, c);
@@ -20978,6 +21016,17 @@
       return;
     }
     if (a === 'st-light') { keepY(); if (b.dataset.k) ST.back = ST.y; ST.light = b.dataset.k || ''; ST.q = ''; ST.y = b.dataset.k ? 0 : ST.back || 0; geRefresh(); return; }
+    if (a === 'st-armor') {                      // Bulletproof (issue #370): one armour part on or off
+      GE.pick = null;
+      const car = geCar();
+      if (!car || !pmWrites(s.file, car)) return;
+      keepY();
+      const before = stSnapHq(s.file), pmBefore = JSON.stringify(S.ga.ge.pm?.[car.id] || {});
+      stArmorPick(s, car, b.dataset.k);
+      ST.hist.push({...before, pm: pmBefore, car: car.id}); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = [];
+      geRefresh();
+      return;
+    }
     if (a === 'st-light-pick') {
       GE.pick = null;
       const car = geCar();
