@@ -2578,6 +2578,30 @@ def _swap_spec(raw, cap=None):
     return {'put': list(dict.fromkeys(put)), 'drop': list(dict.fromkeys(w for w in drop if w not in put)), 'rows': rows}
 
 
+# BULLETPROOF (issue #370): the game's own armour parts, by kind, as joaat of their names (cmn_windows_statmod_bulletproof_01,
+# cmn_tyre_armour_statmod_bulletproof_01/_02, cmn_body_armour_statmod_bulletproof_01.._04). The page puts them on as a part
+# swap (mmSwaps) like a part of another car. One grade of a kind on a car: a swap that would leave two grades of one kind
+# where the car had fewer is refused, so a grade is swapped, never stacked (the game takes one part of a slot)
+ARMOUR = {'windows': (0xb8f23806,), 'tires': (0x814a5969, 0x701436fd),
+          'body': (0xcdfb47ab, 0xdb37e224, 0xf9951ee2, 0x06f8b9a9)}
+ARMOUR_WORDS = frozenset(w for ws in ARMOUR.values() for w in ws)
+
+
+def _armour_kinds(words):
+    """{kind: [grade, ...]} of the armour parts in a record's words (grade 1 = _01)."""
+    return {k: [ws.index(w) + 1 for w in ws if w in words] for k, ws in ARMOUR.items() if any(w in words for w in ws)}
+
+
+def _armour_check(old, new):
+    was, now = _armour_kinds(old), _armour_kinds(new)
+    if any(len(g) > 1 and len(g) > len(was.get(k, ())) for k, g in now.items()):
+        raise fl.FeatureError('mod_slot_locked')
+
+
+def _armour_label(words):
+    return ', '.join('%s grade %s' % (k, '+'.join(map(str, g))) for k, g in _armour_kinds(words).items()) or 'none'
+
+
 def _swap_changes(st, sw):
     """(new words, rows to take out) for a PART SWAP on a car of state st (_car_mods)."""
     words = list(st['words'])
@@ -2643,6 +2667,7 @@ def _plan_mods(req, v, state):
             raise fl.FeatureError('read_only')
         if 'mmswap' in e:                               # EXPCODES' FORK: PART SWAP (Merge Cars)
             words, remove = _swap_changes(st, e['mmswap'])
+            _armour_check(st['words'], words)              # BULLETPROOF (#370): one grade of a kind
             add = []
             name = MODELS.get(st['model'], {}).get('name')
             for x in e['mmswap'].get('rows') or []:        # EXPCODES' FORK: a performance row (engine, brake discs) put in place
@@ -2901,6 +2926,13 @@ def _apply_mods(b, req):
                         'finish': fl.hexid(p['finish']), 'shift': f['shift'],
                         'rows': {'added': len(p['add']), 'removed': len(p['remove'])}, 'experimental': True, 'tested': False})
             continue
+        moved = set(p['state']['words']) ^ set(p['words'])
+        if 'mmswap' in p and moved and moved <= ARMOUR_WORDS:   # BULLETPROOF (#370): only armour parts in or out
+            log.append({'what': 'garage', 'step': 'mods', 'model': fl.hexid(mh), 'key': p['state']['key'],
+                        'label': 'Bulletproof (experimental): %s (%s)' % (model_label(mh), place),
+                        'from': _armour_label(p['state']['words']), 'to': _armour_label(p['words']),
+                        'rows': {'added': 0, 'removed': len(p['remove'])}, 'experimental': True, 'tested': False})
+            continue
         if 'mmswap' in p:                                # EXPCODES' FORK: PART SWAP (Merge Cars)
             log.append({'what': 'garage', 'step': 'mods', 'model': fl.hexid(mh), 'key': p['state']['key'],
                         'label': 'Parts from other cars (experimental): %s (%s)' % (model_label(mh), place),
@@ -3034,6 +3066,7 @@ def _swap_for_build(mh, d, sw):
     words = _build_words(d)
     st = {'words': words, 'model': mh, 'slots': {sl: {'words': ws, 'rows': []} for sl, ws in _slot_words(mh, words).items()}}
     new, _remove = _swap_changes(st, sw)
+    _armour_check(words, new)                            # BULLETPROOF (#370): one grade of a kind
     if d.get('kind') == 'stock':
         d2 = dict(d, parts_hex=struct.pack('<%dI' % len(new), *new).hex(), words=len(new),
                   bytes=d['bytes'] + 4 * (len(new) - len(words)))
