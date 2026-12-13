@@ -7,7 +7,8 @@ Checked here: each word is the joaat hash of the game's part name and passes the
 grade of a kind gets it swapped, and a swap that would leave two grades of one kind is refused (the engine's own check,
 not only the page's); the review names the armour; across every model Save Garage can add, the three parts go on a
 queued car and a parked car alike (the same bytes), the record's CRC still matches, and taking them off gives back the
-car without them; and the page's wiring (the studio rows, the Garage page switches, the review row)."""
+car without them; and the page's wiring (the studio rows, the Garage page switches, the review row). The page only adds: armour a car
+already has, the game's own or an earlier edit, is never taken off or swapped (NotHGM on #397)."""
 import pathlib
 import re
 import sys
@@ -194,8 +195,11 @@ class Page(unittest.TestCase):
         pick = re.search(r'function stArmorPick\(s, car, k\) \{(.*?)\n  \}', APP, re.S).group(1)
         self.assertIn('pmStore(s.file, car, true)', pick)
         self.assertIn("'mg:bp:' + k", pick)
-        self.assertIn('drop: n.has', pick)                # off: every grade of its kind
-        self.assertIn('drop: n.has.filter(w => w !== a.best)', pick)   # on: the other grade swapped out
+        self.assertIn('put: [a.best], drop: []', pick)    # on: the best grade added, nothing taken off
+        self.assertIn('else if (!n.kept)', pick)          # a kind the car already has is left as it is
+        self.assertNotIn('n.has', pick)                   # no grade the save has is ever dropped (factory ones too)
+        self.assertIn("can && !n.kept ? '' : 'disabled'", APP)    # the Garage page switch is locked
+        self.assertIn("can && !n.kept ? '' : ' disabled'", APP)   # and the studio row
 
     def test_studio_garage_page_and_review(self):
         self.assertIn("'st-armor', 'st-light'", APP)

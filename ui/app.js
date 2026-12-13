@@ -17666,7 +17666,7 @@
     if (!car || !stArmorOk(s, car) || (add && !pmWrites(file, car))) return '';
     const can = gaExpOn(file) && pmWrites(file, car), k = esc(add ? add[0] : v.key), attr = add ? 'data-ga-armor-add' : 'data-ga-armor';
     const box = a => { const n = stArmorNow(s, car, a);
-      return `<label class="ga-mod-tile${n.on ? ' is-on' : ''}" title="${esc(T(a.what))}"><input type="checkbox" ${attr}="${k}" data-ga-armor-k="${a.k}" ${n.on ? 'checked' : ''} ${can ? '' : 'disabled'}>
+      return `<label class="ga-mod-tile${n.on ? ' is-on' : ''}" title="${esc(T(a.what))}"><input type="checkbox" ${attr}="${k}" data-ga-armor-k="${a.k}" ${n.on || n.kept ? 'checked' : ''} ${can && !n.kept ? '' : 'disabled'}>
         <span class="ga-mod-tile-top"><span class="ga-mod-name">${esc(T(a.label))}</span><span class="ga-mod-st">${esc(stArmorLine(n))}</span></span></label>`; };
     const weak = ST_ARMOR.map(a => stArmorNow(s, car, a).weak).filter(Boolean);
     return `<div class="ga-mod-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">${esc(T('Bulletproof'))} ${riskTag('experimental')}</span><span class="ga-mod-ro">${stArmorCount(s, car)}/3</span></div>
@@ -18447,10 +18447,10 @@
       what: 'Shot tires go flat but the car keeps rolling on them. Spike strips still deflate them.'},
     {k: 'bb', kind: 'body', best: 'f9951ee2', grades: {cdfb47ab: 1, db37e224: 2, f9951ee2: 3, '06f8b9a9': 4}, ok: ['f9951ee2'], label: 'Bulletproof body',
       what: 'The body stops bullets. Explosions can still wreck the car.'}];
-  const ST_ARMOR_WEAK = {'06f8b9a9': 'This car has body grade 4, which alone didn’t stop bullets on an Xbox. Turn it on to swap in grade 3.',
-    cdfb47ab: 'This car has body grade 1, not tested on a console yet. Turn it on to swap in grade 3, which is.',
-    db37e224: 'This car has body grade 2, not tested on a console yet. Turn it on to swap in grade 3, which is.'};
-  const ARMOUR_NOTE = 'The game’s own armour parts, the ones its bulletproof cars carry. Tested on an Xbox on normal cars: explosions still wreck the car and spike strips still deflate the tires. Keep a backup of your save.';
+  const ST_ARMOR_WEAK = {'06f8b9a9': 'This car already has body grade 4, which alone didn’t stop bullets on an Xbox. Save Garage leaves armour a car already has as it is.',
+    cdfb47ab: 'This car already has body grade 1, not tested on a console yet. Save Garage leaves armour a car already has as it is.',
+    db37e224: 'This car already has body grade 2, not tested on a console yet. Save Garage leaves armour a car already has as it is.'};
+  const ARMOUR_NOTE = 'The game’s own armour parts, the ones its bulletproof cars carry. Only added to a car that has none of that kind; armour a car already has is never taken off. Tested on an Xbox on normal cars, not tested on a PS5 yet: explosions still wreck the car and spike strips still deflate the tires. Keep a backup of your save.';
   // the armour a car being added comes with (read(): its standout's or its model's record, {kind: grade})
   const stArmorBuild = (file, car) => { const G = S.garage[file], a = car.a;
     return (a?.standout ? (G?.standouts || []).find(x => x.model === a.model && x.preset === a.standout)?.armour : gaIndex(G).byId.get(a?.model)?.armour) || {}; };
@@ -18459,27 +18459,28 @@
     : car.kind === 'add' ? Object.keys(a.grades).filter(w => a.grades[w] === stArmorBuild(s.file, car)[a.kind]) : [];
   // armour is offered on road vehicles only (garage.py ARMOUR_CLASSES; the engine refuses it on the others)
   const stArmorOk = (s, car) => car.kind === 'car' ? !!car.v.armourOk : !!gaIndex(S.garage[s.file]).byId.get(car.kind === 'add' ? car.a?.model : car.model)?.armourOk;
-  // on or off now: a pick not saved yet (pending), else what the record has. on = a grade seen working is there
+  // on or off now: a pick not saved yet (pending), else what the record has. on = a grade seen working is there.
+  // kept = the car already has a grade of this kind (the game's own or an earlier edit): it is never taken off or swapped
   const stArmorNow = (s, car, a) => {
     const e = pmStore(s.file, car, false)['mg:bp:' + a.k], has = stArmorHas(s, car, a);
     if (e && !e.saved) return {on: !!e.put?.length, pending: true, has, grade: e.put?.length ? a.grades[e.put[0]] : 0};
     const w = has.find(x => a.ok.includes(x)) || has[0];
-    return {on: has.some(x => a.ok.includes(x)), pending: false, has, grade: w ? a.grades[w] : 0, weak: w && !a.ok.includes(w) ? ST_ARMOR_WEAK[w] : '', factory: car.kind === 'add'};
+    return {on: has.some(x => a.ok.includes(x)), pending: false, has, kept: has.length > 0, grade: w ? a.grades[w] : 0,
+      weak: w && !a.ok.includes(w) ? ST_ARMOR_WEAK[w] : '', factory: car.kind === 'add'};
   };
-  // a tap turns it the other way; a tap on a pick not saved yet takes it back to what the save has. On puts the best grade
-  // in place of any other of its kind; off takes every grade of its kind out (the game's own ones too)
+  // a tap adds the best grade to a car with none of that kind; a tap on a pick not saved yet takes it back. Nothing the
+  // save already has is dropped (NotHGM on #397: it must not take factory parts off), so a kept kind can't be tapped
   function stArmorPick(s, car, k) {
     const a = ST_ARMOR.find(x => x.k === k);
     if (!a) return;
     const st = pmStore(s.file, car, true), key = 'mg:bp:' + k, was = st[key], n = stArmorNow(s, car, a);
     if (was && !was.saved) delete st[key];
-    else st[key] = n.on ? {from: car.model, slot: 'bp', part: '', put: [], drop: n.has, mg: true}
-      : {from: car.model, slot: 'bp', part: a.best, put: [a.best], drop: n.has.filter(w => w !== a.best), mg: true};
+    else if (!n.kept) st[key] = {from: car.model, slot: 'bp', part: a.best, put: [a.best], drop: [], mg: true};
     pmDropEmpty(s.file, car); gaTidy(s.file);
   }
   // one line per kind, for the studio, the Garage page and the review: "On · grade 3 · in the save"
   function stArmorLine(n) {
-    const bits = [T(n.on ? 'On' : 'Off')];
+    const bits = [T(n.on ? 'On' : n.kept ? 'Kept as it is' : 'Off')];
     if (n.grade) bits.push(`${T('grade')} ${n.grade}`);
     if (n.pending) bits.push(T('not saved yet'));
     else if (n.has.length) bits.push(T(n.factory ? 'comes with it' : 'in the save'));
@@ -18490,7 +18491,7 @@
     if (car.kind === 'model' || !stArmorOk(s, car)) return '';
     const can = pmWrites(s.file, car);
     const rows = ST_ARMOR.map(a => { const n = stArmorNow(s, car, a);
-      return `<button type="button" class="st-row st-row-wide${n.pending ? ' is-changed' : n.on ? ' is-mod' : ''}" data-act="st-armor" data-k="${a.k}" title="${esc(T(a.what))}"${can ? '' : ' disabled'}><span class="st-row-n">${esc(T(a.label))}</span><span class="st-row-v">${esc(stArmorLine(n))}</span></button>${n.weak ? `<p class="st-note">${esc(T(n.weak))}</p>` : ''}`; }).join('');
+      return `<button type="button" class="st-row st-row-wide${n.pending ? ' is-changed' : n.on ? ' is-mod' : ''}" data-act="st-armor" data-k="${a.k}" title="${esc(T(a.what))}"${can && !n.kept ? '' : ' disabled'}><span class="st-row-n">${esc(T(a.label))}</span><span class="st-row-v">${esc(stArmorLine(n))}</span></button>${n.weak ? `<p class="st-note">${esc(T(n.weak))}</p>` : ''}`; }).join('');
     return `<h4 class="st-gh">${esc(T('Bulletproof'))} <span class="st-only">${esc(T('Experimental'))}</span> <span class="st-only">${stArmorCount(s, car)}/3</span></h4>
       <p class="st-note">${esc(T(ARMOUR_NOTE))}</p>${rows}
       ${can ? '' : `<p class="st-note">${esc(T('Shown only: this car isn’t parked in a garage of this save, so its parts can’t be written.'))}</p>`}`;

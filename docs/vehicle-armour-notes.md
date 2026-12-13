@@ -34,8 +34,9 @@ record's word list like a part of another car, so they go on and off through the
 ## The game's own armoured builds
 
 **Data** (`tests/test_bulletproof_160.py`, Factory): 10 builds in Save Garage's tables come with armour. None of them
-has two grades of one kind, so the switches never stack a second grade: turning one on swaps the car's grade for the
-tested one, and the engine refuses a swap that would leave two (`_armour_check`, `mod_slot_locked`).
+has two grades of one kind, and the engine refuses a swap that would leave two (`_armour_check`, `mod_slot_locked`).
+The page only adds: a switch puts the tested grade on a car that has none of that kind, and armour a car already has
+(the game's own or an earlier edit) is left as it is, never taken off or swapped.
 
 | Build | Class | Windows | Tires | Body |
 | --- | --- | --- | --- | --- |
@@ -64,3 +65,8 @@ tested one, and the engine refuses a swap that would leave two (`_armour_check`,
   how the PS5 game treats the parts.
 - More cars: a 25-car test (5 each of supercar, SUV or pickup, sedan, muscle car and van) and the three factory cars
   above as controls is under way; this table gets a row per car when it is done.
+
+## Thanks
+
+KillerBoy001 opened #370. LeeXDA21 checked glass and run-flats on a PS5 Mammoth Patriot and all three parts together
+on a Furia. The Xbox tests above are RH-J3's.
