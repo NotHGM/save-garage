@@ -18438,8 +18438,8 @@
   // to _04 cdfb47ab, db37e224, f9951ee2, 06f8b9a9. Tested on an Xbox Series X on normal cars (12 Dec 2026): the glass
   // stops bullets (a window let down can't be put up again, as on the game's own bulletproof cars); either tire grade
   // makes run-flats (spike strips still deflate them); body _03 stops bullets (explosions still wreck the car); body _04
-  // alone did not. Body _01 and _02 (on some of the game's own builds) are untested. One grade of a kind at a time: a
-  // car with another grade gets it swapped, not a second one beside it. 'ok' are the grades seen working on a console.
+  // alone did not, nor did body _01 on a factory Windsor Drop (13 Dec 2026); _02 is untested. The page only adds: a car
+  // that already has a grade of a kind keeps it, untouched. 'ok' are the grades seen working on a console.
   const ST_ARMOR = [
     {k: 'bw', kind: 'windows', best: 'b8f23806', grades: {b8f23806: 1}, ok: ['b8f23806'], label: 'Bulletproof windows',
       what: 'Bullets don’t break the glass. A window you let down can’t be put up again, as on the game’s own bulletproof cars.'},
