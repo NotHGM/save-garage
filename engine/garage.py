@@ -2585,6 +2585,21 @@ def _swap_spec(raw, cap=None):
 ARMOUR = {'windows': (0xb8f23806,), 'tires': (0x814a5969, 0x701436fd),
           'body': (0xcdfb47ab, 0xdb37e224, 0xf9951ee2, 0x06f8b9a9)}
 ARMOUR_WORDS = frozenset(w for ws in ARMOUR.values() for w in ws)
+# the classes armour is offered on: road vehicles with windows and four or more wheels. Every build in the game's data
+# that carries armour is one (a car, SUV or pickup, and the '92 Patriot, Military); none is a bike, boat, aircraft,
+# trailer or train, so armour isn't written on those (docs/vehicle-armour-notes.md)
+ARMOUR_CLASSES = frozenset({'Sedans', 'Coupes', 'Sports', 'Supercars', 'Muscle Cars', 'SUVs', 'Pickups', 'Vans',
+                            'Off-Road Vehicles', 'Emergency', 'Military', 'Trucks', 'Utility', 'Industrial',
+                            'Transport Vehicles'})
+
+
+def armour_ok(mh):
+    return (MODELS.get(mh) or {}).get('class') in ARMOUR_CLASSES
+
+
+def armour_view(words):
+    """{kind: grade} of a record's or build's armour, for the page (read()): {} without any."""
+    return {k: g[0] for k, g in _armour_kinds(set(words or ())).items()}
 
 
 def _armour_kinds(words):
@@ -2592,7 +2607,9 @@ def _armour_kinds(words):
     return {k: [ws.index(w) + 1 for w in ws if w in words] for k, ws in ARMOUR.items() if any(w in words for w in ws)}
 
 
-def _armour_check(old, new):
+def _armour_check(old, new, mh=None):
+    if mh is not None and not armour_ok(mh) and (set(new) - set(old)) & ARMOUR_WORDS:
+        raise fl.FeatureError('mod_unknown_part')         # no armour on a bike, boat, aircraft, trailer or train
     was, now = _armour_kinds(old), _armour_kinds(new)
     if any(len(g) > 1 and len(g) > len(was.get(k, ())) for k, g in now.items()):
         raise fl.FeatureError('mod_slot_locked')
@@ -2667,7 +2684,7 @@ def _plan_mods(req, v, state):
             raise fl.FeatureError('read_only')
         if 'mmswap' in e:                               # EXPCODES' FORK: PART SWAP (Merge Cars)
             words, remove = _swap_changes(st, e['mmswap'])
-            _armour_check(st['words'], words)              # BULLETPROOF (#370): one grade of a kind
+            _armour_check(st['words'], words, st['model'])   # BULLETPROOF (#370): one grade of a kind
             add = []
             name = MODELS.get(st['model'], {}).get('name')
             for x in e['mmswap'].get('rows') or []:        # EXPCODES' FORK: a performance row (engine, brake discs) put in place
@@ -3066,7 +3083,7 @@ def _swap_for_build(mh, d, sw):
     words = _build_words(d)
     st = {'words': words, 'model': mh, 'slots': {sl: {'words': ws, 'rows': []} for sl, ws in _slot_words(mh, words).items()}}
     new, _remove = _swap_changes(st, sw)
-    _armour_check(words, new)                            # BULLETPROOF (#370): one grade of a kind
+    _armour_check(words, new, mh)                        # BULLETPROOF (#370): one grade of a kind
     if d.get('kind') == 'stock':
         d2 = dict(d, parts_hex=struct.pack('<%dI' % len(new), *new).hex(), words=len(new),
                   bytes=d['bytes'] + 4 * (len(new) - len(words)))
@@ -7569,6 +7586,7 @@ def read(b):
                                  'oversized': (mh, preset) in gvar.OVERSIZED,
                                  # 1.57.0: a look first found through a player's own save (the Anime Akane): its card says so
                                  'fromSave': (mh, preset) in gvar.FROM_SAVE,
+                                 'armour': armour_view(_build_words(row)),   # BULLETPROOF (#370): factory armour
                                  'mmParts': ''.join('%08x' % (w & 0xffffffff) for w in (recipe.get('parts') or ()) if isinstance(w, int)),
                                  # 1.55.0: an aircraft standout, added only called with ScooterBrothers (called); a
                                  # mission version's look (mission: the version's model hash for the 3D view, and
@@ -7712,6 +7730,10 @@ def read(b):
                              'modEdit': r['guid'] in car_mods and car_mods[r['guid']]['why'] is None,
                              'modWhy': (car_mods.get(r['guid']) or {'why': 'layout'})['why'],
                              'mods': _mods_view(car_mods.get(r['guid'])),
+                             # BULLETPROOF (#370): the armour grades its record has ({kind: grade}), and whether its
+                             # class takes armour
+                             'armour': armour_view((car_mods.get(r['guid']) or {}).get('words')),
+                             'armourOk': armour_ok((car_mods.get(r['guid']) or {}).get('model')),
                              # PAINT FINISH (1.57.0; EXPERIMENTAL): the finish its paint type words are, and whether
                              # "finishes" can change it (edit) or why not (why: a MODS why, paint_layout, paint_pns)
                              'paintFinish': _finish_view(_finish_state(car_mods.get(r['guid']), v, r)),
@@ -7844,6 +7866,8 @@ def read(b):
                     'gameBuildConfig': d.get('configNumber') if d and d.get('source') == 'gamedata' else None,
                     'donor': {'source': d['source'], 'words': d['words'], 'bytes': d['bytes'], 'upgrades': list(d['upgrades']),
                               'note': d['note']} if d else None,
+                    # BULLETPROOF (#370): the armour its record comes with ({kind: grade}), whether its class takes it
+                    'armour': armour_view(_build_words(d)) if d else {}, 'armourOk': armour_ok(mh),
                     'editionCar': EDITIONS[mh]['edition'] if mh in EDITIONS else None,
                     # AIRCRAFT CALLED WITH SCOOTERBROTHERS: an aircraft or other CALLABLE model that can take a road car's
                     # slot (it has a record), and a road car that can lend its slot ("slotModel")

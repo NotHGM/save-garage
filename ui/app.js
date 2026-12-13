@@ -13532,7 +13532,10 @@
     return sp ? `${gaPropName(p) || p?.label || sp.property}, spot ${sp.index + 1}` : id; };
   const gaTagChip = t => `<span class="wd-tag ga-tag--${esc(t)}">${GA_TAG[t] || esc(t)}</span>`;
   // the record a model is added with: "Car record", or a warning that it has none (it arrives without wheels)
-  const gaRecordChip = m => (gaAutoRecord(m) === 'donor' ? '<span class="wd-tag ga-tag--record">Car record</span>'
+  // BULLETPROOF (#370): a record or standout that comes with the game's own armour parts, and which ({kind: grade})
+  const gaArmourChip = arm => { const k = Object.keys(arm || {});
+    return k.length ? `<span class="wd-tag" title="${esc(k.map(x => `${x} ${T('grade')} ${arm[x]}`).join(', '))}">${esc(T('Factory armour'))}</span>` : ''; };
+  const gaRecordChip = m => gaArmourChip(m?.armour) + (gaAutoRecord(m) === 'donor' ? '<span class="wd-tag ga-tag--record">Car record</span>'
     : m?.gameBuild ? `<span class="wd-tag ga-tag--exp" title="${esc(GA_LEGEND.gamebuild)}">Game data record</span>`
     : gaBare(m) ? `<span class="wd-tag ga-tag--exp" title="${esc(GA_LEGEND.norecord)}">No parts record</span>` : '')
     + (m?.variant ? `<span class="wd-tag ga-tag--police" title="${esc(m.variantInfo?.standout === false ? GA_LEGEND.config : GA_LEGEND.variant)}">Police look</span>${m.variantInfo?.slicktop
@@ -14717,7 +14720,7 @@
     if (id in (g.owners || {})) row('<span>Registered to</span>', `<span>${esc(gaOwnerLabel(gaOwnerOk(v.owner)))}</span>`, `<span>${esc(gaOwnerLabel(gaOwnerOk(g.owners[id])))}</span>`);
     if (k && g.untrack[k]) row('<span>Tracker</span>', '<span>In the car</span>', '<span>Taken out</span>');
     if (k && Object.keys(g.mm[k] || {}).some(x => x.startsWith('mg:bp:') && !g.mm[k][x].saved)) {   // BULLETPROOF (#370)
-      const car = gaArmorCar(v), was = ST_ARMOR.filter(a => stArmorHas(car, a).some(w => a.ok.includes(w))).map(a => T(a.label));
+      const car = gaArmorCar(v), was = ST_ARMOR.filter(a => stArmorHas({file}, car, a).some(w => a.ok.includes(w))).map(a => T(a.label));
       const now = ST_ARMOR.filter(a => stArmorNow({file}, car, a).on).map(a => T(a.label));
       row('<span>Bulletproof</span>', `<span>${esc(was.join(', ') || T('None'))}</span>`, `<span>${esc(now.join(', ') || T('None'))}</span>`);
     }
@@ -15865,7 +15868,7 @@
       const call = so?.called ? gaCallSlotOnly(X, key, a) : gaCallOk(expOn, a, m, so) ? gaCallSelect(X, key, a) : '';
       return `<li>${gaPic(gaPickModel(m, a), 'ga-thumb', so?.look || so?.game || so?.called || so?.mission ? null : so)}<span class="ga-pick-nm"><span class="nm" data-no-i18n>${esc((so ? so.name : pv ? pv.label : a.police && m ? `Police ${m.label || m.name}` : m?.label || a.model) + (a.policeSpec ? ' (police spec)' : ''))}</span>${so && m ? `<span class="sub" data-no-i18n>${esc(m.label || m.name)}</span>` : m ? `<span class="sub">${esc(gaClass(m.class))}</span>` : ''}</span>
         <span class="ga-pick-ctl">${gaSpotSelect(s.file, plan, key, a)}${pickOwner}${so || a.policeSpec ? '' : gaLookSelect(s.file, key, a, m)}${a.police || so || a.slotModel || a.policeSpec ? '' : gaRecordSelect(s.file, key, a, m)}${call}${gaPickPlate(key, a, so?.plate || GA_DONOR)}
-        <button class="btn small quiet" data-act="ga-remove" data-key="${esc(key)}">Remove</button></span>${a.moved ? `<p class="note warn ga-moved-note" id="ga-moved-${a.uid}">${esc(T(GA_MOVED_NOTE))}</p>` : ''}${a.record === 'donor' ? gaPlateErr('ga-pplate-err-' + a.uid) : ''}${/:ambient:/.test(a.spot || '') ? gaParkWarn(X.props.get(a.spot.split(':')[0]) || {id: a.spot.split(':')[0]}, false) : ''}${so?.called ? gaStandoutNotes(X, a) : call && a.slotModel ? gaCallNotes(X, a) : ''}${call ? gaCallWarn(s.file, X, a) : ''}${a.policeSpec ? `<p class="note ga-pspec-note">${esc(GA_PSPEC_NOTE)}</p>` : ''}${a.policeSpec && m?.callable ? `<p class="note warn ga-pspec-nocall">${esc(GA_PSPEC_NO_CALL)}</p>${m.special ? '' : `<p class="note warn ga-call-note ga-call-off">${esc(T(GA_CALL_OFF))}</p>`}` : ''}${GA_PSPEC_FIXED[a.pspecFixed] ? `<p class="note warn ga-pspec-fixed">${esc(GA_PSPEC_FIXED[a.pspecFixed])}</p>` : ''}${gaCrashWarn(s.file, a, m, so)}${m?.editionMissing && !a.edition ? `<p class="note ga-edmiss-note">${esc(GA_ED_MISSING_NOTE)}</p>` : ''}</li>`;
+        <button class="btn small quiet" data-act="ga-remove" data-key="${esc(key)}">Remove</button></span>${expOn ? gaArmorCtl(s.file, null, [key, a]) : ''}${a.moved ? `<p class="note warn ga-moved-note" id="ga-moved-${a.uid}">${esc(T(GA_MOVED_NOTE))}</p>` : ''}${a.record === 'donor' ? gaPlateErr('ga-pplate-err-' + a.uid) : ''}${/:ambient:/.test(a.spot || '') ? gaParkWarn(X.props.get(a.spot.split(':')[0]) || {id: a.spot.split(':')[0]}, false) : ''}${so?.called ? gaStandoutNotes(X, a) : call && a.slotModel ? gaCallNotes(X, a) : ''}${call ? gaCallWarn(s.file, X, a) : ''}${a.policeSpec ? `<p class="note ga-pspec-note">${esc(GA_PSPEC_NOTE)}</p>` : ''}${a.policeSpec && m?.callable ? `<p class="note warn ga-pspec-nocall">${esc(GA_PSPEC_NO_CALL)}</p>${m.special ? '' : `<p class="note warn ga-call-note ga-call-off">${esc(T(GA_CALL_OFF))}</p>`}` : ''}${GA_PSPEC_FIXED[a.pspecFixed] ? `<p class="note warn ga-pspec-fixed">${esc(GA_PSPEC_FIXED[a.pspecFixed])}</p>` : ''}${gaCrashWarn(s.file, a, m, so)}${m?.editionMissing && !a.edition ? `<p class="note ga-edmiss-note">${esc(GA_ED_MISSING_NOTE)}</p>` : ''}</li>`;
     }).join('')}</ul>${gaAddNote(picks.some(([, a]) => a.police))}`;
   }
   // Add a car: the cars picked so far with their spot and record, then the models by class with a search
@@ -15964,7 +15967,7 @@
           <div class="ga-card-media">${gaPic(m || {model: v.model}, 'ga-card-pic', v.look || v.game || v.called || v.mission ? null : v)}${picked ? `<div class="ga-card-badges"><span class="wd-tag ga-tag--picked">${esc(`${nf.format(picked)} picked`)}</span></div>` : ''}</div>
           <div class="ga-card-body"><span class="nm" data-no-i18n>${esc(v.name)}</span>
             <span class="sub"><span>Base model:</span> <span data-no-i18n>${esc(m?.label || m?.name || v.model)}</span>${m ? ` · <span>${esc(gaClass(m.class))}</span>` : ''}</span>
-            <div class="ga-card-tags">${tags}</div>${note}</div>
+            <div class="ga-card-tags">${tags}${Object.keys(v.armour || {}).length ? `<span class="wd-tag" title="${esc(Object.entries(v.armour).map(([k, g]) => `${k} ${T('grade')} ${g}`).join(', '))}">${esc(T('Factory armour'))}</span>` : ''}</div>${note}</div>
           <div class="ga-card-foot">${m3}${geBtn('m:' + m.model, m.label || m.name)}${(() => {
             // while replacing a parked car the card swaps that car for this configuration; a called (aircraft) standout
             // can't be a replacement (it goes in only called), so it is disabled for the duration of the replace
@@ -16182,7 +16185,7 @@
           <div class="ga-card-body">
             <span class="nm" data-no-i18n>${esc(m.label || m.name || m.model)}</span>
             <span class="sub"><span>${esc(gaClass(m.class))}</span>${m.edition ? `<span data-no-i18n> · ${esc(m.edition)}</span>` : ''}</span>
-            ${(() => { const t = (m.tag === 'garage_seen' ? '' : gaTagChip(m.tag)) + (m.editionMissing ? `<span class="wd-tag ga-tag--exp" title="${esc(GA_ED_MISSING_NOTE)}">${GA_ED_MISSING}</span>` : '') + (gaAutoRecord(m) === 'donor' ? '' : gaRecordChip(m)) + parked;   // 1.53.0: the usual case (seen in a garage, with a record) goes unsaid; the legend below says what each tag means
+            ${(() => { const t = (m.tag === 'garage_seen' ? '' : gaTagChip(m.tag)) + (m.editionMissing ? `<span class="wd-tag ga-tag--exp" title="${esc(GA_ED_MISSING_NOTE)}">${GA_ED_MISSING}</span>` : '') + (gaAutoRecord(m) === 'donor' ? gaArmourChip(m.armour) : gaRecordChip(m)) + parked;   // 1.53.0: the usual case (seen in a garage, with a record) goes unsaid; the legend below says what each tag means
               return t ? `<div class="ga-card-tags">${t}</div>` : ''; })()}
           </div>
           <div class="ga-card-foot">${gaM3d(m)}${geBtn('m:' + m.model, m.label || m.name)}${addBtn(m)}</div>
@@ -17656,17 +17659,20 @@
   // BULLETPROOF (#370) on the Garage page: the same picks as the studio's Bulletproof rows (stArmorPick, kept in g.mm as
   // part swaps), as three switches with the grade the car has now. Experimental only, as the page's other car edits
   const gaArmorCar = v => ({id: 'v:' + v.key, kind: 'car', v, model: v.model});
-  function gaArmorCtl(file, v) {
-    if (!v?.key) return '';
-    const car = gaArmorCar(v), s = {file}, can = gaExpOn(file) && pmWrites(file, car), k = esc(v.key);
+  const gaArmorAdd = (key, a) => ({id: 'a:' + key, kind: 'add', a, key, model: a.model});
+  // a parked car (v), or a car being added (add: [its key in g.add, the pick]) whose record it gets
+  function gaArmorCtl(file, v, add) {
+    const car = add ? gaArmorAdd(...add) : v?.key ? gaArmorCar(v) : null, s = {file};
+    if (!car || !stArmorOk(s, car) || (add && !pmWrites(file, car))) return '';
+    const can = gaExpOn(file) && pmWrites(file, car), k = esc(add ? add[0] : v.key), attr = add ? 'data-ga-armor-add' : 'data-ga-armor';
     const box = a => { const n = stArmorNow(s, car, a);
-      return `<label class="ga-mod-tile${n.on ? ' is-on' : ''}" title="${esc(T(a.what))}"><input type="checkbox" data-ga-armor="${k}" data-ga-armor-k="${a.k}" ${n.on ? 'checked' : ''} ${can ? '' : 'disabled'}>
+      return `<label class="ga-mod-tile${n.on ? ' is-on' : ''}" title="${esc(T(a.what))}"><input type="checkbox" ${attr}="${k}" data-ga-armor-k="${a.k}" ${n.on ? 'checked' : ''} ${can ? '' : 'disabled'}>
         <span class="ga-mod-tile-top"><span class="ga-mod-name">${esc(T(a.label))}</span><span class="ga-mod-st">${esc(stArmorLine(n))}</span></span></label>`; };
     const weak = ST_ARMOR.map(a => stArmorNow(s, car, a).weak).filter(Boolean);
     return `<div class="ga-mod-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">${esc(T('Bulletproof'))} ${riskTag('experimental')}</span><span class="ga-mod-ro">${stArmorCount(s, car)}/3</span></div>
       <div class="ga-mod-grid" role="group" aria-label="${esc(T('Bulletproof'))}">${ST_ARMOR.map(box).join('')}</div>
-      ${weak.map(w => `<p class="ga-mod-note">${esc(T(w))} ${esc(T('Turn it on to swap in the tested grade.'))}</p>`).join('')}
-      <p class="ga-mod-note">${esc(T(!pmWrites(file, car) ? 'This car’s record can’t be written, so its parts stay as they are.' : can ? 'The game’s own armour parts. Tested on an Xbox on normal cars; explosions still wreck the car and spike strips still deflate the tires. Keep a backup of your save.' : 'Turn on Experimental to make this car bulletproof.'))}</p></div>`;
+      ${weak.map(w => `<p class="ga-mod-note">${esc(T(w))}</p>`).join('')}
+      <p class="ga-mod-note">${esc(T(!pmWrites(file, car) ? 'This car’s record can’t be written, so its parts stay as they are.' : can ? ARMOUR_NOTE : 'Turn on Experimental to make this car bulletproof.'))}</p></div>`;
   }
   // ---- EXPCODES' FORK: STUDIO LISTS, FITMENT, HANDLING, PRESETS, FULL CARBON, BACK TO FACTORY (1.57.0). Code by expcodes from
   // his fork (github.com/expcodes/save-garage, my-mods branch, Car Editor Studio updates 2 and 3: stNumSort,
@@ -18435,21 +18441,30 @@
   // alone did not. Body _01 and _02 (on some of the game's own builds) are untested. One grade of a kind at a time: a
   // car with another grade gets it swapped, not a second one beside it. 'ok' are the grades seen working on a console.
   const ST_ARMOR = [
-    {k: 'bw', best: 'b8f23806', grades: {b8f23806: 1}, ok: ['b8f23806'], label: 'Bulletproof windows',
+    {k: 'bw', kind: 'windows', best: 'b8f23806', grades: {b8f23806: 1}, ok: ['b8f23806'], label: 'Bulletproof windows',
       what: 'Bullets don’t break the glass. A window you let down can’t be put up again, as on the game’s own bulletproof cars.'},
-    {k: 'bt', best: '814a5969', grades: {'814a5969': 1, '701436fd': 2}, ok: ['814a5969', '701436fd'], label: 'Run-flat tires',
+    {k: 'bt', kind: 'tires', best: '814a5969', grades: {'814a5969': 1, '701436fd': 2}, ok: ['814a5969', '701436fd'], label: 'Run-flat tires',
       what: 'Shot tires go flat but the car keeps rolling on them. Spike strips still deflate them.'},
-    {k: 'bb', best: 'f9951ee2', grades: {cdfb47ab: 1, db37e224: 2, f9951ee2: 3, '06f8b9a9': 4}, ok: ['f9951ee2'], label: 'Bulletproof body',
+    {k: 'bb', kind: 'body', best: 'f9951ee2', grades: {cdfb47ab: 1, db37e224: 2, f9951ee2: 3, '06f8b9a9': 4}, ok: ['f9951ee2'], label: 'Bulletproof body',
       what: 'The body stops bullets. Explosions can still wreck the car.'}];
-  const ST_ARMOR_WEAK = {'06f8b9a9': 'Grade 4 alone didn’t stop bullets on an Xbox.', cdfb47ab: 'Grade 1 isn’t tested on a console yet.', db37e224: 'Grade 2 isn’t tested on a console yet.'};
-  // the grades of one kind in the save (a car being added has none yet)
-  const stArmorHas = (car, a) => car.kind === 'car' ? [...new Set((car.v.mods?.words || []).map(h => String(h).toLowerCase()))].filter(w => w in a.grades) : [];
+  const ST_ARMOR_WEAK = {'06f8b9a9': 'This car has body grade 4, which alone didn’t stop bullets on an Xbox. Turn it on to swap in grade 3.',
+    cdfb47ab: 'This car has body grade 1, not tested on a console yet. Turn it on to swap in grade 3, which is.',
+    db37e224: 'This car has body grade 2, not tested on a console yet. Turn it on to swap in grade 3, which is.'};
+  const ARMOUR_NOTE = 'The game’s own armour parts, the ones its bulletproof cars carry. Tested on an Xbox on normal cars: explosions still wreck the car and spike strips still deflate the tires. Keep a backup of your save.';
+  // the armour a car being added comes with (read(): its standout's or its model's record, {kind: grade})
+  const stArmorBuild = (file, car) => { const G = S.garage[file], a = car.a;
+    return (a?.standout ? (G?.standouts || []).find(x => x.model === a.model && x.preset === a.standout)?.armour : gaIndex(G).byId.get(a?.model)?.armour) || {}; };
+  // the grades of one kind it has: a parked car's record, or the record a car being added comes with
+  const stArmorHas = (s, car, a) => car.kind === 'car' ? [...new Set((car.v.mods?.words || []).map(h => String(h).toLowerCase()))].filter(w => w in a.grades)
+    : car.kind === 'add' ? Object.keys(a.grades).filter(w => a.grades[w] === stArmorBuild(s.file, car)[a.kind]) : [];
+  // armour is offered on road vehicles only (garage.py ARMOUR_CLASSES; the engine refuses it on the others)
+  const stArmorOk = (s, car) => car.kind === 'car' ? !!car.v.armourOk : !!gaIndex(S.garage[s.file]).byId.get(car.kind === 'add' ? car.a?.model : car.model)?.armourOk;
   // on or off now: a pick not saved yet (pending), else what the record has. on = a grade seen working is there
   const stArmorNow = (s, car, a) => {
-    const e = pmStore(s.file, car, false)['mg:bp:' + a.k], has = stArmorHas(car, a);
+    const e = pmStore(s.file, car, false)['mg:bp:' + a.k], has = stArmorHas(s, car, a);
     if (e && !e.saved) return {on: !!e.put?.length, pending: true, has, grade: e.put?.length ? a.grades[e.put[0]] : 0};
     const w = has.find(x => a.ok.includes(x)) || has[0];
-    return {on: has.some(x => a.ok.includes(x)), pending: false, has, grade: w ? a.grades[w] : 0, weak: w && !a.ok.includes(w) ? ST_ARMOR_WEAK[w] : ''};
+    return {on: has.some(x => a.ok.includes(x)), pending: false, has, grade: w ? a.grades[w] : 0, weak: w && !a.ok.includes(w) ? ST_ARMOR_WEAK[w] : '', factory: car.kind === 'add'};
   };
   // a tap turns it the other way; a tap on a pick not saved yet takes it back to what the save has. On puts the best grade
   // in place of any other of its kind; off takes every grade of its kind out (the game's own ones too)
@@ -18467,17 +18482,17 @@
     const bits = [T(n.on ? 'On' : 'Off')];
     if (n.grade) bits.push(`${T('grade')} ${n.grade}`);
     if (n.pending) bits.push(T('not saved yet'));
-    else if (n.has.length) bits.push(T('in the save'));
+    else if (n.has.length) bits.push(T(n.factory ? 'comes with it' : 'in the save'));
     return bits.join(' · ');
   }
   const stArmorCount = (s, car) => ST_ARMOR.filter(a => stArmorNow(s, car, a).on).length;
   function stArmorUi(s, car) {
-    if (car.kind === 'model') return '';
+    if (car.kind === 'model' || !stArmorOk(s, car)) return '';
     const can = pmWrites(s.file, car);
     const rows = ST_ARMOR.map(a => { const n = stArmorNow(s, car, a);
-      return `<button type="button" class="st-row st-row-wide${n.pending ? ' is-changed' : n.on ? ' is-mod' : ''}" data-act="st-armor" data-k="${a.k}" title="${esc(T(a.what))}"${can ? '' : ' disabled'}><span class="st-row-n">${esc(T(a.label))}</span><span class="st-row-v">${esc(stArmorLine(n))}</span></button>${n.weak ? `<p class="st-note">${esc(T(n.weak))} ${esc(T('Turn it on to swap in the tested grade.'))}</p>` : ''}`; }).join('');
+      return `<button type="button" class="st-row st-row-wide${n.pending ? ' is-changed' : n.on ? ' is-mod' : ''}" data-act="st-armor" data-k="${a.k}" title="${esc(T(a.what))}"${can ? '' : ' disabled'}><span class="st-row-n">${esc(T(a.label))}</span><span class="st-row-v">${esc(stArmorLine(n))}</span></button>${n.weak ? `<p class="st-note">${esc(T(n.weak))}</p>` : ''}`; }).join('');
     return `<h4 class="st-gh">${esc(T('Bulletproof'))} <span class="st-only">${esc(T('Experimental'))}</span> <span class="st-only">${stArmorCount(s, car)}/3</span></h4>
-      <p class="st-note">${esc(T('The game’s own armour parts, the ones its bulletproof cars carry, put on this car. Tested on an Xbox on normal cars; not every car is tested, so keep a backup of your save.'))}</p>${rows}
+      <p class="st-note">${esc(T(ARMOUR_NOTE))}</p>${rows}
       ${can ? '' : `<p class="st-note">${esc(T('Shown only: this car isn’t parked in a garage of this save, so its parts can’t be written.'))}</p>`}`;
   }
   // the Mod shop (1.51.0 to 1.56.0) is the Car Editor Studio since 1.57.0 (studiomerge): every slot, Force, the plate,
@@ -22918,10 +22933,11 @@
       const cur = {...(g.condition[k] || {})};
       if (el.checked) cur[f] = true; else delete cur[f];
       if (gaCondOk(cur)) g.condition[k] = cur; else delete g.condition[k];
-    } else if (d.gaArmor !== undefined) {       // BULLETPROOF (#370): one armour kind on or off (experimental)
-      const v = (G.vehicles || []).find(x => x.key === d.gaArmor), a = ST_ARMOR.find(x => x.k === d.gaArmorK);
-      if (!v || !a || !gaExpOn(s.file) || !pmWrites(s.file, gaArmorCar(v))) return;
-      if (stArmorNow(s, gaArmorCar(v), a).on !== el.checked) stArmorPick(s, gaArmorCar(v), a.k);
+    } else if (d.gaArmor !== undefined || d.gaArmorAdd !== undefined) {   // BULLETPROOF (#370): one armour kind on or off (experimental)
+      const v = d.gaArmor !== undefined && (G.vehicles || []).find(x => x.key === d.gaArmor), p = d.gaArmorAdd !== undefined && g.add[d.gaArmorAdd];
+      const car = v ? gaArmorCar(v) : p ? gaArmorAdd(d.gaArmorAdd, p) : null, a = ST_ARMOR.find(x => x.k === d.gaArmorK);
+      if (!car || !a || !gaExpOn(s.file) || !pmWrites(s.file, car) || !stArmorOk(s, car)) return;
+      if (stArmorNow(s, car, a).on !== el.checked) stArmorPick(s, car, a.k);
     } else if (d.gaUp !== undefined) {
       const k = d.gaUp, id = d.gaUpId, cur = new Set(g.upgrades[k] || []);
       if (el.checked) cur.add(id); else cur.delete(id);
@@ -30760,7 +30776,7 @@
         || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
         || el.dataset.gaCall !== undefined || el.dataset.gaCallSlot !== undefined || el.dataset.gaArmed !== undefined || el.dataset.gaMove !== undefined || el.dataset.gaPspec !== undefined
         || el.dataset.gaUnown !== undefined || el.dataset.gaUntrackBox !== undefined) onGarage(el);   // 1.60.0: Remove a garage's and Also remove its tracker's boxes reached nothing
-    if (el.dataset.gaArmor !== undefined) onGarage(el);   // BULLETPROOF (#370): the Garage page's armour switches
+    if (el.dataset.gaArmor !== undefined || el.dataset.gaArmorAdd !== undefined) onGarage(el);   // BULLETPROOF (#370): the Garage page's armour switches
     if (el.dataset.stacks && el.type === 'checkbox') onStacks(el);
     if (el.dataset.edit && el.type === 'checkbox') onEdit(el);
     if (el.dataset.raw && el.type === 'checkbox') onRaw(el);
