@@ -60,7 +60,8 @@ The page only adds: a switch puts the tested grade on a car that has none of tha
 
 ## Not known yet
 
-- Body _01 and _02 on their own (the Bourbon Windsor and Emancipator Stallion carry them).
+- Body _02 on its own (the Emancipator Stallion carries it). Body _01 is tested: on an untouched Windsor Drop (factory
+  windows _01, tires _01, body _01) on an Xbox Series X, bullets went through the body; glass and tires held.
 - PS5: no armour test yet. A PS5 save copied to an Xbox loads unchanged (issue #385), but that says nothing about
   how the PS5 game treats the parts.
 - More cars: a 25-car test (5 each of supercar, SUV or pickup, sedan, muscle car and van) and the three factory cars

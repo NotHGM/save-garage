@@ -18448,7 +18448,7 @@
     {k: 'bb', kind: 'body', best: 'f9951ee2', grades: {cdfb47ab: 1, db37e224: 2, f9951ee2: 3, '06f8b9a9': 4}, ok: ['f9951ee2'], label: 'Bulletproof body',
       what: 'The body stops bullets. Explosions can still wreck the car.'}];
   const ST_ARMOR_WEAK = {'06f8b9a9': 'This car already has body grade 4, which alone didn’t stop bullets on an Xbox. Save Garage leaves armour a car already has as it is.',
-    cdfb47ab: 'This car already has body grade 1, not tested on a console yet. Save Garage leaves armour a car already has as it is.',
+    cdfb47ab: 'This car already has body grade 1, which didn’t stop bullets on an Xbox (a factory Windsor Drop). Save Garage leaves armour a car already has as it is.',
     db37e224: 'This car already has body grade 2, not tested on a console yet. Save Garage leaves armour a car already has as it is.'};
   const ARMOUR_NOTE = 'The game’s own armour parts, the ones its bulletproof cars carry. Only added to a car that has none of that kind; armour a car already has is never taken off. Tested on an Xbox on normal cars, not tested on a PS5 yet: explosions still wreck the car and spike strips still deflate the tires. Keep a backup of your save.';
   // the armour a car being added comes with (read(): its standout's or its model's record, {kind: grade})
