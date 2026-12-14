@@ -6493,7 +6493,7 @@
     const why = gated ? (M3D_WHY_GATE[G] || M3D_WHY_GATE.other) : (M3D_WHY_LOAD[E.offline ? 'offline' : E.kind] || M3D_WHY_LOAD.other);
     const app = /^windows\//.test(S.state?.shell || '') && ['network', 'cors', 'stalled'].includes(E.kind)
       ? `<span class="${cls}">${esc(T('If savegarage.dev opens in your browser, allow CloudSix and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.'))}</span>` : '';
-    const detail = [E.where || 'savegarage.dev', E.status ? `HTTP ${E.status}` : E.kind, `${E.tries}×`].join(' · ');
+    const detail = [(E.where || 'CloudSix').replace(/savegarage\.dev/gi, 'CloudSix'), E.status ? `HTTP ${E.status}` : E.kind, `${E.tries}×`].join(' · ');
     return `<span class="${cls}">${esc(T(why))}</span>${app}<span class="${cls}" data-no-i18n>${esc(detail)}</span>`
       + `<button type="button" class="btn small" data-act="m3d-retry">${ic('refresh')}<span>Try again</span></button>`;
   }
@@ -28307,7 +28307,7 @@
       <div class="help">
         <nav class="help-toc" aria-label="Help"><ol>${toc}</ol></nav>
         <div class="help-groups">${groups}
-          <p class="note help-more">More answers are on the CloudSix website: <a href="https://savegarage.dev/guide#troubleshooting" target="_blank" rel="noopener noreferrer" data-no-i18n>savegarage.dev</a></p>
+          <p class="note help-more">More answers are on the <a href="https://savegarage.dev/guide#troubleshooting" target="_blank" rel="noopener noreferrer" data-no-i18n>CloudSix website</a>.</p>
           <div class="row"><button class="btn primary" data-act="go" data-view="back">Continue${ic('arrow-right', 1)}</button></div>
         </div>
       </div>`;

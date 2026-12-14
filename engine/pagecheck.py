@@ -22,7 +22,7 @@ ASSET = re.compile(r'''<(?:script|link)\b[^>]*?\b(?:src|href)="([^"?#:]+\.(?:js|
 RECHECK = 10.0                         # seconds problems() reuses a result for (/api/state uses known(): no re-read)
 _last = {'at': 0.0, 'root': None, 'problems': [], 'said': None}
 
-SITE = ('https://savegarage.dev', 'savegarage.dev')
+SITE = ('https://savegarage.dev', 'CloudSix website')
 RELEASES = ('https://github.com/NotHGM/save-garage/releases', 'github.com/NotHGM/save-garage/releases')
 TITLE = 'CloudSix’s page didn’t load completely'
 LEAD = 'Some of the page’s files didn’t load, so it can’t be shown. Nothing on your PS5 or in your saves was changed.'

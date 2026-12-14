@@ -173,7 +173,7 @@
     return true;
   }
   // where to get the latest release (the steps in the card)
-  var SITE = {href: 'https://savegarage.dev', text: 'savegarage.dev'};
+  var SITE = {href: 'https://savegarage.dev', text: 'CloudSix website'};
   var RELEASES = {href: 'https://github.com/NotHGM/save-garage/releases', text: 'github.com/NotHGM/save-garage/releases'};
   // inline styles for the card when the stylesheets didn't load (the page's policy allows style attributes)
   var BARE = {

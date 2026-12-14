@@ -46,6 +46,35 @@
   }
 
   const norm = s => String(s).replace(/\s+/g, ' ').trim();
+  // Rebranding (1.61.0): the site's former address is never shown on the page. CloudSix's name stands in its place,
+  // with wording of its own where English reads better that way; another language just says CloudSix where the
+  // address was. The Credits page keeps the address, the one place the site itself is named (its sources are credited
+  // there), so `credited` below leaves that page alone. Longest phrases first, the bare address last.
+  const REBRAND = [
+    [/at savegarage\.dev\/assets3d\//gi, 'on CloudSix’s own servers'],
+    [/Download CloudSix from savegarage\.dev/gi, 'Download CloudSix from the CloudSix website'],
+    [/CloudSix asks savegarage\.dev for a pass/gi, 'CloudSix asks its servers for a pass'],
+    [/, from savegarage\.dev,/gi, ''],
+    [/get access to the 3D models from savegarage\.dev/gi, 'get access to the 3D models'],
+    [/connect to savegarage\.dev/gi, 'reach its own servers'],
+    [/hosted at savegarage\.dev/gi, 'hosted by CloudSix'],
+    [/If savegarage\.dev opens in your browser/gi, 'If the CloudSix website opens in your browser'],
+    [/opens savegarage\.dev in your browser/gi, 'opens the CloudSix website in your browser'],
+    [/savegarage\.dev answered/gi, 'CloudSix’s server answered'],
+    [/savegarage\.dev didn’t accept/gi, 'CloudSix didn’t accept'],
+    [/asks savegarage\.dev for/gi, 'asks CloudSix for'],
+    [/goes to savegarage\.dev/gi, 'goes to CloudSix'],
+    [/service at savegarage\.dev/gi, 'service'],
+    [/ on savegarage\.dev/gi, ' on the CloudSix website'],
+    [/ from savegarage\.dev/gi, ' from CloudSix'],
+    [/ at savegarage\.dev,/gi, ','],
+    [/savegarage\.dev/gi, 'CloudSix']];
+  function rebrand(t) {
+    if (!t || !/savegarage\.dev/i.test(t)) return t;
+    let out = t;
+    for (const [re, to] of REBRAND) out = out.replace(re, to);
+    return out;
+  }
   // a text's translation key: numbers become {0}, {1}, ...
   function templateOf(s) {
     let k = 0;
@@ -119,6 +148,7 @@
   const seenAttr = new WeakMap();                      // element -> {attr: {en, out}}
   const skipped = el => !!(el && el.closest && el.closest(SKIP));
   const skippedAttrs = el => !!(el && el.closest && el.closest(SKIP_ATTRS));
+  const credited = el => !!(el && el.closest && el.closest('.credits'));   // the Credits page keeps the site's address
   const FIELDS = 'input[placeholder], input[aria-label], textarea[placeholder], textarea[aria-label]';
   function doText(node) {
     const rec = seen.get(node);
@@ -126,7 +156,8 @@
     if (rec && node.data === rec.out) en = rec.en;     // our own earlier write
     const lead = en.match(/^\s*/)[0], trail = en.match(/\s*$/)[0];
     const x = tr(en);
-    const out = x == null ? en : lead + x + trail;
+    let out = x == null ? en : lead + x + trail;
+    if (!credited(node.parentElement)) out = rebrand(out);
     seen.set(node, {en, out});
     if (node.data !== out) node.data = out;
   }
@@ -138,7 +169,8 @@
       rec ??= {};
       const r = rec[a];
       const en = r && cur === r.out ? r.en : cur;
-      const x = tr(en), out = x == null ? en : x;
+      const x = tr(en);
+      const out = credited(el) ? (x == null ? en : x) : rebrand(x == null ? en : x);
       rec[a] = {en, out};
       if (cur !== out) el.setAttribute(a, out);
     }

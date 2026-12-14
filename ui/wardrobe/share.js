@@ -370,7 +370,7 @@ export function create(ctx = {}) {
     }
     // the maker's line
     g.fillStyle = '#f6f3ff'; g.font = `800 28px ${fDisp}`; g.fillText('CloudSix', tx, 944);
-    g.fillStyle = '#8e88b0'; g.font = `500 20px ${fText}`; g.textAlign = 'end'; g.fillText('savegarage.dev', rtl ? x0 : x1, 944);
+    g.fillStyle = '#8e88b0'; g.font = `500 20px ${fText}`; g.textAlign = 'end'; g.fillText('CloudSix', rtl ? x0 : x1, 944);
     return new Promise(res => { try { cv.toBlob(b => res(b || null), 'image/png'); } catch { res(null); } });
   }
   async function toImage(blob) {
