@@ -15,7 +15,7 @@ body.st-open { overflow: hidden; }
   --st-text: #eceef3;
   --st-dim: #9298a6;
   --st-faint: #636978;
-  --st-acc: var(--sg-tangerine, #ff943c);
+  --st-acc: var(--sg-tangerine, #6aa6ff);
   --st-acc-ink: #1d0f04;
   --st-acc-soft: rgba(255, 148, 60, .13);
   --st-top: 44px;

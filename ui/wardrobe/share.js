@@ -306,7 +306,7 @@ export function create(ctx = {}) {
     const accent = who === 'jason' ? '#46ded6' : '#c797fd';        // tokens.css --sg-tube-jason / --sg-tube-lucia
     // the night background (tokens.css night palette), the same in the day theme: a card is a picture
     const bg = g.createLinearGradient(0, 0, CARD.w, CARD.h);
-    bg.addColorStop(0, '#1a1734'); bg.addColorStop(1, '#09081b');
+    bg.addColorStop(0, '#111d31'); bg.addColorStop(1, '#060a12');
     g.fillStyle = bg; g.fillRect(0, 0, CARD.w, CARD.h);
     // the picture: one half, never mirrored; on the inline-start side
     const px = rtl ? CARD.w - CARD.shotW : 0;
@@ -318,7 +318,7 @@ export function create(ctx = {}) {
       img.close?.();
     } else {
       const ph = g.createRadialGradient(px + CARD.shotW / 2, CARD.shotH * .38, 40, px + CARD.shotW / 2, CARD.shotH * .45, CARD.shotW * .8);
-      ph.addColorStop(0, '#302b50'); ph.addColorStop(1, '#100f27');
+      ph.addColorStop(0, '#213754'); ph.addColorStop(1, '#0a1322');
       g.fillStyle = ph; g.fillRect(px, 0, CARD.shotW, CARD.shotH);
       g.fillStyle = accent; g.globalAlpha = .9; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = `800 260px ${fDisp}`; g.fillText(WHO_NAME[who][0], px + CARD.shotW / 2, CARD.shotH * .44);
@@ -327,7 +327,7 @@ export function create(ctx = {}) {
     }
     // the sunset rule between the two halves
     const rule = g.createLinearGradient(0, 0, 0, CARD.h);
-    rule.addColorStop(0, '#fa2889'); rule.addColorStop(.52, '#ff6f61'); rule.addColorStop(1, '#ff943c');
+    rule.addColorStop(0, '#22d3ee'); rule.addColorStop(.52, '#ff6f61'); rule.addColorStop(1, '#6aa6ff');
     g.fillStyle = rule; g.fillRect(rtl ? CARD.w - CARD.shotW - 6 : CARD.shotW, 0, 6, CARD.h);
     // the text half
     const pad = 64, x0 = rtl ? pad : CARD.shotW + pad, x1 = rtl ? CARD.w - CARD.shotW - pad : CARD.w - pad, tw = x1 - x0;

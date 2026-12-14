@@ -5,8 +5,8 @@
    rail on the right and the place card docked by it. Narrow (under 640 px of map): the map fills the box, the search is
    a pill at the top, the filters are a bottom sheet with three stops and the card slides up over it. */
 .lm3 {
-  --m-bg: #100f27; --m-panel: rgba(20, 18, 44, 0.92); --m-raised: #1a1734; --m-over: #252142; --m-strong: #302b50; --m-line: #474168;
-  --m-text: #f8f0e8; --m-soft: #c4c1d8; --m-dim: #a29fbb; --m-accent: #fa2889; --m-accent2: #fd5d62; --m-ok: #2fbf7a; --m-sky: #7fd3ff;
+  --m-bg: #0a1322; --m-panel: rgba(20, 18, 44, 0.92); --m-raised: #111d31; --m-over: #182842; --m-strong: #213754; --m-line: #2f4866;
+  --m-text: #eef5ff; --m-soft: #b9c9e2; --m-dim: #8a9cbb; --m-accent: #22d3ee; --m-accent2: #38bdf8; --m-ok: #2fbf7a; --m-sky: #7fd3ff;
   --m-radius: 12px; --m-shadow: 0 10px 30px rgba(4, 3, 16, 0.45), 0 2px 6px rgba(4, 3, 16, 0.35);
   --m-font: "Onest SG", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --m-display: "Archivo SG", var(--m-font);
@@ -27,7 +27,7 @@
 /* ---------------------------------------------------------------------------------------------------- top bar */
 .lm3 .lm3-top { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--m-raised); border-bottom: 1px solid var(--m-line); z-index: 5; }
 .lm3 .lm3-grow { flex: 1; }
-.lm3 .lm3-seg { display: inline-flex; padding: 3px; gap: 2px; background: #09081b; border: 1px solid var(--m-line); border-radius: 999px; }
+.lm3 .lm3-seg { display: inline-flex; padding: 3px; gap: 2px; background: #060a12; border: 1px solid var(--m-line); border-radius: 999px; }
 .lm3 .lm3-seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 999px; color: var(--m-soft); font-weight: 600; font-size: 13px; letter-spacing: 0.01em; transition: background 0.15s, color 0.15s; }
 .lm3 .lm3-seg button:hover { color: var(--m-text); background: var(--m-over); }
 .lm3 .lm3-seg button[aria-pressed="true"] { background: linear-gradient(135deg, var(--m-accent), var(--m-accent2)); color: #fff; box-shadow: 0 0 12px rgba(250, 40, 137, 0.35); }
@@ -40,7 +40,7 @@
 .lm3 .lm3-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 340px 1fr 60px; grid-template-rows: auto 1fr; }
 .lm3 .lm3-search { grid-column: 1; grid-row: 1; position: relative; display: flex; align-items: center; gap: 8px; padding: 10px; background: var(--m-raised); border-right: 1px solid var(--m-line); z-index: 4; }
 .lm3 .lm3-sicon { position: absolute; left: 22px; color: var(--m-dim); pointer-events: none; display: grid; }
-.lm3 .lm3-q { flex: 1; min-width: 0; height: 40px; padding: 0 12px 0 38px; border-radius: 10px; border: 1px solid var(--m-line); background: #09081b; color: var(--m-text); font: inherit; }
+.lm3 .lm3-q { flex: 1; min-width: 0; height: 40px; padding: 0 12px 0 38px; border-radius: 10px; border: 1px solid var(--m-line); background: #060a12; color: var(--m-text); font: inherit; }
 .lm3 .lm3-q:focus { border-color: var(--m-accent); outline: none; box-shadow: 0 0 0 3px rgba(250, 40, 137, 0.25); }
 .lm3 .lm3-q::placeholder { color: var(--m-dim); }
 .lm3 .lm3-menu { display: none; }
@@ -193,11 +193,11 @@
 .lm3 .lm3-badge.k-below { background: #10303c; color: #9ae6ff; border-color: #2a6a80; }
 .lm3 .lm3-badge.k-floor { background: #3a1430; color: #ffb3d9; border-color: #8a2a62; }
 .lm3 .lm3-csub, .lm3 .lm3-cnote { margin: 6px 0; color: var(--m-soft); font-size: 13px; }
-.lm3 .lm3-xyz { display: flex; align-items: center; gap: 8px; margin: 10px 0; padding: 6px 6px 6px 10px; border-radius: 9px; background: #09081b; font-variant-numeric: tabular-nums; color: var(--m-soft); font-size: 13px; }
+.lm3 .lm3-xyz { display: flex; align-items: center; gap: 8px; margin: 10px 0; padding: 6px 6px 6px 10px; border-radius: 9px; background: #060a12; font-variant-numeric: tabular-nums; color: var(--m-soft); font-size: 13px; }
 .lm3 .lm3-xyz .lm3-icon { margin-left: auto; width: 28px; height: 28px; }
 .lm3 .lm3-tp { display: flex; gap: 8px; align-items: stretch; margin: 10px 0 4px; }
 .lm3 .lm3-tp .lm3-primary { flex: 1; justify-content: center; padding: 9px 12px; }
-.lm3 .lm3-tplv select { height: 100%; border-radius: 9px; border: 1px solid var(--m-line); background: #09081b; color: var(--m-text); padding: 0 8px; font: inherit; font-size: 13px; }
+.lm3 .lm3-tplv select { height: 100%; border-radius: 9px; border: 1px solid var(--m-line); background: #060a12; color: var(--m-text); padding: 0 8px; font: inherit; font-size: 13px; }
 .lm3 .lm3-tpmsg { margin: 4px 0; font-size: 12px; color: var(--m-ok); }
 .lm3 .lm3-tpmsg.is-bad { color: var(--m-accent2); }
 .lm3 .lm3-tpmsg:empty { display: none; }

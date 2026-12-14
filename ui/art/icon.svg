@@ -6,7 +6,7 @@
 <linearGradient id="ic-slat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262250"/><stop offset="1" stop-color="#1b1840"/></linearGradient>
 <linearGradient id="ic-door-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5d62" stop-opacity="0"/><stop offset=".7" stop-color="#ff5d62" stop-opacity=".06"/><stop offset="1" stop-color="#ff8a4c" stop-opacity=".26"/></linearGradient>
 <linearGradient id="ic-rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2656"/><stop offset="1" stop-color="#3a2650"/></linearGradient>
-<linearGradient id="ic-rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fa2889"/><stop offset=".5" stop-color="#ffb86b"/><stop offset="1" stop-color="#ff943c"/></linearGradient>
+<linearGradient id="ic-rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#ffb86b"/><stop offset="1" stop-color="#6aa6ff"/></linearGradient>
 <linearGradient id="ic-skyg" x1="0" y1="206" x2="0" y2="350" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7a2a86"/><stop offset=".38" stop-color="#d23a78"/><stop offset=".72" stop-color="#ff6a52"/><stop offset="1" stop-color="#ffb45a"/></linearGradient>
 <radialGradient id="ic-sun" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#fff6d2"/><stop offset=".55" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff9a48"/></radialGradient>
 <radialGradient id="ic-haze" cx="0.441" cy="0.684" r=".42"><stop offset="0" stop-color="#ffd36b" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a52" stop-opacity="0"/></radialGradient>

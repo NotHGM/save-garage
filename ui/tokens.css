@@ -43,25 +43,25 @@
   /* ================================================================ 1. PRIMITIVES */
 
   /* Night: blue-hour indigo. Hue held at 283-290, only lightness and chroma step (OKLCH in the comments). */
-  --sg-night-950: #09081b;   /* oklch(15% .040 283)  sunken: inputs, code, the floor under cards */
-  --sg-night-900: #100f27;   /* oklch(18.5% .048 283) canvas: the page */
-  --sg-night-850: #1a1734;   /* oklch(22.5% .055 285) raised: cards, panels, the unsaved bar */
-  --sg-night-800: #252142;   /* oklch(27% .060 287)   overlay: menus, toasts, hover on raised */
-  --sg-night-750: #302b50;   /* oklch(31.5% .065 288) strong: pressed, selected chips */
-  --sg-night-700: #474168;   /* oklch(40% .065 290)   the darkest line that still reads as a line */
+  --sg-night-950: #060a12;   /* oklch(15% .040 283)  sunken: inputs, code, the floor under cards */
+  --sg-night-900: #0a1322;   /* oklch(18.5% .048 283) canvas: the page */
+  --sg-night-850: #111d31;   /* oklch(22.5% .055 285) raised: cards, panels, the unsaved bar */
+  --sg-night-800: #182842;   /* oklch(27% .060 287)   overlay: menus, toasts, hover on raised */
+  --sg-night-750: #213754;   /* oklch(31.5% .065 288) strong: pressed, selected chips */
+  --sg-night-700: #2f4866;   /* oklch(40% .065 290)   the darkest line that still reads as a line */
 
   /* Light on night. Shell is warm on purpose: text is lit by the sunset, not by a screen. */
-  --sg-shell: #f8f0e8;       /* oklch(96% .014 70)  16.6:1 on canvas */
-  --sg-haze: #c4c1d8;        /* oklch(82% .032 292) 10.7:1 on canvas */
-  --sg-smoke: #a29fbb;       /* oklch(71.5% .040 290) 7.3:1 on canvas, 5.2:1 on night-750 */
+  --sg-shell: #eef5ff;       /* oklch(96% .014 70)  16.6:1 on canvas */
+  --sg-haze: #b9c9e2;        /* oklch(82% .032 292) 10.7:1 on canvas */
+  --sg-smoke: #8a9cbb;       /* oklch(71.5% .040 290) 7.3:1 on canvas, 5.2:1 on night-750 */
 
   /* The sunset: the only warm light. Magenta -> coral -> tangerine, with gold for the sun itself. */
-  --sg-vice-magenta: #fa2889; /* oklch(65% .245 0) */
-  --sg-coral: #fd5d62;        /* oklch(69% .195 22) */
-  --sg-tangerine: #ff943c;    /* oklch(77% .165 55) */
-  --sg-sun-gold: #fbd26b;     /* oklch(88% .130 88) the sun's core; projected values ("after your edits") */
-  --sg-flamingo: #ff93bc;     /* oklch(79% .140 357) the sunset as TEXT on night: 9:1 on canvas */
-  --sg-sunset-ink: #29081a;   /* text on sunset fills: 5.0:1 on magenta, 6.0:1 on coral, 8.4:1 on tangerine */
+  --sg-vice-magenta: #22d3ee; /* oklch(65% .245 0) */
+  --sg-coral: #38bdf8;        /* oklch(69% .195 22) */
+  --sg-tangerine: #6aa6ff;    /* oklch(77% .165 55) */
+  --sg-sun-gold: #9fe0ff;     /* oklch(88% .130 88) the sun's core; projected values ("after your edits") */
+  --sg-flamingo: #7dd3fc;     /* oklch(79% .140 357) the sunset as TEXT on night: 9:1 on canvas */
+  --sg-sunset-ink: #04121f;   /* text on sunset fills: 5.0:1 on magenta, 6.0:1 on coral, 8.4:1 on tangerine */
 
   /* Characters and money. Cool hues so the warm sunset stays the only "act" colour. */
   --sg-orchid: #c797fd;       /* oklch(76% .150 305) Lucia: 8.5:1 on canvas */
@@ -91,14 +91,14 @@
   --sg-sunset-angle: 100deg;
   --sg-sunset: linear-gradient(var(--sg-sunset-angle), var(--sg-vice-magenta) 0%, var(--sg-coral) 52%, var(--sg-tangerine) 100%);
   /* Hover/pressed for sunset fills: the same light, one step brighter, never a different hue */
-  --sg-sunset-hi: linear-gradient(var(--sg-sunset-angle), #ff3d97 0%, #ff6f6c 52%, #ffa24f 100%);
+  --sg-sunset-hi: linear-gradient(var(--sg-sunset-angle), #67e8f9 0%, #7dd3fc 52%, #93c5fd 100%);
   /* The horizon: a 2px sunset line with the sun burning in it. Progress, the unsaved bar's edge, hero bottoms. */
   --sg-horizon: linear-gradient(90deg, transparent 0%, var(--sg-vice-magenta) 12%, var(--sg-coral) 50%, var(--sg-tangerine) 88%, transparent 100%);
 
   /* Skies for art-less backgrounds (masthead fallback, empty hero, README banner) */
-  --sg-sky-day: linear-gradient(180deg, #8fd0ff 0%, #c6eaff 46%, #ffe3d3 100%);
-  --sg-sky-dusk: linear-gradient(180deg, #16123d 0%, #33185a 34%, #7d2569 58%, #d63f6b 76%, #ff7f4a 90%, #ffbc66 100%);
-  --sg-sky-night: linear-gradient(180deg, #0a0920 0%, #141133 55%, #251542 100%);
+  --sg-sky-day: linear-gradient(180deg, #bfe0ff 0%, #dcefff 46%, #eaf5ff 100%);
+  --sg-sky-dusk: linear-gradient(180deg, #0a1226 0%, #12244a 34%, #1d3a6b 58%, #2f5a94 76%, #4a86c4 90%, #8fc3ef 100%);
+  --sg-sky-night: linear-gradient(180deg, #060a12 0%, #0c1730 55%, #142a4a 100%);
 
   /* ================================================================ 3. SEMANTIC ROLES (night is the default) */
 
@@ -118,7 +118,7 @@
   --sg-line-1: rgb(255 255 255 / .08);     /* hairline dividers */
   --sg-line-2: rgb(255 255 255 / .14);     /* card and panel edges */
   --sg-line-control: rgb(255 255 255 / .36); /* input + secondary-button borders: 3.2:1 or better on every night surface */
-  --sg-focus: #ff689b;                     /* oklch(72% .19 2): 5.6:1 or better on every night surface */
+  --sg-focus: #38bdf8;                     /* oklch(72% .19 2): 5.6:1 or better on every night surface */
 
   --sg-accent-solid: var(--sg-coral);      /* where a gradient can't go: 1px rules, checkbox ticks, the sun dot */
   --sg-changed: var(--sg-coral);           /* the border of an edited field */
@@ -207,22 +207,22 @@
 
   /* ================================================================ 7. ELEVATION
      On night, shadows alone vanish: every level pairs a top-edge highlight with a deep, indigo-tinted drop. */
-  --sg-elev-1: inset 0 1px 0 rgb(255 255 255 / .05), 0 1px 2px rgb(3 2 14 / .5), 0 8px 20px -6px rgb(3 2 14 / .5);
-  --sg-elev-2: inset 0 1px 0 rgb(255 255 255 / .06), 0 2px 6px rgb(3 2 14 / .45), 0 18px 40px -10px rgb(3 2 14 / .65);
-  --sg-elev-3: inset 0 1px 0 rgb(255 255 255 / .07), 0 6px 14px rgb(3 2 14 / .5), 0 32px 80px -16px rgb(3 2 14 / .75);
-  --sg-elev-bar: 0 -1px 0 rgb(255 255 255 / .06), 0 -20px 44px -14px rgb(3 2 14 / .8);
+  --sg-elev-1: inset 0 1px 0 rgb(255 255 255 / .05), 0 1px 2px rgb(4 8 16 / .5), 0 8px 20px -6px rgb(4 8 16 / .5);
+  --sg-elev-2: inset 0 1px 0 rgb(255 255 255 / .06), 0 2px 6px rgb(4 8 16 / .45), 0 18px 40px -10px rgb(4 8 16 / .65);
+  --sg-elev-3: inset 0 1px 0 rgb(255 255 255 / .07), 0 6px 14px rgb(4 8 16 / .5), 0 32px 80px -16px rgb(4 8 16 / .75);
+  --sg-elev-bar: 0 -1px 0 rgb(255 255 255 / .06), 0 -20px 44px -14px rgb(4 8 16 / .8);
 
   /* Glows: real neon is a thin bright tube with a tight halo, not a fog. Three layers: tube edge, near halo, far halo. */
-  --sg-glow-sunset: 0 0 0 1px rgb(253 93 98 / .9), 0 0 6px 0 rgb(250 40 137 / .55), 0 0 22px -2px rgb(255 148 60 / .45);
+  --sg-glow-sunset: 0 0 0 1px rgb(56 189 248 / .9), 0 0 6px 0 rgb(34 211 238 / .55), 0 0 22px -2px rgb(106 166 255 / .45);
   --sg-glow-orchid: 0 0 0 1px rgb(199 151 253 / .9), 0 0 6px 0 rgb(199 151 253 / .5), 0 0 20px -2px rgb(199 151 253 / .3);
   --sg-glow-lagoon: 0 0 0 1px rgb(70 222 214 / .9), 0 0 6px 0 rgb(70 222 214 / .45), 0 0 20px -2px rgb(70 222 214 / .28);
   --sg-glow-cash: 0 0 0 1px rgb(107 228 156 / .9), 0 0 6px 0 rgb(107 228 156 / .45), 0 0 20px -2px rgb(107 228 156 / .28);
   /* the same halos for SVG strokes (rings, the wordmark): use as `filter:` */
-  --sg-glow-filter-sunset: drop-shadow(0 0 1.5px rgb(253 93 98 / .9)) drop-shadow(0 0 6px rgb(250 40 137 / .5));
+  --sg-glow-filter-sunset: drop-shadow(0 0 1.5px rgb(56 189 248 / .9)) drop-shadow(0 0 6px rgb(34 211 238 / .5));
   --sg-glow-filter-orchid: drop-shadow(0 0 1.5px rgb(199 151 253 / .85)) drop-shadow(0 0 6px rgb(199 151 253 / .45));
   --sg-glow-filter-lagoon: drop-shadow(0 0 1.5px rgb(70 222 214 / .85)) drop-shadow(0 0 6px rgb(70 222 214 / .4));
   /* the sunset light under a window frame or the hero art: the horizon glowing on the page below it */
-  --sg-glow-horizon: 0 34px 60px -34px rgb(250 40 137 / .55), 0 26px 44px -36px rgb(255 148 60 / .6);
+  --sg-glow-horizon: 0 34px 60px -34px rgb(34 211 238 / .55), 0 26px 44px -36px rgb(106 166 255 / .6);
 
   /* ================================================================ 8. MOTION
      Things move to answer the player: a press, a change, a step forward, the pointer. Nothing idles or loops except
@@ -252,17 +252,17 @@
      -> ::after scrim -> text. Every image also gets a 1px inner outline (outline: 1px solid; outline-offset: -1px). */
   /* Scrims are the contrast guarantee. Headings may sit where the scrim is >= 70% night (6.2:1 worst case on a white
      pixel); body text only where it is >= 80% (9.1:1 for text-1, 5.8:1 for text-2). */
-  --sg-scrim-start: linear-gradient(90deg, rgb(16 15 39 / .9) 0%, rgb(16 15 39 / .8) 36%, rgb(16 15 39 / .4) 50%, rgb(16 15 39 / 0) 62%);
-  --sg-scrim-end: linear-gradient(270deg, rgb(16 15 39 / .9) 0%, rgb(16 15 39 / .8) 36%, rgb(16 15 39 / .4) 50%, rgb(16 15 39 / 0) 62%);
-  --sg-scrim-bottom: linear-gradient(0deg, rgb(16 15 39 / .96) 0%, rgb(16 15 39 / .86) 26%, rgb(16 15 39 / .4) 56%, rgb(16 15 39 / 0) 78%);
-  --sg-scrim-top: linear-gradient(180deg, rgb(16 15 39 / .7) 0, rgb(16 15 39 / 0) 9rem);   /* behind a nav over art */
-  --sg-scrim-floor: linear-gradient(0deg, var(--sg-bg) 0%, var(--sg-bg) 12%, rgb(16 15 39 / .55) 26%, rgb(16 15 39 / 0) 40%); /* art melting into the page */
+  --sg-scrim-start: linear-gradient(90deg, rgb(10 19 34 / .9) 0%, rgb(10 19 34 / .8) 36%, rgb(10 19 34 / .4) 50%, rgb(10 19 34 / 0) 62%);
+  --sg-scrim-end: linear-gradient(270deg, rgb(10 19 34 / .9) 0%, rgb(10 19 34 / .8) 36%, rgb(10 19 34 / .4) 50%, rgb(10 19 34 / 0) 62%);
+  --sg-scrim-bottom: linear-gradient(0deg, rgb(10 19 34 / .96) 0%, rgb(10 19 34 / .86) 26%, rgb(10 19 34 / .4) 56%, rgb(10 19 34 / 0) 78%);
+  --sg-scrim-top: linear-gradient(180deg, rgb(10 19 34 / .7) 0, rgb(10 19 34 / 0) 9rem);   /* behind a nav over art */
+  --sg-scrim-floor: linear-gradient(0deg, var(--sg-bg) 0%, var(--sg-bg) 12%, rgb(10 19 34 / .55) 26%, rgb(10 19 34 / 0) 40%); /* art melting into the page */
   --sg-start-x: 0%;   /* the reading-start edge as a position; 100% in RTL */
-  --sg-scrim-mast: radial-gradient(52% 150% at var(--sg-start-x) 0%, rgb(16 15 39 / .9) 0%, rgb(16 15 39 / .8) 42%, rgb(16 15 39 / 0) 100%),
-                   linear-gradient(180deg, rgb(16 15 39 / .55) 0%, rgb(16 15 39 / .25) 40%, rgb(16 15 39 / .9) 88%, var(--sg-night-900) 100%); /* app masthead: the brand corner is always dark enough for 13px text */
+  --sg-scrim-mast: radial-gradient(52% 150% at var(--sg-start-x) 0%, rgb(10 19 34 / .9) 0%, rgb(10 19 34 / .8) 42%, rgb(10 19 34 / 0) 100%),
+                   linear-gradient(180deg, rgb(10 19 34 / .55) 0%, rgb(10 19 34 / .25) 40%, rgb(10 19 34 / .9) 88%, var(--sg-night-900) 100%); /* app masthead: the brand corner is always dark enough for 13px text */
   --sg-dim-day: saturate(.9) brightness(.75);  /* `filter:` for daytime shots behind night UI (app mastheads, steps 1-2) */
   --sg-image-outline: rgb(255 255 255 / .1);   /* the 1px inner outline on every image */
-  --sg-palm-shadow: rgb(46 26 84 / .16);       /* palm-shadow.svg's colour if you use it as a CSS mask on day surfaces */
+  --sg-palm-shadow: rgb(20 40 70 / .16);       /* palm-shadow.svg's colour if you use it as a CSS mask on day surfaces */
 
   /* ================================================================ 10. LAYERS */
   --sg-z-raised: 1;
@@ -284,16 +284,16 @@
   --sg-input-border-hover: rgb(255 255 255 / .5);
   --sg-input-border-focus: var(--sg-focus);
   --sg-input-border-invalid: var(--sg-sign-red);
-  --sg-bar-bg: rgb(26 23 52 / .97);  /* night-850 at 97%: solid enough to read over anything, no blur needed */
+  --sg-bar-bg: rgb(17 29 49 / .97);  /* night-850 at 97%: solid enough to read over anything, no blur needed */
 }
 
 /* ------------------------------------------------------------------ P3 screens: the same sunset, less clipped */
 @supports (color: oklch(0% 0 0)) {
   @media (color-gamut: p3) {
     :root {
-      --sg-vice-magenta: oklch(65% .27 0);
-      --sg-tangerine: oklch(77% .18 55);
-      --sg-flamingo: oklch(79% .155 357);
+      --sg-vice-magenta: oklch(82% .13 210);
+      --sg-tangerine: oklch(72% .13 255);
+      --sg-flamingo: oklch(82% .10 230);
     }
   }
 }

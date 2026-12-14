@@ -749,11 +749,11 @@
   // clicks handle), or {go: {...}, label} (anywhere Find a feature can go: a step, a section, a Help answer), or
   // {retry: true} (the action that failed, from ctx.kind).
   const PB_UNKNOWN_STEPS = ['Try again.', 'If it happens again, close CloudSix and start it again.',
-    'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
+    'Still stuck? Choose Copy details below.'];
   const PB_SAFE = 'Your save is safe: nothing was changed.';
   const SLOW_WHY = 'It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.';
   const SLOW_STEPS = ['Wait a moment, then try again.', 'If it keeps happening, close CloudSix completely and start it again.',
-    'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
+    'Still stuck? Choose Copy details below.'];
   // Xbox (1.57.0, fxtment: "How can I keep any downloaded copies when the tool doesn't even recognise my profile?")
   const PB_KEPT = ['Downloads you already made stay on this PC.', 'CloudSix never deletes them. Sign in with the account they came from, and Download shows its last one.'];
   // Xbox privacy settings that hide the game and app history (achievements) keep GTA VI out of the account's Title Hub
@@ -774,8 +774,8 @@
   const PB_WAIT_TRY = ['Wait a few minutes.', 'Try again.'];
   const PB_KEPT_STEP = 'GarlicSaves may still finish this job. Press Try again: CloudSix checks that job first instead of sending a new one.';
   const PB_QUEUE_CAP = ['Try again later, when GarlicSaves is less busy.', 'Or let CloudSix wait longer: Sign in step, Advanced options.'];
-  const PB_SUPPORT = 'If it happens again, choose Copy details below and send them to us on Discord or GitHub.';
-  const PB_SEND = 'Choose Copy details below and send them to us on Discord or GitHub.';
+  const PB_SUPPORT = 'If it happens again, choose Copy details below.';
+  const PB_SEND = 'Choose Copy details below.';
   const PB_NETWORK = 'Connect the PS5 and this computer to the same home network. Not a guest Wi-Fi.';
   // 1.60.0 (GitHub #333, Windows only): "Let CloudSix reach out to the PS5" (Experimental, off by default; engine
   // reach_out_after, state.reachOut). The pairing's and the send-back's card offer it when no PS5 search or connection
@@ -13240,7 +13240,6 @@
         <p class="wd3-lead">Put ready-made or story outfits into the character’s outfit slots. Each one goes into a free slot when you save.</p>
         ${wd3Fold('wd3-of-about', 'How it works', `<p>Copies ready-made saved outfits into Lucia’s and Jason’s outfit slots: the outfits of two finished saves from other players, and ${nf.format(ps5('lucia') || 18)} of Lucia’s and ${nf.format(ps5('jason') || 7)} of Jason’s that were tested on a PS5. Each outfit goes into an empty outfit slot, up to the ${nf.format(lim)} the game shows, and a slot you already use can be emptied or replaced with any of them below.</p>
         <p class="note">Add an outfit to a car trunk (Add to trunk) to keep props like goggles, tanks, masks and bandanas.</p>
-        <p class="note"><a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">See every outfit in the Discord’s outfit showcase.${ic('external', 1)}</a></p>
         <p class="note of-limit">The game shows ${nf.format(lim)} saved outfits per character (“${nf.format(lim)}/${nf.format(lim)} outfits created”), so CloudSix fills ${nf.format(lim)} of the ${nf.format(O?.slots || 11)} outfit slots at most, starting from the first empty one.</p>`)}</div>`;
     if (!O) return head + '<div class="callout">This part of the save can’t be read yet.</div>';
     const c = O.characters.find(x => x.key === who);
@@ -27848,6 +27847,35 @@
         <button type="button" class="btn small quiet" data-act="undo-save" data-file="${esc(x.file)}" ${busy ? 'disabled' : ''}>${ic('restore')}Undo this save’s edits</button></li>`).join('')}</ul>
       <span>The others are sent exactly as downloaded.</span></div>`;
   }
+  // CloudSix Bitcoin unlock for Send to Xbox/PS5: the $4.99 payment is verified on the blockchain by its txid.
+  const PAY_ADDRESS = 'bc1q7audnw6v6uvlkkulygs8725h96s9zd4nt4stcl';
+  function payCard(st) {
+    if (st && st.paid) {
+      return `<div class="panel pay-card is-paid"><h2 class="h3">${ic('check')}Payment confirmed</h2>
+        <p class="detail">Your $4.99 Bitcoin payment is verified on the Bitcoin blockchain. You can send your save now.</p></div>`;
+    }
+    return `<div class="panel pay-card"><h2 class="h3">${ic('gem')}Unlock sending — $4.99 in Bitcoin</h2>
+      <p class="detail">Sending to your console needs a one-time <strong>$4.99</strong> Bitcoin payment. Send $4.99 of Bitcoin to the address below, then paste the transaction hash so CloudSix can verify it on the blockchain.</p>
+      <div class="pay-addr"><code id="pay-address">${PAY_ADDRESS}</code><button class="btn small" type="button" data-act="copy-pay">Copy address</button></div>
+      <div class="pay-verify-row"><input class="input" id="pay-txid" type="text" autocomplete="off" spellcheck="false" placeholder="Transaction hash (txid)" aria-label="Bitcoin transaction hash">
+        <button class="btn primary" type="button" data-act="pay-verify">Verify payment</button></div>
+      <p class="note" id="pay-status" role="status">Sending stays locked until a payment is verified on the blockchain.</p></div>`;
+  }
+  async function payVerify(btn) {
+    const input = $('#pay-txid'), status = $('#pay-status');
+    const txid = (input?.value || '').trim();
+    if (!txid) { if (status) status.textContent = 'Paste the transaction hash first.'; return; }
+    if (btn) btn.disabled = true;
+    if (status) status.textContent = 'Checking the Bitcoin blockchain…';
+    try {
+      const r = await api('/api/pay/verify?txid=' + encodeURIComponent(txid));
+      if (r && r.ok) { if (S.state) S.state.paid = true; if (status) status.textContent = r.message || 'Payment verified.'; renderMain(); }
+      else if (status) status.textContent = (r && r.message) || 'That payment could not be verified.';
+    } catch (e) {
+      if (status) status.textContent = (e && e.message) || 'Could not reach CloudSix to verify.';
+    } finally { if (btn) btn.disabled = false; }
+  }
+
   function viewSend() {
     const st = S.state;
     const job = st.job || {};
@@ -27903,6 +27931,7 @@
         <p>Your edits are ready. The PS5 only takes a save once its old one is gone, so you delete it right before you send, in the steps below.</p>
         ${stepGuide('send')}</section>
       <div class="stack st3-body">
+        ${payCard(st)}
         ${uploading ? '' : ipv6PathCard(st)}
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
         ${uploading ? '' : sendSlots(st, edited)}
@@ -27922,7 +27951,7 @@
         ${snapshotNote(st)}
         ${st.slots.some(slot => slot.recovered) ? '<div class="callout info">Saves that hold your file from this computer keep their own mission titles on the PS5.</div>' : ''}
         ${st.slots.some(slot => slot.modified && slot.cloudRisk) ? `<div class="callout cloud-risk">${esc(CLOUD_RISK)}</div>` : ''}
-        <div class="row st3-go"><button class="btn primary" data-act="upload" ${sendReady(st) ? '' : 'disabled'}>${ic('send', 1)}Send save to PS5</button>
+        <div class="row st3-go"><button class="btn primary" data-act="upload" ${sendReady(st) && st.paid ? '' : 'disabled'}>${ic('send', 1)}Send save to PS5</button>
           <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>
         ${running() || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : !S.sendSafe ? '<p class="note st3-why">Tick “I understand” in the box above first.</p>'
           : S.deleted || S.overwrite ? '' : '<p class="note st3-why">Tick “I deleted the GTA VI save on my PS5” above first.</p>'}
@@ -28000,7 +28029,7 @@
     return `
       <section class="title-card"><h1>Credits</h1>
         <p>CloudSix builds on the work of the projects and people below.</p>
-        <p class="note">Come say hello in the CloudSix community: <a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${esc('Join our Discord')}</a></p></section>
+</section>
       <div class="credits">
         <section aria-labelledby="cr-code"><h2 id="cr-code">Built on</h2>
           <ul class="made">${made}</ul></section>
@@ -28223,9 +28252,8 @@
       ['tips', 'How can I support CloudSix?',
         para('CloudSix is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.',
           'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.',
-          'You can also get VIP on the CloudSix Discord, £15 paid once, with Get VIP below. It’s a way to support CloudSix: it doesn’t speed up decryption or change any queue.')
-        + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support CloudSix</button>`
-        + `<a class="btn small" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip">${ic('gem')}Get VIP</a></div>`
+          'Every feature stays free, whether you tip or not.')
+        + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support CloudSix</button></div>`
         + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about CloudSix helps too.')]]]];
 
   // Usage view (owner tool, not linked anywhere): open #usage in the address bar. Shows how the decryption service is
@@ -28781,7 +28809,7 @@
   const supportCard = () => `<section class="panel support-card" aria-labelledby="support-card-h">
       <div class="support-head">${heartMark}<div class="support-text"><h2 class="h3" id="support-card-h">Support CloudSix</h2>
         <p class="detail">CloudSix is made and run by HGM, with the contributors who open pull requests. If it helped you, a tip keeps it going.</p></div></div>
-      ${tipChoices('tip-label-card')}${vipChoice('vip-label-card')}</section>`;
+      ${tipChoices('tip-label-card')}</section>`;
   // an occasional, dismissible line on the Edit home: shown to a returning player at most once per version, never on a
   // first run, never while a job runs, and not in a version whose send-back question has already come up. Opening
   // Support, or Dismiss, settles it for this version. It blocks nothing and interrupts no edit or transfer.
@@ -28800,9 +28828,8 @@
     if (mode === 'ask') return `<div class="dialog-box">
         <p class="support-done">${ic('check-circle')}<span>Your save is back on the PS5</span></p>${head}
         <div class="dialog-actions"><button class="btn primary" type="button" data-act="support-open">${ic('heart')}Support CloudSix</button>
-          <a class="btn" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a>
           <button class="btn" type="button" data-act="support-later" data-first>Not now</button></div></div>`;
-    return `<div class="dialog-box">${head}${tipChoices('tip-label-dialog')}${vipChoice('vip-label-dialog')}
+    return `<div class="dialog-box">${head}${tipChoices('tip-label-dialog')}
         <div class="dialog-actions"><button class="btn" type="button" data-act="support-close">Close</button></div></div>`;
   }
   // the dialog is in the page only while it is open (a <dialog> at the end of <body>), so nothing of it is left closed
@@ -30285,7 +30312,9 @@
       if (go) { if (toastEl.contains(b)) toastEl.classList.remove('show'); findGo(go); }
       return;
     }
-    if (a === 'deleted') { S.deleted = b.checked; const up = $('.st3-go [data-act="upload"]'); if (up) up.disabled = !sendReady(S.state); return; }
+    if (a === 'copy-pay') { const done = () => { const o = b.textContent; b.textContent = 'Copied'; setTimeout(() => { b.textContent = o; }, 1500); }; if (navigator.clipboard?.writeText) navigator.clipboard.writeText(PAY_ADDRESS).then(done, done); else done(); return; }
+    if (a === 'pay-verify') { payVerify(b); return; }
+    if (a === 'deleted') { S.deleted = b.checked; const up = $('.st3-go [data-act="upload"]'); if (up) up.disabled = !(sendReady(S.state) && S.state?.paid); return; }
     if (a === 'send-safe') { S.sendSafe = b.checked; try { localStorage.setItem(SEND_SAFE_KEY, b.checked ? '1' : '0'); } catch {} S.mainKey = ''; renderMain(); return; }
     if (a === 'open-folder') { openFolder(b); return; }
     if (a === 'pick-exp') {                     // Completion's Experimental switch, the bar at the top of the tab (1.53.1)

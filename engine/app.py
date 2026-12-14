@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, quote, unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import money, garlic, garlicstats, savedit, updater, slotreuse, savetimes, gtatitles, drafts, slotnotes
+import btcpay
 import removedsaves
 import poolrouting
 import winpath
@@ -8927,6 +8928,7 @@ def public_state(polling=False):
         s['canQuit'] = DESKTOP
         s['shell'] = SHELL or None
         s['version'] = VERSION
+        s['paid'] = btcpay.paid(DATA)
         s['update'] = update_state()
         s['garlic'] = garlic_state()
         s['garlicHealth'] = garlic_health()
@@ -10339,6 +10341,10 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, winfirewall.status(FW_PROGRAM))
         if path == '/api/update/notes':                # the latest release's notes, as plain text, for the update prompt
             return self._send(200, UPDATER.notes())
+        if path == '/api/pay/verify':
+            return self._send(200, btcpay.verify(DATA, (parse_qs(url.query).get('txid') or [''])[0]))
+        if path == '/api/pay/status':
+            return self._send(200, btcpay.status(DATA))
         if path == '/api/state':
             LAST_SEEN['t'] = time.time()
             return self._send(200, public_state(polling=parse_qs(url.query).get('verifyBackup') != ['1']))

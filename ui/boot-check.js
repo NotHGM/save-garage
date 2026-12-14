@@ -178,7 +178,7 @@
   // inline styles for the card when the stylesheets didn't load (the page's policy allows style attributes)
   var BARE = {
     cover: 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;overflow:auto;margin:0;padding:24px 16px;' +
-      'box-sizing:border-box;background:#100f27;color:#f8f0e8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;text-align:start',
+      'box-sizing:border-box;background:#0a1322;color:#eef5ff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;text-align:start',
     box: 'max-width:44rem;margin:0 auto;padding:20px 24px;border:1px solid rgba(243,65,60,.55);border-radius:14px;background:#1b1940',
     h2: 'margin:0 0 8px;font-size:1.5rem;line-height:1.25;font-weight:700;color:#ffffff',
     p: 'margin:10px 0 0;color:#e4dcef',
@@ -187,7 +187,7 @@
     btn: 'display:inline-block;margin:0;padding:8px 18px;border-radius:999px;border:1px solid #8d86b5;background:#2a2758;' +
       'color:#ffffff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer',
     primary: 'display:inline-block;margin:0;padding:8px 18px;border-radius:999px;border:1px solid transparent;' +
-      'background:linear-gradient(90deg,#fa2889,#ff8a3d);color:#1a0a14;font:inherit;font-weight:700;text-decoration:none;cursor:pointer',
+      'background:linear-gradient(90deg,#22d3ee,#ff8a3d);color:#1a0a14;font:inherit;font-weight:700;text-decoration:none;cursor:pointer',
     row: 'display:flex;flex-wrap:wrap;gap:10px;margin-top:16px',
     link: 'margin:12px 0 0;padding:0;border:0;background:none;color:#cfc6e6;font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer'
   };
