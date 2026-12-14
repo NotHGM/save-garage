@@ -1,34 +1,3 @@
-<h1 align="center">
-  <img src="assets/banner.png" alt="CloudSix: a free GTA 6 save editor for PS5 and Xbox story saves. No jailbreak." width="100%">
-</h1>
-
-<p align="center">
-  <a href="https://github.com/NotHGM/save-garage/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/NotHGM/save-garage?style=flat-square&labelColor=302b50&color=fa2889"></a>
-  <a href="https://savegarage.dev/download"><img alt="Downloads" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsavegarage.dev%2Fapi%2Fstats&query=%24.downloads&label=downloads&style=flat-square&labelColor=302b50&color=fd5d62"></a>
-  <a href="https://github.com/NotHGM/save-garage"><img alt="GitHub stars" src="https://img.shields.io/github/stars/NotHGM/save-garage?style=flat-square&labelColor=302b50&color=ff943c"></a>
-  <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-7d2569?style=flat-square&labelColor=302b50"></a>
-  <br>
-  <a href="#other-platforms-experimental"><img alt="Platforms: PS5, and Xbox Series X|S, VIctory and Whiplash (experimental)" src="https://img.shields.io/badge/platforms-PS5%20%7C%20Xbox%20Series%20X%7CS%20%C2%B7%20VIctory%20%C2%B7%20Whiplash%20%28experimental%29-7d2569?style=flat-square&labelColor=302b50"></a>
-  <a href="#what-you-can-change"><img alt="14 languages, Türkçe included" src="https://img.shields.io/badge/languages-14-7d2569?style=flat-square&labelColor=302b50"></a>
-  <a href="https://savegarage.dev"><img alt="Website: savegarage.dev" src="https://img.shields.io/badge/website-savegarage.dev-fa2889?style=flat-square&labelColor=302b50"></a>
-  <a href="https://savegarage.dev/support"><img alt="Support: leave a tip" src="https://img.shields.io/badge/support-leave%20a%20tip-fd5d62?style=flat-square&labelColor=302b50"></a>
-  <a href="https://discord.gg/savegarage"><img alt="Discord: join the community" src="https://img.shields.io/badge/Discord-join%20the%20community-5865F2?style=flat-square&labelColor=302b50&logo=discord&logoColor=white"></a>
-</p>
-
-<p align="center">
-  <a href="https://savegarage.dev/download"><b>Download</b></a> &nbsp;·&nbsp;
-  <a href="https://savegarage.dev/guides"><b>Guides</b></a> &nbsp;·&nbsp;
-  <a href="#play-as-mandy-vicki-and-other-characters-in-gta-6"><b>Play as Mandy or Vicki</b></a> &nbsp;·&nbsp;
-  <a href="https://savegarage.dev/faq"><b>FAQ</b></a> &nbsp;·&nbsp;
-  <a href="https://savegarage.dev/support"><b>Support</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/NotHGM/save-garage/issues/new/choose"><b>Report a problem</b></a>
-</p>
-
-<p align="center">
-  <a href="https://discord.gg/savegarage"><b>Join the official CloudSix Discord</b></a>: ask for help, share saves
-  and findings, and hear about new releases first.
-</p>
-
 **CloudSix is a free, open-source save editor for GTA VI (GTA 6) story mode.** Change your money, ammo and guns,
 cars and their parts, Lucia's and Jason's clothes and looks, stats, levels and the 100% checklist, and even play as
 Mandy, Vicki and other characters (experimental). You run it on your own computer, it shows how far every edit has
