@@ -3534,12 +3534,11 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 
 /* ================================================================ Support CloudSix (1.37.0): the heart pill beside Help, the
    Support dialog (a real modal <dialog>: the page under it is inert, Tab goes round its controls, Escape and a click
-   outside it close it), the tip choices, the quiet card on the Done screen and the footer link. Nothing here glows: the
-   heart is flamingo text colour, the choices are secondary pills, and the only sunset fill is the question's one primary. */
+   outside it close it), the Bitcoin tip, the quiet card on the Done screen and the footer link. Nothing here glows: the
+   heart is flamingo text colour, and the only sunset fill is the question's one primary. */
 #support-pill .icon, .support-link .icon { color: var(--sg-text-accent); }
-/* VIP (1.60.0), beside the heart: a link to savegarage.dev/vip styled as a pill (and in the footer, as the Support link) */
+/* a masthead pill that is a plain link: no underline */
 a.mast-pill { text-decoration: none; }
-#vip-pill .icon { color: var(--sg-sun-gold); }   /* the VIP role is gold */
 .foot .legal .support-link { display: inline-flex; align-items: center; gap: .3rem; margin-inline-start: .6rem; color: inherit; font-size: inherit; text-underline-offset: 2px; }
 .foot .legal .support-link .icon { width: .95rem; height: .95rem; }
 .dialog {
@@ -3578,10 +3577,12 @@ a.mast-pill { text-decoration: none; }
 .tip-custom-in { width: 7rem; }
 .tip-custom-in[aria-invalid="true"] { border-color: var(--sg-sign-red-text); }
 .tip-custom-err { color: var(--sg-sign-red-text); font-size: var(--sg-text-small); }
-/* VIP, under the tips: another way to support, set apart by a hairline, quiet like the tips (nothing lit) */
-.vip-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
-.vip-pick > * { margin: 0; min-width: 0; }
-.vip-text { color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
+/* the tip block: CloudSix's own Bitcoin address, quiet like the tips (nothing lit) */
+.crypto-pick { display: grid; gap: var(--sg-space-2); }
+.crypto-pick > * { margin: 0; min-width: 0; }
+.crypto-text { color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
+.crypto-pick .pay-addr { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.crypto-pick .pay-addr code { font-family: var(--sg-font-mono); background: var(--sg-surface-sunken); padding: .4rem .6rem; border-radius: var(--sg-radius-sm); border: 1px solid var(--sg-line-2); overflow-wrap: anywhere; font-size: .85rem; }
 /* the occasional, dismissible line on the Edit home: quiet, nothing lit, and it blocks nothing */
 .support-nudge { display: flex; align-items: center; gap: var(--sg-space-3); flex-wrap: wrap; margin-block-end: var(--sg-space-4); padding: var(--sg-space-3) var(--sg-space-4); border: 1px solid var(--sg-line); border-radius: var(--sg-radius-lg); background: var(--sg-surface-2); }
 .support-nudge .porthole.heart { flex: none; width: 2.25rem; height: 2.25rem; }
@@ -3593,11 +3594,6 @@ a.mast-pill { text-decoration: none; }
   #support-pill { width: 2rem; padding: 0; justify-content: center; }   /* the heart alone; its name stays for screen readers */
   #support-pill::after { inset: -6px; }
   #support-pill .mast-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-  /* VIP: the gem alone (its name stays for screen readers), in the row with the status and the version, not the corner;
-     relative and above, as the Colours pill, so #find-pill's static hit area doesn't take its taps */
-  #vip-pill { position: relative; z-index: 1; inset: auto; width: 2rem; padding: 0; justify-content: center; }
-  #vip-pill::after { inset: -6px; }
-  #vip-pill .mast-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   .dialog-box { padding: var(--sg-space-4); }
   .dialog-actions > .btn { flex: 1 1 100%; }
   .support-head { gap: var(--sg-space-3); }
@@ -3819,9 +3815,8 @@ a.mast-pill { text-decoration: none; }
 }
 
 /* ================================================================ the update prompt (1.49.0): the masthead's version pill
-   (lit with a sunset dot while a new version waits) and a modal <dialog> like Support's: the version, its release notes
-   in a sunken, scrolling panel, the progress of the download and its checks, and the choices. Only Update and restart
-   is a sunset fill; Skip is quiet. */
+   (lit with a sunset dot while a new version waits) and a modal <dialog> like Support's: the version, the progress of
+   the download and its checks, and the choices. Only Update and restart is a sunset fill; Skip is quiet. */
 #update-pill .mast-pill-label { font-variant-numeric: tabular-nums; }
 #update-pill.is-new { border-color: rgb(56 189 248 / .7); }
 #update-pill.is-new .icon { color: var(--sg-text-accent); }
@@ -6047,3 +6042,151 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
 .pay-card .pay-verify-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; }
 .pay-card .pay-verify-row .input { flex: 1 1 220px; min-width: 0; }
 .pay-card.is-paid { border-color: color-mix(in srgb, var(--sg-sign-green) 55%, transparent); }
+
+/* ================================================================ design refresh (1.62.0): aurora glass
+   The whole page sits in a slowly moving sky: two aurora fields and a faint star grid, frosted surfaces above it, a
+   living gradient in the screen title and a horizon line under the footer. Every effect here is decoration: with
+   reduced motion it stops moving and the page keeps its layout, contrast and controls; in the light theme it steps
+   back to a soft blue wash. */
+
+/* the sky, fixed behind the page */
+body::before, body::after { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none; }
+body::before {
+  background:
+    radial-gradient(38vmax 30vmax at 18% 10%, rgb(34 211 238 / .28), transparent 70%),
+    radial-gradient(44vmax 34vmax at 84% 6%, rgb(106 166 255 / .24), transparent 72%),
+    radial-gradient(48vmax 38vmax at 50% 98%, rgb(56 189 248 / .18), transparent 70%);
+  filter: blur(18px);
+  animation: sg-aurora 34s var(--sg-ease-in-out) infinite alternate;
+}
+body::after {
+  background-image:
+    linear-gradient(rgb(255 255 255 / .028) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / .028) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 0%, transparent 76%);
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 0%, transparent 76%);
+  animation: sg-stars 52s linear infinite;
+}
+@keyframes sg-aurora {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to   { transform: translate3d(2%, 2%, 0) scale(1.08); }
+}
+@keyframes sg-stars {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 56px 112px, 112px 56px; }
+}
+
+/* the masthead: its own breathing sky behind the brand and the pills, frosted pills over it */
+.mast { background: radial-gradient(120% 150% at 50% -30%, #16305a 0%, #0c1730 48%, #060a12 100%); box-shadow: inset 0 -1px 0 rgb(255 255 255 / .06), 0 26px 60px -34px rgb(4 8 16 / .95); }
+.mast::after {
+  content: ""; position: absolute; inset: -40% -10% auto; height: 170%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46% 58% at 24% 0%, rgb(34 211 238 / .26), transparent 70%),
+    radial-gradient(42% 52% at 76% 8%, rgb(106 166 255 / .22), transparent 72%);
+  animation: sg-aurora 26s var(--sg-ease-in-out) infinite alternate;
+}
+.mast-pill, .pill, .lang { -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+.brand img { filter: drop-shadow(0 0 14px rgb(34 211 238 / .35)); transition: filter var(--sg-dur-base) var(--sg-ease-out); }
+@media (hover: hover) and (pointer: fine) { .brand:hover img { filter: drop-shadow(0 0 18px rgb(56 189 248 / .65)); } }
+.route::after { animation: sg-horizon 4.5s var(--sg-ease-in-out) infinite; }
+@keyframes sg-horizon {
+  0%, 100% { box-shadow: 0 0 10px rgb(34 211 238 / .45); }
+  50%      { box-shadow: 0 0 18px rgb(56 189 248 / .8); }
+}
+
+/* the screen title: a soft light behind it, and a living gradient, readable in the light theme and in forced colours */
+.title-card { position: relative; isolation: isolate; }
+.title-card::before {
+  content: ""; position: absolute; z-index: -1; inset: -2rem -1rem auto; height: 11rem; pointer-events: none;
+  background:
+    radial-gradient(58% 100% at 18% 45%, rgb(34 211 238 / .16), transparent 72%),
+    radial-gradient(42% 90% at 72% 20%, rgb(106 166 255 / .12), transparent 74%);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .title-card h1 {
+    background-image: linear-gradient(100deg, #ffffff 0%, #a5e8ff 26%, #7dd3fc 46%, #93c5fd 68%, #ffffff 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    animation: sg-title-shine 9s var(--sg-ease-in-out) infinite;
+  }
+  :root[data-theme="light"] .title-card h1 {
+    background-image: linear-gradient(100deg, #0b2740 0%, #0e7490 30%, #1d4ed8 64%, #0b2740 100%);
+  }
+}
+@keyframes sg-title-shine {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+@media (forced-colors: active) {
+  .title-card h1 { background-image: none; -webkit-text-fill-color: CanvasText; color: CanvasText; animation: none; }
+}
+
+/* surfaces: a frosted panel with a lit top edge, and a soft glow as the pointer crosses it */
+.panel {
+  background: var(--sg-surface-1);
+  background: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / 0) 42%), color-mix(in srgb, var(--sg-surface-1) 88%, transparent);
+  border-color: var(--sg-line-2);
+  box-shadow: var(--sg-elev-1), inset 0 1px 0 rgb(255 255 255 / .06);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1);
+  transition: border-color var(--sg-dur-base) var(--sg-ease-out), box-shadow var(--sg-dur-base) var(--sg-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .panel:hover {
+    border-color: rgb(125 211 252 / .28);
+    box-shadow: var(--sg-elev-2), inset 0 1px 0 rgb(255 255 255 / .08), 0 0 30px -12px rgb(56 189 248 / .35);
+  }
+}
+
+/* the primary button catches the light as the pointer crosses it */
+.btn.primary {
+  background-image: linear-gradient(100deg, #22d3ee 0%, #38bdf8 34%, #6aa6ff 66%, #22d3ee 100%);
+  background-size: 220% 100%; background-position: 0% 50%;
+  transition: background-position var(--sg-dur-slow) var(--sg-ease-out), box-shadow var(--sg-dur-base) var(--sg-ease-out),
+              transform var(--sg-dur-instant) var(--sg-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn.primary:hover:not(:disabled) {
+    background-position: 100% 50%;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 10px 30px -10px rgb(34 211 238 / .9);
+  }
+}
+
+/* the footer: the horizon glowing under the page */
+.foot { position: relative; border-top-color: transparent; }
+.foot::before { content: ""; position: absolute; inset-inline: 0; top: -1px; height: 1px; pointer-events: none; background: var(--sg-horizon); opacity: .55; }
+
+/* dialogs: frosted and lit like the panels, over a deeper night */
+.dialog {
+  background: var(--sg-surface-1);
+  background: linear-gradient(180deg, rgb(255 255 255 / .06), rgb(255 255 255 / 0) 34%), color-mix(in srgb, var(--sg-surface-1) 94%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2);
+}
+.dialog::backdrop { background: rgb(4 8 16 / .72); }
+
+/* small things that make the page feel made: selection, scrollbars, the pointer's focus ring */
+::selection { background: rgb(34 211 238 / .35); color: #ffffff; }
+* { scrollbar-color: var(--sg-night-700) transparent; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--sg-night-700); border-radius: var(--sg-radius-pill); border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--sg-text-3); background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* the light theme: a soft blue wash instead of a night sky */
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(38vmax 30vmax at 18% 10%, rgb(56 189 248 / .16), transparent 70%),
+    radial-gradient(44vmax 34vmax at 84% 6%, rgb(106 166 255 / .14), transparent 72%),
+    radial-gradient(48vmax 38vmax at 50% 98%, rgb(34 211 238 / .10), transparent 70%);
+}
+:root[data-theme="light"] body::after {
+  background-image:
+    linear-gradient(rgb(31 28 63 / .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(31 28 63 / .05) 1px, transparent 1px);
+}
+
+/* reduced motion: the sky stands still, the title holds its light */
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, .mast::after, .route::after, .title-card h1 { animation: none; }
+}

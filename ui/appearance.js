@@ -22,7 +22,7 @@
     'system': 'Follows your system’s light or dark setting.'
   };
   // the page's own colour behind the browser's parts (scroll bars, the address bar on phones), as tokens.css's --sg-bg
-  var META = {'dark': {scheme: 'dark', color: '#100f27'}, 'light': {scheme: 'light', color: '#f7f4f1'}};
+  var META = {'dark': {scheme: 'dark', color: '#0a1322'}, 'light': {scheme: 'light', color: '#f7f4f1'}};
   var root = document.documentElement;
   var memory = {};            // the choices when this browser keeps nothing (private windows, storage turned off)
   var storageOk = true;

@@ -2238,7 +2238,7 @@
       : u.status === 'failed' ? ['bad', `Update failed: ${UPD_WHY[u.error] || UPD_WHY.internal}, CloudSix stays on ${u.current}.`]
       : u.status === 'available' && u.skip === u.latest ? ['', `${u.latest} is skipped.`]
       : u.status === 'available' ? ['wait', `A new version is out: ${u.latest}.`]
-      : u.status === 'check_failed' ? ['bad', 'Couldn’t reach GitHub to check for updates.']
+      : u.status === 'check_failed' ? ['bad', 'Couldn’t check for updates.']
       : u.installed ? ['ok', `CloudSix was updated to ${u.installed}.`]
       : u.status === 'current' ? ['ok', 'Up to date'] : ['', ''];
     const status = text ? `<span class="dot ${dot}"></span><span>${esc(text)}</span>${pct != null ? `<span class="pct" data-no-i18n>${pct}%</span>` : ''}` : '';
@@ -2246,10 +2246,7 @@
     const actions = [
       u.status === 'ready' && !restarting ? `<button class="btn small primary" type="button" data-act="update-restart" ${u.canRestart && !busy ? '' : 'disabled'}${busy ? ` title="${esc(ERR.busy)}"` : ''}>Restart now</button>` : '',
       u.action === 'install' && !restarting ? `<button class="btn small primary" type="button" data-act="update-open">Update to ${esc(u.latest)}</button>` : '',
-      u.action === 'download' ? `<a class="link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Download it</a>`
-        : `<a class="link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Release notes</a>`,
-      updIsNew(u) ? `<button class="link" type="button" data-act="update-open">What’s new</button>` : '',
-      `<button class="link" type="button" data-act="update-check" ${['checking', 'downloading'].includes(u.status) || restarting ? 'disabled' : ''}>Check for updates</button>`,
+      u.action === 'download' ? `<a class="link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Download it</a>` : '',
       `<label class="toggle"><input type="checkbox" role="switch" data-act="update-auto" ${auto ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Update automatically</label>`].join('');
     const sEl = $('#update-status'), aEl = $('#update-actions');
     if (sEl.dataset.html !== status) { sEl.innerHTML = status; sEl.dataset.html = status; }
@@ -2264,9 +2261,9 @@
     if (!u || window.SG_DEMO) { setHidden(pill, true); return; }
     const isNew = updIsNew(u) && u.latest !== u.skip && !(S.restarting || u.restarting);
     const label = isNew ? 'Update available' : `v${u.current}`;
-    const aria = isNew ? `Update available: CloudSix ${u.latest}` : `CloudSix ${u.current}. Check for updates`;
-    // the button's name starts with what it shows (WCAG 2.5.3): the version, then what it does, for screen readers
-    const html = `${ic('refresh')}<span class="mast-pill-label"${isNew ? '' : ' data-no-i18n'}>${esc(label)}</span>${isNew ? '<span class="upd-dot" aria-hidden="true"></span>' : '<span class="vh"> Check for updates</span>'}`;
+    const aria = isNew ? `Update available: CloudSix ${u.latest}` : `CloudSix ${u.current}`;
+    // the button's name is what it shows (WCAG 2.5.3): the version, or "Update available"
+    const html = `${ic('refresh')}<span class="mast-pill-label"${isNew ? '' : ' data-no-i18n'}>${esc(label)}</span>${isNew ? '<span class="upd-dot" aria-hidden="true"></span>' : ''}`;
     if (pill.dataset.html !== html) { pill.innerHTML = html; pill.dataset.html = html; }
     pill.classList.toggle('is-new', isNew);
     if (isNew) setAttr(pill, 'aria-label', aria); else pill.removeAttribute('aria-label');
@@ -28080,7 +28077,7 @@
   // what to check when sending back fails with NW-102248-7 or NW-102264-5, or sits at "PS5 connected", in this order:
   // [the step, what Help says under it]. The callout under the job box lists the steps alone.
   const NW_CHECKS = [
-    ['Update CloudSix.', para('Click Check for updates at the bottom of the page. An earlier update fixed NW-102248-7 on some consoles.')],
+    ['Update CloudSix.', para('CloudSix updates itself in the background; start it again to finish an update. An earlier update fixed NW-102248-7 on some consoles.')],
     ['Turn off any VPN or proxy on this computer, including the “TUN” and “system proxy” modes of proxy apps.',
       para('If you need it to reach GarlicSaves, set it to bypass the local network (LAN) instead.')],
     ['Keep the PS5 and this computer on the same home network, not guest Wi-Fi.',
@@ -28233,15 +28230,14 @@
         + para('Then try fewer edits, starting with ones labelled Tested on PS5.')]]],
     ['updates', 'Updates', 'refresh', 0, [
       ['update', 'How do I update CloudSix?',
-        para('With Update automatically on, CloudSix checks for a new version when it starts and every 6 hours, and downloads it in the background. When one is out, it shows what’s new, and Update and restart installs it straight away. Later asks again the next time you start CloudSix, and Skip this version waits for the one after.',
-          'With Update automatically off, it checks only when you click Check for updates, and downloads a new version only when you click Update and restart. Every update is signed by the maintainer and checked before it installs. Updates never touch your saves, your backups or your sign-in.',
-          'The version button at the top of the page shows the version you have and checks for updates.')
-        + `<div class="row"><button class="btn small" type="button" data-act="update-check">${ic('refresh')}Check for updates</button></div>`],
+        para('CloudSix updates itself. With Update automatically on, it checks for a new version when it starts and every 6 hours, and downloads it in the background. When one is out, Update and restart installs it straight away; otherwise it installs the next time CloudSix starts.',
+          'Every update is signed by the maintainer and checked before it installs. Updates never touch your saves, your backups or your sign-in.',
+          'The version button at the top of the page shows the version you have.')],
       ['update-failed', 'The bottom of the page says “Update failed”',
-        para('Nothing changed, and CloudSix stays on the version you have. A download that didn’t finish or failed a check is tried again at the next check, or when you click Check for updates. The file update/update.log in the data folder says what happened.')],
-      ['github', quote('Couldn’t reach GitHub to check for updates.'),
-        para('CloudSix keeps working on the version you have. It checks again when it starts and every 6 hours, or when you click Check for updates.')]]],
-    // 1.37.0: tips, through the Support dialog (its links open the website; Help itself links out only to the guide)
+        para('Nothing changed, and CloudSix stays on the version you have. A download that didn’t finish or failed a check is tried again at the next check. The file update/update.log in the data folder says what happened.')],
+      ['github', quote('Couldn’t check for updates.'),
+        para('CloudSix keeps working on the version you have. It checks again when it starts and every 6 hours.')]]],
+    // 1.37.0: tips, through the Support dialog (paid in Bitcoin to CloudSix's own address; Help links nowhere)
     ['privacy', 'Privacy', 'lock', 0, [
       ['models3d', '3D: where do the models come from?',
         () => para('The 3D views (View in 3D, the Outfit editor and Saved outfits, the Garage’s 3D editor) use CloudSix’s own 3D models, exported from the game’s files and hosted at savegarage.dev/assets3d/. The page asks savegarage.dev for a model when you open one, with nothing about you or your save, and your browser may keep it in its cache. Nothing is asked of any other site.')
@@ -28251,7 +28247,7 @@
     ['support', 'Supporting CloudSix', 'heart', 0, [
       ['tips', 'How can I support CloudSix?',
         para('CloudSix is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.',
-          'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.',
+          'To leave a tip, click Support at the top of the page or the button below. CloudSix takes tips in Bitcoin: send any amount to the address it shows.',
           'Every feature stays free, whether you tip or not.')
         + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support CloudSix</button></div>`
         + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about CloudSix helps too.')]]]];
@@ -28414,7 +28410,7 @@
     ['3D quality', ['Help'], '3d quality simple normal high detail slow memory phone graphics model viewer reload crash', {help: ['edit', '3d-quality']}],
     ['Credits', [], 'contributors thanks image credits', {view: 'credits'}],
     ['Language', [], 'language translate deutsch français español português italiano polski русский العربية 日本語 한국어 中文', {lang: true}],
-    ['Check for updates', [], 'update version new release automatically', {foot: '[data-act="update-check"], #update'}],
+    ['Updates', [], 'update version new release automatically', {foot: '#update'}],
     // Edit: the sections, then what is inside them
     ['Money', [W_EDIT], 'cash bank savings dollars buckme rich', {tab: 'money'}],
     ['Bank account', [W_EDIT, 'Money'], 'bank buckme limit allow more spendable max 2m million', {tab: 'money', find: 'Bank account'}],
@@ -28743,16 +28739,12 @@
       <div class="row"><button type="button" class="btn small" data-act="find-open">${ic('search')}Find a feature</button><button type="button" class="btn small quiet" data-act="go" data-view="help">${ic('help', 1)}Help</button></div></div></div>`;
   }
 
-  // ---- Support CloudSix (1.37.0). CloudSix is free; a player it helped can leave a tip on savegarage.dev/support,
-  // the page that holds the payment links, so they can change there without an update. The
-  // page makes no request of its own for any of this: it only shows links, which open in the player's browser
-  // (target=_blank: both desktop apps hand those to the system browser). The Support pill in the masthead, the footer link
-  // and the Help answer open the Support dialog; the Done screen after a send-back shows a quiet card; and after a
-  // send-back this page saw succeed, the dialog asks, not while a job runs. It keeps a little in this browser's
-  // localStorage, as the language is kept (save-garage-support: {"since": first seen, "asked": the version last seen}).
-  const SUPPORT_URL = 'https://savegarage.dev/support';
-  const TIPS = [1, 3, 5, 10, 20];                  // the website’s ?a= amounts, in pounds: "£5" in every language
-  const TIP_MIN = 1, TIP_MAX = 1000;               // the typed custom amount’s bounds, in pounds
+  // ---- Support CloudSix (1.37.0). CloudSix is free; a player it helped can leave a tip. Tips are paid in Bitcoin:
+  // the dialog shows CloudSix's own address and copies it, so no third-party page opens and no card details leave this
+  // computer. The Support pill in the masthead, the footer link and the Help answer open the Support dialog; the Done
+  // screen after a send-back shows a quiet card; and after a send-back this page saw succeed, the dialog asks, not
+  // while a job runs. It keeps a little in this browser's localStorage, as the language is kept
+  // (save-garage-support: {"since": first seen, "asked": the version last seen}).
   const SUPPORT_KEY = 'save-garage-support';
   const SUPPORT_WAIT = 3800;                       // after a send-back: the "Save delivered" moment (2.6 s), then a breath
   // what it remembers, or null where this browser keeps nothing (then it never asks)
@@ -28781,35 +28773,20 @@
 
   const heartMark = `<span class="porthole heart" aria-hidden="true">${ic('heart')}</span>`;
   const LINK_OUT = 'target="_blank" rel="noopener noreferrer"';   // a new window: the player's browser
-  // the tip choices: the set amounts (£1 to £20), each a link to the website, and a box to type another amount (checked
-  // here, then the same website, where Stripe takes the amount). id keeps the label and the box unique when two jars
-  // show at once (the Done card and the dialog).
-  const tipChoices = id => `<div class="tip-pick"><p class="tip-label" id="${id}">Leave a tip</p>
-      <div class="tips" role="group" aria-labelledby="${id}">${TIPS.map(a => `<a class="btn small tip" href="${SUPPORT_URL}?a=${a}" ${LINK_OUT} data-act="tip" data-value="${a}"><span data-no-i18n>£${a}</span></a>`).join('')}</div>
-      <div class="tip-custom">
-        <label class="tip-custom-lbl" for="${id}-amt">Or enter another amount</label>
-        <div class="tip-custom-row">
-          <span class="tip-custom-cur" aria-hidden="true" data-no-i18n>£</span>
-          <input class="tip-custom-in ip" id="${id}-amt" type="text" inputmode="decimal" autocomplete="off" aria-label="Amount in pounds">
-          <button class="btn small tip" type="button" data-act="tip-custom">Tip</button>
-        </div>
-        <p class="tip-custom-err" role="alert" hidden>Enter an amount between £${TIP_MIN} and £${TIP_MAX}.</p>
-      </div>
-      <p class="note">Each choice opens savegarage.dev in your browser.</p></div>`;
-  // VIP (1.60.0): the VIP role on the CloudSix Discord, sold on savegarage.dev/vip, under the tips as another way to
-  // support. A link like the tips (it opens in the player's browser, and counts as following one); it unlocks nothing
-  // here and speeds nothing up, and the block says so. The wording is the site's VIP page's.
-  const VIP_URL = 'https://savegarage.dev/vip';
-  const vipChoice = id => `<div class="vip-pick" role="group" aria-labelledby="${id}"><p class="tip-label" id="${id}">Or get VIP</p>
-      <p class="vip-text">VIP on the CloudSix Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.</p>
-      <p class="vip-text">It’s a way to support CloudSix: it doesn’t speed up decryption or change any queue.</p>
-      <div class="row"><a class="btn small vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div></div>`;
+  // the tip block: CloudSix's own Bitcoin address, copied with one button. The address is the one the send unlock uses
+  // (PAY_ADDRESS, above), so every payment reaches the same wallet; no third-party page is opened and no card details
+  // are asked for. id keeps the label unique when the card and the dialog both show a copy.
+  const cryptoChoice = id => `<div class="crypto-pick" role="group" aria-labelledby="${id}">
+      <p class="tip-label" id="${id}">Tip with Bitcoin</p>
+      <p class="crypto-text">Send any amount of Bitcoin to this address. It goes straight to CloudSix’s wallet, with no card and no third party.</p>
+      <div class="pay-addr"><code data-no-i18n>${PAY_ADDRESS}</code><button class="btn small" type="button" data-act="copy-pay">${ic('copy')}Copy address</button></div>
+      <p class="note">Tipping is optional, and every feature stays free.</p></div>`;
   const SUPPORT_LEAD = 'CloudSix is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.';
   // the Done screen's card, under the success message: quiet (no primary button, nothing lit), and it blocks nothing
   const supportCard = () => `<section class="panel support-card" aria-labelledby="support-card-h">
       <div class="support-head">${heartMark}<div class="support-text"><h2 class="h3" id="support-card-h">Support CloudSix</h2>
         <p class="detail">CloudSix is made and run by HGM, with the contributors who open pull requests. If it helped you, a tip keeps it going.</p></div></div>
-      ${tipChoices('tip-label-card')}</section>`;
+      ${cryptoChoice('tip-label-card')}</section>`;
   // an occasional, dismissible line on the Edit home: shown to a returning player at most once per version, never on a
   // first run, never while a job runs, and not in a version whose send-back question has already come up. Opening
   // Support, or Dismiss, settles it for this version. It blocks nothing and interrupts no edit or transfer.
@@ -28818,9 +28795,8 @@
       <p class="support-nudge-text"><strong>Support CloudSix</strong> <span>CloudSix is made and run by HGM, with the contributors who open pull requests. If it helped you, a tip keeps it going.</span></p>
       <button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support</button>
       <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
-  // the dialog's content: 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version
-  // question after a send-back, whose Support CloudSix turns it into the panel and whose Get VIP opens
-  // savegarage.dev/vip in the browser (and closes it, as a tip link does). data-first: where the keyboard starts
+  // the dialog's content: 'panel', the crypto tip (from the pill, the footer and Help), or 'ask', the once-per-version
+  // question after a send-back, whose Support CloudSix turns it into the panel. data-first: where the keyboard starts
   // ("Not now" when it asks, so a stray Enter only closes it)
   function supportBody(mode) {
     const head = `<div class="support-head">${heartMark}<h2 id="support-title" tabindex="-1"${mode === 'panel' ? ' data-first' : ''}>Support CloudSix</h2></div>
@@ -28829,7 +28805,7 @@
         <p class="support-done">${ic('check-circle')}<span>Your save is back on the PS5</span></p>${head}
         <div class="dialog-actions"><button class="btn primary" type="button" data-act="support-open">${ic('heart')}Support CloudSix</button>
           <button class="btn" type="button" data-act="support-later" data-first>Not now</button></div></div>`;
-    return `<div class="dialog-box">${head}${tipChoices('tip-label-dialog')}
+    return `<div class="dialog-box">${head}${cryptoChoice('tip-label-dialog')}
         <div class="dialog-actions"><button class="btn" type="button" data-act="support-close">Close</button></div></div>`;
   }
   // the dialog is in the page only while it is open (a <dialog> at the end of <body>), so nothing of it is left closed
@@ -28924,37 +28900,16 @@
     savePrefs({...prefs(), asked: S.state.version});
     openSupport('ask');
   }
-  // the typed custom amount: a plain number from £1 to £1000 (up to two decimal places). Valid, it opens the website's
-  // custom tip in the player's browser, where Stripe takes the amount; invalid, it shows the hint and stays put. Nothing
-  // about the save or the player ever leaves.
-  function supportTip(btn) {
-    const wrap = btn.closest('.tip-pick'), input = wrap?.querySelector('.tip-custom-in'), err = wrap?.querySelector('.tip-custom-err');
-    const raw = (input?.value || '').trim().replace(/^£\s*/, ''), amt = Number(raw);
-    if (!/^\d+(\.\d{1,2})?$/.test(raw) || !(amt >= TIP_MIN && amt <= TIP_MAX)) {
-      if (err) err.hidden = false;
-      if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
-      return;
-    }
-    if (err) err.hidden = true;
-    if (input) input.removeAttribute('aria-invalid');
-    supportSeen();
-    const a = document.createElement('a');
-    a.href = `${SUPPORT_URL}?a=custom`; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    document.body.append(a); a.click(); a.remove();
-    if (btn.closest('dialog')) setTimeout(supportClose);
-  }
-
   // ---- The update prompt (1.49.0). When CloudSix finds a newer version (the engine checks at start-up and every 6
-  // hours while Update automatically is on, and when asked), this dialog says so once per page: the version, its release
-  // notes and what to do. Update and restart gets the version ready (POST /api/update/install: the engine downloads it
-  // and makes the same signature and checksum checks as ever, even with automatic updates off, because the user chose
-  // it) and then starts CloudSix again to install it, as Restart now does. Later puts it off until CloudSix is
-  // started again (this browser session: sessionStorage); Skip this version (config.json skipVersion) stops it coming
-  // up, downloading or installing on its own until a newer one is out. A copy that can't update itself (a source checkout,
-  // a folder it can't write, a version that needs a new runtime) offers the release page instead. The masthead's version
-  // pill and the footer open it at any time. Never in the savegarage.dev demo (window.SG_DEMO, and no state.update).
-  // The notes are GitHub's release text as plain text (GET /api/update/notes): shown through mdBlocks, which escapes
-  // everything and keeps a few markdown forms; only https links become links, and they open in the browser.
+  // hours while Update automatically is on), this dialog says so once per page: the version and what to do. Update and
+  // restart gets the version ready (POST /api/update/install: the engine downloads it and makes the same signature and
+  // checksum checks as ever, even with automatic updates off, because the user chose it) and then starts CloudSix again
+  // to install it, as Restart now does. Later puts it off until CloudSix is started again (this browser session:
+  // sessionStorage); Skip this version (config.json skipVersion) stops it coming up, downloading or installing on its
+  // own until a newer one is out. A copy that can't update itself (a source checkout, a folder it can't write, a
+  // version that needs a new runtime) offers the download page instead. The masthead's version pill and the footer open
+  // it at any time. Never in the savegarage.dev demo (window.SG_DEMO, and no state.update). There is no manual
+  // "Check for updates" and no release notes in the page: updates arrive on their own.
   const UPD_LATER = 'save-garage-update-later';       // sessionStorage: the version Later put off
   const updLater = () => { try { return sessionStorage.getItem(UPD_LATER); } catch { return null; } };
   const UPD_WHY_NOT = {
@@ -28964,80 +28919,7 @@
     runtime: 'This version needs a newer Python than the one this copy came with, so it has to be downloaded by hand. Download it from the release page.',
     final: 'This version didn’t start on this computer, so CloudSix went back to the version you have. Download it from the release page to install it by hand.',
     other: 'This copy can’t update itself. Download the new version from the release page.'};
-  const safeUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' && !x.username && !x.password; } catch { return false; } };
-  // inline markdown: **bold**, `code`, [text](https://...) and bare https addresses. Escaped piece by piece.
-  function mdInline(t) {
-    const re = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^()\s]+)\)|(https:\/\/[^\s<>()"']*[^\s<>()"'.,;:!?])/g;
-    let out = '', i = 0, m;
-    while ((m = re.exec(t))) {
-      out += esc(t.slice(i, m.index));
-      i = re.lastIndex;
-      if (m[1] != null) out += `<strong>${mdInline(m[1])}</strong>`;
-      else if (m[2] != null) out += `<code>${esc(m[2])}</code>`;
-      else if (m[3] != null) out += safeUrl(m[4]) ? `<a href="${esc(m[4])}" ${LINK_OUT}>${esc(m[3])}</a>` : esc(m[3]);
-      else out += safeUrl(m[5]) ? `<a href="${esc(m[5])}" ${LINK_OUT}>${esc(m[5])}</a>` : esc(m[5]);
-    }
-    return out + esc(t.slice(i));
-  }
-  // block markdown: headings, paragraphs, bullet and numbered lists (one level of nesting) and quotes as paragraphs;
-  // rules are dropped and anything else is text
-  function mdBlocks(text) {
-    const out = [];
-    let para = [], list = null;
-    const endPara = () => { if (para.length) out.push(`<p>${mdInline(para.join(' '))}</p>`); para = []; };
-    const endList = () => {
-      if (list) out.push(`<ul>${list.map(it => `<li>${mdInline(it.text)}${it.sub.length ? `<ul>${it.sub.map(x => `<li>${mdInline(x)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>`);
-      list = null;
-    };
-    for (const raw of String(text || '').slice(0, 20000).split('\n')) {
-      const line = raw.replace(/\t/g, '    ').trimEnd();
-      let m;
-      if (!line.trim()) { endPara(); continue; }
-      if (/^\s{0,3}([-*_])(\s*\1){2,}$/.test(line)) { endPara(); endList(); continue; }
-      if ((m = /^\s{0,3}#{1,6}\s+(.*?)(\s+#+)?$/.exec(line))) { endPara(); endList(); out.push(`<h3>${mdInline(m[1])}</h3>`); continue; }
-      if ((m = /^(\s*)(?:[-*+]|\d{1,3}[.)])\s+(.*)$/.exec(line))) {
-        endPara();
-        list ||= [];
-        if (m[1].length >= 2 && list.length) list[list.length - 1].sub.push(m[2]);
-        else list.push({text: m[2], sub: []});
-        continue;
-      }
-      if (list && /^\s{2,}\S/.test(line)) {                // a list item that goes on over another line
-        const it = list[list.length - 1];
-        if (it.sub.length) it.sub[it.sub.length - 1] += ' ' + line.trim(); else it.text += ' ' + line.trim();
-        continue;
-      }
-      endList();
-      para.push(line.trim().replace(/^>\s?/, ''));
-    }
-    endPara(); endList();
-    return out.join('');
-  }
-  // the notes for the prompt: the first sentence as its headline (the rest of that paragraph says how to install, which
-  // the prompt does), and the rest without the Downloads section
-  function updNotesParts(text) {
-    const lines = String(text || '').split('\n');
-    let lead = '', i = 0;
-    while (i < lines.length && !lines[i].trim()) i++;
-    if (i < lines.length && !/^\s*(#|[-*+]\s|\d{1,3}[.)]\s|>)/.test(lines[i])) {
-      const start = i;
-      while (i < lines.length && lines[i].trim() && !/^\s*#/.test(lines[i])) i++;
-      lead = lines.slice(start, i).map(l => l.trim()).join(' ');
-      lead = (/^(.+?[.!?])(?=\s+[A-Z*“"'(]|$)/.exec(lead) || [, lead])[1];
-      if (lead.length > 320) lead = lead.slice(0, 320).replace(/\s+\S*$/, '') + '…';
-    }
-    const rest = [];
-    let skip = 0;                                         // inside the Downloads section: its heading's level
-    for (const l of lines.slice(i)) {
-      const h = /^\s{0,3}(#{1,6})\s+(.*)$/.exec(l);
-      if (h && skip && h[1].length <= skip) skip = 0;
-      if (h && /^downloads?\b/i.test(h[2].replace(/[*_`]/g, '').trim())) { skip = h[1].length; continue; }
-      if (!skip) rest.push(l);
-    }
-    return {lead, body: rest.join('\n').trim()};
-  }
-
-  let updDlg = null, updFrom = null, updNotes = null, updNotesFor = null, updOnItsOwn = false;
+  let updDlg = null, updFrom = null, updOnItsOwn = false;
   // what the prompt shows for state.update u
   function updMode(u) {
     if (S.restarting || u.restarting) return 'restarting';
@@ -29064,17 +28946,6 @@
     const sub = mode === 'current' ? `You have version ${u.current}. ${updChecked(u)}`.trim() : `You have version ${u.current}.`;
     return `<div class="upd-head${isNew ? ' is-new' : ''}${mode === 'current' ? ' is-ok' : ''}"><span class="porthole" aria-hidden="true">${ic(icon)}</span>
         <div class="upd-title"><h2 id="upd-title" tabindex="-1">${esc(title)}</h2><p class="upd-sub" id="upd-sub">${esc(sub)}</p></div></div>`;
-  }
-  function updNotesHtml(u, mode) {
-    if (['current', 'checking', 'check_failed'].includes(mode)) return '';
-    const link = typeof u.notes === 'string' && u.notes.startsWith(RELEASES + '/') ? u.notes : RELEASES;
-    const all = `<a class="upd-all" href="${esc(link)}" ${LINK_OUT}>${ic('external', 1)}Full release notes on GitHub</a>`;
-    const n = updNotes && updNotes.version === u.latest ? updNotes : null;
-    if (!n) return `<p class="note">${updNotesFor === u.latest ? 'The release notes are on GitHub.' : 'Loading the release notes…'} ${all}</p>`;
-    const {lead, body} = updNotesParts(n.notes);
-    return `${lead ? `<p class="upd-lead" dir="auto" data-no-i18n>${mdInline(lead)}</p>` : ''}
-      ${body ? `<div class="upd-notes" role="region" tabindex="0" aria-label="What’s new in ${esc(u.latest)}"><div dir="auto" data-no-i18n>${mdBlocks(body)}</div></div>` : ''}
-      <p class="upd-links">${all}</p>`;
   }
   function updLive(u, mode) {
     const pct = u.total > 0 && u.progress >= 0 ? Math.min(100, Math.floor(100 * u.progress / u.total)) : null;
@@ -29112,10 +28983,10 @@
       status = `<div class="upd-progress"><div class="bar"><span></span></div></div>`;
       actions = close;
     } else if (mode === 'check_failed') {
-      status = `<p class="upd-why">CloudSix couldn’t reach GitHub. It keeps working on the version you have.</p>`;
-      actions = `<button class="btn primary" type="button" data-act="update-check">Try again</button>` + close;
+      status = `<p class="upd-why">CloudSix couldn’t reach GitHub. It keeps working on the version you have, and checks again on its own.</p>`;
+      actions = close;
     } else {
-      actions = `<button class="btn" type="button" data-act="update-check">${ic('refresh')}Check again</button>` + close;
+      actions = close;
     }
     return `<div class="upd-state">${status}</div>${actions ? `<div class="dialog-actions">${actions}</div>` : ''}`;
   }
@@ -29125,13 +28996,12 @@
         ${u.mode === 'install' ? `<label class="toggle small"><input type="checkbox" role="switch" data-act="update-auto" ${auto ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Update automatically</label>` : ''}
         <p class="upd-safe">${ic('lock')}<span>Every update is signed by the maintainer and checked before it installs. Your saves, backups and sign-in are never touched.</span></p>`;
   }
-  // the parts of the open dialog, each drawn again only when it changes (the notes keep their scroll, the keyboard its place)
+  // the parts of the open dialog, each drawn again only when it changes (the keyboard keeps its place)
   function updRender() {
     const d = updDlg, u = S.state?.update;
     if (!d || !u) return;
     const mode = updMode(u);
-    if (u.latest && updIsNew(u) && updNotesFor !== u.latest) updLoadNotes(u.latest);
-    const parts = {head: updHead(u, mode), notes: updNotesHtml(u, mode), live: updLive(u, mode), foot: updFoot(u, mode)};
+    const parts = {head: updHead(u, mode), live: updLive(u, mode), foot: updFoot(u, mode)};
     const focused = d.contains(document.activeElement) ? document.activeElement.dataset?.act || (document.activeElement.id === 'upd-title' ? '#title' : null) : null;
     let redrawn = false;
     for (const [k, html] of Object.entries(parts)) {
@@ -29150,10 +29020,6 @@
       (focused === '#title' ? d.querySelector('#upd-title') : d.querySelector(`[data-act="${focused}"]:not(:disabled)`) || d.querySelector('#upd-title'))?.focus({preventScroll: true});
     }
   }
-  function updLoadNotes(v) {
-    updNotesFor = v;
-    api('/api/update/notes').then(n => { if (n && n.version === v) updNotes = n; }).catch(() => {}).finally(() => updRender());
-  }
   // onItsOwn: the prompt came up by itself (a new version); closing it then counts as Later
   function openUpdate(onItsOwn, from) {
     if (updDlg) { updRender(); return; }
@@ -29166,7 +29032,7 @@
     d.setAttribute('aria-describedby', 'upd-sub');
     // the parts: the version, the notes, what is happening with what to do (kept in view while the notes scroll past),
     // and the setting and the reassurance
-    d.innerHTML = `<div class="dialog-box"><div data-upd="head"></div><div class="upd-body" data-upd="notes"></div><div class="upd-now" data-upd="live"></div><div class="upd-foot" data-upd="foot"></div><p class="vh upd-say" aria-live="polite"></p></div>`;
+    d.innerHTML = `<div class="dialog-box"><div data-upd="head"></div><div class="upd-now" data-upd="live"></div><div class="upd-foot" data-upd="foot"></div><p class="vh upd-say" aria-live="polite"></p></div>`;
     d.addEventListener('close', () => {
       const u = S.state?.update, back = updFrom;
       if (updOnItsOwn && u && updIsNew(u) && !S.updWant && !S.restarting) { try { sessionStorage.setItem(UPD_LATER, u.latest); } catch { /* private mode */ } }
@@ -30438,18 +30304,12 @@
         .catch(e => problemToast(e, {title: PB_SETTING})).finally(() => { S.updAuto = null; renderUpdate(); updRender(); });
       return;
     }
-    if (a === 'tip' || a === 'vip') {           // a link to savegarage.dev (a tip, or VIP): it opens in the browser as it is
-      supportSeen();
-      if (b.closest('dialog')) setTimeout(supportClose);
-      return;
-    }
     if (b.tagName === 'A') return;
     e.preventDefault();
     if (a === 'support') { openSupport('panel', b); return; }   // the masthead pill, the footer link, Help's button
-    if (a === 'support-open') { supportPanel(); return; }       // the question's Support CloudSix: the tip choices
+    if (a === 'support-open') { supportPanel(); return; }       // the question's Support CloudSix: the tip
     if (a === 'support-later' || a === 'support-close') { supportClose(); return; }
     if (a === 'support-nudge-dismiss') { const v = S.state?.version; if (v) savePrefs({...prefs(), nudged: v}); b.closest('.support-nudge')?.remove(); return; }
-    if (a === 'tip-custom') { supportTip(b); return; }
     if (a === 'art-preview') { openLightbox(b.dataset, b); return; }
     if (a === 'cloud-check') { S.localError = null; cloudMount(true); return; }
     if (a === 'wdc-hide') { if (S.wdc) S.wdc.hidden = S.wdc.sig; wdcDraw(); return; }
@@ -30594,12 +30454,6 @@
     if (a === 'choose-account') { act('/api/choose-account', {owner: b.dataset.owner, ...(b.dataset.title ? {title: b.dataset.title} : {})}); return; }
     if (a === 'cancel') { act('/api/cancel'); return; }
     if (a === 'line-skip') { act('/api/line/skip'); return; }    // leave the CloudSix line: a fallback does the job
-    if (a === 'update-check') {                 // checks now, and the prompt shows what it finds
-      if (!updDlg) openUpdate(false, b);
-      S.updErr = null;
-      api('/api/update/check', {}).then(u => { if (S.state) { S.state.update = u; renderUpdate(); } }).catch(e => { S.updErr = e.code || 'internal'; updRender(); });
-      return;
-    }
     if (a === 'update-open') { openUpdate(false, b); return; }
     if (a === 'update-go') { updGo(); return; }
     if (a === 'update-close') { updDlg?.close(); return; }
@@ -30614,7 +30468,7 @@
       const v = S.state?.update?.latest;
       if (!v) return;
       S.updWant = null;
-      api('/api/update/settings', {skip: v}).then(u => { if (S.state) S.state.update = u; updDlg?.close(); renderUpdate(); toast(`Skipped ${v}. Check for updates shows it again.`); })
+      api('/api/update/settings', {skip: v}).then(u => { if (S.state) S.state.update = u; updDlg?.close(); renderUpdate(); toast(`Skipped ${v}. A newer version will ask again.`); })
         .catch(e => { S.updErr = e.code || 'internal'; updRender(); });
       return;
     }
