@@ -1,9 +1,9 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The Custom Outfit Editor (Save Garage feature module, the Wardrobe and gear section's "Outfit editor" part,
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""The Custom Outfit Editor (CloudSix feature module, the Wardrobe and gear section's "Outfit editor" part,
 experimental): read what each character wears and holds in its 11 saved-outfit slots, and rewrite one or more of those
 slots with a chosen list of garments, a name label and the flag.
 
-TESTED ON A PS5 (Discord, 5 Dec 2026, Save Garage 1.50.0): pxrpxo added a police belt and gloves to Lucia's bunny
+TESTED ON A PS5 (Discord, 5 Dec 2026, CloudSix 1.50.0): pxrpxo added a police belt and gloves to Lucia's bunny
 pyjamas (Overnight Charges) with the editor and wore the outfit in the game (photo of the TV): "that fit is just default
 pyjamas outfit that was added last update, but i added police belt and gloves", "all within save garages app". Which
 belt and gloves isn't known: if they were the police duty belt ccffceef and the black gloves e91b96f1, an unowned
@@ -94,7 +94,7 @@ UNOWNED: A PIECE THE CHARACTER DOESN'T OWN AND CAN'T BE GIVEN (1.51.0, experimen
   refusals), not_compatible, bad_state and slot_clash are checked as before. Not tested on a PS5: such an outfit is a
   part of a game outfit, which no PS5 has shown yet.
 
-  PIECES ONLY AN OWNER CAN WEAR (1.57.0, outfits.py): a garment of the game's item database that Save Garage can't
+  PIECES ONLY AN OWNER CAN WEAR (1.57.0, outfits.py): a garment of the game's item database that CloudSix can't
   give (outfits.owned_only: the shop's Body Armor vest and its colours) gets no pass from a whole outfit while the
   character doesn't own it, so it is 'unowned_garment' (or 'unwritten_garment' with the slot's allowUnwritten): Lucia's
   Cartel Heist with her vest, which she hadn't bought, never showed. A bundled or story outfit without such pieces
@@ -134,7 +134,7 @@ TIGHTS UNDER UNDERWEAR (1.57.0, check() and the page's picker)
   undies, two tights, and leggings (basebottomssports, drawn on the trousers' layers) with either, which no game outfit
   wears. Jason's basebottomstights leggings aren't in TIGHTS: no game outfit on his body (mr1) shows the layering. Sent to
   the page as 'pieceLayers' ([TIGHTS, UNDIES]), so the picker keeps the tights when underwear is put on (and the other
-  way round). Not tested on a PS5 through Save Garage.
+  way round). Not tested on a PS5 through CloudSix.
 
 TRY ON: OTHER CHARACTERS' PIECES (1.53.1, experimental, not tested on a PS5)
   items.TRY_ON lists pieces of other characters' clothes the page's picker offers to try on (the Costume Bondage suit
@@ -182,7 +182,7 @@ WHAT IT CHANGES
 
 REFUSED (FeatureError, nothing written)
   outfits_layout (with .detail), bad_request, bad_hash, bad_state, bad_label, hides_outfit, slot_clash, not_offered (not an outfit slot),
-  slot_unknown (1.53.0: a slot Save Garage doesn't know, outfits.py UNKNOWN SLOTS, set to anything but empty; emptying
+  slot_unknown (1.53.0: a slot CloudSix doesn't know, outfits.py UNKNOWN SLOTS, set to anything but empty; emptying
   it is allowed, experimental), slot_worn (the slot is the
   character's ActiveOutfitSlot: the game usually wears a copy in its own slot, but can wear a saved outfit directly, as
   Lucia's "Crime Wave" in game-written saves; the outfit being worn is never rewritten), not_compatible, too_many_kits,
@@ -245,7 +245,7 @@ for _o in D.OUTFITS:
 # BARE_PIECES (1.56.0): every garment the game's Nudist (bare) outfits use, both flags and both characters (hex). An
 # outfit here that holds one relies on a bare/undressed look. A GTA VI game update whose note says it "fixed an issue
 # causing player character models to become invisible" has, by several reports since, stopped such looks showing in the
-# game and dropped them from the wardrobe. Save Garage only ever writes the game's own Nudist costume garments (a whole
+# game and dropped them from the wardrobe. CloudSix only ever writes the game's own Nudist costume garments (a whole
 # bundled outfit, so nothing unowned), not a fabricated invisible component value, so a normal outfit (no bare piece) is
 # untouched; the page warns on the ones that hold a bare piece. Not tested on a PS5 on the updated game.
 BARE_PIECES = sorted({g for _o in D.OUTFITS if _o.get('name') == 'Nudist' and _o['who'] in WHO for g, _ in _o['kits']})
@@ -358,7 +358,7 @@ class _Evidence:
         self.states = {}
         self.whole = set()                                      # exact (kits, label, flag) records the game or a bundle has
         self.whole_kits = set()                                 # the same, garments only: a whole outfit of the game's
-        # the outfit slots Save Garage doesn't know (outfits.py UNKNOWN SLOTS): no game wrote them as far as anything
+        # the outfit slots CloudSix doesn't know (outfits.py UNKNOWN SLOTS): no game wrote them as far as anything
         # shows, so their garments, states and records are no evidence, and only a clear may be written there
         self.unknown = {slot for slot, (kits, label, flag) in self.recs.items()
                         if slot in O.OUTFIT_SLOTS and not label and (kits or flag)}
@@ -610,7 +610,7 @@ def read(b):
     garment's StateNames in the evidence), 'owned' (the garments in its wardrobe, None when it can't be read) and
     'wholeOutfits' (the garment lists of the game's own outfits, UNOWNED), 'untested' (Evidence.untested),
     'modelStates' (Evidence.model_states), 'guessStates' (Evidence.guesses), 'unknown' and 'pieces' per slot and
-    'unknownSlots' ([{'slot', 'number', 'pieces'}]: the slots Save Garage doesn't know, outfits.py UNKNOWN SLOTS, which
+    'unknownSlots' ([{'slot', 'number', 'pieces'}]: the slots CloudSix doesn't know, outfits.py UNKNOWN SLOTS, which
     can only be emptied), and 'problem'/'problemDetail' when PlayerSavedOutfits can't be edited at all. 'trunkPieces'
     (1.53.0): the garments Saved Outfits takes off and a car trunk keeps (outfits.trunk_ids), for the page's tip. 'maskPieces'
     (1.55.0): those that are masks or face covers (outfits.mask_ids), for the page's car trunk tip (MASK TIP). 'layers'
@@ -804,7 +804,7 @@ def _whole(ev, si, kits):
     slot's own record holds already in this save (KEPT PIECES)."""
     have = {g for g, _ in kits}
     out = {g for w in ev.whole_kits if w and have.issuperset(w) for g in w}
-    # 1.57.0: a piece only an owner can wear (outfits.OWNED_ONLY's kind: an item-database garment Save Garage can't
+    # 1.57.0: a piece only an owner can wear (outfits.OWNED_ONLY's kind: an item-database garment CloudSix can't
     # give) gets no pass from a whole outfit while the character doesn't own it: an outfit holding it didn't show
     out = {g for g in out if not (ev.inv_ok and g not in ev.owned and O.owned_only(g, ev.who))}
     return out | (have & {g for g, _ in ev.recs.get(si, ((), 0, 0))[0]})

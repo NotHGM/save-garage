@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Experimental "Story fixes": repair a known story softlock in the save's story flow (Save Garage feature module, shown
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Experimental "Story fixes": repair a known story softlock in the save's story flow (CloudSix feature module, shown
 in the Completion tab next to Missed events). Story mode only. One fix so far.
 
 RAUL WON'T CALL LUCIA (Chapter 4, 'raulCall')

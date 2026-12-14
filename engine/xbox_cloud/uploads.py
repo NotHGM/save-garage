@@ -73,7 +73,7 @@ def same_target(a,b):
 # 1.57.0 (roxxiee.5oh, Discord, 10 Dec 2026): when another device holds the cloud's lock (AcquireLock: HTTP 409, service
 # code 2019, "locked by another client"), a send waits and asks again with the same lock id: these seconds between tries,
 # 3 minutes in all, or what the answer's Retry-After asks for (5 s to 2 minutes). How long the cloud keeps a lock nobody
-# gives back is not known; this only covers a game that closes, or a lock that ends, while Save Garage waits.
+# gives back is not known; this only covers a game that closes, or a lock that ends, while CloudSix waits.
 LOCK_WAITS=(30,30,60,60)
 
 

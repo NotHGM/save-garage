@@ -1,9 +1,9 @@
 """1.57.0 WEAPON TYPES (Discord, "Can someone help me please": a player asked how to add Donnie's revolver and couldn't
-find it). Save Garage offered it as Donnie's H&L .38, but only under Wardrobe and gear, Weapon parts, after picking the
+find it). CloudSix offered it as Donnie's H&L .38, but only under Wardrobe and gear, Weapon parts, after picking the
 H&L .38, and a search for "revolver" found nothing.
 
 Checked here:
-- engine/weapontypes.py (tools/gen_weapontypes.py, from the game's item database): every weapon Save Garage offers has
+- engine/weapontypes.py (tools/gen_weapontypes.py, from the game's item database): every weapon CloudSix offers has
   a type, and a weapon variant has its gun's (the H&L .38 and Donnie's H&L .38 are revolvers); the catalogue the page
   gets carries it ('wt') with the game's own words ('ww');
 - the Guns tab (guns.read): every weapon it lists has a type, and its new Character and edition weapons list offers

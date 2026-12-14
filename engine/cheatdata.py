@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 #
 # The cheat mapping below (61 of the 62 rows: each cheat's name, its id in the save's unlock lists, its challenge
 # tracker and its button sequence) is from EizoVoid's GTA-VI-61-CheatCodes-Unlocker (formerly GTA-VI-Early-Cheats),

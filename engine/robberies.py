@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Robbery lines of the 100% checklist: BANK JOBS / PAYDAY LOAN JOBS / SMASH 'N' GRABS / STICK UPS FULLY COMPLETED,
-VAULTS HIT, and the Robberies page's CONVENIENCE STORES / LIQUOR STORES: LOCATIONS FULLY HIT (Save Garage feature
+VAULTS HIT, and the Robberies page's CONVENIENCE STORES / LIQUOR STORES: LOCATIONS FULLY HIT (CloudSix feature
 module). Fast food joints are read, not written (see LIMITS).
 
 WHERE THE GAME KEEPS A LOCATION'S ROBBERY STATE (worked out from 20 saves; see research_notes/checklist-robberies.md)
@@ -79,7 +79,7 @@ EVIDENCE (game-written before -> after; the rules above hold in A0..A6c_as, B7as
     Courage counted on the convenience counter) showed 'liquor stores 13 / 14' in game. So Dutch Courage is the 14th.
     Saves marked by 1.45.0 or earlier have that one count on the convenience stores: apply() moves it back when
     Dutch Courage is among the locations chosen (the liquor stores line, stickups 'convenience_liquor', its id).
-    Checked on the owner's saves: a save an earlier Save Garage marked has Dutch Courage 0x80080, the convenience
+    Checked on the owner's saves: a save an earlier CloudSix marked has Dutch Courage 0x80080, the convenience
     counter at 72 (71 table stores + Dutch Courage) and the liquor counter at 13 with 14 flagged, exactly this miscount;
     every game-written save has each counter equal to its flagged stores.
   * Fast food joints: 23 on the Robberies page. 21 are the places of the Discovery categories 'fastfood' (a3855b81, 5)
@@ -132,7 +132,7 @@ LINE CHECKS (read: lines[*].typesMin / typesMax / typesConsistent, locationsCons
     smashngrabsrobbery = jewelry + pawn, robbedvaultsunique = the four banks' robbedvaultsunique; STICK UPS between
     convenience + liquor + fast food and that plus the types that are 0 in every game-written save (delis, gun shops,
     electronics, bars, barbers, tattoo parlours, ATMs). All of them
-    hold in the owner's 25 distinct saves (game-written and Save Garage edits), the 20 research saves and the mega
+    hold in the owner's 25 distinct saves (game-written and CloudSix edits), the 20 research saves and the mega
     save. (Up to 1.45.0 the STICK UPS range allowed clothing instead of fast food; the narrower range is checked on
     a 62% game-written save and the saves of one player, not yet on the research saves.) The 100% save fails four
     (22 for 2, 7 for 2, 34 for 4, 50 for 8 to 11) and VAULTS HIT (8 for 5): its lines

@@ -1,5 +1,5 @@
-/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE. */
-/* Save Garage: Vice City at blue hour. Night-indigo surfaces, one warm light (the magenta-to-orange sunset) that means
+/* CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE. */
+/* CloudSix: Vice City at blue hour. Night-indigo surfaces, one warm light (the magenta-to-orange sunset) that means
    "do this" or "this is yours", a cool colour each for Lucia and Jason, road signs for risk, and neon tubes that stay
    visible unlit glass until something is selected, raised or edited. Every value comes from tokens.css (the design
    system, loaded first); this file applies it to the app. The class names are the app's own (the page's scripts and its
@@ -842,7 +842,7 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 
 /* 1.57.0 (playas): Play as another character on the Edit step's main view (app.js paCard), lit in Lucia's colour under
    "What do you want to change?", and its sheet (paBody): the characters as round initials (the game has no portraits of
-   them in Save Garage), each in a colour of its own, a radio tile per character and one main action */
+   them in CloudSix), each in a colour of its own, a radio tile per character and one main action */
 .pa-card {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sg-space-4) var(--sg-space-5);
   margin-block-end: var(--sg-space-4); padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-lg);
@@ -3016,7 +3016,7 @@ details.sr h4 { margin: var(--sg-space-5) 0 var(--sg-space-2); font-size: calc(v
 .upd-actions .toggle .track { transform: scale(.8); margin-inline: -.25rem; }
 .upd-actions .toggle input { width: 2.2rem; height: 1.3rem; }
 
-/* ================================================================ credits: the projects Save Garage is built on and the people
+/* ================================================================ credits: the projects CloudSix is built on and the people
    who helped (issue #36), then the images, fonts and icons */
 .credits { display: grid; gap: var(--sg-space-7); }
 /* the projects: a card each, the name linking to its repository */
@@ -3532,7 +3532,7 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
   .plat-pick, .plat-pick::before, .opt-row, .plat-more > summary::before { transition: none; }
 }
 
-/* ================================================================ Support Save Garage (1.37.0): the heart pill beside Help, the
+/* ================================================================ Support CloudSix (1.37.0): the heart pill beside Help, the
    Support dialog (a real modal <dialog>: the page under it is inert, Tab goes round its controls, Escape and a click
    outside it close it), the tip choices, the quiet card on the Done screen and the footer link. Nothing here glows: the
    heart is flamingo text colour, the choices are secondary pills, and the only sunset fill is the question's one primary. */
@@ -5672,7 +5672,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 /* EXPCODES' FORK: a part from another car can be clicked */
 [data-ge3d-host] canvas { cursor: crosshair; }
 
-/* ==== gtr: Garage Trunk Editor (Save Garage native blue-hour styling) ==== */
+/* ==== gtr: Garage Trunk Editor (CloudSix native blue-hour styling) ==== */
 .gtr-wrap { display: grid; grid-template-columns: minmax(230px, 280px) minmax(0, 1fr); gap: 1rem; align-items: start; }
 @media (max-width: 900px) { .gtr-wrap { grid-template-columns: 1fr; } }
 .gtr-rail { min-width: 0; background: var(--sg-surface-1, #1a1734); border: 1px solid var(--sg-border-1, rgba(255,255,255,.09)); border-radius: 14px; padding: .55rem; display: grid; gap: .35rem; max-height: 74vh; overflow-y: auto; }
@@ -5799,7 +5799,7 @@ input.gtr-val[type="number"] { width: 92px; min-width: 0; max-width: 92px; flex:
 @media (max-width: 52rem) { .tp3d { height: clamp(28rem, 82vh, 48rem); } .tp3d-under { grid-template-columns: minmax(0, 1fr); } }
 /* ==== end m3d ==== */
 
-/* 1.58.0 (GitHub #306): a save's own name and note, kept only in Save Garage on this computer. The name sits next to the
+/* 1.58.0 (GitHub #306): a save's own name and note, kept only in CloudSix on this computer. The name sits next to the
    game's mission title (a quiet pill: the player's words, not the game's); the note under it, two lines at most where
    space is short; the form on the save's card on the Edit step. */
 .sn-name { display: inline-flex; align-items: center; width: max-content; max-width: 100%; padding: .05rem .5rem; border-radius: var(--sg-radius-pill);

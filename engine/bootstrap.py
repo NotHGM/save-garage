@@ -1,15 +1,15 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Installs an update engine/updater.py staged. engine/main.py calls run() first thing on a normal start, before any of
 the app's own modules are imported, so no file is replaced under running code.
 
 Only an installable build (updater.detect: a Windows, macOS or Linux release laid out as released, not in a git work
-tree) is ever changed, only while automatic updates are on, and only when no other Save Garage using the same data
+tree) is ever changed, only while automatic updates are on, and only when no other CloudSix using the same data
 folder is running (each holds a lock in <data>/update/run) and the web UI's port is free. Downloads, edits and sends run
-inside a running Save Garage, so no job can be running while this installs; "Restart now" in the page is refused while
+inside a running CloudSix, so no job can be running while this installs; "Restart now" in the page is refused while
 one is. Starts are serialised by <data>/update/install.lock.
 
   Windows and macOS: the app files (engine, ui, vendor, docs, README.md, LICENSE, CREDITS.md, requirements.txt,
-  build.json) and the launchers that changed are swapped one by one inside the SaveGarage folder: each new item is
+  build.json) and the launchers that changed are swapped one by one inside the CloudSix folder: each new item is
   first moved next to the one it replaces (<name>.sg-new), then the old one goes to .update/backup and the new one
   takes its name, build.json last. The Python runtime is never touched: only a version with the same runtime installs.
   Linux: the whole folder is swapped by renaming: a copy of the new one goes in next to it (.<name>.incoming), the old
@@ -17,11 +17,11 @@ one is. Starts are serialised by <data>/update/install.lock.
 
 Before the first move a journal is written to <data>/update/journal.json (synced to disk). The new version is then
 started as a child of this process, which waits until its server answers /api/state with the new version
-(HEALTH_TIMEOUT). Then the old version is kept as the backup (Windows and macOS: SaveGarage/.update/previous; Linux:
+(HEALTH_TIMEOUT). Then the old version is kept as the backup (Windows and macOS: CloudSix/.update/previous; Linux:
 .<name>.previous next to the folder) and this process waits for the child and ends with it. If the child exits first or
 doesn't answer in time, everything is moved back and the old version starts in this process; that version is not tried
 again. A start that finds a journal (a power cut or a closed window during the install) puts the old version back the
-same way, unless another Save Garage still runs from the new files, and starts again; putting back is safe to repeat. An
+same way, unless another CloudSix still runs from the new files, and starts again; putting back is safe to repeat. An
 update is tried at most MAX_ATTEMPTS times.
 
 After the swap this process runs from files that have moved, so it imports nothing more until they are back: every
@@ -53,7 +53,7 @@ _seq = itertools.count(1)
 
 def say(msg):
     try:
-        print('Save Garage: ' + msg, flush=True)
+        print('CloudSix: ' + msg, flush=True)
     except Exception:
         pass
 
@@ -133,7 +133,7 @@ def _run(root):
             # another start was installing: if it changed the files or is still at it, this process can't go on with
             # what it has loaded
             if not got:
-                say('another start of Save Garage is still installing an update. Start Save Garage again in a minute.')
+                say('another start of CloudSix is still installing an update. Start CloudSix again in a minute.')
                 _flush()
                 os._exit(1)
             if installed_version(root) != version or os.path.lexists(upd / 'journal.json'):
@@ -141,7 +141,7 @@ def _run(root):
                 restart(layout)
         if _recover(layout, upd) == 'busy':
             if loose:                                       # a mix of two versions, and it can't be put back now
-                say('an update did not finish and another Save Garage still runs. Close it, then start this again.')
+                say('an update did not finish and another CloudSix still runs. Close it, then start this again.')
                 _flush()
                 os._exit(1)
             updater.hold_run_lock(upd)
@@ -161,10 +161,10 @@ def _run(root):
                 _rmtree(upd / 'staged', quiet=True)
                 updater.log(upd, '%s not installed: it was skipped' % st['version'])
             elif updater.others_running(upd):
-                say('%s is ready and installs when no other Save Garage is running.' % st['version'])
-                updater.log(upd, '%s waiting: another Save Garage is running' % st['version'])
+                say('%s is ready and installs when no other CloudSix is running.' % st['version'])
+                updater.log(upd, '%s waiting: another CloudSix is running' % st['version'])
             elif not port_free(*address()):
-                say('%s is ready and installs when no other Save Garage is running.' % st['version'])
+                say('%s is ready and installs when no other CloudSix is running.' % st['version'])
                 updater.log(upd, '%s waiting: web UI port is busy' % st['version'])
             else:
                 _install(layout, upd, st, lock)
@@ -242,7 +242,7 @@ def port_free(host, port):
 
 
 def probe(host, port):
-    """The version a Save Garage at host:port reports on GET /api/state; FORBIDDEN when it answers that this address
+    """The version a CloudSix at host:port reports on GET /api/state; FORBIDDEN when it answers that this address
     may not use it (an --allow list without this computer's --host address); else None."""
     got = answer(host, port)
     if got is None or got is FORBIDDEN:
@@ -252,7 +252,7 @@ def probe(host, port):
 
 
 def answer(host, port):
-    """What a Save Garage at host:port answers on GET /api/state (a dict); FORBIDDEN or None as probe()."""
+    """What a CloudSix at host:port answers on GET /api/state (a dict); FORBIDDEN or None as probe()."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(2)
     try:
@@ -330,7 +330,7 @@ def _check_copy(folder, expected):
 
 
 def _rel_ok(rel):
-    """A journal item: app/<name>, app/build.json or <name> at the top of the SaveGarage folder."""
+    """A journal item: app/<name>, app/build.json or <name> at the top of the CloudSix folder."""
     if not isinstance(rel, str):
         return False
     if rel.startswith('app/'):
@@ -339,7 +339,7 @@ def _rel_ok(rel):
 
 
 class AppPlan:
-    """Windows and macOS: items (paths in the SaveGarage folder). The new ones are copied to .update/incoming, moved
+    """Windows and macOS: items (paths in the CloudSix folder). The new ones are copied to .update/incoming, moved
     next to the ones they replace (<item>.sg-new), then each old one goes to .update/backup and the new one takes its
     name, build.json last. absent: the items that weren't there before, which a rollback removes."""
 
@@ -547,7 +547,7 @@ def journal_ok(j, layout):
 def command(layout):
     """The command that starts the installed version, with this start's options."""
     if layout.flavour == 'linux':
-        return [str(layout.install / 'SaveGarage')] + sys.argv[1:]
+        return [str(layout.install / 'CloudSix')] + sys.argv[1:]
     return [sys.executable, str(layout.root / 'engine' / 'main.py')] + sys.argv[1:]
 
 
@@ -788,7 +788,7 @@ def _install(layout, upd, st, lock):
 
 def _recover(layout, upd):
     """Put back an install that a power cut or a closed window cut short, then start again from the restored files.
-    Returns 'busy' (and leaves it) while another Save Garage runs, which may be the new version itself. Without a
+    Returns 'busy' (and leaves it) while another CloudSix runs, which may be the new version itself. Without a
     journal, tidy what an earlier install left behind."""
     path = upd / 'journal.json'
     if not os.path.lexists(path):

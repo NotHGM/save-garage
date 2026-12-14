@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Car Editor Studio (1.57.0). The feature, from expcodes' fork (github.com/expcodes/save-garage), was ported in with
 permission of the GPL-3.0 licence, like Merge Cars before it.
 
@@ -217,7 +217,7 @@ class StudioWiring(unittest.TestCase):
         self.assertIn('expcodes', css.split('*/')[0])
         self.assertIn('.st {', css)
         self.assertNotIn('mm-refresh', css)            # the fork's developer refresh button stays out
-        self.assertIn('.st-imp', css)                  # Import 3D models (expcodes' fork) is styled in the Save Garage look too
+        self.assertIn('.st-imp', css)                  # Import 3D models (expcodes' fork) is styled in the CloudSix look too
         self.assertIn('<link rel="stylesheet" href="mm-studio-mymods.css" disabled>', (ROOT / 'ui' / 'index.html').read_text('utf-8'))
         self.assertIn('expcodes', (ROOT / 'ui' / 'mm-studio-mymods.css').read_text('utf-8').split('*/')[0])
 

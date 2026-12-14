@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0 (Discord, _sandyyshores_, thread 1581272957617963079, 1.59.5, PS5): adding police looks from Garage > Add a
 car > Police & emergency works and they park in game, but swapping a parked car (Your garages > Change this car >
 Replace > Police & emergency) left every police spec card's Add greyed out: garage.py's replace took no "policeSpec",

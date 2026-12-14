@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0 (slidehelp, Discord aevyre_: "body sliders preview / explain what each slider affects"). The Body sliders card
 (clSliders in ui/app.js) says what each slider changes in the game and what its ends mean:
 - every named slider in engine/bodysliders.json has a line in CL_SL_HELP, and the amounts that line names are the

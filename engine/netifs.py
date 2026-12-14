@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """This device's network interfaces and their addresses, from the C library's getifaddrs() through ctypes: no psutil,
-no ifconfig, no /proc. Written for Save Garage for Android and for iPhone, where psutil isn't available,
+no ifconfig, no /proc. Written for CloudSix for Android and for iPhone, where psutil isn't available,
 gethostbyname_ex(hostname) only knows 127.0.0.1 and /proc/net is closed to apps, but it works on any Linux, macOS or BSD.
 The engine uses it only when asked (app.NETIFS: SAVEGARAGE_NETIFS=1, or Python on Android or iOS).
 

@@ -1,10 +1,10 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // Colour vision: a set of interface colours for protanopia, deuteranopia or tritanopia, or high contrast, chosen from
 // the Colours button in the top bar (ui/colour-vision.css holds the sets). The choice goes on <html> as data-cv and is
 // kept in this browser's localStorage, as the language is (save-garage-colour-vision). With no choice kept, a system
 // that asks for more contrast (prefers-contrast: more) gets High contrast, and Default otherwise; choosing Default
-// keeps Default whatever the system asks. Reset to default forgets the choice. Only Save Garage's own colours change:
+// keeps Default whatever the system asks. Reset to default forgets the choice. Only CloudSix's own colours change:
 // game colours (paint, liveries, clothing and hair swatches, the 3D models, the map art) are drawn from the game's own
 // values, which no set touches.
 // This file runs in <head>, before the page is drawn, so a chosen set shows from the first frame. Like the other
@@ -20,7 +20,7 @@
     'high-contrast': 'High contrast'
   };
   var DESCS = {
-    'default': 'The standard Save Garage colours.',
+    'default': 'The standard CloudSix colours.',
     'protanopia': 'For red-blind or red-weak vision: blue, yellow and bright orange, with shapes.',
     'deuteranopia': 'For green-blind or green-weak vision: light blue, pale yellow and dark orange, with shapes.',
     'tritanopia': 'For blue-blind or blue-weak vision: cyan, light yellow and rose red, with shapes.',
@@ -83,7 +83,7 @@
     if (contrastQuery.addEventListener) contrastQuery.addEventListener('change', onSystem);
     else if (contrastQuery.addListener) contrastQuery.addListener(onSystem);
   }
-  // another tab of Save Garage changed it
+  // another tab of CloudSix changed it
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) apply(); });
 
   // ------------------------------------------------------------ the Colours dialog
@@ -103,7 +103,7 @@
     var c = current();
     return '<div class="dialog-box">' +
       '<h2 id="cv-title" tabindex="-1">Colours</h2>' +
-      '<p class="cv-lead" id="cv-lead">Choose the colours that work best for your eyes. This changes only Save Garage’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.</p>' +
+      '<p class="cv-lead" id="cv-lead">Choose the colours that work best for your eyes. This changes only CloudSix’s own screens: game colours such as paint, liveries and clothing always look as they do in the game. Your choice is kept on this computer.</p>' +
       '<fieldset class="cv-opts"><legend>Colour vision</legend>' +
       SETS.map(function (v) { return option(v, v === c.set); }).join('') +
       '</fieldset>' +

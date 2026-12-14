@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """GitHub #186 (PMTEA42, 1.54.0, PS5): Edition & Special said "No free spot in a garage you own." and greyed out every
 standout's Add while Add a car still worked.
 

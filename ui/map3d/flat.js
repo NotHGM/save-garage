@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the 2D map (and the whole map for a browser without WebGL, or after a lost WebGL context). The same
 // controller as scene.js (setCam, project, pickGround, setPlaces, ...), drawn on a 2D canvas: in the Satellite look the
 // top-down picture pyramid of the map art (256 px tiles, loaded as they come into view, a coarser one standing in

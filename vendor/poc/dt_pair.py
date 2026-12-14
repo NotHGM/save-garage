@@ -24,17 +24,17 @@ from poc.dt_psk_client import recv_exact, recv_record
 
 
 HOST_ID = b"020000000001"
-HOST_NAME = b"Save Garage Pairing"
+HOST_NAME = b"CloudSix Pairing"
 PREFIX_SIZE = 32
 POWER_BODY_SIZE = 88
-# Save Garage (GitHub #253): with the "keyRetry" option, a PS5 that gives up while its transfer keys are slow (GarlicSaves'
+# CloudSix (GitHub #253): with the "keyRetry" option, a PS5 that gives up while its transfer keys are slow (GarlicSaves'
 # queue) doesn't end the pairing: the listener stays, for KEY_RETRY_WINDOW seconds more each time, so the player can pick
-# Save Garage Pairing on the PS5 again, for keyRetry seconds in all. Keys that took KEY_SLOW seconds or more were slow.
+# CloudSix Pairing on the PS5 again, for keyRetry seconds in all. Keys that took KEY_SLOW seconds or more were slow.
 KEY_SLOW = 3.0
 KEY_RETRY_WINDOW = 180
 # The error line's last words: the PS5 asked where to connect but its TCP connection never came (GitHub #333), or any
 # other end of a pairing
-NOT_CONNECTED_HINT = ("Usually this computer's firewall or the network blocks it: allow Save Garage in the firewall for "
+NOT_CONNECTED_HINT = ("Usually this computer's firewall or the network blocks it: allow CloudSix in the firewall for "
                       "the active network (on Windows, the Private profile), keep the PS5 and this computer on the same "
                       "router, and use no guest Wi-Fi or VPN.")
 CHECK_HINT = "Check the PS5, your network, and this computer's firewall."
@@ -214,7 +214,7 @@ def drop_privileges_from_environment():
 
 def listen_ports(options, discovery_port, command_port):
     """The ports this pairing listens on: the defaults (UDP 1006, TCP 1004) unless the options name others
-    (discoveryPort, commandPort). Save Garage for Android can't listen below 1024 and names ports above it; the PS5 is
+    (discoveryPort, commandPort). CloudSix for Android can't listen below 1024 and names ports above it; the PS5 is
     told the command port in the discovery answer (host-request-port)."""
     ports = []
     for key, default in (("discoveryPort", discovery_port), ("commandPort", command_port)):
@@ -306,8 +306,8 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
         try:
             if options.get("announce"):
                 start_announcing()
-                emit("status", message=f"Announcing Save Garage Pairing to the PS5 (TCP {command_port}, UDP {discovery_port}).")
-            emit("status", message="Pairing listener ready. Select Save Garage Pairing on the PS5.")
+                emit("status", message=f"Announcing CloudSix Pairing to the PS5 (TCP {command_port}, UDP {discovery_port}).")
+            emit("status", message="Pairing listener ready. Select CloudSix Pairing on the PS5.")
             searched = False
             fallback_said = False
             # GitHub #333: the PS5's "where do I connect" request (LAUNCH4) and its TCP connection, for the Pair step's
@@ -326,7 +326,7 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                     if not fallback_said:
                         fallback_said = True
                         emit("status", message=f"No search from the PS5 reached this computer in {fallback_after:g} s: "
-                                               f"announcing Save Garage Pairing to the PS5 at {ps5_ip} from {bind_ip} "
+                                               f"announcing CloudSix Pairing to the PS5 at {ps5_ip} from {bind_ip} "
                                                f"(TCP {command_port}, UDP {discovery_port}).")
                 readable, _, _ = select.select(
                     [discovery, command], [], [], min(0.5, remaining)
@@ -347,7 +347,7 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                                 # the PS5's search got here and was answered: a pairing that still times out was
                                 # stopped on the way back or on TCP 1004, not by a network that keeps devices apart
                                 searched = True
-                                emit("status", message="PS5 search received; Save Garage Pairing answered.")
+                                emit("status", message="PS5 search received; CloudSix Pairing answered.")
                                 if fallback_after is not None:
                                     # its searches arrive: they are answered as before, the announcing isn't needed
                                     for stop, _ in announcers:
@@ -357,7 +357,7 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                                 if not asked_said:      # once a try: the PS5 may ask more than once
                                     asked_said = True
                                     # no "connected" here: job_pair moves to pair_reading on a status line with it
-                                    emit("status", message=f"PS5 asked where to connect; Save Garage Pairing answered "
+                                    emit("status", message=f"PS5 asked where to connect; CloudSix Pairing answered "
                                                            f"{bind_ip}, TCP {command_port}. Waiting for the PS5 to "
                                                            f"connect on TCP {command_port}.")
                     else:
@@ -377,7 +377,7 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                             if not key_retry or now - started >= key_retry:
                                 raise late.error from None
                             emit("keywait", message="The PS5 stopped waiting for its transfer keys while the key "
-                                                    "service was busy. Select Save Garage Pairing on the PS5 again.")
+                                                    "service was busy. Select CloudSix Pairing on the PS5 again.")
                             deadline = max(deadline, min(now + KEY_RETRY_WINDOW, started + key_retry))
                             if options.get("announce"):     # announce again for the PS5's next search
                                 start_announcing()
@@ -400,7 +400,7 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                        + (f"; the PS5 connected to this computer on TCP {command_port}" if reached
                           else f"; the PS5 asked where to connect but never connected to this computer on TCP {command_port}"
                           if asked else "; the PS5 never asked where to connect" if searched else "")
-                       + (f"; Save Garage announced itself to the PS5 at {ps5_ip} from {bind_ip}" if announcers else ""))
+                       + (f"; CloudSix announced itself to the PS5 at {ps5_ip} from {bind_ip}" if announcers else ""))
 
 
 def main():

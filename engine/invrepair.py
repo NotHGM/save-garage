@@ -1,13 +1,13 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Fix the inventory: repair a character's inventory that breaks one of the game's rules in a way that is provably safe
-to undo, and say what is wrong when it isn't (Save Garage feature module, the Wardrobe and gear section's "Fix the
+to undo, and say what is wrong when it isn't (CloudSix feature module, the Wardrobe and gear section's "Fix the
 inventory"). EXPERIMENTAL.
 
 WHY
   Every part that adds or removes inventory rows (guns.py, items.py, consumables.py, ammo.py, garage.py) first checks
   the four rules guns._view keeps, and leaves a character whose inventory breaks one alone ("This character's inventory
   already breaks a rule the game keeps, such as an item listed twice, so it is left alone to keep it safe";
-  inventory_damaged). None of the 89 game-written and Save Garage-edited saves on hand breaks one (4 Dec 2026): the
+  inventory_damaged). None of the 89 game-written and CloudSix-edited saves on hand breaks one (4 Dec 2026): the
   saves that do were edited by other tools. Without a way out, Wardrobe and gear (and the guns, consumables, ammo and
   garage parts) stay closed for that character for good.
 
@@ -63,7 +63,7 @@ CHECKED (FeatureError, nothing written)
   every column and in its order, it must keep all four rules (guns._view), and every other byte of the save must be as
   it was.
 
-UNDO: the save Save Garage downloaded is kept (Earlier downloads), so the repair can be taken back by restoring it.
+UNDO: the save CloudSix downloaded is kept (Earlier downloads), so the repair can be taken back by restoring it.
 RISK: experimental. The repaired cases are what an exact copy of a row or an Items entry looks like, and rows left
 behind by a container another tool took out; no damaged save has been repaired and loaded on a PS5 yet. Taking out a
 gone car's parts loses nothing the game shows (the car itself is already gone).

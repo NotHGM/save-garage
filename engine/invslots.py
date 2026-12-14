@@ -1,9 +1,9 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Inventory slots: what takes a character's Items entries, and a cleanup of rows the game never uses (1.57.1; Save
 Garage feature module, the Wardrobe and gear section's Tools & hair; the cleanup is EXPERIMENTAL, not tested on a PS5).
 
 WHY
-  sviviid (Discord, 1.56.0 and 1.57.0): Lucia had 5,891 Items entries, past the 5,792 Save Garage writes
+  sviviid (Discord, 1.56.0 and 1.57.0): Lucia had 5,891 Items entries, past the 5,792 CloudSix writes
   (money.item_cap), so every add was refused, a car for Jason too (the vehicles of both characters are in her
   inventory, garage.VEHICLES_NOTE), and the page only said to remove owned clothing she doesn't use. Nothing said what
   the 5,891 were, so there was no telling whether clothing could ever make enough room.

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """review2-160: bugs found reviewing the 1.60.0 merges before release.
 
 1. engine/sendtool.py (portleft-160) took a running copy's send tool for an orphan when that copy's engine ran main.py

@@ -1,7 +1,7 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 #
 # Parts of this file are adapted from ViceHex by spk-c (https://github.com/spk-c/ViceHex, engine/victory_save.py at
-# commit deb0b26, GPL-3.0; ViceHex is a modified version of Save Garage): the checks on every entry of a profile zip
+# commit deb0b26, GPL-3.0; ViceHex is a modified version of CloudSix): the checks on every entry of a profile zip
 # (names that could leave the folder, device names, duplicates, encrypted or unknown packing, a file where a folder
 # is), skipping the game settings containers and what a title-folder backup holds besides saves and storage, and
 # replacing one story slot with every other entry kept and checked again. ViceHex's notice for that file reads:
@@ -9,7 +9,7 @@
 # files or codec are bundled." The slot files ("1", the Save Game Header, and "manifest") follow gta6-ps5-to-victory
 # by Noamb15 (MIT, see xboxsave.py), and the folders and the import zip follow how VIctory (Marvisak/VIctory) and
 # VIctory-NVIDIA (trustno1-coder/VIctory-NVIDIA), both GPL-3.0, keep and share saves, read as documentation only. The
-# rest is Save Garage's own. See CREDITS.md.
+# rest is CloudSix's own. See CREDITS.md.
 """Saves from other platforms: Xbox Series, VIctory and Whiplash. EXPERIMENTAL: NOT TESTED ON THOSE PLATFORMS YET.
 
 All of them keep GTA VI's own story saves in the Xbox format: the ASAV container of xboxsave.py, version 2. This module
@@ -38,7 +38,7 @@ there is zipped first ("backup before import ..."), then saves/ is replaced whol
 the player's settings are kept). So an import zip must hold every save the player keeps: victory_import() writes the
 player's profile zip back with only the chosen slot changed.
 
-Whiplash builds are private and have no published import procedure. Save Garage gives a Whiplash save back in the form
+Whiplash builds are private and have no published import procedure. CloudSix gives a Whiplash save back in the form
 it came: a title-folder backup (7952987A/...) as the same backup with one slot changed, to put in place of the old
 folder with the game closed; a slot on its own as its slot folder, with a newer version, to put in place of the slot's
 folder. A Whiplash build with VIctory's F1 > IMPORT SAVE takes the VIctory zip too.
@@ -74,14 +74,14 @@ PLATFORMS = ('ps5', 'xbox', 'victory', 'whiplash')
 XBOX_FORMAT = ('victory', 'whiplash', 'xbox')      # the platforms that keep the Xbox format
 PCPORT = 'pcport'                                  # a neutral PC port of the Xbox Series build: it keeps the same leaked
 #     Xbox build's save, the ASAV container (version 2) in a VIctory-layout title folder (<data>/7952987A/saves/... and
-#     storage/...), plain on disk. Save Garage opens and writes it the same way as the Xbox-format platforms above, so
+#     storage/...), plain on disk. CloudSix opens and writes it the same way as the Xbox-format platforms above, so
 #     'pcport' is offered as a source a player may say an Xbox-format save is from, and as an export target (a title
 #     folder with one slot changed, or one slot's folder). It is never a platform inspect() picks on its own.
 MAX_UPLOAD = 64 * 1024 * 1024                      # one upload: a file, or a zip of a profile or backup
 MAX_UNPACKED = 96 * 1024 * 1024                    # what the entries of a zip that are read may unpack to, together
 MAX_ENTRIES = 4096
 MERGE_VERSION = 1000                               # a slot folder's version when the player's own isn't known
-README = 'README - Save Garage.txt'
+README = 'README - CloudSix.txt'
 DEVICE_RE = re.compile(r'(?i)(CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])')
 # what a Mac's Archive Utility or Finder puts in a zip besides the files (1.57.0): the __MACOSX/ folder of AppleDouble
 # "._name" files, and .DS_Store. They are left out of every zip, so they can't look like a second copy of a save.
@@ -213,7 +213,7 @@ def zip_members(data):
     out, seen, files = [], set(), set()
     for info in infos:
         if '\0' in info.orig_filename:
-            raise PlatformError('platform_bad_zip', 'an entry Save Garage does not open: %r' % info.filename[:120])
+            raise PlatformError('platform_bad_zip', 'an entry CloudSix does not open: %r' % info.filename[:120])
         # Windows tools (an old Compress-Archive, some zip programs) write folder\file; zipfile turns that into folder/file
         # on Windows only, so it is done here for every system (is_dir() then sees a folder's trailing separator too)
         info.filename = name = info.filename.replace('\\', '/')
@@ -224,7 +224,7 @@ def zip_members(data):
                 or name.startswith('/') or any(_bad_part(p) for p in parts)
                 or stat.S_ISLNK(info.external_attr >> 16) or info.flag_bits & 1
                 or info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)):
-            raise PlatformError('platform_bad_zip', 'an entry Save Garage does not open: %r' % name[:120])
+            raise PlatformError('platform_bad_zip', 'an entry CloudSix does not open: %r' % name[:120])
         key = '/'.join(parts).casefold()
         if key in seen:
             raise PlatformError('platform_bad_zip', 'an entry twice: %r' % name[:120])
@@ -440,7 +440,7 @@ def _xbox_picks(default):
 # containers/0015, atoms/0000.bin), and got "That file can't be opened here". What isn't a save there (a Save Game
 # Header, a manifest.raw.json, a settings container, backup.json) now says what it is: xbox_download_part, whose card
 # says the numbers are the cloud's containers, one per save slot, not backups of different times, and points to Restore
-# an older save. Only a file (or zip) that would have been refused anyway, and only by the names Save Garage gives.
+# an older save. Only a file (or zip) that would have been refused anyway, and only by the names CloudSix gives.
 XBOX_KEPT_FILES = {'backup.json', 'container-index.json', 'title_metadata.json', 'workspace.json', 'manifest.raw.json',
                    'placed.json', 'sent.json', 'plan.json', 'journal.json'}
 XBOX_KEPT_DIRS = {'containers', 'atoms', 'editable', 'before-upload', 'after-upload', 'xbox-cloud'}
@@ -451,7 +451,7 @@ XBOX_KEPT_WHY = {'xbox_header_blob_only', 'platform_json_only', 'xbox_not_a_save
 
 
 def xbox_kept_part(name, data=b''):
-    """Whether name (a file's name, or a folder's path), or a zip's members, are what Save Garage writes in an Xbox
+    """Whether name (a file's name, or a folder's path), or a zip's members, are what CloudSix writes in an Xbox
     download or backup folder."""
     paths = [str(name or '')]
     if data[:4] in (b'PK\x03\x04', b'PK\x05\x06'):
@@ -481,7 +481,7 @@ def inspect_upload(name, data):
     """What an upload is, without the key values: {'kind', 'platform', 'platforms', 'saves': [...], ...}. kind: jsav
     (a decrypted PS5 save), asav (a container: PS5, or Xbox format), slayer (a GarlicSaves chives.dat), xbox-zip (Save
     Game Data and Save Game Header blobs), profile (a VIctory profile zip), backup (a title-folder backup), ps5-zip (a
-    PS5 save folder zipped: Garlic Save Manager's decrypted export, or Save Garage's), files (a zip of save files), enc-zip
+    PS5 save folder zipped: Garlic Save Manager's decrypted export, or CloudSix's), files (a zip of save files), enc-zip
     (1.57.0: encrypted PS5 images and nothing else, why platform_encrypted, for Open an encrypted save), or unknown. A
     zip with no story save also says what it holds ('found', zip_found). platform: where it most likely comes from; platforms: where it could (the page lets the player say).
     Each save: {'id', 'slot', 'name', 'title', 'time', 'percent', 'autosave', 'version', 'encrypted', 'supported',
@@ -550,7 +550,7 @@ def _inspect_file(name, data):
         image = encsave.loose_image(name)
         return {'kind': 'enc-image', 'platform': 'ps5', 'platforms': ['ps5'], 'saves': [], 'why': why,
                 'images': [image] if image else []}
-    raise PlatformError(why, 'not a GTA VI save Save Garage knows')
+    raise PlatformError(why, 'not a GTA VI save CloudSix knows')
 
 
 def _cut_short(save):
@@ -669,7 +669,7 @@ def parse_wgs_container(b):
 
 
 def _inspect_xbox_zip(z, members):
-    """Xbox saves as the player has them: a SARCnnnn folder with Save Game Data (and Save Game Header), as Save Garage
+    """Xbox saves as the player has them: a SARCnnnn folder with Save Game Data (and Save Game Header), as CloudSix
     writes them and as Xbox cloud save downloaders give them back (their reconstructed/ folder), or the wgs/ folder of
     those downloaders (containers.index, container.N and blobs named by GUID). One save per slot and content."""
     reader, saves, seen = _Reader(z), [], set()

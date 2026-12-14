@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The Teleport tab's map (an ES module, loaded by app.js when the tab first opens).
 //
 // The data (ui/map/, written by tools/gen_teleportmap.py from map data derived from the game's files):
@@ -24,7 +24,7 @@
 // opts.onArrow(dx, dy, big) for the arrow keys.
 // Every view's controller also has project(x, y) (where a world point is on the map, in pixels; NaN when it can't be
 // seen) and redraw(); opts.onFrame() runs after each drawing and opts.onTap(px, py, pointerType) first on a click or
-// tap, true meaning it was taken (the places over the map: ui/teleport-places.js). opts.assetsBase: the Save Garage assets address, whose map/ tiles
+// tap, true meaning it was taken (the places over the map: ui/teleport-places.js). opts.assetsBase: the CloudSix assets address, whose map/ tiles
 // (the game's distant city models) the 3D map loads near the camera when there are any.
 
 const WATER = 1;
@@ -236,7 +236,7 @@ export async function createMap(host, D, opts = {}) {
 // on the terrain and on a sheet at sea level around it; the roads as ribbons at their own height (bridges stand over
 // the water), never thinner than a pixel or two, the minor ones fading in as the camera comes down; the county
 // borders; the buildings as boxes, built a square kilometre at a time near the camera; the game's place names; a
-// soft sky and haze. With a Save Garage assets address that holds map/manifest.json, the game's own distant city
+// soft sky and haze. With a CloudSix assets address that holds map/manifest.json, the game's own distant city
 // models (GTA VI Explorer's world3d slod4 tiles) replace the boxes near the camera; without one, or offline, the
 // boxes stay.
 const SKY = 0xa9c9e2, DEEP = 0x174a7c;
@@ -450,7 +450,7 @@ async function create3d(host, D, opts) {
     scene.add(ch.mesh);
   }
 
-  // the game's own distant models (Save Garage assets: map/manifest.json and its tiles), when an address is set
+  // the game's own distant models (CloudSix assets: map/manifest.json and its tiles), when an address is set
   const tiles = new Map();
   let tileQueue = 0, gltf = null;
   if (opts.assetsBase) loadTileIndex(opts.assetsBase).catch(e => console.info('Teleport map: no map tiles at the assets address', e?.message || e));

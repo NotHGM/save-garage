@@ -10,7 +10,7 @@ How each finding is known:
   some of them edited before the game saved them again).
 - **Data:** read from the game's own data files (the body-shape preset table and `pedbodytypes.meta`).
 - **PS5 (someasshole):** reported from a PS5 test in someasshole's TwistIt research notes (read as data only, not
-  checked by Save Garage).
+  checked by CloudSix).
 - **Guess:** fits what was seen, not shown.
 
 ## The values that move with strength
@@ -33,7 +33,7 @@ Each character has four places that change when strength does:
   Both characters reach 100 at their own top: Jason has four strength levels, Lucia five. The 12 records that break the
   level rule are all edits. Seven are the mega save and its copies (strength 4 with `$0x98a91935` at 12; Lucia's slot
   29 at 90, Jason's at 100), and they keep the `$0x98a91935` rule. The other five break both rules: Jason with
-  `$0x98a91935` at 16, past his scale (Save Garage edits), where slot 29 is 100, 100, 60, 40 and 40.
+  `$0x98a91935` at 16, past his scale (CloudSix edits), where slot 29 is 100, 100, 60, 40 and 40.
 - **Save:** one playthrough has three game-written steps with nothing edited: Lucia at 0, then set to 4 by the story,
   then taken down to 2 by the game. Across those steps only these values rise and then fall with her strength: the
   level (0, 4, 2), `$0x98a91935` (1, 16, 8), the stats `currentlevel.muscle` (0, 4, 2), slot 29 (40, 100, 80) and her
@@ -50,7 +50,7 @@ Each character has four places that change when strength does:
   writing it alone would most likely be undone on the next save.
 
 So in the edited save that matches the report (Lucia at strength 4 with `$0x98a91935` 12 and slot 29 at 90; Jason at 4
-with 12 and 100), Jason holds the top of his scale and Lucia the value of her level 3. Save Garage 1.50.0 sets
+with 12 and 100), Jason holds the top of his scale and Lucia the value of her level 3. CloudSix 1.50.0 sets
 `$0x98a91935` to 16 (the start of level 4) whenever it writes Lucia's strength 4 (`levels.apply`), and it doesn't
 write slot 29. The World tab doesn't offer that on such a save, though: she already shows level 4 there, so there is
 nothing to choose, and the level would have to go to 3 and back to 4 in two edits. Whether that is worth a fix
@@ -96,7 +96,7 @@ some of them.
   strength has its points). They agree in all 184 records of the 92 distinct saves, and currentlevel = ups - downs.
   The game writes 0 and 1 (one record at 1, 35 records where the weight went up once and back down).
 - **Save:** `$0x98a91935` = 4 x strength + weight: 0, 4, 8, 12 or 16 at weight 0, and the one record at weight 1 holds
-  1 at strength 0. So a strength edit that wrote 4 x the level (every Save Garage before 1.52.0) set the weight part
+  1 at strength 0. So a strength edit that wrote 4 x the level (every CloudSix before 1.52.0) set the weight part
   to 0, the "very low weight" a player reported after maxing strength.
 - 1.52.0 keeps the weight when strength is set and offers a Weight control (0 to 1 in the save, 1 to 2 on the page),
   writing the record, the stats and `$0x98a91935` alike (`engine/levels.py`, WEIGHT). Not tested on a PS5: whether the
@@ -105,18 +105,18 @@ some of them.
   and check which values it kept).
 - 1.52.1: a save holding a weight past 1 (Patch's showed "Weight level 4 of 2" on 1.52.0, so its record held 3, from
   another editor or a hand edit; 1.52.0 then kept that 3 in `$0x98a91935` at every strength edit) shows the level
-  brought into range and is offered Put it back in range. Save Garage never writes a weight past 1 now, in any of the
+  brought into range and is offered Put it back in range. CloudSix never writes a weight past 1 now, in any of the
   three places. vitherenegade and others see no change in the body at either weight: still to be tested on a PS5.
 
 ## The body value and its copies (1.53.0)
 
-Players reported that after Save Garage changed strength or weight, the characters could no longer gain or lose
+Players reported that after CloudSix changed strength or weight, the characters could no longer gain or lose
 weight or muscle in the game (vitherenegade, ChibakoShiba, Patch on Discord, 6 Dec). The 1.53.0 work covered 105
 distinct decrypted saves (210 character records) and vitherenegade's own session: four manual saves and the Autosave,
 two of them from before and after a gym session, and the stuck save.
 
 - **Save:** `$0x98a91935` = 4 x strength + weight in 197 of the 210 records; the other 13 are edits (12 at strength 4,
-  another editor's maximum, in 10; Save Garage's old level-only edit; Jason's 16 at strength 3 twice). In
+  another editor's maximum, in 10; CloudSix's old level-only edit; Jason's 16 at strength 3 twice). In
   vitherenegade's playthrough every record fits with weights above 1: Lucia 3, 7 and 11 at strength 0, 1 and 2 with
   weight 3, Jason 3 and 6 at weight 3 and 2. **The game writes weight 0 to 3** (Body Fat low to max), so the "4 of 2"
   Patch saw in 1.52.0 was a real weight, and 1.52.1 was wrong to take it for out of range.
@@ -134,7 +134,7 @@ two of them from before and after a gym session, and the stuck save.
   the body value right. So the game never works the body value out from the levels: it moves it only when a level
   moves. With both levels at the top it can't move up, so the body stays at 0: low muscle and low fat, stuck.
 
-How Save Garage got there:
+How CloudSix got there:
 
 | Version | Edit | Left in the save |
 |---|---|---|
@@ -179,16 +179,16 @@ Saves that would settle it, each with a photo of the character and the stats pag
 
 ## The top of the scale (1.57.0)
 
-A player (blackcat0173 on Discord, 10 Dec) found both characters stuck at low muscle and a lean body after Save Garage
-edits, however much they trained; Lucia had her fifth strength level from Save Garage before Making Gainz.
+A player (blackcat0173 on Discord, 10 Dec) found both characters stuck at low muscle and a lean body after CloudSix
+edits, however much they trained; Lucia had her fifth strength level from CloudSix before Making Gainz.
 
 - **Save:** no record of the 93 distinct decrypted saves on the development machine (186 records) holds the top
   strength (Lucia 4, Jason 3) beside a weight above 0: the body value there is always 16 or 12. Making Gainz takes
   Lucia's weight down when it gives her strength 4 (the owner's playthrough: weight 1 to 0 counted as a level-down,
   strength 0 to 4 as one level-up, the body value 1 to 16).
-- **Save:** a body value past a character's scale is drawn low: Jason's 16 (Save Garage's old strength 4) came back
+- **Save:** a body value past a character's scale is drawn low: Jason's 16 (CloudSix's old strength 4) came back
   from the game with slot 29 at 40.
-- **Save Garage up to 1.56** wrote the body values 17 to 19 for Lucia and 13 to 15 for Jason: "Max all" and a strength
+- **CloudSix up to 1.56** wrote the body values 17 to 19 for Lucia and 13 to 15 for Jason: "Max all" and a strength
   set to the top kept the weight, a weight was taken at any strength, and the repair kept the weight at the top.
 - **Guess:** such a body is drawn low by the game, and since neither level can rise the game never moves it: the
   report's "low muscle and a lean body" whatever the training.

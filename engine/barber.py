@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The Barber (Save Garage 1.55.0, Wardrobe and gear): Lucia's and Jason's hairstyle and hair colour, Jason's beard and
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""The Barber (CloudSix 1.55.0, Wardrobe and gear): Lucia's and Jason's hairstyle and hair colour, Jason's beard and
 beard colour, and Lucia's brows and lashes, from what the game's barbers sell them and from their own story looks.
 Experimental: not tested on a PS5.
 
@@ -93,7 +93,7 @@ BEARD RESET ({'jason': {'beardReset': true}}, with or without picks; experimenta
   else changes; a save with neither problem is left as it is.
 
 STORY STYLES AND THE HAIRSTYLE ROW (1.60.0, hairfix; charlooks.py THE BARBER'S HAIRSTYLE ROW has the evidence)
-  A player: Chapter 2 waves picked in Save Garage, then a save in the game, and Lucia's hair is back to a ponytail with
+  A player: Chapter 2 waves picked in CloudSix, then a save in the game, and Lucia's hair is back to a ponytail with
   her face full of piercings. Until 1.60.0 a story style left her hairstyle row as it was, so the save held a bought
   style in the inventory and another in her looks. No game-written save on hand has that: every one with a row wears
   its style, and every one with a story style (or another character's hair) has no row; one player's slots show the
@@ -1089,7 +1089,7 @@ def several_note(label, who, kept):
     her = 'her' if who == 'lucia' else 'his'
     return ROW_SEVERAL % (label, len(kept['items']), her, ', '.join(name(x) or x for x in kept['items']), her)
 ROW_WHY = {'several': "has more than one (Tools & hair's Remove button clears them)", 'kids': 'has rows under it',
-           'layout': "has one laid out differently from the game's rows, or an inventory Save Garage can't read"}
+           'layout': "has one laid out differently from the game's rows, or an inventory CloudSix can't read"}
 
 
 def _inv_spans(t, who):

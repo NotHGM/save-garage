@@ -1,11 +1,11 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """BUILD PRESETS (1.60.0; Discord #feature-requests 1581147991668953200, also 1580345770614202480 and
 1580013448790540288: "save a car's build and put it on several cars at once instead of one by one").
 EXPERIMENTAL, NOT TESTED ON A PS5: the parts and the paint finish are the Mod shop's edits (garage.py MODS and PAINT
 FINISH), which are experimental one car at a time, and a bulk write of them has never been loaded on a PS5.
 
 WHAT A PRESET IS
-  One parked car's paint finish and Mod shop parts, under a name, kept in Save Garage's own data folder
+  One parked car's paint finish and Mod shop parts, under a name, kept in CloudSix's own data folder
   (<DATA>/buildpresets.json, Store below), never in a save:
     {"id": "bp-<12 hex>", "name": text (1 to 40), "at": seconds, "model": 8 hex (the car it was taken from),
      "label": that model's name, "finish": 8 hex or null (a garagepaint Paint Type item),
@@ -418,7 +418,7 @@ def apply(b, preset, keys, kinds=None):
 # ------------------------------------------------------------------ where presets are kept
 
 class Store:
-    """The presets of this computer: one JSON file in Save Garage's data folder ({"format", "version", "presets":
+    """The presets of this computer: one JSON file in CloudSix's data folder ({"format", "version", "presets":
     [newest first]}), at most MAX_PRESETS. A preset that doesn't pass check() (a hand-edited file) is left out when
     read; a file that can't be read is an empty list, never an error, and is only replaced by a put or a drop."""
 

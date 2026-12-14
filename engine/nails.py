@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The nail salon (Save Garage 1.56.0, Wardrobe and gear): Lucia's manicure (fingernails) and pedicure (toenails), read
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""The nail salon (CloudSix 1.56.0, Wardrobe and gear): Lucia's manicure (fingernails) and pedicure (toenails), read
 from the save and changed the way the game's salon keeps them. Experimental: not tested on a PS5.
 
 WHY THIS EXISTS (vpndetection and zpd3 on Discord, 8 Dec 2026: "Lucia's nails are all bought and already applied, I
@@ -8,7 +8,7 @@ slotid_wardrobe_fingernails 0x908CE235 (the manicure) and, where a pedicure was 
 0x6D815602, under the `wardrobe` container (list 1, Quantities 1), and the salon swaps that one row when a new polish is
 bought (research_scratch/megasave/notes/inventory.md section 9: "exactly one applied hair, make-up and nail look"). A
 save that never bought a manicure has NO row at the slot: natural, unpolished nails. "Add everything" in older versions
-dropped every nail polish Save Garage knew into the slot (111 at 0x908CE235, 5 at 0x6D815602 on the development saves),
+dropped every nail polish CloudSix knew into the slot (111 at 0x908CE235, 5 at 0x6D815602 on the development saves),
 all owned and none applied, which is the state these players saw and which can stick the salon (items.salon_report's
 'several' flag).
 
@@ -21,7 +21,7 @@ WHAT THIS DOES ({'lucia': {'manicure': id | 'none', 'pedicure': id | 'none'}, 'j
     'none' -> take every nail polish row at the slot out, back to natural, unpolished nails (the valid default a save
       that never bought a manicure holds).
   The nails on offer to pick are the ones the character ALREADY owns in this save (its rows): the catalogue has no
-  game-written nail polish to add from (every nail polish Save Garage has seen was in an edited save: itemcatalog tags
+  game-written nail polish to add from (every nail polish CloudSix has seen was in an edited save: itemcatalog tags
   them all 'edited'), so a polish the character doesn't own can't be given here. Buy new ones at the salon in the game.
 
 REFUSED (FeatureError, nothing written)

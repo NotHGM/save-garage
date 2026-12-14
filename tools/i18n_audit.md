@@ -1,7 +1,7 @@
 # Translation audit tool (for the people who keep the translations)
 
 `tools/i18n_audit.py` checks `ui/i18n/<code>.json` and compares two releases, so a translator can review only what
-changed. It is a developer tool: the app never runs it, and nothing in Save Garage asks a player to run it. It only
+changed. It is a developer tool: the app never runs it, and nothing in CloudSix asks a player to run it. It only
 reads. It never translates and never writes a locale file. Python's standard library only, no network (git is run
 locally), no AI service.
 

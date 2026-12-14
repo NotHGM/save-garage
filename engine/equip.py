@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Equip or unequip one wardrobe item by its hash (Save Garage feature module, the Wardrobe and gear section's
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Equip or unequip one wardrobe item by its hash (CloudSix feature module, the Wardrobe and gear section's
 "Equip item by hash" part, experimental).
 
 WHAT "EQUIPPED" IS IN THE SAVE (verified for the armour vest only; see docs/outfit-notes.md)
@@ -272,7 +272,7 @@ def _records(t, who):
 
 
 # ---------------------------------------------------------------- kinds of garment the game never wears in BASE (1.53.0)
-# A PS5 (owner, 6 Dec 2026, Save Garage 1.53.0 test round): Jason's "All-black tryhard" (Tryhard and modded) held the
+# A PS5 (owner, 6 Dec 2026, CloudSix 1.53.0 test round): Jason's "All-black tryhard" (Tryhard and modded) held the
 # Hoxxoh Hoodie dab21d5b (garment_s01_hoodiepullover_mr1_010_001) in BASE, and the game left the whole outfit out of
 # Saved Outfits, while his other new outfit in the same save (same cargos and boots, no hoodie) was listed. Every
 # pullover hoodie in the game's own outfit definitions (wearstates: 14 of Jason's, 8 of Lucia's) and in every

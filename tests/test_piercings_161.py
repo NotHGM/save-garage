@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """GitHub #400 (XAgarthaX, 1.60.1 on a PS5 14.40): "If Lucia has piercings and you switch to Vicki in the editor,
 Vicki ends up with Lucia's piercings"; removed in the game they came back after a restart, and writing Vicki again
 brought them all back (engine/charlooks.py THE PLAYER'S SHOP PIERCINGS).

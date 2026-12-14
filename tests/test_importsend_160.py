@@ -1,9 +1,9 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0 (branch importsend-160): a decrypted save from the GarlicSaves website, opened from a file, edited, then Send to
 PS5.
 
 Discord #general, 12 Dec 2026: the player decrypted their PS5 save with GarlicSaves, downloaded the decrypted save from
-the GarlicSaves website, opened it in Save Garage (Open a save on this computer), edited it and pressed Send. Save Garage
+the GarlicSaves website, opened it in CloudSix (Open a save on this computer), edited it and pressed Send. CloudSix
 "takes me to download screen" and seemed to ask to decrypt the file again.
 
 What a send-back needs (engine/app.py): the PS5 takes a save back only in its own Data Transfer copy of the saves (a
@@ -41,13 +41,13 @@ WAITING, READY = 'sdimg_SAVEDATASARC0001', 'sdimg_sce_sdmemory'
 
 NEW = (
     'Your edited save is safe on this computer.',
-    'To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.',
+    'To put it on your PS5, CloudSix needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.',
     'Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.',
     'Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.',
-    'Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.',
+    'CloudSix decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.',
     'Your file goes in as soon as this save is decrypted.',
     'Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.',
-    'That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.',
+    'That save of the download isn’t decrypted yet. CloudSix is decrypting it now. Your file and its edits stay as they are.',
     'That save is still being decrypted',
     'Wait until the save shows its mission name.',
     'Choose Use your file in this save again.',
@@ -141,7 +141,7 @@ class Page(unittest.TestCase):
                 self.assertTrue(table[k].strip(), (code, k[:40]))
                 self.assertNotIn('—', table[k], code)
                 self.assertNotIn('–', table[k], code)
-                for name in ('Save Garage', 'GarlicSaves', 'PS5'):
+                for name in ('CloudSix', 'GarlicSaves', 'PS5'):
                     if name in k:
                         self.assertIn(name, table[k], (code, name, k[:40]))
         for k in NEW:

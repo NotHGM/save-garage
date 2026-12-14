@@ -45,7 +45,7 @@ SIGNED_OUT_HRESULTS = {'0x8015DC09', '0x8015DC0A', '0x8015DC12', '0x8015DC13', '
 # another client and the requestor didn't specify breakLock=true". That is the cloud's lock on the save, held while GTA VI
 # runs on an Xbox or a PC, not a newer save: it was xbox_cloud_changed ("Your Xbox save changed since you downloaded it")
 # before, which sent people to download and redo their edits for nothing, again and again (denis_2_).
-# Save Garage never asks for breakLock=true: breaking the lock takes the save from a game that is still running, and its
+# CloudSix never asks for breakLock=true: breaking the lock takes the save from a game that is still running, and its
 # unsaved progress with it, and nothing public says that is how the Xbox app does it.
 LOCK_CODES = {'2019'}
 LOCK_TEXT = re.compile(r'(?i)locked by another client|\bAcquireLock: HTTP 409\b')

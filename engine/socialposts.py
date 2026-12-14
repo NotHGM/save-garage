@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Experimental "Missed events": re-offer a missed, time-limited social-media side activity by marking its
-announcement post read in SocialMediaPostSaveData (Save Garage feature module, shown in the Completion tab). Story mode
+announcement post read in SocialMediaPostSaveData (CloudSix feature module, shown in the Completion tab). Story mode
 only. GitHub issue #29, reported by eversi1ver, who read the method on a GTA forum post.
 
 THE ONE EVENT (so far): the Chapter 3 "1010 x Grotti Collab". It starts from the Snapmatic post "NEW 1010xGROTTI

@@ -3,7 +3,7 @@ his mission got stuck) with an undo of a sweep of them, and the 12 books and com
 COMICS; Discord, red.john666: 25 of 30).
 
 Synthetic saves (the Kenton tests' tables), and copies in memory of saves on the development machine where they are
-(skipped elsewhere): the owner's save swept by Save Garage, a player's save swept by another tool, the owner's
+(skipped elsewhere): the owner's save swept by CloudSix, a player's save swept by another tool, the owner's
 game-written hunt, and saves/SARC0001 (the hunt and both missions played). Nothing from a save is kept here."""
 import os
 import pathlib
@@ -29,7 +29,7 @@ RIVAL = dict((m, h) for m, h, _ in K.KENTON_MISSIONS)['rival']
 EXP = {'categories': ['kenton'], 'experimental': ['kenton']}
 BACK = {'categories': [], 'repair': ['kenton_back'], 'experimental': ['kentonback']}
 SWEEP_T = 1796000000
-SWEPT = {k: (SWEEP_T, K.RETURNED) for k in K.KENTON_TREASURES}               # Save Garage's sweep: one time, state 7
+SWEPT = {k: (SWEEP_T, K.RETURNED) for k in K.KENTON_TREASURES}               # CloudSix's sweep: one time, state 7
 OCIO_PLAYED = dict(zip(K.DOUBLOONS_OCIO, [(1795600000, 5, 3, 0)] * 3))         # Island Dreams' three pickups
 OCIO_SWEPT = {K.DOUBLOONS_OCIO[3]: (SWEEP_T, 5, 1, 0)}
 

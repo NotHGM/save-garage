@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Ports below 1024 on an older Mac, and the files a run with sudo leaves behind (oldmacports-161, GitHub #374).
 
 The PS5's Data Transfer needs TCP 1004 and 1005 and UDP 1006 on this computer, for pairing and for the send-back.
@@ -8,9 +8,9 @@ root unless net.ipv4.ip_unprivileged_port_start says otherwise, which the Linux 
 start with sudo got the save across. That start left config.json owned by root, and sign-in broke on the next normal
 start (1.60.1 explains that; it can't undo it, as a normal user can't change a file root owns).
 
-- old_mac_ports(): this is such a Mac, and Save Garage doesn't run as root: the page's card says why and what to do
+- old_mac_ports(): this is such a Mac, and CloudSix doesn't run as root: the page's card says why and what to do
   (state.oldMacPorts).
-- sudo_owner() and give_back(): Save Garage started with sudo, as root, by a user (SUDO_UID and SUDO_GID): what it made
+- sudo_owner() and give_back(): CloudSix started with sudo, as root, by a user (SUDO_UID and SUDO_GID): what it made
   in its data folder is given back to that user, so a normal start later can read and write it all again. Only paths
   inside the data folder, only what root owns (never another user's file), and never through a symbolic link: each
   entry is looked at with lstat, a link is left as it is and never followed, and chown itself doesn't follow one.
@@ -43,7 +43,7 @@ def mac_version(mac_ver=None):
 
 def old_mac_ports(sys_platform=None, mac_ver=None, geteuid=None):
     """Whether this computer is a Mac whose macOS is older than 10.14, where only root may bind the PS5's ports
-    (1004 to 1006), and Save Garage doesn't run as root. False on any other system, and when the version isn't known."""
+    (1004 to 1006), and CloudSix doesn't run as root. False on any other system, and when the version isn't known."""
     if (sys_platform or sys.platform) != 'darwin':
         return False
     version = mac_version(mac_ver)
@@ -56,7 +56,7 @@ def old_mac_ports(sys_platform=None, mac_ver=None, geteuid=None):
 
 
 def sudo_owner(environ=None, geteuid=None, sys_platform=None):
-    """(uid, gid) of the user who started Save Garage with sudo, when it runs as root on macOS or Linux and sudo said
+    """(uid, gid) of the user who started CloudSix with sudo, when it runs as root on macOS or Linux and sudo said
     who that was (SUDO_UID, SUDO_GID); else None. None too when SUDO_UID is missing, not a number, or 0 (root itself).
     A SUDO_GID of 0 or missing leaves the group as it is (-1)."""
     plat = sys_platform or sys.platform
@@ -104,9 +104,9 @@ def _inside(data, path):
 
 
 def give_back(data, paths=None, owner=None, recurse=True, chown=None):
-    """Give what root owns in the data folder back to the user who started Save Garage with sudo (sudo_owner(), or
+    """Give what root owns in the data folder back to the user who started CloudSix with sudo (sudo_owner(), or
     owner). paths: those paths only (each inside data), else the data folder itself; recurse: their contents too.
-    Returns how many entries changed owner. Does nothing (0) when Save Garage doesn't run with sudo, and when the data
+    Returns how many entries changed owner. Does nothing (0) when CloudSix doesn't run with sudo, and when the data
     folder is itself a symbolic link. chown: os.chown's stand-in, for the tests."""
     owner = owner if owner is not None else sudo_owner()
     if not owner:
@@ -144,7 +144,7 @@ def give_back(data, paths=None, owner=None, recurse=True, chown=None):
         if stat.S_ISLNK(st.st_mode):            # a link is never followed nor changed
             return None
         # a hard link to a file outside the data folder (root's /etc/sudoers, put there before this run) is that file:
-        # it is given back only when every name it has is in the data folder (Save Garage's own links, mmhq, removedsaves)
+        # it is given back only when every name it has is in the data folder (CloudSix's own links, mmhq, removedsaves)
         if not stat.S_ISDIR(st.st_mode) and st.st_nlink > 1 and names_inside(st) < st.st_nlink:
             return st
         if st.st_uid == 0:                      # what root made; another user's file stays theirs

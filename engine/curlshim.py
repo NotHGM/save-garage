@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""curl without curl: the part of curl's command line Save Garage uses (engine/garlic.py and engine/updater.py), done
-in this process with Python's urllib. For Save Garage for Android and for iPhone, which have no curl to run: used only
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""curl without curl: the part of curl's command line CloudSix uses (engine/garlic.py and engine/updater.py), done
+in this process with Python's urllib. For CloudSix for Android and for iPhone, which have no curl to run: used only
 with SAVEGARAGE_HTTP=python (and for the tools of the process-free mode, engine/inproc.py).
 
 garlic.py and updater.py keep building exactly the curl command lines they build today and keep reading curl's
@@ -18,7 +18,7 @@ in bytes a second, as curl's) and --max-filesize hold.
 Exit codes and the first words on standard error are curl's for the same failure (6 no such host, 7 no connection,
 28 timeout, 35 TLS, 60 certificate, 63 too large, 22 HTTP error), so Show details reads the same.
 
-Not supported, and refused with curl's exit 2 or 5 rather than half done: options Save Garage doesn't use, and SOCKS
+Not supported, and refused with curl's exit 2 or 5 rather than half done: options CloudSix doesn't use, and SOCKS
 proxies (Python's urllib has no SOCKS)."""
 import io
 import os
@@ -35,7 +35,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-VERSION_LINE = 'curl 8.0.0 (Save Garage built-in, Python %d.%d urllib) %s' % (sys.version_info[0], sys.version_info[1],
+VERSION_LINE = 'curl 8.0.0 (CloudSix built-in, Python %d.%d urllib) %s' % (sys.version_info[0], sys.version_info[1],
                                                                               ssl.OPENSSL_VERSION)
 SYSTEM_CA_DIRS = ('/apex/com.android.conscrypt/cacerts', '/system/etc/security/cacerts')   # Android's trust store
 

@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Optional tasks: the 100% checklist line 'OPTIONAL TASKS COMPLETED x / 100' (Save Garage feature module; apply() is a COUNTER-ONLY experiment).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Optional tasks: the 100% checklist line 'OPTIONAL TASKS COMPLETED x / 100' (CloudSix feature module; apply() is a COUNTER-ONLY experiment).
 
 Completing optional tasks for real (their records) is not offered (see WHY NOT EDITABLE); apply() at the end only sets the
 counter and the percentage, as the 100% saves show.

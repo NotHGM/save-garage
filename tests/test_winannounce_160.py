@@ -3,7 +3,7 @@ never reached the Windows app, with sharing on, a Private network, the firewall 
 off, while a send from WSL on the same PC worked.
 
 A Mac's send-back has always answered the console unasked (dt_source.advertise, DT_CONSOLE_IP), because on Wi-Fi the
-search often doesn't arrive; on Windows that was off. Now, on Windows only (app.DT_ANNOUNCE_AFTER), with "Let Save Garage reach out to the PS5"
+search often doesn't arrive; on Windows that was off. Now, on Windows only (app.DT_ANNOUNCE_AFTER), with "Let CloudSix reach out to the PS5"
 (Experimental, off by default in 1.60.0, config.json reachOut; the Pair step, If sending fails, and the pairing's and
 the send-back's problem card, which offer it in one click when no search or no PS5 came):
 
@@ -83,7 +83,7 @@ class Settings(unittest.TestCase):
 
 
 class Jobs(tm.Jobs):
-    """job_pair and job_upload hand the tools the wait on Windows only with "Let Save Garage reach out to the PS5" on
+    """job_pair and job_upload hand the tools the wait on Windows only with "Let CloudSix reach out to the PS5" on
     (config.json reachOut, off by default for 1.60.0), and the console in STATE (console_answer's)."""
     WIN = dict(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=False, DT_ANNOUNCE_AFTER=10)
     ON, OFF = {'reachOut': True}, {}
@@ -190,11 +190,11 @@ class Setting(unittest.TestCase):
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 UI_KEYS = (
-    'PS5 can’t find this computer? Let Save Garage reach out to the PS5',
-    'For a PS5 that never lists Save Garage in Data Transfer. When no search from the PS5 has arrived 10 seconds after you start, Save Garage tells the PS5 about itself directly. Not tested on a PS5 from Windows yet. It sends many small messages to the PS5, which some security apps or routers may report as a port scan.',
-    'Let Save Garage reach out to the PS5 (Experimental).',
-    'The PS5’s search never reached this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and starts pairing again.',
-    'No PS5 has connected to this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and sends again.',
+    'PS5 can’t find this computer? Let CloudSix reach out to the PS5',
+    'For a PS5 that never lists CloudSix in Data Transfer. When no search from the PS5 has arrived 10 seconds after you start, CloudSix tells the PS5 about itself directly. Not tested on a PS5 from Windows yet. It sends many small messages to the PS5, which some security apps or routers may report as a port scan.',
+    'Let CloudSix reach out to the PS5 (Experimental).',
+    'The PS5’s search never reached this computer. With this on, CloudSix tells the PS5 about itself instead. The button below turns it on and starts pairing again.',
+    'No PS5 has connected to this computer. With this on, CloudSix tells the PS5 about itself instead. The button below turns it on and sends again.',
     'Reach out to the PS5 and pair again',
     'Reach out to the PS5 and send again',
 )
@@ -228,7 +228,7 @@ class Cards(unittest.TestCase):
 
     def test_send_back_card_offers_it_when_no_ps5_connected(self):
         none = {'code': 'upload_no_ps5', 'detail': 'nothing from the PS5 for 20 min; no PS5 connected'}
-        search = {'code': 'upload_no_ps5', 'detail': 'nothing from the PS5 for 20 min; the PS5 searched for Save Garage but never connected'}
+        search = {'code': 'upload_no_ps5', 'detail': 'nothing from the PS5 for 20 min; the PS5 searched for CloudSix but never connected'}
         off, on, mac, searched = self.cards([[none, {'os': 'win', 'kind': 'upload', 'reachOut': OFF}],
                                              [none, {'os': 'win', 'kind': 'upload', 'reachOut': ON}],
                                              [none, {'os': 'mac', 'kind': 'upload', 'reachOut': NONE}],
@@ -307,7 +307,7 @@ class Pairing(unittest.TestCase):
         self.assertGreaterEqual(time.monotonic() - t0, 1.5)
         self.assertEqual(seen, {'sender': self.free[0], 'port': self.free[1]})
         said = [v['message'] for k, v in self.status if k == 'status']
-        self.assertTrue(any(m.startswith('No search from the PS5 reached this computer in 1.5 s: announcing Save Garage '
+        self.assertTrue(any(m.startswith('No search from the PS5 reached this computer in 1.5 s: announcing CloudSix '
                                          'Pairing to the PS5 at 127.0.0.1 from 127.0.0.1') for m in said), said)
         self.assertIn(('paired', {}), self.status)
         self.assertFalse(self.announcers_alive())
@@ -360,7 +360,7 @@ class Pairing(unittest.TestCase):
         later(0.2, lambda: other.sendto(SEARCH, ('127.0.0.1', self.free[0])))
         with self.assertRaises(TimeoutError) as caught:
             self.dt_pair.pair(opts(self.free, ps5Ip='127.0.0.1', announceAfter=0.5, duration=4))
-        self.assertIn('no search from the PS5 reached this computer; Save Garage announced itself to the PS5 at '
+        self.assertIn('no search from the PS5 reached this computer; CloudSix announced itself to the PS5 at '
                       '127.0.0.1', str(caught.exception))
         other.settimeout(0.3)
         with self.assertRaises(socket.timeout):             # the impostor got no answer

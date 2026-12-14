@@ -1,7 +1,7 @@
 """vodka-161 (1.61.0, the owner; players on Discord asking for modded saves on "vodka/pc"): VODKA runs the Xbox Series
 build on a PC and keeps the game's saves as plain files in VIctory's XGameSave layout (docs/API.md, "VODKA saves").
 engine/vodka.py finds the folder, lists and reads the saves without changing anything, and writes a save back the way
-VODKA commits one: a new version beside the old one, after a copy of the old one goes into Save Garage's data folder.
+VODKA commits one: a new version beside the old one, after a copy of the old one goes into CloudSix's data folder.
 
 Every VODKA folder here is synthetic, built from the format (made-up key values, made-up saves): no game data."""
 import pathlib
@@ -247,7 +247,7 @@ class Write(unittest.TestCase):
         # the new manifest is the old one byte for byte: name, display name, blob names and order
         self.assertEqual(V.read_slot(self.data, self.rel, 'SARC0003')[0], new)
         self.assertEqual(X.decode(new, KEYS)[0], money_jsav(cash=123456))
-        # the copy in Save Garage's data folder is the version replaced, whole
+        # the copy in CloudSix's data folder is the version replaced, whole
         b = pathlib.Path(out['backup'])
         self.assertEqual(snapshot(b / c.name / 'v3'), snapshot(c / 'v3'))
         self.assertEqual(json.loads((b / 'info.json').read_text())['version'], 3)
@@ -323,7 +323,7 @@ class Write(unittest.TestCase):
         self.assertEqual(snapshot(self.data), before)
 
 
-    # review161c: a write must refuse when Save Garage can't tell whether VODKA runs (the check failed), not go ahead
+    # review161c: a write must refuse when CloudSix can't tell whether VODKA runs (the check failed), not go ahead
     def test_unknown_running_state_refuses_and_changes_nothing(self):
         before = snapshot(self.data)
         with patch.object(V, 'running', return_value=None), self.assertRaises(V.VodkaError) as e:
@@ -587,7 +587,7 @@ const o = {P: {result: null}, slot: 'SARC0003', slotPick: '<label>Save slot</lab
 out.outHas = vodkaOut('local', o);
 out.outNew = vodkaOut('download', Object.assign({}, o, {slot: 'SARC0009'}));
 vodka.running = true; out.outRun = vodkaOut('local', o); vodka.running = false;
-o.P.result = {target: 'vodka', slot: 'SARC0003', version: 4, backup: 'C:\\SaveGarage\\vodka\\backups\\x'};
+o.P.result = {target: 'vodka', slot: 'SARC0003', version: 4, backup: 'C:\\CloudSix\\vodka\\backups\\x'};
 out.outDone = vodkaOut('local', o);
 here = false; out.web = [vodkaChoice(), vodkaConnect(), vodkaFold(), vodkaDests().length];
 here = true; vodka = {supported: false, folders: []}; out.mac = [vodkaChoice(), vodkaConnect(), vodkaDests().length];

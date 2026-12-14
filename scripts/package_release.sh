@@ -1,8 +1,8 @@
 #!/bin/bash
 # Builds the release files on a Linux machine (no CI needed):
-#   SaveGarage-<version>-windows-x64.zip   portable: official embeddable Python + dependencies, double-click to start
-#   SaveGarage-<version>-macos.zip         double-click launcher; sets up its own Python environment on first run
-#   SaveGarage-<version>-linux-x64.tar.gz  self-contained PyInstaller build
+#   CloudSix-<version>-windows-x64.zip   portable: official embeddable Python + dependencies, double-click to start
+#   CloudSix-<version>-macos.zip         double-click launcher; sets up its own Python environment on first run
+#   CloudSix-<version>-linux-x64.tar.gz  self-contained PyInstaller build
 #   SHA256SUMS.txt
 # Each package holds build.json, the build marker engine/updater.py reads to update it: its flavour and version, and for
 # Windows and macOS the app files and launchers an update replaces and a fingerprint of the Python runtime (an update
@@ -81,12 +81,12 @@ with open(path, 'w') as f:
 PY
 }
 
-echo "== Save Garage $VERSION"
+echo "== CloudSix $VERSION"
 [ -x .venv/bin/python ] || python3 -m venv .venv
 .venv/bin/pip install -q -r requirements.txt pyinstaller
 
 # ---------------------------------------------------------------- Windows (portable)
-WIN="$STAGE/win/SaveGarage"
+WIN="$STAGE/win/CloudSix"
 copy_app "$WIN/app"
 EMBED="$CACHE/python-$PYWIN-embed-amd64.zip"
 [ -f "$EMBED" ] || curl -sSfL -o "$EMBED" "https://www.python.org/ftp/python/$PYWIN/python-$PYWIN-embed-amd64.zip"
@@ -99,37 +99,37 @@ PYTAG=$(echo "$PYWIN" | awk -F. '{print $1$2}')
   -r requirements.txt -d "$WHEELS"
 mkdir -p "$WIN/app/python/Lib/site-packages"
 for w in "$WHEELS"/*.whl; do python3 -c "import zipfile, sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$w" "$WIN/app/python/Lib/site-packages"; done
-# cmd.exe reads a batch file a line at a time, so the line that runs Save Garage also ends the file: an update can then
+# cmd.exe reads a batch file a line at a time, so the line that runs CloudSix also ends the file: an update can then
 # replace this launcher while it is running
-printf '%s\r\n' '@echo off' 'title Save Garage' \
-  'echo Save Garage is starting. Your browser opens in a moment.' \
-  'echo Keep this window open while you use Save Garage. Close it, or click Quit in the page, to stop.' \
+printf '%s\r\n' '@echo off' 'title CloudSix' \
+  'echo CloudSix is starting. Your browser opens in a moment.' \
+  'echo Keep this window open while you use CloudSix. Close it, or click Quit in the page, to stop.' \
   'set SAVEGARAGE_DESKTOP=1' \
   'if not exist "%~dp0app\engine\main.py" if exist "%~dp0.update\backup\app\engine\main.py" move "%~dp0.update\backup\app\engine" "%~dp0app\engine" >nul' \
-  '"%~dp0app\python\python.exe" "%~dp0app\engine\main.py" --open %* || pause & exit /b' > "$WIN/Start Save Garage.bat"
-printf '%s\r\n' 'Save Garage for Windows 10 and 11' '' \
-  '1. Double-click "Start Save Garage.bat". If Windows SmartScreen appears, click More info, then Run anyway.' \
+  '"%~dp0app\python\python.exe" "%~dp0app\engine\main.py" --open %* || pause & exit /b' > "$WIN/Start CloudSix.bat"
+printf '%s\r\n' 'CloudSix for Windows 10 and 11' '' \
+  '1. Double-click "Start CloudSix.bat". If Windows SmartScreen appears, click More info, then Run anyway.' \
   '2. When Windows Firewall asks about Python, allow it on private networks. Your PS5 needs to reach this PC.' \
-  '3. Your browser opens Save Garage. Follow the steps on screen.' '' \
-  'Saves and backups are kept in %LOCALAPPDATA%\SaveGarage.' \
+  '3. Your browser opens CloudSix. Follow the steps on screen.' '' \
+  'Saves and backups are kept in %LOCALAPPDATA%\CloudSix.' \
   'Full guide: see app\README.md or the project page.' > "$WIN/README.txt"
-build_json "$WIN/app/build.json" windows "$WIN/app/python" "Start Save Garage.bat" README.txt
-zip_dir "$STAGE/win" SaveGarage "$OUT/SaveGarage-$VERSION-windows-x64.zip"
+build_json "$WIN/app/build.json" windows "$WIN/app/python" "Start CloudSix.bat" README.txt
+zip_dir "$STAGE/win" CloudSix "$OUT/CloudSix-$VERSION-windows-x64.zip"
 
 # ---------------------------------------------------------------- macOS (launcher + source)
-MAC="$STAGE/mac/SaveGarage"
+MAC="$STAGE/mac/CloudSix"
 copy_app "$MAC/app"
-cat > "$MAC/Start Save Garage.command" <<'SH'
+cat > "$MAC/Start CloudSix.command" <<'SH'
 #!/bin/bash
-# Starts Save Garage. The first run sets up a private Python environment, which needs internet access.
+# Starts CloudSix. The first run sets up a private Python environment, which needs internet access.
 # Python and pip run from the data folder, with absolute paths to the app: macOS privacy (TCC) can keep Terminal out of
 # Desktop, Downloads and Documents, and Python then fails at startup in a working directory there (os.getcwd()).
 case "$0" in /*) HERE="$(dirname "$0")";; *) HERE="$PWD/$(dirname "$0")";; esac
 APP="$HERE/app"
-SUPPORT="$HOME/Library/Application Support/SaveGarage"
+SUPPORT="$HOME/Library/Application Support/CloudSix"
 VENV="$SUPPORT/venv"
 LOG="$SUPPORT/setup.log"
-BLOCKED="macOS is blocking Terminal from reading the folder Save Garage is in (Desktop, Downloads or Documents). Move the Save Garage folder to your home folder or Applications, or allow Terminal in System Settings, Privacy & Security, Files and Folders (or Full Disk Access), then start it again."
+BLOCKED="macOS is blocking Terminal from reading the folder CloudSix is in (Desktop, Downloads or Documents). Move the CloudSix folder to your home folder or Applications, or allow Terminal in System Settings, Privacy & Security, Files and Folders (or Full Disk Access), then start it again."
 stop() { echo "$1"; read -n 1 -s -r -p "Press any key to close."; exit 1; }
 why_failed() {   # why_failed <log>: what a setup step that failed printed, as network, blocked or its last error line
   if grep -qE 'NewConnectionError|Failed to establish a new connection|nodename nor servname|Name or service not known|Temporary failure in name resolution|getaddrinfo failed|Network is unreachable|No route to host|Connection refused|Connection reset|Connection broken|Connection aborted|ConnectTimeoutError|ReadTimeoutError|[Tt]imed out|ProxyError|SSLError|CERTIFICATE_VERIFY_FAILED|IncompleteRead|\(from versions: none\)' "$1" 2>/dev/null; then
@@ -149,28 +149,28 @@ setup_failed() {   # setup_failed <log>: say why setup stopped, and close
     *) stop "Setup failed: $why";;
   esac
 }
-mkdir -p "$SUPPORT" && cd "$SUPPORT" || stop "Save Garage can't use its data folder $SUPPORT."
+mkdir -p "$SUPPORT" && cd "$SUPPORT" || stop "CloudSix can't use its data folder $SUPPORT."
 # an update cut short at the wrong moment can leave engine/ in its backup: put it back (the app then finishes the job)
 [ -f "$APP/engine/main.py" ] || { [ -f "$HERE/.update/backup/app/engine/main.py" ] && mv "$HERE/.update/backup/app/engine" "$APP/engine"; }
 if ! ERR="$( { ls "$APP" && cat "$APP/requirements.txt" "$APP/engine/main.py"; } 2>&1 >/dev/null )"; then
   case "$ERR" in *"Operation not permitted"*) stop "$BLOCKED";; esac
   echo "$ERR"
-  stop "Save Garage can't read its files in $APP. Unzip the download again and start it from the new folder."
+  stop "CloudSix can't read its files in $APP. Unzip the download again and start it from the new folder."
 fi
 PY=""
 for c in python3.15 python3.14 python3.13 python3.12 python3.11 python3.10 python3.9 python3; do
   if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' 2>/dev/null; then PY="$c"; break; fi
 done
-[ -n "$PY" ] || stop "Save Garage needs Python 3.9 or newer. Install it from https://www.python.org/downloads/macos/ and open this again."
+[ -n "$PY" ] || stop "CloudSix needs Python 3.9 or newer. Install it from https://www.python.org/downloads/macos/ and open this again."
 # the Python setup is kept between versions, so a version that needs a new package adds it here (issue #17)
 FRESH=""
 if [ ! -x "$VENV/bin/python" ]; then
-  echo "Setting up Save Garage for the first time. This takes a minute."
+  echo "Setting up CloudSix for the first time. This takes a minute."
   if ! "$PY" -m venv "$VENV" >"$LOG" 2>&1; then cat "$LOG"; rm -rf "$VENV"; setup_failed "$LOG"; fi
   FRESH=1
 fi
 if ! "$VENV/bin/python" -c 'import psutil, cryptography' 2>/dev/null; then
-  [ -n "$FRESH" ] || echo "Adding what this version of Save Garage needs. This takes a minute."
+  [ -n "$FRESH" ] || echo "Adding what this version of CloudSix needs. This takes a minute."
   if ! "$VENV/bin/python" -m pip install -q -r "$APP/requirements.txt" >"$LOG" 2>&1; then
     cat "$LOG"
     WHY="$(why_failed "$LOG")"
@@ -178,69 +178,69 @@ if ! "$VENV/bin/python" -c 'import psutil, cryptography' 2>/dev/null; then
     if [ -n "$FRESH" ] || ! "$VENV/bin/python" -c 'import cryptography' 2>/dev/null; then rm -rf "$VENV"; setup_failed "$LOG"; fi
     # only psutil is missing: everything but sending back to consoles that ask for IPv6 data still works
     if [ "$WHY" = network ]; then
-      echo "Save Garage couldn't add a package it needs (check your internet connection). It starts anyway; start it again once you're online."
+      echo "CloudSix couldn't add a package it needs (check your internet connection). It starts anyway; start it again once you're online."
     else
-      echo "Save Garage couldn't add a package it needs (${WHY:-pip stopped}). It starts anyway; start it again to try once more."
+      echo "CloudSix couldn't add a package it needs (${WHY:-pip stopped}). It starts anyway; start it again to try once more."
     fi
   fi
 fi
 # GitHub #374: before macOS 10.14 only an administrator may use ports below 1024, and the PS5 needs 1004 to 1006 for
 # pairing and sending back. On such a Mac the player can start with administrator rights (sudo asks for the password).
-# HOME stays the player's, so the data folder is theirs, and Save Garage gives what it makes there back to them
+# HOME stays the player's, so the data folder is theirs, and CloudSix gives what it makes there back to them
 # (engine/privports.py: sudo sets SUDO_UID and SUDO_GID). Any other Mac never sees this.
 MACVER="$(sw_vers -productVersion 2>/dev/null)"
 MAJOR="${MACVER%%.*}"; MINOR="${MACVER#*.}"; MINOR="${MINOR%%.*}"
 if [ "$MAJOR" = 10 ] && [[ "$MINOR" =~ ^[0-9]+$ ]] && [ "$MINOR" -lt 14 ] && [ "$(id -u 2>/dev/null)" != 0 ]; then
   echo "This Mac runs macOS $MACVER. Before macOS 10.14, pairing with the PS5 and sending a save back need administrator rights."
-  echo "To pair or send back, type a and press Return, then type your Mac password. Save Garage gives its files back to you."
+  echo "To pair or send back, type a and press Return, then type your Mac password. CloudSix gives its files back to you."
   echo "To download and edit saves, just press Return."
   read -r -p "> " ANSWER
   case "$ANSWER" in
     a|A)
       if sudo -v; then
-        echo "Save Garage is running with administrator rights. Keep this window open while you use it. Close it, or click Quit in the page, to stop. Start it the usual way once you are done sending back."
+        echo "CloudSix is running with administrator rights. Keep this window open while you use it. Close it, or click Quit in the page, to stop. Start it the usual way once you are done sending back."
         exec sudo /usr/bin/env HOME="$HOME" SAVEGARAGE_DESKTOP=1 "$VENV/bin/python" "$APP/engine/main.py" --open
       fi
       echo "Starting without administrator rights.";;
   esac
 fi
-echo "Save Garage is running. Keep this window open while you use it. Close it, or click Quit in the page, to stop."
+echo "CloudSix is running. Keep this window open while you use it. Close it, or click Quit in the page, to stop."
 SAVEGARAGE_DESKTOP=1 exec "$VENV/bin/python" "$APP/engine/main.py" --open
 SH
-chmod +x "$MAC/Start Save Garage.command"
+chmod +x "$MAC/Start CloudSix.command"
 cat > "$MAC/README.txt" <<'TXT'
-Save Garage for macOS
+CloudSix for macOS
 
-1. Double-click "Start Save Garage.command". If macOS says it can't check the developer, right-click it, choose Open,
+1. Double-click "Start CloudSix.command". If macOS says it can't check the developer, right-click it, choose Open,
    then Open again. You only do this once.
-2. The first start sets up Save Garage (needs Python 3.9 or newer and an internet connection).
+2. The first start sets up CloudSix (needs Python 3.9 or newer and an internet connection).
 3. Allow access to devices on your local network when asked. Your PS5 needs to reach this Mac.
-4. Your browser opens Save Garage. Follow the steps on screen.
+4. Your browser opens CloudSix. Follow the steps on screen.
 
-If it says macOS is blocking Terminal or "Operation not permitted", move the Save Garage folder out of Desktop,
+If it says macOS is blocking Terminal or "Operation not permitted", move the CloudSix folder out of Desktop,
 Downloads and Documents (to your home folder or Applications) and start it again.
-Saves and backups are kept in ~/Library/Application Support/SaveGarage.
+Saves and backups are kept in ~/Library/Application Support/CloudSix.
 TXT
-build_json "$MAC/app/build.json" macos "$MAC/app/requirements.txt" "Start Save Garage.command" README.txt
-zip_dir "$STAGE/mac" SaveGarage "$OUT/SaveGarage-$VERSION-macos.zip"
+build_json "$MAC/app/build.json" macos "$MAC/app/requirements.txt" "Start CloudSix.command" README.txt
+zip_dir "$STAGE/mac" CloudSix "$OUT/CloudSix-$VERSION-macos.zip"
 
 # ---------------------------------------------------------------- Linux (PyInstaller)
 ./scripts/build_linux.sh >/dev/null
-cat > build_out/dist/SaveGarage/README.txt <<'TXT'
-Save Garage for Linux
+cat > build_out/dist/CloudSix/README.txt <<'TXT'
+CloudSix for Linux
 
-Run ./SaveGarage --open (or ./SaveGarage --help for options). curl must be installed.
-The PS5 protocol uses ports 1004 to 1006, which Linux keeps for root. Allow them while you use Save Garage:
+Run ./CloudSix --open (or ./CloudSix --help for options). curl must be installed.
+The PS5 protocol uses ports 1004 to 1006, which Linux keeps for root. Allow them while you use CloudSix:
   sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004
-and set it back afterwards with ...=1024. Saves and backups are kept in ~/.local/share/SaveGarage.
+and set it back afterwards with ...=1024. Saves and backups are kept in ~/.local/share/CloudSix.
 TXT
 # the relay token, as copy_app does for Windows and macOS. A PyInstaller build's engine modules sit in _internal/, so
-# relayworker.load_token() looks one folder up from there: next to the SaveGarage executable. build_json lists it.
-[ -f "$HOME/.config/savegarage-relay/token.hex" ] && cp "$HOME/.config/savegarage-relay/token.hex" build_out/dist/SaveGarage/relay.token || true
-build_json build_out/dist/SaveGarage/build.json linux
-tar -C build_out/dist -czf "$OUT/SaveGarage-$VERSION-linux-x64.tar.gz" SaveGarage
+# relayworker.load_token() looks one folder up from there: next to the CloudSix executable. build_json lists it.
+[ -f "$HOME/.config/savegarage-relay/token.hex" ] && cp "$HOME/.config/savegarage-relay/token.hex" build_out/dist/CloudSix/relay.token || true
+build_json build_out/dist/CloudSix/build.json linux
+tar -C build_out/dist -czf "$OUT/CloudSix-$VERSION-linux-x64.tar.gz" CloudSix
 
-(cd "$OUT" && sha256sum SaveGarage-* > SHA256SUMS.txt)
+(cd "$OUT" && sha256sum CloudSix-* > SHA256SUMS.txt)
 rm -rf "$STAGE"
 echo "== release files in build_out/release:"
 ls -la "$OUT"

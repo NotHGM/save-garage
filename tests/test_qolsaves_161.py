@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.61.0, three asks from the Discord scan of 10 to 13 Dec 2026 (dev_scratch/qol_161.md):
 
   * the Autosave picked by mistake (about 8 players): where a save is chosen the manual saves come first and the
@@ -7,8 +7,8 @@
     copies the Autosave into a manual slot). The save the page opens after a download stays as it was (page_order);
   * "inventory full" after adding every gun or part (hvll): the refusal names what takes the slots (clothing, guns with
     their kits and parts; app.py item_limit_groups from invslots.status) and points to Weapon parts as well as Tools &
-    hair; Add guns has the Wardrobe's Inventory slots tile (used of the most Save Garage writes);
-  * "Can I close Save Garage?" (about 6 players): the decrypt, encrypt and queue cards say that it can be closed, the
+    hair; Add guns has the Wardrobe's Inventory slots tile (used of the most CloudSix writes);
+  * "Can I close CloudSix?" (about 6 players): the decrypt, encrypt and queue cards say that it can be closed, the
     PS5 save untouched and the download kept, only where that is so (never a send-back, a pairing or a download still
     copying). All in 14 languages."""
 import json
@@ -35,7 +35,7 @@ import app  # noqa: E402
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 CSS = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
 LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
-CLOSE = 'You can close Save Garage. Your PS5 save is untouched, and your download stays on this PC.'
+CLOSE = 'You can close CloudSix. Your PS5 save is untouched, and your download stays on this PC.'
 SHE = ('To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under '
        'her guns (Weapon parts, What this gun has in this save), or pick fewer items.')
 HE = ('To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), take items out from under '
@@ -121,9 +121,9 @@ class InventoryFull(unittest.TestCase):
         out = PC.node("const f = d => { const p = problemOf({code: 'save_item_limit', detail: d}); return {why: p.why, fix: p.fix, fix2: p.fix2, steps: p.steps}; };"
                       "console.log(JSON.stringify([f(%s), f(%s), f('jason: 4000 in use, 2000 to add, at most 5792; clothing 10, weapons 3200')]));"
                       % (json.dumps(M.item_detail('lucia', 5492, 400) + '; clothing 3200, weapons 950'), json.dumps(M.item_detail('lucia', 5492, 400))))
-        self.assertEqual(out[0]['why'], 'Lucia has 5,492 items. This edit adds 400, and Save Garage writes at most 5,792 for her. '
+        self.assertEqual(out[0]['why'], 'Lucia has 5,492 items. This edit adds 400, and CloudSix writes at most 5,792 for her. '
                                         'Clothing takes 3,200 of them, and guns with their kits and parts take 950. ' + SHE)
-        self.assertEqual(out[1]['why'], 'Lucia has 5,492 items. This edit adds 400, and Save Garage writes at most 5,792 for her. ' + SHE)
+        self.assertEqual(out[1]['why'], 'Lucia has 5,492 items. This edit adds 400, and CloudSix writes at most 5,792 for her. ' + SHE)
         self.assertTrue(out[2]['why'].endswith('guns with their kits and parts take 3,200. ' + HE))
         self.assertEqual(out[0]['fix']['go'], {'tab': 'wardrobe', 'wd': 'tools'})
         self.assertEqual(out[0]['fix2'], {'go': {'tab': 'wardrobe', 'wd': 'gear'}, 'label': 'Open Weapon parts'})
@@ -251,7 +251,7 @@ console.log(JSON.stringify(out));""")
                   "    return loading('Decrypting this save…') + closeOkSlot(s);"):
             self.assertIn(s, JS)
         # the line's own card keeps saying how long it holds a place (saveline.RESUME_FOR): 5 minutes
-        self.assertIn('Your place is kept, even if you restart Save Garage within 5 minutes.', JS)
+        self.assertIn('Your place is kept, even if you restart CloudSix within 5 minutes.', JS)
         import saveline
         self.assertEqual(saveline.RESUME_FOR, 300)
 

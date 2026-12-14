@@ -1,9 +1,9 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Car Editor Studio, second 1.57.0 port (STUDIO LISTS in ui/app.js): every option list per car, number-sorted, with
 "not shown in 3D" labels and carbon names; fitment from other cars; handling in plain names; custom presets with share
-codes of Save Garage's own (SGP1-); full carbon; back to factory. The code is by expcodes, from his fork
-(github.com/expcodes/save-garage), ported with permission of the GPL-3.0 licence. The data is Save Garage's own:
-ui/studio/studio-cars.json, built by tools/gen_studiocars.py from Save Garage's own game extraction.
+codes of CloudSix's own (SGP1-); full carbon; back to factory. The code is by expcodes, from his fork
+(github.com/expcodes/save-garage), ported with permission of the GPL-3.0 licence. The data is CloudSix's own:
+ui/studio/studio-cars.json, built by tools/gen_studiocars.py from CloudSix's own game extraction.
 
 Checked here:
 - the data file loads and is well-formed (format, every car's lists, names, fitment links, handling);
@@ -288,7 +288,7 @@ class StudioData(unittest.TestCase):
     def test_shape(self):
         d = self.d
         self.assertEqual(d['format'], 'save-garage-studio-cars/1')
-        self.assertIn("Save Garage's own game extraction", d['about'])
+        self.assertIn("CloudSix's own game extraction", d['about'])
         self.assertEqual(set(d), {'format', 'about', 'stats', 'slots', 'cars', 'names', 'fit'})
         self.assertGreater(len(d['cars']), 300)
         for mh, c in d['cars'].items():
@@ -341,7 +341,7 @@ class StudioData(unittest.TestCase):
 
     def test_generator_documents_its_inputs(self):
         gen = (ROOT / 'tools' / 'gen_studiocars.py').read_text('utf-8')
-        for word in ('vehicles.json', 'manifest.json', 'catalog_sp.json', 'american_final.rpf', '1c35b000', "Save Garage's own"):
+        for word in ('vehicles.json', 'manifest.json', 'catalog_sp.json', 'american_final.rpf', '1c35b000', "CloudSix's own"):
             self.assertIn(word, gen)
         self.assertNotIn('mm-hq', gen)
 

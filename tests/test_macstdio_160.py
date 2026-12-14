@@ -1,14 +1,14 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0 (branch macstdio-160; Discord thread 1581186787345301596, macOS 10.12.6, the browser zip, 1.59.5 after an
 automatic update from 1.57.0): clicking Send on Send back stopped at once with "Fatal Python error: init_sys_streams:
 can't initialize sys standard streams / OSError: [Errno 9] Bad file descriptor".
 
 Send back first runs dt_metadata through app.run_tool, the one tool start that gave the new Python no standard input
-of its own: it got Save Garage's. When that is closed, or a descriptor macOS keeps for a Terminal that has gone, the new
+of its own: it got CloudSix's. When that is closed, or a descriptor macOS keeps for a Terminal that has gone, the new
 Python stops before its first line. Now:
-- every child Save Garage starts gets its standard input explicitly (subprocess.DEVNULL, or a pipe) and its output a
+- every child CloudSix starts gets its standard input explicitly (subprocess.DEVNULL, or a pipe) and its output a
   pipe or os.devnull: run_tool, spawn, the curl and helper calls (the source is checked below);
-- engine/stdfds.py repair() points a closed or dead descriptor 0, 1 or 2 at os.devnull, when Save Garage starts
+- engine/stdfds.py repair() points a closed or dead descriptor 0, 1 or 2 at os.devnull, when CloudSix starts
   (main.py) and before it starts its next version (bootstrap.trial, bootstrap.restart, updater.restart_process), the
   starts that hand their own standard streams on on purpose.
 
@@ -129,7 +129,7 @@ except app.Fail as e:
         self.assertIn('usage: dt_metadata', r['now'])
 
     def test_send_back_tools_start_with_0_1_and_2_closed(self):
-        """Save Garage's descriptors 0, 1 and 2 closed while it runs: Send back's dt_metadata (run_tool) and a tool
+        """CloudSix's descriptors 0, 1 and 2 closed while it runs: Send back's dt_metadata (run_tool) and a tool
         started the way dt_source is (spawn) both start and answer."""
         r = self.parent('closed', '''
 import app
@@ -259,7 +259,7 @@ def calls(path):
     return found
 
 
-# children that keep Save Garage's own standard streams on purpose (the next version: its words in the same Terminal,
+# children that keep CloudSix's own standard streams on purpose (the next version: its words in the same Terminal,
 # a desktop app's lifeline), each after stdfds.repair()
 INHERIT = {('bootstrap.py', 'trial'), ('bootstrap.py', 'restart'), ('updater.py', 'restart_process')}
 # Windows only (PowerShell, the Xbox flow), where a child gets handles rather than these descriptors

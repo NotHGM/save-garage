@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""A tiny static server for a local copy of the Save Garage 3D assets (the folder with manifest.json, characters/ and
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""A tiny static server for a local copy of the CloudSix 3D assets (the folder with manifest.json, characters/ and
 wardrobe/), for testing the 3D wardrobe and taking screenshots without savegarage.dev:
 
     python3 -I tools/serve_assets3d.py <folder> [--port 8907] [--manifest <file>] [--mount <name>=<folder>]...
@@ -10,8 +10,8 @@ the headers savegarage.dev sends for /assets3d/ (docs/hosting: long cache, CORS 
 compressed again). --manifest serves that file as manifest.json instead of the folder's own (a test manifest).
 --mount thumbs=<folder> serves another folder as <name>/ (the garment pictures of tools/thumbs3d/render.mjs, say).
 --origin: an origin allowed by CORS, as many times as needed; default any (it's this computer only).
-Then set the app's "Save Garage 3D assets address" to http://127.0.0.1:<port>/ (Help, View in 3D).
-No model file is part of Save Garage: they stay in <folder>.
+Then set the app's "CloudSix 3D assets address" to http://127.0.0.1:<port>/ (Help, View in 3D).
+No model file is part of CloudSix: they stay in <folder>.
 """
 import argparse
 import os

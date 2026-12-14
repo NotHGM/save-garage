@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 #
 # The folder layout and the way a version is committed follow VODKA (skuza-oss/vodka, GPL-3.0), read as documentation
 # only: crates/larp-hle/src/modules/xgamesave.rs and xgamesave/layout.rs, crates/larp-core/src/config.rs, the launcher's
@@ -20,10 +20,10 @@ VIctory's XGameSave (platforms.py), with nothing of its own around them:
                the ASAV container version 2; "1" Save Game Header), "blobs" the u32 count of blobs (VODKA writes it
                before the manifest), "manifest" the u32-length-prefixed name, display name and blob names.
 
-Save Garage reads that without changing anything, and writes a save back the way VODKA commits one: a new version
+CloudSix reads that without changing anything, and writes a save back the way VODKA commits one: a new version
 v<highest+1>.new beside the old one, every file flushed, then one rename to v<highest+1>. The old version stays; VODKA
 removes it itself at its next start, once the new one reads. Nothing of the player's is ever deleted or changed in
-place, and a copy of the version replaced goes into Save Garage's data folder first. A save is written only while
+place, and a copy of the version replaced goes into CloudSix's data folder first. A save is written only while
 VODKA's game (vodka.exe) is closed: its save worker could pick the same version number at the same moment.
 """
 import hashlib
@@ -413,7 +413,7 @@ def _fsync_dir(d):
 
 
 def backup(version, root, rel, dest_root, now=None):
-    """A copy of a version folder in Save Garage's data folder (dest_root/<time>-<slot>/<container>/v<N>/), checked
+    """A copy of a version folder in CloudSix's data folder (dest_root/<time>-<slot>/<container>/v<N>/), checked
     byte for byte, with info.json saying where it was. Returns its folder."""
     stamp = time.strftime('%Y%m%d-%H%M%S', time.gmtime(now or time.time()))
     d = Path(dest_root) / ('%s-%s-v%d' % (stamp, version['name'], version['number']))
@@ -434,7 +434,7 @@ def backup(version, root, rel, dest_root, now=None):
                                              'version': version['number'], 'from': str(version['dir']),
                                              'made': int(now or time.time())}), 'utf-8')
     kept = sorted((p for p in Path(dest_root).iterdir() if p.is_dir()), key=lambda p: p.name, reverse=True)
-    for old in kept[BACKUPS_KEPT:]:                   # Save Garage's own copies only, never VODKA's folder
+    for old in kept[BACKUPS_KEPT:]:                   # CloudSix's own copies only, never VODKA's folder
         shutil.rmtree(old, ignore_errors=True)
     return d
 

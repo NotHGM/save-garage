@@ -192,8 +192,8 @@ class Storage:
     # ---- the cloud's lock (1.57.0) ----
     # A send takes the account's lock on GTA VI's cloud storage (PUT /lock, with our own lock id in x-xbl-lock-ext) and
     # gives it back at the end (DELETE /lock). Before 1.57.0 the lock id was made new for every send and dropped on any
-    # failure, so a lock Save Garage may still hold was never given back: an AcquireLock whose answer never came (no
-    # answer in time, the broker closed), a ReleaseLock that failed, or Save Garage closed part way. The id is now kept in
+    # failure, so a lock CloudSix may still hold was never given back: an AcquireLock whose answer never came (no
+    # answer in time, the broker closed), a ReleaseLock that failed, or CloudSix closed part way. The id is now kept in
     # lock_file (per account and game) from before the PUT until a DELETE is answered, and the next send gives that lock
     # back first and asks with the same id. What the service does with a lock nobody gives back is not known here.
     def _lock_key(self):

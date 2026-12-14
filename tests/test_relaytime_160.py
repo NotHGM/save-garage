@@ -1,12 +1,12 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.60.0 (Discord, on 1.59.5, after the 13:58Z relay deploy): "Save Garage's backup service couldn't encrypt it either:
-network: backup service: curl 28". curl 28 is curl's own time limit. Save Garage gave a whole /relay/crypt request 300 s
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""1.60.0 (Discord, on 1.59.5, after the 13:58Z relay deploy): "CloudSix's backup service couldn't encrypt it either:
+network: backup service: curl 28". curl 28 is curl's own time limit. CloudSix gave a whole /relay/crypt request 300 s
 (curl --max-time 300: the upload, the wait for a work place, the job and the answer's download), while the relay's own
 limits could add up to more before its answer even started: up to 210 s to send the body, then up to 90 s for the wait
 and the job.
 
 Now the relay starts every answer within 240 s of the request's arrival (SG_RELAY_CRYPT_TOTAL, the relay's side, which
-1.59.x gets too) and gives the answer's write 180 s; Save Garage gives a whole request 420 s, and gives up a request
+1.59.x gets too) and gives the answer's write 180 s; CloudSix gives a whole request 420 s, and gives up a request
 that moves no byte for STALL_TIME seconds (longer than the relay is ever silent while it works).
 
 A real curl against a fake relay on 127.0.0.1 checks the stall limit both ways; nothing goes to a network."""

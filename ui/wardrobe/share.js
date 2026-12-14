@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's Share sheet (lane G; ui/wardrobe/CONTRACT.md, "share.js"): the look being built as an SG2 code and
 // a .sgoutfit.json file (window.SGOutfitShare, ui/outfitshare.js, the same format as the engine's outfitshare.py), a
 // link that opens the look in the web demo (the code in the address's #fragment, so nothing goes to a server), a share
@@ -9,7 +9,7 @@
 // /api/outfit-editor/import, whose answer counts), and its pieces are checked: with an engine by the Outfit editor's
 // own check (POST /api/outfit-editor/check, nothing written) in the slot the look would go into, in the demo against
 // the catalogue (ctx.data). A code for the other character is refused with a clear reason and a switch button; pieces
-// made for the other body or unknown to Save Garage are left out and listed with the reason. The rest is worn only on
+// made for the other body or unknown to CloudSix are left out and listed with the reason. The rest is worn only on
 // "Wear this look", as one undo step (builder.apply load), and goes into the save only through Write to save.
 // Nothing here runs at import time, so Node can import the file (tests/test_wardrobe3d_share.py).
 export const NAME = 'share';
@@ -19,7 +19,7 @@ export const DEMO_URL = 'https://savegarage.dev/demo/';   // where a link opens 
 export const GENERIC = 'cbe62f7c';                   // the game's "Outfit" (outfiteditor.GENERIC): a look with no name
 export const BASE_STATE = '44e21c90';                // equip.BASE: the usual way of wearing, for a piece with none picked
 export const CARD = Object.freeze({w: 1600, h: 1000, shotW: 800, shotH: 1000});
-// why a piece of an import was left out: made for the other character, or unknown to Save Garage
+// why a piece of an import was left out: made for the other character, or unknown to CloudSix
 export const SKIP = Object.freeze(['other', 'unknown']);
 
 const HEX8 = /^[0-9a-f]{8}$/;
@@ -36,18 +36,18 @@ const W = {
   dlPic: 'Download picture', copyPic: 'Copy picture', sendPic: 'Share…',
   picCopied: 'Picture copied.', picFail: 'Couldn’t copy the picture. Use Download picture instead.',
   noCard: 'The picture couldn’t be made here. The code, link and file still work.',
-  codeH: 'Outfit code', codeNote: 'Short enough for a chat. Anyone with Save Garage can import it.', copyCode: 'Copy code',
+  codeH: 'Outfit code', codeNote: 'Short enough for a chat. Anyone with CloudSix can import it.', copyCode: 'Copy code',
   codeCopied: 'Code copied. Paste it in a chat.',
   linkH: 'Link to the web demo',
-  linkNote: 'Opens this look in the Save Garage demo, in any browser. The look is inside the link, so nothing is uploaded.',
+  linkNote: 'Opens this look in the CloudSix demo, in any browser. The look is inside the link, so nothing is uploaded.',
   copyLink: 'Copy link', linkCopied: 'Link copied. Anyone who opens it sees this look in the demo.',
-  fileH: 'Outfit file', fileNote: 'A small .sgoutfit.json file to keep, or to open with Import in Save Garage.', dlFile: 'Download file',
+  fileH: 'Outfit file', fileNote: 'A small .sgoutfit.json file to keep, or to open with Import in CloudSix.', dlFile: 'Download file',
   copyFail: 'Couldn’t copy. Select the text and copy it yourself.',
   inLabel: 'Paste an outfit code or a link', read: 'Read the code', openFile: 'Open outfit file', reading: 'Reading…',
   drop: 'Or drop an outfit file here.',
   has: 'This outfit has {0} pieces.', has1: 'This outfit has 1 piece.',
   left: '{0} pieces were left out:', left1: '1 piece was left out:',
-  whyUnknown: 'Save Garage doesn’t know this piece.', whyLucia: 'It’s made for Lucia.', whyJason: 'It’s made for Jason.',
+  whyUnknown: 'CloudSix doesn’t know this piece.', whyLucia: 'It’s made for Lucia.', whyJason: 'It’s made for Jason.',
   noModel: 'No 3D model',
   unchecked: 'The catalogue hasn’t loaded yet, so these pieces weren’t checked. The check before writing still runs.',
   wear: 'Wear this look', wearNote: 'It takes the place of the look you’re building. Undo brings that back.',
@@ -67,10 +67,10 @@ const ERR = {
   share_empty: 'Paste a code first, or open an outfit file.',
   share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,500 characters.',
   share_not_code: 'That isn’t an outfit code. Outfit codes start with SG2-L- or SG1-L- (Lucia), SG2-J- or SG1-J- (Jason).',
-  share_version: 'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
+  share_version: 'This code or file was made by a newer version of CloudSix. Update CloudSix, then try again.',
   share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it, or if you typed it, check each character.',
   share_bad_code: 'This code adds up, but what is in it isn’t a valid outfit, so it wasn’t read.',
-  share_bad_file: 'That file isn’t a valid Save Garage outfit file, so it wasn’t read.',
+  share_bad_file: 'That file isn’t a valid CloudSix outfit file, so it wasn’t read.',
   share_too_big: W.fileTooBig,
 };
 export const WORDS = Object.freeze([...new Set([...Object.values(W), ...Object.values(ERR)])]);
@@ -369,7 +369,7 @@ export function create(ctx = {}) {
       g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = 'start';
     }
     // the maker's line
-    g.fillStyle = '#f6f3ff'; g.font = `800 28px ${fDisp}`; g.fillText('Save Garage', tx, 944);
+    g.fillStyle = '#f6f3ff'; g.font = `800 28px ${fDisp}`; g.fillText('CloudSix', tx, 944);
     g.fillStyle = '#8e88b0'; g.font = `500 20px ${fText}`; g.textAlign = 'end'; g.fillText('savegarage.dev', rtl ? x0 : x1, 944);
     return new Promise(res => { try { cv.toBlob(b => res(b || null), 'image/png'); } catch { res(null); } });
   }

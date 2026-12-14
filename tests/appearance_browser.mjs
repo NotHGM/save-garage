@@ -1,6 +1,6 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The Display settings (theme and text size) in a real browser (headless Chromium, Playwright), for
-// tests/test_appearance.py, which starts Save Garage's own server for the page and a plain one for the synthetic fixture
+// tests/test_appearance.py, which starts CloudSix's own server for the page and a plain one for the synthetic fixture
 // (tests/fixtures/appearance_fixture.html), runs this, and checks what it prints: one JSON object of measurements.
 //   node tests/appearance_browser.mjs <app url> <fixture url> [<folder for screenshots>]
 // It only measures; the pass and fail limits are in the Python test. The Edit step is drawn from SYNTHETIC answers to

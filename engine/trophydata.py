@@ -1,9 +1,9 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""GTA VI story-mode trophy list, and the save progress each one depends on (Save Garage data module).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""GTA VI story-mode trophy list, and the save progress each one depends on (CloudSix data module).
 
 WHAT THIS IS FOR
   The Trophies tab lets a player set the in-save progress VALUES that count toward a trophy to their done state,
-  because Save Garage already edits those (Completion checklist lines, the stunt counters, the map reveal). It does
+  because CloudSix already edits those (Completion checklist lines, the stunt counters, the map reveal). It does
   NOT unlock the PSN trophy and never touches trophy or PSN system data: it only sets the save so the game awards the
   trophy the next time it checks, exactly like the Completion feature. A trophy that can't be set that way is listed
   with a short reason instead.
@@ -53,7 +53,7 @@ REASONS = (
     'waink',     # the save doesn't record which WAiNK spots are scanned
     'gangs',     # a gang clear is written in several places and hands out rewards
     'mirror',    # the Criminal Profile looks like the trophy mirror, never edited
-    'gym',       # the last strength level comes from the gym: Save Garage stops Jason's strength one below the top
+    'gym',       # the last strength level comes from the gym: CloudSix stops Jason's strength one below the top
     'cards',     # a set counts when a pickup completes it (numcollected.sportcardsetscompleted); cards marked found
                  # don't (GitHub #121, PS5: every card marked found, the trophy stayed at 0 of 3)
 )

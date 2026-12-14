@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Lucia's and Jason's health, stamina, melee-stamina and focus capacity (Save Garage feature module, World tab).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Lucia's and Jason's health, stamina, melee-stamina and focus capacity (CloudSix feature module, World tab).
 
 The four capacities are the length of the bars, as opposed to the levels in levels.py. Each is kept in four places:
 two copies in PlayerCharacter's 37-value attributeSet (slots 0-3, repeated at 30-33) and the points and rank rows in
@@ -17,7 +17,7 @@ EVIDENCE (decrypted PS5 saves, checked after the game had written the edited sav
   * OUT OF STEP (1.58.0, red.john666 on Xbox: Lucia's health bar gone from the World tab while Jason's showed): one
     of the 110 distinct saves checked holds Lucia's health at 110 in both attribute copies and 100 in the stats points
     and rank (the same player's other saves 65, 80 or 90 there), likely written by the game or another editor: no
-    Save Garage version wrote above 100, and every one writes both attribute copies and both stats rows. Up to 1.57.0 such a capacity was left out of read() without a word. Now it is read with
+    CloudSix version wrote above 100, and every one writes both attribute copies and both stats rows. Up to 1.57.0 such a capacity was left out of read() without a word. Now it is read with
     outOfStep, its four copies (a missing stats row as None) and canLineUp (all four whole numbers), and apply() lines
     the four up at the value chosen, in 0..MAX, as for any capacity; with canLineUp false it is refused. Lining them
     up below a copy's value shortens that copy. Not tested on a console yet.

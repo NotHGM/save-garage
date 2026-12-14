@@ -36,14 +36,14 @@ NECKLACE = '60dec023'                     # one of Jason's catalogue chains, at 
 GARMENT = '%08x' % BF.GARMENT             # a garment of his (track pants), at another place
 ALL = ['face', 'hair', 'body', 'outfit']
 WHY = {
-    'jason': 'Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a '
+    'jason': 'Not for this look: its clothes are pieces only NPCs wear, and CloudSix puts those on only for looks a '
              'working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use '
              'Wear it now with this look in the Outfit editor.',
-    'lucia': 'Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a '
+    'lucia': 'Not for this look: its clothes are pieces only NPCs wear, and CloudSix puts those on only for looks a '
              'working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use '
              'Wear it now with this look in the Outfit editor.',
     'none': 'Not for this look: it has no clothes of its own in the game’s data.'}
-REST = ('Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only he wears, and Save Garage '
+REST = ('Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only he wears, and CloudSix '
         'can’t check the game’s drawing data for them, so Jason keeps his own clothes. To change those with this look, '
         'use Wear it now with this look in the Outfit editor.')
 KEYS = (WHY['jason'], WHY['lucia'], WHY['none'], REST)
@@ -224,7 +224,7 @@ class Page(unittest.TestCase):
                 self.assertNotIn(chr(0x2014), v, code)
                 self.assertNotIn(chr(0x2013), v, code)
                 if i != 2:
-                    self.assertIn('Save Garage', v, code)
+                    self.assertIn('CloudSix', v, code)
                     self.assertIn('Lucia' if i == 1 else 'Jason', v, code)
             self.assertIn('Kodak', d[REST], code)
         for k in KEYS:

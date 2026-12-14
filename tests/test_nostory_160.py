@@ -176,7 +176,7 @@ def body(start, end):
 
 NEW = ['Already deleted the GTA VI save on your PS5?',
        'Your edits are still on this computer, in an earlier download. Open it, then send it back to the PS5.',
-       'Save Garage keeps every download on this computer. Open your last download and send it back: the PS5 gets your saves as they were when you downloaded them.',
+       'CloudSix keeps every download on this computer. Open your last download and send it back: the PS5 gets your saves as they were when you downloaded them.',
        'Don’t download again until the PS5 has a GTA VI save: a download now finds nothing to edit.',
        'Open it to send',
        'Send this download back unchanged: the PS5 gets your saves as they were when you downloaded them. Or edit a save first, then send it.',

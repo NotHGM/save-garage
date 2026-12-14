@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Keep the computer from sleeping while Save Garage waits for a save job (awake-161, GitHub #380 and Discord: players
-leave Save Garage waiting for hours, often overnight, while GarlicSaves' free queue is paused, and the wait died when the
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Keep the computer from sleeping while CloudSix waits for a save job (awake-161, GitHub #380 and Discord: players
+leave CloudSix waiting for hours, often overnight, while GarlicSaves' free queue is paused, and the wait died when the
 computer went to sleep). Only system sleep is held off; the display may still sleep.
 
 KeepAwake is reference-counted: each job or background decrypt holds it (keep(), a context manager) and the computer is
@@ -10,7 +10,7 @@ is logged once and the job goes on as it would have.
   * Windows: SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED) from one long-lived thread of its own (the
     state belongs to the thread that set it), ES_CONTINUOUS alone to clear it. The state ends with the process.
   * macOS: /usr/bin/caffeinate -i -w <engine pid>, ended through its own Popen handle; -w ends it with the engine too.
-  * Linux: systemd-inhibit --what=sleep when it is there, running `cat` on a pipe Save Garage holds: closing the pipe ends
+  * Linux: systemd-inhibit --what=sleep when it is there, running `cat` on a pipe CloudSix holds: closing the pipe ends
     it, and so does the engine ending in any way (the pipe closes with it, and it is not inherited across an exec).
     Ended through its own Popen handle. Without systemd-inhibit nothing is done.
 
@@ -25,7 +25,7 @@ import threading
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
 CAFFEINATE = '/usr/bin/caffeinate'
-WHY = 'Save Garage is waiting for a save job'
+WHY = 'CloudSix is waiting for a save job'
 
 
 def _platform():
@@ -152,7 +152,7 @@ class KeepAwake:
 
     # ---------------- per platform ----------------
     def enable(self):
-        """Ask the OS from now on (main(), once Save Garage serves the page). Holds taken before stay counted only."""
+        """Ask the OS from now on (main(), once CloudSix serves the page). Holds taken before stay counted only."""
         self.enabled = True
 
     def _on(self, why):
@@ -169,7 +169,7 @@ class KeepAwake:
             tool = self._which('systemd-inhibit')
             if not tool:
                 return None                 # nothing to hold it with: as before
-            self._proc = self._popen([tool, '--what=sleep', '--who=Save Garage', '--why=' + why, '--mode=block', 'cat'],
+            self._proc = self._popen([tool, '--what=sleep', '--who=CloudSix', '--why=' + why, '--mode=block', 'cat'],
                                      stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return None
 

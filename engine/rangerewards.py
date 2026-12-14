@@ -1,17 +1,17 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Shooting range rewards (Save Garage feature module, the Completion tab's Experiments, 1.57.0): give the rewards the
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Shooting range rewards (CloudSix feature module, the Completion tab's Experiments, 1.57.0): give the rewards the
 game hands out for gold at the shooting ranges to a save whose 42 courses read gold but which never got them (Discord
 "Firing Range", sviviid, 10 Dec 2026: "They show on the map as all gold but I don't have any of the rewards").
 Experimental, not tested on a PS5; only with choice {'experimental': True}.
 
 THE GAP
-  Save Garage's shooting ranges line (activities2.py) writes every course's medal, the counters and the courses' own
+  CloudSix's shooting ranges line (activities2.py) writes every course's medal, the counters and the courses' own
   records, which is what the Progress page and the map read. The rewards are a separate grant the game makes from the
   range's own script when a challenge ends: sauronshotdogs (#117, PS5) got them only after starting and failing a
   challenge at each range. A player who doesn't do that has gold everywhere and none of the rewards.
   It is per range (1.61.0, GitHub #378 howard929, #117, #278): each range's rewards (its exclusive gun, finishes,
   wraps, the TMR) come once a challenge is started at THAT range and then quit or finished, a failed run counting too.
-  So after Save Garage's golds the page says: in the game, start a challenge at each range and quit it or fail it, not
+  So after CloudSix's golds the page says: in the game, start a challenge at each range and quit it or fail it, not
   finish it (GitHub #390: a finished run below gold becomes the record and sets the medal back down, as #278 found);
   each range's rewards unlock after that, one range at a time.
 
@@ -35,8 +35,8 @@ HOW A GAME-WRITTEN SAVE RECORDS ONE (70 distinct decrypted saves on the developm
     Ids listed before at 0 go to 15 (the tattoos: 0 in every other save); ids not listed before are added at 15 (the
     finishes, wraps and exclusive kits are in no other save's lists at all); the base guns and ammo, already listed at
     14 (visible, unlocked, purchasable), stay at 14.
-  * No other save holds any of the twelve: not the two whose 42 golds Save Garage wrote (scores 0), not the save
-    Save Garage 1.36 left at 42 silver, not a 45% save with 2 gold, 2 silver and 6 bronze.
+  * No other save holds any of the twelve: not the two whose 42 golds CloudSix wrote (scores 0), not the save
+    CloudSix 1.36 left at 42 silver, not a 45% save with 2 gold, 2 silver and 6 bronze.
   So the twelve go with all 42 courses at gold. Which award answers which smaller goal (one range, one venue) isn't
   recorded anywhere we can read, so they are only given when every course reads gold.
 
@@ -66,13 +66,13 @@ THE HILLINGER M306 TMR (1.60.0 research, Discord 1581154859669786636, xorj2: "go
     offer the TMR's parts, which fits the report.
   * In the 37 distinct decrypted saves here it is in exactly the game-written all-gold ones (VIC and its two copies,
     saves/SARC0001), each time beside all twelve rewards, under Jason; 14212680 is listed (at 15) in those alone. None
-    of the seven saves at 42 gold without the twelve rewards (golds Save Garage wrote) has it, nor any save below gold.
+    of the seven saves at 42 gold without the twelve rewards (golds CloudSix wrote) has it, nor any save below gold.
   * Settled on an Xbox (GitHub #378, howard929, 12 Dec 2026): it is a range reward, not a story one (the 1.57.0
     reading, from the scripts stuntpromoterlaunchpartyintro and introplaneshepherdintro, was wrong). On a clean save he
     set the courses gold one by one with one left at bronze: the progress menu read gold, the map and the in-challenge
     medals didn't (a course-by-course pick writes the stats only, not the ContentPools records). Winning that last
     course by hand gave nothing. Apply again on the whole shooting ranges line wrote the records (map and challenge
-    medals gold), still no TMR. Then he started a challenge at a course Save Garage made gold and failed it: on exit the
+    medals gold), still no TMR. Then he started a challenge at a course CloudSix made gold and failed it: on exit the
     TMR and the gold-unlock shop variant unlocked. He never used this edit. So, like the other range rewards (#117), the
     game gives it when a range challenge ends, failed or not, once every course reads gold with its records; it is
     not tied to winning the last course. Still not written here: the game hands it out itself when a challenge at its
@@ -82,11 +82,11 @@ REFUSED (FeatureError): bad_request, experimental_off, range_not_gold (rewards m
   range_character (the save doesn't say who it was made as), range_rewards_layout (an inventory without AwardIds, or
   unlock lists not in blocks 0 and 1), unlock_layout, guns_layout, verify_failed.
 
-PS5 TEST that settles it: a save with every course at gold and no rewards (any save Save Garage completed the ranges
+PS5 TEST that settles it: a save with every course at gold and no rewards (any save CloudSix completed the ranges
   on), this edit applied, then in the game: the Griffin and Rodgers Ranch stores sell the Pocketblast DSG and the
   Nightmare KZ-59, the weapon workshop offers Gold Plating and the five wraps, the tattoo parlour has Griffin Range
   Adept; then saved and sent back, to see what the game keeps.
-  Checked on the development machine: on the two saves whose golds Save Garage wrote, every one of the 27 unlock ids
+  Checked on the development machine: on the two saves whose golds CloudSix wrote, every one of the 27 unlock ids
   lands in the block, between the same two neighbours, and at the state VIC's game-written lists hold it (the one
   difference, the second tattoo pair's Jason id at 14 in VIC, is the "new" flag the game drops once it is seen).
 """

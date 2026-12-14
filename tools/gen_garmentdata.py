@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Builds engine/garmentdata.py, the clothing catalogue's bundled metadata (engine/garments.py reads it).
 
     python3 tools/gen_garmentdata.py --hashdb <gta6-hash-database checkout> [--extra <hashes.txt>]
@@ -205,7 +205,7 @@ def main():
         if m and m.group(1) not in have:
             types[m.group(1)] = words(m.group(1)) or m.group(1)
 
-    src = ['# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.',
+    src = ['# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.',
            '#',
            '# The models the names in FOUND were searched over come from',
            '# gta6-hash-database by NotHGM (https://github.com/NotHGM/gta6-hash-database, data/community/hashes_*.tsv at commit',

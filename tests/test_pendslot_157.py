@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (pendslot-157; pow4764 on Discord, PS5, most likely 1.56.0): "after downloading a fresh save, they picked Manual
 save 4, but Save edits and the send both stayed on the Autosave. Discard only cleared the first dialog, and edits made
 again still attached to the Autosave."
@@ -60,7 +60,7 @@ def cash_edit(slot, value):
 class Engine(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.data = Path(self.tmp.name) / 'SaveGarage'
+        self.data = Path(self.tmp.name) / 'CloudSix'
         self.sess, slots = download(self.data)
         for n in (M4, M1):                                       # decrypted: opened on the page
             slots = [app.read_slot(n, self.sess / 'dec' / n) if s['file'] == n else s for s in slots]
@@ -195,7 +195,7 @@ class Page(unittest.TestCase):
     """The reported flow in a browser (headless Chromium) on the real engine's server and page."""
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.data = Path(self.tmp.name) / 'SaveGarage'
+        self.data = Path(self.tmp.name) / 'CloudSix'
         self.sess, slots = download(self.data)
         self.patched = []
         sess = self.sess

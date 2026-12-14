@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's 3D stage (lane A; ui/wardrobe/CONTRACT.md "viewer.js"): ui/wardrobe/viewer.js and its private
 parts (avatar-stream.js: tiers, HD order, the abortable fetch queue, the byte-bounded cache, the frame slicer;
 viewer-hair.js: strand hair as width-true shaded ribbons; viewer-look.js: normal map convention, skin light, seam
@@ -62,7 +62,7 @@ class Files(unittest.TestCase):
         for name in MINE:
             src = (WD / name).read_text('utf-8')
             with self.subTest(name):
-                self.assertTrue(src.startswith('// Save Garage - Copyright (C) 2026 NotHGM'))
+                self.assertTrue(src.startswith('// CloudSix - Copyright (C) 2026 NotHGM'))
                 self.assertNotRegex(src, r'(?m)^\s*import\s', 'only import() inside functions')
                 self.assertNotRegex(src, r'\bnew\s+(Shared)?Worker\b|serviceWorker|WebAssembly|\beval\s*\(|new\s+Function\b')
                 self.assertNotIn(EM, src)

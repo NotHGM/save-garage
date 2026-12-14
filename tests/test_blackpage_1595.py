@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """blackpage-157 (Discord, 12 Dec 2026, lilbsad, Windows app and browser after updating to 1.59.4): a black window with
 only a serif "Skip to content" link at the top and a thin line under it, every start. That is ui/index.html with none of
 its stylesheets applied and app.js not run: the default dark background (color-scheme: dark), the icon sprite's empty
@@ -150,8 +150,8 @@ class Page(unittest.TestCase):
             for s in (pagecheck.TITLE, pagecheck.LEAD, pagecheck.REASON, pagecheck.FIX, pagecheck.RELOAD) + pagecheck.STEPS:
                 self.assertTrue(d.get(s), (code, s))
                 self.assertNotIn('—', d[s], (code, s))
-                if 'Save Garage' in s:
-                    self.assertIn('Save Garage', d[s], (code, s))
+                if 'CloudSix' in s:
+                    self.assertIn('CloudSix', d[s], (code, s))
 
     def test_the_card_and_the_page_say_the_same(self):
         boot = (UI / 'boot-check.js').read_text('utf-8')

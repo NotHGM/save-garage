@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Writes the NAMES table of engine/hairdata.py: a readable name for every hair style and hair colour kit there, so
 the Story hairstyles block shows Lucia's current hair by name ("Ponytail, wavy (long), style 0") and not as a hash.
 

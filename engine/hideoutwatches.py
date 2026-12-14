@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Gang hideout watch repair (issue #116; Save Garage feature module, shown in the Completion tab; EXPERIMENTAL, not
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Gang hideout watch repair (issue #116; CloudSix feature module, shown in the Completion tab; EXPERIMENTAL, not
 tested on a PS5).
 
 THE BUG
@@ -62,7 +62,7 @@ never registers either. collectibles2 now leaves those 8 keys out of the watches
 and offers an experimental repair that puts a bulk-stamped key back to not found. Which of the two stops a pickup
 registering isn't proven (the #116 save has both a bulk-added garment and a bulk-stamped key), so a save may need both.
 
-SOUTHSIDE TRAP HOUSE (1.55.0; lulu1125088 on #116 again, 7 Dec 2026, Save Garage 1.54.0): her hideout stayed stuck after
+SOUTHSIDE TRAP HOUSE (1.55.0; lulu1125088 on #116 again, 7 Dec 2026, CloudSix 1.54.0): her hideout stayed stuck after
 she removed the five Blanc & Giroux watches listed here and picked the watch up again. Its watch key (blancgiroux010)
 carries the bulk stamp, and Jason, who isn't listed (no bulk signature), owns every game-written Blanc & Giroux watch,
 so whichever of the two stopped the pickup was still there. The gang clear refused the hideout as out of step (the game

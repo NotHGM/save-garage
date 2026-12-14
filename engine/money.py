@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 CoreyLyu76 (gta6-save-editor) and NotHGM - GNU GPL v3; NotHGM's parts also carry
+# CloudSix - Copyright (C) 2026 CoreyLyu76 (gta6-save-editor) and NotHGM - GNU GPL v3; NotHGM's parts also carry
 # the additional terms in NOTICE. See LICENSE.
 """Read and edit money in decrypted GTA VI JSAV saves.
 
@@ -82,7 +82,7 @@ CHECKING_BOXES = ((0x26457c8e, 0x006854cf, 15000),
 TIERS = ('standard', 'silver', 'gold', 'black')         # the highest own box the save has: BuckMe's tier (read only)
 # Checking's 85,000 box takes any number of stacks: every money row under it holds up to 85,000 and the game counts them
 # all, in the balance and in the limit. GarlicSaves' GTA VI editor fills a bank this way (reported tested in game), but
-# no game-written save seen so far has a second row under the box, and Save Garage's stacks were never tested on a PS5:
+# no game-written save seen so far has a second row under the box, and CloudSix's stacks were never tested on a PS5:
 # a player on 1.30.0 with about $2,000,000 in the bank couldn't make a phone payment with them (GitHub issue #8). So they
 # may not be spendable: scan's 'max' is the own boxes, and patch only goes past them, up to 'maxStacks', for a change
 # that asks with 'stacks': True. Every new row needs an Items entry; the extra stacks keep the inventory under 4,095
@@ -545,7 +545,7 @@ def _box_limit(boxes):
 
 def _new_stacks(boxes, items_n):
     """How many new 85,000 stacks fit: Items entries left above the reserve, less the rows the own boxes still need.
-    None when the save has no 85,000 box (the game adds it later in the story; Save Garage never adds one)."""
+    None when the save has no 85,000 box (the game adds it later in the story; CloudSix never adds one)."""
     if not any(x['box'] == STACK_BOX for x in boxes):
         return None
     need = sum(1 for box in _checking_caps(boxes) for x in boxes if x['box'] == box and x['money_row'] is None)

@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Dress an NPC look (Save Garage 1.60.0, npcdress, experimental, NOT TESTED ON A PS5): the owner asked that a character
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Dress an NPC look (CloudSix 1.60.0, npcdress, experimental, NOT TESTED ON A PS5): the owner asked that a character
 swapped to an NPC look in NPC swap (Mandy, Vicki, Valentina, Kodak, Niko...) can be dressed in the Wardrobe too, in the
 Outfit editor and in the new Wardrobe preview.
 
@@ -12,7 +12,7 @@ WHERE A LOOK LIVES (charlooks.py has the research)
   a look's own pieces such as Kodak's chain) and isn't the player's own.
 
 DO TODAY'S WARDROBE WRITES DROP THEM? (checked 12 Dec 2026, tests/test_npcdress_160.py)
-  No Save Garage write that the two wardrobes make takes a look piece out of the worn record, its cache entry or the
+  No CloudSix write that the two wardrobes make takes a look piece out of the worn record, its cache entry or the
   pointers, whether the look was written in an earlier Save edits or goes in with the same one:
   * the Outfit editor and the new Wardrobe write saved-outfit slots (outfiteditor.py), never the worn record;
   * "Take off" (equip.py takeOffKept) writes a wardrobe row's worn mark only;
@@ -46,7 +46,7 @@ WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 
   look is on (pieces() finds look pieces and both pointers are on 9d26590d): 'no_npc_look' otherwise. The look itself
   goes in first in the same Save edits (savedit runs this after Character looks).
   Each garment must be:
-  * a catalogue wardrobe item for this character that Save Garage can give (charlooks.slot_wearable), or a piece the
+  * a catalogue wardrobe item for this character that CloudSix can give (charlooks.slot_wearable), or a piece the
     worn record holds now (the look's own clothes, kept on: they came with the look's "clothes" option); anything else
     is 'npc_only' (GitHub #312: NPC-only pieces stay out; the NPC's own outfit is worn through the look's clothes
     option), a catalogue item for the other body 'not_compatible';

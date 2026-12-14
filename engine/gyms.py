@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Gym memberships (Save Garage feature module).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Gym memberships (CloudSix feature module).
 
 WHAT IT CHANGES
   * Inventory section d3f59a5e, inventory 0 main list: one new row per membership, exactly as the game adds it:

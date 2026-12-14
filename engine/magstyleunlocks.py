@@ -1,8 +1,8 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Magazine styles in the stores (Save Garage 1.57.0; collectibles2 MAGAZINE STYLES; EXPERIMENTAL, not tested on a PS5).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Magazine styles in the stores (CloudSix 1.57.0; collectibles2 MAGAZINE STYLES; EXPERIMENTAL, not tested on a PS5).
 
 THE REPORT
-  kzrentv (Discord feature requests, PS5, Save Garage 1.56.0): DISCOVERED STYLES read 70 / 70 after the Completion tab's
+  kzrentv (Discord feature requests, PS5, CloudSix 1.56.0): DISCOVERED STYLES read 70 / 70 after the Completion tab's
   magazine styles pick, but the styles never showed in the salon, and scanning the magazines again did nothing.
 
 WHAT THE GAME WRITES WHEN A STYLE MAGAZINE IS SCANNED (93 distinct decrypted saves on the development machine, read

@@ -17,10 +17,10 @@ NEW = ['Step {0} of {1}', 'Next:', 'More help', 'Less help', 'Why?', 'Advanced o
        'Open a save on this computer', 'What you can change', 'What a re-pack does',
        'Check your internet connection, then try again. The decryption service (garlicsaves.com) can’t be reached.',
        'Go back to the PS5 home screen and try again. The power-button wait timed out.',
-       'Wait a minute and try again. GarlicSaves’ key service didn’t answer in time, because its worker consoles are busy. Nothing is wrong with your PS5 or Save Garage.',
-       'Wait a few minutes, then try again. GarlicSaves’ servers are down or overloaded right now. Nothing is wrong with your PS5 or Save Garage.',
+       'Wait a minute and try again. GarlicSaves’ key service didn’t answer in time, because its worker consoles are busy. Nothing is wrong with your PS5 or CloudSix.',
+       'Wait a few minutes, then try again. GarlicSaves’ servers are down or overloaded right now. Nothing is wrong with your PS5 or CloudSix.',
        'Go back to the PS5 home screen, make sure no other tool is using Data Transfer, and try again. The PS5 didn’t answer.',
-       'Wait a minute and try again. GarlicSaves is getting too many requests right now, so it is briefly limiting them. Nothing is wrong with your PS5 or Save Garage.']
+       'Wait a minute and try again. GarlicSaves is getting too many requests right now, so it is briefly limiting them. Nothing is wrong with your PS5 or CloudSix.']
 
 
 def between(a, b):

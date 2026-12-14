@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Developer tool: audits the page's translations (ui/i18n/<code>.json) and compares two releases. It only READS: it
 never translates anything and never writes a locale file. Standard library only, no network (git is run locally).
 
@@ -54,7 +54,7 @@ WARNINGS = ('extra-key', 'untranslated-suspect', 'mixed-language', 'terminology'
             'html-source-uncollected')
 SEVERITY = {**{c: 'error' for c in ERRORS}, **{c: 'warning' for c in WARNINGS}}
 
-# Words and names the game, the platforms and Save Garage itself use as they are. Lower case; a text made only of these,
+# Words and names the game, the platforms and CloudSix itself use as they are. Lower case; a text made only of these,
 # of names written with capitals, or of codes needs no translation. --keep FILE adds more.
 KEEP = {'ps5', 'ps4', 'xbox', 'playstation', 'windows', 'macos', 'mac', 'linux', 'android', 'ios', 'gta', 'vi', 'gta+',
         'discord', 'github', 'savegarage', 'save garage', 'wifi', 'usb', 'url', 'json', 'zip', 'html', 'css', 'hd', 'hd+',
@@ -427,7 +427,7 @@ def terminology(code, loc, source_keys):
             continue
         stem = cut(re.sub(r'[\s.:!?]+$', '', tv.strip()))
         users = [k for k in index.get(term.lower().rstrip('s'), []) if k != term and isinstance(loc.entries.get(k), str)
-                 and loc.entries[k].strip() and len(k) < 120 and re.search(r'\b' + term + r's?\b', k.replace('Save Garage', ''), re.I)]
+                 and loc.entries[k].strip() and len(k) < 120 and re.search(r'\b' + term + r's?\b', k.replace('CloudSix', ''), re.I)]
         if len(users) < 15:
             continue
         has = [k for k in users if stem in loc.entries[k].lower()]
@@ -630,7 +630,7 @@ def render(rep, fmt, limit, single):
     o = []
     h = (lambda t, n=2: o.append('\n' + '#' * n + ' ' + t + '\n')) if md_ else (lambda t, n=2: o.append(f'\n{t}\n' + ('=' if n == 1 else '-') * len(t)))
     rev = rep['revision']
-    h('Save Garage translation audit', 1)
+    h('CloudSix translation audit', 1)
     where = f"({'HEAD ' if rev['rev'] == 'working tree' else ''}{rev['commit']}" + (', locale files modified)' if rev.get('locale_files_modified') else ')') if rev['commit'] else ''
     o.append(f"Revision: {rev['rev']} {where}".rstrip() + f"  |  source strings: {rep['english']['source_strings']}  |  languages: {len(rep['languages'])}")
     s = rep['summary']
@@ -713,7 +713,7 @@ def render_compare(o, h, md_, cmp, limit, single):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog='i18n_audit.py', description='Audit Save Garage translations (read only).')
+    ap = argparse.ArgumentParser(prog='i18n_audit.py', description='Audit CloudSix translations (read only).')
     ap.add_argument('--language', '-l', action='append', default=[])
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--rev')

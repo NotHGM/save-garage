@@ -1,6 +1,6 @@
 # Collectible cards: what picking one up writes (GitHub #121, 1.52.0)
 
-Report: sauronshotdogs on #121. After Save Garage's "mark collectible cards found", the 100% line and the Collections
+Report: sauronshotdogs on #121. After CloudSix's "mark collectible cards found", the 100% line and the Collections
 menu were full, but the cards were still on the map, no card items were in the inventory, and Don't Touch My Deck
 stayed at 0 of 3. Two PS5 saves were uploaded, made just before and just after picking up one card in the same session
 (title PPSA01547). Both were decrypted on the test PS5's helper and read only; nothing from them is in the repo.

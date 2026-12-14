@@ -12,7 +12,7 @@ ordinary ones). What is read, per character inventory (Lucia 0, Jason 1), for ev
   * the parts under the default kit: the mods the character owns for that gun, with their slots;
   * the type-5 compendium list (weapons and variants the game lists as discovered).
 Then:
-  RECIPES   guns Save Garage has no recipe for yet: a gun seen with a default kit and a name-checked set of default parts
+  RECIPES   guns CloudSix has no recipe for yet: a gun seen with a default kit and a name-checked set of default parts
             (the kit and parts are the ones the game writes: every slot's _regular_01 part), else the shape the game
             writes for a story-given gun (the gun plus one equipped finish, no parts), else the bare weapon row.
   VARIANTS  gun -> (kit slot, finishes seen under that gun in a save).

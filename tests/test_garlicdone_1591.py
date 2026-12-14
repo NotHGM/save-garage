@@ -1,7 +1,7 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.59.1: "on GarlicSaves it shows as done, but Save Garage says it failed".
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""1.59.1: "on GarlicSaves it shows as done, but CloudSix says it failed".
 
-  * a GarlicSaves job Save Garage gave up on (the wait ran out, the status checks got no answer, Cancel, the result
+  * a GarlicSaves job CloudSix gave up on (the wait ran out, the status checks got no answer, Cancel, the result
     didn't come through) is kept, never DELETEd, and the next try of the same save checks it and downloads its result:
     no new job (GarlicSaves allows two active save jobs per account);
   * a finished job's download is tried RESULT_TRIES times; when none comes through the job ends with
@@ -278,11 +278,11 @@ K = 100.0       # FailoverGarlic's waits scaled down: one second of the real rac
 
 
 class BusyRelay:
-    """Save Garage's backup service, one console, busy: it says "busy, trying again in 30 s" and answers only after
+    """CloudSix's backup service, one console, busy: it says "busy, trying again in 30 s" and answers only after
     `delay` real seconds (B_IMAGE), or never while `stuck`. Counts its tries; at most one at a time."""
     BUSY_TRIES = 4
     STOPPABLE = True
-    SERVICE = "Save Garage's backup service"
+    SERVICE = "CloudSix's backup service"
 
     def __init__(self, delay=10.0, state='busy'):
         self.delay, self.state = delay, state
@@ -300,7 +300,7 @@ class BusyRelay:
         self.stops.append(stop)
         try:
             if on_status:
-                on_status("Save Garage's backup service is busy, trying again in 30 s")
+                on_status("CloudSix's backup service is busy, trying again in 30 s")
             if stop.wait(self.delay):
                 raise garlic.Cancelled()
             Path(out).write_bytes(B_IMAGE)
@@ -339,7 +339,7 @@ class BackToGarlic(Folder):
         self.assertEqual(relay.calls, 1)
         self.assertTrue(relay.stops[0].is_set())                            # the backup's request was called off
         backs = [e for p, e in self.events if p == 'back']
-        self.assertEqual(backs, ["Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, to check "
+        self.assertEqual(backs, ["CloudSix's backup service is busy, so CloudSix went back to GarlicSaves, to check "
                                  "its job from before (no new job)"])
         self.assertTrue(any(x.get('back') for x in seen))                   # the page's stage: back at GarlicSaves
         self.assertEqual(relay.most, 1)
@@ -354,7 +354,7 @@ class BackToGarlic(Folder):
         with patch.object(FakeGarlicSaves, '__call__', wraps_failed(FakeGarlicSaves.__call__)):
             self.assertEqual(self.run_encrypt(self.router(g, relay, up=lambda: True)), IMAGE)
         self.assertEqual(gs.posts, 2)
-        self.assertIn(('back', "Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, which is "
+        self.assertIn(('back', "CloudSix's backup service is busy, so CloudSix went back to GarlicSaves, which is "
                                "taking jobs again"), self.events)
 
     def test_no_flapping_while_garlicsaves_does_not_look_usable(self):
@@ -417,7 +417,7 @@ class KeyRelay(unittest.TestCase):
 
     def setUp(self):
         self.g = garlic.Garlic('https://garlic.invalid', 'k' * 32, '')
-        self.local = type('L', (), {'SERVICE': 'the Save Garage relay', 'calls': 0})()
+        self.local = type('L', (), {'SERVICE': 'the CloudSix relay', 'calls': 0})()
         self.lines = []
 
     def relay(self, gderive):
@@ -462,8 +462,8 @@ class Page(unittest.TestCase):
     NEW = ('GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).',
            'GarlicSaves finished, but the result didn’t come through',
            'Press Try again to fetch it (no new job needed).',
-           'GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.',
-           'The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again',
+           'GarlicSaves may still finish this job. Press Try again: CloudSix checks that job first instead of sending a new one.',
+           'The backup service is busy, so CloudSix went back to GarlicSaves, which is taking jobs again',
            'back at GarlicSaves')
 
     def test_every_new_text_in_14_languages_without_dashes(self):
@@ -488,7 +488,7 @@ class Page(unittest.TestCase):
         self.assertEqual(pending['title'], 'GarlicSaves finished, but the result didn’t come through')
         self.assertEqual(pending['steps'], ['Press Try again to fetch it (no new job needed).'])
         self.assertEqual(pending['tone'], 'warn')
-        self.assertEqual(kept['steps'][-1], 'GarlicSaves may still finish this job. Press Try again: Save Garage checks '
+        self.assertEqual(kept['steps'][-1], 'GarlicSaves may still finish this job. Press Try again: CloudSix checks '
                                             'that job first instead of sending a new one.')
         self.assertNotIn('Try again.', kept['steps'])
         self.assertEqual(plain['steps'], ['Wait a few minutes.', 'Try again.'])

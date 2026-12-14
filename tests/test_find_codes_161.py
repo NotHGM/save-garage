@@ -47,7 +47,7 @@ class FindUnderNode(unittest.TestCase):
         src = between('  const W_EDIT = ', '  let findDlg = null')
         script = """const DE = JSON.parse(process.argv[1]); let lang = 'en';
 const T = s => lang === 'de' ? (DE[s] ?? s) : s;
-const HELP = [['connect', 'Connecting and pairing', 'console', 0, [['not-listed', 'The PS5 doesn’t list Save Garage Pairing', '']]]];
+const HELP = [['connect', 'Connecting and pairing', 'console', 0, [['not-listed', 'The PS5 doesn’t list CloudSix Pairing', '']]]];
 """ + src + """
 const kind = q => { const c = findCode(q); return c ? [c.kind, c.code] : null; };
 const top = (q, n = 3) => findResults(q).slice(0, n).map(e => e.t);

@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""What a GTA VI save holds about a car's performance and condition, and the one condition edit Save Garage makes
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""What a GTA VI save holds about a car's performance and condition, and the one condition edit CloudSix makes
 (garage.py CONDITION; findings in dev_scratch/research/vehstats/01-findings.md, read 10 Dec 2026 from the 30 distinct
 decrypted saves gen_garagedata.py reads: 180 distinct records, 179 of them in the street form).
 
@@ -10,7 +10,7 @@ PERFORMANCE: what the save stores is the parts, never a number. A car's record (
   of these words and none holds two of one slot. The game's shop sells nothing else for performance: no brakes upgrade
   (the brake disc items have no shop name), no armour, no bulletproof tyres (no item, no text for either in the game's
   English text), and the suspension setups (lift kits, stances) are held as a row under the car with no word in the
-  record (2 rows seen, as tyres are), a shape Save Garage doesn't write. Handling (speed, grip, brake force) is the
+  record (2 rows seen, as tyres are), a shape CloudSix doesn't write. Handling (speed, grip, brake force) is the
   model's own record in the game's data (handling PSO, joined by the model's handlingId): no save holds a car's own
   handling, so there is nothing to override.
   PERF: {part word: (slot, level)}: the words of the four slots by the names the game's item catalogue (catalog_sp,

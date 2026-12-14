@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's 3D stage (lane A; ui/wardrobe/CONTRACT.md, "viewer.js"): Lucia or Jason in 3D wearing the draft.
 // It drives ui/viewer3d.js's Viewer, which it gets from host.viewerModule() (the page's one copy, with its guard and
 // game rooms set), never by importing it itself, plus its own private parts, each imported on first use:

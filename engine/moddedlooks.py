@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Tryhard and modded outfits (Save Garage feature module, the Wardrobe's Saved outfits, 1.53.0, experimental): a
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Tryhard and modded outfits (CloudSix feature module, the Wardrobe's Saved outfits, 1.53.0, experimental): a
 curated list of ready-made looks for Lucia and Jason, the way GTA V players made "modded outfits" (pieces the in-game
 wardrobe won't put together) and "tryhard" looks (all black, masked, gloved, tactical). Asked for by the owner from a
 TikTok post of "best tryhard outfits" (Lucia in an all-black skin-tight bodysuit, black gloves, black boots and an anime

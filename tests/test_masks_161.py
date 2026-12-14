@@ -1,6 +1,6 @@
 """Novelty heads and masks that don't stay on (masks-161; two players on Discord, 13 Dec 2026: "the fur mask and the
 rat mask are gone after loading or reloading"; 12 Dec: the furry head taken off when the Mascot outfit is put on). The
-mascot heads and the try-on masksnovelty pieces are kits like any other: no unlock list holds them, no Save Garage write
+mascot heads and the try-on masksnovelty pieces are kits like any other: no unlock list holds them, no CloudSix write
 takes them out, and the game drops them itself (the owner's PS5 dropped the werewolf, rabbit, creepy and horned demon
 colours after a load; a mascot head came off even at the car trunk). So the page says so where they are picked
 (outfits.py HEAD TIP, HEAD_TIP). Nothing here changes what is written to a save. Synthetic saves only."""
@@ -26,7 +26,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 HEAD_TIP = ('The game often takes novelty heads and masks off, such as the mascot heads and the animal masks: players found '
-            'them gone after a load or when the outfit was put on, even at the car trunk. Save Garage writes the mask as you '
+            'them gone after a load or when the outfit was put on, even at the car trunk. CloudSix writes the mask as you '
             'pick it, and nothing in the save can make the game keep it on.')
 MASCOT_HEAD = 'b6f2da7a'        # the head of Jason's game outfit "Mascot" (masksnovelty_mr1_060)
 HEADS = ('c69879c5', '764295ab', 'f253ef95',                     # the mascot heads (try-on)

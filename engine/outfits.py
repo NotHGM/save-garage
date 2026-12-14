@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Copy bundled saved outfits into Lucia's and Jason's outfit slots, and clear or replace an outfit slot (Save Garage
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Copy bundled saved outfits into Lucia's and Jason's outfit slots, and clear or replace an outfit slot (CloudSix
 feature module, the Wardrobe and gear section's Saved outfits part).
 
 WHERE THEY ARE (PlayerAppearance section 9653b39d)
@@ -29,7 +29,7 @@ LEFTOVERS: A NAME WITH NO GARMENTS (1.50.0)
   Jason's 11 outfit slots and 10 of Lucia's were in use by the count above, yet only one record, Jason's e251a9c6, held
   garments, and his game listed that one outfit. The other 20 were leftovers: bundled outfits' labels (Nudist, Officer
   XXX, Bird in the Hand, Soldier, Get the Chop, Mascot...; Lucia's Stripper and Get the Chop in Jason's slots) with no
-  kits, flag 0, a1205245 among them for both. So Save Garage read every slot as taken (Jason 'over') and offered no room.
+  kits, flag 0, a1205245 among them for both. So CloudSix read every slot as taken (Jason 'over') and offered no room.
   A leftover (no kits, a label other than the game's "Outfit", cbe62f7c) now counts as an empty slot: an add may write
   over it (the whole record replaced, as in an empty slot; not tested on a PS5 yet), it isn't counted towards LIMIT
   and read() lists it as empty, with 'leftover'. A naked outfit the player saved carries "Outfit" (issue #104) and still
@@ -78,7 +78,7 @@ WHERE AN OUTFIT GOES
       10 are filled (THE 10-OUTFIT LIMIT).
   The record written is the source record with its $key set to the slot it goes into: the kits, label and flag text
   exactly as the source save has them; in its own slot, the source record byte for byte (1.57.0: less a piece the
-  character doesn't own and Save Garage can't give, PIECES ONLY AN OWNER CAN WEAR). An outfit counts as in a save
+  character doesn't own and CloudSix can't give, PIECES ONLY AN OWNER CAN WEAR). An outfit counts as in a save
   ('has') when any outfit slot holds that record whatever its key, so the same outfit is never written twice.
 
 WHAT IT CHANGES
@@ -139,7 +139,7 @@ PIECES ONLY AN OWNER CAN WEAR: THE BODY ARMOUR (1.57.0, OWNED_ONLY)
   her own outfit did. The two records differ in one way that matters: hers holds aa9decef,
   garment_s01_armortorsomilitary_fr1_000_001, the Body Armor vest the gun shop sells her (player.VEST), and his holds
   82c4094b, a costume colour of his armour that is no item at all. The vest is an item of the game's item database
-  (gamewardrobeitems.GAME_ITEMS) that Save Garage doesn't offer (several wardrobe slots: NOT_OFFERED), so step 1 below
+  (gamewardrobeitems.GAME_ITEMS) that CloudSix doesn't offer (several wardrobe slots: NOT_OFFERED), so step 1 below
   never gives it, and a character who hasn't bought armour has no vest row (items.py, removing body armour: the second
   playthrough's saves hold none). Every PS5 test that listed Lucia's Cartel Heist, Operation Savage Glory and Bird in
   the Hand (the three bundled outfits with the vest: research_scratch ps5test-145, player-model saves-1737, leonida
@@ -208,7 +208,7 @@ KEY_LEN = len(b'{"$key":"0x00000000"')                          # a record's tex
 
 
 # ---------------------------------------------------------------- what Saved Outfits takes off: the car trunk tip (1.53.0)
-# PS5 (owner, 6 Dec 2026, Save Garage 1.53.0 test round, Manual save 2): worn from Wardrobe > Saved Outfits, every
+# PS5 (owner, 6 Dec 2026, CloudSix 1.53.0 test round, Manual save 2): worn from Wardrobe > Saved Outfits, every
 # outfit kept its clothes, glasses (The Cartel Heist's sunglasses, VCIA Takedown's glasses) and caps (Gone Fishing's
 # baseball cap), but lost its mask: Lucia's 1 Hole Ski Mask 44f79a15 and Creepy Woman Mask 7b4ab8f2 (both at the
 # wardrobe's mask slot, headwear_03) and Jason's black surgical mask 6fa0a94b (a costume piece; an earlier PS5 test had
@@ -350,7 +350,7 @@ def armour_ids():
 # its armour place (ARMOUR TIP above, which leaves them out). The game manages that piece itself: in 34 game-written
 # saves (68 character states, player.py) a vest is worn only with armour kept for it (3 states), never with none, and
 # 27 keep armour with the vest off, so the game takes it off on its own; it writes a worn vest into whatever outfit is
-# on (equip.py, player.py), so it stays on over the next outfit. Save Garage takes one out of an outfit only when asked
+# on (equip.py, player.py), so it stays on over the next outfit. CloudSix takes one out of an outfit only when asked
 # (Remove body armour, a look with its 'outfit' part) or leaves out a vest the character doesn't own from a ready-made
 # outfit (left_out, which the page says); Remove clothes never touches it (removeclothes.py). For the page's
 # notes only: nothing written to a save reads it.
@@ -366,7 +366,7 @@ _VEST_IDS = None
 
 
 # HEAD TIP (1.61.0; two players on Discord, 13 Dec 2026: "the fur mask and the rat mask don't stay: added or worn with
-# Save Garage, they are gone after loading or reloading"; 12 Dec: "furry head automatically gets removed when the
+# CloudSix, they are gone after loading or reloading"; 12 Dec: "furry head automatically gets removed when the
 # outfit gets selected", "the furry suit has no furry mask, just the body"). The novelty heads and masks: the Mascot
 # outfit's own head b6f2da7a (masksnovelty_mr1_060) and every try-on piece of a masksnovelty model (tryonpieces: the
 # mascot heads 058/059/060, the werewolf, rabbit, animal head, bird head, zombie, creepy, old person, caricature,
@@ -377,7 +377,7 @@ _VEST_IDS = None
 #     players found the furry head gone when the Mascot outfit was put on or after a load;
 #   * players' results per mask are mixed (dev_scratch research tested-matrix: the head commonly vanishes; the eagle
 #     head, zombie and monster masks don't stay, the orange mascot head and the rabbit did for some).
-# No Save Garage write takes a mask out of an outfit (the Outfit editor writes the kit as picked and verifies it; no
+# No CloudSix write takes a mask out of an outfit (the Outfit editor writes the kit as picked and verifies it; no
 # repair or clean-up reads these ids), and the saves hold no flag or unlock state for them: they are kits like any
 # other, with the BASE state the game's own outfits wear them in. So it is the game's own doing, and the page says so
 # where these are picked (the Outfit editor, the ready-made outfits, the Costume looks, an item code). For the page's
@@ -472,7 +472,7 @@ def _catalog(g, who):
 
 def owned_only(g, who):
     """Whether a garment (hex or int) is a piece only an owner can wear in a saved outfit (PIECES ONLY AN OWNER CAN WEAR):
-    a garment of the game's item database that Save Garage doesn't add to this character's wardrobe, or (1.57.0) the
+    a garment of the game's item database that CloudSix doesn't add to this character's wardrobe, or (1.57.0) the
     body armour its Wardrobe adds one at a time but an outfit never gives (items.OWNER_ONLY)."""
     h = g if isinstance(g, str) else '%08x' % g
     return (h in gamewardrobeitems.GAME_ITEMS and _catalog(h, who) is None
@@ -509,7 +509,7 @@ def slot_words(slot):
 
 
 def _unknown(rec):
-    """Whether an outfit slot's record is one Save Garage doesn't know (UNKNOWN SLOTS): the game's record shape (RECORD),
+    """Whether an outfit slot's record is one CloudSix doesn't know (UNKNOWN SLOTS): the game's record shape (RECORD),
     but garments with no WardrobeName, or no garments, no name and a flag. False for any other record."""
     m = RECORD.fullmatch(rec)
     if not m or m.group(3) != b'00000000':
@@ -519,7 +519,7 @@ def _unknown(rec):
 
 def unknown_slots(recs):
     """{slot: the number of garments its record holds} of one character's outfit slots ({slot: record bytes}) that
-    Save Garage doesn't know (UNKNOWN SLOTS)."""
+    CloudSix doesn't know (UNKNOWN SLOTS)."""
     return {slot: len(_KITS.findall(rec)) for slot, rec in recs.items() if _unknown(rec)}
 
 
@@ -566,7 +566,7 @@ def _layout(t):
                 # an outfit slot holding garments without a name, or an empty record with a flag, is the game's record
                 # shape with values no game-written save shows: that slot alone is left alone (UNKNOWN SLOTS, 1.53.0)
                 if slot not in OUTFIT_SLOTS and named:
-                    raise _bad('%s: game slot %08x is named (this save uses a slot Save Garage treats as the game\'s own)' % (who, slot))
+                    raise _bad('%s: game slot %08x is named (this save uses a slot CloudSix treats as the game\'s own)' % (who, slot))
                 if slot not in OUTFIT_SLOTS and not kits and not named and m.group(4) != b'0':
                     raise _bad('%s: game slot %08x is empty but its flag is set' % (who, slot))
                 spans[slot] = (ra, rz)
@@ -667,7 +667,7 @@ def _plan(recs, adds, clears, places, have=None):
     by another outfit, even when its place was skipped; an outfit an outfit slot holds already (one that stays: not
     being cleared) is 'has' and written nowhere. THE 10-OUTFIT LIMIT: an outfit that would leave more than LIMIT slots
     filled is 'slot_in_use' and written nowhere, except a place into a slot that held an outfit before (a replace: the
-    count stays as it was). A slot Save Garage doesn't know (UNKNOWN SLOTS) gets no outfit, even when cleared: a place
+    count stays as it was). A slot CloudSix doesn't know (UNKNOWN SLOTS) gets no outfit, even when cleared: a place
     into it is 'slot_in_use'."""
     target = {slot: empty_text(slot) for slot in clears}
     vacant = [slot for slot in OUTFIT_ORDER if slot in clears or _vacant(slot, recs[slot])]   # leftovers too (LEFTOVERS)
@@ -726,7 +726,7 @@ def read(b):
     room for more outfits ('free': the empty listed outfit slots an add may fill, at most LIMIT less the slots in use),
     the listed slots empty ('empty', leftovers included) and the outfit slots in use ('inUse', HIDDEN included; a leftover
     is not), 'leftovers' (the slots holding a name and no garments, LEFTOVERS), 'unknownSlots' ([{'slot', 'number',
-    'pieces'}]: the outfit slots Save Garage doesn't know and leaves alone, UNKNOWN SLOTS), 'over' (True when more than LIMIT are in use: the game may not show one),
+    'pieces'}]: the outfit slots CloudSix doesn't know and leaves alone, UNKNOWN SLOTS), 'over' (True when more than LIMIT are in use: the game may not show one),
     each of the 11 outfit slots in turn ('outfitSlots': [{'slot', 'number': its place among the 11 in the save's order,
     1 to 11, as the Outfit editor numbers them (6 is HIDDEN), 'empty', 'unknown' (UNKNOWN SLOTS: only a clear is offered),
     'pieces' (how many garments it holds), 'worn' (the slot its ActiveOutfitSlot names: never

@@ -35,7 +35,7 @@ KEYS = X.Keys(bytes(range(32)), bytes(range(0x40, 0x50)), tuple(0x01010101 * i f
               tuple(0x02020202 * i for i in range(1, 9)))
 NEW = ('You get it later in the story, from this mission:',
        'You get them later in the story, from these missions:',
-       'Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.',
+       'Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? CloudSix doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.',
        'Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.',
        'Open Remove owned clothing')
 

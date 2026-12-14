@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // The 3D quality (1.54.0, issue #172): one remembered setting for every 3D view (the Mod shop, the Police section,
 // View in 3D, the Wardrobe's 3D), kept in this browser's localStorage.
@@ -50,7 +50,7 @@
     put(store, KEY, q); drop(store, WHY);
     return q;
   }
-  // why Simple was set by Save Garage ('crash' or 'lost'), for the note under the views; null when the player picked
+  // why Simple was set by CloudSix ('crash' or 'lost'), for the note under the views; null when the player picked
   function why(store = storeOf()) { const w = get(store, WHY); return w === 'crash' || w === 'lost' ? w : null; }
 
   // a Normal or High view starts loading: the mark goes into localStorage (synchronously, before the heavy work starts),

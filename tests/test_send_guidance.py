@@ -13,7 +13,7 @@ LANGS = [json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n')
 
 # consettings-161: the User data line is USER_DATA_ONLY and USER_DATA_WHY (the job box says it too), and names Console Settings
 USER_DATA = ['Send User data only, never Console Settings.',
-             'When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage '
+             'When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, CloudSix '
              'stops the transfer and sends no settings.']
 MUSTS = ['Before you send', *USER_DATA, 'Stopped at {0} of {1} files?',
          'Your GTA VI saves are still on the PS5. Delete them on the PS5 first, then send again.']

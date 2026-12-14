@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Teleport: choose where the player loads in (Save Garage feature module, experimental; the Teleport tab).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Teleport: choose where the player loads in (CloudSix feature module, experimental; the Teleport tab).
 
 WHERE THE GAME KEEPS THE PLAYER'S POSITION (82 different saves, 80 with a player, at 37 different places)
   Twice, as x/y/z floats written '%.6f', with no heading:

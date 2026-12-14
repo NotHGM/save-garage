@@ -203,7 +203,7 @@ or for pieces outside them, the one it was tested with. The gloves `d63d6549` ar
   values in every save. In 72 saves (the owner's console backups of 2 to 6 Dec among them) no row of them is anywhere else,
   nothing refers to their GUIDs, no other section has outfit kits, `slotid_loadout_1..11_*` and `slotid_trunk_*` names
   appear nowhere, and no list of up to five appears. **Not known:** where the game keeps an outfit added to a trunk. None
-  of these saves seems to hold one. Save Garage therefore can't put an outfit in a trunk; it names the pieces Saved
+  of these saves seems to hold one. CloudSix therefore can't put an outfit in a trunk; it names the pieces Saved
   Outfits takes off (`outfits.trunk_piece`) and tells the player to add the outfit to a trunk in the game.
 - **PS5:** Jason's All-black tryhard (Hoxxoh Hoodie `dab21d5b` in `base`, cargos, boots, hockey mask) wasn't listed at all,
   while his other new outfit in the same save (same cargos and boots, no hoodie) was. Every pullover hoodie in the game's
@@ -255,7 +255,7 @@ or for pieces outside them, the one it was tested with. The gloves `d63d6549` ar
 ## Bags (after 1.54.0, experimental)
 
 > Update (owner's PS5 test, 8 Dec 2026): the waist bags were removed. A waist bag added by a save edit does not appear
-> on the character in game, so Save Garage no longer offers them. Only the scuba air tank colours remain. The survey
+> on the character in game, so CloudSix no longer offers them. Only the scuba air tank colours remain. The survey
 > below is kept for the record.
 
 Asked: can Jason and Lucia have and wear backpacks? Read from the game's files (Xbox 1.0.2.1: ped parts and wardrobe
@@ -409,7 +409,7 @@ from your car trunk: add the outfit to the trunk and change there."
 ## Lucia's bunny pyjamas (offered in 1.50.0, tested on a PS5)
 
 Asked for more than once. Four builds were hidden from Saved Outfits on a PS5. Since 1.50.0 the game's own outfit data
-gives the outfit itself, and Save Garage offers it built from that, as "Overnight Charges (bunny pyjamas)".
+gives the outfit itself, and CloudSix offers it built from that, as "Overnight Charges (bunny pyjamas)".
 
 - **Save:** a user's save (a GarlicSaves website decrypt) has them in one of Lucia's game slots, `ebb951c3`, not a saved-outfit slot: no name, flag 0,
   five kits, all at `44e21c90` (base): the chain bracelet `6539db49`, the hoop earrings `4f4a1246`, the casual shorts `eb09bc87`, the sports socks
@@ -427,7 +427,7 @@ gives the outfit itself, and Save Garage offers it built from that, as "Overnigh
   lists the balcony bra `49400ca6`, but that is Lucia's base underwear (in 255 of her 272 looks) and not in the wardrobe definition, as in no
   saved outfit here.
 
-**What is different now:** the outfit Save Garage offers (`l-bunny-pyjamas-game`, built by `tools/gen_gamewardrobe.py`) is the wardrobe
+**What is different now:** the outfit CloudSix offers (`l-bunny-pyjamas-game`, built by `tools/gen_gamewardrobe.py`) is the wardrobe
 definition's five garments in its order and states, without the hair and its colour: the user's `ebb951c3` record, garment for garment, which is
 step 1 of the plan below. Every hidden build had the hair; this one doesn't. Nothing else differs from the first hidden build (same five garments,
 same states, same label), so the hair is the one thing this tests. The hair alone is an unlikely culprit (six PS5-tested outfits of Lucia's carry
@@ -450,7 +450,7 @@ Asked for on Discord (mr_bird.: badges, belts, holsters, hats). What the game's 
 
 - **Game data (models):** both player bodies have police badge, duty belt, waist and shoulder holster, uniform cap and
   SWAT armour models (fr1 for Lucia, mr1 for Jason); Lucia also a dress uniform, Jason police and SWAT patches.
-- **Game data (items):** a model is only something Save Garage can add once the game gives it an item id (the hash a
+- **Game data (items):** a model is only something CloudSix can add once the game gives it an item id (the hash a
   save holds). Of the police pieces, the player's own story outfits give item ids only to: Jason's uniform cap
   `c8d69f59`, duty belt `03b49e0f` and duty shirt `24323a74` (his outfit 43), the police cap `ac6b0b9b` of his sheriff
   looks (184, 185, 214), another uniform cap `24c25467` (outfit 56, with the VCIA polo), and SWAT, military and police
@@ -504,7 +504,7 @@ Asked for on Discord (vaisaopauloo4674). What the game's own data and the saves 
 - **PS5:** `be0ca13f` added as a wardrobe row was dropped by the game at the next save (the table above), and his
   sports gloves `d63d6549` hid a whole saved outfit, so a wardrobe item won't do.
 - **Not offered:** a ready-made outfit from his outfit 183 was built (tools/gen_gamewardrobe.py can make it), but its
-  boiler suit `7354430c` has no name Save Garage can show (no internal name hashes to it), so it isn't shipped.
+  boiler suit `7354430c` has no name CloudSix can show (no internal name hashes to it), so it isn't shipped.
 
 What would settle it: on a PS5, a saved outfit for Jason with `be0ca13f` (state `gloves_alt`, `30f6ae8b`) and a boiler
 suit he owns. If it shows, the outfit can be offered; if it's hidden, Jason's sports gloves can't be worn from a saved
@@ -560,7 +560,7 @@ show, BASE can be offered for them by default at their slots; shoes are the like
 ## Garments the game keeps that aren't in the item catalogue
 
 These 183 garments have a wardrobe row in a save the game wrote, and were kept after loads and saves. They aren't in the 1.46.0 catalogue, and no version of
-Save Garage used on that save could add them. So the game has them as items. The name in brackets is the model, where it is known.
+CloudSix used on that save could add them. So the game has them as items. The name in brackets is the model, where it is known.
 `6ebe21f1` is a navy balaclava, `e05b6c78` a black one, `4cf4bbd6` a blue neck gaiter and `d27fd67a` a grey balaclava with a skull (pictures on GTA Fits, named by hash).
 
 **Lucia**

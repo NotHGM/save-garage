@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Editing for decrypted GTA VI story saves beyond money: ammo and stats.
 
 Works the same way as money.py: values are replaced in place inside a section's JSON text, so everything else
@@ -319,7 +319,7 @@ AMMO_FULL = {'pistol': 100, 'shotgun': 100, 'marksman': 120, 'rifle': 300, 'snip
 # which that save also holds (100) but the game's text never names. Kept apart from AMMO_FULL, so ammo.py's standard
 # types stay as they are.
 AMMO_NONLETHAL = {'pistol_rubber': 100, 'rifle_rubber': 300, 'sniper_non_lethal': 80}
-# The most Save Garage writes where the full load isn't known. Where it is, the full load is the limit: tested on a PS5,
+# The most CloudSix writes where the full load isn't known. Where it is, the full load is the limit: tested on a PS5,
 # the game cut 9,999 rounds back to a full load when it loaded the save.
 AMMO_MAX = 9999
 
@@ -985,7 +985,7 @@ STUNT_DISCOVERY_IDS = {'jumps': ('jumps',), 'base': ('base',), 'bridges': ('brid
 # Evidence, checked on merge against the owner's saves:
 #   * every game-written save has the county rows, and they add up to the per-type counter: 7 unique jumps =
 #     2+2+0+0+3, 6 challenges = 1+2+0+0+3, 3 under-the-bridge = 0+1+0+1+1 (A1..A6as);
-#   * a save an earlier Save Garage marked (129 jumps, 202 bridges) kept its county rows at those game-written values, so the
+#   * a save an earlier CloudSix marked (129 jumps, 202 bridges) kept its county rows at those game-written values, so the
 #     menu's counties didn't add up to the totals: this is what the rows below put right;
 #   * the third-party 100% save (VIC, weak evidence: its counters were set without the stunts behind them) has
 #     exactly these totals in both kinds.
@@ -1029,14 +1029,14 @@ STUNT_COUNTIES = {
 #   Under-the-bridge and knife flights have challenges in the game's text too ("Stunt challenge complete" with their
 #   blips), but no game-written save holds one at 3 and the stats have no challenge counter for them, so they stay at 1.
 # Left out on merge: derivedValues (pull request #101), best-run rows (distance, speed, airtime, height) made up from the
-# save's measured jumps for stunts never played. The game never writes a best run that wasn't played, so Save Garage
+# save's measured jumps for stunts never played. The game never writes a best run that wasn't played, so CloudSix
 # doesn't either.
 # Bridge and knife flights never have a 3 in any save seen, so they stay at 1.
 STUNT_OPTIONS = ('challenges', 'basePar')
 STUNT_EXTRA_OPTION = {'jumps': 'challenges', 'base': 'basePar'}     # the option that gives a stunt type its 3
 # A stunt done in play always has its best run: in every game-written save each jump, base jump and flight at 1 or 3
 # has these rows above 0 (276 of them), and each one an editor marked has them all at 0. So a done stunt with none of
-# them was marked by Save Garage (or another editor), the save Apply again offers the challenges to (#231).
+# them was marked by CloudSix (or another editor), the save Apply again offers the challenges to (#231).
 STUNT_RUN_BASES = ('farthestdist', 'fastestspeed', 'maxairtime', 'activity_distance_in')
 
 

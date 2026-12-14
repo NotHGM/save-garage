@@ -1,7 +1,7 @@
 """Windows Firewall and pairing (1.52.0): players hit CE-112025-1 ("can't find your other console") when Windows has no
-inbound rule that lets the PS5 reach Save Garage on TCP 1004-1005 and UDP 1006.
+inbound rule that lets the PS5 reach CloudSix on TCP 1004-1005 and UDP 1006.
 
-status() reads, never changes: the inbound rules that cover those ports for Save Garage's program on the Private
+status() reads, never changes: the inbound rules that cover those ports for CloudSix's program on the Private
 profile, the network profiles in use (a Public network gets none of the Private rules), whether the firewall is on for
 the Private profile, and the third-party firewalls Windows Security Center reports as actually on (Avast, Norton and
 others have their own firewalls, which these rules don't reach); a product that is listed but switched off, expired or
@@ -12,14 +12,14 @@ allow() adds the two rules, only when the player clicks the button for it: one e
 -Verb RunAs, so Windows shows its UAC prompt) of New-NetFirewallRule (until 1.57.0, netsh with a script file).
 Cancelling the prompt changes nothing. Afterwards status() is read again, so the page shows what Windows really has. Experimental: not tested on a Windows PC by us yet.
 
-1.53.0: status() also names the rules that block Save Garage (DisplayName, group, program, ports, profile, and where the
+1.53.0: status() also names the rules that block CloudSix (DisplayName, group, program, ports, profile, and where the
 rule comes from: this computer, or group policy / MDM, which an administrator controls), because a block rule is often a
 broad one (any program, any port) that wf.msc doesn't list under Python. A block rule counts on the Private profile and on
 every profile a network is using now (a Public network's block rules apply to it). disable_blocks() turns off exactly the
 local block rules the player was shown, by their unique Name, in one elevated PowerShell run (UAC prompt), after the
 player clicked for it; it never deletes a rule and leaves group-policy rules alone. allow(public=True) also adds the two
 rules for Public networks, only when the player chose that (off by default). Third-party firewalls are named with the
-vendor, so the page can say where in each one to allow Save Garage.
+vendor, so the page can say where in each one to allow CloudSix.
 
 1.57.0 (a player whose "The firewall rules couldn't be added" stayed after saying Yes, also with python.exe added by
 hand, on a Private network, from a moved folder): three ways a path with a non-English letter (a user folder such as
@@ -29,7 +29,7 @@ allow() handed the rules to netsh in a UTF-8 file, which netsh reads in the ANSI
 that doesn't exist; the rules are now added by New-NetFirewallRule in an -EncodedCommand (UTF-16, no file, no code page).
 And the program the rules name is now this process's own image (GetModuleFileNameW, long form): under a venv or the
 Microsoft Store Python, sys.executable is a launcher and the program that listens is another one. evaluate() also names
-the Save Garage rules that are there for another program path (a moved or older copy), so the page can say so.
+the CloudSix rules that are there for another program path (a moved or older copy), so the page can say so.
 
 1.58.0 (lowgraphiics, a PC with only Windows Security, told another firewall was installed): productState is decoded
 as Windows defines it (the state bits are exactly on, so an expired product no longer counts; the owner bits say
@@ -37,7 +37,7 @@ Microsoft for Windows' own firewall whatever its name), a product whose program 
 registration, a name with Windows or Microsoft in it is Windows' own, and a failed add is 'refused', never blamed on
 another firewall. The products left out are in thirdPartyIgnored, with why.
 
-1.60.0 (Discord: the PS5 never listed Save Garage, even on a phone hotspot, until the player turned "sharing" on):
+1.60.0 (Discord: the PS5 never listed CloudSix, even on a phone hotspot, until the player turned "sharing" on):
 status() also reads each rule's Group, the same in every language, so evaluate() can tell whether Windows' Network
 discovery and File and printer sharing are on for private networks (sharing_off), for the Pair step to say so.
 
@@ -46,7 +46,7 @@ add and the check are the same as in 1.59.5 (1.60.0 changed only which powershel
 the same script for a path without quotes), so it is no 1.60.0 regression. What makes the check firmer now: a program
 path in any form Windows writes (a long-path prefix, another case, the same file by another path), a re-read when Windows said
 yes and the rules aren't seen yet, a rule listing that failed counts as not read (unchecked), never as "no rules", an
-elevated run whose exit code Windows didn't give is not taken as a yes, and the Save Garage rules Windows lists, on any
+elevated run whose exit code Windows didn't give is not taken as a yes, and the CloudSix rules Windows lists, on any
 profile, go in the details. On a Public network the failed card offers the rules for Public networks too.
 
 All take run= (a function like subprocess.run) so the tests can mock Windows."""
@@ -62,8 +62,8 @@ from pathlib import Path
 
 # the two rules, by name: the TCP one has the name the Help's PowerShell command used since 1.37.2, so a player who ran
 # that already has it
-RULE_TCP = 'Save Garage PS5 TCP 1004-1005'
-RULE_UDP = 'Save Garage PS5 UDP 1006'
+RULE_TCP = 'CloudSix PS5 TCP 1004-1005'
+RULE_UDP = 'CloudSix PS5 UDP 1006'
 RULE_TCP_PUBLIC = RULE_TCP + ' Public'            # the same two for Public networks, only when the player asks for them
 RULE_UDP_PUBLIC = RULE_UDP + ' Public'
 MAX_DISABLE = 24                                  # rule Names per elevated run (they go on its command line)
@@ -206,22 +206,22 @@ def _same_file(a, b):
         return False
 
 
-# the programs a Save Garage rule (or one a player adds by hand) names: the bundled Python, or the packaged executable
-OUR_PROGRAMS = ('python.exe', 'pythonw.exe', 'savegarage.exe')
+# the programs a CloudSix rule (or one a player adds by hand) names: the bundled Python, or the packaged executable
+OUR_PROGRAMS = ('python.exe', 'pythonw.exe', 'cloudsix.exe')
 
 
 def _ours_elsewhere(rule, program):
-    """An enabled allow rule that is Save Garage's (by its name, or one for a python.exe or SaveGarage.exe) but names
+    """An enabled allow rule that is CloudSix's (by its name, or one for a python.exe or CloudSix.exe) but names
     another program path than this one: a moved or older copy, a rule added by hand for another Python, or a path a
     code page mangled."""
     if not _is(rule, 'allow') or _any_program(rule.get('program')) or _program_ok(rule.get('program'), program):
         return False
     name = str(rule.get('name') or '')
     base = _norm_path(rule.get('program')).rsplit('\\', 1)[-1]
-    return name.startswith('Save Garage PS5') or base in OUR_PROGRAMS
+    return name.startswith('CloudSix PS5') or base in OUR_PROGRAMS
 
 
-# 1.60.0 (Discord, a PS5 that never listed Save Garage, even on a phone hotspot, until the player turned "sharing" on):
+# 1.60.0 (Discord, a PS5 that never listed CloudSix, even on a phone hotspot, until the player turned "sharing" on):
 # Windows' Network discovery and File and printer sharing switches (Settings, Network & internet, Advanced network
 # settings, Advanced sharing settings) turn these built-in inbound rule groups on or off for a network profile. Their
 # Group is the same resource string in every language (DisplayGroup is translated). File and printer sharing has a
@@ -233,7 +233,7 @@ BUILTIN_GROUP = '@firewallapi.dll,'
 # the profile each kind of network uses (Get-NetConnectionProfile's NetworkCategory)
 CATEGORY = {'public': 'Public', 'private': 'Private', 'domainauthenticated': 'Domain'}
 
-# third-party firewalls the page has a line for (where in each to allow Save Garage), by a word in the product's name
+# third-party firewalls the page has a line for (where in each to allow CloudSix), by a word in the product's name
 VENDORS = (('avast', 'avast'), ('avg', 'avg'), ('norton', 'norton'), ('symantec', 'norton'), ('mcafee', 'mcafee'),
            ('bitdefender', 'bitdefender'), ('eset', 'eset'), ('kaspersky', 'kaspersky'), ('comodo', 'comodo'),
            ('zonealarm', 'zonealarm'))
@@ -401,17 +401,17 @@ def evaluate(raw, program):
     # AllowLocalFirewallRules False on the Private profile in the active store. Rules added here are then ignored.
     local = {str(x.get('name', '')).lower(): str(x.get('allow', '')) for x in _as_list(raw.get('localRules')) if isinstance(x, dict)}
     service = str(raw.get('service') or '')
-    # Save Garage's rules (and python.exe rules) for another program path: they don't count, and the page says so
+    # CloudSix's rules (and python.exe rules) for another program path: they don't count, and the page says so
     elsewhere = sorted({str(r.get('program')).strip().strip('"') for r in rules if _ours_elsewhere(r, program)})
     local_off = local.get('private', '').lower() == 'false'
     # 1.61.0: the rule listing failed (Windows said why, and gave nothing): not read, which isn't "no rules"
     rules_error = str(raw.get('rulesError') or '').strip()
     rules_read = bool(rules) or not rules_error
-    # 1.61.0: the Save Garage rules Windows lists, on any profile and for any program, for the details of a failed add
+    # 1.61.0: the CloudSix rules Windows lists, on any profile and for any program, for the details of a failed add
     ours = [{'name': str(r.get('name') or ''), 'profile': str(r.get('profile') or 'Any'), 'protocol': str(r.get('protocol') or 'Any'),
              'port': str(r.get('port') or 'Any'), 'program': str(r.get('program') or 'Any').strip().strip('"') or 'Any',
              'action': str(r.get('action') or '')}
-            for r in rules if str(r.get('name') or '').startswith('Save Garage PS5')][:8]
+            for r in rules if str(r.get('name') or '').startswith('CloudSix PS5')][:8]
     return {'sharingOff': sharing_off(rules, in_use, firewall_on, local_off),'supported': True, 'checked': True, 'firewallOn': firewall_on, 'program': str(program),
             'needed': ['%s %d' % x for x in NEEDED], 'elsewhere': elsewhere,
             'localRulesOff': local_off, 'rulesRead': rules_read, 'rulesError': rules_error[:300], 'ourRules': ours,
@@ -501,7 +501,7 @@ def _rules(program, private=True, public=False):
 
 
 def add_script(program, private=True, public=False):
-    """PowerShell, run elevated, that adds the rules for program (kept to Save Garage itself, and to the network this
+    """PowerShell, run elevated, that adds the rules for program (kept to CloudSix itself, and to the network this
     computer is on): exit 0 when every one was added, 4 when Windows refused any. New-NetFirewallRule takes the path as
     it is (no netsh script file, so no code page)."""
     adds = '; '.join("New-NetFirewallRule -DisplayName %s -Direction Inbound -Action Allow -Program $p -Profile %s "
@@ -539,7 +539,7 @@ def _powershell(command, run, timeout):
 
 
 # why allow() couldn't add the rules (1.56.0, 0enj: "the firewall rules couldn't be added" said nothing more), for the page:
-#   path        Save Garage's program path has a character the rule can't hold (a double quote or a line break)
+#   path        CloudSix's program path has a character the rule can't hold (a double quote or a line break)
 #   powershell  PowerShell couldn't be started (missing, or blocked by an administrator)
 #   timeout     nothing happened for 5 minutes: the permission prompt was left open
 #   elevation   Windows didn't start the elevated run at all (not the No of the prompt): an account that can't
@@ -550,7 +550,7 @@ def _powershell(command, run, timeout):
 #   third_party Windows said yes, but the rules aren't there, and another vendor's firewall is on (Security Center)
 #   blocked     the rules were added, but a block rule still wins (the page lists it)
 #   unchecked   the rules may be there, but Windows didn't say (its status couldn't be read)
-#   program     Windows said yes, but the Save Garage rules it lists name another program path (a moved or older
+#   program     Windows said yes, but the CloudSix rules it lists name another program path (a moved or older
 #               copy, or a path a code page changed), and none names this one
 #   missing     Windows said yes, but the rules still aren't there
 #   (1.61.0: a NO_CODE run counts as a yes only when the rules are there; the check is read again, RECHECK, before a

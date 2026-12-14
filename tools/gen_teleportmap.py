@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Builds the Teleport tab's map data (ui/map/) from map data derived from the game's files. Do not edit the output.
 
     python3 tools/gen_teleportmap.py [--derived DIR] [--out DIR]

@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.58.0 (branch slotnotes-158, GitHub #306, FloyyMP): a save slot's own name and note, kept only in Save Garage on this
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""1.58.0 (branch slotnotes-158, GitHub #306, FloyyMP): a save slot's own name and note, kept only in CloudSix on this
 computer (engine/slotnotes.py, <DATA>/slot-notes.json), never written into the save.
 
 - the key follows the PS5 console, the PS5 user and the slot, so Manual save 2 keeps its name in the next download of
@@ -36,7 +36,7 @@ CSS = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
 HTML = (ROOT / 'ui' / 'index.html').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 WORDS = ('Name and note for this save', 'Name', 'Note', 'Save', 'Cancel',
-         'Kept only in Save Garage on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.',
+         'Kept only in CloudSix on this computer, never in the save. The game’s load menu still shows the mission name. Leave both empty to remove them.',
          'Edit name and note', 'Name this save', 'Name and note saved.', 'Name and note removed.')
 HOST, OTHER_HOST = 'C0151B94DE35', '0123456789AB'
 OWNER, OTHER_OWNER, TITLE = '1447854c', '2bcd0001', 'PPSA01547'
@@ -299,7 +299,7 @@ class Downloads(unittest.TestCase):
 
 def page_block():
     a = UI.index("  // ---- a save's own name and note (1.58.0")
-    return UI[a:UI.index('  // the steps: a Save Garage from before 1.30.0', a)]
+    return UI[a:UI.index('  // the steps: a CloudSix from before 1.30.0', a)]
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')

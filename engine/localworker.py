@@ -1,11 +1,11 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 #
 # The protocol client here follows GarlicTransfer's electron/local_worker.cjs by earthonion
 # (https://github.com/earthonion/GarlicTransfer, GPL-3.0; release 0.4.15, commit 803c0e4), rewritten in Python for Save
 # Garage in November 2026: the same frames in the same order, the same checks of each one, and a result that counts
 # only once the helper has said "done". See CREDITS.md.
 """The local worker: an optional stand-in for GarlicSaves (engine/garlic.py). It is a save helper on the user's own home
-network, which the user starts with GarlicTransfer; Save Garage only connects to it. It derives the transfer keys and
+network, which the user starts with GarlicTransfer; CloudSix only connects to it. It derives the transfer keys and
 decrypts, encrypts and re-signs saves as GarlicSaves does, with no account and no worker key. engine/app.py uses it
 when config.json in the data folder holds
     "worker": {"mode": "local", "host": "<address>", "keyPort": 9022, "jobPort": 9023, "use": "first" | "busy"}
@@ -515,7 +515,7 @@ def _open_result(path):
         if len(infos) > MAX_ENTRIES or sum(i.file_size for i in infos) > MAX_UNPACKED:
             raise LocalWorkerError('local worker: the result archive is too big')
         if any(i.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) or i.flag_bits & 1 for i in infos):
-            raise LocalWorkerError('local worker: the result archive is packed in a way Save Garage does not read')
+            raise LocalWorkerError('local worker: the result archive is packed in a way CloudSix does not read')
         if not all(_safe_name(i.filename) for i in infos):
             raise LocalWorkerError('local worker: unsafe archive')
     except BaseException:
@@ -566,7 +566,7 @@ def _pack(path, dest):
 
 
 def _repack(src, dest):
-    """A ZIP (Save Garage packs the encrypt workspace compressed, for GarlicSaves) -> the new stored ZIP dest, with the
+    """A ZIP (CloudSix packs the encrypt workspace compressed, for GarlicSaves) -> the new stored ZIP dest, with the
     same entries, names and times, which the helper requires."""
     with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dest, 'x', zipfile.ZIP_STORED, allowZip64=False) as zout:
         for info in zin.infolist():
@@ -589,7 +589,7 @@ def _slayer_wrap(name, data):
 
 def _decode_dir(top, keys):
     """The helper unseals the PFS into `top` as the raw inner files, where the save file is the game's native ASAV
-    container. Turn that folder into the shape Save Garage reads, the same as garlic.Garlic.decrypt returns: the save
+    container. Turn that folder into the shape CloudSix reads, the same as garlic.Garlic.decrypt returns: the save
     file becomes its JSAV (xboxsave.decode), and the original ASAV is kept as chives.dat (the re-encode's template).
     Only a file whose first bytes are the ASAV magic is touched; sce_sys and anything else is left as it is."""
     import xboxsave

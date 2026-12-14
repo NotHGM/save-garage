@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's outfit builder (lane E; ui/wardrobe/CONTRACT.md, "builder.js"). It keeps one draft outfit per
 // character in the store (every change is one store.commit, so one undo step) and decides, from the engine's own data,
 // what putting a piece on means:
@@ -113,7 +113,7 @@ export function create(ctx = {}) {
       if (c?.key !== 'lucia' && c?.key !== 'jason') continue;
       const wslot = new Map(), seen = new Map(), pairs = new Set(), recs = [];
       for (const r of [c.current, ...(c.slots || [])]) {
-        if (!r || r.unknown) continue;                                    // an outfit slot Save Garage doesn't know: no evidence
+        if (!r || r.unknown) continue;                                    // an outfit slot CloudSix doesn't know: no evidence
         const kits = Array.isArray(r.kits) ? r.kits : [];
         for (const k of kits) {
           if (!HEX8.test(k?.id || '')) continue;
@@ -740,17 +740,17 @@ export function create(ctx = {}) {
       case 'not_shown': text = 'Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.'; break;
       case 'bad_state': text = 'This way of wearing it is a value the game never writes.'; break;
       case 'slot_clash': text = 'It sits at the same place on the body as another piece, which hides the outfit in the game. Keep one of them.'; break;
-      case 'unverified_garment': text = jason ? 'The game hasn’t given this piece to Jason in any save Save Garage knows.' : 'The game hasn’t given this piece to Lucia in any save Save Garage knows.'; break;
+      case 'unverified_garment': text = jason ? 'The game hasn’t given this piece to Jason in any save CloudSix knows.' : 'The game hasn’t given this piece to Lucia in any save CloudSix knows.'; break;
       case 'unowned_garment': text = jason ? 'Jason doesn’t own this piece and it can’t be added to the wardrobe: it only comes with one of the game’s own outfits.'
         : 'Lucia doesn’t own this piece and it can’t be added to the wardrobe: it only comes with one of the game’s own outfits.'; break;
       case 'unknown_state': text = needs(id, w, {s: 'refused', code: 'unknown_state'}) === 'untested'
-        ? 'Save Garage doesn’t know yet how the game wears this piece in an outfit, so saving is refused.' : 'This way of wearing it isn’t one the game has used for this piece.'; break;
+        ? 'CloudSix doesn’t know yet how the game wears this piece in an outfit, so saving is refused.' : 'This way of wearing it isn’t one the game has used for this piece.'; break;
       case 'unwritten_garment': text = 'You allowed a piece the game hasn’t given this character. The game may hide the outfit or drop the piece.'; break;
       case 'untested_state': text = 'You allowed pieces with an untested way of wearing. The game may hide the outfit or show this piece differently.'; break;
       case 'try_on': text = 'A try-on piece made for someone else. It isn’t tested on a console: the game may swap it back or drop it.'; break;
       case 'added': text = jason ? 'Jason doesn’t own this piece yet. Saving adds it to his wardrobe too, so the outfit can use it. This is experimental and not tested on a PS5 yet.'
         : 'Lucia doesn’t own this piece yet. Saving adds it to her wardrobe too, so the outfit can use it. This is experimental and not tested on a PS5 yet.'; break;
-      case 'unknown': text = engine() ? 'Save Garage checks the outfit a moment after each change.' : 'Checked when you open this look in the app with a save.'; break;
+      case 'unknown': text = engine() ? 'CloudSix checks the outfit a moment after each change.' : 'Checked when you open this look in the app with a save.'; break;
       default: text = '';
     }
     if (d.s === 'experimental' && d.code === 'unknown_state') text = 'You allowed untested ways of wearing. The game may show this piece differently.';

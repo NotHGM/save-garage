@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Export progress (1.60.0, Discord threads 1580970637080657981 and 1579992373004603393): what a story save has done and
 not done, as JSON or CSV, for online map and checklist trackers. READ ONLY: nothing here writes to a save.
 
@@ -284,7 +284,7 @@ def build(b, parts, places=None, app_version=None, now=None):
     overall = ov.get('stored') if ov.get('stored') is not None else ov.get('computed')
     t = time.gmtime(time.time() if now is None else now)
     return {'format': FORMAT, 'version': VERSION, 'game': GAME, 'mode': MODE,
-            'app': {'name': 'Save Garage', 'version': app_version},
+            'app': {'name': 'CloudSix', 'version': app_version},
             'exportedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', t),
             'overall': None if overall is None else {'name': '100% COMPLETION', 'percent': round(overall, 2)},
             'checklist': checklist,

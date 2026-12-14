@@ -1,5 +1,5 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-// Renders a 256 px picture of every garment of the Save Garage 3D models (the web3d export), for the 3D wardrobe
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Renders a 256 px picture of every garment of the CloudSix 3D models (the web3d export), for the 3D wardrobe
 // editor's catalogue cards, with the app's own viewer in headless Chromium (no npm, nothing fetched but 127.0.0.1):
 //
 //   node tools/thumbs3d/render.mjs <web3d folder> <out folder> [--only lucia|jason] [--port 8921] [--hair] [--ids id,id]

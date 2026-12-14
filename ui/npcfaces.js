@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // NPC faces (1.61.0, npcfaces; a player on Discord: "is there not a way to preview NPC model faces before selecting?"):
 // a round face portrait on each look a player can pick (NPC swap's cards, Character looks' rows, the new Wardrobe's

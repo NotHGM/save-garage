@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The 100% checklist and the overall '100% COMPLETION' figure (Save Garage feature module).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""The 100% checklist and the overall '100% COMPLETION' figure (CloudSix feature module).
 
 WHAT IT READS
   Every line of PROGRESS / STATS / GENERAL / 100% Completion, in screen order: the cached percentage
@@ -152,9 +152,9 @@ def _counter(st, ln):
 # ---------------------------------------------------------------------------------------------- items agree
 # Each check reads one module part (as /api/completion names it) and the checklist line, and returns (agree, detail):
 # True when the items behind the line support it, False when they contradict it (a counter or percentage set without
-# the items, as third-party edits, the stats editor and Save Garage's counter-only level do), None when the part can't
+# the items, as third-party edits, the stats editor and CloudSix's counter-only level do), None when the part can't
 # tell. Every check holds in every game-written save of the owner's two playthroughs (the 20 research saves among
-# them) and after Save Garage's item edits; it is false in the owner's counter-only test edits (1,000 challenges) and
+# them) and after CloudSix's item edits; it is false in the owner's counter-only test edits (1,000 challenges) and
 # on the lines the 100% save and the mega save set without their items.
 def _part_readers():
     import activities, activities2, challenges, collectibles2, compendium, fencing, gangs, hoops, robberies, savedit, tasks

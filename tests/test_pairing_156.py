@@ -8,7 +8,7 @@
 - A pairing that times out says whether the PS5's search reached this computer (vendor/poc/dt_pair.py).
 - A failed pairing's firewall step is the computer's own: Windows, Mac (firewall and Local Network), Linux (a Mac was shown
   the Windows steps), with what helped on 7 Dec: Start pairing first, hotspot test, no guest/college Wi-Fi, pair again.
-- Allow Save Garage through Windows Firewall says why it couldn't add the rules (winfirewall.allow reason) and how to
+- Allow CloudSix through Windows Firewall says why it couldn't add the rules (winfirewall.allow reason) and how to
   add them by hand (manual), not just "the firewall rules couldn't be added" (0enj).
 - The power step: clearer words, and after 90 s without progress, what to check (kingdesta, factory-reset PS5).
 - Every new text in all 14 languages."""
@@ -34,7 +34,7 @@ import winfirewall as W                             # noqa: E402
 from poc import dt_backend, dt_pair                 # noqa: E402
 from test_problem_cards import JS, LANGS, between, card_texts, node, HEX   # noqa: E402
 
-PROG = r'C:\Save Garage\app\python\python.exe'
+PROG = r'C:\CloudSix\app\python\python.exe'
 CONSOLE = {'hostId': 'AABBCCDDEEFF', 'host': '192.0.2.10', 'name': 'PS5', 'firmware': '14400005'}
 
 
@@ -187,8 +187,8 @@ class PairingSearch(unittest.TestCase):
         msg, events, answers = self.pair(True)
         self.assertEqual(msg, "pairing timed out before the PS5 request arrived; the PS5's search reached this computer; "
                               "the PS5 never asked where to connect")
-        self.assertEqual([e['message'] for e in events if 'search' in e.get('message', '')], ['PS5 search received; Save Garage Pairing answered.'])
-        self.assertIn(b'host-name:Save Garage Pairing', answers[0])
+        self.assertEqual([e['message'] for e in events if 'search' in e.get('message', '')], ['PS5 search received; CloudSix Pairing answered.'])
+        self.assertIn(b'host-name:CloudSix Pairing', answers[0])
         self.assertNotIn('asked where to connect', json.dumps(events))
 
     def test_the_ps5_asked_where_to_connect_and_never_connected(self):
@@ -199,7 +199,7 @@ class PairingSearch(unittest.TestCase):
         self.assertEqual(msg, "pairing timed out before the PS5 request arrived; the PS5's search reached this computer; "
                               f"the PS5 asked where to connect but never connected to this computer on TCP {tcp}")
         asked = [e['message'] for e in events if 'asked where to connect' in e.get('message', '')]
-        self.assertEqual(asked, [f'PS5 asked where to connect; Save Garage Pairing answered 127.0.0.1, TCP {tcp}. '
+        self.assertEqual(asked, [f'PS5 asked where to connect; CloudSix Pairing answered 127.0.0.1, TCP {tcp}. '
                                  f'Waiting for the PS5 to connect on TCP {tcp}.'])
         self.assertTrue(all(e['type'] == 'status' for e in events))
         self.assertNotIn('connected', asked[0])         # job_pair's pair_reading stage waits for the PS5's TCP connection
@@ -222,7 +222,7 @@ class PairingSearch(unittest.TestCase):
                 patch.object(dt_pair, 'pair', side_effect=boom), self.assertRaises(SystemExit):
             dt_pair.main()
         msg = json.loads(out.getvalue())['message']
-        self.assertTrue(msg.endswith("on TCP 1004). Usually this computer's firewall or the network blocks it: allow Save Garage "
+        self.assertTrue(msg.endswith("on TCP 1004). Usually this computer's firewall or the network blocks it: allow CloudSix "
                                      "in the firewall for the active network (on Windows, the Private profile), keep the PS5 "
                                      "and this computer on the same router, and use no guest Wi-Fi or VPN."), msg)
         self.assertNotIn('oracle', msg)
@@ -235,7 +235,7 @@ class PairingSearch(unittest.TestCase):
 
     def test_job_pair_reading_line_is_unchanged(self):
         # job_pair moves to pair_reading on a status line with "connected"; the search line must not
-        self.assertNotIn('connected', 'PS5 search received; Save Garage Pairing answered.')
+        self.assertNotIn('connected', 'PS5 search received; CloudSix Pairing answered.')
 
 
 # ---------------------------------------------------------------- Windows Firewall: why the rules couldn't be added
@@ -314,7 +314,7 @@ class FirewallReasons(unittest.TestCase):
         self.assertEqual(self.allow(win(), data=self.data / 'missing' / 'folder')['result'], 'added')
 
     def test_no_command_to_paste(self):
-        # GitHub #345: Save Garage never asks the player to paste PowerShell, so allow() hands none to the page
+        # GitHub #345: CloudSix never asks the player to paste PowerShell, so allow() hands none to the page
         self.assertFalse(hasattr(W, 'manual_command'))
         self.assertNotIn('manual', self.allow(win(), program='C:\\a"b\\python.exe'))
 
@@ -350,7 +350,7 @@ class Cards(unittest.TestCase):
         out = node("""const f = os => problemOf({code: 'pair_failed', detail: 'Pairing stopped (TimeoutError).'}, {kind: 'pair', os});
           console.log(JSON.stringify({win: f('win'), mac: f('mac'), linux: f('linux'), none: f('')}));""")
         txt = {k: json.dumps(v['steps']) for k, v in out.items()}
-        self.assertIn('Allow Save Garage through Windows Firewall', txt['win'])
+        self.assertIn('Allow CloudSix through Windows Firewall', txt['win'])
         self.assertEqual(out['win']['fix2']['act'], 'fw-allow')
         for os in ('mac', 'linux', 'none'):
             self.assertNotIn('Windows', txt[os], os)                    # a Mac was shown the Windows steps (isothereal_)
@@ -374,9 +374,9 @@ class Cards(unittest.TestCase):
             f("Pairing stopped (TimeoutError). Check the PS5, your network, and this computer's firewall."),
             f("Pairing stopped (TimeoutError: pairing timed out before the PS5 request arrived; the PS5's search reached this computer; the PS5 asked where to connect but never connected to this computer on TCP 1004). Usually this computer's firewall or the network blocks it.")]));""")
         self.assertIn('never reached this computer', out[0])
-        self.assertIn('found Save Garage', out[1])
+        self.assertIn('found CloudSix', out[1])
         self.assertIn('asked where to connect, but its connection never reached this computer', out[3])
-        self.assertEqual(out[2], 'Your PS5 didn’t pair with Save Garage in time. A firewall on this computer, or a network that keeps devices apart, is the most common cause.')
+        self.assertEqual(out[2], 'Your PS5 didn’t pair with CloudSix in time. A firewall on this computer, or a network that keeps devices apart, is the most common cause.')
 
     def test_the_power_step(self):
         hint = between(JS, '  const POWER_STUCK_AFTER', '  function renderJob()')
@@ -409,7 +409,7 @@ class Cards(unittest.TestCase):
         self.assertNotIn('FW.manual', JS)
 
     def test_help_and_the_pair_step(self):
-        self.assertIn("['mac', 'On a Mac, the PS5 doesn’t find Save Garage'", JS)
+        self.assertIn("['mac', 'On a Mac, the PS5 doesn’t find CloudSix'", JS)
         self.assertIn("helpLink('connect', 'mac'", JS)
         ce = between(JS, "      ['ce-112025',", "      ['mac',")
         for words in ('hotspot', 'college', 'Forget pairing', 'Start pairing first', 'Mac'):
@@ -440,35 +440,35 @@ def new_texts():
         'Use the button on the console itself, not the PS button on the controller. Then let go: the PS5 beeps after you let go and restarts into transfer mode by itself. Holding it longer turns the PS5 off. You have about 5 minutes.',
         'When this page asks, press the power button on the PS5 for about one second, then let go. It beeps after you let go.',
         'Nothing was changed, because Windows’ permission prompt was declined. To add the rules, choose the button again and answer Yes.',
-        'Windows didn’t let Save Garage add its two rules.', 'Start pairing again.', 'Check again',
-        'The Mac’s firewall lets Save Garage in, and Local Network is on for it.',
-        'On a Mac, the PS5 doesn’t find Save Garage?', 'The Mac’s firewall and Local Network',
+        'Windows didn’t let CloudSix add its two rules.', 'Start pairing again.', 'Check again',
+        'The Mac’s firewall lets CloudSix in, and Local Network is on for it.',
+        'On a Mac, the PS5 doesn’t find CloudSix?', 'The Mac’s firewall and Local Network',
         'The power button step times out, does nothing or ends the download',
         'Download again. When this page asks, press the power button on the PS5 itself (not the PS button on the controller) for about one second, then let go. It beeps after you let go. Holding it longer turns the PS5 off. You have about 5 minutes.',
         'If nothing happens after you press it, check that the PS5 is on its home screen, not in rest mode, with GTA VI closed. Then choose Cancel, restart the PS5 from its Power menu (Control Center, then Power, then Restart PS5) and download again.',
         'If the PS5 went into rest mode or turned off, the download stops with “Your PS5 closed the connection at the power button step”. Turn it on, restart it from its Power menu, then download again.',
         'On a PS5 that was just reset or set up, sign in with the account that has the GTA VI save first, then pair again on the Pair step.',
-        'The PS5 looked for Save Garage on the network and didn’t find it. These helped other players, in this order:',
+        'The PS5 looked for CloudSix on the network and didn’t find it. These helped other players, in this order:',
         'Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes.',
-        'The PS5 only finds Save Garage while the Pair step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.',
-        'Let Save Garage through this computer’s firewall.',
-        'Windows: set the network to Private, then use Allow Save Garage through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.',
+        'The PS5 only finds CloudSix while the Pair step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.',
+        'Let CloudSix through this computer’s firewall.',
+        'Windows: set the network to Private, then use Allow CloudSix through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.',
         'Use your home network, not guest, school, college or hotel Wi-Fi.',
         'Those networks, and routers with client isolation or AP isolation on, keep devices apart, so the PS5 can’t see this computer. Turn off any VPN on this computer too.',
         'Test with your phone’s hotspot.',
         'Connect the PS5 and this computer to it and pair there. If that works, the router or the network is the cause. Pairing only has to work once.',
         'Pair again from the start.',
-        'If the Pair step shows Forget pairing, choose it. Restart the PS5 and Save Garage, then click Start pairing.',
-        'On a Mac, the PS5 doesn’t find Save Garage',
-        'macOS has two settings that can keep the PS5 away from Save Garage. Check both, then click Start pairing again:',
+        'If the Pair step shows Forget pairing, choose it. Restart the PS5 and CloudSix, then click Start pairing.',
+        'On a Mac, the PS5 doesn’t find CloudSix',
+        'macOS has two settings that can keep the PS5 away from CloudSix. Check both, then click Start pairing again:',
         'Firewall: open System Settings, then Network, then Firewall.',
-        'If it is on, click Options. Turn off Block all incoming connections, and set Save Garage to Allow incoming connections. With the zip version, allow Python. If it isn’t listed, add it with the + button. On macOS 12 and older this is in System Preferences, Security & Privacy, Firewall.',
+        'If it is on, click Options. Turn off Block all incoming connections, and set CloudSix to Allow incoming connections. With the zip version, allow Python. If it isn’t listed, add it with the + button. On macOS 12 and older this is in System Preferences, Security & Privacy, Firewall.',
         'Local Network: open System Settings, then Privacy & Security, then Local Network.',
-        'Turn on Save Garage. With the zip version, which starts in Terminal, turn on Terminal. This is on macOS 15 and later.',
-        'Close Save Garage and open it again.', 'macOS applies these settings to programs it starts after the change.',
+        'Turn on CloudSix. With the zip version, which starts in Terminal, turn on Terminal. This is on macOS 15 and later.',
+        'Close CloudSix and open it again.', 'macOS applies these settings to programs it starts after the change.',
         'Still not found? Use a cable, or test with your phone’s hotspot.', 'Some Wi-Fi networks don’t pass the PS5’s search on to a Mac.',
         'Tick User data only, and leave Console Settings unticked. It’s the right option for sending your saves back. On a PS5 in Italian, leave Impostazioni della console unticked.',
-        'The PS5 closed the connection while Save Garage waited for its power button. Restart the PS5 fully, then try again.']
+        'The PS5 closed the connection while CloudSix waited for its power button. Restart the PS5 fully, then try again.']
 
 
 class EveryNewTextInEveryLanguage(unittest.TestCase):

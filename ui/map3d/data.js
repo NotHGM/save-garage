@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the data (no three.js here, so Node can test it). Everything is our own: the files tools/gen_teleportmap.py
 // and tools/gen_map3d.py write from map data derived from the game's files, and the places file.
 //
@@ -398,7 +398,7 @@ export function createTiles(B, opts = {}) {
 }
 
 // ------------------------------------------------------------------------------------------- the game's own visuals
-// The map art (on the Save Garage assets site under map/; never bundled), made from the game's own files:
+// The map art (on the CloudSix assets site under map/; never bundled), made from the game's own files:
 //   tiles/manifest.json  sg-slod-tiles/1: the game's textured low-detail world models as GLB tiles, one per 1024 m cell
 //                        and tier ({key, tier: 'slod4' | 'slod3', file (from tiles/), cell: [x0, y0, x1, y1] map
 //                        metres}); the coarser tier (slod4) for every cell in view, the finer one (slod3) near the

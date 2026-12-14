@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Short descriptions for the story missions the game has no replay text for (engine/missionbios.py holds the game's
-own; those are never replaced). Source 'gtabase-summary': each text was written for Save Garage from the facts on the
+own; those are never replaced). Source 'gtabase-summary': each text was written for CloudSix from the facts on the
 mission's page in GTABase.com's GTA 6 missions guide (https://www.gtabase.com/gta-6/missions/<slug>; the owner approved
 using GTABase with credit, 13 Dec 2026), not copied from it: one or two plain sentences on who, where and what the job
 is, in the tone and length of the game's replay texts, with no walkthrough steps and no outcome or twist beyond the

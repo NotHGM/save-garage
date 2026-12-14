@@ -1,10 +1,10 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-// The guns in 3D (1.57.0): what to load for a gun of the Save Garage 3D assets with the parts fitted to it, read from
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// The guns in 3D (1.57.0): what to load for a gun of the CloudSix 3D assets with the parts fitted to it, read from
 // the "weapons" section of their manifest.json (format "save-garage-weapons/1", made by the web3d export from the
 // game's own weapon family files). No three.js here: app.js reads the section with readWeapons() and hands build()'s
 // answer to the Viewer (viewer3d.js setPieces), which loads the files.
 //
-// Only Save Garage 1.57.0 and later read the section: older pages read the manifest keys they know and never look at
+// Only CloudSix 1.57.0 and later read the section: older pages read the manifest keys they know and never look at
 // this one, so they have no 3D button for guns.
 //
 // THE FORMAT:

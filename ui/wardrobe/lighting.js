@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's lighting, backdrops and Photo mode (lane B; ui/wardrobe/CONTRACT.md, "lighting.js").
 //
 // Lighting: our own named moods (RIGS below), each a set of real three.js lights (a key that casts the floor shadow,

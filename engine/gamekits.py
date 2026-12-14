@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Gun recipes from the game's own item database, for guns.py: guns the gun shop sells whose default kit no game-written
 save we have shows bought. Hashes and names only; nothing from a save.
 
@@ -24,7 +24,7 @@ Not tested on a PS5 yet: offered with the other experimental guns.
   Kozlov KVGA-12, Hillinger Heathen, Girardi ES18, Scorpio Akulus, Goodwin Comshot 12, Fairview FF-50 and Shrewsbury
   SMS-01 came from gunvariants.py as "a story-given gun": the gun row with one reward, ex-con, import or featured
   finish equipped and no parts (the Kozlov with the Final Chapter kit, the Heathen with the Vice City kit). That shape
-  only ever came from saves an editor wrote (the reference saves, Save Garage's own More guns). In the owner's PS5 test
+  only ever came from saves an editor wrote (the reference saves, CloudSix's own More guns). In the owner's PS5 test
   the Kozlov and the Heathen added that way weren't in the weapon wheel (no stored gun is: guns.py WHERE ADDED GUNS
   GO), though the game kept their rows and listed
   their finishes in OwnedWeaponsHistory when it saved again (the autosave of 19:42 that day). What the game writes for

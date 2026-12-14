@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""HD models in the Car Editor Studio (1.60.0, hdcars-160): Save Garage's own high-detail car files from savegarage.dev
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""HD models in the Car Editor Studio (1.60.0, hdcars-160): CloudSix's own high-detail car files from savegarage.dev
 assets3d, the body included (the manifest's new vehicles[h].hdcar), so an edited car stays in high detail.
 
 garage3d.js reads hdcar (and drops a malformed one), assemble() on the hd tier draws the HD body with the nodes hidden by
@@ -194,7 +194,7 @@ class StudioHdModels(unittest.TestCase):
 
 
 class Texts(unittest.TestCase):
-    NEW = ['HD models', 'Save Garage HD model', 'Save Garage model, HD parts',
+    NEW = ['HD models', 'CloudSix HD model', 'CloudSix model, HD parts',
            'This car’s HD files couldn’t be loaded, so it shows the normal model.']
 
     def test_new_texts_in_every_language(self):

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0 (outfitsize-160), two player reports on 1.59.5.
 
 1. The new Wardrobe (Discord 1581313397792833556, frogy0211, Lucia): Add to my edits ended with "The outfit couldn't go

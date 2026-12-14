@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Lucia's and Jason's strength, cardio and focus levels (Save Garage feature module, shown on the World tab).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Lucia's and Jason's strength, cardio and focus levels (CloudSix feature module, shown on the World tab).
 
 The names are the game's own: its text has "Strength Leveled Up", "Cardio Leveled Up" and "Focus Leveled Up".
 
@@ -38,20 +38,20 @@ EVIDENCE (dev_scratch/check_levels_module.py: the 22 distinct game saves of the 
     round in every save. Strength and cardio go down: numleveldowns for cardio is 4 for each character in the 100% save
     (and 0 in all of the owner's saves); focus has never gone down in a save.
   * $0x98a91935: floor(value / 4) = the strength level in 93 of the 96 records of the 48 saves checked; the three
-    others are edits (the mega save's two at 12 for level 4, and Save Garage's own level edit before it wrote this).
+    others are edits (the mega save's two at 12 for level 4, and CloudSix's own level edit before it wrote this).
 
 JASON'S STRENGTH STOPS AT 3 (level 4 on the page)
-  A player who set Jason's strength to 4 (level 5) with Save Garage reported it stuck there in the game: low muscle on
+  A player who set Jason's strength to 4 (level 5) with CloudSix reported it stuck there in the game: low muscle on
   the body, small bugs at the gym, and no way back down to level 4 (Discord, Jonaaa20). No game-written save shows
   Jason reaching 4 through the gym, so the rest of what the game writes with it isn't known: the record's other
   fields ($0x9e5680ec, $0x62d12a89, the float $0xd8540c1f) follow no pattern with the level across the research saves,
-  and the only Jason records at 4 are edits (the mega save and a Discord save at progress 12, Save Garage's own at 16).
+  and the only Jason records at 4 are edits (the mega save and a Discord save at progress 12, CloudSix's own at 16).
   Lucia's 4 is written by the story itself (progress 16, and the game later took her down to 2 with progress 8), so
   hers stays. So Jason's strength is offered up to 3, the last level a game save shows with a consistent set, and the
   game's own gym work takes him to the top (the Personal Best trophy then comes from the game too).
 
 LUCIA'S MUSCLE LOOK (research only, 1.50.0; nothing here writes it)
-  Report: strength maxed with Save Garage, Jason looks muscular, Lucia doesn't. No Lucia-only muscle or weight value was
+  Report: strength maxed with CloudSix, Jason looks muscular, Lucia doesn't. No Lucia-only muscle or weight value was
   found: her ScriptCharacterPhysique record has the same fields as Jason's and this module writes the same ones for
   both; $0xd8540c1f (-50 to 53, often equal for both) doesn't follow strength and is most likely the Fitness app's
   calorie balance; PlayerAppearance (base record 3db5f65a) holds only kits; the stats keep only the level counters.
@@ -110,7 +110,7 @@ WEIGHT OUT OF RANGE (1.52.1; Patch on Discord: "Weight level 4 of 2", vithereneg
 THE BODY (1.53.0, docs/physique-notes.md "The body value and its copies")
   $0x98a91935 = 4 x strength + weight, weight 0 to 3: in 197 of the 210 character records of the 105 distinct
   decrypted saves on the development machine (the other 13 are edits: 12 at strength 4, another editor's maximum, in
-  10; Save Garage's old level-only edit; Jason's 16 at strength 3 twice), and in every record of vitherenegade's own
+  10; CloudSix's old level-only edit; Jason's 16 at strength 3 twice), and in every record of vitherenegade's own
   playthrough (Lucia 3, 7, 11 at strength 0, 1, 2 with weight 3; Jason 3 and 6 at weight 3 and 2). It is the stats
   page's Body Shape (someasshole: 0 Lean, 8 Ripped, 12 Shredded). The copies beside it: the strength and weight levels
   in the record, currentlevel.muscle and currentlevel.weight (with numlevelups - numleveldowns = the weight) in the
@@ -129,10 +129,10 @@ THE BODY (1.53.0, docs/physique-notes.md "The body value and its copies")
   the 0), through many game saves after the edit (lists and timestamps moved on). The game only moves the body value
   when a level moves, and neither level can rise past its top, so that body stays at 0: low muscle, low fat, stuck.
 
-BODY STUCK (1.53.0; vitherenegade, ChibakoShiba and Patch on Discord: after Save Garage changed strength or weight the
+BODY STUCK (1.53.0; vitherenegade, ChibakoShiba and Patch on Discord: after CloudSix changed strength or weight the
   characters can't gain or lose weight or muscle in the game)
   The cause: a body value that doesn't equal 4 x strength + weight, left by an edit, which the game then never puts
-  right. Save Garage wrote such values: up to 1.51.0 every strength edit wrote 4 x strength, dropping a weight the
+  right. CloudSix wrote such values: up to 1.51.0 every strength edit wrote 4 x strength, dropping a weight the
   game had given; 1.52.0's weight edit wrote 4 x (the body value's own strength part) + weight, so on a body value
   already at 0 it wrote 0 or 1 whatever the strength ("Weight 1 = low fat and low muscle"); 1.52.1 took a real weight
   of 3 for out of range and wrote 4 x strength + 1 beside 3 in the record and the stats; older versions wrote Jason's
@@ -177,15 +177,15 @@ THE LOOK (1.54.0; brickeymichael and vitherenegade on Discord, 7 Dec, PS5, 1.53.
   it (slots and body value), and a photo of the body and the stats page right after loading and again after an in-game
   day.
 
-TOP OF THE SCALE (1.57.0; blackcat0173 on Discord, 10 Dec: after Save Garage edits, "even working out regularly keeps
+TOP OF THE SCALE (1.57.0; blackcat0173 on Discord, 10 Dec: after CloudSix edits, "even working out regularly keeps
   them at low muscle and a lean body", both characters, Lucia given her fifth strength level before Making Gainz)
   Up to 1.56 a strength at the top (Lucia 4, Jason 3) was written beside any weight: "Max all" kept the weight, a weight
-  choice was taken at any strength, and the repair kept the record's weight at the top, so Save Garage wrote the body
+  choice was taken at any strength, and the repair kept the record's weight at the top, so CloudSix wrote the body
   values 17 to 19 for Lucia and 13 to 15 for Jason. No game-written save holds one (THE BODY's RISK note; 93 distinct
   decrypted saves checked again for this report, 186 records): every record at the top strength has the weight 0
   (Lucia 16, Jason 12), and the story does the same when it gives Lucia her last level in Making Gainz (strength 0 to 4
   counted as one level-up, the weight 1 to 0 counted as a level-down, the body value 1 to 16, slot 29 100, the calorie
-  balance -50). A body value past the scale is drawn low by the game: Jason's 16 (Save Garage's old strength 4) came
+  balance -50). A body value past the scale is drawn low by the game: Jason's 16 (CloudSix's old strength 4) came
   back from the game with slot 29 at 40, low muscle, in the game's own later saves of it. With the strength at the top
   and the weight already above 0, neither level can rise, so the game has no step left to move such a body.
   So the weight written with the top strength is 0, the shape of every game-written record there, in every write: a
@@ -232,7 +232,7 @@ LEVEL = {'muscle': '$0x2c4379f2', 'cardio': '$0x381bd0ae', 'focus': '$0xd3de8c6b
 POINTS = {'muscle': '$0x6d5fdcac', 'cardio': '$0xbbacaf36', 'focus': '$0x168792d9'}
 PROGRESS = '$0x98a91935'                             # the body value: 4 x strength + weight (THE BODY above)
 LEVEL_MAX = {'muscle': 4, 'cardio': 3, 'focus': 3}   # counted from 0: five strength levels, four of cardio and focus
-# what Save Garage writes, per character: Jason's strength stops at 3 (JASON'S STRENGTH STOPS AT 3 above)
+# what CloudSix writes, per character: Jason's strength stops at 3 (JASON'S STRENGTH STOPS AT 3 above)
 CHAR_MAX = {'lucia': dict(LEVEL_MAX), 'jason': dict(LEVEL_MAX, muscle=3)}
 LABEL = {'muscle': 'Strength', 'cardio': 'Cardio', 'focus': 'Focus'}
 KEEP_COUNTS = ('cardio', 'focus', 'weight')          # currentlevel = numlevelups - numleveldowns
@@ -406,7 +406,7 @@ def read(b):
                          'max': CHAR_MAX[who][a]}
             prog = ph[who]['muscle']['progress'][1]
             lv['muscle'].update(progress=prog, progressConsistent=prog // 4 == lv['muscle']['value'])
-            for a in ATTRS:                               # past what Save Garage writes: the repair takes it back
+            for a in ATTRS:                               # past what CloudSix writes: the repair takes it back
                 top, x = CHAR_MAX[who][a], lv[a]
                 x['stuck'] = x['value'] > top or (x['stat'] or 0) > top or (a == 'muscle' and prog // 4 > top)
         weight = body = None
@@ -423,7 +423,7 @@ def read(b):
 
 
 def _repair_choice(chars):
-    """The choice that takes every level past what Save Garage writes back to its top and repairs every body whose
+    """The choice that takes every level past what CloudSix writes back to its top and repairs every body whose
     copies differ from a game-written save's (BODY STUCK: at the record's strength, at most the top), or None."""
     out = {}
     for ch in chars:
@@ -584,7 +584,7 @@ def apply(b, choice):
 
 
 def repair(b):
-    """-> (new bytes, log): read(b)['repair'] applied. A level past what Save Garage writes (Jason's strength above 3,
+    """-> (new bytes, log): read(b)['repair'] applied. A level past what CloudSix writes (Jason's strength above 3,
     in either copy or in the body value) goes back to the top it writes, and a body whose copies differ from a
     game-written save's is written as one (BODY STUCK) at the record's strength. A save with nothing to repair comes
     back as it was, with an empty log, so a second run changes nothing."""

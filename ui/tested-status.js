@@ -1,6 +1,6 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
-// The one curated "tested on a console" status map behind Save Garage's in-app tested badges (1.56.0).
+// The one curated "tested on a console" status map behind CloudSix's in-app tested badges (1.56.0).
 // Single source of truth: dev_scratch/research/tested-matrix.md and the README's tested/untested wording. Keep the
 // statuses here, not scattered through ui/app.js, and add to the map as confirmations come in. A badge is shown from
 // this map in the top-level edit-section headers; ui/app.js reads it through window.SGTested.badge(key).

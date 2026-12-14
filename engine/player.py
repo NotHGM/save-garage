@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Lucia's and Jason's attributes, criminal profile and relationship, and full armour for the vest of a character who has
-none (Save Garage feature module, shown on the World tab).
+none (CloudSix feature module, shown on the World tab).
 
 WHAT IT CHANGES (each value is replaced in place after its old token is checked; everything else stays as written)
   PlayerCharacter section 22a87829: attributeSet $0xdad204f6 holds one entry per character, found by its Name
@@ -112,7 +112,7 @@ REFUSED (FeatureError, nothing written): attributes_layout (not exactly one attr
   the outfit worn now isn't laid out as the game writes it) and inventory_damaged.
 
 RISK: the special meter caution; skills experimental; relationship experimental. Criminal profile (risk 'profile', per
-character): a profile of +4 and of -25 read on a PS5 as Professional and Hardened in someasshole's tests. Save Garage's
+character): a profile of +4 and of -25 read on a PS5 as Professional and Hardened in someasshole's tests. CloudSix's
 own write of +4 was tested on the owner's PS5 (5 Dec 2026, an end-of-story save): Jason then showed Professional
 ('tested'), but Lucia still showed Irredeemable ('experimental'): her level was 3, so her profile is held by its
 breaking points, not by the story. The override ('profileForce', experimental) isn't tested on a PS5. The vest

@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""BASE MODEL VEHICLES x / 200 on the 100% checklist: add vehicle models to the compendium (Save Garage feature module).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""BASE MODEL VEHICLES x / 200 on the 100% checklist: add vehicle models to the compendium (CloudSix feature module).
 
 WHAT THE LINE READS
   studied.<2b12592f>/story000, the base-model counter (163 at 67.5%; compendium.py), with its cached percentage
@@ -101,7 +101,7 @@ GAME_NAMES = {'airgator': 'airboat', 'bombora': 's23', 'willard': 'transient', '
               'dominatorbuggy': 'dominatorbu', 'supervolito': 'svolito',
               # 1.61.0 (GitHub #437): four more, each seen in every game-written save that lists the vehicle (13 saves with
               # the first three, 17 with the last, of 30 on the dev machine) while joaat(model) only ever appears in saves
-              # Save Garage itself edited. Without them a save that discovered one of them read 'Set without its items'
+              # CloudSix itself edited. Without them a save that discovered one of them read 'Set without its items'
               # (a page counter one above its listed models) for BASE MODEL VEHICLES.
               'transgressor': 'transgresso', 'calder': 'cb69', '216cstreamer': '216cstream', 'furrowtc2350': 'furrowtc235'}
 

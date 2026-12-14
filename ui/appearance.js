@@ -1,11 +1,11 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // Display: the theme (Dark, Light, or System, which follows the operating system) and the size of the interface text
 // (100% to 200%), chosen from the Display button in the top bar (ui/appearance.css holds the light colours and the
 // sizes). Light goes on <html> as data-theme="light" and a larger size as data-text-size="125" ... "200"; Dark and 100%
 // set nothing, so the page looks exactly as it did before unless something is chosen. The choices are kept in this
 // browser's localStorage, as the language and the colour-vision set are (save-garage-theme, save-garage-text-size).
-// Reset to default forgets both. Only Save Garage's own colours change: game colours (paint, liveries, clothing and
+// Reset to default forgets both. Only CloudSix's own colours change: game colours (paint, liveries, clothing and
 // hair swatches, the 3D models, the map art) are drawn from the game's own values, which the light theme doesn't touch.
 // This file runs in <head>, before the page is drawn, so a chosen theme and size show from the first frame (no flash of
 // the dark page before a light one). Like the other scripts the page loads at start it uses no lookbehind and no class
@@ -17,7 +17,7 @@
   var SIZES = ['100', '125', '150', '175', '200'];
   var THEME_NAMES = {'dark': 'Dark', 'light': 'Light', 'system': 'System'};
   var THEME_DESCS = {
-    'dark': 'The standard Save Garage look, with night colours.',
+    'dark': 'The standard CloudSix look, with night colours.',
     'light': 'Off-white backgrounds and dark text, for bright rooms.',
     'system': 'Follows your system’s light or dark setting.'
   };
@@ -90,7 +90,7 @@
     if (lightQuery.addEventListener) lightQuery.addEventListener('change', onSystem);
     else if (lightQuery.addListener) lightQuery.addListener(onSystem);
   }
-  // another tab of Save Garage changed it
+  // another tab of CloudSix changed it
   window.addEventListener('storage', function (e) { if (e.key === THEME_KEY || e.key === SIZE_KEY || e.key === null) apply(); });
 
   // ------------------------------------------------------------ the Display dialog

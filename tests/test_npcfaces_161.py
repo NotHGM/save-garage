@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """NPC faces (1.61.0, npcfaces; a player on Discord: "is there not a way to preview NPC model faces before selecting?").
 ui/npcfaces.js: the picture's path (thumbs/npc/<joaat of the model name>.webp on the assets origin, from
 thumbs/manifest.json's "npc" list), the portrait button (lazy pictures, the name as alt text, "Face preview: <name>"),

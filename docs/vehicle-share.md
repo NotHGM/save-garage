@@ -1,6 +1,6 @@
 # Vehicle share codes and vehicle files
 
-**Experimental: two shared cars have loaded on one PS5 (see [PS5 test](#ps5-test)).** Save Garage shares one parked car
+**Experimental: two shared cars have loaded on one PS5 (see [PS5 test](#ps5-test)).** CloudSix shares one parked car
 as a **code** to paste in a chat, or one or more cars as a small **file**. The Garage has a Share button on each car that can be shared (Copy code, Download file)
 and an Import a shared car panel. Everything is self-contained: no server, no network.
 
@@ -8,7 +8,7 @@ The engine reads and writes codes and files with `engine/vehicleshare.py` (`POST
 `POST /api/garage/import`, and the Garage edit `"shared"`, [API.md](API.md)); `tests/test_vehicle_share.py` checks it.
 It is modelled on the [outfit share codes](outfit-share.md).
 
-Since 1.57.0 Save Garage writes **SGV2** codes ([below](#the-code-sgv2-1570)): the same car in about 12% fewer
+Since 1.57.0 CloudSix writes **SGV2** codes ([below](#the-code-sgv2-1570)): the same car in about 12% fewer
 characters, and only letters and digits. SGV1 codes still import exactly as before.
 
 ## What a shared car is
@@ -19,7 +19,7 @@ car is the part of those that makes it *that* car:
 | Field  | Meaning |
 |--------|---------|
 | model  | The record's model, 8 hex digits (`16186345` is the Chavos XS). The spec is `joaat(<model>_base_spec)`, unless `spec` says otherwise. |
-| spec   | Optional (1.58.0): `"police"` when the record is on the model's police spec (`<model>_police_spec`, one of the 24 models Save Garage has one for). Left out for the base spec, so every older code and file is a base-spec car. |
+| spec   | Optional (1.58.0): `"police"` when the record is on the model's police spec (`<model>_police_spec`, one of the 24 models CloudSix has one for). Left out for the base spec, so every older code and file is a base-spec car. |
 | preset | `OriginalPresets`, the configuration preset the car was built from; `00000000` for none. |
 | name   | The phone app's name (Scooter Bros, Rename): `NameOptions1` and `NameOptions2`, a word each from the game's 56 + 63 words (`VEH_NAME_n`, `VEH_LAST_NAME_n`; [vehiclenames.py](../engine/vehiclenames.py)), as the word's label hash, `00000000` for none. Either column can hold a word of either list ("Dragway Turbo" is two first words). |
 | plate  | The record's plate, 8 characters as they are laid out (`A-Z`, `0-9`, spaces; `"GT3  RSS"`), or the game's placeholder `"BOB  RU "` / `"BOB  RU\u0000"`: the record holds no plate and the game picks one. |
@@ -30,7 +30,7 @@ Never shared: the row's GUIDs, `SerialNumbers`, `SaveKeys`, `VehicleBitSets`, ow
 cost and radio station, and the record's number and footer. The save the car goes into gives it its own, the way an
 ordinary add does.
 
-Left out when a car is shared: tracker words and tracker rows (Save Garage never writes a tracker), the non-spawnable
+Left out when a car is shared: tracker words and tracker rows (CloudSix never writes a tracker), the non-spawnable
 marker, the trunk's **contents** (bags and what is in them hang under the trunk row: cargo, not the car, and copying it
 would copy items), and the record's `plate_text` word when the record holds its own plate (the plate is in the code; a
 `plate_text` word would override it, see PLATE WORD in `engine/garage.py`). A car whose record holds the placeholder
@@ -52,18 +52,18 @@ digits only, nothing a chat's markdown changes, and its length exact (no padding
 | ref | the model, against `MODELS` |
 | 1 (+ref) | 1 and the preset (against `PRESETS`), or 0 for none |
 | 1 (+7+7), 2 (+48) | the name and the plate, as SGV1 |
-| 2 and the words | as SGV1, with the build's key of kind 3 as a ref against `PRESETS`; a word against SGV1's `WORDS` followed by the set's `WORDS` (the part words added to Save Garage's data since), in SGV1's tiers |
+| 2 and the words | as SGV1, with the build's key of kind 3 as a ref against `PRESETS`; a word against SGV1's `WORDS` followed by the set's `WORDS` (the part words added to CloudSix's data since), in SGV1's tiers |
 | γ | the number of rows, then each row: |
 | 1+7, 2, 3 or 3+32 | slot: as SGV1, the suffix against SGV1's `SUFFIXES` followed by the set's |
 | | item: where the car has part words whose mod-shop item goes at this slot (`ROWITEMS`, the Mod shop's item of a part word in a slot), `0` and its place among them (one bit when there is one); else where it is the item of any of the car's part words, `10` (or `0` when the first choice had nothing) and its place among those; else `11` and a ref against SGV1's `ITEMS` followed by the set's. A choice with nothing in it isn't written |
 | 1 | equipped |
 | 1 (+γ) | 0 for a quantity of 1, or 1 and γ(quantity − 2) |
-| (1) | since 1.58.0, only for a car on its police spec: one `1` bit after the rows. A code without it (every code before 1.58.0) is a base-spec car; nothing else may follow. Save Garage 1.57.0 refuses a code with it (`share_bad_code`, bits left over) |
+| (1) | since 1.58.0, only for a car on its police spec: one `1` bit after the rows. A code without it (every code before 1.58.0) is a base-spec car; nothing else may follow. CloudSix 1.57.0 refuses a code with it (`share_bad_code`, bits left over) |
 
 A **ref** is the value's place in the table, as far as the code's table set goes (`n` entries), in as many bits as `n`
 has; the place `n` itself is the escape, followed by the value's 32 bits. The tables are in
-[sharecode2_data.py](../engine/sharecode2_data.py), built by `tools/gen_sharecode2_data.py` from Save Garage's own data,
-and are **append-only**: a later Save Garage adds entries at the end with a new table set, so a code reads the same in
+[sharecode2_data.py](../engine/sharecode2_data.py), built by `tools/gen_sharecode2_data.py` from CloudSix's own data,
+and are **append-only**: a later CloudSix adds entries at the end with a new table set, so a code reads the same in
 every later version, and one that needs a newer set is `share_version`, never read as another car. The writer uses the
 set that gives the shortest code (the oldest of equals). The builds the words are written against are not frozen, as in
 SGV1: their fingerprint guards them (`share_base_changed`).
@@ -114,10 +114,10 @@ A **word** is `0` and 8 bits (its place in `WORDS`, 0-255), `10` and 12 bits (25
 less one, then n + 1 in binary (`1` is 0, `010` is 1, `011` is 2, `00100` is 3).
 
 `WORDS`, `ITEMS` and `SUFFIXES` are the tables in [vehicleshare_data.py](../engine/vehicleshare_data.py): every part
-word, child-row item and slot suffix of Save Garage's own build and mod data, the most common first. They are
+word, child-row item and slot suffix of CloudSix's own build and mod data, the most common first. They are
 **frozen** for SGV1 (their CRC-32s are pinned in the tests): a part a later game update adds is written whole, so
 every car has a code; a known part only makes it shorter. The **fingerprint** of a build is the low 16 bits of the
-CRC-32 of its words as little-endian u32s. A code written against a build a later Save Garage has differently is
+CRC-32 of its words as little-endian u32s. A code written against a build a later CloudSix has differently is
 refused (`share_base_changed`), never read as another car.
 
 Example (a Chavos XS that is its donor build plus a turbo, its trunk and turbo rows, named "Dream Car", plate GT3 RSS):
@@ -143,9 +143,9 @@ Measured on 26 parked cars of two of the owner's saves (13 different builds, 0 t
 |---|---|---|---|
 | plain bytes (every hash whole) | 269 | 1,382 | 1,693 |
 | with the tables | 133 | 610 | 804 |
-| with the tables and the closest build (the codes Save Garage writes) | 23 | 547 | 744 |
+| with the tables and the closest build (the codes CloudSix writes) | 23 | 547 | 744 |
 
-A car that is a build Save Garage has, unchanged, is a few dozen characters (the Rhino Tank: 23). A heavily modded car
+A car that is a build CloudSix has, unchanged, is a few dozen characters (the Rhino Tank: 23). A heavily modded car
 is 500 to 750: the child rows are most of that (a paint or respray item no table has costs 32 bits). Discord's limit
 is 2,000 characters.
 
@@ -161,7 +161,7 @@ Reading a code (SGV2 and SGV1):
 - Once the checksum matches, anything that isn't exactly the layout above (bits missing or left over, padding that isn't
   0, plate kind 3, a name place past 119, a table place past the table, more than 1,024 words or 256 rows, a 0 or
   `ffffffff` word, a word twice, a row at a property, garage or parking-spot slot, two rows at one slot, a quantity
-  of 0) is `share_bad_code`. A model Save Garage doesn't know is `share_unknown_model`; words written against a build
+  of 0) is `share_bad_code`. A model CloudSix doesn't know is `share_unknown_model`; words written against a build
   it has differently, `share_base_changed`.
 
 ## The file
@@ -198,7 +198,7 @@ the Garage list (`shareWhy` in `GET /api/garage`):
 | `read_only` | A story car in a safehouse's parking, or a record of another model than the row's. |
 | `vehicle_active` | The car the game tracks as being driven. |
 | `share_no_record` | No record of its own (the game builds one when the car is first parked). |
-| `model_held_back` | A model Save Garage doesn't add at all (the CR5013 crashed a PS5). |
+| `model_held_back` | A model CloudSix doesn't add at all (the CR5013 crashed a PS5). |
 
 ## Importing
 
@@ -206,20 +206,20 @@ A code or a file comes from someone else, so it never goes into a save directly:
 
 1. It is read as above, by the engine (`POST /api/garage/import`).
 2. The page shows the car: model and configuration, plate, app name, the mod slots its parts fill, upgrades and
-   trunk, and what Save Garage's checks say against this save.
+   trunk, and what CloudSix's checks say against this save.
 3. Refused, with a plain message:
    - `share_unknown_model`, `model_held_back`;
    - `share_edition_car`: an edition car itself (the Garage's Edition cars section adds those);
    - `share_edition_missing`: a car of an edition (the Ultimate Edition's '72 Deviant...) on a save without that
      edition (no car and no garage of it);
    - `share_tracker`: a tracker word, the non-spawnable marker, or a tracker row;
-   - `share_wrong_part`: a row at another model's part slot. A body part Save Garage knows only for other models
+   - `share_wrong_part`: a row at another model's part slot. A body part CloudSix knows only for other models
      (Parts from other cars, the Studio's Merge) was refused here before truckcode-160; now it goes in where
      the model has that slot and is left out where it doesn't, and the import card says how many and which slots;
    - `share_foreign_row`: a row under the car that is no car's own row: a quantity other than 1, an item or slot of
      the Wardrobe and gear catalogue (a gun, a garment, a gun part), another vehicle's item, or a trunk or registration
      row that isn't one (a trunk is a `vehicle_trunk_storage_<n>` item, not equipped; a registration is the game's
-     registration item, equipped). Every row under the 85 game-written cars Save Garage was checked against (6 Dec
+     registration item, equipped). Every row under the 85 game-written cars CloudSix was checked against (6 Dec
      2026, 2,076 rows) keeps these rules;
    - everything the Garage's add refuses: `no_free_spot`, `spot_taken`, `vehicle_limit`, `item_limit`, ...
 4. The player picks a free spot or a car to replace (optionally a new plate and app name), and the car goes into the
@@ -245,7 +245,7 @@ Applying the same import again with the spot it took changes nothing (the spot h
 ## Liveries and the police spec (1.58.0)
 
 Discord, 1.57.0 ("Police sultan"): a shared Police Sultan with a police livery imported, but the car didn't keep the
-livery. What Save Garage carries and writes, checked on every shareable car of three players' and the owner's saves
+livery. What CloudSix carries and writes, checked on every shareable car of three players' and the owner's saves
 (44 cars shared and read back, 19 imported into another save and shared again, identical):
 
 - A livery is one part word of the record (the Livery slot), and a code carries every part word in its order; the
@@ -273,7 +273,7 @@ livery. What Save Garage carries and writes, checked on every shareable car of t
   with no plate saved (the game's placeholder) and a Growler named "Mami Highway" with the plate `A55 GRL`. From a copy
   of that save, the codes are 521 and 627 characters (168 and 167 part words, 35 and 47 rows under the car).
 - Both codes went into another save with the Garage edit `"shared"`, each **replacing** a parked car, run with the
-  engine on the computer. That save went back to the PS5 with Save Garage 1.52.0's own send-back, not through this page.
+  engine on the computer. That save went back to the PS5 with CloudSix 1.52.0's own send-back, not through this page.
 - In the game both cars were in their garages and could be called with the phone's vehicle app. The app showed their
   names (in German: "SUV Auto", "Mami Flitzer"), the Growler its plate and the Toros the game's placeholder plate
   `BOB RU`, as it had in the save it came from.
@@ -286,5 +286,5 @@ livery. What Save Garage carries and writes, checked on every shareable car of t
   other players, other platforms (the code holds no platform data, but no Xbox, VIctory or Whiplash save has taken one).
 - A shared car into a **free** spot (both test cars replaced a car), a plate or app name changed on import, and a car
   imported through the page's Import panel rather than the engine directly (the same Garage edit, untested end to end).
-- A code read by a later Save Garage after a game update adds parts: the tables are frozen so it should read the same,
+- A code read by a later CloudSix after a game update adds parts: the tables are frozen so it should read the same,
   but that has only been checked in the tests.

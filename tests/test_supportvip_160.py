@@ -1,10 +1,10 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0, supportvip-160: VIP beside Support. The Support dialog (panel) and the Done screen's support card show an "Or
-get VIP" block under the tip choices: what VIP on the Save Garage Discord is, its price, that it doesn't speed up
+get VIP" block under the tip choices: what VIP on the CloudSix Discord is, its price, that it doesn't speed up
 decryption or change any queue, and a Get VIP link to savegarage.dev/vip that opens in the browser like the tips. The
-Help answer "How can I support Save Garage?" says so in one line. The masthead has a VIP pill beside the Support heart
+Help answer "How can I support CloudSix?" says so in one line. The masthead has a VIP pill beside the Support heart
 and the footer a Get VIP link beside "Support the project", both links to savegarage.dev/vip. The once-per-version
-question after a send-back offers Support Save Garage and Get VIP, with Not now where the keyboard starts. When the
+question after a send-back offers Support CloudSix and Get VIP, with Not now where the keyboard starts. When the
 question and the Edit-home nudge come up is unchanged. Every new text is in all 14 languages.
 
 Runs the page's own supportBody and supportCard in Node."""
@@ -27,12 +27,12 @@ NODE = shutil.which('node')
 
 VIP_URL = 'https://savegarage.dev/vip'
 LABEL = 'Or get VIP'
-WHAT = 'VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.'
-NO_SPEED = 'It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.'
+WHAT = 'VIP on the CloudSix Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.'
+NO_SPEED = 'It’s a way to support CloudSix: it doesn’t speed up decryption or change any queue.'
 BUTTON = 'Get VIP'
-HELP_LINE = ('You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save '
+HELP_LINE = ('You can also get VIP on the CloudSix Discord, £15 paid once, with Get VIP below. It’s a way to support Save '
              'Garage: it doesn’t speed up decryption or change any queue.')
-PILL_NAME = 'Get VIP on the Save Garage Discord'
+PILL_NAME = 'Get VIP on the CloudSix Discord'
 NEW_TEXTS = (LABEL, WHAT, NO_SPEED, BUTTON, HELP_LINE, PILL_NAME)
 OUT = 'target="_blank" rel="noopener noreferrer"'
 
@@ -101,7 +101,7 @@ class Rendered(unittest.TestCase):
         self.assertNotIn('vip-pick', ask)                                                 # the buttons, not the panel's block
         acts = re.findall(r'<(button|a) [^>]*data-act="([^"]+)"[^>]*>', ask)
         self.assertEqual([a for _, a in acts], ['support-open', 'vip', 'support-later'])
-        self.assertIn('Support Save Garage</button>', ask)
+        self.assertIn('Support CloudSix</button>', ask)
         vip = re.search(r'<a [^>]*data-act="vip"[^>]*>', ask).group(0)
         self.assertIn(f'href="{VIP_URL}"', vip)
         self.assertIn(OUT, vip)
@@ -147,7 +147,7 @@ class Masthead(unittest.TestCase):
 
 class Source(unittest.TestCase):
     def test_help_answer_mentions_vip_in_one_line(self):
-        help_tips = cut(APP, "      ['tips', 'How can I support Save Garage?',", ']]]];')
+        help_tips = cut(APP, "      ['tips', 'How can I support CloudSix?',", ']]]];')
         self.assertEqual(help_tips.count(HELP_LINE), 1)
         self.assertIn(f'href="{VIP_URL}" target="_blank" rel="noopener noreferrer" data-act="vip"', help_tips)
         self.assertIn(f'{BUTTON}</a>', help_tips)
@@ -186,8 +186,8 @@ class Translations(unittest.TestCase):
                     if 'VIP' in k:
                         self.assertIn('VIP', v)
                     self.assertEqual('£15' in v, '£15' in k)                              # the price as it is
-                    if 'Save Garage' in k:
-                        self.assertIn('Save Garage', v)
+                    if 'CloudSix' in k:
+                        self.assertIn('CloudSix', v)
                     if 'Discord' in k:
                         self.assertIn('Discord', v)
                     self.assertNotIn('—', v)

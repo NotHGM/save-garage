@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe (preview), put together (lane H; ui/wardrobe/CONTRACT.md). ui/app.js imports this file only while
 // "Try the new Wardrobe (preview)" is on, and calls mount(root, host) with an element it keeps across the page's
 // drawings and the host bridge (app.js nw3Host: the engine, the save's outfit draft, the 3D assets, the page's words).
@@ -429,8 +429,8 @@ async function openWrite(ctx) {
   const close = `<button type="button" class="btn" data-wdx-dlg-close>Close</button>`;
   const shellOf = (title, body, acts) => `<div class="wdx-dlg-box"><h2 id="wdx-write-h" tabindex="-1">${title}</h2>${body}<div class="wdx-dlg-acts">${acts}</div></div>`;
   if (host.demo) {
-    dlg.innerHTML = shellOf('Writing needs the Save Garage app', `<p>The demo can’t change a save. Everything else works here: dress Lucia and Jason, share the look as a code and take photos.</p>`,
-      `<a class="btn primary" href="/download">${icon('download')}<span>Download Save Garage</span></a><button type="button" class="btn" data-wdx-dlg-close>Keep exploring</button>`);
+    dlg.innerHTML = shellOf('Writing needs the CloudSix app', `<p>The demo can’t change a save. Everything else works here: dress Lucia and Jason, share the look as a code and take photos.</p>`,
+      `<a class="btn primary" href="/download">${icon('download')}<span>Download CloudSix</span></a><button type="button" class="btn" data-wdx-dlg-close>Keep exploring</button>`);
   } else if (!host.file?.()) {
     dlg.innerHTML = shellOf('Open a save first', '<p>Pick one of your saves, then come back here to put this outfit into one of its outfit slots.</p>', close);
   } else if (!o.pieces.length) {
@@ -543,7 +543,7 @@ function writeWhy(ctx, who, r) {
   if (r.code === 'unknown_label') return ctx.t('The outfit’s name isn’t one the game uses here. Pick another name, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.');
   if (r.need === 'ack') return say('These pieces are worn in a way the game hasn’t used for them: {0}. Wear them the usual way, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.',
     'A piece is worn in a way the game hasn’t used for it. Wear it the usual way, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.');
-  const fixed = {no_engine: 'Writing needs the Save Garage app.', no_slot: 'Pick an outfit slot first.', timeout: 'The outfit didn’t reach your edits. Try again.',
+  const fixed = {no_engine: 'Writing needs the CloudSix app.', no_slot: 'Pick an outfit slot first.', timeout: 'The outfit didn’t reach your edits. Try again.',
     empty_outfit: 'Put something on first. Pick clothes in Browse, or start from a look.', slot_worn: 'That outfit slot holds the outfit being worn now. Pick another slot.',
     too_many_kits: 'That’s too many pieces for one outfit.', options_not_staged: 'Your experimental options didn’t reach your edits. Reload the page and try again.'}[r.code];
   if (fixed) return ctx.t(fixed);
@@ -720,7 +720,7 @@ function drawChars(ctx) {
   const order = now === 'jason' ? ['jason', 'lucia'] : ['lucia', 'jason'];
   const many = order.reduce((n, w) => n + (R?.who?.[w]?.presets?.length || 0), 0) > CHARS_PAGE;
   const search = many ? `<div class="wdx-ch-find"><label class="vh" for="wdx-ch-q">Search characters</label><input type="search" id="wdx-ch-q" data-wdx-chars-q value="${E(me.ui.charsQ || '')}" placeholder="Search characters, like “Nicole” or “police”" autocomplete="off" spellcheck="false"></div>` : '';
-  const body = host.demo ? '<p>Character looks need the Save Garage app.</p>' : !host.file?.() ? '<p class="wdx-ch-now">Open a save first</p>'
+  const body = host.demo ? '<p>Character looks need the CloudSix app.</p>' : !host.file?.() ? '<p class="wdx-ch-now">Open a save first</p>'
     : !R ? '<p>Character looks can’t read this save.</p>' : warn + off + search + order.map(section).join('') + more;
   // what had focus is found again after the redraw (a pick redraws the page, and this sheet with it)
   const a = typeof document !== 'undefined' ? document.activeElement : null;

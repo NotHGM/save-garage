@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Character glitches, ONE HAIRSTYLE (1.61.0, glitchhair; GitHub #408, ashk-a11y, Xbox: a hairstyle added from the
 search or as a typed hash went in beside Lucia's ponytail and never showed in the game). Checked here, on
 test_mandysave_157's small synthetic save (the outfit she wears 9d26590d, a saved outfit, the game's 23-entry render

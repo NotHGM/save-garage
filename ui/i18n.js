@@ -1,6 +1,6 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
-// Save Garage translations. The page is written in English; this swaps the text people read for the chosen language,
+// CloudSix translations. The page is written in English; this swaps the text people read for the chosen language,
 // as it appears (the page re-renders often), sentence by sentence where a whole text has no translation. Game names
 // (missions, vehicles, places, stats) stay as the game writes them. Translations live in i18n/<code>.json as
 // {"English text": "translation"}; numbers in a text are {0}, {1}, ... in both.
@@ -182,7 +182,7 @@
     document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
     const sel = document.getElementById('lang');
     if (sel && sel.value !== code) sel.value = code;
-    busy = true; try { walk(document.body); document.title = 'Save Garage'; } finally { obs.takeRecords(); busy = false; }
+    busy = true; try { walk(document.body); document.title = 'CloudSix'; } finally { obs.takeRecords(); busy = false; }
   }
 
   function start() {

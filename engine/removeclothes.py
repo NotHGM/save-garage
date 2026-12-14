@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Remove owned clothing (1.52.0, issue #129; Save Garage feature module, the Wardrobe and gear section; EXPERIMENTAL,
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Remove owned clothing (1.52.0, issue #129; CloudSix feature module, the Wardrobe and gear section; EXPERIMENTAL,
 not tested on a PS5).
 
 WHY

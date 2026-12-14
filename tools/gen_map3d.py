@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Builds the Leonida 3D map's own data (ui/map/map3d.json) and, when asked, its higher-detail tiles for the Save Garage
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Builds the Leonida 3D map's own data (ui/map/map3d.json) and, when asked, its higher-detail tiles for the CloudSix
 assets site. Do not edit the output. Everything here is worked out from the map data already in ui/map/ (written by
 tools/gen_teleportmap.py) and, for the tiles and the interiors, from map data derived from the game's files by the
 owner's tools; nothing is copied out of the game files as it is.

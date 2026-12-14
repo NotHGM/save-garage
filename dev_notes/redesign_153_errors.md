@@ -1,4 +1,4 @@
-# Save Garage 1.53.0: problem cards (every error, one look)
+# CloudSix 1.53.0: problem cards (every error, one look)
 
 ## API (for the other sections: use this for any error or refusal you show)
 
@@ -60,7 +60,7 @@ a redraw of the same problem doesn't move the page.
 │ [v Show details]  → the code, the engine's detail and log, [Copy details] (version and system added)
 ```
 
-- Red (`pb-bad`): something failed. Amber (`pb-warn`): Save Garage stopped to keep the save safe, or something has to
+- Red (`pb-bad`): something failed. Amber (`pb-warn`): CloudSix stopped to keep the save safe, or something has to
   be done first. The sign is the same red octagon and yellow diamond as the rest of the page.
 - Announced: the title and Why sit in a `role="alert"` region; the card is a labelled `section` with `tabindex=-1`,
   focused when it appears (not while the player types in a text box), with a short focus ring.
@@ -93,7 +93,7 @@ From the details (the PS5's own answer; `pbCode`):
 
 | Detail | Card |
 |---|---|
-| `A0 failed: 0x8002000d` (dt_download.py, PS5 refused to list its saves; seen on 14.40) | ps5_list_denied: "Your PS5 didn’t let Save Garage see your saves" |
+| `A0 failed: 0x8002000d` (dt_download.py, PS5 refused to list its saves; seen on 14.40) | ps5_list_denied: "Your PS5 didn’t let CloudSix see your saves" |
 | `result 0x11` / "Request User is not exist" (dt_backend.py) | ps5_user_unknown: "Your PS5 doesn’t know this pairing’s user" |
 | `hardware mismatch (0x17)` | ps5_hw_mismatch: "Your PS5 turned down this computer" |
 | `download_failed` + `no files` | download_no_files: "The PS5 sent no save files" |
@@ -102,7 +102,7 @@ From the details (the PS5's own answer; `pbCode`):
 | `backup service: ... (HTTP 403` (relayworker.BackupRefused: not a current or previous official release's token; 1.55.0) | backup_refused: "The backup service didn’t take this copy" |
 | `PermissionError` (Linux ports) | permission: "This computer blocked the PS5 connection", with the sysctl command |
 | `upload_failed` / `upload_incomplete` on system software 14.40 or later (GitHub #126) | extra step: a second try right away, a cable |
-| `pair_failed` on Windows | second button: Allow Save Garage through Windows Firewall |
+| `pair_failed` on Windows | second button: Allow CloudSix through Windows Firewall |
 
 Codes with their own card (`PB`): console_not_found, no_console, port_in_use, adapter_query_failed, request_failed,
 busy, garlic_unreachable, garlic_unavailable, key_timeout, key_rate_limited / garlic_rate_limited (minutes from
@@ -118,7 +118,7 @@ xbox_cloud_changed, xbox_signed_out, xbox_broker_*, xbox_account_changed, xbox_n
 xbox_cloud_not_found, xbox_app_missing, xbox_gaming_services, xbox_cloud_failed, not_installable, internal.
 
 Families (`PB_FAMILY`, the code's own `ERR` text is the Why): a part of the save laid out unexpectedly (`*_layout`,
-`enc_bad_*`...: "Save Garage left this part of the save alone"), Experimental needed, the Outfit editor's refusals,
+`enc_bad_*`...: "CloudSix left this part of the save alone"), Experimental needed, the Outfit editor's refusals,
 Garage refusals, plates, values, inventory, any other `save_*`, damaged files, files that can't be opened, too big,
 gone, the key file, and any other `enc_` / `xbox_` / `platform_` code. Anything else: "Something went wrong" with
 Try again, restart, and Copy details for Discord or GitHub.

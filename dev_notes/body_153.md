@@ -1,13 +1,13 @@
 # Body stuck after a strength or weight edit (1.53.0)
 
-Reports (Discord, 6 Dec 2026): after Save Garage changed strength or weight, Lucia and Jason can't gain or lose weight
+Reports (Discord, 6 Dec 2026): after CloudSix changed strength or weight, Lucia and Jason can't gain or lose weight
 or muscle in the game any more (vitherenegade, ChibakoShiba, Patch's "+1"). vitherenegade on 1.52.x: Weight 1 gave low
 fat and low muscle, Weight 2 max muscle and low fat, and medium or max weight can't be reached.
 
 ## Evidence
 
 - 105 distinct decrypted saves on the development machine (210 character records).
-- vitherenegade's Save Garage session (6 Dec, private, not in the repo): two manual saves from before and after a gym
+- vitherenegade's CloudSix session (6 Dec, private, not in the repo): two manual saves from before and after a gym
   session in his current playthrough, an earlier save and the Autosave of it, and his stuck end-of-story save.
 
 Details in `docs/physique-notes.md` ("The body value and its copies") and `engine/levels.py` (THE BODY, BODY STUCK).
@@ -27,7 +27,7 @@ Details in `docs/physique-notes.md` ("The body value and its copies") and `engin
 
 ## Root cause
 
-Save Garage left body values that don't equal 4 x strength + weight, and the game keeps them:
+CloudSix left body values that don't equal 4 x strength + weight, and the game keeps them:
 
 - up to 1.51.0, strength wrote 4 x strength, dropping the weight;
 - 1.52.0's weight edit wrote 4 x (the body value's own strength part) + weight, so on a body value already at 0 it

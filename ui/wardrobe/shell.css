@@ -1,4 +1,4 @@
-/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+/* CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
    The new Wardrobe's shell (lane H; ui/wardrobe/CONTRACT.md, "DOM and CSS"). Every class here and in the other lanes'
    stylesheets starts with wdx-; sizes and colours come from tokens.css (--sg-*). Logical properties only (inline-start,
    inline-end), so Arabic (dir="rtl") mirrors the columns by itself; the 3D picture is never mirrored.
@@ -334,7 +334,7 @@
 @keyframes wdx-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---- dialogs: Write to save, keyboard shortcuts. The page's own dialog (styles.css .dialog): its radius, shadow,
-   backdrop and title size, so the editor's sheets look like the rest of Save Garage's */
+   backdrop and title size, so the editor's sheets look like the rest of CloudSix's */
 .wdx-dlg {
   inline-size: min(34rem, 100% - 2rem); max-inline-size: none; max-block-size: calc(100% - 2rem); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
   border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-lg); background: var(--sg-surface-1); color: var(--sg-text-1); box-shadow: var(--sg-elev-3);

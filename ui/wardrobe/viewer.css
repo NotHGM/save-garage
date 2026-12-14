@@ -1,4 +1,4 @@
-/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+/* CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
    The new Wardrobe's 3D stage (lane A; ui/wardrobe/CONTRACT.md, "viewer.js"): the canvas, the camera bar, the HD
    indicator, the Preview mark, the loading silhouette and the messages. Logical properties only, so Arabic mirrors the
    bar and the tools column; the 3D picture is never mirrored. */

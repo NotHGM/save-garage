@@ -274,10 +274,10 @@ const A = ctx.api_;
 @unittest.skipUnless(NODE, 'Node.js is not installed')
 class PageRun(unittest.TestCase):
     def test_button_open_and_hand_over(self):
-        """ofEditBtn: a button on an outfit this save holds, the reason on the one worn, nothing on a slot Save Garage
+        """ofEditBtn: a button on an outfit this save holds, the reason on the one worn, nothing on a slot CloudSix
         doesn't know. oeOpen: the Outfit editor on that slot (Wardrobe and gear's character and part, the slot picked
         and focused); with the new Wardrobe on, the request for it too. takeEdit: the slot as the Outfit editor shows
-        it, once, and nothing for another save, a slot Save Garage doesn't know or a character not read."""
+        it, once, and nothing for another save, a slot CloudSix doesn't know or a character not read."""
         proc = nodescript.run(['node', '-e', PAGE_JS, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         out = json.loads(proc.stdout)

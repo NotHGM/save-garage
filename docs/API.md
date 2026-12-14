@@ -1,6 +1,6 @@
 # Local API
 
-Save Garage serves its web UI and a JSON API from the same address, `http://127.0.0.1:7283` by default. Requests
+CloudSix serves its web UI and a JSON API from the same address, `http://127.0.0.1:7283` by default. Requests
 are accepted only from allowed client networks (this computer by default) with a matching `Host` header and, when a
 request has an `Origin`, only from this server's own page (`http://127.0.0.1:<port>` or `http://localhost:<port>`,
 the port the engine listens on; another port is another program's page and gets `403`). A body is at most 256 MiB
@@ -98,7 +98,7 @@ The whole app state, polled about once a second by the UI.
 }
 ```
 
-`backupService` is Save Garage's backup service for the save crypto (engine/relayworker.py, `RelayCrypto`). When
+`backupService` is CloudSix's backup service for the save crypto (engine/relayworker.py, `RelayCrypto`). When
 GarlicSaves cannot finish a decrypt, encrypt or re-sign job because of a rate limit, a 5xx, no answer, or a job timeout,
 an official build can send the same job to savegarage.dev's relay (`POST /relay/crypt`). The relay runs it on the
 maintainer's worker console and answers with what GarlicSaves would
@@ -155,7 +155,7 @@ an HTTP 500, 502, 504 or 520 to 527 from the backup service with none of its one
 in front of it (nginx, Cloudflare), not the service: it is tried again 15, 30 and 60 s later, then counts as the backup
 being busy (in a free wait it is asked again after 30 s, then twice as long each time, at most 5 minutes). A job that
 ends that way (the tries, or the queue-wait setting, used up) ends with `backup_unreachable` and a `detail` such as
-`Save Garage's backup service couldn't be reached (HTTP 500 from the web server) for 34 minutes`, never `internal`; the
+`CloudSix's backup service couldn't be reached (HTTP 500 from the web server) for 34 minutes`, never `internal`; the
 relay's own refusals (401, 403, 422) are as before. The key relay's 5xx from its web server is asked once more 2 s later,
 then the next key service (or GarlicSaves) gives the keys. "Save edits to all saves" encrypts two saves at a time and imports them in order.
 
@@ -173,7 +173,7 @@ that need one aren't refused with `not_signed_in`); `last`: its latest Test conn
 1.56.0, is `busy`), and the last one switched off as `"workerLast"`.
 
 The order the services are asked in: with `use` `first`, the user's PS5, then GarlicSaves, then the pool (while its
-consent is on, 1.56.0), then Save Garage's relay (keys, and the backup service for the save crypto) while
+consent is on, 1.56.0), then CloudSix's relay (keys, and the backup service for the save crypto) while
 `backupService.on`; with `busy`, GarlicSaves, then the user's PS5 in the relay's place (then the pool with its consent),
 as before 1.56.0 for the relay itself; without a worker, GarlicSaves, then the pool, then the relay. It is one ordered
 fallback chain (engine/poolrouting.py), each member behind its own gate; with the pool off it is the single service it
@@ -188,7 +188,7 @@ couldn't encrypt this save (the local worker's job port didn't answer within 5 s
 `Your PS5 gave no keys (...), so GarlicSaves is asked`; never the PS5's address. `job.worker` lists what the user's PS5
 did in the running or last job (`"keys"`, `"decrypt"`, `"encrypt"`, `"resign"`), only once it did something.
 `state.failover` (the usage view) has `{"kind": "worker", "use", "host", "own": {"keys", "decrypt", "encrypt",
-"resign"}, "crypto", "toGarlic"}` with a worker of the user's own: what it did since Save Garage started, and the save
+"resign"}, "crypto", "toGarlic"}` with a worker of the user's own: what it did since CloudSix started, and the save
 jobs GarlicSaves' side did in its place.
 
 `pool` is the volunteer PS5 pool (engine/poolrouting.py, engine/relayworker.py `PoolWorker`/`PoolCrypto`;
@@ -205,7 +205,7 @@ is tried before the maintainer backup, still only while GarlicSaves is down or s
 `keys`). Requests are signed with a per-install token once the build has enrolled with the coordinator (engine/
 installtoken.py), falling back to the shared release token until then so old builds keep working.
 
-`garlicHealth` says how GarlicSaves has been answering lately, from Save Garage's own requests only (nothing is sent to
+`garlicHealth` says how GarlicSaves has been answering lately, from CloudSix's own requests only (nothing is sent to
 find out): `state` is `ok`, `slow` (keys took 10 s or more, or a decrypt, encrypt or re-sign job waited a minute or more
 in GarlicSaves' queue) or `busy` (keys came too late or not at all, or a job waited 3 minutes or more, or was given up),
 for the worse of the newest set of keys and the newest job (`kind` `keys` or `job`), `seconds` long, `minutes` ago, within
@@ -247,12 +247,12 @@ behind the saves being decrypted, two at a time), `hold` (queued while a recover
 GarlicSaves), `queue` (in GarlicSaves' queue; `position` when its job status gives one), `limited` (the sign-in's rate
 limit), `working` (a GarlicSaves worker has it), `both` (the backup service tries too, alongside GarlicSaves),
 `fallback` (the backup service, after GarlicSaves had it and couldn't do it), `backup` (the backup service alone),
-`back` (1.59.1: the backup service was busy, so Save Garage went back to GarlicSaves, the backup still trying;
+`back` (1.59.1: the backup service was busy, so CloudSix went back to GarlicSaves, the backup still trying;
 1.60.0: `backPrio` when that was for the account's Priority, `backWorkers` for GarlicSaves' workers being online),
 `worker` / `bothWorker` (the user's own PS5, alone or alongside GarlicSaves), `opening` (the copy is back and is being
 read), `waitClosed` / `waitLimited` (1.59.4: waiting for GarlicSaves' free queue to reopen, or its rate limit to pass,
 with the backup service busy too, both tried; `waiting`: how many wait in the free queue, when its stats say), or `null`
-before the decrypt has said anything. `pool`: a community console in the Save Garage pool is the
+before the decrypt has said anything. `pool`: a community console in the CloudSix pool is the
 backup. `try` of `tries`: a damaged copy is asked for again, up to three tries. `garlic`: GarlicSaves itself had the
 save. `waited`: whole seconds since the save was first shown decrypting (a Try again or a recovery keeps it). It comes
 with the state the page already polls; there is no route of its own.
@@ -264,7 +264,7 @@ second (the page shows it in the computer's time zone), or `null` when it isn't 
 - When that can't be read, it comes from the header the PS5 sent the file with in the download: the file's
   modification time at 0xD0, kept in the entry's `manifest.json`. Both always agree, so this also gives a time to a
   save in `skipped`.
-- A save Save Garage edited and sent back keeps its time. The PS5 writes it back with the time in its header, so the
+- A save CloudSix edited and sent back keeps its time. The PS5 writes it back with the time in its header, so the
   time is when the game wrote the save, not when it was edited.
 - A file opened on its own has none (`null`), unless it was opened from a download on this computer.
 
@@ -304,7 +304,7 @@ version left in Family Savings boxes under the bank (shown by BuckMe, not spenda
 `foreignBoxes` counts those boxes and `extraLimit` is how much they add to BuckMe's limit even when empty (issue #19), and
 `spendable` is the rest of `value`, extra stacks included. Without `stuck` money, a `value` above `max` is money in extra
 stacks, as versions 1.26.0 to 1.30.0 wrote it, or as the experimental option wrote it since 1.30.1.
-For ammo, `full` is a full load in the game (`null` where it isn't known) and `max` is the most Save Garage writes: the
+For ammo, `full` is a full load in the game (`null` where it isn't known) and `max` is the most CloudSix writes: the
 full load where it's known (a PS5 cut larger amounts back to it), otherwise 9,999.
 Each weapon is
 `{"inv": 0, "id": "5dd5e66d", "name": "weaponspec_autorifle_assault_default", "label": "Kozlov KZ-59", "kind": "Assault rifle"}`:
@@ -351,7 +351,7 @@ Each character also has `legendary` (experimental): the reward and ex-con finish
 the ones it already has under a gun. An entry is `{"id": "555e2464", "label": "Little Friend W-10", "gun": "241c85a2",
 "gunLabel": "Wortham W-10", "name": "weaponspec_smg_micro_default", "edition": false, "gameWritten": false, "seen": true,
 "withGun": false, "rows": 1, "experimental": false, "ps5Tested": true}`: `ps5Tested` when it showed up in the game on a PS5
-after Save Garage added it (1.53.1: the Little Friend W-10 and Lyle's H&L .38, tested by vyriith; `experimental` is
+after CloudSix added it (1.53.1: the Little Friend W-10 and Lyle's H&L .38, tested by vyriith; `experimental` is
 false for those), `edition` when it is edition content (the game may only honour it on
 that edition), `gameWritten` when a game-written save has shown it (else only edited saves have), `withGun` when the
 character has no row of that gun, so the gun is added first by its recipe, and `rows` the inventory entries it takes.
@@ -468,7 +468,7 @@ or a code it doesn't know, answers empty maps.
 ```
 
 `names` is per item hash the game's own name in that language (its text tables, "Name (Variant)" as in English), or,
-for a piece the game has no text for, Save Garage's own descriptive name translated. `types` translates
+for a piece the game has no text for, CloudSix's own descriptive name translated. `types` translates
 `itemcatalog.TYPES`, the words for pieces with no other name. `gameText` is false for Dutch, Arabic and Turkish, which
 the game doesn't ship: the page keeps the game's English names there, as the game shows them to those players.
 
@@ -490,7 +490,7 @@ the new list, and only this computer (a client SAVEGARAGE_ALLOW lets in gets 403
 ## GET /api/models3d
 
 Every 3D view (`engine/models3d.py`, the page's `ui/viewer3d.js`, `ui/garage3d.js`). Static, no save needed, nothing
-written, nothing fetched by the engine. One source: Save Garage's own 3D models (1.51.0 removed GTA VI Explorer, its
+written, nothing fetched by the engine. One source: CloudSix's own 3D models (1.51.0 removed GTA VI Explorer, its
 proxy `GET /api/models3d/file`, its setting and `POST /api/models3d/settings`):
 
 ```json
@@ -583,7 +583,7 @@ proxy `GET /api/models3d/file`, its setting and `POST /api/models3d/settings`):
 
   `file` is a path under `<base>map/` (one folder, a name ending in `.glb`); `box` is `[x_min, y_min, x_max, y_max]` in
   world metres. Each tile is checked as any model is (self-contained glTF 2.0, no decoder needed) and drawn as it is,
-  already in world space. The tiles Save Garage hosts are GTA VI Explorer's world3d `slod4` models (six.mics.dev, by
+  already in world space. The tiles CloudSix hosts are GTA VI Explorer's world3d `slod4` models (six.mics.dev, by
   Mic Scripts), repacked with their pictures inside each file: 215 tiles, about 25 MB.
 
 ### The page's Content-Security-Policy
@@ -753,7 +753,7 @@ off, such as `EN4  76T` or `AB   C`; `null` for the placeholder or no record), `
 the game's `BOB  RU`, or `none` without a readable record), `plateEdit` (whether `plates` below can change it),
 `plateTested` (`false` where a change isn't tested on a PS5 yet: a placeholder or a street-form record), `plateWord`
 (the record's `plate_text` part word as 8 hex, or `null`: the game shows that word's fixed plate and writes it back over
-the plate bytes, so it is removed whenever Save Garage writes a plate; see below) and `plateWhy`
+the plate bytes, so it is removed whenever CloudSix writes a plate; see below) and `plateWhy`
 (`no_record`, `not_parked`, `shared` or `layout` when it can't be changed; `street_record` or `no_plate` for the two
 untested kinds that can). `plates` says how a plate is laid out: `length` 8,
 `half` 3, `gap` 2 (the positions under the state emblem), `chars` (A-Z and 0-9) and `donor` (`SAV  GAR`).
@@ -795,7 +795,7 @@ but not lead them. `/api/preview` leaves them out.
 done with their challenge, for base jumps under par time. Bridge and knife flights have none. That 3 is the tick box
 on the map's card for the jump (GitHub #231): `extraOption` is the `POST /api/stunt-edits` option that writes it
 (`challenges`, `basePar`, `null` for the flights), and `markedUnticked` counts the type's done stunts with no best run
-in the stats and no tick, which only an editor writes (Save Garage 1.56.0's Mark all done, for example).
+in the stats and no tick, which only an editor writes (CloudSix 1.56.0's Mark all done, for example).
 
 In `activities2`, the shooting-range and race-challenge lines read the game's medal scale, `highestmedal` 0 none,
 1 passed, 2 bronze, 3 silver, 4 gold: each item has `medal` (the stored value), `medalName` and `gold`, and the line
@@ -826,7 +826,7 @@ In `activities2`, the lines `videogames`, `races`, `racechallenges` and `drones`
 `locked`, `unlisted`): their entries in the game's unlock lists (`unlock_arcade_<game>_unlocked`,
 `unlock_racing_<series>`, `unlock_race_challenge_<name>`, `unlock_story000_drone_racing_payment_<venue>_paid`), where 2
 means unlocked or paid, as the game writes it. `full` on one of these lines raises its entries to it, so a video game
-Save Garage marks played is no longer locked in the game's menu. Entries the story may set are never written: the flow
+CloudSix marks played is no longer locked in the game's menu. Entries the story may set are never written: the flow
 entries (`unlock_flow_story000_*`), `unlock_racing_ambrosia` / `_others` and the race challenges `hamlet_bmx_stunt_run` /
 `waning_sands_challenge`. `extras` lists the optional parts a Completion choice can name in `extras`; today only
 `unlocks` (all 32 entries, whatever lines are picked), with `key`, `label`, `line`, `confidence`, `done`, `of`,
@@ -1001,7 +1001,7 @@ given another meaning without a new `version`):
 
 ```
 {"format": "save-garage-progress", "version": 1, "game": "Grand Theft Auto VI", "mode": "story",
- "app": {"name": "Save Garage", "version": "1.60.0"}, "exportedAt": "2026-12-12T10:00:00Z",
+ "app": {"name": "CloudSix", "version": "1.60.0"}, "exportedAt": "2026-12-12T10:00:00Z",
  "overall": {"name": "100% COMPLETION", "percent": 65.44},
  "checklist": [{"id": "stunts", "name": "STUNTS COMPLETED", "section": "EXPLORATION & ACTIVITIES", "value": 9, "of": 300,
                 "percent": 3.0, "done": false}, ...],
@@ -1066,7 +1066,7 @@ and `errors` says why:
   `vestArmour` (150).
 - `levels`: `characters`, one per character (`key`, `name` and `levels`: `muscle` (strength), `cardio` and `focus`, each
   `{"value", "stat", "max"}`, counted from 0 as the save keeps them: `value` is the level the game reads, `stat` the
-  copy in the stats, `max` the highest Save Garage writes for that character (4 for Lucia's strength, 3 for Jason's and
+  copy in the stats, `max` the highest CloudSix writes for that character (4 for Lucia's strength, 3 for Jason's and
   for cardio and focus), and `stuck`, true when either copy or the strength progress is past that; strength also has
   `progress`, its progress in quarter levels, and `progressConsistent`, whether that falls inside the level); `max`
   (the game's own tops), `charMax` (the tops per character), `repair` (the `levels` choice that takes every stuck
@@ -1085,9 +1085,9 @@ and `errors` says why:
 - `growth`: `characters`, one per character (`key`, `name` and `capacities`: `healthmax`, `staminamax`,
   `meleestaminamax` and `specialabilitymax`, each `{"value", "label", "max", "consistent"}`); `max` (100) and
   `problem` (a refusal code). `consistent` says whether the save's four copies of that capacity agree.
-- `fog`: the map's fog of war. `regions` uncovered in the save (`named` and `cells`), `known` (the regions Save Garage
+- `fog`: the map's fog of war. `regions` uncovered in the save (`named` and `cells`), `known` (the regions CloudSix
   knows, now all 889: `knownNamed` 52, `knownCells` 837), `mapTotal` (889), `missing` (known regions the save still lacks),
-  `unknown` (regions in the save that Save Garage doesn't know, kept as they are), `visited` and `visitedMissing` (the
+  `unknown` (regions in the save that CloudSix doesn't know, kept as they are), `visited` and `visitedMissing` (the
   52 named regions' 'Region visited' stats that are true and false), `namedRegions` (each named region's `key`, `name`,
   `revealed`, `visited` and `keptCovered`, the map cells that would stay covered if it were left), `leaveDefault` (the
   region offered to leave for the game: of those that can be left, the one keeping the fewest cells covered) and
@@ -1150,11 +1150,11 @@ World tab sets the levels in it).
 | `/api/console/last` | none | Selects the PS5 used last (`last_console.json`) when it answers, as `/api/console` does: `{"found": true, "state": …}`, else `{"found": false}` |
 | `/api/pair` | none | Starts pairing (once per console and firmware) |
 | `/api/pair/settings` | `{"remember": true \| false}` | Saves `rememberPairing` in `config.json` (default `true`; `false` stores pairings in a private temp folder deleted on exit) and returns the updated state |
-| `/api/line/settings` | `{"on": true \| false}` | The Save Garage line (see "The Save Garage line"): on is kept as `"saveLine": true` in `config.json`, off (the default) by leaving it out; returns `saveLine`. `SAVEGARAGE_QUEUE=1`/`0` overrides it (`forced`) |
-| `/api/reachout/settings` | `{"on": true \| false}` | Windows only (GitHub #333, Experimental): "Let Save Garage reach out to the PS5". On, kept as `"reachOut": true` in `config.json`, the pairing and the send-back announce themselves to the PS5 when no search from it has arrived `after` (10) seconds after they start; off (the default) by leaving it out. Returns `reachOut`; turning it on elsewhere is `bad_request` |
-| `/api/line/skip` | `{}` | Leave the Save Garage line now ("Don't wait"): a send-back or download goes ahead at once, a save job goes to the fallback the player allows (`saveline.LineSkipped`). Offered only when `job.line.canSkip` |
+| `/api/line/settings` | `{"on": true \| false}` | The CloudSix line (see "The CloudSix line"): on is kept as `"saveLine": true` in `config.json`, off (the default) by leaving it out; returns `saveLine`. `SAVEGARAGE_QUEUE=1`/`0` overrides it (`forced`) |
+| `/api/reachout/settings` | `{"on": true \| false}` | Windows only (GitHub #333, Experimental): "Let CloudSix reach out to the PS5". On, kept as `"reachOut": true` in `config.json`, the pairing and the send-back announce themselves to the PS5 when no search from it has arrived `after` (10) seconds after they start; off (the default) by leaving it out. Returns `reachOut`; turning it on elsewhere is `bad_request` |
+| `/api/line/skip` | `{}` | Leave the CloudSix line now ("Don't wait"): a send-back or download goes ahead at once, a save job goes to the fallback the player allows (`saveline.LineSkipped`). Offered only when `job.line.canSkip` |
 | `/api/queue/settings` | `{"minutes": 0 \| 1-1440 \| null}` | Waiting in GarlicSaves' queue (GitHub #253, see "Waiting in GarlicSaves' queue"): the most minutes to wait, `0` for off (the waits before 1.57.0), `null` for no limit (the default from 1.61.0, when `"queueWait"` isn't in `config.json`; 30 minutes before); every choice is kept in `config.json`, the default too; returns `queueWait` |
-| `/api/backup/settings` | `{"on": true \| false}` | Lets Save Garage's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |
+| `/api/backup/settings` | `{"on": true \| false}` | Lets CloudSix's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |
 | `/api/pool/settings` | `{"keys"?: bool, "crypt"?: bool}` | The two volunteer-pool consents, both off by default and separate from the backup switch (see `pool` above): `keys` routes transfer keys through a community console (no save sent), `crypt` routes the save crypto through one (the save and its PSN account ID). Saved under `"pool"` in `config.json` (only the `true` ones are kept); returns `pool` |
 | `/api/pair/forget` | none | Removes the saved pairing for the selected console and firmware and returns the updated state |
 | `/api/download` | optional `{"reuse": true}` | Downloads and backs up the GTA VI saves, and decrypts the one the page opens first (`reuse`: see [Download reuse](#download-reuse); the others: see decrypt on demand under the state above) |
@@ -1178,17 +1178,17 @@ World tab sets the levels in it).
 | `/api/send-prep` | none, or `{"to": "<8-hex user ID>"}` | 1.57.0: gets the save ready to send before the Send back step shows its delete step: a `send-prep` job that encrypts and imports every save edited since it was last encrypted (stages `encrypting`, `preparing`, then `send_ready`; `job.encrypts` as for `/api/upload`) and, with `to`, signs the copy for that account. Checked as `/api/upload` is (`nothing_to_upload`, `bad_request`, `not_signed_in`). GarlicSaves busy or down ends it with that service's code, and the PS5 save stays where it is |
 | `/api/upload` | none | Starts sending the save back to the PS5 (1.56.0: refused at once with `key_service_busy` while `state.keyService` isn't ready; 1.60.0: with waiting in GarlicSaves' queue on, it waits before the PS5 step instead, stage `key_gate`) |
 | `/api/cancel` | none | Stops the current task |
-| `/api/send-tool/end` | `{"pid": n}` | portleft-160: the `port_in_use` card's End it and try again. Ends that process only when it is Save Garage's own send tool left over from an earlier send-back (`error.ownTool.pid`: this program, `--mod poc.dt_source`, this data folder, started by nothing alive but this engine), by its PID. Answers `{"found", "ended"}`; `busy` while a task runs |
-| `/api/quit` | none | Closes Save Garage (refused while a transfer is running) |
+| `/api/send-tool/end` | `{"pid": n}` | portleft-160: the `port_in_use` card's End it and try again. Ends that process only when it is CloudSix's own send tool left over from an earlier send-back (`error.ownTool.pid`: this program, `--mod poc.dt_source`, this data folder, started by nothing alive but this engine), by its PID. Answers `{"found", "ended"}`; `busy` while a task runs |
+| `/api/quit` | none | Closes CloudSix (refused while a transfer is running) |
 | `/api/worker/settings` | `{"on": false}` or `{"on": true, "host": "192.168.1.50", "keyPort": 9022, "jobPort": 9023, "use": "first" \| "busy"}` | This computer only (1.56.0). Saves the user's own jailbroken PS5 as `"worker"` in `config.json` and uses it at once, without a restart (`on` `false` takes it out and keeps it as `"workerLast"`); returns `ownPs5`. `host`: an IP address on the home network (private, link-local or loopback) or a host name, without a scheme, a path or a port; else 409 `worker_host` with `detail` `empty`, `url`, `invalid` or `not_lan`. Ports: whole numbers from 1 to 65535 (default 9022 and 9023), else 409 `worker_port` with `detail` `keyPort` or `jobPort`; `use` defaults to `first`. 409 `busy` while a job or a decrypt runs, so nothing in flight changes service |
 | `/api/worker/test` | `{"host", "keyPort", "jobPort"}` | This computer only (1.56.0). Test connection: connects to the job port and takes its greeting, and to the key port, at most 3 s each; asks nothing of either (no job, no keys). The host is checked as above, and a host name that stands for an address outside the home network is refused (`worker_host`, `not_lan`). Returns `{"ok", "jobs", "keys", "jobsWhy", "keysWhy", "hello"}`: a why is `null` when that port answered, else `not_found` (the name doesn't resolve), `refused` (nothing listens there), `timeout` (no answer: off, rest mode, a firewall), `unreachable` (another network error), `closed` (it hung up before greeting), `no_greeting` (connected, no greeting within the time), `not_helper` (a greeting that isn't `garlic-local-v1` from a `ps5`; `hello` then has its `type`, `protocol` and `platform`) or `bad_frame` (not the protocol's frames) |
 | `/api/update/check` | none | Checks GitHub for a new version now, in the background (a check less than 10 s after the last one, or while one runs, is skipped). Answers `state.update` |
 | `/api/update/settings` | `{"auto": false}` and/or `{"skip": "1.49.0" \| null}` | Turns automatic updates on or off, saved as `autoUpdate` in `config.json` in the data folder (its other settings are kept). Turning them off ends a download it started on its own and drops what it staged; a version the user chose (`/api/update/install`) stays. `skip` saves `skipVersion` (null takes it out): that version isn't downloaded or installed on its own, a download of it ends and a staged copy of it is dropped. Answers `state.update`; `bad_request` for anything else |
 | `/api/update/install` | none | The update prompt's Update and restart: gets the latest version ready (downloads it with every check a download always has, also with automatic updates off or the version skipped, or marks the one downloading or staged), then the page calls `/api/update/restart`. Answers `state.update`; refused with `not_installable` when this copy can't install it (`action` `download`) and `no_update` when no newer version is known |
-| `/api/update/restart` | none | Starts Save Garage again, so the staged update installs; answers `{"ok": true}` first. Refused with `busy` while a task runs and `no_update` when nothing is staged that may install (automatic updates on, or the version chosen with `/api/update/install`) |
+| `/api/update/restart` | none | Starts CloudSix again, so the staged update installs; answers `{"ok": true}` first. Refused with `busy` while a task runs and `no_update` when nothing is staged that may install (automatic updates on, or the version chosen with `/api/update/install`) |
 | `/api/signin` | none | Starts signing in to GarlicSaves, in the background, or goes on with the sign-in under way. Answers `state.garlic` |
 | `/api/signin/cancel` | none | Stops the sign-in under way; a key GarlicSaves gives after that isn't kept. Answers `state.garlic` |
-| `/api/signout` | none | This computer only (1.59.0). Signs out of GarlicSaves on this computer: forgets the sign-in's entry in `config.json` (the worker key, the installation ID GarlicSaves gave with it, the username) and what Save Garage learnt of the account (`state.garlic.priority`), so the next sign-in can be another account. Sends nothing: GarlicSaves documents no way to cancel a key. Save Garage's own install ID (`install-token.json`) stays. Refused with `busy` while a task or a background decrypt runs (`state.garlic.inUse`). Answers `state.garlic` |
+| `/api/signout` | none | This computer only (1.59.0). Signs out of GarlicSaves on this computer: forgets the sign-in's entry in `config.json` (the worker key, the installation ID GarlicSaves gave with it, the username) and what CloudSix learnt of the account (`state.garlic.priority`), so the next sign-in can be another account. Sends nothing: GarlicSaves documents no way to cancel a key. CloudSix's own install ID (`install-token.json`) stays. Refused with `busy` while a task or a background decrypt runs (`state.garlic.inUse`). Answers `state.garlic` |
 | `/api/xbox/…` | raw bytes or JSON | Xbox-format saves, experimental and not tested on an Xbox yet: see [Xbox saves](#xbox-saves-experimental-not-tested-on-an-xbox-yet) |
 
 Each edit names the value it replaces (`value`) and the new one (`newValue`); an edit whose `value` no longer matches
@@ -1210,7 +1210,7 @@ by as much. The stats are found by these names in the save's stats; a save that 
 Savings edits, since the BuckMe limit fix takes rows out of the inventory and the rows after them move. Errors
 come back as HTTP 409 `{"error": "<code>", "detail": "…"}`. `/api/pair`, `/api/download`, `/api/retry-decrypt`, `/api/patch`,
 `/api/patch-many`, `/api/upload`, `/api/send-prep` and `/api/decrypt-slot` go through GarlicSaves and are refused with `not_signed_in`
-until Save Garage is signed in.
+until CloudSix is signed in.
 
 Encrypt once, at send time (1.56.0). `/api/patch`, `/api/patch-many`, `/api/cloud-fix` and a recovery keep the edited
 save on this computer (stages `patching` or `repacking`, then `ready_to_upload`), with the checks the encrypt needs run
@@ -1233,9 +1233,9 @@ uses the copy made; it still encrypts any save edited since, as before.
 
 A rate limit GarlicSaves announced (HTTP 429 and its Retry-After), the span in which the backup goes first after a long
 queue or an outage, and the key relay's pause after GarlicSaves was too busy are kept in `garlic-limits.json` in the data
-folder, as the wall-clock time each ends, and taken up again when Save Garage starts, so a restart doesn't ask
+folder, as the wall-clock time each ends, and taken up again when CloudSix starts, so a restart doesn't ask
 GarlicSaves again during a limit. Read back, each is cut to its own longest span from now (an hour, ten minutes, two
-minutes), so a wrong clock can't keep Save Garage from GarlicSaves for longer. Only times are kept.
+minutes), so a wrong clock can't keep CloudSix from GarlicSaves for longer. Only times are kept.
 
 ### GET /api/pending-decrypt
 
@@ -1258,12 +1258,12 @@ one used again (only with `reuse: true`), and `sourceDate` is then that download
 download (the readable ones and those left out in `skipped`), whose decrypted copy came from the per-slot cache instead
 of a GarlicSaves decrypt. `reuseSummary` is `null` until a download, and after a restored session. A reuse goes by the
 dates and sizes in the PS5's transfer data, which a save sent to the PS5 from another computer, another data folder or
-an older Save Garage leaves as they were: it then picks the older copy, as the page says beside its switch.
+an older CloudSix leaves as they were: it then picks the older copy, as the page says beside its switch.
 
 ### Download errors
 
 A download that fails ends with `job.status` `error` and `job.error` `{"code": "…", "detail": "…"}`, where `detail` is
-the transfer code's own error, such as `TimeoutError: timed out`. Save Garage sends its GarlicSaves jobs with the
+the transfer code's own error, such as `TimeoutError: timed out`. CloudSix sends its GarlicSaves jobs with the
 worker key of its GarlicSaves sign-in, and GarlicSaves takes only so many jobs a minute from one key. A transfer-key
 request it turns down decides the code, since the transfer code can't go on without those keys: `key_rate_limited` when
 it answered 429 (rate limited) and `key_disabled` when it answered 401, or 403 from its API (a Cloudflare 403 page
@@ -1381,13 +1381,13 @@ GarlicSaves' queue or for the backup service) or saves are decrypted in the back
 from sleeping (`engine/keepawake.py`, reference-counted): `SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)`
 from a thread of its own on Windows, `/usr/bin/caffeinate -i -w <engine pid>` on macOS, `systemd-inhibit --what=sleep`
 on Linux when it is there (nothing otherwise). Only system sleep is held off; the display may sleep. It lets go when the
-last of them ends, fails or is cancelled, and when Save Garage exits. A failing OS call is said once in the job log and
+last of them ends, fails or is cancelled, and when CloudSix exits. A failing OS call is said once in the job log and
 never fails the job. `state.awake` is `true` while the computer is being kept awake (held, and the OS took it); the
-waiting cards then say "Save Garage keeps this computer awake while it waits."
+waiting cards then say "CloudSix keeps this computer awake while it waits."
 
 ### Waiting in GarlicSaves' queue
 
-GitHub #253 (1.57.0). When GarlicSaves is overloaded, Save Garage holds its place in GarlicSaves' queue instead of failing
+GitHub #253 (1.57.0). When GarlicSaves is overloaded, CloudSix holds its place in GarlicSaves' queue instead of failing
 after a few seconds. `state.queueWait` is `{"on", "minutes", "default"}`: `minutes` is the most it waits (`config.json`
 `"queueWait"`, no limit unless set (1.61.0; it was 30 minutes, and a 30 picked before 1.61.0 wasn't written, so it reads as no limit now); `null` no limit; `0` off, which is exactly the behaviour before 1.57.0), set with
 `/api/queue/settings` and on the Sign in step's Advanced options. While it is on (`garlic.Garlic.queue_wait`):
@@ -1415,7 +1415,7 @@ after a few seconds. `state.queueWait` is `{"on", "minutes", "default"}`: `minut
   `key_queue_wait`), 5, 15, 30, then every 60 s, or once GarlicSaves' rate limit is over, until the limit, counted from
   the first try that met the queue; then `key_queue_cap`. Each try is one new key job (a new handshake has new values).
 * A pairing whose PS5 gives up while its keys are slow keeps listening (stage `pair_key_retry`, `dt_pair.py` `keyRetry`):
-  the player selects Save Garage Pairing on the PS5 again.
+  the player selects CloudSix Pairing on the PS5 again.
 * Refusals (400, 401/403), no answer at all (a status check with no answer 4 times in a row, a key request's checks
   for 45 s), an invalid save and every PS5-side error still end the job at once, as before.
 
@@ -1454,7 +1454,7 @@ a row. A 429 there is only a failed stats request: it never starts the sign-in's
 them in the background (the same cache, at most every 30 s) to tell whether GarlicSaves takes jobs again.
 
 The page asks only while a GarlicSaves wait is on screen (`job.queue`, a save job queued for 20 s or more in
-`job.crypto`, the Save Garage line, the Send back step's keys card) or a GarlicSaves problem card is up
+`job.crypto`, the CloudSix line, the Send back step's keys card) or a GarlicSaves problem card is up
 (`garlic_unreachable`, `garlic_unavailable`, `signin_unreachable`, `signin_unavailable`, `key_timeout`,
 `key_service_busy`, `key_queue_cap`, `garlic_queue_cap`, `key_rate_limited`, `garlic_rate_limited`,
 `signin_rate_limited`, and from 1.60.0 `send_keys_late` and `key_gate_cap`), at most every 30 s, and for a card left open at most 10 minutes. It shows "GarlicSaves right
@@ -1465,9 +1465,9 @@ this request failed or got no answer. For an account with Priority (1.60.0, pull
 the reason given, as its jobs don't wait on it: the card says this request failed or got no answer. It says GarlicSaves is down only with `workers` 0 or with no stats. With `ok`
 false, or an answer older than 2 minutes, the page shows what it showed before 1.59.0. The savegarage.dev demo never asks.
 
-### The Save Garage line (experimental, off by default)
+### The CloudSix line (experimental, off by default)
 
-Save Garage's own waiting line for GarlicSaves (`engine/saveline.py`; the service is `sgqueue/` in the site repo, at
+CloudSix's own waiting line for GarlicSaves (`engine/saveline.py`; the service is `sgqueue/` in the site repo, at
 `savegarage.dev/queue/v1`; design: `dev_scratch/research/queue/01-design.md`). With it on (`state.saveLine.on`, and
 waiting in GarlicSaves' queue on too) an official build takes a ticket before a GarlicSaves job, beats while it waits,
 and goes to GarlicSaves itself once it is its turn, then says how the job went. Only an install id, a lane, an operation
@@ -1486,13 +1486,13 @@ old, full, refusing, no answer) and the app goes to GarlicSaves directly, as bef
 `tls_revocation_check` (1.57.0): on Windows, curl (System32, Schannel) checks the certificate's revocation and fails the
 connection when the revocation server (CRL or OCSP) can't be reached: curl exit 35 with `CRYPT_E_NO_REVOCATION_CHECK`
 (0x80092012) or `CRYPT_E_REVOCATION_OFFLINE` (0x80092013), usually a firewall, antivirus, proxy or school or work network
-blocking that server. Every curl Save Garage runs on Windows gets `--ssl-revoke-best-effort` when it knows it (curl 7.70
+blocking that server. Every curl CloudSix runs on Windows gets `--ssl-revoke-best-effort` when it knows it (curl 7.70
 or later, read once from `curl --version`): the certificate is still checked and a revoked one still refused, only an
 unreachable revocation server no longer ends the connection. An older curl that fails that way gives this code instead
 of `garlic_unreachable` (a job, the sign-in) or `xbox_keys_download` (the key file), and an update download ends with
 it. Never `--ssl-no-revoke` or `-k`. macOS and Linux curl are unchanged.
 
-`backup_clock` (1.55.0): one of Save Garage's relays, the backup key service or the backup service for the save crypto,
+`backup_clock` (1.55.0): one of CloudSix's relays, the backup key service or the backup service for the save crypto,
 refused a request of the job with an HTTP 401, which means the request's time was more than 90 s from the relay's clock:
 this computer's date and time are wrong. Once that happened, the job ends with `backup_clock` whatever failed after it
 (GarlicSaves' own error, a timeout), except a Cancel and the endings about the player's own steps or the save
@@ -1504,7 +1504,7 @@ request (HTTP 401, the clock is about 7 minutes behind); then key_timeout`. A 40
 Each story save is decrypted and checked: a copy that isn't a JSAV save (GarlicSaves has sent back damaged copies now and
 then, GitHub issue #11) is asked for again, up to three decrypts in all. With the backup service on (or a worker of the
 user's own), a damaged copy from GarlicSaves goes to it at once, the job log says "GarlicSaves sent back a damaged copy
-(...), so Save Garage's backup service is decrypting it", and `job.backup` gets `"decrypt"` when its copy is used; when
+(...), so CloudSix's backup service is decrypting it", and `job.backup` gets `"decrypt"` when its copy is used; when
 its copy is damaged too, the save is left out without asking again (1.52.0). A save that still can't be read is left out and
 listed in `state.skipped` (`why` is `damaged`, or `layout` for a JSAV save the reader can't follow); its file goes back
 to the PS5 unchanged. A copy whose save file starts with zeros where the game's save header goes (the first 0x170
@@ -1547,7 +1547,7 @@ PS5's running number for its requests) and the size, for `0xB5` the key and type
 user's ID.
 
 A send-back ends well (stage `uploaded`, then status `done`) only when every file of the upload's manifest went out
-whole from this computer (the `GFP5 file complete` count and sizes above: what Save Garage finished sending, not a
+whole from this computer (the `GFP5 file complete` count and sizes above: what CloudSix finished sending, not a
 receipt per file) and the PS5 sent its transfer finish (`0xB3`) and its close (`0x94`) on the command connection.
 The catalogue, the Echo, a finish or close without every file, or files of another save never end it well. `job.log`
 has the body of the PS5's `0x94` (8 bytes, `0100000000000000` after a send-back that worked in the logs seen so far),
@@ -1582,7 +1582,7 @@ the upload doesn't need edits. It ends with `resign_failed` when GarlicSaves can
 doesn't check out (`garlic_unavailable` when GarlicSaves answered with an HTTP 5xx); nothing is sent then.
 
 The details (`job.log`, `job.error.detail`) show the data folder as `<data>`, the home folder as `~` and a PS5's ID in a
-path as `<console>`, since they get pasted into bug reports. A job that ends with `internal` (an error Save Garage didn't
+path as `<console>`, since they get pasted into bug reports. A job that ends with `internal` (an error CloudSix didn't
 expect) has the error's whole traceback as the last entry of its `log`, one entry of several lines: every frame, and
 the error's text up to 2,000 characters.
 
@@ -1601,7 +1601,7 @@ counts and reasons only: never the worker key, key material, the client or serve
   "time": {"hour": 21, "minute": 30},       // the date stays the same
   "health": 250,                            // 1 to 250
   "armour": "full",                         // every armour part of both characters up to its maximum
-  "fog": "known",                           // reveal every map region Save Garage knows; or {"leave": "maroonkey"}
+  "fog": "known",                           // reveal every map region CloudSix knows; or {"leave": "maroonkey"}
   "lucia": {"meter": "full", "skills": 99, "profile": -25.0, "vest": true},
   "jason": {"skills": 60},                  // any of the four, for either character
   "relationship": 69,                       // within the story's caps
@@ -1642,7 +1642,7 @@ Every key may be left out, and every edit is checked against the save before any
   (1 to 99). Both only ever raise, and slots 17 and 23 are never written. `player.py` never touches the core slots
   0-3 and 30-33; `growth` below writes four pairs there. The attributes must have their 37 values (`attributes_layout`).
 - `profile` sets the criminal profile, -100 to 4, written as the game writes it (float32 with six decimals). Higher is
-  better: on a PS5 +4 read as Professional and -24.2 to -27 as Hardened (someasshole's TwistIt research). Save Garage's
+  better: on a PS5 +4 read as Professional and -24.2 to -27 as Hardened (someasshole's TwistIt research). CloudSix's
   write of +4 is tested on a PS5 for Jason, who then showed Professional; Lucia set to +4 still showed Irredeemable, so
   her profile may stay where the story holds it, as the relationship's limits do (`risk.profile` is per character:
   `{"jason": "tested", "lucia": "experimental"}`).
@@ -1783,7 +1783,7 @@ guns need it, or the wardrobe list's columns, or a container an item goes under,
 (no GUID left in the console's range), `bad_request`, `verify_failed`. In the job's error they carry the `save_` prefix.
 
 Left out, the rest written (1.52.1): a part, camo or finish for a gun without its standard kit (one held with only a
-reward or story kit, or one another tool or an earlier Save Garage wrote that way) is never written, and the log
+reward or story kit, or one another tool or an earlier CloudSix wrote that way) is never written, and the log
 gets `{"what": "items", "step": "no_base_kit", "label": "Gun parts left out (Lucia), no standard kit to fit them on:
 Kozlov KVGA-12", "to": 35, "leftOut": 35, "guns": [...], "parts": [{"item", "gun"}]}`. Until 1.52.0 this refused the
 whole save as `no_base_kit`.
@@ -2112,13 +2112,13 @@ tested}`, kind `car` (a garage-form record one non-edition row names), `street`,
 or `shared`. `"renumber": "all"` (or record ids) with `"experimental": true` gives each member marked `renumber` a free
 number: bytes 24-25 and the CRC-32 of its record, nothing else (`experimental_only` without it, `stale_item` for a record
 id the save lacks, `read_only` for a member that keeps its number). Of a clash where every member could change, the
-first in the save keeps its number, one without Save Garage's plate first. It runs after `untrack`, before the adds.
+first in the save keeps its number, one without CloudSix's plate first. It runs after `untrack`, before the adds.
 
 **Removing a garage** (1.58.0, GitHub #313, experimental, not tested on a PS5). `"properties": {"remove": ["ba1ca319"]}`
 with `"experimental": true` takes a Vice City Real Estate garage the save owns back out, the inverse of `give`: its
 property, container and garage rows (Items and ParentGuids re-numbered), `propertiesowned` - 1 and, with `"ledger"`
-(default true), one $0 Vice City Real Estate entry Save Garage wrote. The unlock state stays (15 is the state of a
-garage the website has on sale). Only a garage the save shows was given (its rows in a Save Garage GUID block, or the
+(default true), one $0 Vice City Real Estate entry CloudSix wrote. The unlock state stays (15 is the state of a
+garage the website has on sale). Only a garage the save shows was given (its rows in a CloudSix GUID block, or the
 bank history proves nothing was bought) is removed; refused with `not_removable` (story, safehouse, edition, impound
 and never-on-sale properties), `not_given_by_save_garage`, `garage_has_cars` (the detail lists the cars), `garage_layout`
 or `bad_spot` (an add, move or replace into that garage in the same edit). `GET /api/garage` gives each owned property a
@@ -2137,7 +2137,7 @@ model is offered, as the owner chose; the tag and the catalogue's `reason` say w
 **Records.** `record` is `"donor"`, `"none"` or `"auto"` (the default). A donor is one vehicle record of the same model
 that some save holds (53 models: 32 from the owner's saves, 13 from the 100% save, 8 from the mega save), kept in the
 garage form the game writes when it parks a car: the header and the parts word stream as they were, one plate TLV
-(the template's `SGARAGE `, which is never written: the record gets the add's `plate` or Save Garage's own `SAV  GAR`,
+(the template's `SGARAGE `, which is never written: the record gets the add's `plate` or CloudSix's own `SAV  GAR`,
 and a record that carries a `plate_text` part word shows that word's plate instead, so the word is taken out when the
 add names a plate: see Plates), and
 its CRC-32 worked out again. It is written to the Vehicles section under a new id, which becomes the row's
@@ -2161,7 +2161,7 @@ false`. The same import into the spot it took changes nothing.
 generated recipe for that model and preset (`engine/standoutdata.py`, 54 of them). It requires `"experimental": true`
 and a specific indoor spot in a standard garage the save already owns, such as `"1d285cdb:0"` (`bad_spot` otherwise).
 It always builds a record from the recipe's parts, so it cannot be combined with `"record": "none"`, `edition`,
-`police`, `variant` or a custom trunk (`bad_request`). Like every car Save Garage adds, it goes in without a tracker
+`police`, `variant` or a custom trunk (`bad_request`). Like every car CloudSix adds, it goes in without a tracker
 word or tracker row. The same model, saved preset, spec and ordered parts already in the spot make the add a no-op.
 An unknown recipe gives `unknown_standout` (the police standouts, such as the Valiant Tempesta, are added with
 `"police": true` and `"variant"` instead), and one that fails its checks gives `invalid_standout` before any edits in
@@ -2202,7 +2202,7 @@ in the record as in every call; `untrack` takes it out and keeps the weapon moun
 the Mod shop can't fit, added exactly as a standout is (`"standout": "<key>"`, the same checks and errors): the '88
 Comet's widebody configurations 5, 6 and 7 (`engine/garagelooks.py`, generated by `tools/gen_garagelooks.py` from the
 game's vehicle data), whose wide fenders are a body kit part (slot `body_kit`) that no game-written save holds as a
-bought mod. The key is Save Garage's own id, joaat(`"<model>_config_<n>"`); the row gets preset 0 and no rows go under
+bought mod. The key is CloudSix's own id, joaat(`"<model>_config_<n>"`); the row gets preset 0 and no rows go under
 the car. They are listed in `standouts` with `"look": true` and `"config"` the game's configuration number (what the 3D
 view shows); a standout has `"look": false` and `"config": null`.
 
@@ -2223,7 +2223,7 @@ as `read()` shows it, with the leading space). Tested on a PS5 Pro (14.40.00.05,
 (more than 3 on a side, or more than 8 without a space), `bad_plate` (nothing left of the emblem, such as `"ABC"`
 alone, a space at the start or the end, a third group, the game's placeholder `BOB  RU` or its halves `BOB` and `RU`
 in any layout, or not text). An add with a record may name its `plate`;
-without one it gets Save Garage's own `SAV  GAR` (an add without a record has none: `bad_request`). **Plate word.** A
+without one it gets CloudSix's own `SAV  GAR` (an add without a record has none: `bad_request`). **Plate word.** A
 record's tag-1 word list can hold one of the game's 923 `plate_text` part words (slot `a622a940`, `engine/garageplates.py`,
 taken from the game's item database), each standing for a fixed plate string (`8ef0e7d4` is `BN8  21X`). The game shows
 that plate and writes it back over the tag-7 bytes, so a plate written to tag 7 alone is lost. PS5 Pro (system software
@@ -2307,7 +2307,7 @@ emergency cars (`engine/garagepolicevariants.py`, generated by `tools/gen_police
 Order set, from research data by someasshole, keyed by their preset hash: the Enforcer Coquette (`98f65a5e`, preset
 `a5088879`), the Valiant Tempesta (`1044926f`, `1f500350`) and the Alpha Bison (`17b17bf8`, `2f56bea2`); and since
 1.50.0 21 more of the game's police and emergency configurations, read from the game's own vehicle data, keyed by
-Save Garage's own id `joaat("<model>_emergency_config_<n>")` (for example the '19 Buffalo slicktop, configuration 7:
+CloudSix's own id `joaat("<model>_emergency_config_<n>")` (for example the '19 Buffalo slicktop, configuration 7:
 `{"model": "36f2d2cf", "police": true, "variant": "28a11052"}`). It is built the police look's way: the model's normal
 spec, item and class, the variant's parts with the marker and tracker words left out, no tracker row, `V_PRESET` 0.
 Since 1.51.0 (the owner's decision) without `"experimental"`, as is every police and emergency look, and a police add
@@ -2315,11 +2315,11 @@ of a `garage_unseen` model (the Ambulance, the Pumper, the '99 Stockade) isn't r
 `tested` and `ps5` fields still say which a PS5 has shown, and no tracker is ever written. `no_police_variant` for a key that isn't one of the model's
 variants; `bad_request` without `"police": true`. A `replace` takes `variant` too. The catalogue gives each model
 `policeVariants`: `[{"id", "label", "ps5", "experimental", "rows", "bytes", "stripped", "roofBar", "slicktop", "kind",
-"config", "standout"}]` (`ps5`: `"savegarage"` when Save Garage's own add was tested on a PS5, delivered and working:
+"config", "standout"}]` (`ps5`: `"savegarage"` when CloudSix's own add was tested on a PS5, delivered and working:
 the Enforcer Coquette, the Valiant Tempesta and the '19 Buffalo slicktop, configuration 7; else null; `slicktop`: a police car with no roof light bar part; `kind`: `police`, `ambulance` or `fire`; `config`: the
 game's configuration number; `standout`: one of the Law & Order set). `read()` gives each vehicle `policeVariant` (its
 key) and `policeVariantLabel` when its record holds 80% of a variant's own parts (of two, the one with more of them),
-and marks it `policeLook`. Tested on a PS5 in Save Garage's form for the three with `ps5` set; the others not yet (the
+and marks it `policeLook`. Tested on a PS5 in CloudSix's form for the three with `ps5` set; the others not yet (the
 Enforcer Coquette was also tested by someasshole, built TwistIt's way).
 
 **Police & emergency section (1.51.0).** `GET /api/garage` gives `policeLooks`, every look the Garage adds with
@@ -2333,12 +2333,12 @@ look since 1.51.0. The page's cards send exactly the adds above; nothing new is 
 
 **Tracker removal (experimental, tested on PS5).** `"tracker": true` writes the values Randy's optional mission
 "¡Dale Mamba!" (task `e3d0f7e5`) writes when it unlocks the removal of advanced trackers, so a mod shop customises a car
-with one (a car Save Garage added among them) before that mission: unlock `74113c00` set to 15 and `143011d4` given the
+with one (a car CloudSix added among them) before that mission: unlock `74113c00` set to 15 and `143011d4` given the
 bit 2 in section `6df5d2cf`, the bit `0x40` of the showroomcontact entry `7915dfdf` in ScriptAmbientObjective, and the
 ScriptContentPersistent bools `1b81b212` and `247feca8` true (appended at the end of the list where missing). Values
 already in place are left alone, and nothing is written when the save records the mission. `tracker_too_early`: the save
 has no showroomcontact entry yet; `tracker_layout`: a list isn't as the game writes it. PS5-tested on a Chapter 3 save
-(4 Dec 2026): a car Save Garage added could be modded at a mod shop. Whether Randy offers the mission afterwards isn't
+(4 Dec 2026): a car CloudSix added could be modded at a mod shop. Whether Randy offers the mission afterwards isn't
 known. `read()` gives `tracker`: `{"state": "available" | "unlocked" | "done" | "too_early" | "layout", "missing",
 "experimental", "tested", "task"}`. A copy to another save carries it only where that save's state is `available`.
 
@@ -2378,7 +2378,7 @@ and at the top `mods`: `{"experimental", "tested", "note", "newNote", "slots": [
 "models": {"<model>": [{"slot", "hash", "label", "stock", "options", "nullable", "new", "model3d"}]}, "names": {"<part
 hex>": "<the game's name>"}, "groups": {"<rim hex>": "<wheel type>"}, "addModels": [hex]}` for the save's own cars.
 `GET /api/garage/mods?model=<hex>[,<hex>...]` gives the same slot lists (with `names` and `groups`) for other models
-(static data, no save). The page's 3D editor (the Garage's 3D editor tab) shows them on the car from the Save Garage 3D
+(static data, no save). The page's 3D editor (the Garage's 3D editor tab) shows them on the car from the CloudSix 3D
 assets.
 
 **1.55.0 slots (experimental, not tested on a PS5 yet; `new: true`).** The same `mods` takes the shop's shared rims of
@@ -2439,7 +2439,7 @@ Refused, with nothing written: `bad_request`, `bad_plate`, `plate_too_long`, `pl
 `stale_item` (a plate or upgrade edit whose car or old plate isn't in the save), `slot_in_use` (an upgrade slot that already holds another part), `unknown_model`, `unknown_property`, `experimental_only`,
 `not_supported_yet`, `no_edition_car`, `no_donor`, `no_police_build`, `bad_slot_model` (Aircraft called with
 ScooterBrothers above), `model_not_garageable` (a `garage_unseen` model,
-added or as a replacement, without `"experimental": true`), `model_held_back` (a model Save Garage no longer adds at
+added or as a replacement, without `"experimental": true`), `model_held_back` (a model CloudSix no longer adds at
 all, even with `experimental`: the CR5013, `5e2e6cb6`, which crashed the game when called on a PS5), `no_parts_record` (a car that would go in without a record, which
 spawns without wheels: a model no save or stock build has a record for, such as the Jugular, or `"record": "none"`,
 without `"experimental": true`), `edition_not_delivered` (the GTA+ Elegy without `"experimental": true`: one added to
@@ -2458,7 +2458,7 @@ phone-list car outside), `storage` (`personal`, `pool`, `other` or `null`), `gui
 names the car, its entries go the way the game empties them: out of the personal-vehicle, impound and world-position
 lists, -1 in the last-driven list, all zero in a one-entry list), `tracked` (whether `ScriptVehicleTracking` currently references its serial), `owner` (`jason`,
 `lucia` or `null`), `modded` (true when its `0x7e56d644` record holds a different model hash than its inventory slot),
-`slotModel` (the inventory slot's model label when `modded`), `heldBack` (why, for a car of a model Save Garage no
+`slotModel` (the inventory slot's model label when `modded`), `heldBack` (why, for a car of a model CloudSix no
 longer adds, the CR5013; else `null`), `policeLook` (true for a police look, the Police Tempesta or Police '19 Buffalo:
 its record names the model's own spec with the patrol car's police parts), `trackerKind`, `trackerEdit` and
 `trackerWhy` (its tracker, see Trackers), `property`, `spot`, `spotId`: the spot it stands in as
@@ -2490,7 +2490,7 @@ way.
 
 ### The container
 
-GTA VI writes every story save as an ASAV container, on PS5 (where GarlicSaves takes it apart: the JSAV Save Garage
+GTA VI writes every story save as an ASAV container, on PS5 (where GarlicSaves takes it apart: the JSAV CloudSix
 edits is its content, and the container itself comes back in `chives.dat`) and on Xbox alike:
 
 | Offset | What |
@@ -2515,10 +2515,10 @@ title; and a joaat chained over those). The whole layout is in engine/xboxsave.p
 ### The key values
 
 Decrypting, packing and the trailer need four values (the AES key, the counter's start and the trailer's two SHA-256
-states) that are the same for every save. **Save Garage has none of them.** They are read, as text and never run, from a
+states) that are the same for every save. **CloudSix has none of them.** They are read, as text and never run, from a
 copy of `gta6_save_tool.py` in alfizari's GTA-6-Save-decrypt (commit ea3b8f4, SHA-256
-`c3d68ab1112b276d2bb91ceab80ad757e29e5216860b111b9e23ed3574605be4`; it has no licence, so Save Garage doesn't ship it)
-or from the JSON Save Garage keeps them in, and they must match `xboxsave.KEYS_FINGERPRINT`, a SHA-256 of them that can't
+`c3d68ab1112b276d2bb91ceab80ad757e29e5216860b111b9e23ed3574605be4`; it has no licence, so CloudSix doesn't ship it)
+or from the JSON CloudSix keeps them in, and they must match `xboxsave.KEYS_FINGERPRINT`, a SHA-256 of them that can't
 be turned back into them. They are kept as `xbox/keys.json` in the data folder, mode 600. `inspect`, the header, its
 checksum and the Save Game Header need no key.
 
@@ -2539,7 +2539,7 @@ as for the local files of pull request #34. Errors are HTTP 409 `{"error": "<cod
 | `POST /api/xbox/import` | an Xbox "Save Game Data" blob; a PS5 container or a GarlicSaves `chives.dat` is read the same way | Checks and decodes it, keeps the container and its JSAV under `xbox/imports/<id>/` in the data folder (the last 20 imports) and answers what `inspect` does, plus `id`, `created`, `source` (`asav` or `slayer`), and `ps5`: `{"subtitle", "listParam"}`, what a PS5 slot's `param.sfo` would show for it (`SUBTITLE`, and `SAVEDATA_LIST_PARAM` as `listParam` gives it) |
 | `GET /api/xbox/jsav?id=…` | none | The import's JSAV, as `application/octet-stream`, named like the local files (`SARC0003`, or `memory.dat` for the Autosave) |
 | `POST /api/xbox/export?id=…` | none, or the edited JSAV (octet-stream) | The import as an Xbox save: as it came when there is no body or the JSAV is unchanged (a PS5 container converted 1 to 1), else the edited JSAV packed into a new container that keeps the import's title, slot, time and percentage. Answers a zip (below) |
-| `POST /api/xbox/export?slot=…` | none | A slot of the PS5 download (`sdimg_SAVEDATASARC0001`, `sdimg_sce_sdmemory`) as an Xbox save: unedited, the game's own container from the slot's `chives.dat`, converted 1 to 1 and checked against the decrypted copy; once Save Garage edited it, the edited save packed into a new container with the slot's header. Refused with `busy` while a task runs. Answers a zip |
+| `POST /api/xbox/export?slot=…` | none | A slot of the PS5 download (`sdimg_SAVEDATASARC0001`, `sdimg_sce_sdmemory`) as an Xbox save: unedited, the game's own container from the slot's `chives.dat`, converted 1 to 1 and checked against the decrypted copy; once CloudSix edited it, the edited save packed into a new container with the slot's header. Refused with `busy` while a task runs. Answers a zip |
 
 `inspect` (and `import`) describe a file as:
 
@@ -2583,25 +2583,25 @@ back for each platform. `/api/xbox/` stays for tools and tests. An edited save g
 engine/platforms.py finds the story saves in what a player has from an Xbox Series, VIctory or Whiplash, opens one in the
 editor as a file on this computer (the local files of pull request #34, `localEdit`), and writes the edited save back
 the way each platform takes it. VIctory and Whiplash are PC ports of the Xbox Series build and keep its save format;
-Save Garage reads and writes only the saves themselves and never touches a game's folders: every result is a new file
+CloudSix reads and writes only the saves themselves and never touches a game's folders: every result is a new file
 the player puts in place. None of it has been tried on an Xbox, VIctory or Whiplash yet, nor a save from one of them on
 a PS5: every answer says `"experimental": true` and `"tested": false`, and the page shows "Experimental, not tested yet".
 Story saves only (`SARC0000` to `SARC0015`).
 
 Other PC ports of the same leaked Xbox build keep the same save, the Xbox container in a `7952987A/` title folder plain
-on disk, so Save Garage can open a PC-port save a player already has: point it at the port's `7952987A` folder (its data
+on disk, so CloudSix can open a PC-port save a player already has: point it at the port's `7952987A` folder (its data
 folder for GTA VI) or the save file inside, say it is from a `pcport`, edit it, and write it back as that folder with the
-one slot changed (or as the one slot's folder). Keep a copy of the folder first. Save Garage does not host, link or name
+one slot changed (or as the one slot's folder). Keep a copy of the folder first. CloudSix does not host, link or name
 any port, and only opens a save the player already has. Not tested on a real port yet.
 
 **An edited save goes back onto a retail Xbox Series console only through the experimental Windows-only Xbox cloud
 transfer** (pull request #120, "Windows Xbox cloud branch" below; the page says so, on Windows with how to choose it,
-elsewhere that it needs Save Garage on Windows). Xbox cloud storage refuses uploads from other apps (HTTP 403 for every
+elsewhere that it needs CloudSix on Windows). Xbox cloud storage refuses uploads from other apps (HTTP 403 for every
 token a community tool can get), there is no USB copy or save export on the console, and Dev Mode doesn't run retail
 games. Without it, it is one way: a player
 downloads their own cloud save, read-only, with a tool such as
 [xbox-cloud-save-downloader](https://github.com/ardax12/xbox-cloud-save-downloader) (MIT), which signs in on
-Microsoft's own page. Save Garage links to it and never bundles, runs or automates it, never signs in to Microsoft and
+Microsoft's own page. CloudSix links to it and never bundles, runs or automates it, never signs in to Microsoft and
 never handles Microsoft credentials. The downloaded save then opens here and goes to a PS5 (below), to VIctory or
 Whiplash, or comes back out as Xbox files for PC builds.
 
@@ -2617,7 +2617,7 @@ UTF-8 names), with only the files a save is made of: a slot's blobs and manifest
 | `jsav` | a decrypted PS5 save (`memory.dat`, `SARC0001`, with an optional extension) | `ps5` |
 | `asav` | one save container: PS5 (version 1), or the Xbox format (version 2: an Xbox "Save Game Data" blob, or a VIctory or Whiplash slot's file `0`) | `ps5` for version 1; else `xbox` for a file named Save Game Data, `victory` for a slot's `0`, or what the name says (`xbox` when it says nothing) |
 | `slayer` | a GarlicSaves `chives.dat` holding a PS5 container | `ps5` |
-| `xbox-zip` | an Xbox cloud save download: `SARCnnnn/Save Game Data` (with its `Save Game Header`), as Save Garage writes it and as the downloaders' `reconstructed/` folder has it, or their `wgs/` folder (`containers.index` version 14, `container.N`, blobs named by GUID) | `xbox` |
+| `xbox-zip` | an Xbox cloud save download: `SARCnnnn/Save Game Data` (with its `Save Game Header`), as CloudSix writes it and as the downloaders' `reconstructed/` folder has it, or their `wgs/` folder (`containers.index` version 14, `container.N`, blobs named by GUID) | `xbox` |
 | `profile` | a VIctory profile zip: F1 > EXPORT SAVE's zip of `saves/` and `storage/`, or a "backup before import" zip; `saves/` or `storage/` may have folders around them, or the zip may start at the player's, the title's or a container's folder, as VIctory's import takes them | `victory` |
 | `backup` | a title-folder backup: the game's `7952987A/` folder with `saves/` and `storage/`, as a PC port of the Xbox build keeps it | `whiplash` |
 | `ps5-zip` | a PS5 save folder zipped (`sdimg_SAVEDATASARCnnnn/SARCnnnn`, `sdimg_sce_sdmemory/memory.dat`, with `chives.dat` and `param.sfo`) | `ps5` |
@@ -2686,16 +2686,16 @@ the game's container from the slot's `chives.dat`, so it can go to another platf
 | Target, mode | The download | How it goes in |
 |---|---|---|
 | `xbox` | `SARC0003-xbox.zip`: `SARC0003/Save Game Data` (the container, version 2) and `SARC0003/Save Game Header` | For PC builds that read the Xbox files. It can't go onto a retail Xbox by itself; only the Windows Xbox cloud transfer sends saves back |
-| `victory` `profile` | `Save Garage - SARC0003 for VIctory.zip`: the player's `saves/` with only that slot changed, the Player profile kept, without the settings containers and `storage/` (VIctory's own export leaves them out, and its import keeps the player's) | Put it in VIctory's Saves folder, where F1 > EXPORT SAVE puts its zips, then F1 > IMPORT SAVE, and restart the game: VIctory zips the old saves first ("backup before import …"), then replaces `saves/` whole |
+| `victory` `profile` | `CloudSix - SARC0003 for VIctory.zip`: the player's `saves/` with only that slot changed, the Player profile kept, without the settings containers and `storage/` (VIctory's own export leaves them out, and its import keeps the player's) | Put it in VIctory's Saves folder, where F1 > EXPORT SAVE puts its zips, then F1 > IMPORT SAVE, and restart the game: VIctory zips the old saves first ("backup before import …"), then replaces `saves/` whole |
 | `victory` `alone` | the same zip with this one save | The same; every other save the player has on VIctory goes |
-| `victory` or `whiplash` `folder` | `Save Garage - SARC0003 folder.zip`: `7952987A/saves/…/SARC0003~<hash>/v<N>/` with a version above any the player has (1000 when the profile isn't known) | With the game closed, copy `7952987A` into the game's data folder and let it merge; the game reads the newest version |
-| `whiplash` `backup` | `Save Garage - SARC0003 for Whiplash.zip`: the same title-folder backup, settings and `storage/` too, with only that slot changed | With the game closed, rename the old `7952987A` folder (to `7952987A-before`), put this one in its place. Whiplash has no published import; a build with F1 > IMPORT SAVE takes the VIctory zip |
-| `pcport` `backup` | `Save Garage - SARC0003 PC port.zip`: the same `7952987A/` title-folder backup, settings and `storage/` too, with only that slot changed (the neutral form for any PC port of the Xbox build) | With the game closed, keep a copy of the old `7952987A` folder, then put this one in its place |
-| `pcport` `folder` | `Save Garage - SARC0003 folder.zip`: the one slot's folder, like `victory`/`whiplash` `folder` | With the game closed, copy `7952987A` into the game's data folder and let it merge; the game reads the newest version |
+| `victory` or `whiplash` `folder` | `CloudSix - SARC0003 folder.zip`: `7952987A/saves/…/SARC0003~<hash>/v<N>/` with a version above any the player has (1000 when the profile isn't known) | With the game closed, copy `7952987A` into the game's data folder and let it merge; the game reads the newest version |
+| `whiplash` `backup` | `CloudSix - SARC0003 for Whiplash.zip`: the same title-folder backup, settings and `storage/` too, with only that slot changed | With the game closed, rename the old `7952987A` folder (to `7952987A-before`), put this one in its place. Whiplash has no published import; a build with F1 > IMPORT SAVE takes the VIctory zip |
+| `pcport` `backup` | `CloudSix - SARC0003 PC port.zip`: the same `7952987A/` title-folder backup, settings and `storage/` too, with only that slot changed (the neutral form for any PC port of the Xbox build) | With the game closed, keep a copy of the old `7952987A` folder, then put this one in its place |
+| `pcport` `folder` | `CloudSix - SARC0003 folder.zip`: the one slot's folder, like `victory`/`whiplash` `folder` | With the game closed, copy `7952987A` into the game's data folder and let it merge; the game reads the newest version |
 | `ps5-file` | the decrypted file (`SARC0003`, or `memory.dat` for the Autosave), ending with the zero bytes the game writes after its JSON | Into a PS5 download's save through `/api/recover-slot` (below). Not into a save mounted on a jailbroken PS5: the game reads the container there, not the decrypted file |
 | `ps5-container` | the file as the PS5 keeps it inside its save image: the container, version 1, with the current time; `SARC0003`, or for the Autosave a `memory.dat` of exactly 2 MiB. Needs the key file. An Autosave over 2,080,000 bytes is `save_autosave_too_big` | On a jailbroken PS5 with the game closed, in Garlic Manager: mount the slot's save (`sdimg_SAVEDATASARC0003`, `sdimg_sce_sdmemory`), replace the file of that name, unmount |
 
-Each zip has a `README - Save Garage.txt` saying the same, and that it is experimental. Every container is written for
+Each zip has a `README - CloudSix.txt` saying the same, and that it is experimental. Every container is written for
 its slot: an unchanged save in its own slot keeps the game's encrypted bytes (only the version, the header checksum and
 the integrity trailer differ between PS5 and Xbox, "1 to 1"); an edited one is packed under the header it came with,
 else the destination slot's header from the player's profile, else a header made for it (its title, now, and the 100%
@@ -2708,7 +2708,7 @@ written is read back like an upload: the slot must decode to exactly the save, a
 The answer is kept (the newest 12, in `platform/exports/`):
 
 ```jsonc
-{"id": "<24 hex digits>", "name": "Save Garage - SARC0003 for VIctory.zip", "size": 2502144, "target": "victory",
+{"id": "<24 hex digits>", "name": "CloudSix - SARC0003 for VIctory.zip", "size": 2502144, "target": "victory",
  "mode": "profile", "slot": "SARC0003", "from": "SARC0003", "source": "xbox", "created": 1795000000,
  "summary": {"how": "replaced", "version": 4, "others": ["SARC0001", "SARC0015"], "player": true, "withProfile": true,
              "title": "Hidden Charges", "header": "container", "unchanged": false, "time": 1795000000, "dated": true},
@@ -2742,7 +2742,7 @@ a console yet.
 
 ### Errors
 
-HTTP 409 `{"error": "<code>", "detail": "…"}`: `platform_no_saves` (nothing Save Garage recognises), `platform_too_big`,
+HTTP 409 `{"error": "<code>", "detail": "…"}`: `platform_no_saves` (nothing CloudSix recognises), `platform_too_big`,
 `platform_bad_zip` (a link, an encrypted entry, a name that could leave its folder, a device name, a duplicate),
 `platform_bad_manifest`, `platform_missing_blob`, `platform_slot_mismatch` and `platform_header_mismatch` (a damaged
 slot folder), `platform_not_xbox` and `platform_not_ps5` (a save of the other format among its files),
@@ -2759,7 +2759,7 @@ Whiplash backup without the player's zip), `platform_bad_slot`, `platform_no_upl
 1.57.1: a single file that holds no save says what it holds instead, by its contents (`xboxsave.not_a_save`; a name
 never decides it): `file_empty` (0 bytes), `file_partial` (it starts as an ASAV, a JSAV, a zip or a PS5 save image does
 and ends before it, the header or index says more than the file has, or it is a browser's unfinished download such as
-`.crdownload` or `.part` holding nothing Save Garage knows), `file_web_page` (a web page, a saved link or other text),
+`.crdownload` or `.part` holding nothing CloudSix knows), `file_web_page` (a web page, a saved link or other text),
 `file_archive` (RAR, 7z, gzip, xz, zstd, cab, bzip2 or tar; zips are read whatever their name), and `file_ps5_image`
 (an encrypted PS5 save image): `kind` `enc-image`, with `images` the image's own name when its name still gives it
 (`sdimg_SAVEDATASARC0001 (1)` is `sdimg_SAVEDATASARC0001`), and the page hands it to Open an encrypted save. Anything
@@ -2840,7 +2840,7 @@ older layout: start VODKA once), `vodka_backup_failed`, `vodka_too_big`, `platfo
 For a PS5 that can't pair or use Data Transfer (a jailbroken console above all). The player copies a GTA VI save off
 the PS5 over FTP, from `/user/home/<user>/savedata_prospero/<TITLE>/`: the encrypted image of one save
 (`sdimg_SAVEDATASARC0000` to `sdimg_SAVEDATASARC0014` for the manual saves, `sdimg_sce_sdmemory` for the Autosave), the
-folder, or a zip of it. Save Garage decrypts it with the player's own GarlicSaves sign-in (with the local worker stepping
+folder, or a zip of it. CloudSix decrypts it with the player's own GarlicSaves sign-in (with the local worker stepping
 in when GarlicSaves is busy or down, or asked first, as for a download (`ownPs5`); the local worker alone when there is no sign-in and it does the
 save crypto), opens it in the editor as a file on this computer (`localEdit`, as in "Saves on this computer"), and on
 export encrypts the saved edits again, for the same account, as an image of the same name and size that the player
@@ -2944,13 +2944,13 @@ GarlicSaves authorises each installation with the user's own GarlicSaves account
 0.4.0 does it), and every GarlicSaves job carries the worker key it gives, in the `X-Worker-Key` header. There is no
 built-in key. `state.garlic` says where things are:
 
-- `signedIn`: Save Garage has a worker key: the stored sign-in's, or `SAVEGARAGE_DEV_WORKER_KEY`'s (`devKey` true;
+- `signedIn`: CloudSix has a worker key: the stored sign-in's, or `SAVEGARAGE_DEV_WORKER_KEY`'s (`devKey` true;
   for development and tests only, it comes before a stored sign-in and is never passed on to the transfer tools).
 - `username`: the GarlicSaves account of the stored sign-in, for the page to show (`null` when GarlicSaves named none,
   or with a development key). The key itself is never in the state, the job log, a job's details or an error.
 - `stored`: a sign-in is stored (Sign out of GarlicSaves forgets it).
 - `priority` (1.59.0): `true` when GarlicSaves says the signed-in account has its Priority queue now, `false` when it
-  says it hasn't, `null` when it hasn't said (no check yet, no answer, an answer Save Garage doesn't understand, a
+  says it hasn't, `null` when it hasn't said (no check yet, no answer, an answer CloudSix doesn't understand, a
   development key, a refused key). Never guessed. The engine asks `GET <server>/api/v1/account` with the worker key
   and the installation ID (as GarlicSaves' own GarlicTransfer does, electron/priority_queue.cjs): at start-up, after a
   sign-in, then at most every 6 hours (15 minutes after a check that got nothing). Of its answer only `username` and
@@ -2960,7 +2960,7 @@ built-in key. `state.garlic` says where things are:
   or under `account`, `user` or `data`; a `supporter_until` still to come with no `supporter` counts), and taken from the
   sign-in's own answer too when it carries them. A check that gets nothing keeps what was known of the account. Its answer never marks the key refused, starts a rate limit or counts in
   `state.garlicHealth`. The page asks for nothing: it reads `state.garlic`. Priority is the account's: GarlicSaves
-  gives no code for an app to send, so Save Garage has no field for one. 1.59.3 (GitHub #348, a Priority account whose
+  gives no code for an app to send, so CloudSix has no field for one. 1.59.3 (GitHub #348, a Priority account whose
   requests to GarlicSaves hang, so the check never answers): what GarlicSaves last said is kept with the sign-in in
   `config.json`, as `garlicSaves.priority`: `{"supporter": true | false, "supporterUntil": <Unix seconds> | null,
   "checkedAt": <Unix seconds>, "username": "<the stored sign-in's>"}`, nothing else (no key). While nothing has been
@@ -2968,7 +2968,7 @@ built-in key. `state.garlic` says where things are:
   is one, otherwise (and for false) for 7 days after `checkedAt`. A fresh answer replaces it; Sign out, a new sign-in,
   or an answer naming another account drops it.
 - `prioritySource` (1.59.3): where `priority` came from, for the Sign in step's Show details: `check` (GarlicSaves said
-  so since Save Garage started: the account check or the sign-in), `kept` (remembered, `priorityAt` the Unix time it
+  so since CloudSix started: the account check or the sign-in), `kept` (remembered, `priorityAt` the Unix time it
   was said), `unknown` (nothing said and nothing remembered: the cards then say "GarlicSaves is very busy right now",
   not that the free queue is closed, and don't claim Priority either), or `null` without a stored sign-in, with a
   development key or a refused key.
@@ -2994,7 +2994,7 @@ built-in key. `state.garlic` says where things are:
   after `expires_in` or 10 minutes, or GarlicSaves said so), `refused` (GarlicSaves turned the sign-in down),
   `bad_link` (a sign-in link that isn't an http or https address), `redirected` (1.60.0: a 3xx but 304, from something
   on the network such as a Wi-Fi login page, a VPN or proxy, a security suite's web protection or a DNS filter; never
-  followed, so the device code never goes to another host), `bad_answer` (an answer Save Garage doesn't
+  followed, so the device code never goes to another host), `bad_answer` (an answer CloudSix doesn't
   understand), `not_saved` (`config.json` couldn't be written), `tls_revocation_check` (1.57.0: Windows' curl couldn't
   check the certificate's revocation, see below) or `internal`.
   `detail` (1.56.0, GitHub #190), with `unreachable`, `redirected` and `tls_revocation_check` only: what curl did, for **Show details** and the terminal. Lines
@@ -3005,7 +3005,7 @@ built-in key. `state.garlic` says where things are:
   A save job that meets a redirect ends with `garlic_redirected`.
 
 `POST /api/signin` runs the flow in the background, and only it: no timer, retry, status check or page load asks
-GarlicSaves for a code (1.59.0). It runs: `POST <server>/api/v1/device/code` with `{"name": "Save Garage"}`
+GarlicSaves for a code (1.59.0). It runs: `POST <server>/api/v1/device/code` with `{"name": "CloudSix"}`
 (nothing about the computer), which must answer a `device_code`, a `user_code` (letters, digits, spaces and hyphens, at
 most 32), a `verification_uri` (an `http` or `https` address, ASCII, with a host and no user name) and, optionally, the
 numbers `expires_in` (1 to 86,400 s) and `interval` (0 to 3,600 s). Then `POST <server>/api/v1/device/token` with
@@ -3015,13 +3015,13 @@ up to two missing answers or 5xx in a row are tried again, and an HTTP 2xx with 
 `worker_key` (16 to 512 printable characters without spaces, quotes or backslashes) and an `installation_id`, and may
 carry a `username`. Anything else ends the sign-in with the error above. Only those three fields are kept; nothing else
 GarlicSaves answers is logged or shown. These requests go without a worker key, through the same curl, proxy and
-User-Agent as every other GarlicSaves request (`SaveGarage/<version> (+https://github.com/NotHGM/save-garage)` since
+User-Agent as every other GarlicSaves request (`CloudSix/<version> (+https://github.com/NotHGM/save-garage)` since
 1.56.0, GitHub #190; curl's own before); the key and the request bodies go to curl on its standard input, not on
 its command line.
 
 The proxy is `config.json`'s `"proxy"`, else the one the environment sets for the server's scheme, as curl picks it:
-`https_proxy` (or `HTTPS_PROXY`) for GarlicSaves. Before 1.56.0 Save Garage fell back to `http_proxy` for an HTTPS
-server, which curl itself never does, so with only `http_proxy` set Save Garage went to that proxy while curl in a
+`https_proxy` (or `HTTPS_PROXY`) for GarlicSaves. Before 1.56.0 CloudSix fell back to `http_proxy` for an HTTPS
+server, which curl itself never does, so with only `http_proxy` set CloudSix went to that proxy while curl in a
 terminal reached GarlicSaves directly (GitHub #190). curl honours `NO_PROXY` either way.
 
 The sign-in is stored as `"garlicSaves": {"workerKey", "installationId", "username"}` in `config.json` in the data
@@ -3079,7 +3079,7 @@ out of it the same way before it is sent.
 
 ## A save's own name and note (1.58.0, GitHub #306)
 
-A short name (at most 40 characters) and a note (at most 200) for a save, kept only in Save Garage on this computer, in
+A short name (at most 40 characters) and a note (at most 200) for a save, kept only in CloudSix on this computer, in
 `<data>/slot-notes.json` (engine/slotnotes.py), never written into the save: the game's load menu keeps showing the
 mission name. Plain text: control characters become spaces and runs of white space one space; the page escapes it
 wherever it shows it.
@@ -3146,7 +3146,7 @@ while a file is open on its own every other client is refused.
   a file edited on its own (its `id` from `/api/local-library`), a download with its backups and recovered copies
   (`<date>` with a PS5 chosen, `<console>/<date>` before), or one recovered copy (`<date>/<copy>` or
   `<console>/<date>/<copy>`), and answers `{"ok": true, "state": …}`. What was open from it is closed first. Only an
-  entry the lists above offer is deleted, and only when its folder is inside Save Garage's data folder with no symlink
+  entry the lists above offer is deleted, and only when its folder is inside CloudSix's data folder with no symlink
   or junction on the way. Refused, with nothing deleted: `bad_slot` (any other id), `busy` (while a job runs);
   `delete_failed` when the folder can't be removed (a file in use).
 - `POST /api/local-open?name=SARC0001` (or `memory.dat`) with the decrypted file as `application/octet-stream`, up to
@@ -3178,7 +3178,7 @@ them. The save keeps its own mission title on the PS5. The job copies
 the download into a recovery copy in its `recoveries` folder, keeps the save's own file as `before-recovery` (Undo all
 edits puts it back) and makes the copy the open download; its `recovery-source.json` says what it was made from and when
 (`created`, Unix time). The three newest copies of each download are kept, by that time. A recovery cut short by closing
-Save Garage leaves a `.recovery-*` working copy in the console's sessions folder, which the next recovery, or choosing the
+CloudSix leaves a `.recovery-*` working copy in the console's sessions folder, which the next recovery, or choosing the
 PS5 while no job runs, takes out. After a restart, the recovery in use (`active-recovery.txt`) comes back as a download
 does: within `RESTORE_HOURS` (6) of when it was made, not once its download was sent back, and not from a download used
 again (pull request #33); otherwise the latest download decides. 1.60.0: the latest download kept whole (`orig/`) with a
@@ -3197,7 +3197,7 @@ its originals the first time) and the edited library its manifest: `null` while 
 changed; `?verifyBackup=1` checks everything again. Sending back, Undo all edits (the originals only) and a recovery
 check it first and end with `incomplete_backup` when it fails.
 
-Errors: `invalid_recovery_file` (not a decrypted story save Save Garage can open, too large, or a crossing without
+Errors: `invalid_recovery_file` (not a decrypted story save CloudSix can open, too large, or a crossing without
 `confirmTypeChange`), `incomplete_backup`, `recovery_import_failed` (the save didn't check out once the file was in it;
 nothing changed), `recovery_interrupted` (cancelled, or what was open changed, during the job), `selection_changed`,
 `bad_slot` (a save, download or saved file that isn't there), and `recover_not_decrypted` (1.60.0: a save of the download
@@ -3208,7 +3208,7 @@ not decrypted yet; its decrypt is started, as `POST /api/decrypt-slot` starts it
 `state.update` is what engine/updater.py reports (README.md, "Updates", tells users the same):
 
 - `auto`: the "Update automatically" setting (`autoUpdate` in `config.json` in the data folder, on unless it is
-  `false`). While it is on, Save Garage checks `https://api.github.com/repos/NotHGM/save-garage/releases/latest` at
+  `false`). While it is on, CloudSix checks `https://api.github.com/repos/NotHGM/save-garage/releases/latest` at
   start-up and every 6 hours; while it is off, only `POST /api/update/check` does, and nothing is downloaded or
   installed.
 - `mode`: `install` for a release build the updater may update, `notify` for anything else, which only shows that a
@@ -3220,7 +3220,7 @@ not decrypted yet; its decrypt is started, as `POST /api/decrypt-slot` starts it
   copy doesn't install: notify mode, automatic updates off, or a version needing a new Python runtime, `error`
   `runtime`, not downloaded again), `failed` (`error` says why) or `check_failed` (GitHub couldn't be read; `error`
   `check_failed`).
-- A desktop app's folder (`Save Garage.exe` and `app`, no `Start Save Garage.bat`) updates like the Windows zip, from
+- A desktop app's folder (`CloudSix.exe` and `app`, no `Start CloudSix.bat`) updates like the Windows zip, from
   the same file: only `app` is replaced, never the program. A release whose `build.json` has a `shellMin` newer than
   the running app (`SAVEGARAGE_SHELL`) is `available` with `error` `runtime`, like one that needs a new Python runtime.
 - `current` is this version, `latest` the newest one found. `notes` is the GitHub release page of `latest` (or of this
@@ -3245,7 +3245,7 @@ release key pinned in engine/updater.py, the build's file matches its SHA-256 th
 that version, and the archive passes the unpacking checks. Otherwise `status` is `failed` with `error`: `unsigned`
 (no signature or no list), `bad_signature`, `bad_version` (a list for another version, or a malformed one),
 `no_asset` (no file for this build), `bad_checksum`, `too_large` (over 100 MB, or unpacking to more than 400 MB),
-`bad_archive` (a link, device, absolute path, `..` or a file outside its `SaveGarage` folder), `bad_package` (not
+`bad_archive` (a link, device, absolute path, `..` or a file outside its `CloudSix` folder), `bad_package` (not
 this build, or files missing), `network` (the download didn't finish), `disk`, `install_failed` (cut short twice),
 `start_failed` (the new version didn't answer `/api/state` within 90 s, or stopped before it did, so the old version
 was put back) or `internal`. A version that didn't start or couldn't be installed (`start_failed`, `install_failed`)
@@ -3268,7 +3268,7 @@ then writes only that row's flag. An equip is refused with `kept_elsewhere` as b
 
 `GET /api/item-code?code=<code>` (1.57.0, engine/itemcode.py) says what an item code is, without a save: the code is 8
 hexadecimal digits with or without `0x`, an internal name (hashed with joaat, lower case, such as
-`garment_costumeanimal_mr1_004_003_006`) or a model name Save Garage lists pieces under (such as
+`garment_costumeanimal_mr1_004_003_006`) or a model name CloudSix lists pieces under (such as
 `hairlob_fr1_040_straight_l09`). It returns `{input, hash, via: hash|name|model, internal, known, name, kind, cat, slot,
 slotName, who, route, proven, seen, tags, worn, outfits, trunk, why, reason, source, barberKind, noLucia, others}`.
 `route` is the existing way that adds it: `barber` (the Barber's `barber` edit), `wardrobe` or `weapons` (the `items`
@@ -3309,7 +3309,7 @@ Nothing is written; the page stages the change through the route's own edit and 
   carries `"spec": "police"` (1.58.0). `code` is SGV2 (1.57.0); `length` is its length, `tablesLength`
   the SGV2 code without a build to start from, `plainLength` every hash whole. Nothing is written. Since truckcode-160
   the body may carry `"garage"`, the page's Garage edit as Save sends it: each car is then exported as that edit leaves
-  it (garage.apply, nothing kept), so a car changed in Save Garage (a Studio merge, a livery, a part) is shared with the
+  it (garage.apply, nothing kept), so a car changed in CloudSix (a Studio merge, a livery, a part) is shared with the
   changes. The reply's `edits` is `null` (no edit), `"applied"`, or the code the edit is refused with; a car carries
   `withEdits: true` when the edit changes its code, or `editsLeftOut: "<code>"` when it is shared as the save holds it
   (the edit refused, or the edit takes the car out of its garage spot).
@@ -3321,7 +3321,7 @@ Nothing is written; the page stages the change through the route's own edit and 
   `share_base_changed`, `share_unknown_model`). Per car, `summary` is what the page shows (`plate`, `placeholder`,
   `appName`, `name`, `words`, `rows`, `parts` (mod slots the parts fill), `installed`, `upgrades`, `trunk`), `check` the
   catalogue's view (`label`, `class`, `tag`, `variant` (a standout or look the preset names), `edition`) and `refused`
-  what Save Garage refuses it with against this save (`share_edition_missing`, `share_tracker`, `share_wrong_part` (a mod
+  what CloudSix refuses it with against this save (`share_edition_missing`, `share_tracker`, `share_wrong_part` (a mod
   row of another model's slot), `share_foreign_row`,
   `model_held_back`, `share_edition_car`, ...). `notes` (1.58.0) is what the import card says before the car goes in:
   `{"kind": "livery_other", "word", "name", "from"}` for a livery that is another model's (such as a police department's
@@ -3398,7 +3398,7 @@ PS5 save without its container is packed under the header of the save it replace
 name and display name. Each save of `state.xboxCloud.saves` has `replaced` (`{"from", "slot", "title", "replacing"}`)
 while the editable copy holds a save put there, until the next download.
 
-**The last download** is kept in the data folder (`xbox-cloud/downloads/<time>`). When Save Garage starts, and after a
+**The last download** is kept in the data folder (`xbox-cloud/downloads/<time>`). When CloudSix starts, and after a
 sign-in (that account's only), the newest complete one whose backup still verifies is the current batch again, with
 `state.xboxCloud.restored: true`; Open download directory opens it. Each save has `savedAt`, the time the game wrote into
 the save's own header (0x20, ISO 8601 in UTC), and `cloudAt`, when the console last stored the container in the cloud

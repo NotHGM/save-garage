@@ -32,7 +32,7 @@ class Steps(unittest.TestCase):
     def test_pair_pictures_and_traps(self):
         pair = between('function viewPair()', '\n  }\n')
         self.assertIn('st3Menu(PS5_MENU_TRANSFER)', pair)
-        self.assertIn("st3Pick('Save Garage Pairing')", pair)
+        self.assertIn("st3Pick('CloudSix Pairing')", pair)
         self.assertIn('That’s expected: the pairing has already happened.', pair)
         self.assertIn("helpLink('connect', 'not-listed'", pair)
         self.assertIn('IS_WIN', pair)               # Private network, on Windows only
@@ -49,7 +49,7 @@ class Steps(unittest.TestCase):
         tp = between('function panelTeleport(s)', 'function tpFromDraft(')
         self.assertLess(tp.index('data-tpm-host'), tp.index('id="tp-read"'))
         self.assertIn('data-keep="tpRisk"', tp)
-        fix = between('function panelFix()', '// ---- Support Save Garage')
+        fix = between('function panelFix()', '// ---- Support CloudSix')
         self.assertIn('data-act="fix-go"', fix)
         self.assertIn('Open the fix', fix)
 

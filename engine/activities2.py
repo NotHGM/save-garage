@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Activity lines of the 100% checklist (Save Garage feature module): races, race challenges, shooting ranges, video
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Activity lines of the 100% checklist (CloudSix feature module): races, race challenges, shooting ranges, video
 games, pool, mini golf, drone time trials and Bret's target decks. Hoops are in hoops.py, vehicles in
 vehicles_compendium.py.
 
@@ -127,7 +127,7 @@ THE MEDAL SCALE (highestmedal, u8; shooting ranges and race challenges share it)
               shootingrange{bronze,silver,gold}medals 42 each and totalmedals 126 = 42 x 3 (Griffin 54 = 18 x 3,
               Rodgers 72 = 24 x 3, matching the Rodgers page's 'MEDALS 0 / 72'). Every other highestmedal row holds
               0 or 1, in VIC and in all of the owner's saves; VIC's 125 at 1 are the missions passed and its one flown
-              drone route (highestmedal.-/air_drone). So gold is 4, not 3: Save Garage 1.36 and
+              drone route (highestmedal.-/air_drone). So gold is 4, not 3: CloudSix 1.36 and
               earlier wrote 3 (silver) while counting gold. read() counts those rows as silver, and 'full' raises them
               to 4 and the counters to their recount without counting them twice.
 
@@ -202,10 +202,10 @@ SHOOTING RANGE RECORDS (ContentPools ba7a26ca, 1.51.0; from pull request #128 by
               as on the range". In the same test the reward gun did NOT unlock at first ("but the gun isn't unlocked"):
               one range (Cops and Robbers, Rodgers) had no pool in his save, so it was skipped. Once he completed that
               range in the game, the gun came ("I completed the cops and robbers, and it unlocked the gun", #117, 6 Dec
-              2026), so the golds Save Garage wrote count towards it. The silver and gold finishes then unlocked in the game once he
+              2026), so the golds CloudSix wrote count towards it. The silver and gold finishes then unlocked in the game once he
               started and failed a challenge at each range ("If the wraps aren't unlocked, you just need to go and fail a
               challenge at each range", #117, 6 Dec 2026): the game hands them out itself, nothing written for them.
-              .88888 (PS5, Discord, 6 Dec 2026) confirms the map icons: after Save Garage's golds every course shows a
+              .88888 (PS5, Discord, 6 Dec 2026) confirms the map icons: after CloudSix's golds every course shows a
               gold medal on the map (3-Point Range: Beginner, Intermediate and Advanced), while the gun shop still had
               the Griffin exclusive Pocketblast DSG locked ("Get gold in all Griffin ranges"). So the page says: the
               range rewards (the exclusive guns and the silver and gold finishes) unlock in the game once a challenge
@@ -219,7 +219,7 @@ SHOOTING RANGE RECORDS (ContentPools ba7a26ca, 1.51.0; from pull request #128 by
                 so a save played on after an earlier edit gets the courses of the ranges opened meanwhile; a range never
                 opened still has no pool, and nothing can be written for it until it is opened in the game.
               * Map icons: in the two independent game-written gold saves (VIC, saves/SARC0001) all 12 pools hold every
-                course's pairs, while Save Garage's gold saves hold 0 to 3 pools without pairs; no other range-keyed
+                course's pairs, while CloudSix's gold saves hold 0 to 3 pools without pairs; no other range-keyed
                 difference was found (Discovery, ScriptContentPersistent). Settled: with the pairs written (1.51.0's
                 Apply again) the map shows gold on a PS5 (sauronshotdogs, #117, 6 Dec 2026; .88888, Discord, 6 Dec
                 2026: gold medal icons on every course).
@@ -261,7 +261,7 @@ COURSE MEDALS (1.60.0, Discord FR 1581187025015414844, johnnycagejc3: "set the s
               course reads gold with its records, the game gives it when a range challenge ends, even a failed one,
               so it isn't written (rangerewards.py THE HILLINGER M306 TMR).
 
-RANGE CHEATS (1.60.0, GitHub #366: Save Garage's gold wrote the medals but not the three range cheats, and replaying a
+RANGE CHEATS (1.60.0, GitHub #366: CloudSix's gold wrote the medals but not the three range cheats, and replaying a
   course that already reads gold wins no new medal, so the game never checks them again)
   cheats      Max Ammo (unlock 9dee5781, tracker 69ea7515), Infinite Ammo (3adb11e6, ab40ebc9) and No Reload (813bb5b8,
               45114a22), from cheatdata.py (EizoVoid's mapping). The game's text: 'Win 25 bronze / silver medals or higher
@@ -273,10 +273,10 @@ RANGE CHEATS (1.60.0, GitHub #366: Save Garage's gold wrote the medals but not t
   writes      after any shootingranges write, each cheat whose story000 counter reads 25 or more is unlocked as
               challenges.apply_cheats unlocks one (state |= 2, its tracker completed); a cheat already unlocked is left
               as it is and none is ever locked (a lowered medal keeps them). The story marker isn't touched. A save
-              that already reads 25 or more but lacks a cheat (Save Garage's gold before 1.60.0) gets it from the same
+              that already reads 25 or more but lacks a cheat (CloudSix's gold before 1.60.0) gets it from the same
               write, so reapply.py offers the line again. A save with no cheat trackers at all writes the line alone; a
               cheat list in a layout apply_cheats refuses leaves the line's write standing and logs it skipped.
-  risk        experimental: EizoVoid tested the same unlock on a PS5 for these three among his 61, but Save Garage's own
+  risk        experimental: EizoVoid tested the same unlock on a PS5 for these three among his 61, but CloudSix's own
               cheat unlock isn't confirmed on a PS5 yet (research: mixed reports).
 
 POOL OPPONENTS DEFEATED 0/5 (pool; per-venue flag meaning inferred)
@@ -330,7 +330,7 @@ DRONE TIME TRIALS COMPLETED 0/42 (drones; the page writes 'full', TESTED ON A PS
   writes      found = true; completionstate 3 where lower (bits added); attempts >= 1; routescompleted per venue and the two
               story counters raised to the recount of found venues and completed routes (never lowered, so a counter
               an earlier 'counter' pick filled is not added to); the routes' pool pairs (above). Best times are left at
-              0 (no par times are known, and Save Garage doesn't make up times). The venue fees as paid:
+              0 (no par times are known, and CloudSix doesn't make up times). The venue fees as paid:
               unlock_story000_drone_racing_payment_<venue>_paid -> state | 2 for the 14 venues (THE UNLOCK LISTS).
   limits      the next route opens only after the one before was flown under its par time (a player's test with
               invented best times kept route B locked), and the trophy (Top Fun, 'Win a drone race at each Top Fun
@@ -385,7 +385,7 @@ THE UNLOCK LISTS (CodeSaveBlocks 6df5d2cf / 7f587594, read with weaponunlocks._l
   checked     on merge of pull request #97 (Flailes), against the owner's saves: all 32 entries are in the lists of
               every save, only ever at 0 or 2; the game raised the race series from 1 to 4 of 5 and the race
               challenges from 1 to 7 of 9 at once between two early saves; the arcade entries of the two games played are 2 and the two never played 0 in every
-              game-written save; a save Save Garage marked at 'full' had Bang For Your Buck and Time Jackers Rewind
+              game-written save; a save CloudSix marked at 'full' had Bang For Your Buck and Time Jackers Rewind
               started with their entries still 0 (the locked menu this fixes); the VIC 100% save has all 32 at 2 and
               unlock_racing_others at 0.
 
@@ -405,7 +405,7 @@ EXTRAS (choice['extras']: off unless named)
   pooltables      tablecompleted.<table> at the 17 tables; all 17 were false in a save with 6 tables played.
   golfchallenges  coursecompleted and <81ec0283> for dinogolf, leaflinksgolf and mounthailesgolf.
   eris            challengescompleted.basketball (bool): the basketball page's Eris challenge.
-  gamestats       invented play times, kills, shots and earnings. Save Garage doesn't make up stats.
+  gamestats       invented play times, kills, shots and earnings. CloudSix doesn't make up stats.
   never written   map entries of activities (Discovery FlagState 0xC0 and a Discovered name for golf, races, trials,
                   stunt routes, pool tables and drone venues): a PS5 load reset them to 0x80 and dropped the names.
                   1.51.0, pull request #128 (NexusRisen): 63 activity blips (13 ranges, 13 race trials, 7 race hubs,
@@ -836,7 +836,7 @@ def _range_cheats(b):
         if not _has_cheat_set(s):
             return b, []
         return b, [{'what': 'range_cheats', 'skipped': 'cheats_layout', 'confidence': 'experimental',
-                    'label': 'Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows',
+                    'label': 'Range cheats not unlocked: the save’s cheat list isn’t in the layout CloudSix knows',
                     'cheats': [challenges.BY_UNLOCK[u][0] for u, _ in due]}]
     medal = {fl.hexid(u): m for u, m in due}
     return out, [dict(x, source='shootingranges', medal=medal.get(x.get('id')), at=RANGE_CHEAT_AT, confidence='experimental')

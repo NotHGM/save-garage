@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Builds ui/map/minimap.bin.gz, the Map and Night looks' picture of Leonida: the game's own pause-map shapes (land by
 kind, the shallow sea, rivers and canals, runways, every road at its real width by class, rail, and every building's
 outline with its roof height). Do not edit the output.

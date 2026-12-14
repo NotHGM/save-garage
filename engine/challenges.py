@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Complete challenges (Save Garage feature module).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Complete challenges (CloudSix feature module).
 
 THE 212 SAVED CHALLENGES (section 3000010d Challenges: codeVersion + savedChallengeSets[11])
   * 8 sets x 10 = the 80 challenges of the CHALLENGES menu, in menu order (category order is alphabetical, as on
@@ -86,7 +86,7 @@ CHEATS (read_cheats, apply_cheats: the Completion tab's cheat list)
   CodeSaveBlocks section, or one of the 62 ids or the marker isn't in them exactly once), not_editable (a record of
   another set in 'cheats'), unknown_challenge, bad_request, verify_failed.
   RISK: experimental; EizoVoid tested the 61-cheat unlock on a PS5, while Super Jump (0x5469bc9c,
-  unlock_cheat_player_jump_super) and Save Garage's own run haven't been tested on a PS5 yet.
+  unlock_cheat_player_jump_super) and CloudSix's own run haven't been tested on a PS5 yet.
 """
 import json
 import re

@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Heist prep (Save Garage feature module, shown in the Completion tab's Experiments): a read-only readout of the bank
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Heist prep (CloudSix feature module, shown in the Completion tab's Experiments): a read-only readout of the bank
 and airport heist boards, and two experimental writes: the number of cell towers rigged in Hidden Charges (issue #123),
 and a Story fix, Monty's intel from The Missing Link (issue #13).
 

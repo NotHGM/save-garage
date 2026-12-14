@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Add the guns a character doesn't have yet, built the way the game writes a gun it gives you (Save Garage feature
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Add the guns a character doesn't have yet, built the way the game writes a gun it gives you (CloudSix feature
 module, shown on the Ammo tab).
 
 WHAT IT CHANGES (inventory section d3f59a5e, Lucia's inventory 0 and Jason's inventory 1 only)
@@ -159,7 +159,7 @@ WHERE ADDED GUNS GO (1.53.0, PS5 test rounds 1 to 4 of 6 Dec 2026). The weapon w
   carries: weapons-list rows whose Locations is the character's InventoryId (two handguns, AttachPoints 2 and 3; at most
   one long gun on the back, 9 or 10; melee, thrown weapons, tools). Every other owned gun has Locations 0 (7,538 rows in
   154 saves) and is kept in the car's trunk; a gun the game sells you lands there too (47 of the 48 bought between
-  A5as_mod and A6a). Save Garage writes an added gun the same way, so in rounds 1 and 2 the owner found none in the
+  A5as_mod and A6a). CloudSix writes an added gun the same way, so in rounds 1 and 2 the owner found none in the
   wheel. Round 4: Jason's added Duke 1922 and Girardi Super400 were in the car's trunk, and the game's autosave of 21:35
   shows the Duke taken from the trunk and holstered (AttachPoints 2, Locations his InventoryId), as the game writes a
   gun the player carries. The added frag grenade and sticky bomb (thrown weapons, which the game writes carried) were in
@@ -181,7 +181,7 @@ NEW IN 1.55.0 (experimental, not tested on a PS5; NEW_155, read() marks each 'ne
     weapons-list row's DamageModes and $0x73d707b5 are the values every game-written row of them holds
     (gundata.THROWN_COLUMNS; the grenade and sticky bomb keep 0 and 0).
   * finishOnly is now only about the eight guns earlier versions added with a finish (gamekits.FINISH_ONLY_BEFORE): a
-    Goodwin LMG 6 holding only Francisco's kit is how the story gives it, not an old Save Garage edit.
+    Goodwin LMG 6 holding only Francisco's kit is how the story gives it, not an old CloudSix edit.
 
 ONE FITTED PER SLOT (1.56.0, GitHub #199). "Every extra part" wrote each part not fitted, so about 150 slots per
   character ended up holding parts with none fitted, a shape no game-written save has (gungear.py WHAT THE GAME WRITES:
@@ -328,7 +328,7 @@ LEGENDARY = {k: e for k, e in _legendary_table().items() if k not in weaponaward
 ADD_WORKING = True                  # 1.53.0: an added gun works, from the car's trunk (WHERE ADDED GUNS GO)
 ADDED_TO = 'trunk'                  # where the game keeps an owned gun a character doesn't carry
 LEGENDARY_WORKING = True            # 1.53.1: back, written equipped (vyriith's PS5 test, LEGENDARY WEAPONS EQUIPPED); withdrawn in 1.52.0
-# legendary / standout weapons seen in the game on a PS5 after Save Garage wrote them: kit -> who tested it
+# legendary / standout weapons seen in the game on a PS5 after CloudSix wrote them: kit -> who tested it
 PS5_TESTED = {0x555e2464: 'vyriith', 0xb45b016e: 'vyriith'}     # the Little Friend W-10 and Lyle's H&L .38 (7 Dec 2026)
 STANDOUT = weaponawards.AWARDS      # 1.53.1: kit -> (award id, gun, kit slot), from the game's award catalogue (STANDOUT WEAPONS)
 # 1.56.0: the story kits among them (STORY WEAPONS AS STANDOUTS, tools/gen_weaponawards.py STORY_KITS): the story gives them
@@ -526,7 +526,7 @@ _SHOP_KITS = {J(n): n for n in gamekits.RECIPES}
 
 def _finish_only(view):
     """Guns the character holds (its row at slotid_owned_weapons_0) that the shop sells with a default kit (gamekits.RECIPES)
-    but that have kits and none of them is that default kit: the shape Save Garage's More guns wrote before 1.53.0 (one
+    but that have kits and none of them is that default kit: the shape CloudSix's More guns wrote before 1.53.0 (one
     finish, no parts), which didn't show in the game on a PS5 (gamekits.py). Only read, never changed here:
     [{'id', 'label', 'kind', 'name', 'finish'}], 'finish' the finish's hash when it is the one the old recipe wrote."""
     by_parent = {}

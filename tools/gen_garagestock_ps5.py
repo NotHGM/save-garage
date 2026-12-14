@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Adds to engine/garagestock.py the builds of the garage_seen models no save and no stock build has a record for, from
 the standouts someasshole (the TwistIt handoff) confirmed in the game on a PS5 (1.51.0 coverage pass).
 
@@ -11,7 +11,7 @@ SixNG (GPL-3.0) reads from the owner's copy of the game (vehicles.json); only th
 --check  build and compare with engine/garagestock.py; exit 1 when they differ (nothing written)
 
 WHICH CARS: PS5_TESTED, the ten standouts the TwistIt handoff says were confirmed in the game on a PS5, and of those only
-the ones whose model Save Garage could not add without "experimental" (a garage_seen model with no garagedata donor and
+the ones whose model CloudSix could not add without "experimental" (a garage_seen model with no garagedata donor and
 no garagestock build: it would go in without a record, no_parts_record). The others already have a build, so nothing
 changes for them. That leaves the Thicc Esskey, for the Esskey (Bikes). The other recipes of record-less models (the
 Jugular, '82 Ruiner, '85 Emperor, '86 Rancher, '70 Reclaimer) were never tested on a PS5 and stay out: a build here
@@ -24,7 +24,7 @@ WHAT IS CHECKED, PER CAR
     part and in order (vehicles.json: a named part is joaat(<name>)), so the list is the game's, not an editor's;
   * no tracker word or tracker item and no upgrade word (nitrous and the three tokens gen_garagedata.py strips) is in it.
 WHAT IS LEFT OUT OF THE PARTS: the marker 0x41c9fac3, as from every stock build.
-WHAT SAVE GARAGE WRITES: the model's base spec and item, these parts and V_PRESET 0 (preset 0 here), the way Save
+WHAT CloudSix WRITES: the model's base spec and item, these parts and V_PRESET 0 (preset 0 here), the way Save
 Garage writes the PS5-tested Enforcer Coquette (garage.py POLICE VARIANTS); config 0, as no game configuration hash is
 known for it (the standout picker of pull request #92 keys standouts by preset, which no row here carries).
 """

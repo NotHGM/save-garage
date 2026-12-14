@@ -316,7 +316,7 @@ class RealCurl(unittest.TestCase):
             self.assertEqual(headers.get('X-Worker-Key'), 'w' * 40)
             self.assertEqual(headers.get('X-Installation-Id'), 'inst-357')
             if hasattr(garlic, 'CLIENT_HEADER'):    # 1.59.4's X-Client, once that is in: on the upload's requests too
-                self.assertTrue(headers.get(garlic.CLIENT_HEADER, '').startswith('SaveGarage'))
+                self.assertTrue(headers.get(garlic.CLIENT_HEADER, '').startswith('CloudSix'))
         self.assertEqual(json.loads(seen[0][3]), {'filename': 'sdimg_sce_sdmemory', 'total_size': 40, 'chunk_size': 16})
         self.assertEqual(seen[0][2].get('Content-Type'), 'application/json')
         self.assertEqual(b''.join(b for _m, _p, _h, b in seen[1:4]), PAYLOAD)

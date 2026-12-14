@@ -1,8 +1,8 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 # The police part lists and the Tempesta rows below are adapted from Neon Tide (NeonTideVI/neon-tide, commit a0e5b85,
 # neon-save-editor/src/builds.rs POLICE and MOD_ROWS, and vehicles.rs SERVICE), Copyright the Neon Tide contributors,
 # GNU GPL-3.0-or-later. See CREDITS.md.
-"""Police looks for the Garage: the game's own patrol-car parts on a normal car (Save Garage feature data, engine only;
+"""Police looks for the Garage: the game's own patrol-car parts on a normal car (CloudSix feature data, engine only;
 used by garage.py). Tested on the owner's PS5 (1.45.0 build, confirmed 3 Dec 2026) on a save with Randy's "¡Dale
 Mamba!" done. A player's PS5 (Discord, 1.49.0) showed his Police '19 Buffalo with a tracker that no mod shop would take:
 its patrol list below holds the integrated tracker word 0x3a402c7e, and the Tempesta's rows the advanced tracker row
@@ -17,7 +17,7 @@ WHAT A POLICE CAR IS IN A SAVE (what Neon Tide found, read from its code and cha
   like any other) and a few unnamed police parts (POLICE_MARKERS are in every police list Neon Tide read). Neon Tide
   read the full part list of two patrol cars the game itself put on the street and that a player drove in a save: a
   Pegassi Tempesta (128 parts, the Vice Beach patrol car) and a '19 Bravado Buffalo (157 parts). Those two lists are
-  the data here. One part of the Tempesta's list (0xbcd8a25f, advanced_tracker) is one Neon Tide and Save Garage leave
+  the data here. One part of the Tempesta's list (0xbcd8a25f, advanced_tracker) is one Neon Tide and CloudSix leave
   out of every record they build (garage.OMITTED_PARTS), and since 1.50.0 the '19 Buffalo's integrated_tracker too.
 
   Neon Tide offers two ways to add one, and says what each did on a PS5 (CHANGELOG 0.5.10 to 0.5.18):
@@ -33,9 +33,9 @@ WHAT A POLICE CAR IS IN A SAVE (what Neon Tide found, read from its code and cha
     Tempesta has under it (_MOD_ROWS) and gives the record a number of its own (bytes 24-25), and says "added
     Tempestas can be tuned".
 
-WHAT SAVE GARAGE DOES WITH IT (garage.py, add with "police": true, only with "experimental": true)
+WHAT CloudSix DOES WITH IT (garage.py, add with "police": true, only with "experimental": true)
   The police look, the way Neon Tide 0.5.18 builds it, parked in a garage spot like any added car: the model's normal
-  spec, item and configuration, the patrol car's part list (police_parts) in a garage-form record with Save Garage's
+  spec, item and configuration, the patrol car's part list (police_parts) in a garage-form record with CloudSix's
   plate, and under the car the rows a game-made car of that model has where they are known (the Tempesta's, _MOD_ROWS),
   else the model's usual base wear and trunk rows. The police build (police spec) is NOT offered: Neon Tide's own PS5
   test says it takes no fuel and no mods, which is the very complaint ("can't customize") the Garage is fixing, and its
@@ -43,7 +43,7 @@ WHAT SAVE GARAGE DOES WITH IT (garage.py, add with "police": true, only with "ex
 
   Only models with both a police part list here and a model in garagedata.MODELS are offered: the Tempesta and the
   '19 Buffalo. Anything else is refused with no_police_build. It is Neon Tide's method, and its parked-in-a-garage
-  form is Save Garage's; the owner's PS5 showed both cars with the look and fuelled on an end-of-story save.
+  form is CloudSix's; the owner's PS5 showed both cars with the look and fuelled on an end-of-story save.
 
 0x4e72e665 (Helm board gta-main-40, 2 Dec 2026)
   The row a jailbroken player's save holds under item 0x4e72e665, with a record that names model 0x734c5e50, is not a

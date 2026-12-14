@@ -160,7 +160,7 @@ def interactive_console():
 
 
 def configured_host_name():
-    value = os.environ.get("DT_HOST_NAME", "Save Garage").strip()
+    value = os.environ.get("DT_HOST_NAME", "CloudSix").strip()
     try:
         encoded = value.encode("ascii")
     except UnicodeEncodeError as exc:
@@ -295,7 +295,7 @@ def advertise(sock, console_ip, after=0.0):
             time.sleep(min(1.0, max(0.0, until - time.monotonic())))
             if LAST_SEARCH[0] and LAST_SEARCH[0][0] == console_ip:
                 return
-        print(f"[ddp] no search from the PS5 in {after:g} s: announcing Save Garage to {console_ip} "
+        print(f"[ddp] no search from the PS5 in {after:g} s: announcing CloudSix to {console_ip} "
               f"from {local_ipv4_toward(console_ip) or 'this computer'}", flush=True)
     while True:
         time.sleep(1.0)
@@ -327,7 +327,7 @@ def announce_delay():
         return 0.0
 
 
-# Linux (linuxsend-160, Discord, 1.59.5): "The PS5 finds Save Garage at the download part but won't find it at the send
+# Linux (linuxsend-160, Discord, 1.59.5): "The PS5 finds CloudSix at the download part but won't find it at the send
 # back part", on two Linux PCs, while Windows on the same network and PS5 sends back. Nothing in the search listener
 # changed from 1.58.0 to 1.59.5 (UDP 1006 on 0.0.0.0 with SO_REUSEADDR, as before), and the 1.59.5 Linux build answers a
 # broadcast search; a download only sends to the PS5 (no inbound packet), a send-back needs the PS5's search broadcast
@@ -1181,7 +1181,7 @@ def v4_fallback_due(sock, address, stamp, seconds):
     print(f"[compat] no data connection {int(seconds)} s after the IPv6 answer: this try ends, and the next answer "
           "gives this PC's IPv4 data address", flush=True)
     try:
-        sock.shutdown(socket.SHUT_RDWR)  # the try ends: the PS5 asks again (or the player picks Save Garage again)
+        sock.shutdown(socket.SHUT_RDWR)  # the try ends: the PS5 asks again (or the player picks CloudSix again)
     except OSError:
         pass
 
@@ -1218,7 +1218,7 @@ def watch_data_connection(address, seconds=None):
 # with 0xB4 (a "GRP5" registry read: key, size), one request per setting, after the last save file (#244's 4:31 PM log:
 # 9 files, the final header, then 97 x 0xB4, then 0x94 body 00 and no 0xB3). Until 1.61.0 the source answered every one
 # with zeros (1 for key 0x02020000), values the PS5 then took as its own: a black screen (video output) and no game sound
-# (headset audio) followed. Save Garage has no console settings to give and never makes any up: the first 0xB4, on the
+# (headset audio) followed. CloudSix has no console settings to give and never makes any up: the first 0xB4, on the
 # data or the control connection, gets no answer at all. The source says so ("[refused] {...}", console_settings_ticked
 # for the page), then ends this transfer the way a failed one ends: the connection it came on is closed, and so is the
 # other one, so the PS5 stops before any setting reaches it. CONNECTIONS: the open data connection's socket (the control
@@ -1236,7 +1236,7 @@ def refuse_console_settings(channel, cmd, sub, body, files=0):
     print("[refused] " + json.dumps(event), flush=True)
     print(f"[compat] the PS5 asked for a console setting (cmd={cmd:#04x} sub={sub}"
           f"{'' if key is None else f' key={key:#x}'} on the {channel} connection): Console Settings is ticked in Data "
-          "Transfer. Save Garage never sends console settings, so it sent nothing for it and ends this transfer",
+          "Transfer. CloudSix never sends console settings, so it sent nothing for it and ends this transfer",
           flush=True)
     other = CONNECTIONS.get("data") if channel == "control" else (
         COMMAND_STATE.get("sock") if COMMAND_STATE.get("active") else None)

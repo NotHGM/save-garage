@@ -2,14 +2,14 @@
 
 Notes behind the Garage's police variants (`engine/garage.py` POLICE VARIANTS, 1.50.0), written for a request on
 Discord: more police cars, slicktop police cars and other variants of a car. Sources: the game-written saves on the
-development machine (46 distinct saves), Save Garage's own tables, Neon Tide's police lists (`engine/garagepolice.py`)
+development machine (46 distinct saves), CloudSix's own tables, Neon Tide's police lists (`engine/garagepolice.py`)
 and research data by someasshole (the TwistIt handoff, read as data only).
 
 How each finding is known:
 
 - **PS5:** seen in the game on a PS5 after loading an edited save (who saw it is named).
 - **Save:** read from a save the game wrote.
-- **Data:** read from research data, and checked against Save Garage's own tables where it says so.
+- **Data:** read from research data, and checked against CloudSix's own tables where it says so.
 - **Guess:** fits what was seen, not shown.
 
 ## What a car variant is in a save
@@ -29,7 +29,7 @@ Order set of police cars). A standout is not a model of its own:
 - **Data:** a paint job or livery is one part word in the record, like any other part. The patrol '19 Buffalo's list
   holds its department paint; other department paints are known only by name or from another editor, untested.
 
-So a variant is a part list (with its livery) plus a preset number in the row. Save Garage already writes part lists:
+So a variant is a part list (with its livery) plus a preset number in the row. CloudSix already writes part lists:
 the police look and the stock builds are exactly that.
 
 ## The police cars added in 1.50.0
@@ -44,19 +44,19 @@ Cold Case L35P a boat, which the Garage can't place (aircraft spawn inside a car
 | Alpha Bison | Bison 1800 `17b17bf8` | `2f56bea2` | 176 of 178 | marker, integrated_tracker | Not tested on a PS5 |
 
 - **Data, checked:** each preset is `joaat` of the preset name in the game's `PROG_VEHICLES_UNIQUE_LAW` collection; the
-  model is the name's first word; the variation is `<model>_police_spec`; Save Garage's own game text gives the name.
+  model is the name's first word; the variation is `<model>_police_spec`; CloudSix's own game text gives the name.
 - **Save:** a game-written save holds a patrol Tempesta on the street (`research_scratch/leonida`): spec
   `tempesta_police_spec`, the Police Tempesta's 127 parts in Neon Tide's order, and no tracker word. The Valiant
   Tempesta swaps five of those parts for four of its own, its markings.
-- **How Save Garage adds them:** the police look's way, the one tested on a PS5 here: the model's normal spec, item and
+- **How CloudSix adds them:** the police look's way, the one tested on a PS5 here: the model's normal spec, item and
   class, the variant's parts, `V_PRESET` 0, no tracker word, no tracker row. Not the police spec: Neon Tide's PS5 test
   found a car on the police spec takes no fuel and no mods. Not the preset either: the game writes it only with the
-  police spec. Behind Experimental until a PS5 shows Save Garage's form.
+  police spec. Behind Experimental until a PS5 shows CloudSix's form.
 
 ## The game's police and emergency configurations (1.50.0)
 
 From the game's own vehicle data (`tools/gen_policevariants.py`, third input): every configuration of a police or
-emergency model whose light patterns are the siren ones, on a model Save Garage has a record of under its base spec.
+emergency model whose light patterns are the siren ones, on a model CloudSix has a record of under its base spec.
 The three Law & Order cars above are among them (Tempesta 3, Coquette D10 1, Bison 1800 31, part for part), so they
 aren't offered twice. 21 more:
 
@@ -74,7 +74,7 @@ aren't offered twice. 21 more:
 | Ambulance | 4 | (not a police car) | none |
 | Pumper | 0 | (not a police car) | integrated |
 
-- **Data, checked:** a named part is `joaat(<name>)`, an unnamed one its hash; the native stock builds Save Garage has
+- **Data, checked:** a named part is `joaat(<name>)`, an unnamed one its hash; the native stock builds CloudSix has
   (read from game-written saves) are one of their model's configurations less the marker, part for part, for every
   model here that has one. So a configuration's list is what a save holds for that car.
 - **Left out:** the Ambulance's damaged configurations (0, 1, 3, 5: `_dmg_` body parts) and its stock one (2, the plain
@@ -91,15 +91,15 @@ aren't offered twice. 21 more:
 
 A slicktop is a police car with no light bar on the roof (its lights are in the grille, the windscreen or the bumpers).
 
-- **Data and Save (to 1.49.0):** every police part list Save Garage had holds exactly one roof light bar part:
+- **Data and Save (to 1.49.0):** every police part list CloudSix had holds exactly one roof light bar part:
   `cmn_siren_roofbar1_01` (`5d95d924`) on the Enforcer Coquette and both Tempestas, `cmn_siren_roofbar1_02`
   (`b7ec0dd7`) on the patrol '19 Buffalo and `cmn_siren_roofbar1_02_tinted_rb` (`60199928`) on the Alpha Bison. No
   recipe, no preset name and no game-written save holds a police car without one.
 - **Game data (1.50.0):** the game's own vehicle data (read from the owner's copy of the game with SixNG) lists each
   model's configurations (its carvariations). A police car is a configuration of the civilian model whose light
   patterns are the siren ones. Several police configurations have no roof light bar part at all: those are the game's
-  slicktops. Of the ones Save Garage can build: the Tempesta 22 (it keeps a bare roof mount), the Bison 1800 21, the
-  '19 Buffalo 7, the Gauntlet Hellfire 14 and the '07 Buffalo 3. The Granger 2 has none either, but Save Garage has no
+  slicktops. Of the ones CloudSix can build: the Tempesta 22 (it keeps a bare roof mount), the Bison 1800 21, the
+  '19 Buffalo 7, the Gauntlet Hellfire 14 and the '07 Buffalo 3. The Granger 2 has none either, but CloudSix has no
   record of the Granger. The survey's first list (Lowline 2, 3 and 5, Stanier G2 6 and 16) compared only the parts the
   civilian configurations lack; in the full lists those five carry `cmn_siren_roofbar1_02`.
 - **PS5 (someasshole):** the four siren words (`e98f6ca0`, `4fd248b1`, `bae6a806`, `105dbed7`) alone gave a car a siren
@@ -114,7 +114,7 @@ VARIANTS), not a police list with its bar taken out. Not tested on a PS5: whethe
   is where those go; only the police cars are here. Both are keyed by the preset hash
   (`garagepolicevariants.BY_PRESET` here), so when #92 merges, a police car it also lists is dropped from one side, and
   a test fails if any engine table keyed by preset offers one of these again.
-- A variant on a model Save Garage has no part list for is not offered.
+- A variant on a model CloudSix has no part list for is not offered.
 - Aircraft and boat variants (the Booty Bang Nimbus, the Lacewing Maverick, the Cold Case L35P) wait for a hangar,
   helipad or dock spot.
 

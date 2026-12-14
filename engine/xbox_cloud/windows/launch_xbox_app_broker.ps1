@@ -1,5 +1,5 @@
 # Starts native_storage_broker.ps1 inside the Xbox app's package, as the current user (it never asks for elevation).
-# Save Garage passes two paths in its own data folder and a random pipe name; none may hold a quote, so the argument
+# CloudSix passes two paths in its own data folder and a random pipe name; none may hold a quote, so the argument
 # string below cannot be broken out of.
 param([Parameter(Mandatory=$true)][ValidatePattern('^[^"\r\n]+$')][string]$Metadata,
       [Parameter(Mandatory=$true)][ValidatePattern('^[^"\r\n]+$')][string]$Output,
@@ -11,7 +11,7 @@ $powershell = Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powersh
 try {
     Invoke-CommandInDesktopPackage -PackageFamilyName 'Microsoft.GamingApp_8wekyb3d8bbwe' -AppId 'Microsoft.Xbox.App' -Command $powershell -Args $brokerArguments -PreventBreakaway -ErrorAction Stop
 } catch {
-    # What Windows said, for Save Garage's Show details (GitHub #376): Save Garage reads it from the state file when this
+    # What Windows said, for CloudSix's Show details (GitHub #376): CloudSix reads it from the state file when this
     # launcher fails, however it was started. Only the error's own text, type and ids; the broker never started.
     $record = [ordered]@{
         launcherError = [string]$_.Exception.Message

@@ -1,4 +1,4 @@
-"""Linux send-back (Discord, 1.59.5, two Linux PCs, a PS5 on the latest system software): "The PS5 finds Save Garage at
+"""Linux send-back (Discord, 1.59.5, two Linux PCs, a PS5 on the latest system software): "The PS5 finds CloudSix at
 the download part but won't find it at the send back part. It says waiting for PS5 but the PS5 doesn't find anything",
 while Windows on the same network and PS5 sends back.
 
@@ -156,10 +156,10 @@ class Report(unittest.TestCase):
             self.assertEqual(dt.proc_udp_sockets(1006, tables=(str(udp), str(Path(d) / 'missing'))), [4242, 4343])
             proc = Path(d) / 'proc'
             (proc / '77' / 'fd').mkdir(parents=True)
-            (proc / '77' / 'comm').write_text('SaveGarage\n')
+            (proc / '77' / 'comm').write_text('CloudSix\n')
             os.symlink('socket:[4242]', proc / '77' / 'fd' / '5')
             os.symlink('/dev/null', proc / '77' / 'fd' / '0')
-            self.assertEqual(dt.socket_owners([4242, 4343], proc=str(proc)), {4242: 'pid 77 SaveGarage'})
+            self.assertEqual(dt.socket_owners([4242, 4343], proc=str(proc)), {4242: 'pid 77 CloudSix'})
 
     def test_firewall_state(self):
         with tempfile.TemporaryDirectory() as d:

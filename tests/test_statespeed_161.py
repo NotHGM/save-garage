@@ -8,7 +8,7 @@ Now /api/state reads the folders outside LOCK and keeps what it read for a few s
 a job ending or a POST reads them again; a poll never waits for a folder to be read once there is a value. The page's
 files are checked at start-up and when index.html is served, not on a poll. restore_session looks only into the folders
 it needs. A /api/state that takes STATE_SLOW seconds says which part was slow, once a minute at most. On the page, a
-request that timed out is "Save Garage is taking long to answer" with Show details, never "internal"."""
+request that timed out is "CloudSix is taking long to answer" with Show details, never "internal"."""
 import contextlib
 import inspect
 import io
@@ -290,10 +290,10 @@ class SlowStateLine(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
-    NEW = ('Save Garage is taking long to answer', 'Save Garage is taking long to answer. Wait a moment, then try again.',
+    NEW = ('CloudSix is taking long to answer', 'CloudSix is taking long to answer. Wait a moment, then try again.',
            'It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced '
            'folder, many downloads) can hold it up. Nothing in your saves was changed.',
-           'Wait a moment, then try again.', 'If it keeps happening, close Save Garage completely and start it again.')
+           'Wait a moment, then try again.', 'If it keeps happening, close CloudSix completely and start it again.')
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
     def test_a_timed_out_request_is_its_own_card_with_details(self):
@@ -301,7 +301,7 @@ class Page(unittest.TestCase):
         out = pc.node("""const p = problemOf({code: 'slow_answer', detail: 'GET /api/state: TimeoutError: signal timed out'});
           console.log(JSON.stringify([p.code, p.title, p.why, p.steps, p.raw]));""")
         self.assertEqual(out[0], 'slow_answer')
-        self.assertEqual(out[1], 'Save Garage is taking long to answer')
+        self.assertEqual(out[1], 'CloudSix is taking long to answer')
         self.assertEqual(out[2], self.NEW[2])
         self.assertEqual(out[3][:2], [self.NEW[3], self.NEW[4]])
         self.assertEqual(out[4], 'Error code: slow_answer\nGET /api/state: TimeoutError: signal timed out')
@@ -312,7 +312,7 @@ class Page(unittest.TestCase):
         self.assertIn('if (S.slow) slowClear();', poll)
         self.assertIn("problemToast({code: 'slow_answer', detail: e.detail || ''});", poll)
         status = JS[JS.index('  function renderStatus() {'):JS.index('  function renderRoute() {')]
-        self.assertIn('<b>Save Garage is taking long to answer</b>', status)
+        self.assertIn('<b>CloudSix is taking long to answer</b>', status)
         self.assertIn("err?.name === 'TimeoutError' ? {code: 'slow_answer'} : {}", JS)
         self.assertNotIn('—', JS[JS.index('  const SLOW_WHY'):JS.index('  const SLOW_WHY') + 600])
 
@@ -322,8 +322,8 @@ class Page(unittest.TestCase):
             for s in self.NEW:
                 self.assertTrue(d.get(s), (code, s))
                 self.assertNotIn('—', d[s], (code, s))
-                if 'Save Garage' in s:
-                    self.assertIn('Save Garage', d[s], (code, s))
+                if 'CloudSix' in s:
+                    self.assertIn('CloudSix', d[s], (code, s))
 
 
 if __name__ == '__main__':

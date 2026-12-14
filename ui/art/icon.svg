@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-<!-- Save Garage app icon. Our own drawing: a garage door half open onto a sunset over the bay. -->
+<!-- CloudSix app icon. Our own drawing: a garage door half open onto a sunset over the bay. -->
 <defs>
 <clipPath id="ic-tile"><rect width="512" height="512" rx="114"/></clipPath>
 <clipPath id="ic-sky"><rect x="0" y="206" width="512" height="144"/></clipPath>

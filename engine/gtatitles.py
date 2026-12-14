@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Which GTA VI copies a PS5's transfer catalogue (Transfer-Metadata/metadata.db) has saves for, and where each copy is
 from (GitHub issue #159).
 

@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Basketball hoops found and scored (Save Garage feature module). Checklist line 'BASKETBALL HOOPS x / 90'.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Basketball hoops found and scored (CloudSix feature module). Checklist line 'BASKETBALL HOOPS x / 90'.
 
 WHAT IT CHANGES
   Stats section 0635cbd9 (owner story000):
@@ -53,7 +53,7 @@ EVIDENCE FROM THE SAVES
     name stayed in Discovered; whether the markers then went was not checked yet. Vice-Dale and Mariana are seen in
     game-written records; Kelly, Leonard and Lummox follow the name pattern and the county totals.
   * Owner's saves (checked on merge): each game-written save with one hoop scored has one bit set in Vice-Dale's or
-    Mariana's category; a save an earlier Save Garage marked has all 100 scored and Vice-Dale still at 1 / 49.
+    Mariana's category; a save an earlier CloudSix marked has all 100 scored and Vice-Dale still at 1 / 49.
 
 COUNTY OF EACH HOOP (not in the save; public guides, 25 Nov 2026, searched with game terms only)
   * Per-hoop mapping: three hoop maps number the hoops 0..99 (the game's own basketballhoopN numbering: 0-based, and

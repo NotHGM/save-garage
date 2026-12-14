@@ -1,6 +1,6 @@
 """1.60.0, GitHub #376 (Windows, 1.59.5, Xbox) and #375.
 
-#376: Save Garage said "The Xbox app is missing" (xbox_app_missing) whenever the helper it starts inside the Xbox app
+#376: CloudSix said "The Xbox app is missing" (xbox_app_missing) whenever the helper it starts inside the Xbox app
 didn't start, with the Xbox app installed and signed in, and threw away what the launcher said (Windows had shown an
 access error naming PowerShell: something blocked it). Now:
 - xbox_app_missing only when Windows says the Xbox app isn't installed for this Windows user (GetPackagesByPackageFamily);
@@ -34,7 +34,7 @@ PS1 = (ROOT / 'engine' / 'xbox_cloud' / 'windows' / 'launch_xbox_app_broker.ps1'
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 
 STDERR = (b"Invoke-CommandInDesktopPackage : Access is denied. (Exception from HRESULT: 0x80070005 (E_ACCESSDENIED))\r\n"
-          b"At C:\\Users\\Jane Doe\\AppData\\Local\\SaveGarage\\engine\\xbox_cloud\\windows\\launch_xbox_app_broker.ps1:12 char:5\r\n"
+          b"At C:\\Users\\Jane Doe\\AppData\\Local\\CloudSix\\engine\\xbox_cloud\\windows\\launch_xbox_app_broker.ps1:12 char:5\r\n"
           b"+     Invoke-CommandInDesktopPackage -PackageFamilyName 'Microsoft.GamingAp ...\r\n"
           b"+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n"
           b"    + CategoryInfo          : NotSpecified: (:) [Invoke-CommandInDesktopPackage], UnauthorizedAccessException\r\n"
@@ -103,7 +103,7 @@ class Engine(unittest.TestCase):
         self.assertIn('Xbox app installed: unknown', e.detail)
 
     def test_the_launchers_record_comes_first(self):
-        record = {'launcherError': 'Access is denied to C:\\Users\\Jane Doe\\AppData\\Local\\SaveGarage', 'errorType':
+        record = {'launcherError': 'Access is denied to C:\\Users\\Jane Doe\\AppData\\Local\\CloudSix', 'errorType':
                   'System.UnauthorizedAccessException', 'hresult': '0x80070005', 'errorId': 'System.UnauthorizedAccessException'}
         e = launch(record=record, stderr=b'something else')[0]
         self.assertIn('Access is denied to C:\\Users\\<user>\\AppData', e.detail)
@@ -158,7 +158,7 @@ class Engine(unittest.TestCase):
         self.assertIn('launcherError = [string]$_.Exception.Message', PS1)
         self.assertIn('[IO.File]::WriteAllText($Output', PS1)
         catch = PS1[PS1.index('} catch {'):]
-        self.assertIn('    throw\n', catch)                         # still fails: Save Garage reads the record then
+        self.assertIn('    throw\n', catch)                         # still fails: CloudSix reads the record then
 
     def test_the_controller_keeps_the_code(self):
         self.assertEqual(errors.classify(errors.CodedError('xbox_helper_failed', 'x')), ('xbox_helper_failed', 'x'))
@@ -170,7 +170,7 @@ class Card(unittest.TestCase):
         return PC.node("""const d = 'The Xbox app helper did not start (exit 1); Xbox app installed: yes: Access is denied.';
           console.log(JSON.stringify([
             problemOf({code: 'xbox_helper_failed', detail: d}, {kind: 'xbox', os: 'win'}),
-            problemOf({code: 'xbox_helper_failed', detail: d, log: [{m: 'Save Garage as administrator: yes'}]}, {kind: 'xbox', os: 'win'}),
+            problemOf({code: 'xbox_helper_failed', detail: d, log: [{m: 'CloudSix as administrator: yes'}]}, {kind: 'xbox', os: 'win'}),
             problemOf({code: 'xbox_app_missing', detail: 'Xbox app installed: no'}, {kind: 'xbox', os: 'win'}),
             problemOf({code: 'internal', detail: "PermissionError(13, 'Access is denied')"}, {kind: 'xbox', os: 'win'}),
             problemOf({code: 'xbox_helper_failed', detail: "PermissionError(13, 'Access is denied')"}, {perm: true}),
@@ -178,7 +178,7 @@ class Card(unittest.TestCase):
 
     def test_the_helper_card(self):
         helper, admin, missing, internal, named, pair = self.cards()
-        self.assertEqual(helper['title'], 'Save Garage’s helper couldn’t start in the Xbox app')
+        self.assertEqual(helper['title'], 'CloudSix’s helper couldn’t start in the Xbox app')
         self.assertIn('The Xbox app is installed', helper['why'])
         for words in ('antivirus', 'Controlled Folder Access', 'PowerShell'):
             self.assertIn(words, helper['why'])
@@ -229,7 +229,7 @@ class Texts(unittest.TestCase):
 
 
 class Percentage(unittest.TestCase):
-    """#375: the game's save list shows a percentage in a save's title that Save Garage never rewrites."""
+    """#375: the game's save list shows a percentage in a save's title that CloudSix never rewrites."""
     def test_on_the_done_cards(self):
         self.assertIn("const PCT_NOTE = '%s';" % PCT_NOTE, JS)
         self.assertIn("const PCT_NOTE = '%s';" % PCT_NOTE, XB)

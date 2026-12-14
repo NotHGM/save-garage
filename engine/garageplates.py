@@ -1,11 +1,11 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The game's plate_text part words (garage.py, PLATES): data only.
 
 A vehicle record's tag-1 word list can hold one word of the item database's slot plate_text (hash a622a940). The
 game has 923 such words, each standing for one fixed plate string (0x8ef0e7d4 = "BN8  21X", 0x8cb3fb2d = "ID9  16C",
 0x99bdf265 = "CM3  14L"). When a record carries one, the game shows that plate and writes it back over the tag-7
 plate bytes, so a plate written only into tag 7 is lost (PS5 Pro, 6 Dec 2026: Comet S2, Brigade and Bison with such a
-word showed the word's plate; cars without one kept theirs). Whenever Save Garage writes a plate the player chose it
+word showed the word's plate; cars without one kept theirs). Whenever CloudSix writes a plate the player chose it
 also takes these words out of the record (garage.record_drop_words).
 
 PLATE_TEXT_WORDS is every item of the slot plate_text in the game's item database, as 32-bit joaat hashes, taken from

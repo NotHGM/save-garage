@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Street encounters that won't come back (Save Garage feature module, the Completion tab's Experiments, 1.58.0;
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Street encounters that won't come back (CloudSix feature module, the Completion tab's Experiments, 1.58.0;
 GitHub #193): put the cooldown records of one kind of street encounter back to 0, so the game can start it again.
 EXPERIMENTAL: the Dumpster Lawyer was tested on an Xbox by a player, the VR guy at the Key Lento house (1.61.0, GitHub
 #412) on a PS5 by a player; only with choice {'experimental': True}.

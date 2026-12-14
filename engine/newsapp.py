@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""News articles on the phone (Save Garage feature module, the World tab, 1.57.0): mark every article the save already
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""News articles on the phone (CloudSix feature module, the World tab, 1.57.0): mark every article the save already
 holds as read. Experimental, not tested on a PS5.
 
 WHERE IT LIVES (ScriptSaveBlock 24d043f2 / ScriptNewsApp 94038a79 / 45a134ec)

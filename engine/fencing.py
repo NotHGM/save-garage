@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Fenced-goods lines of the 100% checklist: NARCOTICS FENCED $x / $100,000, JEWELRY FENCED $x / $100,000,
-MARKED BILLS FENCED $x / $250,000 and VEHICLES FENCED $x / $200,000 (Save Garage feature module).
+MARKED BILLS FENCED $x / $250,000 and VEHICLES FENCED $x / $200,000 (CloudSix feature module).
 
 WHERE THE GAME KEEPS IT (stats section 0635cbd9, base lifetimemoneyearned, int64 dollars)
   Per category X = solddrugs / soldjewelry / soldcash / soldvehicles, three kinds of owner:
@@ -40,7 +40,7 @@ WHAT IT CHANGES (apply), for each chosen line below its total, with D = total - 
   this save (narcotics Tyrone, jewelry and marked bills Yasmani, vehicles Randy in A6b). Only contacts seen buying the
   category, or named for it in the game text, are accepted.
 
-NOT REPRODUCED: no money is added (the BuckMe balance, ScriptBankLedger and money stats are untouched; Save Garage's
+NOT REPRODUCED: no money is added (the BuckMe balance, ScriptBankLedger and money stats are untouched; CloudSix's
 money editor can add the proceeds), no item leaves the inventory (no marked bills, jewelry or narcotics are needed),
 no vehicle is removed, the fence's own state is untouched (ScriptFence timestamps and flags, numcompleted.fencemissions,
 ScriptPartnerFencing), and no reward tracker is completed.

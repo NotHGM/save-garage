@@ -1,13 +1,13 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """When a PS5 save was last written: each save's savedAt, so the page can show it (docs/API.md, "savedAt").
 
-The PS5 keeps one "last saved" time per save, and two copies of it reach Save Garage:
+The PS5 keeps one "last saved" time per save, and two copies of it reach CloudSix:
 - in the save's own param.sfo, read from the decrypted copy: PARAMS, a 1024-byte value, holds it at 0x68 as a 64-bit
   Unix time in whole seconds. It is the save's modification time (the PS5 SDK's SceSaveDataParam.mtime), the time the
   PS5's own list of saved data shows;
 - in the header the PS5 sends before each file of a download (GFP5, kept as "header" in the entry's manifest.json): the
   file's modification time, a 64-bit Unix time at 0xD0. It is the same second.
-On 83 saves of 10 downloads both agree, the Autosave is always the newest, and a save Save Garage edited and sent back
+On 83 saves of 10 downloads both agree, the Autosave is always the newest, and a save CloudSix edited and sent back
 keeps its time: the PS5 writes it back with the time in the header it is sent with.
 
 param.sfo comes first. The header stands in when a save's param.sfo can't give a time, and gives one to a save left out

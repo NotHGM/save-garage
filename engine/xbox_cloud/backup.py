@@ -103,11 +103,11 @@ def verify(root):
 # again first (uploads.execute's fresh backup) and looks the save's container up there by its fileName; that message
 # meant the list held no container of that name (or, in principle, more than one). The ways it can happen:
 # - none: the save was deleted on the Xbox since the download, or the game made it again under another name, or the
-#   download is an older one (Save Garage shows the newest download it kept, restore_last) of a slot that is gone now;
+#   download is an older one (CloudSix shows the newest download it kept, restore_last) of a slot that is gone now;
 # - the same name in other upper/lower case only: a container the service now lists in other case;
 # - more than one: the cloud lists two containers of that name (Storage.list_containers refuses a list like that unless
 #   both entries are the same record listed twice, and backup.verify refuses a backup like that, so it can't reach here
-#   from a download Save Garage made, but a send never guesses).
+#   from a download CloudSix made, but a send never guesses).
 # A save's container is only ever picked when exactly one container has its name. One that differs in case only is
 # used when the caller says the data proves it is the same container (fold_case: a send of edits, which then also
 # requires the cloud's version and file list to be exactly the download's), and never next to an exact match. Anything

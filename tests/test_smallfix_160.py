@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0, three small text fixes:
-- "How do I redeem my Priority key?": the Sign in step says the key isn't entered in Save Garage, as Priority is on the
+- "How do I redeem my Priority key?": the Sign in step says the key isn't entered in CloudSix, as Priority is on the
   GarlicSaves account. One line, no link, no code field, nothing that offers or recommends Priority;
 - the parts searches find the game's part names, which are English, so their example words stay English in every
   language (Turkish had translated them, so "kafatası" was offered and found nothing);
@@ -16,7 +16,7 @@ JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 I18N = ROOT / 'ui' / 'i18n'
 LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW']
 D = {code: json.loads((I18N / f'{code}.json').read_text('utf-8')) for code in LANGS}
-PRIO = ('Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so '
+PRIO = ('Have a Priority key? You don’t enter it in CloudSix. Priority is on your GarlicSaves account, so '
         'signing in with that account is all it takes.')
 STORY = 'Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.'
 # the parts searches' examples: words the game's (English) part names have
@@ -79,7 +79,7 @@ class Languages(unittest.TestCase):
                     self.assertNotIn('–', v)
             for k in (PRIO,):
                 self.assertIn('GarlicSaves', D[code][k])
-                self.assertIn('Save Garage', D[code][k])
+                self.assertIn('CloudSix', D[code][k])
         for k in (PRIO, STORY):
             self.assertNotIn('—', k)
             self.assertNotIn('–', k)

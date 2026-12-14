@@ -1,4 +1,4 @@
-/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+/* CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
    The new Wardrobe's Looks rail (lane F; ui/wardrobe/looks.js) and its Compare dialog. Every class starts with wdx-;
    colours, radii, spacing and motion come from tokens.css. Logical properties only, so Arabic mirrors by itself. The
    rail is a list in a narrow column (240 px, less under 1280 px) and a grid of cards when it is wide (phones, where

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0, TRUNK16 (garage.py; GitHub #382 by LeeXDA21, the size pull request #227 had). A 16-slot trunk
 (vehicle_trunk_storage_16) behind the Experimental switch: LeeXDA21 wrote one on a Pegassi Piccia Furia (2 slots from
 the game) and on a retail PS5 the game showed Storage (16/16), all 16 bags stayed through a new manual save and a

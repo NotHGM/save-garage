@@ -1,11 +1,11 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Encrypted PS5 save images, for a PS5 that can't use Data Transfer (a jailbroken console, or one that won't pair).
 EXPERIMENTAL. engine/app.py drives it (docs/API.md, "Encrypted PS5 saves"); this module holds the parts that need no
 network, so the tests can check each of them on its own.
 
 The player copies a GTA VI save off the PS5 over FTP, from /user/home/<user>/savedata_prospero/<TITLE>/: one encrypted
 image per save, sdimg_SAVEDATASARC0000 to sdimg_SAVEDATASARC0014 for the manual saves and sdimg_sce_sdmemory for the
-Autosave, each a PFS image (8 MiB for a manual save, 20 MiB for the Autosave). Save Garage has it decrypted (GarlicSaves
+Autosave, each a PFS image (8 MiB for a manual save, 20 MiB for the Autosave). CloudSix has it decrypted (GarlicSaves
 with the player's own sign-in, or the local worker), opens it in the editor as a file on this computer, and on export has
 the edited save encrypted again, for the same account, as an image of the same size the player copies back over the
 original with the game closed. No pairing and no Data Transfer.
@@ -491,7 +491,7 @@ def image_geometry(layout):
 # data region (block_count - fs_ext) that isn't a whole number of 16 blocks, fills its PFS at the 16 below it, and its
 # last step fails on every console, GarlicSaves' and the backup service's alike, every try. Each enc_cow_failed whose
 # Show details gave the counts was such an image: 162, 163 and 173 blocks (98, 99 and 109 + 64), saves edited with an
-# older Save Garage, which GarlicSaves had once packed into ~10.2 MiB images (pull request #87) and the 1.50.0 repair
+# older CloudSix, which GarlicSaves had once packed into ~10.2 MiB images (pull request #87) and the 1.50.0 repair
 # had made declare it (35 + 2 x 64 -> 99 + 64). Every geometry the game writes (64 + 64, 160 + 160, 48 + 48) has a
 # whole number and goes through, as does 96 + 64, the image someasshole's repair was tested with on a PS5. So an image
 # like that, on a PS5 geometry we know, is made the image the worker fills anyway: data region (block_count - fs_ext)

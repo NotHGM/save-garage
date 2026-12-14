@@ -1,4 +1,4 @@
-# EXPCODES' FORK: not part of Save Garage by NotHGM. Import 3D models (the optional high-quality car files in ui/mm-hq).
+# EXPCODES' FORK: not part of CloudSix by NotHGM. Import 3D models (the optional high-quality car files in ui/mm-hq).
 """Import 3D models (expcodes' fork): bring a folder or a zip of high-quality car files into <ui>/mm-hq and build its index.
 
 THE FOLDER OR ZIP

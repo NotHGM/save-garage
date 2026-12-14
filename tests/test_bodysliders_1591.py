@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Body sliders in 1.59.1 (GitHub #332, from expcodes' fork; charlooks.py BODY SLIDERS, experimental): on top of
 test_bodysliders_158 (the table, the pick's checks, what a pick does to a record's kits):
 - the engine writes a slider pick into every look record, read() reports it, the same edit again changes nothing,

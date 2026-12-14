@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Earlier clothing edits that aren't on the PS5 any more (1.52.0): whether the clothes an earlier edit gave Lucia or
 Jason are in any save of a new download (GET /api/wardrobe-check). Nothing here writes a save.
 
@@ -6,13 +6,13 @@ WHY (Discord, scaryie, 6 Dec 2026, "wardrobe not loading in any saves")
   He used Unlock all clothing and added saved outfits on a "100%" save another player shared, sent it back, and the game
   showed none of it in any save, after downloading again four times. The save he sent us as "the one I used" was byte for
   byte the shared save as posted, with none of his edits (0 saved outfits, 408 of Lucia's 2,223 catalogue garments where
-  Unlock all clothing leaves about 2,000). Save Garage itself showed the edits, because it showed its own edited copy.
+  Unlock all clothing leaves about 2,000). CloudSix itself showed the edits, because it showed its own edited copy.
   So the PS5 never had the edited save, or he loaded another one; nothing on the page said so. The usual causes: the
   send-back didn't finish, PS Plus auto-sync put the cloud copy back, the game's Continue loaded the Autosave, or another
   save (one from someone else) was put on the console after the edit.
 
 HOW IT DECIDES
-  The edits Save Garage saved for a save are kept with its download (app.py SAVED_EDITS, mod/<save>.edits.json), next
+  The edits CloudSix saved for a save are kept with its download (app.py SAVED_EDITS, mod/<save>.edits.json), next
   to the edited copy (mod/<save>/) and the original (dec/<save>/). The newest earlier download of the same PS5 account
   whose saved edits gave at least MIN_GARMENTS catalogue garments (items.apply's 'add', clothing only: Unlock all
   clothing and single picks; given(): only those the edited copy owns and the original didn't) is the one checked. Each save of the new

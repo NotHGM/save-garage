@@ -1,10 +1,10 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Make weapon variants a character owns equippable, and garments a character owns visible: their state in the save's
-unlock lists (Save Garage feature module, used by items.apply, guns.apply and the Wardrobe and gear section's "Make
+unlock lists (CloudSix feature module, used by items.apply, guns.apply and the Wardrobe and gear section's "Make
 added weapon variants equippable").
 
 THE BUG (1.44.0 and earlier)
-  A weapon variant (an edition, character or reward kit such as "Donnie's H&L .38") added by Save Garage got its
+  A weapon variant (an edition, character or reward kit such as "Donnie's H&L .38") added by CloudSix got its
   inventory row under the gun, so the game listed it under Progress > Weapons > Variants, but the weapon locker
   wouldn't equip it. Necrul (on Discord, 3 Dec 2026) compared his saves: the rows were right, but in the unlock list
   (CodeSaveBlocks section 6df5d2cf, UnlockItemPackedDataArray) the state of the two variants he had added was still 0.
@@ -38,7 +38,7 @@ from dev_scratch/testdata, backups/*/decrypted-original, research_scratch/leonid
   Third-party edited saves (weak evidence only) hold exactly this bug: 132 owned variants at 0 next to 202 at 15.
 
 GARMENTS (1.45.0 and earlier)
-  A garment Save Garage adds gets its wardrobe row only. Where the garment's id is in an unlock list at state 0, the
+  A garment CloudSix adds gets its wardrobe row only. Where the garment's id is in an unlock list at state 0, the
   game doesn't show it: a player's 13 watches with a wardrobe row and state 0 (added by an editor) were missing on a
   PS5, and after earlier edits and 1.44.1's "add every garment" 138 owned garments of that save were at 0, which
   1.44.1 and 1.45.0 leave as they are. What the saves show (one player's saves and an unrelated game-written save, story 97 %):
@@ -53,7 +53,7 @@ GARMENTS (1.45.0 and earlier)
   * Checked on merge (pull request #100, Flailes) against the owner's saves: in every played save the owned garments
     that are listed are at 14, 15 or 30, never 0, while unowned ones are at 0 or 15. The game's autosave of an edit that
     gave each character every garment (rows only; research_scratch/leonida saves-2326) has 168 owned garments at 0
-    and 177 at 1: the game keeps the state an edit leaves rather than correcting it, so Save Garage has to write it.
+    and 177 at 1: the game keeps the state an edit leaves rather than correcting it, so CloudSix has to write it.
     Whether those 168 showed in the wardrobe wasn't recorded; the contributor's 13 watches at 0 didn't.
   So an owned garment (the catalogue's clothing, a row of it anywhere in a character's inventory) at state 0 becomes 15,
   as the game hands one out. Other states of garments are left alone (14 and 31 are owned states the game writes, and
@@ -86,7 +86,7 @@ A VARIANT NOBODY HOLDS ANY MORE (1.57.0; zymdog on Discord, 10 Dec 2026: the gam
 
 REFUSED (FeatureError): unlock_layout (a section naming either key doesn't hold both once at the top of its payload,
 as an int_array and a char_array of the same length; an id twice; a state that isn't 0-255), verify_failed.
-A save with no unlock lists, or no inventory Save Garage can read, has nothing to raise.
+A save with no unlock lists, or no inventory CloudSix can read, has nothing to raise.
 
 RISK: PS5-confirmed by Necrul for the 0 -> 15 of two variants; the state the game itself gives every owned variant.
 Garments: the 0 -> 15 the game writes when it hands one out, kept by the game for 138 garments on a PS5 (see GARMENTS).
@@ -150,7 +150,7 @@ def _lists(s):
 
 def owned(s):
     """{variant kit or garment id: (characters who own it)}: a row of it anywhere in a character's inventory. A
-    character whose inventory Save Garage can't read counts for nothing."""
+    character whose inventory CloudSix can't read counts for nothing."""
     out = defaultdict(list)
     try:
         _, invs = guns._inventories(s.text(money.SEC_INV))

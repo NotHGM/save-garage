@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Display settings (ui/appearance.js, ui/appearance.css): an optional Light or System theme and a larger text size
 (125% to 200%), from the Display button in the top bar.
 
@@ -15,7 +15,7 @@
   without side scrolling, on a phone and a desktop, in every language the page offers (right to left included);
 - the dialog works with the keyboard and screen readers, and its words are in every language the page offers.
 
-The browser part runs tests/appearance_browser.mjs in headless Chromium (Playwright for Node) against Save Garage's own
+The browser part runs tests/appearance_browser.mjs in headless Chromium (Playwright for Node) against CloudSix's own
 server and tests/fixtures/appearance_fixture.html (synthetic stand-ins for game colours); it is skipped where Node or
 Playwright isn't installed. Set SG_SHOTS to a folder to keep its screenshots."""
 import functools
@@ -406,7 +406,7 @@ class LargerText(unittest.TestCase):
 TEXTS = [
     'Display', 'Theme', 'Dark', 'Light', 'System', 'Text size', 'Default', 'Reset to default', 'Close',
     'Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.',
-    'The standard Save Garage look, with night colours.',
+    'The standard CloudSix look, with night colours.',
     'Off-white backgrounds and dark text, for bright rooms.',
     'Follows your system’s light or dark setting.',
     'Your system is set to light right now.',
@@ -430,8 +430,8 @@ class Words(unittest.TestCase):
                     self.assertTrue(d.get(t), 'missing')
                     self.assertNotIn('—', d[t])
                     self.assertEqual(re.findall(r'\{\d+\}', d[t]), re.findall(r'\{\d+\}', t))
-                    if 'Save Garage' in t:
-                        self.assertIn('Save Garage', d[t])         # the name stays as it is
+                    if 'CloudSix' in t:
+                        self.assertIn('CloudSix', d[t])         # the name stays as it is
 
     def test_percentages_are_not_translated_text(self):
         # 125% etc. are shown as numbers (ui/i18n.js leaves them alone) and read left to right in Arabic too

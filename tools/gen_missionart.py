@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The Missions tab's chapter pictures, made from the game's own loading screens, for the assets host (not the repo).
 
     python3 -I tools/gen_missionart.py <loading screens dir> <out dir>

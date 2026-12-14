@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Favourite pieces (1.58.0, branch favpieces-158; Discord feature thread 1580873289234911302: "a Favourites tab, the
 ability to favourite single clothing pieces"). A heart on each garment, in the classic Outfit editor's picker (ui/app.js
 w3ePicker) and in the new Wardrobe (Browse's tiles, the Wearing strip's chips and selected piece, the Looks rail's
@@ -31,9 +31,9 @@ EM = '—'
 WORDS = ('No favourites here yet. Press the heart on a piece to keep it here.', 'Show only your favourites',
          'Back up or move favourites', 'Favourites stay in this browser. Keep a copy, or move them to another computer or browser.',
          'Download favourites', 'Copy favourites', 'Open a favourites file', 'Paste favourites here', 'Import favourites',
-         'Favourites file saved to your downloads.', 'Favourites copied. Paste them into Save Garage on another computer or browser.',
+         'Favourites file saved to your downloads.', 'Favourites copied. Paste them into CloudSix on another computer or browser.',
          'Couldn’t copy the favourites. Use Download favourites instead.', 'Imported 1 favourite.', 'Imported {0} favourites.',
-         'Nothing new to import: you have these favourites already.', 'That isn’t a Save Garage favourites file.',
+         'Nothing new to import: you have these favourites already.', 'That isn’t a CloudSix favourites file.',
          'This browser has no room left for more favourites.')
 REUSED = ('Favourites', 'Favourite', 'Add to favourites', 'Remove from favourites', 'Show everything', 'Added to favourites.',
           'Removed from favourites.')

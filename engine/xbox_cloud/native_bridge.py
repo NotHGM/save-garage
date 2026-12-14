@@ -3,7 +3,7 @@
 
 Windows only. windows/launch_xbox_app_broker.ps1 starts windows/native_storage_broker.ps1 inside the Xbox app's package
 (Invoke-CommandInDesktopPackage), where the Xbox app's own sign-in can sign requests. The broker:
-- runs as the signed-in Windows user and never asks for elevation (it is elevated only when Save Garage itself was
+- runs as the signed-in Windows user and never asks for elevation (it is elevated only when CloudSix itself was
   started with Run as administrator), and installs or downloads nothing;
 - signs and sends only GETs of this account's Title Hub history and of GTA VI's own Title Hub entry (to find GTA VI),
   and requests under GTA VI's own Connected Storage for this account (titlestorage.xboxlive.com/connectedstorage/users/xuid(<you>)/scids/<GTA VI>);
@@ -28,7 +28,7 @@ CREATE_NO_WINDOW = 0x08000000
 
 
 # The broker loads the Xbox app's own sign-in library (Microsoft.GamePlatform.Services) into Windows PowerShell, so the
-# PowerShell has to be the machine's own: on 64-bit Windows a 32-bit Save Garage would get the 32-bit one from System32
+# PowerShell has to be the machine's own: on 64-bit Windows a 32-bit CloudSix would get the 32-bit one from System32
 # (redirected to SysWOW64), so it asks for Sysnative. On Windows on ARM (an ARM laptop, Discord 1.51.0: "Powershell pops
 # up for a second") System32 holds ARM64 PowerShell, which can load the library only from an ARM64 Xbox app; nobody has
 # tested Xbox cloud saves there, so a broker that doesn't start on ARM gets its own message (xbox_windows_arm).
@@ -75,7 +75,7 @@ def native_machine():
     return native_machine_info()[0]
 
 def powershell():
-    """Windows PowerShell by its full path, so a powershell.exe next to Save Garage or in the current folder is never run.
+    """Windows PowerShell by its full path, so a powershell.exe next to CloudSix or in the current folder is never run.
     The machine's own one: Sysnative from a 32-bit process on 64-bit Windows, where System32 would give the 32-bit one."""
     root = Path(os.environ.get('SystemRoot') or r'C:\Windows')
     tail = Path('WindowsPowerShell') / 'v1.0' / 'powershell.exe'
@@ -102,9 +102,9 @@ def broker_command(script, metadata, ready, pipe_name):
 # How long a starting broker may take to say ready or failed. The broker's own waits: the Xbox app's silent sign-in
 # (up to 30 s) and the profile check, which asks again for up to ~25 s when Xbox Live refuses or is busy (1.53.0, #160).
 STARTUP_SECONDS = 90
-# A session folder (broker/<32 hex>) left by a Save Garage that closed without cleaning up: it holds the account's XUID
+# A session folder (broker/<32 hex>) left by a CloudSix that closed without cleaning up: it holds the account's XUID
 # and gamertag and is never used again. Nothing else is touched: the Xbox app's own sign-in and its tokens are the Xbox
-# app's, and Save Garage keeps no sign-in of its own that could go stale.
+# app's, and CloudSix keeps no sign-in of its own that could go stale.
 STALE_SESSION_SECONDS = 3600
 SESSION_RE = re.compile(r'[0-9a-f]{32}')
 # Start failures worth one more go with a new broker (a new PowerShell and a new Xbox app sign-in object): an unexplained
@@ -152,7 +152,7 @@ def start(target=None, *, data_dir, scripts_dir, log=None):
 
 # On Windows on ARM64 the Xbox app's sign-in library is pure ARM64 code, which only an ARM64 process can load. Windows
 # PowerShell is an ARM64X program: the system may run it as ARM64 or as x64-compatible (ARM64EC), and started from
-# Save Garage's emulated x64 process it comes up x64-compatible, which makes Activator.CreateInstance fail with
+# CloudSix's emulated x64 process it comes up x64-compatible, which makes Activator.CreateInstance fail with
 # BadImageFormatException 0x800700C1 (1.54.0; the broker reported "process X64" with an ARM64 powershell.exe). The
 # package-context PowerShell takes after the launcher that starts it, so the launcher is started as ARM64, by asking
 # CreateProcess for it with PROC_THREAD_ATTRIBUTE_MACHINE_TYPE (Windows 11 24H2 and newer). Anything that goes wrong
@@ -277,8 +277,8 @@ def run_launcher(command, timeout, notes=None):
     return subprocess.run(command, capture_output=True, timeout=timeout, creationflags=CREATE_NO_WINDOW)
 
 
-# 1.57.0 (#264: KarmaNyx and AsWePass got past "network failure (OSError)" by running Save Garage as administrator). A
-# failure's details say whether Save Garage runs elevated, and when the link to the broker fails, what became of the
+# 1.57.0 (#264: KarmaNyx and AsWePass got past "network failure (OSError)" by running CloudSix as administrator). A
+# failure's details say whether CloudSix runs elevated, and when the link to the broker fails, what became of the
 # broker: how long the link had sat unused, and whether the broker ended itself (its state file says so, with what it
 # threw) or its process ended without a word (closed from outside, or crashed). A process at the person's own level
 # (the Xbox app, a game booster, a cleanup tool) can end a broker that isn't elevated, never one that is.
@@ -291,7 +291,7 @@ ERROR_INVALID_PARAMETER = 87
 
 
 def elevated():
-    """True when Save Garage runs elevated (Run as administrator), False when it doesn't, None when it can't tell (not
+    """True when CloudSix runs elevated (Run as administrator), False when it doesn't, None when it can't tell (not
     Windows, or Windows wouldn't say)."""
     if os.name != 'nt':
         return None
@@ -324,10 +324,10 @@ def elevated():
 
 
 def admin_line(broker=None):
-    """The job log's line for a failed Xbox job on Windows (ui/app.js reads "Save Garage as administrator: yes"), with
+    """The job log's line for a failed Xbox job on Windows (ui/app.js reads "CloudSix as administrator: yes"), with
     the broker's own answer when it gave one (its state file's 'elevated')."""
     words = {True: 'yes', False: 'no'}
-    line = 'Save Garage as administrator: ' + words.get(elevated(), 'unknown')
+    line = 'CloudSix as administrator: ' + words.get(elevated(), 'unknown')
     own = (getattr(broker, 'state', None) or {}).get('elevated')
     if isinstance(own, bool):
         line += '; Xbox app link as administrator: ' + words[own]

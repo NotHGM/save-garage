@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Leonida 3D map: the whole map, page and all (an ES module; the app's Teleport tab and savegarage.dev/map load this
 // same folder unchanged). Everything it needs is in this folder and in the map data folder it is given.
 //
@@ -1045,7 +1045,7 @@ export async function createMap3d(host, opts = {}) {
     if (i.dataset.act === 'import' && i.files?.[0]) {
       const s = importFound(await i.files[0].text(), PL), note = $('.lm3-pnote');
       i.value = '';
-      if (!s) { note.textContent = t('That file isn’t map progress from Save Garage.'); return; }
+      if (!s) { note.textContent = t('That file isn’t map progress from CloudSix.'); return; }
       for (const id of s) found.add(id);
       saveFound(); updateStates(); tree();
       note.textContent = t('{0} found places loaded.', s.size);

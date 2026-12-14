@@ -1,10 +1,10 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Unlock tracker removal early: the game's removal of an advanced tracker, which lets a mod shop customise a car that
-has one (Save Garage feature module, engine only; part of the Garage, called by garage.py). EXPERIMENTAL.
+has one (CloudSix feature module, engine only; part of the Garage, called by garage.py). EXPERIMENTAL.
 
 WHAT THE GAME DOES
   Randy's optional mission "¡Dale Mamba!" (task e3d0f7e5, owner cti_show_links) unlocks the removal of advanced
-  trackers. Before it, a mod shop won't customise a car with one (up to 1.49.0 many cars Save Garage added had one:
+  trackers. Before it, a mod shop won't customise a car with one (up to 1.49.0 many cars CloudSix added had one:
   garage.py TRACKERS; since 1.50.0 they don't). The owner's
   saves either side of the mission (the backup of 24 Nov 2026: SARC0003 "Dirty Work", the last save before it, and
   SARC0004, the first after it) differ in these values, which every later game-written save of the owner's (A4 to A6,
@@ -17,7 +17,7 @@ WHAT THE GAME DOES
   The mission's content tags, tutorials and other side effects are not copied.
 
 PS5 TEST (4 Dec 2026, /home/helm/sandbox/tracker-test): on SARC0003 (Chapter 3) with exactly these edits, a Toros
-  Save Garage added could be modded at a mod shop. The control image (the same car, no edits) was refused. Not known
+  CloudSix added could be modded at a mod shop. The control image (the same car, no edits) was refused. Not known
   yet: whether Randy still offers "¡Dale Mamba!" afterwards, which is why the page says he may not.
 
 WHAT IT CHANGES (apply): only the values above, spliced into the game's own text, each to the value the game writes:

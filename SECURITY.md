@@ -9,7 +9,7 @@ with credit if you want it.
 
 ## What counts
 
-Save Garage runs on your own computer, and the PS5 talks to it over your home network. A security problem is, for
+CloudSix runs on your own computer, and the PS5 talks to it over your home network. A security problem is, for
 example:
 
 - a way for another device on the network to reach the app's pages, its files or the saves it holds;
@@ -19,10 +19,10 @@ example:
 
 ## Versions
 
-Only the latest release gets security fixes. Save Garage 1.31.0 and later install updates by themselves.
+Only the latest release gets security fixes. CloudSix 1.31.0 and later install updates by themselves.
 
 ## Downloads
 
-Download Save Garage only from [savegarage.dev](https://savegarage.dev) or the
+Download CloudSix only from [savegarage.dev](https://savegarage.dev) or the
 [releases on this repository](https://github.com/NotHGM/save-garage/releases). Fake "GTA 6" tools spread malware; the
 site's [Safety page](https://savegarage.dev/safety) shows how to check a download.

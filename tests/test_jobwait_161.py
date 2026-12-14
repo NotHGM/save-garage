@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.61.0 (GitHub #380): a save waiting 460 minutes in the decrypt line showed "Usually a few minutes. Keep this page
 open." next to the wait. A job waiting in a line (GarlicSaves' queue, the backup service's line, the key gate) or
 running past 10 minutes no longer promises a few minutes; a short job still does."""

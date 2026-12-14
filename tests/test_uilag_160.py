@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """uilag-160 (Discord thread 1581215514028539944, kekdbycasper, Windows: "since 1.58 my save garage has been incredibly
 laggy with like a 2 second delay"). The page's steady costs, measured with Playwright on SARC0005 (dev_scratch notes of
 the branch), and what 1.60.0 does about each:

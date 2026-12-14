@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Notes on garments, as data (Save Garage feature module, GET /api/garments). READ ONLY: nothing here reads or writes a
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Notes on garments, as data (CloudSix feature module, GET /api/garments). READ ONLY: nothing here reads or writes a
 save, and nothing here is evidence for what the editors write. The names found by hashing (garmentdata.FOUND) and the
 notes below are for people to read; they are deliberately kept out of itemcatalog, outfitdata.NAMES, equip.EXTRA_NAMES
 and equip.NAMED_SLOT, which decide what may be written.
@@ -149,26 +149,26 @@ EVIDENCE = {
                  'note': 'Part of Lucia’s Police (PS5 test, 2026-12-02).'},
     # 1.56.0: pieces players asked for by name (night vision goggles, the Headliners "SECURITY" T-shirt)
     '94cb20e2': {'label': 'Bird in the Hand night vision goggles (costume)', 'grade': 'confirmed',
-                 'note': 'A night vision headset with two green lenses (model gogglestactical_mr1_001; Save Garage’s 3D picture of it), '
+                 'note': 'A night vision headset with two green lenses (model gogglestactical_mr1_001; CloudSix’s 3D picture of it), '
                          'worn in Jason’s Bird in the Hand story look. Players asked for night vision goggles (1.56.0). '
                          'No item in the game’s item database, so it is no wardrobe item: it comes with the Bird in the '
                          'Hand outfit, and the Outfit editor can put it in another outfit (Allow pieces the game hasn’t '
                          'given). For looks only.'},
     'a6e45ac6': {'label': 'Bird in the Hand night vision goggles (costume)', 'grade': 'confirmed',
-                 'note': 'A night vision headset with two green lenses (model gogglestactical_fr1_001; Save Garage’s 3D picture of it), '
+                 'note': 'A night vision headset with two green lenses (model gogglestactical_fr1_001; CloudSix’s 3D picture of it), '
                          'worn in Lucia’s Bird in the Hand story look. Players asked for night vision goggles (1.56.0). '
                          'No item in the game’s item database, so it is no wardrobe item: it comes with the Bird in the '
                          'Hand outfit, and the Outfit editor can put it in another outfit (Allow pieces the game hasn’t '
                          'given). For looks only.'},
     '0ba2a683': {'label': 'Headliners security T-shirt (black)', 'grade': 'confirmed',
                  'note': 'Lucia’s black crewneck T-shirt (tshirtcrewneck_fr1_005) of her Headliners story look, worn with an '
-                         'earpiece: the "SECURITY" T-shirt players asked for (1.56.0). The print isn’t in Save Garage’s 3D '
+                         'earpiece: the "SECURITY" T-shirt players asked for (1.56.0). The print isn’t in CloudSix’s 3D '
                          'pictures (no shop T-shirt’s print is), so the word on it isn’t checked here. No item in the game’s '
                          'item database, so it is no wardrobe item: it comes with the Headliners outfit, and the Outfit '
                          'editor can put it in another outfit (Allow pieces the game hasn’t given).'},
     '37291f24': {'label': 'Headliners security T-shirt (black)', 'grade': 'confirmed',
                  'note': 'Jason’s black crewneck T-shirt (tshirtcrewneck_mr1_012) of his Headliners story look, worn with an '
-                         'earpiece: the "SECURITY" T-shirt players asked for (1.56.0). The print isn’t in Save Garage’s 3D '
+                         'earpiece: the "SECURITY" T-shirt players asked for (1.56.0). The print isn’t in CloudSix’s 3D '
                          'pictures (no shop T-shirt’s print is), so the word on it isn’t checked here. No item in the game’s '
                          'item database, so it is no wardrobe item: it comes with the Headliners outfit, and the Outfit '
                          'editor can put it in another outfit (Allow pieces the game hasn’t given).'},

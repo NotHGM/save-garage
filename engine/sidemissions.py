@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Optional tasks recorded as done: the tasks a save has on offer, written the way the game writes a finished one
-(Save Garage feature module, EXPERIMENTAL; from pull request #128 by NexusRisen, reworked for 1.51.0).
+(CloudSix feature module, EXPERIMENTAL; from pull request #128 by NexusRisen, reworked for 1.51.0).
 
 The 100% checklist line OPTIONAL TASKS COMPLETED counts the optional tasks the game has recorded (tasks.py). tasks.py
 explains why recording a task that wasn't played is not offered by default: its own state stays behind and its reward

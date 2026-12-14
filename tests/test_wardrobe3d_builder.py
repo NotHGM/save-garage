@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's outfit builder (lane E: ui/wardrobe/builder.js and store.js, CONTRACT.md "builder.js" and
 "Store"), run in Node with the engine's data as /api/outfit-editor gives it and a fake page: the starting draft is what
 the save shows the character wearing (no undo step), putting a piece on takes off what shares its wardrobe slot or part
@@ -206,7 +206,7 @@ b.apply({type: 'untested', on: false});
 b.apply({type: 'allow', on: true}); await b.check();
 out.allowed = b.status(KIT);
 b.apply({type: 'wear', id: UT}); await b.check();
-out.ut = {status: b.status(UT), btn: row(html).includes('data-wdx-b="sw-untested"'), allowBtnForIt: /Save Garage doesn’t know yet[\s\S]*?sw-allow/.test(row(html))};
+out.ut = {status: b.status(UT), btn: row(html).includes('data-wdx-b="sw-untested"'), allowBtnForIt: /CloudSix doesn’t know yet[\s\S]*?sw-allow/.test(row(html))};
 exp = false; b.apply({type: 'hide', id: UT, hidden: true}); await b.check();
 out.gated = {btn: row(html).includes('data-wdx-b="sw-untested"'), words: row(html).includes('turn on Experimental options at the top of Wardrobe and gear')};
 exp = true;
@@ -283,7 +283,7 @@ class Words(unittest.TestCase):
         out |= {s.strip() for s in re.findall(r'>([^<>${}`]*[A-Za-z]{2}[^<>${}`]*)<', SRC)}
         out |= set(re.findall(r'(?:title|aria-label)="([^"$]+)"', SRC))
         code = re.compile(r"[=;\\]|\?\?|\.replace|\bchip\(|\n")
-        return {s for s in out if s and not code.search(s) and not s.startswith(('Arrow', 'Save Garage - Copyright'))}
+        return {s for s in out if s and not code.search(s) and not s.startswith(('Arrow', 'CloudSix - Copyright'))}
 
     def test_every_word_has_all_languages(self):
         self.assertEqual(len(LANGS), 14)

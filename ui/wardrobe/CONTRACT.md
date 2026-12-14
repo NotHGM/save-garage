@@ -492,7 +492,7 @@ section 15, wdxnext-160). Other lanes
   (the format of `delta_158_wdxbase.py`: KEYS, TR per language, idempotent, `--root <save-garage dir>`), applies it in
   its branch and commits the changed ui/i18n/*.json. On a merge conflict in ui/i18n/*.json take the target branch's
   files and run the deltas again.
-- Tone: as the rest of Save Garage, short and friendly, "you" informal where the language has it (du, tu, tú, ты).
+- Tone: as the rest of CloudSix, short and friendly, "you" informal where the language has it (du, tu, tú, ты).
 
 ## 10. Engine endpoints
 

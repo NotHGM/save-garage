@@ -1,6 +1,6 @@
 """Fixes from the 1.61.0 review.
 - privports.give_back (oldmacports-161, #374): a hard link in the data folder to a file of root's elsewhere is that
-  file, so a run with sudo must not give it to the user; Save Garage's own hard links (all names inside) still go back.
+  file, so a run with sudo must not give it to the user; CloudSix's own hard links (all names inside) still go back.
 - Character looks and NPC swap (npcapply-161): the steps after a swap say Continue for the Autosave, an Xbox's
   Autosave (SARC0015 in its container) too, as the slot label does (isAuto).
 Temporary folders only; os.chown is a stand-in."""
@@ -25,7 +25,7 @@ class HardLinks(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix='sg_review161_'))
         self.addCleanup(shutil.rmtree, str(self.tmp), True)
-        self.data = self.tmp / 'SaveGarage'
+        self.data = self.tmp / 'CloudSix'
         (self.data / 'lib').mkdir(parents=True)
         outside = self.tmp / 'etc'
         outside.mkdir()

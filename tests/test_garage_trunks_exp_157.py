@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0, the Trunk Editor (pull request #227): a stash bag in a trunk slot goes in as it was console-tested; any other
 item in a trunk slot (a weapon, a consumable, loose loot, a raw item hash) only with experimental (garage.py TRUNKS)."""
 import pathlib

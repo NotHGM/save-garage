@@ -1,4 +1,4 @@
-/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE. */
+/* CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE. */
 /* Display (ui/appearance.js): an optional light theme and larger interface text, picked from the Display button in the
    top bar. ui/appearance.js puts the choice on <html> as data-theme="light" (Light, or System on a light system) and
    data-text-size="125" | "150" | "175" | "200". Dark and 100% set no attribute, so nothing in this file changes the page

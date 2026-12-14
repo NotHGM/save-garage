@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Tattoos (Save Garage feature module, the Wardrobe and gear section's Tattoos list, 1.55.0): give Lucia or Jason any
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Tattoos (CloudSix feature module, the Wardrobe and gear section's Tattoos list, 1.55.0): give Lucia or Jason any
 tattoo their tattoo parlours sell, or take one off, written the way the game writes a bought tattoo. Until 1.54.0 this
 module offered only Jason's Wreath, which the parlours no longer list; it is one of Jason's tattoos here.
 
@@ -36,7 +36,7 @@ the scan scripts stay outside the repository)
      between theirs, and a character whose tattoo was the last thing changed has it as the record's last kit. (1.54.0
      put a new kit after the last tattoo kit, which a later tattoo after a piercing contradicts.)
   OWNED AND WORN ARE ONE STATE IN THE GAME: no game-written save holds a tattoo row without its kit or a tattoo kit
-  without its row. The two exceptions are edited saves: "Add everything" in Save Garage before 1.50.0 (28 rows and no
+  without its row. The two exceptions are edited saves: "Add everything" in CloudSix before 1.50.0 (28 rows and no
   kit: the state that broke the tattoo parlour, items.py) and two other tools' saves (kits for tattoos with no row).
   So this module always writes the row and the kit together, and takes them out together: never one alone.
   Not seen: a save from just before and just after a tattoo was bought, so the flag move and the kit's place are read

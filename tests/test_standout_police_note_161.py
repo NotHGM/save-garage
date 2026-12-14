@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """GitHub #380 (1.61.0): the game's police standouts, its "Law & Order" set (the Alpha Bison, Enforcer Coquette and
 Valiant Tempesta), are offered only under Police & emergency (garage.py POLICE VARIANTS, garagepolicevariants.py) and
 standout.py leaves them out of the Standout vehicles list, so players counted that list and thought they were missing.

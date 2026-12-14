@@ -1,9 +1,9 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 'use strict';
 // The short share codes of 1.57.0 in the page (window.SGShareCode; engine/sharecode2.py is the same in the engine, and
 // its docstring, docs/outfit-share.md and docs/vehicle-share.md describe the format): the outfit codes SG2-L-/SG2-J-
 // (ui/outfitshare.js writes and reads them) and the Studio preset codes SGP3- (ui/app.js stPreCode, stPreRead). A
-// garment, StateName, outfit name, model, Mod shop list or part is its place in a table of Save Garage's own data
+// garment, StateName, outfit name, model, Mod shop list or part is its place in a table of CloudSix's own data
 // (ui/sharecode2-data.js, append-only; a value no table has goes in whole), the fields are bits, and the text is
 // Crockford's base32 in groups of 5 (0-9 and A-Z without I, L, O, U; read in any case, I and L as 1, O as 0), after a
 // 24-bit checksum (CRC-32 of the head's letters, the bits and their number). The old codes (SG1, SGP1, SGP2) still read

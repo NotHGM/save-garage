@@ -1,7 +1,7 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's catalogue (lane C; ui/wardrobe/CONTRACT.md, "data.js"): every garment a character can try, grouped
 // by model with its colours, with facets and counts, thumbnails, the game's story looks, and the save's own outfits.
-// It reads the per-character wardrobe manifest of the Save Garage assets (<assets>/wardrobe/<who>.json, format
+// It reads the per-character wardrobe manifest of the CloudSix assets (<assets>/wardrobe/<who>.json, format
 // save-garage-wardrobe/1, made by tools/split_wardrobe_manifest.py: about 220 KB over the wire instead of the full
 // manifest's 3 MB), else the full manifest the page has read (host.models3d()), and the engine's data through host.api.
 // Nothing here writes anything, and nothing here touches the DOM.

@@ -51,7 +51,7 @@ ROWS = [DEV / 'SARC0001', DEV / 'SARC0005', DEV / 'SARC0002']
 # 1.61.0 (npcapply): the load words are now three steps (test_npcapply_161); the second is the "load it again" one
 LOAD = 'Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.'
 SKIP = {w: '%s’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in '
-           'a way Save Garage hasn’t seen. The game may not show it. Keep a backup.' % P.NAME[w] for w in L.WHO}
+           'a way CloudSix hasn’t seen. The game may not show it. Keep a backup.' % P.NAME[w] for w in L.WHO}
 NOW_WARN = 'Written without the game’s drawing data'
 # 1.58.0's write of the four confirmed looks on test_mandysave_157's synthetic save (sha256, first 16 hex digits),
 # every part: the tag fix and the new rules must leave these byte for byte

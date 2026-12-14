@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The NPC a character is dressed as, in 3D (lane A, private to viewer.js; 1.61.0, wdx3d-161). With an NPC look picked
 // or in the save (host.npcLook: NPC swap's Character looks), the stage shows that look's own body, head and hair from
 // the assets' NPC models instead of the player's: <assets>/npc/index.json (format save-garage-npc3d/1, made by the

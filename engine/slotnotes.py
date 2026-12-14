@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """A save slot's own name and note (1.58.0, GitHub #306, FloyyMP: every manual save shows the game's mission title, so
-two saves of the same mission look alike). Kept only in Save Garage on this computer, in <DATA>/slot-notes.json, never
+two saves of the same mission look alike). Kept only in CloudSix on this computer, in <DATA>/slot-notes.json, never
 written into the save: the game's load menu keeps showing the mission name.
 
 Which save a note belongs to (its key, a hash of the slot's identity, so the file holds no account or console ID):

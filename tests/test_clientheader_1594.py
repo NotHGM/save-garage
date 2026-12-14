@@ -1,4 +1,4 @@
-"""1.59.4: every request to GarlicSaves names Save Garage in an X-Client header (GarlicSaves asked for an identifier)."""
+"""1.59.4: every request to GarlicSaves names CloudSix in an X-Client header (GarlicSaves asked for an identifier)."""
 import os
 import sys
 import unittest
@@ -14,12 +14,12 @@ class ClientHeader(unittest.TestCase):
         return g
 
     def test_version_from_user_agent(self):
-        self.assertEqual(self.g(garlic.user_agent('1.59.4')).client_header(), 'X-Client: SaveGarage/1.59.4')
+        self.assertEqual(self.g(garlic.user_agent('1.59.4')).client_header(), 'X-Client: CloudSix/1.59.4')
 
     def test_no_version(self):
-        self.assertEqual(self.g(garlic.USER_AGENT).client_header(), 'X-Client: SaveGarage')
-        self.assertEqual(self.g('curl/8.0 x').client_header(), 'X-Client: SaveGarage')
-        self.assertEqual(self.g(None).client_header(), 'X-Client: SaveGarage')
+        self.assertEqual(self.g(garlic.USER_AGENT).client_header(), 'X-Client: CloudSix')
+        self.assertEqual(self.g('curl/8.0 x').client_header(), 'X-Client: CloudSix')
+        self.assertEqual(self.g(None).client_header(), 'X-Client: CloudSix')
 
     def test_sent_by_both_request_builders(self):
         src = open(garlic.__file__, encoding='utf-8').read()

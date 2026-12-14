@@ -81,7 +81,7 @@ class GiveBack(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix='sg_oldmac_'))
         self.addCleanup(shutil.rmtree, str(self.tmp), True)
-        self.data = self.tmp / 'SaveGarage'
+        self.data = self.tmp / 'CloudSix'
         self.outside = self.tmp / 'outside'
         self.outside.mkdir()
         (self.outside / 'secret').write_text('x')
@@ -183,8 +183,8 @@ class Card(unittest.TestCase):
             self.assertIn('ports below 1024 only with administrator rights', p['why'])
             self.assertIn('ports 1004 to 1006', p['why'])
             steps = json.dumps(p['steps'])
-            for words in ('Quit Save Garage.', 'Start it again with administrator rights, only for this.',
-                          'Start Save Garage.command', 'type your Mac password', 'Afterwards, quit and start Save Garage the usual way.',
+            for words in ('Quit CloudSix.', 'Start it again with administrator rights, only for this.',
+                          'Start CloudSix.command', 'type your Mac password', 'Afterwards, quit and start CloudSix the usual way.',
                           'gives the files it made back to you', 'update macOS to 10.14 or later'):
                 self.assertIn(words, steps)
             # no command, no terminal, never the Linux steps (#345)

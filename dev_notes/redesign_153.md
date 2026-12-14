@@ -1,4 +1,4 @@
-# Save Garage 1.53.0: a calmer, task-first page
+# CloudSix 1.53.0: a calmer, task-first page
 
 1.52.0 made each step quieter (one main action, folded options, More help, one warning at a time). The Edit step was
 still a wall: 13 round section buttons, a save row, two folds and three cards before anything could be changed. Players
@@ -24,7 +24,7 @@ VIctory save?"), which save to edit and load (Autosave or manual, Continue or Lo
    tool, step option and Help answer, and jumps straight to it with the place highlighted.
 7. **Guidance at the moment it matters.** After sending: a numbered "What to do next" that names the exact save to
    pick from Load Game. On Download and Connect: "Open a save on this computer" is a visible button (VIctory, Xbox and
-   Whiplash saves included). On Pair: the two lines people miss (pick "Save Garage Pairing"; "can't transfer" on the
+   Whiplash saves included). On Pair: the two lines people miss (pick "CloudSix Pairing"; "can't transfer" on the
    PS5 is normal there) and Windows Internet Connection Sharing as a last resort.
 
 ## Information architecture

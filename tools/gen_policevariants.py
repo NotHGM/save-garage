@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Builds engine/garagepolicevariants.py: the game's own police standouts (the "Law & Order" set), from someasshole's
 research data, and the game's police and emergency configurations (1.50.0), from the game's own vehicle data, as
 police looks the Garage can add.
@@ -17,7 +17,7 @@ values below come out of it.
 
 WHAT IS CHECKED, PER CAR
   * the preset name is in the game's LAW collection, joaat(<name less "vehiclepreset_">) is the recipe's preset hash,
-    and Save Garage's own game text table (gamelabels.QUALIFIER_LABELS) gives the car's English name for joaat(<full name>);
+    and CloudSix's own game text table (gamelabels.QUALIFIER_LABELS) gives the car's English name for joaat(<full name>);
   * the model is the preset name's first word, joaat(model) is the recipe's model and it is in garagedata.MODELS;
   * only land cars a garage holds are kept: the Lacewing Maverick (helicopter) and the Cold Case L35P (boat) are left
     out, as the Garage places no aircraft or boats (garage.py);
@@ -51,7 +51,7 @@ THE GAME'S POLICE AND EMERGENCY CONFIGURATIONS (1.50.0, from the game's vehicle 
   police car is called one: an ambulance or fire truck has its lights built into the body. The Tempesta's configuration
   22 keeps the roof mount part a54c4888 its configuration 3 carries the bar on, with no bar on it. A configuration with
   damaged body parts (named *_dmg_*: three of the Ambulance's, the wrecks the story places) is left out.
-  Each is keyed by Save Garage's own id, joaat("<model>_emergency_config_<n>"), as no preset names it; the standouts
+  Each is keyed by CloudSix's own id, joaat("<model>_emergency_config_<n>"), as no preset names it; the standouts
   keep their preset hash. Its label is the game's display name of the model ("Police " before it for a police model),
   "slicktop" after it for one, and the game's configuration number ("Police '19 Buffalo slicktop (config 7)"). Only
   the '19 Buffalo slicktop (config 7) is tested on a PS5 (PS5 below), and none is the PS5-tested Police Tempesta or
@@ -85,11 +85,11 @@ ROOF_BARS = {J('cmn_siren_roofbar%d_%02d%s' % (a, b, c)): 'cmn_siren_roofbar%d_%
              for a in range(1, 4) for b in range(1, 13) for c in ('', '_tinted', '_tinted_rb')}
 EMERGENCY_CLOCK = '0268c00593b5fc21'     # the waveform atlas only the siren and strobe light patterns use
 EMERGENCY_MODELS = {'ambulance': 'ambulance', 'ambulance2': 'ambulance', 'firetruk2': 'fire'}
-CONFIG_KEY = '%s_emergency_config_%d'   # Save Garage's own key of a configuration: joaat of this
+CONFIG_KEY = '%s_emergency_config_%d'   # CloudSix's own key of a configuration: joaat of this
 POLICE_LIST_KEY = '%s_police_emergency_config_%d'   # the same for a configuration of <model>_police (1.54.0)
 NO_GARAGE = ('Aircraft', 'Watercraft', 'Trains', 'Trailers')
 # What a PS5 showed of each car, by preset name (a standout) or by CONFIG_KEY's name (a configuration). 'savegarage':
-# added by Save Garage itself and tested on the owner's PS5 (5 Dec 2026, the 1.50.0 build): the Enforcer Coquette, the
+# added by CloudSix itself and tested on the owner's PS5 (5 Dec 2026, the 1.50.0 build): the Enforcer Coquette, the
 # Valiant Tempesta and the '19 Buffalo slicktop (config 7) were delivered and worked. Before that, someasshole's handoff
 # listed the Enforcer Coquette among ten standouts confirmed on a PS5 (HANDOFF.md, "Standout variants"), built TwistIt's
 # way (a standout record listed under a borrowed inventory id with a nickname). The others have no PS5 report.
@@ -99,7 +99,7 @@ SIGNATURE_SHARE = 0.8          # read-back: this share of a car's own parts make
 
 
 def words_of(mh):
-    """The civilian build's parts of a model Save Garage adds (its stock build or donor record), as a set."""
+    """The civilian build's parts of a model CloudSix adds (its stock build or donor record), as a set."""
     s = garagestock.STOCK.get(mh)
     if s:
         b = bytes.fromhex(s['parts_hex'])
@@ -205,7 +205,7 @@ def is_unmarked(name, parts):
 
 
 def build_configs(vehicles_path, standouts):
-    """The game's police and emergency configurations Save Garage can add (module notes), and the ones left out."""
+    """The game's police and emergency configurations CloudSix can add (module notes), and the ones left out."""
     data = json.loads(Path(vehicles_path).read_text(encoding='utf-8'))
     out, left = [], []
     # 1.54.0: a police model whose police configurations sit under their own carvariation name, <model>_police (the
@@ -316,7 +316,7 @@ def render(cars, skipped, left=()):
     L = []
     w = L.append
     hx = lambda x: 'None' if x is None else '0x%08x' % x
-    w('# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.')
+    w('# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.')
     w('# Generated by tools/gen_policevariants.py from research data by someasshole (the TwistIt handoff) and the game\'s own')
     w('# vehicle data; do not edit by hand.')
     w('"""Police looks for the Garage (garage.py POLICE VARIANTS): the game\'s own police standouts (its "Law & Order" set)')

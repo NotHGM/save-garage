@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.59.0: GarlicSaves' public stats (GET https://garlicsaves.com/api/v1/stats) in the waiting lines and the GarlicSaves
 problem cards.
 
@@ -195,7 +195,7 @@ class CacheAndBackoff(unittest.TestCase):
             out = garlicstats.Stats(g).get()
         self.assertEqual(out['workers'], 21)
         cmd = seen['cmd']
-        self.assertEqual(cmd[cmd.index('-A') + 1], 'SaveGarage/1.59.0 (+https://github.com/NotHGM/save-garage)')
+        self.assertEqual(cmd[cmd.index('-A') + 1], 'CloudSix/1.59.0 (+https://github.com/NotHGM/save-garage)')
         self.assertEqual(cmd[cmd.index('-m') + 1], '5')
         self.assertEqual(cmd[-1], 'https://garlic.invalid/api/v1/stats')
         self.assertNotIn(b'X-Worker-Key', seen['input'])
@@ -323,7 +323,7 @@ class Load(unittest.TestCase):
         # a GarlicSaves problem card (problemCard, for GS_CODES only) ...
         self.assertEqual(JS.count('gsWant(true)'), 1)
         self.assertIn("if (GS_CODES.includes(p.code)) gsWant(true);", JS)
-        # ... and the five waiting lines: GarlicSaves' queue, a save job queued 20 s or more, the Save Garage line, the
+        # ... and the five waiting lines: GarlicSaves' queue, a save job queued 20 s or more, the CloudSix line, the
         # keys card of the Send back step (not for the user's own PS5), a save decrypting in the background (decinfo-159),
         # and a send-back waiting for GarlicSaves before its PS5 step (1.60.0, sendkeys-160)
         uses = [m.start() for m in re.finditer(r'gsLine\((?:\)|\'gs-live\'\))', JS)]

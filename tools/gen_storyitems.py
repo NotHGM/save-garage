@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Tags the garments the story gives Lucia and Jason as 'story' in engine/itemcatalog.py, each with a note 'sn' saying
 when the game gives it. Add everything and Unlock all clothing for both leave 'story' items out unless "Include story
 items" is on (ui/app.js wdBulkOK), so a save from before the grant doesn't get them early.

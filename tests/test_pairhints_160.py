@@ -1,6 +1,6 @@
 """1.60.0, two Discord threads.
 
-Pairing: a PS5 never listed Save Garage in Data Transfer, even on a phone hotspot, until the player turned "sharing" on:
+Pairing: a PS5 never listed CloudSix in Data Transfer, even on a phone hotspot, until the player turned "sharing" on:
 Windows' Network discovery and File and printer sharing. The Pair step's checklist, a failed pairing's card (Windows
 only), Help's CE-112025-1 and not-listed answers and docs/transfer-network.md say where to turn them on, in clicks, and
 the Pair step's Windows check (winfirewall.status, read only) says when Network discovery is off for private networks,
@@ -43,13 +43,13 @@ KEYS = (
     'Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. Turn both on under Private networks. On Windows {0}, it is in Control Panel, then Network and Sharing Center, then Change advanced sharing settings.',
     'Turn on Network discovery and File and printer sharing for this network.',
     'On Windows, turn on Network discovery and File and printer sharing.',
-    'On Windows, also turn on Network discovery and File and printer sharing under Private networks: Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. A player’s PS5 listed Save Garage only after that.',
+    'On Windows, also turn on Network discovery and File and printer sharing under Private networks: Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. A player’s PS5 listed CloudSix only after that.',
     'Network discovery is off for private networks',
-    'Windows has Network discovery turned off for private networks, so it can keep the PS5 from finding Save Garage, even when the firewall rules are in place.',
+    'Windows has Network discovery turned off for private networks, so it can keep the PS5 from finding CloudSix, even when the firewall rules are in place.',
     'Something on your network redirected the sign-in',
     'Something on your network redirected GarlicSaves',
-    'Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP {0}). Save Garage didn’t follow it, so nothing was sent there.',
-    'Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.',
+    'Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP {0}). CloudSix didn’t follow it, so nothing was sent there.',
+    'Something on your network sent CloudSix’s requests to GarlicSaves somewhere else, so they never reached it. CloudSix didn’t follow them, so nothing was sent there. Your saves are safe on this computer.',
     'On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.',
     'Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.',
     'Or connect this computer to your phone’s hotspot, then try again.',
@@ -214,7 +214,7 @@ def status(rules, category='Private', private_on='True', local_allow='True'):
     raw = {'profiles': [{'alias': 'Wi-Fi', 'category': category}],
            'firewall': [{'name': 'Domain', 'enabled': 'True'}, {'name': 'Private', 'enabled': private_on}, {'name': 'Public', 'enabled': 'True'}],
            'rules': rules, 'localRules': [{'name': 'Private', 'allow': local_allow}], 'service': 'Running'}
-    return winfirewall.evaluate(raw, r'C:\SaveGarage\app\python\python.exe')
+    return winfirewall.evaluate(raw, r'C:\CloudSix\app\python\python.exe')
 
 
 class Sharing(unittest.TestCase):
@@ -252,7 +252,7 @@ class Sharing(unittest.TestCase):
 
         class Ran:
             stdout = json.dumps(out)
-        got = winfirewall.status(r'C:\SaveGarage\app\python\python.exe', run=lambda *a, **k: Ran())
+        got = winfirewall.status(r'C:\CloudSix\app\python\python.exe', run=lambda *a, **k: Ran())
         self.assertEqual(got['sharingOff'], ['discovery'])
 
 
@@ -264,7 +264,7 @@ class Cards(unittest.TestCase):
         step = ['Turn on Network discovery and File and printer sharing for this network.',
                 'Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. Turn both on under Private networks. On Windows 10, it is in Control Panel, then Network and Sharing Center, then Change advanced sharing settings.']
         self.assertEqual(win.index(step), 2)                      # right after the firewall step
-        self.assertEqual(win[1][0], 'Let Save Garage through Windows Firewall.')
+        self.assertEqual(win[1][0], 'Let CloudSix through Windows Firewall.')
         self.assertLessEqual(len(win), 5)
         for s in (mac, linux, other):
             self.assertNotIn(step, s)
@@ -274,7 +274,7 @@ class Cards(unittest.TestCase):
         p = pc.node("""console.log(JSON.stringify(problemOf({code: 'signin_redirected', detail: 'HTTP 303\\nredirected to: portal.example.net'},
           {kind: 'signin', errText: () => SIGNIN_ERR.redirected.replace('{0}', 303)})));""")
         self.assertEqual(p['title'], 'Something on your network redirected the sign-in')
-        self.assertEqual(p['why'], 'Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP 303). Save Garage didn’t follow it, so nothing was sent there.')
+        self.assertEqual(p['why'], 'Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP 303). CloudSix didn’t follow it, so nothing was sent there.')
         self.assertEqual(p['tone'], 'bad')
         text = ' '.join(s if isinstance(s, str) else ' '.join(s) for s in p['steps'])
         for want in ('login page', 'open a web browser first', 'VPN or proxy', 'web protection or HTTPS scanning', 'DNS or parental filter', 'hotspot'):
@@ -300,11 +300,11 @@ class Cards(unittest.TestCase):
         self.assertIn('data-act="fw-recheck"', fw[fw.index('firewall_sharing'):])
         help_ = pc.between(JS, "      ['ce-112025', ", "      ['mac', ")
         self.assertIn("['On Windows, turn on Network discovery and File and printer sharing.', esc(WIN_SHARING_HOW)]", help_)
-        self.assertLess(help_.index('Let Save Garage through this computer’s firewall.'), help_.index('On Windows, turn on Network discovery'))
+        self.assertLess(help_.index('Let CloudSix through this computer’s firewall.'), help_.index('On Windows, turn on Network discovery'))
         listed = pc.between(JS, "      ['not-listed', ", "      ['ce-112025', ")
         self.assertIn('On Windows, also turn on Network discovery and File and printer sharing under Private networks: Settings, then Network &amp; internet,', listed)
         # the Mac's own line (firewall and Local Network) is there already, and stays
-        self.assertIn('The Mac’s firewall lets Save Garage in, and Local Network is on for it.', JS)
+        self.assertIn('The Mac’s firewall lets CloudSix in, and Local Network is on for it.', JS)
 
     def test_no_command_to_paste(self):
         new = JS[JS.index('const WIN_SHARING_HOW'):JS.index('const PB = {')]
@@ -331,7 +331,7 @@ class Languages(unittest.TestCase):
                 self.assertNotIn('—', v, (code, k[:40]))
                 self.assertNotIn('–', v, (code, k[:40]))
                 self.assertEqual(sorted(re.findall(r'\{\d+\}', k)), sorted(re.findall(r'\{\d+\}', v)), (code, k[:40]))
-                for name in ('PS5', 'Save Garage', 'GarlicSaves', 'HTTP'):
+                for name in ('PS5', 'CloudSix', 'GarlicSaves', 'HTTP'):
                     if name in k:
                         self.assertIn(name, v, (code, name, k[:40]))
 

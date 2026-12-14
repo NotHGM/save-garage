@@ -1,9 +1,9 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """hairfix-160: with Hair ticked a Lucia look gave her "a face full of piercings" at every load and the hair didn't
 stick, and a story hairstyle (Chapter 2 waves) went back to a ponytail with the same piercings after a save in the game
 (a player's report, 1.59.1, the generated looks and the hand-made ones alike). engine/charlooks.py THE BARBER'S
 HAIRSTYLE ROW and engine/barber.py STORY STYLES AND THE HAIRSTYLE ROW have the evidence: the game keeps no hairstyle row
-beside hair the barber doesn't sell, and Save Garage's writes left her row there.
+beside hair the barber doesn't sell, and CloudSix's writes left her row there.
 Checked here: the shape of the saves (every unedited save with a row wears its style; every one with a story style has
 no row; the before save of the confirmed looks is the bad shape), then the fixed writes: a Lucia look with Hair, a
 story style from the Barber and from Story hairstyles take her one hairstyle row out (and only that), the same edit

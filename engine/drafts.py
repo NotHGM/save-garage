@@ -1,5 +1,5 @@
 """Unsaved edits kept across a restart (1.53.0, Discord, 6 Dec 2026: "Save edits does nothing", then the edits were gone
-after closing Save Garage). The page sends each save's draft (what it wants the save to look like, before Save edits)
+after closing CloudSix). The page sends each save's draft (what it wants the save to look like, before Save edits)
 here a moment after each change, and asks for it again when the same save is open after a restart, an update restart
 or a reload. One file a save under <DATA>/drafts/<key>.json, where the key is the save's draftKey: a hash of the slot's
 file name and the bytes the draft is relative to (read_slot), so a draft only ever comes back for that very save, never

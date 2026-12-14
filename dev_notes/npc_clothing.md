@@ -1,7 +1,7 @@
 # Other characters' clothes on Lucia and Jason (1.52.0)
 
 Asked for by presidentsdaughter on Discord: Vicki's, Andy's and Valentina's clothes, the wedges ambient women wear, and
-Lucia's own story clothes ("this blue top she got from Andy in chapter 1"), which Save Garage didn't recognise.
+Lucia's own story clothes ("this blue top she got from Andy in chapter 1"), which CloudSix didn't recognise.
 
 ## What the game's files say
 
@@ -39,7 +39,7 @@ into the repository). Lucia is `player_story000_00` and Jason `player_story000_0
 ## The PC save (presidentsdaughter, 6 Dec 2026)
 
 A PC (VIctory, ASAV) save written while Lucia had four saved outfits made of NPC clothes, before any reload; on the
-next load the game swapped every piece for Lucia's default piece in that slot. Decoded with Save Garage's own ASAV
+next load the game swapped every piece for Lucia's default piece in that slot. Decoded with CloudSix's own ASAV
 reader (read only; the save is not kept in the repository, only item ids). The pieces are in
 `npcgarments.SWAPPED_LOOKS`.
 
@@ -54,7 +54,7 @@ All four records carry the generic "Outfit" label. A fifth saved outfit in the s
 items she owns, the shape every outfit the game keeps has.
 
 **Every one of the 24 distinct pieces is an NPC set's own item with no entry in the game's item database**: none is a
-catalogue item, none is in her wardrobe (no inventory row), and none of them is one of the 39 exact items Save Garage
+catalogue item, none is in her wardrobe (no inventory row), and none of them is one of the 39 exact items CloudSix
 offers. Their states are the ones the NPC sets and the game's outfits wear them in: 22 of 25 kits BASE; the piercings
 `222a479c` at 9dbbfb97 (a state no Lucia item has) and the headband `95291f3d` at 11b9f9ab (a state her own wardrobe
 uses). Two of the pieces, the choker `5981b546` and fishnet sleeves `11a1bdcf`, are in Lucia's game-written Stripper
@@ -89,7 +89,7 @@ data: probably her mod menu's own id. The kit is fr1, Lucia's body.
   inside the game's own outfits.
 - So it isn't added as a ready-made outfit either. It is in `npcgarments.SWAPPED_LOOKS` as "Beach look (ambient)".
 
-## What Save Garage offers (1.52.0)
+## What CloudSix offers (1.52.0)
 
 Only what can be a real owned wardrobe item, written by the same writer as every garment (`items.apply`):
 

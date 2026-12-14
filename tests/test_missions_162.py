@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The Missions tab (missions-162; owner's request): the story's chapters and missions, which a save has done, up next,
 and the load menu's story percentage, read only (engine/missions.py, ui/app.js panelMissions).
 
@@ -48,14 +48,14 @@ NEW = ('Missions', 'The chapter you’re in', 'Up next:', '{0} of {1} story miss
        'Story progress on the load menu: {0}', 'Chapters', 'You’re here', 'Not played yet', 'Find a mission', 'Filter',
        'Story order', 'Not played first', 'Show what happens in missions not played yet', 'Up next',
        'Side mission, counts for the story', '{0} of {1} parts done', 'Best time', 'Less',
-       'No mission here matches that search.', 'How Save Garage reads this',
-       'Save Garage can’t read this save’s mission records, so no mission is marked done.',
+       'No mission here matches that search.', 'How CloudSix reads this',
+       'CloudSix can’t read this save’s mission records, so no mission is marked done.',
        '{0} story records in this save aren’t named here yet.', '{0} of {1} story missions done', '{0} of {1} side missions done',
        'Mission images and some descriptions:',
        'Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the '
        'description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.')
 NEW_CREDITS = ('Mission images and descriptions', 'The mission pictures on the Missions tab are from GTABase.com, resized.',
-               'Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in '
+               'Some mission descriptions are short summaries written for CloudSix from GTABase.com’s mission guides, in '
                'English. The others are the game’s own text.')   # the Credits view
 GONE = ('Mission images:', 'Mission images',                     # replaced by the words above (descriptions credited too)
         'Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.')
@@ -491,17 +491,17 @@ class Page(unittest.TestCase):
         self.assertEqual(set(re.findall(r'https?://[^\s\'"`<]+', block)) - {CREDIT_URL}, set())
         cr = APP[APP.index('  function viewCredits()'):APP.index('  // ---- Help (issue #31)')]
         self.assertIn('<h2 id="cr-missions">Mission images and descriptions</h2>', cr)
-        self.assertIn('<p>Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides', cr)
+        self.assertIn('<p>Some mission descriptions are short summaries written for CloudSix from GTABase.com’s mission guides', cr)
         self.assertIn("outLink(MS_CREDIT, 'gtabase.com/gta-6/missions')", cr)
         self.assertIn("const MS_CREDIT = 'https://www.gtabase.com/gta-6/missions/';", APP)
         credits = (ROOT / 'CREDITS.md').read_text(encoding='utf-8')
         self.assertIn(f"[GTABase.com's GTA 6 missions guide]({CREDIT_URL})", credits)
         self.assertIn('the Missions tab says "Mission images and some descriptions: GTABase.com"', credits)
         self.assertIn('| **Mission descriptions** for the 40 story missions the game has no replay text for '
-                      '(`engine/missionbios_gtabase.py`) | Short summaries written for Save Garage', credits)
+                      '(`engine/missionbios_gtabase.py`) | Short summaries written for CloudSix', credits)
 
     def test_unreadable_and_finished(self):
-        self.assertIn('Save Garage can’t read this save’s mission records, so no mission is marked done.', self.r['unknown'])
+        self.assertIn('CloudSix can’t read this save’s mission records, so no mission is marked done.', self.r['unknown'])
         self.assertNotIn('Up next:', self.r['unknown'])
         f = self.r['finished']
         self.assertIn('Story finished', f)

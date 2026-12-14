@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Story missions a save hasn't finished yet that still have to give or sell clothes or guns, so the bulk adds leave
-those items out, and a way out for a mission already stuck (1.58.0; Save Garage feature module: read() feeds the
+those items out, and a way out for a mission already stuck (1.58.0; CloudSix feature module: read() feeds the
 Wardrobe and gear section, the Guns tab and the Completion tab's Experiments; apply() is EXPERIMENTAL, not tested on a
 PS5).
 
@@ -73,7 +73,7 @@ THE WAY OUT (apply, the Completion tab's Experiments: "Stuck story missions"; ex
 A GARMENT MARKED GIVEN (1.60.0; Discord, .stype, 12 Dec 2026: the Bird in the Hand soft lock stayed after the clothes
   were removed, and the card then found nothing to fix)
   Owning a garment is two things in a save: its wardrobe row, and, for a garment the unlock lists hold, its state there
-  (weaponunlocks.py GARMENTS: Save Garage's add raises an owned garment from 0 to 15, as the game does when it hands one
+  (weaponunlocks.py GARMENTS: CloudSix's add raises an owned garment from 0 to 15, as the game does when it hands one
   out). Up to 1.59 this module looked at the rows only, and its fix (like Remove owned clothing) took the rows out and
   left the states at 15. So after a fix, or any other way the rows went, the save still said "handed out" for every
   listed Bird in the Hand garment while nobody owned one, and read() found nothing, as nothing was owned.

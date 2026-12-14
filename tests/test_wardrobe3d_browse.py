@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's Browse panel (lane D, ui/wardrobe/browse.js, CONTRACT.md "browse.js"), in Node with no DOM:
 the query over the catalogue (one tile per model, the colour facet per colour, facet counts with every other filter,
 search through ui/garmentsearch.js in English and the page's language, sorts), the virtual layout (never more than

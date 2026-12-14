@@ -1,4 +1,4 @@
-/* Save Garage - the console choice on Connect (Windows only, ui/platform-choice.js). Uses the page's own tokens. */
+/* CloudSix - the console choice on Connect (Windows only, ui/platform-choice.js). Uses the page's own tokens. */
 .sgpm-platforms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sg-space-4, 1rem); margin-top: var(--sg-space-4, 1rem); }
 .sgpm-choice {
   appearance: none; display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; text-align: start;

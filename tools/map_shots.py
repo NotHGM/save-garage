@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Screenshots of the Teleport tab's map for visual checks: every look x 2D/3D at the overview, Vice City downtown and
 a coastline. python3 tools/map_shots.py OUT_DIR [BASE_URL]. Uses Playwright with /usr/bin/chromium (software GL)."""
 import asyncio, os, sys, time

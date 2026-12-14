@@ -415,7 +415,7 @@ class KeptRetryDecryptPageTest(unittest.TestCase):
         self.assertIn("decrypted: 'Your save is decrypted'", UI)
         self.assertIn("redecrypt: ['retry-decrypt', 'Try again']", UI)
         self.assertIn("const ok = job.kind === 'download' || job.kind === 'redecrypt'", UI)
-        job = ui_block('  function renderJob() {', '  // The Save Garage line')
+        job = ui_block('  function renderJob() {', '  // The CloudSix line')
         self.assertIn("const forOther = box.dataset.jobFor != null && job.target?.backup !== box.dataset.jobFor;", job)
         for card in ('${queueBox(job)}', '${cryptoLines(job)}', '${backupNote(job)}', '${lineBox(job)}'):
             self.assertIn(card, job)

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0, NOSOUND (Discord thread 1581248617954414602, damehonorine): after a PS5 Data Transfer with Console Settings
 ticked too, the game had no sound. The PS5's Output to Headphones was on Chat Audio (party chat only); setting it back
 to All Audio fixed it. Checked here:

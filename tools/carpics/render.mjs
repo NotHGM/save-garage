@@ -1,5 +1,5 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-// Renders the Garage's car pictures from the Save Garage 3D models (the web3d export), with the app's own Showroom
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Renders the Garage's car pictures from the CloudSix 3D models (the web3d export), with the app's own Showroom
 // and garage3d.js in headless Chromium (no npm, nothing fetched but 127.0.0.1):
 //
 //   node tools/carpics/render.mjs <web3d folder> <out folder> --garage <GET /api/garage answer, any save>

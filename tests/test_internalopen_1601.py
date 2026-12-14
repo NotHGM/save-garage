@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.1 (internalopen-160, Discord 13 Dec 2026, two Windows players on 1.60.0 with a PS5): "Problem: internal / Error
 code: internal" as the app opened, with nothing else under Show details.
 
@@ -48,7 +48,7 @@ def request(method, path, headers=(), body=b'', port=7283, broken=None):
 
 
 def library_fails():
-    raise RuntimeError('could not list %s\\AppData\\Local\\SaveGarage\\decrypted-edits' % WIN_HOME)
+    raise RuntimeError('could not list %s\\AppData\\Local\\CloudSix\\decrypted-edits' % WIN_HOME)
 
 
 class GetAnswersInternal(unittest.TestCase):
@@ -108,8 +108,8 @@ class PostAnswersInternal(unittest.TestCase):
 
 class Detail(unittest.TestCase):
     def test_repr_of_a_windows_path_is_scrubbed(self):
-        with patch.object(app, 'HOME', WIN_HOME), patch.object(app, 'DATA', Path('/nowhere/SaveGarage')):
-            e = ValueError('bad file %r' % (WIN_HOME + '\\AppData\\Local\\SaveGarage\\x.json'))
+        with patch.object(app, 'HOME', WIN_HOME), patch.object(app, 'DATA', Path('/nowhere/CloudSix')):
+            e = ValueError('bad file %r' % (WIN_HOME + '\\AppData\\Local\\CloudSix\\x.json'))
             d = app.internal_detail(e, 'job download')
         self.assertTrue(d.startswith('job download: ValueError'), d)
         self.assertNotIn('Alice', d)
@@ -144,7 +144,7 @@ class Detail(unittest.TestCase):
 
 
 class WindowsOrigins(unittest.TestCase):
-    """secapp-160 kept: the pages Save Garage itself opens are taken, other sites aren't."""
+    """secapp-160 kept: the pages CloudSix itself opens are taken, other sites aren't."""
     def test_the_apps_own_pages(self):
         with patch.object(app, 'TOKEN', ''):
             for port, origin in ((7283, 'http://127.0.0.1:7283'), (7283, 'http://localhost:7283'),   # the zip's browser
@@ -176,7 +176,7 @@ class Page(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr[-1500:])
         got = json.loads(out.stdout)
         self.assertEqual(got[:3], ['TypeError', None, 'GET /api/local-library: TypeError: Failed to fetch'])
-        # statespeed-161: a timeout is "Save Garage is taking long to answer" (slow_answer), with the same details
+        # statespeed-161: a timeout is "CloudSix is taking long to answer" (slow_answer), with the same details
         self.assertEqual(got[3:], ['TimeoutError', 'slow_answer', 'POST /api/discover: TimeoutError: signal timed out'])
 
     def test_api_wraps_the_fetch(self):

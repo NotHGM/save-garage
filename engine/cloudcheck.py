@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Check my saves for cloud problems (1.51.0): what an older send-back may have left in the saves of a download, which a
 PS Plus cloud copy then fails to download back with CE-100028-1 ("not enough free space").
 

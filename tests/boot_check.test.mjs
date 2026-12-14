@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // 1.57.0 (branch macblank-157): the 1.56.0 Mac app opened to an empty middle, no Connect step (Discord, 10 Dec 2026,
 // 3 users). ui/app.js and ui/i18n.js each held a regular expression with lookbehind, which WebKit before 16.4 (macOS 11
 // and 12 without the Safari updates) can't parse, so neither file ran. This checks:
@@ -18,10 +18,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ui = join(here, '..', 'ui');
 const BOOT = readFileSync(join(ui, 'boot-check.js'), 'utf8');
 const I18N = readFileSync(join(ui, 'i18n.js'), 'utf8');
-const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) SaveGarage/1.56.0';
+const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) CloudSix/1.56.0';
 const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
-// the Windows app's WebView2 (desktop/windows WebHost.cs adds SaveGarage/<shell version>, 1.57.0)
-const WIN_APP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 SaveGarage/0.1.0';
+// the Windows app's WebView2 (desktop/windows WebHost.cs adds CloudSix/<shell version>, 1.57.0)
+const WIN_APP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 CloudSix/0.1.0';
 
 // ------------------------------------------------------------ a small stand-in for the page's DOM
 class El {
@@ -136,7 +136,7 @@ test('app.js never started: the card after the short grace, with the parse error
   const card = main.querySelector('[data-boot-card]');
   assert.ok(card);
   const text = card.textContent;
-  assert.match(text, /Save Garage’s page didn’t start/);
+  assert.match(text, /CloudSix’s page didn’t start/);
   assert.match(text, /SyntaxError: Invalid regular expression: invalid group specifier name \(app\.js, line 1699\)/);
   assert.match(text, /Open in Browser \(Shift-Command-O\)/);
   const open = card.all().find(e => e.tagName === 'A' && !e.href.startsWith('https:'));
@@ -173,8 +173,8 @@ test('the Windows app: Open in browser too, and the hint names its icon by the c
   assert.equal(open.href, 'sg-app://browser', 'the link the Windows app catches (WebHost.BrowserAsked)');
   assert.equal(open.className, 'btn primary');
   assert.equal(card.all().find(e => e.tagName === 'BUTTON').className, 'btn', 'Reload is the second choice there');
-  assert.match(card.textContent, /right-click the Save Garage icon by the clock and choose Open in your browser/);
-  assert.doesNotMatch(card.textContent, /Shift-Command-O|older than Save Garage needs/, 'no Mac words, no old-browser words');
+  assert.match(card.textContent, /right-click the CloudSix icon by the clock and choose Open in your browser/);
+  assert.doesNotMatch(card.textContent, /Shift-Command-O|older than CloudSix needs/, 'no Mac words, no old-browser words');
   // Edge or Chrome on Windows without the app's marker: no link (nothing there would catch it)
   const plain = page();
   plain.boot.start();
@@ -220,11 +220,11 @@ test('no card once app.js has drawn the page', () => {
 test('an old WebKit is named, with what to do', () => {
   const mac = page({ ua: MAC_UA, lookbehind: false });
   assert.equal(mac.boot.oldWebKit(), true);
-  assert.match(mac.boot.card('not_started').textContent, /This Mac’s web engine \(Safari\) is older than Save Garage needs\. Install the macOS and Safari updates in Software Update\./);
+  assert.match(mac.boot.card('not_started').textContent, /This Mac’s web engine \(Safari\) is older than CloudSix needs\. Install the macOS and Safari updates in Software Update\./);
   const other = page({ lookbehind: false });
-  assert.match(other.boot.card('not_started').textContent, /This browser is older than Save Garage needs/);
+  assert.match(other.boot.card('not_started').textContent, /This browser is older than CloudSix needs/);
   assert.equal(page().boot.oldWebKit(), false);
-  assert.doesNotMatch(page().boot.card('not_started').textContent, /older than Save Garage needs/);
+  assert.doesNotMatch(page().boot.card('not_started').textContent, /older than CloudSix needs/);
 });
 
 // ------------------------------------------------------------ the stylesheets didn't load (blackpage-157)
@@ -232,9 +232,9 @@ test('an old WebKit is named, with what to do', () => {
 // was served but its stylesheets and app.js weren't: the card was there, unstyled, below the header's two empty
 // 1600x900 pictures, so nobody saw it.
 const STEP_TEXTS = [
-  'Close Save Garage completely and start it again.',
+  'Close CloudSix completely and start it again.',
   'If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.',
-  'Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.',
+  'Check that your antivirus didn’t quarantine or block files in the CloudSix folder. If it did, restore them or allow CloudSix, then install it again.',
 ];
 test('stylesheets that did not load: a card over the whole window, styled inline, naming every file', () => {
   const { boot, main, body, fire, ctx } = page({ ua: WIN_APP_UA, styles: false });
@@ -259,7 +259,7 @@ test('stylesheets that did not load: a card over the whole window, styled inline
     if (['H2', 'P', 'CODE', 'BUTTON', 'OL', 'LI'].includes(e.tagName)) assert.ok(e.getAttribute('style'), e.tagName);
   }
   const text = card.textContent;
-  assert.match(text, /Save Garage’s page didn’t load completely/);
+  assert.match(text, /CloudSix’s page didn’t load completely/);
   assert.match(text, /a file did not load \(tokens\.css, styles\.css, app\.js\)/);
   for (const t of STEP_TEXTS) assert.ok(text.includes(t), t);
   const links = card.all().filter(e => e.tagName === 'A' && e.href.startsWith('https:'));

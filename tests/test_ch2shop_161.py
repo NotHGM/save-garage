@@ -1,4 +1,4 @@
-"""Clothes shop steps Save Garage has no item list for (1.61.0; Discord, echtluca, 13 Dec 2026: stuck in Chapter 2 at
+"""Clothes shop steps CloudSix has no item list for (1.61.0; Discord, echtluca, 13 Dec 2026: stuck in Chapter 2 at
 29.7% at "buy Lucia a top and a pair of pants at a clothing store" after unlocking all clothes;
 engine/storyblock.py SHOP STEPS).
 
@@ -27,7 +27,7 @@ LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 't
 AD, WI = 0xf7fabd00, 0xd39f75a7
 SARC2 = '/home/helm/projects/gta-6-save/saves/SARC0002'     # Chapter 3: past Afternoon Delight, Watch It still to come
 NEW = ('Not finished yet in this save, with a step that has you buy clothes at a shop:',
-       'With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Save Garage doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.',
+       'With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. CloudSix doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.',
        'Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.',
        'There may be nothing left to buy there now.',
        'If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.')

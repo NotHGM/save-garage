@@ -1,4 +1,4 @@
-/* Save Garage - the experimental Xbox cloud steps (ui/xbox-download.js, by LotteWS). Uses the page's own tokens. */
+/* CloudSix - the experimental Xbox cloud steps (ui/xbox-download.js, by LotteWS). Uses the page's own tokens. */
 .sgxb-page { width: 100%; }
 .sgxb-page .row { flex-wrap: wrap; gap: .8rem; margin-block: 1.3rem; }
 .sgxb-nav { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2, .6rem); margin-bottom: var(--sg-space-4, 1rem); }

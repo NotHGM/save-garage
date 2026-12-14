@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Fill Lucia's and Jason's consumables to the most the game lets a character carry: Adrenaline, Zombix, Cigarettes and
-the Macizo Cigar (Save Garage feature module, shown on the Ammo tab; GitHub issue #44, asked for by Cy9oz).
+the Macizo Cigar (CloudSix feature module, shown on the Ammo tab; GitHub issue #44, asked for by Cy9oz).
 
 WHERE THEY ARE (inventory section d3f59a5e, Lucia's inventory 0 and Jason's inventory 1)
   A consumable a character carries is one main-list row at slotid_pocket under the character's own `character` row

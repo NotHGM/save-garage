@@ -5,7 +5,7 @@
   Connect step says so in one line, the PS5 and Open a save file ways unchanged; a choice of Xbox kept in the browser is
   never used there (SGPlatformChoice.wantedXbox) and gets the same line in a callout.
 - A failed pairing's card (pair_failed, also the TimeoutError "no search from the PS5 reached this computer") names the
-  pick in Data Transfer (Save Garage Pairing, not another PS5), CE-112069-9 and "can't transfer data", one router with the
+  pick in Data Transfer (CloudSix Pairing, not another PS5), CE-112069-9 and "can't transfer data", one router with the
   same Wi-Fi and no VPN; Help has a CE-112069-9 answer and the Pair step links to it. No command in any of it.
 - No IPv6: a send-back that waits or ends (upload_no_ps5, upload_stalled) for a PS5 that asks for its data over IPv6, on
   a computer with no global IPv6 address (Show details says both, or state.console.ipv6Path), says to turn IPv6 on in the
@@ -38,17 +38,17 @@ IPV4_STEP = 'Turn on Send over IPv4 and send again.'
 
 # every new English text, as app.js has it
 NEW = (
-    'Xbox saves need Save Garage on Windows (it uses the Xbox app).',
+    'Xbox saves need CloudSix on Windows (it uses the Xbox app).',
     'Xbox isn’t available on this computer.',
     'Here you can use a PS5, or open a save file from this computer.',
-    'Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “Save Garage Pairing”, not another PS5.',
-    'Settings, then System, then System Software, then Data Transfer. If the PS5 shows CE-112025-1 or CE-112069-9, or says it can’t transfer data before Save Garage shows Paired, go back and open Data Transfer again.',
+    'Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “CloudSix Pairing”, not another PS5.',
+    'Settings, then System, then System Software, then Data Transfer. If the PS5 shows CE-112025-1 or CE-112069-9, or says it can’t transfer data before CloudSix shows Paired, go back and open Data Transfer again.',
     'Connect the PS5 and this computer to the same router, with no VPN on this computer.',
     'Not guest, school, college or hotel Wi-Fi: those keep devices apart. On Wi-Fi, join the same network name on both, as some routers keep their 2.4 GHz and 5 GHz networks apart, and so can an extender. Quick test: connect both to your phone’s hotspot and try there.',
     'The PS5 says it can’t transfer data (CE-112069-9)',
-    'Right after you pick Save Garage Pairing, this is expected once the Pair step shows Paired. At any other time, the PS5 couldn’t reach Save Garage on this computer. Check these, in this order:',
-    'Pick Save Garage in Data Transfer, not another PS5.',
-    'Save Garage Pairing on the Pair step, and Save Garage when you download or send back. Start the step in Save Garage first, so it waits for the PS5. Data Transfer also lists other PS5 consoles nearby.',
+    'Right after you pick CloudSix Pairing, this is expected once the Pair step shows Paired. At any other time, the PS5 couldn’t reach CloudSix on this computer. Check these, in this order:',
+    'Pick CloudSix in Data Transfer, not another PS5.',
+    'CloudSix Pairing on the Pair step, and CloudSix when you download or send back. Start the step in CloudSix first, so it waits for the PS5. Data Transfer also lists other PS5 consoles nearby.',
     'A Chromebook can’t do this.',
     'Its Linux runs on a network of its own inside the Chromebook, which the PS5 can’t reach. Use a Windows PC, a Mac or a Linux PC on the same network.',
     'The PS5 says it can’t transfer data, and this step doesn’t show Paired?',
@@ -104,7 +104,7 @@ class XboxNeedsWindows(unittest.TestCase):
           console.log(JSON.stringify(xboxWinNote()));""" % (json.dumps(mac), json.dumps(linux), json.dumps(supported), json.dumps(wanted), fn))
 
     def test_the_line_on_a_mac_and_on_linux_only(self):
-        line = 'Xbox saves need Save Garage on Windows (it uses the Xbox app).'
+        line = 'Xbox saves need CloudSix on Windows (it uses the Xbox app).'
         mac, linux = self.note(True, False, False, False), self.note(False, True, False, False)
         for html in (mac, linux):
             self.assertIn(line, html)
@@ -144,7 +144,7 @@ class PairingFixIt(unittest.TestCase):
             self.assertLessEqual(len(p['steps']), 5, os)
             self.assertNotIn('sudo', t)                         # no command: Linux gets its ports, in words
             self.assertEqual(p['help'], ['connect', 'ce-112025'])
-        self.assertIn('Allow Save Garage through Windows Firewall', texts(out[0]))
+        self.assertIn('Allow CloudSix through Windows Firewall', texts(out[0]))
         self.assertIn('Local Network', texts(out[1]))
         self.assertIn('TCP ports 1004 and 1005 and UDP port 1006', texts(out[2]))
         self.assertIn('ufw', texts(out[2]))
@@ -152,7 +152,7 @@ class PairingFixIt(unittest.TestCase):
 
     def test_help_has_a_ce_112069_answer_and_the_pair_step_links_it(self):
         ans = between(JS, "      ['ce-112069',", "      ['mac',")
-        for words in ('CE-112069-9', 'Pick Save Garage in Data Transfer, not another PS5.', 'PAIR_NETWORK', 'Chromebook',
+        for words in ('CE-112069-9', 'Pick CloudSix in Data Transfer, not another PS5.', 'PAIR_NETWORK', 'Chromebook',
                       'Linux: allow TCP ports 1004 and 1005 and UDP port 1006.', 'WIN_SHARING_HOW'):
             self.assertIn(words, ans)
         self.assertNotIn('sudo', ans)
@@ -252,7 +252,7 @@ class EveryTextInEveryLanguage(unittest.TestCase):
                 self.assertNotIn('—', v, (code, k[:40]))
                 self.assertNotIn('–', v, (code, k[:40]))
                 self.assertEqual(sorted(re.findall(r'\{\d\}', k)), sorted(re.findall(r'\{\d\}', v)), (code, k[:40]))
-                for name in ('PS5', 'Xbox', 'Windows', 'IPv4', 'IPv6', 'Save Garage', 'Chromebook'):
+                for name in ('PS5', 'Xbox', 'Windows', 'IPv4', 'IPv6', 'CloudSix', 'Chromebook'):
                     if name in k:
                         self.assertIn(name, v, (code, name, k[:40]))
 

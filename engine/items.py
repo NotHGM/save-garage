@@ -1,7 +1,7 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Add items from the item catalogue (itemcatalog.py) to Lucia's or Jason's inventory: clothing and accessories in every
 colour, cosmetics, piercings, hair and tattoos, phone cases and mods, weapons with their editions, weapon parts, camos
-and metal finishes (Save Garage feature module, the Edit step's Wardrobe and gear section).
+and metal finishes (CloudSix feature module, the Edit step's Wardrobe and gear section).
 
 THE CATALOGUE (dev_scratch/gen_itemcatalog.py, from research_scratch/megasave/notes/item-catalogue.tsv)
   Every item seen in the owner's game-written saves, the "100%" save and the mega save (thanks to slaysohard on Discord
@@ -49,7 +49,7 @@ research_scratch/megasave/notes/inventory.md section 9 describes it:
 
 NO STANDARD KIT (1.52.1; corepanic, 100ip, muzzylord and 0_cbz on Discord, 6 Dec 2026)
   A part, camo or finish goes under the gun's standard (base) kit. Some guns have none: one the save holds with only a
-  reward or story kit (the Little Friend W-10's micro SMG), one another tool wrote, or one an earlier Save Garage's More
+  reward or story kit (the Little Friend W-10's micro SMG), one another tool wrote, or one an earlier CloudSix's More
   guns list added with only a finish (Kozlov KVGA-12 with the Final Chapter kit, Hillinger Heathen, Goodwin Comshot 12,
   ...; since 1.53.0 the Guns tab gives those seven the shop's standard kit, gamekits.py, so their parts fit). Until
   1.52.0 such a part refused the whole save (no_base_kit), so the
@@ -91,7 +91,7 @@ MORE VERSIONS ON SOME GUNS (1.60.0; GitHub #364, squishynugget on Xbox: DWNPLY's
   the Duke 556. The scan's per-gun most is GAME_KITS below (the Klose K17: 5, saves/SARC0005 and the Mandy saves), and
   kit_max(gun) is the bound for that gun; every other gun stays at GAME_MAX_KITS. The Kalinga .50 of zymdog's crash
   (4 kits) is not among them. DWNPLY's K17 itself is in no game-written save (tag edited); it showed on a PS5 when
-  Save Garage added it (Necrul, 1.44.1). Not tested on a PS5 yet with more than 3 kits on a gun.
+  CloudSix added it (Necrul, 1.44.1). Not tested on a PS5 yet with more than 3 kits on a gun.
   A gun at its bound is no longer offered as if the variant would be added: variant_offers() says so ('full', 'kits',
   'kitMax') and lists the versions that can be taken out for it ('replace', gungear.py's Remove: never the standard
   kit, a found one or the last), and the page stages that Remove (gunGear, run before the adds) with the add. A kit
@@ -116,7 +116,7 @@ WORN NOW (1.58.0; olireed on Discord, PS5, 1.57.0: after "add all clothes" the g
   the game, the same add gives it. removeclothes.py's 'wornFix' takes out such a row an earlier add wrote.
 
 ONE HAIR ROW (1.60.0, piercings; vitherenegade on Discord: full face piercings and a ponytail on Lucia after hairstyle
-  changes in Save Garage and NPC swaps)
+  changes in CloudSix and NPC swaps)
   A hairstyle picked in the Wardrobe's Hair category or by item code went in as a second row beside the one the
   character has, and her looks kept the hair they had, so the save held a row naming hair she doesn't wear (the shape
   barber.py STORY STYLES AND THE HAIRSTYLE ROW takes out: players saw the ponytail and piercings come back with it) and
@@ -1337,7 +1337,7 @@ def _remove_verify(old_inv, new_inv, who, del_pos):
 # distinct saves on the development machine: every game-written one has one hair style, one hair colour, one make-up and
 # one nail polish row for Lucia, one facial hair, beard colour and chest hair row for Jason; only edited saves have more).
 # A row at one of them that the catalogue doesn't list stayed behind: the game's own story hair (hairdata, such as
-# Lucia's 'Wavy Ponytail' a6beb8f3 and 'Light Brown' fc48b3fd), item-database cosmetics Save Garage never offers
+# Lucia's 'Wavy Ponytail' a6beb8f3 and 'Light Brown' fc48b3fd), item-database cosmetics CloudSix never offers
 # (gamewardrobeitems.NOT_OFFERED, among them two 'Nails' items), and whatever another tool wrote. So two or more rows at
 # a slot could survive the button, which is the state that sticks the salon. Now every main-list row at these slots
 # under the wardrobe row comes out too, whichever item it is. Tattoos aren't here: a character owns many tattoos in a
@@ -2022,7 +2022,7 @@ def read(b):
 
 
 # ---------------------------------------------------------------- weapon variants on the Guns tab (1.57.0)
-# A player on Discord asked how to add "Donnie's revolver": Save Garage offered it, as Donnie's H&L .38, only under
+# A player on Discord asked how to add "Donnie's revolver": CloudSix offered it, as Donnie's H&L .38, only under
 # Wardrobe and gear, Weapon parts, after picking the H&L .38. The Guns tab now lists every weapon variant (an edition,
 # character, reward or shop finish: a catalogue kit that isn't a gun's base kit) for each character, with its type, and
 # a pick there is the same pick Weapon parts makes ({'owner', 'item', 'gun'} in this module's apply, which raises its

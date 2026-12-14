@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Vehicle share codes and vehicle files (Save Garage feature module, the Garage's Share and Import a shared car;
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Vehicle share codes and vehicle files (CloudSix feature module, the Garage's Share and Import a shared car;
 EXPERIMENTAL, two cars tested on one PS5: see TESTED): one parked car as a text code to paste in a chat, or several as a
 .sgvehicle.json file. Modelled on the outfit share codes (outfitshare.py, docs/outfit-share.md); docs/vehicle-share.md has the format
 for other tools. Nothing here writes a save: a shared car goes in through the Garage's normal edit (garage.apply,
@@ -25,7 +25,7 @@ WHAT A SHARED CAR IS (the car dict, the same in a code, a file and the API)
   words when the record holds its own plate (garage.py PLATE WORD; the plate is in the code).
 
 THE CODE (1.57.0): SGV2-<base62>, sharecode2.py: the same car as SGV1 in fewer characters and only letters and digits
-  (base62, nothing a chat's markdown changes). The model and preset as places in Save Garage's tables, a mod-shop row's
+  (base62, nothing a chat's markdown changes). The model and preset as places in CloudSix's tables, a mod-shop row's
   item as "the item of the car's own part word for this slot" (one bit for most of them), a 24-bit checksum; the words
   as SGV1 writes them (the frozen tables, then the words added since). encode writes SGV2; decode reads SGV2 and SGV1
   (encode_v1 still writes SGV1). docs/vehicle-share.md has the layout.
@@ -49,7 +49,7 @@ SHARE WHAT THE PAGE SHOWS (truckcode-160; Discord thread 1581380635505991810, 1.
   shared with an APC turret and a camo livery on it in the game; every import got the truck without them)
   The thread's code holds the Marshall's 139 part words and 23 rows, and neither the APC's turret (07b616d2, the APC's
   only turret option) nor any livery word: its livery slot is empty. The import writes every word a code holds, so
-  the parts were missing from the code. Share read the save as it was opened in this session, and Save Garage keeps
+  the parts were missing from the code. Share read the save as it was opened in this session, and CloudSix keeps
   every Garage edit (a Studio merge, a Mod shop part, a livery, a plate) in the page's draft and applies it to that
   original on each Save, so the original never holds them: a car changed in this session was shared without the
   changes, saved or not. Since
@@ -63,15 +63,15 @@ PARTS FROM OTHER CARS IN A CODE (truckcode-160)
   as shared ('parts_other' on the import card: the game may not show it), in a slot this model doesn't have it is left
   out and the card and the import's log say how many and which slots ('parts_skipped', 'skipped'). Weapon mounts and
   liveries are in no model's body slots (a turret, the Buzzard's pods, a livery go in as they are). A mod row of
-  another model's slot is still refused (share_wrong_part): no edit of Save Garage writes one.
+  another model's slot is still refused (share_wrong_part): no edit of CloudSix writes one.
 
 THE OLD CODE: SGV1-<base64url>
   base64url (RFC 4648 section 5, no padding) of a big-endian bit string, zero-padded to a byte, then the CRC-32 (zlib)
   of b'SGV1' + those bytes, 4 bytes. docs/vehicle-share.md has the bit layout. Known part words, items and slot suffixes
   are indices into the frozen tables of vehicleshare_data.py; unknown ones are written whole (raw 32 bits), so every car
-  has a code, known parts only make it shorter. The words can be written as the changes from a build Save Garage has
+  has a code, known parts only make it shorter. The words can be written as the changes from a build CloudSix has
   (a stock build, a donor record, a standout or look: BASES), with a 16-bit fingerprint of that build, when that is
-  shorter. A code made from a build a later Save Garage no longer has the same way is refused (share_base_changed),
+  shorter. A code made from a build a later CloudSix no longer has the same way is refused (share_base_changed),
   never read wrongly.
 
 THE FILE: <name>.sgvehicle.json
@@ -82,13 +82,13 @@ UNTRUSTED INPUT (codes and files come from other people)
   Read strictly: a size limit first, only the fields above, hashes as exactly 8 hex digits, at most 1,024 words and 256
   rows, no 0 or ffffffff word, each word once, each row slot once and no garage or property slot, quantities 1 to
   65,535, a name only from the game's 119 words, a plate only in the game's characters.
-  catalogue_check() then holds the car against Save Garage's catalogue (a row under the car must be a car's own row:
+  catalogue_check() then holds the car against CloudSix's catalogue (a row under the car must be a car's own row:
   ROWS UNDER A CAR at _rows_check) and preview() and the Garage edit against the save it would go into.
 
 REFUSED (FeatureError, .detail says more where it helps)
   share_empty, share_too_long, share_not_code, share_outfit_code (an outfit code: Outfit editor's Import), share_version,
   share_checksum (a character wrong or missing), share_bad_code (the checksum adds up but what is in it isn't a car),
-  share_bad_file, share_too_big, share_base_changed (made from a build this Save Garage has differently),
+  share_bad_file, share_too_big, share_base_changed (made from a build this CloudSix has differently),
   share_unknown_model, model_held_back, share_edition_car (an edition car: the Garage's Edition cars add those; the
   GTA+ Elegy only, never a normal '90 Elegy of the same model: EDITION COPIES in garage, #425),
   share_edition_missing (a car of an edition this save doesn't have), share_tracker (a tracker word or row),
@@ -259,7 +259,7 @@ def _gamma_bits(n):
 
 # ---------------------------------------------------------------- the builds a code's words can be written against
 def bases(mh):
-    """[(kind, key, words)] of the builds Save Garage has for a model, in a fixed order: its garagestock build, its
+    """[(kind, key, words)] of the builds CloudSix has for a model, in a fixed order: its garagestock build, its
     garagedata donor, its standout recipes and game configuration looks (key: the preset or look id)."""
     out = []
     d = gs.STOCK.get(mh)
@@ -1137,7 +1137,7 @@ def _body_index():
 
 def other_parts(car):
     """(kept, skipped) of a car dict's parts from other cars (PARTS FROM OTHER CARS IN A CODE): the words that are a body
-    part Save Garage knows only on other models. kept: [{'word', 'slot', 'from'}], in a slot this car's model has
+    part CloudSix knows only on other models. kept: [{'word', 'slot', 'from'}], in a slot this car's model has
     (written as shared); skipped: the same with 'why': 'no_slot', in a slot this model doesn't have (left out). 'from':
     up to three of the models it is the part of (labels)."""
     mh = int(car['model'], 16)
@@ -1220,7 +1220,7 @@ def has_edition(v, edition):
 
 
 def catalogue_check(car):
-    """What Save Garage's catalogue says about a car dict (no save needed): raises the first refusal, else returns
+    """What CloudSix's catalogue says about a car dict (no save needed): raises the first refusal, else returns
     {'model', 'label', 'class', 'tag', 'variant', 'edition', 'otherParts': how many parts of other models go in,
     'skipped': [other_parts' left-out parts]}."""
     mh = int(car['model'], 16)
@@ -1258,7 +1258,7 @@ _LIVERY_OWNERS = None
 
 
 def _livery_owners():
-    """{word: {model}}: every livery Save Garage knows (each model's Mod shop liveries and its police department
+    """{word: {model}}: every livery CloudSix knows (each model's Mod shop liveries and its police department
     liveries, garagepolicekit) with the models it is their own on, and the shop's shared liveries (garagemods LOOSE)
     with no model (any model with a livery slot takes them)."""
     global _LIVERY_OWNERS

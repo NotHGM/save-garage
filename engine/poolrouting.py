@@ -1,8 +1,8 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Routing for the key and save-crypto fallbacks when more than one is in play (ps5-pool/05 step C: GarlicSaves stays
 primary, and behind it an ordered set of services can stand in).
 
-Today Save Garage has exactly one fallback for keys (garlic.OracleRelay.local) and one for the save crypto
+Today CloudSix has exactly one fallback for keys (garlic.OracleRelay.local) and one for the save crypto
 (garlic.FailoverGarlic.fallback): a worker on the user's own console, or the maintainer's relay at savegarage.dev. The
 volunteer pool adds a third. Rather than build a parallel path, this module provides composite services that present the
 very same interface as a single RelayWorker/RelayCrypto/LocalWorker and, inside, try an ordered list of members, each
@@ -93,7 +93,7 @@ class KeyChain(_Chain):
     # a member failing for one of these means "try the next one"; anything else (a clock refusal) is about this computer
     PASS_ON = (garlic.NotSignedIn, garlic.NetworkError, garlic.Unavailable, garlic.RateLimited, garlic.KeyDisabled)
 
-    def __init__(self, members, default_service='the Save Garage pool'):
+    def __init__(self, members, default_service='the CloudSix pool'):
         super().__init__(members, default_service)
 
     def derive(self, client_hex, server_hex, timeout=None, on_request=None, on_status=None, wanted=None):
@@ -126,7 +126,7 @@ class CryptChain(_Chain):
     # on the save itself (JobFailed) or a refusal propagates, as FailoverGarlic expects from a single fallback
     PASS_ON = (garlic.NotSignedIn, garlic.NetworkError, garlic.Unavailable)
 
-    def __init__(self, members, default_service='the Save Garage pool'):
+    def __init__(self, members, default_service='the CloudSix pool'):
         super().__init__(members, default_service)
 
     @property

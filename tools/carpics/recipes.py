@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The Standout Vehicles' part words (engine/standoutdata.py RECIPES) as JSON for tools/carpics/render.mjs:
 {"<model>:<preset>": ["<part word>", ...]}, hex, 8 digits. Run: python3 -I tools/carpics/recipes.py"""
 import importlib.util

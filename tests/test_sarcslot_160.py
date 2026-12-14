@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0 (staff, kidsonyerks: "how do i know what the latest save is? the tool used to tell me the sarc"). Every list of
 saves says which file each one is and which is newest:
 

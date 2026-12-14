@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs Save Garage from source on macOS or Linux: creates a virtual environment on first run.
+# Runs CloudSix from source on macOS or Linux: creates a virtual environment on first run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -x .venv/bin/python ] || python3 -m venv .venv

@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The game's hair kits by kind, so engine/storyhair.py can tell Lucia's hair style and hair colour apart from the other
-kits in her PlayerAppearance records at any point of the story (Save Garage data module, no code).
+kits in her PlayerAppearance records at any point of the story (CloudSix data module, no code).
 
 Why it is needed: the item catalogue (itemcatalog.py) only lists the hair the barber sells and players have owned, 10
 styles and 5 colours. As the story goes on the game gives Lucia hair the catalogue doesn't know, such as

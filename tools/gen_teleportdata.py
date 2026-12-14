@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Builds engine/teleportdata.py, the places teleport.py offers, from decrypted game-written saves.
 
     python3 tools/gen_teleportdata.py <save or folder> [<save or folder> ...]

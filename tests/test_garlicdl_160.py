@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """garlicdl-160 (GitHub #389, 1.59.5): "garlic_result_pending (curl 28)". GarlicSaves had finished the encrypt, but its
 result came down at about 9 KB/s, and the download was cut at 320 s (SEND_TIMEOUT) with 2,932,377 of 8,388,768 bytes
 received, on every try, each one starting from zero.
@@ -9,7 +9,7 @@ curlshim), or once its tries together have run RESULT_TIMEOUT seconds. A stall's
 in. Cancel ends a download at once. It is not resumed (GarlicSaves' result endpoint isn't known to take a Range request).
 
 Each case runs against a fake GarlicSaves on 127.0.0.1, through the computer's curl (skipped when there is none) and
-through curlshim (Save Garage for Android and iPhone), with the limits scaled down to seconds. Nothing goes to a network."""
+through curlshim (CloudSix for Android and iPhone), with the limits scaled down to seconds. Nothing goes to a network."""
 import http.server
 import os
 import shutil

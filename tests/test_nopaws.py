@@ -442,7 +442,7 @@ class TheWords(unittest.TestCase):
           'Found with dewrano’s saves from before and after the encounter. Not tested on a PS5 yet.',
           'Re-offered already in this save: the records that mark the encounter as over are cleared.',
           'This save doesn’t show this event as missed, so it is left as it is.',
-          'This part of the save doesn’t look the way Save Garage expects, so this event is left as it is.']
+          'This part of the save doesn’t look the way CloudSix expects, so this event is left as it is.']
 
     def test_the_page_says_it_and_every_language_has_it(self):
         app = (self.REPO / 'ui' / 'app.js').read_text(encoding='utf-8')

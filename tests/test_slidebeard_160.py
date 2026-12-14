@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Body sliders keep the beard (1.60.0, slidebeard, GitHub #202, MartinXJason, PS5, Mac app 1.59.5: after a sliders edit
 Jason's long beard was gone in the game while the barber still showed it; picking another beard and then his again
 brought it back). charlooks.body_shape(): the slider kits go after the record's last body-shape kit, but never after the

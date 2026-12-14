@@ -1,4 +1,4 @@
-/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+/* CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
    The new Wardrobe's Wearing strip (lane E; ui/wardrobe/builder.js): one low chip per piece worn (picture, name, status,
    way of wearing, take off), the selected piece's details (how it's worn, favourite, hide, pin, take off), the
    comparison with the save, the pieces that need attention with their fixes, and the outfit's experimental switches. Every class starts with wdx-; sizes and colours come from tokens.css (--sg-*);

@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.57.0 (branch diskfull-157; jriftq, Discord, Save Garage 1.56.0 on Windows): opening the editor ended with
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""1.57.0 (branch diskfull-157; jriftq, Discord, CloudSix 1.56.0 on Windows): opening the editor ended with
 "Problem: internal  Error code: internal  OSError(28, 'No space left on device')  Traceback ... app.py, line 1033, in
 run". The drive was full, and the page said "Something went wrong".
 
@@ -56,7 +56,7 @@ def run_job(fn, kind='download'):
 class Data(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.data = Path(self.tmp.name) / 'SaveGarage'
+        self.data = Path(self.tmp.name) / 'CloudSix'
         self.data.mkdir()
         self.patches = [patch.object(app, 'DATA', self.data), patch.dict(app.JOB), patch.object(app, 'kill_proc')]
         for p in self.patches:
@@ -329,7 +329,7 @@ class Page(unittest.TestCase):
         return node(body)
 
     def test_the_cards(self):
-        out = self.cards(r"""pbDataFolder = 'C:\\Users\\p\\AppData\\Local\\SaveGarage';
+        out = self.cards(r"""pbDataFolder = 'C:\\Users\\p\\AppData\\Local\\CloudSix';
           const full = problemOf({code: 'disk_full', detail: 'OSError(28)', free: 157286400}, {kind: 'download'});
           const big = problemOf({code: 'disk_full', free: 2.5 * 1073741824});
           const denied = problemOf({code: 'data_folder_denied', detail: "PermissionError(13, 'Permission denied')"}, {kind: 'download'});
@@ -340,17 +340,17 @@ class Page(unittest.TestCase):
           console.log(JSON.stringify({full, big, denied, card, away, awayCard}));""")
         full, denied = out['full'], out['denied']
         self.assertEqual(full['title'], 'Your computer’s drive is full')
-        self.assertTrue(full['why'].startswith('Your computer’s drive is full, so Save Garage couldn’t save its working files.'))
+        self.assertTrue(full['why'].startswith('Your computer’s drive is full, so CloudSix couldn’t save its working files.'))
         self.assertIn('a few hundred MB', full['why'])
         self.assertEqual(full['fix'], {'act': 'open-folder', 'label': 'Open the folder', 'data': {'id': 'data'}, 'here': True})
-        self.assertEqual((full['folder'], full['free']), ('C:\\Users\\p\\AppData\\Local\\SaveGarage', '150 MB'))
+        self.assertEqual((full['folder'], full['free']), ('C:\\Users\\p\\AppData\\Local\\CloudSix', '150 MB'))
         self.assertEqual(out['big']['free'], '2.5 GB')
         self.assertEqual(denied['key'], 'data_folder_denied')          # not the Linux port card a PermissionError otherwise is
         self.assertIn('Controlled Folder Access', ' '.join(map(str, denied['steps'])))
         self.assertIsNone(denied['free'])
         card = out['card']
         self.assertIn('data-act="open-folder" data-id="data"', card)
-        self.assertIn('<code dir="ltr" data-no-i18n>C:\\Users\\p\\AppData\\Local\\SaveGarage</code>', card)
+        self.assertIn('<code dir="ltr" data-no-i18n>C:\\Users\\p\\AppData\\Local\\CloudSix</code>', card)
         self.assertIn('Free space on that drive: 150 MB', card)
         # from another device the engine sends no folder: no path, and no button that can't open anything there
         self.assertIsNone(out['away']['fix'])
@@ -367,14 +367,14 @@ class Page(unittest.TestCase):
 
 
 class Translations(unittest.TestCase):
-    TEXTS = ['Your computer’s drive is full, so Save Garage couldn’t save its working files. Free up some space on the drive that holds Save Garage’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.',
-             'This computer didn’t let Save Garage write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow Save Garage there, then try again.',
-             'Your computer’s drive is full', 'Free up space on the drive that holds Save Garage’s data folder.',
+    TEXTS = ['Your computer’s drive is full, so CloudSix couldn’t save its working files. Free up some space on the drive that holds CloudSix’s data folder (it needs at least a few hundred MB for a download and its backup), then try again.',
+             'This computer didn’t let CloudSix write in its data folder. An antivirus, or Windows’ Controlled Folder Access, usually blocks it. Allow CloudSix there, then try again.',
+             'Your computer’s drive is full', 'Free up space on the drive that holds CloudSix’s data folder.',
              'Empty the Recycle Bin or Trash, and delete or move big files you don’t need, such as old videos or downloads.',
-             'Leave at least a few hundred MB free.', 'Save Garage couldn’t write in its data folder',
-             'Allow Save Garage in your antivirus, or add its data folder as an exception.', 'If Controlled Folder Access is on, allow Save Garage there.',
+             'Leave at least a few hundred MB free.', 'CloudSix couldn’t write in its data folder',
+             'Allow CloudSix in your antivirus, or add its data folder as an exception.', 'If Controlled Folder Access is on, allow CloudSix there.',
              'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.',
-             'Close any program or folder window that has Save Garage’s files open.', 'Save Garage’s data folder:',
+             'Close any program or folder window that has CloudSix’s files open.', 'CloudSix’s data folder:',
              'Free space on that drive: {0} MB', 'Free space on that drive: {0} GB']
 
     def test_every_text_in_all_12_languages(self):

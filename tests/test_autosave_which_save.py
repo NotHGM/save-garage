@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.51.0, a player on 1.50.0: "why it say this, I'm legit not editing my autosave". The save bar showed
 save_autosave_too_big under "The End of the Road", the mission title of both the Autosave and a manual save, so nothing
 said which save was open, and a patch job's error stayed in the bar when another save was picked.

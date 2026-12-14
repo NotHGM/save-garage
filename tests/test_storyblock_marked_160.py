@@ -3,7 +3,7 @@
 found nothing).
 
 Up to 1.59 the card looked at wardrobe rows only, and its fix took the rows out and left the garments' unlock states at
-15 (Save Garage's add raises an owned garment 0 -> 15, as the game does when it hands one out). Every game-written save
+15 (CloudSix's add raises an owned garment 0 -> 15, as the game does when it hands one out). Every game-written save
 holds the listed Bird in the Hand garments at 0 before the mission, so that save is a shape the game never writes, and
 the card didn't see it.
 
@@ -82,7 +82,7 @@ class MarkedGiven(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         b = _load(SARC2)
-        cls.added, _ = WU.apply(b)                                       # as after Save Garage's add: owned 0 -> 15
+        cls.added, _ = WU.apply(b)                                       # as after CloudSix's add: owned 0 -> 15
         cls.old = _fixed_as_159(cls.added)
 
     def test_the_add_marks_them_given(self):

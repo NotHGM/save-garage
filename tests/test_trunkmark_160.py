@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0, TRUNKMARK (Discord, drakovich_, 1.59.5, PS5 manual save). After raising trunk sizes in the Trunks tab:
 1. the car kept its "Unsaved edit" marker after every Save edits: a draft keeps every edit, saved or not, and the tab
    called any staged trunk unsaved. Now it is unsaved only while it differs from the edit the save was saved with

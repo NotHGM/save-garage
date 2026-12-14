@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Gang operations: the 100% checklist line 'GANG OPERATIONS CLEARED x / 39' and the PROGRESS / GANGS pages
-(Save Garage feature module; apply() is a COUNTER-ONLY experiment, and since 1.51.0 the experimental 'Clear gang
+(CloudSix feature module; apply() is a COUNTER-ONLY experiment, and since 1.51.0 the experimental 'Clear gang
 operations already found').
 
 Clearing gang operations in general is not offered (see WHY NOT EDITABLE). Since 1.51.0 one safe subset is (THE SAFE
@@ -114,7 +114,7 @@ THE SAFE SUBSET (1.51.0, 'Clear gang operations already found'; experimental)
   Not tested: what the map icons show afterwards, whether a custom weapon or vehicle a cleared location would have given
   is still given, the Pest Control trophy and the partner filter.
 
-PALMER (1.57.0, Discord 'crowex octane elite', PS5, Save Garage 1.56.0): a player's Palmer Fishing Warehouse Crowex Octane
+PALMER (1.57.0, Discord 'crowex octane elite', PS5, CloudSix 1.56.0): a player's Palmer Fishing Warehouse Crowex Octane
 'Elite' never registered after picking it up, the hideout watch page said the watch wasn't in the wardrobe, and the clear
 didn't offer the hideout. The tables were right: the owner compoundlapolillanegrafishwarehouse (11, Palmer Fishing
 Warehouse), its watch slot 28c1baf5 ('Crowex Watch', 0368ccbe), the garment Lucia's garment_s01_watchcrowex_fr1_002_001

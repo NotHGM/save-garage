@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.61.0 (sendv4-161, 8 players: "can't transfer data", NW-102265-6, with Send over IPv4 on).
 
 - Send over IPv4 gave the older answer to every PS5, and the PS5s that ask for the newer one (their data over IPv6) turn
@@ -39,7 +39,7 @@ LEGACY_FORCED = '[compat] IPv4 send-back: the PS5 asked for the newer console in
 ASKED = '[compat] the PS5 asked for the newer console info: IPv6 data, oracle keys'
 TCP = "[tcp] connection from ('192.0.2.2', 50000)"
 DATA_V4 = "[data] connection from ('192.0.2.2', 50001)"
-SWITCH_NOTE = 'Only for PS5s that ask over IPv4. If your PS5 asks over IPv6, Save Garage ignores this switch.'
+SWITCH_NOTE = 'Only for PS5s that ask over IPv4. If your PS5 asks over IPv6, CloudSix ignores this switch.'
 CARD_TITLE = 'Send over IPv4 is on, but this PS5 asks for the save over IPv6.'
 
 
@@ -141,7 +141,7 @@ class TheAnswer(unittest.TestCase):
 class ShowDetails(unittest.TestCase):
     def test_the_lines(self):
         note = app.transfer_path_note
-        self.assertEqual(note(IGNORED), 'Send over IPv4 is on, but this PS5 asked over IPv6, so Save Garage answered over '
+        self.assertEqual(note(IGNORED), 'Send over IPv4 is on, but this PS5 asked over IPv6, so CloudSix answered over '
                          'IPv6 as it would with the switch off (IPv4 answers are turned down by PS5s like this).')
         said = note(NO_IPV6)
         for words in ('newer kind of answer', 'no global IPv6 address', 'IPv4 answer', 'NW-102265-6'):
@@ -195,7 +195,7 @@ class Upload(unittest.TestCase):
 
     def test_ipv6_path_logs_the_line_and_no_card(self):
         _, hint, hints, logs = self.upload([TCP, IGNORED, ASKED], ipv4=True)
-        self.assertIn('Send over IPv4 is on, but this PS5 asked over IPv6, so Save Garage answered over IPv6 as it would '
+        self.assertIn('Send over IPv4 is on, but this PS5 asked over IPv6, so CloudSix answered over IPv6 as it would '
                       'with the switch off (IPv4 answers are turned down by PS5s like this)', ' '.join(logs))
         self.assertNotIn({'code': 'ipv4_no_ipv6', 'platform': sys.platform}, hints)
 
@@ -238,7 +238,7 @@ class ThePage(unittest.TestCase):
                 v = d.get(k)
                 self.assertTrue(v and v != k, (code, k[:40]))
                 self.assertNotIn('—', v)
-                for name in ('PS5', 'IPv4', 'IPv6', 'Save Garage'):
+                for name in ('PS5', 'IPv4', 'IPv6', 'CloudSix'):
                     if name in k:
                         self.assertIn(name, v, (code, name))
         self.assertEqual(len(LANGS), 14)

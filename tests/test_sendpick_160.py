@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0 (branch sendpick-160, GitHub #369): the Send your edited file to the PS5 card with nothing to choose.
 
 1.59.5 on Windows: an edited Manual save 2 (SARC0001) waited to go back, the download had one save, Manual save 1

@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's performance judge (lane I; ui/wardrobe/CONTRACT.md section 11). It reads the budgets from the
 // tree under test (ui/wardrobe/index.js BUDGETS, imported in Node: the contract makes every module load with no DOM),
 // so the numbers always come from the code, and judges what tests/ui/wardrobe3d/run.py measured in the browser:

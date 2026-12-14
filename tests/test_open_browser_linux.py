@@ -13,7 +13,7 @@ from unittest.mock import patch
 import synth  # noqa: F401  (puts engine on sys.path)
 import app
 
-BUNDLE = '/home/deck/Downloads/SaveGarage/_internal'
+BUNDLE = '/home/deck/Downloads/CloudSix/_internal'
 
 
 class OpenBrowser(unittest.TestCase):

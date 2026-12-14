@@ -1,6 +1,6 @@
 # Outfit share codes and outfit files
 
-Save Garage 1.52.0 shares one saved outfit as a short **code** to paste in a chat, or one or more outfits as a small
+CloudSix 1.52.0 shares one saved outfit as a short **code** to paste in a chat, or one or more outfits as a small
 **file**. The Outfit editor and Saved outfits have a Share button on each outfit (Copy code, Download file), and the
 Outfit editor has Import a shared outfit. Everything is self-contained: no server, no network.
 
@@ -8,7 +8,7 @@ The page writes codes and files with `ui/outfitshare.js`; the engine reads them 
 (`POST /api/outfit-editor/import`, [API.md](API.md)). Both follow this page and are tested against each other
 (`tests/test_outfit_share.py`).
 
-Since 1.57.0 Save Garage writes the shorter **SG2** codes (`SG2-L-...`, `SG2-J-...`, [below](#the-code-sg2-1570)),
+Since 1.57.0 CloudSix writes the shorter **SG2** codes (`SG2-L-...`, `SG2-J-...`, [below](#the-code-sg2-1570)),
 about half as long and only digits, capital letters and dashes. The SG1 codes of 1.52.0 to 1.56.0 still import exactly as
 before, and links to a look (`#wdx=...`) carry whichever code they were made with.
 
@@ -63,11 +63,11 @@ is changed by a chat's markdown or a phone's keyboard (no `_`, `*`, `~`). The bi
 A **ref** is the value's place in the table, as far as the code's table set goes (`n` entries), in as many bits as `n`
 has; the place `n` itself is the escape, followed by the value's 32 bits. **γ(n)** is the Elias gamma code of n + 1
 (`1` is 0, `010` is 1, `011` is 2). The tables are in [sharecode2_data.py](../engine/sharecode2_data.py) (the page's
-copy: `ui/sharecode2-data.js`), built by `tools/gen_sharecode2_data.py` from Save Garage's own data: every garment and
+copy: `ui/sharecode2-data.js`), built by `tools/gen_sharecode2_data.py` from CloudSix's own data: every garment and
 look piece the catalogue, the game's item database, the bundled and story outfits, the character looks and the hair
 data know (12,056 in set 1, so a garment costs 14 bits instead of 32), the StateNames and the outfit names. They are
-**append-only**: a later Save Garage adds entries at the end with a new table set, so every code reads the same in every
-later version, and a code that needs a newer set than this Save Garage has is `share_version`, never read wrongly. The
+**append-only**: a later CloudSix adds entries at the end with a new table set, so every code reads the same in every
+later version, and a code that needs a newer set than this CloudSix has is `share_version`, never read wrongly. The
 writer uses the set that gives the shortest code (the oldest of equals), so a code that uses nothing new still reads in
 older versions.
 
@@ -75,12 +75,12 @@ A code is read strictly: everything SG1 checks (below), no bits left but the pad
 outfit (it is written again from what was read and must come out the same). More than 1,500 characters is
 `share_too_long` (the longest SG2 code, 60 garments and StateNames no table has, is 1,331; a real outfit is 30 to 80).
 
-Lengths (characters, with the dashes) of 908 outfits from Save Garage's own data (the bundled, story and modded outfits
+Lengths (characters, with the dashes) of 908 outfits from CloudSix's own data (the bundled, story and modded outfits
 and the character looks) and of 90 outfits in players' saves:
 
 | | SG1 median | SG2 median | SG1 longest | SG2 longest |
 |---|---|---|---|---|
-| Save Garage's outfits | 66 | 38 | 193 | 111 |
+| CloudSix's outfits | 66 | 38 | 193 | 111 |
 | players' saved outfits | 78 | 46 | 417 | 279 |
 
 ## The old code (SG1, 1.52.0 to 1.56.0)
@@ -153,7 +153,7 @@ A UTF-8 JSON file, named `<something>.sgoutfit.json`, of at most 256 KB:
 - `character`, `label` and `kits` are required; `flag` is 0 when left out.
 - `name` (the outfit's name as the sender saw it) and `pieces` (garment names) are optional and only for people
   reading the file: plain text, at most 100 characters, no control characters or angle brackets. Each key of
-  `pieces` must be a garment of that outfit. Save Garage shows its own names for the pieces when it imports.
+  `pieces` must be a garment of that outfit. CloudSix shows its own names for the pieces when it imports.
 - Any other field, at the top or in an outfit, makes the file `share_bad_file`; another `version` is `share_version`;
   more than 50 outfits or 256 KB is `share_too_big`. Hashes are exactly 8 hex digits (no `0x`).
 - The Outfit editor's earlier single-outfit export (`"format": "save-garage-outfit"`, version 1, from 1.51.0) is read too.

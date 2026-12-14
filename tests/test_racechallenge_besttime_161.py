@@ -13,7 +13,7 @@ import featurelib as fl
 
 SAVES = Path('/home/helm/projects/gta-6-save/saves')
 PICK = {'lines': ['racechallenges'], 'level': 'full', 'unverified_ok': True}
-NOTE = ('Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, '
+NOTE = ('Sets the checklist count. Where CloudSix writes a challenge’s gold medal, it can’t write a best time with it, '
         'since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game '
         'sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.')
 LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0: each shooting-range course's medal, one by one (Discord FR 1581187025015414844, johnnycagejc3: "set the
 shooting range gold medal progress to a specific number, or tick individual shooting range courses"), and the range
 reward the editor's gold doesn't bring (thread 1581154859669786636, xorj2: the Hillinger M306 TMR).

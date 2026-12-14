@@ -1,4 +1,4 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's Looks rail (lane F; ui/wardrobe/CONTRACT.md, "looks.js"): the game's story looks, the save's outfit
 // slots, My looks (this browser's library, with our own style tags), Favourites, Recent (the last 30 tried), Randomise
 // with pinned pieces kept and constraints, and Compare (two looks side by side or under a wipe, plus a text diff).
@@ -600,7 +600,7 @@ export function create(ctx = {}) {
     if (!F) return;
     const text = F.exportText(local());
     const fail = () => toast('Couldn’t copy the favourites. Use Download favourites instead.', 'error');
-    const done = () => toast('Favourites copied. Paste them into Save Garage on another computer or browser.', 'ok');
+    const done = () => toast('Favourites copied. Paste them into CloudSix on another computer or browser.', 'ok');
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail();
   }
   // add a file's or a pasted text's favourites to this browser's (the result, for the tests)
@@ -608,7 +608,7 @@ export function create(ctx = {}) {
     const F = FP();
     if (!F) return null;
     const r = F.importText(local(), text);
-    if (!r.ok) toast(r.code === 'fav_room' ? 'This browser has no room left for more favourites.' : 'That isn’t a Save Garage favourites file.', 'error');
+    if (!r.ok) toast(r.code === 'fav_room' ? 'This browser has no room left for more favourites.' : 'That isn’t a CloudSix favourites file.', 'error');
     else if (!r.pieces && !r.looks) toast('Nothing new to import: you have these favourites already.');
     else {
       const n = r.pieces + r.looks;
@@ -773,8 +773,8 @@ export function create(ctx = {}) {
     else if (x.dataset?.wdxLkFavfile !== undefined && x.files?.[0]) {
       const f = x.files[0];
       x.value = '';
-      if (f.size > 512 * 1024) { toast('That isn’t a Save Garage favourites file.', 'error'); return; }
-      f.text().then(favImport, () => toast('That isn’t a Save Garage favourites file.', 'error'));
+      if (f.size > 512 * 1024) { toast('That isn’t a CloudSix favourites file.', 'error'); return; }
+      f.text().then(favImport, () => toast('That isn’t a CloudSix favourites file.', 'error'));
     }
   }
   let typing = null;

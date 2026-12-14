@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """portleft-160 (Discord, Windows, 1.59.5, awaytohouse): a send-back stayed on "PS5 connected, keep this page open"
-for 13 minutes after the PS5 had taken the save and restarted ("Save Garage is still busy"). After restarting things,
+for 13 minutes after the PS5 had taken the save and restarted ("CloudSix is still busy"). After restarting things,
 the next send-back ended with port_in_use: "[data] connection ended: OSError: [WinError 10048] Only one usage of each
 socket address", with Send over IPv4 on.
 
@@ -11,12 +11,12 @@ What was wrong, and what these tests hold the engine to:
    A new attempt that sends files again keeps its own limits.
 2. The send tool (dt_source) was started without a window and kept running when the engine ended from outside, with
    TCP 1004/1005 and UDP 1006. It now ends with its standard input (DT_EXIT_ON_EOF, the engine holding the other end),
-   kill_proc ends it with Python when taskkill didn't and waits for it to go, and a send-back first ends Save Garage's
+   kill_proc ends it with Python when taskkill didn't and waits for it to go, and a send-back first ends CloudSix's
    own left-over send tool (engine/sendtool.py: by PID, only once checked to be this engine's program, command line and
    data folder, and started by nothing alive but this engine; never another program, never by name).
 3. An address-in-use error is port_in_use only for a listener of the tool ([setup] line, or outside a connection's
    end): the issue's line was a connection the tool made, and the send now goes on. The card says it may be an earlier
-   Save Garage send, and offers End it and try again when the engine found its own (error.ownTool).
+   CloudSix send, and offers End it and try again when the engine found its own (error.ownTool).
 
 Every process these tests end is one they started themselves, by its PID. Nothing goes to a network: loopback only."""
 import email.message
@@ -183,7 +183,7 @@ class PortInUse(Send):
     def test_the_issues_line_is_a_connection_not_a_listener(self):
         _, logs, error, _, _ = self.send(["[tcp] connection from ('192.0.2.2', 50000)", ISSUE])
         self.assertNotEqual(error.code, 'port_in_use')
-        self.assertTrue(any("Save Garage's key relay" in m for m in logs), logs)
+        self.assertTrue(any("CloudSix's key relay" in m for m in logs), logs)
 
     def test_a_listener_in_use_is_port_in_use(self):
         busy = '[setup] ' + json.dumps({'op': 'bind', 'role': 'command', 'proto': 'tcp', 'port': 1004, 'address': '0.0.0.0',
@@ -346,7 +346,7 @@ class LeftOver(unittest.TestCase):
         self.started.append(tool_pid)
         self.addCleanup(self._end, tool_pid)
         self.assertEqual(self.wait_listening(), {tool_pid})
-        # its engine is alive (another running copy of Save Garage): its send, never touched
+        # its engine is alive (another running copy of CloudSix): its send, never touched
         self.assertEqual(sendtool.leftovers(self.owner, self.ports), [])
         # the engine ends from outside (as a closed window or Task Manager ends it): its tool is left over
         engine.kill(); engine.wait(10); engine.stdout.close()
@@ -433,13 +433,13 @@ class EndItAndTryAgain(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class Card(unittest.TestCase):
-    TEXTS = ['Another program is using the connection Save Garage needs for the PS5. It may be an earlier Save Garage send that is still running, another save tool, or a second copy of Save Garage. Only one can talk to the PS5 at a time.',
+    TEXTS = ['Another program is using the connection CloudSix needs for the PS5. It may be an earlier CloudSix send that is still running, another save tool, or a second copy of CloudSix. Only one can talk to the PS5 at a time.',
              'Still there? Restart this computer. That ends anything left from an earlier send.',
-             'An earlier Save Garage send is still running',
-             'A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.',
-             'Choose End it and try again. Save Garage ends only its own earlier send, never another program.',
+             'An earlier CloudSix send is still running',
+             'A send that CloudSix started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.',
+             'Choose End it and try again. CloudSix ends only its own earlier send, never another program.',
              'End it and try again',
-             'Save Garage couldn’t end its earlier send. Restart this computer, then try again.']
+             'CloudSix couldn’t end its earlier send. Restart this computer, then try again.']
 
     def test_the_card(self):
         import test_problem_cards as cards
@@ -448,9 +448,9 @@ class Card(unittest.TestCase):
           own: problemOf({code: 'port_in_use', ownTool: {pid: 4321}}, {kind: 'upload', os: 'win'}),
           bad: problemOf({code: 'port_in_use', ownTool: {pid: 'x'}}, {kind: 'upload', os: 'win'})}));""")
         plain, own, bad = out['plain'], out['own'], out['bad']
-        self.assertIn('an earlier Save Garage send that is still running', plain['why'])
+        self.assertIn('an earlier CloudSix send that is still running', plain['why'])
         self.assertEqual(plain['fix'], {'act': 'upload', 'label': 'Send again'})
-        self.assertEqual(own['title'], 'An earlier Save Garage send is still running')
+        self.assertEqual(own['title'], 'An earlier CloudSix send is still running')
         self.assertEqual(own['fix'], {'act': 'end-send-tool', 'label': 'End it and try again', 'data': {'pid': '4321'}})
         self.assertEqual(bad['title'], plain['title'])
         self.assertEqual(cards.MODULE.count("act: 'end-send-tool'"), 1)

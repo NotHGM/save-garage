@@ -64,8 +64,8 @@ KEYS = (
 # npccodes' words npcword replaced: gone from the page and from every language
 OLD_KEYS = (
     'NPC piece: works when worn; won’t stay in a saved outfit slot.',
-    'It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.',
-    'Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.',
+    'It isn’t a wardrobe item, so it can’t go into the wardrobe, and CloudSix doesn’t offer it for a saved outfit.',
+    'Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so CloudSix doesn’t offer it for one.',
 )
 
 
@@ -193,7 +193,7 @@ class Lookup(unittest.TestCase):
             self.assertEqual((r['route'], r['why'], r['who']), ('none', 'other_body', []))
 
     def test_every_piece(self):
-        """Every piece is known now; one Save Garage knew before keeps its route; the rest are 'npc' (or 'none' for
+        """Every piece is known now; one CloudSix knew before keeps its route; the rest are 'npc' (or 'none' for
         another body), never a saved outfit or the wardrobe."""
         routes = {}
         for k in D.PIECES:

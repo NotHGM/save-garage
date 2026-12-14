@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Give Lucia one of her story hairstyles, and optionally her story hair colour (Save Garage feature module, the
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Give Lucia one of her story hairstyles, and optionally her story hair colour (CloudSix feature module, the
 Wardrobe and gear section's "Story hairstyles (Lucia)" block).
 
 WHERE HER HAIR IS (PlayerAppearance section 9653b39d)
@@ -54,7 +54,7 @@ WHAT IT CHANGES ({'lucia': {'style': '<hex>', 'colour': 'story' | 'keep'}})
   nothing. Afterwards the section is read back: every byte that differs must lie in a planned KitName token, the
   section must still parse, and each record must now hold the chosen kits, or nothing is written (verify_failed).
 
-THE SAVE SHAPES (1.51.0, presidentsdaughter: "Lucia's hair in this save doesn't look the way Save Garage expects")
+THE SAVE SHAPES (1.51.0, presidentsdaughter: "Lucia's hair in this save doesn't look the way CloudSix expects")
   Every save on the development machine was read (86 distinct, backups, saves, research_scratch, save-garage/data, the
   issue #116 save; tools: a scan outside the repository): 83 as above; two players' saves (saves/SARC0005 (1),
   robinguy-fixed) where her look a714bf1a holds the story ponytail a6beb8f3 at StateName 5981c47e (not BASE) with the

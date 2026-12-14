@@ -1,12 +1,12 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Windows' path length limit (MAX_PATH, 260 characters with the closing NUL) and the paths Save Garage builds past it.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Windows' path length limit (MAX_PATH, 260 characters with the closing NUL) and the paths CloudSix builds past it.
 
 1.57.0 (wilmer789., Discord, Windows in Portuguese): decrypting ended with "Error code: internal" and
 FileNotFoundError(2, 'O sistema não pode encontrar o caminho especificado'), Windows' "The system cannot find the path
 specified" (ERROR_PATH_NOT_FOUND, 3, which Python gives as errno 2). That is what Windows answers for a path over the
 limit when long paths aren't turned on (LongPathsEnabled, off unless someone turned it on), as well as for a folder that
 isn't there. The slot cache (slotreuse) builds paths 220 characters long inside the data folder, which is
-C:\\Users\\<user>\\AppData\\Local\\SaveGarage (35 characters and the user name): past the limit for any user name of five
+C:\\Users\\<user>\\AppData\\Local\\CloudSix (35 characters and the user name): past the limit for any user name of five
 characters or more. The re-signed copies' cache goes further, over 330.
 
 long_path() gives such a path in Windows' extended form (\\\\?\\C:\\..., \\\\?\\UNC\\server\\share\\...), which the

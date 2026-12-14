@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Builds the map's places (ui/map/places.json and ui/map/places-vehicles.json) from a snapshot of GTAVIMap's data.
 
     python3 -I tools/gen_places.py [--raw DIR] [--out DIR] [--fetched YYYY-MM-DD]
@@ -10,7 +10,7 @@ the game's owners. Reusing or redistributing the site's original source code req
 the data is used here (positions, categories, names, descriptions and hints); none of its code, styling, icons, map
 pictures or screenshots. Wherever the places are shown: "Map data: GTAVIMap by jeanropke", linked.
 
-Save Garage's own grouping, category ids, icons and colours are made here (GROUPS, RULES); the vehicle spawn lists go
+CloudSix's own grouping, category ids, icons and colours are made here (GROUPS, RULES); the vehicle spawn lists go
 to their own file (places-vehicles.json), loaded only when one of them is shown. Markers GTAVIMap hides are left out.
 
 THE FORMAT ('sg-places/1', JSON):

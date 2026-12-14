@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""1.57.0 (branch diskfull2-157; fishman3757, Discord, Save Garage 1.56.0 on Windows, PS5): Send back stopped at
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""1.57.0 (branch diskfull2-157; fishman3757, Discord, CloudSix 1.56.0 on Windows, PS5): Send back stopped at
 "preparing" with "tool_failed ... dt_metadata.py ... write_json_replace ... OSError: [Errno 28] No space left on device".
 The PC's drive was full. The disk_full card (diskfull-157) only caught OSErrors raised in the engine itself; a PS5 tool
 (its own process, or a thread in process-free mode) ends with its error as text.
@@ -28,9 +28,9 @@ MB = 1024 * 1024
 
 # fishman3757's report, as dt_metadata printed it
 REPORT = '''Traceback (most recent call last):
-  File "C:\\Users\\x\\AppData\\Local\\Programs\\Save Garage\\vendor\\poc\\dt_metadata.py", line 301, in main
+  File "C:\\Users\\x\\AppData\\Local\\Programs\\CloudSix\\vendor\\poc\\dt_metadata.py", line 301, in main
     write_json_replace(args.manifest_output, manifest)
-  File "C:\\Users\\x\\AppData\\Local\\Programs\\Save Garage\\vendor\\poc\\dt_metadata.py", line 100, in write_json_replace
+  File "C:\\Users\\x\\AppData\\Local\\Programs\\CloudSix\\vendor\\poc\\dt_metadata.py", line 100, in write_json_replace
     temporary.write_text(json.dumps(document, indent=2) + "\\n")
 OSError: [Errno 28] No space left on device
 '''
@@ -43,7 +43,7 @@ FULL_FORMS = (
     'OSError: [Errno %d] Disk quota exceeded' % errno.EDQUOT,
     'EDQUOT while writing generated-metadata.db',
     'Disk quota exceeded',
-    "OSError: [WinError 112] There is not enough space on the disk: 'C:\\\\SaveGarage\\\\x'",
+    "OSError: [WinError 112] There is not enough space on the disk: 'C:\\\\CloudSix\\\\x'",
     "OSError: [WinError 39] The disk is full",
     'there is not enough space on the disk',
 )
@@ -65,7 +65,7 @@ def run_job(fn, kind='upload'):
 class Data(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.data = Path(self.tmp.name) / 'SaveGarage'
+        self.data = Path(self.tmp.name) / 'CloudSix'
         self.data.mkdir()
         self.patches = [patch.object(app, 'DATA', self.data), patch.dict(app.JOB), patch.object(app, 'kill_proc')]
         for p in self.patches:

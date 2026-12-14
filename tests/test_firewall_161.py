@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.61.0 (quebz, Discord, Windows, 1.60.1, a PC whose two networks were Public): "The firewall rules couldn't be added.
 Windows said yes, but the rules still aren't there." With PowerShell mocked:
 - not a 1.60.0 regression: the add script is the same as in 1.59.5 for a path without quotes, and the check finds the
@@ -6,7 +6,7 @@ Windows said yes, but the rules still aren't there." With PowerShell mocked:
 - the check matches the program path in any case or form Windows writes, by the ports a rule covers whatever its name,
   and reads again when Windows said yes and the rules aren't seen yet;
 - a rule listing that failed is unchecked, not "no rules"; an elevated run with no exit code is no yes by itself;
-- on a Public network the failed card carries the "Also allow Save Garage on Public networks" option, and its one button
+- on a Public network the failed card carries the "Also allow CloudSix on Public networks" option, and its one button
   adds the rules for private and Public networks, after which the check passes;
 - the escaping of secapp-160 stays, and the new card text is in all 14 languages, with no em dash."""
 import base64
@@ -27,13 +27,13 @@ from test_winfirewall import FakeWindows, added_rules, inner_of, rule, raw      
 from test_problem_cards import JS, LANGS, between                        # noqa: E402
 from test_nops_help import ASKS, COMMANDS, run_node                      # noqa: E402
 
-QUEBZ = r'C:\Users\Player\AppData\Local\Programs\Save Garage\app\python\python.exe'
+QUEBZ = r'C:\Users\Player\AppData\Local\Programs\CloudSix\app\python\python.exe'
 PUBLIC = [{'alias': 'Ethernet 2', 'category': 'Public'}, {'alias': 'Wi-Fi 2', 'category': 'Public'}]
 
 # the elevated add of 1.59.5 for the reporter's path (before secapp-160): 1.60.0 and 1.61.0 hand over the same script
-ADD_1595 = ("$p = '%s'; try { New-NetFirewallRule -DisplayName 'Save Garage PS5 TCP 1004-1005' -Direction Inbound -Action "
+ADD_1595 = ("$p = '%s'; try { New-NetFirewallRule -DisplayName 'CloudSix PS5 TCP 1004-1005' -Direction Inbound -Action "
             "Allow -Program $p -Profile Private -Protocol TCP -LocalPort 1004-1005 -RemoteAddress LocalSubnet -Enabled True "
-            "-ErrorAction Stop | Out-Null; New-NetFirewallRule -DisplayName 'Save Garage PS5 UDP 1006' -Direction Inbound "
+            "-ErrorAction Stop | Out-Null; New-NetFirewallRule -DisplayName 'CloudSix PS5 UDP 1006' -Direction Inbound "
             "-Action Allow -Program $p -Profile Private -Protocol UDP -LocalPort 1006 -RemoteAddress LocalSubnet -Enabled "
             "True -ErrorAction Stop | Out-Null } catch { exit 4 }; exit 0") % QUEBZ
 
@@ -104,7 +104,7 @@ class TheReport(Base):
 
 
 class Matching(Base):
-    def present(self, program, name='Save Garage PS5 TCP 1004-1005'):
+    def present(self, program, name='CloudSix PS5 TCP 1004-1005'):
         rules = [rule(name, 'TCP', '1004-1005', 'Private', program), rule(name + ' u', 'UDP', '1006', 'Private', program)]
         return W.status(QUEBZ, run=FakeWindows(rules))['missing']
 
@@ -113,11 +113,11 @@ class Matching(Base):
                      '\\??\\' + QUEBZ, QUEBZ.replace('Programs', 'Programs\\.\\x\\..'), ' %s ' % QUEBZ):
             self.assertEqual(self.present(prog), [], prog)
         with patch.dict('os.environ', {'LOCALAPPDATA': r'C:\Users\Player\AppData\Local'}):
-            self.assertEqual(self.present(r'%LOCALAPPDATA%\Programs\Save Garage\app\python\python.exe'), [])
+            self.assertEqual(self.present(r'%LOCALAPPDATA%\Programs\CloudSix\app\python\python.exe'), [])
         self.assertEqual(self.present(r'C:\Other\python.exe'), ['TCP 1004', 'TCP 1005', 'UDP 1006'])
 
     def test_the_same_file_by_another_path(self):
-        other = r'D:\Users\Player\AppData\Local\Programs\Save Garage\app\python\python.exe'
+        other = r'D:\Users\Player\AppData\Local\Programs\CloudSix\app\python\python.exe'
         self.assertEqual(len(self.present(other)), 3)
         with patch.object(W.os.path, 'samefile', return_value=True) as same:
             self.assertEqual(self.present(other), [])
@@ -188,9 +188,9 @@ class Unread(Base):
 class StaysSafe(unittest.TestCase):
     """secapp-160's escaping and full PowerShell path stay."""
     def test_quotes_doubled_in_the_elevated_script(self):
-        prog = 'C:\\Users\\O\u2019Brien\\Save Garage\\app\\python\\python.exe'
+        prog = 'C:\\Users\\O\u2019Brien\\CloudSix\\app\\python\\python.exe'
         inner = inner_of(W.elevate_command(prog, True, True))
-        self.assertIn("$p = 'C:\\Users\\O\u2019\u2019Brien\\Save Garage\\app\\python\\python.exe';", inner)
+        self.assertIn("$p = 'C:\\Users\\O\u2019\u2019Brien\\CloudSix\\app\\python\\python.exe';", inner)
         self.assertEqual(inner.count('New-NetFirewallRule'), 4)
         self.assertIn("'\u2018\u2018'", W._ps_quote('\u2018'))
 
@@ -232,7 +232,7 @@ class TheCard(unittest.TestCase):
         failed = self.card(off, 'firewall_failed')
         self.assertIn('Windows said yes, but the rules still aren’t there.', failed)
         self.assertIn('This computer’s network is also set to Public.', failed)
-        self.assertIn('Turn on Also allow Save Garage on Public networks, then choose Add the rules again.', failed)
+        self.assertIn('Turn on Also allow CloudSix on Public networks, then choose Add the rules again.', failed)
         self.assertIn('data-fw-public', failed)
         self.assertNotIn('data-act="fw-allow"', failed)                   # off unless the player turns it on
         self.assertEqual(off.count('data-fw-public'), 1)                  # once on the page: not in the Public card too
@@ -271,12 +271,12 @@ class TheCard(unittest.TestCase):
 
 class Languages(unittest.TestCase):
     NEW = ['This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.',
-           'Turn on Also allow Save Garage on Public networks, then choose Add the rules again.',
+           'Turn on Also allow CloudSix on Public networks, then choose Add the rules again.',
            'Or set the network to Private, as the next card shows. That is the better fix.',
            'Add the rules again',
-           'Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.',
-           'Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:',
-           'Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.']
+           'Windows asks for your permission again. CloudSix then adds the missing rules for private and Public networks, for CloudSix only and from your home network only.',
+           'CloudSix looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:',
+           'Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow CloudSix on Public networks.']
 
     def test_in_the_page_and_all_14_languages(self):
         fw = ' '.join(between(JS, '  const FW = {', '  function showFirewall(').split())

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """truckcode-160 (Discord thread 1581380635505991810, "Weaponized monster truck (needs fixing)", 12 Dec 2026): a '20
 Marshall monster truck shared as a code, with an APC turret in its bed and a camo livery in the game's screenshot.
 Every reply that imported it got the truck without the weapons and the livery. The code is a fixture here, as posted
@@ -8,7 +8,7 @@ Every reply that imported it got the truck without the weapons and the livery. T
   (07b616d2, the APC's one turret option, garagearmed's weapon mount) and no livery at all: the livery slot is empty.
   An import writes every word and row of it, so nothing was dropped on the way in.
 - Why the code lacked them: Share read the save as it was opened, and the page keeps every Garage edit (a Studio merge,
-  a livery, a part) in its draft, applied to that original on each Save. A car changed in Save Garage was shared
+  a livery, a part) in its draft, applied to that original on each Save. A car changed in CloudSix was shared
   without the changes. Share now sends the page's Garage edit and vehicleshare.share() exports each car as that edit
   leaves it ('withEdits'), or says why it couldn't ('editsLeftOut').
 - A code with another model's body part (Parts from other cars, the Studio's Merge) was refused whole on import
@@ -212,10 +212,10 @@ class PartsFromOtherCarsInACode(unittest.TestCase):
 
 
 class Strings(unittest.TestCase):
-    KEYS = ('Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which '
+    KEYS = ('Your changes in CloudSix couldn’t be added to it, so it is the car as the save holds it. Save shows which '
             'change is refused.',
             'Your changes take this car out of its garage spot, so it is the car as the save holds it.',
-            'It has your changes to this car in Save Garage.',
+            'It has your changes to this car in CloudSix.',
             'Parts from other cars:', 'They go in exactly as they were shared, but the game may not show a part made for '
             'another car.', 'Left out:', 'part from another car', 'parts from other cars',
             'This car has no place for them: the game has no such slot on this model.',

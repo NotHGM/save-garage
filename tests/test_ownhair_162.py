@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """NPC swap, PUT BACK THE OWN LOOK WITH HAIR, ONE HAIRSTYLE IN THE OUTFIT SHE WEARS (1.62.0, ownhair; the gap swaphair
 left, GitHub #427): the preset 'own' (Put back the look the game gives Lucia) with Hair put her own hairstyle into the
 look records but left a hairstyle another feature had put into the outfit she wears (charlooks.WORN 9d26590d: the

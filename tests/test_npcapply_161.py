@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """npcapply-161 (about 11 players, the top report of the 1.61.0 scan, dev_scratch/bugs_now_1613.md 1): after an NPC
 swap they loaded in as plain Jason or Lucia, or the hair stayed. What worked for them, said in this order after a swap
 (NPC swap, Character looks and their How it works, Help) and on the Send back Done screen for a save sent with a look:

@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0 (slidertested): Body sliders (PR #332, charlooks.py BODY SLIDERS) are confirmed working on a PS5 by two
 players, Hasta187 (GitHub #312) and MartinXJason (GitHub #202, Jason's back and arms much bigger, no problems). The
 card in Character looks and NPC swap now says "Tested on PS5" from the one curated status map (ui/tested-status.js

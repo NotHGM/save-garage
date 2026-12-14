@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Stock vehicle build parts for garage.py (generated; do not edit by hand).
 
 Provides complete component-part lists (wheels, tyres, doors, bodywork, paint) and configuration

@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Adds the wardrobe pieces Save Garage takes from the game's own outfit data: ready-made saved outfits (outfitdata
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Adds the wardrobe pieces CloudSix takes from the game's own outfit data: ready-made saved outfits (outfitdata
 OUTFITS rows, src 'game') and wardrobe items (itemcatalog ITEMS rows, tag 'gamedata', with the TAGS entry).
 
     python3 -I tools/gen_gamewardrobe.py <peds dir> [--missions <dir>] [--check]

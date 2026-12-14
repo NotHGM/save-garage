@@ -1,9 +1,9 @@
 /* STUDIO LOOK: WORKSHOP (the workbench look of expcodes' fork, github.com/expcodes/save-garage,
    ui/mm-studio.css, GPL-3.0). One of two studio stylesheets, only one on at a time: this file, or ui/mm-studio.css for
-   the Save Garage look (the default). Same markup and features as the Save Garage look; only the look differs.
+   the CloudSix look (the default). Same markup and features as the CloudSix look; only the look differs.
    EXPCODES' FORK: CAR STUDIO (app.js stEditor), the workbench look (2026-12-09): a slim bar on top, the cars in a column on
    the left, the 3D view framed in the middle, a dense parts panel on the right. Square corners, neutral hairlines, one
-   warm accent; rows kept short so a whole category fits without scrolling. The rules for Save Garage 1.57.0's own
+   warm accent; rows kept short so a whole category fits without scrolling. The rules for CloudSix 1.57.0's own
    studio features in this look, and its phone layout, are at the end. */
 body.st-open { overflow: hidden; }
 .st {
@@ -373,7 +373,7 @@ body.st-open #toast { z-index: 960; }
 .st-hnow.st-hest { margin-top: -4px; color: var(--st-dim); font-size: 11.5px; }
 .st-list > .st-row.st-hfold { margin-top: 10px; }
 
-/* SAVE GARAGE 1.57.0 FEATURES IN THIS LOOK: the rows with a second line, the folded lists, the wheel type menu, the
+/* CloudSix 1.57.0 FEATURES IN THIS LOOK: the rows with a second line, the folded lists, the wheel type menu, the
    Mod shop's sections (Experimental, Force any part, parts from other cars, the siren, the details), the 3D card, the
    handling and performance bars, the presets form, the error line, the camera bar's extra buttons */
 /* the camera bar: Turntable, Light bar and Parts only among the camera buttons; the background switch on the right */

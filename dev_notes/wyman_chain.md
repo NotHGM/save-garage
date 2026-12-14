@@ -1,6 +1,6 @@
 # Wyman's Classic Car Collection and the WAiNK scan sweep (1.52.0)
 
-Report: aliamin2006 on Discord, Save Garage 1.50.0, PS5. The Completion tab's WAiNK pick was used on a save where the
+Report: aliamin2006 on Discord, CloudSix 1.50.0, PS5. The Completion tab's WAiNK pick was used on a save where the
 '67 Transgressor had been scanned, paid for and collected, and the other four cars were not. Afterwards:
 
 - the mission still asks for the '70 Riata's parts;
@@ -166,7 +166,7 @@ sequence, all for one save slot:
 | Save | Written by | Chain | Unnamed keys found |
 | ---- | ---------- | ----- | ------------------ |
 | A: SARC0006, 24 Nov 11:47 | the game | Transgressor asked for, no shell found ("Any luck on that Transgressor?" / "Nothing yet.") | 0 of 112 |
-| B: the same SARC0006 after a Save Garage 'everything' edit | Save Garage | unchanged | 112 of 112, one timestamp (1795520823, the edit's save time), stateFlags 5; 709 of 722 unique and 881 infinite entries marked |
+| B: the same SARC0006 after a CloudSix 'everything' edit | CloudSix | unchanged | 112 of 112, one timestamp (1795520823, the edit's save time), stateFlags 5; 709 of 722 unique and 881 infinite entries marked |
 | C: memory.dat, 1 Dec 21:44, B loaded and played | the game | new: "Found a classic Riata here. Interested?" (the player's scan text), then Wyman: "Shit you really came up on these '70 Riatas. I'll start on it when I'm done with the '67 Transgressor." and "Think you found enough Kit Car shells! I'll get to that when I finish what I'm working on!" | 112 of 112, every entry still B's (B to C changes only meteorite bb37d528 in either table) |
 
 So one real Riata scan made the script count the Riata shells and the Kit Car shells from the table, find them all
@@ -252,7 +252,7 @@ The repair asked for would un-mark the current car's shells. That's not supporte
 
 ## Saves needed to build the repair
 
-All must be game-written (no Save Garage edit in between), from the same playthrough and with Ultimate Edition. Note
+All must be game-written (no CloudSix edit in between), from the same playthrough and with Ultimate Edition. Note
 the in-game step at each save:
 
 1. **Just before and just after scanning one Riata wreck** (the scan prompt, before texting Wyman). This shows which

@@ -1,6 +1,6 @@
-// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // Which glove models leave the fingertips bare (1.53.0, tools/gen_garmentfamilies.py --fingers): reads each glove's 3D
-// model (Save Garage's own web3d export, the GLB files the manifest names) and counts the vertices whose strongest
+// model (CloudSix's own web3d export, the GLB files the manifest names) and counts the vertices whose strongest
 // skin weight is on a fingertip joint (SKEL_<side>_Finger13, 23, 33, 43: the last joint of each finger). A glove whose
 // mesh has (next to) none there is fingerless. Thumbs are left out: every glove covers the thumb's last joint.
 //

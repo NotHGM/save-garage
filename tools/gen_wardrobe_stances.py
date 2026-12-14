@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The new Wardrobe's standing poses (ui/wardrobe/viewer-stances.js): one still frame of Lucia's and Jason's own idle
 clips, so the 3D view shows them standing as they do in the game instead of in the bind pose (arms out).
 
@@ -174,7 +174,7 @@ def heel_guids(results, manifest):
     return {k: sorted(v) for k, v in out.items()}
 
 
-HEAD = '''// Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+HEAD = '''// CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 // The new Wardrobe's standing poses (lane A, private to viewer.js), made by tools/gen_wardrobe_stances.py from the
 // game's own idle clips (one still frame each): per bone, d is the rotation from the clip's rest pose (posed = rest x d,
 // glTF x, y, z, w), t SKEL_ROOT's move from rest in metres. HEELS: the feet models (drawable GUIDs) with a mid or a

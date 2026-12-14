@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Discover every location of a map category (Save Garage feature module).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Discover every location of a map category (CloudSix feature module).
 
 WHAT IT CHANGES (section 940e954d Discovery only)
   Discovery = {Discovered: [names], 0x713b0597: [records], LegacyDiscovered, FlagState, DiscoveryOrder, bool}.
@@ -33,7 +33,7 @@ EVIDENCE FROM THE SAVES
     was not checked yet.
     Checked on merge (pull request #96) against the owner's saves: in each game-written save with one hoop scored,
     exactly one bit of basketball_vicedalecounty or basketball_marianacounty is set (with $bits 49 / 18) and the
-    other counties have no record; a save an earlier Save Garage marked has 100 hoops scored and Vice-Dale still at
+    other counties have no record; a save an earlier CloudSix marked has 100 hoops scored and Vice-Dale still at
     1 / 49, the missing step. The VIC 100% save (third party) has Vice-Dale, Mariana and streetartahol complete, but
     Kelly, Leonard and Lummox not started with all 100 hoops scored. No save has a record or a name for those three,
     so their names are the pattern's guess (UNCONFIRMED): complete_collectible only completes one of them once the

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The new Wardrobe's per-character wardrobe manifests (ui/wardrobe/CONTRACT.md, lane C): the Save Garage assets'
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""The new Wardrobe's per-character wardrobe manifests (ui/wardrobe/CONTRACT.md, lane C): the CloudSix assets'
 manifest.json (the web3d export, format save-garage-web3d/1, 24 MB with the cars) split into one small file per
 character, format save-garage-wardrobe/1, with what the Wardrobe's catalogue needs and nothing of the Garage:
 
@@ -10,7 +10,7 @@ character, format save-garage-wardrobe/1, with what the Wardrobe's catalogue nee
 Writes <out>/wardrobe/<who>.json and the thumbnail sprite sheets <out>/thumbs/sheets/<who>/<cat>-<nn>.<hash>.webp,
 and prints a summary as JSON. Upload <out> into the assets folder beside manifest.json (the files are new names, never
 a change to a file the host has; tools' PROMOTE.md says how). ui/wardrobe/data.js reads <assets>/wardrobe/<who>.json and
-falls back to the page's full manifest when it isn't there. Nothing here changes manifest.json, and no Save Garage
+falls back to the page's full manifest when it isn't there. Nothing here changes manifest.json, and no CloudSix
 before 1.57 reads these files.
 
 Every file path in the split is relative to the assets folder (as in manifest.json), so the page resolves it against
@@ -39,7 +39,7 @@ What a character's file holds (short keys: it is downloaded on every first open 
   the game's bundled outfits (garments.build), and whole looks the export has that neither names (name '');
 - totals.
 
-The catalogue words come from Save Garage's own engine tables (items.catalog, garments.build, garmentfamilies,
+The catalogue words come from CloudSix's own engine tables (items.catalog, garments.build, garmentfamilies,
 outfitdata), read from this repository, so the file matches the app version it was made with: make it again with each
 release that changes them, and after any promote that changes manifest.json's garments (the digest says so: --check).
 """
@@ -143,7 +143,7 @@ def sub_of(t):
     return best[1:] if best else None
 
 
-# colour words (the game's colour names and Save Garage's nearest-colour words) to the colour families
+# colour words (the game's colour names and CloudSix's nearest-colour words) to the colour families
 WORDS = {
     'black': 'black', 'jet': 'black', 'onyx': 'black', 'ebony': 'black',
     'white': 'white', 'ivory': 'white', 'cream': 'white', 'snow': 'white', 'pearl': 'white', 'off': None,
@@ -478,7 +478,7 @@ def build(M, E, thumbs, stamp):
 
 
 def looks_of(M, E, who):
-    """The story looks of a character: the game's own outfits Save Garage knows by name (outfitdata, with the whole HD
+    """The story looks of a character: the game's own outfits CloudSix knows by name (outfitdata, with the whole HD
     look when the export has it), the game's bundled outfits, and the export's other whole looks (name '')."""
     hd = {}
     for x in (M.get('looks') or {}).get(who) or []:

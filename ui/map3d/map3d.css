@@ -1,6 +1,6 @@
-/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+/* CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
    Leonida 3D map (ui/map3d/): the page around the map. Self-contained: every rule is under .lm3, the colours are this
-   file's own (the Save Garage night-indigo with the sunset magenta), and nothing is set through inline style strings
+   file's own (the CloudSix night-indigo with the sunset magenta), and nothing is set through inline style strings
    (the module sets positions through the style object only). Wide: the filters on the left, the map, a slim control
    rail on the right and the place card docked by it. Narrow (under 640 px of map): the map fills the box, the search is
    a pill at the top, the filters are a bottom sheet with three stops and the card slides up over it. */

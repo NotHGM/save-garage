@@ -3,7 +3,7 @@
 said no account was signed in (xbox_signed_out). 0x80131501 is the HRESULT of any PowerShell throw; the reason means an
 account WAS signed in and the Xbox app signed the request, but Xbox Live answered the profile check with something other
 than 200. Now: the broker asks again (new token after a 401/403, a pause after 429/5xx or a dropped send), writes the
-status and x-err into its state, Save Garage starts a new broker once more for such a failure, the page says what to do
+status and x-err into its state, CloudSix starts a new broker once more for such a failure, the page says what to do
 (xbox_profile_check_failed), and leftover session folders are cleared. Synthetic only: never starts PowerShell or
 contacts Xbox."""
 import json
@@ -205,7 +205,7 @@ class StaleSessions(unittest.TestCase):
 
 
 class BrokerScript(unittest.TestCase):
-    """The PowerShell can't run here; these hold the parts Save Garage relies on."""
+    """The PowerShell can't run here; these hold the parts CloudSix relies on."""
     def body(self, name):
         i = PS.index('function ' + name)
         return PS[i:PS.index('\n}\n', i)]

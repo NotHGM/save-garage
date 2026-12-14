@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """NPC swap, Hair only, ONE HAIRSTYLE IN THE OUTFIT SHE WEARS (1.61.0, swaphair; GitHub #427, TBradshaww, Xbox): when
 the outfit Lucia wears (charlooks.WORN 9d26590d) already held a hairstyle that isn't a look's own (Story hairstyles'
 NPC style 1e21faa6 "like Vicki's", a Character glitches hairstyle, a community save's), a look with hair of its own

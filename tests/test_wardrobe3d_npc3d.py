@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.61.0 (wdx3d-161): the NPC a character is dressed as, in 3D, and printed garments in the new Wardrobe.
 
 NPC models: with an NPC look picked or in the save (host.npcLook, NPC swap's Character looks), the stage drew the
@@ -123,7 +123,7 @@ class Wiring(unittest.TestCase):
 
     def test_private_file_rules(self):
         src = (WD / 'viewer-npc.js').read_text('utf-8')
-        self.assertTrue(src.startswith('// Save Garage - Copyright (C) 2026 NotHGM'))
+        self.assertTrue(src.startswith('// CloudSix - Copyright (C) 2026 NotHGM'))
         self.assertNotRegex(src, r'(?m)^\s*import\s')
         self.assertNotRegex(src, r'\bnew\s+(Shared)?Worker\b|serviceWorker|WebAssembly|\beval\s*\(|new\s+Function\b|document\.|window\.')
         self.assertNotIn(EM, src)

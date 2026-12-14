@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Builds ui/studio/studio-cars.json: the Car Editor Studio's data per car model, from Save Garage's own game
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Builds ui/studio/studio-cars.json: the Car Editor Studio's data per car model, from CloudSix's own game
 extraction (the same files the Mod shop's data, engine/garagemods.py, and the 3D assets are built from).
 
     python3 -I tools/gen_studiocars.py <vehicles.json> <manifest.json> <catalog_sp.json> <text dir> <handling pso.json> [--check]
@@ -7,7 +7,7 @@ extraction (the same files the Mod shop's data, engine/garagemods.py, and the 3D
 INPUTS (all on the development machine, read only; nothing in them is run):
   vehicles.json     SixNG's `vehicles` export of the owner's copy of the game (data.rpf and packs.rpf): per model its
                     parts with models ("mods": part word, slot hash), its configurations and its part groups.
-  manifest.json     Save Garage's own 3D assets manifest (web3d, "save-garage-web3d/1"): vehicles[model].mods[part]
+  manifest.json     CloudSix's own 3D assets manifest (web3d, "save-garage-web3d/1"): vehicles[model].mods[part]
                     gives the pieces each part is drawn with, mod_slots names the slot hashes.
   catalog_sp.json   the game's item catalogue (catalog_sp.zmt, converted to JSON), with
   <text dir>        the game's English text tables (data.rpf/data/lang/american_final.rpf, idb_*.json): an option's
@@ -277,8 +277,8 @@ def build(vehicles_path, manifest_path, catalogue_path, text_dir, pso_path):
     stats = {'cars': len(cars), 'options': n_opts, 'labelled': n_lab, 'notShown3d': n_no3d, 'fitWords': len(fit),
              'fitLinks': sum(len(ms) for ms in fit.values()), 'handling': n_hand, 'names': len(names)}
     return {'format': FORMAT,
-            'about': "Built by tools/gen_studiocars.py from Save Garage's own game extraction (vehicle data, 3D assets "
-                     "manifest, item catalogue, English text and handling records). Field names are Save Garage's own.",
+            'about': "Built by tools/gen_studiocars.py from CloudSix's own game extraction (vehicle data, 3D assets "
+                     "manifest, item catalogue, English text and handling records). Field names are CloudSix's own.",
             'stats': stats, 'slots': dict(sorted(seen_slots.items())), 'cars': dict(sorted(cars.items())),
             'names': names, 'fit': fit}
 

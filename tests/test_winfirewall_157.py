@@ -8,7 +8,7 @@ no PowerShell, netsh or ctypes call reaches a real Windows.
   read in the ANSI code page.
 - The program the rules name is this process's own image (a venv's python.exe is a launcher for another one), in its long
   form; rule paths compare with %VAR%, either slash, any case and . or .. taken out.
-- Save Garage's rules for another program path (a moved or older copy) are named, and a failed add says so ('program').
+- CloudSix's rules for another program path (a moved or older copy) are named, and a failed add says so ('program').
 - A third-party firewall in charge, and the card that names what was checked."""
 import base64
 import json
@@ -29,8 +29,8 @@ sys.path.insert(0, str(ROOT / 'tests'))
 import winfirewall as W
 from test_winfirewall import inner_of, added_rules, rule
 
-PROG = 'C:\\Users\\José Müller\\Downloads\\SaveGarage\\app\\python\\python.exe'
-MOVED = 'C:\\Users\\José Müller\\Desktop\\SaveGarage\\app\\python\\python.exe'
+PROG = 'C:\\Users\\José Müller\\Downloads\\CloudSix\\app\\python\\python.exe'
+MOVED = 'C:\\Users\\José Müller\\Desktop\\CloudSix\\app\\python\\python.exe'
 
 
 def raw(rules=(), third=None):
@@ -144,7 +144,7 @@ class WhichProgram(unittest.TestCase):
     def test_python_added_by_hand_for_another_python(self):
         other = 'C:\\Program Files\\Python312\\python.exe'
         s = W.evaluate(raw([rule('python.exe', 'Any', 'Any', program=other), rule('Steam', 'Any', 'Any', program='C:\\Steam\\steam.exe')]), PROG)
-        self.assertEqual(s['elsewhere'], [other])                     # Steam isn't Save Garage's
+        self.assertEqual(s['elsewhere'], [other])                     # Steam isn't CloudSix's
         self.assertEqual(len(s['missing']), 3)
 
     def test_block_rules_and_any_program_rules_are_not_elsewhere(self):
@@ -153,9 +153,9 @@ class WhichProgram(unittest.TestCase):
 
     def test_paths_compare_like_windows(self):
         with patch.dict(os.environ, {'USERPROFILE': 'C:\\Users\\José Müller'}):
-            self.assertTrue(W._program_ok('%USERPROFILE%\\Downloads\\SaveGarage\\app\\python\\python.exe', PROG))
+            self.assertTrue(W._program_ok('%USERPROFILE%\\Downloads\\CloudSix\\app\\python\\python.exe', PROG))
         self.assertTrue(W._program_ok('"c:/users/josé müller/downloads/savegarage/app/python/python.exe"', PROG))
-        self.assertTrue(W._program_ok('C:\\Users\\José Müller\\Downloads\\SaveGarage\\app\\.\\engine\\..\\python\\\\python.exe', PROG))
+        self.assertTrue(W._program_ok('C:\\Users\\José Müller\\Downloads\\CloudSix\\app\\.\\engine\\..\\python\\\\python.exe', PROG))
         self.assertFalse(W._program_ok(MOVED, PROG))
 
     def test_short_names_are_made_long(self):
@@ -222,7 +222,7 @@ class Card(unittest.TestCase):
         self.assertIn('TCP ports 1004 and 1005 and UDP port 1006 on private networks', out[0])
         self.assertIn('another program path', out[0])
         self.assertNotIn('another program path', out[1])
-        self.assertIn('another copy of Save Garage', out[2][0])
+        self.assertIn('another copy of CloudSix', out[2][0])
         self.assertTrue(out[3][0])
 
     def test_the_failed_card_uses_it(self):

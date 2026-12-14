@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """piercings-160 (vitherenegade, Discord thread 1581357668646256793, about 1.59.x on a PS5): "full face piercings during
 NPC swaps as well as a ponytail given to the character", and the same "during hairstyle changes to Lucia in Save
 Garage". 1.59.2's hair fix (test_hairfix_160) takes her one barber hairstyle row out beside hair the barber doesn't

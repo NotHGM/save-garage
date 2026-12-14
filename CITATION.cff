@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "If you use Save Garage or its findings about GTA VI saves in your work, please cite it as below."
-title: "Save Garage"
+message: "If you use CloudSix or its findings about GTA VI saves in your work, please cite it as below."
+title: "CloudSix"
 type: software
 authors:
   - name: "NotHGM"
     website: "https://github.com/NotHGM"
 abstract: >-
-  Save Garage is a free, open-source editor for GTA VI story-mode saves on PS5. It needs no jailbreak: the save moves
+  CloudSix is a free, open-source editor for GTA VI story-mode saves on PS5. It needs no jailbreak: the save moves
   between the PS5 and a computer through the console's own Data Transfer feature, and is decrypted and re-encrypted
   through GarlicSaves. It edits money, ammo and guns, stats, levels, the 100% checklist, the game's story cheats and
   more, and documents what it learned about the save format. It also opens saves from Xbox Series, VIctory and Whiplash

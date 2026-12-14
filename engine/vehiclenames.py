@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The phone vehicle app's car names (Scooter Bros, Rename): data only, for the Garage's app name and vehicle share codes.
 
 The app has no text field: a name is two words picked from the game's two fixed lists, VEH_NAME_1..56 and

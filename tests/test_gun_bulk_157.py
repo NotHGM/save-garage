@@ -1,4 +1,4 @@
-"""Add all for one gun, and what Reset leaves, 1.57.0 (zymdog, Discord thread 1580418976624672789, Save Garage 1.56.0).
+"""Add all for one gun, and what Reset leaves, 1.57.0 (zymdog, Discord thread 1580418976624672789, CloudSix 1.56.0).
 
 After Add all in this category for several guns (Wardrobe and gear, Weapon parts) the game crashed, the gun's panel
 said "Not as the game writes it", and the crash with the Fairview Kalinga .50 (the Deagle) stayed after Reset to the
@@ -240,8 +240,8 @@ class Page(unittest.TestCase):
         self.assertIn("variantStates?.stale ? [{label: 'Weapon variants no longer held, no longer marked owned'", JS)
 
     def test_translated(self):
-        keys = ('Add all in this category picks only what the game itself keeps on one gun: up to {0} kits with at most {1} weapon variants (character and story variants only with story items on), one camo, {2} parts for one slot and {3} under the standard kit. Save Garage leaves out anything past that when it saves.',
-                'Save Garage leaves out anything past that when it saves.',
+        keys = ('Add all in this category picks only what the game itself keeps on one gun: up to {0} kits with at most {1} weapon variants (character and story variants only with story items on), one camo, {2} parts for one slot and {3} under the standard kit. CloudSix leaves out anything past that when it saves.',
+                'CloudSix leaves out anything past that when it saves.',
                 'A weapon variant taken out of this gun is still marked as owned in this save, which the game never writes.',
                 'Fix weapon variants taken out of guns ({0})', 'Weapon variants no longer held, no longer marked owned',
                 'Gun items left out (Lucia), past what the game keeps for one gun: {0}',

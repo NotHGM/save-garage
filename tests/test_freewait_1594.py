@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.59.4, the free wait (a live test of 1.59.3 on 12 Dec 2026 with a free GarlicSaves account: GarlicSaves up with 27
 workers, its free queue closed with 308 waiting). GarlicSaves answered the decrypt with 429, the job log said "no answer
 from it", the backup service was busy four times in a row and the job failed after about 4 minutes.
@@ -83,11 +83,11 @@ class FreeQueue:
 
 
 class BusyBackup:
-    """Save Garage's backup service, one console, busy: each try says "busy, trying again in 30 s" and ends busy (HTTP
+    """CloudSix's backup service, one console, busy: each try says "busy, trying again in 30 s" and ends busy (HTTP
     503) after `delay` seconds, or does the job once `frees` seconds have gone. Counts its tries and how many at once."""
     BUSY_TRIES = 4
     STOPPABLE = True
-    SERVICE = "Save Garage's backup service"
+    SERVICE = "CloudSix's backup service"
 
     def __init__(self, delay=0.05, frees=math.inf):
         self.delay, self.frees, self.t0 = delay, frees, time.monotonic()
@@ -104,7 +104,7 @@ class BusyBackup:
             self.most = max(self.most, self.active)
         try:
             if on_status:
-                on_status("Save Garage's backup service is busy, trying again in 30 s")
+                on_status("CloudSix's backup service is busy, trying again in 30 s")
             if stop.wait(self.delay):
                 raise garlic.Cancelled()
             if time.monotonic() - self.t0 >= self.frees:
@@ -161,7 +161,7 @@ class FreeWaitRace(gd.Folder):
         self.assertGreaterEqual(len(backup.calls), 3)                       # the backup asked again at its rhythm
         self.assertEqual(backup.most, 1)
         wait = next(str(e) for p, e in self.events if p == 'wait')
-        self.assertIn("GarlicSaves' free queue is closed (308 waiting) and Save Garage's backup service is busy too", wait)
+        self.assertIn("GarlicSaves' free queue is closed (308 waiting) and CloudSix's backup service is busy too", wait)
         self.assertIn('the first good result is used', wait)
         self.assertTrue(any(isinstance(x.get('wait'), dict) and x['wait'] == {'why': 'closed', 'waiting': 308}
                             for x in self.seen))
@@ -201,7 +201,7 @@ class FreeWaitRace(gd.Folder):
         self.assertGreaterEqual(took, 1.45)
         self.assertLess(took, 3.0)
         self.assertIsInstance(got.exception, garlic.FreeWaitOver)
-        self.assertIn("for GarlicSaves' free queue to reopen and for Save Garage's backup service, which stayed busy",
+        self.assertIn("for GarlicSaves' free queue to reopen and for CloudSix's backup service, which stayed busy",
                       str(got.exception))
         self.assertEqual(self.phases().count('waitover'), 1)
         # no storm: GarlicSaves' first try (its DOWN_TRIES), then none while its queue reads closed (CLOSED_EVERY 3 s
@@ -258,7 +258,7 @@ class FreeWaitRace(gd.Folder):
 
 class Wording(unittest.TestCase):
     def log_of(self, *calls, stats=None, limited=0.0):
-        fake = type('B', (), {'SERVICE': "Save Garage's backup service"})()
+        fake = type('B', (), {'SERVICE': "CloudSix's backup service"})()
         w = garlic.FailoverGarlic(app.G, fake)
         peek = stats or garlicstats.failed()
         with patch.object(app, 'W', w), patch.object(app, 'BACKUP', fake), \
@@ -275,7 +275,7 @@ class Wording(unittest.TestCase):
     def test_a_429_is_named_as_limiting_requests_with_the_closed_free_queue(self):
         text = self.log_of(('decrypt', 'start', garlic.RateLimited(429, 120)), stats=self.CLOSED, limited=120)
         self.assertIn("GarlicSaves couldn't decrypt this save (it is limiting requests, for about 120 s more; its free "
-                      "queue is closed (308 waiting)), so Save Garage's backup service is doing it", text)
+                      "queue is closed (308 waiting)), so CloudSix's backup service is doing it", text)
         self.assertNotIn('no answer from it', text)
 
     def test_no_answer_while_its_limit_is_on_is_the_limit(self):
@@ -286,17 +286,17 @@ class Wording(unittest.TestCase):
 
     def test_the_free_wait_lines(self):
         text = self.log_of(
-            ('decrypt', 'wait', garlic.FreeWait("GarlicSaves' free queue is closed (308 waiting) and Save Garage's backup "
+            ('decrypt', 'wait', garlic.FreeWait("GarlicSaves' free queue is closed (308 waiting) and CloudSix's backup "
                                                 "service is busy too, so this decrypt keeps waiting")),
             ('decrypt', 'busy', relayworker.BackupUnavailable(503, 'busy')),
             ('decrypt', 'start', garlic.FreeWait("still waiting for GarlicSaves' free queue to reopen, 308 waiting in it")),
             ('decrypt', 'again', garlic.FreeWait(garlic.AGAIN_WHY['open'])),
             ('decrypt', 'held', garlic.RateLimited(429, 60)),
             ('decrypt', 'waitover', garlic.FreeWaitOver(1800)))
-        self.assertIn("GarlicSaves' free queue is closed (308 waiting) and Save Garage's backup service is busy too", text)
-        self.assertIn("Save Garage's backup service is busy too (Save Garage's backup service is busy (HTTP 503)), trying it "
+        self.assertIn("GarlicSaves' free queue is closed (308 waiting) and CloudSix's backup service is busy too", text)
+        self.assertIn("CloudSix's backup service is busy too (CloudSix's backup service is busy (HTTP 503)), trying it "
                       "again in 30 s", text)
-        self.assertIn("Trying Save Garage's backup service again for this decrypt (still waiting for GarlicSaves' free "
+        self.assertIn("Trying CloudSix's backup service again for this decrypt (still waiting for GarlicSaves' free "
                       "queue to reopen, 308 waiting in it)", text)
         self.assertIn('Asking GarlicSaves again: its limit is over and its free queue is open (decrypt)', text)
         self.assertIn("GarlicSaves couldn't take this decrypt yet (it is limiting requests", text)
@@ -322,9 +322,9 @@ class Wording(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
-    NEW = ('Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both',
-           'Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both',
-           'Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both',
+    NEW = ('Waiting for GarlicSaves’ free queue to reopen (closed now); CloudSix’s backup service is busy too, trying both',
+           'Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); CloudSix’s backup service is busy too, trying both',
+           'Waiting for GarlicSaves’ limit to pass; CloudSix’s backup service is busy too, trying both',
            'waiting for GarlicSaves’ free queue')
 
     def test_the_decrypting_panel_stage(self):
@@ -354,7 +354,7 @@ class Page(unittest.TestCase):
         src = (ROOT / 'ui' / 'app.js').read_text('utf-8')
         self.assertIn("c.wait && (c.wait.why === 'closed' || c.wait.why === 'limited')", src)
         self.assertIn('waitClosed:', src)
-        self.assertIn("Waiting for GarlicSaves’ free queue to reopen (closed now, ${n} waiting); Save Garage’s backup "
+        self.assertIn("Waiting for GarlicSaves’ free queue to reopen (closed now, ${n} waiting); CloudSix’s backup "
                       "service is busy too, trying both", src)
 
     def test_every_new_text_in_14_languages_without_dashes_or_priority(self):

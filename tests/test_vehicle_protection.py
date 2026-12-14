@@ -1,4 +1,4 @@
-# Save Garage - GNU GPL v3 with the additional terms in NOTICE. See LICENSE.
+# CloudSix - GNU GPL v3 with the additional terms in NOTICE. See LICENSE.
 """Garage #370. Synthetic vehicle records and the inline Make Bulletproof control."""
 import itertools
 import pathlib

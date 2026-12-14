@@ -1,5 +1,5 @@
 """GitHub #403 (Xbox, confirmed in game): the card sets pick left the right cards, but for JOH, Eduni and N1N the game's
-Collections menu shows another player for them than Save Garage named. The lists of cards left use carddata.SHOWN;
+Collections menu shows another player for them than CloudSix named. The lists of cards left use carddata.SHOWN;
 keys, items and the item labels stay as they were."""
 import pathlib
 import sys

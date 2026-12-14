@@ -1,12 +1,12 @@
 # Standout vehicles
 
-The Garage's **Standout vehicles** (pull request #92 by DKSus17, in Save Garage 1.51.0): 54 of the game's standout
+The Garage's **Standout vehicles** (pull request #92 by DKSus17, in CloudSix 1.51.0): 54 of the game's standout
 looks of ordinary cars. Under Garage, open **Edition & Special**, choose a garage you already own and a free spot in
 it, and use the vehicle's **Add** button. Adds need the **Experimental** switch under **Garages and properties**.
 
 Since 1.51.0:
 
-- **No tracker.** Like every car Save Garage adds (see TRACKERS in `engine/garage.py`), a standout goes in without a
+- **No tracker.** Like every car CloudSix adds (see TRACKERS in `engine/garage.py`), a standout goes in without a
   tracker word or tracker row. The generator takes them out of every recipe and the engine refuses a recipe that
   still has one.
 - **No police standout here.** The Valiant Tempesta (`VAL CIV`, preset `1f500350`) is one of the police standouts the
@@ -22,12 +22,12 @@ Run `python scripts/gen_standoutdata.py PATH_TO_LAB_CATALOGUE.json` to regenerat
 (`--check` compares instead of writing; the tests run it).
 Each generated recipe identifies its source and contains the model, preset, spec and inventory item hashes,
 the saved preset, ordered component words and checked child rows. Component and child tracker entries are
-removed during generation. Save Garage’s parked-record writer supplies the record header, plate, footer and CRC.
+removed during generation. CloudSix’s parked-record writer supplies the record header, plate, footer and CRC.
 It assigns new instance identifiers from the destination save.
 
 The story-mode collection and the Mall Rats donor provide observed component words and child rows. For SaveRift
 and XenoKing recipes, the parts are attributed to the named native configuration or numbered library entry.
-Their child rows use Save Garage’s standard templates from the research build. (VAL CIV, the Valiant Tempesta, used
+Their child rows use CloudSix’s standard templates from the research build. (VAL CIV, the Valiant Tempesta, used
 the civilian Tempesta spec and the trial’s component words; since 1.51.0 the Police & emergency section offers it.)
 [SaveRift native catalogue](https://github.com/Joshhooger/HTOS-web/tree/d25c78ae196f188dc492196cf1eea8650818ed5e/static/gta6-cars/native) ·
 [XenoKing library v1.11.0](https://www.xenoverse2saveeditor.fun/data/gta6-cars/car_library-v1.11.0.json) ·

@@ -38,7 +38,7 @@ LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 't
 KEYS = (
     'Export progress',
     'For map and checklist trackers',
-    'Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.',
+    'Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where CloudSix knows it. Use it with an online map or checklist tracker.',
     'Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.',
     'Download JSON',
     'Download CSV',
@@ -92,7 +92,7 @@ class Schema(unittest.TestCase):
         d = self.doc
         self.assertEqual(tuple(d), TOP)
         self.assertEqual((d['format'], d['version'], d['game'], d['mode']), ('save-garage-progress', 1, 'Grand Theft Auto VI', 'story'))
-        self.assertEqual(d['app'], {'name': 'Save Garage', 'version': app.VERSION})
+        self.assertEqual(d['app'], {'name': 'CloudSix', 'version': app.VERSION})
         self.assertRegex(d['exportedAt'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
         json.dumps(d)                                               # plain JSON all the way down
 
@@ -296,7 +296,7 @@ class Page(unittest.TestCase):
                     self.assertIn(k, d)
                     self.assertTrue(d[k])
                     self.assertNotIn('\u2014', d[k])
-                    for word in ('Save Garage', 'JSON', 'CSV'):
+                    for word in ('CloudSix', 'JSON', 'CSV'):
                         if word in k:
                             self.assertIn(word, d[k])
         for k in KEYS:

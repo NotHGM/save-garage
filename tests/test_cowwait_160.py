@@ -1,6 +1,6 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0 (enc_cow_failed, 27 times on 1.59.3 to 1.59.5 for one Priority account): GarlicSaves' encrypt worker failed its
-last step ("Cannot finalize the populated CoW image"), the job went to Save Garage's backup service, which said busy
+last step ("Cannot finalize the populated CoW image"), the job went to CloudSix's backup service, which said busy
 four times, and the job failed there and then. A busy backup elsewhere keeps the job waiting (the free wait, 1.59.4;
 backupcut-160), so now this one does too:
 
@@ -92,7 +92,7 @@ class CowWait(gd.Folder):
         self.assertNotIn('again', self.phases())
         wait = next(str(e) for p, e in self.events if p == 'wait')
         self.assertIn("GarlicSaves' worker couldn't finish this encrypt", wait)
-        self.assertIn("Save Garage's backup service is busy", wait)
+        self.assertIn("CloudSix's backup service is busy", wait)
         self.assertNotIn('free queue', wait)
         again = [str(e) for p, e in self.events if p == 'start' and isinstance(e, garlic.FreeWait)]
         self.assertTrue(again)

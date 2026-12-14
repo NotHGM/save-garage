@@ -3,7 +3,7 @@ card that says so.
 
 Discord thread 1581188786333945888 (macOS, 1.59.x): the PS5 connected ("PS5 connected. Keep this page open."), Save
 Garage waited in GarlicSaves' queue ("Your sign-in reached GarlicSaves' limit", "free queue closed · 26 workers online",
-"Save Garage keeps waiting until you cancel"), the PS5 gave up on its Data Transfer screen after about 8 minutes
+"CloudSix keeps waiting until you cancel"), the PS5 gave up on its Data Transfer screen after about 8 minutes
 (NW-102254-4), and the send ended with a bare "key_rate_limited ... (no retry time given)". GarlicSaves finished a
 ppr_derive job later, but a new try started over in the queue.
 
@@ -12,7 +12,7 @@ The facts these tests hold the code to:
     (vendor/poc/dt_source.py), so a job that finishes after its connection closed can't serve the next one, and no
     finished result can be loaded by hand;
   * the transfer code waits 30 s for each set of keys, the PS5 tries again by itself, and its Data Transfer screen gives
-    up after about 8 minutes, while the queue-wait setting ("keeps waiting until you cancel") is Save Garage's own wait.
+    up after about 8 minutes, while the queue-wait setting ("keeps waiting until you cancel") is CloudSix's own wait.
 
 So, with fake GarlicSaves states (rate limited, free queue closed, free queue open, a job that finishes late):
   * key_service_state / key_service_check name a closed free queue (no Priority) and no workers online, so the Send back
@@ -556,20 +556,20 @@ class TheCards(unittest.TestCase):
     # the page's new words (dev_scratch/i18n/delta_160_sendkeys.py puts them in every language)
     NEW = ('Waiting for GarlicSaves before we start the PS5 step',
            'GarlicSaves couldn’t send the transfer keys while your PS5 waited for them: it is very busy, or your sign-in reached its limit. A PS5 waits only about {0} minutes on its Data Transfer screen, and keys that come later can’t be used, because every connection with the PS5 needs keys of its own. Your save is safe on this computer.',
-           'Save Garage waited for GarlicSaves for as long as your setting allows, and GarlicSaves still couldn’t send transfer keys right away, so the PS5 step didn’t start. Your save is safe on this computer.',
+           'CloudSix waited for GarlicSaves for as long as your setting allows, and GarlicSaves still couldn’t send transfer keys right away, so the PS5 step didn’t start. Your save is safe on this computer.',
            'GarlicSaves couldn’t send the keys in time', 'Don’t delete anything more on your PS5.', 'Send it again when you’re ready.',
-           'Save Garage now waits until GarlicSaves can send the keys right away, and only then tells you to start Data Transfer on the PS5.',
+           'CloudSix now waits until GarlicSaves can send the keys right away, and only then tells you to start Data Transfer on the PS5.',
            'If GarlicSaves stays busy, try again later, when its free queue is open.', 'GarlicSaves didn’t free up in time',
            'GarlicSaves’ free queue is closed right now', 'GarlicSaves has no workers online',
-           'A PS5 waits only about {0} minutes for its transfer keys, and GarlicSaves can’t send them right away now. Save Garage shows the delete step once it can.',
+           'A PS5 waits only about {0} minutes for its transfer keys, and GarlicSaves can’t send them right away now. CloudSix shows the delete step once it can.',
            'Your sign-in reached GarlicSaves’ limit for now. It lifts by itself.',
            'GarlicSaves’ free queue is closed right now, so a key request would only wait in it.',
            'GarlicSaves is very busy right now, so a key request would only wait in its queue.',
-           'GarlicSaves has no workers online right now.', 'Save Garage can’t reach GarlicSaves right now.',
+           'GarlicSaves has no workers online right now.', 'CloudSix can’t reach GarlicSaves right now.',
            'Don’t start Data Transfer on your PS5 yet.',
-           'Your PS5 waits only about {0} minutes for its transfer keys, so Save Garage starts the PS5 step once GarlicSaves can send them right away. It tells you when.',
+           'Your PS5 waits only about {0} minutes for its transfer keys, so CloudSix starts the PS5 step once GarlicSaves can send them right away. It tells you when.',
            'Your saves are safe on this computer. Don’t delete anything more on your PS5 while you wait.',
-           'Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.')
+           'Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and CloudSix then tells you what to do next.')
 
     def test_every_new_text_in_every_language(self):
         self.assertEqual(len(LANGS), 14)

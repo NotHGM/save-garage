@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """review-160: garagebugs-160 x trunkmark-160. Since garagebugs-160 a First free spot pick goes to garage.py with the
 spot the page shows it in and "spotAuto": true (gaEdit, from gaTidy's a.at), so the save's applied edit (s.applied)
 names that spot. The draft is seeded again from s.applied with no spot (gaMerge) and only gets a.at once the Garage tab

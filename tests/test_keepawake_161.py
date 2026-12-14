@@ -1,5 +1,5 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""awake-161 (GitHub #380, Discord): players leave Save Garage waiting for hours, often overnight, while GarlicSaves' free
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""awake-161 (GitHub #380, Discord): players leave CloudSix waiting for hours, often overnight, while GarlicSaves' free
 queue is paused, and the wait died when the computer slept. engine/keepawake.py keeps the computer from sleeping while a
 job runs or saves are decrypted in the background, reference-counted, and lets it sleep again when the last one ends,
 fails or is cancelled, and on exit. Every OS call is a stand-in here: nothing in these tests holds this computer awake."""
@@ -451,7 +451,7 @@ class Source(unittest.TestCase):
 
     def test_the_page_says_it_in_every_language(self):
         import json
-        key = 'Save Garage keeps this computer awake while it waits.'
+        key = 'CloudSix keeps this computer awake while it waits.'
         self.assertIn(key, (ROOT / 'ui' / 'app.js').read_text('utf-8'))
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
         self.assertEqual(len(files), 14)
@@ -459,7 +459,7 @@ class Source(unittest.TestCase):
             v = json.loads(f.read_text('utf-8')).get(key)
             self.assertTrue(v and v != key, f.name)
             self.assertNotIn('—', v)
-            self.assertIn('Save Garage', v)
+            self.assertIn('CloudSix', v)
 
 
 if __name__ == '__main__':

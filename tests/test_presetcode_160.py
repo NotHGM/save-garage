@@ -1,14 +1,14 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """presetcode-160 (Discord thread 1581183661271678986, 12 Dec 2026): a player's Yosemite 1500 build, shared three ways
-in the thread, and the replies "Preset code gives an error that it's not a Save Garage code, on both the modded and
+in the thread, and the replies "Preset code gives an error that it's not a CloudSix code, on both the modded and
 official release. Share code gives me a regular Yosemite with huge offroad wheels". The three codes are fixtures here,
 as posted (public in the thread).
 
-- SGP3 (the preset code of Save Garage's own studio, 8 parts): the studio reads it, but on a car with high-quality 3D
+- SGP3 (the preset code of CloudSix's own studio, 8 parts): the studio reads it, but on a car with high-quality 3D
   models the studio is the high-quality one (stHqWay), and its reader took only its own SGT codes, so the code was
-  "not a Save Garage share code" there. That studio now reads SGP1, SGP2 and SGP3 as well (stPreReadHq, stPreToHq).
+  "not a CloudSix share code" there. That studio now reads SGP1, SGP2 and SGP3 as well (stPreReadHq, stPreToHq).
 - SGT3 (the high-quality studio's code, the whole build: 103 options of the car and 12 parts of 9 other cars, 2 lists
-  set to none): Save Garage's own studio said "not a preset code"; it now says it is that studio's code and where to
+  set to none): CloudSix's own studio said "not a preset code"; it now says it is that studio's code and where to
   import it (its parts need that studio's car files, so it is not read there).
 - SGV2 (the vehicle code): the whole record, 179 part words and 47 rows; an import writes every one of them as shared.
 - A code a chat wrapped reads as the code: line breaks, zero-width characters, typographic dashes, curly quotes and
@@ -103,7 +103,7 @@ const wrapped = (code, width = 40) => {
   t = t.slice(0, 7) + '\u200b' + t.slice(7, 20) + '\u00ad' + t.slice(20);
   return '\u201c' + t.replace('-', '\u2013') + '\u201d';
 };
-// Save Garage's studio: the presets and their codes (stPreRead, stPreApply, stPreLeft); the Mod shop is stubbed
+// CloudSix's studio: the presets and their codes (stPreRead, stPreApply, stPreLeft); the Mod shop is stubbed
 let SLOTS = [], selects = [];
 const geSlots = () => SLOTS, geSelect = el => selects.push([el.dataset.geSlot, el.value]);
 // the high-quality studio's presets (stPreApplyHq, its codes, stPreReadHq); its car model is stubbed
@@ -126,7 +126,7 @@ async function body() {
     assert.ok(h.p, t); assert.equal(h.p.model, '8ef5e388'); assert.equal(h.p.shared, true);
     assert.deepEqual(h.p.items, want.map(([l, w]) => [l ? parseInt(l, 16) : null, parseInt(w, 16), '8ef5e388']));
   }
-  // SGT3: the high-quality studio's whole build; Save Garage's studio says whose code it is
+  // SGT3: the high-quality studio's whole build; CloudSix's studio says whose code it is
   for (const t of [SGT3, wrapped(SGT3), '\u0060\u0060\u0060' + SGT3 + '\u0060\u0060\u0060']) {
     assert.deepEqual(stPreRead(t), {err: 'hq'});
     const h = await stPreReadHq(t);
@@ -137,7 +137,7 @@ async function body() {
     assert.deepEqual(h.p.items.filter(x => !x[1]).map(x => x[0]), [0x5e915549, 0x805d8f10]);
   }
   assert.ok(ST_PRE_ERR.hq.includes('Import 3D models') && ST_PRE_ERR.hq.includes('Use high-quality models'));
-  // the high-quality studio's refusals, said by name now (it said "not a Save Garage share code" to every one)
+  // the high-quality studio's refusals, said by name now (it said "not a CloudSix share code" to every one)
   assert.deepEqual(await stPreReadHq(''), {err: 'empty'});
   assert.deepEqual(await stPreReadHq('SGV2-2buRU0Wja061V0lX7BGBNFG1O2nKXakRuLdCA098Csgr4F2Tnji'), {err: 'vehicle'});
   assert.deepEqual(await stPreReadHq('SG2-L-0AB12-CDE34'), {err: 'outfit'});
@@ -148,7 +148,7 @@ async function body() {
   assert.deepEqual(await stPreReadHq('SGP9-' + SGP3.slice(5)), {err: 'version'});
   for (const k of ['empty', 'vehicle', 'outfit', 'notHq', 'version', 'bad', 'hq']) assert.equal(typeof ST_PRE_ERR[k], 'string', k);
 
-  // Save Garage's studio: the SGP3 preset on a car whose lists have the rims and the size only; the rest named by why
+  // CloudSix's studio: the SGP3 preset on a car whose lists have the rims and the size only; the rest named by why
   SLOTS = [{slot: 'rims', options: ['05824dac'], nullable: true}, {slot: 'wheel_rim_size', options: ['f0a5b11e'], nullable: false}];
   const p = stPreRead(SGP3).p;
   let r = stPreApply({file: 'f'}, {model: '8ef5e388'}, p);
@@ -172,7 +172,7 @@ async function body() {
   // the toast of the high-quality studio's Apply carries it
   assert.ok(js.includes("const {n, skip, why} = stPreApplyHq(s, car, p); say(`${p.name}: ${nf.format(n)} ${T('parts put on')}${skip ? ` · ${stPreLeft(why)}` : ''}`"));
   assert.ok(js.includes("else say(T(ST_PRE_ERR[r.err] || ST_PRE_ERR.bad), true)"));
-  assert.ok(!js.includes("T('That is not a Save Garage share code')"));
+  assert.ok(!js.includes("T('That is not a CloudSix share code')"));
   console.log('ok');
 }
 // the page's code, and the checks above run in its scope (body's text is evaluated there)

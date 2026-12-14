@@ -1,19 +1,19 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Save Garage's own send tool left running after its send-back ended (portleft-160).
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""CloudSix's own send tool left running after its send-back ended (portleft-160).
 
-Discord, Windows, 1.59.5: a send-back stayed "running" after the PS5 had taken the save and restarted, Save Garage was
+Discord, Windows, 1.59.5: a send-back stayed "running" after the PS5 had taken the save and restarted, CloudSix was
 restarted, and the next send-back ended with port_in_use ("another program is using the PS5 connection"). The send tool
-(vendor/poc/dt_source.py, which app.job_upload starts as `<program> [main.py] --mod poc.dt_source`, with Save Garage's
+(vendor/poc/dt_source.py, which app.job_upload starts as `<program> [main.py] --mod poc.dt_source`, with CloudSix's
 data folder as its working folder) holds TCP 1004 and 1005 and UDP 1006 while it runs. Started without a window on
 Windows, it outlived an engine that was closed or ended from outside, and kept those ports.
 
-This module finds such a tool and ends it, only when it is provably Save Garage's own and left over:
+This module finds such a tool and ends it, only when it is provably CloudSix's own and left over:
 - it is a process that holds one of the send-back's ports (psutil.net_connections), or the one this data folder's
   record (RECORD, written when the tool starts) names;
 - its command line is `--mod poc.dt_source`, its program is this engine's own program (and, from source, its main.py
   this engine's), and its working folder is this data folder (or, when that can't be read, it is the recorded process,
   same PID and same start time);
-- nothing alive started it but this engine: its parent is gone, or isn't a Save Garage engine at all (an orphan adopted
+- nothing alive started it but this engine: its parent is gone, or isn't a CloudSix engine at all (an orphan adopted
   by the system), or is this engine (a tool of an earlier job that didn't end). A tool a second running copy of Save
   Garage started is that copy's send, and is never touched.
 It is ended by its PID through psutil, which checks the process's start time first, so a PID Windows gave to another
@@ -159,7 +159,7 @@ def _gone(e):
 
 
 def _engine(proc, owner):
-    """Whether proc may be a Save Garage engine: not a send tool, and this program (its executable, or its command
+    """Whether proc may be a CloudSix engine: not a send tool, and this program (its executable, or its command
     line's program or main.py where the executable can't be read). review2-160: a process that can't be checked counts
     as one, and so does this program running main.py by another path (`.venv/bin/python engine/main.py` from another
     folder, a short Windows path): before, such a running copy's send tool was taken for an orphan and ended."""
@@ -208,7 +208,7 @@ def _top(proc):
 
 def left_over(proc, owner, current=()):
     """Whether this send tool of ours is left over: not the current job's (current: its PIDs), and nothing alive
-    started it but this engine. A tool another running copy of Save Garage started is never left over."""
+    started it but this engine. A tool another running copy of CloudSix started is never left over."""
     top, parent = _top(proc)
     if proc.pid in current or top.pid in current:
         return False

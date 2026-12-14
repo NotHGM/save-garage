@@ -374,7 +374,7 @@ class Controller:
         """The editor's saved edits written into the download's editable files (each edited save encoded again, its
         Save Game Header made from it), then every changed story pair checked. Returns the changed containers.
         Since 1.53.0 this also runs each time the editor saves or undoes edits (sync), not only on Send to Xbox. Before,
-        edits saved in the editor stayed in its session until a send: closing or restarting Save Garage in between
+        edits saved in the editor stayed in its session until a send: closing or restarting CloudSix in between
         (an update restart too) lost them, and Send to Xbox then said xbox_no_changes (Discord, 6 Dec 2026). A save
         whose edits were undone gets back the save the editor opened (BASE_DIR), only while the download still holds
         what the editor wrote for it: a prepared file put in the editable folder by hand stays."""
@@ -499,7 +499,7 @@ class Controller:
     # (containers/0000, 0001 ... 0015: one per container of the cloud, in the cloud's order, so one per save slot, not
     # backups of different times) and their numbered files (atoms/0000.bin, the Save Game Data, Save Game Header and the
     # like) told them nothing; opening one gave "That file can't be opened here". Restore an older save (the Download
-    # step) lists what Save Garage keeps of this account's cloud saves: every complete download (downloads/<time>), and
+    # step) lists what CloudSix keeps of this account's cloud saves: every complete download (downloads/<time>), and
     # the backup each send or restore made of the cloud just before it wrote (transfers/<id>/before-upload). Newest
     # first, each with its story saves as the game wrote them (slot, mission title, completion, the time the game saved,
     # the save's own name and note), the folder and container names under Show details. put_back sends the saves
@@ -689,7 +689,7 @@ class Controller:
                     self.transfer.pop('lockWait', None)
 
     def adopt(self, journal, restore=False):
-        """After a verified send or restore: the cloud as Save Garage read it back then (the journal's 'after' backup)
+        """After a verified send or restore: the cloud as CloudSix read it back then (the journal's 'after' backup)
         becomes the download, copied to downloads/<time> as Download saves would make it, with sent.json saying it
         came from a send. The editor stays open with its edits. Before 1.53.0 the download stayed the one from before
         the send, so the next send (more edits, or the same download again after a restart) was always refused with
@@ -762,7 +762,7 @@ class Controller:
 
     def open_folder(self, which):
         """Open the download (or backup) folder in the computer's file manager. If the folder was moved, cleaned up
-        or is on a drive that isn't connected, open the nearest folder Save Garage still has instead of doing
+        or is on a drive that isn't connected, open the nearest folder CloudSix still has instead of doing
         nothing, and say clearly when nothing can be opened at all."""
         p = self.exported if which == 'backup' else self.batch
         if not p:
@@ -826,7 +826,7 @@ class Controller:
             except ToolError as e:
                 # The broker's and the service's common failures get their own codes and messages (errors.py);
                 # anything else is still xbox_cloud_failed, with the reason in the job log's details.
-                # 1.57.0 (#264): whether Save Garage runs elevated goes in the details too (two players got past a link
+                # 1.57.0 (#264): whether CloudSix runs elevated goes in the details too (two players got past a link
                 # to the Xbox app that kept stopping by running it as administrator; the card reads this line)
                 from .native_bridge import admin_line
                 try:

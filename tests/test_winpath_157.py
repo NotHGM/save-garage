@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0 (branch winpath-157; wilmer789., Discord thread 1580578595372277791, the Windows app in Portuguese, version
 unknown): decrypting ended with "Error code: internal" and FileNotFoundError(2, 'O sistema não pode encontrar o caminho
 especificado'), Windows' "The system cannot find the path specified" (ERROR_PATH_NOT_FOUND, 3, errno 2 in Python), and
@@ -6,8 +6,8 @@ the support bot took it for the GarlicSaves outage.
 
 Windows says that for a folder that isn't there and for a path past MAX_PATH (260 with the closing NUL) when long paths
 aren't on. These tests:
-  * measure the paths Save Garage builds: the slot cache's are 220 characters into the data folder, past the limit in
-    C:\\Users\\<name>\\AppData\\Local\\SaveGarage for any name of five characters or more; the re-signed cache's over 330;
+  * measure the paths CloudSix builds: the slot cache's are 220 characters into the data folder, past the limit in
+    C:\\Users\\<name>\\AppData\\Local\\CloudSix for any name of five characters or more; the re-signed cache's over 330;
   * run the slot cache and a decrypt's extraction on a file system that refuses, as Windows does, any path past the
     limit that isn't in the extended form (MaxPath below), before (refused) and after (works) winpath.long_path;
   * check curl gets its files by name from their folder on Windows (no folder name Windows' curl can't take), that the
@@ -41,7 +41,7 @@ import winpath
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
-WIN_DATA = 'C:\\Users\\wilmer789\\AppData\\Local\\SaveGarage'      # %LOCALAPPDATA%\SaveGarage for a 9-letter name
+WIN_DATA = 'C:\\Users\\wilmer789\\AppData\\Local\\CloudSix'      # %LOCALAPPDATA%\CloudSix for a 9-letter name
 HEX = 'e2caeb142e831e5b36d69468efc22e56f145122bcbf005e7c07e418300ad3ae0'
 SLOT = 'sdimg_SAVEDATASARC0008'
 NOT_FOUND = 'The system cannot find the path specified'
@@ -124,9 +124,9 @@ class Tmp(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.data = self.root / 'SaveGarage'
+        self.data = self.root / 'CloudSix'
         self.data.mkdir()
-        # this folder plays C:\Users\wilmer789\AppData\Local\SaveGarage: the same number of characters past it
+        # this folder plays C:\Users\wilmer789\AppData\Local\CloudSix: the same number of characters past it
         self.limit = (winpath.MAX_PATH - 1) - len(WIN_DATA) + len(str(self.data))
 
     def tearDown(self):
@@ -140,10 +140,10 @@ class Tmp(unittest.TestCase):
 
 class Helper(unittest.TestCase):
     def test_extended_form_of_drive_unc_and_relative_parts(self):
-        self.assertEqual(winpath.extended('C:\\Users\\wilmer\\AppData\\Local\\SaveGarage'),
-                         '\\\\?\\C:\\Users\\wilmer\\AppData\\Local\\SaveGarage')
+        self.assertEqual(winpath.extended('C:\\Users\\wilmer\\AppData\\Local\\CloudSix'),
+                         '\\\\?\\C:\\Users\\wilmer\\AppData\\Local\\CloudSix')
         self.assertEqual(winpath.extended('C:/Users/x/../y/./z'), '\\\\?\\C:\\Users\\y\\z')
-        self.assertEqual(winpath.extended('\\\\nas\\share\\SaveGarage'), '\\\\?\\UNC\\nas\\share\\SaveGarage')
+        self.assertEqual(winpath.extended('\\\\nas\\share\\CloudSix'), '\\\\?\\UNC\\nas\\share\\CloudSix')
         for done in ('\\\\?\\C:\\a', '\\\\?\\UNC\\nas\\s\\a', '\\\\.\\pipe\\x'):
             self.assertEqual(winpath.extended(done), done)
 
@@ -171,7 +171,7 @@ class Helper(unittest.TestCase):
 
 
 class Layout(unittest.TestCase):
-    """The longest paths Save Garage builds in the data folder, on a usual Windows install."""
+    """The longest paths CloudSix builds in the data folder, on a usual Windows install."""
 
     def test_the_slot_cache_is_past_max_path_for_a_nine_letter_user_name(self):
         console = Path('/D') / 'consoles' / 'C0151B94DE35'
@@ -181,7 +181,7 @@ class Layout(unittest.TestCase):
         rel = str(deepest)[len('/D/'):]
         self.assertEqual(len(rel), 220)
         self.assertGreater(len(WIN_DATA) + 1 + len(rel), winpath.MAX_PATH - 1)     # 265: Windows refuses it
-        # past the limit for any user name of 5 characters or more (C:\Users\<name>\AppData\Local\SaveGarage\ is 35 + name)
+        # past the limit for any user name of 5 characters or more (C:\Users\<name>\AppData\Local\CloudSix\ is 35 + name)
         self.assertEqual(min(n for n in range(1, 30) if 35 + n + len(rel) > winpath.MAX_PATH - 1), 5)
 
     def test_the_resigned_cache_is_far_past_it(self):
@@ -341,7 +341,7 @@ class Curl(Tmp):
         self.assertEqual((e.exit, e.errno, e.filename, e.writing), (26, errno.ENOENT, str(missing), False))
         self.assertNotIsInstance(e, garlic.GarlicError)
         self.assertNotIsInstance(e, garlic.NetworkError)
-        self.assertEqual(saveline.outcome_of(e), 'failed')      # the Save Garage line never hears GarlicSaves is down
+        self.assertEqual(saveline.outcome_of(e), 'failed')      # the CloudSix line never hears GarlicSaves is down
 
     def test_an_answer_curl_cant_write_is_a_local_file_error(self):
         blocker = self.root / 'file'
@@ -510,22 +510,22 @@ class Mapping(Tmp):
 
 
 class Page(unittest.TestCase):
-    TEXTS = ['Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.',
-             'A folder Save Garage uses wasn’t there',
-             'Don’t move, rename or delete files in Save Garage’s data folder while it is working.',
-             'If an antivirus or a cleanup tool removed files from it, allow Save Garage there.',
-             'Add Save Garage’s data folder as an exception in that program.',
-             'The path of a file Save Garage was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.',
+    TEXTS = ['CloudSix couldn’t find a folder it was using on this computer. Something moved or deleted it while CloudSix was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.',
+             'A folder CloudSix uses wasn’t there',
+             'Don’t move, rename or delete files in CloudSix’s data folder while it is working.',
+             'If an antivirus or a cleanup tool removed files from it, allow CloudSix there.',
+             'Add CloudSix’s data folder as an exception in that program.',
+             'The path of a file CloudSix was using is too long for Windows. Windows stops at {0} characters unless long paths are turned on.',
              'Choose a shorter data folder.',
-             'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\SaveGarage, then start Save Garage again.',
+             'Set the SAVEGARAGE_DATA environment variable to a short folder, such as C:\\CloudSix, then start CloudSix again.',
              'Or turn on long paths in Windows.',
              'Set LongPathsEnabled to {0} in the registry, under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, then restart the computer.',
              'The folder that wasn’t there:',
              'Length of that path: {0} characters']
 
     def test_the_card_is_there_and_never_blames_garlicsaves(self):
-        self.assertIn("data_path_missing: 'Save Garage couldn’t find a folder", JS)
-        self.assertIn("data_path_missing: {title: 'A folder Save Garage uses wasn’t there'", JS)
+        self.assertIn("data_path_missing: 'CloudSix couldn’t find a folder", JS)
+        self.assertIn("data_path_missing: {title: 'A folder CloudSix uses wasn’t there'", JS)
         self.assertIn("const DATA_CODES = ['disk_full', 'data_folder_denied', 'data_path_missing'];", JS)
         card = JS[JS.index("data_path_missing: {title"):JS.index("open_folder_failed: {tone")]
         self.assertNotRegex(card, r'(?i)down|outage|unreachable')

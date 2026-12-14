@@ -1,4 +1,4 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.57.0, issue #276 (almarar10): "Failed re-save can leave an incomplete save marked for encryption".
 
 Until 1.57.0 a second Save edits swapped its new folder into mod/<save> first and ran the checks the encrypt needs
@@ -10,7 +10,7 @@ renames was only put right by the next Save edits.
 
 Now everything that can fail runs on a copy made beside the folder (stage_folder), and the folder, what the edits were
 and the mark go in together by renames only, the mark last (swap_in). A failure leaves the earlier state as it was; a
-power cut is settled as Save Garage starts (settle_all_swaps), whole one way or the other. Never a mix."""
+power cut is settled as CloudSix starts (settle_all_swaps), whole one way or the other. Never a mix."""
 import errno
 import json
 import shutil
@@ -46,7 +46,7 @@ class Session(unittest.TestCase):
     """A download whose save SLOT has one edit saved (FIRST), with GarlicSaves and the page left out."""
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.data = Path(self.tmp.name) / 'SaveGarage'
+        self.data = Path(self.tmp.name) / 'CloudSix'
         self.sess = self.data / 'consoles' / 'aabbccddeeff' / 'sessions' / '20261210-120000'
         self.mod = self.sess / 'mod'
         dec = self.sess / 'dec' / SLOT

@@ -1,8 +1,8 @@
-# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+# CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """The engine's process-free mode (SAVEGARAGE_INPROC=1): its worker processes, run as threads in this process. For Save
 Garage for iPhone and iPad: iOS lets an app start no process at all (no fork, no exec, no posix_spawn), but the engine
 runs its PS5 transfer tools (discovery, pairing, download, send-back, metadata) as `python main.py --mod <tool>`
-subprocesses and talks to them through their standard input and output. Save Garage for Android can use the same mode
+subprocesses and talks to them through their standard input and output. CloudSix for Android can use the same mode
 instead of its launcher program. A computer never turns it on.
 
 install() (app.py calls it when SAVEGARAGE_INPROC=1, and sets app.PY to PYTHON) replaces subprocess.run and

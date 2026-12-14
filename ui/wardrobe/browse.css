@@ -1,4 +1,4 @@
-/* Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+/* CloudSix - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
    The new Wardrobe's Browse panel (lane D; ui/wardrobe/CONTRACT.md, "browse.js"). Every class starts with wdx-br- or
    wdx-tile/wdx-sw/wdx-mark/wdx-pill; sizes, colours and motion come from tokens.css (--sg-*). Logical properties only,
    so Arabic mirrors by itself. The grid is virtual: rows are absolutely placed by browse.js (translateY), so nothing
