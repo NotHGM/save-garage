@@ -482,7 +482,7 @@
     save_share_wrong_part: 'A shared car has a mod row of another model, so it wasn’t added.',
     save_share_foreign_row: 'A shared car carries something that isn’t a car part, such as a gun, a garment or another vehicle, so it wasn’t added.',
     save_share_unsupported: 'A shared car holds something a vehicle code can’t carry.',
-    save_share_not_parked: 'Only a car parked in a garage spot can be shared.',
+    save_share_not_parked: 'Park this vehicle in a garage in the game before sharing it.',
     save_share_no_record: 'That car has no parts record yet, so it can’t be shared.',
     save_no_police_build: 'Save Garage has no police parts list for that car. Only the Tempesta, the ’19 Buffalo and the Lowline can have the police look.',
     save_no_police_variant: 'That police car isn’t one Save Garage can add for this model.',
@@ -15347,7 +15347,7 @@
     + Object.values(gaDraft(file).shared || {}).filter(x => x.spot).length;
 
   // ---- Share a car and Import a shared car (engine/vehicleshare.py, docs/vehicle-share.md; EXPERIMENTAL: two
-  // shared cars loaded on one PS5, docs/vehicle-share.md "PS5 test"). A parked car with a record of its own shares as a code (SGV2-... since 1.57.0, SGV1- before; to paste in a chat) or a .sgvehicle.json
+  // shared cars loaded on one PS5, docs/vehicle-share.md "PS5 test"). A car with an eligible record of its own shares as a code (SGV2-... since 1.57.0, SGV1- before; to paste in a chat) or a .sgvehicle.json
   // file: its model and configuration, every part word, the rows under it (mod items, upgrades, wear, the trunk), its
   // plate and its name in the phone app; never the save's own identities, trackers or the trunk's cargo. A code or file
   // is someone else's input: the engine reads it (POST /api/garage/import), the page shows it with Save Garage's checks
@@ -15373,7 +15373,7 @@
     share_tracker: 'This car carries a tracker. Save Garage never writes trackers, so it can’t go in.',
     share_wrong_part: 'This car has a mod row of another model. The code may be damaged, or made for another car.',
     share_foreign_row: 'This car carries something that isn’t a car part, such as a gun, a garment or another vehicle, so it can’t be added.',
-    share_not_parked: 'Only a car parked in a garage spot can be shared. Park it in a garage in the game first.',
+    share_not_parked: 'Park this vehicle in a garage in the game before sharing it.',
     // the list's own reason for an edition car in its edition garage (the engine says share_not_parked, detail exclusive)
     share_edition_spot: 'An edition car in its edition garage isn’t shared.',
     share_no_record: 'This car has no parts record yet. Park it in the game once, then share it.',
@@ -15637,7 +15637,7 @@
     const cars = G.vehicles || [], ok = cars.filter(v => v.shareable && v.key);
     const rows = cars.map(v => {
       const label = X.byId.get(v.model)?.label || v.label || v.model;
-      const where = v.spotId ? (() => { const o = plan.spots.get(v.spotId); return o ? `${gaPropText(o.garage.prop)}${o.garage.ambient ? ` · ${T('Parking')}` : ''} · ${T(`Spot ${o.index + 1}`)}` : ''; })() : gaLooseWhere(v);
+      const where = v.where !== 'storage' && v.spotId ? (() => { const o = plan.spots.get(v.spotId); return o ? `${gaPropText(o.garage.prop)}${o.garage.ambient ? ` · ${T('Parking')}` : ''} · ${T(`Spot ${o.index + 1}`)}` : ''; })() : gaLooseWhere(v);
       const why = v.shareWhy === 'share_not_parked' && v.where === 'exclusive' ? 'share_edition_spot' : v.shareWhy;
       return `<li class="${v.shareable ? '' : 'is-off'}"><span class="nm" data-no-i18n>${esc(label)}</span>${v.plate ? ` <span class="ga-mini-plate" data-no-i18n dir="ltr">${esc(v.plate)}</span>` : ''}${v.appName ? ` <span class="ga-mod-chip is-name" data-no-i18n>${esc(v.appName)}</span>` : ''}
         <span class="w3e-fine">${typeof where === 'string' ? esc(where) : where}</span>
@@ -15646,10 +15646,10 @@
     return `<div class="group vsh"><div class="section-head"><h3>Import a shared car</h3>${riskTag('share')}
         <p>Paste a code someone shared (it starts with SGV2- or SGV1-), or open a vehicle file (.sgvehicle.json). You see the car and what Save Garage’s checks say about it in this save before anything changes. It goes in with its parts, upgrades, plate and phone-app name, under new identities of this save.</p></div>
       ${input}${err}${prev}${pending}</div>
-      <div class="group vsh"><div class="section-head"><h3>Share your cars</h3>${riskTag('share')}
-        <p>A code holds a parked car’s model and configuration, every part (paint, rims, body kit, roof, lights…), its upgrades and mod rows, its plate and its name in the phone app. Never your save’s own identities, trackers or what is in the trunk.</p></div>
+      <div class="group vsh"><div class="section-head"><h3>Share your cars</h3>${riskTag(ok.some(v => v.where === 'storage') ? 'experimental' : 'share')}
+        <p>Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.</p></div>
       ${ok.length > 1 ? `<div class="row"><button type="button" class="btn small" data-act="vsh-all">${ic('download')}<span>${esc(`Download all ${nf.format(ok.length)} as one file`)}</span></button></div>` : ''}
-      ${cars.length && !ok.length ? `<p class="note">${esc(T('None of these cars can be shared yet: only a car parked in a garage spot, with a parts record, can.'))}</p>` : ''}
+      ${cars.length && !ok.length ? `<p class="note">${esc(T('None of these vehicles can be shared yet.'))}</p>` : ''}
       ${cars.length ? `<ul class="vsh-list vsh-mine">${rows}</ul>` : '<p class="note">This save has no vehicles yet.</p>'}</div>`;
   }
   async function onVsh(a, b) {
@@ -16920,7 +16920,7 @@
         const metaChips = [ownerTag, plateTag, noRecTag].filter(Boolean).join('');
         const act = !rid ? ''
           : rm ? `<div class="ga-car-acts"><button class="btn small" data-act="ga-rmloose" data-rid="${esc(rid)}" aria-describedby="${lid}-n">${ic('restore')}Keep this car</button></div>`
-          : `<div class="ga-car-acts ga3-acts">${geBtn(v.modEdit && v.key ? 'v:' + v.key : 'm:' + m.model, m.label || m.name)}<button class="btn small quiet ga-danger" data-act="ga-rmloose" data-rid="${esc(rid)}" data-ident="${esc(rid)}" aria-describedby="${lid}-n">${ic('trash')}Remove</button></div>`;
+          : `<div class="ga-car-acts ga3-acts">${geBtn(v.modEdit && v.key ? 'v:' + v.key : 'm:' + m.model, m.label || m.name)}${v.shareable && v.key ? vshMenu(v.key, m.label || m.name) : ''}<button class="btn small quiet ga-danger" data-act="ga-rmloose" data-rid="${esc(rid)}" data-ident="${esc(rid)}" aria-describedby="${lid}-n">${ic('trash')}Remove</button></div>`;
         const warn = rm && v.tracked ? '<p class="ga-loose-warn">The game has a character driving this car. If you still use it, switch cars in the game first.</p>' : '';
         const subLine = m.class ? `<span class="ga-vcard-sub">${esc(gaClass(m.class))}</span>` : '';
         return `<li class="ga-vcard ga3-car is-loose${rm ? ' is-removing' : ''}">

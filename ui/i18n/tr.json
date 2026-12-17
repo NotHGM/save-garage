@@ -1,4 +1,7 @@
 {
+"Park this vehicle in a garage in the game before sharing it.": "Paylaşmadan önce bu aracı oyunda bir garaja park et.",
+"None of these vehicles can be shared yet.": "Bu araçların hiçbiri henüz paylaşılamıyor.",
+"Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.": "Kendi parça kaydı olan park edilmiş araçları, kişisel araçları veya telefon listesindeki araçları paylaş. Kod, kayıtlı donanımı, plakayı ve telefondaki adı içerir. Kimlikler, takip cihazları ve yük dahil edilmez.",
 "${0} of ${1}": "${0} / ${1}",
 "&offset=": "&offset=",
 "&path=": "&path=",

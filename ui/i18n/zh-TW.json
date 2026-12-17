@@ -1,4 +1,7 @@
 {
+"Park this vehicle in a garage in the game before sharing it.": "請先在遊戲中將此載具停入車庫再分享。",
+"None of these vehicles can be shared yet.": "目前還無法分享這些載具。",
+"Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.": "可分享有獨立零件紀錄的已停放載具、個人載具或手機清單中的載具。代碼包含已儲存的配置、車牌及手機中的名稱，不含識別碼、追蹤器及貨物。",
 "${0} of ${1}": "${0}/${1}",
 "&offset=": "&offset=",
 "&path=": "&path=",

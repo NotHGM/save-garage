@@ -1,4 +1,7 @@
 {
+"Park this vehicle in a garage in the game before sharing it.": "ゲーム内のガレージにこの車両を駐車してから共有してください。",
+"None of these vehicles can be shared yet.": "現在共有できる車両はありません。",
+"Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.": "専用のパーツ記録がある駐車中の車両、個人車両、電話のリストにある車両を共有できます。コードには保存された仕様、ナンバー、電話での表示名が含まれます。識別子、追跡装置、積み荷は含まれません。",
 "${0} of ${1}": "${0}/${1}",
 "&offset=": "&offset=",
 "&path=": "&path=",
