@@ -16,7 +16,21 @@ const source = read('ui/body-preview.js').replace("import * as THREE from 'three
 const moduleUrl = code => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
 globalThis.THREE = await import(moduleUrl(three));
 globalThis.bodyPose = (await import(moduleUrl(read('ui/body3d.js')))).bodyPose;
-const {bindControls, previewPose, controlName, poseDelta, blendPose} = await import(moduleUrl(source));
+const {heelDrop, frameBody, bindControls, previewPose, controlName, poseDelta, blendPose} = await import(moduleUrl(source));
+// A flat shoe or a missing sole should leave the foot alone.
+assert.equal(heelDrop(-1.015, -1.006), 0);
+assert.equal(heelDrop(Infinity, -1.006), 0);
+assert.ok(Math.abs(heelDrop(-1.078, -1.006) - .064) < .0001);
+const bone = (x, y) => ({getWorldPosition:p => p.set(x, y, 0)});
+const bones = new Map([['SKEL_Head',bone(.02,.7)],['SKEL_Pelvis',bone(0,0)],
+                       ['SKEL_L_Foot',bone(.15,-.9)],['SKEL_R_Foot',bone(-.15,-.9)]]);
+const camera = {fov:35,aspect:1};
+const view = new THREE.Vector3(0,0,1);
+const framing = {base:{bones},frame(){},camera,view,
+                 home:{target:new THREE.Vector3(.43,0,0),position:new THREE.Vector3()}};
+frameBody(framing);
+assert.ok(Math.abs(framing.home.target.x) < .01);
+assert.ok(framing.home.position.z > 3);
 const home = () => [new THREE.Vector3(5,0,0), new THREE.Quaternion(), new THREE.Vector3(1,1,1)];
 const rest = new Map([['chest', home()], ['head', home()]]);
 const endpoint = (x, scale = 1) => ({chest:{t:[x,0,0], s:[scale,1,1]}, head:{t:[10,0,0]}});

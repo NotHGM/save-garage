@@ -6777,19 +6777,11 @@
   let m3dHqHigh = () => false;
   const m3dQuality = () => (Q3 ? (!Q3.picked() && m3dHqHigh() ? 'hd' : Q3.current()) : 'web');
   const m3dTier = t => (t ? (m3dQuality() === 'hd' && t.hd) || t.web : null);
-  // the new Wardrobe's HD+ super-detail tier (ui/wardrobe: avatar-stream tiersFor, index.js drawQuality). The on-page
-  // body preview reaches it only when the assets carry the tier (manifest.hdplus), the 3D quality is High, and the
-  // player turned HD+ on in the new Wardrobe (its own pref, sg-wdx-prefs 'hdplus'): the same gate the Wardrobe uses,
-  // so the two views pick the same tier. The shared quality menu has no HD+ option; picking it in the Wardrobe sets
-  // this pref and sets the shared quality to High (index.js setQuality -> host.setQuality -> m3dPick)
+  // Start with the Wardrobe's HD+ setting. A local override applies only to the open preview.
   const m3dHdPlus = () => {
     if (m3dQuality() !== 'hd' || !S.models3d?.manifest?.hdplus) return false;
     try { return JSON.parse(localStorage.getItem('sg-wdx-prefs') || '{}').hdplus === true; } catch { return false; }
   };
-  // the best file of a tiered body / look for the body preview: HD+ when it is on and this one carries it (the
-  // Wardrobe's tiersFor best: hdp, else hd, else web), else the shared hd / web pick. Falls back the same way the
-  // Wardrobe does when a piece has no HD+ file
-  const m3dBestTier = t => (t ? (m3dHdPlus() && t.hdp) || m3dTier(t) : null);
   const M3D_QS = [['simple', 'Simple'], ['web', 'Normal'], ['hd', 'High']];
   // the 3D quality menu, the same beside every 3D view and in Help. Never disabled: a quality can be picked while a
   // view loads, which stops that load and starts the new one (#172: the Mod shop's menu was disabled while High loaded)
@@ -6892,6 +6884,7 @@
     }
     if (W3.viewer) { W3.ctl?.abort(); W3.ctl = null; W3.viewer.dispose(); W3.viewer = null; W3.who = ''; W3.base = ''; W3.redo = !!W3.run; }
     if (GN.viewer) { GN.ctl?.abort(); GN.viewer.dispose(); GN.viewer = null; GN.key = ''; GN.failed = ''; }   // the gun in 3D (gn3dMount loads it again)
+    if (B3.choice) delete B3.choice.plus;
     if (B3.viewer) { B3.ctl?.abort(); B3.ctl = null; B3.viewer.dispose(); b3dIdleStop(); B3.viewer = null; B3.who = ''; B3.key = ''; B3.quality = ''; if (B3.failed === 'lost') B3.failed = ''; }   // the Body sliders' body (b3dSync loads it again on the new quality)
     if (W3.failed === 'lost') W3.failed = '';
     if (viewFor(S.state || {}) === 'edit') { S.mainKey = ''; renderMain(); }
@@ -9284,15 +9277,16 @@
   // bones; the idle only turns them, so the two compose). Lazy and best effort: if the idle/stances modules can't load,
   // the preview falls back to the still posed body. Off (still, in the standing pose) with prefers-reduced-motion or on a
   // software graphics driver, as the Wardrobe's idle is.
-  let B3_IDLE = null, B3_I = null, B3_ST = null, B3_THREE = null;
+  let B3_IDLE = null, B3_I = null, B3_ST = null, B3_HEELS = null, B3_THREE = null;
   const b3dIdleModule = () => (B3_IDLE ||= Promise.all([
     import('./wardrobe/viewer-idle.js' + m3dVer()), import('./wardrobe/viewer-stances.js' + m3dVer()), import('three')])
-    .then(([I, St, THREE]) => { B3_I = I; B3_ST = St.STANCES; B3_THREE = THREE; return true; })
+    .then(([I, St, THREE]) => { B3_I = I; B3_ST = St.STANCES; B3_HEELS = St.HEELS; B3_THREE = THREE; return true; })
     .catch(() => { B3_IDLE = null; return false; }));
   const b3dIdleOk = () => !!B3_I && !!B3.viewer?.base && !B3.viewer.software && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function b3dStance(who) {                                     // the game's relaxed standing pose, as the Wardrobe shows it
+  function b3dStance(who, heels) {                                     // the game's relaxed standing pose, as the Wardrobe shows it
     if (!B3.viewer?.base) return;
-    B3.viewer.setStance(B3_ST?.[who]?.idle || null, false);
+    if (heels && B3_ST?.[who]?.heels) B3.viewer.setStance(B3_ST[who].heels, false);
+    else B3.viewer.setStance(B3_ST?.[who]?.idle || null, false);
   }
   function b3dIdleBind() {                                      // the idle rig over the body as it stands now (after setStance)
     const v = B3.viewer, I = B3_I;
@@ -9376,7 +9370,7 @@
     const presets = (R.presets?.[who] || []).filter(p => p.id !== 'own');
     const label = id => id === 'own' ? whoName(who) : presets.find(p => p.id === id)?.name || id;
     const fits = who === 'lucia' ? [
-      ['fit', 'Slim Fit Tank + Training Leggings', ['62d2e13b', '7d8094c9']],
+      ['fit', 'Slim Fit Tank + Training Leggings + Sneakers', ['62d2e13b', '7d8094c9', '0383bb78']],
       ['dress', 'Scoop Neck Side Slit Dress (Black)', ['0e758813']],
       ['sports', 'Sports Bodysuit', ['f6b9ab99']]
     ] : [
@@ -9482,6 +9476,7 @@
   // Simple already it says so and waits for the open button or a quality pick (m3dLost, as the other 3D views do)
   function b3dLost(q) {
     const L = m3dLost(q || B3.viewer?.quality);
+    if (B3.choice) B3.choice.plus = false;
     B3.ctl?.abort(); B3.ctl = null;
     B3.viewer?.dispose();
     b3dIdleStop();
@@ -9506,7 +9501,7 @@
     if (!B3.host) return;
     if (B3.failed === 'lost') { b3dMarks(); return; }        // out of memory on Simple: waits for the open button or a pick
     if (!S.models3d) m3dLoad();
-    const q = m3dQuality(), C = w3dChar(who);
+    const q = B3.choice.plus ? 'hd' : m3dQuality(), C = w3dChar(who);
     if (!C) {                                                // the real body isn't here: models still coming, offline, or none
       const M = S.models3d;
       B3.loading = !!(M?.loading || !M);
@@ -9515,7 +9510,11 @@
       return;
     }
     const {model, ids, look, label} = B3.selection;
-    const key = JSON.stringify([who, q, look, model, ids, m3dHdPlus()]);
+    const plus = q === 'hd' && !!S.models3d?.manifest?.hdplus && (B3.choice.plus ?? m3dHdPlus());
+    const detail = B3.host.closest('[data-b3d-host]').querySelector('[data-act="bs-detail"]');
+    detail.hidden = !S.models3d?.manifest?.hdplus;
+    detail.setAttribute('aria-pressed', String(plus));
+    const key = JSON.stringify([who, q, look, model, ids, plus]);
     B3.host.setAttribute('aria-label', T('Approximate preview') + ' · ' + label);
     if (B3.key === key && B3.viewer?.renderer) { b3dLive(who); b3dMarks(); return; }
     if (B3.loading && B3.ctl && B3.want === key) return;
@@ -9532,7 +9531,13 @@
         signal.throwIfAborted();
         if (!B3.viewer?.renderer || B3.quality !== q) {
           B3.viewer?.dispose();
-          B3.viewer = new mod.Viewer(B3.host.querySelector('.b3d-canvas'), {quality: q, view: [0.22, 0.04, 1],
+          class BodyViewer extends mod.Viewer {
+            mmRatio() {
+              // Supersample small HD panels on standard-density displays.
+              return this.quality === 'hd' && !this.software ? Math.max(1.5, super.mmRatio()) : super.mmRatio();
+            }
+          }
+          B3.viewer = new BodyViewer(B3.host.querySelector('.b3d-canvas'), {quality: q, backdrop: null, view: [0.22, 0.04, 1],
             hair: () => false, onChange: b3dMarkers, onDemand: true, onTick: b3dTick});
           B3.quality = q;
           B3.viewer.setSpin(B3.spin);
@@ -9540,14 +9545,15 @@
         const v = B3.viewer;
         const pieces = ids.map(id => w3dItem(who, id)).filter(g => g && !g.body && !g.hair &&
           ['top', 'bottom', 'full', 'outer', 'feet', 'gloves', 'neck', 'bracelet', 'watch', 'accessory'].includes(g.slot));
-        await preview.dress(v, C, {who, model, pieces, assets: S.models3d.assets, baked: w3dLook(who, look),
-          tier: m3dBestTier, signal, disposeTree: mod.disposeTree});
+        const fitted = await preview.dress(v, C, {who, model, pieces, assets: S.models3d.assets, baked: w3dLook(who, look),
+          tier: t => (plus && (t?.hdp || t?.hd)) || m3dTier(t), signal, disposeTree: mod.disposeTree});
         signal.throwIfAborted();
         B3.who = who; B3.key = key;
         B3_POSE = preview.bindControls(v, C, signal, () => b3dLive(who), mod.disposeTree);
-        b3dStance(who);
+        const heels = [...(B3_HEELS?.mid || []), ...(B3_HEELS?.high || [])];
+        b3dStance(who, fitted || pieces.some(g => g.slot === 'feet' && heels.includes(g.drawable)));
         b3dLive(who);
-        v.frame();
+        preview.frameBody(v);
         v.preset(B3.choice.camera || 'front');
         B3.host.style.visibility = '';
         m3dDrawn(done);
@@ -9577,6 +9583,11 @@
     const who = ['lucia', 'jason'].includes(b.dataset.who) ? b.dataset.who : S.wd.who === 'jason' ? 'jason' : 'lucia';
     if (a === 'bs-3d') { S.wd.body3d = !S.wd.body3d; if (!S.wd.body3d) b3dClose(); wdRender(true); $('[data-act="bs-3d"]')?.focus({preventScroll: true}); return; }
     if (!B3.choice) return;
+    if (a === 'bs-detail') {
+      B3.choice.plus = b.getAttribute('aria-pressed') !== 'true';
+      b3dSync(who);
+      return;
+    }
     if (a === 'bs-region' || a === 'bs-before' || a === 'bs-dots') {
       if (a === 'bs-region') B3.choice.region = b.dataset.b3dRegion;
       else if (a === 'bs-before') B3.choice.before = !B3.choice.before;
@@ -9591,7 +9602,7 @@
     if (a === 'bs-3d-do') {
       const d = b.dataset.do;
       if (d === 'left') v.rotate(-0.3); else if (d === 'right') v.rotate(0.3);
-      else if (d === 'in') v.zoom(0.85); else if (d === 'out') v.zoom(1 / 0.85); else if (['front', 'leftSide', 'back', 'torso', 'legs', 'face', 'reset'].includes(d)) {
+      else if (d === 'in') v.zoom(0.85); else if (d === 'out') v.zoom(1 / 0.85); else if (['front', 'leftSide', 'back', 'torso', 'legs', 'feet', 'face', 'reset'].includes(d)) {
         B3.choice.camera = d === 'leftSide' ? 'left' : d;
         v.preset(B3.choice.camera);
       }
@@ -12110,14 +12121,15 @@
         <div class="b3d-slot"></div>
         <div class="b3d-dots" hidden>${[['Chest','Spine3'],['Belly','Spine1'],['Hips','Pelvis'],['Arms','L_Forearm'],['Arms','R_Forearm'],['Legs','L_Calf'],['Legs','R_Calf'],['Neck','Neck0']].map(([r,bone]) =>
           `<button type="button" data-act="bs-region" data-b3d-region="${r}" data-bone="${bone}" aria-label="${esc(T(r))}" title="${esc(T(r))}"></button>`).join('')}</div>
-        <div class="b3d-overlay">
-          <button type="button" class="btn small" data-act="bs-before" aria-pressed="false">${esc(T('Saved shape'))}</button>
-          <button type="button" class="btn small" data-act="bs-dots" aria-pressed="false">${esc(T('Dots'))}</button>
-        </div>
+      </div>
+      <div class="b3d-overlay">
+        <button type="button" class="btn small" data-act="bs-detail" hidden aria-pressed="false">HD+</button>
+        <button type="button" class="btn small" data-act="bs-before" aria-pressed="false">${esc(T('Saved shape'))}</button>
+        <button type="button" class="btn small" data-act="bs-dots" aria-pressed="false">${esc(T('Dots'))}</button>
       </div>
       <p class="b3d-msg" role="status" aria-live="polite"></p>
       <div class="m3d-tools b3d-tools" role="group" aria-label="View controls">
-        ${[['front','Front'],['leftSide','Side'],['back','Back'],['face','Face'],['torso','Upper body'],['legs','Legs']].map(([d,label]) =>
+        ${[['front','Front'],['leftSide','Side'],['back','Back'],['face','Face'],['torso','Upper body'],['legs','Legs'],['feet','Feet']].map(([d,label]) =>
           `<button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="${d}">${esc(T(label))}</button>`).join('')}
         <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="left"><span aria-hidden="true">⟲</span> Turn left</button>
         <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="right">Turn right <span aria-hidden="true">⟳</span></button>

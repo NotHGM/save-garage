@@ -1026,13 +1026,14 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .bs-3d { display: grid; gap: var(--sg-space-2); margin: var(--sg-space-3) 0; }
 .bs-3d-head { gap: .5rem; }
 .b3d { display: grid; gap: .6rem; --opv-accent: var(--sg-lagoon); --opv-accent-rgb: 70 222 214; }
-.b3d .b3d-view { width: 100%; height: clamp(19rem, 48vh, 36rem); }
+.b3d .b3d-view { width: 100%; height: clamp(21rem, 55vh, 45rem); }
 .b3d, .b3d-stage, .b3d-picks label, .bs-grid > .cl-sliders { min-width: 0; }
 .b3d-stage { position: relative; isolation: isolate; }
 .b3d-picks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: .5rem; }
 .b3d-picks label { display: grid; gap: .2rem; font-size: var(--sg-text-label); color: var(--sg-text-2); }
 .b3d-picks select { min-width: 0; width: 100%; text-overflow: ellipsis; }
-.b3d-overlay { position: absolute; inset: .55rem .55rem auto auto; display: flex; gap: .35rem; }
+.b3d-overlay { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: center; padding-block: .35rem; }
+.b3d-overlay .btn:first-child { margin-right: auto; }
 .b3d-overlay .btn { background: #151629ee; color: white; }
 .b3d-filters { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .8rem; }
 .b3d-filters .btn[aria-pressed=true], .b3d-overlay .btn[aria-pressed=true] { background: var(--sg-lagoon); color: #101327; }
