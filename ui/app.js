@@ -9288,7 +9288,7 @@
   // Wardrobe view does, and draws nothing.
   let B3_MOD = null, B3_POSE = null;
   const b3dModule = () => (B3_MOD ||= import('./body3d.js' + m3dVer()).then(m => { B3_POSE = m.bodyPose; return m; }).catch(e => { B3_MOD = null; throw Object.assign(e, {code: 'module'}); }));
-  const B3 = {host: null, viewer: null, who: '', base: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false,
+  const B3 = {host: null, viewer: null, restFor: null, restInfo: null, who: '', base: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false,
     idle: {rig: null, clock: 0, prev: 0, drawn: 0, amp: 0, active: false, bound: null}};
   // the preview plays the SAME idle animation the new Wardrobe shows (ui/wardrobe/viewer-idle.js, createIdle), over the
   // same viewer3d.js Viewer the Wardrobe drives: the character stands in the game's relaxed idle pose (viewer-stances.js)
@@ -9361,6 +9361,31 @@
   function b3dParents() {
     const bones = B3.viewer?.base?.bones;
     return name => { const p = bones?.get(name)?.parent; return p?.isBone ? p.name : ''; };
+  }
+  // the loaded body's rest pose, for bodyPose's shaping bones: a bone's rest position in its parent's space and the
+  // character's up (one metre) in that space, from the rest pose the viewer kept (not the bones as posed now), so a
+  // vertical slider moves its bone straight up or down whatever the stance or the idle does. Once per bone and body.
+  function b3dRest() {
+    const base = B3.viewer?.base;
+    if (!base) return () => null;
+    if (B3.restFor !== base) { B3.restFor = base; B3.restInfo = new Map(); }
+    const memo = B3.restInfo;
+    return name => {
+      if (memo.has(name)) return memo.get(name);
+      let out = null;
+      const b = base.bones.get(name), r = base.rest.get(name);
+      if (b && r && b.parent) {
+        const M4 = b.matrixWorld.constructor, V3 = b.position.constructor, m = new M4(), l = new M4();
+        for (let x = b.parent; x && x !== base.root; x = x.parent) {
+          const xr = x.isBone ? base.rest.get(x.name) : null;
+          m.premultiply(l.compose(xr ? xr[0] : x.position, xr ? xr[1] : x.quaternion, xr ? xr[2] : x.scale));
+        }
+        const inv = m.invert(), o = new V3(0, 0, 0).applyMatrix4(inv), up = new V3(0, 1, 0).applyMatrix4(inv).sub(o).toArray();
+        if (up.every(Number.isFinite)) out = {p: r[0].toArray(), up};
+      }
+      memo.set(name, out);
+      return out;
+    };
   }
   // the model the Wardrobe 3D view loads for this character's current state (w3dApply's own choice): the game outfit
   // the character is wearing now (outfits.py 'worn'), when the assets carry its whole baked look (w3dLook, HD only). So
@@ -9443,7 +9468,7 @@
     const look = b3dLook(who), key = `${who}|${q}|${look}`;
     B3.want = {who, q, look, key};
     // already on this character, quality and look: re-shape from the sliders now, live, with no reload
-    if (B3.viewer?.renderer && B3.key === key && B3_POSE) { B3.viewer.setPose(B3_POSE(b3dRegions(who), b3dParents())); b3dMarks(); return; }
+    if (B3.viewer?.renderer && B3.key === key && B3_POSE) { B3.viewer.setPose(B3_POSE(b3dRegions(who), b3dParents(), b3dRest())); b3dMarks(); return; }
     if (B3.run) return;                                      // a load is under way; it takes B3.want when it is free
     B3.run = (async () => {
       for (let n = 0; n < 6 && B3.host && B3.want && B3.want.key !== B3.key; n++) {
@@ -9470,7 +9495,7 @@
           if (!B3.viewer.renderer) { done(); break; }
           // the slider body shape, then the game's relaxed standing pose over it, then bind the idle rig to that pose so
           // the breathing turns the bones on top (the same layering the Wardrobe uses: setPose shape, setStance stance, idle)
-          B3.viewer.setPose(B3_POSE(b3dRegions(want.who), b3dParents()), false);
+          B3.viewer.setPose(B3_POSE(b3dRegions(want.who), b3dParents(), b3dRest()), false);
           b3dStance(want.who);
           b3dIdleBind();
           if (!B3.framed) { B3.viewer.frame(); B3.framed = true; } else B3.viewer.render();
@@ -9487,7 +9512,7 @@
     })();
   }
   // the body follows a slider while it is dragged (the input handler): a reshape on the real mesh, no reload
-  function b3dLive(who) { if (B3_POSE && B3.viewer?.renderer && B3.who === who && ['lucia', 'jason'].includes(who)) B3.viewer.setPose(B3_POSE(b3dRegions(who), b3dParents())); }
+  function b3dLive(who) { if (B3_POSE && B3.viewer?.renderer && B3.who === who && ['lucia', 'jason'].includes(who)) B3.viewer.setPose(B3_POSE(b3dRegions(who), b3dParents(), b3dRest())); }
   // the preview's buttons: open or close it, the view controls (turn, zoom, reset) and the turntable
   function onBody3d(a, b) {
     const who = ['lucia', 'jason'].includes(b.dataset.who) ? b.dataset.who : S.wd.who === 'jason' ? 'jason' : 'lucia';
