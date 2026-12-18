@@ -1,4 +1,7 @@
 {
+"Park this vehicle in a garage in the game before sharing it.": "게임 내 차고에 이 차량을 주차한 후 공유하세요.",
+"None of these vehicles can be shared yet.": "아직 공유할 수 있는 차량이 없습니다.",
+"Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.": "고유한 부품 기록이 있는 주차 차량, 개인 차량 또는 휴대전화 목록의 차량을 공유하세요. 코드에는 저장된 구성, 번호판, 휴대전화에 표시되는 이름이 포함됩니다. 식별자, 추적기, 화물은 제외됩니다.",
 "${0} of ${1}": "${1} 중 ${0}",
 "&offset=": "&offset=",
 "&path=": "&path=",

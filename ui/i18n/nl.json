@@ -1,4 +1,7 @@
 {
+"Park this vehicle in a garage in the game before sharing it.": "Parkeer dit voertuig in het spel in een garage voordat je het deelt.",
+"None of these vehicles can be shared yet.": "Je kunt nog geen van deze voertuigen delen.",
+"Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.": "Deel een geparkeerd voertuig, een persoonlijk voertuig of een voertuig uit de telefoonlijst met een eigen onderdelenbestand. De code bevat de opgeslagen uitvoering, het kenteken en de naam op de telefoon. Identificatiegegevens, trackers en lading blijven achter.",
 "${0} of ${1}": "${0} van ${1}",
 "&offset=": "&offset=",
 "&path=": "&path=",

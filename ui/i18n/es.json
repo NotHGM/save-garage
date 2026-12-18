@@ -1,4 +1,7 @@
 {
+"Park this vehicle in a garage in the game before sharing it.": "Aparca este vehículo en un garaje del juego antes de compartirlo.",
+"None of these vehicles can be shared yet.": "Todavía no se puede compartir ninguno de estos vehículos.",
+"Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.": "Comparte un vehículo aparcado, personal o de la lista del teléfono si tiene su propio registro de piezas. El código incluye la configuración guardada, la matrícula y el nombre del teléfono. Omite los identificadores, los rastreadores y la carga.",
 "${0} of ${1}": "${0} de ${1}",
 "&offset=": "&offset=",
 "&path=": "&path=",
