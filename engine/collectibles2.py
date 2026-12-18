@@ -452,6 +452,14 @@ MAGAZINE_BOOKS = (0x01832c64, 0x224543af, 0x366ba856, 0x4354f2a1, 0x6e69f5f0, 0x
 MAGAZINE_UNNAMED = dict([('bddb04f2', 0xbddb04f2)] + [('%08x' % k, k) for k in MAGAZINE_BOOKS])
 MAGAZINE_LINE_TOTAL = 34                                  # 11 magazines + 12 books + 4 comics + 7 book swaps (30 needed)
 MAGAZINE_PROBABLE = ()                                    # all three earlier 'probable' keys are named magazines now
+# Book titles (GitHub #266, jimbofreedman, PS5, saves read with Save Garage 1.62.0): three of the MAGAZINE_BOOKS keys by
+# title, from one fresh game's manual saves. Ashes of Glory (Jason's bedroom, after Pipework) and Orca: A Whole
+# Different Animal (Jason's house, between the last two house repairs) are each the only key that went (0, 0) -> (1, 5)
+# between the saves just before and just after the pickup. Lethal By Design (the dining table at Jason's house) has no
+# save before its pickup: it is the only book in the game's first save, whose one other find is the fishing magazine,
+# and the player picked up no other book before it. Titles as GTAVIMap spells them (ui/map/places.json, reading).
+MAGAZINE_BOOK_TITLES = {0xf23c4e7e: 'Lethal By Design', 0x01832c64: 'Ashes of Glory',
+                        0x970debe3: 'Orca: A Whole Different Animal'}
 BOOKSWAPS = {'%03d' % n: fl.joaat('collectiblelibrarybook%03d' % n) for n in range(1, 8)}
 WATCH_BRANDS = (('blancgiroux', 12), ('crowex', 13), ('novak', 9))
 WATCHES = {'%s%03d' % (b, n): fl.joaat('watch%s%03d' % (b, n)) for b, k in WATCH_BRANDS for n in range(1, k + 1)}
@@ -1054,6 +1062,7 @@ def read(b):
         {'named': {n: fl.hexid(k) for n, k in MAGAZINES.items()}, 'unnamed': sorted(MAGAZINE_UNNAMED),
          'probable': [fl.hexid(k) for k in MAGAZINE_PROBABLE], 'probableFound': _found(tabs, U, MAGAZINE_PROBABLE)[0],
          'books': [fl.hexid(k) for k in MAGAZINE_BOOKS], 'gameTotal': MAGAZINE_LINE_TOTAL, 'needed': 30,
+         'bookTitles': {fl.hexid(k): t for k, t in MAGAZINE_BOOK_TITLES.items()},
          'identified': len(mags) + len(BOOKSWAPS), 'notIdentified': MAGAZINE_LINE_TOTAL - len(mags) - len(BOOKSWAPS)})
     cat('bookswaps', 'MAGAZINES, BOOKS & COMICS FOUND (book swaps)', len(BOOKSWAPS), fb, _line(st, 'magazines'),
         {'names': 'collectiblelibrarybook001..007', 'gameTotal': 7})
