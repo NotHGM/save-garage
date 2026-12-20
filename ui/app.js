@@ -28449,17 +28449,23 @@
     if (!P) return '';
     const R = P.relationship || {};
     const lvl = P.relationshipForceLevel ?? 4;
+    const maxed = !R.disabled && R.value != null && R.cap != null && R.level != null && R.value >= R.cap && R.level >= lvl;
     // when the story has locked or switched the relationship off, the value can't be set, but the override can max it out
-    const canForce = (R.problem === 'relationship_locked' || R.problem === 'relationship_disabled') && R.value != null;
+    // unless it is already maxed and locked (keeping the story lock prevents decay)
+    const canForce = (R.problem === 'relationship_locked' || R.problem === 'relationship_disabled') && R.value != null && !maxed;
     let help, ctl = '';
     if (R.problem) {
       help = (R.value != null ? `Now ${R.value}. ` : '') + (ERR['save_' + R.problem] || ERR.save_layout_changed);
       if (canForce) {
-        help += ` Save Garage can override that and max the relationship out to ${lvl}/${lvl}. Confirmed working on a PS5: it stays unlocked until the game re-locks it (replaying the final mission locks it back in).`;
-        ctl = pp3Problem(ERR['save_' + R.problem] || ERR.save_layout_changed, `Max it out overrides that and sets ${lvl}/${lvl}. Confirmed working on a PS5.`)
+        help += ` Save Garage can override that and max the relationship out to ${lvl}/${lvl}. Confirmed working on a PS5: it stays unlocked until the game re-locks it (replaying the final mission locks it back in). Warning: unlocking a lower relationship lets it decay during normal play until you replay the finale.`;
+        ctl = pp3Problem(ERR['save_' + R.problem] || ERR.save_layout_changed, `Max it out overrides that and sets ${lvl}/${lvl}. Warning: unlocking it lets the relationship decay until you replay the finale.`)
           + (d.relationshipForce
             ? pp3Waiting(`Will be maxed out to ${lvl}/${lvl}.`, 'data-act="world-undo" data-what="relationshipForce"')
             : `<button class="btn small" data-act="world-fill" data-what="relationshipForce">Max it out (${lvl}/${lvl})</button>`);
+      } else if (R.problem === 'relationship_locked' && maxed) {
+        help += ` Already maxed at the cap (${R.cap}) and ${lvl}/${lvl}, so Save Garage keeps the story lock intact to prevent decay.`;
+        ctl = pp3Problem(ERR['save_' + R.problem] || ERR.save_layout_changed, `Already maxed at ${lvl}/${lvl}; Save Garage keeps the story lock so it won’t decay.`)
+          + `<button class="btn small" data-act="world-fill" data-what="relationshipForce" disabled>Already maxed (${lvl}/${lvl})</button>`;
       }
     } else {
       help = `Now ${R.value}. At this point in the story the game keeps it from ${R.lowerCap} to ${R.cap}, so that is the range here. The relationship level the game shows is stored on its own and isn’t changed.`;
@@ -33412,7 +33418,11 @@
       else if (what === 'news') { if (a === 'world-fill') d.news = {read: 'all'}; else delete d.news; }   // newsapp.py
       else if (what === 'fogLeave') { const r = $('#w-fog-leave')?.value; if (r) d.fog = {leave: r}; }   // fog.py's leave-one choice
       else if (what === 'teleport') { delete d.teleport; const st = tpx(s.file); st.m = st.res = st.problem = st.mode = st.raw = null; }
-      else if (what === 'relationshipForce') { if (a === 'world-fill') d.relationshipForce = true; else delete d.relationshipForce; }
+      else if (what === 'relationshipForce') {
+        const R = w.player?.relationship, lvl = w.player?.relationshipForceLevel ?? 4;
+        const maxed = R && !R.disabled && R.value != null && R.cap != null && R.level != null && R.value >= R.cap && R.level >= lvl;
+        if (a === 'world-fill' && !maxed) d.relationshipForce = true; else delete d.relationshipForce;
+      }
       else if (what === 'health') d.health = w.healthMax;
       else if (a === 'world-fill') d.armour = 'full';
       else delete d.armour;
