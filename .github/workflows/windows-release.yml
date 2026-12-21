@@ -322,6 +322,8 @@ jobs:
         run: |
           set -euo pipefail
           test -f "signed-app/Save Garage.exe"
+          # the sign job is a fresh checkout with no build/ dir yet: create it before placing the signed app folder.
+          mkdir -p "desktop/windows/build"
           cp -R "signed-app" "desktop/windows/build/Save Garage"
           cd desktop/windows
           ./build_installer.sh "build/Save Garage"
