@@ -19628,7 +19628,8 @@
         ${mostLack ? `<p class="ge-fine">${esc(T(car.kind === 'model' ? 'Most of these have no 3D model yet, so the car is shown without them.' : 'Most of these have no 3D model yet, so the car is shown without them. They are still fitted when you save.'))}</p>` : ''}
         ${changed ? `<span class="ga-flag new">${car.kind === 'model' ? esc(T('Tried on')) : 'Will be changed'}</span>` : ''}${diff}</div>`;
     };
-    const livery = (slots || []).filter(sl => sl.slot === 'livery'), parts = (slots || []).filter(sl => sl.slot !== 'livery');
+    const isLivery = sl => sl.slot === 'livery' || sl.slot === 'livery_layer_2';   // the livery and its decal layer (garagemods HAND)
+    const livery = (slots || []).filter(isLivery), parts = (slots || []).filter(sl => !isLivery(sl));
     // the parts grouped by where they are on the car (1.53.0), each group with its own icon; a slot the list doesn't
     // know goes under Other parts
     const where = sl => GE_GROUPS.find(([, , list]) => list.includes(sl.slot))?.[0] || 'other';
@@ -19749,7 +19750,7 @@
     more: [['perf', 'Performance'], ['other', 'Other parts']]};
   function stSlotGroup(sl) {
     if (sl.extra) return ST_EXTRA_GROUP.find(([re]) => re.test(sl.slot))?.[1] || 'other';   // a list only the studio data has
-    if (sl.slot === 'livery') return 'livery';
+    if (sl.slot === 'livery' || sl.slot === 'livery_layer_2') return 'livery';
     if (/^respray_int_/.test(sl.slot)) return 'interior';
     if (['engine', 'transmission', 'boost', 'brakes', 'suspension', 'turbo'].includes(sl.slot)) return 'perf';
     return GE_GROUPS.find(([, , list]) => list.includes(sl.slot))?.[0] || 'other';
@@ -21669,7 +21670,7 @@
     lights: [['lights', 'Lights and flames']], interior: [['interior', 'Interior']], plate: [['plate', 'Plate parts']],
     more: [['perf', 'Performance'], ['other', 'Other parts']]};
   function stSlotGroupHq(sl) {
-    if (sl.slot === 'livery') return 'livery';
+    if (sl.slot === 'livery' || sl.slot === 'livery_layer_2') return 'livery';
     if (/^respray_int_/.test(sl.slot)) return 'interior';
     return GE_GROUPS.find(([, , list]) => list.includes(sl.slot))?.[0] || 'other';
   }

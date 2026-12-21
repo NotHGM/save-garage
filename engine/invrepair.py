@@ -91,7 +91,7 @@ VMOD_SUFFIXES = (
     'bike_handlebars', 'bike_mudguard_f', 'bike_mudguard_r', 'bike_windshield', 'body_kit', 'bonnet', 'bonnet_catches',
     'boost', 'brakediscs', 'bullbars', 'bumper_f', 'bumper_f_canards', 'bumper_r', 'diffuser', 'engine', 'exhaust',
     'exhaust_vfx', 'fuel_tank', 'grill', 'induction', 'intakes', 'interior_rollcage', 'interior_shifter_head', 'kits',
-    'light_tint_front', 'light_tint_rear', 'lights_front', 'lights_roof', 'livery', 'manufacturer_paint',
+    'light_tint_front', 'light_tint_rear', 'lights_front', 'lights_roof', 'livery', 'livery_layer_2', 'manufacturer_paint',
     'manufacturer_paint_type', 'manufacturer_window_tints', 'paynspray_paint', 'plaques', 'plate_base',
     'plate_front_rear', 'plate_position', 'respray_chs_frame', 'respray_eng_exh_tips', 'respray_ext_bedliner',
     'respray_ext_bonnet', 'respray_ext_bumper_f', 'respray_ext_bumper_r', 'respray_ext_mirrors', 'respray_ext_roof',

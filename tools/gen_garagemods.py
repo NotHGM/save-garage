@@ -66,6 +66,21 @@ garage.py uses them only to tell which slot a record's word is in (and ITEMS giv
     change the trunk the Garage's trunk edit knows), the window stickers and sunstrip (the window tint's option lists
     hold sunstrip words), underglow, headlight bulbs and suspension kits (their slot names are not known, so the row's
     slot can't be worked out; the findings file).
+HAND ADDITIONS (EXPERIMENTAL; each word read from game-written saves and seen drawn on a PS5, 21 Dec 2026): HAND, the
+  options the game's data this build reads doesn't give a model, found by reading the saves of a player's PS5 and by
+  writing test saves the player loaded on it.
+  THE SULTAN'S TAPED HEADLIGHTS (lights_front, 83101b32): the X of tape on the lamps of the Sultan the game spawns on
+    its preset 66cf79e1 (the name isn't known). A part of that configuration, not a shop purchase: the record holds the
+    word and no row is written for it (the car's rows were read: none goes with it), so it is written without a row as
+    a configuration's part is (no item: ITEMS has none). Found by halving the six words that car's record held and no
+    other record or table here did: 83101b32 alone, added to another Sultan's record, drew the tape. A row the same car
+    holds at slot a26b25cd (item 99d6475a), written alone, did not.
+  THE KARIN RALLY LOOK: the decal Karin Rally Racer 1 (60a177e3) on the second livery layer, slot joaat('livery_layer_2')
+    = 46268fee (the Car Editor Studio's data lists 24 decals of the Sultan there; 191 models have the slot), with the
+    Sultan's livery Honey (7c65e924, a shared livery: LOOSE had it, the Sultan's options didn't). Game-written saves
+    hold the decal's word in the record and a row at slotid_vmod_sultan_base_livery_layer_2 (2718bd57) with item
+    0d7d5540 (HAND_ITEMS), and Honey's at the livery slot with its catalogue item 7ebd2257. livery_layer_2 is HAND_ONLY:
+    the other decals' items aren't known and none was tested, so the slot offers only HAND's words.
 1.57.0 ADDITIONS (EXPERIMENTAL, not tested on a PS5; the interior and body slots garage.py INSTALLED_PART_SLOTS showed
 read-only, dev_scratch/findings/vehicles-weapons.md items 1, 2, 4 and 7). Each is written exactly as the slots above:
 the part's word in the car's record and the shop's item in a row at slotid_vmod_<model>_base_<suffix>, because that is
@@ -168,6 +183,7 @@ SLOTS = (
     ('rims', 'Rims'),
     ('wheel_rim_size', 'Wheel size'),
     ('livery', 'Livery'),
+    ('livery_layer_2', 'Decal'),                         # HAND (module notes, HAND ADDITIONS): its options are HAND's only
     ('plate_front_rear', 'Plate design'),
     ('plate_base', 'Plate frame'),
     ('plate_position', 'Plate position'),
@@ -222,7 +238,22 @@ NEW_157 = ('bumper_f_canards', 'roof_scoops', 'sidesteps', 'induction', 'bonnet_
 NEW_160 = ('light_tint_rear', 'lights_front', 'bike_windshield', 'bike_fairing_front', 'bike_fairing_rear',
            'bike_mudguard_f', 'bike_mudguard_r', 'bike_handlebars', 'bike_handguards', 'bike_forks', 'fuel_tank',
            'sprocket')                                                                 # 1.60.0 (module notes)
-NEW_SLOTS = NEW_155 + NEW_157 + NEW_160
+NEW_SLOTS = NEW_155 + NEW_157 + NEW_160 + ('livery_layer_2',)
+# HAND ADDITIONS (module notes): options a game-written save showed on a model and a PS5 showed drawn, which the game's
+# data the build reads doesn't give the model; per model name, per slot, the words. HAND_ONLY: a slot whose options are
+# HAND's alone (its parts in vehicles.json and the catalogue are not read: none of them tested); HAND_ITEMS: the item
+# of a word as the game-written row under the car names it (checked against the catalogue where it has one);
+# HAND_NAMES: the page's name of a word the game's text doesn't name for that model (the game's own name wins)
+HAND = {
+    'sultan': {
+        'livery': (0x7c65e924,),            # Honey: a shared livery, worn with the Karin Rally Racer decal
+        'livery_layer_2': (0x60a177e3,),    # Karin Rally Racer 1, the second livery layer (joaat('livery_layer_2'))
+        'lights_front': (0x83101b32,),      # the taped headlights: a configuration's part, no shop item, no row
+    },
+}
+HAND_ONLY = ('livery_layer_2',)
+HAND_ITEMS = {0x60a177e3: 0x0d7d5540}
+HAND_NAMES = {0x7c65e924: 'Honey', 0x60a177e3: 'Karin Rally Racer 1', 0x83101b32: 'Taped Headlights'}
 # the slots with no 3D part of their own: a finish, a size, a tint, flames, a stage, a level, a boost, tyre lettering
 NOT_3D = tuple(s for s in NEW_155 if s not in ('plate_front_rear', 'plate_base', 'plate_position')) + \
     ('tyres_sidewall_sticker', 'light_tint_rear')
@@ -287,7 +318,7 @@ RIM_TYPES = (('donk', 'car'), ('highend', 'car'), ('hotrod', 'car'), ('lowrider'
              ('motorbike_scooter', 'bike'), ('motorbike_sports', 'bike'), ('motorbike_street', 'bike'),
              ('serv911', None), ('industrial', None), ('quad', None), ('misc', None))
 NAME_REL = 0x1e32a1bb                                    # relations: the item's name
-SLOT_OF_HASH = {J(s): s for s, _ in SLOTS if s not in ('engine',) + PERF}
+SLOT_OF_HASH = {J(s): s for s, _ in SLOTS if s not in ('engine',) + PERF + HAND_ONLY}
 # names checked: the item is joaat('vehiclemod_' + part name) (game-written saves hold these items under cars)
 NAME_CHECKS = (('rim_uni_10_suv_013', 0xede91087), ('impaler6_bumf_01', 0x64b218ac), ('ganado_spoiler_mu_20', 0xbc77d50a),
                ('ganado_bumf_01', 0xfbcf55c8), ('ganado_splitter_01', 0xe6334935), ('brakedisc_std_001', 0x2ab90bcf))
@@ -364,7 +395,7 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
     V = {v['model']: v for v in json.load(open(vehicles_path, encoding='utf-8'))['vehicles'] if v.get('model')}
     L = json.load(open(liveries_path, encoding='utf-8'))['vehicles']
     models = sorted((m for m in garage.MODELS.values() if m['name'] and m['name'] in V), key=lambda m: m['name'])
-    generic = [s for s, _ in SLOTS if s not in ('engine',) + PERF]
+    generic = [s for s, _ in SLOTS if s not in ('engine',) + PERF + HAND_ONLY]
     # each category's slot, from the items held in a model's own slot
     inv_suffix = {}
     for m in models:
@@ -514,6 +545,10 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
         if fam:
             opts['engine'] |= set(families[fam])
             stats['engine_' + fam] += 1
+        # HAND ADDITIONS: the words a game-written save showed and a PS5 drew on this model (HAND_ONLY slots: only these)
+        for s, ws in HAND.get(name, {}).items():
+            opts[s] |= set(ws)
+            stats['hand'] += len(ws)
         for s in opts:
             opts[s] -= DROP_WORDS
         if any(opts.values()) and m['class'] not in PERF_NOT_CLASSES and m['gameClass'] not in PERF_NOT_GAME_CLASSES:
@@ -536,13 +571,17 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
             listed = []
             for w in sorted(ws):
                 it = item_for(w, inv)
+                if w in HAND_ITEMS:                     # HAND ADDITIONS: the row's item, as the catalogue gives it if it does
+                    if it and it != HAND_ITEMS[w]:
+                        raise SystemExit('the catalogue gives %08x for %08x, the saves %08x' % (it, w, HAND_ITEMS[w]))
+                    it = HAND_ITEMS[w]
                 listed.append((w, it))
                 stats['with_item' if it else 'word_only'] += 1
                 if it:
                     if items.get(w, it) != it:
                         raise SystemExit('word %08x has two items' % w)
                     items[w] = it
-                    if ents[it]['name']:
+                    if ents.get(it, {}).get('name'):
                         names[w] = ents[it]['name']
             in_slot = [[p for p in c if slot_of.get(p, loose_all.get(p)) == s and p not in DROP_WORDS] for c in configs]
             stock = sorted({p for c in in_slot for p in c if p in ws})
@@ -569,6 +608,9 @@ def build(vehicles_path, liveries_path, catalogue_path, text_dir):
     lists.update({'plate_front_rear:' + k: set(gpd.words(k)) for k in ('car', 'bike')})   # 1.57.0 PLATES
     lists['light_tint_rear'] = set(rear_words)            # 1.60.0 TAIL LIGHT TINT
     names.update({w: lab for w, lab in rear_words.items() if w in offered})
+    for w, lab in HAND_NAMES.items():                   # HAND ADDITIONS: the game's own name, else the page's
+        if w in offered:
+            names.setdefault(w, lab)
     lists.update({'rims:' + f: ws for f, ws in shared_rims.items()})
     lists.update({'engine:' + f: set(ws) for f, ws in families.items()})
     return out, items, {s: sorted(ws) for s, ws in loose.items()}, stats, \
@@ -615,7 +657,8 @@ def render(mods, items, loose, stats, names, groups, lists):
     w('or KERS); since 1.57.0 (NEW_157) canards, roof scoop, side steps, induction, hood catches, roll cage, steering wheel,')
     w('seats, shifter, interior plaque and tyre lettering; since 1.60.0 (NEW_160) tail light tint (its words written')
     w('without a row: the game has no shop item for them), front lights and the bikes\' windshield,')
-    w('fairings, mudguards, handlebars, handguards, forks, tank cap and sprocket.')
+    w('fairings, mudguards, handlebars, handguards, forks, tank cap and sprocket; HAND ADDITIONS (tools/gen_garagemods.py)')
+    w('the decal (livery_layer_2) and the Sultan\'s taped headlights and Karin Rally look.')
     w('SHARED: the slots whose options are the shop\'s shared items (any model with the slot may hold any of them).')
     w('NOT_3D: the slots with no 3D part of their own (the page shows no model for them).')
     w('NAMES: {name: words}: the game\'s own name of an option (its item\'s English text; for the tail light tints, which')
