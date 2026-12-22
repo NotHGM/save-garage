@@ -507,6 +507,12 @@ class InTheBrowser(unittest.TestCase):
             cls.app.kill()
         cls.tmp.cleanup()
 
+    def test_saved_outfit_has_room_for_its_name_and_actions(self):
+        for row in self.M['outfitSlots']:
+            with self.subTest(viewport=row['viewport'], size=row['size']):
+                self.assertGreaterEqual(row['name'], min(140, row['width'] * .6))
+                self.assertLessEqual(row['overflow'], 4)
+
     def test_default_is_dark_at_100(self):
         for f in (self.M['fresh'], self.M['freshOnLightSystem']):     # a light system doesn't change the default
             self.assertIsNone(f['theme'])
