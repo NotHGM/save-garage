@@ -10816,5 +10816,7 @@
 "An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "Un ancien Save Garage a mis le niveau de la relation plus haut que ce que le jeu connaît, donc le jeu peut l’afficher au plus bas.",
 "Repair it, and the relationship goes to the top level the game uses.": "Répare-le, et la relation passe au niveau le plus haut que le jeu utilise.",
 "The relationship level will be repaired.": "Le niveau de la relation sera réparé.",
-"Repair the relationship level": "Réparer le niveau de la relation"
+"Repair the relationship level": "Réparer le niveau de la relation",
+"Its save date, save count and revision are renewed too, as when the game saves.": "Sa date, son nombre d’enregistrements et sa révision sont aussi renouvelés, comme quand le jeu sauvegarde.",
+"The save inside is newer than the PS5’s own details about it (save date, save count and revision). An older Save Garage or another editor changed the save without renewing them.": "La sauvegarde qu’elle contient est plus récente que les informations de la PS5 à son sujet (date, nombre d’enregistrements et révision). Un ancien Save Garage ou un autre éditeur a modifié la sauvegarde sans les renouveler."
 }

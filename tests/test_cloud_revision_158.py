@@ -1,8 +1,8 @@
 """The edited save's revision (engine/encsave.revision_of, fresh_revision, refresh_revision; app.fresh_revision; research
 dev_scratch/research/cloudsize-158, GitHub #218 and #319). A game write gives a PS5 save a new SAVEDATA_REVISION (a
 version-1 UUID: the commit time, a random clock sequence, the console's ID as node), PARAMS 0x68 the time and PARAMS 0x4C
-one more; a send-back kept the old ones with other contents. With SAVEGARAGE_FRESH_REVISION=1 (Experimental) the edited
-save gets what a game write gives it; off, nothing changes. Offline: synthetic folders, a made-up console node."""
+one more; a send-back kept the old ones with other contents. The edited save now gets what a game write gives it, unless
+SAVEGARAGE_FRESH_REVISION=0 turns that off. Offline: synthetic folders, a made-up console node."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -104,9 +104,15 @@ class Switch(unittest.TestCase):
         self.top = folder(self.root, 64, 64, 128)
         (self.top / 'sce_sys' / 'param.sfo').write_bytes(game_sfo())
 
-    def test_off_by_default(self):
-        with patch.dict(os.environ, {}, clear=False):
+    def test_on_by_default(self):
+        # 1.69.0: an edited save's param.sfo no longer keeps the time and revision of the save it was made from
+        with patch.dict(os.environ, {}, clear=False), patch.object(app, 'log'):
             os.environ.pop(E.FRESH_REVISION_ENV, None)
+            self.assertEqual(app.fresh_revision(self.top, 'sdimg_SAVEDATASARC0003', EDITED)['new']['commits'], 4)
+            self.assertFalse(E.stale_revision((self.top / 'sce_sys' / 'param.sfo').read_bytes(), EDITED))
+
+    def test_off_with_0(self):
+        with patch.dict(os.environ, {E.FRESH_REVISION_ENV: '0'}):
             before = snapshot(self.top)
             self.assertIsNone(E.refresh_revision(str(self.top), EDITED))
             self.assertIsNone(app.fresh_revision(self.top, 'sdimg_SAVEDATASARC0003', EDITED))

@@ -232,7 +232,10 @@ slot, so `sizeLimit` is `null` for them.
 
 `editedAt` (1.52.0) is set when Save edits has encrypted the save: the time its game header was given then
 (app.date_edited, encsave.newer_chives), so the game lists the edited save as its newest. Before 1.52.0 an edited save
-kept the time of the save it was made from, and the game took it as older than any save it wrote after it.
+kept the time of the save it was made from, and the game took it as older than any save it wrote after it. Since 1.69.0
+its param.sfo gets the same time in PARAMS, a new SAVEDATA_REVISION and one more commit, as a game save gives it
+(encsave.fresh_revision; `SAVEGARAGE_FRESH_REVISION=0` in the environment turns it off). A file put into a save
+(`/api/recover-slot`) and a re-pack (`/api/cloud-fix`, which keeps the save's own time) get this too.
 
 Decrypt on demand (1.56.0). A download decrypts one save, the one the page opens first (the Autosave, else the highest
 manual save), unless a copy decrypted before can be used (this download's own, or the slot cache's for the same image),
@@ -745,7 +748,7 @@ downloaded image), `normalBytes` (the game's own: 8 MiB, the Autosave 20 MiB), `
 declares), `allocation` (`ok`, `repair`, `mismatch` or `unchecked`, as encsave.check_allocation), `saveFileBytes` and
 `packedBytes` (the save file's length and about what the 1.49.0 room gives it), `repacked` (already edited or
 re-packed in this session, so not checked again), `problems` and `unfixable` (codes: `unpacked`, stored uncompressed as
-a send-back before 1.49.0 could leave it; `room`, a save file more than twice what it needs; `allocation_repair`, the
+a send-back before 1.49.0 could leave it; `room`, a save file more than twice what it needs; `stale_revision` (1.69.0), a save whose own time is newer than its param.sfo's, which a game write never leaves (an edit by 1.52.0 to 1.68.0 or another tool; the likeliest cause of CE-107174-0); `allocation_repair`, the
 known mismatch 1.50.0 repairs; `allocation_mismatch`, any other, which a re-pack can't fix; `oversized`, an image bigger
 than the game's own), `flagged` and `fixable` (every problem fixable by `POST /api/cloud-fix`). `totalBytes` is the
 size of everything the PS5 gets back; `fullSetBytes` the Autosave and 15 manual saves at their usual size (140 MiB).

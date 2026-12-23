@@ -6622,11 +6622,11 @@ def date_edited(mod, name):
 
 
 def fresh_revision(mod, name, when):
-    """1.58.0, Experimental, off unless SAVEGARAGE_FRESH_REVISION=1 (research cloudsize-158, GitHub #218 and #319): the
+    """1.58.0, on by default since 1.69.0 (SAVEGARAGE_FRESH_REVISION=0 turns it off; cloudsize-158, #218, #319): the
     edited save's param.sfo given a new SAVEDATA_REVISION, its PARAMS time when (date_edited's, else now) and its commit
     count one more, as a game save gives it (encsave.refresh_revision). Without it a send-back keeps the revision of the
     save it was made from with other contents, which may be why a PS Plus cloud copy made after it won't download back
-    (CE-107174-0). Logged while it is on; nothing else changes. Returns refresh_revision's info, or None."""
+    (CE-107174-0). Nothing else changes. Returns refresh_revision's info, or None."""
     if not encsave.fresh_revision_on():
         return None
     try:
@@ -7537,7 +7537,11 @@ def job_repack(files, selection):
         log('Re-pack for PS Plus cloud: %s (%s).' % (name, ', '.join(rows[name]['problems'])))
         # encrypted at the send-back, as an edit is (1.56.0); 1.57.0: checked on a copy made beside it, then put in place
         # with what it changed and its mark together or not at all, as Save edits does (patch_finish, issue #276)
-        stage_folder(slot['dir'], mod, lambda work: prepare_encrypt(work, slot))
+
+        def fill(work):                         # the save's own time stays; param.sfo's time and revision go with it
+            fresh_revision(work, name, encsave.container_time(str(work)))
+            prepare_encrypt(work, slot)
+        stage_folder(slot['dir'], mod, fill)
         changes = [{'kind': 'stat', 'label': REPACK_LABEL, 'from': '', 'to': 'done'}]
         swap_in(mod, saved_edit_files(sess, slot, {}, changes, None), encrypt_pending_path(sess, slot['file']))
         with LOCK:
@@ -7931,6 +7935,8 @@ def job_recover(name, selection_id, data):
         # so encrypt_pending keeps the sanity limit for a recovered save, MAX_RECOVERY (32 MiB).
         mod = dest / 'mod' / name
         shutil.copytree(folder, mod)
+        # 1.69.0: other contents than the save it replaces, so dated and given a revision of its own, as an edit is
+        fresh_revision(mod, name, date_edited(mod, name))
         prepare_encrypt(mod, recovered)
         mark_encrypt(dest, recovered)
         if not backup_ready(dest, owner, title, entry_id):

@@ -380,6 +380,15 @@ class RecoveredFileTests(unittest.TestCase):
                 self.assertEqual(self.recover(data + bytes(zeros)), data + bytes(zeros))
                 self.assertEqual(self.recover(data + bytes(1)), data + bytes(zeros))
 
+    def test_a_recovered_file_gets_a_date_and_revision_of_its_own(self):
+        # 1.69.0: other contents than the save it replaces, so it never keeps that save's (CE-107174-0)
+        with patch.object(app, 'date_edited', return_value=1797000000) as dated, patch.object(app, 'fresh_revision') as fresh:
+            data = recovery_file((b'{}', b'{}', b'{' + b' ' * 10 + b'}'), self.IDS)
+            self.assertEqual(self.recover(data), data + bytes(16))
+        (mod, name), = [c.args for c in dated.call_args_list]
+        self.assertEqual((mod.parent.name, name), ('mod', SLOT))                # the copy that is sent, not dec/
+        fresh.assert_called_once_with(mod, SLOT, 1797000000)
+
     def test_a_shorter_save_of_a_download_goes_into_another_save(self):
         # A PS5 download's save edited to be shorter keeps its old length (money._rebuild's minimum), so 18 zero bytes
         # followed its JSON here, and exported as ps5-file it was refused by recover-slot (invalid_recovery_file).

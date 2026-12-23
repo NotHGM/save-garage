@@ -29952,6 +29952,7 @@
   const CLOUD_PROBLEM = {
     unpacked: 'Stored uncompressed, about 3 times the size the game writes. An older Save Garage (before 1.49.0) or another editor sent it back like this.',
     room: 'Its save file is far bigger than the save inside needs: room an older send-back left behind.',
+    stale_revision: 'The save inside is newer than the PS5’s own details about it (save date, save count and revision). An older Save Garage or another editor changed the save without renewing them.',
     allocation_repair: 'Its image is bigger than its param.sfo declares, the pattern Save Garage 1.50.0 repairs.',
     allocation_mismatch: 'Its image isn’t the size its param.sfo declares, in a way Save Garage can’t repair. A re-pack won’t fix this one: in the game, save over this slot from a save that works, or delete it on the PS5.',
     oversized: 'Its image is bigger than the game makes this kind of save. A re-pack makes its param.sfo declare that size.',
@@ -29993,7 +29994,7 @@
           ${x.imageBytes && x.imageBytes !== x.normalBytes ? `<span class="note">Image ${esc(cloudMb(x.imageBytes))}, the game’s own ${esc(cloudMb(x.normalBytes))}.</span>` : ''}</li>`).join('')}</ul>` : '';
       const n = r.fixable;
       const fix = n ? `<details class="other-save cloud-why" data-keep="cloudWhy" ${S.keep.cloudWhy ? 'open' : ''}><summary>${ic('chevron-down')}What a re-pack does</summary>
-          <p>Each save marked above is encrypted again from this download, unchanged: your progress in it stays exactly as it is. It gets room to stay compressed (the 1.49.0 fix) and a param.sfo that matches its image (the 1.50.0 fix). Then send your saves back as usual: delete the GTA VI save on the PS5 and click Send save to PS5. The other saves go back exactly as downloaded. When the PS5 has them, upload to PS Plus again so the cloud copy is replaced.</p>${total}</details>
+          <p>Each save marked above is encrypted again from this download, unchanged: your progress in it stays exactly as it is. It gets room to stay compressed (the 1.49.0 fix) and a param.sfo that matches its image (the 1.50.0 fix). Its save date, save count and revision are renewed too, as when the game saves. Then send your saves back as usual: delete the GTA VI save on the PS5 and click Send save to PS5. The other saves go back exactly as downloaded. When the PS5 has them, upload to PS Plus again so the cloud copy is replaced.</p>${total}</details>
         <div class="row"><button class="btn" type="button" data-act="cloud-fix" ${busy ? 'disabled' : ''}>${ic('refresh')}${n === 1 ? 'Re-pack 1 save' : `Re-pack ${nf.format(n)} saves`}</button></div>` : '';
       const clean = !r.flagged ? `<p class="callout ok" role="status">${r.slots.length === 1 ? 'No cloud problems found in the save of this download.' : `No cloud problems found in the ${nf.format(r.slots.length)} saves of this download.`}</p>` : '';
       // 1.56.0: a save is decrypted when it is opened, and only a decrypted save can be checked

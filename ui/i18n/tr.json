@@ -10816,5 +10816,7 @@
 "An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "Eski bir Save Garage ilişki seviyesini oyunun bildiğinden yükseğe ayarladı, bu yüzden oyun onu en düşük gösterebilir.",
 "Repair it, and the relationship goes to the top level the game uses.": "Onarın, ilişki oyunun kullandığı en yüksek seviyeye geçer.",
 "The relationship level will be repaired.": "İlişki seviyesi onarılacak.",
-"Repair the relationship level": "İlişki seviyesini onar"
+"Repair the relationship level": "İlişki seviyesini onar",
+"Its save date, save count and revision are renewed too, as when the game saves.": "Kayıt tarihi, kayıt sayısı ve revizyon da oyun kaydettiğinde olduğu gibi yenilenir.",
+"The save inside is newer than the PS5’s own details about it (save date, save count and revision). An older Save Garage or another editor changed the save without renewing them.": "İçindeki kayıt, PS5’in onunla ilgili bilgilerinden (kayıt tarihi, kayıt sayısı ve revizyon) daha yeni. Eski bir Save Garage ya da başka bir düzenleyici, bunları yenilemeden kaydı değiştirdi."
 }

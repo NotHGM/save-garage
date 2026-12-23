@@ -10816,5 +10816,7 @@
 "An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "古いSave Garageが関係レベルをゲームにない高さに設定したため、ゲームで最低に表示されることがあります。",
 "Repair it, and the relationship goes to the top level the game uses.": "修復すると、関係はゲームが使う最高レベルになります。",
 "The relationship level will be repaired.": "関係レベルを修復します。",
-"Repair the relationship level": "関係レベルを修復"
+"Repair the relationship level": "関係レベルを修復",
+"Its save date, save count and revision are renewed too, as when the game saves.": "ゲームが保存するときと同じように、保存日時、保存回数、リビジョンも新しくなります。",
+"The save inside is newer than the PS5’s own details about it (save date, save count and revision). An older Save Garage or another editor changed the save without renewing them.": "中のセーブデータが、PS5側の情報（保存日時、保存回数、リビジョン）より新しくなっています。古いSave Garageか別のエディターが、これらを更新せずにセーブデータを変更しました。"
 }

@@ -10816,5 +10816,7 @@
 "An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "舊版 Save Garage 把關係等級設得比遊戲認識的更高，因此遊戲可能把它顯示為最低。",
 "Repair it, and the relationship goes to the top level the game uses.": "修復後，關係會變為遊戲使用的最高等級。",
 "The relationship level will be repaired.": "關係等級將被修復。",
-"Repair the relationship level": "修復關係等級"
+"Repair the relationship level": "修復關係等級",
+"Its save date, save count and revision are renewed too, as when the game saves.": "儲存日期、儲存次數和修訂號也會更新，就像遊戲儲存時一樣。",
+"The save inside is newer than the PS5’s own details about it (save date, save count and revision). An older Save Garage or another editor changed the save without renewing them.": "裡面的存檔比 PS5 記錄的相關資訊（儲存日期、儲存次數和修訂號）更新。舊版 Save Garage 或其他編輯器修改了存檔，卻沒有更新這些資訊。"
 }
