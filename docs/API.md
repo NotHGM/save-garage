@@ -1936,6 +1936,7 @@ piece, and with all 112 Ahol pieces found completes `streetartahol`. The pieces 
 ```jsonc
 "completion": {"heistPrep": {"towers": 3}}
 "completion": {"heistPrep": {"intel": true}}                 // Monty's intel, the Story fix (1.56.0, issue #13)
+"completion": {"heistPrep": {"crates": true}}                // Company Property's crates (1.69.0, issue #123)
 ```
 
 `heistPrep` in GET /api/completion reads ScriptHeist: for the bank and airport heists their `state` (`not_started`,
@@ -1951,8 +1952,15 @@ writes right after The Missing Link's own `d27a069b` when Monty answers Raul's q
 before that. The Cartel Heist's lines about the cartel's lockboxes depend on it. `"intel": true` adds it the way the game
 writes it, one `{heists_bank, fa0ce8b8}` record right after `{heists_bank, d27a069b}`. Only while the bank heist is the
 active one, before its finale, with The Missing Link recorded: otherwise `intel_not_now` (detail: `heist_done`,
-`not_active`, `no_missing_link`, `out_of_step`). A save that has it already is left as it is. Both keys can be sent
-together. Experimental, not tested on a PS5.
+`not_active`, `no_missing_link`, `out_of_step`). A save that has it already is left as it is. One player's
+PS5 gave 55 seconds in the vault with it, against 34 to 38 without.
+
+`crates` (`have`, `canAdd`, `why`) is the bank unlock `a36b473f`, which the game leaves out when crates are lost in
+Company Property. `"crates": true` adds one `{heists_bank, a36b473f}` record right after `{heists_bank, 7835c38e}`, where
+the game writes it. Only while the bank heist is the active one, before its finale, with `7835c38e` and `8cafa4ca`
+recorded and without `e16f897c`: otherwise `crates_not_now` (detail: `heist_done`, `not_active`, `no_company`,
+`other_outcome`, `out_of_step`). A save that has it already is left as it is. Not tested on a PS5; one player's vault gave
+55 seconds with it in VODKA. The three keys can be sent together. Experimental.
 
 ### Mod shop intros (Completion tab, experimental, 1.57.0)
 

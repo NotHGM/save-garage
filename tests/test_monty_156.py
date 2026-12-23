@@ -258,7 +258,7 @@ class Page(unittest.TestCase):
                   "(c?.heistPrep?.intel ? 1 : 0)", 'HP_INTEL_WHY'):
             self.assertIn(s, js)
         src = (ROOT / 'engine' / 'heistprep.py').read_text(encoding='utf-8')
-        self.assertIn("raise fl.FeatureError('intel_not_now', detail=why)", src)
+        self.assertIn("_intel_state, 'has_intel', 'intel_not_now'", src)
 
     def test_every_text_in_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
