@@ -11382,6 +11382,11 @@
   const CL_NOBODY = {
     lucia: 'This look has no body of its own: Lucia’s body and skin stay, so the head can be another skin tone than the body. For another body, pick a look under With a body.',
     jason: 'This look has no body of its own: Jason’s body and skin stay, so the head can be another skin tone than the body. For another body, pick a look under With a body.'};
+  // 1.69.0 (GitHub #636, one PS5): ten hats and ten glasses picked up in the game took the places a look and added
+  // clothes are drawn from, and five pieces were gone after a restart
+  const CL_PICKUPS = {
+    lucia: 'While Lucia wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.',
+    jason: 'While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.'};
   // which parts a pick changes (face, hair, body, and her clothes where a confirmed look is offered), in Character looks
   // and NPC swap: the boxes onCharLooksPart reads (data-cl-part)
   function clPartsHtml(who, list, pick, on, c) {
@@ -11419,7 +11424,7 @@
       ${pick.omitMandyDecals ? 'checked' : ''} ${on && canOmit ? '' : 'disabled'} aria-describedby="cl-mandy-note">
       <span>${esc('Remove the mark on Mandy’s right hand (experimental)')}</span></label>
       <p id="cl-mandy-note" class="note cl-ownskin-note">${esc('This mark isn’t a tattoo Lucia owns, so the tattoo parlour can’t take it off. It comes from two make-up decals in the community Mandy save this look is built on. Tick this to leave both out. Her make-up may look slightly different. Needs Face and make-up.')}</p>` : '';
-    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${picked && !whole && !clBody(picked) ? `<p class="note cl-nobody-note">${esc(CL_NOBODY[who])}</p>` : ''}${marks}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}</fieldset>`;
+    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${picked && !whole && !clBody(picked) ? `<p class="note cl-nobody-note">${esc(CL_NOBODY[who])}</p>` : ''}${marks}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">${esc(CL_PICKUPS[who])}</p></fieldset>`;
   }
   // why a picked look's clothes part is off (kodakoutfit): every generated look's outfit holds pieces only NPCs wear
   // (charlooks.npc_only, 'npcOnly' > 0 for all of them), and the part is only offered where a working save shows how

@@ -152,9 +152,10 @@ VEST = {'lucia': fl.joaat('garment_s01_armortorsomilitary_fr1_000_001'),
 VEST_SLOT = fl.joaat('slotid_wardrobe_armor_torso')             # the vest's wardrobe row (a locker's vests are elsewhere)
 # 1.57.0 (VEST COLOURS): the shop's Body Armor vest in each colour the game's item database gives the character, the
 # same vest model at the same slots (_001 Black, _002 Earthy Green, _003 Brown, _004 Brown Camo): a vest bought in
-# another colour, or added in that colour in the Wardrobe (items.OWNER_ONLY), is the character's vest here too. The
+# another colour, or added in that colour in the Wardrobe (items.OWNER_ONLY), is the character's vest here too, and so
+# are _005 to _008, the same four colours again (1.69.0, GitHub #778, items.VEST_ROWS). The
 # vest written into an outfit worn is the one in the wardrobe row (VEST, Black, where nothing else says which).
-VESTS = {who: frozenset(fl.joaat('garment_s01_armortorsomilitary_%s_000_%03d' % (body, n)) for n in (1, 2, 3, 4))
+VESTS = {who: frozenset(fl.joaat('garment_s01_armortorsomilitary_%s_000_%03d' % (body, n)) for n in range(1, 9))
          for who, body in (('lucia', 'fr1'), ('jason', 'mr1'))}
 N_ATTRS = 37
 METER_SLOT, METER_FULL = 24, 100
@@ -458,7 +459,7 @@ def _active_kits(t, who):
 # ---------------------------------------------------------------- removing body armour (issue #95)
 def _vest_garments():
     import items                                     # the vest garments and the row removal live with the inventory code
-    return items.VEST_GARMENTS
+    return items.VEST_ROWS
 
 
 def _active_outfit_kits(t, who):

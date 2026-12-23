@@ -1359,12 +1359,13 @@ def line_turn_end():
 
 
 HOME = os.path.expanduser('~')
-CONSOLE_DIR_RE = re.compile(r'(consoles[\\/])[0-9A-Fa-f]{12}(?![0-9A-Fa-f])')
+CONSOLE_DIR_RE = re.compile(r'(consoles[\\/]+)[0-9A-Fa-f]{12}(?![0-9A-Fa-f])')
 
 
 def scrub(msg):
     """Text for the details, which people paste into bug reports: the data folder becomes <data>, the home folder (it
-    holds the computer's user name) ~, and a PS5's ID in a consoles/ path <console>."""
+    holds the computer's user name) ~, and a PS5's ID in a consoles/ path <console> (GitHub #678: also where a repr()
+    doubled the backslashes)."""
     s = str(msg)
     for path, short in ((str(DATA), '<data>'), (HOME, '~')):
         if len(path) > 3:
@@ -1960,7 +1961,8 @@ def os_error_kind(e):
         if isinstance(e, OSError):
             if e.errno in DISK_FULL_ERRNO or getattr(e, 'winerror', None) in DISK_FULL_WINERROR:
                 return 'disk_full'
-            if e.errno in DENIED_ERRNO and (_in_data(e.filename) or _in_data(getattr(e, 'filename2', None))):
+            # EEXIST from mkdir(exist_ok=True): something that can't be used as a folder has the name (GitHub #678)
+            if e.errno in DENIED_ERRNO | {errno.EEXIST} and (_in_data(e.filename) or _in_data(getattr(e, 'filename2', None))):
                 return 'data_folder_denied'
         e = e.__cause__ or e.__context__
     return None

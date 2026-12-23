@@ -10830,5 +10830,7 @@
 "Save Garage couldn’t write them to this computer, so they go when you close it.": "Save Garage 无法把它们写入这台电脑，关闭后就会消失。",
 "Shared by players, with this person’s own body": "由玩家分享，带有此人的身体",
 "Players say the game drops the second grades after a ScooterBrothers call, and that one grade of each (3 of 3) is the setup that stays.": "玩家反映，通过 ScooterBrothers 叫车后游戏会去掉第二级，每种只装一级（3/3）的配置才会保留。",
-"This is the code of a version (a colour or style) of other pieces, not a piece itself. Type the piece’s own hash, then pick the version in the box that appears.": "这是其他部件某个版本（颜色或样式）的代码，不是部件本身。请输入部件自己的哈希，然后在出现的框中选择版本。"
+"This is the code of a version (a colour or style) of other pieces, not a piece itself. Type the piece’s own hash, then pick the version in the box that appears.": "这是其他部件某个版本（颜色或样式）的代码，不是部件本身。请输入部件自己的哈希，然后在出现的框中选择版本。",
+"While Lucia wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "当 Lucia 使用这里的外观或服装时，请不要在游戏中捡帽子或眼镜。游戏可能占用它们所需的位置，下次重启后部分部件会消失。请保留一份正常存档的副本。",
+"While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "当 Jason 使用这里的外观或服装时，请不要在游戏中捡帽子或眼镜。游戏可能占用它们所需的位置，下次重启后部分部件会消失。请保留一份正常存档的副本。"
 }

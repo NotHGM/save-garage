@@ -623,7 +623,7 @@ class _Plan:
         (ONE VEST ROW): the game keeps exactly one vest at slotid_wardrobe_armor_torso and treats its colour as
         permanent (player.py, issue #95), so a second one written there reverts the worn colour to black on load."""
         st = self.st
-        return (any(r['slot'] == VEST_WORN_SLOT and r['item'] in VEST_GARMENTS for r in st.view['rows'])
+        return (any(r['slot'] == VEST_WORN_SLOT and r['item'] in VEST_ROWS for r in st.view['rows'])
                 or any(r['slot'] == VEST_WORN_SLOT and r['item'] in VEST_GARMENTS for r in self.rows))
 
     def wear(self, x):
@@ -1714,6 +1714,10 @@ VEST_GARMENTS = frozenset({J('garment_s01_armortorsomilitary_%s_000_%03d' % (g, 
 # (outfits.owned_only): an outfit never adds one to the wardrobe (outfits.py, outfiteditor.py), as a vest Lucia hadn't
 # bought hid her Cartel Heist (1.57.0). Remove body armour takes them out with the rest (VEST_GARMENTS).
 OWNER_ONLY = VEST_GARMENTS
+# 1.69.0 (GitHub #778): _005 to _008 are the same vest again in Black, Brown, Brown Camo and Earthy Green. A save can hold
+# them at the vest's own row beside the four above, and Remove body armour refused all of that character's vests over
+# them. They are taken out with the rest; the Wardrobe doesn't offer them.
+VEST_ROWS = VEST_GARMENTS | {J('garment_s01_armortorsomilitary_%s_000_%03d' % (g, v)) for g in ('fr1', 'mr1') for v in (5, 6, 7, 8)}
 VEST_SLOTS = frozenset(J(n) for n in ('slotid_wardrobe_armor_torso', 'slotid_locker_armor_01', 'slotid_locker_armor_02',
                                       'slotid_locker_armor_03'))
 VEST_WORN_SLOT = J('slotid_wardrobe_armor_torso')
@@ -1742,7 +1746,7 @@ def _vest_plan(inv, who):
     parents_in_use = {r['parent_guid'] for r in v['rows'] if r['parent_guid'] != r['guid']}
     rows = []
     for r in v['rows']:
-        vest = r['item'] in VEST_GARMENTS
+        vest = r['item'] in VEST_ROWS
         if not vest and r['slot'] not in VEST_SLOTS:
             continue
         if not vest or r['list'] != 4 or r['guid'] in parents_in_use:

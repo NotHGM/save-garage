@@ -10827,5 +10827,7 @@
 "Save Garage couldn’t write them to this computer, so they go when you close it.": "Save Garage はこのパソコンに書き込めなかったため、閉じると消えます。",
 "Shared by players, with this person’s own body": "プレイヤーが共有、この人物の体つき",
 "Players say the game drops the second grades after a ScooterBrothers call, and that one grade of each (3 of 3) is the setup that stays.": "ScooterBrothers で呼び出すとゲームが 2 段階目を外し、各 1 段階（3 個中 3 個）の構成なら残るとプレイヤーから報告されています。",
-"This is the code of a version (a colour or style) of other pieces, not a piece itself. Type the piece’s own hash, then pick the version in the box that appears.": "これは他のパーツのバージョン（色やスタイル）のコードで、パーツそのものではありません。パーツ自体のハッシュを入力し、表示されるボックスでバージョンを選んでください。"
+"This is the code of a version (a colour or style) of other pieces, not a piece itself. Type the piece’s own hash, then pick the version in the box that appears.": "これは他のパーツのバージョン（色やスタイル）のコードで、パーツそのものではありません。パーツ自体のハッシュを入力し、表示されるボックスでバージョンを選んでください。",
+"While Lucia wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "Lucia がここの外見や服を使っている間は、ゲーム内で帽子や眼鏡を拾わないでください。必要な場所をゲームが使ってしまい、次の再起動後にパーツが消えることがあります。うまく動いているセーブのコピーを残してください。",
+"While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "Jason がここの外見や服を使っている間は、ゲーム内で帽子や眼鏡を拾わないでください。必要な場所をゲームが使ってしまい、次の再起動後にパーツが消えることがあります。うまく動いているセーブのコピーを残してください。"
 }
