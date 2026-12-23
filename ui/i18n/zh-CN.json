@@ -10763,5 +10763,7 @@
 "front": "前",
 "This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "这个代码看起来不完整。物品代码是 8 位十六进制数字，带不带 0x 都可以，例如 0x0DB60FAF。请检查你是否复制了完整的代码。",
 "That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "这个数字是队列的人数，而你不在队列里：GarlicSaves 会限制单个登录可以请求的数量，你的登录已达到这个上限。限制会自动解除，之后 Save Garage 会继续。",
-"Waiting for GarlicSaves’ limit to pass": "正在等待 GarlicSaves 的限制解除"
+"Waiting for GarlicSaves’ limit to pass": "正在等待 GarlicSaves 的限制解除",
+"The save couldn’t get out of this computer": "存档没能从这台电脑发出去",
+"This computer reached GarlicSaves, but sending the save got stuck here and gave up. A VPN, an antivirus, a firewall or the network can cause this. It isn’t your PS5 or your GarlicSaves account. Your saves are safe on this computer.": "这台电脑已连接到 GarlicSaves，但发送存档时卡在了这里，随后中止。VPN、杀毒软件、防火墙或网络都可能导致这种情况。问题不在你的 PS5，也不在你的 GarlicSaves 账号。你的存档安全地保存在这台电脑上。"
 }

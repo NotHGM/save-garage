@@ -10760,5 +10760,7 @@
 "front": "أمامي",
 "This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "يبدو هذا الرمز غير مكتمل. يتكوّن رمز العنصر من 8 خانات ست عشرية، مع 0x أو بدونها، مثل 0x0DB60FAF. تأكد من أنك نسخت الرمز كاملًا.",
 "That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "هذا العدد يخص قائمة الانتظار، وأنت لست فيها: يحدّ GarlicSaves من مقدار ما يمكن أن يطلبه تسجيل دخول واحد، وقد بلغ تسجيل دخولك هذا الحد. يزول الحد من تلقاء نفسه، ثم يتابع Save Garage.",
-"Waiting for GarlicSaves’ limit to pass": "في انتظار زوال حدّ GarlicSaves"
+"Waiting for GarlicSaves’ limit to pass": "في انتظار زوال حدّ GarlicSaves",
+"The save couldn’t get out of this computer": "لم يتمكن الحفظ من مغادرة هذا الكمبيوتر",
+"This computer reached GarlicSaves, but sending the save got stuck here and gave up. A VPN, an antivirus, a firewall or the network can cause this. It isn’t your PS5 or your GarlicSaves account. Your saves are safe on this computer.": "وصل هذا الكمبيوتر إلى GarlicSaves، لكن إرسال الحفظ توقف هنا ثم انتهت المهلة. قد يكون السبب VPN أو برنامج مكافحة فيروسات أو جدار حماية أو الشبكة. السبب ليس PS5 الخاص بك ولا حسابك في GarlicSaves. ملفات الحفظ بأمان على هذا الكمبيوتر."
 }

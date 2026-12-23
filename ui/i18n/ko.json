@@ -10760,5 +10760,7 @@
 "front": "전륜",
 "This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "이 코드는 완전하지 않은 것 같아요. 아이템 코드는 16진수 8자리이고, 0x0DB60FAF처럼 0x를 붙여도 되고 빼도 돼요. 코드를 전부 복사했는지 확인하세요.",
 "That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "이 숫자는 대기열의 수이고, 내 요청은 그 대기열에 없어요. GarlicSaves는 로그인 하나가 요청할 수 있는 양을 제한하는데, 내 로그인이 그 한도에 도달했어요. 제한은 저절로 풀리고, 그러면 Save Garage가 계속해요.",
-"Waiting for GarlicSaves’ limit to pass": "GarlicSaves 제한이 풀리길 기다리는 중이에요"
+"Waiting for GarlicSaves’ limit to pass": "GarlicSaves 제한이 풀리길 기다리는 중이에요",
+"The save couldn’t get out of this computer": "세이브가 이 컴퓨터에서 나가지 못했어요",
+"This computer reached GarlicSaves, but sending the save got stuck here and gave up. A VPN, an antivirus, a firewall or the network can cause this. It isn’t your PS5 or your GarlicSaves account. Your saves are safe on this computer.": "이 컴퓨터는 GarlicSaves에 연결됐지만, 세이브 전송이 여기서 멈춰 중단됐어요. VPN, 백신, 방화벽 또는 네트워크가 원인일 수 있어요. PS5나 GarlicSaves 계정 문제는 아니에요. 세이브는 이 컴퓨터에 안전하게 있어요."
 }

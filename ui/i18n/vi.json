@@ -10760,5 +10760,7 @@
 "front": "trước",
 "This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Mã này có vẻ chưa đầy đủ. Mã mặt hàng gồm 8 chữ số thập lục phân, có hoặc không có 0x, ví dụ 0x0DB60FAF. Hãy kiểm tra xem bạn đã sao chép toàn bộ mã chưa.",
 "That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "Con số đó là của hàng đợi, và bạn không ở trong đó: GarlicSaves giới hạn lượng yêu cầu của mỗi lần đăng nhập, và lần đăng nhập của bạn đã đạt giới hạn này. Giới hạn sẽ tự hết, sau đó Save Garage tiếp tục.",
-"Waiting for GarlicSaves’ limit to pass": "Đang chờ hết giới hạn của GarlicSaves"
+"Waiting for GarlicSaves’ limit to pass": "Đang chờ hết giới hạn của GarlicSaves",
+"The save couldn’t get out of this computer": "Bản lưu không thể rời khỏi máy tính này",
+"This computer reached GarlicSaves, but sending the save got stuck here and gave up. A VPN, an antivirus, a firewall or the network can cause this. It isn’t your PS5 or your GarlicSaves account. Your saves are safe on this computer.": "Máy tính này đã kết nối được với GarlicSaves, nhưng việc gửi bản lưu bị kẹt ở đây và đã dừng. VPN, phần mềm diệt virus, tường lửa hoặc mạng có thể gây ra điều này. Không phải do PS5 hay tài khoản GarlicSaves của bạn. Bản lưu của bạn vẫn an toàn trên máy tính này."
 }

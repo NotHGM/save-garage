@@ -10760,5 +10760,7 @@
 "front": "вперёд",
 "This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Похоже, код неполный. Код предмета состоит из 8 шестнадцатеричных цифр, с 0x или без, например 0x0DB60FAF. Проверь, что код скопирован целиком.",
 "That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "Это число относится к очереди, а тебя в ней нет: GarlicSaves ограничивает, сколько может запросить один вход, и твой достиг этого лимита. Он снимется сам, и Save Garage продолжит.",
-"Waiting for GarlicSaves’ limit to pass": "Ждём снятия лимита GarlicSaves"
+"Waiting for GarlicSaves’ limit to pass": "Ждём снятия лимита GarlicSaves",
+"The save couldn’t get out of this computer": "Сохранение не смогло уйти с этого компьютера",
+"This computer reached GarlicSaves, but sending the save got stuck here and gave up. A VPN, an antivirus, a firewall or the network can cause this. It isn’t your PS5 or your GarlicSaves account. Your saves are safe on this computer.": "Компьютер связался с GarlicSaves, но отправка сохранения застряла здесь и прервалась. Причиной может быть VPN, антивирус, брандмауэр или сеть. Дело не в твоей PS5 и не в аккаунте GarlicSaves. Твои сохранения в безопасности на этом компьютере."
 }

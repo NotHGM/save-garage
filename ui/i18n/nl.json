@@ -10760,5 +10760,7 @@
 "front": "voor",
 "This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Deze code lijkt niet compleet. Een itemcode heeft 8 hexadecimale tekens, met of zonder 0x, zoals 0x0DB60FAF. Controleer of je de hele code hebt gekopieerd.",
 "That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "Dat aantal is de wachtrij, en daar sta jij niet in: GarlicSaves beperkt hoeveel één aanmelding kan vragen, en die van jou heeft die limiet bereikt. Dat gaat vanzelf voorbij, en dan gaat Save Garage verder.",
-"Waiting for GarlicSaves’ limit to pass": "Wacht tot de limiet van GarlicSaves voorbij is"
+"Waiting for GarlicSaves’ limit to pass": "Wacht tot de limiet van GarlicSaves voorbij is",
+"The save couldn’t get out of this computer": "De save kwam niet uit deze computer",
+"This computer reached GarlicSaves, but sending the save got stuck here and gave up. A VPN, an antivirus, a firewall or the network can cause this. It isn’t your PS5 or your GarlicSaves account. Your saves are safe on this computer.": "Deze computer bereikte GarlicSaves, maar het verzenden van de save bleef hier steken en werd afgebroken. Een VPN, een virusscanner, een firewall of het netwerk kan dit veroorzaken. Het ligt niet aan je PS5 of je GarlicSaves-account. Je saves staan veilig op deze computer."
 }

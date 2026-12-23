@@ -1468,6 +1468,12 @@
   const GS_UP_SILENT = {title: 'GarlicSaves is up, but this request got no answer',
     why: 'Save Garage reached GarlicSaves a moment ago, so this computer is online and GarlicSaves is up. This request got no answer in time: GarlicSaves may be very busy. Your saves are safe on this computer.',
     steps: ['Wait a minute.', 'Try again.']};
+  // 1.69.0 (Discord, lacestrawberry: five days of tries, Priority bought): Windows' curl connected and could not hand over
+  // the save ("schannel: timed out sending data (bytes sent: 0)"). "GarlicSaves may be very busy" sent her waiting for nothing
+  const GS_STUCK_RE = /timed out sending data/;
+  const GS_STUCK = {title: 'The save couldn’t get out of this computer',
+    why: 'This computer reached GarlicSaves, but sending the save got stuck here and gave up. A VPN, an antivirus, a firewall or the network can cause this. It isn’t your PS5 or your GarlicSaves account. Your saves are safe on this computer.',
+    steps: ['Turn off a VPN or proxy if you use one.', 'Turn off HTTPS scanning in your antivirus, if it has it.', 'Or try another network, such as your phone’s hotspot.', 'Try again.']};
   const GS_UP = {
     garlic_unavailable: {title: 'GarlicSaves is up, but this request failed',
       why: 'GarlicSaves answered this request with a server error, but it is up and its workers are online, so this was most likely a short problem on its side. Your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
@@ -1503,6 +1509,7 @@
     // or null for not known), else from state.garlic
     const gs = GS_CODES.includes(raw) ? (ctx.garlicStats !== undefined ? ctx.garlicStats : gsNow()) : null;
     if (gs && gs.ok !== false) gsCard(p, code, gs, ctx.priority !== undefined ? (ctx.priority === null ? null : ctx.priority === true) : gsPrioOf());
+    if (raw === 'garlic_unreachable' && GS_STUCK_RE.test(e.detail || '')) { p.title = GS_STUCK.title; p.why = GS_STUCK.why; p.steps = [...GS_STUCK.steps]; }
     if (LIMIT_CODES_PB.includes(raw) && e.until) {
       const left = Math.ceil((e.until * 1000 - Date.now()) / 60000);
       if (left > 1) { p.why = `GarlicSaves is limiting your sign-in for about ${left} minutes. It affects only your sign-in and lifts by itself. Try again after that. Your saves are safe on this computer.`; p.steps = ['Wait until then.', 'Try again.']; }

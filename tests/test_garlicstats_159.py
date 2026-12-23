@@ -316,6 +316,17 @@ class PageAsks(unittest.TestCase):
         self.assertIn("gsLine(undefined, q.status === 'limited')", JS)
         self.assertIn("q.status === 'limited' ? 'Waiting for GarlicSaves’ limit to pass'", JS)
 
+    def test_a_save_that_cannot_leave_the_computer_is_not_a_busy_garlicsaves(self):
+        # 1.69.0 (Discord, 23 Dec): Windows' curl connected, then could not send a byte
+        out = pc.node("""const gs = %s, card = detail => problemOf({code: 'garlic_unreachable', detail}, {garlicStats: gs, priority: true});
+          console.log(JSON.stringify([card('network: curl: (28) schannel: timed out sending data (bytes sent: 0)'),
+            card('network: curl: (28) Operation timed out')]));""" % json.dumps({**STATS, 'closed': False}))
+        stuck, plain = out
+        self.assertEqual(stuck['title'], 'The save couldn’t get out of this computer')
+        self.assertNotIn('busy', stuck['why'])
+        self.assertIn('Or try another network, such as your phone’s hotspot.', stuck['steps'])
+        self.assertEqual(plain['title'], 'GarlicSaves is up, but this request got no answer')
+
     def test_a_failure_shows_what_it_did_before(self):
         out = self.run_page("""globalThis.answer = () => Promise.reject(new Error('request_failed'));
           (async () => { gsWant(true); console.log(JSON.stringify({asked, line: await later(() => gsLine()),

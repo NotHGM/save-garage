@@ -10760,5 +10760,7 @@
 "front": "dianteira",
 "This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Este código parece incompleto. Um código de item tem 8 dígitos hexadecimais, com ou sem 0x, como 0x0DB60FAF. Confira se você copiou o código inteiro.",
 "That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "Esse número é o da fila, e você não está nela: o GarlicSaves limita quanto um login pode pedir, e o seu chegou a esse limite. Ele passa sozinho, e então o Save Garage continua.",
-"Waiting for GarlicSaves’ limit to pass": "Esperando o limite do GarlicSaves passar"
+"Waiting for GarlicSaves’ limit to pass": "Esperando o limite do GarlicSaves passar",
+"The save couldn’t get out of this computer": "O save não conseguiu sair deste computador",
+"This computer reached GarlicSaves, but sending the save got stuck here and gave up. A VPN, an antivirus, a firewall or the network can cause this. It isn’t your PS5 or your GarlicSaves account. Your saves are safe on this computer.": "Este computador alcançou o GarlicSaves, mas o envio do save travou aqui e foi interrompido. Uma VPN, um antivírus, um firewall ou a rede podem causar isso. Não é o seu PS5 nem a sua conta do GarlicSaves. Seus saves estão seguros neste computador."
 }
