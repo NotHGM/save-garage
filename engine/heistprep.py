@@ -56,7 +56,7 @@ MONTY'S INTEL (#13, patriktokos' finding, checked 8 Dec 2026)
     finale requirement names it, so nothing on the board waits for it: The Cartel Heist's script reads it.
   * The Cartel Heist's lines branch on Monty: "Rookie, lock boxes. Diamonds and bearer bonds." with his intel, and "Okay,
     it's hit and hope on these boxes since we didn't get shit from Monterossa." / "...someone fed our source to a gator."
-    without it. Whether it also changes the vault time (patriktokos' 34 to 38 s with no chime) isn't in the data.
+    without it. The vault time isn't in the data; on a PS5 it did change (see RISK).
   * Order: the game reads these lists by membership (the same unlocks appear in different orders across playthroughs,
     e.g. 82a7d7b1 before or after The Missing Link's four, the towers in any order), so the place doesn't decide it. The
     fix still writes it where the game does, right after d27a069b, as one {cab3254f, fa0ce8b8} record (never under
@@ -69,9 +69,9 @@ WHEN MONTY'S INTEL IS OFFERED ('intel': 'canAdd')
 
 RISK: experimental. PS5 round-trip confirmed (patriktokos, GitHub #13, PS5 system software 14.40, game 1.003.001):
 a save with the fa0ce8b8 record added loaded and the mission completed, so the single story-record edit survives the
-send-back and loads in game on 14.40. Still unconfirmed: whether the finale's timer reads a tower added this way, and
-whether adding Monty's intel changes the vault time (patriktokos saw 34 to 38 s with no chime, not in the data). Kept
-experimental for those finale effects, not for the round-trip itself.
+send-back and loads in game on 14.40. The same run gave the chime and 55 s in the vault, against 34 to 38 s and no
+chime before the record was added (one player; the game was also updated to 1.003.001 between the two runs). Still
+unconfirmed: whether the finale's timer reads a tower added this way, and either edit on an Xbox. Kept experimental.
 """
 import json
 

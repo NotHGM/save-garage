@@ -239,7 +239,7 @@ class Page(unittest.TestCase):
     EN = ['Monty’s intel (vault time)', 'Story fix for The Missing Link.',
           'If Monty died before he answered Raul’s questions, the save has no record of his intel, and The Cartel Heist plays without it: the crew has to guess which lockboxes to open.',
           'Adds his intel the way the game records it, right after The Missing Link.',
-          'Whether it also gives the vault its extra time isn’t known yet.', 'This save already has Monty’s intel.',
+          'One player tried it on a PS5: the vault gave 55 seconds instead of 34 to 38.', 'Keep a copy of your save.', 'This save already has Monty’s intel.',
           'His intel only matters before its finale.', 'Monty’s intel can only be added after The Missing Link and before the finale.',
           'The Missing Link isn’t done yet in this save.',
           'Play it first: if Monty answers all of Raul’s questions, the game records his intel itself.',

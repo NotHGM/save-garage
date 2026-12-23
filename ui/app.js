@@ -27482,7 +27482,7 @@
                         not_active: ['The bank heist isn’t under way in this save.', 'Monty’s intel can only be added after The Missing Link and before the finale.'],
                         no_missing_link: ['The Missing Link isn’t done yet in this save.', 'Play it first: if Monty answers all of Raul’s questions, the game records his intel itself.'],
                         out_of_step: ['This save’s record of Monty’s intel isn’t laid out the way the game writes it, so it’s left alone.', '']};
-  const HP_INTEL_HELP = 'Story fix for The Missing Link. If Monty died before he answered Raul’s questions, the save has no record of his intel, and The Cartel Heist plays without it: the crew has to guess which lockboxes to open. Adds his intel the way the game records it, right after The Missing Link. Only before the finale. Whether it also gives the vault its extra time isn’t known yet. Experimental: not tested on a PS5, so keep a backup of your save.';
+  const HP_INTEL_HELP = 'Story fix for The Missing Link. If Monty died before he answered Raul’s questions, the save has no record of his intel, and The Cartel Heist plays without it: the crew has to guess which lockboxes to open. Adds his intel the way the game records it, right after The Missing Link. Only before the finale. One player tried it on a PS5: the vault gave 55 seconds instead of 34 to 38. Keep a copy of your save.';
   function heistIntel(s, C, exp) {
     const I = C.intel;
     if (!I) return '';

@@ -24,6 +24,7 @@ import assetcache
 import pagecheck
 import assetgrant
 import keepawake
+import bootstrap
 
 MAX_RECOVERY = 32 * 1024 * 1024
 # secapp-160: the largest request body taken at all (the biggest upload is encsave.MAX_UPLOAD, 192 MiB), and the largest
@@ -11886,13 +11887,50 @@ class watch_slow:
         return False
 
 
-def already_running():
+def already_running(wait=2):
+    """Whether a Save Garage answers on PORT within `wait` seconds."""
     import urllib.request
     try:
         op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         req = urllib.request.Request('http://127.0.0.1:%d/api/state' % PORT, headers={'X-SaveGarage-Token': TOKEN} if TOKEN else {})
-        with op.open(req, timeout=2) as r:
+        with op.open(req, timeout=wait) as r:
             return 'titles' in json.loads(r.read().decode('utf-8'))
+    except Exception:
+        return False
+
+
+SLOW_COPY = 15      # seconds a Save Garage that already has the port gets to answer before this start stops waiting for it
+
+
+def spare_port():
+    """hungcopy-169: another port for this start when PORT is taken and what has it doesn't answer: a Save Garage that
+    hangs, or another program. Windows lets a second server listen on a taken port (HTTPServer sets SO_REUSEADDR), so
+    until 1.68.0 every new start there shared the port with the copy that hung, the browser kept reaching that one and
+    the page stayed black however often Save Garage was started again (Discord, 23 Dec 2026, "8 hours loading"). None
+    when nothing near PORT is free."""
+    for port in range(PORT + 1, PORT + 17):
+        if bootstrap.port_free('127.0.0.1', port):
+            return port
+    return None
+
+
+def keep_console_live():
+    """hungcopy-169: the Windows zip runs in a console window, where a click starts selecting text (Quick Edit) and
+    Windows then stops the program at its next line of output, until a key is pressed: the page loads forever. Turns
+    Quick Edit off for this window. The window's menu (Edit, Mark) still copies text. Whether it was changed."""
+    if os.name != 'nt':
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k = ctypes.WinDLL('kernel32', use_last_error=True)
+        k.GetStdHandle.argtypes, k.GetStdHandle.restype = [wintypes.DWORD], wintypes.HANDLE
+        k.GetConsoleMode.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        k.SetConsoleMode.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        h, mode = k.GetStdHandle(0xFFFFFFF6), wintypes.DWORD()              # STD_INPUT_HANDLE (-10)
+        if not h or not k.GetConsoleMode(h, ctypes.byref(mode)) or not mode.value & 0x40:
+            return False                                                    # no console, or Quick Edit is off already
+        return bool(k.SetConsoleMode(h, mode.value & ~0x40 | 0x80))         # ENABLE_QUICK_EDIT_MODE, ENABLE_EXTENDED_FLAGS
     except Exception:
         return False
 
@@ -11966,12 +12004,27 @@ def say_log(msg):
 
 
 def main():
+    global PORT
+    keep_console_live()
     url = 'http://%s:%d' % (BIND if BIND not in ('', '0.0.0.0') else '127.0.0.1', PORT)
     open_ui = (DESKTOP or '--open' in sys.argv) and not os.environ.get('SAVEGARAGE_NO_BROWSER')
     if already_running():                       # already running: just open the page again
         if open_ui:
             open_browser(url)
         return
+    # hungcopy-169: only where this start opens the page itself and nobody chose the port (not the desktop apps, which
+    # pick their own, and not Restart now, whose page waits at the old address)
+    if open_ui and not TOKEN and BIND == '127.0.0.1' and not os.environ.get('SAVEGARAGE_PORT') \
+            and not bootstrap.port_free('127.0.0.1', PORT):
+        if already_running(wait=SLOW_COPY):     # only slow: its page is the one to open
+            open_browser(url)
+            return
+        port = spare_port()
+        if port:
+            print('Port %d is taken by a Save Garage that no longer answers, or by another program. This one uses port %d. '
+                  'Restarting the computer closes the old one.' % (PORT, port), flush=True)
+            PORT, url = port, 'http://127.0.0.1:%d' % port
+            os.environ['SAVEGARAGE_PORT'] = str(port)       # Restart now comes back at the same address
     try:
         DATA.mkdir(parents=True, exist_ok=True)
     except OSError as e:                        # 1.69.0 (GitHub #678): a file or a dead link where the folder belongs
