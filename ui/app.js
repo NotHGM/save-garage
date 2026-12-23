@@ -11660,10 +11660,12 @@
   // A pasted code is checked strictly (1.59.1): a string of at most CL_CODE_MAX characters, the SGBODY1- prefix, 8 hex
   // digits per kit, no more kits than there are sliders, every kit one the table offers (so its control is a known
   // slider and its amount one of that slider's, within -1.0 to +1.0), each control once. Anything else: null, no throw.
-  const CL_CODE_MAX = 8 + 64 * 9;
+  // 1.69.0: a code copied out of a chat comes with line breaks or spaces in it, or a letter O typed for a zero (which no
+  // hex digit is). Both are put right first; the rest is as strict as before.
+  const CL_CODE_MAX = 8 + 64 * 9, CL_CODE_TYPED = CL_CODE_MAX + 128;   // what the box takes: the code with its breaks
   function clShapeRead(R, text) {
-    if (typeof text !== 'string' || text.length > CL_CODE_MAX + 64) return null;
-    const t = text.trim();
+    if (typeof text !== 'string' || text.length > CL_CODE_TYPED) return null;
+    const t = text.replace(/\s+/g, '').replace(/^(SGBODY1-)(.*)$/i, (_, head, kits) => head + kits.replace(/o/gi, '0'));
     if (t.length > CL_CODE_MAX) return null;
     const m = /^SGBODY1-([0-9a-f]{8}(?:\.[0-9a-f]{8})*)$/i.exec(t);
     if (!m) return null;
@@ -11721,7 +11723,7 @@
       <p class="note">${esc(who === 'jason' ? 'The game’s own body controls for Jason: weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body he has, his own or a look’s. A slider you don’t touch leaves that part as it is.'
         : 'The game’s own body controls for Lucia: chest, butt, hips, and weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body she has, her own or a look’s. A slider you don’t touch leaves that part as it is.')}</p>
       <div class="row cl-back">${open ? '' : `<button type="button" class="btn small" data-act="cl-sl-open" data-who="${who}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Show the sliders')}</span></button>`}${state}${reset}${wipe}</div>
-      ${open && !full ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_MAX}" ${on ? '' : 'disabled'}>
+      ${open && !full ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_TYPED}" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>` : ''}
       ${open ? `<p class="note cl-sl-scale">${esc(CL_SL_SCALE)}</p>${full && S.wd.body3d ? `<div class="b3d-filters">${B3_REGIONS.map(r => `<button type="button" class="btn small quiet" data-act="bs-region" data-b3d-region="${r}">${esc(T(r))}</button>`).join('')}</div>` : ''}<div class="cl-sl-list">${rows}</div><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
   }
@@ -12833,7 +12835,7 @@
   // Paste a body code, at the top of the section: the box Character looks' "Use this code" and "Copy my body code" read
   // and fill (#cl-sl-code-<who>); a code from Find a feature waits in it (S.wd.bsTyped, findPaste), never used by itself
   const bsCode = (who, on) => `<div class="bs-code"><div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Paste a body code')}</label>
-        <input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_MAX}" value="${esc(S.wd.bsTyped || '')}" aria-describedby="bs-code-d" ${on ? '' : 'disabled'}>
+        <input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_TYPED}" value="${esc(S.wd.bsTyped || '')}" aria-describedby="bs-code-d" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>
       <p class="note" id="bs-code-d">${esc('A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.')}</p></div>`;
   // the approximate 3D preview's entry and host (GitHub #465; the real body is loaded and shaped by b3dSync through

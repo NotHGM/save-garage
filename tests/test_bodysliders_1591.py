@@ -214,6 +214,24 @@ console.log(JSON.stringify({out, code, back: A.clShapeRead(R, code), max: A.CL_C
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class Code(unittest.TestCase):
+    def test_a_code_copied_out_of_a_chat(self):
+        """1.69.0: line breaks and spaces inside the code, and a letter O for a zero, are put right."""
+        cv, wb = kit('Chest: volume', 1.0), kit('Weight: butt', -0.5)
+        zero = next(o[1] for x in L.SLIDERS for o in x['opts'] if '0' in o[1])
+        cases = ['SGBODY1-%s.\n%s' % (cv, wb), 'SGBODY1-%s\n .%s %s' % (cv, wb[:4], wb[4:]), 'SGBODY1-%s' % zero.replace('0', 'O'), 'SGBODY1-%s' % zero]
+        with tempfile.TemporaryDirectory() as d:
+            files = {n: os.path.join(d, n) for n in ('sl.json', 'cases.json')}
+            for n, v in (('sl.json', {'sliders': L.SLIDERS}), ('cases.json', cases)):
+                with open(files[n], 'w') as fh:
+                    json.dump(v, fh)
+            r = nodescript.run(['node', '-e', CODE_JS, str(ROOT / 'ui' / 'app.js'), files['sl.json'], files['cases.json']], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)['out']
+        self.assertEqual(sorted(out[0].values()), sorted([cv, wb]))
+        self.assertEqual(out[1], out[0])
+        self.assertTrue(out[2])
+        self.assertEqual(out[2], out[3])
+
     def test_reader(self):
         cv, wb = kit('Chest: volume', 1.0), kit('Weight: butt', -0.5)
         other = kit('Chest: volume', 0.5)
@@ -244,7 +262,7 @@ class Code(unittest.TestCase):
         self.assertEqual(r['back'], {s['id']: s['opts'][-1][1] for s in L.SLIDERS})     # every slider: a code, and back
         self.assertLessEqual(len(r['code']), r['max'])
         self.assertEqual(r['empty'], '')
-        self.assertIn('maxlength="${CL_CODE_MAX}"', APP)
+        self.assertIn('maxlength="${CL_CODE_TYPED}"', APP)                # 1.69.0: with room for a chat's line breaks
 
 
 PAGE_JS = r"""
