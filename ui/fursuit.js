@@ -282,10 +282,10 @@ export function create(root, host) {
   const chip = c => `<span class="fs-chip" style="--c:${c}" aria-hidden="true"></span>`;
   function panel() {
     const R = host.read(), on = host.exp(), x = now(), p = ui.part, v = x.parts[p], staged = !!pick(), dis = on ? '' : ' disabled';
-    if (!R) return `<div class="callout">${esc(T('The outfit he has on can’t be read in this save.'))}</div>`;
+    if (!R) return `<div class="callout" data-whole>${esc(T('The outfit he has on can’t be read in this save.'))}</div>`;
     const why = {no_active_outfit: 'Jason is wearing one of his saved outfits in this save. In the game, change any one piece of his clothes, save, and open the save again.',
       npc_look_on: 'Jason is dressed as another character in this save. Put his own look back first (NPC swap).', looks_layout: 'The outfit he has on can’t be read in this save.'}[R.problem];
-    if (!R.on) return `<div class="callout" role="note">${esc(T(why || 'The outfit he has on can’t be read in this save.'))}</div>`;
+    if (!R.on) return `<div class="callout" role="note" data-whole>${esc(T(why || 'The outfit he has on can’t be read in this save.'))}</div>`;
     const kit = kitOf(p, v), places = placesOf(kit), rows = shown(x.parts, p);
     if (ui.zone >= places.length) ui.zone = 0;
     const at = rows?.[ui.zone], sel = v?.rows ? at : -1;

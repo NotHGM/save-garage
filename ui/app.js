@@ -2689,8 +2689,10 @@
     // key-busy: the Send back step's "don't delete your PS5 save yet" is never folded (1.56.0). 1.57.1 (Discord,
     // .pedro22.: "where is the box"): nor is a callout with a tick box in it (the Send back step's "I understand", which
     // the Send button waits for, was folded under a one-line summary whenever another warning was on the page) or the
-    // "Your save is ready to send" card (a good news status, not a warning)
-    const list = $$('.callout', main).filter(el => !el.matches('.info, .ok, [role="alert"], .key-busy, [data-send-safe], [data-send-prep]') && !el.querySelector('input[type="checkbox"], input[type="radio"]') && !el.closest('details, .wdx-root, [data-job], [data-stall], [data-fw-check], [data-pick-msg], .job, .help-groups, .pending, dialog') && el.getClientRects().length);
+    // "Your save is ready to send" card (a good news status, not a warning). 1.69.0 (Discord, baneofvader: "no color
+    // editing options are appearing"): nor is one that stands where a whole part would be ([data-whole]) and says how to
+    // get it; folded, only "Jason is wearing one of his saved outfits" was left of the Fursuit part, not what to do
+    const list = $$('.callout', main).filter(el => !el.matches('.info, .ok, [role="alert"], [data-whole], .key-busy, [data-send-safe], [data-send-prep]') && !el.querySelector('input[type="checkbox"], input[type="radio"]') && !el.closest('details, .wdx-root, [data-job], [data-stall], [data-fw-check], [data-pick-msg], .job, .help-groups, .pending, dialog') && el.getClientRects().length);
     if (list.length < 2) return;
     const rank = el => el.matches('.danger, .signin-first') ? 0 : 1;
     const keep = list.reduce((a, b) => rank(b) < rank(a) ? b : a);

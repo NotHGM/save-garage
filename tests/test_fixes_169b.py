@@ -246,5 +246,14 @@ class EveryLanguage(unittest.TestCase):
                 self.assertEqual(sorted(re.findall(r'\{\d\}', d[k])), sorted(re.findall(r'\{\d\}', k)), (f.name, k))
 
 
+class FursuitSaysWhatToDo(unittest.TestCase):
+    """Discord, baneofvader: "no color editing options are appearing". The message that stands where the colours would be
+    was folded to its first sentence, so what to do about it was hidden."""
+    def test_never_folded(self):
+        fs = (UI.parent / 'fursuit.js').read_text('utf-8')
+        self.assertIn('if (!R.on) return `<div class="callout" role="note" data-whole>', fs)
+        self.assertIn('[data-whole], .key-busy', UI.read_text('utf-8'))
+
+
 if __name__ == '__main__':
     unittest.main()
