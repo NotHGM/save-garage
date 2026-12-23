@@ -12740,7 +12740,7 @@
     const what = [...new Set(kinds)].map(k => esc(T(k))).join(', ') + (more ? (kinds.length ? ', ' : '') + esc(T(more === 1 ? '1 more piece' : `${nf.format(more)} more pieces`)) : '');
     const miss = o.missing.length ? `<span class="ns-wear-miss">${sign('caution')}<span>${esc(T('Not included, Save Garage has no drawing data for it:'))} ${o.missing.map(k => esc(T(NSW_KIND[k]))).join(', ')}</span></span>` : '';
     return `<li class="ns-wear-row${worn ? ' is-on' : ''}"><div class="ns-wear-txt"><strong><span data-no-i18n>${esc(o.p.name)}</span>: <span>${esc(title)}</span></strong><span class="ns-wear-what" data-no-i18n>${what}</span>${miss}${o.by ? `<span class="ns-wear-by"><span>${esc('Pieces found by')}</span> <span data-no-i18n>${esc(o.by)}</span></span>` : ''}</div>
-      <button type="button" class="btn small${worn ? '' : ' primary'}" data-act="${worn ? 'ns-wear-x' : 'ns-wear'}" data-who="${who}" data-key="${esc(o.key)}" aria-label="${esc(`${T(worn ? 'Take off' : 'Put on')}: ${o.p.name}, ${T(title)}`)}" ${on || worn ? '' : 'disabled'}>${esc(worn ? 'Take off' : 'Put on')}</button></li>`;
+      <button type="button" class="btn small${worn ? '' : ' primary'}" data-act="${worn ? 'ns-wear-x' : 'ns-wear'}" data-who="${who}" data-key="${esc(o.key)}" aria-label="${esc(`${T(worn ? 'Take off' : 'Put it on')}: ${o.p.name}, ${T(title)}`)}" ${on || worn ? '' : 'disabled'}>${esc(worn ? 'Take off' : 'Put it on')}</button></li>`;
   }
   // the outfits to show: the picked look's, the look in the save, then the search's hits, or without one the mission outfits
   function nsWearList(list, pick, nowId, q) {
