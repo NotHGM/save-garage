@@ -1472,7 +1472,8 @@ def salon_report(b):
     and 'flags', the things that don't look like a game-written save:
       several     more than one row at a slot where the game keeps one (the state that sticks the shop)
       unlisted    a row the catalogue doesn't list (taken out by the button since 1.52.0), at a hair, make-up, nail or
-                  grillz slot
+                  grillz slot. Not a hairstyle or colour the game's salon sells this character (1.69.0, GitHub #771: a
+                  ponytail and Jet Black bought in the game read as something no game-written save has)
       tattoo_left a main-list tattoo row the catalogue doesn't list: the button leaves it, as it leaves every tattoo the
                   game wrote (a character owns many: story, reward and parlour tattoos). 1.54.0 called it 'unlisted' and
                   said the button takes it out, which it never did for a tattoo (ririlicious.png, Discord, 7 Dec 2026:
@@ -1489,6 +1490,7 @@ def salon_report(b):
         _, invs = guns._inventories(fl.Save(b).text(SEC))
     except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
         return {'problem': 'items_layout', 'characters': {}}
+    import barber
     out = {}
     for who, _, nth in CHARACTERS:
         try:
@@ -1497,6 +1499,7 @@ def salon_report(b):
             out[who] = {'problem': 'items_layout'}
             continue
         parents = {r['parent_guid'] for r in v['rows'] if r['parent_guid'] != r['guid']}
+        sold = {x for by in barber.BY_ID.get(who, {}).values() for x, o in by.items() if o['source'] == 'barber'}
         slots, flags = {}, []
         for r in v['rows']:
             if r['slot'] not in SHOP_SLOTS and r['slot'] != TATTOO_SLOT:
@@ -1507,13 +1510,13 @@ def salon_report(b):
             kind = _shop_kind(r, v)
             removable = bool(kind) and r['guid'] not in parents
             row = {'item': '%08x' % r['item'], 'name': _shop_name(r['item']),
-                   'list': r['list'], 'listed': e is not None, 'removable': removable}
+                   'list': r['list'], 'listed': e is not None or '%08x' % r['item'] in sold, 'removable': removable}
             slots.setdefault('%08x' % r['slot'], []).append(row)
             if not removable and (r['slot'] != TATTOO_SLOT or r['list'] != 1):  # the game's own tattoos: many is normal
                 flags.append({'flag': 'kept', 'slot': '%08x' % r['slot'], 'item': row['item'], 'list': r['list']})
             elif r['slot'] == TATTOO_SLOT and not removable:     # never 'unlisted': the button doesn't take it out
                 flags.append({'flag': 'tattoo_left', 'slot': '%08x' % r['slot'], 'item': row['item']})
-            elif e is None:
+            elif not row['listed']:
                 flags.append({'flag': 'unlisted', 'slot': '%08x' % r['slot'], 'item': row['item']})
         for sl, rows in slots.items():
             if int(sl, 16) != TATTOO_SLOT and len(rows) > 1:

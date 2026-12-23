@@ -9351,8 +9351,8 @@
     if (!c || c.problem || !c.slots) return '';
     const flags = c.flags || [], lines = [];
     const fl = {several: f => `several: ${f.count} rows at ${SALON_SLOTS[f.slot] || f.slot} (${f.slot}); the game keeps one`,
-      unlisted: f => `unlisted: ${f.item} at ${SALON_SLOTS[f.slot] || f.slot}, not in the catalogue (the Remove button takes it out)`,
-      tattoo_left: f => `tattoo_left: ${f.item} at tattoos, not in the catalogue, so the Remove button leaves it (as it leaves the tattoos bought in the game); Clothing & style > Tattoos takes it off`,
+      unlisted: f => `unlisted: ${f.item} at ${SALON_SLOTS[f.slot] || f.slot}, not in Save Garage's own lists, which doesn't mean it is wrong (the Remove button takes it out)`,
+      tattoo_left: f => `tattoo_left: ${f.item} at tattoos, normal: the Remove button leaves it, as it leaves the tattoos bought in the game; Clothing & style > Tattoos takes it off`,
       tattoo_worn: f => `tattoo_worn: ${f.item} is worn with no row (an earlier Remove took the row and left the kit); ${f.listed ? 'the Remove button takes it off' : 'Clothing & style > Tattoos takes it off'}`,
       kept: f => `kept: ${f.item} at ${SALON_SLOTS[f.slot] || f.slot} in list ${f.list}; the Remove button can't take it out`,
       worn_not_owned: f => `worn_not_owned: ${SALON_SLOTS[f.slot] || f.slot} ${f.item} is worn but not owned (normal after Remove, until one is bought)`,
