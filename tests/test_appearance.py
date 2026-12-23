@@ -661,6 +661,7 @@ class InTheBrowser(unittest.TestCase):
                 self.assertEqual(row['open'], row['expectedOpen'])
                 self.assertLessEqual(row['overflow'], 1)
                 self.assertLessEqual(row['clipped'], 1)
+        self.assertEqual(self.M['warningFocus'], {'focused': True, 'visible': True, 'restored': True})
 
     def test_repeated_switching(self):
         self.assertLess(self.M['switching']['p95'], 100)            # ms from a choice to the page drawn with it

@@ -467,6 +467,24 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
     });
     out.wardrobeWarnings.push({ width, size, expectedOpen: open, ...layout });
   }
+  if (width === 320) {
+    // Tall sticky bars on a short screen can hide the focused action even when the text fits.
+    await pg.setViewportSize({ width, height: 568 });
+    await pg.evaluate(() => {
+      document.body.insertAdjacentHTML('afterbegin', '<header class="mast"></header><div class="edit-nav" style="height: 80vh"></div>');
+      document.querySelector('button').style.marginTop = '100vh';
+      document.body.style.paddingBottom = '100vh';
+    });
+    await pg.keyboard.press('Tab');
+    out.warningFocus = await pg.evaluate(() => {
+      const button = document.querySelector('button'), r = button.getBoundingClientRect();
+      const visible = button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      const bars = [...document.querySelectorAll('.mast, .edit-nav')];
+      const focused = document.activeElement === button;
+      button.blur();
+      return { focused, visible, restored: bars.every(el => getComputedStyle(el).top === '0px') };
+    });
+  }
   await ctx.close();
 }
 
