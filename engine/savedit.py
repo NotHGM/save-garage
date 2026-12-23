@@ -494,10 +494,6 @@ def _apply(b, edits, items0):
     if edits.get('fixInventory'):                    # first: a character's inventory repaired (invrepair.py, experimental), so the
         import invrepair                             # parts below that refuse a damaged inventory can work on the repaired one
         b, fix_log = _step('fixInventory', invrepair.apply, b, edits['fixInventory'])
-    if edits.get('gunGear'):                         # items taken out from under a gun, or a gun reset to its standard kit
-        import gungear                               # (gungear.py, GitHub #199): before the held weapons are read, so the
-        b, glog = _step('gunGear', gungear.apply, b, edits['gunGear'])   # rest of the edit must keep what is left
-        fix_log += glog
     import guns                                      # every weapon, kit and part the characters hold (after a repair), so the
     held = guns.held_weapons(b)                      # edit can be refused if any of them would be gone afterwards
     import npcdress                                  # 1.60.0 (npcdress): an NPC look the save has on, its pieces in the worn
@@ -515,6 +511,13 @@ def _apply(b, edits, items0):
         except Exception as e:                       # a path that no longer exists, for example
             raise SaveError('stale_item') from e
         log += rlog
+    if edits.get('gunGear'):                         # items taken out from under a gun, or a gun reset to its standard kit
+        import gungear                               # (gungear.py, GitHub #199). 1.69.0 (GitHub #666): after the ammo and
+        if not edits.get('raw'):                     # money edits, whose rows moved when these went first (save_stale_item);
+            guns.check_kept(held, guns.held_weapons(b), strict=False)    # so the weapons are checked up to here,
+        b, glog = _step('gunGear', gungear.apply, b, edits['gunGear'])   # and the rest of the edit must keep what is left
+        held = guns.held_weapons(b)
+        log += glog
     # 1.57.1: the parts that only take rows out go before every part that adds some (the Garage, guns, Wardrobe items,
     # consumables, ammo, outfits), so the room they make counts there (sviviid: removals and a car in one edit were
     # refused, the Garage checking the count from before the removals). They come after the ammo, money and Save data

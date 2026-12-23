@@ -4805,7 +4805,11 @@ def summarize(plog):
                 out.append({'kind': 'stat', 'label': label, 'from': x.get('from', ''), 'to': to})
                 if w == 'charlooks':                   # the page's look lines and its warning (1.59.0, jasonlook)
                     out[-1].update({k: x[k] for k in ('feature', 'character', 'look', 'parts', 'tested', 'players',
-                                                      'cacheSkipped', 'styleRow') if x.get(k) is not None})
+                                                      'cacheSkipped', 'styleRow',
+                                                      # 1.69.0 (thegameburner): these were left out, so 17 sliders
+                                                      # showed as "0 body sliders" and a hash's warning never came
+                                                      'sliders', 'reset', 'custom', 'confirmed', 'noDrawing')
+                                    if x.get(k) is not None})
                 elif w == 'items' and x.get('step') == 'gun_full':   # what a full gun left out, for the Save edits
                     out[-1].update({k: x[k] for k in ('step', 'character', 'leftOut', 'kitsFull', 'partsLeft')   # card's
                                     if x.get(k) is not None})                                                    # warning (1.60.0, #364)
@@ -6150,8 +6154,12 @@ def job_download(reuse=False):
         if pause(wait):
             raise Fail('cancelled' if held is not None else code, detail)
     entries, users, chosen = r['entries'], r['users'], r['chosen']
-    if r['nosave'] or not entries:
+    if r['nosave']:
         raise Fail('no_gta_save')
+    if not entries:                             # 1.69.0 (GitHub #725): the worker ended before the PS5's list came, so
+        if CANCEL.is_set():                     # nothing is known about its saves; Cancel looks the same from here
+            raise Fail('cancelled')
+        raise Fail('download_failed', 'the transfer ended before the PS5 sent its list of saves')
     e = chosen_entry(entries, chosen, r.get('chosenTitle')); owner = e['owner']
     uname = next((u['name'] for u in users if u['id'].lower() == owner.lower()), 'user')
     save_dir = lib / 'Saves' / owner / e['title']
@@ -11959,7 +11967,11 @@ def main():
         if open_ui:
             open_browser(url)
         return
-    DATA.mkdir(parents=True, exist_ok=True)
+    try:
+        DATA.mkdir(parents=True, exist_ok=True)
+    except OSError as e:                        # 1.69.0 (GitHub #678): a file or a dead link where the folder belongs
+        sys.exit('Save Garage can\'t use its data folder %s (%s). If something else has that name, such as a file or a link '
+                 'to a drive that isn\'t there, move it away and start Save Garage again.' % (DATA, e.strerror or e))
     if privports.sudo_owner():                  # started with sudo (#374): what it makes stays the user's
         import signal
         give_back_data()

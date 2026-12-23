@@ -207,8 +207,9 @@ def item_limit(who, n, add):
 GAME_MAX_KITS, GAME_MAX_PARTS, GAME_MAX_PER_SLOT = 3, 34, 5
 # the guns the game-written saves show with more kits than that, and the most kits seen on each (MORE VERSIONS ON SOME
 # GUNS): Duke 556, Duke 1922, Wortham W-10, Klose K17, Kozlov KZ-59, Girardi ES9, Hawk & Little .38, Fortune & Son
-# Laird 350, Fortune & Son Moreland 850, Zhang Wu Type 9
-GAME_KITS = {0x298d4e30: 8, 0x63701876: 6, 0x241c85a2: 6, 0x5875b5dc: 5, 0x5dd5e66d: 5,
+# Laird 350, Fortune & Son Moreland 850, Zhang Wu Type 9. 1.69.0 (GitHub #589): the Klose K17 is 7, every version there is:
+# two players' saves held six from the game, and both had all seven after DWNPLY's K17 was added and one bought back
+GAME_KITS = {0x298d4e30: 8, 0x63701876: 6, 0x241c85a2: 6, 0x5875b5dc: 7, 0x5dd5e66d: 5,
              0x362c337e: 4, 0xb0942fb7: 4, 0x13a8dc79: 4, 0xf238661c: 4, 0x817f229b: 4}
 
 

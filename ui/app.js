@@ -11055,8 +11055,11 @@
     players: p => `<span class="risk tested is-players" title="${esc([p?.playerConfirmed?.platform, p?.playerConfirmed?.note && T(p.playerConfirmed.note)].filter(Boolean).join(': '))}">${sign('tested')}${esc(clPlayersLabel(p))}</span>`,
     untested: () => riskTag('caution')};
   const clStatus = p => (clProven(p) ? 'proven' : clPlayers(p) ? 'players' : 'untested');
+  // 1.69.0 (hoodedthug): whether a look brings this part at all (its kit counts): most have no body, and one picked with
+  // only Body ticked was refused with "bad request"
+  const clHasPart = (p, g) => g === 'outfit' || !p?.kits || p.kits[g] !== 0;
   // the parts a pick sends: 'outfit' only for a confirmed look; null when nothing would be left to change
-  const clPartsFor = (p, parts) => { if (clWhole(p)) return [...CL_PARTS]; const x = CL_PARTS.filter(g => parts.includes(g) && (g !== 'outfit' || clCw(p) || clPieces(p))); return x.length ? x : null; };
+  const clPartsFor = (p, parts) => { if (clWhole(p)) return [...CL_PARTS]; const x = CL_PARTS.filter(g => parts.includes(g) && clHasPart(p, g) && (g !== 'outfit' || clCw(p) || clPieces(p))); return x.length ? x : null; };
   // 1.59.0 (jasonlook): every creator of a working swap save says to load the manual save again (2 to 8 times), and that
   // the Autosave can switch the characters back
   // 1.61.0 (npcapply; about 11 players, the top report of the 1.61.0 scan: after an NPC swap they loaded in as plain
@@ -11376,7 +11379,7 @@
     const why = offered.includes('outfit') ? (plain ? CL_OUTFIT_WHY[picked?.outfit ? who : 'none'] : clPieces(picked) && picked.pieces.rest) : '';
     const whyId = `cl-outfit-why-${who}`, whyOff = !!why && !!plain;
     const whyNote = why ? `<p class="note cl-outfit-why" id="${whyId}">${esc(why)}${picked?.outfit || clPieces(picked) ? ` <button type="button" class="link" data-act="ns-dress" data-who="${who}">${esc('Open the Outfit editor')}</button>` : ''}</p>` : '';
-    const box = p => `<input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) || whole ? 'checked' : ''} ${on && !(p === 'outfit' && plain) && !whole ? '' : 'disabled'}${p === 'outfit' && why ? ` aria-describedby="${whyId}"${whyOff ? ` title="${esc(T(why))}"` : ''}` : ''}>`;
+    const box = p => `<input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) || whole ? 'checked' : ''} ${on && !(p === 'outfit' && plain) && !whole && (!picked || clHasPart(picked, p)) ? '' : 'disabled'}${p === 'outfit' && why ? ` aria-describedby="${whyId}"${whyOff ? ` title="${esc(T(why))}"` : ''}` : ''}>`;
     const mandy = who === 'lucia' && pick?.preset === 'mandy';
     const canOmit = mandy && pick.parts.includes('face');
     const marks = mandy ? `<label class="check"><input type="checkbox" data-cl-mandy-decals
@@ -11726,8 +11729,10 @@
     d.charLooks = clEdit(d.charLooks);
     const pk = d.charLooks[who] || {};
     if (pk.restore) return;
-    const {size: _size, ...keep} = pk;                        // a kit put in: no longer the kept file's length
-    d.charLooks[who] = {...keep, shape: {...(pk.shape || {}), [x.id]: o[1]}};
+    const {size: _size, resetShape, ...keep} = pk;            // a kit put in: no longer the kept file's length
+    // 1.69.0 (GitHub #506): a slider moved after Reset keeps the reset: the sliders the download holds go out with it
+    const gone = resetShape ? Object.fromEntries(Object.keys(c.shape || {}).map(k => [k, ''])) : {};
+    d.charLooks[who] = {...keep, shape: {...gone, ...(pk.shape || {}), [x.id]: o[1]}};
     wdRender(true);
     $(`#cl-sl-${CSS.escape(who)}-${CSS.escape(x.id)}`)?.focus({preventScroll: true});
   }
@@ -11860,7 +11865,7 @@
       const l = b.dataset.layer, out = a === 'cl-sl-x' ? !(l in sh) && !!eff?.[l] : b.dataset.all === 'save';
       if (out && !wdExp()) return;                           // taking a kit out of the save is a write: Experimental options on
       if (a === 'cl-sl-x') { if (l in sh) delete sh[l]; else if (eff?.[l]) sh[l] = ''; }
-      else { for (const k of Object.keys(sh)) delete sh[k]; if (b.dataset.all === 'save') for (const k of Object.keys(eff)) sh[k] = ''; }
+      else { for (const k of Object.keys(sh)) delete sh[k]; if (b.dataset.all === 'save') for (const k of Object.keys({...(c.shape || {}), ...eff})) sh[k] = ''; }   // 1.69.0 (#506): the download's too: edits go onto it
       const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...clMandyOption(who, pk, pk.parts), ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : pk.restore ? {restore: pk.restore} : null;
       const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
       d.charLooks = clEdit(d.charLooks);
@@ -11876,7 +11881,7 @@
       if (!clCount(d.charLooks)) delete d.charLooks;
     }
     else if (a === 'cl-sl-copy') {                           // the body as it would be saved, as a code to share
-      const code = clShapeCode(R, {...eff, ...(shapeNow || {})}), box = $(`#cl-sl-code-${CSS.escape(who)}`);
+      const code = clShapeCode(R, {...(clEdit(d.charLooks)[who]?.resetShape ? {} : eff), ...(shapeNow || {})}), box = $(`#cl-sl-code-${CSS.escape(who)}`);
       if (!code) { toast(T('No sliders are set, so there is no code to copy.')); return; }
       if (box) { box.value = code; box.select(); }
       const ok = () => toast(T('Body code copied. Anyone can paste it under Body sliders.'), 'ok'), no = () => toast(T('The code is in the box: copy it from there.'));
@@ -11901,7 +11906,7 @@
       const sh = {}, pinAll = !!pk.preset, base = c.shape || {};
       for (const x of R.sliders || []) { const k = got[x.id] || '', has = base[x.id] || ''; if (pinAll || k !== has) sh[x.id] = k; }
       if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length && Object.keys(sh).length) clKeep(s.file, who, c.own);
-      const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...clMandyOption(who, pk, pk.parts), ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : null;
+      const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...clMandyOption(who, pk, pk.parts), ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {}), ...(pk.redraw ? {redraw: true} : {})} : null;
       const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
       d.charLooks = clEdit(d.charLooks);
       const size = !rest && Object.values(sh).every(k => k === '') ? clKept(s.file, who)?.size : null;
@@ -27591,7 +27596,7 @@
         : `Records in this save: ${nf.format(f.records)}. Never ending: ${nf.format(f.never)}. Running out on their own: ${nf.format(f.timed)}. Free: ${nf.format(f.free)}.`;
       const ctl = !f.canReset ? (f.records ? `<span class="note">${esc('Nothing to reset: it can come back on its own.')}</span>` : '')
         : !exp ? `<span class="note">${esc('Turn on Experimental at the top of this tab.')}</span>`
-        : `<label class="toggle"><input type="checkbox" role="switch" data-act="enc-pick" data-family="${esc(f.id)}" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${esc('Reset the cooldowns that never end')}</label>`
+        : `<label class="toggle"><input type="checkbox" role="switch" data-act="se-pick" data-family="${esc(f.id)}" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${esc('Reset the cooldowns that never end')}</label>`
           + (on ? `<span class="note">${esc('Will be reset. Save edits to apply it.')}</span>` : '');
       const lines = [`FamilyNames ${parseInt(f.id, 16)} (0x${f.id}, ${f.script})`,
         ...f.rows.map(r => `record ${r.index}: VariationIndices ${r.variation}, Categories ${r.category}, ExpireTimes ${r.expires}${r.state === 'never' ? ' -> 0' : ' (stays)'}`),
@@ -33329,7 +33334,7 @@
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
-    if (a === 'enc-pick') {                     // a street encounter's never-ending cooldowns reset, or not (encounters.py, #193)
+    if (a === 'se-pick') {                      // a street encounter's never-ending cooldowns reset, or not (encounters.py, #193)
       const d = draftOf(S.slot).completion, id = b.dataset.family;
       const fams = (d.encounters?.families || []).filter(x => x !== id).concat(b.checked && compExpOn(S.slot) ? [id] : []);
       if (fams.length) d.encounters = {experimental: true, families: fams}; else delete d.encounters;
