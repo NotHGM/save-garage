@@ -12777,17 +12777,13 @@
     wdRender(true);
     $(`#ns-wear [data-key="${CSS.escape(o.key)}"]`)?.focus({preventScroll: true});
   }
-  document.addEventListener('change', e => {
+  document.addEventListener('change', async e => {
     const el = e.target;
     if (!el.matches?.('[data-ns-bare]')) return;
     const s = slotOf(S.slot), who = el.dataset.who === 'jason' ? 'jason' : 'lucia';
     if (!s) return;
     S.wd.nsBare = el.checked;
-    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who];
-    if (wdExp() && pick?.custom?.some(x => x.part === 'piece')) {
-      const {bare: _b, ...rest} = pick;
-      d.charLooks = {...clEdit(d.charLooks), [who]: el.checked ? {...rest, bare: true} : rest};
-    }
+    if (wdExp() && clEdit(draftOf(s.file).charLooks)[who]?.custom?.some(x => x.part === 'piece')) await onCharLooks('cl-ah-add', {dataset: {who}, ahEntries: [], ahOut: [], ahBare: el.checked});
     wdRender(true);
     $('[data-ns-bare]')?.focus({preventScroll: true});
   });
