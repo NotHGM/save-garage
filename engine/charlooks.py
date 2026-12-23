@@ -3319,8 +3319,12 @@ def apply(b, choice):
             e[k] = {'$data': '0x' + v}
         for k, v in info.get('fields', {}).items():      # 1.60.0 (nikolook): bCachedArmourValues, RPGData's sweat and dirt
             (e if k == NK.ARMOUR[0] else e[K_RPG])[k] = json.loads(v)
-        if exp != got or plan(t2, who, ch) or extras(t2, who, ch)[0]:
-            raise fl.FeatureError('verify_failed')
+        # 1.69.0: which check it was goes to Show details (nkhowell93 on Discord: a body slider edit was refused and the
+        # screenshot didn't say why)
+        why = ('written' if exp != got else 'again: records' if plan(t2, who, ch) else 'again: worn outfit'
+               if extras(t2, who, ch)[0] else None)
+        if why:
+            raise fl.FeatureError('verify_failed', '%s, %s (%s)' % (who, ch[0], why))
         if nk and 'cache' in info and bytes(t2[slice(*worn_state(t2, who)['cache'][0])]) != recipe_cache(ch[1][0]):
             raise fl.FeatureError('verify_failed')      # the recipe's cache text, byte for byte (repeated keys and all)
         t = t2

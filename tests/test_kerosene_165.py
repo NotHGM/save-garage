@@ -17,6 +17,7 @@ unittest_dir = str(pathlib.Path(__file__).resolve().parent)
 sys.path.insert(0, unittest_dir)
 
 import unittest
+from unittest import mock
 
 import synth  # noqa: F401  (puts engine on sys.path)
 import charlooks as L
@@ -189,6 +190,19 @@ class Session(unittest.TestCase):
             self.assertEqual(again, out)                         # a reapply changes nothing
             back, _ = L.apply(out, {'experimental': True, 'lucia': {'restore': r['characters']['lucia']['own']}})
             self.assertEqual(back, self.b)                       # the kept own copy restores byte for byte
+
+    def test_a_refused_write_says_which_check(self):
+        """1.69.0: a look write that fails its read-back names the character and the check (Show details)."""
+        real = L.plan
+        calls = []
+
+        def twice(t, who, ch):                                  # the second plan (the same edit again) finds a change
+            calls.append(who)
+            return real(t, who, ch) if len(calls) == 1 else [('x',)]
+        with L.session_scope(self.scope), mock.patch.object(L, 'plan', twice), self.assertRaises(fl.FeatureError) as e:
+            L.apply(self.b, {'experimental': True, 'lucia': {'preset': self.p['id']}})
+        self.assertEqual(str(e.exception), 'verify_failed')
+        self.assertEqual(e.exception.detail, 'lucia, preset (again: records)')
 
     def test_does_not_leak_into_module_presets(self):
         """A session look never reaches the module PRESETS, and another session (no scope) cannot resolve it."""
