@@ -11205,7 +11205,7 @@
       // 1.62.0 (anyhash-162): custom hashes (engine charlookshash.py), with a look or sliders or alone, never with a
       // put-back; 'hashes': the ones written before, with a look or custom hashes
       const cu = ahList(v.custom);
-      if (cu.length && !out[who]?.restore) out[who] = {...(out[who] || {}), custom: cu};
+      if (cu.length && !out[who]?.restore) out[who] = {...(out[who] || {}), custom: cu, ...(v.bare === true ? {bare: true} : {})};   // 1.69.0 (npcoutfits): bare
       const hs = ahHashOk(v.hashes);
       if (hs.length && (out[who]?.preset || out[who]?.custom)) out[who].hashes = hs;
     }
@@ -11376,9 +11376,10 @@
     // 1.60.0 (kodakoutfit; Discord, 1.59.5 PS5: "the only thing greyed out you can't choose is the outfit"): the clothes
     // part says why it is off for a look without that option (CL_OUTFIT_WHY), or, for a look with pieces of its own
     // outfit (Kodak's chain), why the rest of that outfit stays out (the engine's 'rest'); both point to Wear it now
-    const why = offered.includes('outfit') ? (plain ? CL_OUTFIT_WHY[picked?.outfit ? who : 'none'] : clPieces(picked) && picked.pieces.rest) : '';
+    const wears = S.tab === 'npcswap' && plain && picked?.wears;   // 1.69.0 (npcoutfits): its clothes are in the list under these boxes
+    const why = offered.includes('outfit') ? (wears ? CL_WEARS : plain ? CL_OUTFIT_WHY[picked?.outfit ? who : 'none'] : clPieces(picked) && picked.pieces.rest) : '';
     const whyId = `cl-outfit-why-${who}`, whyOff = !!why && !!plain;
-    const whyNote = why ? `<p class="note cl-outfit-why" id="${whyId}">${esc(why)}${picked?.outfit || clPieces(picked) ? ` <button type="button" class="link" data-act="ns-dress" data-who="${who}">${esc('Open the Outfit editor')}</button>` : ''}</p>` : '';
+    const whyNote = why ? `<p class="note cl-outfit-why" id="${whyId}">${esc(why)}${wears ? ` <button type="button" class="link" data-act="ns-wear-go" data-who="${who}">${esc('Show its clothes')}</button>` : picked?.outfit || clPieces(picked) ? ` <button type="button" class="link" data-act="ns-dress" data-who="${who}">${esc('Open the Outfit editor')}</button>` : ''}</p>` : '';
     const box = p => `<input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) || whole ? 'checked' : ''} ${on && !(p === 'outfit' && plain) && !whole && (!picked || clHasPart(picked, p)) ? '' : 'disabled'}${p === 'outfit' && why ? ` aria-describedby="${whyId}"${whyOff ? ` title="${esc(T(why))}"` : ''}` : ''}>`;
     const mandy = who === 'lucia' && pick?.preset === 'mandy';
     const canOmit = mandy && pick.parts.includes('face');
@@ -11392,6 +11393,7 @@
   // (charlooks.npc_only, 'npcOnly' > 0 for all of them), and the part is only offered where a working save shows how
   // the game holds the clothes (a confirmed or community save's look) or the pieces' drawing data is checked (Kodak's
   // chain). The few without an outfit say that instead.
+  const CL_WEARS = 'This look’s clothes are not part of the look. Pick them under Clothes made for a character.';
   const CL_OUTFIT_WHY = {
     jason: 'Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.',
     lucia: 'Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.',
@@ -11766,7 +11768,7 @@
     if (!send) { toast('Pick at least one part to change.'); el.checked = !el.checked; return; }
     (S.wd.clParts ||= {})[who] = parts;
     if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts: send, ...clMandyOption(who, pick, send), ...(pick.ownSkin ? {ownSkin: true} : {}), ...(pick.addPieces ? {addPieces: true} : {}), ...(pick.redraw ? {redraw: true} : {}),
-      ...(pick.custom ? {custom: pick.custom} : {}), ...(pick.hashes ? {hashes: pick.hashes} : {}),
+      ...(pick.custom ? {custom: pick.custom, ...(pick.bare ? {bare: true} : {})} : {}), ...(pick.hashes ? {hashes: pick.hashes} : {}),
       ...(pick.shape ? {shape: pick.shape} : {})};   // 1.62.0 (anyhash-162): custom hashes stay; shapesync-164 (#506): a staged body-slider edit stays too
     wdRender(true);
     $(`[data-cl-part="${CSS.escape(p)}"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
@@ -11848,9 +11850,9 @@
     const cwNow = clNowOf(s, R, who), eff = (cwNow ? cwNow.shape : c.shape) || {};
     // 1.62.0 (anyhash-162): custom hashes stay staged with a look picked or its pick removed (not with a way back), and
     // every look and custom pick carries the ones written before ('hashes', ahHashes)
-    const customNow = clEdit(d.charLooks)[who]?.custom;
+    const {custom: customNow, bare: bareNow} = clEdit(d.charLooks)[who] || {};
     const set = v => { d.charLooks = clEdit(d.charLooks); if (v && !v.restore && shapeNow && !v.shape) v = {...v, shape: shapeNow};
-      if (customNow && !v?.restore && v?.preset !== 'own' && !v?.custom) v = {...(v || {}), custom: customNow};
+      if (customNow && !v?.restore && v?.preset !== 'own' && !v?.custom) v = {...(v || {}), custom: customNow, ...(bareNow ? {bare: true} : {})};
       const hs = ahHashes(s.file, who);
       if (v && hs.length && (v.preset || v.custom)) v = {...v, hashes: hs};
       if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
@@ -11866,8 +11868,8 @@
       if (out && !wdExp()) return;                           // taking a kit out of the save is a write: Experimental options on
       if (a === 'cl-sl-x') { if (l in sh) delete sh[l]; else if (eff?.[l]) sh[l] = ''; }
       else { for (const k of Object.keys(sh)) delete sh[k]; if (b.dataset.all === 'save') for (const k of Object.keys({...(c.shape || {}), ...eff})) sh[k] = ''; }   // 1.69.0 (#506): the download's too: edits go onto it
-      const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...clMandyOption(who, pk, pk.parts), ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : pk.restore ? {restore: pk.restore} : null;
-      const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
+      const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...clMandyOption(who, pk, pk.parts), ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {}), ...(pk.redraw ? {redraw: true} : {})} : pk.restore ? {restore: pk.restore} : null;
+      const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.bare ? {bare: true} : {}), ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
       d.charLooks = clEdit(d.charLooks);
       const size = !rest && Object.values(sh).every(k => k === '') ? clKept(s.file, who)?.size : null;   // all out: the file as it was
       if (Object.keys(sh).length && !pk.restore) d.charLooks[who] = {...(rest || {}), shape: sh, ...(Number.isInteger(size) ? {size} : {})}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
@@ -11907,7 +11909,7 @@
       for (const x of R.sliders || []) { const k = got[x.id] || '', has = base[x.id] || ''; if (pinAll || k !== has) sh[x.id] = k; }
       if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length && Object.keys(sh).length) clKeep(s.file, who, c.own);
       const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...clMandyOption(who, pk, pk.parts), ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {}), ...(pk.redraw ? {redraw: true} : {})} : null;
-      const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
+      const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.bare ? {bare: true} : {}), ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
       d.charLooks = clEdit(d.charLooks);
       const size = !rest && Object.values(sh).every(k => k === '') ? clKept(s.file, who)?.size : null;
       if (Object.keys(sh).length) d.charLooks[who] = {...(rest || {}), shape: sh, ...(Number.isInteger(size) ? {size} : {})}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
@@ -11937,20 +11939,23 @@
       if (pk.restore) { toast(T('A custom hash can’t go with putting the own look back. Remove that pick first.')); return; }
       if (a === 'cl-ah-x') list.splice(Number(b.dataset.i), 1);
       else {
-        const e = b.ahEntry;
-        if (!e) return;
-        if (!list.length && !pk.preset && c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);   // the own look, kept before the first custom hash is written
-        const one = !['overlay', 'tattoo'].includes(e.part) && !(e.part === 'piece' && !e.slot);   // one per part (a piece: per slot)
-        for (let i = list.length - 1; i >= 0; i--) if (list[i].hash === e.hash || (one && list[i].part === e.part && (e.part !== 'piece' || list[i].slot === e.slot))) list.splice(i, 1);
-        list.push(e);
-        ahRemember(s.file, who, e);
+        const es = b.ahEntries || (b.ahEntry ? [b.ahEntry] : []);   // 1.69.0 (npcoutfits): an NPC's whole outfit at once
+        if (!es.length && !b.ahOut) return;
+        if (es.length && !list.length && !pk.preset && c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);   // the own look, kept before the first custom hash is written
+        for (const x of b.ahOut || []) { const i = list.findIndex(y => y.part === 'piece' && y.hash === x); if (i >= 0) list.splice(i, 1); }   // the outfit put on before
+        for (const e of es) {
+          const one = !['overlay', 'tattoo'].includes(e.part) && !(e.part === 'piece' && !e.slot);   // one per part (a piece: per slot)
+          for (let i = list.length - 1; i >= 0; i--) if (list[i].hash === e.hash || (one && list[i].part === e.part && (e.part !== 'piece' || list[i].slot === e.slot))) list.splice(i, 1);
+          list.push(e);
+          ahRemember(s.file, who, e);
+        }
       }
-      const {custom: _c, hashes: _h, ...rest} = pk, hs = ahHashes(s.file, who);
-      const v = list.length ? {...rest, custom: list, ...(hs.length ? {hashes: hs} : {})} : Object.keys(rest).length ? {...rest, ...(rest.preset && hs.length ? {hashes: hs} : {})} : null;
+      const {custom: _c, hashes: _h, bare: _b, ...rest} = pk, bareOn = (b.ahBare ?? pk.bare) && list.some(e => e.part === 'piece'), hs = ahHashes(s.file, who);
+      const v = list.length ? {...rest, custom: list, ...(bareOn ? {bare: true} : {}), ...(hs.length ? {hashes: hs} : {})} : Object.keys(rest).length ? {...rest, ...(rest.preset && hs.length ? {hashes: hs} : {})} : null;
       d.charLooks = clEdit(d.charLooks);
       if (v) d.charLooks[who] = v; else delete d.charLooks[who];
       if (!clCount(d.charLooks)) delete d.charLooks;
-      if (a === 'cl-ah-add') toast(T('Custom hash added. It is written when you save.'), 'ok');
+      if (a === 'cl-ah-add' && !b.ahEntries) toast(T('Custom hash added. It is written when you save.'), 'ok');
     }
     else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
       if (!wdExp()) return;
@@ -12103,9 +12108,9 @@
   // it with OUR role data (dropping any kit whose role we don't know, counting clothes and make-up it won't write) and
   // stores it in the session; the look then applies like any other. EXPERIMENTAL, not tested on a PS5 yet.
   const ADDC_NOTE = 'Paste the line Kerosene saves under Model Changer, Saved NPCs (npc.1=cs_vicki|look:2,=...). A SixNG or Vice Outfit JSON dump works too. Save Garage reads only the face, hair and body kits it knows.';
-  const ADDC_CLOTHES = 'Clothing and outfit pieces from the paste are not applied, only the face, hair and body: a look’s clothes are written only for looks confirmed on a console. Make-up and kits Save Garage doesn’t know are also left out and listed.';
+  const ADDC_CLOTHES = 'The look brings the face, hair and body. Its clothes are not put on with it: pick them under Clothes made for a character once it is added. Make-up and kits Save Garage doesn’t know are left out and listed.';
   const ADDC_SESSION = 'Added characters stay only while you have this save open, in this browser. They are not saved to Save Garage, only written into your save if you pick one and save your edits.';
-  const ADDC_DROP = {unknown: 'not a kit Save Garage knows', outfit: 'clothing (not applied: a look’s clothes are for confirmed looks only)', skin: 'make-up or a skin overlay (your own is kept)'};
+  const ADDC_DROP = {unknown: 'not a kit Save Garage knows', outfit: 'clothing (pick it under Clothes made for a character)', skin: 'make-up or a skin overlay (your own is kept)'};
   function addcDropHtml(dropped) {
     if (!Array.isArray(dropped) || !dropped.length) return '';
     const by = {};
@@ -12703,6 +12708,83 @@
     e.preventDefault();
     if (wdExp()) addcAdd(e.target.dataset.who === 'jason' ? 'jason' : 'lucia');
   });
+  // ---- Clothes made for a character (1.69.0, npcoutfits; engine npcoutfits.py). The owner: "when they do npc swap they
+  // can select a custom outfit that was made for the npc". Each look brings 'wears': its character's own clothes and,
+  // for a few, what they wear in one mission. An outfit is staged as the custom hashes it is made of (cl-ah-add), so
+  // Custom hash lists its pieces, Save writes them and "Put back" takes them off. 'bare': the character's own garments
+  // off where the outfit has one for that part of the body (engine npcoutfits.bare).
+  const NSW_KIND = {top: 'top', lower: 'trousers, shorts or skirt', full: 'dress or one-piece', under: 'underwear', feet: 'shoes', other: 'other pieces'};
+  const NSW_BARE = {lucia: 'Take off Lucia’s own clothes where the outfit has its own', jason: 'Take off Jason’s own clothes where the outfit has its own'};
+  const NSW_MAX = 12;
+  function nsWears(p) {
+    if (!Array.isArray(p?.wears)) return [];
+    return p.wears.flatMap(t => {
+      const [id, name, by, missing, kits] = String(t).split('|');
+      const custom = (kits || '').split(' ').flatMap(k => {
+        const m = /^([0-9a-f]{8})(?:\.([0-9a-f]{8}))?(?::([0-9a-f]{8}))?(!)?$/.exec(k);
+        return m ? [{part: 'piece', hash: m[1], ...(m[3] ? {slot: m[3]} : {}), ...(m[4] ? {anyway: true} : {}), ...(m[2] ? {state: m[2]} : {})}] : [];
+      });
+      return custom.length ? [{key: p.id + '|' + id, p, id, name, by, missing: [...new Set((missing || '').split(',').filter(k => NSW_KIND[k]))], custom}] : [];
+    });
+  }
+  const nsWearOn = (o, pick) => { const has = new Set((pick?.custom || []).filter(e => e.part === 'piece').map(e => e.hash)); return o.custom.every(e => has.has(e.hash)); };
+  function nsWearRow(o, who, pick, on) {
+    const worn = nsWearOn(o, pick), title = o.name || 'Usual clothes';
+    const kinds = o.custom.map(e => AH_SLOTS.find(([k]) => k === e.slot)?.[1]).filter(Boolean), more = o.custom.length - kinds.length;
+    const what = [...new Set(kinds)].map(k => esc(T(k))).join(', ') + (more ? (kinds.length ? ', ' : '') + esc(T(more === 1 ? '1 more piece' : `${nf.format(more)} more pieces`)) : '');
+    const miss = o.missing.length ? `<span class="ns-wear-miss">${sign('caution')}<span>${esc(T('Not included, Save Garage has no drawing data for it:'))} ${o.missing.map(k => esc(T(NSW_KIND[k]))).join(', ')}</span></span>` : '';
+    return `<li class="ns-wear-row${worn ? ' is-on' : ''}"><div class="ns-wear-txt"><strong><span data-no-i18n>${esc(o.p.name)}</span>: <span>${esc(title)}</span></strong><span class="ns-wear-what" data-no-i18n>${what}</span>${miss}${o.by ? `<span class="ns-wear-by"><span>${esc('Pieces found by')}</span> <span data-no-i18n>${esc(o.by)}</span></span>` : ''}</div>
+      <button type="button" class="btn small${worn ? '' : ' primary'}" data-act="${worn ? 'ns-wear-x' : 'ns-wear'}" data-who="${who}" data-key="${esc(o.key)}" aria-label="${esc(`${T(worn ? 'Take off' : 'Put on')}: ${o.p.name}, ${T(title)}`)}" ${on || worn ? '' : 'disabled'}>${esc(worn ? 'Take off' : 'Put on')}</button></li>`;
+  }
+  // the outfits to show: the picked look's, the look in the save, then the search's hits, or without one the mission outfits
+  function nsWearList(list, pick, nowId, q) {
+    const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean), all = list.flatMap(nsWears);
+    const first = all.filter(o => o.p.id === pick?.preset || nsWearOn(o, pick)), now = all.filter(o => o.p.id === nowId);
+    const hit = words.length ? all.filter(o => { const t = `${o.p.name} ${clAka(o.p)} ${o.name} ${o.name ? T(o.name) : ''}`.toLowerCase(); return words.every(w => t.includes(w)); }) : [...first, ...now, ...all.filter(o => o.name)];
+    if (words.length) hit.sort((a, b) => a.missing.length - b.missing.length);   // whole outfits first, in the looks' order
+    const same = new Set();                        // looks numbered #2, #3 often wear the very same clothes: one row
+    return [...new Map(hit.map(o => [o.key, o])).values()].filter(o => { const k = o.custom.map(e => `${e.hash}.${e.state || ''}`).join(' '); return !same.has(k) && same.add(k); });
+  }
+  function nsWearHtml(who, list, pick, nowId, on) {
+    if (!list.some(p => p.wears)) return '';
+    const q = S.wd.nsWearQ || '', rows = nsWearList(list, pick, nowId, q), some = (pick?.custom || []).some(e => e.part === 'piece');
+    const open = !!q || some || !!list.find(p => p.id === pick?.preset)?.wears || S.keep.nsWearFold;
+    const bare = some ? !!pick.bare : S.wd.nsBare !== false;
+    return `<details class="ns-wear ns-fold" id="ns-wear" data-keep="nsWearFold" ${open ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-wear-h">${esc('Clothes made for a character')}</h3>${riskTag('experimental')}</summary>
+        <div class="ns-fold-body"><p class="note">${esc('Put on the clothes a character wears in the game, with that character’s look or without it. They go on when you save your edits, and putting the own look back takes them off again. Not tested on a PS5 or an Xbox as whole outfits yet.')}</p>
+        <div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${esc(T('Search outfits by character, like “Mandy”'))}" aria-label="${esc(T('Search outfits'))}" value="${esc(q)}" data-ns-wear-q data-who="${who}" autocomplete="off" spellcheck="false"></span></div>
+        <label class="check"><input type="checkbox" data-ns-bare data-who="${who}" ${bare ? 'checked' : ''} ${on ? '' : 'disabled'} aria-describedby="ns-bare-n"><span>${esc(NSW_BARE[who])}</span></label>
+        <p class="note" id="ns-bare-n">${esc('Nothing leaves the wardrobe. A part of the body the outfit has nothing for keeps what it has on.')}</p>
+        ${rows.length ? `<ul class="ns-wear-list" role="list">${rows.slice(0, NSW_MAX).map(o => nsWearRow(o, who, pick, on)).join('')}</ul>` : `<p class="note" role="status">${esc('No outfit matches that search.')}</p>`}
+        ${rows.length > NSW_MAX ? `<p class="note">${esc(T(`${nf.format(rows.length - NSW_MAX)} more outfits match. Type more of the name.`))}</p>` : q ? '' : `<p class="note">${esc('Type a name to find any other character’s clothes.')}</p>`}</div></details>`;
+  }
+  // put one on, take it off, or change whether the own clothes come off
+  async function onNsWear(a, b, who) {
+    const s = slotOf(S.slot), list = S.items[s?.file]?.charLooks?.presets?.[who] || [], pick = clEdit(draftOf(s.file).charLooks)[who];
+    const o = list.flatMap(nsWears).find(x => x.key === b.dataset.key);
+    if (!o) return;
+    const outfits = list.flatMap(nsWears).filter(x => nsWearOn(x, pick)), out = [...new Set(outfits.flatMap(x => x.custom.map(e => e.hash)))];
+    if (a === 'ns-wear') {
+      await onCharLooks('cl-ah-add', {dataset: {who}, ahEntries: o.custom, ahOut: out, ahBare: S.wd.nsBare !== false});
+      if (nsWearOn(o, clEdit(draftOf(s.file).charLooks)[who])) toast(T('Outfit picked. It is written when you save.'), 'ok');
+    } else await onCharLooks('cl-ah-add', {dataset: {who}, ahEntries: [], ahOut: o.custom.map(e => e.hash)});
+    wdRender(true);
+    $(`#ns-wear [data-key="${CSS.escape(o.key)}"]`)?.focus({preventScroll: true});
+  }
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (!el.matches?.('[data-ns-bare]')) return;
+    const s = slotOf(S.slot), who = el.dataset.who === 'jason' ? 'jason' : 'lucia';
+    if (!s) return;
+    S.wd.nsBare = el.checked;
+    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who];
+    if (wdExp() && pick?.custom?.some(x => x.part === 'piece')) {
+      const {bare: _b, ...rest} = pick;
+      d.charLooks = {...clEdit(d.charLooks), [who]: el.checked ? {...rest, bare: true} : rest};
+    }
+    wdRender(true);
+    $('[data-ns-bare]')?.focus({preventScroll: true});
+  });
   function panelNpcSwap(s) {
     const R = S.items[s.file]?.charLooks, W = S.wd, who = W.who === 'jason' ? 'jason' : 'lucia';
     clMergeCustom(R);                          // 1.65.0 (kerosene-165): this session's added characters, at the front
@@ -12725,7 +12807,7 @@
     const back = clBackHtml(s, who, c, pick, on || !!pick, 'ns');
     const pierce = clPierceFixHtml(s, who, c, 'ns');   // 1.62.0 (piercebuy, GitHub #400)
     const pickHtml = `<section class="group ns-pick" aria-labelledby="ns-pick-h"><div class="ns-pick-head"><h3 id="ns-pick-h">${esc(who === 'jason' ? 'Who should Jason look like?' : 'Who should Lucia look like?')}</h3></div>
-        ${back}${pierce}${clPartsHtml(who, list, pick, on || !!pick, c)}
+        ${back}${pierce}${clPartsHtml(who, list, pick, on || !!pick, c)}${nsWearHtml(who, list, pick, cw?.now, on)}
         ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
         <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>${nsHashHtml(s, who, c, pick, on)}${nsAddCharHtml(s, who, on)}`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too; 1.62.0: in Body sliders,
@@ -12854,6 +12936,8 @@
       $('[data-ah-hash]')?.focus({preventScroll: true});
       return;
     }
+    if (a === 'ns-wear' || a === 'ns-wear-x') { await onNsWear(a, b, who); return; }   // 1.69.0 (npcoutfits)
+    if (a === 'ns-wear-go') { const f = $('#ns-wear'); if (f) { f.open = true; f.scrollIntoView({block: 'nearest'}); $('[data-ns-wear-q]')?.focus({preventScroll: true}); } return; }
     const cl = {'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own', 'ns-anyway': 'cl-anyway', 'ns-pierce': 'cl-pierce'}[a];
     if (!cl) return;
     await onCharLooks(cl, {dataset: {who, id: b.dataset.id || ''}});
@@ -30597,6 +30681,7 @@
     ['NPC swap', [W_EDIT], 'npc swap play as character swap change character look like another character mandy vicki sexyy red valentina cal jason lucia face hair body skin reskin model swap proven confirmed', {tab: 'npcswap'}],
     ['Player model swap', [W_EDIT, 'NPC swap', 'Advanced'], 'model swap player model change model npc character swap', {tab: 'npcswap', find: 'Advanced: Player model swap'}],
     // 1.62.0 (anyhash-162): any hash on a part of the character's look (nsHashHtml)
+    ['Clothes made for a character', [W_EDIT, 'NPC swap'], 'npc outfit npc clothes mission outfit mandy pipeworks bikini slippers wear npc outfit character clothes costume swap', {tab: 'npcswap', find: 'Clothes made for a character'}],
     ['Custom hash', [W_EDIT, 'NPC swap'], 'hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath', {tab: 'npcswap', find: 'Custom hash'}],
     ['Story hairstyles', [W_EDIT, W_WD, 'Tools & hair'], 'hair hairstyle chapter 2 braid ponytail lucia', {tab: 'wardrobe', wd: 'tools', find: 'Story hairstyles'}],
     ['Fix Lucia’s look after a story hairstyle', [W_EDIT, W_WD, 'Tools & hair'], 'piercings look fix', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
@@ -34223,6 +34308,12 @@
       clearTimeout(oeTimer);
       oeTimer = setTimeout(() => { S.wd.clQ = el.value; S.wd.clLimit = CL_PAGE; const pos = el.selectionStart; wdRender(true);
         const n = $('[data-cl-q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
+      return;
+    }
+    if (el.dataset?.nsWearQ !== undefined) {         // NPC swap's outfit search (1.69.0, npcoutfits)
+      clearTimeout(oeTimer);
+      oeTimer = setTimeout(() => { S.wd.nsWearQ = el.value; const pos = el.selectionStart; wdRender(true);
+        const n = $('[data-ns-wear-q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
       return;
     }
     if (el.dataset?.nsQ !== undefined) {             // NPC swap's search on the name (1.59.0)

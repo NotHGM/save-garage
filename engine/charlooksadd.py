@@ -285,6 +285,10 @@ def build_entry(who, entry, name=None):
          'src': 'import', 'imported': True, 'gen': True, 'outfits': 0,
          'kind': 'cast' if groups['body'] else 'people',
          'face': groups['face'], 'hair': groups['hair'], 'body': groups['body'], 'outfit': []}
+    # 1.69.0 (npcoutfits; horizon.7): its clothes, in the paste's order, for NPC swap's outfit list. Never 'outfit', so no
+    # look write changes; what isn't a garment, or has no drawing data, npcoutfits.pieces() leaves out
+    cloth = {k for k, _ in outfit} | set(unknown)
+    p['npcOutfit'] = [[k, s] for k, s in entry['items'] if k in cloth]
     # the way charlooks._presets finishes a generated look: the drawn pieces with a render-cache entry go into the
     # worn record (worn_of filters worn_candidates to those the repo has a cache entry for), and faceOnly says a swap
     # with no body of its own changes the head, face and hair only.

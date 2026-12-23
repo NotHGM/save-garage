@@ -1738,7 +1738,7 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'omitMandyDecals', 'addPieces', 'redraw', 'custom', 'hashes', 'resetShape'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'omitMandyDecals', 'addPieces', 'redraw', 'custom', 'bare', 'hashes', 'resetShape'} or ('preset' in c and 'restore' in c):
         raise fl.FeatureError('bad_request', who)
     if 'resetShape' in c:                          # BODY SLIDERS reset (resetsliders-164): take every slider kit out, alone
         if c['resetShape'] is not True or set(c) - {'resetShape'}:
@@ -1750,9 +1750,12 @@ def _choice(who, c):
     if 'hashes' in c and 'restore' in c:
         raise fl.FeatureError('bad_request', who)
     if 'custom' in c:
-        if set(c) - {'custom', 'hashes'}:
+        # 1.69.0 (npcoutfits): 'bare', the character's own garments off where the pieces bring one (npcoutfits.bare)
+        if set(c) - {'custom', 'hashes', 'bare'} or c.get('bare', True) is not True:
             raise fl.FeatureError('bad_request', who)
-        return ('custom', AH().entries(who, c['custom']), None, None, None, hashes)
+        return ('custom', AH().entries(who, c['custom']), None, None, None, hashes, 'bare' in c)
+    if 'bare' in c:
+        raise fl.FeatureError('bad_request', who)
     if 'omitMandyDecals' in c and (not isinstance(c['omitMandyDecals'], bool)
                                     or (who, c.get('preset')) != ('lucia', 'mandy')):
         raise fl.FeatureError('bad_request', who)
@@ -2504,7 +2507,7 @@ def worn_for(who, kits, choice):
         drop = choice[6] if len(choice) > 6 else ()      # 1.62.0 (anyhash-162): the custom hashes written
         return [(k, s) for k, s in kits if k not in WORN_KITS and k not in drop]
     if kind == 'custom':                               # 1.62.0 (anyhash-162)
-        return AH().worn(who, kits, arg, choice[5])
+        return AH().worn(who, kits, arg, choice[5], choice[6])
     p, parts = arg
     if p.get('hashes'):                                # 1.62.0 (anyhash-162): the custom hashes written before
         hp = {k: v for k, v in p.items() if k != 'hashes'}
@@ -2666,8 +2669,9 @@ def extras(t, who, choice):
     # Boyley1996 (local change): a write that takes out custom hashes (Put back, or a look/'own' picked over them with
     # 'hashes') uses CUSTOM_CACHE so a piece's extra drawing-data entry is taken back out, the same cache the Custom
     # hash write placed it with. Every other write stays on ALL_CACHE, so presets, looks and restores are unchanged.
+    # 1.69.0 (npcoutfits): the entries of those hashes only (custom_cache)
     takes_custom = (kind == 'restore' and len(choice) > 6 and choice[6]) or (kind == 'preset' and arg[0].get('hashes'))
-    cache = CUSTOM_CACHE if takes_custom else ALL_CACHE
+    cache = custom_cache(takes_custom) if takes_custom else ALL_CACHE
     _cache_extras(t, who, st, new, drawn, looked, arg[0] if kind == 'preset' else None, whole, out, info, gone, cache)
     want = None
     if kind == 'preset' and (arg[0].get('cw') or any(k in ALL_CACHE for k, _ in drawn)):
@@ -2777,6 +2781,15 @@ def worn_hair(t, who, hair):
     return out, info
 
 
+def custom_cache(kits):
+    """The built entries a write of custom hashes may place or take out: ALL_CACHE and, of the extra drawing data, only
+    the entries of these kits. 1.69.0 (npcoutfits): with the whole of CUSTOM_CACHE, which holds the wardrobe's clothes
+    too, an ordinary shirt and trousers the character had on counted as Save Garage's: the game's own entries of them
+    were taken for ours, ours were put in, and "Put back" left up to 24 KB in the save instead of giving it back byte
+    for byte."""
+    return {**ALL_CACHE, **{k: CUSTOM_CACHE[k] for k in kits if k in CUSTOM_CACHE}}
+
+
 def custom_extras(t, who, choice, st):
     """extras() of custom hashes (1.62.0, anyhash-162; charlookshash.py): the worn record with the parts drawn from it,
     the render cache as for a look (each worn hash's entry where the repo has one, an entry of hair no longer worn out),
@@ -2798,6 +2811,7 @@ def custom_extras(t, who, choice, st):
         out.append((span[0], span[1], _text(new)))
         info['worn'] = new
     mine = {e['kit'] for e in ents}
+    cache = custom_cache(mine | set(choice[5]))    # 1.69.0: these and the ones written before, never the clothes beside them
     drawn = [x for x in new if x[0] in mine or not grooming(who, x[0])]
     gone = set()
     if any(e['part'] == 'hair' for e in ents):
@@ -2805,8 +2819,8 @@ def custom_extras(t, who, choice, st):
     # Boyley1996 (local change): the Custom hash write uses CUSTOM_CACHE (ALL_CACHE + the extra drawing data) so a piece
     # the game draws (a body piercing in the picked version, an NPC tattoo) gets its render-cache entry. Scoped to this
     # write only (like a community look's look['cache']); presets, looks, recipes and restore stay on ALL_CACHE.
-    _cache_extras(t, who, st, new, drawn, [], None, None, out, info, gone, cache=CUSTOM_CACHE)
-    if any(k in CUSTOM_CACHE for k, _ in drawn):
+    _cache_extras(t, who, st, new, drawn, [], None, None, out, info, gone, cache=cache)
+    if any(k in cache for k, _ in drawn):
         _ptr_extras(st, {K_ACTIVE: '%08x' % WORN, K_LAST: '%08x' % WORN}, out, info)
     return out, info
 
@@ -2978,8 +2992,16 @@ def _short(p):
             'outfit': {'kits': ' '.join(k if s == BASE else '%s.%s' % (k, s) for k, s in kits), 'label': 'cbe62f7c',
                        'flag': 0, 'allowUnwritten': True} if kits else None,
             'left': sum(1 for k in p['outfit'] if k[1] not in OUTFIT_STATES),
-            'npcOnly': len(npc_only(p['who'], kits)), 'coverage': coverage_brief(p),
+            'npcOnly': len(npc_only(p['who'], kits)), 'coverage': coverage_brief(p), **wears_entry(p),
             **pieces_entry(p), **look_note(p)}
+
+
+def wears_entry(p):
+    """read()'s 'wears' of a look (1.69.0, npcoutfits.short): the clothes made for its character, as NPC swap offers them;
+    {} when there are none to put on."""
+    import npcoutfits                              # (it imports this module)
+    w = npcoutfits.short(p)
+    return {'wears': w} if w else {}
 
 
 def look_note(p):
@@ -3083,7 +3105,7 @@ def read(b, lazy=False):
                                     'kits': {g: len(p[g]) for g in GROUPS},
                                     'outfit': {'kits': kits, 'label': 'cbe62f7c', 'flag': 0, 'allowUnwritten': True} if kits else None,
                                     'left': [k for k in p['outfit'] if k[1] not in OUTFIT_STATES],
-                                    'npcOnly': npc_only(who, kits),
+                                    'npcOnly': npc_only(who, kits), **wears_entry(p),
                                     'confirmed': bool(p.get('confirmed')), 'tested': proven(p), 'note': p.get('note'),
                                     'parts': [g for g in PARTS if p.get(g)],
                                     'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast',
@@ -3192,7 +3214,7 @@ def apply(b, choice):
         raise fl.FeatureError('experimental_off')
     # 1.62.0 (anyhash-162): custom hashes picked with a look, a put-back or body sliders are written after them, as a
     # second pass (each pass read back on its own)
-    if any(isinstance(choice.get(w), dict) and 'custom' in choice[w] and set(choice[w]) - {'custom', 'hashes'} for w in WHO):
+    if any(isinstance(choice.get(w), dict) and 'custom' in choice[w] and set(choice[w]) - {'custom', 'hashes', 'bare'} for w in WHO):
         first, second = {'experimental': True}, {'experimental': True}
         for w in WHO:
             c = choice.get(w)
@@ -3203,8 +3225,8 @@ def apply(b, choice):
                 continue
             if 'restore' in c:
                 raise fl.FeatureError('bad_request', w)
-            second[w] = {k: v for k, v in c.items() if k in ('custom', 'hashes')}
-            rest = {k: v for k, v in c.items() if k != 'custom' and (k != 'hashes' or 'preset' in c)}
+            second[w] = {k: v for k, v in c.items() if k in ('custom', 'hashes', 'bare')}
+            rest = {k: v for k, v in c.items() if k not in ('custom', 'bare') and (k != 'hashes' or 'preset' in c)}
             if rest:
                 first[w] = rest
         b1, log1 = apply(b, first) if any(w in first for w in WHO) else (b, [])

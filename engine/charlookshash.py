@@ -64,6 +64,7 @@ STATES (Kerosene Plus, Boyley1996 local change): a kit the game draws in several
   experimental feature and never changes ALL_CACHE or any preset/look/restore write.
 
 EDIT {'experimental': True, who: {'custom': [{'part', 'hash', 'slot' (piece only), 'anyway' (unknown only), 'state'}],
+      'bare': True (1.69.0, npcoutfits.py: the character's own garments off where the pieces bring one),
       'hashes': [[hex, part] | [hex, 'piece', slot]]}}
   At most MAX entries, one per part ('overlay' and 'tattoo' as many as wanted, 'piece' one per slot). With a preset
   or body sliders in the same pick it is written after them (charlooks.apply runs it as a second pass).
@@ -154,6 +155,12 @@ def _index():
                     if role:
                         e['roles'].add(role)
                     e['who'].add(p['who'])
+        import npcoutfits                          # 1.69.0: the outfits a character wears in one mission only
+        for (w, pid), xs in npcoutfits.EXTRA.items():
+            for k in {k for x in xs for k, _ in x['kits']}:
+                e = d.setdefault(k, {'roles': {'piece'}, 'who': {w}, 'name': L.PRESETS[(w, pid)].get('name'), 'role': 'piece'})
+                e['roles'].add('piece')
+                e['who'].add(w)
         _INDEX = d
     return _INDEX
 
@@ -579,9 +586,13 @@ def record(who, kits, custom, hashes):
     return out
 
 
-def worn(who, kits, custom, hashes):
-    """The worn record's kits with the custom parts that are drawn from it put in."""
+def worn(who, kits, custom, hashes, bare=False):
+    """The worn record's kits with the custom parts that are drawn from it put in; bare (1.69.0, npcoutfits.bare): the
+    character's own garments off first where the pieces bring something for that part of the body."""
     out = list(kits)
+    if bare:
+        import npcoutfits
+        out = npcoutfits.bare(who, out, custom)
     for e in custom:
         if e['part'] in worn_parts(who):
             out = _put(who, out, e, hashes, worn=True)
