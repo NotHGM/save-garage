@@ -2020,12 +2020,13 @@ def _context(s, v):
     except (KeyError, ValueError, TypeError, money.SaveError):
         raise fl.FeatureError('garage_layout')
     numbers = {_record_num(raw) for raw in map(_record_raw, recs) if raw is not None and len(raw) >= 26}
-    tracked, tracked_serials = set(), set()
+    tracked, tracked_serials, world_serials = set(), set(), set()
     try:
         tdoc = json.loads(s.text(SEC_TRACK))
         _all_ints(tdoc, tracked)
         tracked_serials = _tracked_serials(tdoc)
-    except (money.SaveError, ValueError, TypeError):
+        world_serials = _tracked_serials(((tdoc.get(SCRIPT) or {}).get(fl.key(SEC_TRACK)) or {}).get(K_TRACK_WRAP, {}).get(K_TRACK_WORLD))
+    except (money.SaveError, ValueError, TypeError, AttributeError):
         pass
     unlock = {}
     for n, (e, t) in enumerate(zip(s.ents, s.secs)):
@@ -2043,7 +2044,7 @@ def _context(s, v):
             if x in PROPERTIES:
                 unlock.setdefault(x, []).append((n, e[0], i, st[i]))
     return {'guids': used_guids, 'serials': serials, 'keys': keys, 'records': rec_by_id, 'numbers': numbers,
-            'tracked': tracked, 'tracked_serials': tracked_serials, 'unlock': unlock}
+            'tracked': tracked, 'tracked_serials': tracked_serials, 'world_serials': world_serials, 'unlock': unlock}
 
 
 def _spot_id(pid, ambient, k):
@@ -8287,6 +8288,10 @@ def read(b):
             vehicles.append({'model': fl.hexid(mh) if mh is not None else None, 'item': fl.hexid(r['item']),
                              'label': label, 'where': where,
                              'storage': storage, 'guid': '%016x' % (r['guid'] & M64), 'tracked': tracked,
+                             # GitHub #526: a car that came back from an impound lot keeps the lot's number in its row, so
+                             # where still says 'impound'; the game lists where it stands out in the world
+                             'inWorld': where == 'impound' and spot_id is None and not (par is not None and par['slot'] == S_GARAGE)
+                             and bool(serial and serial in ctx['world_serials']),
                              'modded': modded, 'slotModel': slot_model, 'owner': owner,
                              # 1.62.0 (biggestcomet41): a ScooterBrothers call (AIRCRAFT CALLED WITH SCOOTERBROTHERS):
                              # the spot holds the road car's item and only the record is this vehicle's, so the parts,

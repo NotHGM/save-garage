@@ -4603,6 +4603,9 @@
         ${f.elsewhere?.length ? fwCheckedHTML(f) : ''}
         ${f.public?.length && !FW.publicToo ? '<p class="note">Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.</p>' : ''}
         ${FW.publicToo && f.publicMissing?.length ? '<p class="note">As you chose below, it also adds the same two rules for Public networks.</p>' : ''}</div></div>`);
+    else if (f.rulesRead === false && !FW.result) out.push(`<div class="callout"><div><strong>Windows didn’t let Save Garage read its firewall rules</strong>
+        <p>So Save Garage can’t tell whether the PS5 is let in. If pairing fails with CE-112025-1, allow Save Garage in Windows Firewall by hand.</p>
+        <div class="row"><button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button></div></div></div>`);
     if (FW.result === 'added') out.push('<div class="callout info" role="status">The firewall rules were added. Start pairing again.</div>');
     else if (FW.result === 'disabled') out.push('<div class="callout info" role="status">The block rules were turned off. Start pairing again.</div>');
     else if (FW.result === 'cancelled') out.push('<div class="callout" role="status">Nothing was changed, because Windows’ permission prompt was declined. To add the rules, choose the button again and answer Yes.</div>');
@@ -17820,8 +17823,8 @@
       const lfCounts = {
         '': looseCount,
         pool: loose.filter(v => v.where === 'storage' && v.storage === 'pool').length,
-        personal: loose.filter(v => v.where === 'storage' && v.storage !== 'pool').length,
-        impound: loose.filter(v => v.where === 'impound').length,
+        personal: loose.filter(v => v.inWorld || v.where === 'storage' && v.storage !== 'pool').length,
+        impound: loose.filter(v => v.where === 'impound' && !v.inWorld).length,
         exclusive: loose.filter(v => v.where === 'exclusive').length + edLoose.length,
         garage: loose.filter(v => v.where === 'garage').length,
         jason: loose.filter(v => v.owner === 'jason').length,
@@ -17830,7 +17833,8 @@
       };
       const lf = S.ga.looseFilter && lfCounts[S.ga.looseFilter] ? S.ga.looseFilter : '';
       const matchLf = v => !lf || (lf === 'pool' ? v.where === 'storage' && v.storage === 'pool'
-        : lf === 'personal' ? v.where === 'storage' && v.storage !== 'pool'
+        : lf === 'personal' ? v.inWorld || v.where === 'storage' && v.storage !== 'pool'
+        : lf === 'impound' ? v.where === 'impound' && !v.inWorld
         : lf === 'jason' || lf === 'lucia' ? v.owner === lf
         : lf === 'modded' ? !!v.modded
         : v.where === lf);
@@ -18888,7 +18892,8 @@
       const text = `${v.name} ${m?.label || ''} ${m?.name || ''} ${m ? T(gaClass(m.class)) : ''}`.toLowerCase();
       return words.every(w => text.includes(w));
     }).sort(([, a], [, b]) => a.name.replace(/^\W+/, '').localeCompare(b.name.replace(/^\W+/, '')));
-    if (!list.length) return '<div class="empty"><p>No vehicles match. Clear the search.</p></div>';
+    // 1.69.0: the search covers every list below too, so "nothing matches" only when none of them has a match
+    if (!list.length) return gaStandoutList(X, query, () => true).list.length ? '' : '<div class="empty"><p>No vehicles match. Clear the search.</p></div>';
     return `<div class="ga-meta"><span class="ga-count">${esc(list.length === 1 ? '1 vehicle' : `${nf.format(list.length)} vehicles`)}</span></div>
       <ul class="ga-grid so-grid">${list.map(([id, v]) => gaStandoutCard(X, id, v, n[id] || 0, can)).join('')}</ul>`;
   }
@@ -18935,10 +18940,13 @@
   // the garage and spot picked above. Not tested on a PS5.
   // 1.57.0: a look first found through a player's own save (garage.py read() fromSave: the Anime Akane)
   const GA_FROM_SAVE = 'Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.';
-  function gaConfigLooks(s, can) {
+  // a list of standouts with nothing the search finds: its place stays in the page, for when the search changes
+  const gaNoLooks = id => `<div class="ga-looks" id="${id}" hidden></div>`;
+  function gaConfigLooks(s, query, can) {
     const X = gaIndex(S.garage[s.file]), n = gaStandoutPicked(gaDraft(s.file));
-    const list = [...X.standouts].filter(([, v]) => v.look);
-    if (!list.length) return '';
+    const {all, list} = gaStandoutList(X, query, v => v.look, false);
+    if (!all.length) return '';
+    if (!list.length) return gaNoLooks('ga-config-looks');
     return `<div class="ga-looks" id="ga-config-looks"><div class="section-head"><h3>Game configuration looks</h3>${riskTag('experimental')}
         <p>The game’s own versions of a car with parts the Mod shop can’t fit, such as the wide fenders of the street racer’s ’88 Comet. Each one is added with the part list the game uses for it, without a tracker, into a free spot of a garage you already own.</p>
         <p>Not tested on a PS5 yet.</p>
@@ -18957,30 +18965,31 @@
     if (!all.length) return '';
     const list = all.filter(([, v]) => { const m = X.byId.get(v.model); const text = `${v.name} ${m?.label || ''} ${m?.name || ''} ${m ? T(gaClass(m.class)) : ''}`.toLowerCase(); return words.every(w => text.includes(w)); })
       .sort(([, a], [, b]) => a.name.replace(/^\W+/, '').localeCompare(b.name.replace(/^\W+/, '')));
+    if (!list.length) return gaNoLooks('ga-game-standouts');
     return `<div class="ga-looks" id="ga-game-standouts"><div class="section-head"><h3>More standouts from the game’s data</h3>${riskTag('experimental')}
         <p>The game’s other standout cars, each with the part list the game builds it with (from research by someasshole), added the same way without a tracker into a free spot of a garage you already own.</p>
         <p>Not tested on a PS5 yet.</p></div>
-      ${list.length ? `<div class="ga-meta"><span class="ga-count">${esc(list.length === 1 ? '1 vehicle' : `${nf.format(list.length)} vehicles`)}</span></div>
-      <ul class="ga-grid so-grid">${list.map(([id, v]) => gaStandoutCard(X, id, v, n[id] || 0, can)).join('')}</ul>` : '<div class="empty"><p>No vehicles match. Clear the search.</p></div>'}</div>`;
+      ${gaListBody(X, list, n, can)}</div>`;
   }
   // 1.55.0 (garage.py STANDOUT VEHICLES CALLED WITH SCOOTERBROTHERS, GAME VARIANTS; experimental, not tested on a PS5):
   // the aircraft standouts, added only called with ScooterBrothers in a road car's slot, and the game's mission versions
   // as looks of their base model. Both follow the standouts' search.
   const GA_MISSION_DROPPED = '{0} of its parts are left out: only the mission version’s own model has them.';
   const GA_MISSION_DROPPED_1 = 'One of its parts is left out: only the mission version’s own model has it.';
-  function gaStandoutList(X, query, test) {
+  function gaStandoutList(X, query, test, sort = true) {
     const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const all = [...X.standouts].filter(([, v]) => test(v));
-    const list = all.filter(([, v]) => { const m = X.byId.get(v.model); const text = `${v.name} ${m?.label || ''} ${m?.name || ''} ${m ? T(gaClass(m.class)) : ''}`.toLowerCase(); return words.every(w => text.includes(w)); })
-      .sort(([, a], [, b]) => a.name.replace(/^\W+/, '').localeCompare(b.name.replace(/^\W+/, '')));
+    const list = all.filter(([, v]) => { const m = X.byId.get(v.model); const text = `${v.name} ${m?.label || ''} ${m?.name || ''} ${m ? T(gaClass(m.class)) : ''}`.toLowerCase(); return words.every(w => text.includes(w)); });
+    if (sort) list.sort(([, a], [, b]) => a.name.replace(/^\W+/, '').localeCompare(b.name.replace(/^\W+/, '')));
     return {all, list};
   }
-  const gaListBody = (X, list, n, can) => list.length ? `<div class="ga-meta"><span class="ga-count">${esc(list.length === 1 ? '1 vehicle' : `${nf.format(list.length)} vehicles`)}</span></div>
-      <ul class="ga-grid so-grid">${list.map(([id, v]) => gaStandoutCard(X, id, v, n[id] || 0, can)).join('')}</ul>` : '<div class="empty"><p>No vehicles match. Clear the search.</p></div>';
+  const gaListBody = (X, list, n, can) => `<div class="ga-meta"><span class="ga-count">${esc(list.length === 1 ? '1 vehicle' : `${nf.format(list.length)} vehicles`)}</span></div>
+      <ul class="ga-grid so-grid">${list.map(([id, v]) => gaStandoutCard(X, id, v, n[id] || 0, can)).join('')}</ul>`;
   function gaCalledStandouts(s, query, can) {
     const X = gaIndex(S.garage[s.file]), n = gaStandoutPicked(gaDraft(s.file));
     const {all, list} = gaStandoutList(X, query, v => v.called);
     if (!all.length) return '';
+    if (!list.length) return gaNoLooks('ga-called-standouts');
     return `<div class="ga-looks" id="ga-called-standouts"><div class="section-head"><h3>Aircraft standouts</h3>${riskTag('experimental')}
         <p>The game’s standout planes and helicopters, such as the Love Fist Shamal and the Black Dragon Maverick (from research by someasshole). No garage holds an aircraft, so each one goes into the spot picked above under a road car’s name and you call it with ScooterBrothers, the same way as the P-996 LAZER that was tested. Each comes with its own parts and without a tracker.</p>
         <p>Not tested on a PS5 yet.</p>
@@ -18991,6 +19000,7 @@
     const X = gaIndex(S.garage[s.file]), n = gaStandoutPicked(gaDraft(s.file));
     const {all, list} = gaStandoutList(X, query, v => v.mission);
     if (!all.length) return '';
+    if (!list.length) return gaNoLooks('ga-mission-looks');
     return `<div class="ga-looks" id="ga-mission-looks"><div class="section-head"><h3>Mission versions</h3>${riskTag('experimental')}
         <p>Versions of cars the game builds for its missions, such as the rally Sugoi, two Bison 3800s and the ’70 Reclaimer Tow. Each one is added as a look of its ordinary car, with the parts the game uses for it, without a tracker, into a free spot of a garage you already own. Parts that only the mission version’s own model has are left out, so some may look a little different.</p>
         <p>Not tested on a PS5 yet.</p></div>
@@ -19094,7 +19104,7 @@
         <label class="ga-sel"><span>Spot</span><select id="ga-standout-spot" ${exp && spots.length ? '' : 'disabled'}>
           ${spots.map(o => `<option value="${esc(o.id)}" ${o === spot ? 'selected' : ''}>${esc(T(`Spot ${o.index + 1}`))}</option>`).join('') || `<option value="">${esc(T('No free spot'))}</option>`}</select></label>`}</div>
       <div id="ga-standout-cards">${gaStandoutCards(s, plan, query, cardCan)}</div>
-      ${gaConfigLooks(s, cardCan)}${gaGameStandouts(s, query, cardCan)}${gaCalledStandouts(s, query, cardCan)}${gaMissionLooks(s, query, cardCan)}</div>`;
+      ${gaConfigLooks(s, query, cardCan)}${gaGameStandouts(s, query, cardCan)}${gaCalledStandouts(s, query, cardCan)}${gaMissionLooks(s, query, cardCan)}</div>`;
   }
 
   // the models the class, the filter and the search leave: the search reads the class in the page's language too, and
@@ -19122,7 +19132,7 @@
     if (!v.length) return '';
     const o = v.map(x => x.spotId && plan.spots.get(x.spotId)).find(o => o?.car?.v);
     if (o) return `<button class="ga-where" data-act="ga-goto" data-spot="${esc(o.id)}">${ic('arrow-right', true)}${gaPropIn(o.garage.prop)}${o.garage.ambient ? ' · <span>Parking</span>' : ''} · <span>${esc(`Spot ${o.index + 1}`)}</span></button>`;
-    return `<span class="wd-tag">${v[0].where === 'impound' ? 'Impounded' : v[0].where === 'exclusive' ? (v[0].record ? 'Edition car' : 'Waiting for delivery') : 'Personal vehicle'}</span>`;
+    return `<span class="wd-tag">${v[0].where === 'impound' && !v[0].inWorld ? 'Impounded' : v[0].where === 'exclusive' ? (v[0].record ? 'Edition car' : 'Waiting for delivery') : 'Personal vehicle'}</span>`;
   }
   // a page of the models the class and search leave, in a visual card grid or compact list, each with its tags and an Add button
   function gaModelList(s, plan, can) {
@@ -19166,6 +19176,7 @@
   // the GTA+ Elegy (garage.py EDITION_EXPERIMENTAL): the game delivers it itself, and one added here showed on the map but
   // never in its garage, its spot taken (issue #85), so it is offered only with Experimental on, with the reason
   const GA_ED_EXP = 'The game delivers this car itself. One added here showed on the map but not in its garage, and its spot stayed taken. Turn on Experimental to add it anyway.';
+  const GA_ED_CLAIM = 'You still need to claim it in the game through GTA+: a player’s car came only after that.';      // GitHub #428
   const GA_ED_EXP_ON = 'May not appear in its garage. If it doesn’t, remove it from its spot under Your garages.';
   // the GTA+ Elegy, the Ultimate Edition Dominator Buggy and the Vintage Vice City '55 Stanier: waiting for delivery
   // (no record: the game delivers it) or delivered (the record, and its garage with it)
@@ -19182,7 +19193,7 @@
       else if (e.experimental && !gaExpOn(s.file)) state = `<span class="note">${GA_ED_EXP}</span>${ga3ExpBtn()}`;
       else state = `<button class="btn small" data-act="ga-ed" data-id="${esc(e.model)}" data-value="none" ${room ? '' : 'disabled'}>Add, waiting for delivery</button>
         <button class="btn small" data-act="ga-ed" data-id="${esc(e.model)}" data-value="donor" ${room && e.donor ? '' : 'disabled'}>Add, delivered</button>`;
-      if (e.experimental && !e.owned && gaExpOn(s.file)) state = `${riskTag('experimental')}<span class="note">${GA_ED_EXP_ON}</span>${state}`;
+      if (e.experimental && !e.owned && gaExpOn(s.file)) state = `${riskTag('experimental')}<span class="note"><span>${GA_ED_EXP_ON}</span> <span>${GA_ED_CLAIM}</span></span>${state}`;
       return `<li class="ga-ed${a ? ' is-new' : ''}">${gaPic(m)}<div class="ga-ed-txt"><span class="nm" data-no-i18n>${esc(e.label)}</span>
           <span class="sub"><span data-no-i18n>${esc(e.edition)}</span> · ${gaPropTitle(garage)}</span></div><div class="ga-ed-act">${state}</div></li>`;
     }).join('');
@@ -26280,10 +26291,10 @@
   const gaOnlyCar = (file, v) => !!v && v.where === 'exclusive' && (S.garage[file]?.editionCars || []).some(e => e.model === v.model && e.garageOnly);
   // 1.57.0 (addcar-157): a car standing in a garage shows with the loose cars when another car holds its spot, or its
   // spot isn't one the page lists; it said "Personal vehicle" and hid from that filter. It says In a garage now
-  function gaLooseWhere(v) { return v.where === 'impound' ? 'Impounded' : v.where === 'exclusive' ? (v.record ? 'Edition car' : 'Waiting for delivery') : v.where === 'garage' ? 'In a garage' : v.storage === 'pool' ? 'Phone list' : 'Personal vehicle'; }
+  function gaLooseWhere(v) { return v.where === 'impound' && !v.inWorld ? 'Impounded' : v.where === 'exclusive' ? (v.record ? 'Edition car' : 'Waiting for delivery') : v.where === 'garage' ? 'In a garage' : v.storage === 'pool' ? 'Phone list' : 'Personal vehicle'; }
   function gaLooseCar(file, rid) {
     const X = gaIndex(S.garage[file]), v = (S.garage[file].vehicles || []).find(x => gaLooseId(x) === rid);
-    const from = !v ? 'phone list' : v.where === 'impound' ? 'impounded' : v.where === 'exclusive' ? 'edition car' : v.where === 'garage' ? 'in a garage' : v.storage === 'pool' ? 'phone list' : 'personal vehicle';
+    const from = !v ? 'phone list' : v.where === 'impound' && !v.inWorld ? 'impounded' : v.where === 'exclusive' ? 'edition car' : v.where === 'garage' ? 'in a garage' : v.storage === 'pool' ? 'phone list' : 'personal vehicle';
     return {v, label: v ? (X.byId.get(v.model)?.label || v.label || v.model) : rid, from};
   }
   // a plate typed into its halves: capitals, as the game writes them; a space, or the third character typed at the end
@@ -28208,6 +28219,9 @@
       // player finishes becomes the record and sets the medal back down, map included
       : l.key === 'racechallenges' ? 'Sets the checklist count. It does not make each challenge show as gold or won in the game: that is read from the game’s own records, which only fill in when you finish the challenge at gold in the game, not from a save edit. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.'
       : 'Sets the checklist count; the individual results aren’t written, since no save has one played to copy.';
+    // more of an activity's help, a sentence of its own (1.69.0: #723 Bret's decks, #278 the red LED headlights)
+    const more = {bret: 'Decks you finish in the game later count on past 15, and Bret’s final reward may not come this way.',
+      racechallenges: 'It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock and stay unlocked on an Xbox.'};
     // 1.57.0 (#251): Bret's decks count the Total, what the game's progress menu shows; where his contact page's own
     // counter differs (as Save Garage 1.56.0 left it), both are shown
     const count = l => l.key === 'bret' && l.contact != null && l.contact !== l.counter
@@ -28220,7 +28234,7 @@
         <div class="inputs">${!vc.done_line && chosen.has('vc') ? '<span class="note">Will be completed. Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="vc">Undo</button>'
           : `<button class="btn small" data-act="act-line" data-value="vc" ${!vc.available || vc.done_line ? 'disabled' : ''}>${vc.done_line ? 'Done' : 'Apply'}</button>`}</div></div>` : '';
     const acts = `<div class="group"><div class="section-head"><h3>Activities</h3>${open.length > 1 ? '<button class="btn small" data-act="act-line" data-value="all">Complete all</button>' : ''}<p>Races, ranges, video games, pool, mini golf, drone trials and Bret’s target decks. Prize money and trophies for them aren’t given.</p></div>
-      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span>${l.key === 'shootingranges' ? rrNote(s) : ''}${l.key === 'shootingranges' ? rcNote(l) : ''}</div>
+      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span>${more[l.key] ? `<span class="help">${esc(more[l.key])}</span>` : ''}${l.key === 'shootingranges' ? rrNote(s) : ''}${l.key === 'shootingranges' ? rcNote(l) : ''}</div>
         <div class="inputs">${chosen.has(l.key) ? `<span class="note">${l.key === 'shootingranges' && d.activities2.medals ? (Object.keys(d.activities2.medals).length === 1 ? '1 course will change.' : `${nf.format(Object.keys(d.activities2.medals).length)} courses will change.`) : l.key === 'shootingranges' && d.activities2.courses ? (d.activities2.courses.length === 1 ? '1 course will get gold.' : `${nf.format(d.activities2.courses.length)} courses will get gold.`) : 'Will be completed.'} Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="${l.key}">Undo</button>`
           : canRaise(l) ? `<button class="btn small" data-act="act-line" data-value="${l.key}">Raise to gold</button>`
           : l.counter >= l.of && C.again?.[l.key] ? `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="act-line" data-value="${l.key}">Apply again</button>`
@@ -28264,6 +28278,8 @@
   // they can be picked only with Experimental on. Range and venue names are the game's
   const SR_TIER = {beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', master: 'Master'};
   const SR_MEDAL = {none: 'None', passed: 'Passed', bronze: 'Bronze', silver: 'Silver', gold: 'Gold'};
+  // GitHub #758: two courses set to gold changed the progress menu and the trophy count only, and the player read no reason why
+  const SR_SINGLE = 'Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all 42 read gold.';
   const SR_PICK = ['none', 'bronze', 'silver', 'gold'];
   function rangeCourses(s, l) {
     const t = srTargets(s.file), exp = compExpOn(s.file), n = Object.keys(t).length, total = l.items.length;
@@ -28281,6 +28297,7 @@
       ? `<p class="note">${riskTag('experimental')} <span>Bronze, silver, None and a lower medal than a course has are experimental.</span> <span>A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.</span> <span>Keep a copy of your save.</span></p>`
       : `<p class="note"><span>Bronze, silver, None and a lower medal than a course has are experimental.</span> <span>Turn on Experimental at the top of this tab to pick them.</span></p>`;
     return `<details class="sr" data-keep="srCourses" ${S.keep.srCourses ? 'open' : ''}><summary>Pick courses${n ? ` <span class="wd-tag ga-tag--picked">${esc(`${nf.format(n)} picked`)}</span>` : ''}</summary>
+      ${n && after < total ? `<p class="note warn"><span>${esc(SR_SINGLE)}</span></p>` : ''}
       <p class="note"><span>Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.</span> <span>${esc(RC_WITH)}</span></p>
       ${expNote}
       <p class="note"><span>Once every course is gold, start a challenge at each range in the game and quit it or fail it. Don’t finish it: a finished run below gold sets the medal back down. Each range’s rewards, the Hillinger M306 TMR among them, unlock after that, one range at a time.</span> <span>Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.</span></p>
@@ -34576,6 +34593,7 @@
     }
     if (el.dataset.gaMineQ !== undefined) {
       S.ga.mineQ = el.value;
+      if (el.value.trim()) S.ga.garageKey = '';       // GitHub #420: a search looks in every garage, not only the picked one
       clearTimeout(S.gaMT);
       S.gaMT = setTimeout(() => { const m = $('#ga-mine-body'), s = slotOf(S.slot); if (m && s && S.garage[s.file]) { m.innerHTML = gaMineBody(s, gaPlan(s.file)); gaBulletproofMount(m); } }, 120);
     }
@@ -34592,6 +34610,8 @@
         const plan = gaPlan(s.file);
         const can = gaExpOn(s.file) && !!$('#ga-standout-spot')?.value && gaVehicles(s.file, plan) < (G.maxVehicles || 40);
         cards.innerHTML = gaStandoutCards(s, plan, el.value, can);
+        const looks = $('#ga-config-looks');
+        if (looks) looks.outerHTML = gaConfigLooks(s, el.value, can);
         const more = $('#ga-game-standouts');              // the game's standouts (1.54.0) follow the same search
         if (more) more.outerHTML = gaGameStandouts(s, el.value, can);
         const called = $('#ga-called-standouts');          // and the aircraft standouts and mission looks (1.55.0)

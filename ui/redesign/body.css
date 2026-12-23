@@ -91,6 +91,10 @@
   position: absolute; width: 1px; height: 1px; margin: 0; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
 }
+/* 1.69.0 (GitHub #506): the slider in use shows its line, at every width: a touch screen has no hover for the title */
+.bs-view .cl-sl:focus-within .cl-sl-d {
+  position: static; width: auto; height: auto; margin: 0 0 var(--sg-space-1); overflow: visible; clip: auto; clip-path: none; white-space: normal;
+}
 /* one aligned column: the range track stays wide enough to drag, and the labels line up down the card. The group
    headers (Butt, Chest, Muscle, Weight) keep the long list scannable. */
 .bs-view .cl-sl-list { grid-template-columns: minmax(0, 1fr); gap: 0; margin-block: var(--sg-space-3); }
