@@ -467,8 +467,10 @@ class _Evidence:
             return ['not_compatible']
         if cat is None and _body(g) not in (None, self.who) and g not in HIDES_ANY and not seen and not story:
             return ['not_compatible']                   # 1.57.0: a costume piece only the other body's game outfits hold
+        if g in tryonpieces.NO_SHOW_PS5_INT and not xbox:   # 1.69.0: a PS5 never showed it (the colour 7 paws)
+            return ['not_shown']
         if g in tryonpieces.NO_SHOW_INT:                # a player's console never showed it (NOT SHOWN, GitHub #297)
-            # 1.64.0 (noshow-164): refuse on Xbox as before; keep refusing any reason other than 'xbox' (none today) on
+            # 1.64.0 (noshow-164): refuse on Xbox as before; keep refusing any reason other than 'xbox' ('all') on
             # every platform; keep refusing when the slot's experimental switch is off. On a non-Xbox target with the
             # switch on, fall through to the unverified handling below, so the piece is written as 'unwritten_garment'
             # through the same guards every other try-on piece uses (allow/HIDES/dropped still apply), not hard-refused.
@@ -712,6 +714,7 @@ def read(b):
         c['guessStates'] = ev.guesses()
         c['barePreset'] = BARE.get(who)             # "Remove all clothing": the game's Nudist look for this character (BARE)
         c['noShow'] = tryonpieces.NO_SHOW_IDS[who]  # 1.57.0: refused as not_shown (NOT SHOWN, GitHub #297)
+        c['noShowPs5'] = tryonpieces.NO_SHOW_PS5_IDS[who]           # 1.69.0: the same, but on an Xbox
         chars.append(c)
     # the pieces Saved Outfits takes off and a car trunk keeps (outfits.trunk_piece, 1.53.0): the page's trunk tip
     return {'feature': FEATURE, 'characters': chars, 'maxKits': MAX_KITS, 'generic': _hex(GENERIC), 'trunkPieces': O.trunk_ids(), 'maskPieces': O.mask_ids(),

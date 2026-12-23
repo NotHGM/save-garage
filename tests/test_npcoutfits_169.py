@@ -112,6 +112,62 @@ class OnASaveInOrdinaryClothes(unittest.TestCase):
         self.assertEqual(ids(self.b) - ids(out), set())
 
 
+    # GitHub #439 and #636: Lucia gets Mandy's clothes by custom hash, saves them as an outfit in the game and changes
+    def saved_with(self, custom):
+        out, _ = L.apply(self.b, {'experimental': True, 'lucia': {'custom': custom}})
+        t = fl.Save(out).text(L.LOOKS)
+        m = L._entry(t, 'lucia')
+        for ra, _ in fl.elements(t, m[L.K_SAVED][0]):
+            rm = {k: (a, z) for k, a, z in fl.members(t, ra)}
+            slot = int(bytes(t[slice(*rm['$key'])])[3:-1], 16)
+            if slot in L.OUTFIT_SLOTS:
+                kits = L._text([(e['hash'], L.BASE) for e in custom])
+                a, z = rm[L.K_KITS]
+                b = self.put(out, bytes(t[:a]) + kits + bytes(t[z:]))
+                t = fl.Save(b).text(L.LOOKS)
+                (a, z), worn = L.worn_state(t, 'lucia')['kits']
+                mine = {e['hash'] for e in custom}
+                return self.put(b, bytes(t[:a]) + L._text([x for x in worn if x[0] not in mine]) + bytes(t[z:]))
+        self.fail('no saved outfit slot')
+
+    @staticmethod
+    def put(b, text):
+        s = fl.Save(b)
+        s.set_text(L.LOOKS, text)
+        return s.build()
+
+    def cached(self, b):
+        return [L._kitid(e) for e in L.worn_state(fl.Save(b).text(L.LOOKS), 'lucia')['cache'][1]]
+
+    def test_a_saved_outfit_keeps_its_drawing_data(self):
+        first, then = PIPE['custom'], [{'part': 'piece', 'hash': '9ace2691', 'slot': '7b3af719', 'anyway': True}]
+        mine = {e['hash'] for e in first}
+        b = self.saved_with(first)
+        self.assertTrue(mine <= L.saved_kits(fl.Save(b).text(L.LOOKS), 'lucia'))
+        written = [[e['hash'], 'piece', e['slot']] for e in first]
+        self.assertFalse(mine & set(self.worn(b)))                            # no longer worn, but the outfit has them
+        out, _ = L.apply(b, {'experimental': True, 'lucia': {'custom': then, 'hashes': written}})
+        self.assertTrue(mine <= set(self.cached(out)))
+        self.assertTrue(mine <= set(self.cached(self.back(b, first))))        # Put back leaves them in too
+
+    def test_without_a_saved_outfit_they_still_go(self):
+        mine = {e['hash'] for e in PIPE['custom']}
+        out, _ = L.apply(self.b, {'experimental': True, 'lucia': {'custom': PIPE['custom']}})
+        self.assertFalse(mine & set(self.cached(self.back(out, PIPE['custom']))))
+
+    def test_clothes_come_before_the_decals_of_the_look(self):
+        p = next(p for (w, i), p in L.PRESETS.items() if w == 'lucia' and i == 'bailey')
+        o = N.of(p)[0]
+        out, _ = L.apply(self.b, {'experimental': True, 'lucia': {
+            'custom': o['custom'], 'bare': True, 'preset': 'bailey', 'parts': ['face', 'hair', 'body']}})
+        ids = self.cached(out)
+        self.assertLess(max(ids.index(e['hash']) for e in o['custom']), L.CACHE_A + L.CACHE_B)
+        # the same order as the clothes first and the look after them, which a PS5 drew (GitHub #636)
+        one, _ = L.apply(self.b, {'experimental': True, 'lucia': {'custom': o['custom'], 'bare': True}})
+        two, _ = L.apply(one, {'experimental': True, 'lucia': {'preset': 'bailey', 'parts': ['face', 'hair', 'body']}})
+        self.assertEqual(ids, self.cached(two))
+
+
 class Page(unittest.TestCase):
     def test_wired_in(self):
         for s in ('${nsWearHtml(who, list, pick, cw?.now, on)}', "if (a === 'ns-wear' || a === 'ns-wear-x')", "['Clothes made for a character', [W_EDIT, 'NPC swap']",

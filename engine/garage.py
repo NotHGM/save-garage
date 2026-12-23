@@ -2315,6 +2315,22 @@ def plate_bytes(text, blank=False):
 DONOR_BYTES = plate_bytes(DONOR_PLATE)
 
 
+def _plate_for(text, blank, car):
+    """plate_bytes for one car of a draft (1.69.0, Discord #feature-requests): a refused plate's error says which plate
+    on which car (detail, shown under the message), as a draft can hold many."""
+    try:
+        return plate_bytes(text, blank)
+    except fl.FeatureError as e:
+        if getattr(e, 'detail', None) is None:
+            e.detail = ('"%s" (%s)' % (str(text)[:16], car)) if car else '"%s"' % str(text)[:16]
+        raise
+
+
+def _model_name(mh):
+    m = MODELS.get(mh) or {}
+    return m.get('name') or m.get('label')
+
+
 def _record_raw(rec):
     """A record's bytes when it is {id, version 1, crc, bytes} as the game writes it, with a right CRC-32; else None."""
     if not isinstance(rec, dict) or set(rec) != {K_REC_ID, K_REC_VER, K_REC_CRC, K_REC_BYTES} or rec[K_REC_VER] != 1:
@@ -4518,7 +4534,7 @@ def _choice(choice):
         key = _hexid(x['key'], 'bad_request')
         if not key or any(e['key'] == key for e in edits):
             raise fl.FeatureError('bad_request')
-        new = plate_bytes(x['to'], blank)
+        new = _plate_for(x['to'], blank, 'now "%s"' % x['from'][:16])
         edits.append({'key': key, 'from': x['from'], 'to': plate_text(new), 'new': new})   # to: the plate as read() will show it
     up_raw = choice.get('upgrades')
     up_raw = [] if up_raw is None else up_raw
@@ -4807,7 +4823,7 @@ def _choice(choice):
         record = a.get('record', 'auto')
         spot = a.get('spot')
         trunk = a.get('trunk')
-        plate = plate_bytes(a['plate'], blank) if a.get('plate') is not None else None
+        plate = _plate_for(a['plate'], blank, _model_name(mh)) if a.get('plate') is not None else None
         if not isinstance(edition, bool) or record not in ('auto', 'donor', 'none') or not (spot is None or isinstance(spot, str)):
             raise fl.FeatureError('bad_request')
         spot_auto = a.get('spotAuto', False)           # FIRST FREE SPOT: the spot the page showed, else another free one
@@ -4981,7 +4997,7 @@ def _choice(choice):
             raise fl.FeatureError('unknown_model')
         if mh in HELD_BACK:
             raise fl.FeatureError('model_held_back')
-        plate = plate_bytes(x['plate'], blank) if x.get('plate') is not None else None
+        plate = _plate_for(x['plate'], blank, _model_name(mh)) if x.get('plate') is not None else None
         if 'standout' in x:
             # a Standout Vehicle or game configuration look (STANDOUT VEHICLES, GAME CONFIGURATION LOOKS) as the
             # replacement: the add's standout path builds it and _replace_add fills the freed spot with it, with the

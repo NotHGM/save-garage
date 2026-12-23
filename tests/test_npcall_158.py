@@ -282,7 +282,7 @@ class Api(unittest.TestCase):
         b = CL.save()
         lazy, full = L.read(b, lazy=True), L.read(b)
         n = collections.Counter(p['who'] for p in GEN)
-        self.assertEqual(lazy['more'], {'lucia': n['lucia'], 'jason': n['jason']})
+        self.assertEqual(lazy['more'], {'lucia': n['lucia'] + len(L.library()), 'jason': n['jason']})   # 1.69.0: the library's
         self.assertFalse(any(p.get('gen') for w in L.WHO for p in lazy['presets'][w]))
         # 1.60.0 (nikolook): + Jason's kept copy's 'whole' (what Niko Bellic's recipe changes, for Put back byte for
         # byte: about 1 KB here, an empty cache entry as null; a game-written save's own cache entries, 15 to 30 KB)
@@ -307,7 +307,7 @@ class Api(unittest.TestCase):
         # 1.60.0 (npcskin): 'skinUnsure' on 281 looks, 5 KB. 1.62.0 (gangpeds): 90 more looks (PTT Youngin$, San4San
         # hairstyles), about 40 KB. 1.65.0: the catalogue kept growing, about 713 KB; plus (cachecover) a compact
         # 'coverage' summary on every look, about 125 KB. The cap is a bloat guard (lazy-loaded, not on the first page).
-        self.assertLess(len(json.dumps(g)), 960_000)     # 1.69.0: with each look's own clothes (npcoutfits)
+        self.assertLess(len(json.dumps(g)), 1_060_000)     # 1.69.0: with each look's own clothes (npcoutfits) and the library's 105 looks
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertIn("charlooks.read(b, lazy=True)", app)
         self.assertIn("path == '/api/charlooks/presets'", app)
@@ -409,9 +409,10 @@ class Picker(unittest.TestCase):
         self.assertEqual(r['pills'], ['all', 'story', 'people'])
         self.assertTrue(r['search'])
         n = len([p for p in L.PRESETS.values() if p['who'] == 'lucia' and p['id'] != 'own'])
+        n += len(L.library())                              # 1.69.0: the whole looks players shared
         self.assertEqual(int(r['more'].replace(',', '')), n - 30)
         self.assertGreater(r['untested'], 0)
-        people = {p['id'] for p in GEN if p['who'] == 'lucia' and p['kind'] == 'people'}
+        people = {p['id'] for p in GEN if p['who'] == 'lucia' and p['kind'] == 'people'} | {pid for _, pid in L.library()}
         self.assertTrue(r['people'] and set(r['people']) <= people)
         self.assertTrue(r['peopleNote'])
         self.assertEqual(r['people2'], 60)

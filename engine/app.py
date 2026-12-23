@@ -1182,11 +1182,10 @@ CANCEL = threading.Event()                                  # set by /api/cancel
 G.stop = CANCEL                                             # ... and one waiting for a GarlicSaves save job (garlic.Cancelled)
 PROC = {'p': None}
 RELAY = {'r': None}
-# 1.65.0 (kerosene-165): "Add a character (Kerosene)" (charlooksadd.py). Custom character looks a player pastes this
-# editing session, in memory only: {'session': the session they belong to, 'items': {'who:id': preset}}. Keyed by the
-# session path so a new save / session reset empties it on its own (no persistence, no write to the generated
-# catalogue). _charlooks_custom_store() returns the live dict for the current session, resetting it on a change.
-CHARLOOKS_CUSTOM = {'session': None, 'items': {}}
+# 1.65.0 (kerosene-165): "Add a character (Kerosene)" (charlooksadd.py): the character looks a player pasted,
+# {'folder': the data folder they were read from, 'items': {'who:id': preset}}. 1.69.0: kept in the data folder
+# (charlooksadd.Kept), so they are there after a restart and an update; never written to the generated catalogue.
+CHARLOOKS_CUSTOM = {'folder': None, 'items': {}}
 
 # ---------------- the Save Garage line (engine/saveline.py; dev_scratch/research/queue/01-design.md) ----------------
 # Save Garage's own waiting line for GarlicSaves at savegarage.dev/queue/v1, apart from the community pool. OFF by
@@ -6488,13 +6487,12 @@ def item_limit_groups(b, detail):
 
 
 def _charlooks_custom_store():
-    """The current session's custom-looks dict {'who:id': preset}, emptied when the session changes (a new save opened,
-    or the session reset): never persisted, never written to the generated catalogue."""
+    """The added looks {'who:id': preset}, read from the data folder the first time (1.69.0)."""
+    import charlooksadd
     with LOCK:
-        cur = STATE.get('session')
-        if CHARLOOKS_CUSTOM['session'] != cur:
-            CHARLOOKS_CUSTOM['session'] = cur
-            CHARLOOKS_CUSTOM['items'] = {}
+        if CHARLOOKS_CUSTOM['folder'] != DATA:
+            CHARLOOKS_CUSTOM['folder'] = DATA
+            CHARLOOKS_CUSTOM['items'] = charlooksadd.Kept(DATA).load()
         return CHARLOOKS_CUSTOM['items']
 
 
@@ -11734,14 +11732,16 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/charlooks/custom':         # 1.65.0 (kerosene-165): "Add a character (Kerosene)" (charlooksadd.py): no save read
                 import charlooksadd
                 import featurelib as _fl
-                store = _charlooks_custom_store()
-                if body.get('clear') is True:           # drop every session custom
+                store, kept = _charlooks_custom_store(), charlooksadd.Kept(DATA)
+                if body.get('clear') is True:           # drop every added look
                     store.clear()
+                    kept.save(store)
                     return self._send(200, {'ok': True, 'looks': _charlooks_custom_list(store)})
                 rm = body.get('remove')                 # drop one by its id
                 if isinstance(rm, str):
                     for k in [k for k in store if k.split(':', 1)[1] == rm]:
                         store.pop(k, None)
+                    kept.save(store)
                     return self._send(200, {'ok': True, 'looks': _charlooks_custom_list(store)})
                 who = body.get('who')
                 dump = body.get('dump') if isinstance(body.get('dump'), str) else body.get('text')
@@ -11749,9 +11749,10 @@ class H(BaseHTTPRequestHandler):
                     built = charlooksadd.add(store, who, dump, body.get('name'))
                 except _fl.FeatureError as e:
                     return self._send(200, {'refused': str(e), 'detail': getattr(e, 'detail', None)})
+                saved = kept.save(store)
                 added = [{'look': _charlooks_custom_entry(x['preset']), 'dropped': x['dropped'],
                           'model': charlooksadd.resolve_model(x['preset'].get('model'))} for x in built]
-                return self._send(200, {'ok': True, 'added': added, 'look': added[0]['look'], 'dropped': added[0]['dropped'],
+                return self._send(200, {'ok': True, 'kept': saved, 'added': added, 'look': added[0]['look'], 'dropped': added[0]['dropped'],
                                         'model': added[0]['model'], 'looks': _charlooks_custom_list(store)})
             if path in ('/api/outfit-editor/check', '/api/outfit-editor/import'):   # nothing written
                 import outfiteditor

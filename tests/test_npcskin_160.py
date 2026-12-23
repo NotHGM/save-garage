@@ -213,7 +213,7 @@ class Unsure(unittest.TestCase):
         self.assertTrue(g['kat']['skinUnsure'])
         self.assertTrue(g['cellerica_cassie']['skinUnsure'])
         for x in g.values():
-            self.assertEqual(bool(x.get('skinUnsure')), L.skin_unsure(L.PRESETS[('lucia', x['id'])]), x['id'])
+            self.assertEqual(bool(x.get('skinUnsure')), L.skin_unsure(L._preset('lucia', x['id'])), x['id'])
 
 
 class OwnSkin(unittest.TestCase):

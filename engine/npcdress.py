@@ -346,6 +346,8 @@ def plan(t, inv, who, want, force=False, wear=False, xbox=False):
             continue
         if h in garmentdrops.DROPPED and k not in now:
             raise fl.FeatureError('garment_dropped', k)
+        if k in tryonpieces.NO_SHOW_PS5_IDS.get(who, ()) and k not in now and not xbox:       # 1.69.0 (GitHub #297)
+            raise fl.FeatureError('not_shown', k)
         if k in tryonpieces.NO_SHOW_IDS.get(who, ()) and k not in now and (
                 xbox or int(k, 16) not in tryonpieces.NO_SHOW_XBOX_INT):
             # 1.64.0 (noshow-164, GitHub #297): a noshow='xbox' piece stays refused on Xbox and any reason other than

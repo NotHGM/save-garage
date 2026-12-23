@@ -1346,16 +1346,36 @@ def _session():
     return _SESSION.get() or {}
 
 
+_LIB = None
+
+
+def library():
+    """{(who, id): look}: the whole looks players collected, body and skin included (1.69.0, npclibrary.py), built once.
+    Beside PRESETS, never in it: the tables made from PRESETS (_PRESET_KITS, WORN_KITS) and so every other look's write
+    stay as they were."""
+    global _LIB
+    if _LIB is None:
+        import charlooksadd                                # (it imports this module)
+        _LIB = charlooksadd.library()
+    return _LIB
+
+
+def _more():
+    """The looks beside PRESETS: the library and this session's own, which win."""
+    s = _session()
+    return {**library(), **s} if s else library()
+
+
 def _preset(who, pid):
     """A preset by (who, id): the session's custom look first (session_scope), else the module PRESETS."""
     s = _session()
     if (who, pid) in s:
         return s[(who, pid)]
-    return PRESETS.get((who, pid))
+    return PRESETS.get((who, pid)) or library().get((who, pid))
 
 
 def _has_preset(who, pid):
-    return (who, pid) in _session() or (who, pid) in PRESETS
+    return _preset(who, pid) is not None
 
 
 def group_of(who, kit):
@@ -1702,7 +1722,8 @@ def now(who, recs):
         return None
     head = lambda k: (C.OWN[who].get(k) or ROLES.get(k)) == 'head'          # noqa: E731
     cands = {}                                             # look id -> [its look kits], one list per way it was written
-    for (w, pid), p in {**PRESETS, **_session()}.items():  # 1.65.0 (kerosene-165): this session's custom looks too
+    more = _more()                                         # 1.65.0: this session's custom looks too; 1.69.0: the library
+    for (w, pid), p in {**PRESETS, **more}.items():
         if w == who and any(k in heads for k, _ in p['face'] if head(k)):
             cands.setdefault(pid, []).append({k for g in GROUPS for k, _ in p[g] if k not in C.OWN[who]})
     for (w, pid), ks in LEGACY.items():                    # 1.60.0: as an earlier version wrote it (1.59.1's Niko)
@@ -1725,6 +1746,8 @@ def now(who, recs):
             share[pid] = max((len(ks & have), len(ks & have) / len(ks)) if ks else (0, 0) for ks in cands[pid])
         top = max(share.values())
         best = [pid for pid in found if share[pid] == top]
+        if len(best) > 1:                                  # as good as a look of the library: the look it always was
+            best = [pid for pid in best if (who, pid) not in more or (who, pid) in PRESETS] or best
         if len(best) == 1:
             return best[0]
     if len(found) == 1:
@@ -2333,8 +2356,20 @@ def cache_for(entries, worn, who='lucia', look=None, gone=(), cache=None):
         wr, zr = worn_roles(who), zone_roles(who)          # in the Hulk save's order)
         rank = lambda k: wr.index(ROLES[k]) if ROLES.get(k) in wr else 99  # noqa: E731
         zone = sorted((k for k in ours if ROLES.get(k) in zr), key=lambda k: zr.index(ROLES[k]))
-        after = sorted((k for k in ours if ROLES.get(k) not in zr), key=rank)
+        # 1.69.0 (GitHub #636): the clothes of a custom hash come before the look's decals and tattoos, the order a write
+        # of the clothes and then of the look gives. On a PS5 what came past entry 22 wasn't drawn: a look keeps showing
+        # without a decal there, but not a pair of trousers.
+        after = sorted((k for k in ours if ROLES.get(k) not in zr), key=lambda k: (not _garment(k), rank(k)))
     return _cache_seq(entries, zone, after, src, gone, cache)
+
+
+def _garment(kit):
+    """Whether a kit is clothing only a custom hash brings (npcpiecedata, or the item catalogue), no part of a look."""
+    if kit in ALL_CACHE or ROLES.get(kit):
+        return False
+    import npcpiecedata
+    e = npcpiecedata.PIECES.get(kit)
+    return e[1] != 'other' if e else items.ITEMS.get(int(kit, 16), {}).get('k') == 'clothing'
 
 
 def closed(entries, cache=None):
@@ -2671,7 +2706,7 @@ def extras(t, who, choice):
     # hash write placed it with. Every other write stays on ALL_CACHE, so presets, looks and restores are unchanged.
     # 1.69.0 (npcoutfits): the entries of those hashes only (custom_cache)
     takes_custom = (kind == 'restore' and len(choice) > 6 and choice[6]) or (kind == 'preset' and arg[0].get('hashes'))
-    cache = custom_cache(takes_custom) if takes_custom else ALL_CACHE
+    cache = custom_cache(_unsaved(t, who, takes_custom, new)) if takes_custom else ALL_CACHE
     _cache_extras(t, who, st, new, drawn, looked, arg[0] if kind == 'preset' else None, whole, out, info, gone, cache)
     want = None
     if kind == 'preset' and (arg[0].get('cw') or any(k in ALL_CACHE for k, _ in drawn)):
@@ -2790,6 +2825,28 @@ def custom_cache(kits):
     return {**ALL_CACHE, **{k: CUSTOM_CACHE[k] for k in kits if k in CUSTOM_CACHE}}
 
 
+def saved_kits(t, who):
+    """Every kit the character's saved outfits (OUTFIT_SLOTS) hold."""
+    m, out = _entry(t, who), set()
+    for ra, _ in fl.elements(t, m[K_SAVED][0]):
+        if t[ra] != ord('{'):
+            continue
+        rm = {k: (vs, ve) for k, vs, ve in fl.members(t, ra)}
+        key = re.fullmatch(rb'"0x([0-9a-f]{8})"', t[slice(*rm.get('$key', (0, 0)))])
+        if key and int(key.group(1), 16) in OUTFIT_SLOTS and K_KITS in rm:
+            out |= {x.decode() for x in re.findall(rb'"0x([0-9a-f]{8})"', bytes(t[slice(*rm[K_KITS])]))}
+    return out
+
+
+def _unsaved(t, who, before, new):
+    """Of the custom hashes written before (before), those whose drawing data this write may take out: not one a saved
+    outfit still holds and the character no longer wears (new: the worn record after the write). 1.69.0 (GitHub #439,
+    #636): a second custom hash, or Put back, took the drawing data of the first one's clothes out of the save; an
+    outfit saved with them in the game then stopped showing, as the game doesn't build those entries itself."""
+    worn, saved = {k for k, _ in new}, saved_kits(t, who)
+    return {k for k in before if k in worn or k not in saved}
+
+
 def custom_extras(t, who, choice, st):
     """extras() of custom hashes (1.62.0, anyhash-162; charlookshash.py): the worn record with the parts drawn from it,
     the render cache as for a look (each worn hash's entry where the repo has one, an entry of hair no longer worn out),
@@ -2811,7 +2868,8 @@ def custom_extras(t, who, choice, st):
         out.append((span[0], span[1], _text(new)))
         info['worn'] = new
     mine = {e['kit'] for e in ents}
-    cache = custom_cache(mine | set(choice[5]))    # 1.69.0: these and the ones written before, never the clothes beside them
+    # 1.69.0: these and the ones written before, never the clothes beside them
+    cache = custom_cache(mine | _unsaved(t, who, choice[5], new))
     drawn = [x for x in new if x[0] in mine or not grooming(who, x[0])]
     gone = set()
     if any(e['part'] == 'hair' for e in ents):
@@ -3004,6 +3062,10 @@ def wears_entry(p):
     return {'wears': w} if w else {}
 
 
+# 1.69.0 (Discord #feature-requests): names players search for, of looks with no note of their own
+ALSO_NAMED = {('lucia', 's_f_x_pg_stripclubdancers_00_face8'): 'Cleo'}
+
+
 def look_note(p):
     """read()'s 'lookNote' of a look with LOOK_NOTES (1.61.0, bones: how its tattoos come) and its 'aka' (baldnpcs: a
     name players search for, absent when it has none). 1.65.0 (npcskin-165, GitHub #539): a face-and-hair swap with no
@@ -3012,9 +3074,11 @@ def look_note(p):
     d = LOOK_NOTES.get((p['who'], p['id']))
     if d:
         return {'lookNote': d['note'], **({'aka': d['aka']} if d.get('aka') else {})}
+    aka = ALSO_NAMED.get((p['who'], p['id']))
+    aka = {'aka': aka} if aka else {}
     if p.get('kind') == 'people' or p.get('faceOnly'):
-        return {'lookNote': FACE_LOOK_NOTE}
-    return {}
+        return {'lookNote': FACE_LOOK_NOTE, **aka}
+    return aka
 
 
 def pieces_entry(p):
@@ -3039,17 +3103,21 @@ def add_pieces_entry(p):
                           'label': d['label'], 'note': d['note']}}
 
 
-_GEN = None
+_GEN = _GEN_LIB = None
 
 
 def generated():
     """{who: [read()'s entry of each generated look]}: the same for every save, plus this session's custom looks
     ("Add a character (Kerosene)", charlooksadd.py, 1.65.0) when a session_scope is active (GET /api/charlooks/presets).
     The session looks are appended fresh each call (never cached in _GEN, which is shared by every save)."""
-    global _GEN
+    global _GEN, _GEN_LIB
     if _GEN is None:
         _GEN = {w: [_short(p) for (x, _), p in PRESETS.items() if x == w and p.get('gen')] for w in WHO}
     base = _GEN if not PLAYER_CONFIRMED else {w: [_players(e, PRESETS[(w, e['id'])]) for e in g] for w, g in _GEN.items()}
+    if _GEN_LIB is None:                                   # 1.69.0: the library's whole looks ('fullBody')
+        _GEN_LIB = {w: [{**_short(p), 'fullBody': True, **({'aka': p['aka']} if p.get('aka') else {})}
+                        for (x, _), p in library().items() if x == w] for w in WHO}
+    base = {w: base[w] + _GEN_LIB[w] for w in WHO}
     s = _session()
     if not s:
         return base
@@ -3115,6 +3183,10 @@ def read(b, lazy=False):
                                     **({'redraw': True} if (who, pid) in REDRAW_ZONE1 else {}),   # vickiredraw2-164
                                     **({'fromSave': True} if p.get('community') else {}), **pieces_entry(p),
                                     **add_pieces_entry(p), **look_note(p)}, p))
+    if not lazy:                          # 1.69.0: the library's whole looks, as generated() gives them
+        generated()
+        for w in WHO:
+            out['presets'][w] += _GEN_LIB[w]
     try:
         t = fl.Save(b).text(LOOKS)
     except Exception:

@@ -387,6 +387,7 @@
     save_restore_mismatch: 'The kept copy of the own look doesn’t match this save any more (the game changed the look since). Use “Put back the look the game gives” instead.',
     save_restore_invalid: 'The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.',   // 1.61.0 (lookback)
     // 1.62.0 (anyhash-162): custom hashes (charlookshash.py)
+    save_no_kits: 'None of those kits can be placed in a look.', save_too_many: 'That is as many added characters as you can keep at once.',
     save_hash_bad: 'A custom hash isn’t a 32-bit hash. Check it in NPC swap, Custom hash.',
     save_hash_wrong_part: 'Save Garage knows a custom hash as another part of the look, so nothing was written. Pick the right part for it in NPC swap, Custom hash.',
     save_hash_other_body: 'A custom hash is made for the other character’s body, so nothing was written.',
@@ -459,7 +460,7 @@
     save_not_allowed: 'This isn’t one of the items Save Garage can add yet, so nothing was written.',
     save_no_eye_kit: 'This save has no eye kit on this character to change, so nothing was written.',
     save_no_cache_room: 'This save’s look cache has no free space left to add this, so nothing was written. It can fill up when a lot of looks are stored.',
-    save_not_shown: 'A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.',
+    save_not_shown: 'A garment in the edit doesn’t show in the game (player test): the game never showed it on the character, so nothing was written. Remove it.',
     save_slot_clash: 'An edited outfit has two garments for the same part of the body, which hides it in the game. Keep one of them.',
     save_unnamed_outfit: 'An edited outfit with garments has no name. Pick a name in the Outfit editor.',
     save_too_many_kits: 'An edited outfit has too many garments.',
@@ -8232,12 +8233,11 @@
   // to this character ('x'), or it isn't owned and can't be, outside the game outfit it comes with ('own')); 'allowed'
   // (one of those, let through by the outfit's experimental switch); 'untested' (how the game wears it isn't known:
   // refused) or 'guess' (the same, let through by "Allow pieces with an untested way of wearing", outfiteditor UNTESTED)
-  // 1.64.0 (noshow-164, GitHub #297): the save's platform. A noshow='xbox' piece (c.noShow) is hard-refused only on an
-  // Xbox save; on a PS5 or unknown/PS5-default save it is treated like any other unverified try-on piece below, which
-  // the outfit's experimental switch (allowUnwritten) can let through. Matches app.js host.platform() and the engine.
+  // 1.64.0 (noshow-164, GitHub #297): the save's platform, for the pieces that don't show on one console only
+  // (c.noShowPs5, 1.69.0). Matches app.js host.platform() and the engine.
   const oeTargetXbox = () => { try { if (window.SGPlatformChoice?.getPlatform?.() === 'xbox') return true; } catch { /* no choice made */ } return S.state?.platform?.source === 'xbox'; };
   function w3eStatus(c, who, id, kitIds = [], allow = false) {
-    if (c?.noShow?.includes(id) && oeTargetXbox()) return {k: 'no', why: 'noshow'};    // 1.57.0/1.64.0 (GitHub #297): hard-refused on Xbox; on PS5 it falls to the unverified path below
+    if (c?.noShow?.includes(id) || (c?.noShowPs5?.includes(id) && !oeTargetXbox())) return {k: 'no', why: 'noshow'};    // GitHub #297: refused on every console since 1.69.0; noShowPs5 everywhere but on an Xbox
     const e = WDX?.byId?.get(id), mine = !!(e && e.l === 4 && e.c.includes(who === 'jason' ? 'J' : 'L'));
     // 1.60.0 (npccodes): another character's outfit piece says so (NPC_NOTE); npcword: its chip points to the switch
     if (!w3dWritable(c, who, id)) { const why = !e && npcOf(id) ? 'npc' : 'x'; return allow ? {k: 'allowed', why} : {k: 'no', why}; }
@@ -8285,7 +8285,7 @@
       : st.k === 'guess' ? ['is-allowed', 'sign-caution', 'Untested: may not show in the game', esc('No outfit the game wrote shows how it wears this piece, so Save Garage uses the way other colours of it are worn, or the usual one. You allowed such pieces under Advanced options. The game may hide the whole outfit, or show the piece differently.')]
       : st.why === 'hides' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('A PS5 showed this piece hiding a whole outfit, so it can’t be saved.')]
       : st.why === 'dropped' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('A PS5 dropped this piece from the wardrobe after loading a save, so it can’t be saved.')]
-      : st.why === 'noshow' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.')]
+      : st.why === 'noshow' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('Doesn’t show in the game (player test): the game never showed this piece on the character, so it can’t be saved.')]
       : st.why === 'other' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('This piece is made for the other character, so it can’t be saved.')]
       : st.why === 'npc' ? ['is-no', 'sign-caution', 'NPC piece', `<span>${esc(NPC_NOTE)}</span> <span>${esc(NPC_EXP)}</span>${hint ? ` <span>${esc(npcAllowLine())}</span>` : ''}`]
       : ['is-no', 'sign-caution', 'Won’t show in the game', (st.why === 'own'
@@ -11015,7 +11015,9 @@
     const r = await api('/api/items?file=' + encodeURIComponent(file)), R = r?.charLooks;
     if (R?.more && R.presets) {
       try {
-        CL_MORE ||= api('/api/charlooks/presets');
+        // 1.69.0: the characters the player added come with it too (kept on this computer), once: later changes to
+        // them answer with the whole list (addcAdd, addcRemove)
+        CL_MORE ||= api('/api/charlooks/presets').then(g => { for (const w of ['lucia', 'jason']) CL_ADDED[w] = (g?.[w] || []).filter(p => p.custom); return g; });
         const g = await CL_MORE;
         for (const w of ['lucia', 'jason']) if (Array.isArray(g?.[w])) R.presets[w] = [...(R.presets[w] || []).filter(p => !p.gen), ...g[w]];
       } catch { CL_MORE = null; }
@@ -11023,9 +11025,9 @@
     clMergeCustom(R);
     return r;
   }
-  // 1.65.0 (kerosene-165): "Add a character (Kerosene)" (engine charlooksadd.py). Characters the player pastes this
-  // editing session, mirrored from the server's session store (POST /api/charlooks/custom returns the whole list).
-  // Kept in this browser for the session only; never saved. clMergeCustom puts them at the FRONT of each character's
+  // 1.65.0 (kerosene-165): "Add a character (Kerosene)" (engine charlooksadd.py). Characters the player pastes,
+  // mirrored from the server's list (POST /api/charlooks/custom returns the whole list; 1.69.0: the server keeps it in
+  // the data folder, so it is there after a restart and an update). clMergeCustom puts them at the FRONT of each character's
   // looks (above the catalogue), replacing any stale copy, so the existing list, search and apply paths pick them up.
   const CL_ADDED = {lucia: [], jason: []};
   function clMergeCustom(R) {
@@ -11320,7 +11322,9 @@
   const clNpcN = p => (Array.isArray(p?.npcOnly) ? p.npcOnly.length : Number(p?.npcOnly) | 0);
   const CL_NPC_SLOT = 'This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.';
   const CL_GROUPS = [['story', 'Story characters'], ['people', 'Other people']];
-  const clGroup = p => (p.kind === 'people' ? 'people' : 'story');
+  const clGroup = p => (p.kind === 'people' || p.fullBody ? 'people' : 'story');
+  // 1.69.0 (npclibrary): whether a look brings a body and skin of its own ('fullBody': the whole looks players shared)
+  const clBody = p => !!p.fullBody || (!p.faceOnly && !!p.kits && (Array.isArray(p.kits.body) ? p.kits.body.length : p.kits.body) > 0);
   const clSort = list => [...list].sort((a, b) => (!!b.confirmed - !!a.confirmed) || (clGroup(a) === clGroup(b) ? 0 : clGroup(a) === 'story' ? -1 : 1)
     || String(a.name).localeCompare(String(b.name), 'en', {sensitivity: 'base'}));
   const clFold = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -11374,6 +11378,10 @@
   // to all on, and the player chooses. Only face, hair and body have coverage; the clothes part never gets a marker.
   const CL_PART_COV_NONE = 'Loads the game’s default';
   const CL_PART_COV_PART = 'May load the game’s default';
+  const CL_PART_NONE = 'Not in this look';
+  const CL_NOBODY = {
+    lucia: 'This look has no body of its own: Lucia’s body and skin stay, so the head can be another skin tone than the body. For another body, pick a look under With a body.',
+    jason: 'This look has no body of its own: Jason’s body and skin stay, so the head can be another skin tone than the body. For another body, pick a look under With a body.'};
   // which parts a pick changes (face, hair, body, and her clothes where a confirmed look is offered), in Character looks
   // and NPC swap: the boxes onCharLooksPart reads (data-cl-part)
   function clPartsHtml(who, list, pick, on, c) {
@@ -11381,7 +11389,11 @@
     const offered = list.some(p => clCw(p) || clPieces(p)) ? CL_PARTS : CL_LOOK;   // the clothes: only where a confirmed look (or a community save's, 1.59.1, or one with pieces, 1.60.0) is offered
     const picked = pick?.preset ? list.find(p => p.id === pick.preset) : null;
     const cov = picked?.coverage?.parts;             // {face, hair, body: 'full' | 'partial' | 'none'}; outfit has none
+    // 1.69.0 (kh3ros., Discord: "the body doesnt change", a face and hair look with Body and skin shown ticked): a part
+    // the picked look hasn't got is off, not ticked, and says so
+    const lacks = g => !!picked && g !== 'outfit' && !whole && !clHasPart(picked, g);
     const covMark = g => {
+      if (lacks(g)) return `<span class="cl-part-cov">${esc(CL_PART_NONE)}</span>`;
       const st = cov && g !== 'outfit' ? cov[g] : null;
       return !st || st === 'full' ? '' : `<span class="cl-part-cov is-miss">${sign('caution')}<span>${esc(st === 'none' ? CL_PART_COV_NONE : CL_PART_COV_PART)}</span></span>`;
     };
@@ -11400,14 +11412,14 @@
     const why = offered.includes('outfit') ? (wears ? CL_WEARS : plain ? CL_OUTFIT_WHY[picked?.outfit ? who : 'none'] : clPieces(picked) && picked.pieces.rest) : '';
     const whyId = `cl-outfit-why-${who}`, whyOff = !!why && !!plain;
     const whyNote = why ? `<p class="note cl-outfit-why" id="${whyId}">${esc(why)}${wears ? ` <button type="button" class="link" data-act="ns-wear-go" data-who="${who}">${esc('Show its clothes')}</button>` : picked?.outfit || clPieces(picked) ? ` <button type="button" class="link" data-act="ns-dress" data-who="${who}">${esc('Open the Outfit editor')}</button>` : ''}</p>` : '';
-    const box = p => `<input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) || whole ? 'checked' : ''} ${on && !(p === 'outfit' && plain) && !whole && (!picked || clHasPart(picked, p)) ? '' : 'disabled'}${p === 'outfit' && why ? ` aria-describedby="${whyId}"${whyOff ? ` title="${esc(T(why))}"` : ''}` : ''}>`;
+    const box = p => `<input type="checkbox" data-cl-part="${p}" data-who="${who}" ${(parts.includes(p) && !lacks(p)) || whole ? 'checked' : ''} ${on && !(p === 'outfit' && plain) && !whole && (!picked || clHasPart(picked, p)) ? '' : 'disabled'}${p === 'outfit' && why ? ` aria-describedby="${whyId}"${whyOff ? ` title="${esc(T(why))}"` : ''}` : ''}>`;
     const mandy = who === 'lucia' && pick?.preset === 'mandy';
     const canOmit = mandy && pick.parts.includes('face');
     const marks = mandy ? `<label class="check"><input type="checkbox" data-cl-mandy-decals
       ${pick.omitMandyDecals ? 'checked' : ''} ${on && canOmit ? '' : 'disabled'} aria-describedby="cl-mandy-note">
       <span>${esc('Remove the mark on Mandy’s right hand (experimental)')}</span></label>
       <p id="cl-mandy-note" class="note cl-ownskin-note">${esc('This mark isn’t a tattoo Lucia owns, so the tattoo parlour can’t take it off. It comes from two make-up decals in the community Mandy save this look is built on. Tick this to leave both out. Her make-up may look slightly different. Needs Face and make-up.')}</p>` : '';
-    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${marks}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}</fieldset>`;
+    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span>${covMark(p)}</label>`).join('')}${picked && !whole && !clBody(picked) ? `<p class="note cl-nobody-note">${esc(CL_NOBODY[who])}</p>` : ''}${marks}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}</fieldset>`;
   }
   // why a picked look's clothes part is off (kodakoutfit): every generated look's outfit holds pieces only NPCs wear
   // (charlooks.npc_only, 'npcOnly' > 0 for all of them), and the part is only offered where a working save shows how
@@ -12031,7 +12043,11 @@
   const AH_STATE_NAMES = {'809a989f': {'44e21c90': 'Nipple Rings + Belly Bar #1', '77f86663': 'Very Small Nipple Rings + Belly Bar #1',
     'a35a3d2a': 'Nipple Rings + Dangly Belly Bar #1', '5ca0afb4': 'Nipple Studs + Belly Ring #1', '4b2b0cc9': 'Nipple Studs + Nipple Rings + Dangly Belly Bar #1',
     'acf15058': 'Nipple Bars + Belly Bar #1', 'ab378d89': 'Nipple Studs Only #1', 'f3fd1eff': 'Nipple Rings Only #1', 'd5ffe319': 'Nipple Rings Only #2',
-    'aeffa9b4': 'Belly Bar Only #1'}};
+    'aeffa9b4': 'Belly Bar Only #1',
+    // 1.69.0: the other versions, as players named them in Discord #feature-requests
+    '9ec4748f': 'Mixed Nipple Piercings #1', 'b8762806': 'Mixed Nipple Piercings #2', 'c6bc4492': 'Nipple Rings #1', '01b5ba70': 'Nipple Rings #2',
+    '04ad5512': 'Double Bar Navel', '1370f299': 'Triple Bar Navel', 'e91a9ded': 'Single Stud Navel, Lower', '67e81b86': 'Single Stud Navel, Centred',
+    'bf3ff4f5': 'Gem Hoop Navel + Vertical Nipple', '92089a87': 'Lower Navel Stud + Nipple Hoops', '668dc38e': 'Double Bar Navel + Horizontal Nipple Barbells'}};
   const ahStateName = (kit, st) => {
     const n = AH_STATE_NAMES[kit]?.[st], h = '0x' + st.toUpperCase();
     return st === AH_BASE ? `Base${n ? ' · ' + n : ''} (${h})` : n ? `${n} (${h})` : `Unnamed version (${h})`;
@@ -12071,6 +12087,8 @@
       can = true;
       say = `<p class="note">${esc('Save Garage knows this hash as this part.')}</p>`
         + (r.worn ? `<p class="note">${esc(r.cache ? 'The game’s drawing data for it is known, so it goes in with it, as a look’s own piece does.' : 'Save Garage has no drawing data for it, so it goes in without it, and the game may not show it.')}</p>` : '');
+    } else if (r.verdict === 'unknown' && r.version) {   // 1.69.0: a version's code pasted as a piece's (44E21C90, DAFF4881)
+      say = `<p class="note warn">${esc('This is the code of a version (a colour or style) of other pieces, not a piece itself. Type the piece’s own hash, then pick the version in the box that appears.')}</p>`;
     } else if (r.verdict === 'unknown') {
       can = true;
       say = `<p class="note warn">${esc('Save Garage doesn’t know this hash, so it can’t check that it is a kit for this part.')}</p>
@@ -12125,13 +12143,14 @@
         ${form}${ahResult(who, A, on)}${picked}${inSave}${after}</div></details>`;
   }
   // ---- Add a character (Kerosene) (1.65.0, kerosene-165; engine charlooksadd.py). The player pastes a ped-appearance
-  // JSON dump (a SixNG / mod-menu character export) and it joins the Character looks list above, for this editing
-  // session only (never saved to the catalogue or to disk). The paste goes to POST /api/charlooks/custom, which parses
+  // JSON dump (a SixNG / mod-menu character export) and it joins the Character looks list above, until the player
+  // removes it (1.69.0: kept in the data folder). The paste goes to POST /api/charlooks/custom, which parses
   // it with OUR role data (dropping any kit whose role we don't know, counting clothes and make-up it won't write) and
-  // stores it in the session; the look then applies like any other. EXPERIMENTAL, not tested on a PS5 yet.
+  // stores it; the look then applies like any other. EXPERIMENTAL, not tested on a PS5 yet.
   const ADDC_NOTE = 'Paste the line Kerosene saves under Model Changer, Saved NPCs (npc.1=cs_vicki|look:2,=...). A SixNG or Vice Outfit JSON dump works too. Save Garage reads only the face, hair and body kits it knows.';
   const ADDC_CLOTHES = 'The look brings the face, hair and body. Its clothes are not put on with it: pick them under Clothes made for a character once it is added. Make-up and kits Save Garage doesn’t know are left out and listed.';
-  const ADDC_SESSION = 'Added characters stay only while you have this save open, in this browser. They are not saved to Save Garage, only written into your save if you pick one and save your edits.';
+  const ADDC_SESSION = 'Added characters stay in this list on this computer, after a restart or an update too, until you remove them. They go into your save only when you pick one and save your edits.';
+  const ADDC_NOTKEPT = 'Save Garage couldn’t write them to this computer, so they go when you close it.';
   const ADDC_DROP = {unknown: 'not a kit Save Garage knows', outfit: 'clothing (pick it under Clothes made for a character)', skin: 'make-up or a skin overlay (your own is kept)'};
   function addcDropHtml(dropped) {
     if (!Array.isArray(dropped) || !dropped.length) return '';
@@ -12144,13 +12163,13 @@
   function nsAddCharHtml(s, who, on) {
     const A = S.wd.addc ||= {}, r = A.r && A.rWho === who ? A.r : null;
     const added = CL_ADDED[who] || [];
-    const list = added.length ? `<h4 class="ah-sub">${esc('Added this session')}</h4><ul class="addc-list">${added.map(p => `<li class="addc-row"><span class="addc-row-name" data-no-i18n>${esc(p.name || p.id)}</span>${p.model ? `<code class="addc-row-model" data-no-i18n>${esc(p.model)}</code>` : ''}<button type="button" class="btn small quiet" data-act="cl-addc-x" data-who="${who}" data-id="${esc(p.id)}" ${on ? '' : 'disabled'} aria-label="${esc(T('Remove'))}: ${esc(p.name || p.id)}">${esc('Remove')}</button></li>`).join('')}</ul>
+    const list = added.length ? `<h4 class="ah-sub">${esc('Added by you')}</h4><ul class="addc-list">${added.map(p => `<li class="addc-row"><span class="addc-row-name" data-no-i18n>${esc(p.name || p.id)}</span>${p.model ? `<code class="addc-row-model" data-no-i18n>${esc(p.model)}</code>` : ''}<button type="button" class="btn small quiet" data-act="cl-addc-x" data-who="${who}" data-id="${esc(p.id)}" ${on ? '' : 'disabled'} aria-label="${esc(T('Remove'))}: ${esc(p.name || p.id)}">${esc('Remove')}</button></li>`).join('')}</ul>
         <div class="row"><button type="button" class="btn small quiet" data-act="cl-addc-clear" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Remove all added characters')}</button></div>` : '';
     const ok = r && r.ok && Array.isArray(r.added) ? r.added : null;
     const result = r ? (r.refused
-      ? `<p class="note warn addc-res" role="status">${esc(r.refused === 'no_kits' ? 'None of the kits in that paste are ones Save Garage can place in a look. Nothing was added.' : r.refused === 'too_many' ? T(`You can add up to ${r.detail || 16} characters at once. Remove one first.`) : 'That isn’t a character Save Garage can read. Paste a Kerosene Saved NPCs line, or a character JSON dump.')}</p>`
-      : ok ? `<div class="callout addc-res" role="status">${sign('tested')}<div><p>${esc(T(`${ok.length} ${ok.length === 1 ? 'character' : 'characters'} added to the list above.`))} ${esc(T('Each is written when you pick it and save.'))}</p>${ok.map(x => `<p class="note"><b data-no-i18n>${esc(x.look?.name || '')}</b>${x.model ? ` <span data-no-i18n>(${esc(x.model)})</span>` : ''}</p>${addcDropHtml(x.dropped)}`).join('')}</div></div>` : '') : '';
-    // 1.67.0 (rd167b): a quiet fold like Money's disclosure rows; opens when characters were added this session
+      ? `<p class="note warn addc-res" role="status">${esc(r.refused === 'no_kits' ? 'None of the kits in that paste are ones Save Garage can place in a look. Nothing was added.' : r.refused === 'too_many' ? T(`You can add up to ${r.detail || 64} characters at once. Remove one first.`) : 'That isn’t a character Save Garage can read. Paste a Kerosene Saved NPCs line, or a character JSON dump.')}</p>`
+      : ok ? `<div class="callout addc-res" role="status">${sign('tested')}<div><p>${esc(T(`${ok.length} ${ok.length === 1 ? 'character' : 'characters'} added to the list above.`))} ${esc(T('Each is written when you pick it and save.'))}${r.kept === false ? ` ${esc(ADDC_NOTKEPT)}` : ''}</p>${ok.map(x => `<p class="note"><b data-no-i18n>${esc(x.look?.name || '')}</b>${x.model ? ` <span data-no-i18n>(${esc(x.model)})</span>` : ''}</p>${addcDropHtml(x.dropped)}`).join('')}</div></div>` : '') : '';
+    // 1.67.0 (rd167b): a quiet fold like Money's disclosure rows; opens when characters were added
     const open = !!added.length;
     return `<details class="group ns-addc ns-fold" id="ns-addc" data-keep="nsAddcFold" ${open || S.keep.nsAddcFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-addc-h">${esc('Add a character (Kerosene)')}</h3>${riskTag('experimental')}</summary>
         <div class="ns-fold-body"><div class="callout warn" role="note"><strong>${esc('Experimental, not tested on a PS5 yet.')}</strong> <span>${esc(ADDC_NOTE)}</span></div>
@@ -12516,7 +12535,7 @@
   }
 
   // 1.65.0 (kerosene-165): Add a character (Kerosene). POST /api/charlooks/custom parses a pasted Kerosene line or
-  // JSON dump into a session-only look (no save read or write); the panel (nsAddCharHtml) and its listeners live with
+  // JSON dump into a look (no save read or write); the panel (nsAddCharHtml) and its listeners live with
   // NPC swap, but the request itself is made here, next to the other Character looks requests, so the NPC swap section
   // asks no /api route of its own (test_npcswap_159).
   async function addcAdd(who) {
@@ -12567,14 +12586,14 @@
   // S.wd.who. The old places (Barber & salon's Character looks and its card, Tools & hair's model swap, the new
   // Wardrobe's sheet, Find a feature, Help, the Experimental options list) lead here (nsOpen).
   const NS_PAGE = 48;
-  const NS_FILTERS = [['all', 'All'], ['proven', 'Proven on console'], ['players', 'Confirmed by players'], ['story', 'Story characters'], ['people', 'Other people']];
-  // 1.65.0 (kerosene-165): a character the player added this session ("Add a character (Kerosene)", p.custom) is shown
+  const NS_FILTERS = [['all', 'All'], ['proven', 'Proven on console'], ['players', 'Confirmed by players'], ['body', 'With a body'], ['story', 'Story characters'], ['people', 'Other people']];
+  // 1.65.0 (kerosene-165): a character the player added ("Add a character (Kerosene)", p.custom) is shown
   // first, in its own group, above the catalogue; it matches the All filter and a search like any other look
-  const nsMatch = (p, f) => p.custom ? f === 'all' : f === 'all' || (f === 'proven' ? clProven(p) : f === 'players' ? clPlayers(p) : clGroup(p) === f);
-  // the groups in the list: the session's added characters first, then proven looks, the ones players confirmed, story
+  const nsMatch = (p, f) => p.custom ? f === 'all' : f === 'all' || (f === 'proven' ? clProven(p) : f === 'players' ? clPlayers(p) : f === 'body' ? clBody(p) : clGroup(p) === f);
+  // the groups in the list: the player's added characters first, then proven looks, the ones players confirmed, story
   // characters, other people
-  const nsGroup = p => (p.custom ? 'added' : clProven(p) ? 'proven' : clPlayers(p) ? 'players' : clGroup(p));
-  const NS_RANK = {added: -1, proven: 0, players: 1, story: 2, people: 3};
+  const nsGroup = p => (p.custom ? 'added' : clProven(p) ? 'proven' : clPlayers(p) ? 'players' : p.fullBody ? 'whole' : clGroup(p));
+  const NS_RANK = {added: -1, proven: 0, players: 1, story: 2, whole: 3, people: 4};
   const nsSort = list => [...list].sort((a, b) => NS_RANK[nsGroup(a)] - NS_RANK[nsGroup(b)]
     || String(a.name).localeCompare(String(b.name), 'en', {sensitivity: 'base'}));
   // what a filter and a search show (a search on the name and the game's model name, accents ignored)
@@ -12585,7 +12604,7 @@
   const nsCount = d => clCount(d.charLooks) + ['lucia', 'jason'].filter(w => lpOn(d.lookPiercings, w)).length + (d.mmChar?.model?.id ? 1 : 0);
   // where a look comes from, in a few words
   function nsFrom(p, who) {
-    const from = p.src === 'save' ? 'From a save players confirmed working' : p.src === 'community' ? 'From a community save' : p.src === 'pick' ? 'From a community outfit file'
+    const from = p.fullBody ? 'Shared by players, with this person’s own body' : p.src === 'save' ? 'From a save players confirmed working' : p.src === 'community' ? 'From a community save' : p.src === 'pick' ? 'From a community outfit file'
       : p.src === 'story' ? (who === 'jason' ? 'A story disguise of Jason’s own pieces' : 'A story disguise of Lucia’s own pieces')
       : p.kind === 'people' ? 'One of the game’s other people' : p.gen ? 'Made from the game’s data for this character' : 'From the game’s data for this character';
     return esc(from) + (p.faceOnly || p.kind === 'people' ? ` <span aria-hidden="true">·</span> ${esc('Face and hair only')}` : '');
@@ -12666,7 +12685,7 @@
     const chip = ([k, label]) => `<button type="button" class="ga-pill${f === k ? ' is-on' : ''}" data-act="ns-f" data-f="${k}" data-who="${who}" aria-pressed="${f === k}"><span>${esc(label)}</span><span class="n" data-no-i18n>${nf.format(list.filter(p => nsMatch(p, k)).length)}</span></button>`;
     const tools = `<div class="ns-tools"><div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${esc(T('Search characters, like “Nicole” or “police”'))}" aria-label="${esc(T('Search characters'))}" value="${esc(q)}" data-ns-q data-who="${who}" autocomplete="off" spellcheck="false"></span></div>
         <div class="wd-mode-bar ns-filters" role="group" aria-label="${esc(T('Which characters'))}">${NS_FILTERS.map(chip).join('')}</div></div>`;
-    const heads = {added: 'Added this session', proven: 'Proven on console', players: 'Confirmed by players', story: 'Story characters', people: 'Other people'};
+    const heads = {added: 'Added by you', whole: 'Whole people, with their own body', proven: 'Proven on console', players: 'Confirmed by players', story: 'Story characters', people: 'Other people'};
     let html = '', open = '';
     for (const p of page) {
       const g = p === extra ? 'picked' : nsGroup(p);
@@ -12774,6 +12793,7 @@
     const bare = some ? !!pick.bare : S.wd.nsBare !== false;
     return `<details class="ns-wear ns-fold" id="ns-wear" data-keep="nsWearFold" ${open ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-wear-h">${esc('Clothes made for a character')}</h3>${riskTag('experimental')}</summary>
         <div class="ns-fold-body"><p class="note">${esc('Put on the clothes a character wears in the game, with that character’s look or without it. They go on when you save your edits, and putting the own look back takes them off again. Not tested on a PS5 or an Xbox as whole outfits yet.')}</p>
+        <p class="note">${esc('The game keeps only so much drawing data for each character. If a piece doesn’t show, put the outfit on without the character’s look.')}</p>
         <div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${esc(T('Search outfits by character, like “Mandy”'))}" aria-label="${esc(T('Search outfits'))}" value="${esc(q)}" data-ns-wear-q data-who="${who}" autocomplete="off" spellcheck="false"></span></div>
         <label class="check"><input type="checkbox" data-ns-bare data-who="${who}" ${bare ? 'checked' : ''} ${on ? '' : 'disabled'} aria-describedby="ns-bare-n"><span>${esc(NSW_BARE[who])}</span></label>
         <p class="note" id="ns-bare-n">${esc('Nothing leaves the wardrobe. A part of the body the outfit has nothing for keeps what it has on.')}</p>
@@ -13873,7 +13893,7 @@
     unowned_garment: 'It holds a garment the character doesn’t own and can’t be given (a costume piece without a wardrobe item), outside the game outfit it comes with. Remove it, or allow such garments for this outfit (experimental).',
     garment_dropped: 'It holds a garment a PS5 dropped from the wardrobe after loading a save. It stays refused even for this outfit. Remove it.',
     hides_outfit: 'It holds a garment that made the game hide a whole outfit on a PS5. Remove it.',
-    not_shown: 'It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.', slot_clash: 'Two of its garments are for the same part of the body, which hides the outfit in the game. Keep one of them.',
+    not_shown: 'It holds a garment that doesn’t show in the game (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.', slot_clash: 'Two of its garments are for the same part of the body, which hides the outfit in the game. Keep one of them.',
     bad_state: 'A garment’s StateName is a value the game never writes.', bad_label: 'The name is a value the game has no text for.',
     unknown_state: 'A garment’s StateName (how it’s worn) isn’t one the game has used for it.', unknown_label: 'The name isn’t one of the game’s outfit names this save or the bundled outfits use.',
     unverified_flag: 'The flag has a value no game-written record shows here. Set it back to 0.', unnamed_outfit: 'An outfit with garments needs a name.', too_many_kits: 'Too many garments for one outfit.',
@@ -14020,7 +14040,7 @@
     untested_state: 'You allowed pieces with an untested way of wearing. The game may hide the outfit or show a piece differently.',
     garment_dropped: 'One piece was dropped by the game on a PS5. Take it off to save.',
     hides_outfit: 'One piece made the game hide a whole outfit on a PS5. Take it off to save.',
-    not_shown: 'One piece doesn’t show on Xbox (player test). Take it off to save.',
+    not_shown: 'One piece doesn’t show in the game (player test). Take it off to save.',
     slot_clash: 'Two pieces cover the same part of the body, which hides the outfit in the game. Keep one of them.',
     unknown_state: 'A piece is worn in a way the game hasn’t used for it. Change it back under Advanced options, or allow it there.',
     unknown_label: 'The outfit’s name isn’t one the game uses here. Pick another name under Advanced options, or allow it there.',
@@ -20687,7 +20707,7 @@
       : wasStacked && on === true ? 'Keeps the first tyre and armour grades in the record.'
       : full ? 'Uncheck to remove all three parts.' : 'Check to fit the missing parts.';
     const stackHelp = !edit ? '' : (stacked ? '' : ' ' + T('Stacking fits windows and both tyre and armour grades.'))
-      + ' ' + T('Players saw a higher strength rating with all five parts than with one grade of each.');
+      + ' ' + T('Players say the game drops the second grades after a ScooterBrothers call, and that one grade of each (3 of 3) is the setup that stays.');
     const pills = parts ? all.map(k => {
       const has = parts.includes(k), next = changed ? !!on : has;
       const paired = k !== 'glass' && stacked;

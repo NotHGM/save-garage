@@ -719,6 +719,11 @@ each `{id, name, model, src: 'gen', gen: true, kind: 'cast' | 'people', kits: {f
 `item.state`, the state 44e21c90 when left out), `left` the number of outfit pieces left out. A 'people' look is one
 face of a model of many people, face and hair only. Never tried on a console: the page says "Not tested yet".
 
+Since 1.69.0 Lucia's list also has 105 looks players collected (engine/npclibrary.py), marked `fullBody: true`: these
+people bring their own body. `aka` is another name the search finds a look by. Characters a player adds are kept in
+`added-looks.json` in the data folder, so they are still there after a restart or an update; the custom look answer's
+`kept` is false when that file couldn't be written.
+
 ## POST /api/charlooks/check
 
 `{"file", "who": "lucia" | "jason", "restore": <the kept copy of the own look, as the page sends it with the edit>}`.
@@ -3418,8 +3423,8 @@ Nothing is written; the page stages the change through the route's own edit and 
   `flag` is 0-999 in shape, and must be 0 on a record without garments. `acknowledgeUnverified` lets through only `unknown_state` (a known
   StateName word on a garment it wasn't seen on) and `unknown_label` (a game mission title no outfit uses). Never written, acknowledged or
   not: `unverified_garment` (a garment no catalogue entry or game-written record shows for the character), `unverified_flag` (a flag
-  other than 0, the slot's own, or an exact copy's), `bad_state`, `bad_label`, `hides_outfit` (`equip.HIDES`), `not_shown` (1.57.0, GitHub #297: a try-on piece a player's Xbox
-  never showed on the character, `tryonpieces.NO_SHOW`, listed per character as `noShow` by `GET /api/outfit-editor`, even
+  other than 0, the slot's own, or an exact copy's), `bad_state`, `bad_label`, `hides_outfit` (`equip.HIDES`), `not_shown` (1.57.0, GitHub #297: a try-on piece players' consoles
+  never showed on the character, `tryonpieces.NO_SHOW`, listed per character as `noShow` by `GET /api/outfit-editor`, and as `noShowPs5` (1.69.0) when it is refused everywhere but on an Xbox, even
   with the slot's `allowUnwritten`) and `slot_clash` (two garments at one wardrobe slot). Refusals add `slot_worn` (the character's ActiveOutfitSlot). In a save job the Outfit editor runs before Saved outfits, so a copy skips a slot the editor set; a slot
   both set here and cleared under Saved outfits is refused with `outfit_slot_twice`.
 - A record holds at most `maxKits` (60) garments; more is `too_many_kits`. Tested on a PS5 (pull request #115): records of 42 (Lucia) and 60
