@@ -19798,6 +19798,26 @@
     });
     return out.sort((a, b) => (!a.name - !b.name) || (a.name && coll.compare(a.name, b.name)) || a.i - b.i);
   }
+  // THE PARTS A CAR STARTS FROM (1.69.0, noah_of_arc): a parked car's own record, and for a car being added or tried on the
+  // record it is added with (garage.py added_build). That is one of the game's own builds, not always the factory one (the
+  // '74 Youga's has a livery), so the studio shows it and a pick takes its parts out. null: not known (yet), or no record
+  const GA_BUILD = {got: {}, wait: {}};
+  const stBuildOf = car => (car.kind === 'car' ? car.v?.mods?.words || null : gaBuild(car)?.words || null);
+  function gaBuild(car) {
+    if (car.kind === 'car' || car.rz) return null;                              // the randomizer's vehicle has rolled parts of its own
+    const a = car.kind === 'add' ? car.a : null, f = slotOf(S.slot)?.file;
+    if (a ? !stAddWrites(a) || a.slotModel : !f || !S.garage[f] || gaAutoRecord(gaIndex(S.garage[f]).byId.get(car.model)) !== 'donor') return null;
+    const k = `model=${encodeURIComponent(car.model)}${a?.police ? `&police=1${a.variant ? `&variant=${encodeURIComponent(a.variant)}` : ''}` : ''}`;
+    if (!GA_BUILD.wait[k]) {
+      GA_BUILD.wait[k] = true;
+      api('/api/garage/build?' + k).then(r => { GA_BUILD.got[k] = Array.isArray(r?.words) && r.words.length ? r : null; geRefresh(); }).catch(() => { GA_BUILD.got[k] = null; });
+    }
+    return GA_BUILD.got[k] || null;
+  }
+  // the parts that record has in a list (by the list's number), and the part of a slot, or null. The engine names them: a
+  // livery that comes with the build isn't always one of the lists' own options
+  const stBuildCat = (car, cat) => { for (const [sl, ws] of Object.entries(gaBuild(car)?.slots || {})) if ((parseInt(joaat(sl), 16) >>> 0) === cat) return ws; return []; };
+  const stBuildPart = (car, sl) => gaBuild(car)?.slots?.[sl.slot]?.[0] ?? null;
   // a car's picks: for a parked car the draft's (written) on top of its record; for a pick its add's mods
   function gePicks(file, car) {
     const g = gaDraft(file);
@@ -19929,6 +19949,7 @@
   function geView(file, car, slots) {
     const out = {}, cur = car.kind === 'car' ? car.v.mods?.slots || {} : {};
     for (const [k, x] of Object.entries(cur)) if (x?.part) out[joaat(k)] = x.part;
+    if (car.kind !== 'car') for (const sl of slots || []) { const w = stBuildPart(car, sl); if (w) out[joaat(sl.slot)] = w; }
     for (const [k, p] of Object.entries(gePicks(file, car))) { const h = /^[0-9a-f]{8}$/.test(k) ? k : joaat(k); if (p) out[h] = p; else delete out[h]; }
     // EXPCODES' FORK 1.57.0: a list's pick saved as words (Car Editor Studio, 'ch:<slot>') shows on the car too
     if (car.kind === 'car' && car.v?.key) for (const m of Object.values(gaDraft(file).mm?.[car.v.key] || {})) if (m?.ch) { const h = /^[0-9a-f]{8}$/.test(m.ch) ? m.ch : joaat(m.ch); if (m.put?.[0]) out[h] = m.put[0]; else delete out[h]; }
@@ -19938,7 +19959,7 @@
     const r = m3dFor('vehicle', car.model);
     if (r === undefined) return {wait: true};
     if (r?.garage) {
-      const gv = r.garage, E = S.ga.ge, words = car.kind === 'car' ? car.v.mods?.words : null;
+      const gv = r.garage, E = S.ga.ge, words = stBuildOf(car);
       const pick = E.cfg[car.id], s = slotOf(S.slot);
       // a police look being added shows its own game configuration (the Police & emergency card's)
       const look = car.kind === 'add' && car.a.police && s ? gpLooks(S.garage[s.file]).find(x => x.model === car.model && (car.a.variant ? x.variant === car.a.variant : !x.variant))
@@ -20084,7 +20105,7 @@
       // a part from another car: its game name where the list of its car gave one
       return geOther(sl, p) ? (GE_PS.names[p] ? `${GE_PS.names[p]} (${T('from another car')})` : T('A part from another car')) : T('A part not in the list');
     };
-    const nowOf = sl => car.kind === 'car' ? car.v.mods?.slots?.[sl.slot]?.part ?? null : null;
+    const nowOf = sl => car.kind === 'car' ? car.v.mods?.slots?.[sl.slot]?.part ?? null : stBuildPart(car, sl);
     const slotRow = (sl, groupNew = false) => {
       // 1.55.0: a part from another car picked for the slot shows as the slot's part (PARTS FROM OTHER CARS)
       const swapped = !Object.prototype.hasOwnProperty.call(picks, sl.slot) ? swaps[sl.slot]?.part : null;
@@ -20249,7 +20270,7 @@
   function stInfo(s, car) {
     const slots = geSlots(s.file, car.model) || [], picks = gePicks(s.file, car), sw = geSwaps(s.file, car);
     // a list only the studio data has: the record's word of that list (a parked car), else nothing known
-    const now = sl => car.kind !== 'car' ? null : sl.extra ? (car.v.mods?.words || []).map(w => String(w).toLowerCase()).find(w => sl.options.includes(w)) ?? null
+    const now = sl => car.kind !== 'car' ? stBuildPart(car, sl) : sl.extra ? (car.v.mods?.words || []).map(w => String(w).toLowerCase()).find(w => sl.options.includes(w)) ?? null
       : car.v.mods?.slots?.[sl.slot]?.part ?? null;
     // EXPCODES' FORK 1.57.0: a list's pick saved as words ('ch:<slot>', STUDIO PARITY) is the slot's pick
     const ch = sl => { const m = stCh(s, car, sl.slot); return m ? (m.put?.[0] ?? null) : undefined; };
@@ -20531,7 +20552,7 @@
   // Show details: each slot's game name and the part hashes, for a bug report (never translated; the Mod shop's)
   function stDetails(s, car) {
     const slots = geSlots(s.file, car.model), picks = gePicks(s.file, car), swaps = geSwaps(s.file, car);
-    const nowOf = sl => car.kind === 'car' ? car.v.mods?.slots?.[sl.slot]?.part ?? null : null;
+    const nowOf = sl => car.kind === 'car' ? car.v.mods?.slots?.[sl.slot]?.part ?? null : stBuildPart(car, sl);
     const lines = (slots || []).map(sl => `${sl.slot}: ${nowOf(sl) ?? 'stock'}${Object.prototype.hasOwnProperty.call(picks, sl.slot) ? ` -> ${picks[sl.slot] ?? 'stock'}` : swaps[sl.slot]?.part ? ` -> ${swaps[sl.slot].part} (from ${swaps[sl.slot].from || '?'})` : ''}`);
     return lines.length ? `<details class="sh-details ga3-details st-details"><summary>Show details</summary><pre data-no-i18n>${esc(`${car.model}\n${lines.join('\n')}`)}</pre></details>` : '';
   }
@@ -20956,12 +20977,12 @@
     SD.wsOf = SD.d;
     return (SD.ws = m);
   }
-  const stRecWords = car => car.kind === 'car' ? (car.v.mods?.words || []).map(w => String(w).toLowerCase()) : [];
+  const stRecWords = car => (stBuildOf(car) || []).map(w => String(w).toLowerCase());
   const stCh = (s, car, slot) => (pmWrites(s.file, car) ? pmStore(s.file, car)['ch:' + slot] : null) || null;
   // a list's pick saved as words (a parked car the page can write, Experimental on): the record's words of the list out
   function stChPut(s, car, sl, w) {
     const store = pmStore(s.file, car, true), k = 'ch:' + sl.slot, cd = stCarData(car.model);
-    const list = new Set([...(cd?.o?.[sl.slot] || []), ...(sl.options || [])]);
+    const list = new Set([...(cd?.o?.[sl.slot] || []), ...(sl.options || []), ...stBuildCat(car, parseInt(joaat(sl.slot), 16) >>> 0)]);
     const saved = stRecWords(car).filter(x => list.has(x));
     if (!sl.extra) { const g = gaDraft(s.file); if (g.mods[car.v.key]) { delete g.mods[car.v.key][sl.slot]; if (!Object.keys(g.mods[car.v.key]).length) delete g.mods[car.v.key]; } }
     if ((w == null && !saved.length) || (w != null && saved.length === 1 && saved[0] === w)) delete store[k];
@@ -21635,7 +21656,7 @@
   function mmHqWords(file, car, d) {
     if (car.rz) return [...car.rz];                     // EXPCODES' FORK: the randomizer's vehicle: its rolled parts, nothing of the save
     const fac = d.opts.factory || {};
-    const words = car.kind === 'car' && car.v.mods?.words ? car.v.mods.words.map(h => parseInt(h, 16) >>> 0) : Object.values(fac).map(x => Number(x) >>> 0);
+    const rec = stBuildOf(car), words = rec ? rec.map(h => parseInt(h, 16) >>> 0) : Object.values(fac).map(x => Number(x) >>> 0);
     const list = [...words];
     for (const m of Object.values({...(geSwaps(file, car) || {}), ...pmStore(file, car, false)})) {
       if (!m || m.hidden || m.gone) continue;
@@ -21646,7 +21667,7 @@
       const cat = parseInt(joaat(slot), 16) >>> 0;
       // A shared lamp tint can be missing from the model's categories. Replace its saved word in the preview too.
       const saved = Object.values(ST_LIGHT_SLOT).includes(slot) ? parseInt(car.v?.mods?.slots?.[slot]?.part, 16) : null;
-      const matches = w => d.optCat.get(w) === cat || w === saved;
+      const own = stBuildCat(car, cat).map(h => parseInt(h, 16) >>> 0), matches = w => d.optCat.get(w) === cat || w === saved || own.includes(w);
       const at = list.findIndex(matches);
       const put = part != null ? parseInt(part, 16) >>> 0 : fac[String(cat)] != null ? Number(fac[String(cat)]) >>> 0 : null;
       for (let k = list.length - 1; k >= 0; k--) if (matches(list[k])) list.splice(k, 1);
@@ -22239,7 +22260,7 @@
     const a = mmHqCar(car.model), d = a && MMHQ.data[a];
     if (!d || d.failed) return null;
     const words = mmHqWords(s.file, car, d);
-    const saved = car.kind === 'car' && car.v.mods?.words ? car.v.mods.words.map(h => parseInt(h, 16) >>> 0) : Object.values(d.opts.factory || {}).map(x => Number(x) >>> 0);
+    const rec = stBuildOf(car), saved = rec ? rec.map(h => parseInt(h, 16) >>> 0) : Object.values(d.opts.factory || {}).map(x => Number(x) >>> 0);
     const fac = d.opts.factory || {}, labels = d.parts.labels || {}, sw = d.parts.swatches || {};
     const slotOfCat = new Map((geSlots(s.file, car.model) || []).map(sl => [parseInt(joaat(sl.slot), 16) >>> 0, sl]));
     const nameOf = (c, w) => {
@@ -22254,7 +22275,7 @@
       if (!(c.options || []).length) continue;
       const hid = c.group === 'hidden' || c.facet === 'internal';
       if (hid && (ST_HID_ELSE.has(String(c.label || '').trim()) || stLightKind(c.options[0] >>> 0) || MMHQ.fitWords?.[String(c.options[0] >>> 0)] || MMHQ.game?.hand?.[String(c.options[0] >>> 0)])) continue;
-      const id = c.id >>> 0, inCat = w => d.optCat.get(w) === id;
+      const id = c.id >>> 0, own = stBuildCat(car, id).map(h => parseInt(h, 16) >>> 0), inCat = w => d.optCat.get(w) === id || own.includes(w);
       const cur = words.find(inCat) ?? null, was = saved.find(inCat) ?? null;
       const lk = stLightKind(c.options[0] >>> 0);
       if (lk && lk[0] === 'p' && lk.length === 3) continue;   // EXPCODES' FORK: a paint list of the car's own: the Paint tab's rows hold every option of it (stPaintUi)
@@ -22306,11 +22327,11 @@
     }
     // what the pick replaces: the save's own option in this category, or the factory one on a car that isn't in the
     // save (a pick used to be added next to the factory option there, and the factory one stayed on show)
-    const saved = car.kind === 'car' && car.v.mods?.words ? car.v.mods.words.map(h => parseInt(h, 16) >>> 0) : Object.values(M.d.opts.factory || {}).map(x => Number(x) >>> 0);
-    const drop = saved.filter(x => M.d.optCat.get(x) === cat);
+    const rec = stBuildOf(car), saved = rec ? rec.map(h => parseInt(h, 16) >>> 0) : Object.values(M.d.opts.factory || {}).map(x => Number(x) >>> 0);
+    const own = stBuildCat(car, cat).map(h => parseInt(h, 16) >>> 0), drop = saved.filter(x => M.d.optCat.get(x) === cat || own.includes(x));
     if (w != null && drop.length === 1 && drop[0] === w) delete store[key];            // back to what the save has
     else if (w == null && !drop.length) delete store[key];
-    else store[key] = {clean: true, from: '', ch: cat, put: w == null ? [] : [hex(w)], drop: (addW ? k.opts : drop).filter(x => x !== w).map(hex)};
+    else store[key] = {clean: true, from: '', ch: cat, put: w == null ? [] : [hex(w)], drop: [...new Set(addW ? [...k.opts, ...drop] : drop)].filter(x => x !== w).map(hex)};
     return true;
   }
   // ---- EXPCODES' FORK: SEARCH EVERY VEHICLE. One box under the studio's section tabs finds a part by its name in every list
@@ -23258,7 +23279,7 @@
   const stBulbFits = M => { const e = M?.d?.opts?.option_entries?.headlights; return Array.isArray(e) && e.length ? new Set(e.map(Number)) : null; };
   const stLightFor = (M, k) => { const o = stLightOpts(k); if (k !== 'hb') return o; const f = stBulbFits(M); return f ? o.filter(x => f.has(x[3])) : []; };
   const stLightNone = k => (ST_NEON[k] ? 'Off' : k === 'hb' ? 'As the model comes' : 'Not set');
-  const stLightSaved = (car, k) => (car.kind === 'car' && car.v.mods?.words ? car.v.mods.words : []).map(h => parseInt(h, 16) >>> 0).filter(x => stLightKind(x) === k);
+  const stLightSaved = (car, k) => (stBuildOf(car) || []).map(h => parseInt(h, 16) >>> 0).filter(x => stLightKind(x) === k);
   // what is on now: a pick not saved yet (pending; w null: taken off), else the record's own word
   const stLightNow = (s, car, M, k) => {
     const e = pmStore(s.file, car, false)?.['mg:lt:' + k];
@@ -23724,7 +23745,7 @@
     for (const m of hq && hq !== 'wait' ? hq.merged : []) { pmStore(s.file, car, true)['mg:off:' + hex(m.w)] = {from: m.from, slot: hex(m.w), part: hex(m.w), put: [], drop: [hex(m.w)], mg: true}; n++; }
     // EXPCODES' FORK: the light, tint, neon, bulb and door words in the record that are not factory come out too (the paint stays)
     const facW = new Set(Object.values(M0?.d?.opts?.factory || {}).map(x => Number(x) >>> 0));
-    const ltOff = (car.kind === 'car' && car.v.mods?.words ? car.v.mods.words : []).map(h => parseInt(h, 16) >>> 0).filter(w => stLightKind(w) && !/^p..$/.test(stLightKind(w)) && !facW.has(w) && !(M0 && M0.cats.some(x => x.id === M0.d.optCat.get(w))));
+    const ltOff = (stBuildOf(car) || []).map(h => parseInt(h, 16) >>> 0).filter(w => stLightKind(w) && !/^p..$/.test(stLightKind(w)) && !facW.has(w) && !(M0 && M0.cats.some(x => x.id === M0.d.optCat.get(w))));
     if (ltOff.length) { pmStore(s.file, car, true)['mg:off:lt'] = {from: car.model, slot: 'lt', part: '', put: [], drop: ltOff.map(hex), mg: true, lt: true}; n += ltOff.length; }
     pmDropEmpty(s.file, car); gaTidy(s.file);
     return n;
@@ -23982,7 +24003,7 @@
     const slot = kind === 'h_torque' ? stHandSlot(w) : null, clash = h => hit(kindOf(h)) && (slot == null || stHandSlot(parseInt(h, 16) >>> 0) === slot);
     const st = pmStore(s.file, car, true);
     for (const [k, e] of Object.entries(st)) if (e?.mg && !e.saved && e.part && clash(e.part)) delete st[k];
-    return car.kind === 'car' ? (car.v.mods?.words || []).map(h => h.toLowerCase()).filter(clash) : [];
+    return (stBuildOf(car) || []).map(h => h.toLowerCase()).filter(clash);
   }
   // EXPCODES' FORK: SUSPENSION SETUP FROM ANOTHER CAR. A setup (Cambered Stance, Dropped Stance...) stands for a ride height,
   // and on the low ones an air suspension value: the game keeps that in a ride height word of its own (a Speedo in a
@@ -24223,22 +24244,25 @@
       if (!gaCanAdd(s.file, plan) || !gaAdd(s.file, car.model)) { stSay(T('No free spot: give a garage or take a car out under Your garages first.')); geRefresh(); return; }
       const key = Object.keys(g.add).find(k => !had.has(k)), na = key && g.add[key];
       if (!na) { geRefresh(); return; }
-      const pm = S.ga.ge.pm?.[car.id];
+      const pm = S.ga.ge.pm?.[car.id] || {}, look = S.ga.ge.look?.[car.id] || {};
       let moved = 0;
-      if (pm && stAddWrites(na)) {
+      if (stAddWrites(na)) {
         // what was tried on comes with it; a pick of a whole list drops every other option of that list from the record it gets
-        const d = MMHQ.data[mmHqCar(car.model)], hex = x => (x >>> 0).toString(16).padStart(8, '0');
+        const d = MMHQ.data[mmHqCar(car.model)], hex = x => (x >>> 0).toString(16).padStart(8, '0'), shop = geSlots(s.file, car.model) || [];
         const optsOf = cat => (d?.opts?.categories || []).find(c => (c.id >>> 0) === cat)?.options || [];
         na.mm = {};
-        for (const [k, m] of Object.entries(pm)) { if (!m || m.saved) continue; const cat = m.ch != null ? Number(m.ch) >>> 0 : m.slot && /^[0-9a-f]{8}$/.test(m.slot) ? parseInt(m.slot, 16) >>> 0 : null, opts = cat != null ? optsOf(cat) : [];
-          na.mm[k] = {...m, drop: [...new Set([...(m.drop || []), ...opts.map(hex).filter(h => !(m.put || []).includes(h))])]}; moved++; }
-        for (const [slot, part] of Object.entries(S.ga.ge.look?.[car.id] || {})) {
-          if (!/^[0-9a-f]{8}$/i.test(String(part || ''))) continue;
-          const cat = parseInt(joaat(slot), 16) >>> 0, k = 'ch:' + cat;
+        for (const [k, m] of Object.entries(pm)) { if (!m || m.saved) continue; const cat = m.ch != null ? Number(m.ch) >>> 0 : m.slot && /^[0-9a-f]{8}$/.test(m.slot) ? parseInt(m.slot, 16) >>> 0 : null, opts = cat != null ? [...optsOf(cat).map(hex), ...stBuildCat(car, cat)] : [];
+          na.mm[k] = {...m, drop: [...new Set([...(m.drop || []), ...opts.filter(h => !(m.put || []).includes(h))])]}; moved++; }
+        // a slot's pick, in the Mod shop's lists too where this PC has no studio data of the car; none (stock) is a pick as well
+        for (const [slot, part] of Object.entries(look)) {
+          const cat = parseInt(joaat(slot), 16) >>> 0, k = 'ch:' + cat, fac = d?.opts?.factory?.[String(cat)];
           if (na.mm[k]) continue;
-          na.mm[k] = {clean: true, from: '', ch: cat, put: [String(part).toLowerCase()], drop: optsOf(cat).map(hex).filter(h => h !== String(part).toLowerCase())}; moved++;
+          const w = /^[0-9a-f]{8}$/i.test(String(part || '')) ? String(part).toLowerCase() : fac != null ? hex(Number(fac)) : null;
+          const list = [...new Set([...optsOf(cat).map(hex), ...(shop.find(x => x.slot === slot)?.options || []), ...stBuildCat(car, cat)])];
+          if (!w && !list.length) continue;
+          na.mm[k] = {clean: true, from: '', ch: cat, put: w ? [w] : [], drop: list.filter(h => h !== w)}; moved++;
         }
-        if (!moved) delete na.mm; else { delete S.ga.ge.pm[car.id]; delete S.ga.ge.look?.[car.id]; }
+        if (!moved) delete na.mm; else { delete S.ga.ge.pm?.[car.id]; delete S.ga.ge.look?.[car.id]; }
       }
       S.ga.ge.sel = 'a:' + key; ST.hist = []; ST.fut = [];
       gaTidy(s.file);
@@ -24674,7 +24698,7 @@
   // what a merge puts into the record and takes out: a part takes the place of the car's own part(s) in that slot
   function pmWords(car, src, m) {
     if (m.kit != null) { const k = G3D_MOD_SYNC.donorKits(pmGarage()[m.from]).find(x => x.cfg === String(m.kit)); return {put: k ? k.words : [], drop: []}; }
-    const words = car.kind === 'car' ? car.v.mods?.words || [] : [];
+    const words = stBuildOf(car) || [];
     // the car's own parts of that slot: its mods table's, and every part a configuration of it has there (tyres)
     const inSlot = new Set(Object.values(src.gv?.configs || {}).map(c => c.slots?.[m.slot]).filter(Boolean));
     const drop = words.filter(w => src.gv?.mods?.[w]?.slot === m.slot || inSlot.has(w));
@@ -25869,14 +25893,15 @@
       if (sw[slot]) { delete sw[slot]; if (car.kind === 'car' && !Object.keys(sw).length) delete g.swaps[car.v.key]; }
       if (car.kind === 'model') {                        // tried on only: kept for the view, never written
         const set = {...(E.look[car.id] || {})};
-        if (part == null) delete set[slot]; else set[slot] = part;
+        const has = own ? stBuildPart(car, own) : null;   // the record it would get has a part there: stock is a pick then
+        if (part === has) delete set[slot]; else set[slot] = part;
         E.look[car.id] = set; geRefresh(); return;
       }
       if (!gaExpOn(s.file)) return;
-      const rec = car.kind === 'car' ? car.v.mods?.slots?.[slot]?.part ?? null : null;
+      const rec = car.kind === 'car' ? car.v.mods?.slots?.[slot]?.part ?? null : null, has = car.kind === 'add' && own ? stBuildPart(car, own) : null;
       if (car.kind === 'add' && car.a.mm) { const cat = parseInt(joaat(slot), 16) >>> 0, hc = cat.toString(16).padStart(8, '0'); for (const [k, m] of Object.entries(car.a.mm)) if (m && !m.saved && ((m.ch != null && Number(m.ch) >>> 0 === cat) || m.slot === hc)) delete car.a.mm[k]; if (!Object.keys(car.a.mm).length) delete car.a.mm; }
       const set = car.kind === 'car' ? {...(g.mods[car.v.key] || {})} : {...(car.a.mods || {})};
-      if (part === rec && car.kind === 'car') delete set[slot]; else if (part == null && car.kind === 'add') delete set[slot]; else set[slot] = part;
+      if (part === rec && car.kind === 'car') delete set[slot]; else if (car.kind === 'add' && (part === has || (part == null && !own?.nullable))) delete set[slot]; else set[slot] = part;
       if (car.kind === 'car') { if (Object.keys(set).length) g.mods[car.v.key] = set; else delete g.mods[car.v.key]; }
       else if (Object.keys(set).length) car.a.mods = set; else delete car.a.mods;
       gaTidy(s.file); gaRender();

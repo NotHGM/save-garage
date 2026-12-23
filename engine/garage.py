@@ -3303,6 +3303,20 @@ def _build_words(d):
     return list(record_words(bytes.fromhex(d['hex'])) or ())
 
 
+def added_build(model, police=False, variant=None):
+    """The part words of the record a car of this model is added with, for the page to show and pick from (the car studio):
+    {'model', 'words': [hex] or None (the car is added without a record), 'slots': {slot: [its words of that slot]}}. It is one of the game's own builds, which isn't
+    always the factory one: the '74 Youga's has a livery. With police: the police look's, or a police variant's.
+    bad_request for a model the garage doesn't know."""
+    mh = _hexid(model, 'bad_request')
+    if mh not in MODELS:
+        raise fl.FeatureError('bad_request')
+    d = _police_build(mh, variant) if police else _donor(mh, False)
+    words = [w for w in _build_words(d) if w not in TRACKER_WORDS] if d else []
+    return {'model': fl.hexid(mh), 'words': [fl.hexid(w) for w in words] if d else None,
+            'slots': {sl: [fl.hexid(w) for w in ws] for sl, ws in _slot_words(mh, words).items() if ws}}
+
+
 def _mods_for_build(mh, d, pairs):
     """A build (a garagestock entry, a police look or a donor record) with the mods of an add set (MODS): the slot's
     word swapped, added or taken out as for a parked car, and the rows (item, slot id, False) the game keeps for the
