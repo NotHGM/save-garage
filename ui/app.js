@@ -12017,7 +12017,9 @@
   // one picked or saved hash: its part, the hash, its name or "Unknown hash", and its drawing data
   function ahRow(who, e, i, x) {
     const n = ahName(e.hash), slot = e.part === 'piece' && e.slot ? AH_SLOTS.find(([k]) => k === e.slot)?.[1] : '';
-    const draw = AHN[e.hash]?.worn ? (AHN[e.hash].cache ? 'With the game’s drawing data' : 'Without the game’s drawing data') : '';
+    // 1.69.0: an unknown hash says so (villevallu on Discord read "Without the game's drawing data" as a missing update)
+    const draw = AHN[e.hash]?.worn ? (AHN[e.hash].cache ? 'With the game’s drawing data' : n ? 'Without the game’s drawing data'
+      : 'Save Garage doesn’t know this hash. It may be wrong or belong to another part, and the game may not show it.') : '';
     return `<li class="ah-row"><span class="ah-row-part"><span>${esc(AH_PART_NAME[e.part])}</span>${slot ? ` <span aria-hidden="true">·</span> <span>${esc(slot)}</span>` : ''}</span>
         <code class="ah-row-hash" data-no-i18n>0x${esc(e.hash.toUpperCase())}</code>
         ${n ? `<span class="ah-row-name" data-no-i18n>${esc(n)}</span>` : `<span class="ah-row-name is-unknown">${esc('Unknown hash')}</span>`}
