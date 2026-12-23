@@ -157,5 +157,94 @@ class StandoutSearch(unittest.TestCase):
             self.assertEqual(x, '<div class="ga-looks" id="%s" hidden></div>' % i)      # its place stays for the next search
 
 
+
+class EveryLanguage(unittest.TestCase):
+    """1.69.0's new texts, in every language (the page's key: each number is a placeholder)."""
+    KEYS = ['A car can be on its police spec or on another drive, not both. Save one change first, then make the other.',
+            'All-wheel drive',
+            ('An estimate of the game’s own bars, worked out by Save Garage from the handling set this car is on a'
+             'nd the upgrades fitted. What each upgrade adds is Save Garage’s guess: the game’s own amounts aren’t'
+             ' in its data.'),
+            'Clothes made for a character',
+            'Decks you finish in the game later count on past {0}, and Bret’s final reward may not come this way.',
+            'Drive: front, all or rear',
+            ('Every car in the game comes with a fixed setup that decides which wheels get the engine’s power. A s'
+             'ave can’t store a number for that, only which setup the car uses. So the knob stops only at the dots'
+             ': the setups the game has that fit this car. The number under a dot is how much of the power goes to'
+             ' the rear wheels. The ring is this car’s own.'),
+            'FWD',
+            'Front brakes',
+            'Front-wheel drive',
+            'How much of the drive goes to the rear wheels',
+            'In brackets: this car’s own. A share code for this car doesn’t carry its drive.',
+            ('It also unlocks the reward for gold on all of them, the red LED headlights. Players saw them unlock '
+             'and stay unlocked on an Xbox.'),
+            'No outfit matches that search.',
+            ('Not every course reads gold with these picks, so they change the progress menu and the trophy count '
+             'only. The map and the ranges keep their medals until all {0} read gold.'),
+            'Not included, Save Garage has no drawing data for it:',
+            'Nothing leaves the wardrobe. A part of the body the outfit has nothing for keeps what it has on.',
+            ('Only one car has been tested, on a PC and a PS5: a Sugoi on the setup of its own rally version. A se'
+             'tup from another car has not been tested, and nothing has been tested on an Xbox. Keep a backup, and'
+             ' check that the car still stands in its garage and drives.'),
+            'Outfit picked. It is written when you save.',
+            'Pieces found by',
+            ('Put on the clothes a character wears in the game, with that character’s look or without it. They go '
+             'on when you save your edits, and putting the own look back takes them off again. Not tested on a PS5'
+             ' or an Xbox as whole outfits yet.'),
+            'RWD',
+            'Rear-wheel drive',
+            'Save Garage doesn’t know this hash. It may be wrong or belong to another part, and the game may not show it.',
+            'Search outfits by character, like “Mandy”',
+            'Show its clothes',
+            ('So Save Garage can’t tell whether the PS5 is let in. If pairing fails with CE-{0}-{1}, allow Save Ga'
+             'rage in Windows Firewall by hand.'),
+            'Take off Jason’s own clothes where the outfit has its own',
+            'Take off Lucia’s own clothes where the outfit has its own',
+            'That drive isn’t one Save Garage offers for that car. Pick another one in the Garage.',
+            'The game has no other drive that fits that car.',
+            ('The game’s cars either drive the front wheels only ({0}) or send at least half of the power to the r'
+             'ear. Only one electric van sits in between, so there is no setup to pick there.'),
+            ('The look brings the face, hair and body. Its clothes are not put on with it: pick them under Clothes'
+             ' made for a character once it is added. Make-up and kits Save Garage doesn’t know are left out and l'
+             'isted.'),
+            ('The whole setup comes along: weight, engine, gears, grip, brakes and suspension. This car keeps its '
+             'looks and its parts.'),
+            ('This car is on another car’s drive. Put it back on its own and save, then open the save here again t'
+             'o change its police spec.'),
+            'This car is on its police spec. Take that off and save, then open the save here again to change its drive.',
+            'This look’s clothes are not part of the look. Pick them under Clothes made for a character.',
+            'Type a name to find any other character’s clothes.',
+            'Usual clothes',
+            'What else changes',
+            'Why is there nothing between {0} and {1}?',
+            'Windows didn’t let Save Garage read its firewall rules',
+            'You still need to claim it in the game through GTA+: a player’s car came only after that.',
+            'clothing (pick it under Clothes made for a character)',
+            'trousers, shorts or skirt',
+            '{0} more pieces',
+            '{0} more outfits match. Type more of the name.',
+            '{0} more piece',
+            'top',
+            'dress or one-piece',
+            'underwear',
+            'shoes',
+            'other pieces',
+            'Pipeworks outfit',
+            'this car’s own',
+            'rear',
+            'front']
+
+    def test_translated(self):
+        files = sorted((UI.parent / 'i18n').glob('*.json'))
+        self.assertEqual(len(files), 15)
+        for f in files:
+            d = json.loads(f.read_text('utf-8'))
+            for k in self.KEYS:
+                self.assertTrue(d.get(k), (f.name, k))
+                self.assertNotRegex(d[k], '[\u2013\u2014]', (f.name, k))
+                self.assertEqual(sorted(re.findall(r'\{\d\}', d[k])), sorted(re.findall(r'\{\d\}', k)), (f.name, k))
+
+
 if __name__ == '__main__':
     unittest.main()
