@@ -11729,7 +11729,12 @@
     const {size: _size, ...keep} = pk;                        // a kit put in: no longer the kept file's length
     d.charLooks[who] = {...keep, shape: {...(pk.shape || {}), [x.id]: o[1]}};
     wdRender(true);
-    $(`#cl-sl-${CSS.escape(who)}-${CSS.escape(x.id)}`)?.focus({preventScroll: true});
+    const slider = $(`#cl-sl-${CSS.escape(who)}-${CSS.escape(x.id)}`);
+    slider?.focus({preventScroll: true});
+    // The edit bar can grow after the first change. Keep keyboard focus clear of it after the redraw.
+    if (slider) requestAnimationFrame(() => {
+      if (slider.matches('.bs-view :focus-visible')) slider.scrollIntoView({block: 'nearest'});
+    });
   }
   // 1.57.0 (wardrobeux): "Play as another character", a card at the top of Clothing & style and the Barber that leads to
   // Character looks (and the player model swap), which sat at the end of the Barber where few found them. Names the

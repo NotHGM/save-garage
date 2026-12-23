@@ -649,6 +649,7 @@ class InTheBrowser(unittest.TestCase):
                 self.assertFalse(row['overlap'])
                 self.assertEqual(row['value'], '5')
                 self.assertTrue(row['focused'])
+                self.assertTrue(row['visible'])
 
     def test_game_colours_unchanged(self):
         f = self.M['fixture']

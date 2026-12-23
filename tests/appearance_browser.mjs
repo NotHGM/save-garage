@@ -431,12 +431,22 @@ for (const [width, size] of [[238, '100'], [268, '150'], [116, '200'], [500, '10
     document.querySelector('.cl-sl-list').style.width = width + 'px';
     await document.fonts.ready;
   }, width);
+  if (width === 238) {
+    // When the task bar wraps on a phone, the focused button must still be reachable.
+    await pg.setViewportSize({ width: 320, height: 568 });
+    await pg.evaluate(() => {
+      document.body.insertAdjacentHTML('afterbegin', '<div class="edit-nav" style="height: 80vh"></div>');
+      document.querySelector('.bs-view').style.marginBlock = '100vh';
+    });
+  }
   await pg.locator('#slider').press('ArrowRight');
   await pg.keyboard.press('Tab');
   const layout = await pg.evaluate(() => {
     const row = document.querySelector('.cl-sl'), box = row.getBoundingClientRect();
     const rects = [...row.children].map(el => el.getBoundingClientRect());
-    return { track: rects[1].width, fits: rects.every(r => r.left >= box.left - 1 && r.right <= box.right + 1),
+    const button = row.querySelector('button'), r = button.getBoundingClientRect();
+    const visible = button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    return { visible, track: rects[1].width, fits: rects.every(r => r.left >= box.left - 1 && r.right <= box.right + 1),
       overlap: rects.some((a, i) => rects.slice(i + 1).some(b =>
         a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)),
       value: document.querySelector('#slider').value, focused: document.activeElement.matches('.cl-sl-x') };
