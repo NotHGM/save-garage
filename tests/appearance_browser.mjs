@@ -417,6 +417,34 @@ for (const theme of THEMES) for (const size of SIZES) for (const width of [390, 
   }
 }
 
+// Body sliders share a narrow column when the preview is docked, even in a wide window.
+out.bodySliders = [];
+for (const [width, size] of [[238, '100'], [268, '150'], [116, '200'], [500, '100']]) {
+  const { ctx, pg } = await newPage({ size });
+  await pg.goto(FIXTURE);
+  await pg.addStyleTag({ url: new URL('../../ui/redesign/body.css', FIXTURE).href });
+  await pg.evaluate(async width => {
+    document.body.innerHTML = `<div class="bs-view"><div class="cl-sl-list"><div class="cl-sl">
+      <label for="slider">Upper body</label><input id="slider" type="range" min="0" max="10" value="4">
+      <output class="cl-sl-v">+0.4</output><span class="cl-sl-n">in the save</span>
+      <button class="btn small quiet cl-sl-x" type="button">×</button></div></div></div>`;
+    document.querySelector('.cl-sl-list').style.width = width + 'px';
+    await document.fonts.ready;
+  }, width);
+  await pg.locator('#slider').press('ArrowRight');
+  await pg.keyboard.press('Tab');
+  const layout = await pg.evaluate(() => {
+    const row = document.querySelector('.cl-sl'), box = row.getBoundingClientRect();
+    const rects = [...row.children].map(el => el.getBoundingClientRect());
+    return { track: rects[1].width, fits: rects.every(r => r.left >= box.left - 1 && r.right <= box.right + 1),
+      overlap: rects.some((a, i) => rects.slice(i + 1).some(b =>
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)),
+      value: document.querySelector('#slider').value, focused: document.activeElement.matches('.cl-sl-x') };
+  });
+  out.bodySliders.push({ width, size, ...layout });
+  await ctx.close();
+}
+
 // ------------------------------------------------------------------ 11. game colours keep theirs (synthetic fixture)
 {
   out.fixture = {};
