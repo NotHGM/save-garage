@@ -38,7 +38,7 @@ def load_token(path=None):
         return env.strip()
     for p in ([Path(path)] if path else [Path(__file__).resolve().parent.parent / 'relay.token']):
         try:
-            t = p.read_text('ascii').strip()
+            t = p.read_text('utf-8').strip()
             if TOKEN_RE.match(t):
                 return t
         except (OSError, ValueError):

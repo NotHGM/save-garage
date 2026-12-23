@@ -3813,7 +3813,7 @@ def copy_to_user(sess, lib, entry_id, target):
         dest = work / src.name
         cached = account_cache / digests[i] / src.name
         try:
-            if cached.is_file() and slotreuse.digest(cached) == cached.with_suffix('.sha256').read_text('ascii'):
+            if cached.is_file() and slotreuse.digest(cached) == cached.with_suffix('.sha256').read_text('utf-8'):
                 shutil.copyfile(cached, dest)
                 out.append(dest)
                 continue
@@ -3879,7 +3879,7 @@ def copy_to_user(sess, lib, entry_id, target):
                 staged = Path(tmp) / 'image'
                 shutil.copyfile(src, staged)
                 checksum = Path(tmp) / 'hash'
-                checksum.write_text(slotreuse.digest(staged), 'ascii')
+                checksum.write_text(slotreuse.digest(staged), 'utf-8')
                 os.replace(staged, cachefile)
                 os.replace(checksum, cachefile.with_suffix('.sha256'))
             slotreuse.prune_cache(console_dir() / 'resigned-cache' / 'v2')
@@ -4934,7 +4934,7 @@ def saved_edits(sess, name):
 def saved_edit_date(sess, name):
     """The timestamp of a successfully imported edit, independent of a later encryption attempt's workspace."""
     try:
-        return savetimes.checked((sess / 'mod' / (name + SAVED_EDIT_DATE)).read_text('ascii').strip())
+        return savetimes.checked((sess / 'mod' / (name + SAVED_EDIT_DATE)).read_text('utf-8').strip())
     except (OSError, UnicodeError):
         return None
 
@@ -5124,8 +5124,8 @@ def decrypt_now(sess, f, cache, progress=True, report=None):
     mark.unlink(missing_ok=True)
     try:
         slotreuse.remember_pair(cache, f, Path(slot['dir']), slot['account'])
-    except (OSError, ValueError):
-        log('Could not cache the decrypted slot.')
+    except Exception as exc:                    # 1.69.0 (GitHub #767): only a copy for next time: never the job's failure
+        log('Could not cache the decrypted slot: %r' % exc)
     return slot
 
 
@@ -6164,7 +6164,7 @@ def job_download(reuse=False):
         if e['id'] not in r.get('reusedEntries', []):
             slotreuse.remember_download(sess, e['id'], owner, e['title'])
         else:
-            (sess / 'reused-from.txt').write_text(r['reuseDates'][e['id']], 'ascii')
+            (sess / 'reused-from.txt').write_text(r['reuseDates'][e['id']], 'utf-8')
     except (OSError, ValueError, KeyError, sqlite3.Error):
         log('This download has no reusable metadata snapshot.')
     _decrypt_download(sess, lib, e['id'], owner, uname, e['title'], imgs,
@@ -6676,7 +6676,7 @@ def local_from(key):
 def read_from_download(folder):
     """The download a file edited here came from (FROM_DOWNLOAD in its decrypted-edits folder), or None."""
     try:
-        key = (Path(folder) / FROM_DOWNLOAD).read_text('ascii').strip()
+        key = (Path(folder) / FROM_DOWNLOAD).read_text('utf-8').strip()
     except (OSError, UnicodeError):
         return None
     return key if local_from(key) else None
@@ -6716,7 +6716,7 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
         came_from = local_from(from_download)
         if came_from:
             try:
-                (dest / FROM_DOWNLOAD).write_text(from_download, 'ascii')
+                (dest / FROM_DOWNLOAD).write_text(from_download, 'utf-8')
             except OSError:                     # the file is still sent the usual way, with one download first
                 came_from = None
         slot = read_slot(name, folder, standalone=True)
@@ -6725,7 +6725,7 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
         slot['savedAt'] = savetimes.checked(saved_at)
         if slot['savedAt']:
             try:
-                (dest / SAVED_AT).write_text(slot['savedAt'], 'ascii')
+                (dest / SAVED_AT).write_text(slot['savedAt'], 'utf-8')
             except OSError:                     # the list of edited saves goes without it
                 pass
         public = platform_keep(dest, filename, opened, platform) if platform else None
@@ -6953,7 +6953,7 @@ def local_edit_files():
             except (OSError, ValueError, AttributeError):
                 source = None
             try:
-                saved = savetimes.checked((f.parents[1] / SAVED_AT).read_text('ascii').strip())
+                saved = savetimes.checked((f.parents[1] / SAVED_AT).read_text('utf-8').strip())
             except (OSError, ValueError):
                 saved = None
             key = file_note_key(f.parents[1], f.name)
@@ -7054,7 +7054,7 @@ def delete_local_item(kind, item_id):
                 _clear_session_fields(LOCAL_PREVIOUS)
             ptr = device_dir / 'active-recovery.txt'
             try:
-                if ptr.is_file() and ptr.read_text('ascii').strip().startswith(target.name + '/'):
+                if ptr.is_file() and ptr.read_text('utf-8').strip().startswith(target.name + '/'):
                     ptr.unlink(missing_ok=True)
             except (OSError, UnicodeError):
                 pass
@@ -7080,7 +7080,7 @@ def delete_local_item(kind, item_id):
                 _clear_session_fields(LOCAL_PREVIOUS)
             ptr = device_dir / 'active-recovery.txt'
             try:
-                if ptr.is_file() and ptr.read_text('ascii').strip() == recovery_key(target):
+                if ptr.is_file() and ptr.read_text('utf-8').strip() == recovery_key(target):
                     ptr.unlink(missing_ok=True)
             except (OSError, UnicodeError):
                 pass
@@ -7317,8 +7317,8 @@ def import_slot(sess, slot, enc):
         return enc['path']
     try:
         slotreuse.remember_pair(enc['cache'], enc['path'], enc['mod'], slot['account'])
-    except (OSError, ValueError):
-        log('Could not cache the packaged slot.')
+    except Exception as exc:                    # 1.69.0 (GitHub #767): only a copy for next time: never the job's failure
+        log('Could not cache the packaged slot: %r' % exc)
     return enc['path']
 
 
@@ -7669,7 +7669,7 @@ def recovery_key(path):
 
 def active_recovery():
     try:
-        return (console_dir() / 'active-recovery.txt').read_text('ascii').strip()
+        return (console_dir() / 'active-recovery.txt').read_text('utf-8').strip()
     except (OSError, UnicodeError):
         return ''
 
@@ -7973,7 +7973,7 @@ def stash_edits():
     dest = root / name
     try:
         shutil.copytree(src, dest, ignore=lambda d, names: [n for n in names if Path(d) == src and n in STASH_SKIP])
-        (dest / 'stashed-from.txt').write_text(src.name, 'ascii')
+        (dest / 'stashed-from.txt').write_text(src.name, 'utf-8')
     except Exception:
         shutil.rmtree(dest, ignore_errors=True)   # keepedits: a half-copied folder must never be left for the downloads list to show as a real download
         raise
