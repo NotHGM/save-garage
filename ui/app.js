@@ -13726,12 +13726,14 @@
         <ul class="note">${outs.map(o => `<li data-no-i18n>${esc(o.name)}</li>`).join('')}</ul>
         <div class="row"><button type="button" class="btn small primary" data-act="wd-sub" data-sub="outfits">${ic('hanger')}<span>Open Saved outfits</span></button></div>`;
     } else if (r.route === 'npc') {
-      // 1.60.0 (npccodes, GitHub #312): named, the body it suits, never offered for a saved outfit slot (no button to one)
+      // 1.60.0 (npccodes, GitHub #312): named, and the body it suits. 1.69.0: with the way to the Outfit editor, which takes
+      // these pieces since 1.65.0 (forceunlock-165); players looked for a place to type the code again (#outfit-support, 23 Dec)
       const suits = np?.suits?.length && np.who?.length === 1 ? T(NPC_SUITS[np.who[0]]).replace('{0}', np.suits.slice(0, 3).join(', ')) : '';
       act = `<p class="ic-npc"><b>${esc(NPC_NOTE)}</b></p>${suits ? `<p data-no-i18n>${esc(suits)}</p>` : ''}
         <p class="note">${riskTag('experimental')} <span>${esc(NPC_FEW)}</span></p>
         ${np?.confirmed ? `<p class="note ic-npc-ok">${ic('check')}<span data-no-i18n>${esc(npcOkLine(np))}</span></p>` : ''}
-        <p class="note">${esc(NPC_NOT_WD)}</p>`;
+        <p class="note">${esc(NPC_NOT_WD)}</p>${np?.otherBody || (r.who.length && !r.who.includes(who)) ? '' : `
+        <div class="row"><button type="button" class="btn small" data-act="ic-editor">${ic('sliders')}<span>Try it on in the Outfit editor</span></button></div>`}`;
     } else if (r.route === 'outfit') {
       act = `<p>${esc('It isn’t a wardrobe item. The Outfit editor can put it in an outfit: saving it needs “Allow pieces the game hasn’t given” under Advanced options.')}</p>
         <div class="row"><button type="button" class="btn small" data-act="ic-editor">${ic('sliders')}<span>Try it on in the Outfit editor</span></button></div>`
@@ -13760,7 +13762,8 @@
       return;
     }
     if (a === 'ic-look') { const v = ($('[data-ic-code]')?.value || '').trim(); if (v && !IC.busy) await icLook(v.slice(0, 160)); return; }
-    if (a === 'ic-pick') { await icLook(b.dataset.code); return; }
+    if (a === 'ic-pick') {                                     // another piece of the model, or a code Equip item by hash (below) doesn't take
+      await icLook(b.dataset.code); $('#ic-sec')?.scrollIntoView({block: 'start', behavior: motionOK() ? 'smooth' : 'auto'}); return; }
     if (!r?.known || (r.who.length && !r.who.includes(who))) return;
     if (a === 'ic-add') {
       const e = WDX.byId.get(r.hash);
@@ -13781,7 +13784,7 @@
     }
     if (a === 'ic-editor') {
       W3E.adv = true; W3E.code = '0x' + r.hash.toUpperCase(); W.sub = 'editor'; wdRender(true);
-      toast(T('Pick an outfit to change, then press Add under Advanced options, Add a piece by its code. The code is filled in.'), 'info');
+      toast(T('Pick an outfit to change, then press Add under Advanced options, Add any item. The code is filled in.'), 'info');
     }
   }
 
@@ -13815,7 +13818,8 @@
         ${it.wornOutfit?.saved ? `<li>${esc(whoName(who))} is wearing one of the saved outfits, so equipping or unequipping changes that saved outfit too.</li>` : ''}
         ${it.tags.includes('edited') ? '<li>Only seen in edited saves, never in a game-written one.</li>' : ''}
         <li>${it.verified ? 'Verified: ' + esc(it.evidence) : 'Unverified: no game-written save shows this slot worn. The worn marks are copied from the vest’s.'}</li>
-        ${it.conflicts.rows.length || it.conflicts.kits.length ? `<li>Equipping takes off ${nf.format(new Set([...it.conflicts.rows, ...it.conflicts.kits]).size)} other item(s) at the same slot.</li>` : ''}</ul>` : `<p class="note">Not in the item catalogue.</p>`}
+        ${it.conflicts.rows.length || it.conflicts.kits.length ? `<li>Equipping takes off ${nf.format(new Set([...it.conflicts.rows, ...it.conflicts.kits]).size)} other item(s) at the same slot.</li>` : ''}</ul>` : `<p class="note">Not in the item catalogue.</p>
+        <div class="row"><button type="button" class="btn small" data-act="ic-pick" data-code="${esc(it.hash)}">${ic('search')}<span>Look up this item code</span></button></div>`}
       ${mine.refused ? `<p class="note">Can’t be applied yet: ${esc(eqErr[mine.refused] || mine.refused)}</p>` : mine.preview?.length ? `<p class="note">Preview: ${mine.preview.map(p => esc(p.label)).join('; ')}</p>` : ''}</div>`;
     const err = mine?.error ? `<div class="callout danger">${esc(eqErr[mine.error] || 'Couldn’t look this up (' + mine.error + ').')}</div>` : '';
     return `<div class="section-head of-head"><h3>Equip item by hash</h3>${riskTag('experimental')}
