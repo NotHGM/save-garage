@@ -3999,6 +3999,26 @@ a.mast-pill { text-decoration: none; }
 .gp-target-field select { min-width: 0; width: 100%; }
 .gp-inject-btn { align-self: flex-end; }
 .ga-owner-row { max-width: 18rem; }
+.ga-drive { display: grid; gap: .2rem; max-width: 34rem; }
+.ga-drive-now { margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.ga-drive-now b { color: var(--sg-text-1); font-weight: 650; margin-inline-end: .35rem; }
+.ga-drive-slide { position: relative; margin-inline: .35rem; padding-block-end: 2.2rem; }
+.ga-drive-slide .pp3-range { display: block; }
+.ga-drive-slide .pp3-range:disabled { cursor: default; opacity: .6; }
+/* the stops, evenly spaced: a dot over the bar where the middle of the knob (1.375rem wide) comes to rest, its number below; a ring is the car's own */
+.ga-drive-stops { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.ga-drive-stops li { position: absolute; top: 0; inset-inline-start: calc(.6875rem + (100% - 1.375rem) * var(--at) / 100); width: 3rem; margin-inline-start: -1.5rem; padding-block-start: 1.75rem; text-align: center; font-size: var(--sg-text-label); line-height: 1.25; color: var(--sg-text-2); font-variant-numeric: tabular-nums; }
+.ga-drive-stops li::before { content: ""; position: absolute; top: .875rem; left: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--sg-text-2); }
+.ga-drive-stops li.is-own::before { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--sg-surface-1); border: 2px solid var(--sg-text-1); }
+.ga-drive-stops li.is-at::before { visibility: hidden; }
+.ga-drive-stops b { display: block; font-weight: 500; }
+.ga-drive-stops li.is-at { color: var(--sg-text-1); }
+.ga-drive-stops li.is-at b { font-weight: 700; }
+.ga-drive-slide.is-held .ga-drive-stops li:not(.is-own)::before { opacity: .45; }
+.ga3-car .ga-mod-note.ga-drive-exp { color: var(--sg-text-1); font-weight: 600; }
+.ga-drive-how { display: grid; gap: .4rem; margin: .25rem 0 0; max-width: 44rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.ga-drive-how dt { font-weight: 650; color: var(--sg-text-1); }
+.ga-drive-how dd { margin: 0; }
 .ga-siren-field { display: grid; gap: .25rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
 .ga-siren-field select { min-width: 0; width: 100%; }
 .m3d-flash { flex-basis: 100%; margin: 0; font-size: var(--sg-text-small); }

@@ -2099,6 +2099,7 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
   "plates": [{"key": "958e300a", "from": "EN4  76T", "to": "JAS ON2"}],  // a parked car's plate, by its record id: JAS  ON2
   "upgrades": [{"key": "958e300a", "add": ["turbo", "transmission", "nitrous"]}],  // experimental parked-car upgrades
   "mods": [{"key": "958e300a", "set": {"bumper_f": "1d7ea12e", "livery": null}}],  // experimental: visible mods and liveries
+  "drives": [{"key": "958e300a", "set": "5b653ef6"}],   // experimental: the drive of a parked car, by the handling set it uses (null: its own)
   "untag": "all",                                       // experimental: clear the red tag flag on cars an editor added (or a list of record ids)
   "untrack": ["958e300a"],                              // experimental: take the tracker out of parked cars, by record id
   "renumber": "all",                                    // experimental: a record number of its own for added cars that share one (or a list of record ids)
@@ -2432,6 +2433,27 @@ Those three have the same inventory item and record word across every vehicle cl
 appended to the record's tag-1 word stream with updated length and CRC-32). Upgrades the record already carries are
 skipped; a mod slot that already holds a different item is refused with `slot_in_use`.
 
+**Drive (experimental, tested on a PC and a PS5).** `drives` changes which wheels a car parked in a garage
+spot drives, and how much goes to each end. A save holds no such number. Bytes 20-23 of the car's record name the
+handling set the car uses (the word `read()` compares as the record's model: in 58 of 59 game-written records it is the
+model's own hash, which is also its handling set's name, and in the GTA+ Elegy's the edition's own set), and a set holds
+everything together: drive, weight, engine, gears, grip, brakes and suspension. So `set` is one of the game's own sets,
+from `engine/garagedrive.py`: the 157 road models' and three more the game has for a version of a car (the rally Sugoi's
+and the all-wheel Transient's and Schutzen's). `null` puts the car back on its own. Only those four bytes and the
+record's CRC-32 change; the car's spec, parts, plate and number stay, and every other edit still sees the same car.
+`read()` gives `drives`: `{experimental, tested, sets: {set: {label, model, share, mass, torque, top, brakes}}, offers:
+{model: [set, …]}}`. `share` is how much goes to the front axle in thousandths (0 rear-wheel drive, 500 half and half,
+1000 front-wheel drive), `brakes` the front axle's share of the braking, `mass` in kg, `torque` in Nm, `top` in km/h.
+`offers` has, for a model, the closest set of each step, from the rear to the front, without the model's own: the page's
+slider stops at them. No set lies between 500 and 1000 but the Vivanite's (an electric van), so no other car has a stop there.
+Each vehicle has `driveSet` (the set it is on), `driveEdit` and `driveWhy` (`no_drive_sets` for a model with no set to
+offer, `no_record`, `not_parked`, `shared`, `police_spec` while it is on its police spec, or `layout`). A `set` needs
+`"experimental": true`; `null` doesn't. Refused: `experimental_only`, `bad_request`, `stale_item` (no such record),
+`record_shared`, `no_drive_sets`, `bad_drive_set` (a set not offered for this model), `drive_police_spec` (with the
+police spec on, or switched on in the same edit) and `read_only`. It runs after a police spec is taken off and before
+`mods`; a car the same edit removes or replaces has its drive change skipped. A share code
+([vehicle-share.md](vehicle-share.md)) doesn't carry the drive: the car goes in on its own.
+
 **Not supported yet** (`not_supported_yet`): as `upgrades`, engine stages, brakes, suspension, armour, KERS and other
 mods (engine stages, transmission levels and KERS are `mods` slots since 1.55.0, experimental), upgrades inside an
 `add` entry, and a `trunk` other than the model's own size (`read()` gives `trunk` per model; `null` when no
@@ -2453,7 +2475,7 @@ engine checks the same limit itself.
 Refused, with nothing written: `bad_request`, `bad_plate`, `plate_too_long`, `plate_characters` (a plate, as above),
 `read_only` (a plate the save doesn't hold as above),
 `stale_item` (a plate or upgrade edit whose car or old plate isn't in the save), `slot_in_use` (an upgrade slot that already holds another part), `unknown_model`, `unknown_property`, `experimental_only`,
-`not_supported_yet`, `no_edition_car`, `no_donor`, `no_police_build`, `bad_slot_model` (Aircraft called with
+`no_drive_sets`, `bad_drive_set` and `drive_police_spec` (Drive above), `not_supported_yet`, `no_edition_car`, `no_donor`, `no_police_build`, `bad_slot_model` (Aircraft called with
 ScooterBrothers above), `model_not_garageable` (a `garage_unseen` model,
 added or as a replacement, without `"experimental": true`), `model_held_back` (a model Save Garage no longer adds at
 all, even with `experimental`: the CR5013, `5e2e6cb6`, which crashed the game when called on a PS5), `no_parts_record` (a car that would go in without a record, which
@@ -2478,7 +2500,7 @@ lists, -1 in the last-driven list, all zero in a one-entry list), `tracked` (whe
 longer adds, the CR5013; else `null`), `policeLook` (true for a police look, the Police Tempesta or Police '19 Buffalo:
 its record names the model's own spec with the patrol car's police parts), `trackerKind`, `trackerEdit` and
 `trackerWhy` (its tracker, see Trackers), `property`, `spot`, `spotId`: the spot it stands in as
-`spots` names it, or `null`, `record`, `key`, `plate`, `plateEdit`, `plateWhy`, `upgradeEdit`, `upgradeWhy`, and
+`spots` names it, or `null`, `record`, `key`, `plate`, `plateEdit`, `plateWhy`, `upgradeEdit`, `upgradeWhy`, `driveSet`, `driveEdit`, `driveWhy` (Drive above), and
 `upgrades`: `{"installed": [...], "canAdd": [...], "blocked": [...]}` when editable), `spots`
 (`id`, `property`, `label`, `garage`, `ambient`, `index`, `free`, `experimental`) and `freeSpots`,
 `properties` (all 39: `id`, `kind`, `label`, `name`, `owned`, `layoutOk`, `experimental`, `layout`, `garages`, `catalog`
@@ -2488,7 +2510,7 @@ its record names the model's own spec with the patrol car's police parts), `trac
 aircraft or other not-garageable vehicle with a record) and `slotCar` (Aircraft called with ScooterBrothers above)), `slotDefault`, `editionCars`
 (each with `experimental`: added only with `experimental`, the GTA+ Elegy; and `garageOnly`: its one-spot edition
 garage holds only that car, the Dominator Buggy and the '55 Stanier), `tracker` (Tracker removal above), `propertiesOwned` (`value`, the game's `rule` and whether they agree), `items`, `itemsFree`,
-`itemLimit`, `itemReserve`, `itemMax`, `itemSeen`, `itemHeadroom`, `maxVehicles`, `size`, `autosaveMax`, `upgrades` and `trunks` (`supported` and
+`itemLimit`, `itemReserve`, `itemMax`, `itemSeen`, `itemHeadroom`, `maxVehicles`, `size`, `autosaveMax`, `drives` (Drive above), `upgrades` and `trunks` (`supported` and
 `why`), `tags` and `problem` (a refusal code when the save can't be edited).
 
 ## Xbox saves (experimental, not tested on an Xbox yet)
