@@ -36,7 +36,8 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
     relationshipDisabled are false. relationshipLevel is left as it is.
   * Relationship override ('relationshipForce'): for a save where the story has locked or switched the relationship off
     (so the value above can't be set), clears relationshipLocked and relationshipDisabled, sets the value to the save's
-    own cap and relationshipLevel to REL_FORCE_LEVEL, the top level the game shows (4 of 4). Experimental and not tested
+    own cap and relationshipLevel to the level the game gives that score (REL_LEVELS; 3 at the top, which the game shows
+    as 4 of 4). At the cap already, it only puts a wrong level right and keeps the lock. Experimental and not tested
     on a PS5: the game may reset the relationship on load, so it's offered only as a last resort.
   * The vest is the shop's Body Armor in any of its colours (1.57.0, VESTS: Black, Earthy Green, Brown, Brown Camo, one
     model at the same slots); the Black one (VEST) is the one every save on hand holds.
@@ -182,7 +183,11 @@ PROFILES = (('professional', 'Professional', 4.0, 0, (4.0, PROFILE_MAX), True),
             ('psycho', 'Psycho', -100.0, 0, None, False),
             ('psycho_breaking', 'Psycho (Breaking Point)', -100.0, 2, None, False),
             ('irredeemable', 'Irredeemable', -100.0, 3, None, False))
-REL_FORCE_LEVEL = 4            # the top relationship level the game shows (4 of 4); the override maxes the value to the cap
+# The top relationship level. The game shows 4 of 4 but the save counts from 0: every game-written save with a score of 90
+# or more has level 3, and 69 to 85 has 2 (over 160 saves). Until 1.69.0 the override wrote 4, a level the game never
+# writes, and players saw the relationship at its lowest after it (GitHub #640, #671).
+REL_FORCE_LEVEL = 3
+REL_LEVELS = ((90, REL_FORCE_LEVEL), (69, 2))
 N_PARTS, VEST_PART, VEST_ARMOUR = 6, 1, 150.0
 KEYS = ('lucia', 'jason', 'relationship', 'relationshipForce')  # the World tab's edits handled here
 CHAR_KEYS = ('meter', 'skills', 'profile', 'profileLevel', 'profileForce', 'vest', 'wearVest', 'removeVest')
@@ -207,6 +212,11 @@ def _spans(t, s):
     if len(d) != len(m):
         raise fl.FeatureError('layout_changed')
     return d
+
+
+def rel_level(value, level):
+    """The relationship level the game's own saves have with this score (REL_LEVELS); below those, the save's own level."""
+    return next((lv for low, lv in REL_LEVELS if value >= low), min(level, REL_FORCE_LEVEL))
 
 
 def _hash_of(t, span):
@@ -686,6 +696,7 @@ def read(b):
         try:
             rel, _ = _relationship(t, root)
             rel['problem'] = _rel_problem(rel)
+            rel['forceLevel'] = rel_level(max(rel['cap'], rel['value']), rel['level'])     # what relationshipForce sets
         except fl.FeatureError as e:
             rel = {'problem': str(e)}
     return {'feature': FEATURE, 'characters': chars, 'relationship': rel,
@@ -841,13 +852,16 @@ def apply(b, edit):
     if edit.get('relationshipForce'):
         root = _root(t)
         rel, _ = _relationship(t, root)
-        # already maxed (and not disabled): keep any story lock so the relationship does not decay (issue #640)
-        if not (not rel['disabled'] and rel['value'] >= rel['cap'] and rel['level'] >= REL_FORCE_LEVEL):
-            value = rel['cap']                               # the most the save's own cap allows (100 late in the story)
-            targets = ((K_REL_LOCKED, b'true' if rel['locked'] else b'false', b'false'),
+        value = max(rel['cap'], rel['value'])                # the most the save's own cap allows (100 late in the story)
+        level = rel_level(value, rel['level'])
+        # at the cap already (and not disabled): keep any story lock so the relationship does not decay (issue #640)
+        full = not rel['disabled'] and rel['value'] >= rel['cap']
+        if not (full and rel['level'] == level):
+            lock = b'true' if rel['locked'] else b'false'
+            targets = ((K_REL_LOCKED, lock, lock if full else b'false'),
                        (K_REL_OFF, b'true' if rel['disabled'] else b'false', b'false'),
                        (K_REL, b'%d' % rel['value'], b'%d' % value),
-                       (K_REL_LEVEL, b'%d' % rel['level'], b'%d' % REL_FORCE_LEVEL))
+                       (K_REL_LEVEL, b'%d' % rel['level'], b'%d' % level))
             spans = []
             for k, old, new in targets:
                 ks, ke = root[k]

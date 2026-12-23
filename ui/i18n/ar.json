@@ -10812,5 +10812,9 @@
 "Data Transfer runs as:": "نقل البيانات مفتوح بحساب:",
 "This save goes to:": "يُرسل ملف الحفظ هذا إلى:",
 "Data Transfer also has to be opened by the PS5 user the save goes to.": "يجب أيضًا أن يفتح نقل البيانات مستخدم PS5 الذي سيستلم ملف الحفظ.",
-"Each user has their own saves.": "لكل مستخدم ملفات حفظ خاصة به."
+"Each user has their own saves.": "لكل مستخدم ملفات حفظ خاصة به.",
+"An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "ضبط إصدار قديم من Save Garage مستوى العلاقة أعلى مما تعرفه اللعبة، لذلك قد تعرضه اللعبة عند أدنى مستوى.",
+"Repair it, and the relationship goes to the top level the game uses.": "أصلحه لتنتقل العلاقة إلى أعلى مستوى تستخدمه اللعبة.",
+"The relationship level will be repaired.": "سيُصلَح مستوى العلاقة.",
+"Repair the relationship level": "إصلاح مستوى العلاقة"
 }

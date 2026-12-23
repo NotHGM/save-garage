@@ -10812,5 +10812,9 @@
 "Data Transfer runs as:": "Dataoverdracht geopend door:",
 "This save goes to:": "Deze savegame gaat naar:",
 "Data Transfer also has to be opened by the PS5 user the save goes to.": "Dataoverdracht moet ook geopend worden door de PS5-gebruiker waar de savegame naartoe gaat.",
-"Each user has their own saves.": "Elke gebruiker heeft eigen savegames."
+"Each user has their own saves.": "Elke gebruiker heeft eigen savegames.",
+"An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "Een oudere Save Garage heeft het relatieniveau hoger gezet dan het spel kent, dus het spel kan het als het laagste tonen.",
+"Repair it, and the relationship goes to the top level the game uses.": "Herstel het, dan gaat de relatie naar het hoogste niveau dat het spel gebruikt.",
+"The relationship level will be repaired.": "Het relatieniveau wordt hersteld.",
+"Repair the relationship level": "Relatieniveau herstellen"
 }

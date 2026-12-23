@@ -10812,5 +10812,9 @@
 "Data Transfer runs as:": "Перенос данных открыт под пользователем:",
 "This save goes to:": "Это сохранение отправляется пользователю:",
 "Data Transfer also has to be opened by the PS5 user the save goes to.": "Кроме того, Перенос данных должен открыть тот пользователь PS5, которому отправляется сохранение.",
-"Each user has their own saves.": "У каждого пользователя свои сохранения."
+"Each user has their own saves.": "У каждого пользователя свои сохранения.",
+"An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "Старая версия Save Garage поставила уровень отношений выше, чем знает игра, поэтому игра может показывать его как самый низкий.",
+"Repair it, and the relationship goes to the top level the game uses.": "Исправь его, и отношения перейдут на самый высокий уровень, который использует игра.",
+"The relationship level will be repaired.": "Уровень отношений будет исправлен.",
+"Repair the relationship level": "Исправить уровень отношений"
 }

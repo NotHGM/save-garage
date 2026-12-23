@@ -10812,5 +10812,9 @@
 "Data Transfer runs as:": "데이터 전송을 연 사용자:",
 "This save goes to:": "이 세이브를 받을 사용자:",
 "Data Transfer also has to be opened by the PS5 user the save goes to.": "데이터 전송도 세이브를 받을 PS5 사용자로 열어야 해요.",
-"Each user has their own saves.": "사용자마다 세이브가 따로 있어요."
+"Each user has their own saves.": "사용자마다 세이브가 따로 있어요.",
+"An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "이전 버전의 Save Garage가 관계 레벨을 게임에 없는 높은 값으로 설정해서, 게임에서 가장 낮게 표시될 수 있어요.",
+"Repair it, and the relationship goes to the top level the game uses.": "복구하면 관계가 게임이 쓰는 가장 높은 레벨이 돼요.",
+"The relationship level will be repaired.": "관계 레벨을 복구할 거예요.",
+"Repair the relationship level": "관계 레벨 복구"
 }

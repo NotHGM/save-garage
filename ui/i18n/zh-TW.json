@@ -10812,5 +10812,9 @@
 "Data Transfer runs as:": "開啟資料傳輸的使用者：",
 "This save goes to:": "此存檔的接收使用者：",
 "Data Transfer also has to be opened by the PS5 user the save goes to.": "此外，必須由要接收存檔的 PS5 使用者開啟資料傳輸。",
-"Each user has their own saves.": "每個使用者都有自己的存檔。"
+"Each user has their own saves.": "每個使用者都有自己的存檔。",
+"An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "舊版 Save Garage 把關係等級設得比遊戲認識的更高，因此遊戲可能把它顯示為最低。",
+"Repair it, and the relationship goes to the top level the game uses.": "修復後，關係會變為遊戲使用的最高等級。",
+"The relationship level will be repaired.": "關係等級將被修復。",
+"Repair the relationship level": "修復關係等級"
 }

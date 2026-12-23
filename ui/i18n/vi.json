@@ -10812,5 +10812,9 @@
 "Data Transfer runs as:": "Truyền dữ liệu đang chạy bằng:",
 "This save goes to:": "Tệp lưu này được gửi đến:",
 "Data Transfer also has to be opened by the PS5 user the save goes to.": "Truyền dữ liệu cũng phải được mở bởi người dùng PS5 sẽ nhận tệp lưu.",
-"Each user has their own saves.": "Mỗi người dùng có tệp lưu riêng."
+"Each user has their own saves.": "Mỗi người dùng có tệp lưu riêng.",
+"An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "Một phiên bản Save Garage cũ đã đặt cấp độ quan hệ cao hơn mức trò chơi biết, nên trò chơi có thể hiển thị nó ở mức thấp nhất.",
+"Repair it, and the relationship goes to the top level the game uses.": "Hãy sửa, và mối quan hệ sẽ lên cấp cao nhất mà trò chơi dùng.",
+"The relationship level will be repaired.": "Cấp độ quan hệ sẽ được sửa.",
+"Repair the relationship level": "Sửa cấp độ quan hệ"
 }

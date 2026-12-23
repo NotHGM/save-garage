@@ -10812,5 +10812,9 @@
 "Data Transfer runs as:": "データ転送を開いているユーザー：",
 "This save goes to:": "このセーブデータの送り先：",
 "Data Transfer also has to be opened by the PS5 user the save goes to.": "また、データ転送はセーブデータの送り先のPS5ユーザーで開く必要があります。",
-"Each user has their own saves.": "セーブデータはユーザーごとに分かれています。"
+"Each user has their own saves.": "セーブデータはユーザーごとに分かれています。",
+"An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "古いSave Garageが関係レベルをゲームにない高さに設定したため、ゲームで最低に表示されることがあります。",
+"Repair it, and the relationship goes to the top level the game uses.": "修復すると、関係はゲームが使う最高レベルになります。",
+"The relationship level will be repaired.": "関係レベルを修復します。",
+"Repair the relationship level": "関係レベルを修復"
 }

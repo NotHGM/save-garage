@@ -10812,5 +10812,9 @@
 "Data Transfer runs as:": "Przenoszenie danych działa jako:",
 "This save goes to:": "Ten zapis trafia do:",
 "Data Transfer also has to be opened by the PS5 user the save goes to.": "Przenoszenie danych musi też otworzyć ten użytkownik PS5, do którego trafia zapis.",
-"Each user has their own saves.": "Każdy użytkownik ma własne zapisy."
+"Each user has their own saves.": "Każdy użytkownik ma własne zapisy.",
+"An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "Starsza wersja Save Garage ustawiła poziom relacji wyższy, niż zna gra, więc gra może pokazywać go jako najniższy.",
+"Repair it, and the relationship goes to the top level the game uses.": "Napraw go, a relacja przejdzie na najwyższy poziom używany przez grę.",
+"The relationship level will be repaired.": "Poziom relacji zostanie naprawiony.",
+"Repair the relationship level": "Napraw poziom relacji"
 }

@@ -29146,8 +29146,9 @@
   function relationshipGroup(P, d) {
     if (!P) return '';
     const R = P.relationship || {};
-    const lvl = P.relationshipForceLevel ?? 4;
-    const maxed = !R.disabled && R.value != null && R.cap != null && R.level != null && R.value >= R.cap && R.level >= lvl;
+    // the save counts the levels from 0, the game shows them from 1 (top: 3 in the save, 4/4 in the game)
+    const top = P.relationshipForceLevel ?? 3, lvl = top + 1;
+    const maxed = relMaxed(R, top), tooHigh = R.level != null && R.level > top;
     // when the story has locked or switched the relationship off, the value can't be set, but the override can max it out
     // unless it is already maxed and locked (keeping the story lock prevents decay)
     const canForce = (R.problem === 'relationship_locked' || R.problem === 'relationship_disabled') && R.value != null && !maxed;
@@ -29169,10 +29170,15 @@
       help = `Now ${R.value}. At this point in the story the game keeps it from ${R.lowerCap} to ${R.cap}, so that is the range here. The relationship level the game shows is stored on its own and isn’t changed.`;
       ctl = worldCell({what: 'relationship', label: 'Score', min: R.lowerCap, max: R.cap, step: 1, value: d.relationship ?? R.value, init: R.value, was: String(R.value), changed: d.relationship != null,
         bar: barPct(d.relationship ?? R.value, R.cap), extra: `<button class="btn small" data-act="pp3-max" data-for="w-relationship-both">Max</button>`});
+      // relationship level 4 in the save, which only Save Garage before 1.69.0 wrote (GitHub #640, #671)
+      if (tooHigh) ctl = pp3Problem('An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.', 'Repair it, and the relationship goes to the top level the game uses.')
+        + (d.relationshipForce ? pp3Waiting('The relationship level will be repaired.', 'data-act="world-undo" data-what="relationshipForce"')
+          : '<button class="btn small" data-act="world-fill" data-what="relationshipForce">Repair the relationship level</button>') + ctl;
     }
     return `<section class="group pp3-group" aria-labelledby="pp3-rel-h"><div class="section-head"><h3 id="pp3-rel-h">Jason and Lucia</h3></div><div class="pp3-cards">${worldField('Relationship', 'tested', help, ctl,
       `How close Jason and Lucia are. A higher score is closer.${R.value != null ? ` Now ${R.value}.` : ''}`)}</div></section>`;
   }
+  const relMaxed = (R, top) => !!R && !R.disabled && R.value != null && R.cap != null && R.value >= R.cap && R.level === (R.forceLevel ?? top);
 
   // the criminal profile (player.py): the pick now covers all six profile states (P.profiles) by choosing a score and
   // a breaking-point level together, with a free score field and a level menu under it for hand-set testing. Professional
@@ -29289,7 +29295,7 @@
       el.setAttribute('aria-invalid', ok ? 'false' : 'true');
       // skills are only ever raised, so a value at or below the lowest one changes nothing; the profile is a float32 in the save
       const same = what === 'skills' ? v <= Math.min(...c.skills) : what === 'profile' ? Math.fround(v) === Math.fround(c.profile) : v === w.player.relationship.value;
-      if (what === 'relationship') { if (!ok || same) delete d.relationship; else d.relationship = v; }
+      if (what === 'relationship') { if (!ok || same) delete d.relationship; else { d.relationship = v; delete d.relationshipForce; } }
       else {
         const ch = d[who] || {};
         if (!ok || same) delete ch[what]; else ch[what] = v;
@@ -34217,9 +34223,7 @@
       else if (what === 'fogLeave') { const r = $('#w-fog-leave')?.value; if (r) d.fog = {leave: r}; }   // fog.py's leave-one choice
       else if (what === 'teleport') { delete d.teleport; const st = tpx(s.file); st.m = st.res = st.problem = st.mode = st.raw = null; }
       else if (what === 'relationshipForce') {
-        const R = w.player?.relationship, lvl = w.player?.relationshipForceLevel ?? 4;
-        const maxed = R && !R.disabled && R.value != null && R.cap != null && R.level != null && R.value >= R.cap && R.level >= lvl;
-        if (a === 'world-fill' && !maxed) d.relationshipForce = true; else delete d.relationshipForce;
+        if (a === 'world-fill' && !relMaxed(w.player?.relationship, w.player?.relationshipForceLevel ?? 3)) { d.relationshipForce = true; delete d.relationship; } else delete d.relationshipForce;
       }
       else if (what === 'health') d.health = w.healthMax;
       else if (a === 'world-fill') d.armour = 'full';

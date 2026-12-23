@@ -10812,5 +10812,9 @@
 "Data Transfer runs as:": "Veri Aktarımı’nı açan kullanıcı:",
 "This save goes to:": "Bu kaydın gideceği kullanıcı:",
 "Data Transfer also has to be opened by the PS5 user the save goes to.": "Veri Aktarımı’nı da kaydın gideceği PS5 kullanıcısı açmalıdır.",
-"Each user has their own saves.": "Her kullanıcının kendi kayıtları vardır."
+"Each user has their own saves.": "Her kullanıcının kendi kayıtları vardır.",
+"An older Save Garage set the relationship level higher than the game knows, so the game can show it at its lowest.": "Eski bir Save Garage ilişki seviyesini oyunun bildiğinden yükseğe ayarladı, bu yüzden oyun onu en düşük gösterebilir.",
+"Repair it, and the relationship goes to the top level the game uses.": "Onarın, ilişki oyunun kullandığı en yüksek seviyeye geçer.",
+"The relationship level will be repaired.": "İlişki seviyesi onarılacak.",
+"Repair the relationship level": "İlişki seviyesini onar"
 }
