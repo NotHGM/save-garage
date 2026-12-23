@@ -1556,6 +1556,14 @@ request is a control or data request the transfer code doesn't support, or a use
 PS5's running number for its requests) and the size, for `0xB5` the key and type too, never a payload or the PS5
 user's ID.
 
+`job.stopWhy` (1.69.0) goes with such a hint when the send showed another reason than a save left on the PS5; `null`
+otherwise. `{"why": "region"}`: a PS5 sold only for Japan asked for the account registry value `0x8c0` and no download
+from it has that value for the user (GitHub issue #43). `{"why": "account", "signedIn": name, "sendTo": name}`: the
+account in the PS5's power request (SHA-256 of its account ID) isn't the one the saves go to, so Data Transfer runs as
+another PS5 user; `signedIn` is `null` for an account the download's `metadata.db` doesn't have. That the PS5 refuses a
+save for this reason is likely, not proven, and nothing is blocked by it. `job.log` says which of the three it was (the
+account the saves go to, another user, an unknown account) on every send that can tell, without a name or an ID.
+
 A send-back ends well (stage `uploaded`, then status `done`) only when every file of the upload's manifest went out
 whole from this computer (the `GFP5 file complete` count and sizes above: what Save Garage finished sending, not a
 receipt per file) and the PS5 sent its transfer finish (`0xB3`) and its close (`0x94`) on the command connection.

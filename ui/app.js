@@ -30479,6 +30479,11 @@
       para('Some PS5s ask to get the save over IPv6, which some home networks block. This gives the PS5 the answer older versions gave, so the save comes over IPv4.')]];
   const AGAIN = 'Keep this page open. Search again on the PS5 and select Save Garage.';
   const AFTER_DELETE = `${PS5_DELETE}, then pick Grand Theft Auto VI.`;
+  // CE-120064-3 with the save deleted already: a download lists what the PS5 still has, which settles it
+  const DELETED_ALREADY = [
+    ['Look as the right PS5 user.', 'Each user of the PS5 has their own saves. Switch to the user this save goes to and check that Grand Theft Auto VI is gone from the list there too.'],
+    ['Let Save Garage check.', 'Cancel this send and start a download once. “No GTA VI save was found on the PS5” means it is really gone. If the download finds one, delete that one. Your edited save stays under Earlier downloads.'],
+    ['Nothing found? Restart the PS5 and send again.', 'In the PS5’s Control Center, choose Power, then Restart PS5. Then open your save under Earlier downloads and send it back.']];
   // [group, heading, icon, mirrored right to left, [[answer id, question, answer], ...]]
   const HELP = [
     ['connect', 'Connecting and pairing', 'console', 0, [
@@ -30592,6 +30597,8 @@
         para('Some PS5 consoles fetch the save over IPv6, even when everything else uses IPv4. The page names the network adapter this computer uses for the PS5 and says how to turn IPv6 on for it. Nothing needs to change on the router.', AGAIN)],
       ['nothing', 'The PS5 says there’s nothing to transfer, or stops before any file arrives',
         para('The PS5 still has a GTA VI save, so it has nothing to receive. Delete the save on the PS5, then open Data Transfer again.') + `<p class="path">${AFTER_DELETE}</p>`
+        + para('Deleted it already?') + howList(DELETED_ALREADY.map(x => x.map(esc)))
+        + para('Data Transfer also has to be opened by the PS5 user the save goes to. Each user has their own saves.')
         + para('If PS Plus auto-sync is on for GTA VI, it can put the save back from cloud storage after you delete it. Turn off auto-sync for GTA VI until you know the edited save works.',
           'The Japan-only PS5 Digital Edition 日本語専用 can also refuse a send-back for another reason. It asks for a detail of your account, which Save Garage reads from the PS5 during a download. Download once, even if no GTA VI save is found, then send back again.')],
       ['no-power', 'The PS5 asks me to press the power button on the other PS5',
@@ -31803,6 +31810,8 @@
     if (hint === 'upload_no_files_yet' && seen?.keysLate) return `<div class="callout warn no-files" role="alert"><strong class="no-files-title">The PS5 gave up waiting for its transfer keys</strong>
       <div>${esc('GarlicSaves took too long to send the keys, so the PS5 stopped before any file. This is not about a save left on the PS5: there is nothing to delete.')}</div>
       <div>${esc('The PS5 tries again by itself while Data Transfer stays open. If it keeps stopping, cancel and send again when GarlicSaves’ queue is shorter. Your save is safe on this computer.')}</div></div>`;
+    // stopwhy-169: the send showed another reason than a save left on the PS5 (job.stopWhy, engine transfer_account)
+    if (seen?.why?.why) return stopWhyHelp(seen.why, again, ended);
     const lead = hint === 'upload_overwrite_rejected'
       ? 'The PS5 read the save list and stopped without taking the save, likely because the existing GTA VI save is still on the PS5.'
       : hint === 'upload_save_on_ps5'
@@ -31813,10 +31822,35 @@
       ['Start Data Transfer on the PS5 again and pick Save Garage.', `${PS5_TRANSFER}, then pick “Save Garage” and choose Start Transfer.`]];
     return `<div class="callout danger no-files" role="alert"><strong class="no-files-title">The PS5 didn’t take the save</strong>
       <div>${esc(lead)}</div>
-      ${again ? '<div class="no-files-again">The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.</div>' : ''}
+      ${again ? NO_FILES_AGAIN : ''}
       <ol class="how">${steps.map(x => Array.isArray(x) ? `<li><strong>${esc(x[0])}</strong>${x[1] ? `<span class="path">${esc(x[1])}</span>` : ''}</li>` : `<li><strong>${esc(x)}</strong></li>`).join('')}</ol>
+      ${NO_FILES_KEEP.includes(hint) ? deletedAlready() : ''}
       ${ended ? '' : `<div>${hint === 'upload_no_files_yet' ? 'If the PS5 is still transferring, wait. ' : ''}Keep this page open: it waits for the PS5.</div>`}
       ${hint === 'upload_no_files_unsupported' ? '<div>The PS5 requested information this version could not supply. Show details lists the request.</div>' : ''}
+      <div class="row">${helpLink('send', 'nothing', 'More help')}${guideLink('ce-120064')}</div></div>`;
+  }
+
+  const NO_FILES_AGAIN = '<div class="no-files-again">The PS5 stopped like this earlier in this send, and nothing has been sent since, so this is most likely still the problem.</div>';
+  const howSteps = steps => `<ol class="how">${steps.map(([t, more]) => `<li><strong>${esc(t)}</strong><span class="path">${esc(more)}</span></li>`).join('')}</ol>`;
+  const deletedAlready = () => `<details class="no-files-gone" data-keep="noFilesGone" ${S.keep?.noFilesGone ? 'open' : ''}><summary>${ic('chevron-down')}Deleted it already?</summary>${howSteps(DELETED_ALREADY)}</details>`;
+  // the PS5 stopped before any file for a reason this send showed: a PS5 sold for Japan that didn't get its detail of
+  // the account (GitHub #43, #508), or Data Transfer running as another PS5 user than the one the save goes to
+  function stopWhyHelp(why, again, ended) {
+    const region = why.why === 'region', name = n => `<strong data-no-i18n>${esc(n)}</strong>`;
+    const steps = region ? [
+      ['Sign in to PlayStation Network on the PS5.', 'Do it as the PS5 user this save goes to.'],
+      ['Cancel this send and start a download once.', 'Save Garage reads the detail from the PS5 then. It’s fine if the download finds no GTA VI save.'],
+      ['Open your save under Earlier downloads and send it back.', 'The detail goes with it this time.']] : [
+      ['Switch to the user this save goes to on the PS5.', 'Or cancel this send and pick the other user under “Send to another account on this PS5” on the Send back step.'],
+      ['Delete the GTA VI save of that user, if there still is one.', AFTER_DELETE],
+      ['Start Data Transfer on the PS5 again and pick Save Garage.', `${PS5_TRANSFER}, then pick “Save Garage” and choose Start Transfer.`]];
+    return `<div class="callout danger no-files" role="alert"><strong class="no-files-title">${region ? 'This PS5 wants a detail of your account first' : 'Data Transfer seems to run as another PS5 user'}</strong>
+      <div>${esc(region ? 'PS5s sold only for Japan ask for a detail of your account before they take a save, and your downloads don’t have it. That is most likely why the PS5 stopped (CE-120064-3), not a save left on it.'
+        : 'The PS5 stopped before any file (CE-120064-3). It can do that when Data Transfer is opened by another user than the one the save goes to.')}</div>
+      ${region ? '' : `<div class="no-files-who">${why.signedIn ? `<div><span>Data Transfer runs as:</span> ${name(why.signedIn)}</div>` : ''}${why.sendTo ? `<div><span>This save goes to:</span> ${name(why.sendTo)}</div>` : ''}</div>`}
+      ${again ? NO_FILES_AGAIN : ''}
+      ${howSteps(steps)}
+      ${ended || region ? '' : '<div>Keep this page open: it waits for the PS5.</div>'}
       <div class="row">${helpLink('send', 'nothing', 'More help')}${guideLink('ce-120064')}</div></div>`;
   }
 
@@ -31879,16 +31913,17 @@
     if (job.kind !== 'upload' || (r && r.id !== job.id)) S.noFiles = null;
     if (job.kind !== 'upload') return;
     const moved = (job.progress?.files || 0) > 0 || ['transferring', 'waiting_receipts', 'uploaded'].includes(job.stage);
-    if (job.status === 'running' && NO_FILES_KEEP.includes(job.hint)) S.noFiles = {id: job.id, hint: job.hint};
+    const why = NO_FILES.includes(job.hint) && job.stopWhy || null;     // stopwhy-169: kept with its hint
+    if (job.status === 'running' && (why || NO_FILES_KEEP.includes(job.hint))) S.noFiles = {id: job.id, hint: job.hint, why};
     else if (moved || (job.status === 'running' && job.hint)) S.noFiles = null;
   }
   function sendRefusal(job) {
     if (job.kind !== 'upload') return null;
-    if (job.status === 'running' && NO_FILES.includes(job.hint)) return {hint: job.hint, keysLate: !!job.keyBusy};
+    if (job.status === 'running' && NO_FILES.includes(job.hint)) return {hint: job.hint, keysLate: !!job.keyBusy, why: job.stopWhy};
     const r = S.noFiles;
     if (!r || r.id !== job.id) return null;
-    if (job.status === 'running') return {hint: r.hint, again: true};
-    return job.status === 'error' && NO_FILES_ENDS.includes(job.error?.code) ? {hint: r.hint, again: true, ended: true} : null;
+    if (job.status === 'running') return {hint: r.hint, again: true, why: r.why};
+    return job.status === 'error' && NO_FILES_ENDS.includes(job.error?.code) ? {hint: r.hint, again: true, ended: true, why: r.why} : null;
   }
 
   // the upload has sat at "PS5 connected" for about a minute (trackStall): the PS5 has most likely shown NW-102248-7 or

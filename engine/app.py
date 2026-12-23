@@ -1822,6 +1822,28 @@ def account_prefix(account_id):
     return hashlib.sha256(int(v).to_bytes(8, 'big')).digest()
 
 
+def transfer_account(lib):
+    """stopwhy-169 (CE-120064-3): the PS5 user Data Transfer runs as during a send-back. Its power request names that
+    user's account (account_prefix), which the transfer tool has just written to prefix_path(); lib's metadata.db has the
+    accounts of the PS5's users. Returns (user, accounts): user is {'id', 'name'}, or {} for an account this download
+    doesn't know; accounts is the set of user IDs whose account is known. None when it can't be read."""
+    try:
+        prefix = prefix_path().read_bytes()
+        db = sqlite3.connect((Path(lib) / 'Transfer-Metadata' / 'metadata.db').as_uri() + '?mode=ro', uri=True)
+        try:
+            rows = db.execute('SELECT user_id, account_id FROM user_info_tbl').fetchall()
+        finally:
+            db.close()
+    except (OSError, sqlite3.Error):
+        return None
+    if not isinstance(prefix, bytes) or len(prefix) != 32:
+        return None
+    accounts = {'%08x' % u: account_prefix(a & 0xffffffffffffffff) for u, a in rows
+                if isinstance(u, int) and isinstance(a, int) and a}
+    user = next((u for u in ps5_users(lib) if accounts.get(u['id']) == prefix), {})
+    return user, set(accounts)
+
+
 # Experimental, for a host that can't take the PS5's pairing connection (Save Garage for Android, where the PS5 may not
 # follow other ports): SAVEGARAGE_PSN_ACCOUNT_ID, the console owner's PSN account ID, stands in for a pairing. A download
 # connects only out to the PS5, so with it nothing has to reach the phone. Sending back still needs the PS5 to connect in.
@@ -2537,7 +2559,7 @@ def start_job(kind, fn, slots=None, target=None):
                    wait=None, log=[], accountSaid=False, slotFile=None, slotFiles=list(slots) if slots else None, target=target, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
                    skipped=None, saved=None,
                    started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None,
-                   ps5=None, ps5Answer=None, activeMono=time.monotonic())
+                   ps5=None, ps5Answer=None, stopWhy=None, activeMono=time.monotonic())
         JOB.pop('worker', None)                 # what the user's own PS5 did, only once it did something (own_did)
         JOB.pop('keyNote', None)                # a send-back that skipped the line for the other key sources
         CANCEL.clear()
@@ -8163,6 +8185,10 @@ def registry_note(line):
         m[2], m[3], 'the download has none, sent empty' if m[1] else 'sent the one from the download')
 
 
+# stopwhy-169: the account registry value only a PS5 sold for Japan asks for (issue #43), when the download has none
+NO_REGION_VALUE = re.compile(r'\[compat\] no registry value cmd=0xb5 .*\bkey=0x8c0\b')
+
+
 UPLOAD_RECEIPT_WAIT = 120
 # The stall watchdog (GitHub #189, 1.56.0): once the PS5 has started on the data connection (the transfer catalogue, the
 # Echo), the send-back stops with upload_stalled when nothing more comes from it for this long. #189 sat 297 minutes
@@ -8813,6 +8839,12 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             hint['ipv4Tried'] = True
         stage('waiting_console', hint=hint)
     unsupported = False
+    # stopwhy-169 (CE-120064-3): what this try showed besides a save left on the PS5, for the card of a close before any
+    # file (JOB['stopWhy']): the PS5 asked for the value only a PS5 sold for Japan asks for and the download has none, or
+    # Data Transfer runs as another account than the one the saves go to ({'signedIn': that user's name, or None})
+    no_region = False
+    other_account = None
+    account_said = None
     disconnects = 0
     searched = False
     pending_b2 = False
@@ -8883,7 +8915,20 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             # a note for the hint of a close before any file. The source ends the control connection after a request it
             # doesn't support, so the PS5 closes on a new one: the note waits for that close, or goes with a file.
             unsupported = True
+            no_region = no_region or bool(NO_REGION_VALUE.match(low))
             log(line)
+        if low.startswith('[pairing] cached console approval'):
+            who = transfer_account(lib)
+            target_id = str(user['id']).lower()
+            if who and target_id in who[1]:     # without the account the saves go to there is nothing to compare
+                runs_as = who[0].get('id')
+                other_account = None if runs_as == target_id else {'signedIn': who[0].get('name')}
+                said = ('the account the saves go to' if not other_account else
+                        'another user of this PS5, not the one the saves go to' if runs_as else
+                        'an account this download does not know, not the one the saves go to')
+                if said != account_said:        # once, not on each of the PS5's tries; never a name or an ID
+                    account_said = said
+                    log('Data Transfer on the PS5 runs as %s.' % said)
         refusal = upload_settings_refused(line)
         if refusal is not None:
             # consettings-161 (GitHub #436, #244): Console Settings is ticked. The send tool sent no setting and ended the
@@ -9045,7 +9090,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
                 if overwrite and not transfer_logged:
                     transfer_logged = True
                     log('The PS5 accepted the catalogue and started transferring save files.')
-                unsupported = False
+                unsupported = no_region = False
                 streaming = True
                 stage('transferring', hint=None, keyBusy=False)
         elif drain_until is not None and '[data] gfp5 chunk' in low:
@@ -9085,6 +9130,17 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
                 with LOCK:
                     network_hint = isinstance(JOB.get('hint'), dict)
                 if not network_hint:
+                    why = None
+                    if no_region:
+                        why = {'why': 'region'}
+                        log('This PS5 asked for a detail of the account that only a PS5 sold for Japan asks for (0x8c0), '
+                            'and no download from it has that detail for this user. That is the most likely reason it '
+                            'stopped, not a save left on it. Check that the user is signed in to PlayStation Network, '
+                            'start a download once (even if no save is found), then send back again.')
+                    elif other_account and (catalogue_sent or stat_seen):
+                        why = {'why': 'account', 'signedIn': other_account['signedIn'], 'sendTo': user['name']}
+                        log('Data Transfer runs as another account than the one the saves go to. That may be why the PS5 '
+                            'stopped: switch to that user on the PS5, then start Data Transfer again.')
                     if overwrite and not unsupported and (catalogue_sent or stat_seen):
                         hint_code = 'upload_overwrite_rejected'
                         if stat_seen:
@@ -9095,14 +9151,15 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
                         # the PS5 read what Save Garage offers and stopped without asking for a file: the PS5's "no data
                         # to transfer" (CE-120064-3, exho.service, 1.50.0), which a GTA VI save still on it causes
                         hint_code = 'upload_save_on_ps5'
-                        log('The PS5 read the save list%s and stopped before asking for any file (0 of %d): a GTA VI save '
-                            'is most likely still on the PS5 (CE-120064-3). Delete it on the PS5, then start Data Transfer again.'
-                            % (' and save headers' if stat_seen else '', total))
+                        log('The PS5 read the save list%s and stopped before asking for any file (0 of %d)%s'
+                            % (' and save headers' if stat_seen else '', total,
+                               ' (CE-120064-3).' if why else ': a GTA VI save is most likely still on the PS5 '
+                               '(CE-120064-3). Delete it on the PS5, then start Data Transfer again.'))
                     else:
                         hint_code = 'upload_no_files_unsupported' if unsupported else 'upload_no_files_yet'
                         log('Control session ended before the first file completed (0 of %d).' % total)
-                    stage('waiting_console', hint=hint_code)
-                unsupported = False             # it was this close's: a later attempt starts without it
+                    stage('waiting_console', hint=hint_code, stopWhy=why)
+                unsupported = no_region = False     # it was this close's: a later attempt starts without it
                 progress_at = None              # the PS5 closed: the page waits for the player, not for the PS5
         elif 'address already in use' in low or 'winerror 10048' in low:
             if bind_busy or not DT_PROMPT.sub('', low).startswith(SESSION_ENDS):

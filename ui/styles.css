@@ -3640,6 +3640,16 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 .other-save[open] > summary .icon { transform: rotate(180deg); color: var(--sg-text-accent); }
 @media (hover: hover) and (pointer: fine) { .other-save > summary:hover { color: var(--sg-text-1); } }
 .other-save > .local-picker { margin-top: var(--sg-space-2); }
+/* the refused send-back's card (app.js uploadNoFilesHelp): "Deleted it already?" and the two PS5 users of stopWhyHelp */
+.no-files-gone > summary {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: var(--sg-control-h); cursor: pointer; list-style: none; border-radius: var(--sg-radius-sm);
+  font-weight: 600;
+}
+.no-files-gone > summary::-webkit-details-marker { display: none; }
+.no-files-gone > summary .icon { width: 1rem; height: 1rem; transition: transform var(--sg-dur-base) var(--sg-ease-out); }
+.no-files-gone[open] > summary .icon { transform: rotate(180deg); }
+.no-files-who { display: grid; gap: .2rem; }
+.no-files-who > div { overflow-wrap: anywhere; }
 /* a file being edited on its own, and an edited file on its way into a save of the open download */
 .local-file, .return-file { display: grid; gap: var(--sg-space-3); margin: calc(-1 * var(--sg-space-3)) 0 var(--sg-space-5); }
 .local-file > *, .return-file > * { margin: 0; min-width: 0; }
@@ -3663,7 +3673,7 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
   .from-to > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dl-more > summary::before, .other-save > summary .icon { transition: none; }
+  .dl-more > summary::before, .other-save > summary .icon, .no-files-gone > summary .icon { transition: none; }
 }
 
 /* ================================================================ saves from other platforms (experimental): Xbox Series,
