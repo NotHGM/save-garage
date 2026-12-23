@@ -15151,7 +15151,11 @@
   // the slot the Outfit editor's draft holds this look in, if any
   const mdAt = (file, who, lk) => Object.entries(draftOf(file).outfitEditor?.[who]?.slots || {}).find(([, t]) => t && JSON.stringify(t) === JSON.stringify(lk.target))?.[0] || null;
   // a free slot for a look: listed, not the one worn, empty after every staged change and not taken by a pick's add
-  const mdFreeSlot = (file, who) => ofSlotPlan(file, who)?.rows.find(r => !r.occupied && r.listed !== false && !r.worn && !r.by)?.slot || null;
+  // the slot a look goes into: an empty one, else one that is emptied when you save, with Remove or in the Outfit editor
+  // (1.69.0, bespokeglow on Discord: with slots 2 to 5 set to Remove it still said "No free outfit slots"); oeSet takes
+  // a slot over from its Remove
+  const mdFreeSlot = (file, who) => { const free = (ofSlotPlan(file, who)?.rows || []).filter(r => !r.occupied && r.listed !== false && !r.worn);
+    return (free.find(r => !r.by) || free[0])?.slot || null; };
   function mdRow(s, c, lk, room, whoTag = '') {
     const who = c.key, at = mdAt(s.file, who, lk), key = `md:${lk.id}`, isOpen = !!S.wd.ofOpen?.[key];
     const names = lk.target.kits.map(([id]) => mdName(who, id));
