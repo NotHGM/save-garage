@@ -13948,10 +13948,24 @@
     oeSnap(file, took ? [who, slot] : null);
     if (took) ofSetDraft(file, who, ofPicks(file, who), ofClears(file, who).filter(x => x !== slot), ofPlaces(file, who));
     if (target && !target.kits.length) target = {...target, flag: 0};          // a record without garments never has the flag
+    // 1.69.0 (#outfit-support, 23 Dec 2026): a flag this slot doesn't have in the save came with an exact copy. The engine
+    // takes it only with that whole record (unverified_flag), so it goes once the pieces or the name change
+    const was = target?.flag ? oeNow(file, who, c, slot) : null;
+    if (was && was.flag === target.flag && target.flag !== c.slots.find(x => x.slot === slot)?.flag
+      && !(oeSame(was.kits, target.kits) && was.label === target.label)) target = {...target, flag: 0};
     if (oeSame(target, oeOrig(c, slot))) delete dr.slots[slot]; else dr.slots[slot] = target;   // emptied: null, now by the Outfit editor
     ofTrim(file, who);                                                        // an outfit made here may take the room of a pick
     delete OE.check[file];
     oeAutoCheck(file);
+  }
+  // Copy to another outfit: an outfit changed here before it is copied leaves its flag behind, unless the other slot has the
+  // same one (oeSet's rule: a flag goes to another slot only with the save's whole record)
+  function oeCopyOf(c, from, to, t) {
+    if (!t) return null;
+    const x = JSON.parse(JSON.stringify(t)), o = from ? oeOrig(c, from) : null;
+    const whole = !!o && oeSame(o.kits, x.kits) && o.label === x.label && o.flag === x.flag;
+    if (x.flag && !whole && x.flag !== c?.slots?.find(z => z.slot === to)?.flag) x.flag = 0;
+    return x;
   }
   // a garment's wardrobe slot (hex): the save's (its wardrobe row, as the engine reads it), else the catalogue's; null
   const oeWSlot = (c, id) => [c?.current, ...(c?.slots || [])].flatMap(x => x?.kits || []).find(k => k.id === id)?.slot || WDX?.byId?.get(id)?.s || null;
@@ -14129,6 +14143,22 @@
     const ps = Object.values(ch.problems?.[who] || {}).flat();
     return ack ? [] : ps.filter(p => p !== 'unwritten_garment' && p !== 'untested_state');
   }
+  // 1.69.0 (#outfit-support, 23 Dec 2026): the check looks at every edited outfit of both characters, so what it refuses may
+  // be another outfit than the open one, and the card told the player to set a flag to 0 that was 0 already. The refusal of
+  // another outfit (as oeErrHtml takes it), or null when it is the open one's
+  function oeBlockElsewhere(file, who, sel, code) {
+    const ch = OE.check[file];
+    if (!ch) return null;
+    let field = ch.refused ? ch.field || '' : '';
+    if (!ch.refused) {
+      const has = Object.entries(ch.problems?.[who] || {}).filter(([, ps]) => ps.includes(code)).map(([slot]) => slot);
+      if (has.length && !has.includes(sel)) field = `${who}:${has[0]}`;
+    }
+    const e = {code: 'save_' + code, detail: ch.refused ? ch.detail || '' : '', part: 'outfitEditor', field, slot: file}, at = oeErrWhere(e);
+    return at && (at.who !== who || at.slot !== sel) ? e : null;
+  }
+  const oeElsewhereProblem = e => wd3Problem({title: 'An outfit can’t be saved yet', what: oeErrHtml(e),
+    fix: esc('Open that outfit in the Outfit editor and change it.'), acts: oeErrFix(e)});
   function oeMain(s, who) {
     const head = `<div class="section-head of-head oe-head"><h3>Outfit editor</h3>${riskTag('experimental')}
         <p class="wd3-lead">Make your own outfit from any of the game’s clothes, in four steps. In the game, pick it at a wardrobe to wear it.</p>
@@ -14208,12 +14238,12 @@
           ${esc(staged.by === 'add' ? 'Change this outfit here and that one goes into the next free outfit instead.' : staged.by === 'clear' ? 'Its slot is free: dress the character here to make a new outfit in it.' : 'Undo it under Saved outfits before changing this outfit here.')}${staged.by === 'clear' ? '' : ` ${esc(OE_STAGED_EDIT)}`}</p>
           <button type="button" class="btn small quiet" data-act="wd-sub" data-sub="outfits">Open Saved outfits</button></div></div>` : ''}`;
       // saving: the automatic check's findings, Undo and the one primary button
-      const block = oeBlocking(s.file, who), ch = OE.check[s.file], allowedFound = Object.values(ch?.problems?.[who] || {}).flat(), allowedNote = allowedFound.includes('unwritten_garment'), guessNote = allowedFound.includes('untested_state');
+      const block = oeBlocking(s.file, who), other = block?.length ? oeBlockElsewhere(s.file, who, sel, block[0]) : null, ch = OE.check[s.file], allowedFound = Object.values(ch?.problems?.[who] || {}).flat(), allowedNote = allowedFound.includes('unwritten_garment'), guessNote = allowedFound.includes('untested_state');
       const msg = !n ? (undo ? 'Your changes are undone.' : 'Tap clothes to try them on. Nothing is changed until you save.')
         : block === null ? 'Checking the outfit…' : block.length ? '' : `${n === 1 ? 'Ready to save.' : `${nf.format(n)} outfits changed, ready to save.`}`;
       const save = `<div class="w3e-save${block?.length ? ' is-bad' : n ? ' is-on' : ''}">
         <h4 class="w3e-h wd3-h wd3-save-h"><span class="wd3-num" aria-hidden="true">4</span><span>Save</span></h4>
-        <div class="w3e-save-txt" role="status" aria-live="polite">${block?.length ? `${oeSaveProblem(block[0], /^[0-9a-f]{8}$/.test(ch?.detail || '') ? ch.detail : '', name)}${block.length > 1 ? `<p class="w3e-fine">${esc(block.slice(1).map(oeSays).filter((v, j, a) => a.indexOf(v) === j && v !== oeSays(block[0])).join(' '))}</p>` : ''}
+        <div class="w3e-save-txt" role="status" aria-live="polite">${block?.length ? `${other ? oeElsewhereProblem(other) : oeSaveProblem(block[0], /^[0-9a-f]{8}$/.test(ch?.detail || '') ? ch.detail : '', name)}${block.length > 1 ? `<p class="w3e-fine">${esc(block.slice(1).map(oeSays).filter((v, j, a) => a.indexOf(v) === j && v !== oeSays(block[0])).join(' '))}</p>` : ''}
             ${ch?.detail ? `<details class="w3e-why"><summary><span class="w3e-why-q">Details</span></summary><p data-no-i18n>${esc(`${oeErr[block[0]] || block[0]} ${ch.detail}`)}</p></details>` : ''}`
           : `<p>${n && block && !block.length ? ic('check-circle') : ''}<span>${esc(msg)}</span></p>${allowedNote ? `<p class="w3e-fine">${esc(oeSays('unwritten_garment'))}</p>` : ''}${guessNote ? `<p class="w3e-fine">${esc(oeSays('untested_state'))}</p>` : ''}`}</div>
         ${maskHit ? `<p class="w3e-save-trunk">${ic('car')}<span>${esc(MASK_TIP)}</span></p>` : ''}
@@ -14460,9 +14490,9 @@
       oeSet(s.file, who, sel, {...t, kits: t.kits.map(([g, st]) => [g, g === el.dataset.id ? el.value : st])});
       wdRender(true); $(`[data-oe="state"][data-id="${el.dataset.id}"]`)?.focus({preventScroll: true}); return;
     }
-    else if (k === 'dup' && el.value) { oeSet(s.file, who, el.value, t ? JSON.parse(JSON.stringify(t)) : null); OE.sel[s.file][who] = el.value; }
+    else if (k === 'dup' && el.value) { oeSet(s.file, who, el.value, oeCopyOf(c, sel, el.value, t)); OE.sel[s.file][who] = el.value; }
     else if (k === 'copy' && el.value) {
-      const d2 = draftOf(el.value); d2.outfitEditor ||= {}; (d2.outfitEditor[who] ||= {slots: {}}).slots[sel] = t ? JSON.parse(JSON.stringify(t)) : null;
+      const d2 = draftOf(el.value); d2.outfitEditor ||= {}; (d2.outfitEditor[who] ||= {slots: {}}).slots[sel] = oeCopyOf(oeChar(el.value, who), null, sel, t);   // its outfits aren't this save's: a flag stays only with the slot's own
       toast('Copied into the other save, same outfit. Save it there too.'); renderPending?.();
     }
     wdRender(true);
