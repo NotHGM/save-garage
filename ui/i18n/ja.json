@@ -10758,5 +10758,7 @@
 "this car’s own": "この車本来のもの",
 "rear": "後輪",
 "front": "前輪",
-"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "このコードは途中で切れているようです。アイテムコードは16進数8桁で、0x0DB60FAFのように0xを付けても付けなくてもかまいません。コード全体をコピーしたか確認してください。"
+"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "このコードは途中で切れているようです。アイテムコードは16進数8桁で、0x0DB60FAFのように0xを付けても付けなくてもかまいません。コード全体をコピーしたか確認してください。",
+"That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "この数は待ち行列の件数で、あなたはそこに並んでいません。GarlicSavesは1つのサインインでリクエストできる量を制限していて、あなたのサインインがその上限に達しました。制限は自動で解け、その後Save Garageが続けます。",
+"Waiting for GarlicSaves’ limit to pass": "GarlicSavesの制限が解けるのを待っています"
 }

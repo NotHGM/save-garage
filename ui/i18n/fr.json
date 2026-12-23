@@ -10758,5 +10758,7 @@
 "this car’s own": "celle de cette voiture",
 "rear": "arrière",
 "front": "avant",
-"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Ce code semble incomplet. Un code d’objet compte 8 chiffres hexadécimaux, avec ou sans 0x, comme 0x0DB60FAF. Vérifie que tu as copié le code en entier."
+"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Ce code semble incomplet. Un code d’objet compte 8 chiffres hexadécimaux, avec ou sans 0x, comme 0x0DB60FAF. Vérifie que tu as copié le code en entier.",
+"That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "Ce nombre est celui de la file d’attente, et tu n’y es pas : GarlicSaves limite ce qu’une connexion peut demander, et la tienne a atteint cette limite. Elle se lève toute seule, puis Save Garage continue.",
+"Waiting for GarlicSaves’ limit to pass": "En attente de la fin de la limite de GarlicSaves"
 }

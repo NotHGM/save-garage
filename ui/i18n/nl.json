@@ -10758,5 +10758,7 @@
 "this car’s own": "van deze auto zelf",
 "rear": "achter",
 "front": "voor",
-"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Deze code lijkt niet compleet. Een itemcode heeft 8 hexadecimale tekens, met of zonder 0x, zoals 0x0DB60FAF. Controleer of je de hele code hebt gekopieerd."
+"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Deze code lijkt niet compleet. Een itemcode heeft 8 hexadecimale tekens, met of zonder 0x, zoals 0x0DB60FAF. Controleer of je de hele code hebt gekopieerd.",
+"That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "Dat aantal is de wachtrij, en daar sta jij niet in: GarlicSaves beperkt hoeveel één aanmelding kan vragen, en die van jou heeft die limiet bereikt. Dat gaat vanzelf voorbij, en dan gaat Save Garage verder.",
+"Waiting for GarlicSaves’ limit to pass": "Wacht tot de limiet van GarlicSaves voorbij is"
 }

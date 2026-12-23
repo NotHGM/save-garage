@@ -10761,5 +10761,7 @@
 "this car’s own": "这辆车自己的",
 "rear": "后",
 "front": "前",
-"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "这个代码看起来不完整。物品代码是 8 位十六进制数字，带不带 0x 都可以，例如 0x0DB60FAF。请检查你是否复制了完整的代码。"
+"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "这个代码看起来不完整。物品代码是 8 位十六进制数字，带不带 0x 都可以，例如 0x0DB60FAF。请检查你是否复制了完整的代码。",
+"That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "这个数字是队列的人数，而你不在队列里：GarlicSaves 会限制单个登录可以请求的数量，你的登录已达到这个上限。限制会自动解除，之后 Save Garage 会继续。",
+"Waiting for GarlicSaves’ limit to pass": "正在等待 GarlicSaves 的限制解除"
 }

@@ -10758,5 +10758,7 @@
 "this car’s own": "собственный привод машины",
 "rear": "назад",
 "front": "вперёд",
-"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Похоже, код неполный. Код предмета состоит из 8 шестнадцатеричных цифр, с 0x или без, например 0x0DB60FAF. Проверь, что код скопирован целиком."
+"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Похоже, код неполный. Код предмета состоит из 8 шестнадцатеричных цифр, с 0x или без, например 0x0DB60FAF. Проверь, что код скопирован целиком.",
+"That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "Это число относится к очереди, а тебя в ней нет: GarlicSaves ограничивает, сколько может запросить один вход, и твой достиг этого лимита. Он снимется сам, и Save Garage продолжит.",
+"Waiting for GarlicSaves’ limit to pass": "Ждём снятия лимита GarlicSaves"
 }

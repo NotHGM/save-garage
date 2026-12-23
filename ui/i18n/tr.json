@@ -10758,5 +10758,7 @@
 "this car’s own": "bu arabanın kendisininki",
 "rear": "arka",
 "front": "ön",
-"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Bu kod eksik görünüyor. Bir eşya kodu, 0x ile veya 0x olmadan 8 onaltılık basamaktan oluşur, örneğin 0x0DB60FAF. Kodun tamamını kopyaladığınızı kontrol edin."
+"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "Bu kod eksik görünüyor. Bir eşya kodu, 0x ile veya 0x olmadan 8 onaltılık basamaktan oluşur, örneğin 0x0DB60FAF. Kodun tamamını kopyaladığınızı kontrol edin.",
+"That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "Bu sayı kuyruğa ait ve siz o kuyrukta değilsiniz: GarlicSaves tek bir oturumun ne kadar istekte bulunabileceğini sınırlar ve sizinki bu sınıra ulaştı. Sınır kendiliğinden kalkar, sonra Save Garage devam eder.",
+"Waiting for GarlicSaves’ limit to pass": "GarlicSaves’in sınırının geçmesi bekleniyor"
 }

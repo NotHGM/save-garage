@@ -10758,5 +10758,7 @@
 "this car’s own": "الخاص بهذه السيارة",
 "rear": "خلفي",
 "front": "أمامي",
-"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "يبدو هذا الرمز غير مكتمل. يتكوّن رمز العنصر من 8 خانات ست عشرية، مع 0x أو بدونها، مثل 0x0DB60FAF. تأكد من أنك نسخت الرمز كاملًا."
+"This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.": "يبدو هذا الرمز غير مكتمل. يتكوّن رمز العنصر من 8 خانات ست عشرية، مع 0x أو بدونها، مثل 0x0DB60FAF. تأكد من أنك نسخت الرمز كاملًا.",
+"That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.": "هذا العدد يخص قائمة الانتظار، وأنت لست فيها: يحدّ GarlicSaves من مقدار ما يمكن أن يطلبه تسجيل دخول واحد، وقد بلغ تسجيل دخولك هذا الحد. يزول الحد من تلقاء نفسه، ثم يتابع Save Garage.",
+"Waiting for GarlicSaves’ limit to pass": "في انتظار زوال حدّ GarlicSaves"
 }

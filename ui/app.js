@@ -1430,12 +1430,15 @@
   // the app is fine. Not for an account with Priority (its jobs do not wait on the free queue).
   const gsOpenWait = d => d && d.closed === false && !d.cooldown && Number.isFinite(d.freeQueued) && d.freeQueued > 0 && !gsPrio();
   // in a waiting line: ask for it, and show it once it is there
-  function gsLine(cls = 'detail gs-live') {
+  // limited (1.69.0, Discord, about ten people on 23 Dec): the sign-in is at GarlicSaves' limit, so the job isn't in the
+  // queue at all. "0 waiting" under it read as a broken app, so the line says what is really being waited for
+  const GS_LIMITED = 'That count is the queue, and you aren’t in it: GarlicSaves limits how much one sign-in can ask for, and yours reached that limit. It lifts by itself, and then Save Garage carries on.';
+  function gsLine(cls = 'detail gs-live', limited = false) {
     gsWant(false);
     const d = gsNow();
     const parts = gsParts(d);
     if (!parts.length) return '';
-    const note = gsOpenWait(d) ? `<p class="detail gs-why">${esc(T('Open means GarlicSaves is taking jobs again, but there is a line, so you still wait your turn. The wait is GarlicSaves, the free key service, not Save Garage. Your PS5 and your saves are fine.'))}</p>` : '';
+    const note = limited ? `<p class="detail gs-why">${esc(T(GS_LIMITED))}</p>` : gsOpenWait(d) ? `<p class="detail gs-why">${esc(T('Open means GarlicSaves is taking jobs again, but there is a line, so you still wait your turn. The wait is GarlicSaves, the free key service, not Save Garage. Your PS5 and your saves are fine.'))}</p>` : '';
     return `<div class="${cls}">${gsSpans(parts)}</div>${note}`;
   }
   // 1.68.0 (queuewarn-168): GarlicSaves is very busy right now for a free account (queue closed, paused, no workers, or
@@ -2463,13 +2466,14 @@
     if (!cur || !r.width) { routeEl.classList.remove('is-ready'); return; }
     const c = cur.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
     const x = rtl ? r.right - (c.left + c.width / 2) : c.left + c.width / 2 - r.left;
-    const sun = x.toFixed(1) + 'px', lit = (x / r.width).toFixed(4);
+    const sun = x.toFixed(1) + 'px', lit = Math.min(1, Math.max(0, x / r.width)).toFixed(4);   // a current step scrolled out of view drew the line past the screen (1.69.0)
     if (routeEl.style.getPropertyValue('--sun') !== sun) routeEl.style.setProperty('--sun', sun);
     if (routeEl.style.getPropertyValue('--lit') !== lit) routeEl.style.setProperty('--lit', lit);
     if (!routeEl.classList.contains('is-ready')) requestAnimationFrame(() => requestAnimationFrame(() => routeEl.classList.add('is-ready')));
   }
   const sunWatch = new ResizeObserver(() => placeSun());
   sunWatch.observe(routeEl);
+  routeEl.addEventListener('scroll', placeSun, { capture: true, passive: true });   // on a phone the steps scroll under the line
 
   // the step's art in the masthead: the next shot fades in over the last one once it has loaded
   function mastArt(step) {
@@ -4927,7 +4931,7 @@
     const now = `<p class="dec-now">${w ? `<strong>${esc(w[0])}</strong>` : '<strong>Decrypting it</strong>'}${where ? ` · <span>${esc(where)}</span>` : ''}${when ? ` · <span class="dec-for">${esc(when)}</span>` : ''}</p>`;
     const again = i.try > 1 ? `<p class="detail">${esc(`Retrying (try ${i.try} of ${i.tries}): the copy that came back was damaged, so Save Garage asked again.`)}</p>` : '';
     const garlic = !i.stage || DEC_GARLIC.includes(i.stage);
-    const live = garlic ? gsLine() : '';
+    const live = garlic ? gsLine(undefined, i.stage === 'waitLimited' || i.stage === 'limited') : '';
     const freeWaiting = i.stage === 'waitClosed' || i.stage === 'waitLimited';
     const waitNote = freeWaiting ? `${cycleNote(i.services)}<p class="detail">${esc(waitLimitNote())}</p>` : '';
     const slow = s.decryptStale ? `<p class="dec-slow"><strong>This is taking much longer than usual.</strong>${garlic ? ` <span>${esc(DEC_SLOW[decGarlic() || 'unknown'])}</span>` : ''}
@@ -32197,7 +32201,7 @@
     if (job.stage !== 'key_gate' || !g) return '';
     return `<div class="callout queue-wait key-gate" data-key-gate><strong>Waiting for GarlicSaves before we start the PS5 step</strong>
       <div class="detail"><span class="m">Waited ${esc(ago(g.waited || 0))}</span></div>
-      <div>${esc(KEY_GATE_WHY[g.why] || KEY_GATE_WHY.busy)}</div>${g.seconds ? `<div>Save Garage asks GarlicSaves again in ${esc(ago(g.seconds))}.</div>` : ''}${gsLine()}
+      <div>${esc(KEY_GATE_WHY[g.why] || KEY_GATE_WHY.busy)}</div>${g.seconds ? `<div>Save Garage asks GarlicSaves again in ${esc(ago(g.seconds))}.</div>` : ''}${gsLine(undefined, g.why === 'limited')}
       <div><strong>Don’t start Data Transfer on your PS5 yet.</strong></div>
       <div>Your PS5 waits only about ${PS5_KEY_MINUTES} minutes for its transfer keys, so Save Garage starts the PS5 step once GarlicSaves can send them right away. It tells you when.</div>
       <div>Your saves are safe on this computer. Don’t delete anything more on your PS5 while you wait.</div>
@@ -32219,9 +32223,9 @@
       : q.retryIn != null ? `Asking again in ${q.retryIn} s` : '';
     // (no live region: the time waited changes every second; the step's own name says what is going on)
     const who = job.stage === 'pair_key_retry' ? '' : queueWho[q.status] || '';
-    return `<div class="callout queue-wait">${job.stage === 'key_queue_wait' ? '' : '<strong>Waiting in the GarlicSaves queue</strong>'}
+    return `<div class="callout queue-wait">${job.stage === 'key_queue_wait' ? '' : `<strong>${q.status === 'limited' ? 'Waiting for GarlicSaves’ limit to pass' : 'Waiting in the GarlicSaves queue'}</strong>`}
       <div class="detail"><span class="m">Waited ${esc(ago(q.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}</div>
-      ${who ? `<div>${esc(who)}</div>` : ''}${again ? `<div>${esc(again)}</div>` : ''}${gsLine()}
+      ${who ? `<div>${esc(who)}</div>` : ''}${again ? `<div>${esc(again)}</div>` : ''}${gsLine(undefined, q.status === 'limited')}
       <div>GarlicSaves is very busy right now. That is on its side: your PS5 and your network are fine, and your saves are safe on this computer.</div>
       ${job.kind === 'upload' ? `<div class="detail">Your PS5 waits only about ${PS5_KEY_MINUTES} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.</div>${awakeNote()}</div>`
         : `<div>You can leave this open and do something else. Save Garage keeps your place and carries on by itself.</div>
@@ -32267,7 +32271,7 @@
     // GitHub #253: a save that has waited a while in GarlicSaves' queue: whose wait it is, and that it keeps its place
     const long = list.some(([, c]) => (c.wait || ['queued', 'pending', 'limited'].includes(c.status) && c.service !== 'backup' && c.service !== 'worker')
       && (c.elapsed || 0) >= CRYPTO_QUEUE_NOTE);
-    const note = long ? `<div class="detail queue-note">GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.</div>${gsLine()}` : '';
+    const note = long ? `<div class="detail queue-note">GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.</div>${gsLine(undefined, list.some(([, c]) => c.status === 'limited' || c.wait?.why === 'limited'))}` : '';
     const waits = long || list.some(([, c]) => c.wait);       // awake-161: a long wait says the computer is kept awake
     return `${rows}${note}${waits ? awakeNote() : ''}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;
   }
