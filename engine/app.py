@@ -3015,6 +3015,8 @@ def sign_out():
 # earlier check's answer, the sign-in's) and is asked again ACCOUNT_RETRY later, as before; 'ok' is True after an answer
 # that said whether it has Priority. 'check' is the last check's line for Show details (garlic.account_report), also
 # put in the job log when it comes, and again when a save job goes to the backup service or back to GarlicSaves.
+# 1.69.0 (GitHub #764, Priority bought while a save waited, seen only after a restart): an account that had no Priority
+# is asked about every ACCOUNT_RETRY while a task or a decrypt needs the sign-in, not every ACCOUNT_EVERY.
 ACCOUNT_INFO = {'run': 0, 'info': None, 'at': None, 'busy': False, 'live': False, 'ok': False, 'check': None}
 ACCOUNT_EVERY, ACCOUNT_RETRY = 6 * 3600, 15 * 60
 ACCOUNT_SAYS = {True: 'Priority found', False: 'no Priority', None: 'Priority not known'}
@@ -3092,15 +3094,17 @@ def account_line():
     return 'GarlicSaves account: %s for this sign-in (%s)' % (said, check or 'no account check yet')
 
 
-def account_check(force=True):
+def account_check(force=True, waiting=False):
     """Ask GarlicSaves about the signed-in account in the background, unless a check runs, there is no stored sign-in
-    (or a development key stands in), or (force False) the last one is recent."""
+    (or a development key stands in), or (force False) the last one is recent. waiting: a save job is under way, so
+    Priority bought meanwhile matters now."""
     with LOCK:
         a = ACCOUNT['signin']
         if ACCOUNT_INFO['busy'] or not a or DEV_KEY or not G.key:
             return
         at = ACCOUNT_INFO['at']
-        if not force and at is not None and time.monotonic() - at < (ACCOUNT_EVERY if ACCOUNT_INFO['ok'] else ACCOUNT_RETRY):
+        soon = not ACCOUNT_INFO['ok'] or waiting and (ACCOUNT_INFO['info'] or {}).get('priority') is False
+        if not force and at is not None and time.monotonic() - at < (ACCOUNT_RETRY if soon else ACCOUNT_EVERY):
             return
         ACCOUNT_INFO.update(busy=True, at=time.monotonic())
         run, key = ACCOUNT_INFO['run'], G.key
@@ -3148,7 +3152,7 @@ def garlic_state():
         a, s, info = ACCOUNT['signin'], dict(SIGNIN), ACCOUNT_INFO['info']
         in_use = key_in_use()
     if ACCOUNT_INFO['live'] and a:
-        account_check(force=False)              # at most every ACCOUNT_EVERY (ACCOUNT_RETRY after a miss), in the background
+        account_check(force=False, waiting=in_use)   # at most every ACCOUNT_EVERY (ACCOUNT_RETRY after a miss, or while a job waits without Priority), in the background
     waiting, cooling, now = s['status'] == 'waiting', s['status'] == 'cooling', time.monotonic()
     prio, source, prio_at = priority_status()
     return {'signedIn': bool(G.key), 'username': (a['username'] or (info or {}).get('username') or None) if a and not DEV_KEY else None,
