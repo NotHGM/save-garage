@@ -445,6 +445,31 @@ for (const theme of THEMES) for (const size of SIZES) for (const width of [390, 
   }
 }
 
+// A second mission warning becomes a disclosure inside the Wardrobe's bulk controls.
+out.wardrobeWarnings = [];
+for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
+  const { ctx, pg } = await newPage({ width, size });
+  await pg.goto(FIXTURE);
+  await pg.evaluate(async () => {
+    document.body.innerHTML = `<div class="wd-stage"><div class="wd3-intro"><div class="wd3-intro-more">
+      <div class="wd3-bulk"><details class="note-fold">
+        <summary><span>Not finished yet in this save, with a step that has you buy clothes at a shop: Example mission</span></summary>
+        <button class="btn small">Open Remove owned clothing</button>
+      </details></div></div></div></div>`;
+    await document.fonts.ready;
+  });
+  for (const open of [false, true]) {
+    if (open) await pg.locator('summary').press('Enter');
+    const layout = await pg.evaluate(() => {
+      const text = document.querySelector('summary span');
+      return { open: document.querySelector('details').open, overflow: document.documentElement.scrollWidth - innerWidth,
+        clipped: text.scrollWidth - text.clientWidth };
+    });
+    out.wardrobeWarnings.push({ width, size, expectedOpen: open, ...layout });
+  }
+  await ctx.close();
+}
+
 // ------------------------------------------------------------------ 12. switching back and forth
 {
   const { ctx, pg } = await newPage({ synthetic: true });

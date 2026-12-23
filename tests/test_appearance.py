@@ -655,6 +655,13 @@ class InTheBrowser(unittest.TestCase):
             if m:
                 self.assertEqual(rgb, [int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4)], sel)
 
+    def test_wardrobe_warning_fits_open_and_closed(self):
+        for row in self.M['wardrobeWarnings']:
+            with self.subTest(width=row['width'], size=row['size'], open=row['expectedOpen']):
+                self.assertEqual(row['open'], row['expectedOpen'])
+                self.assertLessEqual(row['overflow'], 1)
+                self.assertLessEqual(row['clipped'], 1)
+
     def test_repeated_switching(self):
         self.assertLess(self.M['switching']['p95'], 100)            # ms from a choice to the page drawn with it
         self.assertEqual(self.M['dialogs'], {'opened': [1] * 12, 'left': 0})
