@@ -1,5 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""DRIVE SETS: which wheels a parked car drives, and how much of it goes to the front (EXPERIMENTAL, tested on a PC and a PS5).
+"""DRIVE SETS: which wheels a parked car drives, and how much of it goes to the front (EXPERIMENTAL; one car
+tested on a PC and a PS5, on a version of its own).
 
 A save holds no drive number. It holds which of the game's handling records a car uses: the u32 at offset 20 of its vehicle
 record (7e56d644), after the spec at 16. garage.py reads that word as the model. What it is:

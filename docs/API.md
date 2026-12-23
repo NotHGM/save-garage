@@ -2433,7 +2433,7 @@ Those three have the same inventory item and record word across every vehicle cl
 appended to the record's tag-1 word stream with updated length and CRC-32). Upgrades the record already carries are
 skipped; a mod slot that already holds a different item is refused with `slot_in_use`.
 
-**Drive (experimental, tested on a PC and a PS5).** `drives` changes which wheels a car parked in a garage
+**Drive (experimental; one car, on its own rally version's set, tested on a PC and a PS5).** `drives` changes which wheels a car parked in a garage
 spot drives, and how much goes to each end. A save holds no such number. Bytes 20-23 of the car's record name the
 handling set the car uses (the word `read()` compares as the record's model: in 58 of 59 game-written records it is the
 model's own hash, which is also its handling set's name, and in the GTA+ Elegy's the edition's own set), and a set holds

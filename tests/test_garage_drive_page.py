@@ -10,6 +10,7 @@ import sys
 import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import synth  # noqa: F401  (puts engine/ on the path)
 import featurelib as fl
 import garage as g
 import garagedrive as gdr
@@ -57,7 +58,7 @@ const stops = (file, car) => gaDriveStops(file, car).map(x => [x.rear, x.set, x.
 // 1. the stops, from the front to the rear, the car's own among them
 let html = gaDriveCtl('f', v);
 out.stops = stops('f', v);
-out.plain = [slider(html), dots(html), html.includes('[ps5Player]'), html.includes('ga-drive-reset'), html.includes('ga-part-pill'), html.includes('Turn on Experimental')];
+out.plain = [slider(html), dots(html), html.includes('[experimental]'), html.includes('ga-drive-reset'), html.includes('ga-part-pill'), html.includes('Turn on Experimental')];
 out.why = html.includes('Why is there nothing between 0% and 50%?');
 out.none = G.vehicles.filter(x => x.key === T3).map(x => gaDriveCtl('f', x));
 // 2. Experimental off: every stop shows, but the knob is held
@@ -107,6 +108,27 @@ out.merged = d.garage.drives;
 const older = {add: {}, seq: 0};
 out.older = [gaCount(older), gaEdit(older) ?? null];
 out.same = [gaSig({drives: [{key: K, set: RALLY}]}) === gaSig({drives: [{key: K, set: RALLY}]}), gaSig({drives: [{key: K, set: RALLY}]}) === gaSig({drives: [{key: K, set: null}]})];
+// 8. 1.69.0: letting go of the knob picks, Reset lets it go, Experimental off keeps nothing but the way back, and the police
+// switch takes the pick out: the page's own lines, run
+const line = (a, b) => { const i = js.indexOf(a); assert.ok(i >= 0, a); const j = js.indexOf(b, i); assert.ok(j > i, b); return js.slice(i, j); };
+const letGo = new Function('d', 'el', 'G', 'g', 's', 'gaDriveStops', line("const k = d.gaDrive, v = (G.vehicles", "    } else if (d.gaPickPspec"));
+const reset = new Function('a', 'b', 'g', 'gaTidy', 's', 'gaRender', line("if (a === 'ga-drive-reset')", '\n'));
+const expOff = new Function('g', line("for (const [k, set] of Object.entries(g.drives || {})) if (set)", '\n'));
+S.drafts = {};
+const pick = gaDraft('f'), F = {file: 'f'}, last = stops('f', v).length - 1;
+letGo({gaDrive: K}, {value: String(last)}, G, pick, F, gaDriveStops);
+out.letGo = [{...pick.drives}, gaDriveCtl('f', v).includes('data-act="ga-drive-reset"')];
+pick.specs[K] = true; letGo({gaDrive: K}, {value: String(last)}, G, pick, F, gaDriveStops); out.noSpec = K in pick.specs;
+reset('ga-drive-reset', {dataset: {key: K}}, pick, gaTidy, F, () => {});
+out.reset = {...pick.drives};
+const both = {drives: {[K]: RALLY, [B]: null}}; expOff(both); out.expOff = both.drives;
+out.tested = (pick.drives[K] = RALLY, gaDriveCtl('f', v).includes('[ps5Player]'));
+delete pick.drives[K];
+// a car on another car's set with the same share as its own keeps a stop for its own; one that can't be read has no section
+const twin = {...v, driveSet: 'cccccccc'}, G2 = {...G, drives: {...G.drives, sets: {...G.drives.sets, cccccccc: {...G.drives.sets[v.model], label: 'Twin', model: 'cccccccc'}}}};
+S.garage.t = G2;
+out.twin = stops('t', twin).filter(x => x[1] === 'cccccccc' || x[2]).map(x => x[1]);
+out.hidden = ['layout', 'shared'].map(w => gaDriveCtl('f', {...v, driveEdit: false, driveWhy: w}));
 console.log(JSON.stringify(out));
 """
 
@@ -130,6 +152,18 @@ class ThePage(unittest.TestCase):
 
     def rears(self):
         return [0] + [100 - gdr.info(int(x, 16))['share'] / 10 for x in reversed(self.offers)]
+
+    def test_the_page_picks_resets_and_lets_go(self):
+        k = '11112222'
+        self.assertEqual(self.out['letGo'], [{k: self.offers[0]}, True])
+        self.assertFalse(self.out['noSpec'])                                  # one or the other in one save
+        self.assertEqual(self.out['reset'], {})
+        self.assertEqual(self.out['expOff'], {'33334444': None})
+        self.assertTrue(self.out['tested'])                                   # only the Sugoi's rally set is called tested
+
+    def test_the_way_back_always_has_a_stop(self):
+        self.assertEqual(sorted(self.out['twin']), sorted(['cccccccc', hx(J('sugoi'))]))
+        self.assertEqual(self.out['hidden'], ['', ''])
 
     def test_the_stops(self):
         rears, n = self.rears(), len(self.offers)

@@ -290,7 +290,7 @@ class Api(unittest.TestCase):
         # (the confirmed looks too, so the opt-in box is offered), a few hundred bytes more; budget raised to match.
         # 1.65.0 (cachecover): every look now carries a compact 'coverage' summary ({'full', 'parts'}, coverage_brief),
         # a few KB over the hand-made looks here; budget raised to match.
-        self.assertLess(len(json.dumps(lazy)), 47_000)
+        self.assertLess(len(json.dumps(lazy)), 52_000)      # 1.69.0: with the outfits of the looks sent here (npcoutfits)
         g = L.generated()
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
@@ -422,7 +422,7 @@ class Picker(unittest.TestCase):
 
     def test_pick_outfit_and_own(self):
         r = self.r
-        self.assertEqual(json.loads(r['picked']), {'lucia': {'preset': r['lastId'], 'parts': ['face', 'hair', 'body']}})
+        self.assertEqual(json.loads(r['picked']), {'lucia': {'preset': r['lastId'], 'parts': ['face', 'hair']}})
         self.assertTrue(r['pickedShown'])
         nicole = L.PRESETS[('lucia', 'nicole')]
         # 1.60.0 (npcslot, GitHub #312): her outfit is all pieces only NPCs can wear, so the free slot isn't offered

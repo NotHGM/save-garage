@@ -18535,9 +18535,9 @@
   const GA_DRIVE_HOW = [['How it works', 'Every car in the game comes with a fixed setup that decides which wheels get the engine’s power. A save can’t store a number for that, only which setup the car uses. So the knob stops only at the dots: the setups the game has that fit this car. The number under a dot is how much of the power goes to the rear wheels. The ring is this car’s own.'],
     ['Why is there nothing between 0% and 50%?', 'The game’s cars either drive the front wheels only (0%) or send at least half of the power to the rear. Only one electric van sits in between, so there is no setup to pick there.'],
     ['What else changes', 'The whole setup comes along: weight, engine, gears, grip, brakes and suspension. This car keeps its looks and its parts.']];
-  const GA_DRIVE_TEST = 'Tested on a PC and a PS5 with one car. Not tested on an Xbox yet. Keep a backup, and check that the car still stands in its garage.';
-  const GA_DRIVE_WHY = {police_spec: 'This car is on its police spec. Take that off and save, then open the save here again to change its drive.',
-    layout: 'This car’s record isn’t laid out the way the game writes one, so its drive can’t be changed here.'};
+  const GA_DRIVE_TEST = 'Only one car has been tested, on a PC and a PS5: a Sugoi on the setup of its own rally version. A setup from another car has not been tested, and nothing has been tested on an Xbox. Keep a backup, and check that the car still stands in its garage and drives.';
+  const GA_DRIVE_TESTED = '5b653ef6';            // the Sugoi's rally version, the one set a console has shown
+  const GA_DRIVE_WHY = {police_spec: 'This car is on its police spec. Take that off and save, then open the save here again to change its drive.'};
   const gaDriveOk = x => x === null || /^[0-9a-f]{8}$/.test(String(x));
   const gaDriveSet = (file, set) => S.garage[file]?.drives?.sets?.[set] || null;
   function gaDriveSay(d) {
@@ -18552,12 +18552,14 @@
   // rear is how much goes to the rear, 0 front-wheel drive, 50 half and half, 100 rear-wheel drive. One a share, the set the
   // car is on first; without Experimental only that one and the car's own (all: every one, to show them)
   function gaDriveStops(file, v, all = gaExpOn(file)) {
-    const seen = new Map();
+    const seen = new Set(), out = [];
     for (const set of [gaDriveNow(file, v), v.model, v.driveSet, ...(all ? S.garage[file]?.drives?.offers?.[v.model] || [] : [])]) {
       const d = gaDriveSet(file, set);
-      if (d && !seen.has(d.share)) seen.set(d.share, {set, d, rear: 100 - d.share / 10, own: set === v.model});
+      // the car's own always has its stop, also beside another car's set with the same share: it is the way back
+      if (d && (set === v.model ? !out.some(x => x.own) : !seen.has(d.share))) out.push({set, d, rear: 100 - d.share / 10, own: set === v.model});
+      if (d) seen.add(d.share);
     }
-    return [...seen.values()].sort((a, b) => a.rear - b.rear);
+    return out.sort((a, b) => a.rear - b.rear);
   }
   const gaDriveWords = x => `<b>${esc(gaDriveSay(x.d))}</b> <span>${esc(x.own ? T('this car’s own') : x.d.label)}</span>`;
   // the slider moved: the words follow the knob; letting go picks the stop (onGarage)
@@ -18578,9 +18580,9 @@
     if (!v?.key || v.driveWhy === 'no_drive_sets') return '';
     const G = S.garage[file], head = 'Drive: front, all or rear';
     if (!v.driveEdit) {
-      if (!G?.drives) return '';
+      if (!G?.drives || !['not_parked', 'no_record', 'police_spec'].includes(v.driveWhy)) return '';   // a car whose drive Save Garage can't read (the GTA+ Elegy, a shared record) has no section
       const why = v.driveWhy === 'not_parked' || v.driveWhy === 'no_record'
-        ? 'Park it in a garage spot in the game, save, then open the save here again.' : GA_DRIVE_WHY[v.driveWhy] || GA_DRIVE_WHY.layout;
+        ? 'Park it in a garage spot in the game, save, then open the save here again.' : GA_DRIVE_WHY.police_spec;
       return `<div class="ga-mod-sec ga-drive-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">${esc(T(head))}</span></div>
       <p class="ga-mod-note">${esc(T(why))}</p></div>`;
     }
@@ -18589,7 +18591,7 @@
     if (!at) return '';
     const mark = {0: T('FWD'), 50: '50/50', 100: T('RWD')};
     const num = (label, key, unit, by = 1) => `<span class="ga-part-pill"><span>${esc(T(label))} <span data-no-i18n>${nf.format(on[key] / by)}${unit}${on[key] !== own[key] ? ` (${nf.format(own[key] / by)})` : ''}</span></span></span>`;
-    return `<div class="ga-mod-sec ga-drive-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">${esc(T(head))} ${riskTag('ps5Player')}</span>
+    return `<div class="ga-mod-sec ga-drive-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">${esc(T(head))} ${riskTag(now === GA_DRIVE_TESTED ? 'ps5Player' : 'experimental')}</span>
       ${edited ? `<button type="button" class="btn small quiet" data-act="ga-drive-reset" data-key="${k}">${ic('restore')}Reset</button>` : ''}</div>
       <div class="ga-drive"><p class="ga-drive-now" id="${sid}-v">${gaDriveWords(at)}</p>
         <div class="ga-drive-slide${held ? ' is-held' : ''}"><input type="range" class="pp3-range" id="${sid}" min="0" max="${stops.length - 1}" step="1" value="${n}" data-ga-drive="${k}"${held ? ' disabled' : ''} aria-label="${esc(T('How much of the drive goes to the rear wheels'))}" aria-valuetext="${esc(`${gaDriveSay(at.d)}, ${at.own ? T('this car’s own') : at.d.label}`)}" aria-describedby="${sid}-n">

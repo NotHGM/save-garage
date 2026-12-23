@@ -9,6 +9,7 @@ import unittest
 import zlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import synth  # noqa: F401  (puts engine/ on the path)
 import copyedits
 import featurelib as fl
 import garage as g
@@ -225,6 +226,31 @@ class WithThePoliceSpec(unittest.TestCase):
         police, _ = g.apply(self.base, {'specs': [{'key': hx(K1), 'police': True}]})
         self.assertEqual(g.apply(police, drive(self.set, specs=[{'key': hx(K1), 'police': False}]))[0], on)
         self.assertEqual(g.apply(on, drive(None, specs=[{'key': hx(K1), 'police': True}]))[0], police)
+
+
+class WhatIsLeftAlone(unittest.TestCase):
+    """1.69.0, from the pull request's review."""
+
+    def change(self, b, f):
+        s = fl.Save(b)
+        whole = fl.payload(s.text(g.SEC_VEH), g.SEC_VEH)
+        rec = whole[g.K_RECORDS][0]
+        raw = f(bytearray(x & 0xff for x in rec[g.K_REC_BYTES]['$data']))
+        crc = zlib.crc32(bytes(raw)) & g.M32
+        rec[g.K_REC_BYTES]['$data'], rec[g.K_REC_CRC] = list(raw), g._s32(crc) if rec[g.K_REC_CRC] < 0 else crc
+        v = g._view(s.text(g.SEC_INV))
+        return next(iter(g._car_drives(v, whole[g.K_RECORDS]).values()))
+
+    def test_a_record_in_an_unknown_layout(self):
+        b = cars('sugoi')
+        self.assertIsNone(self.change(b, lambda r: r)['why'])
+        for f in (lambda r: r[:8] + b'\x0b' + r[9:], lambda r: r[:24], lambda r: r[:4] + r[4:] + b'\0', lambda r: b'\0' + r[1:]):
+            self.assertEqual(self.change(b, f)['why'], 'layout')
+
+    def test_a_set_never_offered_still_has_the_way_back(self):
+        far = next(w for w in gdr.SETS if w != SUGOI and not gdr.fits(SUGOI, w))
+        st = self.change(cars('sugoi'), lambda r: r[:20] + struct.pack('<I', far) + r[24:])
+        self.assertEqual((st['why'], st['set'], st['model']), (None, far, SUGOI))
 
 
 if __name__ == '__main__':
