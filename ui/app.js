@@ -12230,7 +12230,7 @@
     const cur = S.wd.bp || (mine || saved ? (mine || saved).state || AH_BASE : ''), i = (pick?.custom || []).indexOf(mine);
     const opts = Object.entries(AH_STATE_NAMES[BP_KIT]).map(([st, n]) => `<option value="${st}" ${st === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
     const now = mine || saved;
-    return `<details class="group ns-hash ns-fold ns-pierce" id="ns-pierce" data-keep="nsPierceFold" ${now || S.keep.nsPierceFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-pierce-h">${esc('Body piercings')}</h3>${riskTag('experimental')}</summary>
+    return `<details class="group ns-hash ns-fold ns-pierce" id="ns-pierce-box" data-keep="nsPierceFold" ${now || S.keep.nsPierceFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-pierce-h">${esc('Body piercings')}</h3>${riskTag('experimental')}</summary>
         <div class="ns-fold-body"><p class="note">${esc('Nipple and navel piercings for Lucia. Clothes can cover them. They don’t show for every player, and nobody has confirmed them on a PS5 yet.')}</p>
         ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page first.')}</p>`}
         <div class="ah-form"><label class="ah-f"><span>${esc('Piercings')}</span><select id="ns-pierce" data-ns-pierce data-no-i18n ${on ? '' : 'disabled'}>${opts}</select></label>

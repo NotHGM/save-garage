@@ -97,6 +97,7 @@ class PageCode(unittest.TestCase):
         self.assertLess(part.index('S.wd.nsWearQ = el.value;'), part.index('setTimeout'))
         for i in ('ns-pierce', 'ns-wear-q', 'ns-bare'):                        # an id is what brings the focus back
             self.assertIn('id="%s" data-%s' % (i, i), JS)
+        self.assertEqual(JS.count(' id="ns-pierce"'), 1)                    # the box around it had the same one
 
 
 class BuckMeLimit(unittest.TestCase):
