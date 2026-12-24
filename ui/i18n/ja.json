@@ -10842,5 +10842,13 @@
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "寝室の隠し場所にお金を置いたままにしないでください。キャラクターを切り替えたときに失ったプレイヤーがいます。",
 "Only the save from before this edit brings the old state back, so keep that download.": "以前の状態に戻せるのは、この編集より前のセーブだけです。そのダウンロードを残しておいてください。",
 "Don’t restore the house": "家を復元しない",
-"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "ゲームが未完了のままにしているチャプター5のステップを閉じます。今後のアップデートでストーリーが追加されても、このセーブでは始まらない可能性があります。"
+"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "ゲームが未完了のままにしているチャプター5のステップを閉じます。今後のアップデートでストーリーが追加されても、このセーブでは始まらない可能性があります。",
+"Moses’ car list won’t close": "Moses の車リストが閉じない",
+"Moses asks for seven cars. If one of them is lost for good, for example seized and then destroyed, his list can stay open after the other six, with a marker for a car that isn’t there.": "Moses は車を7台頼んできます。そのうち1台が押収されて壊されるなどして完全に失われると、残りの6台が終わってもリストが開いたままになり、そこにない車のマーカーが残ることがあります。",
+"This save is stuck here: all seven of Moses’ jobs are over, but his list is still open.": "このセーブはここで止まっています: Moses の7つの仕事はすべて終わっていますが、リストがまだ開いています。",
+"Not stuck: at least one of Moses’ jobs is still open, or the last one has only just ended.": "止まっていません: Moses の仕事が少なくとも1つ残っているか、最後の仕事が終わったばかりです。",
+"Not stuck: Moses’ list is closed in this save.": "止まっていません: このセーブでは Moses のリストは閉じています。",
+"What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "変更される内容: Moses のリスト (目標 1ED7DE6F) が閉じた扱いになり、進行中の仕事の一覧から外れます。クリア済みのセーブと同じ状態です。失敗した仕事は失敗のままです。車、売却、お金、ミッションは変わりません。",
+"After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "セーブを読み込んだら、マップからマーカーが消えたか確認してください。Moses のリストが終わるときにゲームがほかに何かするかはまだわからないので、前のセーブを残しておいてください。",
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "実験的: コンソールではまだテストしていません。raphal1998 と StackTheFennec が GitHub で突き止めました。"
 }

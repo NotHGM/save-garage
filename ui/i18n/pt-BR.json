@@ -10842,5 +10842,13 @@
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Não deixe dinheiro no esconderijo do quarto. Um jogador perdeu o dinheiro ao trocar de personagem.",
 "Only the save from before this edit brings the old state back, so keep that download.": "Só o save de antes desta edição traz o estado antigo de volta, então guarde esse download.",
 "Don’t restore the house": "Não restaurar a casa",
-"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Isso fecha uma etapa do Capítulo 5 que o jogo mantém aberta. Se uma atualização do jogo trouxer mais história, ela pode não começar neste save."
+"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Isso fecha uma etapa do Capítulo 5 que o jogo mantém aberta. Se uma atualização do jogo trouxer mais história, ela pode não começar neste save.",
+"Moses’ car list won’t close": "A lista de carros do Moses não fecha",
+"Moses asks for seven cars. If one of them is lost for good, for example seized and then destroyed, his list can stay open after the other six, with a marker for a car that isn’t there.": "O Moses pede sete carros. Se um deles se perder de vez, por exemplo apreendido e depois destruído, a lista dele pode continuar aberta depois dos outros seis, com um marcador de um carro que não está lá.",
+"This save is stuck here: all seven of Moses’ jobs are over, but his list is still open.": "Este save está travado aqui: os sete trabalhos do Moses terminaram, mas a lista dele continua aberta.",
+"Not stuck: at least one of Moses’ jobs is still open, or the last one has only just ended.": "Não está travado: pelo menos um trabalho do Moses ainda está aberto, ou o último acabou de terminar.",
+"Not stuck: Moses’ list is closed in this save.": "Não está travado: a lista do Moses está fechada neste save.",
+"What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "O que muda: a lista do Moses (objetivo 1ED7DE6F) é marcada como fechada e sai da lista de trabalhos abertos, como nos saves concluídos. Um trabalho que falhou continua como falho. Nenhum carro, venda, dinheiro ou missão muda.",
+"After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "Depois de carregar o save: veja se o marcador sumiu do mapa. Ainda não sabemos se o jogo faz mais alguma coisa quando a lista do Moses termina, então guarde o save de antes.",
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Experimental: ainda não testado em um console. raphal1998 e StackTheFennec descobriram isso no GitHub."
 }

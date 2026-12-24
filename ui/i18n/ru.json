@@ -10842,5 +10842,13 @@
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Не оставляйте деньги в тайнике в спальне. Один игрок потерял их при смене персонажа.",
 "Only the save from before this edit brings the old state back, so keep that download.": "Прежнее состояние вернёт только сохранение, сделанное до этой правки, поэтому не удаляйте ту загрузку.",
 "Don’t restore the house": "Не восстанавливать дом",
-"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Это закрывает шаг главы 5, который игра держит открытым. Если обновление игры добавит продолжение сюжета, оно может не начаться в этом сохранении."
+"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Это закрывает шаг главы 5, который игра держит открытым. Если обновление игры добавит продолжение сюжета, оно может не начаться в этом сохранении.",
+"Moses’ car list won’t close": "Список машин Мозеса не закрывается",
+"Moses asks for seven cars. If one of them is lost for good, for example seized and then destroyed, his list can stay open after the other six, with a marker for a car that isn’t there.": "Мозес просит семь машин. Если одна из них потеряна навсегда, например изъята, а потом уничтожена, его список может остаться открытым после остальных шести, с меткой машины, которой там нет.",
+"This save is stuck here: all seven of Moses’ jobs are over, but his list is still open.": "Это сохранение застряло здесь: все семь заданий Мозеса закончены, но его список всё ещё открыт.",
+"Not stuck: at least one of Moses’ jobs is still open, or the last one has only just ended.": "Не застряло: хотя бы одно задание Мозеса ещё открыто или последнее только что закончилось.",
+"Not stuck: Moses’ list is closed in this save.": "Не застряло: список Мозеса в этом сохранении закрыт.",
+"What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "Что меняется: список Мозеса (цель 1ED7DE6F) отмечается закрытым и уходит из списка открытых заданий, как в завершённых сохранениях. Проваленное задание остаётся проваленным. Машины, продажи, деньги и миссии не меняются.",
+"After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "После загрузки сохранения: проверьте, исчезла ли метка с карты. Мы пока не знаем, делает ли игра что-то ещё, когда список Мозеса заканчивается, поэтому оставьте прежнее сохранение.",
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Экспериментально: на консоли ещё не проверено. Разобрались raphal1998 и StackTheFennec на GitHub."
 }

@@ -10842,5 +10842,13 @@
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "لا تترك مالًا في مخبأ غرفة النوم هناك. فقده أحد اللاعبين عند تبديل الشخصية.",
 "Only the save from before this edit brings the old state back, so keep that download.": "لا يعيد الحالة القديمة إلا الحفظ السابق لهذا التعديل، فاحتفظ بذلك التنزيل.",
 "Don’t restore the house": "عدم استعادة المنزل",
-"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "يُغلق هذا خطوة في الفصل 5 تُبقيها اللعبة مفتوحة. إذا أضاف تحديث للعبة قصة جديدة، فقد لا تبدأ في هذا الحفظ."
+"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "يُغلق هذا خطوة في الفصل 5 تُبقيها اللعبة مفتوحة. إذا أضاف تحديث للعبة قصة جديدة، فقد لا تبدأ في هذا الحفظ.",
+"Moses’ car list won’t close": "قائمة سيارات Moses لا تُغلق",
+"Moses asks for seven cars. If one of them is lost for good, for example seized and then destroyed, his list can stay open after the other six, with a marker for a car that isn’t there.": "يطلب Moses سبع سيارات. إذا ضاعت إحداها نهائيًا، مثلًا إن صودرت ثم دُمّرت، فقد تبقى قائمته مفتوحة بعد السيارات الست الأخرى، مع علامة على الخريطة لسيارة غير موجودة.",
+"This save is stuck here: all seven of Moses’ jobs are over, but his list is still open.": "هذا الحفظ عالق هنا: انتهت مهام Moses السبع كلها، لكن قائمته ما زالت مفتوحة.",
+"Not stuck: at least one of Moses’ jobs is still open, or the last one has only just ended.": "ليس عالقًا: ما زالت مهمة واحدة على الأقل من مهام Moses مفتوحة، أو أن الأخيرة انتهت للتو.",
+"Not stuck: Moses’ list is closed in this save.": "ليس عالقًا: قائمة Moses مغلقة في هذا الحفظ.",
+"What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "ما الذي يتغير: تُعلَّم قائمة Moses (الهدف 1ED7DE6F) على أنها مغلقة وتخرج من قائمة المهام المفتوحة، كما تبدو في ملفات الحفظ المكتملة. المهمة الفاشلة تبقى فاشلة. لا تتغير أي سيارة أو عملية بيع أو أموال أو مهمة قصة.",
+"After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "بعد تحميل الحفظ: تحقق مما إذا اختفت العلامة من الخريطة. لا نعرف بعد إن كانت اللعبة تفعل شيئًا آخر عند انتهاء قائمة Moses، لذا احتفظ بالحفظ السابق.",
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "تجريبي: لم يُختبر على جهاز بعد. توصّل إليه raphal1998 وStackTheFennec على GitHub."
 }

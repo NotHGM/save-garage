@@ -27551,15 +27551,23 @@
   // ---- story fixes (engine/storyfixes.py): known story softlocks the save shows, and a switch for the one a save is
   // stuck on. GET /api/completion carries 'storyFixes'; picks go in draftOf(file).completion.storyFixes as {fix key:
   // true}, and change no 100% line. The switch is only shown when the engine reads the save as stuck ('canFix').
-  const SF_HELP = {raulCall: 'Chapter 4, Raul’s Plan: after Heavy Lifting or Photo/Shoot the story list says “Raul will call Lucia”, and the call never comes. Calling Raul goes to voicemail and the Meet Raul marker for Making Gainz never appears.'};
+  const SF_HELP = {raulCall: 'Chapter 4, Raul’s Plan: after Heavy Lifting or Photo/Shoot the story list says “Raul will call Lucia”, and the call never comes. Calling Raul goes to voicemail and the Meet Raul marker for Making Gainz never appears.',
+                   mosesList: 'Moses asks for seven cars. If one of them is lost for good, for example seized and then destroyed, his list can stay open after the other six, with a marker for a car that isn’t there.'};
   const SF_STATE = {stuck: 'This save is stuck here: the story step that makes Raul call is marked finished, but Making Gainz hasn’t started.',
                     armed: 'Not stuck: the story step that makes Raul call is waiting to fire. Play as Lucia for a few minutes.',
                     done: 'Not stuck: Raul has already called in this save.',
                     not_reached: 'This save hasn’t reached this point of the story yet.',
                     no_sign: 'This save doesn’t show the known sign of this bug, so the fix isn’t offered. The call may still come: play as Lucia for a few minutes.',
                     unknown: 'This save can’t tell yet.'};
-  const SF_WHAT = {raulCall: 'What it changes: one story-flow step (0x377F9929) moves from the finished list back to the active list, with an activation count of 1 and no results triggered. Nothing else in the save changes: no mission, money, fee, contact or timer.'};
-  const SF_AFTER = {raulCall: 'After loading the save: switch to Lucia and walk around for 2 to 3 minutes. Raul should call, then Lucia calls Jason and the Meet Raul marker appears. Keep a copy of the stuck save.'};
+  const SF_MOSES = {stuck: 'This save is stuck here: all seven of Moses’ jobs are over, but his list is still open.',   // moseslist.py
+                    running: 'Not stuck: at least one of Moses’ jobs is still open, or the last one has only just ended.',
+                    done: 'Not stuck: Moses’ list is closed in this save.'};
+  const SF_WHAT = {raulCall: 'What it changes: one story-flow step (0x377F9929) moves from the finished list back to the active list, with an activation count of 1 and no results triggered. Nothing else in the save changes: no mission, money, fee, contact or timer.',
+                   mosesList: 'What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.'};
+  const SF_AFTER = {raulCall: 'After loading the save: switch to Lucia and walk around for 2 to 3 minutes. Raul should call, then Lucia calls Jason and the Meet Raul marker appears. Keep a copy of the stuck save.',
+                    mosesList: 'After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.'};
+  const SF_CREDIT = {raulCall: 'Experimental: reported working on a PS5 by players, not tested on our own PS5 yet. The fix was shared on r/RockstarSupport.',
+                     mosesList: 'Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.'};
   function storyFixes(s) {
     const C = S.comp[s.file].storyFixes;
     if (!C) return '<p class="note">This part of the save can’t be read yet.</p>';
@@ -27568,16 +27576,17 @@
     const card = f => {
       const picked = !!d[f.key], can = !!f.canFix;
       let body = f.state === 'no_sign' && !can ? cp3Problem(esc('This save doesn’t show the known sign of this bug, so the fix isn’t offered.'), esc('The call may still come: play as Lucia for a few minutes.'))
-        : `<span class="${can ? 'note' : 'why'}">${esc(SF_STATE[f.state] || SF_STATE.unknown)}</span>`;
-      if (can) body += (f.photoShoot === false ? `<span class="note">Photo/Shoot isn’t done in this save yet. Guides say Raul calls after it and after Abe’s fee is paid, so finish those first if you can.</span>` : '')
+        : `<span class="${can ? 'note' : 'why'}">${esc((f.key === 'mosesList' && SF_MOSES[f.state]) || SF_STATE[f.state] || SF_STATE.unknown)}</span>`;
+      if (can && f.key === 'mosesList' && !compExpOn(s.file) && !picked) body += cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn();
+      else if (can) body += (f.photoShoot === false ? `<span class="note">Photo/Shoot isn’t done in this save yet. Guides say Raul calls after it and after Abe’s fee is paid, so finish those first if you can.</span>` : '')
         + `<label class="toggle"><input type="checkbox" role="switch" data-act="sf-pick" data-fix="${esc(f.key)}" ${picked ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Fix this</label>`
         + (SF_WHAT[f.key] ? `<details class="cp3-details"><summary>Show details</summary><p class="note">${esc(SF_WHAT[f.key])}</p></details>` : '')
         + (picked ? `<span class="note">Will be fixed. Save edits to apply it.</span><span class="note">${esc(SF_AFTER[f.key] || '')}</span>` : '');
-      return `<div class="field sf-fix" data-state="${esc(f.state)}"><div class="name"><span>${esc(f.name)}</span>${can ? ` ${riskTag(f.status === 'reported' ? 'reported' : 'experimental')}` : ''}<span class="help">${esc(SF_HELP[f.key] || '')}</span></div>
+      return `<div class="field sf-fix" data-state="${esc(f.state)}"><div class="name"><span>${esc(f.name)}</span>${can ? ` ${riskTag(f.status === 'reported' ? 'reported' : 'experimental')}` : ''}<span class="help">${esc(SF_HELP[f.key] || '')}</span><span class="help">${esc(SF_CREDIT[f.key] || '')}</span></div>
           <div class="inputs">${body}</div></div>`;
     };
     return `<div class="group"><div class="section-head"><h3>Story fixes</h3>${riskTag('experimental')}
-        <p><span>Repair a known story softlock in the save. A fix is only offered when this save shows the sign of that bug.</span> <span>Experimental: reported working on a PS5 by players, not tested on our own PS5 yet. The fix was shared on r/RockstarSupport.</span></p></div>
+        <p><span>Repair a known story softlock in the save. A fix is only offered when this save shows the sign of that bug.</span></p></div>
         <div class="fields">${(C.fixes || []).map(card).join('')}</div></div>`;
   }
 
@@ -31013,7 +31022,7 @@
     ['Collectibles', [W_EDIT, W_COMP], 'cards deck doubloons meteorites signal jammers ahol collectables', {tab: 'completion', find: 'Collectibles'}],
     ['Missed events', [W_EDIT, W_COMP], '1010 grotti collab re-offer side event missed missables', {tab: 'completion', find: 'Missed events'}],
     ['Record optional tasks as done', [W_EDIT, W_COMP], 'optional tasks side missions', {tab: 'completion', find: 'Record optional tasks as done'}],
-    ['Story fixes', [W_EDIT, W_COMP], 'story stuck raul mission fix', {tab: 'completion', find: 'Story fixes'}],
+    ['Story fixes', [W_EDIT, W_COMP], 'story stuck raul moses car list yosemite impound marker mission fix', {tab: 'completion', find: 'Story fixes'}],
     ['Gang hideout watches', [W_EDIT, W_COMP], 'hideout watches gang not counted', {tab: 'completion', find: 'Gang hideout watches'}],
     ['Mod shop intros', [W_EDIT, W_COMP], 'mod shop intro tutorial first visit customs seen', {tab: 'completion', find: 'Mod shop intros'}],
     ['Heist prep', [W_EDIT, W_COMP], 'heist board cell towers hidden charges cartel bank airport finale timer monty missing link interrogation intel lockboxes vault story fix company property crates chime', {tab: 'completion', find: 'Heist prep'}],
@@ -33060,6 +33069,8 @@
       if (!b.checked && draftOf(S.slot).completion.shopIntros) { delete draftOf(S.slot).completion.shopIntros; renderPending(); renderCounts(); }   // shopintros.py
       if (!b.checked && draftOf(S.slot).completion.encounters) { delete draftOf(S.slot).completion.encounters; renderPending(); renderCounts(); }   // encounters.py
       if (!b.checked && draftOf(S.slot).completion.rangeRewards) { delete draftOf(S.slot).completion.rangeRewards; renderPending(); renderCounts(); }   // rangerewards.py
+      const sfx = draftOf(S.slot).completion.storyFixes;
+      if (!b.checked && sfx?.mosesList) { delete sfx.mosesList; if (!Object.keys(sfx).length) delete draftOf(S.slot).completion.storyFixes; renderPending(); renderCounts(); }   // moseslist.py
       if (!b.checked && draftOf(S.slot).completion.activities2?.medals) {      // 1.60.0: course medals other than gold
         const t = srTargets(S.slot); for (const k of Object.keys(t)) if (t[k] !== 'gold') delete t[k];
         pickMedals(S.slot, t); renderPending(); renderCounts();

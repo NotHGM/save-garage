@@ -1948,6 +1948,16 @@ and meteorite still at zero as the game writes a pickup, (save time, 5, 1, 0), w
 piece, and with all 112 Ahol pieces found completes `streetartahol`. The pieces are not put in the pockets, and
 `fenced.*` is never written. The log has `discovery_move` / `discovery_add` for each completed map category.
 
+### Story fixes (Completion tab, experimental)
+
+`GET /api/completion` lists them in `storyFixes.fixes` with a `state` and `canFix`; a fix is only taken while `canFix` is
+true (`fix_not_applicable` otherwise, with the state as `detail`).
+
+```jsonc
+"completion": {"storyFixes": {"raulCall": true}}             // Raul won't call Lucia (Chapter 4)
+"completion": {"storyFixes": {"mosesList": true}}            // Moses' car list won't close (1.69.0, issue #699)
+```
+
 ### Heist prep (Completion tab, experimental)
 
 ```jsonc

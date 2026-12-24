@@ -10842,5 +10842,13 @@
 "Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "Oradaki yatak odası zulasında para bırakma. Bir oyuncu karakter değiştirirken parasını kaybetti.",
 "Only the save from before this edit brings the old state back, so keep that download.": "Eski duruma yalnızca bu düzenlemeden önceki kayıtla dönülür, bu yüzden o indirmeyi sakla.",
 "Don’t restore the house": "Evi geri getirme",
-"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Bu, 5. Bölüm’ün oyunun açık tuttuğu bir adımını kapatır. Bir oyun güncellemesi yeni hikâye eklerse bu kayıtta başlamayabilir."
+"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "Bu, 5. Bölüm’ün oyunun açık tuttuğu bir adımını kapatır. Bir oyun güncellemesi yeni hikâye eklerse bu kayıtta başlamayabilir.",
+"Moses’ car list won’t close": "Moses’ın araba listesi kapanmıyor",
+"Moses asks for seven cars. If one of them is lost for good, for example seized and then destroyed, his list can stay open after the other six, with a marker for a car that isn’t there.": "Moses yedi araba ister. Biri tamamen kaybolursa, örneğin el konulup sonra yok edilirse, diğer altısından sonra listesi açık kalabilir ve haritada orada olmayan bir arabanın işareti durur.",
+"This save is stuck here: all seven of Moses’ jobs are over, but his list is still open.": "Bu kayıt burada takılı: Moses’ın yedi işi de bitti, ama listesi hâlâ açık.",
+"Not stuck: at least one of Moses’ jobs is still open, or the last one has only just ended.": "Takılı değil: Moses’ın en az bir işi hâlâ açık ya da sonuncusu daha yeni bitti.",
+"Not stuck: Moses’ list is closed in this save.": "Takılı değil: Moses’ın listesi bu kayıtta kapalı.",
+"What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "Ne değişir: Moses’ın listesi (hedef 1ED7DE6F) kapalı olarak işaretlenir ve açık işler listesinden çıkar, bitmiş kayıtlarda göründüğü gibi. Başarısız iş başarısız kalır. Araba, satış, para ya da görev değişmez.",
+"After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "Kaydı yükledikten sonra: işaretin haritadan kaybolup kaybolmadığına bak. Moses’ın listesi bitince oyunun başka bir şey yapıp yapmadığını henüz bilmiyoruz, bu yüzden önceki kaydı sakla.",
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Deneysel: henüz bir konsolda test edilmedi. raphal1998 ve StackTheFennec bunu GitHub’da çözdü."
 }
