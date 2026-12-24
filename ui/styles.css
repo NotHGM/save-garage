@@ -3238,6 +3238,20 @@ details.sr h4 { margin: var(--sg-space-5) 0 var(--sg-space-2); font-size: calc(v
 @keyframes sg-bar-rise { from { transform: translateY(100%); } }
 .pending .sum { display: grid; gap: .2rem; min-width: 0; font: var(--sg-display-weight) calc(var(--sg-display-scale) * var(--sg-text-h3))/1.05 var(--sg-font-display); font-stretch: var(--sg-display-stretch); }
 .pending .sum small { display: block; font: var(--sg-text-weight) var(--sg-text-small)/1.4 var(--sg-font-text); color: var(--sg-text-2); max-width: 60ch; }
+.pending-fold {
+  display: inline-flex; align-items: center; gap: .45rem; justify-self: start; min-width: 0; min-height: 1.5rem;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.pending-fold .icon { width: 1rem; height: 1rem; color: var(--sg-text-accent); }
+.pending-fold[aria-expanded="false"] .icon { transform: rotate(180deg); }
+.pending-fold:hover { color: var(--sg-text-accent); }
+.pending-fold:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.pending:has(> .pending-fold) {
+  inset-inline: auto var(--sg-gutter); width: fit-content; max-width: calc(100% - 2 * var(--sg-gutter));
+  padding: 0; border-radius: var(--sg-radius-md) var(--sg-radius-md) 0 0;
+  font-size: var(--sg-text-small); font-weight: var(--sg-text-weight-strong);
+}
+.pending > .pending-fold { min-height: 44px; padding: .3rem .9rem; outline-offset: -4px; }
 .pending > .row { gap: var(--sg-space-2); }
 .pending .job-line { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem var(--sg-space-4); }
 .pending .job-line small { color: var(--sg-text-2); }

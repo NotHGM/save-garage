@@ -683,6 +683,21 @@ class InTheBrowser(unittest.TestCase):
         self.assertLess(self.M['switching']['p95'], 100)            # ms from a choice to the page drawn with it
         self.assertEqual(self.M['dialogs'], {'opened': [1] * 12, 'left': 0})
 
+    def test_fold_pending_edits(self):
+        bar = self.M['pending']
+        self.assertEqual(bar['open']['expanded'], 'true')
+        self.assertTrue(bar['open']['save'])
+        self.assertLess(bar['folded']['height'], bar['open']['height'])
+        for key, expanded in [('folded', False), ('restored', True)]:
+            state = bar[key]
+            self.assertEqual(state['expanded'], str(expanded).lower())
+            self.assertEqual(state['save'], expanded)
+            self.assertTrue(state['focused'])
+            self.assertEqual(state['room'], state['height'])
+        self.assertEqual(bar['value'], '90000')
+        self.assertTrue(bar['review'])
+        self.assertFalse(bar['canFoldReview'])
+
     def test_no_errors(self):
         self.assertEqual(self.M['errors'], [])
 

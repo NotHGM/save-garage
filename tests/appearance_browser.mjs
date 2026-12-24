@@ -586,6 +586,34 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
   await ctx.close();
 }
 
+// Fold the pending edits on a short screen without losing the edit or hiding an open review.
+{
+  const { ctx, pg } = await newPage({ synthetic: true, width: 320, height: 560 });
+  await open(pg);
+  await pg.locator('[data-act="slot"][data-file="sdimg_SAVEDATASARC0001"]').press('Enter');
+  await pg.locator('[data-tab="money"]').first().press('Enter');
+  const field = pg.locator('input[data-edit="money"]').first();
+  await field.fill('90000');
+  const bar = pg.locator('#pending'), toggle = bar.locator('button#pending-title');
+  const measure = () => bar.evaluate(el => ({
+    height: el.offsetHeight, room: parseFloat(document.documentElement.style.getPropertyValue('--bar-h')),
+    expanded: el.querySelector('#pending-title')?.getAttribute('aria-expanded'),
+    focused: document.activeElement.id === 'pending-title', save: !!el.querySelector('[data-act="save"]')
+  }));
+  const result = out.pending = { open: await measure() };
+  if (await toggle.count()) {
+    await toggle.press('Enter');
+    result.folded = await measure();
+    await toggle.press('Space');
+    result.restored = await measure();
+    result.value = await field.inputValue();
+    await bar.locator('[data-act="review"]').press('Enter');
+    result.review = await bar.locator('.review').isVisible();
+    result.canFoldReview = await toggle.count();
+  }
+  await ctx.close();
+}
+
 out.errors = errors;
 await browser.close();
 process.stdout.write(JSON.stringify(out));
