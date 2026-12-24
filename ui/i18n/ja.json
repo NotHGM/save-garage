@@ -10829,5 +10829,19 @@
 "Players say the game drops the second grades after a ScooterBrothers call, and that one grade of each (3 of 3) is the setup that stays.": "ScooterBrothers で呼び出すとゲームが 2 段階目を外し、各 1 段階（3 個中 3 個）の構成なら残るとプレイヤーから報告されています。",
 "This is the code of a version (a colour or style) of other pieces, not a piece itself. Type the piece’s own hash, then pick the version in the box that appears.": "これは他のパーツのバージョン（色やスタイル）のコードで、パーツそのものではありません。パーツ自体のハッシュを入力し、表示されるボックスでバージョンを選んでください。",
 "While Lucia wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "Lucia がここの外見や服を使っている間は、ゲーム内で帽子や眼鏡を拾わないでください。必要な場所をゲームが使ってしまい、次の再起動後にパーツが消えることがあります。うまく動いているセーブのコピーを残してください。",
-"While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "Jason がここの外見や服を使っている間は、ゲーム内で帽子や眼鏡を拾わないでください。必要な場所をゲームが使ってしまい、次の再起動後にパーツが消えることがあります。うまく動いているセーブのコピーを残してください。"
+"While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "Jason がここの外見や服を使っている間は、ゲーム内で帽子や眼鏡を拾わないでください。必要な場所をゲームが使ってしまい、次の再起動後にパーツが消えることがあります。うまく動いているセーブのコピーを残してください。",
+"Jason’s house can only be restored once the story is finished. Play to the end of The End of the Road, then download the save again.": "Jasonの家を復元できるのは、ストーリーを終えた後だけです。「The End of the Road」を最後までプレイしてから、セーブをもう一度ダウンロードしてください。",
+"Jason’s house wasn’t restored: this save’s story records aren’t laid out the way the game writes them. Nothing was changed.": "Jasonの家は復元されませんでした。このセーブのストーリー記録が、ゲームが書き込む形になっていません。何も変更されていません。",
+"Giving a safehouse marks it as owned and gives its parking, but the game may keep its interior locked until the story opens it, and Save Garage can’t force the inside open. Jason’s Key Lento house stays burnt after a give: Restore Jason’s house above is what brings it back, once the story is finished.": "隠れ家を付与すると所有済みになり、駐車スペースも付きますが、ストーリーで開放されるまで中に入れないことがあり、Save Garageで無理に開けることはできません。JasonのKey Lentoの家は、付与しても焼けたままです。ストーリーを終えた後に、上の「Jasonの家を復元」で元に戻せます。",
+"Jason’s house is back in this save already.": "このセーブでは、Jasonの家はすでに元に戻っています。",
+"The story isn’t finished in this save. Play to the end of The End of the Road and download the save again, then the house can come back.": "このセーブではストーリーが終わっていません。「The End of the Road」を最後までプレイしてセーブをもう一度ダウンロードすると、家を元に戻せます。",
+"Turn on Experimental at the top of the Garage tab to restore the house.": "家を復元するには、ガレージタブの上部で「実験的」をオンにしてください。",
+"The house comes back when you save your edits and load the save on your console.": "編集を保存し、コンソールでそのセーブをロードすると、家が元に戻ります。",
+"Restore Jason’s house": "Jasonの家を復元",
+"Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "ストーリーで焼け落ちたJasonのKey Lentoの家を元に戻します。家は再び建ち、所有済みになり、駐車スペースとマップのアイコンも戻ります。この方法はプレイヤーが見つけ、自分のコンソールで動かしています。Save Garageではまだコンソールで試していません。",
+"Some things stay wrong: the roof can show holes from above, Dolores’ enclosure is missing, and Lucia can’t sleep in the bed.": "元に戻らない部分もあります。上から見ると屋根に穴が見えることがあり、Doloresの囲いはなく、Luciaはベッドで眠れません。",
+"Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "寝室の隠し場所にお金を置いたままにしないでください。キャラクターを切り替えたときに失ったプレイヤーがいます。",
+"Only the save from before this edit brings the old state back, so keep that download.": "以前の状態に戻せるのは、この編集より前のセーブだけです。そのダウンロードを残しておいてください。",
+"Don’t restore the house": "家を復元しない",
+"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "ゲームが未完了のままにしているチャプター5のステップを閉じます。今後のアップデートでストーリーが追加されても、このセーブでは始まらない可能性があります。"
 }

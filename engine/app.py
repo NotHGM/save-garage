@@ -4596,7 +4596,9 @@ def slot_garage(slot):
     catalogue and the budgets, with the Autosave's size limit."""
     def build():
         import garage
+        import safehouse
         out = garage.read(slot_bytes(slot))
+        out['house'] = safehouse.read(slot_bytes(slot))     # Jason's Key Lento house: whether it can be brought back
         out['sizeLimit'] = slot.get('sizeLimit')
         return json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     return cached(('garage', slot['file']), build)
@@ -6353,7 +6355,7 @@ def patch_edits(body):
         if not isinstance(body['garage'], dict):
             raise ValueError('garage must be an object')
         edits['garage'] = body['garage']
-    if body.get('restoreSafehouse'):            # restore Jason's Key Lento house after Chapter 1 (safehouse.py, #499, experimental)
+    if body.get('restoreSafehouse'):            # restore Jason's Key Lento house once the story is finished (safehouse.py, #499, #673, experimental)
         if not isinstance(body['restoreSafehouse'], dict):
             raise ValueError('restoreSafehouse must be an object')
         edits['restoreSafehouse'] = body['restoreSafehouse']

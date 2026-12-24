@@ -10832,5 +10832,19 @@
 "Players say the game drops the second grades after a ScooterBrothers call, and that one grade of each (3 of 3) is the setup that stays.": "玩家反映，通过 ScooterBrothers 叫车后游戏会去掉第二级，每种只装一级（3/3）的配置才会保留。",
 "This is the code of a version (a colour or style) of other pieces, not a piece itself. Type the piece’s own hash, then pick the version in the box that appears.": "这是其他部件某个版本（颜色或样式）的代码，不是部件本身。请输入部件自己的哈希，然后在出现的框中选择版本。",
 "While Lucia wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "当 Lucia 使用这里的外观或服装时，请不要在游戏中捡帽子或眼镜。游戏可能占用它们所需的位置，下次重启后部分部件会消失。请保留一份正常存档的副本。",
-"While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "当 Jason 使用这里的外观或服装时，请不要在游戏中捡帽子或眼镜。游戏可能占用它们所需的位置，下次重启后部分部件会消失。请保留一份正常存档的副本。"
+"While Jason wears a look or clothes from here, don’t pick up hats or glasses in the game. The game can take the room they need, and pieces then disappear after the next restart. Keep a copy of the save that works.": "当 Jason 使用这里的外观或服装时，请不要在游戏中捡帽子或眼镜。游戏可能占用它们所需的位置，下次重启后部分部件会消失。请保留一份正常存档的副本。",
+"Jason’s house can only be restored once the story is finished. Play to the end of The End of the Road, then download the save again.": "只有完成剧情后才能恢复 Jason 的房子。请玩到 The End of the Road 结束，然后重新下载存档。",
+"Jason’s house wasn’t restored: this save’s story records aren’t laid out the way the game writes them. Nothing was changed.": "Jason 的房子没有恢复：此存档的剧情记录与游戏写入的格式不一致。没有做任何更改。",
+"Giving a safehouse marks it as owned and gives its parking, but the game may keep its interior locked until the story opens it, and Save Garage can’t force the inside open. Jason’s Key Lento house stays burnt after a give: Restore Jason’s house above is what brings it back, once the story is finished.": "发放安全屋会把它标记为已拥有并提供停车位，但在剧情开放之前，游戏可能会一直锁住室内，Save Garage 无法强行打开。Jason 在 Key Lento 的房子发放后仍是烧毁状态：完成剧情后，用上方的“恢复 Jason 的房子”才能让它回来。",
+"Jason’s house is back in this save already.": "此存档中 Jason 的房子已经恢复。",
+"The story isn’t finished in this save. Play to the end of The End of the Road and download the save again, then the house can come back.": "此存档的剧情尚未完成。请玩到 The End of the Road 结束并重新下载存档，之后就可以恢复房子。",
+"Turn on Experimental at the top of the Garage tab to restore the house.": "在车库标签页顶部开启“实验性”，以恢复房子。",
+"The house comes back when you save your edits and load the save on your console.": "保存编辑并在主机上载入存档后，房子就会回来。",
+"Restore Jason’s house": "恢复 Jason 的房子",
+"Brings Jason’s Key Lento house back after the story burnt it down: standing again and yours, with its parking and its icon on the map. Players worked this out and had it running on their own consoles. Save Garage hasn’t tested it on a console yet.": "让 Jason 在剧情中被烧毁的 Key Lento 房子回来：重新立起并归你所有，带停车位和地图图标。这个方法由玩家摸索出来，并在他们自己的主机上运行过。Save Garage 尚未在主机上测试。",
+"Some things stay wrong: the roof can show holes from above, Dolores’ enclosure is missing, and Lucia can’t sleep in the bed.": "有些地方仍不正常：从上方看屋顶可能有洞，Dolores 的围栏不见了，Lucia 也不能在床上睡觉。",
+"Don’t leave money in the bedroom stash there. One player lost it when switching characters.": "不要把钱留在那里的卧室藏匿处。有一位玩家在切换角色时丢失了钱。",
+"Only the save from before this edit brings the old state back, so keep that download.": "只有这次编辑之前的存档才能回到原来的状态，请保留那次下载。",
+"Don’t restore the house": "不恢复房子",
+"It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.": "它会结束第 5 章中游戏一直保持未完成的一个步骤。如果以后游戏更新加入更多剧情，在此存档中可能无法开始。"
 }

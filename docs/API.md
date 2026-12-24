@@ -2161,6 +2161,15 @@ or `bad_spot` (an add, move or replace into that garage in the same edit). `GET 
 `garageRemoval.ledger` (`zero`, `paid`, `complete`, `entries`). `POST /api/garage/remove-preview {"file", "properties":
 [ids]}` tries it on a copy and returns `{ok, refused, detail, log}`; nothing is written.
 
+**Jason's house (1.69.0, experimental, GitHub #499 and #673).** `restoreSafehouse: {"experimental": true}` (an edit of its
+own beside `garage`, `engine/safehouse.py`) brings the Key Lento house back once the story is finished: it gives property
+`85e736e9`, switches the estate entry `4fdf20e8` on, takes the chapter 5 and "after the fire" content tags out and the tags
+of the house before the fire in, finishes the flow step `b1392fe7` that would put the chapter tag back, and unblocks
+Dolores. `GET /api/garage` has the state as `house`: `{owned, estateOn, house, restorable, alreadyRestored}`, with `house`
+`burnt` (it can come back), `standing`, `chapter1` (not burnt yet), `story` (the story isn't finished) or `unknown`.
+Refused with `experimental_only`, `safehouse_story_not_finished`, `safehouse_not_restorable` or `safehouse_layout`; the
+same edit twice changes nothing. Not tested on a console by us. There is no undo but the save from before it.
+
 **Models.** `model` is the 8-digit model hash (joaat of the model name) of one of the 334 models in
 `garagedata.MODELS` (the research catalogue). Each has a tag: `garage_seen` (172: its class, cars, SUVs, pickups, vans,
 bikes, is seen parked in a game-written garage; `seen` says whether this very model was), `garage_unseen` (157:
