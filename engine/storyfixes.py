@@ -1,6 +1,7 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Experimental "Story fixes": repair a known story softlock in the save's story flow (Save Garage feature module, shown
-in the Completion tab next to Missed events). Story mode only. Two fixes: this one, and Moses' car list (moseslist.py).
+in the Completion tab next to Missed events). Story mode only. Besides this fix: Moses' car list (moseslist.py) and Wyman's
+cars back in his scrapyard (wymancars.py).
 
 RAUL WON'T CALL LUCIA (Chapter 4, 'raulCall')
   After Heavy Lifting (and Photo/Shoot, with Abe's $75,000 fee paid) the story list says "Raul will call Lucia" under
@@ -61,6 +62,7 @@ import json
 
 import featurelib as fl
 import moseslist
+import wymancars
 import socialposts
 
 FEATURE = 'storyFixes'
@@ -191,9 +193,7 @@ def read(b):
                       'heavyLifting': None if records is None else f['after'] in records,
                       'photoShoot': None if records is None else PHOTO_SHOOT in records,
                       'makingGainz': None if records is None else f['until'] in records})
-    moses = moseslist.read_fix(s)
-    if moses:
-        fixes.append(moses)
+    fixes += [f for f in (moseslist.read_fix(s), wymancars.read_fix(s)) if f]
     return {'feature': FEATURE, 'fixes': fixes, 'risk': 'experimental', 'chapter': list(ch) if ch else None}
 
 
@@ -243,8 +243,9 @@ def apply(b, choice):
             continue
         if val is not True:
             raise fl.FeatureError('bad_request')
-        if key == moseslist.KEY:
-            b, first = moseslist.apply(b)
+        if key in (moseslist.KEY, wymancars.KEY):
+            b, done = (moseslist if key == moseslist.KEY else wymancars).apply(b)
+            first += done
             continue
         if key not in BY_KEY:
             raise fl.FeatureError('unknown_fix')

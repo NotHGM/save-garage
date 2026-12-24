@@ -12012,12 +12012,12 @@ class watch_slow:
         return False
 
 
-def already_running(wait=2):
-    """Whether a Save Garage answers on PORT within `wait` seconds."""
+def already_running(wait=2, port=None):
+    """Whether a Save Garage answers on `port` (PORT when None) within `wait` seconds."""
     import urllib.request
     try:
         op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        req = urllib.request.Request('http://127.0.0.1:%d/api/state' % PORT, headers={'X-SaveGarage-Token': TOKEN} if TOKEN else {})
+        req = urllib.request.Request('http://127.0.0.1:%d/api/state' % (port or PORT), headers={'X-SaveGarage-Token': TOKEN} if TOKEN else {})
         with op.open(req, timeout=wait) as r:
             return 'titles' in json.loads(r.read().decode('utf-8'))
     except Exception:
@@ -12025,6 +12025,15 @@ def already_running(wait=2):
 
 
 SLOW_COPY = 15      # seconds a Save Garage that already has the port gets to answer before this start stops waiting for it
+
+
+def spare_copy():
+    """The port of a Save Garage that an earlier start put on a spare port (spare_port) and that answers, or None. Without
+    this every further start while PORT is stuck ran one more engine on the same data folder."""
+    for port in range(PORT + 1, PORT + 17):
+        if not bootstrap.port_free('127.0.0.1', port) and already_running(port=port):
+            return port
+    return None
 
 
 def spare_port():
@@ -12143,6 +12152,10 @@ def main():
             and not bootstrap.port_free('127.0.0.1', PORT):
         if already_running(wait=SLOW_COPY):     # only slow: its page is the one to open
             open_browser(url)
+            return
+        port = spare_copy()
+        if port:                                # started before on a spare port: open that one again
+            open_browser('http://127.0.0.1:%d' % port)
             return
         port = spare_port()
         if port:

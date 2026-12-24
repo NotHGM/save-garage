@@ -1182,9 +1182,10 @@ def patch(b, changes):
         if not isinstance(stacks, bool) or not isinstance(repair, bool) or (repair and it['kind'] != 'bank'):
             raise SaveError('bad_request')
         nv = int(round(ch['newValue']))
-        if not 0 <= nv <= 2147483647:
-            raise SaveError('out_of_range')
         tier = ch.get('tier')
+        limit_only = tier is not None and nv == it['value'] and not repair and not it.get('stuck')
+        if not limit_only and not 0 <= nv <= 2147483647:
+            raise SaveError('out_of_range')
         if tier is not None:
             if tier not in TIERS or it['kind'] != 'bank':
                 raise SaveError('bad_request')
@@ -1198,7 +1199,10 @@ def patch(b, changes):
         lim = it.get('max', nv)
         if stacks:                  # the bank's extra stacks, or BuckMe pending's larger chunks (other kinds have no maxStacks)
             lim = it.get('maxStacks', lim)
-        nv = min(nv, lim); old = it['value']
+        old = it['value']
+        if limit_only:
+            continue                # only the limit: an amount above it (extra stacks) stays as it is
+        nv = min(nv, lim)
         if nv == old and not it.get('stuck'):      # same total, but money the game cannot spend still has to be moved
             if repair:
                 secs[i_inv], gone = _remove_foreign(secs[i_inv], it['inv'])

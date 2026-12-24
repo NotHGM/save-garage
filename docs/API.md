@@ -1967,7 +1967,12 @@ true (`fix_not_applicable` otherwise, with the state as `detail`).
 ```jsonc
 "completion": {"storyFixes": {"raulCall": true}}             // Raul won't call Lucia (Chapter 4)
 "completion": {"storyFixes": {"mosesList": true}}            // Moses' car list won't close (1.69.0, issue #699)
+"completion": {"storyFixes": {"wymanCars": true}}            // Wyman's cars back in the scrapyard (1.69.0, issue #709)
 ```
+
+`wymanCars` isn't a softlock: `gone` and `inYard` name the cars Wyman built that were sold or registered and those still
+in his yard, and the edit puts every one that is gone back (`engine/wymancars.py`). A car that is still registered only
+shows in the yard once it is sold and the save is loaded again. Tested by a player on a PS5 with two of the five cars.
 
 ### Heist prep (Completion tab, experimental)
 

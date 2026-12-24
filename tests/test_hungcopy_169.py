@@ -66,6 +66,67 @@ class PortTaken(unittest.TestCase):
         self.assertEqual(waits, [2, app.SLOW_COPY])
         self.assertEqual(opened, ['http://127.0.0.1:%d' % app.PORT])
 
+    def test_a_second_start_opens_the_copy_on_the_spare_port(self):
+        opened = []
+        base = app.PORT
+        with mock.patch.object(app, 'already_running', lambda wait=2, port=None: port == base + 2), \
+                mock.patch.object(app, 'open_browser', opened.append), mock.patch.object(app, 'TOKEN', ''), \
+                mock.patch.object(app.bootstrap, 'port_free', lambda host, port: port == base + 1), \
+                mock.patch.object(app, 'BIND', '127.0.0.1'), mock.patch.object(sys, 'argv', ['main.py', '--open']), \
+                mock.patch.object(app, 'ThreadingHTTPServer', side_effect=AssertionError('a second engine')), \
+                mock.patch.dict(os.environ):
+            for k in ('SAVEGARAGE_PORT', 'SAVEGARAGE_NO_BROWSER'):
+                os.environ.pop(k, None)
+            app.main()
+        self.assertEqual(opened, ['http://127.0.0.1:%d' % (base + 2)])
+        self.assertEqual(app.PORT, base)
+
+
+class MacWindow(unittest.TestCase):
+    """macwindow.py, the packaged macOS app's window: the same, before it starts the engine."""
+    def setUp(self):
+        with mock.patch('os.makedirs', side_effect=OSError):        # no log file in this user's Library
+            import macwindow
+        self.mw = macwindow
+        for x in (mock.patch.object(macwindow, 'SLOW_COPY', 0.2), mock.patch.dict(os.environ), mock.patch.object(macwindow, '_say')):
+            x.start()
+            self.addCleanup(x.stop)
+        os.environ.pop('SAVEGARAGE_PORT', None)
+
+    def pick(self, free, answers=()):
+        with mock.patch.object(app.bootstrap, 'port_free', lambda host, port: port in free), \
+                mock.patch.object(self.mw, '_answers', lambda port, timeout=3: port in answers):
+            return self.mw._pick_port(100), os.environ.get('SAVEGARAGE_PORT')
+
+    def test_the_usual_port(self):
+        self.assertEqual(self.pick({100}), (100, None))
+        self.assertEqual(self.pick(set(), {100}), (100, None))      # a Save Garage that answers: its page is shown
+
+    def test_a_taken_port(self):
+        self.assertEqual(self.pick({102, 103}), (102, '102'))
+
+    def test_a_copy_on_a_spare_port_is_used_again(self):
+        self.assertEqual(self.pick({101}, {103}), (103, '103'))
+
+    def test_a_chosen_port_stays(self):
+        os.environ['SAVEGARAGE_PORT'] = '100'
+        self.assertEqual(self.pick({101}), (100, '100'))
+
+    def test_an_engine_that_ends_is_not_waited_for(self):
+        t = threading.Thread(target=lambda: None)
+        t.start()
+        t.join()
+        at = time.time()
+        with mock.patch.object(self.mw, '_answers', lambda port, timeout=3: False):
+            self.assertFalse(self.mw._wait_for_server(100, engine=t))
+        self.assertLess(time.time() - at, 5)
+
+    def test_the_browser_takes_over_when_the_engine_ends(self):
+        with mock.patch.dict(sys.modules, webview=types.ModuleType('webview')), mock.patch.object(app, 'main', lambda: None), \
+                mock.patch.object(self.mw, '_pick_port', lambda p: p), mock.patch.object(self.mw, '_answers', lambda port, timeout=3: False):
+            self.assertRaises(RuntimeError, self.mw.run, 100)
+        self.assertNotIn('SAVEGARAGE_NO_BROWSER', os.environ)
+
 
 class ConsoleClicks(unittest.TestCase):
     def test_not_windows(self):

@@ -102,7 +102,7 @@ class Apply(unittest.TestCase):
     def test_both_fixes_together(self):
         nb, log = F.apply(save(), {'raulCall': True, M.KEY: True})
         self.assertEqual([x['fix'] for x in log], [M.KEY, 'raulCall'])
-        self.assertEqual([f['state'] for f in F.read(nb)['fixes']], ['armed', 'done'])
+        self.assertEqual([f['state'] for f in F.read(nb)['fixes'] if f['key'] != 'wymanCars'], ['armed', 'done'])
 
     def test_through_the_edit_engine(self):
         nb, log = savedit.apply(save(), {'completion': {'storyFixes': {M.KEY: True}}})
@@ -112,8 +112,9 @@ class Apply(unittest.TestCase):
 class Page(unittest.TestCase):
     def test_the_switch_waits_for_experimental(self):
         js = (pathlib.Path(__file__).resolve().parents[1] / 'ui' / 'app.js').read_text(encoding='utf-8')
-        self.assertIn("f.key === 'mosesList' && !compExpOn(s.file) && !picked", js)
-        self.assertIn('delete sfx.mosesList', js)                              # and goes when Experimental is turned off
+        self.assertIn("SF_EXP.includes(f.key) && !compExpOn(s.file) && !picked", js)
+        self.assertIn("SF_EXP = ['mosesList', 'wymanCars']", js)
+        self.assertIn('SF_EXP.forEach(k => delete sfx[k])', js)                              # and goes when Experimental is turned off
 
 
 if __name__ == '__main__':

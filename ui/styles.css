@@ -5936,8 +5936,8 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
    in CREDITS.md. With its NPC looks: hair tiles, colour swatches and the unique tattoos */
 .mc .mm-oncar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .5rem 0; }
 .mc .mc-warn { margin: .5rem 0; }
-.mc-find { display: flex; gap: .4rem; margin: .5rem 0; }
-.mc-find input, .mc-find select { flex: 1; min-width: 0; border-radius: 0; }
+.mc-find { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; margin: .5rem 0; }
+.mc-find input, .mc-find select { flex: 1 1 10rem; min-width: 0; max-width: 100%; border-radius: 0; }
 .mc-hits { list-style: none; margin: 0 0 .5rem; padding: 0; max-height: 18rem; overflow: auto; border: 1px solid var(--sg-line-1, #3a3760); }
 .mc-hit { display: flex; width: 100%; justify-content: space-between; gap: .6rem; padding: .3rem .5rem; background: none; border: 0; border-bottom: 1px solid var(--sg-line-1, #3a3760); color: inherit; text-align: start; cursor: pointer; border-radius: 0; }
 .mc-hit:hover { background: rgba(255, 255, 255, .06); }

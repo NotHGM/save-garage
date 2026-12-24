@@ -282,7 +282,7 @@ def build_entry(who, entry, name=None):
                + [{'kit': k, 'reason': 'outfit'} for k, _ in outfit]
                + [{'kit': k, 'reason': 'skin'} for k, _ in skin])
     disp = _clean_name(name, '') if isinstance(name, str) and name.strip() else (entry.get('name') or _default_name(entry))
-    canon = '%s|%s|%s' % (who, entry.get('model'), ','.join('%s:%s' % (k, s) for g in L.GROUPS for k, s in groups[g]))
+    canon = '%s|%s|%s' % (who, entry.get('model') or '', ','.join('%s:%s' % (k, s) for g in L.GROUPS for k, s in groups[g]))
     pid = 'import_' + hashlib.sha1(canon.encode()).hexdigest()[:10]
     p = {'id': pid, 'who': who, 'name': disp, 'model': entry.get('model') or '', 'about': '',
          'src': 'import', 'imported': True, 'gen': True, 'outfits': 0,
