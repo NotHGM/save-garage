@@ -10924,6 +10924,6 @@
 "Renew the PS5’s save details when I edit a save": "編輯存檔時更新 PS5 的存檔資訊",
 "A save you edit from now on gets a new save date, save count and revision, as when the game saves.": "從現在起，你編輯的存檔會得到新的儲存日期、儲存次數和修訂號，就像遊戲自己儲存時一樣。",
 "It may stop CE-107174-0 with a PS Plus cloud copy.": "這可能避免 PS Plus 雲端副本出現 CE-107174-0。",
-"Only one player has tested it on a PS5 so far, so keep a backup.": "目前只有一位玩家在 PS5 上測試過，所以請保留備份。",
+"Only two players have tested it on a PS5 so far, so keep a backup.": "目前只有兩位玩家在 PS5 上測試過，所以請保留備份。",
 "While this is on, the check above also finds saves that were edited without it.": "開啟後，上面的檢查也會找出未使用此選項編輯過的存檔。"
 }

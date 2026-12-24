@@ -10924,6 +10924,6 @@
 "Renew the PS5’s save details when I edit a save": "編集したときにPS5側のセーブデータ情報を更新する",
 "A save you edit from now on gets a new save date, save count and revision, as when the game saves.": "これ以降に編集したセーブデータには、ゲームがセーブしたときと同じように、新しい保存日時、保存回数、リビジョンが付きます。",
 "It may stop CE-107174-0 with a PS Plus cloud copy.": "PS Plusのクラウドコピーで起きるCE-107174-0を防げる可能性があります。",
-"Only one player has tested it on a PS5 so far, so keep a backup.": "PS5で試したのはまだ1人だけなので、バックアップを残しておいてください。",
+"Only two players have tested it on a PS5 so far, so keep a backup.": "PS5で試したのはまだ2人だけなので、バックアップを残しておいてください。",
 "While this is on, the check above also finds saves that were edited without it.": "オンの間は、上のチェックで、これを使わずに編集されたセーブデータも見つかります。"
 }
