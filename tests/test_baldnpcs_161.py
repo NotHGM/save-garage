@@ -119,11 +119,11 @@ class Data(unittest.TestCase):
             self.assertNotIn(chr(0x2013), d['note'])
 
     def test_aka(self):
-        """Freddie's 'aka' is the name players use; besides him only Cleo and the players' own library looks (1.69.0) have
+        """Freddie's 'aka' is the name players use; besides him only Cleo, Jacki and the players' own library looks (1.69.0) have
         one."""
         self.assertEqual(entry('freddie')['aka'], 'Freddie Gibbs')
-        self.assertEqual([x['id'] for w in L.WHO for x in L.generated()[w] if 'aka' in x and not x.get('fullBody')],
-                         ['s_f_x_pg_stripclubdancers_00_face8', 'freddie'])
+        self.assertEqual(sorted(x['id'] for w in L.WHO for x in L.generated()[w] if 'aka' in x and not x.get('fullBody')),
+                         ['freddie', 'jacki', 's_f_x_pg_stripclubdancers_00_face8'])
 
 
 class Write(unittest.TestCase):

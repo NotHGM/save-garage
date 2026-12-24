@@ -38,6 +38,7 @@ class ForumFixes(unittest.TestCase):
         p = L.PRESETS[('lucia', 's_f_x_pg_stripclubdancers_00_face8')]
         self.assertEqual(L.look_note(p).get('aka'), 'Cleo')
         self.assertTrue(L.look_note(p).get('lookNote'))
+        self.assertEqual(L.look_note(L.PRESETS[('lucia', 'jacki')]).get('aka'), 'Jackie')
 
     def test_body_piercings_are_known_and_pickable(self):
         # GitHub #788: the body piercings read as an unknown hash and had no list to pick from
