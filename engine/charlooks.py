@@ -3322,38 +3322,46 @@ def shop_piercings(b, who):
         return 0
 
 
-def _apply_hair_from(b, choice):
-    """(1.69.0) A look with another look's hair: {'preset', 'parts', 'hairFrom': the other look's id, ...}. The edits
-    always go onto the save as downloaded and hold one look per character, so picking another person's hair took the
-    face picked before out again, and picking the face again took the hair (Discord, many players). Written as the two
-    edits a player could make one after the other: the look without its hair, then the other look's hair alone; custom
-    hashes come last, as they do with one look. Each pass is read back on its own."""
-    first, hair, last = {'experimental': True}, {'experimental': True}, {'experimental': True}
+FROM = {'face': 'faceFrom', 'hair': 'hairFrom'}      # (1.69.0) the parts a second look can give, and their key
+
+
+def _apply_from(b, choice):
+    """(1.69.0) A look with another look's hair or face: {'preset', 'parts', 'hairFrom' and/or 'faceFrom': the other
+    look's id, ...}. The edits always go onto the save as downloaded and hold one look per character, so picking another
+    person's hair took the face picked before out again, and picking the face again took the hair (Discord, many
+    players). Written as the edits a player could make one after the other: the look without those parts, then the other
+    look's face alone, then the hair alone; custom hashes come last, as they do with one look. Each pass is read back
+    on its own."""
+    first, last = {'experimental': True}, {'experimental': True}
+    more = {g: {'experimental': True} for g in FROM}
     for w in WHO:
         c = choice.get(w)
         if w not in choice:
             continue
-        if not isinstance(c, dict) or 'hairFrom' not in c:
+        if not isinstance(c, dict) or not any(k in c for k in FROM.values()):
             first[w] = c
             continue
-        pid = c['hairFrom']
-        if not isinstance(pid, str) or not isinstance(c.get('preset'), str) or c['preset'] in ('own', pid) or pid == 'own':
+        parts, preset = c.get('parts'), c.get('preset')
+        if not isinstance(preset, str) or preset == 'own' or not isinstance(parts, list) or not parts:
             raise fl.FeatureError('bad_request', w)
-        for x in (c['preset'], pid):
-            if not _has_preset(w, x):
-                raise fl.FeatureError('not_offered', next((o for o in WHO if _has_preset(o, x)), None))
-            q = _preset(w, x)
-            if q.get('whole') or q.get('rawworn'):     # a look written whole keeps the hair it was confirmed with
+        for g, key in FROM.items():
+            if key not in c:
+                continue
+            pid = c[key]
+            if not isinstance(pid, str) or pid in ('own', preset) or g in parts:
                 raise fl.FeatureError('bad_request', w)
-        parts = c.get('parts')
-        if not isinstance(parts, list) or not parts or 'hair' in parts:
-            raise fl.FeatureError('bad_request', w)
-        first[w] = {k: v for k, v in c.items() if k not in ('hairFrom', 'custom', 'bare')}
-        hair[w] = {'preset': pid, 'parts': ['hair'], **({'hashes': c['hashes']} if 'hashes' in c else {})}
+            for x in (preset, pid):
+                if not _has_preset(w, x):
+                    raise fl.FeatureError('not_offered', next((o for o in WHO if _has_preset(o, x)), None))
+                q = _preset(w, x)
+                if q.get('whole') or q.get('rawworn'):     # a look written whole keeps the parts it was confirmed with
+                    raise fl.FeatureError('bad_request', w)
+            more[g][w] = {'preset': pid, 'parts': [g], **({'hashes': c['hashes']} if 'hashes' in c else {})}
+        first[w] = {k: v for k, v in c.items() if k not in (*FROM.values(), 'custom', 'bare')}
         if 'custom' in c:
             last[w] = {k: v for k, v in c.items() if k in ('custom', 'hashes', 'bare')}
     log = []
-    for part in (first, hair, last):
+    for part in (first, *more.values(), last):
         if any(w in part for w in WHO):
             b, got = apply(b, part)
             log += got
@@ -3366,9 +3374,9 @@ def apply(b, choice):
         raise fl.FeatureError('bad_request')
     if choice.get('experimental') is not True:
         raise fl.FeatureError('experimental_off')
-    # 1.69.0: the hair of a second look ('hairFrom'), over the first one's face and body: a pass of its own
-    if any(isinstance(choice.get(w), dict) and 'hairFrom' in choice[w] for w in WHO):
-        return _apply_hair_from(b, choice)
+    # 1.69.0: the hair or face of a second look ('hairFrom', 'faceFrom'), over the first one's other parts: a pass each
+    if any(isinstance(choice.get(w), dict) and any(k in choice[w] for k in FROM.values()) for w in WHO):
+        return _apply_from(b, choice)
     # 1.62.0 (anyhash-162): custom hashes picked with a look, a put-back or body sliders are written after them, as a
     # second pass (each pass read back on its own)
     if any(isinstance(choice.get(w), dict) and 'custom' in choice[w] and set(choice[w]) - {'custom', 'hashes', 'bare'} for w in WHO):

@@ -10863,8 +10863,6 @@
 "Only the hair": "Tylko włosy",
 "Hair picked": "Włosy wybrane",
 "Hair from:": "Włosy od:",
-"Both looks are kept: the hair of one, the rest of the other. They are written when you save.": "Oba wyglądy zostają: włosy z jednego, reszta z drugiego. Zostaną zapisane przy zapisywaniu zmian.",
-"Want somebody else’s hair with this look? Find them in the list and press Only the hair.": "Chcesz do tego wyglądu włosy innej osoby? Znajdź ją na liście i naciśnij Tylko włosy.",
 "Lucia gets the hair of {0}": "Lucia dostaje włosy: {0}",
 "Jason gets the hair of {0}": "Jason dostaje włosy: {0}",
 "Open the other story homes too": "Otwórz też pozostałe domy z fabuły",
@@ -10914,5 +10912,12 @@
 "{0} character added to the list above.": "Dodano {0} postać do listy powyżej.",
 "Written when you pick and save.": "Zapisze się, gdy wybierzesz i zapiszesz zmiany.",
 "These edits can’t be copied: they belong to this save, or don’t fit the others.": "Tych zmian nie da się skopiować: należą do tego zapisu albo nie pasują do innych.",
-"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA jeszcze ich nie ma. Zamknij VODKA, a potem umieść zapis w zapisach VODKA."
+"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA jeszcze ich nie ma. Zamknij VODKA, a potem umieść zapis w zapisach VODKA.",
+"Only the face": "Tylko twarz",
+"Face picked": "Twarz wybrana",
+"Face from:": "Twarz od:",
+"Lucia gets the face of {0}": "Lucia dostaje twarz: {0}",
+"Jason gets the face of {0}": "Jason dostaje twarz: {0}",
+"The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "Wyglądy są połączone: karta u góry pokazuje, co jest od kogo. Zostaną zapisane przy zapisywaniu zmian.",
+"Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "Chcesz do tego wyglądu twarz lub włosy innej osoby? Znajdź ją na liście i naciśnij Tylko twarz albo Tylko włosy."
 }

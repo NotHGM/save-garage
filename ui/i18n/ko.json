@@ -10863,8 +10863,6 @@
 "Only the hair": "머리만",
 "Hair picked": "머리 선택됨",
 "Hair from:": "머리 출처:",
-"Both looks are kept: the hair of one, the rest of the other. They are written when you save.": "두 외형을 모두 유지해요. 머리는 한쪽에서, 나머지는 다른 쪽에서 가져와요. 저장할 때 기록돼요.",
-"Want somebody else’s hair with this look? Find them in the list and press Only the hair.": "이 외형에 다른 사람의 머리를 쓰고 싶나요? 목록에서 그 사람을 찾아 머리만을 누르세요.",
 "Lucia gets the hair of {0}": "Lucia가 {0}의 머리를 받아요",
 "Jason gets the hair of {0}": "Jason이 {0}의 머리를 받아요",
 "Open the other story homes too": "스토리의 다른 집도 열기",
@@ -10914,5 +10912,12 @@
 "{0} character added to the list above.": "캐릭터 {0}명을 위 목록에 추가했어요.",
 "Written when you pick and save.": "고르고 저장하면 기록돼요.",
 "These edits can’t be copied: they belong to this save, or don’t fit the others.": "이 편집은 복사할 수 없어요. 이 세이브에만 해당하거나 다른 세이브에 맞지 않아요.",
-"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA에는 아직 반영되지 않았어요. VODKA를 닫은 다음 세이브를 VODKA 세이브에 넣으세요."
+"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA에는 아직 반영되지 않았어요. VODKA를 닫은 다음 세이브를 VODKA 세이브에 넣으세요.",
+"Only the face": "얼굴만",
+"Face picked": "얼굴 선택됨",
+"Face from:": "얼굴 출처:",
+"Lucia gets the face of {0}": "Lucia가 {0}의 얼굴을 받아요",
+"Jason gets the face of {0}": "Jason이 {0}의 얼굴을 받아요",
+"The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "외형을 합쳤어요. 무엇이 누구에게서 왔는지 위쪽 카드에 나와요. 저장할 때 기록돼요.",
+"Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "이 외형에 다른 사람의 얼굴이나 머리를 쓰고 싶나요? 목록에서 그 사람을 찾아 얼굴만 또는 머리만을 누르세요."
 }

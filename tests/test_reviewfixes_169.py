@@ -83,7 +83,7 @@ class Page(unittest.TestCase):
 
 class PageCode(unittest.TestCase):
     def test_only_the_hair(self):
-        self.assertIn("const parts = b.dataset.hair === '1' && clHasPart(p, 'hair') ? ['hair'] : wanted;", JS)
+        self.assertIn("const parts = CL_FROM[b.dataset.one] && clHasPart(p, b.dataset.one) ? [b.dataset.one] : wanted;", JS)
 
     def test_a_pick_can_be_taken_out_with_experimental_off(self):
         self.assertIn("a !== 'cl-ah-x' && !(a === 'cl-ah-add' && b.ahEntries && !b.ahEntries.length)) return;", JS)

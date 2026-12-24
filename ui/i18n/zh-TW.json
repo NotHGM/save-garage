@@ -10863,8 +10863,6 @@
 "Only the hair": "僅頭髮",
 "Hair picked": "已選頭髮",
 "Hair from:": "頭髮來自：",
-"Both looks are kept: the hair of one, the rest of the other. They are written when you save.": "兩個外觀都會保留：頭髮取自其中一個，其餘取自另一個。儲存時寫入。",
-"Want somebody else’s hair with this look? Find them in the list and press Only the hair.": "想為這個外觀配上別人的頭髮嗎？在清單中找到那個人，然後按「僅頭髮」。",
 "Lucia gets the hair of {0}": "Lucia 將使用 {0} 的頭髮",
 "Jason gets the hair of {0}": "Jason 將使用 {0} 的頭髮",
 "Open the other story homes too": "同時開放其他劇情住所",
@@ -10914,5 +10912,12 @@
 "{0} character added to the list above.": "已將 {0} 個角色新增到上方清單。",
 "Written when you pick and save.": "選擇並儲存後寫入。",
 "These edits can’t be copied: they belong to this save, or don’t fit the others.": "這些編輯無法複製：它們只屬於此存檔，或不適合其他存檔。",
-"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA 裡還沒有這些修改。請關閉 VODKA，然後把存檔放進 VODKA 的存檔。"
+"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA 裡還沒有這些修改。請關閉 VODKA，然後把存檔放進 VODKA 的存檔。",
+"Only the face": "僅臉部",
+"Face picked": "已選臉部",
+"Face from:": "臉部來自：",
+"Lucia gets the face of {0}": "Lucia 將使用 {0} 的臉部",
+"Jason gets the face of {0}": "Jason 將使用 {0} 的臉部",
+"The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "外觀已組合：頂部的卡片會顯示各部分來自誰。儲存時寫入。",
+"Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "想為這個外觀配上別人的臉部或頭髮嗎？在清單中找到那個人，然後按「僅臉部」或「僅頭髮」。"
 }

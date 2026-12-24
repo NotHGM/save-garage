@@ -10863,8 +10863,6 @@
 "Only the hair": "Nur die Haare",
 "Hair picked": "Haare gewählt",
 "Hair from:": "Haare von:",
-"Both looks are kept: the hair of one, the rest of the other. They are written when you save.": "Beide Looks bleiben: die Haare vom einen, der Rest vom anderen. Sie werden beim Speichern geschrieben.",
-"Want somebody else’s hair with this look? Find them in the list and press Only the hair.": "Möchtest du zu diesem Look die Haare einer anderen Person? Such sie in der Liste und drücke „Nur die Haare“.",
 "Lucia gets the hair of {0}": "Lucia bekommt die Haare von {0}",
 "Jason gets the hair of {0}": "Jason bekommt die Haare von {0}",
 "Open the other story homes too": "Auch die anderen Story-Wohnungen öffnen",
@@ -10914,5 +10912,12 @@
 "{0} character added to the list above.": "{0} Figur zur Liste oben hinzugefügt.",
 "Written when you pick and save.": "Wird geschrieben, wenn du auswählst und speicherst.",
 "These edits can’t be copied: they belong to this save, or don’t fit the others.": "Diese Änderungen lassen sich nicht kopieren: Sie gehören zu diesem Spielstand oder passen nicht zu den anderen.",
-"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA hat sie noch nicht. Schließe VODKA und lege den Spielstand dann in VODKAs Spielstände."
+"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA hat sie noch nicht. Schließe VODKA und lege den Spielstand dann in VODKAs Spielstände.",
+"Only the face": "Nur das Gesicht",
+"Face picked": "Gesicht gewählt",
+"Face from:": "Gesicht von:",
+"Lucia gets the face of {0}": "Lucia bekommt das Gesicht von {0}",
+"Jason gets the face of {0}": "Jason bekommt das Gesicht von {0}",
+"The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "Die Looks sind kombiniert: Die Karte oben zeigt, was von wem kommt. Sie werden beim Speichern geschrieben.",
+"Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "Möchtest du zu diesem Look das Gesicht oder die Haare einer anderen Person? Such sie in der Liste und drücke „Nur das Gesicht“ oder „Nur die Haare“."
 }

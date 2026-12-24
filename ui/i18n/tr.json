@@ -10863,8 +10863,6 @@
 "Only the hair": "Yalnızca saç",
 "Hair picked": "Saç seçildi",
 "Hair from:": "Saçın sahibi:",
-"Both looks are kept: the hair of one, the rest of the other. They are written when you save.": "İki görünüm de korunur: birinin saçı, diğerinin geri kalanı. Kaydettiğinizde yazılırlar.",
-"Want somebody else’s hair with this look? Find them in the list and press Only the hair.": "Bu görünümle başka birinin saçını mı istiyorsun? Onu listede bul ve Yalnızca saç düğmesine bas.",
 "Lucia gets the hair of {0}": "Lucia şunun saçını alır: {0}",
 "Jason gets the hair of {0}": "Jason şunun saçını alır: {0}",
 "Open the other story homes too": "Diğer hikâye evlerini de aç",
@@ -10914,5 +10912,12 @@
 "{0} character added to the list above.": "{0} karakter yukarıdaki listeye eklendi.",
 "Written when you pick and save.": "Seçip kaydettiğinde yazılır.",
 "These edits can’t be copied: they belong to this save, or don’t fit the others.": "Bu düzenlemeler kopyalanamaz: bu kayda aitler veya diğerlerine uymuyorlar.",
-"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA’da henüz yoklar. VODKA’yı kapat, sonra kaydı VODKA kayıtlarına koy."
+"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA’da henüz yoklar. VODKA’yı kapat, sonra kaydı VODKA kayıtlarına koy.",
+"Only the face": "Yalnızca yüz",
+"Face picked": "Yüz seçildi",
+"Face from:": "Yüzün sahibi:",
+"Lucia gets the face of {0}": "Lucia şunun yüzünü alır: {0}",
+"Jason gets the face of {0}": "Jason şunun yüzünü alır: {0}",
+"The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "Görünümler birleştirildi: üstteki kart neyin kimden geldiğini gösterir. Kaydettiğinizde yazılırlar.",
+"Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "Bu görünümle başka birinin yüzünü ya da saçını mı istiyorsun? Onu listede bul ve Yalnızca yüz ya da Yalnızca saç düğmesine bas."
 }

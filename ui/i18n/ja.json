@@ -10863,8 +10863,6 @@
 "Only the hair": "髪だけ",
 "Hair picked": "髪を選択済み",
 "Hair from:": "髪の元：",
-"Both looks are kept: the hair of one, the rest of the other. They are written when you save.": "両方の外観を残します。髪は一方から、残りはもう一方からです。保存時に書き込まれます。",
-"Want somebody else’s hair with this look? Find them in the list and press Only the hair.": "この外観に別の人の髪を合わせたいですか？一覧でその人を探して「髪だけ」を押してください。",
 "Lucia gets the hair of {0}": "Luciaの髪が{0}の髪になります",
 "Jason gets the hair of {0}": "Jasonの髪が{0}の髪になります",
 "Open the other story homes too": "ストーリーの他の住居も開ける",
@@ -10914,5 +10912,12 @@
 "{0} character added to the list above.": "{0}人のキャラクターを上のリストに追加しました。",
 "Written when you pick and save.": "選んで保存すると書き込まれます。",
 "These edits can’t be copied: they belong to this save, or don’t fit the others.": "これらの編集はコピーできません。このセーブ専用か、ほかのセーブに合いません。",
-"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA にはまだ反映されていません。VODKA を閉じてから、セーブを VODKA のセーブに入れてください。"
+"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA にはまだ反映されていません。VODKA を閉じてから、セーブを VODKA のセーブに入れてください。",
+"Only the face": "顔だけ",
+"Face picked": "顔を選択済み",
+"Face from:": "顔の元：",
+"Lucia gets the face of {0}": "Luciaの顔が{0}の顔になります",
+"Jason gets the face of {0}": "Jasonの顔が{0}の顔になります",
+"The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "外観を組み合わせました。どの部分が誰のものかは上のカードに表示されます。保存時に書き込まれます。",
+"Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "この外観に別の人の顔や髪を合わせたいですか？一覧でその人を探して「顔だけ」か「髪だけ」を押してください。"
 }

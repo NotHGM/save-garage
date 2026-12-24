@@ -10863,8 +10863,6 @@
 "Only the hair": "Только волосы",
 "Hair picked": "Волосы выбраны",
 "Hair from:": "Волосы от:",
-"Both looks are kept: the hair of one, the rest of the other. They are written when you save.": "Оба облика сохранены: волосы от одного, остальное от другого. Они запишутся при сохранении.",
-"Want somebody else’s hair with this look? Find them in the list and press Only the hair.": "Хочешь к этому облику волосы другого человека? Найди его в списке и нажми «Только волосы».",
 "Lucia gets the hair of {0}": "Lucia получит волосы: {0}",
 "Jason gets the hair of {0}": "Jason получит волосы: {0}",
 "Open the other story homes too": "Открыть и другие дома из сюжета",
@@ -10914,5 +10912,12 @@
 "{0} character added to the list above.": "{0} персонаж добавлен в список выше.",
 "Written when you pick and save.": "Записывается, когда ты выбираешь и сохраняешь.",
 "These edits can’t be copied: they belong to this save, or don’t fit the others.": "Эти изменения нельзя скопировать: они относятся к этому сохранению или не подходят другим.",
-"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "В VODKA их пока нет. Закройте VODKA, затем положите сохранение в сохранения VODKA."
+"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "В VODKA их пока нет. Закройте VODKA, затем положите сохранение в сохранения VODKA.",
+"Only the face": "Только лицо",
+"Face picked": "Лицо выбрано",
+"Face from:": "Лицо от:",
+"Lucia gets the face of {0}": "Lucia получит лицо: {0}",
+"Jason gets the face of {0}": "Jason получит лицо: {0}",
+"The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "Облики объединены: карточка вверху показывает, что от кого взято. Они запишутся при сохранении.",
+"Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "Хочешь к этому облику лицо или волосы другого человека? Найди его в списке и нажми «Только лицо» или «Только волосы»."
 }

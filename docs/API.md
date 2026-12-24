@@ -714,10 +714,11 @@ A name with no garments that is the game's "Outfit" (`cbe62f7c`) is a naked outf
 character's look records hold now; since 1.58.0 its `more` (`{lucia: n, jason: n}`) says how many generated looks of
 the game's other people there are, which come from the request below.
 
-A character's choice in the edit may hold `hairFrom` (1.69.0), the id of a look whose hair goes with the face and body of
-the picked `preset`: the preset is written without its hair, then the hair of the other look, then any `custom` hashes,
-as if they were sent one after the other. Refused (`bad_request`) with `hair` among the `parts`, and for the own look, a
-look that is written whole and one without a head of its own.
+A character's choice in the edit may hold `hairFrom` and `faceFrom` (1.69.0), the ids of looks whose hair or face goes
+with the rest of the picked `preset`: the preset is written without those parts, then the face of the one look, the hair
+of the other (they may be the same look), then any `custom` hashes, as if they were sent one after the other. Refused
+(`bad_request`) with that part among the `parts`, and for the own look, a look that is written whole and one without a
+head of its own.
 
 ## GET /api/charlooks/presets
 
