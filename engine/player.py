@@ -20,7 +20,7 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
     slot 14 was one of them; it is BodyWeight, the body fat the game works out from the body value (levels.py THE
     LOOK), so a skills edit no longer writes it: on 27 Nov the game set a raised 14 back from 99 to 40 while the
     other skill slots kept 99, and a 99 there fought the weight the World tab writes.
-  * Criminal profile: set to a value from -100 to +4, written as the game writes it (float32, six decimals). The page
+  * Criminal profile: set to a value from -100 to +10, written as the game writes it (float32, six decimals). The page
     offers six profile presets (PROFILES): Professional (+4, level 0) and Hardened (-25, level 0), both PS5-tested, plus
     four experimental presets for PS5/Xbox testing: Violent (-55, level 0), Psycho (-100, level 0), Psycho at a breaking
     point (-100, level 2) and Irredeemable (-100, level 3). The breaking-point level $0x5a5b3473 next to the score is
@@ -168,12 +168,15 @@ CAPACITY_SLOTS, METER_SLOTS = (0, 1, 2, 3, 30, 31, 32, 33), (17, 23)
 # BodyWeight (14) and the muscle slot (29): levels.py writes them with the body value on the World tab (THE LOOK)
 BODY_SLOTS = (14, 29)
 NEVER = CAPACITY_SLOTS + METER_SLOTS + BODY_SLOTS
-PROFILE_MIN, PROFILE_MAX, PROFILE_NEW_GAME = -100.0, 4.0, -25.0
+# 10 is the most a save written by the game has held: a player's Xbox save and three saves checked here have exactly 10 for
+# both characters, others 4.5 and 9.3, and none more (1.69.0; until then the limit was 4, the Professional pick's score)
+PROFILE_MIN, PROFILE_MAX, PROFILE_NEW_GAME = -100.0, 10.0, -25.0
 K_PROFILE_LEVEL = '$0x5a5b3473'                                 # the criminal profile's breaking-point level, an int 0..3
 PROFILE_FORCE_LEVEL = 0            # a level without breaking points, as every save that was never irredeemable holds
 PROFILE_LEVEL_MIN, PROFILE_LEVEL_MAX = 0, 3       # 0 normal, 1 and 2 the two breaking-point warnings, 3 Irredeemable (permanent)
 # The six profile presets the page offers, each (key, name, score, level, PS5-seen score range or None, PS5-tested).
-# Professional (+4, level 0) and Hardened (-25, level 0; a PS5 also read -24.2 to -27) are the two confirmed on a PS5.
+# Professional (+4, level 0; the best profile, so a higher score is read as it too) and Hardened (-25, level 0; a PS5 also
+# read -24.2 to -27) are the two confirmed on a PS5.
 # Violent (-55), Psycho (-100) and Irredeemable (-100, level 3) come from the game's own profile names and its breaking-
 # point text ('Nearing Irredeemable', 'Almost Irredeemable', then the permanent 'now irredeemable'); their scores are
 # best-guess presets for PS5/Xbox testing, not yet confirmed, so they ship experimental. Real saves hold -100 at level 0

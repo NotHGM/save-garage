@@ -94,8 +94,12 @@ out.bars = [vsBars(SUGOI, null).find(b => b.k === 'accel').now, vsBars(SUGOI, nu
 const h = gaDraft('on');
 h.drives[K] = null;
 gaTidy('on');
+out.backOn = gaEdit(h);                                     // the switch is on: the edit says so (1.69.0)
+saved = false;
+gaTidy('on');
 out.back = gaEdit(h);
 out.backExp = gaNeedsExp('on');
+saved = true;
 // 6. what a tidy takes out: the set it is on already, one not offered, a car that isn't there or goes, junk
 const tidy = (file, drives, more) => { S.drafts[file] = {}; Object.assign(gaDraft(file), {drives}, more || {}); gaTidy(file); return {...gaDraft(file).drives}; };
 out.tidy = [tidy('f', {[K]: null}), tidy('on', {[K]: RALLY}), tidy('f', {[K]: '12345678'}), tidy('f', {'99999999': RALLY}), tidy('f', {[K]: 'fast'}),
@@ -213,6 +217,7 @@ class ThePage(unittest.TestCase):
     def test_back_to_its_own(self):
         self.assertEqual(self.out['back'], {'drives': [{'key': '11112222', 'set': None}]})
         self.assertFalse(self.out['backExp'])
+        self.assertEqual(self.out['backOn'], {**self.out['back'], 'experimental': True})
 
     def test_what_is_taken_out(self):
         self.assertEqual(self.out['tidy'], [{}] * 7)

@@ -16228,7 +16228,9 @@
       const o = [...placed.spots.values()].find(x => x.car?.key === key);
       if (o) a.at = o.id; else delete a.at;
     }
-    g.exp = gaNeedsExp(file);
+    // with the switch on, the edit always says so: a car replaced in a safehouse's parking needs it too, and gaNeedsExp
+    // lists only the picks it knows of (1.69.0, reuchlin5: "garage isn't on experimental although I have it checked")
+    g.exp = gaExpOn(file);
   }
   // MOVING CARS (garage.py; pull request #171 by huoadf; experimental): a parked car into another indoor spot of its
   // own garage, named by its record id or GUID; a car standing there takes its spot (a swap). The draft keeps
