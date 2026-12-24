@@ -29443,7 +29443,7 @@
             ? pp3Waiting(`Will be maxed out to ${got}/${lvl}.`, 'data-act="world-undo" data-what="relationshipForce"')
             : `<button class="btn small" data-act="world-fill" data-what="relationshipForce">Max it out (${got}/${lvl})</button>`);
       } else if (R.problem === 'relationship_locked' && maxed) {
-        help += ` Already maxed at the cap (${R.cap}) and ${got}/${lvl}, so Save Garage keeps the story lock intact to prevent decay.`;
+        help += ` Already maxed at ${got}/${lvl}, so Save Garage keeps the story lock intact to prevent decay.`;
         ctl = pp3Problem(ERR['save_' + R.problem] || ERR.save_layout_changed, `Already maxed at ${got}/${lvl}; Save Garage keeps the story lock so it won’t decay.`)
           + `<button class="btn small" data-act="world-fill" data-what="relationshipForce" disabled>Already maxed (${got}/${lvl})</button>`;
       }
@@ -29459,7 +29459,9 @@
     return `<section class="group pp3-group" aria-labelledby="pp3-rel-h"><div class="section-head"><h3 id="pp3-rel-h">Jason and Lucia</h3></div><div class="pp3-cards">${worldField('Relationship', canForce || tooHigh ? 'experimental' : 'tested', help, ctl,
       `How close Jason and Lucia are. A higher score is closer.${R.value != null ? ` Now ${R.value}.` : ''}`)}</div></section>`;
   }
-  const relMaxed = (R, top) => !!R && !R.disabled && R.value != null && R.cap != null && R.value >= R.cap && R.level === (R.forceLevel ?? top);
+  // at the cap, or a finished save: the top level, 90 or more and the story's lock (player.py leaves both alone)
+  const relMaxed = (R, top) => !!R && !R.disabled && R.value != null && R.cap != null && R.level === (R.forceLevel ?? top)
+    && (R.value >= R.cap || (R.locked && R.level === top && R.value >= 90));
 
   // the criminal profile (player.py): the pick now covers all six profile states (P.profiles) by choosing a score and
   // a breaking-point level together, with a free score field and a level menu under it for hand-set testing. Professional
