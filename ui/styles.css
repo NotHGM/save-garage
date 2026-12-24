@@ -5424,6 +5424,11 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
 .wd3-intro-act .btn { min-height: 3rem; padding-inline: 1.3rem; }
 .wd3-intro-more { flex-basis: 100%; min-width: 0; padding-top: var(--sg-space-3); border-top: 1px solid var(--sg-line-1); }
 .wd3-bulk { display: grid; gap: .3rem; }
+.wd3-bulk details.note-fold > summary span { white-space: normal; overflow-wrap: anywhere; }
+/* On narrow or short screens, let the sticky bars scroll away while tabbing through the warning. */
+@media (max-width: 64rem), (max-height: 40rem) {
+  body:has(.wd3-bulk details.note-fold :focus-visible) :is(.mast, .edit-nav) { top: auto; }
+}
 .wd3-bulk > .row { margin: 0; }
 .wd3-bulk > .callout { margin: .3rem 0 0; }
 .wd3-bulk .wd-bulk-switches { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
