@@ -7792,7 +7792,10 @@ def backup_problem(sess, user, title, entry_id, polling=False, originals_only=Fa
         rows = manifest[str(entry_id)]['files']
         names = {r['file'] for r in rows}
         if not rows or len(names) != len(rows) or not all(transfer_file(n) for n in names):
-            return 'the list of the download\'s files is not usable (%d rows)' % len(rows)
+            listed = [str(r['file'])[:80] for r in rows]
+            twice, odd = sorted({n for n in listed if listed.count(n) > 1}), sorted({n for n in listed if not transfer_file(n)})
+            return "the download's list of %d files can't be used: listed twice: %s; other names: %s" % (
+                len(rows), ', '.join(twice[:3]) or 'none', ', '.join(odd[:3]) or 'none')
         live, orig = sess / 'lib/Saves' / user / title, sess / 'orig'
         sizes_file = orig / 'sizes.json'
         sizes = json.loads(sizes_file.read_text('utf-8')) if sizes_file.is_file() else {}
@@ -9481,6 +9484,8 @@ def public_state(polling=False):
     parts.mark('the page\'s files (pagecheck)')
     # Polls snapshot the state under LOCK; hashing must not block other requests.
     s['backupReady'] = None if s['job']['status'] == 'running' else bool(verify and backup_ready(*verify, polling=polling))
+    if verify and s['backupReady'] is False:            # 1.69.0: which file, for the Send back page's Show details
+        s['backupWhy'] = scrub(backup_problem(*verify, polling=polling))
     parts.mark('backupReady (backup_ready)')
     # 1.57.0 (encfirst-157): what is left to do on this computer and at GarlicSaves before the delete step can show
     s['sendPrep'] = None if s['job']['status'] == 'running' else send_prep_state()

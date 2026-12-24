@@ -30342,7 +30342,8 @@
       return `<section class="title-card">${stepChip('send', st)}<h1>Send your save back</h1></section>
         <div class="stack"><div class="callout danger" role="alert">${esc(ERR.incomplete_backup)}</div>
           <div class="row"><button class="btn primary" data-act="go" data-view="download">${ic('download')}Download save</button>
-            <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>${jobBox('restore')}</div>`;
+            <button class="btn danger" data-act="restore" ${running() ? 'disabled' : ''}>${ic('restore')}Undo all edits</button></div>${st.backupWhy && !(job.kind === 'restore' && job.status === 'error')
+              ? `<details class="log pb-details" data-keep="backupWhy" ${S.keep.backupWhy ? 'open' : ''}><summary>${ic('chevron-down')}<span>Show details</span></summary><div class="pb-raw"><pre tabindex="0" data-no-i18n>${esc(`Save Garage ${st.version || ''}\nError code: incomplete_backup\n${st.backupWhy}`)}</pre></div></details>` : ''}${jobBox('restore')}</div>`;
     if (done) {
       return `<section class="title-card st3-head st3-success"><span class="st3-ok-mark" aria-hidden="true">${ic('check')}</span><span class="chip">Done</span><h1>Your save is back on the PS5</h1>
           <p>Start GTA VI and load the save you edited. Check the values in the game before you play on.</p></section>

@@ -214,6 +214,8 @@ class RecoveryTests(unittest.TestCase):
             (orig / names[1]).write_bytes(b'y')
             self.assertEqual(why(originals_only=True).detail,
                              'original copy of %s has other contents than when it was downloaded' % names[1])
+            (meta / 'manifest.json').write_text(json.dumps({'4': {'files': records + [dict(records[0]), {'file': 'param.sfo'}]}}))
+            self.assertEqual(why().detail, "the download's list of 4 files can't be used: listed twice: %s; other names: param.sfo" % names[0])
             (meta / 'manifest.json').unlink()
             self.assertEqual(why().detail, 'could not read manifest.json: No such file or directory')
             self.assertFalse(ready())

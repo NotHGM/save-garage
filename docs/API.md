@@ -55,6 +55,7 @@ The whole app state, polled about once a second by the UI.
                                                       // story save. Opened with POST /api/open-history {"session": id}
   "recoveredFrom": "9b0c…", "recoveredSlot": "sdimg_SAVEDATASARC0002",        // only in a recovery copy
   "backupReady": true | false | null,                 // the backup check; null while a job runs
+  "backupWhy": "working copy of sdimg_... is 6 bytes, expected 3",   // only with backupReady false: the first thing that didn't match (1.69.0)
   "slots": [{
     "file": "sdimg_SAVEDATASARC0001",                 // or sdimg_sce_sdmemory, the autosave
     "subtitle": "Mission name",
