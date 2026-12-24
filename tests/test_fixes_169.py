@@ -115,5 +115,19 @@ class Summary(unittest.TestCase):
             self.assertEqual(got.get(k), row[k], k)
 
 
+class UpdatesFollowTheDataFolder(unittest.TestCase):
+    """GitHub #678: SAVEGARAGE_DATA moved the app's data folder but not the one the update step before it reads."""
+
+    def test_one_folder_for_both(self):
+        import updater
+        with mock.patch.dict('os.environ', {'SAVEGARAGE_DATA': '/somewhere/else'}):
+            for desktop in (False, True):
+                self.assertEqual(updater.data_dir('/root/of/it', desktop, 'windows'), pathlib.Path('/somewhere/else'))
+        with mock.patch.dict('os.environ'):
+            import os
+            os.environ.pop('SAVEGARAGE_DATA', None)
+            self.assertEqual(updater.data_dir('/root/of/it', False), pathlib.Path('/root/of/it/data'))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -108,7 +108,7 @@ class TheData(unittest.TestCase):
         self.assertEqual(gvar.MISSION[RECLAIMER, mission_key('reclaimerclassic', TOW, 0)]['name'], "'70 Reclaimer Tow (config 0)")
         self.assertIn('Speedy Boomazoom (mission version, config 0)', {r['name'] for r in gvar.MISSION.values()})
         self.assertEqual(len(standout.BY_PRESET), len(standout.ALL))
-        self.assertEqual(len(standout.ALL), len(standout.RECIPES) + len(standout.CONFIG_LOOKS) + len(gvar.STANDOUTS)
+        self.assertEqual(len(standout.ALL), len(standout.RECIPES) + len(standout.CONFIG_LOOKS) + len(standout.GAME)
                          + len(gvar.CALLED) + len(gvar.MISSION))
 
     def test_generator_is_in_step(self):

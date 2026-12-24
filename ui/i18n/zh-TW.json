@@ -6746,7 +6746,6 @@
 "Nothing a character has already is added again, and nothing is worn: do that in the game.": "角色已有的東西不會再次新增，也不會穿戴任何東西：請在遊戲中自行操作。",
 "A gun part for a slot with nothing fitted is fitted, as the game fits a part you buy.": "用於尚未安裝任何部件之槽位的武器零件會被安裝上去，就像遊戲會安裝你購買的部件一樣。",
 "The parts, camos and platings fitted on the gun’s own kit stay as well, only not in use: to put that kit back in use, open Wardrobe and gear, Weapon parts, pick the gun, and use What this gun has in this save.": "武器自身套件上安裝的部件、迷彩和鍍層也會保留，只是不再使用：若要讓該套件重新啟用，請開啟「衣櫥和裝備」中的「武器部件」，選擇該武器，然後使用「這把武器在這個存檔中的內容」。",
-"In the game this Toros gets its gold body and scorched rear from its mission, and the game does not put that look on a car you own, so an added one keeps the plain dark paint of the base model. For a gold Toros you can keep, add the Lustrous Toros instead.": "在遊戲中，這輛 Toros 的金色車身和燒焦的車尾來自它的任務，而遊戲不會把這種外觀套用到你擁有的車上，所以新增的這輛會保留基礎車型樸素的深色烤漆。想要一輛可以留著的金色 Toros，請改為新增 Lustrous Toros。",
 "Use my own jailbroken PS5 (GarlicTransfer helper)": "使用我自己的已越獄 PS5（GarlicTransfer 輔助程式）",
 "Use my own jailbroken PS5": "使用我自己的已越獄 PS5",
 "Your own PS5 works out the transfer keys, and can decrypt and encrypt saves, so GarlicSaves’ consoles have less to do. It needs GarlicTransfer’s helper running on that PS5, on the same home network as this computer.": "你自己的 PS5 會計算傳輸金鑰，也能解密和加密存檔，讓 GarlicSaves 的主機少做一些工作。這需要那台 PS5 上正在執行 GarlicTransfer 的輔助程式，並且和這台電腦在同一個家用網路中。",
