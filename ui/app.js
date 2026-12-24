@@ -29518,14 +29518,17 @@
     const w = S.world[s.file], d = draftOf(s.file).world, c = w.clock;
     const what = el.dataset.world, v = Number(el.value);
     if (what === 'hour' || what === 'minute') {
-      const t = {hour: d.time?.hour ?? c.hour, minute: d.time?.minute ?? c.minute};
-      t[what] = v;
-      const ok = el.value !== '' && Number.isInteger(v) && v >= 0 && v <= (what === 'hour' ? 23 : 59);
-      el.setAttribute('aria-invalid', ok ? 'false' : 'true');
-      if (!ok) { delete d.time; }
-      else if (t.hour === c.hour && t.minute === c.minute) delete d.time;
-      else d.time = t;
-      for (const x of $$('#w-hour, #w-min')) x.closest('.cell')?.classList.toggle('changed', !!d.time);   // the time picked shows as a change
+      // An invalid edit clears d.time. Read both fields so the next edit can't
+      // silently bring back the saved hour or minute.
+      const hourInput = $('#w-hour'), minuteInput = $('#w-min');
+      const hour = hourInput.valueAsNumber, minute = minuteInput.valueAsNumber;
+      const hourOK = Number.isInteger(hour) && hour >= 0 && hour <= 23;
+      const minuteOK = Number.isInteger(minute) && minute >= 0 && minute <= 59;
+      hourInput.setAttribute('aria-invalid', String(!hourOK));
+      minuteInput.setAttribute('aria-invalid', String(!minuteOK));
+      if (!hourOK || !minuteOK || (hour === c.hour && minute === c.minute)) delete d.time;
+      else d.time = {hour, minute};
+      for (const x of [hourInput, minuteInput]) x.closest('.cell')?.classList.toggle('changed', !!d.time);
     } else if (what === 'health') {
       const ok = el.value !== '' && v >= 1 && v <= w.healthMax;
       el.setAttribute('aria-invalid', ok ? 'false' : 'true');
