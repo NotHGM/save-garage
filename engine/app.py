@@ -7784,31 +7784,56 @@ def original_hashes(orig, live, rows, sizes):
         return hashes
 
 
-def backup_ready(sess, user, title, entry_id, polling=False, originals_only=False):
+def backup_problem(sess, user, title, entry_id, polling=False, originals_only=False):
+    """What stops this download from being sent back: the first file of the transfer that doesn't match what was
+    downloaded, and how (its size or its contents, the original's copy or the working one), or '' when all of it does."""
     try:
         manifest = json.loads((sess / 'lib/Transfer-Metadata/manifest.json').read_text('utf-8'))
         rows = manifest[str(entry_id)]['files']
         names = {r['file'] for r in rows}
         if not rows or len(names) != len(rows) or not all(transfer_file(n) for n in names):
-            return False
+            return 'the list of the download\'s files is not usable (%d rows)' % len(rows)
         live, orig = sess / 'lib/Saves' / user / title, sess / 'orig'
         sizes_file = orig / 'sizes.json'
         sizes = json.loads(sizes_file.read_text('utf-8')) if sizes_file.is_file() else {}
         hashes = original_hashes(orig, live, rows, sizes)
-        if set(hashes) != names or {p.name for p in transfer_files(orig)} != names:
-            return False
-        if not originals_only and {p.name for p in transfer_files(live)} != names:
-            return False
+        for have, what in ((set(hashes), 'recorded checksums'), ({p.name for p in transfer_files(orig)}, 'original copies')) + \
+                (() if originals_only else (({p.name for p in transfer_files(live)}, 'working copies'),)):
+            if have != names:
+                return '%s: missing %s, not expected %s' % (what, ', '.join(sorted(names - have)[:3]) or 'none',
+                                                            ', '.join(sorted(have - names)[:3]) or 'none')
         digest = poll_digest if polling else backup_digest
         for row in rows:
             name = row['file']
-            if (orig / name).stat().st_size <= 0 or digest(orig / name) != hashes[name]:
-                return False
-            if not originals_only and ((live / name).stat().st_size != int(row['size']) or digest(live / name) != row['sha256']):
-                return False
-        return True
-    except (OSError, KeyError, ValueError, TypeError, AttributeError):
-        return False
+            if (orig / name).stat().st_size <= 0:
+                return 'original copy of %s is empty' % name
+            if digest(orig / name) != hashes[name]:
+                return 'original copy of %s has other contents than when it was downloaded' % name
+            if originals_only:
+                continue
+            size = (live / name).stat().st_size
+            if size != int(row['size']):
+                return 'working copy of %s is %d bytes, expected %d' % (name, size, int(row['size']))
+            if digest(live / name) != row['sha256']:
+                return 'working copy of %s has other contents than its record' % name
+        return ''
+    except OSError as exc:                      # only the file's name: its folder is named after the PS5 account
+        return 'could not read %s: %s' % (Path(exc.filename).name if isinstance(exc.filename, str) else 'a file',
+                                          exc.strerror or type(exc).__name__)
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
+        return 'could not be checked: %s %s' % (type(exc).__name__, exc)
+
+
+def backup_ready(sess, user, title, entry_id, polling=False, originals_only=False):
+    return not backup_problem(sess, user, title, entry_id, polling=polling, originals_only=originals_only)
+
+
+def incomplete_backup(sess, user, title, entry_id, originals_only=False):
+    """The incomplete_backup refusal with what didn't match, for "Show details" (1.69.0, gus559 on Discord: the same
+    refusal after every new download, and the log said only its name). It is looked up again here, so a file that another
+    program held for a moment can be fine by now, which the text says."""
+    return Fail('incomplete_backup', backup_problem(sess, user, title, entry_id, originals_only=originals_only)
+                or 'checked again right after: everything matches now')
 
 
 def validate_recovery(data, template=None):
@@ -7894,7 +7919,7 @@ def job_recover(name, selection_id, data):
         # as job_patch: the Autosave goes back into a fixed 2 MiB chives.dat (a save from another platform can be bigger)
         raise Fail('save_autosave_too_big', '%d bytes, at most %d' % (len(data), savedit.AUTOSAVE_MAX), slot=slot['file'])
     if not backup_ready(sess, owner, title, entry_id):
-        raise Fail('incomplete_backup')
+        raise incomplete_backup(sess, owner, title, entry_id)
     if not slot.get('modified') and data == slot_bytes(slot):
         # The template already contains exactly the requested content.
         with LOCK:
@@ -8032,7 +8057,7 @@ def job_restore(slot_file=None):
     sess = Path(STATE['session']); stage('importing', slotFile=slot_file)
     owner, title, entry = STATE['user']['id'], STATE['title'], STATE['entryId']
     if not backup_ready(sess, owner, title, entry, originals_only=True):
-        raise Fail('incomplete_backup')
+        raise incomplete_backup(sess, owner, title, entry, originals_only=True)
     targets = [s for s in STATE['slots'] if slot_file is None or s['file'] == slot_file]
     if not targets:
         raise Fail('bad_slot')
@@ -8061,7 +8086,7 @@ def job_restore(slot_file=None):
         if not live.is_file() or not filecmp.cmp(live, original, shallow=False):
             run_tool(['poc.dt_local_saves', 'import', str(sess / 'lib'), str(entry), original.name, str(original)])
     if not backup_ready(sess, owner, title, entry):
-        raise Fail('incomplete_backup')
+        raise incomplete_backup(sess, owner, title, entry)
     with LOCK:
         STATE['readyToUpload'] = True
     stage('ready_to_upload')
@@ -8610,11 +8635,12 @@ def encrypt_for_send(sess):
     stage('encrypting' if todo else 'preparing', encrypts=len(todo))
     if todo:
         if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId'], originals_only=True):
-            raise Fail('incomplete_backup')     # before anything is sent to be encrypted
+            # before anything is sent to be encrypted
+            raise incomplete_backup(sess, STATE['user']['id'], STATE['title'], STATE['entryId'], originals_only=True)
         encrypt_pending(sess)
         stage('preparing', slotFile=None, slotIndex=None, slotCount=None)
     if not backup_ready(sess, STATE['user']['id'], STATE['title'], STATE['entryId']):
-        raise Fail('incomplete_backup')
+        raise incomplete_backup(sess, STATE['user']['id'], STATE['title'], STATE['entryId'])
     return len(todo)
 
 

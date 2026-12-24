@@ -202,7 +202,20 @@ class RecoveryTests(unittest.TestCase):
                 (live / names[1]).write_bytes(b'bad')
                 self.assertFalse(ready())
             self.assertFalse(ready())
+            why = lambda **k: app.incomplete_backup(sess, 'user', 'title', 4, **k)
+            self.assertEqual(why().code, 'incomplete_backup')
+            self.assertEqual(why().detail, 'working copy of %s has other contents than its record' % names[1])
+            (live / names[1]).write_bytes(b'longer')
+            self.assertEqual(why().detail, 'working copy of %s is 6 bytes, expected 3' % names[1])
+            self.assertIn('everything matches now', why(originals_only=True).detail)
             (live / names[1]).unlink()
+            self.assertFalse(ready())
+            self.assertEqual(why().detail, 'working copies: missing %s, not expected none' % names[1])
+            (orig / names[1]).write_bytes(b'y')
+            self.assertEqual(why(originals_only=True).detail,
+                             'original copy of %s has other contents than when it was downloaded' % names[1])
+            (meta / 'manifest.json').unlink()
+            self.assertEqual(why().detail, 'could not read manifest.json: No such file or directory')
             self.assertFalse(ready())
 
     def test_a_local_file_has_no_reused_download_and_closing_it_brings_it_back(self):
