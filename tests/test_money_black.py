@@ -109,5 +109,49 @@ class ExtraRows(unittest.TestCase):
         self.assertTrue(all(q <= M.STACK_MAX for q in rows[1]))
 
 
+class PastTheCeiling(unittest.TestCase):
+    """squated (Discord, 1.68.0): $4,002,082,972 in the bank, "insufficient funds" in the game, and every new amount
+    refused as out of range, 0 included."""
+    HUGE = 4002082972
+
+    def check(self, b, value, own):
+        x = bank(b)
+        self.assertEqual(x['value'], value)
+        self.assertEqual((x['max'], x['value'] > x['max']), (2000000, True))    # the page offers Make it spendable
+        self.assertLess(x['maxStacks'], 2 ** 31)
+        for target in (2000000, 1234567, 100, 0):
+            y = bank(set_bank(b, target))
+            self.assertEqual((y['value'], y['spendable'], y['max']), (target, target, 2000000), own)
+
+    def test_a_huge_first_row_does_not_raise_the_limit(self):
+        for i in range(4):
+            self.check(save(4, {0: [1000], i: [self.HUGE]}), self.HUGE + (1000 if i else 0), i)
+
+    def unknown(self, amount):
+        """The same save with the fourth box, holding amount, under an id that isn't in the table."""
+        return save(4, {0: [1000], 3: [amount]}).replace(b'%d' % BOXES[3], b'%d' % (BOXES[3] + 1))
+
+    def other(self, b):
+        v = M._inventory(synth.sections(b)[M.SEC_INV], 0)
+        return sum(x['qty'] for x in M._account(v, 'bank') if x['cap'] is None)
+
+    def test_a_huge_amount_in_an_unknown_box(self):
+        b = self.unknown(self.HUGE)
+        self.assertEqual((bank(b)['value'], bank(b)['max']), (self.HUGE + 1000, 500000))
+        for target in (500000, 100, 0):
+            out = set_bank(b, target)
+            self.assertEqual((bank(out)['value'], bank(out)['max'], self.other(out)), (target, 500000, 0))
+
+    def test_an_unknown_box_keeps_its_money_while_it_can(self):
+        b = self.unknown(3000000)
+        self.assertEqual(bank(b)['max'], 3500000)
+        for target, stays in ((3200000, 3000000), (3000000, 3000000), (2900000, 2400000), (400000, 0)):
+            out = set_bank(b, target)
+            self.assertEqual((bank(out)['value'], self.other(out)), (target, stays))
+
+    def test_a_box_that_holds_a_little_more_still_counts_as_that_much(self):
+        self.assertEqual(bank(save(2, {1: [90000]}))['max'], 105000)
+
+
 if __name__ == '__main__':
     unittest.main()

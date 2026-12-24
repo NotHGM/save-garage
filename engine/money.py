@@ -536,10 +536,12 @@ def _pending(v):
 
 
 def _checking_caps(boxes):
-    """{box: capacity} for checking's own boxes that the save has: the known capacity, or what the box already holds if more."""
+    """{box: capacity} for checking's own boxes that the save has: the known capacity, or what the box already holds if
+    more. An amount past BANK_CEILING says nothing about a box's size (1.69.0, squated on Discord: $4,002,082,972 in the
+    bank, which the game calls insufficient funds): it raised the limit with it, so the page had nothing to fix."""
     caps = {}
     for box, _, cap in CHECKING_BOXES:
-        held = [x['first'] for x in boxes if x['box'] == box]
+        held = [x['first'] if x['first'] <= BANK_CEILING else 0 for x in boxes if x['box'] == box]
         if held:
             caps[box] = max([cap] + held)
     return caps
@@ -547,7 +549,8 @@ def _checking_caps(boxes):
 
 def _own_limit(boxes):
     """Checking within its own boxes, what shops spend from: their first rows and any other box as it is, no extra stacks."""
-    return sum(_checking_caps(boxes).values()) + sum(x['qty'] for x in boxes if x['cap'] is None and not x['foreign'])
+    other = sum(x['qty'] for x in boxes if x['cap'] is None and not x['foreign'])
+    return sum(_checking_caps(boxes).values()) + (other if other <= BANK_CEILING else 0)      # as _checking_caps
 
 
 def _stack_count(boxes):
@@ -818,12 +821,20 @@ def _set_account(txt, nth, kind, target):
     own (left by earlier versions) are emptied, since the game does not spend from them."""
     root_item, table = ACCOUNTS[kind]
     boxes = _account(_inventory(txt, nth), kind)
-    left = target - sum(x['qty'] for x in boxes if x['cap'] is None and not x['foreign'])
-    if left < 0:
-        raise SaveError('out_of_range')
     v = _inventory(txt, nth)
     zero = {r: (v['qty'][r], 0) for x in boxes if x['foreign'] for r in x['rows'] if v['qty'][r]}
     own = _checking_caps(boxes) if kind == 'bank' else None
+    # a box that isn't in the table keeps its money, unless that alone is more than the target: then it keeps only what
+    # the account's own boxes have no room for (1.69.0: any lower amount, even 0, was out_of_range)
+    other = [r for x in boxes if x['cap'] is None and not x['foreign'] for r in x['rows']]
+    left = target - sum(v['qty'][r] for r in other)
+    if left < 0:
+        keep = max(0, target - sum(own.values() if own is not None else (cap for _, _, cap in table)))
+        left = target - keep
+        for r in other:
+            stay = min(v['qty'][r], keep); keep -= stay
+            if stay != v['qty'][r]:
+                zero[r] = (v['qty'][r], stay)
     need, rem = 0, left
     for box, _, cap in table:
         if own is not None:
