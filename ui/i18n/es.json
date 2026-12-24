@@ -10850,5 +10850,10 @@
 "Not stuck: Moses’ list is closed in this save.": "No está atascada: la lista de Moses está cerrada en esta partida.",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "Qué cambia: la lista de Moses (objetivo 1ED7DE6F) se marca como cerrada y sale de la lista de trabajos abiertos, como en las partidas terminadas. Un trabajo fallido sigue fallido. No cambia ningún coche, venta, dinero ni misión.",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "Después de cargar la partida: comprueba si el marcador ha desaparecido del mapa. Aún no sabemos si el juego hace algo más cuando termina la lista de Moses, así que conserva la partida de antes.",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Experimental: aún sin probar en una consola. raphal1998 y StackTheFennec lo averiguaron en GitHub."
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Experimental: aún sin probar en una consola. raphal1998 y StackTheFennec lo averiguaron en GitHub.",
+"Need a higher BuckMe limit?": "¿Necesitas un límite de BuckMe más alto?",
+"Raise to ${0}": "Subir a ${0}",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "El límite de BuckMe será de ${0}. Guarda los cambios para aplicarlo.",
+"Bank account (higher BuckMe limit)": "Cuenta bancaria (límite de BuckMe más alto)",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "Añade las cajas de dinero que BuckMe recibe más adelante en la historia, así cabe más en tu banco y las tiendas pueden gastarlo todo. Tu dinero no cambia hasta que modifiques la cantidad. La app puede conservar su aspecto inicial. Aún no sabemos qué hace el juego cuando la historia añade una caja que ya tienes, así que guarda una copia de tu partida."
 }

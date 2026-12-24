@@ -10850,5 +10850,10 @@
 "Not stuck: Moses’ list is closed in this save.": "Non è bloccato: la lista di Moses è chiusa in questo salvataggio.",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "Cosa cambia: la lista di Moses (obiettivo 1ED7DE6F) viene segnata come chiusa ed esce dall’elenco dei lavori aperti, come nei salvataggi finiti. Un lavoro fallito resta fallito. Auto, vendite, denaro e missioni non cambiano.",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "Dopo aver caricato il salvataggio: controlla se il segnalino è sparito dalla mappa. Non sappiamo ancora se il gioco fa altro quando finisce la lista di Moses, quindi conserva il salvataggio di prima.",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Sperimentale: non ancora provato su una console. raphal1998 e StackTheFennec l’hanno scoperto su GitHub."
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Sperimentale: non ancora provato su una console. raphal1998 e StackTheFennec l’hanno scoperto su GitHub.",
+"Need a higher BuckMe limit?": "Ti serve un limite BuckMe più alto?",
+"Raise to ${0}": "Aumenta a ${0}",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "Il limite BuckMe sarà di ${0}. Salva le modifiche per applicarlo.",
+"Bank account (higher BuckMe limit)": "Conto bancario (limite BuckMe più alto)",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "Aggiunge le cassette di denaro che BuckMe riceve più avanti nella storia, così la banca può contenere di più e i negozi possono spendere tutto. Il tuo denaro resta com’è finché non cambi l’importo. L’app può mantenere l’aspetto iniziale. Non sappiamo ancora cosa fa il gioco quando la storia aggiunge una cassetta che hai già, quindi conserva una copia del salvataggio."
 }

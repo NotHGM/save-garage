@@ -10850,5 +10850,10 @@
 "Not stuck: Moses’ list is closed in this save.": "Nie utknął: lista Mosesa jest w tym zapisie zamknięta.",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "Co się zmienia: lista Mosesa (cel 1ED7DE6F) zostaje oznaczona jako zamknięta i znika z listy otwartych zleceń, tak jak w ukończonych zapisach. Nieudane zlecenie pozostaje nieudane. Samochody, sprzedaże, pieniądze i misje się nie zmieniają.",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "Po wczytaniu zapisu: sprawdź, czy znacznik zniknął z mapy. Nie wiemy jeszcze, czy gra robi coś jeszcze, gdy lista Mosesa się kończy, więc zachowaj wcześniejszy zapis.",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Eksperymentalne: jeszcze nie przetestowane na konsoli. raphal1998 i StackTheFennec rozpracowali to na GitHubie."
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Eksperymentalne: jeszcze nie przetestowane na konsoli. raphal1998 i StackTheFennec rozpracowali to na GitHubie.",
+"Need a higher BuckMe limit?": "Potrzebujesz wyższego limitu BuckMe?",
+"Raise to ${0}": "Podnieś do ${0}",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "Limit BuckMe wyniesie ${0}. Zapisz zmiany, aby go zastosować.",
+"Bank account (higher BuckMe limit)": "Konto bankowe (wyższy limit BuckMe)",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "Dodaje przegródki na pieniądze, które BuckMe dostaje później w fabule, więc na koncie mieści się więcej, a sklepy mogą wydać całość. Twoje pieniądze się nie zmienią, dopóki nie zmienisz kwoty. Aplikacja może zachować początkowy wygląd. Nie wiemy jeszcze, co robi gra, gdy fabuła dodaje przegródkę, którą już masz, więc zachowaj kopię zapisu."
 }

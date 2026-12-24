@@ -10850,5 +10850,10 @@
 "Not stuck: Moses’ list is closed in this save.": "Takılı değil: Moses’ın listesi bu kayıtta kapalı.",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "Ne değişir: Moses’ın listesi (hedef 1ED7DE6F) kapalı olarak işaretlenir ve açık işler listesinden çıkar, bitmiş kayıtlarda göründüğü gibi. Başarısız iş başarısız kalır. Araba, satış, para ya da görev değişmez.",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "Kaydı yükledikten sonra: işaretin haritadan kaybolup kaybolmadığına bak. Moses’ın listesi bitince oyunun başka bir şey yapıp yapmadığını henüz bilmiyoruz, bu yüzden önceki kaydı sakla.",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Deneysel: henüz bir konsolda test edilmedi. raphal1998 ve StackTheFennec bunu GitHub’da çözdü."
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Deneysel: henüz bir konsolda test edilmedi. raphal1998 ve StackTheFennec bunu GitHub’da çözdü.",
+"Need a higher BuckMe limit?": "Daha yüksek bir BuckMe limiti mi gerekiyor?",
+"Raise to ${0}": "${0} tutarına yükselt",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "BuckMe limiti ${0} olacak. Uygulamak için düzenlemeleri kaydet.",
+"Bank account (higher BuckMe limit)": "Banka hesabı (daha yüksek BuckMe limiti)",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "BuckMe’nin hikâyenin ilerleyen kısımlarında aldığı para kutularını ekler; böylece bankana daha çok para sığar ve mağazalar hepsini harcayabilir. Tutarı değiştirmediğin sürece paran aynı kalır. Uygulama ilk görünümünü koruyabilir. Hikâye zaten sahip olduğun bir kutuyu eklediğinde oyunun ne yaptığını henüz bilmiyoruz, bu yüzden kaydının bir kopyasını sakla."
 }

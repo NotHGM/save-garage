@@ -10850,5 +10850,10 @@
 "Not stuck: Moses’ list is closed in this save.": "Zit niet vast: Moses’ lijst is gesloten in deze save.",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "Wat er verandert: Moses’ lijst (doel 1ED7DE6F) wordt als gesloten gemarkeerd en verdwijnt uit de lijst met open klussen, zoals in voltooide saves. Een mislukte klus blijft mislukt. Auto’s, verkopen, geld en missies veranderen niet.",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "Na het laden van de save: kijk of de markering van de kaart is verdwenen. We weten nog niet of het spel nog iets anders doet als Moses’ lijst afloopt, dus bewaar de save van ervoor.",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Experimenteel: nog niet getest op een console. raphal1998 en StackTheFennec hebben het op GitHub uitgezocht."
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Experimenteel: nog niet getest op een console. raphal1998 en StackTheFennec hebben het op GitHub uitgezocht.",
+"Need a higher BuckMe limit?": "Een hogere BuckMe-limiet nodig?",
+"Raise to ${0}": "Verhogen naar ${0}",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "De BuckMe-limiet wordt ${0}. Sla de wijzigingen op om dit toe te passen.",
+"Bank account (higher BuckMe limit)": "Bankrekening (hogere BuckMe-limiet)",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "Voegt de geldvakken toe die BuckMe later in het verhaal krijgt, zodat er meer op je bank past en winkels alles kunnen uitgeven. Je geld blijft zoals het is tot je het bedrag wijzigt. De app kan er uitzien zoals in het begin. We weten nog niet wat het spel doet als het verhaal een vak toevoegt dat je al hebt, dus bewaar een kopie van je save."
 }

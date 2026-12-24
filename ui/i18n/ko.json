@@ -10850,5 +10850,10 @@
 "Not stuck: Moses’ list is closed in this save.": "막히지 않았어요: 이 세이브에서는 Moses의 목록이 닫혀 있어요.",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "바뀌는 것: Moses의 목록(목표 1ED7DE6F)이 닫힘으로 표시되고 열린 일 목록에서 빠져요. 완료된 세이브와 같은 모습이에요. 실패한 일은 실패로 남아요. 자동차, 판매, 돈, 미션은 바뀌지 않아요.",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "세이브를 불러온 뒤: 지도에서 표시가 사라졌는지 확인하세요. Moses의 목록이 끝날 때 게임이 다른 일을 하는지는 아직 모르니, 이전 세이브를 보관하세요.",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "실험적: 아직 콘솔에서 테스트하지 않았어요. raphal1998과 StackTheFennec이 GitHub에서 알아냈어요."
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "실험적: 아직 콘솔에서 테스트하지 않았어요. raphal1998과 StackTheFennec이 GitHub에서 알아냈어요.",
+"Need a higher BuckMe limit?": "더 높은 BuckMe 한도가 필요한가요?",
+"Raise to ${0}": "${0}까지 올리기",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "BuckMe 한도가 ${0}이 돼요. 적용하려면 편집 내용을 저장하세요.",
+"Bank account (higher BuckMe limit)": "은행 계좌 (더 높은 BuckMe 한도)",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "스토리 후반에 BuckMe가 받는 돈 칸을 추가해요. 은행에 더 많이 넣을 수 있고 상점에서 전부 쓸 수 있어요. 금액을 바꾸기 전까지 돈은 그대로예요. 앱은 초기 모습 그대로일 수 있어요. 이미 있는 칸을 스토리가 추가할 때 게임이 어떻게 하는지는 아직 모르니 세이브 사본을 보관하세요."
 }

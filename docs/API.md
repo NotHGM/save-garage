@@ -1218,7 +1218,10 @@ edit with it goes up to its `maxStacks` in larger ledger chunks (experimental); 
 or `false` (HTTP 400 otherwise). A lower bank balance is always written and empties the stacks it no longer needs, so an
 edit without `stacks` brings a bank that is in stacks back within its own boxes. `"repair": true` on a bank change (`true`
 or `false`, bank only) also takes those Family Savings boxes and their money rows out of the bank once they are empty,
-so BuckMe's limit is the game's own again; with the same amount it changes nothing else. A money edit keeps the
+so BuckMe's limit is the game's own again; with the same amount it changes nothing else. `"tier": "gold"` on a bank change
+(1.69.0, `silver`, `gold` or `black`) first adds the bank's own money boxes the save is missing up to that BuckMe tier, so
+`newValue` can go up to that tier's `max`; the item's `tiers` lists the ones above its own as `{"tier", "max"}`. Two
+players did this on a PS5 (issues #499 and #774). A money edit keeps the
 save's money stats in step: a bank edit the character's `moneyownednowbank` (checking) and `moneyownednow` (cash plus
 checking), a Family Savings edit `moneyownednowsavings`, a bed stash edit any protagonist's `moneyownednowstash` that
 matches the old stash balance (moving their `moneyownednow` by as much), and a cash edit the character's own

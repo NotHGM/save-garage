@@ -5480,7 +5480,7 @@
   const rmKey = r => (r?.remove || []).map(p => `${p.owner}:${p.item}`).sort().join(',');
   const rcKey = r => [...(r?.all || [])].sort().join(',') + '/' + rmKey(r) + (r?.wornFix?.length ? '/wf:' + [...r.wornFix].sort().join(',') : '');    // Remove owned clothing ({all, remove, wornFix}), the same way
   const scKey = c => scCount(c) ? '/sc:' + [...c.bankRows].sort().join(',') : '';   // the unused bank rows out (1.57.1)
-  const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
+  const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue, c.tier, c.repair]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage) + (e?.restoreSafehouse ? '|house' : '')
     + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
@@ -5711,7 +5711,20 @@
     };
     // one card per balance: its name, what the save holds now, the amount box and Max; the bank's card is the big one,
     // with quick amounts and the safe maximum in one line
-    const card = x => {
+    // 1.69.0 (GitHub #774): the bank's money boxes of a higher BuckMe tier, added with this change ('tier' on the bank's
+    // money edit); the card then goes up to that tier's limit
+    const tierOpt = (x, key, on) => {
+      const more = (x.tiers || []).filter(t => t.max > x.max);
+      if (!more.length || x.stuck > 0 || extra(x) || (over(x) && !on)) return '';
+      return `<details class="mg3-over mg3-tier" data-keep="mg3Tier" ${on || S.keep.mg3Tier ? 'open' : ''}><summary>${ic('chevron-down')}<span>Need a higher BuckMe limit?</span></summary>
+        <div class="stacks-opt"><div class="row">${on ? `<span class="note">The BuckMe limit will be $${nf.format(on.max)}. Save edits to apply it.</span> <button class="btn small" data-act="bank-tier" data-key="${key}" data-to="${x.max}">Undo</button>`
+          : more.map(t => `<button class="btn small" data-act="bank-tier" data-key="${key}" data-tier="${esc(t.tier)}">Raise to $${nf.format(t.max)}</button>`).join('')}</div>
+        ${riskTag('reported')}
+        <span class="help">Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.</span></div></details>`;
+    };
+    const card = own => {
+      const picked = own.kind === 'bank' && (own.tiers || []).find(t => t.tier === d.money[`${own.inv}:${own.idx}`]?.tier && t.max > own.max);
+      const x = picked ? {...own, max: picked.max, maxStacks: Math.max(picked.max, own.maxStacks + picked.max - own.max)} : own;
       const key = `${x.inv}:${x.idx}`, exp = (x.kind === 'bank' || x.kind === 'pending') && x.maxStacks > x.max, main = x.kind === 'bank';
       // a pending queue already past the default cap (queued with the option before) keeps the option on, so an edit isn't cut back
       if (exp && x.kind === 'pending' && x.value > x.max) (d.stacksOn ??= {})[key] = true;
@@ -5730,7 +5743,7 @@
             attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>
           ${safe}
           <p class="mg3-wait">${ic('check')}<span>Changed. Press Save edits to keep it.</span></p>
-          ${exp ? stacksOpt(x, key, on) : ''}</section>`;
+          ${main ? tierOpt(own, key, picked) : ''}${exp ? stacksOpt(x, key, on) : ''}</section>`;
     };
     const order = ['bank', 'savings', 'pending', 'stash', 'cash'], rest = items.filter(x => x !== bank).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.inv - b.inv);
     const pend = items.find(x => x.kind === 'pending');
@@ -30934,7 +30947,7 @@
     ['Check for updates', [], 'update version new release automatically', {foot: '[data-act="update-check"], #update'}],
     // Edit: the sections, then what is inside them
     ['Money', [W_EDIT], 'cash bank savings dollars buckme rich', {tab: 'money'}],
-    ['Bank account', [W_EDIT, 'Money'], 'bank buckme limit allow more spendable max 2m million safe maximum disable raise insufficient funds not enough money stacks', {tab: 'money', find: 'Bank account'}],
+    ['Bank account', [W_EDIT, 'Money'], 'bank buckme limit tier gold silver premium black higher allow more spendable max 2m million safe maximum disable raise insufficient funds not enough money stacks', {tab: 'money', find: 'Bank account'}],
     ['Family Savings', [W_EDIT, 'Money'], 'savings family', {tab: 'money', find: 'Family Savings'}],
     ['Bed stash', [W_EDIT, 'Money'], 'stash safehouse cash hidden', {tab: 'money', find: 'Bed stash'}],
     ['BuckMe pending', [W_EDIT, 'Money'], 'pending deposits queued employer more than 100 million', {tab: 'money', find: 'BuckMe pending'}],
@@ -32967,16 +32980,16 @@
       const max = Number(el.max), min = Number(el.min);
       const bad = !same && (newValue === null || (el.max !== '' && newValue > max * (el.dataset.unit === 'ms' ? 3600000 : el.dataset.unit === 'distance' ? 1000 : 1)) || newValue < (Number.isFinite(min) ? min : 0));
       el.setAttribute('aria-invalid', bad ? 'true' : 'false');
-      if (bad) { delete d[bucket][key]; mark(cellEl, false, el); renderPending(); renderCounts(); return; }
+      if (bad) { const c = d[bucket][key]; if (kind === 'money' && c?.tier) c.newValue = c.value; else delete d[bucket][key]; mark(cellEl, false, el); renderPending(); renderCounts(); return; }
     }
-    const fix = kind === 'money' && repairOn(s.file, key);
-    if (same && !fix) delete d[bucket][key];
+    const fix = kind === 'money' && repairOn(s.file, key), tier = kind === 'money' && d.money[key]?.tier;
+    if (same && !fix && !tier) delete d[bucket][key];
     else {
-      const base = {value: orig, newValue: same ? orig : newValue, label: el.dataset.label || ''};
+      const base = {value: orig, newValue: same ? orig : newValue, label: tier ? 'Bank account (higher BuckMe limit)' : el.dataset.label || ''};
       d[bucket][key] = kind === 'stat'
         ? {group: el.dataset.group, row: +el.dataset.row, base: +el.dataset.base, qual: +el.dataset.qual, owner: +el.dataset.owner, ...base}
         : {inv: +el.dataset.inv, idx: +el.dataset.idx, ...base, ...(kind === 'money' && stacksOn(s.file, key) ? {stacks: true} : {}),
-           ...(fix ? {repair: true} : {})};
+           ...(fix ? {repair: true} : {}), ...(tier ? {tier} : {})};
     }
     mark(cellEl, !same, el);
     if (kind === 'stat') updateTotal(el);
@@ -33532,6 +33545,19 @@
         if (cur) { delete cur.repair; if (cur.newValue === cur.value) delete d.money[key]; }
       }
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
+    if (a === 'bank-tier') {       // GitHub #774: a higher BuckMe limit with this save's bank change, or without data-tier back to its own
+      const d = draftOf(S.slot), key = b.dataset.key, x = (slotOf(S.slot)?.items || []).find(i => `${i.inv}:${i.idx}` === key), cur = d.money[key];
+      if (!x) return;
+      if (b.dataset.tier) d.money[key] = {...(cur || {inv: x.inv, idx: x.idx, value: x.value, newValue: x.value}), label: 'Bank account (higher BuckMe limit)', tier: b.dataset.tier};
+      else if (cur) {
+        delete cur.tier; cur.label = 'Bank account';
+        if (!cur.stacks) cur.newValue = Math.min(cur.newValue, Math.max(x.max, x.value));       // an amount only that limit allowed
+        if (cur.newValue === cur.value && !cur.repair) delete d.money[key];
+      }
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      $('[data-act="bank-tier"]')?.focus({preventScroll: true});
       return;
     }
     if (a === 'unstack') {      // a bank past its own boxes, the rest in extra stacks: set it to what the boxes hold, stacks emptied

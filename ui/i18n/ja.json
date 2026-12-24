@@ -10850,5 +10850,10 @@
 "Not stuck: Moses’ list is closed in this save.": "止まっていません: このセーブでは Moses のリストは閉じています。",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "変更される内容: Moses のリスト (目標 1ED7DE6F) が閉じた扱いになり、進行中の仕事の一覧から外れます。クリア済みのセーブと同じ状態です。失敗した仕事は失敗のままです。車、売却、お金、ミッションは変わりません。",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "セーブを読み込んだら、マップからマーカーが消えたか確認してください。Moses のリストが終わるときにゲームがほかに何かするかはまだわからないので、前のセーブを残しておいてください。",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "実験的: コンソールではまだテストしていません。raphal1998 と StackTheFennec が GitHub で突き止めました。"
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "実験的: コンソールではまだテストしていません。raphal1998 と StackTheFennec が GitHub で突き止めました。",
+"Need a higher BuckMe limit?": "BuckMe の上限を上げたいですか？",
+"Raise to ${0}": "${0} に上げる",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "BuckMe の上限は ${0} になります。適用するには編集を保存してください。",
+"Bank account (higher BuckMe limit)": "銀行口座 (BuckMe の上限を引き上げ)",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "ストーリーの後半で BuckMe に追加されるお金の枠を先に追加します。銀行により多く入るようになり、店ですべて使えます。金額を変えるまでお金はそのままです。アプリの見た目は初期のままのことがあります。すでにある枠をストーリーが追加するときにゲームがどう動くかはまだわからないので、セーブのコピーを残しておいてください。"
 }

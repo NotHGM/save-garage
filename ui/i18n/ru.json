@@ -10850,5 +10850,10 @@
 "Not stuck: Moses’ list is closed in this save.": "Не застряло: список Мозеса в этом сохранении закрыт.",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "Что меняется: список Мозеса (цель 1ED7DE6F) отмечается закрытым и уходит из списка открытых заданий, как в завершённых сохранениях. Проваленное задание остаётся проваленным. Машины, продажи, деньги и миссии не меняются.",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "После загрузки сохранения: проверьте, исчезла ли метка с карты. Мы пока не знаем, делает ли игра что-то ещё, когда список Мозеса заканчивается, поэтому оставьте прежнее сохранение.",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Экспериментально: на консоли ещё не проверено. Разобрались raphal1998 и StackTheFennec на GitHub."
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Экспериментально: на консоли ещё не проверено. Разобрались raphal1998 и StackTheFennec на GitHub.",
+"Need a higher BuckMe limit?": "Нужен более высокий лимит BuckMe?",
+"Raise to ${0}": "Поднять до ${0}",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "Лимит BuckMe будет ${0}. Сохраните изменения, чтобы применить.",
+"Bank account (higher BuckMe limit)": "Банковский счёт (более высокий лимит BuckMe)",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "Добавляет денежные ячейки, которые BuckMe получает позже по сюжету: в банк помещается больше, и магазины могут тратить всё. Деньги не меняются, пока вы не измените сумму. Приложение может сохранить ранний вид. Мы пока не знаем, что делает игра, когда сюжет добавляет ячейку, которая у вас уже есть, поэтому сохраните копию сохранения."
 }

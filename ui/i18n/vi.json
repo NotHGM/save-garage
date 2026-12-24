@@ -10850,5 +10850,10 @@
 "Not stuck: Moses’ list is closed in this save.": "Không bị kẹt: danh sách của Moses đã đóng trong bản lưu này.",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "Những gì thay đổi: danh sách của Moses (mục tiêu 1ED7DE6F) được đánh dấu là đã đóng và rời khỏi danh sách việc đang mở, giống như trong các bản lưu đã hoàn thành. Việc thất bại vẫn là thất bại. Xe, lượt bán, tiền và nhiệm vụ không thay đổi.",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "Sau khi tải bản lưu: kiểm tra xem dấu trên bản đồ đã mất chưa. Chúng tôi chưa biết trò chơi có làm gì khác khi danh sách của Moses kết thúc hay không, nên hãy giữ bản lưu trước đó.",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Thử nghiệm: chưa được kiểm tra trên máy chơi game. raphal1998 và StackTheFennec đã tìm ra trên GitHub."
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "Thử nghiệm: chưa được kiểm tra trên máy chơi game. raphal1998 và StackTheFennec đã tìm ra trên GitHub.",
+"Need a higher BuckMe limit?": "Cần hạn mức BuckMe cao hơn?",
+"Raise to ${0}": "Nâng lên ${0}",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "Hạn mức BuckMe sẽ là ${0}. Lưu chỉnh sửa để áp dụng.",
+"Bank account (higher BuckMe limit)": "Tài khoản ngân hàng (hạn mức BuckMe cao hơn)",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "Thêm các ngăn tiền mà BuckMe nhận được ở phần sau của cốt truyện, nên ngân hàng chứa được nhiều hơn và cửa hàng có thể dùng hết. Tiền của bạn giữ nguyên cho đến khi bạn đổi số tiền. Ứng dụng có thể vẫn giữ giao diện ban đầu. Chúng tôi chưa biết trò chơi làm gì khi cốt truyện thêm một ngăn bạn đã có, nên hãy giữ một bản sao của bản lưu."
 }

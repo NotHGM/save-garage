@@ -10853,5 +10853,10 @@
 "Not stuck: Moses’ list is closed in this save.": "没有卡住：此存档中 Moses 的清单已经结束。",
 "What it changes: Moses’ list (objective 1ED7DE6F) is marked closed and leaves the list of open jobs, the way it looks in finished saves. A failed job stays failed. No car, sale, money or mission changes.": "会改动什么：Moses 的清单（目标 1ED7DE6F）会标记为已结束，并从进行中的任务列表中移除，与已完成的存档一致。失败的任务仍然是失败。车辆、出售记录、金钱和剧情任务都不会改变。",
 "After loading the save: check whether the marker is gone from the map. We don’t know yet whether the game does anything else when Moses’ list ends, so keep the save from before.": "加载存档后：看看地图上的标记是否消失。我们还不知道 Moses 的清单结束时游戏是否还会做别的事，所以请保留之前的存档。",
-"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "实验性：尚未在主机上测试。由 raphal1998 和 StackTheFennec 在 GitHub 上查明。"
+"Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.": "实验性：尚未在主机上测试。由 raphal1998 和 StackTheFennec 在 GitHub 上查明。",
+"Need a higher BuckMe limit?": "需要更高的 BuckMe 上限吗？",
+"Raise to ${0}": "提高到 ${0}",
+"The BuckMe limit will be ${0}. Save edits to apply it.": "BuckMe 上限将变为 ${0}。保存编辑即可生效。",
+"Bank account (higher BuckMe limit)": "银行账户（提高 BuckMe 上限）",
+"Adds the money boxes BuckMe gets later in the story, so your bank can hold more and shops can spend all of it. Your money stays as it is until you change the amount. The app can keep its early look. We don’t know yet what the game does when the story adds a box you already have, so keep a copy of your save.": "添加 BuckMe 在剧情后期才会获得的资金格，这样银行能存更多，商店也能全部花掉。在你修改金额之前，钱保持不变。应用可能仍是早期的外观。如果剧情之后要添加你已经有的资金格，我们还不知道游戏会怎么处理，所以请保留存档副本。"
 }
