@@ -2191,6 +2191,9 @@ Dolores. `GET /api/garage` has the state as `house`: `{owned, estateOn, house, r
 `burnt` (it can come back), `standing`, `chapter1` (not burnt yet), `story` (the story isn't finished) or `unknown`.
 Refused with `experimental_only`, `safehouse_story_not_finished`, `safehouse_not_restorable` or `safehouse_layout`; the
 same edit twice changes nothing. Not tested on a console by us. There is no undo but the save from before it.
+`"homes": ["motel", "bayside", "yhotel"]` in the same object opens the Starlet Motel, the Bayside Apartment and the Y Hotel
+too: each one's property, estate entry, place in Discovery and content tags (`HOMES`). `house.homes` of `GET /api/garage`
+says `open`, `shut` or `unknown` for each. Reported working by one player on an Xbox, with Jason's house back.
 
 **Models.** `model` is the 8-digit model hash (joaat of the model name) of one of the 334 models in
 `garagedata.MODELS` (the research catalogue). Each has a tag: `garage_seen` (172: its class, cars, SUVs, pickups, vans,

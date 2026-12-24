@@ -228,6 +228,14 @@ class Page(unittest.TestCase):
         off = self.APP[self.APP.index('  function gaExpOff(file) {'):]
         self.assertIn('delete draftOf(file).restoreSafehouse;', off[:off.index('\n  }\n')])
 
+    def test_the_other_homes_match_the_engine(self):
+        i = self.APP.index('  const GA_HOMES = [')
+        line = self.APP[i:self.APP.index('\n', i)]
+        for home, h in safehouse.HOMES.items():
+            self.assertIn("['%s', '%08x', '%s" % (home, h['property'], h['name']), line)
+        self.assertEqual(line.count("['"), len(safehouse.HOMES))
+        self.assertIn('|| el.dataset.gaHome !== undefined ||', self.APP)      # the boxes reach the garage's change handler
+
     def test_every_refusal_has_its_words(self):
         for code in ('not_restorable', 'story_not_finished', 'layout'):
             self.assertIn('    save_safehouse_%s: ' % code, self.APP)
@@ -241,6 +249,46 @@ class ReadSynthetic(unittest.TestCase):
         self.assertFalse(r['restorable'])                       # wrong shape to restore (no property_storage)
 
 
+class OtherHomes(unittest.TestCase):
+    """The motel, Bayside and the Y Hotel (sloth_00787's recipe): the tags and the place in Discovery."""
+
+    def save(self, tags, places=(0x4fdf20e8,)):
+        sp = safehouse.sp
+        return synth.container([
+            (sp.SEC_TAGS, synth.code_section(sp.SEC_TAGS, {sp.K_ACTIVE_TAGS: [tag(h) for h in tags]})),
+            (safehouse.SEC_DISC, synth.code_section(safehouse.SEC_DISC, {
+                safehouse.K_DISCOVERED: [{'$data': '0x%08x' % h} for h in places], '$0x713b0597': []}))])
+
+    def test_exactly_the_tags(self):
+        for home, h in safehouse.HOMES.items():
+            with self.subTest(home=home):
+                b = self.save((0x292a4d8a,) + h['out'] + (0x0a60b3b1,))
+                out, plan = safehouse._open_home(b, home)
+                s = fl.Save(out)
+                self.assertEqual(safehouse.sp._tag_ids(s), [0x292a4d8a, 0x0a60b3b1] + list(h['in']))
+                self.assertEqual(safehouse._discovered(s.text(safehouse.SEC_DISC))[2], [0x4fdf20e8, h['place']])
+                self.assertEqual(plan, {'tagsOut': list(h['out']), 'tagsIn': list(h['in']), 'place': True})
+                again, plan = safehouse._open_home(out, home)
+                self.assertEqual(again, out)
+                self.assertFalse(any(plan.values()))
+
+    def test_no_home_undoes_another(self):
+        out = [x for h in safehouse.HOMES.values() for x in h['out']] + list(safehouse.TAGS_OUT)
+        into = [x for h in safehouse.HOMES.values() for x in h['in']] + list(safehouse.TAGS_IN)
+        self.assertFalse(set(out) & set(into))
+        self.assertEqual(len(out), len(set(out)))
+        self.assertIn(0x35c1167e, safehouse.TAGS_OUT)           # the Chapter 3 tag shuts the motel and burns the house
+
+    def test_refused(self):
+        for bad in ('motel', ['motel', 'motel'], ['penthouse'], [1], None):
+            with self.assertRaises(fl.FeatureError) as e:
+                safehouse.apply(save_with_estate([(ESTATE, 0, 1)]), {'experimental': True, 'homes': bad})
+            self.assertEqual(str(e.exception), 'bad_request')
+        with self.assertRaises(fl.FeatureError) as e:           # a tag twice: not the way the game writes the list
+            safehouse._open_home(self.save((0x6438779e, 0x6438779e)), 'yhotel')
+        self.assertEqual(str(e.exception), 'safehouse_layout')
+
+
 @unittest.skipUnless(os.path.exists(POST), 'owner corpus save absent')
 class ReferenceSaves(unittest.TestCase):
     def setUp(self):
@@ -248,11 +296,12 @@ class ReferenceSaves(unittest.TestCase):
             self.post = fh.read()
 
     def test_restore_owns_property_and_switches_estate_on(self):
+        shut = {'motel': 'shut', 'bayside': 'shut', 'yhotel': 'shut'}
         self.assertEqual(safehouse.read(self.post), {'owned': False, 'estateOn': False, 'house': 'burnt',
-                                                     'restorable': True, 'alreadyRestored': False})
+                                                     'restorable': True, 'alreadyRestored': False, 'homes': shut})
         out, log = safehouse.apply(self.post, {'experimental': True})
         self.assertEqual(safehouse.read(out), {'owned': True, 'estateOn': True, 'house': 'standing',
-                                               'restorable': True, 'alreadyRestored': True})
+                                               'restorable': True, 'alreadyRestored': True, 'homes': shut})
         # the give reports the property, the estate switch and the house, and says what stays wrong
         steps = [x['step'] for x in log]
         self.assertIn('estate', steps)
@@ -284,6 +333,33 @@ class ReferenceSaves(unittest.TestCase):
         with self.assertRaises(fl.FeatureError) as e:
             safehouse.apply(b, {'experimental': True})
         self.assertEqual(str(e.exception), 'safehouse_story_not_finished')
+
+    def test_all_four_homes(self):
+        import garage
+        every = list(safehouse.HOMES)
+        out, log = safehouse.apply(self.post, {'experimental': True, 'homes': every})
+        self.assertEqual(safehouse.read(out)['homes'], dict.fromkeys(every, 'open'))
+        self.assertTrue(safehouse.read(out)['alreadyRestored'])
+        self.assertEqual([x['home'] for x in log if x['step'] == 'home'], every)
+        self.assertIsNone(garage.read(out)['problem'])
+        self.assertEqual(safehouse.apply(out, {'experimental': True, 'homes': every}), (out, []))
+        # Jason's house first and the others in a later edit give the same save
+        one, _ = safehouse.apply(self.post, {'experimental': True})
+        self.assertEqual(safehouse.apply(one, {'experimental': True, 'homes': every})[0], out)
+        a, b = fl.Save(self.post), fl.Save(out)
+        self.assertEqual({e[0] for e, x, y in zip(a.ents, a.secs, b.secs) if x != y},
+                         {safehouse.SEC_INV, safehouse.SEC_ESTATE, safehouse.SEC_DISC, safehouse.sp.SEC_TAGS, safehouse.sp.SEC_FLOW,
+                          safehouse.SEC_BLOCK})
+
+    def test_the_other_pages_read_the_same_story_with_all_homes(self):
+        import missions
+        import sidemissions
+        import socialposts
+        import storyfixes
+        out, _ = safehouse.apply(self.post, {'experimental': True, 'homes': list(safehouse.HOMES)})
+        for m in (missions, sidemissions, socialposts, storyfixes):
+            with self.subTest(m=m.__name__):
+                self.assertEqual(m.read(out), m.read(self.post))
 
     def test_no_corruption_round_trip_and_problem_none(self):
         import garage
