@@ -1311,6 +1311,14 @@ for _p in PRESETS.values():
 WORN_KITS = CW_LOOK | {k for p in PRESETS.values() if not p.get('cw') for k, _ in p.get('worn') or []} | {
     k for p in PRESETS.values() if p.get('community') for g in GROUPS for k, _ in p[g] if k not in C.OWN[p['who']]} | (
     PIECE_KITS) | {k for ks in LEGACY.values() for k in ks}   # 1.60.0: Kodak's chain; the 1.59.1 Niko Bellic's kits
+# 1.69.0: the order a working save's game holds a look's entries in, worn or not, outside entries 12-21 (SARC0007, the
+# only game-drawn Vicki save on hand). 'after' and 'looked' (charlooksworn.py) lost it: the skin (3f39c350) and body
+# b6eb5ca8, which that save has before the decals 9349b1d7 and 56c8472f, were written after them. Players (Discord,
+# "Sunburnt and Vicki Tattoo Fix", 14 to 24 December 2026) got her skin without her tattoos, or, with another hair
+# written over her, which took the entries of 'looked' out, her tattoos on a sunburnt skin. Not tested on a console yet.
+CW_ORDER = {'vicki': ('9187134f', '9c73231c', '0a4780c5', 'c16b785b', '535c3858', '01f83d44', '4a8df156', '55bc168d',
+                      '3845e72b', '103632d5', '4ddc4266', 'd7ecebfc', 'a18db6f1', 'c05b9e31', 'ce4dee0e', '85de0416',
+                      'b6eb5ca8', '3f39c350', '9349b1d7', '56c8472f', 'c4f3abea')}
 _ZRANK, _ARANK = {}, {}                                   # a CW kit's place in the cache: zone 12-21 or past 22
 for _d in CW.LOOKS.values():
     for _i, _k in enumerate(_d['zone']):
@@ -2346,9 +2354,10 @@ def cache_for(entries, worn, who='lucia', look=None, gone=(), cache=None):
         return _cache_seq(entries, zone, after, src, gone, cache)
     # the places of the working save these kits come from (looks share kits: Valentina wears Mandy's hands and lashes)
     d = max(CW.LOOKS.values(), key=lambda d: len(set(d['zone'] + d['after']) & set(ours)), default=None)
+    order = next((CW_ORDER[i] for i, x in CW.LOOKS.items() if x is d and i in CW_ORDER and d['zone'][0] in ours), ())
     if d and set(ours) <= set(CW_CACHE):                  # a working save's look: as before (1.57.0)
         zr = {k: i for i, k in enumerate(d['zone'])}
-        ar = {k: i for i, k in enumerate(d['after'])}
+        ar = {k: i for i, k in enumerate(order or d['after'])}
         inzone = lambda k: k in zr if k in zr or k in ar else k in _ZRANK  # noqa: E731
         zone = sorted((k for k in ours if inzone(k)), key=lambda k: (zr.get(k, 99), _ZRANK.get(k, 99)))
         after = sorted((k for k in ours if not inzone(k)), key=lambda k: (ar.get(k, 99), _ARANK.get(k, 99)))
@@ -2359,7 +2368,10 @@ def cache_for(entries, worn, who='lucia', look=None, gone=(), cache=None):
         # 1.69.0 (GitHub #636): the clothes of a custom hash come before the look's decals and tattoos, the order a write
         # of the clothes and then of the look gives. On a PS5 what came past entry 22 wasn't drawn: a look keeps showing
         # without a decal there, but not a pair of trousers.
-        after = sorted((k for k in ours if ROLES.get(k) not in zr), key=lambda k: (not _garment(k), rank(k)))
+        # with a custom hash on a working save's look, the look's own pieces keep their order and the rest comes behind
+        ar = {k: i for i, k in enumerate(order)}
+        after = sorted((k for k in ours if ROLES.get(k) not in zr),
+                       key=lambda k: (not _garment(k), ar.get(k, len(ar)), rank(k)))
     return _cache_seq(entries, zone, after, src, gone, cache)
 
 

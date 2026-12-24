@@ -66,7 +66,7 @@ NOW_WARN = 'Written without the game’s drawing data'
 CONFIRMED = {
     ('mandy', None): 'd322b0999ed014bd', ('mandy', 'face'): '0f01492ec04a7007', ('mandy', 'hair'): '89f8a360df0e8842',
     ('mandy', 'body'): '9ac7d20d504baf84', ('mandy', 'outfit'): 'b0b1fdf5a9758f6d',
-    ('vicki', None): 'dcabbac77d96fad5', ('vicki', 'face'): '99cd69239ab7a2b6', ('vicki', 'hair'): '76ee31c3d193036b',
+    ('vicki', None): 'cde9fe7eae602029', ('vicki', 'face'): 'f219398d2e2bb697', ('vicki', 'hair'): '76ee31c3d193036b',
     ('vicki', 'body'): '9c37e0114c1a5b1f', ('vicki', 'outfit'): '07be4935edeb7de8',   # 1.63.0 vicki1to1 + 1.63.1 vickibody: body + whole
     ('tal_sr', None): '9a4c9eb2bbabf3b6', ('tal_sr', 'face'): '0c8c1e05259d5752', ('tal_sr', 'hair'): 'c5e2f2279c2c8c99',
     ('tal_sr', 'body'): '7651e12722f1d3b3', ('tal_sr', 'outfit'): '3530c040212e9442',
@@ -146,7 +146,9 @@ class OwnSkin(unittest.TestCase):
         1.64.0 (vickihair-164, commit d21325b2) moved the Vicki whole-look and hair hashes once more, this time back:
         the 1.62.0 tint-255 theory was wrong, so HAIR_TINT is now empty and the bun 49ac91c5 is written at its own
         tint 0 again, byte-identical to SARC0007. whole a943e3983d836ea4 -> dcabbac77d96fad5, hair
-        37fedc72198f2586 -> 76ee31c3d193036b; face, body and outfit stand."""
+        37fedc72198f2586 -> 76ee31c3d193036b; face, body and outfit stand.
+        1.69.0 (charlooks.CW_ORDER) moved the Vicki whole-look and face hashes: the same cache entries, those past entry
+        22 now in SARC0007's order (her skin before her tattoos). hair, body and outfit stand."""
         b = MS.save()
         own = L.read(b)['characters']['lucia']['own']
         for (pid, part), want in sorted(CONFIRMED.items(), key=str):

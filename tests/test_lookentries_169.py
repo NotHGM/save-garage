@@ -51,6 +51,16 @@ class Entries(unittest.TestCase):
         self.assertLessEqual(body, set(entries(out)))
         self.assertFalse(hair & set(entries(out)))                  # the entries of the hair go with the hair
 
+    def test_vicki_in_the_working_saves_order(self):
+        """Her skin and body entries come before her tattoos, as the one game-drawn save holds them; written after them
+        players got the skin without the tattoos."""
+        for c in ({'preset': 'vicki'}, {'preset': 'vicki', 'custom': TATTOO}, {'preset': 'vicki', 'parts': ['face', 'body']},
+                  {'preset': 'vicki', 'parts': ['face', 'body'], 'hairFrom': 'mandy'}):
+            ids = entries(CL.go(self.own, 'lucia', **c)[0])[L.CACHE_A + L.CACHE_B + 1:]
+            order = [k for k in L.CW_ORDER['vicki'] if k in ids]
+            self.assertEqual([k for k in ids if k in L.CW_ORDER['vicki']], order, c)
+            self.assertLess(ids.index('3f39c350'), ids.index('9349b1d7'))
+
     def test_a_whole_look_or_her_own_leaves_none(self):
         b, _ = CL.go(self.own, 'lucia', preset='vicki')
         self.assertEqual(entries(CL.go(b, 'lucia', preset='mandy')[0]), entries(CL.go(self.own, 'lucia', preset='mandy')[0]))
