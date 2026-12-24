@@ -10920,5 +10920,10 @@
 "Jason gets the face of {0}": "Jason получит лицо: {0}",
 "The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "Облики объединены: карточка вверху показывает, что от кого взято. Они запишутся при сохранении.",
 "Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "Хочешь к этому облику лицо или волосы другого человека? Найди его в списке и нажми «Только лицо» или «Только волосы».",
-"a tattoo (add it under Custom hash if you want it)": "татуировка (добавь её в разделе «Пользовательский хеш», если нужна)"
+"a tattoo (add it under Custom hash if you want it)": "татуировка (добавь её в разделе «Пользовательский хеш», если нужна)",
+"Renew the PS5’s save details when I edit a save": "Обновлять сведения PS5 о сохранении, когда я его редактирую",
+"A save you edit from now on gets a new save date, save count and revision, as when the game saves.": "Сохранение, которое вы отредактируете с этого момента, получит новые дату сохранения, число сохранений и ревизию, как при сохранении самой игрой.",
+"It may stop CE-107174-0 with a PS Plus cloud copy.": "Это может предотвратить ошибку CE-107174-0 с облачной копией PS Plus.",
+"Only one player has tested it on a PS5 so far, so keep a backup.": "Пока на PS5 это проверил только один игрок, поэтому храните резервную копию.",
+"While this is on, the check above also finds saves that were edited without it.": "Пока это включено, проверка выше находит и сохранения, отредактированные без этой функции."
 }

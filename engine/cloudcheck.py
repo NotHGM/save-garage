@@ -15,7 +15,7 @@ WHAT A SEND-BACK BEFORE 1.49.0 OR 1.50.0 COULD LEAVE BEHIND, SLOT BY SLOT
   * oversized: an image bigger than the game's own for its kind (a manual save 8 MiB, the Autosave 20 MiB). Save
     Garage never changes an image's size; an oversized one came from somewhere else (another editor, or GarlicSaves
     before the size check), and only its param.sfo can be made to match it.
-  * stale_revision (fixed in 1.69.0, encsave.fresh_revision): the save inside is newer than its param.sfo says. An edit
+  * stale_revision (1.69.0, only looked for while encsave.fresh_revision_on, Experimental): the save inside is newer than its param.sfo says. An edit
     dated the save and left param.sfo's time, commit count and revision as the game wrote them before, which a game
     write never does. The likeliest cause of CE-107174-0; a re-pack renews them.
   A whole cloud copy is about the sum of its images: the Autosave (20 MiB) and up to 15 manual saves (8 MiB each), so

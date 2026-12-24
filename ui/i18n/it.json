@@ -10920,5 +10920,10 @@
 "Jason gets the face of {0}": "Jason riceve il viso di {0}",
 "The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "Gli aspetti sono combinati: la scheda in alto mostra cosa viene da chi. Vengono scritti quando salvi.",
 "Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "Vuoi il viso o i capelli di un’altra persona con questo aspetto? Cercala nella lista e premi Solo il viso o Solo i capelli.",
-"a tattoo (add it under Custom hash if you want it)": "un tatuaggio (aggiungilo in Hash personalizzato se lo vuoi)"
+"a tattoo (add it under Custom hash if you want it)": "un tatuaggio (aggiungilo in Hash personalizzato se lo vuoi)",
+"Renew the PS5’s save details when I edit a save": "Rinnova i dati della PS5 sul salvataggio quando lo modifico",
+"A save you edit from now on gets a new save date, save count and revision, as when the game saves.": "Un salvataggio che modifichi da ora in poi riceve una nuova data, un nuovo numero di salvataggi e una nuova revisione, come quando salva il gioco.",
+"It may stop CE-107174-0 with a PS Plus cloud copy.": "Può evitare l’errore CE-107174-0 con una copia nel cloud di PS Plus.",
+"Only one player has tested it on a PS5 so far, so keep a backup.": "Finora l’ha provato solo un giocatore su una PS5, quindi conserva un backup.",
+"While this is on, the check above also finds saves that were edited without it.": "Finché è attivo, il controllo qui sopra trova anche i salvataggi modificati senza questa opzione."
 }

@@ -85,6 +85,7 @@ DT_ANNOUNCE = MAC or DT_PORTS['discovery'] != 1006 or os.environ.get('SAVEGARAGE
 # each announcement is a datagram to every port the PS5 may search from, every other second, which a security suite or
 # a router may take for a port scan. A Mac, a phone and Linux are as before (DT_ANNOUNCE_AFTER 0: no switch).
 DT_ANNOUNCE_AFTER = 10 if os.name == 'nt' and not DT_ANNOUNCE else 0
+FRESH_REVISION_SETTING = 'freshRevision'     # #319: edited saves get new PS5 save details (Experimental, off by default)
 REACH_OUT_SETTING = 'reachOut'
 # oldmacports-161 (GitHub #374): a Mac older than 10.14, where only root may bind the PS5's ports (1004 to 1006), and
 # Save Garage isn't root: the pairing's and the send-back's permission cards say so (state.oldMacPorts)
@@ -6628,8 +6629,25 @@ def date_edited(mod, name):
     return when
 
 
+def fresh_revision_state():
+    """state.freshRevision for the page: {'on', 'forced' (SAVEGARAGE_FRESH_REVISION decides, not the switch)}."""
+    return {'on': encsave.fresh_revision_on(), 'forced': encsave.fresh_revision_env() is not None}
+
+
+def set_fresh_revision(body):
+    """POST /api/freshrevision/settings: {"on": true | false}. Off is the default, so off removes the entry."""
+    on = body.get('on')
+    if not isinstance(on, bool):
+        raise ValueError('on must be true or false')
+    if on:
+        save_config(**{FRESH_REVISION_SETTING: True})
+    else:
+        save_config(remove=(FRESH_REVISION_SETTING,))
+    return fresh_revision_state()
+
+
 def fresh_revision(mod, name, when):
-    """1.58.0, on by default since 1.69.0 (SAVEGARAGE_FRESH_REVISION=0 turns it off; cloudsize-158, #218, #319): the
+    """1.58.0, Experimental, only with the player's switch on (1.69.0, fresh_revision_state; cloudsize-158, #218, #319): the
     edited save's param.sfo given a new SAVEDATA_REVISION, its PARAMS time when (date_edited's, else now) and its commit
     count one more, as a game save gives it (encsave.refresh_revision). Without it a send-back keeps the revision of the
     save it was made from with other contents, which may be why a PS Plus cloud copy made after it won't download back
@@ -9466,6 +9484,7 @@ def public_state(polling=False):
         s['awake'] = AWAKE.active()                     # awake-161: the computer is kept from sleeping for a job now
         s['saveLine'] = line_state()
         s['reachOut'] = reach_out_state()
+        s['freshRevision'] = fresh_revision_state()
         s['oldMacPorts'] = OLD_MAC_PORTS                  # #374: macOS before 10.14, not root: the ports need admin rights
         fo = failover_state()
         if fo is not None:
@@ -10260,6 +10279,7 @@ def vodka_write(body):
 # the same size the player copies back over the original, with the game closed. Nothing is sent to the PS5.
 # The /api/local-enc/ endpoints answer this computer only, as every /api/local- endpoint does (H._local_only).
 import encsave
+encsave.fresh_revision_setting = lambda: CFG.get(FRESH_REVISION_SETTING) is True
 
 ENC_DIR = 'encrypted'                        # in a decrypted-edits session: what the export needs
 ENC_TRANSIENT = ('work', 'export')           # not carried over when the save is opened again
@@ -11578,6 +11598,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, set_queue_wait(body))
             if path == '/api/reachout/settings':       # GitHub #333, Windows: {"on": true | false} (off by default)
                 return self._send(200, set_reach_out(body))
+            if path == '/api/freshrevision/settings':  # GitHub #319, Experimental: {"on": true | false} (off by default)
+                return self._send(200, set_fresh_revision(body))
             if path == '/api/line/settings':           # the Save Garage line: {"on": true | false} (off by default)
                 return self._send(200, set_line(body))
             if path == '/api/line/skip':               # "Don't wait": leave the line, something else does the job

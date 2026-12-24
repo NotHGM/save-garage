@@ -10920,5 +10920,10 @@
 "Jason gets the face of {0}": "سيحصل Jason على وجه {0}",
 "The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "تم دمج المظاهر: تعرض البطاقة في الأعلى ما يأتي من كل شخص. تُكتب عند الحفظ.",
 "Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "هل تريد وجه شخص آخر أو شعره مع هذا المظهر؟ ابحث عنه في القائمة واضغط على الوجه فقط أو الشعر فقط.",
-"a tattoo (add it under Custom hash if you want it)": "وشم (أضفه ضمن قيمة تجزئة مخصّصة إن أردته)"
+"a tattoo (add it under Custom hash if you want it)": "وشم (أضفه ضمن قيمة تجزئة مخصّصة إن أردته)",
+"Renew the PS5’s save details when I edit a save": "جدّد بيانات PS5 عن ملف الحفظ عندما أعدّله",
+"A save you edit from now on gets a new save date, save count and revision, as when the game saves.": "يحصل ملف الحفظ الذي تعدّله من الآن فصاعدًا على تاريخ حفظ وعدد مرات حفظ ومراجعة جديدة، كما يحدث عندما تحفظ اللعبة.",
+"It may stop CE-107174-0 with a PS Plus cloud copy.": "قد يمنع ذلك الخطأ CE-107174-0 مع نسخة PS Plus السحابية.",
+"Only one player has tested it on a PS5 so far, so keep a backup.": "لم يختبره على PS5 حتى الآن سوى لاعب واحد، لذا احتفظ بنسخة احتياطية.",
+"While this is on, the check above also finds saves that were edited without it.": "أثناء تشغيل هذا الخيار، يعثر الفحص أعلاه أيضًا على ملفات الحفظ التي عُدّلت بدونه."
 }

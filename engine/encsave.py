@@ -745,8 +745,9 @@ def check_allocation_result(path, report):
 # a send-back fails to download back (CE-107174-0) and a re-save in the game (a new revision) fixes it for two players,
 # so a cloud service that knows a save by its revision is the likeliest reason, but not proven. fresh_revision gives
 # an edited save what a game write gives it, and anything not laid out as above is left as it is.
-# 1.69.0 (SKFU: saves edited with Save Garage "have trouble with metadata after"): on by default; until then only with
-# SAVEGARAGE_FRESH_REVISION=1, and now off with 0. FaissK (#319) sent a save back with it on 1.61.0: it loaded, and PS
+# 1.69.0 (SKFU: saves edited with Save Garage "have trouble with metadata after"): a switch on the page, Experimental and
+# off until the player turns it on (app.fresh_revision_state); SAVEGARAGE_FRESH_REVISION=1 or 0 decides instead of it.
+# FaissK (#319) sent a save back with it on 1.61.0: it loaded, and PS
 # Plus took and gave back its cloud copy, which it had refused before. Since 1.52.0 an edited save's container is dated
 # now (newer_chives) while its param.sfo kept the old time, which no game-written save has: in all 35 manual saves the
 # game wrote that we have the two times are within REVISION_SLACK, and an Autosave's param.sfo is always the later one;
@@ -759,8 +760,19 @@ REVISION_LAG = 1000000                           # 0.1 s: the revision's time is
 REVISION_SLACK = 5                               # seconds a revision's time may be from PARAMS' and still be read
 
 
+def fresh_revision_env():
+    """What SAVEGARAGE_FRESH_REVISION says: True (1), False (0), or None (not set: the player's switch decides)."""
+    return {'1': True, '0': False}.get(os.environ.get(FRESH_REVISION_ENV, '').strip())
+
+
+def fresh_revision_setting():
+    """The player's switch (app.py puts its own here); without the app, off."""
+    return False
+
+
 def fresh_revision_on():
-    return os.environ.get(FRESH_REVISION_ENV, '').strip() != '0'
+    forced = fresh_revision_env()
+    return forced if forced is not None else bool(fresh_revision_setting())
 
 
 def _sfo_value(sfo, name, length):
@@ -847,7 +859,7 @@ def fresh_revision(sfo, now=None, rand=os.urandom):
 
 def refresh_revision(top, now=None):
     """fresh_revision on the folder top's sce_sys/param.sfo (a copy about to be encrypted, never a source kept for Undo),
-    written whole, unless SAVEGARAGE_FRESH_REVISION=0. Returns fresh_revision's info, or None when it is off, the folder
+    written whole, when fresh_revision_on. Returns fresh_revision's info, or None when it is off, the folder
     has no param.sfo or its revision isn't laid out as the PS5 writes it (left as it is)."""
     if not fresh_revision_on():
         return None
@@ -864,10 +876,10 @@ def refresh_revision(top, now=None):
 
 
 def revision_line(name, info):
-    """The job log's line for refresh_revision: times and counts only, never the revision (its node is the console's ID)."""
+    """The job log's line for refresh_revision (Experimental): times and counts only, never the revision (its node is the console's ID)."""
     if not info:
         return 'Save revision of %s: kept as it was (param.sfo has no revision the PS5 wrote).' % name
-    return 'Save revision of %s: a new one, as a game save makes: saved %s -> %s, commit %d -> %d.' % (
+    return 'Save revision of %s: a new one, as a game save makes (Experimental): saved %s -> %s, commit %d -> %d.' % (
         name, _utc(info['old']['mtime']), _utc(info['new']['mtime']), info['old']['commits'], info['new']['commits'])
 
 
@@ -880,7 +892,7 @@ def build_workspace(source, image, jsav, account, work, now=None):
     keystone and icon0.png, chives.json, chives.dat), copied into work/ws/<image>, with the save file replaced by jsav,
     chives.dat's header made the newest (newer_chives) and its file given room for jsav packed (roomy_chives), its
     param.sfo made to declare the image's own size (normalize_allocation), and, when account isn't the one param.sfo
-    names, param.sfo's ACCOUNT_ID set to it; unless SAVEGARAGE_FRESH_REVISION=0 a new revision dated as the
+    names, param.sfo's ACCOUNT_ID set to it; with fresh_revision_on (Experimental) a new revision dated as the
     header (refresh_revision). Zipped as app.encrypt_and_import zips a send-back: entries under "<image>/".
     Returns (zip path, {'time': the new header time, 'account', 'accountChanged', 'allocation': normalize_allocation's
     report, for check_allocation_result, and 'revision', refresh_revision's info, when it gave one})."""

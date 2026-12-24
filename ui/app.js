@@ -30278,7 +30278,7 @@
           ${x.imageBytes && x.imageBytes !== x.normalBytes ? `<span class="note">Image ${esc(cloudMb(x.imageBytes))}, the game’s own ${esc(cloudMb(x.normalBytes))}.</span>` : ''}</li>`).join('')}</ul>` : '';
       const n = r.fixable;
       const fix = n ? `<details class="other-save cloud-why" data-keep="cloudWhy" ${S.keep.cloudWhy ? 'open' : ''}><summary>${ic('chevron-down')}What a re-pack does</summary>
-          <p>Each save marked above is encrypted again from this download, unchanged: your progress in it stays exactly as it is. It gets room to stay compressed (the 1.49.0 fix) and a param.sfo that matches its image (the 1.50.0 fix). Its save date, save count and revision are renewed too, as when the game saves. Then send your saves back as usual: delete the GTA VI save on the PS5 and click Send save to PS5. The other saves go back exactly as downloaded. When the PS5 has them, upload to PS Plus again so the cloud copy is replaced.</p>${total}</details>
+          <p>Each save marked above is encrypted again from this download, unchanged: your progress in it stays exactly as it is. It gets room to stay compressed (the 1.49.0 fix) and a param.sfo that matches its image (the 1.50.0 fix).${st.freshRevision?.on ? ' Its save date, save count and revision are renewed too, as when the game saves.' : ''} Then send your saves back as usual: delete the GTA VI save on the PS5 and click Send save to PS5. The other saves go back exactly as downloaded. When the PS5 has them, upload to PS Plus again so the cloud copy is replaced.</p>${total}</details>
         <div class="row"><button class="btn" type="button" data-act="cloud-fix" ${busy ? 'disabled' : ''}>${ic('refresh')}${n === 1 ? 'Re-pack 1 save' : `Re-pack ${nf.format(n)} saves`}</button></div>` : '';
       const clean = !r.flagged ? `<p class="callout ok" role="status">${r.slots.length === 1 ? 'No cloud problems found in the save of this download.' : `No cloud problems found in the ${nf.format(r.slots.length)} saves of this download.`}</p>` : '';
       // 1.56.0: a save is decrypted when it is opened, and only a decrypted save can be checked
@@ -30286,8 +30286,11 @@
       body = clean + list + waiting + (n ? '' : total) + fix;
     }
     host.innerHTML = `<section class="panel cloud-check" aria-labelledby="cloud-h">${head}${body}
-      <div class="row"><button class="btn small quiet" type="button" data-act="cloud-check" ${C.busy || busy ? 'disabled' : ''}>${ic('search')}Check my saves again</button></div>${jobBox('repack')}</section>`;  renderJob();
+      <div class="row"><button class="btn small quiet" type="button" data-act="cloud-check" ${C.busy || busy ? 'disabled' : ''}>${ic('search')}Check my saves again</button></div>${freshSwitch(st)}${jobBox('repack')}</section>`;  renderJob();
   }
+  // #319, Experimental and off by default (state.freshRevision, encsave.fresh_revision): one player's PS5 test so far
+  const freshSwitch = st => `<div class="opt"><label class="toggle small exp-switch"><input type="checkbox" role="switch" data-act="fresh-revision" aria-describedby="fresh-help" ${st.freshRevision?.on ? 'checked' : ''} ${running() || st.freshRevision?.forced ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> <span>Renew the PS5’s save details when I edit a save</span></label> ${riskTag('ps5Player')}
+          <p class="help" id="fresh-help">A save you edit from now on gets a new save date, save count and revision, as when the game saves. It may stop CE-107174-0 with a PS Plus cloud copy. Only one player has tested it on a PS5 so far, so keep a backup. While this is on, the check above also finds saves that were edited without it.</p></div>`;
   const CLOUD_HOST = '<div data-cloud-check></div>';
   // Earlier clothing edits that aren't on the PS5 (wardrobecheck.py, 1.52.0; scaryie: "wardrobe not loading in any
   // saves", Unlock all clothing done, then a save without it loaded). Asked once a download; said only when no save of
@@ -33300,6 +33303,12 @@
       const on = b.checked;
       api('/api/reachout/settings', {on}).then(v => { if (S.state) S.state.reachOut = v; })
         .catch(e => { b.checked = !on; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
+      return;
+    }
+    if (a === 'fresh-revision') {               // #319, Experimental: saved in data/config.json as freshRevision (true only)
+      const on = b.checked;
+      api('/api/freshrevision/settings', {on}).then(v => { if (S.state) S.state.freshRevision = v; cloudMount(true); })
+        .catch(e => { b.checked = !on; problemToast(e, {title: PB_SETTING}); });
       return;
     }
     if (a === 'end-send-tool') {                // portleft-160: the port_in_use card: end Save Garage's own earlier send, send again

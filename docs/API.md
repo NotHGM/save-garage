@@ -103,6 +103,7 @@ The whole app state, polled about once a second by the UI.
   "queueWait": {"on": true, "minutes": null, "default": null},
   "awake": true,
   "saveLine": {"on": false, "available": true, "forced": false, "needsQueueWait": false},
+  "freshRevision": {"on": false, "forced": false},
   "reachOut": {"available": false, "on": false, "after": 0}
 }
 ```
@@ -236,9 +237,10 @@ slot, so `sizeLimit` is `null` for them.
 
 `editedAt` (1.52.0) is set when Save edits has encrypted the save: the time its game header was given then
 (app.date_edited, encsave.newer_chives), so the game lists the edited save as its newest. Before 1.52.0 an edited save
-kept the time of the save it was made from, and the game took it as older than any save it wrote after it. Since 1.69.0
-its param.sfo gets the same time in PARAMS, a new SAVEDATA_REVISION and one more commit, as a game save gives it
-(encsave.fresh_revision; `SAVEGARAGE_FRESH_REVISION=0` in the environment turns it off). A file put into a save
+kept the time of the save it was made from, and the game took it as older than any save it wrote after it. With
+"Renew the PS5's save details" on (1.69.0, Experimental, off by default: `/api/freshrevision/settings`), its param.sfo
+gets the same time in PARAMS, a new SAVEDATA_REVISION and one more commit, as a game save gives it
+(encsave.fresh_revision; `SAVEGARAGE_FRESH_REVISION=1` or `0` in the environment decides instead of the switch). A file put into a save
 (`/api/recover-slot`) and a re-pack (`/api/cloud-fix`, which keeps the save's own time) get this too.
 
 Decrypt on demand (1.56.0). A download decrypts one save, the one the page opens first (the Autosave, else the highest
@@ -763,7 +765,7 @@ downloaded image), `normalBytes` (the game's own: 8 MiB, the Autosave 20 MiB), `
 declares), `allocation` (`ok`, `repair`, `mismatch` or `unchecked`, as encsave.check_allocation), `saveFileBytes` and
 `packedBytes` (the save file's length and about what the 1.49.0 room gives it), `repacked` (already edited or
 re-packed in this session, so not checked again), `problems` and `unfixable` (codes: `unpacked`, stored uncompressed as
-a send-back before 1.49.0 could leave it; `room`, a save file more than twice what it needs; `stale_revision` (1.69.0), a save whose own time is newer than its param.sfo's, which a game write never leaves (an edit by 1.52.0 to 1.68.0 or another tool; the likeliest cause of CE-107174-0); `allocation_repair`, the
+a send-back before 1.49.0 could leave it; `room`, a save file more than twice what it needs; `stale_revision` (1.69.0, only while `freshRevision` is on), a save whose own time is newer than its param.sfo's, which a game write never leaves (an edit by 1.52.0 to 1.68.0 or another tool; the likeliest cause of CE-107174-0); `allocation_repair`, the
 known mismatch 1.50.0 repairs; `allocation_mismatch`, any other, which a re-pack can't fix; `oversized`, an image bigger
 than the game's own), `flagged` and `fixable` (every problem fixable by `POST /api/cloud-fix`). `totalBytes` is the
 size of everything the PS5 gets back; `fullSetBytes` the Autosave and 15 manual saves at their usual size (140 MiB).
@@ -1180,6 +1182,7 @@ World tab sets the levels in it).
 | `/api/pair/settings` | `{"remember": true \| false}` | Saves `rememberPairing` in `config.json` (default `true`; `false` stores pairings in a private temp folder deleted on exit) and returns the updated state |
 | `/api/line/settings` | `{"on": true \| false}` | The Save Garage line (see "The Save Garage line"): on is kept as `"saveLine": true` in `config.json`, off (the default) by leaving it out; returns `saveLine`. `SAVEGARAGE_QUEUE=1`/`0` overrides it (`forced`) |
 | `/api/reachout/settings` | `{"on": true \| false}` | Windows only (GitHub #333, Experimental): "Let Save Garage reach out to the PS5". On, kept as `"reachOut": true` in `config.json`, the pairing and the send-back announce themselves to the PS5 when no search from it has arrived `after` (10) seconds after they start; off (the default) by leaving it out. Returns `reachOut`; turning it on elsewhere is `bad_request` |
+| `/api/freshrevision/settings` | `{"on": true \| false}` | "Renew the PS5's save details" (GitHub #319, Experimental, 1.69.0). On, kept as `"freshRevision": true` in `config.json`, a save edited, recovered or re-packed from then on gets a new save date, save count and revision in its param.sfo; off (the default) by leaving it out. Returns `freshRevision` |
 | `/api/line/skip` | `{}` | Leave the Save Garage line now ("Don't wait"): a send-back or download goes ahead at once, a save job goes to the fallback the player allows (`saveline.LineSkipped`). Offered only when `job.line.canSkip` |
 | `/api/queue/settings` | `{"minutes": 0 \| 1-1440 \| null}` | Waiting in GarlicSaves' queue (GitHub #253, see "Waiting in GarlicSaves' queue"): the most minutes to wait, `0` for off (the waits before 1.57.0), `null` for no limit (the default from 1.61.0, when `"queueWait"` isn't in `config.json`; 30 minutes before); every choice is kept in `config.json`, the default too; returns `queueWait` |
 | `/api/backup/settings` | `{"on": true \| false}` | Lets Save Garage's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |

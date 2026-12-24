@@ -79,9 +79,11 @@ class Slot(unittest.TestCase):
             saved = C.encsave.container_time(str(top))
             for mtime, want in ((saved, []), (saved + 900, []), (saved - 4, []), (saved - 3600, ['stale_revision'])):
                 (top / 'sce_sys' / 'param.sfo').write_bytes(game_sfo(mtime=mtime))
-                r = C.check_slot(MANUAL, str(top))
+                with patch.object(C.encsave, 'fresh_revision_setting', return_value=True):
+                    r = C.check_slot(MANUAL, str(top))
                 self.assertEqual(codes(r), want, mtime - saved)
                 self.assertEqual(r['fixable'], bool(want))
+                self.assertEqual(codes(C.check_slot(MANUAL, str(top))), [])      # the switch is off by default
 
     def test_an_unpacked_save_is_flagged_and_fixable(self):
         with TemporaryDirectory() as d:

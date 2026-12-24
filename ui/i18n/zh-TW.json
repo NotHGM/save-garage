@@ -10920,5 +10920,10 @@
 "Jason gets the face of {0}": "Jason 將使用 {0} 的臉部",
 "The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "外觀已組合：頂部的卡片會顯示各部分來自誰。儲存時寫入。",
 "Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "想為這個外觀配上別人的臉部或頭髮嗎？在清單中找到那個人，然後按「僅臉部」或「僅頭髮」。",
-"a tattoo (add it under Custom hash if you want it)": "紋身（需要的話可在「自訂雜湊」中加入）"
+"a tattoo (add it under Custom hash if you want it)": "紋身（需要的話可在「自訂雜湊」中加入）",
+"Renew the PS5’s save details when I edit a save": "編輯存檔時更新 PS5 的存檔資訊",
+"A save you edit from now on gets a new save date, save count and revision, as when the game saves.": "從現在起，你編輯的存檔會得到新的儲存日期、儲存次數和修訂號，就像遊戲自己儲存時一樣。",
+"It may stop CE-107174-0 with a PS Plus cloud copy.": "這可能避免 PS Plus 雲端副本出現 CE-107174-0。",
+"Only one player has tested it on a PS5 so far, so keep a backup.": "目前只有一位玩家在 PS5 上測試過，所以請保留備份。",
+"While this is on, the check above also finds saves that were edited without it.": "開啟後，上面的檢查也會找出未使用此選項編輯過的存檔。"
 }

@@ -10923,5 +10923,10 @@
 "Jason gets the face of {0}": "Jason 将使用 {0} 的面部",
 "The looks are combined: the card at the top shows what comes from whom. They are written when you save.": "外观已组合：顶部的卡片会显示各部分来自谁。保存时写入。",
 "Want somebody else’s face or hair with this look? Find them in the list and press Only the face or Only the hair.": "想给这个外观配上别人的面部或头发吗？在列表中找到那个人，然后点“仅面部”或“仅头发”。",
-"a tattoo (add it under Custom hash if you want it)": "纹身（需要的话可在“自定义哈希”中添加）"
+"a tattoo (add it under Custom hash if you want it)": "纹身（需要的话可在“自定义哈希”中添加）",
+"Renew the PS5’s save details when I edit a save": "编辑存档时更新 PS5 的存档信息",
+"A save you edit from now on gets a new save date, save count and revision, as when the game saves.": "从现在起，你编辑的存档会得到新的保存日期、保存次数和修订号，就像游戏自己保存时一样。",
+"It may stop CE-107174-0 with a PS Plus cloud copy.": "这可能避免 PS Plus 云端副本出现 CE-107174-0。",
+"Only one player has tested it on a PS5 so far, so keep a backup.": "目前只有一位玩家在 PS5 上测试过，所以请保留备份。",
+"While this is on, the check above also finds saves that were edited without it.": "开启后，上面的检查也会找出未使用此选项编辑过的存档。"
 }
