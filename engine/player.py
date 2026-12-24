@@ -692,7 +692,7 @@ def read(b):
                 problem, anything = str(e), state != 'no_vest'
         else:
             anything = state != 'no_vest'                       # a layout problem is shown only where there is a vest to remove
-        c['vest'].update({'vests': vr.get('vests'), 'locker': vr.get('locker'), 'worn': vr.get('worn'),
+        c['vest'].update({'newRows': vr.get('newRows', 0), 'vests': vr.get('vests'), 'locker': vr.get('locker'), 'worn': vr.get('worn'),
                           'canRemove': problem is None and bool(anything), 'removeProblem': problem if anything else None})
         chars.append(c)
     rel = {'problem': 'layout_changed'}

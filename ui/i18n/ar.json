@@ -5439,7 +5439,7 @@
 "Edits waiting": "تعديلات بالانتظار",
 "Max it out overrides that and sets {0}/{1}. Confirmed working on a PS5.": "«الأقصى» يتجاوز ذلك ويضبط {0}/{1}. تأكد عمله على PS5.",
 "Save Garage can override that and max the relationship out to {0}/{1}.": "يمكن لـ Save Garage تجاوز ذلك ورفع العلاقة إلى الأقصى {0}/{1}.",
-"Confirmed working on a PS5: it stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "تأكد عمله على PS5: تبقى مفتوحة حتى تقفلها اللعبة من جديد (إعادة لعب المهمة الأخيرة تقفلها مرة أخرى).",
+"It stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "تبقى مفتوحة حتى تقفلها اللعبة من جديد (إعادة لعب المهمة الأخيرة تقفلها مرة أخرى).",
 "How close Jason and Lucia are. A higher score is closer.": "مدى قرب Jason وLucia. النتيجة الأعلى تعني قربًا أكثر.",
 "How close Jason and Lucia are.": "مدى قرب Jason وLucia.",
 "A higher score is closer.": "النتيجة الأعلى تعني قربًا أكثر.",

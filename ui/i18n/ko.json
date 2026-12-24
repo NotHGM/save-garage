@@ -5439,7 +5439,7 @@
 "Edits waiting": "대기 중인 편집",
 "Max it out overrides that and sets {0}/{1}. Confirmed working on a PS5.": "최대로 하기는 그걸 덮어쓰고 {0}/{1}로 설정해요. PS5에서 작동 확인됨.",
 "Save Garage can override that and max the relationship out to {0}/{1}.": "Save Garage는 그걸 덮어쓰고 관계를 최대 {0}/{1}로 올릴 수 있어요.",
-"Confirmed working on a PS5: it stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "PS5에서 작동 확인됨: 게임이 다시 잠글 때까지 풀린 채로 있어요(마지막 미션을 다시 하면 다시 잠겨요).",
+"It stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "게임이 다시 잠글 때까지 풀린 채로 있어요(마지막 미션을 다시 하면 다시 잠겨요).",
 "How close Jason and Lucia are. A higher score is closer.": "Jason과 Lucia가 얼마나 가까운지예요. 점수가 높을수록 더 가까워요.",
 "How close Jason and Lucia are.": "Jason과 Lucia가 얼마나 가까운지예요.",
 "A higher score is closer.": "점수가 높을수록 더 가까워요.",

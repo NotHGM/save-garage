@@ -5442,7 +5442,7 @@
 "Edits waiting": "待保存的修改",
 "Max it out overrides that and sets {0}/{1}. Confirmed working on a PS5.": "“调到最大”会覆盖这一点并设为 {0}/{1}。已在 PS5 上确认可用。",
 "Save Garage can override that and max the relationship out to {0}/{1}.": "Save Garage 可以覆盖这一点，把关系调到最大 {0}/{1}。",
-"Confirmed working on a PS5: it stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "已在 PS5 上确认可用：在游戏再次锁定之前会一直保持解锁（重玩最终任务会再次锁定）。",
+"It stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "在游戏再次锁定之前会一直保持解锁（重玩最终任务会再次锁定）。",
 "How close Jason and Lucia are. A higher score is closer.": "Jason 和 Lucia 有多亲近。分数越高越亲近。",
 "How close Jason and Lucia are.": "Jason 和 Lucia 有多亲近。",
 "A higher score is closer.": "分数越高越亲近。",

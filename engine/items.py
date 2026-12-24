@@ -1771,8 +1771,9 @@ def _vest_plan(inv, who):
 
 
 def vest_status(inv_txt):
-    """{who: {'vests', 'worn', 'locker', 'wardrobe'} | {'problem': code}} from the Inventory section's text: how many vest
-    rows remove_vests would take out of each character's inventory. Read only."""
+    """{who: {'vests', 'newRows', 'worn', 'locker', 'wardrobe'} | {'problem': code}} from the Inventory section's text: how
+    many vest rows remove_vests would take out of each character's inventory, and how many of them are _005 to _008, which
+    nobody has seen come out in the game yet (the page says Experimental). Read only."""
     try:
         _, invs = guns._inventories(inv_txt)
     except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
@@ -1787,7 +1788,8 @@ def vest_status(inv_txt):
         except (IndexError, KeyError, TypeError):
             out[who] = {'problem': 'armour_layout'}
             continue
-        out[who] = {'vests': len(rows), 'worn': sum(1 for r in rows if r['equipped']),
+        out[who] = {'vests': len(rows), 'newRows': sum(1 for r in rows if r['item'] not in VEST_GARMENTS),
+                    'worn': sum(1 for r in rows if r['equipped']),
                     'locker': sum(1 for r in rows if r['locker']), 'wardrobe': sum(1 for r in rows if not r['locker'])}
     return out
 

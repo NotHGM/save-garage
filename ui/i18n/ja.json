@@ -5439,7 +5439,7 @@
 "Edits waiting": "保存待ちの編集",
 "Max it out overrides that and sets {0}/{1}. Confirmed working on a PS5.": "「最大にする」でそれを上書きし、{0}/{1}に設定します。PS5で動作を確認済み。",
 "Save Garage can override that and max the relationship out to {0}/{1}.": "Save Garageはそれを上書きし、関係を最大の{0}/{1}にできます。",
-"Confirmed working on a PS5: it stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "PS5で動作を確認済み：ゲームが再び固定するまで解除されたままです（最終ミッションをやり直すと再び固定されます）。",
+"It stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "ゲームが再び固定するまで解除されたままです（最終ミッションをやり直すと再び固定されます）。",
 "How close Jason and Lucia are. A higher score is closer.": "JasonとLuciaの親密さ。スコアが高いほど親密です。",
 "How close Jason and Lucia are.": "JasonとLuciaの親密さ。",
 "A higher score is closer.": "スコアが高いほど親密です。",

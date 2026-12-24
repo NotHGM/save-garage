@@ -169,7 +169,7 @@ class CriminalProfile(unittest.TestCase):
         # the owner's PS5 (5 Dec 2026): Jason set to Professional showed Professional, Lucia still showed Irredeemable
         self.assertEqual(player.read(save_bytes())['risk']['profile'], {'jason': 'tested', 'lucia': 'experimental'})
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-        self.assertIn("worldField('Criminal profile', P.risk?.profile?.[c.key] || 'experimental', help,", js)
+        self.assertIn("worldField('Criminal profile', dc.profile > 4 ? 'experimental' : P.risk?.profile?.[c.key] || 'experimental', help,", js)
         en = ['Tested on a PS5 for Jason: set to Professional, he showed as Professional.',
               'On a PS5, Lucia set to Professional still showed as Irredeemable: like the relationship, her profile may stay where the story holds it.']
         for s in en:

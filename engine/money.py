@@ -673,6 +673,8 @@ def scan(b):
                 item['tiers'] = _tiers(boxes)             # the higher ones a change with 'tier' can add
                 item['extraRows'] = sum(len(x['rows'][1:]) for x in boxes  # rows after the first under the other own boxes:
                                         if x['cap'] is not None and x['box'] != STACK_BOX)   # not spent, emptied by an edit
+                # 1.69.0: money in stacks outside the game's own boxes, which a lower amount empties too (Experimental)
+                item['outside'] = sum(x['qty'] for x in boxes if x['cap'] is None and not x['foreign'])
                 foreign = [x for x in boxes if x['foreign']]  # Family Savings boxes an old version put under the bank
                 caps = {box: cap for box, _, cap in ACCOUNTS['savings'][1]}
                 item['foreignBoxes'] = len(foreign)

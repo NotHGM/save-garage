@@ -578,12 +578,12 @@ RACE_CHALLENGES = ((0x5f1c728d, None), (0x751cc590, None), (0x83bc934e, None), (
 RACE_MEDAL_INT = {0x5f1c728d: 0xe833ba3a, 0x9caae678: 0xe12a0d32, 'gellhornracewayambienttimetrial': 0x7cb93563,
                   'gellhornracewaydragstrip': 0xc346c9d9, 'mudclubairtime': 0xc36ba446, 'mudclubhillclimb': 0xb0084465,
                   'mudclubswamprun': 0x1374efb3, 'mudclubdragstrip': 0x6b2c8da5,
-                  # 1.69.0 (GitHub #750, Ischke): the five the comment above calls unknown. BMX and Motocross written and
-                  # seen in the game on an Xbox. Each pair was also found in saves here that the game wrote: the best
-                  # time or score equal to the stats' and the medal one below highestmedal (Boone and Ambrosia in two
-                  # saves each, Mount Kalaga in one).
-                  'hamletbackyardbmx': 0x882791b3, 0x5d16f293: 0x472b6791, 'mountkalagadownhillmtb': 0x2f4e0ec7,
-                  0x751cc590: 0x289f2ec7, 0x83bc934e: 0xead62c4b}
+                  # 1.69.0 (GitHub #750, Ischke): two of the five the comment above calls unknown, BMX and Motocross,
+                  # written and seen in the game on an Xbox. The other three keys are known too ('mountkalagadownhillmtb'
+                  # 0x2f4e0ec7, Boone 0x751cc590: 0x289f2ec7, Ambrosia 0x83bc934e: 0xead62c4b: in saves here that the
+                  # game wrote, the best time or score equals the stats' and the medal is one below highestmedal), but
+                  # nobody has written one and looked in the game yet, so they are left as they are.
+                  'hamletbackyardbmx': 0x882791b3, 0x5d16f293: 0x472b6791}
 MEDAL_INT_GOLD = 3
 
 RANGE_TIERS = ('beginner', 'intermediate', 'advanced', 'master')

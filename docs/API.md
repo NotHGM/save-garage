@@ -240,8 +240,9 @@ slot, so `sizeLimit` is `null` for them.
 kept the time of the save it was made from, and the game took it as older than any save it wrote after it. With
 "Renew the PS5's save details" on (1.69.0, Experimental, off by default: `/api/freshrevision/settings`), its param.sfo
 gets the same time in PARAMS, a new SAVEDATA_REVISION and one more commit, as a game save gives it
-(encsave.fresh_revision; `SAVEGARAGE_FRESH_REVISION=1` or `0` in the environment decides instead of the switch). A file put into a save
-(`/api/recover-slot`) and a re-pack (`/api/cloud-fix`, which keeps the save's own time) get this too.
+(encsave.fresh_revision; `SAVEGARAGE_FRESH_REVISION=1` or `0` in the environment decides instead of the switch). With it on, a file put
+into a save (`/api/recover-slot`, dated now as well) and a re-pack (`/api/cloud-fix`, which keeps the save's own time) get
+this too.
 
 Decrypt on demand (1.56.0). A download decrypts one save, the one the page opens first (the Autosave, else the highest
 manual save), unless a copy decrypted before can be used (this download's own, or the slot cache's for the same image),

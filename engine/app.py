@@ -7988,8 +7988,10 @@ def job_recover(name, selection_id, data):
         # so encrypt_pending keeps the sanity limit for a recovered save, MAX_RECOVERY (32 MiB).
         mod = dest / 'mod' / name
         shutil.copytree(folder, mod)
-        # 1.69.0: other contents than the save it replaces, so dated and given a revision of its own, as an edit is
-        fresh_revision(mod, name, date_edited(mod, name))
+        # 1.69.0: other contents than the save it replaces, so dated and given a revision of its own, as an edit is, with
+        # the player's switch on (Experimental); off, it goes back as before
+        if encsave.fresh_revision_on():
+            fresh_revision(mod, name, date_edited(mod, name))
         prepare_encrypt(mod, recovered)
         mark_encrypt(dest, recovered)
         if not backup_ready(dest, owner, title, entry_id):

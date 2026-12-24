@@ -397,8 +397,14 @@ class RecoveredFileTests(unittest.TestCase):
 
     def test_a_recovered_file_gets_a_date_and_revision_of_its_own(self):
         # 1.69.0: other contents than the save it replaces, so it never keeps that save's (CE-107174-0)
-        with patch.object(app, 'date_edited', return_value=1797000000) as dated, patch.object(app, 'fresh_revision') as fresh:
-            data = recovery_file((b'{}', b'{}', b'{' + b' ' * 10 + b'}'), self.IDS)
+        data = recovery_file((b'{}', b'{}', b'{' + b' ' * 10 + b'}'), self.IDS)
+        # the switch is off by default: sent back as 1.68.0 did
+        with patch.object(app, 'date_edited') as dated, patch.object(app, 'fresh_revision') as fresh:
+            self.assertEqual(self.recover(data), data + bytes(16))
+        dated.assert_not_called()
+        fresh.assert_not_called()
+        with patch.object(app.encsave, 'fresh_revision_setting', return_value=True), \
+                patch.object(app, 'date_edited', return_value=1797000000) as dated, patch.object(app, 'fresh_revision') as fresh:
             self.assertEqual(self.recover(data), data + bytes(16))
         (mod, name), = [c.args for c in dated.call_args_list]
         self.assertEqual((mod.parent.name, name), ('mod', SLOT))                # the copy that is sent, not dec/

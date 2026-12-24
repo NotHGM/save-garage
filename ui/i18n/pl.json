@@ -5439,7 +5439,7 @@
 "Edits waiting": "Zmiany czekają",
 "Max it out overrides that and sets {0}/{1}. Confirmed working on a PS5.": "Maksymalizuj omija to i ustawia {0}/{1}. Potwierdzone na PS5.",
 "Save Garage can override that and max the relationship out to {0}/{1}.": "Save Garage może to ominąć i ustawić relację na maksimum, {0}/{1}.",
-"Confirmed working on a PS5: it stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "Potwierdzone na PS5: zostaje odblokowana, dopóki gra znów jej nie zablokuje (ponowne przejście ostatniej misji blokuje ją z powrotem).",
+"It stays unlocked until the game re-locks it (replaying the final mission locks it back in).": "Zostaje odblokowana, dopóki gra znów jej nie zablokuje (ponowne przejście ostatniej misji blokuje ją z powrotem).",
 "How close Jason and Lucia are. A higher score is closer.": "Jak blisko są Jason i Lucia. Wyższy wynik to bliżej.",
 "How close Jason and Lucia are.": "Jak blisko są Jason i Lucia.",
 "A higher score is closer.": "Wyższy wynik to bliżej.",
