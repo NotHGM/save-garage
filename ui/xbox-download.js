@@ -19,6 +19,9 @@
   let failure = null;   // 1.53.0: what failed, as {code, detail, log}, for the page's problem card (window.SGProblem)
   let lastAction = null;   // 1.56.0: the action behind failure, so a card's Try again does it again (RETRYABLE)
   const RETRYABLE = ['signin', 'download', 'upload', 'restore'];
+  // the actions perform() sends to the engine under their own name (keys: /api/xbox/keys; the rest: /api/xbox-cloud/
+  // <name>, backup-folder as folder). The name comes from a button's data-xbox-action, so any other one is never sent
+  const CLOUD_ACTIONS = ['keys', 'app', 'signin', 'confirm', 'download', 'editor', 'folder', 'backup', 'backup-folder'];
   // the codes a key file download ends with (engine/app.py xbox_fetch_keys): GitHub's answer or the network, the
   // revocation check Windows couldn't make, a file that isn't the one expected
   const KEY_FETCH_CODE = c => /^xbox_keys_/.test(c||'') || c==='tls_revocation_check';
@@ -303,6 +306,7 @@
     if(action==='kept-open'){openKept();return;}
     if(action==='kept-more'){keptMore=true;bridge.refresh();return;}
     if(action==='put-back'){await putBack(data?.keptId);return;}
+    if(!CLOUD_ACTIONS.includes(action))return;
     // the key file is downloaded by Download the key file, and by Download format keys and open editor when it is missing
     const fetchesKeys = action==='keys' || (action==='editor'&&!cloud().keys);
     requestPending=true;message='';failure=null;lastAction=action;bridge.refresh();

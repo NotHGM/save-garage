@@ -7,6 +7,9 @@ the port the engine listens on; another port is another program's page and gets 
 (a JSON one 64 MiB), and a negative `Content-Length` is `bad_request`. Every answer carries
 `X-Content-Type-Options: nosniff` and `Cross-Origin-Resource-Policy: same-origin`. POST
 bodies are JSON (the [Xbox save](#xbox-saves-experimental-not-tested-on-an-xbox-yet) endpoints also take raw files). Long tasks run in the background: a POST returns at once and progress appears in `state.job`.
+Send JSON as `Content-Type: application/json`: a JSON request whose type is one an HTML form can send (`text/plain`,
+`application/x-www-form-urlencoded`, which is what `curl -d` sends unless told otherwise, or `multipart/form-data`)
+gets `409` `bad_request`, so a form can't post to the API.
 
 A desktop app (the Windows or macOS program that shows the UI in its own window) starts the engine on a random port
 with `SAVEGARAGE_DESKTOP=1`, `SAVEGARAGE_NO_BROWSER=1`, `SAVEGARAGE_PORT`, `SAVEGARAGE_TOKEN` (32 to 128 of `A-Z a-z
@@ -599,7 +602,7 @@ proxy `GET /api/models3d/file`, its setting and `POST /api/models3d/settings`):
 
 `index.html` is sent with `default-src 'self'; script-src 'self' '<hash of its import map>'; style-src 'self'
 'unsafe-inline'; img-src 'self' data: blob: [the assets origin]; font-src 'self'; connect-src 'self' blob: [the Save
-Garage assets origin, while set]; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`. `blob:` is how the viewer
+Garage assets origin, while set]; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. `blob:` is how the viewer
 reads a model's own pictures (the 3D viewer reads them as `<img>` from `blob:`). No eval and no WebAssembly: the meshopt
 decoder is plain JavaScript.
 

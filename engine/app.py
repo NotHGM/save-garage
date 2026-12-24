@@ -29,6 +29,9 @@ MAX_RECOVERY = 32 * 1024 * 1024
 # JSON one, so a request can't have the engine hold any number of bytes or wait for a body that has no length
 MAX_BODY = 256 * 1024 * 1024
 MAX_JSON_BODY = 64 * 1024 * 1024
+# The body types an HTML form can send. A JSON request with one of them is refused (H._no_form): the page and the
+# desktop apps send JSON as application/json, and the uploads are application/octet-stream
+FORM_TYPES = ('text/plain', 'application/x-www-form-urlencoded', 'multipart/form-data')
 
 FROZEN = getattr(sys, 'frozen', False)
 # Desktop mode (packaged builds, or the portable launchers set SAVEGARAGE_DESKTOP=1): per-user data folder,
@@ -10468,7 +10471,18 @@ class H(BaseHTTPRequestHandler):
             raise Fail('xbox_bad_upload', 'the upload ended early')
         return data
 
+    def _no_form(self):
+        """Refuses a JSON request whose Content-Type is one an HTML form can send (FORM_TYPES). A form needs no script,
+        so markup that got into the page (text from someone else's file) could post one with the page's own session, and
+        a text/plain form can spell JSON. No Content-Type at all is taken as before: a form always sends one. So is a
+        request with the session token in the X-SaveGarage-Token header (_local_only has checked it): a form can't set
+        a header, so that is a desktop app's own call, whichever version of the app it is."""
+        ctype = (self.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+        if ctype in FORM_TYPES and not (TOKEN and self.headers.get('X-SaveGarage-Token')):
+            raise Fail('bad_request', 'Content-Type %s: a JSON request is sent as application/json' % ctype)
+
     def _json_body(self, n):
+        self._no_form()
         if not 0 < n <= 65536:
             raise Fail('bad_request')
         body = json.loads(self.rfile.read(n) or b'{}')
@@ -10538,6 +10552,7 @@ class H(BaseHTTPRequestHandler):
                         raise Fail('xbox_keys_unknown', 'file too big for the key file')
                     xbox_install_keys(self._octets(n, limit=xboxsave.MAX_KEY_FILE))
                 else:
+                    self._no_form()
                     body = json.loads(self.rfile.read(n) or b'{}') if 0 < n <= 4096 else {}
                     if not isinstance(body, dict):
                         raise Fail('bad_request')
@@ -11263,6 +11278,7 @@ class H(BaseHTTPRequestHandler):
                 raise Fail('draft_too_big')
             if n > MAX_JSON_BODY:
                 raise Fail('bad_request', 'Content-Length %d' % n)
+            self._no_form()                     # every route from here on takes JSON, or no body at all
             body = json.loads(self.rfile.read(n) or b'{}') if n else {}
             path = self.path.split('?')[0]
             if path in ('/api/mymods/hq/ls', '/api/mymods/hq/import'):   # EXPCODES' FORK: Import 3D models (mmhq.py): one step of its folder picker; bring a folder into ui/mm-hq
@@ -11271,7 +11287,7 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('forbidden')
                 folder = body.get('path') if isinstance(body, dict) else ''
                 try:
-                    return self._send(200, mmhq.ls(str(folder or '')) if path.endswith('/ls') else mmhq.start(folder, UI))
+                    return self._send(200, mmhq.ls(str(folder or '')) if path.endswith('/ls') else mmhq.start(folder, UI, DATA))
                 except mmhq.ImportError_ as e:
                     raise Fail(str(e))
             if path == '/api/drafts':                  # one save's unsaved edits kept ({key, draft}), or dropped (draft null)
