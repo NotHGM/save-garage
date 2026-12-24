@@ -231,7 +231,8 @@ def rekeep(b, held):
             if ids is not None:
                 lost_entries = [k for k in h['entries'] if k not in ids]
                 if lost_entries and len(st['cache'][1]) >= L.CACHE_N:
-                    got = L.cache_for(st['cache'][1], [x for x in new if x[0] in L.ALL_CACHE and is_piece(who, x[0])], who)
+                    worn = [x for x in new if x[0] in L.ALL_CACHE and is_piece(who, x[0])]
+                    got = L.cache_for(st['cache'][1], worn + L.unworn(t, who, st, worn), who)
                     if got != st['cache'][1]:
                         cs = st['cache'][0]
                         cuts.append((cs[0], cs[1], b'[' + b','.join(got) + b']'))

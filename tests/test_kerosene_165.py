@@ -198,7 +198,7 @@ class Session(unittest.TestCase):
 
         def twice(t, who, ch):                                  # the second plan (the same edit again) finds a change
             calls.append(who)
-            return real(t, who, ch) if len(calls) == 1 else [('x',)]
+            return real(t, who, ch) if len(calls) <= 2 else [('x',)]     # (extras plans it once more: unworn)
         with L.session_scope(self.scope), mock.patch.object(L, 'plan', twice), self.assertRaises(fl.FeatureError) as e:
             L.apply(self.b, {'experimental': True, 'lucia': {'preset': self.p['id']}})
         self.assertEqual(str(e.exception), 'verify_failed')

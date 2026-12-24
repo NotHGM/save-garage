@@ -353,7 +353,7 @@ class Wiring(unittest.TestCase):
         self.assertNotRegex(NS_CODE, r'\bapi\(')
         self.assertNotIn('d.charLooks =', NS_CODE)
         self.assertNotIn('charLooks[', NS_CODE)
-        self.assertIn("await onCharLooks(cl, {dataset: {who, id: b.dataset.id || ''}});", NS)
+        self.assertIn("await onCharLooks(cl, {dataset: {who, id: b.dataset.id || '', ...(b.dataset.hair ? {hair: '1'} : {})}});", NS)
         self.assertIn('mcModelSwap(s, R, st)', NS)
 
     def test_rules(self):
