@@ -3924,7 +3924,7 @@
   const pcLocalChoice = () => onThisComputer() ? `<div class="sgpm-other">
       <button class="sgpm-choice sgpm-local" type="button" data-act="open-local-pick">${ic('folder')}
         <span class="sgpm-name">Open a save file from this computer</span>
-        <span class="sgpm-sub">Got a save file someone sent you? Open it here.</span>
+        <span class="sgpm-sub">Already have a save file on this computer? Open it here.</span>
         <span class="sgpm-note">For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.</span>
       </button><p class="note sgpm-xnote">For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.</p>${localFold()}${vodkaChoice()}</div>` : '';
 
@@ -4063,7 +4063,7 @@
   // people send", 17pr0max): a save file posted on Discord (SARC0000, memory.dat) opens through Open a save on this
   // computer, at the foot of Connect and Download, while a new player reads the top of the step. One line under the
   // step's heading opens that same fold (open-local-pick) and brings it into view.
-  const gotSave = () => onThisComputer() && !returnFile ? `<p class="st3-guide st3-got"><button class="link help-link" type="button" data-act="open-local-pick">${ic('folder', 1)}Got a save file someone sent you? Open it here.</button></p>` : '';
+  const gotSave = () => onThisComputer() && !returnFile ? `<p class="st3-guide st3-got"><button class="link help-link" type="button" data-act="open-local-pick">${ic('folder', 1)}Already have a save file on this computer? Open it here.</button></p>` : '';
 
   // 1.61.0 (pairhints-161: mkadmax, motorspor, bigbearzy, GitHub #310, itsgoobie on Linux): on a Mac or Linux the Xbox
   // transfer can't work (it goes through the Xbox app on Windows: state.xboxCloud.supported is false), so Connect is the
