@@ -30285,8 +30285,10 @@
       const waiting = r.waiting ? `<p class="note">${r.waiting === 1 ? '1 save isn’t decrypted yet, so it wasn’t checked.' : `${nf.format(r.waiting)} saves aren’t decrypted yet, so they weren’t checked.`} Open a save to decrypt it.</p>` : '';
       body = clean + list + waiting + (n ? '' : total) + fix;
     }
+    const held = host.contains(document.activeElement) ? document.activeElement.dataset.act : null;   // the keyboard stays where it was
     host.innerHTML = `<section class="panel cloud-check" aria-labelledby="cloud-h">${head}${body}
       <div class="row"><button class="btn small quiet" type="button" data-act="cloud-check" ${C.busy || busy ? 'disabled' : ''}>${ic('search')}Check my saves again</button></div>${freshSwitch(st)}${jobBox('repack')}</section>`;  renderJob();
+    if (held) host.querySelector(`[data-act="${held}"]`)?.focus({preventScroll: true});
   }
   // #319, Experimental and off by default (state.freshRevision, encsave.fresh_revision): one player's PS5 test so far
   const freshSwitch = st => `<div class="opt"><label class="toggle small exp-switch"><input type="checkbox" role="switch" data-act="fresh-revision" aria-describedby="fresh-help" ${st.freshRevision?.on ? 'checked' : ''} ${running() || st.freshRevision?.forced ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> <span>Renew the PS5’s save details when I edit a save</span></label> ${riskTag('ps5Player')}
