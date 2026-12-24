@@ -135,6 +135,9 @@ def _who_codes(e):
     return {w for w, c in items.WHO_CODE.items() if c in (e.get('c') or '')}
 
 
+# Lucia's body piercings (bodypiercingsmulti_fr1_000, npcpiecedata.py), one kit with 21 versions: no look, shop or outfit
+# lists it, so until 1.69.0 it read as an unknown hash (GitHub #788: "can't find how to add body piercing")
+BODY_PIERCINGS = {'809a989f': 'Body piercings'}
 _INDEX = None
 
 
@@ -228,6 +231,9 @@ def known(who, kit):
             body.add('lucia')
         elif '_mr1_' in n:
             body.add('jason')
+    if kit in BODY_PIERCINGS:
+        parts.add('piece')
+        body.add('lucia')
     if SH.is_style(h):
         roles.add('hair')
     for r in roles:
@@ -263,6 +269,8 @@ def name_of(who, kit):
     head"), the player's own kit, a garment the research named, or the hash database's name. Display only."""
     if not HEX8.match(kit or ''):
         return None
+    if kit in BODY_PIERCINGS:
+        return BODY_PIERCINGS[kit]
     h = int(kit, 16)
     try:
         import mmchar

@@ -12164,6 +12164,23 @@
         ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page to add a custom hash.')}</p>`}
         ${form}${ahResult(who, A, on)}${picked}${inSave}${after}</div></details>`;
   }
+  // 1.69.0 (GitHub #788: "Can't find how to add body piercing"): Lucia's body piercings by name, without looking up
+  // their hash. They are one custom hash with a version (AH_STATE_NAMES), added and taken off as Custom hash does.
+  const BP_KIT = '809a989f';
+  function nsPierceHtml(s, who, pick, on) {
+    if (who !== 'lucia') return '';
+    const has = l => (l || []).find(e => e.hash === BP_KIT), mine = has(pick?.custom), saved = has(clEdit(s.applied?.charLooks)[who]?.custom);
+    const cur = S.wd.bp || (mine || saved ? (mine || saved).state || AH_BASE : ''), i = (pick?.custom || []).indexOf(mine);
+    const opts = Object.entries(AH_STATE_NAMES[BP_KIT]).map(([st, n]) => `<option value="${st}" ${st === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    const now = mine || saved;
+    return `<details class="group ns-hash ns-fold ns-pierce" id="ns-pierce" data-keep="nsPierceFold" ${now || S.keep.nsPierceFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-pierce-h">${esc('Body piercings')}</h3>${riskTag('experimental')}</summary>
+        <div class="ns-fold-body"><p class="note">${esc('Nipple and navel piercings for Lucia. Clothes can cover them. They don’t show for every player, and nobody has confirmed them on a PS5 yet.')}</p>
+        ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page first.')}</p>`}
+        <div class="ah-form"><label class="ah-f"><span>${esc('Piercings')}</span><select data-ns-pierce data-no-i18n ${on ? '' : 'disabled'}>${opts}</select></label>
+        <button type="button" class="btn small primary" data-act="ns-pierce-add" data-who="${who}" ${on ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add these piercings')}</span></button>
+        ${mine ? `<button type="button" class="btn small quiet" data-act="ns-ah-x" data-who="${who}" data-i="${i}" ${on ? '' : 'disabled'}>${esc('Remove')}</button>` : ''}</div>
+        ${now ? `<p class="note" role="status"><span>${esc(mine ? 'Picked, written when you save' : 'In the save')}</span>: <b data-no-i18n>${esc(ahStateName(BP_KIT, now.state || AH_BASE))}</b></p>` : ''}</div></details>`;
+  }
   // ---- Add a character (Kerosene) (1.65.0, kerosene-165; engine charlooksadd.py). The player pastes a ped-appearance
   // JSON dump (a SixNG / mod-menu character export) and it joins the Character looks list above, until the player
   // removes it (1.69.0: kept in the data folder). The paste goes to POST /api/charlooks/custom, which parses
@@ -12744,6 +12761,7 @@
   // Custom hash's part and slot pickers, its box and its form (the rest is with Character looks, nsHashHtml)
   document.addEventListener('change', e => {
     const el = e.target;
+    if (el.matches?.('[data-ns-pierce]')) { S.wd.bp = el.value; return; }   // kept while the page is drawn again
     if (!el.matches?.('[data-ah-part], [data-ah-slot], [data-ah-anyway], [data-ah-state]')) return;
     const A = S.wd.ah ||= {}, box = $(`#ah-hash-${CSS.escape(el.dataset.who || '')}`);
     if (box) A.text = box.value;
@@ -12869,7 +12887,7 @@
     const pickHtml = `<section class="group ns-pick" aria-labelledby="ns-pick-h"><div class="ns-pick-head"><h3 id="ns-pick-h">${esc(who === 'jason' ? 'Who should Jason look like?' : 'Who should Lucia look like?')}</h3></div>
         ${back}${pierce}${clPartsHtml(who, list, pick, on || !!pick, c)}${nsWearHtml(who, list, pick, cw?.now, on)}
         ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
-        <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>${nsHashHtml(s, who, c, pick, on)}${nsAddCharHtml(s, who, on)}`;
+        <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>${nsPierceHtml(s, who, pick, on)}${nsHashHtml(s, who, c, pick, on)}${nsAddCharHtml(s, who, on)}`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too; 1.62.0: in Body sliders,
     // their own section, with a link here where they were (bsLink)
     return wrap(top + whoHtml + pickHtml + bsLink(who, c, on || !!pick) + nsAdvanced(s, who));
@@ -12980,6 +12998,14 @@
       A.part = b.dataset.part; A.slot = b.dataset.part === 'piece' ? (b.dataset.slot || '') : A.slot;
       A.text = A.r?.hash || A.text;
       await ahCheck(who);
+      return;
+    }
+    if (a === 'ns-pierce-add') {                     // 1.69.0: body piercings by name (nsPierceHtml)
+      const st = $('[data-ns-pierce]')?.value;
+      if (!wdExp() || who !== 'lucia' || !AH_STATE_NAMES[BP_KIT][st]) return;
+      S.wd.bp = '';
+      await onCharLooks('cl-ah-add', {dataset: {who}, ahEntry: {part: 'piece', hash: BP_KIT, ...(st !== AH_BASE ? {state: st} : {})}});
+      $('[data-ns-pierce]')?.focus({preventScroll: true});
       return;
     }
     if (a === 'ns-ah-add' || a === 'ns-ah-x') {      // 1.62.0 (anyhash-162): a custom hash into the pick, or out of it
@@ -30991,6 +31017,7 @@
     ['Player model swap', [W_EDIT, 'NPC swap', 'Advanced'], 'model swap player model change model npc character swap', {tab: 'npcswap', find: 'Advanced: Player model swap'}],
     // 1.62.0 (anyhash-162): any hash on a part of the character's look (nsHashHtml)
     ['Clothes made for a character', [W_EDIT, 'NPC swap'], 'npc outfit npc clothes mission outfit mandy pipeworks bikini slippers wear npc outfit character clothes costume swap', {tab: 'npcswap', find: 'Clothes made for a character'}],
+    ['Body piercings', [W_EDIT, 'NPC swap'], 'piercing piercings nipple ring bar stud belly navel lucia', {tab: 'npcswap', find: 'Body piercings'}],
     ['Custom hash', [W_EDIT, 'NPC swap'], 'hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath', {tab: 'npcswap', find: 'Custom hash'}],
     ['Add a character (Kerosene)', [W_EDIT, 'NPC swap'], 'add a character import npc paste shared npc look code kerosene saved npcs line json dump', {tab: 'npcswap', open: 'nsAddcFold', find: 'Add a character (Kerosene)'}],
     ['Eye colour', [W_EDIT, W_WD, 'Barber & salon'], 'eye eyes color colour blue green brown iris', {tab: 'wardrobe', wd: 'barber', find: 'Eye colour'}],
@@ -31142,7 +31169,8 @@
   }
   const FIND_SMALL = new Set('a an the my your i me it is are was do does did how what where when why which who can could to in on of for from with and or get put make this that there any some please help'.split(' '));
   function findScored(all, words) {
-    const has = (hay, w) => hay.includes(w) || w.length > 3 && w.endsWith('s') && hay.includes(w.slice(0, -1));
+    // the singular only at the start of a word: "hips" is not "memberships" or "Whiplash"
+    const has = (hay, w) => hay.includes(w) || w.length > 3 && w.endsWith('s') && ` ${hay}`.includes(' ' + w.slice(0, -1));
     const scored = [];
     for (const e of all) {
       // the search words in the page's language too, where an entry's words have a translation (1.61.x: qolfind-161)

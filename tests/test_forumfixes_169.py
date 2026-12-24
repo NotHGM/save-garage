@@ -39,6 +39,20 @@ class ForumFixes(unittest.TestCase):
         self.assertEqual(L.look_note(p).get('aka'), 'Cleo')
         self.assertTrue(L.look_note(p).get('lookNote'))
 
+    def test_body_piercings_are_known_and_pickable(self):
+        # GitHub #788: the body piercings read as an unknown hash and had no list to pick from
+        r = H.check('lucia', 'piece', '0x809A989F')
+        self.assertEqual((r['verdict'], r['name'], r['cache'], len(r['states'])), ('ok', 'Body piercings', True, 21))
+        self.assertEqual(H.check('jason', 'piece', '0x809A989F')['verdict'], 'other_body')
+        app = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'ui', 'app.js'), encoding='utf-8').read()
+        names = app[app.index("AH_STATE_NAMES = {'809a989f': {"):]
+        names = names[:names.index('}};')]
+        import re
+        self.assertEqual(set(re.findall(r"'([0-9a-f]{8})': '", names)), set(r['states']))   # every version has a name
+        for st in r['states']:
+            e = H.entries('lucia', [{'part': 'piece', 'hash': '809a989f', 'state': st}])[0]    # no "anyway" needed
+            self.assertFalse(e['anyway'])
+
 
 if __name__ == '__main__':
     unittest.main()
