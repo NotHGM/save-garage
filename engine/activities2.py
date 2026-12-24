@@ -583,7 +583,11 @@ RACE_MEDAL_INT = {0x5f1c728d: 0xe833ba3a, 0x9caae678: 0xe12a0d32, 'gellhornracew
                   # 0x2f4e0ec7, Boone 0x751cc590: 0x289f2ec7, Ambrosia 0x83bc934e: 0xead62c4b: in saves here that the
                   # game wrote, the best time or score equals the stats' and the medal is one below highestmedal), but
                   # nobody has written one and looked in the game yet, so they are left as they are.
-                  'hamletbackyardbmx': 0x882791b3, 0x5d16f293: 0x472b6791}
+                  'hamletbackyardbmx': 0x882791b3, 0x5d16f293: 0x472b6791,
+                  # GitHub #779 (24 Dec 2026): Mount Kalaga and Boone, both set from silver to gold on an Xbox save. A
+                  # player saw both at gold on the map, and the game kept them through its own saves. Ambrosia is still
+                  # untested, so it stays out.
+                  'mountkalagadownhillmtb': 0x2f4e0ec7, 0x751cc590: 0x289f2ec7}
 MEDAL_INT_GOLD = 3
 
 RANGE_TIERS = ('beginner', 'intermediate', 'advanced', 'master')

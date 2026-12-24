@@ -6476,3 +6476,10 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
   .local-picker .file-btn,
   .st3-body .file-btn { width: 100%; justify-content: center; }
 }
+
+/* race trials one at a time (raceTrials in app.js) */
+#race-trials .rt-list { font-weight: 400; margin: .4rem 0; }
+#race-trials .rt-list li { margin-bottom: .6rem; }
+#race-trials .rt-list label { display: inline-flex; align-items: center; gap: .4rem; margin-right: .8rem; }
+#race-trials .rt-list input { width: 8rem; }
+#race-trials .rt-group { display: block; margin-top: .6rem; }

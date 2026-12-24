@@ -5408,7 +5408,7 @@
                            ...(eqCount(d.equip) ? {equip: JSON.parse(JSON.stringify(d.equip))} : {}),
                            ...(oeCount(d.outfitEditor) ? {outfitEditor: oeEdit(d.outfitEditor)} : {})});
   // the Completion parts the 100% checklist counts, one change each
-  const COMP_PARTS = ['compendium', 'discovery', 'challenges', 'gyms', 'activities', 'robberies', 'fencing', 'activities2', 'hoops', 'vehicles', 'collectibles', 'tasks', 'gangs', 'sidemissions'];
+  const COMP_PARTS = ['compendium', 'discovery', 'challenges', 'gyms', 'activities', 'robberies', 'fencing', 'activities2', 'hoops', 'vehicles', 'collectibles', 'tasks', 'gangs', 'sidemissions', 'raceTrials'];
   const partCount = c => COMP_PARTS.filter(k => c && c[k]).length;
   // the cheats pick (challenges.apply_cheats): {cheats: 'all' | [ids], story_flag: true}, or the older {trackers}, as
   // [unlocks cheats, sets the story flag]. On a save whose cheats are read, what it has already isn't a change (a pick
@@ -28579,7 +28579,7 @@
           : canRaise(l) ? `<button class="btn small" data-act="act-line" data-value="${l.key}">Raise to gold</button>`
           : l.counter >= l.of && C.again?.[l.key] ? `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="act-line" data-value="${l.key}">Apply again</button>`
           : `<button class="btn small" data-act="act-line" data-value="${l.key}" ${l.counter >= l.of ? 'disabled' : ''}>${l.counter >= l.of ? 'Done' : 'Complete'}</button>`}</div>
-        ${l.key === 'shootingranges' && (l.items || []).length ? rangeCourses(s, l) : ''}</div>${l.key === 'races' ? vcField : ''}`).join('')}</div></div>`;
+        ${l.key === 'shootingranges' && (l.items || []).length ? rangeCourses(s, l) : ''}</div>${l.key === 'races' ? vcField : l.key === 'racechallenges' ? raceTrials(s) : ''}`).join('')}</div></div>`;
     const h = C.hoops, ht = h.countyTotals || {};
     const hoopBox = `<div class="group"><div class="section-head"><h3>Basketball hoops</h3><p>The 100% checklist needs 90 of the game’s 100 hoops. Found ${h.found}, scored ${h.scored}. Every hoop is marked found and scored, with each county’s count (${Object.entries(ht).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}, from the game’s own hoop numbers on public maps). A county whose hoops are all scored also gets its map category completed, as the game records it, so its hoop markers should go from the map. The basketball page’s shots are raised to the hoops scored where they are lower, and with every hoop scored its Eris challenge is ticked. Kelly, Leonard and Lummox only once one of their hoops was shot in the game. Tested on a PS5: the basketball page showed 100 of 100 hoops, the shots and the Eris challenge ticked. The hoop markers on the map aren’t checked yet.</p></div>
       <div class="fields"><div class="field"><div class="name">Every hoop<span class="help">${h.scored} of ${h.total} scored.</span>${h.scored >= h.total && h.mapToComplete ? `<span class="help">Counties whose map is still to complete: ${h.mapToComplete}.</span>` : ''}</div>
@@ -28621,6 +28621,62 @@
   // GitHub #758: two courses set to gold changed the progress menu and the trophy count only, and the player read no reason why
   const SR_SINGLE = 'Not every course reads gold with these picks, so they change the progress menu and the trophy count only. The map and the ranges keep their medals until all 42 read gold.';
   const SR_PICK = ['none', 'bronze', 'silver', 'gold'];
+  // race trials one at a time (engine/racetrials.py): medal and best time, picks in
+  // draftOf(file).completion.raceTrials as {experimental, trials: {id: {time: ms, medal}}}
+  const rtMs = v => `${Math.floor(v / 60000)}:${String(Math.floor(v / 1000) % 60).padStart(2, '0')}.${String(v % 1000).padStart(3, '0')}`;
+  const rtRead = x => { const m = /^\s*(?:(\d{1,2}):)?(\d{1,4})(?:[.,](\d{1,3}))?\s*$/.exec(x); return !m || (m[1] && Number(m[2]) > 59) ? null : (Number(m[1] || 0) * 60 + Number(m[2])) * 1000 + Number((m[3] || '0').padEnd(3, '0')); };
+  const RT_MEDAL = {bronze: 'Bronze', silver: 'Silver', gold: 'Gold'};
+  // the medal a result earns by the guides' targets (a time at most, a score at least), and one that just earns a medal
+  const rtEarned = (x, v) => ['gold', 'silver', 'bronze'].find(m => x.score != null ? v >= x.targets[m] : v <= x.targets[m]) || null;
+  const rtFit = (x, m) => { const T = x.targets, r = Math.random();
+    if (x.score != null) return T[m] + 3 + Math.floor(r * T[m] * 0.05);
+    return T[m] - Math.max(20, Math.round(T[m] * (0.003 + r * 0.022))); };
+  function rtMedal(file, x, m) {
+    const p = {...(draftOf(file).completion.raceTrials?.trials?.[x.id] || {})}, k = x.score != null ? 'score' : 'time';
+    p.medal = m; if (p.medal === x.medal) delete p.medal;
+    // a result that doesn't earn the medal gets one that just does; the medal the game gave keeps its own result
+    if (x[k] != null) { if (m === x.medal) delete p[k]; else if (rtEarned(x, p[k] ?? x[k]) !== m) p[k] = rtFit(x, m); }
+    rtSet(file, x.id, p);
+  }
+  function rtSet(file, id, p) {
+    const d = draftOf(file).completion, all = {...(d.raceTrials?.trials || {})};
+    if (p && Object.keys(p).length) all[id] = p; else delete all[id];
+    if (Object.keys(all).length) d.raceTrials = {experimental: true, trials: all}; else delete d.raceTrials;
+    S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+  }
+  function raceTrials(s) {
+    const C = S.comp[s.file].raceTrials, T = draftOf(s.file).completion.raceTrials?.trials || {};
+    if (!C?.trials?.length) return '';
+    const on = C.trials.filter(x => x.available), off = C.trials.filter(x => !x.available);
+    const row = x => { const p = T[x.id] || {}, medal = p.medal || x.medal, k = x.score != null ? 'score' : 'time', say = v => k === 'score' ? String(v) : rtMs(v), now = p[k] ?? x[k], fits = rtEarned(x, now);
+      return `<li><b data-no-i18n>${esc(x.label)}</b><br>
+        <label>Medal <select data-rt="${esc(x.id)}" data-rt-field="medal">${Object.entries(RT_MEDAL).map(([k, l]) => `<option value="${k}" ${k === medal ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        ${x.time ? `<label>Best time <input type="text" size="9" data-rt="${esc(x.id)}" data-rt-field="time" value="${rtMs(p.time ?? x.time)}"></label>` : x.score ? `<label>Best score <input type="text" inputmode="numeric" size="6" data-rt="${esc(x.id)}" data-rt-field="score" value="${p.score ?? x.score}"></label>` : ''}
+        ${medal === 'gold' ? '' : `<button class="btn small" data-act="rt-gold" data-value="${esc(x.id)}">Set to gold</button>`}
+        <br><span>Gold ${k === 'score' ? 'from' : 'under'} <span data-no-i18n>${say(x.targets.gold)}</span>.${T[x.id] && now != null && fits !== medal ? ' <b>This result doesn’t match the medal.</b>' : ''}</span>
+        ${T[x.id] ? `<br><span>Was ${esc(RT_MEDAL[x.medal])}${x[k] ? `, ${say(x[k])}` : ''}.</span> <button class="btn small" data-act="rt-undo" data-value="${esc(x.id)}">Undo</button>` : ''}</li>`; };
+    return `<div class="field" id="race-trials"><div class="name">Trials one at a time ${riskTag('experimental')}<span class="help">Set the medal and best time of a race trial you’ve finished at least once. Picking a medal also fills in a time that just earns it, which you can change. The gold times come from players’ guides, not from the game. Tested on one Xbox, not on a PS5. Keep a spare save.</span>
+        ${on.some(x => (T[x.id]?.medal || x.medal) !== 'gold') ? '<button class="btn small" data-act="rt-gold" data-value="all">Set all to gold</button>' : ''}
+        ${on.length ? ['Gellhorn Raceway', 'Boone Speedway', 'Mud Club', ''].map(g => { const q = on.filter(x => g ? x.label.startsWith(g) : !/^(Gellhorn Raceway|Boone Speedway|Mud Club)/.test(x.label)); return q.length ? `<div>${g ? `<b class="rt-group">${g}</b>` : '<b class="rt-group">Cycling and stunts</b>'}<ul class="rt-list">${q.map(row).join('')}</ul></div>` : ''; }).join('') : '<span class="help">No trial has been finished in this save yet.</span>'}
+        ${off.length ? `<span class="help">Finish these once in the game first, with any medal: <span data-no-i18n>${off.map(x => esc(x.label)).join(', ')}</span>.</span>` : ''}</div></div>`;
+  }
+  function onRaceTrial(el) {
+    const file = S.slot, id = el.dataset.rt, C = S.comp[file].raceTrials, x = C.trials.find(t => t.id === id), k = el.dataset.rtField;
+    const p = {...(draftOf(file).completion.raceTrials?.trials?.[id] || {})};
+    if (k === 'medal') { rtMedal(file, x, el.value); $(`[data-rt="${CSS.escape(id)}"][data-rt-field="medal"]`)?.focus({preventScroll: true}); return; }
+    if (k === 'score') {
+      const n = /^\s*\d{1,5}\s*$/.test(el.value) ? Number(el.value) : 0;
+      if (n < 1 || n > C.scoreMax) { toast('Type the score as a whole number.', 'bad'); el.value = p.score ?? x.score; return; }
+      p.score = n;
+    } else {
+      const ms = rtRead(el.value);
+      if (ms === null || ms < C.min || ms > C.max) { toast('Type the time as minutes:seconds, like 3:14.500.', 'bad'); el.value = rtMs(p.time ?? x.time); return; }
+      p.time = ms;
+    }
+    if (p[k] === x[k]) delete p[k];
+    rtSet(file, id, p);
+    $(`[data-rt="${CSS.escape(id)}"][data-rt-field="${k}"]`)?.focus({preventScroll: true});
+  }
   function rangeCourses(s, l) {
     const t = srTargets(s.file), exp = compExpOn(s.file), n = Object.keys(t).length, total = l.items.length;
     const gold = l.items.filter(x => srNow(x) === 'gold').length, after = l.items.filter(x => (t[x.id] || srNow(x)) === 'gold').length;
@@ -31019,7 +31075,7 @@
   const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Wardrobe and gear', removeItems: 'Wardrobe and gear', removeClothing: 'Wardrobe and gear', gunGear: 'Weapon parts',
     fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', npcWear: 'Wardrobe and gear', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', giveTools: 'Give tools early', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits',
-    outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events',
+    outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events', 'completion.raceTrials': 'Race trials',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badRequestMessage(part, field) {
@@ -33002,6 +33058,8 @@
       cp.robberies && {label: 'Robberies: ' + cp.robberies.lines.join(', '), value: '', newValue: 'fully hit'},
       cp.fencing && {label: 'Fencing: ' + cp.fencing.lines.join(', '), value: '', newValue: 'completed'},
       cp.activities2 && {label: 'Activities: ' + cp.activities2.lines.map(k => k === 'vc' ? "Hit 'n' Run VC" : k).join(', ') + (cp.activities2.courses ? ` (${cp.activities2.courses.length} shooting-range courses)` : cp.activities2.medals ? ` (${Object.keys(cp.activities2.medals).length} shooting-range courses)` : ''), value: '', newValue: 'completed'},
+      ...Object.entries(cp.raceTrials?.trials || {}).map(([id, p]) => { const x = S.comp[s.file]?.raceTrials?.trials?.find(q => q.id === id) || {}, say = q => [q.medal && RT_MEDAL[q.medal], q.time && rtMs(q.time), q.score && nf.format(q.score)].filter(Boolean).join(', ');
+        return {label: `${x.label || id} (experimental)`, value: say({medal: p.medal && x.medal, time: p.time && x.time, score: p.score && x.score}), newValue: say(p)}; }),
       cp.hoops && {label: 'Basketball hoops: all', value: '', newValue: 'scored'},
       cp.vehicles && {label: cp.vehicles.count === 'all' ? 'Vehicle compendium: every vehicle' : 'Vehicle compendium: up to 200 base models', value: '', newValue: 'discovered'},
       ...collReview(cp.collectibles),
@@ -33851,6 +33909,8 @@
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
+    if (a === 'rt-gold') { for (const x of S.comp[S.slot].raceTrials.trials) if (x.available && (b.dataset.value === 'all' || b.dataset.value === x.id)) rtMedal(S.slot, x, 'gold'); return; }
+    if (a === 'rt-undo') { rtSet(S.slot, b.dataset.value, null); return; }
     if (a === 'act-line' || a === 'act-line-undo') {
       const s = slotOf(S.slot), d = draftOf(s.file).completion, C = S.comp[s.file];
       const lines = C.activities2.lines, v = b.dataset.value;
@@ -35095,6 +35155,7 @@
     if (el.dataset.w3e !== undefined) { w3eChange(el); return; }        // the 3D editor's outfit, sort and filters
     if (el.id === 'ga-standout-garage') { S.ga.standoutGarage = el.value; S.ga.standoutSpot = ''; gaRender(); return; }
     if (el.id === 'ga-standout-spot') { S.ga.standoutSpot = el.value; return; }
+    if (el.dataset.rt) { onRaceTrial(el); return; }
     if (el.dataset.worldProfile !== undefined) { onProfilePick(el); return; }   // World: the criminal profile pick
     if (el.dataset.worldProfileLevel !== undefined) { onProfileLevel(el); return; }   // World: the breaking-point level pick
     if (el.dataset.tpLevel !== undefined) {         // Teleport: street level, lowest level or upper floor, for the marker as it is and the next one
