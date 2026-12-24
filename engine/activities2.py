@@ -1088,18 +1088,18 @@ def _race_content(t, pools, strict):
     return t, added, missing
 
 
-def _vc_best(t):
+def _vc_best(t, best=VC_BEST):
     """ScriptContentPersistent text with the VC races' best-finish ints raised to first, and the missing ones added."""
     arr = fl.walk(t, fl.key(0x24d043f2), fl.key(SCRIPT_PERSISTENT), fl.key(0x45a134ec), fl.key(0x0924889d))[0]
     found, lower = set(), []
     for x, _ in fl.elements(t, arr):
         key = int(json.loads(t[slice(*fl.member(t, x, fl.key(0x6098a50e)))])['$data'], 16)
-        if key in VC_BEST:
+        if key in best:
             found.add(key)
             vs, ve = fl.member(t, x, fl.key(0xf4e53011))
             if int(t[vs:ve]) & fl.M32 in (FINISHED, SECOND, THIRD):
                 lower.append((vs, ve))
-    new = [b'{"$0x6098a50e":{"$data":"0x%08x"},"$0xf4e53011":%d}' % (k, FIRST) for k in VC_BEST if k not in found]
+    new = [b'{"$0x6098a50e":{"$data":"0x%08x"},"$0xf4e53011":%d}' % (k, FIRST) for k in best if k not in found]
     if new:
         t = _append(t, arr, new)
     for vs, ve in reversed(lower):
@@ -1133,17 +1133,17 @@ def _expect_pools(t, added):
     return doc
 
 
-def _expect_best(t):
+def _expect_best(t, best=VC_BEST):
     doc = json.loads(t)
     rows = doc['$0x24d043f2'][fl.key(SCRIPT_PERSISTENT)]['$0x45a134ec']['$0x0924889d']
     seen = set()
     for r in rows:
         k = int(r['$0x6098a50e']['$data'], 16)
-        if k in VC_BEST:
+        if k in best:
             seen.add(k)
             if r['$0xf4e53011'] & fl.M32 in (FINISHED, SECOND, THIRD):
                 r['$0xf4e53011'] = FIRST
-    rows += [{'$0x6098a50e': {'$data': '0x%08x' % k}, '$0xf4e53011': FIRST} for k in VC_BEST if k not in seen]
+    rows += [{'$0x6098a50e': {'$data': '0x%08x' % k}, '$0xf4e53011': FIRST} for k in best if k not in seen]
     return doc
 
 

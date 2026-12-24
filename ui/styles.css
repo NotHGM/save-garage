@@ -6476,3 +6476,9 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
   .local-picker .file-btn,
   .st3-body .file-btn { width: 100%; justify-content: center; }
 }
+
+/* races won, track by track (trackRaces in app.js) */
+.tr-time { display: inline-flex; align-items: center; gap: .4rem; margin-top: .4rem; font-weight: 400; }
+.tr-time input { width: 8rem; }
+.tr-groups { margin-top: .4rem; }
+.tr-sub { display: block; margin-top: .6rem; }
