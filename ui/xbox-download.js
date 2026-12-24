@@ -193,7 +193,7 @@
         </ul>
         <p class="note">Keep a copy of your save before you send it back.</p>
         <div class="row">${button('app','Open Xbox app')}${button('next','Continue')}</div>
-      </div>`;
+      </div>${bridge.vodka?.()||''}`;
   }
   // Why Send to Xbox has nothing to send, in plain words, or '' when it has (1.53.0; Discord, 6 Dec 2026: "FAIL
   // xbox_no_changes", and how to fix it). pending: the saves the engine would write; drafts not saved yet go first
@@ -287,7 +287,7 @@
   }
   function renderInto(main) {
     if(step==='download')keptCheck();
-    const key=[step,revision,understood,requestPending,message,JSON.stringify(place),JSON.stringify([kept,ticked,keptMore])].join('|');
+    const key=[step,step==='connect'?!!bridge.vodka?.():'',revision,understood,requestPending,message,JSON.stringify(place),JSON.stringify([kept,ticked,keptMore])].join('|');
     if(main.dataset.xboxKey!==key || !main.querySelector('[data-sgxb-screen]')) {
       main.dataset.xboxKey=key;
       const problem = step==='send'||step==='connect' ? '' : problemHtml();

@@ -10913,5 +10913,6 @@
 "{0} characters added to the list above.": "{0}人のキャラクターを上のリストに追加しました。",
 "{0} character added to the list above.": "{0}人のキャラクターを上のリストに追加しました。",
 "Written when you pick and save.": "選んで保存すると書き込まれます。",
-"These edits can’t be copied: they belong to this save, or don’t fit the others.": "これらの編集はコピーできません。このセーブ専用か、ほかのセーブに合いません。"
+"These edits can’t be copied: they belong to this save, or don’t fit the others.": "これらの編集はコピーできません。このセーブ専用か、ほかのセーブに合いません。",
+"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA にはまだ反映されていません。VODKA を閉じてから、セーブを VODKA のセーブに入れてください。"
 }

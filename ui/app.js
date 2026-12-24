@@ -2071,7 +2071,10 @@
   // the screen to show: Credits or Help when one was opened, else the step the flow is at
   // the Xbox cloud transfer (pull request #120, ui/xbox-download.js): only on Windows, once chosen there;
   // everywhere else this is false and the steps below are the PS5's, as before
-  const xboxUI = () => window.SGPlatformChoice?.getPlatform() === 'xbox';
+  // a save opened from VODKA goes back into VODKA's folder, never through the Xbox cloud, so it keeps the editor for a file
+  // on this computer when Xbox is the console chosen (1.69.0: until then Where you'll play it, the one way back, was missing)
+  const vodkaSave = () => S.state?.localEdit === true && S.state.platform?.source === 'vodka';
+  const xboxUI = () => window.SGPlatformChoice?.getPlatform() === 'xbox' && !vodkaSave();
   const viewFor = st => SIDE.includes(S.manualView) ? S.manualView : flowView(st);
   function flowView(st) {
     if (st.webEdit) return st.localEdit ? 'edit' : 'download';   // webedit-168: the hosted editor is upload, then edit; no console flow
@@ -2270,7 +2273,7 @@
       S.mainKey = '';
     } else if (job.kind === 'patch' && S.state?.localEdit) {
       if (pendingReturnAfterSave) { pendingReturnAfterSave = false; setTimeout(() => localFileAction('local-return'), 0); }
-      else passed('Edits saved', 'Edits saved on this computer');
+      else passed('Edits saved', vodkaSave() ? 'VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.' : 'Edits saved on this computer');
     } else if (job.kind === 'recover') {
       S.manualView = 'send'; S.mainKey = '';
       api('/api/state?verifyBackup=1').then(st => { if (S.manualView === 'send') onState(st); }).catch(() => {});
@@ -2856,6 +2859,7 @@
   window.SGXboxFlow.bind({
     refresh: () => { S.manualView = null; S.mainKey = ''; renderStatus(); renderRoute(); renderMain(); renderPending(); },
     request: api,
+    vodka: () => vodkaConnect(),                 // 1.69.0: VODKA plays the Xbox version, so its players choose Xbox first
     // Open a save from this computer on the Xbox Operations step (1.52.0): a folder goes up as one zip, as in the PS5
     // flow's Open a save file, and the platform and file errors read as they do there
     zipFolder: files => folderZip(files),
@@ -3230,7 +3234,7 @@
   function platLoad(again) {
     if ((platAsked && !again) || !onThisComputer()) return;
     platAsked = true;
-    api('/api/platform/status').then(s => { platStatus = s; platRedraw(); }).catch(() => { platAsked = false; });
+    api('/api/platform/status').then(s => { platStatus = s; vodkaRedraw(); }).catch(() => { platAsked = false; });
   }
   const keysReady = () => !!platStatus?.keys;
   const platMax = () => platStatus?.maxUpload || 64 * 1024 * 1024;
@@ -3940,6 +3944,7 @@
   function vodkaLoad(again) {
     if ((vodkaAsked && !again) || !onThisComputer()) return;
     vodkaAsked = true;
+    platLoad();                                  // its Open buttons need to know about the key file, on the Xbox page too
     const had = vodkaHere();
     api('/api/vodka/status').then(v => {
       vodka = v;
@@ -4030,8 +4035,18 @@
     P.busy = 'vodka'; P.error = null; P.result = null; platRedraw();
     try { P.result = Object.assign(await api('/api/vodka/write', body), {target: 'vodka'}); }
     catch (e) { P.error = vodkaFail(e); if (e.code === 'xbox_keys_missing') platLoad(true); }
-    P.busy = null; platRedraw(); vodkaLoad(true);
+    P.busy = null; platRedraw(); renderPending(); vodkaLoad(true);
     platFocus(`[data-plat-out="${where}"] ${P.error ? '.pb-card' : '.plat-done'}`);
+  }
+  // from the bar after Save edits: Where you'll play it, with VODKA chosen, at the button that writes the save (1.69.0)
+  function vodkaGoto() {
+    if (!vodkaSave()) return;
+    platState('local').dest = 'vodka';
+    S.keep.localFile = true; S.tab = 'overview'; S.manualView = 'edit'; S.mainKey = '';
+    renderRoute(); renderMain(); renderPending(); platRedraw(); vodkaLoad(true);
+    const el = $('[data-plat-out="local"] [data-act="vodka-write"]') || $('[data-plat-out="local"]');
+    el?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'});
+    if (el && !el.disabled) el.focus({preventScroll: true});
   }
   async function vodkaOpen(b) {
     if (running() || vodkaBusy) return;
@@ -33045,6 +33060,9 @@
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Export the file or send it straight to your PS5.</small></div>
          <div class="row"><button class="btn" data-act="local-export">${ic('download')}Export the file</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
+      : st.localEdit && !isDirty && vodkaSave()      // 1.69.0: players took Edits saved for done, and VODKA never had them
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${platState('local').result?.target === 'vodka' ? 'The save is in VODKA’s saves.' : 'VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.'}</small></div>
+         ${platState('local').result?.target === 'vodka' ? '' : `<div class="row"><button class="btn primary" data-act="vodka-goto">${ic('pc')}Put it in VODKA’s saves</button></div>`}`
       : st.localEdit && !isDirty
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Export the file, or prepare to send it to the PS5.'}</small></div>`
       : !n && s.modified && !isDirty
@@ -33611,6 +33629,7 @@
     if (a === 'find-open') { findOpen(); return; }
     if (a === 'open-local-pick') { findGo({open: 'localPick'}); return; }
     if (a === 'vodka-pick') { findGo({open: 'vodka'}); return; }
+    if (a === 'vodka-goto') { vodkaGoto(); return; }
     if (a === 'vodka-open') { vodkaOpen(b); return; }
     if (a === 'vodka-write') { vodkaWrite(b.dataset.where); return; }
     if (a === 'vodka-refresh') { vodkaErr = null; vodkaLoad(true); return; }

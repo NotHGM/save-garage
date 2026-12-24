@@ -10916,5 +10916,6 @@
 "{0} characters added to the list above.": "已将 {0} 个角色添加到上方列表。",
 "{0} character added to the list above.": "已将 {0} 个角色添加到上方列表。",
 "Written when you pick and save.": "选择并保存后写入。",
-"These edits can’t be copied: they belong to this save, or don’t fit the others.": "这些编辑无法复制：它们只属于此存档，或不适合其他存档。"
+"These edits can’t be copied: they belong to this save, or don’t fit the others.": "这些编辑无法复制：它们只属于此存档，或不适合其他存档。",
+"VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.": "VODKA 里还没有这些修改。请关闭 VODKA，然后把存档放进 VODKA 的存档。"
 }
