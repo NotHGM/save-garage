@@ -647,6 +647,16 @@ class InTheBrowser(unittest.TestCase):
                     self.assertEqual(c['page'][:3], c['mast'][:3])
                 self.assertEqual(_problems(c['edit']), [])
 
+    def test_body_slider_track_and_controls_fit(self):
+        for row in self.M['bodySliders']:
+            with self.subTest(width=row['width'], size=row['size']):
+                self.assertGreaterEqual(row['track'], 96)
+                self.assertTrue(row['fits'])
+                self.assertFalse(row['overlap'])
+                self.assertEqual(row['value'], '5')
+                self.assertTrue(row['focused'])
+                self.assertTrue(row['visible'])
+
     def test_game_colours_unchanged(self):
         f = self.M['fixture']
         base = f['dark/100']
