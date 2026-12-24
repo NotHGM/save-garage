@@ -87,14 +87,19 @@ class RelationshipForce(unittest.TestCase):
         self.assertEqual((R['value'], R['level'], R['locked'], R['disabled']),
                          (100, player.REL_FORCE_LEVEL, True, False))
 
-    def test_force_unlocks_when_locked_below_cap_at_top_level(self):
-        b = save_bytes(value=95, cap=100, level=player.REL_FORCE_LEVEL, locked=True, disabled=False)
-        out, log = player.apply(b, {'relationshipForce': True})
-        self.assertEqual(len(log), 1)
-        self.assertEqual((log[0]['from'], log[0]['to'], log[0]['forced']), (95, 100, True))
-        R = player.read(out)['relationship']
-        self.assertEqual((R['value'], R['level'], R['locked'], R['disabled']),
-                         (100, player.REL_FORCE_LEVEL, False, False))
+    def test_force_leaves_a_finished_save_alone(self):
+        # GitHub #640: 95, level 3 and the lock already shows 4/4 on a PS5; unlocking it would let it decay
+        for value in (90, 95, 99):
+            b = save_bytes(value=value, cap=100, level=3, locked=True, disabled=False)
+            self.assertEqual(player.apply(b, {'relationshipForce': True}), (b, []))
+
+    def test_force_still_maxes_what_is_not_a_finished_save(self):
+        for value, level, locked, disabled in ((85, 2, True, False), (89, 3, True, False), (95, 2, True, False),
+                                               (95, 3, False, False), (95, 3, True, True)):
+            with self.subTest(value=value, level=level, locked=locked, disabled=disabled):
+                out, log = player.apply(save_bytes(value, 100, 0, level, locked, disabled), {'relationshipForce': True})
+                R = player.read(out)['relationship']
+                self.assertEqual((len(log), R['value'], R['level'], R['locked'], R['disabled']), (1, 100, 3, False, False))
 
     def test_force_puts_a_low_level_right_at_the_cap_and_keeps_the_lock(self):
         b = save_bytes(value=100, cap=100, level=player.REL_FORCE_LEVEL - 1, locked=True, disabled=False)
@@ -140,7 +145,8 @@ console.log(JSON.stringify(out));
 """
         cases = {
             'maxedLocked': player.read(save_bytes(value=100, cap=100, level=player.REL_FORCE_LEVEL, locked=True, disabled=False)),
-            'lockedBelowCap': player.read(save_bytes(value=95, cap=100, level=player.REL_FORCE_LEVEL, locked=True, disabled=False)),
+            'finished': player.read(save_bytes(value=95, cap=100, level=3, locked=True, disabled=False)),
+            'lockedBelowCap': player.read(save_bytes(value=85, cap=100, level=2, locked=True, disabled=False)),
             'lockedBelowLevel': player.read(save_bytes(value=100, cap=100, level=2, locked=True, disabled=False)),
             'early': player.read(save_bytes(value=69, cap=69, level=2, locked=True, disabled=False)),
             'tooHigh': player.read(save_bytes(value=100, cap=100, level=4, locked=False, disabled=False)),
@@ -152,6 +158,9 @@ console.log(JSON.stringify(out));
         out = json.loads(r.stdout.strip().splitlines()[-1])
         self.assertIn('data-what="relationshipForce" disabled>Already maxed (4/4)</button>', out['maxedLocked'])
         self.assertNotIn('>Max it out (4/4)</button>', out['maxedLocked'])
+        self.assertIn('data-what="relationshipForce" disabled>Already maxed (4/4)</button>', out['finished'])
+        self.assertNotIn('>Max it out (4/4)</button>', out['finished'])
+        self.assertNotIn('(100)', out['finished'])            # it isn't at the cap
         self.assertNotIn('>Max it out (4/4)</button>', out['early'])
         self.assertIn('>Repair the relationship level</button>', out['tooHigh'])
         self.assertNotIn('Repair', out['fine'])

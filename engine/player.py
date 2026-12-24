@@ -37,7 +37,8 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
   * Relationship override ('relationshipForce'): for a save where the story has locked or switched the relationship off
     (so the value above can't be set), clears relationshipLocked and relationshipDisabled, sets the value to the save's
     own cap and relationshipLevel to the level the game gives that score (REL_LEVELS; 3 at the top, which the game shows
-    as 4 of 4). At the cap already, it only puts a wrong level right and keeps the lock. Experimental and not tested
+    as 4 of 4). At the cap already, it only puts a wrong level right and keeps the lock;
+    a finished save (level 3, 90 or more, locked) is left alone. Experimental and not tested
     on a PS5: the game may reset the relationship on load, so it's offered only as a last resort.
   * The vest is the shop's Body Armor in any of its colours (1.57.0, VESTS: Black, Earthy Green, Brown, Brown Camo, one
     model at the same slots); the Black one (VEST) is the one every save on hand holds.
@@ -860,7 +861,10 @@ def apply(b, edit):
         level = rel_level(value, rel['level'])
         # at the cap already (and not disabled): keep any story lock so the relationship does not decay (issue #640)
         full = not rel['disabled'] and rel['value'] >= rel['cap']
-        if not (full and rel['level'] == level):
+        # a finished save (the top level with a score that goes with it, and the lock) already shows 4/4: leave it alone
+        finished = (rel['locked'] and not rel['disabled'] and rel['level'] == REL_FORCE_LEVEL
+                    and rel['value'] >= REL_LEVELS[0][0])
+        if not finished and not (full and rel['level'] == level):
             lock = b'true' if rel['locked'] else b'false'
             targets = ((K_REL_LOCKED, lock, lock if full else b'false'),
                        (K_REL_OFF, b'true' if rel['disabled'] else b'false', b'false'),
