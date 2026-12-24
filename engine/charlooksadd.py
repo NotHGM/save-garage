@@ -239,13 +239,15 @@ def group_of(who, kit):
 
 
 def classify(who, items):
-    """({group: [[kit, state]]} for face/hair/body, unknown kits, outfit (clothing) kits, skin kits) for a list of
-    [[kit, state]]. Clothing (outfit) and skin overlay/decal kits are counted but never written; unknown-group kits are
-    dropped and reported."""
+    """({group: [[kit, state]]} for face/hair/body, unknown kits, outfit (clothing) kits, skin kits, tattoos) for a list
+    of [[kit, state]]. Clothing (outfit) and skin overlay/decal kits are counted but never written; unknown-group kits
+    are dropped and reported. So is a kit only the catalogue places (1.69.0: a tattoo the parlour sells; m7girlie and
+    no.name120, Discord): charlooks.group_of has no group for it, so the write put it in again beside itself when it
+    read the save back, and the whole character was refused (verify_failed)."""
     if who not in L.WHO:
         raise fl.FeatureError('bad_request')
     groups = {g: [] for g in L.GROUPS}
-    unknown, outfit, skin = [], [], []
+    unknown, outfit, skin, tattoo = [], [], [], []
     for kit, state in items:
         if _role(who, kit) in SKIN_NOT_WRITTEN:
             skin.append([kit, state])
@@ -253,11 +255,13 @@ def classify(who, items):
         g = group_of(who, kit)
         if g == 'outfit':
             outfit.append([kit, state])
-        elif g:
+        elif g and L.group_of(who, kit):
             groups[g].append([kit, state])
+        elif g and _role(who, kit) == 'tattoo':
+            tattoo.append([kit, state])
         else:
             unknown.append(kit)
-    return groups, unknown, outfit, skin
+    return groups, unknown, outfit, skin, tattoo
 
 
 def _default_name(entry):
@@ -271,16 +275,17 @@ def _default_name(entry):
 
 def build_entry(who, entry, name=None):
     """(preset, dropped) for one parsed entry ({'model', 'look', 'items', 'name'}): a charlooks look dict ready for the
-    'preset' path, and the kits left out ([{'kit', 'reason'}]: 'unknown' role, 'outfit' clothing, or 'skin' make-up).
+    'preset' path, and the kits left out ([{'kit', 'reason'}]: 'unknown' role, 'outfit' clothing, 'skin' make-up, or 'tattoo' one the parlour sells).
     Refused: bad_request (who), no_kits (nothing landed in face/hair/body)."""
     if who not in L.WHO:
         raise fl.FeatureError('bad_request')
-    groups, unknown, outfit, skin = classify(who, entry['items'])
+    groups, unknown, outfit, skin, tattoo = classify(who, entry['items'])
     if not any(groups[g] for g in L.GROUPS):
         raise fl.FeatureError('no_kits')
     dropped = ([{'kit': k, 'reason': 'unknown'} for k in unknown]
                + [{'kit': k, 'reason': 'outfit'} for k, _ in outfit]
-               + [{'kit': k, 'reason': 'skin'} for k, _ in skin])
+               + [{'kit': k, 'reason': 'skin'} for k, _ in skin]
+               + [{'kit': k, 'reason': 'tattoo'} for k, _ in tattoo])
     disp = _clean_name(name, '') if isinstance(name, str) and name.strip() else (entry.get('name') or _default_name(entry))
     canon = '%s|%s|%s' % (who, entry.get('model') or '', ','.join('%s:%s' % (k, s) for g in L.GROUPS for k, s in groups[g]))
     pid = 'import_' + hashlib.sha1(canon.encode()).hexdigest()[:10]

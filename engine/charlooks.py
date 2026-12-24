@@ -3146,6 +3146,13 @@ def add_pieces_entry(p):
                           'label': d['label'], 'note': d['note']}}
 
 
+def empty(p):
+    """(1.69.0) A raw-worn look whose dump holds nothing to write: no worn piece and no clothes. Picking the Alien said
+    there was nothing to save (anonymous.wrld, Discord, 24 Dec 2026), so it is not offered. An edit that names it still
+    goes through and changes nothing, as before."""
+    return bool(p.get('rawworn') and not p.get('worn') and not p.get('outfit'))
+
+
 _GEN = _GEN_LIB = None
 
 
@@ -3155,7 +3162,7 @@ def generated():
     The session looks are appended fresh each call (never cached in _GEN, which is shared by every save)."""
     global _GEN, _GEN_LIB
     if _GEN is None:
-        _GEN = {w: [_short(p) for (x, _), p in PRESETS.items() if x == w and p.get('gen')] for w in WHO}
+        _GEN = {w: [_short(p) for (x, _), p in PRESETS.items() if x == w and p.get('gen') and not empty(p)] for w in WHO}
     base = _GEN if not PLAYER_CONFIRMED else {w: [_players(e, PRESETS[(w, e['id'])]) for e in g] for w, g in _GEN.items()}
     if _GEN_LIB is None:                                   # 1.69.0: the library's whole looks ('fullBody')
         _GEN_LIB = {w: [{**_short(p), 'fullBody': True, **({'aka': p['aka']} if p.get('aka') else {})}
@@ -3207,7 +3214,7 @@ def read(b, lazy=False):
         out['more'] = {w: len(g) for w, g in generated().items()}
     for (who, pid), p in PRESETS.items():
         if p.get('gen'):
-            if not lazy:
+            if not lazy and not empty(p):
                 out['presets'][who].append(_players(_short(p), p))
             continue
         kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]

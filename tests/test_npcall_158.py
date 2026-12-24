@@ -282,7 +282,7 @@ class Api(unittest.TestCase):
         b = CL.save()
         lazy, full = L.read(b, lazy=True), L.read(b)
         n = collections.Counter(p['who'] for p in GEN)
-        self.assertEqual(lazy['more'], {'lucia': n['lucia'] + len(L.library()), 'jason': n['jason']})   # 1.69.0: the library's
+        self.assertEqual(lazy['more'], {'lucia': n['lucia'] + len(L.library()) - 1, 'jason': n['jason']})   # 1.69.0: the library's; not the empty Alien
         self.assertFalse(any(p.get('gen') for w in L.WHO for p in lazy['presets'][w]))
         # 1.60.0 (nikolook): + Jason's kept copy's 'whole' (what Niko Bellic's recipe changes, for Put back byte for
         # byte: about 1 KB here, an empty cache entry as null; a game-written save's own cache entries, 15 to 30 KB)
@@ -409,7 +409,7 @@ class Picker(unittest.TestCase):
         self.assertEqual(r['pills'], ['all', 'story', 'people'])
         self.assertTrue(r['search'])
         n = len([p for p in L.PRESETS.values() if p['who'] == 'lucia' and p['id'] != 'own'])
-        n += len(L.library())                              # 1.69.0: the whole looks players shared
+        n += len(L.library()) - 1                          # 1.69.0: the whole looks players shared; not the empty Alien
         self.assertEqual(int(r['more'].replace(',', '')), n - 30)
         self.assertGreater(r['untested'], 0)
         people = {p['id'] for p in GEN if p['who'] == 'lucia' and p['kind'] == 'people'} | {pid for _, pid in L.library()}

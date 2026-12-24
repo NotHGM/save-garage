@@ -70,6 +70,25 @@ class Parse(unittest.TestCase):
         self.assertEqual(reasons.get(OUTFIT), 'outfit')          # a look's clothes are a confirmed-save part only
         self.assertEqual(reasons.get(MAKEUP), 'skin')            # make-up is kept beside the player's own, not written
 
+    def test_a_parlour_tattoo_is_left_out_and_the_character_goes_in(self):
+        """m7girlie and no.name120 (Discord, 24 Dec 2026): "she is added on top but can't save it". The pasted line held a
+        tattoo the parlour sells, which no look group holds: the write added it once more when it read the save back and
+        refused the whole character. It is left out and named now; the rest goes in and comes out byte for byte."""
+        line = ('npc.89=a_f_y_aa_sugarbaby_sports_mixed_mid_00|look:17,=9D41F263:EA24B45E,=9A20772D:96EDAE5C,=ADB206B7:F87BA513,'
+                '=473D5A03:378AD10C,=DA4D2C04:83A664E7,=ED030E9A:7C50AD43,=7B8D470F:83973CBA,=ADE284B5:9F7CE58F,'
+                '=C8679107:2F4A4518,=C275D7B4:AF401FA6,=213712D7:83BC550A,=72C83830:BB5A1E47')
+        store = {}
+        got, = A.add(store, 'lucia', line)
+        self.assertEqual([d for d in got['dropped'] if d['reason'] == 'tattoo'], [{'kit': '7b8d470f', 'reason': 'tattoo'}])
+        self.assertIsNone(L.group_of('lucia', '7b8d470f'))
+        b, pid = CL.save(), got['preset']['id']
+        own = L.read(b)['characters']['lucia']['own']
+        with L.session_scope({('lucia', pid): got['preset']}):
+            out, _ = CL.go(b, preset=pid)
+            self.assertEqual(L.read(out)['characters']['lucia']['now'], pid)
+            self.assertEqual(CL.go(out, preset=pid), (out, []))
+            self.assertEqual(CL.go(out, restore=own)[0], b)
+
     def test_people_shape_and_id(self):
         p, _ = A.build('lucia', dump(), None)
         self.assertEqual(p['kind'], 'people')                    # no body kit
