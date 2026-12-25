@@ -3891,6 +3891,8 @@ a.mast-pill { text-decoration: none; }
 .vip-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
 .vip-pick > * { margin: 0; min-width: 0; }
 .vip-text { color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
+.vip-how { font-size: var(--sg-text-small); font-weight: 600; }
+.vip-steps { margin: 0; padding-inline-start: 1.35rem; display: grid; gap: .3rem; color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
 /* Custom Roles, under VIP: a third way to support, the same quiet treatment, set apart by its own hairline */
 .roles-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
 .roles-pick > * { margin: 0; min-width: 0; }

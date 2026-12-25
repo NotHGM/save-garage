@@ -30825,8 +30825,8 @@
       ['offline', quote('Decryption service offline'), para('Check your internet connection, then try again. GarlicSaves may also be down for a while.')],
       ['vip-priority', 'Does paying make a transfer faster? Save Garage VIP and GarlicSaves Priority',
         para('VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once. While the offer lasts, it comes with 1 month of GarlicSaves Priority.',
-          'How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves has its own Priority, which skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. Without that month, VIP doesn’t make transfers faster.',
-          'To get the month with VIP, sign in on garlicsaves.com and link the Discord account you bought VIP with. Then sign in to Save Garage with that same GarlicSaves account. The month doesn’t renew by itself.')]]],
+          'How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves has its own Priority, which skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. Without that month, VIP doesn’t make transfers faster.')
+        + `<p>How to get your month of Priority</p>${vipSteps()}` + para('Already have VIP? You can claim the month too, while passes are available.')]]],
     ['download', 'Downloading', 'download', 0, [
       ['power', 'The power button step times out, does nothing or ends the download',
         para('Download again. When this page asks, press the power button on the PS5 itself (not the PS button on the controller) for about one second, then let go. It beeps after you let go. Holding it longer turns the PS5 off. You have about 5 minutes.',
@@ -31537,9 +31537,19 @@
   // same Discord account there; the number is limited, so every text says "while the offer lasts". The wording is the
   // site's VIP page's.
   const VIP_URL = 'https://savegarage.dev/vip';
+  // how a VIP gets the month (1.69.1): the same steps here and in Help. "Link with Discord" is GarlicSaves' own button,
+  // in English on its page, so it stays as it is in every language. A function, as Help above uses it before this line runs
+  function vipSteps() {
+    return `<ol class="vip-steps"><li>Sign in on garlicsaves.com, or make a free account there.</li>
+        <li>In the Discord box there, click “Link with Discord”. Use the Discord account that has VIP.</li>
+        <li>Sign in to Save Garage with that same GarlicSaves account. The Sign in step then shows Priority next to your name.</li></ol>`;
+  }
   const vipChoice = id => `<div class="vip-pick" role="group" aria-labelledby="${id}"><p class="tip-label" id="${id}">Or get VIP</p>
       <p class="vip-text">VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.</p>
-      <p class="vip-text">While the offer lasts, VIP comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue. To get it, link the Discord account you bought VIP with on garlicsaves.com. The month doesn’t renew by itself.</p>
+      <p class="vip-text">While the offer lasts, VIP comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue. The month doesn’t renew by itself.</p>
+      <p class="vip-how">How to get your month of Priority</p>
+      ${vipSteps()}
+      <p class="vip-text">Already have VIP? You can claim the month too, while passes are available.</p>
       <div class="row"><a class="btn small vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div></div>`;
   // Custom Roles (1.64.0): a custom role on the Save Garage Discord, sold on savegarage.dev/custom-roles, a third way to
   // support alongside the tips and VIP. A link like the tips and VIP (it opens in the player's browser, and counts as

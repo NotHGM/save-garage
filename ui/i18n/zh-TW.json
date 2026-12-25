@@ -10926,8 +10926,12 @@
 "It may stop CE-107174-0 with a PS Plus cloud copy.": "這可能避免 PS Plus 雲端副本出現 CE-107174-0。",
 "Only two players have tested it on a PS5 so far, so keep a backup.": "目前只有兩位玩家在 PS5 上測試過，所以請保留備份。",
 "While this is on, the check above also finds saves that were edited without it.": "開啟後，上面的檢查也會找出未使用此選項編輯過的存檔。",
-"While the offer lasts, VIP comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue. To get it, link the Discord account you bought VIP with on garlicsaves.com. The month doesn’t renew by itself.": "優惠期間，VIP 附帶 1 個月的 GarlicSaves Priority，可跳過 GarlicSaves 的免費佇列。要領取，請在 garlicsaves.com 上連結你購買 VIP 時使用的 Discord 帳號。到期後不會自動續費。",
+"While the offer lasts, VIP comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue. The month doesn’t renew by itself.": "優惠期間，VIP 附帶 1 個月的 GarlicSaves Priority，可跳過 GarlicSaves 的免費佇列。到期後不會自動續費。",
+"How to get your month of Priority": "如何領取一個月的 Priority",
+"Sign in on garlicsaves.com, or make a free account there.": "登入 garlicsaves.com，或在那裡註冊一個免費帳號。",
+"In the Discord box there, click “Link with Discord”. Use the Discord account that has VIP.": "在那裡的 Discord 方塊中按一下「Link with Discord」。請使用擁有 VIP 的 Discord 帳號。",
+"Sign in to Save Garage with that same GarlicSaves account. The Sign in step then shows Priority next to your name.": "在 Save Garage 中用同一個 GarlicSaves 帳號登入。之後，「登入」步驟會在你的名字旁顯示 Priority。",
+"Already have VIP? You can claim the month too, while passes are available.": "已經有 VIP？在名額用完之前，你也可以領取這一個月。",
 "VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once. While the offer lasts, it comes with 1 month of GarlicSaves Priority.": "Save Garage Discord 上的 VIP：附專屬圖示的 VIP 身分組、在聊天中發 GIF，以及專屬 VIP 聊天頻道。£15，一次付清。優惠期間附帶 1 個月的 GarlicSaves Priority。",
-"How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves has its own Priority, which skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. Without that month, VIP doesn’t make transfers faster.": "傳輸速度取決於 GarlicSaves，也就是為你的存檔解密和加密的服務。GarlicSaves 有自己的 Priority，可跳過其免費佇列，因此免費佇列繁忙時，有 Priority 的傳輸通常會馬上通過。沒有這一個月，VIP 不會讓傳輸變快。",
-"To get the month with VIP, sign in on garlicsaves.com and link the Discord account you bought VIP with. Then sign in to Save Garage with that same GarlicSaves account. The month doesn’t renew by itself.": "要領取 VIP 附帶的一個月，請登入 garlicsaves.com，並連結你購買 VIP 時使用的 Discord 帳號。然後在 Save Garage 中用同一個 GarlicSaves 帳號登入。到期後不會自動續費。"
+"How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves has its own Priority, which skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. Without that month, VIP doesn’t make transfers faster.": "傳輸速度取決於 GarlicSaves，也就是為你的存檔解密和加密的服務。GarlicSaves 有自己的 Priority，可跳過其免費佇列，因此免費佇列繁忙時，有 Priority 的傳輸通常會馬上通過。沒有這一個月，VIP 不會讓傳輸變快。"
 }

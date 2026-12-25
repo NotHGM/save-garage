@@ -28,8 +28,14 @@ NODE = shutil.which('node')
 VIP_URL = 'https://savegarage.dev/vip'
 LABEL = 'Or get VIP'
 WHAT = 'VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.'
-MONTH = ('While the offer lasts, VIP comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue. To get it, '
-         'link the Discord account you bought VIP with on garlicsaves.com. The month doesn’t renew by itself.')
+MONTH = ('While the offer lasts, VIP comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue. The '
+         'month doesn’t renew by itself.')
+# how to get it: the same three steps in the VIP block and in Help
+HOW = 'How to get your month of Priority'
+STEPS = ('Sign in on garlicsaves.com, or make a free account there.',
+         'In the Discord box there, click “Link with Discord”. Use the Discord account that has VIP.',
+         'Sign in to Save Garage with that same GarlicSaves account. The Sign in step then shows Priority next to your name.')
+EARLIER = 'Already have VIP? You can claim the month too, while passes are available.'
 NUDGE = WHAT + ' While the offer lasts, it comes with 1 month of GarlicSaves Priority.'
 WAIT = ('VIP is £15, paid once. While the offer lasts it comes with 1 month of GarlicSaves Priority, which skips '
         'GarlicSaves’ free queue.')
@@ -38,7 +44,7 @@ HELP_LINE = ('You can also get VIP on the Save Garage Discord, £15 paid once, w
              'comes with 1 month of GarlicSaves Priority.')
 MONTH_TEXTS = (MONTH, NUDGE, WAIT, HELP_LINE)      # 1.69.1: these name the month of GarlicSaves Priority
 PILL_NAME = 'Get VIP on the Save Garage Discord'
-NEW_TEXTS = (LABEL, WHAT, MONTH, NUDGE, WAIT, BUTTON, HELP_LINE, PILL_NAME)
+NEW_TEXTS = (LABEL, WHAT, MONTH, NUDGE, WAIT, BUTTON, HELP_LINE, PILL_NAME, HOW, *STEPS, EARLIER)
 OUT = 'target="_blank" rel="noopener noreferrer"'
 
 
@@ -83,6 +89,9 @@ class Rendered(unittest.TestCase):
         self.assertIn(f'<p class="tip-label" id="{label_id}">{LABEL}</p>', b)
         self.assertIn(f'<p class="vip-text">{WHAT}</p>', b)
         self.assertIn(f'<p class="vip-text">{MONTH}</p>', b)
+        self.assertEqual(re.findall(r'<li>(.*?)</li>', b), list(STEPS))                   # the steps, in order
+        self.assertLess(b.index(HOW), b.index('<ol class="vip-steps">'))
+        self.assertIn(f'<p class="vip-text">{EARLIER}</p>', b)
         links = re.findall(r'<a [^>]*>', b)
         self.assertEqual(len(links), 1)
         a = links[0]
@@ -188,9 +197,24 @@ class Source(unittest.TestCase):
     def test_no_em_dash_and_no_link_or_offer_of_priority_itself(self):
         for t in NEW_TEXTS:
             self.assertNotIn('—', t)
-            if t not in MONTH_TEXTS:
+            if t not in (*MONTH_TEXTS, HOW, *STEPS, EARLIER):
                 self.assertNotRegex(t, r'(?i)garlic|priority')
             self.assertNotRegex(t, r'(?i)donate/|https?:|buy priority')
+
+
+class HelpSteps(unittest.TestCase):
+    def test_help_has_the_same_steps(self):
+        a = cut(APP, "      ['vip-priority', ", "    ['download', ")
+        self.assertIn(f'<p>{HOW}</p>${{vipSteps()}}', a)
+        self.assertIn(EARLIER, a)
+        self.assertIn('  function vipSteps() {', APP)      # hoisted: Help is built above it
+
+    def test_the_button_keeps_its_english_name_in_every_language(self):
+        for code, d in LANGS.items():
+            with self.subTest(lang=code):
+                self.assertIn('Link with Discord', d[STEPS[1]])
+                self.assertIn('garlicsaves.com', d[STEPS[0]])
+                self.assertIn('Priority', d[STEPS[2]])
 
 
 class Translations(unittest.TestCase):
@@ -211,7 +235,7 @@ class Translations(unittest.TestCase):
                         self.assertIn('Discord', v)
                     self.assertNotIn('—', v)
                     self.assertNotIn('–', v)
-                    self.assertNotRegex(v, r'(?i)https?:' if k in MONTH_TEXTS else r'(?i)garlic|priority|https?:')
+                    self.assertNotRegex(v, r'(?i)https?:' if k in (*MONTH_TEXTS, HOW, *STEPS, EARLIER) else r'(?i)garlic|priority|https?:')
                     if k in MONTH_TEXTS:
                         self.assertIn('GarlicSaves', v)
                         self.assertIn('Priority', v)
