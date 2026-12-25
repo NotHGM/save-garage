@@ -807,7 +807,7 @@ the Money tab keeps in step (`protected`, their base indexes, found by name as t
 Everything the Completion tab shows, one key per part: `stunts`, `compendium`, `discovery`, `challenges`, `gyms`,
 `activities`, `checklist` (the game's 100% checklist: `lines` with `key`, `label`, `section`, `value`, `of`, `percent`,
 `weight`, `grade`, `module`, `done`, plus `overall`), `tasks`, `gangs`, `robberies`, `fencing`, `activities2`, `hoops`,
-`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros`, `encounters` and, on a PS5
+`vehicles`, `collectibles`, `raceTrials`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros`, `encounters` and, on a PS5
 save, `sidemissions`. A part a save can't show yet (an early save lacks some records) is `null`, and
 `errors` says why, so the other parts still work.
 
@@ -1978,6 +1978,18 @@ true (`fix_not_applicable` otherwise, with the state as `detail`).
 `wymanCars` isn't a softlock: `gone` and `inYard` name the cars Wyman built that were sold or registered and those still
 in his yard, and the edit puts every one that is gone back (`engine/wymancars.py`). A car that is still registered only
 shows in the yard once it is sold and the save is loaded again. Tested by a player on a PS5 with two of the five cars.
+
+### Race trials one at a time (Completion tab, experimental)
+
+```jsonc
+"completion": {
+  "raceTrials": {"experimental": true, "trials": {"gellhornracewayambienttimetrial": {"time": 192798, "medal": "gold"}}}
+}
+```
+
+`raceTrials` in GET /api/completion lists the trials (`id`, `available`, medal and best time or score). The write sets the
+medal (`bronze`, `silver` or `gold`) and the `time` (milliseconds) or `score` of a trial finished at least once. No prize
+money or trophies are given. Refused with `unverified` without `"experimental": true`.
 
 ### Heist prep (Completion tab, experimental)
 
