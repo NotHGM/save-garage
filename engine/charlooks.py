@@ -1695,6 +1695,23 @@ def body_shape(who, kits, pick):
             + [x for i, x in rest if i >= at and i not in late])
 
 
+def look_shape(who, kits, preset, parts, pick):
+    """A look record's kits with a look's parts and a slider pick put in. 1.69.1 (ocean731 on Discord, verify_failed
+    'again: records'): the sliders go before the hair and beard (GROOM_FIRST), and the next write of a look puts its body
+    where the record's first body kit is, which is then a slider kit. With a look whose body came after its beard the same
+    edit written twice moved the body, and the read-back refused the save: about 1 in 20 of Jason's looks with a body
+    code. The order the second write gives is the one that stays, so that one is written; the kits are the same. A write
+    that was already stable is unchanged."""
+    new = body_shape(who, reskin(who, kits, preset, parts), pick)
+    if pick:
+        for _ in range(3):
+            again = body_shape(who, reskin(who, new, preset, parts), pick)
+            if again == new or sorted(again) != sorted(new):     # other kits, not another order: the read-back decides
+                break
+            new = again
+    return new
+
+
 def shape_now(who, recs):
     """{layer: kit} of the slider kits the character's first look record holds."""
     for _slot, _span, kits in recs:
@@ -3032,7 +3049,7 @@ def plan(t, who, choice):
             pp = {**preset, **by[slot]} if slot in by else preset
             new = body_shape(who, reskin(who, kits, pp, parts if slot in by else [g for g in parts if preset[g]]), pick)
         else:
-            new = body_shape(who, reskin(who, kits, preset, parts) if kind == 'preset' else kits, pick)
+            new = look_shape(who, kits, preset, parts, pick) if kind == 'preset' else body_shape(who, kits, pick)
         if kind == 'preset' and preset.get('hashes'):  # 1.62.0 (anyhash-162): the custom hashes of these parts come out
             new = hashes_out(who, new, preset, parts)
         if new != kits:
