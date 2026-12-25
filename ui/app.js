@@ -28651,8 +28651,10 @@
     if (place) return place === card ? ['', m[2]] : null;
     return m ? [m[1], m[2]] : [card !== 'gellhorn' ? '' : set === 'gellhornsuper' ? TR_SUPER : r.name === 'Rallycross Loop' ? 'Unlocked later' : TR_BIKES, r.name];
   }
+  // a race won before whose last result is another one: the save keeps the last (engine/trackraces.py)
+  const trLast = r => !r.last ? '' : r.last === 'dnf' ? ' (you quit your last try)' : ` (last try: ${{second: '2nd', third: '3rd', finished: 'finished'}[r.last]})`;
   function trackRaces(s) {
-    const D = draftOf(s.file).completion.trackRaces, times = D?.times || {}, picked = new Set(D?.tracks || []), P = {first: 'Won', second: '2nd', third: '3rd', finished: 'Finished'};
+    const D = draftOf(s.file).completion.trackRaces, times = D?.times || {}, picked = new Set(D?.tracks || []), P = {first: 'Won', second: '2nd', third: '3rd', finished: 'Finished', dnf: 'Quit last time'};
     const all = S.comp[s.file].trackRaces?.tracks || [];
     return TR_CARDS.map(([title, id, ids]) => {
       const sets = ids.map(i => all.find(t => t.id === i)).filter(Boolean), groups = new Map();
@@ -28664,7 +28666,7 @@
         groups.set(at[0], [...(groups.get(at[0]) || []), [t, r, at[1]]]);
       }
       if (!of) return '';
-      const row = ([t, r, name]) => `<li><span data-no-i18n>${esc(name)}</span>: ${picked.has(t.id) && !t.done && r.place !== 'first' ? `${P[r.place] || 'Not raced'} → <b>Won</b>` : P[r.place] || 'Not raced'}${
+      const row = ([t, r, name]) => `<li><span data-no-i18n>${esc(name)}</span>: ${picked.has(t.id) && !t.done && r.place !== 'first' ? `${P[r.place] || 'Not raced'} → <b>Won</b>` : P[r.place] || 'Not raced'}${trLast(r)}${
         t.time && r.timed ? `<br><label class="tr-time">Best time <input type="text" size="9" data-tr-time="${esc(t.id)}" value="${trMs(times[t.id] ?? t.time)}"></label>${times[t.id] ? ` <span>Was ${trMs(t.time)}.</span>` : ''}` : ''}</li>`;
       const lists = [...groups].map(([g, rows]) => `${g ? `<b class="tr-sub">${esc(g)}</b>` : ''}<ul class="help vc-races">${rows.map(row).join('')}</ul>`).join('');
       const on = sets.filter(t => picked.has(t.id) && !t.done), open = sets.filter(t => t.available && !t.done && !picked.has(t.id));

@@ -7,7 +7,9 @@ Which row belongs to which single race is mostly unknown, so a set is written wh
 were new in the same save, so they are one set. The game keeps a place and no time for these races, but for Long Loop CCW
 and Basic Loop CCW: those have their best time in ms in the ints list and no place there; their place comes from the pool.
 Offered only when every pool is in the save (the game makes it with the track's first race) and the wins the rows and the
-ints show agree. No cash is written, but the game may add store unlocks afterwards (seen twice on an Xbox).
+ints show agree. An int holds the last result, not the best: a race quit after it was won holds dnf there, and the map still
+shows the win (tested on an Xbox with the VC race Port Cruise, #779; not tried on these tracks). So a race also counts as won
+when the pools leave no doubt. No cash is written, but the game may add store unlocks afterwards (seen twice on an Xbox).
 Seen on an Xbox: mudclub, gellhornboone, gellhornmore, gellhornsuper and animalcrackers were loaded and kept by the game's
 own save. longloopccw, ambrosia and the two times haven't been tried on a console. Nothing was tested on a PS5.
 apply: {'experimental': True, 'tracks': [ids], 'times': {'longloopccw' or 'gellhornsuper': ms}}, either key or both."""
@@ -26,6 +28,7 @@ CCW_POOL_ID, CCW_CONTENT = 0x1f34d7c2, (13025858227868371125, 105591824537302540
 SUPER_POOL_ID, SUPER_CONTENT = 0xb787ddc5, (9575171683640795916, 10369173055453853368, 7835001531331106742)
 BOONE_POOL_ID, BOONE_CONTENT = 0x1db1d389, (15138881205248943165, 17791781650385063227)
 AMBROSIA_POOL_ID, AMBROSIA_CONTENT = 0x5817eb3f, (13390334994304345520, 4507775264382761673)
+DNF = 0xd56f86b2                                # a race that was quit
 TIME_MIN, TIME_MAX = 1000, 3599999              # one second to just under an hour, in ms
 TRACKS = {
     'mudclub': {
@@ -64,7 +67,7 @@ TRACKS = {
                   (0xb560d7e6, 'Big Pine: Wetlands Circuit', LC), (0xaff8c279, 'Big Pine: Landfill', LC))},
 }
 GROUP = {MUD: 'Thrillbilly Mud Club', GEL: 'Gellhorn Raceway', BOONE: 'Boone Speedway', LC: 'Animal Crackers', AMB: 'Ambrosia Raceway'}
-PLACE = {A.FIRST: 'first', A.SECOND: 'second', A.THIRD: 'third', A.FINISHED: 'finished'}
+PLACE = {A.FIRST: 'first', A.SECOND: 'second', A.THIRD: 'third', A.FINISHED: 'finished', DNF: 'dnf'}
 
 
 def _pools(tr):
@@ -76,11 +79,26 @@ def _held(s):
     return {int(r['$0x6098a50e']['$data'], 16): r['$0xf4e53011'] & fl.M32 for r in rows}
 
 
+def _won_before(s, have, tr, ints):
+    """Whether every raced race of the track has been won, though some ints hold a later result: the pools have a win for
+    each. Which ContentId is which race isn't known, so it is all of them or none."""
+    raced = [p for p in ints if p is not None]
+    if any(p not in have for p, _ in tr['content']) or not any(p != A.FIRST for p in raced):
+        return False
+    t = s.text(A.POOLS)
+    wins = sum(1 for p, contents in tr['content'] for c in contents if (c, A.FIRST) in A._pool_pairs(t, have[p])[0])
+    # with a race that has no int, a win could be that one's: only wins for the whole track leave no doubt
+    return wins == (len(raced) if tr['races'][0][0] is not None else len(tr['races']))
+
+
 def _places(s, have, held, tr):
     """[place or None] of a track's races: the ints. The one race without an int (Long or Basic Loop CCW) gets the best
     place in the pools that no other race of the track accounts for, or 'unclear' when they don't fit each other."""
     places = [held.get(k) for k, _, _ in tr['races']]
-    if tr['races'][0][0] is not None:
+    timed = tr['races'][0][0] is None
+    if _won_before(s, have, tr, places[1:] if timed else places):
+        return [A.FIRST if p is not None or (timed and i == 0) else None for i, p in enumerate(places)]
+    if not timed:
         return places
     left = []
     for pool, contents in tr['content']:
@@ -113,6 +131,12 @@ def _missing(s, tr):
     return A._race_content(t, _pools(tr), {p for p, _ in tr['content']})[1]
 
 
+def _race(name, k, place, held):
+    """A race for the page; 'last' is its last result when that isn't the win it had before."""
+    last = held.get(k) if held and k is not None and place == A.FIRST else A.FIRST
+    return dict({'name': name, 'place': PLACE.get(place), 'timed': k is None}, **({'last': PLACE[last]} if last in PLACE and last != A.FIRST else {}))
+
+
 def read(b):
     s = fl.Save(b)
     st = fl.Stats(s.text(fl.STATS))
@@ -131,7 +155,7 @@ def read(b):
         out.append({'id': i, 'label': tr['label'], 'available': ok, 'done': done, 'of': len(tr['races']),
                     'won': sum(1 for r in tr['rows'] if st.value('raceswon', r)),
                     'time': held[tr['time']] if ok and 'time' in tr else None,
-                    'races': [{'name': n, 'place': PLACE.get(p), 'timed': k is None} for (k, n, _), p in zip(tr['races'], places)]})
+                    'races': [_race(n, k, p, held) for (k, n, _), p in zip(tr['races'], places)]})
     return {'feature': FEATURE, 'min': TIME_MIN, 'max': TIME_MAX, 'tracks': out}
 
 

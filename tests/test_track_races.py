@@ -112,6 +112,52 @@ class Tracks(unittest.TestCase):
         self.assertEqual(places([(ids[0], A.FINISHED), (ids[2], A.FINISHED)] + won, {inter: A.FIRST, full: A.FINISHED}), [A.FINISHED, A.FIRST, A.FINISHED])
         self.assertEqual(places([(ids[0], A.FINISHED)], both)[0], 'unclear')
 
+    def _quit(self, track, ints, wins):
+        """The places of a track with these results in the ints, in race order, and `wins` of its races won in the pools."""
+        tr = T.TRACKS[track]
+        won, states = wins, []
+        for p, cs in tr['content']:
+            states.append({'$key': '0x%08x' % p, '$0x9147ec30': [], '$0xee18971a': [
+                {'$0x7ba4461c': c, '$0x98bab591': {'$data': '0x%08x' % (A.FIRST if i < won else A.FINISHED)}} for i, c in enumerate(cs)]})
+            won = max(0, won - len(cs))
+        s = fl.Save(synth.container([(A.POOLS, synth.code_section(A.POOLS, {'$0x86ed7191': states}))]))
+        held = {k: v for (k, _, _), v in zip(tr['races'], ints) if k is not None and v is not None}
+        return T._places(s, A._pool_states(s.text(A.POOLS)), held, tr)
+
+    def test_quit_after_a_win(self):
+        W, D, F = A.FIRST, T.DNF, A.FINISHED
+        self.assertEqual(self._quit('ambrosia', [D, W], 2), [W, W])
+        self.assertEqual(self._quit('ambrosia', [D, W], 1), [D, W])                    # never won
+        self.assertEqual(self._quit('ambrosia', [D, F], 1), [D, F])                    # one of them was won: which isn't known
+        self.assertEqual(self._quit('ambrosia', [D, None], 1), [W, None])
+        self.assertEqual(self._quit('ambrosia', [None, None], 2), [None, None])        # 'Complete' writes wins and no ints
+        self.assertEqual(self._quit('gellhornboone', [W, W, D, W, W, A.THIRD], 6), [W] * 6)      # two pools
+        self.assertEqual(self._quit('gellhornsuper', [None, D, W], 3), [W] * 3)
+        self.assertEqual(self._quit('gellhornsuper', [None, D, W], 2)[0], 'unclear')
+
+    def test_a_quit_race_on_the_page(self):
+        b, _ = T.apply(save(), pick('mudclub'))
+        s = fl.Save(b)
+        t = s.text(A.SCRIPT_PERSISTENT)
+        s.set_text(A.SCRIPT_PERSISTENT, T._set_int(t, json.loads(t), MUD['races'][0][0], T.DNF - (1 << 32))[0])
+        b = s.build()
+        mud = T.read(b)['tracks'][0]
+        self.assertEqual((mud['available'], mud['done'], mud['won']), (True, True, 8))
+        self.assertEqual([(r['place'], r.get('last')) for r in mud['races']], [('first', 'dnf')] + [('first', None)] * 7)
+        self.assertEqual(T.apply(b, pick('mudclub')), (b, []))
+
+    def test_a_race_quit_and_never_won(self):
+        b = save(odd=())
+        s = fl.Save(b)
+        t = s.text(A.SCRIPT_PERSISTENT)
+        s.set_text(A.SCRIPT_PERSISTENT, T._set_int(t, json.loads(t), MUD['races'][0][0], T.DNF - (1 << 32))[0])
+        b = s.build()
+        mud = T.read(b)['tracks'][0]
+        self.assertEqual((mud['available'], mud['done'], mud['races'][0]['place']), (True, False, 'dnf'))
+        out, _ = T.apply(b, pick('mudclub'))
+        self.assertTrue(T.read(out)['tracks'][0]['done'])
+        self.assertEqual(synth.stats_of(out).value('uniqueraceswon'), 8)
+
     def test_only_the_time(self):
         b = save(pools=ALL, odd=((LONG, 296020),))
         out, _ = T.apply(b, {'experimental': True, 'times': {'longloopccw': 1000}})

@@ -1985,7 +1985,8 @@ shows in the yard once it is sold and the save is loaded again. Tested by a play
 "completion": {"trackRaces": {"experimental": true, "tracks": ["mudclub"], "times": {"longloopccw": 282463}}}
 ```
 
-`trackRaces` in GET /api/completion lists the sets of races (`id`, `available`, `done` and the races with the place held).
+`trackRaces` in GET /api/completion lists the sets of races (`id`, `available`, `done` and the races with the place held, plus `last` when a race
+won before has another last result).
 `tracks` marks each set picked as won; `times` sets one of the two best times the save keeps (milliseconds). No prize money
 is written, but the game may add store unlocks afterwards. Refused with `unverified` without `"experimental": true`.
 
