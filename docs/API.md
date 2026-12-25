@@ -807,7 +807,7 @@ the Money tab keeps in step (`protected`, their base indexes, found by name as t
 Everything the Completion tab shows, one key per part: `stunts`, `compendium`, `discovery`, `challenges`, `gyms`,
 `activities`, `checklist` (the game's 100% checklist: `lines` with `key`, `label`, `section`, `value`, `of`, `percent`,
 `weight`, `grade`, `module`, `done`, plus `overall`), `tasks`, `gangs`, `robberies`, `fencing`, `activities2`, `hoops`,
-`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros`, `encounters` and, on a PS5
+`vehicles`, `collectibles`, `trackRaces`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros`, `encounters` and, on a PS5
 save, `sidemissions`. A part a save can't show yet (an early save lacks some records) is `null`, and
 `errors` says why, so the other parts still work.
 
@@ -1978,6 +1978,17 @@ true (`fix_not_applicable` otherwise, with the state as `detail`).
 `wymanCars` isn't a softlock: `gone` and `inYard` name the cars Wyman built that were sold or registered and those still
 in his yard, and the edit puts every one that is gone back (`engine/wymancars.py`). A car that is still registered only
 shows in the yard once it is sold and the save is loaded again. Tested by a player on a PS5 with two of the five cars.
+
+### Races won, track by track (Completion tab, experimental)
+
+```jsonc
+"completion": {"trackRaces": {"experimental": true, "tracks": ["mudclub"], "times": {"longloopccw": 282463}}}
+```
+
+`trackRaces` in GET /api/completion lists the sets of races (`id`, `available`, `done` and the races with the place held, plus `last` when a race
+won before has another last result).
+`tracks` marks each set picked as won; `times` sets one of the two best times the save keeps (milliseconds). No prize money
+is written, but the game may add store unlocks afterwards. Refused with `unverified` without `"experimental": true`.
 
 ### Heist prep (Completion tab, experimental)
 
