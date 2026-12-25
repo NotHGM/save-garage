@@ -18,7 +18,7 @@ import test_moseslist_169 as TL
 import test_storyfixes as TS
 
 OTHER_ID = 0xc2019d83
-CAR = M.JOB
+CAR = 0xc655f1b7                                                 # the Yosemite 1500 job
 
 
 def jobs(job=CAR):
@@ -45,7 +45,7 @@ def disc_section(job=CAR, flag=192, found=(), order=()):
 
 
 def done_section(job=CAR, record=True):
-    ids = [(OTHER_ID, 1)] + ([(job, 2)] if record else []) + [(ML.JOBS[0], 2)]
+    ids = [(OTHER_ID, 1)] + ([(job, 2)] if record else []) + [(next(j for j in ML.JOBS if j != job), 2)]
     r = ','.join('{"$0xea0ddfb4":{"$data":"0x%08x"},"$0x56a4ee91":%d}' % x for x in ids)
     return ('{"$0x24d043f2":{"$0x5299e475":{"$0x45a134ec":{"$0x7ed0c5af":[%s]}}}}' % r).encode()
 
@@ -80,7 +80,7 @@ class Read(unittest.TestCase):
         for kw, want in [
                 (dict(ao=ao_section(seven, lst=(0, 0))), 'done'),
                 (dict(ao=ao_section((TL.DONE, TL.OPEN) + (None,) * 5)), 'open'),
-                (dict(ao=ao_section((TL.DONE,) + (None,) * 6)), 'not_reached'),
+                (dict(ao=ao_section((None,) * 7, lst=None)), 'not_reached'),
                 (dict(ao=ao_section(jobs(), lst=(0, 0))), 'unknown'),                        # the list closed
                 (dict(ao=ao_section(jobs()[:6] + (TL.OPEN,))), 'unknown'),                   # a job still open
                 (dict(ao=ao_section(jobs()[:6] + (TL.FAILED,))), 'unknown'),                 # two lost jobs
@@ -152,6 +152,21 @@ class Apply(unittest.TestCase):
     def test_through_the_edit_engine(self):
         nb, _ = savedit.apply(save(), {'completion': {'storyFixes': {M.KEY: True}}})
         self.assertEqual(fix(nb)['state'], 'open')
+
+
+class AnyJob(unittest.TestCase):
+    def test_every_one_of_the_seven_jobs_is_found(self):
+        for job in ML.JOBS:
+            with self.subTest(job='%08x' % job):
+                b = save(job)
+                self.assertEqual((fix(b)['state'], fix(b)['objective']), ('stuck', '%08x' % job))
+                nb, log = F.apply(b, {M.KEY: True})
+                self.assertEqual(log[0]['objective'], '%08x' % job)
+                self.assertIn(job, [ident(e, ML.K_ID) for e in doc(nb, ML.SEC)[ML.K_ACTIVE]])
+                self.assertIn(job, [int(e['$data'], 16) for e in doc(nb, M.SEC_DISC)[M.K_DISCOVERED]])
+                self.assertNotIn(job, [ident(e, M.K_RECORD_ID) for e in doc(nb, M.SEC_DONE)[M.K_RECORDS]
+                                       if e[M.K_TYPE] == 2])
+                self.assertEqual(fix(nb)['state'], 'open')
 
 
 class Page(unittest.TestCase):

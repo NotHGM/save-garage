@@ -6,6 +6,10 @@ THE PROBLEM (GitHub #699, raphal1998 on a PS5)
   The car Moses asked for (the Yosemite 1500 "Nutbusta") was seized and destroyed. The job was written as failed, the
   car never came back, and Moses' list stayed open with a marker for a car that isn't there.
 
+WHICH JOB
+  The save itself says which of Moses' seven jobs (moseslist.JOBS) is the lost one. It is offered only when exactly one
+  job failed, the other six are over, the list is still open and that job carries every value listed below.
+
 WHAT THE STUCK SAVES SHOW (raphal1998's saves of 30 Nov and 21 Dec 2026, read only)
   For the job c655f1b7: ScriptAmbientObjective Flags 70 / State 0, off the active list; Discovery StateFlags 192, not in
   Discovered or DiscoveryOrder; a ScriptGameCompletion record of type 2. The other six jobs are delivered and the list
@@ -19,7 +23,8 @@ WHAT IT WRITES (three sections, nothing else)
 
 CONSOLE TEST
   raphal1998 applied these edits to a manual save and loaded it on a PS5 (game build 930.087.019): the Yosemite came
-  back, was delivered to Moses, he paid, and the rest of his jobs went on. One console and one vehicle only.
+  back, was delivered to Moses, he paid, and the rest of his jobs went on. One console and one vehicle only: the other
+six jobs get the same edits and have not been tried on a console.
 """
 import json
 from collections import Counter
@@ -29,7 +34,6 @@ import moseslist as ML
 
 KEY = 'mosesLostCar'
 NAME = 'A lost Moses vehicle job won’t reopen'
-JOB = 0xc655f1b7                                   # the Yosemite 1500 request
 K_SINCE = '$0xbf79dde4'                            # second field of an active-list record, 0 on every job
 
 SEC_DISC = 0x940e954d                              # Discovery
@@ -110,12 +114,34 @@ def _look(s, job):
     return 'stuck' if listed and listed[0] == 'stuck' and listed[2] == 1 else 'unknown'
 
 
+def _find_job(s):
+    """(state, job) of the save: ('stuck', the lost job), else what the seven jobs say together with job None; None
+    when the save can't be read for it."""
+    listed = ML._look(s)
+    if listed is None or _read(s) is None:
+        return None
+    states = {job: _look(s, job) for job in ML.JOBS}
+    for job, state in states.items():
+        if state == 'stuck':
+            return 'stuck', job
+    seen = set(states.values())
+    if 'unknown' in seen:
+        return 'unknown', None
+    if 'open' in seen:
+        return 'open', None
+    if seen == {'not_reached'}:
+        return 'not_reached', None
+    return ('done' if listed[0] == 'done' else 'open'), None
+
+
 def read_fix(s):
     """This fix's entry of storyfixes.read(), or None when the save can't be read for it."""
-    state = _look(s, JOB)
-    if state is None:
+    got = _find_job(s)
+    if got is None:
         return None
-    return {'key': KEY, 'name': NAME, 'state': state, 'canFix': state == 'stuck', 'status': 'experimental'}
+    state, job = got
+    return {'key': KEY, 'name': NAME, 'state': state, 'canFix': state == 'stuck', 'status': 'experimental',
+            'objective': None if job is None else fl.hexid(job)}
 
 
 def _array(t, sec, k):
@@ -209,14 +235,15 @@ def _log(job):
 
 
 def apply(b):
-    """-> (new bytes, log). Reopens the job when the save is stuck; no change when it is open already.
+    """-> (new bytes, log). Reopens the lost job when the save is stuck; no change while Moses' jobs are still open.
     'fix_not_applicable' (detail: the state) otherwise, 'verify_failed' if the read-back finds anything else changed."""
     s = fl.Save(b)
-    state = _look(s, JOB)
-    if state is None:
+    got = _find_job(s)
+    if got is None:
         raise fl.FeatureError('layout_changed')
+    state, job = got
     if state == 'open':
         return b, []
     if state != 'stuck':
         raise fl.FeatureError('fix_not_applicable', detail=state)
-    return _reopen(b, s, JOB), _log(JOB)
+    return _reopen(b, s, job), _log(job)
