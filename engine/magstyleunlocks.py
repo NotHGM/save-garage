@@ -88,14 +88,15 @@ def status(s, complete):
     return out
 
 
-def unlock(b, groups):
-    """Unlock the items of each group named in groups (complete groups only: the caller checks the keys). ->
+def unlock(b, groups, table=GROUP_ITEMS):
+    """Unlock the items of each group named in groups (complete groups only: the caller checks the keys), out of
+    table: {group: (character, items)}, GROUP_ITEMS unless stylescans.py gives its own. ->
     (new bytes, log). Nothing to do: (b, [])."""
     s = fl.Save(b)
     found, lists = W._lists(s)
     todo = {}
     for g in groups:
-        for k in GROUP_ITEMS[g][1]:
+        for k in table[g][1]:
             if k not in found:
                 raise fl.FeatureError('unlock_layout')
             n, pos, old = found[k]

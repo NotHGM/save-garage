@@ -807,7 +807,7 @@ the Money tab keeps in step (`protected`, their base indexes, found by name as t
 Everything the Completion tab shows, one key per part: `stunts`, `compendium`, `discovery`, `challenges`, `gyms`,
 `activities`, `checklist` (the game's 100% checklist: `lines` with `key`, `label`, `section`, `value`, `of`, `percent`,
 `weight`, `grade`, `module`, `done`, plus `overall`), `tasks`, `gangs`, `robberies`, `fencing`, `activities2`, `hoops`,
-`vehicles`, `collectibles`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros`, `encounters` and, on a PS5
+`vehicles`, `collectibles`, `styleScans`, `cheats`, `missedEvents`, `storyFixes`, `hideoutWatches`, `heistPrep`, `shopIntros`, `encounters` and, on a PS5
 save, `sidemissions`. A part a save can't show yet (an early save lacks some records) is `null`, and
 `errors` says why, so the other parts still work.
 
@@ -1978,6 +1978,19 @@ true (`fix_not_applicable` otherwise, with the state as `detail`).
 `wymanCars` isn't a softlock: `gone` and `inYard` name the cars Wyman built that were sold or registered and those still
 in his yard, and the edit puts every one that is gone back (`engine/wymancars.py`). A car that is still registered only
 shows in the yard once it is sold and the save is loaded again. Tested by a player on a PS5 with two of the five cars.
+
+### Magazine and poster scans (Completion tab, experimental)
+
+```jsonc
+"completion": {"styleScans": {"experimental": true, "sets": ["tattoo015", "beards"]}}
+```
+
+`styleScans` in GET /api/completion lists `sets`, each with `id`, `kind` (`style`, `tattoo` or `playlist`), `label`,
+`available`, `done`, `scanned`, `of`, `unlocked` and `items`. The ids are `tattoo001` to `tattoo017` (one tattoo magazine each),
+`hairjason`, `beards`, `hairlucia`, `makeup`, `playlist_sniper` and `playlist_vault`. The edit marks each set picked the way the game records the scans:
+the entries in the Unique table, the shop items in the unlock lists (for sale, not given) and the DISCOVERED STYLES line, or for
+the posters the UNIQUE PLAYLISTS line. A scan already there keeps its time. Refused with `unverified` without
+`"experimental": true`, and with `not_offered` where the save doesn't have an entry or item as expected.
 
 ### Heist prep (Completion tab, experimental)
 

@@ -5408,7 +5408,7 @@
                            ...(eqCount(d.equip) ? {equip: JSON.parse(JSON.stringify(d.equip))} : {}),
                            ...(oeCount(d.outfitEditor) ? {outfitEditor: oeEdit(d.outfitEditor)} : {})});
   // the Completion parts the 100% checklist counts, one change each
-  const COMP_PARTS = ['compendium', 'discovery', 'challenges', 'gyms', 'activities', 'robberies', 'fencing', 'activities2', 'hoops', 'vehicles', 'collectibles', 'tasks', 'gangs', 'sidemissions'];
+  const COMP_PARTS = ['compendium', 'discovery', 'challenges', 'gyms', 'activities', 'robberies', 'fencing', 'activities2', 'hoops', 'vehicles', 'collectibles', 'tasks', 'gangs', 'sidemissions', 'styleScans'];
   const partCount = c => COMP_PARTS.filter(k => c && c[k]).length;
   // the cheats pick (challenges.apply_cheats): {cheats: 'all' | [ids], story_flag: true}, or the older {trackers}, as
   // [unlocks cheats, sets the story flag]. On a save whose cheats are read, what it has already isn't a change (a pick
@@ -28335,7 +28335,30 @@
     const med = !m ? '' : `<div class="group"><div class="section-head"><h3>Meditation spots</h3><p>The 100% checklist needs 15; the save has ${m.total} spots and ${m.done} are done. Completing them records a meditation at each spot, for Lucia, with the counters and the checklist row in step. Focus training rewards aren’t given.</p></div>
       <div class="fields"><div class="field"><div class="name">Every meditation spot<span class="help">${m.done} of ${m.total} done.</span></div>
         <div class="inputs">${d.activities ? pending('activities', 'Will be completed.') : `<button class="btn small" data-act="comp-add" data-feature="activities" data-value="all" ${m.done >= m.total ? 'disabled' : ''}>${m.done >= m.total ? 'All done' : 'Complete all'}</button>`}</div></div></div></div>`;
-    return comp + disc + chal + gymBox + med + robberyParts(s) + activityParts(s) + collectibleParts(s);
+    return comp + disc + chal + gymBox + med + robberyParts(s) + activityParts(s) + styleScans(s) + collectibleParts(s);
+  }
+
+  // style magazines, tattoo magazines and playlist posters set by set (engine/stylescans.py), picks in
+  // draftOf(file).completion.styleScans as {experimental, sets}
+  const SS_KINDS = [['style', 'Hair, beards and make-up', 'Marks every magazine of a set as scanned and unlocks its looks in the shops. You still buy them there.'],
+    ['tattoo', 'Tattoo magazines', 'All 17 magazines, one by one. Marks a magazine as scanned and unlocks its two tattoos in the parlours, one for Jason and one for Lucia. You still buy them there.'],
+    ['playlist', 'Playlists', 'The four posters for The Sniper of La Perle, and the ones at The Vault. The two together count as 1% of the 100% checklist.']];
+  function ssSet(file, sets) {
+    const d = draftOf(file).completion;
+    if (sets.length) d.styleScans = {experimental: true, sets}; else delete d.styleScans;
+    S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+  }
+  function styleScans(s) {
+    const all = S.comp[s.file].styleScans?.sets || [], picked = new Set(draftOf(s.file).completion.styleScans?.sets || []);
+    if (!all.length) return '';
+    const field = ([kind, title, help]) => {
+      const sets = all.filter(x => x.kind === kind), open = sets.filter(x => x.available && !x.done && !picked.has(x.id));
+      const one = x => `<div class="field" id="scan-${esc(x.id)}"><div class="name"><span data-no-i18n>${esc(x.label)}</span>
+        <span class="help">${nf.format(x.scanned)} of ${nf.format(x.of)} scanned${x.items ? `, ${nf.format(x.unlocked)} of ${nf.format(x.items)} unlocked in the shops` : ''}.</span>${x.available ? '' : '<span class="help">This part of the save can’t be read yet.</span>'}</div>
+        <div class="inputs">${picked.has(x.id) && !x.done ? `<span class="note">Will be marked as scanned. Save edits to apply it.</span> <button class="btn small" data-act="ss-undo" data-value="${esc(x.id)}">Undo</button>`
+          : `<button class="btn small" data-act="ss-pick" data-value="${esc(x.id)}" ${x.available && !x.done ? '' : 'disabled'}>${x.done ? 'Done' : 'Mark as scanned'}</button>`}</div></div>`;
+      return `<div class="section-head" style="margin-top:1.25rem"><h4>${title}</h4>${open.length > 1 ? `<button class="btn small" data-act="ss-pick" data-value="${open.map(x => esc(x.id)).join(',')}">Mark all as scanned</button>` : ''}<p>${help}</p></div><div class="fields">${sets.map(one).join('')}</div>`; };
+    return `<div class="group" id="style-scans"><div class="section-head"><h3>Magazine and poster scans ${riskTag('experimental')}</h3><p>Written the way the game records your own scans on an Xbox. After this edit the shops sold the hair, beards and make-up on an Xbox. The tattoos and playlists haven’t been tried on a console, so keep a copy of your save. Use these instead of “Magazine styles” under Collectibles, which marks the tattoo magazines without unlocking their tattoos.</p></div>${SS_KINDS.map(field).join('')}</div>`;
   }
 
   // 1.60.0 (collectibles2 BOOKS AND COMICS; Discord, red.john666: 25 of 30): which of the line's entries can't be marked
@@ -31019,7 +31042,7 @@
   const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Wardrobe and gear', removeItems: 'Wardrobe and gear', removeClothing: 'Wardrobe and gear', gunGear: 'Weapon parts',
     fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', npcWear: 'Wardrobe and gear', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', giveTools: 'Give tools early', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits',
-    outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events',
+    outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events', 'completion.styleScans': 'Magazine and poster scans',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badRequestMessage(part, field) {
@@ -33002,6 +33025,7 @@
       cp.robberies && {label: 'Robberies: ' + cp.robberies.lines.join(', '), value: '', newValue: 'fully hit'},
       cp.fencing && {label: 'Fencing: ' + cp.fencing.lines.join(', '), value: '', newValue: 'completed'},
       cp.activities2 && {label: 'Activities: ' + cp.activities2.lines.map(k => k === 'vc' ? "Hit 'n' Run VC" : k).join(', ') + (cp.activities2.courses ? ` (${cp.activities2.courses.length} shooting-range courses)` : cp.activities2.medals ? ` (${Object.keys(cp.activities2.medals).length} shooting-range courses)` : ''), value: '', newValue: 'completed'},
+      ...(cp.styleScans?.sets || []).map(i => { const x = S.comp[s.file]?.styleScans?.sets?.find(q => q.id === i) || {}; return {label: `Scans: ${x.label || i} (experimental)`, value: `${x.scanned ?? 0} of ${x.of ?? '?'}`, newValue: `${x.of ?? '?'} of ${x.of ?? '?'}`}; }),
       cp.hoops && {label: 'Basketball hoops: all', value: '', newValue: 'scored'},
       cp.vehicles && {label: cp.vehicles.count === 'all' ? 'Vehicle compendium: every vehicle' : 'Vehicle compendium: up to 200 base models', value: '', newValue: 'discovered'},
       ...collReview(cp.collectibles),
@@ -33886,6 +33910,11 @@
       if (cur.size) d[feat] = feat === 'robberies' ? {lines: [...cur], vaults: 'large'} : {lines: [...cur], character: 'lucia'}; else delete d[feat];
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
+    }
+    if (a === 'ss-pick' || a === 'ss-undo') {
+      const set = new Set(draftOf(S.slot).completion.styleScans?.sets || []);
+      for (const v of b.dataset.value.split(',')) if (a === 'ss-pick') set.add(v); else set.delete(v);
+      ssSet(S.slot, [...set]); return;
     }
     if (a === 'comp-add' || a === 'comp-undo') {
       const s = slotOf(S.slot), d = draftOf(s.file).completion, C = S.comp[s.file];
