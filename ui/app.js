@@ -30414,7 +30414,8 @@
   // at the free-queue wait: the honest way past it, and a value-first support line. The Save Garage pool for transfer
   // keys genuinely avoids GarlicSaves' free queue (only the 32-byte pairing handshake goes to a community volunteer's
   // PS5, never the save, the account or the sign-in); it is offered here as well as under Advanced on the Sign in step.
-  // The support line never claims that supporting speeds the queue or the decryption; VIP links its real perks only.
+  // The support line never claims that a tip speeds the queue or the decryption. VIP comes with a month of GarlicSaves
+  // Priority since 1.69.1 (GarlicSaves gives it, for a limited number of buyers), so the note says "while the offer lasts".
   function waitSupport(st) {
     const p = st?.pool;
     const skip = p?.available && !p.keys ? `<div class="wait-skip"><strong>Skip the free queue</strong>
@@ -30423,7 +30424,7 @@
     return `<div class="wait-extra">${skip}<div class="wait-support"><p>Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.</p>
       <div class="row"><button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support the project</button>
         <a class="btn small quiet" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div>
-      <p class="wait-support-note">VIP is Discord perks and a custom role. It does not speed up the queue or give priority.</p></div></div>`;
+      <p class="wait-support-note">VIP is £15, paid once. While the offer lasts it comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue.</p></div></div>`;
   }
   function keyBusyCard(k, during) {
     const wait = k.seconds ? `<p data-key-wait>Save Garage asks GarlicSaves again in ${ago(k.seconds)}.</p>` : '';
@@ -30823,9 +30824,9 @@
         para('It may have been turned off, or it may have expired. Click Sign in again and approve Save Garage on GarlicSaves once more, then try again.')],
       ['offline', quote('Decryption service offline'), para('Check your internet connection, then try again. GarlicSaves may also be down for a while.')],
       ['vip-priority', 'Does paying make a transfer faster? Save Garage VIP and GarlicSaves Priority',
-        para('Save Garage VIP is a supporter perk on the Save Garage Discord. It gives you a Discord role and a thank you. It does NOT speed up transfers and it does not skip any queue.',
-          'How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves sells its own Priority on the GarlicSaves website: that one skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. It is a separate purchase from Save Garage VIP.',
-          'So if you want faster transfers while the free queue is busy, that is GarlicSaves Priority, not Save Garage VIP.')]]],
+        para('VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once. While the offer lasts, it comes with 1 month of GarlicSaves Priority.',
+          'How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves has its own Priority, which skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. Without that month, VIP doesn’t make transfers faster.',
+          'To get the month with VIP, sign in on garlicsaves.com and link the Discord account you bought VIP with. Then sign in to Save Garage with that same GarlicSaves account. The month doesn’t renew by itself.')]]],
     ['download', 'Downloading', 'download', 0, [
       ['power', 'The power button step times out, does nothing or ends the download',
         para('Download again. When this page asks, press the power button on the PS5 itself (not the PS button on the controller) for about one second, then let go. It beeps after you let go. Holding it longer turns the PS5 off. You have about 5 minutes.',
@@ -30947,7 +30948,7 @@
       ['tips', 'How can I support Save Garage?',
         para('Save Garage is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.',
           'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.',
-          'You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.',
+          'You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. While the offer lasts, it comes with 1 month of GarlicSaves Priority.',
           'Or get a custom role on the Save Garage Discord, £10 paid once, with Get a custom role below: your own name and colour, cosmetic only with no extra permissions. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.')
         + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support Save Garage</button>`
         + `<a class="btn small" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip">${ic('gem')}Get VIP</a>`
@@ -31532,11 +31533,13 @@
       <p class="note">Each choice opens savegarage.dev in your browser.</p></div>`;
   // VIP (1.60.0): the VIP role on the Save Garage Discord, sold on savegarage.dev/vip, under the tips as another way to
   // support. A link like the tips (it opens in the player's browser, and counts as following one); it unlocks nothing
-  // here and speeds nothing up, and the block says so. The wording is the site's VIP page's.
+  // here. Since 1.69.1 it comes with a month of GarlicSaves Priority, which GarlicSaves gives to a buyer who links the
+  // same Discord account there; the number is limited, so every text says "while the offer lasts". The wording is the
+  // site's VIP page's.
   const VIP_URL = 'https://savegarage.dev/vip';
   const vipChoice = id => `<div class="vip-pick" role="group" aria-labelledby="${id}"><p class="tip-label" id="${id}">Or get VIP</p>
       <p class="vip-text">VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.</p>
-      <p class="vip-text">It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.</p>
+      <p class="vip-text">While the offer lasts, VIP comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue. To get it, link the Discord account you bought VIP with on garlicsaves.com. The month doesn’t renew by itself.</p>
       <div class="row"><a class="btn small vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div></div>`;
   // Custom Roles (1.64.0): a custom role on the Save Garage Discord, sold on savegarage.dev/custom-roles, a third way to
   // support alongside the tips and VIP. A link like the tips and VIP (it opens in the player's browser, and counts as
@@ -31561,9 +31564,9 @@
       <button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support</button>
       <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
   // a VIP bar under the support bar on the Edit home: shown together with it (same gate, same Dismiss), a second quiet
-  // way to support. It opens savegarage.dev/vip in the player's browser and speeds nothing up.
+  // way to support. It opens savegarage.dev/vip in the player's browser.
   const vipNudge = () => supportNudgeShow() ? `<div class="support-nudge vip-nudge" role="note"><span class="porthole heart vip-ph" aria-hidden="true">${ic('gem')}</span>
-      <p class="support-nudge-text"><strong>Get VIP</strong> <span>VIP on the Save Garage Discord: your own role and icon, GIFs in chat and an exclusive VIP chat, £15 paid once. A way to support Save Garage; it doesn’t speed up decryption or change any queue.</span></p>
+      <p class="support-nudge-text"><strong>Get VIP</strong> <span>VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once. While the offer lasts, it comes with 1 month of GarlicSaves Priority.</span></p>
       <a class="btn small quiet vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a>
       <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
   // the dialog's content: 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version

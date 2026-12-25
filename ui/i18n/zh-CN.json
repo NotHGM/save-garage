@@ -9980,7 +9980,7 @@
 "VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.": "Save Garage Discord 上的 VIP：带专属图标的 VIP 身份组、在聊天中发 GIF，以及专属 VIP 聊天频道。£15，一次性付款。",
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "这是支持 Save Garage 的一种方式：它不会加快解密，也不会改变任何队列。",
 "Get VIP": "获取 VIP",
-"You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "你也可以用下面的“获取 VIP”在 Save Garage Discord 上获取 VIP，£15，一次性付款。这是支持 Save Garage 的一种方式：它不会加快解密，也不会改变任何队列。",
+"You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. While the offer lasts, it comes with 1 month of GarlicSaves Priority.": "你也可以用下面的“获取 VIP”在 Save Garage Discord 上获取 VIP，£15，一次性付款。优惠期间附带 1 个月的 GarlicSaves Priority。",
 "Get VIP on the Save Garage Discord": "在 Save Garage Discord 上获取 VIP",
 "Keep Lucia’s tattoos": "保留 Lucia 的纹身",
 "Keep Jason’s tattoos": "保留 Jason 的纹身",
@@ -10670,7 +10670,7 @@
 "Skip the free queue": "跳过免费排队",
 "You don’t have to wait on GarlicSaves. The Save Garage pool sends only the pairing handshake to a community volunteer’s PS5, never your save, your account or your sign-in.": "你不必等待 GarlicSaves。Save Garage 池只会把配对握手发送到社区志愿者的 PS5，绝不会发送你的存档、账户或登录信息。",
 "Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.": "Save Garage 是免费的，由一个非常小的团队制作。如果它对你有帮助，打赏或 VIP 能帮助它继续运行。",
-"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP 是 Discord 特权和一个自定义身份组，不会加快排队或给予优先权。",
+"VIP is £15, paid once. While the offer lasts it comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue.": "VIP 为 £15，一次性付款。优惠期间附带 1 个月的 GarlicSaves Priority，可跳过 GarlicSaves 的免费队列。",
 "Downloads and safety": "下载与安全",
 "Is Save Garage safe to download?": "下载 Save Garage 安全吗？",
 "Only download Save Garage from savegarage.dev or its official GitHub releases. Those are the only official downloads. If you got Save Garage from anywhere else, delete it and get it again from one of these.": "只从 savegarage.dev 或其官方 GitHub 发行版下载 Save Garage。只有这些才是官方下载。如果你从其他地方获得了 Save Garage，请删除它，并从这些来源之一重新下载。",
@@ -10928,5 +10928,9 @@
 "A save you edit from now on gets a new save date, save count and revision, as when the game saves.": "从现在起，你编辑的存档会得到新的保存日期、保存次数和修订号，就像游戏自己保存时一样。",
 "It may stop CE-107174-0 with a PS Plus cloud copy.": "这可能避免 PS Plus 云端副本出现 CE-107174-0。",
 "Only two players have tested it on a PS5 so far, so keep a backup.": "目前只有两位玩家在 PS5 上测试过，所以请保留备份。",
-"While this is on, the check above also finds saves that were edited without it.": "开启后，上面的检查也会找出未使用此选项编辑过的存档。"
+"While this is on, the check above also finds saves that were edited without it.": "开启后，上面的检查也会找出未使用此选项编辑过的存档。",
+"While the offer lasts, VIP comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue. To get it, link the Discord account you bought VIP with on garlicsaves.com. The month doesn’t renew by itself.": "优惠期间，VIP 附带 1 个月的 GarlicSaves Priority，可跳过 GarlicSaves 的免费队列。要领取，请在 garlicsaves.com 上关联你购买 VIP 时使用的 Discord 账号。到期后不会自动续费。",
+"VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once. While the offer lasts, it comes with 1 month of GarlicSaves Priority.": "Save Garage Discord 上的 VIP：带专属图标的 VIP 身份组、在聊天中发 GIF，以及专属 VIP 聊天频道。£15，一次性付款。优惠期间附带 1 个月的 GarlicSaves Priority。",
+"How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves has its own Priority, which skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. Without that month, VIP doesn’t make transfers faster.": "传输速度取决于 GarlicSaves，也就是为你的存档解密和加密的服务。GarlicSaves 有自己的 Priority，可跳过其免费队列，因此免费队列繁忙时，有 Priority 的传输通常会马上通过。没有这一个月，VIP 不会让传输变快。",
+"To get the month with VIP, sign in on garlicsaves.com and link the Discord account you bought VIP with. Then sign in to Save Garage with that same GarlicSaves account. The month doesn’t renew by itself.": "要领取 VIP 附带的一个月，请登录 garlicsaves.com，并关联你购买 VIP 时使用的 Discord 账号。然后在 Save Garage 中用同一个 GarlicSaves 账号登录。到期后不会自动续费。"
 }
