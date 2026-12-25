@@ -27735,6 +27735,9 @@
   const SF_MOSES = {stuck: 'This save is stuck here: all seven of Moses’ jobs are over, but his list is still open.',   // moseslist.py
                     running: 'Not stuck: at least one of Moses’ jobs is still open, or the last one has only just ended.',
                     done: 'Not stuck: Moses’ list is closed in this save.'};
+  const SF_LOST = {stuck: 'This save is stuck here: a vehicle Moses asked for was lost, and his job can’t come back.',   // moseslost.py
+                   open: 'Not stuck: this job of Moses is open in this save.',
+                   done: 'Not stuck: this job of Moses was delivered.'};
   const SF_WYMAN = {done: 'Every car Wyman has finished in this save is still in his yard.',                                  // wymancars.py
                     not_reached: 'Wyman hasn’t finished a car in this save yet.'};
   const SF_WHAT = {raulCall: 'What it changes: one story-flow step (0x377F9929) moves from the finished list back to the active list, with an activation count of 1 and no results triggered. Nothing else in the save changes: no mission, money, fee, contact or timer.',
@@ -27747,6 +27750,11 @@
                      mosesList: 'Experimental: not tested on a console yet. raphal1998 and StackTheFennec worked it out on GitHub.',
                      wymanCars: 'Experimental: Eryskio found this and has it working on a PS5 with the Kit Car and the Transgressor. The other three cars haven’t been tried yet.'};
   const SF_EXP = ['mosesList', 'wymanCars'];     // only with the tab’s Experimental switch on
+  SF_HELP.mosesLostCar = 'The Yosemite 1500 Moses asked for was lost, for example seized and then destroyed. The job is marked failed, the car never comes back and his list stays open.';
+  SF_WHAT.mosesLostCar = 'What it changes: the Yosemite job (objective C655F1B7) is open again: back on the list of active jobs and discovered places, and its completion record is removed. No car, money or other mission changes.';
+  SF_AFTER.mosesLostCar = 'After loading the save: drive to where the Yosemite first stood (Bastion Street) and take it to Moses. An old marker may show until the job is done. Keep the save from before.';
+  SF_CREDIT.mosesLostCar = 'Experimental: raphal1998 worked it out and finished the job with it on one PS5.';
+  SF_EXP.push('mosesLostCar');
   function storyFixes(s) {
     const C = S.comp[s.file].storyFixes;
     if (!C) return '<p class="note">This part of the save can’t be read yet.</p>';
@@ -27756,7 +27764,7 @@
       const picked = !!d[f.key], can = !!f.canFix, wyman = f.key === 'wymanCars';
       const cars = (l, names) => names?.length ? `<span class="note"><span>${l}</span> <span>${esc(names.join(', '))}</span></span>` : '';
       let body = wyman && can ? cars('Sold or registered:', f.gone) + cars('Still in the yard:', f.inYard) : f.state === 'no_sign' && !can ? cp3Problem(esc('This save doesn’t show the known sign of this bug, so the fix isn’t offered.'), esc('The call may still come: play as Lucia for a few minutes.'))
-        : `<span class="${can ? 'note' : 'why'}">${esc(({mosesList: SF_MOSES, wymanCars: SF_WYMAN}[f.key] || {})[f.state] || SF_STATE[f.state] || SF_STATE.unknown)}</span>`;
+        : `<span class="${can ? 'note' : 'why'}">${esc(({mosesList: SF_MOSES, mosesLostCar: SF_LOST, wymanCars: SF_WYMAN}[f.key] || {})[f.state] || SF_STATE[f.state] || SF_STATE.unknown)}</span>`;
       if (can && SF_EXP.includes(f.key) && !compExpOn(s.file) && !picked) body += cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn();
       else if (can) body += (f.photoShoot === false ? `<span class="note">Photo/Shoot isn’t done in this save yet. Guides say Raul calls after it and after Abe’s fee is paid, so finish those first if you can.</span>` : '')
         + `<label class="toggle"><input type="checkbox" role="switch" data-act="sf-pick" data-fix="${esc(f.key)}" ${picked ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${wyman ? 'Put them back' : 'Fix this'}</label>`
@@ -33962,6 +33970,9 @@
     if (a === 'sf-pick') {                      // apply a story fix, or take it back (storyfixes.py)
       const d = draftOf(S.slot).completion, key = b.dataset.fix, sf = d.storyFixes || (d.storyFixes = {});
       if (b.checked) sf[key] = true; else delete sf[key];
+      // closing Moses' list and reopening one of his jobs exclude each other: the last pick stays
+      if (b.checked && key === 'mosesList') delete sf.mosesLostCar;
+      if (b.checked && key === 'mosesLostCar') delete sf.mosesList;
       if (!Object.keys(sf).length) delete d.storyFixes;
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;

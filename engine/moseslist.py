@@ -61,7 +61,8 @@ def _look(s):
     if len(lists) > 1 or len({r[0] for r in jobs}) != len(jobs):
         return None
     done = [r for r in jobs if r[2] & 0x41 == 0x41 and r[3] == 3]
-    failed = [r for r in jobs if r[2] & 0x43 == 0x42 and r[3] == 0]
+    # a failed job back on the active list was reopened (moseslost.py): it is not over
+    failed = [r for r in jobs if r[2] & 0x43 == 0x42 and r[3] == 0 and r[0] not in active]
     over = len(done) + len(failed)
     if not jobs:
         return 'not_reached', 0, 0
