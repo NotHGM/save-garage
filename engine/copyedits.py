@@ -131,6 +131,11 @@ def _stats(src, dst, changes, skipped):
     return out
 
 
+# guns.py's extra keys that hold for every gun a character has, with their names in skipped
+GUN_SWITCHES = {'variants': 'Every finish', 'mods': 'Every extra part', 'discover': 'Weapons discovered',
+                'named': 'Finishes not seen yet', 'complete': 'Every gun, finish and part'}
+
+
 def _guns(dst, choice, skipped):
     if not choice or not isinstance(choice, dict):
         return {}
@@ -188,6 +193,9 @@ def _guns(dst, choice, skipped):
             skipped.append({'part': 'guns', 'label': 'Standout weapons', 'why': 'not_offered', 'count': dropped})
         if keep:
             out['standout'] = keep
+    for k in GUN_SWITCHES:
+        if choice.get(k):
+            out[k] = copy.deepcopy(choice[k])
     return out
 
 
@@ -435,6 +443,10 @@ def translate(src, dst, edits, limit=None):
     skipped += [{'part': k, 'label': k, 'why': 'one_save'} for k, v in edits.items() if v and k not in PARTS and k != 'raw']
     if _try(dst, out, limit) is None:
         return out, skipped
+    # the gun switches can add hundreds of rows: they go back in last, one by one, where there's room
+    switches = {k: out['guns'].pop(k) for k in GUN_SWITCHES if k in out.get('guns', {})}
+    if switches and not out['guns']:
+        del out['guns']
     # something doesn't fit that save: try each part on its own and leave out the ones it refuses
     pieces = [('money', i) for i in range(len(out['money']))] + [('ammo', i) for i in range(len(out['ammo']))]
     pieces += [('stats', None)] if out['stats'] else []
@@ -471,6 +483,13 @@ def translate(src, dst, edits, limit=None):
             out.pop(part)
     if _try(dst, out, limit) is not None:
         raise money.SaveError('copy_failed')
+    for k, v in switches.items():
+        more = {**out, 'guns': {**out.get('guns', {}), k: v}}
+        why = _try(dst, more, limit)
+        if why is None:
+            out = more
+        else:
+            skipped.append({'part': 'guns', 'label': GUN_SWITCHES[k], 'why': why})
     return out, skipped
 
 
@@ -486,6 +505,7 @@ def count(edits):
     for sub in ('experimental', 'copy', 'legendary'):
         n += sum(len(v) for v in (g.get(sub) or {}).values() if isinstance(v, list))
     n += len(g.get('standout')) if isinstance(g.get('standout'), list) else 0
+    n += sum(bool(g.get(k)) for k in ('variants', 'mods', 'discover'))   # as the page's armoryCount: named isn't counted
     n += len((edits.get('items') or {}).get('add') or [])
     n += sum(len(v) for v in (edits.get('consumables') or {}).values() if isinstance(v, (list, dict)))   # [ids], or {id: count | 'max'}
     n += sum(len(v) for v in (edits.get('missingAmmo') or {}).values() if isinstance(v, list))
