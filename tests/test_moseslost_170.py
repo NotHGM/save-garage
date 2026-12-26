@@ -108,9 +108,9 @@ class Apply(unittest.TestCase):
         want = doc(b, ML.SEC)
         row = next(e for e in want[ML.K_ALL] if ident(e, ML.K_ID) == CAR)
         row[ML.K_TIME] = 176792                                      # the time the open objectives share
+        row[ML.K_FLAGS], row[ML.K_STATE] = TL.OPEN                   # without this the car never appears
         want[ML.K_ACTIVE].append({ML.K_ID: ref, M.K_SINCE: 0})
         self.assertEqual(doc(nb, ML.SEC), want)
-        self.assertEqual((row[ML.K_FLAGS], row[ML.K_STATE]), TL.FAILED)
 
         want = doc(b, M.SEC_DISC)
         next(e for e in want[M.K_FLAGSTATE] if ident(e, M.K_LOC) == CAR)[M.K_SF] = 64

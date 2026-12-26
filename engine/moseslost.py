@@ -14,12 +14,14 @@ WHAT THE STUCK SAVES SHOW (raphal1998's saves of 30 Nov and 21 Dec 2026, read on
 
 WHAT IT WRITES (three sections, nothing else)
   ScriptAmbientObjective: the job's time becomes the time the open objectives share, and the job goes back on the active
-  list. Flags and State stay. Discovery: StateFlags 192 -> 64 and the job is added to Discovered and DiscoveryOrder.
+  list. Its Flags become 0 and its State 2: with the failed Flags kept, the map shows the job but the car
+  never appears. Discovery: StateFlags 192 -> 64 and the job is added to Discovered and DiscoveryOrder.
   ScriptGameCompletion: the job's record is removed.
 
 CONSOLE TEST
-  raphal1998 applied these edits to a manual save and loaded it on a PS5 (game build 930.087.019): the Yosemite came
-  back, was delivered to Moses, he paid, and the rest of his jobs went on. One console and one vehicle only.
+  raphal1998 (PS5, game build 930.087.019): an edit by hand that set Flags 0 and State 2 along with the changes above
+  brought the Yosemite back, and it was delivered to Moses. A version of this fix that kept the failed Flags did not
+  bring the car back. One console and one vehicle only.
 """
 import json
 from collections import Counter
@@ -102,8 +104,6 @@ def _look(s, job):
         return 'unknown'
     seen = (v['active'].count(job), [f for i, f in v['flags'] if i == job], v['found'].count(job),
             v['order'].count(job), [t for i, t in v['records'] if i == job])
-    if seen == (1, [SF_OPEN], 1, 1, []):
-        return 'open'                              # reopened: the game keeps the failed Flags until it is delivered
     if seen != (0, [SF_LOST], 0, 0, [TYPE_JOB]) or _open_time(v['rows']) is None:
         return 'unknown'
     listed = ML._look(s)                           # the list still open, all seven over, this the only failed one
@@ -147,7 +147,8 @@ def _edit(s, job):
 
     t = s.text(ML.SEC)
     n, els = _find(t, _array(t, ML.SEC, ML.K_ALL), ML.K_ID, job)
-    t = _set(t, els[n][0], ML.K_TIME, when)
+    for k, value in ((ML.K_TIME, when), (ML.K_FLAGS, 0), (ML.K_STATE, 2)):
+        t = _set(t, fl.elements(t, _array(t, ML.SEC, ML.K_ALL))[n][0], k, value)
     t = _append(t, _array(t, ML.SEC, ML.K_ACTIVE), b'{"%s":%s,"%s":0}' % (ML.K_ID.encode(), ref, K_SINCE.encode()))
 
     d = s.text(SEC_DISC)
@@ -175,7 +176,7 @@ def _expected(s, job):
     when = _open_time(_read(s)['rows'])
     for e in ao[ML.K_ALL]:
         if ML._id(e[ML.K_ID]) == job:
-            e[ML.K_TIME] = when
+            e[ML.K_TIME], e[ML.K_FLAGS], e[ML.K_STATE] = when, 0, 2
     ao[ML.K_ACTIVE].append({ML.K_ID: ref, K_SINCE: 0})
     for e in disc[K_FLAGSTATE]:
         if ML._id(e[K_LOC]) == job:
