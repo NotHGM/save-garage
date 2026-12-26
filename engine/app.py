@@ -149,7 +149,7 @@ WEBEDIT_BLOCK = ('/api/pair', '/api/download', '/api/upload', '/api/send-prep', 
 # (the remote Save Garage HQ) is NOT allowed.
 WEBEDIT_ALLOW = frozenset((
     '/api/state', '/api/drafts', '/api/slot', '/api/slot-note', '/api/savedata', '/api/world', '/api/teleport/ground',
-    '/api/completion', '/api/completion/reapply', '/api/progress-export', '/api/trophies', '/api/missions',
+    '/api/completion', '/api/completion/reapply', '/api/progress-export', '/api/trophies', '/api/missions', '/api/mission-checkpoint',
     '/api/items', '/api/items/catalog', '/api/garments', '/api/garment-names', '/api/models3d', '/api/outfit-art',
     '/api/outfit-editor', '/api/item-code', '/api/equip', '/api/story-hair', '/api/modded-looks', '/api/wardrobe-check',
     '/api/garage', '/api/mymods/char', '/api/mymods/origwords', '/api/local-open', '/api/local-close', '/api/local-file',
@@ -4822,7 +4822,7 @@ def summarize(plog):
         elif w == 'ammo':
             out.append({'kind': 'ammo', 'label': '%s (%s)' % (x.get('label') or x['type'] + ' ammo', 'Lucia' if x['inv'] == 0 else 'Jason'),
                         'from': x['from'], 'to': x['to']})
-        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber', 'charlooks', 'mmchar'):
+        elif w in ('world', 'raw', 'completion', 'guns', 'items', 'consumables', 'missing_ammo', 'outfits', 'equip', 'garage', 'storyhair', 'tattoos', 'barber', 'charlooks', 'mmchar', 'missionCheckpoint'):
             label = str(x.get('label') or _completion_label(x))
             if w == 'completion' and x.get('step') == 'stat' and label in ('100% completion (overall figure)', '100% completion'):
                 # The feature modules and the final checklist refresh use different labels for the same figure.
@@ -6245,6 +6245,22 @@ def patch_edits(body):
         raise ValueError('repair must be true or false')    # the BuckMe limit fix (issue #19)
     if any(isinstance(c, dict) and c.get('tier') not in (None, *money.TIERS) for c in edits['money']):
         raise ValueError('tier must be one of ' + ', '.join(money.TIERS))    # a higher BuckMe limit (issue #774)
+    if 'missionRequest' in body:
+        raise ValueError('The single-command experiment was retired. Restart Save Garage and choose a story preset.')
+    if 'missionOrder' in body:
+        if set(body) != {'slot', 'selectionId', 'missionOrder', 'experimental'} or body['experimental'] is not True:
+            raise ValueError('confirm experimental mission edit')
+        edits['missionOrder'] = body['missionOrder']
+    if 'missionCheckpoint' in body:
+        if set(body) - {'slot', 'selectionId', 'missionCheckpoint', 'keepCash', 'storyOnly'} or type(body.get('storyOnly', False)) is not bool or type(body.get('keepCash', False)) is not bool or not isinstance(body['missionCheckpoint'], str):
+            raise ValueError('a checkpoint must be saved on its own')
+        edits['missionCheckpoint'] = body['missionCheckpoint']
+        if body.get('storyOnly'):
+            if body.get('keepCash'):
+                raise ValueError('story transfer already preserves cash')
+            edits['storyOnly'] = True
+        elif body.get('keepCash'):
+            edits['keepCash'] = True
     if body.get('completion'):
         c = body['completion']
         if not isinstance(c, dict):
@@ -6542,9 +6558,78 @@ def patch_prepare(slot_file, edits):
     try:
         # 1.65.0 (kerosene-165): this session's pasted custom looks resolve as presets for this write only
         # (charlooks.session_scope); they are never merged into the module PRESETS other sessions share.
-        import charlooks
-        with charlooks.session_scope(charlooks_customs()):
-            data, plog = savedit.apply(orig, edits)
+        if 'missionOrder' in edits or 'missionCheckpoint' in edits or 'missionRequest' in edits:
+            if not STATE.get('localEdit') or STATE.get('xboxCloudSession'):
+                raise Fail('bad_request', 'Open a local save first')
+        elif any(k in (slot.get('applied') or {}) for k in ('missionOrder', 'missionCheckpoint', 'missionRequest')):
+            raise Fail('bad_request', 'Export and reopen the changed save before making more edits, or restore the original.')
+        if 'missionRequest' in edits:
+            raise Fail('bad_request', 'Single commands cannot switch the story.')
+        elif 'missionOrder' in edits:
+            import missionorder
+            menu = (slot.get('applied') or {}).get('checkpointMenu')
+            if menu:
+                edits['checkpointMenu'] = dict(menu)
+            data, plog = missionorder.apply(written_path(slot)[0].read_bytes(), edits['missionOrder'])
+            validate_recovery(data, orig)
+            if menu:
+                import missions
+                edits['checkpointMenu']['percent'] = missions.read(data)['percent']
+        elif edits.get('missionCheckpoint', '').startswith(('graph/', 'rescue/')):
+            import missiongraph
+            if WEBEDIT or not edits.get('storyOnly') or edits.get('keepCash'):
+                raise Fail('bad_request')
+            mode, mid = edits['missionCheckpoint'].split('/', 1)
+            current = written_path(slot)[0].read_bytes()
+            planner = missiongraph.recover if mode == 'rescue' else missiongraph.apply
+            data, menu, action = planner(current, mid)
+            validate_recovery(data, orig)
+            edits['checkpointMenu'] = menu
+            edits['flowDirection'] = action
+            plog = [] if data == current else [{'what': 'missionCheckpoint', 'label': 'Changed available story mission'}]
+        elif 'missionCheckpoint' in edits:
+            import missioncheckpoint
+            if any(k not in ('missionCheckpoint', 'keepCash', 'storyOnly') and v for k, v in edits.items()):
+                raise Fail('bad_request', 'A checkpoint must be saved on its own')
+            token = edits['missionCheckpoint']
+            if token.startswith(('preset/', 'carry/')):
+                if WEBEDIT or not edits.get('storyOnly'):
+                    raise Fail('bad_request')
+                import storytransfer
+                data, donor = storytransfer.presets(token.split('/', 1)[1])
+            elif token.startswith('library/'):
+                if WEBEDIT:
+                    raise Fail('bad_request')
+                data, donor = missioncheckpoint.load_entry(token[8:], xbox_keys())
+            else:
+                data, donor = missioncheckpoint.get(token, STATE.get('selectionId'), with_header=True)
+            if edits.get('keepCash'):
+                data = missioncheckpoint.carry_cash(written_path(slot)[0].read_bytes(), data)
+            if donor:
+                edits['checkpointMenu'] = donor
+            if not token.startswith(('preset/', 'carry/')):
+                validate_recovery(data, orig)
+            import storyfixes, missions, featurelib
+            current = written_path(slot)[0].read_bytes()
+            if (featurelib.Save(current).text(storyfixes.SEC) == featurelib.Save(data).text(storyfixes.SEC)
+                    and missions.read(current)['upNext'] != missions.read(data)['upNext']):
+                raise Fail('bad_request', 'Both saves have identical story flow. Choose a checkpoint made by the game at a different mission.')
+            label = 'Restored full mission checkpoint'
+            if edits.get('storyOnly'):
+                import storytransfer
+                data = (storytransfer.carry_inventory(current, data) if token.startswith('carry/')
+                        else storytransfer.apply_world(current, data) if token.startswith('preset/')
+                        else storytransfer.merge(current, data))
+                validate_recovery(data, orig)
+                if donor:
+                    edits['checkpointMenu'] = dict(donor, percent=missions.read(data)['percent'])
+                label = ('Replaced checkpoint progress, kept inventory and balances' if token.startswith('carry/')
+                         else 'Transferred story checkpoint, kept inventory and balances')
+            plog = [] if data == current else [{'what': 'missionCheckpoint', 'label': label}]
+        else:
+            import charlooks
+            with charlooks.session_scope(charlooks_customs()):
+                data, plog = savedit.apply(orig, edits)
     except money.SaveError as e:                     # its detail, when it has one, names the item it was about; a
         # bad_request's names the part of the edit and the field (savedit.named), its part goes to the page too
         detail = str(getattr(e, 'detail', '') or '')
@@ -9975,7 +10060,7 @@ def platform_source(body):
         info = kept.get('info') or {}
         jsav = local_result(sl).read_bytes()
         slot = info.get('slot') or (xboxsave.AUTOSAVE_SLOT if sl['inner'] == 'memory.dat' else sl['inner'])
-        return {'jsav': jsav, 'slot': slot, 'title': info.get('title') or sl.get('subtitle') or '', 'container': kept.get('container'),
+        return {'jsav': jsav, 'slot': slot, 'checkpointMenu': (sl.get('applied') or {}).get('checkpointMenu'), 'missionEdit': any(k in (sl.get('applied') or {}) for k in ('missionOrder', 'missionCheckpoint')), 'title': info.get('title') or sl.get('subtitle') or '', 'container': kept.get('container'),
                 'containerSha256': kept.get('containerSha256'), 'base': kept.get('base'), 'source': info.get('source') or 'ps5',
                 'name': sl['inner'], 'vodka': info.get('vodka')}
     if JOB['status'] == 'running':
@@ -10026,6 +10111,45 @@ def platform_percent(jsav):
         return 0.0
 
 
+def mission_export_header(src, container, template):
+    """Refresh the separate PC story percentage. Keep the actual checkpoint title."""
+    import missions
+    donor = src.get('checkpointMenu')
+    if donor:
+        word = donor['list']
+        if donor.get('graph') and not donor.get('recovered') and (container or template):
+            original = xboxsave.parse_header(container or template).list_param
+            word |= original & (0x3ffff if donor.get('preserveIndex') else 0x300ff)
+        return None, platforms.make_header(src['slot'], donor['title'], percent=donor['percent'],
+                                           list_param=word), donor['percent']
+    base = container or template
+    if not base:
+        return container, template, None
+    h = xboxsave.parse_header(base)
+    # Repair older local mission exports that inherited the prison selector ID.
+    if (container and not src.get('missionEdit') and (h.list_param >> 8 & 255) in (1, 108)
+            and h.title.startswith('(Autosave) ') and not h.title.endswith('Prologue')):
+        import missiongraph
+        label = missiongraph.menu_label(src['jsav'])
+        if label:
+            index, title = label
+            word = missiongraph.set_index(h.list_param, index)
+            return None, platforms.make_header(src['slot'], title, percent=h.percent, list_param=word), h.percent
+    if not src.get('missionEdit') and not (h.title.endswith('Prologue') and abs(h.percent - 0.99) < .001):
+        return container, template, None
+    report = missions.read(src['jsav'])
+    pct = report['percent']
+    if not report['known'] or pct is None or not 0 <= pct <= 100 or abs(pct - report['percentFromRecords']) > .001:
+        return container, template, None
+    if abs(h.percent - pct) < .0001:
+        return container, template, None
+    xboxsave.check_story_header(h, sizes=False)
+    head = bytearray(base[:xboxsave.HDR])
+    struct.pack_into('<f', head, xboxsave.OFF_PERCENT, pct)
+    struct.pack_into('<I', head, xboxsave.OFF_CHECKSUM, xboxsave.header_checksum(head))
+    return None, bytes(head), pct
+
+
 def platform_export(body):
     """Write the save for a platform (docs/API.md): the file kept in the data folder's platform/exports/, and what the
     page shows about it."""
@@ -10068,6 +10192,10 @@ def platform_export(body):
             found = next((s for s in platforms.profile_saves(profile) if s['slot'] == dest and s['asav']), None)
             template = found['asav'] if found else None
         version = xboxsave.PS5 if target == 'ps5-container' else xboxsave.XBOX
+        if target != 'ps5-container':
+            container, template, updated_pct = mission_export_header(src, container, template)
+            if updated_pct is not None:
+                unchanged = False
         asav = platforms.make_asav(jsav, keys, dest, version, container=container, original=jsav if unchanged else None,
                                    template=template, title=src['title'],
                                    percent=platform_percent(jsav) if container is None and template is None else None)
@@ -10259,6 +10387,9 @@ def vodka_write(body):
         template = None                       # a slot VODKA doesn't have yet, or one that doesn't read: a header made new
     jsav, container = src['jsav'], src.get('container')
     unchanged = container is not None and src.get('containerSha256') == hashlib.sha256(jsav).hexdigest()
+    container, template, updated_pct = mission_export_header(src, container, template)
+    if updated_pct is not None:
+        unchanged = False
     asav = platforms.make_asav(jsav, keys, dest, xboxsave.XBOX, container=container, original=jsav if unchanged else None,
                                template=template, title=src['title'],
                                percent=platform_percent(jsav) if container is None and template is None else None)
@@ -11064,6 +11195,17 @@ class H(BaseHTTPRequestHandler):
                 return self._send(404, {'error': 'no_slot'})
             try:
                 import missions
+                if STATE.get('localEdit') and not WEBEDIT and not STATE.get('xboxCloudSession'):
+                    import missioncheckpoint, storytransfer, missiongraph
+                    current = written_path(slot)[0].read_bytes()
+                    try:
+                        cash = any(r['kind'] == 'cash' for r in money.scan(current)['items'])
+                    except money.SaveError:
+                        cash = False
+                    return self._send(200, dict(missions.read(current), canKeepCash=cash,
+                                                graphTargets=list(missiongraph.catalog()), graphOffers=missiongraph.offers(current), prisonSource=missiongraph.prison_source(current), presets=storytransfer.presets(), presetTitles=storytransfer.presets(titles=True), library=missioncheckpoint.library()))
+                if slot.get('modified'):
+                    return self._send(200, missions.read(written_path(slot)[0].read_bytes()))
                 return self._send(200, missions.read(slot_bytes(slot)))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
@@ -11372,6 +11514,32 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('bad_request')
                 key = parse_qs(urlsplit(self.path).query).get('key', [''])[0]
                 return self._send(200, outfit_art_save(key, data))
+            if urlsplit(self.path).path == '/api/mission-checkpoint':
+                import missioncheckpoint
+                q = parse_qs(urlsplit(self.path).query)
+                if not STATE.get('session') or q.get('selectionId', [''])[0] != STATE.get('selectionId'):
+                    raise Fail('selection_changed')
+                if self.headers.get_content_type() != 'application/octet-stream' or not 16 <= n <= missioncheckpoint.MAX_BYTES:
+                    raise Fail('invalid_checkpoint')
+                data = self.rfile.read(n)
+                if len(data) != n:
+                    raise Fail('invalid_checkpoint')
+                try:
+                    donor = None
+                    if data.startswith(b'ASAV'):
+                        keys = xbox_keys()
+                        if keys is None:
+                            raise Fail('xbox_keys_missing')
+                        try:
+                            data, header = xboxsave.decode(data, keys)
+                            donor = {'title': header.title, 'list': header.list_param, 'percent': header.percent}
+                        except xboxsave.XboxSaveError:
+                            raise Fail('invalid_checkpoint')
+                    validate_recovery(data)
+                    result = missioncheckpoint.keep(data, q['selectionId'][0], donor)
+                except savedit.SaveError as e:
+                    raise Fail(str(e))
+                return self._send(200, result)
             if urlsplit(self.path).path == '/api/local-open':
                 if self.headers.get_content_type() != 'application/octet-stream' or not 0 < n <= MAX_RECOVERY:
                     raise Fail('invalid_recovery_file')
@@ -11528,7 +11696,7 @@ class H(BaseHTTPRequestHandler):
             if STATE.get('localEdit'):
                 xbox_multi = STATE.get('xboxCloudSession') and path in ('/api/patch-many', '/api/copy-edits')
                 if path not in ('/api/patch', '/api/preview', '/api/stunt-edits', '/api/cancel', '/api/quit', '/api/network',
-                                '/api/restore', '/api/update/check', '/api/update/settings', '/api/update/restart', '/api/update/install',
+                                '/api/restore', '/api/mission-checkpoint', '/api/update/check', '/api/update/settings', '/api/update/restart', '/api/update/install',
                                 '/api/outfit-editor/check', '/api/outfit-editor/import', '/api/garage/share', '/api/charlooks/check',
                                 '/api/charlooks/custom',   # 1.65.0 (kerosene-165): session store only, nothing written to the save
                                 '/api/garage/import', '/api/garage/remove-preview', '/api/garage/recover-preview', '/api/garage/buildpresets',
