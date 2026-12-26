@@ -1,0 +1,9 @@
+Story planner adapted from Ethan Aldrich's MIT-licensed gta6-save-editor.
+https://github.com/0x000NULL/gta6-save-editor/blob/main/storyskip.js
+See LICENSE and https://github.com/0x000NULL/gta6-save-editor/blob/main/docs/STORY-SKIP.md. Local changes preserve non-story records during rewind.
+The game-derived storyflow.json is the STORYFLOW data from https://vicehook.com/save-editor/editor.html for Xbox 1.0.2.1.
+It is separate from the MIT code. Keep this data local.
+targets.json maps Save Garage mission identifiers to content nodes using mission IDs,
+completion hashes and same-step variants. The later recovery is a separate target
+and is excluded because the planner did not reach it.
+The integration uses Node.js locally. No online requests or uploads are needed at runtime.
