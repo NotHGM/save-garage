@@ -1,6 +1,6 @@
-# Story Pilot · Save editor fork
+# Save Pilot · Save editor fork
 
-Story Pilot is an unofficial modified version of Save Garage 1.69.1. NotHGM does not make, review or support this fork.
+Save Pilot is an unofficial modified version of Save Garage 1.69.1. NotHGM does not make, review or support this fork.
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
