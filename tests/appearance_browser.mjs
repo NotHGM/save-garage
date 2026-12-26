@@ -614,6 +614,28 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
   await ctx.close();
 }
 
+// Keyboard focus in Money can land behind both sticky headers at large text sizes.
+{
+  const { ctx, pg } = await newPage({ synthetic: true, width: 1280, height: 720, size: '200' });
+  await open(pg);
+  await pg.locator('[data-act="slot"][data-file="sdimg_SAVEDATASARC0001"]').press('Enter');
+  await pg.locator('[data-tab="money"]').first().press('Enter');
+  const amount = pg.locator('.mg3-main input[data-edit="money"]');
+  const visible = () => amount.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return document.activeElement === el && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el;
+  });
+  await pg.keyboard.press('Tab');
+  await pg.keyboard.press('Tab');
+  await settle(pg);
+  out.moneyFocus = { forward: await visible() };
+  await pg.keyboard.press('Tab');
+  await pg.keyboard.press('Shift+Tab');
+  await settle(pg);
+  out.moneyFocus.back = await visible();
+  await ctx.close();
+}
+
 out.errors = errors;
 await browser.close();
 process.stdout.write(JSON.stringify(out));

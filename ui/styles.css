@@ -4960,6 +4960,8 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 /* Money: the BuckMe card beside the bank's own card, which has the bigger box and the quick amounts */
 .mg3-money-top { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: var(--sg-space-5); align-items: start; margin-bottom: var(--sg-space-5); }
 .mg3-money-top .bank-face { max-width: 22rem; }
+/* At larger text sizes the sticky headers can cover the focused bank amount and quick buttons. */
+:root[data-text-size] body:has(.mg3-main .inputs :focus-visible) :is(.mast, .edit-nav) { top: auto; }
 .mg3-main.field.mg3-card { padding: var(--sg-space-5) var(--sg-space-6); }
 .mg3-main .mg3-name { font: var(--sg-display-weight) calc(var(--sg-display-scale) * var(--sg-text-h3))/var(--sg-leading-heading) var(--sg-font-display); font-stretch: var(--sg-display-stretch); }
 .mg3-main .cell.wide input[type="number"] { flex: 0 1 15rem; max-width: none; min-height: 3.25rem; font-size: 1.375rem; }

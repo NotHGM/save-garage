@@ -698,6 +698,9 @@ class InTheBrowser(unittest.TestCase):
         self.assertTrue(bar['review'])
         self.assertFalse(bar['canFoldReview'])
 
+    def test_money_keyboard_focus(self):
+        self.assertEqual(self.M['moneyFocus'], {'forward': True, 'back': True})
+
     def test_no_errors(self):
         self.assertEqual(self.M['errors'], [])
 
