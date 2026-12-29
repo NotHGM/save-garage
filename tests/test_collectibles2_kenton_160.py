@@ -186,7 +186,7 @@ class Page(unittest.TestCase):
         self.assertIn('save_kenton_missions:', self.JS)
         self.assertIn('data-value="kenton_back"', self.JS)
         self.assertIn("repair.includes('kenton_back') ? ['kentonback'] : []", self.JS)
-        self.assertIn("'magstylesback', 'kentonback'].includes(x)", self.JS)
+        self.assertIn("'magstylesback', 'kentonback', 'wainkmap'].includes(x)", self.JS)
         self.assertIn('${l.grade === \'partial\' ? `<small>${esc(linePartial(s.file, l.key))}</small>` : \'\'}', self.JS)
 
     def test_strings_in_every_language(self):

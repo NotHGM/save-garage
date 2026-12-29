@@ -601,15 +601,13 @@ REASONS = {
     'flamingos': 'The 125 keys are cracked, but no flamingo was ever destroyed in these saves: the timestamp convention '
                  '(1 or real time) and the percentage row (66d7b9dd or 69ed6abb) are unknown. Experimental opt-in only.',
     'scantargets': 'The 146 keys of the numbered family (prefix state 73eb3813) hold the 33 underwater discoveries and the '
-                   'WAiNK locations; nothing in a save says which numbers are which, so every one of them is marked found '
+                   'WAiNK locations; every one of them is marked found '
                    '(the 100% saves have all 146) and both lines are set to 100. In two 100% saves all 146 were written '
-                   'by a bulk edit and the game kept them; no 146-key scan was ever played in the saves here. The game '
-                   'records each scan on the map as it is played, and that per-location state is probably 0xa452f0bf '
-                   '(discovery.py, unconfirmed), which is left alone (not guessed): so a swept save keeps the completion '
-                   'count but individual targets (e.g. Peewees billboards, Vice Beach utility markings) can still show '
-                   'unscanned on the in-game map and cannot be rescanned once that activity is over (GitHub #242). This '
-                   'family waits only for the story to be complete (GitHub #240; the five Wyman cars gate the unnamed '
-                   'keys, not this family, since the shells it watches are among the unnamed keys). Experimental.',
+                   'by a bulk edit and the game kept them. The map keeps its own record of each scan (wainkmap.py); since '
+                   '1.71.0 it is completed with the scans, the form the game gives a finished map category, so the '
+                   'markers show too (GitHub #242, #505, #635, #906). This family waits only for the story to be '
+                   'complete (GitHub #240; the five Wyman cars gate the unnamed keys, not this family, since the shells '
+                   'it watches are among the unnamed keys). Experimental.',
     'unidentified': 'The 85 unique keys no group names (the 5 playlist posters, 6 of Jason\'s styles and the last 3 books '
                     'and comics are among them). Every one is found in both 100% saves. The 15 shells of Wyman\'s '
                     'Classic Car Collection are never marked (WYMAN\'S SHELLS). Experimental.',
@@ -1182,7 +1180,16 @@ def read(b):
     }
     shells = other['wymanShells']['shells']
     other['wymanShells'].update(found=sum(1 for x in shells if x['found']), swept=sum(1 for x in shells if x['swept']))
-    repairs = {'cardItems': None if card_items is None else {'missing': card_items['missing'], 'held': card_items['held']},
+    import wainkmap
+    try:
+        on_map = wainkmap.state(b, other['scanFamily146']['foundNumbers'])
+    except fl.FeatureError:
+        on_map = None
+    repairs = {'wainkMap': None if on_map is None else
+               {'missing': len(on_map['missing']), 'canShow': wainkmap.can_show(on_map), 'experimental': True,
+                'shown': on_map['shown'], 'of': wainkmap.TOTAL,
+                'names': sorted(wainkmap.NAMES[n] for n in on_map['missing'] if n in wainkmap.NAMES)},
+               'cardItems': None if card_items is None else {'missing': card_items['missing'], 'held': card_items['held']},
                'cardsBack': None if back_read is None else {'ready': back_read['ready'], 'experimental': True},
                'wymanShells': {'swept': [x['key'] for x in shells if x['swept']], 'experimental': True},
                # KENTON'S MISSIONS: the bulk-marked treasures, and the Ocio pickups while his missions wait
@@ -1342,10 +1349,10 @@ def _all_found(tabs, edits, name, keys):
 
 
 REPAIRS = ('card_items', 'wyman_shells', 'hideout_watches', 'cards_back', 'magazine_styles_unlock', 'magazine_styles_back',
-           'kenton_back')
+           'kenton_back', 'waink_map')
 REPAIR_EXP = {'wyman_shells': 'wymanshells', 'hideout_watches': 'hideoutwatches',     # repairs only offered as experiments
               'cards_back': 'cardsback', 'magazine_styles_unlock': 'magstyleunlock', 'magazine_styles_back': 'magstylesback',
-              'kenton_back': 'kentonback'}
+              'kenton_back': 'kentonback', 'waink_map': 'wainkmap'}
 MAGSTYLE_BACK_DEFAULT = ['tattoo']                # the group whose store unlock only the game's own scan writes
 
 
@@ -1381,9 +1388,9 @@ def apply(b, choice=None):
                'cards': 'all' | [name | hex, ...] | 'sets_but_one'   the last: CARD SETS (experimental 'cardsets', 'give')
                'watch_items': 'skip',                   required for watches (no watch garments are added)
                'repair': ['card_items' | 'wyman_shells' | 'hideout_watches' | 'cards_back' | 'magazine_styles_unlock'
-                          | 'magazine_styles_back' | 'kenton_back', ...]   (all but card_items experimental:
+                          | 'magazine_styles_back' | 'kenton_back' | 'waink_map', ...]   (all but card_items experimental:
                                                           'wymanshells', 'hideoutwatches', 'cardsback', 'magstyleunlock',
-                                                          'magstylesback', 'kentonback')
+                                                          'magstylesback', 'kentonback', 'wainkmap')
                'card_sets': 'all' | [team, ...],        with 'cards_back': the sets whose player goes back (CARDS BACK)
                'magstyle_groups': 'all' | [group, ...], with 'magazine_styles_back' (MAGAZINE STYLES; default tattoo)
                'experimental': ['bookswaps', 'magazinestyles', 'flamingos', ...],   required for those
@@ -1685,6 +1692,17 @@ def apply(b, choice=None):
             and discovery.writable_collectible(discovery.collectible_state(out, AHOL_MAP), AHOL_MAP):
         out, mlog = discovery.complete_collectible(out, [AHOL_MAP])
         log += mlog
+    if 'scantargets' in cats or 'waink_map' in repairs:      # the scans on the in-game map (wainkmap.py)
+        import wainkmap
+        after = _tables(fl.Save(out).text(SEC))
+        scanned = [n for n, k in enumerate(SCAN146, 1) if _entry(after, 'U', after['U']['pos'][k][0])[1] == DONE]
+        try:
+            out, wlog = wainkmap.show(out, scanned)
+        except fl.FeatureError as e:
+            if 'waink_map' in repairs:           # the repair writes nothing else, so it is refused; marking the scans isn't
+                raise
+            wlog = [{'what': 'waink_map_skipped', 'experimental': True, 'code': str(e)}]
+        log += wlog
     if unlock_groups:                            # MAGAZINE STYLES: on the save as written above (tables and stats)
         import magstyleunlocks
         try:

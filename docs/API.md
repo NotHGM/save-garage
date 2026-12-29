@@ -929,6 +929,15 @@ go back to (0, 0, 0, 0) and their card items out of the pocket; `numcollected.co
 refused with `card_set_not_offered`; asking for it together with the `cards` category is a `bad_request`. The log line
 is `card_sets_back` (`sets`, `reset`, `counterLowered`, `itemsTakenOut`).
 
+1.71.0 (scanned places on the in-game map; engine/wainkmap.py): `repairs.wainkMap` has the scans that count but have no
+marker on the map: `missing` (how many), `names` (those with a known name), `shown`, `of` (122) and `canShow` (`false` when
+the save has no map record yet and not all 122 are scanned). The experimental repair puts them on the map (log
+`waink_map`), and the `scantargets` pick now does it with the scans:
+
+```json
+"completion": {"collectibles": {"categories": [], "repair": ["waink_map"], "experimental": ["wainkmap"]}}
+```
+
 1.57.0 (magazine styles in the stores; engine/magstyleunlocks.py): a real WAiNK scan of a style magazine also unlocks
 the style's item in the unlock lists (state 0 to 15), and 1.56.0's `magazinestyles` pick wrote only the collectible
 entry, so the salon never sold the styles. The `magazinestyles` category reads `storeUnlocks`: per written group
@@ -970,7 +979,8 @@ In `discovery`, six categories have a name and the kind `collectible`: the hoops
 categories and not edited from there: naming one is refused with `blocked_collectible`, and `"all"` leaves them out.
 The `hoops` and `collectibles` choices complete them once all their items are done. Kelly, Leonard and Lummox are the
 name pattern's guess (no save has shown them), so they are only completed once the game has made their record in the
-save. `a452f0bf` (122) has a label (probably WAiNK scans and underwater discoveries, not confirmed) and stays `unknown`.
+save. `a452f0bf` (122), the map of the WAiNK locations and underwater discoveries, is a `collectible` category too since
+1.71.0 and follows the scans (engine/wainkmap.py).
 In `hoops`, `map` has one entry per county label: `category` (the hash), `state` (`complete`, `partial` or
 `not_started`), `bits` (`[set, of]` while partial, else `null`) and `confirmed` (`false` for Kelly, Leonard and Lummox
 until the game has made their record); `mapToComplete` counts the counties whose hoops are all scored and whose

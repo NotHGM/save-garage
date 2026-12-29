@@ -38,9 +38,8 @@ EVIDENCE FROM THE SAVES
     Kelly, Leonard and Lummox not started with all 100 hoops scored. No save has a record or a name for those three,
     so their names are the pattern's guess (UNCONFIRMED): complete_collectible only completes one of them once the
     game has made its record in the save, which proves the name; a name that isn't the game's is never written.
-  * 0xa452f0bf (122 bits) is probably WAiNK scans and underwater discoveries: that player's save had exactly 28 bits
-    set, the number of genuinely scanned targets of the scan family (collectibles2.SCAN146); the bit order is not the
-    number - 1. Not confirmed, so it stays 'unknown'.
+  * 0xa452f0bf (122 bits) is the map of the WAiNK locations and underwater discoveries (1.71.0): the pairs of scan and
+    bit, the saves they were checked with and the tests in the game are in wainkmap.py. It follows the scans.
 
 BLOCKED (never edited)
   * 'stunt' categories (130 stunt jumps, 202 under-the-bridge, 40 knife flights, 25 base jumps): their popcount
@@ -48,11 +47,11 @@ BLOCKED (never edited)
   * 'gang' categories (Kingfishers, San4San, Final Chapter, La Polilla Negra, Kolt & Associates, two unnamed gangs,
     Other criminals, Fronts): their popcount equals stats ganglocationsdiscovered.<gang> (the screen's 'OPERATIONS
     DISCOVERED 2 / 3' for Kingfishers); gang operations are out of scope.
-  * 'collectible' categories (the hoops of each county, Ahol street art): very likely the map categories of those
-    collectibles. They follow the items, so hoops.py and collectibles2.py complete them once every item of the
+  * 'collectible' categories (the hoops of each county, Ahol street art, WAiNK and underwater): very likely the map categories of those
+    collectibles. They follow the items, so hoops.py, collectibles2.py and wainkmap.py complete them once every item of the
     category is done (complete_collectible); a category that is complete while its items are not could hide markers
     of pickups still in the world.
-  * 'unknown' categories (31 unnamed or weakly named) are only edited with choice['allow_unknown'] = True; some
+  * 'unknown' categories (30 unnamed or weakly named) are only edited with choice['allow_unknown'] = True; some
     small ones could be gang or story related.
 
 LIMITS / UNCERTAIN
@@ -78,7 +77,7 @@ CATEGORIES = {
     0xfab2dbe2: (None, 168, None, 'unknown'),
     0x07b59c95: (None, 130, 'Stunt jumps', 'stunt'),
     0x5a5d0eac: (None, 127, None, 'unknown'),
-    0xa452f0bf: (None, 122, 'WAiNK scans and underwater discoveries? (likely, unconfirmed)', 'unknown'),
+    0xa452f0bf: (None, 122, 'WAiNK locations and underwater discoveries', 'collectible'),
     0x570bff9c: ('streetartahol', 112, 'Ahol street art', 'collectible'),
     0x200384af: (None, 99, None, 'unknown'),
     0x359a0e32: ('deli', 79, 'Delis', 'place'),
@@ -222,7 +221,7 @@ def read(b):
             'otherDiscovered': len(other), 'risk': 'medium',
             'notes': ["Completing a category marks all of its map locations discovered, the way the game records a finished category.",
                       'Stunt and gang categories are shown but never edited.',
-                      'Hoop and Ahol street-art categories are completed by the hoops and collectibles features.',
+                      'Hoop, Ahol street-art and WAiNK categories are completed by the hoops and collectibles features.',
                       'Unnamed categories need allow_unknown.']}
 
 
