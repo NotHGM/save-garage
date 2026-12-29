@@ -132,6 +132,55 @@ class BackAgain(unittest.TestCase):
         self.assertIs(L._fit_clear(got, L.ALL_CACHE), got)
 
 
+class OverAnotherVicki(unittest.TestCase):
+    """1.71.0 (Discord, 29 Dec 2026: "I'm trying to put new Vicki fixes on my current Vicki and it won't let me"): the shared
+    Vicki save, as the game wrote it, ends its first zone with her brows' colour, behind her body shape controls. That one
+    entry kept every control behind it in place, and 1.70.0 put none of her tattoos and marks inside."""
+    WANT = {'4ddc4266', '85de0416', 'c05b9e31', SKIN, '9349b1d7', '56c8472f', '2ad6cf0d'}
+
+    def shared(self):
+        out = go(MS.save(), preset='vicki', parts=PARTS)
+        shapes = [k for k in dict.fromkeys(ids(out)) if L.ROLES.get(k) in SHAPES and k in L.ALL_CACHE]
+        zone = [json.dumps(MS.entry_json(0x31000000 + i), separators=(',', ':')).encode() for i in range(3)]
+        zone += [L.ALL_CACHE[k] for k in shapes[:L.CACHE_A - 4]] + [L.ALL_CACHE['103632d5']]
+        self.assertEqual(len(zone), L.CACHE_A)
+        two = [L.ALL_CACHE[k] for k in shapes[L.CACHE_A - 4:][:L.CACHE_B]]
+        zone += two + [L.EMPTY_ENTRY] * (L.CACHE_B - len(two)) + [L.EMPTY_ENTRY]
+        s = fl.Save(out)
+        t = s.text(L.LOOKS)
+        span = L.worn_state(t, 'lucia')['cache'][0]
+        s.set_text(L.LOOKS, bytes(t[:span[0]]) + b'[' + b','.join(zone) + b']' + bytes(t[span[1]:]))
+        return s.build()
+
+    def test_all_of_her_inside(self):
+        b = self.shared()
+        self.assertFalse(self.WANT & set(ids(b)[:L.CACHE_N]))
+        for parts in (PARTS, PARTS + ['outfit']):
+            with self.subTest(parts=parts):
+                out = go(b, preset='vicki', parts=parts)
+                self.assertLessEqual(self.WANT, set(ids(out)[:L.CACHE_N]))
+                self.assertEqual(entries(out)[:3], entries(b)[:3])                # the pieces of the player's own stay
+                self.assertEqual(go(out, preset='vicki', parts=parts), out)
+
+    def test_another_look_leaves_that_zone_alone(self):
+        """Mandy over it: Vicki's brows' colour isn't hers, so what the game drew there stays (test_lookredraw_163)."""
+        b = self.shared()
+        self.assertEqual(entries(go(b, preset='mandy', parts=PARTS))[:L.CACHE_A], entries(b)[:L.CACHE_A])
+
+    def test_over_an_older_vicki_of_ours(self):
+        """Every drawing entry past the 23rd, as versions before 1.70.0 wrote them: the look is written again."""
+        s = fl.Save(go(MS.save(), preset='vicki', parts=PARTS))
+        t = s.text(L.LOOKS)
+        span, got = L.worn_state(t, 'lucia')['cache']
+        late = [e for e in got if L._kitid(e) in self.WANT]
+        old = [L.EMPTY_ENTRY if L._kitid(e) in self.WANT else e for e in got[:L.CACHE_N]] + late
+        s.set_text(L.LOOKS, bytes(t[:span[0]]) + b'[' + b','.join(old) + b']' + bytes(t[span[1]:]))
+        b = s.build()
+        self.assertFalse(self.WANT & set(ids(b)[:L.CACHE_N]))
+        for x in (b, game_saves(b)):
+            self.assertLessEqual(self.WANT, set(ids(go(x, preset='vicki', parts=PARTS))[:L.CACHE_N]))
+
+
 class Offered(unittest.TestCase):
     def test_the_old_redraw_box_is_gone(self):
         self.assertFalse([p['id'] for p in L.read(MS.save())['presets']['lucia'] if p.get('redraw')])

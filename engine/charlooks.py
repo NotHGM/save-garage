@@ -2759,6 +2759,8 @@ def _redraw_zone1(got, who, look):
 #      them there (9 of 212 saves on hand), and Vicki written over it found no room for her tattoos, overlays and
 #      make-up. A player's three saves on Discord (25 Dec, PS5, with pictures) hold no shape control in the cache at
 #      all, have her tattoo entries inside the 23, byte for byte ours, and show her body, tattoos and skin.
+#      1.71.0: the look's own colour of brows and lashes there gives its place as well (_known), as in the shared
+#      Vicki save (SARC0007), where it stands behind the controls and kept all of them in place.
 # The entries past 22 stay as they were as well: nothing reads them, and the way back doesn't depend on them.
 # No entry of the game's own is moved or overwritten. The way back clears what this placed: entries from ALL_CACHE,
 # byte for byte, that stand together after the game's own in the order FIT_ROLES gives. A first zone the game drew has
@@ -2786,6 +2788,16 @@ def _fit_key(kit):
     if head_colour(kit):                                   # 1.70.0 (npchair): the game knows only the shops' colours
         return -1, kit
     return (FIT_ROLES.index(role) if role in FIT_ROLES and kit in ALL_CACHE else -1, kit)      # a custom hash's first
+
+
+def _known(kit, look):
+    """Whether an entry at the end of the first zone may give its place to a piece the look needs one for: a body shape
+    control, and (1.71.0) the look's own colour of brows and lashes, which the game draws without an entry as well. The
+    community's working Vicki save has 103632d5, her brows' colour, last in its first zone, behind her shape controls: it
+    stood in the way of all of them, so her look written again over that save gained no place inside. Another look's
+    colour stays where the game put it (tests/test_lookredraw_163.py)."""
+    return ROLES.get(kit) in FIT_SHAPES or ROLES.get(kit) == 'haircolour' and not head_colour(kit) \
+        and any(kit == k for part in ('face', 'hair', 'body') for k, _ in (look or {}).get(part) or ())
 
 
 def _clothes(kit):
@@ -2840,7 +2852,7 @@ def _fit(got, look, was, cache):
     swap = [i for i in range(CACHE_A + CACHE_B - 1, CACHE_A - 1, -1) if ids[i] in ALL_CACHE and ROLES.get(ids[i]) == 'shape']
     zone2 = [i for i in range(CACHE_A, CACHE_A + CACHE_B) if got[i] == EMPTY_ENTRY] + swap
     need = len(late) - free - len(zone2)
-    while not (look and look.get('redraw')) and need > 0 and free < CACHE_A and ROLES.get(ids[CACHE_A - 1 - free]) in FIT_SHAPES \
+    while not (look and look.get('redraw')) and need > 0 and free < CACHE_A and _known(ids[CACHE_A - 1 - free], look) \
             and got[CACHE_A - 1 - free] == ALL_CACHE.get(ids[CACHE_A - 1 - free]):        # 3. of the note above (_redraw_zone1 puts such controls there itself)
         free, need = free + 1, need - 1
     first, rest = sorted(late[:free], key=lambda k: (_clothes(k), _fit_key(k))), late[free:]      # the clothes last
