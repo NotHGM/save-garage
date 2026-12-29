@@ -4223,12 +4223,10 @@
 "Pick it up in the game.": "请在游戏里拾取它。",
 "Removes the watch this hideout gives.": "移除这个据点给的手表。",
 "Remove the watch": "移除手表",
-"Then go back to this hideout in the game and pick the watch up again.": "之后在游戏里回到这个据点，再拾取一次手表。",
 "The {0} here isn’t picked up.": "这里的 {0} 还没有拾取。",
 "Gang hideout watches": "帮派据点手表",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "适用于只剩一块奢华手表、却一直提示关键物品没有全部收集的帮派据点 (issue #{0})。",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "如果角色已经拥有那块手表，拾取似乎不会被计入，通常是旧版 Save Garage 衣柜里的“全部添加”造成的。",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "这会把那块手表从衣柜中拿走，让在据点拾取时能再次获得它。",
 "Experimental: not tested on a PS5.": "实验性：未在 PS5 上测试。",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "只移除手表；帮派行动本身不变。",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "已洗劫据点的手表、Jason 在 Halifax 任务中的手表，以及已知来自奢华手表收藏品的手表会保留 (此存档中有 {0} 块)。",
@@ -13009,5 +13007,9 @@
 "Lucia and Jason have the same amount on some sliders.": "Lucia 和 Jason 有些滑块的数值相同。",
 "If one of them does nothing on Lucia in the game, this may be why.": "如果其中某个在游戏里对 Lucia 没有效果，原因可能就在这里。",
 "For the chest volume one player found that a small difference is enough.": "对于胸部大小，有一位玩家发现稍微不同就够了。",
-"Jason’s sliders are a little different now.": "Jason 的滑块现在略有不同。"
+"Jason’s sliders are a little different now.": "Jason 的滑块现在略有不同。",
+"Use Clear gang operations already found instead, higher up on this page.": "请改用本页上方的“清除已发现的帮派据点”。",
+"Players told us that it works.": "有玩家告诉我们这样有效。",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "在这里取出手表再重新拾取，游戏里往往不算数。",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "你可以在据点再次拾取手表，但据点可能仍然不算完成。"
 }

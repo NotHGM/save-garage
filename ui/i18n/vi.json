@@ -4246,12 +4246,10 @@
 "Pick it up in the game.": "Hãy nhặt nó trong trò chơi.",
 "Removes the watch this hideout gives.": "Loại bỏ chiếc đồng hồ mà nơi ẩn náu này mang lại.",
 "Remove the watch": "Tháo đồng hồ",
-"Then go back to this hideout in the game and pick the watch up again.": "Sau đó quay trở lại nơi ẩn náu này trong trò chơi và nhặt lại đồng hồ.",
 "The {0} here isn’t picked up.": "{0} ở đây không được chọn.",
 "Gang hideout watches": "Đồng hồ nơi ẩn náu của băng đảng",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "Đối với một nơi ẩn náu của băng đảng luôn nói rằng những món đồ quan trọng của nó không được thu thập hết khi chỉ còn lại một chiếc đồng hồ xa xỉ (số #{0}).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "Xe bán tải dường như không được tính khi nhân vật đã sở hữu chiếc đồng hồ đó, thường là từ Thêm mọi thứ trong Tủ quần áo của một chiếc Save Garage cũ hơn.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "Việc này sẽ lấy chiếc đồng hồ đó ra khỏi tủ quần áo, vì vậy việc nhặt nó ở nơi ẩn náu có thể mang lại cho nó.",
 "Experimental: not tested on a PS5.": "Thử nghiệm: chưa được thử nghiệm trên PS5.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "Chỉ có quần áo đồng hồ được cởi bỏ; bản thân hoạt động của băng đảng không thay đổi.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "Đồng hồ từ những nơi ẩn náu đã bị cướp phá, đồng hồ của Jason từ nhiệm vụ Halifax và những chiếc đồng hồ được biết đến từ bộ sưu tập đồng hồ xa xỉ ({0} trong tệp lưu này).",
@@ -4306,7 +4304,7 @@
 "Tick the ones to remove; none is removed unless you tick it.": "Đánh dấu vào những cái cần loại bỏ; không có cái nào bị xóa trừ khi bạn đánh dấu vào nó.",
 "Pick a story hairstyle first.": "Chọn kiểu tóc câu chuyện đầu tiên.",
 "For the story hairstyle you picked.": "Đối với kiểu tóc câu chuyện bạn đã chọn.",
-"Clear gang operations already found": "Hoạt động băng đảng rõ ràng đã được tìm thấy",
+"Clear gang operations already found": "Hoàn thành các hoạt động băng đảng đã tìm thấy",
 "Clears gang operations you’ve found but not cleared, the way the game records a cleared one: in the operation’s own record, on the map and in the stats, with the gang counters worked out again. Each one counts towards GANG OPERATIONS CLEARED.": "Xóa các hoạt động băng đảng mà bạn đã tìm thấy nhưng chưa xóa, theo cách trò chơi ghi lại một hoạt động đã xóa: trong hồ sơ riêng của hoạt động, trên bản đồ và trong thống kê, với các bộ đếm băng đảng được thực hiện lại. Mỗi cái được tính vào GANG OPERATIONS CLEARED.",
 "Only operations the game already has a record of, that you’ve found, and where every item you’ve seen is taken. Valuables there you haven’t found yet aren’t given. A hideout stuck on a luxury watch you already own (issue #{0}) is included: its watch is marked as picked up, and the watch stays in your wardrobe.": "Chỉ các hoạt động mà trò chơi đã có trong hồ sơ mà bạn đã tìm thấy và nơi mọi vật phẩm bạn đã xem đều được lấy. Những vật có giá trị ở đó bạn chưa tìm thấy vẫn chưa được trao. Bao gồm một nơi ẩn náu trên chiếc đồng hồ sang trọng mà bạn đã sở hữu (số #{0}): đồng hồ của nó được đánh dấu là đã nhặt được và chiếc đồng hồ vẫn ở trong tủ quần áo của bạn.",
 "Tested on a PS5 by NexusRisen: the save loads and the three places stay in step. Not tested: the map icons, and whether the operation’s weapons, vehicles or the Pest Control trophy still come. Keep a copy of the save.": "Đã được NexusRisen thử nghiệm trên PS5: tệp lưu được tải và ba vị trí đều đồng bộ. Chưa được kiểm tra: các biểu tượng bản đồ và liệu vũ khí, phương tiện hay cúp Kiểm soát dịch hại của hoạt động có còn hay không. Giữ một bản sao của tệp lưu.",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "Lucia và Jason có cùng giá trị ở một số thanh trượt.",
 "If one of them does nothing on Lucia in the game, this may be why.": "Nếu một thanh không có tác dụng gì với Lucia trong trò chơi, đây có thể là lý do.",
 "For the chest volume one player found that a small difference is enough.": "Với độ đầy của ngực, một người chơi thấy chỉ cần khác nhau một chút là đủ.",
-"Jason’s sliders are a little different now.": "Các thanh trượt của Jason giờ đã khác một chút."
+"Jason’s sliders are a little different now.": "Các thanh trượt của Jason giờ đã khác một chút.",
+"Use Clear gang operations already found instead, higher up on this page.": "Thay vào đó hãy dùng “Hoàn thành các hoạt động băng đảng đã tìm thấy” ở phía trên trang này.",
+"Players told us that it works.": "Người chơi cho chúng tôi biết cách đó hiệu quả.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "Bỏ đồng hồ ra ở đây rồi nhặt lại thường không được tính trong trò chơi.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "Bạn có thể nhặt lại đồng hồ trong nơi ẩn náu, nhưng nơi đó vẫn có thể không được tính."
 }

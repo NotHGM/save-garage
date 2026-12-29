@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "التقطها في اللعبة.",
 "Removes the watch this hideout gives.": "يزيل الساعة التي يعطيها هذا المخبأ.",
 "Remove the watch": "إزالة الساعة",
-"Then go back to this hideout in the game and pick the watch up again.": "بعد ذلك عد إلى هذا المخبأ في اللعبة والتقط الساعة مرة أخرى.",
 "The {0} here isn’t picked up.": "{0} هنا لم تُلتقط.",
 "Gang hideout watches": "ساعات مخابئ العصابات",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "لمخبأ عصابة يظل يقول إن العناصر الأساسية لم تُجمع كلها بينما لم تبقَ إلا ساعة فاخرة (issue #{0}).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "يبدو أن الالتقاط لا يُحتسب إذا كانت الشخصية تملك تلك الساعة بالفعل، غالبًا بسبب «إضافة الكل» في خزانة الملابس في إصدار أقدم من Save Garage.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "يُخرج هذا تلك الساعة من خزانة الملابس، حتى يتمكن الالتقاط في المخبأ من إعطائها مجددًا.",
 "Experimental: not tested on a PS5.": "تجريبي: لم يُختبر على PS5.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "تُزال الساعات فقط؛ ولا تتغير عملية العصابة نفسها.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "تبقى ساعات المخابئ التي نُهبت بالفعل، وساعة Jason من مهمة Halifax، والساعات المعروف أنها تأتي من ساعة فاخرة قابلة للجمع ({0} في هذا الحفظ).",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "لدى Lucia وJason القيمة نفسها في بعض أشرطة التمرير.",
 "If one of them does nothing on Lucia in the game, this may be why.": "إذا لم يفعل أحدها شيئًا على Lucia في اللعبة فقد يكون هذا هو السبب.",
 "For the chest volume one player found that a small difference is enough.": "بالنسبة لحجم الصدر، وجد أحد اللاعبين أن فرقًا صغيرًا يكفي.",
-"Jason’s sliders are a little different now.": "أشرطة تمرير Jason مختلفة قليلًا الآن."
+"Jason’s sliders are a little different now.": "أشرطة تمرير Jason مختلفة قليلًا الآن.",
+"Use Clear gang operations already found instead, higher up on this page.": "استخدم بدلًا من ذلك «إنهاء عمليات العصابات التي وُجدت» في أعلى هذه الصفحة.",
+"Players told us that it works.": "أخبرنا لاعبون أن ذلك ينجح.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "إخراج الساعة هنا ثم التقاطها من جديد لا يُحتسب غالبًا في اللعبة.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "يمكنك التقاط الساعة في المخبأ من جديد، لكن المخبأ قد لا يُحتسب مع ذلك."
 }

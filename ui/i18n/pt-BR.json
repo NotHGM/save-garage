@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "Pegue-o no jogo.",
 "Removes the watch this hideout gives.": "Remove o relógio que este esconderijo dá.",
 "Remove the watch": "Remover o relógio",
-"Then go back to this hideout in the game and pick the watch up again.": "Depois volte a este esconderijo no jogo e pegue o relógio de novo.",
 "The {0} here isn’t picked up.": "O {0} daqui não foi pego.",
 "Gang hideout watches": "Relógios dos esconderijos de gangues",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "Para um esconderijo de gangue que continua dizendo que nem todos os itens importantes foram coletados quando só resta um relógio de luxo (issue #{0}).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "Pegar o relógio parece não contar quando o personagem já tem esse relógio, geralmente por Adicionar tudo no Guarda-roupa de uma versão antiga do Save Garage.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "Isto tira esse relógio do guarda-roupa, para que pegá-lo no esconderijo possa dá-lo de novo.",
 "Experimental: not tested on a PS5.": "Experimental: não testado em um PS5.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "Só os relógios são removidos; a operação da gangue em si não muda.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "Relógios de esconderijos já saqueados, o relógio do Jason da missão Halifax e relógios que se sabe virem de um relógio de luxo colecionável são mantidos ({0} neste save).",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "Lucia e Jason têm o mesmo valor em alguns controles.",
 "If one of them does nothing on Lucia in the game, this may be why.": "Se um deles não faz nada na Lucia no jogo, o motivo pode ser esse.",
 "For the chest volume one player found that a small difference is enough.": "No volume do peito, um jogador descobriu que uma pequena diferença basta.",
-"Jason’s sliders are a little different now.": "Os controles do Jason agora estão um pouco diferentes."
+"Jason’s sliders are a little different now.": "Os controles do Jason agora estão um pouco diferentes.",
+"Use Clear gang operations already found instead, higher up on this page.": "Use “Concluir operações de gangue já encontradas”, mais acima nesta página.",
+"Players told us that it works.": "Jogadores nos disseram que funciona.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "Tirar o relógio aqui e pegá-lo de novo muitas vezes não conta no jogo.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "Você pode pegar o relógio de novo no esconderijo, mas ele ainda pode não contar."
 }

@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "Подбери их в игре.",
 "Removes the watch this hideout gives.": "Убирает часы, которые даёт это укрытие.",
 "Remove the watch": "Убрать часы",
-"Then go back to this hideout in the game and pick the watch up again.": "Потом вернись в игре в это укрытие и подбери часы снова.",
 "The {0} here isn’t picked up.": "{0} здесь не подобраны.",
 "Gang hideout watches": "Часы в укрытиях банд",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "Для укрытия банды, которое всё ещё пишет, что собраны не все ключевые предметы, когда осталось только люксовые часы (issue #{0}).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "Похоже, подбор не засчитывается, если у персонажа уже есть эти часы, обычно после «Добавить всё» в Гардеробе старой версии Save Garage.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "Это убирает эти часы из гардероба, чтобы подбор в укрытии снова мог их выдать.",
 "Experimental: not tested on a PS5.": "Экспериментально: не проверено на PS5.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "Убираются только часы; сама операция банды не меняется.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "Часы из уже ограбленных укрытий, часы Джейсона из миссии Halifax и часы, которые, как известно, дают коллекционные люксовые часы, остаются ({0} в этом сохранении).",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "У Lucia и Jason на некоторых ползунках одинаковое значение.",
 "If one of them does nothing on Lucia in the game, this may be why.": "Если какой-то из них в игре ничего не меняет у Lucia, причина может быть в этом.",
 "For the chest volume one player found that a small difference is enough.": "С объёмом груди один игрок выяснил, что хватает небольшой разницы.",
-"Jason’s sliders are a little different now.": "Ползунки Jason теперь немного другие."
+"Jason’s sliders are a little different now.": "Ползунки Jason теперь немного другие.",
+"Use Clear gang operations already found instead, higher up on this page.": "Лучше используйте «Зачистить уже найденные операции банд», выше на этой странице.",
+"Players told us that it works.": "Игроки сообщили, что это работает.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "Если убрать часы здесь и подобрать их снова, игра часто этого не засчитывает.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "Часы в укрытии можно подобрать снова, но укрытие всё равно может не засчитаться."
 }

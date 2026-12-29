@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "ゲーム内で拾ってください。",
 "Removes the watch this hideout gives.": "このアジトがくれる腕時計を取り除きます。",
 "Remove the watch": "腕時計を取り除く",
-"Then go back to this hideout in the game and pick the watch up again.": "その後、ゲーム内でこのアジトに戻り、腕時計をもう一度拾ってください。",
 "The {0} here isn’t picked up.": "ここの {0} はまだ拾われていません。",
 "Gang hideout watches": "ギャングのアジトの腕時計",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "高級腕時計だけが残っているのに、重要アイテムをすべて集めていないと表示され続けるギャングのアジト向けです (issue #{0})。",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "キャラクターがその腕時計をすでに持っていると、拾っても数えられないようです。たいていは古い Save Garage のワードローブの「すべて追加」が原因です。",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "その腕時計をワードローブから取り出すので、アジトで拾うともう一度もらえるようになります。",
 "Experimental: not tested on a PS5.": "実験的: PS5 ではテストしていません。",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "取り除くのは腕時計だけで、ギャングの拠点そのものは変わりません。",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "すでに略奪したアジトの腕時計、Halifax ミッションの Jason の腕時計、高級腕時計のコレクタブルから入手したと分かっている腕時計は残します (このセーブでは {0} 個)。",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "LuciaとJasonは、いくつかのスライダーが同じ値になっています。",
 "If one of them does nothing on Lucia in the game, this may be why.": "ゲームでLuciaに効かないものがあれば、これが原因かもしれません。",
 "For the chest volume one player found that a small difference is enough.": "胸の大きさでは、少し変えるだけで足りたとプレイヤー1人が確認しています。",
-"Jason’s sliders are a little different now.": "Jasonのスライダーを少しだけ変えました。"
+"Jason’s sliders are a little different now.": "Jasonのスライダーを少しだけ変えました。",
+"Use Clear gang operations already found instead, higher up on this page.": "代わりに、このページの上のほうにある「発見済みのギャング拠点を制圧済みにする」を使ってください。",
+"Players told us that it works.": "うまくいったとプレイヤーから聞いています。",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "ここで腕時計を外して拾い直しても、ゲームではカウントされないことがよくあります。",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "アジトで腕時計をもう一度拾えますが、それでもアジトがカウントされないことがあります。"
 }

@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "게임에서 주우세요.",
 "Removes the watch this hideout gives.": "이 은신처가 주는 시계를 제거합니다.",
 "Remove the watch": "시계 제거",
-"Then go back to this hideout in the game and pick the watch up again.": "그다음 게임에서 이 은신처로 돌아가 시계를 다시 주우세요.",
 "The {0} here isn’t picked up.": "여기의 {0}은(는) 아직 줍지 않았습니다.",
 "Gang hideout watches": "갱 은신처 시계",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "고급 시계만 남았는데도 핵심 아이템을 다 모으지 않았다고 계속 표시되는 갱 은신처를 위한 기능입니다 (issue #{0}).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "캐릭터가 그 시계를 이미 가지고 있으면 주워도 인정되지 않는 것 같습니다. 보통 예전 Save Garage 옷장의 모두 추가 때문입니다.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "그 시계를 옷장에서 빼서, 은신처에서 주우면 다시 받을 수 있게 합니다.",
 "Experimental: not tested on a PS5.": "실험적: PS5에서 테스트하지 않았습니다.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "시계만 제거되며 갱 작전 자체는 바뀌지 않습니다.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "이미 턴 은신처의 시계, Halifax 미션의 Jason 시계, 고급 시계 수집품에서 나온 것으로 알려진 시계는 유지됩니다 (이 저장 파일에 {0}개).",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "Lucia와 Jason의 일부 슬라이더 값이 같아요.",
 "If one of them does nothing on Lucia in the game, this may be why.": "그중 하나가 게임에서 Lucia에게 아무 효과가 없다면 이 때문일 수 있어요.",
 "For the chest volume one player found that a small difference is enough.": "가슴 크기의 경우 작은 차이로도 충분하다는 것을 한 플레이어가 알아냈어요.",
-"Jason’s sliders are a little different now.": "이제 Jason의 슬라이더가 조금 달라요."
+"Jason’s sliders are a little different now.": "이제 Jason의 슬라이더가 조금 달라요.",
+"Use Clear gang operations already found instead, higher up on this page.": "대신 이 페이지 위쪽의 \"이미 찾은 갱단 작전 소탕\"을 사용하세요.",
+"Players told us that it works.": "플레이어들이 이 방법이 된다고 알려 줬어요.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "여기서 시계를 빼고 다시 주워도 게임에서 인정되지 않을 때가 많아요.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "은신처에서 시계를 다시 주울 수 있지만, 그래도 은신처가 인정되지 않을 수 있어요."
 }

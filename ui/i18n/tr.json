@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "Oyunda alın.",
 "Removes the watch this hideout gives.": "Bu sığınağın verdiği saati kaldırır.",
 "Remove the watch": "Saati kaldır",
-"Then go back to this hideout in the game and pick the watch up again.": "Sonra oyunda bu sığınağa geri dönün ve saati yeniden alın.",
 "The {0} here isn’t picked up.": "Buradaki {0} alınmadı.",
 "Gang hideout watches": "Çete sığınağı saatleri",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "Anahtar eşyalarının hepsinin toplanmadığını söyleyen, yalnızca lüks bir saatin kaldığı bir çete sığınağı için (sorun #{0}).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "Karakter o saate zaten sahipse, genellikle eski bir Save Garage’ın Gardırop’taki Her şeyi ekle özelliğinden, alma sayılmıyor gibi görünüyor.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "Bu, o saati gardıroptan çıkarır, böylece sığınakta alınca onu yeniden verebilir.",
 "Experimental: not tested on a PS5.": "Deneysel: bir PS5’te denenmedi.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "Yalnızca saat giysileri kaldırılır; çete operasyonunun kendisi değişmez.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "Zaten yağmalanmış sığınaklardan gelen saatler, Halifax görevinden Jason’ın saati ve bir lüks saat koleksiyon eşyasından geldiği bilinen saatler korunur (bu kayıtta {0}).",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "Lucia ve Jason bazı kaydırıcılarda aynı değere sahip.",
 "If one of them does nothing on Lucia in the game, this may be why.": "Bunlardan biri oyunda Lucia’da hiçbir şey yapmıyorsa nedeni bu olabilir.",
 "For the chest volume one player found that a small difference is enough.": "Göğüs hacminde bir oyuncu küçük bir farkın yettiğini gördü.",
-"Jason’s sliders are a little different now.": "Jason’ın kaydırıcıları artık biraz farklı."
+"Jason’s sliders are a little different now.": "Jason’ın kaydırıcıları artık biraz farklı.",
+"Use Clear gang operations already found instead, higher up on this page.": "Bunun yerine bu sayfanın üst kısmındaki “Zaten bulunmuş çete operasyonlarını temizle” seçeneğini kullan.",
+"Players told us that it works.": "Oyuncular bunun işe yaradığını söyledi.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "Saati burada çıkarıp yeniden almak oyunda çoğu zaman sayılmıyor.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "Saati sığınakta yeniden alabilirsin, ama sığınak yine de sayılmayabilir."
 }

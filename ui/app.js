@@ -30007,7 +30007,7 @@
         const mine = new Set(D?.watches?.[x.owner] || []);
         body = `<span class="note">${esc(`Which watch this hideout gives isn’t known yet. These ${nf.format(x.garments.length)} ${x.item.replace(/ Watch$/, '')} watches came from a bulk add and one of them is probably it. Tick the ones to remove; none is removed unless you tick it.`)}</span>`
           + x.garments.map(g => `<label class="opt-row"><input type="checkbox" data-act="hw-watch" data-loc="${esc(x.owner)}" data-id="${esc(g.id)}" ${mine.has(g.id) ? 'checked' : ''}><span class="opt-text" data-no-i18n>${esc(`${who(g.who)}: ${g.label || g.name}`)}</span></label>`).join('')
-          + (mine.size ? '<span class="note">Will be removed. Save edits to apply it. Then go back to this hideout in the game and pick the watch up again.</span>' : '')
+          + (mine.size ? '<span class="note">Will be removed. Save edits to apply it. You can pick the watch up in the hideout again, but the hideout may still not count.</span>' : '')
           // 1.52.1: removing watches didn't make an unmapped hideout count for players; the clear offers it when both own the brand
           + (clears(x)
             ? '<span class="note">Removing watches hasn’t made this hideout count for players so far. Clear gang operations already found, with Experimental on, can clear it instead: its watch is marked as picked up and the watches stay in the wardrobe.</span>' : '');
@@ -30015,14 +30015,14 @@
         const what = 'Removes the watch this hideout gives.';
         body = `<label class="toggle"><input type="checkbox" role="switch" data-act="hw-pick" data-loc="${esc(x.owner)}" ${picked.has(x.owner) ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Remove the watch</label>`
           + `<span class="note">${esc(what)}</span><span class="note" data-no-i18n>${esc(names(x.garments))}</span>`
-          + (picked.has(x.owner) ? '<span class="note">Will be removed. Save edits to apply it. Then go back to this hideout in the game and pick the watch up again.</span>' : '');
+          + (picked.has(x.owner) ? '<span class="note">Will be removed. Save edits to apply it. You can pick the watch up in the hideout again, but the hideout may still not count.</span>' : '');
       }
       return `<div class="field"><div class="name"><span>${esc(x.label)}</span>${x.canRepair ? ` ${riskTag('experimental')}` : ''}<span class="help">${esc(`The ${x.item} here isn’t picked up.`)}</span></div>
           <div class="inputs">${body}</div></div>`;
     };
     const list = C.locations || [], keys = hideoutWatchKeys(s);
     return `<div class="group"><div class="section-head"><h3>Gang hideout watches</h3>${riskTag('experimental')}
-        <p><span>For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #116). The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage. This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.</span> <span>Experimental: not tested on a PS5. Only the watch garments are removed; the gang operation itself isn’t changed. Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept (${nf.format((C.keep || []).length)} in this save). Keep a copy of this save.</span></p></div>
+        <p><span>For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #116). The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.</span> <b>${esc('Use Clear gang operations already found instead, higher up on this page.')}</b> <span>${esc('Players told us that it works. Taking the watch out here and picking it up again often doesn’t count in the game.')}</span> <span>Experimental: not tested on a PS5. Only the watch garments are removed; the gang operation itself isn’t changed. Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept (${nf.format((C.keep || []).length)} in this save). Keep a copy of this save.</span></p></div>
         <div class="fields">${keys}${list.length ? list.map(card).join('') : keys ? '' : '<p class="note">No hideout in this save has a luxury watch left to pick up.</p>'}</div></div>`;
   }
 

@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "Podnieś go w grze.",
 "Removes the watch this hideout gives.": "Usuwa zegarek, który daje ta kryjówka.",
 "Remove the watch": "Usuń zegarek",
-"Then go back to this hideout in the game and pick the watch up again.": "Potem wróć w grze do tej kryjówki i podnieś zegarek jeszcze raz.",
 "The {0} here isn’t picked up.": "{0} tutaj nie jest podniesiony.",
 "Gang hideout watches": "Zegarki w kryjówkach gangów",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "Dla kryjówki gangu, która wciąż mówi, że nie zebrano wszystkich kluczowych przedmiotów, choć został tylko luksusowy zegarek (issue #{0}).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "Podniesienie chyba się nie liczy, gdy postać ma już ten zegarek, zwykle przez Dodaj wszystko w Garderobie starszej wersji Save Garage.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "To zabiera ten zegarek z garderoby, żeby podniesienie go w kryjówce mogło dać go ponownie.",
 "Experimental: not tested on a PS5.": "Eksperymentalne: nie testowane na PS5.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "Usuwane są tylko zegarki; sama operacja gangu się nie zmienia.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "Zegarki z już splądrowanych kryjówek, zegarek Jasona z misji Halifax i zegarki, o których wiadomo, że pochodzą z luksusowego zegarka do zebrania, zostają ({0} w tym zapisie).",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "Lucia i Jason mają tę samą wartość na niektórych suwakach.",
 "If one of them does nothing on Lucia in the game, this may be why.": "Jeśli któryś z nich nic nie zmienia u Lucii w grze, to może być powód.",
 "For the chest volume one player found that a small difference is enough.": "Przy objętości biustu jeden gracz odkrył, że wystarczy mała różnica.",
-"Jason’s sliders are a little different now.": "Suwaki Jasona są teraz trochę inne."
+"Jason’s sliders are a little different now.": "Suwaki Jasona są teraz trochę inne.",
+"Use Clear gang operations already found instead, higher up on this page.": "Użyj zamiast tego „Zalicz znalezione już operacje gangów”, wyżej na tej stronie.",
+"Players told us that it works.": "Gracze powiedzieli nam, że to działa.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "Wyjęcie zegarka tutaj i podniesienie go jeszcze raz często nie liczy się w grze.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "Możesz podnieść zegarek w kryjówce jeszcze raz, ale kryjówka i tak może się nie zaliczyć."
 }

@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "Raap het op in de game.",
 "Removes the watch this hideout gives.": "Verwijdert het horloge dat deze schuilplaats geeft.",
 "Remove the watch": "Horloge verwijderen",
-"Then go back to this hideout in the game and pick the watch up again.": "Ga daarna in de game terug naar deze schuilplaats en raap het horloge opnieuw op.",
 "The {0} here isn’t picked up.": "De {0} hier is niet opgeraapt.",
 "Gang hideout watches": "Horloges in bendeschuilplaatsen",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "Voor een bendeschuilplaats die blijft zeggen dat niet alle belangrijke voorwerpen verzameld zijn terwijl er alleen nog een luxe horloge ligt (issue #{0}).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "Het oprapen lijkt niet te tellen als het personage dat horloge al heeft, meestal door Alles toevoegen in de Garderobe van een oudere Save Garage.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "Dit haalt dat horloge uit de garderobe, zodat oprapen in de schuilplaats het weer kan geven.",
 "Experimental: not tested on a PS5.": "Experimenteel: niet getest op een PS5.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "Alleen de horloges worden verwijderd; de bendeoperatie zelf verandert niet.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "Horloges uit al leeggehaalde schuilplaatsen, Jasons horloge uit de Halifax-missie en horloges waarvan bekend is dat ze van een luxe-horloge-verzamelobject komen, blijven ({0} in deze save).",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "Lucia en Jason hebben bij sommige schuifregelaars dezelfde waarde.",
 "If one of them does nothing on Lucia in the game, this may be why.": "Doet een ervan in het spel niets bij Lucia, dan kan dit de reden zijn.",
 "For the chest volume one player found that a small difference is enough.": "Bij het borstvolume ontdekte een speler dat een klein verschil genoeg is.",
-"Jason’s sliders are a little different now.": "Jasons schuifregelaars zijn nu iets anders."
+"Jason’s sliders are a little different now.": "Jasons schuifregelaars zijn nu iets anders.",
+"Use Clear gang operations already found instead, higher up on this page.": "Gebruik in plaats daarvan ‘Al gevonden bendeoperaties afronden’, hoger op deze pagina.",
+"Players told us that it works.": "Spelers vertelden ons dat dit werkt.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "Het horloge hier weghalen en opnieuw oprapen telt in het spel vaak niet.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "Je kunt het horloge in de schuilplaats opnieuw oprapen, maar misschien telt de schuilplaats dan nog steeds niet."
 }

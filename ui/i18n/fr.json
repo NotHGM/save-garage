@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "Ramasse-la dans le jeu.",
 "Removes the watch this hideout gives.": "Retire la montre que donne cette planque.",
 "Remove the watch": "Retirer la montre",
-"Then go back to this hideout in the game and pick the watch up again.": "Ensuite, retourne à cette planque dans le jeu et ramasse de nouveau la montre.",
 "The {0} here isn’t picked up.": "La {0} ici n’est pas ramassée.",
 "Gang hideout watches": "Montres des planques de gangs",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "Pour une planque de gang qui continue d’indiquer que les objets clés ne sont pas tous récupérés alors qu’il ne reste qu’une montre de luxe (issue #{0}).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "Le ramassage ne semble pas compter quand le personnage possède déjà cette montre, en général à cause de Tout ajouter dans la Garde-robe d’une ancienne version de Save Garage.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "Ceci retire cette montre de la garde-robe, pour que la ramasser dans la planque puisse la redonner.",
 "Experimental: not tested on a PS5.": "Expérimental : pas testé sur une PS5.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "Seules les montres sont retirées ; l’opération de gang elle-même ne change pas.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "Les montres des planques déjà pillées, la montre de Jason de la mission Halifax et les montres connues pour venir d’une montre de luxe à collectionner sont gardées ({0} dans cette sauvegarde).",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "Lucia et Jason ont la même valeur sur certains curseurs.",
 "If one of them does nothing on Lucia in the game, this may be why.": "Si l’un d’eux ne change rien sur Lucia dans le jeu, c’est peut-être pour ça.",
 "For the chest volume one player found that a small difference is enough.": "Pour le volume de la poitrine, un joueur a constaté qu’une petite différence suffit.",
-"Jason’s sliders are a little different now.": "Les curseurs de Jason sont maintenant un peu différents."
+"Jason’s sliders are a little different now.": "Les curseurs de Jason sont maintenant un peu différents.",
+"Use Clear gang operations already found instead, higher up on this page.": "Utilise plutôt « Terminer les opérations de gang déjà trouvées », plus haut sur cette page.",
+"Players told us that it works.": "Des joueurs nous ont dit que ça marche.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "Enlever la montre ici puis la ramasser de nouveau ne compte souvent pas dans le jeu.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "Tu peux ramasser de nouveau la montre dans la planque, mais la planque peut quand même ne pas compter."
 }

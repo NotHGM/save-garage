@@ -4220,12 +4220,10 @@
 "Pick it up in the game.": "Vedd fel a játékban.",
 "Removes the watch this hideout gives.": "Eltávolítja az erről a búvóhelyről szerezhető órát.",
 "Remove the watch": "Óra eltávolítása",
-"Then go back to this hideout in the game and pick the watch up again.": "Ezután menj vissza ehhez a búvóhelyhez a játékban, és vedd fel újra az órát.",
 "The {0} here isn’t picked up.": "Az itt található {0} még nincs felvéve.",
 "Gang hideout watches": "Bandabúvóhelyek órái",
 "For a gang hideout that keeps saying its key items aren’t all collected when only a luxury watch is left (issue #{0}).": "Azokhoz a bandabúvóhelyekhez, amelyek továbbra is azt jelzik, hogy nincsenek összegyűjtve az összes fontos tárgy, miközben már csak egy luxusóra maradt (#{0}. hibajegy).",
 "The pickup seems not to count when the character already owns that watch, usually from Add everything in the Wardrobe of an older Save Garage.": "Úgy tűnik, a felvétel nem számítódik be, ha a karakter már birtokolja az adott órát; ez általában egy régebbi Save Garage Ruhatár lapján található „Összes hozzáadása” művelet miatt fordul elő.",
-"This takes that watch out of the wardrobe, so picking it up in the hideout can give it again.": "Ez kiveszi az órát a ruhatárból, így a búvóhelyen történő felvétel ismét odaadhatja.",
 "Experimental: not tested on a PS5.": "Kísérleti funkció: PS5-ön még nem tesztelték.",
 "Only the watch garments are removed; the gang operation itself isn’t changed.": "Csak az órához tartozó ruhadarabok kerülnek eltávolításra; a bandaművelet maga nem változik.",
 "Watches from hideouts already looted, Jason’s watch from the Halifax mission and watches known to come from a luxury watch collectible are kept ({0} in this save).": "A már kifosztott búvóhelyekről származó órák, Jason Halifax-küldetésben kapott órája, valamint a luxusóra-gyűjthető tárgyból származóként ismert órák megmaradnak (ebben a mentésben: {0}).",
@@ -13006,5 +13004,9 @@
 "Lucia and Jason have the same amount on some sliders.": "Luciának és Jasonnek néhány csúszkán ugyanaz az értéke.",
 "If one of them does nothing on Lucia in the game, this may be why.": "Ha valamelyik semmit sem változtat Lucián a játékban, ez lehet az oka.",
 "For the chest volume one player found that a small difference is enough.": "A mell méreténél egy játékos szerint elég egy kis különbség.",
-"Jason’s sliders are a little different now.": "Jason csúszkái most kicsit mások."
+"Jason’s sliders are a little different now.": "Jason csúszkái most kicsit mások.",
+"Use Clear gang operations already found instead, higher up on this page.": "Használd inkább ezt feljebb az oldalon: „A már felfedezett bandaműveletek teljesítése”.",
+"Players told us that it works.": "Játékosok azt mondták, hogy ez működik.",
+"Taking the watch out here and picking it up again often doesn’t count in the game.": "Ha itt kiveszed az órát, majd újra felveszed, azt a játék gyakran nem számolja.",
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "Az órát újra felveheted a búvóhelyen, de lehet, hogy a búvóhely így sem számít."
 }
