@@ -13330,5 +13330,7 @@
 "This car can’t be changed because the save has no parts list for it. The part you picked is fine: pick a car that is parked in one of your garages. Here your picks only show in 3D.": "这辆车不能修改，因为存档里没有它的部件列表。你选的部件没有问题：请选一辆停在你车库里的车。在这里，你选的内容只会在 3D 中显示。",
 "This car can’t be changed because another car uses the same parts list. The part you picked is fine: try it on another car. Here your picks only show in 3D.": "这辆车不能修改，因为另一辆车使用同一份部件列表。你选的部件没有问题：请换一辆车试试。在这里，你选的内容只会在 3D 中显示。",
 "This vehicle can’t be changed yet because it is parked for a ScooterBrothers call. The part you picked is fine: try it on a normal car in one of your garages. Here your picks only show in 3D.": "这辆载具暂时不能修改，因为它是为 ScooterBrothers 呼叫而停放的。你选的部件没有问题：请在你车库里的普通车上试试。在这里，你选的内容只会在 3D 中显示。",
-"Save Garage can’t read this car’s parts, so it leaves them alone. The part you picked is fine: try it on another car. Here your picks only show in 3D.": "Save Garage 读不出这辆车的部件，所以保持原样。你选的部件没有问题：请换一辆车试试。在这里，你选的内容只会在 3D 中显示。"
+"Save Garage can’t read this car’s parts, so it leaves them alone. The part you picked is fine: try it on another car. Here your picks only show in 3D.": "Save Garage 读不出这辆车的部件，所以保持原样。你选的部件没有问题：请换一辆车试试。在这里，你选的内容只会在 3D 中显示。",
+"All five were sold, so the game had stopped looking after the yard.": "五辆车都已卖出，所以游戏不再管理废车场。",
+"This starts it again too.": "这也会让它重新运作。"
 }

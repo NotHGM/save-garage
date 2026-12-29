@@ -6342,7 +6342,7 @@
         <li>${ic('info')}<span>Cash or Family Savings of $0 isn’t stored in the save, so it isn’t listed here. Get a little in the game, save, and download again to edit it.</span></li></ul></section>`;
     const restCount = rest.length + missingCash.length;
     return `
-      <div class="group mg3 mg3-money mx-page"><header class="mx-head"><p class="mx-eyebrow">Edit${testedBadge('money')}</p><h2 class="mx-title">Money</h2>
+      <div class="group mg3 mg3-money mx-page"><header class="mx-head"><p class="mx-eyebrow">${testedBadge('money')}</p><h2 class="mx-title">Money</h2>
         <p class="mx-lead">Change how much money is in your bank and the other places money is kept.</p>
         ${items.length && s.firstChapter ? `<p class="note warn mg3-ch1">You’re in chapter 1. Before chapter 2 starts, the story takes the money in the bank, the wallets and the bed stash. Family Savings stay. If you want a lot of money, wait until chapter 2.</p>` : ''}</header>
       ${!items.length ? early() + empty('This save has no money balances to edit.', 'cash') + `<details class="mx-fold mx-learn"><summary>${ic('chevron-down')}<span>Why money might not show in the game</span></summary>${limits}</details>`
@@ -19077,7 +19077,7 @@
 
   function panelGarage(s) {
     const G = S.garage[s.file];
-    const head = `<header class="mx-head"><p class="mx-eyebrow">Edit</p><h2 class="mx-title">Garage</h2>
+    const head = `<header class="mx-head"><h2 class="mx-title">Garage</h2>
         <p class="mx-lead">Change the cars you have, add new ones, and get garages and properties. It costs no money in the game.</p></header>`;
     if (G.problem) return `<div class="ga3-page mx-page">${head}<div class="callout danger">${esc(ERR['save_' + G.problem] || ERR.save_layout_changed)}</div></div>`;
     // 1.57.0 (studiomerge): the Mod shop ('studio', from a search result or a link of before) opens the Car Editor Studio,
@@ -19426,10 +19426,12 @@
     const tiles = [
       `<span class="ga-stat${cars > max ? ' is-over' : ''}"><span class="ga-stat-top"><span class="lbl">Vehicles</span><b class="fig" data-no-i18n>${nf.format(cars)}</b></span>${bar(cars, max)}<small>${carSub}</small></span>`,
       `<span class="ga-stat"><span class="ga-stat-top"><span class="lbl">Free spots</span><b class="fig" data-no-i18n>${nf.format(plan.free)}</b></span>${bar(usedSpots, totalSpots || 1, 'is-cool')}<small>${totalSpots ? esc(plan.free === 1 ? 'Room for 1 more car' : `Room for ${nf.format(plan.free)} more cars`) : 'No garages yet'}</small></span>`,
-      slots != null ? `<span class="ga-stat${slots > itemMax ? ' is-over' : ''}"><span class="ga-stat-top"><span class="lbl">Inventory slots</span><b class="fig">${esc(`${nf.format(slots)} of ${nf.format(itemMax)}`)}</b></span>${bar(slots, itemMax, 'is-cool')}<small>${esc(`${nf.format(Math.max(0, itemMax - slots))} free`)}</small></span>` : '',
+      // 1.71.0: only once it is nearly full ("2,767 of 5,792" told nobody anything), and no Picked tile: the bar at the
+      // bottom counts the changes
+      slots != null && slots > .85 * itemMax ? `<span class="ga-stat${slots > itemMax ? ' is-over' : ''}"><span class="ga-stat-top"><span class="lbl">Inventory slots</span><b class="fig">${esc(`${nf.format(slots)} of ${nf.format(itemMax)}`)}</b></span>${bar(slots, itemMax, 'is-cool')}<small>${esc(`${nf.format(Math.max(0, itemMax - slots))} free`)}</small></span>` : '',
       z.limit
         ? `<span class="ga-stat${z.size > z.limit ? ' is-over' : n ? ' is-active' : ''}"><span class="ga-stat-top"><span class="lbl">Size</span><b class="fig">${esc(`${mb(z.size)} / ${mb(z.limit)} MB`)}</b></span>${bar(z.size, z.limit)}<small>${z.add ? esc(`About ${kb(z.add)} KB more, ${mb(z.size)} MB in all`) : n ? esc(`${nf.format(n)} picked`) : esc(`The Autosave can hold at most ${mb(z.limit)} MB.`)}</small></span>`
-        : `<span class="ga-stat${n ? ' is-active' : ''}"><span class="ga-stat-top"><span class="lbl">Picked</span><b class="fig" data-no-i18n>${nf.format(n)}</b></span>${bar(n ? 1 : 0, 1, 'is-gold')}<small>${z.add ? esc(`About ${kb(z.add)} KB more, ${mb(z.size)} MB in all`) : n ? esc(n === 1 ? '1 change not saved yet' : `${nf.format(n)} changes not saved yet`) : 'No changes yet'}</small></span>`,
+        : '',
     ].filter(Boolean);
     const warn = [];
     if (z.limit && z.add && z.size > z.limit) warn.push(`<div class="callout danger">${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take. Pick fewer cars and garages, or add them to a manual save instead.`)}</div>${autosaveNote(s.file)}`);
@@ -22519,13 +22521,13 @@
       return `<button type="button" class="st-car${c.id === car.id ? ' is-on' : ''}" data-act="st-car" data-car="${esc(c.id)}" title="${esc(`${c.label} · ${c.where}`)}">
         <span class="st-car-pic">${gaPicImg(c.kind === 'add' ? gaPickModel(X.byId.get(c.model), c.a) : X.byId.get(c.model), c.v)}</span>
         <span class="st-car-t"><span class="st-car-n" data-no-i18n>${esc(c.label)}</span><span class="st-car-s">${esc(c.where)}</span></span>${n ? '<span class="st-car-dot"></span>' : ''}</button>`; }).join('');
-    const cam = (a, label, icon) => `<button type="button" data-act="ge-3d" data-do="${a}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T(label))}" title="${esc(T(label))}">${icon}</button>`;
+    const cam = (a, label, icon, word) => `<button type="button" data-act="ge-3d" data-do="${a}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T(label))}" title="${esc(T(label))}">${icon}${word ? `<span class="st-cam-t">${esc(T(label))}</span>` : ''}</button>`;
     const toast = ST.toast && Date.now() - ST.toast.at < 5000 ? `<div class="st-toast" role="status"><span data-no-i18n>${esc(ST.toast.text)}</span>${ST.toast.plain ? '' : `<button type="button" data-act="st-undo">${esc(T('Undo'))}</button>`}</div>` : '';
     // 1.57.1: with Experimental off a car's own parts are greyed out in every section, while the switch is under Car
     // only: each other section of a car that could be written says so once, with the way to the switch
     const expNudge = car.kind !== 'model' && canWrite && !expOn && ST.cat !== 'car' && !ST.all ? `<div class="st-nudge" role="note"><span>${esc(T('New colours and parts are switched off. Press one and say yes, or turn on this switch.'))}</span>
       <label class="toggle exp-switch"><input type="checkbox" role="switch" data-ga-exp><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label></div>` : '';
-    const pills = `${stCount(s, car) && car.kind !== 'model' ? `<span class="st-pill is-ed">${esc(T('Edited'))}</span>` : ''}${car.kind === 'model' ? `<span class="st-pill">${esc(T('Not in your garage yet'))}</span>` : ''}`;
+    const pills = `${stCount(s, car) && car.kind !== 'model' ? `<span class="st-pill is-ed">${esc(T('Edited'))}</span>` : ''}`;
     return `<div class="group ge st" data-st>
       <header class="st-top">
         <button type="button" class="st-icon" data-act="st-exit" aria-label="${esc(T('Close the studio'))}" title="${esc(T('Close the studio'))}">${ic('x')}</button>
@@ -22542,7 +22544,7 @@
       <aside class="st-strip" aria-label="${esc(T('Your cars'))}"><div class="st-strip-h"><b>${esc(T('Your cars'))}</b><span>${nf.format(cars.length)}</span></div><button type="button" class="st-allb${ST.all ? ' is-on' : ''}" data-act="st-all" aria-pressed="${ST.all}">${ic('car')}${esc(T('All vehicles'))}<span>${nf.format(Object.keys(pmGarage()).length)}</span></button><div class="st-cars">${strip}</div></aside>
       <section class="st-view">
         <div class="st-stage" data-ge3d-host data-no-i18n tabindex="0" role="img" aria-label="${esc(`${T('3D model')}: ${car.label}`)}"></div>
-        <div class="st-cams" role="group" aria-label="${esc(T('View controls'))}">${cam('left', 'Turn left', '⟲')}${cam('in', 'Zoom in', ic('plus'))}${cam('reset', 'Reset view', ic('refresh'))}${cam('out', 'Zoom out', ic('minus'))}${cam('right', 'Turn right', '⟳')}<button type="button" data-act="ge-spin" aria-pressed="${!!vw?.spin}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Turntable'))}" title="${esc(T('Turntable'))}">${ic('refresh')}</button>${vw?.hasSirens ? `<button type="button" data-act="ge-lights" aria-pressed="${!!vw.sirens.on}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Light bar'))}" title="${esc(T('Light bar'))}">${ic('sparkles')}</button>` : ''}<button type="button" class="st-solo" data-act="pm-solo" aria-pressed="${!!GE.solo}" ${loaded && !GE.busy ? '' : 'disabled'} title="${esc(T('Hide this car and show only the parts from other cars. Click one to hide or remove it.'))}">${esc(T(GE.solo ? 'Show car' : 'Parts only'))}</button></div>
+        <div class="st-cams" role="group" aria-label="${esc(T('View controls'))}">${cam('left', 'Turn left', '⟲')}${cam('in', 'Zoom in', ic('plus'))}${cam('reset', 'Reset view', ic('eye'), true)}${cam('out', 'Zoom out', ic('minus'))}${cam('right', 'Turn right', '⟳')}<button type="button" data-act="ge-spin" aria-pressed="${!!vw?.spin}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Spin around'))}" title="${esc(T('Spin around'))}">${ic('refresh')}<span class="st-cam-t">${esc(T('Spin around'))}</span></button>${vw?.hasSirens ? `<button type="button" data-act="ge-lights" aria-pressed="${!!vw.sirens.on}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Light bar'))}" title="${esc(T('Light bar'))}">${ic('sparkles')}<span class="st-cam-t">${esc(T('Light bar'))}</span></button>` : ''}<button type="button" class="st-solo" data-act="pm-solo" aria-pressed="${!!GE.solo}" ${loaded && !GE.busy ? '' : 'disabled'} title="${esc(T('Hide this car and show only the parts from other cars. Click one to hide or remove it.'))}">${esc(T(GE.solo ? 'Show car' : 'Parts only'))}</button></div>
         <p class="st-msg${GE.err ? ' is-err' : ''}" role="status" aria-live="polite">${esc(GE.msg)}</p>
         ${toast}
       </section>
@@ -24807,13 +24809,13 @@
       return `<button type="button" class="st-car${c.id === car.id ? ' is-on' : ''}" data-act="st-car" data-car="${esc(c.id)}" title="${esc(`${c.label} · ${c.where}`)}">
         <span class="st-car-pic">${gaPicImg(c.kind === 'add' ? gaPickModel(X.byId.get(c.model), c.a) : X.byId.get(c.model), c.v)}</span>
         <span class="st-car-t"><span class="st-car-n" data-no-i18n>${esc(c.label)}</span><span class="st-car-s">${esc(c.where)}${c.kind === 'car' && !c.v.modEdit ? ` · ${esc(T('shown only'))}` : ''}</span></span>${n ? '<span class="st-car-dot"></span>' : ''}</button>`; }).join('');
-    const cam = (a, label, icon) => `<button type="button" data-act="ge-3d" data-do="${a}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T(label))}" title="${esc(T(label))}">${icon}</button>`;
+    const cam = (a, label, icon, word) => `<button type="button" data-act="ge-3d" data-do="${a}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T(label))}" title="${esc(T(label))}">${icon}${word ? `<span class="st-cam-t">${esc(T(label))}</span>` : ''}</button>`;
     const toast = ST.toast && Date.now() - ST.toast.at < 5000 ? `<div class="st-toast" role="status"><span data-no-i18n>${esc(ST.toast.text)}</span>${ST.toast.plain ? '' : `<button type="button" data-act="st-undo">${esc(T('Undo'))}</button>`}</div>` : '';
     // 1.70.0 (kyubey7313 on Discord: 13 changes under "Shown only: can't be saved" and no way out): the reason was only in
     // the label's title; now it is on the page, with a copy of the car that takes the changes along
     const roN = car.kind === 'car' && !writes ? stCountHq(s, car) : 0, roOpen = car.kind === 'car' && !writes && (ST.why === car.id || (roN > 0 && ST.why !== '-' + car.id));   // closed with changes on it: stays closed
     const roNote = roOpen ? `<div class="st-ronote" role="note"><p>${stWhy(car, false).filter(Boolean).map(x => esc(T(x))).join(' ')}</p>${roN ? `<p>${esc(T('To keep your changes, add this car once more: the copy takes them along.'))}</p><button type="button" class="st-chip is-on" data-act="st-addcar">${ic('plus')}${esc(T('Add a copy with my changes'))}</button>` : ''}<button type="button" class="st-chip" data-act="st-why">${esc(T('Close'))}</button></div>` : '';
-    const pills = `${hq && hq !== 'wait' ? `<span class="st-pill">${esc(T('High quality'))}</span>` : ''}${stCountHq(s, car) && car.kind !== 'model' ? `<span class="st-pill is-ed">${esc(T('Edited'))}</span>` : ''}${car.kind === 'model' ? `<span class="st-pill">${esc(T('Not in your garage yet'))}</span>` : ''}${car.kind === 'car' && !writes ? `<button type="button" class="st-pill is-ro" data-act="st-why" aria-expanded="${roOpen}" title="${esc(T('The save doesn’t keep this car’s parts at this spot (a story car, a special garage, or a car that is out in the game), so what you change here is only shown in 3D and nothing is written. A car a character is driving is in the list as Out in the game: edit that one.'))}">${esc(T('Shown only: can’t be saved'))}</button>` : ''}`;
+    const pills = `${hq && hq !== 'wait' ? `<span class="st-pill">${esc(T('High quality'))}</span>` : ''}${stCountHq(s, car) && car.kind !== 'model' ? `<span class="st-pill is-ed">${esc(T('Edited'))}</span>` : ''}${car.kind === 'car' && !writes ? `<button type="button" class="st-pill is-ro" data-act="st-why" aria-expanded="${roOpen}" title="${esc(T('The save doesn’t keep this car’s parts at this spot (a story car, a special garage, or a car that is out in the game), so what you change here is only shown in 3D and nothing is written. A car a character is driving is in the list as Out in the game: edit that one.'))}">${esc(T('Shown only: can’t be saved'))}</button>` : ''}`;
     return `<div class="group ge st${ST.help ? ' st-help' : ''}" data-st>
       <header class="st-top">
         <button type="button" class="st-icon" data-act="st-exit" aria-label="${esc(T('Close the studio'))}" title="${esc(T('Close the studio'))}">${ic('x')}</button>
@@ -24831,7 +24833,7 @@
       <section class="st-view">
         <div class="st-stage" data-ge3d-host data-no-i18n tabindex="0" role="img" aria-label="${esc(`${T('3D model')}: ${car.label}`)}"></div>
         ${ST.cat === 'discover' && ST.rz && !ST.g && !ST.all ? `<div class="st-rz"><div class="st-rz-host" data-rz-host data-no-i18n></div><span class="st-rz-cap">${esc(T('Randomizer'))} · ${nf.format(ST.rz.rows?.length || 0)} ${esc(T('random parts'))} · ${esc(T('click a part to put it on your car'))}</span></div>` : ''}
-        <div class="st-cams" role="group" aria-label="${esc(T('View controls'))}">${cam('left', 'Turn left', '⟲')}${cam('in', 'Zoom in', ic('plus'))}${cam('reset', 'Reset view', ic('refresh'))}${cam('out', 'Zoom out', ic('minus'))}${cam('right', 'Turn right', '⟳')}<button type="button" data-act="ge-spin" aria-pressed="${!!vw?.spin}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Turntable'))}" title="${esc(T('Turntable'))}">${ic('refresh')}</button>${vw?.hasSirens ? `<button type="button" data-act="ge-lights" aria-pressed="${!!vw.sirens.on}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Light bar'))}" title="${esc(T('Light bar'))}">${ic('sparkles')}</button>` : ''}<button type="button" class="st-solo" data-act="pm-solo" aria-pressed="${!!GE.solo}" ${loaded && !GE.busy ? '' : 'disabled'} title="${esc(T('Hide this car and show only the parts from other cars. Click one to hide or remove it.'))}">${esc(T(GE.solo ? 'Show car' : 'Parts only'))}</button></div>
+        <div class="st-cams" role="group" aria-label="${esc(T('View controls'))}">${cam('left', 'Turn left', '⟲')}${cam('in', 'Zoom in', ic('plus'))}${cam('reset', 'Reset view', ic('eye'), true)}${cam('out', 'Zoom out', ic('minus'))}${cam('right', 'Turn right', '⟳')}<button type="button" data-act="ge-spin" aria-pressed="${!!vw?.spin}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Spin around'))}" title="${esc(T('Spin around'))}">${ic('refresh')}<span class="st-cam-t">${esc(T('Spin around'))}</span></button>${vw?.hasSirens ? `<button type="button" data-act="ge-lights" aria-pressed="${!!vw.sirens.on}" ${loaded && !GE.busy ? '' : 'disabled'} aria-label="${esc(T('Light bar'))}" title="${esc(T('Light bar'))}">${ic('sparkles')}<span class="st-cam-t">${esc(T('Light bar'))}</span></button>` : ''}<button type="button" class="st-solo" data-act="pm-solo" aria-pressed="${!!GE.solo}" ${loaded && !GE.busy ? '' : 'disabled'} title="${esc(T('Hide this car and show only the parts from other cars. Click one to hide or remove it.'))}">${esc(T(GE.solo ? 'Show car' : 'Parts only'))}</button></div>
         ${roNote}<p class="st-msg${GE.err ? ' is-err' : ''}" role="status" aria-live="polite">${esc(GE.msg)}</p>
         ${GE.basic && !GE.msg ? `<p class="st-basic">${esc(T('Basic model while wheels from another vehicle are on, so they show'))}</p>` : ''}
         ${toast}
@@ -26863,7 +26865,7 @@
   // models where the car has them, Add to my garage and Save; at: 'brand' (after the name), 'save' (after Undo), 'search'
   // EXPCODES' FORK: 3D VIEWER SETTINGS, the first section of both studio views: 3D quality, Background and Studio look
   const stViewTab = () => `<button type="button" class="st-rail-b${ST.cat === 'view' ? ' is-on' : ''}" data-act="st-cat" data-cat="view" aria-pressed="${ST.cat === 'view'}">
-        <span class="st-rail-ic">${ic('sliders')}</span><span class="st-rail-t">${esc(T('3D viewer'))}</span></button>`;
+        <span class="st-rail-ic">${ic('sliders')}</span><span class="st-rail-t">${esc(T('3D view'))}</span></button>`;
   const stViewPanel = () => `<div class="st-list"><h4 class="st-gh">${esc(T('3D viewer settings'))}</h4><div class="st-card st-card-3d st-view-card">${m3dQualitySel()}${m3dBackdropSel()}${stLookSel()}${stHdSwitch()}
     <p class="st-note">${esc(T('HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.'))}</p>${stHdNote()}</div></div>`;
   // 1.60.0: why the car on screen isn't in HD although HD models is on
@@ -30078,7 +30080,7 @@
     const card = f => {
       const picked = !!d[f.key], can = !!f.canFix, wyman = f.key === 'wymanCars';
       const cars = (l, names) => names?.length ? `<span class="note"><span>${l}</span> <span>${esc(names.join(', '))}</span></span>` : '';
-      let body = wyman && can ? cars('Sold or registered:', f.gone) + cars('Still in the yard:', f.inYard) : f.key === 'wymanMissing' && can ? `<span class="note">${esc(SF_WYMAN_MISSING.stuck)}</span>` + cars('Missing:', f.missing) : f.key === 'wymanPay' && can ? `<span class="note">${esc(SF_WYMAN_PAY.stuck)}</span>` + cars('Not paid:', f.missing) : f.state === 'no_sign' && !can ? cp3Problem(esc('This save doesn’t show the known sign of this bug, so the fix isn’t offered.'), esc('The call may still come: play as Lucia for a few minutes.'))
+      let body = wyman && can ? (f.yardClosed ? `<span class="note">${esc('All five were sold, so the game had stopped looking after the yard. This starts it again too. This hasn’t been tried in the game yet.')}</span>` : '') + cars('Sold or registered:', f.gone) + cars('Still in the yard:', f.inYard) : f.key === 'wymanMissing' && can ? `<span class="note">${esc(SF_WYMAN_MISSING.stuck)}</span>` + cars('Missing:', f.missing) : f.key === 'wymanPay' && can ? `<span class="note">${esc(SF_WYMAN_PAY.stuck)}</span>` + cars('Not paid:', f.missing) : f.state === 'no_sign' && !can ? cp3Problem(esc('This save doesn’t show the known sign of this bug, so the fix isn’t offered.'), esc('The call may still come: play as Lucia for a few minutes.'))
         : `<span class="${can ? 'note' : 'why'}">${esc(({mosesList: SF_MOSES, mosesLostCar: SF_LOST, wymanCars: SF_WYMAN, wymanMissing: SF_WYMAN_MISSING, wymanPay: SF_WYMAN_PAY, heistRestart: SF_HEIST, kirkSkunk: SF_KIRK, kyleBuddy: SF_KYLE, cellericaFee: SF_CELLERICA, yasmaniChain: SF_YASMANI}[f.key] || {})[f.state] || SF_STATE[f.state] || SF_STATE.unknown)}</span>`;
       if (can && SF_EXP.includes(f.key) && !compExpOn(s.file) && !picked) body += cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn();
       else if (can) body += (f.photoShoot === false ? `<span class="note">Photo/Shoot isn’t done in this save yet. Guides say Raul calls after it and after Abe’s fee is paid, so finish those first if you can.</span>` : '')
@@ -31254,7 +31256,7 @@
     const armour = worldField('Armour', 'tested', `Now ${nf2.format(w.armour)} of ${nf2.format(w.armourMax)}, for both characters’ armour together. The game shows a character’s armour only while that character wears the vest.`,
       d.armour === 'full' ? pp3Waiting('Will be filled.', `data-act="world-undo" data-what="armour"`)
         : `<button class="btn small" data-act="world-fill" data-what="armour" ${w.armour >= w.armourMax ? 'disabled' : ''}>${w.armour >= w.armourMax ? 'Already full' : 'Fill armour'}</button>`);
-    return `<div class="pp3 pp3-world mx-page"><header class="mx-head"><p class="mx-eyebrow">Edit${testedBadge('world')}</p><h2 class="mx-title">Lucia and Jason</h2>
+    return `<div class="pp3 pp3-world mx-page"><header class="mx-head"><p class="mx-eyebrow">${testedBadge('world')}</p><h2 class="mx-title">Lucia and Jason</h2>
         <p class="mx-lead">Their skills, body, armour and criminal profile, how close they are, and the world: the time of day and the map.</p></header>
       ${w.growth && !w.growth.problem && w.growth.characters?.length ? `<section class="wd-start is-both" aria-labelledby="w-both-h"><div class="wd-start-t"><h3 id="w-both-h">Want strong characters?</h3>
         <p>One button for both: strength, stamina, health, melee and focus go as high as the game allows.</p></div>
@@ -31508,7 +31510,7 @@
   }
   function panelTeleport(s) {
     const P = tpTeleport(s);
-    const head = `<header class="mx-head"><p class="mx-eyebrow">Edit${riskTag('tpOnce')}</p><h2 class="mx-title">Teleport</h2>
+    const head = `<header class="mx-head"><p class="mx-eyebrow">${riskTag('tpOnce')}</p><h2 class="mx-title">Teleport</h2>
       <p class="mx-lead">Tap the map where you want to be. The save loads in there.</p></header>`;   // the tag says it doesn't fully work yet, once
     if (!P || P.problem) return `<div class="tp-page mx-page">${head}<div class="callout">${esc(P ? ERR['save_' + P.problem] || ERR.save_layout_changed : 'This part of the save can’t be read yet.')}</div></div>`;
     const st = tpx(s.file), t = draftOf(s.file).world.teleport;
@@ -31777,7 +31779,7 @@
   // draft (draft.world.builder: {items, start, removeOthers}) travels with the World edits.
   function panelBuilder(s) {
     const B = S.world[s.file]?.builder;
-    const head = `<header class="mx-head"><p class="mx-eyebrow">Edit${riskTag('experimental')}</p><h2 class="mx-title">Map builder</h2>
+    const head = `<header class="mx-head"><p class="mx-eyebrow">${riskTag('experimental')}</p><h2 class="mx-title">Map builder</h2>
       <p class="mx-lead">Load a ready stunt map, build your own out of ramps, loops and decks, or lay a race track and drive it here against other cars.</p></header>`;
     if (!B || B.problem) return `<div class="mb-page mx-page">${head}<div class="callout">This save has no list of placed objects, so nothing can be built in it. Save once in the game with the newest version and download it again.</div></div>`;
     const d = draftOf(s.file).world.builder, items = d?.items || B.items, n = items.length, v = items.filter(x => x.k.startsWith('v:')).length;
@@ -32611,7 +32613,7 @@
         <div class="meter" role="img" aria-label="${nf.format(doneN)} of ${nf.format(settable.length)} done${pickedN ? `, ${nf.format(doneN + pickedN)} after your picks` : ''}">
           <span class="now" style="width:${w(doneN)}"></span>${pickedN ? `<span class="gain" style="inset-inline-start:${w(doneN)};width:${w(pickedN)}"></span>` : ''}</div>
         <p class="cp3-wait${pickedN ? ' is-on' : ''}">${pickedN ? `<span>Trophies marked: ${nf.format(pickedN)}.</span> <span>Save edits to apply them.</span>` : '<span>Nothing picked yet.</span>'}</p>
-        <div class="cp3-main">${canSet ? '<button class="btn primary" data-act="trophy-set-all">Set all that can be done</button>' : '<span class="done-mark">Nothing left to set here</span>'}</div>
+        <div class="cp3-main">${canSet ? '<button class="btn" data-act="trophy-set-all">Set all that can be done</button>' : '<span class="done-mark">Nothing left to set here</span>'}</div>
         <p class="cp3-sub">This sets the progress in your save. The game decides the trophy when you next play.</p>
       </div>`;
     const risk = `<div class="cp3-riskbox">${sign('danger')}<div>
@@ -32646,7 +32648,7 @@
     const notBlock = not.length ? `<details class="more-opts cp3-fold" data-keep="trNot" ${S.keep.trNot ? 'open' : ''}><summary><span class="cp3-sum-t">Trophies you can’t set here</span><span class="cp3-sum-s">${nf.format(not.length)} trophies, with why and how to get each</span></summary>
         <div class="cp3-fold-body">${groups}</div></details>` : '';
     return `<div class="section-head"><h2>Trophies</h2><p>Every GTA VI story trophy, and the save progress behind it.</p></div>
-      ${hero}${risk}${setBlock}${awardsBlock}${notBlock}`;
+      ${risk}${hero}${setBlock}${awardsBlock}${notBlock}`;             // 1.71.0: the warning first; the brightest button said Set all right above "not all of them"
   }
 
   // ---- Missions (1.62.0, missions-162; owner's request): the story's chapters and missions, and what this save has
@@ -32779,7 +32781,7 @@
         <p>A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.</p>
         <p>The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.</p>
         <p>Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.</p></details>`;
-    return `<div class="ms-page mx-page"><header class="mx-head"><p class="mx-eyebrow">Edit</p><h2 class="mx-title">Missions</h2><p class="mx-lead"><span>See which missions are done and what comes next.</span> <span>You can’t skip a mission here: nothing on this page changes your save.</span></p>
+    return `<div class="ms-page mx-page"><header class="mx-head"><h2 class="mx-title">Missions</h2><p class="mx-lead"><span>See which missions are done and what comes next.</span> <span>You can’t skip a mission here: nothing on this page changes your save.</span></p>
         <p class="ms-stuck"><span>Stuck in a mission, or one won’t start?</span> <button type="button" class="btn small" data-act="ms-stuck">Fix my mission</button></p></header>
       ${warn}${hero}${road}
       <section class="ms-ch" id="ms-ch" role="tabpanel" aria-labelledby="ms-tab-${C.n}" data-ms-file="${esc(s.file)}">

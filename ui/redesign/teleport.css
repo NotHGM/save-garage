@@ -11,7 +11,7 @@
 /* the map: one elevated surface, right-sized so the heading, the map and the controls read together instead of the
    map swallowing the screen. The widget inside fills it; its internals are not touched. */
 .tp-page .tp3d {
-  height: clamp(20rem, 46vh, 30rem);
+  height: clamp(22rem, 60vh, 42rem);        /* 1.71.0: 46vh left a strip with the island cut off at the top and bottom */
   margin-top: var(--sg-space-4);
   border: 1px solid var(--sg-line-2);
   border-radius: var(--sg-radius-lg);
@@ -20,7 +20,7 @@
   overflow: hidden;
 }
 .tp-page .tp3d .lm3 { border-radius: 0; }
-@media (max-width: 52rem) { .tp-page .tp3d { height: clamp(18rem, 56vh, 26rem); } }
+@media (max-width: 52rem) { .tp-page .tp3d { height: clamp(20rem, 64vh, 34rem); } }
 
 /* the "only Jason/Lucia moves" warning: a quiet note, not a heavy band */
 .tp-page .st3-trap { margin-top: var(--sg-space-4); color: var(--sg-text-2); font-size: var(--sg-text-small); }

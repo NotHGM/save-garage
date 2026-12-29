@@ -101,6 +101,9 @@ body.st-open { overflow: hidden; }
 .st-cams button .icon { width: 1.05rem; height: 1.05rem; }
 .st-cams button:hover:not(:disabled) { background: rgb(37 33 66 / .9); }
 .st-cams button[aria-pressed="true"] { border-color: var(--sg-text-accent); }
+.st-cams button:has(.st-cam-t) { grid-auto-flow: column; gap: .4rem; }
+.st-cam-t { font-size: var(--sg-text-small); font-weight: 650; white-space: nowrap; }
+@media (max-width: 700px) { .st-cam-t { display: none; } .st-cams button:has(.st-cam-t) { gap: 0; } }
 .st-cams .st-solo { padding: 0 .85rem; font-size: var(--sg-text-small); font-weight: 650; white-space: nowrap; }
 .st-cams .st-solo[aria-pressed="true"] { border-color: transparent; background: var(--sg-sunset); color: var(--sg-text-on-accent); }
 .st .bd3-toggle { inset-inline-start: auto; inset-inline-end: var(--sg-space-3); bottom: var(--sg-space-3); top: auto; z-index: 2; }
@@ -288,6 +291,11 @@ button.st-pill.is-ro { cursor: pointer; background: transparent; font: inherit; 
   transition: background-color var(--sg-dur-fast) var(--sg-ease-out), border-color var(--sg-dur-fast) var(--sg-ease-out); }
 .st-impb:hover:not(:disabled), .st-save:hover:not(:disabled) { background: rgb(255 255 255 / .07); border-color: rgb(255 255 255 / .62); }
 .st-impb .icon, .st-save .icon { width: 1rem; height: 1rem; }
+/* 1.71.0: one bright button in the car studio, and it is the next thing to press: Save once something is changed. Done only closes */
+.st[data-st] .st-save[data-act="save"]:not(:disabled) { border-color: transparent; background: var(--sg-sunset); color: var(--sg-text-on-accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28); }
+.st[data-st] .st-done { border-color: var(--sg-line-control); background: transparent; color: var(--sg-text-1) !important; box-shadow: none; }
+.st[data-st] .st-done::before { display: none; }
+.st[data-st] .st-done:hover { background: rgb(255 255 255 / .07); box-shadow: none; }
 .st-pill.is-ro { color: var(--sg-sign-red-text); border-color: color-mix(in srgb, var(--sg-sign-red-text) 45%, transparent); }
 body.st-open #toast { z-index: 960; }
 
@@ -462,7 +470,7 @@ body.st-open #toast { z-index: 960; }
   .st { --st-gap: var(--sg-space-2); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(10rem, 26vh) minmax(0, 1fr); }
   .st-top { grid-column: 1; flex-wrap: nowrap; gap: .2rem; padding: .35rem .5rem; }
   .st-brand { display: none; }
-  .st-top .risk, .st-top .pm-badge { display: none; }
+  .st-top .risk, .st-top .pm-badge, .st[data-st] .st-top:has(.st-addb) .st-ur { display: none; }   /* with Add to my garage there, Done ran off the screen */
   .st-strip { grid-column: 1; grid-row: 2; flex-direction: row; align-items: center; padding: .35rem; gap: .35rem; }
   .st-strip-h { display: none; }
   .st-allb { width: auto; flex: none; min-width: 2.75rem; min-height: 2.75rem; }

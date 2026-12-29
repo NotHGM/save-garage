@@ -18,6 +18,7 @@ I18N = ROOT / 'ui' / 'i18n'
 JS = (ROOT / 'ui' / 'i18n.js').read_text('utf-8')
 sys.path.insert(0, str(ROOT / 'engine'))
 import garmentnames_i18n as N  # noqa: E402
+import phonelook as P  # noqa: E402
 
 LANGS_JS = JS.split('const LANGS = ', 1)[1].split(';', 1)[0]
 PAGE_LANGS = re.findall(r"\['([a-zA-Z-]+)', '([^']+)'\]", LANGS_JS)
@@ -80,7 +81,10 @@ class Translation(unittest.TestCase):
         self.assertEqual(bad, [])
 
     def test_mostly_translated(self):
-        same = sum(1 for k, v in TR.items() if v == k and re.search(r'[a-z]{3}', k))
+        # 1.71.0: the phone's wallpapers, ringtones and cases are the game's own names, and the game has no Turkish text
+        game = set(P.WALLPAPERS) | set(P.RINGTONES) | set(P.OWN_WALLPAPER.values()) | {
+            name for own in P.CASES.values() for _kind, name in own.values()}
+        same = sum(1 for k, v in TR.items() if v == k and k not in game and re.search(r'[a-z]{3}', k))
         self.assertLess(same, 100)
 
 

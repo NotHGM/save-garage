@@ -119,7 +119,7 @@ class Wiring(unittest.TestCase):
             self.assertIn('<h2>%s</h2>${testedBadge(\'%s\')}' % (head, key), JS, head)
         # the 1.67.0 redesign pages (mx-head): the badge sits in the eyebrow beside Edit, above the titled <h2>
         for head, key in (('Money', 'money'), ('Lucia and Jason', 'world')):
-            self.assertIn('Edit${testedBadge(\'%s\')}</p><h2 class="mx-title">%s</h2>' % (key, head), JS, head)
+            self.assertIn('${testedBadge(\'%s\')}</p><h2 class="mx-title">%s</h2>' % (key, head), JS, head)
 
 
 class Languages(unittest.TestCase):

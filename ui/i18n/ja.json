@@ -13327,5 +13327,7 @@
 "This car can’t be changed because the save has no parts list for it. The part you picked is fine: pick a car that is parked in one of your garages. Here your picks only show in 3D.": "セーブにこの車のパーツ一覧がないため、変更できません。選んだパーツに問題はありません。あなたのガレージに停まっている車を選んでください。ここでは選んだものは3Dでしか表示されません。",
 "This car can’t be changed because another car uses the same parts list. The part you picked is fine: try it on another car. Here your picks only show in 3D.": "別の車が同じパーツ一覧を使っているため、この車は変更できません。選んだパーツに問題はありません。別の車で試してください。ここでは選んだものは3Dでしか表示されません。",
 "This vehicle can’t be changed yet because it is parked for a ScooterBrothers call. The part you picked is fine: try it on a normal car in one of your garages. Here your picks only show in 3D.": "この車両はScooterBrothersで呼び出すために停めてあるため、まだ変更できません。選んだパーツに問題はありません。あなたのガレージにある普通の車で試してください。ここでは選んだものは3Dでしか表示されません。",
-"Save Garage can’t read this car’s parts, so it leaves them alone. The part you picked is fine: try it on another car. Here your picks only show in 3D.": "Save Garageはこの車のパーツを読み取れないため、そのままにします。選んだパーツに問題はありません。別の車で試してください。ここでは選んだものは3Dでしか表示されません。"
+"Save Garage can’t read this car’s parts, so it leaves them alone. The part you picked is fine: try it on another car. Here your picks only show in 3D.": "Save Garageはこの車のパーツを読み取れないため、そのままにします。選んだパーツに問題はありません。別の車で試してください。ここでは選んだものは3Dでしか表示されません。",
+"All five were sold, so the game had stopped looking after the yard.": "5台すべてが売られたため、ゲームはスクラップ置き場の処理を止めていました。",
+"This starts it again too.": "これでその処理も再開します。"
 }
