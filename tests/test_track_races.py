@@ -111,6 +111,11 @@ class Tracks(unittest.TestCase):
         self.assertEqual(places([(ids[0], A.FINISHED), (ids[2], A.FINISHED)] + won, both), [A.FIRST, A.FINISHED, A.FINISHED])
         self.assertEqual(places([(ids[0], A.FINISHED), (ids[2], A.FINISHED)] + won, {inter: A.FIRST, full: A.FINISHED}), [A.FINISHED, A.FIRST, A.FINISHED])
         self.assertEqual(places([(ids[0], A.FINISHED)], both)[0], 'unclear')
+        # 1.71.0 (GitHub #802): the pools hold a race that was quit as well: which one that was is known then
+        one = lambda i: [(ids[i], u) for u in (A.FIRST, A.SECOND, A.THIRD, A.FINISHED)]                     # noqa: E731
+        self.assertEqual(places(one(0) + one(1) + [(ids[2], T.DNF)], {inter: A.FIRST, full: T.DNF}), [A.FIRST, A.FIRST, T.DNF])
+        self.assertEqual(places([(ids[0], T.DNF)] + one(1) + one(2), {inter: A.FIRST, full: A.FIRST}), [T.DNF, A.FIRST, A.FIRST])
+        self.assertEqual(places(one(0) + [(ids[0], T.DNF)] + one(1) + [(ids[2], T.DNF)], {inter: A.FIRST, full: T.DNF})[0], 'unclear')
 
     def _quit(self, track, ints, wins):
         """The places of a track with these results in the ints, in race order, and `wins` of its races won in the pools."""
@@ -169,6 +174,29 @@ class Tracks(unittest.TestCase):
                 T.apply(b, {'experimental': True, 'times': t})
         with self.assertRaisesRegex(fl.FeatureError, 'not_offered'):
             T.apply(save(pools=ALL), {'experimental': True, 'times': {'longloopccw': 5000}})      # never raced: no time
+
+    def test_supercars_with_one_quit(self):
+        """max-leuthaeuser (GitHub #802, 29 Dec 2026): Basic Loop CCW won, Intermediate won, Full Loop quit. It read as "Not
+        raced" and nothing could be marked."""
+        tr = T.TRACKS['gellhornsuper']
+        (pool, ids), = tr['content']
+        inter, full = tr['races'][1][0], tr['races'][2][0]
+        won = [r for r in tr['rows'][:2]] + [0x3bc1fa0e, 0xe9bf7da0]
+        b = save(pools=ALL, won=won, odd=((SUP, 165014), (inter, A.FIRST), (full, T.DNF)))
+        s = fl.Save(b)
+        t = s.text(A.POOLS)
+        pairs = [(c, u) for c in ids[:2] for u in (A.FIRST, A.SECOND, A.THIRD, A.FINISHED)] + [(ids[2], T.DNF)]
+        doc = json.loads(t)
+        for st in doc[fl.CODE][fl.key(A.POOLS)]['$0x86ed7191']:
+            if st['$key'] == '0x%08x' % pool:
+                st['$0xee18971a'] = [{'$0x7ba4461c': c, '$0x98bab591': {'$data': '0x%08x' % u}} for c, u in pairs]
+        s.set_text(A.POOLS, json.dumps(doc, separators=(',', ':')).encode())
+        b = s.build()
+        sup = next(x for x in T.read(b)['tracks'] if x['id'] == 'gellhornsuper')
+        self.assertEqual([r['place'] for r in sup['races']], ['first', 'first', 'dnf'])
+        self.assertTrue(sup['available'])
+        out, _ = T.apply(b, pick('gellhornsuper'))
+        self.assertTrue(next(x for x in T.read(out)['tracks'] if x['id'] == 'gellhornsuper')['done'])
 
     def test_refused(self):
         for choice, code in (({'tracks': ['mudclub']}, 'unverified'), (pick(), 'bad_request'), (pick('vc'), 'bad_request'), ({'experimental': True, 'tracks': 'mudclub'}, 'bad_request')):

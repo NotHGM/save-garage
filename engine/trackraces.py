@@ -100,16 +100,20 @@ def _places(s, have, held, tr):
         return [A.FIRST if p is not None or (timed and i == 0) else None for i, p in enumerate(places)]
     if not timed:
         return places
-    left = []
+    left = []                                              # [the best place, whether it was quit once], one for each race
     for pool, contents in tr['content']:
         pairs = A._pool_pairs(s.text(A.POOLS), have[pool])[0] if pool in have else []
         for c in contents:
             got = {u for x, u in pairs if x == c}
-            left.append(next((u for u in (A.FIRST, A.SECOND, A.THIRD, A.FINISHED) if u in got), None))
-    for p in places[1:]:
-        if p not in left:
+            left.append((next((u for u in (A.FIRST, A.SECOND, A.THIRD, A.FINISHED, DNF) if u in got), None), DNF in got))
+    for p in sorted(places[1:], key=lambda p: p == DNF):
+        # 1.71.0 (max-leuthaeuser, GitHub #802): the pools keep a race that was quit as well, so the one quit last is one of
+        # those. Until then such a track read as "Not raced" and couldn't be marked
+        fits = [x for x in left if (x[1] if p == DNF else x[0] == p)]
+        if not fits or (p == DNF and len({x[0] for x in fits}) > 1):
             return ['unclear'] + places[1:]
-        left.remove(p)
+        left.remove(min(fits, key=lambda x: x[1]))         # one that was never quit first, so the doubt stays in sight
+    left = [x[0] for x in left]
     return left + places[1:]
 
 
