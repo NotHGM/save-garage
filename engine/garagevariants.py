@@ -579,6 +579,34 @@ GAME_STOCK = {
             'ac59994f9ab50bca'
         ),
     },
+    0x070da056: {
+        'kind': 'stock',
+        'model': 0x070da056,
+        'spec': 0x3a143495,
+        'config': 0,
+        'preset': 1497649792,
+        'source': 'gamedata',
+        'words': 151,
+        'bytes': 678,
+        'upgrades': (),
+        'note': "the game's configuration 1 of the model (vehicle data)",
+        'configNumber': 1,
+        'parts_hex': (
+            '088775fe674cd300dcbb61fdda1e0eedb1ce76fb7a597431e746c044f13915a38ae62b23a8a7bfb2840e0953207588b1'
+            '7214190d7bfd6e708f9096268b1a23a6ca5b6dce8755b419fe1c38055c3b07eb57bab2ea00cbcae0ffccafab202c0d9b'
+            '59bc34fb002d1354c9f849934a273e9f133ddcdd99d75b56b48b130efdfbf942a7352556f611282b45ebc325f1b99e37'
+            'd6c543f89a2e7977705d2f699bc6c08113ec4d4ec38d9c78850e85d6413ec359270d83af2028991967a6979709ea0d24'
+            'e037cf599d958ea97fcad5143e8ecdf21ce1ca74a1ec67dc07707ca4aa90eea4d422be5d2fae961f775779df5ca04d5b'
+            '4fab3bdee7379211b6b43a57f40c9fceb32e5bf9e3fb5dda19197e225eb112c9fbc18001214fa40d37e4a91e26baceae'
+            '87752017948a5943f3a00c76613c27f8a4ccda7568679171feb75ac2710ff5058d3db5e4e4529ebc50e52a5805a4df13'
+            '7a56711750557b5eb38af889a81a4d67cd51f1bc8e04992a0241e5196bfb7bc3f97a5d78bb86a678cf06a3801d336f0f'
+            '7707bf9df2f544e46781422ef5472c2bf2b94de064eef11688f6a09a4708077335dc2f6f668b22f3a4e8ccaac6f461bc'
+            '6e47a8b880d7575b3fe038f6f895fdf9cfd4e470ca682a64819a2fde6644c094956f4b0d04f6cbad20176ba8f0996c8f'
+            '2a1adc86d5d9d8c1b5f7642e455b95e02c33cbbb081b2b8480e876e4f3d24d18c952806abbd45dfc7b9bf4196174f183'
+            'b66d6cde2b5b6b3d0c9c1d95c1cb56724863c6f458e234c0ef7fbd5a172d88d8621b83b6143e0df25cc38a284c8d0f67'
+            'b334cf8fdb35a64ee554adade749d24ce7bf8d4c349e7ae20a75938c'
+        ),
+    },
 }
 for _d in GAME_STOCK.values():
     _d['parts_hex'] = ''.join(_d['parts_hex'])
@@ -6264,9 +6292,9 @@ CALLED = {
         'name': 'Stolen Valor 300-H',
         'source': "The game's standout data (someasshole's research, duster2)",
         'spec': 0x945f421f,
-        'item': 0xcda4e5d3,
+        'item': 0x8c75e61f,
         'saved_preset': 0x00000000,
-        'checksum': 0xe4cc89be,
+        'checksum': 0x3a95c7c1,
         'parts': (
             0x670d0d4b, 0xf57eab20, 0xe5edbf0e, 0x232be68a, 0x546dea24, 0x549e9722, 0x90ac759c, 0xd4fad341,
             0xcb364a52, 0x79bd3c46, 0x24d289d8, 0x80dea2ce, 0xd1e58253, 0x33df7a81, 0x03b6310c, 0x4d02050f,

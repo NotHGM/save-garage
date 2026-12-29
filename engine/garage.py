@@ -1553,7 +1553,7 @@ SPECIAL_VEHICLES = (0x2ea68690, 0x65bca221, 0x6827cf72,   # rhino (Rhino Tank), 
                     0xd80f4a44,                          # patriot3 ('92 Patriot)
                     # the Hauners Ridgway (ridgway, Military, garage_unseen). The one special here with neither a
                     # save-written nor a garagestock build: its record is the game's own configuration 0 of the model
-                    # (garagevariants.GAME_STOCK, source 'gamedata' - ridgway_base_spec 0xe1e5b6cf, ItemId 0xefd24926,
+                    # (garagevariants.GAME_STOCK, source 'gamedata' - ridgway_base_spec 0xe1e5b6cf, ItemId PLAIN_ITEM's,
                     # 77 parts, no tracker rows). It is added like the rest of the set: owned, registered, parked in a
                     # garage spot with its plate, no experimental flag. No PS5 has shown it yet, so it stays out of
                     # SPECIAL_PS5_TESTED (the card tags it untested); being Military it is CALLABLE, so the
@@ -1661,14 +1661,21 @@ MODELS = {m[1]: dict(zip(('name', 'hash', 'item', 'label', 'class', 'gameClass',
 for _m in MODELS.values():                    # a label that is only the model name: the game's own name (gamenames.py, display)
     if (not _m['label'] or _m['label'] == _m['name']) and gamenames.vehicle(_m['hash']):
         _m['label'] = gamenames.vehicle(_m['hash'])
-# THE OTHER ITEM OF A CAR (1.71.0; GitHub #905, Data-Spirit, a save never edited): the game had given the Kit Car as
-# 0x7ba67316, the hash of 'vehiclespec_wymankitcar_base_spec', and not as the 0x12b0604a that this name with '_item' has, as
-# every other car we know. Save Garage took it for a car it doesn't know and called it Modded. Both are read as the car;
-# what Save Garage writes is unchanged.
-ITEM_MODEL = {_m['item']: _m for _m in MODELS.values() if _m['item']}
+# CARS WITHOUT '_ITEM' (1.71.0; GitHub #905, Data-Spirit, a save never edited): an owned car's inventory item is the hash of
+# 'vehiclespec_<model>_base_spec_item', but eleven models have none in the game's item database: theirs is the hash of
+# 'vehiclespec_<model>_base_spec'. Two players' saves hold a Kit Car the game gave them, both as 0x7ba67316, the second
+# kind. Up to 1.70.0 Save Garage wrote the first for all of them, an item the game doesn't have (players: an added Kit Car
+# and an added Ridgway didn't show up). It writes the game's own now and reads both, so a car added before is still named.
+# None of the eleven is tested in the game this way yet.
+PLAIN_ITEM = frozenset(('apc', 'bus2_dmg', 'bus2_frag', 'duster2', 'dzy200', 'dzy80', 'jet2', 'ridgway', 'taco', 'torlan',
+                        'wymankitcar'))
+_WAS_ITEM = {}
 for _m in MODELS.values():
-    if _m['name']:
-        ITEM_MODEL.setdefault(J('vehiclespec_%s_base_spec' % _m['name']), _m)
+    if _m['name'] in PLAIN_ITEM:
+        _WAS_ITEM[_m['item']], _m['item'] = _m, J('vehiclespec_%s_base_spec' % _m['name'])
+ITEM_MODEL = {_m['item']: _m for _m in MODELS.values() if _m['item']}
+for _h, _m in _WAS_ITEM.items():
+    ITEM_MODEL.setdefault(_h, _m)
 
 
 def item_model(item):
@@ -5412,7 +5419,7 @@ def _police_build(mh, variant=None):
     pol_spec = J(m['name'] + '_police_spec')
     if src is None or src['spec'] & M32 not in (spec, pol_spec):
         return None
-    if src['spec'] & M32 == pol_spec and m['item'] != J('vehiclespec_%s_base_spec_item' % m['name']):
+    if src['spec'] & M32 == pol_spec and m['item'] not in (J('vehiclespec_%s_base_spec_item' % m['name']), J('vehiclespec_%s_base_spec' % m['name'])):
         return None
     # with WRITE_TRACKERS on, what 1.49.0 left out of a police look: the marker and the advanced tracker, not the integrated
     # one; a variant (new in 1.50.0) never carries one

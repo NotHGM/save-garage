@@ -169,10 +169,18 @@ def has_record(mh):
     return mh in garagestock.STOCK or mh in garagedata.DONORS
 
 
+# An edition car no record source has: the configuration the game itself gives, the preset it writes in the row, and the
+# parts of the configuration that no owned one holds. The Kit Car (1.71.0): the record of a save never edited (Data-Spirit,
+# GitHub #905) is configuration 1 less these three, part for part; a second player's own Kit Car has 129 of them, the rest
+# changed at the mod shop, and the same preset.
+EDITION_STOCK = {'wymankitcar': (1, 0x59445280, {0xdfa36f0a, 0x2ce9067e, 0x8b1ea617})}
+
+
 def build_stock(V):
     out = []
     for mh, m in garage.MODELS.items():
-        if has_record(mh) or not m['name'] or m['tag'] == 'edition' or mh in garage.HELD_BACK or m['name'] in STOCK_SKIP:
+        if has_record(mh) or not m['name'] or m['tag'] == 'edition' and m['name'] not in EDITION_STOCK \
+                or mh in garage.HELD_BACK or m['name'] in STOCK_SKIP:
             continue
         if m['tag'] == 'garage_unseen' and m['class'] not in STOCK_CLASSES_UNSEEN:
             continue
@@ -182,15 +190,16 @@ def build_stock(V):
         if v is None or '%08x' % mh != v['model_hash'] or not v['configurations']:
             continue
         n = next((i for i, c in enumerate(v['configurations']) if not any('_dmg_' in p for p in c['parts'])), None)
+        n, preset, never = EDITION_STOCK.get(m['name'], (n, 0, ()))
         if n is None:
             continue
         names = v['configurations'][n]['parts']
         raw = [part_hash(p) for p in names]
         if len(set(raw)) != len(raw):
             raise SystemExit('%s %d: repeated part' % (m['name'], n))
-        words = words_of(names)
+        words = [w for w in words_of(names) if w not in never]
         spec = J(m['name'] + '_base_spec')
-        out.append({'kind': 'stock', 'model': mh, 'spec': spec, 'config': 0, 'preset': 0, 'source': 'gamedata',
+        out.append({'kind': 'stock', 'model': mh, 'spec': spec, 'config': 0, 'preset': preset, 'source': 'gamedata',
                     'words': len(words), 'bytes': 42 + 4 * len(words) + 12 + garage.PLATE_LEN + 12, 'upgrades': (),
                     'note': "the game's configuration %d of the model (vehicle data)" % n, 'configNumber': n,
                     'parts_hex': struct.pack('<%dI' % len(words), *words).hex()})
@@ -310,7 +319,8 @@ def build_mission(V, VALL, recipes_path, offered, stock):
         src = garagestock.STOCK.get(mh) or garagedata.DONORS.get(mh) or stock.get(mh)
         if v is None or v.get('model_info') is not None or not v['configurations']:
             raise SystemExit('%08x: not a mission version in the vehicle data' % vh)
-        if not m or m['name'] != base or m['class'] in NO_GARAGE or m['tag'] == 'edition' or mh in garage.HELD_BACK:
+        if not m or m['name'] != base or m['class'] in NO_GARAGE or m['tag'] == 'edition' and m['name'] not in EDITION_STOCK \
+                or mh in garage.HELD_BACK:
             raise SystemExit('%08x: base %s is not a car a garage holds' % (vh, base))
         if not src or src['spec'] & 0xffffffff != J(base + '_base_spec'):
             raise SystemExit('%08x: no record of %s under its base spec' % (vh, base))

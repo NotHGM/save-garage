@@ -41,7 +41,7 @@ import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'ui' / 'app.js'
 LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
-# the edition's cars the catalogue lists (garagedata MODELS tag 'edition'); the Kit Car has no record anywhere
+# the edition's cars the catalogue lists (garagedata MODELS tag 'edition'); the Kit Car has the game's configuration since 1.71.0
 EDITION_ROWS = {'deviant': 'Ultimate Edition', 'riataclassic': 'Ultimate Edition', 'transgressor': 'Ultimate Edition',
                 'stanier55': 'Vintage Vice City Pack'}
 KITCAR = garage.J('wymankitcar')
@@ -96,8 +96,10 @@ class Engine(unittest.TestCase):
             self.assertEqual(adds[0]['mode'], 'none', name)                 # as asked, with it
 
     def test_a_car_with_no_record_is_still_no_parts_record(self):
-        self.assertIsNone(garage._donor(KITCAR, False))
-        with self.assertRaises(fl.FeatureError) as e:
+        with self.assertRaises(fl.FeatureError) as e:                       # 1.71.0: the game's own configuration, untested
+            plan(self.b, {'add': [{'model': '%08x' % KITCAR}]})
+        self.assertEqual(str(e.exception), 'experimental_only')
+        with mock.patch.object(garage, '_donor', lambda mh, ed: None), self.assertRaises(fl.FeatureError) as e:
             plan(self.b, {'add': [{'model': '%08x' % KITCAR}]})
         self.assertEqual(str(e.exception), 'no_parts_record')
 

@@ -307,7 +307,7 @@ class SpecialVehicles(unittest.TestCase):
         # ordinary game-config build, is offered as owned rather than experimental-only; no PS5 has shown it yet.
         mh = 0x45990315
         self.assertEqual((garage.MODELS[mh]['name'], garage.MODELS[mh]['class']), ('ridgway', 'Military'))
-        self.assertEqual(garage.MODELS[mh]['item'], 0xefd24926)
+        self.assertEqual(garage.MODELS[mh]['item'], garage.J('vehiclespec_ridgway_base_spec'))    # 1.71.0 (PLAIN_ITEM)
         self.assertIn(mh, garage.SPECIAL_VEHICLES)
         self.assertNotIn(mh, garage.SPECIAL_PS5_TESTED)
         self.assertIn(mh, garage.CALLABLE)                 # Military: callable from ScooterBrothers

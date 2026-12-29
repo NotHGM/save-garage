@@ -40,16 +40,15 @@ MARKER = 0x41c9fac3
 # garage_seen (and edition) models no game-written save and no PS5-tested build has a record for: Add a car takes them
 # only with Experimental (no_parts_record), as without a record they spawn on their brake discs (CARS WITHOUT A RECORD
 # in garage.py). The game's vehicle data has configurations for every one of them (untested on a PS5).
-NO_RECORD = {
-    'wymankitcar': 'Kit Car',
-}
+NO_RECORD = {}
 # 1.54.0 (GAME VARIANTS): the garage_seen models that had no record now take a build of the game's own configuration
-# (garagevariants.GAME_STOCK), Experimental only (experimental_only), untested on a PS5. The Kit Car (Ultimate Edition
-# content) stays without one.
+# (garagevariants.GAME_STOCK), Experimental only (experimental_only), untested on a PS5. The Kit Car
+# (Ultimate Edition content) has one since 1.71.0: the configuration of a player's own (test_kitcar_171.py).
 GAME_BUILD = {
     'asterope2': 'Asterope GZ', 'blazer4': 'Street Blazer', 'eboost': 'FAN-E', 'emperor': "'85 Emperor",
     'journey': "'78 Journey", 'jugular': 'Jugular', 'minivan': 'Sojourn', 'nimbe': 'Nimbe', 'ragno': 'Ragno',
     'rancher': "'86 Rancher", 'reclaimerclassic': "'70 Reclaimer", 'ruiner': "'82 Ruiner", 'willard': 'Transient',
+    'wymankitcar': 'Kit Car',
 }
 # vehicles.json model hashes that are no catalogue model: (name where joaat(name) is the hash, or the family its parts
 # name, why it isn't offered). None of them is a model a player can own in story mode.
