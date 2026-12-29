@@ -107,4 +107,7 @@ KINDS = {
         'fa9d55e8 fb7a152c ffbbf312 fff64253'
     ).split()),
 }
+# The three skin marks of a woman of the game with freckles on her face and moles on her body (Discord, pekadii). Each is a
+# category of its own, so they go in together; what each does alone isn't known. Not a kind of make-up: none replaces another
+SKIN = ('bb2a5baa', '66cea497', '70a73b32')
 KIND = {kit: kind for kind, kits in KINDS.items() for kit in kits}

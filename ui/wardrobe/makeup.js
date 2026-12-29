@@ -19,6 +19,7 @@ export const KINDS = Object.freeze({
   lips: ['Lips', n => `Lips ${n}`, 'No lipstick', 'Only the lips. They go over a whole make-up.'],
   liner: ['Eyeliner', n => `Eyeliner ${n}`, 'No eyeliner', 'Only the eyeliner. It goes over a whole make-up.'],
   shadow: ['Eyeshadow', n => `Eyeshadow ${n}`, 'No eyeshadow', 'Only the eyeshadow. It goes over a whole make-up.'],
+  skin: ['Freckles', () => 'Freckles and moles', 'No freckles', 'The skin of a woman in the game with freckles on her face and moles on her body.'],
   tattoo: ['Face tattoos', n => `Tattoo ${n}`, 'No tattoos', 'Pick as many as you like. They all show together.'],
 });
 const PLACE = {forehead: n => `Forehead ${n}`, right: n => `Right side ${n}`, left: n => `Left side ${n}`, chin: n => `Chin ${n}`, face: n => `Whole face ${n}`, neck: n => `Neck ${n}`};
@@ -26,7 +27,7 @@ const WHERE = [['', 'Every place'], ['forehead', 'Forehead'], ['right', 'Right s
 const PAINT = ['tattoo', 'look', 'blush', 'shadow', 'liner', 'lips'];       // the lowest first
 
 // list: makeup-list.js, which lighting.js reads with this file
-export function create(ctx, {PIECES, STRENGTHS = {}, PLACES = {}, SALON = [], FRECKLES = []}) {
+export function create(ctx, {PIECES, STRENGTHS = {}, PLACES = {}, SALON = [], FRECKLES = [], SETS = {}}) {
   const {host, bus} = ctx;
   // every kit the panel knows, a strength of a piece under the piece: {kind, id, v (its strength, 255 the full one)}
   const known = new Map(), steps = {}, placeNo = {};
@@ -38,7 +39,7 @@ export function create(ctx, {PIECES, STRENGTHS = {}, PLACES = {}, SALON = [], FR
       if (PLACES[id]) placeNo[id] = count[PLACES[id]] = (count[PLACES[id]] || 0) + 1;
     }
   }
-  const allOf = kind => PIECES[kind].flatMap(id => steps[id].map(x => x[1]));
+  const allOf = kind => PIECES[kind].flatMap(id => SETS[id] || steps[id].map(x => x[1]));
   const label = id => { const k = known.get(id)?.kind; return !k ? '' : PLACES[id] ? PLACE[PLACES[id]](placeNo[id]) : KINDS[k][1](PIECES[k].indexOf(id) + 1); };
   let kind = 'look', shows = true, busy = 0, last = '', where = '';
   const on = {}, tats = [];                              // on her face: {kind: {id, v}}, and the tattoos' ids
@@ -88,7 +89,7 @@ export function create(ctx, {PIECES, STRENGTHS = {}, PLACES = {}, SALON = [], FR
   function card(id) {
     const down = isOn(id);
     return `<button type="button" class="wdx-mk-c" data-wdx-mk="${id}" aria-pressed="${down}" tabindex="${(kind === 'tattoo' && last ? id === last : down) ? 0 : -1}">
-      <img src="${urlOf(id || 'none', true)}" alt="" width="144" height="144" loading="lazy" decoding="async"><span class="wdx-mk-n">${id ? label(id) : KINDS[kind][2]}</span>${SALON.includes(id) ? '<span class="wdx-mk-s">Salon</span>' : ''}${FRECKLES.includes(id) ? '<span class="wdx-mk-s">Freckles</span>' : ''}</button>`;
+      <img src="${urlOf(SETS[id] ? 'none' : id || 'none', true)}" alt="" width="144" height="144" loading="lazy" decoding="async"><span class="wdx-mk-n">${id ? label(id) : KINDS[kind][2]}</span>${SETS[id] ? '<span class="wdx-mk-s">No picture yet</span>' : ''}${SALON.includes(id) ? '<span class="wdx-mk-s">Salon</span>' : ''}${FRECKLES.includes(id) ? '<span class="wdx-mk-s">Freckles</span>' : ''}</button>`;
   }
   const pct = v => Math.max(1, Math.round(v / 2.55));
   function footHtml() {
@@ -96,16 +97,17 @@ export function create(ctx, {PIECES, STRENGTHS = {}, PLACES = {}, SALON = [], FR
     const out = `<button type="button" class="btn small" data-wdx-mk-out>${icon('minus')}<span>Take it off again</span></button>`;
     if (!id) {
       return kind !== 'tattoo' && staged.length ? `<div class="wdx-mk-row">${out}</div><p class="wdx-lt-muted"><span>Picked for your save</span> <b>${label(known.get(staged[0]).id)}</b></p>`
-        : `<p class="wdx-lt-muted">${kind === 'tattoo' ? 'Pick a tattoo to see it on Lucia’s face.' : 'Pick a make-up to see it on Lucia’s face.'}</p>`;
+        : `<p class="wdx-lt-muted">${kind === 'tattoo' ? 'Pick a tattoo to see it on Lucia’s face.' : kind === 'skin' ? 'They can’t be shown on her face here yet.' : 'Pick a make-up to see it on Lucia’s face.'}</p>`;
     }
     const why = !shows ? '<p class="wdx-mk-warn" role="status">This make-up couldn’t be shown. Pick it again.</p>' : '';
-    const code = `<code class="wdx-mk-code" data-no-i18n>0x${kit.toUpperCase()}</code>`, st = steps[id], at = Math.max(0, st.findIndex(s => s[1] === kit));
+    const code = `<code class="wdx-mk-code" data-no-i18n>${(SETS[id] || [kit]).map(k => `0x${k.toUpperCase()}`).join(' ')}</code>`, st = steps[id], at = Math.max(0, st.findIndex(s => s[1] === kit));
     const strong = st.length > 1 ? `<label class="wdx-mk-str"><span>How strong</span><input type="range" min="0" max="${st.length - 1}" step="1" value="${at}" data-wdx-mk-v aria-valuetext="${pct(st[at][0])}%"><output data-no-i18n>${pct(st[at][0])}%</output></label>` : '';
     if (!host.makeupUse) return `${why}<div class="wdx-mk-row"><b>${label(id)}</b>${code}</div>${strong}`;
     const mine = staged.includes(kit), there = !mine && saved.includes(kit) && (kind === 'tattoo' || !staged.length);
-    const act = mine ? out : there ? '' : `<button type="button" class="btn small primary" data-wdx-mk-add>${icon('check')}<span>${kind === 'tattoo' ? 'Use this tattoo' : 'Use this make-up'}</span></button>`;
-    const say = mine ? 'Picked. It goes into your save with Save edits.' : there ? (kind === 'tattoo' ? 'This tattoo is in your save.' : 'This make-up is in your save.')
+    const act = mine ? out : there ? '' : `<button type="button" class="btn small primary" data-wdx-mk-add>${icon('check')}<span>${kind === 'tattoo' ? 'Use this tattoo' : kind === 'skin' ? 'Use these freckles' : 'Use this make-up'}</span></button>`;
+    const say = mine ? 'Picked. It goes into your save with Save edits.' : there ? (kind === 'tattoo' ? 'This tattoo is in your save.' : kind === 'skin' ? 'The freckles are in your save.' : 'This make-up is in your save.')
       : kind === 'look' ? 'Not fully tested yet. Players saw it in the game, but it can go away after sleeping.'
+        : kind === 'skin' ? 'Nobody has tried this on Lucia yet. If her skin turns red in the game, take it off again.'
         : kind === 'tattoo' ? 'Not tested in the game yet. Tell us on Discord how it looks.' : 'Not fully tested yet. One player says these stay on after sleeping and washing.';
     return `${why}<div class="wdx-mk-row"><b>${label(id)}</b>${code}${act}</div>${strong}<p class="wdx-lt-muted">${say}</p>`;
   }
@@ -155,7 +157,7 @@ export function create(ctx, {PIECES, STRENGTHS = {}, PLACES = {}, SALON = [], FR
     if ('wdxMkAdd' in d || 'wdxMkOut' in d) {
       const add = 'wdxMkAdd' in d;
       if (add && !exp() && !host.expAsk?.()) return true;      // asked once, here (1.71.0)
-      await host.makeupUse?.(add ? curKit() : '', kind === 'tattoo' ? [cur()] : allOf(kind), kind === 'tattoo');
+      await host.makeupUse?.(add ? SETS[cur()] || curKit() : '', kind === 'tattoo' ? [cur()] : allOf(kind), kind === 'tattoo');
       if (!add && kind === 'tattoo') { const i = tats.indexOf(cur()); if (i >= 0) tats.splice(i, 1); await draw(); }
       sync(root);
       root?.querySelector('[data-wdx-mk-foot] button')?.focus();

@@ -23,6 +23,7 @@ export const PIECES = Object.freeze({
   shadow: list('4a23093d a18db6f1 259646e4 218636e4 5821a41a 3360e279 467200bb 09b38f1f d0f69da2 2ada498c 734f5a71 8cb18d39 ' +
     '51151de1 fa40f036 5f6aba8c b33adb6b f3e6dba2 7bbfec76 1c74b4a1 58ed26d1 76085fe7 6572bfd8 c1f078d6 fc326d59 ' +
     '8615fffe 46a98246'),
+  skin: list('bb2a5baa'),
   tattoo: list('9b494b59 e267b179 ee2296f2 f332afc0 5c7ebe1c 83d66d10 24f78e8a 0a97c2ec f76153aa 96aee291 d61aba31 7e4dc876 ' +
     '6e322ee4 51a8f3d5 30dddca7 4c8f3952 0549c1c3 14b89d2b da555838 d24e6d74 b830c696 25b94275 e7b74556 c2eb4835 ' +
     '93f4d8c7 4e3ffbcc 05716df1 e6c516b0 8de3b5cf 476f286b dfab884d 3c293722 345a8b8a db20688a e8fe5a87 b513358c ' +
@@ -213,6 +214,8 @@ export const PLACES = Object.freeze(Object.fromEntries(Object.entries({
     'c196071f 36a66b99 f31a116b 7755c754 d59cbce1 fb7a152c 6b1f8d86 25a5dead 57df5bb2 46db995f 0ec1e14b 6103f44c ' +
     '95326503 33cf2956 d32168d2 ce2b1d06 c65a5e07 a3f70f31 622d63b7 0110a1ac 1dd3e785 140a88fb 00403297 20b8f923',
 }).flatMap(([place, s]) => s.split(' ').map(kit => [kit, place]))));
+// the skin marks of a woman of the game with freckles and moles: one card, three kits (engine makeuppieces.py SKIN)
+export const SETS = Object.freeze({bb2a5baa: list('bb2a5baa 66cea497 70a73b32')});
 // the two the salon sells as they are
 export const SALON = Object.freeze(['8d8ecee5', '9f50f269']);
 // the ones that put freckles on her cheeks (sir_galahad172 and others on Discord look for them)

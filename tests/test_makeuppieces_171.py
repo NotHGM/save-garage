@@ -34,7 +34,10 @@ TEXTS = ['Whole looks', 'Blush', 'Lips', 'Eyeliner', 'Eyeshadow', 'Face tattoos'
          'Pick a tattoo to see it on Lucia’s face.', 'Not tested in the game yet. Tell us on Discord how it looks.', 'Picked for your save',
          'Not fully tested yet. One player says these stay on after sleeping and washing.',
          'Every place', 'Forehead', 'Right side', 'Left side', 'Chin', 'Whole face', 'Neck', 'Kind', 'Where',
-         'Blush 3', 'Lips 12', 'Eyeliner 7', 'Eyeshadow 9', 'Tattoo 5', 'Forehead 4', 'Right side 4', 'Left side 4', 'Chin 4', 'Whole face 4', 'Neck 4']
+         'Blush 3', 'Lips 12', 'Eyeliner 7', 'Eyeshadow 9', 'Tattoo 5', 'Forehead 4', 'Right side 4', 'Left side 4', 'Chin 4', 'Whole face 4', 'Neck 4',
+         'Freckles', 'Freckles and moles', 'No freckles', 'The skin of a woman in the game with freckles on her face and moles on her body.', 'No picture yet',
+         'Nobody has tried this on Lucia yet. If her skin turns red in the game, take it off again.', 'Use these freckles', 'The freckles are in your save.',
+         'They can’t be shown on her face here yet.']
 
 
 def held(b):
@@ -96,7 +99,20 @@ class Engine(unittest.TestCase):
         n = sum(1 for p in L.library().values() for g in L.GROUPS for k, _ in p[g] if k in ('d86bd72a', 'ed6a773c', 'd7ecebfc'))
         self.assertGreaterEqual(n, 15)
 
+    def test_freckles_go_in_together_and_out_again(self):
+        b = CL.save()
+        ks = set(MP.SKIN)
+        self.assertEqual(len(ks), 3)
+        self.assertFalse(ks & set(MP.KIND), 'none takes the place of another')
+        lips = sorted(MP.KINDS['lips'])[0]
+        x = put(b, *MP.SKIN, lips)
+        self.assertLessEqual(ks | {lips}, held(x))
+        self.assertLessEqual(held(b), held(x))
+        import test_vicki23_170 as V
+        self.assertLessEqual(ks, set(V.ids(x)[:L.CACHE_N]), 'the game keeps their drawing data')
 
+
+@unittest.skipUnless(MP, 'needs makeuppieces')
 class Vicki(unittest.TestCase):
     def test_her_eyeliner_has_a_place(self):
         """GitHub #488 ("makeup doesn't even appear"): d7ecebfc is her eyeliner, and stood behind the marks of the body."""
@@ -126,7 +142,10 @@ await go('liner'); const soft = Object.keys(list.STRENGTHS).find(k => P.liner.in
 const el = {dataset: {wdxMkV: ''}, value: '0', setAttribute() {}, parentElement: {querySelector: () => null}};
 globalThis.document = {activeElement: null};
 out.took = m.input({target: el}, null); await new Promise(r => setTimeout(r, 200)); out.soft = [soft, shown.at(-1), m.kit()];
-await m.click({dataset: {wdxMkAdd: ''}}, null); out.used = used;
+await m.click({dataset: {wdxMkAdd: ''}}, null); out.used = [...used];
+await go('skin'); out.fr0 = m.html(); const was = JSON.stringify(shown.at(-1)[1]); await m.show(P.skin[0]); out.fr1 = m.html(); out.same = was === JSON.stringify(shown.at(-1)[1]);
+await m.click({dataset: {wdxMkAdd: ''}}, null); out.frAdd = used.at(-1); now = {staged: ['bb2a5baa', '66cea497', '70a73b32'], saved: []}; out.fr2 = m.html();
+await m.click({dataset: {wdxMkOut: ''}}, null); out.frOut = used.at(-1);
 now = {staged: [P.shadow[2], P.tattoo[3]], saved: [P.lips[1]]}; const n = M.create(ctx, list); n.start(); out.opened = n.kit();
 console.log(JSON.stringify(out));''' % tuple(json.dumps((WD / f).as_uri()) for f in ('makeup.js', 'makeup-list.js'))], capture_output=True, text=True, timeout=90)
         if r.returncode:
@@ -135,9 +154,12 @@ console.log(JSON.stringify(out));''' % tuple(json.dumps((WD / f).as_uri()) for f
 
     def test_six_kinds_that_the_engine_knows(self):
         o = self.out
-        self.assertEqual(o['kinds'], ['look', 'blush', 'lips', 'liner', 'shadow', 'tattoo'])
+        self.assertEqual(o['kinds'], ['look', 'blush', 'lips', 'liner', 'shadow', 'skin', 'tattoo'])
         for kind, ids in o['P'].items():
             self.assertEqual(len(ids), len(set(ids)))
+            if kind == 'skin':
+                self.assertEqual(ids, [MP.SKIN[0]])
+                continue
             for k in ids:
                 self.assertEqual('look' if k in makeups.KITS else MP.KIND.get(k), kind, k)
                 for x in o['S'].get(k, '').split():
@@ -170,6 +192,19 @@ console.log(JSON.stringify(out));''' % tuple(json.dumps((WD / f).as_uri()) for f
         self.assertEqual(used[0][1], 1, 'a tattoo takes only itself out')
         self.assertEqual(used[-1][1], len(MP.KINDS['liner']))
 
+    def test_freckles(self):
+        o = self.out
+        self.assertIn('They can’t be shown on her face here yet.', o['fr0'])
+        self.assertIn('/t/none.webp', o['fr0'])
+        self.assertNotIn('/t/bb2a5baa.webp', o['fr0'], 'there is no such picture')
+        self.assertIn('No picture yet', o['fr0'])
+        self.assertIn('Use these freckles', o['fr1'])
+        self.assertIn('0xBB2A5BAA 0x66CEA497 0x70A73B32', o['fr1'])
+        self.assertTrue(o['same'], 'her face in the view stays as it is')
+        self.assertEqual(o['frAdd'], [list(MP.SKIN), 3])
+        self.assertIn('Take it off again', o['fr2'])
+        self.assertEqual(o['frOut'], ['', 3], 'all three come out')
+
     def test_what_is_picked_shows_when_the_editor_opens(self):
         P = self.out['P']
         self.assertEqual(self.out['opened'], '+'.join([P['tattoo'][3], P['shadow'][2], P['lips'][1]]))
@@ -183,7 +218,7 @@ class Page(unittest.TestCase):
 
     def test_find(self):
         row = re.search(r"\['Make-up and freckles in 3D'.*", APP)[0]
-        for w in ('lips', 'eyeliner', 'face tattoo'):
+        for w in ('lips', 'eyeliner', 'face tattoo', 'moles'):
             self.assertIn(w, row)
 
 

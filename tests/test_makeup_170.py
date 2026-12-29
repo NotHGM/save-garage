@@ -47,7 +47,7 @@ def pieces():
     """1.71.0: every piece the panel shows, {kind: ids}."""
     s = (WD / 'makeup-list.js').read_text('utf-8')
     s = s[s.index('PIECES'):s.index('MAKEUPS')]
-    return {k: re.findall(r'\b[0-9a-f]{8}\b', b) for k, b in re.findall(r'^  (\w+): list\((.*?)\),?$', s, re.S | re.M)}
+    return {k: re.findall(r'\b[0-9a-f]{8}\b', b) for k, b in re.findall(r'^  (\w+): list\((.*?)\),?$', s, re.S | re.M) if k != 'skin'}   # the skin marks have no picture
 
 
 def webp(p):

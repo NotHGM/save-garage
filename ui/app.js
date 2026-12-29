@@ -7933,7 +7933,7 @@
       // put into the pick in place of its kind's others (kit '' takes the picked one out; all: every kit of that kind)
       makeupNow: () => { const f = file(), s = slotOf(S.slot), ours = l => (l || []).filter(e => e.part === 'overlay').map(e => e.hash);
         return f ? {staged: ours(clEdit(draftOf(f).charLooks).lucia?.custom), saved: ours(clEdit(s?.applied?.charLooks).lucia?.custom)} : {staged: [], saved: []}; },
-      makeupUse: (kit, all, tattoo) => onCharLooks('cl-ah-add', {dataset: {who: 'lucia'}, ahMakeup: true, ahTattoo: !!tattoo, ahOut: [...all], ...(kit ? {ahEntry: {part: 'overlay', hash: kit}} : {ahEntries: []})}),
+      makeupUse: (kit, all, tattoo) => onCharLooks('cl-ah-add', {dataset: {who: 'lucia'}, ahMakeup: true, ahTattoo: !!tattoo, ahOut: [...all], ...(Array.isArray(kit) ? {ahEntries: kit.map(hash => ({part: 'overlay', hash}))} : kit ? {ahEntry: {part: 'overlay', hash: kit}} : {ahEntries: []})}),
       // 1.70.0: the Hairstyles panel: every hairstyle an NPC wears (nhGallery's list, in its words), the look whose hair is
       // picked ('' none; only: nothing but that hair is), and a pick through NPC swap's Only the hair (null takes it out)
       npcHairs: async who => { if (!NH.data) await nhLoad(); const s = slotOf(S.slot); if (!NH.data || !s || !S.items[s.file]?.charLooks) return null; npcfLoad();
@@ -13142,7 +13142,7 @@
       d.charLooks = clEdit(d.charLooks);
       if (v) d.charLooks[who] = v; else delete d.charLooks[who];
       if (!clCount(d.charLooks)) delete d.charLooks;
-      if (a === 'cl-ah-add' && !b.ahEntries) toast(T(b.ahTattoo ? 'Tattoo picked. It is written when you save.' : b.ahMakeup ? 'Make-up picked. It is written when you save.' : b.ahTone ? 'Skin tone picked. It is written when you save.' : 'Custom hash added. It is written when you save.'), 'ok');
+      if (a === 'cl-ah-add' && (!b.ahEntries || (b.ahMakeup && b.ahEntries.length))) toast(T(b.ahTattoo ? 'Tattoo picked. It is written when you save.' : b.ahMakeup ? 'Make-up picked. It is written when you save.' : b.ahTone ? 'Skin tone picked. It is written when you save.' : 'Custom hash added. It is written when you save.'), 'ok');
     }
     else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
       if (!wdExp()) return;
@@ -33721,7 +33721,7 @@
     ['Ready-made outfits', [W_EDIT, W_WD, 'Saved outfits'], 'ready made outfits share codes import', {tab: 'wardrobe', wd: 'outfits', ofv: 'ready', find: 'Ready-made outfits'}],
     ['Outfits in the car trunk', [W_EDIT, W_WD, 'Saved outfits'], 'trunk outfits full 5/5 empty clear invisible stuck add to trunk', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Outfits in the car trunk'}],
     ['Your outfit slots', [W_EDIT, W_WD, 'Saved outfits'], 'empty replace remove outfit slot download outfits file', {tab: 'wardrobe', wd: 'outfits', ofv: 'slots', find: 'Your outfit slots'}],
-    ['Make-up and freckles in 3D', [W_EDIT, W_WD, 'Outfit editor'], 'freckles freckle makeup lips lip gloss eye liner face tattoo forehead tattoo neck tattoo make-up blush lipstick eyeliner eyeshadow face paint see preview makeup on lucia cheek blemish', {tab: 'wardrobe', wd: 'editor', find: 'The new Wardrobe'}, 'Open the new Wardrobe, then press Make-up.'],
+    ['Make-up and freckles in 3D', [W_EDIT, W_WD, 'Outfit editor'], 'freckles freckle moles mole beauty spots skin marks makeup lips lip gloss eye liner face tattoo forehead tattoo neck tattoo make-up blush lipstick eyeliner eyeshadow face paint see preview makeup on lucia cheek blemish', {tab: 'wardrobe', wd: 'editor', find: 'The new Wardrobe'}, 'Open the new Wardrobe, then press Make-up.'],
     ['My outfits', [W_EDIT, W_WD, 'Outfit editor'], 'my outfits save outfit fit keep library favourite reuse remember own list wardrobe collection', {tab: 'wardrobe', wd: 'editor', find: 'My outfits'}],
     ['Import a shared outfit', [W_EDIT, W_WD, 'Outfit editor'], 'share code SG2 SG1 outfit file import paste put insert outfit code', {tab: 'wardrobe', wd: 'editor', find: 'Import a shared outfit'}],
     ['Outfit editor', [W_EDIT, W_WD], 'outfit editor remove all clothing naked nude undress bare build custom outfit hash pieces 3d costume bondage suit gimp latex bodysuit furry mascot animal onesie fursuit tail mermaid antlers werewolf rabbit bunny mask try on other characters advanced options put insert piece code chains rings glasses jewelry vest holster swap order reorder move outfit slot number', {tab: 'wardrobe', wd: 'editor'}],
