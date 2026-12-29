@@ -6257,7 +6257,7 @@
   // money.py's 'black', Premium (BuckMe's card on a PS5)
   function panelMoney(s) {
     const items = (s.items || []).filter(x => x.kind !== 'other');
-    const name = x => ({bank: 'Bank account', pending: 'BuckMe pending', savings: 'Family Savings', stash: 'Bed stash', cash: 'Cash, ' + (x.inv === 0 ? 'Lucia' : 'Jason')})[x.kind];
+    const name = x => ({bank: 'Bank account', pending: 'Money on its way (BuckMe)', savings: 'Family Savings', stash: 'Bed stash', cash: 'Cash, ' + (x.inv === 0 ? 'Lucia' : 'Jason')})[x.kind];
     // a bank already past its own boxes (versions 1.26 to 1.30 put the rest in extra stacks); stuck money has its own fix
     const over = x => x.kind === 'bank' && !(x.stuck > 0) && x.value > x.max;
     // Family Savings boxes an older version put under the bank raise BuckMe's limit even when empty (issue #19)
@@ -6363,7 +6363,7 @@
     const limits = `<section class="mg3-limits"><ul>
         ${bank ? `<li>${sign('tested')}<span>Up to $${nf.format(bank.max)} in the bank is safe. Shops can spend all of it. This limit grows as the story goes on.</span></li>` : ''}
         ${bank && bank.maxStacks > bank.max ? `<li>${sign('caution')}<span>Above $${nf.format(bank.max)}, the rest goes into extra stacks. The game may not let you spend them.</span></li>` : ''}
-        ${pend ? `<li>${ic('time')}<span>BuckMe pending is money on its way. BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.</span></li>` : ''}
+        ${pend ? `<li>${ic('time')}<span>This is money you will get. BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.</span></li>` : ''}
         <li>${ic('info')}<span>Cash or Family Savings of $0 isn’t stored in the save, so it isn’t listed here. Get a little in the game, save, and download again to edit it.</span></li></ul></section>`;
     const restCount = rest.length + missingCash.length;
     return `
@@ -20939,7 +20939,7 @@
     const goes = !repFor && to ? `<div class="callout info ga-target" id="ga-target"><span>Next car goes to</span> <span class="ga-where-to">${gaPropIn(to.garage.prop)}${to.garage.ambient ? ' · <span>Parking</span>' : ''}
         · <span>${esc(`Spot ${to.index + 1}`)}</span></span><span class="ga-target-acts"><button class="btn small quiet" data-act="ga-sub" data-sub="mine">Your garages</button><button class="btn small quiet" data-act="ga-target-clear">First free spot</button></span></div>${to.garage.ambient ? gaParkWarn(to.garage.prop) : ''}` : '';
     return `<div class="group ga-add"><div class="section-head"><h3>Add a car</h3>${riskTag('caution')}
-        <p>Puts a car in a free spot, as the game parks one. Where a save holds a record of the model’s look and parts, the car comes with it. A car added with a record was tested on a PS5: the game delivered it when asked. Without one, the game has to make the record when the car first comes out, which a PS5 test still has to show.</p>
+        <p>Puts a car in a free spot, as the game parks one. Many cars come with their look and parts, and a PS5 test showed the game delivering them. The others are built by the game when they first come out, and nobody has tested that yet.</p>
         <p>Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.</p></div>
       ${expOn
         ? `<div class="callout danger">${esc('With Experimental on, the picker also lists vehicles the game keeps no story-mode way to own: aircraft, boats, construction machines, military and emergency vehicles. A car added from one has no wheels until the game rebuilds it, which it can’t do for these, and adding one can make GTA VI refuse to load the save. Save Garage keeps a backup, but add one at a time and load the game to check before you rely on it.')}</div>`
@@ -34088,7 +34088,7 @@
     ['Bank account', [W_EDIT, 'Money'], 'bank buckme limit tier gold silver premium black higher allow more spendable max 2m million safe maximum disable raise insufficient funds not enough money stacks', {tab: 'money', find: 'Bank account'}],
     ['Family Savings', [W_EDIT, 'Money'], 'savings family', {tab: 'money', find: 'Family Savings'}],
     ['Bed stash', [W_EDIT, 'Money'], 'stash safehouse cash hidden', {tab: 'money', find: 'Bed stash'}],
-    ['BuckMe pending', [W_EDIT, 'Money'], 'pending deposits queued employer more than 100 million', {tab: 'money', find: 'BuckMe pending'}],
+    ['Money on its way (BuckMe)', [W_EDIT, 'Money'], 'buckme pending deposits queued employer more than 100 million', {tab: 'money', find: 'Money on its way (BuckMe)'}],
     ['Guns and ammo', [W_EDIT], 'ammo bullets rounds guns weapons fill all refill full', {tab: 'ammo'}],
     ['Add guns', [W_EDIT, 'Guns and ammo'], 'add guns weapons pick give buy all guns every gun new guns get guns more guns pistol rifle shotgun', {tab: 'ammo', find: 'Add guns'}],
     ['Missing ammo', [W_EDIT, 'Guns and ammo'], 'ammo types not listed non-lethal rubber bullets', {tab: 'ammo', find: 'Missing ammo'}],
@@ -35021,7 +35021,7 @@
     if (u.action === 'restart' && u.canRestart && !running() && !S.restarting && !u.restarting) { S.updWant = null; updRestart(); }
   }
 
-  const changeLabel = c => c.label || ({bank: 'Bank account', pending: 'BuckMe pending', savings: 'Family Savings', stash: 'Bed stash', cash: 'Cash'})[c.kind] || c.kind;
+  const changeLabel = c => c.label || ({bank: 'Bank account', pending: 'Money on its way (BuckMe)', savings: 'Family Savings', stash: 'Bed stash', cash: 'Cash'})[c.kind] || c.kind;
   // a saved save's changes (slot.changes) as the Send back step lists them: the engine names each cheat it unlocked
   // ("Cheat unlocked: Drunk", docs/API.md), up to 62 lines, so those are one line with their count
   const CHEAT_LINES = [['Cheat unlocked: ', 'Cheats unlocked'], ['Cheat tracker completed: ', 'Cheat trackers completed']];

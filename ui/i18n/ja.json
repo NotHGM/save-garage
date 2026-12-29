@@ -13341,5 +13341,10 @@
 "Take that change out": "その変更を取り消す",
 "That change is out.": "その変更を取り消しました。",
 "Your other changes are still here.": "ほかの変更はそのまま残っています。",
-"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "行った変更がこのセーブに合わなくなりました。変更を選んだあとでセーブが置き換えられたり変わったりすると起こります。"
+"A change you made doesn’t fit this save any more. That happens when the save was replaced or changed after you picked it.": "行った変更がこのセーブに合わなくなりました。変更を選んだあとでセーブが置き換えられたり変わったりすると起こります。",
+"Money on its way (BuckMe)": "入金待ちのお金（BuckMe）",
+"Many cars come with their look and parts, and a PS5 test showed the game delivering them.": "多くの車は見た目とパーツ付きで届き、PS5でのテストではゲームが配達しました。",
+"The others are built by the game when they first come out, and nobody has tested that yet.": "ほかの車は初めて出てくるときにゲームが組み立てます。これはまだ誰もテストしていません。",
+"This is money you will get.": "これから受け取るお金です。",
+"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMeでは保留中と表示され、上限まで空きがあるときにゲームが少しずつ銀行へ入金します。"
 }
