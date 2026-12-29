@@ -497,7 +497,7 @@ def count(edits):
     """How many changes an edits dict holds, counted the way the page counts them."""
     n = len(edits.get('money') or []) + len(edits.get('ammo') or []) + len(edits.get('stats') or [])
     for k, v in (edits.get('world') or {}).items():
-        n += sum(len(c or {}) for c in v.values()) if k in ('levels', 'growth') and isinstance(v, dict) else \
+        n += sum(len(c or {}) for c in v.values()) if k in ('levels', 'growth', 'phone') and isinstance(v, dict) else \
             len(v or {}) if k in ('lucia', 'jason') and isinstance(v, dict) else \
             sum(v.get(p) is True for p in ('events', 'marks')) if k == 'reset' and isinstance(v, dict) else 1
     n += len(edits.get('completion') or {})

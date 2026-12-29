@@ -1165,6 +1165,11 @@ and `errors` says why:
 - `contacts` (experimental, engine/phonecontacts.py): `contacts` (rows in the phone's contact list), `onPhones`,
   `restore` (contacts the story took off the phones: `id`, `name`, `phones`), `add` (contacts this save has no row for)
   and `problem`.
+- `phone` (experimental, 1.71.0, engine/phonelook.py): `ringtones` (each `id` 0 to 10 and `name`) and `characters`, each
+  with `key`, `wallpaper` (1 to 25), `ringtone` and `case` (an item id, or `none`) as the phone has them now (null for one
+  not known), `owned` (the character's cases), `wallpapers` and `cases` to pick from, `problem` (wallpaper and ringtone)
+  and `caseProblem`. The edit is `{"world": {"phone": {"lucia": {"wallpaper": 22, "ringtone": 5, "case": id}, "jason":
+  {…}}}}`, any of them. Refusals: `bad_request`, `layout_changed`, `items_layout`, `inventory_damaged`, `item_limit`.
 - `teleport` (the Teleport tab, experimental, engine/teleport.py): `character` (`lucia` or `jason`, the character the
   save was made as, the only one whose position the save keeps), `position` (where the spawn script loads the player
   in) and `ped` (PlayerPed's copy), `apart` (metres between the two), `area` (a rough area name), `nearest` (the

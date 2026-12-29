@@ -5939,7 +5939,7 @@
   // and the levels and capacities ({lucia: {muscle, cardio, focus}, jason: {...}}), where each value counts
   // (1.55.0: phone contacts count one per contact put back or added)
   const worldCount = w => Object.entries(w || {}).reduce((n, [k, v]) => n + (k === 'lucia' || k === 'jason' ? Object.keys(v || {}).length
-    : k === 'levels' || k === 'growth' ? Object.values(v || {}).reduce((m, c) => m + Object.keys(c || {}).length, 0)
+    : k === 'levels' || k === 'growth' || k === 'phone' ? Object.values(v || {}).reduce((m, c) => m + Object.keys(c || {}).length, 0)
     : k === 'contacts' ? (v?.restore || []).length + (v?.add || []).length
     : k === 'radio' ? (v?.unlock ? 1 : 0) + (v?.vault ? 1 : 0)
     : k === 'reset' ? (v?.events ? 1 : 0) + (v?.marks ? 1 : 0) : 1), 0);
@@ -31330,7 +31330,8 @@
     }
     const phelp = 'Puts a contact the story took off the phones back on them, or adds a contact this save doesn’t have yet, on the phones the game gives that contact. Only contacts Save Garage has seen in saves the game wrote. Experimental: not tested on a PS5. The game may take a contact off again, and a contact the story took away may be gone for a reason, so keep a backup of your save.';
     const phone = worldField('Phone contacts', 'experimental', phelp, `<div class="ct-list">${pctl}</div>`, P && !P.problem ? esc(`Contacts on the phones in this save: ${P.onPhones}.`) : '');
-    return `<section class="group pp3-group" aria-labelledby="pp3-radio-h"><div class="section-head"><h3 id="pp3-radio-h">Radio and phone</h3></div><div class="pp3-cards">${radio}${vault}${news}${phone}</div></section>`;
+    return `<section class="group pp3-group" aria-labelledby="pp3-radio-h"><div class="section-head"><h3 id="pp3-radio-h">Radio</h3></div><div class="pp3-cards">${radio}${vault}</div></section>
+      <section class="group pp3-group" aria-labelledby="pp3-phone-h"><div class="section-head"><h3 id="pp3-phone-h">Phone</h3></div><div class="pp3-cards">${phoneLook(s)}${phone}${news}</div></section>`;
   }
 
   // ---- Reset the world (worldreset.py, 1.71.0, experimental): switches that put a part of the world back. Street events and
@@ -31357,6 +31358,44 @@
         [`Marked as new: ${nf.format(R.marks?.count || 0)}.`], 'Nothing to reset: nothing is marked as new in this save.', 'Remove the marks', !!d.world.reset?.marks, '<span>You keep the clothes.</span>')}
       </div></section>`;
   }
+  // ---- the look of the two phones (phonelook.py, 1.71.0, #933), experimental: wallpaper, ringtone and case, by the names
+  // the game gives them. GET /api/world's 'phone'; the picks go in draftOf(file).world.phone as
+  // {lucia: {wallpaper: 1 to 25, ringtone: 0 to 10, case: id | 'none'}, jason: {...}}.
+  const PH_PARTS = [['wallpaper', 'Wallpaper'], ['ringtone', 'Ringtone'], ['case', 'Phone case']];
+  const phList = (c, all, part) => part === 'wallpaper' ? c.wallpapers : part === 'ringtone' ? all : [{id: 'none', name: 'No case picked'}, ...c.cases];
+  const phName = (P, who, part, v) => { const c = P?.characters?.find(x => x.key === who); return (c && phList(c, P.ringtones, part).find(x => x.id === v)?.name) || 'not known'; };
+  function phoneLook(s) {
+    const P = S.world[s.file].phone, d = draftOf(s.file).world.phone || {};
+    const help = 'The wallpapers and ringtones are the ones in the phone’s own Settings, and the cases are all the ones the game has for that character. If a character doesn’t own the case you pick, it’s added to the cases they own. Keep a copy of your save.';
+    if (!P?.characters) return worldField('Phone wallpaper, ringtone and case', 'experimental', help, `<span class="note">${esc('This part of the save can’t be read yet.')}</span>`);
+    return P.characters.map(c => {
+      const mine = d[c.key] || {};
+      const field = ([part, label]) => {
+        const bad = part === 'case' ? c.caseProblem : c.problem, was = c[part], on = mine[part] != null, v = on ? mine[part] : was, id = `ph-${c.key}-${part}`;
+        if (bad) return `<div class="cell"><b>${label}</b><span class="note">${esc(part === 'case' && bad !== 'inventory_damaged' ? 'The cases in this save can’t be read, so they are left as they are.' : ERR['save_' + bad] || ERR.save_layout_changed)}</span></div>`;
+        const list = phList(c, P.ringtones, part), opt = x => `<option value="${esc(x.id)}" ${x.id === v ? 'selected' : ''}>${esc(T(x.name))}</option>`;         // the page's own translator leaves lists alone
+        const kinds = [...new Set(list.map(x => x.kind))];
+        return `<div class="cell ${on ? 'changed' : ''}" style="align-self:start"><label for="${id}">${label}</label><select id="${id}" data-ph="${part}" data-who="${c.key}">${v == null ? `<option value="" selected>${esc(T('not known'))}</option>` : ''}${
+          kinds.map(k => k ? `<optgroup label="${esc(T(k))}">${list.filter(x => x.kind === k).map(opt).join('')}</optgroup>` : list.filter(x => !x.kind).map(opt).join('')).join('')}</select>
+          ${on ? `<span class="note"><span>Before:</span> <span>${esc(phName(P, c.key, part, was))}</span></span>` : ''}</div>`;
+      };
+      return worldField(`${c.key === 'jason' ? 'Jason' : 'Lucia'}’s phone`, 'experimental', help, PH_PARTS.map(field).join('')
+        + (Object.keys(mine).length ? `<span class="pp3-wait-note"><span class="note">Save edits to apply it.</span> <button class="btn small quiet" data-act="world-undo" data-what="phone" data-phone="${c.key}">As it was</button></span>` : ''),
+      '<span>Pick what the phone looks and sounds like.</span> <span>This hasn’t been tried in the game yet.</span>');
+    }).join('');
+  }
+  document.addEventListener('change', e => {
+    const el = e.target?.closest?.('select[data-ph]');
+    if (!el || !S.slot) return;
+    const {ph: part, who} = el.dataset, d = draftOf(S.slot).world, all = d.phone || {}, mine = {...(all[who] || {})};
+    const c = S.world[S.slot]?.phone?.characters?.find(x => x.key === who), v = part === 'case' ? el.value : Number(el.value);
+    if (!c || !el.value) return;
+    if (v === c[part]) delete mine[part]; else mine[part] = v;           // what it has already is no edit
+    if (Object.keys(mine).length) all[who] = mine; else delete all[who];
+    if (Object.keys(all).length) d.phone = all; else delete d.phone;
+    S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+    document.getElementById(el.id)?.focus();
+  });
 
   // ---- Teleport (teleport.py, experimental; its own tab since 1.50.0): where the player loads in. A 3D map of the
   // ground (ui/teleport-map.js with three.js, or a flat relief where WebGL isn't available) drawn from map data
@@ -33815,7 +33854,7 @@
     fixInventory: 'Clothes and outfits', storyHair: 'Clothes and outfits', tattoos: 'Clothes and outfits', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', npcWear: 'Clothes and outfits', mmChar: 'Clothes and outfits', fixVariants: 'Weapon variants', giveTools: 'Give tools early', buckMeEarly: 'Money', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits', trunkOutfits: 'Saved outfits', gymBeach: 'Saved outfits', outfitDraw: 'Saved outfits', garmentColour: 'Clothes and outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events', 'completion.raceTrials': 'Race trials', 'completion.trackRaces': 'Races won at a track', 'completion.styleScans': 'Magazine and poster scans',
-    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'world.reset': 'Reset the world', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
+    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'world.phone': 'Phone wallpaper, ringtone and case', 'world.reset': 'Reset the world', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badPartName(part) {
     const p = String(part);
@@ -34069,6 +34108,7 @@
     ['Season and colours', [W_EDIT, W_WORLD], 'season weather filter green yellow tint colour color grading light winter spring summer autumn fall chapter 4', {tab: 'world', find: 'Season and colours'}],
     ['Reset the world', [W_EDIT, W_WORLD], 'reset respawn again robbed shops stores robbery closed alert restock cooldown wait street random events encounters new marks badge clothes', {tab: 'world', find: 'Reset the world'}],
     ['News articles', [W_EDIT, W_WORLD], 'news app articles unread read phone notifications', {tab: 'world', find: 'News articles'}],
+    ['Phone wallpaper, ringtone and case', [W_EDIT, W_WORLD], 'phone mods phone case cover skin ringtone ring sound wallpaper background theme cellphone smartphone mobile customise customize', {tab: 'world', find: 'Phone'}],
     ['Phone contacts', [W_EDIT, W_WORLD], 'phone contacts call cellphone restore add wyman', {tab: 'world', find: 'Phone contacts'}],
     ['Stronger vest', [W_EDIT, W_WORLD], 'armour armor vest god mode invincible invincibility infinite armour bulletproof plate more health protection', {tab: 'world', find: 'Stronger vest'}],
     ['No hunger, tiredness or fitness loss', [W_EDIT, W_WORLD], 'hungry hunger food eat eating meal tired sleepy sleep freeze stop decay lose losing muscle strength cardio fitness gym workout', {tab: 'world', find: 'No hunger, tiredness or fitness loss'}],
@@ -35702,7 +35742,7 @@
     for (const c of e.ammo || []) d.ammo[`${c.inv}:${c.idx}`] = c;
     for (const c of e.stats || []) d.stats[`${c.group}:${c.row}`] = c;
     for (const [k, v] of Object.entries(e.world || {})) {
-      if ((k === 'levels' || k === 'growth') && v && typeof v === 'object') {
+      if ((k === 'levels' || k === 'growth' || k === 'phone') && v && typeof v === 'object') {
         const cur = d.world[k] || {};
         for (const [who, c] of Object.entries(v)) cur[who] = {...(cur[who] || {}), ...c};
         d.world[k] = cur;
@@ -35890,6 +35930,8 @@
       w.radio?.unlock && {label: 'Locked radio tracks', value: now?.radio ? now.radio.lockedMusic + now.radio.lockedTalk : '', newValue: now?.radio ? (w.radio.unlock === 'all' ? 0 : now.radio.lockedTalk) : 0},
       ...[...(w.contacts?.restore || []), ...(w.contacts?.add || [])].map(id => ({label: 'Phone contact: ' + ([...(now?.contacts?.restore || []), ...(now?.contacts?.add || [])].find(x => x.id === id)?.name || id),
         value: (w.contacts.restore || []).includes(id) ? 'no phone' : 'not in this save', newValue: 'on the phone'})),
+      ...Object.entries(w.phone || {}).flatMap(([k, p]) => PH_PARTS.filter(([part]) => p?.[part] != null).map(([part]) => ({label: `Phone ${part} (${k === 'jason' ? 'Jason' : 'Lucia'})`,
+        value: phName(now?.phone, k, part, now?.phone?.characters?.find(x => x.key === k)?.[part]), newValue: phName(now?.phone, k, part, p[part])}))),
       w.fog && {label: 'Map regions uncovered', value: F ? F.regions : '', newValue: F ? F.regions + F.missing - (w.fog.leave && !F.namedRegions?.find(r => r.key === w.fog.leave)?.revealed ? 1 + (F.namedRegions.find(r => r.key === w.fog.leave).keptCovered || 0) : 0) : 'all known'},
       w.fog && F?.visited != null && {label: 'Named regions visited', value: F.visited, newValue: F.visited + F.visitedMissing - (w.fog.leave ? 1 : 0)},
       w.fog?.leave && {label: 'Region left for the game', value: '', newValue: F?.namedRegions?.find(r => r.key === w.fog.leave)?.name || w.fog.leave},
@@ -37737,7 +37779,8 @@
           else if (what === 'vest' || what === 'wearVest') delete ch.removeVest;
         }
         if (Object.keys(ch).length) d[who] = ch; else delete d[who];
-      } else if (what === 'fog') { if (a === 'world-fill') d.fog = 'known'; else delete d.fog; }
+      } else if (what === 'phone') { const all = d.phone || {}; delete all[b.dataset.phone]; if (!Object.keys(all).length) delete d.phone; }   // phonelook.py
+      else if (what === 'fog') { if (a === 'world-fill') d.fog = 'known'; else delete d.fog; }
       else if (what === 'radio' || what === 'vault') {   // radio.py: the locked tracks ({unlock}) and The Vault Radio ({vault}), one pick each
         const r = {...(d.radio || {})};
         if (what === 'vault') { if (a === 'world-fill') r.vault = true; else delete r.vault; }

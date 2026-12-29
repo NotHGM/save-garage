@@ -278,7 +278,7 @@ class RealSaves(unittest.TestCase):
 class Page(unittest.TestCase):
     def test_wired_in_and_translated(self):
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-        for s in ('${radio}${vault}${news}${phone}', 'data-what="vault"', 'data-what="news"', 'data-act="si-mark"',
+        for s in ('${radio}${vault}', 'data-what="vault"', 'data-what="news"', 'data-act="si-mark"',
                   "cp3Fold('compShopIntros'", "d.shopIntros = {experimental: true, mark: 'all'}",
                   "if (!b.checked && draftOf(S.slot).completion.shopIntros)"):
             self.assertIn(s, js)

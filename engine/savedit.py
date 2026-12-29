@@ -519,7 +519,7 @@ def apply(b, edits):
     one choice per Completion part, 'cheats' (challenges.apply_cheats: {'cheats': 'all' | [ids], 'story_flag': bool}, or
     the older {'trackers': ...}) among them; 'world' holds world.py's time, health
     and armour, player.py's 'lucia', 'jason' and 'relationship', levels.py's 'levels', growth.py's 'growth', fog.py's
-    'fog', radio.py's 'radio', phonecontacts.py's 'contacts', newsapp.py's 'news', season.py's
+    'fog', radio.py's 'radio', phonecontacts.py's 'contacts', phonelook.py's 'phone', newsapp.py's 'news', season.py's
     'season', worldreset.py's 'reset', placed.py's 'builder' (after 'teleport', so a start on the build wins) and, while TELEPORT is on,
     teleport.py's 'teleport' (refused as bad_request otherwise). A bad_request names
     the part and the field it was about (named).
@@ -743,7 +743,7 @@ def _apply(b, edits, items0):
             b, clog = checklist.apply(b, {'overall': 'recompute'})     # the 100% figure, as the game works it out
             log += [dict(x, what='completion', step=x.get('what'), label='100% completion') for x in clog]
     if edits.get('world'):
-        import world, player, levels, growth, fog, teleport, radio, phonecontacts, newsapp, season, placed, worldreset
+        import world, player, levels, growth, fog, teleport, radio, phonecontacts, phonelook, newsapp, season, placed, worldreset
         w = edits['world']
         if w.get('teleport') is not None and not TELEPORT:     # see TELEPORT
             raise named(SaveError(BAD), 'world.teleport')
@@ -760,6 +760,7 @@ def _apply(b, edits, items0):
         for part, mod, choice in (('world.' + '/'.join(pk), player, {k: w[k] for k in pk}), ('world.levels', levels, w.get('levels')),
                                   ('world.growth', growth, w.get('growth')), ('world.fog', fog, w.get('fog')),
                                   ('world.radio', radio, w.get('radio')), ('world.contacts', phonecontacts, w.get('contacts')),
+                                  ('world.phone', phonelook, w.get('phone')),
                                   ('world.news', newsapp, w.get('news')), ('world.season', season, w.get('season')),
                                   ('world.reset', worldreset, w.get('reset')),
                                   ('world.teleport', teleport, TELEPORT and w.get('teleport')),
