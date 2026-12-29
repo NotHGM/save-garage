@@ -13031,5 +13031,8 @@
 "Nothing is broken.": "沒有任何損壞。",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "這是整個角色的代碼。請放到「NPC 換裝」裡的「新增角色」。",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "開啟「新增角色」，代碼已填在框裡。在你新增、選取並儲存編輯之前，什麼都不會改變。",
-"Two players couldn’t call the other character to meet up after it.": "有兩位玩家之後無法再打電話叫另一個角色來會合。"
+"Two players couldn’t call the other character to meet up after it.": "有兩位玩家之後無法再打電話叫另一個角色來會合。",
+"Something you changed under {0} can’t be saved like this.": "你在「{0}」裡更改的某項內容不能這樣儲存。",
+"It is too high, too low or not a number the game takes.": "數值太高、太低，或者不是遊戲接受的數字。",
+"Open {0} and take back or change what you set there.": "打開「{0}」，復原或更改你在那裡設定的內容。"
 }

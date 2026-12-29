@@ -13031,5 +13031,8 @@
 "Nothing is broken.": "고장 난 것은 없어요.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "캐릭터 전체의 코드예요. NPC 교체의 캐릭터 추가에 넣으세요.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "코드를 칸에 넣은 채로 캐릭터 추가를 열어요. 추가하고 고른 뒤 편집을 저장하기 전에는 아무것도 바뀌지 않아요.",
-"Two players couldn’t call the other character to meet up after it.": "플레이어 두 명은 그 뒤로 다른 캐릭터를 불러 만날 수 없었어요."
+"Two players couldn’t call the other character to meet up after it.": "플레이어 두 명은 그 뒤로 다른 캐릭터를 불러 만날 수 없었어요.",
+"Something you changed under {0} can’t be saved like this.": "{0}에서 바꾼 내용은 이대로 저장할 수 없어요.",
+"It is too high, too low or not a number the game takes.": "너무 높거나 낮거나, 게임이 받지 않는 숫자예요.",
+"Open {0} and take back or change what you set there.": "{0} 페이지를 열어 거기서 설정한 것을 되돌리거나 바꾸세요."
 }

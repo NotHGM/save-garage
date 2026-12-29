@@ -407,8 +407,10 @@ def _what(e):
 
 
 def named(e, part, cause=None):
-    """e (a SaveError) with its .part and .detail set, when it is a bad_request that has no part yet; cause: the error it
+    """e (a SaveError) with its .part set when it has none, and a bad_request's .detail too; cause: the error it
     replaces (a KeyError or ValueError of the part's own checks). Returns e."""
+    if str(e) != BAD and not getattr(e, 'part', None):     # 1.71.0 (Discord, ieth0n: "A value can't be used", and not which)
+        e.part = part                                      # any other refusal keeps its code and detail, and says where
     if str(e) != BAD or getattr(e, 'part', None):
         return e
     src = cause if cause is not None else e
@@ -548,7 +550,7 @@ def _apply(b, edits, items0):
         except (KeyError, ValueError, TypeError) as e:
             raise _bad('raw', e) from e
         except savebrowse.BrowseError as e:
-            raise SaveError(str(e)) from e
+            raise named(SaveError(str(e)), 'raw') from e
         except Exception as e:                       # a path that no longer exists, for example
             raise SaveError('stale_item') from e
         log += rlog
@@ -744,7 +746,7 @@ def _apply(b, edits, items0):
         try:
             b, wlog = world.apply(b, w)
         except world.WorldError as e:
-            raise SaveError(str(e)) from e
+            raise named(SaveError(str(e)), 'world.' + '/'.join(k for k in ('time', 'health', 'armour') if w.get(k) is not None)) from e
         except (KeyError, ValueError, TypeError) as e:
             raise _bad('world.' + ('/'.join(k for k in ('time', 'health', 'armour') if w.get(k) is not None) or 'world'), e) from e
         log += wlog
@@ -809,7 +811,10 @@ def _apply_core(b, edits):
         except money.SaveError as e:
             if str(e) == BAD:
                 raise named(SaveError(BAD), 'money', e) from e
-            raise SaveError(str(e))
+            x = named(SaveError(str(e)), 'money')
+            if getattr(e, 'detail', None):
+                x.detail = e.detail
+            raise x from e
         except (KeyError, ValueError, TypeError, IndexError) as e:
             raise _bad('money', e) from e
         mlog = [dict(x, what='money' if x.get('what') == 'inventory' else x.get('what')) for x in mlog]
@@ -828,6 +833,8 @@ def _apply_section(b, sec_hash, fn, changes, part='section'):
         i = money._sec(ents, sec_hash)
         secs[i], log = fn(secs[i], changes)
         return money._rebuild(head, ents, secs, gaps, tail, len(b)), log
+    except money.SaveError as e:
+        raise named(e, part)
     except (KeyError, ValueError, IndexError, TypeError) as e:
         raise _bad(part, e) from e
 

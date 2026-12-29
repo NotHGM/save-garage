@@ -13031,5 +13031,8 @@
 "Nothing is broken.": "No hay nada roto.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Ese es el código de un personaje entero. Va en Cambio de NPC, en Añadir un personaje.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Abre Añadir un personaje con el código en el cuadro. Nada cambia hasta que lo añadas, lo elijas y guardes tus cambios.",
-"Two players couldn’t call the other character to meet up after it.": "Dos jugadores no pudieron llamar al otro personaje para quedar después de esto."
+"Two players couldn’t call the other character to meet up after it.": "Dos jugadores no pudieron llamar al otro personaje para quedar después de esto.",
+"Something you changed under {0} can’t be saved like this.": "Algo que cambiaste en {0} no se puede guardar así.",
+"It is too high, too low or not a number the game takes.": "Es demasiado alto, demasiado bajo o no es un número que el juego acepte.",
+"Open {0} and take back or change what you set there.": "Abre {0} y deshaz o cambia lo que pusiste allí."
 }

@@ -13031,5 +13031,8 @@
 "Nothing is broken.": "何も壊れていません。",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "それはキャラクター全体のコードです。「NPCスワップ」の「キャラクターを追加」に入れてください。",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "コードを入れた状態で「キャラクターを追加」を開きます。追加して選び、編集を保存するまで何も変わりません。",
-"Two players couldn’t call the other character to meet up after it.": "2人のプレイヤーは、この後もう一方のキャラクターを電話で呼び出せなくなりました。"
+"Two players couldn’t call the other character to meet up after it.": "2人のプレイヤーは、この後もう一方のキャラクターを電話で呼び出せなくなりました。",
+"Something you changed under {0} can’t be saved like this.": "{0}で変更した内容は、このままでは保存できません。",
+"It is too high, too low or not a number the game takes.": "高すぎるか、低すぎるか、ゲームが受け付けない数です。",
+"Open {0} and take back or change what you set there.": "{0}を開いて、そこで設定した内容を元に戻すか変更してください。"
 }

@@ -13031,5 +13031,8 @@
 "Nothing is broken.": "Không có gì bị hỏng.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Đó là mã của cả một nhân vật. Hãy dán vào Đổi nhân vật NPC, phần Thêm một nhân vật.",
 "Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Mở Thêm một nhân vật với mã đã có trong ô. Không có gì thay đổi cho đến khi bạn thêm, chọn và lưu các chỉnh sửa.",
-"Two players couldn’t call the other character to meet up after it.": "Hai người chơi sau đó không gọi được nhân vật kia đến gặp."
+"Two players couldn’t call the other character to meet up after it.": "Hai người chơi sau đó không gọi được nhân vật kia đến gặp.",
+"Something you changed under {0} can’t be saved like this.": "Một thứ bạn đã đổi trong {0} không thể lưu như vậy.",
+"It is too high, too low or not a number the game takes.": "Nó quá cao, quá thấp hoặc không phải số mà trò chơi nhận.",
+"Open {0} and take back or change what you set there.": "Mở {0} rồi hoàn tác hoặc đổi thứ bạn đã đặt ở đó."
 }

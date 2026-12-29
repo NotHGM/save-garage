@@ -206,7 +206,7 @@ class NamedTests(unittest.TestCase):
         with self.assertRaises(money.SaveError) as e:
             savedit._step('garage', stale)
         self.assertEqual(str(e.exception), 'stale_item')
-        self.assertIsNone(getattr(e.exception, 'part', None))
+        self.assertEqual(e.exception.part, 'garage')      # 1.71.0: the part alone, so the card can name the page
         self.assertEqual(e.exception.detail, 'detail')
 
     def test_the_job_carries_part_and_field_to_the_page(self):

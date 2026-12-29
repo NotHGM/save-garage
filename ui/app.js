@@ -1602,6 +1602,12 @@
       p.steps.push(PB_KEPT_STEP);
     }
     if (raw === 'save_bad_request' && e.part) p.why = badRequestMessage(e.part, e.field);
+    // 1.71.0 (Discord, ieth0n: "how i change the value"): which page the value is on, and that taking it back is enough
+    if (/^save_(out_of_range|bad_value)$/.test(raw) && e.part) {
+      const at = badPartName(e.part);
+      p.why = `Something you changed under ${at} can’t be saved like this. It is too high, too low or not a number the game takes.`;
+      p.steps = [`Open ${at} and take back or change what you set there.`, 'Save again.'];
+    }
     if (raw === 'send_permission') sendPermCard(p, e.refused, ctx.os, ctx.oldMac);
     // a pairing a Mac older than 10.14 refused its ports (#374): administrator rights, not the Linux steps
     if (code === 'permission' && ctx.os === 'mac' && ctx.oldMac === true) {
@@ -33609,9 +33615,12 @@
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events', 'completion.raceTrials': 'Race trials', 'completion.trackRaces': 'Races won at a track', 'completion.styleScans': 'Magazine and poster scans',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
-  function badRequestMessage(part, field) {
+  function badPartName(part) {
     const p = String(part);
-    const name = BAD_PART[p] || (p.startsWith('completion.') ? 'Completion' : p.startsWith('world.') ? 'Lucia and Jason' : 'Save data');
+    return BAD_PART[p] || (p.startsWith('completion.') ? 'Completion' : p.startsWith('world.') ? 'Lucia and Jason' : 'Save data');
+  }
+  function badRequestMessage(part, field) {
+    const name = badPartName(part);
     return field ? `The edit for ${name} didn’t match this save (${field}). Reload the page and try again.`
       : `The edit for ${name} didn’t match this save. Reload the page and try again.`;
   }
