@@ -167,6 +167,7 @@ class EverydayWords(unittest.TestCase):
     def test_words(self):
         want = {'money': 'Money', 'lots of money': 'Money', 'car': 'Add a car', 'fast car': 'Add a car', 'strong': 'Max both characters',
                 'strength': 'Max both characters', 'stamina': 'Max both characters', 'all guns': 'Add guns', 'undo': 'Take your changes back',
+                'pants': 'Clothes and outfits', 'shirt': 'Clothes and outfits', 'hat': 'Clothes and outfits', 'wanted': 'Stats',
                 'stuck': 'I’m stuck in a mission, or one won’t start'}
         try:
             got = self.first(*want)
@@ -176,6 +177,15 @@ class EverydayWords(unittest.TestCase):
             if q in ('car', 'stuck', 'undo'):
                 continue                                                 # among many: found, not first
             self.assertIn(t, r, q)
+
+
+class WholeWords(unittest.TestCase):
+    def test_a_word_inside_another_one_comes_last(self):
+        """ "hat" found "What can go wrong with Teleport" first, and "pants" nothing at all."""
+        got = EverydayWords('first').first('hat', 'pants', 'save')
+        self.assertEqual(got[0][0], 'Clothes and outfits')
+        self.assertEqual(got[1][0], 'Clothes and outfits')
+        self.assertFalse(got[2][0].startswith('Save Garage'))
 
 
 class RangeRewards(unittest.TestCase):

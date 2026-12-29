@@ -33415,7 +33415,7 @@
     // 1.53.1: each section's Experimental switch, a bar at the top of the section (Guns: at the top of Add guns)
     ['Experimental', [W_EDIT, 'Guns and ammo'], 'experimental switch add guns trunk untested', {tab: 'ammo', find: 'Experimental'}],
     ['Consumables', [W_EDIT], 'adrenaline zombox zombix cigarettes snacks drinks vape joint coke baggie trauma first aid kit energy bar pills pet molly items fill all max remove count how many', {tab: 'consumables'}],
-    ['Clothes and outfits', [W_EDIT], 'clothes clothing outfits wardrobe gear', {tab: 'wardrobe'}],
+    ['Clothes and outfits', [W_EDIT], 'clothes clothing outfits wardrobe gear wear change clothes dress up shirt t-shirt top hoodie jacket coat pants trousers jeans shorts skirt dress suit bikini swimsuit underwear bra socks shoes sneakers trainers boots hat cap gloves bag backpack belt sunglasses glasses mask necklace chain watch', {tab: 'wardrobe'}],
     ['Clothing & style', [W_EDIT, W_WD], 'clothes unlock all clothing tops shoes boots thigh high heels hats jewellery watches jewelry rings chains necklaces earrings glasses masks', {tab: 'wardrobe', wd: 'clothing'}],
     ['Unlock all clothing for both', [W_EDIT, W_WD, 'Clothing & style'], 'unlock everything all clothes add all', {tab: 'wardrobe', wd: 'clothing', find: 'Unlock all clothing for both'}],
     ['Include story items', [W_EDIT, W_WD, 'Clothing & style'], 'story clothes mission items', {tab: 'wardrobe', wd: 'clothing', find: 'Include story items'}],
@@ -33493,7 +33493,7 @@
     ['Special vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'planes helicopters tank aircraft pulsebike rocket bike', {tab: 'garage', ga: 'special', find: 'Special vehicles'}],
     ['Garages and properties', [W_EDIT, W_GA], 'property safehouse garage own buy', {tab: 'garage', ga: 'props'}],
     ['Experimental', [W_EDIT, W_GA], 'experimental switch untested story safehouses impound lots garages never on sale cars without a record mods liveries', {tab: 'garage', find: 'Experimental'}],
-    ['Stats', [W_EDIT], 'statistics progress records', {tab: 'stats'}],
+    ['Stats', [W_EDIT], 'statistics progress records wanted level stars time played distance driven fitness', {tab: 'stats'}],
     ['Trophy counters', [W_EDIT, 'Stats'], 'trophy counters psnprofiles stats', {tab: 'stats', find: 'Trophy counters'}],
     ['Completion', [W_EDIT], '100% completion checklist percentage', {tab: 'completion'}],
     ['Stunts', [W_EDIT, W_COMP], 'stunt jumps', {tab: 'completion', find: 'Stunts'}],
@@ -33644,7 +33644,11 @@
       const hay = `${title} ${where} ${e.k} ${kw === e.k ? '' : kw} ${fold(T(e.line || ''))}`;
       if (!words.every(w => has(hay, w))) continue;
       const first = words[0];
-      const score = (fold(T(e.t)).startsWith(first) || fold(e.t).startsWith(first) ? 0 : title.includes(first) ? 1 : 2) + (e.help ? .5 : 0) + e.w.length * .01;
+      // 1.71.0: a word that only turns up inside another one comes last ("hat" is in "What can go wrong", "save" in every
+      // "Save Garage"), after the entries that have it as a word of their own
+      const starts = [T(e.t), e.t].some(t => fold(t).startsWith(first)) && !(first === 'save' && /^save garage\b/.test(fold(e.t)));
+      const word = h => ` ${h}`.includes(' ' + first) || /[^\x00-\x7f]/.test(first) && h.includes(first);
+      const score = (starts ? 0 : word(title) ? 1 : word(`${e.k} ${kw}`) ? 2 : 3) + (e.help ? .5 : 0) + e.w.length * .01;
       scored.push([score, e]);
     }
     return scored;

@@ -21,7 +21,6 @@ NEW = ['What do you want to change?', 'More tools', 'At a glance', 'All tasks', 
        'Which save should I edit?', 'What does Experimental mean?',
        'What to do next', 'Start GTA VI on the PS5.', 'Pause menu, then Game, then Load Game.',
        'Check your changes before you play on.', 'Allow more than {0}', 'Save Garage Pairing isn’t in the list?',
-       'A VIctory, Xbox or Whiplash save, a decrypted file, or an earlier download.',
        'A player’s pairing worked after that.', 'My edits don’t show in the game', 'Nothing found.', '{0} results']
 
 
