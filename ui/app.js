@@ -29894,11 +29894,13 @@
   }
   // a challenge category's boxes: the game's name and goal where Save Garage knows them (challenges.KNOWN), else its
   // place in the category's menu
+  // the goal in the page's language where the engine has it (challenges.GOALS), else in English
+  const chalGoal = c => (typeof document !== 'undefined' && c.goals?.[document.documentElement.lang]) || c.description;
   function chalPicker(s, x, whole, pick) {
     if (!x.challenges?.length) return '';
     const picked = whole ? 0 : x.challenges.filter(c => !c.done && pick.has(c.id)).length;
-    const rows = x.challenges.map(c => spBox('chal-pick', c.id, c.description ? c.title : `Challenge ${c.n}`, !!c.description, !!c.done, !!c.done || whole || pick.has(c.id), !!c.done || whole,
-      c.description ? `<small data-no-i18n>${esc(c.description)}</small>` : '')).join('');
+    const rows = x.challenges.map(c => spBox('chal-pick', c.id, c.description ? `${c.n}. ${c.title}` : `Challenge ${c.n}`, !!c.description, !!c.done, !!c.done || whole || pick.has(c.id), !!c.done || whole,
+      c.description ? `<small data-no-i18n>${esc(chalGoal(c))}</small>` : '')).join('');
     return spFold('chal-' + x.key, picked, `${whole ? '<p class="note">Will be completed.</p>' : ''}<ul class="sp-list">${rows}</ul>`);
   }
   // the challenges pick: whole categories ('all' or keys) and single challenges, either left out when empty
