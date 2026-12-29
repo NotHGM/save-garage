@@ -14971,7 +14971,7 @@
           wdSet(file, who, e, '', true); keys.add(e.id); room--; added++;
         }
     }
-    const msg = [left ? `${nf.format(left)} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within ${nf.format(WDX.limit ?? 4095)} slots.` : '',
+    const msg = [left ? `There was no room for ${nf.format(left)} of these clothes.${added ? ' All the others were added.' : ''} A character can only own so many things, so this is normal in a save with a lot in it. Nothing is broken.` : '',
                  sbLeftOut(held, 0, file, titles), added ? sbShopToast(file) : ''].filter(Boolean).join(' ');
     if (msg) toast(msg);
   }

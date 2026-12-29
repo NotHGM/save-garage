@@ -50,7 +50,7 @@ class Catalogue(unittest.TestCase):
             self.assertIn(e['tg'][0], ('game', 'edited', 'gamedata'))   # gamedata: Jason Blue Surgeon Gloves (1.51.0)
         # 'sn' only on these, and the weapon kits keep their own 'story' tags (no note)
         self.assertEqual({e['id'] for e in itemcatalog.ITEMS if 'sn' in e}, set(want))
-        self.assertEqual(sum(1 for e in itemcatalog.ITEMS if 'story' in e['tg'] and e['k'] == 'weapon_kit'), 47)
+        self.assertEqual(sum(1 for e in itemcatalog.ITEMS if 'story' in e['tg'] and e['k'] == 'weapon_kit'), 48)   # 1.71.0: Candy Suxxx Bat
 
     def test_bird_in_the_hand(self):
         for who, ids in BIRD.items():

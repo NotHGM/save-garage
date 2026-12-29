@@ -2490,7 +2490,6 @@
 "An outfit you saved in the game": "你在遊戲中儲存的服裝",
 "Holds": "當前：",
 "What to do with this outfit slot": "如何處理此服裝槽位",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "有 {0} 件服裝放不下：庫存快滿了，所以 Save Garage 只新增了 {0} 個欄位內能放下的數量。",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "標記為已發現只會在圖鑑中勾選武器和塗裝，並計入「完成度」頁面；角色不會因此擁有它們。若要取得塗裝，請開啟「為已擁有的武器新增所有塗裝」。",
 "Make added weapon variants equippable ({0})": "讓新增的武器變體可以裝備（{0}）",
 "Leave the weapon variants as they are": "保持武器變體不變",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "要撤銷儲存到此存檔的所有修改嗎？它會恢復到你開啟時的樣子。",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "底部的「放棄」會收回還沒儲存的修改。要撤銷已儲存的修改，請按底部的「撤銷這些修改」。",
 "Added. When you save, it is in this garage:": "已新增。儲存後，它會在這個車庫裡：",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage 不清楚那套服裝裡有什麼。請選另一套。"
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage 不清楚那套服裝裡有什麼。請選另一套。",
+"There was no room for {0} of these clothes.": "這些衣服中有 {0} 件放不下了。",
+"All the others were added.": "其餘的都已新增。",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "一個角色能擁有的物品數量有限，所以在東西很多的存檔裡這很正常。",
+"Nothing is broken.": "沒有任何損壞。"
 }

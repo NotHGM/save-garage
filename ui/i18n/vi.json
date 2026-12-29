@@ -2516,7 +2516,6 @@
 "An outfit you saved in the game": "Trang phục bạn đã lưu trong trò chơi",
 "Holds": "Giữ",
 "What to do with this outfit slot": "Phải làm gì với khe trang phục này",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "Quần áo {0} không vừa: hàng tồn kho gần đầy, vì vậy Save Garage đã thêm bao nhiêu trang phục vừa vặn trong các khe {0}.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "Việc đánh dấu chúng là đã phát hiện chỉ đánh dấu vào vũ khí và kết thúc trong bản tóm tắt, tab Hoàn thành sẽ được tính. Nó không trao chúng cho bất kỳ ai: để sở hữu các chiêu cuối, hãy bật Mọi chiêu cuối trên súng họ có.",
 "Make added weapon variants equippable ({0})": "Tạo thêm các biến thể vũ khí có thể trang bị được ({0})",
 "Leave the weapon variants as they are": "Giữ nguyên các biến thể vũ khí",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Hoàn tác mọi chỉnh sửa đã lưu vào bản lưu này? Nó sẽ trở lại như lúc bạn mở.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Nút “Loại bỏ” ở dưới cùng bỏ những gì chưa lưu. Để hoàn tác các chỉnh sửa đã lưu, hãy nhấn “Hoàn tác các chỉnh sửa này” ở dưới cùng.",
 "Added. When you save, it is in this garage:": "Đã thêm. Khi bạn lưu, xe sẽ ở trong garage này:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage không biết bộ đồ đó có gì. Hãy chọn bộ khác."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage không biết bộ đồ đó có gì. Hãy chọn bộ khác.",
+"There was no room for {0} of these clothes.": "Không còn chỗ cho {0} món trong số quần áo này.",
+"All the others were added.": "Tất cả món còn lại đã được thêm.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "Một nhân vật chỉ có thể sở hữu một số lượng đồ nhất định, nên điều này là bình thường với bản lưu có nhiều đồ.",
+"Nothing is broken.": "Không có gì bị hỏng."
 }

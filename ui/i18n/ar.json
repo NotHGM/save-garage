@@ -2489,7 +2489,6 @@
 "An outfit you saved in the game": "زي حفظته في اللعبة",
 "Holds": "تحتوي على",
 "What to do with this outfit slot": "ماذا تفعل بخانة الأزياء هذه",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "لم تتسع {0} من قطع الملابس: المخزون ممتلئ تقريبًا، لذا أضاف Save Garage ما يتسع ضمن {0} خانة.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "وضع علامة «مُكتشف» يضع علامة على الأسلحة والتشطيبات في الموسوعة فقط، والتي يحسبها تبويب الإكمال. لا يمنحها لأحد: لامتلاك التشطيبات، فعّل «كل تشطيب على الأسلحة التي لديهم».",
 "Make added weapon variants equippable ({0})": "اجعل متغيرات الأسلحة المضافة قابلة للتجهيز ({0})",
 "Leave the weapon variants as they are": "اترك متغيرات الأسلحة كما هي",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "هل تريد التراجع عن كل التعديلات المحفوظة في هذا الحفظ؟ سيعود كما كان عندما فتحته.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "زر «تجاهل» في الأسفل يلغي ما لم يُحفظ بعد. للتراجع عن التعديلات المحفوظة، اضغط على «التراجع عن هذه التعديلات» في الأسفل.",
 "Added. When you save, it is in this garage:": "تمت الإضافة. عند الحفظ ستكون في هذا المرآب:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "لا يعرف Save Garage ما بداخل هذا الزي. اختر زيًا آخر."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "لا يعرف Save Garage ما بداخل هذا الزي. اختر زيًا آخر.",
+"There was no room for {0} of these clothes.": "لم يكن هناك مكان لعدد {0} من هذه الملابس.",
+"All the others were added.": "أُضيفت كل البقية.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "لا يمكن للشخصية أن تملك إلا عددًا محدودًا من الأشياء، لذا هذا طبيعي في حفظ يحتوي على الكثير.",
+"Nothing is broken.": "لا يوجد أي عطل."
 }

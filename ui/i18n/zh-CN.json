@@ -2491,7 +2491,6 @@
 "An outfit you saved in the game": "你在游戏中保存的服装",
 "Holds": "当前：",
 "What to do with this outfit slot": "如何处理此服装槽位",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "有 {0} 件服装放不下：库存快满了，所以 Save Garage 只添加了 {0} 个栏位内能放下的数量。",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "标记为已发现只会在图鉴中勾选武器和涂装，完成度标签页会计入。它不会把它们给任何人：要拥有涂装，请打开“已有武器的所有涂装”。",
 "Make added weapon variants equippable ({0})": "让添加的武器变体可以装备（{0}）",
 "Leave the weapon variants as they are": "保持武器变体不变",
@@ -13028,5 +13027,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "要撤销保存到此存档的所有修改吗？它会恢复到你打开时的样子。",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "底部的“放弃”会撤回还没保存的修改。要撤销已保存的修改，请按底部的“撤销这些修改”。",
 "Added. When you save, it is in this garage:": "已添加。保存后，它会在这个车库里：",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage 不清楚那套服装里有什么。请选另一套。"
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage 不清楚那套服装里有什么。请选另一套。",
+"There was no room for {0} of these clothes.": "这些衣服中有 {0} 件放不下了。",
+"All the others were added.": "其余的都已添加。",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "一个角色能拥有的物品数量有限，所以在东西很多的存档里这很正常。",
+"Nothing is broken.": "没有任何损坏。"
 }

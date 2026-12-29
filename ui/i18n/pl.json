@@ -2489,7 +2489,6 @@
 "An outfit you saved in the game": "Strój zapisany przez ciebie w grze",
 "Holds": "Zawiera",
 "What to do with this outfit slot": "Co zrobić z tym miejscem na strój",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "{0} ubrań się nie zmieściło: ekwipunek jest prawie pełny, więc Save Garage dodał tyle, ile mieści się w {0} miejscach.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "Oznaczenie jako odkryte tylko odhacza bronie i wykończenia w kompendium, które liczy karta Ukończenie. Nikomu ich nie daje: aby je mieć, włącz „Wszystkie wykończenia posiadanych broni”.",
 "Make added weapon variants equippable ({0})": "Pozwól wyposażyć dodane warianty broni ({0})",
 "Leave the weapon variants as they are": "Zostaw warianty broni bez zmian",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Cofnąć wszystkie zmiany zapisane w tym zapisie? Wróci do stanu z chwili otwarcia.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "„Odrzuć” na dole cofa to, co nie jest jeszcze zapisane. Aby cofnąć zapisane zmiany, naciśnij na dole „Cofnij te zmiany”.",
 "Added. When you save, it is in this garage:": "Dodano. Po zapisaniu będzie w tym garażu:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage nie wie, co jest w tym stroju. Wybierz inny."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage nie wie, co jest w tym stroju. Wybierz inny.",
+"There was no room for {0} of these clothes.": "Zabrakło miejsca na {0} z tych ubrań.",
+"All the others were added.": "Wszystkie pozostałe zostały dodane.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "Postać może mieć tylko ograniczoną liczbę rzeczy, więc przy pełnym zapisie to normalne.",
+"Nothing is broken.": "Nic się nie zepsuło."
 }

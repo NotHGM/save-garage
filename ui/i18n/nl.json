@@ -2489,7 +2489,6 @@
 "An outfit you saved in the game": "Een outfit die je in de game hebt opgeslagen",
 "Holds": "Bevat",
 "What to do with this outfit slot": "Wat er met deze outfitplek moet gebeuren",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "{0} kledingstukken pasten niet: de inventaris is bijna vol, dus Save Garage heeft er zoveel toegevoegd als binnen {0} plaatsen passen.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "Als ontdekt markeren vinkt de wapens en afwerkingen alleen af in het compendium, dat het tabblad Voltooiing telt. Het geeft ze aan niemand: zet „Elke afwerking voor de wapens die ze hebben” aan om de afwerkingen te bezitten.",
 "Make added weapon variants equippable ({0})": "Toegevoegde wapenvarianten uitrustbaar maken ({0})",
 "Leave the weapon variants as they are": "De wapenvarianten laten zoals ze zijn",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Alle wijzigingen die in deze save zijn opgeslagen ongedaan maken? Hij wordt weer zoals toen je hem opende.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Met Weggooien onderaan haal je weg wat nog niet is opgeslagen. Druk onderaan op “Deze wijzigingen ongedaan maken” om opgeslagen wijzigingen terug te draaien.",
 "Added. When you save, it is in this garage:": "Toegevoegd. Na het opslaan staat hij in deze garage:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage weet niet wat er in die outfit zit. Kies een andere."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage weet niet wat er in die outfit zit. Kies een andere.",
+"There was no room for {0} of these clothes.": "Er was geen plek voor {0} van deze kledingstukken.",
+"All the others were added.": "Alle andere zijn toegevoegd.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "Een personage kan maar een beperkt aantal spullen hebben, dus dit is normaal in een volle save.",
+"Nothing is broken.": "Er is niets kapot."
 }

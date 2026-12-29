@@ -2489,7 +2489,6 @@
 "An outfit you saved in the game": "Un atuendo que guardaste en el juego",
 "Holds": "Contiene",
 "What to do with this outfit slot": "Qué hacer con este hueco de atuendo",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "{0} prendas no cupieron: el inventario está casi lleno, así que Save Garage añadió todas las que caben dentro de {0} espacios.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "Marcarlos como descubiertos solo los tacha en el compendio, que cuenta la pestaña Completado. No se los da a nadie: para tener los acabados, activa «Todos los acabados de las armas que tienen».",
 "Make added weapon variants equippable ({0})": "Hacer equipables las variantes de armas añadidas ({0})",
 "Leave the weapon variants as they are": "Dejar las variantes de armas como están",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "¿Deshacer todos los cambios guardados en esta partida? Vuelve a estar como cuando la abriste.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "«Descartar», abajo, quita lo que aún no está guardado. Para deshacer cambios ya guardados, pulsa «Deshacer estos cambios» abajo.",
 "Added. When you save, it is in this garage:": "Añadido. Cuando guardes, estará en este garaje:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage no sabe qué hay en ese conjunto. Elige otro."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage no sabe qué hay en ese conjunto. Elige otro.",
+"There was no room for {0} of these clothes.": "No había sitio para {0} de estas prendas.",
+"All the others were added.": "Las demás se han añadido.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "Un personaje solo puede tener cierta cantidad de cosas, así que es normal en una partida con mucho dentro.",
+"Nothing is broken.": "No hay nada roto."
 }

@@ -2489,7 +2489,6 @@
 "An outfit you saved in the game": "Un outfit che hai salvato nel gioco",
 "Holds": "Contiene",
 "What to do with this outfit slot": "Cosa fare con questo slot per gli outfit",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "{0} capi non ci stavano: l’inventario è quasi pieno, quindi Save Garage ne ha aggiunti quanti ne entrano in {0} slot.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "Segnarli come scoperti spunta soltanto armi e finiture nel compendio, che la scheda Completamento conta. Non li dà a nessuno: per possedere le finiture, attiva «Tutte le finiture sulle armi possedute».",
 "Make added weapon variants equippable ({0})": "Rendi equipaggiabili le varianti d’arma aggiunte ({0})",
 "Leave the weapon variants as they are": "Lascia le varianti d’arma come sono",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Annullare tutte le modifiche salvate in questo salvataggio? Torna com’era quando l’hai aperto.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Scarta, in basso, annulla quello che non è ancora salvato. Per annullare le modifiche già salvate, premi “Annulla queste modifiche” in basso.",
 "Added. When you save, it is in this garage:": "Aggiunto. Quando salvi, sarà in questo garage:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage non sa cosa c’è in quell’outfit. Scegline un altro."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage non sa cosa c’è in quell’outfit. Scegline un altro.",
+"There was no room for {0} of these clothes.": "Non c’era posto per {0} di questi vestiti.",
+"All the others were added.": "Tutti gli altri sono stati aggiunti.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "Un personaggio può possedere solo un certo numero di cose, quindi è normale in un salvataggio pieno.",
+"Nothing is broken.": "Non c’è niente di rotto."
 }

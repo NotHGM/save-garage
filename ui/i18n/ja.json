@@ -2489,7 +2489,6 @@
 "An outfit you saved in the game": "ゲーム内で保存した衣装",
 "Holds": "現在の衣装：",
 "What to do with this outfit slot": "この衣装スロットをどうするか",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "{0} 着の服が入りきりませんでした。インベントリがほぼ満杯のため、Save Garage は {0} スロットに収まるだけ追加しました。",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "発見済みにすると、図鑑で武器と仕上げにチェックが付くだけです（達成率タブで数えられます）。誰にも与えられません。仕上げを所持するには「持っている武器のすべての仕上げ」をオンにしてください。",
 "Make added weapon variants equippable ({0})": "追加した武器バリエーションを装備可能にする（{0}）",
 "Leave the weapon variants as they are": "武器バリエーションをそのままにする",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "このセーブに保存した編集をすべて元に戻しますか？開いたときの状態に戻ります。",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "まだ保存していない変更は、下の「破棄」で取り消せます。保存した編集を元に戻すには、下の「この編集を元に戻す」を押してください。",
 "Added. When you save, it is in this garage:": "追加しました。保存すると、このガレージに入ります：",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "この服装の中身は Save Garage にはわかりません。別の服装を選んでください。"
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "この服装の中身は Save Garage にはわかりません。別の服装を選んでください。",
+"There was no room for {0} of these clothes.": "これらの服のうち{0}着は入る場所がありませんでした。",
+"All the others were added.": "残りはすべて追加しました。",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "キャラクターが持てる数には限りがあるので、持ち物の多いセーブでは普通のことです。",
+"Nothing is broken.": "何も壊れていません。"
 }

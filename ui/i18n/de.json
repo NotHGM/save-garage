@@ -2490,7 +2490,6 @@
 "An outfit you saved in the game": "Ein Outfit, das du im Spiel gespeichert hast",
 "Holds": "Enthält",
 "What to do with this outfit slot": "Was mit diesem Outfitplatz geschehen soll",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "{0} Kleidungsstücke passten nicht mehr: Das Inventar ist fast voll, daher hat Save Garage so viele hinzugefügt, wie in {0} Plätze passen.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "Als entdeckt markieren hakt die Waffen und Lackierungen nur im Kompendium ab, das der Tab Komplettierung zählt. Es gibt sie niemandem: Damit sie dir gehören, schalte „Jede Lackierung für die vorhandenen Waffen“ ein.",
 "Make added weapon variants equippable ({0})": "Hinzugefügte Waffenvarianten ausrüstbar machen ({0})",
 "Leave the weapon variants as they are": "Waffenvarianten so lassen, wie sie sind",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Alle in diesem Spielstand gespeicherten Änderungen rückgängig machen? Er wird wieder so, wie er beim Öffnen war.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "„Verwerfen“ unten nimmt zurück, was noch nicht gespeichert ist. Um gespeicherte Änderungen zurückzunehmen, drücke unten „Diese Änderungen rückgängig machen“.",
 "Added. When you save, it is in this garage:": "Hinzugefügt. Wenn du speicherst, steht es in dieser Garage:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage weiß nicht, was in diesem Outfit steckt. Wähle ein anderes."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage weiß nicht, was in diesem Outfit steckt. Wähle ein anderes.",
+"There was no room for {0} of these clothes.": "Für {0} dieser Kleidungsstücke war kein Platz.",
+"All the others were added.": "Alle anderen wurden hinzugefügt.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "Eine Figur kann nur eine begrenzte Zahl an Sachen besitzen, das ist bei einem vollen Spielstand also normal.",
+"Nothing is broken.": "Es ist nichts kaputt."
 }

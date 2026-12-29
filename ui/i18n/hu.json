@@ -2490,7 +2490,6 @@
 "An outfit you saved in the game": "A játékban elmentett öltözéked",
 "Holds": "Tartalmazza",
 "What to do with this outfit slot": "Mi történjen ezzel az öltözékhellyel?",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "{0} ruhadarab nem fért be: a leltár majdnem megtelt, ezért a Save Garage csak annyit adott hozzá, amennyi a {0} helyre befért.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "A felfedezettként megjelölés csak a fegyvereket pipálja ki, és teljesíti a kompendium megfelelő elemeit, amelyeket a Teljesség lap számol. Nem adja oda őket senkinek: a festések birtoklásához kapcsold be az „Összes festés” opciót az érintett fegyvereken.",
 "Make added weapon variants equippable ({0})": "A hozzáadott fegyverváltozatok felszerelhetővé tétele ({0})",
 "Leave the weapon variants as they are": "A fegyverváltozatok maradjanak a jelenlegi állapotukban",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Visszavonod az ebbe a mentésbe elmentett összes módosítást? Olyan lesz, mint amikor megnyitottad.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "A lenti Elvetés gomb visszavonja azt, ami még nincs elmentve. A már elmentett módosításokhoz nyomd meg lent ezt: „Ezeknek a módosításoknak a visszavonása”.",
 "Added. When you save, it is in this garage:": "Hozzáadva. Mentés után ebben a garázsban lesz:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "A Save Garage nem tudja, mi van ebben az öltözékben. Válassz másikat."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "A Save Garage nem tudja, mi van ebben az öltözékben. Válassz másikat.",
+"There was no room for {0} of these clothes.": "{0} ruhának már nem volt hely.",
+"All the others were added.": "Az összes többi bekerült.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "Egy karakternek csak korlátozott számú holmija lehet, ezért ez egy tele mentésnél normális.",
+"Nothing is broken.": "Semmi sem romlott el."
 }

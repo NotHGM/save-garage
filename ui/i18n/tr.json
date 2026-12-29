@@ -2490,7 +2490,6 @@
 "An outfit you saved in the game": "Oyunda kaydettiğiniz bir kıyafet",
 "Holds": "İçerir",
 "What to do with this outfit slot": "Bu kıyafet yuvasıyla ne yapılacağı",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "{0} giysi sığmadı: envanter neredeyse dolu, bu yüzden Save Garage {0} yuvaya sığdığı kadarını ekledi.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "Bunları keşfedilmiş olarak işaretlemek yalnızca kompendiyumdaki silahları ve kaplamaları işaretler; Tamamlanma sekmesi bunları sayar. Bunları kimseye vermez: kaplamalara sahip olmak için sahip oldukları silahlarda Her kaplama seçeneğini açın.",
 "Make added weapon variants equippable ({0})": "Eklenen silah varyantlarını kuşanılabilir yap ({0})",
 "Leave the weapon variants as they are": "Silah varyantlarını olduğu gibi bırak",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Bu kayda kaydedilen tüm düzenlemeler geri alınsın mı? Açtığın andaki haline döner.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Alttaki “At” düğmesi, henüz kaydedilmemiş olanları geri alır. Kaydedilmiş düzenlemeleri geri almak için alttaki “Bu düzenlemeleri geri al” düğmesine bas.",
 "Added. When you save, it is in this garage:": "Eklendi. Kaydettiğinde bu garajda olacak:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage bu kıyafetin içinde ne olduğunu bilmiyor. Başka birini seç."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage bu kıyafetin içinde ne olduğunu bilmiyor. Başka birini seç.",
+"There was no room for {0} of these clothes.": "Bu kıyafetlerden {0} tanesine yer yoktu.",
+"All the others were added.": "Diğerlerinin hepsi eklendi.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "Bir karakter yalnızca belirli sayıda eşyaya sahip olabilir, bu yüzden dolu bir kayıtta bu normaldir.",
+"Nothing is broken.": "Bozuk bir şey yok."
 }

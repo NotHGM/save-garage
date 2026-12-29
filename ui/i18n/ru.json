@@ -2489,7 +2489,6 @@
 "An outfit you saved in the game": "Наряд, который ты сохранил в игре",
 "Holds": "Содержит",
 "What to do with this outfit slot": "Что сделать с этим слотом нарядов",
-"{0} garments didn’t fit: the inventory is nearly full, so Save Garage added as many as fit within {0} slots.": "{0} предметов одежды не поместились: инвентарь почти заполнен, поэтому Save Garage добавил столько, сколько помещается в {0} слотов.",
 "Marking them as discovered only ticks the weapons and finishes off in the compendium, which the Completion tab counts. It doesn’t give them to anyone: to own the finishes, turn on Every finish on the guns they have.": "Отметка «обнаружено» лишь отмечает оружие и раскраски в справочнике, который учитывает вкладка «Прохождение». Она никому их не выдаёт: чтобы получить раскраски, включите «Все отделки для оружия, которое у них есть».",
 "Make added weapon variants equippable ({0})": "Сделать добавленные варианты оружия доступными для экипировки ({0})",
 "Leave the weapon variants as they are": "Оставить варианты оружия как есть",
@@ -13025,5 +13024,9 @@
 "Undo every edit saved to this save? It goes back to how it was when you opened it.": "Отменить все изменения, сохранённые в этом сохранении? Оно станет таким, каким было при открытии.",
 "Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Кнопка «Сбросить» внизу отменяет то, что ещё не сохранено. Чтобы отменить сохранённые изменения, нажмите внизу «Отменить эти изменения».",
 "Added. When you save, it is in this garage:": "Добавлено. После сохранения машина будет в этом гараже:",
-"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage не знает, что в этом наряде. Выберите другой."
+"Save Garage doesn’t know what is in that outfit. Pick another one.": "Save Garage не знает, что в этом наряде. Выберите другой.",
+"There was no room for {0} of these clothes.": "Для {0} из этих вещей не хватило места.",
+"All the others were added.": "Все остальные добавлены.",
+"A character can only own so many things, so this is normal in a save with a lot in it.": "Персонаж может иметь только ограниченное число вещей, поэтому в заполненном сохранении это нормально.",
+"Nothing is broken.": "Ничего не сломано."
 }
