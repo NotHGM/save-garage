@@ -99,5 +99,15 @@ class Kept(unittest.TestCase):
             self.assertFalse(A.Kept(f).save({}))
 
 
+class NicolesKidnappers(unittest.TestCase):
+    """GitHub #841: "Nicole Kidnap 1" was taken for a look of Nicole. They are three men (cs_nicole_kidnap1 to 3)."""
+    def test_named_after_what_they_are(self):
+        import charlooksnpc
+        rows = [r for r in charlooksnpc.LOOKS if r[0].startswith('nicole_kidnap')]
+        self.assertEqual([(r[2], r[4]) for r in rows], [('jason', 'Nicole’s Kidnapper %d' % n) for n in (1, 2, 3)])
+        for f in ('engine/charlooksnpc.py', 'engine/npcpiecedata.py', 'engine/npcweardata.py', 'ui/wardrobe/npc-names.json'):
+            self.assertNotIn('Nicole Kidnap', (Path(__file__).resolve().parents[1] / f).read_text('utf-8'), f)
+
+
 if __name__ == '__main__':
     unittest.main()

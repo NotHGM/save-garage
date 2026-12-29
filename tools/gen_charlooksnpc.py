@@ -321,7 +321,8 @@ NAMES = (('Tattoo Par Lour Casual', 'Tattoo Artist'),
          ('Shopkeeper Car Sale Slow', 'Shopkeeper Car Sales Low'),
          ('Air Boat Driver', 'Airboat Driver'),
          ('Gen Mech', 'Garage Mechanic'),
-         ('Sarasunisexsalon', "Sara’s Unisex Salon"))
+         ('Sarasunisexsalon', "Sara’s Unisex Salon"),
+         ('Nicole Kidnap', "Nicole’s Kidnapper"))                     # GitHub #841: three men, taken for looks of Nicole
 
 
 def tidy(display):
