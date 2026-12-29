@@ -19,8 +19,9 @@ WHAT IT WRITES ({'season': one of SEASONS})
   season again changes nothing.
 
 TESTED: on an Xbox Series X the game went back to autumn in a finished save where only the season was changed (#695).
+On a PS5 a save in the middle of chapter 4 set to winter and to spring showed no change (axii169, #922).
 The story step b1392fe7, open in such a save (tag 98175b29), sets it; safehouse.py's restore of Jason's house closes that
-step, so the season may stay with both. That pair is NOT TESTED, and neither is a save in the middle of the story.
+step, so the season may stay with both. That pair is NOT TESTED.
 """
 import json
 

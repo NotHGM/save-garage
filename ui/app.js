@@ -31138,7 +31138,7 @@
   // The pick goes in draftOf(file).world.season as the id of one of the seasons the game itself writes.
   function seasonField(s) {
     const N = S.world[s.file].season, d = draftOf(s.file).world, at = id => N.seasons.find(x => x.id === id)?.label || '';
-    const help = 'The save keeps a season next to the clock, and the game changes it as the story goes on. The weather is picked from it, and the light and colours should follow. This only changes the season: the clock, the date, the story and the weather of the moment stay the same. Experimental: on an Xbox Series X the game went back to autumn in a finished save. It may stay if you restore Jason’s house too, but nobody has tried that yet. Keep a copy of your save.';
+    const help = 'The save keeps a season next to the clock, and the game changes it as the story goes on. The weather is picked from it, and the light and colours should follow. This only changes the season: the clock, the date, the story and the weather of the moment stay the same. Experimental: on an Xbox Series X the game went back to autumn in a finished save. On a PS5 a player in chapter 4 saw no change either. It may stay if you restore Jason’s house too, but nobody has tried that yet. Keep a copy of your save.';
     let ctl;
     if (!N || N.problem) ctl = `<span class="note">${esc(N?.problem ? ERR['save_' + N.problem] || ERR.save_layout_changed : 'This part of the save can’t be read yet.')}</span>`;
     else if (d.season) ctl = pp3Waiting(`<span>Season picked:</span> <b>${esc(at(d.season))}</b>.`, 'data-act="world-undo" data-what="season"');
