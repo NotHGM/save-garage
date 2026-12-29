@@ -12617,5 +12617,12 @@
 "This isn’t tested on PS5 and Xbox yet.": "لم يُختبر هذا على PS5 وXbox بعد.",
 "There are ramps at these places already.": "توجد منحدرات في هذه الأماكن بالفعل.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves، فقط إذا ضغطت على «نسخ احتياطي إلى GarlicSaves»:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "ملفات الحفظ الأصلية المقفلة لذلك التنزيل. تبقى هذه النسخة في حسابك على GarlicSaves كنسخة احتياطية.",
+"Pending deposits": "الإيداعات المعلقة",
+"From": "من",
+"Description": "الوصف",
+"Amount": "المبلغ",
+"Unknown payer": "دافع غير معروف",
+"Added by Save Garage": "أضافه Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "الإيداعات الموجودة في هذا الحفظ الآن، الأحدث أولًا. يمثل الرمز اسمًا لا يعرفه Save Garage بعد."
 }

@@ -12617,5 +12617,12 @@
 "This isn’t tested on PS5 and Xbox yet.": "Ezt PS5-ön és Xboxon még nem tesztelték.",
 "There are ramps at these places already.": "Ezeken a helyeken már vannak rámpák.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, csak ha a „Biztonsági mentés a GarlicSavesre” gombra kattintasz:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "az adott letöltés eredeti, zárolt mentései. Ez a másolat biztonsági másolatként a GarlicSaves-fiókodban marad.",
+"Pending deposits": "Függő befizetések",
+"From": "Feladó",
+"Description": "Leírás",
+"Amount": "Összeg",
+"Unknown payer": "Ismeretlen fizető",
+"Added by Save Garage": "A Save Garage adta hozzá",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "A mentésben most lévő befizetések, a legújabbal kezdve. A kód olyan nevet jelöl, amelyet a Save Garage még nem ismer."
 }

@@ -12617,5 +12617,12 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5とXboxではまだ試していません。",
 "There are ramps at these places already.": "これらの場所にはもうランプがあります。",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves（「GarlicSavesにバックアップ」を押した場合のみ）：",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。"
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "そのダウンロードの、ロックされた元のセーブデータ。このコピーはバックアップとしてあなたのGarlicSavesアカウントに残ります。",
+"Pending deposits": "保留中の入金",
+"From": "送金元",
+"Description": "説明",
+"Amount": "金額",
+"Unknown payer": "不明な支払人",
+"Added by Save Garage": "Save Garageが追加",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "このセーブに今ある入金を新しい順に表示します。コードはSave Garageがまだ知らない名前を表します。"
 }

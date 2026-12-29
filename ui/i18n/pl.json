@@ -12617,5 +12617,12 @@
 "This isn’t tested on PS5 and Xbox yet.": "Na PS5 i Xboksie jeszcze tego nie sprawdzono.",
 "There are ramps at these places already.": "W tych miejscach już stoją rampy.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, tylko jeśli klikniesz „Utwórz kopię w GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "oryginalne, zablokowane zapisy z tego pobrania. Ta kopia zostaje na twoim koncie GarlicSaves jako kopia zapasowa."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "oryginalne, zablokowane zapisy z tego pobrania. Ta kopia zostaje na twoim koncie GarlicSaves jako kopia zapasowa.",
+"Pending deposits": "Oczekujące wpłaty",
+"From": "Od",
+"Description": "Opis",
+"Amount": "Kwota",
+"Unknown payer": "Nieznany płatnik",
+"Added by Save Garage": "Dodane przez Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Wpłaty, które ten zapis ma teraz, od najnowszej. Kod oznacza nazwę, której Save Garage jeszcze nie zna."
 }

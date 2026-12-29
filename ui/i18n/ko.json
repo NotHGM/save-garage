@@ -12617,5 +12617,12 @@
 "This isn’t tested on PS5 and Xbox yet.": "PS5와 Xbox에서는 아직 테스트하지 않았습니다.",
 "There are ramps at these places already.": "이 자리에는 이미 램프가 있습니다.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, “GarlicSaves에 백업”을 눌렀을 때만:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "그 다운로드의 잠긴 원래 세이브. 이 사본은 백업으로 당신의 GarlicSaves 계정에 남아요.",
+"Pending deposits": "대기 중인 입금",
+"From": "보낸 사람",
+"Description": "설명",
+"Amount": "금액",
+"Unknown payer": "알 수 없는 지급인",
+"Added by Save Garage": "Save Garage가 추가함",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "이 저장에 지금 있는 입금을 최신순으로 보여 줍니다. 코드는 Save Garage가 아직 모르는 이름을 나타냅니다."
 }

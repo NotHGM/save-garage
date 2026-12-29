@@ -12617,5 +12617,12 @@
 "This isn’t tested on PS5 and Xbox yet.": "Điều này chưa được thử trên PS5 và Xbox.",
 "There are ramps at these places already.": "Những chỗ này đã có dốc rồi.",
 "GarlicSaves, only if you press Back up to GarlicSaves:": "GarlicSaves, chỉ khi bạn nhấn “Sao lưu lên GarlicSaves”:",
-"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng."
+"the original, locked saves of that download. This copy stays in your GarlicSaves account as a backup.": "các bản lưu gốc, còn khóa, của lần tải đó. Bản sao này ở lại trong tài khoản GarlicSaves của bạn để dự phòng.",
+"Pending deposits": "Khoản gửi đang chờ",
+"From": "Từ",
+"Description": "Mô tả",
+"Amount": "Số tiền",
+"Unknown payer": "Người trả không rõ",
+"Added by Save Garage": "Do Save Garage thêm",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Các khoản gửi bản lưu này đang có, mới nhất trước. Mã thay cho tên mà Save Garage chưa biết."
 }
