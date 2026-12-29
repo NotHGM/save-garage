@@ -580,6 +580,42 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
   await ctx.close();
 }
 
+// The Wardrobe controls share the title row on desktop until they run into its buttons or labels.
+{
+  const { ctx, pg } = await newPage({ width: 1440, size: '150' });
+  await pg.goto(FIXTURE);
+  await pg.addStyleTag({ url: new URL('../../ui/redesign/wardrobe.css', FIXTURE).href });
+  await pg.evaluate(async () => {
+    document.body.innerHTML = `<div class="wds"><header class="wds-top"><button class="wds-x">×</button>
+      <h2>Wardrobe</h2><p class="wds-save">Evening at the marina</p><button class="wds-done">Done</button>
+      </header><div class="wdx-root"></div></div>`;
+    localStorage.setItem('sg-wdx-prefs', JSON.stringify({ quick: true }));
+    const wardrobe = await import('../../ui/wardrobe/index.js');
+    await wardrobe.mount(document.querySelector('.wdx-root'), { studio: true, demo: true, who: () => 'lucia' });
+    await document.fonts.ready;
+  });
+  out.wardrobeBar = [];
+  for (const [width, size, dir] of [[1440, '150', 'ltr'], [1440, '150', 'rtl'], [1280, '200', 'rtl'], [1920, '100', 'ltr']]) {
+    await pg.setViewportSize({ width, height: 900 });
+    await pg.evaluate(([size, dir]) => {
+      document.documentElement.dir = dir;
+      window.SGAppearance.chooseSize(size);
+    }, [size, dir]);
+    await settle(pg);
+    out.wardrobeBar.push(await pg.evaluate(() => {
+      const bar = document.querySelector('.wdx-bar').getBoundingClientRect();
+      const labels = [...document.querySelectorAll('.wds-top > *')].map(e => e.getBoundingClientRect());
+      const overlap = labels.some(r => r.left < bar.right && r.right > bar.left && r.top < bar.bottom && r.bottom > bar.top);
+      const reachable = ['.wds-done', '.wdx-more-b'].every(sel => {
+        const el = document.querySelector(sel), r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      });
+      return { overlap, reachable, below: bar.top >= labels[0].bottom };
+    }));
+  }
+  await ctx.close();
+}
+
 // A populated outfit slot includes a picture, an edit action and a replacement
 // menu. An empty slot does not reproduce the collapsed name column (#690).
 {

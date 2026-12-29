@@ -1268,6 +1268,22 @@ export async function mount(root, host = {}) {
     me.offs.push(() => mo.disconnect(), () => root.removeEventListener('focusin', onFocusIn), () => { if (me.roveT) cancelAnimationFrame(me.roveT); });
     roveAll(me);
   }
+  // The studio centres the controls between the title and Done. Compare horizontal bounds only,
+  // so moving the controls down a row doesn't itself change the decision.
+  const title = host.studio && root.parentElement?.querySelector('.wds-top'), bar = ctx.region('bar');
+  if (title && bar && typeof ResizeObserver === 'function') {
+    const ends = [...title.children];
+    const ro = new ResizeObserver(() => {
+      const b = bar.getBoundingClientRect();
+      const crowded = ends.some(el => {
+        const r = el.getBoundingClientRect();
+        return r.width && r.left < b.right + 8 && r.right > b.left - 8;
+      });
+      root.classList.toggle('wdx-bar-below', crowded);
+    });
+    for (const el of [title, bar, ...ends]) ro.observe(el);
+    me.offs.push(() => { ro.disconnect(); root.classList.remove('wdx-bar-below'); });
+  }
   // the footer's height for the Wearing strip, which sticks just above it (shell.css --wdx-foot-h)
   const foot = q(ctx, '.wdx-foot');
   if (foot && sh && typeof ResizeObserver === 'function') {
