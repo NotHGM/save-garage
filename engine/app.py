@@ -3912,6 +3912,7 @@ def copy_to_user(sess, lib, entry_id, target):
     root_manifest = Path(lib) / 'Transfer-Metadata' / 'manifest.json'
     doc = json.loads(root_manifest.read_text('utf-8'))
     entry = doc[str(entry_id)]
+    entry = dict(entry, files=save_rows(entry['files']))
     owner, title = STATE['user']['id'], STATE['title']
     src_dir = Path(lib) / 'Saves' / owner / title
     sources = [src_dir / it['file'] for it in entry['files']]
@@ -5984,14 +5985,23 @@ def put_back_save(name, selection_id):
 
 def send_assets(sess, lib, entry_id, up):
     """The transfer library job_upload sends from: lib, or without the saves taken out of the send-back
-    (removedsaves.send_library, a copy at upload/send-lib)."""
-    out = removedsaves.names(sess)
+    (removedsaves.send_library, a copy at upload/send-lib). Save Garage's own notes (OWN_NOTES) never go either."""
+    try:
+        rows = json.loads((Path(lib) / 'Transfer-Metadata' / 'manifest.json').read_text('utf-8'))[str(entry_id)]['files']
+        notes = {r['file'] for r in rows} & OWN_NOTES
+    except (OSError, ValueError, KeyError, TypeError):
+        notes = set()                           # the transfer's own checks say what is wrong with it
+    out = removedsaves.names(sess) | notes
     if not out:
         return lib
     try:
         assets, left = removedsaves.send_library(lib, entry_id, out, Path(up) / 'send-lib')
     except removedsaves.Refused as e:
         raise Fail(e.code, e.detail)
+    if notes:
+        log('Left out of this send-back: %s. They are notes of Save Garage that were on the PS5 beside the saves, not saves.'
+            % ', '.join(sorted(notes)))
+        left = [n for n in left if n not in notes]
     if left:
         log('Left out of this send-back, as you chose: %s. The PS5 gets the other saves; delete the GTA VI save on the '
             'PS5 first, as always, so the save left out isn\'t kept there.' % ', '.join(left))
@@ -8008,6 +8018,17 @@ def transfer_file(name):
     return isinstance(name, str) and re.fullmatch(r'(?:sdimg_[A-Za-z0-9_]+|sce_bu_[A-Za-z0-9_.-]+\.bin)', name) is not None
 
 
+# Save Garage's own notes beside a download's original copies. A PS5 whose GTA VI save was put back from that whole
+# folder with another tool holds them beside its saves, and lists them in the next download (yanq177, Discord #support,
+# 29 Dec 2026: every send stopped with incomplete_backup). They are no part of a save, so nothing checks or sends them.
+OWN_NOTES = frozenset(('download.json', 'hashes.json', 'sizes.json'))
+
+
+def save_rows(rows):
+    """A transfer list's files without OWN_NOTES."""
+    return [r for r in rows if r['file'] not in OWN_NOTES]
+
+
 def transfer_files(folder):
     return sorted(p for p in folder.iterdir() if transfer_file(p.name) and p.is_file())
 
@@ -8053,6 +8074,7 @@ def restore_cloud_copy(session, entry_id, user, title, account, files, bundle, w
         if source.is_file() and not source.is_symlink():
             shutil.copyfile(source, local_meta / name)
     entry = json.loads((meta / 'manifest.json').read_text('utf-8'))[str(entry_id)]
+    entry = dict(entry, files=save_rows(entry['files']))
     names = {f.name for f in files}
     for item in entry['files']:
         if item['file'] not in names:
@@ -8137,7 +8159,7 @@ def backup_problem(sess, user, title, entry_id, polling=False, originals_only=Fa
     downloaded, and how (its size or its contents, the original's copy or the working one), or '' when all of it does."""
     try:
         manifest = json.loads((sess / 'lib/Transfer-Metadata/manifest.json').read_text('utf-8'))
-        rows = manifest[str(entry_id)]['files']
+        rows = save_rows(manifest[str(entry_id)]['files'])
         names = {r['file'] for r in rows}
         if not rows or len(names) != len(rows) or not all(transfer_file(n) for n in names):
             listed = [str(r['file'])[:80] for r in rows]
@@ -9055,7 +9077,7 @@ def copy_ready(sess, target):
         m = json.loads((sess / 'copies' / target / 'copy.json').read_text('utf-8'))
         doc = json.loads((lib / 'Transfer-Metadata' / 'manifest.json').read_text('utf-8'))
         rows = doc[str(STATE['entryId'])]['files']
-        if not rows or m.get('source') != [r['sha256'] for r in rows] or str(m.get('entry')) not in doc:
+        if not rows or m.get('source') != [r['sha256'] for r in save_rows(rows)] or str(m.get('entry')) not in doc:
             return False
         return m.get('account') == sfo_account_of(lib / 'Transfer-Metadata' / 'metadata.db', target)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, sqlite3.Error, Fail):
@@ -9113,7 +9135,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     if target and target.lower() != str(user['id']).lower():
         entry_id, user = copy_to_user(sess, lib, entry_id, target.lower())
     assets = send_assets(sess, lib, entry_id, up)   # 1.60.1: without the saves the player took out
-    if overwrite and assets != lib:
+    if overwrite and removedsaves.names(sess):
         log('Try replacing without deleting is on: a save taken out of this send may stay on the PS5. Delete the GTA VI save on '
             'the PS5 first to be sure it goes.')
     run_tool(['poc.dt_metadata', '--output', str(up / 'generated-metadata.db'), '--user-id', user['id'], '--assets', str(assets),

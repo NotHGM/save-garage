@@ -170,6 +170,49 @@ class SendLibrary(unittest.TestCase):
         self.assertEqual(cm.exception.code, 'remove_last_save')
 
 
+class SaveGaragesOwnNotes(unittest.TestCase):
+    """1.71.0 (yanq177, Discord #support): a PS5 held download.json, hashes.json and sizes.json beside its saves, so every
+    send stopped with incomplete_backup: "the download's list of 8 files can't be used: ... other names: download.json,
+    hashes.json, sizes.json". They are Save Garage's own notes: not a reason to stop, and never sent."""
+    NOTES = ['download.json', 'hashes.json', 'sizes.json']
+
+    def setUp(self):
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        self.sess = Path(td.name) / '20261229-160000'
+        with patch.object(sys.modules[__name__], 'FILES', FILES + self.NOTES):
+            self.lib = make_lib(self.sess)
+        orig = self.sess / 'orig'
+        orig.mkdir()
+        for f in FILES:
+            shutil.copyfile(self.lib / 'Saves' / OWNER / TITLE / f, orig / f)
+        self.before = tree_digest(self.lib)
+
+    def test_the_backup_check_passes(self):
+        self.assertEqual(app.backup_problem(self.sess, OWNER, TITLE, ENTRY), '')
+        (self.lib / 'Saves' / OWNER / TITLE / S1).write_bytes(b'bad')        # the saves are still checked
+        self.assertIn(S1, app.backup_problem(self.sess, OWNER, TITLE, ENTRY))
+
+    def test_another_unknown_file_still_stops(self):
+        with patch.object(app, 'OWN_NOTES', frozenset(self.NOTES[1:])):
+            self.assertIn('other names: download.json', app.backup_problem(self.sess, OWNER, TITLE, ENTRY))
+
+    def test_they_are_not_sent(self):
+        dest = app.send_assets(self.sess, self.lib, ENTRY, self.sess / 'upload')
+        self.assertNotEqual(dest, self.lib)
+        _, entry = dt_metadata.load_manifest(dest, ENTRY)
+        self.assertEqual([it['file'] for it in entry['files']], FILES)
+        for f in FILES:
+            self.assertEqual((dest / 'Saves' / OWNER / TITLE / f).read_bytes(), (self.lib / 'Saves' / OWNER / TITLE / f).read_bytes())
+        self.assertEqual(tree_digest(self.lib), self.before)
+
+    def test_a_save_taken_out_stays_out_too(self):
+        R.remove(self.sess, S2, [S1, S2, S3, AUTO])
+        dest = app.send_assets(self.sess, self.lib, ENTRY, self.sess / 'upload')
+        _, entry = dt_metadata.load_manifest(dest, ENTRY)
+        self.assertEqual([it['file'] for it in entry['files']], [PLAYER, S1, S3, AUTO])
+
+
 class InTheApp(unittest.TestCase):
     """remove_save, put_back_save, the state, a download opened again, Undo all edits and the send-back."""
 
