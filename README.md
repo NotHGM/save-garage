@@ -38,6 +38,7 @@ been tested, and it backs up your original save before anything changes.
 |---|---|
 | **PS5** | No jailbreak, nothing installed on the console. Your PS5 sends the save to your computer through its own Data Transfer feature, [GarlicSaves](https://garlicsaves.com) decrypts it, you edit it, and the PS5 takes it back the same way. A jailbroken PS5 can also [do the save work itself](#use-your-own-jailbroken-ps5). |
 | **Xbox Series X\|S** | Windows only: Save Garage downloads your GTA VI cloud save through the Xbox app on your PC, you edit it, and it sends the edited save back to Xbox cloud storage, which syncs it to the console. Tested on Xbox by players. See [Xbox cloud saves on Windows](#xbox-cloud-saves-on-windows). |
+| **PC (Tequila and VODKA)** | Experimental: Save Garage finds the saves on your computer, and one button puts an edited save back. See [Play on a PC](#play-on-a-pc-experimental). |
 | **VIctory and Whiplash** | Experimental: open, edit and write back their story saves, or move a save to a PS5. See [Other platforms](#other-platforms-experimental). |
 | **Runs on** | **Windows 10 and 11** (desktop app installer, or a zip that opens in your browser), **macOS** (desktop app, notarised by Apple, or a zip), **Linux** (x86-64). |
 | **Languages** | 17: English, Deutsch, Nederlands, Français, Español, Português (Brasil), Italiano, Polski, Русский, العربية, 日本語, 한국어, 中文（简体）, from 1.57.0 Türkçe, from 1.59.1 繁體中文, Tiếng Việt, and from 1.70.0 Magyar. |
@@ -60,7 +61,7 @@ been tested, and it backs up your original save before anything changes.
   **[Feature overview](#feature-overview)** (what Save Garage can do, and where) · [Play as Mandy, Vicki and other characters](#play-as-mandy-vicki-and-other-characters-in-gta-6) ·
   [Before you start](#before-you-start) · [How to use it](#how-to-use-it)
 - **In detail:** [What you can change](#what-you-can-change) · [Vehicles](#vehicles) ·
-  [Car Editor Studio](#car-editor-studio-experimental) · [Map builder](#map-builder-experimental) · [Other platforms](#other-platforms-experimental) ·
+  [Car Editor Studio](#car-editor-studio-experimental) · [Map builder](#map-builder-experimental) · [Play on a PC](#play-on-a-pc-experimental) · [Other platforms](#other-platforms-experimental) ·
   [Screenshots and recordings](#screenshots-and-recordings)
 - **Privacy and updates:** [Safety and security](#safety-and-security) · [What leaves your computer](#what-leaves-your-computer) ·
   [Signing in to GarlicSaves](#signing-in-to-garlicsaves) · [Use your own jailbroken PS5](#use-your-own-jailbroken-ps5) ·
@@ -292,6 +293,7 @@ has been tested on a console yet, so keep a backup and start with a small build.
 |---|---|
 | PS5 | Download and send back through the console's own Data Transfer. No jailbreak. [How to use it](#how-to-use-it). |
 | Xbox Series X\|S | Through the Xbox app on Windows. [Xbox cloud saves](#xbox-cloud-saves-on-windows). |
+| Play on a PC *(experimental)* | Finds the saves of Tequila and VODKA on your computer, and puts an edited one back with one button. [Play on a PC](#play-on-a-pc-experimental). |
 | Other platforms *(experimental)* | VIctory, Whiplash and VODKA saves, and moving a save between platforms. [Other platforms](#other-platforms-experimental). |
 | **Open a save on this computer** | Also a save somebody sent you. **Export this save** writes it out again. |
 | **Copy to other saves** | The same edits for your other saves. |
@@ -694,6 +696,26 @@ out of the car's record; an add without a plate keeps the build's word, as befor
 tracker, and
 **Remove tracker** takes one out of a parked car that has one, which a PS5 test showed lets a mod shop take the car.
 
+## Play on a PC (experimental)
+
+If you play GTA VI on this computer with **Tequila** or **VODKA**, you need no console, no pairing and no sign-in. It
+works on Windows and Linux. Nobody has tested it with Tequila yet, so please tell us how it goes.
+
+1. **Pick a save.** Open Save Garage and press **PC** (or **I play on a PC**). It finds the game and shows your saves, the
+   newest first. The first time, press **Get ready** once: it downloads the small key file that opens the game's saves.
+   Then press **Change this save**.
+2. **Change it**, and press **Save edits**.
+3. **Put it back.** Close the game and press **Put it in Tequila's saves**. While the game still runs, the button waits for
+   it. Then start the game: **Continue** for the Autosave, **Load Game** for any other save.
+
+- **Changed your mind?** **Put my old save back** brings back the save you had before. Save Garage keeps a copy of every save
+  it replaces.
+- **Your save isn't in the list?** Press **My save isn't here**, then **Choose the folder**, and choose the folder the game's
+  launcher is in.
+- **More than one player in Tequila?** Everybody's saves are in the list, with the player's name.
+
+Save Garage has nothing to do with these PC versions of the game and doesn't include them or link to them.
+
 ## Other platforms (experimental)
 
 Save Garage also opens GTA VI story saves from an **Xbox Series**, **VIctory** and **Whiplash**, edits them in every
@@ -719,9 +741,8 @@ Transfer haven't been tested yet.
   the VIctory zip); or just the slot's folder, for either. For an Xbox, the edited Save Game Data and Save Game Header
   files, for PC builds; to put an edited save back on the console itself, use **Back to an Xbox** below. In the Mac
   desktop app up to 1.53.1 these downloads do nothing: see [Troubleshooting](#troubleshooting) for the way round it.
-- **VODKA on this PC (Windows and Linux, experimental):** if VODKA is on this computer, Save Garage finds its saves, and puts an
-  edited save back as a new version while VODKA is closed. It keeps a copy of the save it replaces. A PS5 save can go
-  into VODKA the same way.
+- **Tequila and VODKA on this PC (Windows and Linux, experimental):** see [Play on a PC](#play-on-a-pc-experimental) below. A
+  PS5 save can go into them the same way.
 - **Back to an Xbox (Windows, tested by players):** saving back to an Xbox works on Windows. Tested on
   Xbox by players, not by us: LotteWS on an Xbox Series X ([#120](https://github.com/NotHGM/save-garage/pull/120)),
   NeoK182, jays8043, Bruh Momentum, иииии on an Xbox Series X, mezy on an Xbox Series S and others (see below). On Windows: on the **Connect** step,

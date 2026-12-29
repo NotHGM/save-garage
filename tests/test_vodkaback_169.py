@@ -34,8 +34,8 @@ console.log(JSON.stringify(r));""" % code))
         self.assertGreaterEqual(APP.count(LINE), 2)            # the bar and the note that the edits are saved
         bar = APP.index("st.localEdit && !isDirty && vodkaSave()")
         self.assertLess(bar, APP.index('Not in your game yet. Export the file, or get it ready to send to the PS5.'))
-        self.assertIn('data-act="vodka-goto"', APP[bar:bar + 1200])
-        self.assertIn("if (a === 'vodka-goto') { vodkaGoto(); return; }", APP)
+        self.assertIn("${pcPutButton('local')}", APP[bar:bar + 1200])       # 1.71.0: the button itself, no way round
+        self.assertIn("if (a === 'pc-put') { vodkaPut(); return; }", APP)
         go = APP[APP.index('function vodkaGoto()'):APP.index('async function vodkaOpen(b)')]
         self.assertIn("platState('local').dest = 'vodka'", go)
 

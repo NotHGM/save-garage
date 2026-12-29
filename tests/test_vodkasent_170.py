@@ -14,7 +14,7 @@ SENT = 'A player sent VODKA saves to a normal PS5 with Data Transfer, and they l
 
 class VodkaSent(unittest.TestCase):
     def test_the_tag_depends_on_the_platform(self):
-        self.assertIn("const platRisk = p => riskTag(p === 'vodka' ? 'vodka' : 'platform');", APP)
+        self.assertIn("const platRisk = p => riskTag(p === 'vodka' ? pcPort() : 'platform');", APP)
         for use in ('platRisk(from)', 'platRisk(src)'):
             self.assertIn(use, APP)
         self.assertNotRegex(APP, r"otherPlatform\((src|from)\)[^?]{0,20}\? riskTag\('platform'\)")

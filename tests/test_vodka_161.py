@@ -94,21 +94,27 @@ class Detect(unittest.TestCase):
             (appdata / 'app.skuza.vodka' / 'launcher-config.json').write_bytes(b'\xef\xbb\xbf' + json.dumps(cfg).encode())
             env = {'APPDATA': str(appdata), 'LOCALAPPDATA': str(local), 'LARP_DATA_DIR': str(pathlib.Path(t, 'env'))}
             got = V.candidates(env, 'windows')
-            self.assertEqual(got, [(str(pathlib.Path(t, 'env')), 'env'),
-                                   (str(pathlib.Path(t, 'D', 'vodka-data')), 'launcher'),
-                                   (str(game / 'data'), 'launcher'),
-                                   (str(appdata / 'app.skuza.vodka' / 'data'), 'launcher'),
-                                   (str(local / 'larp' / 'data'), 'runtime')])
+            # 1.71.0: each place with whose it is; Tequila's own (test_tequila_171) come before VODKA's
+            self.assertEqual([c for c in got if c[2] == 'vodka'],
+                             [(str(pathlib.Path(t, 'env')), 'env', 'vodka'),
+                              (str(pathlib.Path(t, 'D', 'vodka-data')), 'launcher', 'vodka'),
+                              (str(game / 'data'), 'launcher', 'vodka'),
+                              (str(appdata / 'app.skuza.vodka' / 'data'), 'launcher', 'vodka'),
+                              (str(local / 'larp' / 'data'), 'runtime', 'vodka')])
             # no launcher config, no LARP_DATA_DIR: the launcher's default, then vodka.exe's own
-            self.assertEqual(V.candidates({'APPDATA': str(pathlib.Path(t, 'x')), 'LOCALAPPDATA': str(local)}, 'windows'),
-                             [(str(pathlib.Path(t, 'x', 'app.skuza.vodka', 'data')), 'launcher'),
-                              (str(local / 'larp' / 'data'), 'runtime')])
+            self.assertEqual([c for c in V.candidates({'APPDATA': str(pathlib.Path(t, 'x')), 'LOCALAPPDATA': str(local)}, 'windows')
+                              if c[2] == 'vodka'],
+                             [(str(pathlib.Path(t, 'x', 'app.skuza.vodka', 'data')), 'launcher', 'vodka'),
+                              (str(local / 'larp' / 'data'), 'runtime', 'vodka')])
 
     def test_linux_places_from_the_wrapper(self):
-        self.assertEqual(V.candidates({'HOME': '/home/p'}, 'linux'), [('/home/p/.local/share/vodka/data', 'linux')])
-        self.assertEqual(V.candidates({'HOME': '/home/p', 'XDG_DATA_HOME': '/xdg', 'LARP_LINUX_DATA': '/games/saves',
-                                       'LARP_DATA_DIR': 'Z:\\not\\linux'}, 'linux'),
-                         [('/games/saves', 'env'), ('/xdg/vodka/data', 'linux'), ('/home/p/.local/share/vodka/data', 'linux')])
+        def vodkas(env):
+            return [c for c in V.candidates(env, 'linux') if c[2] == 'vodka']
+        self.assertEqual(vodkas({'HOME': '/home/p'}), [('/home/p/.local/share/vodka/data', 'linux', 'vodka')])
+        self.assertEqual(vodkas({'HOME': '/home/p', 'XDG_DATA_HOME': '/xdg', 'LARP_LINUX_DATA': '/games/saves',
+                                 'LARP_DATA_DIR': 'Z:\\not\\linux'}),
+                         [('/games/saves', 'env', 'vodka'), ('/xdg/vodka/data', 'linux', 'vodka'),
+                          ('/home/p/.local/share/vodka/data', 'linux', 'vodka')])
         self.assertEqual(V.candidates({'HOME': '/home/p'}, 'other'), [])
 
     def test_a_broken_launcher_config_is_left_out(self):
@@ -116,7 +122,7 @@ class Detect(unittest.TestCase):
             d = pathlib.Path(t, 'app.skuza.vodka')
             d.mkdir()
             (d / 'launcher-config.json').write_text('{not json', 'utf-8')
-            self.assertEqual(V.candidates({'APPDATA': t}, 'windows'), [(str(d / 'data'), 'launcher')])
+            self.assertEqual([c for c in V.candidates({'APPDATA': t}, 'windows') if c[2] == 'vodka'], [(str(d / 'data'), 'launcher', 'vodka')])
 
     def test_the_folder_chosen_at_any_level(self):
         with TemporaryDirectory() as t:
@@ -367,8 +373,8 @@ class VodkaApi(unittest.TestCase):
         self.vdata = pathlib.Path(self.tmp.name, 'vodka-home', 'data')
         self.a3 = xbox_save()
         self.prov = make_vodka(self.vdata, {'SARC0003': self.a3})
-        for p in (patch.object(V, 'candidates', return_value=[(str(self.vdata), 'launcher')]),
-                  patch.object(V, 'running', return_value=False),
+        for p in (patch.object(V, 'candidates', return_value=[(str(self.vdata), 'launcher', 'vodka')]),
+                  patch.object(V, 'running_port', return_value=False),
                   patch.object(V, 'system_name', return_value='windows')):
             p.start()
             self.addCleanup(p.stop)
@@ -439,7 +445,7 @@ class VodkaApi(unittest.TestCase):
     def test_running_refuses(self):
         self.with_keys()
         st = self.vopen()
-        with patch.object(V, 'running', return_value=True):
+        with patch.object(V, 'running_port', return_value='vodka'):
             code, r = self.call('POST', '/api/vodka/write', {'selectionId': st['selectionId'], 'root': str(self.vdata)})
         self.assertEqual((code, r['error']), (409, 'vodka_running'))
         self.assertEqual(V.read_slot(self.vdata, USER + '/' + SCID, 'SARC0003')[0], self.a3)
@@ -529,11 +535,12 @@ RISK = 'Experimental: tested with VODKA by a player'
 class Page(unittest.TestCase):
     def test_connect_offers_vodka_beside_the_consoles(self):
         local = re.search(r"const pcLocalChoice = \(\) => (.*?)` : '';", JS, re.S).group(1)
-        self.assertIn('${localFold()}${vodkaChoice()}</div>', local)            # Choose your console, Windows
+        self.assertIn('${localFold()}</div>', local)
+        self.assertIn('platformChoiceHTML(pcLocalChoice(), vodkaChoice())', JS)   # Choose your console, Windows: a card
         ps = between('  function viewPSConnect() {', '\n  }\n')
-        self.assertIn('${localFold()}${vodkaConnect()}</div>', ps)                # Find your PS5, Windows and Linux
+        self.assertIn('${localFold()}${vodkaConnect(true)}</div>', ps)                # Find your PS5, Windows and Linux
         self.assertIn("const vodkaHere = () => onThisComputer() && vodka?.supported === true;", JS)
-        self.assertIn("if (a === 'vodka-pick') { findGo({open: 'vodka'}); return; }", JS)
+        self.assertIn("if (a === 'vodka-pick') { pcOpen(); return; }", JS)
 
     def test_vodka_is_a_destination_for_a_file_and_a_download(self):
         self.assertIn("destPicks('local', ['ps5', 'xbox'], [...XBOX_FORMAT.filter(d => d !== 'xbox'), ...vodkaDests()])", JS)
@@ -545,7 +552,7 @@ class Page(unittest.TestCase):
 
     def test_find_a_feature(self):
         find = between('const FIND = [', '  // the problems players')
-        m = re.search(r"\['VODKA on this PC', \['Connect'\], '([^']*)', \{view: 'connect', open: 'vodka', find: 'VODKA on this PC'\}\]", find)
+        m = re.search(r"\['Play on a PC \(Tequila or VODKA\)', \['Connect'\], '([^']*)', \{view: 'connect', open: 'vodka'\}\]", find)
         self.assertTrue(m)
         for w in ('vodka', 'pc port', 'larp', 'pc save'):
             self.assertIn(w, m.group(1))
@@ -564,73 +571,100 @@ class Page(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
     def test_the_panels_render_and_every_text_is_translated(self):
-        block = between('  let vodka = null, vodkaAsked = false', '  // 1.61.x (importfind-161')
-        script = r"""let here = true, keys = true, busy = false;
-const onThisComputer = () => here, ic = n => '', esc = s => String(s ?? ''), T = s => s, running = () => busy;
-const keysReady = () => keys, keysBody = () => '', swap = () => {}, platRedraw = () => {}, platLoad = () => {}, renderMain = () => {}, $$ = () => [];
-const riskTag = r => r === 'vodka' ? '<span class="risk caution">""" + RISK + r"""</span>' : '';
-const slotText = s => s === 'SARC0015' ? 'Autosave' : 'Save ' + Number(s.slice(4));
-const missionName = s => String(s.subtitle).replace(/^\(Autosave\)\s*/, '');
-const problemCard = c => `<div class="pb-card">${c}</div>`, platErr = c => c;
-const S = {keep: {}, state: {platform: null}}, api = () => new Promise(() => {});
-""" + block + r"""
-const out = {};
-vodka = null; out.unknown = [vodkaChoice(), vodkaConnect(), vodkaFold()];
-const sv = (slot, title) => ({slot, title, provider: '0009000000000001/x', supported: true});
-vodka = {supported: true, system: 'windows', running: false, chosen: null, keys: true,
-         folders: [{path: 'C:\\Users\\p\\AppData\\Roaming\\app.skuza.vodka\\data', how: 'launcher', legacy: ['SARC0002'],
-                    saves: [sv('SARC0003', '(Test) Slam Dunk'), sv('SARC0015', '(Autosave) Gear Up')]}, {path: 'D:\\v\\data', how: 'chosen', saves: [], legacy: []}]};
-S.keep.vodka = true;
-out.choice = vodkaChoice(); out.connect = vodkaConnect();
-keys = false; vodka.running = true; vodka.chosen = 'D:\\v\\data'; vodkaErr = 'vodka_running'; out.body = vodkaBody(); keys = true;
-vodka.folders = []; vodka.running = false; vodkaErr = null; out.none = vodkaBody(); out.outNone = vodkaOut('local', {P: {}, slot: 'SARC0003'});
-vodka.folders = [{path: 'C:\\d', saves: [sv('SARC0003', 't')], legacy: []}];
-const o = {P: {result: null}, slot: 'SARC0003', slotPick: '<label>Save slot</label>', unsaved: '', keys: '', off: '', busy: false, err: ''};
-out.outHas = vodkaOut('local', o);
-out.outNew = vodkaOut('download', Object.assign({}, o, {slot: 'SARC0009'}));
-vodka.running = true; out.outRun = vodkaOut('local', o); vodka.running = false;
-o.P.result = {target: 'vodka', slot: 'SARC0003', version: 4, backup: 'C:\\SaveGarage\\vodka\\backups\\x'};
-out.outDone = vodkaOut('local', o);
-here = false; out.web = [vodkaChoice(), vodkaConnect(), vodkaFold(), vodkaDests().length];
-here = true; vodka = {supported: false, folders: []}; out.mac = [vodkaChoice(), vodkaConnect(), vodkaDests().length];
-console.log(JSON.stringify(out));"""
-        out = node(script)
-        self.assertEqual(out['unknown'], ['', '', ''])                          # nothing until the status says so
+        out = node(PANELS % "vodka")
+        self.assertEqual(out['unknown'], ['', '', '', 0])                       # nothing until the status says so
         self.assertIn('data-act="vodka-pick"', out['choice'])
-        self.assertIn('VODKA on this PC', out['choice'])
-        self.assertIn(RISK, out['choice'])
-        self.assertIn('data-keep="vodka" open', out['choice'])
-        for row in ('data-slot="SARC0003"', 'data-slot="SARC0015"'):
-            self.assertIn(row, out['choice'])
-        self.assertIn('data-root="C:\\Users\\p\\AppData\\Roaming\\app.skuza.vodka\\data"', out['choice'])
+        self.assertIn('Save Garage found VODKA on this computer.', out['choice'])
+        self.assertIn('data-act="vodka-pick"', out['found'])
+        self.assertEqual(out['connectFound'], '')                               # found: the card at the top says it already
         self.assertIn('data-act="vodka-pick"', out['connect'])
-        self.assertIn('VODKA is running.', out['body'])
-        self.assertIn('Opening a VODKA save needs the key file', out['body'])
-        self.assertRegex(out['body'], r'data-act="vodka-open"[^>]*disabled')    # no key file: Open waits
-        self.assertIn('<div class="pb-card">vodka_running</div>', out['body'])
-        self.assertIn('data-act="vodka-forget"', out['body'])
-        self.assertIn('data-form="vodka-folder"', out['none'])
-        self.assertIn('data-keep="vodkaFolder" open', out['none'])               # nothing found: the folder chooser is open
-        self.assertIn('placeholder="%APPDATA%', out['none'])
-        self.assertIn('choose VODKA’s save folder', out['outNone'])
+        # the list: the newest first, one button each, the first one the big one
+        self.assertLess(out['list'].index('data-slot="SARC0015"'), out['list'].index('data-slot="SARC0003"'))
+        self.assertEqual(out['list'].count('Change this save'), 2)
+        self.assertRegex(out['list'], r'class="btn primary" type="button" data-act="vodka-open"[^>]*data-slot="SARC0015"')
+        self.assertIn('data-root="C:\\Users\\p\\AppData\\Roaming\\app.skuza.vodka\\data"', out['list'])
+        self.assertIn('<div class="pb-card">vodka_damaged</div>', out['list'])
+        self.assertIn('data-act="vodka-forget"', out['list'])
+        # the key file missing: that alone, with one button
+        self.assertIn('data-act="keys-fetch"', out['keys'])
+        self.assertNotIn('data-act="vodka-open"', out['keys'])
+        # no save yet, and no game at all
+        self.assertIn('VODKA is on this computer, but there is no save yet.', out['noSave'])
+        self.assertIn('Save Garage can’t find your game on this computer.', out['none'])
+        for k in ('noSave', 'none'):
+            self.assertIn('data-act="pc-browse"', out[k])
+            self.assertIn('data-form="vodka-folder"', out[k])
+        self.assertIn('data-act="pc-browse"', out['outNone'])
         self.assertIn('This replaces the save in that slot.', out['outHas'])
         self.assertIn('That slot is empty in VODKA', out['outNew'])
         self.assertRegex(out['outHas'], r'data-act="vodka-write" data-where="local"\s*>')
         self.assertRegex(out['outRun'], r'data-act="vodka-write" data-where="local" disabled')
         self.assertIn('The save is in VODKA’s saves.', out['outDone'])
+        # the Edit step: one button puts it back; it waits while the game runs; then what to do in the game
+        self.assertIn('First press Save edits', out['putDirty'])
+        self.assertNotIn('data-act="pc-put"', out['putDirty'])
+        self.assertRegex(out['put'], r'data-act="pc-put"\s*>')
+        self.assertNotIn('data-act="pc-put"', out['putRun'])
+        self.assertIn('Close VODKA first', out['putRun'])
+        self.assertIn('Choose Load Game, not Continue, and pick this save:', out['done'])
+        self.assertIn('data-act="pc-undo"', out['done'])
+        self.assertIn('Choose Continue. It loads the Autosave.', out['doneAuto'])
+        self.assertIn('Your old save is back in VODKA’s saves.', out['undone'])
+        self.assertNotIn('data-act="pc-undo"', out['undone'])
         self.assertEqual(out['web'], ['', '', '', 0])                             # the website: none of it
-        self.assertEqual(out['mac'], ['', '', 0])                                 # where VODKA doesn't run
+        self.assertEqual(out['mac'], ['', '', '', 0])                             # where VODKA doesn't run
         seen = set()
-        for k in ('choice', 'body', 'none', 'outNone', 'outHas', 'outNew', 'outRun', 'outDone'):
-            for t in texts(out[k]):
+        for k, html in out.items():
+            for t in texts(html) if isinstance(html, str) else ():
                 if t.startswith(('Save ', 'Autosave')) and len(t) < 12 or t.startswith('vodka_'):
                     continue                                                      # slot names (elsewhere), the stub's code
                 seen.add(t)
-        self.assertGreater(len(seen), 30)
+        self.assertGreater(len(seen), 45)
         for t in sorted(seen):
             self.assertNotIn('—', t)
             for lang, d in LANGS.items():
-                self.assertTrue(d.get(t) and (d[t] != t or t == 'VODKA'), (lang, t))
+                self.assertTrue(d.get(t) and (d[t] != t or t in ('VODKA', 'Start VODKA.')), (lang, t))      # Start: Dutch too
+
+
+# the page's own functions with the rest of the app stood in for; %s: whose folder it is (test_tequila_171 too)
+PANELS = r"""let here = true, keys = true, busy = false, edited = false, returnFile = null;
+const localStorage = {getItem: () => null, setItem() {}, removeItem() {}}, document = {hidden: true}, setInterval = () => {};
+const onThisComputer = () => here, ic = n => '', esc = s => String(s ?? ''), T = s => s, running = () => busy, saved = () => '';
+const keysReady = () => keys, keysBody = () => '', swap = () => {}, platRedraw = () => {}, platLoad = () => {}, renderMain = () => {}, $$ = () => [];
+const riskTag = r => '<span class="risk caution">' + (r === 'vodka' ? 'Experimental: tested with VODKA by a player' : 'Experimental: not tested with Tequila yet') + '</span>';
+const slotText = s => s === 'SARC0015' ? 'Autosave' : 'Save ' + Number(s.slice(4)), slotLine = () => '', dirty = () => edited;
+const missionName = s => String(s.subtitle).replace(/^\(Autosave\)\s*/, '');
+const problemCard = c => `<div class="pb-card">${c}</div>`, platErr = c => c;
+const S = {keep: {}, state: {platform: null}}, api = () => new Promise(() => {}), PS = {};
+const platState = w => PS[w] || (PS[w] = {});
+""" + between('  let vodka = null, vodkaAsked = false', '  // 1.61.x (importfind-161').replace('%', '%%') + r"""
+const port = '%s', out = {};
+S.pc = port === 'tequila';
+vodka = null; out.unknown = [vodkaChoice(), vodkaConnect(), pcFoundCard(), vodkaDests().length];
+const sv = (slot, title, time) => ({slot, title, time, provider: '0009000000000001/x', supported: true});
+vodka = {supported: true, system: 'windows', running: false, chosen: null, keys: true, here: [port],
+         folders: [{path: 'C:\\Users\\p\\AppData\\Roaming\\app.skuza.vodka\\data', how: 'launcher', port, legacy: ['SARC0002'],
+                    saves: [sv('SARC0003', '(Test) Slam Dunk', 1), sv('SARC0015', '(Autosave) Gear Up', 2)]}, {path: 'D:\\v\\data', how: 'chosen', port, saves: [], legacy: []}]};
+out.choice = vodkaChoice(); out.found = pcFoundCard(); out.connectFound = vodkaConnect(true); out.page = viewPC();
+vodka.chosen = 'D:\\v\\data'; vodkaErr = 'vodka_damaged'; out.list = vodkaBody(); vodkaErr = null; vodka.chosen = null;
+keys = false; out.keys = vodkaBody(); keys = true;
+const folders = vodka.folders;
+vodka.folders = [{path: 'C:\\d', port, saves: [], legacy: ['SARC0002']}]; out.noSave = vodkaBody();
+vodka.folders = []; vodka.here = []; out.none = vodkaBody(); out.outNone = vodkaOut('local', {P: {}, slot: 'SARC0003'}); out.connect = vodkaConnect(true);
+vodka.here = [port]; vodka.folders = [{path: 'C:\\d', port, saves: [sv('SARC0003', 't')], legacy: []}];
+const o = {P: {result: null}, slot: 'SARC0003', slotPick: '<label>Save slot</label>', unsaved: '', keys: '', off: '', busy: false, err: ''};
+out.outHas = vodkaOut('local', o);
+out.outNew = vodkaOut('download', Object.assign({}, o, {slot: 'SARC0009'}));
+vodka.running = true; vodka.runningPort = port; out.outRun = vodkaOut('local', o); out.putRun = pcOut({}); vodka.running = false;
+out.put = pcOut({}); edited = true; out.putDirty = pcOut({}); edited = false;
+o.P.result = {target: 'vodka', slot: 'SARC0003', version: 4, backup: 'C:\\SaveGarage\\vodka\\backups\\x'};
+out.outDone = vodkaOut('local', o);
+PS.local = {result: o.P.result}; out.done = pcOut({});
+PS.local = {result: Object.assign({}, o.P.result, {slot: 'SARC0015'})}; out.doneAuto = pcOut({});
+PS.local = {result: Object.assign({}, o.P.result, {undone: true})}; out.undone = pcOut({});
+here = false; out.web = [vodkaChoice(), vodkaConnect(), pcFoundCard(), vodkaDests().length];
+here = true; vodka = {supported: false, folders: []}; out.mac = [vodkaChoice(), vodkaConnect(), pcFoundCard(), vodkaDests().length];
+console.log(JSON.stringify(out));"""
 
 
 if __name__ == '__main__':

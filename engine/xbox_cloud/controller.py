@@ -64,6 +64,19 @@ def open_in_file_manager(path):
     subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def folder_script(title):
+    """The PowerShell script of a folder window (see Controller._ask_backup_dir): the folder chosen on stdout, or
+    nothing. title is one of Save Garage's own texts, never anything a player typed."""
+    return ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
+            "Add-Type -AssemblyName System.Windows.Forms; "
+            "$owner=New-Object System.Windows.Forms.Form; $owner.StartPosition='Manual'; "
+            "$owner.Left=-32000; $owner.Top=-32000; $owner.Width=1; $owner.Height=1; "
+            "$owner.ShowInTaskbar=$false; $owner.TopMost=$true; $owner.Show() | Out-Null; $owner.Activate(); "
+            "$d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description='" + title.replace("'", "''") + "'; "
+            "$r=$d.ShowDialog($owner); $owner.Close(); "
+            "if($r -eq 'OK'){[Console]::Write($d.SelectedPath)}")
+
+
 class Controller:
     def __init__(self, app):
         self.app = app
@@ -817,14 +830,7 @@ class Controller:
         in the same process (so it shares Save Garage's elevation) to raise it to the foreground, the way the page's own
         choosers get a front-most owned dialog from the app window (filepick), and turns a dialog that cannot be shown
         into a clear failure instead of a long hang."""
-        script = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
-                  "Add-Type -AssemblyName System.Windows.Forms; "
-                  "$owner=New-Object System.Windows.Forms.Form; $owner.StartPosition='Manual'; "
-                  "$owner.Left=-32000; $owner.Top=-32000; $owner.Width=1; $owner.Height=1; "
-                  "$owner.ShowInTaskbar=$false; $owner.TopMost=$true; $owner.Show() | Out-Null; $owner.Activate(); "
-                  "$d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description='Choose a backup directory'; "
-                  "$r=$d.ShowDialog($owner); $owner.Close(); "
-                  "if($r -eq 'OK'){[Console]::Write($d.SelectedPath)}")
+        script = folder_script('Choose a backup directory')
         from .native_bridge import powershell
         try:
             result = subprocess.run([powershell(), '-NoProfile', '-STA', '-Command', script],

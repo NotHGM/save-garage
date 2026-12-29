@@ -2991,7 +2991,7 @@ and ends before it, the header or index says more than the file has, or it is a 
 (`sdimg_SAVEDATASARC0001 (1)` is `sdimg_SAVEDATASARC0001`), and the page hands it to Open an encrypted save. Anything
 else stays `xbox_not_a_save`.
 
-## VODKA saves on this computer (experimental, not tested with VODKA by players yet)
+## Tequila and VODKA saves on this computer (experimental, not tested with Tequila yet)
 
 1.61.0. VODKA runs the Xbox Series build of GTA VI on a Windows PC (and, experimentally, on Linux through Wine or
 Proton). It keeps the game's saves as plain files, in the same layout as VIctory's (above), with nothing of its own
@@ -3001,6 +3001,10 @@ saves without changing anything, opens one in the editor as a file on this compu
 `"vodka"`), and writes a save back into a slot the way VODKA commits one. Every answer says `"experimental": true` and
 `"tested": false`. Windows and Linux only (`supported`), and, like `/api/xbox/`, this computer only (403 otherwise).
 
+1.71.0: Tequila is made from VODKA and keeps the saves the same way, in folders of its own, so everything below is true
+of both; the names `vodka` in the paths, codes and fields stay. `port` says whose folder one is (`"tequila"` or
+`"vodka"`), and the page shows that name.
+
 ```
 <data>/7952987A/saves/<user>/<config>/<container>~<hash>/v<N>/{0, 1, ..., blobs, manifest}
 ```
@@ -3008,8 +3012,11 @@ saves without changing anything, opens one in the editor as a file on this compu
 `<data>` is where VODKA keeps it, looked for in this order: `LARP_DATA_DIR`; the VODKA launcher's
 `%APPDATA%\app.skuza.vodka\launcher-config.json` (its `paths.dataDir`, then `data` in its `paths.gameDir`);
 `%APPDATA%\app.skuza.vodka\data`; `%LOCALAPPDATA%\larp\data` (the game runtime started without the launcher). On Linux:
-`LARP_LINUX_DATA` or an absolute `LARP_DATA_DIR`, `$XDG_DATA_HOME/vodka/data`, `~/.local/share/vodka/data`. A portable
-VODKA keeps `data` beside it: the player chooses that folder. `<user>` is `0009000000000001`, `<config>` any folder name
+`LARP_LINUX_DATA` or an absolute `LARP_DATA_DIR`, `$XDG_DATA_HOME/vodka/data`, `~/.local/share/vodka/data`. Tequila's are
+looked for the same way, before VODKA's: `%APPDATA%\app.tequila.launcher` and `tequila/data`. An unpacked (portable) one
+keeps its settings and `data` beside its launcher: a folder with `tequila` or `vodka` in its name that holds
+`tequila-launcher.exe` or `vodka-launcher.exe` is found in the user's own folders (Downloads, Desktop, Documents, Games)
+and at the top of the computer's own drives, one level further down as well; any other place the player chooses. `<user>` is `0009000000000001`, `<config>` any folder name
 (the game's service configuration as VODKA writes it). In a version, blob `i` is the file `i` (`0` Save Game Data,
 `1` Save Game Header), `blobs` the u32 count of blobs (VODKA's; a version without one still reads), and `manifest` the
 u32-length-prefixed container name, display name and blob names. A version reads when its manifest parses, the count
@@ -3021,16 +3028,27 @@ version that reads.
 "chosen" | "env" | "launcher" | "runtime" | "linux", "saves": [{"slot", "provider": "<user>/<config>", "folder",
 "version", "display", "blobs", "title", "time", "percent", "size", "supported", "why"}], "other": <non-story
 containers>, "legacy": [slots still in VODKA's older one-file-per-blob layout, which VODKA converts at its next
-start], "damaged": [containers whose versions don't read]}]}`. Only folders holding `7952987A/saves` are listed.
-`running` is whether VODKA's game (`vodka.exe`, or `larp.exe`) runs now (`tasklist` on Windows, `/proc` on Linux;
-`null` when that can't be told).
+start], "damaged": [containers whose versions don't read], "port", "inUse": <the game holds the folder now>}], "here":
+[the ports on this computer, with saves or not], "runningPort": "tequila" | "vodka" | null}`. A save of another of
+Tequila's players (`profiles.txt`, `profiles/<id>/saves`) has the player's name as `player`, and `provider` is
+`@<id>/<user>/<config>`. Only folders holding `7952987A/saves` are listed.
+`running` is whether the game (`tequila.exe`, `vodka.exe` or `larp.exe`) runs now (`tasklist` on Windows, `/proc` on
+Linux; `null` when that can't be told), or holds a folder: Tequila keeps `7952987A/playing` open for itself.
+
+`GET /api/vodka/running`: `{"running", "runningPort"}` alone, which the page asks again while it waits for the game to be
+closed.
 
 `POST /api/vodka/folder` `{"path": "<a folder>"}` keeps the folder the player chose, in the data folder's
 `vodka/folder.json`: VODKA's data folder, a folder with `data` in it, `7952987A`, `saves` or a folder inside it.
 `{"forget": true}` forgets it. Answers with the status. 409 `vodka_not_a_folder` when there is no `7952987A/saves` there.
+The folder a launcher is in is taken too: its settings say where the data is.
+
+`POST /api/vodka/browse` `{}` opens the computer's own folder window for it (Windows; on Linux with zenity or kdialog) and
+answers as `/api/vodka/folder` does, or with the status as it was when the player closes it. 409 `vodka_no_window` when
+the window can't be opened.
 
 `POST /api/vodka/open` `{"root": "<a folders[].path>", "provider", "slot"}` opens that save as a file on this computer
-(answers with the state, as `/api/platform/open` does). `platform.vodka` is `{"root", "provider", "slot", "version"}`,
+(answers with the state, as `/api/platform/open` does). `platform.vodka` is `{"root", "provider", "slot", "version", "port"}`,
 and the container is kept, so the save also goes to an Xbox or a PS5 through `/api/platform/export` as any other save
 from another platform does.
 
@@ -3058,7 +3076,11 @@ game lists), then:
 
 Answers `{"slot", "version", "previous", "provider", "folder", "backup", "title", "time", "new", "root", "source",
 "unchanged", "dated", "verified": true, "experimental": true, "tested": false}`. A write is never answered 200 unless step
-4 passed.
+4 passed. `port` says whose folder it went into.
+
+`POST /api/vodka/undo` `{"root", "provider", "slot"}` puts back the save the last write into that slot replaced, from the
+copy kept in step 2, as one more write (steps 1 to 4). Answers as a write does, with `"undone": true`. 409
+`vodka_no_copy` when Save Garage kept none.
 
 1.62.0 (vodkawrite-162): a write this computer refuses in VODKA's folder is one of `vodka_write_denied` (Windows refused
 it, `[WinError 5]`: a folder only an administrator may write, such as one under Program Files, or Controlled Folder

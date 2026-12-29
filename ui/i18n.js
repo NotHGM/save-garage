@@ -72,7 +72,9 @@
   const SEEN_MAX = 50000;
   function compile(dict) {
     exact = new Map(); tpls = []; seenOne.clear();
-    for (const [src, dst] of Object.entries(dict || {})) {
+    // a text about VODKA is one about Tequila as well (1.71.0, app.js VK): both names stay as they are in every language
+    const all = Object.entries(dict || {});
+    for (const [src, dst] of [...all, ...all.filter(([k, v]) => v && k.includes('VODKA') && !k.includes('Tequila')).map(kv => kv.map(x => x.replace(/VODKA/g, 'Tequila')))]) {
       if (!dst) continue;
       if (!/\{\d+\}/.test(src)) { exact.set(src, dst); continue; }
       const letters = src.replace(/\{\d+\}/g, '').replace(/[^A-Za-z]/g, '').length;

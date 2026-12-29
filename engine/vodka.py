@@ -2,8 +2,19 @@
 #
 # The folder layout and the way a version is committed follow VODKA (skuza-oss/vodka, GPL-3.0), read as documentation
 # only: crates/larp-hle/src/modules/xgamesave.rs and xgamesave/layout.rs, crates/larp-core/src/config.rs, the launcher's
-# config.rs and save_import.rs, and linux/README.md. No VODKA code is used or run. See docs/API.md, "VODKA saves".
-"""VODKA saves on this computer. EXPERIMENTAL: NOT TESTED WITH VODKA BY PLAYERS YET.
+# config.rs and save_import.rs, and linux/README.md. No VODKA code is used or run. See docs/API.md, "Tequila and VODKA saves".
+# Tequila (recompdev/tequila, GPL-3.0; 0.8.2) was read the same way: launcher/src-tauri (tauri.conf.json, main.rs,
+# config.rs, players.rs), native/docs/PC_SYSTEM.md, player/profiles.rs, apps/larp/src/native/saves.rs, linux/README.md.
+"""VODKA and Tequila saves on this computer. EXPERIMENTAL.
+
+TEQUILA (1.71.0) is made from VODKA and keeps the saves in the same files, so all below holds for it. What differs:
+  - its launcher's folder is %APPDATA%\\app.tequila.launcher (on Linux ~/.local/share/tequila/data), and its game is
+    tequila.exe. A launcher run from its own folder (tequila-portable.txt, vodka-portable.txt or launcher-config.json
+    beside it) keeps its settings and data there: the places people unpack it to are looked through for one;
+  - it may have several players (its F1 menu): <data>/7952987A/profiles.txt names them, and each but the first has a
+    saves folder of their own in <data>/7952987A/profiles/<id>. Their provider name starts with @<id>/ here;
+  - while its game runs it holds the file <data>/7952987A/playing open for itself alone (in_use()).
+Which of the two a folder is of, is its 'port' ('vodka' or 'tequila'): the page names it so.
 
 VODKA runs the Xbox Series build of GTA VI on a PC and keeps the game's saves as plain files, in the same layout as
 VIctory's XGameSave (platforms.py), with nothing of its own around them:
@@ -54,7 +65,15 @@ import xboxsave as X
 
 TITLE = P.TITLE_ID
 LAUNCHER_ID = 'app.skuza.vodka'                 # the launcher's Tauri identifier: %APPDATA%\app.skuza.vodka
-RUNTIME_EXES = ('vodka.exe', 'larp.exe')        # the game runtime (the launcher, vodka-launcher.exe, writes no save)
+LAUNCHERS = (('tequila', 'app.tequila.launcher', 'tequila-launcher.exe', 'tequila-portable.txt'),
+             ('vodka', LAUNCHER_ID, 'vodka-launcher.exe', 'vodka-portable.txt'))
+# the game runtime (the launchers, vodka-launcher.exe and tequila-launcher.exe, write no save) -> whose it is
+RUNTIMES = {'vodka.exe': 'vodka', 'larp.exe': 'vodka', 'tequila.exe': 'tequila'}
+RUNTIME_EXES = tuple(RUNTIMES)
+PROFILES = 'profiles'                           # Tequila's other players: 7952987A/profiles/<id>/saves
+PROFILE_RE = re.compile(r'p[0-9]{1,3}')
+LOOK_IN = ('', 'Downloads', 'Desktop', 'Documents', 'Games', 'OneDrive/Desktop', 'OneDrive/Documents')   # of the user's folder
+LOOK_MAX = 400                                  # entries looked at in one of those
 VERSION_RE = re.compile(r'v([1-9][0-9]{0,17})')
 FOLDER_RE = re.compile(r'(.+)~([0-9a-fA-F]{16})')
 COUNT = 'blobs'
@@ -67,7 +86,7 @@ NOWIN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
 class VodkaError(X.XboxSaveError):
-    """code: for the page to translate (docs/API.md, "VODKA saves"); detail: more, in English; info: what the page shows
+    """code: for the page to translate (docs/API.md, "Tequila and VODKA saves"); detail: more, in English; info: what the page shows
     with it (the folder written to, the version that doesn't read, the copy Save Garage kept), sent as error.vodka."""
 
     def __init__(self, code, detail='', info=None):
@@ -131,42 +150,134 @@ def launcher_config(path):
     return {k: paths[k] for k in ('dataDir', 'gameDir') if isinstance(paths.get(k), str) and paths[k].strip()}
 
 
+def _drives():
+    """The computer's own drives, never a network one (one that is away keeps a look at it waiting) or a disc."""
+    try:
+        import ctypes
+        kind = ctypes.windll.kernel32.GetDriveTypeW
+        return [d for d in (c + ':\\' for c in 'CDEFGHIJKLMNOPQRSTUVWXYZ') if kind(d) in (2, 3)]     # removable, fixed
+    except (ImportError, AttributeError, OSError):
+        return []
+
+
+_FOUND = {}                                     # what _unpacked() found for this computer, kept for a few seconds
+
+
+def _unpacked(env, system):
+    if env is not os.environ:
+        return _look(env, system)
+    at, got = _FOUND.get(system, (0, None))
+    if got is None or not 0 <= time.monotonic() - at < 10:
+        got = _look(env, system)
+        _FOUND[system] = (time.monotonic(), got)
+    return got
+
+
+def _look(env, system):
+    """Folders a player may have unpacked VODKA or Tequila to: one with their launcher in it, in the user's own folders
+    or at the top of a drive, or one level further down in a folder named after them. Names only, nothing is read."""
+    tops = []
+    home = (env.get('USERPROFILE') if system == 'windows' else env.get('HOME')) or ''
+    if home and os.path.isabs(home):
+        tops += [Path(home) / x if x else Path(home) for x in LOOK_IN]
+    if system == 'windows':
+        if env.get('LOCALAPPDATA'):
+            tops.append(Path(env['LOCALAPPDATA']))              # Tequila's installer puts it there
+        if env is os.environ:
+            tops += [Path(d) / x for d in _drives() for x in ('', 'Games')]
+    out = []
+
+    def folders(d):
+        try:
+            with os.scandir(d) as it:
+                return [Path(e.path) for _, e in zip(range(LOOK_MAX), it)
+                        if ('tequila' in e.name.lower() or 'vodka' in e.name.lower()) and e.is_dir(follow_symlinks=False)]
+        except OSError:
+            return []
+    for top in tops:
+        for d in folders(top):
+            for x in [d] + folders(d):
+                port = next((p for p, _, exe, _ in LAUNCHERS if (x / exe).is_file()), None)
+                if port:
+                    out.append((x, port))
+    return out
+
+
+def _launcher_places(base, port):
+    """Where a launcher whose own folder is base keeps the data: its settings' data folder, data in its game folder,
+    data beside them."""
+    out = []
+    cfg = launcher_config(base / 'launcher-config.json')
+    if cfg.get('dataDir'):
+        out.append((cfg['dataDir'], 'launcher', port))
+    if cfg.get('gameDir'):
+        out.append((str(Path(cfg['gameDir']) / 'data'), 'launcher', port))
+    out.append((str(base / 'data'), 'launcher', port))
+    return out
+
+
 def candidates(env=None, system=None):
-    """Where VODKA may keep its data folder on this computer, in the order VODKA itself looks: [(path, how)]. Only
-    folders that exist are VODKA's, and data_root() checks each."""
+    """Where VODKA and Tequila may keep their data folder on this computer: [(path, how, port)], Tequila's first (a
+    folder both use is named after the one still made). Only folders that exist count, and data_root() checks each."""
     env = os.environ if env is None else env
     system = system or system_name()
     get = lambda k: (env.get(k) or '').strip()
     out = []
     if system == 'windows':
         if get('LARP_DATA_DIR'):
-            out.append((get('LARP_DATA_DIR'), 'env'))
+            out.append((get('LARP_DATA_DIR'), 'env', port_of(get('LARP_DATA_DIR'))))
         if get('APPDATA'):
-            base = Path(get('APPDATA')) / LAUNCHER_ID
-            cfg = launcher_config(base / 'launcher-config.json')
-            if cfg.get('dataDir'):
-                out.append((cfg['dataDir'], 'launcher'))
-            if cfg.get('gameDir'):
-                out.append((str(Path(cfg['gameDir']) / 'data'), 'launcher'))
-            out.append((str(base / 'data'), 'launcher'))
+            for port, ident, _, _ in LAUNCHERS:
+                out += _launcher_places(Path(get('APPDATA')) / ident, port)
+        for d, port in _unpacked(env, system):
+            out += _launcher_places(d, port)
         if get('LOCALAPPDATA'):
-            out.append((str(Path(get('LOCALAPPDATA')) / 'larp' / 'data'), 'runtime'))
+            # their game started without a launcher: both use this one
+            only = {port for _, port in _unpacked(env, system)} | {
+                port for port, ident, _, _ in LAUNCHERS if get('APPDATA') and _plain_dir(Path(get('APPDATA')) / ident)}
+            out.append((str(Path(get('LOCALAPPDATA')) / 'larp' / 'data'), 'runtime', 'tequila' if only == {'tequila'} else 'vodka'))
     elif system == 'linux':
         for k in ('LARP_LINUX_DATA', 'LARP_DATA_DIR'):
             if get(k).startswith('/'):
-                out.append((get(k), 'env'))
-        xdg = get('XDG_DATA_HOME')
-        if xdg.startswith('/'):
-            out.append((str(Path(xdg) / 'vodka' / 'data'), 'linux'))
-        if get('HOME').startswith('/'):
-            out.append((str(Path(get('HOME')) / '.local' / 'share' / 'vodka' / 'data'), 'linux'))
+                out.append((get(k), 'env', port_of(get(k))))
+        for port, _, _, _ in LAUNCHERS:
+            if get('XDG_DATA_HOME').startswith('/'):
+                out.append((str(Path(get('XDG_DATA_HOME')) / port / 'data'), 'linux', port))
+            if get('HOME').startswith('/'):
+                out.append((str(Path(get('HOME')) / '.local' / 'share' / port / 'data'), 'linux', port))
     seen, uniq = set(), []
-    for p, how in out:
+    for p, how, port in out:
         key = os.path.normcase(os.path.abspath(p))
         if key not in seen:
             seen.add(key)
-            uniq.append((p, how))
+            uniq.append((p, how, port))
     return uniq
+
+
+def port_of(path):
+    """Whose data folder a folder the player named is: Tequila's when its path says so, or its programs are beside it."""
+    p = Path(path)
+    if 'tequila' in str(p).lower():
+        return 'tequila'
+    for d in (p, p.parent):
+        try:
+            if any((d / x).is_file() for x in ('tequila.exe', 'tequila-launcher.exe', 'tequila-portable.txt')):
+                return 'tequila'
+        except OSError:
+            pass
+    return 'vodka'
+
+
+def here(env=None, system=None):
+    """The ports that are on this computer, saves or not: ['tequila', 'vodka'], for the page to say what to do next."""
+    env = os.environ if env is None else env
+    system = system or system_name()
+    found = {port for _, port in _unpacked(env, system)}
+    for path, how, port in candidates(env, system):
+        base = Path(path).parent
+        if how in ('launcher', 'linux') and base.name.lower() in ('app.tequila.launcher', LAUNCHER_ID, 'tequila', 'vodka') and _plain_dir(base):
+            found.add(port)
+    return [p for p, *_ in LAUNCHERS if p in found]
 
 
 def data_root(chosen):
@@ -181,6 +292,8 @@ def data_root(chosen):
     except (OSError, ValueError, RuntimeError):
         return None
     tries = [chosen, _child(chosen, 'data')]
+    if _plain_dir(chosen):                            # the folder VODKA or Tequila was unpacked to: where its settings say
+        tries += [Path(p) for p, _, _ in _launcher_places(chosen, '') if os.path.isabs(p)]
     parts = [chosen] + list(chosen.parents)[:5]
     for p in parts:
         if p.name.lower() == TITLE.lower():
@@ -193,28 +306,53 @@ def data_root(chosen):
     return None
 
 
+def players(root):
+    """Tequila's players other than the first, whose saves are in folders of their own: {id: name}, as its
+    profiles.txt names them (id, colour and name on a line, tabs between)."""
+    title, out = _child(root, TITLE), {}
+    raw = _read_small(title / 'profiles.txt', MAX_MANIFEST) if (title / 'profiles.txt').is_file() else None
+    for line in (raw or b'').decode('utf-8', 'replace').splitlines():
+        part = line.split('\t', 2)
+        name = ''.join(c for c in part[2] if c.isprintable()).strip()[:16] if len(part) == 3 else ''
+        if name and PROFILE_RE.fullmatch(part[0].strip()):
+            out.setdefault(part[0].strip(), name)
+    return out
+
+
+def _saves_of(root, player=''):
+    return _child(_child(_child(root, TITLE), PROFILES) / player, 'saves') if player else saves_dir(root)
+
+
 def providers(root):
-    """The folders that hold containers: saves/<user>/<config>/, each plain."""
+    """The folders that hold containers: saves/<user>/<config>/, each plain, the first player's first."""
     out = []
-    s = saves_dir(root)
-    try:
-        users = sorted(os.scandir(s), key=lambda e: e.name)
-    except OSError:
-        return out
-    for u in users:
-        if not _plain_dir(u.path):
+    for player in [''] + sorted(players(root)):
+        s = _saves_of(root, player)
+        if player and not (_plain_dir(s) and _plain_dir(s.parent) and _plain_dir(s.parent.parent)):
             continue
         try:
-            for c in sorted(os.scandir(u.path), key=lambda e: e.name):
-                if _plain_dir(c.path):
-                    out.append(Path(c.path))
+            users = sorted(os.scandir(s), key=lambda e: e.name)
         except OSError:
             continue
+        for u in users:
+            if not _plain_dir(u.path):
+                continue
+            try:
+                for c in sorted(os.scandir(u.path), key=lambda e: e.name):
+                    if _plain_dir(c.path):
+                        out.append(Path(c.path))
+            except OSError:
+                continue
     return out
 
 
 def provider_rel(root, provider):
-    return '/'.join(Path(provider).relative_to(saves_dir(root)).parts)
+    """A provider folder's name here: <user>/<config>, with @<id>/ before it for another player of Tequila's."""
+    p = Path(provider)
+    try:
+        return '/'.join(p.relative_to(saves_dir(root)).parts)
+    except ValueError:
+        return '/'.join(('@' + p.parents[2].name,) + p.parts[-2:])
 
 
 def provider_at(root, rel):
@@ -310,8 +448,10 @@ def list_saves(root):
     """The story saves in a data folder, as the page lists them (docs/API.md): {'saves': [...], 'other': n,
     'legacy': [slots], 'damaged': [names]}. Read only: nothing is converted, pruned or removed."""
     saves, other, legacy, damaged = [], 0, [], []
+    names = players(root)
     for prov in providers(root):
         rel = provider_rel(root, prov)
+        player = names.get(rel[1:].split('/', 1)[0]) if rel.startswith('@') else None
         try:
             entries = sorted(os.scandir(prov), key=lambda e: e.name)
         except OSError:
@@ -336,7 +476,7 @@ def list_saves(root):
             if not P.STORY_RE.fullmatch(v['name']):
                 other += 1
                 continue
-            row = {'slot': v['name'], 'provider': rel, 'folder': e.name, 'version': v['number'], 'display': v['display'],
+            row = {'slot': v['name'], 'provider': rel, 'player': player, 'folder': e.name, 'version': v['number'], 'display': v['display'],
                    'blobs': v['blobs'], 'supported': False, 'why': None, 'title': None, 'time': None, 'percent': None}
             try:
                 data = blob(v, X.BLOB_DATA)
@@ -373,8 +513,8 @@ def read_slot(root, rel, slot):
 
 
 # ---------------------------------------------------------------- is the game running
-def running(system=None, proc='/proc'):
-    """True while VODKA's game runtime runs on this computer, False when it doesn't, None when that can't be told."""
+def running_port(system=None, proc='/proc'):
+    """Whose game runs on this computer: 'vodka' or 'tequila', False when neither does, None when that can't be told."""
     system = system or system_name()
     try:
         if system == 'windows':
@@ -384,7 +524,7 @@ def running(system=None, proc='/proc'):
             names = {line.split('","', 1)[0].strip('"').lower() for line in r.stdout.decode('utf-8', 'replace').splitlines() if line}
             if not names:                            # no process listed at all: the check told nothing
                 return None
-            return any(n in names for n in RUNTIME_EXES)
+            return next((port for n, port in RUNTIMES.items() if n in names), False)
         if system == 'linux':
             with os.scandir(proc) as it:
                 pids = [d.path for d in it if d.name.isdigit()]
@@ -398,12 +538,29 @@ def running(system=None, proc='/proc'):
                     continue
                 for a in args:                       # under Wine/Proton the exe is an argument, as a Windows or Linux path
                     base = a.decode('utf-8', 'replace').replace('\\', '/').rsplit('/', 1)[-1].lower()
-                    if base in RUNTIME_EXES:
-                        return True
+                    if base in RUNTIMES:
+                        return RUNTIMES[base]
             return False
     except (OSError, subprocess.SubprocessError, ValueError):
         return None
     return None
+
+
+def running(system=None, proc='/proc'):
+    """True while VODKA's or Tequila's game runtime runs on this computer, False when neither does, None when that can't
+    be told."""
+    got = running_port(system, proc)
+    return True if got else got
+
+
+def in_use(root):
+    """Whether Tequila's game holds this data folder now: it keeps 7952987A/playing open, shared with nobody, for as long
+    as it runs. Windows only; a file left behind by a crash opens and says nothing."""
+    try:
+        with open(_child(root, TITLE) / 'playing', 'rb'):
+            return False
+    except OSError as e:
+        return getattr(e, 'winerror', None) in WIN_IN_USE
 
 
 # ---------------------------------------------------------------- writing
@@ -617,6 +774,8 @@ def write_slot(root, rel, slot, asav, backup_root, is_running=None, now=None):
     if h.slot != slot:
         raise VodkaError('platform_slot_mismatch', 'the save is %s, the slot %s' % (h.slot, slot))
     state = running() if is_running is None else is_running
+    if state is False and in_use(root):
+        state = True
     if state is not False:                            # running, or it can't be told (the check failed): never write
         raise VodkaError('vodka_running', 'close VODKA first' if state else 'cannot tell whether VODKA runs')
     prov = provider_at(root, rel)
@@ -685,6 +844,17 @@ def write_slot(root, rel, slot, asav, backup_root, is_running=None, now=None):
     return {'slot': slot, 'version': number, 'previous': old['number'] if old else None, 'provider': rel,
             'folder': cdir.name, 'backup': str(saved) if saved else None, 'title': gh.title, 'time': gh.time,
             'new': old is None, 'running': state, 'sha256': hashlib.sha256(got).hexdigest(), 'verified': True}
+
+
+def undo(root, rel, slot, backup_root, is_running=None, now=None):
+    """Put the save back that the last write replaced (1.71.0): the newest copy Save Garage kept of this slot, as a new
+    version like any other write, which keeps a copy of what it replaces in turn. VodkaError when there is no copy."""
+    kept = latest_backup(backup_root, root, rel, slot)
+    v = complete(kept, kept.parent.name) if kept is not None else None
+    asav = blob(dict(v, dir=kept), X.BLOB_DATA) if v else None
+    if asav is None:
+        raise VodkaError('vodka_no_copy', slot)
+    return write_slot(root, rel, slot, asav, backup_root, is_running, now)
 
 
 def default_provider(root, slot):

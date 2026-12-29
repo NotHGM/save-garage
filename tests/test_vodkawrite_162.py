@@ -301,7 +301,7 @@ class Page(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
     def test_the_lines_under_why(self):
         block = between('  const pbPath = ', '  // what a zip or folder with no story save holds')
-        script = r"""const esc = s => String(s ?? ''), PLAT_DAMAGED = 'damaged';
+        script = r"""const VK = t => t, esc = s => String(s ?? ''), PLAT_DAMAGED = 'damaged';
 const ERR = {platform_slot_mismatch: 'mismatch'};
 """ + block + r"""
 console.log(JSON.stringify({

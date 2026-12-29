@@ -10490,7 +10490,7 @@ def platform_download(eid):
 # ---------------- VODKA saves on this computer: EXPERIMENTAL, Windows and Linux (engine/vodka.py; docs/API.md) ----------
 # 1.61.0 (vodka-161, the owner, players on Discord asking for modded saves on "vodka/pc"): VODKA runs the Xbox Series
 # build on a PC and keeps its saves as plain files in VIctory's XGameSave layout, the Xbox blobs as the game wrote them
-# (docs/API.md, "VODKA saves"). Save Garage finds that folder, lists its story saves, opens one in the editor as a
+# (docs/API.md, "Tequila and VODKA saves"). Save Garage finds that folder, lists its story saves, opens one in the editor as a
 # file on this computer (source 'vodka', with its container, so it can also go to an Xbox or a PS5 through the
 # existing export), and writes an edited save (or one from a PS5 or Xbox) back into a slot as a new version, the way
 # VODKA commits one, after copying the version it replaces into the data folder's vodka/backups/. It writes only while
@@ -10512,40 +10512,56 @@ def vodka_chosen():
 
 
 def vodka_roots():
-    """The data folders with VODKA's saves: [(root Path, how)], the one the player chose first."""
+    """The data folders with VODKA's or Tequila's saves: [(root Path, how, port)], the one the player chose first."""
     out, seen = [], set()
     picked = vodka_chosen()
-    for path, how in ([(picked, 'chosen')] if picked else []) + vodka.candidates():
+    for path, how, port in ([(picked, 'chosen', vodka.port_of(picked))] if picked else []) + vodka.candidates():
         root = vodka.data_root(path)
         if root is None:
             continue
         key = os.path.normcase(str(root))
         if key not in seen:
             seen.add(key)
-            out.append((root, how))
+            out.append((root, how, port))
     return out
 
 
 def vodka_root(path):
     """One of vodka_roots() by its path, as the page gives it back; never any other folder."""
-    for root, _ in vodka_roots():
+    for root, _, _ in vodka_roots():
         if isinstance(path, str) and os.path.normcase(str(root)) == os.path.normcase(path):
             return root
     raise Fail('vodka_no_folder')
 
 
+def vodka_port(root):
+    return next((port for r, _, port in vodka_roots() if os.path.normcase(str(r)) == os.path.normcase(str(root))), 'vodka')
+
+
 def vodka_status():
     system = vodka.system_name()
     folders = []
-    for root, how in vodka_roots():
+    for root, how, port in vodka_roots():
         try:
             listing = vodka.list_saves(root)
         except OSError as e:
             listing = {'saves': [], 'other': 0, 'legacy': [], 'damaged': [], 'error': type(e).__name__}
-        folders.append(dict(listing, path=str(root), how=how))
-    return {'supported': system in ('windows', 'linux'), 'system': system, 'experimental': True, 'tested': False,
-            'keys': xbox_keys() is not None, 'running': vodka.running() if system in ('windows', 'linux') else None,
-            'chosen': vodka_chosen(), 'folders': folders}
+        folders.append(dict(listing, path=str(root), how=how, port=port, inUse=vodka.in_use(root)))
+    return dict({'supported': system in ('windows', 'linux'), 'system': system, 'experimental': True, 'tested': False,
+                 'keys': xbox_keys() is not None, 'chosen': vodka_chosen(), 'folders': folders,
+                 'here': vodka.here() if system in ('windows', 'linux') else []}, **vodka_running(system, folders))
+
+
+def vodka_running(system=None, folders=()):
+    """{'running': True, False or None, 'runningPort': whose game it is}: what the page asks again while it waits for the
+    player to close the game (GET /api/vodka/running)."""
+    system = system or vodka.system_name()
+    port = vodka.running_port() if system in ('windows', 'linux') else None
+    if port is False:
+        held = next((f['port'] for f in folders if f['inUse']), None) if folders else \
+            next((p for root, _, p in vodka_roots() if vodka.in_use(root)), None)
+        port = held or False
+    return {'running': True if port else port, 'runningPort': port or None}
 
 
 def vodka_choose(body):
@@ -10562,6 +10578,43 @@ def vodka_choose(body):
     vodka_dir().mkdir(parents=True, exist_ok=True)
     (vodka_dir() / 'folder.json').write_text(json.dumps({'path': str(root)}), 'utf-8')
     return vodka_status()
+
+
+def vodka_browse():
+    """The computer's own folder window for the folder with the saves, then as vodka_choose(). Windows (PowerShell, as the
+    Xbox backups' window) and a Linux desktop with zenity or kdialog. Cancelled: the status as it was."""
+    system = vodka.system_name()
+    title = 'Choose the folder with your PC game or its saves'
+    if system == 'windows':
+        from xbox_cloud.controller import folder_script
+        from xbox_cloud.native_bridge import powershell
+        cmd = [powershell(), '-NoProfile', '-STA', '-Command', folder_script(title)]
+    else:
+        cmd = next((c for c in (['zenity', '--file-selection', '--directory', '--title', title],
+                                ['kdialog', '--getexistingdirectory', os.path.expanduser('~'), '--title', title])
+                    if system == 'linux' and shutil.which(c[0])), None)
+    if cmd is None:
+        raise Fail('vodka_no_window')
+    try:
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8', errors='replace',
+                           timeout=600, creationflags=vodka.NOWIN)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise Fail('vodka_no_window', type(e).__name__)
+    path = r.stdout.strip()
+    if not path:
+        if system == 'windows' and r.returncode:
+            raise Fail('vodka_no_window', 'exit %d' % r.returncode)
+        return vodka_status()
+    return vodka_choose({'path': path})
+
+
+def vodka_undo(body):
+    """Put back the save the last write into a slot replaced (vodka.undo)."""
+    root, rel, slot = vodka_root(body.get('root')), body.get('provider'), body.get('slot')
+    if not isinstance(rel, str) or not isinstance(slot, str) or not platforms.STORY_RE.fullmatch(slot):
+        raise Fail('bad_request')
+    vodka.provider_at(root, rel)
+    return dict(vodka.undo(root, rel, slot, vodka_dir() / 'backups'), root=str(root), port=vodka_port(root), undone=True)
 
 
 def vodka_open(body):
@@ -10589,7 +10642,7 @@ def vodka_open(body):
     got = {'platform': 'vodka', 'platforms': ['vodka'], 'kind': 'vodka', 'slot': slot, 'name': xboxsave.name_for(slot),
            'title': h.title, 'container': asav}
     public = platform_public(got, {'fileName': v['dir'].parent.name + '/' + v['dir'].name})
-    public['vodka'] = {'root': str(root), 'provider': rel, 'slot': slot, 'version': v['number']}
+    public['vodka'] = {'root': str(root), 'provider': rel, 'slot': slot, 'version': v['number'], 'port': vodka_port(root)}
     open_decrypted(xboxsave.name_for(slot), jsav, h.title, {'info': public, 'container': asav, 'base': None})
 
 
@@ -10627,7 +10680,7 @@ def vodka_write(body):
     if xboxsave.decode(asav, keys)[0] != bytes(jsav):
         raise Fail('xbox_verify_failed')
     out = vodka.write_slot(root, rel, dest, asav, vodka_dir() / 'backups')
-    return dict(out, root=str(root), source=src['source'], unchanged=same, dated=not same, experimental=True, tested=False)
+    return dict(out, root=str(root), port=vodka_port(root), source=src['source'], unchanged=same, dated=not same, experimental=True, tested=False)
 
 # ---------------- Encrypted PS5 saves: a jailbroken PS5, or one that can't use Data Transfer. EXPERIMENTAL --------------
 # (docs/API.md, "Encrypted PS5 saves"; engine/encsave.py). The player copies an encrypted save image off the PS5 over FTP
@@ -11042,6 +11095,13 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, vodka_status())
             if method == 'POST' and path == '/api/vodka/folder':         # the folder the player chose, or forget it
                 return self._send(200, vodka_choose(self._json_body(n)))
+            if method == 'GET' and path == '/api/vodka/running':         # only whether the game runs: asked while waiting
+                return self._send(200, vodka_running())
+            if method == 'POST' and path == '/api/vodka/browse':         # the computer's own folder window
+                self._json_body(n)
+                return self._send(200, vodka_browse())
+            if method == 'POST' and path == '/api/vodka/undo':           # the save the last write replaced, back again
+                return self._send(200, vodka_undo(self._json_body(n)))
             if method == 'POST' and path == '/api/vodka/open':           # one of VODKA's saves, in the editor
                 vodka_open(self._json_body(n))
                 return self._send(200, public_state())
