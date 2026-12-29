@@ -13349,5 +13349,7 @@
 "BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMeでは保留中と表示され、上限まで空きがあるときにゲームが少しずつ銀行へ入金します。",
 "{0} is the lightest, {1} the heaviest.": "{0}が最も軽く、{1}が最も重くなります。",
 "No damage at all": "ダメージなし",
-"No damage at all gives it {0}.": "「ダメージなし」では{0}になります。"
+"No damage at all gives it {0}.": "「ダメージなし」では{0}になります。",
+"This only shows it.": "ここでは表示だけです。",
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "変更するには、スタジオを閉じて「あなたのガレージ」でこの車を開き、「駆動方式：前輪、四輪、後輪」を使ってください。"
 }

@@ -22729,6 +22729,8 @@
   }
   const VS_DRIVE = d => d <= 0 ? 'Rear wheels' : d >= 1 ? 'Front wheels' : 'All four wheels';
   // the bars: {k, label, base (stock), now (with the upgrades)}, or null when the model's handling isn't known
+  // 1.71.0 (Discord, lockheart.jr, twice: "the drivetrain option is grayed out" with this card in the picture): it only shows it
+  const VS_DRIVE_HOW = 'This only shows it. To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.';
   function vsBars(model, lv, set) {
     const h = set || stCarData(model)?.h;
     if (!VS_POOL(h)) return null;
@@ -22945,7 +22947,7 @@
   }
   // the studio: a parked car as in the Garage, a car being added with its picks, a model tried on with its picks
   function stStatsUi(s, car) {
-    if (car.kind === 'car') return gaStatsCtl(s.file, car.v);
+    if (car.kind === 'car') { const h = gaStatsCtl(s.file, car.v); return h && car.v?.driveEdit ? h.replace(/<\/div>\s*$/, `<p class="st-card-s vs-drive-how">${esc(T(VS_DRIVE_HOW))}</p></div>`) : h; }
     return vsUi(car.model, vsLevels(s.file, null, gePicks(s.file, car)));
   }
   // CONDITION (garage.py; engine/vehstats.py; EXPERIMENTAL, not tested on a PS5): the fuel, dirt and damage the save

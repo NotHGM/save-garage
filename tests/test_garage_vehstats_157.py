@@ -493,6 +493,16 @@ class PageWiring(unittest.TestCase):
                 self.assertNotIn('–', i18nlook.look(d, s) or d[s], (lang, s[:40]))
                 self.assertEqual(re.findall(r'\{\d\}', i18nlook.look(d, s) or d[s]), re.findall(r'\{\d\}', s), (lang, s[:40]))
 
+    def test_studio_says_where_the_drive_is_changed(self):
+        # 1.71.0 (Discord, lockheart.jr): the studio's card only shows the drive, and read as a switched-off option
+        app = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+        s = re.search(r"const VS_DRIVE_HOW = '([^']+)';", app).group(1)
+        body = app[app.index('  function stStatsUi(s, car) {'):]
+        self.assertIn('VS_DRIVE_HOW', body[:body.index('\n  }\n')])
+        self.assertIn('Drive: front, all or rear', s)
+        for lang in LANGS:
+            self.assertTrue(i18nlook.look(json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % lang)).read_text('utf-8')), s), lang)
+
 
 if __name__ == '__main__':
     unittest.main()

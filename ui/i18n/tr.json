@@ -13349,5 +13349,7 @@
 "BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe bunu beklemede olarak gösterir ve oyun, sınırın altında yer oldukça parayı azar azar bankaya yatırır.",
 "{0} is the lightest, {1} the heaviest.": "{0} en hafif, {1} en ağır seviyedir.",
 "No damage at all": "Hiç hasar yok",
-"No damage at all gives it {0}.": "“Hiç hasar yok” yeleğe {0} zırh verir."
+"No damage at all gives it {0}.": "“Hiç hasar yok” yeleğe {0} zırh verir.",
+"This only shows it.": "Burada yalnızca gösterilir.",
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Değiştirmek için stüdyoyu kapatın, bu aracı “Garajlarınız” altında açın ve “Çekiş: ön, dört çeker veya arka” seçeneğini kullanın."
 }

@@ -13349,5 +13349,7 @@
 "BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe hiển thị là đang chờ, và trò chơi chuyển dần vào ngân hàng khi còn chỗ dưới giới hạn.",
 "{0} is the lightest, {1} the heaviest.": "{0} là nhẹ nhất, {1} là nặng nhất.",
 "No damage at all": "Không mất chút nào",
-"No damage at all gives it {0}.": "“Không mất chút nào” cho áo {0} giáp."
+"No damage at all gives it {0}.": "“Không mất chút nào” cho áo {0} giáp.",
+"This only shows it.": "Ở đây chỉ hiển thị thôi.",
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Để đổi, hãy đóng studio, mở xe này trong “Nhà để xe của bạn” và dùng “Dẫn động: trước, bốn bánh hoặc sau”."
 }

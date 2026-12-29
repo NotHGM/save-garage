@@ -13349,5 +13349,7 @@
 "BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe에는 대기 중으로 표시되고, 한도까지 여유가 있을 때 게임이 조금씩 은행에 넣습니다.",
 "{0} is the lightest, {1} the heaviest.": "{0}이 가장 가볍고 {1}가 가장 무겁습니다.",
 "No damage at all": "피해 없음",
-"No damage at all gives it {0}.": "‘피해 없음’은 {0}을 줍니다."
+"No damage at all gives it {0}.": "‘피해 없음’은 {0}을 줍니다.",
+"This only shows it.": "여기서는 보기만 됩니다.",
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "바꾸려면 스튜디오를 닫고 ‘내 차고’에서 이 차를 열어 ‘구동: 전륜, 사륜 또는 후륜’을(를) 사용하세요."
 }

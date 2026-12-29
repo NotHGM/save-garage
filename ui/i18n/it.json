@@ -13349,5 +13349,7 @@
 "BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe li mostra in sospeso e il gioco li versa in banca poco alla volta, quando c’è posto sotto il limite.",
 "{0} is the lightest, {1} the heaviest.": "{0} è il più leggero, {1} il più pesante.",
 "No damage at all": "Nessun danno",
-"No damage at all gives it {0}.": "«Nessun danno» gliene dà {0}."
+"No damage at all gives it {0}.": "«Nessun danno» gliene dà {0}.",
+"This only shows it.": "Qui viene solo mostrato.",
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Per cambiarlo, chiudi lo studio, apri quest’auto in «I tuoi garage» e usa «Trazione: anteriore, integrale o posteriore»."
 }

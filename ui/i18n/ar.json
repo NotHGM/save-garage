@@ -13349,5 +13349,7 @@
 "BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "يعرضه BuckMe على أنه معلّق، وتدفعه اللعبة إلى البنك شيئًا فشيئًا عندما يتوفر متسع تحت الحد.",
 "{0} is the lightest, {1} the heaviest.": "{0} هو الأخف و{1} هو الأثقل.",
 "No damage at all": "بلا أي ضرر",
-"No damage at all gives it {0}.": "«بلا أي ضرر» يمنحها {0}."
+"No damage at all gives it {0}.": "«بلا أي ضرر» يمنحها {0}.",
+"This only shows it.": "هذا للعرض فقط.",
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "لتغييره، أغلق الاستوديو وافتح هذه السيارة ضمن «مرائبك» واستخدم «الدفع: أمامي أو رباعي أو خلفي»."
 }

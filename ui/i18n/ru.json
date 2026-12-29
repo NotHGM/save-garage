@@ -13349,5 +13349,7 @@
 "BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe показывает их как ожидающие, и игра понемногу зачисляет их в банк, когда до лимита есть место.",
 "{0} is the lightest, {1} the heaviest.": "{0}: самый лёгкий, {1}: самый тяжёлый.",
 "No damage at all": "Без урона",
-"No damage at all gives it {0}.": "«Без урона» даёт ему {0}."
+"No damage at all gives it {0}.": "«Без урона» даёт ему {0}.",
+"This only shows it.": "Здесь это только показано.",
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "Чтобы изменить, закройте студию, откройте эту машину в разделе «Твои гаражи» и используйте «Привод: передний, полный или задний»."
 }

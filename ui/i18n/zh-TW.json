@@ -13349,5 +13349,7 @@
 "BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe 會顯示為待處理，只要離上限還有空間，遊戲就會一點一點把它存入銀行。",
 "{0} is the lightest, {1} the heaviest.": "{0} 最輕，{1} 最重。",
 "No damage at all": "完全不受傷害",
-"No damage at all gives it {0}.": "「完全不受傷害」會給它 {0}。"
+"No damage at all gives it {0}.": "「完全不受傷害」會給它 {0}。",
+"This only shows it.": "這裡只是顯示。",
+"To change it, close the studio, open this car under Your garages and use Drive: front, all or rear.": "要變更，請關閉工作室，在「你的車庫」中打開這輛車，使用「驅動：前驅、四驅或後驅」。"
 }
