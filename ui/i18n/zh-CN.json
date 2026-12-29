@@ -12503,7 +12503,6 @@
 "Choose what changes": "选择要改变什么",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "点击页面顶部的版本号，再点“再次检查”。之前的一次更新已在部分主机上修好了 NW-{0}-{1}。",
 "Colour and parts": "颜色和部件",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "底部的“放弃”会撤回还没保存的修改。要撤销已经保存的修改，请重新打开修改前的存档。",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "好了：它是服装 {0}。现在关闭衣橱，再按“保存编辑”。",
 "Dress Jason in 3D": "用 3D 给 Jason 换装",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "给 Lucia 和 Jason 换装，改他们的发型和纹身，还能解锁衣服。",
@@ -13025,5 +13024,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "更改内容：链子的出售和 Yasmani 的清单会标记为已完成，与他买下链子的存档一样。你不会得到链子的钱，其他一切保持不变。",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "载入存档后：Yasmani 的图标应该已从地图上消失。用 Lucia 玩几分钟，等 Raul 来电。请保留之前的存档。",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "实验性：由 Saintrickyy 研究出来，之后在一台 PS5 上 Raul 打来了电话。",
-"Raul won’t call Lucia (Chapter 4)": "Raul 不给 Lucia 打电话（第 4 章）"
+"Raul won’t call Lucia (Chapter 4)": "Raul 不给 Lucia 打电话（第 4 章）",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "要撤销保存到此存档的所有修改吗？它会恢复到你打开时的样子。",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "底部的“放弃”会撤回还没保存的修改。要撤销已保存的修改，请按底部的“撤销这些修改”。"
 }

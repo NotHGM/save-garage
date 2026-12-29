@@ -12500,7 +12500,6 @@
 "Choose what changes": "Válaszd ki, mi változzon",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Kattints a verziószámra az oldal tetején, majd az Újraellenőrzés gombra. Egy korábbi frissítés néhány konzolon már megjavította az NW-{0}-{1} hibát.",
 "Colour and parts": "Szín és alkatrészek",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "A lenti Elvetés gomb visszavonja azt, ami még nincs elmentve. Ha már elmentett módosításokat vonnál vissza, nyisd meg újra a mentést az eredeti állapotában.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "Kész: ez lett a(z) {0}. öltözék. Most zárd be a Ruhatárat, és nyomd meg a Módosítások mentése gombot.",
 "Dress Jason in 3D": "Jason öltöztetése 3D-ben",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Öltöztesd fel Luciát és Jasont, cseréld le a hajukat és a tetoválásaikat, és oldj fel ruhákat.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Mi változik: a lánc eladása és Yasmani listája befejezettnek lesz jelölve, úgy, ahogy azokban a mentésekben, ahol megvette. A láncért nem kapsz pénzt, és minden más marad, ahogy van.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "A mentés betöltése után: Yasmani ikonjának el kell tűnnie a térképről. Játssz néhány percig Luciával, és várd meg Raul hívását. Tartsd meg a korábbi mentést.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Kísérleti: Saintrickyy jött rá, és utána Raul telefonált egy PS5-ön.",
-"Raul won’t call Lucia (Chapter 4)": "Raul nem hívja fel Luciát (4. fejezet)"
+"Raul won’t call Lucia (Chapter 4)": "Raul nem hívja fel Luciát (4. fejezet)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "Visszavonod az ebbe a mentésbe elmentett összes módosítást? Olyan lesz, mint amikor megnyitottad.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "A lenti Elvetés gomb visszavonja azt, ami még nincs elmentve. A már elmentett módosításokhoz nyomd meg lent ezt: „Ezeknek a módosításoknak a visszavonása”."
 }

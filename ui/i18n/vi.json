@@ -12500,7 +12500,6 @@
 "Choose what changes": "Chọn những gì sẽ thay đổi",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Nhấp vào số phiên bản ở đầu trang, rồi nhấp “Kiểm tra lại”. Một bản cập nhật trước đã sửa lỗi NW-{0}-{1} trên một số máy.",
 "Colour and parts": "Màu và phụ tùng",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "Nút “Loại bỏ” ở dưới cùng bỏ những gì chưa lưu. Muốn hoàn tác những chỉnh sửa đã lưu, hãy mở lại bản lưu như lúc trước.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "Xong: đây là Trang phục {0}. Giờ hãy đóng Tủ đồ rồi nhấn “Lưu chỉnh sửa”.",
 "Dress Jason in 3D": "Mặc đồ cho Jason ở chế độ 3D",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Mặc đồ cho Lucia và Jason, đổi tóc và hình xăm của họ, và mở khóa quần áo.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Những gì thay đổi: việc bán sợi dây chuyền và danh sách của Yasmani được đánh dấu là đã xong, giống như trong các bản lưu mà anh ta đã mua. Bạn không nhận được tiền cho sợi dây chuyền, và mọi thứ khác giữ nguyên.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Sau khi tải bản lưu: biểu tượng của Yasmani sẽ biến mất khỏi bản đồ. Chơi Lucia vài phút và chờ Raul gọi. Hãy giữ lại bản lưu trước đó.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Thử nghiệm: Saintrickyy đã tìm ra cách này, và sau đó Raul đã gọi trên một máy PS5.",
-"Raul won’t call Lucia (Chapter 4)": "Raul không gọi cho Lucia (Chương 4)"
+"Raul won’t call Lucia (Chapter 4)": "Raul không gọi cho Lucia (Chương 4)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "Hoàn tác mọi chỉnh sửa đã lưu vào bản lưu này? Nó sẽ trở lại như lúc bạn mở.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Nút “Loại bỏ” ở dưới cùng bỏ những gì chưa lưu. Để hoàn tác các chỉnh sửa đã lưu, hãy nhấn “Hoàn tác các chỉnh sửa này” ở dưới cùng."
 }

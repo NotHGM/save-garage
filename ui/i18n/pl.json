@@ -12500,7 +12500,6 @@
 "Choose what changes": "Wybierz, co się zmieni",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Kliknij numer wersji u góry strony, a potem „Sprawdź ponownie”. Wcześniejsza aktualizacja naprawiła NW-{0}-{1} na niektórych konsolach.",
 "Colour and parts": "Kolor i części",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "„Odrzuć” na dole cofa to, co nie jest jeszcze zapisane. Aby cofnąć zapisane zmiany, otwórz ponownie zapis w dawnej postaci.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "Gotowe: to Strój {0}. Teraz zamknij Garderobę i naciśnij „Zapisz zmiany”.",
 "Dress Jason in 3D": "Ubierz postać Jason w 3D",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Ubieraj postacie Lucia i Jason, zmieniaj im włosy i tatuaże, odblokuj ubrania.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Co się zmienia: sprzedaż łańcucha i lista Yasmaniego zostają oznaczone jako ukończone, tak jak w zapisach, w których go kupił. Nie dostajesz pieniędzy za łańcuch, a cała reszta zostaje bez zmian.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Po wczytaniu zapisu: ikona Yasmaniego powinna zniknąć z mapy. Pograj kilka minut jako Lucia i poczekaj na telefon od Raula. Zachowaj wcześniejszy zapis.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Eksperymentalne: rozpracował to Saintrickyy, a na jednym PS5 Raul potem zadzwonił.",
-"Raul won’t call Lucia (Chapter 4)": "Raul nie dzwoni do Lucii (rozdział 4)"
+"Raul won’t call Lucia (Chapter 4)": "Raul nie dzwoni do Lucii (rozdział 4)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "Cofnąć wszystkie zmiany zapisane w tym zapisie? Wróci do stanu z chwili otwarcia.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "„Odrzuć” na dole cofa to, co nie jest jeszcze zapisane. Aby cofnąć zapisane zmiany, naciśnij na dole „Cofnij te zmiany”."
 }

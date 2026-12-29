@@ -12500,7 +12500,6 @@
 "Choose what changes": "Choisis ce qui change",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Clique sur le numéro de version en haut de la page, puis sur « Vérifier à nouveau ». Une mise à jour précédente a corrigé NW-{0}-{1} sur certaines consoles.",
 "Colour and parts": "Couleur et pièces",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "« Abandonner », en bas, annule ce qui n’est pas encore enregistré. Pour annuler des modifications déjà enregistrées, rouvre la sauvegarde telle qu’elle était avant.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "C’est fait : c’est Tenue {0}. Maintenant, ferme la Garde-robe et appuie sur « Enregistrer les modifications ».",
 "Dress Jason in 3D": "Habiller Jason en 3D",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Habille Lucia et Jason, change leurs cheveux et leurs tatouages, et débloque des vêtements.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Ce que ça change : la vente de la chaîne et la liste de Yasmani sont marquées comme terminées, comme dans les sauvegardes où il l’a achetée. Vous ne recevez pas d’argent pour la chaîne, et tout le reste ne change pas.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Après avoir chargé la sauvegarde : l’icône de Yasmani devrait avoir disparu de la carte. Jouez Lucia quelques minutes et attendez l’appel de Raul. Gardez la sauvegarde d’avant.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Expérimental : trouvé par Saintrickyy, et Raul a appelé ensuite sur une PS5.",
-"Raul won’t call Lucia (Chapter 4)": "Raul n’appelle pas Lucia (chapitre 4)"
+"Raul won’t call Lucia (Chapter 4)": "Raul n’appelle pas Lucia (chapitre 4)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "Annuler toutes les modifications enregistrées dans cette sauvegarde ? Elle redevient comme au moment où vous l’avez ouverte.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "« Abandonner », en bas, annule ce qui n’est pas encore enregistré. Pour annuler des modifications déjà enregistrées, appuie sur « Annuler ces modifications » en bas."
 }

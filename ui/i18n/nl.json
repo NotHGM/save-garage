@@ -12500,7 +12500,6 @@
 "Choose what changes": "Kies wat er verandert",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Klik op het versienummer bovenaan de pagina en dan op Opnieuw zoeken. Een eerdere update loste NW-{0}-{1} op sommige consoles op.",
 "Colour and parts": "Kleur en onderdelen",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "Met Weggooien onderaan haal je weg wat nog niet is opgeslagen. Wil je opgeslagen wijzigingen ongedaan maken? Open dan de savegame opnieuw zoals hij eerst was.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "Klaar: het is Outfit nr. {0}. Sluit nu de Garderobe en druk op Bewerkingen opslaan.",
 "Dress Jason in 3D": "Jason aankleden in 3D",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Kleed Lucia en Jason aan, verander hun haar en tatoeages, en ontgrendel kleding.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Wat er verandert: de verkoop van de ketting en Yasmani’s lijst worden als klaar gemarkeerd, zoals in saves waarin hij hem heeft gekocht. Je krijgt geen geld voor de ketting en al het andere blijft zoals het is.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Na het laden van de save: Yasmani’s pictogram zou van de kaart moeten zijn. Speel een paar minuten als Lucia en wacht op Rauls telefoontje. Bewaar de save van ervoor.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Experimenteel: Saintrickyy heeft het uitgezocht, en Raul belde daarna op één PS5.",
-"Raul won’t call Lucia (Chapter 4)": "Raul belt Lucia niet (hoofdstuk 4)"
+"Raul won’t call Lucia (Chapter 4)": "Raul belt Lucia niet (hoofdstuk 4)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "Alle wijzigingen die in deze save zijn opgeslagen ongedaan maken? Hij wordt weer zoals toen je hem opende.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Met Weggooien onderaan haal je weg wat nog niet is opgeslagen. Druk onderaan op “Deze wijzigingen ongedaan maken” om opgeslagen wijzigingen terug te draaien."
 }

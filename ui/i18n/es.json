@@ -12500,7 +12500,6 @@
 "Choose what changes": "Elige qué cambia",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Haz clic en el número de versión, arriba en la página, y luego en «Buscar de nuevo». Una actualización anterior corrigió NW-{0}-{1} en algunas consolas.",
 "Colour and parts": "Color y piezas",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "«Descartar», abajo, quita lo que aún no está guardado. Para deshacer cambios ya guardados, vuelve a abrir la partida tal como estaba antes.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "Listo: es Atuendo {0}. Ahora cierra el Vestuario y pulsa «Guardar cambios».",
 "Dress Jason in 3D": "Vestir a Jason en 3D",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Viste a Lucia y Jason, cambia su pelo y sus tatuajes, y desbloquea ropa.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Qué cambia: la venta de la cadena y la lista de Yasmani se marcan como terminadas, tal como están en las partidas en las que la compró. No recibes dinero por la cadena y todo lo demás queda igual.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Después de cargar la partida: el icono de Yasmani debería haber desaparecido del mapa. Juega con Lucia unos minutos y espera la llamada de Raul. Conserva la partida anterior.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Experimental: lo descubrió Saintrickyy, y Raul llamó después en una PS5.",
-"Raul won’t call Lucia (Chapter 4)": "Raul no llama a Lucia (capítulo 4)"
+"Raul won’t call Lucia (Chapter 4)": "Raul no llama a Lucia (capítulo 4)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "¿Deshacer todos los cambios guardados en esta partida? Vuelve a estar como cuando la abriste.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "«Descartar», abajo, quita lo que aún no está guardado. Para deshacer cambios ya guardados, pulsa «Deshacer estos cambios» abajo."
 }

@@ -12500,7 +12500,6 @@
 "Choose what changes": "Scegli cosa cambia",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Clicca sul numero di versione in cima alla pagina, poi su Controlla di nuovo. Un aggiornamento precedente ha risolto NW-{0}-{1} su alcune console.",
 "Colour and parts": "Colore e pezzi",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "Scarta, in basso, annulla quello che non è ancora salvato. Per annullare modifiche già salvate, apri di nuovo il salvataggio com’era prima.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "Fatto: è l’Outfit n. {0}. Ora chiudi il Guardaroba e premi Salva modifiche.",
 "Dress Jason in 3D": "Vesti Jason in 3D",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Vesti Lucia e Jason, cambia i loro capelli e tatuaggi, e sblocca vestiti.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Cosa cambia: la vendita della catena e la lista di Yasmani vengono segnate come completate, come nei salvataggi in cui l’ha comprata. Non ricevi soldi per la catena e tutto il resto rimane com’è.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Dopo aver caricato il salvataggio: l’icona di Yasmani dovrebbe essere sparita dalla mappa. Gioca con Lucia per qualche minuto e aspetta la chiamata di Raul. Conserva il salvataggio precedente.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Sperimentale: l’ha scoperto Saintrickyy, e dopo Raul ha chiamato su una PS5.",
-"Raul won’t call Lucia (Chapter 4)": "Raul non chiama Lucia (capitolo 4)"
+"Raul won’t call Lucia (Chapter 4)": "Raul non chiama Lucia (capitolo 4)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "Annullare tutte le modifiche salvate in questo salvataggio? Torna com’era quando l’hai aperto.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Scarta, in basso, annulla quello che non è ancora salvato. Per annullare le modifiche già salvate, premi “Annulla queste modifiche” in basso."
 }

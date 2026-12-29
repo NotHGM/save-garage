@@ -33869,7 +33869,7 @@
     ['Trophies', [W_EDIT], 'trophy trophies platinum awards', {tab: 'trophies'}],
     ['Profile awards', [W_EDIT, 'Trophies'], 'awards profile', {tab: 'trophies', find: 'Profile awards'}],
     ['Fix a problem', [W_EDIT], 'repair broken stuck fix problem help not working doesnt work glitch bug', {tab: 'fix'}],
-    ['Take your changes back', [W_EDIT], 'undo revert reset original start over remove my changes discard mistake go back', {tab: 'overview'}, 'Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.']];
+    ['Take your changes back', [W_EDIT], 'undo revert reset original start over remove my changes discard mistake go back', {tab: 'overview'}, 'Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.']];
   // the problems players bring to Discord, in their words, each opening the tool or answer that fixes it (Fix a problem):
   // [problem, what to do, target]
   const FIXES = [
@@ -35520,7 +35520,10 @@
   // edits saved to a save (state.slots[].modified) go back with it until its original is put back (/api/restore with its
   // slot): asked in the bar (S.saveAsk 'undo') or, on the Send back step, for each save sent with edits
   const UNDO_SAVED_ASK = 'The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.';
-  const canUndoSaved = s => !!(s?.modified && S.state && !S.state.localEdit && !S.state.xboxCloudSession && !xboxUI());
+  // 1.71.0: a file opened on its own goes back too (the engine always could; nothing said where "as it was" is)
+  const UNDO_FILE_ASK = 'Undo every edit saved to this save? It goes back to how it was when you opened it.';
+  const canUndoSaved = s => !!(s?.modified && S.state && !S.state.xboxCloudSession && !xboxUI());
+  const undoSavedBtn = s => canUndoSaved(s) ? `<button class="btn quiet" data-act="undo-saved">${ic('restore')}Undo these edits</button>` : '';
   // Keep them opened the save the kept edits are for, and another save was open: which one is open now
   const backOn = s => isAuto(s) ? 'Your changes are back on the Autosave, which is open now.'
     : (m => m ? `Your changes are back on Manual save ${Number(m[1]) + 1}, which is open now.` : 'Your changes are back on that save, which is open now.')(/SARC([0-9]{4})$/.exec(s.inner || s.file || ''));
@@ -35613,7 +35616,7 @@
   function saveAskLine(q, s) {
     if (!q || q.file !== s.file) return '';
     if (q.kind === 'undo' && !canUndoSaved(s)) return '';      // undone meanwhile, or nothing saved to undo
-    const text = q.kind === 'restore' ? 'You removed every edit for this save. Put its original back instead?' : q.kind === 'undo' ? UNDO_SAVED_ASK
+    const text = q.kind === 'restore' ? 'You removed every edit for this save. Put its original back instead?' : q.kind === 'undo' ? (S.state.localEdit ? UNDO_FILE_ASK : UNDO_SAVED_ASK)
       : 'Some of these edits come from All stats, where most values have unknown meanings and can break the save. Keep the originals backed up and check the save loads. Continue?';
     const [yes, no] = q.kind === 'restore' ? ['Yes', 'No'] : q.kind === 'undo' ? ['Undo them', 'Keep them'] : ['Continue', 'Cancel'];
     return `<div class="job-line sv3-msg sv3-ask" role="alert"><span class="risk caution">${sign('caution')}<span>${esc(text)}</span></span>
@@ -35818,30 +35821,30 @@
     const direct = !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
     const summary = title => st.localEdit && !isDirty && direct
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Not in your game yet. Press Send to PS5, or export the file.</small></div>
-         <div class="row"><button class="btn" data-act="local-export">${ic('download')}Export the file</button>
+         <div class="row">${undoSavedBtn(s)}<button class="btn" data-act="local-export">${ic('download')}Export the file</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
       : st.localEdit && !isDirty && vodkaSave()      // 1.69.0: players took Edits saved for done, and VODKA never had them
       ? (platState('local').result?.target === 'vodka'
         ? `<div class="sum"><span id="pending-title">${vodkaSentUndone() ? VK('Your old save is back in VODKA’s saves.') : VK('The save is in VODKA’s saves.')}</span>${slotLine(s)}<small>${VK('Start VODKA and load the save.')}</small></div>
          <div class="row"><button class="btn" data-act="pc-again">${ic('pc')}Change another save</button></div>`
         : `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${VK('VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.')}</small></div>
-         <div class="row">${pcPutButton('local')}</div>`)
+         <div class="row">${undoSavedBtn(s)}${pcPutButton('local')}</div>`)
       : st.localEdit && !isDirty
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Not in your game yet. Export the file, or get it ready to send to the PS5.'}</small></div>
-         <div class="row"><button class="btn primary" data-act="local-goto-export">${ic('download')}Go to export</button></div>`
+         <div class="row">${undoSavedBtn(s)}<button class="btn primary" data-act="local-goto-export">${ic('download')}Go to export</button></div>`
       : s.modified && s.sentEdits && !isDirty      // 1.70.0 (arran592_26103): the PS5 has them, so nothing waits (engine edits_sent)
       ? `<div class="sum"><span id="pending-title">Edits sent to the PS5</span>${slotLine(s)}<small><span>The PS5 has taken them.</span> <span>Load it from Load Game, or with Continue for the Autosave.</span></small></div>
-         <div class="row">${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}<button class="btn" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
+         <div class="row">${undoSavedBtn(s)}<button class="btn" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
       : !n && s.modified && !isDirty
       ? `<div class="sum"><span id="pending-title">Edits waiting to be sent</span>${slotLine(s)}<small>They were saved earlier. Send them to the PS5, or undo them on the Send back step.</small></div>
-         <div class="row">${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}<button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
+         <div class="row">${undoSavedBtn(s)}<button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`
       : isDirty
       ? `<div class="sum">${title}${st.localEdit ? slotLine(s) : saveToLine(s)}<small>${st.localEdit ? 'Your original save is kept. The edits go into a copy on this computer.' : 'Saving encrypts the save through GarlicSaves and gets it ready to send.'}</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>
            <button class="btn quiet" data-act="discard">Discard</button>${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}${saving ? ' aria-busy="true"' : ''}>${ic(saving ? 'spinner' : 'save')}${saving ? 'Saving…' : 'Save edits to this save'}</button></div>`
       : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Not in your game yet. Send them back to Xbox, or edit another save first.' : 'Not in your game yet. Send them to the PS5, or edit another save first.'}</small></div>
-         <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}${copyButton(st)}${saveAllButton(st, busy)}
+         <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${undoSavedBtn(s)}${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`;
     const review = S.reviewOpen ? `<ul class="review">${reviewLines(s).map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${c.plain != null ? esc(c.plain) : c.value === '' || c.value == null ? esc(fmtChange(c.newValue)) : `${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}`}</span></li>`).join('')}</ul>` : '';
     const job = st.job || {};

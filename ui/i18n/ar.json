@@ -12500,7 +12500,6 @@
 "Choose what changes": "اختر ما يتغيّر",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "انقر رقم الإصدار أعلى الصفحة، ثم «البحث مرة أخرى». أصلح تحديث سابق الخطأ NW-{0}-{1} على بعض أجهزة الكونسول.",
 "Colour and parts": "اللون والقطع",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "زر «تجاهل» في الأسفل يلغي ما لم يُحفظ بعد. للتراجع عن تعديلات محفوظة، افتح ملف الحفظ كما كان من قبل مرة أخرى.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "تم: إنه الزي {0}. أغلق الآن خزانة الملابس واضغط «حفظ التعديلات».",
 "Dress Jason in 3D": "ألبِس Jason بالعرض ثلاثي الأبعاد",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "ألبِس Lucia وJason، وغيّر شعرهما ووشومهما، وافتح ملابس جديدة.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "ما الذي يتغيّر: يُعلَّم بيع السلسلة وقائمة Yasmani على أنهما منتهيان، كما يظهران في الحفظات التي اشتراها فيها. لن تحصل على مال مقابل السلسلة، ويبقى كل شيء آخر كما هو.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "بعد تحميل الحفظ: يجب أن تختفي أيقونة Yasmani من الخريطة. العب بشخصية Lucia بضع دقائق وانتظر اتصال Raul. احتفظ بالحفظ السابق.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "تجريبي: توصّل إليه Saintrickyy، وبعده اتصل Raul على جهاز PS5 واحد.",
-"Raul won’t call Lucia (Chapter 4)": "Raul لا يتصل بـ Lucia (الفصل 4)"
+"Raul won’t call Lucia (Chapter 4)": "Raul لا يتصل بـ Lucia (الفصل 4)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "هل تريد التراجع عن كل التعديلات المحفوظة في هذا الحفظ؟ سيعود كما كان عندما فتحته.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "زر «تجاهل» في الأسفل يلغي ما لم يُحفظ بعد. للتراجع عن التعديلات المحفوظة، اضغط على «التراجع عن هذه التعديلات» في الأسفل."
 }

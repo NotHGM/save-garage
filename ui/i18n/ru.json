@@ -12500,7 +12500,6 @@
 "Choose what changes": "Выбрать, что изменится",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Нажми на номер версии вверху страницы, затем «Проверить снова». Одно из прошлых обновлений исправило NW-{0}-{1} на некоторых консолях.",
 "Colour and parts": "Цвет и детали",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "Кнопка «Сбросить» внизу отменяет то, что ещё не сохранено. Чтобы отменить сохранённые правки, снова открой сохранение в прежнем виде.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "Готово: это Наряд {0}. Теперь закрой Гардероб и нажми «Сохранить правки».",
 "Dress Jason in 3D": "Одеть Jason в 3D",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Одевай Lucia и Jason, меняй им причёски и татуировки, открывай одежду.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Что меняется: продажа цепи и список Yasmani отмечаются выполненными, как в сохранениях, где он её купил. Денег за цепь вы не получите, а всё остальное останется как есть.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "После загрузки сохранения: значок Yasmani должен исчезнуть с карты. Поиграйте несколько минут за Lucia и дождитесь звонка Raul. Сохраните прежнее сохранение.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Экспериментально: это выяснил Saintrickyy, и на одной PS5 после этого Raul позвонил.",
-"Raul won’t call Lucia (Chapter 4)": "Raul не звонит Lucia (глава 4)"
+"Raul won’t call Lucia (Chapter 4)": "Raul не звонит Lucia (глава 4)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "Отменить все изменения, сохранённые в этом сохранении? Оно станет таким, каким было при открытии.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Кнопка «Сбросить» внизу отменяет то, что ещё не сохранено. Чтобы отменить сохранённые изменения, нажмите внизу «Отменить эти изменения»."
 }

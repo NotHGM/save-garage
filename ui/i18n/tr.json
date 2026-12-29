@@ -12500,7 +12500,6 @@
 "Choose what changes": "Nelerin değişeceğini seç",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Sayfanın üstündeki sürüm numarasına, ardından “Yeniden denetle”ye tıklayın. Önceki bir güncelleme NW-{0}-{1} hatasını bazı konsollarda düzeltti.",
 "Colour and parts": "Renk ve parçalar",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "Alttaki “At” düğmesi, henüz kaydedilmemiş olanları geri alır. Kaydedilmiş düzenlemeleri geri almak için kaydın eski hâlini yeniden açın.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "Tamam: bu artık Kıyafet {0}. Şimdi Gardırop’u kapatın ve “Düzenlemeleri kaydet” düğmesine basın.",
 "Dress Jason in 3D": "Jason’ı 3D’de giydir",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Lucia ve Jason’ı giydirin, saçlarını ve dövmelerini değiştirin, giysilerin kilidini açın.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Neyi değiştirir: zincirin satışı ve Yasmani’nin listesi, onu satın aldığı kayıtlardaki gibi tamamlandı olarak işaretlenir. Zincir için para almazsın ve geri kalan her şey olduğu gibi kalır.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Kaydı yükledikten sonra: Yasmani’nin simgesi haritadan kaybolmuş olmalı. Birkaç dakika Lucia ile oyna ve Raul’un aramasını bekle. Önceki kaydı sakla.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Deneysel: Saintrickyy çözdü ve sonrasında bir PS5’te Raul aradı.",
-"Raul won’t call Lucia (Chapter 4)": "Raul, Lucia’yı aramıyor (4. Bölüm)"
+"Raul won’t call Lucia (Chapter 4)": "Raul, Lucia’yı aramıyor (4. Bölüm)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "Bu kayda kaydedilen tüm düzenlemeler geri alınsın mı? Açtığın andaki haline döner.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Alttaki “At” düğmesi, henüz kaydedilmemiş olanları geri alır. Kaydedilmiş düzenlemeleri geri almak için alttaki “Bu düzenlemeleri geri al” düğmesine bas."
 }

@@ -12500,7 +12500,6 @@
 "Choose what changes": "変えるところを選ぶ",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "ページの上にあるバージョン番号をクリックして、「もう一度確認」を押してください。一部の本体では、以前のアップデートでNW-{0}-{1}が直りました。",
 "Colour and parts": "色とパーツ",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "まだ保存していない変更は、下の「破棄」で取り消せます。保存した編集を元に戻すには、元のセーブデータをもう一度開いてください。",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "完了：衣装{0}に入りました。ワードローブを閉じて「編集を保存」を押してください。",
 "Dress Jason in 3D": "Jasonを3Dで着せ替え",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "LuciaとJasonの服、髪型、タトゥーを変えたり、服をアンロックしたりできます。",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "変更内容：チェーンの売却と Yasmani のリストを、彼が買い取ったセーブと同じ完了の状態にします。チェーンの代金は入りません。そのほかはすべてそのままです。",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "セーブを読み込んだ後：Yasmani のアイコンがマップから消えているはずです。Lucia で数分プレイして、Raul からの電話を待ってください。前のセーブは残しておいてください。",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "試験的: Saintrickyy が見つけた方法で、1台の PS5 でその後 Raul から電話がありました。",
-"Raul won’t call Lucia (Chapter 4)": "Raul が Lucia に電話してこない（チャプター4）"
+"Raul won’t call Lucia (Chapter 4)": "Raul が Lucia に電話してこない（チャプター4）",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "このセーブに保存した編集をすべて元に戻しますか？開いたときの状態に戻ります。",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "まだ保存していない変更は、下の「破棄」で取り消せます。保存した編集を元に戻すには、下の「この編集を元に戻す」を押してください。"
 }

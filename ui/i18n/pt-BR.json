@@ -12500,7 +12500,6 @@
 "Choose what changes": "Escolher o que muda",
 "Click the version number at the top of the page, then Check again. An earlier update fixed NW-{0}-{1} on some consoles.": "Clique no número da versão no topo da página e depois em Procurar de novo. Uma atualização anterior corrigiu o NW-{0}-{1} em alguns consoles.",
 "Colour and parts": "Cor e peças",
-"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.": "Descartar, na parte de baixo, desfaz o que ainda não foi salvo. Para desfazer edições já salvas, abra de novo o save como ele era antes.",
 "Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.": "Pronto: é o Traje {0}. Agora feche o Guarda-roupa e aperte Salvar edições.",
 "Dress Jason in 3D": "Vestir Jason em 3D",
 "Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.": "Vista Lucia e Jason, mude o cabelo e as tatuagens deles e desbloqueie roupas.",
@@ -13022,5 +13021,7 @@
 "What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "O que muda: a venda da corrente e a lista do Yasmani são marcadas como concluídas, do jeito que ficam nos saves em que ele a comprou. Você não recebe dinheiro pela corrente, e todo o resto fica como está.",
 "After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Depois de carregar o save: o ícone do Yasmani deve ter sumido do mapa. Jogue com a Lucia por alguns minutos e espere a ligação do Raul. Guarde o save anterior.",
 "Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Experimental: Saintrickyy descobriu, e o Raul ligou depois disso em um PS5.",
-"Raul won’t call Lucia (Chapter 4)": "O Raul não liga para a Lucia (capítulo 4)"
+"Raul won’t call Lucia (Chapter 4)": "O Raul não liga para a Lucia (capítulo 4)",
+"Undo every edit saved to this save? It goes back to how it was when you opened it.": "Desfazer todas as alterações salvas neste save? Ele volta a ser como era quando você o abriu.",
+"Discard at the bottom takes back what isn’t saved yet. To undo saved edits, press Undo these edits at the bottom.": "Descartar, na parte de baixo, desfaz o que ainda não foi salvo. Para desfazer alterações já salvas, pressione “Desfazer estas alterações” embaixo."
 }

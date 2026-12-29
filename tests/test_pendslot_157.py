@@ -155,7 +155,9 @@ assert.equal(ctx.backOn(m4), 'Your changes are back on Manual save 4, which is o
 assert.equal(ctx.canUndoSaved({...m4, modified: true}), true);
 assert.equal(ctx.canUndoSaved(m4), false);
 ctx.S.state.localEdit = true;
-assert.equal(ctx.canUndoSaved({...m4, modified: true}), false);         // a file opened on its own: nothing to put back
+assert.equal(ctx.canUndoSaved({...m4, modified: true}), true);          // 1.71.0: a file opened on its own goes back too
+ctx.S.state.xboxCloudSession = true;
+assert.equal(ctx.canUndoSaved({...m4, modified: true}), false);         // Xbox cloud saves have their own way back
 """
         with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
             f.write(src)
@@ -167,6 +169,7 @@ assert.equal(ctx.canUndoSaved({...m4, modified: true}), false);         // a fil
 
     def test_strings_are_translated(self):
         keys = ['Saves to:', 'Undo them', 'Undo these edits', 'Undo this save’s edits', 'Sent back with your edits:',
+                'Undo every edit saved to this save? It goes back to how it was when you opened it.',
                 'The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.',
                 'Your changes are back on the Autosave, which is open now.', 'Your changes are back on Manual save {0}, which is open now.',
                 'Your changes are back on that save, which is open now.', 'Your unsaved changes are discarded.']
