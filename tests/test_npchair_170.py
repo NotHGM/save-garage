@@ -252,6 +252,15 @@ class NamedAfterTheirOwnHair(unittest.TestCase):
         self.assertEqual(names['ped_5351367f_hair3'], 'Tattoo Artist OB (M), Curly pixie')
         self.assertEqual(names['ped_5351367f_hair6'], 'Tattoo Artist OB (M), Straight flow')
 
+    def test_the_hair_colours_name_the_same_people(self):
+        """The colours' cards say whose hair they are from: the looks' names as they are now."""
+        import charlooksnpc
+        import npchaircolours
+        names = {r[4] for r in charlooksnpc.LOOKS}
+        models = {n.rsplit(', ', 1)[0] for n in names if ', ' in n}
+        said = {x for v in npchaircolours.COLOURS.values() for x in [v[1], *v[2]]}
+        self.assertFalse([x for x in said if ', ' in x and x.rsplit(', ', 1)[0] in models and x not in names])
+
 
 if __name__ == '__main__':
     unittest.main()
