@@ -107,7 +107,7 @@ class Everything(unittest.TestCase):
 
 class Members(unittest.TestCase):
     def test_experiments_need_the_opt_in(self):
-        for c in ('scantargets', 'unidentified', 'kenton', 'extras', 'underwater', 'waink', 'playlists'):
+        for c in ('scantargets', 'unidentified', 'kenton', 'extras', 'ahol', 'underwater', 'waink', 'playlists'):
             with self.assertRaises(fl.FeatureError, msg=c) as e:
                 K.apply(base.save(), {'categories': [c]})
             self.assertEqual(str(e.exception), 'unproven_format')
@@ -117,6 +117,22 @@ class Members(unittest.TestCase):
         self.assertTrue(all(e == (base.SAVE_TIME, K.DONE) for e in entries(out, 'U', K.SCAN146)))
         self.assertEqual((pct(out, 'waink'), pct(out, 'underwater')), (100.0, 100.0))
         self.assertEqual(pct(out, 'kenton'), 0.0)
+
+    def test_the_street_art_alone(self):
+        """GitHub #908 (Data-Spirit): Ahol's art had no option of its own in Completion."""
+        src = done_save()
+        out, log = K.apply(src, {'categories': ['ahol'], 'experimental': ['ahol']})
+        self.assertTrue(all(e == (base.SAVE_TIME, K.DONE) for e in entries(out, 'U', K.AHOL)))
+        self.assertEqual(next(x['marked'] for x in log if x.get('what') == 'ahol'), 112)
+        self.assertEqual(entries(out, 'I', K.EXTRA_INFINITE), entries(src, 'I', K.EXTRA_INFINITE))
+        cat = {c['key']: c for c in K.read(out)['categories']}
+        self.assertEqual((cat['ahol']['entries'], cat['ahol']['found']), (112, 112))
+        self.assertEqual(K.apply(out, {'categories': ['ahol'], 'experimental': ['ahol']}), (out, []))
+        both, _ = K.apply(src, {'categories': ['ahol', 'extras'], 'experimental': ['ahol', 'extras']})
+        self.assertEqual(both, K.apply(src, {'categories': ['extras'], 'experimental': ['extras']})[0])
+        app = (pathlib.Path(K.__file__).resolve().parents[1] / 'ui' / 'app.js').read_text('utf-8')
+        self.assertIn("ahol: ['Ahol’s street art (experimental)'", app)
+        self.assertIn("EXP_COLL.concat(['flamingoplaylists', 'ahol'])", app)
 
     def test_a_partial_family_leaves_the_lines(self):
         done = {k: (1795000000, K.DONE) for k in K.SCAN146[:10]}

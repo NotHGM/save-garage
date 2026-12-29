@@ -37,6 +37,7 @@ const saved = {
   untrack: ['00000005'],
   moves: [{key: '00000004', to: '00000040:2'}]       // garage.py MOVING CARS: this save's own, never copied
 };
+const gcCount = () => 0, gcEdit = x => x;
 eval(take('  function seedDraft(s)', '  const draftList') +
      take('  const gaDraft =', '  // a plate as read()') +
      take('  function gaTidy(file)', '  const gaTagChip') +
@@ -97,6 +98,7 @@ const gaIndex = () => ({byId: new Map()});
 const gaVariant = () => null;
 const gaSirenOk = x => (x && (x.bar !== undefined || x.livery || x.lights || x.sound) ? x : null);
 const wdKey = () => '';
+const gcCount = () => 0, gcEdit = x => x;
 eval(take('  function seedDraft(s)', '  const draftList') +
      take('  const gaDraft =', '  // a plate as read()') +
      take('  function gaTidy(file)', '  const gaTagChip') +
@@ -151,6 +153,7 @@ const gaIndex = () => ({byId: new Map()});
 const gaVariant = () => null;
 const gaSirenOk = x => (x && (x.bar !== undefined || x.livery || x.lights || x.sound) ? x : null);
 const wdKey = () => '';
+const gcCount = () => 0, gcEdit = x => x;
 eval(take('  function seedDraft(s)', '  const draftList') +
      take('  const gaDraft =', '  // a plate as read()') +
      take('  function gaTidy(file)', '  const gaTagChip') +

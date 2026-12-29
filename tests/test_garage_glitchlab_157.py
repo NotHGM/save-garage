@@ -33,8 +33,9 @@ const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
 const PM_BADGE = '';
 const document = {addEventListener() {}};
-let EXP = false, confirms = 0;
-const confirm = () => { confirms++; return true; };
+let EXP = false, confirms = 0, says = true;
+const gaExpSet = on => { EXP = on; };
+const confirm = () => { confirms++; return says; };
 const gaExpSaved = () => EXP;
 const GE = {msg: ''};
 const MMT = {y: {}};
@@ -75,11 +76,12 @@ eval(take("  // EXPCODES' FORK 1.57.0: the wheel and window glitch presets (PM_P
   assert.deepEqual(gl.map(p => p.id), ['gl_5efc84a9', 'gl_b856fb34', 'gl_b57503d2']);
   assert.equal(gl[0].name, 'Mammatus livery 1'); assert.equal(gl[2].name, 'Seashark livery');
   assert.ok(gl.every(p => p.glitch && mmXPreset(p)));
-  // EXPERIMENTAL OFF: nothing goes on, and the page says why
+  // EXPERIMENTAL OFF: it asks (1.71.0); after a no nothing goes on, and the page says why
+  says = false;
   pmPreset(s, car, 'invtyres'); assert.deepEqual(draft.mm, {}); assert.equal(GE.msg, MM_X_OFF);
   pmPreset(s, car, 'gl_b856fb34'); assert.deepEqual(draft.mm, {});
   mmEveryAll(s, 'liv', true); mmGxAct(s, true, 'big'); mmWheelEvery(s, 'invtyres', true);
-  assert.deepEqual(draft.mm, {}); assert.equal(confirms, 0);
+  assert.deepEqual(draft.mm, {}); assert.ok(confirms > 0); confirms = 0; says = true;
   let h = mmStickers(s, car, x => MAN[x]?.name || x);
   assert.match(h, /data-act="pm-stkall" disabled/); assert.match(h, /Turn on Experimental at the top of the Garage tab/);
   assert.match(mmLab(s, car), /data-act="pm-gx" data-on="1" data-round="big" disabled/);

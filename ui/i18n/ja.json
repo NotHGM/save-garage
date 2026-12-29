@@ -13008,5 +13008,9 @@
 "Use Clear gang operations already found instead, higher up on this page.": "代わりに、このページの上のほうにある「発見済みのギャング拠点を制圧済みにする」を使ってください。",
 "Players told us that it works.": "うまくいったとプレイヤーから聞いています。",
 "Taking the watch out here and picking it up again often doesn’t count in the game.": "ここで腕時計を外して拾い直しても、ゲームではカウントされないことがよくあります。",
-"You can pick the watch up in the hideout again, but the hideout may still not count.": "アジトで腕時計をもう一度拾えますが、それでもアジトがカウントされないことがあります。"
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "アジトで腕時計をもう一度拾えますが、それでもアジトがカウントされないことがあります。",
+"Ahol’s street art (experimental)": "Aholのストリートアート（実験的）",
+"All {0} pieces of Ahol’s art; {1} found.": "Aholの作品は全{0}点、発見済みは{1}点です。",
+"They don’t count toward 100%.": "100%には含まれません。",
+"Not tested on a console yet.": "実機ではまだテストされていません。"
 }

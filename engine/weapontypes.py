@@ -176,6 +176,7 @@ KITS = {
     0x5f754aa1: 'Star Spangled 556 Assault Rifle',   # weaponkit_autorifle_carbine_shop_featured_01
     0x60daf863: 'Kolt & Associates 556 Assault Rifle',   # weaponkit_autorifle_carbine_reward_kolt_02
     0x619a96e0: 'Nightmare KZ-59 Assault Rifle',   # weaponkit_autorifle_assault_shop_featured_01
+    0x6267136c: '',   # Candy Suxxx Bat
     0x62dd0d81: 'Cold War 556 Assault Rifle',   # weaponkit_autorifle_carbine_excon_puzzbwsh_01
     0x639ca278: 'Kingfishers Laird 350 Sniper',   # weaponkit_sniper_country_reward_kfish_01
     0x64572c77: "Gil's Kalinga .50 Pistol",   # weaponkit_pistol_fiftycal_character_gil_01

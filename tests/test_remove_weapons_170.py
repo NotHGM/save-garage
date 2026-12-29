@@ -113,13 +113,14 @@ class Engine(unittest.TestCase):
 
     def test_the_flare_gun_and_the_ones_nobody_can_add(self):
         """Kim-Gebhardt (GitHub #858, Xbox): the Coil Shocker left, the flare gun was not in the list."""
-        flare, bat, football = 'cecd88ab', '29e48687', '300aea9f'
+        flare, bat, machete, football = 'cecd88ab', '29e48687', 'ed6e6008', '300aea9f'
         b = make_save(lucia_w=[(int(flare, 16), guns.UNOWNED_SLOT, 'container', 0xC0000103, 0, []), (int(bat, 16), guns.OWNED_SLOT, 'container', 0, 0, []),
+                               (int(machete, 16), guns.OWNED_SLOT, 'container', 0, 0, []),
                                (int(football, 16), guns.OWNED_SLOT, 'container', 0, 0, []), (int(FISTS, 16), guns.OWNED_SLOT, 'container', 0, 0, [])],
                       jason_w=[(int(FISTS, 16), guns.OWNED_SLOT, 'container', 0, 0, [])], comp_weapons=all_weapons())
         g = R.status(b)
-        self.assertEqual((set(g['lucia']['guns']['stored']), set(g['lucia']['guns']['loose'])), ({bat}, {flare}))
-        self.assertEqual(g['lucia']['guns']['names'], {flare: ['Arras Flasher', False], bat: ['Baseball Bat', True]})
+        self.assertEqual((set(g['lucia']['guns']['stored']), set(g['lucia']['guns']['loose'])), ({bat, machete}, {flare}))
+        self.assertEqual(g['lucia']['guns']['names'], {flare: ['Arras Flasher', False], machete: ['Machete', True]})
         self.assertNotIn('names', g['jason']['guns'])
         new, _ = savedit.apply(b, {'removeClothing': {'guns': [{'owner': 'lucia', 'item': flare, 'loose': True}, {'owner': 'lucia', 'item': bat}]}})
         self.assertEqual(held(b, 'lucia') - held(new, 'lucia'), {flare, bat})
@@ -150,6 +151,23 @@ class Page(unittest.TestCase):
             d = json.loads(f.read_text(encoding='utf-8'))
             for t in texts:
                 self.assertIn(t, d, f.name)
+
+
+class CandySuxxxBat(unittest.TestCase):
+    """GitHub #908 (Data-Spirit): "Add everything" never gave it. The game keeps it as the one kit under a plain bat."""
+    def test_it_goes_in_the_way_the_game_keeps_it(self):
+        b = armed()
+        new, _ = items.apply(b, {'add': [{'owner': 'lucia', 'item': '29e48687'}, {'owner': 'lucia', 'item': '6267136c'}]})
+        _, invs = guns._inventories(fl.Save(new).text(M.SEC_INV))
+        inv = invs[items.NTH['lucia']]
+        rows = guns._view(inv, 'lucia')['rows']
+        bat = next(r for r in rows if r['list'] == 3 and '%08x' % r['item'] == '29e48687')
+        self.assertEqual((inv[items.K_WEAPONS][guns.LOCATIONS][bat['pos']] if isinstance(inv[items.K_WEAPONS][guns.LOCATIONS], list) else 0, bat['slot']), (0, guns.OWNED_SLOT))
+        kits = [r for r in rows if r['parent_guid'] == bat['guid'] and r['guid'] != bat['guid']]
+        self.assertEqual([('%08x' % r['item'], r['list'], '%08x' % r['slot']) for r in kits], [('6267136c', 1, '89cbc678')])
+        self.assertTrue(items._column(inv[items.LISTS[0]]['$0x63b44f39'])[kits[0]['pos']])
+        self.assertEqual(held(new, 'jason'), held(b, 'jason'))
+        self.assertEqual(items.apply(new, {'add': [{'owner': 'lucia', 'item': '6267136c'}]})[0], new)
 
 
 if __name__ == '__main__':

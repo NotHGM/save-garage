@@ -86,6 +86,7 @@ WHAT apply() WRITES
              lists. The magazine tattoos are not unlocked (which tattoos a magazine gives isn't known): logged as
              tattoo_unlocks_not_written.
   flamingos  (EXPERIMENTAL) as in collectibles.py: (save time, 5), no stats row.
+  ahol       (EXPERIMENTAL, 1.71.0) the Ahol street art of extras alone
   extras     (EXPERIMENTAL) Ahol street art (save time, 5); gold doubloons and meteorites as the game writes a pickup
              (save time, 5, 1), with numcollected.collectibles and the Ahol map category of PICKUPS below.
   then checklist.refresh_overall(). Entries already found are kept; an entry in any other state is kept and logged.
@@ -577,19 +578,20 @@ CATEGORIES = (
     ('unidentified', None, 'experimental', 'unproven_format'),         # the 85 unnamed unique keys (the 5 posters among them)
     ('kenton', 'kenton', 'experimental', 'unproven_format'),
     ('extras', None, 'experimental', 'unproven_format'),               # Ahol street art, gold doubloons, meteorites
+    ('ahol', None, 'experimental', 'unproven_format'),                 # 1.71.0 (GitHub #908): the street art of extras alone
     ('underwater', 'underwater', 'alias', None),
     ('waink', 'waink', 'alias', None),
     ('playlists', None, 'alias', None),
 )
 BY_CAT = {c[0]: c for c in CATEGORIES}
 WRITABLE = ('magazines', 'cards', 'watches')               # what 'all' means
-EXPERIMENTAL = ('bookswaps', 'magazinestyles', 'flamingos', 'scantargets', 'unidentified', 'kenton', 'extras')
+EXPERIMENTAL = ('bookswaps', 'magazinestyles', 'flamingos', 'scantargets', 'unidentified', 'kenton', 'extras', 'ahol')
 # a name that stands for others: 'styles' = both style sets; the scan family is one write for both of its lines;
 # 'flamingoplaylists' = both 100% lines that share the two unnamed percentage rows; 'everything' = every writable and
 # experimental category (never the five Ultimate Edition Wyman cars, and not the hoops: hoops.py has those)
 ALIASES = {'styles': ('watches', 'magazinestyles'), 'underwater': ('scantargets',), 'waink': ('scantargets',),
            'playlists': ('unidentified',), 'flamingoplaylists': ('flamingos', 'unidentified'),
-           'everything': WRITABLE + EXPERIMENTAL}
+           'everything': WRITABLE + EXPERIMENTAL[:-1]}             # extras holds the street art
 REASONS = {
     'bookswaps': 'The 7 keys are cracked (collectiblelibrarybook001-007), but no book swap was ever read in these saves: '
                  'the (1, 5) shape is taken from the magazines. Experimental opt-in only.',
@@ -623,6 +625,7 @@ REASONS = {
               'writes a pickup, with numcollected.collectibles and the Ahol map category (see PICKUPS); they are not '
               'put in the pockets. The five Ultimate Edition Wyman cars and the hoops (hoops.py) are left alone. '
               'Experimental.',
+    'ahol': 'The 112 Ahol street-art spots of extras alone, with the Ahol map category. No checklist line. Experimental.',
 }
 LINE_SETS = {'magazines': ('magazines', 'bookswaps'), 'styles': ('watches', 'magazinestyles')}
 LINE_LABELS = {'magazines': 'Magazines, books & comics, part of 100% completion',
@@ -1139,6 +1142,7 @@ def read(b):
         (fx_u[0] + fx_i[0], fx_u[1] + fx_i[1], fx_u[2] + fx_i[2]), None,
         {'ahol': fx_u[0], 'goldDoubloons': _found(tabs, I, GOLD_DOUBLOONS)[0],
          'meteorites': _found(tabs, I, list(dict.fromkeys(METEORITES)))[0], 'aholMap': _ahol_map(s)})
+    cat('ahol', 'AHOL STREET ART', len(ex_u), fx_u, None, {'aholMap': _ahol_map(s)})
     cat('underwater', 'UNDERWATER DISCOVERIES FOUND', 33, _found(tabs, U, UNDERWATER_KNOWN), _line(st, 'underwater'),
         dict(held_scan, identified=len(UNDERWATER_KNOWN), family146Found=_found(tabs, U, SCAN146)[0]))
     cat('waink', 'WAiNK LOCATIONS SCANNED', 108, (0, 0, 0), _line(st, 'waink'), dict(held_scan, identified=0, needed=100))
@@ -1288,14 +1292,14 @@ def _categories(choice):
     out = []
     for c in cats:
         out.extend(ALIASES.get(c, (c,)))
-    return list(dict.fromkeys(out))
+    return [c for c in dict.fromkeys(out) if c != 'ahol' or 'extras' not in out]
 
 
-NO_SELECT = ('kenton', 'extras')                          # categories with a fixed set of keys (no selection)
+NO_SELECT = ('kenton', 'extras', 'ahol')                          # categories with a fixed set of keys (no selection)
 SEL_CODES = {'magazines': 'unknown_magazine', 'bookswaps': 'unknown_bookswap', 'cards': 'unknown_card',
              'watches': 'unknown_watch', 'magazinestyles': 'unknown_style', 'flamingos': 'unknown_flamingo',
              'scantargets': 'unknown_scan', 'unidentified': 'unknown_collectible', 'kenton': 'unknown_kenton',
-             'extras': 'unknown_extra'}
+             'extras': 'unknown_extra', 'ahol': 'unknown_extra'}
 SHAPES = {'magazines': ('U', 'one'), 'bookswaps': ('U', 'one'), 'cards': ('I', 'card'), 'watches': ('U', 'now'),
           'magazinestyles': ('U', 'now'), 'flamingos': ('U', 'now'), 'scantargets': ('U', 'now'), 'unidentified': ('U', 'now')}
 OCIO_COUNTS = (3, 3, 3, 1)         # foundCounts of the four N.S. del Ocio pickups in both 100% saves (10 doubloons)
@@ -1308,6 +1312,8 @@ def _jobs(c, sel, tabs, now):
         treasures = [('%02d' % n, k) for n, k in enumerate(KENTON_TREASURES, 1)]
         return [('U', treasures, {K_TIME: now, K_FLAGS: RETURNED})] + [
             ('I', [(fl.hexid(k), k)], {K_TIME: now, K_FLAGS: DONE, K_COUNT: n}) for k, n in zip(DOUBLOONS_OCIO, OCIO_COUNTS)]
+    if c == 'ahol':
+        return [('U', [(fl.hexid(k), k) for k in AHOL], {K_TIME: now, K_FLAGS: DONE})]
     if c == 'extras':
         return [('U', [(fl.hexid(k), k) for k in AHOL], {K_TIME: now, K_FLAGS: DONE}),
                 ('I', [(fl.hexid(k), k) for k in EXTRA_INFINITE], {K_TIME: now, K_FLAGS: DONE, K_COUNT: 1})]
@@ -1675,7 +1681,7 @@ def apply(b, choice=None):
     else:
         out, log = b, []
     # the Ahol map category follows the table after the edit, also when no piece was new
-    if 'extras' in cats and _all_found(tabs, edits, 'U', AHOL) \
+    if {'extras', 'ahol'} & set(cats) and _all_found(tabs, edits, 'U', AHOL) \
             and discovery.writable_collectible(discovery.collectible_state(out, AHOL_MAP), AHOL_MAP):
         out, mlog = discovery.complete_collectible(out, [AHOL_MAP])
         log += mlog

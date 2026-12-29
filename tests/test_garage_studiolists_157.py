@@ -95,6 +95,7 @@ const GE_TINTS = ['Stock'], GE_SLOT = {}, geSlotLabel = sl => sl.label || GE_SLO
 const pmGarage = () => ({aabbccdd: {}, '11223344': {}, '55667788': {}});
 const MM_CATS = [], PM_PRESETS = [], MM_CAT_OF = {}, pmPresetOn = () => false, MMT = {tab: 'quick'};
 // 1.57.0 STUDIO PARITY: the Garage's Experimental switch (mmX) and its note; the list picks saved as words go to pmStore
+const mmXAsk = () => mmX();
 const mmX = () => EXP, MM_X_OFF = 'Turn on Experimental at the top of the Garage tab to put these on.', pmGlPresets = () => [], mmGlPresets = () => [], pmPresetById = () => null;
 const pmOwnWords = () => new Set(), mmSaved = () => [];
 const mmKeep = () => {}, pmPreset = () => {};

@@ -25,7 +25,8 @@ research_scratch/megasave/notes/inventory.md section 9 describes it:
     kit under it (equipped) and the kit's factory parts under the kit (fitted), each holding 1 (itemcatalog.GUNS: the
     recipe, gundata.RECIPES where it has one); a thrown weapon at the unowned slot with the ammo row it comes with; the
     weapon in OwnedWeaponsHistory, in its sorted place (not for thrown weapons, as the game leaves them out);
-  * an edition kit: one main-list row under the gun, not equipped (the kit in use stays as it is); a gun's base kit
+  * an edition kit: one main-list row under the gun, not equipped (the kit in use stays as it is; a bat without a
+    kit gets it equipped, as 18 bats in game-written saves have the Candy Suxxx Bat); a gun's base kit
     the gun lacks: the kit with its factory parts, equipped only when the gun has no kit in use;
   * a part, camo or metal finish: one main-list row under the gun's base kit, not equipped (the part fitted stays),
     except the first one for a slot the kit has nothing fitted in, which is fitted (ONE FITTED PER SLOT below);
@@ -587,7 +588,10 @@ class _Plan:
                 info['baseRows'] += 1
                 info['slotRows'][_h(pslot)] += 1
         else:                                                    # an edition: owned, not in use
-            self.add(1, k, slot, info['row'])
+            bare = (GUNS.get(w) or {}).get('src') == 'game' and not (GUNS.get(w) or {}).get('kit')
+            eq = bare and not info['kitInUse']                   # 1.71.0: a bat has no kit of its own, the game uses its first one
+            self.add(1, k, slot, info['row'], eq=eq)
+            info['kitInUse'] = info['kitInUse'] or eq
             self.compendium.append(k)
         info['kits'].add(k)
         return 'add'

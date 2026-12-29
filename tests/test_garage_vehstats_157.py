@@ -36,6 +36,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import synth  # noqa: F401  (puts engine/ on the path)
 import featurelib as fl
+import i18nlook
 import garage
 import garagemods as gm
 import money
@@ -455,9 +456,9 @@ class PageWiring(unittest.TestCase):
                'Repair bill', 'Repair', 'Clean', 'Nothing to do', 'Will do', 'Do it', 'Fuel level', 'Fill up',
                'Repair and clean write the car’s record the way the game’s own repair does, the dirt off. The fuel level sets '
                'how full the tank is. Fuel can only be set on a car that is out in the world, not one parked in a garage or one '
-               'you just added, and the game uses it up as you drive, so there is no unlimited fuel. Experimental, not tested on '
-               'a console.',
-               'Turn on Experimental to repair, set the fuel level and clean this car. Not tested on a console.',
+               'you just added, and the game uses it up as you drive, so there is no unlimited fuel. Repair and clean worked '
+               'for a player on a PS5. The fuel level didn’t: the tank was full in the game.',
+               'Turn on Experimental to repair, set the fuel level and clean this car.',
                'Condition and performance', 'Looking up this car’s handling…', 'As it is', 'Repaired', 'Fuel full']
         for s in new:
             self.assertIn(s.replace('{0}', '${'), app.replace('${L.engine}', '${').replace('${L.transmission}', '${')
@@ -466,10 +467,10 @@ class PageWiring(unittest.TestCase):
         for lang in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % lang)).read_text('utf-8'))
             for s in new:
-                self.assertTrue(d.get(s), (lang, s[:40]))
-                self.assertNotIn('—', d[s], (lang, s[:40]))
-                self.assertNotIn('–', d[s], (lang, s[:40]))
-                self.assertEqual(re.findall(r'\{\d\}', d[s]), re.findall(r'\{\d\}', s), (lang, s[:40]))
+                self.assertTrue(i18nlook.look(d, s) or d.get(s), (lang, s[:40]))
+                self.assertNotIn('—', i18nlook.look(d, s) or d[s], (lang, s[:40]))
+                self.assertNotIn('–', i18nlook.look(d, s) or d[s], (lang, s[:40]))
+                self.assertEqual(re.findall(r'\{\d\}', i18nlook.look(d, s) or d[s]), re.findall(r'\{\d\}', s), (lang, s[:40]))
 
 
 if __name__ == '__main__':

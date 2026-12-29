@@ -29056,7 +29056,7 @@
     'cardsets', 'magazines', 'meditation', 'styles', 'races', 'racechallenges', 'shootingranges', 'videogames', 'pool', 'minigolf', 'hoops', 'drones',
     'stunts', 'challenges', 'bret', 'vehicles', 'weapons', 'animals']);
   const EXP_COLL = ['bookswaps', 'magazinestyles', 'flamingos', 'scantargets', 'unidentified', 'kenton', 'extras'];   // collectibles only offered as experiments
-  const EXP_PICK = EXP_COLL.concat(['flamingoplaylists']);                    // what a pick may name (flamingoplaylists = flamingos + the unnamed 112)
+  const EXP_PICK = EXP_COLL.concat(['flamingoplaylists', 'ahol']);                    // what a pick may name (flamingoplaylists = flamingos + the unnamed 112)
   const FEAT_ALL = {discovery: {categories: 'all'}, gyms: {gyms: 'all'}, activities: {spots: 'all', character: 'lucia'},
     hoops: {hoops: 'all', scored: true, county_counters: 'update'}, vehicles: {count: 'min'}, challenges: {categories: 'all'}};
   // the game's checklist lines are in capitals: shown in sentence case, keeping the names that have their own spelling
@@ -30464,7 +30464,8 @@
     watches: ['Luxury watches', c => `All ${c.entries} watches, which count as discovered styles (${c.line?.value ?? '?'} of ${c.line?.of ?? 70}); ${c.found} found. The watches themselves aren’t added to the wardrobe.${c.hideoutHeld === 1 ? ' 1 watch is left out: it is loot in a gang hideout you haven’t cleared, and a hideout only counts when you pick its watch up there.' : c.hideoutHeld ? ` ${nf.format(c.hideoutHeld)} watches are left out: they are loot in gang hideouts you haven’t cleared, and a hideout only counts when you pick its watch up there.` : ''}`],
     bookswaps: ['Book swaps (experimental)', c => `${c.entries} library book swaps that count toward magazines, books and comics. No save has one yet, so how the game records it is a best guess. Tested on a PS5: the game counts them.`],
     magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. Tested on a PS5: the game counts them. Once all the hairstyle or make-up magazines are marked, their styles are unlocked in the salon and barbers too. The magazine tattoos aren’t unlocked: which tattoos each magazine gives isn’t known yet. To get them, put the tattoo scans back under Experiments and scan them in the game.`],
-    flamingos: ['Cocaine flamingos (experimental)', c => `All ${c.entries} are identified, but no save has had one destroyed, so how the game records it is a best guess. Tested on a PS5: the game counts them.`]};
+    flamingos: ['Cocaine flamingos (experimental)', c => `All ${c.entries} are identified, but no save has had one destroyed, so how the game records it is a best guess. Tested on a PS5: the game counts them.`],
+    ahol: ['Ahol’s street art (experimental)', c => `<span>All ${c.entries} pieces of Ahol’s art; ${c.found} found.</span> <span>They don’t count toward 100%. Not tested on a console yet.</span>`]};
   // Inspection has its own view state: searching these stored records never selects an edit or changes a draft.
   // The texts are written in English and translated by the page's translator like the rest of the tab (1.52.0).
   const FLAMINGO_VIEWS = new Map();
@@ -33817,7 +33818,7 @@
     ['Basketball hoops', [W_EDIT, W_COMP], 'hoops basketball', {tab: 'completion', find: 'Basketball hoops'}],
     ['Fishing guide', [W_EDIT, W_COMP], 'fish species caught 35 angler compendium', {tab: 'completion', find: 'Fishing guide'}],
     ['Vehicle compendium', [W_EDIT, W_COMP], 'vehicles discovered', {tab: 'completion', find: 'Vehicle compendium'}],
-    ['Collectibles', [W_EDIT, W_COMP], 'cards deck doubloons meteorites signal jammers ahol collectables', {tab: 'completion', find: 'Collectibles'}],
+    ['Collectibles', [W_EDIT, W_COMP], 'cards deck doubloons meteorites signal jammers ahol street art graffiti artwork collectables', {tab: 'completion', find: 'Collectibles'}],
     ['Missed events', [W_EDIT, W_COMP], '1010 grotti collab re-offer side event missed missables vanessa growler del rio boulevard garage keypad laptop code', {tab: 'completion', find: 'Missed events'}],
     ['Record optional tasks as done', [W_EDIT, W_COMP], 'optional tasks side missions', {tab: 'completion', find: 'Record optional tasks as done'}],
     ['Story fixes', [W_EDIT, W_COMP], 'story stuck raul moses car list yosemite impound marker mission fix', {tab: 'completion', find: 'Story fixes'}],

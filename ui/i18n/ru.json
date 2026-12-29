@@ -13008,5 +13008,9 @@
 "Use Clear gang operations already found instead, higher up on this page.": "Лучше используйте «Зачистить уже найденные операции банд», выше на этой странице.",
 "Players told us that it works.": "Игроки сообщили, что это работает.",
 "Taking the watch out here and picking it up again often doesn’t count in the game.": "Если убрать часы здесь и подобрать их снова, игра часто этого не засчитывает.",
-"You can pick the watch up in the hideout again, but the hideout may still not count.": "Часы в укрытии можно подобрать снова, но укрытие всё равно может не засчитаться."
+"You can pick the watch up in the hideout again, but the hideout may still not count.": "Часы в укрытии можно подобрать снова, но укрытие всё равно может не засчитаться.",
+"Ahol’s street art (experimental)": "Уличное искусство Ahol (экспериментально)",
+"All {0} pieces of Ahol’s art; {1} found.": "Все работы Ahol: {0}; найдено {1}.",
+"They don’t count toward 100%.": "В 100% они не входят.",
+"Not tested on a console yet.": "На консоли ещё не проверено."
 }

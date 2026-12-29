@@ -5847,7 +5847,9 @@ _NPC_ONLY_NAMES = (
         # 1.70.0: a necklace the game saved into an outfit (poblabs, GitHub #757), and two masks from other tools
         ("20f0b828", "The Hunt Necklace"),
         ("b1b4c74d", "Black Surgical Mask"),
-        ("fb2eb321", "Scuba Mask"))
+        ("fb2eb321", "Scuba Mask"),
+        # 1.71.0: the pink cap of the influencer at the gym (Data-Spirit, GitHub #908), worn backwards
+        ("5dbdcc66", "Pink Influencer Cap"))
 for _h, _w in _NPC_ONLY_NAMES:
     LABELS.setdefault(_h, [_w, None, None, None, "described"])
 # The hand-added NPC-only display names above are kept in English (not translated), like the try-on pieces

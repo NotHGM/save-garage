@@ -51,7 +51,7 @@ WEAPONS (1.70.0, GitHub #858: Add everything on the clothing page had put every 
   'loose': carried or picked up ones that aren't in the hand or on the body (items.py LOOSE: the Coil Shocker, melee
   weapons and guns no locker takes), taken out with {'owner', 'item', 'loose': true}; the stored ones of the same weapon
   stay then. Any other being carried stays, and the log says so ('carried'). A gun's row is named nowhere else in a save (59 saves read).
-  MORE_GUNS (1.71.0, Kim-Gebhardt on an Xbox): the Arras Flasher (the flare gun) and three melee weapons the catalogue of
+  MORE_GUNS (1.71.0, Kim-Gebhardt on an Xbox): the Arras Flasher (the flare gun) and two melee weapons the catalogue of
   things to add doesn't have; the page gets their names in 'names' ([name, whether it is a melee weapon]).
   Not offered: anything else the catalogue doesn't call a weapon (fists, binoculars, the balls and tools). The compendium, the
   history of owned weapons and the unlock lists stay as they are. Experimental, not tested on a PS5.
@@ -70,8 +70,8 @@ import money
 import outfits
 
 FEATURE = 'removeClothing'
-# weaponspec_special_flaregun_default, _melee_bat_default, _melee_machete_default, _melee_hammer_default
-MORE_GUNS = {0xcecd88ab: ('Arras Flasher', False), 0x29e48687: ('Baseball Bat', True), 0xed6e6008: ('Machete', True), 0xf59f9d17: ('Claw Hammer', True)}
+# weaponspec_special_flaregun_default, _melee_machete_default, _melee_hammer_default
+MORE_GUNS = {0xcecd88ab: ('Arras Flasher', False), 0xed6e6008: ('Machete', True), 0xf59f9d17: ('Claw Hammer', True)}
 KEPT_WHY = ('story', 'worn', 'outfit', 'other')
 
 

@@ -22,6 +22,9 @@ COMMUNITY ITEMS (1.49.0, added by hand: put them back after a regeneration): 197
   masksnovelty_mr1_063_fc_un_full, which only has a Jason version), its hash from .pedro22. on Discord. Slot and category
   are those of its family (88da602e, garment_s01_masksnovelty_mr1_063_001); tagged edited, as it is not tested on a
   PS5 yet.
+THE BASEBALL BAT and the Candy Suxxx Bat (1.71.0, GitHub #908, added by hand: put them back after a regeneration):
+  29e48687 and its kit 6267136c, from 30 inventories the game wrote (18 keep the bat in the car with that kit alone
+  under it). The kit's internal name isn't known.
 ANY-GUN CAMOS: 122 camos (1.55.0, tag anycamo, tools/gen_weaponcamos.py; put them back after a regeneration): the
   item database's weapon decorations that fit any gun, beside the 7 the saves gave. g is The OG's list of guns; one
   main-list row under the gun's base kit at 06ff21b4, as the game holds a camo. Not tested on a PS5.
@@ -114,6 +117,7 @@ GUNS = {
     "a0f6d6a7": {"kit":"b4728725","ks":"f9c2df2e","keq":1,"p":[["007cc8a4","c771068f"],["2367dc88","d2f8cc54"],["2d2be48e","9649f2df"],["36d1dba0","67aa8e9c"],["6a89a4d9","e4698365"],["a73204b2","d2d947ae"],["fa32dec2","8a374cc4"]],"src":"gundata"},
     "a17b7528": {"p":[],"src":"editor","kit":"555a36dd","ks":"c1faf21e","keq":1},
     "a4c51aae": {"kit":"4bca61cf","ks":"2026ebbb","keq":1,"p":[["3256321f","e70cc3bc"],["4c8209b3","3e61bddb"],["4f9d0373","0478ddf5"],["8db69623","e57b42c9"],["b82af9a0","a58ed36f"],["be1ce184","f1a766e4"],["bf435c48","c5b7b773"],["d964e748","e5cac313"],["ee5bb9ff","95ce4cb2"]],"src":"gundata"},
+    "29e48687": {"p":[],"src":"game"},
     "a856495a": {"p":[],"src":"game"},
     "a96d4140": {"p":[["294483dd","35bcef9d"],["464ac00a","8504d67a"],["7888dd44","f28d8856"],["87be46d8","ee626bf6"],["91a7607c","b7349d3b"]],"src":"editor","kit":"d964b0e1","ks":"2522b031","keq":1},
     "acbf3e81": {"p":[["18cfe777","130043f4"],["23be111d","e1a080e9"],["68a0ef81","f24cefbb"],["99b53598","b0bd1888"],["a1b8b575","505f0d2c"],["a6729db2","4ca05bd2"],["e060be6e","14e01e0c"],["ff4df941","03d6567c"]],"src":"editor","kit":"388f0b4f","ks":"79eacd20","keq":1},
@@ -6964,6 +6968,7 @@ ITEMS = (
     {"id":"a0f6d6a7","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_pistol_civilian_default","t":"Scorpio Nipper .38"},
     {"id":"a17b7528","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["edited"],"t":"Survival Knife"},
     {"id":"a4c51aae","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_shotgun_combat_default","t":"Girardi Super400"},
+    {"id":"29e48687","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_melee_bat_default","t":"Baseball Bat"},
     {"id":"a856495a","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_melee_bat_metal","t":"Aluminum Bat"},
     {"id":"a96d4140","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["game"],"n":"weaponspec_revolver_heavy_default","t":"Scorpio Akulus"},
     {"id":"acbf3e81","k":"weapon","l":3,"c":"LJ","s":"7a78c04d","cat":"weapons","tg":["edited"],"n":"weaponspec_tacrifle_marksman_default","t":"Hillinger M306"},
@@ -7063,6 +7068,7 @@ ITEMS = (
     {"id":"639ca278","k":"weapon_kit","l":1,"c":"LJ","s":"6a05d6bc","cat":"gear","tg":["game","story"],"n":"weaponkit_sniper_country_reward_kfish_01","t":"Kingfishers Laird 350","g":["13a8dc79"]},
     {"id":"64572c77","k":"weapon_kit","l":1,"c":"LJ","s":"e21f83c8","cat":"gear","tg":["game","story"],"n":"weaponkit_pistol_fiftycal_character_gil_01","t":"Gil's Kalinga .50","g":["29eb8ae0"]},
     {"id":"64c5a615","k":"weapon_kit","l":1,"c":"LJ","s":"be0ca251","cat":"gear","tg":["edited","edition"],"n":"weaponkit_pistol_polymer_shop_featured_01","t":"Nite Raptor K17","g":["5875b5dc"]},
+    {"id":"6267136c","k":"weapon_kit","l":1,"c":"LJ","s":"89cbc678","cat":"gear","tg":["game","story"],"t":"Candy Suxxx Bat","g":["29e48687"]},
     {"id":"65761b58","k":"weapon_kit","l":1,"c":"LJ","s":"733bbff2","cat":"gear","tg":["game","story"],"n":"weaponkit_melee_bat_character_baelux_01","t":"Bae-Luxe's Bat","g":["a856495a"]},
     {"id":"6856d78e","k":"weapon_kit","l":1,"c":"LJ","s":"a67d2c84","cat":"gear","tg":["game","story"],"n":"weaponkit_smg_compact_reward_guardia_01","t":"Guardia Brothers VF5","g":["9b877501"]},
     {"id":"6980d289","k":"weapon_kit","l":1,"c":"LJ","s":"6afffcd6","cat":"gear","tg":["edited","edition"],"n":"weaponkit_tacrifle_hunting_shop_featured_01","t":"Shack Attack W-14","g":["77080f3e"]},

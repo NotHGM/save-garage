@@ -218,7 +218,7 @@ class Page(unittest.TestCase):
         # What X has on (1.57.0, vickiboots: the top is a template now, as the Vicki's boots note (#263) can follow it)
         self.assertIn("? photoTipNote() : ''}${oeHasMask(s.file, cur.kits) ? maskTipNote() : ''}", APP)   # 1.61.0: after the Photo Studio note (#401)
         self.assertIn('<p class="w3e-save-trunk">${ic(\'car\')}<span>${esc(MASK_TIP)}</span></p>', APP)   # the Save box
-        self.assertIn('const trunk = oeDraftMask(s.file) ?', APP)                          # the bar at the bottom
+        self.assertIn("const trunk = S.tab === 'wardrobe' && oeDraftMask(s.file) ?", APP)                          # the bar at the bottom
         # 1.61.0 (masks-161): a novelty head says HEAD_TIP in place of the car trunk tip (test_masks_161)
         self.assertIn("oeHeads(s.file).has(b.dataset.id) ? T(HEAD_TIP)", APP)
         self.assertIn(": oeMasks(s.file).has(b.dataset.id) ? T(MASK_TIP) : '';", APP)

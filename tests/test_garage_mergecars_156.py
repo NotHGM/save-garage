@@ -313,7 +313,7 @@ class UxClarity(unittest.TestCase):
         # the old wording that implied nothing saves is gone from Merge Cars; 1.57.0 (studiomerge): the Mod shop it stayed in
         # is the Car Editor Studio now, which says what Merge Cars says (its merges save with Experimental off too)
         self.assertEqual(self.app.count('Mods and liveries aren’t written while Experimental is off.'), 0)
-        self.assertEqual(self.app.count(EXP_WHAT), 2)
+        self.assertEqual(self.app.count(EXP_WHAT), 1)          # 1.71.0: the studio asks at the press instead
 
     def test_new_strings_translated_in_all_thirteen_languages(self):
         for s in NEW_STRINGS:
