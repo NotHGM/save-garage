@@ -4813,6 +4813,7 @@
           <div class="lbl">Enter this code on GarlicSaves</div>
           <div class="code" data-no-i18n>${esc(s.code)}</div>
           ${link ? `<a class="btn primary" data-signin-open href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open GarlicSaves${ic('external', 1)}</a>
+          <p class="note">On their website you only enter the code. You don’t need to add a profile or an Account ID there.</p>
           <p class="note">To use another device, open this address there: <span class="addr" data-no-i18n>${esc(link)}</span></p>${qrOf(link, 'QR code of the GarlicSaves address', 'Or scan it with your phone’s camera.')}` : ''}
         </div>` : '';
     return `
@@ -4833,7 +4834,7 @@
         <div class="st3-steps"><ol class="how">
           <li><strong>Click Sign in to GarlicSaves below.</strong><span class="path">Save Garage asks GarlicSaves for a code.</span></li>
           <li><strong>Open the GarlicSaves page, sign in and enter the code.</strong><span class="path">You can open it on this computer or on your phone.</span></li>
-          <li><strong>Come back here.</strong><span class="path">Save Garage carries on by itself once you have approved the sign-in.</span></li>
+          <li><strong>Come back here.</strong><span class="path">Save Garage carries on by itself once you have approved the sign-in. You don’t need to add a profile or an Account ID on their website.</span></li>
         </ol></div>
         <p class="note">Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.</p>
         ${st3Trap('Keep this page open while you sign in.')}
