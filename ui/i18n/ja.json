@@ -10141,7 +10141,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "体型コードは SGBODY1 で始まります。Lucia または Jason のスライダーをコードの値に合わせます。編集を保存するまで、セーブデータは何も変わりません。",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "ゲーム本来の調整項目で Lucia や Jason の体型を変えます。体の各部位の体重と筋肉、胸、お尻、腰。編集を保存するまで、セーブデータは何も変わりません。",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "スライダーと体型コードを使うには実験的なオプションをオンにしてください。同じスイッチが服と衣装の上部にもあります。",
-"body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "体型スライダー スライダー 体型 筋肉 太い 大きく 曲線 太め 細い 体重 お尻 胸 バスト 腰 太もも 身長 サイズ 体型コード sgbody",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "体型スライダー スライダー 体型 筋肉 太い 大きく 曲線 太め 細い 体重 お尻 胸 バスト 腰 太もも 身長 サイズ 体型コード sgbody 腹筋 シックスパック お腹",
 "body code sgbody sgbody1 paste share import copy friend sliders": "体型コード sgbody sgbody1 貼り付け 共有 インポート コピー 友達 スライダー",
 "Use this body code": "この体型コードを使う",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "コードを入力欄に入れた状態で体型スライダーを開きます。使って編集を保存するまで何も変わりません。",
@@ -13092,5 +13092,6 @@
 "Gym outfit (Lucia)": "ジムの衣装（Lucia）",
 "Beach outfit (Jason)": "ビーチの衣装（Jason）",
 "Beach outfit (Lucia)": "ビーチの衣装（Lucia）",
-"Save Garage can change those two: search for Gym and beach outfits in Find a feature.": "この2つはSave Garageで変更できます。「機能を探す」で「ジムとビーチの衣装」を検索してください。"
+"Save Garage can change those two: search for Gym and beach outfits in Find a feature.": "この2つはSave Garageで変更できます。「機能を探す」で「ジムとビーチの衣装」を検索してください。",
+"For less visible abs, keep this at {0} and move the belly’s weight slider up a little.": "腹筋を目立たなくするには、これを{0}のままにして、お腹の体重スライダーを少し上げてください。"
 }

@@ -12769,7 +12769,7 @@
     'Chest: volume': 'Makes the chest smaller (−1.0) or bigger (+1.0).',
     'Hip: height': 'Sets the hips lower (−1.0) or higher (+1.0) on the body.',
     'Muscle: back': '0 is the base look, 1.0 the most muscle on the back.',
-    'Muscle: belly': '0 is the base look, 1.0 the most muscle on the stomach (abs).',
+    'Muscle: belly': '0 is the base look, 1.0 the most muscle on the stomach (abs). For less visible abs, keep this at 0 and move the belly’s weight slider up a little.',
     'Muscle: biceps': '0 is the base look, 1.0 the most muscle on the front of the upper arms (biceps).',
     'Muscle: butt': '0 is the base look, 1.0 the most muscle on the butt.',
     'Muscle: calf': '0 is the base look, 1.0 the most muscle on the calves.',
@@ -33833,7 +33833,7 @@
     ['Character looks', [W_EDIT, W_WD, 'Barber & salon'], 'character look looks face head skin body npc vicki mandy replace lucia jason play as other character reskin', {tab: 'wardrobe', wd: 'barber', find: 'Character looks'}],
     // 1.61.x (qolfind-161: 13 players couldn't find the body sliders); 1.62.0 (sliders-162, Vix (The Chud)'s idea): a
     // section of their own, with Paste a body code at its top
-    ['Body sliders', [W_EDIT], 'body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody', {tab: 'body'}],
+    ['Body sliders', [W_EDIT], 'body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody', {tab: 'body'}],
     ['Paste a body code', [W_EDIT, 'Body sliders'], 'body code sgbody sgbody1 paste share import copy friend sliders', {tab: 'body', find: 'Paste a body code'}],
     // 1.57.0 (playas): the sheet on the Edit step's main view, under the words players use for it
     ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia jason', {tab: 'npcswap'}],

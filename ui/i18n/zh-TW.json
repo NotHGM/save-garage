@@ -10141,7 +10141,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "身體代碼以 SGBODY1 開頭。它會把 Lucia 或 Jason 的滑桿設為代碼中的數值。在你儲存編輯之前，存檔不會有任何變化。",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "用遊戲內建的調整項改變 Lucia 或 Jason 的身體：身體各部位的體重和肌肉，以及胸部、臀部和胯部。在你儲存編輯之前，存檔不會有任何變化。",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "請開啟「實驗性選項」來使用滑桿和身體代碼。「衣物和服裝」頂部也有同一個開關。",
-"body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "身體滑桿 滑桿 體型 身材 肌肉 粗 更大 曲線 豐滿 胖 瘦 體重 臀部 屁股 胸 胸部 胯 大腿 身高 尺寸 身體代碼 sgbody",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "身體滑桿 滑桿 體型 身材 肌肉 粗 更大 曲線 豐滿 胖 瘦 體重 臀部 屁股 胸 胸部 胯 大腿 身高 尺寸 身體代碼 sgbody 腹肌 肚子 腹部",
 "body code sgbody sgbody1 paste share import copy friend sliders": "身體代碼 sgbody sgbody1 貼上 分享 匯入 複製 朋友 滑桿",
 "Use this body code": "使用此身體代碼",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "開啟「身體滑桿」，代碼已填在框中。在你使用它並儲存編輯之前，不會有任何變化。",
@@ -13092,5 +13092,6 @@
 "Gym outfit (Lucia)": "健身房服裝（Lucia）",
 "Beach outfit (Jason)": "海灘服裝（Jason）",
 "Beach outfit (Lucia)": "海灘服裝（Lucia）",
-"Save Garage can change those two: search for Gym and beach outfits in Find a feature.": "Save Garage 可以變更這兩套：請在「尋找功能」中搜尋「健身房和海灘服裝」。"
+"Save Garage can change those two: search for Gym and beach outfits in Find a feature.": "Save Garage 可以變更這兩套：請在「尋找功能」中搜尋「健身房和海灘服裝」。",
+"For less visible abs, keep this at {0} and move the belly’s weight slider up a little.": "想讓腹肌不那麼明顯，請將此項保持為 {0}，並把腹部的體重滑桿稍微調高。"
 }

@@ -10141,7 +10141,7 @@
 "A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Um código de corpo começa com SGBODY1. Ele coloca os controles nos valores do código, para Lucia ou Jason. Nada muda no seu save até você salvar suas edições.",
 "Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Mude o corpo de Lucia ou de Jason com os controles do próprio jogo: peso e músculo de cada parte do corpo, peito, bunda e quadril. Nada muda no seu save até você salvar suas edições.",
 "Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Clothes and outfits.": "Ative as Opções experimentais para usar os controles e os códigos de corpo. O mesmo botão fica no topo de Roupas e trajes.",
-"body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "controles do corpo controle deslizante forma do corpo músculos músculo grosso maior curvas gordo magro peso bunda peito seios quadril coxa altura tamanho código de corpo sgbody",
+"body sliders slider shape muscles muscle abs six pack stomach belly thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "controles do corpo controle deslizante forma do corpo músculos músculo grosso maior curvas gordo magro peso bunda peito seios quadril coxa altura tamanho código de corpo sgbody abdômen tanquinho barriga",
 "body code sgbody sgbody1 paste share import copy friend sliders": "código de corpo sgbody sgbody1 colar compartilhar importar copiar amigo controles",
 "Use this body code": "Usar este código de corpo",
 "Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Abre Controles do corpo com o código na caixa. Nada muda até você usá-lo e salvar suas edições.",
@@ -13092,5 +13092,6 @@
 "Gym outfit (Lucia)": "Traje de academia (Lucia)",
 "Beach outfit (Jason)": "Traje de praia (Jason)",
 "Beach outfit (Lucia)": "Traje de praia (Lucia)",
-"Save Garage can change those two: search for Gym and beach outfits in Find a feature.": "O Save Garage consegue mudar esses dois: procure Trajes de academia e praia em Encontrar um recurso."
+"Save Garage can change those two: search for Gym and beach outfits in Find a feature.": "O Save Garage consegue mudar esses dois: procure Trajes de academia e praia em Encontrar um recurso.",
+"For less visible abs, keep this at {0} and move the belly’s weight slider up a little.": "Para o abdômen ficar menos definido, deixe isto em {0} e suba um pouco o controle de peso da barriga."
 }

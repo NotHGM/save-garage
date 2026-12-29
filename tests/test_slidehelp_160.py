@@ -172,12 +172,13 @@ class Card(unittest.TestCase):
 
 class Languages(unittest.TestCase):
     def keys(self):
-        return [AUDIT.template_of(t) for t in list(HELP.values()) + [CONTROL, SCALE]]
+        return [AUDIT.template_of(s) for t in list(HELP.values()) + [CONTROL, SCALE] for s in re.split(r'(?<=\.) (?=[A-Z])', t)]   # the page looks each sentence up
 
     def test_every_language(self):
         self.assertEqual(len(LANGS), 16)
         keys = self.keys()
-        self.assertEqual(len(set(keys)), 37)
+        self.assertEqual(len(set(keys)), 38)                # 1.71.0: the belly's muscle slider also says how to hide the abs
+        self.assertTrue(any('less visible abs' in k for k in keys))
         self.assertIn('Makes the stomach slimmer (−{0}) or rounder ({1}).', keys)
         self.assertIn('{0} leaves that part as the body already is; minus makes it smaller, thinner or lower, plus bigger, fuller or higher; Muscle goes from {1} to {2}.', keys)
         for code, d in LANGS.items():
