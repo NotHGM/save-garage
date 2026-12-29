@@ -6628,7 +6628,7 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
 .wd3-who.wd-hero { display: flex; flex-wrap: wrap; grid-template-columns: none; gap: .4rem; margin-bottom: var(--sg-space-4); }
 .wd3-who .wd-who-card { flex: 0 0 auto; width: fit-content; min-height: 0; padding: .35rem .8rem .35rem .4rem; border-radius: var(--sg-radius-pill); overflow: visible; }
 .wd3-who .wd-who-bg, .wd3-who .wd-who-card::after { display: none; }
-.wd3-who .wd-who-inner { position: static; padding: 0; display: inline-flex; align-items: center; gap: .5rem; }
+.wd3-who .wd-who-inner { position: static; padding: 0; min-height: 2.1rem; display: inline-flex; align-items: center; gap: .5rem; }
 .wd3-who .wd-who-av { width: 30px; height: 30px; }
 .wd3-who .wd-who-nm { font-size: var(--sg-text-small); }
 .wd3-who .wd-who-sub { font-size: var(--sg-text-label); color: var(--sg-text-3); }

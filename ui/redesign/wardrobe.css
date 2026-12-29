@@ -90,6 +90,14 @@
   background: var(--sg-accent-solid);
   color: var(--sg-text-on-accent);
 }
+/* 1.71.0 (the owner: "easy for people to understand"): where there is room each button says what it is for again, in four
+   columns; the seven bare names ("Tools & hair", "Barber & salon") left a new player guessing */
+@media (min-width: 1000px) {
+  #panel[aria-labelledby="tab-wardrobe"] .ga-tabs.wd3-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+  #panel[aria-labelledby="tab-wardrobe"] .ga-tab.wd3-tab { grid-template-columns: auto minmax(0, 1fr); gap: .65rem; padding: .55rem .8rem; border-radius: var(--sg-radius-md); }
+  #panel[aria-labelledby="tab-wardrobe"] .wd3-tab .wd3-tab-ic { width: 1.9rem; height: 1.9rem; }
+  #panel[aria-labelledby="tab-wardrobe"] .wd3-tab .wd3-tab-sub { display: block; color: var(--sg-text-2); }
+}
 
 /* ======== Who: keep the two compact chips, token-driven active state (no hardcoded glow) ========
    The base portrait card forces a dark palette onto .wd-who-card (appearance.css) because it holds a

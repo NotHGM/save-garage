@@ -9970,7 +9970,7 @@
       ['editor', 'Outfit editor', 'sliders', 'Make your own outfit in 3D', edCount, edStaged],
       ['fursuit', 'Fursuit', 'palette', 'Jason’s fursuit in your own colours', '', fsStaged(s.file)],
       ['barber', 'Barber & salon', 'scissors', 'Hairstyles, colours, beards and nails', '', bbStaged(s.file, who) + nlStaged(s.file, who) + eyeStaged(s.file, who) + clStaged(s.file, who)],
-      ['tools', 'Tools & hair', 'wrench', 'Hair and repairs', tools.avail ? nf.format(tools.avail) : '', tools.staged],
+      ['tools', 'Tools & hair', 'wrench', 'Remove items, item codes and repairs', tools.avail ? nf.format(tools.avail) : '', tools.staged],
     ];
     return `<nav class="ga-tabs wd-tabs wd3-tabs" role="tablist" aria-label="Wardrobe sections">${tabs.map(([id, label, icon, line, count, staged]) => `
       <button type="button" class="ga-tab wd-tab wd3-tab${sub === id ? ' is-on' : ''}" role="tab" id="wd-tab-${id}" aria-selected="${sub === id}" aria-controls="wd-stage" tabindex="${sub === id ? 0 : -1}" data-act="wd-sub" data-sub="${id}">
