@@ -1267,7 +1267,7 @@ def has_edition(v, edition):
     for mh, e in g.EDITIONS.items():
         if e['edition'] != edition:
             continue
-        if e['garage'] in v['owned'] or any(r['item'] == g.MODELS[mh]['item'] for r in v['vehicles']):
+        if e['garage'] in v['owned'] or any(g.item_model(r['item']) == mh for r in v['vehicles']):
             return True
     return False
 

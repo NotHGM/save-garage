@@ -1596,7 +1596,7 @@ def _has_edition(v, edition):
     vehicleshare.has_edition reads it. Save Garage sees the save only, never what the account owns: a save with none of
     them is the sign that the copy of GTA VI that wrote it has no such add-on (EDITION ADD-ON CARS in the module notes)."""
     for mh, e in EDITIONS.items():
-        if e['edition'] == edition and (e['garage'] in v['owned'] or any(r['item'] == MODELS[mh]['item'] for r in v['vehicles'])):
+        if e['edition'] == edition and (e['garage'] in v['owned'] or any(item_model(r['item']) == mh for r in v['vehicles'])):
             return True
     return False
 UPGRADE_KEYS = {'upgrades', 'upgrade', 'engine', 'transmission', 'turbo', 'nitrous', 'boost', 'brakes', 'suspension',
@@ -1661,6 +1661,22 @@ MODELS = {m[1]: dict(zip(('name', 'hash', 'item', 'label', 'class', 'gameClass',
 for _m in MODELS.values():                    # a label that is only the model name: the game's own name (gamenames.py, display)
     if (not _m['label'] or _m['label'] == _m['name']) and gamenames.vehicle(_m['hash']):
         _m['label'] = gamenames.vehicle(_m['hash'])
+# THE OTHER ITEM OF A CAR (1.71.0; GitHub #905, Data-Spirit, a save never edited): the game had given the Kit Car as
+# 0x7ba67316, the hash of 'vehiclespec_wymankitcar_base_spec', and not as the 0x12b0604a that this name with '_item' has, as
+# every other car we know. Save Garage took it for a car it doesn't know and called it Modded. Both are read as the car;
+# what Save Garage writes is unchanged.
+ITEM_MODEL = {_m['item']: _m for _m in MODELS.values() if _m['item']}
+for _m in MODELS.values():
+    if _m['name']:
+        ITEM_MODEL.setdefault(J('vehiclespec_%s_base_spec' % _m['name']), _m)
+
+
+def item_model(item):
+    """The model hash of an owned car by its inventory item, or None."""
+    m = ITEM_MODEL.get(item)
+    return m['hash'] if m else None
+
+
 # TRUNKS OF ADDED CARS (module notes; 1.57.0): the trunk size a car this module adds gets, by where it is known from.
 # 'garagedata': the 13 models garagedata.MODELS had a size for, as 1.56.0 wrote them (the Sanchez's 0 is no trunk);
 # 'saves': game-written rows of the model (garagetrunks.SEEN); 'game': the game's item database (garagetrunks.GAME);
@@ -2375,7 +2391,7 @@ def _display_model(row, recs, rec_by_id):
     """(display model hash or None, is_modded, slot_model_label or None). When a modded vehicle stores a different
     catalogue model inside its 0x7e56d644 record than its inventory spec item (e.g. an aircraft in a civilian car
     slot), report the real record model and flag modded=True."""
-    mh_inv = next((m['hash'] for m in MODELS.values() if m['item'] == row['item']), None)
+    mh_inv = item_model(row['item'])
     key = row['cols'][V_KEY] & M32
     mh_rec = None
     if key:
@@ -2457,7 +2473,7 @@ def _plates(v, recs):
             continue
         car['index'] = i = by_id[key][0]
         raw = _record_raw(recs[i])
-        m = next((m for m in MODELS.values() if m['item'] == r['item']), None)
+        m = ITEM_MODEL.get(r['item'])
         p = record_plate(raw) if raw is not None else None
         if p is None or m is None or not m['name'] or struct.unpack_from('<I', raw, 16)[0] not in (
                 J(m['name'] + '_base_spec'), POLICE_SPEC.get(m['hash'])):       # 1.70.0: on its police spec too (POLICE SPEC)
@@ -2522,12 +2538,11 @@ def _upgrades(v, recs, cars):
     kids_by = {}
     for r in v['rows']:
         kids_by.setdefault(r['parent_guid'], []).append(r)
-    by_item = {m['item']: m for m in MODELS.values()}
     out = {}
     for r in v['vehicles']:
         car = cars.get(r['guid']) or {'key': None, 'index': None, 'why': 'layout'}
         why = None if car['why'] in (None, 'no_plate') else car['why']
-        m = by_item.get(r['item'])
+        m = ITEM_MODEL.get(r['item'])
         entry = {'key': car['key'], 'index': car['index'], 'model': m['name'] if m else None,
                  'why': why, 'installed': [], 'canAdd': [], 'blocked': [], 'slots': {}}
         out[r['guid']] = entry
@@ -2670,11 +2685,10 @@ def _car_mods(v, recs, cars=None):
     {'word': the slot's word or None (stock), 'words', 'rows': the rows under the car at slotid_vmod_<model>_base_<slot>,
     'slot': that slot id, 'locked': the slot holds two words or two rows, or a row with rows under it}}."""
     cars = _plates(v, recs) if cars is None else cars
-    by_item = {m['item']: m for m in MODELS.values()}
     out = {}
     for r in v['vehicles']:
         car = cars.get(r['guid']) or {'key': None, 'index': None, 'why': 'layout'}
-        m = by_item.get(r['item'])
+        m = ITEM_MODEL.get(r['item'])
         why = None if car['why'] in (None, 'no_plate', 'street_record') else car['why']   # EXPCODES' FORK: street_record forced editable
         idx = car['index']
         if car['why'] == 'not_parked' and car.get('mmIndex') is not None:   # EXPCODES' FORK: a character's personal car
@@ -3931,11 +3945,10 @@ def _car_sirens(v, recs, cars=None):
     """{vehicle row GUID: state} for changing the roof light bar of a parked police car (LIGHTS AND SIREN;
     EXPERIMENTAL): why is None when it can be changed ('not_police' for any other car)."""
     cars = _plates(v, recs) if cars is None else cars
-    by_item = {m['item']: m for m in MODELS.values()}
     out = {}
     for r in v['vehicles']:
         car = cars.get(r['guid']) or {'key': None, 'index': None, 'why': 'layout'}
-        m = by_item.get(r['item'])
+        m = ITEM_MODEL.get(r['item'])
         why = None if car['why'] in (None, 'no_plate') else car['why']
         st = {'key': car['key'], 'index': car['index'], 'model': m['hash'] if m else None, 'why': why, 'words': None,
               'bar': None, 'livery': None, 'lights': None, 'sound': None}
@@ -4067,11 +4080,10 @@ def _car_specs(v, recs, cars=None):
     car on another drive set (DRIVE SETS), layout for a record that names another model or a spec other than the model's
     base or police spec)."""
     cars = _plates(v, recs) if cars is None else cars
-    by_item = {m['item']: m for m in MODELS.values()}
     out = {}
     for r in v['vehicles']:
         car = cars.get(r['guid']) or {'key': None, 'index': None, 'why': 'layout'}
-        m = by_item.get(r['item'])
+        m = ITEM_MODEL.get(r['item'])
         # the plate edit's reasons, except its layout: a record on the police spec is layout to every other edit
         st = {'key': car['key'], 'index': car['index'], 'model': m['hash'] if m else None, 'police': False,
               'why': car['why'] if car['why'] in ('no_record', 'not_parked', 'shared') or car['index'] is None else None}
@@ -4185,11 +4197,10 @@ def _car_drives(v, recs, cars=None):
     (no_drive_sets for a model none is offered for, the plate edit's reasons for a car that isn't parked with a record of
     its own, police_spec for a car on its police spec, layout for a record whose spec or handling is neither)."""
     cars = _plates(v, recs) if cars is None else cars
-    by_item = {m['item']: m for m in MODELS.values()}
     out = {}
     for r in v['vehicles']:
         car = cars.get(r['guid']) or {'key': None, 'index': None, 'why': 'layout'}
-        m = by_item.get(r['item'])
+        m = ITEM_MODEL.get(r['item'])
         st = {'key': car['key'], 'index': car['index'], 'model': m['hash'] if m else None, 'set': None,
               'why': car['why'] if car['why'] in ('no_record', 'not_parked', 'shared') or car['index'] is None else None}
         out[r['guid']] = st
@@ -5613,7 +5624,7 @@ def _plan(req, v, ctx):
         # matched the model's item alone, so a police look or a police variant was skipped, with no word, on a save that
         # holds the plain car (and a plain add on one holding only the police look). The same car now is the same
         # model with the same look: the police variant asked (POLICE VARIANTS), else the police look or not (POLICE LOOK)
-        if r['item'] != MODELS[a['model']]['item']:
+        if item_model(r['item']) != a['model']:
             return False
         pv = _police_variant(r, look_recs, look_ids)
         if a.get('variant') is not None:
@@ -5717,7 +5728,7 @@ def _plan(req, v, ctx):
                                                and tuple(record_words(_record_raw(entry)) or ()) == tuple(so['parts']))):
                         continue
                     raise fl.FeatureError('spot_taken')
-                if here and here[0]['item'] == MODELS[a['model']]['item']:
+                if here and item_model(here[0]['item']) == a['model']:
                     so = a.get('standout')
                     if so is None:
                         if same_car(here[0], a):
@@ -6070,7 +6081,6 @@ def _car_trackers(v, recs):
     for inv in v['invs']:
         obj = (inv.get(K_VEH) or {}) if isinstance(inv, dict) else {}
         refs.update(x & M32 for x in (obj.get(V_KEY) or {}).get('$data', []) if isinstance(x, int) and x & M32)
-    by_item = {m['item']: m for m in MODELS.values()}
     out = {}
     for r in v['vehicles']:
         key = r['cols'][V_KEY] & M32
@@ -6084,7 +6094,7 @@ def _car_trackers(v, recs):
         if not tw and not trows:
             continue
         kinds = {TRACKER_WORDS.get(w) or CALLED_TRACKER_WORDS[w] for w in tw} | {TRACKER_ITEMS[k['item']] for k in trows}
-        m = by_item.get(r['item'])
+        m = ITEM_MODEL.get(r['item'])
         if called and m is not None and m['hash'] != rmodel and r['item'] in {MODELS[x]['item'] for x in SLOT_CARS}:
             m = MODELS[rmodel]                          # AIRCRAFT CALLED WITH SCOOTERBROTHERS: a road car's item, its own record
         par = v['by_guid'].get(r['parent_guid'])
@@ -6202,7 +6212,7 @@ def _apply_untrack(b, req):
         cont = v['by_guid'][par['parent_guid']]
         mh = _record_model(_record_raw(recs[st['index']])) if st['index'] is not None else None
         if mh not in MODELS:
-            mh = next((m['hash'] for m in MODELS.values() if m['item'] == r['item']), None)
+            mh = item_model(r['item'])
         log.append({'what': 'garage', 'step': 'untrack', 'model': fl.hexid(mh) if mh is not None else None, 'key': st['key'],
                     'label': 'Tracker removed: %s (%s, spot %d)' % (model_label(mh) if mh is not None else fl.hexid(r['item']),
                                                                     property_label(v['by_guid'][cont['parent_guid']]['item']),
@@ -7469,7 +7479,7 @@ def _apply_trunks(b, req):
             log.append({'what': 'garage', 'step': 'trunk', 'guid': '%016x' % edit['guid'], 'skipped': 'removed',
                         'label': 'Trunk edit skipped: the car is taken out in this edit'})
             continue
-        mh = next((m['hash'] for m in MODELS.values() if m['item'] == veh['item']), None)
+        mh = item_model(veh['item'])
         vlabel = model_label(mh) if mh is not None else fl.hexid(veh['item'])
         tr = next((k for k in v['kids'].get(veh['guid'], ()) if k['slot'] == S_TRUNK), None)
         tsize = edit['size']
@@ -7878,7 +7888,7 @@ def _apply_main(b, req):
         for r, old, new in untag:
             par = v['by_guid'][r['parent_guid']]
             cont = v['by_guid'][par['parent_guid']]
-            mh = next((m['hash'] for m in MODELS.values() if m['item'] == r['item']), None)
+            mh = item_model(r['item'])
             log.append({'what': 'garage', 'step': 'untag', 'model': fl.hexid(mh) if mh is not None else None,
                         'key': fl.hexid(r['cols'][V_KEY]), 'from': old, 'to': new, 'experimental': True,
                         'label': 'Red tag cleared: %s (%s, spot %d)' % (model_label(mh) if mh is not None else fl.hexid(r['item']),
@@ -7889,7 +7899,7 @@ def _apply_main(b, req):
         t, v = _write_owners(t, v, owners_plan)
         s.set_text(SEC_INV, t)
         for r, old, new in owners_plan:
-            mh = next((m['hash'] for m in MODELS.values() if m['item'] == r['item']), None)
+            mh = item_model(r['item'])
             log.append({'what': 'garage', 'step': 'owner', 'model': fl.hexid(mh) if mh is not None else None,
                         'key': fl.hexid(r['cols'][V_KEY]) if r['cols'][V_KEY] else 'guid:%016x' % (r['guid'] & M64),
                         'from': OWNER_LABEL.get(old & M32, fl.hexid(old)), 'to': OWNER_LABEL.get(new & M32, fl.hexid(new)),
@@ -7968,14 +7978,14 @@ def _apply_main(b, req):
         s.set_text(SEC_VEH, vt2)
         for p in plates:
             r = v['by_guid'][p['guid']]
-            mh = next((m['hash'] for m in MODELS.values() if m['item'] == r['item']), None)
+            mh = item_model(r['item'])
             log.append({'what': 'garage', 'step': 'plate', 'model': fl.hexid(mh) if mh is not None else None, 'key': fl.hexid(p['key']),
                         'label': 'Plate: %s (%s, spot %d)' % (model_label(mh) if mh is not None else fl.hexid(r['item']),
                                                               property_label(p['property']), p['spot'] + 1),
                         'from': p['from'], 'to': p['to'], 'plateWordDropped': p['word']})
         for u in upgrades:
             r = v['by_guid'][u['guid']]
-            mh = next((m['hash'] for m in MODELS.values() if m['item'] == r['item']), None)
+            mh = item_model(r['item'])
             log.append({'what': 'garage', 'step': 'upgrade', 'model': fl.hexid(mh) if mh is not None else None, 'key': fl.hexid(u['key']),
                         'label': 'Upgrades: %s (%s, spot %d)' % (model_label(mh) if mh is not None else fl.hexid(r['item']),
                                                                  property_label(u['property']), u['spot'] + 1),
@@ -8292,7 +8302,7 @@ def read(b):
         key_counts = _vehicle_key_counts(v)
         for r in v['vehicles']:
             par = v['by_guid'].get(r['parent_guid'])
-            mh_inv = next((m['hash'] for m in MODELS.values() if m['item'] == r['item']), None)
+            mh_inv = item_model(r['item'])
             owned_models.add(mh_inv)
             mh, modded, slot_model = _display_model(r, recs_list, rec_by_id)
             # a police car the game parked under its police spec item (0x4e72e665 is the Gauntlet Hellfire's): named
