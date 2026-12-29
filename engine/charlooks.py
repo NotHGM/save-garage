@@ -3369,6 +3369,46 @@ def npc_worn(st, new):
     return out
 
 
+def _is_tone(who, kit):
+    """A skin tone Save Garage gave the character: a look's, or one picked under Skin tone. Not the player's own."""
+    return ROLES.get(kit) == 'complexion' and kit != OWN_TONE[who]
+
+
+def _tone_worn(who, kits, ents):
+    """The worn record's kits with a skin tone picked by itself in the place of the one a look wears there (1.71.0: a look
+    nobody has proven wears its tone with a drawing entry, which would show in place of the one just picked)."""
+    tone = next((e['kit'] for e in reversed(ents) if e['part'] == 'skin'), None)
+    if tone is None or not any(_is_tone(who, k) and k != tone for k, _ in kits):
+        return kits
+    out = []
+    for k, s in kits:
+        k = tone if _is_tone(who, k) else k
+        if k != tone or all(x != tone for x, _ in out):
+            out.append((k, s))
+    return out
+
+
+def _tone_swapped(t, who, ents, st, choice, out, info):
+    """The drawing data after a skin tone alone was picked (1.71.0; Discord, 29 December 2026: "any sort of change in SG can
+    remove stuff from your character"). The write sorted all of the drawing data anew, as for a whole look, and on 34 of
+    366 characters in players' saves worn clothes or brows went past the 23 entries the game keeps. Now every entry stays
+    where it is. Only an entry Save Garage gave the tone before becomes the new tone's."""
+    if st['cache'] is None:
+        return
+    cspan, entries = st['cache']
+    try:
+        ids = [_kitid(e) for e in entries]
+    except fl.FeatureError:
+        return
+    tone = ents[-1]['kit']
+    if tone in ids or tone not in CUSTOM_CACHE:
+        return
+    got = [CUSTOM_CACHE[tone] if _is_tone(who, k) and e == ALL_CACHE.get(k) else e for k, e in zip(ids, entries)]
+    if got != entries:
+        out.append((cspan[0], cspan[1], b'[' + b','.join(got) + b']'))
+        info['cache'] = got
+
+
 def custom_extras(t, who, choice, st):
     """extras() of custom hashes (1.62.0, anyhash-162; charlookshash.py): the worn record with the parts drawn from it,
     the render cache as for a look (each worn hash's entry where the repo has one, an entry of hair no longer worn out),
@@ -3386,9 +3426,14 @@ def custom_extras(t, who, choice, st):
             raise fl.FeatureError('looks_layout', '%08x' % WORN)
         return out, info
     new = worn_for(who, kits, choice)
+    tone_only = new == kits and all(e['part'] == 'skin' for e in ents)
+    new = _tone_worn(who, new, ents)
     if new != kits:
         out.append((span[0], span[1], _text(new)))
         info['worn'] = new
+    if tone_only:
+        _tone_swapped(t, who, ents, st, choice, out, info)
+        return out, info
     mine = {e['kit'] for e in ents}
     # 1.69.0: these and the ones written before, never the clothes beside them
     # 1.70.0: and the NPC clothes still worn from an earlier write
