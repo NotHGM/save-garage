@@ -483,6 +483,37 @@ for (const [width, size] of [[238, '100'], [268, '150'], [116, '200'], [500, '10
   }
 }
 
+// In List view the heart's enlarged click target used to cover the whole garment.
+out.wardrobeList = [];
+for (const hasTouch of [false, true]) {
+  const ctx = await browser.newContext({ hasTouch, reducedMotion: 'reduce' });
+  const pg = await ctx.newPage();
+  watch(pg);
+  await pg.goto(FIXTURE);
+  await pg.addStyleTag({ url: new URL('../../ui/wardrobe/browse.css', FIXTURE).href });
+  await pg.evaluate(async () => {
+    const browse = await import('../../ui/wardrobe/browse.js');
+    const { create } = await import('../../ui/wardrobe/bus.js');
+    const bus = create(), colours = ['00000001', '00000002'];
+    const tops = colours.map(id => ({ id, colours, model: 'shirt', name: 'Shirt', cat: 'tops', fits: 'own' }));
+    const data = { item: id => tops.find(t => t.id === id), query: p => browse.localQuery(tops, p) };
+    window.actions = [];
+    for (const action of ['item:try', 'item:fav']) bus.on(action, () => window.actions.push(action));
+    document.body.innerHTML = '<div class="wdx" style="width: 360px; height: 660px"></div>';
+    browse.create({ bus, data }).mount(document.querySelector('.wdx'));
+    await document.fonts.ready;
+  });
+  await pg.locator('[data-wdx-view="list"]').click();
+  // Click at the visible centres. A programmatic click would bypass the overlapping target.
+  const colour = hasTouch ? '[data-wdx-sw-next]' : '[data-wdx-sw="00000002"]';
+  for (const sel of ['.wdx-tile-name', '.wdx-tile-pic', colour, '[data-wdx-fav]']) {
+    const box = await pg.locator(sel).boundingBox();
+    await pg.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  }
+  out.wardrobeList.push({ hasTouch, actions: await pg.evaluate(() => window.actions) });
+  await ctx.close();
+}
+
 // A second mission warning becomes a disclosure inside the Wardrobe's bulk controls.
 out.wardrobeWarnings = [];
 for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
