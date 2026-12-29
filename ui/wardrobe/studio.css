@@ -51,6 +51,15 @@
 /* the middle of the bar (the bar itself, its name and Done are the page's .wds-top): who is dressed, Undo and Redo, More */
 .wds .wdx-shell:is([data-wdx-layout="desktop"], [data-wdx-layout="compact"]) .wdx-bar { z-index: 7; justify-self: center; align-self: center; flex-wrap: nowrap; gap: var(--sg-space-2); }
 .wds .wdx-shell:is([data-wdx-layout="desktop"], [data-wdx-layout="compact"]) .wdx-bar-end { flex-wrap: nowrap; margin-inline-start: 0; }
+@media (min-width: 1024px) {
+  .wds > .wdx-root.wdx-bar-below { grid-row: 2; }
+  .wds .wdx-bar-below .wdx-shell { --wds-bar: auto; }
+  .wds .wdx-bar-below .wdx-shell .wdx-bar {
+    flex-wrap: wrap; justify-content: center;
+    /* The side panels together can be wider than the window at 200% text. */
+    margin-inline-end: max(0px, 100% - 100cqi + 2 * var(--wdx-gap));
+  }
+}
 .wds .wdx-shell[data-wdx-studio="true"] {
   & .wdx-who { padding: 3px; border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); background: var(--sg-surface-sunken); box-shadow: none; }
   & .wdx-who-b { min-block-size: 2.25rem; padding-inline: 4px .9rem; border: 1px solid transparent; border-radius: calc(var(--sg-radius-md) - 3px); color: var(--sg-text-2); font: 650 var(--sg-text-small)/1 var(--sg-font-text); letter-spacing: 0; }

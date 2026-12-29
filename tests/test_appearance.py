@@ -683,6 +683,12 @@ class InTheBrowser(unittest.TestCase):
         self.assertLess(self.M['switching']['p95'], 100)            # ms from a choice to the page drawn with it
         self.assertEqual(self.M['dialogs'], {'opened': [1] * 12, 'left': 0})
 
+    def test_wardrobe_bar_clears_the_title(self):
+        rows = self.M['wardrobeBar']
+        self.assertFalse(any(row['overlap'] for row in rows), rows)
+        self.assertTrue(all(row['reachable'] for row in rows), rows)
+        self.assertEqual([row['below'] for row in rows], [True, True, True, False])
+
     def test_compact_editor_sections(self):
         sections = self.M['sections']
         self.assertEqual(sections['compact'], 1)
