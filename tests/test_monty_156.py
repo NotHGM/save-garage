@@ -116,7 +116,9 @@ class Synthetic(unittest.TestCase):
 
     def test_a_save_where_monty_died_before_any_answer(self):
         """triplnine (Discord, 27 Dec 2026): 730dab74 straight to 18b477ff, no f452267f, d27a069b or fa0ce8b8, and the
-        finale is open. It was refused as no_missing_link; the record goes right before 18b477ff."""
+        finale is open. It was refused as no_missing_link; the record goes right before 18b477ff. 1.71.0 (GitHub #13,
+        SmileORillMakeU, PS5): with fa0ce8b8 alone the vault still gave 34 seconds, so f452267f and d27a069b go in too, and
+        a save 1.70.0 gave fa0ce8b8 alone is offered the other two."""
         end = (BANK, 0x18b477ff)
         early = [r for r in NO_INTEL if r[1] not in (0xf452267f, ML)]
         for recs, keys in ((early, ('$0x6af8802a', '$0x7f8ac802')), (early, ('$0x7f8ac802', '$0x6af8802a')),
@@ -126,9 +128,15 @@ class Synthetic(unittest.TestCase):
                 self.assertEqual(HP.read(b)['intel'], {'have': False, 'canAdd': True, 'why': None, 'early': True})
                 out, log = HP.apply(b, {'intel': True})
                 want = list(recs)
-                want.insert(want.index(end), (BANK, INTEL))
+                at = want.index(end)
+                old = _save(want[:at] + [(BANK, INTEL)] + want[at:], keys=keys)             # as 1.70.0 left it
+                want[at:at] = [(BANK, 0xf452267f), (BANK, ML), (BANK, INTEL)]
                 self.assertEqual(_pairs(out), want)
-                self.assertEqual(log[0]['added'], ['fa0ce8b8'])
+                self.assertEqual(log[0]['added'], ['f452267f', 'd27a069b', 'fa0ce8b8'])
+                self.assertEqual(HP.read(old)['intel'], {'have': True, 'canAdd': True, 'why': None, 'early': True, 'rest': True})
+                again, log = HP.apply(old, {'intel': True})
+                self.assertEqual((_pairs(again), log[0]['added']), (want, ['f452267f', 'd27a069b']))
+                self.assertEqual(again, out)
                 self.assertEqual(_sec_diff(b, out), {HP.SEC})
                 self.assertEqual(HP.read(out)['intel'], {'have': True, 'canAdd': False, 'why': 'has_intel'})
                 self.assertEqual(HP.apply(out, {'intel': True}), (out, []))
@@ -267,9 +275,10 @@ class Page(unittest.TestCase):
           'This save’s record of Monty’s intel isn’t laid out the way the game writes it, so it’s left alone.',
           'Add Monty’s intel', 'Monty’s intel will be added.', 'After loading the save: start The Cartel Heist.', 'Keep a copy of the save without the fix.',
           'What it changes: one heist unlock, fa0ce8b8, under the bank heist, right after The Missing Link’s own (d27a069b).',
-          'What it changes: one heist unlock, fa0ce8b8, under the bank heist, right before The Missing Link’s last one (18b477ff).',
-          'Monty died very early in this save, so more of that mission’s unlocks are missing.',
-          'Those stay missing, and this hasn’t been tried in the game yet.',
+          'What it changes: the heist unlocks The Missing Link leaves when Monty answers everything (f452267f, d27a069b and fa0ce8b8), where they are missing, right before its last one (18b477ff).',
+          'Monty died very early in this save.', 'With his intel alone the vault stayed short for one player, so all of them go in now.',
+          'This hasn’t been tried in the game yet.', 'Add the rest of The Missing Link’s records',
+          'Monty’s intel is in this save, but the vault can still be short: he died so early that two more records are missing.',
           'Nothing else in the save changes.', 'Monty’s intel can be added in this save', 'Cell towers and Monty’s intel can be added in this save',
           'Monty’s intel can only be added while The Cartel Heist is under way, after The Missing Link and before the finale.',
           # already there from earlier releases, used again

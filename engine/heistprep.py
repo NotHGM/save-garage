@@ -84,8 +84,11 @@ WHEN MONTY'S INTEL IS OFFERED ('intel': 'canAdd')
   1.70.0: The Missing Link also counts as done with 18b477ff alone, the last of its four and the one the finale waits
   for (triplnine on Discord, 27 Dec 2026: Monty died before answering, his list goes from 730dab74 straight to 18b477ff,
   no f452267f and no d27a069b, and the finale is open; the fix was refused as no_missing_link). The record then goes
-  right before 18b477ff, where the game has it in every other save ('early': True). d27a069b isn't added: what it stands
-  for isn't known. Not tested in a game.
+  right before 18b477ff, where the game has it in every other save ('early': True).
+  1.71.0 (SmileORillMakeU, GitHub #13, PS5, 29 Dec 2026): with fa0ce8b8 alone in such a save the finale still said there
+  was no intel, 34 seconds in the vault, twice. His save has it and lacks f452267f and d27a069b, which every save of a
+  full interrogation holds beside it. So the write now puts in all of the three that are missing, in the game's order,
+  and a save that got fa0ce8b8 alone from 1.70.0 is offered the other two ('rest': True). Not tested in a game.
 
 RISK: experimental. PS5 round-trip confirmed (patriktokos, GitHub #13, PS5 system software 14.40, game 1.003.001):
 a save with the fa0ce8b8 record added loaded and the mission completed, so the single story-record edit survives the
@@ -112,6 +115,7 @@ TOWERS = (0x57837023, 0x69d514c6, 0x7bac3874)       # the board's level order; a
 CHARGES = (0x8cafa4ca, 0xa36b473f, 0xe16f897c)      # Company Property's outcome (see above)
 PLAN1, SOME_CRATES, ALL_CRATES, OTHER_CRATES = 0x7835c38e, 0x8cafa4ca, 0xa36b473f, 0xe16f897c    # THE COMPANY PROPERTY CRATES
 MISSING_LINK, INTEL = 0xd27a069b, 0xfa0ce8b8         # The Missing Link's unlock, and Monty's intel right after it
+LINK_FULL = (0xf452267f, MISSING_LINK, INTEL)         # what it leaves when Monty answers everything, in the game's order
 LINK_DONE = 0x18b477ff                               # its last one, which the finale waits for: there however it went
 
 # (key, unlock, required) in board order; 'towers' is the three-level item
@@ -193,7 +197,8 @@ def _intel_state(recs, active):
     have = {(h, u) for h, u, _, _ in recs}
     if (0, INTEL) in have:
         return False, 'out_of_step'
-    if (BANK, INTEL) in have:
+    rest = (BANK, INTEL) in have and (BANK, MISSING_LINK) not in have and (BANK, LINK_DONE) in have    # 1.70.0's fix in such a save
+    if (BANK, INTEL) in have and (not rest or (BANK, COMPLETE) in have or BANK not in active):
         return False, 'has_intel'
     if (BANK, COMPLETE) in have:
         return False, 'heist_done'
@@ -259,7 +264,8 @@ def read(b):
     return {'feature': FEATURE, 'heists': out, 'risk': 'experimental',
             'towers': {'count': len(towers), 'of': len(TOWERS), 'ids': [fl.hexid(x) for x in towers], 'canRaise': can, 'why': why},
             'intel': {'have': (BANK, INTEL) in have, 'canAdd': ican, 'why': iwhy,
-                      **({'early': True} if ican and (BANK, MISSING_LINK) not in have else {})},
+                      **({'early': True} if ican and (BANK, MISSING_LINK) not in have else {}),
+                      **({'rest': True} if ican and (BANK, INTEL) in have else {})},
             'crates': {'have': (BANK, ALL_CRATES) in have, 'canAdd': ccan, 'why': cwhy},
             'charges': [fl.hexid(x) for x in CHARGES if (BANK, x) in have]}
 
@@ -336,10 +342,14 @@ def _raise_towers(b, want):
 
 
 def _add_intel(b):
-    """Monty's intel: one {cab3254f, fa0ce8b8} record right after The Missing Link's {cab3254f, d27a069b}, or right before
-    its {cab3254f, 18b477ff} in a save without that one (Monty died early)."""
+    """Monty's intel: one {cab3254f, fa0ce8b8} record right after The Missing Link's {cab3254f, d27a069b}, or, in a save
+    without that one (Monty died early), those of LINK_FULL it lacks right before its {cab3254f, 18b477ff}."""
+    _, recs, _ = _records(fl.Save(b).text(SEC))
+    have = {(h, u) for h, u, _, _ in recs}
+    if (BANK, MISSING_LINK) not in have and (BANK, LINK_DONE) in have:
+        return _add_link(b)
     return _add_after(b, MISSING_LINK, INTEL, _intel_state, 'has_intel', 'intel_not_now', 'heist_intel',
-                      "Monty's intel (The Cartel Heist)", LINK_DONE)
+                      "Monty's intel (The Cartel Heist)")
 
 
 def _add_crates(b):
@@ -348,9 +358,53 @@ def _add_crates(b):
                       'Company Property crates (The Cartel Heist)')
 
 
-def _add_after(b, prev, unlock, state, has, refuse, what, label, following=None):
-    """One {bank, unlock} record right after {bank, prev}, the save's own key order kept, when state() allows it; in a save
-    without {bank, prev}, right before {bank, following} when that is given. Read back like the tower write."""
+def _add_link(b):
+    """The records of LINK_FULL a save with The Missing Link's last one lacks, put with the ones it has right before that
+    last one, in the game's order (1.71.0). Read back like the other writes."""
+    s = fl.Save(b)
+    before = s.text(SEC)
+    lst, recs, active = _records(before)
+    can, why = _intel_state(recs, active)
+    if why == 'has_intel':
+        return b, []
+    if not can:
+        raise fl.FeatureError('intel_not_now', detail=why)
+    orders = {tuple(r[3]) for r in recs}
+    end = [i for i, r in enumerate(recs) if (r[0], r[1]) == (BANK, LINK_DONE)]
+    if len(orders) != 1 or len(end) != 1:
+        raise fl.FeatureError('layout_changed')
+    keys, pairs = list(orders.pop()), [(r[0], r[1]) for r in recs]
+    i, t, added = end[0], before, []
+    have = [u for h, u in pairs if h == BANK]
+    at = recs[i][2][0]
+    if INTEL in have and pairs[i - 1:i] != [(BANK, INTEL)]:
+        raise fl.FeatureError('layout_changed')                    # not where the game and the fix of 1.70.0 write it
+    if INTEL in have:
+        i, at = i - 1, recs[i - 1][2][0]
+    new = b''
+    for u in LINK_FULL:
+        if u not in have:
+            new += _rec(keys, BANK, u) + b','
+            added.append(u)
+    t = before[:at] + new + before[at:]
+    lst2, recs2, active2 = _records(t)
+    if [(r[0], r[1]) for r in recs2] != pairs[:i] + [(BANK, u) for u in added] + pairs[i:] or active2 != active or lst2 != lst \
+            or any(tuple(r[3]) != tuple(keys) for r in recs2) or _intel_state(recs2, active2) != (False, 'has_intel'):
+        raise fl.FeatureError('verify_failed')
+    d0, d1 = json.loads(before), json.loads(t)
+    d0[SCRIPT][fl.key(SEC)][INNER].pop(K_UNLOCKS), d1[SCRIPT][fl.key(SEC)][INNER].pop(K_UNLOCKS)
+    if d0 != d1:
+        raise fl.FeatureError('verify_failed')
+    s.set_text(SEC, t)
+    out = s.build()
+    _others_unchanged(b, out, SEC, t)
+    return out, [{'what': 'heist_intel', 'label': "Monty's intel (The Cartel Heist)", 'from': 'missing', 'to': 'recorded',
+                  'added': [fl.hexid(u) for u in added]}]
+
+
+def _add_after(b, prev, unlock, state, has, refuse, what, label):
+    """One {bank, unlock} record right after {bank, prev}, the save's own key order kept, when state() allows it.
+    Read back like the tower write."""
     s = fl.Save(b)
     before = s.text(SEC)
     lst, recs, active = _records(before)
@@ -364,8 +418,6 @@ def _add_after(b, prev, unlock, state, has, refuse, what, label, following=None)
         raise fl.FeatureError('layout_changed')
     keys = list(orders.pop())
     after = [i for i, r in enumerate(recs) if (r[0], r[1]) == (BANK, prev)]
-    if not after and following is not None:
-        after = [i - 1 for i, r in enumerate(recs) if (r[0], r[1]) == (BANK, following)]
     if len(after) != 1:
         raise fl.FeatureError('layout_changed')
     i = after[0]                                    # the record it goes after; -1: it becomes the list's first
