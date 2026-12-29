@@ -13346,5 +13346,8 @@
 "Many cars come with their look and parts, and a PS5 test showed the game delivering them.": "Muchos coches vienen con su aspecto y sus piezas, y una prueba en PS5 mostró que el juego los entrega.",
 "The others are built by the game when they first come out, and nobody has tested that yet.": "Los demás los monta el juego cuando salen por primera vez, y eso nadie lo ha probado todavía.",
 "This is money you will get.": "Es dinero que vas a recibir.",
-"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe lo muestra como pendiente y el juego lo ingresa en el banco poco a poco, cuando hay sitio por debajo del límite."
+"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe lo muestra como pendiente y el juego lo ingresa en el banco poco a poco, cuando hay sitio por debajo del límite.",
+"{0} is the lightest, {1} the heaviest.": "{0} es el más ligero y {1} el más pesado.",
+"No damage at all": "Sin ningún daño",
+"No damage at all gives it {0}.": "«Sin ningún daño» le da {0}."
 }

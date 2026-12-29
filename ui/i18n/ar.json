@@ -13346,5 +13346,8 @@
 "Many cars come with their look and parts, and a PS5 test showed the game delivering them.": "تأتي سيارات كثيرة بمظهرها وقطعها، وأظهر اختبار على PS5 أن اللعبة تسلّمها.",
 "The others are built by the game when they first come out, and nobody has tested that yet.": "أما البقية فتبنيها اللعبة عند خروجها أول مرة، ولم يختبر أحد ذلك بعد.",
 "This is money you will get.": "هذا مال ستحصل عليه.",
-"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "يعرضه BuckMe على أنه معلّق، وتدفعه اللعبة إلى البنك شيئًا فشيئًا عندما يتوفر متسع تحت الحد."
+"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "يعرضه BuckMe على أنه معلّق، وتدفعه اللعبة إلى البنك شيئًا فشيئًا عندما يتوفر متسع تحت الحد.",
+"{0} is the lightest, {1} the heaviest.": "{0} هو الأخف و{1} هو الأثقل.",
+"No damage at all": "بلا أي ضرر",
+"No damage at all gives it {0}.": "«بلا أي ضرر» يمنحها {0}."
 }

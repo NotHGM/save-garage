@@ -13346,5 +13346,8 @@
 "Many cars come with their look and parts, and a PS5 test showed the game delivering them.": "많은 차는 외형과 부품을 갖춘 채로 오며, PS5 테스트에서 게임이 배달하는 것을 확인했습니다.",
 "The others are built by the game when they first come out, and nobody has tested that yet.": "나머지는 처음 나올 때 게임이 만들며, 이것은 아직 아무도 테스트하지 않았습니다.",
 "This is money you will get.": "앞으로 받게 될 돈입니다.",
-"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe에는 대기 중으로 표시되고, 한도까지 여유가 있을 때 게임이 조금씩 은행에 넣습니다."
+"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe에는 대기 중으로 표시되고, 한도까지 여유가 있을 때 게임이 조금씩 은행에 넣습니다.",
+"{0} is the lightest, {1} the heaviest.": "{0}이 가장 가볍고 {1}가 가장 무겁습니다.",
+"No damage at all": "피해 없음",
+"No damage at all gives it {0}.": "‘피해 없음’은 {0}을 줍니다."
 }

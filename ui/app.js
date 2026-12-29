@@ -32012,7 +32012,7 @@
       + (atTop ? ' At the top strength level the game’s own saves always hold the lowest weight, so a higher one isn’t offered there. Lower the strength first to choose a higher weight.' : '')
       + ' A player tested this on an Xbox, nobody on a PS5 yet.';
     const note = pick != null ? ` <span class="note">Will be set to ${pick + 1}. Save edits to apply it.</span> <button class="btn small" data-act="world-undo" data-what="weight" data-who="${key}">Undo</button>` : '';
-    return worldField('Weight', 'experimental', help, `<div class="world-acts">${opts}${note}</div>`);
+    return worldField('Weight', 'experimental', help, `<div class="world-acts">${opts}${note}</div>`, `Now ${x.value + 1}. 1 is the lightest, ${top + 1} the heaviest.`);   // 1.71.0: which end is which
   }
 
   // 1.70.0 (#817): the hunger, sleep, strength and cardio timers far ahead (levels.py HUNGER, SLEEP AND FITNESS LOSS);
@@ -32037,7 +32037,7 @@
     const c = L && !L.problem ? L.characters.find(x => x.key === key) : null, B = c?.body;
     if (!B) return '';
     const pick = dl.body;
-    if (!B.needsRepair && pick == null) return worldField(name, 'experimental', 'Nothing to repair: the body values agree, as in a save the game wrote.', '');
+    if (!B.needsRepair && pick == null) return `<div class="pp3-field"><div class="pp3-field-head"><h4 class="name">${name}</h4></div><p class="help pp3-line">Nothing to repair: the body values agree, as in a save the game wrote.</p></div>`;   // no badge for nothing (1.71.0)
     const opts = Array.from({length: c.levels.muscle.max + 1}, (_, v) => `<button type="button" class="btn small${pick === v ? ' primary' : ''}" data-act="world-fill" data-what="body" data-who="${key}" data-to="${v}" aria-pressed="${pick === v}">${v + 1}</button>`).join(' ');
     const lookOnly = B.problems?.length === 1 && B.problems[0] === 'look';   // only the fat and muscle slots differ (THE LOOK)
     const topWeight = B.problems?.includes('top_weight');                     // the top strength with a weight (TOP OF THE SCALE)
@@ -32127,9 +32127,9 @@
     // 1.70.0 (#818): the armour kept for the vest above the game's 150 (player.py strongVest)
     if (['can_add', 'worn', 'stored'].includes(V.state) && P.strongVests) {
       const over = V.max > P.vestArmour, pick = dc.strongVest, sBtn = (v, text) => `<button class="btn small" data-act="world-fill" data-what="strongVest" data-who="${c.key}" data-to="${v}">${text}</button>`;
-      rows += worldField('Stronger vest', 'experimental', 'The game gives a vest 150 armour. Here the vest can hold much more: with 10,000 the armour bar goes down very slowly, and with 10,000,000 it hardly moves. With 1,099,511,627,776 it takes no damage at all. The vest has to be on to protect you. A new vest from the shop has 150 again. It doesn’t work on Xbox, where the game sets the vest back to 150. On a PS5 it worked for one player, who used his own editor. Another player says it didn’t work on his PS5. Keep a backup.',
+      rows += worldField('Stronger vest', 'experimental', 'The game gives a vest 150 armour. Here the vest can hold much more: with 10,000 the armour bar goes down very slowly, and with 10,000,000 it hardly moves. No damage at all gives it 1,099,511,627,776. The vest has to be on to protect you. A new vest from the shop has 150 again. It doesn’t work on Xbox, where the game sets the vest back to 150. On a PS5 it worked for one player, who used his own editor. Another player says it didn’t work on his PS5. Keep a backup.',
         pick ? pending('strongVest', pick > P.vestArmour ? `Will hold ${nf.format(pick)} armour.` : 'Will be back to normal.')
-          : P.strongVests.filter(v => v !== V.max || V.armour < V.max).map(v => sBtn(v, nf.format(v))).join(' ') + (over ? ` ${sBtn(P.vestArmour, 'Back to normal')}` : ''),
+          : P.strongVests.filter(v => v !== V.max || V.armour < V.max).map(v => sBtn(v, v >= 2 ** 40 ? 'No damage at all' : nf.format(v))).join(' ') + (over ? ` ${sBtn(P.vestArmour, 'Back to normal')}` : ''),
         over ? `This vest holds ${nf.format(V.max)} armour.` : 'A vest that holds far more armour than the game’s own.');
     }
     // put the vest on in the save: writes the two marks a worn vest has (EquippedFlags and the vest in the outfit worn now)

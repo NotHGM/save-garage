@@ -13346,5 +13346,8 @@
 "Many cars come with their look and parts, and a PS5 test showed the game delivering them.": "Многие машины появляются со своим видом и деталями, и проверка на PS5 показала, что игра их доставляет.",
 "The others are built by the game when they first come out, and nobody has tested that yet.": "Остальные игра собирает, когда они выезжают впервые, и этого ещё никто не проверял.",
 "This is money you will get.": "Это деньги, которые вы ещё получите.",
-"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe показывает их как ожидающие, и игра понемногу зачисляет их в банк, когда до лимита есть место."
+"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe показывает их как ожидающие, и игра понемногу зачисляет их в банк, когда до лимита есть место.",
+"{0} is the lightest, {1} the heaviest.": "{0}: самый лёгкий, {1}: самый тяжёлый.",
+"No damage at all": "Без урона",
+"No damage at all gives it {0}.": "«Без урона» даёт ему {0}."
 }

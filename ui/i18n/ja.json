@@ -13346,5 +13346,8 @@
 "Many cars come with their look and parts, and a PS5 test showed the game delivering them.": "多くの車は見た目とパーツ付きで届き、PS5でのテストではゲームが配達しました。",
 "The others are built by the game when they first come out, and nobody has tested that yet.": "ほかの車は初めて出てくるときにゲームが組み立てます。これはまだ誰もテストしていません。",
 "This is money you will get.": "これから受け取るお金です。",
-"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMeでは保留中と表示され、上限まで空きがあるときにゲームが少しずつ銀行へ入金します。"
+"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMeでは保留中と表示され、上限まで空きがあるときにゲームが少しずつ銀行へ入金します。",
+"{0} is the lightest, {1} the heaviest.": "{0}が最も軽く、{1}が最も重くなります。",
+"No damage at all": "ダメージなし",
+"No damage at all gives it {0}.": "「ダメージなし」では{0}になります。"
 }

@@ -13346,5 +13346,8 @@
 "Many cars come with their look and parts, and a PS5 test showed the game delivering them.": "Sok autó a kinézetével és az alkatrészeivel együtt érkezik, és egy PS5-ös teszt megmutatta, hogy a játék leszállítja őket.",
 "The others are built by the game when they first come out, and nobody has tested that yet.": "A többit a játék akkor építi meg, amikor először kijön, és ezt még senki sem próbálta ki.",
 "This is money you will get.": "Ez olyan pénz, amelyet még megkapsz.",
-"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "A BuckMe függőben lévőként mutatja, és a játék apránként fizeti be a bankba, amikor van hely a határ alatt."
+"BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "A BuckMe függőben lévőként mutatja, és a játék apránként fizeti be a bankba, amikor van hely a határ alatt.",
+"{0} is the lightest, {1} the heaviest.": "{0} a legkönnyebb, {1} a legnehezebb.",
+"No damage at all": "Egyáltalán nincs sérülés",
+"No damage at all gives it {0}.": "Az „Egyáltalán nincs sérülés” {0} páncélt ad neki."
 }
