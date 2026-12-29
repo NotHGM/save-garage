@@ -197,8 +197,28 @@
 
 /* Photo mode: the picture alone */
 .wds .wdx-shell[data-wdx-photo="true"]:is([data-wdx-layout="desktop"], [data-wdx-layout="compact"]) { --wds-l: 0rem; --wds-r: 0rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--wds-bar) minmax(0, 1fr); grid-template-areas: "bar" "stage"; & :is(.wdx-side, .wdx-wearbox, .wdx-foot) { display: none; } }
-/* Quick mode: no room; Browse takes its place */
-.wds .wdx-shell[data-wdx-quick="true"]:is([data-wdx-layout="desktop"], [data-wdx-layout="compact"]) { grid-template-areas: "bar bar bar" "side side wear" "side side foot"; }
+/* Quick mode has no 3D view. Keeping both fixed side widths from the three-column layout pushes
+   Wearing offscreen at larger text sizes. Let Browse fill the space the outfit actions leave. */
+.wds .wdx-shell[data-wdx-quick="true"]:is([data-wdx-layout="desktop"], [data-wdx-layout="compact"]) {
+  grid-template-columns: minmax(0, 1fr) var(--wds-r); grid-template-areas: "bar bar" "side wear" "side foot";
+  grid-template-rows: var(--wds-bar) minmax(4rem, 1fr) auto;
+  /* Leave room for Wearing on short windows. Only the buttons scroll, so Undo above the footer
+     stays visible. The 4px around the buttons leave room for their focus rings. */
+  & .wdx-foot { min-block-size: 0; }
+  & .wdx-acts { overflow-y: auto; padding: 4px; margin: -4px; scroll-padding: 4px; }
+  & .wdx-side { grid-template-rows: auto minmax(10rem, 1fr); overflow-y: auto; }
+  & .wdx-side-tabs { flex-wrap: wrap; }
+  & .wdx-who { flex-shrink: 0; }
+
+  /* Browse already stacks the categories above the clothes below 440px. Extend that layout
+     up to the same width in enlarged text so the category column cannot squeeze out the clothes. */
+  @container wdx-br (440px <= width < 27.5rem) {
+    & .wdx-br-body { display: block; overflow-y: auto; container: wdx-brb / size; }
+    & .wdx-br-scroll { flex: none; block-size: 100cqb; min-block-size: 0; overscroll-behavior: auto; }
+    & .wdx-br-cats { flex-direction: row; overflow-x: auto; margin-block-end: var(--wdx-gap); padding: 0; border: 0; }
+    & .wdx-br-cats .wdx-br-chip { flex: none; inline-size: auto; }
+  }
+}
 
 /* a tablet: the stage fills what the frame leaves */
 .wds .wdx-shell[data-wdx-layout="tablet"] {

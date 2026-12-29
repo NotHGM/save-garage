@@ -675,6 +675,47 @@ for (const [width, size, dir] of [[112, '100', 'ltr'], [126, '150', 'ltr'], [92,
   await ctx.close();
 }
 
+// In Quick mode Browse takes the place of the 3D view. Copy code and Share must still fit beside it.
+{
+  const { ctx, pg } = await newPage({ width: 1280, size: '200' });
+  await pg.goto(FIXTURE);
+  await pg.addStyleTag({ url: new URL('../../ui/redesign/wardrobe.css', FIXTURE).href });
+  const studio = await pg.evaluateHandle(async () => {
+    document.body.innerHTML = '<div class="wds"><div class="wdx-root"></div></div>';
+    localStorage.setItem('sg-wdx-prefs', JSON.stringify({ quick: true }));
+    const wardrobe = await import('../../ui/wardrobe/index.js');
+    const { ctx } = await wardrobe.mount(document.querySelector('.wdx-root'), { studio: true, demo: true, who: () => 'lucia' });
+    await document.fonts.ready;
+    return ctx;
+  });
+  out.quickPanels = [];
+  for (const [width, size, dir] of [[1280, '200', 'ltr'], [1024, '200', 'rtl'], [1440, '100', 'ltr']]) {
+    await pg.setViewportSize({ width, height: 900 });
+    await pg.evaluate(([size, dir]) => {
+      document.documentElement.dir = dir;
+      SGAppearance.chooseSize(size);
+    }, [size, dir]);
+    await settle(pg);
+    out.quickPanels.push(await pg.evaluate(studio => {
+      studio.bus.emit('toast', { text: 'Outfit changed.', undo: true });
+      const side = document.querySelector('.wdx-side').getBoundingClientRect();
+      const foot = document.querySelector('.wdx-foot').getBoundingClientRect();
+      const tabs = document.querySelector('.wdx-side-tabs').getBoundingClientRect();
+      const reachable = ['[data-wdx-keep="code"]', '.wdx-keep [data-wdx-share]', '[data-wdx-snack-undo]'].every(sel => {
+        const el = document.querySelector(sel), r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      });
+      // The virtual rows need a scrollable viewport even when the categories move above them.
+      const list = document.querySelector('.wdx-br-scroll');
+      list.querySelector('.wdx-br-space').style.minBlockSize = '5000px';
+      list.scrollTop = list.scrollHeight;
+      return { width: innerWidth, fits: foot.left >= 0 && foot.right <= innerWidth,
+        tabsFit: tabs.left >= side.left && tabs.right <= side.right, reachable, scrolls: list.scrollTop > 0 };
+    }, studio));
+  }
+  await ctx.close();
+}
+
 // Compact editor sections: the current tab stays in reach and the arrows can still reach the others.
 {
   const { ctx, pg } = await newPage({ synthetic: true, width: 1024, height: 768, size: '150' });
