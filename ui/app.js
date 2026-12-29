@@ -30666,10 +30666,13 @@
         : rep.includes('hideout_watches') ? '<span class="note">Will be reset. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="hideout_watches">Undo</button>'
         : '<button class="btn small" data-act="coll-repair" data-value="hideout_watches">Reset these watches</button>'}</div></div>`;
   }
+  const COLL_NAME = {...Object.fromEntries(Object.entries(COLL).map(([k, v]) => [k, v[0]])), scantargets: 'WAiNK locations and underwater discoveries (experimental)',
+    kenton: 'Kenton’s treasures (experimental)', unidentified: 'Collectibles without a name (experimental)', extras: 'Street art, gold doubloons and meteorites (experimental)',
+    flamingoplaylists: 'Cocaine flamingos and playlists (experimental)'};
   function collReview(c) {
     if (!c) return [];
     const who = c.card_character === 'jason' ? 'Jason' : 'Lucia', rep = c.repair || [];
-    return [(c.categories || []).length && {label: 'Collectibles: ' + c.categories.join(', ') + (c.cards === 'sets_but_one' ? ' (every card but one player per set, experimental)' : ''), value: '', newValue: 'found'},
+    return [(c.categories || []).length && {label: 'Collectibles', value: '', newValue: c.categories.map(k => T(k === 'cards' && c.cards === 'sets_but_one' ? 'Every card but one player per set (experimental)' : COLL_NAME[k] || k)).join(', ')},
       (c.categories || []).includes('cards') && c.card_items === 'give' && {label: `Collectible cards put in a pocket (${who})`, value: '', newValue: 'given'},
       rep.includes('card_items') && {label: `Cards found but not in a pocket, put in a pocket (${who})`, value: '', newValue: 'given'},
       rep.includes('wyman_shells') && {label: 'Wyman’s shells marked found by a bulk edit (experimental)', value: '', newValue: 'not found'},
@@ -35679,6 +35682,12 @@
     const out = [...all.filter(c => !hadKeys.has(key(c))), ...had.filter(c => !labels.has(c.label)).map(c => ({label: c.label, plain: 'taken back'}))];
     return out.length ? out : all;
   }
+  // rows of one name (every stunt jump's "Stunt jumps: found") as a single row with how many (1.71.0: it was over 1,000)
+  function sameLines(rows) {
+    const by = new Map();
+    for (const c of rows) by.set(c.label, [...(by.get(c.label) || []), c]);
+    return [...by.values()].flatMap(l => l[0].label && l.length > 2 ? [{label: l[0].label, value: '', newValue: null, plain: T(`${nf.format(l.length)} changes`)}] : l);
+  }
   function draftLines(s) {
     const d = draftOf(s.file);
     const w = d.world || {}, now = S.world[s.file], P = now?.player, F = now?.fog;
@@ -35729,14 +35738,19 @@
       w.relationship != null && {label: 'Relationship', value: P?.relationship?.value ?? '', newValue: w.relationship},
       w.relationshipForce && {label: 'Relationship level', value: P?.relationship?.level != null ? P.relationship.level + 1 : '', newValue: (P?.relationship?.forceLevel ?? P?.relationshipForceLevel ?? 3) + 1}].filter(Boolean);
     const cp = d.completion || {};
-    const compList = [cp.compendium && {label: 'Compendium: ' + cp.compendium.groups.join(' and '), value: '', newValue: 'discovered'},
+    // the lines picked by the names the tab shows, in the chosen language (1.71.0: these rows had the save's own keys)
+    const say = list => list.filter(Boolean).map(x => T(x)).join(', '), lineOf = (part, k) => sentence(S.comp[s.file]?.[part]?.lines?.find(l => l.key === k)?.label || k);
+    const courses = cp.activities2?.courses?.length || Object.keys(cp.activities2?.medals || {}).length;
+    const compList = [cp.compendium && {label: 'Compendium', value: '', newValue: say(cp.compendium.groups.map(g => g.charAt(0).toUpperCase() + g.slice(1)))},
       cp.discovery && {label: 'Map: every shop and place', value: '', newValue: 'discovered'},
-      cp.challenges && {label: 'Challenges: ' + (cp.challenges.categories === 'all' ? 'every category' : [...(cp.challenges.categories || []), ...(cp.challenges.challenges?.length ? [`${cp.challenges.challenges.length} one by one`] : [])].join(', ')), value: '', newValue: 'completed'},
+      cp.challenges && {label: 'Challenges', value: '', newValue: cp.challenges.categories === 'all' ? T('All') : say([...(cp.challenges.categories || []).map(k => S.comp[s.file]?.challenges?.categories?.find(c => c.key === k)?.label || k),
+        cp.challenges.challenges?.length && (cp.challenges.challenges.length === 1 ? '1 single challenge' : `${cp.challenges.challenges.length} single challenges`)])},
       cp.gyms && {label: 'Gym memberships: ' + (cp.gyms.gyms === 'all' ? 'all' : cp.gyms.gyms.length), value: '', newValue: 'owned'},
       cp.activities && {label: 'Meditation spots: all, as ' + (cp.activities.character === 'jason' ? 'Jason' : 'Lucia'), value: '', newValue: 'completed'},
-      cp.robberies && {label: 'Robberies: ' + cp.robberies.lines.join(', '), value: '', newValue: 'fully hit'},
-      cp.fencing && {label: 'Fencing: ' + cp.fencing.lines.join(', '), value: '', newValue: 'completed'},
-      cp.activities2 && {label: 'Activities: ' + cp.activities2.lines.map(k => k === 'vc' ? "Hit 'n' Run VC" : k).join(', ') + (cp.activities2.courses ? ` (${cp.activities2.courses.length} shooting-range courses)` : cp.activities2.medals ? ` (${Object.keys(cp.activities2.medals).length} shooting-range courses)` : ''), value: '', newValue: 'completed'},
+      cp.robberies && {label: 'Robberies', value: '', newValue: say(cp.robberies.lines.map(k => lineOf('robberies', k)))},
+      cp.fencing && {label: 'Fencing', value: '', newValue: say(cp.fencing.lines.map(k => lineOf('fencing', k)))},
+      cp.activities2 && {label: 'Activities', value: '', newValue: say([...cp.activities2.lines.map(k => k === 'vc' ? "Hit 'n' Run VC" : lineOf('activities2', k)),
+        courses && (courses === 1 ? '1 shooting range course' : `${courses} shooting range courses`)])},
       ...Object.entries(cp.raceTrials?.trials || {}).map(([id, p]) => { const x = S.comp[s.file]?.raceTrials?.trials?.find(q => q.id === id) || {}, say = q => [q.medal && RT_MEDAL[q.medal], q.time && rtMs(q.time), q.score && nf.format(q.score)].filter(Boolean).join(', ');
         return {label: `${x.label || id} (experimental)`, value: say({medal: p.medal && x.medal, time: p.time && x.time, score: p.score && x.score}), newValue: say(p)}; }),
       cp.raceTrials?.recount && {label: 'Race challenge gold medals, counted again (experimental)', value: String(S.comp[s.file]?.raceTrials?.counted ?? ''), newValue: String(S.comp[s.file]?.raceTrials?.golds ?? '')},
@@ -35817,7 +35831,7 @@
       ({label: `${m === 'equip' ? 'Equip' : 'Unequip'} 0x${h.toUpperCase()} (${k === 'lucia' ? 'Lucia' : 'Jason'})`, value: m === 'equip' ? 'off' : 'worn', newValue: m === 'equip' ? 'worn' : 'off'}))));
     const oeList = ['lucia', 'jason'].flatMap(k => Object.entries(d.outfitEditor?.[k]?.slots || {}).map(([sl, t]) =>
       ({label: `Outfit slot ${sl} ${t ? 'set' : 'emptied'} (${k === 'lucia' ? 'Lucia' : 'Jason'})`, value: '', newValue: t ? t.kits.length + ' garments' : 'empty'})));
-    return [...Object.values(d.money), ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...(d.restoreSafehouse ? gaHouseReview(s.file) : []), ...Object.values(d.stats), ...worldList, ...Object.values(d.raw || {}), ...compList];
+    return [...Object.values(d.money), ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...(d.restoreSafehouse ? gaHouseReview(s.file) : []), ...sameLines(Object.values(d.stats)), ...worldList, ...Object.values(d.raw || {}), ...compList];
   }
   // the bar, drawn; if drawing it fails, a plain bar that still saves and says what went wrong (1.52.0: an exception
   // here left the bar as it was, so a save's progress or its error never showed)

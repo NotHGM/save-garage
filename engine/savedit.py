@@ -1266,6 +1266,9 @@ def stunts(sec_txt):
 # counter is recounted from its own stunts instead of shared out in proportion.
 STUNT_KINDS = {'stuntjumps': completiondata.STUNT_JUMPS, 'basejumps': completiondata.BASE_JUMPS,
                'underthebridge': completiondata.UNDER_BRIDGES, 'knifeflights': completiondata.KNIFE_FLIGHTS}
+# how the counters' rows are named in the list of what was saved
+STUNT_WORDS = {'stuntjumps': 'stunt jumps', 'basejumps': 'base jumps', 'underthebridge': 'under the bridge',
+               'knifeflights': 'knife flights'}
 STUNT_GROUP_OF = {h: gid for gid, _, hashes, _, _ in STUNT_GROUPS for h in hashes}
 STUNT_KIND_OF = {h: q for q, hashes in STUNT_KINDS.items() for h in hashes}
 
@@ -1362,10 +1365,10 @@ def stunt_edits(sec_txt, ids, options=None, picks=None):
                 unique_now[q] = max(done, min(total, cur + done - before[q][0]))
                 r = ref('numfound', q)
                 if r:
-                    put(r, max(found, min(total, r['value'] + found - before[q][1])), 'Stunts discovered: ' + q)
+                    put(r, max(found, min(total, r['value'] + found - before[q][1])), 'Stunts discovered: ' + STUNT_WORDS[q])
                 r = ref('stuntscompleted', q)
                 if r:
-                    put(r, max(r['value'] + done - before[q][0], unique_now[q]), 'Stunts completed, repeats included: ' + q)
+                    put(r, max(r['value'] + done - before[q][0], unique_now[q]), 'Stunts completed, repeats included: ' + STUNT_WORDS[q])
                 repeats_added += done - before[q][0]
         else:
             for q, _ in counters:
@@ -1375,17 +1378,17 @@ def stunt_edits(sec_txt, ids, options=None, picks=None):
         picked = gid not in ids and any(STUNT_GROUP_OF[h] == gid for h in pick)
         if gid in ids or picked:
             for q, total in counters:
-                put(ref('uniquestuntscompleted', q), unique_now[q], 'Unique stunts completed: ' + q)
+                put(ref('uniquestuntscompleted', q), unique_now[q], 'Unique stunts completed: ' + STUNT_WORDS[q])
                 if not picked:                          # a picked type's found and repeat counts are recounted above
-                    put(ref('numfound', q), unique_now[q], 'Stunts discovered: ' + q)
+                    put(ref('numfound', q), unique_now[q], 'Stunts discovered: ' + STUNT_WORDS[q])
                     r = ref('stuntscompleted', q)
                     if r:
-                        put(r, max(r['value'], unique_now[q]), 'Stunts completed, repeats included: ' + q)
+                        put(r, max(r['value'], unique_now[q]), 'Stunts completed, repeats included: ' + STUNT_WORDS[q])
                 if q in STUNT_COUNTIES and unique_now[q] == total:     # all of the kind done: each county's total
                     kind, totals = STUNT_COUNTIES[q]
                     for c, n in totals.items():
                         put(ref('uniquestuntscompleted', '%s%scountylocations' % (kind, c)), n,
-                            'Unique stunts completed: %s, %s county' % (q, c))
+                            'Unique stunts completed: %s, %s county' % (STUNT_WORDS[q], c.capitalize()))
     total_unique = sum(unique_now.values())
     put(ref('uniquestuntscompleted', 'totalstunts'), total_unique, 'Unique stunts completed')
     r = ref('stuntscompleted', 'totalstunts')
