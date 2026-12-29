@@ -224,6 +224,18 @@ class Read(unittest.TestCase):
         # an optional mission is never up next
         self.assertNotIn(r['upNext'], {m['id'] for m in MS.MISSIONS if m['optional']})
 
+    def test_a_mission_passed_by_is_not_up_next(self):
+        # 1.71.0 (GitHub #13): Dubious Provenance's chapter 4 part was left out, and stayed "Up next" to the end
+        def up(chapter4):
+            ms = [m for m in MS.MISSIONS if m['chapter'] < 4 or m['id'] in chapter4]
+            return _read(recs={h: 1 for m in ms for p in m['parts'] for h in p['records'][:1]}, chapter=(4, 3))['upNext']
+        four = [m['id'] for m in MS.MISSIONS if m['chapter'] == 4 and not m['optional']]
+        self.assertEqual(four[2], 'ant_recov')
+        self.assertEqual(up(four[:2]), 'ant_recov')
+        self.assertEqual(up(four[:2] + four[3:8]), 'ant_recov')            # the strands run side by side: five on, it may still come
+        self.assertEqual(up(four[:2] + four[3:9]), four[9])
+        self.assertEqual(up(four[:2] + four[3:]), next(m['id'] for m in MS.MISSIONS if m['chapter'] == 5 and not m['optional']))
+
     def test_story_finished(self):
         every = {h: 1 for m in MS.MISSIONS for p in m['parts'] for h in p['records'][:1]}
         every.update({0x43449fd5: 1, 0xbcb712d0: 1})          # no harm: not records of a mission (unknown)

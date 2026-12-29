@@ -60,7 +60,10 @@ CHAPTERS AND ORDER
 
 CURRENT CHAPTER
   ContentTags (socialposts.chapter): flowchapterN is the chapter being played. Up next is the first main mission of
-  that chapter, in the list's order, that the save hasn't done.
+  that chapter, in the list's order, that the save hasn't done. 1.71.0: a mission with PASSED_BY or more main missions
+  after it done already was passed by, and the first one ahead is named instead. In 22 different story states South
+  Leonida Real Estate is left out by 5, Dubious Provenance by 4, Mami Knows Best by 2, and Behind on Payments and Caught
+  Slipping by 1 each, so "Up next" could name a mission for the rest of the game that no longer comes (GitHub #13).
 
 LOAD MENU PERCENTAGE
   totalprogressmade.story (checklist), the "Story" percentage on the load menu: 0.99 for each story record (type 1 and
@@ -74,6 +77,7 @@ import money
 import tasks
 
 FEATURE = 'missions'
+PASSED_BY = 6                                      # see CURRENT CHAPTER
 B_MEDAL, B_TIME = fl.joaat('highestmedal'), fl.joaat('bestcompletiontime')
 
 
@@ -315,7 +319,9 @@ def read(b):
     nxt = None
     if known and cur:
         left = [x for x in out if not x['optional'] and not x['done'] and x['chapter'] >= cur]
-        nxt = left[0]['id'] if left else None
+        done_at = [i for i, x in enumerate(out) if x['done'] and not x['optional']]
+        ahead = [x for x in left if sum(1 for i in done_at if i > out.index(x)) < PASSED_BY]
+        nxt = (ahead or left)[0]['id'] if left else None
     story = [h for h, t in recs.items() if t in (1, 3)]
     return {'known': known, 'percent': _percent(save), 'records': len(story) if known else None,
             'percentFromRecords': tasks.percent_for(len(story)) if known else None,
