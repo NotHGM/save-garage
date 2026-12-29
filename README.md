@@ -123,8 +123,9 @@ section of it, and **bold** is what the button or page is called in the app. Can
 feature** at the top of the app and type what you want in your own words. It also takes a car code, an outfit code or an
 item code, and opens the right page.
 
-Every edit carries a label: **Tested on PS5**, **Experimental** (written the way the game writes it, not confirmed on
-a console yet) or **Can break your save**. Here, *(experimental)* means the same. Keep a backup of your save before you
+Every edit carries a label: **Tested on PS5 and Xbox**, **Tested on PS5**, **Tested on Xbox**, **Experimental** (written the
+way the game writes it, not confirmed on a console yet, or seen working by only one player so far) or **Can break your
+save**. Here, *(experimental)* means the same, and *(tested)* names the consoles players saw it working on. Keep a backup of your save before you
 use those. More detail for most areas is in [What you can change](#what-you-can-change).
 
 **Jump to:** [Money](#money) · [Guns, ammo and consumables](#guns-ammo-and-consumables) ·
@@ -140,7 +141,7 @@ use those. More detail for most areas is in [What you can change](#what-you-can-
 |---|---|
 | Bank account, Family Savings and cash | Type an amount or press Max. The page shows what the game lets you spend at your point in the story. |
 | **Bed stash** | The money under the bed. |
-| **BuckMe pending** *(experimental)* | Money past the bank's limit, as deposits the game pays in over time. |
+| **BuckMe pending** *(experimental, worked for a player on Xbox)* | Money past the bank's limit, as deposits the game pays in over time. |
 | BuckMe limit *(experimental)* | Pick the limit of a later tier, up to $2,000,000. A Chapter 1 save from before the mission Buck Me can get BuckMe and RydeMe early. |
 | Repairs | A bank that says "insufficient funds", money shops won't take, and slots an old money edit filled up. |
 
@@ -152,7 +153,7 @@ use those. More detail for most areas is in [What you can change](#what-you-can-
 | **Add guns**, **More guns**, **Standout weapons** | Search by name or type. Parts can be seen in 3D on 55 guns. |
 | **Finishes, extra parts and discovery** | Finishes, attachments, and weapons marked as discovered in the compendium. |
 | **Copy guns between Lucia and Jason** | Everything one of them has, for the other. |
-| **Remove weapons** *(experimental)* | Takes weapons out of the car and the lockers, and frees their inventory slots. In Clothes and outfits, Tools & hair. |
+| **Remove weapons** *(experimental, worked for a player on Xbox)* | Takes weapons out of the car and the lockers, and frees their inventory slots. In Clothes and outfits, Tools & hair. |
 | **Consumables** | Adrenaline, Zombix, cigarettes, cigars, vapes, joints and Manifesticks, each with a number you choose. |
 
 ### Clothes and outfits
@@ -160,6 +161,8 @@ use those. More detail for most areas is in [What you can change](#what-you-can-
 | What | How |
 |---|---|
 | **The new Wardrobe** (preview) | The best way to dress Lucia and Jason: a studio over the whole window, with the character in 3D, clothes as picture cards, colours, hats, jewellery, Undo, light and backdrop, and up to the game's full-size textures. Open it from Outfit editor. The classic **Outfit editor** stays. |
+| **Clothes colours** *(experimental)* | In the new Wardrobe: 174 plain colours and 197 of the game's own patterns, such as checks, camouflage and flowers, for clothes that other characters wear. Clothes from the shops keep their colour. |
+| **Hair and Make-up** | In the new Wardrobe: every hairstyle and hair colour on the 3D character, and blush, lipstick, eyeliner, eyeshadow and face tattoos one by one, each with its strength *(experimental)*. |
 | **Police** | A tab with only police wear in the new Wardrobe: 43 whole uniforms and more than 360 single pieces *(experimental)*. |
 | **Clothing & style** | Add single clothes, watches, tattoos, make-up and hairstyles to what a character owns, or **Unlock all clothing for both**. |
 | **My outfits** | **Keep outfit** keeps an outfit in Save Garage under a name, for every save, now or next month. No share code needed. |
@@ -170,8 +173,8 @@ use those. More detail for most areas is in [What you can change](#what-you-can-
 | **Add any item** | In the Outfit editor's Advanced options: paste one item code, or a whole list of them, and see the pieces in 3D. **Wear it now** puts them on right away. |
 | **Barber & salon** | Hairstyles, hair colours (175 of them no barber sells, *experimental*), beards, make-up and eye colours. |
 | **Tattoos** | By body part, for both characters. |
-| **Tools & hair** | Story hairstyles, **Fix Lucia's look**, **Add by item code**, **Equip item by hash**, **Remove owned clothing**, and **Inventory slots**, which shows what fills up a character's inventory. |
-| **Fursuit** *(experimental)* | Jason's Mascot suit in your own colours. |
+| **Tools & hair** | Story hairstyles, **Give tools early** with the DSLR camera *(experimental)*, **Fix Lucia's look**, **Add by item code**, **Equip item by hash**, **Remove owned clothing**, and **Inventory slots**, which shows what fills up a character's inventory. |
+| **Fursuit** *(experimental)* | Jason's Mascot suit in your own colours. The colours don't show in the game yet. |
 
 ### NPC swap and looks
 
@@ -188,7 +191,7 @@ has the steps and what a save can and can't do.
 | **Nails**, **Body piercings**, **NPC tattoos** | Fingernails, toenails, piercings and tattoos of other characters. |
 | **Custom hash** | Put a code you know on one part of the look. |
 | **Add a character (Kerosene)** | Paste a character code people share. |
-| **Body sliders** | Shape Lucia's and Jason's body, with a 3D view. **Paste a body code** takes a shared `SGBODY1-` code. |
+| **Body sliders** *(tested on PS5 and Xbox)* | Shape Lucia's and Jason's body, with a 3D view. **Paste a body code** takes a shared `SGBODY1-` code. |
 | **Put the own look back** | Lucia's or Jason's own face, hair and body again. |
 | Looks that go wrong | A burnt face, a missing head or a look without a face each have a repair. Search for the problem in Find a feature. |
 
@@ -204,11 +207,11 @@ The lists of every police look, standout and edition car are under [Vehicles](#v
 | **Edition & Special** | Edition cars, 55 Standout Vehicles, special vehicles such as the Rhino Tank, aircraft, and the versions from missions *(experimental)*. |
 | **Import a shared car** | From an `SGV2-` code or a file. Every car's Share menu makes one. [How the codes work](docs/vehicle-share.md). |
 | **Drive** *(experimental)* | Front, all or rear-wheel drive for a parked car. |
-| **Make Bulletproof** *(experimental)* | Bullet-resistant windows, body armour and run-flat tyres. |
-| **Trunks** | Put stash bags, weapons and loot into a car's trunk. |
+| **Make Bulletproof** *(tested on PS5 and Xbox)* | Bullet-resistant windows, body armour and run-flat tyres. Changing the wheels takes the tyre protection off again. Bikes are still experimental. |
+| **Trunks** | Put stash bags with their loot *(tested on PS5 and Xbox)*, weapons and other things *(experimental)* into a car's trunk. |
 | **Tracker removal** | So the police can't follow a stolen car. |
 | **Garages and properties** | Give yourself garages and properties, or remove a garage *(experimental)*. |
-| **Restore Jason's house** *(experimental)* | The house in Key Lento, the Starlet Motel, the Bayside Apartment and the Y Hotel after the story. **Take the restored homes out again** undoes it. |
+| **Restore Jason's house** *(tested on PS5 and Xbox)* | Brings the house in Key Lento back after the story. The Starlet Motel, the Bayside Apartment and the Y Hotel can come back too *(experimental)*. **Take the restored homes out again** undoes it. |
 
 ### The Car Editor Studio
 
@@ -282,7 +285,7 @@ has been tested on a console yet, so keep a backup and start with a small build.
 | What | How |
 |---|---|
 | **Stats** | 90 stats by the names the game uses, each with a sensible maximum. |
-| **Trophies** | Sets the progress behind 12 trophies *(experimental)*. The trophies themselves can't be edited; the game decides. |
+| **Trophies** | Sets the progress behind 12 trophies *(experimental; players on PS5 and Xbox got most of theirs)*. The trophies themselves can't be edited; the game decides. |
 | **Map builder** | Stunt maps, your own builds and race tracks: up to 160 objects and vehicles placed on the real map, and where the save loads in. See [Map builder](#map-builder-experimental). | Experimental, not tested on a console yet |
 | **All stats** | All 23,760 stats of the save, with search. Can break your save. |
 | **Save data** | Every section of the save, with names where they are known. Can break your save. |
