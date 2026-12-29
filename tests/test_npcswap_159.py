@@ -212,7 +212,7 @@ class Page(unittest.TestCase):
 
     def test_section_parts(self):
         h = self.r['on']
-        for s in ('<h2>NPC swap</h2>', 'data-wd-exp', 'Experimental, not tested on a PS5.', 'Keep a backup of your save.',
+        for s in ('<h2>NPC swap</h2>', 'data-wd-exp', 'Keep a copy of your save.', 'People marked “Proven on PS5/Xbox” or “Confirmed by players” were seen working in the game.',
                   'Who are you changing?', 'data-act="ns-who" data-who="lucia" aria-pressed="true"', 'data-act="ns-who" data-who="jason" aria-pressed="false"',
                   'Lucia now: her own look', 'Jason now: his own look', 'Who should Lucia look like?', 'data-ns-q', 'data-cl-part="face"',
                   '<fold How it works>', 'id="ns-adv"', 'Advanced: Player model swap'):
@@ -223,9 +223,12 @@ class Page(unittest.TestCase):
         self.assertEqual(self.r['who'], 'jason')
 
     def test_gate(self):
-        """Experimental options off: Select is disabled on every card and a click stages nothing."""
+        """Experimental options off: Select is greyed on every card and stages nothing by itself; the part they are in asks
+        once and turns the options on (data-exp-ask, 1.71.0), and the switch is still on the page, at its end."""
         off = self.r['off']
-        self.assertIn('Turn on Experimental options to pick a character.', off)
+        self.assertIn('Off: Save Garage asks once when you select a person.', off)
+        self.assertIn('data-exp-ask', off)
+        self.assertLess(off.index('data-act="ns-use"'), off.index('data-wd-exp'))
         self.assertTrue(re.search(r'data-act="ns-use"[^>]*disabled', off))
         self.assertFalse(re.search(r'data-act="ns-use"(?![^>]*disabled)[^>]*>', off))
         self.assertEqual(self.r['offStaged'], 'null')
@@ -363,7 +366,7 @@ class Page(unittest.TestCase):
 
 class Wiring(unittest.TestCase):
     def test_section_registered(self):
-        self.assertIn("['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'],", APP)
+        self.assertIn("['wardrobe', 'Clothes and outfits', 'shirt'], ['npcswap', 'NPC swap', 'user'],", APP)
         self.assertIn("if (S.tab === 'npcswap') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelNpcSwap(s) : loading('Reading this save…');", APP)
         after = block('  async function afterEdit() {', "    if (S.tab === 'garage') m3dLoad();")
         self.assertIn("if ((S.tab === 'npcswap' || S.tab === 'body') && !S.items[file]) {", after)   # Body sliders too (1.62.0)
@@ -380,9 +383,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("if (place === 'charlooks' || place === 'modelswap') nsOpen(who, place === 'modelswap');", APP)   # nw3GoTo (the new Wardrobe)
         self.assertIn("if (a === 'pa-open') nsOpen('lucia');", APP)
         self.assertIn('nsLink(who) + warn', APP)                                    # Barber & salon's Character looks
-        promo = block('  function clPromo(s, who, where) {', '\n  }\n')
-        self.assertIn('data-act="ns-open" data-who="${who}"', promo)
-        self.assertNotIn('cl-go', promo)
+        self.assertNotIn('clPromo', APP)                    # 1.71.0: no second advert for it on Clothes and outfits (it has its own tab)
         mc = block('  function mcBlock(s, who) {', '\n  }\n')
         self.assertIn('${mcModelSwap(s, R, st)}', mc)
         self.assertIn('data-act="ns-open" data-who="${who}" data-adv="1"', mc)
@@ -415,7 +416,7 @@ class Words(unittest.TestCase):
           'Every look swap, for Lucia and Jason, is in one place now: NPC swap.', 'Open NPC swap',
           'The player model swap is also in NPC swap, under Advanced, with every look swap.',
           'Jason will look like {0} when you save your edits.',
-          'Give Lucia or Jason another character’s face, hair and body: Mandy, Vicki and the game’s other people. Keep a backup of your save.',
+          'Lucia or Jason gets the face, hair and body of another person in the game.',
           'Proven on console', 'From a save players confirmed working', 'From a community outfit file',
           'A story disguise of Jason’s own pieces', 'A story disguise of Lucia’s own pieces', 'One of the game’s other people',
           'Made from the game’s data for this character', 'From the game’s data for this character', 'Face and hair only',
@@ -424,9 +425,9 @@ class Words(unittest.TestCase):
           'No player reports yet. Looks players confirm working in the game show here.', '{0} characters',
           'Advanced: Player model swap',
           'Changes the model the save loads the player in as, in place of the looks above. It is not a look: the game may not show it at all.',
-          'More character glitches, any look piece, NPC hair and tattoos, are in Wardrobe and gear, Tools & hair.',
-          'Play as another character: give Lucia or Jason the face, hair and body of Mandy, Vicki or one of the game’s other people. Nothing changes in your save until you save your edits.',
-          'Experimental options are on: you can select a character.', 'Who should Jason look like?', 'Who should Lucia look like?',
+          'More character glitches, any look piece, NPC hair and tattoos, are in Clothes and outfits, Tools & hair.',
+          'Play as somebody else: Lucia or Jason gets the face, hair and body of Mandy, Vicki or another person from the game. Choose who changes, press Select on a person, then press Save edits.',
+          'On: you can use everything on this page. The same switch is at the top of Clothes and outfits.', 'Who should Jason look like?', 'Who should Lucia look like?',
           'Put another character’s face, hair and body on Lucia or Jason, or swap the player model:',
           'NPC swap, playing as Mandy, Vicki or another character, is one of them. It has the same switch, so you can turn it on there.',
           'In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.',
@@ -435,7 +436,7 @@ class Words(unittest.TestCase):
           'Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.',
           # reused
           'All', 'Story characters', 'Other people', 'Look now', 'Picked', 'Remove pick', 'Open Tools & hair', 'Search characters',
-          'Turn on Experimental options to pick a character. The same switch is at the top of Wardrobe and gear.']
+          'Off: Save Garage asks once when you select a person. The same switch is at the top of Clothes and outfits.']
     NAMES = ('Lucia', 'Jason', 'Mandy', 'Vicki', 'PS5', 'Xbox')
     TEMPLATED = {'Lucia now:', 'Jason now:', 'Jason will look like {0} when you save your edits.', '{0} characters'}
 

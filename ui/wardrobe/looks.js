@@ -278,7 +278,7 @@ export function create(ctx = {}) {
     draw();
     return add.length;
   }
-  // the name box, opened from the footer's Save outfit
+  // the name box, opened from the footer's Keep outfit
   async function openSave() {
     view.panel = 'save';
     await draw();
@@ -649,7 +649,7 @@ export function create(ctx = {}) {
     return `<li class="wdx-lk-item" data-wdx-lk-item="${esc(id)}"><button type="button" class="wdx-lk-try" data-wdx-lk-act="try" title="Put it on"><span class="wdx-lk-ipic">${pic}</span><span class="wdx-lk-iname" data-no-i18n dir="auto">${pieceName(id)}</span></button>
       <button type="button" class="wdx-lk-tool" data-wdx-lk-act="ifav" aria-pressed="${fav}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ICON('heart')}<span class="vh">Favourite</span></button></li>`;
   }
-  const empty = {story: 'No story looks for this character yet.', save: 'Open a save to see its outfits here.', mine: 'No outfits saved yet. Dress up, then press Save outfit.',
+  const empty = {story: 'No story looks for this character yet.', save: 'Open a save to see its outfits here.', mine: 'No outfits saved yet. Dress up, then press Keep outfit.',
     favs: 'Press the heart on a look or a piece to keep it here.', recent: 'Looks and pieces you try show up here.'};
 
   // ---- the favourites file (ui/favpieces.js): favourites stay in this browser, so they are carried as a file or text
@@ -741,8 +741,8 @@ export function create(ctx = {}) {
   function actionsHtml() {
     const draftEmpty = !(store?.outfit(who()).pieces.length);
     return `<div class="wdx-lk-acts" role="toolbar" aria-label="Looks" data-wdx-rove="lk-acts">
-      <button type="button" class="btn small" data-wdx-lk-act="save-open" aria-expanded="${view.panel === 'save'}" ${draftEmpty ? 'disabled title="Put something on first."' : ''}>${ICON('plus')}<span>Save outfit</span></button>
-      <button type="button" class="btn small" data-wdx-lk-act="import">${ICON('upload')}<span>Import code</span></button>
+      <button type="button" class="btn small" data-wdx-lk-act="save-open" aria-expanded="${view.panel === 'save'}" ${draftEmpty ? 'disabled title="Put something on first."' : ''}>${ICON('plus')}<span>Keep outfit</span></button>
+      <button type="button" class="btn small" data-wdx-lk-act="import">${ICON('upload')}<span>Paste a code</span></button>
       <span class="wdx-lk-split">
         <button type="button" class="btn small" data-wdx-lk-act="roll">${ICON('sparkles')}<span>Randomise</span></button><button type="button" class="btn small wdx-lk-caret" data-wdx-lk-act="roll-open" aria-expanded="${view.panel === 'roll'}" aria-controls="wdx-lk-panel" title="Randomise options">${ICON('chevron-down')}<span class="vh">Randomise options</span></button>
       </span>
@@ -754,7 +754,7 @@ export function create(ctx = {}) {
       return `<form class="wdx-lk-panel" id="wdx-lk-panel" data-wdx-lk-form>
         <label class="wdx-lk-field"><span>Name</span><input type="text" maxlength="60" required data-wdx-lk-name data-no-i18n value="${esc(freeName(who(), mine()))}"></label>
         <fieldset class="wdx-lk-set"><legend>Style tags</legend><div class="wdx-lk-chips">${STYLE_TAGS.map(([k, lb]) => `<label class="wdx-lk-chip"><input type="checkbox" value="${k}" data-wdx-lk-newtag><span>${esc(lb)}</span></label>`).join('')}</div></fieldset>
-        <span class="wdx-lk-row"><button type="submit" class="btn small primary">Save outfit</button><button type="button" class="btn small quiet" data-wdx-lk-act="panel-close">Cancel</button></span>
+        <span class="wdx-lk-row"><button type="submit" class="btn small primary">Keep it</button><button type="button" class="btn small quiet" data-wdx-lk-act="panel-close">Cancel</button></span>
       </form>`;
     }
     if (view.panel === 'roll') {

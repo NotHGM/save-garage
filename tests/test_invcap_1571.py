@@ -257,7 +257,7 @@ class Page(unittest.TestCase):
 
     def test_car_sentence_only_for_cars(self):
         self.assertTrue(self.out['cars'].endswith(' Every vehicle, Jason’s too, is kept in Lucia’s inventory in the save, so cars count against her items. '
-                                                  'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.'))
+                                                  'To make room, remove owned clothing she doesn’t use (Clothes and outfits, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.'))
         self.assertNotIn('Every vehicle', self.out['plain'])
 
     def test_wired(self):

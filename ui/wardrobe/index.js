@@ -51,13 +51,13 @@ export const SHORTCUTS = Object.freeze([
   ['←  →  ↑  ↓', 'Move between tiles', 'browse'], ['Enter', 'Put it on', 'browse'], ['Space', 'Preview it on the model', 'browse'], ['F', 'Add to or remove from favourites', 'browse'],
   ['[  ]', 'Change its colour', 'browse'], ['Delete', 'Take the piece off', 'wearing']]);
 // the editor's main areas, in the order of the page (the skip links at the top of the editor, F6): [area, English name]
-export const AREAS = Object.freeze([['looks', 'Outfits'], ['stage', '3D view'], ['browse', 'Browse'], ['wearing', 'Wearing']]);
+export const AREAS = Object.freeze([['looks', 'Outfits'], ['stage', '3D view'], ['browse', 'Clothes'], ['wearing', 'Wearing']]);
 // the 3D quality choices: [value, English label]; 'hdp' is High with the HD+ tier (04-hdplus-contract.md), offered only
 // when the assets have it (host.models3d().manifest.hdplus)
 export const QUALITY_CHOICES = Object.freeze([['simple', 'Simple'], ['web', 'Normal'], ['hd', 'High'], ['hdp', 'Highest (HD+)']]);
 const STATUS_ORDER = ['refused', 'experimental', 'added', 'safe', 'unknown'];
-const STATUS_TEXT = {safe: '{0} safe', added: '{0} will be added', experimental: '{0} experimental', refused: '{0} refused', unknown: '{0} not checked yet'};
-const STATUS_ICON = {safe: 'check', added: 'plus', experimental: 'flask', refused: 'lock', unknown: 'help'};
+const STATUS_TEXT = {safe: '{0} ready', added: '{0} will be added', experimental: '{0} may not show', refused: '{0} to check', unknown: '{0} not checked yet'};
+const STATUS_ICON = {safe: 'check', added: 'plus', experimental: 'flask', refused: 'sign-caution', unknown: 'help'};
 
 let current = null;                             // the mounted editor: {root, ctx, mods, abort, offs, ui}
 
@@ -135,30 +135,30 @@ function shellHtml(who, studio = false) {
     <div class="wdx-split" data-wdx-split role="separator" tabindex="0" aria-orientation="vertical" aria-controls="wdx-side" aria-label="Resize Browse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true"></span></div>
     <button type="button" class="wdx-grip" data-wdx-grip aria-label="Resize the panel" aria-expanded="true"><span aria-hidden="true"></span></button>
     <div class="wdx-side" id="wdx-side" data-wdx-side>
-      <div class="wdx-side-tabs" role="tablist" aria-label="Wardrobe panels" data-wdx-rove="side">${tab('browse', 'Browse', 'grid')}${src('other', 'NPC clothes', 'bag')}${src('police', 'Police', 'wanted')}${tab('looks', 'Outfits', 'hanger')}</div>
-      ${panel('browse', 'Browse', 'grid')}
+      <div class="wdx-side-tabs" role="tablist" aria-label="Wardrobe panels" data-wdx-rove="side">${tab('browse', 'Clothes', 'shirt')}${src('other', 'NPC clothes', 'bag')}${src('police', 'Police', 'wanted')}${tab('looks', 'Outfits', 'hanger')}</div>
+      ${panel('browse', 'Clothes', 'shirt')}
       ${panel('looks', 'Outfits', 'hanger')}
     </div>
     <section class="wdx-wearbox" id="wdx-p-wearing" data-wdx-panel-of="wearing" aria-label="Wearing"><div class="wdx-wearing" data-wdx-region="wearing"></div></section>
     <footer class="wdx-foot" data-wdx-region="footer">
-      <div class="wdx-sum" data-wdx-sum aria-live="off"><p class="wdx-status" data-wdx-status>Try things on. Nothing changes in your save until you write it.</p><ul class="wdx-counts" data-wdx-counts></ul></div>
+      <div class="wdx-sum" data-wdx-sum aria-live="off"><p class="wdx-status" data-wdx-status>Try things on. Your save stays as it is until you press Put in my save.</p><ul class="wdx-counts" data-wdx-counts></ul></div>
       <p class="wdx-load" data-wdx-load hidden><span class="wdx-load-t" data-wdx-load-t></span><span class="wdx-load-bar" aria-hidden="true"><span data-wdx-load-fill></span></span></p>
       <p class="wdx-fnote" data-wdx-fnote hidden></p>
       <div class="wdx-acts">
         <div class="wdx-keep" role="group" aria-label="Save or share this outfit">
-          <button type="button" class="btn small" data-wdx-keep="save">${icon('hanger')}<span>Save outfit</span></button>
+          <button type="button" class="btn small" data-wdx-keep="save">${icon('hanger')}<span>Keep outfit</span></button>
           <button type="button" class="btn small" data-wdx-keep="code">${icon('copy')}<span>Copy code</span></button>
-          <button type="button" class="btn small" data-wdx-keep="import">${icon('upload')}<span>Import code</span></button>
+          <button type="button" class="btn small" data-wdx-keep="import">${icon('upload')}<span>Paste a code</span></button>
           <button type="button" class="btn small" data-wdx-share>${icon('share')}<span>Share…</span></button>
         </div>
-        <button type="button" class="btn primary" data-wdx-write aria-haspopup="dialog">${icon('save')}<span data-wdx-write-t>Write to save</span></button>
+        <button type="button" class="btn primary" data-wdx-write aria-haspopup="dialog">${icon('save')}<span data-wdx-write-t>Put in my save</span></button>
       </div>
       <nav class="wdx-tabs" aria-label="Wardrobe panels">
         <button type="button" class="wdx-tab" data-wdx-tab="looks" aria-pressed="false">${icon('sparkles')}<span>Outfits</span></button>
-        <button type="button" class="wdx-tab" data-wdx-tab="browse" aria-pressed="true">${icon('grid')}<span>Browse</span></button>
+        <button type="button" class="wdx-tab" data-wdx-tab="browse" aria-pressed="true">${icon('shirt')}<span>Clothes</span></button>
         <button type="button" class="wdx-tab" data-wdx-tab="wearing" aria-pressed="false">${icon('hanger')}<span>Wearing</span><span class="wdx-tab-n" data-wdx-tab-n data-no-i18n aria-hidden="true"></span></button>
         <button type="button" class="wdx-tab" data-wdx-share>${icon('share')}<span>Share</span></button>
-        <button type="button" class="wdx-tab wdx-tab-write" data-wdx-write aria-haspopup="dialog">${icon('save')}<span>Write</span></button>
+        <button type="button" class="wdx-tab wdx-tab-write" data-wdx-write aria-haspopup="dialog" aria-label="Put in my save">${icon('save')}<span>Put in save</span></button>
       </nav>
       <div class="wdx-snack" data-wdx-snack role="status" hidden></div>
       <dialog class="wdx-dlg" data-wdx-write-dlg aria-labelledby="wdx-write-h"></dialog>
@@ -344,7 +344,7 @@ function drawFooter(ctx) {
   const check = me.ui.check[st.who];
   const tabN = q(ctx, '[data-wdx-tab-n]');
   if (tabN) tabN.textContent = n ? String(n) : '';
-  if (status) status.textContent = !n ? (me.ui.touched ? 'Nothing on yet. Pick clothes in Browse, or start from a look.' : 'Try things on. Nothing changes in your save until you write it.')
+  if (status) status.textContent = !n ? (me.ui.touched ? 'Nothing on yet. Pick something under Clothes, or start from one under Outfits.' : 'Try things on. Your save stays as it is until you press Put in my save.')
     : n === 1 ? '1 piece on.' : `${n} pieces on.`;
   if (list) {
     // 1.70.0: nothing changed, so nothing is refused: the pieces are in the save (builder.js shownOf)
@@ -358,7 +358,7 @@ function drawFooter(ctx) {
     b.setAttribute('aria-disabled', String(!demo && (!file || !n)));
   }
   const t = q(ctx, '[data-wdx-write-t]');
-  if (t) t.textContent = demo ? 'Write to a save (in the app)' : 'Write to save';
+  if (t) t.textContent = demo ? 'Put in a save (in the app)' : 'Put in my save';
 }
 
 function drawLoad(ctx, p) {
@@ -454,8 +454,8 @@ function openPanel(ctx, panel) {
   setUi(ctx, {panel, sheet: ui.sheet === 'peek' ? 'half' : ui.sheet});
 }
 
-// 1.70.0: the footer's Save outfit, Copy code and Import code (the owner, 28 Dec 2026: "make it easier to find ways to export
-// and import share codes and also save the outfits you make"). Save outfit opens Outfits with the name box; Import code is
+// 1.70.0: the footer's Keep outfit, Copy code and Paste a code (the owner, 28 Dec 2026: "make it easier to find ways to export
+// and import share codes and also save the outfits you make"). Keep outfit opens Outfits with the name box; Paste a code is
 // the share sheet on its Import side
 function keep(ctx, what) {
   const o = ctx.store.outfit(ctx.store.get().who);
@@ -507,14 +507,14 @@ async function openWrite(ctx) {
   const close = `<button type="button" class="btn" data-wdx-dlg-close>Close</button>`;
   const shellOf = (title, body, acts) => `<div class="wdx-dlg-box"><h2 id="wdx-write-h" tabindex="-1">${title}</h2>${body}<div class="wdx-dlg-acts">${acts}</div></div>`;
   if (host.demo) {
-    dlg.innerHTML = shellOf('Writing needs the Save Garage app', `<p>The demo can’t change a save. Everything else works here: dress Lucia and Jason, share the look as a code and take photos.</p>`,
+    dlg.innerHTML = shellOf('This needs the Save Garage app', `<p>The demo can’t change a save. Everything else works here: dress Lucia and Jason, share the look as a code and take photos.</p>`,
       `<a class="btn primary" href="/download">${icon('download')}<span>Download Save Garage</span></a><button type="button" class="btn" data-wdx-dlg-close>Keep exploring</button>`);
   } else if (!host.file?.()) {
-    dlg.innerHTML = shellOf('Open a save first', '<p>Pick one of your saves, then come back here to put this outfit into one of its outfit slots.</p>', close);
+    dlg.innerHTML = shellOf('Open a save first', '<p>Pick one of your saves, then come back here to put this outfit in it.</p>', close);
   } else if (!o.pieces.length) {
-    dlg.innerHTML = shellOf('Nothing to write yet', '<p>Put something on first. Pick clothes in Browse, or start from a look.</p>', close);
+    dlg.innerHTML = shellOf('Put something on first', '<p>Pick something under Clothes, or start from one under Outfits.</p>', close);
   } else {
-    dlg.innerHTML = shellOf('Write this outfit to your save', '<p class="wdx-dlg-wait" role="status">Reading the outfit slots…</p>', close);
+    dlg.innerHTML = shellOf('Put this outfit in your save', '<p class="wdx-dlg-wait" role="status">Reading the outfit slots…</p>', close);
     show(dlg);
     try { await host.outfitEditor?.(); } catch { /* the slots list says so */ }
     if (!dlg.open || current !== me) return;
@@ -526,22 +526,22 @@ async function openWrite(ctx) {
     const body = `${row('Comes on', d.added, 'wdx-wdiff-on')}${row('Comes off', d.removed, 'wdx-wdiff-off')}${row('Worn differently', d.changed.map(c => c.id), 'wdx-wdiff-changed')}
       ${!d.added.length && !d.removed.length && !d.changed.length ? '<p>This is the outfit as it is in your save.</p>' : ''}
       <ul class="wdx-counts">${statusCounts(o, check).map(([s, k]) => `<li class="wdx-st wdx-st-${s}">${icon(STATUS_ICON[s])}<span>${STATUS_TEXT[s].replace('{0}', k)}</span></li>`).join('')}</ul>
-      ${slots.length ? `<label class="wdx-field"><span>Outfit slot</span><select data-wdx-slot>${slots.map(opt).join('')}</select></label><p class="wdx-fine" data-wdx-slot-note></p><button type="button" class="btn small" data-wdx-slot-free hidden></button>`
-        : '<p class="wdx-warn">This save has no outfit slot the editor can write to.</p>'}
-      ${counts.refused ? refusedHtml(ctx, who, o) : ''}
-      ${counts.experimental ? `<p class="wdx-fine">${icon('flask')}<span>Experimental pieces are in this outfit. The game may not show them.</span></p>` : ''}
+      ${slots.length ? `<label class="wdx-field"><span>Which outfit in the game’s wardrobe?</span><select data-wdx-slot>${slots.map(opt).join('')}</select></label><p class="wdx-fine" data-wdx-slot-note></p><button type="button" class="btn small" data-wdx-slot-free hidden></button>`
+        : '<p class="wdx-warn">This save has no place left for an outfit.</p>'}
+      ${counts.refused ? refusedHtml(ctx, who) : ''}
+      ${counts.experimental && !counts.refused ? `<p class="wdx-fine">${icon('flask')}<span>Nobody has checked some of these pieces in the game, so they may not show.</span></p>` : ''}
       ${xboxDropWarning(host.platform?.(), counts)}
       <div data-wdx-room-at aria-live="polite">${roomHtml(ctx, who, o, check)}</div>
-      <p class="wdx-fine">This puts the outfit in your edits, as the Outfit editor does. Nothing is written until you press Save edits to this save.</p>
+      <p class="wdx-fine">In the game, open a wardrobe and pick this outfit to wear it.</p>
       ${npcWear(ctx, who, o, d)}`;
     const ok = slots.length && !counts.refused;
-    dlg.innerHTML = shellOf('Write this outfit to your save', body,
-      `<button type="button" class="btn" data-wdx-dlg-close>Cancel</button><button type="button" class="btn primary" data-wdx-write-go ${ok ? '' : 'disabled'}>${icon('save')}<span>Add to my edits</span></button>`);
+    dlg.innerHTML = shellOf('Put this outfit in your save', body,
+      `<button type="button" class="btn" data-wdx-dlg-close>Cancel</button>${counts.refused ? '' : `<button type="button" class="btn primary" data-wdx-write-go ${ok ? '' : 'disabled'}>${icon('save')}<span>Put it in</span></button>`}`);
     const sel = dlg.querySelector('[data-wdx-slot]'), noteEl = dlg.querySelector('[data-wdx-slot-note]');
     const say = () => {
       const s = slots.find(x => x.slot === sel?.value);
       if (!noteEl) return;
-      noteEl.textContent = !s ? '' : s.staged ? 'Saved outfits is changing this slot. Pick another one, or undo it there first.' : s.free ? 'This slot is free.' : 'This replaces the outfit in this slot.';
+      noteEl.textContent = !s ? '' : s.staged ? 'Saved outfits is changing this one. Pick another, or undo it there first.' : s.free ? 'This one is empty.' : 'This replaces the outfit that is there now.';
       const go = dlg.querySelector('[data-wdx-write-go]');
       if (go) go.disabled = !ok || !s || !!s.staged;
       // the slot stays the one the outfit came from or went to last, so a second outfit went over the first (hwlsz on
@@ -549,7 +549,7 @@ async function openWrite(ctx) {
       const next = s && !s.free ? slots.find(x => x.free && !x.staged) : null, fb = dlg.querySelector('[data-wdx-slot-free]');
       if (!fb) return;
       fb.hidden = !next; fb.value = next?.slot || '';
-      fb.textContent = next ? ctx.t('Use a free slot instead: Outfit {0}', next.number) : '';
+      fb.textContent = next ? ctx.t('Use an empty one instead: Outfit {0}', next.number) : '';
     };
     const freeBtn = dlg.querySelector('[data-wdx-slot-free]');
     freeBtn?.addEventListener('click', () => { sel.value = freeBtn.value; say(); sel.focus(); });
@@ -576,11 +576,12 @@ function npcWear(ctx, who, o, d) {
   return `<div class="wdx-npc-wear"><p class="wdx-npc-t">${icon('user')}<span>${ctx.esc(x.label)}</span></p><p class="wdx-fine">${ctx.esc(NPC_WEAR)}</p>
     ${staged ? `<p class="wdx-fine" role="status">${icon('check')}<span>${ctx.esc(ctx.t('Worn now when you save: {0} pieces, with the NPC look kept.', staged.length))}</span></p>
       <button type="button" class="btn quiet" data-wdx-wear-undo>Don’t wear it now</button>`
-      : `<button type="button" class="btn" data-wdx-wear-now${exp && !blocked ? '' : ' disabled'}>${icon('hanger')}<span>Wear it now with this look</span></button>${exp ? '' : '<p class="wdx-fine">Turn on Experimental options at the top of Wardrobe and gear to use it.</p>'}`}</div>`;
+      : `<button type="button" class="btn" data-wdx-wear-now${blocked ? ' disabled' : ''}>${icon('hanger')}<span>Wear it now with this look</span></button>${exp ? '' : '<p class="wdx-fine">Not fully tested yet.</p>'}`}</div>`;
 }
 function wearNow(ctx, on) {
   const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
   const kits = on ? (ctx.builder.target(who)?.kits || []) : null;
+  if (on && !charsInfo(ctx)?.experimental && !ctx.host.expAsk?.()) return;      // asked once, here (1.71.0)
   let ok = false;
   try { ok = !!ctx.host.wearNow?.(who, kits); } catch { ok = false; }
   const text = !ok ? 'Wear it now needs an NPC look and Experimental options on.' : on ? 'These clothes go on over the NPC look when you save.' : 'It won’t be worn now. The outfit stays in your edits.';
@@ -589,23 +590,29 @@ function wearNow(ctx, on) {
   if (ok) dlg?.close?.();
 }
 
-// 1.60.0 (outfitsize-160; Discord 1581313397792833556, frogy0211: Cyborg mask and Necktie, model 2 refused with Lucia,
-// the switch they needed out of sight): the pieces that stop the write, by name, and for the ones the outfit's own
-// "Allow pieces the game hasn't given" lets through, the button that turns it on here (builder.blockers)
-const ALLOW_NEED = {lucia: 'These pieces need “Allow pieces the game hasn’t given Lucia (this outfit only)”:',
-  jason: 'These pieces need “Allow pieces the game hasn’t given Jason (this outfit only)”:'};
+// The pieces that stop the write, by name (1.60.0, outfitsize-160), with the two ways on. 1.71.0 (the owner, 29 Dec 2026:
+// "easier to understand for people who are not smart"): one question for every kind of piece. Until then only the pieces
+// the outfit's own switch lets through had a button here; about a third of the character's own wardrobe ("an untested way
+// of wearing") needed a second switch on another page, so "Allow them" was pressed and the write still didn't go.
 function pieceNames(ctx, ids, who) {
   return namesOf(ctx, ids, who).map(x => (x.name ? `<span class="wdx-tag" data-no-i18n>${ctx.esc(x.name)}</span>` : '<span class="wdx-tag">Piece (no name yet)</span>')).join(' ');
 }
-function refusedHtml(ctx, who, o) {
+const SWITCH = {allow: 'allow', untested: 'untested', ack: 'acknowledge'};
+// {ask: the pieces one of the outfit's switches lets through, no: the ones none can, needs: those switches}
+export function stoppers(ctx, who) {
   let bl = [];
   try { bl = ctx.builder.blockers?.(who) || []; } catch { bl = []; }
-  const allow = bl.filter(b => b.need === 'allow').flatMap(b => b.ids), rest = bl.filter(b => b.need !== 'allow');
-  if (!allow.length || o.allowUnwritten) return `<p class="wdx-warn" role="alert">${icon('lock')}<span>Some pieces can’t be written. Take off the ones marked refused first.</span></p>`;
-  return `<div class="wdx-warn" role="alert"><p>${icon('lock')}<span>${ALLOW_NEED[who] || ALLOW_NEED.lucia}</span> ${pieceNames(ctx, allow, who)}</p>
-    <p class="wdx-fine">Allowed pieces are experimental: the game may hide the outfit or drop the piece. Or take them off.</p>
-    ${rest.length ? '<p class="wdx-fine">Other pieces can’t be written either. Problems and options, under the pieces you wear, says why.</p>' : ''}
-    <button type="button" class="btn small" data-wdx-write-allow>${icon('check-circle')}<span>Allow them for this outfit</span></button></div>`;
+  const uniq = f => [...new Set(bl.filter(f).flatMap(b => b.ids || []))], no = uniq(b => !SWITCH[b.need]);
+  return {no, ask: uniq(b => SWITCH[b.need]).filter(id => !no.includes(id)), needs: [...new Set(bl.map(b => b.need).filter(n => SWITCH[n]))]};
+}
+function refusedHtml(ctx, who) {
+  const x = stoppers(ctx, who);
+  if (!x.ask.length && !x.no.length && !x.needs.length) return `<p class="wdx-warn" role="alert">${icon('lock')}<span>Some pieces can’t go in a saved outfit. Take off the ones marked in red.</span></p>`;
+  const off = (k, main) => `<button type="button" class="btn small${main ? ' primary' : ''}" data-wdx-write-off="${k}">${icon('minus')}<span>Take them off</span></button>`;
+  return `${x.no.length ? `<div class="wdx-warn" role="alert"><p>${icon('lock')}<span>The game can’t show these in a saved outfit:</span> ${pieceNames(ctx, x.no, who)}</p>${off('no', true)}</div>` : ''}
+    ${x.ask.length || x.needs.length ? `<div class="wdx-warn" role="alert"><p>${icon('sign-caution')}<span>Nobody has checked these in the game yet:</span> ${pieceNames(ctx, x.ask, who)}</p>
+      <p class="wdx-fine">They may work. If not, the game leaves them out or doesn’t show the outfit, and you can take them off here again.</p>
+      <button type="button" class="btn small${x.no.length ? '' : ' primary'}" data-wdx-write-allow>${icon('check-circle')}<span>Keep them on</span></button>${x.ask.length ? off('ask', false) : ''}</div>` : ''}`;
 }
 // 1.71.0 (the owner, 29 Dec 2026: outfits saved beside Vicki's look came up as default clothes, and nothing here had said
 // so): the clothes of this outfit the save has no room to keep drawing data for (the check's 'room', outfitdrawing.py; check:result 'noRoom'),
@@ -620,38 +627,74 @@ export function roomHtml(ctx, who, o, check) {
   return `<div class="wdx-warn" role="note" data-wdx-room><p>${icon('sign-caution')}<span>${ROOM[who] || ROOM.lucia}</span></p><p>${pieceNames(ctx, left, who)}</p>
     ${x && !x.own ? `<p class="wdx-fine">${ROOM_LOOK}</p>` : ''}</div>`;
 }
+function keepSlot(ctx, who) {
+  const slot = q(ctx, '[data-wdx-write-dlg]')?.querySelector('[data-wdx-slot]')?.value || '';
+  if (slot && ctx.store.outfit(who).slot !== slot) ctx.builder.apply({type: 'slot', slot, who});
+}
 async function writeAllow(ctx) {
   const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
-  const slot = dlg?.querySelector('[data-wdx-slot]')?.value || '';
-  if (slot && ctx.store.outfit(who).slot !== slot) ctx.builder.apply({type: 'slot', slot, who});
-  ctx.builder.apply({type: 'allow', on: true, who});
-  try { await ctx.builder.check(who); } catch { /* the dialog says what the last check said */ }
-  ctx.announce('Allowed for this outfit. Pieces the game hasn’t given can now be saved in it (experimental).');
+  keepSlot(ctx, who);
+  // a switch let through can bring up the next one (the check names the first problem of a piece), so until none is left
+  for (let i = 0; i < 3; i++) {
+    const {needs} = stoppers(ctx, who);
+    if (!needs.length) break;
+    for (const n of needs) ctx.builder.apply({type: SWITCH[n], on: true, who});
+    try { await ctx.builder.check(who); } catch { break; /* the dialog says what the last check said */ }
+  }
+  ctx.announce('They stay on. Nobody has checked them in the game yet.');
   if (dlg?.open) openWrite(ctx);
+}
+async function writeOff(ctx, kind) {
+  const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
+  keepSlot(ctx, who);
+  for (const id of stoppers(ctx, who)[kind === 'no' ? 'no' : 'ask']) ctx.builder.apply({type: 'remove', id, who});
+  try { await ctx.builder.check(who); } catch { /* the dialog says what the last check said */ }
+  if (dlg?.open) openWrite(ctx);
+}
+
+// 1.71.0: Done with clothes on that aren't in the edits yet. It closed the editor without a word, and the outfit was
+// nowhere: not in the save, not in the edits. unwritten(): the characters whose clothes were changed and not put in
+function unwritten(ctx) {
+  if (!ctx.store || ctx.host.demo || !ctx.host.file?.()) return [];
+  return ['lucia', 'jason'].filter(w => {
+    const o = ctx.store.outfit(w);
+    if (!o.pieces.length || ctx.builder.asSaved?.(w)) return false;
+    let slots = {};
+    try { slots = ctx.host.editorDraft?.(w)?.slots || {}; } catch { slots = {}; }
+    const kits = JSON.stringify([...(ctx.builder.target(w)?.kits || [])].sort());
+    return !Object.values(slots).some(t => t && JSON.stringify([...(t.kits || [])].map(k => [k[0], k[1]]).sort()) === kits);
+  });
+}
+// asks before closing (true: the dialog is open and says when to go on, through host.done(true))
+export function askClose() {
+  const ctx = current?.ctx;                 // from the first click on: the 3D may still be loading
+  if (!ctx?.store || !ctx.builder) return false;
+  const left = unwritten(ctx), dlg = q(ctx, '[data-wdx-write-dlg]');
+  if (!left.length || !dlg || dlg.open) return false;
+  const who = left.includes(ctx.store.get().who) ? ctx.store.get().who : left[0];
+  dlg.innerHTML = `<div class="wdx-dlg-box"><h2 id="wdx-write-h" tabindex="-1">Put this outfit in your save?</h2>
+    <p>${who === 'jason' ? 'You changed Jason’s clothes, but they aren’t in your save yet.' : 'You changed Lucia’s clothes, but they aren’t in your save yet.'}</p>
+    <p class="wdx-fine">If you close, they wait here until you close Save Garage.</p>
+    <div class="wdx-dlg-acts"><button type="button" class="btn" data-wdx-leave>No, close</button><button type="button" class="btn primary" data-wdx-leave-write="${who}">${icon('save')}<span>Yes, put it in</span></button></div></div>`;
+  show(dlg);
+  dlg.querySelector('h2')?.focus();
+  return true;
 }
 
 // a write refused (builder.stage's {code, names, need}): what stops it, the pieces by name, and what to do
 function writeWhy(ctx, who, r) {
   const names = (r.names || []).join(', '), n = names ? [names] : [];
-  const W = WHO_NAME[who] || 'Lucia';
   const say = (withNames, without) => (n.length ? ctx.t(withNames, ...n) : ctx.t(without));
-  if (r.need === 'allow') return say(W === 'Jason' ? 'These pieces need “Allow pieces the game hasn’t given Jason (this outfit only)”: {0}. Turn it on under Problems and options, or take them off, then add the outfit again.'
-    : 'These pieces need “Allow pieces the game hasn’t given Lucia (this outfit only)”: {0}. Turn it on under Problems and options, or take them off, then add the outfit again.',
-  W === 'Jason' ? 'Some pieces need “Allow pieces the game hasn’t given Jason (this outfit only)”. Turn it on under Problems and options, or take them off, then add the outfit again.'
-    : 'Some pieces need “Allow pieces the game hasn’t given Lucia (this outfit only)”. Turn it on under Problems and options, or take them off, then add the outfit again.');
-  if (r.need === 'untested') return say('These pieces need “Allow pieces with an untested way of wearing”: {0}. Turn it on under Problems and options, or take them off.',
-    'Some pieces need “Allow pieces with an untested way of wearing”. Turn it on under Problems and options, or take them off.');
-  if (r.code === 'unknown_label') return ctx.t('The outfit’s name isn’t one the game uses here. Pick another name, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.');
-  if (r.need === 'ack') return say('These pieces are worn in a way the game hasn’t used for them: {0}. Wear them the usual way, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.',
-    'A piece is worn in a way the game hasn’t used for it. Wear it the usual way, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.');
-  const fixed = {no_engine: 'Writing needs the Save Garage app.', no_slot: 'Pick an outfit slot first.', timeout: 'The outfit didn’t reach your edits. Try again.',
-    empty_outfit: 'Put something on first. Pick clothes in Browse, or start from a look.', slot_worn: 'That outfit slot holds the outfit being worn now. Pick another slot.',
-    too_many_kits: 'That’s too many pieces for one outfit.', options_not_staged: 'Your experimental options didn’t reach your edits. Reload the page and try again.'}[r.code];
+  if (r.need || r.code === 'unknown_label') return say('Nobody has checked these in the game yet: {0}. Press Put in my save again and choose Keep them on or Take them off.',
+    'Nobody has checked part of this outfit in the game yet. Press Put in my save again and choose Keep them on or Take them off.');
+  const fixed = {no_engine: 'This needs the Save Garage app.', no_slot: 'Pick an outfit first.', timeout: 'That didn’t work. Try again.',
+    empty_outfit: 'Put something on first. Pick something under Clothes, or start from one under Outfits.', slot_worn: 'That is the outfit being worn now. Pick another one.',
+    too_many_kits: 'That’s too many pieces for one outfit.', options_not_staged: 'That didn’t work. Reload the page and try again.'}[r.code];
   if (fixed) return ctx.t(fixed);
   if (r.code === 'slot_clash') return say('These pieces sit at the same place on the body, which hides the outfit in the game: {0}. Keep one of them.',
     'Two pieces sit at the same place on the body, which hides the outfit in the game. Keep one of them.');
-  return say('These pieces can’t be saved in an outfit: {0}. Take them off. Problems and options, under the pieces you wear, says why.',
-    'The outfit couldn’t go into your edits. Problems and options, under the pieces you wear, says why.');
+  return say('The game can’t show these in a saved outfit: {0}. Take them off.',
+    'The outfit couldn’t go into your save. Open Check these, next to the pieces you wear, to see why.');
 }
 
 function show(dlg) {
@@ -677,10 +720,11 @@ async function writeGo(ctx) {
   dlg.close?.();
   if (r.ok && me.ui.full && !ctx.host.studio && shell(ctx)?.dataset.wdxLayout === 'phone') { me.ui.full = false; applyUi(ctx); }   // the page's Save edits bar shows again
   if (r.ok) {
-    const text = ctx.host.studio ? ctx.t('It’s in outfit {0} now. Select Done, then save your edits.', number)
+    const text = ctx.host.studio ? ctx.t('Done: it’s Outfit {0}. Now close the Wardrobe and press Save edits.', number)
       : ctx.t('It’s in outfit {0} now. Press Save edits to this save to write it.', number);
     ctx.announce(text);
     ctx.host.toast?.(text, 'ok');
+    if (me.ui.leaving) { me.ui.leaving = false; ctx.host.done?.(true); }        // it came from Done's question
   } else {
     const why = writeWhy(ctx, who, r);
     ctx.announce(why);
@@ -694,7 +738,7 @@ function openKeys(ctx) {
   const group = (where, title) => `<h3>${title}</h3><dl class="wdx-keys-l">${SHORTCUTS.filter(s => s[2] === where)
     .map(([k, what]) => `<div><dt>${k.split(', ').map(x => `<kbd data-no-i18n>${ctx.esc(x)}</kbd>`).join(' ')}</dt><dd>${what}</dd></div>`).join('')}</dl>`;
   dlg.innerHTML = `<div class="wdx-dlg-box"><h2 id="wdx-keys-h" tabindex="-1">Keyboard shortcuts</h2>
-    ${group('', 'Anywhere in the editor')}${group('stage', 'On the 3D view')}${group('browse', 'In Browse')}
+    ${group('', 'Anywhere in the editor')}${group('stage', 'On the 3D view')}${group('browse', 'In the list of clothes')}
     <div class="wdx-dlg-acts"><button type="button" class="btn" data-wdx-dlg-close>Close</button></div></div>`;
   show(dlg);
   dlg.querySelector('h2')?.focus();
@@ -819,7 +863,7 @@ function drawChars(ctx) {
     return `<section class="wdx-ch-sec" aria-labelledby="wdx-ch-h-${w}">${h}${nowLine}${list}${tips}</section>`;
   };
   const warn = `<div class="wdx-ch-warn" role="note">${icon('sign-caution')}<p><strong>Experimental, not tested on a PS5.</strong> <span>The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.</span></p></div>`;
-  const off = exp ? '' : `<div class="wdx-ch-off"><p>Turn on Experimental options at the top of Wardrobe and gear to use it.</p><button type="button" class="btn small" data-wdx-chars-go="experimental">${icon('flask')}<span>Experimental options</span></button></div>`;
+  const off = exp ? '' : `<div class="wdx-ch-off"><p>This is not fully tested yet, so it is switched off.</p><button type="button" class="btn small" data-wdx-chars-go="experimental"><span>Turn it on</span></button></div>`;
   const more = `<div class="wdx-ch-more"><p class="wdx-fine">${icon('cube')}<span>The 3D view shows the character’s own look. A character look shows in the game once you save your edits and load the save.</span></p>
       <p class="wdx-fine">${icon('user')}<span>Which parts change, putting the own look back and the player model swap are in NPC swap, with every look swap.</span></p>
       <div class="wdx-ch-links"><button type="button" class="btn small quiet" data-wdx-chars-go="charlooks">${icon('user')}<span>Open NPC swap</span></button><button type="button" class="btn small quiet" data-wdx-chars-go="modelswap">${icon('wrench')}<span>Player model swap</span></button></div></div>`;
@@ -896,7 +940,7 @@ function useChar(ctx, who, id, el) {
   if (current) current.ui.charsFocus = el?.getAttribute?.('aria-describedby') || '';
   let ok = false;
   try { ok = !!ctx.host.useCharLook?.(who, id || null); } catch (e) { ctx.bus.emit('error', {module: 'index', code: 'charlooks', detail: String(e?.message || e)}); }
-  if (ok && id) ctx.announce('Look picked. It is written when you save.');
+  if (ok && id) ctx.announce('Look picked. It goes into your save with Save edits.');
   const dlg = q(ctx, '[data-wdx-chars-dlg]');
   if (dlg?.open) drawChars(ctx);          // focus back on the same character's button (Remove pick, or Use this look)
   if (current) current.ui.charsFocus = '';
@@ -1090,9 +1134,12 @@ export async function mount(root, host = {}) {
     if (t.closest?.('[data-wdx-write]')) { openWrite(ctx); return; }
     if (t.closest?.('[data-wdx-write-go]')) { writeGo(ctx); return; }
     if (t.closest?.('[data-wdx-write-allow]')) { writeAllow(ctx); return; }
+    if (t.closest?.('[data-wdx-write-off]')) { writeOff(ctx, t.closest('[data-wdx-write-off]').dataset.wdxWriteOff); return; }
+    if (t.closest?.('[data-wdx-leave]')) { t.closest('dialog')?.close(); ctx.host.done?.(true); return; }
+    if (t.closest?.('[data-wdx-leave-write]')) { const w = t.closest('[data-wdx-leave-write]').dataset.wdxLeaveWrite; me.ui.leaving = true; (ctx.store.get().who === w ? Promise.resolve() : setWho(ctx, w)).then(() => openWrite(ctx)); return; }
     if (t.closest?.('[data-wdx-wear-now]')) { wearNow(ctx, true); return; }       // 1.60.0 (npcdress)
     if (t.closest?.('[data-wdx-wear-undo]')) { wearNow(ctx, false); return; }
-    if (t.closest?.('[data-wdx-dlg-close]')) { t.closest('dialog')?.close(); return; }
+    if (t.closest?.('[data-wdx-dlg-close]')) { me.ui.leaving = false; t.closest('dialog')?.close(); return; }
     if (t.closest?.('[data-wdx-keys]')) { openKeys(ctx); return; }
     const ch = t.closest?.('[data-wdx-chars]');
     if (ch) { openChars(ctx, ch.dataset.wdxCharsFind); return; }           // the Police section's own opens it on its officers
@@ -1105,6 +1152,7 @@ export async function mount(root, host = {}) {
     const cm = t.closest?.('[data-wdx-chars-more]');
     if (cm) { charsMore(ctx, cm.dataset.wdxCharsMore); return; }
     const cg = t.closest?.('[data-wdx-chars-go]');
+    if (cg?.dataset.wdxCharsGo === 'experimental' && ctx.host.expAsk) { if (ctx.host.expAsk()) drawChars(ctx); return; }
     if (cg) { q(ctx, '[data-wdx-chars-dlg]')?.close(); ctx.host.goTo?.(cg.dataset.wdxCharsGo, ctx.store.get().who); return; }
     if (t.closest?.('[data-wdx-drawer-toggle]')) { me.ui.drawer = !me.ui.drawer; applyUi(ctx); if (me.ui.drawer) ctx.browse.focusSearch?.(); return; }
     if (t.closest?.('[data-wdx-full-on]')) { me.ui.full = true; ctx.prefs.set('full', true); applyUi(ctx); q(ctx, '[data-wdx-full-off]')?.focus(); return; }

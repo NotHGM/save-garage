@@ -63,8 +63,8 @@
 
 /* a smaller window: the light buttons as icons, the categories on one line */
 .wds .wdx-shell[data-wdx-layout="compact"] {
-  & .wdx-lt-btn { inline-size: 36px; justify-content: center; padding-inline: .5rem; }
-  & .wdx-lt-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  & .wdx-lt-btn:not(.wdx-lt-word) { inline-size: 36px; justify-content: center; padding-inline: .5rem; }
+  & .wdx-lt-btn:not(.wdx-lt-word) .wdx-lt-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   & .wdx-lt-tag { display: none; }
   & .wdx-br-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-block-end: .35rem; }
   & .wdx-br-cats .wdx-br-chip { flex: none; }

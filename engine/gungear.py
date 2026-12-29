@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """What a save holds for each gun, item by item, with a Remove per item and "Reset to the standard kit" (1.56.0, GitHub
-#199, louieuser on Xbox; Save Garage feature module, the Wardrobe and gear section's Weapon parts; EXPERIMENTAL, not
+#199, louieuser on Xbox; Save Garage feature module, the Clothes and outfits section's Weapon parts; EXPERIMENTAL, not
 tested on a console).
 
 WHY

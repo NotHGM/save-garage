@@ -30,7 +30,7 @@ WORDS = ['Everything', 'All', 'Colour', 'Where it comes from', 'Show only', 'Cle
          'Turn on Experimental options in the Wardrobe to try these on.',
          'Black', 'White', 'Grey', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Brown', 'Beige', 'Metallic', 'Patterned',
          'Wardrobe', 'Try-on kits', 'Worn by others', 'Story pieces', 'In this save', 'High detail', 'New',
-         'Best match', 'Name', 'Newest', 'Wearing', 'Will be added', 'Experimental', 'Can’t be written', 'No 3D model', 'No 3D']
+         'Best match', 'Name', 'Newest', 'Wearing', 'Will be added', 'Experimental', 'Not checked in the game', 'May not show', 'No 3D model', 'No 3D']
 
 
 def node(body):

@@ -1,5 +1,5 @@
 """1.57.0 WEAPON TYPES (Discord, "Can someone help me please": a player asked how to add Donnie's revolver and couldn't
-find it). Save Garage offered it as Donnie's H&L .38, but only under Wardrobe and gear, Weapon parts, after picking the
+find it). Save Garage offered it as Donnie's H&L .38, but only under Clothes and outfits, Weapon parts, after picking the
 H&L .38, and a search for "revolver" found nothing.
 
 Checked here:
@@ -45,7 +45,7 @@ TEXTS = [lab for lab, _ in wt.TYPES.values()] + WT_MORE + [
     'Character and edition weapons',
     'Editions, story characters’ guns and shop finishes, such as Donnie’s H&L .38 and DWNPLY’s K17. Each goes under its '
     'gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&L .38 and DWNPLY’s '
-    'K17. It is the same as picking one under Wardrobe and gear, Weapon parts.',   # 1.57.0 (#271): the rewards are under Standout weapons
+    'K17. It is the same as picking one under Clothes and outfits, Weapon parts.',   # 1.57.0 (#271): the rewards are under Standout weapons
     'A weapon variant needs its gun: one the character has, or one picked above in this edit.',
     'Already has every weapon variant offered here.', '{0} weapon variants can be added.', '{0} weapon variant can be added.',
     '{0} picked.', 'add the gun first', 'Also found under other guns:']

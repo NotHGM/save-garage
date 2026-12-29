@@ -60,7 +60,7 @@ KEYS = (
     'NPC piece',
     'Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. The game shows such a piece only with drawing data, which Save Garage adds when you save, as long as there is room for it. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.',
     'Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.',
-    'Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.',
+    'Turn on Experimental options at the top of Clothes and outfits, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.',
 )
 # npccodes' words npcword replaced: gone from the page and from every language
 OLD_KEYS = (

@@ -489,7 +489,7 @@ def apply(b, edits):
     """edits: {'money': [...], 'ammo': [...], 'stats': [...], 'guns': {...}, 'items': {...}, 'consumables': {...},
     'missingAmmo': {...}, 'outfits': {...}, 'completion': {...}, 'world': {...}} applied to the original file -> (bytes, log).
     'guns' is guns.py's choice ({'lucia': [...], 'jason': [...]}); 'items' is items.py's ({'add': [{'owner', 'item', 'gun'}]},
-    the Wardrobe and gear section); 'fixVariants': true makes the weapon variants the characters own equippable
+    the Clothes and outfits section); 'fixVariants': true makes the weapon variants the characters own equippable
     (weaponunlocks.py, for saves an older version added variants to); 'consumables' is consumables.py's ({'lucia': [...] | 'all' | {id: count | 'max'}, 'jason': ...}, the Consumables tab);
     'missingAmmo' is ammo.py's ({'lucia': [...] | 'all', 'jason': ...}, missing ordinary ammo on the Ammo tab); 'outfits' is
     outfits.py's ({'lucia': [outfit ids] | 'all', 'jason': ...}, the Wardrobe's Saved outfits); 'storyHair' is

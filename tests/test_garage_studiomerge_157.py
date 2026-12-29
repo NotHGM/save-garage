@@ -283,7 +283,7 @@ class StudioMergeWiring(unittest.TestCase):
         consts = dict(re.findall(r"const (ST_EXP_FIX|ST_LEAD) = '((?:[^'\\]|\\.)*)'", self.app))
         new = [consts['ST_EXP_FIX'], consts['ST_LEAD'], 'Opens the Trunks tab',
                'Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.',
-               'Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.',
+               'Press Change this car for its plate, Turbo, Transmission and Nitrous. For paint, body parts and liveries, press Colour and parts there.',
                'Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.',
                'Turbo, transmission and nitrous can be added to parked cars under Your garages, tested on a PS5. In the Car Editor Studio, parked cars and cars you add here can also take engine stages, transmission levels and boost: experimental, not tested on a PS5.']
         for s in new:

@@ -350,7 +350,7 @@ class CopyEdits(unittest.TestCase):
 class Page(unittest.TestCase):
     # 1.57.0 (GitHub #271): the Standout and Legendary weapons lists are one Standout weapons list
     # (test_gunlists_271.py has its own strings)
-    EN = ['Standout weapons', 'Fill ammo, add guns, standout weapons, finishes and parts.',
+    EN = ['Standout weapons', 'Fill up your ammo and get more guns.',
           '{0} standout weapons can be added.', '{0} standout weapon can be added.', '{0} standout weapons picked.',
           'Standout weapons added (Lucia and Jason)', 'Standout weapons added (Lucia)', 'Standout weapons added (Jason)',
           'These need their gun first, for Lucia, Jason or both:',

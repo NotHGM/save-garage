@@ -116,18 +116,18 @@ class Wiring(unittest.TestCase):
     def setUp(self):
         self.app = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 
-    def test_add_selected_never_auto_picks(self):
-        add = block(self.app, "    if (a === 'of-these') {", "    if (a === 'of-unpick') {")
-        self.assertIn("if (!sel.length) { toast('Select outfits first.'); return; }", add)
-        self.assertIn('ofSelected(s.file, who)', add)
-        self.assertNotIn('ofOpen(', add)                                 # only the ticked ones, never the first in the list
-        self.assertNotIn("if (a === 'of-these') pick(", self.app)
+    def test_a_tick_adds_the_outfit_itself(self):
+        """1.71.0: a tick in the list adds that outfit at once. Until then it only marked it for "Add selected", and a
+        first-time player ticked, saved and found nothing in the game."""
+        add = block(self.app, "  function onOutfitBox(", "\n  }\n")
+        self.assertIn('cur.add(id)', add)
+        self.assertNotIn('ofOpen(', add)                                 # only the ticked one, never the first in the list
+        self.assertNotIn("a === 'of-these'", self.app)
+        self.assertNotIn('ofSelected(', self.app)
 
-    def test_button_says_what_it_does_and_why_not(self):
-        for s in ("'Add 1 selected outfit to free slots'", "`Add ${nf.format(nSel)} selected outfits to free slots`",
-                  "'No free outfit slots: empty or replace one in Your outfit slots.'", "'Select outfits to add.'",
-                  'Tick the outfits you want below, then add them: each goes into a free outfit slot when you save edits.',
-                  'aria-disabled="true" aria-describedby="of-these-why"'):
+    def test_the_line_says_what_was_added_and_why_not(self):
+        for s in ('id="of-count"', 'No outfit added yet.', 'No free slot left: empty or replace one under Your outfit slots.',
+                  'Tick the outfits you want. Each one goes into a free outfit slot when you press Save edits.', 'Fill every free slot'):
             self.assertIn(s, self.app)
 
     def test_one_staged_view(self):
@@ -138,7 +138,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("`Slot ${r.number} (hidden in the game)`", self.app)
 
     def test_no_em_dashes_in_new_text(self):
-        for s in ('Select outfits first.', 'From Saved outfits', 'Allow pieces the game hasn’t given'):
+        for s in ('No outfit added yet.', 'From Saved outfits', 'Allow pieces the game hasn’t given'):
             i = self.app.index(s)
             self.assertNotIn('—', self.app[i - 200:i + 400])
 

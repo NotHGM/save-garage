@@ -57,7 +57,7 @@ so saved drafts, tests and the Xbox flow keep working.
 - **Fix a problem**: a list of the problems players report, in their words ("The hair or tattoo shop is stuck"),
   each with one line and a button that opens the right tool.
 - **Find a feature**: a modal dialog with a search box and a results list (combobox + listbox, arrow keys, Enter),
-  each result showing where it lives ("Edit › Wardrobe and gear › Tools & hair"). Empty query lists the common tasks.
+  each result showing where it lives ("Edit › Clothes and outfits › Tools & hair"). Empty query lists the common tasks.
 
 ## Components
 

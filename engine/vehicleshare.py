@@ -1238,7 +1238,7 @@ _FOREIGN = None
 
 
 def _foreign():
-    """(items, slots) that are never a row under a car: every item and slot of the Wardrobe and gear catalogue
+    """(items, slots) that are never a row under a car: every item and slot of the Clothes and outfits catalogue
     (garments, guns, gun parts, kits, cosmetics), and every vehicle's own item (a car under a car)."""
     global _FOREIGN
     if _FOREIGN is None:

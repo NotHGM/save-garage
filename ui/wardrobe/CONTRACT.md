@@ -32,7 +32,7 @@ contract"). The machine-readable block at the end is what tests/test_wardrobe3d_
 
 ## 1. How it loads (the card and the studio)
 
-- ui/app.js shows a card for the new Wardrobe at the top of Wardrobe and gear > Outfit editor (`nw3Html`): "Best choice",
+- ui/app.js shows a card for the new Wardrobe at the top of Clothes and outfits > Outfit editor (`nw3Html`): "Best choice",
   what is in it, and "Open the new Wardrobe" (`data-act="nw-open"`), which opens it as a studio over the window. Since
   1.70.0 there is no switch. The classic Outfit editor (`oeMain`) stays under the card until the new one was opened in this
   browser (localStorage `sg-wdx-preview`, '1'; `nw3Set`); from then on "Use the classic Outfit editor" (`nw-classic`) or
@@ -79,7 +79,7 @@ version query (`new URL(import.meta.url).search`).
 |---|---|
 | `contract` | 1 |
 | `version` | the page version string ('' when unknown) |
-| `demo` | true in the savegarage.dev web demo (no engine: Write to save is disabled with a reason) |
+| `demo` | true in the savegarage.dev web demo (no engine: Put in my save is disabled with a reason) |
 | `file()` | the open save's file name, '' without one |
 | `who()` | 'lucia' or 'jason' (the Wardrobe's character when the editor opened) |
 | `api(path, body?)` | the page's engine call: GET without body, POST JSON with one; resolves the JSON, rejects an Error with `.code` (and `.detail`) |
@@ -390,14 +390,14 @@ What the shell draws and does:
   "Wearing" for screen readers) with no shell heading: the builder draws its own head (title, count, Clear all).
 - The footer (sticky at the bottom): "n pieces on." and one pill per status from the last `check:result` (icon and
   words, never colour alone), "Loading n of m" or "HD n of m" from `viewer:progress` (not on phones: lane A's stage
-  indicator says it there), Share (emits `share:open` only; the Share module opens its sheet on it), Write to save. On phones a tab bar: Looks,
+  indicator says it there), Share (emits `share:open` only; the Share module opens its sheet on it), Put in my save. On phones a tab bar: Looks,
   Browse, Wearing (with the number of pieces on), Share, Write.
-- Write to save opens the shell's Write sheet (a dialog in the footer region): in the demo it explains that writing
+- Put in my save opens the shell's Write sheet (a dialog in the footer region): in the demo it explains that writing
   needs the app and links `/download`; without a save or without pieces it says what to do first; else it lists what
   comes on, comes off and is worn differently (`builder.diff`), the status pills, the outfit slot (`host.outfitSlots`,
   the draft's slot else the first free one; a slot Saved outfits stages is refused), refused pieces block it, then "Add
   to my edits" applies `{type: 'slot'}`, emits `write:request` and waits for `write:done`. The result goes to the live
-  region and the page's toast ("It’s in outfit n now. Press Save edits to this save to write it."). The page's Save
+  region and the page's toast ("Done: it’s Outfit n. Now close the Wardrobe and press Save edits."). The page's Save
   edits bar writes it, unchanged.
 - Keys inside the editor, never while typing in a text box: Ctrl+Z undo, Ctrl+Shift+Z and Ctrl+Y redo, `/` search
   (opens the drawer or sheet first), `?` the shortcuts sheet, Esc closes Photo mode, the drawer, or lowers a full sheet.
@@ -606,9 +606,9 @@ breaks a caller.
            "makeupNow", "makeupUse", "myOutfits", "npcHairs", "hairNow", "useHair"],
   "strings": ["Best choice", "The new Wardrobe", "Open the new Wardrobe", "Use the classic Outfit editor",
               "The new Wardrobe couldn’t load. The classic Outfit editor is below. Reload the page to try again.",
-              "Save outfit", "Copy code", "Import code", "NPC hairstyles",
-              "Try things on. Nothing changes in your save until you write it.", "Write to save",
-              "Write this outfit to your save", "Keyboard shortcuts", "Outfits", "Browse", "Wearing"]
+              "Keep outfit", "Copy code", "Paste a code", "NPC hairstyles",
+              "Try things on. Your save stays as it is until you press Put in my save.", "Put in my save",
+              "Put this outfit in your save", "Keyboard shortcuts", "Outfits", "Browse", "Wearing"]
 }
 ```
 
@@ -652,7 +652,7 @@ breaks a caller.
     a shared-file fix made by lane H.
   - words: dev_scratch/i18n/delta_158_wdx_h.py (68 texts, 12 languages).
   - the contract's checked strings: the base shell's placeholder line ("The new Wardrobe is being built...") is gone
-    from the page; the footer's first line, Write to save, the Write sheet's title, Keyboard shortcuts and Wearing are
+    from the page; the footer's first line, Put in my save, the Write sheet's title, Keyboard shortcuts and Wearing are
     checked instead.
 
 - Contract 1, wdx-polish-157 (lane H's polish pass, additions only):
@@ -671,7 +671,7 @@ breaks a caller.
   - words: dev_scratch/i18n/delta_158_wdx_polish.py.
 
 - Contract 1, 1.70.0 (Outfits, codes and Hairstyles, additions only):
-  - the footer has "Save outfit", "Copy code" and "Import code" (`data-wdx-keep`) beside "Share..."; a share code pasted
+  - the footer has "Keep outfit", "Copy code" and "Paste a code" (`data-wdx-keep`) beside "Share..."; a share code pasted
     anywhere in the editor (Ctrl+V outside a text field) opens Import with the code read (index.js `onPaste`,
     `ctx.share.read(text)`). share.js also has `kits(outfit)`, `code(outfit)` and `copyCode(outfit?)`.
   - the Looks tab is named "Outfits"; the data names (`looks`, `data-wdx-panel-of="looks"`, `sg-wdx-looks`) stay.
@@ -737,7 +737,7 @@ breaks a caller.
   are mixed from the tokens so the colour-vision sets reach them.
 - Contract 1, editpremade-160 (Discord 1581164989178187916: edit a saved ready-made outfit such as SWAT; additions
   only): host `takeEdit()`. index.js asks it at mount and after each `update()`, and loads the outfit it answers as
-  the draft in its own outfit slot (builder `load`, one undo step), so Write to save picks that slot. No event, module
+  the draft in its own outfit slot (builder `load`, one undo step), so Put in my save picks that slot. No event, module
   export or text changes in the editor.
 - Contract 1, npcdress-160 (the owner: dress the NPC swap models in both wardrobes; additions only): host `npcLook(who)`,
   `pickModel(who, id)`, `wearNow(who, kits)`, `wornNow(who)`, and `nowId` in `charLooks()`. The shell draws "Dressing
@@ -750,7 +750,7 @@ breaks a caller.
 - Contract 1, wdxnext-160 (the default-readiness pass and the players' feedback, additions only):
   - Wearing strip (builder): one low row of chips (about 56 px: picture, name, status, way of wearing, pinned and hidden
     marks, a pointer's take-off cross). Favourite, hide, keep and take off, and how it's worn, moved into the selected
-    piece's details under the strip (Esc closes them). "Problems and options" and the comparison's lists fold under
+    piece's details under the strip (Esc closes them). "Check these" (or "Options") and the comparison's lists fold under
     buttons in the strip's head. The strip is one Tab stop (roving tabindex; arrows, Home, End, Delete). A piece with no
     name says "Piece (no name yet)" and a way of wearing with no name "Style n"; codes only in the details or a tooltip.
   - Shell: the Wearing strip sticks just above the sticky footer (`--wdx-foot-h`, measured), and the stage row leaves
@@ -775,7 +775,7 @@ breaks a caller.
     holds Browse and Looks behind two tabs (`role="tab"`, `data-wdx-side-tab`, the store's `ui.panel` picks one; the
     phone keeps its tab bar and sheet, the side panel's parts joining the editor's grid with `display: contents`). The
     Wearing strip and the footer are one dock (grid areas `wear foot` side by side on desktop and compact, stacked on a
-    tablet): the status pills, Share and Write to save (the one primary action) at the strip's end; the footer's
+    tablet): the status pills, Share and Put in my save (the one primary action) at the strip's end; the footer's
     "n pieces on." only speaks while nothing is on (`data-wdx-empty` on `.wdx-sum`). Under 1024 px the side panel is the
     drawer (`data-wdx-drawer-toggle` controls `#wdx-side`). `ui.rail` is 'open' (phone 'closed'): Looks is drawn whole.
   - Bar: who you dress, Play as another character, Undo and Redo, and one More menu (`data-wdx-more`, its panel
@@ -820,7 +820,7 @@ order, each step its own commit, the suite green after each:
 
 1. Readiness: tools/wardrobe_steady.py (or lane I's tests/ui/wardrobe3d) passes against the new editor; the engine
    tests named in 02-audit.md 4.2 pass untouched; no console errors with the switch on at 1280 and 390 x 844, in
-   English and Arabic; Write to save checked on a PS5 save (outfit written, worn in game, kept after a game save).
+   English and Arabic; Put in my save checked on a PS5 save (outfit written, worn in game, kept after a game save).
 2. Default on, switch kept: `nw3On()` answers true when `sg-wdx-preview` is unset ('0' still turns it off), the switch
    reads "Use the classic Outfit editor" (inverted, same key). One release like this, so anyone stuck can go back.
 3. Saved outfits: its sub-tab mounts the same editor with `ui.panel` 'looks' and the Looks rail on "In this save"

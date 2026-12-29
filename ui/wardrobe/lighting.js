@@ -354,12 +354,12 @@ export function create(ctx = {}) {
   const bdDot = (k, s) => cssBackground(backdropPaint({...s, backdrop: k})).replace(/ 0 0 \/ 20px 20px$/, ' 0 0 / 10px 10px');
   const PANELS = {mood: 'Lighting mood', backdrop: 'Backdrop', lights: 'Extra lights'};
   function barHtml() {
-    return `<div class="wdx-lt-bar" role="toolbar" aria-label="Lighting and backdrop" data-wdx-rove="light">
+    return `<div class="wdx-lt-bar" role="toolbar" aria-label="Hair, make-up and lighting" data-wdx-rove="light">
+      ${ctx.host?.npcHairs ? `<button type="button" class="wdx-lt-btn wdx-lt-hs wdx-lt-word" data-wdx-lt-own="hair" aria-expanded="false" aria-controls="wdx-lt-pop">${icon('scissors')}<span class="wdx-lt-t">Hair</span></button>` : ''}
+      <button type="button" class="wdx-lt-btn wdx-lt-mk wdx-lt-word" data-wdx-lt-own="makeup" aria-expanded="false" aria-controls="wdx-lt-pop"><span class="wdx-lt-lips" aria-hidden="true"></span><span class="wdx-lt-t">Make-up</span></button>
       <button type="button" class="wdx-lt-btn wdx-lt-main" data-wdx-lt-main aria-expanded="false" aria-controls="wdx-lt-pop"><span class="wdx-lt-dot" data-wdx-lt-dot aria-hidden="true" style="${moodDot(cur().mood)}"></span><span class="wdx-lt-t">Lighting</span></button>
       <button type="button" class="wdx-lt-btn" data-wdx-lt-photo aria-pressed="false">${icon('focus')}<span class="wdx-lt-t">Photo mode</span></button>
       <button type="button" class="wdx-lt-btn wdx-lt-hd" data-wdx-lt-own="hd" aria-expanded="false" aria-controls="wdx-lt-pop"><span class="wdx-lt-hdi" aria-hidden="true" data-no-i18n>HD</span><span class="wdx-lt-t">HD textures</span><span class="wdx-lt-tag" data-wdx-lt-hdnow></span></button>
-      <button type="button" class="wdx-lt-btn wdx-lt-mk" data-wdx-lt-own="makeup" aria-expanded="false" aria-controls="wdx-lt-pop"><span class="wdx-lt-lips" aria-hidden="true"></span><span class="wdx-lt-t">Make-up</span></button>
-      ${ctx.host?.npcHairs ? `<button type="button" class="wdx-lt-btn wdx-lt-hs" data-wdx-lt-own="hair" aria-expanded="false" aria-controls="wdx-lt-pop">${icon('scissors')}<span class="wdx-lt-t">Hairstyles</span></button>` : ''}
     </div>
     <div class="wdx-lt-pop" id="wdx-lt-pop" data-wdx-lt-pop role="group" hidden></div>
     <p class="wdx-lt-note" data-wdx-lt-note role="status" hidden></p>`;

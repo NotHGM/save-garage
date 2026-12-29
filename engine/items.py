@@ -1,7 +1,7 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Add items from the item catalogue (itemcatalog.py) to Lucia's or Jason's inventory: clothing and accessories in every
 colour, cosmetics, piercings, hair and tattoos, phone cases and mods, weapons with their editions, weapon parts, camos
-and metal finishes (Save Garage feature module, the Edit step's Wardrobe and gear section).
+and metal finishes (Save Garage feature module, the Edit step's Clothes and outfits section).
 
 THE CATALOGUE (dev_scratch/gen_itemcatalog.py, from research_scratch/megasave/notes/item-catalogue.tsv)
   Every item seen in the owner's game-written saves, the "100%" save and the mega save (thanks to slaysohard on Discord
@@ -681,8 +681,8 @@ def worn_kits(b):
 
 HAIR_LEFT = {'lucia': 'Hair left out (Lucia), pick it in the Barber, which puts it on her looks too: %s',
              'jason': 'Hair left out (Jason), pick it in the Barber, which puts it on his looks too: %s'}
-VEST_LEFT = {'lucia': 'Body armour left out (Lucia), she already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: %s',
-             'jason': 'Body armour left out (Jason), he already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: %s'}
+VEST_LEFT = {'lucia': 'Body armour left out (Lucia), she already has a vest and the game keeps its colour; use Remove body armour under Lucia and Jason first to pick a new colour in the game: %s',
+             'jason': 'Body armour left out (Jason), he already has a vest and the game keeps its colour; use Remove body armour under Lucia and Jason first to pick a new colour in the game: %s'}
 
 
 def _hair_rows(entries):
@@ -2075,7 +2075,7 @@ def read(b):
 
 # ---------------------------------------------------------------- weapon variants on the Guns tab (1.57.0)
 # A player on Discord asked how to add "Donnie's revolver": Save Garage offered it, as Donnie's H&L .38, only under
-# Wardrobe and gear, Weapon parts, after picking the H&L .38. The Guns tab now lists every weapon variant (an edition,
+# Clothes and outfits, Weapon parts, after picking the H&L .38. The Guns tab now lists every weapon variant (an edition,
 # character, reward or shop finish: a catalogue kit that isn't a gun's base kit) for each character, with its type, and
 # a pick there is the same pick Weapon parts makes ({'owner', 'item', 'gun'} in this module's apply, which raises its
 # unlock state as weaponunlocks does: PS5-confirmed by Necrul for Donnie's H&L .38 and DWNPLY's K17).

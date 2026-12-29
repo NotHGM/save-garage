@@ -48,24 +48,25 @@
     pair: ['texture-sunset-palms-1600.webp', '50% 50%'], download: ['extra-vice-city-sign-1600.webp', '40% 70%'],
     edit: ['texture-night-city-1600.webp', '50% 62%'], send: ['place-port-gellhorn-1600.webp', '30% 40%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
-  const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['body', 'Body sliders', 'sliders'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
-    ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'World', 'world'], ['teleport', 'Teleport', 'pin'], ['builder', 'Map builder', 'cube'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
+  const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Clothes and outfits', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['body', 'Body sliders', 'sliders'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
+    ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'Lucia and Jason', 'world'], ['teleport', 'Teleport', 'pin'], ['builder', 'Map builder', 'cube'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
     ['fix', 'Fix a problem', 'wrench']];
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
   // "where can I change the relationship?", "where are the guns?"). Each task opens a section, with a line on what it
   // covers; the sections a task doesn't name stay one click away under More tools, and every section keeps its tab id.
   // [task, title, what it covers, icon, section, Wardrobe or Garage sub-tab, the sections whose edit counts it shows]
+  // 1.71.0: in the order people ask for them, each line saying what you get, in words a first-time player knows
   const TASKS = [
-    ['money', 'Money', 'Bank, Family Savings, cash, the bed stash and BuckMe deposits.', 'cash', 'money', '', ['money']],
-    ['clothes', 'Clothes and outfits', 'Unlock clothing, saved and story outfits, the outfit editor, hair and tattoos.', 'shirt', 'wardrobe', 'clothing', ['wardrobe']],
+    ['money', 'Money', 'Put more money in the bank or in your pockets.', 'cash', 'money', '', ['money']],
+    ['clothes', 'Clothes and outfits', 'Dress Lucia and Jason, change their hair and tattoos, and unlock clothes.', 'shirt', 'wardrobe', 'clothing', ['wardrobe']],
+    ['guns', 'Guns and ammo', 'Fill up your ammo and get more guns.', 'gun', 'ammo', '', ['ammo']],
+    ['cars', 'Cars and garages', 'Get cars, change their colour and parts, and sort your garages.', 'car', 'garage', '', ['garage']],
+    ['people', 'Lucia and Jason', 'Max out strength and skills, health, armour and their relationship.', 'world', 'world', '', ['world']],
     // 1.62.0 (sliders-162, Vix (The Chud)'s idea): the body sliders, a task of their own instead of a block deep in NPC swap
-    ['body', 'Body sliders', 'Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.', 'sliders', 'body', '', ['body']],
-    ['guns', 'Guns and ammo', 'Fill ammo, add guns, standout weapons, finishes and parts.', 'gun', 'ammo', '', ['ammo']],
-    ['cars', 'Cars and garages', 'Add, remove and customise cars, plates, police cars and garages.', 'car', 'garage', '', ['garage']],
-    ['build', 'Map builder', 'Load a stunt map with one click, build your own ramps and loops, or lay a race track and drive it against other cars.', 'cube', 'builder', '', ['builder']],
-    ['complete', '100% and trophies', 'The 100% checklist, collectibles, medals, missed events and trophies.', 'checklist', 'completion', '', ['completion', 'trophies']],
-    ['people', 'Lucia and Jason', 'Skill levels, health, armour, criminal profile, relationship and the map.', 'world', 'world', '', ['world']],
-    ['fix', 'Fix a problem', 'A stuck shop, a broken wardrobe, a hideout that won’t complete, money you can’t spend.', 'wrench', 'fix', '', []]];
+    ['body', 'Body sliders', 'Change their body: weight, muscles, chest, butt and hips.', 'sliders', 'body', '', ['body']],
+    ['build', 'Map builder', 'Put ramps, loops, stunt maps and races in the game.', 'cube', 'builder', '', ['builder']],
+    ['complete', '100% and trophies', 'Finish the 100% list, the collectibles and the medals.', 'checklist', 'completion', '', ['completion', 'trophies']],
+    ['fix', 'Fix a problem', 'Stuck in a mission, a shop that won’t open, clothes that look wrong, money you can’t spend.', 'wrench', 'fix', '', []]];
   const MORE_TOOLS = ['missions', 'consumables', 'stats', 'teleport', 'trophies', 'all', 'data'];
   // weapon and vehicle pictures (art/pictures.js, from the art manifests; credited in the Credits view and art/CREDITS.md)
   const ART = window.SG_ART || {weapons: {}, vehicles: {}, credits: {weapons: [], vehicles: []}};
@@ -375,7 +376,7 @@
     save_inventory_damaged: 'This character’s inventory already breaks a rule the game keeps, such as an item listed twice, so it is left alone to keep it safe.',
     save_not_repairable: 'This character’s inventory breaks a rule that can’t be repaired safely, so it is left as it is.',
     save_inventory_ok: 'This character’s inventory already keeps the game’s rules, so there is nothing to fix.',
-    save_item_limit: 'Adding all of these items would take this character past Save Garage’s safe limit. That limit isn’t the free slots the game shows. It’s the most items the game is known to save safely, plus a little room, so your save still loads. To stay under it, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), take items out from under their guns (Weapon parts, What this gun has in this save), or pick fewer items.',
+    save_item_limit: 'Adding all of these items would take this character past Save Garage’s safe limit. That limit isn’t the free slots the game shows. It’s the most items the game is known to save safely, plus a little room, so your save still loads. To stay under it, remove owned clothing the character doesn’t use (Clothes and outfits, Tools & hair), take items out from under their guns (Weapon parts, What this gun has in this save), or pick fewer items.',
     save_not_offered: 'That item can’t be added to this character. Reload the page and try again.',
     save_standout_character: 'This save doesn’t say which character it was made as, so standout weapons can’t be added to it. Try a save the game wrote itself.',
     save_weapons_lost: 'Nothing was written: the edit would have lost or changed a weapon, finish or part the save already has. Please report it.',
@@ -384,7 +385,7 @@
     save_progress_unknown: 'This save’s story progress can’t be read, so Save Garage can’t tell which missions are still to come. Nothing changed.',
     save_consumables_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so its consumables are left as they are.',
     save_ammo_layout: 'This character’s inventory doesn’t look the way Save Garage expects, so missing ammo is left as it is.',
-    save_outfits_layout: 'The saved outfits in this save aren’t laid out the way the game writes them, so Save Garage leaves all of them as they are. The rest of Wardrobe and gear still works.',
+    save_outfits_layout: 'The saved outfits in this save aren’t laid out the way the game writes them, so Save Garage leaves all of them as they are. The rest of Clothes and outfits still works.',
     save_slot_unknown: 'An outfit slot holds a record Save Garage doesn’t know, so the Outfit editor can only empty it. Put it back in the Outfit editor, or empty it.',
     save_unverified_slot: 'This item’s slot is unverified, so it wasn’t equipped. Tick “I understand this slot is unverified” under Equip item by hash.',
     save_not_owned: 'The character doesn’t have this item, so it wasn’t equipped.', save_no_wardrobe_row: 'The item has no wardrobe row at its own slot, so it wasn’t equipped.',
@@ -396,7 +397,7 @@
     save_no_hair: 'No hairstyle of Lucia’s was found in this save, so her hair is left as it is.',
     save_hair_layout: 'Lucia’s hair in this save doesn’t look the way Save Garage expects, so it is left as it is.',
     // Character glitches (mmchar.py, expcodes' fork)
-    save_wardrobe_experimental_off: 'Character glitches are experimental: turn on Experimental options at the top of Wardrobe and gear first.',
+    save_wardrobe_experimental_off: 'Character glitches are experimental: turn on Experimental options at the top of Clothes and outfits first.',
     save_glitch_no_looks: 'Character glitches found no look of this character in this save that it can change, so nothing was put on. Play past the start of the Prologue, save in the game and download the save again.',
     // the Barber (barber.py)
     save_barber_layout: 'This character’s looks in this save aren’t stored the way the game writes them, so their hair is left as it is.',
@@ -422,7 +423,7 @@
     save_hash_other_body: 'A custom hash is made for the other character’s body, so nothing was written.',
     save_hash_unknown: 'Save Garage doesn’t know a custom hash, and “Write it anyway” wasn’t ticked, so nothing was written.',
     save_hash_no_face: 'A custom hash would leave a look record without a face Save Garage knows, so nothing was written: putting the own look back needs one.',
-    save_experimental_off: 'Character looks are experimental: turn on Experimental options in Wardrobe and gear first.',
+    save_experimental_off: 'Character looks are experimental: turn on Experimental options in Clothes and outfits first.',
     save_several_rows: 'This character has more than one row for a hair item, which only an edited save has. Use the Remove button under Tools & hair first, then pick again.',
     // the Outfit editor (outfiteditor.py): the editor's own check shows these per slot before saving
     save_unverified_garment: 'An edited outfit holds a garment the game hasn’t written for this character. Remove it in the Outfit editor, or allow such garments for that outfit there (experimental).',
@@ -1835,7 +1836,7 @@
   // (in the problem cards' part of the page, which tests/test_problem_cards.py runs under Node: numbers as nf formats them)
   const itemNum = n => Number(n).toLocaleString('en-US');
   // what a refusal or the HUD says when an edit doesn't fit: who has how many, what it adds, the most, how to make room
-  // (Remove owned clothing, Wardrobe and gear > Tools & hair). save: the engine's refusal (This edit), else picks.
+  // (Remove owned clothing, Clothes and outfits > Tools & hair). save: the engine's refusal (This edit), else picks.
   // cars: the adds include a vehicle's rows (1.57.1, sviviid: a car for Jason refused because "Lucia" was full read as a
   // mistake): every vehicle is in Lucia's inventory in the save (engine garage.VEHICLES_NOTE)
   // 1.61.0 (qol_161 item 7; Discord, hvll: "my inv is full cause I added all weapon mods, so now I need to unadd
@@ -1847,8 +1848,8 @@
     `${save ? 'This edit adds' : 'These picks add'} ${itemNum(add)}, and Save Garage writes at most ${itemNum(cap)} for ${who === 'jason' ? 'him' : 'her'}.`,
     ...(cars && who === 'lucia' ? [CARS_IN_LUCIA] : []),
     ...(groups && (groups.clothing || groups.weapons) ? [`Clothing takes ${itemNum(groups.clothing || 0)} of them, and guns with their kits and parts take ${itemNum(groups.weapons || 0)}.`] : []),
-    who === 'jason' ? 'To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), take items out from under his guns (Weapon parts, What this gun has in this save), or pick fewer items.'
-      : 'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.'].join(' ');
+    who === 'jason' ? 'To make room, remove owned clothing he doesn’t use (Clothes and outfits, Tools & hair), take items out from under his guns (Weapon parts, What this gun has in this save), or pick fewer items.'
+      : 'To make room, remove owned clothing she doesn’t use (Clothes and outfits, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.'].join(' ');
   const itemExpText = (who, slots, tested) => [
     `With these picks ${who === 'jason' ? 'Jason' : 'Lucia'} would have ${itemNum(slots)} items, more than the ${itemNum(tested)} any save is known to have loaded on a PS5.`,
     'If the game doesn’t load the save, click Put the originals back on the Send back step to undo it.'].join(' ');
@@ -1881,7 +1882,7 @@
     found: null, plat: {}, keysBusy: null, keysError: null, journeyFrom: null};   // saves from other platforms: what a file holds, where a save goes, the key file, a save on its way to a PS5
 
   // ------------------------------------------------------------ api
-  // a GET of a path already under way shares that request's answer (1.53.0: opening Wardrobe and gear sent GET /api/items
+  // a GET of a path already under way shares that request's answer (1.53.0: opening Clothes and outfits sent GET /api/items
   // four times at once, and the catalogue twice); each caller still gets data of its own
   const GETS = new Map();
   function getOnce(path) {
@@ -2005,6 +2006,10 @@
   // a Unix time in seconds (an ASAV header's: when the game saved) as a savedAt, or null outside 2020 to 2099
   const unixIso = t => Number.isFinite(t) && t >= 1577836800 && t < 4102444800 ? new Date(Math.floor(t) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z') : null;
   const missionName = s => String(s.subtitle || (s.decrypt ? '' : s.file)).replace(/^\(Autosave\)\s*/, '');
+  // 1.71.0: a save without a mission title (a file opened on its own) goes by its slot, "Manual save 3", not by its file's
+  // name: a big SARC0002 read like an error code. The file's name stays beside it, small (slotIdTag)
+  const noTitle = s => !s.decrypt && !!label(s) && (!s.subtitle || /^(sdimg_)?(SAVEDATA)?(SARC[0-9]{4}|memory\.dat|sce_sdmemory)$/i.test(s.subtitle));
+  const slotName = s => noTitle(s) ? `<span>${esc(label(s))}</span>` : `${slotTag(s)} <span data-no-i18n>${esc(missionName(s))}</span>`;
   // a slot left out of the download because it couldn't be read (state.skipped): its title, else its file's number
   const skippedName = s => s.subtitle ? missionName(s) : s.file.replace(/^sdimg_(SAVEDATA)?/, '');
   // ---- a save's own name and note (1.58.0, GitHub #306, FloyyMP: every manual save shows the game's mission title, so two
@@ -2117,7 +2122,9 @@
     if (e.key === 'Escape' && SN.edit && e.target.closest?.('[data-sn-form]')) { e.preventDefault(); snClose(); }
   });
   // the steps: a Save Garage from before 1.30.0 has no GarlicSaves sign-in (no state.garlic), so no Sign in step either
-  const stepsOf = st => xboxUI() ? window.SGXboxFlow.steps : st?.garlic ? STEPS : STEPS.filter(([id]) => id !== 'signin');
+  // 1.71.0: a save opened from a file never went through Sign in, Pair and Download: three steps, not six with four skipped
+  const FILE_STEPS = [['connect', 'Open a save'], ['edit', 'Edit'], ['send', 'Send back']];
+  const stepsOf = st => xboxUI() ? window.SGXboxFlow.steps : st?.localEdit && FILE_STEPS.some(([id]) => id === flowView(st)) ? FILE_STEPS : st?.garlic ? STEPS : STEPS.filter(([id]) => id !== 'signin');
   // a step's chip: where you are, out of how many, and what comes next (the steps on the masthead show only numbers on a phone)
   // 1.53.0 (st3): "You are here: Step 2 of 6", Next, and a row of dots, one a step, the done ones lit
   function stepChip(id, st) {
@@ -2129,7 +2136,7 @@
   // true first (st3Ready), the PS5's own menus as a picture (st3Menu in st3Screen), the common trap in one line
   // (st3Trap) and how long it takes (st3Time)
   const st3Ready = items => items.length ? `<section class="st3-ready" aria-labelledby="st3-ready-h"><h2 class="st3-ready-h" id="st3-ready-h">Before you start, check that:</h2>
-      <ul>${items.map(t => `<li>${ic('check-circle')}<span>${t}</span></li>`).join('')}</ul></section>` : '';
+      <ul>${items.map(t => `<li><i class="st3-todo" aria-hidden="true"></i><span>${t}</span></li>`).join('')}</ul></section>` : '';
   // the PS5's menus, each a key the page translates as the PS5 names it in that language; the last one is the one to pick
   const PS5_MENU_TRANSFER = ['Settings', 'System', 'System Software', 'Data Transfer'];
   const PS5_MENU_DELETE = ['Settings', 'Saved Data and Game/App Settings', 'Saved Data (PS5)', 'Upload or Delete from Console Storage', 'Delete'];
@@ -2188,6 +2195,14 @@
 
   // 1.70.0 (Discord, 27 December 2026: dingleberrymudslide, "wont let me pick the send back option, its grayed out"): why a step
   // can't be opened yet, for its tooltip and for a click on it. '' when it can
+  // Send back, pressed with a file of this computer open: to the box that sends it, instead of words about it (1.71.0)
+  function openSendBox() {
+    S.keep.localFile = true; S.tab = 'overview'; S.mainKey = ''; renderMain();
+    const box = main.querySelector('.local-file'), go = box?.querySelector('[data-act="local-return"], [data-act="vodka-put"], .btn.primary');
+    box?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'});
+    go?.focus({preventScroll: true}); findFlash(box);
+    toast('Your save goes to the game from here.');
+  }
   function stepWhy(id, st) {
     if (running()) return T('Another task is running. Wait for it to finish.');
     if (available(id, st)) return '';
@@ -2476,6 +2491,7 @@
     // was a change to the page each time (the translation and the calmer-screens observers ran, and the next drawing
     // measured the whole page again), on every step, for as long as Save Garage was open
     setText($('#version'), st.version ? 'Version ' + st.version : '');
+    setHidden($('#version'), !!st.update && !window.SG_DEMO);     // the version button beside it says it (1.71.0)
     setHidden($('#quit'), !st.canQuit);
     renderUpdate();
   }
@@ -2514,7 +2530,9 @@
     const sEl = $('#update-status'), aEl = $('#update-actions');
     if (sEl.dataset.html !== status) { sEl.innerHTML = status; sEl.dataset.html = status; }
     if (aEl.dataset.html !== actions) { aEl.innerHTML = actions; aEl.dataset.html = actions; }
-    setHidden(box, false);
+    // 1.71.0: the row is there while there is something to say or do. With nothing new, the version button alone is
+    // enough: it opens the same controls (updFoot), and the top of the page stays short
+    setHidden(box, !restarting && !u.installed && (!u.status || u.status === 'current' || u.status === 'idle' || u.status === 'available' && u.skip === u.latest));
   }
   // the masthead's version pill: the version this is, lit with "Update available" while a newer one waits (not one
   // that was skipped); it opens the update prompt
@@ -3099,25 +3117,26 @@
     return `<section class="panel local-picker" aria-labelledby="lp-h">
         <div class="lp-head"><h2 class="h3${titled ? '' : ' vh'}" id="lp-h">Open a save on this computer</h2>
           <p class="detail">${st.console ? 'Your downloads from this PS5 stay on this computer, so you can open one again.'
-            : 'Your downloads stay on this computer. Open a save from one, or a decrypted save file, to edit it without the PS5.'}</p>
+            : 'Pick a save you downloaded before, or a save file you have. You don’t need your PS5 for this.'}</p>
           ${savesWhere(st)}</div>
         ${returnFile ? (st.console ? `<p class="callout info file-waits" role="note" data-file-waits>Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.</p>` : '')   // sendloop-162 (#444): opening it again went round in a loop
-          : `<div class="file-pick send-have">
-          <span class="porthole" aria-hidden="true">${ic('send')}</span>
-          <div class="fp-text"><strong>Already have a save for your PS5?</strong>
-            <p class="note">Put a save you already have (one you edited, or got from somewhere) straight onto your PS5, in place of one of your saves. You don’t have to edit it first.</p>
-            <p class="note">A save from an Xbox, VIctory or Whiplash doesn’t go here. Use “Open a save file” further down.</p>
-            ${journey('open', 'ps5', true)}</div>
-          <div class="row fp-acts"><label class="btn small file-btn">${ic('upload')}<span>Choose your save file</span><input type="file" data-send-open ${busy}></label></div></div>`}
-        <div data-job="garlic-backup" aria-live="polite"></div>
-        <div class="local-recent" data-local-recent><p class="loading" role="status">Reading the saves on this computer…</p></div>
+          : ''}
         <div class="file-pick"><span class="porthole" aria-hidden="true">${ic('pc')}</span>
           <div class="fp-text"><strong>Open a save file</strong>
-            <p class="note">A decrypted PS5 save, such as memory.dat or SARC0001, or a save from an Xbox, VIctory or Whiplash: a file, a folder or a zip, of up to ${nf.format(Math.round(platMax() / 1048576))} MB.</p></div>
+            <p class="note">To change it here. Any GTA VI save works: one somebody sent you, or one from a PC or an Xbox. It can be a file, a folder or a zip, of up to ${nf.format(Math.round(platMax() / 1048576))} MB.</p></div>
           <div class="row fp-acts"><label class="btn small file-btn">${ic('upload')}<span>Choose a file</span><input type="file" data-local-open ${busy}></label>
             <label class="btn small file-btn">${ic('upload')}<span>Choose a folder</span><input type="file" webkitdirectory data-local-folder ${busy}></label></div>
           <p class="vh" role="status" data-plat-live></p></div>
         <div class="fp-found" data-found>${foundBox()}</div>
+        <div data-job="garlic-backup" aria-live="polite"></div>
+        <div class="local-recent" data-local-recent><p class="loading" role="status">Reading the saves on this computer…</p></div>
+        ${returnFile ? '' : `<div class="file-pick send-have">
+          <span class="porthole" aria-hidden="true">${ic('send')}</span>
+          <div class="fp-text"><strong>Already have a save for your PS5?</strong>
+            <p class="note">Put a save you already have (one you edited, or got from somewhere) straight onto your PS5, in place of one of your saves. You don’t have to edit it first.</p>
+            <p class="note">A save from an Xbox, VIctory or Whiplash doesn’t go here. Use “Open a save file” above.</p>
+            ${journey('open', 'ps5', true)}</div>
+          <div class="row fp-acts"><label class="btn small file-btn">${ic('upload')}<span>Choose your save file</span><input type="file" data-send-open ${busy}></label></div></div>`}
         ${encPick(busy)}
         <div data-pick-msg>${pickNote()}</div>
         ${platGuides()}
@@ -3125,10 +3144,10 @@
   }
   // the picker, folded away under the step's own action (Connect and Download): one main action on the screen, the other
   // ways to open a save one click away, open again next time when it was left open
-  const localFold = () => onThisComputer() ? `<details class="other-save" data-keep="localPick" ${S.keep.localPick ? 'open' : ''}><summary>${ic('chevron-down')}Open a save on this computer</summary>${openLocal(false)}</details>` : '';
+  const localFold = () => onThisComputer() ? `<details class="other-save is-named" data-keep="localPick" ${S.keep.localPick ? 'open' : ''}><summary>${ic('chevron-down')}Close this</summary>${openLocal(false)}</details>` : '';
   // the picker, also as a plain button beside the step's main action (1.53.0): under 1.52.0's fold alone, players didn't
   // find where to open a VIctory, Xbox or Whiplash save any more. It opens the fold and brings it into view.
-  const localButton = () => onThisComputer() ? `<button type="button" class="btn" data-act="open-local-pick" aria-describedby="olp-d">${ic('pc')}Open a save on this computer</button><span class="note olp-d" id="olp-d">A VIctory, Xbox or Whiplash save, a decrypted file, or an earlier download.</span>` : '';
+  const localButton = () => onThisComputer() ? `<button type="button" class="btn" data-act="open-local-pick" aria-describedby="olp-d">${ic('pc')}Open a save on this computer</button><span class="note olp-d" id="olp-d">A save file somebody sent you, one from a PC or Xbox, or one you downloaded before.</span>` : '';
   // an edited file waiting for a download of its PS5 to go back in (Send to PS5, with no download open)
   // 1.60.0 (importsend-160): what the file lacks, and that the download it needs keeps the edits. A decrypted file (one
   // from the GarlicSaves website, Export the file, another platform's) is the save alone: the PS5 takes a save back only
@@ -3767,7 +3786,7 @@
       return `${otherPlatform(src) ? `<p class="plat-risk">${src === 'vodka' ? `${platRisk(src)}<span>A player sent VODKA saves to a normal PS5 with Data Transfer, and they loaded.</span>` : `${riskTag('caution')}<span>An Xbox Autosave has been loaded on a jailbroken PS5 through Garlic Manager. Sending one with Data Transfer hasn’t been tested yet.</span>`}</p>${journey('pick', src)}`
           : `<p class="detail">Send your edited save straight to your PS5 (any unsaved edits are saved first), or export the file.</p>${st.localFrom && (!st.console?.hostId || fromHere({console: st.console}, st.localFrom))   // sendloop-162: another PS5's download can't take it
             ? '<p class="note">This save is from a download kept on this computer. Send to PS5 puts it back in that download, so no new download is needed.</p>'
-            : '<p class="note">Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.</p>'}`}
+            : '<p class="note">To send it, Save Garage first needs a copy of the saves on your PS5. If it has none yet, the next step makes one. Your changes stay as they are.</p>'}`}
         <div class="row"><button class="btn primary" type="button" data-act="local-return">${ic('send', 1)}Send to PS5</button>
           <button class="btn" type="button" data-act="local-export">${ic('download')}Export the file</button></div>
         <details class="other-save" data-keep="ps5Garlic" ${S.keep.ps5Garlic ? 'open' : ''}><summary>${ic('chevron-down')}Jailbroken PS5 with Garlic Manager</summary>
@@ -3985,6 +4004,13 @@
       }
     } catch (e) { pickError(e); }
   }
+  // where the save goes: the consoles first, the PC ways one line away (1.71.0: six names, four of which a console player
+  // has never heard of). VODKA stays in the first row for a save of its own, and a choice already made is always in view
+  function destPicks(where, main, more) {
+    const dest = platState(where).dest, first = [...main, ...more.filter(d => d === dest || d === 'vodka' && vodkaSave())], rest = more.filter(d => !first.includes(d));
+    const picks = l => `<div class="plat-picks">${l.map(d => destPick(where, d, dest)).join('')}</div>`;
+    return picks(first) + (rest.length ? `<details class="plat-more" data-keep="destMore" ${S.keep.destMore ? 'open' : ''}><summary><span class="pm-text"><span>I play on a PC</span></span></summary><div class="plat-more-body">${picks(rest)}</div></details>` : '');
+  }
   // the Edit step for a file open on its own: what it is and what can be done with it
   // (with saves from other platforms: where it is from, then where it goes, PS5 first, each with its steps)
   const localPanel = s => {
@@ -3996,9 +4022,9 @@
       <summary class="lf-head"><h2 class="h3" id="lf-h">A save file on this computer</h2>${platTag(src)}${otherPlatform(src) ? platRisk(src) : ''}<span class="lf-hint">Send, export or close</span>${ic('chevron-down')}</summary>
       <div class="lf-body">
       ${at ? `<p class="detail lf-from"><span>${kindText(p.kind, src)}</span>${p.fileName ? ` <span class="fn" data-no-i18n>${esc(p.fileName)}</span>` : ''}</p>` : ''}
-      <p class="detail">${otherPlatform(src) ? 'You’re editing a copy on this computer. Save your edits, then choose where you’ll play it.' : 'You’re editing a decrypted copy, without the PS5.'}</p>
+      <p class="detail">${otherPlatform(src) ? 'You’re editing a copy on this computer. Save your edits, then choose where you’ll play it.' : 'You opened a save file from this computer. The game doesn’t change until you send the save to it.'}</p>
       ${S.state.encrypted ? `${encPanel(s)}<details class="other-save" data-keep="encOther" ${S.keep.encOther ? 'open' : ''}><summary>${ic('chevron-down')}Other ways to use this save</summary>` : ''}
-      <fieldset class="plat-dest"><legend>Where you’ll play it</legend><div class="plat-picks">${['ps5', ...XBOX_FORMAT, ...vodkaDests()].map(d => destPick('local', d, platState('local').dest)).join('')}</div></fieldset>
+      <fieldset class="plat-dest"><legend>Where you’ll play it</legend>${destPicks('local', ['ps5', 'xbox'], [...XBOX_FORMAT.filter(d => d !== 'xbox'), ...vodkaDests()])}</fieldset>
       <div class="plat-out" data-plat-out="local">${destBody('local')}</div>${S.state.encrypted ? '</details>' : ''}
       <div class="row"><button class="btn quiet" data-act="local-close">Close the file</button></div>
       <div data-pick-msg>${pickNote()}</div></div></details></section>`;
@@ -4021,8 +4047,9 @@
   const encState = () => S.enc || (S.enc = {busy: null, error: null, saves: null, id: null, files: null, account: null, sel: null});
   function encPick(busy) {
     const st = S.state;
-    return `<div class="file-pick enc-pick"><span class="porthole" aria-hidden="true">${ic('lock')}</span>
-        <div class="fp-text"><strong>Jailbroken PS5 or no Data Transfer? Open an encrypted save</strong>
+    return `<details class="plat-more enc-fold" data-keep="encPick" ${S.keep.encPick || encState().busy || encState().saves || encState().error || running() && st.job?.kind === 'enc-open' ? 'open' : ''}><summary><span class="pm-text"><span>Jailbroken PS5? Open an encrypted save</span></span></summary>
+      <div class="file-pick enc-pick"><span class="porthole" aria-hidden="true">${ic('lock')}</span>
+        <div class="fp-text">
           <p>${riskTag('experimental')}</p>
           <p class="note">For a PS5 that can’t pair or use Data Transfer. Save Garage decrypts the save with your GarlicSaves sign-in, and encrypts it again for the same PS5 user when you’re done.</p>
           <ol class="how plat-steps enc-steps">
@@ -4037,7 +4064,7 @@
         <div class="row fp-acts"><label class="btn small file-btn">${ic('upload')}<span>Choose the encrypted file</span><input type="file" data-enc-open ${busy}></label>
           <label class="btn small file-btn">${ic('upload')}<span>Choose the save folder</span><input type="file" webkitdirectory data-enc-folder ${busy}></label></div>
         <div class="fp-slots" data-enc-box>${encBox()}</div>
-        <div class="fp-slots">${jobBox('enc-open')}</div></div>`;
+        <div class="fp-slots">${jobBox('enc-open')}</div></div></details>`;
   }
   function encBox() {
     const E = encState(), off = running() || E.busy ? 'disabled' : '';
@@ -4170,7 +4197,7 @@
       <button class="sgpm-choice sgpm-local" type="button" data-act="open-local-pick">${ic('folder')}
         <span class="sgpm-name">Open a save file from this computer</span>
         <span class="sgpm-sub">Already have a save file on this computer? Open it here.</span>
-        <span class="sgpm-note">For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.</span>
+        <span class="sgpm-note">A save file somebody sent you, one from a PC version of the game, or one you downloaded before.</span>
       </button><p class="note sgpm-xnote">For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.</p>${localFold()}${vodkaChoice()}</div>` : '';
 
   // 1.61.0 (vodka-161, the owner; players on Discord: "Is there a way to make modded saves for vodka/pc? Or load a modded
@@ -4230,18 +4257,18 @@
   const vodkaPanel = () => `<section class="panel local-file vodka-panel" aria-labelledby="vk-h"><div class="lf-head"><h2 class="h3" id="vk-h">VODKA on this PC</h2>${riskTag('vodka')}</div>
       <p class="detail">VODKA runs the Xbox Series version of GTA VI on a PC. Save Garage opens its saves and edits them like Xbox saves.</p>
       <div data-vodka>${vodkaBody()}</div></section>`;
-  const vodkaFold = () => vodkaHere() ? `<details class="other-save" data-keep="vodka" ${S.keep.vodka ? 'open' : ''}><summary>${ic('chevron-down')}VODKA on this PC</summary>${vodkaPanel()}</details>` : '';
+  const vodkaFold = () => vodkaHere() ? `<details class="other-save is-named" data-keep="vodka" ${S.keep.vodka ? 'open' : ''}><summary>${ic('chevron-down')}Close this</summary>${vodkaPanel()}</details>` : '';
   // on Choose your console (Windows), under the two consoles and Open a save file from this computer
   function vodkaChoice() {
     vodkaLoad();
     return vodkaHere() ? `<button class="sgpm-choice sgpm-local sgpm-vodka" type="button" data-act="vodka-pick">${ic('pc')}
         <span class="sgpm-name">VODKA on this PC</span>${riskTag('vodka')}
-        <span class="sgpm-note">For GTA VI played with VODKA on this computer: open its saves, edit them, and put them back.</span></button>${vodkaFold()}` : '';
+        <span class="sgpm-note">Only if you play GTA VI on this computer with VODKA.</span></button>${vodkaFold()}` : '';
   }
   // on Find your PS5 (Windows after choosing PS5, and Linux): one more way in, beside Open a save on this computer
   function vodkaConnect() {
     vodkaLoad();
-    return vodkaHere() ? `<div class="row"><button type="button" class="btn" data-act="vodka-pick">${ic('pc')}VODKA on this PC</button></div>${vodkaFold()}` : '';
+    return vodkaHere() ? `<div class="row"><button type="button" class="btn" data-act="vodka-pick" aria-describedby="vkp-d">${ic('pc')}VODKA on this PC</button><span class="note olp-d" id="vkp-d">Only if you play GTA VI on this computer with VODKA.</span></div>${vodkaFold()}` : '';
   }
   // Where you'll play it: VODKA. The save goes into the slot chosen, in the folder the save came from or the first found
   const vodkaFolderFor = () => (vodka?.folders || []).find(f => f.path === S.state?.platform?.vodka?.root) || (vodka?.folders || [])[0] || null;
@@ -4354,12 +4381,12 @@
     const list = S.consoles, found = !!list?.length;
     return `
       <section class="title-card st3-head">${stepChip('connect', S.state)}<h1>Find your PS5</h1>
-        <p>Save Garage talks to your PS5 over your home network, so it finds it first.</p>${gotSave()}</section>
+        <p>First, Save Garage looks for your PS5 on your home network. Then it copies your saves here, so you can change them.</p>${gotSave()}</section>
       <div class="stack st3-body">
         ${xboxWinNote()}
         ${returnFile ? returnNote() : ''}
         ${savesSafe(S.state)}
-        ${st3Ready(['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'])}
+        ${st3Ready(['The PS5 is on and shows its home screen.', 'The PS5 and this computer use the same internet at home (the same router or Wi-Fi).'])}
         <div class="find st3-go">
           <button class="btn ${found ? '' : 'primary'}" data-act="discover" ${S.searching ? 'disabled aria-busy="true"' : ''}>${ic(S.searching ? 'spinner' : 'search')}${S.searching ? 'Searching…' : 'Find my PS5'}</button>
         </div>
@@ -4367,7 +4394,7 @@
         ${list ? (list.length ? `<div class="fields st3-found">${list.map(c => `
           <div class="field"><div class="name">${esc(c.name)}<span class="help">${esc(c.host)}, system software ${esc(fw(c.firmware))}</span></div>
           <div class="inputs"><button class="btn primary small" data-act="pick" data-host="${esc(c.host)}">${ic('console')}Use this PS5</button></div></div>`).join('')}</div>`
-          : empty('No PS5 answered. Check it is on and on the same network, or type its IP address.', 'console')) : ''}
+          : empty('No PS5 found. Check that it is on, and that it uses the same internet as this computer. Then try again.', 'console')) : ''}
         ${jobBox('connect')}
         ${list && !list.length ? '<div data-fw-check></div>' : ''}
         <details class="other-save adv st3-fold" data-keep="ipFold" ${list && !list.length || S.keep.ipFold ? 'open' : ''}><summary>${ic('chevron-down')}Type the PS5’s IP address instead</summary>
@@ -4388,7 +4415,7 @@
     ['Ammo', 'Refill or set the ammo for every weapon Lucia and Jason carry, and add guns they don’t have yet.', 'tested', 'ammo'],
     ['Stats', 'Fitness, overpowers and buffs, time played, distances, earnings, wanted levels and trophy counters, with the game’s own labels.', 'tested', 'stats'],
     ['Completion', 'Complete lines of the 100% checklist: robberies, fencing, collectibles, races and activities, stunts, challenges, hoops and the compendium. The new percentage shows before you save.', 'tested', 'checklist'],
-    ['World', 'Time of day, health, armour and the map, plus Lucia’s and Jason’s skills, special meter, criminal profile and relationship. Partly tested on PS5.', 'caution', 'world'],
+    ['Lucia and Jason', 'Time of day, health, armour and the map, plus Lucia’s and Jason’s skills, special meter, criminal profile and relationship. Partly tested on PS5.', 'caution', 'world'],
     ['Teleport', 'Place a marker on a 3D map of Leonida, and the save loads in there. Experimental: it doesn’t fully work yet.', 'caution', 'pin'],
     ['All stats and Save data', 'Every one of the save’s values, with names or descriptions for almost all of them. For experts.', 'danger', 'data']];
 
@@ -4723,7 +4750,7 @@
 
   function viewPair() {
     const st = S.state, prev = st.pairingStatus === 'previous', keep = st.rememberPairing !== false;
-    const ready = ['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'];
+    const ready = ['The PS5 is on and shows its home screen.', 'The PS5 and this computer use the same internet at home (the same router or Wi-Fi).'];
     if (IS_WIN) ready.push('Windows calls this network Private, not Public.',
       `Network discovery and File and printer sharing are on for this network.<span class="path">${esc(WIN_SHARING_HOW)}</span>`);
     if (IS_MAC) ready.push('The Mac’s firewall lets Save Garage in, and Local Network is on for it.');
@@ -5367,8 +5394,8 @@
     // it, so "which save am I editing" never needs the save row. On the home screen it also has the account, money and
     // 100%; in a section it is a slim bar that stays at the top while the section scrolls.
     const head = `<section class="title-card save-head" aria-labelledby="save-h">
-        <div class="sh-meta">${slotTag(s)}${slotIdTag(s)}${saved(s.savedAt, newest)}${s.modified && !st.localEdit ? '<span class="m">Edited</span>' : ''}</div>
-        ${pendingDec(s) ? `<h1 id="save-h">${esc(label(s))}</h1>` : `<h1 id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}
+        <div class="sh-meta">${noTitle(s) ? '' : slotTag(s)}${slotIdTag(s)}${saved(s.savedAt, newest)}${s.modified && !st.localEdit ? '<span class="m">Edited</span>' : ''}</div>
+        ${pendingDec(s) || noTitle(s) ? `<h1 id="save-h">${esc(label(s))}</h1>` : `<h1 id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}
         ${noteBlock(s, 'head')}
         ${home ? removeSaveBtn(s, st) : ''}
         ${home ? saveInfo(s) : ''}
@@ -5414,7 +5441,7 @@
   // sections as small buttons under More tools (nothing is left out: every section is one click from here)
   function taskHub(s) {
     const pct = overallOf(s);
-    const status = {money: (() => { const bank = (s.items || []).find(x => x.kind === 'bank'); return bank ? `<span>Bank</span> <span class="cash fig">$${nf.format(bank.value)}</span>` : ''; })(),
+    const status = {money: (() => { const bank = (s.items || []).find(x => x.kind === 'bank'); return bank ? `<span>Bank</span> <span class="cash fig">$${nf.format(draftOf(s.file).money[`${bank.inv}:${bank.idx}`]?.newValue ?? bank.value)}</span>` : ''; })(),
       complete: pct != null ? `<span class="fig">${esc(`${nf2.format(pct)}% complete`)}</span>` : ''};
     return `${supportNudge()}${vipNudge()}<section class="hub" aria-labelledby="hub-h"><h2 class="hub-h" id="hub-h">What do you want to change?</h2>
       ${paCard(s)}
@@ -5435,7 +5462,7 @@
     const s = slotOf(S.slot);
     return `<div class="edit-nav" data-edit-nav>
         <div class="en-row"><button type="button" class="btn small quiet en-back" data-act="tab" data-tab="overview">${ic('chevron-right')}All tasks</button>
-          <span class="en-save">${slotTag(s)}${pendingDec(s) ? `<h1 class="en-t" id="save-h">${esc(label(s))}</h1>` : `<h1 class="en-t" id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}${noteTag(s)}${saved(s.savedAt)}</span></div>
+          <span class="en-save">${noTitle(s) ? '' : slotTag(s)}${pendingDec(s) || noTitle(s) ? `<h1 class="en-t" id="save-h">${esc(label(s))}</h1>` : `<h1 class="en-t" id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}${noteTag(s)}${saved(s.savedAt)}</span></div>
         <div class="en-switch">
           <button type="button" class="btn small quiet" data-act="section-list" aria-expanded="false" aria-controls="editor-sections">Sections${ic('chevron-down')}</button>
           <div id="editor-sections" class="sections" role="tablist" aria-label="What to edit">${SECTIONS.filter(([id]) => id !== 'overview').map(([id, name, icon]) => `
@@ -5499,6 +5526,7 @@
     const W = S.world[s.file], d = draftOf(s.file), dw = d.world || {}, items = s.items || [];
     const L = W && !W.failed ? W.levels : null;
     const shown = x => { const dr = x && d.money[`${x.inv}:${x.idx}`]; return dr ? dr.newValue : x?.value; };
+    const inSave = x => savedValue(s, 'money', `${x.inv}:${x.idx}`, x.value);
     const why = !W ? '' : W.failed ? ERR[W.failed] || ERR.internal : !L ? 'This part of the save can’t be read yet.' : L.problem ? ERR['save_' + L.problem] || ERR.save_layout_changed : '';
     const card = (key, inv, name) => {
       const c = L && !L.problem ? L.characters?.find(x => x.key === key) : null, lv = dw.levels?.[key] || {};
@@ -5515,17 +5543,17 @@
       return `<article class="char" style="--tube: var(--sg-tube-${key})" aria-labelledby="ov-${key}">
         <div class="char-art"><img src="art/${key}-portrait-1200.webp" alt="" width="900" height="1200" decoding="async"><div class="char-name"><h2 id="ov-${key}">${name}</h2><i class="dot" aria-hidden="true"></i></div></div>
         <div class="char-rings">${rings}</div>${why ? `<p class="char-msg">${esc(why)}</p>` : facts || '<div></div>'}
-        <footer class="char-foot"><div class="char-stat"><span class="lbl">Cash</span><span class="${cash ? 'cash' : 'none'} fig">${cash ? '$' + nf.format(v) : '–'}</span>${cash && v !== cash.value ? `<span class="was">was $${nf.format(cash.value)}</span>` : ''}</div>
+        <footer class="char-foot"><div class="char-stat"><span class="lbl">Cash</span><span class="${cash ? 'cash' : 'none'} fig">${cash ? '$' + nf.format(v) : '–'}</span>${cash && v !== inSave(cash) ? `<span class="was">was $${nf.format(inSave(cash))}</span>` : ''}</div>
           <span class="pp3-edits"><span>Edits waiting</span> <span class="tag" data-count="world-${key}"></span></span>
           <button class="btn small quiet go" id="ov-${key}-go" aria-labelledby="ov-${key}-go ov-${key}" data-act="tab" data-tab="world" data-who="${key}">Edit${ic('chevron-right', 1)}</button></footer>
       </article>`;
     };
     const bank = items.find(x => x.kind === 'bank'), sav = items.find(x => x.kind === 'savings');
-    const bv = shown(bank), changed = bank && bv !== bank.value;
+    const bv = shown(bank), changed = bank && bv !== inSave(bank);
     const bankCard = `<article class="bank${bank || sav ? '' : ' is-empty'}" aria-labelledby="ov-bank">
         <div class="bank-stack">${bankFace(bank, sav, shown, 'ov-bank')}</div>
         <p class="bank-note">${bank ? (bank.empty ? esc(`Empty account (experimental). Up to $${nf.format(bank.max)}: what the bank’s own money boxes hold at this point in the story.`) : esc(`Up to $${nf.format(bank.max)}: what the bank’s own money boxes hold at this point in the story.`)) : esc('Balances of 0 aren’t stored in the save, so they don’t show here.')}</p>
-        <footer class="bank-foot"><span class="was">${changed ? `was $${nf.format(bank.value)}` : ''}</span>
+        <footer class="bank-foot"><span class="was">${changed ? `was $${nf.format(inSave(bank))}` : ''}</span>
           <button class="btn small quiet go" id="ov-bank-go" aria-labelledby="ov-bank-go ov-bank" data-act="tab" data-tab="money">Edit${ic('chevron-right', 1)}</button></footer>
       </article>`;
     return `<div class="overview">${card('lucia', 0, 'Lucia')}${card('jason', 1, 'Jason')}${bankCard}</div>
@@ -5750,7 +5778,7 @@
   // the Guns tab's Experimental switch (1.53.0): an added gun isn't in the weapon wheel but in the car's trunk, where the
   // game keeps every gun a character owns and doesn't carry (PS5 test, round 4); grenades and sticky bombs go to the wheel.
   // Anything that adds a gun row the character doesn't have (the lists, More guns, Copy guns, Everything's guns, and
-  // weapons in Wardrobe and gear) waits for it; kept in this browser, and on while the draft holds gun picks
+  // weapons in Clothes and outfits) waits for it; kept in this browser, and on while the draft holds gun picks
   const GUNS_EXP_KEY = 'sg-guns-experimental';
   const GUNS_EXP_LINE = 'Added guns go to your car’s trunk, like guns you buy: open the trunk to take one. Grenades, sticky bombs, Molotovs and Flash Grenades go straight to the weapon wheel. Finishes, ammo and parts for guns you already own work as before.';
   function gunsExpSaved() {
@@ -5798,6 +5826,44 @@
     + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',') + (e?.buckMeEarly ? '|bm' + e.buckMeEarly.tier : '');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
+  // 1.71.0 (a walk through the app as a first-time player): a draft is relative to the save as it was opened, so what was
+  // saved stays in it, and one more edit after 1,725 saved ones said "1,726 changes not saved yet". What the player reads
+  // counts only what Save edits would change. baseDraft: the draft the save already has (seeded from s.applied).
+  const baseSeen = new WeakMap();
+  function baseDraft(s) {
+    const G = S.garage?.[s.file], hit = s.applied && baseSeen.get(s.applied);
+    if (hit && hit.G === G) return hit.d;
+    const had = S.drafts[s.file];
+    delete S.drafts[s.file];
+    let d;
+    try { seedDraft(s); d = S.drafts[s.file]; }
+    finally { if (had) S.drafts[s.file] = had; else delete S.drafts[s.file]; }
+    if (s.applied) baseSeen.set(s.applied, {G, d});
+    return d;
+  }
+  // a without what b has too: null when nothing is left. missing: only what b hasn't got at all
+  function minus(a, b, missing) {
+    if (a == null || stable(a) === stable(b)) return null;
+    if (Array.isArray(a)) {
+      const has = new Set((Array.isArray(b) ? b : []).map(stable)), out = a.filter(x => !has.has(stable(x)));
+      return out.length ? out : null;
+    }
+    if (typeof a !== 'object') return missing && b != null ? null : a;
+    const out = {};
+    for (const [k, v] of Object.entries(a)) { const x = minus(v, b && typeof b === 'object' ? b[k] : null, missing); if (x != null) out[k] = x; }
+    return Object.keys(out).length ? out : null;
+  }
+  const draftParts = d => ({...Object.fromEntries(DRAFT_PARTS.map(k => [k, {}])), ...d});
+  // [what the draft adds or changes, what the save has and the draft takes back], each in a draft's shape for the counts
+  const freshDrafts = s => { const d = draftOf(s.file), b = baseDraft(s); return [draftParts(minus(d, b)), draftParts(minus(b, d, true))]; };
+  function newCount(s) {
+    const all = editCount(draftOf(s.file), s.file);
+    if (!dirty(s)) return all;
+    try { const [add, back] = freshDrafts(s); return Math.max(1, editCount(add, s.file) + editCount(back, s.file)); } catch { return Math.max(1, all); }
+  }
+  // the change a save holds already for one value ({newValue, ...}), or null: the page's "In the save now"
+  const savedEdit = (s, bucket, key) => s?.applied ? baseDraft(s)[bucket]?.[key] || null : null;
+  const savedValue = (s, bucket, key, value) => savedEdit(s, bucket, key)?.newValue ?? value;
 
   // ---- unsaved edits kept across a restart (1.53.0, sv3; engine/drafts.py). Each save's draft goes to Save Garage's
   // data folder (POST /api/drafts) a moment after each change, with a copy in this browser's localStorage, under the
@@ -5894,7 +5960,12 @@
       if (DK.offers[key] && !(S.drafts[s.file] && dirty(s))) continue;
       const d = S.drafts[s.file];
       let json = null, count = 0;
-      try { if (d && dirty(s) && (count = editCount(d, s.file))) json = JSON.stringify(d); } catch { continue; }
+      try {
+        if (d && dirty(s) && editCount(d, s.file)) {
+          try { count = newCount(s); } catch { count = editCount(d, s.file); }      // only the number the banner says: never a reason to keep nothing
+          json = JSON.stringify(d);
+        }
+      } catch { continue; }
       if (json === (DK.sent[key] ?? null)) continue;
       DK.sent[key] = json;
       const stunts = [...(S.stuntKeys[s.file] || [])];
@@ -5936,20 +6007,21 @@
   // a numeric input cell. kind: money|ammo|stat; init = value shown in the field
   function cell(o) {
     const {kind, key, label, value, display, unit, type, step, max, attrs = '', wide, narrow, money, extra = ''} = o;
-    const wasText = ['money', 'count'].includes(unit) && Number.isInteger(value) ? nf.format(value) : display;
-    const dr = draftOf(S.slot)[kind === 'stat' ? 'stats' : kind][key];
+    const bucket = kind === 'stat' ? 'stats' : kind, dr = draftOf(S.slot)[bucket][key], sv = savedEdit(slotOf(S.slot), bucket, key);
+    const now = sv ? sv.newValue : value;                          // what the save holds: an edit saved before is no change any more (1.71.0)
+    const wasText = ['money', 'count'].includes(unit) && Number.isInteger(now) ? nf.format(now) : sv ? toDisplay(now, unit) : display;
     const shown = dr ? toDisplay(dr.newValue, unit) : display;
-    const changed = dr && true;
+    const changed = dr ? !sv || stable(dr) !== stable(sv) : !!sv;
     if (type === 'bool') {
       const on = dr ? !!dr.newValue : !!value;
       return `<div class="cell ${changed ? 'changed' : ''}"><span class="lbl">${esc(label)}</span>
-        <label class="toggle"><input type="checkbox" data-edit="${kind}" data-key="${esc(key)}" data-unit="flag" data-type="bool" data-orig="${value ? 1 : 0}" ${attrs} ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${on ? 'Yes' : 'No'}</label>
-        <span class="was">${changed ? 'was ' + (value ? 'yes' : 'no') : ''}</span></div>`;
+        <label class="toggle"><input type="checkbox" data-edit="${kind}" data-key="${esc(key)}" data-unit="flag" data-type="bool" data-orig="${value ? 1 : 0}"${sv ? ` data-now="${now ? 1 : 0}"` : ''} ${attrs} ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${on ? 'Yes' : 'No'}</label>
+        <span class="was">${changed ? 'was ' + (now ? 'yes' : 'no') : ''}</span></div>`;
     }
     const id = 'f' + Math.random().toString(36).slice(2, 9);
     return `<div class="cell ${wide ? 'wide' : ''} ${narrow ? 'narrow' : ''} ${money ? 'money' : ''} ${changed ? 'changed' : ''}"><label for="${id}">${esc(label)}</label>
       <span class="with-unit"><input id="${id}" type="number" min="${o.min ?? 0}" ${max != null ? `max="${max}"` : ''} step="${step || 1}" value="${esc(shown)}"
-        data-edit="${kind}" data-key="${esc(key)}" data-unit="${unit}" data-type="${type}" data-init="${esc(display)}" data-was="${esc(wasText)}" data-orig="${esc(JSON.stringify(value))}" ${attrs}>
+        data-edit="${kind}" data-key="${esc(key)}" data-unit="${unit}" data-type="${type}" data-init="${esc(display)}" data-was="${esc(wasText)}" data-orig="${esc(JSON.stringify(value))}"${sv ? ` data-now="${esc(JSON.stringify(now))}"` : ''} ${attrs}>
         ${extra}</span>
       <span class="was">${changed ? 'was ' + esc(wasText) : ''}</span></div>`;
   }
@@ -5986,12 +6058,12 @@
     // Family Savings boxes an older version put under the bank raise BuckMe's limit even when empty (issue #19)
     const extra = x => x.kind === 'bank' && x.foreignBoxes > 0;
     const help = x => ({savings: `Up to $${nf.format(x.max)}.`,
-                        pending: `Queued BuckMe deposits (up to $${nf.format(x.max)}), stored in one inventory slot and split into $${nf.format(x.chunkSize || 0)} ledger chunks so each clears automatically as checking space opens up. Tested on a PS5 by NexusRisen: the money showed as pending in BuckMe, and the game paid it into the account.`,
+                        pending: `Money on its way into the bank, up to $${nf.format(x.max)}. The game pays it in bit by bit, when the bank has room under its limit. Tested on a PS5 by NexusRisen.`,
                         stash: `Cash in your safehouse bed stash, up to $${nf.format(x.max)}. Mailbox and other property cash is left untouched. Not tested on a PS5 yet.`,
                         cash: `Up to $${nf.format(x.max)}, the size of the wallet.`})[x.kind] || '';
     // 1.53.0 (rd3): the switch past the bank's boxes or BuckMe's default cap sits in a fold under its card ("Need more
     // than $2,000,000?"), open while it is on; the switch, its data-stacks and its help are as before
-    const stacksOpt = (x, key, on) => `<details class="mg3-over" data-keep="mg3Over-${x.kind}" ${on || S.keep['mg3Over-' + x.kind] ? 'open' : ''}><summary>${ic('chevron-down')}<span>Need more than $${nf.format(x.max)}?</span></summary>
+    const stacksOpt = (x, key, on) => `<details class="mg3-over" data-keep="mg3Over-${x.kind}" ${on || S.keep['mg3Over-' + x.kind] ? 'open' : ''}><summary>${ic('chevron-down')}<span>${x.kind === 'bank' && (x.tiers || []).some(t => t.max > x.max) ? `Go past $${nf.format(x.max)} without raising the limit (the game may not let you spend it)` : `Need more than $${nf.format(x.max)}?`}</span></summary>
       <div class="stacks-opt">
         <div class="row"><label class="toggle small exp-switch"><input type="checkbox" role="switch" data-stacks="${key}" data-max="${x.max}" data-max-stacks="${x.maxStacks}" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> <span>Allow more than $${nf.format(x.max)}</span>${expMark()}</label>${riskTag(x.kind === 'pending' ? 'untested' : 'stacks')}</div>
         <span class="help">${x.kind === 'pending'
@@ -6029,7 +6101,7 @@
     const tierOpt = (x, key, on) => {
       const more = (x.tiers || []).filter(t => t.max > x.max);
       if (!more.length || x.stuck > 0 || extra(x) || (over(x) && !on)) return '';
-      return `<details class="mg3-over mg3-tier" data-keep="mg3Tier" ${on || S.keep.mg3Tier ? 'open' : ''}><summary>${ic('chevron-down')}<span>Need a higher BuckMe limit?</span></summary>
+      return `<details class="mg3-over mg3-tier" data-keep="mg3Tier" ${on || S.keep.mg3Tier ? 'open' : ''}><summary>${ic('chevron-down')}<span>Want more than $${nf.format(x.max)}? Raise the bank’s limit</span></summary>
         <div class="stacks-opt"><div class="row">${on ? `<span class="note">The BuckMe limit will be $${nf.format(on.max)}. Save edits to apply it.</span> <button class="btn small" data-act="bank-tier" data-key="${key}" data-to="${x.max}">Undo</button>`
           : more.map(t => `<button class="btn small" data-act="bank-tier" data-key="${key}" data-tier="${esc(t.tier)}">Raise to $${nf.format(t.max)}</button>`).join('')}</div>
         ${riskTag('reported')}
@@ -6050,7 +6122,7 @@
       return `
         <section class="field mg3-card${main ? ' mg3-main' : ''}${x.kind === 'cash' ? ' cashfield' : ''}" aria-labelledby="${hid}" style="--tube: var(--sg-tube-${x.inv === 0 ? 'lucia' : 'jason'})">
           <div class="mg3-card-head"><h3 class="mg3-name" id="${hid}">${who(x)}${esc(name(x))}</h3>${tag}</div>
-          <p class="mg3-now"><span>In the save now:</span> <b class="fig">$${nf.format(x.value)}</b></p>
+          <p class="mg3-now"><span>In the save now:</span> <b class="fig">$${nf.format(savedValue(s, 'money', key, x.value))}</b></p>
           ${problem(x, key)}
           <div class="inputs">${cell({kind: 'money', key, label: 'Amount in dollars', value: x.value, display: String(x.value), unit: 'money', type: 'int', max: lim, wide: true, money: true,
             attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>
@@ -6095,7 +6167,7 @@
         ${items.length && s.firstChapter ? `<p class="note warn mg3-ch1">You’re in chapter 1. Before chapter 2 starts, the story takes the money in the bank, the wallets and the bed stash. Family Savings stay. If you want a lot of money, wait until chapter 2.</p>` : ''}</header>
       ${!items.length ? early() + empty('This save has no money balances to edit.', 'cash') + `<details class="mx-fold mx-learn"><summary>${ic('chevron-down')}<span>Why money might not show in the game</span></summary>${limits}</details>`
         : `<section class="mx-primary">${bank ? card(bank) : early()}</section>
-          ${restCount ? `<details class="mx-fold mx-more" data-keep="mgMoreMoney" ${S.keep['mgMoreMoney'] ? 'open' : ''}><summary>${ic('chevron-down')}<span>More places money is kept</span><em class="mx-count">${restCount}</em></summary>
+          ${restCount ? `<details class="mx-fold mx-more" data-keep="mgMoreMoney" ${S.keep['mgMoreMoney'] ? 'open' : ''}><summary>${ic('chevron-down')}<span>More places money is kept: cash, savings and more</span></summary>
             <div class="mg3-cards">${rest.map(card).join('')}${missingCash.map(noCashNote).join('')}</div></details>` : ''}
           <details class="mx-fold mx-learn" data-keep="mgWhyMoney" ${S.keep['mgWhyMoney'] ? 'open' : ''}><summary>${ic('chevron-down')}<span>Why money might not show in the game</span></summary>${limits}</details>`}</div>`;
   }
@@ -6144,7 +6216,7 @@
       const cards = rows.map(a => {
         const id = `mg3-a-${a.inv}-${a.idx}`;
         return `<div class="field mg3-card mg3-ammo"><div class="mg3-card-head"><span class="mg3-name" id="${id}">${esc(a.label)}</span></div>
-            <p class="mg3-now"><span>In the save now:</span> <b class="fig">${a.full ? `${nf.format(a.value)} of ${nf.format(a.full)}` : nf.format(a.value)}</b></p>
+            <p class="mg3-now"><span>In the save now:</span> <b class="fig">${(v => a.full ? `${nf.format(v)} of ${nf.format(a.full)}` : nf.format(v))(savedValue(s, 'ammo', `${a.inv}:${a.idx}`, a.value))}</b></p>
             <div class="inputs" data-scope="ammo-${inv}">${cell({kind: 'ammo', key: `${a.inv}:${a.idx}`, label: /^(thrown|molotov)/.test(a.type) ? 'How many' : 'Rounds', value: a.value, display: String(a.value), unit: 'count', type: 'int', min: 0, max: a.max,
               attrs: `data-inv="${a.inv}" data-idx="${a.idx}" data-label="${esc(a.label + ', ' + who)}" data-full="${a.full || ''}" data-max="${a.max}"`,
               extra: a.full ? `<button class="btn small" data-act="fill" data-to="${a.full}" aria-describedby="${id}">Full</button>` : `<button class="btn small" data-act="fill" data-to="${a.max}" aria-describedby="${id}">Max</button>`})}</div>
@@ -6155,7 +6227,7 @@
         <div class="mg3-cards">${cards}</div>${fold}</section>`;
     };
     const any = toFill(0) + toFill(1);
-    const hero = d.ammo.length ? `<div class="mg3-hero"><button class="btn primary mg3-big" data-act="mg3-ammo-all" ${any ? '' : 'disabled'}>${ic('ammo')}<span>Fill all ammo</span></button>
+    const hero = d.ammo.length ? `<div class="mg3-hero"><button class="btn primary mg3-big" data-act="mg3-ammo-all" ${any ? '' : 'disabled'}>${ic('ammo')}<span>Fill all ammo</span></button> <button type="button" class="btn mg3-big" data-act="mg3-more-guns">${ic('plus')}<span>Get more guns</span></button>
         <ul class="mg3-status" id="mg3-ammo-status" tabindex="-1">${[[0, 'lucia', 'Lucia'], [1, 'jason', 'Jason']].filter(([inv]) => by(inv).length).map(([inv, k, n]) => `<li>${person(k, n)}<span>${status(inv)}</span></li>`).join('')}</ul>
         <p class="mg3-line is-ok">${sign('tested')}<span>Tested on a PS5. The game keeps up to a full load and cuts larger amounts back to it.</span></p>
         <p class="note">0 takes an ammo type away from the character, as the game does when it runs out.</p></div>` : '';
@@ -6458,7 +6530,7 @@
     const amounts = [amount('grenade'), amount('bomb')].filter(x => x != null);
     const expOn = gunsExpOn(s.file);
     const head = `<div class="group guns" data-gun-scope><div class="section-head"><h2>Add guns</h2>${riskTag('experimental')}
-        <p class="mg3-lead">Give Lucia or Jason guns they don’t have yet. Tick the ones you want.</p></div>
+        <p class="mg3-lead">Give Lucia or Jason guns they don’t have yet. Tick the ones you want. In the game you find them in the trunk of your car, without ammo.</p></div>
         <details class="mg3-about" data-keep="mg3AboutGuns" ${S.keep.mg3AboutGuns ? 'open' : ''}><summary>${ic('chevron-down')}<span>How adding guns works</span></summary><div class="mg3-about-body">
         <p>Adds guns a character doesn’t have yet, each with the kit and default parts the game gives a gun you buy. Tested on a PS5: a Duke 1922 added this way was in the car’s trunk, and Jason took it and carried it. Only guns whose parts Save Garage has seen the game write are offered, and nothing a character already has is changed. Each gun takes a few inventory slots, up to ${nf.format((G?.itemMax ?? ITEM_SEEN) + (G?.itemHeadroom ?? ITEM_HEADROOM))} in all.</p>
         <p>Guns come without ammo: buy some in the game, or pick some up, and refill it here next time.${amounts.length === 2 ? ` Grenades and sticky bombs come with ${nf.format(amounts[0])} and ${nf.format(amounts[1])}, as many as the game gave when they were bought.` : ''} A gun the compendium doesn’t list yet is added to it too, as the game does, which can raise STANDARD ISSUE WEAPONS and the 100% figure.</p></div>`;
@@ -6573,7 +6645,7 @@
   }
 
   // ---- weapon variants (1.57.0, Discord "Can someone help me please": a player looking for Donnie's revolver couldn't
-  // find it. Donnie's H&L .38 was only under Wardrobe and gear, Weapon parts, after picking the H&L .38.) Every
+  // find it. Donnie's H&L .38 was only under Clothes and outfits, Weapon parts, after picking the H&L .38.) Every
   // edition, story character's, reward and shop finish a character doesn't have (engine items.variant_offers), grouped
   // by type, with the Guns tab's search. A pick is the same pick Weapon parts makes, d.items[wdKey(who, kit, gun)] =
   // {owner, item, gun} (items.apply, its unlock state raised as weaponunlocks does: PS5-confirmed by Necrul for Donnie's
@@ -6625,7 +6697,7 @@
         <div class="inputs">${mg3Grouped(list, v => v.name, v => variantItem(s.file, c.key, v), 'weapons guns', `mg3-gw-${c.key}`)}</div></div>`;
     }).join('');
     return `<details class="plat-more guns-variants" data-keep="gunVariants" ${S.keep.gunVariants || total ? 'open' : ''}><summary><span class="pm-text"><span>Character and edition weapons</span>${total ? `<span class="mg3-count">${nf.format(total)}</span>` : ''}${riskTag('tested')}</span></summary>
-        <div class="plat-more-body"><p class="note">Editions, story characters’ guns and shop finishes, such as Donnie’s H&amp;L .38 and DWNPLY’s K17. Each goes under its gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&amp;L .38 and DWNPLY’s K17. It is the same as picking one under Wardrobe and gear, Weapon parts.</p>
+        <div class="plat-more-body"><p class="note">Editions, story characters’ guns and shop finishes, such as Donnie’s H&amp;L .38 and DWNPLY’s K17. Each goes under its gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&amp;L .38 and DWNPLY’s K17. It is the same as picking one under Clothes and outfits, Weapon parts.</p>
         <p class="note">Reward and ex-con weapons, such as the Little Friend W-10, are under Standout weapons, with Experimental on, each listed once.</p>
         <p class="note">A weapon variant needs its gun: one the character has, or one picked above in this edit.</p>
         <p class="note">A gun keeps as many versions as the game itself keeps on it: 3 on most guns, up to 8 on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than 3 on one gun isn’t tested on a PS5 yet.</p>
@@ -6722,7 +6794,7 @@
     const storyNote = list.some(g => g.id === '64572c77') ? '<p class="note">Gil’s Kalinga .50 is the pistol from the safe-cracking training in Chapter 3: the story gives it to Lucia and Jason. Add it only if you finished that training and didn’t get it.</p>' : '';
     return `<details class="plat-more guns-exp" data-keep="standout" ${S.keep.standout || n ? 'open' : ''}><summary><span class="pm-text"><span>Standout weapons</span>${n ? `<span class="mg3-count">${nf.format(n)}</span>` : ''}${riskTag('experimental')}</span></summary>
         <div class="plat-more-body"><p class="note">The reward, ex-con and story weapons the game hands out for jobs, secrets and collectibles, such as Lyle’s H&amp;L .38 and the Little Friend W-10, each listed once. Tick one, then pick who gets it.</p>
-        <p class="note">For Lucia, Jason, or both: it goes under that character’s gun and is put in use in place of the finish they had on it. That is the way tested on a PS5. A character without the gun gets the gun too. The parts, camos and platings on the gun’s own kit stay, only not in use: to put that kit back in use, open Wardrobe and gear, Weapon parts, pick the gun, and use What this gun has in this save.</p>
+        <p class="note">For Lucia, Jason, or both: it goes under that character’s gun and is put in use in place of the finish they had on it. That is the way tested on a PS5. A character without the gun gets the gun too. The parts, camos and platings on the gun’s own kit stay, only not in use: to put that kit back in use, open Clothes and outfits, Weapon parts, pick the gun, and use What this gun has in this save.</p>
         <p class="note">As picking it up does: Lucia and Jason both get it, the way the game writes a pickup, in use only for the character this save was made as. Offered only for the weapons the first way can’t give, such as Gil’s Kalinga .50. Not tested on a PS5 yet.</p>
         <p class="note">Marked tested on a PS5: it showed up in the game after Save Garage added it. The others aren’t tested on a PS5 yet. Marked edition: the game may only honour it on the edition that comes with it. Marked not seen in a game save: only edited saves have shown it so far.</p>
         <p class="note">Finishes you already have are never removed. Character and edition weapons, such as DWNPLY’s K17 and Donnie’s H&amp;L .38, are in their own list above.</p>
@@ -6830,7 +6902,7 @@
     renderPending(); renderCounts();
   }
 
-  // ---- Wardrobe and gear: add items from the item catalogue (engine/items.py) to Lucia's or Jason's inventory. The
+  // ---- Clothes and outfits: add items from the item catalogue (engine/items.py) to Lucia's or Jason's inventory. The
   // catalogue (GET /api/items/catalog) is read once; what each character has (GET /api/items) per save. Lists show a page
   // of rows at a time, so a category of 1,000 items never puts 1,000 rows on the page. Item names are the game's.
   const WD_CATS = [['tops', 'Tops', 1], ['bottoms', 'Bottoms', 1], ['shoes', 'Shoes', 1], ['hats', 'Hats and masks', 1], ['glasses', 'Glasses', 1],
@@ -7670,8 +7742,8 @@
   const nw3Part = (s, who) => nw3Html() + (nw3On() && !NW3.failed ? '' : `<div class="wds-classic">${oeMain(s, who)}</div>`);
   function nw3Host() {
     const file = () => slotOf(S.slot)?.file || '';
-    return {contract: 1, studio: true, done: () => nw3Shut(), version: PAGE_VERSION || '', demo: !!window.SG_DEMO, file, who: () => (S.wd.who === 'jason' ? 'jason' : 'lucia'),
-      api, T, esc, lang: () => document.documentElement.lang || 'en', experimental: () => wdExp(),
+    return {contract: 1, studio: true, done: go => nw3Shut(false, go === true), version: PAGE_VERSION || '', demo: !!window.SG_DEMO, file, who: () => (S.wd.who === 'jason' ? 'jason' : 'lucia'),
+      api, T, esc, lang: () => document.documentElement.lang || 'en', experimental: () => wdExp(), expAsk: wdExpAsk,
       // 1.64.0 (xboxwarn): the platform this save is for. 'xbox' when it was opened as an Xbox save (state.platform.source),
       // or the Xbox cloud console was chosen on Windows (SGPlatformChoice); else the save's own source, 'ps5' by default.
       // The new Wardrobe's Write sheet uses it to warn, only on Xbox, that the Xbox game may drop an outfit holding an
@@ -7792,7 +7864,7 @@
     if (NW3.run) { NW3.again = true; return; }
     const root = NW3.root;
     NW3.again = false;
-    NW3.run = import('./wardrobe/index.js' + m3dVer()).then(m => m.mount(root, nw3Host()))
+    NW3.run = import('./wardrobe/index.js' + m3dVer()).then(m => { NW3.mod = m; return m.mount(root, nw3Host()); })
       .then(inst => { if (NW3.root === root) { NW3.inst = inst; root.classList.add('is-ready'); if (NW3.again) { NW3.again = false; inst?.update?.(); } } else inst?.unmount?.(); })
       .catch(e => { console.error('New Wardrobe:', e); if (NW3.root === root) { nw3Close(); NW3.failed = String(e?.message || 'module'); S.mainKey = ''; renderMain(); } })
       .finally(() => { NW3.run = null; if (NW3.root && !NW3.inst && !NW3.failed) nw3Mount(); });
@@ -7803,7 +7875,7 @@
     el.className = 'wds'; el.tabIndex = -1;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'wds-h');
     el.innerHTML = `<header class="wds-top"><button type="button" class="wds-x" data-wds-done aria-label="Close the Wardrobe">${ic('x')}</button>
-      <h2 id="wds-h">Wardrobe</h2>${s ? `<p class="wds-save" data-no-i18n>${esc(s.name || s.file)}</p>` : ''}
+      <h2 id="wds-h">Wardrobe</h2>${s ? `<p class="wds-save">${slotName(s)}</p>` : ''}
       <button type="button" class="st-done wds-done" data-wds-done>${ic('check')}<span>Done</span></button></header>`;
     el.addEventListener('click', e => { if (e.target.closest('[data-wds-done]')) nw3Shut(); });
     el.addEventListener('keydown', e => {
@@ -7823,8 +7895,10 @@
   function nw3Open() { NW3.open = true; NW3.failed = ''; nw3Mount(); }
   // Done: back to the page, which says when changes wait to be saved. The outfits on it are kept for the session
   // (ui/wardrobe/store.js), so opening it again goes on where it was. quiet: the page moves on by itself
-  function nw3Shut(quiet = false) {
+  // 1.71.0: with clothes on that aren't in the edits yet it asks first (ui/wardrobe/index.js askClose); go: it was asked
+  function nw3Shut(quiet = false, go = false) {
     if (!NW3.open) return;
+    if (!quiet && !go) { try { if (NW3.mod?.askClose?.()) return; } catch (e) { console.error('New Wardrobe:', e); } }
     nw3Close();
     if (quiet) return;
     S.mainKey = ''; renderMain();
@@ -8340,7 +8414,7 @@
   const NPC_NOT_WD = 'It isn’t a wardrobe item, so it can’t go into the wardrobe. The Outfit editor can put it in an outfit by its code: saving it needs “Allow pieces the game hasn’t given” under Advanced options.';
   // the Outfit editor's experimental switch an NPC piece needs (outfiteditor.py NPC PIECES: 'unverified_garment' without it)
   const npcAllowLine = () => wdExp() ? 'Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.'
-    : 'Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.';
+    : 'Turn on Experimental options at the top of Clothes and outfits, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.';
   const npcOkLine = n => n?.confirmed ? T(NPC_OK).replace('{0}', n.confirmed.platform).replace('{1}', n.confirmed.ref) : '';
   // its name: the type in the page's language where the garment names have it, and the one character who wears it
   const npcName = n => { if (!n?.typeName) return ''; const t = gnType(n.type) || n.typeName; return n.byCount === 1 && n.by?.[0] ? `${t} (${n.by[0]})` : t; };
@@ -8353,7 +8427,7 @@
   const BAG_LINE = 'For looks only: a bag worn in an outfit holds nothing.';
   const isBag = (who, id) => w3eCatOf(who, id).sub === 'bags';
   const tryOnHow = () => (wdExp() ? 'To save it anyway, open Advanced options under the outfit and allow such pieces (experimental).'
-    : 'To save it, turn on Experimental options at the top of Wardrobe and gear, then allow such pieces under Advanced options in the Outfit editor. Or take it off.');
+    : 'To save it, turn on Experimental options at the top of Clothes and outfits, then allow such pieces under Advanced options in the Outfit editor. Or take it off.');
   // whether a picker item is in a category: its own (x.top), or Worn by other characters for a garment story characters
   // wear in the game's own data (the catalogue's wb and wm, engine npcgarments.py), which has no subcategories
   const w3eIn = (x, k) => x.top === k || (k === 'npc' && x.npc);
@@ -8766,7 +8840,7 @@
     if (has('untested_state')) return {k: 'guess'};
     return guess.k === 'add' ? guess : {k: 'ok'};
   }
-  const w3eAllowHint = () => ` <span>${esc(wdExp() ? 'To save it anyway, open Advanced options under the outfit and allow such pieces (experimental).' : 'Experimental options at the top of Wardrobe and gear can allow it anyway, at your own risk.')}</span>`;
+  const w3eAllowHint = () => ` <span>${esc(wdExp() ? 'To save it anyway, open Advanced options under the outfit and allow such pieces (experimental).' : 'Experimental options at the top of Clothes and outfits can allow it anyway, at your own risk.')}</span>`;
   // the status as one plain chip, with a "why?" where there is something to say (short: nothing when it is fine)
   function w3eChip(st, who, short = false) {
     if (st.k === 'ok') return short ? '' : `<span class="w3e-st is-ok">${ic('check')}<span>OK</span></span>`;
@@ -8803,7 +8877,7 @@
     const fix = st.why === 'own' && r.rest ? 'Take it off, or add the other pieces of the game outfit it comes with.'
       : !allowable ? 'Take it off. The outfit can then be saved.'
       : wdExp() ? 'Take it off. Or, at your own risk, allow pieces like this under Advanced options at the end of the Outfit editor (experimental).'
-      : 'Take it off. Or, at your own risk, turn on Experimental options at the top of Wardrobe and gear and allow it there.';
+      : 'Take it off. Or, at your own risk, turn on Experimental options at the top of Clothes and outfits and allow it there.';
     return wd3Problem({title: label, what: (tryOnOf(r.id) ? esc(T(tryOnLine(r.id))) + ' ' : '') + why, fix: esc(fix),
       acts: off + rest + (allowable && wdExp() ? `<button type="button" class="btn small quiet" data-act="w3e-adv-open">${ic('wrench')}<span>Open Advanced options</span></button>` : '')});
   }
@@ -9675,7 +9749,7 @@
         <span class="wd3-tab-ic" aria-hidden="true">${ic(icon)}</span><span class="wd3-tab-txt"><span class="ga-tab-lbl">${esc(label)}</span><span class="wd3-tab-sub">${esc(line)}</span></span>
         ${staged ? `<span class="ga-tab-dot" title="${esc(T(`${staged} picked`))}" data-no-i18n>${nf.format(staged)}</span>` : ''}</button>`).join('')}</nav>`;
   }
-  // ---- 1.53.0 redesign of Wardrobe and gear (rd3-wardrobe): each part starts with one sentence on what it does and its
+  // ---- 1.53.0 redesign of Clothes and outfits (rd3-wardrobe): each part starts with one sentence on what it does and its
   // main action (wd3Intro); long explanations fold under "How it works" (wd3Fold, kept open or closed like any
   // data-keep panel); a refusal says what is wrong and how to fix it, next to the thing, with the button that fixes it
   // (wd3Problem)
@@ -9723,7 +9797,7 @@
       ${wd3Fold('wd3-bulk-opts', on.length ? `Options for these buttons (${on.length} on)` : 'Options for these buttons', `
         <div class="wd-bulk-switches">${WD_BULK.map(([k, label]) => `<label class="toggle"><input type="checkbox" role="switch" data-wd-${k} ${W[k] ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${label}</label>`).join('')}</div>
         <p class="note">Add everything picks every item in every category except hair, makeup and tattoos (the game’s shops manage those). Weapons and their parts come along only with the switch above. It leaves out the piercings the shop sells too: add the ones you want one at a time. Unlock all clothing picks every garment for Lucia and for Jason, nothing else; Saved outfits has the outfits. Both leave out story items unless you include them. A mission can get stuck when you already own its outfit: after every garment was added in Chapter 4, the first Chapter 5 mission’s wardrobe step wouldn’t open.</p>`)}
-      ${on.map(([, , warn]) => `<div class="callout danger">${warn()}</div>`).join('')}${sbNote(s.file)}</div>`);
+      ${on.map(([, , warn]) => `<div class="callout danger">${warn()}</div>`).join('')}${sbFold(s.file)}</div>`);
   }
   // 1.58.0 (storyblock.py): what the bulk buttons leave out for the story, said before they are used
   // 1.66.0 (Discord: keisari22, hhhgrd, y4m33n04, aviolest, gh05tt, _nayyysss, d4rkxcha0s, 7m95, 8+ reports): the Bird
@@ -9742,6 +9816,12 @@
         <p>${esc('Unlocking all clothing before that mission is the usual cause, above all with “Include story items” on. It is best to unlock everything after the story; if you are on or near that mission, hold off, or play it first.')}</p>
         <p class="note">${esc('Already stuck there? Completion, Experiments, Stuck story missions takes its clothes out again and resets them, as the game had before the mission. Then play Bird in the Hand again from its start.')}</p>
         <p class="note">${esc('Stuck in the game with no way to edit and send a save back? Players have escaped it in game: inside the locked room, switch between Jason and Lucia about 10 to 20 times until one glitches and starts following the other, take that character, walk sideways into the glass door to clip into the hallway, then walk into the closed elevator door to clip into the shaft and fall to fail the mission. Repeat the fall 2 to 3 times until the game offers Skip Checkpoint, then pick Skip Checkpoint to load past the wardrobe step in the mission outfit.')}</p></div>`;
+  }
+  // 1.71.0: three walls of text stood between the buttons and the clothes. One line says what it is about; the rest opens
+  function sbFold(file) {
+    const note = sbNote(file);
+    if (!note) return '';
+    return `<details class="wd3-fold sb-fold" data-keep="sbFold" ${S.keep.sbFold ? 'open' : ''}><summary>${sign('caution')}<span>Not finished the story yet? Owning every piece of clothing can block a mission. Read this first.</span></summary><div class="wd3-fold-body">${note}</div></details>`;
   }
   function sbNote(file) {
     const sb = sbOf(file);
@@ -9766,7 +9846,7 @@
       }).join('');
       return `<li class="wd-group${salon ? ' is-salon' : ''}" aria-hidden="true">${esc(groupName)}</li>${items}`;
     }).join('');
-    return wdBulkBar(s, who) + clPromo(s, who, 'clothing') + `<div class="wd-layout"><nav aria-label="Categories"><ul class="wd-cats">${cats}</ul></nav>
+    return wdBulkBar(s, who) + `<div class="wd-layout"><nav aria-label="Categories"><ul class="wd-cats">${cats}</ul></nav>
         <div class="wd-main" id="wd-main">${wdMain(s, gunsHere)}</div></div>
       ${wdLegend()}`;
   }
@@ -9779,13 +9859,13 @@
     const switcher = `<div class="wd-mode-bar" role="group" aria-label="Categories">
       <button type="button" class="ga-pill${mode === 'weapons' ? ' is-on' : ''}" data-act="wd-gearcat" data-cat="weapons" aria-pressed="${mode === 'weapons'}">${ic('gun')}<span>Weapons</span><span class="n" data-no-i18n>${wepP ? `<b>${nf.format(wepP)}</b> / ` : ''}${nf.format(wepN)}</span></button>
       <button type="button" class="ga-pill${mode === 'gear' ? ' is-on' : ''}" data-act="wd-gearcat" data-cat="gear" aria-pressed="${mode === 'gear'}">${ic('wrench')}<span>Weapon parts</span><span class="n" data-no-i18n>${gearP ? `<b>${nf.format(gearP)}</b> / ` : ''}${nf.format(gearN)}</span></button></div>`;
-    const gunsNote = mode === 'weapons' && !wdExp() && !wepN ? `<div class="callout info wd-guns-exp"><p>${esc(GUNS_EXP_LINE)}</p><p>${esc(WD_EXP_GO)}</p></div>` : '';
+    const gunsNote = mode === 'weapons' && !wdExp() && !wepN ? `<div class="callout info wd-guns-exp"><p>${esc(GUNS_EXP_LINE)}</p>${wdExpLine()}</div>` : '';
     return wd3Intro('gun', 'Pick weapons first, then the parts for the guns the character has.')
       + `${switcher}${gunsNote}<div class="wd-main" id="wd-main">${wdMain(s, gunsHere)}</div>
       ${wdLegend()}`;
   }
   // what the labels on the items mean, folded (1.53.0: it was always open under the list)
-  const wdLegend = () => wd3Fold('wd3-legend', 'What the labels mean', `<p class="note">${esc(T('These labels say how sure Save Garage is that a piece shows in the game. A piece seen in a game-written save is safe. A piece only seen in edited saves, or in the game’s data but never in a save, can still show, but the game may drop it, and whether it shows can depend on your console. They are offered so you can try them, not as a promise, so keep a backup of your save.'))}</p><dl class="wd-legend">${Object.keys(WD_TAG).map(t => `<div><dt>${wdTag(t)}</dt><dd>${WD_LEGEND[t]}</dd></div>`).join('')}</dl>`);
+  const wdLegend = () => wd3Fold('wd3-legend', 'What the labels mean', `<p class="note">${esc(T('The labels say how sure it is that a piece shows up in your game. Pieces seen in normal saves are safe. The others may show up, or the game may take them off again, and that can differ between consoles. You can try them, but keep a backup of your save.'))}</p><dl class="wd-legend">${Object.keys(WD_TAG).map(t => `<div><dt>${wdTag(t)}</dt><dd>${WD_LEGEND[t]}</dd></div>`).join('')}</dl>`);
   function wdToolsStage(s, who) {
     const fixes = [wdWornFix(s, who), wdSlotsPanel(s, who), wdRemoveShops(s, who), wdRemoveClothes(s, who), wdRemoveGuns(s, who), wdFixVariants(s), wdFixInventory(s, who)].filter(Boolean).join('');
     return wd3Intro('wrench', 'Add an item by its code, change hairstyles, and fix the shops and the wardrobe.', '', `<button type="button" class="link" data-act="wd-tattoos">Tattoos are under Clothing &amp; style</button>`) + `<div class="wd-tools-grid">
@@ -9801,12 +9881,15 @@
   // outfit slots, size) come last, under "Space in this save"; the counts' own warnings (too big for the Autosave, too
   // many slots) show at the top while they apply. 1.53.1: the Experimental options switch is a bar at the top, under the
   // title, as in the Garage and Guns (it was at the end of the section before)
+  const wdStart = who => `<section class="wd-start" aria-labelledby="wd-start-h"><img src="art/${who}-avatar-256.webp" alt="" width="256" height="256" decoding="async">
+      <div class="wd-start-t"><h3 id="wd-start-h">${who === 'jason' ? 'Dress Jason in 3D' : 'Dress Lucia in 3D'}</h3><p>Try on clothes, hair and make-up and see how it looks. The easiest way to make an outfit.</p></div>
+      <button type="button" class="btn primary" data-act="nw-open">${ic('shirt')}<span>Open the Wardrobe</span></button></section>`;
   function panelWardrobe(s) {
     const X = wdIndex(), R = S.items[s.file], W = S.wd;
     if (!X || !R) return loading('Reading this save…');
     const who = W.who, c = wdChar(s.file, who);
-    const head = `<div class="section-head wd3-head"><h2>Wardrobe and gear</h2>${testedBadge('wardrobe')}
-        <p class="wd3-lead">Give Lucia and Jason clothes, outfits and weapons. Nothing changes in your save until you save your edits.</p>
+    const head = `<div class="section-head wd3-head"><h2>Clothes and outfits</h2>
+        <p class="wd3-lead">Dress Lucia and Jason, or unlock clothes for them to wear in the game. Nothing changes until you press Save edits.</p>
         ${wd3Fold('wd3-about', 'How it works', `<p>Adds clothing in every colour, piercings, phone mods, weapons, editions and weapon parts to Lucia’s or Jason’s inventory. It leaves out hair, makeup and tattoos, because the game’s own shops (barber, salon, tattoo parlour) manage those, and filling them in breaks the shops. Add those one at a time from their lists if you want them. Everything listed was seen in a save, most of it only in saves another tool had edited, so the game may drop some items. Nothing a character has already is added again, and nothing is worn: do that in the game. A gun part for a slot with nothing fitted is fitted, as the game fits a part you buy. Tested on a PS5 for clothing: it shows in the wardrobe once the save loads. Not checked yet: the other items, and whether everything stays after the game saves and loads again.</p>`, 'wd3-about')}</div>`;
     if (!c || c.problem) return head + wd3Who(s, who) + `<div class="callout danger">${esc(ERR['save_' + (c?.problem || 'items_layout')] || ERR.save_items_layout)}</div>` + wdFixInventory(s, who);
     const gunsHere = [...wdGuns(s.file, who)].filter(g => (X.fits[g] || []).length).sort((a, b) => (X.byId.get(a)?.name || a).localeCompare(X.byId.get(b)?.name || b));
@@ -9817,9 +9900,11 @@
       : sub === 'editor' ? `<div class="group wd-stage-card">${nw3Part(s, who)}</div>`
       : sub === 'fursuit' ? fsStage()
       : sub === 'tools' ? wdToolsStage(s, who)
-      : sub === 'barber' ? `${clPromo(s, who, 'barber')}<div class="wd-barber">${wdBarberStage(s, who)}</div><div class="wd-eyes">${wdEyesStage(s, who)}</div><div class="cl-stage">${wdCharLooksStage(s, who)}</div>`
+      : sub === 'barber' ? `<div class="wd-barber" data-exp-ask>${wdBarberStage(s, who)}</div><div class="wd-eyes" data-exp-ask>${wdEyesStage(s, who)}</div><div class="cl-stage" data-exp-ask>${wdCharLooksStage(s, who)}</div>`
       : wdClothingStage(s, gunsHere);
-    return head + wdExpPanel() + `<h3 class="wd3-step-h wd3-what-h">What do you want to do?</h3>` + wdSubTabs(s, gunsHere, sub)
+    // 1.71.0: the best way to dress them first (it was two presses away, under Outfit editor), then the parts, then the
+    // Experimental switch: each part asks for it where it is needed
+    return head + (sub === 'editor' ? '' : wdStart(who)) + `<h3 class="wd3-step-h wd3-what-h">What do you want to do?</h3>` + wdSubTabs(s, gunsHere, sub) + wdExpPanel()
       + (sub === 'fursuit' ? '' : sub === 'editor' ? '' : wd3Who(s, who))
       + `<div class="wd3-sum-warn" id="wd3-sum-warn" aria-live="polite">${wdSummary(s, true)}</div>`
       + `<div class="wd-stage" id="wd-stage" role="tabpanel" aria-labelledby="wd-tab-${sub}">${stage}</div>`
@@ -9828,7 +9913,7 @@
   }
 
   // "Fix the inventory" (engine invrepair.py, staged as fixInventory, experimental): a character whose inventory breaks a
-  // rule the game keeps, which closes Wardrobe and gear for them. Rows written twice exactly alike and Item list entries
+  // rule the game keeps, which closes Clothes and outfits for them. Rows written twice exactly alike and Item list entries
   // listed twice are taken out, keeping the first; rows whose parent is missing (1.52.0) are put back under the container
   // the game keeps them under, or taken out when that container is gone (a car another tool took out, its parts left);
   // anything else is only named, as repairing it would mean guessing.
@@ -9851,13 +9936,13 @@
         <p class="note">These can’t be repaired safely, because each needs a guess about what the tool that wrote them meant. Restore a download from before that tool’s edit, if you have one.</p></div>`;
     return `<div class="wd-foot wd-fixinv"><ul class="note">${list}</ul><div class="row">
         <button class="btn${on ? ' quiet' : ''}" data-act="wd-fix-inventory" data-who="${who}" aria-pressed="${on}">${ic(on ? 'restore' : 'check')}${on ? 'Leave the inventory as it is' : 'Fix the inventory'}</button></div>
-        <p class="note">${fiHow(R.changes)} It is checked again after writing. The download stays in Earlier downloads, so restoring it undoes this. Once the fixed save is sent back and downloaded again, the rest of Wardrobe and gear opens for this character. ${riskTag('experimental')}</p></div>`;
+        <p class="note">${fiHow(R.changes)} It is checked again after writing. The download stays in Earlier downloads, so restoring it undoes this. Once the fixed save is sent back and downloaded again, the rest of Clothes and outfits opens for this character. ${riskTag('experimental')}</p></div>`;
   }
   // "Fix the hair, make-up and tattoo shops": when a save has been filled with the shop cosmetics (hair, make-up, nails,
   // grillz, tattoos) that break the barber, salon and tattoo parlour, offer to take them all back out (engine items.remove,
   // staged as a removeItems edit). Only shows for a character that has some. Buying them back is done in the game.
-  const WD_REMOVE_LABELS = [['hair', 'hairstyles'], ['makeup', 'make-up'], ['nail_polish', 'nail polish'],
-                            ['toenail_polish', 'toenail polish'], ['grillz', 'grillz'], ['tattoo', 'tattoos'], ['piercing', 'piercings']];
+  const WD_REMOVE_LABELS = [['hair', 'Hairstyles'], ['makeup', 'Make-up'], ['nail_polish', 'Nail polish'],
+                            ['toenail_polish', 'Toenail polish'], ['grillz', 'Grillz'], ['tattoo', 'Tattoos'], ['piercing', 'Piercings']];
   // 1.52.0: "Why the salon may be stuck" (engine items.salon_report): the rows at each shop slot and what looks unusual,
   // under Show details, so a report can quote it. The lines are technical and stay in English (data-no-i18n).
   const SALON_SLOTS = {'68146fbf': 'hair style', 'c428c925': 'hair colour', 'd1845892': 'make-up', '908ce235': 'nail polish',
@@ -9896,12 +9981,12 @@
     if (!rem || !rem.count) { const why = wdTattoosLeft(s, who) + salonDetails(s, who); return why ? `<div class="wd-foot wd-fixshops">${why}</div>` : ''; }
     const d = draftOf(s.file);
     const on = rem.items.every(i => d.removeItems[`${who}:${i}`]);
-    const kinds = WD_REMOVE_LABELS.filter(([k]) => rem.byKind?.[k]).map(([k, label]) => `${nf.format(rem.byKind[k])} ${label}`).join(', ');
+    const kinds = WD_REMOVE_LABELS.filter(([k]) => rem.byKind?.[k]).map(([k, label]) => `<li><span>${label}</span> <b>${nf.format(rem.byKind[k])}</b></li>`).join('');
     return `<div class="wd-foot wd-fixshops"><div class="row">
         <button class="btn${on ? ' quiet' : ''}" data-act="wd-remove-shops" data-who="${who}">${ic(on ? 'restore' : 'refresh')}${on
           ? `Keep ${whoName(who)}’s hair, make-up and tattoos`
           : `Remove ${whoName(who)}’s hair, make-up and tattoos (${nf.format(rem.count)})`}</button></div>
-        <p class="note">${whoName(who)} has ${esc(kinds)} in this save. A save filled with every hairstyle, make-up or tattoo (for example by “Add everything” in an older version) can stop the game’s barber, salon and tattoo shops working. This takes them all back out so the shops work again; buy the ones you want again in the game. Tested on a PS5 by albi, shadowrx_, Spiker and WWRRRYYYYY: hair and tattoos could be changed in the shops again. ${riskTag('tested')}</p>
+        <ul class="wd-found">${kinds}</ul><p class="note">Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working. This takes them all out, so the shops work again. Then buy the ones you want again in the game. Tested on a PS5 by albi, shadowrx_, Spiker and WWRRRYYYYY: hair and tattoos could be changed in the shops again. ${riskTag('tested')}</p>
         ${rem.unlisted ? `<p class="note">This now also takes out hair, make-up and nail items Save Garage’s list doesn’t name, such as the game’s own story hair, which earlier versions left behind. ${riskTag('experimental')}</p>` : ''}
         ${rem.byKind?.tattoo ? `<p class="note">A tattoo now comes out together with the part of each look that wears it, so it doesn’t stay on once its row is gone. ${riskTag('experimental')}</p>` : ''}
         ${rem.byKind?.piercing ? `<p class="note">Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game. ${riskTag('experimental')}</p>` : ''}
@@ -10852,6 +10937,8 @@
   }
   const TT_FILTERS = [['all', 'All tattoos'], ['owned', 'Owned'], ['worn', 'Worn'], ['not', 'Not owned'], ['picked', 'Picked'],
                       ['game', 'Seen in a game save'], ['retired', 'Not on any parlour’s list']];
+  // 1.71.0: one switch, "Wears it", for a tattoo that is both or neither (every one the game wrote); Owned and Worn apart
+  // only for the odd one an old edit left half done
   function ttList(s, who) {
     const W = S.wd, R = S.items[s.file]?.tattoos, c = R?.characters?.[who], d = draftOf(s.file).tattoos || {};
     const q = (W.ttQ || '').trim().toLowerCase(), f = W.ttF || 'all';
@@ -10880,12 +10967,12 @@
       const tags = [o.way === 'game' ? `<span class="wd-tag wd-tag--game" title="${esc(T('Written exactly as the game writes it in the saves seen. Not tested on a PS5 yet.'))}">The game’s own way</span>`
           : `<span class="wd-tag wd-tag--itemdb" title="${esc(T('No game save seen holds it. Not tested on a PS5 yet.'))}">Experimental</span>`,
         o.retired ? '<span class="wd-tag wd-tag--story">Not on any parlour’s list</span>' : ''].join('');
-      const now = h.owned && h.worn ? 'Has it now' : h.owned ? 'Owned, not worn (a row with no kit)' : h.worn ? 'Worn, not owned' : '';
+      const now = h.owned && h.worn ? 'Has it now' : h.owned ? 'Bought, but it doesn’t show: turn Worn on' : h.worn ? 'Worn, not owned' : '';
       const pick = p ? (ttOp(p) === 'add' ? 'Picked: added when you save' : 'Picked: taken off when you save') : '';
       return `<li class="tt-row${p ? ' on' : ''}"><div class="tt-txt"><span class="nm" data-no-i18n>${esc(ttName(o))}</span>
-          ${o.style ? `<span class="tt-style">${esc(o.style)}</span>` : ''}<span class="sub tt-id" data-no-i18n>${esc(o.id)}</span>
+          ${o.style ? `<span class="tt-style">${esc(o.style)}</span>` : ''}${exp ? `<span class="sub tt-id" data-no-i18n>${esc(o.id)}</span>` : ''}
           ${now ? `<span class="sub">${esc(now)}</span>` : ''}${pick ? `<span class="sub tt-pick">${esc(pick)}</span>` : ''}</div>
-        <span class="tags">${tags}</span><div class="tt-sws">${sw('owned', 'Owned')}${sw('worn', 'Worn')}</div></li>`;
+        <span class="tags">${tags}</span><div class="tt-sws"${exp ? '' : ' data-exp-ask'}>${h.owned === h.worn ? sw('worn', 'Wears it') : sw('owned', 'Owned') + sw('worn', 'Worn')}</div></li>`;
     }).join('');
     const more = mine.length > shown.length ? `<div class="more"><button class="btn small" data-act="wd-tt-more">${esc(`Show more (${nf.format(mine.length - shown.length)} left)`)}</button></div>` : '';
     return `<p class="note tt-count">${esc(`${nf.format(mine.length)} tattoos shown.`)}</p><ul class="wd-list tt-list">${rows}</ul>${more}`;
@@ -10933,19 +11020,19 @@
       const {h, p, show} = ttState(c, d, who, id), k = `${who}:${id}`, o = ttById(R)?.get(id);
       const nm = o ? ttName(o) : (gnLocal(id) || h.name || T('Tattoo with no name'));
       const sw = (mark, label) => `<label class="toggle small tt-sw"><input type="checkbox" role="switch" data-tt="${esc(k)}" data-tt-mark="${mark}" ${show[mark] ? 'checked' : ''} ${p || (show[mark] && exp) ? '' : 'disabled'}><span class="track" aria-hidden="true"></span> ${label}</label>`;
-      const now = h.owned && h.worn ? 'Has it now' : h.owned ? 'Owned, not worn (a row with no kit)' : h.worn ? 'Worn, not owned' : '';
+      const now = h.owned && h.worn ? 'Has it now' : h.owned ? 'Bought, but it doesn’t show: turn Worn on' : h.worn ? 'Worn, not owned' : '';
       const pick = p ? 'Picked: taken off when you save' : '';
       return `<li class="tt-row${p ? ' on' : ''}"><div class="tt-txt"><span class="nm" data-no-i18n>${esc(nm)}</span>
           ${o?.style ? `<span class="tt-style">${esc(o.style)}</span>` : ''}<span class="sub tt-id" data-no-i18n>${esc(id)}</span>
           ${now ? `<span class="sub">${esc(now)}</span>` : ''}${pick ? `<span class="sub tt-pick">${esc(pick)}</span>` : ''}</div>
-        <span class="tags"><span class="wd-tag wd-tag--itemdb">Can only be taken off</span></span><div class="tt-sws">${sw('owned', 'Owned')}${sw('worn', 'Worn')}</div></li>`;
+        <span class="tags"><span class="wd-tag wd-tag--itemdb">Can only be taken off</span></span><div class="tt-sws"${exp ? '' : ' data-exp-ask'}>${h.owned === h.worn ? sw('worn', 'Wears it') : sw('owned', 'Owned') + sw('worn', 'Worn')}</div></li>`;
     }).join('');
     return `<h4 class="tt-other-head">${esc(who === 'jason' ? 'Not from Jason’s parlours' : 'Not from Lucia’s parlours')}</h4><ul class="wd-list tt-list tt-other">${rows}</ul>`;
   }
   function ttMain(s, who) {
     const R = S.items[s.file]?.tattoos, W = S.wd;
     const intro = wd3Intro('palette', `Give ${whoName(who)} any tattoo the tattoo parlours sell, or take one off.`);
-    const how = wd3Fold('tt-how', 'How it works', `<p>The game writes a tattoo in two places: it is owned (a row in the inventory) and worn (in each of the character’s looks). Every save the game wrote has both or neither, so these switches move together: turning one on adds both, turning one off takes both out. A tattoo Save Garage’s “Add everything” added before 1.50.0 has only the row, which can stop the tattoo parlour working; turning Worn on adds the missing part.</p>
+    const how = wd3Fold('tt-how', 'How it works', `<p>The game writes a tattoo in two places: it is owned (a row in the inventory) and worn (in each of the character’s looks). Every save the game wrote has both or neither, so the switch does both: on adds both, off takes both out. A tattoo Save Garage’s “Add everything” added before 1.50.0 has only the row, which can stop the tattoo parlour working; turning Worn on adds the missing part.</p>
         <p>Each character has their own tattoos: Lucia’s parlours and Jason’s sell different ones, and a tattoo of the other character’s isn’t offered. Tattoos marked “The game’s own way” were seen in saves the game wrote, and are written exactly as the game writes them. The others are written the same way, but no save the game wrote has them yet, so they are experimental, and so is taking a tattoo off. None of this has been tested on a PS5 yet, so keep a backup of your save.</p>
         <p>The game’s files don’t say where on the body a tattoo goes, and have no pictures of them, so the list is by name.</p>
         <p>After loading the save, check that the tattoo shows, then save in the game, load again and open a tattoo parlour once to check it still works.</p>`);
@@ -10968,7 +11055,7 @@
       <p class="note">${esc(`${whoName(who)} has ${nf.format(owned)} of ${nf.format(ttOffered(s.file, who))} tattoos.`)}</p>${c.other?.length ? `<p class="note">${esc(`${nf.format(c.other.length)} more aren’t from ${whoName(who)}’s parlours: they are listed at the end, and can only be taken off.`)}</p>` : ''}
       ${manyNote}
       ${rowsOnly ? `<div class="callout info"><div>${esc(`${nf.format(rowsOnly)} owned tattoos aren’t worn: an older edit added them without the part the game wears, which can stop the tattoo parlour working. Turn Worn on to add it, or Owned off to take them out.`)}</div></div>` : ''}
-      ${wdExp() ? '' : `<p class="note">Tattoos not seen in a game save, and taking a tattoo off, are experimental options. ${esc(WD_EXP_GO)}</p>`}`;
+      ${wdExp() ? '' : wdExpLine('Some tattoos, and taking a tattoo off, are not fully tested yet, so they are switched off.')}`;
     // EXPCODES' FORK: one click for every parlour tattoo (owned + worn), and the "only taken off" ones worn too where they are owned
     const missing = (R.offer || []).filter(o => o.who === who && !ttState(c, draftOf(s.file).tattoos || {}, who, o.id).show.worn).length;
     const picked = Object.values(draftOf(s.file).tattoos || {}).filter(p => p.owner === who).length;
@@ -11054,7 +11141,7 @@
   // people of NPC swap wear, once each, with the person's face, what kind and how long it is, and a dot per hair colour it is
   // worn in (GET /api/charlooks/hairs, engine/npchairs.py). It is the Barber's pill NPC hairstyles; NPC swap leads here. Use
   // this hair is NPC swap's Only the hair ('ns-use', data-one="hair"): the pick, its Review line and what is written are its own.
-  const NH_N = {lucia: 209, jason: 240};             // how many there are, for the pill before they are read (tests/test_npchairs_170.py)
+  const NH_N = {lucia: 209, jason: 246};             // how many there are, for the pill before they are read (tests/test_npchairs_170.py)
   const NH = {data: null, busy: false, failed: false}, NH_PAGE = 24;
   const NH_KIND = {afro: 'Afro', afropuff: 'Afro puff', bob: 'Bob', bouffant: 'Bouffant', boxbraid: 'Box braids', bun: 'Bun', buzzcut: 'Buzz cut', caesar: 'Caesar cut', combover: 'Comb over',
     cornrows: 'Cornrows', crew: 'Crew cut', curtains: 'Curtains', dreadlocks: 'Dreadlocks', dutchbraid: 'Dutch braid', eartuck: 'Ear tuck', fingerwave: 'Finger waves', flattop: 'Flat top', flow: 'Flow',
@@ -11119,7 +11206,7 @@
         <div class="sh-acts nh-acts">${act}</div></li>`;
     };
     return `<p class="note">${riskTag('experimental')} <span>${esc(who === 'jason' ? 'Pick a hairstyle and Jason wears it in that person’s colour. His face, body and clothes stay his own.' : 'Pick a hairstyle and Lucia wears it in that person’s colour. Her face, body and clothes stay her own.')}</span> <span>${esc('The dots are the colours it is worn in.')}</span></p>
-      ${on ? '' : `<p class="ns-off">${sign('caution')}<span>${esc('Turn on Experimental options at the top of this page first.')}</span></p>`}
+      ${on ? '' : wdExpLine()}
       ${pick?.restore || pick?.preset === 'own' ? `<p class="ns-off">${sign('caution')}<span>${esc('The own look is picked to go back. Remove that pick in NPC swap first.')}</span></p>` : ''}
       ${tools}<p class="note" role="status">${esc(all.length === 1 ? '1 hairstyle' : `${nf.format(all.length)} hairstyles`)}</p>
       <ul class="sh-grid nh-grid" aria-label="${esc(T('NPC hairstyles'))}">${shown.map(card).join('')}</ul>
@@ -11236,7 +11323,7 @@
         : 'Load a save the game wrote after the prologue, then try again.')})
       + (c.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '');
     const d = draftOf(s.file), on = wdExp() || !!bbCount(d.barber);
-    const head = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
+    const head = `<div class="bb-head">${riskTag('experimental')}${on ? '' : wdExpLine()}</div>`;
     const rows = Object.entries(c.rows || {}).filter(([, v]) => v.length > 1);
     const several = rows.length ? `<div class="callout danger">${esc(who === 'jason' ? 'Jason has more than one row for a hair item, which only an edited save has. A barber pick there is refused: use “Remove Jason’s hair, make-up and tattoos” under Tools & hair first.' : 'Lucia has more than one row for a hair item, which only an edited save has. A barber pick there is refused: use “Remove Lucia’s hair, make-up and tattoos” under Tools & hair first.')}</div>` : '';
     const skipped = c.skipped?.length ? `<p class="note">${esc(c.skipped.length === 1 ? 'One look isn’t stored the way the game writes it, so it is left as it is. The others are changed.' : `${nf.format(c.skipped.length)} looks aren’t stored the way the game writes them, so they are left as they are. The others are changed.`)}</p>` : '';
@@ -11322,9 +11409,9 @@
     if (!c || c.problem) return intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s nails can’t be read in this save' : 'Lucia’s nails can’t be read in this save',
       what: esc(ERR.save_layout_changed), fix: esc('Load a save the game wrote, then try again.')});
     const d = draftOf(s.file), on = wdExp() || !!nlCount(d.nails);
-    const head = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
+    const head = `<div class="bb-head">${riskTag('experimental')}${on ? '' : wdExpLine()}</div>`;
     const any = NL_KINDS.some(k => (c.kinds?.[k]?.count || 0) > 0);
-    if (!any) return intro + how + head + `<p class="note">${esc(`${whoName(who)} has no nail polish in this save: natural, unpolished nails already. Buy a manicure at the salon in the game to change them.`)}</p>`;
+    if (!any) return intro + how + head + `<p class="note">There is no nail polish in this save yet. Buy a manicure at the salon in the game first.</p>`;
     return intro + how + head + NL_KINDS.map(k => nlSection(s, who, k, R, c, on)).join('')
       + `<p class="note">${esc('After loading the save, check the nails, save in the game, load again, and visit the salon once to check it still works.')}</p>`;
   }
@@ -11400,7 +11487,7 @@
     const intro = wd3Intro('user', 'Change the eye colour each character wears. A short list is offered: each character’s own eyes, so a colour can always be put back, and the blue the community confirmed on a PS5 for Lucia.');
     if (!R || !c) return intro + `<div class="callout">${esc('The eye colour can’t be read in this save.')}</div>`;
     const d = draftOf(s.file), on = wdExp() || !!eyeCount(d.eyeColour);
-    const head = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
+    const head = `<div class="bb-head">${riskTag('experimental')}${on ? '' : wdExpLine()}</div>`;
     if (!c.on) return intro + head + `<p class="note">${esc('No eye colour to change on this character in this save.')}</p>`;
     return intro + head + eyeSection(s, who, R, c, on)
       + `<p class="note">${esc('Eye colour is experimental and not tested on a console in Save Garage yet, so it may not show in the game. Keep a backup of your save.')}</p>`;
@@ -11512,7 +11599,7 @@
     const mine = `<p class="note mc-mine">${esc(T(MC_MINE))}</p>`;
     if (!exp) {                                   // Experimental off: one line, and the picks already staged (to take back)
       const st = mcStaged(s, who), o = d.mmChar?.[who === 'jason' ? 'lucia' : 'jason'], other = Object.keys(o?.add || {}).length + Object.keys(o?.drop || {}).length;
-      return `<div class="mc is-standalone">${head}<p class="note">${esc(MC_OFF)} ${esc(WD_EXP_GO)}</p>${has ? warn : ''}
+      return `<div class="mc is-standalone">${head}${wdExpLine(MC_OFF)}${has ? warn : ''}
         ${st.add.length ? `<div class="mm-oncar"><ul class="mm-chips">${st.add.join('')}</ul></div>` : ''}${st.drop.length ? `<div class="mm-oncar"><ul class="mm-chips">${st.drop.join('')}</ul></div>` : ''}${st.model}
         ${other ? `<p class="note">${esc(who === 'jason' ? 'Picks for Lucia are staged too: switch to Lucia to see them.' : 'Picks for Jason are staged too: switch to Jason to see them.')}</p>` : ''}</div>`;
     }
@@ -11842,7 +11929,7 @@
     const parts = full.reduce((n, c) => n + (c.partsLeft ?? (c.kitsFull ? 0 : c.leftOut || 0)), 0);
     return `<div class="callout warn gun-full" role="note">${sign('caution')}<div>${kits.length ? `<p><span>${esc(T('Not added, the gun already has as many versions as the game keeps on it:'))}</span>
       <span class="mg3-names" data-no-i18n>${esc(kits.join('; '))}</span></p>` : ''}${parts ? `<p>${esc(T(parts === 1 ? '1 gun part wasn’t added: its gun already holds as many parts as the game keeps.' : `${parts} gun parts weren’t added: their gun already holds as many parts as the game keeps.`))}</p>` : ''}
-      <p>${esc(T('To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.'))}</p></div></div>`;
+      <p>${esc(T('To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Clothes and outfits, Weapon parts, What this gun has in this save.'))}</p></div></div>`;
   }
   const CL_TIPS = ['Load the save as Jason, then switch to Lucia.', 'If the look doesn’t show, load the save a second time.',
     'Another save slot may keep the look until you load that slot again.'];
@@ -12395,7 +12482,7 @@
     if (!R || !c) return body + intro + `<div class="callout">${esc('Character looks can’t read this save.')}</div></section>`;
     if (c.problem) return body + intro + how + clProblemCard(who, c, s.file) + '</section>';
     const d = draftOf(s.file), pick = clEdit(d.charLooks)[who], on = wdExp() || !!pick;
-    const gate = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
+    const gate = `<div class="bb-head">${riskTag('experimental')}${on ? '' : wdExpLine()}</div>`;
     const list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
     // 1.60.0 (npcnow, GitHub #337): the look in the save as last written (clNowOf), and a pick not saved yet said so
     const cw = clNowOf(s, R, who), named = cw && list.find(p => p.id === cw.now);
@@ -12571,25 +12658,6 @@
     if (slider) requestAnimationFrame(() => {
       if (slider.matches('.bs-view :focus-visible')) slider.scrollIntoView({block: 'nearest'});
     });
-  }
-  // 1.57.0 (wardrobeux): "Play as another character", a card at the top of Clothing & style and the Barber that leads to
-  // Character looks (and the player model swap), which sat at the end of the Barber where few found them. Names the
-  // characters on offer (Vicki, Mandy...) as the game does. where: 'clothing' or 'barber'
-  function clPromo(s, who, where) {
-    const R = S.items[s.file]?.charLooks;
-    if (!R?.characters) return '';
-    const list = (R.presets?.[who] || []).filter(p => p.id !== 'own'), pick = clEdit(draftOf(s.file).charLooks)[who];
-    const names = list.slice(0, 6).map(p => `<li class="cl-promo-who${pick?.preset === p.id ? ' is-on' : ''}"><span class="cl-promo-av" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span><span data-no-i18n>${esc(p.name)}</span></li>`).join('')
-      + (list.length > 6 ? `<li class="cl-promo-who is-more"><span>${esc(T(`${nf.format(list.length - 6)} more`))}</span></li>` : '');
-    const line = who === 'jason' ? 'Put another man’s face, hair and body on Jason, from the game’s own data for that character, and put Jason’s own look back.'
-      : 'Put another character’s face, hair and body on Lucia, such as Vicki or Mandy, from the game’s own data for that character, and put Lucia’s own look back.';
-    return `<section class="cl-promo" aria-labelledby="cl-promo-h"><div class="cl-promo-head"><span class="cl-promo-ic" aria-hidden="true">${ic('user')}</span>
-        <h3 id="cl-promo-h">Play as another character</h3>${riskTag('experimental')}</div>
-      <p class="cl-promo-t">${esc(line)}</p>
-      ${names ? `<ul class="cl-promo-list" aria-label="${esc(T('Character looks'))}">${names}</ul>` : ''}
-      <p class="note cl-promo-warn">${esc('Experimental, not tested on a PS5.')} ${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</p>
-      <div class="row"><button type="button" class="btn small primary" data-act="ns-open" data-who="${who}">${ic('user')}<span>${esc('Open NPC swap')}</span>${ic('chevron-right', 1)}</button>
-        <button type="button" class="btn small quiet" data-act="ns-open" data-who="${who}" data-adv="1">${ic('wrench')}<span>${esc('Player model swap')}</span></button></div></section>`;
   }
   function onCharLooksPart(el) {
     const s = slotOf(S.slot), who = el.dataset.who, p = el.dataset.clPart;
@@ -12979,7 +13047,7 @@
     return `<details class="group ns-hash ns-fold" id="ns-hash" data-keep="nsHashFold" ${open || S.keep.nsHashFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-hash-h">${esc('Custom hash')}</h3>${riskTag('experimental')}</summary>
         <div class="ns-fold-body"><p class="note">${esc(who === 'jason' ? 'Put any hash on a part of Jason’s look: his face, hair, brows, beard, make-up, skin tone, a tattoo, or a piece of the outfit he wears.' : 'Put any hash on a part of Lucia’s look: her face, hair, brows, make-up, skin tone, a tattoo, or a piece of the outfit she wears.')}</p>
         <div class="callout danger ah-warn" role="note"><p><strong>${esc(AH_WARN_H)}</strong></p><p>${esc(AH_WARN)}</p><p>${esc(AH_BACKUP[who])}</p></div>
-        ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page to add a custom hash.')}</p>`}
+        ${on ? '' : wdExpLine()}
         ${form}${part === 'skin' ? `<p class="note">${esc(TONE_ORDER)}</p>` : ''}<p class="note">${esc(NS_ROOM)}</p>${ahResult(who, A, on)}${picked}${inSave}${after}</div></details>`;
   }
   // 1.69.0 (GitHub #788: "Can't find how to add body piercing"): Lucia's body piercings by name, without looking up
@@ -12993,7 +13061,7 @@
     const now = mine || saved;
     return `<details class="group ns-hash ns-fold ns-pierce" id="ns-pierce-box" data-keep="nsPierceFold" ${now || S.keep.nsPierceFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-pierce-h">${esc('Body piercings')}</h3>${riskTag('experimental')}</summary>
         <div class="ns-fold-body"><p class="note">${esc('Nipple and navel piercings for Lucia. Clothes can cover them. They don’t show for every player, and nobody has confirmed them on a PS5 yet.')}</p>
-        ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page first.')}</p>`}
+        ${on ? '' : wdExpLine()}
         <div class="ah-form"><label class="ah-f"><span>${esc('Piercings')}</span><select id="ns-pierce" data-ns-pierce data-no-i18n ${on ? '' : 'disabled'}>${opts}</select></label>
         <button type="button" class="btn small primary" data-act="ns-pierce-add" data-who="${who}" ${on ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add these piercings')}</span></button>
         ${mine ? `<button type="button" class="btn small quiet" data-act="ns-ah-x" data-who="${who}" data-i="${i}" ${on ? '' : 'disabled'}>${esc('Remove')}</button>` : ''}</div>
@@ -13022,7 +13090,7 @@
     const any = NAIL_PARTS.some(p => of(pick?.custom, p) || of(saved, p));
     return `<details class="group ns-hash ns-fold ns-nails" id="ns-nails-box" data-keep="nsNailsFold" ${any || S.keep.nsNailsFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-nails-h">${esc('Nails')}</h3>${riskTag('ps5Player')}</summary>
         <div class="ns-fold-body"><p class="note">${esc('Fingernails and toenails of other characters, for Lucia.')} ${esc('Each one is listed by who wears it in the game.')}</p>
-        ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page first.')}</p>`}
+        ${on ? '' : wdExpLine()}
         ${NAIL_PARTS.map(box).join('')}
         <div class="row"><button type="button" class="btn small primary" data-act="ns-nails-add" data-who="${who}" ${on ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add these nails')}</span></button></div>
         <p class="note">${esc('They showed for one player on a PS5.')} ${esc('If you don’t see them, load the save a second time.')} ${esc('Shoes and socks can cover the toenails.')}</p></div></details>`;
@@ -13043,7 +13111,7 @@
     const btn = ([k, rgb], n) => `<button type="button" class="ns-tone${k === own ? ' is-own' : ''}" style="--tone:#${rgb}" data-act="ns-tone" data-who="${who}" data-kit="${k}" aria-pressed="${now?.hash === k}" aria-label="${esc(T(`Skin tone ${n + 1} of ${tones.length}, lightest first`))}${k === own ? ', ' + esc(T(TONE_OWN_SAY[who])) : ''}" ${on ? '' : 'disabled'}></button>`;
     return `<details class="group ns-hash ns-fold ns-tones" id="ns-tone-box" data-keep="nsToneFold" ${now || S.keep.nsToneFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-tone-h">${esc('Skin tone')}</h3>${riskTag('experimental')}</summary>
         <div class="ns-fold-body"><p class="note">${esc(TONE_NOTE[who])}</p>
-        ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page first.')}</p>`}
+        ${on ? '' : wdExpLine()}
         <div class="ns-tone-grid" role="group" aria-labelledby="ns-tone-h">${tones.map(btn).join('')}</div>
         ${tones.some(t => t[0] === own) ? `<p class="note ns-tone-own"><span class="ns-tone-dot" aria-hidden="true"></span><span>${esc(TONE_OWN_SAY[who])}</span></p>` : ''}
         ${now ? `<div class="row ns-tone-now" role="status">${bg(now.hash) ? `<span class="ns-tone-chip" style="--tone:#${bg(now.hash)}" aria-hidden="true"></span>` : ''}<span>${esc(mine ? 'Picked, written when you save' : 'In the save')}</span>
@@ -13086,7 +13154,7 @@
         <div class="ns-fold-body"><div class="callout warn" role="note"><strong>${esc('Experimental, not tested on a PS5 yet.')}</strong> <span>${esc(ADDC_NOTE)}</span></div>
         <p class="note">${esc(ADDC_CLOTHES)}</p>
         <p class="note">${esc(ADDC_SESSION)}</p>
-        ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page to add a character.')}</p>`}
+        ${on ? '' : wdExpLine()}
         <form class="addc-form" data-addc-form data-who="${who}">
           <label class="addc-f"><span>${esc('Paste the character’s code')}</span><textarea class="ip addc-text" data-addc-text data-who="${who}" rows="5" spellcheck="false" autocomplete="off" placeholder="${esc(ADDC_PH)}" ${on ? '' : 'disabled'}>${esc(A.text || '')}</textarea></label>
           <label class="addc-f"><span>${esc('Name (optional)')}</span><input type="text" class="ip" data-addc-name data-who="${who}" value="${esc(A.name || '')}" maxlength="80" spellcheck="false" autocomplete="off" placeholder="${esc(T('A name for the list'))}" ${on ? '' : 'disabled'}></label>
@@ -13189,10 +13257,10 @@
     const picked = paPicked(s.file);
     return `<section class="pa-card${picked ? ' is-on' : ''}" aria-labelledby="pa-card-h">
         <ul class="pa-faces" role="list" aria-label="${esc(T('Characters you can play as'))}">${list.map(([id, name]) => `<li class="pa-face">${paAv(id, name)}<span class="pa-face-n" data-no-i18n>${esc(name)}</span></li>`).join('')}</ul>
-        <div class="pa-card-txt"><p class="pa-card-k">${ic('user')}<span>NPC swap</span><span class="tag" data-count="npcswap"></span></p><h3 class="pa-card-h" id="pa-card-h"><span>Play as Mandy, Vicki and more</span>${expMark()}</h3>
-          <p class="pa-card-d" id="pa-card-d">Give Lucia or Jason another character’s face, hair and body: Mandy, Vicki and the game’s other people. Keep a backup of your save.</p>
+        <div class="pa-card-txt"><p class="pa-card-k">${ic('user')}<span>NPC swap</span><span class="tag" data-count="npcswap"></span></p><h3 class="pa-card-h" id="pa-card-h"><span>Play as somebody else: Mandy, Vicki and more</span>${expMark()}</h3>
+          <p class="pa-card-d" id="pa-card-d">Lucia or Jason gets the face, hair and body of another person in the game.</p>
           ${picked ? `<p class="pa-card-s">${ic('check')}<span>${esc(picked)}</span></p>` : ''}</div>
-        <button type="button" class="btn primary pa-card-go" id="task-npcswap" data-act="tab" data-tab="npcswap" aria-describedby="pa-card-d">${ic('user')}<span>${picked ? 'Change or undo' : 'Choose a character'}</span>${ic('chevron-right', 1)}</button></section>`;
+        <button type="button" class="btn pa-card-go" id="task-npcswap" data-act="tab" data-tab="npcswap" aria-describedby="pa-card-d">${ic('user')}<span>${picked ? 'Change or undo' : 'Choose a character'}</span>${ic('chevron-right', 1)}</button></section>`;
   }
   // from Find a feature, Help, the Experimental options list and the old places: NPC swap ('pa-go' with the place
   // Character looks or the model swap named)
@@ -13448,7 +13516,7 @@
     return Object.entries(ndEdit(x)).map(([who, v]) => ({label: T(`${whoName(who)}: clothes worn now over the NPC look`), plain: T('Experimental, not tested on a PS5 yet'), value: '', newValue: v.kits.length}));
   }
 
-  // ---- Experimental options: one switch at the top of Wardrobe and gear (kept in this browser) shows the wardrobe's
+  // ---- Experimental options: one switch at the top of Clothes and outfits (kept in this browser) shows the wardrobe's
   // options a PS5 hasn't confirmed, with what each can do. Each keeps its own scope (the override is per outfit); off,
   // they are hidden unless already on in the draft, so nothing staged ever disappears from view.
   const WD_EXP = 'sg-wardrobe-experimental';
@@ -13456,14 +13524,38 @@
     if (S.wd.exp == null) { try { S.wd.exp = localStorage.getItem(WD_EXP) === '1'; } catch { S.wd.exp = false; } }
     return S.wd.exp;
   }
-  const WD_EXP_GO = 'Turn on Experimental options at the top of Wardrobe and gear to use it.';
+  const WD_EXP_GO = 'Turn on Experimental options at the top of Clothes and outfits to use it.';
+  // 1.71.0: the switch was a gate far from the thing pressed: a first-time player pressed a greyed hairstyle, nothing
+  // happened, and that was that. Now the line has its own button, and a greyed choice inside [data-exp-ask] asks once,
+  // right there, turns the options on and does what was pressed
+  const WD_EXP_ASK = 'Nobody has tested this on every console yet. It can make the game hide an outfit or drop a piece of clothing, so keep a copy of your save.\n\nTurn on Experimental options and use it?';
+  const wdExpLine = (line = 'This is not fully tested yet, so it is switched off.') => `<p class="note wd-exp-line"><span>${esc(line)}</span> <button type="button" class="btn small" data-act="wd-exp-on">Turn it on</button></p>`;
+  function wdExpSet() { S.wd.exp = true; try { localStorage.setItem(WD_EXP, '1'); } catch { /* this page only */ } }
+  // the 3D Wardrobe's own way to ask (host.expAsk): true once the options are on
+  function wdExpAsk() { if (!wdExp() && confirm(T(WD_EXP_ASK))) wdExpSet(); return wdExp(); }
+  function wdExpTurnOn() {
+    wdExpSet();
+    S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+  }
+  document.addEventListener('click', e => {
+    const zone = wdExp() ? null : e.target.closest?.('[data-exp-ask]');
+    if (!zone || e.target.closest('button:enabled, a, summary, input:enabled, select')) return;
+    const b = [...zone.querySelectorAll('button:disabled, input:disabled')].find(x => [...(x.labels || []), x].some(y => { const q = y.getBoundingClientRect(); return q.width && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom; }));
+    if (!b) return;
+    e.preventDefault();
+    if (!confirm(T(WD_EXP_ASK))) return;
+    const same = b.id ? '#' + CSS.escape(b.id) : b.tagName.toLowerCase() + Object.entries(b.dataset).filter(([k]) => k !== 'html').map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('') + (b.name ? `[name="${CSS.escape(b.name)}"]` : '') + (b.type === 'radio' ? `[value="${CSS.escape(b.value)}"]` : '');
+    wdExpTurnOn();
+    const again = main.querySelector(same);
+    if (again && !again.disabled) again.click();
+  });
   function wdExpPanel() {
     const on = wdExp(), go = (sub, label) => `<button type="button" class="link" data-act="wd-sub" data-sub="${sub}">${esc(label)}</button>`;
     // 1.53.1: the bar of the Garage's and the Guns' switch (.ga-exp-top), at the top of the section, lit when on
     return `<div class="ga-exp-top wd-exp-top${on ? ' is-on' : ''}">
       <label class="toggle exp-switch"><input type="checkbox" role="switch" data-wd-exp aria-describedby="wd-exp-help" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental options</strong></label>
       <p class="note${on ? ' warn' : ''}" id="wd-exp-help">Shows extra options that haven’t been tested on a PS5 yet. They can make the game hide an outfit or drop a piece of clothing, so keep a backup of your save.</p>
-      ${on ? `<ul class="wd-exp-list">
+      ${on ? `<details class="wd3-fold" data-keep="wdExpList" ${S.keep.wdExpList ? 'open' : ''}><summary>${ic('chevron-down')}<span>What this turns on</span></summary><ul class="wd-exp-list">
         <li><span>Save clothes the game hasn’t given the character, one outfit at a time:</span> ${go('editor', 'Outfit editor')} <span>(Advanced options)</span></li>
         <li><span>Save pieces marked “Not tested yet”, worn an untested way:</span> ${go('editor', 'Outfit editor')} <span>(Advanced options)</span></li>
         <li><span>Save untested ways of wearing a piece, and untested outfit names:</span> ${go('editor', 'Outfit editor')} <span>(Advanced options)</span></li>
@@ -13475,7 +13567,7 @@
         <li><span>Play as Mandy, Vicki, Sexyy Red or Valentina: Lucia takes on their face, hair, body and clothes:</span> <button type="button" class="link" data-act="pa-open">Play as another character</button></li>
         <li><span>Put another character’s face, hair and body on Lucia or Jason, or swap the player model:</span> <button type="button" class="link" data-act="ns-open">NPC swap</button></li>
         <li><span>Put any look piece on a character, or swap the player model:</span> ${go('tools', 'Tools & hair')} <span>(Character glitches)</span></li>
-        <li><span>Add guns a character doesn’t have (they go to the car’s trunk):</span> ${go('weapons', 'Weapons & gear')}</li></ul>` : ''}
+        <li><span>Add guns a character doesn’t have (they go to the car’s trunk):</span> ${go('weapons', 'Weapons & gear')}</li></ul></details>` : ''}
     </div>`;
   }
 
@@ -13665,10 +13757,10 @@
     const more = total > lim ? `<div class="row"><button type="button" class="btn small quiet" data-act="ns-more" data-who="${who}">${esc(`Show more (${nf.format(total - lim)} left)`)}</button></div>` : '';
     const hairs = `<p class="ns-hairs"><span>${esc(who === 'jason' ? 'Only want a hairstyle for Jason?' : 'Only want a hairstyle for Lucia?')}</span> <button type="button" class="btn small" data-act="nh-open" data-who="${who}">${ic('scissors')}<span>${esc('See all NPC hairstyles')}</span></button></p>`;
     return tools + hairs + `<p class="note ns-count" role="status">${esc(`${nf.format(total)} characters`)}</p>`
-      + (on || !page.length ? '' : `<p class="ns-off">${sign('caution')}<span>${esc('Turn on Experimental options at the top of this page first.')}</span></p>`)   // 1.70.0: why Select is greyed out
+      + (on || !page.length ? '' : wdExpLine('Changing who you play as is still new, so it is switched off at first.'))   // 1.70.0: why Select is greyed out
       + (nsIsCode(q) ? `<div class="callout info bs-link" role="note"><span>${esc(NS_CODE)}</span> <button type="button" class="btn small primary" data-act="ns-code" data-who="${who}">${esc('Put it in Add a character')}</button></div>` : '')
       + npcfNote(page)
-      + (page.length ? `<div class="ns-cards" aria-label="${esc(T('Characters you can play as'))}" role="region">${html}</div>` : nsIsCode(q) ? '' : `<p class="note">${esc(empty)}</p>`) + more;
+      + (page.length ? `<div class="ns-cards" data-exp-ask aria-label="${esc(T('Characters you can play as'))}" role="region">${html}</div>` : nsIsCode(q) ? '' : `<p class="note">${esc(empty)}</p>`) + more;
   }
   // Advanced: the player model swap, Character glitches' own controls, behind the same Experimental gate
   function nsAdvanced(s, who) {
@@ -13680,12 +13772,12 @@
     const warn = `<p class="callout warn mc-warn">${esc(T(MC_WARN))}</p>`;   // Character glitches' own warning
     const lead = `<p class="note">${esc('Changes the model the save loads the player in as, in place of the looks above. It is not a look: the game may not show it at all.')}</p>`;
     let body;
-    if (!wdExp()) body = `<p class="note">${esc(WD_EXP_GO)}</p>${st.model}`;
+    if (!wdExp()) body = `${wdExpLine()}${st.model}`;
     else {
       if ((!R || MC.ref[f] !== s.applied) && !MC.busy[f]) setTimeout(() => mcLoad(s));
       body = !R ? loading('Reading this save…') : R.error && !R.characters ? `<p class="note">Can’t read the characters in this save. <span data-no-i18n>(${esc(R.error)})</span></p>` : mcModelSwap(s, R, st);
     }
-    const more = `<p class="note"><span>${esc('More character glitches, any look piece, NPC hair and tattoos, are in Wardrobe and gear, Tools & hair.')}</span> <button type="button" class="link" data-act="ns-tools" data-who="${who}">${esc('Open Tools & hair')}</button></p>`;
+    const more = `<p class="note"><span>${esc('More character glitches, any look piece, NPC hair and tattoos, are in Clothes and outfits, Tools & hair.')}</span> <button type="button" class="link" data-act="ns-tools" data-who="${who}">${esc('Open Tools & hair')}</button></p>`;
     return `<details class="group ns-adv ns-fold${on ? ' is-on' : ''}" id="ns-adv" data-keep="nsAdvFold" ${on || S.keep.nsAdvFold ? 'open' : ''}>${head}<div class="ns-fold-body">${warn}${lead}${body}${more}</div></details>`;
   }
   // Custom hash's part and slot pickers, its box and its form (the rest is with Character looks, nsHashHtml)
@@ -13778,7 +13870,7 @@
         <div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${esc(T('Search outfits by character, like “Mandy”'))}" aria-label="${esc(T('Search outfits'))}" value="${esc(q)}" id="ns-wear-q" data-ns-wear-q data-who="${who}" autocomplete="off" spellcheck="false"></span></div>
         <label class="check"><input type="checkbox" id="ns-bare" data-ns-bare data-who="${who}" ${bare ? 'checked' : ''} ${on ? '' : 'disabled'} aria-describedby="ns-bare-n"><span>${esc(NSW_BARE[who])}</span></label>
         <p class="note" id="ns-bare-n">${esc('Nothing leaves the wardrobe. A part of the body the outfit has nothing for keeps what it has on.')}</p>
-        ${on || !rows.length ? '' : `<p class="ns-off">${sign('caution')}<span>${esc('Turn on Experimental options at the top of this page first.')}</span></p>`}
+        ${on || !rows.length ? '' : wdExpLine()}
         ${rows.length ? `<ul class="ns-wear-list" role="list">${rows.slice(0, most).map(o => nsWearRow(o, who, pick, on)).join('')}</ul>` : `<p class="note" role="status">${esc('No outfit matches that search.')}</p>`}
         ${rows.length > most ? `<p class="note">${esc(T(`${nf.format(rows.length - most)} more outfits match. Type more of the name.`))}</p>` : q ? '' : `<p class="note">${esc('Type a name to find any other character’s clothes.')}</p>`}</div></details>`;
   }
@@ -13818,34 +13910,43 @@
     wdRender(true);
     $('[data-ns-bare]')?.focus({preventScroll: true});
   });
+  // 1.71.0: which parts change, folded, with what is ticked on the closed line
+  function nsPartsFold(who, pick, html) {
+    const parts = S.wd.clParts?.[who] || pick?.parts || CL_PARTS;
+    const p0 = pick?.preset ? (S.items[slotOf(S.slot)?.file]?.charLooks?.presets?.[who] || []).find(x => x.id === pick.preset) : null;
+    const names = CL_PARTS.filter(p => parts.includes(p) && (!p0 || (p === 'outfit' ? clCw(p0) || clPieces(p0) : clHasPart(p0, p)))).map(p => T(clPartName(who, p))).join(', ');
+    return `<details class="wd3-fold ns-parts" data-keep="nsParts" ${S.keep.nsParts ? 'open' : ''}><summary>${ic('chevron-down')}<span>${esc('Choose what changes')}</span> <span class="ns-parts-now" data-no-i18n>${esc(names)}</span></summary><div class="wd3-fold-body">${html}</div></details>`;
+  }
   function panelNpcSwap(s) {
     const R = S.items[s.file]?.charLooks, W = S.wd, who = W.who === 'jason' ? 'jason' : 'lucia';
     clMergeCustom(R);                          // 1.65.0 (kerosene-165): this session's added characters, at the front
     npcfLoad();                                // the looks' face pictures (npcfaces), when the assets have them
     const on = wdExp(), c = R?.characters?.[who];
-    const head = `<div class="section-head ns-head"><h2>NPC swap</h2>${riskTag('experimental')}
-        <p class="wd3-lead">${esc('Play as another character: give Lucia or Jason the face, hair and body of Mandy, Vicki or one of the game’s other people. Nothing changes in your save until you save your edits.')}</p></div>`;
+    const head = `<div class="section-head ns-head"><h2>NPC swap</h2>
+        <p class="wd3-lead">${esc('Play as somebody else: Lucia or Jason gets the face, hair and body of Mandy, Vicki or another person from the game. Choose who changes, press Select on a person, then press Save edits.')}</p></div>`;
     // the Experimental options switch (the Wardrobe's own, kept in this browser), and the warning Character looks gives
     const gate = `<div class="ga-exp-top wd-exp-top ns-exp${on ? ' is-on' : ''}"><label class="toggle exp-switch"><input type="checkbox" role="switch" data-wd-exp aria-describedby="ns-exp-help" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental options</strong></label>
-        <p class="note${on ? ' warn' : ''}" id="ns-exp-help">${esc(on ? 'Experimental options are on: you can select a character.' : 'Turn on Experimental options to pick a character. The same switch is at the top of Wardrobe and gear.')}</p></div>`;
-    const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
-    const top = head + gate + warn + clHowFold(R, who);
+        <p class="note${on ? ' warn' : ''}" id="ns-exp-help">${esc(on ? 'On: you can use everything on this page. The same switch is at the top of Clothes and outfits.' : 'Off: Save Garage asks once when you select a person. The same switch is at the top of Clothes and outfits.')}</p></div>`;
+    const warn = `<div class="callout caution"><strong>${esc('Keep a copy of your save.')}</strong> <span>${esc('People marked “Proven on PS5/Xbox” or “Confirmed by players” were seen working in the game. The others haven’t been tried yet: one may show with no face or the wrong skin. You can always put the own look back.')}</span></div>`;
+    // 1.71.0 (a first-time player's walk through the page): who, then the people, and the rest folded or under them. The
+    // red warning stood over people who are proven, and the switch and eight notes stood before the first person
+    const top = head + warn + clHowFold(R, who);
     // 1.67.0 (rd167b): the whole page in one centred column, like the approved Money page (.mx-page)
     const wrap = h => `<div class="ns-page">${h}</div>`;
     if (!R?.characters) return wrap(top + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
     const cw = clNowOf(s, R, who);           // 1.60.0 (npcnow): the warning, as the now line, from the save as last written
     const whoHtml = nsWho(s, R, who) + (cw?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
-    if (!c || c.problem) return wrap(top + whoHtml + clProblemCard(who, c, s.file) + nsAdvanced(s, who));
+    if (!c || c.problem) return wrap(top + whoHtml + clProblemCard(who, c, s.file) + gate + nsAdvanced(s, who));
     const pick = clEdit(draftOf(s.file).charLooks)[who], list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
     const back = clBackHtml(s, who, c, pick, 'ns');
     const pierce = clPierceFixHtml(s, who, c, 'ns');   // 1.62.0 (piercebuy, GitHub #400)
     const pickHtml = `<section class="group ns-pick" aria-labelledby="ns-pick-h"><div class="ns-pick-head"><h3 id="ns-pick-h">${esc(who === 'jason' ? 'Who should Jason look like?' : 'Who should Lucia look like?')}</h3></div>
-        ${back}${pierce}${clPartsHtml(who, list, pick, on || !!pick, c)}${nsWearHtml(who, list, pick, cw?.now, on)}
+        ${back}${pierce}${nsPartsFold(who, pick, clPartsHtml(who, list, pick, on || !!pick, c))}${nsWearHtml(who, list, pick, cw?.now, on)}
         ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
         <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p><p class="cl-revert">${esc(CL_REVERT_NOTE)}</p><p>${esc(CL_REVERT_FIX)}</p></div></section>${nsToneHtml(s, who, R, pick, on)}${nsPierceHtml(s, who, pick, on)}${nsNailsHtml(s, who, R, pick, on)}${nsHashHtml(s, who, c, pick, on)}${nsAddCharHtml(s, who, on)}`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too; 1.62.0: in Body sliders,
     // their own section, with a link here where they were (bsLink)
-    return wrap(top + whoHtml + pickHtml + bsLink(who, c, on || !!pick) + nsAdvanced(s, who));
+    return wrap(top + whoHtml + pickHtml + bsLink(who, c, on || !!pick) + gate + nsAdvanced(s, who));
   }
   // open NPC swap (for a character, or at its Advanced part); on another step it opens the Edit step first
   function nsOpen(who, adv) {
@@ -13909,7 +14010,7 @@
         <p class="wd3-lead">${esc('Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.')}</p></div>`;
     // the Experimental options switch (the Wardrobe's own, kept in this browser), as in NPC swap
     const gate = `<div class="ga-exp-top wd-exp-top ns-exp${on ? ' is-on' : ''}"><label class="toggle exp-switch"><input type="checkbox" role="switch" data-wd-exp aria-describedby="bs-exp-help" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental options</strong></label>
-        <p class="note${on ? ' warn' : ''}" id="bs-exp-help">${esc(on ? 'Experimental options are on: you can use the sliders and body codes.' : 'Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Wardrobe and gear.')}</p></div>`;
+        <p class="note${on ? ' warn' : ''}" id="bs-exp-help">${esc(on ? 'On: you can use the sliders and body codes. The same switch is at the top of Clothes and outfits.' : 'Off: Save Garage asks once when you use a slider or a body code. The same switch is at the top of Clothes and outfits.')}</p></div>`;
     const wrap = h => `<div class="bs-view">${h}</div>`;
     if (!R?.characters) return wrap(head + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
     const whoHtml = nsWho(s, R, who);
@@ -13922,7 +14023,7 @@
     // while the sliders below are dragged; on a narrow screen it falls back to stacking above the sliders as before
     const preview = `<div class="bs-3d"><div class="row bs-3d-head">${b3dButton(who)}</div>${b3dPlace(who)}</div>`;
     const grid = `<div class="bs-grid${S.wd.body3d ? ' is-docked' : ''}">${preview}${card}</div>`;
-    return wrap(head + gate + whoHtml + `<section class="group bs-sec" aria-label="${esc(T('Body sliders'))}">${bsCode(who, on)}${grid}</section>`);
+    return wrap(head + whoHtml + `<section class="group bs-sec" data-exp-ask aria-label="${esc(T('Body sliders'))}">${bsCode(who, on)}${grid}</section>` + gate);
   }
   // open Body sliders (for a character); on another step it opens the Edit step first
   function bsOpen(who) {
@@ -14054,14 +14155,15 @@
     if (!WD_SALON.has(cat)) return '';
     const multi = cat !== 'hair' ? '' : `<div>Only one hairstyle per character is picked in one edit: a new pick replaces the earlier one.</div>
         ${wdExp() || S.wd.hairMulti ? '' : `<p class="note">Picking more than one hairstyle is an experimental option. ${esc(WD_EXP_GO)}</p>`}<label class="toggle small"${wdExp() || S.wd.hairMulti ? '' : ' hidden'}><input type="checkbox" role="switch" data-wd-hairmulti ${S.wd.hairMulti ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Let me pick more than one (the salon may stop working)</label>`;
-    return `<div class="callout danger wd-salon"><div><strong>Picking more than one can stop the salon working.</strong></div>
-        <div>A save with several hairstyles, make-up looks or tattoos added at once can stop the game’s barber, salon and tattoo shops working.</div>
-        <div>For Lucia’s story hairstyles, use Story hairstyles (Lucia) under Tools &amp; hair.</div>
-        ${cat !== 'hair' ? '' : who === 'jason' ? '<div>A hairstyle added here only goes into Jason’s inventory: he doesn’t wear it yet. Pick it at a barber in the game to wear it.</div><div>Beards and beard colours aren’t added here: Jason always has one, and a second one stops the barber changing his beard. Use the Barber.</div>'
-          : '<div>A hairstyle added here only goes into Lucia’s inventory: she doesn’t wear it yet. Pick it at a salon in the game to wear it, or use Story hairstyles (Lucia) for a story style.</div>'}
-        ${cat !== 'hair' ? '' : `<div>${esc(WD_HAIR_ROW[who === 'jason' ? 'jason' : 'lucia'])}</div>`}
-        <div>${who === 'jason' ? 'If a shop has stopped working, use “Remove Jason’s hair, make-up and tattoos” under Tools &amp; hair.' : 'If a shop has stopped working, use “Remove Lucia’s hair, make-up and tattoos” under Tools &amp; hair.'}</div>
-        ${cat === 'hair' ? '<div>To change the hair a character wears, use the Barber.</div>' : ''}
+    const J = who === 'jason';
+    return `<div class="callout danger wd-salon"><div><strong>Add only one here at a time.</strong></div>
+        <div>Several at once can stop the barber, the salon and the tattoo shops working in the game.</div>
+        ${cat !== 'hair' ? '' : J ? '<div>A hairstyle from this list only goes into Jason’s inventory, he doesn’t wear it yet. To change the hair he wears, use the Barber.</div>'
+          : '<div>A hairstyle from this list only goes into Lucia’s inventory, she doesn’t wear it yet. To change the hair she wears, use the Barber.</div>'}
+        <details class="sb-fold"><summary>More about this</summary><div>
+        ${cat !== 'hair' ? '' : J ? '<div>Beards and beard colours aren’t added here: Jason always has one, and a second one stops the barber changing his beard. Use the Barber.</div>' : '<div>For Lucia’s story hairstyles, use Story hairstyles (Lucia) under Tools &amp; hair.</div>'}
+        ${cat !== 'hair' ? '' : `<div>${esc(WD_HAIR_ROW[J ? 'jason' : 'lucia'])}</div>`}
+        <div>${J ? 'If a shop has stopped working, use “Remove Jason’s hair, make-up and tattoos” under Tools &amp; hair.' : 'If a shop has stopped working, use “Remove Lucia’s hair, make-up and tattoos” under Tools &amp; hair.'}</div></div></details>
         <div class="row">${cat === 'hair' ? `<button type="button" class="btn small quiet" data-act="wd-sub" data-sub="barber">${ic('scissors')}Barber</button>` : ''}<button type="button" class="btn small quiet" data-act="wd-sub" data-sub="tools">${ic('wrench')}Tools &amp; hair</button></div>${multi}</div>`;
   }
   // the character's hair picks other than `keep` taken out (the one-per-edit limit); how many were
@@ -14166,7 +14268,7 @@
         <button type="button" class="ga-vbtn" data-act="wd-view" data-value="list" aria-pressed="${W.view === 'list'}">${ic('list')}List</button></div>` : '';
     const tools = `${picker}${cat === 'gear' ? ggPanel(s, who, W.gun) : ''}${partBar}<div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="${GG3_CATS.has(cat) ? 'Search all clothes, like “pink ski mask”' : 'Search this category'}" aria-label="Search items" value="${esc(W.q)}" data-wd-q><kbd class="kbd" data-no-i18n aria-hidden="true">/</kbd></span>
       ${viewSwitch}
-      <div class="row"><button class="btn small${S.wd.sub === 'clothing' ? '' : ' primary'}" data-act="wd-all" ${addAllN && addAllPicked < addAllN && (cat !== 'hair' || W.hairMulti) ? '' : 'disabled'}>Add all in this category</button>
+      <div class="row">${WD_SALON.has(cat) && !(cat === 'hair' && W.hairMulti) ? '' : `<button class="btn small${S.wd.sub === 'clothing' ? '' : ' primary'}" data-act="wd-all" ${addAllN && addAllPicked < addAllN ? '' : 'disabled'}>Add all in this category</button>`}
         <button class="btn small quiet" data-act="wd-none" ${pickedHere ? '' : 'disabled'}>Clear</button></div>
       <label class="toggle"><input type="checkbox" role="switch" data-wd-game ${W.game ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Only items seen in a game-written save</label></div>
       ${cat === 'gear' && W.gun && all.length ? '<p class="note">Add all in this category picks only what the game itself keeps on one gun: up to 3 kits with at most 2 weapon variants (character and story variants only with story items on), one camo, 5 parts for one slot and 34 under the standard kit. Save Garage leaves out anything past that when it saves.</p>' : ''}
@@ -14782,7 +14884,7 @@
   async function onItemCode(a, b) {
     const s = slotOf(S.slot); if (!s || !WDX) return;
     const W = S.wd, who = W.who, r = IC.r;
-    if (a === 'ic-open') {                                     // the links to it from the other parts of Wardrobe and gear
+    if (a === 'ic-open') {                                     // the links to it from the other parts of Clothes and outfits
       W.sub = 'tools'; wdRender(true);
       if (b?.dataset?.code) { await icLook(b.dataset.code); $('#ic-sec')?.scrollIntoView({block: 'start', behavior: motionOK() ? 'smooth' : 'auto'}); return; }
       const inp = $('[data-ic-code]');
@@ -15212,7 +15314,7 @@
   function oeMain(s, who) {
     const head = `<div class="section-head of-head oe-head"><h3>Outfit editor</h3>${riskTag('experimental')}
         <p class="wd3-lead">Make your own outfit from any of the game’s clothes, in four steps. In the game, pick it at a wardrobe to wear it.</p>
-        ${wd3Fold('wd3-oe-about', 'How it works', `<p>Dress ${whoName(who)} in any of the game’s clothes and keep it as one of the outfits in the wardrobe. In the game, pick the outfit at a wardrobe to wear it. pxrpxo tested an earlier version of this editor on a PS5, and Lucia’s bunny pyjamas with a police belt and gloves added in it showed in the game and could be worn.</p>`)}</div>`;
+        ${wd3Fold('wd3-oe-about', 'How it works', `<p>Dress ${whoName(who)} in any of the game’s clothes and keep it as one of the outfits in the wardrobe. In the game, pick the outfit at a wardrobe to wear it. On a PS5, Lucia’s bunny pyjamas with a police belt and gloves showed up in the game (tested by pxrpxo).</p>`)}</div>`;
     const D_ = OE.data[s.file];
     const skel = `<div class="w3e is-loading" aria-busy="true"><p class="vh" role="status">Reading the outfits…</p><div class="w3e-skel-head"><span></span><span></span><span></span><span></span></div>
       <div class="w3e-grid"><div class="w3e-main"><div class="w3e-view"><div class="w3e-skel"><span></span></div></div></div><div class="w3e-picker"><ul class="w3e-tiles is-skel">${'<li class="w3e-tile"><span class="w3e-tpic"></span><span class="w3e-tnm"></span></li>'.repeat(6)}</ul></div></div></div>`;
@@ -15346,7 +15448,7 @@
             <label class="toggle"><input type="checkbox" role="switch" data-oe="slotclash" aria-describedby="oe-slotclash-warn" ${dr.allowSlotClash ? 'checked' : ''}><span class="track" aria-hidden="true"></span> <span>Let two pieces share one part of the body</span>${expMark()}</label>
             <p class="w3e-fine" id="oe-slotclash-warn">Lets you keep both pieces that go on the same part of the body, like fishnets under a thong or a second layer of socks, instead of one knocking the other off. The game may not show an outfit that has two pieces on one part of the body on a console, so keep a backup. Every other check still applies.</p>
             <label class="toggle"><input type="checkbox" role="switch" data-oe="ack" ${dr.acknowledgeUnverified ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Also save untested ways of wearing a piece and untested names</label></div>`
-          : `<p class="w3e-fine">${esc('More options, untested on a PS5, show when you turn on Experimental options at the top of Wardrobe and gear.')}</p>`}
+          : `<p class="w3e-fine">${esc('More options, untested on a PS5, show when you turn on Experimental options at the top of Clothes and outfits.')}</p>`}
         </div></details>`;
       o = w3eHtml(s, who, c, sel, {kits, ids: kits.map(k => k[0]), title: x.name || `Outfit ${i + 1}`, rows, top, save, adv, allow: !!t?.allowUnwritten, imp,
         diff: edited ? {gone: [...origIds].filter(id => !kits.some(k => k[0] === id))} : null,
@@ -16064,7 +16166,7 @@
   }
   // ---- Saved outfits (engine/outfits.py): ready-made saved outfits copied into Lucia's and Jason's outfit slots (the
   // outfits of two finished saves from other players, and 18 of Lucia's and seven of Jason's tested on a PS5), and
-  // clearing or replacing a slot already in use. A part of Wardrobe and gear (WD_MORE); GET /api/items carries what each character can take and
+  // clearing or replacing a slot already in use. A part of Clothes and outfits (WD_MORE); GET /api/items carries what each character can take and
   // each outfit slot's occupancy ('outfits'). There are more outfits than slots, so an outfit goes into an empty outfit
   // slot (the engine picks which: the first in the save's order) or replaces the outfit in a slot the player picks. The
   // game lists 10 saved outfits a character though the save has 11 slots, so no more than 10 are ever filled ('limit';
@@ -16165,13 +16267,6 @@
     return Math.max(0, Math.min(ofLimit(file) - after, (c.empty ?? c.free) + clears.length - replaced)); };
   // the room left for more picks
   const ofLeft = (file, who) => Math.max(0, ofRoom(file, who) - ofAuto(file, who).length);
-  // the outfits ticked but not added yet (1.51.0): ticking a card selects it, "Add N selected outfits to free slots"
-  // stages them (d.outfits). Page state only, never saved with the edits
-  const ofSelKey = (file, who) => `${file}|${who}`;
-  const ofSelected = (file, who) => { const c = ofChar(file, who), picked = new Set(ofPicks(file, who));
-    const sel = new Set(S.wd.ofSel?.[ofSelKey(file, who)] || []);
-    return c && !c.problem ? c.outfits.filter(o => sel.has(o.id) && !picked.has(o.id) && ofCan(c, o)) : []; };
-  const ofSetSel = (file, who, ids) => { (S.wd.ofSel ||= {})[ofSelKey(file, who)] = ids; };
   // the picked outfits that will actually be written: the replaces, and as many of the others as there is room for (the
   // page keeps the picks within the room, ofTrim)
   const ofWritten = (file, who) => [...ofPlaced(file, who), ...ofAuto(file, who).slice(0, ofRoom(file, who))];
@@ -16226,8 +16321,8 @@
   // testing showed about wearing it (outfitdata 'notes', translated) and what picking it does, or why it can't be.
   // replacing: this outfit replaces one in a slot chosen under Your outfit slots (true), or goes into an empty one chosen there ('empty'); room: there is room left for it under
   // the game's limit; lim: that limit (10)
-  function ofCard(c, o, title, on, replacing, room, lim, selected = false) {
-    const can = ofCan(c, o), pickable = can && (on || selected || room), names = [], adds = [];
+  function ofCard(c, o, title, on, replacing, room, lim) {
+    const can = ofCan(c, o), pickable = can && (on || room), names = [], adds = [];
     let pieces = 0;
     for (const g of o.garments) {
       const name = ofGarmentName(g), add = pickable && g.catalog && !g.owned;
@@ -16242,10 +16337,9 @@
       : replacing === 'empty' ? 'Goes into the outfit slot you chose when you save.'
       : replacing ? 'Will replace one of your outfits.'
       : on ? 'Added: it goes into a free outfit slot when you save.'
-      : selected ? 'Selected. Add it with the button above.'
       : !pickable ? `No room left: the game shows ${nf.format(lim)} saved outfits. Empty or replace one under Your outfit slots.`
       : adds.length === 1 ? 'Adds 1 garment to the wardrobe.' : adds.length ? `Adds ${nf.format(adds.length)} garments to the wardrobe.` : '';
-    const id = `of-${c.key}-${o.id}`, checked = (pickable && (on || selected)) || ofHas(c, o);
+    const id = `of-${c.key}-${o.id}`, checked = (pickable && on) || ofHas(c, o);
     const art = outfitArtFor({id: o.id, who: c.key, slot: o.slot, title, variant: o.variant});
     const isOpen = !!S.wd.ofOpen?.[o.id];
     const kitList = (o.garments || []).map(g => ({id: g.id, state: g.state, name: g.n, displayName: ofGarmentName(g)}));
@@ -16478,10 +16572,7 @@
     const placed = new Set(ofPlaced(s.file, who).map(o => o.id)), room = ofLeft(s.file, who);
     const emptySlots = new Set((c.outfitSlots || []).filter(sl => sl.empty).map(sl => sl.slot)), placeOf = ofPlaces(s.file, who);
     const placing = id => placed.has(id) ? (emptySlots.has(placeOf[id]) ? 'empty' : true) : false;   // into an empty slot chosen (1.57.0), or a replace
-    const nSel = ofSelected(s.file, who).length;
-    const addLabel = nSel === 1 ? 'Add 1 selected outfit to free slots' : nSel ? `Add ${nf.format(nSel)} selected outfits to free slots` : 'Add selected outfits to free slots';
-    const addWhy = !room ? 'No free outfit slots: empty or replace one in Your outfit slots.' : !nSel ? 'Select outfits to add.'
-      : nSel > room ? `Only ${nf.format(room)} fit: the first ${nf.format(room)} selected are added.` : '';
+    const added = ofAuto(s.file, who).length;
     const leftAll = ['lucia', 'jason'].reduce((n, w) => n + Math.min(ofLeft(s.file, w), ofOpen(s.file, w).filter(o => !ofPicks(s.file, w).includes(o.id)).length), 0);
     const projFree = Math.max(0, Math.min(lim, room));   // empty-slot adds lower it, pure clears raise it, replaces are net zero
     const titleGame = ofTitles(c);
@@ -16501,8 +16592,7 @@
       });
     };
     const shownOutfits = ofFilteredList();
-    const selected = ofSelected(s.file, who), selIds = new Set(selected.map(o => o.id));
-    const cards = shownOutfits.map(o => ofCard(c, o, titleGame[o.id], picks.has(o.id), placing(o.id), room > selected.length, lim, selIds.has(o.id))).join('');
+    const cards = shownOutfits.map(o => ofCard(c, o, titleGame[o.id], picks.has(o.id), placing(o.id), room > 0, lim)).join('');
     const fCounts = {
       all: ready.length,
       tested: ready.filter(o => o.tested).length,
@@ -16538,17 +16628,16 @@
     const viewBar = `<div class="wd3-views" role="group" aria-label="${esc(T('Which outfits'))}">${views.map(([k, label, icon, n]) => `<button type="button" class="wd3-view${view === k ? ' is-on' : ''}" data-act="wd-ofview" data-v="${k}" aria-pressed="${view === k}">
         ${ic(icon)}<span class="wd3-view-lbl">${esc(label)}</span><span class="wd3-view-n" data-no-i18n>${nf.format(n)}</span></button>`).join('')}</div>`;
     const readyView = `<div class="of-ready" id="of-ready"><h4>Ready-made outfits</h4>
-        <p class="note of-flow">Tick the outfits you want below, then add them: each goes into a free outfit slot when you save edits.</p>
-        <div class="row of-acts"><button class="btn primary" data-act="of-these" data-who="${who}" ${addWhy ? 'aria-disabled="true" aria-describedby="of-these-why"' : ''}>${esc(addLabel)}</button>
-          <button class="btn small" data-act="of-all" ${leftAll ? '' : 'disabled'}>Add all saved outfits</button>
-          <button class="btn small quiet" data-act="of-none" data-who="${who}" ${picks.size || selected.length ? '' : 'disabled'}>Clear picks</button>
-          ${addWhy ? `<span class="note" id="of-these-why">${esc(addWhy)}</span>` : ''}</div>
+        <p class="note of-flow">Tick the outfits you want. Each one goes into a free outfit slot when you press Save edits.</p>
+        <p class="note of-count" id="of-count" role="status">${esc(added === 1 ? '1 outfit added.' : added ? `${nf.format(added)} outfits added.` : 'No outfit added yet.')} ${esc(!room ? 'No free slot left: empty or replace one under Your outfit slots.' : room === 1 ? 'Room for 1 more.' : `Room for ${nf.format(room)} more.`)}</p>
+        <div class="row of-acts"><button class="btn small" data-act="of-all" ${leftAll ? '' : 'disabled'}>Fill every free slot</button>
+          <button class="btn small quiet" data-act="of-none" data-who="${who}" ${picks.size ? '' : 'disabled'}>Clear picks</button></div>
         ${open.length || picks.size || occupied.length ? '' : empty('Nothing to add: each outfit is in this save already, or its slot holds another outfit.', 'check')}
         ${ofBar}
         <div id="of-list-wrap">${cards ? `<ul class="of-list wd3-of-list" aria-label="Saved outfits">${cards}</ul>` : '<p class="note">No outfits match.</p>'}</div>
         ${wd3Fold('wd3-of-more', 'About these outfits', `<p class="note">“Found in 2 players’ saves” or “1 player’s save”: copied from saves other players shared. “Tested on PS5”: listed and worn in the game on a PS5.</p>
           <p class="note">Most of their garments are costume pieces that no save holds as an item. Those can’t be added to the wardrobe, so the outfits keep them as the two saves do. Garments that are wardrobe items are added first, if the character hasn’t got them.</p>
-          <p class="note of-note-all">Add all saved outfits fills the empty outfit slots Lucia and Jason have, in the order listed, up to the ${nf.format(lim)} the game shows.</p>${artTip}`)}
+          <p class="note of-note-all">Fill every free slot fills the empty outfit slots Lucia and Jason have, in the order listed, up to the ${nf.format(lim)} the game shows.</p>${artTip}`)}
         <div class="ga-up-bar of-to-editor"><span class="ga-up-bar-txt">${ic('sliders')}<span><b>Want your own outfit?</b> Build one from any garments, or change a saved one, in the Outfit editor.</span></span>
           <span class="ga-up-bar-acts"><button type="button" class="btn small" data-act="wd-sub" data-sub="editor">Open the Outfit editor${ic('chevron-right', 1)}</button></span></div></div>`;
     return head + `
@@ -16779,7 +16868,7 @@
     const el = $('[data-wl]'), s = slotOf(S.slot);
     if (el && s) el.outerHTML = wlHtml(s, el.dataset.wlWho, el.dataset.wlQ);
   }
-  // Add these outfits (the character shown), Add all saved outfits (both characters) and Clear picks (the character shown).
+  // Fill every free slot (both characters) and Clear picks (the character shown).
   // Adding picks the outfits listed first, as many as there are empty slots, and keeps any clears/replaces already chosen;
   // Clear picks drops that character's picks and replaces, and keeps the slots removed under Your outfit slots
   async function onOutfits(a, b) {
@@ -16838,20 +16927,6 @@
       $(`.of-srow[data-mdid="${CSS.escape(lk.id)}"] [data-sub="editor"]`)?.focus({preventScroll: true});
       return;
     }
-    // Add N selected outfits to free slots: only the ticked ones, never others (1.51.0, THATDONFC); none ticked or no
-    // room: nothing changes and the page says why
-    if (a === 'of-these') {
-      const who = b.dataset.who, sel = ofSelected(s.file, who), room = ofLeft(s.file, who);
-      if (!sel.length) { toast('Select outfits first.'); return; }
-      if (!room) { toast('No free outfit slots: empty or replace one in Your outfit slots.'); return; }
-      const add = sel.slice(0, room).map(o => o.id), rest = sel.slice(room).map(o => o.id);
-      ofSetDraft(s.file, who, [...ofPicks(s.file, who), ...add], ofClears(s.file, who), ofPlaces(s.file, who));
-      ofSetSel(s.file, who, rest);
-      toast(rest.length ? `${nf.format(add.length)} added. ${nf.format(rest.length)} didn’t fit and stay selected.` : add.length === 1 ? '1 outfit added. It goes into a free slot when you save.' : `${nf.format(add.length)} outfits added. They go into free slots when you save.`, 'ok');
-      wdRender(true);
-      $(`[data-act="of-these"]`)?.focus({preventScroll: true});
-      return;
-    }
     if (a === 'of-unpick') {
       const who = b.dataset.who, id = b.dataset.id;
       ofSetDraft(s.file, who, ofPicks(s.file, who).filter(i => i !== id), ofClears(s.file, who), ofPlaces(s.file, who));
@@ -16865,10 +16940,9 @@
     else if (a === 'of-none') {                   // the picks and replaces go; a slot removed stays removed (1.52.0: Clear picks
       const who = b.dataset.who, place = ofPlaces(s.file, who), placed = new Set(Object.values(place));   // brought removed outfits back)
       ofSetDraft(s.file, who, [], ofClears(s.file, who).filter(sl => !placed.has(sl) || !ofPicks(s.file, who).some(i => place[i] === sl)));
-      ofSetSel(s.file, who, []);
     }
     wdRender(true);
-    const next = $(`[data-act="${a === 'of-none' ? 'of-these' : 'of-none'}"]:not(:disabled)`) || $(`[data-act="${a}"]:not(:disabled)`);
+    const next = $(`[data-act="${a === 'of-none' ? 'of-all' : 'of-none'}"]:not(:disabled)`) || $(`[data-act="${a}"]:not(:disabled)`);
     next?.focus({preventScroll: true});
   }
   // one offered outfit's box: add it into an empty slot (the box is only enabled while one is left), or drop it. Dropping
@@ -16877,10 +16951,12 @@
     const s = slotOf(S.slot);
     if (!s) return;
     const who = el.dataset.of, id = el.dataset.id, cur = new Set(ofPicks(s.file, who)), clears = new Set(ofClears(s.file, who));
-    const place = {...ofPlaces(s.file, who)}, sel = (S.wd.ofSel?.[ofSelKey(s.file, who)] || []).filter(i => i !== id);
-    if (el.checked && !cur.has(id)) sel.push(id);                 // ticked: selected, staged by Add N selected outfits
-    else if (!el.checked) { cur.delete(id); if (place[id]) { clears.delete(place[id]); delete place[id]; } }
-    ofSetSel(s.file, who, sel);
+    const place = {...ofPlaces(s.file, who)};
+    // 1.71.0: a tick adds the outfit (it was only "selected" before, and Save left it out); only the ticked ones, never others
+    if (el.checked && !cur.has(id)) {
+      if (!ofLeft(s.file, who)) { el.checked = false; toast('No free outfit slots: empty or replace one in Your outfit slots.'); return; }
+      cur.add(id);
+    } else if (!el.checked) { cur.delete(id); if (place[id]) { clears.delete(place[id]); delete place[id]; } }
     ofSetDraft(s.file, who, [...cur], [...clears], place);
     ofTrim(s.file, who);
     wdRender(true);
@@ -17307,8 +17383,11 @@
   const gaParkPlace = p => gaPropName(p) ? `This car goes to the outside parking of ${gaPropName(p)}.`
     : p?.kind === 'safehouse' ? `This car goes to the outside parking of a story safehouse (property ${p?.id || ''}).`
     : `This car goes to the outside parking of ${gaPropText(p)}.`;
+  // 1.71.0 (GitHub #908 on an Xbox Series X, #912): a car Save Garage put on a parking spot froze or crashed the game when
+  // it appeared, and in a garage spot it didn't, so that is said first and a full garage no longer points to them
+  const GA_PARK_CRASH = 'A car on a parking spot can freeze or crash the game.';
   const GA_PARK_WARN = ['ScooterBrothers can’t deliver cars from there, and they may not show up.', 'Free a spot inside a garage (or use Replace) to keep it callable.'];
-  const gaParkWords = p => `<span>${esc(gaParkPlace(p))}</span> <span>${esc(GA_PARK_WARN[0])}</span> <span>${esc(GA_PARK_WARN[1])}</span>`;
+  const gaParkWords = p => `<span>${esc(gaParkPlace(p))}</span> <span>${esc(GA_PARK_CRASH)}</span> <span>${esc(GA_PARK_WARN[0])}</span> <span>${esc(GA_PARK_WARN[1])}</span>`;
   // the warning under Next car goes to (box), or under a picked car's Spot list (a pick's note)
   const gaParkWarn = (p, box = true) => box ? `<div class="w3e-note is-warn vsh-park ga-park-warn" id="ga-park-warn">${ic('sign-caution')}<p>${gaParkWords(p)}</p></div>`
     : `<p class="note warn ga-call-note ga-park-note">${gaParkWords(p)}</p>`;
@@ -17719,9 +17798,10 @@
     return `<button type="button" class="${cls} pic-btn" data-act="art-preview" data-kind="vehicle" data-src="${src}" data-title="${esc(title || x[0])}" data-sub="${esc(sub)}" aria-label="${esc(T(`Preview ${title || x[0]}`))}"><img src="${src}" alt=""${size} loading="lazy" decoding="async"></button>`;
   };
   // a car's way into the Mod shop (the Garage's 3D editor): a parked car by its record ('v:<key>'), any model to try
-  // (in a card's actions it shows the wrench alone, styles.css: the title is its tooltip, the label stays for screen readers)
+  // 1.71.0: in words, what it is for: a wrench alone (and "Car Editor Studio") told a first-time player nothing. A car not
+  // in the save can only be looked at there, so its button says Try colours
   // 1.57.0 (studiomerge): the Mod shop is the Car Editor Studio, so the button opens the studio on the car
-  const geBtn = (id, label) => `<button type="button" class="btn small quiet ge-open" data-act="ge-open" data-car="${esc(id)}" title="Car Editor Studio"${label ? ` aria-label="${esc(`${T('Car Editor Studio')}: ${label}`)}"` : ''}>${ic('wrench')}<span class="btn-lbl">Car Editor Studio</span></button>`;
+  const geBtn = (id, label) => `<button type="button" class="btn small quiet ge-open" data-act="ge-open" data-car="${esc(id)}" title="Car Editor Studio"${label ? ` aria-label="${esc(`${T('Car Editor Studio')}: ${label}`)}"` : ''}>${ic('wrench')}<span class="btn-lbl">${id.startsWith('v:') ? 'Colour and parts' : 'Try colours'}</span></button>`;
   // a model's picture alone (inside another button: the Mod shop's car cards), or its class icon
   const gaPicImg = (m, v = null) => { const key = gaCarKey(m, null, v); if (key) return gaCarImg(key, 'ge-card-pic', ' class="ge-card-pic is-render"');
     const x = gaArt(m); return x ? `<img class="ge-card-pic" src="art/vehicles/${esc(x[1])}" alt="" width="${x[2]}" height="${x[3]}" loading="lazy" decoding="async">` : `<span class="ge-card-pic is-fallback">${ic(gaIcon(m))}</span>`; };
@@ -17996,7 +18076,7 @@
       ? `<div class="w3e-note is-warn vsh-park vsh-model">${ic('sign-caution')}<div><p>${esc(T('This code is a different model from the car it replaces.'))}</p>
           <p><span data-no-i18n>${esc(title)}</span> ${esc(T('replaces'))} <span data-no-i18n>${esc(repl.label)}</span>. <span>${esc(T('The spot will hold the code’s model, not the one there now.'))}</span></p></div></div>`
       : '';
-    const park = vshParking(VSH.target) ? `<div class="w3e-note is-warn vsh-park">${ic('sign-caution')}<p>${esc(T('On a PS5, cars put in a parking spot never showed in the phone’s vehicle app, so you may not be able to call this one. A garage spot, or a car to replace, avoids that.'))}</p></div>` : '';
+    const park = vshParking(VSH.target) ? `<div class="w3e-note is-warn vsh-park">${ic('sign-caution')}<p><span>${esc(T(GA_PARK_CRASH))}</span> ${esc(T('On a PS5, cars put in a parking spot never showed in the phone’s vehicle app, so you may not be able to call this one. A garage spot, or a car to replace, avoids that.'))}</p></div>` : '';
     return `<div class="vsh-card">${head}
       <div class="vsh-opts">${target}${plateIn}<div class="ga-sel vsh-name" role="group" aria-label="${esc(T('Name in the phone app'))}"><span>Name in the phone app</span><span class="vsh-name-row">${nameSel(0)}${nameSel(1)}</span></div></div>
       ${mismatch}${notes}${park}<div class="w3e-save${tr?.refused || pl?.error ? ' is-bad' : ''}"><div class="w3e-save-txt" role="status" aria-live="polite">${verdict}</div></div>
@@ -18580,8 +18660,8 @@
 
   function panelGarage(s) {
     const G = S.garage[s.file];
-    const head = `<header class="mx-head"><p class="mx-eyebrow">Edit${testedBadge('garage')}</p><h2 class="mx-title">Garage</h2>
-        <p class="mx-lead">Parks cars in free spots of the garages the save owns, adds edition cars, and gives garages and properties, each written the way the game writes it. Nothing is bought, and no money is spent.</p></header>`;
+    const head = `<header class="mx-head"><p class="mx-eyebrow">Edit</p><h2 class="mx-title">Garage</h2>
+        <p class="mx-lead">Change the cars you have, add new ones, and get garages and properties. It costs no money in the game.</p></header>`;
     if (G.problem) return `<div class="ga3-page mx-page">${head}<div class="callout danger">${esc(ERR['save_' + G.problem] || ERR.save_layout_changed)}</div></div>`;
     // 1.57.0 (studiomerge): the Mod shop ('studio', from a search result or a link of before) opens the Car Editor Studio,
     // the one car editor now; Done goes back to Your garages
@@ -19211,10 +19291,7 @@
         waitTag(loose.filter(v => g.remove[gaLooseId(v)]).length + edLoose.length)) : '',
     ].filter(Boolean).join('');
     return `<div class="group ga-own"><div class="section-head"><h3>Your garages</h3>${riskTag('tested')}
-        <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p></div>
-      <p class="note">${esc(T(GA_TAG_NOTE))}</p>
-      ${gaBulkPlates(s)}
-      ${gaBuildPresets(s)}
+        <p id="ga-plate-help">Press Change this car for its plate, Turbo, Transmission and Nitrous. For paint, body parts and liveries, press Colour and parts there.</p></div>
       <div class="ga-mine-bar">
         <span class="search ga-mine-search">${ic('search')}<input type="search" id="ga-mine-q" placeholder="Search your vehicles, plates or garages" aria-label="Search your vehicles" value="${esc(S.ga.mineQ || '')}" data-ga-mine-q><kbd class="kbd" data-no-i18n aria-hidden="true">/</kbd></span>
         <h4 class="ga3-h" id="ga3-gpick-h"><span class="ga3-h-n" aria-hidden="true">1</span>Pick a garage</h4>
@@ -19222,6 +19299,9 @@
       </div>
       <h4 class="ga3-h" id="ga3-cars-h"><span class="ga3-h-n" aria-hidden="true">2</span>Pick a car, or a free spot</h4>
       <div id="ga-mine-body">${gaMineBody(s, plan)}</div>
+      ${gaBulkPlates(s)}
+      ${gaBuildPresets(s)}
+      <p class="note">${esc(T(GA_TAG_NOTE))}</p>
     </div>`;
   }
 
@@ -19315,12 +19395,11 @@
       const headFlags = grp.main ? capFlag(grp.main, grp.mainSpots) : capFlag(grp.head, grp.parkLists[0]?.[1] || []) + '<span class="ga-flag">Parking</span>';
       // the cars as cards, then the free spots as small tiles (1.53.0); a full garage and a parking that needs
       // Experimental say so, with the way out
-      const parkFree = grp.main ? grp.parkLists.some(([, spots]) => spots.some(o => !o.car)) : false;
       const lists = (x, spots, items) => {
         const cars = items.filter(h => !h.includes('ga3-free')), frees = items.filter(h => h.includes('ga3-free'));
         const freeN = spots.filter(o => !o.car).length, locked = x.ambient && !exp && freeN && !qWords.length;
         const full = !freeN && spots.length && x.kind !== 'impound' && !qWords.length
-          ? `<p class="ga3-full">${ic('info')}<span><span>${esc(T('This garage is full.'))}</span> <span>${esc(T('To add a car here, remove or replace one of its cars first.'))}</span>${x === grp.main && parkFree ? ` <span>${esc(T('Or use one of its free parking spots below.'))}</span>` : ''}</span></p>` : '';
+          ? `<p class="ga3-full">${ic('info')}<span><span>${esc(T('This garage is full.'))}</span> <span>${esc(T('To add a car here, remove or replace one of its cars first.'))}</span></span></p>` : '';
         return (cars.length ? `<ol class="ga-spot-grid ga3-cars">${cars.join('')}</ol>` : '')
           + (frees.length ? `<ol class="ga3-frees">${frees.join('')}</ol>` : '') + full
           + (locked ? ga3Problem(esc(T('These parking spots take a car only with Experimental on.')), esc(T('Turn on Experimental at the top of this tab.')), ga3ExpBtn()) : '');
@@ -21253,7 +21332,7 @@
     const sel = S.ga.ge.sel;
     if (/^m:[0-9a-f]{8}$/.test(sel || '') && !out.some(c => c.id === sel)) {
       const m = X.byId.get(sel.slice(2));
-      out.push({id: sel, kind: 'model', model: sel.slice(2), label: m?.label || m?.name || sel.slice(2), where: T('Try it on')});
+      out.push({id: sel, kind: 'model', model: sel.slice(2), label: m?.label || m?.name || sel.slice(2), where: T('Not in your garage yet')});
     }
     return out;
   }
@@ -21993,7 +22072,7 @@
     // only: each other section of a car that could be written says so once, with the way to the switch
     const expNudge = car.kind !== 'model' && canWrite && !expOn && ST.cat !== 'car' && !ST.all ? `<div class="st-nudge" role="note"><span>${esc(T('This car’s own parts are greyed out until you turn on Experimental.'))}</span>
       <label class="toggle exp-switch"><input type="checkbox" role="switch" data-ga-exp><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label></div>` : '';
-    const pills = `${stCount(s, car) && car.kind !== 'model' ? `<span class="st-pill is-ed">${esc(T('Edited'))}</span>` : ''}${car.kind === 'model' ? `<span class="st-pill">${esc(T('Try it on'))}</span>` : ''}`;
+    const pills = `${stCount(s, car) && car.kind !== 'model' ? `<span class="st-pill is-ed">${esc(T('Edited'))}</span>` : ''}${car.kind === 'model' ? `<span class="st-pill">${esc(T('Not in your garage yet'))}</span>` : ''}`;
     return `<div class="group ge st" data-st>
       <header class="st-top">
         <button type="button" class="st-icon" data-act="st-exit" aria-label="${esc(T('Close the studio'))}" title="${esc(T('Close the studio'))}">${ic('x')}</button>
@@ -24212,7 +24291,7 @@
     // the label's title; now it is on the page, with a copy of the car that takes the changes along
     const roN = car.kind === 'car' && !writes ? stCountHq(s, car) : 0, roOpen = car.kind === 'car' && !writes && (ST.why === car.id || (roN > 0 && ST.why !== '-' + car.id));   // closed with changes on it: stays closed
     const roNote = roOpen ? `<div class="st-ronote" role="note"><p>${stWhy(car, false).filter(Boolean).map(x => esc(T(x))).join(' ')}</p>${roN ? `<p>${esc(T('To keep your changes, add this car once more: the copy takes them along.'))}</p><button type="button" class="st-chip is-on" data-act="st-addcar">${ic('plus')}${esc(T('Add a copy with my changes'))}</button>` : ''}<button type="button" class="st-chip" data-act="st-why">${esc(T('Close'))}</button></div>` : '';
-    const pills = `${hq && hq !== 'wait' ? `<span class="st-pill">${esc(T('High quality'))}</span>` : ''}${stCountHq(s, car) && car.kind !== 'model' ? `<span class="st-pill is-ed">${esc(T('Edited'))}</span>` : ''}${car.kind === 'model' ? `<span class="st-pill">${esc(T('Try it on'))}</span>` : ''}${car.kind === 'car' && !writes ? `<button type="button" class="st-pill is-ro" data-act="st-why" aria-expanded="${roOpen}" title="${esc(T('The save doesn’t keep this car’s parts at this spot (a story car, a special garage, or a car that is out in the game), so what you change here is only shown in 3D and nothing is written. A car a character is driving is in the list as Out in the game: edit that one.'))}">${esc(T('Shown only: can’t be saved'))}</button>` : ''}`;
+    const pills = `${hq && hq !== 'wait' ? `<span class="st-pill">${esc(T('High quality'))}</span>` : ''}${stCountHq(s, car) && car.kind !== 'model' ? `<span class="st-pill is-ed">${esc(T('Edited'))}</span>` : ''}${car.kind === 'model' ? `<span class="st-pill">${esc(T('Not in your garage yet'))}</span>` : ''}${car.kind === 'car' && !writes ? `<button type="button" class="st-pill is-ro" data-act="st-why" aria-expanded="${roOpen}" title="${esc(T('The save doesn’t keep this car’s parts at this spot (a story car, a special garage, or a car that is out in the game), so what you change here is only shown in 3D and nothing is written. A car a character is driving is in the list as Out in the game: edit that one.'))}">${esc(T('Shown only: can’t be saved'))}</button>` : ''}`;
     return `<div class="group ge st${ST.help ? ' st-help' : ''}" data-st>
       <header class="st-top">
         <button type="button" class="st-icon" data-act="st-exit" aria-label="${esc(T('Close the studio'))}" title="${esc(T('Close the studio'))}">${ic('x')}</button>
@@ -28527,6 +28606,7 @@
       <div class="pp3-tools"><span class="search">${ic('search')}<input type="search" data-pp3-q placeholder="Search stats, for example kills or time" aria-label="Search stats" value="${esc(q)}" autocomplete="off"></span>
         <span class="pp3-edits"><span>Edits waiting</span> <span class="tag" data-count="stats"></span></span></div>
       <nav class="pp3-jump" aria-label="Groups of stats">${groups.map(([id, name]) => `<a class="chip-btn" href="#pp3-g-${id}" data-pp3-jump>${name}</a>`).join('')}</nav>
+      <p class="note pp3-strong"><span>Want stronger characters? That isn’t here.</span> <button type="button" class="link" data-act="stats-strong">Go to Lucia and Jason</button></p>
       ${boostBar(s.file)}${cats}<p class="empty" data-pp3-none ${none ? '' : 'hidden'}>No stats match this search.</p></div>`;
   }
 
@@ -28929,7 +29009,7 @@
   // (completion_preview in engine/app.py) lists the parts that fail on their own: the Completion picks it is sent
   // (checklistPicks: savedit.COMPLETION_KEYS less cheats, missedEvents, storyFixes and awards) and guns, items, garage
   // and stats. Each is named as its tab or heading names it, in a span of its own so the page's translations take it.
-  const PREVIEW_PART = {stats: 'Stats', guns: 'Guns', items: 'Wardrobe and gear', garage: 'Garage', compendium: 'Compendium',
+  const PREVIEW_PART = {stats: 'Stats', guns: 'Guns', items: 'Clothes and outfits', garage: 'Garage', compendium: 'Compendium',
     discovery: 'Map discoveries', challenges: 'Challenges', gyms: 'Gym memberships', activities: 'Meditation spots',
     robberies: 'Robberies', fencing: 'Fencing', activities2: 'Activities', hoops: 'Basketball hoops', vehicles: 'Vehicle compendium',
     collectibles: 'Collectibles', tasks: 'Optional tasks', gangs: 'Gang operations', sidemissions: 'Optional tasks recorded', stuntDiscovery: 'Stunts'};
@@ -28947,7 +29027,7 @@
     const parts = failed.length ? `<span>Saving would fail because of the edits in:</span> ${failed.map(p => `<span>${esc(previewFailureLabel(p))}</span>`).join(', ')}.`
       : '<span>Each of these edits works on its own, but saving them all together would fail.</span>';
     const n = code === 'item_limit' && failed.includes('items') ? wdCount(d.items) : 0;
-    const picked = !n ? '' : n === 1 ? '1 item is picked under Wardrobe and gear.' : `${nf.format(n)} items are picked under Wardrobe and gear.`;
+    const picked = !n ? '' : n === 1 ? '1 item is picked under Clothes and outfits.' : `${nf.format(n)} items are picked under Clothes and outfits.`;
     return `<div class="callout danger">${parts}${picked ? ` <span>${esc(picked)}</span>` : ''}${why ? ` <span>${esc(why)}</span>` : ''} <span>Undo them, or reload the save.</span></div>`;
   }
 
@@ -29666,7 +29746,7 @@
     // watch is left); the brand advice is only for a hideout whose watch Save Garage doesn't know (watchMapped false)
     const heldFix = x => watchOnly(x)
       ? (x.watchMapped ? 'Pick it up in the game, then download the save again.'
-        : 'Pick it up in the game. If the game won’t count it because you already own that watch, Lucia and Jason both need to own every watch of its brand the game hands out (Wardrobe and gear). Then this can clear it.')
+        : 'Pick it up in the game. If the game won’t count it because you already own that watch, Lucia and Jason both need to own every watch of its brand the game hands out (Clothes and outfits). Then this can clear it.')
       : x.watchAfter ? 'Take everything there except the watch in the game, then download the save again. This can then clear it, the watch included.'
         : 'Take it in the game, then download the save again.';
     for (const x of list('items_left')) pb.push(cp3Problem(`${names([x])}: <span>${watchOnly(x) ? 'only a luxury watch you’ve seen there isn’t taken yet:' : 'something you’ve seen there isn’t taken yet:'}</span> <span data-no-i18n>${esc(left(x).join(', '))}</span>.`,
@@ -30320,7 +30400,7 @@
       <div class="fields"><div class="field"><div class="name">Every hoop<span class="help">${h.scored} of ${h.total} scored.</span>${h.scored >= h.total && h.mapToComplete ? `<span class="help">Counties whose map is still to complete: ${h.mapToComplete}.</span>` : ''}</div>
         <div class="inputs">${d.hoops ? `<span class="note">Will be scored. Save edits to apply it.</span> <button class="btn small" data-act="comp-undo" data-feature="hoops">Undo</button>` : `<button class="btn small" data-act="comp-add" data-feature="hoops" data-value="all" ${h.scored >= h.total && !h.mapToComplete ? 'disabled' : ''}>${h.scored < h.total ? 'Score all' : h.mapToComplete ? 'Complete the map' : 'All scored'}</button>`}</div></div></div></div>`;
     const v = C.vehicles;
-    const veh = `<div class="group"><div class="section-head"><h3>Vehicle compendium</h3><p>BASE MODEL VEHICLES on the 100% checklist: ${v.checklist.value} of ${v.checklist.of}. Adds the vehicles still needed to the compendium, cars, bikes, boats and aircraft, each counted on its own page. “Discover all” also adds the emergency, military, truck, industrial and off-road vehicles, each counted on its own page as an all-cars-discovered save counts them. Transport vehicles, Ultimate Edition vehicles and the unique standout presets aren’t added.</p></div>
+    const veh = `<div class="group"><div class="section-head"><h3>Vehicle compendium</h3><p>BASE MODEL VEHICLES on the 100% checklist: ${v.checklist.value} of ${v.checklist.of}. Adds the vehicles still needed to the compendium, cars, bikes, boats and aircraft, each counted on its own page. “Discover all” also adds the emergency, military, truck, industrial and off-road vehicles. Transport vehicles, Ultimate Edition vehicles and the one-of-a-kind cars aren’t added.</p></div>
       <div class="fields"><div class="field vfield"><div class="name">Discover ${v.min ? v.min.adds : v.needed} more vehicles<span class="help">Reaches ${v.min ? v.min.reaches : v.checklist.value + v.needed} of ${v.checklist.of}, from ${v.candidates} candidates.</span></div>
         <div class="inputs">${d.vehicles ? `<span class="note">Will be discovered. Save edits to apply it.</span> <button class="btn small" data-act="comp-undo" data-feature="vehicles">Undo</button>` : `<button class="btn small" data-act="comp-add" data-feature="vehicles" data-value="min" ${!v.needed || !(v.min ? v.min.adds : v.candidates) ? 'disabled' : ''}>${!v.needed ? 'Done' : !(v.min ? v.min.adds : v.candidates) ? 'No candidates left' : 'Discover'}</button> <button class="btn small" data-act="comp-add" data-feature="vehicles" data-value="all" ${!(v.all && v.all.adds) ? 'disabled' : ''}>${v.all && v.all.adds ? 'Discover all' : 'All discovered'}</button>`}</div>
         ${v.needed ? vehicleStrip(v) : ''}</div></div></div>`;
@@ -30331,8 +30411,13 @@
   // and where they come from
   function rrNote(s) {
     const rr = S.comp[s.file].rangeRewards;
-    if (!rr || rr.problem || !rr.eligible || !rr.missing) return '';
-    return `<span class="help"><span>${esc(`${nf.format(rr.given)} of ${nf.format(rr.total)} range rewards in this save.`)}</span> <span>${esc('To get the rest, start a challenge at each range in the game and quit it or fail it. Don’t finish it: a finished run below gold sets the medal back down. Each range’s rewards unlock after that, one range at a time. Or give them under Experiments, Shooting range rewards.')}</span></span>`;
+    // 1.71.0 (dragonetta on Discord, 29 Dec 2026: "They really need to make it more obvious that using Save Garage won't
+    // unlock the weapons"): said as soon as the medals are picked, with the button that gives the rewards too
+    if (!rr || rr.problem || !rr.missing || !rrGoldAfter(s.file)) return '';
+    const ask = draftOf(s.file).completion.rangeRewards?.give ? `<span>${esc('The rewards are picked too. Save edits to apply it.')}</span>`
+      : `<span>${esc('The medals alone don’t unlock the reward guns, finishes and tattoos in the shops.')}</span> <button type="button" class="btn small" data-act="rr-ask">Unlock the rewards too</button>`;
+    if (!rr.eligible) return `<span class="help rr-ask">${ask}</span>`;
+    return `<span class="help rr-ask">${ask}</span><span class="help"><span>${esc(`${nf.format(rr.given)} of ${nf.format(rr.total)} range rewards in this save.`)}</span> <span>${esc('To get the rest, start a challenge at each range in the game and quit it or fail it. Don’t finish it: a finished run below gold sets the medal back down. Each range’s rewards unlock after that, one range at a time. Or give them under Experiments, Shooting range rewards.')}</span></span>`;
   }
 
   // the range cheats (1.60.0, GitHub #366; activities2.py RANGE CHEATS): the game unlocks Max Ammo, Infinite Ammo and No
@@ -30589,6 +30674,9 @@
         : `<button class="btn small" data-act="world-fill" data-what="armour" ${w.armour >= w.armourMax ? 'disabled' : ''}>${w.armour >= w.armourMax ? 'Already full' : 'Fill armour'}</button>`);
     return `<div class="pp3 pp3-world mx-page"><header class="mx-head"><p class="mx-eyebrow">Edit${testedBadge('world')}</p><h2 class="mx-title">Lucia and Jason</h2>
         <p class="mx-lead">Their skills, body, armour and criminal profile, how close they are, and the world: the time of day and the map.</p></header>
+      ${w.growth && !w.growth.problem && w.growth.characters?.length ? `<section class="wd-start is-both" aria-labelledby="w-both-h"><div class="wd-start-t"><h3 id="w-both-h">Want strong characters?</h3>
+        <p>One button for both: strength, stamina, health, melee and focus go as high as the game allows.</p></div>
+        <button type="button" class="btn primary" data-act="world-fill" data-what="both">Max both characters</button></section>` : ''}
       ${characterGroups(s)}
       <section class="group pp3-group" aria-labelledby="pp3-hp-h"><div class="section-head"><h3 id="pp3-hp-h">Health and armour</h3></div><div class="pp3-cards">${health}${armour}</div></section>
       ${relationshipGroup(w.player, d)}
@@ -31346,7 +31434,7 @@
       rows += worldField('Special meter', 'untested', `Now ${c.meter}. Attribute slot ${P.meterSlot}, which other editors call the special ability meter; the game’s own name for it isn’t known. Filling it sets ${P.meterFull}, a value the game writes there itself.`,
         dc.meter ? pending('meter', 'Will be filled.') : `<button class="btn small" data-act="world-fill" data-what="meter" data-who="${c.key}" ${full ? 'disabled' : ''}>${full ? 'Already full' : `Fill to ${P.meterFull}`}</button>`,
         `Now ${c.meter}.`);
-      rows += worldField('Skills', 'experimental', `Now ${now}. Attribute slots ${P.skillSlots.slice(0, -1).join(', ')} and ${P.skillSlots.at(-1)}, which other editors call skills. Each is raised to the value you pick and never lowered. In the game’s own saves none is above ${P.skillChoices[0]}; GarlicSaves writes ${P.skillChoices[1]} and says it was tested in the game.`,
+      rows += worldField('Skills', 'experimental', `Now ${now}. Other save editors call these skills. Each is raised to the value you pick and never lowered. In the game’s own saves none is above ${P.skillChoices[0]}; GarlicSaves writes ${P.skillChoices[1]} and says it was tested in the game.`,
         worldCell({what: 'skills', who: c.key, label: 'Raise to', min: P.skillMin, max: P.skillMax, step: 1, value: dc.skills ?? lo, init: lo, was: now, changed: dc.skills != null,
           extra: P.skillChoices.map(v => `<button class="btn small" data-act="world-fill" data-what="skills" data-who="${c.key}" data-to="${v}">${v}</button>`).join('')}),
         `Now ${now}. Each is raised to the value you pick and never lowered.`);
@@ -31476,9 +31564,9 @@
     const levelNow = dc.profileForce ? (P.profileForceLevel ?? 0) : (dc.profileLevel ?? c.profileLevel ?? 0);
     const preset = edited ? (P.profiles || []).find(x => Math.fround(x.value) === Math.fround(scoreNow) && (x.level ?? 0) === levelNow) : null;
     const help = `Now ${was}.` + (tier ? ` The game shows this as ${tier.name}.` : '')
-      + ' The game rates crimes from best to worst: Professional, Hardened, Violent, Psycho and Irredeemable. A higher score is better.'
+      + ' The game’s criminal profiles, from best to worst, are Professional, Hardened, Violent, Psycho and Irredeemable. A higher score is better.'
       + ' On a PS5 a score of +4 showed as Professional and -24.2 to -27 as Hardened. The other presets (Violent, Psycho, Psycho at a breaking point and Irredeemable) are experimental and meant for testing on a PS5 or Xbox.'
-      + ' The breaking-point level sits beside the score: 0 is normal, 1 and 2 are the two breaking-point warnings, and 3 is Irredeemable, which the game makes permanent.'
+      + ' The breaking-point level is a second number, where 0 is normal, 1 and 2 are warnings, and 3 is Irredeemable, which the game never takes back.'
       + (PROFILE_PS5[c.key] ? ' ' + PROFILE_PS5[c.key] : '')
       + (c.profileLevel != null ? ` Its level is ${nf.format(c.profileLevel)}.` : '')
       + (c.profileHeld ? ' At level 3 the game calls the profile irredeemable and permanent, so a new score alone will not change what is shown.'
@@ -31769,7 +31857,7 @@
     waink: 'The save doesn’t record which spots are scanned, so this can’t be set here.',
     gangs: 'A gang clear is written in several places and hands out its own rewards, so it isn’t safe to set here.',
     mirror: 'This tracks your Criminal Profile, which looks like the trophy mirror Save Garage never edits.',
-    gym: 'The World tab takes Lucia’s strength to level 5 and Jason’s to level 4. Jason’s last level has to come from the gym in the game, because a level 5 written into the save gets stuck.',
+    gym: 'The Lucia and Jason tab takes Lucia’s strength to level 5 and Jason’s to level 4. Jason’s last level has to come from the gym in the game, because a level 5 written into the save gets stuck.',
     cards: 'The game counts a card set when a card you pick up completes it. Cards marked found in the Completion tab don’t count, so on a PS5 this trophy stayed at 0 of 3. Collect the cards in the game. If an older edit marked every card found, Put one card per set back on the map (Completion tab, Experimental) first.'};
   const TROPHY_REASON_ORDER = ['story', 'oneoff', 'gym', 'cards', 'money', 'hundred', 'waink', 'gangs', 'mirror', 'platinum'];
   const gradeBadge = g => { const [label, color] = TGRADE[g] || TGRADE.bronze;
@@ -32043,7 +32131,8 @@
         <p>A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.</p>
         <p>The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.</p>
         <p>Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.</p></details>`;
-    return `<div class="ms-page mx-page"><header class="mx-head"><p class="mx-eyebrow">Edit</p><h2 class="mx-title">Missions</h2><p class="mx-lead">Each chapter of the story, the missions this save has done and what comes next. Nothing here changes your save.</p></header>
+    return `<div class="ms-page mx-page"><header class="mx-head"><p class="mx-eyebrow">Edit</p><h2 class="mx-title">Missions</h2><p class="mx-lead">Each chapter of the story, the missions this save has done and what comes next. Nothing here changes your save.</p>
+        <p class="note ms-stuck"><span>Stuck in a mission, or one won’t start?</span> <button type="button" class="link" data-act="ms-stuck">Open Story fixes</button></p></header>
       ${warn}${hero}${road}
       <section class="ms-ch" id="ms-ch" role="tabpanel" aria-labelledby="ms-tab-${C.n}" data-ms-file="${esc(s.file)}">
         <div class="ms-ch-head"><h3 class="ms-ch-t">${esc(`Chapter ${C.n}`)}</h3><p class="ms-ch-c"><span>${esc(`${C.done} of ${C.of} story missions done`)}</span>${C.optionalOf ? `<span>${esc(`${C.optionalDone} of ${C.optionalOf} side missions done`)}</span>` : ''}</p></div>
@@ -32203,7 +32292,16 @@
   }
 
   function renderCounts() {
-    const d = draftOf(S.slot);
+    const s = slotOf(S.slot);
+    let n = {};
+    try {                                       // what is new since the save was last saved, what is taken back too (1.71.0)
+      const [add, back] = s ? freshDrafts(s) : [draftOf(S.slot)];
+      n = tabCounts(add);
+      if (back) for (const [k, v] of Object.entries(tabCounts(back))) n[k] = (n[k] || 0) + v;
+    } catch { n = tabCounts(draftOf(S.slot)); }
+    for (const el of $$('[data-count]')) el.textContent = n[el.dataset.count] || '';
+  }
+  function tabCounts(d) {
     const n = {money: Object.keys(d.money).length, ammo: Object.keys(d.ammo).length + gunCount(d.guns) + consCount(d.missingAmmo), consumables: ccCount(d.consumables), stats: 0, all: 0};
     const feat = new Set((S.detail[S.slot]?.featured || []).flatMap(f => f.entries.map(e => `${e.group}:${e.row}`)));
     const stunt = S.stuntKeys[S.slot] || new Set();
@@ -32213,7 +32311,7 @@
     n.body = bsCount(d);                       // Body sliders (1.62.0): the sliders staged, Lucia's and Jason's
     n['world-lucia'] = worldWho(d.world, 'lucia'); n['world-jason'] = worldWho(d.world, 'jason');   // the Lucia and Jason columns (1.53.0)
     for (const k of Object.keys(d.stats)) n[stunt.has(k) ? 'completion' : feat.has(k) ? 'stats' : 'all']++;
-    for (const el of $$('[data-count]')) el.textContent = n[el.dataset.count] || '';
+    return n;
   }
 
   // ------------------------------------------------------------ send back
@@ -32853,7 +32951,7 @@
   // what to check when sending back fails with NW-102248-7 or NW-102264-5, or sits at "PS5 connected", in this order:
   // [the step, what Help says under it]. The callout under the job box lists the steps alone.
   const NW_CHECKS = [
-    ['Update Save Garage.', para('Click Check for updates at the bottom of the page. An earlier update fixed NW-102248-7 on some consoles.')],
+    ['Update Save Garage.', para('Click the version number at the top of the page, then Check again. An earlier update fixed NW-102248-7 on some consoles.')],
     ['Turn off any VPN or proxy on this computer, including the “TUN” and “system proxy” modes of proxy apps.',
       para('If you need it to reach GarlicSaves, set it to bypass the local network (LAN) instead.')],
     ['Keep the PS5 and this computer on the same home network, not guest Wi-Fi.',
@@ -33001,7 +33099,7 @@
           'Using a cheat in the game turns off trophies and saving for the rest of that session.')],
       // 1.57.0 (Discord: "how do I add from hash code", "how do I enter the outfit ids"): Add by item code
       ['item-code', 'How do I add an item by its code?',
-        para('Open Wardrobe and gear, then Tools & hair, and type the code under Add by item code. It takes a hash of 8 hexadecimal digits, with or without 0x, or the internal name another tool shows. Clothes, hair, guns, costume pieces and other characters’ pieces are all found.',
+        para('Open Clothes and outfits, then Tools & hair, and type the code under Add by item code. It takes a hash of 8 hexadecimal digits, with or without 0x, or the internal name another tool shows. Clothes, hair, guns, costume pieces and other characters’ pieces are all found.',
           'It says what the item is, whose it is, whether the character has it and whether the game has ever written it, then adds it the way Save Garage adds that kind of item: to the wardrobe, in the Barber, with a game outfit under Saved outfits, or in the Outfit editor.',
           'An item Save Garage has never seen the game write that way needs Experimental options: keep a backup of your save. A code Save Garage doesn’t know is never written.',
           'Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. The game shows such a piece only with drawing data, which Save Garage adds when you save, as long as there is room for it. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.')],
@@ -33093,7 +33191,7 @@
           'With Update automatically off, it checks only when you click Check for updates, and downloads a new version only when you click Update and restart. Every update is signed by the maintainer and checked before it installs. Updates never touch your saves, your backups or your sign-in.',
           'The version button at the top of the page shows the version you have and checks for updates.')
         + `<div class="row"><button class="btn small" type="button" data-act="update-check">${ic('refresh')}Check for updates</button></div>`],
-      ['update-failed', 'The bottom of the page says “Update failed”',
+      ['update-failed', 'The top of the page says “Update failed”',
         para('Nothing changed, and Save Garage stays on the version you have. A download that didn’t finish or failed a check is tried again at the next check, or when you click Check for updates. The file update/update.log in the data folder says what happened.')],
       ['github', quote('Couldn’t reach GitHub to check for updates.'),
         para('Save Garage keeps working on the version you have. It checks again when it starts and every 6 hours, or when you click Check for updates.')]]],
@@ -33177,15 +33275,15 @@
   // the part of a refused edit, badRequestMessage below)
   // save_bad_request with the part of the edit the engine refused and what in it (savedit.named, 1.51.0): the part as the
   // page names it, so a report says where to look. The field is the engine's own words, left in English.
-  const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Wardrobe and gear', removeItems: 'Wardrobe and gear', removeClothing: 'Wardrobe and gear', gunGear: 'Weapon parts',
-    fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', npcWear: 'Wardrobe and gear', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', giveTools: 'Give tools early', buckMeEarly: 'Money', consumables: 'Consumables',
+  const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Clothes and outfits', removeItems: 'Clothes and outfits', removeClothing: 'Clothes and outfits', gunGear: 'Weapon parts',
+    fixInventory: 'Clothes and outfits', storyHair: 'Clothes and outfits', tattoos: 'Clothes and outfits', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', npcWear: 'Clothes and outfits', mmChar: 'Clothes and outfits', fixVariants: 'Weapon variants', giveTools: 'Give tools early', buckMeEarly: 'Money', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits', trunkOutfits: 'Saved outfits', outfitDraw: 'Saved outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events', 'completion.raceTrials': 'Race trials', 'completion.trackRaces': 'Races won at a track', 'completion.styleScans': 'Magazine and poster scans',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badRequestMessage(part, field) {
     const p = String(part);
-    const name = BAD_PART[p] || (p.startsWith('completion.') ? 'Completion' : p.startsWith('world.') ? 'World' : 'Save data');
+    const name = BAD_PART[p] || (p.startsWith('completion.') ? 'Completion' : p.startsWith('world.') ? 'Lucia and Jason' : 'Save data');
     return field ? `The edit for ${name} didn’t match this save (${field}). Reload the page and try again.`
       : `The edit for ${name} didn’t match this save. Reload the page and try again.`;
   }
@@ -33250,7 +33348,7 @@
   // the place highlighted. Each entry: [title, where (the names of the places on the way), English search words, target].
   // A target is {view} for a step, {tab, wd, ga} for an Edit section (and sub-tab), {help: [group, answer]}, plus
   // find: the heading or label to bring into view there, open: a fold (its data-keep) to open first.
-  const W_EDIT = 'Edit', W_WD = 'Wardrobe and gear', W_GA = 'Garage', W_COMP = 'Completion', W_WORLD = 'World';
+  const W_EDIT = 'Edit', W_WD = 'Clothes and outfits', W_GA = 'Garage', W_COMP = 'Completion', W_WORLD = 'Lucia and Jason';
   // Join Discord's search words (1.62.0, discordtab-162), for both of its entries below; translated, so found in each language
   const SAFE_WORDS = 'will i get banned can i get banned get banned for using this does it steal my data is it a virus is it safe safety secure security virus malware hack hacker steal steals stolen data leak leaked privacy private password login account psn ban banned bans suspended risk trust scam legit user data transfer garlicsaves velocity who sees my save what do you keep';
   const DC_WORDS = 'discord community server chat help chat live help support forum ask a question talk to people join invite link feature requests idea ideas suggest status down outage not working share outfits cars saves updates news';
@@ -33293,15 +33391,15 @@
     ['Is Save Garage safe?', [], SAFE_WORDS, {view: 'safety'}],
     ['Ask for help on Discord', [], DC_WORDS, {view: 'discord'}],
     ['Language', [], 'language translate deutsch français español português italiano polski русский العربية 日本語 한국어 中文', {lang: true}],
-    ['Check for updates', [], 'update version new release automatically', {foot: '[data-act="update-check"], #update'}],
+    ['Check for updates', [], 'update version new release automatically', {foot: '#update-pill, #update'}],
     // Edit: the sections, then what is inside them
-    ['Money', [W_EDIT], 'cash bank savings dollars buckme rich', {tab: 'money'}],
+    ['Money', [W_EDIT], 'cash bank savings dollars buckme rich lots of money more money get money max money millionaire', {tab: 'money'}],
     ['Bank account', [W_EDIT, 'Money'], 'bank buckme limit tier gold silver premium black higher allow more spendable max 2m million safe maximum disable raise insufficient funds not enough money stacks', {tab: 'money', find: 'Bank account'}],
     ['Family Savings', [W_EDIT, 'Money'], 'savings family', {tab: 'money', find: 'Family Savings'}],
     ['Bed stash', [W_EDIT, 'Money'], 'stash safehouse cash hidden', {tab: 'money', find: 'Bed stash'}],
     ['BuckMe pending', [W_EDIT, 'Money'], 'pending deposits queued employer more than 100 million', {tab: 'money', find: 'BuckMe pending'}],
     ['Guns and ammo', [W_EDIT], 'ammo bullets rounds guns weapons fill all refill full', {tab: 'ammo'}],
-    ['Add guns', [W_EDIT, 'Guns and ammo'], 'add guns weapons pick give buy', {tab: 'ammo', find: 'Add guns'}],
+    ['Add guns', [W_EDIT, 'Guns and ammo'], 'add guns weapons pick give buy all guns every gun new guns get guns more guns pistol rifle shotgun', {tab: 'ammo', find: 'Add guns'}],
     ['Missing ammo', [W_EDIT, 'Guns and ammo'], 'ammo types not listed non-lethal rubber bullets', {tab: 'ammo', find: 'Missing ammo'}],
     ['Copy guns between Lucia and Jason', [W_EDIT, 'Guns and ammo'], 'share weapons copy experimental trunk', {tab: 'ammo', find: 'Copy guns between Lucia and Jason'}],
     ['More guns', [W_EDIT, 'Guns and ammo'], 'unlock guns weapons add experimental trunk car boot', {tab: 'ammo', find: 'More guns'}],
@@ -33310,7 +33408,7 @@
     // 1.53.1: each section's Experimental switch, a bar at the top of the section (Guns: at the top of Add guns)
     ['Experimental', [W_EDIT, 'Guns and ammo'], 'experimental switch add guns trunk untested', {tab: 'ammo', find: 'Experimental'}],
     ['Consumables', [W_EDIT], 'adrenaline zombox zombix cigarettes snacks drinks vape joint coke baggie trauma first aid kit energy bar pills pet molly items fill all max remove count how many', {tab: 'consumables'}],
-    ['Wardrobe and gear', [W_EDIT], 'clothes clothing outfits wardrobe gear', {tab: 'wardrobe'}],
+    ['Clothes and outfits', [W_EDIT], 'clothes clothing outfits wardrobe gear', {tab: 'wardrobe'}],
     ['Clothing & style', [W_EDIT, W_WD], 'clothes unlock all clothing tops shoes boots thigh high heels hats jewellery watches jewelry rings chains necklaces earrings glasses masks', {tab: 'wardrobe', wd: 'clothing'}],
     ['Unlock all clothing for both', [W_EDIT, W_WD, 'Clothing & style'], 'unlock everything all clothes add all', {tab: 'wardrobe', wd: 'clothing', find: 'Unlock all clothing for both'}],
     ['Include story items', [W_EDIT, W_WD, 'Clothing & style'], 'story clothes mission items', {tab: 'wardrobe', wd: 'clothing', find: 'Include story items'}],
@@ -33362,7 +33460,7 @@
     ['Inventory slots', [W_EDIT, W_WD, 'Tools & hair'], 'inventory slots full maxed out item limit room space count bank rows', {tab: 'wardrobe', wd: 'tools', find: 'Inventory slots'}],
     ['Why the salon may be stuck', [W_EDIT, W_WD, 'Tools & hair'], 'salon barber tattoo shop stuck make-up nails remove hair', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],
     ['Experimental options', [W_EDIT, W_WD], 'experimental switch untested advanced allow pieces not given hairstyles tattoos equip hash guns trunk', {tab: 'wardrobe', find: 'Experimental options'}],
-    ['Garage', [W_EDIT], 'cars vehicles garage', {tab: 'garage'}],
+    ['Garage', [W_EDIT], 'cars car vehicles garage my cars change car', {tab: 'garage'}],
     ['Your garages', [W_EDIT, W_GA], 'my cars remove replace plates move car to another garage move between garages', {tab: 'garage', ga: 'mine'}],
     ['Tracker removal', [W_EDIT, W_GA, 'Your garages'], 'tracker red tag mamba randy', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
     ['Restore Jason’s house', [W_EDIT, W_GA, 'Garages and properties'], 'key lento keys house burnt burned fire safehouse rebuild whole after chapter 1 motel starlet bayside apartment y hotel all safehouses experimental', {tab: 'garage', ga: 'props', find: 'Restore Jason’s house'}],
@@ -33374,7 +33472,7 @@
     ['Underglow and window tint', [W_EDIT, W_GA], 'neon under glow lights limo dark windows blacked out glass pure black windscreen windshield tints indicator tint', {tab: 'garage', ga: 'studio'}, 'In the Car Editor Studio, under Lights: a colour for each side, a tint for each window.'],
     ['Car Editor Studio', [W_EDIT, W_GA], 'mod shop mods car colour color body paint two tone rim colour rim color gold rims chrome rims underglow neon wheels rims spoiler bumper tint paint plate tuning bigger wheel size tires tyres camber stance wheel spacing wider rear axle wheels stick out wide stance track width spacers decal decals livery liveries unique livery standout livery charred toros livery wrap fitment stanced suspension lift kit lowered drift drag donk windscreen', {tab: 'garage', ga: 'studio'}],
     ['Paint finish', [W_EDIT, W_GA, 'Car Editor Studio'], 'paint finish type holographic hologram rainbow chameleon colour color shift flip flop pearlescent iridescent glitter giorgio zorrusso', {tab: 'garage', ga: 'studio', stcat: 'paint', find: 'Paint finish'}],
-    ['Add a car', [W_EDIT, W_GA], 'add car vehicle new spawn bike pulsebike rocket bike', {tab: 'garage', ga: 'add'}],
+    ['Add a car', [W_EDIT, W_GA], 'add car cars vehicle new spawn bike pulsebike rocket bike fast car supercar sports car get a car new car motorbike', {tab: 'garage', ga: 'add'}],
     ['Import a shared car', [W_EDIT, W_GA, 'Share & import'], 'share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle', {tab: 'garage', ga: 'share', find: 'Import a shared car'}],
     ['Duplicate a car', [W_EDIT, W_GA, 'Your garages'], 'duplicate dupe copy clone second same car twice another one like it two of the same vehicle', {tab: 'garage', ga: 'mine', find: 'Share'}, 'Press Share on the car, then Duplicate, and pick a free spot.'],
     ['Fire truck', [W_EDIT, W_GA, 'Share & import'], 'fire truck firetruck tanker benson fire department ready made car', {tab: 'garage', ga: 'share', find: 'Ready-made cars'}],
@@ -33415,7 +33513,8 @@
     ['Cheat unlocks', [W_EDIT, W_COMP], 'cheats super jump codes', {tab: 'completion', find: 'Cheat unlocks'}],
     ['Export progress', [W_EDIT, W_COMP], 'export progress download json csv map tracker checklist collectibles stunts missions', {tab: 'completion', find: 'Export progress'}],
     ['Experimental', [W_EDIT, W_COMP], 'experimental switch experiments include untested bret decks book swaps magazine styles cocaine flamingos optional tasks gang operations', {tab: 'completion', find: 'Experimental'}],
-    ['World', [W_EDIT], 'world lucia jason characters people', {tab: 'world'}],
+    ['Lucia and Jason', [W_EDIT], 'world lucia jason characters people', {tab: 'world'}],
+    ['Max both characters', [W_EDIT, W_WORLD], 'strong stronger strength muscle muscles stamina health skills max strength level up full power gym melee focus cardio', {tab: 'world', find: 'Max both characters'}],
     ['Health and armour', [W_EDIT, W_WORLD], 'health armour armor overpowered vest fill', {tab: 'world', find: 'Health and armour'}],
     ['Time of day', [W_EDIT, W_WORLD], 'time clock hour', {tab: 'world', find: 'Time of day'}],
     ['Map', [W_EDIT, W_WORLD], 'fog of war reveal map regions unlock whole map', {tab: 'world', find: 'Reveal the map'}],
@@ -33442,10 +33541,12 @@
     ['Missions', [W_EDIT], 'story missions chapters chapter progress mission list done not played next up story percentage load menu', {tab: 'missions'}],
     ['Trophies', [W_EDIT], 'trophy trophies platinum awards', {tab: 'trophies'}],
     ['Profile awards', [W_EDIT, 'Trophies'], 'awards profile', {tab: 'trophies', find: 'Profile awards'}],
-    ['Fix a problem', [W_EDIT], 'repair broken stuck fix', {tab: 'fix'}]];
+    ['Fix a problem', [W_EDIT], 'repair broken stuck fix problem help not working doesnt work glitch bug', {tab: 'fix'}],
+    ['Take your changes back', [W_EDIT], 'undo revert reset original start over remove my changes discard mistake go back', {tab: 'overview'}, 'Discard at the bottom takes back what isn’t saved yet. To undo saved edits, open the save as it was again.']];
   // the problems players bring to Discord, in their words, each opening the tool or answer that fixes it (Fix a problem):
   // [problem, what to do, target]
   const FIXES = [
+    ['I’m stuck in a mission, or one won’t start', 'Story fixes set what the game waits for.', {tab: 'completion', find: 'Story fixes'}],
     ['My edits don’t show in the game', 'Usually another save was loaded. Load the save you edited from Load Game.', {help: ['edit', 'not-in-game']}],
     ['The hair, make-up or tattoo shop is stuck', 'Take out the hair, make-up and tattoos an older edit filled the save with.', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],
     ['Lucia’s look broke after a story hairstyle', 'Put back the piercings and make-up the game expects.', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
@@ -33462,7 +33563,6 @@
     ['The wardrobe or a weapon finish looks broken', 'The wardrobe shows a repair here when it finds a problem it can fix.', {tab: 'wardrobe', wd: 'clothing'}],
     ['Money I added can’t be spent', 'Make the bank money spendable, or fix the BuckMe limit.', {tab: 'money', find: 'Bank account'}],
     ['A gang hideout won’t complete', 'Remove the hideout watches it still waits for.', {tab: 'completion', find: 'Gang hideout watches'}],
-    ['A story mission won’t start or call', 'Story fixes set what the game waits for.', {tab: 'completion', find: 'Story fixes'}],
     ['I missed a side event', 'Missed events offers some of them again.', {tab: 'completion', find: 'Missed events'}],
     ['A finished race or range still shows on the map', 'Apply the line again to write the map medals too.', {tab: 'completion', find: 'Activities'}],
     ['A car has a tracker or a red tag', 'Unlock tracker removal, or take a car’s tag off.', {tab: 'garage', ga: 'mine', find: 'Tracker removal'}],
@@ -33548,9 +33648,9 @@
       findDlg = document.createElement('dialog');
       findDlg.className = 'ffd'; findDlg.id = 'find-dialog'; findDlg.setAttribute('aria-labelledby', 'find-h'); findDlg.setAttribute('aria-modal', 'true');
       findDlg.innerHTML = `<section class="find-box" aria-labelledby="find-h"><div class="find-head"><h2 class="vh" id="find-h">Find a feature</h2>
-          <label class="find-field">${ic('search')}<span class="vh">Find a feature</span><input type="search" id="find-q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="find-list" placeholder="Find a feature: money, underglow, VIctory, firewall…" autocomplete="off" spellcheck="false"></label>
+          <label class="find-field">${ic('search')}<span class="vh">Find a feature</span><input type="search" id="find-q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="find-list" placeholder="What do you want to do? For example money, fast car, clothes, stuck" autocomplete="off" spellcheck="false"></label>
           <button type="button" class="btn small quiet find-x" data-find-close>Close</button></div>
-        <p class="find-hint" id="find-hint"><span>Every option of Save Garage is here, even the ones under a fold or in another step.</span> <span>Paste a car code, an outfit code or an item hash to see where it goes.</span></p>
+        <p class="find-hint" id="find-hint"><span>Every option of Save Garage is here, even the ones under a fold or in another step.</span> <span>Got a code from somebody? Paste it here to see where it goes.</span></p>
         <ul class="find-list" id="find-list" role="listbox" aria-label="Results" aria-describedby="find-hint"></ul>
         <p class="vh" role="status" id="find-live"></p></section>`;
       document.body.append(findDlg);
@@ -34102,6 +34202,7 @@
     const auto = S.updAuto ?? u.auto;
     return mode === 'restarting' ? '' : `
         ${u.mode === 'install' ? `<label class="toggle small"><input type="checkbox" role="switch" data-act="update-auto" ${auto ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Update automatically</label>` : ''}
+        ${mode === 'current' ? `<a class="link" href="${esc(typeof u.notes === 'string' && u.notes.startsWith(RELEASES + '/') ? u.notes : RELEASES)}" target="_blank" rel="noopener noreferrer">Release notes</a>` : ''}
         <p class="upd-safe">${ic('lock')}<span>Every update is signed by the maintainer and checked before it installs. Your saves, backups and sign-in are never touched.</span></p>`;
   }
   // the parts of the open dialog, each drawn again only when it changes (the notes keep their scroll, the keyboard its place)
@@ -35023,7 +35124,7 @@
     const waitFor = others.filter(x => S.copyTo[x.file] && pendingDec(x));
     const rows = others.map(x => `<label class="copy-to"><input type="checkbox" data-copy-to="${esc(x.file)}" ${S.copyTo[x.file] ? 'checked' : ''}>
         <span class="copy-name">${slotTag(x)} <span data-no-i18n>${esc(missionName(x))}</span>${noteTag(x)}${x.modified ? ' <span class="m">Edited</span>' : ''}${saved(x.savedAt, newest)}${S.copyTo[x.file] && decrypting(x) ? ` ${decState(x) || '<span class="m dec-state">Decrypting this save…</span>'}` : ''}</span></label>${S.copyTo[x.file] && (x.decrypt === 'failed' || x.decryptStale) ? `<button type="button" class="btn small quiet" data-act="decrypt-slot" data-file="${esc(x.file)}">${ic('refresh')}Try again</button>` : ''}`).join('');
-    return `<div class="copy-panel"><p><strong>Copy this save’s edits to:</strong> Each edit goes to the same thing in the other save: the bank, an ammo type, a stat or a World setting. Anything a save doesn’t have is left out. Garage cars go to the first free spot of each save. Plate changes stay with this save, and so do Equip item by hash and Outfit editor changes (they depend on what each save holds; the Outfit editor’s “Copy to another save” does that one slot at a time).</p>
+    return `<div class="copy-panel"><p><strong>Copy this save’s edits to:</strong> Each edit goes to the same thing in the other save: the bank, an ammo type, a stat or a setting. Anything a save doesn’t have is left out. Garage cars go to the first free spot of each save. Plate changes stay with this save, and so do Equip item by hash and Outfit editor changes (they depend on what each save holds; the Outfit editor’s “Copy to another save” does that one slot at a time).</p>
       <div class="copy-list">${rows}</div>
       <div class="row"><button class="btn small" data-act="copy-all">Pick all</button><button class="btn small quiet" data-act="copy-cancel">Cancel</button>
         <button class="btn" data-act="copy-run" ${S.copyBusy ? 'disabled aria-busy="true"' : waitFor.length ? 'disabled' : ''}>${ic(S.copyBusy ? 'spinner' : 'copy')}${S.copyBusy ? 'Copying…' : 'Copy edits'}</button></div></div>`;
@@ -35079,10 +35180,10 @@
   }
 
   // the save the bar is about: its slot badge and its title
-  const slotLine = s => `<span class="slot-line">${slotTag(s)} <span data-no-i18n>${esc(missionName(s))}</span>${noteTag(s)}</span>`;
+  const slotLine = s => `<span class="slot-line">${slotName(s)}${noteTag(s)}</span>`;
   // 1.57.0 (pendslot-157, pow4764: "Save edits and the send both stayed on the Autosave" after Manual save 4 was picked):
   // the save Save edits saves to, said next to the button in so many words, and the saves a send-back carries edits for
-  const saveToLine = s => `<span class="slot-line"><span class="slot-to">Saves to:</span> ${slotTag(s)} <span data-no-i18n>${esc(missionName(s))}</span>${noteTag(s)}</span>`;
+  const saveToLine = s => `<span class="slot-line"><span class="slot-to">Saves to:</span> ${slotName(s)}${noteTag(s)}</span>`;
   // edits saved to a save (state.slots[].modified) go back with it until its original is put back (/api/restore with its
   // slot): asked in the bar (S.saveAsk 'undo') or, on the Send back step, for each save sent with edits
   const UNDO_SAVED_ASK = 'The edits saved to this save are sent back with it. Undo them? Its original goes back, and it is sent unchanged.';
@@ -35190,39 +35291,21 @@
     return `<div class="job-line sv3-msg sv3-wait" role="status"><span class="risk caution">${sign('caution')}<span>Save edits waits for the task running now. It works again when that ends.</span></span>${stage ? ` <span class="pill"><span class="dot wait"></span>${esc(stage)}</span>` : ''}</div>`;
   }
 
-  // the bar, drawn; if drawing it fails, a plain bar that still saves and says what went wrong (1.52.0: an exception
-  // here left the bar as it was, so a save's progress or its error never showed)
-  function renderPending() {
-    try { renderPendingBar(); } catch (e) { pendingFallback(e); }
+  // Review: the draft's changes, a line each ({label, value, newValue} or {label, plain}). What was saved already isn't
+  // listed again, and a change taken back is (1.71.0)
+  function reviewLines(s) {
+    const all = draftLines(s);
+    if (!dirty(s) || !s.applied) return all;
+    const mine = S.drafts[s.file], key = c => stable([c.label, c.plain ?? null, c.newValue ?? null]);
+    let had = [];
+    S.drafts[s.file] = baseDraft(s);
+    try { had = draftLines(s); } catch { /* all of it is listed then */ } finally { S.drafts[s.file] = mine; }
+    const hadKeys = new Set(had.map(key)), labels = new Set(all.map(c => c.label));
+    const out = [...all.filter(c => !hadKeys.has(key(c))), ...had.filter(c => !labels.has(c.label)).map(c => ({label: c.label, plain: 'taken back'}))];
+    return out.length ? out : all;
   }
-  function pendingFallback(e) {
-    S.pendingFold = null;
-    try { console.error('The bar', e); } catch { /* no console */ }
-    const s = slotOf(S.slot);
-    if (!S.state || !s || !S.drafts[s.file]) { hideBar(false); return; }
-    const busy = running() || !!S.saving;
-    const err = {code: 'save_unexpected', detail: String(e?.stack || e?.message || e), at: 0};
-    const full = `<div class="sum"><span id="pending-title">Changes not saved yet</span>${slotLine(s)}</div>
-      <div class="row"><button class="btn quiet" data-act="discard">Discard</button><button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}>${ic(busy ? 'spinner' : 'save')}${busy ? 'Saving…' : 'Save edits to this save'}</button></div>`
-      + localErrLine(S.localError, s) + `<div class="job-line pb-line sv3-msg" data-pb-key="bar|${esc(pbHash(err.detail))}">${problemCard(err, {compact: true})}</div>`;
-    if (pendingEl.dataset.html !== full) { const back = keepLogs(pendingEl); pendingEl.innerHTML = full; pendingEl.dataset.html = full; back(); }
-    pendingEl.hidden = false; pendingEl.classList.remove('is-leaving');
-    barHeight();
-  }
-  function renderPendingBar() {
-    if (xboxUI() && window.SGXboxFlow.getStep() !== 'edit') { S.pendingFold = null; pendingEl.hidden = true; $('#passed').hidden = true; return; }
-    const st = S.state;
-    const s = slotOf(S.slot);
-    if (!st || viewFor(st) !== 'edit' || !s) { hideBar(false); return; }
+  function draftLines(s) {
     const d = draftOf(s.file);
-    const n = editCount(d, s.file);
-    const isDirty = dirty(s);
-    main.querySelector('[data-act="local-return"]')?.classList.toggle('primary', !isDirty);     // the bar's Save edits is the one then
-    if (S.saving && Date.now() - S.saving.at > 180000) S.saving = null;   // never stuck on: the request ended long ago
-    // Saving… on this save's button only: the request just sent for it (or for several saves), or a save job that is for it
-    const busy = running() || !!S.saving, saving = !!S.saving && (!S.saving.file || S.saving.file === s.file) || (running() && st.job.kind === 'patch' && jobFor(st.job, s));
-    main.querySelector('[data-act="attach-local"]')?.classList.toggle('primary', !n && !s.modified);
-    if (!n && !s.modified) { hideBar(true); return; }
     const w = d.world || {}, now = S.world[s.file], P = now?.player, F = now?.fog;
     const who = k => P?.characters?.find(x => x.key === k);
     const worldList = [w.time && {label: 'Time of day', value: now?.clock ? `${two(now.clock.hour)}:${two(now.clock.minute)}` : '', newValue: `${two(w.time.hour)}:${two(w.time.minute)}`},
@@ -35358,19 +35441,53 @@
       ({label: `${m === 'equip' ? 'Equip' : 'Unequip'} 0x${h.toUpperCase()} (${k === 'lucia' ? 'Lucia' : 'Jason'})`, value: m === 'equip' ? 'off' : 'worn', newValue: m === 'equip' ? 'worn' : 'off'}))));
     const oeList = ['lucia', 'jason'].flatMap(k => Object.entries(d.outfitEditor?.[k]?.slots || {}).map(([sl, t]) =>
       ({label: `Outfit slot ${sl} ${t ? 'set' : 'emptied'} (${k === 'lucia' ? 'Lucia' : 'Jason'})`, value: '', newValue: t ? t.kits.length + ' garments' : 'empty'})));
-    const list = [...Object.values(d.money), ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...(d.restoreSafehouse ? gaHouseReview(s.file) : []), ...Object.values(d.stats), ...worldList, ...Object.values(d.raw || {}), ...compList];
+    return [...Object.values(d.money), ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...(d.restoreSafehouse ? gaHouseReview(s.file) : []), ...Object.values(d.stats), ...worldList, ...Object.values(d.raw || {}), ...compList];
+  }
+  // the bar, drawn; if drawing it fails, a plain bar that still saves and says what went wrong (1.52.0: an exception
+  // here left the bar as it was, so a save's progress or its error never showed)
+  function renderPending() {
+    try { renderPendingBar(); } catch (e) { pendingFallback(e); }
+  }
+  function pendingFallback(e) {
+    S.pendingFold = null;
+    try { console.error('The bar', e); } catch { /* no console */ }
+    const s = slotOf(S.slot);
+    if (!S.state || !s || !S.drafts[s.file]) { hideBar(false); return; }
+    const busy = running() || !!S.saving;
+    const err = {code: 'save_unexpected', detail: String(e?.stack || e?.message || e), at: 0};
+    const full = `<div class="sum"><span id="pending-title">Changes not saved yet</span>${slotLine(s)}</div>
+      <div class="row"><button class="btn quiet" data-act="discard">Discard</button><button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}>${ic(busy ? 'spinner' : 'save')}${busy ? 'Saving…' : 'Save edits to this save'}</button></div>`
+      + localErrLine(S.localError, s) + `<div class="job-line pb-line sv3-msg" data-pb-key="bar|${esc(pbHash(err.detail))}">${problemCard(err, {compact: true})}</div>`;
+    if (pendingEl.dataset.html !== full) { const back = keepLogs(pendingEl); pendingEl.innerHTML = full; pendingEl.dataset.html = full; back(); }
+    pendingEl.hidden = false; pendingEl.classList.remove('is-leaving');
+    barHeight();
+  }
+  function renderPendingBar() {
+    if (xboxUI() && window.SGXboxFlow.getStep() !== 'edit') { S.pendingFold = null; pendingEl.hidden = true; $('#passed').hidden = true; return; }
+    const st = S.state;
+    const s = slotOf(S.slot);
+    if (!st || viewFor(st) !== 'edit' || !s) { hideBar(false); return; }
+    const d = draftOf(s.file);
+    const n = editCount(d, s.file);
+    const isDirty = dirty(s), fresh = isDirty ? newCount(s) : n;
+    main.querySelector('[data-act="local-return"]')?.classList.toggle('primary', !isDirty);     // the bar's Save edits is the one then
+    if (S.saving && Date.now() - S.saving.at > 180000) S.saving = null;   // never stuck on: the request ended long ago
+    // Saving… on this save's button only: the request just sent for it (or for several saves), or a save job that is for it
+    const busy = running() || !!S.saving, saving = !!S.saving && (!S.saving.file || S.saving.file === s.file) || (running() && st.job.kind === 'patch' && jobFor(st.job, s));
+    main.querySelector('[data-act="attach-local"]')?.classList.toggle('primary', !n && !s.modified);
+    if (!n && !s.modified) { hideBar(true); return; }
     // a PS5 save opened on its own goes straight to the PS5 from the bar (pull request #87); an encrypted one (a jailbroken
     // PS5's, encrypted again on the Edit step) and one from another platform (its destinations there) keep the Edit step
     const direct = !xboxUI() && st.localEdit && !st.encrypted && !otherPlatform(st.platform?.source);
     const summary = title => st.localEdit && !isDirty && direct
-      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Export the file or send it straight to your PS5.</small></div>
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>Not in your game yet. Press Send to PS5, or export the file.</small></div>
          <div class="row"><button class="btn" data-act="local-export">${ic('download')}Export the file</button>
            <button class="btn primary" data-act="local-return">${ic('send', 1)}Send to PS5</button></div>`
       : st.localEdit && !isDirty && vodkaSave()      // 1.69.0: players took Edits saved for done, and VODKA never had them
       ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${platState('local').result?.target === 'vodka' ? 'The save is in VODKA’s saves.' : 'VODKA doesn’t have them yet. Close VODKA, then put the save in VODKA’s saves.'}</small></div>
          ${platState('local').result?.target === 'vodka' ? '' : `<div class="row"><button class="btn primary" data-act="vodka-goto">${ic('pc')}Put it in VODKA’s saves</button></div>`}`
       : st.localEdit && !isDirty
-      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Export the file, or prepare to send it to the PS5.'}</small></div>
+      ? `<div class="sum"><span id="pending-title">Edits saved on this computer</span>${slotLine(s)}<small>${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Not in your game yet. Export the file, or get it ready to send to the PS5.'}</small></div>
          <div class="row"><button class="btn primary" data-act="local-goto-export">${ic('download')}Go to export</button></div>`
       : s.modified && s.sentEdits && !isDirty      // 1.70.0 (arran592_26103): the PS5 has them, so nothing waits (engine edits_sent)
       ? `<div class="sum"><span id="pending-title">Edits sent to the PS5</span>${slotLine(s)}<small><span>The PS5 has taken them.</span> <span>Load it from Load Game, or with Continue for the Autosave.</span></small></div>
@@ -35383,16 +35500,16 @@
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>
            <button class="btn quiet" data-act="discard">Discard</button>${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="save" ${busy ? 'disabled' : ''}${saving ? ' aria-busy="true"' : ''}>${ic(saving ? 'spinner' : 'save')}${saving ? 'Saving…' : 'Save edits to this save'}</button></div>`
-      : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Edit another save, or send them back to Xbox.' : 'Edit another save, or send them back to the PS5.'}</small></div>
+      : `<div class="sum"><span id="pending-title">Edits saved</span>${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Not in your game yet. Send them back to Xbox, or edit another save first.' : 'Not in your game yet. Send them to the PS5, or edit another save first.'}</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${canUndoSaved(s) ? '<button class="btn quiet" data-act="undo-saved">' + ic('restore') + 'Undo these edits</button>' : ''}${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`;
-    const review = S.reviewOpen ? `<ul class="review">${list.map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${c.plain != null ? esc(c.plain) : `${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}`}</span></li>`).join('')}</ul>` : '';
+    const review = S.reviewOpen ? `<ul class="review">${reviewLines(s).map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${c.plain != null ? esc(c.plain) : c.value === '' || c.value == null ? esc(fmtChange(c.newValue)) : `${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}`}</span></li>`).join('')}</ul>` : '';
     const job = st.job || {};
     const gate = S.localError;     // a refusal before any job ran (the Outfit editor's check, the request, something unexpected)
     const skip = !gate && !S.saving && job.kind === 'patch' && jobFor(job, s) && job.status === 'done' ? autoSkipCard(job, s) : '';
     const jobLine = gate || S.saving ? ''
       : skip ? `<div class="job-line pb-line sv3-msg" data-pb-key="${esc('skip|' + (job.id ?? ''))}">${skip}</div>`
-      : job.kind === 'patch' && jobFor(job, s) && job.status !== 'idle' && !(job.status === 'done' && !isDirty)
+      : job.kind === 'patch' && jobFor(job, s) && job.status !== 'idle' && !(job.status === 'done' && (!isDirty || !(job.slotCount > 1)))
       ? `<div class="job-line${job.status === 'error' ? ' pb-line" data-pb-key="' + esc('job|' + (job.id ?? '') + '|' + (job.error?.code || '')) : ''}">${job.status === 'error' ? patchError(job.error, s, job.slotCount > 1, job.log || []) : `<span class="pill"><span class="dot ${job.status === 'done' ? 'ok' : 'wait'}"></span>${esc(STAGE[job.stage] || job.stage)}</span>${job.slotCount > 1 && job.slotIndex ? ` <small>Save ${job.slotIndex} of ${job.slotCount}</small>` : ''}${job.status === 'running' ? saveProgress(job) : ''}`}</div>` : '';
     const z = isDirty && s.file === AUTOSAVE ? editSize(s.file) : null;
     const big = job.kind === 'patch' && jobFor(job, s) && (job.status === 'error' && tooBig(job.error?.code) || skip) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')
@@ -35408,7 +35525,7 @@
     if (!foldable || S.pendingFold?.file !== s.file || S.pendingFold?.selectionId !== st.selectionId
       || (S.pendingFold.notes ??= notes) !== notes && (auto || trunk)) S.pendingFold = null;
     const panels = S.pendingFold ? '' : big + auto + trunk + (S.copyOpen ? copyPanel(st, s) : '') + review;
-    const count = n === 1 ? '1 change not saved yet' : `${nf.format(n)} changes not saved yet`;
+    const count = fresh === 1 ? '1 change not saved yet' : `${nf.format(fresh)} changes not saved yet`;
     const title = foldable
       ? `<button type="button" class="pending-fold" id="pending-title" data-act="pending-fold" aria-expanded="${!S.pendingFold}">${count}${ic('chevron-down')}</button>`
       : `<span id="pending-title">${count}</span>`;
@@ -35488,7 +35605,8 @@
         : {inv: +el.dataset.inv, idx: +el.dataset.idx, ...base, ...(kind === 'money' && stacksOn(s.file, key) ? {stacks: true} : {}),
            ...(fix ? {repair: true} : {}), ...(tier ? {tier} : {})};
     }
-    mark(cellEl, !same, el);
+    const now = el.dataset.now == null ? orig : el.type === 'checkbox' ? el.dataset.now === '1' : JSON.parse(el.dataset.now);
+    mark(cellEl, (same ? orig : newValue) !== now, el);
     if (kind === 'stat') updateTotal(el);
     if (kind === 'money') { const f = $(`[data-face="${key}"]`); if (f) f.textContent = '$' + nf.format(same ? orig : newValue); }   // the bank card shows the new balance
     renderPending();
@@ -35507,7 +35625,7 @@
     if (!cellEl) return;
     cellEl.classList.toggle('changed', changed);
     const was = cellEl.querySelector('.was');
-    const raw = !!el.closest('.pp3-raws'), text = !changed ? '' : el.type === 'checkbox' ? 'was ' + (el.dataset.orig === '1' ? (raw ? 'true' : 'yes') : (raw ? 'false' : 'no')) : 'was ' + (el.dataset.was || el.dataset.init);
+    const raw = !!el.closest('.pp3-raws'), text = !changed ? '' : el.type === 'checkbox' ? 'was ' + ((el.dataset.now ?? el.dataset.orig) === '1' ? (raw ? 'true' : 'yes') : (raw ? 'false' : 'no')) : 'was ' + (el.dataset.was || el.dataset.init);
     if (was) was.textContent = text && el.closest('#allrows') ? T(text) : text;    // All stats' rows aren't translated by the page
   }
 
@@ -35744,7 +35862,7 @@
     if (a === 'lightbox-close') { lightboxDlg?.close(); return; }
     if (a === 'go') {
       const v = b.dataset.view;
-      if (b.matches('.step[aria-disabled="true"]')) { const why = stepWhy(v, S.state || {}); if (why) toast(why);   // 1.70.0: a grey step says why
+      if (b.matches('.step[aria-disabled="true"]')) { const why = stepWhy(v, S.state || {}); if (why && v === 'send' && S.state?.localEdit && !running()) { openSendBox(); return; } if (why) toast(why);   // 1.70.0: a grey step says why
         if (S.state?.localEdit && !running()) localGoto(v);
         return; }
       // Send back opens at once, and a full check of the backup follows (about a second for a whole download), which
@@ -36333,6 +36451,13 @@
       setStunts(file, [...(S.stuntSel[file] || [])], [...new Set([...(S.stuntTick[file] || []), ...(again.choice.groups || [])])]);
       return;
     }
+    if (a === 'rr-ask') {                       // the same pick from the medals' own line, asked once there (1.71.0)
+      if (!compExpOn(S.slot) && !confirm(T('Nobody has tested the shooting range rewards on a console yet, so keep a copy of your save.\n\nTurn on Experimental and give them?'))) return;
+      compExpSet(S.slot, true);
+      draftOf(S.slot).completion.rangeRewards = {experimental: true, give: 'all'};
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
     if (a === 'rr-give') {                      // the shooting range rewards given, or the pick taken back (rangerewards.py)
       const d = draftOf(S.slot).completion;
       if (b.checked && compExpOn(S.slot)) d.rangeRewards = {experimental: true, give: 'all'}; else delete d.rangeRewards;
@@ -36482,7 +36607,8 @@
     if (a.startsWith('bs-')) { onBody3d(a, b); return; }    // Body sliders' approximate 3D preview (GitHub #465)
     if (a.startsWith('cl-')) { onCharLooks(a, b); return; }
     if (a.startsWith('nd-')) { onNpcDress(a, b); return; }   // 1.60.0 (npcdress): Wear it now over an NPC look   // Character looks (charlooks.py)
-    if (a.startsWith('wd-')) {                  // Wardrobe and gear
+    if (a === 'wd-exp-on') { if (confirm(T(WD_EXP_ASK))) wdExpTurnOn(); return; }
+    if (a.startsWith('wd-')) {                  // Clothes and outfits
       const s = slotOf(S.slot), W = S.wd, d = draftOf(S.slot);
       if (!s || !WDX) return;
       if (a === 'wd-who') { W.who = b.dataset.who; W.limit = WD_PAGE; W.q = ''; W.partKind = ''; wdRender(true); return; }
@@ -36545,7 +36671,11 @@
       if (a === 'wd-tattoos') { W.sub = 'clothing'; W.cat = 'tattoos'; wdRender(true); $('#wd-tab-clothing')?.focus({preventScroll: true}); return; }
       if (a === 'wd-all') { wdAddAll(s.file, W.who, wdActiveCat(), W.gun); wdRender(true); return; }
       if (a === 'wd-everything') { wdAddAll(s.file, b.dataset.who, 'all'); wdRender(true); return; }
-      if (a === 'wd-clothing') { wdAddClothing(s.file); wdRender(true); return; }
+      if (a === 'wd-clothing') {
+        const left = sbLeft(s.file);           // 1.71.0: one press added 1,723 pieces in the middle of the story, with no question
+        if (left.length && !confirm(T('You haven’t finished the story in this save. Some missions can get stuck when you already own their clothes. Save Garage leaves out the clothes it knows those missions need.\n\nUnlock all the other clothes?'))) return;
+        wdAddClothing(s.file); wdRender(true); return;
+      }
       if (a === 'wd-fix-variants') {              // stage or unstage making the owned weapon variants equippable
         if (d.fixVariants) delete d.fixVariants; else d.fixVariants = true;
         wdRender(true);
@@ -36694,7 +36824,14 @@
           if (li) { li.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); li.focus({preventScroll: true}); }
           return;
         }
-        if (!gaAdd(s.file, b.dataset.id, b.dataset.police === '1', b.dataset.variant || '', b.dataset.pspec === '1')) toast('No free spot. Give a garage under Garages and properties first.'); gaRender(); return;
+        const had = new Set(Object.keys(gaDraft(s.file).add));
+        if (!gaAdd(s.file, b.dataset.id, b.dataset.police === '1', b.dataset.variant || '', b.dataset.pspec === '1')) toast('No free spot. Give a garage under Garages and properties first.');
+        else {                                  // 1.71.0: the next thing a player wants, one press away
+          const key = Object.keys(gaDraft(s.file).add).find(k => !had.has(k));
+          toast('Added. It is in your garage when you save.', 'ok', key ? {act: 'added-look', label: T('Change its colour')} : null);
+          S.ga.addedCar = key ? 'a:' + key : null;
+        }
+        gaRender(); return;
       }
       if (a === 'ga-fuel-fill') {               // CONDITION: the "Fill up" affordance sets the fuel level to 100%
         if (!gaExpOn(s.file)) return;
@@ -36893,7 +37030,11 @@
     if (a === 'sd-open') { sdOpen(S.slot, b.dataset.section, JSON.parse(b.dataset.path), b.dataset.label, false); return; }
     if (a === 'sd-more') { const c = S.sd[S.slot].cur; sdOpen(S.slot, c.section, c.path, null, true); return; }
     if (a === 'mb-open') { mbOpen(); return; }
-    if (a === 'nw-open') { nw3Set(true); nw3Open(); return; }     // the new Wardrobe's studio
+    if (a === 'nw-open') {                     // the new Wardrobe's studio, from its own part or from the top of the page (1.71.0)
+      nw3Set(true);
+      if (S.wd.sub !== 'editor') { S.wd.sub = 'editor'; S.mainKey = ''; renderMain(); }
+      nw3Open(); return;
+    }
     if (a === 'nw-classic') { nw3Set(false); wdRender(true); $('.wds-classic')?.scrollIntoView({block: 'nearest'}); $('[data-act="nw-open"]')?.focus({preventScroll: true}); return; }
     if (a === 'tp-fill') {                          // Teleport: the custom fields start from the marker or the save's position
       const s = slotOf(S.slot), P = s && S.world[s.file]?.teleport, st = s && tpx(s.file);
@@ -36907,6 +37048,12 @@
       return;
     }
     if (a === 'world-fill' || a === 'world-undo') {
+      if (b.dataset.what === 'both') {                  // Max both characters (1.71.0): each one's own Max everything, pressed
+        for (const k of ['lucia', 'jason']) $(`[data-act="world-fill"][data-what="everything"][data-who="${k}"]`)?.click();
+        toast('Lucia and Jason are set to the most the game allows. Press Save edits to keep it.', 'ok');
+        $('[data-act="world-fill"][data-what="both"]')?.focus({preventScroll: true});
+        return;
+      }
       const s = slotOf(S.slot), w = S.world[s.file], d = draftOf(s.file).world, what = b.dataset.what, who = b.dataset.who;
       if (what === 'levels' || what === 'everything') {   // one character's strength, cardio and focus, to the highest
         const c = w.levels?.characters?.find(x => x.key === who), all = d.levels || {}, ch = {};
@@ -37034,6 +37181,10 @@
       setStunts(file, [...sel], [...tick]);
       return;
     }
+    if (a === 'added-look') { if (S.ga.addedCar) { stOpen(S.ga.sub, S.ga.addedCar); gaRender(); } return; }
+    if (a === 'ms-stuck') { findGo({tab: 'completion', find: 'Story fixes'}); return; }
+    if (a === 'stats-strong') { findGo({tab: 'world', find: ''}); return; }
+    if (a === 'mg3-more-guns') { findGo({tab: 'ammo', find: 'Add guns'}); return; }
     if (a === 'fillall' || a === 'mg3-ammo-all') {   // each ammo type with a known full load, to that load: one character's (Refill all) or both (Fill all ammo)
       for (const w of $$(a === 'fillall' ? `.inputs[data-scope="${b.dataset.scope}"]` : '.inputs[data-scope^="ammo-"]')) {
         const input = w.querySelector('input[type="number"]');
@@ -37201,7 +37352,7 @@
     if (!s) { saveRefused('bad_slot', String(file || '')); return false; }
     if (S.saving && !opts.again) return false;
     if (running()) { saveRefused('busy', STAGE[S.state.job.stage] || S.state.job.stage || ''); return false; }
-    S.saveAsk = null;
+    S.saveAsk = null; S.reviewOpen = false;       // the list covered half a small screen after the save
     const d = draftList(draftOf(s.file));
     const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.buckMeEarly && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
       && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.npcWear && !d.nails && !eyeCount(d.eyeColour) && !d.fursuit && !d.slotsCleanup && !d.trunkOutfits && !d.outfitDraw && !d.restoreSafehouse;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord

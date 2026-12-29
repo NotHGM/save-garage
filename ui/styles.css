@@ -1294,6 +1294,8 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .wd-tool-sec { padding: var(--sg-space-4); border-radius: var(--sg-radius-lg, var(--sg-radius-md)); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); box-shadow: var(--sg-elev-1); min-width: 0; }
 .wd-fixes-wrap { display: grid; gap: var(--sg-space-4); }
 .wd-fixes-wrap .wd-foot { margin: 0; padding: var(--sg-space-4); border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); }
+/* 1.71.0: how much hair, make-up and how many tattoos the Remove button takes out, one line each */
+.wd-found { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px var(--sg-space-4); }
 /* 1.57.1: Tools & hair's Inventory slots (wdSlotsPanel): what takes a character's slots, the most first */
 .wd-slots-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-width: 34rem; }
 .wd-slots-list li { display: flex; justify-content: space-between; gap: var(--sg-space-3); padding: 4px 0; border-bottom: 1px solid var(--sg-line-1); }
@@ -2246,7 +2248,9 @@ button.w3e-wpic { cursor: pointer; }
 .of-garments li.add { color: var(--sg-text-1); }
 .of-garments li.of-pieces { color: var(--sg-text-3); }
 .of-note { margin: 0; padding-inline-start: 1.75rem; color: var(--sg-text-3); font-size: var(--sg-text-label); }
-.of-card.on .of-note { color: var(--sg-text-accent); }
+.of-card.on .of-note { color: var(--sg-text); font-weight: 600; }
+.ns-parts .cl-parts > .note { flex-basis: 100%; margin: 0; }
+.ns-parts-now { color: var(--sg-text-3); font-weight: 400; }
 .of-tips { margin: 0; padding: 0; padding-inline-start: 1.75rem; list-style: none; color: var(--sg-text-1); font-size: var(--sg-text-small); line-height: 1.4; }
 .of-tips li { position: relative; padding-inline-start: .85rem; overflow-wrap: anywhere; }
 .of-tips li::before { content: ""; position: absolute; inset-inline-start: 0; top: .55em; width: .35rem; height: .35rem; border-radius: 50%; background: var(--sg-sign-yellow-text); }
@@ -2731,8 +2735,7 @@ button.w3e-wpic { cursor: pointer; }
 .ga-card-foot > .btn:last-child { flex: 1 1 5rem; justify-content: center; padding-inline: .7rem; min-width: 0; }
 .ga-card-foot > .wd-3d-link, .ga-card-foot > .ge-open { min-height: var(--sg-control-h-sm); min-width: var(--sg-control-h-sm); padding: 0 .5rem; justify-content: center; }
 .ga-card-foot > .wd-3d-link { border-radius: var(--sg-radius-pill); font-size: .75rem; }
-.ga-card-foot > .ge-open { --_bd: var(--sg-line-control); padding: 0; }
-.ga-card-foot > .ge-open .btn-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ga-card-foot > .ge-open { --_bd: var(--sg-line-control); }
 
 .ga-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sg-line-1); }
 .ga-list li { border-bottom: 1px solid var(--sg-line-1); transition: background-color var(--sg-dur-fast); }
@@ -3294,7 +3297,7 @@ details.sr h4 { margin: var(--sg-space-5) 0 var(--sg-space-2); font-size: calc(v
 .fact p { color: var(--sg-text-2); max-width: 70ch; }
 
 /* Send back */
-.review { max-height: 40vh; overflow: auto; flex-basis: 100%; margin: 0; padding: 0; list-style: none; font-size: var(--sg-text-small); }
+.review { max-height: min(40vh, 14rem); overflow: auto; flex-basis: 100%; margin: 0; padding: 0; list-style: none; font-size: var(--sg-text-small); }
 .review li { display: flex; justify-content: space-between; gap: var(--sg-space-4); padding: .45rem 0; border-bottom: 1px solid var(--sg-line-1); }
 .review li:last-child { border-bottom: 0; }
 .review li span:last-child { color: var(--sg-text-2); font-variant-numeric: tabular-nums; text-align: end; }
@@ -3745,6 +3748,8 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 .other-save > summary .icon { width: 1rem; height: 1rem; transition: transform var(--sg-dur-base) var(--sg-ease-out); }
 .other-save[open] > summary .icon { transform: rotate(180deg); color: var(--sg-text-accent); }
 @media (hover: hover) and (pointer: fine) { .other-save > summary:hover { color: var(--sg-text-1); } }
+/* a fold its own button opens (1.71.0): until then there is no second line with the button's name under it */
+.other-save.is-named:not([open]) > summary { display: none; }
 .other-save > .local-picker { margin-top: var(--sg-space-2); }
 /* the refused send-back's card (app.js uploadNoFilesHelp): "Deleted it already?" and the two PS5 users of stopWhyHelp */
 .no-files-gone > summary {
@@ -5201,6 +5206,7 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 .st3-ready ul { display: grid; gap: var(--sg-space-3); margin: 0; padding: 0; list-style: none; }
 .st3-ready li { display: flex; align-items: flex-start; gap: .7rem; font-size: 1.0625rem; line-height: 1.45; }
 .st3-ready li > .icon { width: 1.4rem; height: 1.4rem; margin-top: .05rem; color: var(--sg-ok); }
+.st3-todo { flex: none; width: .5rem; height: .5rem; margin: .55rem .45rem 0; border-radius: 50%; background: var(--sg-text-3); }   /* a point, not a tick: nothing is checked yet (1.71.0) */
 .st3-ready li .path { display: block; margin-top: .15rem; color: var(--sg-text-2); font-size: var(--sg-text-small); }   /* where to check it, in clicks (1.60.0) */
 .sgxb-about.st3-ready li { padding-inline-start: 2.1rem; position: relative; font-size: var(--sg-text-body); }
 .sgxb-about.st3-ready li::before { content: ""; position: absolute; inset-inline-start: .35rem; top: .3rem; width: .55rem; height: .9rem; border: solid var(--sg-ok); border-width: 0 3px 3px 0; transform: rotate(45deg); }
@@ -5502,7 +5508,7 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
 .pp3-fact b { color: var(--sg-text-1); font-weight: 650; }
 .char-foot .pp3-edits { margin-inline-start: auto; }
 .char-foot .pp3-edits:has(.tag:empty) { display: none; }
-/* ==== 1.53.0 redesign: Wardrobe and gear (rd3-wardrobe) =============================================================
+/* ==== 1.53.0 redesign: Clothes and outfits (rd3-wardrobe) =============================================================
    Calm, task-first parts: one sentence and the main action first (wd3-intro), big tiles for the five parts and for
    Lucia or Jason, the Outfit editor as four numbered steps, refusals as problem cards next to the thing (wd3-problem;
    to become the shared pb- card after the merge), outfit cards of one size with pictures. Every class here starts
@@ -5696,7 +5702,7 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
   .wd3-sum .ga-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .wd3-fold > summary .icon, .wd3-menu > summary .icon { transition: none; } }
-/* ==== end of the 1.53.0 Wardrobe and gear redesign (rd3-wardrobe) ==== */
+/* ==== end of the 1.53.0 Clothes and outfits redesign (rd3-wardrobe) ==== */
 /* 1.57.0: a clothes search's whole outfits (app.js wlHtml) in the Outfit editor's narrow picker: the row's actions under it */
 .w3e-picker .wl .of-srow.wd3-has-pics { grid-template-columns: 5rem minmax(0, 1fr); }
 .w3e-picker .wl .of-srow.wd3-has-pics > .of-slot-acts { grid-column: 1 / -1; }
@@ -6581,6 +6587,19 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
   #discord-pill .icon, .dc-head .chip .icon { color: CanvasText; }
 }
 /* ==== end Join Discord ==== */
+
+/* 1.71.0: the way to dress them, first on Clothes and outfits */
+.wd-start { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sg-space-4) var(--sg-space-5); padding: var(--sg-space-4) var(--sg-space-5);
+  border-radius: var(--sg-radius-lg); background: var(--sg-surface-1); border: 1px solid var(--sg-line-2); }
+.wd-start > img { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; }
+.wd-start.is-both { grid-template-columns: minmax(0, 1fr) auto; margin-bottom: var(--sg-space-5); }
+.wd-start h3 { margin: 0; }
+.wd-start p { margin: .25rem 0 0; color: var(--sg-text-2); }
+@media (max-width: 640px) { .wd-start { grid-template-columns: auto minmax(0, 1fr); } .wd-start > .btn { grid-column: 1 / -1; justify-content: center; } }
+.wd-exp-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
+.sb-fold > summary > svg { flex: none; width: 1.15rem; height: 1.15rem; }
+/* a greyed choice that asks to turn Experimental options on: the press goes to its area (wdExpLine) */
+[data-exp-ask] :disabled { pointer-events: none; }
 
 /* ==== 1.67.0 wardrobe declutter: compact sub-tabs + a small character toggle (less stacking, less scroll) ==== */
 .wd3-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }

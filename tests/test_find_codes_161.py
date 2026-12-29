@@ -21,7 +21,7 @@ NEW = ['Open a save someone sent you', 'Import this car code', 'Use this outfit 
        'Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.',
        'Clothes, hair, guns and other characters’ pieces, in Add by item code.', 'Searches Add a car for this model.',
        'An NPC by its model hash, in Player model swap. Experimental.',
-       'Paste a car code, an outfit code or an item hash to see where it goes.',
+       'Got a code from somebody? Paste it here to see where it goes.',
        'Already have a save file on this computer? Open it here.',
        'For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.']
 
@@ -148,7 +148,7 @@ class FindStatic(unittest.TestCase):
         self.assertIn('<span class="sgpm-sub">Already have a save file on this computer? Open it here.</span>', card)
         self.assertIn('For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.', card)
         self.assertIn('Find a feature', JS)
-        self.assertIn('<span>Paste a car code, an outfit code or an item hash to see where it goes.</span>', JS)
+        self.assertIn('<span>Got a code from somebody? Paste it here to see where it goes.</span>', JS)
 
     def test_every_new_text_in_every_language(self):
         self.assertEqual(len(LANGS), 16)

@@ -391,6 +391,7 @@ const ctx = {
   JSON, Object, Array, Number, console,
 };
 ctx.wdExp = () => ctx.EXP;
+ctx.wdExpLine = (x = 'This is not fully tested yet, so it is switched off.') => `<p>${x} <button data-act="wd-exp-on">Turn it on</button></p>`;   // 1.71.0: the line has its own button
 vm.runInNewContext(src + '\nthis.api = {wdCharLooksStage, onCharLooks, clEdit, clCount, clKept};', ctx);
 const A = ctx.api;
 const off = A.wdCharLooksStage({file: 'f'}, 'lucia');
@@ -468,7 +469,7 @@ class Page(unittest.TestCase):
           'This character’s look records in this save aren’t stored the way the game writes them, so their look is left as it is.',
           'This save holds no face for this character. If this happened right after a character or NPC swap that looked invisible in the game, the game itself removed the stored face when it saved. A brand new save, from before you get past the prologue, can also have no face yet.',
           'The kept copy of the own look doesn’t match this save any more (the game changed the look since). Use “Put back the look the game gives” instead.',
-          'Character looks are experimental: turn on Experimental options in Wardrobe and gear first.']
+          'Character looks are experimental: turn on Experimental options in Clothes and outfits first.']
 
     def test_translated_in_every_language(self):
         for code in LANGS:

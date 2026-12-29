@@ -71,10 +71,7 @@ body:has(.edit-nav:not([data-edit-nav="wide"])) .mast,
 /* the per-tab count badge sits in the corner (not inline), so showing/changing a count NEVER changes
    the tab width - the tab row no longer reflows and shifts when you stage an edit. */
 .edit-nav .round { position: relative; }
-.edit-nav .round .tag {
-  position: absolute; top: -.35rem; inset-inline-end: -.3rem; order: 0;
-  box-shadow: 0 0 0 2px var(--sg-bg);
-}
+.edit-nav .round .tag { position: static; order: 2; box-shadow: none; }   /* beside the name, not over it (1.71.0) */   /* beside the name, not over it (1.71.0) */
 
 /* ---- the page content column. Colours come ONLY from the app's design tokens, so light mode,
    dark mode and the colour-vision themes all keep working. No hardcoded hex anywhere.

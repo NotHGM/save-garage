@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The nail salon (Save Garage 1.56.0, Wardrobe and gear): Lucia's manicure (fingernails) and pedicure (toenails), read
+"""The nail salon (Save Garage 1.56.0, Clothes and outfits): Lucia's manicure (fingernails) and pedicure (toenails), read
 from the save and changed the way the game's salon keeps them. Experimental: not tested on a PS5.
 
 WHY THIS EXISTS (vpndetection and zpd3 on Discord, 8 Dec 2026: "Lucia's nails are all bought and already applied, I

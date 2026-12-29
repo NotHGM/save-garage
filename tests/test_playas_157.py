@@ -90,8 +90,8 @@ class Sheet(unittest.TestCase):
             self.assertEqual(names, ['Mandy', 'Vicki', 'Sexyy Red', 'Valentina'])
             self.assertIn('id="task-npcswap" data-act="tab" data-tab="npcswap"', html)
             self.assertIn('<span>NPC swap</span><span class="tag" data-count="npcswap"></span>', html)
-            self.assertIn('Play as Mandy, Vicki and more', html)
-            self.assertIn('Keep a backup of your save.', html)
+            self.assertIn('Play as somebody else: Mandy, Vicki and more', html)
+            self.assertIn('Lucia or Jason gets the face, hair and body of another person in the game.', html)      # 1.71.0: the page itself has the backup line
             self.assertNotIn('pa-open', html)
         self.assertIn('Lucia will look like Vicki when you save your edits.', self.r['cardPicked'])
         self.assertIn('Change or undo', self.r['cardPicked'])
@@ -130,9 +130,9 @@ class Engine(unittest.TestCase):
 
 class Page(unittest.TestCase):
     EN = ['Characters you can play as', 'Play as Mandy, Vicki and more',
-          'Give Lucia or Jason another character’s face, hair and body: Mandy, Vicki and the game’s other people. Keep a backup of your save.',
+          'Lucia or Jason gets the face, hair and body of another person in the game.',
           'Lucia will look like {0} when you save your edits.', 'Jason will look like {0} when you save your edits.', 'Change or undo', 'Choose a character',
-          'Turn on Experimental options to pick a character. The same switch is at the top of Wardrobe and gear.',
+          'Off: Save Garage asks once when you select a person. The same switch is at the top of Clothes and outfits.',
           'Look now', 'Save your edits, then send the save back.',
           'Jason’s own look goes back', 'Lucia’s own look goes back', 'Lucia will look like {0}', 'Jason will look like {0}',
           'Play as Mandy, Vicki, Sexyy Red or Valentina: Lucia takes on their face, hair, body and clothes:',

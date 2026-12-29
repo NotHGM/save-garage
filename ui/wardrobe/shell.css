@@ -338,7 +338,7 @@
 .wdx-fnote { flex-basis: 100%; order: 5; margin: 0; font-size: var(--sg-text-small); color: var(--sg-sign-yellow-text); }
 .wdx-acts { display: flex; align-items: center; gap: var(--sg-space-2); margin-inline-start: auto; }
 .wdx-acts .btn.primary { padding-inline: 1.25rem 1.4rem; }
-/* 1.70.0: Save outfit, Copy code, Import code and Share…, with their words, before Write to save */
+/* 1.70.0: Keep outfit, Copy code, Paste a code and Share…, with their words, before Put in my save */
 .wdx-keep { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); min-inline-size: 0; }
 .wdx-keep .btn { gap: .4rem; min-block-size: 2.5rem; justify-content: center; }
 .wdx-acts [aria-disabled="true"] { opacity: .55; }

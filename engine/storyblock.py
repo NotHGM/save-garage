@@ -1,7 +1,7 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Story missions a save hasn't finished yet that still have to give or sell clothes or guns, so the bulk adds leave
 those items out, and a way out for a mission already stuck (1.58.0; Save Garage feature module: read() feeds the
-Wardrobe and gear section, the Guns tab and the Completion tab's Experiments; apply() is EXPERIMENTAL, not tested on a
+Clothes and outfits section, the Guns tab and the Completion tab's Experiments; apply() is EXPERIMENTAL, not tested on a
 PS5).
 
 THE REPORTS (Discord, 1.57.0, PS5)

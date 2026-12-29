@@ -2,7 +2,7 @@
 the weapon wheel (rounds 1 and 2), which holds only carried weapons; in round 4 the added Duke 1922 and Girardi Super400
 were in the car's trunk and the Duke was taken and holstered, and the added grenade and sticky bomb were in the wheel.
 Every way the page adds a gun row the character doesn't have (the offered list, More guns, Copy guns, the guns of
-Everything, weapons in Wardrobe and gear) waits for an Experimental switch, whose line says where they go; ammo, and
+Everything, weapons in Clothes and outfits) waits for an Experimental switch, whose line says where they go; ammo, and
 finishes and parts for guns a character owns, don't. Guns are written stored, as the game writes a bought one; thrown
 weapons carried. The switch helper runs here under Node with a stand-in localStorage."""
 import json

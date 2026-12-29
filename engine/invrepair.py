@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Fix the inventory: repair a character's inventory that breaks one of the game's rules in a way that is provably safe
-to undo, and say what is wrong when it isn't (Save Garage feature module, the Wardrobe and gear section's "Fix the
+to undo, and say what is wrong when it isn't (Save Garage feature module, the Clothes and outfits section's "Fix the
 inventory"). EXPERIMENTAL.
 
 WHY
@@ -8,7 +8,7 @@ WHY
   the four rules guns._view keeps, and leaves a character whose inventory breaks one alone ("This character's inventory
   already breaks a rule the game keeps, such as an item listed twice, so it is left alone to keep it safe";
   inventory_damaged). None of the 89 game-written and Save Garage-edited saves on hand breaks one (4 Dec 2026): the
-  saves that do were edited by other tools. Without a way out, Wardrobe and gear (and the guns, consumables, ammo and
+  saves that do were edited by other tools. Without a way out, Clothes and outfits (and the guns, consumables, ammo and
   garage parts) stay closed for that character for good.
 
 THE RULES (guns._view) AND WHAT IS DONE ABOUT EACH

@@ -7,14 +7,15 @@ from pathlib import Path
 
 UI = Path(__file__).resolve().parent.parent / 'ui'
 JS = (UI / 'app.js').read_text('utf-8')
-HINT = 'A save from an Xbox, VIctory or Whiplash doesn’t go here. Use “Open a save file” further down.'
+HINT = 'A save from an Xbox, VIctory or Whiplash doesn’t go here. Use “Open a save file” above.'
 
 
 class Hint(unittest.TestCase):
     def test_the_ps5_box_points_to_the_right_one(self):
+        # 1.71.0: Open a save file comes first, the way back to the PS5 under it
         i = JS.index('<strong>Already have a save for your PS5?</strong>')
-        j = JS.index('<strong>Open a save file</strong>', i)
-        self.assertIn(HINT, JS[i:j])
+        self.assertLess(JS.index('<strong>Open a save file</strong>'), i)
+        self.assertIn(HINT, JS[i:i + 1500])
 
     def test_in_every_language_with_the_boxs_own_name(self):
         for f in sorted((UI / 'i18n').glob('*.json')):

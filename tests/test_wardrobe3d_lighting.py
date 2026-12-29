@@ -24,7 +24,7 @@ EM = '—'
 STRINGS = [
     'Neutral', 'Daylight', 'Sunset', 'Neon night', 'Spotlight', 'Monochrome', 'Overcast', 'Pastel morning', 'Storm light', 'Poolside',
     'Plain', 'Gradient', 'Walk-in wardrobe', 'Transparent', 'Lighting mood', 'Backdrop', 'Extra lights', 'Photo mode',
-    'Lighting and backdrop', 'Real lights around the character.', 'Colour',
+    'Hair, make-up and lighting', 'Real lights around the character.', 'Colour',
     'The walk-in wardrobe needs Normal or High 3D quality.', 'The walk-in wardrobe isn’t available here yet.',
     'Loading the walk-in wardrobe…', 'The walk-in wardrobe couldn’t load. The plain backdrop is shown instead.',
     'Light {0}', 'Strength', 'Angle', 'Height', 'Remove light {0}', 'Up to {0}, on top of the mood.',

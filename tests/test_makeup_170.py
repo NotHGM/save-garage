@@ -29,11 +29,10 @@ STRINGS = [
     'HD textures', 'Make-up', 'Light and fast, for phones and older computers.', 'Good pictures that load quickly.',
     'HD textures and the full models.', 'Takes longer to load.', 'The sharpest skin, fabric and hair there is.',
     'Loads the most.', 'HD textures are off.', 'Pick High to turn them on.', 'HD textures are on.', 'Make-up {0}',
-    'No make-up', 'Salon', 'Take it out of my look', 'Make-up {0} is picked for your save.',
-    'Pick a make-up to see it on Lucia’s face.', 'This make-up couldn’t be shown.', 'Pick it again.', 'Add to my look',
-    'Turn on Experimental options', 'Picked.', 'It is written with your other edits when you save.',
-    'This make-up is in your save.', 'Players saw it in the game, but it can go away after sleeping.',
-    'You can look at every make-up.', 'Putting one in your save needs Experimental options.',
+    'No make-up', 'Salon', 'Take it off again', 'Make-up {0} is picked for your save.',
+    'Pick a make-up to see it on Lucia’s face.', 'This make-up couldn’t be shown.', 'Pick it again.', 'Use this make-up',
+    'Picked. It goes into your save with Save edits.',
+    'This make-up is in your save.', 'Not fully tested yet. Players saw it in the game, but it can go away after sleeping.',
     'See each make-up of the game on Lucia, from soft to bold.', 'Make-up picked.', 'It is written when you save.', 'Masks and glasses are hidden while you look.',
 ]
 
@@ -136,6 +135,7 @@ const ctx = {bus: {emit() {}}, viewer: {camera() {}, makeup: async (k, o) => { s
 const m = M.create(ctx, list), out = {};
 out.empty = m.html();
 await m.show('9f50f269'); out.off = m.html();
+await m.click({dataset: {wdxMkAdd: ''}}, null); out.refused = [...used];
 exp = true; out.on = m.html();
 await m.click({dataset: {wdxMkAdd: ''}}, null); out.picked = m.html();
 await m.click({dataset: {wdxMkOut: ''}}, null);
@@ -144,10 +144,11 @@ console.log(JSON.stringify(out));''' % tuple(json.dumps((WD / f).as_uri()) for f
         n = len(makeups.KITS)
         self.assertEqual(out['empty'].count('data-wdx-mk="'), n + 1)
         self.assertIn('Pick a make-up to see it on Lucia’s face.', out['empty'])
-        self.assertIn('data-wdx-mk-exp', out['off'])
-        self.assertNotIn('data-wdx-mk-add', out['off'])
+        self.assertIn('data-wdx-mk-add', out['off'])           # 1.71.0: pressed with the options off, it asks once by itself
+        self.assertNotIn('data-wdx-mk-exp', out['off'])
+        self.assertEqual(out['refused'], [], 'No to the question: nothing goes into the save')
         self.assertIn('data-wdx-mk-add', out['on'])
-        self.assertIn('Experimental.', out['on'])
+        self.assertIn('Not fully tested yet.', out['on'])
         self.assertIn('data-wdx-mk-out', out['picked'])
         self.assertEqual(out['used'], [['9f50f269', n], ['', n]])
         self.assertTrue(out['shown'][0][1].endswith('art/makeup/9f50f269.webp'))

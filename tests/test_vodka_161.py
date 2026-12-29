@@ -536,7 +536,7 @@ class Page(unittest.TestCase):
         self.assertIn("if (a === 'vodka-pick') { findGo({open: 'vodka'}); return; }", JS)
 
     def test_vodka_is_a_destination_for_a_file_and_a_download(self):
-        self.assertIn("${['ps5', ...XBOX_FORMAT, ...vodkaDests()].map(d => destPick('local',", JS)
+        self.assertIn("destPicks('local', ['ps5', 'xbox'], [...XBOX_FORMAT.filter(d => d !== 'xbox'), ...vodkaDests()])", JS)
         self.assertIn("${[...XBOX_FORMAT, ...vodkaDests()].map(d => destPick('download',", JS)
         self.assertIn("if (dest === 'vodka') return vodkaOut(where, {P, slot, slotPick, unsaved, keys, off, busy, err});", JS)
         self.assertIn("vodka: 'VODKA'};", JS)

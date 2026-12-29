@@ -198,7 +198,7 @@ b.apply({type: 'wear', id: KIT});
 await b.check();
 const row = h => (h.match(/<li class="wdx-prob[\s\S]*?<\/li>/g) || []).join('\n');
 out.kit = {status: b.status(KIT), allowBtn: row(html).includes('data-wdx-b="sw-allow"'), untestedBtn: row(html).includes('data-wdx-b="sw-untested"'),
-  text: row(html).includes('The game hasn’t given this piece to Lucia'), panel: html.includes('Experimental options for this outfit'),
+  text: row(html).includes('Lucia doesn’t get this piece in the game, as far as we know.'), panel: html.includes('Experimental options for this outfit'),
   needed: /data-wdx-b="sw-allow"[\s\S]*?Needed for:/.test(html), blocking: ev.check.at(-1).blocking, words: store.get().status.lucia};
 b.apply({type: 'untested', on: true}); await b.check();
 out.wrong = html.includes('The pieces that can’t be saved need “Allow pieces the game hasn’t given Lucia (this outfit only)” instead.');
@@ -206,9 +206,9 @@ b.apply({type: 'untested', on: false});
 b.apply({type: 'allow', on: true}); await b.check();
 out.allowed = b.status(KIT);
 b.apply({type: 'wear', id: UT}); await b.check();
-out.ut = {status: b.status(UT), btn: row(html).includes('data-wdx-b="sw-untested"'), allowBtnForIt: /Save Garage doesn’t know yet[\s\S]*?sw-allow/.test(row(html))};
+out.ut = {status: b.status(UT), btn: row(html).includes('data-wdx-b="sw-untested"'), allowBtnForIt: /Nobody has checked this piece in a saved outfit yet[\s\S]*?sw-allow/.test(row(html))};
 exp = false; b.apply({type: 'hide', id: UT, hidden: true}); await b.check();
-out.gated = {btn: row(html).includes('data-wdx-b="sw-untested"'), words: row(html).includes('turn on Experimental options at the top of Wardrobe and gear')};
+out.gated = {btn: row(html).includes('data-wdx-b="sw-untested"'), words: row(html).includes('Keep it on')};
 exp = true;
 out.noSlot = await b.stage();
 b.apply({type: 'slot', slot: '22222222'});
@@ -258,7 +258,7 @@ console.log(JSON.stringify(out));''')
         self.assertEqual(u['status'], 'refused')
         self.assertTrue(u['btn'])
         self.assertFalse(u['allowBtnForIt'])
-        self.assertEqual(self.out['gated'], {'btn': False, 'words': True}, 'without Experimental, the way to it instead of the switch')
+        self.assertEqual(self.out['gated'], {'btn': True, 'words': True}, '1.71.0: Keep it on works for everybody, no switch on another page first')
         self.assertEqual(self.out['utOn'], 'experimental')
 
     def test_writing(self):

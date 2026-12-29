@@ -25,7 +25,7 @@
 /* narrow: the categories, the kinds and the tools scroll away above the pieces, which then fill the panel (the grid
    is as tall as the panel's body, browse.js's virtual rows unchanged); a swipe down at the grid's top brings them back */
 @container wdx-br (max-width: 439.98px) {
-  .wdx .wdx-br-body { display: block; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; container: wdx-brb / size; }
+  .wdx .wdx-br-body { display: block; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; container: wdx-brb / size; }
   .wdx .wdx-br-cats { margin-block-end: var(--sg-space-3); }
   .wdx .wdx-br-scroll { flex: none; block-size: 100cqb; min-block-size: 0; overscroll-behavior: auto; }
 }

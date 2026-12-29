@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Make weapon variants a character owns equippable, and garments a character owns visible: their state in the save's
-unlock lists (Save Garage feature module, used by items.apply, guns.apply and the Wardrobe and gear section's "Make
+unlock lists (Save Garage feature module, used by items.apply, guns.apply and the Clothes and outfits section's "Make
 added weapon variants equippable").
 
 THE BUG (1.44.0 and earlier)
@@ -68,7 +68,7 @@ WHAT IT CHANGES
   Checked after: every changed section parses to the original with exactly those states changed, every other section
   is byte for byte the same (challenges._verify), and reading the save again finds nothing left to raise; applying
   it again changes nothing. items.apply and guns.apply call it after their own edit, so a variant they add (and any
-  added earlier) is equippable straight away, and a garment items.apply adds is shown; the Wardrobe and gear section
+  added earlier) is equippable straight away, and a garment items.apply adds is shown; the Clothes and outfits section
   offers it on its own for saves edited by an older version (savedit edit 'fixVariants', which raises the garments
   too).
 
@@ -286,7 +286,7 @@ def lower_garments(b, ids):
 
 
 def status(b):
-    """What the Wardrobe and gear section shows: {'count': owned variants not yet equippable, 'ids': [hex], 'owned':
+    """What the Clothes and outfits section shows: {'count': owned variants not yet equippable, 'ids': [hex], 'owned':
     owned variants, 'unlisted': owned variants in neither list, 'garments': owned garments hidden at state 0,
     'problem': None or a refusal code}. Read only."""
     empty = {'count': 0, 'ids': [], 'owned': 0, 'unlisted': 0, 'garments': 0, 'stale': 0, 'staleIds': []}
@@ -356,7 +356,7 @@ def after_removal(b):
 
 def after_edit(b):
     """apply(b) for items.apply and guns.apply: (new bytes, log), or (b, []) when the save's unlock lists aren't as
-    expected (the inventory edit stands as it was, and the Wardrobe and gear section reports the problem)."""
+    expected (the inventory edit stands as it was, and the Clothes and outfits section reports the problem)."""
     try:
         return apply(b)
     except fl.FeatureError as e:

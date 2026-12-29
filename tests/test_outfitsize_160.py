@@ -89,7 +89,7 @@ out.status = b.status(H1);
 out.words = store.get().status.lucia;
 const sw = k => (html.split('<div class="wdx-sw').slice(1).find(x => x.includes(`data-wdx-b="sw-${k}"`)) || '');
 out.allowNeeded = /Needed for:[\s\S]*Piece 000000a7/.test(sw('allow'));
-out.moreOpen = /id="wdx-more-p" >/.test(html) || /id="wdx-more-p"\s*>/.test(html);
+out.moreOpen = /id="wdx-prob-p" >/.test(html) || /id="wdx-prob-p"\s*>/.test(html);
 out.blockers = b.blockers('lucia');
 await new Promise(r => setTimeout(r, 1200));                 // the scheduled check ends too: the same answer
 out.after = b.status(H1);
@@ -132,7 +132,7 @@ class WardrobeWrite(unittest.TestCase):
         self.assertEqual(o['status'], 'refused', 'the strip shows what refused the write')
         self.assertEqual(o['words'], {'000000a7': 'refused'})
         self.assertTrue(o['allowNeeded'], 'the outfit\'s switch lists the piece the write needs it for')
-        self.assertTrue(o['moreOpen'], 'Problems and options opens on it')
+        self.assertTrue(o['moreOpen'], 'Check these opens on it')
         self.assertEqual(o['blockers'], [{'code': 'unverified_garment', 'ids': ['000000a7'], 'need': 'allow'}])
         self.assertEqual(o['after'], 'refused')
 
@@ -161,10 +161,10 @@ class WriteSheetWords(unittest.TestCase):
         self.assertNotIn('The Outfit editor shows why', INDEX)
         self.assertIn('const why = writeWhy(ctx, who, r);', INDEX)
         self.assertIn("if (t.closest?.('[data-wdx-write-allow]')) { writeAllow(ctx); return; }", INDEX)
-        self.assertIn('${counts.refused ? refusedHtml(ctx, who, o) : \'\'}', INDEX)
+        self.assertIn('refusedHtml(ctx, who)', INDEX)
 
     def strings(self):
-        body = INDEX[INDEX.index('const ALLOW_NEED'):INDEX.index('function show(dlg)')]
+        body = INDEX[INDEX.index('const SWITCH = {'):INDEX.index('function show(dlg)')]
         return {s for s in re.findall(r"'([A-Z][^'\n]*)'", body) if ' ' in s} | {s for s in re.findall(r'>([A-Z][^<>${}]*)<', body)}
 
     def test_every_new_word_has_all_languages(self):

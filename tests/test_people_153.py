@@ -88,7 +88,7 @@ class PeopleSections(unittest.TestCase):
     def test_new_css_is_one_marked_block_of_pp3_classes(self):
         self.assertEqual(CSS.count(MARK), 1)
         head, block = CSS.split(MARK, 1)
-        block = block.split('/* ==== 1.53.0 redesign: Wardrobe and gear', 1)[0]     # the other rd3 blocks follow it after the merge (rd3-all)
+        block = block.split('/* ==== 1.53.0 redesign: Clothes and outfits', 1)[0]     # the other rd3 blocks follow it after the merge (rd3-all)
         block = block.split('/* ================================================================', 1)[0]   # up to the next marked block (sv3-)
         block = block.split('/* ==== gg3:', 1)[0]                   # the garment families' own block (1.53.0) follows it
         block = block.split('/* ==== mp3:', 1)[0]           # the Teleport places' block comes after it (test_map_153.py)

@@ -12,7 +12,7 @@
 //     pieces: {piece: {file, bytes, hd: {file, bytes}}}   piece: 8 hex digits (the part's model hash, joaat of its w_*
 //            name). Every file is in the weapon's own space: a build is its pieces loaded together, nothing moved
 //     slots: {slot: {default: [piece], mods: {mod: [piece, ...]}}}   the game's slots of the weapon; mod: the weapon
-//            mod's item id (what the save and the Wardrobe and gear list hold), its pieces in that slot (a mod can be
+//            mod's item id (what the save and the Clothes and outfits list hold), its pieces in that slot (a mod can be
 //            in two slots); default: the piece shown while no mod of the slot is fitted (none for an attachment slot)
 //   guns: {spec: {model, kit, factory: [mod], pieces?}}   per weapon id its family and its standard kit's mods; pieces:
 //            the gun's own files of pieces that hang on a barrel or receiver its kit changes (the model's otherwise)

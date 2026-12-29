@@ -37,7 +37,7 @@ Not tested on a PS5 yet: offered with the other experimental guns.
     part, with no finish; and wherever a save holds one of the seven with a finish, the default kit carrying the parts
     is beside it (the owner's 1 Dec save, the 100% save), the finish not equipped.
   So each is now given the way the shop sells it, like the TMR, and a finish ("Every finish") goes beside it, not
-  equipped, as in those saves. Its parts in Wardrobe and gear then have a kit to go under (items.py NO STANDARD KIT).
+  equipped, as in those saves. Its parts in Clothes and outfits then have a kit to go under (items.py NO STANDARD KIT).
   Names are not known for these kits and parts, so they are hashes, as the item database has them.
 
   Five more shop guns and the Goodwin LMG 6's standard kit (1.55.0, dev_scratch/findings/vehicles-weapons.md items 1

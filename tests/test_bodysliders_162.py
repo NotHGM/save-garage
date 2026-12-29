@@ -2,7 +2,7 @@
 """1.62.0 (sliders-162; the idea is Vix (The Chud)'s): players kept asking where the body sliders are (Discord helpers:
 "On the sliders", "Scroll down", "Under the NPC tab", "turn off 3d preview and scroll down"). They sat in NPC swap under
 the whole list of characters and in Barber & salon's Character looks. Now:
-- Body sliders is an Edit section of its own: a round tab in the section bar next to Wardrobe and gear and NPC swap,
+- Body sliders is an Edit section of its own: a round tab in the section bar next to Clothes and outfits and NPC swap,
   and a task card on the Edit home, rendered under Node here;
 - the section opens on Paste a body code, then the sliders, already open (no "Show the sliders", no 3D preview, no
   list of characters before them), with the card's Experimental tag, "Tested on PS5" badge and notes as before;
@@ -31,13 +31,13 @@ LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' /
 
 KW = 'body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody'
 KW_CODE = 'body code sgbody sgbody1 paste share import copy friend sliders'
-NEW = ['Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.',
+NEW = ['Change their body: weight, muscles, chest, butt and hips.',
        'The body sliders and body codes have their own section now.',
        'Paste a body code',
        'A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.',
        'Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.',
-       'Experimental options are on: you can use the sliders and body codes.',
-       'Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Wardrobe and gear.',
+       'On: you can use the sliders and body codes. The same switch is at the top of Clothes and outfits.',
+       'Off: Save Garage asks once when you use a slider or a body code. The same switch is at the top of Clothes and outfits.',
        KW, KW_CODE, 'Use this body code',
        'Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.',
        'the idea of making the Body sliders easy to find: their own section in Edit, with Paste a body code at the top.']
@@ -56,7 +56,7 @@ const js = fs.readFileSync(process.argv[1], 'utf8');
 const cut = (a, b) => { const i = js.indexOf(a); return js.slice(i, js.indexOf(b, i)); };
 const src = cut('  const SECTIONS = [', '  // weapon and vehicle pictures') + cut('  function taskHub(s) {', '  // reading part of the save');
 const ctx = {S: {slot: 'f'}, esc: v => String(v ?? ''), ic: n => `<i:${n}>`, slotOf: () => ({file: 'f'}), slotTag: () => '', pendingDec: () => false,
-  label: () => '', missionName: () => 'Mission', noteTag: () => '', saved: () => '', overallOf: () => null, supportNudge: () => '', vipNudge: () => '',
+  label: () => '', noTitle: () => false, slotName: () => '', missionName: () => 'Mission', noteTag: () => '', saved: () => '', overallOf: () => null, supportNudge: () => '', vipNudge: () => '',
   paCard: () => '<pa-card>', nf: {format: String}, nf2: {format: String}, T: s => s, JSON, Object, Array, String};
 vm.runInNewContext(src + '\nthis.api = {sectionNav, taskHub};', ctx);
 console.log(JSON.stringify({nav: ctx.api.sectionNav('body'), navOther: ctx.api.sectionNav('money'), hub: ctx.api.taskHub({file: 'f', items: []})}));
@@ -130,7 +130,7 @@ class TopLevel(unittest.TestCase):
         card = hub[hub.index('id="task-body"'):]
         card = card[:card.index('</button>')]
         self.assertIn('Body sliders<span class="tag" data-count="body"></span>', card)
-        self.assertIn('Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.', card)
+        self.assertIn('Change their body: weight, muscles, chest, butt and hips.', card)
         self.assertLess(hub.index('id="task-clothes"'), hub.index('id="task-body"'))   # next to Clothes and outfits
 
     def test_the_section_is_wired(self):
@@ -154,8 +154,9 @@ class Section(unittest.TestCase):
 
     def test_paste_a_body_code_first_then_the_sliders_open(self):
         h = self.r['on']
-        order = ['<h2>Body sliders</h2>', 'data-wd-exp', 'Who are you changing?', '>Paste a body code</label>',
-                 'id="cl-sl-code-lucia"', 'data-act="cl-sl-paste"', 'class="cl-sliders"', 'type="range"']
+        # 1.71.0: the switch comes last: a greyed slider asks once by itself (data-exp-ask), nothing to find first
+        order = ['<h2>Body sliders</h2>', 'Who are you changing?', 'data-exp-ask', '>Paste a body code</label>',
+                 'id="cl-sl-code-lucia"', 'data-act="cl-sl-paste"', 'class="cl-sliders"', 'type="range"', 'data-wd-exp']
         at = [h.index(x) for x in order]
         self.assertEqual(at, sorted(at), order)
         self.assertEqual(h.count('id="cl-sl-code-lucia"'), 1)                       # one box: the top one
@@ -176,11 +177,11 @@ class Section(unittest.TestCase):
 
     def test_experimental_gate(self):
         h = self.r['off']
-        self.assertIn('Turn on Experimental options to use the sliders and body codes.', h)
+        self.assertIn('Off: Save Garage asks once when you use a slider or a body code.', h)
         for part in ('id="cl-sl-code-lucia"', 'data-act="cl-sl-paste"', 'type="range"'):
             tag = h[h.index(part):]
             self.assertIn('disabled', tag[:tag.index('>')], part)
-        self.assertIn('Experimental options are on: you can use the sliders and body codes.', self.r['on'])
+        self.assertIn('On: you can use the sliders and body codes.', self.r['on'])
 
     def test_a_code_from_find_waits_in_the_box(self):
         self.assertIn('value="SGBODY1-0a0b0c0d"', self.r['typed'])

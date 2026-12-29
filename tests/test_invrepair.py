@@ -1,4 +1,4 @@
-"""Fix the inventory (engine/invrepair.py, Wardrobe and gear, 1.49.0): an inventory another tool left with a row written
+"""Fix the inventory (engine/invrepair.py, Clothes and outfits, 1.49.0): an inventory another tool left with a row written
 twice, exactly alike, or an Items entry listed twice is repaired by keeping the first and taking out the copies; any
 other broken rule is named and left alone. Synthetic saves (test_consumables' inventories, nothing from a real save),
 plus, when the owner's save is on this computer, copies made in it and taken out again."""

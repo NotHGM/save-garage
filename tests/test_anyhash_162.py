@@ -447,6 +447,7 @@ const ctx = {
   api: async () => ({}), document: {addEventListener() {}}, JSON, Object, Array, Number, Set, console, setTimeout,
 };
 ctx.wdExp = () => ctx.EXP;
+ctx.wdExpLine = (x = 'This is not fully tested yet, so it is switched off.') => `<p>${x} <button data-act="wd-exp-on">Turn it on</button></p>`;   // 1.71.0: the line has its own button
 vm.runInNewContext(src + '\nthis.api2 = {nsHashHtml, onCharLooks, clEdit, clKept, clRestoreOf, ahHashes};', ctx);
 const A = ctx.api2, c = R.characters.lucia;
 const off = A.nsHashHtml({file: 'f'}, 'lucia', c, null, false);
@@ -486,7 +487,7 @@ class PageRun(unittest.TestCase):
             self.assertIn('may make the game load the character oddly', h)
             self.assertIn('Always keep the backup of your save. To undo it, put Lucia’s own look back above.', h)
             self.assertIn('<risk:experimental>', h)
-        self.assertIn('Turn on Experimental options at the top of this page to add a custom hash.', r['off'])
+        self.assertIn('This is not fully tested yet, so it is switched off. <button data-act="wd-exp-on">Turn it on</button>', r['off'])
         self.assertEqual(r['off'].count('disabled'), 3)                         # the part, the hash box, Check
         self.assertNotIn('disabled', r['on'])
         self.assertNotIn('data-ah-part data-who="lucia" disabled', r['on'])
@@ -547,7 +548,7 @@ class Page(unittest.TestCase):
             'Custom hashes are in Jason’s look. If the game doesn’t show them, shows them wrongly or loads him oddly, put his own look back in NPC swap and send the save again, or use your backup.',
             'Unknown hash', 'Write it anyway. I know it may not work.', 'Check this hash', 'Add this hash', 'Face (the head)',
             'A piece of the outfit worn', 'Make-up or a skin overlay', 'Skin tone', '{0} custom hashes picked', 'Lucia: {0} custom hashes',
-            'Jason: {0} custom hash', 'Put this hash on Lucia or Jason', 'Turn on Experimental options at the top of this page to add a custom hash.',
+            'Jason: {0} custom hash', 'Put this hash on Lucia or Jason', 'This is not fully tested yet, so it is switched off.', 'Turn it on',
             'Save Garage doesn’t know this hash, so it can’t check that it is a kit for this part.',
             'That isn’t a hash. Type 0x and up to 8 hex digits, 8 hex digits, a whole number, or a name.']
         for k in keys:

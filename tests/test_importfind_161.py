@@ -51,7 +51,7 @@ class TheLineInTheSteps(unittest.TestCase):
         self.assertIn(LINE, g)
         self.assertNotIn('data-local-open', g)                       # no import of its own: the picker does it
         self.assertIn("if (a === 'open-local-pick') { findGo({open: 'localPick'}); return; }", JS)
-        self.assertIn('<details class="other-save" data-keep="localPick"', JS)
+        self.assertIn('<details class="other-save is-named" data-keep="localPick"', JS)
 
     def test_under_the_heading_of_connect_and_download(self):
         ps = between('  function viewPSConnect() {', '\n  }\n')

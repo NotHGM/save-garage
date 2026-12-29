@@ -1,5 +1,5 @@
 """Every section's Experimental switch at the top of the section (1.53.1), as the Garage (1.51.0) and Guns (1.53.0) had it:
-one bar (.ga-exp-top), lit while on. Wardrobe and gear's Experimental options moved there from the end of the section
+one bar (.ga-exp-top), lit while on. Clothes and outfits's Experimental options moved there from the end of the section
 ("Space in this save and options"), Completion's "Include experiments" from its Experiments part; the ids, data-act and
 the keys they are kept under in this browser stay as they were, the texts that pointed to the old places point to the
 top, Find a feature reaches each switch, and every new text is in all 14 languages. Static checks; no browser."""
@@ -13,7 +13,7 @@ CSS = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 
 NEW = ['Space in this save',
-       'Take it off. Or, at your own risk, turn on Experimental options at the top of Wardrobe and gear and allow it there.',
+       'Take it off. Or, at your own risk, turn on Experimental options at the top of Clothes and outfits and allow it there.',
        'Recording optional tasks is an experiment: turn on Experimental at the top of the Completion tab first.',
        'Clearing gang operations is an experiment: turn on Experimental at the top of the Completion tab first.',
        'Experiments are on, so this picks them too. Turn off Experimental at the top of this tab to pick only what is tested.',
@@ -21,9 +21,9 @@ NEW = ['Space in this save',
        'Clear gang operations already found, with Experimental on, can clear it instead: its watch is marked as picked up and the watches stay in the wardrobe.',
        'Adds the experiments to Complete everything and the checklist (Bret’s decks, book swaps, magazine styles, cocaine flamingos), and turns on the ones under Experiments further down. Not fully tested on a PS5 yet: keep a copy of your save.']
 # texts the page shows that were translated before (the Wardrobe ones from before 1.53.0, when the switch was at the top)
-KEPT = ['Turn on Experimental options at the top of Wardrobe and gear to use it.',
-        'Experimental options at the top of Wardrobe and gear can allow it anyway, at your own risk.',
-        'More options, untested on a PS5, show when you turn on Experimental options at the top of Wardrobe and gear.',
+KEPT = ['Turn on Experimental options at the top of Clothes and outfits to use it.',
+        'Experimental options at the top of Clothes and outfits can allow it anyway, at your own risk.',
+        'More options, untested on a PS5, show when you turn on Experimental options at the top of Clothes and outfits.',
         'Experimental options', 'Experimental', 'Only with Experimental on', 'Turn on Experimental at the top of this tab.',
         'Go to the Experimental switch']
 
@@ -36,7 +36,9 @@ def between(a, b):
 class Wardrobe(unittest.TestCase):
     def test_the_switch_is_at_the_top(self):
         panel = between('  function panelWardrobe(s) {', '  // "Fix the inventory"')
-        self.assertIn('return head + wdExpPanel() + `<h3 class="wd3-step-h wd3-what-h">What do you want to do?</h3>`', panel)
+        # 1.71.0: the 3D Wardrobe card and the tabs come first (a first-time player met the switch before anything to do);
+        # the bar is right under the tabs, before what the tab holds
+        self.assertIn("What do you want to do?</h3>` + wdSubTabs(s, gunsHere, sub) + wdExpPanel()", panel)
         self.assertEqual(panel.count('wdExpPanel()'), 1)
         foot = panel[panel.index('<section class="wd3-foot"'):]
         self.assertIn('id="wd-sum"', foot)                                   # the counters stay at the end
@@ -53,7 +55,7 @@ class Wardrobe(unittest.TestCase):
         self.assertIn('.wd-exp-top .wd-exp-list { flex: 1 1 100%; }', CSS)
 
     def test_texts_point_to_the_top(self):
-        self.assertNotIn('end of Wardrobe and gear', JS)
+        self.assertNotIn('end of Clothes and outfits', JS)
         for t in KEPT[:3]:
             self.assertIn(t, JS)
 

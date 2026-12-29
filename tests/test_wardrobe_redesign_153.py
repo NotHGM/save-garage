@@ -1,4 +1,4 @@
-"""1.53.0 redesign of Wardrobe and gear (rd3-wardrobe): each part starts with one sentence and its main action, the five
+"""1.53.0 redesign of Clothes and outfits (rd3-wardrobe): each part starts with one sentence and its main action, the five
 parts are big tiles, the Outfit editor is four numbered steps with New / Taken off / Put back, a refusal says what is
 wrong and how to fix it next to the thing (wd3Problem, the hook for the shared pb- problem card), Saved outfits shows
 one list at a time and Find a feature opens the right one. This guards the wiring; the headless checks (screenshots,
@@ -29,7 +29,7 @@ class WardrobeRedesign(unittest.TestCase):
         self.assertIn('<p class="wd3-lead">', between('  function ofMain(s, who) {', '  // ---- Story outfits (1.53.0'))
 
     def test_the_parts_keep_their_ids_and_actions(self):
-        tabs = between('  function wdSubTabs(s, gunsHere, sub) {', '  // ---- 1.53.0 redesign of Wardrobe and gear')
+        tabs = between('  function wdSubTabs(s, gunsHere, sub) {', '  // ---- 1.53.0 redesign of Clothes and outfits')
         for x in ('role="tablist"', 'id="wd-tab-${id}"', 'data-act="wd-sub"', 'aria-controls="wd-stage"', 'class="ga-tabs wd-tabs wd3-tabs"'):
             self.assertIn(x, tabs)
         panel = between('  function panelWardrobe(s) {', '  // "Fix the inventory"')
@@ -68,7 +68,7 @@ class WardrobeRedesign(unittest.TestCase):
         self.assertRegex(CSS, r'\.wd3-catpic \{[^}]*height: 1\.8rem;[^}]*margin-block: -\.225rem;')
 
     def test_css_in_one_block(self):
-        start, end = CSS.index('/* ==== 1.53.0 redesign: Wardrobe and gear (rd3-wardrobe)'), CSS.index('/* ==== end of the 1.53.0 Wardrobe and gear redesign')
+        start, end = CSS.index('/* ==== 1.53.0 redesign: Clothes and outfits (rd3-wardrobe)'), CSS.index('/* ==== end of the 1.53.0 Clothes and outfits redesign')
         self.assertNotIn('.wd3-', CSS[:start])
         for sel in re.findall(r'^\.([a-z0-9-]+)', CSS[start:end], re.M):
             self.assertTrue(sel.startswith('wd3-') or sel in ('ga-tabs', 'ga-tab', 'w3e', 'w3e-h', 'w3e-wear', 'w3e-save', 'w3e-save-txt', 'w3e-catb',

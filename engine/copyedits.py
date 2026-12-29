@@ -14,7 +14,7 @@ somewhere else in another save, so each edit is matched by what it is, not where
   * stats: the same stat (its base, qualifier and owner hashes), set to the same value.
   * World and Completion choices ("12:00", "full", "all", a level) and guns the other save can still take (by id) are
     copied as they are; a part that save can't take is left out.
-  * items (the Wardrobe and gear section): the entries that save can still take; what its character has already is
+  * items (the Clothes and outfits section): the entries that save can still take; what its character has already is
     dropped, and an entry it refuses (a part for a gun it hasn't got, say) is left out with the reason.
   * consumables (the Ammo tab): the consumables that save's characters have fewer of than the most; the ones they carry
     in full there are dropped, and a character whose inventory that save can't change is left out with the reason.

@@ -11,7 +11,7 @@ APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 CHOICE = (ROOT / 'ui' / 'platform-choice.js').read_text(encoding='utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 KEYS = ('Open a save file from this computer',
-        'For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.')
+        'A save file somebody sent you, one from a PC version of the game, or one you downloaded before.')
 
 
 def local_choice():

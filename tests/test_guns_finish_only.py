@@ -96,7 +96,7 @@ class Recipes(unittest.TestCase):
             self.assertEqual((J(old[0]), old[2]), (gamekits.FINISH_ONLY_BEFORE[J(spec)], ()))
 
     def test_five_match_the_catalogue(self):
-        # the Wardrobe and gear catalogue took the same kit and parts from saves for five; for the ES18 and the SMS-01 it
+        # the Clothes and outfits catalogue took the same kit and parts from saves for five; for the ES18 and the SMS-01 it
         # has an editor's rows (the item database, and the player's game-written ES18, have the parts gamekits has)
         for spec in SEVEN:
             kit, slot, parts = gamekits.RECIPES[spec]

@@ -33,7 +33,7 @@ console.log(JSON.stringify(r));""" % code))
     def test_the_bar_says_where_the_edits_are_and_leads_on(self):
         self.assertGreaterEqual(APP.count(LINE), 2)            # the bar and the note that the edits are saved
         bar = APP.index("st.localEdit && !isDirty && vodkaSave()")
-        self.assertLess(bar, APP.index('Export the file, or prepare to send it to the PS5.'))
+        self.assertLess(bar, APP.index('Not in your game yet. Export the file, or get it ready to send to the PS5.'))
         self.assertIn('data-act="vodka-goto"', APP[bar:bar + 1200])
         self.assertIn("if (a === 'vodka-goto') { vodkaGoto(); return; }", APP)
         go = APP[APP.index('function vodkaGoto()'):APP.index('async function vodkaOpen(b)')]

@@ -46,7 +46,7 @@ NEW = (
     'Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.',
     'Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.',
     'Your file goes in as soon as this save is decrypted.',
-    'Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.',
+    'To send it, Save Garage first needs a copy of the saves on your PS5. If it has none yet, the next step makes one. Your changes stay as they are.',
     'That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.',
     'That save is still being decrypted',
     'Wait until the save shows its mission name.',

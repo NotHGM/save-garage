@@ -227,7 +227,7 @@ A code or a file comes from someone else, so it never goes into a save directly:
      (Parts from other cars, the Studio's Merge) was refused here before truckcode-160; now it goes in where
      the model has that slot and is left out where it doesn't, and the import card says how many and which slots;
    - `share_foreign_row`: a row under the car that is no car's own row: a quantity other than 1, an item or slot of
-     the Wardrobe and gear catalogue (a gun, a garment, a gun part), another vehicle's item, or a trunk or registration
+     the Clothes and outfits catalogue (a gun, a garment, a gun part), another vehicle's item, or a trunk or registration
      row that isn't one (a trunk is a `vehicle_trunk_storage_<n>` item, not equipped; a registration is the game's
      registration item, equipped). Every row under the 85 game-written cars Save Garage was checked against (6 Dec
      2026, 2,076 rows) keeps these rules;

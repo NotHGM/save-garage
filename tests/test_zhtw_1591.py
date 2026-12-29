@@ -116,7 +116,7 @@ class Translation(unittest.TestCase):
         for word in ('賬號', '賬戶', '網絡', '高階選項', '“', '”'):
             self.assertEqual([k for k, v in TW.items() if word in v], [], word)
         self.assertEqual(TW['Save'], '儲存')
-        self.assertEqual(TW['Wardrobe and gear'], '衣櫥和裝備')
+        self.assertEqual(TW['Clothes and outfits'], '衣物和服裝')
 
     def test_mostly_translated(self):
         same = sum(1 for k, v in TW.items() if v == k and re.search(r'[a-z]{3}', k))

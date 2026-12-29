@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The Barber (Save Garage 1.55.0, Wardrobe and gear): Lucia's and Jason's hairstyle and hair colour, Jason's beard and
+"""The Barber (Save Garage 1.55.0, Clothes and outfits): Lucia's and Jason's hairstyle and hair colour, Jason's beard and
 beard colour, and Lucia's brows and lashes, from what the game's barbers sell them and from their own story looks.
 Experimental: not tested on a PS5.
 
@@ -75,7 +75,7 @@ A BEARD JASON CAN'T CHANGE IN THE GAME (1.58.0, olireed on Discord, PS5, 1.57.0:
   research package's kit table), and nothing found in the game data on this machine marks a story beard as one the barber can't replace, so
   a story beard isn't known to be a game rule that locks it. Two other ways to add a beard left a shape the game never
   writes, the likely cause (neither tested on a PS5):
-   * a second row: a beard or beard colour added in Wardrobe and gear's Hair category or by item code went in beside his
+   * a second row: a beard or beard colour added in Clothes and outfits's Hair category or by item code went in beside his
      own row (two rows at a barber slot: the state players found sticks the barber, PS5-tested fix the Remove button).
      items.py now leaves such an add out (ONE BEARD ROW);
    * a second beard kit: Character glitches' 'add' put the beard beside the one each look holds, so the barber changes

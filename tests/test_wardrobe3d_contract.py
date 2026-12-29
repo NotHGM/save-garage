@@ -160,7 +160,9 @@ class PreviewSwitch(unittest.TestCase):
         self.assertIn('m.mount(root, nw3Host())', APP)
         self.assertIn("const nw3Part = (s, who) => nw3Html() + (nw3On() && !NW3.failed ? '' : `<div class=\"wds-classic\">${oeMain(s, who)}</div>`);", APP)
         self.assertIn('    nw3Mount();', cut(APP, '  function renderMain() {', '\n  }\n'))
-        self.assertIn("if (a === 'nw-open') { nw3Set(true); nw3Open(); return; }", APP)
+        opened = cut(APP, "    if (a === 'nw-open') {", '\n    }\n')       # 1.71.0: from the top of the page too
+        for x in ('nw3Set(true);', "S.wd.sub = 'editor';", 'nw3Open(); return;'):
+            self.assertIn(x, opened)
         self.assertNotIn('data-wdx-preview', APP, 'no switch any more: the card says it is the best choice')
         self.assertIn('Best choice', cut(APP, '  const nw3Html = () => ', '</section>`;'))
         # One shell hook mounts the new Wardrobe: only index.js. Since 1.64.0 (slideranim-164) the editor's Body sliders

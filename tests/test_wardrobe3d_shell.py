@@ -29,22 +29,21 @@ EM = '\u2014'
 # the shell's words (dev_scratch/i18n/delta_158_wdx_h.py adds them in every language)
 WORDS = (
     'Back to the page', 'Open the editor full screen', 'Keyboard shortcuts', 'Resize the panel', 'Wardrobe panels',
-    'Try things on. Nothing changes in your save until you write it.', 'Nothing on yet. Pick clothes in Browse, or start from a look.',
-    '1 piece on.', '{0} pieces on.', '{0} safe', '{0} will be added', '{0} experimental', '{0} refused', '{0} not checked yet',
-    'Loading {0} of {1}', 'HD {0} of {1}', 'Write to save', 'Write to a save (in the app)', 'Write', 'Highest (HD+)',
-    'Writing needs the Save Garage app',
+    'Try things on. Your save stays as it is until you press Put in my save.', 'Nothing on yet. Pick something under Clothes, or start from one under Outfits.',
+    '1 piece on.', '{0} pieces on.', '{0} ready', '{0} will be added', '{0} may not show', '{0} to check', '{0} not checked yet',
+    'Loading {0} of {1}', 'HD {0} of {1}', 'Put in my save', 'Put in a save (in the app)', 'Put in save', 'Highest (HD+)',
+    'This needs the Save Garage app',
     'The demo can’t change a save. Everything else works here: dress Lucia and Jason, share the look as a code and take photos.',
     'Download Save Garage', 'Keep exploring', 'Open a save first',
-    'Pick one of your saves, then come back here to put this outfit into one of its outfit slots.', 'Nothing to write yet',
-    'Put something on first. Pick clothes in Browse, or start from a look.', 'Write this outfit to your save', 'Reading the outfit slots…',
+    'Pick one of your saves, then come back here to put this outfit in it.',
+    'Put something on first. Pick something under Clothes, or start from one under Outfits.', 'Put this outfit in your save', 'Reading the outfit slots…',
     'Comes on', 'Comes off', 'Worn differently', 'This is the outfit as it is in your save.',
-    'This save has no outfit slot the editor can write to.', 'Some pieces can’t be written. Take off the ones marked refused first.',
-    'Experimental pieces are in this outfit. The game may not show them.',
-    'This puts the outfit in your edits, as the Outfit editor does. Nothing is written until you press Save edits to this save.',
-    'Add to my edits', 'Saved outfits is changing this slot. Pick another one, or undo it there first.', 'This slot is free.',
-    'This replaces the outfit in this slot.', 'It’s in outfit {0} now. Press Save edits to this save to write it.',
-    'Writing needs the Save Garage app.', 'Pick an outfit slot first.', 'The outfit didn’t reach your edits. Try again.',
-    'The outfit couldn’t go into your edits. The Outfit editor shows why.', 'Anywhere in the editor', 'On the 3D view', 'In Browse',
+    'This save has no place left for an outfit.', 'Some pieces can’t go in a saved outfit. Take off the ones marked in red.',
+    'Nobody has checked some of these pieces in the game, so they may not show.',
+    'Yes, put it in', 'Saved outfits is changing this one. Pick another, or undo it there first.', 'This one is empty.',
+    'This replaces the outfit that is there now.', 'Use an empty one instead: Outfit {0}', 'Which outfit in the game’s wardrobe?', 'It’s in outfit {0} now. Press Save edits to this save to write it.',
+    'This needs the Save Garage app.', 'Pick an outfit first.', 'That didn’t work. Try again.',
+    'The outfit couldn’t go into your save. Open Check these, next to the pieces you wear, to see why.', 'Anywhere in the editor', 'On the 3D view', 'In the list of clothes',
     'Search the clothes', 'Show the keyboard shortcuts', 'Close a panel, a drawer or Photo mode', 'Turn the character', 'Zoom in or out',
     'Camera presets', 'Reset the camera', 'Move between tiles', 'Put it on', 'Preview it on the model', 'Add to or remove from favourites',
     'Dressing Lucia.', 'Dressing Jason.', 'Panel lowered.', 'Panel at half height.', 'Panel raised to full height.',
@@ -215,7 +214,7 @@ out.who2 = ctx.store.get().who; out.tube = q('[data-wdx-shell]').dataset.wdxWhoN
         self.assertEqual(out['layout'], 'desktop')
         self.assertEqual(out['who'], 'lucia')
         self.assertTrue(out['undo'])
-        self.assertEqual(out['status'], 'Try things on. Nothing changes in your save until you write it.')
+        self.assertEqual(out['status'], 'Try things on. Your save stays as it is until you press Put in my save.')
         self.assertEqual(out['quality'], ['simple', 'web', 'hd'], 'no HD+ without the tier')
         self.assertEqual(out['qualityHdp'], ['simple', 'web', 'hd', 'hdp'])
         self.assertEqual([out['who2'], out['tube'], out['live']], ['jason', 'jason', 'Dressing Jason.'])
@@ -248,7 +247,7 @@ ctx.bus.emit('toast', {text: 'Hello.'});
 out.toasts = toasts;
 ''')
         self.assertEqual(out['status'], '2 pieces on.')
-        self.assertEqual(out['counts'], ['1 experimental', '1 safe'])
+        self.assertEqual(out['counts'], ['1 may not show', '1 ready'])
         self.assertTrue(out['undoOn'])
         self.assertEqual(out['afterUndo'], 1)
         self.assertEqual(out['typing'], 1, 'no shortcut while typing in a text box')
@@ -297,7 +296,7 @@ for (const f of b.listeners.click) f({target: b});
 out.freeSlot = [sel.value, b.hidden];
 ''')
         self.assertTrue(out['free'], 'a free slot is picked already')
-        self.assertEqual(out['used'], [False, 'Use a free slot instead: Outfit 2', '00001002'])
+        self.assertEqual(out['used'], [False, 'Use an empty one instead: Outfit 2', '00001002'])
         self.assertEqual(out['freeSlot'], ['00001002', True])
 
     def test_write_in_the_demo_and_without_a_save(self):
@@ -305,8 +304,8 @@ out.freeSlot = [sel.value, b.hidden];
 fire(root, 'click', q('[data-wdx-write]')); await sleep(20);
 out.label = q('[data-wdx-write-t]').textContent; out.h = q('[id="wdx-write-h"]').textContent;
 out.link = q('[data-wdx-write-dlg]').querySelector('a').attrs.href; out.staged = staged; out.writes = calls.filter(p => p.includes('check'));''', demo=True)
-        self.assertEqual(demo['label'], 'Write to a save (in the app)')
-        self.assertEqual(demo['h'], 'Writing needs the Save Garage app')
+        self.assertEqual(demo['label'], 'Put in a save (in the app)')
+        self.assertEqual(demo['h'], 'This needs the Save Garage app')
         self.assertEqual(demo['link'], '/download')
         self.assertEqual(demo['staged'], [])
         self.assertEqual(demo['writes'], [], 'no engine check in the demo')
@@ -382,11 +381,11 @@ class App(unittest.TestCase):
         self.assertIn("staged: oeStaged(f, who, sl.slot)?.by || null", body)
         # 1.70.0 (wdstudio): a studio over the window: the page's card opens it, and a link too
         self.assertIn('NW3.inst = inst;', APP)
-        self.assertIn("if (a === 'nw-open') { nw3Set(true); nw3Open(); return; }", APP)
-        self.assertIn('studio: true, done: () => nw3Shut()', APP)
+        self.assertIn('nw3Open(); return;', cut(APP, "    if (a === 'nw-open') {", '\n    }\n'))
+        self.assertIn('studio: true, done: go => nw3Shut(false, go === true)', APP)
         self.assertIn("el.setAttribute('aria-modal', 'true')", cut(APP, '  function nw3Box() {', '\n  }\n'))
         self.assertIn('nw3Close(); return;', cut(APP, '  function nw3Mount() {', '\n  }\n'))         # another page closes it
-        self.assertIn("toast(", cut(APP, '  function nw3Shut(quiet = false) {', '\n  }\n'))
+        self.assertIn("toast(", cut(APP, '  function nw3Shut(quiet = false, go = false) {', '\n  }\n'))
 
     def test_studio(self):
         # its own stylesheet, only for the studio; the parts it moves are the shell's, none hidden for good

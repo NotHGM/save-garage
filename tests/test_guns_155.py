@@ -3,7 +3,7 @@
   and the Goodwin LMG 6 switched from Francisco's story kit to the shop's standard kit (gamekits.py);
 * the Molotov and the Flash Grenade as thrown weapons (gundata.THROWN_155, THROWN_COLUMNS);
 * grenade launcher, flare gun, Coil Shocker, RPG and speargun ammo on Missing ammo (ammo.SPECIAL);
-* the 122 camos for any gun as Wardrobe and gear entries (tag anycamo, tools/gen_weaponcamos.py).
+* the 122 camos for any gun as Clothes and outfits entries (tag anycamo, tools/gen_weaponcamos.py).
 Each is written the way the saves hold it: checked here against the item database and the saves where the owner's
 copies are (skipped elsewhere), and in a round trip on a game-written save that is read back."""
 import collections

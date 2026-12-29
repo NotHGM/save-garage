@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Give Lucia one of her story hairstyles, and optionally her story hair colour (Save Garage feature module, the
-Wardrobe and gear section's "Story hairstyles (Lucia)" block).
+Clothes and outfits section's "Story hairstyles (Lucia)" block).
 
 WHERE HER HAIR IS (PlayerAppearance section 9653b39d)
   CodeSaveBlock / $0x9653b39d / PlayerSavedOutfits $0x32fe6867: Lucia's entry ($key joaat 'player_lucia', 0xd058819f)
@@ -163,7 +163,7 @@ STYLES = (('a187dec1', 'Chapter 2 waves', 'hairlob_fr1_016_wavy_l07', True),
           ('b8ac9d96', 'Straight lob', 'hairlob_fr1_020_straight_l07', False),
           ('50c92797', 'Wavy shoulder lob', 'cs_lori_heder_hairlob_fr1_000_wavy_l07', False))
 STYLE_IDS = {int(i, 16) for i, _, _, _ in STYLES}
-# 1.55.0, read and written by barber.py (the Barber part of Wardrobe and gear), kits only as for her story styles above:
+# 1.55.0, read and written by barber.py (the Barber part of Clothes and outfits), kits only as for her story styles above:
 # Jason's story hairstyles and beards, and Lucia's story brows and lashes, from their own story looks
 # (dev_scratch/findings/wearables.md items 6 and 7). (id, name, model, tested on a PS5)
 JASON_STYLES = (('8e45b3e6', 'Prison buzz cut', 'player_story000_01_hairbuzzcut_mr1_000_straight_l01', False),

@@ -50,17 +50,16 @@ export function create(ctx, {MAKEUPS, SALON, FRECKLES = []}) {
   function footHtml() {
     const n = now(), on = n.staged || n.saved;
     if (!kit) {
-      return n.staged ? `<div class="wdx-mk-row"><button type="button" class="btn small" data-wdx-mk-out>${icon('minus')}<span>Take it out of my look</span></button></div><p class="wdx-lt-muted">${`Make-up ${numberOf(n.staged)} is picked for your save.`}</p>`
+      return n.staged ? `<div class="wdx-mk-row"><button type="button" class="btn small" data-wdx-mk-out>${icon('minus')}<span>Take it off again</span></button></div><p class="wdx-lt-muted">${`Make-up ${numberOf(n.staged)} is picked for your save.`}</p>`
         : '<p class="wdx-lt-muted">Pick a make-up to see it on Lucia’s face.</p>';
     }
     const why = !shows ? '<p class="wdx-mk-warn" role="status">This make-up couldn’t be shown. Pick it again.</p>' : '';
     const code = `<code class="wdx-mk-code" data-no-i18n>0x${kit.toUpperCase()}</code>`;
     if (!host.makeupUse) return `${why}<div class="wdx-mk-row"><b>${`Make-up ${numberOf(kit)}`}</b>${code}</div>`;
-    const act = n.staged === kit ? `<button type="button" class="btn small" data-wdx-mk-out>${icon('minus')}<span>Take it out of my look</span></button>`
-      : n.saved === kit && !n.staged ? '' : exp() ? `<button type="button" class="btn small primary" data-wdx-mk-add>${icon('plus')}<span>Add to my look</span></button>`
-        : `<button type="button" class="btn small" data-wdx-mk-exp>${icon('flask')}<span>Turn on Experimental options</span></button>`;
-    const say = n.staged === kit ? 'Picked. It is written with your other edits when you save.' : on === kit ? 'This make-up is in your save.'
-      : exp() ? 'Experimental. Players saw it in the game, but it can go away after sleeping.' : 'You can look at every make-up. Putting one in your save needs Experimental options.';
+    const act = n.staged === kit ? `<button type="button" class="btn small" data-wdx-mk-out>${icon('minus')}<span>Take it off again</span></button>`
+      : n.saved === kit && !n.staged ? '' : `<button type="button" class="btn small primary" data-wdx-mk-add>${icon('check')}<span>Use this make-up</span></button>`;
+    const say = n.staged === kit ? 'Picked. It goes into your save with Save edits.' : on === kit ? 'This make-up is in your save.'
+      : 'Not fully tested yet. Players saw it in the game, but it can go away after sleeping.';
     return `${why}<div class="wdx-mk-row"><b>${`Make-up ${numberOf(kit)}`}</b>${code}${act}</div><p class="wdx-lt-muted">${say}</p>`;
   }
   const html = () => `<div class="wdx-mk"><p class="wdx-lt-muted">See each make-up of the game on Lucia, from soft to bold.${off.length ? ' <span>Masks and glasses are hidden while you look.</span>' : ''}</p>
@@ -83,12 +82,12 @@ export function create(ctx, {MAKEUPS, SALON, FRECKLES = []}) {
       return true;
     }
     if ('wdxMkAdd' in t.dataset || 'wdxMkOut' in t.dataset) {
+      if ('wdxMkAdd' in t.dataset && !exp() && !host.expAsk?.()) return true;      // asked once, here (1.71.0)
       await host.makeupUse?.('wdxMkAdd' in t.dataset ? kit : '', MAKEUPS);
       sync(root);
       root?.querySelector('[data-wdx-mk-foot] button')?.focus();
       return true;
     }
-    if ('wdxMkExp' in t.dataset) { host.goTo?.('experimental'); return true; }
     return false;
   }
   // the arrow keys inside the grid of pictures; answers whether the key was used

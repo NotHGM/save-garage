@@ -237,7 +237,7 @@ const focused = [];
 const ctx = {
   S: {wd: {who: 'lucia', sub: 'outfits'}, slot: 'f'}, OE: {sel: {}, q: 'x'}, W3: {hidden: new Set(['a'])}, NW3: {edit: null}, WD_PAGE: 120,
   esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
-  ic: n => `<i:${n}>`, T: s => s, api: () => null, PAGE_VERSION: '1.60.0', window: {}, motionOK: () => false,
+  ic: n => `<i:${n}>`, T: s => s, api: () => null, PAGE_VERSION: '1.60.0', wdExp: () => false, wdExpAsk: () => true, window: {}, motionOK: () => false,
   CSS: {escape: s => s}, $: s => ({scrollIntoView() {}, focus() { focused.push(s); }}), wdRender() {}, oeLoad: async () => { ctx.loaded = true; },
   slotOf: () => ({file: 'f'}), JSON, Object, Array, Number, console, Set,
 };
@@ -275,7 +275,7 @@ const A = ctx.api_;
 class PageRun(unittest.TestCase):
     def test_button_open_and_hand_over(self):
         """ofEditBtn: a button on an outfit this save holds, the reason on the one worn, nothing on a slot Save Garage
-        doesn't know. oeOpen: the Outfit editor on that slot (Wardrobe and gear's character and part, the slot picked
+        doesn't know. oeOpen: the Outfit editor on that slot (Clothes and outfits's character and part, the slot picked
         and focused); with the new Wardrobe on, the request for it too. takeEdit: the slot as the Outfit editor shows
         it, once, and nothing for another save, a slot Save Garage doesn't know or a character not read."""
         proc = nodescript.run(['node', '-e', PAGE_JS, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, timeout=120)
@@ -343,7 +343,7 @@ class Page(unittest.TestCase):
         """The button is on a ready-made card and a story row this save holds, and on Your outfit slots' rows (an outfit
         changed in the Outfit editor opens its own slot); the action goes to oeOpen; the Outfit editor has its two lines;
         the new Wardrobe asks for the outfit at mount and after each update."""
-        card = cut(APP, '  function ofCard(c, o, title, on, replacing, room, lim, selected = false) {', '\n  }\n')
+        card = cut(APP, '  function ofCard(c, o, title, on, replacing, room, lim) {', '\n  }\n')
         self.assertIn('${ofHas(c, o) && o.at ? ofEditBtn(c, o.at) : \'\'}', card)
         self.assertIn("const ctl = has ? `<span class=\"of-srow-state\">In this save</span>${o.at ? ofEditBtn(c, o.at) : ''}`", APP)
         row = cut(APP, '  function ofSlotRow(c, file, r, titleDisp, titleOf) {', '\n  }\n')

@@ -26,8 +26,8 @@ READ_ONLY = {
     money.SEC_INV: 'use the Money and Ammo tabs',
     money.SEC_STAT: 'use the Stats and All stats tabs',
     0x6296c122: 'the bank ledger is kept in step by the Money tab',
-    0x46f14889: 'use the World tab',                      # the strength, cardio and focus levels (levels.py)
-    fog.SEC: 'use the World tab',
+    0x46f14889: 'use the Lucia and Jason tab',                      # the strength, cardio and focus levels (levels.py)
+    fog.SEC: 'use the Lucia and Jason tab',
 }
 # Single fields with their own rule: (section, key) -> reason it can't be changed, the (low, high) range allowed, or a
 # function of the section text and the field's path that returns one of those (a rule that depends on the save). A key

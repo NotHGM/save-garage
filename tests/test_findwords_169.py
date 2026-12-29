@@ -79,7 +79,7 @@ class PlayersWords(unittest.TestCase):
         self.assertIn('data-keep="nsAddcFold"', JS)
         self.assertIn("{tab: 'npcswap', open: 'nsAddcFold', find: 'Add a character (Kerosene)'}", JS)
         self.assertIn("${esc('Eye colour')}</h3>", JS)
-        self.assertIn('<div class="wd-eyes">${wdEyesStage(s, who)}</div>', JS)
+        self.assertIn('<div class="wd-eyes" data-exp-ask>${wdEyesStage(s, who)}</div>', JS)
 
 
 if __name__ == '__main__':

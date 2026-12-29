@@ -262,7 +262,7 @@ const loading = t => `<div class="loading">${t}</div>`;
 const listeners = {};
 const document = {addEventListener(k, f) { (listeners[k] ||= []).push(f); }};
 let EXP = false, renders = 0;
-const WD_EXP_GO = 'Turn on Experimental options at the top of Wardrobe and gear to use it.';
+const WD_EXP_GO = 'This is not fully tested yet, so it is switched off.', wdExpLine = (x = WD_EXP_GO) => `<p>${x}</p>`;
 const wdExp = () => EXP;
 const S = {slot: 'f', tab: 'wardrobe', wd: {who: 'lucia'}, models3d: null};
 const drafts = {f: {}};
@@ -279,7 +279,7 @@ eval(take("  // ---- EXPCODES' FORK: CHARACTER GLITCHES", "  // ---- Experimenta
   const btn = (act, ds = {}) => ({dataset: {act, who: 'lucia', ...ds}});
   // Experimental off, nothing staged: one line, no controls, nothing asked of the engine
   let h = mcBlock(s, 'lucia');
-  assert.ok(h.includes(MC_OFF + ' ' + WD_EXP_GO));
+  assert.ok(h.includes("<p>" + MC_OFF + "</p>"));      // 1.71.0: the line has its own button (wdExpLine)
   assert.ok(!h.includes('data-mc-q') && !h.includes('mc-rand') && !h.includes('data-mc-model'));
   assert.equal(MC.busy.f, undefined);
   // and a pick is refused
@@ -379,7 +379,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("'removeClothes', 'gunGear', 'mmChar']", a)
         self.assertIn('+ bbCount(d.barber) + mcCount(d.mmChar)', a)
         self.assertIn('.concat(mcReview(d.mmChar, s.file))', a)
-        self.assertIn("mmChar: 'Wardrobe and gear'", a)
+        self.assertIn("mmChar: 'Clothes and outfits'", a)
         self.assertIn('!bbCount(d.barber) && !d.mmChar\n      && !d.charLooks', a)   # (1.58.0: the look, nails and bank cleanup follow)
         self.assertIn('${mcBlock(s, who)}', self._fn_body('wdToolsStage'))
         self.assertIn('d.mmChar?.model', self._fn_body('wdToolsCount'))
@@ -420,7 +420,7 @@ class Wiring(unittest.TestCase):
                'The game may spawn that model, ignore it, refuse the save or crash. Only this one number changes.',
                'Search: tattoo, hair, jacket, a name, or type a hash', 'or any model name / hash', 'NPC hair and colour', '3 unique tattoos',
                'Character glitch, put on (Lucia)', 'Character glitch, taken off (Jason)',
-               'Character glitches are experimental: turn on Experimental options at the top of Wardrobe and gear first.',
+               'Character glitches are experimental: turn on Experimental options at the top of Clothes and outfits first.',
                'Character glitches found no look of this character in this save that it can change, so nothing was put on. Play past the start of the Prologue, save in the game and download the save again.',
                'Put any look piece on a character, or swap the player model:', '(Character glitches)',
                'Puts any look piece on Lucia: Jason’s tattoos and clothes, hair other characters wear. It goes into every one of her looks. A hairstyle added replaces her hair (not tested in the game yet).',

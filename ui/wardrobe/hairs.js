@@ -78,14 +78,13 @@ export function create(ctx) {
   }
   function footHtml() {
     const n = now(), h = view.list?.find(x => x.kit === view.kit), x = lookOf(h, view.id);
-    const out = `<button type="button" class="btn small" data-wdx-hs-out>${icon('minus')}<span>Take it out of my look</span></button>`;
+    const out = `<button type="button" class="btn small" data-wdx-hs-out>${icon('minus')}<span>Take it off again</span></button>`;
     if (!h) return n.id && styleOf(n.id) && n.only ? `<div class="wdx-mk-row">${out}</div>` : `<p class="wdx-lt-muted">${who() === 'jason' ? 'Pick a hairstyle to see it on Jason.' : 'Pick a hairstyle to see it on Lucia.'}</p>`;
     const words = [h.name, h.texture, h.length].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join(' · ');
     const dots = h.looks.length > 1 ? `<div class="wdx-hs-dots" role="group" aria-label="${esc(t('Hair colour'))}">${h.looks.slice(0, 14).map(l => `<button type="button" class="wdx-hs-db" data-wdx-hs-at="${esc(l.id)}" aria-pressed="${l.id === x.id}" title="${esc(l.name)}" aria-label="${esc(`${t('Hair colour')}: ${l.name}`)}">${dot(l)}</button>`).join('')}</div>` : '';
-    const act = n.id === x.id ? (n.only ? out : '') : n.blocked ? '' : exp() ? `<button type="button" class="btn small primary" data-wdx-hs-add>${icon('plus')}<span>Add to my look</span></button>`
-      : `<button type="button" class="btn small" data-wdx-hs-exp>${icon('flask')}<span>Turn on Experimental options</span></button>`;
-    const say = n.id === x.id ? 'Picked. It is written with your other edits when you save.' : n.blocked ? 'The own look is picked to go back. Remove that pick in NPC swap first.'
-      : exp() ? 'Experimental. The game may show another hair colour.' : 'You can look at every hairstyle. Putting one in your save needs Experimental options.';
+    const act = n.id === x.id ? (n.only ? out : '') : n.blocked ? '' : `<button type="button" class="btn small primary" data-wdx-hs-add>${icon('check')}<span>Use this hair</span></button>`;
+    const say = n.id === x.id ? 'Picked. It goes into your save with Save edits.' : n.blocked ? 'The own look is picked to go back. Remove that pick in NPC swap first.'
+      : 'Not fully tested yet. The game may show another hair colour.';
     return `${view.plain ? '<p class="wdx-mk-warn" role="status">There is no 3D model of this hair yet, so the view doesn’t change.</p>' : ''}
       <div class="wdx-mk-row"><b class="wdx-hs-w">${words}</b>${act}</div>${dots}
       <p class="wdx-lt-muted"><span>Worn by</span> <span data-no-i18n>${esc(x.name)}</span> <code class="wdx-mk-code" data-no-i18n>0x${esc(h.kit.toUpperCase())}</code></p><p class="wdx-lt-muted">${say}</p>`;
@@ -126,13 +125,13 @@ export function create(ctx) {
     if ('wdxHsMore' in d) { const n = view.shown; view.shown += PAGE; const g = root?.querySelector('[data-wdx-hs-grid]'), top = g?.scrollTop || 0; drawGrid(root); if (g) g.scrollTop = top; root?.querySelectorAll('[data-wdx-hs]')[n + 1]?.focus({preventScroll: true}); return true; }
     if ('wdxHsAdd' in d || 'wdxHsOut' in d) {
       const add = 'wdxHsAdd' in d;
+      if (add && !exp() && !host.expAsk?.()) return true;          // asked once, here, not by a switch on another page (1.71.0)
       host.useHair?.(who(), add ? view.id : null);
       if (!add) await show('');
       sync(root);
       root?.querySelector('[data-wdx-hs-foot] button')?.focus();
       return true;
     }
-    if ('wdxHsExp' in d) { host.goTo?.('experimental'); return true; }
     return false;
   }
   // the search box and the two lists; answers whether it was one of them

@@ -8,8 +8,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-TEXTS = ['A hairstyle added here only goes into Jason’s inventory: he doesn’t wear it yet. Pick it at a barber in the game to wear it.',
-         'A hairstyle added here only goes into Lucia’s inventory: she doesn’t wear it yet. Pick it at a salon in the game to wear it, or use Story hairstyles (Lucia) for a story style.',
+TEXTS = ['A hairstyle from this list only goes into Jason’s inventory, he doesn’t wear it yet. To change the hair he wears, use the Barber.',
+         'A hairstyle from this list only goes into Lucia’s inventory, she doesn’t wear it yet. To change the hair she wears, use the Barber.',
          'The game hands an edition car only to a copy of GTA VI that has that edition. On another edition its garage can open with no car in it.']
 
 

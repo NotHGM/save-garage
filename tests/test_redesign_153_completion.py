@@ -18,7 +18,7 @@ NEW = ['Complete everything safe', 'Complete everything, experiments included', 
        'Lines picked: {0}.', 'Trophies marked: {0}.', 'More about trophies and risk', 'Set all {0} awards',
        'Some of these scans are the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones. Marking them all now can leave that mission stuck.',
        'Collect all five of Wyman’s cars in the game ({0} of {1} so far), then download the save again.',
-       'Pick it up in the game. If the game won’t count it because you already own that watch, Lucia and Jason both need to own every watch of its brand the game hands out (Wardrobe and gear). Then this can clear it.',
+       'Pick it up in the game. If the game won’t count it because you already own that watch, Lucia and Jason both need to own every watch of its brand the game hands out (Clothes and outfits). Then this can clear it.',
        'There is no fix from the save yet. A later version of Save Garage may add one.',
        'Find them in the game: they count there as usual.']
 

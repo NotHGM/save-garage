@@ -26,7 +26,7 @@ CAT = {'tops': 'tops', 'bottoms': 'bottoms', 'shoes': 'shoes', 'hats': 'hats', '
 
 # the rail's English words (the delta dev_scratch/i18n/delta_158_wdx_f.py adds them in all 14 languages)
 STRINGS = (
-    'Story looks', 'In this save', 'My outfits', 'Favourites', 'Recent', 'Save outfit', 'Import code', 'Copy code', 'Randomise', 'Randomise options', 'Compare',
+    'Story looks', 'In this save', 'My outfits', 'Favourites', 'Recent', 'Keep outfit', 'Paste a code', 'Copy code', 'Randomise', 'Randomise options', 'Compare',
     'Everyday', 'Street', 'Smart', 'Night out', 'Beach', 'Sport', 'Work', 'Heist', 'Biker', 'Retro', 'Dark', 'Bright', 'Story',
     'Top', 'Bottoms', 'One-piece', 'Shoes', 'Hat or mask', 'Glasses', 'Jewellery', 'Hair',
     'Roll these', 'Pinned pieces always stay on.', 'Same colour family', 'Only pieces this save owns', 'Include experimental pieces',
@@ -36,7 +36,7 @@ STRINGS = (
     'Find a look', 'No look matches that.', 'Show more ({0} left)', 'Make pictures', 'Stop making pictures', 'Pieces', 'Looks',
     'Pieces you tried', 'Looks you wore', 'Put it on', '1 piece', '{0} pieces', 'HD {0} MB', 'Look {0}', 'copy',
     'Wearing now', 'Outfit slot {0}', 'Put something on first.',
-    'No story looks for this character yet.', 'Open a save to see its outfits here.', 'No outfits saved yet. Dress up, then press Save outfit.',
+    'No story looks for this character yet.', 'Open a save to see its outfits here.', 'No outfits saved yet. Dress up, then press Keep outfit.',
     'Press the heart on a look or a piece to keep it here.', 'Looks and pieces you try show up here.',
     'This browser has no room left for more looks.', 'You have {0} looks saved. Remove one to save another.',
     'Every part is locked or pinned, so there is nothing to roll.', 'Nothing fits these choices. Try fewer limits.',

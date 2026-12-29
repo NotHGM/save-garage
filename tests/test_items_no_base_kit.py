@@ -84,7 +84,7 @@ class NoStandardKit(unittest.TestCase):
 
     def test_more_guns_pick_with_its_parts(self):
         # the Guns tab adds the Kozlov KVGA-12 by its recipe (1.53.0: the shop's standard kit and its parts, gamekits.py)
-        # and the Wardrobe and gear section has its attachments picked: the part goes under that kit, nothing left out
+        # and the Clothes and outfits section has its attachments picked: the part goes under that kit, nothing left out
         c = next(x for x in guns.read(self.b)['characters'] if x['key'] == 'jason')
         self.assertIn(KOZLOV, [g['id'] for g in c['experimental']])
         edits = {'guns': {'experimental': {'jason': [KOZLOV]}},

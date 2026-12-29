@@ -1,6 +1,6 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Copy bundled saved outfits into Lucia's and Jason's outfit slots, and clear or replace an outfit slot (Save Garage
-feature module, the Wardrobe and gear section's Saved outfits part).
+feature module, the Clothes and outfits section's Saved outfits part).
 
 WHERE THEY ARE (PlayerAppearance section 9653b39d)
   CodeSaveBlock / $0x9653b39d / PlayerSavedOutfits $0x32fe6867: two entries, Jason ($key 0x072b3ff4) then Lucia
@@ -83,7 +83,7 @@ WHERE AN OUTFIT GOES
 
 WHAT IT CHANGES
   1. The garments of the outfits to be written that are item catalogue clothing for that character and that it lacks go
-     into its wardrobe first, through items.apply (the Wardrobe and gear section's own add path, within money.item_cap).
+     into its wardrobe first, through items.apply (the Clothes and outfits section's own add path, within money.item_cap).
      A garment that isn't a catalogue item can't be owned: the outfit holds it as the source save does.
   2. A cleared outfit slot (one of outfitdata.OUTFIT_SLOTS, named explicitly) has the empty record written back into it
      (no kits, WardrobeName 0, flag 0), unless an outfit is placed into it in the same edit (clear + add = replace).

@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Equip or unequip one wardrobe item by its hash (Save Garage feature module, the Wardrobe and gear section's
+"""Equip or unequip one wardrobe item by its hash (Save Garage feature module, the Clothes and outfits section's
 "Equip item by hash" part, experimental).
 
 WHAT "EQUIPPED" IS IN THE SAVE (verified for the armour vest only; see docs/outfit-notes.md)

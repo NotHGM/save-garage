@@ -45,7 +45,7 @@ const fs = require('node:fs'), vm = require('node:vm');
 const js = fs.readFileSync(process.argv[1], 'utf8');
 const R = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const cut = (a, b) => { const i = js.indexOf(a), j = js.indexOf(b, i); if (i < 0 || j < 0) throw new Error('not found: ' + a); return js.slice(i, j); };
-const src = cut('  const ofWho = v =>', '  const ofCount = o =>') + cut('  // ---- Saved outfits (engine/outfits.py)', '  // Add these outfits (the character shown)');
+const src = cut('  const ofWho = v =>', '  const ofCount = o =>') + cut('  // ---- Saved outfits (engine/outfits.py)', '  // Fill every free slot (both characters)');
 const tr = R.de;
 const ctx = {
   window: {SGSearch: require(process.argv[3])}, S: {items: {f: {outfits: R.outfits}}, wd: {}, slot: 'f', catalog: null},

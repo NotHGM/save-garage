@@ -34,14 +34,14 @@ class Attributes(unittest.TestCase):
         self.assertEqual(len(got), 37)
         capacity = sorted(i for i in growth.CAPACITY.values()) + sorted(i + 30 for i in growth.CAPACITY.values())
         for slot in capacity:
-            self.assertEqual(got[slot].get('readOnly'), 'use the World tab', slot)
+            self.assertEqual(got[slot].get('readOnly'), 'use the Lucia and Jason tab', slot)
         for slot in (17, 23):
             self.assertEqual(got[slot].get('readOnly'), 'the game updates this as you play', slot)
         self.assertEqual((got[24]['min'], got[24]['max']), (0, player.METER_FULL))
         for slot in player.SKILL_SLOTS:
             self.assertEqual((got[slot]['min'], got[slot]['max'], got[slot].get('readOnly')), (0, player.SKILL_MAX, None))
         for slot in (14, 29):                       # BodyWeight and muscle: written with the body value (levels.py THE LOOK)
-            self.assertEqual(got[slot].get('readOnly'), 'use the World tab', slot)
+            self.assertEqual(got[slot].get('readOnly'), 'use the Lucia and Jason tab', slot)
         for slot in set(range(37)) - set(capacity) - {14, 17, 23, 24, 29} - set(player.SKILL_SLOTS):
             self.assertFalse({'readOnly', 'min', 'max'} & set(got[slot]), slot)
 

@@ -155,7 +155,7 @@ class Real(Batch, unittest.TestCase):
                 self.check(f.read())
 
     def test_with_cosmetics_removed(self):
-        """Lucia's shop cosmetics taken out too (Wardrobe and gear's Remove, items.remove): the look records as A."""
+        """Lucia's shop cosmetics taken out too (Clothes and outfits's Remove, items.remove): the look records as A."""
         with open(REAL[0], 'rb') as f:
             b = f.read()
         rc = items.remove_choice(b, 'lucia')

@@ -4408,7 +4408,7 @@ _MISSING = object()
 
 def cached(key, fn):
     """fn() for this session, built once: the page asks for the same data from several places at once (four GET
-    /api/items when Wardrobe and gear opened, each building it, 1.53.0), so a second request for a key being built
+    /api/items when Clothes and outfits opened, each building it, 1.53.0), so a second request for a key being built
     waits for that build instead of starting its own."""
     k = (STATE['session'],) + key
     got = CACHE.get(k, _MISSING)
@@ -4587,7 +4587,7 @@ def slot_missing_ammo(slot):
 
 
 def slot_items(slot):
-    """What each character has of the item catalogue (items.py), for the Wardrobe and gear section, and the saved outfits
+    """What each character has of the item catalogue (items.py), for the Clothes and outfits section, and the saved outfits
     each can be given (outfits.py, its Saved outfits part: None with the reason in errors when this save can't show them)."""
     def build():
         import items
@@ -11447,7 +11447,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, missions.read(slot_bytes(slot)))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
-        if path == '/api/items/catalog':               # every item the Wardrobe and gear section can add (static)
+        if path == '/api/items/catalog':               # every item the Clothes and outfits section can add (static)
             try:
                 return self._send(200, raw=item_catalog())
             except Exception as e:

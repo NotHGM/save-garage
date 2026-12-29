@@ -207,8 +207,8 @@ KEYS = ('lucia', 'jason', 'relationship', 'relationshipForce')  # the World tab'
 CHAR_KEYS = ('meter', 'skills', 'profile', 'profileLevel', 'profileForce', 'vest', 'wearVest', 'strongVest', 'removeVest')
 # why the Save data browser keeps the relationship's own fields read-only (see raw_rules)
 STORY_LIMIT = 'set by the story to limit the relationship'
-PROFILE_LEVEL_UNKNOWN = 'the criminal profile\'s breaking points (3: Irredeemable): use the World tab'
-CAPACITY_SET = 'use the World tab'                              # ... and the attributes' capacity bars and running meters
+PROFILE_LEVEL_UNKNOWN = 'the criminal profile\'s breaking points (3: Irredeemable): use the Lucia and Jason tab'
+CAPACITY_SET = 'use the Lucia and Jason tab'                              # ... and the attributes' capacity bars and running meters
 METER_RUNNING = 'the game updates this as you play'
 REL_LOCKED = 'the story has locked the relationship at this point'
 REL_OFF = 'the story has switched the relationship off at this point'

@@ -232,7 +232,7 @@ class ThePage(unittest.TestCase):
                 'Not added, the gun already has as many versions as the game keeps on it:',
                 '1 gun part wasn’t added: its gun already holds as many parts as the game keeps.',
                 '{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.',
-                'To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.',
+                'To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Clothes and outfits, Weapon parts, What this gun has in this save.',
                 'A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.']
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
         self.assertEqual(len(files), 16)

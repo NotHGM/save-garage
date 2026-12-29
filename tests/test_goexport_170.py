@@ -12,7 +12,7 @@ JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 
 class GoExport(unittest.TestCase):
     def test_the_bar_has_a_way_to_the_export(self):
-        at = JS.index("'Export the file, or prepare to send it to the PS5.'}</small></div>")
+        at = JS.index("'Not in your game yet. Export the file, or get it ready to send to the PS5.'}</small></div>")
         self.assertIn('data-act="local-goto-export"', JS[at:at + 260])
         self.assertIn("if (a === 'local-goto-export') { localGoto('export'); return; }", JS)
         go = JS[JS.index('function localGoto(step)'):]

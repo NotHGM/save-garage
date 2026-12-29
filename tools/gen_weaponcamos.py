@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Add the weapon camos the game has for any gun to the item catalogue (engine/itemcatalog.py), as Wardrobe and gear
+"""Add the weapon camos the game has for any gun to the item catalogue (engine/itemcatalog.py), as Clothes and outfits
 entries (1.55.0, dev_scratch/findings/vehicles-weapons.md item 10). Idempotent: run it again after a regeneration of
 the catalogue (dev_scratch/gen_itemcatalog.py) to put them back. Hashes, names and game text only.
 

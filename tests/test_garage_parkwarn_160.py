@@ -30,7 +30,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
 I18N = ROOT / 'ui' / 'i18n'
 LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW']
-KEYS = ['This car goes to the outside parking of {0}.',
+KEYS = ['This car goes to the outside parking of {0}.', 'A car on a parking spot can freeze or crash the game.',
         'This car goes to the outside parking of a story safehouse (property {0}).',
         'ScooterBrothers can’t deliver cars from there, and they may not show up.',
         'Free a spot inside a garage (or use Replace) to keep it callable.',
@@ -182,6 +182,7 @@ class Page(unittest.TestCase):
         self.assertIn('ga-park-warn', w)
         self.assertIn('is-warn', w)
         self.assertIn('This car goes to the outside parking of a story safehouse (property 5c9c70e7).', w)
+        self.assertIn('A car on a parking spot can freeze or crash the game.', w)     # 1.71.0 (GitHub #908, #912)
         self.assertIn('ScooterBrothers can’t deliver cars from there, and they may not show up.', w)
         self.assertIn('Free a spot inside a garage (or use Replace) to keep it callable.', w)
         self.assertIn("This car goes to the outside parking of Jason's safehouse.", o['warnNamed'])

@@ -25,7 +25,7 @@ APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 INDEX = (ROOT / 'ui' / 'wardrobe' / 'index.js').read_text(encoding='utf-8')
 LANGS = ('ar', 'de', 'es', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
 
-HINT = 'Turn on Experimental options at the top of Wardrobe and gear to use it.'
+HINT = 'Turn on Experimental options at the top of Clothes and outfits to use it.'
 PROMPT = 'Pick or make an outfit first, then wear it now.'
 
 
@@ -70,10 +70,12 @@ class NewWardrobeWearNow(unittest.TestCase):
         self.block = between(INDEX, 'function npcWear(ctx, who, o, d) {', 'function wearNow(ctx, on) {')
 
     def test_button_is_gated_on_experimental(self):
-        self.assertIn("data-wdx-wear-now${exp && !blocked ? '' : ' disabled'}", self.block)
+        # 1.71.0: not greyed any more: pressed with the options off, it asks once and turns them on
+        self.assertIn("data-wdx-wear-now${blocked ? ' disabled' : ''}", self.block)
+        self.assertIn('if (on && !charsInfo(ctx)?.experimental && !ctx.host.expAsk?.()) return;', INDEX)
 
     def test_hint_shows_when_experimental_is_off(self):
-        self.assertIn("${exp ? '' : '<p class=\"wdx-fine\">%s</p>'}" % HINT, self.block)
+        self.assertIn("${exp ? '' : '<p class=\"wdx-fine\">Not fully tested yet.</p>'}", self.block)
 
 
 class I18nParity(unittest.TestCase):

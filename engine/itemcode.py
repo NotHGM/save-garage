@@ -1,5 +1,5 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Add by item code (Save Garage 1.57.0, Wardrobe and gear > Tools & hair): what an item code is, and which of Save
+"""Add by item code (Save Garage 1.57.0, Clothes and outfits > Tools & hair): what an item code is, and which of Save
 Garage's own ways can give it to Lucia or Jason. Display data only: nothing here reads or writes a save.
 
 WHY (Discord, December 2026: "how do I add from hash code", thread 1580397408414605404; "how do I enter the outfit ids",
@@ -20,7 +20,7 @@ WHAT A CODE MAY BE
 WHERE IT IS LOOKED UP, IN THIS ORDER, AND THE WAY ('route') THAT ADDS IT
   1. the Barber's offer (barber.OFFER): a barber hairstyle, colour or beard, a story style, or 1.57.0 other characters'
      long straight hair (storyhair.NPC_STYLES) -> 'barber' (the Barber is experimental: not tested on a PS5).
-  2. the item catalogue (itemcatalog, items.ITEMS) -> 'wardrobe' (Wardrobe and gear's add, items.py), or 'weapons' for
+  2. the item catalogue (itemcatalog, items.ITEMS) -> 'wardrobe' (Clothes and outfits's add, items.py), or 'weapons' for
      a gun, gun kit, part, camo or finish (Weapons & gear, which knows the gun it goes on). Proven ('proven' True)
      only for an item seen in a game-written save (tag 'game'): adding one of those is tested on a PS5. Any other tag
      (only seen in edited saves, from the item database, from the game's own outfits) is experimental.

@@ -245,8 +245,8 @@ class Wiring(unittest.TestCase):
 
     def test_the_review_lists_removals(self):
         js = self.js()
-        pend = js[js.index('function renderPending'):]
-        pend = pend[:pend.index('const list = [')]
+        pend = js[js.index('function draftLines'):]             # 1.71.0: the lines have a function of their own
+        pend = pend[:pend.index('\n  }\n')]
         self.assertIn('rcReview(d.removeClothes, s.file)', pend)
         self.assertIn('rmReview(d.removeItems)', pend)
         self.assertIn('label: `Clothing removed (${whoName(k)})`', js)    # as the engine's log names it

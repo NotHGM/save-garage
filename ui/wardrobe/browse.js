@@ -51,7 +51,7 @@ export const FITS = Object.freeze([['own', 'Wardrobe'], ['kit', 'Try-on kits'], 
 const FLAGS = [['owned', 'In this save'], ['hd', 'High detail'], ['isNew', 'New']];
 export const SORT_LABELS = Object.freeze([['relevance', 'Best match'], ['name', 'Name'], ['colour', 'Colour'], ['recent', 'Newest']]);
 // a worn piece's builder status -> [icon, words]; 'safe' and 'unknown' show nothing
-const STATUS_MARK = {added: ['plus', 'Will be added'], experimental: ['sign-caution', 'Experimental'], refused: ['lock', 'Can’t be written']};
+const STATUS_MARK = {added: ['plus', 'Will be added'], experimental: ['sign-caution', 'May not show'], refused: ['sign-caution', 'Not checked in the game']};
 const HEX8 = /^[0-9a-f]{8}$/;
 // tile width (3 columns on a phone); under it the name on up to two lines and the swatches (a 44 px colour button on touch)
 const GRID = {min: 112, minNarrow: 92, gap: 12, text: 66, textTouch: 90};
