@@ -327,7 +327,15 @@
 .wdx [data-wdx-layout="list"] .wdx-pill > span { position: static; inline-size: auto; block-size: auto; clip-path: none; }
 .wdx [data-wdx-layout="list"] .wdx-pill-experimental, .wdx [data-wdx-layout="list"] .wdx-pill-new { inline-size: auto; padding-inline: .35rem; }
 .wdx [data-wdx-layout="list"] .wdx-sw { flex: none; }
-.wdx [data-wdx-layout="list"] .wdx-tile-fav { position: static; order: 3; opacity: 1; transform: none; background: transparent; color: var(--sg-text-3); }
+/* The touch colour button shares a row with the name and heart here. */
+.wdx [data-wdx-layout="list"] .wdx-sw-next { inline-size: auto; min-inline-size: 44px; }
+/* In a list the heart is static, so its absolute ::after would cover the whole row.
+   Give the button the 44px target directly, keeping the same space for the name. */
+.wdx [data-wdx-layout="list"] .wdx-tile-fav {
+  position: static; order: 3; flex: none; inline-size: 44px; block-size: 44px; margin-inline: -6px;
+  opacity: 1; transform: none; background: transparent; color: var(--sg-text-3);
+}
+.wdx [data-wdx-layout="list"] .wdx-tile-fav::after { content: none; }
 .wdx [data-wdx-layout="list"] .wdx-tile-fav.wdx-is-on { color: var(--sg-flamingo, #ff8fb3); }
 @media (hover: none) { .wdx [data-wdx-layout="list"] .wdx-tile-fav:not(.wdx-is-on) { display: grid; } }
 

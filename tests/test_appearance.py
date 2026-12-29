@@ -671,6 +671,11 @@ class InTheBrowser(unittest.TestCase):
             if m:
                 self.assertEqual(rgb, [int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4)], sel)
 
+    def test_wardrobe_list_clicks(self):
+        for row in self.M['wardrobeList']:
+            with self.subTest(touch=row['hasTouch']):
+                self.assertEqual(row['actions'], ['item:try', 'item:try', 'item:try', 'item:fav'])
+
     def test_wardrobe_warning_fits_open_and_closed(self):
         for row in self.M['wardrobeWarnings']:
             with self.subTest(width=row['width'], size=row['size'], open=row['expectedOpen']):
