@@ -23,7 +23,8 @@ WHERE IT LIVES (section Cooldowns 749dffa7, CodeSaveBlock wrapper)
   visit).
   FamilyCooldowns 4eaa5ba8: four parallel typed arrays, one record per index:
     FamilyNames 126c38b0 (int_array): the encounter family, joaat of its script name (dumpsterped = 0x3a4319f1);
-    ExpireTimes 3fe7456c (int_array): when the record's cooldown ends; 0xFFFFFFFF never ends, 0 is free;
+    ExpireTimes 3fe7456c (int_array): the play time left until the record's cooldown ends, in milliseconds (worldreset.py);
+    0xFFFFFFFF never ends, 0 is free;
     VariationIndices 2db5fcdb (char_array) and Categories 3e37b632 (char_array): which record of the family it is.
   FamilyEngagement 4355c489 {FamilyNames, AttractCounts 781a1d67, EngageCounts da3b659a, ExhaustCounts 144f6d73}: how
   often each family drew the player in; read for the page only, never written.

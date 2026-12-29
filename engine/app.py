@@ -193,9 +193,10 @@ GTA_TITLES = list(gtatitles.KNOWN)      # GTA VI title IDs (regions); PPSA29660:
 # (strength, cardio and focus), growth.py (the four capacity bars), fog.py (the map), and teleport.py (where the player
 # loads in, the Teleport tab) while savedit.TELEPORT is on (held back from 1.49.0, on in 1.50.0); 1.55.0: radio.py (story-gated
 # radio tracks turned on) and phonecontacts.py (phone contacts put back or added), both experimental; 1.57.0: newsapp.py
-# (news articles marked read), experimental; 1.70.0: season.py (the season and colours), experimental
+# (news articles marked read), experimental; 1.70.0: season.py (the season and colours), experimental; 1.71.0:
+# worldreset.py (street events and new marks), experimental
 WORLD_KEYS = ('time', 'health', 'armour', 'lucia', 'jason', 'relationship', 'relationshipForce', 'levels', 'growth',
-              'fog', 'radio', 'contacts', 'news', 'season', 'builder') + (('teleport',) if savedit.TELEPORT else ())
+              'fog', 'radio', 'contacts', 'news', 'season', 'reset', 'builder') + (('teleport',) if savedit.TELEPORT else ())
 NOWIN = 0x08000000 if os.name == 'nt' else 0
 PY = sys.executable
 # Process-free mode (SAVEGARAGE_INPROC=1): the PS5 tools run as threads in this process (engine/inproc.py), for a host
@@ -11519,14 +11520,14 @@ class H(BaseHTTPRequestHandler):
             if not slot:
                 return self._send(404, {'error': 'no_slot'})
             try:
-                import world, player, levels, growth, fog, teleport, radio, phonecontacts, newsapp, season, placed
+                import world, player, levels, growth, fog, teleport, radio, phonecontacts, newsapp, season, placed, worldreset
                 b = slot_bytes(slot)
                 out = world.read(b)
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
             out['errors'] = {}
             mods = (('player', player), ('levels', levels), ('growth', growth), ('fog', fog), ('radio', radio), ('contacts', phonecontacts),
-                    ('news', newsapp), ('season', season), ('builder', placed)) + ((('teleport', teleport),) if savedit.TELEPORT else ())
+                    ('news', newsapp), ('season', season), ('reset', worldreset), ('builder', placed)) + ((('teleport', teleport),) if savedit.TELEPORT else ())
             for key, mod in mods:   # each on its own: one that can't be read leaves the rest working
                 try:
                     out[key] = mod.read(b)

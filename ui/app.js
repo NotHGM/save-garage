@@ -5940,7 +5940,8 @@
   const worldCount = w => Object.entries(w || {}).reduce((n, [k, v]) => n + (k === 'lucia' || k === 'jason' ? Object.keys(v || {}).length
     : k === 'levels' || k === 'growth' ? Object.values(v || {}).reduce((m, c) => m + Object.keys(c || {}).length, 0)
     : k === 'contacts' ? (v?.restore || []).length + (v?.add || []).length
-    : k === 'radio' ? (v?.unlock ? 1 : 0) + (v?.vault ? 1 : 0) : 1), 0);
+    : k === 'radio' ? (v?.unlock ? 1 : 0) + (v?.vault ? 1 : 0)
+    : k === 'reset' ? (v?.events ? 1 : 0) + (v?.marks ? 1 : 0) : 1), 0);
   // guns to add or copy: {lucia?: [ids], jason?: [ids], experimental?: {lucia?: [...], jason?: [...]}, copy?: {lucia?: [...], jason?: [...]}}
   const gunPicksOf = (g, who) => [...(Array.isArray(g?.[who]) ? g[who] : []),
     ...(Array.isArray(g?.experimental?.[who]) ? g.experimental[who] : []),
@@ -31152,7 +31153,8 @@
       <section class="group pp3-group" aria-labelledby="pp3-hp-h"><div class="section-head"><h3 id="pp3-hp-h">Health and armour</h3></div><div class="pp3-cards">${health}${armour}</div></section>
       ${relationshipGroup(w.player, d)}
       ${mapGroup(s, time + seasonField(s))}
-      ${radioPhoneGroup(s)}</div>`;
+      ${radioPhoneGroup(s)}
+      ${resetGroup(s)}</div>`;
   }
 
   // ---- shared by the people and advanced sections (1.53.0, rd3; CSS prefix pp3-)
@@ -31303,6 +31305,31 @@
     const phelp = 'Puts a contact the story took off the phones back on them, or adds a contact this save doesn’t have yet, on the phones the game gives that contact. Only contacts Save Garage has seen in saves the game wrote. Experimental: not tested on a PS5. The game may take a contact off again, and a contact the story took away may be gone for a reason, so keep a backup of your save.';
     const phone = worldField('Phone contacts', 'experimental', phelp, `<div class="ct-list">${pctl}</div>`, P && !P.problem ? esc(`Contacts on the phones in this save: ${P.onPhones}.`) : '');
     return `<section class="group pp3-group" aria-labelledby="pp3-radio-h"><div class="section-head"><h3 id="pp3-radio-h">Radio and phone</h3></div><div class="pp3-cards">${radio}${vault}${news}${phone}</div></section>`;
+  }
+
+  // ---- Reset the world (worldreset.py, 1.71.0, experimental): switches that put a part of the world back. Street events and
+  // the new marks go in draftOf(file).world.reset as {experimental: true, events: true, marks: true}; robbed places are the
+  // Completion tab's own edit, completion.restock (restock.py), so both places show the same switch.
+  function resetGroup(s) {
+    const R = S.world[s.file].reset, d = draftOf(s.file);
+    if (!R) return '';
+    const hours = m => m >= 90 ? `Longest wait: about ${nf.format(Math.round(m / 60))} hours of play.` : `Longest wait: about ${nf.format(m)} minutes of play.`;
+    const card = (what, name, line, part, n, state, none, label, on, more) => { const bad = !part || part.problem; return worldField(name, 'experimental', '',
+      bad ? `<span class="note">${esc(ERR.save_layout_changed)}</span>`
+        : `<label class="toggle${on ? ' changed' : ''}"><input type="checkbox" role="switch" data-act="world-reset" data-what="${what}" aria-describedby="w-reset-${what}" ${on ? 'checked' : ''} ${n || on ? '' : 'disabled'}><span class="track" aria-hidden="true"></span> <span>${label}</span></label>
+          ${on ? '<span class="note">Picked. Save edits to apply it.</span>' : ''}<div class="world-acts">${pp3More(`<p>${more}</p>`)}</div>`,
+      `<span>${line}</span>${bad ? '' : ` <span id="w-reset-${what}">${(n ? state : [none]).map(x => `<span>${esc(x)}</span>`).join(' ')}</span>`}`); };
+    return `<section class="group pp3-group" aria-labelledby="pp3-reset-h"><div class="section-head"><h3 id="pp3-reset-h">Reset the world</h3>
+        <p><span>Do some things again, or sooner.</span> <span>This hasn’t been tried in the game yet.</span></p></div><div class="pp3-cards">
+      ${card('shops', 'Robbed places', 'Shops and banks you robbed should be open and full again right away.', R.shops, R.shops?.recent,
+        [`Robbed in the last two weeks of game time: ${nf.format(R.shops?.recent || 0)}.`], 'Nothing to reset: no place was robbed in the last two weeks of game time.', 'Open and fill them again',
+        !!d.completion.restock, '<span>Your 100% checklist and the places you have fully hit stay as they are.</span> <span>The Completion tab has the same switch, called Fill robbed places again.</span>')}
+      ${card('events', 'Street events', 'Events on the street that you passed by or left can turn up again soon, not only after hours of play.', R.events, R.events?.waiting,
+        [`Kinds of events making you wait: ${nf.format(R.events?.waiting || 0)}.`, hours(R.events?.longestMinutes || 0)], 'Nothing to reset: no street event makes you wait long in this save.', 'End the wait',
+        !!d.world.reset?.events, '<span>Events you have finished stay finished.</span> <span>You still have to be in the right place for one to start.</span>')}
+      ${card('marks', 'New marks on clothes', 'Clothes you haven’t looked at yet no longer show as new.', R.marks, R.marks?.count,
+        [`Marked as new: ${nf.format(R.marks?.count || 0)}.`], 'Nothing to reset: nothing is marked as new in this save.', 'Remove the marks', !!d.world.reset?.marks, '<span>You keep the clothes.</span>')}
+      </div></section>`;
   }
 
   // ---- Teleport (teleport.py, experimental; its own tab since 1.50.0): where the player loads in. A 3D map of the
@@ -33759,7 +33786,7 @@
     fixInventory: 'Clothes and outfits', storyHair: 'Clothes and outfits', tattoos: 'Clothes and outfits', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', npcWear: 'Clothes and outfits', mmChar: 'Clothes and outfits', fixVariants: 'Weapon variants', giveTools: 'Give tools early', buckMeEarly: 'Money', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits', trunkOutfits: 'Saved outfits', gymBeach: 'Saved outfits', outfitDraw: 'Saved outfits', garmentColour: 'Clothes and outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events', 'completion.raceTrials': 'Race trials', 'completion.trackRaces': 'Races won at a track', 'completion.styleScans': 'Magazine and poster scans',
-    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
+    'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'world.reset': 'Reset the world', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
   function badPartName(part) {
     const p = String(part);
@@ -34011,6 +34038,7 @@
     ['Radio tracks', [W_EDIT, W_WORLD], 'radio songs tracks stations unlock vcrr music', {tab: 'world', find: 'Radio tracks'}],
     ['The Vault Radio', [W_EDIT, W_WORLD], 'vault radio station unlock playlist poster', {tab: 'world', find: 'The Vault Radio'}],
     ['Season and colours', [W_EDIT, W_WORLD], 'season weather filter green yellow tint colour color grading light winter spring summer autumn fall chapter 4', {tab: 'world', find: 'Season and colours'}],
+    ['Reset the world', [W_EDIT, W_WORLD], 'reset respawn again robbed shops stores robbery closed alert restock cooldown wait street random events encounters new marks badge clothes', {tab: 'world', find: 'Reset the world'}],
     ['News articles', [W_EDIT, W_WORLD], 'news app articles unread read phone notifications', {tab: 'world', find: 'News articles'}],
     ['Phone contacts', [W_EDIT, W_WORLD], 'phone contacts call cellphone restore add wyman', {tab: 'world', find: 'Phone contacts'}],
     ['Stronger vest', [W_EDIT, W_WORLD], 'armour armor vest god mode invincible invincibility infinite armour bulletproof plate more health protection', {tab: 'world', find: 'Stronger vest'}],
@@ -35828,6 +35856,8 @@
       w.radio?.vault && {label: 'Radio station: The Vault Radio', value: 'locked', newValue: 'unlocked'},
       w.news && {label: 'Unread news articles', value: now?.news ? now.news.unread : '', newValue: 0},
       w.season && {label: 'Season and colours', value: now?.season?.seasons?.find(x => x.id === now.season.now)?.label || '', newValue: now?.season?.seasons?.find(x => x.id === w.season)?.label || w.season},
+      w.reset?.events && {label: 'Street events that make you wait (experimental)', value: now?.reset?.events?.waiting ?? '', newValue: 0},
+      w.reset?.marks && {label: 'Clothes marked as new (experimental)', value: now?.reset?.marks?.count ?? '', newValue: 0},
       w.radio?.unlock && {label: 'Locked radio tracks', value: now?.radio ? now.radio.lockedMusic + now.radio.lockedTalk : '', newValue: now?.radio ? (w.radio.unlock === 'all' ? 0 : now.radio.lockedTalk) : 0},
       ...[...(w.contacts?.restore || []), ...(w.contacts?.add || [])].map(id => ({label: 'Phone contact: ' + ([...(now?.contacts?.restore || []), ...(now?.contacts?.add || [])].find(x => x.id === id)?.name || id),
         value: (w.contacts.restore || []).includes(id) ? 'no phone' : 'not in this save', newValue: 'on the phone'})),
@@ -35898,7 +35928,7 @@
       ...(cp.heistPrep?.crates ? [{label: 'Company Property crates (The Cartel Heist)', value: '', newValue: 'added'}] : []),
       ...(cp.shopIntros?.mark ? [{label: 'Mod shop intros seen (experimental)', value: S.comp[s.file]?.shopIntros?.seen ?? '', newValue: S.comp[s.file]?.shopIntros?.shops?.length ?? 'all'}] : []),
       ...(cp.rangeRewards?.give ? [{label: 'Shooting range rewards given (experimental)', value: S.comp[s.file]?.rangeRewards?.given ?? '', newValue: S.comp[s.file]?.rangeRewards?.total ?? 'all'}] : []),
-      ...(cp.restock ? [{label: 'Robbed places full again (experimental)', value: S.comp[s.file]?.restock?.recent ?? '', newValue: 0}] : []),
+      ...(cp.restock ? [{label: 'Robbed places full again (experimental)', value: S.comp[s.file]?.restock?.recent ?? now?.reset?.shops?.recent ?? '', newValue: 0}] : []),
       ...(cp.encounters?.families || []).flatMap(id => { const f = S.comp[s.file]?.encounters?.families?.find(x => x.id === id), held = (f?.spawns || []).length;
         return [f && !f.never && held ? null : {label: 'Street encounter reset: ' + (f?.name || id) + ' (experimental)', value: f ? f.never : '', newValue: 0},
           held ? {label: 'Street encounter spawn points freed: ' + f.name + ' (experimental)', value: held, newValue: 0} : null]; }),
@@ -36997,6 +37027,17 @@
     if (a === 'si-mark') {                      // mod shop intros recorded as seen, or the pick taken back (shopintros.py)
       const d = draftOf(S.slot).completion;
       if (b.checked && compExpOn(S.slot)) d.shopIntros = {experimental: true, mark: 'all'}; else delete d.shopIntros;
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
+    if (a === 'world-reset') {                  // the World options' Reset the world, a switch on or off (worldreset.py, restock.py)
+      const d = draftOf(S.slot), what = b.dataset.what;
+      if (what === 'shops') { if (b.checked) d.completion.restock = {experimental: true, all: true}; else delete d.completion.restock; }
+      else {
+        const {[what]: _, ...r} = d.world.reset || {};
+        if (b.checked) r[what] = true;
+        if (r.events || r.marks) d.world.reset = {...r, experimental: true}; else delete d.world.reset;
+      }
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }

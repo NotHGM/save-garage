@@ -498,7 +498,8 @@ def count(edits):
     n = len(edits.get('money') or []) + len(edits.get('ammo') or []) + len(edits.get('stats') or [])
     for k, v in (edits.get('world') or {}).items():
         n += sum(len(c or {}) for c in v.values()) if k in ('levels', 'growth') and isinstance(v, dict) else \
-            len(v or {}) if k in ('lucia', 'jason') and isinstance(v, dict) else 1
+            len(v or {}) if k in ('lucia', 'jason') and isinstance(v, dict) else \
+            sum(v.get(p) is True for p in ('events', 'marks')) if k == 'reset' and isinstance(v, dict) else 1
     n += len(edits.get('completion') or {})
     g = edits.get('guns') or {}
     n += sum(len(g.get(w) or []) for w in ('lucia', 'jason') if isinstance(g.get(w), list))

@@ -1697,6 +1697,7 @@ counts and reasons only: never the worker key, key material, the client or serve
   "radio": {"unlock": "music", "vault": true},   // or "all": VCRR's talk episodes too; vault: The Vault Radio (experimental)
   "news": {"read": "all"},                  // every news article the save has marked read (experimental, 1.57.0)
   "season": "ch3",                          // ch1, ch2, ch3, ch4, ch4late or ch5 (experimental, 1.70.0)
+  "reset": {"experimental": true, "events": true, "marks": true},   // Reset the world, either or both (1.71.0, below)
   "contacts": {"restore": ["d3d89735"], "add": ["0f450ed3"]}   // ids from GET /api/world's contacts (experimental)
 }
 ```
@@ -1770,6 +1771,12 @@ Every key may be left out, and every edit is checked against the save before any
   rows in the stats. A game save can hold different values in those copies; in that case all four are set to the
   chosen value. Refused when a copy is missing or not an int in range (`growth_layout`). The game kept 100 after a
   PS5 loaded an edited save and wrote it back.
+
+- `reset` (1.71.0, experimental, not tested on a console; engine/worldreset.py): `events` ends the wait of street events
+  that make the player wait 10 minutes of play or more and of which nothing is finished, `marks` empties the list of unlocks
+  marked as new. `GET /api/world` has `reset`: `events` (`waiting`, the kinds of events, and `longestMinutes`), `marks`
+  (`count`) and `shops`, what `/api/completion` gives as `restock`; the edit for that one is
+  `{"completion": {"restock": {"experimental": true, "all": true}}}`. Refused: `bad_request`, `experimental_off`, `layout_changed`.
 
 Out-of-range values are `out_of_range`, wrong types `bad_value`, and unknown keys in a character's object
 `bad_request` (other keys of `world` are ignored); in the job's error they carry the `save_` prefix. Applying the
