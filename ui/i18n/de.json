@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "Dieses Fahrzeug ist nicht mehr in diesem Spielstand. Lade den Spielstand erneut.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Diese Datei ist zu groß für eine Fahrzeugdatei (mehr als {0} Fahrzeuge oder über {1} MB).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "Diese Datei ist keine gültige Fahrzeugdatei von Save Garage und wurde deshalb nicht gelesen.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "Das ist ein Outfit-Code. Importiere ihn im Outfit-Editor unter Garderobe.",
 "That is too long to be a vehicle code.": "Das ist zu lang für einen Fahrzeug-Code.",
 "That isn’t a plate the game shows.": "Ein solches Kennzeichen zeigt das Spiel nicht.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "Das ist kein Fahrzeug-Code. Fahrzeug-Codes beginnen mit SGV2- oder SGV1-.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "Damit der Spielstand so wird, wie du gewählt hast, mach die gespeicherten Änderungen rückgängig.",
 "This save already has that": "Das ist schon in diesem Spielstand",
 "What you picked is in this save already, so there is nothing new to write.": "Was du gewählt hast, ist schon in diesem Spielstand, also gibt es nichts Neues zu schreiben.",
-"Choose Discard to clear the pick, or change something else and save.": "Wähle „Verwerfen“, um die Auswahl zu löschen, oder ändere etwas anderes und speichere.",
 "Edits sent to the PS5": "Änderungen an die PS5 gesendet",
 "The PS5 has taken them.": "Die PS5 hat sie übernommen.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "Für einen Teil dieses Outfits gibt es kein 3D-Modell, deshalb trägt die Figur dort ein schlichtes Ober- oder Unterteil. Dein Spielstand ändert sich nicht.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "Zu viele Frisuren, Make-up oder Tattoos in einem Spielstand können dafür sorgen, dass Friseur, Salon und Tattooläden nicht mehr funktionieren.",
 "This takes them all out, so the shops work again.": "Das nimmt alle heraus, damit die Läden wieder funktionieren.",
 "Then buy the ones you want again in the game.": "Kauf danach im Spiel die wieder, die du haben willst.",
-"A car on a parking spot can freeze or crash the game.": "Ein Auto auf einem Parkplatz kann das Spiel einfrieren oder abstürzen lassen."
+"A car on a parking spot can freeze or crash the game.": "Ein Auto auf einem Parkplatz kann das Spiel einfrieren oder abstürzen lassen.",
+"Update this look": "Diesen Look aktualisieren",
+"Puts in the newest fixes for this look.": "Fügt die neuesten Korrekturen für diesen Look ein.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "Du siehst es nicht im Spiel? Lade genau diesen Spielstand, denn „Fortsetzen“ öffnet den Autosave.",
+"If the old look is still there, load another save and then this one again, two or three times.": "Wenn der alte Look noch da ist, lade einen anderen Spielstand und dann wieder diesen, zwei- oder dreimal.",
+"To go on here, press Discard or change something else.": "Um hier weiterzumachen, drücke „Verwerfen“ oder ändere etwas anderes.",
+"You added clothes made for other characters.": "Du hast Kleidung hinzugefügt, die für andere Figuren gemacht ist.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "Wenn du andere Kleidung siehst als die ausgewählte, lade einen anderen Spielstand und dann wieder diesen, zwei- oder dreimal.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Das ist ein Outfit-Code. Importiere ihn im Outfit-Editor unter „Kleidung und Outfits“."
 }

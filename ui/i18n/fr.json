@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "Cette voiture n’est plus dans cette sauvegarde. Recharge la sauvegarde.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Ce fichier est trop gros pour un fichier de véhicule (plus de {0} voitures, ou plus de {1} Mo).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "Ce fichier n’est pas un fichier de véhicule Save Garage valide, il n’a donc pas été lu.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "C’est un code de tenue. Importe-le dans l’Éditeur de tenues, dans Garde-robe.",
 "That is too long to be a vehicle code.": "C’est trop long pour être un code de véhicule.",
 "That isn’t a plate the game shows.": "Le jeu n’affiche pas une telle plaque.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "Ce n’est pas un code de véhicule. Les codes de véhicule commencent par SGV2- ou SGV1-.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "Pour avoir la sauvegarde telle que tu l’as choisie, annule les modifications enregistrées.",
 "This save already has that": "C’est déjà dans cette sauvegarde",
 "What you picked is in this save already, so there is nothing new to write.": "Ce que tu as choisi est déjà dans cette sauvegarde, il n’y a donc rien de nouveau à écrire.",
-"Choose Discard to clear the pick, or change something else and save.": "Choisis Abandonner pour effacer ce choix, ou modifie autre chose et enregistre.",
 "Edits sent to the PS5": "Modifications envoyées à la PS5",
 "The PS5 has taken them.": "La PS5 les a bien reçues.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "Une partie de cette tenue n’a pas de modèle 3D, la silhouette porte donc un haut ou un bas simple à la place. Ta sauvegarde ne change pas.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "Trop de coiffures, de maquillage ou de tatouages dans une sauvegarde peuvent bloquer le coiffeur, le salon et les tatoueurs.",
 "This takes them all out, so the shops work again.": "Ceci les retire tous, pour que les boutiques fonctionnent à nouveau.",
 "Then buy the ones you want again in the game.": "Rachetez ensuite dans le jeu ce que vous voulez.",
-"A car on a parking spot can freeze or crash the game.": "Une voiture sur une place de parking peut figer ou faire planter le jeu."
+"A car on a parking spot can freeze or crash the game.": "Une voiture sur une place de parking peut figer ou faire planter le jeu.",
+"Update this look": "Mettre ce look à jour",
+"Puts in the newest fixes for this look.": "Ajoute les dernières corrections de ce look.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "Vous ne le voyez pas dans le jeu ? Chargez cette sauvegarde elle-même, car Continuer ouvre la sauvegarde automatique.",
+"If the old look is still there, load another save and then this one again, two or three times.": "Si l’ancien look est toujours là, chargez une autre sauvegarde puis de nouveau celle-ci, deux ou trois fois.",
+"To go on here, press Discard or change something else.": "Pour continuer ici, annulez votre choix ou modifiez autre chose.",
+"You added clothes made for other characters.": "Vous avez ajouté des vêtements faits pour d’autres personnages.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "Si vous voyez d’autres vêtements que ceux choisis, chargez une autre sauvegarde puis de nouveau celle-ci, deux ou trois fois.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "C’est un code de tenue. Importe-le dans l’Éditeur de tenues, dans Vêtements et tenues."
 }

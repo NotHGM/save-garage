@@ -5699,7 +5699,6 @@
 "That car isn’t in this save any more. Load the save again.": "这辆车已不在此存档中。请重新载入存档。",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "这个文件作为车辆文件太大了（超过 {0} 辆车，或超过 {1} MB）。",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "这个文件不是有效的 Save Garage 车辆文件，所以没有读取。",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "这是服装代码。请在衣橱下的服装编辑器中导入。",
 "That is too long to be a vehicle code.": "这太长了，不可能是车辆代码。",
 "That isn’t a plate the game shows.": "游戏不会显示这样的车牌。",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "这不是车辆代码。车辆代码以 SGV2- 或 SGV1- 开头。",
@@ -11990,7 +11989,6 @@
 "To get the save the way you picked it, undo the saved edits.": "想让存档变成你选择的样子，请撤销已保存的编辑。",
 "This save already has that": "这个存档里已经有了",
 "What you picked is in this save already, so there is nothing new to write.": "你选择的内容已经在这个存档里，所以没有新内容要写入。",
-"Choose Discard to clear the pick, or change something else and save.": "选择“放弃”清除这项选择，或修改其他内容后再保存。",
 "Edits sent to the PS5": "编辑已发送到 PS5",
 "The PS5 has taken them.": "PS5 已经收到。",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "这套服装有一部分没有 3D 模型，所以人物在那里穿了素色的上衣或下装。你的存档不会改变。",
@@ -12692,5 +12690,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "存档中的发型、妆容或纹身太多，可能会让理发店、沙龙和纹身店无法使用。",
 "This takes them all out, so the shops work again.": "此操作会把它们全部取出，让店铺恢复正常。",
 "Then buy the ones you want again in the game.": "之后在游戏中重新购买你想要的即可。",
-"A car on a parking spot can freeze or crash the game.": "停在停车位上的车可能会让游戏卡死或崩溃。"
+"A car on a parking spot can freeze or crash the game.": "停在停车位上的车可能会让游戏卡死或崩溃。",
+"Update this look": "更新这个造型",
+"Puts in the newest fixes for this look.": "加入这个造型的最新修复。",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "在游戏里看不到？请直接加载这个存档，因为“继续”打开的是自动存档。",
+"If the old look is still there, load another save and then this one again, two or three times.": "如果还是旧造型，先加载另一个存档，再重新加载这个，重复两三次。",
+"To go on here, press Discard or change something else.": "要在这里继续，请放弃所选内容或更改其他内容。",
+"You added clothes made for other characters.": "你添加了为其他角色制作的衣服。",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "如果看到的衣服和所选的不同，先加载另一个存档，再重新加载这个，重复两三次。",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "这是服装代码。请在“衣物和服装”下的服装编辑器中导入。"
 }

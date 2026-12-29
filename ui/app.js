@@ -205,6 +205,9 @@
     // that worked for players (CL_STEPS_H)
     const swap = edited.filter(x => (x.changes || []).some(c => (c?.feature === 'charlooks' && !['restore', 'sliders'].includes(c.look))
       || (c?.feature === 'mmchar' && c.label === 'Player model swap')));
+    // 1.71.0 (kyleg251 and obake018 on Discord, police uniforms: default clothes with the belt and the shades): clothes that
+    // came with drawing data often show only from the second load on. Not for the Autosave, which another load overwrites
+    const drawn = edited.some(x => label(x) !== 'Autosave' && (x.changes || []).some(c => c?.step === 'drawn'));
     const rows = edited.map(x => `<li><span><span class="k">${esc(name(x))}</span>: <span data-no-i18n>${esc(missionName(x))}</span></span>${S.overwrite ? '' : saved(x.editedAt || x.savedAt)}</li>`).join('');
     // 1.53.0: as numbered steps under What to do next, the save named by its slot, title and save time (players loaded
     // another save with Continue and thought the edit failed)
@@ -216,6 +219,7 @@
         <li><strong>${edited.length > 1 ? 'Load one of the saves you edited' : 'Load the save you edited'}</strong><ul class="review" style="max-height:none">${rows}</ul>
           ${manual.length ? '<span class="path">Go by the save’s name, such as Manual save 2. Load Game may still show the old date: the PS5 can keep a replaced save’s old date in that list.</span>' : ''}</li>
         <li><strong>Check your changes before you play on.</strong><span class="path">${PCT_NOTE}</span></li></ol>
+      ${drawn && !swap.length ? `<div class="callout info load-drawn" role="note"><strong>You added clothes made for other characters.</strong> <span>If you see other clothes than you picked, load another save and then this one again, two or three times.</span></div>` : ''}
       ${swap.length ? `<div class="callout info load-swap" role="note">${clSteps(swap.every(x => label(x) === 'Autosave'))}<p>${esc(CL_STEP_WRONG)}</p></div>` : ''}
       ${auto.length ? '<div class="callout danger"><strong>You edited the Autosave.</strong> <span>Load it with Continue before you load anything else. If you load another save first, the game autosaves over it and your edits are gone.</span></div>' : ''}
       <div class="callout"><strong>Turn off PS Plus auto-sync for GTA VI.</strong> <span>If it’s on, it can replace this save with the older copy in cloud storage, and your edits are gone.</span></div></div>`;
@@ -13715,12 +13719,15 @@
     const from1 = p.custom ? '' : NPL.label(clGroup(p));                      // 1.70.0: where the person is from
     const pc = st === 'players' && (p.playerConfirmed.platform || p.playerConfirmed.note)
       ? `<span class="ns-card-pc" data-no-i18n>${esc([p.playerConfirmed.platform, p.playerConfirmed.note && T(p.playerConfirmed.note)].filter(Boolean).join(': '))}</span>` : '';
+    // 1.71.0 (dari.anis, Discord: "new Vicki fixes on my current Vicki, it won't let me"): the look that is on can be put in
+    // again, which writes what newer versions changed about it, and its button says so
+    const use = nowId === p.id ? 'Update this look' : 'Select';
     const act = picked
       ? `<span class="pa-tile-s">${ic('check')}<span>${esc('Picked')}</span></span><button type="button" class="btn small quiet" data-act="ns-unpick" data-who="${who}" data-id="${esc(p.id)}">${esc('Remove pick')}</button>`
       : gives.length ? gives.map(g => `<span class="pa-tile-s">${ic('check')}<span>${esc(g === 'face' ? 'Face picked' : 'Hair picked')}</span></span><button type="button" class="btn small quiet" data-act="ns-from-x" data-one="${g}" data-who="${who}" data-id="${esc(p.id)}">${esc('Remove')}</button>`).join('') + ones
-      : `<button type="button" class="btn small${st === 'untested' ? '' : ' primary'}" data-act="ns-use" data-who="${who}" data-id="${esc(p.id)}" aria-label="${esc(T('Select'))}: ${esc(p.name)}" ${on ? '' : 'disabled'}>${esc('Select')}</button>${ones}`;
+      : `<button type="button" class="btn small${st === 'untested' ? '' : ' primary'}" data-act="ns-use" data-who="${who}" data-id="${esc(p.id)}" aria-label="${esc(T(use))}: ${esc(p.name)}" ${on ? '' : 'disabled'}>${esc(use)}</button>${ones}`;
     return `<li class="ns-card is-${st}${picked || gives.length ? ' is-picked' : ''}" data-nsid="${esc(p.id)}">${npcfFace(p, paAv(p.id, p.name))}
-        <span class="ns-card-txt"><b class="ns-card-n" data-no-i18n>${esc(p.name)}</b>${nowId === p.id ? ` <span class="ns-card-now">${esc('Look now')}</span>` : ''}
+        <span class="ns-card-txt"><b class="ns-card-n" data-no-i18n>${esc(p.name)}</b>${nowId === p.id ? ` <span class="ns-card-now">${esc('Look now')}</span>${picked ? '' : `<span class="ns-card-note">${esc('Puts in the newest fixes for this look.')}</span>`}` : ''}
           ${from1 ? `<span class="ns-card-place">${esc(from1)}</span>` : ''}<span class="ns-card-from">${nsFrom(p, who)}</span><span class="ns-card-tag">${CL_TAG[st](p)}</span>${pc}${clSkinU(p) ? `<span class="ns-card-skin">${esc(CL_SKIN)}</span>` : ''}${clNote(p) ? `<span class="ns-card-note">${esc(clNote(p))}</span>` : ''}${nsCov(p)}</span>
         <span class="ns-card-act">${act}</span></li>`;
   }
@@ -17823,7 +17830,7 @@
     share_empty: 'Paste a code first, or open a vehicle file.',
     share_too_long: 'That is too long to be a vehicle code.',
     share_not_code: 'That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.',
-    share_outfit_code: 'That is an outfit code. Import it in the Outfit editor, under Wardrobe.',
+    share_outfit_code: 'That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.',
     // 1.70.0 (Discord, 25 Dec: an SGT3 code tried here): the Car Editor Studio's own preset codes, parts and no car
     share_hq_code: 'That is a preset code made with high-quality 3D car models, and Save Garage doesn’t come with those. Ask for the car’s vehicle code instead (it starts with SGV2): it works here for everyone.',
     share_preset_code: 'That is a preset code: it holds the parts of a car, not a whole car. Open your car in the Car Editor Studio, click Presets and paste it there.',
@@ -22932,7 +22939,7 @@
     return `${ST_PRE_PREFIX2}-${stB64(Uint8Array.from([...body, ...stU32(crc)]))}`;
   }
   const ST_PRE_ERR = {empty: 'Paste a preset code first.', vehicle: 'That is the code of a whole car. Paste it in the Garage tab, under Import a shared car.',
-    outfit: 'That is an outfit code. Import it in the Outfit editor, under Wardrobe.', not: 'That isn’t a preset code. Preset codes start with SGP.',
+    outfit: 'That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.', not: 'That isn’t a preset code. Preset codes start with SGP.',
     version: 'This preset code is from another version of Save Garage. Update Save Garage to read it.', bad: 'This preset code is incomplete or was changed. Copy it again in full.',
     // presetcode-160 (Discord thread 1581183661271678986): a high-quality studio code pasted here, and any other code
     // pasted in the high-quality studio (stPreReadHq)
@@ -35223,7 +35230,10 @@
         ? {title: 'That is how the save was before your edits', whyHtml: `<span>${esc('What you picked is what this save had when it was opened, so there is nothing new to write. The edits you saved earlier are still in it.')}</span>`,
           steps: ['To get the save the way you picked it, undo the saved edits.'], fixHtml: `<button type="button" class="btn small" data-act="undo-saved">${ic('restore')}Undo these edits</button>`}
         : {title: 'This save already has that', whyHtml: `<span>${esc('What you picked is in this save already, so there is nothing new to write.')}</span>`,
-          steps: ['Choose Discard to clear the pick, or change something else and save.']})});
+          // 1.71.0 ("It's saying that my save already has it, but when I load in it doesn't"): the game may be showing another save
+          steps: ['Don’t see it in the game? Load this save itself, because Continue opens the Autosave.',
+            'If the old look is still there, load another save and then this one again, two or three times.',
+            'To go on here, press Discard or change something else.']})});
     }
     const oe = oeErrHtml({...err, slot: err?.slot || s.file});
     return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), whyHtml: oe, fixHtml: oe ? oeFixButton({...err, slot: err?.slot || s.file}) : ''})

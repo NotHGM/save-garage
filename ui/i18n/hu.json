@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "Ez az autó már nincs ebben a mentésben. Töltsd be újra a mentést.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Ez a fájl túl nagy járműfájlnak (több mint {0} autót tartalmaz, vagy meghaladja a(z) {1} MB-ot).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "Ez nem érvényes Save Garage-járműfájl, ezért nem lett beolvasva.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "Ez egy öltözékkód. A Ruhatár alatti Öltözékszerkesztőben importáld.",
 "That is too long to be a vehicle code.": "Ez túl hosszú ahhoz, hogy járműkód legyen.",
 "That isn’t a plate the game shows.": "Ez nem olyan rendszám, amelyet a játék megjelenít.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "Ez nem járműkód. A járműkódok SGV2- vagy SGV1- előtaggal kezdődnek.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "Ahhoz, hogy a mentés olyan legyen, ahogy kiválasztottad, vond vissza a mentett módosításokat.",
 "This save already has that": "Ez már benne van a mentésben",
 "What you picked is in this save already, so there is nothing new to write.": "Amit kiválasztottál, már benne van ebben a mentésben, ezért nincs új beírnivaló.",
-"Choose Discard to clear the pick, or change something else and save.": "A választás törléséhez nyomd meg az Elvetés gombot, vagy módosíts mást, és ments.",
 "Edits sent to the PS5": "Módosítások elküldve a PS5-re",
 "The PS5 has taken them.": "A PS5 átvette őket.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "Az öltözék egy részének nincs 3D-modellje, ezért az alak ott egyszerű felsőt vagy alsót visel. A mentésed nem változik.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "Ha túl sok frizura, smink vagy tetoválás van egy mentésben, a borbély, a szalon és a tetoválószalonok nem működhetnek.",
 "This takes them all out, so the shops work again.": "Ez mindet kiveszi, így az üzletek újra működnek.",
 "Then buy the ones you want again in the game.": "Utána vedd meg újra a játékban, amelyiket szeretnéd.",
-"A car on a parking spot can freeze or crash the game.": "Egy parkolóhelyre tett autótól a játék lefagyhat vagy összeomolhat."
+"A car on a parking spot can freeze or crash the game.": "Egy parkolóhelyre tett autótól a játék lefagyhat vagy összeomolhat.",
+"Update this look": "Megjelenés frissítése",
+"Puts in the newest fixes for this look.": "Beteszi a megjelenés legújabb javításait.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "Nem látod a játékban? Magát ezt a mentést töltsd be, mert a Folytatás az automatikus mentést nyitja meg.",
+"If the old look is still there, load another save and then this one again, two or three times.": "Ha még a régi megjelenés látszik, tölts be egy másik mentést, majd újra ezt, kétszer vagy háromszor.",
+"To go on here, press Discard or change something else.": "A folytatáshoz vesd el a választást, vagy módosíts valami mást.",
+"You added clothes made for other characters.": "Más karaktereknek készült ruhákat adtál hozzá.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "Ha nem a kiválasztott ruhákat látod, tölts be egy másik mentést, majd újra ezt, kétszer vagy háromszor.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Ez egy öltözékkód. A „Ruhák és öltözékek” alatti Öltözékszerkesztőben importáld."
 }

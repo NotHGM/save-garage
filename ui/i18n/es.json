@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "Ese coche ya no está en esta partida. Vuelve a cargar la partida.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Ese archivo es demasiado grande para un archivo de vehículo (más de {0} coches o más de {1} MB).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "Ese archivo no es un archivo de vehículo válido de Save Garage, así que no se leyó.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "Eso es un código de atuendo. Impórtalo en el Editor de atuendos, en Vestuario.",
 "That is too long to be a vehicle code.": "Es demasiado largo para ser un código de vehículo.",
 "That isn’t a plate the game shows.": "El juego no muestra una matrícula así.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "Eso no es un código de vehículo. Los códigos de vehículo empiezan por SGV2- o SGV1-.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "Para dejar la partida como la elegiste, deshaz los cambios guardados.",
 "This save already has that": "Esta partida ya tiene eso",
 "What you picked is in this save already, so there is nothing new to write.": "Lo que elegiste ya está en esta partida, así que no hay nada nuevo que escribir.",
-"Choose Discard to clear the pick, or change something else and save.": "Elige Descartar para quitar la selección, o cambia otra cosa y guarda.",
 "Edits sent to the PS5": "Cambios enviados a la PS5",
 "The PS5 has taken them.": "La PS5 los ha recibido.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "Parte de este conjunto no tiene modelo 3D, así que la figura lleva ahí una prenda básica. Tu partida no cambia.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "Demasiados peinados, maquillaje o tatuajes en una partida pueden hacer que la barbería, el salón y las tiendas de tatuajes dejen de funcionar.",
 "This takes them all out, so the shops work again.": "Esto los quita todos para que las tiendas vuelvan a funcionar.",
 "Then buy the ones you want again in the game.": "Después compra de nuevo en el juego los que quieras.",
-"A car on a parking spot can freeze or crash the game.": "Un coche en una plaza de aparcamiento puede congelar o cerrar el juego."
+"A car on a parking spot can freeze or crash the game.": "Un coche en una plaza de aparcamiento puede congelar o cerrar el juego.",
+"Update this look": "Actualizar este aspecto",
+"Puts in the newest fixes for this look.": "Añade las últimas correcciones de este aspecto.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "¿No lo ves en el juego? Carga esta misma partida, porque Continuar abre el autoguardado.",
+"If the old look is still there, load another save and then this one again, two or three times.": "Si el aspecto antiguo sigue ahí, carga otra partida y luego esta de nuevo, dos o tres veces.",
+"To go on here, press Discard or change something else.": "Para seguir aquí, descarta la selección o cambia otra cosa.",
+"You added clothes made for other characters.": "Has añadido ropa hecha para otros personajes.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "Si ves ropa distinta de la que elegiste, carga otra partida y luego esta de nuevo, dos o tres veces.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Eso es un código de atuendo. Impórtalo en el Editor de atuendos, en Ropa y atuendos."
 }

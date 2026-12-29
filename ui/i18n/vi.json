@@ -5722,7 +5722,6 @@
 "That car isn’t in this save any more. Load the save again.": "Chiếc xe đó không còn trong tệp lưu này nữa. Tải lại tệp lưu.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Tệp đó quá lớn đối với tệp phương tiện (nhiều hơn ô tô {0} hoặc trên {1} MB).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "Tệp đó không phải là tệp xe Save Garage hợp lệ nên không được đọc.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "Đó là mã trang phục. Nhập nó vào trình chỉnh sửa Trang phục, trong Tủ quần áo.",
 "That is too long to be a vehicle code.": "Đó là quá dài để có thể là một mã xe.",
 "That isn’t a plate the game shows.": "Đó không phải là một tấm mà trò chơi hiển thị.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "Đó không phải là mã xe. Mã xe bắt đầu bằng SGV2- hoặc SGV1-.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "Để tệp lưu đúng như bạn đã chọn, hãy hoàn tác các chỉnh sửa đã lưu.",
 "This save already has that": "Tệp lưu này đã có thứ đó",
 "What you picked is in this save already, so there is nothing new to write.": "Thứ bạn chọn đã có trong tệp lưu này, nên không có gì mới để ghi.",
-"Choose Discard to clear the pick, or change something else and save.": "Chọn Loại bỏ để xóa lựa chọn, hoặc thay đổi thứ khác rồi lưu.",
 "Edits sent to the PS5": "Đã gửi các chỉnh sửa sang PS5",
 "The PS5 has taken them.": "PS5 đã nhận chúng.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "Một phần của trang phục này không có mô hình 3D, nên nhân vật mặc áo hoặc quần trơn thay vào đó. Tệp lưu của bạn không thay đổi.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "Quá nhiều kiểu tóc, trang điểm hoặc hình xăm trong bản lưu có thể khiến tiệm cắt tóc, salon và tiệm xăm ngừng hoạt động.",
 "This takes them all out, so the shops work again.": "Nút này lấy hết chúng ra để các tiệm hoạt động lại.",
 "Then buy the ones you want again in the game.": "Sau đó hãy mua lại trong game những món bạn muốn.",
-"A car on a parking spot can freeze or crash the game.": "Xe đặt ở chỗ đậu xe có thể làm game bị treo hoặc văng."
+"A car on a parking spot can freeze or crash the game.": "Xe đặt ở chỗ đậu xe có thể làm game bị treo hoặc văng.",
+"Update this look": "Cập nhật ngoại hình này",
+"Puts in the newest fixes for this look.": "Thêm các bản sửa mới nhất cho ngoại hình này.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "Không thấy trong game? Hãy tải đúng bản lưu này, vì Tiếp tục sẽ mở bản lưu tự động.",
+"If the old look is still there, load another save and then this one again, two or three times.": "Nếu vẫn là ngoại hình cũ, hãy tải một bản lưu khác rồi tải lại bản này, hai hoặc ba lần.",
+"To go on here, press Discard or change something else.": "Để tiếp tục ở đây, hãy bỏ lựa chọn hoặc thay đổi thứ khác.",
+"You added clothes made for other characters.": "Bạn đã thêm quần áo làm cho nhân vật khác.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "Nếu thấy quần áo khác với đồ đã chọn, hãy tải một bản lưu khác rồi tải lại bản này, hai hoặc ba lần.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Đó là mã trang phục. Nhập nó vào trình chỉnh sửa Trang phục, trong Quần áo và trang phục."
 }

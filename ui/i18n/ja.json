@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "その車はもうこのセーブデータにありません。セーブデータを読み込み直してください。",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "このファイルは車両ファイルとしては大きすぎます（{0}台を超えるか、{1} MB を超えています）。",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "このファイルは有効な Save Garage の車両ファイルではないため、読み込みませんでした。",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "これは衣装コードです。ワードローブの衣装エディターでインポートしてください。",
 "That is too long to be a vehicle code.": "車両コードにしては長すぎます。",
 "That isn’t a plate the game shows.": "ゲームでは表示されないナンバープレートです。",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "車両コードではありません。車両コードは SGV2- または SGV1- で始まります。",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "選んだとおりのセーブにするには、保存した編集を元に戻してください。",
 "This save already has that": "このセーブにはすでに入っています",
 "What you picked is in this save already, so there is nothing new to write.": "選んだ内容はすでにこのセーブに入っているので、新しく書き込むものはありません。",
-"Choose Discard to clear the pick, or change something else and save.": "「破棄」を選んで選択を消すか、ほかの何かを変更して保存してください。",
 "Edits sent to the PS5": "編集をPS5に送りました",
 "The PS5 has taken them.": "PS5が受け取りました。",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "この服装の一部には3Dモデルがないため、代わりに無地の上着かボトムスを着せています。セーブは変わりません。",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "セーブに髪型、メイク、タトゥーが多すぎると、理髪店、サロン、タトゥーショップが使えなくなることがあります。",
 "This takes them all out, so the shops work again.": "これはすべてを取り除き、ショップをまた使えるようにします。",
 "Then buy the ones you want again in the game.": "その後、欲しいものをゲームで買い直してください。",
-"A car on a parking spot can freeze or crash the game.": "駐車スペースに置いた車が原因で、ゲームがフリーズしたり強制終了したりすることがあります。"
+"A car on a parking spot can freeze or crash the game.": "駐車スペースに置いた車が原因で、ゲームがフリーズしたり強制終了したりすることがあります。",
+"Update this look": "このルックを更新",
+"Puts in the newest fixes for this look.": "このルックの最新の修正を反映します。",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "ゲームで見えませんか？「続ける」はオートセーブを開くので、このセーブ自体をロードしてください。",
+"If the old look is still there, load another save and then this one again, two or three times.": "まだ古いルックのままなら、別のセーブをロードしてからこのセーブをもう一度、2、3回ロードしてください。",
+"To go on here, press Discard or change something else.": "続けるには、選択を破棄するか、ほかのものを変更してください。",
+"You added clothes made for other characters.": "ほかのキャラクター用の服を追加しました。",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "選んだものと違う服が表示されたら、別のセーブをロードしてからこのセーブをもう一度、2、3回ロードしてください。",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "これは衣装コードです。「服と衣装」の衣装エディターでインポートしてください。"
 }

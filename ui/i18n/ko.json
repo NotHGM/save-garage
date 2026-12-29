@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "그 차는 이제 이 세이브에 없어요. 세이브를 다시 불러오세요.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "이 파일은 차량 파일치고 너무 커요({0}대 초과 또는 {1}MB 초과).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "이 파일은 올바른 Save Garage 차량 파일이 아니라서 읽지 않았어요.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "이건 의상 코드예요. 옷장의 의상 편집기에서 가져오세요.",
 "That is too long to be a vehicle code.": "차량 코드라기엔 너무 길어요.",
 "That isn’t a plate the game shows.": "게임에서 보이지 않는 번호판이에요.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "차량 코드가 아니에요. 차량 코드는 SGV2- 또는 SGV1-로 시작해요.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "선택한 상태의 세이브로 만들려면 저장한 편집을 되돌리세요.",
 "This save already has that": "이 세이브에 이미 있습니다",
 "What you picked is in this save already, so there is nothing new to write.": "선택한 내용이 이미 이 세이브에 있어서 새로 쓸 것이 없습니다.",
-"Choose Discard to clear the pick, or change something else and save.": "‘버리기’를 눌러 선택을 지우거나, 다른 것을 바꾼 뒤 저장하세요.",
 "Edits sent to the PS5": "편집을 PS5로 보냈습니다",
 "The PS5 has taken them.": "PS5가 받았습니다.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "이 의상의 일부는 3D 모델이 없어서 그 자리에 기본 상의나 하의를 입혔습니다. 세이브는 바뀌지 않습니다.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "세이브에 헤어스타일, 메이크업, 타투가 너무 많으면 이발소, 살롱, 타투 가게가 작동하지 않을 수 있어요.",
 "This takes them all out, so the shops work again.": "이 버튼은 모두 빼내서 가게가 다시 작동하게 해요.",
 "Then buy the ones you want again in the game.": "그다음 원하는 것을 게임에서 다시 구매하세요.",
-"A car on a parking spot can freeze or crash the game.": "주차 공간에 둔 차 때문에 게임이 멈추거나 꺼질 수 있어요."
+"A car on a parking spot can freeze or crash the game.": "주차 공간에 둔 차 때문에 게임이 멈추거나 꺼질 수 있어요.",
+"Update this look": "이 룩 업데이트",
+"Puts in the newest fixes for this look.": "이 룩의 최신 수정 사항을 넣어요.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "게임에서 안 보이나요? ‘계속하기’는 자동 저장을 여니 이 세이브를 직접 불러오세요.",
+"If the old look is still there, load another save and then this one again, two or three times.": "예전 룩이 그대로면 다른 세이브를 불러온 뒤 이 세이브를 다시 불러오세요. 두세 번 반복하세요.",
+"To go on here, press Discard or change something else.": "여기서 계속하려면 선택을 취소하거나 다른 것을 바꾸세요.",
+"You added clothes made for other characters.": "다른 캐릭터용 옷을 추가했어요.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "고른 옷과 다른 옷이 보이면 다른 세이브를 불러온 뒤 이 세이브를 다시 불러오세요. 두세 번 반복하세요.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "이건 의상 코드예요. ‘옷과 의상’의 의상 편집기에서 가져오세요."
 }

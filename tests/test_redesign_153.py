@@ -18,7 +18,7 @@ LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' /
 
 NEW = ['What do you want to change?', 'More tools', 'At a glance', 'All tasks', 'Change save', 'Clothes and outfits',
        'Guns and ammo', 'Cars and garages', '100% and trophies', 'Lucia and Jason', 'Fix a problem', 'Find a feature',
-       'Find a feature: money, underglow, VIctory, firewall…', 'Which save should I edit?', 'What does Experimental mean?',
+       'Which save should I edit?', 'What does Experimental mean?',
        'What to do next', 'Start GTA VI on the PS5.', 'Pause menu, then Game, then Load Game.',
        'Check your changes before you play on.', 'Allow more than {0}', 'Save Garage Pairing isn’t in the list?',
        'A VIctory, Xbox or Whiplash save, a decrypted file, or an earlier download.',

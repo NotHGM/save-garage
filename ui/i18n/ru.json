@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "Этой машины больше нет в этом сохранении. Загрузи сохранение снова.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Этот файл слишком большой для файла машины (больше {0} машин или больше {1} МБ).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "Этот файл не является правильным файлом машины Save Garage, поэтому он не прочитан.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "Это код наряда. Импортируй его в редакторе нарядов, в разделе «Гардероб».",
 "That is too long to be a vehicle code.": "Это слишком длинно для кода машины.",
 "That isn’t a plate the game shows.": "Такой номер игра не показывает.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "Это не код машины. Коды машин начинаются с SGV2- или SGV1-.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "Чтобы сохранение стало таким, как ты выбрал, отмени сохранённые правки.",
 "This save already has that": "Это уже есть в сохранении",
 "What you picked is in this save already, so there is nothing new to write.": "То, что ты выбрал, уже есть в этом сохранении, поэтому записывать нечего.",
-"Choose Discard to clear the pick, or change something else and save.": "Нажми «Сбросить», чтобы убрать выбор, или измени что-то другое и сохрани.",
 "Edits sent to the PS5": "Правки отправлены на PS5",
 "The PS5 has taken them.": "PS5 их приняла.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "У части этого наряда нет 3D-модели, поэтому на фигуре там простой верх или низ. Твоё сохранение не меняется.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "Если в сохранении слишком много причёсок, макияжа или татуировок, парикмахерская, салон и тату-студии могут перестать работать.",
 "This takes them all out, so the shops work again.": "Эта кнопка убирает их все, и заведения снова работают.",
 "Then buy the ones you want again in the game.": "Потом купите в игре те, что вам нужны.",
-"A car on a parking spot can freeze or crash the game.": "Машина на парковочном месте может привести к зависанию или вылету игры."
+"A car on a parking spot can freeze or crash the game.": "Машина на парковочном месте может привести к зависанию или вылету игры.",
+"Update this look": "Обновить этот образ",
+"Puts in the newest fixes for this look.": "Добавляет последние исправления для этого образа.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "Не видно в игре? Загрузите именно это сохранение: «Продолжить» открывает автосохранение.",
+"If the old look is still there, load another save and then this one again, two or three times.": "Если старый образ остался, загрузите другое сохранение, а потом снова это, два или три раза.",
+"To go on here, press Discard or change something else.": "Чтобы продолжить здесь, отмените выбор или измените что-нибудь другое.",
+"You added clothes made for other characters.": "Вы добавили одежду, сделанную для других персонажей.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "Если видна не та одежда, которую вы выбрали, загрузите другое сохранение, а потом снова это, два или три раза.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Это код наряда. Импортируй его в редакторе нарядов, в разделе «Одежда и наряды»."
 }

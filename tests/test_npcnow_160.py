@@ -138,7 +138,7 @@ A.MC.data.f = {characters: {lucia: {kits: []}, jason: {kits: []}}, models: [], m
 const tick = async () => { while (timers.length) timers.shift()(); for (let i = 0; i < 5; i++) await new Promise(r => setImmediate(r)); };
 const card = (h, who) => { const i = h.indexOf(`class="ns-who-card is-${who}`); return h.slice(i, h.indexOf('</button>', i)); };
 const view = s => { ctx.SLOT = s; A.MC.ref.f = s.applied; const h = A.panelNpcSwap(s), c = A.wdCharLooksStage(s, 'lucia');
-  return {lucia: card(h, 'lucia'), jason: card(h, 'jason'), skip: (h.match(/cl-skip/g) || []).length, mandyNow: /data-nsid="mandy">[\s\S]*?ns-card-now/.test(h.split('</li>').find(x => x.includes('data-nsid="mandy"')) || ''),
+  return {lucia: card(h, 'lucia'), jason: card(h, 'jason'), skip: (h.match(/cl-skip/g) || []).length, mandyUse: (h.split('</li>').find(x => x.includes('data-nsid="mandy"')) || '').includes('>Update this look</button>'), mandyNow: /data-nsid="mandy">[\s\S]*?ns-card-now/.test(h.split('</li>').find(x => x.includes('data-nsid="mandy"')) || ''),
     cl: c.slice(c.indexOf('<div class="bb-head">'), c.indexOf('<fieldset')), clSkip: (c.match(/cl-skip/g) || []).length}; };
 const pick = id => ({lucia: {preset: id, parts: ['face', 'hair', 'body']}});
 (async () => {
@@ -195,6 +195,13 @@ class PageRun(unittest.TestCase):
         self.assertIn('Jason now: his own look', o['jason'])
         self.assertNotIn(WAIT, o['lucia'] + o['cl'])
         self.assertIn('Lucia’s look now: her own.', o['cl'])
+
+    def test_the_look_that_is_on_can_be_updated(self):
+        """1.71.0 (dari.anis on Discord: "new Vicki fixes on my current Vicki, it won't let me"): the card of the look the
+        save has says Update this look instead of Select; any other look's says Select."""
+        self.assertTrue(self.o['next']['mandyNow'])
+        self.assertTrue(self.o['next']['mandyUse'])
+        self.assertFalse(self.o['plain']['mandyUse'])
 
     def test_staged_not_saved(self):
         """Mandy picked, Save edits not pressed: still her own look (true: the save holds it), Picked: Mandy, and that it

@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "Die auto staat niet meer in deze savegame. Laad de savegame opnieuw.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Dat bestand is te groot voor een voertuigbestand (meer dan {0} auto’s of meer dan {1} MB).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "Dat bestand is geen geldig voertuigbestand van Save Garage, dus het is niet gelezen.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "Dat is een outfitcode. Importeer hem in de Outfit-editor, onder Kleding.",
 "That is too long to be a vehicle code.": "Dat is te lang voor een voertuigcode.",
 "That isn’t a plate the game shows.": "Zo’n kenteken toont de game niet.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "Dat is geen voertuigcode. Voertuigcodes beginnen met SGV2- of SGV1-.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "Maak de opgeslagen wijzigingen ongedaan om de savegame te krijgen zoals je hem koos.",
 "This save already has that": "Dat zit al in deze savegame",
 "What you picked is in this save already, so there is nothing new to write.": "Wat je koos, zit al in deze savegame, dus er is niets nieuws om te schrijven.",
-"Choose Discard to clear the pick, or change something else and save.": "Kies Weggooien om de keuze te wissen, of wijzig iets anders en sla op.",
 "Edits sent to the PS5": "Wijzigingen naar de PS5 verzonden",
 "The PS5 has taken them.": "De PS5 heeft ze ontvangen.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "Een deel van deze outfit heeft geen 3D-model, dus de figuur draagt daar een eenvoudig boven- of onderstuk. Je savegame verandert niet.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "Door te veel kapsels, make-up of tatoeages in een savegame kunnen de kapper, de salon en de tatoeagewinkels niet meer werken.",
 "This takes them all out, so the shops work again.": "Dit haalt ze er allemaal uit, zodat de winkels weer werken.",
 "Then buy the ones you want again in the game.": "Koop daarna in de game opnieuw wat je wilt hebben.",
-"A car on a parking spot can freeze or crash the game.": "Een auto op een parkeerplek kan de game laten vastlopen of crashen."
+"A car on a parking spot can freeze or crash the game.": "Een auto op een parkeerplek kan de game laten vastlopen of crashen.",
+"Update this look": "Deze look bijwerken",
+"Puts in the newest fixes for this look.": "Zet de nieuwste verbeteringen voor deze look erin.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "Zie je het niet in de game? Laad deze savegame zelf, want Doorgaan opent de autosave.",
+"If the old look is still there, load another save and then this one again, two or three times.": "Is de oude look er nog? Laad dan een andere savegame en daarna deze weer, twee of drie keer.",
+"To go on here, press Discard or change something else.": "Druk op Weggooien of verander iets anders om hier verder te gaan.",
+"You added clothes made for other characters.": "Je hebt kleding toegevoegd die voor andere personages is gemaakt.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "Zie je andere kleding dan je hebt gekozen? Laad dan een andere savegame en daarna deze weer, twee of drie keer.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Dat is een outfitcode. Importeer hem in de Outfit-editor, onder Kleding en outfits."
 }

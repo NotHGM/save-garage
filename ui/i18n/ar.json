@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "لم تعد تلك السيارة في ملف الحفظ هذا. حمّل ملف الحفظ مرة أخرى.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "هذا الملف أكبر من أن يكون ملف مركبة (أكثر من {0} سيارة أو أكبر من {1} ميغابايت).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "هذا الملف ليس ملف مركبة صالحًا من Save Garage، لذا لم تتم قراءته.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "هذا رمز زي. استورده في محرر الأزياء، ضمن خزانة الملابس.",
 "That is too long to be a vehicle code.": "هذا أطول من أن يكون رمز مركبة.",
 "That isn’t a plate the game shows.": "لا تعرض اللعبة لوحة كهذه.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "هذا ليس رمز مركبة. تبدأ رموز المركبات بـ SGV2- أو SGV1-.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "للحصول على ملف الحفظ كما اخترته، تراجع عن التعديلات المحفوظة.",
 "This save already has that": "هذا موجود بالفعل في ملف الحفظ",
 "What you picked is in this save already, so there is nothing new to write.": "ما اخترته موجود بالفعل في ملف الحفظ هذا، لذلك لا يوجد شيء جديد لكتابته.",
-"Choose Discard to clear the pick, or change something else and save.": "اختر «تجاهل» لمسح الاختيار، أو غيّر شيئًا آخر ثم احفظ.",
 "Edits sent to the PS5": "تم إرسال التعديلات إلى PS5",
 "The PS5 has taken them.": "استلمها جهاز PS5.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "جزء من هذا الزي ليس له نموذج ثلاثي الأبعاد، لذلك ترتدي الشخصية قطعة علوية أو سفلية بسيطة مكانه. لا يتغير ملف الحفظ.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "كثرة تسريحات الشعر أو المكياج أو الوشوم في ملف الحفظ قد توقف الحلاق والصالون ومحلات الوشم عن العمل.",
 "This takes them all out, so the shops work again.": "هذا الزر يزيلها كلها فتعمل المتاجر من جديد.",
 "Then buy the ones you want again in the game.": "بعدها اشترِ ما تريده مرة أخرى في اللعبة.",
-"A car on a parking spot can freeze or crash the game.": "قد تتسبب سيارة في موقف سيارات في تجمّد اللعبة أو تعطلها."
+"A car on a parking spot can freeze or crash the game.": "قد تتسبب سيارة في موقف سيارات في تجمّد اللعبة أو تعطلها.",
+"Update this look": "تحديث هذا المظهر",
+"Puts in the newest fixes for this look.": "يضيف أحدث الإصلاحات لهذا المظهر.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "لا تراه في اللعبة؟ حمّل ملف الحفظ هذا نفسه، لأن «متابعة» تفتح الحفظ التلقائي.",
+"If the old look is still there, load another save and then this one again, two or three times.": "إذا بقي المظهر القديم، فحمّل ملف حفظ آخر ثم هذا الملف مرة أخرى، مرتين أو ثلاثًا.",
+"To go on here, press Discard or change something else.": "للمتابعة هنا، تجاهل اختيارك أو غيّر شيئًا آخر.",
+"You added clothes made for other characters.": "أضفت ملابس مصنوعة لشخصيات أخرى.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "إذا رأيت ملابس غير التي اخترتها، فحمّل ملف حفظ آخر ثم هذا الملف مرة أخرى، مرتين أو ثلاثًا.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "هذا رمز زي. استورده في محرر الأزياء، ضمن «الملابس والأزياء»."
 }

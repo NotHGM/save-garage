@@ -5696,7 +5696,6 @@
 "That car isn’t in this save any more. Load the save again.": "O araba artık bu kayıtta değil. Kaydı yeniden yükleyin.",
 "That file is too big for a vehicle file (more than {0} cars, or over {1} MB).": "Bu dosya bir araç dosyası için çok büyük ({0} arabadan fazla veya {1} MB üzerinde).",
 "That file isn’t a valid Save Garage vehicle file, so it wasn’t read.": "Bu dosya geçerli bir Save Garage araç dosyası değil, bu yüzden okunmadı.",
-"That is an outfit code. Import it in the Outfit editor, under Wardrobe.": "Bu bir kıyafet kodu. Gardırop altında Kıyafet düzenleyicide içe aktarın.",
 "That is too long to be a vehicle code.": "Bu bir araç kodu olamayacak kadar uzun.",
 "That isn’t a plate the game shows.": "Bu, oyunun gösterdiği bir plaka değil.",
 "That isn’t a vehicle code. Vehicle codes start with SGV2- or SGV1-.": "Bu bir araç kodu değil. Araç kodları SGV2- veya SGV1- ile başlar.",
@@ -11987,7 +11986,6 @@
 "To get the save the way you picked it, undo the saved edits.": "Kaydı seçtiğiniz hâle getirmek için kaydedilmiş düzenlemeleri geri alın.",
 "This save already has that": "Bu kayıtta zaten var",
 "What you picked is in this save already, so there is nothing new to write.": "Seçtiğiniz şey bu kayıtta zaten var, bu yüzden yazılacak yeni bir şey yok.",
-"Choose Discard to clear the pick, or change something else and save.": "Seçimi temizlemek için At’ı seçin ya da başka bir şeyi değiştirip kaydedin.",
 "Edits sent to the PS5": "Düzenlemeler PS5’e gönderildi",
 "The PS5 has taken them.": "PS5 bunları aldı.",
 "Part of this outfit has no 3D model, so the figure wears a plain top or bottom there. Your save isn’t changed.": "Bu kıyafetin bir parçasının 3D modeli yok, bu yüzden figür orada sade bir üst ya da alt giyiyor. Kaydınız değişmez.",
@@ -12689,5 +12687,13 @@
 "Too many hairstyles, make-up or tattoos in a save can stop the barber, the salon and the tattoo shops from working.": "Bir kayıtta çok fazla saç stili, makyaj veya dövme olması berberin, salonun ve dövmecilerin çalışmasını durdurabilir.",
 "This takes them all out, so the shops work again.": "Bu, hepsini çıkarır ve dükkânlar yeniden çalışır.",
 "Then buy the ones you want again in the game.": "Sonra istediklerinizi oyunda yeniden satın alın.",
-"A car on a parking spot can freeze or crash the game.": "Park yerindeki bir araba oyunu dondurabilir veya çökertebilir."
+"A car on a parking spot can freeze or crash the game.": "Park yerindeki bir araba oyunu dondurabilir veya çökertebilir.",
+"Update this look": "Bu görünümü güncelle",
+"Puts in the newest fixes for this look.": "Bu görünüm için en yeni düzeltmeleri ekler.",
+"Don’t see it in the game? Load this save itself, because Continue opens the Autosave.": "Oyunda görmüyor musunuz? Bu kaydın kendisini yükleyin, çünkü Devam Et otomatik kaydı açar.",
+"If the old look is still there, load another save and then this one again, two or three times.": "Eski görünüm hâlâ duruyorsa başka bir kayıt yükleyin, sonra bunu yeniden yükleyin; iki üç kez yapın.",
+"To go on here, press Discard or change something else.": "Burada devam etmek için seçimi iptal edin ya da başka bir şeyi değiştirin.",
+"You added clothes made for other characters.": "Başka karakterler için yapılmış kıyafetler eklediniz.",
+"If you see other clothes than you picked, load another save and then this one again, two or three times.": "Seçtiğinizden farklı kıyafetler görürseniz başka bir kayıt yükleyin, sonra bunu yeniden yükleyin; iki üç kez yapın.",
+"That is an outfit code. Import it in the Outfit editor, under Clothes and outfits.": "Bu bir kıyafet kodu. Giysiler ve kıyafetler altında Kıyafet düzenleyicide içe aktarın."
 }

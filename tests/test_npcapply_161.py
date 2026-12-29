@@ -86,12 +86,15 @@ const code = cut('  const CL_STEPS_H', '\n  // 1.59.0 (jasonlook, GitHub #328)')
 const f = new Function('esc', 'S', 'label', 'encName', 'missionName', 'saved', code + '\nreturn loadGuide;');
 const loadGuide = f(esc, S, label, encName, missionName, saved);
 const look = {feature: 'charlooks', character: 'lucia', look: 'vicki', label: 'Vicki look (Lucia)'};
+const drawn = {what: 'outfits', step: 'drawn', character: 'jason', pieces: ['05253b9f']};
 const out = [
   loadGuide({slots: [{file: 'sdimg_SAVEDATASARC0001', label: 'Manual save 1', m: 'A', modified: true, changes: [look]}]}),
   loadGuide({slots: [{file: 'sdimg_sce_sdmemory', label: 'Autosave', m: 'B', modified: true, changes: [look]}]}),
   loadGuide({slots: [{file: 'sdimg_SAVEDATASARC0001', label: 'Manual save 1', m: 'C', modified: true, changes: [{feature: 'money'}]}]}),
   loadGuide({slots: [{file: 'sdimg_SAVEDATASARC0002', label: 'Manual save 2', m: 'D', modified: true, changes: [{feature: 'mmchar', label: 'Player model swap'}]}]}),
-  loadGuide({slots: [{file: 'sdimg_SAVEDATASARC0001', label: 'Manual save 1', m: 'E', modified: true, changes: [{...look, look: 'restore'}]}]})];
+  loadGuide({slots: [{file: 'sdimg_SAVEDATASARC0001', label: 'Manual save 1', m: 'E', modified: true, changes: [{...look, look: 'restore'}]}]}),
+  loadGuide({slots: [{file: 'sdimg_SAVEDATASARC0001', label: 'Manual save 1', m: 'F', modified: true, changes: [drawn]}]}),
+  loadGuide({slots: [{file: 'sdimg_sce_sdmemory', label: 'Autosave', m: 'G', modified: true, changes: [drawn]}]})];
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -102,7 +105,7 @@ class DoneScreen(unittest.TestCase):
     def setUpClass(cls):
         proc = nodescript.run(['node', '-e', GUIDE_JS, str(ROOT / 'ui' / 'app.js')], capture_output=True, text=True, timeout=120)
         assert proc.returncode == 0, proc.stderr
-        cls.manual, cls.auto, cls.other, cls.model, cls.back = json.loads(proc.stdout)
+        cls.manual, cls.auto, cls.other, cls.model, cls.back, cls.drawn, cls.autodrawn = json.loads(proc.stdout)
 
     @staticmethod
     def text(html):
@@ -127,6 +130,14 @@ class DoneScreen(unittest.TestCase):
 
     def test_model_swap_too(self):
         self.assertIn(LOAD, self.text(self.model))
+
+    def test_clothes_of_other_characters(self):
+        """1.71.0 (kyleg251, obake018 on Discord: police uniforms saved as outfits, default clothes in the game): the first
+        load can show them that way. The Autosave isn't told to load another save, which would overwrite it."""
+        self.assertIn('load-drawn', self.drawn)
+        self.assertIn('load another save and then this one again', self.drawn)
+        for h in (self.autodrawn, self.other, self.manual):
+            self.assertNotIn('load-drawn', h)
 
     def test_not_for_other_edits(self):
         for h in (self.other, self.back):                                    # nothing about looks, or the own look back
