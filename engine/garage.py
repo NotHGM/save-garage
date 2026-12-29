@@ -1265,6 +1265,7 @@ import garagepolicevariants as gpv
 import garagetracker as gt
 import garagestock as gs
 import garagevariants as gvar
+import carguns as cg
 import garagearmed as garm
 import money
 import savedit
@@ -2986,6 +2987,19 @@ def _plan_mods(req, v, state):
                 plan.append({'guid': r['guid'], 'row': r, 'state': st, 'words': words, 'remove': [], 'add': [],
                              'changes': [], 'want': {}, 'swap': set(), 'bulletproof': e['bulletproof']})
             continue
+        if 'guns' in e:                                 # GUNS ON A CAR (carguns.py, 1.71.0)
+            if st['why'] not in (None, 'no_slots') or st['model'] in HELD_BACK:
+                raise fl.FeatureError('read_only')
+            if not cg.takes(MODELS.get(st['model'])) and any(e['guns'].values()):
+                raise fl.FeatureError('guns_no_vehicle')
+            try:
+                words = cg.changed(st['model'], st['words'], e['guns'])
+            except cg.Refused as x:
+                raise fl.FeatureError(str(x))
+            if words != st['words']:
+                plan.append({'guid': r['guid'], 'row': r, 'state': st, 'words': words, 'remove': [], 'add': [],
+                             'changes': [], 'want': {}, 'swap': set(), 'guns': e['guns']})
+            continue
         if 'finish' in e:                               # PAINT FINISH (1.57.0)
             ch = _finish_changes(_finish_state(st, v, r), st, v, e['finish'])
             if ch:
@@ -3209,7 +3223,7 @@ def _apply_mods(b, req):
         r2, st2 = v2['by_guid'].get(r['guid']), after.get(r['guid'])
         gone = {k['guid'] for k in p['remove']}
         changed_slots = {x[0] for x in p['changes']}
-        allowed = (None, 'no_slots') if 'bulletproof' in p else (None,)
+        allowed = (None, 'no_slots') if 'bulletproof' in p or 'guns' in p else (None,)
         if r2 is None or st2 is None or st2['why'] not in allowed or list(st2['words']) != list(p['words']) or \
                 {k: x for k, x in r2['cols'].items() if k != P} != {k: x for k, x in r['cols'].items() if k != P} or \
                 r2['parent_guid'] != r['parent_guid']:
@@ -3251,6 +3265,12 @@ def _apply_mods(b, req):
                         'from': _protection_label(p['state']['words']),
                         'to': _protection_label(p['words']), 'experimental': True, 'tested': False})
             continue
+        if 'guns' in p:                                  # GUNS ON A CAR (1.71.0)
+            log.append({'what': 'garage', 'step': 'guns', 'model': fl.hexid(mh), 'key': p['state']['key'],
+                        'label': 'Guns on this car (experimental): %s (%s)' % (model_label(mh), place),
+                        'from': _guns_label(p['state']['words']), 'to': _guns_label(p['words']),
+                        'experimental': True, 'tested': False})
+            continue
         if 'finish' in p:                                # PAINT FINISH (1.57.0)
             f = gpaint.FINISHES[p['finish']]
             fs0 = _finish_state(p['state'], v0, r)
@@ -3284,6 +3304,26 @@ def _apply_mods(b, req):
             log[-1]['partSwaps'] = {sl: {'part': fl.hexid(p['want'][sl][0]), 'grade': partswap_grade(mh, p['want'][sl][0])[0]}
                                     for sl in swapped}
     return out, log
+
+
+def _guns_label(words):
+    """The guns of a word list for the log: the vehicles they are from, or 'none'."""
+    names = ['%s: %s' % (model_label(cg.WORDS[w][2]), ' and '.join(cg.WORDS[w][3]) or 'no weapon')
+             for ws in cg.held(words).values() for w in ws]
+    return ', '.join(names) or 'none'
+
+
+def _guns_view(st):
+    """read()'s view of a car's guns (carguns.py; a _car_mods state): edit, why (the MODS why, or 'vehicle': an aircraft or
+    a boat), on: {slot: [gun word]}, offer: {slot: [gun words]} and fixed: the slots whose gun can't go."""
+    if not st or st['words'] is None:
+        return {'edit': False, 'why': st['why'] if st else 'layout', 'on': {}, 'offer': {}, 'fixed': []}
+    on = {s: [fl.hexid(w) for w in ws] for s, ws in cg.held(st['words']).items()}
+    why = st['why'] if st['why'] not in (None, 'no_slots') else 'vehicle' if not cg.takes(MODELS.get(st['model'])) else \
+        'layout' if st['model'] in HELD_BACK else None
+    return {'edit': why is None, 'why': why, 'on': on,
+            'offer': {s: [fl.hexid(w) for w in ws] for s, ws in cg.offers(st['model']).items()} if why is None else {},
+            'fixed': [s for s, x in cg.OWN.get(st['model'], {}).items() if not x[2]]}
 
 
 def _mods_view(st):
@@ -4520,7 +4560,7 @@ def _choice(choice):
         raise fl.FeatureError('not_supported_yet')
     if set(choice) - {'add', 'properties', 'plates', 'upgrades', 'remove', 'replace', 'untag', 'untrack', 'tracker', 'experimental',
                       'autosave', 'mods', 'partSwaps', 'mmSwaps', 'finishes', 'sirens', 'owners', 'shared', 'moves', 'specs',
-                      'trunks', 'condition', 'renumber', 'bulletproof', 'drives'}:
+                      'trunks', 'condition', 'renumber', 'bulletproof', 'drives', 'guns'}:
         raise fl.FeatureError('bad_request')
     # renumber: "all", or the record ids of cars whose record number another record shares (RECORD NUMBERS)
     renumber_raw = choice.get('renumber')
@@ -4685,6 +4725,25 @@ def _choice(choice):
         swap = next((e['mmswap'] for e in swaps if e['key'] == key), None)
         on = _check_bulletproof(x['on'], exp, mod.get('set', []) + mod.get('swap', []), swap)
         protection.append({'key': key, 'bulletproof': on})
+    # guns: the guns on parked cars (GUNS ON A CAR, carguns.py; 1.71.0), EXPERIMENTAL only: {slot: gun word, or None}
+    guns_raw = choice.get('guns')
+    guns_raw = [] if guns_raw is None else guns_raw
+    if not isinstance(guns_raw, list):
+        raise fl.FeatureError('bad_request')
+    guns = []
+    for x in guns_raw:
+        if not isinstance(x, dict) or set(x) != {'key', 'set'} or not isinstance(x['set'], dict) or not x['set'] \
+                or set(x['set']) - set(cg.SLOTS):
+            raise fl.FeatureError('bad_request')
+        key = _hexid(x['key'], 'bad_request')
+        if not key or any(e['key'] == key for e in guns):
+            raise fl.FeatureError('bad_request')
+        want = {sl: None if w is None else _hexid(w, 'guns_not_offered') for sl, w in x['set'].items()}
+        if any(w is not None and (w not in cg.WORDS or cg.SLOT_OF[w] != sl) for sl, w in want.items()):
+            raise fl.FeatureError('guns_not_offered')
+        guns.append({'key': key, 'guns': want})
+    if guns and not exp:
+        raise fl.FeatureError('experimental_only')
     # finishes: the paint finish of parked cars (PAINT FINISH in the module notes; 1.57.0), EXPERIMENTAL only
     fin_raw = choice.get('finishes')
     fin_raw = [] if fin_raw is None else fin_raw
@@ -5220,7 +5279,7 @@ def _choice(choice):
     return {'add': out, 'give': gives, 'ledger': ledger, 'unown': unown, 'recover': recover, 'experimental': exp, 'autosave': autosave, 'plates': edits,
             'upgrades': upgrades, 'remove': remove, 'replace': replace, 'untag': untag, 'untrack': untrack, 'tracker': tracker,
             'mods': mods, 'mmSwaps': swaps, 'finishes': finishes, 'sirens': sirens, 'owners': owners, 'moves': moves, 'specs': specs, 'trunks': trunks,
-            'condition': condition, 'renumber': renumber, 'bulletproof': protection, 'drives': drives}
+            'condition': condition, 'renumber': renumber, 'bulletproof': protection, 'drives': drives, 'guns': guns}
 
 
 def _variant_of(a, mh, police, exp):
@@ -7388,6 +7447,8 @@ def apply(b, choice):
     True fits one grade per category (first fitted grade wins). 'stack' fits glass plus both tyre and body grades.
     PS5 tests showed higher vehicle strength with all five parts. False removes all protection.
     Omit to keep the original parts.
+    'guns': [{'key': record id, 'set': {'turret' | 'sides' | 'wing' | 'doors': gun word hex | None}}] (experimental only:
+    carguns.py): the gun in each slot named, None for no gun; the slots not named stay as they are.
     'drives': [{'key': record id, 'set': a handling read() offers for the car | None}] (optional, experimental only but for
     None, the car's own: DRIVE SETS),
     'condition': [{'key': record id, 'repair': bool, 'refuel': bool, 'clean': bool, 'fuel': 0.0-1.0 or absent}]
@@ -7762,6 +7823,7 @@ def _drop_edits_for_removed(req, log, rm_keys, rm_guids):
     for name, step, what in (('specs', 'spec', 'vehicle spec change'), ('drives', 'drive', 'drive change'),
                              ('mods', 'mods', 'mod change'),
                              ('mmSwaps', 'mods', 'part swap'), ('bulletproof', 'mods', 'bulletproof change'),
+                             ('guns', 'guns', 'gun change'),
                              ('finishes', 'mods', 'paint finish'), ('sirens', 'siren', 'siren change'),
                              ('plates', 'plate', 'plate change'), ('upgrades', 'upgrade', 'performance upgrade')):
         lst = req.get(name)
@@ -7845,6 +7907,9 @@ def _apply_main(b, req):
     if req.get('bulletproof'):
         b, blog = _apply_mods(b, {'mods': req['bulletproof']})
         log += blog
+    if req.get('guns'):                                 # GUNS ON A CAR (1.71.0; EXPERIMENTAL), after the studio's parts
+        b, glog = _apply_mods(b, {'mods': req['guns']})
+        log += glog
     if req.get('finishes'):                             # PAINT FINISH (1.57.0; EXPERIMENTAL), after the mods
         b, flog = _apply_mods(b, {'mods': req['finishes']})
         log += flog
@@ -8241,6 +8306,10 @@ def read(b):
            'condition': {'experimental': True, 'tested': False}}
     # PAINT FINISH (1.57.0; EXPERIMENTAL, not tested on a PS5): the finishes the page offers
     out['paintFinishes'] = {'experimental': True, 'tested': False, 'items': paint_finishes()}
+    # GUNS ON A CAR (1.71.0; EXPERIMENTAL, not tested on a console by Save Garage): the guns the page can name
+    out['carGuns'] = {'experimental': True, 'tested': False, 'items': [
+        {'id': fl.hexid(w), 'slot': sl, 'model': fl.hexid(mh), 'from': model_label(mh), 'fires': list(fires),
+         'driver': 0 in seats, 'offered': w in cg.OFFERED} for w, sl, mh, fires, seats in cg.GUNS + cg.OTHERS]}
     out['standouts'] = []
     for (mh, preset), recipe in standout.offered():
         try:
@@ -8441,6 +8510,8 @@ def read(b):
                              # WHEEL EDIT KEEPS BULLETPROOF (red.john666): glass and body are there but the run-flat
                              # tyre armour was dropped in game when the wheels changed; Make Bulletproof restores it
                              'protectionTyresDropped': prot_edit and bool(words_r) and _protection_tyres_dropped(words_r),
+                             # GUNS ON A CAR (1.71.0; EXPERIMENTAL)
+                             'guns': _guns_view(car_mods.get(r['guid'])),
                              # PAINT FINISH (1.57.0; EXPERIMENTAL): the finish its paint type words are, and whether
                              # "finishes" can change it (edit) or why not (why: a MODS why, paint_layout, paint_pns)
                              'paintFinish': _finish_view(_finish_state(car_mods.get(r['guid']), v, r)),

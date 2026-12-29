@@ -4152,6 +4152,9 @@ a.mast-pill { text-decoration: none; }
 .ga-drive-how { display: grid; gap: .4rem; margin: .25rem 0 0; max-width: 44rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
 .ga-drive-how dt { font-weight: 650; color: var(--sg-text-1); }
 .ga-drive-how dd { margin: 0; }
+/* GUNS ON A CAR: one list per place, side by side where there is room */
+.ga-guns-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: .6rem .9rem; max-width: 44rem; margin-bottom: .4rem; }
+.ga-guns details .ga-mod-note { margin: .3rem 0 0; }
 .ga-siren-field { display: grid; gap: .25rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
 .ga-siren-field select { min-width: 0; width: 100%; }
 .m3d-flash { flex-basis: 100%; margin: 0; font-size: var(--sg-text-small); }

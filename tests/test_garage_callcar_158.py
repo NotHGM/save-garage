@@ -390,7 +390,7 @@ class PageSource(unittest.TestCase):
         self.assertIn("...(g.renumber ? {renumber: 'all'} : {})", self.app)
         self.assertIn('g.exp || unown.length || recover.length || giveStory.length || g.renumber ? {experimental: true}', self.app)
         self.assertIn("if (a === 'ga-renumber')", self.app)
-        self.assertIn('gaGarages(s, plan) + gaNumberClash(s) + gaTracker(s)', self.app)
+        self.assertIn('gaGarages(s, plan) + gaNumberClash(s) + gaFixCars(s) + gaTracker(s)', self.app)
         self.assertIn('(g?.renumber ? 1 : 0)', self.app)
         self.assertIn("String(e.renumber || '')", self.app)
         self.assertIn('if (g.renumber && (!(S.garage[file]?.numberClashes?.count > 0) || !gaExpOn(file))) delete g.renumber;', self.app)

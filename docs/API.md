@@ -2304,6 +2304,7 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
   "upgrades": [{"key": "958e300a", "add": ["turbo", "transmission", "nitrous"]}],  // experimental parked-car upgrades
   "mods": [{"key": "958e300a", "set": {"bumper_f": "1d7ea12e", "livery": null}}],  // experimental: visible mods and liveries
   "drives": [{"key": "958e300a", "set": "5b653ef6"}],   // experimental: the drive of a parked car, by the handling set it uses (null: its own)
+  "guns": [{"key": "958e300a", "set": {"turret": "2534d3db", "sides": null}}],  // experimental: the guns on a parked car, by place (null: none)
   "untag": "all",                                       // experimental: clear the red tag flag on cars an editor added (or a list of record ids)
   "untrack": ["958e300a"],                              // experimental: take the tracker out of parked cars, by record id
   "renumber": "all",                                    // experimental: a record number of its own for added cars that share one (or a list of record ids)
@@ -2655,6 +2656,17 @@ Those three have the same inventory item and record word across every vehicle cl
 `garagedata.DONORS` (`slotid_vmod_<model>_base_induction` / `_transmission` / `_boost`, plus the matching 32-bit word
 appended to the record's tag-1 word stream with updated length and CRC-32). Upgrades the record already carries are
 skipped; a mod slot that already holds a different item is refused with `slot_in_use`.
+
+**Guns on a car (experimental, not tried by Save Garage).** A mounted gun is one part word in the car's record, in one of
+four slots of the game's vehicle data (`engine/carguns.py`; `tools/check_carguns.py` checks its list against that data).
+`guns` puts one in, swaps it or takes it out: `set` names the places to change (`turret`, `sides`, `wing`, `doors`),
+`null` for no gun; other places, the other parts and the rest of the save stay as they are. `read()` gives `carGuns`:
+`{experimental, tested, items: [{id, slot, model, from, fires, driver, offered}]}` (`driver`: the driver's seat fires it),
+and each vehicle `guns`: `{edit, why, on, offer, fixed}`, `why` being `vehicle` for an aircraft or a boat or one of the
+mods' reasons. Vehicles with the game's own gun in a place are only offered that one, and `fixed` places are never empty
+(the Rhino Tank's turret). Refused: `experimental_only`, `bad_request`, `stale_item`, `read_only`, `guns_no_vehicle`,
+`guns_not_offered`, `guns_fixed` and `guns_one_top` (the APC's launcher together with a roof turret). It runs after the
+Car Editor Studio's parts. A share code carries the guns; edits copied to another save don't.
 
 **Drive (experimental; one car, on its own rally version's set, tested on a PC and a PS5).** `drives` changes which wheels a car parked in a garage
 spot drives, and how much goes to each end. A save holds no such number. Bytes 20-23 of the car's record name the
