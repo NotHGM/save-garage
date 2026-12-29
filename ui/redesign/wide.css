@@ -1,0 +1,23 @@
+/* The page uses 98% of the window instead of a 64rem column.
+   Loaded after the other redesign sheets. Only the page columns are widened here; running text keeps its own reading
+   measure (--sg-measure), and phones keep the side gutter. To go back, take this file's <link> out of index.html. */
+@media (min-width: 52.01rem) {
+  /* the gutter itself is 1% a side: the top bar, the section bar (which reaches into the gutter) and the page line up */
+  :root { --sg-gutter: max(1vw, .75rem); --sg-page-max: 100%; }
+
+  .mx-page,
+  .ga3-page.mx-page,
+  .tp-page.mx-page,
+  .ms-page.mx-page,
+  .mb-page.mx-page,
+  .pp3-world.mx-page,
+  .ns-page,
+  .bs-view,
+  .mg3-guns,
+  .st3-body,
+  #panel[aria-labelledby="tab-completion"],
+  #panel[aria-labelledby="tab-trophies"],
+  #panel[aria-labelledby="tab-stats"],
+  #panel[aria-labelledby="tab-all"],
+  #panel[aria-labelledby="tab-wardrobe"] { max-width: none; }
+}
