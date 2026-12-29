@@ -13125,5 +13125,12 @@
 "The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "لم يكتمل الاتصال بجهاز PS5، لذلك لم يتم تنزيل أي شيء. ملفات الحفظ على جهاز PS5 سليمة.",
 "The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "لم يكتمل الاتصال بجهاز PS5، لذلك لم يتم تنزيل أي شيء. ملفات الحفظ على جهاز PS5 سليمة. على أجهزة Mac، يعني هذا عادةً أن macOS لا يسمح لـ Save Garage باستخدام شبكتك المنزلية بعد.",
 "The worn army Patriot that stands at Mile Zero. A player got one into his garage, and his car has exactly these parts.": "سيارة Patriot العسكرية البالية الواقفة عند Mile Zero. تمكّن أحد اللاعبين من إدخال واحدة إلى مرآبه، وسيارته تحتوي على هذه الأجزاء بالضبط.",
-"New in this version: the army ’{0} Patriot in worn tan with rusty wheels, as it stands at Mile Zero.": "جديد في هذا الإصدار: سيارة ’{0} Patriot العسكرية بلون رملي باهت وعجلات صدئة، كما تقف عند Mile Zero."
+"New in this version: the army ’{0} Patriot in worn tan with rusty wheels, as it stands at Mile Zero.": "جديد في هذا الإصدار: سيارة ’{0} Patriot العسكرية بلون رملي باهت وعجلات صدئة، كما تقف عند Mile Zero.",
+"Streaming": "البث المباشر",
+"Streaming is on": "وضع البث مفعّل",
+"Hide names, addresses and codes while you stream": "إخفاء الأسماء والعناوين والرموز أثناء البث",
+"Your sign-in code is covered while you stream.": "رمز تسجيل الدخول مغطى أثناء البث.",
+"This QR code is covered while you stream.": "رمز QR هذا مغطى أثناء البث.",
+"The 3D figure is covered while you stream.": "الشخصية ثلاثية الأبعاد مغطاة أثناء البث.",
+"Press to show it": "اضغط لإظهاره"
 }

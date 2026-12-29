@@ -58,7 +58,7 @@
   function renderStatus(el) {
     const c=cloud();
     const text=c.connected?'Xbox cloud connected':c.identity?'Confirm your Xbox account':'Xbox cloud saves';
-    const html=`<span class="pill"><span class="dot ${c.connected?'ok':'wait'}"></span>${text}</span>${c.identity?`<span class="pill" data-no-i18n>${esc(c.identity.gamertag)}</span>`:''}`;
+    const html=`<span class="pill"><span class="dot ${c.connected?'ok':'wait'}"></span>${text}</span>${c.identity?`<span class="pill" data-no-i18n data-private>${esc(c.identity.gamertag)}</span>`:''}`;
     if(el.dataset.html!==html){el.innerHTML=html;el.dataset.html=html;}
   }
   function renderRoute(el) {

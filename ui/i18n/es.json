@@ -13125,5 +13125,12 @@
 "The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "La conexión con la PS5 no llegó a establecerse, así que no se descargó nada. Las partidas de tu PS5 están bien.",
 "The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "La conexión con la PS5 no llegó a establecerse, así que no se descargó nada. Las partidas de tu PS5 están bien. En un Mac, esto suele significar que macOS todavía no deja que Save Garage use tu red doméstica.",
 "The worn army Patriot that stands at Mile Zero. A player got one into his garage, and his car has exactly these parts.": "El Patriot militar gastado que está en Mile Zero. Un jugador consiguió meter uno en su garaje, y su coche tiene exactamente estas piezas.",
-"New in this version: the army ’{0} Patriot in worn tan with rusty wheels, as it stands at Mile Zero.": "Nuevo en esta versión: el Patriot ’{0} militar en color arena gastado con ruedas oxidadas, tal como está en Mile Zero."
+"New in this version: the army ’{0} Patriot in worn tan with rusty wheels, as it stands at Mile Zero.": "Nuevo en esta versión: el Patriot ’{0} militar en color arena gastado con ruedas oxidadas, tal como está en Mile Zero.",
+"Streaming": "Directo",
+"Streaming is on": "Modo directo activado",
+"Hide names, addresses and codes while you stream": "Oculta nombres, direcciones y códigos mientras transmites",
+"Your sign-in code is covered while you stream.": "Tu código de inicio de sesión está tapado mientras transmites.",
+"This QR code is covered while you stream.": "Este código QR está tapado mientras transmites.",
+"The 3D figure is covered while you stream.": "La figura 3D está tapada mientras transmites.",
+"Press to show it": "Pulsa para mostrarlo"
 }

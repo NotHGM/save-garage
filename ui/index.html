@@ -40,6 +40,8 @@
   <link rel="stylesheet" href="appearance.css">
   <!-- themes.css: the optional colour themes for Dark (Colour theme in the Display dialog) -->
   <link rel="stylesheet" href="themes.css">
+  <!-- streamer.css: Streaming in the top bar, which hides private things while a player shows the screen -->
+  <link rel="stylesheet" href="streamer.css">
   <!-- three.js (ui/vendor/three, MIT) for View in 3D (viewer3d.js) and the Teleport
        tab's map (teleport-map.js), each loaded only when it opens; the server's
        Content-Security-Policy allows this import map by its hash -->
@@ -52,6 +54,8 @@
   <script src="colour-vision.js"></script>
   <!-- appearance.js next, not deferred: a chosen theme and text size are on <html> before the page is drawn -->
   <script src="appearance.js"></script>
+  <!-- streamer.js next, not deferred: with Streaming on, private things are hidden from the first frame -->
+  <script src="streamer.js"></script>
   <script defer src="android-shell.js"></script>
   <script defer src="i18n.js"></script>
   <script defer src="discord-invite.js"></script>
@@ -208,6 +212,7 @@
       <div class="nav-prefs">
         <button class="mast-pill cv-pill" id="cv-pill" type="button" aria-haspopup="dialog" title="Colours"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="mast-pill-label">Colours</span></button>
         <button class="mast-pill ap-pill" id="ap-pill" type="button" aria-haspopup="dialog" title="Display"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"/></svg><span class="mast-pill-label">Display</span></button>
+        <button class="mast-pill sm-pill" id="streaming-pill" type="button" aria-pressed="false" title="Hide names, addresses and codes while you stream"><svg class="icon" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="mast-pill-label"><span class="is-off">Streaming</span><span class="is-on">Streaming is on</span></span></button>
         <label class="lang" data-no-i18n><svg class="icon" aria-hidden="true"><use href="#i-language"/></svg><select id="lang" aria-label="Language"></select></label>
       </div>
       <div class="nav-foot">

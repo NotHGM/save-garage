@@ -13125,5 +13125,12 @@
 "The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "與 PS5 的連線沒有建立，所以什麼都沒有下載。 你 PS5 上的存檔沒有問題。",
 "The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "與 PS5 的連線沒有建立，所以什麼都沒有下載。 你 PS5 上的存檔沒有問題。 在 Mac 上，這通常表示 macOS 還不允許 Save Garage 使用你的家用網路。",
 "The worn army Patriot that stands at Mile Zero. A player got one into his garage, and his car has exactly these parts.": "停在 Mile Zero 的那輛舊軍用 Patriot。有位玩家成功把它開進自己的車庫，他那輛車的零件和這裡完全一樣。",
-"New in this version: the army ’{0} Patriot in worn tan with rusty wheels, as it stands at Mile Zero.": "此版本新增：軍用 ’{0} Patriot，褪色的沙色車身配生鏽的車輪，和停在 Mile Zero 的那輛一樣。"
+"New in this version: the army ’{0} Patriot in worn tan with rusty wheels, as it stands at Mile Zero.": "此版本新增：軍用 ’{0} Patriot，褪色的沙色車身配生鏽的車輪，和停在 Mile Zero 的那輛一樣。",
+"Streaming": "直播模式",
+"Streaming is on": "直播模式已開啟",
+"Hide names, addresses and codes while you stream": "直播時隱藏名稱、地址和代碼",
+"Your sign-in code is covered while you stream.": "直播期間，你的登入代碼已遮住。",
+"This QR code is covered while you stream.": "直播期間，此 QR 碼已遮住。",
+"The 3D figure is covered while you stream.": "直播期間，3D 人物已遮住。",
+"Press to show it": "按一下即可顯示"
 }

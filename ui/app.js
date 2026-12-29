@@ -1388,6 +1388,19 @@
   // the data folder (state.dataFolder: sent to this computer only, as the downloads' folder is), for the disk_full and
   // data_folder_denied cards; set as each state arrives
   let pbDataFolder = null;
+  // 1.71.0: Streaming (ui/streamer.js) hides these words wherever the page shows them: account and console names,
+  // addresses and IDs from the state, and what other lists brought (streamAlso: consoles of kept downloads, PC players)
+  const STREAM_MORE = new Set();
+  function streamKnow(st = S.state) {
+    const c = st?.console, x = st?.xboxCloud?.identity;
+    window.SGStreaming?.know([st?.user?.name, st?.user?.id, ...(st?.users || []).flatMap(u => [u.name, u.id]), c?.name, c?.host, c?.hostId,
+      st?.garlic?.username, ...(st?.job?.accounts || []).flatMap(a => [a.name, a.id]), st?.ownPs5?.host, x?.gamertag, x?.xuid, ...STREAM_MORE]);
+  }
+  function streamAlso(words) {
+    const n = STREAM_MORE.size;
+    for (const w of words) if (w) STREAM_MORE.add(w);
+    if (STREAM_MORE.size !== n) streamKnow();
+  }
   const DATA_CODES = ['disk_full', 'data_folder_denied', 'data_path_missing'];
   // the codes the engine named from a PermissionError itself: never the Linux port card (problemOf's perm)
   const PERM_NAMED = [...DATA_CODES, 'send_permission'];
@@ -2337,6 +2350,7 @@
     S.state = st;
     returnAwaited(st);
     pbDataFolder = st.dataFolder || null;
+    streamKnow(st);
     window.SGPlatformChoice.setSupported(st.xboxCloud?.supported === true);
     window.SGXboxFlow.update(st);
     if (supportDlg?.dataset.mode === 'ask' && job.status === 'running') supportClose();   // never during a job
@@ -3282,6 +3296,7 @@
     const latest = own(here) || own(downloads) || here[0] || downloads[0];
     const latestDate = latest ? latest.split('/').pop() : null;
     const names = history.consoles || {};
+    streamAlso(Object.values(names));
     const open = !st.localEdit && !st.recoveredSlot ? st.snapshot?.date : null;       // the download open now
     const openRec = !st.localEdit ? st.snapshot?.recovery || null : null;            // the recovered copy open now
     const n = k => ` <span class="n" data-no-i18n>${nf.format(k)}</span>`;
@@ -3303,7 +3318,7 @@
       const host = offlineId(id) ? id.split('/')[0] : st.console?.hostId;
       if (!host) return '';
       const name = names[host.toUpperCase()] || (st.console && st.console.hostId?.toUpperCase() === host.toUpperCase() ? st.console.name : '');
-      return `<span class="dl-tag ps5" data-no-i18n>${ic('console')}${esc(name || 'PS5 · ' + host.slice(-4))}</span>`;
+      return `<span class="dl-tag ps5" data-no-i18n data-private>${ic('console')}${esc(name || 'PS5 · ' + host.slice(-4))}</span>`;
     };
     const tags = (date, id, now, key) => [now && '<span class="dl-tag now">Open now</span>', (sent.has(date) || sent.has(key)) && '<span class="dl-tag sent">Sent to the PS5</span>',
       raw.has(key) && '<span class="dl-tag raw">Not decrypted yet</span>', restored.has(key) && '<span class="dl-tag">Restored from GarlicSaves</span>', ps5Tag(id)].filter(Boolean);
@@ -4295,7 +4310,7 @@
     const busy = vodkaBusy === f.path + '|' + sv.provider + '|' + sv.slot;
     return `<li class="pc-save${!i && sv.supported ? ' is-newest' : ''}"><div class="pc-save-t">
         <strong data-no-i18n>${esc(missionName({subtitle: sv.title || sv.slot}))}</strong>
-        <span class="pc-save-m"><span>${esc(slotText(sv.slot) || sv.slot)}</span>${pcWhen(sv)}${!i && sv.supported ? '<span class="dl-tag newest">Newest</span>' : ''}${many ? `<span class="plat-tag" data-no-i18n>${esc(PORT[f.port] || PORT.vodka)}</span>` : ''}${sv.player ? `<span class="plat-tag" data-no-i18n>${esc(sv.player)}</span>` : ''}</span>
+        <span class="pc-save-m"><span>${esc(slotText(sv.slot) || sv.slot)}</span>${pcWhen(sv)}${!i && sv.supported ? '<span class="dl-tag newest">Newest</span>' : ''}${many ? `<span class="plat-tag" data-no-i18n>${esc(PORT[f.port] || PORT.vodka)}</span>` : ''}${sv.player ? `<span class="plat-tag" data-no-i18n data-private>${esc(sv.player)}</span>` : ''}</span>
         ${!sv.supported && sv.why ? `<span class="help">${esc(platErr(sv.why))}</span>` : ''}</div>
       <button class="btn${i ? '' : ' primary'}" type="button" data-act="vodka-open" data-root="${esc(f.path)}" data-provider="${esc(sv.provider)}" data-slot="${esc(sv.slot)}" ${off || !sv.supported ? 'disabled' : ''}>${ic(busy ? 'spinner' : 'pencil')}${busy ? 'Opening the save…' : 'Change this save'}</button></li>`;
   }
@@ -33835,6 +33850,7 @@
     ['Is Save Garage safe?', [], SAFE_WORDS, {view: 'safety'}],
     ['Ask for help on Discord', [], DC_WORDS, {view: 'discord'}],
     ['Language', [], 'language translate deutsch français español português italiano polski русский العربية 日本語 한국어 中文', {lang: true}],
+    ['Streaming', [], 'stream streamer mode twitch youtube obs kick video record screen share hide name names privacy private ip address gamertag blur cover', {foot: '#streaming-pill'}],
     ['Check for updates', [], 'update version new release automatically', {foot: '#update-pill, #update'}],
     // Edit: the sections, then what is inside them
     ['Money', [W_EDIT], 'cash bank savings dollars buckme rich lots of money more money get money max money millionaire', {tab: 'money'}],
