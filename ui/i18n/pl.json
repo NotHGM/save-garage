@@ -13132,5 +13132,12 @@
 "Your sign-in code is covered while you stream.": "Twój kod logowania jest zakryty podczas transmisji.",
 "This QR code is covered while you stream.": "Ten kod QR jest zakryty podczas transmisji.",
 "The 3D figure is covered while you stream.": "Postać 3D jest zakryta podczas transmisji.",
-"Press to show it": "Naciśnij, aby pokazać"
+"Press to show it": "Naciśnij, aby pokazać",
+"Fix up every car": "Doprowadź wszystkie auta do porządku",
+"Your cars that are out in the city are already fixed, clean and full.": "Twoje auta na mieście są już naprawione, czyste i zatankowane.",
+"Repairs, washes and fills up your cars that are out in the city, when you save.": "Przy zapisie naprawia, myje i tankuje twoje auta, które stoją na mieście.",
+"Cars parked in a garage are left out: the save keeps no damage, dirt or fuel for them.": "Auta zaparkowane w garażu są pominięte: zapis nie przechowuje dla nich uszkodzeń, brudu ani paliwa.",
+"Repair, wash and fill up": "Napraw, umyj i zatankuj",
+"Leave them as they are": "Zostaw, jak są",
+"Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Naprawa, mycie i tankowanie aut to funkcja eksperymentalna: jednemu graczowi zadziałała na PS5, nie wszyscy ją sprawdzili. Twój pierwszy zapis pozostaje bez zmian.\n\nWłączyć opcje eksperymentalne i użyć tego?"
 }

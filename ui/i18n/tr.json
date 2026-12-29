@@ -13132,5 +13132,12 @@
 "Your sign-in code is covered while you stream.": "Yayın yaptığınız için giriş kodunuz kapatıldı.",
 "This QR code is covered while you stream.": "Yayın yaptığınız için bu QR kodu kapatıldı.",
 "The 3D figure is covered while you stream.": "Yayın yaptığınız için 3D karakter kapatıldı.",
-"Press to show it": "Göstermek için basın"
+"Press to show it": "Göstermek için basın",
+"Fix up every car": "Tüm arabaları elden geçir",
+"Your cars that are out in the city are already fixed, clean and full.": "Şehirdeki arabalarınız zaten tamir edilmiş, temiz ve deposu dolu.",
+"Repairs, washes and fills up your cars that are out in the city, when you save.": "Kaydettiğinizde şehirdeki arabalarınızı tamir eder, yıkar ve depolarını doldurur.",
+"Cars parked in a garage are left out: the save keeps no damage, dirt or fuel for them.": "Garajdaki arabalar dahil değildir: kayıt dosyası onlar için hasar, kir veya yakıt tutmaz.",
+"Repair, wash and fill up": "Tamir et, yıka ve depoyu doldur",
+"Leave them as they are": "Olduğu gibi bırak",
+"Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Arabalarınızı tamir etme, yıkama ve doldurma özelliği deneyseldir: PS5’te bir oyuncuda çalıştı, herkes denemedi. İlk kaydınız olduğu gibi kalır.\n\nDeneysel seçenekler açılıp kullanılsın mı?"
 }

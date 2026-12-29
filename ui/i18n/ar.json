@@ -13132,5 +13132,12 @@
 "Your sign-in code is covered while you stream.": "رمز تسجيل الدخول مغطى أثناء البث.",
 "This QR code is covered while you stream.": "رمز QR هذا مغطى أثناء البث.",
 "The 3D figure is covered while you stream.": "الشخصية ثلاثية الأبعاد مغطاة أثناء البث.",
-"Press to show it": "اضغط لإظهاره"
+"Press to show it": "اضغط لإظهاره",
+"Fix up every car": "إصلاح كل السيارات",
+"Your cars that are out in the city are already fixed, clean and full.": "سياراتك الموجودة في المدينة سليمة ونظيفة وممتلئة الوقود بالفعل.",
+"Repairs, washes and fills up your cars that are out in the city, when you save.": "يصلح سياراتك الموجودة في المدينة ويغسلها ويملأ خزاناتها عند الحفظ.",
+"Cars parked in a garage are left out: the save keeps no damage, dirt or fuel for them.": "السيارات المركونة في مرآب غير مشمولة: ملف الحفظ لا يسجل لها أضرارًا أو أوساخًا أو وقودًا.",
+"Repair, wash and fill up": "إصلاح وغسل وتعبئة الوقود",
+"Leave them as they are": "اتركها كما هي",
+"Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "إصلاح سياراتك وغسلها وتعبئة وقودها ميزة تجريبية: نجحت مع لاعب على PS5، ولم يجربها الجميع. يبقى حفظك الأول كما هو.\n\nهل تريد تشغيل الخيارات التجريبية واستخدامها؟"
 }

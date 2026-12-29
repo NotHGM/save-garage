@@ -13135,5 +13135,12 @@
 "Your sign-in code is covered while you stream.": "直播期间，你的登录代码已遮住。",
 "This QR code is covered while you stream.": "直播期间，此二维码已遮住。",
 "The 3D figure is covered while you stream.": "直播期间，3D 人物已遮住。",
-"Press to show it": "点按即可显示"
+"Press to show it": "点按即可显示",
+"Fix up every car": "整备所有车辆",
+"Your cars that are out in the city are already fixed, clean and full.": "你停在城里的车已经修好、洗净并加满油。",
+"Repairs, washes and fills up your cars that are out in the city, when you save.": "保存时，修理、清洗你停在城里的车，并加满油。",
+"Cars parked in a garage are left out: the save keeps no damage, dirt or fuel for them.": "停在车库里的车不包括在内：存档不记录它们的损坏、污渍或油量。",
+"Repair, wash and fill up": "修理、清洗并加油",
+"Leave them as they are": "保持原样",
+"Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "修理、清洗和加油是实验性功能：有一位玩家在 PS5 上成功了，但并非所有人都试过。你的第一个存档保持不变。\n\n要打开实验性选项并使用吗？"
 }

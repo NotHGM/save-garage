@@ -13132,5 +13132,12 @@
 "Your sign-in code is covered while you stream.": "A bejelentkezési kódod le van takarva, amíg közvetítesz.",
 "This QR code is covered while you stream.": "Ez a QR-kód le van takarva, amíg közvetítesz.",
 "The 3D figure is covered while you stream.": "A 3D-s alak le van takarva, amíg közvetítesz.",
-"Press to show it": "Nyomd meg a megjelenítéshez"
+"Press to show it": "Nyomd meg a megjelenítéshez",
+"Fix up every car": "Minden autó rendbehozása",
+"Your cars that are out in the city are already fixed, clean and full.": "A városban lévő autóid már javítva, tisztán és tele tankkal állnak.",
+"Repairs, washes and fills up your cars that are out in the city, when you save.": "Mentéskor megjavítja, lemossa és teletankolja a városban lévő autóidat.",
+"Cars parked in a garage are left out: the save keeps no damage, dirt or fuel for them.": "A garázsban parkoló autók kimaradnak: a mentés nem tárol róluk sérülést, koszt vagy üzemanyagot.",
+"Repair, wash and fill up": "Javítás, mosás és tankolás",
+"Leave them as they are": "Maradjanak így",
+"Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Az autók javítása, mosása és tankolása kísérleti: egy játékosnál PS5-ön működött, de nem mindenki próbálta. Az első mentésed változatlan marad.\n\nBekapcsolod a kísérleti lehetőségeket, és használod?"
 }

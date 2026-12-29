@@ -13132,5 +13132,12 @@
 "Your sign-in code is covered while you stream.": "Ваш код входа закрыт на время стрима.",
 "This QR code is covered while you stream.": "Этот QR-код закрыт на время стрима.",
 "The 3D figure is covered while you stream.": "3D-фигура закрыта на время стрима.",
-"Press to show it": "Нажмите, чтобы показать"
+"Press to show it": "Нажмите, чтобы показать",
+"Fix up every car": "Привести все машины в порядок",
+"Your cars that are out in the city are already fixed, clean and full.": "Ваши машины в городе уже целы, чисты и заправлены.",
+"Repairs, washes and fills up your cars that are out in the city, when you save.": "При сохранении чинит, моет и заправляет ваши машины, которые стоят в городе.",
+"Cars parked in a garage are left out: the save keeps no damage, dirt or fuel for them.": "Машины в гараже не затрагиваются: сохранение не хранит для них повреждения, грязь и топливо.",
+"Repair, wash and fill up": "Починить, помыть и заправить",
+"Leave them as they are": "Оставить как есть",
+"Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "Ремонт, мойка и заправка машин: это экспериментальная функция: у одного игрока на PS5 она сработала, пробовали не все. Ваше первое сохранение останется как есть.\n\nВключить экспериментальные функции и использовать?"
 }

@@ -13132,5 +13132,12 @@
 "Your sign-in code is covered while you stream.": "配信中のため、サインインコードを隠しています。",
 "This QR code is covered while you stream.": "配信中のため、この QR コードを隠しています。",
 "The 3D figure is covered while you stream.": "配信中のため、3D モデルを隠しています。",
-"Press to show it": "押すと表示します"
+"Press to show it": "押すと表示します",
+"Fix up every car": "すべての車を整備",
+"Your cars that are out in the city are already fixed, clean and full.": "街に出ている車は、すでに修理済み、洗車済み、満タンです。",
+"Repairs, washes and fills up your cars that are out in the city, when you save.": "保存すると、街に出ている車を修理し、洗車し、燃料を満タンにします。",
+"Cars parked in a garage are left out: the save keeps no damage, dirt or fuel for them.": "ガレージに停めてある車は対象外です。セーブには、その車の損傷、汚れ、燃料が記録されていません。",
+"Repair, wash and fill up": "修理、洗車、給油",
+"Leave them as they are": "そのままにする",
+"Repairing, washing and filling up your cars is Experimental: it worked for a player on a PS5, not everybody has tried it. Your first save stays as it is.\n\nTurn on Experimental options and use it?": "車の修理、洗車、給油は実験的な機能です。PS5 で 1 人のプレイヤーが成功しましたが、全員が試したわけではありません。最初のセーブはそのまま残ります。\n\n実験的オプションをオンにして使いますか？"
 }
