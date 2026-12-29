@@ -13012,5 +13012,15 @@
 "Ahol’s street art (experimental)": "Arte de rua do Ahol (experimental)",
 "All {0} pieces of Ahol’s art; {1} found.": "Todas as {0} obras do Ahol; {1} encontradas.",
 "They don’t count toward 100%.": "Elas não contam para os 100%.",
-"Not tested on a console yet.": "Ainda não testado em um console."
+"Not tested on a console yet.": "Ainda não testado em um console.",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "A Buffalo Skull Chain do Yasmani se perdeu (capítulo 4)",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "Este save está travado aqui: o serviço ainda está aberto e ninguém mais está com a corrente.",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "Não está travado: você ainda tem a corrente. Leve-a à loja do Yasmani, ele só compra pessoalmente.",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "Não está travado: a corrente ainda não foi roubada neste save.",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "Não está travado: os serviços de joias do Yasmani estão concluídos neste save.",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "O Yasmani quer três joias. Se a Buffalo Skull Chain se perder antes de você vendê-la a ele, o serviço fica aberto para sempre e o Raul nunca liga para a Lucia.",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "O que muda: a venda da corrente e a lista do Yasmani são marcadas como concluídas, do jeito que ficam nos saves em que ele a comprou. Você não recebe dinheiro pela corrente, e todo o resto fica como está.",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Depois de carregar o save: o ícone do Yasmani deve ter sumido do mapa. Jogue com a Lucia por alguns minutos e espere a ligação do Raul. Guarde o save anterior.",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Experimental: Saintrickyy descobriu, e o Raul ligou depois disso em um PS5.",
+"Raul won’t call Lucia (Chapter 4)": "O Raul não liga para a Lucia (capítulo 4)"
 }

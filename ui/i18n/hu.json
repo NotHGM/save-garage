@@ -13012,5 +13012,15 @@
 "Ahol’s street art (experimental)": "Ahol utcaművészete (kísérleti)",
 "All {0} pieces of Ahol’s art; {1} found.": "Ahol mind a {0} műve; {1} megtalálva.",
 "They don’t count toward 100%.": "Nem számítanak bele a 100%-ba.",
-"Not tested on a console yet.": "Konzolon még nem tesztelték."
+"Not tested on a console yet.": "Konzolon még nem tesztelték.",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "Elveszett Yasmani Buffalo Skull Chain lánca (4. fejezet)",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "Ez a mentés itt akadt el: a megbízás még nyitva van, de a lánc már senkinél sincs.",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "Nem akadt el: a lánc még nálad van. Vidd el Yasmani boltjába, csak személyesen veszi meg.",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "Nem akadt el: ebben a mentésben még nem lopták el a láncot.",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "Nem akadt el: Yasmani ékszeres megbízásai ebben a mentésben készen vannak.",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "Yasmani három ékszert akar. Ha a Buffalo Skull Chain elvész, mielőtt eladnád neki, a megbízása örökre nyitva marad, és Raul soha nem hívja fel Luciát.",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Mi változik: a lánc eladása és Yasmani listája befejezettnek lesz jelölve, úgy, ahogy azokban a mentésekben, ahol megvette. A láncért nem kapsz pénzt, és minden más marad, ahogy van.",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "A mentés betöltése után: Yasmani ikonjának el kell tűnnie a térképről. Játssz néhány percig Luciával, és várd meg Raul hívását. Tartsd meg a korábbi mentést.",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Kísérleti: Saintrickyy jött rá, és utána Raul telefonált egy PS5-ön.",
+"Raul won’t call Lucia (Chapter 4)": "Raul nem hívja fel Luciát (4. fejezet)"
 }

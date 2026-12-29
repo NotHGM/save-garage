@@ -13012,5 +13012,15 @@
 "Ahol’s street art (experimental)": "فن شارع Ahol (تجريبي)",
 "All {0} pieces of Ahol’s art; {1} found.": "كل أعمال Ahol وعددها {0}؛ وُجد منها {1}.",
 "They don’t count toward 100%.": "لا تُحتسب ضمن 100%.",
-"Not tested on a console yet.": "لم يُختبر على جهاز ألعاب بعد."
+"Not tested on a console yet.": "لم يُختبر على جهاز ألعاب بعد.",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "ضاعت سلسلة Buffalo Skull Chain الخاصة بـ Yasmani (الفصل 4)",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "هذا الحفظ عالق هنا: المهمة ما زالت مفتوحة، ولم يعد أحد يحمل السلسلة.",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "غير عالق: السلسلة ما زالت معك. خذها إلى متجر Yasmani، فهو لا يشتريها إلا وجهًا لوجه.",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "غير عالق: لم تُسرق السلسلة في هذا الحفظ بعد.",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "غير عالق: مهام المجوهرات لدى Yasmani مكتملة في هذا الحفظ.",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "يريد Yasmani ثلاث قطع مجوهرات. إذا ضاعت سلسلة Buffalo Skull Chain قبل أن تبيعها له، تبقى مهمته مفتوحة إلى الأبد ولا يتصل Raul بـ Lucia أبدًا.",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "ما الذي يتغيّر: يُعلَّم بيع السلسلة وقائمة Yasmani على أنهما منتهيان، كما يظهران في الحفظات التي اشتراها فيها. لن تحصل على مال مقابل السلسلة، ويبقى كل شيء آخر كما هو.",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "بعد تحميل الحفظ: يجب أن تختفي أيقونة Yasmani من الخريطة. العب بشخصية Lucia بضع دقائق وانتظر اتصال Raul. احتفظ بالحفظ السابق.",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "تجريبي: توصّل إليه Saintrickyy، وبعده اتصل Raul على جهاز PS5 واحد.",
+"Raul won’t call Lucia (Chapter 4)": "Raul لا يتصل بـ Lucia (الفصل 4)"
 }

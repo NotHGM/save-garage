@@ -13012,5 +13012,15 @@
 "Ahol’s street art (experimental)": "Arte callejero de Ahol (experimental)",
 "All {0} pieces of Ahol’s art; {1} found.": "Las {0} obras de Ahol; {1} encontradas.",
 "They don’t count toward 100%.": "No cuentan para el 100 %.",
-"Not tested on a console yet.": "Aún sin probar en una consola."
+"Not tested on a console yet.": "Aún sin probar en una consola.",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "La Buffalo Skull Chain de Yasmani se ha perdido (capítulo 4)",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "Esta partida está atascada aquí: el encargo sigue abierto y ya nadie lleva la cadena.",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "No está atascada: aún tienes la cadena. Llévala a la tienda de Yasmani, solo la compra en persona.",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "No está atascada: la cadena aún no se ha robado en esta partida.",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "No está atascada: los encargos de joyas de Yasmani están hechos en esta partida.",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "Yasmani quiere tres joyas. Si la Buffalo Skull Chain se pierde antes de vendérsela, su encargo queda abierto para siempre y Raul nunca llama a Lucia.",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Qué cambia: la venta de la cadena y la lista de Yasmani se marcan como terminadas, tal como están en las partidas en las que la compró. No recibes dinero por la cadena y todo lo demás queda igual.",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Después de cargar la partida: el icono de Yasmani debería haber desaparecido del mapa. Juega con Lucia unos minutos y espera la llamada de Raul. Conserva la partida anterior.",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Experimental: lo descubrió Saintrickyy, y Raul llamó después en una PS5.",
+"Raul won’t call Lucia (Chapter 4)": "Raul no llama a Lucia (capítulo 4)"
 }

@@ -5,6 +5,7 @@ import pathlib
 import shutil
 import sys
 import unittest
+from i18nlook import look  # noqa: E402
 import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -242,7 +243,7 @@ for (let mask = 0; mask < 8; mask++) {
   v.protection = ['glass', 'tyres', 'body'].filter((k, i) => mask & (1 << i));
   assert.equal((draw().match(/type="checkbox"/g) || []).length, 1);
   for (const label of ['Bulletproof windows', 'Run-flat tyres', 'Body armour']) assert.ok(draw().includes(label));
-  assert.ok(draw().includes('Tested on an Xbox by players, not yet on a PS5.'));
+  assert.ok(draw().includes('Tested on a PS5 and an Xbox by players: the body, the windows and the tyres stop bullets.'));
   assert.ok(draw().includes('Experimental, not tested'));
   assert.equal(draw().includes(' checked'), mask === 7);
   assert.equal(draw().includes(' data-partial'), mask > 0 && mask < 7);
@@ -321,12 +322,12 @@ const S = {ga: {}, drafts: {}, garage: {f: {vehicles: [v]}}}, draftOf = f => S.d
 const esc = String, T = String, ic = String, geModsOk = () => null, riskTag = () => '', gaTidy = () => {};
 const gaIndex = () => ({byId: new Map([['3e3d1f59', {donor: {protection: []}}]])});
 let exp = true;
-const gaExpOn = () => exp;
+const gaExpOn = () => exp, mmXAsk = () => false;
 eval(take('  const gaDraft =', '  // a plate as read()') + take('  const GA_BP_WHAT =', '  function gaLooseMore') +
      take('  const stBpSnap =', '  const stSame =') + `
 const s = {file: 'f'}, car = {kind: 'car', v}, g = gaDraft('f');
 assert.match(stArmorUi(s, car), /data-act="st-armor" aria-pressed="false">/);
-assert.ok(stArmorUi(s, car).includes('Tested on an Xbox by players, not yet on a PS5.'));
+assert.ok(stArmorUi(s, car).includes('Tested on a PS5 and an Xbox by players: the body, the windows and the tyres stop bullets.'));
 const before = stBpSnap(g);
 assert.equal(stArmorPick(s, car), true);
 assert.equal(g.bulletproof[v.key], true);
@@ -346,7 +347,7 @@ a.record = 'none';
 assert.ok(stArmorUi(s, add).includes(' disabled'));
 assert.equal(stArmorPick(s, add), false);
 exp = false;
-assert.ok(stArmorUi(s, car).includes('Turn on Experimental'));
+assert.ok(!stArmorUi(s, car).includes(' disabled'));      // 1.71.0: the press asks (mmXAsk), and a no writes nothing
 assert.equal(stArmorPick(s, car), false);
 assert.equal(stArmorUi(s, {kind: 'model'}), '');
 `);
@@ -356,8 +357,8 @@ assert.equal(stArmorUi(s, {kind: 'model'}), '');
 
     def test_studio_wiring(self):
         app = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-        self.assertIn('${stHmvUi(s, car, X)}\n          ${stArmorUi(s, car)}', app)                  # the studio's Car tab
-        self.assertIn("(k === 'car' ? stArmorUi(s, car) : '')", app)                              # and the high-quality one
+        self.assertIn("fix ? esc(T(fix)) : '') : ''}\n          ${stArmorUi(s, car)}", app)              # the studio's Car tab, near its top (1.71.0)
+        self.assertIn("car: `${stArmorUi(s, car)}<div class=", app)                              # and the high-quality one
         self.assertEqual(app.count("if (a === 'st-armor') {"), 2)                                 # each studio's own Undo
         self.assertIn("'ps', 'bp'].every", app)
 
@@ -394,8 +395,8 @@ class Languages(unittest.TestCase):
             d = json.loads(f.read_text(encoding='utf-8'))
             for k in keys:
                 with self.subTest(lang=f.stem, key=k[:30]):
-                    self.assertTrue(d.get(k), k)
-                    self.assertNotIn('\u2014', d[k])
+                    self.assertTrue(look(d, k), k)
+                    self.assertNotIn('\u2014', look(d, k))
 
 
 if __name__ == '__main__':

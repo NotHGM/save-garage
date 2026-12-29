@@ -13012,5 +13012,15 @@
 "Ahol’s street art (experimental)": "Ahol의 거리 예술 (실험적)",
 "All {0} pieces of Ahol’s art; {1} found.": "Ahol의 작품 총 {0}점 중 {1}점 발견.",
 "They don’t count toward 100%.": "100%에는 포함되지 않아요.",
-"Not tested on a console yet.": "아직 콘솔에서 테스트되지 않았어요."
+"Not tested on a console yet.": "아직 콘솔에서 테스트되지 않았어요.",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "Yasmani의 Buffalo Skull Chain을 잃어버림 (챕터 4)",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "이 세이브는 여기서 막혀 있어요: 일은 아직 열려 있는데 체인을 가진 사람이 없어요.",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "막히지 않았어요: 체인을 아직 갖고 있어요. Yasmani의 가게로 가져가세요. 직접 만나야만 사요.",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "막히지 않았어요: 이 세이브에서는 아직 체인을 훔치지 않았어요.",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "막히지 않았어요: 이 세이브에서 Yasmani의 보석 일은 끝났어요.",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "Yasmani는 보석 세 개를 원해요. 팔기 전에 Buffalo Skull Chain을 잃어버리면 그의 일이 영원히 열려 있고 Raul이 Lucia에게 전화하지 않아요.",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "바뀌는 것: 체인 판매와 Yasmani의 목록이 완료로 표시돼요. 그가 체인을 산 세이브와 같은 상태예요. 체인 값은 받지 못하고, 나머지는 모두 그대로예요.",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "세이브를 불러온 뒤: 지도에서 Yasmani 아이콘이 사라져 있어야 해요. Lucia로 몇 분 플레이하면서 Raul의 전화를 기다리세요. 이전 세이브는 보관하세요.",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "실험적: Saintrickyy가 알아냈고, PS5 한 대에서 그 뒤에 Raul이 전화했어요.",
+"Raul won’t call Lucia (Chapter 4)": "Raul이 Lucia에게 전화하지 않음 (챕터 4)"
 }

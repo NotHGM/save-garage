@@ -13012,5 +13012,15 @@
 "Ahol’s street art (experimental)": "Sztuka uliczna Ahola (eksperymentalne)",
 "All {0} pieces of Ahol’s art; {1} found.": "Wszystkie {0} prace Ahola; znalezione: {1}.",
 "They don’t count toward 100%.": "Nie liczą się do 100%.",
-"Not tested on a console yet.": "Jeszcze niesprawdzone na konsoli."
+"Not tested on a console yet.": "Jeszcze niesprawdzone na konsoli.",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "Zgubiony Buffalo Skull Chain dla Yasmaniego (rozdział 4)",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "Ten zapis utknął tutaj: zlecenie jest nadal otwarte, a łańcucha nikt już nie ma.",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "Nie utknął: nadal masz łańcuch. Zanieś go do sklepu Yasmaniego, kupuje go tylko osobiście.",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "Nie utknął: w tym zapisie łańcuch nie został jeszcze skradziony.",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "Nie utknął: zlecenia Yasmaniego na biżuterię są w tym zapisie ukończone.",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "Yasmani chce trzech sztuk biżuterii. Jeśli Buffalo Skull Chain przepadnie, zanim mu go sprzedasz, jego zlecenie zostanie otwarte na zawsze, a Raul nigdy nie zadzwoni do Lucii.",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Co się zmienia: sprzedaż łańcucha i lista Yasmaniego zostają oznaczone jako ukończone, tak jak w zapisach, w których go kupił. Nie dostajesz pieniędzy za łańcuch, a cała reszta zostaje bez zmian.",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Po wczytaniu zapisu: ikona Yasmaniego powinna zniknąć z mapy. Pograj kilka minut jako Lucia i poczekaj na telefon od Raula. Zachowaj wcześniejszy zapis.",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Eksperymentalne: rozpracował to Saintrickyy, a na jednym PS5 Raul potem zadzwonił.",
+"Raul won’t call Lucia (Chapter 4)": "Raul nie dzwoni do Lucii (rozdział 4)"
 }

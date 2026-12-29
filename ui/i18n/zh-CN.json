@@ -13015,5 +13015,15 @@
 "Ahol’s street art (experimental)": "Ahol 的街头艺术（实验性）",
 "All {0} pieces of Ahol’s art; {1} found.": "Ahol 的全部 {0} 件作品；已找到 {1} 件。",
 "They don’t count toward 100%.": "它们不计入 100%。",
-"Not tested on a console yet.": "还没有在主机上测试过。"
+"Not tested on a console yet.": "还没有在主机上测试过。",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "Yasmani 要的 Buffalo Skull Chain 丢了（第 4 章）",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "此存档卡在这里：任务仍未结束，而链子已经不在任何人身上。",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "没有卡住：链子还在你手里。把它带到 Yasmani 的店里，他只当面收购。",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "没有卡住：此存档中还没有偷到链子。",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "没有卡住：此存档中 Yasmani 的珠宝任务已完成。",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "Yasmani 想要三件珠宝。如果 Buffalo Skull Chain 在卖给他之前丢失，他的任务会一直开着，Raul 也永远不会给 Lucia 打电话。",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "更改内容：链子的出售和 Yasmani 的清单会标记为已完成，与他买下链子的存档一样。你不会得到链子的钱，其他一切保持不变。",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "载入存档后：Yasmani 的图标应该已从地图上消失。用 Lucia 玩几分钟，等 Raul 来电。请保留之前的存档。",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "实验性：由 Saintrickyy 研究出来，之后在一台 PS5 上 Raul 打来了电话。",
+"Raul won’t call Lucia (Chapter 4)": "Raul 不给 Lucia 打电话（第 4 章）"
 }

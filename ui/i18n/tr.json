@@ -13012,5 +13012,15 @@
 "Ahol’s street art (experimental)": "Ahol’un sokak sanatı (deneysel)",
 "All {0} pieces of Ahol’s art; {1} found.": "Ahol’un {0} eserinin tamamı; {1} tanesi bulundu.",
 "They don’t count toward 100%.": "%100’e sayılmazlar.",
-"Not tested on a console yet.": "Henüz bir konsolda test edilmedi."
+"Not tested on a console yet.": "Henüz bir konsolda test edilmedi.",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "Yasmani’nin Buffalo Skull Chain zinciri kayıp (4. Bölüm)",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "Bu kayıt burada takılı: iş hâlâ açık ve zincir artık kimsede değil.",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "Takılı değil: zincir hâlâ sende. Yasmani’nin dükkânına götür, yalnızca yüz yüze satın alıyor.",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "Takılı değil: bu kayıtta zincir henüz çalınmadı.",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "Takılı değil: Yasmani’nin mücevher işleri bu kayıtta tamamlandı.",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "Yasmani üç parça mücevher istiyor. Buffalo Skull Chain ona satılmadan önce kaybolursa işi sonsuza dek açık kalır ve Raul, Lucia’yı hiç aramaz.",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Neyi değiştirir: zincirin satışı ve Yasmani’nin listesi, onu satın aldığı kayıtlardaki gibi tamamlandı olarak işaretlenir. Zincir için para almazsın ve geri kalan her şey olduğu gibi kalır.",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "Kaydı yükledikten sonra: Yasmani’nin simgesi haritadan kaybolmuş olmalı. Birkaç dakika Lucia ile oyna ve Raul’un aramasını bekle. Önceki kaydı sakla.",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Deneysel: Saintrickyy çözdü ve sonrasında bir PS5’te Raul aradı.",
+"Raul won’t call Lucia (Chapter 4)": "Raul, Lucia’yı aramıyor (4. Bölüm)"
 }

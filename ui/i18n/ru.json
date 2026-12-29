@@ -13012,5 +13012,15 @@
 "Ahol’s street art (experimental)": "Уличное искусство Ahol (экспериментально)",
 "All {0} pieces of Ahol’s art; {1} found.": "Все работы Ahol: {0}; найдено {1}.",
 "They don’t count toward 100%.": "В 100% они не входят.",
-"Not tested on a console yet.": "На консоли ещё не проверено."
+"Not tested on a console yet.": "На консоли ещё не проверено.",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "Цепь Buffalo Skull Chain для Yasmani потеряна (глава 4)",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "Это сохранение застряло здесь: задание ещё открыто, а цепи ни у кого уже нет.",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "Не застряло: цепь ещё у вас. Отнесите её в магазин Yasmani, он покупает её только лично.",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "Не застряло: в этом сохранении цепь ещё не украдена.",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "Не застряло: задания Yasmani с украшениями в этом сохранении выполнены.",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "Yasmani нужны три украшения. Если Buffalo Skull Chain пропадёт до того, как вы её ему продадите, его задание останется открытым навсегда, а Raul так и не позвонит Lucia.",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "Что меняется: продажа цепи и список Yasmani отмечаются выполненными, как в сохранениях, где он её купил. Денег за цепь вы не получите, а всё остальное останется как есть.",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "После загрузки сохранения: значок Yasmani должен исчезнуть с карты. Поиграйте несколько минут за Lucia и дождитесь звонка Raul. Сохраните прежнее сохранение.",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "Экспериментально: это выяснил Saintrickyy, и на одной PS5 после этого Raul позвонил.",
+"Raul won’t call Lucia (Chapter 4)": "Raul не звонит Lucia (глава 4)"
 }

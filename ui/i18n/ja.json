@@ -13012,5 +13012,15 @@
 "Ahol’s street art (experimental)": "Aholのストリートアート（実験的）",
 "All {0} pieces of Ahol’s art; {1} found.": "Aholの作品は全{0}点、発見済みは{1}点です。",
 "They don’t count toward 100%.": "100%には含まれません。",
-"Not tested on a console yet.": "実機ではまだテストされていません。"
+"Not tested on a console yet.": "実機ではまだテストされていません。",
+"Yasmani’s Buffalo Skull Chain is lost (Chapter 4)": "Yasmani の Buffalo Skull Chain をなくした（チャプター4）",
+"This save is stuck here: the job is still open, and nobody carries the chain any more.": "このセーブはここで止まっています：仕事はまだ残っていますが、チェーンを誰も持っていません。",
+"Not stuck: you still have the chain. Take it to Yasmani’s smoke shop, he only buys it in person.": "止まっていません：チェーンはまだ手元にあります。Yasmani の店へ持って行ってください。直接会わないと買い取ってくれません。",
+"Not stuck: the chain hasn’t been stolen in this save yet.": "止まっていません：このセーブではチェーンはまだ盗まれていません。",
+"Not stuck: Yasmani’s jewelry jobs are done in this save.": "止まっていません：Yasmani の宝石の仕事はこのセーブで完了しています。",
+"Yasmani wants three pieces of jewelry. If the Buffalo Skull Chain is lost before you sell it to him, his job stays open for good and Raul never calls Lucia.": "Yasmani は宝石を3つ欲しがっています。売る前に Buffalo Skull Chain をなくすと、仕事はずっと残ったままになり、Raul は Lucia に電話してきません。",
+"What it changes: the sale of the chain and Yasmani’s list are marked as finished, the way they look in saves where he bought it. You don’t get money for the chain, and everything else stays as it is.": "変更内容：チェーンの売却と Yasmani のリストを、彼が買い取ったセーブと同じ完了の状態にします。チェーンの代金は入りません。そのほかはすべてそのままです。",
+"After loading the save: Yasmani’s icon should be gone from the map. Play as Lucia for a few minutes and wait for Raul’s call. Keep the save from before.": "セーブを読み込んだ後：Yasmani のアイコンがマップから消えているはずです。Lucia で数分プレイして、Raul からの電話を待ってください。前のセーブは残しておいてください。",
+"Experimental: Saintrickyy worked it out, and Raul called after it on one PS5.": "試験的: Saintrickyy が見つけた方法で、1台の PS5 でその後 Raul から電話がありました。",
+"Raul won’t call Lucia (Chapter 4)": "Raul が Lucia に電話してこない（チャプター4）"
 }

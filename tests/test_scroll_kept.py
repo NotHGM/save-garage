@@ -60,7 +60,7 @@ class EditorHoldsStill(unittest.TestCase):
 
     def test_the_more_help_shortening_runs_before_the_scroll_goes_back(self):
         render = between('function renderMain() {', 'window.SGPlatformChoice.setRefresh')
-        self.assertLess(render.index('clampLong(); foldWarnings();'), render.index('window.scrollTo(0, scroll);'))
+        self.assertLess(render.index('clampLong(); foldWarnings();'), render.index('window.scrollTo(0, newView ? 0 : scroll);'))
         self.assertIn('if (kept) editor.anchor();', render)
         self.assertIn("'.w3e, ", between('const CLAMP_SKIP', ';\n'))
 

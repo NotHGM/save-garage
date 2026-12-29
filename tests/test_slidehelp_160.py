@@ -100,7 +100,7 @@ const SL = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).sliders;
 const src = js.slice(js.indexOf("  // ---- EXPCODES' FORK: CHARACTER GLITCHES"), js.indexOf('  // ---- salon safety'));
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const run = T => {
-  const ctx = {S: {wd: {clSl: {lucia: true}}}, esc, T, ic: n => `<i:${n}>`, nf: new Intl.NumberFormat('en-US'), sign: k => `<sign:${k}>`,
+  const ctx = {S: {wd: {clSl: {lucia: true}}, items: {}}, draftOf: () => ({}), esc, T, ic: n => `<i:${n}>`, nf: new Intl.NumberFormat('en-US'), sign: k => `<sign:${k}>`,
     testedBadge: k => `<tested:${k}>`, riskTag: r => `<risk:${r}>`, expMark: () => '<exp>', loading: t => `<loading ${t}>`,
     localStorage: {getItem: () => null, setItem() {}}, document: {addEventListener() {}, activeElement: null, body: {}},
     main: {querySelector: () => null}, navigator: {}, $: () => null, $$: () => [], CSS: {escape: s => s}, setTimeout() {},

@@ -230,7 +230,7 @@ finishes, underglow, window tint, lights, handling in plain words, and Undo. Sav
 | **Vehicle compendium** and weapons | Mark them as discovered. |
 | **Cheat unlocks** | All 62 story cheats. |
 | **Missed events** *(experimental)* | Things that can be missed for good: the Dumpster Lawyer, No Paws Clause, Vanessa's Growler, street encounters and more. |
-| **Story fixes** *(experimental)* | Repairs for known dead ends: Moses' and Wyman's cars, Wyman's BuckMe payment, VCIA Takedown after Restart Mission, Kirk's Skunk Apeology 101, Kyle's "Buddy...?", Andy's Cellerica fee. |
+| **Story fixes** *(experimental)* | Repairs for known dead ends: Moses' and Wyman's cars, Wyman's BuckMe payment, VCIA Takedown after Restart Mission, Kirk's Skunk Apeology 101, Kyle's "Buddy...?", Andy's Cellerica fee, and Yasmani's Buffalo Skull Chain when it is lost before you sell it. |
 | **Stuck story missions**, **Mod shop intros**, **Heist prep**, **Gang hideout watches** | For a mission, shop, heist or hideout that doesn't move on. |
 | Fill robbed places again *(experimental)* | Shops and houses you robbed can be robbed again. Your checklist stays. |
 | **Missions** | Every chapter, what this save has done and what comes next. Only to read: Save Garage can't skip story missions. |
