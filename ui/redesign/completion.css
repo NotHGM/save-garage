@@ -240,3 +240,7 @@
     text-align: start;
   }
 }
+
+/* ---- Completion, Challenges, Pick one by one: each challenge with its goal, so wider columns and no inner scroll ---- */
+[data-keep^="chal-"] .sp-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); max-height: none; }
+[data-keep^="chal-"] .sp-text small { color: var(--sg-text-2); font-size: var(--sg-text-small); line-height: 1.4; }
