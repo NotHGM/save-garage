@@ -17780,7 +17780,7 @@
       const o = spots.get(sh.spot);
       if (o && !o.car) o.car = {pick: {model: sh.car.model, shared: sh}, key: 'sh:' + uid}; else bad.push('sh:' + uid);
     }
-    const order = garages.map((x, i) => [x, i]).sort((a, b) => (a[0].ambient - b[0].ambient) || ((GA_PRIO[a[0].kind] ?? 3) - (GA_PRIO[b[0].kind] ?? 3)) || a[1] - b[1]).map(x => x[0]);
+    const order = garages.map((x, i) => [x, i]).sort((a, b) => (a[0].ambient - b[0].ambient) || ((a[0].prop?.layout === 'mega') - (b[0].prop?.layout === 'mega')) || ((GA_PRIO[a[0].kind] ?? 3) - (GA_PRIO[b[0].kind] ?? 3)) || a[1] - b[1]).map(x => x[0]);
     const firstFree = withParking => { for (const x of order) { if ((x.ambient && !withParking) || (x.prop?.inGame === false)) continue; for (const k of gaSpotOrder(x)) { const o = x.spots.find(s => s.index === k); if (o && !o.car) return o; } } return null; };
     for (const [key, a] of Object.entries(g.add)) {
       if (a.edition || a.spot) continue;
@@ -37184,7 +37184,8 @@
         if (!gaAdd(s.file, b.dataset.id, b.dataset.police === '1', b.dataset.variant || '', b.dataset.pspec === '1')) toast('No free spot. Give a garage under Garages and properties first.');
         else {                                  // 1.71.0: the next thing a player wants, one press away
           const key = Object.keys(gaDraft(s.file).add).find(k => !had.has(k));
-          toast('Added. It is in your garage when you save.', 'ok', key ? {act: 'added-look', label: T('Change its colour')} : null);
+          const at = key && gaPlan(s.file).spots.get(gaDraft(s.file).add[key]?.spot);     // which garage: a player looks for it there
+          toast(at?.garage.prop ? `${T('Added. When you save, it is in this garage:')} ${gaPropText(at.garage.prop)}` : 'Added. It is in your garage when you save.', 'ok', key ? {act: 'added-look', label: T('Change its colour')} : null);
           S.ga.addedCar = key ? 'a:' + key : null;
         }
         gaRender(); return;

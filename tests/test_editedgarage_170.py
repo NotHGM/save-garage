@@ -25,6 +25,7 @@ class EditedOnly(unittest.TestCase):
 
     def test_shown_with_the_cars(self):
         self.assertIn("gaEditedOnly(grp.head.prop) ? '<span class=\"ga3-wait ga-noingame\">Edited saves only</span>'", JS)
+        self.assertIn("T('Added. When you save, it is in this garage:')} ${gaPropText(at.garage.prop)}", JS)      # 1.71.0
         self.assertIn('gaEditedOnly(grp.head.prop) ? ga3Problem(esc(T(GA_EDITED_ONLY)), esc(T(GA_NOT_IN_GAME_FIX))', JS)
 
 
