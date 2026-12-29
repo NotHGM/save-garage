@@ -52,7 +52,8 @@ WHAT IT CHANGES (each value is replaced in place after its old token is checked;
     save and lasted over 45 minutes of fighting, and the bar goes down slowly. With 2^40 (1,099,511,627,776) no gunshot or
     explosion ever took anything off it, and the game saved and loaded it: the values are 32-bit floats, so next to 2^40 a
     hit below 32,768 rounds away. 150 takes it back. A new vest bought in the game has 150 again (he bought one); putting
-    on another vest the character owns keeps the figure. Works for a worn, a stored and a bare vest ('can_add', which gets its armour with it), and together with
+    on another vest the character owns keeps the figure. On an Xbox the game sets it back to 150 (Fater42, GitHub #870,
+    several tests), and one more player reports there that it does nothing on his PS5 either. Works for a worn, a stored and a bare vest ('can_add', which gets its armour with it), and together with
     'vest' or 'wear the vest'; not with 'removeVest'.
   * Wear the vest: puts the vest on in the save, so a 'can_add' or 'stored' vest reads 'worn'. It writes the two marks the
     game sets for a worn vest - EquippedFlags true on the vest's wardrobe row (slotid_wardrobe_armor_torso), and the vest
