@@ -227,6 +227,7 @@ export const PIECES = Object.freeze([
   ['cf058940', 'jason', '1e2f0834', 'boots', 'Police combat boots', ''],
   ['01f714f7', 'jason', '1e2f0834', 'boots', 'Police hiking boots', ''],
   ['4efa7dce', 'jason', '44e21c90', 'boots', 'SWAT boots', ''],
+  ['e49462f2', 'jason', '1e2f0834', 'boots', 'Tall lace-up boots', ''],
   ['c7b6bb9c', 'jason', '44e21c90', 'boots', 'Combat boots, black', ''],
   ['e652d22b', 'jason', '44e21c90', 'boots', 'Combat boots, brown', ''],
   ['4ded9179', 'jason', '44e21c90', 'boots', 'Combat boots, gray', ''],
