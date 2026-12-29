@@ -160,6 +160,16 @@ export function create(ctx = {}) {
     if (who === w && base && !paused && npcNow(w) !== npcWant) await setCharacter(w, {shape});
     return ok;
   }
+  // 1.71.0: the hair on the head in another colour: the one the Hairstyles panel shows (hairInk: {a, b}, null when it shows
+  // none), else the one picked on the Barber page (host.hairNow().ink). Every hair in the view shares it (H.hairTint)
+  const hairInk = {lucia: null, jason: null};
+  function inkHair(draw = false) {
+    if (!M?.H || !hairShared) return;
+    let x = hairInk[who];
+    if (!x) { try { x = host.hairNow?.(who)?.ink || null; } catch { x = null; } }
+    if (M.H.hairTint(hairShared, x?.a || null, x?.b || null) && draw) redraw();
+  }
+  function tintHair(w, ink) { if (w !== 'lucia' && w !== 'jason') return; hairInk[w] = ink?.a ? {a: ink.a, b: ink.b || null} : null; if (w === who) inkHair(true); }
   function npcIndex() {
     const a = host.models3d?.()?.assets, b = typeof a?.base === 'string' ? a.base : '';
     if (!b || !M?.N) return Promise.resolve(null);
@@ -658,7 +668,7 @@ export function create(ctx = {}) {
     if (w !== 'lucia' && w !== 'jason') return;
     const same = w === who && sh === shape && base && view?.renderer && npcNow(w) === npcWant;
     who = w; shape = sh;
-    if (same) { emit('viewer:ready', {who}); return; }
+    if (same) { inkHair(true); emit('viewer:ready', {who}); return; }
     if (!el || paused) return;
     C = charOf(w);
     if (!C) {
@@ -694,7 +704,7 @@ export function create(ctx = {}) {
       const [eb, eh] = await Promise.all([template(tiers[0].src, 'web', {signal, priority: -10, kind: 'base'}),
         hairT[0] ? template(hairT[0].src, 'web', {signal, priority: -5}).catch(e => { if (isAbort(e)) throw e; return null; }) : null]);
       if (cj !== charJob || v !== view) throw abortErr();
-      clearAll();
+      clearAll(); inkHair();
       const U = L.pieceUniforms(THREE);
       const obj = instance(eb, U, {base: true});
       v.useBase(obj, {meshLayers: C.layers || {}});
@@ -786,6 +796,7 @@ export function create(ctx = {}) {
   // is drawn (so nothing flashes bare), HD after. Answers when the web tier is on screen
   async function dress(pieces = []) {
     const seen = new Set();
+    inkHair(true);                                               // a hair colour picked or taken out on the page meanwhile
     want = (Array.isArray(pieces) ? pieces : []).filter(p => p && HEX8.test(p.id || '') && !seen.has(p.id) && seen.add(p.id)).map(p => ({id: p.id, hidden: !!p.hidden || veiled.has(p.id)}));
     if (!base || !view?.renderer || charBusy) return;           // a model being made dresses itself when drawn
     lookCtl?.abort(); hideLook();
@@ -1946,5 +1957,5 @@ export function create(ctx = {}) {
     el?.querySelector?.('[data-wdx-view]')?.remove?.();
     el = null; dom = {}; stage = null;
   }
-  return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, veil, setQuality, setStage, renderTo, stats, three, showLook, on, wear, prefetch, pause, holdPose, idle: setIdle, repaint, redraw, makeup, tryHair, makeRoom, dispose};
+  return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, veil, setQuality, setStage, renderTo, stats, three, showLook, on, wear, prefetch, pause, holdPose, idle: setIdle, repaint, redraw, makeup, tryHair, tintHair, makeRoom, dispose};
 }

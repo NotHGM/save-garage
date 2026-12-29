@@ -27,6 +27,8 @@
 //   diffuse and highlight alike, and a back-lit transmission lobe lights the outer strands from a rim light behind;
 // - the still picture (viewer-still.js) draws the strands with a different random cut of their coverage each pass
 //   (stochastic transparency), so the average is each strand's true coverage, soft and unsorted.
+// - another hair colour (1.71.0, hairTint): the hair on the head in one colour, or a colour and its streaks, each strand's
+//   own light and dark kept; which strands are streaks is decided on load, in locks around the head (iR: 2 is added).
 // Everything that touches three.js gets it as an argument, so this file loads in Node with no DOM.
 export const NAME = 'viewer-hair';
 export const LANE = 'A';
@@ -83,8 +85,10 @@ export function strandParams(index, count) {
 const VERT = /* glsl */`
 attribute vec3 iA; attribute vec3 iB; attribute vec3 cA; attribute vec3 cB; attribute vec4 iW; attribute float iR; attribute vec2 iO;
 uniform vec2 sgRes; uniform float sgMinPx; uniform float sgWidth; uniform float sgTaper; uniform float sgHasOcc; uniform float sgLodWidth;
-varying vec3 vCol; varying float vT; varying float vCov; varying vec3 vTan; varying vec3 vPos; varying float vSide; varying float vOcc; varying float vId;
+varying vec3 vCol; varying float vT; varying float vCov; varying vec3 vTan; varying vec3 vPos; varying float vSide; varying float vOcc; varying float vId; varying float vStreak;
 void main() {
+  vStreak = step(1.5, iR);                                    // buildHair adds 2 to the strands of a lock that takes the streaks
+  float iq = iR - 2.0 * vStreak;
   float k = float(gl_InstanceID % SG_CLONES);                 // 0: the strand itself, 1 and 2: its children
   float sideOf = k < 0.5 ? 0.0 : (k < 1.5 ? 1.0 : -1.0);
   vec4 a = modelViewMatrix * vec4(iA, 1.0), b = modelViewMatrix * vec4(iB, 1.0);
@@ -102,13 +106,13 @@ void main() {
   float cov = clamp(px / sgMinPx, 0.0, 1.0);
   float wDraw = px < sgMinPx ? w * sgMinPx / max(px, 1e-6) : w;
   // children start close to their strand and spread towards the tip, each strand by its own amount (iR: 0..1)
-  float r = fract(iR * (1.0 + k * 7.31));
+  float r = fract(iq * (1.0 + k * 7.31));
   float spread = max(wDraw * 1.2, w * 1.6) * (0.8 + 1.6 * r) * mix(0.35, 1.3, t);
   p += side * (position.y * 0.5 * wDraw + sideOf * spread) + V * (sideOf * (r - 0.5) * w * 3.0);
   vCol = mix(cA, cB, s) * (1.0 + sideOf * (0.06 + 0.1 * r));
   vT = t + k * (0.05 + 0.12 * r);                              // children end a little sooner (the tip fade)
   vCov = cov; vTan = T; vPos = p; vSide = position.y;
-  vId = fract(iR * 0.7548777 + k * 0.5698403);
+  vId = fract(iq * 0.7548777 + k * 0.5698403);
   vOcc = sgHasOcc > 0.5 ? mix(iO.x, iO.y, s) * (1.0 - abs(sideOf) * 0.12) : 1.0;
   gl_Position = projectionMatrix * vec4(p, 1.0);
 }`;
@@ -117,7 +121,8 @@ const FRAG = /* glsl */`
 #include <lights_pars_begin>
 uniform vec3 sgAmbient; uniform vec3 sgRim; uniform float sgFade; uniform float sgFadeSide; uniform float sgSpec;
 uniform float sgStochastic; uniform float sgSeed;
-varying vec3 vCol; varying float vT; varying float vCov; varying vec3 vTan; varying vec3 vPos; varying float vSide; varying float vOcc; varying float vId;
+uniform vec3 sgTintA; uniform vec3 sgTintB; uniform float sgTint; uniform float sgHead; uniform float sgLum;
+varying vec3 vCol; varying float vT; varying float vCov; varying vec3 vTan; varying vec3 vPos; varying float vSide; varying float vOcc; varying float vId; varying float vStreak;
 float sgHash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 // a random number per pixel, per strand and per pass (pcg3d): strands over the same pixel draw independently
 float sgRand(vec2 p, float id, float seed) {
@@ -161,6 +166,8 @@ void main() {
   // (the game tints them again in its own hair shader); hair pigment absorbs blue and green most, so brown reads brown
   vec3 warm = vCol * SG_WARM;
   vec3 col = warm * (dot(vCol, vec3(0.2126, 0.7152, 0.0722)) / max(1e-5, dot(warm, vec3(0.2126, 0.7152, 0.0722))));
+  // another colour: that colour in place of the file's, a strand lighter or darker than the hair's mean stays so
+  if (sgTint * sgHead > 0.5) col = mix(sgTintA, sgTintB, vStreak) * clamp(dot(vCol, vec3(0.2126, 0.7152, 0.0722)) / max(1e-5, sgLum), 0.55, 1.7);
   vec3 outC = (sgAmbient + ambientLightColor) * col * ao * mix(0.35, 1.0, occ);
   IncidentLight L;
   #if NUM_DIR_LIGHTS > 0
@@ -212,8 +219,22 @@ void main() {
 
 // shared uniforms of every hair material in one view (the view keeps them current: size, ambient)
 export function sharedUniforms(THREE) {
-  return {sgRes: {value: new THREE.Vector2(800, 600)}, sgAmbient: {value: new THREE.Color(0.16, 0.16, 0.17)}, sgMinPx: {value: 1}};
+  return {sgRes: {value: new THREE.Vector2(800, 600)}, sgAmbient: {value: new THREE.Color(0.16, 0.16, 0.17)}, sgMinPx: {value: 1},
+    sgTint: {value: 0}, sgTintA: {value: new THREE.Color(0, 0, 0)}, sgTintB: {value: new THREE.Color(0, 0, 0)}};
 }
+const HEXC = /^#[0-9a-f]{6}$/;
+// the hair on the head of everything drawn with these shared uniforms in another colour: a, and b for its streaks
+// ('#rrggbb'; null: the files' own colour again). Answers whether that changed anything
+export function hairTint(shared, a, b = null) {
+  if (!shared?.sgTint) return false;
+  const on = HEXC.test(a || ''), was = `${shared.sgTint.value}${shared.sgTintA.value.getHexString()}${shared.sgTintB.value.getHexString()}`;
+  shared.sgTint.value = on ? 1 : 0;
+  if (on) { shared.sgTintA.value.set(a); shared.sgTintB.value.set(HEXC.test(b || '') ? b : a); }
+  return was !== `${shared.sgTint.value}${shared.sgTintA.value.getHexString()}${shared.sgTintB.value.getHexString()}`;
+}
+// the locks that take the streaks: about a third of STREAK_LOCKS equal parts around the head, spread evenly
+export const STREAK_LOCKS = 26;
+export const streakLock = az => { const k = Math.floor(((az / (Math.PI * 2)) % 1 + 1) % 1 * STREAK_LOCKS); return (k * 11) % STREAK_LOCKS < 8; };
 
 // the material: msaa: the view (or picture) is drawn smoothed, so coverage goes through alpha to coverage; otherwise a
 // hashed alpha test. The colour of each covered sample replaces what was there; alpha is blended so hair over the body
@@ -221,7 +242,8 @@ export function sharedUniforms(THREE) {
 export function hairMaterial(THREE, shared, {msaa = true, width = 1, taper = 0.35, spec = 1, clones = 1} = {}) {
   const U = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, {
     sgWidth: {value: width}, sgTaper: {value: taper}, sgSpec: {value: spec}, sgRim: {value: new THREE.Color(0, 0, 0)},
-    sgFade: {value: 1}, sgFadeSide: {value: 0}, sgStochastic: {value: 0}, sgSeed: {value: 0}, sgHasOcc: {value: 0}, sgLodWidth: {value: 1}}]);
+    sgFade: {value: 1}, sgFadeSide: {value: 0}, sgStochastic: {value: 0}, sgSeed: {value: 0}, sgHasOcc: {value: 0}, sgLodWidth: {value: 1},
+    sgHead: {value: 0}, sgLum: {value: 0.05}}]);
   Object.assign(U, shared);
   const m = new THREE.ShaderMaterial({uniforms: U, vertexShader: VERT, fragmentShader: FRAG, lights: true, side: THREE.DoubleSide,
     transparent: false, depthWrite: true, alphaToCoverage: !!msaa, defines: {SG_CLONES: Math.max(1, clones | 0), SG_WARM: 'vec3(1.0, 0.84, 0.7)', ...(msaa ? {} : {SG_HASHED: 1})}});
@@ -281,7 +303,11 @@ export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', ph
     for (let s = a; s < b; s++) from[q++] = s;
     cum[i + 1] = q;
   }
-  let strandR = 0.5, wSum = 0;
+  let strandR = 0.5, wSum = 0, lum = 0;
+  // where the streaks go: the root's direction around the middle of the hair (only the hair on the head is recoloured)
+  const head = slot === 'hair' && !!col;
+  if (head && !g.boundingSphere) g.computeBoundingSphere();
+  const mid = head ? g.boundingSphere.center : null;
   const c16 = v => Math.max(0, Math.min(65535, Math.round(v * 65535)));
   for (let s0 = 0; s0 < segs; s0 += chunk) {
     const s1 = Math.min(segs, s0 + chunk);
@@ -292,13 +318,14 @@ export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', ph
       if (col) {
         C[p] = c16(col.getX(a)); C[p + 1] = c16(col.getY(a)); C[p + 2] = c16(col.getZ(a));
         C[p + 3] = c16(col.getX(b)); C[p + 4] = c16(col.getY(b)); C[p + 5] = c16(col.getZ(b));
+        lum += 0.2126 * col.getX(a) + 0.7152 * col.getY(a) + 0.0722 * col.getZ(a);
       } else { C.fill(c16(0.03), p, p + 3); C.fill(c16(0.02), p + 3, p + 6); }
       W[w] = fileWidth ? Math.max(0.00005, col.getW(a) * fileWidth) : fixed;
       W[w + 1] = fileWidth ? Math.max(0.00005, col.getW(b) * fileWidth) : fixed;
       W[w + 2] = t[a]; W[w + 3] = t[b];
       wSum += W[w] + W[w + 1];
       if (O) { O[q * 2] = occ[a]; O[q * 2 + 1] = occ[b]; }
-      if (s === 0 || idx[s * 2] !== idx[s * 2 - 1]) strandR = ((Math.imul(s + 1, 2654435761) >>> 0) % 10007) / 10007;   // a new strand
+      if (s === 0 || idx[s * 2] !== idx[s * 2 - 1]) strandR = ((Math.imul(s + 1, 2654435761) >>> 0) % 10007) / 10007 + (head && streakLock(Math.atan2(pos.getX(a) - mid.x, pos.getZ(a) - mid.z)) ? 2 : 0);   // a new strand
       R[q] = strandR;
     }
     if (s1 < segs) await yieldFn();
@@ -327,6 +354,8 @@ export async function buildHair(THREE, o, {shared, msaa = true, tier = 'web', ph
   geo.userData.sgLod = {strands: ns, cum, w: wSum / Math.max(1, segs * 2), K, on, cap: on ? Math.min(1, liveSegs(phone) / all) : 1};
   const mesh = new THREE.Mesh(geo, hairMaterial(THREE, shared, {msaa, clones: K}));
   mesh.material.uniforms.sgHasOcc.value = O ? 1 : 0;
+  mesh.material.uniforms.sgHead.value = head ? 1 : 0;
+  mesh.material.uniforms.sgLum.value = Math.max(0.002, lum / segs);
   mesh.name = o.name;
   mesh.position.copy(o.position); mesh.quaternion.copy(o.quaternion); mesh.scale.copy(o.scale);
   mesh.castShadow = false; mesh.receiveShadow = false;

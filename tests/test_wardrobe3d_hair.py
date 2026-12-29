@@ -131,7 +131,7 @@ console.log(JSON.stringify({frag: a.fragmentShader, vert: a.vertexShader, a2c: a
         self.assertNotIn('sgHash(gl_FragCoord.yx + 17.0)', f)
         self.assertNotIn('sgHash(gl_FragCoord.xy + vec2(sgSeed', f)
         self.assertIn('varying float vId', v)
-        self.assertIn('vId = fract(iR', v)
+        self.assertIn('vId = fract(iq', v)
         self.assertIn('sgLodWidth', v)
         self.assertTrue(out['a2c'] and out['hashed'])
         self.assertEqual(out['lodw'], 1)

@@ -102,6 +102,20 @@
 .wdx .wdx-mk-s { position: absolute; inset-block-start: 5px; inset-inline-start: 5px; padding: 2px 6px; border-radius: var(--sg-radius-pill); background: rgb(8 6 24 / .78); color: #fff; font-size: .68rem; }
 .wdx .wdx-mk-s + .wdx-mk-s { inset-block-start: 28px; }
 /* 1.70.0: Hairstyles (hairs.js), in Make-up's shape: the person's face, the style's words, its colours as dots */
+.wdx .wdx-mk.wdx-hs { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.wdx .wdx-hs-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; border-radius: var(--sg-radius-sm); background: var(--sg-surface-sunken); }
+.wdx .wdx-hs-parts button { min-block-size: 36px; border: 0; border-radius: calc(var(--sg-radius-sm) - 2px); background: none; color: var(--sg-text-2); font: inherit; font-weight: 600; cursor: pointer; }
+.wdx .wdx-hs-parts button[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--sg-text-1); }
+@media (pointer: coarse) { .wdx .wdx-hs-parts button { min-block-size: 44px; } }
+.wdx .wdx-mk-grid.wdx-hs-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.wdx .wdx-hs-col { display: flex; align-items: center; gap: .55rem; min-block-size: 44px; min-inline-size: 0; padding: .3rem .5rem; border: 1px solid transparent; border-radius: var(--sg-radius-sm); background: none; color: var(--sg-text-1); font: inherit; font-size: .8125rem; line-height: 1.25; text-align: start; cursor: pointer; }
+.wdx .wdx-hs-col:hover { background: var(--sg-surface-3); }
+.wdx .wdx-hs-col[aria-pressed="true"] { border-color: var(--sg-text-1); background: var(--sg-surface-3); }
+.wdx .wdx-hs-col .wdx-hs-dot { flex: none; inline-size: 1.75rem; block-size: 1.75rem; }
+.wdx .wdx-hs-dot.is-now { display: grid; place-items: center; }
+.wdx .wdx-hs-dot.is-now .icon { inline-size: 1rem; block-size: 1rem; }
+.wdx .wdx-hs-own { display: flex; align-items: center; gap: .5rem; }
+.wdx .wdx-hs-cn { min-inline-size: 0; overflow-wrap: anywhere; }
 .wdx .wdx-hs-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sg-space-2); }
 .wdx .wdx-hs-q { grid-column: 1 / -1; }
 .wdx .wdx-hs-tools input,
@@ -182,6 +196,9 @@
 .wdx .wdx-lt-pop[data-wdx-strip="true"] { align-self: end; inline-size: var(--wdx-strip, calc(100cqi - 1rem)); max-inline-size: none; padding-block-end: var(--sg-space-2); }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk > .wdx-lt-muted { display: none; }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-grid { display: flex; }
+.wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-grid.wdx-hs-cols { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-columns: 148px; }
+.wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-cols .wdx-hs-more { grid-column: auto; order: 1; }
+.wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-parts { max-inline-size: 22rem; }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-c { flex: 0 0 80px; }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-foot { gap: 2px; }
 @container wdx-booth (max-height: 480px) {
@@ -197,4 +214,12 @@
   .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-c:first-child { flex-basis: 96px; }
   .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-dots { flex-wrap: nowrap; overflow-x: auto; }
   .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-n { font-size: .72rem; white-space: nowrap; }
+}
+/* a phone: Hairstyle, Hair colour and one list in one row, so the face stays in sight (the search is on the Barber page) */
+@container wdx-booth (max-height: 480px) and (max-width: 480px) {
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk.wdx-hs { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.9fr) minmax(0, 1fr); }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs > :is(.wdx-mk-grid, .wdx-mk-foot) { grid-column: 1 / -1; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-tools { grid-template-columns: minmax(0, 1fr); }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-tools :is(input, [data-wdx-hs-f="long"]) { display: none; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-parts button { padding-inline: .3rem; font-size: .84rem; }
 }
