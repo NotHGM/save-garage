@@ -29,6 +29,7 @@ import charlookscache as CC
 import charlooksworn as CW
 import featurelib as fl
 import player as P
+import skintones
 import test_charlooks_157 as CL
 import test_mandysave_157 as MS
 
@@ -81,6 +82,11 @@ class Data(unittest.TestCase):
             if colour:
                 self.assertEqual((len(colour), L.ROLES[worn[worn.index(colour[0]) - 1]]), (1, 'hair'), p['id'])
             worn, wornall = [k for k in worn if k not in colour], worn
+            if L.ROLES[worn[-1]] == 'complexion':                           # 1.71.0 (npctone): the skin tone, last, also one
+                self.assertNotEqual(worn[-1], L.OWN_TONE[who], p['id'])     # the other character has among his own kits
+                self.assertIn(worn[-1], {*skintones.TONES, *L.OWN_TONE.values()}, p['id'])
+                self.assertIn(worn[-1], L.ALL_CACHE, p['id'])
+                worn = worn[:-1]
             roles = [L.ROLES[k] for k in worn]
             self.assertEqual(roles, sorted(roles, key=L.worn_roles(who).index), p['id'])
             look = {k for g in L.GROUPS for k, _ in p[g]}

@@ -428,9 +428,9 @@ THE SKIN OF A LOOK NOBODY HAS CONFIRMED (1.60.0, npcskin; Discord thread 1581189
     variation's own tags: Mandy 9, Bailey 6, Kat 3, Cassie 9, each at its opacity), not a kit, so no look record can
     hold it. Every look keeps the player's own overlay kits (Lucia's 11, made for her face) and her upper-body skin
     c4a50ff5 (her own texture cb95198f8a74cb70), as the working saves do; the generated looks add their own overlay
-    kits at 100% on top. The complexion goes into the look records with no cache entry, as in the working Mandy and
-    Sexyy Red saves (the Vicki and Valentina saves hold one for theirs; the rule builds both byte for byte, but no
-    save shows that the entry changes what the game draws).
+    kits at 100% on top. The complexion went into the look records with no cache entry until 1.70.0, as in the working
+    Mandy and Sexyy Red saves; since 1.71.0 it is worn with its entry (TONE_CACHE), because Vicki's showed that the entry
+    changes what the game draws.
   So the data can't give a generated look the skin the character has in the game. Such a look (skin_unsure: one of
   another character with skin kits of its own, not a confirmed or community save's, not PROVEN) says so on the page
   (SKIN_NOTE), and can keep the player's own skin ('ownSkin': True with the preset, own_skin()): the look's kits of
@@ -1053,6 +1053,16 @@ ALL_CACHE = {**GEN_CACHE, **SAVE_CACHE, **COMMUNITY_CACHE, **CW_CACHE}   # a wor
 # Custom hash checker/version/where reads (charlookshash.py) and the Custom hash write (custom_extras, scoped per write
 # like a community look's look['cache']) ever use it. ALL_CACHE's bytes win where a kit is in both.
 CUSTOM_CACHE = {**{k: v.encode() for k, v in CCX.entries().items()}, **ALL_CACHE}
+# 1.71.0 (npctone; GitHub #841, mangemutati-cmd: "her skin is black but the original Viper has skin similar to Lucia";
+# many the same on Discord): the skin tone of the looks made from the game's data, with its own entry. Until now these
+# looks wrote the tone's kit without one, as the Mandy and Sexyy Red saves do. Vicki has shown since what that does: her
+# tone past the 23 entries, and the game drew her in Lucia's tan (1.68.0 and 1.70.0), inside them, in her own (1.69.0).
+# The entry is the one the game's data gives (byte for byte the two that working saves hold: Vicki's and Valentina's).
+# Only for looks nobody has proven (skin_unsure) or reported right (PLAYER_CONFIRMED): those stay as they are.
+OWN_TONE = {'lucia': '10db4714', 'jason': '55a08b23'}      # the player's own, which the game draws without one
+TONE_AS_IT_WAS = frozenset({'drequan'})       # players saw him right as he is (Byron-aire, PS5, 1.68.0, GitHub #504)
+TONE_CACHE = {k: CUSTOM_CACHE[k] for k in skintones.TONES if k in CUSTOM_CACHE and k not in ALL_CACHE}
+ALL_CACHE.update(TONE_CACHE)
 
 
 def _unpack(s):
@@ -1080,7 +1090,10 @@ def worn_candidates(p):
     hair = any(ROLES.get(k) == 'hair' and k not in own for k, _ in p.get('hair') or [])
     kits = [(k, s) for g in GROUPS for k, s in p.get(g) or []
             if (hair if head_colour(k) else k not in own) and _rank(order, k) is not None]
-    return [list(x) for x in sorted(kits, key=lambda x: _rank(order, x[0]))]
+    kits.sort(key=lambda x: _rank(order, x[0]))
+    if skin_unsure(p) and p['id'] not in TONE_AS_IT_WAS and not player_confirmed(p) and not p.get('save'):     # 1.71.0 (npctone): its skin tone
+        kits += [(k, s) for k, s in p.get('face') or [] if ROLES.get(k) == 'complexion' and k != OWN_TONE[p['who']]]
+    return [list(x) for x in kits]
 
 
 def face_only(p):
@@ -1468,7 +1481,7 @@ for _k in SKIN_OUT:
     _PRESET_KITS.setdefault(_k, 'face')
 # every kit a look puts into the worn record that isn't the character's own: what a restore without the kept copy
 # takes back out of it, and what tells the page the worn record isn't her own any more
-WORN_KITS = CW_LOOK | {k for p in PRESETS.values() if not p.get('cw') for k, _ in p.get('worn') or []} | {
+WORN_KITS = CW_LOOK | set(TONE_CACHE) | {k for p in PRESETS.values() if not p.get('cw') for k, _ in p.get('worn') or []} | {
     k for p in PRESETS.values() if p.get('community') for g in GROUPS for k, _ in p[g] if k not in C.OWN[p['who']]} | (
     PIECE_KITS) | SKIN_OUT | {k for ks in LEGACY.values() for k in ks} | (   # 1.60.0: Kodak's chain; the 1.59.1 Niko Bellic's kits
     NHC.HEAD - {k for w in WHO for k in OWN_LOOK[w]['hair']})
@@ -2929,7 +2942,9 @@ def worn_styles_out(who, kits, p):
 
 def _worn_group(kit):
     """The group of a look's kit in the worn record: any head hair colour there goes with the hair (1.70.0, npchair)."""
-    return 'hair' if head_colour(kit) else _PRESET_KITS.get(kit)
+    if head_colour(kit):
+        return 'hair'
+    return _PRESET_KITS.get(kit) or ('face' if kit in TONE_CACHE else None)   # 1.71.0: a library look's skin tone
 
 
 def worn_for(who, kits, choice):

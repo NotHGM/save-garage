@@ -226,6 +226,7 @@ def build(recs):
                    | set(getattr(L, 'EYE_COLOUR_KITS', ()))                    # 1.66.0 (eyecolour): eye-colour kits
                    | set(L.OWN_COLOUR.values()) | L.NHC.HEAD)                 # 1.70.0 (npchair): hair colours
                   - L.NHC.SHOP                                                # (the game knows the shops' ones)
+                  - set(getattr(L, 'TONE_CACHE', ()))                         # 1.71.0 (npctone): in charlookscachex.py
                   - set(L.CW_CACHE) - set(L.SAVE_CACHE) - set(getattr(L, 'COMMUNITY_CACHE', {})))
     ents, skipped = {}, {}
     for k in kits:

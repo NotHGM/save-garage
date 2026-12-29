@@ -101,7 +101,8 @@ class Data(unittest.TestCase):
 
     def test_complexion(self):
         """Kat and Cassie write Mandy's complexion 14e0819e, as the confirmed Mandy (and Sexyy Red) look does, with no
-        cache entry in either; so does Bailey since 1.70.0 (GitHub #550; her own is 55a08b23, one of Jason's kits)."""
+        cache entry in hers; so does Bailey since 1.70.0 (GitHub #550; her own is 55a08b23, one of Jason's kits). 1.71.0
+        (npctone): these three wear it with its entry, because Vicki's showed that the entry changes what is drawn."""
         cx = lambda pid: [k for k, _ in L.PRESETS[('lucia', pid)]['face'] if L.ROLES.get(k) == 'complexion']   # noqa: E731
         self.assertEqual(cx('mandy'), ['14e0819e'])
         self.assertEqual(cx('kat'), ['14e0819e'])
@@ -110,7 +111,7 @@ class Data(unittest.TestCase):
         self.assertEqual(C.OWN['jason'].get('55a08b23'), 'complexion')
         self.assertNotIn('14e0819e', CW.LOOKS['mandy']['cache'])
         for pid in REPORTED:
-            self.assertFalse([k for k in cx(pid) if k in {x for x, _ in L.PRESETS[('lucia', pid)]['worn']}], pid)
+            self.assertEqual(L.PRESETS[('lucia', pid)]['worn'][-1][0], '14e0819e', pid)
 
     def test_her_own_skin_kept_by_every_look(self):
         """Her upper-body skin and overlays stay with every look, the confirmed ones too (as the working saves keep

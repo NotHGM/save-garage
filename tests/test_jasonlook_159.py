@@ -191,7 +191,8 @@ class Brows(unittest.TestCase):
             self.assertEqual(sorted(k for k in worn if L.ROLES.get(k) == 'brows'), sorted(brows), pid)
             for k in brows:
                 self.assertIn(k, L.ALL_CACHE, (pid, k))
-            roles = [L.ROLES[k] for k in worn if not L.head_colour(k)]      # 1.70.0: a hair colour right behind the hair
+            # (1.70.0: a hair colour right behind the hair; 1.71.0: the skin tone last)
+            roles = [L.ROLES[k] for k in worn if not L.head_colour(k) and L.ROLES[k] != 'complexion']
             self.assertEqual(roles, sorted(roles, key=L.JASON_WORN_ROLES.index), pid)
             n += bool(brows)
         self.assertGreater(n, 700)
