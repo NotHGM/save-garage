@@ -21,7 +21,11 @@ VOL = BY['Chest: volume']
 KIT = {a: k for a, k in VOL['opts']}
 TEXTS = ['Lucia and Jason have the same chest volume.', 'Make Jason’s a little different',
          'The game then shows Lucia’s chest as medium. One player found this on a PS5. A small difference is enough.',
-         'Jason’s chest volume is one step nearer to 0 now. It is written when you save.']
+         'Jason’s chest volume is one step nearer to 0 now. It is written when you save.',
+         'Lucia and Jason have the same amount on some sliders.',
+         'If one of them does nothing on Lucia in the game, this may be why. For the chest volume one player found that a small difference is enough.',
+         'Jason’s sliders are a little different now. It is written when you save.']
+REST = 'Lucia and Jason have the same amount on some sliders.'
 JS = r"""
 const fs = require('node:fs'), vm = require('node:vm');
 const app = fs.readFileSync(process.argv[1], 'utf8');
@@ -45,6 +49,8 @@ const A = ctx.api, out = {}, s = {file: 'f', applied: null};
   out.panel = A.panelBodySliders(s);
   await A.onCharLooks('cl-sl-split', {dataset: {who: 'lucia'}});
   out.staged = JSON.parse(JSON.stringify(D.charLooks || null));
+  await A.onCharLooks('cl-sl-split', {dataset: {who: 'lucia', rest: '1'}});
+  out.rest = JSON.parse(JSON.stringify(D.charLooks || null));
   out.after = A.panelBodySliders(s);
   console.log(JSON.stringify(out));
 })().catch(e => { console.error(e); process.exit(1); });
@@ -59,12 +65,15 @@ class Page(unittest.TestCase):
             b = CL.go(b, 'lucia', shape=pick(Chest_volume=lucia))[0]
         if jason is not None:
             b = CL.go(b, 'jason', shape=pick(Chest_volume=jason))[0]
+        return self.run_page(b), b
+
+    def run_page(self, b):
         with tempfile.TemporaryDirectory() as d:
             f = os.path.join(d, 'read.json')
             pathlib.Path(f).write_text(json.dumps(L.read(b)), 'utf-8')
             r = nodescript.run(['node', '-e', JS, str(ROOT / 'ui' / 'app.js'), f], capture_output=True, text=True, timeout=180)
         self.assertEqual(r.returncode, 0, r.stderr)
-        return json.loads(r.stdout), b
+        return json.loads(r.stdout)
 
     def test_the_same_amount(self):
         for amount, near in ((1.0, 0.9), (-1.0, -0.9)):
@@ -82,6 +91,22 @@ class Page(unittest.TestCase):
             r, _ = self.page(*pair)
             self.assertNotIn(TEXTS[0], r['panel'], pair)
             self.assertIsNone(r['staged'], pair)
+
+
+    def test_the_other_sliders(self):
+        """gisass_ (Discord, Xbox): Jason's sliders all work, Lucia's calves don't. The same way out is offered, with 'may'."""
+        b = CL.save()
+        calf, butt = BY['Weight: calf'], BY['Butt: shape']
+        k = lambda x, a: dict((n, h) for n, h in x['opts'])[a]                        # noqa: E731
+        shape = {calf['id']: k(calf, 1.0), butt['id']: k(butt, 0.1)}
+        for who in ('lucia', 'jason'):
+            b = CL.go(b, who, shape=shape)[0]
+        r = self.run_page(b)
+        self.assertIn(REST, r['panel'])
+        self.assertNotIn(TEXTS[0], r['panel'])
+        self.assertIsNone(r['staged'], 'the chest button leaves them alone')
+        self.assertEqual(r['rest'], {'jason': {'shape': {calf['id']: k(calf, 0.9), butt['id']: k(butt, 0.2)}}, 'lucia': {'shape': shape}})
+        self.assertNotIn(REST, r['after'])
 
 
 class Words(unittest.TestCase):

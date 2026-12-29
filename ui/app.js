@@ -12819,25 +12819,36 @@
   // 1.71.0 (GitHub #625, pedrolara-boop on a PS5): while Lucia and Jason have the same chest volume, the game shows hers
   // as a medium chest, whatever the amount. The amount both have ({kit, amount}, with what is picked), or null
   const CL_VOLUME = 'e52a2d00';
-  function clSameVolume(s) {
-    const R = S.items[s.file]?.charLooks, x = (Array.isArray(R?.sliders) ? R.sliders : []).find(y => y?.id === CL_VOLUME), d = clEdit(draftOf(s.file).charLooks);
+  function clSameShape(s, id) {
+    const R = S.items[s.file]?.charLooks, x = (Array.isArray(R?.sliders) ? R.sliders : []).find(y => y?.id === id), d = clEdit(draftOf(s.file).charLooks);
     if (!x) return null;
-    const kit = who => { const c = R.characters?.[who], p = d[who]; if (!c || c.problem || p?.restore || p?.resetShape || (p?.preset && !(CL_VOLUME in (p.shape || {})))) return ''; return p?.shape?.[CL_VOLUME] ?? ((clNowOf(s, R, who) || c).shape || {})[CL_VOLUME] ?? ''; };
+    const kit = who => { const c = R.characters?.[who], p = d[who]; if (!c || c.problem || p?.restore || p?.resetShape || (p?.preset && !(id in (p.shape || {})))) return ''; return p?.shape?.[id] ?? ((clNowOf(s, R, who) || c).shape || {})[id] ?? ''; };
     const a = kit('lucia'), o = a && a === kit('jason') ? x.opts.find(y => y[1] === a) : null;
-    return o && o[0] ? {kit: a, amount: o[0]} : null;
+    return o && o[0] ? {id, kit: a, amount: o[0]} : null;
   }
+  // the other sliders with the same amount: gisass_'s Lucia (Discord, Xbox) shows nothing of her calves, Jason's work.
+  // Whether it is the same cause nobody has shown, so the page says "may"
+  const clSameRest = s => (S.items[s.file]?.charLooks?.sliders || []).filter(y => y?.id !== CL_VOLUME).map(y => clSameShape(s, y.id)).filter(Boolean);
+  const clSameOf = (s, rest) => (rest ? clSameRest(s) : [clSameShape(s, CL_VOLUME)].filter(Boolean));
   // Jason's one step nearer to 0, and hers written once more: the game can have left it out of one of her looks
-  function clSplitVolume(s) {
-    const same = clSameVolume(s), R = S.items[s.file]?.charLooks, opts = R?.sliders?.find(y => y.id === CL_VOLUME)?.opts || [];
-    if (!same || !wdExp()) return false;
-    const next = opts.filter(o => Math.abs(o[0]) < Math.abs(same.amount) && o[0] * same.amount >= 0).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]))[0], d = draftOf(s.file);
-    if (!next) return false;
+  function clSplitShape(s, rest) {
+    const R = S.items[s.file]?.charLooks, todo = [];
+    if (!wdExp()) return false;
+    for (const x of clSameOf(s, rest)) {
+      const opts = R.sliders.find(y => y.id === x.id).opts.filter(o => o[1] !== x.kit), by = (a, b) => Math.abs(b[0]) - Math.abs(a[0]);
+      const next = opts.filter(o => Math.abs(o[0]) < Math.abs(x.amount) && o[0] * x.amount >= 0).sort(by)[0] || opts.filter(o => o[0] * x.amount > 0).sort(by).at(-1);
+      if (next) todo.push([x.id, next[1], x.kit]);
+    }
+    if (!todo.length) return false;
+    const d = draftOf(s.file);
     d.charLooks = clEdit(d.charLooks);
-    for (const [who, kit] of [['jason', next[1]], ['lucia', same.kit]]) { const {size: _s, ...pk} = d.charLooks[who] || {}; d.charLooks[who] = {...pk, shape: {...(pk.shape || {}), [CL_VOLUME]: kit}}; }
+    for (const [id, his, hers] of todo) for (const [who, kit] of [['jason', his], ['lucia', hers]]) { const {size: _s, ...pk} = d.charLooks[who] || {}; d.charLooks[who] = {...pk, shape: {...(pk.shape || {}), [id]: kit}}; }
     return true;
   }
-  const clVolumeNote = (s, on) => clSameVolume(s) ? `<div class="callout cl-sl-same"><p><b>${esc('Lucia and Jason have the same chest volume.')}</b> ${esc('The game then shows Lucia’s chest as medium. One player found this on a PS5. A small difference is enough.')}</p>
-      <button type="button" class="btn small" data-act="cl-sl-split" data-who="${S.wd.who === 'jason' ? 'jason' : 'lucia'}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Make Jason’s a little different')}</span></button></div>` : '';
+  const clVolumeNote = (s, on) => [[false, 'Lucia and Jason have the same chest volume.', 'The game then shows Lucia’s chest as medium. One player found this on a PS5. A small difference is enough.'],
+    [true, 'Lucia and Jason have the same amount on some sliders.', 'If one of them does nothing on Lucia in the game, this may be why. For the chest volume one player found that a small difference is enough.']]
+    .map(([rest, head, text]) => (clSameOf(s, rest).length ? `<div class="callout cl-sl-same"><p><b>${esc(head)}</b> ${esc(text)}</p>
+      <button type="button" class="btn small" data-act="cl-sl-split" ${rest ? 'data-rest="1" ' : ''}data-who="${S.wd.who === 'jason' ? 'jason' : 'lucia'}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Make Jason’s a little different')}</span></button></div>` : '')).join('');
   // full (1.62.0, the Body sliders section): the sliders always open, and the body code's box at the top of the section
   // (bsCode) instead of in the card
   function clSliders(s, who, R, c, pick, on, full) {
@@ -13033,8 +13044,9 @@
       if (!clCount(d.charLooks)) delete d.charLooks;
     }
     else if (a === 'cl-sl-split') {                          // 1.71.0: the same chest volume (GitHub #625)
-      if (!clSplitVolume(s)) return;
-      toast(T('Jason’s chest volume is one step nearer to 0 now. It is written when you save.'), 'ok');
+      const rest = !!b.dataset.rest;
+      if (!clSplitShape(s, rest)) return;
+      toast(T(rest ? 'Jason’s sliders are a little different now. It is written when you save.' : 'Jason’s chest volume is one step nearer to 0 now. It is written when you save.'), 'ok');
     }
     else if (a === 'cl-sl-reset') {                          // resetsliders-164: every body-slider control back to the character's default
       if (!wdExp()) return;                                  // a write: Experimental options on
