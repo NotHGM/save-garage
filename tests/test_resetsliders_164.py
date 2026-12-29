@@ -234,8 +234,8 @@ const A = ctx.api, out = {}, s = {file: 'f', applied: null};
         self.assertEqual(r['staged'], {'lucia': {'resetShape': True}})
         self.assertEqual(r['edit'], {'lucia': {'resetShape': True}})
         self.assertEqual(r['bs'], 1)
-        self.assertEqual(r['review'], [{'label': 'Lucia: Reset to default', 'plain': 'Experimental, tested on PS5 by players'}])
-        self.assertEqual(r['sent'], {'label': 'Lucia: Reset to default', 'value': 'Experimental, tested on PS5 by players'})
+        self.assertEqual(r['review'], [{'label': 'Lucia: Reset to default', 'plain': 'Experimental, tested on PS5 and Xbox by players'}])
+        self.assertEqual(r['sent'], {'label': 'Lucia: Reset to default', 'value': 'Experimental, tested on PS5 and Xbox by players'})
 
 
 if __name__ == '__main__':

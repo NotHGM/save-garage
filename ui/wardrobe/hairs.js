@@ -105,7 +105,7 @@ export function create(ctx) {
     const all = colours(view.cols, view, t), page = all.slice(0, view.cshown), sel = all.find(c => c.id === view.col);
     if (sel && !page.includes(sel)) page.unshift(sel);
     const one = (id, name, d, own) => `<button type="button" class="wdx-hs-col" data-wdx-hs-col="${esc(id)}" aria-pressed="${id === view.col}" tabindex="${id === view.col ? 0 : -1}">${d}<span class="wdx-hs-cn"${own ? '' : ' data-no-i18n'}>${esc(name)}</span></button>`;
-    return one('', who() === 'jason' ? 'His colour now' : 'Her colour now', `<span class="wdx-hs-dot is-now" aria-hidden="true">${icon('restore')}</span>`, true)
+    return one('', who() === 'jason' ? 'His colour now' : 'Her colour now', `<span class="wdx-hs-dot wdx-hs-now" aria-hidden="true">${icon('restore')}</span>`, true)
       + page.map(c => one(c.id, c.name, dot(c), c.own)).join('') + (all.length ? '' : '<p class="wdx-lt-muted wdx-hs-none">Nothing matches that search.</p>')
       + (all.length > view.cshown ? `<button type="button" class="btn small quiet wdx-hs-more" data-wdx-hs-more>${`Show more (${all.length - view.cshown} left)`}</button>` : '');
   }

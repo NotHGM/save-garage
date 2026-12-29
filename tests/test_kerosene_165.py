@@ -79,7 +79,7 @@ class Parse(unittest.TestCase):
                 '=C8679107:2F4A4518,=C275D7B4:AF401FA6,=213712D7:83BC550A,=72C83830:BB5A1E47')
         store = {}
         got, = A.add(store, 'lucia', line)
-        self.assertEqual([d for d in got['dropped'] if d['reason'] == 'tattoo'], [{'kit': '7b8d470f', 'reason': 'tattoo'}])
+        self.assertEqual([d for d in got['dropped'] if d['kit'] == '7b8d470f'], [{'kit': '7b8d470f', 'reason': 'skin'}])   # 1.71.0: a blush
         self.assertIsNone(L.group_of('lucia', '7b8d470f'))
         b, pid = CL.save(), got['preset']['id']
         own = L.read(b)['characters']['lucia']['own']
@@ -177,7 +177,7 @@ class LineFormat(unittest.TestCase):
         p, dropped = A.build('lucia', txt, None)
         r = {d['kit']: d['reason'] for d in dropped}
         self.assertEqual({k: r[k] for k in kits[2:8]}, {'8c02b42b': 'cloth', 'd5fa9be3': 'cloth', '85324af2': 'cloth',
-                                                        '9fe0e615': 'tattoo', 'e3acef9d': 'tattoo', '364af7b3': 'skin'})
+                                                        '9fe0e615': 'skin', 'e3acef9d': 'skin', '364af7b3': 'skin'})   # 1.71.0: an eyeliner and a lipstick
         self.assertEqual(r[UNKNOWN], 'unknown')
         with mock.patch.object(A.npckitkinds, 'kind', return_value=None):
             q, plain = A.build('lucia', txt, None)

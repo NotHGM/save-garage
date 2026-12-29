@@ -550,6 +550,7 @@ import garmentdata
 import guns
 import hairdata
 import hairkits
+import makeuppieces
 import items
 import money
 import nikolookdata as NK
@@ -2793,9 +2794,17 @@ FIT_ROLES = ('tattoo', 'overlay', 'complexion', 'decal', None, 'bodydecal', 'hai
 # 25 and 26 Dec 2026, with pictures). Their entries make room for the clothes of saved outfits (outfitdrawing.py).
 FIT_SPARE = frozenset({'b6eb5ca8', 'a18db6f1', 'c4f3abea', 'ce4dee0e', 'd7ecebfc'})
 
+# 1.71.0 (GitHub #488: "makeup doesn't even appear"): what the notes above call Mandy's body decal, d7ecebfc, is the
+# eyeliner of her and Vicki's make-up (wardrobe category makeupeyeliner; its picture is black lines on the eyelids and
+# nothing else), and a18db6f1 is the eyeshadow. The eyeliner stood behind the body marks and got no place in any save.
+# The parts of a make-up go in before the marks of the body now, as they are on the face everybody looks at.
+MAKEUP_KINDS = frozenset({'lips', 'liner', 'shadow', 'blush'})
+
 
 def _fit_key(kit):
     role = ROLES.get(kit)
+    if role is None and makeuppieces.KIND.get(kit) in MAKEUP_KINDS:
+        return FIT_ROLES.index(None) - 0.5, kit
     if kit in MAKEUP_DECALS or kit in BODY_DECALS:
         return FIT_ROLES.index('haircolour') - 0.5, kit
     if head_colour(kit):                                   # 1.70.0 (npchair): the game knows only the shops' colours

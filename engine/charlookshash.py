@@ -85,6 +85,7 @@ import garmentdata
 import items
 import hairkits
 import kitbodies
+import makeuppieces
 import makeups
 import skintones
 import storyhair as SH
@@ -200,6 +201,9 @@ def known(who, kit):
         return {'parts': [NA.part_of(kit)], 'what': NA.part_of(kit), 'body': ['lucia']}
     if kit in makeups.KITS:                    # 1.70.0: a whole make-up (a look can list one as a tattoo)
         return {'parts': ['overlay'], 'what': 'overlay', 'body': ['lucia']}
+    mk = makeuppieces.KIND.get(kit)            # 1.71.0: lips, eyeliner, eyeshadow, blush, a softer make-up, a face tattoo
+    if mk:                                     # (some looks list one as a tattoo, so that part stays right as well)
+        return {'parts': ['overlay', 'tattoo'], 'what': 'overlay', 'body': [] if mk == 'tattoo' else ['lucia']}
     h = int(kit, 16)
     parts, what, body = set(), None, set()
     roles = set()
@@ -596,13 +600,20 @@ def _restate(kits, kit, e):
     return [(k, st) if k == kit and st else (k, v) for k, v in kits] if st else kits
 
 
+def _makeup(kit):
+    """The kind of a make-up piece the game draws one of ('look', 'lips', 'liner', 'shadow', 'blush'), or None."""
+    kind = 'look' if kit in makeups.KITS else makeuppieces.KIND.get(kit)
+    return None if kind == 'tattoo' else kind
+
+
 def _put(who, kits, e, hashes, worn=False):
     """The kits with one custom entry put in (look record, or worn record with worn=True). A kit of the player's own
     isn't worn (as no preset wears one, and no game-written save does): in the worn record it only takes out what it
     replaces."""
     part, kit = e['part'], e['kit']
-    if part == 'overlay' and kit in makeups.KITS:  # 1.70.0: the game draws one make-up, so it takes the other's place
-        kits = [x for x in kits if x[0] == kit or x[0] not in makeups.KITS]
+    kind = _makeup(kit) if part in ADD_PARTS else None
+    if kind:                                       # 1.70.0: the game draws one of a kind, so it takes the other's place
+        kits = [x for x in kits if x[0] == kit or _makeup(x[0]) != kind]
     have = [k for k, _ in kits]
     mine = worn and kit in C.OWN[who] and part != 'haircolour'
     if part in ADD_PARTS:

@@ -35,6 +35,7 @@ import charlooks as L
 import charlookshash as H
 import featurelib as fl
 import items
+import makeuppieces
 import npcpiecedata
 import outfits as O
 
@@ -140,7 +141,8 @@ def _plan(t, who, first=(), had=(), own=None):
         end -= 1                                             # the first zone's empty places after the last entry there
     room = [i for i in range(L.CACHE_A, L.CACHE_A + L.CACHE_B) if entries[i] == L.EMPTY_ENTRY] + list(range(end, L.CACHE_A))
     room += [i for i in range(end) if garment(ids[i]) and ids[i] not in held and entries[i] == L.CUSTOM_CACHE[ids[i]]]
-    room += [i for i in range(L.CACHE_A + L.CACHE_B - 1, -1, -1) if ids[i] in L.FIT_SPARE and entries[i] == L.ALL_CACHE.get(ids[i])]
+    spare = [i for i in range(L.CACHE_A + L.CACHE_B - 1, -1, -1) if ids[i] in L.FIT_SPARE and entries[i] == L.ALL_CACHE.get(ids[i])]
+    room += sorted(spare, key=lambda i: makeuppieces.KIND.get(ids[i]) in L.MAKEUP_KINDS)      # the marks of the body before her make-up
     big = sum(k in worn or not small(k) for k in need)        # these come first in need; a small piece's entry makes room
     if big > len(room):                                       # for them (the last outfit's first), and is reported as left out
         give = [i for i in [*range(end), *range(L.CACHE_A, L.CACHE_A + L.CACHE_B)] if garment(ids[i]) and small(ids[i]) and i not in room and ids[i] not in worn

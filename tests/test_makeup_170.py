@@ -39,8 +39,15 @@ STRINGS = [
 
 def js_list():
     s = (WD / 'makeup-list.js').read_text('utf-8')
-    a, b = re.findall(r'freeze\(\[(.*?)\]\)', s, re.S)[:2]
-    return re.findall(r"'([0-9a-f]{8})'", a), re.findall(r"'([0-9a-f]{8})'", b)
+    ids = lambda name: re.findall(r'\b[0-9a-f]{8}\b', re.search(name + r'[ :=]+(?:Object\.freeze|list)\((.*?)\)', s, re.S)[1])  # noqa: E731
+    return ids('look'), ids('SALON')
+
+
+def pieces():
+    """1.71.0: every piece the panel shows, {kind: ids}."""
+    s = (WD / 'makeup-list.js').read_text('utf-8')
+    s = s[s.index('PIECES'):s.index('MAKEUPS')]
+    return {k: re.findall(r'\b[0-9a-f]{8}\b', b) for k, b in re.findall(r'^  (\w+): list\((.*?)\),?$', s, re.S | re.M)}
 
 
 def webp(p):
@@ -66,7 +73,8 @@ class Lists(unittest.TestCase):
     def test_same_kits(self):
         ks, salon = js_list()
         self.assertEqual(len(ks), len(set(ks)))
-        self.assertEqual(set(ks), set(makeups.KITS))
+        self.assertLessEqual(set(makeups.KITS), set(ks))       # 1.71.0: with the three camouflage ones
+        self.assertEqual(set(ks) - set(makeups.KITS), {'789290fc', '860e5f28', '9f36917c'})
         self.assertLessEqual(set(salon), set(ks))
 
     def test_every_kit_is_a_make_up_with_drawing_data(self):
@@ -78,14 +86,15 @@ class Lists(unittest.TestCase):
             self.assertEqual(AH.where_of(k)['category'], makeups.CATEGORY)
 
     def test_pictures(self):
-        ks, _ = js_list()
+        ps = pieces()
+        ks = [k for l in ps.values() for k in l]
         for k in ks:
-            w, h, alpha = webp(ART / f'{k}.webp')
-            self.assertEqual((w, h, alpha), (896, 896, True), k)
+            n = 640 if k in ps['tattoo'] else 896
+            self.assertEqual(webp(ART / f'{k}.webp'), (n, n, True), k)
             self.assertEqual(webp(ART / 't' / f'{k}.webp')[:2], (160, 160), k)
         self.assertEqual(webp(ART / 't' / 'none.webp')[:2], (160, 160))
         self.assertEqual({p.stem for p in ART.glob('*.webp')}, set(ks), 'no picture without a card')
-        self.assertLess(sum(p.stat().st_size for p in ART.rglob('*.webp')), 12 << 20)
+        self.assertLess(sum(p.stat().st_size for p in ART.rglob('*.webp')), 15 << 20)
 
 
 class InTheLook(unittest.TestCase):
@@ -141,8 +150,8 @@ await m.click({dataset: {wdxMkAdd: ''}}, null); out.picked = m.html();
 await m.click({dataset: {wdxMkOut: ''}}, null);
 await m.show('nonsense'); out.none = m.kit(); out.used = used; out.shown = shown;
 console.log(JSON.stringify(out));''' % tuple(json.dumps((WD / f).as_uri()) for f in ('makeup.js', 'makeup-list.js')))
-        n = len(makeups.KITS)
-        self.assertEqual(out['empty'].count('data-wdx-mk="'), n + 1)
+        n = 77 + 212                               # 1.71.0: with their softer strengths
+        self.assertEqual(out['empty'].count('data-wdx-mk="'), 77 + 1)
         self.assertIn('Pick a make-up to see it on Lucia’s face.', out['empty'])
         self.assertIn('data-wdx-mk-add', out['off'])           # 1.71.0: pressed with the options off, it asks once by itself
         self.assertNotIn('data-wdx-mk-exp', out['off'])
@@ -165,7 +174,7 @@ class OnThePage(unittest.TestCase):
         self.assertIn('ctx.setQuality = choice =>', (WD / 'index.js').read_text('utf-8'))
 
     def test_staged_through_custom_hash(self):
-        self.assertIn("makeupUse: (kit, all) => onCharLooks('cl-ah-add'", APP)
+        self.assertIn("makeupUse: (kit, all, tattoo) => onCharLooks('cl-ah-add'", APP)
         self.assertIn("y.part === (b.ahMakeup ? 'overlay' : 'piece')", APP)
 
     def test_every_word_in_every_language(self):

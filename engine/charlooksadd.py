@@ -65,6 +65,7 @@ from pathlib import Path
 
 import charlooks as L
 import featurelib as fl
+import makeuppieces
 import npckitkinds
 
 MAX = 64                                                   # added looks kept (1.69.0; 16 for one session before)
@@ -253,7 +254,8 @@ def classify(who, items):
     groups = {g: [] for g in L.GROUPS}
     unknown, outfit, skin, tattoo = [], [], [], []
     for kit, state in items:
-        if _role(who, kit) in SKIN_NOT_WRITTEN:
+        # 1.71.0: a lipstick or an eyeliner that some look of ours holds in a group of its own stays in every look
+        if _role(who, kit) in SKIN_NOT_WRITTEN and not (kit in makeuppieces.KIND and L.group_of(who, kit)):
             skin.append([kit, state])
             continue
         g = group_of(who, kit)

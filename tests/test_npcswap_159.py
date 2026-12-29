@@ -382,7 +382,7 @@ class Wiring(unittest.TestCase):
     def test_old_places_lead_here(self):
         self.assertIn("if (place === 'charlooks' || place === 'modelswap') nsOpen(who, place === 'modelswap');", APP)   # nw3GoTo (the new Wardrobe)
         self.assertIn("if (a === 'pa-open') nsOpen('lucia');", APP)
-        self.assertIn('nsLink(who) + warn', APP)                                    # Barber & salon's Character looks
+        self.assertIn('</div>${nsLink(who)}${wdLooksFold(s, who)}`', APP)           # Barber & salon
         self.assertNotIn('clPromo', APP)                    # 1.71.0: no second advert for it on Clothes and outfits (it has its own tab)
         mc = block('  function mcBlock(s, who) {', '\n  }\n')
         self.assertIn('${mcModelSwap(s, R, st)}', mc)

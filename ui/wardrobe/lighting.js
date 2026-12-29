@@ -522,7 +522,7 @@ export function create(ctx = {}) {
   }
   function onInput(e) {
     const t = e.target;
-    if (open === 'hair' && hsMod?.input(e, ui.querySelector('[data-wdx-lt-pop]'))) return;
+    if (isFace(open) && faceMod()?.input(e, ui.querySelector('[data-wdx-lt-pop]'))) return;
     if (t.matches?.('[data-wdx-lt-k]')) {
       const i = Number(t.closest('[data-wdx-lt-i]')?.dataset.wdxLtI), k = t.dataset.wdxLtK;
       updateLight(i, {[k]: k === 'colour' ? t.value : Number(t.value)});
@@ -796,7 +796,7 @@ export function create(ctx = {}) {
     offs.push(bus.on('hairs:open', () => openHairs()));
     offs.push(bus.on('char:change', () => { if (open === 'hair') openHairs(); }));       // the other character's hairstyles
     // the make-up of the save (or the one picked for it) on her face from the start
-    offs.push(bus.on('viewer:ready', () => { const x = mkMod ? null : ctx.host?.makeupNow?.(); if (x && (x.staged || x.saved)) loadMakeup().then(m => { if (m && !disposed && !m.kit()) m.start(); }); }));
+    offs.push(bus.on('viewer:ready', () => { const x = mkMod ? null : ctx.host?.makeupNow?.(); if (x && (x.staged?.length || x.saved?.length)) loadMakeup().then(m => { if (m && !disposed && !m.kit()) m.start(); }); }));
   }
   return {mount, apply, backdrop, addLight, updateLight, removeLight, openPhoto, closePhoto, capture, dispose, stage, state: cur};
 }

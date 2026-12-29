@@ -46,7 +46,7 @@ class InTheTwentyThree(unittest.TestCase):
         out = go(MS.save(), preset='vicki', parts=PARTS)
         self.assertLessEqual(DROPPED | {'103632d5', '3f39c350'}, set(ids(out)[:L.CACHE_N]))
         out = go(MS.save(), preset='vicki')                          # with her clothes, her hair colour and her skin tone:
-        self.assertLessEqual(DROPPED - {'d7ecebfc'} | {'2ad6cf0d', SKIN}, set(ids(out)[:L.CACHE_N]))   # Mandy's mark is out
+        self.assertLessEqual(DROPPED - {'ce4dee0e'} | {'2ad6cf0d', SKIN}, set(ids(out)[:L.CACHE_N]))   # one mark is out; 1.71.0: not her eyeliner
 
     def test_her_skin_tone_is_inside(self):
         """1.71.0 (the owner's PC, 29 Dec 2026: "she looks sun burnt"): 1.70.0 left the skin tone past the 23."""

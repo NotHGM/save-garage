@@ -101,6 +101,15 @@
 .wdx .wdx-mk-c[aria-pressed="true"] .wdx-mk-n::before { content: "\2713"; margin-inline-end: .3rem; }
 .wdx .wdx-mk-s { position: absolute; inset-block-start: 5px; inset-inline-start: 5px; padding: 2px 6px; border-radius: var(--sg-radius-pill); background: rgb(8 6 24 / .78); color: #fff; font-size: .68rem; }
 .wdx .wdx-mk-s + .wdx-mk-s { inset-block-start: 28px; }
+.wdx .wdx-mk.wdx-mk6 { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.wdx .wdx-hs-parts.wdx-mk-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wdx .wdx-hs-parts.wdx-mk-kinds button { position: relative; padding-inline: .35rem; font-size: .8125rem; line-height: 1.15; }
+.wdx .wdx-mk-dot { position: absolute; inset-block-start: 4px; inset-inline-end: 5px; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--sg-accent-solid); }
+.wdx .wdx-mk-str { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.2em; align-items: center; gap: var(--sg-space-2); min-block-size: 36px; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.wdx .wdx-mk-str input { inline-size: 100%; accent-color: var(--sg-accent-solid); }
+.wdx .wdx-mk-say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sg-space-2); }
+.wdx .wdx-mk-say select { min-block-size: 40px; padding-inline: .6rem; border: 1px solid var(--sg-line-control); border-radius: var(--sg-radius-sm); background: var(--sg-surface-sunken); color: var(--sg-text-1); font: inherit; font-size: var(--sg-text-small); }
+.wdx .wdx-mk-str output { text-align: end; font-variant-numeric: tabular-nums; color: var(--sg-text-1); }
 /* 1.70.0: Hairstyles (hairs.js), in Make-up's shape: the person's face, the style's words, its colours as dots */
 .wdx .wdx-mk.wdx-hs { grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .wdx .wdx-hs-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; border-radius: var(--sg-radius-sm); background: var(--sg-surface-sunken); }
@@ -112,8 +121,8 @@
 .wdx .wdx-hs-col:hover { background: var(--sg-surface-3); }
 .wdx .wdx-hs-col[aria-pressed="true"] { border-color: var(--sg-text-1); background: var(--sg-surface-3); }
 .wdx .wdx-hs-col .wdx-hs-dot { flex: none; inline-size: 1.75rem; block-size: 1.75rem; }
-.wdx .wdx-hs-dot.is-now { display: grid; place-items: center; }
-.wdx .wdx-hs-dot.is-now .icon { inline-size: 1rem; block-size: 1rem; }
+.wdx .wdx-hs-now { display: grid; place-items: center; }
+.wdx .wdx-hs-now .icon { inline-size: 1rem; block-size: 1rem; }
 .wdx .wdx-hs-own { display: flex; align-items: center; gap: .5rem; }
 .wdx .wdx-hs-cn { min-inline-size: 0; overflow-wrap: anywhere; }
 .wdx .wdx-hs-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sg-space-2); }
@@ -194,11 +203,13 @@
 /* a stage with no room beside the panel (a phone, both side panels open; lighting.js makeRoom says so): the pictures in
    one row along the floor, the face above them */
 .wdx .wdx-lt-pop[data-wdx-strip="true"] { align-self: end; inline-size: var(--wdx-strip, calc(100cqi - 1rem)); max-inline-size: none; padding-block-end: var(--sg-space-2); }
-.wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk > .wdx-lt-muted { display: none; }
+.wdx .wdx-lt-pop[data-wdx-strip="true"] :is(.wdx-mk > .wdx-lt-muted, .wdx-mk-say > .wdx-lt-muted) { display: none; }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-grid { display: flex; }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-grid.wdx-hs-cols { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-columns: 148px; }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-cols .wdx-hs-more { grid-column: auto; order: 1; }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-parts { max-inline-size: 22rem; }
+.wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-kinds { display: flex; max-inline-size: none; overflow-x: auto; scrollbar-width: none; }
+.wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-kinds button { flex: none; padding-inline: .7rem; white-space: nowrap; }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-c { flex: 0 0 80px; }
 .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-foot { gap: 2px; }
 @container wdx-booth (max-height: 480px) {
@@ -222,4 +233,16 @@
   .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-tools { grid-template-columns: minmax(0, 1fr); }
   .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-tools :is(input, [data-wdx-hs-f="long"]) { display: none; }
   .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-parts button { padding-inline: .3rem; font-size: .84rem; }
+  /* the make-up's kinds, small, with the tattoos' place beside them, and the strength in the row of the button */
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; gap: 6px; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 > :is(.wdx-mk-grid, .wdx-mk-foot) { grid-column: 1 / -1; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 > .wdx-mk-say:not(:has(select)) { display: none; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 > .wdx-mk-kinds:has(+ .wdx-mk-say > select) { grid-column: 1; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 > .wdx-mk-kinds { grid-column: 1 / -1; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 .wdx-mk-grid { scrollbar-width: none; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 .wdx-mk-c { flex-basis: 58px; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 .wdx-mk-c:first-child { flex-basis: 58px; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 .wdx-mk-c:first-child img { aspect-ratio: 1.1; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 .wdx-mk-n { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk6 .wdx-mk-str { min-block-size: 28px; }
 }

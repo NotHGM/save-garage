@@ -354,7 +354,7 @@ export function create(ctx = {}) {
     const {THREE, S, H} = P;
     hairShared = H.sharedUniforms(THREE);
     faceU = P.L.faceUniforms(THREE);
-    if (mk.id) makeup(mk.id, {url: mk.url});
+    if (mk.id) makeup(mk.id, {url: mk.url, layers: mk.layers});
     slicer = S.createSlicer({budget: 8});
     cache ||= new S.ByteLRU(S.CACHE_BYTES[quality === 'hdp' ? 'hd' : quality] || S.CACHE_BYTES.web, {onEvict: e => freeTemplate(e)});
     queue ||= S.createQueue({fetch: (src, o) => P.V.fetchModel(src, o)});
@@ -1911,18 +1911,30 @@ export function create(ctx = {}) {
   // game's women share one face layout, so it fits another character's face on Lucia too. Answers whether it shows
   const faceOk = () => who === 'lucia' && !!base;
   function syncFace() { if (faceU) faceU.sgMakeupOn.value = mk.tex && mk.id && faceOk() ? 1 : 0; }
-  async function makeup(id, {url = ''} = {}) {
-    const job = ++mk.job;
-    mk.id = id || ''; mk.url = url;
+  // 1.71.0: layers [{url, alpha}], the lowest first (lips over eyeshadow, each as strong as picked), as one picture
+  const mkPic = async url => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`makeup ${res.status}`);
+    return createImageBitmap(await res.blob(), {premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
+  };
+  function mkJoin(pics, layers) {
+    if (pics.length === 1 && (layers[0].alpha ?? 1) >= 1) return pics[0];
+    const c = document.createElement('canvas');
+    c.width = c.height = Math.max(...pics.map(p => p.width));
+    const g = c.getContext('2d');
+    pics.forEach((p, i) => { g.globalAlpha = Math.max(0, Math.min(1, layers[i].alpha ?? 1)); g.drawImage(p, 0, 0, c.width, c.height); p.close?.(); });
+    return c;
+  }
+  async function makeup(id, {url = '', layers = null} = {}) {
+    const job = ++mk.job, list = layers?.length ? layers : url ? [{url, alpha: 1}] : [];
+    mk.id = id || ''; mk.url = url; mk.layers = layers;
     let tex = null;
-    if (id && url && M && faceU) {
+    if (id && list.length && M && faceU) {
       const {THREE} = M;
       try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`makeup ${res.status}`);
-        const bmp = await createImageBitmap(await res.blob(), {premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
-        if (job !== mk.job || disposed) { bmp.close?.(); return false; }
-        tex = new THREE.Texture(bmp);
+        const pics = await Promise.all(list.map(x => mkPic(x.url)));
+        if (job !== mk.job || disposed) { for (const p of pics) p.close?.(); return false; }
+        tex = new THREE.Texture(mkJoin(pics, list));
         tex.flipY = false; tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;
         tex.needsUpdate = true;
       } catch (e) {

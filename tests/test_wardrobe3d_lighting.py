@@ -256,7 +256,7 @@ class Files(unittest.TestCase):
         self.assertNotIn(EM, css)
         body = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
         for sel in re.findall(r'(?m)^([^@{}\n][^{}]*)\{', body):
-            for part in sel.split(','):
+            for part in re.sub(r'\([^()]*\)', '', sel).split(','):            # not the commas inside :is(...)
                 part = part.strip()
                 if part and not part[0].isdigit() and part not in ('from', 'to'):
                     self.assertTrue(part.startswith('.wdx') or part.startswith('[dir="rtl"] .wdx'), part)
