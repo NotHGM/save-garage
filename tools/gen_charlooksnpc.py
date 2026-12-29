@@ -132,7 +132,7 @@ HAIR_TYPES = {'afro': 'afro', 'afropuff': 'afro puffs', 'bob': 'bob', 'boxbraid'
               'buzzcut': 'buzz cut', 'cornrows': 'cornrows', 'dreadlocks': 'locs', 'fingerwave': 'finger waves',
               'fohawk': 'faux hawk', 'halfbun': 'half bun', 'knot': 'knot', 'lob': 'lob', 'mullet': 'mullet',
               'ponytail': 'ponytail', 'quiff': 'quiff', 'frenchbraid': 'French braids', 'flattop': 'flat top',
-              'eartuck': 'hair behind the ears'}
+              'eartuck': 'hair behind the ears', 'topknot': 'top knot'}
 HAIR_MODEL = re.compile(r'hair([a-z]+)_[a-z]{2}\d_\d{3}_([a-z]+)_')
 # 1.63.0 (s4shair): hair_name() reads a hairstyle's name off the game's internal hair-model name (its type and texture
 # word), which for the San4San (gang 's4s') and PTT Youngin$ gangs is misleading, so a community member (Sanfos) went
@@ -591,6 +591,15 @@ def hair_name(drawable):
     return s[:1].upper() + s[1:]
 
 
+def hair_label(h, who):
+    """The same for the hair kit h, from the name its own entry points to (npchairs.KINDS), or None. The name an outfit
+    lists for a kit is often another hair's: a "Wavy flow" was straight and a "Straight bob" short and curly in the game
+    (GitHub #824), 58 of the 160 looks named after their hair in 1.70.0."""
+    import npchairs
+    kind = npchairs.of(who).get(h)
+    return hair_name('hair%s_mr1_000_%s_' % kind[:2]) if kind else None
+
+
 def outfit_with(vs, kinds, hair):
     """The garments of the first listed outfit wearing `hair` (as gen_charlooks.outfit gives the first's)."""
     v = next(v for v in vs if v.get('listed') and any(it['item'] == hair for it in v['items']))
@@ -798,7 +807,7 @@ def build(a):
             trial = {'who': base['who'], **look, '_heads': base['_heads']}
             if not apart(trial, presets, own[base['who']]):
                 continue
-            base_label = HAIR_NAMES.get(h) or hair_name(drawable)  # Sanfos's real name for s4s/ptt hairstyles, else auto
+            base_label = HAIR_NAMES.get(h) or hair_label(h, base['who']) or hair_name(drawable)  # Sanfos's real name for s4s/ptt hairstyles, else auto
             label = base_label
             k = 2
             while label.lower() in said:
