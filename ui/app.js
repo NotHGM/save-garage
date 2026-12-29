@@ -28213,6 +28213,7 @@
         <li>If a character is stuck after you switch, load the save again. That fixed it for the player who had it.</li>
         <li>Don’t leave money in the bedroom stash there. One player lost it when switching characters.</li>
         <li>Some players report that Lucia no longer does things on her own around the homes, and that the Workout Wear and Swimwear outfits can’t be changed in the wardrobe anymore.</li>
+        <li>Two players couldn’t call the other character to meet up after it.</li>
         <li>One PS5 player also reports that the character you aren’t playing only follows you around inside the homes, and that the love scenes there don’t start.</li>
         <li>It closes a step of Chapter 5 that the game keeps open. If a game update adds more story, it may not start on this save.</li>
         <li>Only the save from before this edit brings the old state back, so keep that download.</li></ul>` : ''}

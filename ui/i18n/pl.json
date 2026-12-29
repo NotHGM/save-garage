@@ -13030,5 +13030,6 @@
 "A character can only own so many things, so this is normal in a save with a lot in it.": "Postać może mieć tylko ograniczoną liczbę rzeczy, więc przy pełnym zapisie to normalne.",
 "Nothing is broken.": "Nic się nie zepsuło.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "To kod całej postaci. Wklej go w Zamiana na NPC, w części Dodaj postać.",
-"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Otwiera Dodaj postać z kodem w polu. Nic się nie zmieni, dopóki jej nie dodasz, nie wybierzesz i nie zapiszesz zmian."
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Otwiera Dodaj postać z kodem w polu. Nic się nie zmieni, dopóki jej nie dodasz, nie wybierzesz i nie zapiszesz zmian.",
+"Two players couldn’t call the other character to meet up after it.": "Dwóch graczy nie mogło potem zadzwonić do drugiej postaci, żeby się spotkać."
 }

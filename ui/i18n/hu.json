@@ -13030,5 +13030,6 @@
 "A character can only own so many things, so this is normal in a save with a lot in it.": "Egy karakternek csak korlátozott számú holmija lehet, ezért ez egy tele mentésnél normális.",
 "Nothing is broken.": "Semmi sem romlott el.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Ez egy teljes karakter kódja. Az NPC-csere oldalon, a Karakter hozzáadása résznél a helye.",
-"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Megnyitja a Karakter hozzáadása részt, a kód már a mezőben van. Semmi sem változik, amíg hozzá nem adod, ki nem választod és el nem mented a módosításaidat."
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Megnyitja a Karakter hozzáadása részt, a kód már a mezőben van. Semmi sem változik, amíg hozzá nem adod, ki nem választod és el nem mented a módosításaidat.",
+"Two players couldn’t call the other character to meet up after it.": "Két játékos ezután nem tudta találkozóra hívni a másik karaktert."
 }

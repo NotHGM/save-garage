@@ -13030,5 +13030,6 @@
 "A character can only own so many things, so this is normal in a save with a lot in it.": "캐릭터가 가질 수 있는 물건 수에는 한계가 있어서, 물건이 많은 저장에서는 정상이에요.",
 "Nothing is broken.": "고장 난 것은 없어요.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "캐릭터 전체의 코드예요. NPC 교체의 캐릭터 추가에 넣으세요.",
-"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "코드를 칸에 넣은 채로 캐릭터 추가를 열어요. 추가하고 고른 뒤 편집을 저장하기 전에는 아무것도 바뀌지 않아요."
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "코드를 칸에 넣은 채로 캐릭터 추가를 열어요. 추가하고 고른 뒤 편집을 저장하기 전에는 아무것도 바뀌지 않아요.",
+"Two players couldn’t call the other character to meet up after it.": "플레이어 두 명은 그 뒤로 다른 캐릭터를 불러 만날 수 없었어요."
 }

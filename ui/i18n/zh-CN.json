@@ -13033,5 +13033,6 @@
 "A character can only own so many things, so this is normal in a save with a lot in it.": "一个角色能拥有的物品数量有限，所以在东西很多的存档里这很正常。",
 "Nothing is broken.": "没有任何损坏。",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "这是整个角色的代码。请放到“NPC 换装”里的“添加角色”。",
-"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "打开“添加角色”，代码已填在框里。在你添加、选中并保存编辑之前，什么都不会改变。"
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "打开“添加角色”，代码已填在框里。在你添加、选中并保存编辑之前，什么都不会改变。",
+"Two players couldn’t call the other character to meet up after it.": "有两位玩家之后无法再打电话叫另一个角色来会合。"
 }

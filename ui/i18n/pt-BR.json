@@ -13030,5 +13030,6 @@
 "A character can only own so many things, so this is normal in a save with a lot in it.": "Um personagem só pode ter uma certa quantidade de coisas, então isso é normal em um save com muita coisa.",
 "Nothing is broken.": "Nada está quebrado.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Esse é o código de um personagem inteiro. Ele vai em Troca de NPC, em Adicionar um personagem.",
-"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Abre Adicionar um personagem com o código na caixa. Nada muda até você adicionar, escolher e salvar suas edições."
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Abre Adicionar um personagem com o código na caixa. Nada muda até você adicionar, escolher e salvar suas edições.",
+"Two players couldn’t call the other character to meet up after it.": "Dois jogadores não conseguiram mais chamar o outro personagem para se encontrar depois disso."
 }

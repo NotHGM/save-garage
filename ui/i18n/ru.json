@@ -13030,5 +13030,6 @@
 "A character can only own so many things, so this is normal in a save with a lot in it.": "Персонаж может иметь только ограниченное число вещей, поэтому в заполненном сохранении это нормально.",
 "Nothing is broken.": "Ничего не сломано.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Это код целого персонажа. Его вставляют в «Замена на NPC», в раздел «Добавить персонажа».",
-"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Открывает «Добавить персонажа» с кодом в поле. Ничего не изменится, пока вы не добавите его, не выберете и не сохраните правки."
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Открывает «Добавить персонажа» с кодом в поле. Ничего не изменится, пока вы не добавите его, не выберете и не сохраните правки.",
+"Two players couldn’t call the other character to meet up after it.": "Два игрока после этого не могли позвать другого персонажа на встречу."
 }

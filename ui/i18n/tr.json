@@ -13030,5 +13030,6 @@
 "A character can only own so many things, so this is normal in a save with a lot in it.": "Bir karakter yalnızca belirli sayıda eşyaya sahip olabilir, bu yüzden dolu bir kayıtta bu normaldir.",
 "Nothing is broken.": "Bozuk bir şey yok.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Bu, bütün bir karakterin kodu. Yeri NPC değişimi içindeki Bir karakter ekle bölümü.",
-"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Bir karakter ekle bölümünü kod kutudayken açar. Sen ekleyip seçene ve düzenlemelerini kaydedene kadar hiçbir şey değişmez."
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Bir karakter ekle bölümünü kod kutudayken açar. Sen ekleyip seçene ve düzenlemelerini kaydedene kadar hiçbir şey değişmez.",
+"Two players couldn’t call the other character to meet up after it.": "İki oyuncu bundan sonra diğer karakteri buluşmaya çağıramadı."
 }

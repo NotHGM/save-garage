@@ -13030,5 +13030,6 @@
 "A character can only own so many things, so this is normal in a save with a lot in it.": "キャラクターが持てる数には限りがあるので、持ち物の多いセーブでは普通のことです。",
 "Nothing is broken.": "何も壊れていません。",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "それはキャラクター全体のコードです。「NPCスワップ」の「キャラクターを追加」に入れてください。",
-"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "コードを入れた状態で「キャラクターを追加」を開きます。追加して選び、編集を保存するまで何も変わりません。"
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "コードを入れた状態で「キャラクターを追加」を開きます。追加して選び、編集を保存するまで何も変わりません。",
+"Two players couldn’t call the other character to meet up after it.": "2人のプレイヤーは、この後もう一方のキャラクターを電話で呼び出せなくなりました。"
 }

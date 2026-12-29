@@ -13030,5 +13030,6 @@
 "A character can only own so many things, so this is normal in a save with a lot in it.": "Eine Figur kann nur eine begrenzte Zahl an Sachen besitzen, das ist bei einem vollen Spielstand also normal.",
 "Nothing is broken.": "Es ist nichts kaputt.",
 "That is the code of a whole character. It goes in NPC swap, under Add a character.": "Das ist der Code einer ganzen Figur. Er gehört in NPC-Tausch, unter „Eine Figur hinzufügen“.",
-"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Öffnet „Eine Figur hinzufügen“ mit dem Code im Feld. Es ändert sich nichts, bis du sie hinzufügst, auswählst und deine Änderungen speicherst."
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Öffnet „Eine Figur hinzufügen“ mit dem Code im Feld. Es ändert sich nichts, bis du sie hinzufügst, auswählst und deine Änderungen speicherst.",
+"Two players couldn’t call the other character to meet up after it.": "Zwei Spieler konnten die andere Figur danach nicht mehr zum Treffen rufen."
 }
