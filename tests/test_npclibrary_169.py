@@ -109,5 +109,21 @@ class NicolesKidnappers(unittest.TestCase):
             self.assertNotIn('Nicole Kidnap', (Path(__file__).resolve().parents[1] / f).read_text('utf-8'), f)
 
 
+class NoModelCodesAsNames(unittest.TestCase):
+    """1.71.0: 245 clothes tiles were called "Garment Tapepasties Mr1 001 002 001", so nobody could search for them."""
+    def test_the_clothes_list(self):
+        import json
+        import re
+        d = json.loads((Path(__file__).resolve().parents[1] / 'ui/wardrobe/npc-names.json').read_text('utf-8'))
+        code = re.compile(r'^Garment |\b(Mr1|Fr1|Mo1|Mb1|Fo1|Mi1|Fb1)\b')
+        self.assertEqual([v['name'] for v in d.values() if code.search(v['name'])], [])
+        self.assertEqual(d['13275913']['name'], 'Shell pasties (Merman costume)')
+        self.assertEqual(d['00ec00d4']['name'], 'Ugglies (Gray Camo)')
+
+    def test_the_engine_s_own_list(self):
+        import npcweardata
+        self.assertEqual([p['label'] for p in npcweardata.WEAR_PIECES.values() if p['label'].startswith('garment_')], [])
+
+
 if __name__ == '__main__':
     unittest.main()
