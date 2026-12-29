@@ -115,7 +115,7 @@ class Page(unittest.TestCase):
 
     def test_the_pick_counts_as_an_edit(self):
         for x in ('onGymBeach(el)', 'gymBeach: {experimental: true, ...gbEdit(d.gymBeach)}', '&& !d.gymBeach', "'/gb:' + stable(gbEdit(e.gymBeach))",
-                  'gbReview(d.gymBeach, s.file)', 'ofGymBeach(s, who)', "gymBeach: 'Saved outfits'", 'if (gbCount(a.gymBeach)) d.gymBeach'):
+                  'gbReview(d.gymBeach, s.file)', 'ofGymBeach(s, who)', "gymBeach: 'Saved outfits'", 'gbCount(a.gymBeach)) d.gymBeach'):
             self.assertIn(x, JS)
         self.assertEqual(JS.count('toCount(d.trunkOutfits) + gbCount(d.gymBeach)'), 2)
 

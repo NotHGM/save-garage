@@ -5744,7 +5744,7 @@
       reset: Object.fromEntries((a.gunGear.reset || []).map(p => [`${p.owner}|${p.gun}`, p]))};   // saved with items taken out from under a gun
     if (Array.isArray(a.slotsCleanup?.bankRows) && a.slotsCleanup.bankRows.length) d.slotsCleanup = {bankRows: [...a.slotsCleanup.bankRows]};   // saved with the unused bank rows out
     if (Array.isArray(a.trunkOutfits?.clear) && a.trunkOutfits.clear.length) d.trunkOutfits = {clear: [...a.trunkOutfits.clear]};   // saved with a car trunk's outfits out
-    if (gbCount(a.gymBeach)) d.gymBeach = gbEdit(a.gymBeach);   // saved with other gym or beach outfits
+    if (a.gymBeach && gbCount(a.gymBeach)) d.gymBeach = gbEdit(a.gymBeach);   // saved with other gym or beach outfits
     if (Array.isArray(a.outfitDraw?.characters) && a.outfitDraw.characters.length) d.outfitDraw = {characters: [...a.outfitDraw.characters]};   // saved with the drawing data its outfits missed
     if (a.restoreSafehouse?.experimental === true) d.restoreSafehouse = gaHouseEdit(a.restoreSafehouse);      // saved with Jason's house brought back (safehouse.py)
     if (a.removeClothing) d.removeClothes = {all: [...(a.removeClothing.all || [])], pick: Object.fromEntries((a.removeClothing.remove || []).map(p => [`${p.owner}:${p.item}`, p])),
