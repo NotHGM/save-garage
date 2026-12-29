@@ -499,14 +499,15 @@ class Derivation:
 
 
 class Download(unittest.TestCase):
-    def run_job(self, wait, err='TimeoutError: timed out', why='no_worker', cancel_after=None):
+    def run_job(self, wait, err='TimeoutError: timed out', why='no_worker', cancel_after=None, then=None):
         tries, stages = [], []
 
         def tried(opts):
             tries.append(opts)
             if cancel_after and len(tries) == cancel_after:
                 threading.Timer(0.05, app.CANCEL.set).start()
-            return {'entries': [], 'users': [], 'nosave': False, 'err': err, 'files': 0, 'chosen': None, 'stage': 'connecting'}
+            now = then if then and len(tries) > 1 else err
+            return {'entries': [], 'users': [], 'nosave': False, 'err': now, 'files': 0, 'chosen': None, 'stage': 'connecting'}
 
         class Keys:
             port = 9
@@ -514,7 +515,7 @@ class Download(unittest.TestCase):
             class derivations:
                 @staticmethod
                 def since(t0):
-                    return [Derivation(why)]
+                    return [] if then and len(tries) > 1 else [Derivation(why)]     # a refused connection asks for no keys
         real_stage = app.stage
         with tempfile.TemporaryDirectory() as folder, patch.object(app, 'DATA', Path(folder)), \
                 patch.dict(app.STATE, {'console': {'host': '192.168.1.5', 'hostId': 'AABBCCDDEEFF', 'firmware': '14400005'},
@@ -522,7 +523,7 @@ class Download(unittest.TestCase):
                 patch.dict(app.JOB), patch.object(app.G, 'queue_wait', wait), \
                 patch.object(app.G, 'reachable', return_value=True), patch.object(app, 'relay', return_value=Keys), \
                 patch.object(app, 'download_try', side_effect=tried), patch.object(app, 'QUEUE_RETRY_WAITS', (0.05, 0.1)), \
-                patch.object(app, 'KEY_RETRY_WAIT', 0.05), \
+                patch.object(app, 'KEY_RETRY_WAIT', 0.05), patch.object(app, 'REFUSED_WAIT', 0.05, create=True), \
                 patch.object(app, 'stage', side_effect=lambda s, **kw: (stages.append(s), real_stage(s, **kw))):
             app.CANCEL.clear()
             try:
@@ -552,6 +553,17 @@ class Download(unittest.TestCase):
     def test_a_rate_limit_longer_than_the_setting_ends_it_at_once(self):
         fail, n, stages = self.run_job(wait=600, why='rate_limited')
         self.assertEqual((fail.code, n), ('key_queue_cap', 1))
+
+    REFUSED = 'ConnectionRefusedError: [Errno 61] Connection refused'
+
+    def test_a_ps5_that_refuses_the_next_try_is_asked_again(self):              # 1.71.0
+        fail, n, stages = self.run_job(wait=600, then=self.REFUSED)
+        self.assertEqual((fail.code, n), ('download_failed', 2 + app.REFUSED_TRIES))    # and it does end
+        self.assertIn('refused', fail.detail)
+
+    def test_refused_at_the_first_try_still_ends_at_once(self):
+        fail, n, stages = self.run_job(wait=600, err=self.REFUSED)
+        self.assertEqual(n, 1)
 
     def test_a_real_error_is_not_retried(self):
         fail, n, stages = self.run_job(wait=600, err='RuntimeError: client rejected Data Transfer with result 0x11 (AUTH_NO_ACCOUNT).')

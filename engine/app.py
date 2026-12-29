@@ -6147,6 +6147,10 @@ KEY_HOLD = 120
 # 30 s, as before, when the PS5 has connected again meanwhile: so a send never asks for more keys than before.
 SEND_KEY_HOLD = 240
 QUEUE_RETRY_WAITS = (5, 15, 30, 60)
+# 1.71.0 (Discord, jace_74834 and nicole.ztt24): the try after a wait in GarlicSaves' queue found the PS5 refusing the
+# connection, and that ended the whole download. The PS5 can still be closing the last connection, so it is asked again
+# this many times, this many seconds apart, before the download fails.
+REFUSED_TRIES, REFUSED_WAIT = 3, 15
 
 
 def key_wait():
@@ -6347,7 +6351,7 @@ def job_download(reuse=False):
     opts = {'oracleHost': '127.0.0.1', 'oraclePort': keys.port, 'clientHost': c['host'], 'output': str(lib), 'interface': '',
             'hostId': c['hostId'], 'systemVersion': c['firmware'], 'hardware': 0, 'approvalPrefixPath': str(prefix_path()),
             'waitForSelection': True, 'reuseDownloads': reuse, 'titles': GTA_TITLES}
-    tries = 0
+    tries = closed = 0
     held = TURN.get('since') if TURN.get('p') is not None else None   # GitHub #253: when this download first waited in
     while True:                                 # GarlicSaves' queue, or in the Save Garage line (the line's wait counts)
         first = tries == 0
@@ -6383,6 +6387,12 @@ def job_download(reuse=False):
         if G.holds() and early and code in ('key_timeout', 'key_rate_limited'):
             held = t0 if held is None else held
             wait = queue_retry(tries, held, code, refused, detail)
+        elif (G.holds() and early and tries > 1 and held is not None and code == 'download_failed' and closed < REFUSED_TRIES
+              and r['err'].startswith('ConnectionRefusedError')):
+            closed += 1
+            log('The PS5 refused the connection after the wait in the queue, trying again in %d s' % math.ceil(REFUSED_WAIT))
+            stage('key_queue_wait')
+            wait = REFUSED_WAIT
         elif again and code == 'key_timeout':
             log('The key service was slow, trying again')
             stage('key_retry')

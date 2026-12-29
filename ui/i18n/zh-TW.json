@@ -13115,5 +13115,13 @@
 "It isn’t your save.": "不是你的存檔的問題。",
 "Leave out the tattoos of this look (experimental)": "不帶上此外觀的刺青（實驗性）",
 "They come with the look, so no tattoo button takes them off.": "它們是外觀自帶的，所以刺青按鈕去不掉。",
-"If you have this look on already, pick it again with this ticked.": "如果你已經在用這個外觀，請勾選此項後重新選擇一次。"
+"If you have this look on already, pick it again with this ticked.": "如果你已經在用這個外觀，請勾選此項後重新選擇一次。",
+"This computer couldn’t reach your PS5": "這台電腦連不上你的 PS5",
+"The connection to the PS5 never got through, so nothing was downloaded.": "與 PS5 的連線沒有建立，所以什麼都沒有下載。",
+"On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "在 Mac 上，這通常表示 macOS 還不允許 Save Garage 使用你的家用網路。",
+"Turn the PS5 on fully. Not rest mode.": "請完全開啟 PS5，待機模式不行。",
+"Is it already on? Turn it off and on again.": "已經開啟了？請先關閉再重新開啟。",
+"If that doesn’t help, restart the Mac.": "如果還是不行，請重新啟動 Mac。",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "與 PS5 的連線沒有建立，所以什麼都沒有下載。 你 PS5 上的存檔沒有問題。",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "與 PS5 的連線沒有建立，所以什麼都沒有下載。 你 PS5 上的存檔沒有問題。 在 Mac 上，這通常表示 macOS 還不允許 Save Garage 使用你的家用網路。"
 }

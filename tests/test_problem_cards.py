@@ -72,6 +72,21 @@ class Mapping(unittest.TestCase):
         for p in out:
             self.assertNotRegex(p['title'], HEX)
 
+    def test_no_way_to_the_ps5_is_not_a_ps5_that_stopped_sending(self):          # 1.71.0
+        out = node("""const d = 'OSError: [Errno 65] No route to host';
+          console.log(JSON.stringify([
+          problemOf({code: 'download_failed', detail: d}, {kind: 'download', os: 'mac'}),
+          problemOf({code: 'download_failed', detail: 'OSError: [WinError 10065] A socket operation was attempted to an unreachable host'}, {kind: 'download', os: 'win'}),
+          problemOf({code: 'download_failed', detail: 'OSError: [Errno 113] No route to host'}, {kind: 'download', os: 'linux'}),
+          problemOf({code: 'download_failed', detail: 'ConnectionRefusedError: [Errno 61] Connection refused'}, {kind: 'download', os: 'mac'})]));""")
+        self.assertEqual([p['key'] for p in out], ['download_no_route'] * 3 + ['download_failed'])
+        self.assertIn('Local Network', json.dumps(out[0]['steps'][0]))
+        self.assertIn('macOS', out[0]['why'])
+        for p in out[1:3]:
+            self.assertNotIn('Local Network', json.dumps(p['steps']))
+            self.assertNotIn('Mac', p['why'])
+            self.assertEqual(p['title'], 'This computer couldn’t reach your PS5')
+
     def test_the_fix_is_the_action_that_failed(self):
         out = node("""const f = (c, kind, ctx) => problemOf({code: c}, {kind, ...ctx}).fix;
           console.log(JSON.stringify({pair: f('pair_failed', 'pair'), dl: f('console_timeout', 'download'), up: f('upload_failed', 'upload'),

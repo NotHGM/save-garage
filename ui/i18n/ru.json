@@ -13115,5 +13115,13 @@
 "It isn’t your save.": "Дело не в твоём сохранении.",
 "Leave out the tattoos of this look (experimental)": "Не добавлять татуировки этого облика (экспериментально)",
 "They come with the look, so no tattoo button takes them off.": "Они идут вместе с обликом, поэтому кнопки татуировок их не убирают.",
-"If you have this look on already, pick it again with this ticked.": "Если этот облик уже выбран, выбери его ещё раз с этой галочкой."
+"If you have this look on already, pick it again with this ticked.": "Если этот облик уже выбран, выбери его ещё раз с этой галочкой.",
+"This computer couldn’t reach your PS5": "Этот компьютер не смог связаться с твоей PS5",
+"The connection to the PS5 never got through, so nothing was downloaded.": "Соединение с PS5 так и не установилось, поэтому ничего не скачано.",
+"On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "На Mac это обычно значит, что macOS пока не разрешает Save Garage пользоваться домашней сетью.",
+"Turn the PS5 on fully. Not rest mode.": "Включи PS5 полностью. Режима покоя недостаточно.",
+"Is it already on? Turn it off and on again.": "Уже включено? Выключи и включи снова.",
+"If that doesn’t help, restart the Mac.": "Если это не помогло, перезагрузи Mac.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "Соединение с PS5 так и не установилось, поэтому ничего не скачано. Сохранения на твоей PS5 в порядке.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "Соединение с PS5 так и не установилось, поэтому ничего не скачано. Сохранения на твоей PS5 в порядке. На Mac это обычно значит, что macOS пока не разрешает Save Garage пользоваться домашней сетью."
 }

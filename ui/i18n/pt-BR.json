@@ -13115,5 +13115,13 @@
 "It isn’t your save.": "O problema não é o seu save.",
 "Leave out the tattoos of this look (experimental)": "Deixar de fora as tatuagens deste visual (experimental)",
 "They come with the look, so no tattoo button takes them off.": "Elas vêm com o visual, então nenhum botão de tatuagem as tira.",
-"If you have this look on already, pick it again with this ticked.": "Se você já está com este visual, escolha-o de novo com esta opção marcada."
+"If you have this look on already, pick it again with this ticked.": "Se você já está com este visual, escolha-o de novo com esta opção marcada.",
+"This computer couldn’t reach your PS5": "Este computador não conseguiu acessar seu PS5",
+"The connection to the PS5 never got through, so nothing was downloaded.": "A conexão com o PS5 não foi estabelecida, então nada foi baixado.",
+"On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "Em um Mac, isso geralmente quer dizer que o macOS ainda não deixa o Save Garage usar sua rede doméstica.",
+"Turn the PS5 on fully. Not rest mode.": "Ligue o PS5 por completo. O modo de repouso não serve.",
+"Is it already on? Turn it off and on again.": "Já está ativado? Desative e ative de novo.",
+"If that doesn’t help, restart the Mac.": "Se isso não ajudar, reinicie o Mac.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "A conexão com o PS5 não foi estabelecida, então nada foi baixado. Os saves no seu PS5 estão intactos.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "A conexão com o PS5 não foi estabelecida, então nada foi baixado. Os saves no seu PS5 estão intactos. Em um Mac, isso geralmente quer dizer que o macOS ainda não deixa o Save Garage usar sua rede doméstica."
 }

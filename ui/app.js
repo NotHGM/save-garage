@@ -1107,6 +1107,10 @@
       fix: {retry: true}, help: ['download', 'empty']},
     no_pending_download: {tone: 'warn', title: 'Nothing is waiting to be unlocked', why: 'There is no downloaded save waiting for GarlicSaves.', steps: ['Download your saves from the PS5.'], fix: {go: {view: 'download'}, label: 'Go to Download'}},
     download_failed: {title: 'The download didn’t finish', why: 'The PS5 stopped sending your saves.', steps: [PB_HOME, 'Download again.', PB_SUPPORT], fix: {retry: true}, help: ['download']},
+    // 1.71.0 (Discord, four players on a Mac): the system found no way to the PS5, so nothing was ever sent. On a Mac the
+    // steps start with Local Network (problemOf)
+    download_no_route: {title: 'This computer couldn’t reach your PS5', why: 'The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.',
+      steps: ['Turn the PS5 on fully. Not rest mode.', [PB_NETWORK, 'No VPN on this computer, and a cable helps.'], 'Download again.', PB_SUPPORT], fix: {retry: true}, help: ['download']},
     download_no_files: {tone: 'warn', title: 'The PS5 sent no save files', why: 'The PS5 listed a GTA VI save, but sent none of its files.', steps: ['Start GTA VI, save once, then quit to the home screen.', 'Download again.'], fix: {retry: true}},
     decrypt_bad: {title: 'Your saves couldn’t be unlocked this time', why: 'GarlicSaves sent back copies that can’t be read. The saves on your PS5 are fine.', steps: PB_WAIT_TRY, fix: {retry: true}, help: ['download', 'unreadable']},
     decrypt_failed: {title: 'Your saves couldn’t be unlocked this time', why: 'GarlicSaves couldn’t unlock any save in this download. The saves on your PS5 are fine.', steps: PB_WAIT_TRY, fix: {retry: true}, help: ['download', 'unreadable']},
@@ -1369,6 +1373,8 @@
     if (/result 0x11\b|Request User is not/i.test(d)) return 'ps5_user_unknown';
     if (/result 0x12\b|\(AUTH_TIMEOUT\)/.test(d)) return 'ps5_auth_timeout';
     if (code === 'download_failed' && /^no files$/.test(d.trim())) return 'download_no_files';
+    // no way to the PS5 from this computer: EHOSTUNREACH, ENETUNREACH, EHOSTDOWN and Windows' own numbers for them
+    if (code === 'download_failed' && /No route to host|Network is unreachable|Host is down|WinError 100(51|64|65)\b/i.test(d)) return 'download_no_route';
     if (/Selected console identity changed/i.test(d)) return 'console_changed';
     // Windows on ARM: the job log's launch note says Windows refused the ARM64 start (native_bridge.run_launcher)
     if (code === 'xbox_windows_arm' && /ARM64 start refused/.test(d)) return 'xbox_windows_arm_update';
@@ -1614,6 +1620,13 @@
       oldMacCard(p, 'Start pairing again.');
       p.why = OLDMAC_WHY;
       delete p.help;
+    }
+    // macOS answers "No route to host" for a program that isn't allowed on the local network, though the PS5 is right there
+    if (code === 'download_no_route' && ctx.os === 'mac') {
+      p.why = 'The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.';
+      p.steps = [['Local Network: open System Settings, then Privacy & Security, then Local Network.', 'Turn on Save Garage. With the zip version, which starts in Terminal, turn on Terminal. This is on macOS 15 and later.'],
+        ['Is it already on? Turn it off and on again.', 'If that doesn’t help, restart the Mac.'],
+        ['Close Save Garage and open it again.', 'macOS applies these settings to programs it starts after the change.'], ...p.steps];
     }
     // consettings-161: the save files had gone across before the PS5 asked for its console settings
     if (raw === 'console_settings_ticked' && e.afterFiles) {
@@ -33755,7 +33768,7 @@
     console_not_found: ['connect', 'not-found'], pair_failed: ['connect', 'not-listed'], port_in_use: ['connect', 'ports'],
     garlic_unreachable: ['signin', 'offline'], garlic_unavailable: ['signin', 'offline'], key_disabled: ['signin', 'refused'], garlic_key_disabled: ['signin', 'refused'],
     power_timeout: ['download', 'power'], power_closed: ['download', 'power'], key_timeout: ['download', 'key-busy'], key_queue_cap: ['download', 'key-busy'], send_keys_late: ['download', 'key-busy'], key_rate_limited: ['download', 'limited'], garlic_rate_limited: ['download', 'limited'],
-    console_timeout: ['download', 'no-answer'], decrypt_bad: ['download', 'unreadable'], decrypt_bad_backup: ['download', 'unreadable'], story_slots_empty: ['download', 'empty'], decrypt_failed: ['download', 'unreadable'], download_failed: ['download'], upload_failed: ['send', 'nw']};
+    console_timeout: ['download', 'no-answer'], decrypt_bad: ['download', 'unreadable'], decrypt_bad_backup: ['download', 'unreadable'], story_slots_empty: ['download', 'empty'], decrypt_failed: ['download', 'unreadable'], download_failed: ['download'], download_no_route: ['download'], upload_failed: ['send', 'nw']};
   const errHelp = (code, perm) => { const t = perm ? ['connect', 'permission'] : HELP_ERR[code]; return t ? `<div class="row">${helpLink(...t)}</div>` : ''; };
   // the Help view's group, with the answer open, scrolled to and focused
   function helpGo(group, entry) {

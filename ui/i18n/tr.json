@@ -13115,5 +13115,13 @@
 "It isn’t your save.": "Sorun kaydınızda değil.",
 "Leave out the tattoos of this look (experimental)": "Bu görünümün dövmelerini dışarıda bırak (deneysel)",
 "They come with the look, so no tattoo button takes them off.": "Görünümle birlikte gelirler, bu yüzden hiçbir dövme düğmesi onları kaldırmaz.",
-"If you have this look on already, pick it again with this ticked.": "Bu görünüm zaten üzerinizdeyse, bu kutu işaretliyken onu yeniden seçin."
+"If you have this look on already, pick it again with this ticked.": "Bu görünüm zaten üzerinizdeyse, bu kutu işaretliyken onu yeniden seçin.",
+"This computer couldn’t reach your PS5": "Bu bilgisayar PS5’inize ulaşamadı",
+"The connection to the PS5 never got through, so nothing was downloaded.": "PS5 ile bağlantı hiç kurulamadı, bu yüzden hiçbir şey indirilmedi.",
+"On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "Mac’te bu genellikle macOS’in Save Garage’ın ev ağınızı kullanmasına henüz izin vermediği anlamına gelir.",
+"Turn the PS5 on fully. Not rest mode.": "PS5’i tamamen açın. Dinlenme modu yeterli değildir.",
+"Is it already on? Turn it off and on again.": "Zaten açık mı? Kapatıp yeniden açın.",
+"If that doesn’t help, restart the Mac.": "Bu işe yaramazsa Mac’i yeniden başlatın.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "PS5 ile bağlantı hiç kurulamadı, bu yüzden hiçbir şey indirilmedi. PS5’inizdeki kayıtlar sağlam.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "PS5 ile bağlantı hiç kurulamadı, bu yüzden hiçbir şey indirilmedi. PS5’inizdeki kayıtlar sağlam. Mac’te bu genellikle macOS’in Save Garage’ın ev ağınızı kullanmasına henüz izin vermediği anlamına gelir."
 }

@@ -13115,5 +13115,13 @@
 "It isn’t your save.": "Không phải do bản lưu của bạn.",
 "Leave out the tattoos of this look (experimental)": "Bỏ các hình xăm của ngoại hình này (thử nghiệm)",
 "They come with the look, so no tattoo button takes them off.": "Chúng đi kèm ngoại hình, nên không nút hình xăm nào xóa được chúng.",
-"If you have this look on already, pick it again with this ticked.": "Nếu bạn đang dùng ngoại hình này, hãy chọn lại nó với ô này được đánh dấu."
+"If you have this look on already, pick it again with this ticked.": "Nếu bạn đang dùng ngoại hình này, hãy chọn lại nó với ô này được đánh dấu.",
+"This computer couldn’t reach your PS5": "Máy tính này không kết nối được với PS5 của bạn",
+"The connection to the PS5 never got through, so nothing was downloaded.": "Kết nối tới PS5 không thành công nên chưa có gì được tải xuống.",
+"On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "Trên máy Mac, điều này thường có nghĩa là macOS chưa cho Save Garage dùng mạng gia đình của bạn.",
+"Turn the PS5 on fully. Not rest mode.": "Bật hẳn PS5 lên. Chế độ nghỉ là chưa đủ.",
+"Is it already on? Turn it off and on again.": "Đã bật sẵn rồi? Hãy tắt đi rồi bật lại.",
+"If that doesn’t help, restart the Mac.": "Nếu vẫn không được, hãy khởi động lại máy Mac.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "Kết nối tới PS5 không thành công nên chưa có gì được tải xuống. Các bản lưu trên PS5 của bạn vẫn an toàn.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "Kết nối tới PS5 không thành công nên chưa có gì được tải xuống. Các bản lưu trên PS5 của bạn vẫn an toàn. Trên máy Mac, điều này thường có nghĩa là macOS chưa cho Save Garage dùng mạng gia đình của bạn."
 }

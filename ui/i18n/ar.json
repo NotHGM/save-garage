@@ -13115,5 +13115,13 @@
 "It isn’t your save.": "المشكلة ليست في ملف الحفظ.",
 "Leave out the tattoos of this look (experimental)": "استبعاد وشوم هذا المظهر (تجريبي)",
 "They come with the look, so no tattoo button takes them off.": "تأتي مع المظهر، لذلك لا يزيلها أي زر من أزرار الوشوم.",
-"If you have this look on already, pick it again with this ticked.": "إذا كان هذا المظهر مستخدمًا بالفعل، فاختره مرة أخرى مع تفعيل هذا الخيار."
+"If you have this look on already, pick it again with this ticked.": "إذا كان هذا المظهر مستخدمًا بالفعل، فاختره مرة أخرى مع تفعيل هذا الخيار.",
+"This computer couldn’t reach your PS5": "تعذّر على هذا الكمبيوتر الوصول إلى PS5",
+"The connection to the PS5 never got through, so nothing was downloaded.": "لم يكتمل الاتصال بجهاز PS5، لذلك لم يتم تنزيل أي شيء.",
+"On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "على أجهزة Mac، يعني هذا عادةً أن macOS لا يسمح لـ Save Garage باستخدام شبكتك المنزلية بعد.",
+"Turn the PS5 on fully. Not rest mode.": "شغّل PS5 بالكامل، وليس في وضع الراحة.",
+"Is it already on? Turn it off and on again.": "هل هو مفعّل بالفعل؟ أوقفه ثم شغّله من جديد.",
+"If that doesn’t help, restart the Mac.": "إذا لم يساعد ذلك، فأعد تشغيل جهاز Mac.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "لم يكتمل الاتصال بجهاز PS5، لذلك لم يتم تنزيل أي شيء. ملفات الحفظ على جهاز PS5 سليمة.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "لم يكتمل الاتصال بجهاز PS5، لذلك لم يتم تنزيل أي شيء. ملفات الحفظ على جهاز PS5 سليمة. على أجهزة Mac، يعني هذا عادةً أن macOS لا يسمح لـ Save Garage باستخدام شبكتك المنزلية بعد."
 }

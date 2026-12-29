@@ -13115,5 +13115,13 @@
 "It isn’t your save.": "セーブデータの問題ではありません。",
 "Leave out the tattoos of this look (experimental)": "この見た目のタトゥーを入れない（実験的）",
 "They come with the look, so no tattoo button takes them off.": "見た目に付いてくるものなので、タトゥーのボタンでは消せません。",
-"If you have this look on already, pick it again with this ticked.": "すでにこの見た目を使っている場合は、ここにチェックを入れてもう一度選んでください。"
+"If you have this look on already, pick it again with this ticked.": "すでにこの見た目を使っている場合は、ここにチェックを入れてもう一度選んでください。",
+"This computer couldn’t reach your PS5": "このコンピューターから PS5 に接続できませんでした",
+"The connection to the PS5 never got through, so nothing was downloaded.": "PS5 への接続がつながらなかったため、何もダウンロードされていません。",
+"On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "Mac の場合は、macOS が Save Garage にホームネットワークの使用をまだ許可していないことがほとんどです。",
+"Turn the PS5 on fully. Not rest mode.": "PS5 の電源を完全に入れてください。レストモードではつながりません。",
+"Is it already on? Turn it off and on again.": "すでにオンですか？いったんオフにして、もう一度オンにしてください。",
+"If that doesn’t help, restart the Mac.": "それでもだめなら、Mac を再起動してください。",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "PS5 への接続がつながらなかったため、何もダウンロードされていません。 PS5のセーブデータは無事です。",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "PS5 への接続がつながらなかったため、何もダウンロードされていません。 PS5のセーブデータは無事です。 Mac の場合は、macOS が Save Garage にホームネットワークの使用をまだ許可していないことがほとんどです。"
 }

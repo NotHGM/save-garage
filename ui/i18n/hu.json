@@ -13115,5 +13115,13 @@
 "It isn’t your save.": "Nem a mentéseddel van gond.",
 "Leave out the tattoos of this look (experimental)": "A kinézet tetoválásainak kihagyása (kísérleti)",
 "They come with the look, so no tattoo button takes them off.": "A kinézettel együtt jönnek, ezért egyik tetoválásgomb sem veszi le őket.",
-"If you have this look on already, pick it again with this ticked.": "Ha már ezt a kinézetet viseled, válaszd ki újra úgy, hogy ez be van jelölve."
+"If you have this look on already, pick it again with this ticked.": "Ha már ezt a kinézetet viseled, válaszd ki újra úgy, hogy ez be van jelölve.",
+"This computer couldn’t reach your PS5": "Ez a számítógép nem érte el a PS5-ödet",
+"The connection to the PS5 never got through, so nothing was downloaded.": "A kapcsolat a PS5-tel nem jött létre, ezért semmi sem töltődött le.",
+"On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "Macen ez általában azt jelenti, hogy a macOS még nem engedi a Save Garage-nak az otthoni hálózatod használatát.",
+"Turn the PS5 on fully. Not rest mode.": "Kapcsold be teljesen a PS5-öt. A pihenő mód nem elég.",
+"Is it already on? Turn it off and on again.": "Már be van kapcsolva? Kapcsold ki, majd újra be.",
+"If that doesn’t help, restart the Mac.": "Ha ez nem segít, indítsd újra a Macet.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine.": "A kapcsolat a PS5-tel nem jött létre, ezért semmi sem töltődött le. A PS5-ön lévő mentések rendben vannak.",
+"The connection to the PS5 never got through, so nothing was downloaded. The saves on your PS5 are fine. On a Mac, this usually means macOS doesn’t let Save Garage use your home network yet.": "A kapcsolat a PS5-tel nem jött létre, ezért semmi sem töltődött le. A PS5-ön lévő mentések rendben vannak. Macen ez általában azt jelenti, hogy a macOS még nem engedi a Save Garage-nak az otthoni hálózatod használatát."
 }
