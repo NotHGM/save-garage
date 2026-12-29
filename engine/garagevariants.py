@@ -774,6 +774,36 @@ LOOKS = {
         ),
         'children': ((0x7521f812, 0x92f5fdba, False), (0xf976a238, 0xfc278688, False), (0xd43ad209, 0xde71d8c6, False), (0x9b13bceb, 0xd0f6d695, False), (0x7e417c7c, 0x301ccc1c, False), (0x37055c7c, 0x23c538be, False),),
     },
+    (0xd80f4a44, 0xdd1502e1): {
+        'name': "Army '92 Patriot, worn",
+        'source': "The game's own vehicle data (patriot3 configuration 14)",
+        'spec': 0xd62c3613,
+        'item': 0xa2e8ff9e,
+        'saved_preset': 0x00000000,
+        'checksum': 0xcd1bebf7,
+        'parts': (
+            0x8184799f, 0x79bd3c46, 0x24d289d8, 0x80dea2ce, 0x7164e020, 0x5d8c1f93, 0x617dbd98, 0x9aead1e9,
+            0xbbde1e93, 0x9d6d6b4c, 0x05f50f71, 0xe4b53d8d, 0x13dfa405, 0x1771567a, 0x5ecf4c3f, 0x89f88ab3,
+            0x785d7af9, 0x012658df, 0x0d8a2752, 0xf25d3737, 0x172cc303, 0x6ea87d37, 0xa4d10587, 0x56b96611,
+            0x00d34c67, 0xfe2c6d59, 0xf36e3644, 0x630af3e6, 0x21d5a89c, 0xa543027c, 0xacfaa807, 0x60c13f50,
+            0xff264962, 0x32303747, 0xf711727c, 0x77f205b7, 0x9f3e274a, 0x39c92275, 0x9b3f236a, 0x42f9fbfd,
+            0x7aded864, 0x57db0d49, 0x77792e9a, 0x43b95aa9, 0x10042a10, 0x2d978440, 0x80f97f6b, 0x789c8dc3,
+            0x5d68240e, 0x04225949, 0x59c33e41, 0xef75401b, 0x0939a0d6, 0x713c8ea9, 0x350bad4b, 0xf198f6c7,
+            0xcf5fdafc, 0xe30e74a6, 0xa4075776, 0x3bb5c845, 0x21e48fe9, 0xe33f9cd7, 0xa47c7007, 0x5dbe22d4,
+            0x99f16c5d, 0x4ba5b062, 0x513b6098, 0xe902fd85, 0x1a4f003f, 0x54a6518a, 0x960c32bc, 0xc90e5057,
+            0xf8273c61, 0xade5ce62, 0x9d4ac002, 0x9d4708d8, 0x814a5969, 0xe4c9a189, 0x00adcc14, 0xe75b4e15,
+            0x51f996f6, 0xb8f23806, 0xa139da57, 0x5f312008, 0x19f49b7b, 0x83f17461, 0xde6c6db6, 0x3d6b5b2b,
+            0x951d9c0c, 0xe36f64ed, 0x2f0a4d3b, 0x94c04466, 0x86dc1a2a, 0xa86b1720, 0x857eb2e8, 0xc0e8e684,
+            0x0d4b6f95, 0x8b1ea617, 0x6e48e7fb, 0xd8882d17, 0xb6831b62, 0x8ebc0cec, 0x6cd224d5, 0x66579eb2,
+            0xdebfe97e, 0x95d92f4b, 0x3034feda, 0x65153ed5, 0xa51ad223, 0x737343c2, 0x8c8bc67f, 0x8f6c99f0,
+            0x4ea1c71f, 0xdb37e224, 0x114f9366, 0x6c15b886, 0xd8629df1, 0x715c942e, 0x91c42ea5, 0x09ad1256,
+            0xb78e4262, 0xb6618f3a, 0x9ae43ea0, 0x5da0aa08, 0x9bee0758, 0x913b9cd8, 0x232be68a, 0xeaa8af33,
+            0x1a0723f2, 0xabafccff, 0x9b0d2c20, 0xfb34bc59, 0xa8770f49, 0x82ee83b8, 0x151aa2d5, 0xc59446aa,
+            0x37e6cf97, 0xa70104d4, 0x8ee67f1f, 0x6147eac3, 0x4f3402e4, 0x0e5af301, 0xdec53f71, 0x0e5202d6,
+            0x78ac1836, 0x3c5d2198, 0x1768dd45, 0xe7d9692f, 0xadd060f5,
+        ),
+        'children': ((0xd9f82267, 0x23c538be, False),),
+    },
 }
 STANDOUTS = {
     (0x1779bdf3, 0x22fba983): {
@@ -6844,6 +6874,7 @@ CONFIG = {
     (0x462fe277, 0x2199ea87): 6,
     (0xe3788bb1, 0xf28ebc27): 8,
     (0x8777ee43, 0x06e1588a): 5,
+    (0xd80f4a44, 0xdd1502e1): 14,
     (0x1779bdf3, 0x22fba983): 1,
     (0xd2389392, 0xec7e898f): 14,
     (0xe2234987, 0xbf21b971): 7,
@@ -7070,6 +7101,7 @@ NOTE = {
     (0x462fe277, 0x2199ea87): 'the body kit with the wide arches',
     (0xe3788bb1, 0xf28ebc27): 'the pig ears and light bar on the roof (impaler5 roof c8351e9e), the front plow (impaler5_scoop), cyan headlights and pink exhaust flames: the car of the heist on the track (Discord request, 1.57.0)',
     (0x8777ee43, 0x06e1588a): "the anime wrap (livery part 31c04842: four anime stickers), street rims (rim_street_020): the car parked at a house in the Keys; the game keeps it as OriginalPresets 06e1588a (a player's share code, Discord request, 1.57.0)",
+    (0xd80f4a44, 0xdd1502e1): "the worn army paint with rusty wheels, the one parked at Mile Zero: a player registered it in the game and sent the record of his car, whose 149 parts are this configuration's (1.71.0)",
     (0xb802dd46, 0xecb1223f): 'GitHub #170: clips and explodes when its garage door is opened; call it with ScooterBrothers',
     (0x920016f1, 0x0db71d5f): "called with ScooterBrothers in a road car's slot: a garage holds no Aircraft",
     (0x2a54c47d, 0x3c230275): "called with ScooterBrothers in a road car's slot: a garage holds no Aircraft",
@@ -7152,6 +7184,7 @@ DROPPED = {
 OVERSIZED = frozenset({(0xb802dd46, 0xecb1223f)})
 FROM_SAVE = {
     (0x8777ee43, 0x06e1588a): 'a car share code dangar._. (Discord) took from their own save, 10 Dec 2026',
+    (0xd80f4a44, 0xdd1502e1): 'the car file ColdRamenTPM took from his own save, 28 Dec 2026',
 }
 POLICE_SPEC = {
     0xfdaebf27: 0x186742c0,   # aleutian

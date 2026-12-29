@@ -61,7 +61,7 @@ class TheLook(unittest.TestCase):
         self.assertEqual((gvar.CONFIG[AKANE, ANIME], standout.kind(AKANE, ANIME), standout.config(AKANE, ANIME)), (5, 'look', 5))
         self.assertIn((AKANE, ANIME), standout.CONFIG_LOOKS)
         self.assertIn((AKANE, ANIME), gvar.FROM_SAVE)
-        self.assertEqual(set(gvar.FROM_SAVE), {(AKANE, ANIME)})                 # the only look found that way
+        self.assertEqual(set(gvar.FROM_SAVE), {(AKANE, ANIME), (J('patriot3'), J('patriot3_config_14'))})     # 1.71.0: the army Patriot
         for w in (ANIME_LIVERY, STREET_RIMS):
             self.assertIn(w, r['parts'])
         self.assertFalse(g.OMITTED_PARTS.intersection(r['parts']) or standout.TRACKER_PARTS.intersection(r['parts']))
@@ -135,7 +135,7 @@ class IntoARealSave(unittest.TestCase):
     def test_listed(self):
         row = next(x for x in self.r0['standouts'] if x['model'] == fl.hexid(AKANE) and x['preset'] == fl.hexid(ANIME))
         self.assertEqual((row['name'], row['look'], row['game'], row['config'], row['fromSave']), ('Anime Akane', True, False, 5, True))
-        self.assertFalse(any(x['fromSave'] for x in self.r0['standouts'] if x is not row))
+        self.assertFalse(any(x['fromSave'] for x in self.r0['standouts'] if x is not row and x['model'] != fl.hexid(J('patriot3'))))
 
     def test_added_as_a_look(self):
         choice = {'experimental': True, 'add': [{'model': fl.hexid(AKANE), 'standout': fl.hexid(ANIME), 'spot': self.spot}]}

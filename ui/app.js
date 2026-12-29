@@ -20898,7 +20898,7 @@
       : v.called ? `${gaCallPs5Only('ga-card-note')}<p class="note warn ga-card-note">${esc(GA_CALL_NOTE)}</p>`
       : v.mission && v.dropped ? `<p class="note ga-card-note">${esc(v.dropped === 1 ? GA_MISSION_DROPPED_1 : GA_MISSION_DROPPED.replace('{0}', nf.format(v.dropped)))}</p>`
       : gaTwin(v) ? `<p class="note warn ga-card-note">${esc(GA_TWIN_NOTE)}</p>`
-      : v.look && v.fromSave ? `<p class="note ga-card-note">${esc(GA_FROM_SAVE)}</p>`
+      : v.look && v.fromSave ? `<p class="note ga-card-note">${esc(gaIsArmyPatriot(v) ? GA_FROM_CAR : GA_FROM_SAVE)}</p>`
       : !v.look && !v.game && !v.called && !v.mission && v.note ? `<p class="note warn ga-card-note">${esc(v.note)}</p>` : '';
     // 1.70.0 (dxzq, Discord): six standouts were cars players had changed (standoutplayers.py OWN_170)
     const own = `${v.ownCar ? `<p class="note ga-card-note">${esc(GA_OWN_CAR)}</p>` : ''}${v.unshownPaint ? `<p class="note ga-card-note">${esc(GA_UNSHOWN_PAINT)}</p>` : ''}`;
@@ -20924,6 +20924,9 @@
   // the garage and spot picked above. Not tested on a PS5.
   // 1.57.0: a look first found through a player's own save (garage.py read() fromSave: the Anime Akane)
   const GA_FROM_SAVE = 'Found in a player’s own save: they shared this car as a code, and it turned out to be one of the game’s own versions of the Akane.';
+  // 1.71.0: the worn army '92 Patriot (patriot3 configuration 14), proven by the car file of a player who registered one
+  const GA_FROM_CAR = 'The worn army Patriot that stands at Mile Zero. A player got one into his garage, and his car has exactly these parts.';
+  const gaIsArmyPatriot = v => v.name.startsWith('Army ’92 Patriot') || v.name.startsWith("Army '92 Patriot");
   const GA_OWN_CAR = 'New: this is the car as the game gives it. Before, it was one a player had changed. Not loaded on a console yet.';
   const GA_UNSHOWN_PAINT = 'The picture can’t show its paint: in the game it is pink with a blue fade.';
   // a list of standouts with nothing the search finds: its place stays in the page, for when the search changes
@@ -20938,7 +20941,8 @@
         <p>Not tested on a PS5 yet.</p>
         <p>New: the Comet S2 hardtop (data from nichtlegacy) and widebody versions of the ’90 Elegy and the Dubsta.</p>
         <p>New in this version: the pig police ’95 Impaler SZ, with the pig ears and light bar on its roof and the front plow (game configuration 8).</p>
-        <p>Also new: the Anime Akane, the Akane with the anime wrap that is parked at a house in the Keys (game configuration 5). A player found it in their own save and shared it as a car code.</p></div>
+        <p>Also new: the Anime Akane, the Akane with the anime wrap that is parked at a house in the Keys (game configuration 5). A player found it in their own save and shared it as a car code.</p>
+        <p>New in this version: the army ’92 Patriot in worn tan with rusty wheels, as it stands at Mile Zero.</p></div>
       <ul class="ga-grid so-grid">${list.map(([id, v]) => gaStandoutCard(X, id, v, n[id] || 0, can)).join('')}</ul></div>`;
   }
   // GAME VARIANTS (garage.py, 1.54.0): the game's standouts no list had, from the game's own data (someasshole's

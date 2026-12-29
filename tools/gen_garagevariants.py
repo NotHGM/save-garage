@@ -109,14 +109,20 @@ LOOKS = (
     ('akane', 5, 0x06e1588a, 'Anime Akane',
      'the anime wrap (livery part 31c04842: four anime stickers), street rims (rim_street_020): the car parked at a '
      'house in the Keys; the game keeps it as OriginalPresets 06e1588a (a player\'s share code, Discord request, 1.57.0)'),
+    ('patriot3', 14, None, "Army '92 Patriot, worn",
+     'the worn army paint with rusty wheels, the one parked at Mile Zero: a player registered it in the game and sent '
+     'the record of his car, whose 149 parts are this configuration\'s (1.71.0)'),
 )
 # looks that are not a body kit (no body_kit part to check): the Comet S2 hardtop's roof, the pig Impaler's roof and
 # plow, the Anime Akane's livery
-NOT_KIT = ('comet7', 'impaler5', 'akane')
+NOT_KIT = ('comet7', 'impaler5', 'akane', 'patriot3')
 # a look's own part that only its configuration of the model has: the Anime Akane's anime livery
 FEATURE = {('akane', 5): 0x31c04842}
 # looks first found through a player's own save: (model, configuration) -> where from
-FROM_SAVE = {('akane', 5): "a car share code dangar._. (Discord) took from their own save, 10 Dec 2026"}
+FROM_SAVE = {('akane', 5): "a car share code dangar._. (Discord) took from their own save, 10 Dec 2026",
+             ('patriot3', 14): "the car file ColdRamenTPM took from his own save, 28 Dec 2026"}
+# parts of a configuration a player's own car of it doesn't have: the car goes in as the player's is
+SAVED_WITHOUT = {('patriot3', 14): {0x0af7f3ef, 0xf5688842}}
 BODY_KIT = J('body_kit')
 # MISSION (1.55.0): the game's mission versions offered as looks of their base model: (variant hash, base model, what it
 # is or None). The variant's display name (the '70 Reclaimer Tow) or a standout recipe of the same parts (the Speedy
@@ -226,7 +232,7 @@ def build_looks(V):
             if [i for i, c in enumerate(V[name]['configurations']) if w in map(part_hash, c['parts'])] != [n]:
                 raise SystemExit('%s %d: part %08x is not its own' % (name, n, w))
         key = preset if preset is not None else J('%s_config_%d' % (name, n))
-        parts = words_of(names)
+        parts = tuple(w for w in words_of(names) if w not in SAVED_WITHOUT.get((name, n), ()))
         for (m2, p2), r2 in BASE.items():
             if m2 == mh and tuple(r2['parts']) == parts:
                 raise SystemExit('%s %d: offered already as %s' % (name, n, r2['name']))
