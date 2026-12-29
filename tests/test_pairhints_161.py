@@ -120,11 +120,11 @@ class XboxNeedsWindows(unittest.TestCase):
 
     def test_connect_keeps_the_ps5_and_open_a_save_file(self):
         ps = between(JS, '  function viewPSConnect() {', '\n  const CAPS = [')
-        self.assertIn('<div class="stack st3-body">\n        ${xboxWinNote()}', ps)
+        self.assertIn('<div class="stack st3-body">\n        ${pcFoundCard()}${xboxWinNote()}', ps)
         self.assertIn('data-act="discover"', ps)
         self.assertIn('${localButton()}', ps)
         conn = between(JS, '  function viewConnect() {', '\n  function viewPSConnect()')
-        self.assertIn('needsChoice()) return window.SGPlatformChoice.platformChoiceHTML(pcLocalChoice())', conn)
+        self.assertIn('needsChoice()) return window.SGPlatformChoice.platformChoiceHTML(pcLocalChoice(), vodkaChoice())', conn)
         self.assertIn("wantedXbox: () => !supported && platform === 'xbox',", CHOICE)
         self.assertIn("getPlatform: () => !supported ? 'playstation' : platform,", CHOICE)     # never Xbox off Windows
 

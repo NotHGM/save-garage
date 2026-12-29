@@ -150,7 +150,7 @@ class Page(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'), 'node not installed')
     def test_after_the_download_the_save_is_decrypted_then_the_file_goes_in(self):
         flow = between(JS, '  function autoPackReturn(st) {', '  // a decrypted file open on its own (localEdit)')
-        panel = between(JS, '  function returnPanel(s) {', '\n  function viewConnect()')
+        panel = between(JS, '  function returnPanel(s) {', '\n  const pcLocalChoice = ')
         script = r'''
 const S = {state: null, mainKey: 'x'}; const log = [];
 let returnFile = {name: 'SARC0001'}, returnTarget = null, returnFrom = null, returnAwait = null, busy = false;

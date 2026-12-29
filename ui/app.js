@@ -11340,6 +11340,13 @@
   function onNpcHairs(a, b) {
     const F = S.wd.nh ||= {len: 'all', kind: '', tex: '', q: '', limit: NH_PAGE, at: {}}, back = sel => $(sel)?.focus({preventScroll: true});
     if (a === 'nh-open') { nhOpen(b.dataset.who); return; }
+    if (a === 'nh-streak') {                       // the hair the streaks were made for, in place of a hairstyle picked here
+      const who = b.dataset.who, d = draftOf(slotOf(S.slot)?.file);
+      if (!wdExp() && !wdExpAsk()) return;
+      if (d.barber?.[who]) { delete d.barber[who].style; delete d.barber[who].colour; if (!Object.keys(d.barber[who]).length) delete d.barber[who]; if (!bbCount(d.barber)) delete d.barber; }
+      onCharLooks('cl-use', {dataset: {who, id: b.dataset.id, one: 'hair'}});
+      back('#bb-h-style'); return;
+    }
     if (a === 'nh-retry') { NH.failed = false; wdRender(true); return; }
     if (a === 'nh-len') { F.len = NH_LENS.some(([k]) => k === b.dataset.v) ? b.dataset.v : 'all'; F.limit = NH_PAGE; wdRender(true); back(`[data-act="nh-len"][data-v="${F.len}"]`); return; }
     if (a === 'nh-page') { const n = F.limit; F.limit += NH_PAGE; wdRender(true); $$('.nh-card')[n]?.querySelector('button')?.focus({preventScroll: true}); return; }
@@ -11363,6 +11370,21 @@
     S.wd.nh[k === 'tex' ? 'tex' : 'kind'] = e.target.value; S.wd.nh.limit = NH_PAGE;
     wdRender(true); $(`[data-nh-sel="${k}"]`)?.focus({preventScroll: true});
   });
+  // 1.71.0 (dari.anis, Discord: Vicki's streak in one save and not in the other): streaks made for one character's own hair,
+  // worn with another hairstyle (engine barber.py STREAKS). The look that has both, or '' (also with an NPC look picked:
+  // what is written then is that look's own hair)
+  function bbStreakLook(file, who) {
+    const R = S.items[file]?.barber, c = R?.characters?.find(x => x.key === who), d = draftOf(file), p = d.barber?.[who] || {};
+    if (!c || c.problem || clEdit(d.charLooks)[who] || (who === 'lucia' && d.storyHair?.lucia?.style)) return '';
+    const kit = k => (p[k] ? (R.offer?.[who]?.[k] || []).find(x => x.id === p[k])?.wears || p[k] : c.current?.[k]?.id) || '';
+    const own = R.streaks?.[who]?.[kit('colour')], style = kit('style');
+    return own && style && !own.styles.includes(style) ? own.look : '';
+  }
+  function bbStreakHtml(file, who) {
+    const look = bbStreakLook(file, who);
+    return look ? `<div class="callout warn bb-streak" role="note"><strong>${esc('The coloured streaks may not show on this hairstyle.')}</strong> <span>${esc('This hair colour was made for one character’s own hair. On other hair you may see only one colour.')}</span>
+        <div class="row"><button type="button" class="btn small" data-act="nh-streak" data-who="${who}" data-id="${esc(look)}">${ic('scissors')}<span>${esc('Put the matching hair on')}</span></button></div></div>` : '';
+  }
   function bbSection(s, who, kind, R, c, on) {
     const W = S.wd, d = draftOf(s.file), pick = d.barber?.[who]?.[kind] || '', cur = c.current?.[kind];
     const list = R.offer?.[who]?.[kind] || [];
@@ -11413,7 +11435,7 @@
         ${src === 'look' ? '' : `<div class="finder wd-tools"><span class="search">${ic('search')}<input type="search" placeholder="Search hairstyles" aria-label="Search hairstyles" value="${esc(W.bbQ || '')}" data-bb-q autocomplete="off" spellcheck="false"></span></div>`}</div>`;
     const more = total > lim ? `<div class="row"><button type="button" class="btn small quiet" data-act="bb-more">${esc(`Show more (${nf.format(total - lim)} left)`)}</button></div>` : '';
     // 1.70.0: the pill with every hairstyle an NPC wears; it has its own list, in this section's place
-    if (kind === 'style' && src === 'look') return `<section class="group bb-sec" aria-labelledby="bb-h-${kind}"><div class="section-head"><h3 id="bb-h-${kind}">${esc(BB_HEAD[kind])}</h3></div>${now}${code}
+    if (kind === 'style' && src === 'look') return `<section class="group bb-sec" aria-labelledby="bb-h-${kind}"><div class="section-head"><h3 id="bb-h-${kind}">${esc(BB_HEAD[kind])}</h3></div>${now}${bbStreakHtml(s.file, who)}${code}
       ${tools}${nhGallery(s, who, wdExp())}</section>`;
     const extra = (kind === 'beard' ? `<p class="note">${esc(`The barber sells ${nf.format(R.beardsSold || 0)} beards. ${nf.format(R.beardsOffered || 0)} are here: for the others, the piece the game wears in his looks isn’t known yet.`)}</p>` : '')
       // 1.57.0: other characters' long straight hair for Lucia (engine storyhair.NPC_STYLES), and the way in for a code
@@ -11421,7 +11443,7 @@
       // 1.70.0 (Discord, dimmeys three times in one hour and others: "where are the npc hairstyles, I only see the barber's")
       + (kind === 'style' ? `<p class="note bb-npc-hair"><span>${esc('Want a hairstyle an NPC wears?')}</span> <button type="button" class="btn small" data-act="nh-open" data-who="${who}">${ic('scissors')}<span>${esc('See all NPC hairstyles')}</span></button></p>` : '')
       + (kind === 'style' ? `<p class="note"><button type="button" class="link" data-act="ic-open">${esc('Have a hair code? Add by item code')}</button></p>` : '');
-    return `<section class="group bb-sec" aria-labelledby="bb-h-${kind}"><div class="section-head"><h3 id="bb-h-${kind}">${esc(BB_HEAD[kind])}</h3></div>${now}${code}${tools}${extra}
+    return `<section class="group bb-sec" aria-labelledby="bb-h-${kind}"><div class="section-head"><h3 id="bb-h-${kind}">${esc(BB_HEAD[kind])}</h3></div>${now}${kind === 'style' ? bbStreakHtml(s.file, who) : ''}${code}${tools}${extra}
       <ul class="sh-grid bb-grid" aria-labelledby="bb-h-${kind}">${keep}${shown.slice(0, lim).map(card).join('')}</ul>${more}
       ${!total ? `<p class="note">${esc('Nothing matches that search.')}</p>` : ''}</section>`;
   }
@@ -13840,7 +13862,7 @@
       : gives.length ? gives.map(g => `<span class="pa-tile-s">${ic('check')}<span>${esc(g === 'face' ? 'Face picked' : 'Hair picked')}</span></span><button type="button" class="btn small quiet" data-act="ns-from-x" data-one="${g}" data-who="${who}" data-id="${esc(p.id)}">${esc('Remove')}</button>`).join('') + ones
       : `<button type="button" class="btn small${st === 'untested' ? '' : ' primary'}" data-act="ns-use" data-who="${who}" data-id="${esc(p.id)}" aria-label="${esc(T(use))}: ${esc(p.name)}" ${on ? '' : 'disabled'}>${esc(use)}</button>${ones}`;
     return `<li class="ns-card is-${st}${picked || gives.length ? ' is-picked' : ''}" data-nsid="${esc(p.id)}">${npcfFace(p, paAv(p.id, p.name))}
-        <span class="ns-card-txt"><b class="ns-card-n" data-no-i18n>${esc(p.name)}</b>${nowId === p.id ? ` <span class="ns-card-now">${esc('Look now')}</span>${picked ? '' : `<span class="ns-card-note">${esc('Puts in the newest fixes for this look.')}</span>`}` : ''}
+        <span class="ns-card-txt"><b class="ns-card-n" data-no-i18n>${esc(p.name)}</b>${nowId === p.id ? ` <span class="ns-card-now">${esc('Look now')}</span>${picked ? '' : `<span class="ns-card-note">${esc(bbStreakLook(slotOf(S.slot)?.file, who) === p.id ? 'Another hairstyle is on, so the coloured streaks may not show. This puts the look’s own hair back.' : 'Puts in the newest fixes for this look.')}</span>`}` : ''}
           ${from1 ? `<span class="ns-card-place">${esc(from1)}</span>` : ''}<span class="ns-card-from">${nsFrom(p, who)}</span><span class="ns-card-tag">${CL_TAG[st](p)}</span>${pc}${clSkinU(p) ? `<span class="ns-card-skin">${esc(CL_SKIN)}</span>` : ''}${clNote(p) ? `<span class="ns-card-note">${esc(clNote(p))}</span>` : ''}${nsCov(p)}</span>
         <span class="ns-card-act">${act}</span></li>`;
   }

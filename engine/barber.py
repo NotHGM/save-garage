@@ -247,6 +247,11 @@ def _look_hair(h):
 # players' saves show working on a PS5 (charlooks.py, A CHARACTER'S OWN HAIR COLOUR)
 COLOUR_FIRST = ('2ad6cf0d', '44cdc064', '7d779edb', '33b76c1a')
 COLOUR_SEEN = frozenset({'2ad6cf0d'})
+# 1.71.0 (dari.anis, Discord: Vicki's streak in one save and not in the other, both hers): those with streaks are made for the
+# strands of that character's own hair. The save without the streak wore the colour with an NPC's lob in place of the buns.
+# {who: {colour: (the look that has both, the hairstyles the game wears it with)}}
+STREAKS = {'lucia': {'2ad6cf0d': ('vicki', ('49ac91c5', '1e21faa6')), '44cdc064': ('nastydimez_roxyrashad', ('b2d1cedf',)),
+                     '7d779edb': ('nastydimez_baelux', ('a8b808bc', '4511408f'))}}
 NAMES = {**BD.NAMES, **{i: n for i, n, _, _ in SH.STYLES + SH.JASON_STYLES + SH.BEARDS + SH.BROWS + SH.LASHES + SH.NPC_STYLES},
          '%08x' % STORY_COLOUR: 'Story dark'}
 for _shop, (_worn, _) in BEARD_COLOUR_WORN.items():                # the worn beard colour reads as the barber's name
@@ -503,6 +508,7 @@ def read(b):
     'problem', 'detail'}], 'offer': {who: {kind: [...]}}, 'risk'}. Read only."""
     s = fl.Save(b)
     out = {'feature': FEATURE, 'characters': [], 'offer': OFFER, 'risk': 'experimental',
+           'streaks': {w: {c: {'look': look, 'styles': list(st)} for c, (look, st) in x.items()} for w, x in STREAKS.items()},
            'swatches': {x['id']: swatch(x['id']) for o in OFFER.values() for k in ('colour', 'beardColour') for x in o.get(k, [])},
            'beardsSold': len(BD.BEARDS), 'beardsOffered': sum(1 for i, _ in BD.BEARDS if i in BEARD_WORN)}
     try:

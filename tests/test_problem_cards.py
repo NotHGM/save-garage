@@ -36,6 +36,7 @@ const helpLink = (g, e, t) => `<button data-act="go" data-view="help" data-help=
 const guideLink = (topic, text = 'Read more on savegarage.dev') => `<a data-guide="${topic}" href="https://savegarage.dev" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const HELP_ERR = {console_not_found: ['connect', 'not-found'], pair_failed: ['connect', 'not-listed'], upload_failed: ['send', 'nw']};
 const GUIDE_ERR = {pair_failed: 'ce-112025', upload_failed: 'nw', xbox_not_jsav: 'not-jsav', permission: 'linux'};
+const VK = t => t;                                          // the page's own puts Tequila in for a Tequila folder
 const badRequestMessage = (part, field) => `The edit for ${part} didn’t match this save.`;
 """
 MODULE = between(JS, '  // GarlicSaves limits the jobs it takes', '  const IPV4_KEY')

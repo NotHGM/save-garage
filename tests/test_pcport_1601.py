@@ -23,7 +23,7 @@ def local_choice():
 class PcPortChoice(unittest.TestCase):
     def test_choice_screen_gets_the_local_choice(self):
         conn = re.search(r'function viewConnect\(\) \{(.*?)\n  \}', APP, re.S).group(1)
-        self.assertIn('needsChoice()) return window.SGPlatformChoice.platformChoiceHTML(pcLocalChoice())', conn)
+        self.assertIn('needsChoice()) return window.SGPlatformChoice.platformChoiceHTML(pcLocalChoice(), vodkaChoice())', conn)
         self.assertIn('viewPSConnect()', conn)                       # the PS5 flow as before
 
     def test_local_choice_is_a_button_to_the_existing_picker(self):
@@ -36,10 +36,10 @@ class PcPortChoice(unittest.TestCase):
         self.assertIn("if (a === 'open-local-pick') { findGo({open: 'localPick'}); return; }", APP)
 
     def test_platform_screen_places_it_outside_the_console_group(self):
-        self.assertIn("function platformChoiceHTML(other = '') {", CHOICE)
+        self.assertIn("function platformChoiceHTML(other = '', pc = '') {", CHOICE)
         body = re.search(r'function platformChoiceHTML.*?return `(.*?)`;', CHOICE, re.S).group(1)
         self.assertEqual(body.count('data-sgpm-choice='), 2)        # PS5 and Xbox, unchanged
-        self.assertRegex(body, r'</button>\s*</div>\$\{other\}\s*</div>$')
+        self.assertRegex(body, r'</button>\$\{pc\}\s*</div>\$\{other\}\s*</div>$')
 
     def test_all_languages_translate_both_strings(self):
         self.assertEqual(len(LANGS), 16)

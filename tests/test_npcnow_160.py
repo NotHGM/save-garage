@@ -129,7 +129,7 @@ const ctx = {
   whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'), findGo: g => calls.push('findGo:' + JSON.stringify(g)),
   api: async u => { calls.push('api:' + u); if (answer instanceof Error) throw answer; return JSON.parse(JSON.stringify(answer)); },
   setTimeout: f => { timers.push(f); },
-  document: {addEventListener() {}, activeElement: null, body: {}}, main: {querySelector: () => null}, mmJoaat: t => t,
+  document: {addEventListener() {}, activeElement: null, body: {}}, main: {querySelector: () => null}, mmJoaat: t => t, bbStreakLook: () => '',
   JSON, Object, Array, Number, String, console, Promise, Set, Map, Math, Date,
 };
 vm.runInNewContext(src + '\nthis.exported = {panelNpcSwap, wdCharLooksStage, CLN, MC};', ctx);   // not this.api: the page's api() stays
