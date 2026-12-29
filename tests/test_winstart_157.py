@@ -60,7 +60,7 @@ class StartDump(unittest.TestCase):
         self.assertLess(normal.index('stack_dump_later()'), normal.index('import bootstrap'))
         self.assertNotIn('stack_dump_later', start[:start.index('else:')], 'not for --mod helpers')
         main = APP[APP.index('\ndef main():'):]
-        bind = main.index('srv = ThreadingHTTPServer((BIND, PORT), H)')
+        bind = main.index('srv = PageServer((BIND, PORT), H)')
         off = main.index('faulthandler.cancel_dump_traceback_later()')
         self.assertLess(bind, off)
         self.assertLess(off, main.index("print('Save Garage running: ' + url"))

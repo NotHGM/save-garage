@@ -542,7 +542,7 @@ class Limits(unittest.TestCase):
             self.assertIn('GarlicSaves rate limit', app.JOB['log'][-1]['m'])
         src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
         main = src[src.index('def main():'):]
-        self.assertLess(main.index('keep_limits()'), main.index('ThreadingHTTPServer('))
+        self.assertLess(main.index('keep_limits()'), main.index('PageServer('))
 
 
 class OneJobPerDerivation(unittest.TestCase):

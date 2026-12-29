@@ -198,7 +198,7 @@ class Resave(Session):
     def test_startup_settles_before_the_page_opens(self):
         src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
         main = src[src.index('def main():'):src.index("if __name__ == '__main__':")]
-        self.assertLess(main.index('settle_all_swaps()'), main.index('ThreadingHTTPServer('))
+        self.assertLess(main.index('settle_all_swaps()'), main.index('PageServer('))
 
     def test_a_good_second_save_replaces_everything_and_leaves_nothing_beside_it(self):
         self.save(b'SECOND')

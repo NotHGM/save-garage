@@ -11031,8 +11031,35 @@ def same_origin(origin, port=None):
     return bool(m) and int(m.group(2) or 80) == port
 
 
+class PageServer(ThreadingHTTPServer):
+    """The server of the page. It opens dozens of files at once: with the standard queue of 5 waiting connections, Windows
+    resets the ones over it (1.71.0)."""
+    request_queue_size = 128
+
+
+class Body:
+    """A request's input, counting what is left of its body: on a connection that is kept, unread bytes would be taken
+    for the next request, so such a connection is closed (H.end_headers)."""
+    def __init__(self, f):
+        self.f, self.left = f, 0
+
+    def read(self, n=-1):
+        data = self.f.read(n)
+        self.left = max(0, self.left - len(data))
+        return data
+
+    def __getattr__(self, name):
+        return getattr(self.f, name)
+
+
 class H(BaseHTTPRequestHandler):
     server_version = "SaveGarage"
+    # 1.71.0 (.topnotch, 22 Dec 2026, Windows 11: "page is taking long to open", net::ERR_CONNECTION_RESET on the page's
+    # files in the window and in every browser; this line alone fixed it on his PC): connections are kept and used again,
+    # instead of a new one for each file, closed right after the answer. Every answer says its length (_send).
+    protocol_version = 'HTTP/1.1'
+    disable_nagle_algorithm = True              # an answer's last bytes go out at once, not after the browser's next word
+    IDLE = 75                                   # seconds a kept connection waits for its next request (one thread each)
 
     def log_message(self, *a):
         pass
@@ -11040,10 +11067,35 @@ class H(BaseHTTPRequestHandler):
     def setup(self):
         START_SEEN['connections'] += 1                  # start_report
         super().setup()
+        self.rfile = Body(self.rfile)
+
+    def handle_one_request(self):
+        try:
+            self.connection.settimeout(self.IDLE)
+        except OSError:
+            self.close_connection = True
+            return
+        super().handle_one_request()
 
     def parse_request(self):
         START_SEEN['requests'] += 1
-        return super().parse_request()
+        if SRV.get('over'):                     # the server has stopped: a kept connection of it doesn't answer either
+            self.close_connection = True
+            return False
+        ok = super().parse_request()
+        self.connection.settimeout(self.timeout)        # a request came: its body and its answer take the time they take
+        try:
+            self.rfile.left = max(0, int(self.headers.get('Content-Length') or 0)) if ok else 0
+        except ValueError:
+            self.rfile.left = 1                         # no length to trust: this connection ends with the answer
+        if ok and self.headers.get('Transfer-Encoding'):
+            self.rfile.left = 1
+        return ok
+
+    def end_headers(self):
+        if getattr(getattr(self, 'rfile', None), 'left', 0) and not self.close_connection:
+            self.send_header('Connection', 'close')     # part of the body wasn't read (Body)
+        super().end_headers()
 
     def _send(self, code, obj=None, raw=None, ctype='application/json; charset=utf-8', headers=None):
         body = raw if raw is not None else json.dumps(obj, ensure_ascii=False).encode('utf-8')
@@ -11311,10 +11363,12 @@ class H(BaseHTTPRequestHandler):
         a 500 internal with the step, the exception's class and where it was raised (internal_detail), also in the
         app's log. A client that went away gets nothing more."""
         if isinstance(e, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+            self.close_connection = True
             return
         why = self._why(e)
         say_log('internal error: ' + why)
         if getattr(self, '_answered', False):
+            self.close_connection = True        # an answer cut short: what follows it could not be told apart
             return
         try:
             self._send(500, {'error': 'internal', 'detail': why})
@@ -12781,7 +12835,7 @@ def main():
     load_signin()                               # and a config.json holding a sign-in that others could read is made private
     settle_all_swaps()                          # saves whose edits were being saved when Save Garage was closed (1.57.0)
     keep_limits()                               # GarlicSaves' rate limit and pauses from before a restart (1.56.0)
-    srv = ThreadingHTTPServer((BIND, PORT), H)
+    srv = PageServer((BIND, PORT), H)
     SRV['s'] = srv
     try:
         import faulthandler                     # main.py's start-up stack dump: the address is open, it isn't needed
@@ -12807,6 +12861,7 @@ def main():
     account_check()                             # the signed-in account's name and Priority (1.59.0), in the background
     START_SEEN['serving'] = True
     srv.serve_forever()
+    SRV['over'] = True
     if RESTART.is_set():                           # Restart now: free the port, then start again (installs the update)
         srv.server_close()
         kill_proc()
