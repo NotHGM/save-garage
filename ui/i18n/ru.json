@@ -12869,5 +12869,15 @@
 "Your picked hair colour goes on it.": "На эту причёску ляжет выбранный тобой цвет волос.",
 "Like “copper” or “Vicki”": "Например «copper» или «Vicki»",
 "Search hair colours": "Поиск цвета волос",
-"A barber sells this colour.": "Этот цвет продаётся у парикмахера."
+"A barber sells this colour.": "Этот цвет продаётся у парикмахера.",
+"Fishing guide": "Справочник рыболова",
+"{0} of {1} kinds of fish caught in this save.": "Видов рыб поймано в этом сохранении: {0} из {1}.",
+"The game counts a fish here once it is caught, not when it is discovered.": "Игра засчитывает здесь рыбу, когда она поймана, а не когда обнаружена.",
+"This gives you one catch of every kind you miss.": "Вы получите по одному улову каждого недостающего вида.",
+"Every kind will count as caught.": "Все виды будут засчитаны как пойманные.",
+"All caught": "Все пойманы",
+"Count every kind as caught": "Засчитать все виды как пойманные",
+"Bird in the Hand’s wardrobe is still empty after this?": "Гардероб в Bird in the Hand всё ещё пуст?",
+"One player got out of the room by switching between Jason and Lucia quickly, many times in a row.": "Один игрок выбрался из комнаты, быстро переключаясь между Jason и Lucia много раз подряд.",
+"We haven’t tried it ourselves.": "Сами мы этого не пробовали."
 }

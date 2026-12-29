@@ -12869,5 +12869,15 @@
 "Your picked hair colour goes on it.": "Seçtiğiniz saç rengi buna uygulanır.",
 "Like “copper” or “Vicki”": "Örneğin “copper” veya “Vicki”",
 "Search hair colours": "Saç renklerinde ara",
-"A barber sells this colour.": "Bu rengi berber satıyor."
+"A barber sells this colour.": "Bu rengi berber satıyor.",
+"Fishing guide": "Balık rehberi",
+"{0} of {1} kinds of fish caught in this save.": "Bu kayıtta {1} balık türünden {0} tanesi yakalandı.",
+"The game counts a fish here once it is caught, not when it is discovered.": "Oyun burada bir balığı keşfedilince değil, yakalanınca sayar.",
+"This gives you one catch of every kind you miss.": "Bu, eksik olan her türden sana bir av verir.",
+"Every kind will count as caught.": "Her tür yakalanmış sayılacak.",
+"All caught": "Hepsi yakalandı",
+"Count every kind as caught": "Her türü yakalanmış say",
+"Bird in the Hand’s wardrobe is still empty after this?": "Bird in the Hand’in gardırobu bundan sonra hâlâ boş mu?",
+"One player got out of the room by switching between Jason and Lucia quickly, many times in a row.": "Bir oyuncu, Jason ve Lucia arasında art arda birçok kez hızlıca geçiş yaparak odadan çıktı.",
+"We haven’t tried it ourselves.": "Bunu kendimiz denemedik."
 }

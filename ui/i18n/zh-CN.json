@@ -12872,5 +12872,15 @@
 "Your picked hair colour goes on it.": "会用上你选的发色。",
 "Like “copper” or “Vicki”": "例如“copper”或“Vicki”",
 "Search hair colours": "搜索发色",
-"A barber sells this colour.": "理发店有卖这个颜色。"
+"A barber sells this colour.": "理发店有卖这个颜色。",
+"Fishing guide": "钓鱼图鉴",
+"{0} of {1} kinds of fish caught in this save.": "此存档已钓到 {1} 种鱼中的 {0} 种。",
+"The game counts a fish here once it is caught, not when it is discovered.": "游戏在这里只计算钓到的鱼，不计算发现的鱼。",
+"This gives you one catch of every kind you miss.": "这会让你缺少的每种鱼都算钓到一条。",
+"Every kind will count as caught.": "每种鱼都将算作已钓到。",
+"All caught": "已全部钓到",
+"Count every kind as caught": "将每种鱼都算作已钓到",
+"Bird in the Hand’s wardrobe is still empty after this?": "这样做之后 Bird in the Hand 的衣柜还是空的吗？",
+"One player got out of the room by switching between Jason and Lucia quickly, many times in a row.": "有一位玩家连续多次快速切换 Jason 和 Lucia，走出了房间。",
+"We haven’t tried it ourselves.": "我们自己没有试过。"
 }

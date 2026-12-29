@@ -29160,6 +29160,7 @@
       if (!p || p[0] === 'stunts' || l.done || (l.percent ?? 0) >= 100 || (EXP_LINES.has(l.key) && !withExp)) continue;
       setLine(file, l.key, true);
     }
+    if (withExp && C.compendium?.fishing && (C.compendium.fishing.species !== C.compendium.fishing.of)) pickComp(file, 'fishing', true);
     if (C.discovery) pickFeat(file, 'discovery', true);
     if (C.gyms) pickFeat(file, 'gyms', true);
     if (C.robberies?.lines?.some(l => l.key === 'convenience' && !l.done)) pickRob(file, 'robberies', 'convenience', true);
@@ -29851,6 +29852,7 @@
     return `<div class="group"><div class="section-head"><h3>Stuck story missions</h3>${riskTag('experimental')}
         <p><span>For a story mission that can’t go on because the clothes or guns it gives or sells are already owned, usually after adding everything: Bird in the Hand’s wardrobe showing only Exit, or nothing left to buy in Gear Up’s gun shop.</span> <span>Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.</span></p></div>
         <p class="note sb-saves">Stuck in the mission right now and can’t save there? Close the game, open the last save you made before the mission here and fix that one. Send it back, load it and start the mission again.</p>
+        <p class="note sb-swap">Bird in the Hand’s wardrobe is still empty after this? One player got out of the room by switching between Jason and Lucia quickly, many times in a row. We haven’t tried it ourselves.</p>
         <div class="fields">${unread}${list.length ? list.map(card).join('') : '<p class="note">No story mission this save hasn’t finished has its items owned already.</p>'}${sbNotListed(s.file)}</div></div>`;
   }
   // 1.61.0 (artthebum: a Chapter 2 mission stuck after every garment was added; .baby.boy: a mission that wants a new top
@@ -30282,6 +30284,9 @@
       flag && {label: 'Cheats usable before the ending', value: false, newValue: true}].filter(Boolean);
   }
 
+  // the guide's FISHING page counts the kinds caught, not discovered, so it is a pick of its own (compendium.py FISHING, GitHub #917)
+  const fishRow = (f, cg, pending) => !f ? '' : `<div class="field"><div class="name">Fishing guide ${riskTag('experimental')}<span class="help">${nf.format(Math.min(f.species ?? f.caught, f.caught))} of ${nf.format(f.of)} kinds of fish caught in this save.</span><span class="help">The game counts a fish here once it is caught, not when it is discovered. This gives you one catch of every kind you miss.</span></div>
+        <div class="inputs">${cg.has('fishing') ? pending('compendium:fishing', 'Every kind will count as caught.') : `<button class="btn small" data-act="comp-add" data-feature="compendium" data-value="fishing" ${f.caught >= f.of && f.species === f.of ? 'disabled' : ''}>${f.caught >= f.of && f.species === f.of ? 'All caught' : 'Count every kind as caught'}</button>`}</div></div>`;
   function compParts(s) {
     const C = S.comp[s.file], d = draftOf(s.file).completion;
     const pending = (k, text) => `<span class="note">${esc(text)} Save edits to apply it.</span> <button class="btn small" data-act="comp-undo" data-feature="${k}">Undo</button>`;
@@ -30293,7 +30298,7 @@
     const compOf = t => t.group === 'weapons' ? t.discovered + t.missingSeen : t.candidates;
     const comp = !C.compendium ? '' : `<div class="group"><div class="section-head"><h3>Compendium</h3><p>Marks animals and weapons as discovered in the game’s compendium, with the counters and the 100% checklist rows that go with them. Vehicles aren’t offered: the game’s vehicle pages don’t match the list in the save.</p></div>
       <div class="fields">${types.map(t => `<div class="field"><div class="name">${t.group === 'animals' ? 'Animals' : 'Weapons'}<span class="help">${nf.format(t.discovered)} of ${nf.format(compOf(t))} discovered in this save.</span>${t.group === 'animals' ? '<span class="help">Includes the 15 pets in costume, which the game most likely lists under Others.</span>' : ''}</div>
-        <div class="inputs">${cg.has(t.group) ? pending('compendium:' + t.group, 'Will be marked discovered.') : `<button class="btn small" data-act="comp-add" data-feature="compendium" data-value="${t.group}" ${t.discovered >= compOf(t) ? 'disabled' : ''}>${t.discovered >= compOf(t) ? 'All discovered' : 'Mark all discovered'}</button>`}</div></div>`).join('')}</div></div>`;
+        <div class="inputs">${cg.has(t.group) ? pending('compendium:' + t.group, 'Will be marked discovered.') : `<button class="btn small" data-act="comp-add" data-feature="compendium" data-value="${t.group}" ${t.discovered >= compOf(t) ? 'disabled' : ''}>${t.discovered >= compOf(t) ? 'All discovered' : 'Mark all discovered'}</button>`}</div></div>`).join('')}${fishRow(C.compendium.fishing, cg, pending)}</div></div>`;
     // map discoveries: shop and place categories
     const places = (C.discovery?.categories || []).filter(x => x.kind === 'place');
     const placeDone = places.filter(x => x.state === 'complete').length;
@@ -33707,6 +33712,7 @@
     ['Races won at a track', [W_EDIT, W_COMP], 'race track gellhorn raceway boone speedway mud club ambrosia animal crackers won first place superbikes supercars lap time', {tab: 'completion', find: 'Gellhorn Raceway'}],
     ['Magazine and poster scans', [W_EDIT, W_COMP], 'magazines tattoo magazine playlist poster scan hairstyles beards make-up vault sniper la perle', {tab: 'completion', find: 'Magazine and poster scans'}],
     ['Basketball hoops', [W_EDIT, W_COMP], 'hoops basketball', {tab: 'completion', find: 'Basketball hoops'}],
+    ['Fishing guide', [W_EDIT, W_COMP], 'fish species caught 35 angler compendium', {tab: 'completion', find: 'Fishing guide'}],
     ['Vehicle compendium', [W_EDIT, W_COMP], 'vehicles discovered', {tab: 'completion', find: 'Vehicle compendium'}],
     ['Collectibles', [W_EDIT, W_COMP], 'cards deck doubloons meteorites signal jammers ahol collectables', {tab: 'completion', find: 'Collectibles'}],
     ['Missed events', [W_EDIT, W_COMP], '1010 grotti collab re-offer side event missed missables vanessa growler del rio boulevard garage keypad laptop code', {tab: 'completion', find: 'Missed events'}],
@@ -36594,7 +36600,8 @@
       const [feat, sub] = (a === 'comp-add' ? b.dataset.feature : b.dataset.feature).split(':');
       const v = b.dataset.value;
       if (a === 'comp-add') {
-        if (feat === 'compendium') { const g = new Set(d.compendium?.groups || []); g.add(v); d.compendium = {groups: [...g]}; }
+        // the fish are animals too, but the FISHING page counts the caught ones, so that row goes along (#917)
+        if (feat === 'compendium') { pickComp(s.file, v, true); if (v === 'animals' && C.compendium?.fishing) pickComp(s.file, 'fishing', true); }
         if (feat === 'discovery') d.discovery = {categories: 'all'};
         if (feat === 'gyms') d.gyms = {gyms: 'all'};
         if (feat === 'activities') d.activities = {spots: 'all', character: 'lucia'};

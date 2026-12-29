@@ -12869,5 +12869,15 @@
 "Your picked hair colour goes on it.": "選んだ髪の色がこの髪に付きます。",
 "Like “copper” or “Vicki”": "例：「copper」「Vicki」",
 "Search hair colours": "髪の色を検索",
-"A barber sells this colour.": "この色は床屋で売っています。"
+"A barber sells this colour.": "この色は床屋で売っています。",
+"Fishing guide": "釣りガイド",
+"{0} of {1} kinds of fish caught in this save.": "このセーブで釣った魚の種類：{0}/{1}",
+"The game counts a fish here once it is caught, not when it is discovered.": "ここでは、発見した魚ではなく釣り上げた魚が数えられます。",
+"This gives you one catch of every kind you miss.": "まだ釣っていない種類をそれぞれ1匹釣ったことにします。",
+"Every kind will count as caught.": "すべての種類が釣ったものとして数えられます。",
+"All caught": "すべて釣り上げ済み",
+"Count every kind as caught": "すべての種類を釣ったことにする",
+"Bird in the Hand’s wardrobe is still empty after this?": "この後もBird in the Handのワードローブが空のままですか？",
+"One player got out of the room by switching between Jason and Lucia quickly, many times in a row.": "あるプレイヤーは、JasonとLuciaを何度も続けて素早く切り替えることで部屋から出られました。",
+"We haven’t tried it ourselves.": "私たち自身では試していません。"
 }

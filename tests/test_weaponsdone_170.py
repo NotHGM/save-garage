@@ -58,7 +58,7 @@ class Page(unittest.TestCase):
         return json.loads(nodescript.run(['node', '-e', src], capture_output=True, text=True, check=True).stdout)
 
     def test_the_button_closes_when_nothing_is_left_to_mark(self):
-        i = JS.index('  function compParts(s) {')
+        i = JS.index('  const fishRow = ')
         src = JS[i:JS.index('    // map discoveries: shop and place categories', i)] + 'return comp; }'
         types = [{'group': 'weapons', 'discovered': 216, 'candidates': 228, 'missingSeen': 0, 'missingNamed': 12},
                  {'group': 'weapons', 'discovered': 178, 'candidates': 228, 'missingSeen': 38, 'missingNamed': 12}]

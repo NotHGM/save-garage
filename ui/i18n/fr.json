@@ -12869,5 +12869,15 @@
 "Your picked hair colour goes on it.": "La couleur que tu as choisie s’applique dessus.",
 "Like “copper” or “Vicki”": "Comme « copper » ou « Vicki »",
 "Search hair colours": "Chercher une couleur de cheveux",
-"A barber sells this colour.": "Un coiffeur vend cette couleur."
+"A barber sells this colour.": "Un coiffeur vend cette couleur.",
+"Fishing guide": "Guide de pêche",
+"{0} of {1} kinds of fish caught in this save.": "{0} espèces de poissons sur {1} pêchées dans cette sauvegarde.",
+"The game counts a fish here once it is caught, not when it is discovered.": "Le jeu compte un poisson ici quand il est pêché, pas quand il est découvert.",
+"This gives you one catch of every kind you miss.": "Cela te donne une prise de chaque espèce qui te manque.",
+"Every kind will count as caught.": "Chaque espèce comptera comme pêchée.",
+"All caught": "Toutes pêchées",
+"Count every kind as caught": "Compter chaque espèce comme pêchée",
+"Bird in the Hand’s wardrobe is still empty after this?": "La garde-robe de Bird in the Hand est toujours vide après ça ?",
+"One player got out of the room by switching between Jason and Lucia quickly, many times in a row.": "Un joueur est sorti de la pièce en passant rapidement de Jason à Lucia, de nombreuses fois de suite.",
+"We haven’t tried it ourselves.": "Nous ne l’avons pas essayé nous-mêmes."
 }

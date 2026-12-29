@@ -12869,5 +12869,15 @@
 "Your picked hair colour goes on it.": "고른 머리 색이 이 머리에 적용됩니다.",
 "Like “copper” or “Vicki”": "예: “copper”, “Vicki”",
 "Search hair colours": "머리 색 검색",
-"A barber sells this colour.": "이발소에서 파는 색입니다."
+"A barber sells this colour.": "이발소에서 파는 색입니다.",
+"Fishing guide": "낚시 도감",
+"{0} of {1} kinds of fish caught in this save.": "이 세이브에서 잡은 물고기: {1}종 중 {0}종.",
+"The game counts a fish here once it is caught, not when it is discovered.": "게임은 여기서 발견한 물고기가 아니라 잡은 물고기를 셉니다.",
+"This gives you one catch of every kind you miss.": "아직 못 잡은 종류를 한 마리씩 잡은 것으로 해 줍니다.",
+"Every kind will count as caught.": "모든 종류가 잡은 것으로 계산됩니다.",
+"All caught": "모두 잡음",
+"Count every kind as caught": "모든 종류를 잡은 것으로 표시",
+"Bird in the Hand’s wardrobe is still empty after this?": "이렇게 해도 Bird in the Hand의 옷장이 여전히 비어 있나요?",
+"One player got out of the room by switching between Jason and Lucia quickly, many times in a row.": "한 플레이어는 Jason과 Lucia를 여러 번 연속으로 빠르게 전환해서 방에서 나왔습니다.",
+"We haven’t tried it ourselves.": "저희가 직접 해 보지는 않았습니다."
 }

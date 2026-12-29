@@ -61,6 +61,12 @@ LIMITS / NOT SHIPPABLE WITHOUT A CONSOLE TEST
     unverified_ok. Equipment (type 6) is read-only: its counter can't be told apart from a vehicle category.
   * The overall 100% figure is not recomputed (its weights can't be derived from the saves).
 
+FISHING (GitHub #917)
+  The guide's FISHING page counts the kinds caught, not the kinds discovered: 'SPECIES CAUGHT' (6b8c17a2/612920b7) equals
+  the number of kinds whose own TOTAL CAUGHT row (85715126/<fish>) is above 0, in 185 of 187 saves (the other two were
+  edited). 35 kinds have such a row. Marking every animal discovered left both alone, so the page stayed at 11 of 35. The
+  group 'fishing' gives each kind never caught one catch and sets the counts to match; its weight record stays empty.
+
 RISK: medium for animals and seen weapons; high for vehicles and unverified weapons.
 """
 import featurelib as fl
@@ -207,6 +213,22 @@ def _candidates():
 CANDIDATES = _candidates()
 GROUPS = {'animals': T_ANIMALS, 'vehicles': T_VEHICLES, 'weapons': T_WEAPONS}
 
+FISHING = 'fishing'                     # the fishing page: not a list of its own (see FISHING above)
+F_SPECIES, F_CAUGHT, F_ALL = 0x6b8c17a2, fl.joaat('totalcaught'), fl.joaat('fish')
+FISH_KINDS = tuple(fl.joaat('discoverable_name_' + n) for n in (
+    'barracuda_great', 'bass_largemouth', 'bass_rocksea', 'bass_striped', 'bluegill_generic', 'catfish_channel',
+    'chubsucker_lake', 'cobia_generic', 'dolphinfish_common', 'drum_black', 'eel_american', 'eel_greenmoray',
+    'eel_spottedmoray', 'gar_florida', 'grouper_black', 'grouper_tiger', 'grunt_bluestriped', 'herring_atlanticthread',
+    'hogfish', 'jack_greateramber', 'lionfish_red', 'mackerel_atlanticspanish', 'parrotfish_stoplight', 'permit_generic',
+    'pickerel_redfin', 'porgy_littlehead', 'salt_fish', 'snapper_northern_red', 'snapper_yellowtail', 'snook_common',
+    'spadefish_atlantic', 'sugarfish', 'sunfish_redbreast', 'tarpon_atlantic', 'tuna_yellowfin'))
+
+
+def _fishing(st):
+    """{kind: catches} for the kinds the save has a row for."""
+    rows = {k: st.value(F_CAUGHT, k) for k in FISH_KINDS}
+    return {k: v for k, v in rows.items() if v is not None}
+
 
 def _lists(sec_txt):
     """{type: [(hash, flag)]} from the section."""
@@ -261,10 +283,12 @@ def read(b):
         counters[gname]['listedCounting'] = low
         counters[gname]['listed'] = g['listed']
         counters[gname]['consistent'] = None if v is None else low <= v <= g['listed']
+    fish = _fishing(st)
     checklist = [{'label': 'ANIMALS', 'value': counters['animals']['studied'], 'of': 100},
                  {'label': 'BASE MODEL VEHICLES', 'value': counters['vehicles']['base'], 'of': 200},
                  {'label': 'STANDARD ISSUE WEAPONS', 'value': min(counters['weapons']['standard'] or 0, 50), 'of': 50}]
     return {'feature': FEATURE, 'types': types, 'counters': counters, 'checklist': checklist,
+            'fishing': {'caught': sum(1 for v in fish.values() if v), 'of': len(fish), 'species': st.value(F_SPECIES, F_ALL)} if fish else None,
             'people': len(lists.get(T_PEOPLE, [])), 'equipment': [{'id': fl.hexid(hh), 'label': _labels(hh), 'flag': f} for hh, f in lists.get(T_EQUIPMENT, [])],
             'flagMeaning': {'1': 'discovered', '3': 'discovered and examined up close (likely)'},
             'risk': 'medium',
@@ -291,12 +315,12 @@ def _append(t, typ, hashes, flag):
 
 
 def apply(b, choice):
-    """choice: {'groups': ['animals', 'weapons', 'vehicles'], 'ids': [hex ids] (optional filter), 'flag': 1 | 3,
+    """choice: {'groups': ['animals', 'weapons', 'vehicles', 'fishing'], 'ids': [hex ids] (optional filter), 'flag': 1 | 3,
     'unverified_ok': False} -> (new bytes, log). 'flag' applies to animals and vehicles; weapons always get 1.
     Without unverified_ok: animals (all 245 and the 15 pets in costume) and weapons seen in real saves. Vehicles and never-seen weapons need it."""
     choice = choice or {}
     groups = choice.get('groups', ['animals', 'weapons'])
-    if set(groups) - set(GROUPS):
+    if set(groups) - set(GROUPS) - {FISHING}:
         raise fl.FeatureError('unknown_group')
     unverified = bool(choice.get('unverified_ok'))
     if 'vehicles' in groups and not unverified:
@@ -312,13 +336,27 @@ def apply(b, choice):
     lists = _lists(t)
     st = fl.Stats(s.text(fl.STATS))
     log = []
+    if FISHING in groups:                                   # a caught fish is a discovered one: those go in with the animals
+        groups = [g for g in groups if g != FISHING] + ([] if 'animals' in groups and only is None else [FISHING])
+        fish = _fishing(st)
+        new = [k for k, v in fish.items() if not v]
+        if new or (fish and st.value(F_SPECIES, F_ALL) != len(fish)):
+            for k in new:
+                st.set(F_CAUGHT, k, 1, 'Caught: ' + (_labels(k) or 'fish'))
+            if new and st.value(F_CAUGHT, F_ALL) is not None:
+                st.set(F_CAUGHT, F_ALL, st.value(F_CAUGHT, F_ALL) + len(new), 'Fish caught')
+            st.set(F_SPECIES, F_ALL, len(fish), 'Kinds of fish caught')
+            log.append({'what': 'compendium', 'group': FISHING, 'added': len(new), 'flag': 1, 'grades': {'seen': len(new), 'named': 0}})
     for gname in groups:
+        pick = only if gname != FISHING else set(FISH_KINDS)
+        if gname == FISHING:
+            gname = 'animals'
         typ = GROUPS[gname]
         gflag = 1 if typ == T_WEAPONS else flag          # weapons only ever use 1 in real saves
         present = {hh for hh, _ in lists.get(typ, [])}
         add = []
         for c in CANDIDATES[typ]:
-            if c['hash'] in present or (only is not None and c['hash'] not in only):
+            if c['hash'] in present or (pick is not None and c['hash'] not in pick):
                 continue
             if c['grade'] != 'seen' and gname == 'weapons' and not unverified:
                 continue
