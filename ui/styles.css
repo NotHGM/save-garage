@@ -6181,7 +6181,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 /* EXPCODES' FORK: a part from another car can be clicked */
 [data-ge3d-host] canvas { cursor: crosshair; }
 
-/* ==== gtr: Garage Trunk Editor. Brought onto the page's tokens in 1.67.0 (was using undefined --sg-border-*/--sg-warn
+/* ==== gtr: Garage Trunk Editor. Brought onto the page's tokens in 1.67.0 (was using undefined --sg-border-N and --sg-warn
    names with hardcoded fallbacks, one-off radii, durations and font sizes): the shared rd3 card (surface-1, line-2,
    radius-lg, elev-1), the token radius/space/type scale, and the sunset accent for the active size. Structure,
    class names, data colours (cash, sun-gold, magenta) and the pixel thumb/control sizes are unchanged. ==== */
