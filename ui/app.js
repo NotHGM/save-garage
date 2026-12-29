@@ -13069,7 +13069,8 @@
       if (!wdExp()) return;
       const got = clShapeRead(R, $(`#cl-sl-code-${CSS.escape(who)}`)?.value), pk = clEdit(d.charLooks)[who] || {};
       if (!got) {
-        toast(/SGBODY1/i.test($(`#cl-sl-code-${CSS.escape(who)}`)?.value || '') ? T('Part of this body code is missing or was changed. Copy the whole code again, from SGBODY1 to its last digit.')
+        const typed = $(`#cl-sl-code-${CSS.escape(who)}`)?.value || '';
+        toast(nsIsCode(typed) ? T('That is the code of a whole character. It goes in NPC swap, under Add a character.') : /SGBODY1/i.test(typed) ? T('Part of this body code is missing or was changed. Copy the whole code again, from SGBODY1 to its last digit.')
           : T('That isn’t a body code. A code starts with SGBODY1.'), 'error');
         return;
       }
@@ -15969,6 +15970,7 @@
   // "untested ways of wearing" switch right there for pieces worn in a way this save hasn't shown.
   const OSH = {file: '', open: false, text: '', err: null, detail: '', list: null, pick: 0, who: '', slot: '', allow: false, allowSet: false, autoAllow: null, check: null, checking: false, reading: null, src: ''};
   const oshErr = {share_empty: 'Paste a code first, or open an outfit file.',
+    share_npc_code: 'That is the code of a whole character. It goes in NPC swap, under Add a character.',
     share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,500 characters.',
     share_not_code: 'That isn’t an outfit code. Outfit codes start with SG2-L- or SG1-L- (Lucia), SG2-J- or SG1-J- (Jason).',
     share_version: 'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
@@ -33916,6 +33918,7 @@
   function findCode(q) {
     const t = String(q || '').trim();
     if (!t || t.length > 20000) return null;
+    if (/\bnpc\.\d+\s*=/i.test(t)) return {kind: 'npc', code: t};      // 1.71.0: a whole character's code (nsIsCode)
     const bodyAt = /SGBODY1\s*-\s*[0-9A-F]/i.exec(t);
     if (bodyAt && bodyAt.index) return {kind: 'body', code: t.slice(bodyAt.index)};   // 1.70.0: a name or a quote before it
     const code = /^SG/i.test(t) ? t.replace(/\s+/g, '') : t;
@@ -33929,6 +33932,8 @@
     const c = findCode(q);
     if (!c) return [];
     const r = (t, w, go, line) => ({t, w, k: '', go, line, code: c.kind});
+    if (c.kind === 'npc') return [r('Add this character', [W_EDIT, 'NPC swap'], {tab: 'npcswap', find: 'Add a character (Kerosene)', paste: {npc: c.code}},
+      'Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.')];
     if (c.kind === 'body') return [r('Use this body code', [W_EDIT, 'Body sliders'], {tab: 'body', find: 'Paste a body code', paste: {body: c.code}},
       'Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.')];
     if (c.kind === 'car') return [r('Import this car code', [W_EDIT, W_GA, 'Share & import'], {tab: 'garage', ga: 'share', find: 'Import a shared car', paste: {vsh: c.code}},
@@ -34078,6 +34083,7 @@
     if (p.ga) Object.assign(S.ga, {q: p.ga, cls: '', limit: GA_PAGE});
     if (p.mc) MC.typed = p.mc;
     if (p.body) S.wd.bsTyped = p.body;
+    if (p.npc) { Object.assign(S.wd.addc ||= {}, {text: p.npc, r: null}); S.keep.nsAddcFold = true; }   // 1.71.0: Add a character's box
     if (p.ah) Object.assign(S.wd.ah ||= {}, {text: p.ah, r: null});   // 1.62.0 (anyhash-162): Custom hash's box
   }
   // the heading, fold or label the entry names, once the section has read its part of the save (up to 10 s)

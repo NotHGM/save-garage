@@ -13028,5 +13028,7 @@
 "There was no room for {0} of these clothes.": "Er was geen plek voor {0} van deze kledingstukken.",
 "All the others were added.": "Alle andere zijn toegevoegd.",
 "A character can only own so many things, so this is normal in a save with a lot in it.": "Een personage kan maar een beperkt aantal spullen hebben, dus dit is normaal in een volle save.",
-"Nothing is broken.": "Er is niets kapot."
+"Nothing is broken.": "Er is niets kapot.",
+"That is the code of a whole character. It goes in NPC swap, under Add a character.": "Dat is de code van een heel personage. Die hoort bij NPC-wissel, onder Een personage toevoegen.",
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Opent Een personage toevoegen met de code in het vak. Er verandert niets tot je het toevoegt, kiest en je wijzigingen opslaat."
 }

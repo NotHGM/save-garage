@@ -13028,5 +13028,7 @@
 "There was no room for {0} of these clothes.": "Non c’era posto per {0} di questi vestiti.",
 "All the others were added.": "Tutti gli altri sono stati aggiunti.",
 "A character can only own so many things, so this is normal in a save with a lot in it.": "Un personaggio può possedere solo un certo numero di cose, quindi è normale in un salvataggio pieno.",
-"Nothing is broken.": "Non c’è niente di rotto."
+"Nothing is broken.": "Non c’è niente di rotto.",
+"That is the code of a whole character. It goes in NPC swap, under Add a character.": "Questo è il codice di un personaggio intero. Va in Scambio NPC, sotto Aggiungi un personaggio.",
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "Apre Aggiungi un personaggio con il codice nel riquadro. Non cambia nulla finché non lo aggiungi, lo scegli e salvi le modifiche."
 }

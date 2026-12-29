@@ -13028,5 +13028,7 @@
 "There was no room for {0} of these clothes.": "لم يكن هناك مكان لعدد {0} من هذه الملابس.",
 "All the others were added.": "أُضيفت كل البقية.",
 "A character can only own so many things, so this is normal in a save with a lot in it.": "لا يمكن للشخصية أن تملك إلا عددًا محدودًا من الأشياء، لذا هذا طبيعي في حفظ يحتوي على الكثير.",
-"Nothing is broken.": "لا يوجد أي عطل."
+"Nothing is broken.": "لا يوجد أي عطل.",
+"That is the code of a whole character. It goes in NPC swap, under Add a character.": "هذا رمز شخصية كاملة. مكانه في تبديل NPC، تحت إضافة شخصية.",
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "يفتح إضافة شخصية والرمز موجود في المربع. لا يتغير شيء حتى تضيفها وتختارها وتحفظ تعديلاتك."
 }

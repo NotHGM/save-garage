@@ -13028,5 +13028,7 @@
 "There was no room for {0} of these clothes.": "これらの服のうち{0}着は入る場所がありませんでした。",
 "All the others were added.": "残りはすべて追加しました。",
 "A character can only own so many things, so this is normal in a save with a lot in it.": "キャラクターが持てる数には限りがあるので、持ち物の多いセーブでは普通のことです。",
-"Nothing is broken.": "何も壊れていません。"
+"Nothing is broken.": "何も壊れていません。",
+"That is the code of a whole character. It goes in NPC swap, under Add a character.": "それはキャラクター全体のコードです。「NPCスワップ」の「キャラクターを追加」に入れてください。",
+"Opens Add a character with the code in the box. Nothing changes until you add it, pick it and save your edits.": "コードを入れた状態で「キャラクターを追加」を開きます。追加して選び、編集を保存するまで何も変わりません。"
 }

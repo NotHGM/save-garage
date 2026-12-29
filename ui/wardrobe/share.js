@@ -66,6 +66,7 @@ const W = {
 // the reading errors, in the Outfit editor's words (app.js oshErr)
 const ERR = {
   share_empty: 'Paste a code first, or open an outfit file.',
+  share_npc_code: 'That is the code of a whole character. It goes in NPC swap, under Add a character.',
   share_too_long: 'That is too long to be an outfit code. Outfit codes are under 1,500 characters.',
   share_not_code: 'That isn’t an outfit code. Outfit codes start with SG2-L- or SG1-L- (Lucia), SG2-J- or SG1-J- (Jason).',
   share_version: 'This code or file was made by a newer version of Save Garage. Update Save Garage, then try again.',
