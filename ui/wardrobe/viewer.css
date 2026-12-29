@@ -87,6 +87,12 @@
 }
 .wdx .wdx-cam-i.btn { display: inline-grid; place-items: center; padding: 0; inline-size: 36px; }
 .wdx .wdx-cam-i.btn .icon { inline-size: 1.05rem; block-size: 1.05rem; }
+/* 1.71.0: what each button does in a word, where the stage has the room (four bare icons told a new player nothing) */
+.wdx-cam-w { display: none; }
+@container wdx-stage (min-width: 660px) {
+  .wdx .wdx-cam-i.btn:has(.wdx-cam-w) { display: inline-flex; align-items: center; gap: .4rem; inline-size: auto; padding-inline: .6rem .75rem; white-space: nowrap; }
+  .wdx .wdx-cam-w { display: inline; }
+}
 .wdx .wdx-cam-m.btn { display: inline-flex; align-items: center; gap: .45rem; padding-inline: .8rem .6rem; color: var(--sg-text-1); white-space: nowrap; }
 .wdx .wdx-cam-m.btn .icon { inline-size: 1rem; block-size: 1rem; color: var(--sg-text-2); }
 .wdx .wdx-cam-m.btn .icon:last-child { inline-size: .85rem; block-size: .85rem; transition: rotate var(--sg-dur-fast) var(--sg-ease-out); }

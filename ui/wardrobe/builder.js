@@ -1105,5 +1105,8 @@ export function create(ctx = {}) {
     el?.querySelector?.('[data-wdx-wear]')?.remove?.();
     el = null;
   }
-  return {mount, apply, undo, redo, diff, asSaved, target, status, check, stage, blockers, dispose};
+  // 1.71.0: a piece's name as Wearing says it ('' without one), for the write sheet: it said "Piece (no name yet)" of pieces
+  // the panel beside it named
+  const pieceName = (id, who) => (named(id, who_(who)) ? nameOf(id, who_(who)) : '');
+  return {mount, apply, undo, redo, diff, asSaved, pieceName, target, status, check, stage, blockers, dispose};
 }

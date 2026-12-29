@@ -570,7 +570,7 @@ class Words(unittest.TestCase):
                  '3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.',
                  'The 3D view ran out of memory, so it’s on Simple quality now.',
                  # used as they are in the page already
-                 'Full body', 'Face', 'Hands', 'Feet', 'Back', 'Turn left', 'Turn right', 'Zoom in', 'Zoom out', 'Turntable',
+                 'Full body', 'Face', 'Hands', 'Feet', 'Back', 'Turn left', 'Turn right', 'Zoom in', 'Zoom out', 'Spin around',
                  'Reset view', 'Preview', 'Show in 3D', '3D view controls', 'Loading the 3D model…',
                  'This browser can’t show 3D models (WebGL is off or not supported). '
                  'If it worked before, close Save Garage completely and start it again. '      # awaitingdemise

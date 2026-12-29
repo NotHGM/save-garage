@@ -195,7 +195,7 @@ export function create(ctx = {}) {
     // 1.62.0 (wardroberedo): the camera bar is one quiet row: the camera presets behind one button (the preset in use on
     // it; the presets, turn and zoom in its panel), then Turntable, Idle animation, Arms out and Reset view
     const camBtn = (k, i) => `<button type="button" class="wdx-cam-b" data-wdx-cam="${k}" aria-pressed="${k === cam.preset}" aria-keyshortcuts="${i + 1}"><span>${CAM_LABEL[k]}</span><kbd aria-hidden="true" data-no-i18n>${i + 1}</kbd></button>`;
-    const ico = (id, label, attr) => `<button type="button" class="btn small quiet wdx-cam-i" ${attr} aria-label="${label}" title="${label}"><svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg></button>`;
+    const ico = (id, label, attr, word = '') => `<button type="button" class="btn small quiet wdx-cam-i" ${attr} aria-label="${label}" title="${label}"><svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>${word ? `<span class="wdx-cam-w" aria-hidden="true">${word}</span>` : ''}</button>`;
     const svg = id => `<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
     el.insertAdjacentHTML('beforeend', `<div class="wdx-view" data-wdx-view>
       <div class="wdx-canvas" data-wdx-canvas tabindex="0" role="group" aria-roledescription="3D view" aria-label="3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset."></div>
@@ -209,7 +209,7 @@ export function create(ctx = {}) {
         <div class="wdx-cams-row wdx-cams-tools" data-wdx-rove="cam-tools">
           <button type="button" class="btn small quiet wdx-cam-m" data-wdx-cam-menu aria-expanded="false" aria-controls="wdx-cam-pop" aria-labelledby="wdx-cam-l wdx-cam-now" title="Camera presets">${svg('camera')}<span class="vh" id="wdx-cam-l">Camera presets</span><span id="wdx-cam-now" data-wdx-cam-now>${CAM_LABEL[cam.preset]}</span>${svg('chevron-down')}</button>
           <span class="wdx-cams-sep" aria-hidden="true"></span>
-          ${ico('refresh', 'Turntable', 'data-wdx-spin aria-pressed="false"')}${ico('wind', 'Idle animation', `data-wdx-idle aria-pressed="${idle.on && !reduced()}"${reduced() ? ' disabled' : ''}`)}${ico('user', 'Arms out, to check the fit', `data-wdx-arms aria-pressed="${armsOut}"`)}${ico('restore', 'Reset view', 'data-wdx-reset')}
+          ${ico('refresh', 'Spin around', 'data-wdx-spin aria-pressed="false"', 'Spin around')}${ico('wind', 'Idle animation', `data-wdx-idle aria-pressed="${idle.on && !reduced()}"${reduced() ? ' disabled' : ''}`, 'Animation')}${ico('user', 'Arms out, to check the fit', `data-wdx-arms aria-pressed="${armsOut}"`, 'Arms out')}${ico('restore', 'Reset view', 'data-wdx-reset', 'Reset view')}
         </div>
         <div class="wdx-cam-pop" id="wdx-cam-pop" data-wdx-cam-pop role="group" aria-label="Camera presets" hidden>
           <div class="wdx-cams-row wdx-cams-presets" data-wdx-rove="cams">${CAMERAS.map(camBtn).join('')}</div>

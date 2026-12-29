@@ -340,6 +340,14 @@
 .wdx-acts .btn.primary { padding-inline: 1.25rem 1.4rem; }
 /* 1.70.0: Keep outfit, Copy code, Paste a code and Share…, with their words, before Put in my save */
 .wdx-keep { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); min-inline-size: 0; }
+.wdx-keep-h { display: none; margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-label); }   /* studio.css shows it */
+/* 1.71.0: the four steps from here to the game (index.js guideHtml) */
+.wdx-guide { margin: 0 0 var(--sg-space-3); padding: var(--sg-space-3); border-radius: var(--sg-radius-md); background: var(--sg-surface-sunken); box-shadow: inset 0 0 0 1px var(--sg-line-2); }
+.wdx-guide[hidden] { display: none; }
+.wdx-guide h3 { margin: 0 0 .5rem; color: var(--sg-text-1); font: 700 var(--sg-text-body)/1.3 var(--sg-font-text); text-wrap: balance; }
+.wdx-guide ol { display: grid; gap: .45rem; margin: 0 0 .75rem; padding: 0; list-style: none; counter-reset: wdx-g; }
+.wdx-guide li { position: relative; padding-inline-start: 1.9rem; color: var(--sg-text-2); font-size: var(--sg-text-small); line-height: 1.4; counter-increment: wdx-g; }
+.wdx-guide li::before { content: counter(wdx-g); position: absolute; inset-inline-start: 0; inset-block-start: 0; display: grid; place-items: center; inline-size: 1.35rem; block-size: 1.35rem; border-radius: 50%; background: rgb(255 255 255 / .1); color: var(--sg-text-1); font: 700 .75rem/1 var(--sg-font-text); }
 .wdx-keep .btn { gap: .4rem; min-block-size: 2.5rem; justify-content: center; }
 .wdx-acts [aria-disabled="true"] { opacity: .55; }
 .wdx-acts .wdx-is-demo { border-style: dashed; }
@@ -471,7 +479,7 @@
 .wdx-shell[data-wdx-layout="phone"] .wdx-snack { inset-inline: .5rem; max-inline-size: none; inline-size: auto; }
 
 .wdx-shell[data-wdx-full="true"] {
-  --wdx-sheet-h: 34dvh;
+  --wdx-sheet-h: 42dvh;
   position: fixed; inset: 0; z-index: calc(var(--sg-z-bar) + 5); gap: .4rem; padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom));
   /* the stage keeps at least 30% of the height (the spec's strip at full sheet) and takes what the sheet leaves; the
      Wearing list is one of the sheet's panels here, so it never squeezes the stage */

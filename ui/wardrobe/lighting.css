@@ -40,12 +40,18 @@
 .wdx .wdx-lt-btn[data-wdx-on="true"]::after { content: ""; position: absolute; inset-block-start: 5px; inset-inline-end: 5px; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--wdx-tube, var(--sg-accent-solid)); }
 /* a narrow booth: the words go (they stay the buttons' names), the dot and the icon stay */
 @container wdx-booth (max-width: 900px) {
-  /* Hair and Make-up keep their words: a scissors alone told nobody where the hair is (1.71.0) */
-  .wdx .wdx-lt-btn:not(.wdx-lt-word) { padding-inline: .5rem; inline-size: 36px; justify-content: center; }
-  .wdx .wdx-lt-btn:not(.wdx-lt-word) .wdx-lt-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Hair and Make-up keep their words: a scissors alone told nobody where the hair is (1.71.0). HD says it with its mark */
+  .wdx .wdx-lt-btn.wdx-lt-hd { padding-inline: .5rem; inline-size: 36px; justify-content: center; }
+  .wdx .wdx-lt-btn.wdx-lt-hd .wdx-lt-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .wdx .wdx-lt-tag { display: none; }
 }
-@media (pointer: coarse) { @container wdx-booth (max-width: 900px) { .wdx .wdx-lt-btn:not(.wdx-lt-word) { inline-size: 44px; } } }
+/* Lighting and Photo mode keep theirs down to here (1.71.0: a grey ball and an eye in a frame told nobody anything) */
+@container wdx-booth (max-width: 660px) {
+  .wdx .wdx-lt-btn:not(.wdx-lt-word) { padding-inline: .5rem; inline-size: 36px; justify-content: center; }
+  .wdx .wdx-lt-btn:not(.wdx-lt-word) .wdx-lt-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (pointer: coarse) { @container wdx-booth (max-width: 900px) { .wdx .wdx-lt-btn.wdx-lt-hd { inline-size: 44px; } } }
+@media (pointer: coarse) { @container wdx-booth (max-width: 660px) { .wdx .wdx-lt-btn:not(.wdx-lt-word) { inline-size: 44px; } } }
 @container wdx-booth (max-width: 480px) {
   .wdx .wdx-lt-btn[data-wdx-lt-own="fabric"] { padding-inline: .5rem; inline-size: 40px; justify-content: center; }
   .wdx .wdx-lt-btn[data-wdx-lt-own="fabric"] .wdx-lt-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -322,7 +322,7 @@ the garment, its colour and its status.
 Exports `ACTIONS` and `STATUS` (safe, added, experimental, refused, unknown). Instance: `mount(el)` (the Wearing
 strip: one chip per piece with thumbnail, name, status and way of wearing, and a take-off cross; since 1.60.0 the
 wear-style toggle, eye, pin and heart are in the selected piece's details under the strip), `apply(action)` ->
-bool (one undo step), `undo(who?)`, `redo(who?)`, `asSaved(who?)` -> bool (the draft is the outfit as the save has it), `diff(who?)` -> `{added: [id], removed: [id], changed: [{id, from,
+bool (one undo step), `undo(who?)`, `redo(who?)`, `asSaved(who?)` -> bool (the draft is the outfit as the save has it), `pieceName(id, who?)` -> its name as Wearing says it, or '', `diff(who?)` -> `{added: [id], removed: [id], changed: [{id, from,
 to}]}`, `target(who?)` -> the engine target, `status(id, who?)`, `check(who?)` -> Promise<CheckResult|null>,
 `stage(who?)` -> Promise<{ok, code}> (a refusal also carries `ids`, `names` and `need`: the pieces that stop it, their names, and the switch that lets them through, 'allow', 'untested', 'ack' or ''), `blockers(who?)` -> [{code, ids, need}] from the last check (1.60.0). Listens to item:try, look:wear, write:request; emits item:select, check:result,
 write:done, toast (what came off, with Undo), announce ("Put on X, took off Y"). The strip starts from what the save

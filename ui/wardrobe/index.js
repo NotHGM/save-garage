@@ -93,6 +93,20 @@ export function xboxDropWarning(platform, counts) {
   return `<p class="wdx-warn" role="note">${icon('sign-caution')}<span>${XBOX_DROP_WARN}</span></p>`;
 }
 
+// 1.71.0 (the owner, 29 Dec 2026: "in the wardrobe editor like dari said so its easy for people to understand"; dari had tried
+// for days to get her outfits into the game): the four steps from here to the game, over what is worn, until Got it is
+// pressed (ctx.prefs 'guide'); How it works in the More menu brings them back
+function guideHtml(studio) {
+  return `<div class="wdx-guide" data-wdx-guide hidden><h3>How to wear an outfit in the game</h3>
+      <ol><li>Pick clothes under Clothes. You see them on right away.</li><li>Press Put in my save and choose an outfit number.</li>
+        <li>${studio ? 'Close the Wardrobe, press Save edits and send the save back to your console.' : 'Press Save edits and send the save back to your console.'}</li><li>In the game, go to a wardrobe and pick that outfit.</li></ol>
+      <button type="button" class="btn small" data-wdx-guide-off>Got it</button></div>`;
+}
+function drawGuide(ctx) {
+  const el = q(ctx, '[data-wdx-guide]');
+  if (el) el.hidden = !!ctx.host.demo || ctx.prefs.get('guide', 'on') === 'off';
+}
+
 function shellHtml(who, studio = false) {
   // 1.61.0 (wdxui): each button carries the character's portrait in its tube ring (the page's own avatar art)
   const b = w => `<button type="button" class="wdx-who-b" data-wdx-who="${w}" aria-pressed="${who === w}"><span class="wdx-tube" aria-hidden="true"><img src="art/${w}-avatar-256.webp" alt="" width="34" height="34" decoding="async"></span><span data-no-i18n>${WHO_NAME[w]}</span></button>`;
@@ -125,6 +139,7 @@ function shellHtml(who, studio = false) {
             <button type="button" class="wdx-mi wdx-mi-chars" data-wdx-chars aria-haspopup="dialog">${icon('user')}<span>Play as another character</span>${exp}</button>
             <label class="wdx-mi wdx-q">${icon('sparkles')}<span>3D quality</span><select data-wdx-quality aria-label="3D quality"></select></label>
             <button type="button" class="wdx-mi wdx-quick-b" data-wdx-quick aria-pressed="false">${icon('gauge')}<span class="wdx-mi-t"><span>Quick mode</span><span class="wdx-mi-d">No 3D view: faster, like the classic editor</span></span><span class="wdx-mi-sw" aria-hidden="true"></span></button>
+            <button type="button" class="wdx-mi wdx-guide-b" data-wdx-guide-on>${icon('help')}<span>How it works</span></button>
             <button type="button" class="wdx-mi wdx-keys-b" data-wdx-keys aria-keyshortcuts="Shift+?">${icon('keyboard')}<span>Keyboard shortcuts</span></button>
             <button type="button" class="wdx-mi wdx-classic-b" data-wdx-classic>${icon('list')}<span>Back to the classic editor</span></button>
           </div>
@@ -139,13 +154,14 @@ function shellHtml(who, studio = false) {
       ${panel('browse', 'Clothes', 'shirt')}
       ${panel('looks', 'Outfits', 'hanger')}
     </div>
-    <section class="wdx-wearbox" id="wdx-p-wearing" data-wdx-panel-of="wearing" aria-label="Wearing"><div class="wdx-wearing" data-wdx-region="wearing"></div></section>
+    <section class="wdx-wearbox" id="wdx-p-wearing" data-wdx-panel-of="wearing" aria-label="Wearing">${guideHtml(studio)}<div class="wdx-wearing" data-wdx-region="wearing"></div></section>
     <footer class="wdx-foot" data-wdx-region="footer">
       <div class="wdx-sum" data-wdx-sum aria-live="off"><p class="wdx-status" data-wdx-status>Try things on. Your save stays as it is until you press Put in my save.</p><ul class="wdx-counts" data-wdx-counts></ul></div>
       <p class="wdx-load" data-wdx-load hidden><span class="wdx-load-t" data-wdx-load-t></span><span class="wdx-load-bar" aria-hidden="true"><span data-wdx-load-fill></span></span></p>
       <p class="wdx-fnote" data-wdx-fnote hidden></p>
       <div class="wdx-acts">
         <div class="wdx-keep" role="group" aria-label="Save or share this outfit">
+          <p class="wdx-keep-h" aria-hidden="true">Keep it in Save Garage or share it</p>
           <button type="button" class="btn small" data-wdx-keep="save">${icon('hanger')}<span>Keep outfit</span></button>
           <button type="button" class="btn small" data-wdx-keep="code">${icon('copy')}<span>Copy code</span></button>
           <button type="button" class="btn small" data-wdx-keep="import">${icon('upload')}<span>Paste a code</span></button>
@@ -351,6 +367,7 @@ function drawFooter(ctx) {
     const same = !!ctx.builder?.asSaved?.(st.who);
     list.innerHTML = n && check ? statusCounts(o, check).filter(([s]) => !(same && s === 'refused')).map(([s, k]) => `<li class="wdx-st wdx-st-${s}">${icon(STATUS_ICON[s])}<span>${STATUS_TEXT[s].replace('{0}', k)}</span></li>`).join('') : '';
   }
+  drawGuide(ctx);
   const demo = !!ctx.host.demo, file = ctx.host.file?.() || '';
   for (const b of qa(ctx, '[data-wdx-write]')) {
     b.classList.toggle('wdx-is-demo', demo);
@@ -497,7 +514,7 @@ function setMore(ctx, open, focusBack = false) {
 
 // ---- the write sheet: what changes, which outfit slot, the check's words, then the Outfit editor's path (builder.stage)
 function namesOf(ctx, ids, who) {
-  return ids.map(id => ({id, name: ctx.data?.item?.(id, who)?.name || ''}));   // '': no name yet (1.60.0: no raw codes)
+  return ids.map(id => ({id, name: ctx.data?.item?.(id, who)?.name || ctx.builder?.pieceName?.(id, who) || ''}));   // '': no name yet (1.60.0: no raw codes)
 }
 
 async function openWrite(ctx) {
@@ -1135,6 +1152,8 @@ export async function mount(root, host = {}) {
     if (kp) { keep(ctx, kp.dataset.wdxKeep); return; }
     if (t.closest?.('[data-wdx-share]')) { B.emit('share:open', {}); return; }          // the Share module opens its sheet
     if (t.closest?.('[data-wdx-write]')) { openWrite(ctx); return; }
+    if (t.closest?.('[data-wdx-guide-off]')) { ctx.prefs.set('guide', 'off'); drawGuide(ctx); ctx.announce(ctx.t('Closed. How it works is in the More menu.')); q(ctx, '[data-wdx-more]')?.focus({preventScroll: true}); return; }
+    if (t.closest?.('[data-wdx-guide-on]')) { ctx.prefs.set('guide', 'on'); if (shell(ctx)?.dataset.wdxLayout === 'phone') openPanel(ctx, 'wearing'); applyUi(ctx); drawGuide(ctx); q(ctx, '[data-wdx-guide-off]')?.focus(); return; }
     if (t.closest?.('[data-wdx-write-go]')) { writeGo(ctx); return; }
     if (t.closest?.('[data-wdx-write-allow]')) { writeAllow(ctx); return; }
     if (t.closest?.('[data-wdx-write-off]')) { writeOff(ctx, t.closest('[data-wdx-write-off]').dataset.wdxWriteOff); return; }

@@ -158,6 +158,7 @@
   & .wdx-wear-end { margin-inline-start: auto; }
   & .wdx-acts .btn { padding-inline: 1rem; min-inline-size: 0; }
   & .wdx-keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  & .wdx-keep-h { display: block; grid-column: 1 / -1; }
   & .wdx-keep .btn { padding-inline: .5rem; min-block-size: 2.5rem; font-size: var(--sg-text-small); line-height: 1.15; white-space: normal; text-align: center; }
   & .wdx-wear { grid-template-columns: minmax(0, 1fr); }
   & .wdx-chips { flex-direction: column; align-items: stretch; gap: .35rem; padding: .25rem 0; overflow: visible; }
@@ -205,6 +206,10 @@
   & :is(.wdx-br-cats .wdx-br-chip, .wdx-oc-cats .wdx-oc-chip) { flex: none; min-block-size: 2.25rem; }
   & .wdx-br-srcb { min-inline-size: 0; padding-inline: .4rem; font-size: var(--sg-text-small); line-height: 1.15; }
   & .wdx-br-srcb .icon { display: none; }
+  /* 1.71.0: the sheet opened on filters and no clothes in sight: one row of them, the number is on Everything already */
+  & .wdx-br-tools { flex-wrap: nowrap; }
+  & .wdx-br-views { display: none; }
+  & .wdx-br-count { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* a smaller window: Police's and NPC clothes' kinds on one line too, and a piece's colours closer together */
 .wds .wdx-shell[data-wdx-layout="compact"] {
@@ -212,3 +217,8 @@
   & .wdx-oc-cats .wdx-oc-chip { flex: none; }
   & .wdx-chip-sw { gap: 6px; }
 }
+
+/* 1.71.0: Put in my save is the one bright button; Done only closes the Wardrobe (it asks first when an outfit isn't in yet) */
+.wds .wds-done { background: var(--sg-surface-2, rgb(255 255 255 / .06)); color: var(--sg-text-1) !important; box-shadow: inset 0 0 0 1px var(--sg-line-2); }
+.wds .wds-done::before { content: none; }
+.wds .wds-done:hover { filter: none; background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px var(--sg-line-2); }
