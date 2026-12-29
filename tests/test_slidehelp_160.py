@@ -83,6 +83,8 @@ class Table(unittest.TestCase):
         self.assertEqual(HELP['Chest: volume'], 'Makes the chest smaller (−1.0) or bigger (+1.0).')
         self.assertIn("const CL_SL_CONTROL = '%s';" % CONTROL, APP)
         self.assertIn("const CL_SL_SCALE = '%s';" % SCALE, APP)
+        # 1.71.0: three players found the muscle sliders did nothing while the Strength level was 4 or 5
+        self.assertIn('Still too muscular with the muscle sliders at 0? The Strength level adds muscle too. Pick a lower one in Lucia and Jason.', APP)
         for t in (CONTROL, SCALE):
             self.assertNotIn('—', t)
         # latereview-160: the scale line is all a phone shows (the row lines are hidden there), and the Height and
