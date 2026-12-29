@@ -11,6 +11,7 @@ html {
   font-size: clamp(16px, calc(16px + (100vw - 1600px) * .0021), 18px);   /* 16px up to 1600 wide, 18px at 2560 */
   background: var(--sg-bg); color: var(--sg-text-1); color-scheme: dark;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-size-adjust: 100%;
+  scroll-padding-bottom: calc(var(--bar-h, 0px) + 1rem);   /* 1.71.0: the Tab key's place never under the bar */
 }
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
@@ -1371,6 +1372,11 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .cl-list > .cl-group-h:first-child h4 { margin-top: 0; }
 .bb-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
 .bb-head .note { margin: 0; }
+.bb-jump { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin-block: var(--sg-space-2); }
+.bb-jump .lbl { color: var(--sg-text-2); font-size: var(--sg-text-small); }
+#main :is(.wd-eyes, .nl-stage) { scroll-margin-top: calc(var(--top-room, 7.5rem) + 1rem); }
+#main :is(.wd-eyes, .nl-stage, .bb-sec h3):focus { outline: none; }
+.bb-looks { margin-top: var(--sg-space-4); }
 .bb-now { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; margin: 0; }
 .bb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
 .bb-tools .wd-tools { flex: 1 1 14rem; margin: 0; }
@@ -6600,6 +6606,8 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
 .sb-fold > summary > svg { flex: none; width: 1.15rem; height: 1.15rem; }
 /* a greyed choice that asks to turn Experimental options on: the press goes to its area (wdExpLine) */
 [data-exp-ask] :disabled { pointer-events: none; }
+/* 1.71.0: with Experimental off a press on Select asks and goes on, so it doesn't look switched off */
+.ns-cards[data-exp-ask] .btn:disabled { opacity: 1; }
 
 /* ==== 1.67.0 wardrobe declutter: compact sub-tabs + a small character toggle (less stacking, less scroll) ==== */
 .wd3-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }

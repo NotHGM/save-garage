@@ -21,6 +21,7 @@ import tempfile
 import unittest
 
 import synth  # noqa: F401  (puts engine on sys.path)
+import i18nlook  # noqa: E402
 import charlooks as L
 import featurelib as fl
 import player as P
@@ -409,14 +410,14 @@ class Page(unittest.TestCase):
         want = {cv['id']: cv['opts'][-1][1], wb['id']: wb['opts'][0][1]}
         self.assertEqual(self.r['edit'], {'lucia': {'shape': want}})
         self.assertEqual(self.r['kept'], ['f|lucia'])                                # the own look kept before the first
-        self.assertEqual(self.r['review'], [{'label': 'Lucia: 2 body sliders', 'plain': 'Experimental, tested on PS5 by players'}])
+        self.assertEqual(self.r['review'], [{'label': 'Lucia: 2 body sliders', 'plain': 'Experimental, tested on PS5 and Xbox by players'}])
         self.assertEqual(self.r['withLook']['lucia']['shape'], want)
         self.assertEqual(self.r['withLook']['lucia']['preset'], 'andrea')
         self.assertEqual(self.r['unpicked'], {'lucia': {'shape': want}})
         self.assertEqual(self.r['cleared'], 'null')
         self.assertEqual(self.r['wipe'], {'lucia': {'shape': {cv['id']: '', wb['id']: ''}, 'size': self.size}})
         self.assertIn('SGBODY1', self.r['badToast'])
-        self.assertEqual(self.r['sent'], {'label': 'Lucia: 2 body sliders', 'value': 'Experimental, tested on PS5 by players'})
+        self.assertEqual(self.r['sent'], {'label': 'Lucia: 2 body sliders', 'value': 'Experimental, tested on PS5 and Xbox by players'})
 
     def test_engine_takes_the_staged_wipe(self):
         """What the page stages for "Take every slider out" is a request the engine takes."""
@@ -437,12 +438,13 @@ class Strings(unittest.TestCase):
         self.assertEqual(len(intro), 2)
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / (code + '.json')).read_text(encoding='utf-8'))
-            for k in self.EN + names + intro + ['Other', 'taken out', 'in the save', 'Experimental, tested on PS5 by players',
-                                                   'Tested on a PS5 by players: the body changed in the game with no problems. Not tested on an Xbox yet. Keep a backup of your save.']:
-                self.assertTrue(d.get(k), (code, k))
-                self.assertEqual(k.count('{0}'), d[k].count('{0}'), (code, k))
-                self.assertNotIn('—', d[k], (code, k))
-                self.assertNotRegex(d[k].lower(), r'my ?mods', (code, k))
+            for k in self.EN + names + intro + ['Other', 'taken out', 'in the save', 'Experimental, tested on PS5 and Xbox by players',
+                                                   'Tested on a PS5 and an Xbox by players: the body changed in the game. It doesn’t show on every save. Keep a backup of your save.']:
+                v = i18nlook.look(d, k)
+                self.assertTrue(v, (code, k))
+                self.assertEqual(k.count('{0}'), v.count('{0}'), (code, k))
+                self.assertNotIn('—', v, (code, k))
+                self.assertNotRegex(v.lower(), r'my ?mods', (code, k))
             for n in names:
                 self.assertEqual(len(d[n].split(': ')), 2, (code, n))                 # the page splits it at ': '
 

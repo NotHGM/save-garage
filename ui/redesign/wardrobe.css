@@ -85,6 +85,7 @@
   border-color: var(--sg-coral);
   background: color-mix(in oklab, var(--sg-coral) 10%, var(--sg-surface-1));
 }
+#panel[aria-labelledby="tab-wardrobe"] .ga-tab.wd3-tab:has(.ga-tab-dot) { padding-inline-end: 2.1rem; }
 #panel[aria-labelledby="tab-wardrobe"] .ga-tab.wd3-tab .ga-tab-dot {
   background: var(--sg-accent-solid);
   color: var(--sg-text-on-accent);

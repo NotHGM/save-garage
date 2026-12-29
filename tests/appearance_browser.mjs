@@ -624,7 +624,7 @@ for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
     result.wide = await tabs.count();
     result.button = await toggle.isVisible();
     await nav.locator('#tab-money').press('Enter');
-    // Narrow alone must not hide sections on a phone. A very short window can still fold them.
+    // A phone folds them behind the Sections button (1.71.0), and so does a very short window.
     await pg.setViewportSize({ width: 390, height: 844 });
     await pg.evaluate(() => SGAppearance.chooseSize('100'));
     await settle(pg);

@@ -170,7 +170,7 @@ class Section(unittest.TestCase):
     def test_labels_and_notes_as_before(self):
         h = self.r['on']
         self.assertIn('<span class="risk caution"><sign:caution>Experimental</span><tested:bodySliders></div>', h)
-        self.assertIn('Tested on a PS5 by players: the body changed in the game with no problems. Not tested on an Xbox yet. Keep a backup of your save.', h)
+        self.assertIn('Tested on a PS5 and an Xbox by players: the body changed in the game. It doesn’t show on every save. Keep a backup of your save.', h)
         self.assertNotIn('<risk:', h)                                                 # no other tag than the card's
         self.assertNotIn('My Mods', h)
         self.assertNotIn('expcodes', h)

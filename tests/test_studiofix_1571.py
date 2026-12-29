@@ -21,6 +21,7 @@ import shutil
 import unittest
 
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
+import i18nlook  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI = ROOT / 'ui' / 'app.js'
@@ -106,7 +107,7 @@ eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s,
   let h = stEditor(s, {});
   assert.match(h, /<section class="st-tips"/); assert.match(h, /data-act="st-tips-ok"/);
   assert.match(h, /data-act="st-tips" aria-pressed="true"/);
-  for (const w of ['Paint (paint, livery, finishes)', 'Plate (plate text, design and frame)', 'Trunk', 'Experimental switch', 'Save edits']) assert.ok(h.includes(w), w);
+  for (const w of ['Pick a car on the left.', 'Pick what to change in the tabs above', 'Press Save when you like it.', 'Trunk']) assert.ok(h.includes(w), w);
   stAct({dataset: {act: 'st-tips-ok'}});
   assert.equal(STORE['save-garage-studio-tips'], '1'); h = stEditor(s, {});
   assert.doesNotMatch(h, /<section class="st-tips"/); assert.match(h, /data-act="st-tips" aria-pressed="false"/);
@@ -182,7 +183,7 @@ eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s,
 
   // EXPERIMENTAL OFF: every section has the switch itself (1.70.0; until then all but Car only said where it is)
   EXP = false; ST.cat = 'body'; h = stEditor(s, {});
-  assert.match(h, /<div class="st-nudge" role="note">[\\s\\S]*?greyed out until you turn on Experimental[\\s\\S]*?<input type="checkbox" role="switch" data-ga-exp>/);
+  assert.match(h, /<div class="st-nudge" role="note">[\\s\\S]*?New colours and parts are switched off[\\s\\S]*?<input type="checkbox" role="switch" data-ga-exp>/);
   ST.cat = 'car'; assert.doesNotMatch(stEditor(s, {}), /st-nudge/);
   stAct({dataset: {act: 'st-car', car: 'm:aabbccdd'}}); ST.cat = 'body'; assert.doesNotMatch(stEditor(s, {}), /st-nudge/);   // only tried on
   EXP = true; stAct({dataset: {act: 'st-car', car: 'v:00000001'}}); ST.cat = 'body'; assert.doesNotMatch(stEditor(s, {}), /st-nudge/);
@@ -277,7 +278,7 @@ class StudioFixWiring(unittest.TestCase):
         tips = re.findall(r"'([A-Z][^'$<>]{20,})'", self.app[self.app.index('<ul>${[', i):self.app.index('</ul></section>`;', i)])
         return [consts['ST_NO3D'], consts['ST_PLATE_GAP'], 'How the Car Editor Studio works', 'Got it', 'Trunk', 'Shown in 3D',
                 'Plate designs aren’t drawn in 3D: the picture next to each one shows it.',
-                'This car’s own parts are greyed out until you turn on Experimental.',
+                'New colours and parts are switched off. Press one and say yes, or turn on this switch.',
                 'Add this car to give it a trunk. The Trunks tab edits the trunks of the cars in your save and of the ones being added.',
                 'This car has no trunk Save Garage can edit.', 'Trunk slots used', 'No trunk yet', 'Trunk changes wait for Save edits.',
                 'Edit this car’s trunk', 'Give this car a trunk', 'Opens the Trunks tab',
@@ -286,16 +287,17 @@ class StudioFixWiring(unittest.TestCase):
 
     def test_strings_in_all_thirteen_languages(self):
         new = self._new_strings()
-        self.assertEqual(len([s for s in new if s.startswith(('Pick a car', 'The tabs above', 'Car has', 'Click a row', 'Nothing is written'))]), 5)
+        self.assertEqual(len([s for s in new if s.startswith(('Pick a car', 'Pick what to change', 'Press Save when'))]), 3)      # 1.71.0: three short lines
         for s in new:
             self.assertIn(s, self.app)
             self.assertNotIn('—', s)
         for lang in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % lang)).read_text('utf-8'))
             for s in new:
-                self.assertTrue(d.get(s), (lang, s[:50]))
-                self.assertNotIn('—', d[s], (lang, s[:40]))
-                self.assertNotIn('–', d[s], (lang, s[:40]))
+                v = i18nlook.look(d, s)
+                self.assertTrue(v, (lang, s[:50]))
+                self.assertNotIn('—', v, (lang, s[:40]))
+                self.assertNotIn('–', v, (lang, s[:40]))
 
     def test_credit_kept(self):
         self.assertIn("['save-garage (fork)', 'https://github.com/expcodes/save-garage', 'expcodes',", self.app)   # 11 Dec: the in-app Credits entry is the one place

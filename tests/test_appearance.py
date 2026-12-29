@@ -697,8 +697,8 @@ class InTheBrowser(unittest.TestCase):
         self.assertEqual(sections['wideFocus'], 'tab-fix')
         self.assertEqual(sections['wide'], sections['total'])
         self.assertFalse(sections['button'])
-        self.assertEqual(sections['phone'], sections['total'])
-        self.assertFalse(sections['phoneButton'])
+        self.assertEqual(sections['phone'], 1)            # 1.71.0: 17 tabs filled a phone's screen above the page itself
+        self.assertTrue(sections['phoneButton'])
         self.assertTrue(sections['rotated'])
         self.assertEqual(sections['short'], 1)
         self.assertTrue(sections['fixed'])

@@ -24,6 +24,7 @@
   color: var(--sg-text-1);
 }
 .ns-page .ns-head > .risk { order: 0; margin: 0; }
+.ns-page .ns-head > .more-help { order: 3; justify-self: start; align-self: flex-start; }
 .ns-page .ns-head > .wd3-lead {
   order: 2; margin: var(--sg-space-2) 0 0; max-width: 56ch;
   font-size: var(--sg-text-body); line-height: 1.5; color: var(--sg-text-2);

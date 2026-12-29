@@ -17,12 +17,13 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import nodescript  # noqa: E402
+import i18nlook  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 KENTON_NOTE = ('Tested by a player on an Xbox: after this undo, the Island Dreams treasure scan worked again in the game. '
-               'Not tested on a PS5 yet. Keep a copy of your save.')
+               'On a PS5 the treasures of one wreck came back too, but its number on the map stayed. Keep a copy of your save.')
 KENTON_OLD = ('Experimental and not tested on a PS5: whether the treasures appear at their wrecks again and Kenton takes '
               'them hasn’t been seen yet. Keep a copy of your save.')
 
@@ -37,7 +38,7 @@ const expr = cut('    const summary = edited.length', '    const all = sortedSlo
 const ctx = {
   esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
   T: s => s, nf: new Intl.NumberFormat('en-US'), nf2: new Intl.NumberFormat('en-US', {maximumFractionDigits: 2}),
-  whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'), CL_SL_STATUS: 'Experimental, tested on PS5 by players',
+  whoName: w => (w === 'jason' ? 'Jason' : 'Lucia'), CL_SL_STATUS: 'Experimental, tested on PS5 and Xbox by players',
   missionName: x => x.mission, clSkipNote: () => '', JSON, Object, Array, Number, String, Set, Map, Math,
 };
 const run = changes => vm.runInNewContext('(() => {' + helpers + '\nconst edited = ' + JSON.stringify([{file: 'f', mission: 'Island Dreams', modified: true, changes}])
@@ -82,7 +83,7 @@ class WhatsBeingSent(unittest.TestCase):
         h = self.r['both']
         self.assertIn('What’s being sent', h)
         self.assertIn('<li class="is-look"><span>Island Dreams: Lucia will look like Andrea</span><span>Experimental, not tested yet</span></li>', h)
-        self.assertIn('<li class="is-look"><span>Island Dreams: Lucia: 2 body sliders</span><span>Experimental, tested on PS5 by players</span></li>', h)
+        self.assertIn('<li class="is-look"><span>Island Dreams: Lucia: 2 body sliders</span><span>Experimental, tested on PS5 and Xbox by players</span></li>', h)
         self.assertLess(h.index('will look like Andrea'), h.index('2 body sliders'))
         self.assertIn('<span>Island Dreams: Jason: 1 body slider</span>', self.r['one'])
 
@@ -95,7 +96,7 @@ class WhatsBeingSent(unittest.TestCase):
     def test_sliders_alone_once(self):
         h = self.r['slidersOnly']
         self.assertEqual(h.count('body slider'), 1)
-        self.assertIn('<span>Island Dreams: Lucia: 3 body sliders</span><span>Experimental, tested on PS5 by players</span>', h)
+        self.assertIn('<span>Island Dreams: Lucia: 3 body sliders</span><span>Experimental, tested on PS5 and Xbox by players</span>', h)
 
     def test_edits_saved_by_an_older_version_claim_no_zero(self):
         # 1.70.0 (Discord, junebay_82): 5 sliders and a custom hash, saved before 1.69 and sent after the update, read
@@ -115,7 +116,7 @@ class WhatsBeingSent(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class KentonNote(unittest.TestCase):
-    def test_the_field_says_xbox_tested_not_ps5(self):
+    def test_the_field_says_what_players_saw(self):
         r = node(KENTON_JS)
         for k in ('swept', 'none'):
             h = r[k]
@@ -129,10 +130,10 @@ class KentonNote(unittest.TestCase):
         self.assertEqual(len(LANGS), 16)
         for code, d in LANGS.items():
             self.assertNotIn(KENTON_OLD, d, code)
-            v = d.get(KENTON_NOTE)
+            v = i18nlook.look(d, KENTON_NOTE)
             self.assertTrue(v, code)
             self.assertNotEqual(v, KENTON_NOTE, code)
-            for word in ('Xbox', 'PS5', 'Island Dreams'):
+            for word in ('Xbo', 'PS5', 'Island Dreams'):
                 self.assertIn(word, v, (code, word))
             self.assertNotRegex(v, '[–—]', code)
 

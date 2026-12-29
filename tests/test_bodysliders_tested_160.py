@@ -11,13 +11,14 @@ import unittest
 from pathlib import Path
 
 import nodescript  # noqa: E402
+import i18nlook  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 MODULE = (ROOT / 'ui' / 'tested-status.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
-STATUS = 'Experimental, tested on PS5 by players'
-NOTE = ('Tested on a PS5 by players: the body changed in the game with no problems. Not tested on an Xbox yet. '
+STATUS = 'Experimental, tested on PS5 and Xbox by players'
+NOTE = ('Tested on a PS5 and an Xbox by players: the body changed in the game. It doesn’t show on every save. '
         'Keep a backup of your save.')
 
 
@@ -27,22 +28,21 @@ def sliders_block():
 
 
 class Map(unittest.TestCase):
-    def test_body_sliders_are_ps5_in_the_map(self):
-        self.assertRegex(MODULE, r"\bbodySliders:\s*'ps5'")
+    def test_body_sliders_are_both_in_the_map(self):
+        self.assertRegex(MODULE, r"\bbodySliders:\s*'both'")
         self.assertIn('Hasta187', MODULE)
         self.assertIn('MartinXJason', MODULE)
 
     @unittest.skipUnless(shutil.which('node'), 'node not installed')
-    def test_the_badge_is_green_tested_on_ps5(self):
+    def test_the_badge_is_green_tested_on_both(self):
         out = nodescript.run([shutil.which('node'), '-e', "require(%r);\nconst T = globalThis.SGTested;"
                               "console.log(T.status('bodySliders'));console.log(T.badge('bodySliders'));"
                               % str(ROOT / 'ui' / 'tested-status.js')], capture_output=True, text=True, check=True)
         st, badge = out.stdout.splitlines()
-        self.assertEqual(st, 'ps5')
+        self.assertEqual(st, 'both')
         self.assertIn('class="risk tested tested-badge"', badge)
         self.assertIn('#i-sign-tested', badge)
-        self.assertIn('</svg>Tested on PS5</span>', badge)
-        self.assertNotIn('Xbox', badge)
+        self.assertIn('</svg>Tested on PS5 and Xbox</span>', badge)
 
 
 class Wiring(unittest.TestCase):
@@ -58,7 +58,6 @@ class Wiring(unittest.TestCase):
     def test_the_words(self):
         self.assertIn("const CL_SL_STATUS = '%s';" % STATUS, APP)
         self.assertIn("const CL_SL_TESTED = '%s';" % NOTE, APP)
-        self.assertIn('Not tested on an Xbox yet', NOTE)
         self.assertIn('Keep a backup of your save', NOTE)
         self.assertEqual(APP.count('T(CL_SL_STATUS)'), 5)         # the Review list and What's being sent, for a slider pick and for a Reset to default (resetsliders-164)
         for s in (STATUS, NOTE):
@@ -73,14 +72,15 @@ class Languages(unittest.TestCase):
     def test_every_language(self):
         self.assertEqual(len(LANGS), 16)
         for code, d in LANGS.items():
-            for k in (STATUS, NOTE, 'Experimental', 'Tested on PS5'):
-                self.assertTrue(d.get(k), (code, k))
+            for k in (STATUS, NOTE, 'Experimental', 'Tested on PS5 and Xbox'):
+                v = i18nlook.look(d, k)
+                self.assertTrue(v, (code, k))
                 if k != 'Experimental':                           # the same word in Spanish
-                    self.assertNotEqual(d[k], k, (code, k))
-                self.assertNotIn('—', d[k], (code, k))
+                    self.assertNotEqual(v, k, (code, k))
+                self.assertNotIn('—', v, (code, k))
             self.assertIn('PS5', d[STATUS], code)
-            self.assertIn('PS5', d[NOTE], code)
-            self.assertIn('Xbox', d[NOTE], code)
+            self.assertIn('PS5', i18nlook.look(d, NOTE), code)
+            self.assertIn('Xbo', i18nlook.look(d, NOTE), code)
 
 
 if __name__ == '__main__':

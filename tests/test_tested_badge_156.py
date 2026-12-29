@@ -43,9 +43,9 @@ class Render(unittest.TestCase):
         self.assertIn('class="risk tested tested-badge"', badge_money)
         self.assertIn('#i-sign-tested', badge_money)
         self.assertIn('Tested on PS5 and Xbox', badge_money)
-        self.assertEqual(status_guns, 'ps5')
+        self.assertEqual(status_guns, 'both')      # 1.71.0: Xbox players too (GitHub #908, #264, #707)
         self.assertIn('class="risk tested tested-badge"', badge_guns)
-        self.assertIn('Tested on PS5', badge_guns)
+        self.assertIn('Tested on PS5 and Xbox', badge_guns)
 
     def test_completion_is_tested_on_both_after_the_xbox_series_s_run(self):
         # Xbox Series S end-to-end (perrytheplatypus7610, 1.55.0): collectible cards, drone challenges and achievements
@@ -92,10 +92,10 @@ class Render(unittest.TestCase):
 
 class MapMatchesMatrix(unittest.TestCase):
     """A sample of the map, checked against dev_scratch/research/tested-matrix.md."""
-    SAMPLE = {'money': 'both', 'guns': 'ps5', 'completion': 'both', 'world': 'ps5',
+    SAMPLE = {'money': 'both', 'guns': 'both', 'completion': 'both', 'world': 'both',
               'wardrobe': 'untested', 'garage': 'untested', 'sendback': 'ps5', 'xboxcloud': 'xbox',
               'marshall': 'maycrash', 'calledCar': 'maycrash', 'policeLambo': 'crashes',
-              'scooterAircraft': 'crashes', 'pulsebike': 'crashes'}
+              'scooterAircraft': 'maycrash', 'pulsebike': 'crashes'}
 
     def test_every_sample_key_has_its_matrix_status(self):
         for key, status in self.SAMPLE.items():

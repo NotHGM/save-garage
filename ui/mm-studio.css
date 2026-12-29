@@ -44,7 +44,7 @@ body.st-open { overflow: hidden; }
 .st-top .risk, .st-top .pm-badge { white-space: nowrap; flex: none; }
 .st-title { display: flex; align-items: baseline; gap: var(--sg-space-2); min-width: 0; margin-inline-start: var(--sg-space-2); padding-inline-start: var(--sg-space-3);
   border-inline-start: 1px solid var(--sg-line-2); overflow: hidden; }
-.st-title b { font: 700 var(--sg-text-body)/1.2 var(--sg-font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.st-title b { font: 700 var(--sg-text-body)/1.2 var(--sg-font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 0 auto; max-width: 14rem; }
 .st-kicker { color: var(--sg-text-3); font-size: var(--sg-text-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-pill { display: inline-flex; align-items: center; min-height: 1.35rem; padding: .05rem .55rem; border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-2);
   font-size: .75rem; font-weight: 650; color: var(--sg-text-2); white-space: nowrap; align-self: center; }
@@ -455,6 +455,7 @@ body.st-open #toast { z-index: 960; }
 @media (max-width: 1100px) { .st-count { display: none; } }
 @media (max-width: 1250px) { .st .st-impb { padding: .3rem .6rem; font-size: 0; gap: 0; } }   /* Import 3D models as its icon */
 @media (max-width: 900px) { .st .st-save { padding: .3rem .6rem; font-size: 0; gap: 0; } }
+@media (max-width: 1500px) { .st-top .risk { display: none; } }   /* 1.71.0: the car's own name was cut to one letter */
 @media (max-width: 900px) { .st { --st-side: 46vw; } .st-title { display: none; } }
 /* a phone: the top bar, the cars as a row, the 3D view, then the parts, one under the other */
 @media (max-width: 700px) {

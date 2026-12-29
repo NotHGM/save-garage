@@ -29,12 +29,13 @@
   var MAP = {
     // top-level edit sections (each shows its badge in its section header)
     money: 'both',          // bank, savings, stats: PS5 owner 30 Nov/1 Dec; Xbox money, BuckMe, stats: NeoK182, LotteWS
-    guns: 'ps5',            // add guns, weapon variants, ammo: owner 27 Nov. Xbox gun writes not confirmed (sticky bombs failed)
+    guns: 'both',           // add guns, weapon variants, ammo: owner 27 Nov (PS5); Xbox: Data-Spirit, 129 of 130 variants
+                            // (GitHub #908, 28 Dec), AsWePass (#264), noymenace-hash (#707)
     completion: 'both',     // 100% owner 1 Dec (PS5); Xbox Series S perrytheplatypus7610 (1.55.0, 4,600+ edits in one
                             // upload): collectible cards, drone challenges and several achievements unlocked on load,
                             // plus the 1010 x Grotti collab (NeoK182, jays8043, Bruh Momentum, noble_tiger_08671)
-    world: 'ps5',           // health, armour, time of day, map reveal, four bars: README World row, owner. Xbox skills
-                            // and special meter: one Series S tester only (perrytheplatypus7610), so not flipped yet
+    world: 'both',          // health, armour, time of day, map reveal, four bars: owner (PS5); Xbox: Data-Spirit (#908),
+                            // Nicholas-Ferguson (#816), mfuery, perrytheplatypus7610
     wardrobe: 'untested',   // core clothing and saved outfits are PS5-tested, but most of the section is experimental
     garage: 'untested',     // adding a car with a donor is PS5-tested, but calling an added car is the weak point
     // transfer sections (kept here for the owner; not surfaced on an edit header)
@@ -50,12 +51,13 @@
     marshall: 'maycrash',       // '20 Marshall: README Vehicles lists it tested, but 3 spawn-crash reports on 8 Dec
     calledCar: 'maycrash',      // calling an added car: crashes intermittently (machinecuz, ttteo, 0gk, rr.l4, drkush1738)
     policeLambo: 'crashes',     // Police Lamborghini / Sovereign 107 police / police riot: crash on spawn (zpd3, rolm)
-    scooterAircraft: 'crashes', // LAZER, Buzzard, jets, heli, APC under ScooterBrothers: crash on call (flag 4)
+    scooterAircraft: 'maycrash', // LAZER, Buzzard, jets, heli, APC under ScooterBrothers: crash on call on a PS5, fine for three
+                            // on an Xbox (Data-Spirit #908, jkylewallace, heymarwan)
     pulsebike: 'crashes',       // PR #192, crash on spawn, PR paused (xey1337 8 Dec)
     // feature-level tested flags, shown on a card of their own
-    bodySliders: 'ps5',         // Body sliders (PR #332, their own Edit section from 1.62.0): Hasta187 (GitHub #312) and
-                                // MartinXJason (GitHub #202, Jason's back and arms much bigger, no problems) on PS5.
-                                // Still Experimental on the card; not tested on an Xbox yet
+    bodySliders: 'both',        // Body sliders (PR #332, their own Edit section from 1.62.0): Hasta187 (GitHub #312) and
+                                // MartinXJason (GitHub #202) on PS5; aaaaaaae_, guapo_rino, aconfusedlemur and
+                                // ViolenTech (#385) on Xbox. They don't show on every save
   };
   function sign(kind) { return '<svg aria-hidden="true"><use href="#i-sign-' + kind + '"/></svg>'; }
   // the badge for a status, in the same markup and styles as ui/app.js riskTag()

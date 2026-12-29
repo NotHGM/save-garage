@@ -280,8 +280,8 @@ class StudioMergeWiring(unittest.TestCase):
         self.assertIn('@media (max-width: 700px)', body)
 
     def test_strings_in_all_thirteen_languages(self):
-        consts = dict(re.findall(r"const (ST_EXP_FIX|ST_LEAD) = '((?:[^'\\]|\\.)*)'", self.app))
-        new = [consts['ST_EXP_FIX'], consts['ST_LEAD'], 'Opens the Trunks tab',
+        consts = dict(re.findall(r"const (ST_LEAD) = '((?:[^'\\]|\\.)*)'", self.app))
+        new = [consts['ST_LEAD'], 'Opens the Trunks tab',
                'Put parts from any GTA VI vehicle on your car and see it in 3D first. The car’s own parts, its plate and Force are in the Car Editor Studio.',
                'Press Change this car for its plate, Turbo, Transmission and Nitrous. For paint, body parts and liveries, press Colour and parts there.',
                'Confirmed on a PS5. Engine stages, other transmission levels, KERS and visual parts are in the Car Editor Studio: experimental, not tested on a PS5.',

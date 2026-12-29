@@ -44,7 +44,7 @@ class Page(unittest.TestCase):
         cls.html, cls.texts = texts()
 
     def test_short_version_first(self):
-        self.assertLess(self.html.index('TL;DR'), self.html.index('In detail'))
+        self.assertLess(self.html.index('In short'), self.html.index('In detail'))
         self.assertIn('We don’t have your data.', self.texts)
         self.assertIn('Nobody asks for your PlayStation password.', self.texts)
 
