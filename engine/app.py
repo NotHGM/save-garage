@@ -4669,6 +4669,12 @@ def slot_items(slot):
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['fursuit'] = None
             out['errors']['fursuit'] = repr(e)[:200]
+        try:                                    # 1.71.0 (garmentcolour.py, experimental): the garments with another colour than the game's
+            import garmentcolour
+            out['garmentColour'] = garmentcolour.read(b)
+        except Exception as e:                  # a save this can't read leaves the rest of the section working
+            out['garmentColour'] = None
+            out['errors']['garmentColour'] = repr(e)[:200]
         try:                                    # 1.66.0 (eyecolour.py, experimental): each character's worn eye kit now and the colours on offer
             import eyecolour
             out['eyeColour'] = eyecolour.read(b)
@@ -4985,6 +4991,8 @@ def summarize(plog):
                                                       # showed as "0 body sliders" and a hash's warning never came
                                                       'sliders', 'reset', 'custom', 'confirmed', 'noDrawing')
                                     if x.get(k) is not None})
+                elif w == 'outfits' and x.get('step') == 'colour':   # colours of clothes that found no entry (1.71.0, garmentcolour.py)
+                    out[-1].update({k: x[k] for k in ('step', 'character', 'noRoom', 'notWorn') if x.get(k) is not None})
                 elif x.get('step') == 'drawn':          # clothes without room for their drawing data (1.70.0, outfitdrawing.py)
                     out[-1].update({k: x[k] for k in ('step', 'character', 'noRoom') if x.get(k) is not None})
                 elif w == 'items' and x.get('step') == 'gun_full':   # what a full gun left out, for the Save edits
@@ -6554,6 +6562,10 @@ def patch_edits(body):
         if not isinstance(body['fursuit'], dict):
             raise ValueError('fursuit must be an object')
         edits['fursuit'] = body['fursuit']
+    if body.get('garmentColour'):               # 1.71.0: other colours and patterns of clothes (garmentcolour.py, experimental)
+        if not isinstance(body['garmentColour'], dict):
+            raise ValueError('garmentColour must be an object')
+        edits['garmentColour'] = body['garmentColour']
     if body.get('nails'):                       # the nail salon: keep one manicure/pedicure, or take them off (nails.py, experimental)
         if not isinstance(body['nails'], dict):
             raise ValueError('nails must be an object')
@@ -11515,6 +11527,12 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/garments':                    # the clothing catalogue (static, no save needed, nothing written)
             try:
                 return self._send(200, raw=garment_catalog())
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
+        if path == '/api/garment-colours':            # the garments that can take another colour (static, garmentcolour.py): 8 letters each
+            try:
+                import garmentcolour
+                return self._send(200, {'kits': garmentcolour.kits()})
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/garment-names':              # the garments' names in the page's language (static, display only)

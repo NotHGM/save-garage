@@ -37,7 +37,7 @@ export function skinOrFull(item) {
 }
 // the filter chips, in order: [key, English label, sprite icon]
 export const SLOT_FILTERS = Object.freeze([
-  ['all', 'All', 'grid'], ['tops', 'Tops', 'shirt'], ['bottoms', 'Bottoms', 'pants'], ['shoes', 'Shoes', 'shoe'],
+  ['all', 'All', 'grid'], ['dye', 'Can change colour', 'palette'], ['tops', 'Tops', 'shirt'], ['bottoms', 'Bottoms', 'pants'], ['shoes', 'Shoes', 'shoe'],
   ['outerwear', 'Outerwear', 'hanger'], ['hats', 'Hats', 'hat'], ['full', 'Full outfits', 'hanger'],
   ['neck', 'Neck', 'tag'], ['gloves', 'Gloves', 'tag'], ['masks', 'Masks', 'tag'], ['watches', 'Watches', 'gem'],
   ['bracelets', 'Bracelets', 'gem'], ['accessories', 'Accessories', 'gem'], ['hair', 'Hair', 'scissors'],
@@ -150,11 +150,13 @@ export function create(ctx = {}, opts = {}) {
   }
   function thumb(id, who) { try { return (ctx.data && ctx.data.thumb && ctx.data.thumb(id, who)) || null; } catch { return null; } }
 
+  // 1.71.0: the pieces that can get another colour or pattern (fabrics.js; the page knows them a moment after the first ask)
+  const dye = id => { try { return !!host.fabricTakes?.(id); } catch { return false; } };
   // the pieces on view now: the character filter, the slot filter and the search, over the full catalogue
   function recompute() {
     const want = charFilter || curWho();
     let src = want === 'both' ? [...catalogue('lucia'), ...catalogue('jason')] : catalogue(want).slice();
-    if (filter !== 'all') src = src.filter(e => e.filter === filter);
+    if (filter !== 'all') src = src.filter(e => (filter === 'dye' ? dye(e.id) : e.filter === filter));
     const S = search(), compiled = q && S ? S.compile(q, {partial: true}) : null;
     if (compiled) {
       const label = f => (FILTERS.find(([k]) => k === f) || [])[1] || '';
@@ -165,8 +167,8 @@ export function create(ctx = {}, opts = {}) {
   function counts() {
     const want = charFilter || curWho();
     const src = want === 'both' ? [...catalogue('lucia'), ...catalogue('jason')] : catalogue(want);
-    const by = {all: src.length};
-    for (const e of src) by[e.filter] = (by[e.filter] || 0) + 1;
+    const by = {all: src.length, dye: 0};
+    for (const e of src) { by[e.filter] = (by[e.filter] || 0) + 1; if (!POLICE && dye(e.id)) by.dye++; }
     return by;
   }
 
@@ -580,6 +582,7 @@ export function create(ctx = {}, opts = {}) {
     active = true;
     if (box) box.hidden = false;
     if (!POLICE) charFilter = charFilter || curWho();
+    if (!POLICE && ctx.npcFilter) { filter = ctx.npcFilter; ctx.npcFilter = ''; q = ''; dye(''); const i = box?.querySelector('[data-wdx-oc-q]'); if (i) i.value = ''; }      // 1.71.0: Show clothes that can (fabrics.js)
     if (!manifest() && typeof host.loadModels3d === 'function') { try { host.loadModels3d(); } catch { /* the page says why */ } }
     // real item names: load the shipped index once, then rebuild the catalogue and redraw so hashes turn into names
     if (!NAMES && !POLICE) { try { loadNames().then(() => { cat = {lucia: null, jason: null}; if (active) draw(); }).catch(() => {}); } catch { /* hashes then */ } }

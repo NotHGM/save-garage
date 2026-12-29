@@ -104,6 +104,7 @@ const ttCount = () => 0, ttKey = () => '', bbCount = () => 0, bbEdit = () => ({}
 const nlCount = () => 0, nlEdit = () => ({});   // the nail salon (1.56.0, nails.py), not staged here
 const clCount = () => 0, clEdit = () => ({});   // Character looks (1.57.0, charlooks.py), not staged here
 const eyeCount = () => 0, eyeEdit = () => ({});   // eye colour (1.67.0, eyecolour.py), not staged here
+const gcCount = () => 0, gcEdit = () => ({});   // colours of clothes (1.71.0, garmentcolour.py), not staged here
 const fsEdit = () => null;   // the fursuit (fursuit.py), not staged here
 const mcCount = () => 0, mcEdit = () => ({}), mcKey = () => '';   // Character glitches (1.57.0, mmchar.py), not staged here
 const ndCount = () => 0, ndEdit = () => ({}), nwCount = () => 0, nwEdit = () => ({});   // clothes worn over an NPC look (1.60.0, npcdress.py), not staged here

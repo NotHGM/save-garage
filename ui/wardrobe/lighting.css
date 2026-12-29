@@ -39,13 +39,17 @@
 .wdx .wdx-lt-btn[data-wdx-on="true"] { color: var(--sg-text-1); }
 .wdx .wdx-lt-btn[data-wdx-on="true"]::after { content: ""; position: absolute; inset-block-start: 5px; inset-inline-end: 5px; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--wdx-tube, var(--sg-accent-solid)); }
 /* a narrow booth: the words go (they stay the buttons' names), the dot and the icon stay */
-@container wdx-booth (max-width: 700px) {
+@container wdx-booth (max-width: 900px) {
   /* Hair and Make-up keep their words: a scissors alone told nobody where the hair is (1.71.0) */
   .wdx .wdx-lt-btn:not(.wdx-lt-word) { padding-inline: .5rem; inline-size: 36px; justify-content: center; }
   .wdx .wdx-lt-btn:not(.wdx-lt-word) .wdx-lt-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .wdx .wdx-lt-tag { display: none; }
 }
-@media (pointer: coarse) { @container wdx-booth (max-width: 700px) { .wdx .wdx-lt-btn:not(.wdx-lt-word) { inline-size: 44px; } } }
+@media (pointer: coarse) { @container wdx-booth (max-width: 900px) { .wdx .wdx-lt-btn:not(.wdx-lt-word) { inline-size: 44px; } } }
+@container wdx-booth (max-width: 480px) {
+  .wdx .wdx-lt-btn[data-wdx-lt-own="fabric"] { padding-inline: .5rem; inline-size: 40px; justify-content: center; }
+  .wdx .wdx-lt-btn[data-wdx-lt-own="fabric"] .wdx-lt-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .wdx .wdx-lt-dot { display: inline-block; inline-size: 18px; block-size: 18px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); }
 .wdx .wdx-lt-dot-sq { border-radius: 6px; }
 .wdx .wdx-lt-dot-room { background: linear-gradient(180deg, #3a2a1c 0 55%, #1a120c 55%), #0c0806; background: repeating-linear-gradient(90deg, #5a3f28 0 3px, #2b1d12 3px 6px) top / 100% 55% no-repeat, linear-gradient(#2b1d12, #120c08); }
@@ -88,9 +92,9 @@
 .wdx .wdx-lt-level[aria-pressed="true"] .wdx-lt-level-n::after { content: "\2713"; margin-inline-start: .5rem; }
 .wdx .wdx-lt-level-d { color: var(--sg-text-2); font-size: var(--sg-text-label); line-height: 1.35; }
 /* 1.70.0: the Make-up panel (makeup.js): pictures that scroll, what to do with the picked one under them */
-.wdx .wdx-lt-pop[data-wdx-lt-kind="makeup"]:not([hidden]),
+.wdx .wdx-lt-pop:is([data-wdx-lt-kind="makeup"], [data-wdx-lt-kind="fabric"]):not([hidden]),
 .wdx .wdx-lt-pop[data-wdx-lt-kind="hair"]:not([hidden]) { display: grid; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
-.wdx .wdx-lt-pop[data-wdx-lt-kind="makeup"] .wdx-lt-panel,
+.wdx .wdx-lt-pop:is([data-wdx-lt-kind="makeup"], [data-wdx-lt-kind="fabric"]) .wdx-lt-panel,
 .wdx .wdx-lt-pop[data-wdx-lt-kind="hair"] .wdx-lt-panel { min-block-size: 0; }
 .wdx .wdx-mk { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--sg-space-2); min-block-size: 0; }
 .wdx .wdx-mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); grid-auto-rows: max-content; gap: var(--sg-space-2); min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: 3px; margin: -3px; scrollbar-width: thin; }
@@ -132,6 +136,11 @@
 .wdx .wdx-hs-pic { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--sg-surface-3); color: var(--sg-text-3); }
 .wdx .wdx-hs-pic img { position: absolute; inset: 0; block-size: 100%; object-position: 50% 0; }
 .wdx .wdx-hs-pic .icon { inline-size: 1.5rem; block-size: 1.5rem; opacity: .6; }
+.wdx .wdx-fb-sw { display: block; aspect-ratio: 1.5; border-block-end: 1px solid var(--sg-line-control); }
+.wdx .wdx-fb-c .wdx-hs-pic { aspect-ratio: 1.5; }
+.wdx .wdx-fb-c img { aspect-ratio: 1.15; }
+.wdx .wdx-mk.wdx-fb-none { grid-template-rows: auto auto; }
+.wdx .wdx-fb-none p { margin: 0; }
 .wdx .wdx-hs-none, .wdx .wdx-hs-more { grid-column: 1 / -1; }
 .wdx .wdx-hs-w { min-inline-size: 0; font-weight: 650; }
 .wdx .wdx-hs-dots { display: flex; flex-wrap: wrap; margin-inline-start: -.35rem; }
@@ -225,6 +234,10 @@
   .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-c:first-child { flex-basis: 96px; }
   .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-hs-dots { flex-wrap: nowrap; overflow-x: auto; }
   .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-mk-n { font-size: .72rem; white-space: nowrap; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-fb-c :is(.wdx-fb-sw, img) { aspect-ratio: 1.1; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-fb-c:first-child { flex-basis: 112px; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-fb-c:first-child .wdx-hs-pic { aspect-ratio: 1.87; }
+  .wdx .wdx-lt-pop[data-wdx-strip="true"] .wdx-fb-c .wdx-mk-n { overflow: hidden; text-overflow: ellipsis; }
 }
 /* a phone: Hairstyle, Hair colour and one list in one row, so the face stays in sight (the search is on the Barber page) */
 @container wdx-booth (max-height: 480px) and (max-width: 480px) {

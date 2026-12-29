@@ -496,6 +496,7 @@
     save_not_allowed: 'This isn’t one of the items Save Garage can add yet, so nothing was written.',
     save_no_eye_kit: 'This save has no eye kit on this character to change, so nothing was written.',
     save_no_cache_room: 'This save’s look cache has no free space left to add this, so nothing was written. It can fill up when a lot of looks are stored.',
+    save_no_colour: 'One of the picked pieces can’t get another colour, so nothing was written. Take that colour off again.',
     save_not_shown: 'A garment in the edit doesn’t show in the game (player test): the game never showed it on the character, so nothing was written. Remove it.',
     save_slot_clash: 'An edited outfit has two garments for the same part of the body, which hides it in the game. Keep one of them.',
     save_unnamed_outfit: 'An edited outfit with garments has no name. Pick a name in the Outfit editor.',
@@ -5751,6 +5752,7 @@
     if (a.barber && typeof a.barber === 'object' && bbCount(a.barber)) d.barber = bbEdit(a.barber);   // saved with Barber picks
     if (a.nails && typeof a.nails === 'object' && nlCount(a.nails)) d.nails = nlEdit(a.nails);   // saved with nail salon picks
     if (a.eyeColour && typeof a.eyeColour === 'object' && eyeCount(a.eyeColour)) d.eyeColour = eyeEdit(a.eyeColour);   // saved with an eye-colour pick (1.66.0)
+    if (gcCount(a.garmentColour)) d.garmentColour = gcEdit(a.garmentColour);   // saved with colours of clothes
     if (a.fursuit && fsEdit(a.fursuit)) d.fursuit = fsEdit(a.fursuit);   // saved with a fursuit
     if (a.charLooks && typeof a.charLooks === 'object' && clCount(a.charLooks)) d.charLooks = clEdit(a.charLooks);   // saved with a Character looks pick
     if (a.lookPiercings && typeof a.lookPiercings === 'object' && lpCount(a.lookPiercings)) d.lookPiercings = lpEdit(a.lookPiercings);   // saved with the piercings taken out of the look records (1.62.0)
@@ -5848,6 +5850,7 @@
                            ...(bbCount(d.barber) ? {barber: bbEdit(d.barber)} : {}),
                            ...(nlCount(d.nails) ? {nails: nlEdit(d.nails)} : {}),
                            ...(eyeCount(d.eyeColour) ? {eyeColour: {experimental: true, ...eyeEdit(d.eyeColour)}} : {}),
+                           ...(gcCount(d.garmentColour) ? {garmentColour: {experimental: true, ...gcEdit(d.garmentColour)}} : {}),
                            ...(fsEdit(d.fursuit) ? {fursuit: {experimental: true, jason: fsEdit(d.fursuit)}} : {}),
                            ...(clCount(d.charLooks) ? {charLooks: {experimental: true, ...clEdit(d.charLooks)}} : {}),
                            ...(lpCount(d.lookPiercings) ? {lookPiercings: {experimental: true, ...lpEdit(d.lookPiercings)}} : {}),
@@ -5930,7 +5933,7 @@
     + (Array.isArray(g?.standout) ? g.standout.length : 0);
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
                          + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + toCount(d.trunkOutfits) + odCount(d.outfitDraw) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + (d.buckMeEarly ? 1 : 0) + gtCount(d.giveTools) + gaCount(d.garage) + (d.restoreSafehouse ? gaHouseCount(d.restoreSafehouse, file) : 0)
-                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + eyeCount(d.eyeColour) + (fsEdit(d.fursuit) ? 1 : 0) + clCount(d.charLooks) + ndCount(d.npcDress) + nwCount(d.npcWear) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
+                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + eyeCount(d.eyeColour) + gcCount(d.garmentColour) + (fsEdit(d.fursuit) ? 1 : 0) + clCount(d.charLooks) + ndCount(d.npcDress) + nwCount(d.npcWear) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
                          + ccCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
   const worldKey = w => stable(w || {});
@@ -5953,7 +5956,7 @@
   const odKey = c => odCount(c) ? '/od:' + [...c.characters].sort().join(',') : '';   // the drawing data its outfits miss (1.70.0)
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue, c.tier, c.repair]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + toKey(e?.trunkOutfits) + odKey(e?.outfitDraw) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage) + (e?.restoreSafehouse ? '|house' + [...(e.restoreSafehouse.homes || [])].sort().join() : '')
-    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
+    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (gcCount(e?.garmentColour) ? '|gc' + stable(gcEdit(e.garmentColour)) : '') + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',') + (e?.buckMeEarly ? '|bm' + e.buckMeEarly.tier : '');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
   // 1.71.0 (a walk through the app as a first-time player): a draft is relative to the save as it was opened, so what was
@@ -6009,7 +6012,7 @@
     const out = {...d};
     for (const k of DRAFT_PARTS) if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {};
     if (out.fixInventory != null && !Array.isArray(out.fixInventory)) delete out.fixInventory;
-    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'eyeColour', 'fursuit', 'charLooks', 'lookPiercings', 'npcDress', 'npcWear', 'slotsCleanup', 'trunkOutfits', 'outfitDraw', 'restoreSafehouse', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
+    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'eyeColour', 'garmentColour', 'fursuit', 'charLooks', 'lookPiercings', 'npcDress', 'npcWear', 'slotsCleanup', 'trunkOutfits', 'outfitDraw', 'restoreSafehouse', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
     if (out.garage?.add && typeof out.garage.add === 'object') gaPspecClean(out.garage);   // a 1.56.0 police spec pick also called (1.57.0)
     try { norm(draftList(out)); editCount(out, ''); } catch { return null; }
     return out;
@@ -7944,6 +7947,10 @@
       hairColours: who => { const R = S.items[file()]?.barber, sw = R?.swatches || {};
         return (R?.offer?.[who]?.colour || []).filter(x => sw[x.id]?.[0]).map(x => ({id: x.id, name: x.name, own: x.source === 'story', barber: x.source === 'barber', worn: x.worn || [], a: sw[x.id][0], b: sw[x.id][1] || null, styles: R.streaks?.[who]?.[x.id]?.styles || null})); },
       useHairColour: (who, id) => { const f = file(); if (!f || !BB_KINDS[who]) return; if (id) bbSetPick(f, who, 'colour', id); else bbDropPick(f, who, 'colour'); wdRender(false); },
+      // 1.71.0: Clothes colours: whether a piece can take one, the picked and the saved ones ({piece: preset}), and a pick
+      fabricTakes: kit => { if (!GC.kits) gcLoad(); return !!GC.kits?.has(kit); },
+      fabricNow: who => gcNow(who),
+      useFabric: (who, kit, preset) => gcUse(who, kit, preset),
       // 1.60.0 (npcdress): the model the character is dressed as ({id, name, staged} | {mixed} | {own}, label: "Dressing
       // Lucia as Mandy" in English), the model picker (Character looks' own actions, ndPick), and Wear it now over an NPC
       // look (kits [[id, state]] or null to take it back; answers whether it was staged) with what is staged
@@ -8052,6 +8059,37 @@
     NW3.root?.remove();
     if (NW3.box) { NW3.box.remove(); document.body.classList.remove('st-open'); }
     NW3.root = null; NW3.inst = null; NW3.box = null; NW3.open = false;
+  }
+
+  // ---- Colours and patterns of clothes (engine/garmentcolour.py, ui/wardrobe/fabrics.js, 1.71.0, experimental).
+  // d.garmentColour = {lucia: {garment: the preset, or null for the game's own}, jason: {...}}, no key without one
+  const GC = {kits: null, run: null};
+  function gcEdit(x) {                                  // the shape only; the engine checks the values
+    const out = {}, hex = /^[0-9a-f]{8}$/;
+    for (const w of ['lucia', 'jason']) {
+      const m = Object.entries(x?.[w] || {}).filter(([k, v]) => hex.test(k) && (v === null || hex.test(v))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      if (m.length) out[w] = Object.fromEntries(m);
+    }
+    return out;
+  }
+  const gcCount = x => Object.values(gcEdit(x)).reduce((n, m) => n + Object.keys(m).length, 0);
+  const gcReview = x => Object.entries(gcEdit(x)).map(([w, m]) => ({label: w === 'jason' ? 'Colours and patterns of clothes (Jason)' : 'Colours and patterns of clothes (Lucia)', value: '', newValue: Object.keys(m).length}));
+  function gcLoad() {                                   // which garments can take one: the same for every save
+    return GC.run ||= api('/api/garment-colours').then(r => { GC.kits = new Set(String(r?.kits || '').match(/.{8}/g) || []); NW3.inst?.update?.(); }).catch(() => { GC.run = null; });
+  }
+  function gcNow(who) {
+    const f = slotOf(S.slot)?.file;
+    return f ? {staged: gcEdit(draftOf(f).garmentColour)[who] || {}, saved: S.items[f]?.garmentColour?.[who] || {}} : {staged: {}, saved: {}};
+  }
+  // preset: an id, null for the game's own, undefined takes the pick out
+  function gcUse(who, kit, preset) {
+    const f = slotOf(S.slot)?.file;
+    if (!f || !['lucia', 'jason'].includes(who)) return;
+    const d = draftOf(f), e = gcEdit(d.garmentColour), m = {...e[who]};
+    if (preset === undefined || (preset === null && !gcNow(who).saved[kit])) delete m[kit]; else m[kit] = preset;
+    const next = gcEdit({...e, [who]: m});
+    if (gcCount(next)) d.garmentColour = next; else delete d.garmentColour;
+    wdRender(false);
   }
 
   // ---- The Fursuit part (engine/fursuit.py, ui/fursuit.js, experimental): Jason's fursuit in the player's own colours.
@@ -12070,12 +12108,17 @@
   const CL_SKIP = {lucia: 'Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.',
     jason: 'Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.'};
   const clSkipNote = changes => [...new Set((changes || []).filter(c => c?.feature === 'charlooks' && c.cacheSkipped && CL_SKIP[c.character]).map(c => c.character))]
-    .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('') + ahAfterNote(changes) + outfitRoomNote(changes) + gunFullNote(changes) + trunkSkipNote(changes);
+    .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('') + ahAfterNote(changes) + outfitRoomNote(changes) + gcNote(changes) + gunFullNote(changes) + trunkSkipNote(changes);
   // 1.70.0 (GitHub #822, engine outfitdrawing.py): clothes in the saved outfits the game had no room to keep drawing data for
   const OD_ROOM = {lucia: 'Some clothes in Lucia’s saved outfits may show as default clothes. The game keeps drawing data for about 20 pieces, her look included, and there was no room left. It helps to use fewer different pieces from other characters.',
     jason: 'Some clothes in Jason’s saved outfits may show as default clothes. The game keeps drawing data for about 20 pieces, his look included, and there was no room left. It helps to use fewer different pieces from other characters.'};
   const outfitRoomNote = changes => ['lucia', 'jason'].filter(w => (changes || []).some(c => c?.step === 'drawn' && c.character === w && (c.noRoom || []).length))
     .map(w => `<div class="callout warn od-room" role="note">${sign('caution')}<span>${esc(OD_ROOM[w])}</span></div>`).join('');
+  // 1.71.0 (engine garmentcolour.py): colours of clothes that couldn't go in: the piece is in no outfit, or without room
+  const GC_LEFT = {lucia: 'Some colours didn’t go in, because no saved outfit of Lucia’s has those pieces. Save the outfit into one of her outfit slots too.', jason: 'Some colours didn’t go in, because no saved outfit of Jason’s has those pieces. Save the outfit into one of his outfit slots too.'};
+  const GC_ROOM = {lucia: 'Some colours didn’t go in, because the game had no room left for the drawing data of Lucia’s clothes. It helps to use fewer different pieces from other characters.', jason: 'Some colours didn’t go in, because the game had no room left for the drawing data of Jason’s clothes. It helps to use fewer different pieces from other characters.'};
+  const gcNote = changes => ['lucia', 'jason'].flatMap(w => [[GC_LEFT[w], 'notWorn'], [GC_ROOM[w], 'noRoom']].filter(([, k]) => (changes || []).some(c => c?.step === 'colour' && c.character === w && (c[k] || []).length)))
+    .map(([x]) => `<div class="callout warn gc-left" role="note">${sign('caution')}<span>${esc(x)}</span></div>`).join('');
   // 1.62.0 (anyhash-162): the custom hashes' warning again once they are written (engine charlooks 'look' 'custom'),
   // with the ones that went in without the game's drawing data ('noDrawing')
   const ahAfterNote = changes => [...new Set((changes || []).filter(c => c?.feature === 'charlooks' && c.look === 'custom' && ['lucia', 'jason'].includes(c.character)).map(c => c.character))]
@@ -31702,7 +31745,7 @@
     // 1.70.0 (#818): the armour kept for the vest above the game's 150 (player.py strongVest)
     if (['can_add', 'worn', 'stored'].includes(V.state) && P.strongVests) {
       const over = V.max > P.vestArmour, pick = dc.strongVest, sBtn = (v, text) => `<button class="btn small" data-act="world-fill" data-what="strongVest" data-who="${c.key}" data-to="${v}">${text}</button>`;
-      rows += worldField('Stronger vest', 'experimental', 'The game gives a vest 150 armour. Here the vest can hold much more: with 10,000 the armour bar goes down very slowly, and with 10,000,000 it hardly moves. With 1,099,511,627,776 it takes no damage at all. The vest has to be on to protect you. A new vest from the shop has 150 again. On an Xbox the vest went back to 150 for one player. On a PS5 it worked for another, who used his own editor. Keep a backup.',
+      rows += worldField('Stronger vest', 'experimental', 'The game gives a vest 150 armour. Here the vest can hold much more: with 10,000 the armour bar goes down very slowly, and with 10,000,000 it hardly moves. With 1,099,511,627,776 it takes no damage at all. The vest has to be on to protect you. A new vest from the shop has 150 again. It doesn’t work on Xbox, where the game sets the vest back to 150. On a PS5 it worked for one player, who used his own editor. Keep a backup.',
         pick ? pending('strongVest', pick > P.vestArmour ? `Will hold ${nf.format(pick)} armour.` : 'Will be back to normal.')
           : P.strongVests.filter(v => v !== V.max || V.armour < V.max).map(v => sBtn(v, nf.format(v))).join(' ') + (over ? ` ${sBtn(P.vestArmour, 'Back to normal')}` : ''),
         over ? `This vest holds ${nf.format(V.max)} armour.` : 'A vest that holds far more armour than the game’s own.');
@@ -33535,7 +33578,7 @@
   // page names it, so a report says where to look. The field is the engine's own words, left in English.
   const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Clothes and outfits', removeItems: 'Clothes and outfits', removeClothing: 'Clothes and outfits', gunGear: 'Weapon parts',
     fixInventory: 'Clothes and outfits', storyHair: 'Clothes and outfits', tattoos: 'Clothes and outfits', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', npcWear: 'Clothes and outfits', mmChar: 'Clothes and outfits', fixVariants: 'Weapon variants', giveTools: 'Give tools early', buckMeEarly: 'Money', consumables: 'Consumables',
-    missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits', trunkOutfits: 'Saved outfits', outfitDraw: 'Saved outfits',
+    missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits', trunkOutfits: 'Saved outfits', outfitDraw: 'Saved outfits', garmentColour: 'Clothes and outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events', 'completion.raceTrials': 'Race trials', 'completion.trackRaces': 'Races won at a track', 'completion.styleScans': 'Magazine and poster scans',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'completion.restock': 'Fill robbed places again', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'world.season': 'Season and colours', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.builder': 'Map builder', 'world.fog': 'Map',
     'world.levels': 'Strength, cardio and focus', 'world.growth': 'Health, stamina, melee and focus bars'};
@@ -33697,6 +33740,7 @@
     ['NPC swap', [W_EDIT], 'npc swap play as character swap change character look like another character mandy vicki sexyy red valentina cal jason lucia face hair body skin reskin model swap proven confirmed', {tab: 'npcswap'}],
     ['NPC tattoos', [W_EDIT, 'NPC swap'], 'npc tattoo npc tattoos add tattoo of another character somebody else’s tattoo vicki tattoos kodak tattoos tattoo code tattoo hash', {tab: 'npcswap', find: 'Custom hash'}],
     ['NPC hairstyles', [W_EDIT, 'NPC swap'], 'npc hairstyle npc hairstyles npc hair hair of another character somebody else’s hair vicki hair ponytail long hair hair code hair hash only the hair', {tab: 'wardrobe', wd: 'barber', nh: true, find: 'NPC hairstyles'}],
+    ['Clothes colours', [W_EDIT, W_WD], 'clothes colours colour color recolour recolor dye paint pattern patterns camo camouflage plaid leopard zebra tie dye fabric change colour of clothes jeans jacket shirt shoes red pink blue', {tab: 'wardrobe', wd: 'clothing', find: 'Open the Wardrobe'}],
     ['Put the own look back', [W_EDIT, 'NPC swap'], 'back to jason back to lucia reset character original look normal jason normal lucia undo npc swap remove npc take off look default face body restore default hair own hair bald no hair get lucia back get jason back default lucia default jason', {tab: 'npcswap'}],
     ['Player model swap', [W_EDIT, 'NPC swap', 'Advanced'], 'model swap player model change model npc character swap', {tab: 'npcswap', find: 'Advanced: Player model swap'}],
     // 1.62.0 (anyhash-162): any hash on a part of the character's look (nsHashHtml)
@@ -35685,6 +35729,7 @@
       .concat(nwReview(d.npcWear))
       .concat(nlReview(d.nails, s.file))
       .concat(eyeReview(d.eyeColour, s.file))
+      .concat(gcReview(d.garmentColour))
       .concat(fsReview(d.fursuit))
       .concat((d.fixInventory || []).map(k => { const R = S.items[s.file]?.invRepair?.characters?.find(x => x.key === k);
         return {label: k === 'lucia' ? 'Inventory fixed (Lucia)' : 'Inventory fixed (Jason)', value: '', newValue: R?.changes ? R.changes.rows + R.changes.items + (R.changes.orphans || 0) + (R.changes.reparented || 0) : 'yes'}; }))
@@ -37641,7 +37686,7 @@
     S.saveAsk = null; S.reviewOpen = false;       // the list covered half a small screen after the save
     const d = draftList(draftOf(s.file));
     const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.buckMeEarly && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
-      && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.npcWear && !d.nails && !eyeCount(d.eyeColour) && !d.fursuit && !d.slotsCleanup && !d.trunkOutfits && !d.outfitDraw && !d.restoreSafehouse;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
+      && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.npcWear && !d.nails && !eyeCount(d.eyeColour) && !gcCount(d.garmentColour) && !d.fursuit && !d.slotsCleanup && !d.trunkOutfits && !d.outfitDraw && !d.restoreSafehouse;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
     // 1580835771663908890, Xbox, 1.57.0: a look picked on an untouched save was refused as no_change, on any console)
     if (none && !s.modified) { saveRefused('no_change'); return false; }          // was a silent return
     if (none) {                                // this save's original only: the other saves keep their edits, saved or not

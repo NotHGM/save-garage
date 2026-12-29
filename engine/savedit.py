@@ -464,7 +464,7 @@ def _draws(edits, who):
     """None when these edits don't write this character's outfits or look, else the saved-outfit slots the Outfit editor
     changes (they come first in outfitdrawing.py). Put back counts too: it clears what stands behind the look's entries."""
     hit, slots = False, []
-    for k in ('outfitEditor', 'outfits', 'equip', 'npcWear', 'npcDress'):
+    for k in ('outfitEditor', 'outfits', 'equip', 'npcWear', 'npcDress', 'garmentColour'):
         v = edits.get(k)
         mine = v.get(who) if isinstance(v, dict) else v
         if mine:
@@ -502,7 +502,8 @@ def apply(b, edits):
     looks, experimental); 'npcDress' is npcdress.py's ({'experimental': True, 'lucia': {'kits': [[garment, state]]}},
     the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'npcWear' is npcwear.py's ({'experimental': True, 'lucia':
     {'kits': [[garment, state]]}}, a curated NPC garment worn now on the outfit the character has on, with its render-
-    cache entry so the game can draw it, 1.66.0, experimental); 'fursuit' is fursuit.py's ({'experimental': True, 'jason':
+    cache entry so the game can draw it, 1.66.0, experimental); 'garmentColour' is garmentcolour.py's ({'experimental': True,
+    who: {garment: the game's material preset | None}}, 1.71.0, experimental); 'fursuit' is fursuit.py's ({'experimental': True, 'jason':
     {'parts': {part: {'rows': [tints]}}, 'slot': hex}}, Jason's fursuit in any colours, experimental); 'restoreSafehouse' is safehouse.py's ({'experimental':
     True}, GitHub #499 and #673: restore Jason's Key Lento house once the story is finished - own property 0x85e736e9
     through the give machinery, switch the estate entry 0x4fdf20e8 on and have the game draw the house standing,
@@ -697,6 +698,10 @@ def _apply(b, edits, items0):
         b, dlog = _step('outfitDrawing', outfitdrawing.apply, b, drawn, before,     # every part that writes an outfit or a look
                         {w: _picked(edits, w) for w in drawn})
         log += dlog
+    if edits.get('garmentColour'):                   # 1.71.0 (garmentcolour.py, experimental): another colour or pattern of the
+        import garmentcolour                         # game on a garment, written into its drawing data, which the step above
+        b, glog = _step('garmentColour', garmentcolour.apply, b, edits['garmentColour'])   # just gave the garments that had none
+        log += glog
     comp = edits.get('completion') or {}
     if comp:
         import compendium, discovery, challenges, gyms, activities, checklist, robberies, fencing, activities2, hoops, vehicles_compendium, socialposts, storyfixes, tasks, gangs, sidemissions, hideoutwatches, heistprep, shopintros, rangerewards, storyblock, encounters, restock, racetrials, trackraces, stylescans

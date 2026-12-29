@@ -784,7 +784,8 @@ export function create(ctx = {}) {
     const code = named(id, w) ? '' : `<span class="wdx-chip-code" data-no-i18n>0x${esc(id.toUpperCase())}</span>`;
     const meta = cat || col || code ? `<span class="wdx-prob-meta">${cat ? `<span>${esc(cat)}</span>` : ''}${col ? `<span data-no-i18n>${esc(col)}</span>` : ''}${code}</span>` : '';
     const tog = (k, on, icon, words) => `<button type="button" class="btn small quiet wdx-insp-b" title="${words}" data-wdx-b="${k}" data-wdx-id="${id}" aria-pressed="${on}">${ic(icon)}<span>${words}</span></button>`;
-    const acts = favBtn(id, w, 'fav-sel') + tog('hide', !!p.hidden, p.hidden ? 'eyeoff' : 'eye', 'Hide in the 3D view')
+    const dye = ctx.host?.fabricTakes?.(id) ? btn('fabric', id, 'palette', 'Colours and patterns') : '';      // 1.71.0: fabrics.js
+    const acts = dye + favBtn(id, w, 'fav-sel') + tog('hide', !!p.hidden, p.hidden ? 'eyeoff' : 'eye', 'Hide in the 3D view')
       + tog('pin', !!p.pinned, 'pin', 'Keep it when you randomise or clear') + (d.s === 'refused' ? '' : btn('off', id, 'minus', 'Take it off'));
     // one wrapping row on a wide screen (name, how it's worn, buttons), so the strip grows by about one line
     return `<section class="wdx-insp wdx-is-${d.s}" aria-label="Selected piece">
@@ -981,6 +982,7 @@ export function create(ctx = {}) {
     if (k === 'select') { focusId = id; select(id); }
     else if (k === 'colour') recolour(id, b.dataset.wdxTo);
     else if (k === 'fav' || k === 'fav-sel') toggleFav(id);
+    else if (k === 'fabric') bus?.emit('fabric:open', {id});
     else if (k === 'off') apply({type: 'remove', id});
     else if (k === 'hide') apply({type: 'hide', id, hidden: !o.pieces.find(p => p.id === id)?.hidden});
     else if (k === 'pin') apply({type: 'pin', id, pinned: !o.pieces.find(p => p.id === id)?.pinned});

@@ -110,9 +110,9 @@ class Css(unittest.TestCase):
         # Lighting and Photo mode: two buttons, the moods, backdrops and lights as tabs in one panel
         self.assertIn('data-wdx-lt-main', LIGHTING)
         self.assertIn('role="tablist"', LIGHTING)
-        self.assertEqual(len(re.findall(r'class="wdx-lt-btn', LIGHTING)), 5)      # 1.70.0: and HD textures, Make-up, Hairstyles
+        self.assertEqual(len(re.findall(r'class="wdx-lt-btn', LIGHTING)), 6)      # 1.70.0: and HD textures, Make-up, Hairstyles; 1.71.0: Clothes colours
         self.assertIn('backdrop-filter', VCSS)
-        self.assertIn('@container wdx-booth (max-width: 700px)', LCSS)
+        self.assertIn('@container wdx-booth (max-width: 900px)', LCSS)
 
     def test_stage_is_night_on_light(self):
         # the booth stays dark on the light theme, in every colour-vision set (the page's list of night places)

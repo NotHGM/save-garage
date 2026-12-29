@@ -87,6 +87,14 @@ def _own(t, who, picked=()):
     return {k: e for k, e in seen.items() if (garment(k) or k in L.EYE_COLOUR_KITS) and e != L.CUSTOM_CACHE[k] and k not in picked}
 
 
+def _ours(k, e):
+    """Whether Save Garage wrote this entry: the garment's own, or the one with a colour picked in the app (garmentcolour.py)."""
+    if e == L.CUSTOM_CACHE[k]:
+        return True
+    import garmentcolour
+    return garmentcolour.ours(k, e)
+
+
 def _outfits(t, who, first=(), had=()):
     """(the pieces that need drawing data, in the order they get it; every piece an outfit of the character holds). Of the
     outfits the edit doesn't change, one piece of each model comes before the others of that model: players on Discord
@@ -140,7 +148,7 @@ def _plan(t, who, first=(), had=(), own=None):
     while end and entries[end - 1] == L.EMPTY_ENTRY:
         end -= 1                                             # the first zone's empty places after the last entry there
     room = [i for i in range(L.CACHE_A, L.CACHE_A + L.CACHE_B) if entries[i] == L.EMPTY_ENTRY] + list(range(end, L.CACHE_A))
-    room += [i for i in range(end) if garment(ids[i]) and ids[i] not in held and entries[i] == L.CUSTOM_CACHE[ids[i]]]
+    room += [i for i in range(end) if garment(ids[i]) and ids[i] not in held and _ours(ids[i], entries[i])]
     spare = [i for i in range(L.CACHE_A + L.CACHE_B - 1, -1, -1) if ids[i] in L.FIT_SPARE and entries[i] == L.ALL_CACHE.get(ids[i])]
     room += sorted(spare, key=lambda i: makeuppieces.KIND.get(ids[i]) in L.MAKEUP_KINDS)      # the marks of the body before her make-up
     big = sum(k in worn or not small(k) for k in need)        # these come first in need; a small piece's entry makes room

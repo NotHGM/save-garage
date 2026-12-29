@@ -1099,11 +1099,12 @@ export async function mount(root, host = {}) {
     B.on('toast', d => { if (!d?.text) return; if (d.undo) snack(ctx, ctx.t(d.text), d.kind); else host.toast?.(ctx.t(d.text), d.kind || 'info'); }),
     B.on('viewer:progress', d => drawLoad(ctx, d)),
     B.on('viewer:lost', () => { const t = 'The 3D view stopped and switched to Simple quality.'; note(ctx, t); ctx.announce(t); }),
-    B.on('hairs:open', () => {                 // 1.70.0: the panel is on the 3D view: what lies over it goes
+    ...['hairs:open', 'fabric:open'].map(n => B.on(n, () => {                 // 1.70.0: the panel is on the 3D view: what lies over it goes
       if (me.ui.drawer) me.ui.drawer = false;
       if (me.ui.full && shell(ctx)?.dataset.wdxLayout === 'phone') me.ui.full = false;
       applyUi(ctx);
-    }),
+    })),
+    B.on('dye:open', () => { ctx.npcFilter = 'dye'; sideTab(ctx, {dataset: {wdxSideTab: 'browse', wdxSideSrc: 'other'}}); }),      // 1.71.0: NPC clothes that can change their colour
     B.on('photo:open', () => setUi(ctx, {photo: true})),
     B.on('photo:close', () => setUi(ctx, {photo: false})),
     B.on('error', d => {

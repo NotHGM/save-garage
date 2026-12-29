@@ -239,7 +239,7 @@ finishes, underglow, window tint, lights, handling in plain words, and Undo. Sav
 |---|---|
 | Levels, skills and bars | Strength, cardio, focus, health, stamina, special and skills, for each character. |
 | **Health and armour**, **Remove body armour** | Up to the most the game keeps. |
-| **Stronger vest** *(experimental)* | A vest that holds far more armour, or takes no damage. |
+| **Stronger vest** *(experimental)* | A vest that holds far more armour, or takes no damage. Doesn't work on Xbox, where the game sets the vest back to 150. |
 | **No hunger, tiredness or fitness loss** *(experimental)* | A switch for each character. |
 | **Weight**, **Criminal profile**, **Relationship** | Set them, with a word on what the game may change back. |
 | **Time of day** and days later *(experimental)* | The clock, and up to 30 days forward so waits run out. |

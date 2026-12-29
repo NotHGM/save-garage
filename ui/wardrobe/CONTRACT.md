@@ -212,6 +212,8 @@ Names are `area:verb`. Payloads are plain objects; ids are 8-hex garment ids; `w
 | `write:done` | builder | `{who, ok, code}` (and `ids`, `names`, `need` on a refusal), exactly once per write:request, failures too (index waits 15 s, then says it failed) | index |
 | `share:open` | index, share | `{}` | share |
 | `hairs:open` | browse | `{}` (1.70.0) | lighting (opens the Hairstyles panel), index (closes the drawer or the full sheet over the 3D view) |
+| `fabric:open` | builder | `{id}` (1.71.0) | lighting (opens the Clothes colours panel for that piece), index (as `hairs:open`) |
+| `dye:open` | lighting | `{}` (1.71.0) | index (NPC clothes with only the pieces that can change their colour) |
 | `toast` | any | `{text, kind, undo}` (English text, index translates it; `undo`: true shows the shell's own toast with an Undo button that calls builder.undo, else the page's toast) | index |
 | `announce` | any | `{text}` (English) | index (live region) |
 | `error` | any | `{module, code, detail}` | index (logs; shows a quiet note) |
@@ -599,11 +601,11 @@ breaks a caller.
   "events": ["store:change", "host:update", "char:change", "layout:change", "outfit:change", "item:try", "item:preview", "item:preview-end",
              "item:fav", "item:select", "viewer:pick", "viewer:ready", "viewer:progress", "viewer:lost", "camera:change",
              "light:change", "photo:open", "photo:close", "makeup:change", "quality:change", "look:wear", "check:result", "write:request",
-             "write:done", "share:open", "hairs:open", "toast", "announce", "error"],
+             "write:done", "share:open", "hairs:open", "fabric:open", "dye:open", "toast", "announce", "error"],
   "host": ["contract", "version", "demo", "file", "who", "api", "T", "esc", "lang", "experimental", "platform", "models3d", "loadModels3d",
            "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "checkWith", "outfitSlots", "lost",
            "charLooks", "useCharLook", "goTo", "close", "npcLook", "pickModel", "wearNow", "wornNow", "takeEdit",
-           "makeupNow", "makeupUse", "myOutfits", "npcHairs", "hairNow", "useHair"],
+           "makeupNow", "makeupUse", "myOutfits", "npcHairs", "hairNow", "useHair", "fabricTakes", "fabricNow", "useFabric"],
   "strings": ["Best choice", "The new Wardrobe", "Open the new Wardrobe", "Use the classic Outfit editor",
               "The new Wardrobe couldn’t load. The classic Outfit editor is below. Reload the page to try again.",
               "Keep outfit", "Copy code", "Paste a code", "NPC hairstyles",
@@ -684,6 +686,13 @@ breaks a caller.
     character's own head ('' or null: as the page says) and answers false when the assets have no strands for it.
     `host.npcLook(who).hair` is the look whose hair alone is picked.
   - bus: `hairs:open` {}, from browse's Hair category.
+
+- Contract 1, 1.71.0 (Clothes colours, additions only): fabrics.js (with fabrics-list.js, the generated list), a private
+  file of lighting.js as makeup.js is.
+  - host: `fabricTakes(id)` (whether a piece can get another colour or pattern; false until the page has the list, then a
+    `host:update` follows), `fabricNow(who)` -> `{staged, saved}`, each `{piece: a colour's id}` (staged: null for the
+    game's own), `useFabric(who, piece, id | null | undefined)` (undefined takes the pick out). Without them no button.
+  - ctx: `paint(id, root, THREE)`, set by lighting.js when nothing else set it: viewer.js calls it for each piece it draws.
 
 - Contract 1, 1.70.0 (HD textures and Make-up, additions only):
   - ctx: `setQuality(choice)` and `qualityState()` -> `{now, choices: [[value, English label]]}` (index.js; choice is
