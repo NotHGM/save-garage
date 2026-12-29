@@ -382,7 +382,7 @@ class Wiring(unittest.TestCase):
         after = block('  async function afterEdit() {', "    if (S.tab === 'garage') m3dLoad();")
         self.assertIn("if ((S.tab === 'npcswap' || S.tab === 'body') && !S.items[file]) {", after)   # Body sliders too (1.62.0)
         self.assertIn('S.items[file] = await itemsGet(file);', after[after.index("S.tab === 'npcswap'"):])
-        self.assertIn('n.npcswap = nsCount(d);', APP)
+        self.assertIn('n.npcswap = nsCount(d) - looks.filter(', APP)
         self.assertIn("if (a.startsWith('ns-')) { onNpcSwap(a, b); return; }", APP)
         self.assertIn('if (el.dataset?.nsQ !== undefined) {', APP)
         self.assertIn("if (S.tab === 'wardrobe' || S.tab === 'npcswap') wdRender(true);", APP)   # mcLoad

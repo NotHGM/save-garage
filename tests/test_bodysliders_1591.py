@@ -252,7 +252,7 @@ class Code(unittest.TestCase):
             self.assertEqual(got, want, text)
         for text, got in zip(bad, out[len(good):]):
             self.assertIsNone(got, text)
-        paste = APP[APP.index("else if (a === 'cl-sl-paste')"):][:900]
+        paste = APP[APP.index("else if (a === 'cl-sl-paste' ||"):][:900]
         self.assertIn('Part of this body code is missing or was changed.', paste)
 
     def test_reader(self):

@@ -136,7 +136,7 @@ class TopLevel(unittest.TestCase):
     def test_the_section_is_wired(self):
         self.assertIn("if (S.tab === 'body') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelBodySliders(s) : loading('Reading this save…');", APP)
         self.assertIn("if ((S.tab === 'npcswap' || S.tab === 'body') && !S.items[file]) {", APP)   # the looks and sliders read
-        self.assertIn('n.body = bsCount(d);', APP)
+        self.assertIn('n.body = looks.filter(body).length;', APP)
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')

@@ -49,8 +49,9 @@
     edit: ['texture-night-city-1600.webp', '50% 62%'], send: ['place-port-gellhorn-1600.webp', '30% 40%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
   const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Clothes and outfits', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['body', 'Body sliders', 'sliders'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
-    ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'Lucia and Jason', 'world'], ['teleport', 'Teleport', 'pin'], ['builder', 'Map builder', 'cube'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
-    ['fix', 'Fix a problem', 'wrench']];
+    ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'Lucia and Jason', 'world'], ['teleport', 'Teleport', 'pin'], ['builder', 'Map builder', 'cube'], ['trophies', 'Trophies', 'trophy'],
+    ['fix', 'Fix a problem', 'wrench'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data']];
+  const EXPERT_TABS = ['all', 'data'];               // 1.71.0: every raw number and record: last, after a thin line
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
   // "where can I change the relationship?", "where are the guns?"). Each task opens a section, with a line on what it
   // covers; the sections a task doesn't name stay one click away under More tools, and every section keeps its tab id.
@@ -5627,7 +5628,7 @@
           <span class="en-save">${noTitle(s) ? '' : slotTag(s)}${pendingDec(s) || noTitle(s) ? `<h1 class="en-t" id="save-h">${esc(label(s))}</h1>` : `<h1 class="en-t" id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}${noteTag(s)}${saved(s.savedAt)}</span></div>
         <div class="en-switch">
           <button type="button" class="btn small quiet" data-act="section-list" aria-expanded="false" aria-controls="editor-sections">Sections${ic('chevron-down')}</button>
-          <div id="editor-sections" class="sections" role="tablist" aria-label="What to edit">${SECTIONS.filter(([id]) => id !== 'overview').map(([id, name, icon]) => `
+          <div id="editor-sections" class="sections" role="tablist" aria-label="What to edit">${SECTIONS.filter(([id]) => id !== 'overview').map(([id, name, icon]) => `${id === EXPERT_TABS[0] ? '<span class="tabs-expert" role="presentation"></span>' : ''}
             <button class="round" role="tab" id="tab-${id}" aria-selected="${sel === id}" aria-controls="panel" tabindex="${sel === id ? 0 : -1}" data-act="tab" data-tab="${id}"><span class="disc">${ic(icon)}<span class="tag" data-count="${id}"></span></span><span class="lbl">${name}</span></button>`).join('')}</div></div></div>`;
   }
 
@@ -6225,7 +6226,6 @@
   // and with thousands of them the game nearly froze whenever it paid (issue #21), so at most stackCap count.
   // BuckMe's tier, from the highest of the bank's own boxes the save has (money.scan's tier); the game calls the top one,
   // money.py's 'black', Premium (BuckMe's card on a PS5)
-  const TIER = {standard: 'BuckMe tier: Standard', silver: 'BuckMe tier: Silver', gold: 'BuckMe tier: Gold', black: 'BuckMe tier: Premium'};
   function panelMoney(s) {
     const items = (s.items || []).filter(x => x.kind !== 'other');
     const name = x => ({bank: 'Bank account', pending: 'BuckMe pending', savings: 'Family Savings', stash: 'Bed stash', cash: 'Cash, ' + (x.inv === 0 ? 'Lucia' : 'Jason')})[x.kind];
@@ -6291,7 +6291,7 @@
       if (exp && x.kind === 'pending' && x.value > x.max) (d.stacksOn ??= {})[key] = true;
       const on = exp && stacksOn(s.file, key), lim = on ? x.maxStacks : x.max, hid = `mg3-n-${x.kind}-${x.inv}`;
       const quick = main && x.value < lim ? [100000, 1000000].filter(v => v < lim).map(v => `<button class="btn small mg3-quick" data-act="mg3-add" data-by="${v}" aria-describedby="${hid}">+$${nf.format(v)}</button>`).join('') : '';
-      const tag = x.kind === 'bank' && TIER[x.tier] ? `<span class="tier">${TIER[x.tier]}</span>` : x.experimental ? riskTag(x.tested ? 'tested' : 'experimental') : '';
+      const tag = x.experimental ? riskTag(x.tested ? 'tested' : 'experimental') : '';
       const safe = !main ? `<p class="help">${esc(help(x))}</p>`
         : x.empty ? `<p class="mg3-line is-caution">${sign('caution')}<span>Your bank account is empty. Filling it adds new money entries to the save, which hasn’t been tested on a PS5 yet. Safe maximum: $${nf.format(x.max)}.</span></p>`
         : `<p class="mg3-line is-ok">${sign('tested')}<span>Safe maximum: $${nf.format(x.max)}. Shops can spend all of it.</span></p>`;
@@ -12919,6 +12919,27 @@
     [true, 'Lucia and Jason have the same amount on some sliders.', 'If one of them does nothing on Lucia in the game, this may be why. For the chest volume one player found that a small difference is enough.']]
     .map(([rest, head, text]) => (clSameOf(s, rest).length ? `<div class="callout cl-sl-same"><p><b>${esc(head)}</b> ${esc(text)}</p>
       <button type="button" class="btn small" data-act="cl-sl-split" ${rest ? 'data-rest="1" ' : ''}data-who="${S.wd.who === 'jason' ? 'jason' : 'lucia'}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Make Jason’s a little different')}</span></button></div>` : '')).join('');
+  // 1.71.0: ready shapes over the 35 sliders, for a player who only wants "slim" or "strong": the sliders become exactly
+  // these amounts (as with a pasted body code), then any of them can be moved. [id, name, who (both without), amounts by the
+  // table's names]. Save Garage's own picks, all well inside the range; each control gets its step nearest to the amount
+  const CL_QUICK = [
+    ['slim', 'Slim', '', {'Weight: belly': -.6, 'Weight: obliques': -.5, 'Weight: back': -.3, 'Weight: hip': -.3, 'Weight: butt': -.2, 'Weight: thigh': -.4, 'Weight: calf': -.2, 'Weight: chest': -.2, 'Weight: upper arm': -.4, 'Weight: forearm': -.2}],
+    ['strong', 'Strong', '', {'Muscle: back': .8, 'Muscle: belly': .6, 'Muscle: biceps': .8, 'Muscle: butt': .6, 'Muscle: calf': .6, 'Muscle: chest': .8, 'Muscle: forearm': .8, 'Muscle: neck': .4, 'Muscle: obliques': .6, 'Muscle: shoulder': .8, 'Muscle: thigh': .8, 'Muscle: triceps': .8, 'Muscle: upper arm': .8, 'Weight: belly': -.3}],
+    ['curvy', 'Curvy', 'lucia', {'Butt: shape': .5, 'Chest: volume': .5, 'Weight: butt': .5, 'Weight: hip': .5, 'Weight: thigh': .3, 'Weight: belly': -.3, 'Weight: obliques': -.3}],
+    ['big', 'Big', '', {'Belly: roundness': .6, 'Weight: belly': .7, 'Weight: obliques': .6, 'Weight: back': .5, 'Weight: hip': .5, 'Weight: butt': .5, 'Weight: thigh': .5, 'Weight: calf': .3, 'Weight: chest': .5, 'Weight: upper arm': .5, 'Weight: forearm': .3, 'Weight: neck': .4, 'Weight: shoulder': .3}]];
+  // a ready shape as clShapeRead gives a code back: {control: kit}, or null when the table lacks one of its controls
+  function clQuickShape(R, id, who) {
+    const q = CL_QUICK.find(x => x[0] === id && (!x[2] || x[2] === who)), out = {};
+    for (const [name, amt] of Object.entries(q?.[3] || {})) {
+      const x = (Array.isArray(R?.sliders) ? R.sliders : []).find(y => y?.name === name);
+      if (!x) return null;
+      out[x.id] = x.opts.reduce((a, b) => (Math.abs(b[0] - amt) < Math.abs(a[0] - amt) - 1e-9 ? b : a))[1];
+    }
+    return q ? out : null;
+  }
+  const clQuickHtml = (R, who, on) => `<div class="cl-sl-quick" role="group" aria-label="${esc(T('Ready shapes'))}"><b>${esc('Ready shapes')}</b><div class="row">${CL_QUICK.filter(q => clQuickShape(R, q[0], who)).map(([id, name]) =>
+    `<button type="button" class="btn small" data-act="cl-sl-quick" data-quick="${id}" data-who="${who}" ${on ? '' : 'disabled'}>${esc(name)}</button>`).join('')}</div>
+    <p class="note">${esc('Press one and every slider moves to it. Then change what you like. We picked the amounts, and nobody has tried them in the game yet.')}</p></div>`;
   // full (1.62.0, the Body sliders section): the sliders always open, and the body code's box at the top of the section
   // (bsCode) instead of in the card
   function clSliders(s, who, R, c, pick, on, full) {
@@ -12941,7 +12962,7 @@
       const [g, part] = x.name.split(': '), tn = T(x.name), [tg, tp] = tn !== x.name && tn.split(': ').length === 2 ? tn.split(': ').map(y => y.trim()) : [T(g), part];
       const head = g !== grp ? `<div class="cl-sl-g" data-no-i18n>${esc(tg)}</div>` : '';
       grp = g;
-      const val = i >= 0 ? clAmt(x.opts[i][0]) : staged ? T('taken out') : '·', note = staged ? '' : i >= 0 ? T('in the save') : '';
+      const val = i >= 0 ? clAmt(x.opts[i][0]) : clAmt(0), note = staged ? '' : i >= 0 ? T('in the save') : '';
       const nm = /^control [0-9a-f]{8}$/.test(part || '') ? `${esc(T('Control'))} ${esc(part.slice(8))}` : esc(tp || tg);   // a control the game doesn't name: its code
       const en = clSlHelp(x), help = en ? esc(T(en)) : '', hid = `cl-sl-d-${who}-${x.id}`;   // what it changes (slidehelp)
       return `${head}<div class="cl-sl${staged ? ' is-on' : ''}"><label for="cl-sl-${who}-${x.id}" data-no-i18n${help ? ` title="${help}"` : ''}>${nm}</label>
@@ -12957,7 +12978,7 @@
     // clear control that puts every body-slider control back to the character's default (the build, skin, hands and feet
     // stay). shapeAny covers the body-shape kits a slider layer holds that the sliders can't show, so it is offered even
     // then; it falls back to the sliders the save holds for a reading from before the field.
-    const reset = (shapeAnyNow ?? Object.keys(has).length > 0) ? `<button type="button" class="btn small primary" data-act="cl-sl-reset" data-who="${who}" ${on ? '' : 'disabled'}>${ic('refresh')}<span>${esc('Reset to default')}</span></button>` : '';
+    const reset = (shapeAnyNow ?? Object.keys(has).length > 0) ? `<button type="button" class="btn small" data-act="cl-sl-reset" data-who="${who}" ${on ? '' : 'disabled'}>${ic('refresh')}<span>${esc('Reset to default')}</span></button>` : '';
     return `<section class="cl-sliders" aria-labelledby="cl-sl-h-${who}"><div class="cl-sl-head"><h4 id="cl-sl-h-${who}">${esc('Body sliders')}</h4><span class="risk caution">${sign('caution')}${esc('Experimental')}</span>${testedBadge('bodySliders')}</div>
       <p class="note cl-sl-tested">${esc(CL_SL_TESTED)}</p>
       <p class="note">${esc(who === 'jason' ? 'The game’s own body controls for Jason: weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body he has, his own or a look’s. A slider you don’t touch leaves that part as it is.'
@@ -12965,6 +12986,7 @@
       <div class="row cl-back">${open ? '' : `<button type="button" class="btn small" data-act="cl-sl-open" data-who="${who}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Show the sliders')}</span></button>`}${state}${reset}${wipe}</div>
       ${open && !full ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_TYPED}" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>` : ''}
+      ${open ? clQuickHtml(R, who, on) : ''}
       ${open ? `<p class="note cl-sl-scale">${esc(CL_SL_SCALE)}</p>${full && S.wd.body3d ? `<div class="b3d-filters">${B3_REGIONS.map(r => `<button type="button" class="btn small quiet" data-act="bs-region" data-b3d-region="${r}">${esc(T(r))}</button>`).join('')}</div>` : ''}${clVolumeNote(s, on)}<div class="cl-sl-list">${rows}</div><p class="note cl-sl-str">${esc('Still too muscular with the muscle sliders at 0? The Strength level adds muscle too. Pick a lower one in Lucia and Jason.')}</p><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
   }
   function onCharLooksSlider(el, done) {
@@ -13133,9 +13155,9 @@
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(ok, no); else no();
       return;
     }
-    else if (a === 'cl-sl-paste') {                          // a shared code: the sliders become exactly the code's
+    else if (a === 'cl-sl-paste' || a === 'cl-sl-quick') {   // a shared code, or a ready shape: the sliders become exactly its
       if (!wdExp()) return;
-      const got = clShapeRead(R, $(`#cl-sl-code-${CSS.escape(who)}`)?.value), pk = clEdit(d.charLooks)[who] || {};
+      const got = a === 'cl-sl-quick' ? clQuickShape(R, b.dataset.quick, who) : clShapeRead(R, $(`#cl-sl-code-${CSS.escape(who)}`)?.value), pk = clEdit(d.charLooks)[who] || {};
       if (!got) {
         const typed = $(`#cl-sl-code-${CSS.escape(who)}`)?.value || '';
         toast(nsIsCode(typed) ? T('That is the code of a whole character. It goes in NPC swap, under Add a character.') : /SGBODY1/i.test(typed) ? T('Part of this body code is missing or was changed. Copy the whole code again, from SGBODY1 to its last digit.')
@@ -13166,6 +13188,7 @@
       S.wd.bsTyped = '';                                     // a code carried in from Find a feature (findPaste): used
       // 1.70.0 (ocean731: pasted his own code, then Save edits had nothing to save)
       if (!Object.keys(sh).length && !rest) toast(T('This is already the body in your save, so there is nothing to change.'));
+      else if (a === 'cl-sl-quick') toast(T('Shape picked. It is written when you save.'), 'ok');
       else toast(T(`Body code used: ${nf.format(Object.keys(got).length)} sliders. They are written when you save.`), 'ok');
     }
     else if (!wdExp() && !['cl-outfit', 'cl-ah-x', 'cl-restore', 'cl-own', 'cl-anyway'].includes(a) && !(a === 'cl-ah-add' && b.ahEntries && !b.ahEntries.length)) return;   // taking a waiting pick out always works
@@ -14169,7 +14192,7 @@
   // off where the outfit has one for that part of the body (engine npcoutfits.bare).
   const NSW_KIND = {top: 'top', lower: 'trousers, shorts or skirt', full: 'dress or one-piece', under: 'underwear', feet: 'shoes', other: 'other pieces'};
   const NSW_BARE = {lucia: 'Take off Lucia’s own clothes where the outfit has its own', jason: 'Take off Jason’s own clothes where the outfit has its own'};
-  const NSW_MAX = 24;
+  const NSW_MAX = 24, NSW_FEW = 3;                    // 1.71.0: three at first, so the characters below are not pushed off the page
   function nsWears(p) {
     if (!Array.isArray(p?.wears)) return [];
     return p.wears.flatMap(t => {
@@ -14210,7 +14233,8 @@
   function nsWearHtml(who, list, pick, nowId, on) {
     if (!list.some(p => p.wears)) return '';
     const q = S.wd.nsWearQ || '', rows = nsWearList(list, pick, nowId, q), some = (pick?.custom || []).some(e => e.part === 'piece');
-    const most = q ? NSW_MAX : Math.max(NSW_MAX, rows.filter(o => o.p.id === pick?.preset).length);   // the picked character's own are all there (1.70.0: up to 31)
+    const full = q ? NSW_MAX : Math.max(NSW_MAX, rows.filter(o => o.p.id === pick?.preset).length), brief = !q && !S.wd.nsWearAll && rows.length > NSW_FEW + 1;
+    const most = brief ? Math.max(NSW_FEW, rows.map(o => nsWearOn(o, pick)).lastIndexOf(true) + 1) : full;   // the picked character's own are all there (1.70.0: up to 31)
     const open = !!q || some || !!list.find(p => p.id === pick?.preset)?.wears || S.keep.nsWearFold;
     const bare = nsBareOn(pick);
     return `<details class="ns-wear ns-fold" id="ns-wear" data-keep="nsWearFold" ${open ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-wear-h">${esc('Clothes made for a character')}</h3>${riskTag('experimental')}</summary>
@@ -14222,7 +14246,8 @@
         <p class="note" id="ns-bare-n">${esc('Nothing leaves the wardrobe. A part of the body the outfit has nothing for keeps what it has on.')}</p>
         ${on || !rows.length ? '' : wdExpLine()}
         ${rows.length ? `<ul class="ns-wear-list" role="list">${rows.slice(0, most).map(o => nsWearRow(o, who, pick, on)).join('')}</ul>` : `<p class="note" role="status">${esc('No outfit matches that search.')}</p>`}
-        ${rows.length > most ? `<p class="note">${esc(T(`${nf.format(rows.length - most)} more outfits match. Type more of the name.`))}</p>` : q ? '' : `<p class="note">${esc('Type a name to find any other character’s clothes.')}</p>`}</div></details>`;
+        ${brief ? `<button type="button" class="btn small" data-act="ns-wear-all" data-who="${who}">${ic('chevron-down')}<span>${esc(T(`Show all ${nf.format(Math.min(full, rows.length))} outfits`))}</span></button>` : ''}
+        ${!brief && rows.length > most ? `<p class="note">${esc(T(`${nf.format(rows.length - most)} more outfits match. Type more of the name.`))}</p>` : q ? '' : `<p class="note">${esc('Type a name to find any other character’s clothes.')}</p>`}</div></details>`;
   }
   // an NPC's outfit as a saved outfit: its pieces, each once, named after the character
   const nsWearFit = (o, who) => ({character: who, label: 'cbe62f7c', flag: 0, kits: [...new Map(o.custom.map(e => [e.hash, [e.hash, e.state || AH_BASE]])).values()],
@@ -14453,6 +14478,7 @@
       $('[data-ah-hash]')?.focus({preventScroll: true});
       return;
     }
+    if (a === 'ns-wear-all') { W.nsWearAll = true; wdRender(true); $('#ns-wear .ns-wear-list > li:nth-child(4) button')?.focus({preventScroll: true}); return; }
     if (['ns-wear', 'ns-wear-x', 'ns-wear-slot', 'ns-wear-keep'].includes(a)) { await onNsWear(a, b, who); return; }   // 1.69.0 (npcoutfits)
     if (a === 'ns-wear-go') { const f = $('#ns-wear'); if (f) { f.open = true; f.scrollIntoView({block: 'nearest'}); $('[data-ns-wear-q]')?.focus({preventScroll: true}); } return; }
     const cl = {'ns-from-x': 'cl-from-x', 'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own', 'ns-anyway': 'cl-anyway', 'ns-pierce': 'cl-pierce'}[a];
@@ -29516,7 +29542,7 @@
   const CP3_VIEWS = new Map();
   const cp3View = (file, cat) => { const k = file + '|' + cat; if (!CP3_VIEWS.has(k)) CP3_VIEWS.set(k, {q: '', f: ''}); return CP3_VIEWS.get(k); };
   const cp3Shown = (v, text, state) => (!v.f || v.f === state) && (!v.q.trim() || text.includes(v.q.trim().toLowerCase()));
-  const cp3Count = (n, all) => `Showing ${nf.format(n)} of ${nf.format(all)} lines.`;
+  const cp3Count = (n, all) => `Showing ${nf.format(n)} of ${nf.format(all)} goals.`;
   function cp3Filter(host) {
     const v = cp3View(host.dataset.cp3File, host.dataset.cp3Cat), rows = $$('[data-cp3-name]', host);
     let n = 0;
@@ -29544,7 +29570,7 @@
     const lineColl = ['cards', 'magazines', 'watches', 'scantargets', 'kenton', 'flamingoplaylists'];
     const other = compCount(c, s.file) - partCount(c) - (c.awards ? 1 : 0) > 0 || !!(c.discovery || c.gyms || c.sidemissions || c.gangs?.clear_found?.length
       || (c.challenges && c.challenges.categories !== 'all') || !!S.stuntPick[s.file]?.size || c.robberies?.lines?.includes('convenience') || (c.collectibles?.categories || []).some(k => !lineColl.includes(k)));
-    const wait = lines || other ? `${lines ? `<span>Lines picked: ${nf.format(lines)}.</span> ` : ''}${other ? '<span>Other changes are picked further down this page.</span> ' : ''}<span>Save edits to apply them.</span>`
+    const wait = lines || other ? `${lines ? `<span>Goals picked: ${nf.format(lines)}.</span> ` : ''}${other ? '<span>Other changes are picked further down this page.</span> ' : ''}<span>Save edits to apply them.</span>`
       : '<span>Nothing picked yet.</span>';
     // the notes under it: one short note with one More help (1.52.0), what a pick does first; the notes on the
     // experiments are under Experiments (cp3Exp), their switch at the top of the tab. Each part stays its own span, so
@@ -29564,7 +29590,7 @@
         </div>
         <p class="cp3-sub">${exp ? 'Experiments are on, so this picks them too. Turn off Experimental at the top of this tab to pick only what is tested.'
           : 'Safe means tested on a PS5. Experiments stay off unless you turn on Experimental at the top of this tab.'}</p>
-        <p class="cp3-risk cp3-trwarn">${sign('caution')}<span>Some trophies count the same things, so the game can give you trophies the next time you play. Many trophies at once are the biggest ban risk. If that worries you, pick a few lines below instead.</span></p>
+        <p class="cp3-risk cp3-trwarn">${sign('caution')}<span>Some trophies count the same things, so the game can give you trophies the next time you play. Many trophies at once are the biggest ban risk. If that worries you, pick a few goals below instead.</span></p>
         ${P.data && !P.data.ok && !P.busy ? previewFailureCallout(failed, P.data.detail, d) : ''}
         <p class="note clamp comp-notes"><span>Each pick marks things found and completed the way the game records them, sets the counters to match, and works the 100% figure out again. Prize money and rewards aren’t given.</span> <span>Tested on a PS5 with every pick at once: the save loads and plays, and the game’s 100% screen shows every line as written. Gym memberships and map discoveries show in the game’s stats too. The game shows the 100% figure about one point higher than the one worked out here. Not checked yet: gold on each shooting-range course, the stunt icons and the Fleeca - Tequesta vault on the map, and the compendium’s own pages.</span> <span>Experiments marked “Try it” are what the 100% saves show: collectible tables marked found in bulk (the underwater and WAiNK scan targets, the unnamed ones, Kenton’s sets) and counters set with no tasks or operations behind them (optional tasks, gang operations). They make the checklist read 100% but play nothing: no rewards, items or unlocks come with them.</span> <span>The underwater and WAiNK scan targets are left out until the story is complete, and the unnamed collectibles (cocaine flamingos and playlists) until all five of Wyman’s cars are collected too: among the unnamed ones are the wrecks Wyman’s Classic Car Collection waits for, and marking those found leaves that mission stuck.</span> <span>WAiNK locations and underwater discoveries are put on the in-game map too. Billboards, murals and tags can’t be, so they can still show as unscanned there.</span><span>Unique Playlists is the same: the game unlocks its tab in the Collections menu only once you scan one of its posters in the game. Save Garage can set the line to done but can’t set that poster scan, so the Unique Playlists tab can stay locked until you scan a poster in the game.</span></p>
       </div>`;
@@ -29658,7 +29684,7 @@
     if (!ck?.lines) return cp3Problem(esc('This save’s 100% checklist can’t be read, so the lines below can’t be shown. The parts further down still work.'),
       esc('Download the save from your PS5 again and open it here once more.'), 'danger');
     const bad = (ck.items?.disagree || []).length;
-    const set = !bad ? '' : `<div class="callout">${bad === 1 ? '1 line was set without the items behind it.' : `${nf.format(bad)} lines were set without the items behind them.`}</div>`;
+    const set = !bad ? '' : `<div class="callout">${bad === 1 ? '1 goal says done, but the things it counts aren’t marked in the save. Below it says “Set without its items”.' : `${nf.format(bad)} goals say done, but the things they count aren’t marked in the save. Below they say “Set without its items”.`}</div>`;
     const after = P.data?.ok && !P.busy ? Object.fromEntries(P.data.lines.map(l => [l.key, l])) : {};
     const cards = CP3_CATS.map(([key, title, blurb]) => {
       const lines = ck.lines.filter(l => cp3Cat(l) === key), n = lines.length;
@@ -29669,16 +29695,16 @@
       const now = avg(l => l), aft = avg(l => after[l.key] || l);
       const done = lines.filter(lineFull).length, doneAfter = lines.filter(l => lineFull(after[l.key] || l)).length;
       const open = lines.filter(l => cp3Safe(s.file, l) && !linePicked(s.file, l.key)), picked = lines.filter(l => linePicked(s.file, l.key));
-      const act = open.length ? `<button class="btn cp3-do" data-act="cp3-cat" data-cat="${key}" data-value="on">${open.length === 1 ? 'Complete 1 line' : `Complete ${nf.format(open.length)} lines`}</button>`
+      const act = open.length ? `<button class="btn cp3-do" data-act="cp3-cat" data-cat="${key}" data-value="on">${open.length === 1 ? 'Complete 1 goal' : `Complete ${nf.format(open.length)} goals`}</button>`
         : picked.length ? `<button class="btn cp3-do" data-act="cp3-cat" data-cat="${key}" data-value="off">Undo</button>`
         : done === n ? '<span class="done-mark">All done</span>'
-        : '<span class="cp3-none">Nothing here is safe to set from the save. Open the lines to see why.</span>';
+        : '<span class="cp3-none">Nothing here is safe to set from the save. Open the goals to see why.</span>';
       const v = cp3View(s.file, key);
       const rows = lines.map(l => lineRow(s, l, after[l.key], v)).join('');
       const shown = lines.filter(l => cp3Shown(v, sentence(l.label).toLowerCase(), lineFull(l) ? 'done' : 'left')).length;
       const seg = (val, label) => `<button type="button" class="btn small" data-act="cp3-filter" data-cat="${key}" data-value="${val}" aria-pressed="${v.f === val}">${label}</button>`;
-      const tools = n > 5 ? `<div class="finder cp3-finder"><span class="search">${ic('search')}<input type="search" id="cp3-q-${key}" data-cp3-q placeholder="Search these lines" aria-label="Search these lines" value="${esc(v.q)}" autocomplete="off" spellcheck="false"></span>
-          <div class="cp3-seg" role="group" aria-label="Which lines to show">${seg('', 'All')}${seg('left', 'Left to do')}${seg('done', 'Done')}</div></div>
+      const tools = n > 5 ? `<div class="finder cp3-finder"><span class="search">${ic('search')}<input type="search" id="cp3-q-${key}" data-cp3-q placeholder="Search these goals" aria-label="Search these goals" value="${esc(v.q)}" autocomplete="off" spellcheck="false"></span>
+          <div class="cp3-seg" role="group" aria-label="Which goals to show">${seg('', 'All')}${seg('left', 'Left to do')}${seg('done', 'Done')}</div></div>
         <p class="cp3-count" data-cp3-count role="status" aria-live="polite">${cp3Count(shown, n)}</p>` : '';
       const r1 = x => Math.round(x);
       return `<section class="cp3-card${picked.length ? ' is-picked' : ''}${done === n ? ' is-done' : ''}" aria-labelledby="cp3-h-${key}">
@@ -29687,7 +29713,7 @@
           <div class="cp3-bar" role="img" aria-label="${r1(now)}% now${aft > now ? `, ${r1(aft)}% after your picks` : ''}"><span class="now" style="width:${now}%"></span>${aft > now ? `<span class="gain" style="inset-inline-start:${now}%;width:${aft - now}%"></span>` : ''}</div>
           ${doneAfter > done ? `<p class="cp3-gain">${nf.format(doneAfter)} of ${nf.format(n)} done after your picks.</p>` : ''}
           <div class="cp3-act">${act}${picked.length ? `<span class="cp3-picked">${nf.format(picked.length)} picked. Save edits to apply them.</span>` : ''}</div>
-          <details class="cp3-lines" data-keep="cp3-${key}" ${S.keep['cp3-' + key] ? 'open' : ''}><summary>${ic('chevron-down')}<span>See each line (${nf.format(n)})</span></summary>
+          <details class="cp3-lines" data-keep="cp3-${key}" ${S.keep['cp3-' + key] ? 'open' : ''}><summary>${ic('chevron-down')}<span>See all goals (${nf.format(n)})</span></summary>
             <div class="cp3-lines-body" data-cp3-file="${esc(s.file)}" data-cp3-cat="${key}">${tools}<ul class="cp3-list">${rows}</ul></div></details>
         </section>`;
     }).join('');
@@ -32805,9 +32831,12 @@
     const feat = new Set((S.detail[S.slot]?.featured || []).flatMap(f => f.entries.map(e => `${e.group}:${e.row}`)));
     const stunt = S.stuntKeys[S.slot] || new Set();
     n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0) - (d.world?.builder ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.builder = d.world?.builder ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + toCount(d.trunkOutfits) + gbCount(d.gymBeach) + odCount(d.outfitDraw) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage) + (d.restoreSafehouse ? gaHouseCount(d.restoreSafehouse, S.slot) : 0);
-    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + clCount(d.charLooks) + ndCount(d.npcDress) + nwCount(d.npcWear) + lpCount(d.lookPiercings);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, expcodes' fork), merged NPC render-cache pieces (npcwear.py)
-    n.npcswap = nsCount(d);                    // NPC swap (1.59.0): the same Character looks and model swap picks, counted where they are made too
-    n.body = bsCount(d);                       // Body sliders (1.62.0): the sliders staged, Lucia's and Jason's
+    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + ndCount(d.npcDress) + nwCount(d.npcWear) + lpCount(d.lookPiercings);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character glitches (mmchar.py, expcodes' fork), merged NPC render-cache pieces (npcwear.py)
+    // 1.71.0: one change is one number, on the tab it is made on (a body code showed 1, 1 and 18 on three tabs, "1 change"
+    // below them): a look on NPC swap, a body on Body sliders, one for each of Lucia and Jason
+    const looks = Object.values(clEdit(d.charLooks)), body = p => !!p?.resetShape || Object.keys(p?.shape || {}).length > 0;
+    n.body = looks.filter(body).length;
+    n.npcswap = nsCount(d) - looks.filter(p => body(p) && !Object.keys(p).some(k => !['shape', 'resetShape', 'size'].includes(k))).length;
     n['world-lucia'] = worldWho(d.world, 'lucia'); n['world-jason'] = worldWho(d.world, 'jason');   // the Lucia and Jason columns (1.53.0)
     for (const k of Object.keys(d.stats)) n[stunt.has(k) ? 'completion' : feat.has(k) ? 'stats' : 'all']++;
     return n;

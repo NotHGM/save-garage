@@ -425,7 +425,7 @@ class PageRun(unittest.TestCase):
         """The draft part goes with Save edits (experimental: true), counts as an edit, comes back after a save."""
         self.assertIn("...(ndCount(d.npcDress) ? {npcDress: {experimental: true, ...(d.npcDress?.force ? {force: true} : {}), ...ndEdit(d.npcDress)}} : {}),", APP)
         self.assertIn("d.npcDress = ndEdit(a.npcDress);", APP)
-        self.assertIn("+ clCount(d.charLooks) + ndCount(d.npcDress) +", APP)
+        self.assertIn("+ mcCount(d.mmChar) + ndCount(d.npcDress) +", APP)
         self.assertIn("&& !d.npcDress &&", APP)
         self.assertIn("'npcDress', 'npcWear', 'slotsCleanup'", APP)
 

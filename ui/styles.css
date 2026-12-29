@@ -6662,3 +6662,8 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 /* several cars of one character out at once (1.70.0) */
 .ga-carsout-list { list-style: none; margin: .4rem 0 .8rem; padding: 0; display: grid; gap: .35rem; max-width: 40rem; }
 .ga-carsout-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+/* 1.71.0: ready shapes over the body sliders; the tabs with every raw number and record, last and under their own name */
+.cl-sl-quick { display: grid; gap: .4rem; margin: .75rem 0; }
+.cl-sl-quick .row { gap: .5rem; }
+.cl-sl-quick .note { margin: 0; }
+.tabs-expert { align-self: center; inline-size: 1px; block-size: 1.25rem; background: var(--sg-line-2); }
