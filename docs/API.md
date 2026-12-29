@@ -2067,6 +2067,8 @@ true (`fix_not_applicable` otherwise, with the state as `detail`).
 `wymanCars` isn't a softlock: `gone` and `inYard` name the cars Wyman built that were sold or registered and those still
 in his yard, and the edit puts every one that is gone back (`engine/wymancars.py`). A car that is still registered only
 shows in the yard once it is sold and the save is loaded again. Tested by a player on a PS5 with two of the five cars.
+`yardClosed` is true when all five were sold and the game finished the yard's own story step; the edit makes that step
+active again (1.71.0, not tried in the game yet).
 
 ### Race trials one at a time (Completion tab, experimental)
 

@@ -25,6 +25,13 @@ WHAT IT WRITES
   the save), and its entry back on the active list, beside the other cars in the order his saves have. For the
   Transgressor that is, byte for byte, the section he tested (test_wymancars_169). Money, sales, stats, the registered
   cars and every other section stay as they were.
+
+WHEN ALL FIVE WERE SOLD (1.71.0, brittanyluvsgames' three saves, 29 Dec 2026)
+  With all five objectives back her yard stayed empty. The story step e4334984 (ScriptFlow, storyfixes.SEC) is active in
+  every other save here that has reached the scrapyard, also in Eryskio's with four or five cars and one or two of them
+  sold, and in hers from the time she had one car left to collect. It is on the finished list only in the two saves
+  after the fifth car was sold: with the last one gone the game stops looking after the yard. So a finished step goes
+  back on the active list, as it stands in all the others. NOT TRIED IN THE GAME YET.
 """
 import json
 from collections import Counter
@@ -40,6 +47,7 @@ CARS = {0x24c1e12e: "'67 Transgressor", 0x5cedb317: "'70 Riata", 0x6644ef53: "'6
 ORDER = tuple(CARS)
 BEFORE = 0x6b4c1101                                # the entry in front of the first car in his saves
 YARD, GONE = (0, 2), (65, 3)                       # Flags, State
+KEEPER = 0xe4334984                                # the story step that looks after the yard, finished with the last car
 
 
 def _look(s):
@@ -62,13 +70,32 @@ def _look(s):
     return ('stuck' if gone else 'done'), gone, yard, p
 
 
+def _closed(s):
+    """Whether the story step behind the yard is finished. storyfixes imports this module, so it is asked for here."""
+    import storyfixes as sf
+    try:
+        _, _, active, done = sf._lists(s.text(sf.SEC))
+    except (fl.FeatureError, fl.money.SaveError, ValueError, KeyError, IndexError, TypeError):
+        return False
+    step = sf._s32(KEEPER)
+    return any(n[0] == step for n in done) and not any(c[0] == step for c in active)
+
+
+def _reopen(b):
+    import storyfixes as sf
+    return sf.move_steps(b, (), (KEEPER,), (), lambda x: not _closed(x), undone=(KEEPER,))
+
+
 def read_fix(s):
     """This entry of storyfixes.read(), or None when the save has no readable list of objectives."""
     got = _look(s)
     if got is None:
         return None
     state, gone, yard, _ = got
-    return {'key': KEY, 'name': NAME, 'state': state, 'canFix': state == 'stuck', 'status': 'reported',
+    closed = state in ('done', 'stuck') and _closed(s)
+    if closed:
+        state = 'stuck'
+    return {'key': KEY, 'name': NAME, 'state': state, 'canFix': state == 'stuck', 'status': 'reported', 'yardClosed': closed,
             'gone': [CARS[c] for c in ORDER if c in gone], 'inYard': [CARS[c] for c in ORDER if c in yard]}
 
 
@@ -85,17 +112,22 @@ def _place(active, car):
 
 
 def apply(b):
-    """-> (new bytes, log). Puts every sold or registered car's objective back; no change when all are there already.
+    """-> (new bytes, log). Puts every sold or registered car's objective back, and the yard's own story step when the
+    game had finished it; no change when all of it is there already.
     'fix_not_applicable' (detail: the state) otherwise, 'verify_failed' if the read-back finds anything else changed."""
     s = fl.Save(b)
     got = _look(s)
     if got is None:
         raise fl.FeatureError('layout_changed')
     state, gone, yard, want = got
-    if state == 'done':
+    closed = state in ('done', 'stuck') and _closed(s)
+    if state == 'done' and not closed:
         return b, []
-    if state != 'stuck':
+    if state not in ('done', 'stuck'):
         raise fl.FeatureError('fix_not_applicable', detail=state)
+    if closed:
+        b = _reopen(b)
+        s = fl.Save(b)
     active = [_id(e[K_ID]) for e in want[K_ACTIVE]]
     times = Counter(e[K_TIME] for e in want[K_ALL] if _id(e[K_ID]) in active)
     when = times.most_common(1)[0][0] if times else None
@@ -122,6 +154,9 @@ def apply(b):
             vs, ve = fl.member(t, els[n][0], k)
             t = fl.splice(t, vs, ve, b'%d' % v)
         want[K_ALL][n].update(new)
+    if not gone:
+        return b, [{'what': 'story_fix', 'fix': KEY, 'label': 'Story fix: ' + NAME, 'name': NAME, 'cars': [],
+                    'from': 'closed', 'to': 'open'}]
     if json.loads(t)[SCRIPT][fl.key(SEC)][INNER] != want:
         raise fl.FeatureError('verify_failed')
     s.set_text(SEC, t)

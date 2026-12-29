@@ -105,6 +105,34 @@ class Apply(unittest.TestCase):
         self.assertEqual(fix(nb)['state'], 'done')
 
 
+class Closed(unittest.TestCase):
+    """1.71.0: with the last of the five sold the game finishes the step that looks after the yard (three saves on #709)."""
+
+    def lists(self, b):
+        t = fl.Save(b).text(F.SEC)
+        _, _, active, done = F._lists(t)
+        return [c[0] for c in active], [n[0] for n in done]
+
+    def test_the_step_is_active_again_with_the_cars(self):
+        step = F._s32(W.KEEPER)
+        for cars in (dict.fromkeys(W.ORDER, GONE), ALL, {**ALL, KIT: GONE}):          # ALL: only the cars were put back by 1.70.0
+            b = F.move_steps(save(cars), (), (), (W.KEEPER,), lambda x: True)
+            f = fix(b)
+            self.assertEqual((f['state'], f['canFix'], f['yardClosed']), ('stuck', True, True))
+            nb, log = F.apply(b, {W.KEY: True})
+            self.assertEqual(len(log), 1)
+            self.assertEqual((fix(nb)['state'], fix(nb)['yardClosed'], len(fix(nb)['inYard'])), ('done', False, 5))
+            (a0, d0), (a1, d1) = self.lists(b), self.lists(nb)
+            self.assertEqual((a1, d1), (sorted(a0 + [step]), [x for x in d0 if x != step]))
+            self.assertEqual(F.apply(nb, {W.KEY: True}), (nb, []))
+
+    def test_a_step_that_is_active_or_missing_is_left_alone(self):
+        for b in (save({**ALL, KIT: GONE}), F.move_steps(save({**ALL, KIT: GONE}), (), (W.KEEPER,), (), lambda x: True)):
+            self.assertFalse(fix(b)['yardClosed'])
+            nb, _ = F.apply(b, {W.KEY: True})
+            self.assertEqual(fl.Save(nb).text(F.SEC), fl.Save(b).text(F.SEC))
+
+
 class Page(unittest.TestCase):
     def test_it_is_not_announced_as_a_bug_in_the_save(self):
         js = (pathlib.Path(__file__).resolve().parents[1] / 'ui' / 'app.js').read_text(encoding='utf-8')
