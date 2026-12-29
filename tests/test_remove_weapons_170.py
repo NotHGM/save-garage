@@ -111,6 +111,21 @@ class Engine(unittest.TestCase):
         self.assertEqual((R.status(other)['lucia']['guns']['stored'], BAT in R.status(other)['lucia']['guns']['loose']), ({}, True))
         self.assertEqual(savedit.apply(b, loose(DIVER, BOMB))[0], b)
 
+    def test_the_flare_gun_and_the_ones_nobody_can_add(self):
+        """Kim-Gebhardt (GitHub #858, Xbox): the Coil Shocker left, the flare gun was not in the list."""
+        flare, bat, football = 'cecd88ab', '29e48687', '300aea9f'
+        b = make_save(lucia_w=[(int(flare, 16), guns.UNOWNED_SLOT, 'container', 0xC0000103, 0, []), (int(bat, 16), guns.OWNED_SLOT, 'container', 0, 0, []),
+                               (int(football, 16), guns.OWNED_SLOT, 'container', 0, 0, []), (int(FISTS, 16), guns.OWNED_SLOT, 'container', 0, 0, [])],
+                      jason_w=[(int(FISTS, 16), guns.OWNED_SLOT, 'container', 0, 0, [])], comp_weapons=all_weapons())
+        g = R.status(b)
+        self.assertEqual((set(g['lucia']['guns']['stored']), set(g['lucia']['guns']['loose'])), ({bat}, {flare}))
+        self.assertEqual(g['lucia']['guns']['names'], {flare: ['Arras Flasher', False], bat: ['Baseball Bat', True]})
+        self.assertNotIn('names', g['jason']['guns'])
+        new, _ = savedit.apply(b, {'removeClothing': {'guns': [{'owner': 'lucia', 'item': flare, 'loose': True}, {'owner': 'lucia', 'item': bat}]}})
+        self.assertEqual(held(b, 'lucia') - held(new, 'lucia'), {flare, bat})
+        self.assertIn('more: G.names?.[id]', JS)
+        self.assertIn('leuchtpistole', re.search(r"\['Remove weapons', .*", JS)[0])
+
     def test_refused(self):
         for bad in ({'guns': [{'owner': 'lucia', 'item': '5595784f'}]}, {'guns': [{'owner': 'x', 'item': BAT}]}, {'guns': 'all'}, {'guns': [BAT]},
                     {'guns': [{'owner': 'lucia', 'item': BAT, 'loose': 1}]}):

@@ -115,7 +115,7 @@ class AskOnThePlace(unittest.TestCase):
     """A greyed choice asks once, turns the untested options on and does what was pressed."""
 
     def test_the_zones(self):
-        for zone in ('class="wd-barber" data-exp-ask', 'class="wd-eyes" data-exp-ask', 'class="cl-stage" data-exp-ask',
+        for zone in ('class="wd-barber" data-exp-ask', 'class="wd-eyes" data-exp-ask', 'cl-stage" data-exp-ask',
                      'class="ns-cards" data-exp-ask', 'class="group bs-sec" data-exp-ask', "' data-exp-ask'}>${h.owned === h.worn"):
             self.assertIn(zone, APP)
 

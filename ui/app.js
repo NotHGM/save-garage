@@ -10252,13 +10252,13 @@
   // "Remove weapons" (1.70.0, GitHub #858, engine removeclothes.py WEAPONS; experimental): the weapons a character keeps in
   // the car's trunk and the lockers, picked one by one or all the melee ones at once. A carried or picked up one that isn't
   // in the hand or on the body is a line of its own (loose): the Coil Shocker and most melee weapons have no locker.
-  const rgStored = (file, who) => { const G = S.items[file]?.removableClothing?.[who]?.guns; return ['stored', 'loose'].flatMap(k => Object.entries(G?.[k] || {}).map(([id, rows]) => ({id, rows, loose: k === 'loose', key: id + (k === 'loose' ? ':loose' : '')}))); };
-  const rgMelee = e => WDX?.byId.get(e.id)?.wt === 'melee';
+  const rgStored = (file, who) => { const G = S.items[file]?.removableClothing?.[who]?.guns; return ['stored', 'loose'].flatMap(k => Object.entries(G?.[k] || {}).map(([id, rows]) => ({id, rows, loose: k === 'loose', key: id + (k === 'loose' ? ':loose' : ''), more: G.names?.[id]}))); };
+  const rgMelee = e => WDX?.byId.get(e.id)?.wt === 'melee' || !!e.more?.[1];
   function wdRemoveGuns(s, who) {
     const G = S.items[s.file]?.removableClothing?.[who]?.guns, guns = rgStored(s.file, who);
     if (!guns.length) return '';
     const r = draftOf(s.file).removeClothes?.guns || {}, on = e => !!r[`${who}:${e.key}`];
-    const list = guns.map(e => ({...e, name: WDX?.byId.get(e.id)?.name || e.id})).sort((a, b) => a.name.localeCompare(b.name) || a.loose - b.loose);
+    const list = guns.map(e => ({...e, name: WDX?.byId.get(e.id)?.name || e.more?.[0] || e.id})).sort((a, b) => a.name.localeCompare(b.name) || a.loose - b.loose);
     const twice = new Set(list.filter(e => list.some(x => x.id !== e.id && x.name === e.name)).map(e => e.id));
     const n = list.filter(on).length, rows = list.reduce((t, e) => t + (on(e) ? e.rows : 0), 0);
     const melee = guns.filter(rgMelee), all = melee.length && melee.every(on);
@@ -33771,7 +33771,7 @@
     ['Wear it now with this look', [W_EDIT, W_WD, 'Outfit editor'], 'wear it now wear outfit on npc look dress npc change npc clothes keep npc face equip outfit now own face comes back wardrobe in game loses face', {tab: 'wardrobe', wd: 'editor', find: 'Wear it now with this look'}, 'Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.'],
     ['Add a whole list of item codes', [W_EDIT, W_WD, 'Outfit editor'], 'list of codes hashes several item codes outfit hashes paste list npc hashes fit hashes state insert enter', {tab: 'wardrobe', wd: 'editor', paste: {list: true}}, 'Pick an outfit, open Advanced options, then Have a whole list of codes?'],
     ['Equip item by hash', [W_EDIT, W_WD, 'Tools & hair'], 'hash code equip 0x', {tab: 'wardrobe', wd: 'tools', find: 'Equip item by hash'}],
-    ['Remove weapons', [W_EDIT, W_WD, 'Tools & hair'], 'remove delete take out guns weapons melee knives bats golf club wheel locker', {tab: 'wardrobe', wd: 'tools', find: 'Remove weapons'}],
+    ['Remove weapons', [W_EDIT, W_WD, 'Tools & hair'], 'remove delete take out guns weapons melee knives bats golf club wheel locker flare gun flasher leuchtpistole machete hammer', {tab: 'wardrobe', wd: 'tools', find: 'Remove weapons'}],
     ['Remove owned clothing', [W_EDIT, W_WD, 'Tools & hair'], 'remove clothes take off mission merch', {tab: 'wardrobe', wd: 'tools', find: 'Remove owned clothing'}],
     ['Inventory slots', [W_EDIT, W_WD, 'Tools & hair'], 'inventory slots full maxed out item limit room space count bank rows', {tab: 'wardrobe', wd: 'tools', find: 'Inventory slots'}],
     ['Why the salon may be stuck', [W_EDIT, W_WD, 'Tools & hair'], 'salon barber tattoo shop stuck make-up nails remove hair', {tab: 'wardrobe', wd: 'tools', find: 'Why the salon may be stuck'}],

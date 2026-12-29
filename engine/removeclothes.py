@@ -51,7 +51,9 @@ WEAPONS (1.70.0, GitHub #858: Add everything on the clothing page had put every 
   'loose': carried or picked up ones that aren't in the hand or on the body (items.py LOOSE: the Coil Shocker, melee
   weapons and guns no locker takes), taken out with {'owner', 'item', 'loose': true}; the stored ones of the same weapon
   stay then. Any other being carried stays, and the log says so ('carried'). A gun's row is named nowhere else in a save (59 saves read).
-  Not offered: anything the catalogue doesn't call a weapon (fists, binoculars, the balls and tools). The compendium, the
+  MORE_GUNS (1.71.0, Kim-Gebhardt on an Xbox): the Arras Flasher (the flare gun) and three melee weapons the catalogue of
+  things to add doesn't have; the page gets their names in 'names' ([name, whether it is a melee weapon]).
+  Not offered: anything else the catalogue doesn't call a weapon (fists, binoculars, the balls and tools). The compendium, the
   history of owned weapons and the unlock lists stay as they are. Experimental, not tested on a PS5.
 
 choice: {'remove': [{'owner': 'lucia' | 'jason', 'item': '<8 hex>'}, ...]} or {'all': ['lucia', 'jason']} (every
@@ -68,6 +70,8 @@ import money
 import outfits
 
 FEATURE = 'removeClothing'
+# weaponspec_special_flaregun_default, _melee_bat_default, _melee_machete_default, _melee_hammer_default
+MORE_GUNS = {0xcecd88ab: ('Arras Flasher', False), 0x29e48687: ('Baseball Bat', True), 0xed6e6008: ('Machete', True), 0xf59f9d17: ('Claw Hammer', True)}
 KEPT_WHY = ('story', 'worn', 'outfit', 'other')
 
 
@@ -169,7 +173,7 @@ def gun_status(b):
         _, invs = guns._inventories(fl.Save(b).text(money.SEC_INV))
     except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
         return {}
-    weapons = {h for h, e in items.ITEMS.items() if e['k'] == 'weapon'}
+    weapons = {h for h, e in items.ITEMS.items() if e['k'] == 'weapon'} | set(MORE_GUNS)
     out = {}
     for who, _, nth in items.CHARACTERS:
         try:
@@ -185,6 +189,9 @@ def gun_status(b):
         except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
             continue
         out[who] = {'stored': stored, 'loose': loose, 'carried': sorted('%08x' % h for h in carried)}
+        names = {'%08x' % h: list(n) for h, n in MORE_GUNS.items() if '%08x' % h in {**stored, **loose}}
+        if names:
+            out[who]['names'] = names
     return out
 
 
@@ -196,7 +203,7 @@ def _guns(b, picks):
                 or not isinstance(e.get('loose', False), bool)):
             raise fl.FeatureError('bad_request')
         h = items._hex(e['item'])
-        if items.ITEMS.get(h, {}).get('k') != 'weapon':
+        if items.ITEMS.get(h, {}).get('k') != 'weapon' and h not in MORE_GUNS:
             raise fl.FeatureError('not_offered', '%s is not a weapon Save Garage can take out' % items._what(h))
         (loose if e.get('loose') else want).setdefault(e['owner'], set()).add(h)
     if not want and not loose:
