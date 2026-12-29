@@ -162,7 +162,7 @@ use those. More detail for most areas is in [What you can change](#what-you-can-
 |---|---|
 | **The new Wardrobe** (preview) | The best way to dress Lucia and Jason: a studio over the whole window, with the character in 3D, clothes as picture cards, colours, hats, jewellery, Undo, light and backdrop, and up to the game's full-size textures. Open it from Outfit editor. The classic **Outfit editor** stays. |
 | **Clothes colours** *(experimental)* | In the new Wardrobe: 174 plain colours and 197 of the game's own patterns, such as checks, camouflage and flowers, for clothes that other characters wear. Clothes from the shops keep their colour. |
-| **Hair and Make-up** | In the new Wardrobe: every hairstyle and hair colour on the 3D character, and blush, lipstick, eyeliner, eyeshadow and face tattoos one by one, each with its strength *(experimental)*. |
+| **Hair and Make-up** | In the new Wardrobe: every hairstyle and hair colour on the 3D character, and blush, lipstick, eyeliner, eyeshadow, freckles and face tattoos one by one, each with its strength *(experimental)*. |
 | **Police** | A tab with only police wear in the new Wardrobe: 43 whole uniforms and more than 360 single pieces *(experimental)*. |
 | **Clothing & style** | Add single clothes, watches, tattoos, make-up and hairstyles to what a character owns, or **Unlock all clothing for both**. |
 | **My outfits** | **Keep outfit** keeps an outfit in Save Garage under a name, for every save, now or next month. No share code needed. |
@@ -229,6 +229,7 @@ finishes, underglow, window tint, lights, handling in plain words, and Undo. Sav
 | **Race trials**, **Races won at a track**, **Magazine and poster scans** *(experimental)* | One at a time, with the medal, time or score you choose. |
 | **Vehicle compendium** and weapons | Mark them as discovered. |
 | **Cheat unlocks** | All 62 story cheats. |
+| **Ahol's street art**, **Fishing guide** *(experimental)* | All 112 pieces of Ahol's art, and every kind of fish counted as caught, each with its own button. |
 | **Missed events** *(experimental)* | Things that can be missed for good: the Dumpster Lawyer, No Paws Clause, Vanessa's Growler, street encounters and more. |
 | **Story fixes** *(experimental)* | Repairs for known dead ends: Moses' and Wyman's cars, Wyman's BuckMe payment, VCIA Takedown after Restart Mission, Kirk's Skunk Apeology 101, Kyle's "Buddy...?", Andy's Cellerica fee, and Yasmani's Buffalo Skull Chain when it is lost before you sell it. |
 | **Stuck story missions**, **Mod shop intros**, **Heist prep**, **Gang hideout watches** | For a mission, shop, heist or hideout that doesn't move on. |
