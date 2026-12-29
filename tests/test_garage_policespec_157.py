@@ -90,12 +90,12 @@ class TheEngine(unittest.TestCase):
         self.assertIn('called with ScooterBrothers as Banshee', [x for x in log if x.get('step') == 'vehicle'][0]['label'])
 
     def test_the_save_path_keeps_the_code_and_detail(self):
-        # savedit names only a bare bad_request; this one reaches the page as save_police_spec_conflict with its detail
+        # this one reaches the page as save_police_spec_conflict with its detail
         with self.assertRaises(fl.FeatureError) as cm:
             savedit.apply(self.base, {'garage': self.add(model=fl.hexid(PATRIOT), policeSpec=True, slotModel=fl.hexid(BANSHEE))})
         self.assertEqual(str(cm.exception), 'police_spec_conflict')
         self.assertTrue(cm.exception.detail.startswith('d80f4a44 call: '))
-        self.assertIsNone(getattr(cm.exception, 'part', None))
+        self.assertEqual(cm.exception.part, 'garage')            # 1.71.0: every refusal says which page it is about
 
 
 PAGE = r"""
